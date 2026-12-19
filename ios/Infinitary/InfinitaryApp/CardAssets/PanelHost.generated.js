@@ -53552,6 +53552,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Settings sent with your reply at ${time2}`;
   }
+  function cardThreadWaitCostAnswer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم الحفظ ولم يُرسَل بعد. للمتابعة، اسمح بمزيد من الإنفاق من بطاقة حدّ التكلفة.`;
+      case "de":
+        return `Gespeichert, noch nicht gesendet. Erlaube auf der Karte zum Kostenlimit weitere Ausgaben, um fortzufahren.`;
+      case "es":
+        return `Guardado, aún no enviado. Para continuar, permite gastar más en la tarjeta del límite de gasto.`;
+      case "fr":
+        return `Enregistré, pas encore envoyé. Pour continuer, autorisez une dépense supplémentaire sur la carte de limite de dépense.`;
+      case "ja":
+        return `保存済みで、まだ送信されていません。続けるには費用上限のカードで追加の費用を許可してください。`;
+      case "ko":
+        return `저장했어요. 아직 보내지 않았어요. 계속하려면 비용 한도 카드에서 추가 지출을 허용하세요.`;
+      case "pl":
+        return `Zapisano, jeszcze nie wysłano. Aby kontynuować, zezwól na dalsze wydatki na karcie limitu kosztów.`;
+      case "pt-BR":
+        return `Salvo, ainda não enviado. Para continuar, permita mais gastos no cartão do limite de gastos.`;
+      case "ru":
+        return `Сохранено, ещё не отправлено. Чтобы продолжить, разрешите дальнейшие расходы на карточке лимита расходов.`;
+      case "vi":
+        return `Đã lưu, chưa gửi. Để tiếp tục, hãy cho phép chi thêm trên thẻ giới hạn chi phí.`;
+      case "zh-Hans":
+        return `已保存，尚未发送。要继续，请在费用上限卡片上允许增加支出。`;
+      case "zh-Hant":
+        return `已儲存，尚未傳送。若要繼續，請在費用上限卡片上允許增加支出。`;
+      case "en-XA":
+        return `[Šáṽéð, ñöţ šéñţ ýéţ. Ţö çöñţîñûé, áļļöŵ ɱöŕé šþéñðîñĝ öñ ţĥé çöšţ ļîɱîţ çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Saved, not sent yet. To continue, allow more spending on the cost limit card.‬`;
+    }
+    return `Saved, not sent yet. To continue, allow more spending on the cost limit card.`;
+  }
+  function cardThreadWaitCostStart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم الحفظ ولم يُرسَل بعد. ابدأ المهمة المتوقفة من المهام المؤجلة لتظهر بطاقة حدّ التكلفة مجددًا.`;
+      case "de":
+        return `Gespeichert, noch nicht gesendet. Starte die angehaltene Aufgabe aus dem Backlog, um die Karte zum Kostenlimit wieder anzuzeigen.`;
+      case "es":
+        return `Guardado, aún no enviado. Inicia la tarea detenida desde pendientes para volver a ver la tarjeta del límite de gasto.`;
+      case "fr":
+        return `Enregistré, pas encore envoyé. Démarrez la tâche arrêtée depuis la réserve pour revoir la carte de limite de dépense.`;
+      case "ja":
+        return `保存済みで、まだ送信されていません。停止したタスクをバックログから始めると、費用上限のカードが再び表示されます。`;
+      case "ko":
+        return `저장했어요. 아직 보내지 않았어요. 백로그에서 중지된 작업을 시작하면 비용 한도 카드가 다시 표시돼요.`;
+      case "pl":
+        return `Zapisano, jeszcze nie wysłano. Uruchom zatrzymane zadanie z backlogu, aby ponownie zobaczyć kartę limitu kosztów.`;
+      case "pt-BR":
+        return `Salvo, ainda não enviado. Inicie a tarefa parada no backlog para ver o cartão do limite de gastos novamente.`;
+      case "ru":
+        return `Сохранено, ещё не отправлено. Запустите остановленную задачу из бэклога, чтобы снова увидеть карточку лимита расходов.`;
+      case "vi":
+        return `Đã lưu, chưa gửi. Hãy bắt đầu tác vụ đã dừng từ kho chờ để xem lại thẻ giới hạn chi phí.`;
+      case "zh-Hans":
+        return `已保存，尚未发送。从待办中启动已停止的任务，即可再次看到费用上限卡片。`;
+      case "zh-Hant":
+        return `已儲存，尚未傳送。從待辦清單啟動已停止的任務，即可再次看到費用上限卡片。`;
+      case "en-XA":
+        return `[Šáṽéð, ñöţ šéñţ ýéţ. Šţáŕţ ţĥé šţöþþéð ţášķ ƒŕöɱ ţĥé ƀáçķļöĝ ţö šéé ţĥé çöšţ ļîɱîţ çáŕð áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Saved, not sent yet. Start the stopped task from the backlog to see the cost limit card again.‬`;
+    }
+    return `Saved, not sent yet. Start the stopped task from the backlog to see the cost limit card again.`;
+  }
   function cardThreadWaitModelCredits(input2) {
     const provider = input2.provider;
     const who = input2.who;
@@ -329514,6 +329580,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardThreadSettingsCount,
     cardThreadSettingsNote,
     cardThreadSettingsSent,
+    cardThreadWaitCostAnswer,
+    cardThreadWaitCostStart,
     cardThreadWaitModelCredits,
     cardThreadWaitReworkAuthor,
     cardThreadWaitReworkChecks,
@@ -337874,6 +337942,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardThreadSettingsCount": ["count"],
     "cardThreadSettingsNote": [],
     "cardThreadSettingsSent": ["time"],
+    "cardThreadWaitCostAnswer": [],
+    "cardThreadWaitCostStart": [],
     "cardThreadWaitModelCredits": ["provider", "who"],
     "cardThreadWaitReworkAuthor": ["who"],
     "cardThreadWaitReworkChecks": [],
@@ -361411,6 +361481,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     ]),
     /** Present on `access` while a typed cut-off stands on the task's account. */
     hold: accountHoldSchema.optional(),
+    costWait: _enum(["start", "answer"]).optional(),
     /**
      * A crewmate failing at its provider (docs/inbox.md): `retrying` on the
      * guidance posture while the app retries on its own, `stuck` once the same

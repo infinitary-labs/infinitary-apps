@@ -1340,6 +1340,8 @@ object PhoneMessages {
     fun `cardThreadSettingsCount`(`count`: Int): String = PhoneWords.format("cardThreadSettingsCount", listOf(`count`), count = `count`)
     fun `cardThreadSettingsNote`(): String = PhoneWords.format("cardThreadSettingsNote", listOf())
     fun `cardThreadSettingsSent`(`time`: String): String = PhoneWords.format("cardThreadSettingsSent", listOf(`time`))
+    fun `cardThreadWaitCostAnswer`(): String = PhoneWords.format("cardThreadWaitCostAnswer", listOf())
+    fun `cardThreadWaitCostStart`(): String = PhoneWords.format("cardThreadWaitCostStart", listOf())
     fun `cardThreadWaitModelCredits`(`provider`: String, `who`: String): String = PhoneWords.format("cardThreadWaitModelCredits", listOf(`provider`, `who`))
     fun `cardThreadWaitReworkAuthor`(`who`: String): String = PhoneWords.format("cardThreadWaitReworkAuthor", listOf(`who`))
     fun `cardThreadWaitReworkChecks`(): String = PhoneWords.format("cardThreadWaitReworkChecks", listOf())

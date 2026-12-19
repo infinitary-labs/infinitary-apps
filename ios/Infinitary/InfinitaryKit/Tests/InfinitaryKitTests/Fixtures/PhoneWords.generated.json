@@ -1335,6 +1335,8 @@
   {"said":{"m":"cardThreadSettingsCount","a":{"count":1234}},"words":"settings · 1,234 values"},
   {"said":{"m":"cardThreadSettingsNote"},"words":"Sent to the author as context. A reply never approves building."},
   {"said":{"m":"cardThreadSettingsSent","a":{"time":"‹time›"}},"words":"Settings sent with your reply at ‹time›"},
+  {"said":{"m":"cardThreadWaitCostAnswer"},"words":"Saved, not sent yet. To continue, allow more spending on the cost limit card."},
+  {"said":{"m":"cardThreadWaitCostStart"},"words":"Saved, not sent yet. Start the stopped task from the backlog to see the cost limit card again."},
   {"said":{"m":"cardThreadWaitModelCredits","a":{"provider":"‹provider›","who":"‹who›"}},"words":"Saved, not sent yet: this task's model needs extra usage on your ‹provider› plan, and it is used up. It goes to ‹who› on its own once extra usage has room again or the plan resets."},
   {"said":{"m":"cardThreadWaitReworkAuthor","a":{"who":"‹who›"}},"words":"Answered. ‹who› is still updating this card for the new version, and it comes back to you when that is done."},
   {"said":{"m":"cardThreadWaitReworkChecks"},"words":"Answered. Checks are running on the new version, and this card comes back to you when they finish."},

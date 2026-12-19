@@ -1253,6 +1253,8 @@
 "cardThreadSettingChanged" = "変更";
 "cardThreadSettingsNote" = "参考として作成者に送られます。返信で作成が承認されることはありません。";
 "cardThreadSettingsSent" = "%1$@ に返信と一緒に設定を送信";
+"cardThreadWaitCostAnswer" = "保存済みで、まだ送信されていません。続けるには費用上限のカードで追加の費用を許可してください。";
+"cardThreadWaitCostStart" = "保存済みで、まだ送信されていません。停止したタスクをバックログから始めると、費用上限のカードが再び表示されます。";
 "cardThreadWaitModelCredits" = "保存しました（まだ送信していません）。このタスクのモデルには %1$@ プランの追加使用量が必要ですが、使い切っています。追加使用量に余裕が戻るか、プランがリセットされると、自動で %2$@ に届きます。";
 "cardThreadWaitReworkAuthor" = "回答済みです。%1$@ が新しいバージョンに合わせてこのカードを更新中で、終わるとあなたのもとに戻ります。";
 "cardThreadWaitReworkChecks" = "回答済みです。新しいバージョンのチェックが実行中で、終わるとこのカードがあなたのもとに戻ります。";

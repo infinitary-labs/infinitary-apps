@@ -626,8 +626,7 @@ function missingHandFiles(): Promise<string> {
 
 /**
  * What steer_crewmate answers for guidance a held lane keeps: the hold that
- * keeps it (`LaneHold`), and for a cost limit the card whose answer releases
- * it, so the first mate never reports one hold as another.
+ * keeps it (`LaneHold`), so the first mate never reports one hold as another.
  */
 export function heldSteerText(taskId: string, hold?: LaneHold): string {
   const kept = "so your message is kept and goes out on its own";
@@ -638,7 +637,9 @@ export function heldSteerText(taskId: string, hold?: LaneHold): string {
         hold.holder === taskId || hold.holderKey === taskId
           ? `Task ${taskId} passed its ${formatUsd(hold.limitUsd)} cost limit`
           : `Task ${taskId} is under ${hold.holderKey}, which passed its ${formatUsd(hold.limitUsd)} cost limit`;
-      return `${where}, ${kept} once the captain allows more spending on its cost limit card ${hold.cardId}. ${tail}`;
+      return hold.cardId
+        ? `${where}, ${kept} once the captain allows more spending on its cost limit card ${hold.cardId}. ${tail}`
+        : `${where}. The work was stopped, so your message is kept. Start it from the backlog to show its cost limit card again; the message goes out once the captain allows more spending. ${tail}`;
     }
     case "move":
       return `Task ${taskId} is moving to another computer, ${kept} once it has moved and its conversation is open there. ${tail}`;

@@ -1666,6 +1666,8 @@
     </plurals>
     <string name="cardThreadSettingsNote">Enviado ao autor como contexto. Uma resposta nunca aprova a construção.</string>
     <string name="cardThreadSettingsSent">Ajustes enviados com sua resposta às %1$s</string>
+    <string name="cardThreadWaitCostAnswer">Salvo, ainda não enviado. Para continuar, permita mais gastos no cartão do limite de gastos.</string>
+    <string name="cardThreadWaitCostStart">Salvo, ainda não enviado. Inicie a tarefa parada no backlog para ver o cartão do limite de gastos novamente.</string>
     <string name="cardThreadWaitModelCredits">Salvo, ainda não enviado: o modelo desta tarefa precisa de uso extra no seu plano %1$s, e ele acabou. Vai para %2$s sozinho assim que o uso extra tiver espaço de novo ou o plano for renovado.</string>
     <string name="cardThreadWaitReworkAuthor">Respondido. %1$s ainda está atualizando este cartão para a nova versão, e ele volta para você quando terminar.</string>
     <string name="cardThreadWaitReworkChecks">Respondido. As verificações estão em execução na nova versão, e este cartão volta para você quando terminarem.</string>

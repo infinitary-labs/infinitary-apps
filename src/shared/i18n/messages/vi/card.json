@@ -811,6 +811,8 @@
   },
   "cardThreadSettingsNote": "Được gửi cho tác giả làm ngữ cảnh. Một phản hồi không bao giờ tự động duyệt việc xây dựng.",
   "cardThreadSettingsSent": "Cài đặt đã gửi kèm phản hồi của bạn lúc {time}",
+  "cardThreadWaitCostAnswer": "Đã lưu, chưa gửi. Để tiếp tục, hãy cho phép chi thêm trên thẻ giới hạn chi phí.",
+  "cardThreadWaitCostStart": "Đã lưu, chưa gửi. Hãy bắt đầu tác vụ đã dừng từ kho chờ để xem lại thẻ giới hạn chi phí.",
   "cardThreadWaitModelCredits": "Đã lưu, chưa gửi: mô hình của tác vụ này cần mức dùng thêm trong gói {provider} của bạn, và phần đó đã dùng hết. Tin nhắn sẽ tự gửi tới {who} khi mức dùng thêm còn chỗ hoặc gói đặt lại.",
   "cardThreadWaitReworkAuthor": "Đã trả lời. {who} vẫn đang cập nhật thẻ này cho phiên bản mới, và thẻ sẽ quay lại với bạn khi xong.",
   "cardThreadWaitReworkChecks": "Đã trả lời. Các kiểm tra đang chạy trên phiên bản mới, và thẻ này sẽ quay lại với bạn khi chúng hoàn tất.",

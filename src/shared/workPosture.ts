@@ -42,6 +42,7 @@ export const workPostureSchema = z.object({
   ]),
   /** Present on `access` while a typed cut-off stands on the task's account. */
   hold: accountHoldSchema.optional(),
+  costWait: z.enum(["start", "answer"]).optional(),
   /**
    * A crewmate failing at its provider (docs/inbox.md): `retrying` on the
    * guidance posture while the app retries on its own, `stuck` once the same

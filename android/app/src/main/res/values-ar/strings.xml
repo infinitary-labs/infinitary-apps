@@ -1912,6 +1912,8 @@
     </plurals>
     <string name="cardThreadSettingsNote">أُرسلت إلى الكاتب كسياق. الرد لا يوافق على البناء أبدًا.</string>
     <string name="cardThreadSettingsSent">أُرسلت الإعدادات مع ردك في %1$s</string>
+    <string name="cardThreadWaitCostAnswer">تم الحفظ ولم يُرسَل بعد. للمتابعة، اسمح بمزيد من الإنفاق من بطاقة حدّ التكلفة.</string>
+    <string name="cardThreadWaitCostStart">تم الحفظ ولم يُرسَل بعد. ابدأ المهمة المتوقفة من المهام المؤجلة لتظهر بطاقة حدّ التكلفة مجددًا.</string>
     <string name="cardThreadWaitModelCredits">تمّ الحفظ ولم يُرسَل بعد: يحتاج نموذج هذه المهمة إلى استخدام إضافي في باقة %1$s لديك، وقد نفد. يصل إلى %2$s تلقائيًا عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة.</string>
     <string name="cardThreadWaitReworkAuthor">تمّ الرد. لا يزال %1$s يحدّث هذه البطاقة للنسخة الجديدة، وتعود إليك عندما ينتهي.</string>
     <string name="cardThreadWaitReworkChecks">تمّ الرد. الفحوصات قيد التشغيل على النسخة الجديدة، وتعود إليك هذه البطاقة عندما تنتهي.</string>

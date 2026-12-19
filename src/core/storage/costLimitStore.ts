@@ -9,7 +9,7 @@ export type CostLimitScope = "task" | "project";
 /**
  * A task held at its cost limit (docs/usage.md, "The cost limit"): the
  * limit it passed and what it and everything under it had spent then. It
- * stands until the captain answers its card or their words pass it.
+ * stands until the captain allows more spending or their words pass it.
  */
 export type CostHold = { taskId: string; limitUsd: number; spentUsd: number; at: number };
 

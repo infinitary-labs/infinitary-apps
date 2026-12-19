@@ -860,6 +860,8 @@
   },
   "cardThreadSettingsNote": "Als Kontext an den Verfasser gesendet. Eine Antwort gibt nie das Bauen frei.",
   "cardThreadSettingsSent": "Einstellungen um {time} mit deiner Antwort gesendet",
+  "cardThreadWaitCostAnswer": "Gespeichert, noch nicht gesendet. Erlaube auf der Karte zum Kostenlimit weitere Ausgaben, um fortzufahren.",
+  "cardThreadWaitCostStart": "Gespeichert, noch nicht gesendet. Starte die angehaltene Aufgabe aus dem Backlog, um die Karte zum Kostenlimit wieder anzuzeigen.",
   "cardThreadWaitModelCredits": "Gespeichert, noch nicht gesendet: Das Modell dieser Aufgabe braucht zusätzliche Nutzung in deinem {provider}-Tarif, und die ist aufgebraucht. Es geht von selbst an {who}, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird.",
   "cardThreadWaitReworkAuthor": "Beantwortet. {who} aktualisiert diese Karte noch für die neue Version, und sie kommt zu dir zurück, sobald das erledigt ist.",
   "cardThreadWaitReworkChecks": "Beantwortet. Die Überprüfungen laufen für die neue Version, und diese Karte kommt zu dir zurück, sobald sie fertig sind.",

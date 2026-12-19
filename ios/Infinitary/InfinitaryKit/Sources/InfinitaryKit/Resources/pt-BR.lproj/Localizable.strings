@@ -1253,6 +1253,8 @@
 "cardThreadSettingChanged" = "alterado";
 "cardThreadSettingsNote" = "Enviado ao autor como contexto. Uma resposta nunca aprova a construção.";
 "cardThreadSettingsSent" = "Ajustes enviados com sua resposta às %1$@";
+"cardThreadWaitCostAnswer" = "Salvo, ainda não enviado. Para continuar, permita mais gastos no cartão do limite de gastos.";
+"cardThreadWaitCostStart" = "Salvo, ainda não enviado. Inicie a tarefa parada no backlog para ver o cartão do limite de gastos novamente.";
 "cardThreadWaitModelCredits" = "Salvo, ainda não enviado: o modelo desta tarefa precisa de uso extra no seu plano %1$@, e ele acabou. Vai para %2$@ sozinho assim que o uso extra tiver espaço de novo ou o plano for renovado.";
 "cardThreadWaitReworkAuthor" = "Respondido. %1$@ ainda está atualizando este cartão para a nova versão, e ele volta para você quando terminar.";
 "cardThreadWaitReworkChecks" = "Respondido. As verificações estão em execução na nova versão, e este cartão volta para você quando terminarem.";

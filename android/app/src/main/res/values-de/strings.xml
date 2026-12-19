@@ -1584,6 +1584,8 @@
     </plurals>
     <string name="cardThreadSettingsNote">Als Kontext an den Verfasser gesendet. Eine Antwort gibt nie das Bauen frei.</string>
     <string name="cardThreadSettingsSent">Einstellungen um %1$s mit deiner Antwort gesendet</string>
+    <string name="cardThreadWaitCostAnswer">Gespeichert, noch nicht gesendet. Erlaube auf der Karte zum Kostenlimit weitere Ausgaben, um fortzufahren.</string>
+    <string name="cardThreadWaitCostStart">Gespeichert, noch nicht gesendet. Starte die angehaltene Aufgabe aus dem Backlog, um die Karte zum Kostenlimit wieder anzuzeigen.</string>
     <string name="cardThreadWaitModelCredits">Gespeichert, noch nicht gesendet: Das Modell dieser Aufgabe braucht zusätzliche Nutzung in deinem %1$s-Tarif, und die ist aufgebraucht. Es geht von selbst an %2$s, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird.</string>
     <string name="cardThreadWaitReworkAuthor">Beantwortet. %1$s aktualisiert diese Karte noch für die neue Version, und sie kommt zu dir zurück, sobald das erledigt ist.</string>
     <string name="cardThreadWaitReworkChecks">Beantwortet. Die Überprüfungen laufen für die neue Version, und diese Karte kommt zu dir zurück, sobald sie fertig sind.</string>

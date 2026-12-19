@@ -129,6 +129,28 @@ export class CostLimits {
       { news: true, feed: true, data: { costHold: { limitUsd: limit, spentUsd: spent } } },
     );
     this.stopFamily(record.id);
+    this.raise(record, limit, spent, unpriced, now);
+  }
+
+  cardOpen(taskId: string): boolean {
+    const id = costCardId(taskId);
+    for (const card of this.host.openCards()) if (card.id === id) return true;
+    return false;
+  }
+
+  reask(taskId: string): boolean {
+    const hold = this.heldBy(taskId);
+    const record = hold && this.options.tasks.get(hold.taskId);
+    const store = this.options.costLimits?.store;
+    if (!hold || !record || !store) return false;
+    if (!this.cardOpen(record.id)) {
+      const spent = store.familySpend(record.id);
+      this.raise(record, hold.limitUsd, spent.usd, spent.unpriced, this.host.now());
+    }
+    return true;
+  }
+
+  private raise(record: TaskRecord, limit: number, spent: number, unpriced: number, now: number) {
     const card = this.card(record, limit, spent, unpriced, now);
     this.host.raiseCard(card);
     this.options.tasks.capture.recordCardRaised(record.id, {
@@ -219,16 +241,16 @@ export class CostLimits {
    * The captain's click on a hold's card. Allow more raises this task's own
    * limit by one step past what it spent; No limit sets none on it; Stop
    * here moves every started task of its family to the backlog with its
-   * work kept. Each lifts the hold, and the family's lanes carry on.
+   * work kept. It leaves the hold standing so replies cannot resume a stopped turn.
    */
   answer(taskId: string, answer: CostAnswer): void {
     const facts = this.options.costLimits;
     const record = this.options.tasks.get(taskId);
     if (!facts || !record) return;
-    const hold = facts.store.hold(taskId);
-    const now = this.host.now();
     if (answer === "allow") {
-      const limit = hold?.limitUsd ?? limitUsd(this.limitFor(record)?.limit ?? { none: true });
+      const limit =
+        facts.store.hold(taskId)?.limitUsd ??
+        limitUsd(this.limitFor(record)?.limit ?? { none: true });
       if (limit === null) {
         this.release(record.id);
         return;
@@ -242,7 +264,6 @@ export class CostLimits {
       this.setTaskLimit(taskId, { none: true });
       return;
     }
-    facts.store.clearHold(taskId);
     this.options.tasks.note(taskId, said("recordNoteCrewCostLimitBacklogged"), {
       news: true,
       actor: "captain",
@@ -257,7 +278,6 @@ export class CostLimits {
       });
       if (!moved.ok) console.warn("[crew] a task at its cost limit stayed:", moved.text);
     }
-    void this.host.sweepGates(now);
   }
 
   /**

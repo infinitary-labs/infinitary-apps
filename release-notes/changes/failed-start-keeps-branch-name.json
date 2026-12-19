@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "failed-start-keeps-branch-name",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A task whose start failed now starts on its retry",
+      "body": "When a task's start failed while creating its working copy, every retry computed a longer branch name and the app refused the task instead of starting it. The branch's name is kept before the working copy is made, so a retry reuses the same branch and the task starts. A mark write that meets another writer's config lock now writes again once.",
+      "noPicture": "This fixes a working-copy creation failure without changing a view or control.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

@@ -8,7 +8,12 @@ import { startCore } from "../src/core/index";
 import { catalogRefreshesSettled, createModelRuntime } from "../src/core/pi/modelRuntime";
 import type { ModelRuntime } from "../src/core/pi/types";
 import { QUOTA_PROVIDERS } from "../src/core/quota/auth";
-import { BEDROCK_PROVIDER_ID, GROK_PROVIDER_ID, PROVIDER_CATALOG } from "../src/shared/providers";
+import {
+  BEDROCK_PROVIDER_ID,
+  GROK_PROVIDER_ID,
+  MISTRAL_PROVIDER_ID,
+  PROVIDER_CATALOG,
+} from "../src/shared/providers";
 import {
   seedAccountAuth,
   seedAccountRegistry,
@@ -41,7 +46,8 @@ vi.mock("./helpers/runTempRoot", async (importOriginal) => ({
  * its own stand-in), a Grok picture and an allowance read ask a port nothing
  * listens on, never the provider. A journey whose models.json names its own
  * stand-in gets the turn there, except a Copilot subscription's, whose own
- * token names its address. Every case is run: each kind of launch, what its
+ * token names its address, and a managed Mistral key's (issue #692), which
+ * reads nothing from models.json. Every case is run: each kind of launch, what its
  * models.json says of each provider, each sign-in the provider takes and
  * each model it lists, through the runtime the first mate's and the crew's
  * sessions take from the account (`vault.runtimeFor`).
@@ -77,6 +83,10 @@ const PROVIDERS = PROVIDER_CATALOG.filter(
   return { id: entry.id, pi };
 });
 const PI = new Map(PROVIDERS.map(({ id, pi }) => [id, pi]));
+// A managed Mistral key reads nothing from models.json (issue #692: the
+// account's key is isolated from the shared file), so its models and address
+// stay Pi's own whatever the file says.
+const IGNORES_MODELS_JSON = new Set([MISTRAL_PROVIDER_ID]);
 
 /** A made-up token in the shape the provider's own sign-in gives. */
 function madeUpAccess(providerId: string, secret: string): string {
@@ -351,14 +361,19 @@ describe.each(CASES)("$launch that names $names", ({ start, models, own }) => {
       const runtime = await run?.runtimeFor(accountId);
       const listed = runtime?.getModels(provider) ?? [];
       const stock = PI.get(provider)?.getModels() ?? [];
+      const journeyModel = `${provider}-of-a-journey`;
+      if (IGNORES_MODELS_JSON.has(provider))
+        expect(listed.map((model) => model.id)).not.toContain(journeyModel);
       expect(listed.map((model) => model.id)).toEqual(
         expect.arrayContaining([
           ...stock.map((model) => model.id),
-          ...(models === OWN_MODEL ? [`${provider}-of-a-journey`] : []),
+          ...(models === OWN_MODEL && !IGNORES_MODELS_JSON.has(provider) ? [journeyModel] : []),
         ]),
       );
       const there =
-        own && !(await namesItsOwnAddress(provider, entry)) ? OWN_ORIGIN : CLOSED_ORIGIN;
+        own && !IGNORES_MODELS_JSON.has(provider) && !(await namesItsOwnAddress(provider, entry))
+          ? OWN_ORIGIN
+          : CLOSED_ORIGIN;
 
       for (const { id } of listed) {
         const from = asked.length;

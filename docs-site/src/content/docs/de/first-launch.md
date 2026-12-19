@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "a42188c82c0713ad"
   "#connect-a-subscription":
-    "4bd296e5db7148ca"
+    "d7c48fde432cb945"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":
@@ -62,13 +62,14 @@ Nichts anderes funktioniert, bis ein Abo deinem ersten Offizier antworten kann.
 ## Ein Abo verbinden {#connect-a-subscription}
 
 Wähl **Dieser Computer**, damit dein erster Offizier auf dem Computer, den du gerade nutzt, bleibt.
-Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schaltfläche: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock und Eigene API.
+Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schaltfläche: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral und Eigene API.
 
 1. Wähl die Schaltfläche deines Anbieters.
 2. Melde dich so an, wie dieser Anbieter es verlangt.
    Manche öffnen die Anmeldeseite in deinem Browser.
    Copilot und Kimi Code zeigen einen Code: Drück **Code kopieren** und gib ihn dann auf der Seite des Anbieters ein.
    OpenRouter nimmt einen API-Schlüssel, den du einfügst.
+   Mistral nimmt einen API-Schlüssel, den du einfügst.
    OpenCode Go nimmt den Schlüssel, den du aus der OpenCode Console einfügst.
    Bei Amazon Bedrock wählst du eine Region und nutzt ein AWS-Profil auf dem Computer, den du gerade nutzt, oder fügst einen Bedrock-API-Schlüssel ein.
    Ein Anbieter, der beides anbietet, fragt, ob du dich **Mit deinem Browser anmelden** oder einen **API-Schlüssel** einfügen willst.

@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "a42188c82c0713ad"
   "#connect-a-subscription":
-    "4bd296e5db7148ca"
+    "d7c48fde432cb945"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":
@@ -62,13 +62,14 @@ Nada mais funciona até que uma assinatura consiga responder ao seu imediato.
 ## Conectar uma assinatura {#connect-a-subscription}
 
 Escolha **Este computador** para manter seu imediato no computador que você está usando.
-Aparece um botão para cada provedor que seu imediato pode usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock e API personalizada.
+Aparece um botão para cada provedor que seu imediato pode usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral e API personalizada.
 
 1. Escolha o botão do seu provedor.
 2. Faça login do jeito que esse provedor pedir.
    Alguns abrem a página de login no seu navegador.
    O Copilot e o Kimi Code mostram um código: pressione **Copiar código** e depois digite-o no site do provedor.
    O OpenRouter pede uma chave de API que você cola.
+   O Mistral pede uma chave de API que você cola.
    O OpenCode Go pede a chave que você cola do OpenCode Console.
    Com o Amazon Bedrock, escolha uma região e use um perfil da AWS no computador que você está usando ou cole uma chave de API do Bedrock.
    Um provedor que oferece as duas opções pergunta se você quer **Fazer login pelo navegador** ou colar uma **Chave de API**.

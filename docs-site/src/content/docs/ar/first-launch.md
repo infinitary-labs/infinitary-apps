@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "a42188c82c0713ad"
   "#connect-a-subscription":
-    "4bd296e5db7148ca"
+    "d7c48fde432cb945"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":
@@ -62,13 +62,14 @@ description: ما يعرضه Infinitary أول مرة تفتحه، وكيف تخ
 ## ربط اشتراك {#connect-a-subscription}
 
 اختر **هذا الحاسوب** ليبقى نائب القبطان على الحاسوب الذي تستخدمه.
-يظهر زر لكل مزوّد يستطيع نائب القبطان استخدامه: Codex وGrok وClaude وKimi Code وCopilot وOpenCode Go وOpenRouter وAmazon Bedrock وAPI مخصصة.
+يظهر زر لكل مزوّد يستطيع نائب القبطان استخدامه: Codex وGrok وClaude وKimi Code وCopilot وOpenCode Go وOpenRouter وAmazon Bedrock وMistral وAPI مخصصة.
 
 1. اختر زر مزوّدك.
 2. سجّل الدخول بالطريقة التي يطلبها ذلك المزوّد.
    بعضهم يفتح صفحة تسجيل الدخول في متصفحك.
    يعرض Copilot وKimi Code رمزًا: اضغط **نسخ الرمز**، ثم أدخله على موقع المزوّد.
    يأخذ OpenRouter مفتاح API تلصقه.
+   يأخذ Mistral مفتاح API تلصقه.
    يأخذ OpenCode Go المفتاح الذي تلصقه من OpenCode Console.
    مع Amazon Bedrock، اختر منطقة واستخدم ملف تعريف AWS على الحاسوب الذي تستخدمه أو الصق مفتاح API لـ Bedrock.
    المزوّد الذي يتيح الطريقتين يسألك هل تريد **تسجيل الدخول عبر متصفحك** أم لصق **مفتاح API**.

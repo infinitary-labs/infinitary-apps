@@ -83,6 +83,7 @@ accountsConnectNotSignedIn
 accountsConnectNotSignedInYet	here,provider	
 accountsConnectOpenFailed		
 accountsConnectOpenSignIn		
+accountsConnectPasteKey	provider	
 accountsConnectProvider	provider	
 accountsConnectSubmit		
 accountsConnectUpdateThere		
@@ -370,6 +371,8 @@ accountsCustomApiUseOn	on
 accountsCustomApiUseProfileSizes		
 accountsCustomApiUseProfileSizesFor	name	
 accountsCustomApiUseTitle	name,on	
+accountsMistralBlankKey		
+accountsMistralLegacyRoute		
 accountsPanelPlace	number	
 accountsQuotaOpenCodeGoNoPlan		
 accountsSavedResetBusy	account	
@@ -890,6 +893,7 @@ cardFirstmateCrewOnlyBody	model,provider
 cardFirstmateCrewOnlyChoose		
 cardFirstmateCrewOnlyOpen		
 cardFirstmateCrewOnlyTitle	model	
+cardFirstmateNoProviderSignIn		
 cardGateStripHeading	label	
 cardGateStripNote		
 cardGotIt		

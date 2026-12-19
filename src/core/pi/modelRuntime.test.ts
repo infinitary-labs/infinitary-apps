@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { MOCK_PROVIDER_ID, mockModelsJson } from "../../../tests/e2e/mockModels";
 import { stopPlacedWorld } from "../../../tests/helpers/placedWorldStops";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
@@ -534,6 +535,84 @@ describe("keys set on the computer", () => {
     expect(runtime.isUsingOAuth("github-copilot")).toBe(true);
     expect((await runtime.getAuth("github-copilot"))?.auth.apiKey).toBe("copilot-signed-in-access");
     expect(served(runtime, "github-copilot").length).toBeGreaterThan(0);
+  });
+});
+
+/**
+ * Pi's own providers the app does not offer read their key from a variable on
+ * the computer too, and a session with no account opens on whatever the base
+ * runtime serves: with GEMINI_API_KEY inherited, a journey ran its crew turns
+ * on Google at its real address, a key the person never added as an account.
+ * Only a key the person saved here, in models.json or the auth file, serves.
+ */
+describe("keys for providers the app does not offer, set on the computer", () => {
+  const VARIABLES = {
+    google: "GEMINI_API_KEY",
+    openai: "OPENAI_API_KEY",
+    anthropic: "ANTHROPIC_API_KEY",
+  } as const;
+  type Unoffered = keyof typeof VARIABLES;
+  const UNOFFERED = Object.keys(VARIABLES) as Unoffered[];
+  const SET = ["PI_OFFLINE", ...Object.values(VARIABLES)];
+  const saved = new Map<string, string | undefined>();
+
+  beforeEach(() => {
+    for (const name of SET) saved.set(name, process.env[name]);
+    process.env.PI_OFFLINE = "1";
+    for (const provider of UNOFFERED) process.env[VARIABLES[provider]] = `${provider}-computer-key`;
+  });
+
+  afterEach(() => {
+    for (const [name, value] of saved) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+    saved.clear();
+  });
+
+  function store(models?: unknown) {
+    const dir = scratchDir("infinitary-model-runtime-unoffered-keys-");
+    mkdirSync(dir, { recursive: true });
+    const authPath = join(dir, "auth.json");
+    writeFileSync(authPath, "{}", { mode: 0o600 });
+    const modelsPath = join(dir, "models.json");
+    if (models) writeFileSync(modelsPath, JSON.stringify(models));
+    return { authPath, modelsPath };
+  }
+
+  it.each(UNOFFERED)("serves no %s model and no key from the computer", async (provider) => {
+    const catalogBaseUrl = await startCatalog(({ status }) => status(500, "offline"));
+    const runtime = await createModelRuntime({ ...store(), catalogBaseUrl });
+    expect(runtime.getAvailableSnapshot().filter((model) => model.provider === provider)).toEqual(
+      [],
+    );
+    expect(runtime.getProviderAuthStatus(provider)).toEqual({ configured: false });
+    const model = runtime.getModels(provider)[0];
+    expect(model).toBeDefined();
+    expect(await runtime.getAuth(model as NonNullable<typeof model>)).toBeUndefined();
+  });
+
+  it("leaves a provider only models.json defines to that file", async () => {
+    const catalogBaseUrl = await startCatalog(({ status }) => status(500, "offline"));
+    const runtime = await createModelRuntime({
+      ...store(JSON.parse(mockModelsJson(9))),
+      catalogBaseUrl,
+    });
+    expect(runtime.getProvider(MOCK_PROVIDER_ID)).toBeDefined();
+    expect(runtime.getRegisteredNativeProvider(MOCK_PROVIDER_ID)).toBeUndefined();
+  });
+
+  it("serves Google on a key the person saved in models.json", async () => {
+    const catalogBaseUrl = await startCatalog(({ status }) => status(500, "offline"));
+    const runtime = await createModelRuntime({
+      ...store({ providers: { google: { apiKey: "google-models-json-key" } } }),
+      catalogBaseUrl,
+    });
+    const google = runtime.getAvailableSnapshot().filter((model) => model.provider === "google");
+    expect(google.length).toBeGreaterThan(0);
+    expect((await runtime.getAuth(google[0] as (typeof google)[0]))?.auth.apiKey).toBe(
+      "google-models-json-key",
+    );
   });
 });
 

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "environment-provider-keys",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A provider key set on your computer no longer runs work you did not give it",
+      "body": "When a key such as GEMINI_API_KEY or OPENAI_API_KEY is set on your computer, as it can be on Windows or when you start the app from a terminal, your first mate and crew no longer run on it unless you add it as an account. Before, work with no account to run on could go to that provider on the key.",
+      "noPicture": "No screen changes: work without an account no longer runs on a key set on the computer.",
+      "noDocsSite": "The docs site names only accounts the person adds; this fix makes the app hold to that when a provider key is set on the computer.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

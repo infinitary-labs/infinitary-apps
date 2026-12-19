@@ -67,11 +67,12 @@ export class PiAuthService {
    * leftover legacy credential here must not create a shadow account.
    *
    * A provider counts only when models.json defines it or the auth file
-   * saves its key. Pi also serves a built-in provider whose key it finds in
-   * the process environment, and a Windows app keeps its whole environment
-   * (hostEnv.ts): a key such as OPENAI_API_KEY there outlives an uninstall
-   * and a data wipe, and counting it hid the sign-in screen on a fresh
-   * install with no account added (docs/first-launch.md).
+   * saves its key, never on a key only the process environment holds, which
+   * the runtime does not serve either (`keepKeysInTheStore` in
+   * modelRuntime.ts). A Windows app keeps its whole environment (hostEnv.ts):
+   * a key such as OPENAI_API_KEY there outlives an uninstall and a data
+   * wipe, and counting it hid the sign-in screen on a fresh install with no
+   * account added (docs/first-launch.md).
    */
   customProviderModels(): { provider: string; id: string }[] {
     const defined = this.modelsJsonProviders();

@@ -19,7 +19,11 @@ import { withoutRunnerSession } from "../helpers/runnerSession";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedMockModelCatalog } from "./accountFixtures";
 import { keysWaitForCards } from "./cardArrival";
-import { CLOSED_PROVIDERS_ENV, closedProvidersScript } from "./closedProviders";
+import {
+  CLOSED_PROVIDERS_ENV,
+  closedProvidersScript,
+  withoutProviderKeys,
+} from "./closedProviders";
 import { launchDiagnostics } from "./launchDiagnostics";
 import { readInMain, rememberApp } from "./mainProcess";
 import { type MockClaudeTurns, writeMockClaudeClient } from "./mockClaudeClient";
@@ -513,8 +517,12 @@ export function hermeticEnv(input: {
   const { userDataDir, homeDir, loopbackPort } = input;
   return {
     // Nothing of the session that ran the tests (tests/helpers/runnerSession.ts),
-    // even when this launch runs outside the e2e global setup.
-    ...(withoutAwsEnvironment(withoutRunnerSession(process.env)) as Record<string, string>),
+    // even when this launch runs outside the e2e global setup, and none of its
+    // provider keys: a spec that needs one names it in `env`.
+    ...(withoutProviderKeys(withoutAwsEnvironment(withoutRunnerSession(process.env))) as Record<
+      string,
+      string
+    >),
     // Never inherit a leftover Vite dev server: e2e must load the bundle.
     ELECTRON_RENDERER_URL: "",
     INFINITARY_USER_DATA_DIR: userDataDir,

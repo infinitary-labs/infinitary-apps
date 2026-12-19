@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "hermetic-launch-provider-keys",
+      "reason": "Keep provider keys from the test runner's shell out of apps the journey launcher starts, so no journey's model turn reaches a real provider; only how the project is tested changes."
+    }
+  ]
+}

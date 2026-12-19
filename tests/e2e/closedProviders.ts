@@ -38,6 +38,71 @@ export const CLOSED_PROVIDERS_ENV = {
 };
 
 /**
+ * The variables Pi reads as a provider's own sign-in when the account's store
+ * holds none: every built-in provider's key, and the settings Google Vertex
+ * and Cloudflare sign in with. A runner's shell may carry one. The app
+ * ignores such a key (`storedKeyOnly`, `docs/architecture.md`), and the
+ * launcher drops it anyway so no journey depends on that guard holding.
+ * Amazon's and Anthropic's go with `withoutAwsEnvironment` and
+ * `withoutRunnerSession`.
+ * `tests/e2e-launch.test.ts` fails for a variable a provider reads that a
+ * hermetic launch keeps.
+ */
+export const PROVIDER_KEY_VARIABLES: ReadonlySet<string> = new Set([
+  "AI_GATEWAY_API_KEY",
+  "ANT_LING_API_KEY",
+  "AZURE_OPENAI_API_KEY",
+  "BASETEN_API_KEY",
+  "CEREBRAS_API_KEY",
+  "CLOUDFLARE_ACCOUNT_ID",
+  "CLOUDFLARE_API_KEY",
+  "CLOUDFLARE_GATEWAY_ID",
+  "COPILOT_GITHUB_TOKEN",
+  "DEEPSEEK_API_KEY",
+  "FIREWORKS_API_KEY",
+  "GCLOUD_PROJECT",
+  "GEMINI_API_KEY",
+  "GOOGLE_APPLICATION_CREDENTIALS",
+  "GOOGLE_CLOUD_API_KEY",
+  "GOOGLE_CLOUD_LOCATION",
+  "GOOGLE_CLOUD_PROJECT",
+  "GROQ_API_KEY",
+  "HF_TOKEN",
+  "KIMI_API_KEY",
+  "META_API_KEY",
+  "MINIMAX_API_KEY",
+  "MINIMAX_CN_API_KEY",
+  "MISTRAL_API_KEY",
+  "MOONSHOT_API_KEY",
+  "NVIDIA_API_KEY",
+  "OPENAI_API_KEY",
+  "OPENCODE_API_KEY",
+  "OPENROUTER_API_KEY",
+  "QWEN_TOKEN_PLAN_API_KEY",
+  "QWEN_TOKEN_PLAN_CN_API_KEY",
+  "QWEN_TOKEN_PLAN_INDIVIDUAL_API_KEY",
+  "QWEN_TOKEN_PLAN_INDIVIDUAL_CN_API_KEY",
+  "QWEN_TOKEN_PLAN_TEAM_API_KEY",
+  "QWEN_TOKEN_PLAN_TEAM_CN_API_KEY",
+  "RADIUS_API_KEY",
+  "TOGETHER_API_KEY",
+  "TYPESAFE_API_KEY",
+  "XAI_API_KEY",
+  "XIAOMI_API_KEY",
+  "XIAOMI_TOKEN_PLAN_AMS_API_KEY",
+  "XIAOMI_TOKEN_PLAN_CN_API_KEY",
+  "XIAOMI_TOKEN_PLAN_SGP_API_KEY",
+  "ZAI_API_KEY",
+  "ZAI_CODING_CN_API_KEY",
+]);
+
+export function withoutProviderKeys(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(env).filter(([name]) => !PROVIDER_KEY_VARIABLES.has(name)),
+  );
+}
+
+/**
  * Every address of a model provider a packaged launch asks on a seeded
  * sign-in: its turns, a sign-in's own address, Grok's pictures, every
  * allowance read and a sign-in's own model list. A packaged launch reads

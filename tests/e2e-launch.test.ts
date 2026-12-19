@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QUOTA_PROVIDERS } from "../src/core/quota/auth";
 import { createQuotaFetcher } from "../src/core/quota/fetchQuota";
@@ -88,6 +89,36 @@ describe("the hermetic environment", () => {
     const asked = readStandIns(false, env).pushRelayUrl ?? PHONE_PUSH_RELAY;
 
     expect(asked).toBe("http://127.0.0.1:9/v1/push");
+  });
+
+  // A GEMINI_API_KEY in the runner's shell reached the app, Pi read it as a
+  // Google sign-in, and journeys' crew turns went to Google's real address.
+  // The variables come from Pi's own providers, each asked for its key with
+  // nothing set, so a provider Pi adds with a variable of its own fails here.
+  it("keeps every provider key the runner's shell holds out of the app", async () => {
+    const read = new Set<string>();
+    for (const provider of builtinProviders()) {
+      await provider.auth.apiKey?.resolve({
+        ctx: {
+          env: async (name) => {
+            read.add(name);
+            return undefined;
+          },
+          fileExists: async () => false,
+        },
+        signal: new AbortController().signal,
+      });
+    }
+    expect(read).toContain("GEMINI_API_KEY");
+    for (const name of read) vi.stubEnv(name, "key-in-the-runner-shell");
+    try {
+      const dir = temporaryCheckout();
+      const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
+
+      expect([...read].filter((name) => name in env)).toEqual([]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   // INF-14086: a provider's new answer to a made-up sign-in must never fail a

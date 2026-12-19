@@ -114,13 +114,14 @@ test("a program's sign-in started by the crewmate ends at the program's return a
   const providerUrl = `http://127.0.0.1:${(provider.address() as AddressInfo).port}`;
   const authorize = `${providerUrl}/oauth/authorize?response_type=code&client_id=app_program&redirect_uri=${encodeURIComponent(`${programUrl}/auth/callback`)}&state=st4te`;
   const title = `${PROGRAM_SIGN_IN_MARKER}${authorize}`;
+  // The task's title keeps only the start of the brief's words.
   const detail = (): Promise<TaskDetail | null> =>
-    page.evaluate(async (wanted) => {
-      const row = (await window.infinitary.tasks.board()).tasks.find(
-        (task) => task.title === wanted,
+    page.evaluate(async (start) => {
+      const row = (await window.infinitary.tasks.board()).tasks.find((task) =>
+        task.title.startsWith(start),
       );
       return row ? window.infinitary.tasks.detail(row.id) : null;
-    }, title);
+    }, `${PROGRAM_SIGN_IN_MARKER}${providerUrl}/`);
   try {
     await resizeWindow(app, page, { width: 1280, height: 900 });
     await promptInput(page).fill(`${SPAWN_PROMPT_MARKER} ${title}`);

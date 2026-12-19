@@ -40,13 +40,14 @@ function safelyStoppingCrewmate(options: FakeSessionOptions = {}) {
   return Object.assign(crewmate, { stops });
 }
 
-function costSetup() {
+function costSetup(crewmates: ReturnType<typeof fakeCrewmate>[] = []) {
   const crewmate = safelyStoppingCrewmate({
     model: { provider: "anthropic", id: "claude-opus-5-5" },
   });
   let usage: UsageStore | undefined;
   let store: CostLimitStore | undefined;
   const h = setup(crewmate, {
+    crewmates,
     costLimits: (db) => {
       usage = new UsageStore(db);
       store = new CostLimitStore(db);
@@ -78,8 +79,11 @@ function costSetup() {
   };
 }
 
-async function heldTask(notes: readonly string[] = []) {
-  const h = costSetup();
+async function heldTask(
+  notes: readonly string[] = [],
+  crewmates: ReturnType<typeof fakeCrewmate>[] = [],
+) {
+  const h = costSetup(crewmates);
   const { taskId } = await h.supervisor.intake.commission({
     title: "Rewrite the importer",
     intent: intentOf("rewrite the importer"),
@@ -313,6 +317,43 @@ describe("CostLimits", () => {
       }
     },
   );
+
+  it("sends a directly started part's brief once, only after Allow more", async () => {
+    const reviewer = fakeCrewmate({ sessionId: "review-session" });
+    const h = await heldTask([], [reviewer]);
+    try {
+      h.crewmate.stops[0]?.();
+      await tick();
+      const part = seedTask(h.tasks, {
+        id: "review",
+        title: "Review the importer",
+        status: "idle",
+        parentId: h.taskId,
+      });
+      const brief = "Check which input formats the importer supports.";
+      await h.supervisor.starts.startTask({
+        taskId: part.id,
+        title: part.title,
+        brief,
+        repoId: null,
+        routed: undefined,
+        fresh: true,
+      });
+      await tick();
+      expect(reviewer.promptCalls).toHaveLength(0);
+      expect(h.inbox.pending(part.id)).toHaveLength(1);
+
+      h.supervisor.cardActions.act(costCardId(h.taskId), "allow-more");
+      await tick();
+      expect(reviewer.promptCalls).toEqual([expect.stringContaining(brief)]);
+      reviewer.finishPrompt();
+      await tick();
+      expect(h.inbox.pending(part.id)).toHaveLength(0);
+      expect(reviewer.promptCalls).toHaveLength(1);
+    } finally {
+      await h.supervisor.disposeAll();
+    }
+  });
 
   it("lets the captain's words set another amount, which lifts a hold it now clears", async () => {
     const h = await heldTask();

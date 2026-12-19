@@ -207,6 +207,37 @@ describe("the import check and the request fields", () => {
     expect(replayed.every((message) => message.tool_call_id === signed)).toBe(true);
   });
 
+  // Issue #665: a gateway whose tool call id is a plain name of about 2,100
+  // characters (base64url text after a short prefix, no `__thought__` form).
+  const longPlain = (length: number) =>
+    `ch1_${"c3ludGhldGljIHNpZ25lZCByZWFzb25pbmcgYmxvYg-".repeat(length)}`.slice(0, length);
+
+  it.each([129, 1903, 2122, 65536])(
+    "passes a plain tool call id of %i characters, and replays it unchanged",
+    async (length) => {
+      const plain = longPlain(length);
+      expect(plain).toHaveLength(length);
+      const { requests, makeTransport } = gateway(plain);
+      await checkCustomApiModel(candidate(), undefined, makeTransport);
+      const replayed = requests
+        .flatMap((body) => body.messages as { role: string; tool_call_id?: string }[])
+        .filter((message) => message.role === "tool");
+      expect(replayed.length).toBeGreaterThan(0);
+      expect(replayed.every((message) => message.tool_call_id === plain)).toBe(true);
+    },
+  );
+
+  it.each([
+    ["longer than 65536 characters", longPlain(65537)],
+    ["holding a space", `${longPlain(2000)} x`],
+    ["holding a plus sign", `${longPlain(2000)}+x`],
+  ])("still refuses a plain tool call id %s", async (_name, bad) => {
+    const { makeTransport } = gateway(bad);
+    await expect(checkCustomApiModel(candidate(), undefined, makeTransport)).rejects.toMatchObject({
+      category: "incompatible",
+    });
+  });
+
   it.each([
     ["longer than 65536 characters", `call_1__thought__${"A".repeat(65537)}`],
     ["holding a space", "call_1__thought__AAAA BBBB"],

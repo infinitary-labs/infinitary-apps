@@ -84,7 +84,9 @@ export function fakeBridge(answers: Answers = {}): FakeBridge {
         return { state: null, failed: false };
       // A browser page has no main process; tests of divergent focus must override this answer.
       if (channel === "inf:frames:focused" && !table.has(channel))
-        return document.activeElement instanceof HTMLIFrameElement ? document.activeElement.name : null;
+        return document.activeElement instanceof HTMLIFrameElement
+          ? document.activeElement.name
+          : null;
       if (!table.has(channel)) {
         unanswered.push(channel);
         throw new Error(`The browser test gave no answer for ${channel}`);

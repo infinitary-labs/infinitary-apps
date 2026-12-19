@@ -52,6 +52,27 @@ function isWebAddress(url: string): boolean {
   return /^https?:\/\//i.test(url);
 }
 
+/** Two addresses of one page: the same origin and path, whatever their query or fragment. */
+function samePage(one: string, other: string): boolean {
+  const a = URL.parse(one);
+  const b = URL.parse(other);
+  return a !== null && b !== null && a.origin === b.origin && a.pathname === b.pathname;
+}
+
+/**
+ * Where a sign-in on the browser's page starts again in the other profile
+ * (docs/task-browser.md, "Signed-in sites"): where the crewmate's open began,
+ * while the page is still where that open's redirects landed, since what they
+ * set, such as the pending request of a sign-in that returns to a program on
+ * this computer, stays in the context the page leaves; otherwise the page's
+ * own address.
+ */
+function signInStart(browser: Browser): string {
+  const address = addressOf(browser, browser.current);
+  const redirected = browser.current.redirected;
+  return redirected && samePage(redirected.to, address) ? redirected.from : address;
+}
+
 /**
  * The signed-in site a request card may offer for the browser a fact reads
  * (docs/task-browser.md, "Signed-in sites"): the one the fact offers while
@@ -341,11 +362,11 @@ export class SavedSignInGrants {
 
   /**
    * The captain took a browser whose crewmate asked for a sign-in: its
-   * page reopens in the kept profile, at the same address, so what the
+   * page reopens in the kept profile, at the sign-in's start, so what the
    * captain signs in to stays (docs/task-browser.md, "Signed-in sites").
    */
   async openForSignIn(taskId: string, browser: Browser): Promise<void> {
-    const url = addressOf(browser, browser.current);
+    const url = signInStart(browser);
     if (!isWebAddress(url) || browser.captains || !this.core.options.signIns) return;
     if (!(await this.move(taskId, browser, true, url))) {
       this.core.options.note?.(
@@ -421,9 +442,11 @@ export class SavedSignInGrants {
       browser.request = undefined;
       // The site reads its sign-in on the next load: in the kept profile, or
       // a reload there, unless the page answers a form a reload would resend.
+      // A sign-in's start the task may not open there leaves the page's own address.
+      const start = signInStart(browser);
       const outcome = browser.kept
         ? await loadOwn(browser.current, browser.current.page.reload()).catch(() => undefined)
-        : await this.move(taskId, browser, true, address);
+        : await this.move(taskId, browser, true, this.allows(browser, start) ? start : address);
       if (this.core.browsers.get(taskId) !== browser) {
         return { ok: false, text: "This browser stopped before it could use your sign-in." };
       }

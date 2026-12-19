@@ -11,6 +11,7 @@ import {
   type BrowsersCore,
   loadOwn,
   NUMBER_WORDS,
+  openOwn,
   outlineOptions,
   type PageEntry,
   quoted,
@@ -547,7 +548,7 @@ export class CrewmateCommands {
       // A site its task may use in the kept profile opens there; any other opens outside it.
       const inProfile = await this.core.grants.openIn(taskId, opened, href);
       if (cancelled()) return browserPolicyRefusal();
-      const outcome = inProfile ?? (await loadOwn(opened.current, opened.current.page.load(href)));
+      const outcome = inProfile ?? (await openOwn(opened.current, href));
       return answer(opened, () => `${fresh}${loadLead(opened, outcome, `Opened ${href}.`, href)}`);
     });
   }

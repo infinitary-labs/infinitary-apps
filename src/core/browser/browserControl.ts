@@ -137,7 +137,7 @@ export class BrowserControl {
       // Until he returns it, a site his input reaches may write the clipboard (docs/task-browser.md, "Copy").
       for (const entry of browser.pages) entry.page.allowCopies();
       this.forget(browser);
-      // A sign-in the crewmate asked for happens in the kept profile, where it stays.
+      // A sign-in the crewmate asked for happens in the kept profile, where it stays, from its start.
       if (browser.request?.signIn && !browser.kept)
         await this.core.grants.openForSignIn(taskId, browser);
       else if (browser.kept) await this.core.grants.readKeepAs(taskId, browser);

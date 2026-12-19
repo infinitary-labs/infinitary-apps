@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "offline-panel-integration-gates",
+      "reason": "Adds an isolated host integration test without changing app behavior."
+    }
+  ]
+}

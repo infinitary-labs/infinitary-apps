@@ -102,6 +102,10 @@ if [ -n "$person" ]; then
   if [ -z "$data" ]; then
     if [ -d "$HOME/Library/Application Support" ]; then
       data="$HOME/Library/Application Support/infinitary"
+    elif [ -n "${APPDATA:-}" ]; then
+      # Windows keeps the app's data in %APPDATA%\infinitary, which Git's sh
+      # reads as the same variable.
+      data="$APPDATA/infinitary"
     else
       data="${XDG_CONFIG_HOME:-$HOME/.config}/infinitary"
     fi

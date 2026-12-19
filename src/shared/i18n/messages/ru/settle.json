@@ -34,5 +34,8 @@
   "settleMergingAfterTurn": "Слияние выполнится, когда член экипажа закончит текущую работу",
   "settleMergingChange": "Идёт слияние {change}",
   "settleMergingChangeAfterTurn": "Слияние {change} выполнится, когда член экипажа закончит текущую работу",
-  "settleProjectAddressChanged": "Адрес проекта изменился. Покажите новую карточку слияния."
+  "settleProjectAddressChanged": "Адрес проекта изменился. Покажите новую карточку слияния.",
+  "settleRebaseRefused": "не удалось обновить до последней версии — git не начал, причина в ленте задачи",
+  "settleTaskWorktreeOtherBranch": "папка этой задачи находится на другой ветке — сначала верните её на ветку задачи",
+  "settleTaskWorktreeUncommitted": "в папке этой задачи есть незакоммиченные изменения — закоммитьте их или отложите"
 }

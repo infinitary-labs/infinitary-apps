@@ -8,6 +8,8 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { TASK_WORKTREE_DIRTY_REFUSAL } from "../../src/core/workspace/localLand";
+import { plainProblem } from "../../src/shared/plainProblem";
 import type { TaskDetail } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
@@ -597,6 +599,104 @@ test("the same settle merge effect on a local-only task lands the branch into th
   } finally {
     await launched.close();
     await github.close();
+  }
+});
+
+/**
+ * Landing task work after the checkout's branch moved on: the captain's ask
+ * ("whenever you do 'chore: integrate task work' you are creating merges")
+ * is that the landing replays the task's commits onto the branch and
+ * fast-forwards it, so the history stays one line and no merge commit is
+ * written. Real git repository, real task worktree, the real click.
+ */
+function seedLocalLanding(label: string, taskId: string, title: string) {
+  const userDataDir = scratchDir(label);
+  const repo = seedRepo(userDataDir, taskId);
+  const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" }).toString();
+  // e2e-fixture: input -- Another change reaches main after the task branched, so a merge would be needed.
+  writeFileSync(join(repo.repoDir, "elsewhere.txt"), "Landed by someone else.\n");
+  git("-C", repo.repoDir, "add", "elsewhere.txt");
+  git("-C", repo.repoDir, "commit", "-m", "feat: work that landed meanwhile");
+  const mainBefore = git("-C", repo.repoDir, "rev-parse", "main").trim();
+  const originalBranchHead = repo.branchHead();
+  const db = openDatabase(userDataDir);
+  seedTask(new TaskService({ db, strict: true }), {
+    id: taskId,
+    title,
+    status: "idle",
+    repoDir: repo.repoDir,
+    worktreeDir: repo.worktreeDir,
+    branch: repo.branch,
+  });
+  seedCompletionCard(db, taskId, "Merge the branch");
+  db.close();
+  return { userDataDir, repo, git, mainBefore, originalBranchHead };
+}
+
+test("landing a task after main moved on replays its commits and fast-forwards, writing no merge commit", async () => {
+  const taskId = "replaytask";
+  const { userDataDir, repo, git, mainBefore, originalBranchHead } = seedLocalLanding(
+    "infinitary-settle-replay-",
+    taskId,
+    "Replay the branch",
+  );
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { page } = launched;
+    await expandDock(page, "activity");
+    await page.getByRole("button", { name: "Merge the branch", exact: true }).click();
+    await expectNoCard(page, READY_CARD_TITLE);
+    await expect(putInLine(page, await taskKey(page, "Replay the branch"))).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect
+      .poll(() => page.evaluate((id) => window.infinitary.tasks.detail(id), taskId))
+      .toMatchObject({ status: "done", closedReason: "landed" });
+    const subjects = git("-C", repo.repoDir, "log", "--format=%s", "main").trim().split("\n");
+    expect(subjects).toEqual([
+      "feat: the crewmate's work",
+      "feat: work that landed meanwhile",
+      "init",
+    ]);
+    expect(git("-C", repo.repoDir, "rev-list", "--merges", "main").trim()).toBe("");
+    // The replayed commit sits directly on what main held before the landing.
+    expect(git("-C", repo.repoDir, "rev-parse", "main~1").trim()).toBe(mainBefore);
+    // Closing a landed task deletes its branch, so main is compared with the branch's original head, not read from it.
+    expect(git("-C", repo.repoDir, "rev-parse", "main").trim()).not.toBe(originalBranchHead);
+  } finally {
+    await launched.close();
+  }
+});
+
+test("landing a task whose folder holds an uncommitted edit says so in plain words and moves nothing", async () => {
+  const taskId = "dirtytask";
+  const { userDataDir, repo, git, mainBefore } = seedLocalLanding(
+    "infinitary-settle-dirty-",
+    taskId,
+    "Land the dirty branch",
+  );
+  // e2e-fixture: input -- An edit the crewmate has not committed.
+  writeFileSync(join(repo.worktreeDir, "feature.txt"), "An edit not committed yet.\n");
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { page } = launched;
+    await expandDock(page, "activity");
+    await page.getByRole("button", { name: "Merge the branch", exact: true }).click();
+    const key = await taskKey(page, "Land the dirty branch");
+    // The words the landing refuses with, which plainProblem owns the line for.
+    await expect(noteLines(page, key)).toContainText(plainProblem(TASK_WORKTREE_DIRTY_REFUSAL), {
+      timeout: 20_000,
+    });
+    await expect(noteLines(page, key)).not.toContainText(plainProblem("An unmapped failure."));
+    await expect(putInLine(page, key)).toHaveCount(0);
+    expect(git("-C", repo.repoDir, "rev-parse", "main").trim()).toBe(mainBefore);
+    expect(existsSync(repo.worktreeDir)).toBe(true);
+    expect(await page.evaluate((id) => window.infinitary.tasks.detail(id), taskId)).toMatchObject({
+      status: "active",
+      closedReason: null,
+    });
+  } finally {
+    await launched.close();
   }
 });
 

@@ -7506,6 +7506,9 @@ settleMergingAfterTurn
 settleMergingChange	change	
 settleMergingChangeAfterTurn	change	
 settleProjectAddressChanged		
+settleRebaseRefused		
+settleTaskWorktreeOtherBranch		
+settleTaskWorktreeUncommitted		
 shareAddNote		
 shareAddNoteOnWords		
 shareAddYourName		

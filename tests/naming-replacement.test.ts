@@ -142,11 +142,11 @@ describe("a legacy naming manifest loads but only the written guide is used", ()
     await git(home, ["commit", "-m", "[DOCS] Move main"]);
     const moved = await git(home, ["rev-parse", "main"]);
     expect(await workspace.landTaskWork(task)).toEqual({
-      mode: "merge",
+      mode: "fast-forward",
       into: "main",
       landed: { sha: await git(home, ["rev-parse", "main"]), from: moved },
     });
-    expect(await subject(home)).toBe("integrate task work");
+    expect(await subject(home)).toBe("[APP] Add the export");
     const kept = await workspace.createTaskWorktree("team2222");
     writeFileSync(join(kept.cwd, "draft.md"), "draft\n");
     expect(await workspace.keepUnlandedWork(kept, { keepAlways: true })).not.toBeNull();

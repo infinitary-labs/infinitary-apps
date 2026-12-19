@@ -7240,6 +7240,9 @@
 "settleMergingChange" = "Идёт слияние %1$@";
 "settleMergingChangeAfterTurn" = "Слияние %1$@ выполнится, когда член экипажа закончит текущую работу";
 "settleProjectAddressChanged" = "Адрес проекта изменился. Покажите новую карточку слияния.";
+"settleRebaseRefused" = "не удалось обновить до последней версии — git не начал, причина в ленте задачи";
+"settleTaskWorktreeOtherBranch" = "папка этой задачи находится на другой ветке — сначала верните её на ветку задачи";
+"settleTaskWorktreeUncommitted" = "в папке этой задачи есть незакоммиченные изменения — закоммитьте их или отложите";
 "shareAddNote" = "Добавить пометку";
 "shareAddNoteOnWords" = "Добавить пометку";
 "shareAddYourName" = "Добавить своё имя";

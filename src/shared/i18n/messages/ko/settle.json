@@ -34,5 +34,8 @@
   "settleMergingAfterTurn": "선원이 하던 일을 마치면 병합해요",
   "settleMergingChange": "{change} 병합 중",
   "settleMergingChangeAfterTurn": "선원이 하던 일을 마치면 {change}을(를) 병합해요",
-  "settleProjectAddressChanged": "프로젝트 주소가 변경되었습니다. 새 병합 카드를 표시하세요."
+  "settleProjectAddressChanged": "프로젝트 주소가 변경되었습니다. 새 병합 카드를 표시하세요.",
+  "settleRebaseRefused": "최신 상태로 만들지 못했어요. git이 작업을 시작하지 않았고, 이유는 작업 타임라인에 있어요",
+  "settleTaskWorktreeOtherBranch": "이 작업의 폴더가 다른 브랜치에 있어요. 먼저 작업 브랜치로 되돌리세요",
+  "settleTaskWorktreeUncommitted": "이 작업의 폴더에 아직 커밋하지 않은 변경이 있어요. 커밋하거나 잠시 치워 두세요"
 }

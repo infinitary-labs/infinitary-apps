@@ -42,7 +42,7 @@ describe("instruction-only names (issue #755)", () => {
     ]);
   });
 
-  it("preserves a plain incoming subject and historical subjects when the local branch diverged", async () => {
+  it("keeps each commit's own subject when the local branch diverged, with no merge commit", async () => {
     const workspace = new WorkspaceService(appPathsFor(scratchDir("inf-diverged-names-")), {
       pool: false,
     });
@@ -56,11 +56,10 @@ describe("instruction-only names (issue #755)", () => {
       ...task,
       authored: { head, subject: "APP-42 Restore login", body: "Refs: APP-42" },
     });
-    expect(await git(dir, ["log", "-1", "--format=%B"])).toBe(
-      "APP-42 Restore login\n\nRefs: APP-42",
+    expect(await git(dir, ["log", "--format=%s", "-3"])).toBe(
+      "plain incoming subject\nfix: other work\nold plain subject",
     );
-    expect(await git(dir, ["log", "-1", "--format=%s", "HEAD^2"])).toBe("plain incoming subject");
-    expect(await git(dir, ["log", "-1", "--format=%s", "HEAD^2^"])).toBe("old plain subject");
+    expect(await git(dir, ["log", "--merges", "--format=%s"])).toBe("");
   });
   it("still lets the project's commit hook reject the author's name", async () => {
     const workspace = new WorkspaceService(appPathsFor(scratchDir("inf-hook-names-")), {

@@ -7240,6 +7240,9 @@
 "settleMergingChange" = "Merging %1$@";
 "settleMergingChangeAfterTurn" = "Merging %1$@ once its crewmate finishes what it is doing";
 "settleProjectAddressChanged" = "The project address changed. Show a new merge card.";
+"settleRebaseRefused" = "could not bring it up to date - git would not start it, and the reason is on the task's timeline";
+"settleTaskWorktreeOtherBranch" = "the task's folder is on another branch - switch it back to the task's branch first";
+"settleTaskWorktreeUncommitted" = "the task's folder has edits that are not committed yet - commit or set them aside first";
 "shareAddNote" = "Add a note";
 "shareAddNoteOnWords" = "Add a note";
 "shareAddYourName" = "Add your name";

@@ -7240,6 +7240,9 @@
 "settleMergingChange" = "Fusionando %1$@";
 "settleMergingChangeAfterTurn" = "Fusionando %1$@ cuando su tripulante termine lo que está haciendo";
 "settleProjectAddressChanged" = "La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión.";
+"settleRebaseRefused" = "no se pudo poner al día - git no lo inició, y el motivo está en la cronología de la tarea";
+"settleTaskWorktreeOtherBranch" = "la carpeta de esta tarea está en otra rama: vuelve a ponerla en la rama de la tarea primero";
+"settleTaskWorktreeUncommitted" = "la carpeta de esta tarea tiene cambios sin confirmar: confírmalos o guárdalos aparte primero";
 "shareAddNote" = "Añadir una nota";
 "shareAddNoteOnWords" = "Añadir una nota";
 "shareAddYourName" = "Añade tu nombre";

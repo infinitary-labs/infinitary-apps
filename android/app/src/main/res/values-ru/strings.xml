@@ -8845,6 +8845,9 @@
     <string name="settleMergingChange">Идёт слияние %1$s</string>
     <string name="settleMergingChangeAfterTurn">Слияние %1$s выполнится, когда член экипажа закончит текущую работу</string>
     <string name="settleProjectAddressChanged">Адрес проекта изменился. Покажите новую карточку слияния.</string>
+    <string name="settleRebaseRefused">не удалось обновить до последней версии — git не начал, причина в ленте задачи</string>
+    <string name="settleTaskWorktreeOtherBranch">папка этой задачи находится на другой ветке — сначала верните её на ветку задачи</string>
+    <string name="settleTaskWorktreeUncommitted">в папке этой задачи есть незакоммиченные изменения — закоммитьте их или отложите</string>
     <string name="shareAddNote">Добавить пометку</string>
     <string name="shareAddNoteOnWords">Добавить пометку</string>
     <string name="shareAddYourName">Добавить своё имя</string>

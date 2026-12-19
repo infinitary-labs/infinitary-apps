@@ -7240,6 +7240,9 @@
 "settleMergingChange" = "Scalanie: %1$@";
 "settleMergingChangeAfterTurn" = "Scalenie (%1$@) nastąpi, gdy członek załogi skończy to, co teraz robi";
 "settleProjectAddressChanged" = "Adres projektu się zmienił. Pokaż nową kartę scalenia.";
+"settleRebaseRefused" = "nie udało się zaktualizować – git nie rozpoczął operacji, a powód jest na osi czasu zadania";
+"settleTaskWorktreeOtherBranch" = "folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania";
+"settleTaskWorktreeUncommitted" = "folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok";
 "shareAddNote" = "Dodaj uwagę";
 "shareAddNoteOnWords" = "Dodaj uwagę";
 "shareAddYourName" = "Dodaj swoje imię";

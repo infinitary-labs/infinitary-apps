@@ -135,6 +135,32 @@ describe("pushedProviderViews", () => {
     expect(row?.windows[0]?.percentRemaining).toBe(50);
   });
 
+  // #1943: a pushed row says it is stale but not how old, because the window
+  // times the staleness was read from are dropped. The row that makes it
+  // stale is the oldest reading, so that is the age the row tells - the
+  // newest `at` could read "as of 1 min ago" on a row stale for another
+  // window's sake.
+  it("dates a stale row by the oldest window's reading, not the newest", () => {
+    const oldest = NOW - PUSHED_STALE_AFTER_MS - 1;
+    const mixed = [
+      { windowId: "model:gemini:7d", utilization: 0.1, at: NOW - 60_000 },
+      { windowId: "five_hour", utilization: 0.5, at: oldest },
+    ];
+    const [row] = pushedProviderViews(accounts, () => mixed, NOW);
+    expect(row?.stale).toBe(true);
+    expect(row?.measuredAt).toBe(oldest);
+  });
+
+  it("carries measuredAt while it is current too, the way a sensed row does", () => {
+    const fresh = [
+      { windowId: "model:gemini:7d", utilization: 0.1, at: NOW - 60_000 },
+      { windowId: "five_hour", utilization: 0.5, at: NOW - 30_000 },
+    ];
+    const [row] = pushedProviderViews(accounts, () => fresh, NOW);
+    expect(row?.stale).toBe(false);
+    expect(row?.measuredAt).toBe(NOW - 60_000);
+  });
+
   it("clamps a window the plan has already blown through", () => {
     const [row] = pushedProviderViews(
       accounts,

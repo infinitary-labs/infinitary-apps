@@ -258,12 +258,7 @@ export function guardFrameFocus(): () => void {
   };
 }
 
-/**
- * Runs `then` if the frame holds the window's focus now or within
- * GESTURE_FOCUS_FRAMES animation frames; otherwise the gesture is not the
- * captain's and runs nothing, or `otherwise` when the caller does something
- * else with a gesture that is not his (a panel's card put up behind).
- */
+/** Waits for the page to name the frame, or for the focus handoff to settle. */
 function whenFrameHoldsFocus(
   frame: () => HTMLIFrameElement | null,
   then: () => void,
@@ -284,11 +279,10 @@ function whenFrameHoldsFocus(
  * Whether the frame holds the window's focus now or within
  * GESTURE_FOCUS_FRAMES animation frames, for a gate that may wait on the
  * main process. After the shell put focus on a frame element itself, the
- * page goes on naming that frame when the captain's click moves focus
- * straight into another one (`focusFrame`, `giveFocusBack`), so a page that never names
- * this frame asks where Chromium itself has focus (`inf:frames:focused`),
- * which only his click or key moves into a frame (FRAME_ALLOW). Even when
- * the page names the frame, Chromium must confirm it still holds focus.
+ * page can go on naming that frame when the captain's click moves focus
+ * straight into another one (`focusFrame`, `giveFocusBack`). The gate always
+ * asks where Chromium itself has focus (`inf:frames:focused`), which only
+ * the captain's click or key moves into a frame (FRAME_ALLOW).
  */
 export async function frameHoldsFocus(frame: () => HTMLIFrameElement | null): Promise<boolean> {
   const element = frame();

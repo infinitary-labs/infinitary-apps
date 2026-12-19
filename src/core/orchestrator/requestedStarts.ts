@@ -90,6 +90,12 @@ export class RequestedStarts {
       );
     const refused = this.core.hostOps.startRefusal(record, audience, handle);
     if (refused) return refused;
+    if (this.core.costLimits.reask(record.id)) {
+      this.core.hostOps.pendingStarts.delete(record.id);
+      if (audience === "captain") return "";
+      // i18n-exempt: this response is only read by the first mate's start tools
+      return `${handle} stays queued under its cost limit. The cost card is open for a spending decision.`;
+    }
     // A task assigned to the first mate is handed to it at once: its Start
     // asks the first mate to do the work itself, so no directions turn waits
     // in between and no crewmate begins.

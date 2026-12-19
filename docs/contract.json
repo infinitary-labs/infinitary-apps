@@ -83918,6 +83918,13 @@
                         "provider"
                       ]
                     },
+                    "costWait": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "answer"
+                      ]
+                    },
                     "atProvider": {
                       "type": "string",
                       "enum": [
@@ -86342,6 +86349,13 @@
                   "provider"
                 ]
               },
+              "costWait": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "answer"
+                ]
+              },
               "atProvider": {
                 "type": "string",
                 "enum": [
@@ -88670,6 +88684,13 @@
                         "provider"
                       ]
                     },
+                    "costWait": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "answer"
+                      ]
+                    },
                     "atProvider": {
                       "type": "string",
                       "enum": [
@@ -90972,6 +90993,13 @@
                       "required": [
                         "class",
                         "provider"
+                      ]
+                    },
+                    "costWait": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "answer"
                       ]
                     },
                     "atProvider": {
@@ -98631,6 +98659,13 @@
                     "provider"
                   ]
                 },
+                "costWait": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "answer"
+                  ]
+                },
                 "atProvider": {
                   "type": "string",
                   "enum": [
@@ -100955,6 +100990,13 @@
                   "required": [
                     "class",
                     "provider"
+                  ]
+                },
+                "costWait": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "answer"
                   ]
                 },
                 "atProvider": {
@@ -164893,6 +164935,13 @@
                                         "provider"
                                       ]
                                     },
+                                    "costWait": {
+                                      "type": "string",
+                                      "enum": [
+                                        "start",
+                                        "answer"
+                                      ]
+                                    },
                                     "atProvider": {
                                       "type": "string",
                                       "enum": [
@@ -172060,6 +172109,13 @@
                       "provider"
                     ]
                   },
+                  "costWait": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "answer"
+                    ]
+                  },
                   "atProvider": {
                     "type": "string",
                     "enum": [
@@ -176126,6 +176182,13 @@
                         "provider"
                       ]
                     },
+                    "costWait": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "answer"
+                      ]
+                    },
                     "atProvider": {
                       "type": "string",
                       "enum": [
@@ -178499,6 +178562,13 @@
                       "required": [
                         "class",
                         "provider"
+                      ]
+                    },
+                    "costWait": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "answer"
                       ]
                     },
                     "atProvider": {

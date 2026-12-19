@@ -280163,10 +280163,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
     return el.closest('[data-inf-target]');
   }
-  function annotationBoundary(el, offset) {
+  function annotationBoundary(el, offset, start) {
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, remaining = offset;
     while ((node = walk.nextNode())) {
-      if (remaining <= node.textContent.length) return {node:node,offset:remaining};
+      if (remaining < node.length || (!start && remaining === node.length)) return {node:node,offset:remaining};
       remaining -= node.textContent.length;
     }
     return null;
@@ -280174,7 +280174,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function annotationRange(el, span) {
     var last = span.endPart === undefined ? el : document.querySelector('[data-inf-target="' + span.endPart + '"]');
     if (!last) return null;
-    var start = annotationBoundary(el,span.start), end = annotationBoundary(last,span.end);
+    var start = annotationBoundary(el,span.start,el.matches(feedbackTextSelector)), end = annotationBoundary(last,span.end);
     if (!start || !end) return null;
     var range = document.createRange();range.setStart(start.node,start.offset);range.setEnd(end.node,end.offset);
     return range.collapsed ? null : range;
@@ -280208,7 +280208,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (span && !range) return;
     var rect = (range || el).getBoundingClientRect();
     var text = range ? range.toString() : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
-    var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question', excerpt: text.slice(0,240) };
+    var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : (el.matches(feedbackTextSelector) ? 'code' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question'), excerpt: text.slice(0,240) };
     if (span) note.span = span;
     annotation.current = note; paintAnnotations();
     post({ type: 'annotate', document: documentId, target: note, focus: focusComment !== false, keys: keys === true, box: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } });
@@ -280422,12 +280422,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   };`;
   const FRAME_FEEDBACK_SCRIPT = String.raw`
   var feedbackLayouts = new WeakMap();
-  function feedbackBreak(pre, text, style) {
+  var feedbackTextSelector = "[data-inf-feedback-text]";
+  function feedbackBreak(pre, style) {
+    var nodes = [], ends = [], text = "";
+    var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT), node;
+    while ((node = walk.nextNode())) {
+      if (!node.length) continue;
+      nodes.push(node);
+      text += node.data;
+      ends.push(text.length);
+    }
+    if (!nodes.length) return null;
+    function pointAt(offset) {
+      var low = 0, high = ends.length - 1;
+      while (low < high) {
+        var mid = Math.floor((low + high) / 2);
+        if (ends[mid] < offset) low = mid + 1;
+        else high = mid;
+      }
+      return { node: nodes[low], offset: offset - (ends[low - 1] || 0) };
+    }
     var bottom = pre.getBoundingClientRect().top + pre.clientHeight - parseFloat(style.paddingBottom);
     var range = document.createRange();
-    range.setStart(text, 0);
+    range.setStart(nodes[0], 0);
     function endAt(offset) {
-      range.setEnd(text, offset);
+      var point = pointAt(offset);
+      range.setEnd(point.node, point.offset);
       return range.getBoundingClientRect().bottom;
     }
     var low = 0, high = text.length;
@@ -280436,59 +280456,86 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (endAt(mid) <= bottom) low = mid;
       else high = mid;
     }
-    var words = text.data;
-    var opening = words.slice(0, low + 1);
+    var opening = text.slice(0, low + 1);
     var paragraph = /\r?\n[^\S\r\n]*\r?\n/g, match, at = 0;
     while ((match = paragraph.exec(opening))) at = match.index;
-    if (at && endAt(at) >= bottom - pre.clientHeight / 3) return at;
-    var whitespace = /\s+\S/g;
-    while ((match = whitespace.exec(opening))) at = match.index;
-    return at;
+    if (!at || endAt(at) < bottom - pre.clientHeight / 3) {
+      var whitespace = /\s+\S/g;
+      while ((match = whitespace.exec(opening))) at = match.index;
+    }
+    if (!at) return null;
+    var point = pointAt(at), part = point.node;
+    // Auto-linking can produce several inline nodes. Keep an inline element intact at the break.
+    while (part.parentNode !== pre) part = part.parentNode;
+    if (part !== point.node) return part.previousSibling ? part : null;
+    return point.offset === part.length ? part.nextSibling : part.splitText(point.offset);
   }
   function layoutFeedback() {
-    document.querySelectorAll("[data-inf-call-feedback] > pre[data-inf-call-body]").forEach(function (pre) {
-      var strip = pre.parentElement;
+    document.querySelectorAll("[data-inf-call-feedback] pre[data-inf-call-body]").forEach(function (pre) {
+      var group = pre.closest(feedbackTextSelector);
+      var strip = group ? group.parentElement : pre.parentElement;
+      if (!strip.hasAttribute("data-inf-call-feedback")) return;
       var read = strip.getAttribute("data-inf-feedback-read");
       var less = strip.getAttribute("data-inf-feedback-less");
       var note = strip.getAttribute("data-inf-feedback-note");
-      if (!read || !less || !note || !pre.clientWidth || pre.childNodes.length !== 1 || pre.firstChild.nodeType !== 3) return;
-      var fold = pre.nextElementSibling;
-      if (!fold || !fold.hasAttribute("data-inf-feedback-fold")) fold = null;
+      if (!read || !less || !note || !pre.clientWidth) return;
+      var fold = group && pre.nextElementSibling;
       var style = getComputedStyle(pre);
       var layout = pre.clientWidth + ":" + style.font + ":" + style.lineHeight;
       var previous = feedbackLayouts.get(pre);
-      if (previous && previous.layout === layout && previous.text === pre.firstChild.data) return;
-      if (fold && (fold.open || fold.contains(document.activeElement))) return;
+      if (previous && previous.layout === layout && previous.text === pre.textContent) return;
+      // Active Find and keyboard selection hold DOM boundaries that a re-split would move.
+      if (finding.nodes.length || visual.on || (group || pre).contains(document.activeElement) || (fold && fold.open)) return;
       var selection = document.getSelection();
-      if (selection && !selection.isCollapsed && (selection.containsNode(pre, true) || (fold && selection.containsNode(fold, true)))) return;
-      // Measure the original preview at its current width; the resize can reuse the fold if it is still needed.
+      if (selection && !selection.isCollapsed && selection.containsNode(group || pre, true)) return;
       if (fold) {
-        pre.firstChild.appendData(fold.lastElementChild.textContent);
+        pre.append(...fold.lastElementChild.childNodes);
+        pre.normalize();
         fold.remove();
       }
       pre.removeAttribute("data-inf-feedback-whole");
-      var text = pre.firstChild;
       if (pre.scrollHeight > pre.clientHeight) {
-        var at = feedbackBreak(pre, text, style);
-        if (at > 0) {
+        var first = feedbackBreak(pre, style);
+        if (first) {
+          if (!group) {
+            group = document.createElement("div");
+            group.setAttribute("data-inf-feedback-text", "");
+            if (pre.hasAttribute("data-inf-target")) {
+              group.setAttribute("data-inf-target", pre.getAttribute("data-inf-target"));
+              pre.removeAttribute("data-inf-target");
+            }
+            pre.before(group);
+            group.append(pre);
+          }
           if (!fold) {
             fold = document.createElement("details");
             fold.setAttribute("data-inf-feedback-fold", "");
             var summary = document.createElement("summary");
+            // Generated labels keep the control's words out of copied draft text and source offsets.
             [read, less, note].forEach(function (words) {
               var label = document.createElement("span");
-              label.textContent = words;
+              label.setAttribute("data-inf-feedback-label", words);
+              label.setAttribute("aria-hidden", "true");
               summary.append(label);
             });
+            function labelFold() { summary.setAttribute("aria-label", (fold.open ? less : read) + ". " + note); }
+            labelFold();
+            fold.addEventListener("toggle", labelFold);
             fold.append(summary, document.createElement("pre"));
           }
-          fold.lastElementChild.replaceChildren(text.splitText(at));
+          var rest = fold.lastElementChild;
+          while (first) {
+            var next = first.nextSibling;
+            rest.append(first);
+            first = next;
+          }
           pre.after(fold);
         } else {
           pre.setAttribute("data-inf-feedback-whole", "");
         }
       }
-      feedbackLayouts.set(pre, { layout: layout, text: text.data });
+      feedbackLayouts.set(pre, { layout: layout, text: pre.textContent });
+      if (group && (annotation.current || annotation.queued.length)) paintAnnotations();
     });
   }
 `;
@@ -280511,6 +280558,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return false;
   }
+  function findBlock(element) {
+    return element.closest(feedbackTextSelector) || element.closest(FIND_BLOCK);
+  }
+  function openFoldAncestors(element) {
+    var opened = false;
+    for (var at = element; at; at = at.parentElement) {
+      if (at.tagName === "DETAILS" && !at.open) { at.open = true; opened = true; }
+    }
+    return opened;
+  }
+  function openRangeFolds(range) {
+    var start = openFoldAncestors(range.startContainer.parentElement);
+    return openFoldAncestors(range.endContainer.parentElement) || start;
+  }
   function readFind(seq) {
     var walk = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
     var node, text = "", nodes = [], starts = [], block = null, shown = new Map();
@@ -280520,7 +280581,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       var ok = shown.get(element);
       if (ok === undefined) { ok = findShown(element); shown.set(element, ok); }
       if (!ok) continue;
-      var at = element.closest(FIND_BLOCK);
+      var at = findBlock(element);
       if (nodes.length && at !== block) text += "\\u0000";
       block = at;
       nodes.push(node);
@@ -280556,7 +280617,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (globalThis.CSS && CSS.highlights) { CSS.highlights.delete("inf-find"); CSS.highlights.delete("inf-find-current"); }
   }
   function markFind(data) {
-    if (!Array.isArray(data.spans) || !data.spans.length) { clearFind(); finding = { seq: 0, nodes: [], starts: [], current: null }; post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    if (!Array.isArray(data.spans) || !data.spans.length) {
+      clearFind();
+      finding = { seq: 0, nodes: [], starts: [], current: null };
+      resize();
+      post({ type: "found", seq: data.seq, mark: data.mark });
+      return;
+    }
     if (data.seq !== finding.seq) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
     // The matches of one read are resolved and drawn once, in one pass; a
     // step to another match only moves the current one, drawn above them.
@@ -280582,10 +280649,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     finding.current = current;
     finding.currentSpan = current ? String(data.spans[data.current]) : null;
     if (!current) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    if (openRangeFolds(current)) resize();
     if (visual.on && stepped) visualToMatch(current);
-    var opened = false, ancestor = current.startContainer.parentElement;
-    while (ancestor) { if (ancestor.tagName === "DETAILS" && !ancestor.open) { ancestor.open = true; opened = true; } ancestor = ancestor.parentElement; }
-    if (opened) resize();
     requestAnimationFrame(function () {
       var rect = current.getBoundingClientRect();
       post({ type: "found", seq: data.seq, mark: data.mark, top: Math.max(0, rect.top + window.scrollY), height: Math.max(0, rect.height) });
@@ -282606,7 +282671,7 @@ ${FRAME_TAG_SCRIPT}
       if (!ok) continue;
       // The line break between two blocks lays out at no size, and a cursor drawn there is a 0 px block at the body's top-left.
       if (!/\\S/.test(node.data)) { var drawn = document.createRange(); drawn.selectNodeContents(node); if (!drawn.getClientRects().length) continue; }
-      var at = element.closest(FIND_BLOCK);
+      var at = findBlock(element);
       if (nodes.length && at !== block) text += "\\n";
       block = at;
       nodes.push(node);
@@ -284219,7 +284284,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-L5C/yAHTKxzToIkQ+RoXsrR+LE3oWPgLP70IRBVTIiE=";
+  const FRAME_BRIDGE_SHA256 = "sha256-kHLTYbifjHhKgugvG3TGOLmdkR1dPGS0iaOn4vEAx14=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -291185,14 +291250,15 @@ a:hover {
   .inf-call-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
   .inf-call-line { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-1); overflow-wrap: anywhere; }
   .inf-call pre { margin: var(--space-1) 0 0; padding: var(--space-2); background: var(--bg-1); border-radius: var(--radius-s); max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-  [data-inf-call-feedback] > pre:is([data-inf-feedback-whole], :has(+ [data-inf-feedback-fold])),
+  [data-inf-call-feedback] pre:is([data-inf-feedback-whole], :has(+ [data-inf-feedback-fold])),
   [data-inf-feedback-fold] > pre { max-height: none; overflow: visible; user-select: text; }
-  [data-inf-call-feedback] > pre:has(+ [data-inf-feedback-fold]) { border-end-start-radius: 0; border-end-end-radius: 0; }
+  [data-inf-feedback-text] > pre:has(+ [data-inf-feedback-fold]) { border-end-start-radius: 0; border-end-end-radius: 0; }
   [data-inf-feedback-fold] { margin: 0; padding: 0; border: 0; background: var(--bg-1); border-radius: 0 0 var(--radius-s) var(--radius-s); }
   [data-inf-feedback-fold] > summary { margin: 0; padding: var(--space-2); min-block-size: 40px; inline-size: 100%; max-width: none; box-sizing: border-box; border-block-start: 1px solid var(--line-1); border-radius: var(--radius-s); color: var(--accent); font-size: var(--text-sm); align-items: baseline; flex-wrap: wrap; overflow-wrap: anywhere; }
   [data-inf-feedback-fold] > summary::before { border-inline-start-color: currentColor; transition: none; }
   [data-inf-feedback-fold] > summary:hover { background: var(--bg-3); }
   [data-inf-feedback-fold] > summary:focus-visible { box-shadow: var(--focus-ring-inset); }
+  [data-inf-feedback-label]::before { content: attr(data-inf-feedback-label); }
   [data-inf-feedback-fold] > summary > :last-child { color: var(--fg-2); font-weight: 400; margin-inline-start: auto; }
   [data-inf-feedback-fold]:not([open]) > summary > :nth-child(2),
   [data-inf-feedback-fold][open] > summary > :first-child { display: none; }

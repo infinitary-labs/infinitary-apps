@@ -1,12 +1,32 @@
 /** A disclosure in the sandbox, with no link back to the kept write. */
 export const FRAME_FEEDBACK_SCRIPT = String.raw`
   var feedbackLayouts = new WeakMap();
-  function feedbackBreak(pre, text, style) {
+  var feedbackTextSelector = "[data-inf-feedback-text]";
+  function feedbackBreak(pre, style) {
+    var nodes = [], ends = [], text = "";
+    var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT), node;
+    while ((node = walk.nextNode())) {
+      if (!node.length) continue;
+      nodes.push(node);
+      text += node.data;
+      ends.push(text.length);
+    }
+    if (!nodes.length) return null;
+    function pointAt(offset) {
+      var low = 0, high = ends.length - 1;
+      while (low < high) {
+        var mid = Math.floor((low + high) / 2);
+        if (ends[mid] < offset) low = mid + 1;
+        else high = mid;
+      }
+      return { node: nodes[low], offset: offset - (ends[low - 1] || 0) };
+    }
     var bottom = pre.getBoundingClientRect().top + pre.clientHeight - parseFloat(style.paddingBottom);
     var range = document.createRange();
-    range.setStart(text, 0);
+    range.setStart(nodes[0], 0);
     function endAt(offset) {
-      range.setEnd(text, offset);
+      var point = pointAt(offset);
+      range.setEnd(point.node, point.offset);
       return range.getBoundingClientRect().bottom;
     }
     var low = 0, high = text.length;
@@ -15,59 +35,86 @@ export const FRAME_FEEDBACK_SCRIPT = String.raw`
       if (endAt(mid) <= bottom) low = mid;
       else high = mid;
     }
-    var words = text.data;
-    var opening = words.slice(0, low + 1);
+    var opening = text.slice(0, low + 1);
     var paragraph = /\r?\n[^\S\r\n]*\r?\n/g, match, at = 0;
     while ((match = paragraph.exec(opening))) at = match.index;
-    if (at && endAt(at) >= bottom - pre.clientHeight / 3) return at;
-    var whitespace = /\s+\S/g;
-    while ((match = whitespace.exec(opening))) at = match.index;
-    return at;
+    if (!at || endAt(at) < bottom - pre.clientHeight / 3) {
+      var whitespace = /\s+\S/g;
+      while ((match = whitespace.exec(opening))) at = match.index;
+    }
+    if (!at) return null;
+    var point = pointAt(at), part = point.node;
+    // Auto-linking can produce several inline nodes. Keep an inline element intact at the break.
+    while (part.parentNode !== pre) part = part.parentNode;
+    if (part !== point.node) return part.previousSibling ? part : null;
+    return point.offset === part.length ? part.nextSibling : part.splitText(point.offset);
   }
   function layoutFeedback() {
-    document.querySelectorAll("[data-inf-call-feedback] > pre[data-inf-call-body]").forEach(function (pre) {
-      var strip = pre.parentElement;
+    document.querySelectorAll("[data-inf-call-feedback] pre[data-inf-call-body]").forEach(function (pre) {
+      var group = pre.closest(feedbackTextSelector);
+      var strip = group ? group.parentElement : pre.parentElement;
+      if (!strip.hasAttribute("data-inf-call-feedback")) return;
       var read = strip.getAttribute("data-inf-feedback-read");
       var less = strip.getAttribute("data-inf-feedback-less");
       var note = strip.getAttribute("data-inf-feedback-note");
-      if (!read || !less || !note || !pre.clientWidth || pre.childNodes.length !== 1 || pre.firstChild.nodeType !== 3) return;
-      var fold = pre.nextElementSibling;
-      if (!fold || !fold.hasAttribute("data-inf-feedback-fold")) fold = null;
+      if (!read || !less || !note || !pre.clientWidth) return;
+      var fold = group && pre.nextElementSibling;
       var style = getComputedStyle(pre);
       var layout = pre.clientWidth + ":" + style.font + ":" + style.lineHeight;
       var previous = feedbackLayouts.get(pre);
-      if (previous && previous.layout === layout && previous.text === pre.firstChild.data) return;
-      if (fold && (fold.open || fold.contains(document.activeElement))) return;
+      if (previous && previous.layout === layout && previous.text === pre.textContent) return;
+      // Active Find and keyboard selection hold DOM boundaries that a re-split would move.
+      if (finding.nodes.length || visual.on || (group || pre).contains(document.activeElement) || (fold && fold.open)) return;
       var selection = document.getSelection();
-      if (selection && !selection.isCollapsed && (selection.containsNode(pre, true) || (fold && selection.containsNode(fold, true)))) return;
-      // Measure the original preview at its current width; the resize can reuse the fold if it is still needed.
+      if (selection && !selection.isCollapsed && selection.containsNode(group || pre, true)) return;
       if (fold) {
-        pre.firstChild.appendData(fold.lastElementChild.textContent);
+        pre.append(...fold.lastElementChild.childNodes);
+        pre.normalize();
         fold.remove();
       }
       pre.removeAttribute("data-inf-feedback-whole");
-      var text = pre.firstChild;
       if (pre.scrollHeight > pre.clientHeight) {
-        var at = feedbackBreak(pre, text, style);
-        if (at > 0) {
+        var first = feedbackBreak(pre, style);
+        if (first) {
+          if (!group) {
+            group = document.createElement("div");
+            group.setAttribute("data-inf-feedback-text", "");
+            if (pre.hasAttribute("data-inf-target")) {
+              group.setAttribute("data-inf-target", pre.getAttribute("data-inf-target"));
+              pre.removeAttribute("data-inf-target");
+            }
+            pre.before(group);
+            group.append(pre);
+          }
           if (!fold) {
             fold = document.createElement("details");
             fold.setAttribute("data-inf-feedback-fold", "");
             var summary = document.createElement("summary");
+            // Generated labels keep the control's words out of copied draft text and source offsets.
             [read, less, note].forEach(function (words) {
               var label = document.createElement("span");
-              label.textContent = words;
+              label.setAttribute("data-inf-feedback-label", words);
+              label.setAttribute("aria-hidden", "true");
               summary.append(label);
             });
+            function labelFold() { summary.setAttribute("aria-label", (fold.open ? less : read) + ". " + note); }
+            labelFold();
+            fold.addEventListener("toggle", labelFold);
             fold.append(summary, document.createElement("pre"));
           }
-          fold.lastElementChild.replaceChildren(text.splitText(at));
+          var rest = fold.lastElementChild;
+          while (first) {
+            var next = first.nextSibling;
+            rest.append(first);
+            first = next;
+          }
           pre.after(fold);
         } else {
           pre.setAttribute("data-inf-feedback-whole", "");
         }
       }
-      feedbackLayouts.set(pre, { layout: layout, text: text.data });
+      feedbackLayouts.set(pre, { layout: layout, text: pre.textContent });
+      if (group && (annotation.current || annotation.queued.length)) paintAnnotations();
     });
   }
 `;

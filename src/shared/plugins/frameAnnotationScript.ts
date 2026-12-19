@@ -12,10 +12,10 @@ export const FRAME_ANNOTATION_SCRIPT = `
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
     return el.closest('[data-inf-target]');
   }
-  function annotationBoundary(el, offset) {
+  function annotationBoundary(el, offset, start) {
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, remaining = offset;
     while ((node = walk.nextNode())) {
-      if (remaining <= node.textContent.length) return {node:node,offset:remaining};
+      if (remaining < node.length || (!start && remaining === node.length)) return {node:node,offset:remaining};
       remaining -= node.textContent.length;
     }
     return null;
@@ -23,7 +23,7 @@ export const FRAME_ANNOTATION_SCRIPT = `
   function annotationRange(el, span) {
     var last = span.endPart === undefined ? el : document.querySelector('[data-inf-target="' + span.endPart + '"]');
     if (!last) return null;
-    var start = annotationBoundary(el,span.start), end = annotationBoundary(last,span.end);
+    var start = annotationBoundary(el,span.start,el.matches(feedbackTextSelector)), end = annotationBoundary(last,span.end);
     if (!start || !end) return null;
     var range = document.createRange();range.setStart(start.node,start.offset);range.setEnd(end.node,end.offset);
     return range.collapsed ? null : range;
@@ -57,7 +57,7 @@ export const FRAME_ANNOTATION_SCRIPT = `
     if (span && !range) return;
     var rect = (range || el).getBoundingClientRect();
     var text = range ? range.toString() : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
-    var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question', excerpt: text.slice(0,240) };
+    var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : (el.matches(feedbackTextSelector) ? 'code' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question'), excerpt: text.slice(0,240) };
     if (span) note.span = span;
     annotation.current = note; paintAnnotations();
     post({ type: 'annotate', document: documentId, target: note, focus: focusComment !== false, keys: keys === true, box: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } });

@@ -35,6 +35,20 @@ export const FRAME_FIND_SCRIPT = `
     }
     return false;
   }
+  function findBlock(element) {
+    return element.closest(feedbackTextSelector) || element.closest(FIND_BLOCK);
+  }
+  function openFoldAncestors(element) {
+    var opened = false;
+    for (var at = element; at; at = at.parentElement) {
+      if (at.tagName === "DETAILS" && !at.open) { at.open = true; opened = true; }
+    }
+    return opened;
+  }
+  function openRangeFolds(range) {
+    var start = openFoldAncestors(range.startContainer.parentElement);
+    return openFoldAncestors(range.endContainer.parentElement) || start;
+  }
   function readFind(seq) {
     var walk = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
     var node, text = "", nodes = [], starts = [], block = null, shown = new Map();
@@ -44,7 +58,7 @@ export const FRAME_FIND_SCRIPT = `
       var ok = shown.get(element);
       if (ok === undefined) { ok = findShown(element); shown.set(element, ok); }
       if (!ok) continue;
-      var at = element.closest(FIND_BLOCK);
+      var at = findBlock(element);
       if (nodes.length && at !== block) text += "\\u0000";
       block = at;
       nodes.push(node);
@@ -80,7 +94,13 @@ export const FRAME_FIND_SCRIPT = `
     if (globalThis.CSS && CSS.highlights) { CSS.highlights.delete("inf-find"); CSS.highlights.delete("inf-find-current"); }
   }
   function markFind(data) {
-    if (!Array.isArray(data.spans) || !data.spans.length) { clearFind(); finding = { seq: 0, nodes: [], starts: [], current: null }; post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    if (!Array.isArray(data.spans) || !data.spans.length) {
+      clearFind();
+      finding = { seq: 0, nodes: [], starts: [], current: null };
+      resize();
+      post({ type: "found", seq: data.seq, mark: data.mark });
+      return;
+    }
     if (data.seq !== finding.seq) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
     // The matches of one read are resolved and drawn once, in one pass; a
     // step to another match only moves the current one, drawn above them.
@@ -106,10 +126,8 @@ export const FRAME_FIND_SCRIPT = `
     finding.current = current;
     finding.currentSpan = current ? String(data.spans[data.current]) : null;
     if (!current) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    if (openRangeFolds(current)) resize();
     if (visual.on && stepped) visualToMatch(current);
-    var opened = false, ancestor = current.startContainer.parentElement;
-    while (ancestor) { if (ancestor.tagName === "DETAILS" && !ancestor.open) { ancestor.open = true; opened = true; } ancestor = ancestor.parentElement; }
-    if (opened) resize();
     requestAnimationFrame(function () {
       var rect = current.getBoundingClientRect();
       post({ type: "found", seq: data.seq, mark: data.mark, top: Math.max(0, rect.top + window.scrollY), height: Math.max(0, rect.height) });

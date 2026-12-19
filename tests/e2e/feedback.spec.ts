@@ -3,13 +3,14 @@ import { join } from "node:path";
 import { expect, type Locator, test } from "@playwright/test";
 import { FIRSTMATE_FAILURE_TITLE } from "../../src/core/orchestrator/hostCards";
 import { FEEDBACK_REQUEST_NOTE } from "../../src/core/orchestrator/wakes";
+import { ANNOTATE } from "../../src/shared/cardNotes";
 import { FEEDBACK_DRAFT, FEEDBACK_WORD } from "../../src/shared/feedback";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { submitFeedbackWords } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { chooseSize } from "./captureMarkers";
 import { HAS_APP_MENU } from "./desktop";
-import { cardBody } from "./frames";
+import { cardBody, cardBodyElement } from "./frames";
 import { type GitHubStub, STUB_LOGIN, seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { bubbleWords, mateBubble } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -136,8 +137,12 @@ test("a /feedback report shows its exact issue for review and publishes it once 
     const summary = divider.locator("summary");
     const rest = divider.locator("pre");
     const scroller = cardScroller(page);
-    await expect(summary).toContainText(m.feedbackStripReadRest());
-    await expect(summary).toContainText(m.feedbackStripDiagnostics());
+    await expect(summary).toHaveAccessibleName(
+      `${m.feedbackStripReadRest()}. ${m.feedbackStripDiagnostics()}`,
+    );
+    await expect(
+      strip.getByRole("link", { name: /github\.com\/infinitary-labs\/infinitary-apps\/pulls/ }),
+    ).toHaveAttribute("href", "https://github.com/infinitary-labs/infinitary-apps/pulls");
     await expect(strip).toContainText(m.feedbackStripAccount({ login: STUB_LOGIN }));
     await expect(rest).toBeHidden();
     const reviewedDestination = await strip.locator("[data-inf-call-line]").textContent();
@@ -166,8 +171,9 @@ test("a /feedback report shows its exact issue for review and publishes it once 
     await pressKey(summary, "Enter");
     await expect(summary).toBeFocused();
     await expect(rest).toBeVisible();
-    await expect(summary.getByText(m.feedbackStripShowLess())).toBeVisible();
-    await expect(summary.getByText(m.feedbackStripDiagnostics())).toBeVisible();
+    await expect(summary).toHaveAccessibleName(
+      `${m.feedbackStripShowLess()}. ${m.feedbackStripDiagnostics()}`,
+    );
     expect((await summary.boundingBox())?.y).toBeCloseTo(dividerTop ?? -1, 0);
     expect(await opening.textContent()).toBe(first);
     for (const part of [opening, rest]) {
@@ -201,12 +207,76 @@ test("a /feedback report shows its exact issue for review and publishes it once 
     expect(feedbackPosts(stub)).toEqual([]);
     await clickInBody(summary);
     await expect(rest).toBeHidden();
-    await chooseSize(app, page, 100);
 
     await focusOn(shownEntry(page));
     await pressWindowKey(app, "f", ["meta"]);
     const find = shownEntry(page).locator("[data-card-find-field]");
-    await typeInto(find, FEEDBACK_FINAL_PARAGRAPH);
+    await typeInto(find, "stale check count");
+    await expect(rest).toBeHidden();
+    const beforeFindResize = await opening.evaluate((pre) => pre.clientWidth);
+    const wide = await resizeWindow(app, page, await minimumWindowSize(app));
+    await expect
+      .poll(() => opening.evaluate((pre) => pre.clientWidth))
+      .toBeLessThan(beforeFindResize);
+    await pressKey(find, "Enter");
+    await expect(rest).toBeVisible();
+    await expect
+      .poll(() =>
+        rest.evaluate((element) => {
+          const range = [...(CSS.highlights.get("inf-find-current") ?? [])][0];
+          return range && element.contains(range.startContainer) ? range.toString() : null;
+        }),
+      )
+      .toBe("stale check count");
+    await resizeWindow(app, page, wide);
+    await page.keyboard.press("Escape");
+    await chooseSize(app, page, 100);
+    if (await divider.evaluate((element) => (element as HTMLDetailsElement).open)) {
+      await pressKey(summary, "Enter");
+    }
+    await expect(rest).toBeHidden();
+    await focusOn(shownEntry(page));
+    await pressWindowKey(app, "f", ["meta"]);
+    const beforeBreak = (await opening.textContent())?.trim().split(/\s+/).slice(-3).join(" ");
+    const afterBreak = (await rest.textContent())?.trim().split(/\s+/).slice(0, 3).join(" ");
+    expect(beforeBreak && afterBreak).toBeTruthy();
+    await find.fill(`${beforeBreak} ${afterBreak}`);
+    await expect(rest).toBeVisible();
+    await expect
+      .poll(() =>
+        strip.evaluate((element) => {
+          const range = [...(CSS.highlights.get("inf-find-current") ?? [])][0];
+          if (
+            !range ||
+            !element.querySelector("[data-inf-call-body]")?.contains(range.startContainer) ||
+            !element.querySelector("[data-inf-feedback-fold] pre")?.contains(range.endContainer)
+          )
+            return null;
+          return range.toString().replace(/\s+/g, " ");
+        }),
+      )
+      .toBe(`${beforeBreak} ${afterBreak}`);
+    await focusOn(cardBodyElement(page, FEEDBACK_CARD_TITLE));
+    const selection = await strip.evaluate(() => {
+      const range = [...(CSS.highlights.get("inf-find-current") ?? [])][0] as Range;
+      const start = range.startContainer.parentElement?.closest("[data-inf-target]");
+      const end = range.endContainer.parentElement?.closest("[data-inf-target]");
+      const selection = getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      return {
+        words: selection?.toString().replace(/\s+/g, " "),
+        sameTarget: !!start && start === end,
+      };
+    });
+    expect(selection).toEqual({ words: `${beforeBreak} ${afterBreak}`, sameTarget: true });
+    await rest.dispatchEvent("pointerup");
+    await expect(
+      page.getByRole("button", { name: new RegExp(`^${m.cardNoteCopy()}`) }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: new RegExp(`^${ANNOTATE}`) })).toBeVisible();
+    await rest.evaluate(() => getSelection()?.removeAllRanges());
+    await find.fill(FEEDBACK_FINAL_PARAGRAPH);
     await expect(rest).toBeVisible();
     await expect.poll(() => lineInCard(rest, scroller, FEEDBACK_FINAL_PARAGRAPH)).toBe(true);
     expect(feedbackPosts(stub)).toEqual([]);

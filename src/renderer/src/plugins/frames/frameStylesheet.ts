@@ -405,14 +405,15 @@ export const FRAME_BASE_STYLE = `
   .inf-call-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
   .inf-call-line { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-1); overflow-wrap: anywhere; }
   .inf-call pre { margin: var(--space-1) 0 0; padding: var(--space-2); background: var(--bg-1); border-radius: var(--radius-s); max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-  [data-inf-call-feedback] > pre:is([data-inf-feedback-whole], :has(+ [data-inf-feedback-fold])),
+  [data-inf-call-feedback] pre:is([data-inf-feedback-whole], :has(+ [data-inf-feedback-fold])),
   [data-inf-feedback-fold] > pre { max-height: none; overflow: visible; user-select: text; }
-  [data-inf-call-feedback] > pre:has(+ [data-inf-feedback-fold]) { border-end-start-radius: 0; border-end-end-radius: 0; }
+  [data-inf-feedback-text] > pre:has(+ [data-inf-feedback-fold]) { border-end-start-radius: 0; border-end-end-radius: 0; }
   [data-inf-feedback-fold] { margin: 0; padding: 0; border: 0; background: var(--bg-1); border-radius: 0 0 var(--radius-s) var(--radius-s); }
   [data-inf-feedback-fold] > summary { margin: 0; padding: var(--space-2); min-block-size: 40px; inline-size: 100%; max-width: none; box-sizing: border-box; border-block-start: 1px solid var(--line-1); border-radius: var(--radius-s); color: var(--accent); font-size: var(--text-sm); align-items: baseline; flex-wrap: wrap; overflow-wrap: anywhere; }
   [data-inf-feedback-fold] > summary::before { border-inline-start-color: currentColor; transition: none; }
   [data-inf-feedback-fold] > summary:hover { background: var(--bg-3); }
   [data-inf-feedback-fold] > summary:focus-visible { box-shadow: var(--focus-ring-inset); }
+  [data-inf-feedback-label]::before { content: attr(data-inf-feedback-label); }
   [data-inf-feedback-fold] > summary > :last-child { color: var(--fg-2); font-weight: 400; margin-inline-start: auto; }
   [data-inf-feedback-fold]:not([open]) > summary > :nth-child(2),
   [data-inf-feedback-fold][open] > summary > :first-child { display: none; }

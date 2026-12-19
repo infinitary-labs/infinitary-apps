@@ -488,6 +488,13 @@ The recording warning is advice, not a security boundary, and there is no additi
 This still requires the person's matching native press in that same focused frame; a card cannot manufacture a press or borrow one from another frame.
 The message adds no frame permission, network access or host action declaration; sandbox tokens and CSP sources stay unchanged, and the bridge hash is repinned with its script.
 
+## Reading the rest of a feedback draft
+
+The shared bridge splits the feedback preview’s existing text node into two text portions around a native disclosure.
+It copies the supplied labels as text, never interprets any part of the draft as markup, and keeps the original scrollable preview if the enhancement does not apply.
+The disclosure adds no bridge message, host action, network access or frame permission; the stored write and its approval remain in the host.
+The sandbox and CSP directives are unchanged; the bridge script is pinned at its new `FRAME_BRIDGE_SHA256`.
+
 ## Finding in a card
 
 Finding words in the shown card (`docs/keyboard.md`, "Finding in the shown card") never sends the words the person typed into a card's document.

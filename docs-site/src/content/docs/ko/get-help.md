@@ -5,7 +5,7 @@ source:
   "#ask-a-question-or-report-a-problem":
     "92b38c460f7a2f93"
   "#send-feedback-from-the-app":
-    "58ebcfa3f4b193ef"
+    "795939bc4b63a99f"
   "#follow-the-news":
     "2ce12bfdc0be7500"
   "#report-a-security-issue":
@@ -31,6 +31,7 @@ description: Infinitary에 대해 질문하거나, 문제를 알리거나, 보�
 2. 선원이 GitHub에 있는 Infinitary의 공개 프로젝트에 올릴 이슈 초안을 쓰고, 카드를 가져와요.
    카드는 올라갈 이슈를 그대로 보여 줘요.
 3. 읽은 다음 **피드백 제출**을 누르세요.
+   초안이 길면 **나머지 읽기**를 열어 진단 정보를 포함한 전체 내용을 읽으세요.
 
 선장님의 클릭이 이슈를 선장님 자신의 GitHub 계정으로, 공개적으로, 한 번 게시해요.
 그 클릭 전에는 아무것도 게시되지 않아요.

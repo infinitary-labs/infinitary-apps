@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "feedback-read-the-rest",
+      "kind": "improvement",
+      "title": "Read a long feedback draft without a second scrollbar",
+      "body": "Read the rest opens the draft at the line where you stopped, including the diagnostics. Short drafts stay whole, and only Submit feedback publishes the report.",
+      "area": "cards",
+      "picture": {
+        "dark": "feedback-read-the-rest-dark.webp",
+        "light": "feedback-read-the-rest-light.webp",
+        "alt": "A feedback review card with the Read the rest divider and an Includes diagnostics note above the separate Submit feedback button"
+      },
+      "docsSite": ["get-help"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

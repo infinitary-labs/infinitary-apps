@@ -2192,9 +2192,12 @@
 "feedbackStripAccount" = "Nic nie zostanie wysłane przed twoim kliknięciem. Trafi to na twoje konto GitHub %1$@.";
 "feedbackStripBug" = "Nowe zgłoszenie problemu";
 "feedbackStripComment" = "Komentarz do zgłoszenia #%1$@";
+"feedbackStripDiagnostics" = "Zawiera dane diagnostyczne";
 "feedbackStripHeading" = "Twoje kliknięcie opublikuje to w serwisie %1$@, publicznie, jeden raz";
 "feedbackStripIdea" = "Nowy pomysł";
 "feedbackStripNoAccount" = "Nic nie zostanie wysłane przed twoim kliknięciem. Trafi to na twoje konto GitHub.";
+"feedbackStripReadRest" = "Przeczytaj resztę";
+"feedbackStripShowLess" = "Pokaż mniej";
 "feedbackSubmitButton" = "Wyślij opinię";
 "feedbackTaskTitle" = "Opinia dla twórcy Infinitary";
 "fileAdd" = "Dodaj pliki";

@@ -2747,9 +2747,12 @@
     <string name="feedbackStripAccount">Nic nie zostanie wysłane przed twoim kliknięciem. Trafi to na twoje konto GitHub %1$s.</string>
     <string name="feedbackStripBug">Nowe zgłoszenie problemu</string>
     <string name="feedbackStripComment">Komentarz do zgłoszenia #%1$s</string>
+    <string name="feedbackStripDiagnostics">Zawiera dane diagnostyczne</string>
     <string name="feedbackStripHeading">Twoje kliknięcie opublikuje to w serwisie %1$s, publicznie, jeden raz</string>
     <string name="feedbackStripIdea">Nowy pomysł</string>
     <string name="feedbackStripNoAccount">Nic nie zostanie wysłane przed twoim kliknięciem. Trafi to na twoje konto GitHub.</string>
+    <string name="feedbackStripReadRest">Przeczytaj resztę</string>
+    <string name="feedbackStripShowLess">Pokaż mniej</string>
     <string name="feedbackSubmitButton">Wyślij opinię</string>
     <string name="feedbackTaskTitle">Opinia dla twórcy Infinitary</string>
     <string name="fileAdd">Dodaj pliki</string>

@@ -2,9 +2,12 @@
   "feedbackStripAccount": "До вашего нажатия ничего не отправляется. Публикация пойдёт от вашего аккаунта GitHub {login}.",
   "feedbackStripBug": "Новое сообщение о проблеме",
   "feedbackStripComment": "Комментарий к issue #{number}",
+  "feedbackStripDiagnostics": "Включает диагностические данные",
   "feedbackStripHeading": "По вашему нажатию это будет опубликовано на {place} — публично и один раз",
   "feedbackStripIdea": "Новая идея",
   "feedbackStripNoAccount": "До вашего нажатия ничего не отправляется. Публикация пойдёт от вашего аккаунта GitHub.",
+  "feedbackStripReadRest": "Читать дальше",
+  "feedbackStripShowLess": "Свернуть",
   "feedbackSubmitButton": "Отправить отзыв",
   "feedbackTaskTitle": "Отзыв для создателя Infinitary"
 }

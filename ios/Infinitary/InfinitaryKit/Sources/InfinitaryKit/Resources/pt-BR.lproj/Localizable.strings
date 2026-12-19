@@ -2192,9 +2192,12 @@
 "feedbackStripAccount" = "Nada é enviado antes do seu clique. Vai com a sua conta do GitHub %1$@.";
 "feedbackStripBug" = "Um novo relato de problema";
 "feedbackStripComment" = "Um comentário na issue #%1$@";
+"feedbackStripDiagnostics" = "Inclui dados de diagnóstico";
 "feedbackStripHeading" = "Seu clique publica isto em %1$@, publicamente, uma vez";
 "feedbackStripIdea" = "Uma nova ideia";
 "feedbackStripNoAccount" = "Nada é enviado antes do seu clique. Vai com a sua conta do GitHub.";
+"feedbackStripReadRest" = "Ler o restante";
+"feedbackStripShowLess" = "Mostrar menos";
 "feedbackSubmitButton" = "Enviar feedback";
 "feedbackTaskTitle" = "Feedback para o criador do Infinitary";
 "fileAdd" = "Adicionar arquivos";

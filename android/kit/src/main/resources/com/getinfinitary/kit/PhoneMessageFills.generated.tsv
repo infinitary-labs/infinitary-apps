@@ -2283,9 +2283,12 @@ feedYouChose	choice
 feedbackStripAccount	login	
 feedbackStripBug		
 feedbackStripComment	number	
+feedbackStripDiagnostics		
 feedbackStripHeading	place	
 feedbackStripIdea		
 feedbackStripNoAccount		
+feedbackStripReadRest		
+feedbackStripShowLess		
 feedbackSubmitButton		
 feedbackTaskTitle		
 fileAdd		

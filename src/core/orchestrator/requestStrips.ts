@@ -167,7 +167,7 @@ function feedbackAskStrip(ask: ForgeWriteAsk, feedback: FeedbackAskFacts): strin
     ? m.feedbackStripAccount({ login: feedback.login })
     : m.feedbackStripNoAccount();
   return [
-    '<div class="inf-call" data-inf-call="write" data-inf-call-feedback>',
+    `<div class="inf-call" data-inf-call="write" data-inf-call-feedback data-inf-feedback-read="${escapeCardText(m.feedbackStripReadRest())}" data-inf-feedback-less="${escapeCardText(m.feedbackStripShowLess())}" data-inf-feedback-note="${escapeCardText(m.feedbackStripDiagnostics())}">`,
     `<div class="inf-call-k">${escapeCardText(m.feedbackStripHeading({ place: ask.place }))}</div>`,
     `<p>${escapeCardText(where)}</p>`,
     feedback.commentOn === undefined

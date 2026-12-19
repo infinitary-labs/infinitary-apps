@@ -84031,6 +84031,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A comment on issue #${number2}`;
   }
+  function feedbackStripDiagnostics() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتضمن بيانات التشخيص`;
+      case "de":
+        return `Enthält Diagnosedaten`;
+      case "es":
+        return `Incluye datos de diagnóstico`;
+      case "fr":
+        return `Inclut les données de diagnostic`;
+      case "ja":
+        return `診断情報を含む`;
+      case "ko":
+        return `진단 정보 포함`;
+      case "pl":
+        return `Zawiera dane diagnostyczne`;
+      case "pt-BR":
+        return `Inclui dados de diagnóstico`;
+      case "ru":
+        return `Включает диагностические данные`;
+      case "vi":
+        return `Có dữ liệu chẩn đoán`;
+      case "zh-Hans":
+        return `包含诊断信息`;
+      case "zh-Hant":
+        return `包含診斷資訊`;
+      case "en-XA":
+        return `[Îñçļûðéš ðîáĝñöšţîçš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Includes diagnostics‬`;
+    }
+    return `Includes diagnostics`;
+  }
   function feedbackStripHeading(input2) {
     const place = input2.place;
     switch (currentLanguage()) {
@@ -84130,6 +84163,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing is sent before your click. It goes under your GitHub account.‬`;
     }
     return `Nothing is sent before your click. It goes under your GitHub account.`;
+  }
+  function feedbackStripReadRest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اقرأ الباقي`;
+      case "de":
+        return `Weiterlesen`;
+      case "es":
+        return `Leer el resto`;
+      case "fr":
+        return `Lire la suite`;
+      case "ja":
+        return `続きを読む`;
+      case "ko":
+        return `나머지 읽기`;
+      case "pl":
+        return `Przeczytaj resztę`;
+      case "pt-BR":
+        return `Ler o restante`;
+      case "ru":
+        return `Читать дальше`;
+      case "vi":
+        return `Đọc phần còn lại`;
+      case "zh-Hans":
+        return `阅读剩余内容`;
+      case "zh-Hant":
+        return `閱讀其餘內容`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé ŕéšţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read the rest‬`;
+    }
+    return `Read the rest`;
+  }
+  function feedbackStripShowLess() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض أقل`;
+      case "de":
+        return `Weniger anzeigen`;
+      case "es":
+        return `Mostrar menos`;
+      case "fr":
+        return `Afficher moins`;
+      case "ja":
+        return `折りたたむ`;
+      case "ko":
+        return `접기`;
+      case "pl":
+        return `Pokaż mniej`;
+      case "pt-BR":
+        return `Mostrar menos`;
+      case "ru":
+        return `Свернуть`;
+      case "vi":
+        return `Thu gọn`;
+      case "zh-Hans":
+        return `收起`;
+      case "zh-Hant":
+        return `收合`;
+      case "en-XA":
+        return `[Šĥöŵ ļéšš ~~~]`;
+      case "ar-XB":
+        return `‮Show less‬`;
+    }
+    return `Show less`;
   }
   function feedbackSubmitButton() {
     switch (currentLanguage()) {
@@ -265305,9 +265404,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedbackStripAccount,
     feedbackStripBug,
     feedbackStripComment,
+    feedbackStripDiagnostics,
     feedbackStripHeading,
     feedbackStripIdea,
     feedbackStripNoAccount,
+    feedbackStripReadRest,
+    feedbackStripShowLess,
     feedbackSubmitButton,
     feedbackTaskTitle,
     fileAdd,
@@ -272421,9 +272523,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedbackStripAccount": ["login"],
     "feedbackStripBug": [],
     "feedbackStripComment": ["number"],
+    "feedbackStripDiagnostics": [],
     "feedbackStripHeading": ["place"],
     "feedbackStripIdea": [],
     "feedbackStripNoAccount": [],
+    "feedbackStripReadRest": [],
+    "feedbackStripShowLess": [],
     "feedbackSubmitButton": [],
     "feedbackTaskTitle": [],
     "fileAdd": [],
@@ -282741,6 +282846,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     };
     ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (type) { listen.call(part, type, track, true); });
   };`;
+  const FRAME_FEEDBACK_SCRIPT = String.raw`
+  var feedbackLayouts = new WeakMap();
+  function feedbackBreak(pre, text, style) {
+    var bottom = pre.getBoundingClientRect().top + pre.clientHeight - parseFloat(style.paddingBottom);
+    var range = document.createRange();
+    range.setStart(text, 0);
+    function endAt(offset) {
+      range.setEnd(text, offset);
+      return range.getBoundingClientRect().bottom;
+    }
+    var low = 0, high = text.length;
+    while (low + 1 < high) {
+      var mid = Math.floor((low + high) / 2);
+      if (endAt(mid) <= bottom) low = mid;
+      else high = mid;
+    }
+    var words = text.data;
+    var opening = words.slice(0, low + 1);
+    var paragraph = /\r?\n[^\S\r\n]*\r?\n/g, match, at = 0;
+    while ((match = paragraph.exec(opening))) at = match.index;
+    if (at && endAt(at) >= bottom - pre.clientHeight / 3) return at;
+    var whitespace = /\s+\S/g;
+    while ((match = whitespace.exec(opening))) at = match.index;
+    return at;
+  }
+  function layoutFeedback() {
+    document.querySelectorAll("[data-inf-call-feedback] > pre[data-inf-call-body]").forEach(function (pre) {
+      var strip = pre.parentElement;
+      var read = strip.getAttribute("data-inf-feedback-read");
+      var less = strip.getAttribute("data-inf-feedback-less");
+      var note = strip.getAttribute("data-inf-feedback-note");
+      if (!read || !less || !note || !pre.clientWidth || pre.childNodes.length !== 1 || pre.firstChild.nodeType !== 3) return;
+      var fold = pre.nextElementSibling;
+      if (!fold || !fold.hasAttribute("data-inf-feedback-fold")) fold = null;
+      var style = getComputedStyle(pre);
+      var layout = pre.clientWidth + ":" + style.font + ":" + style.lineHeight;
+      var previous = feedbackLayouts.get(pre);
+      if (previous && previous.layout === layout && previous.text === pre.firstChild.data) return;
+      if (fold && (fold.open || fold.contains(document.activeElement))) return;
+      var selection = document.getSelection();
+      if (selection && !selection.isCollapsed && (selection.containsNode(pre, true) || (fold && selection.containsNode(fold, true)))) return;
+      // Measure the original preview at its current width; the resize can reuse the fold if it is still needed.
+      if (fold) {
+        pre.firstChild.appendData(fold.lastElementChild.textContent);
+        fold.remove();
+      }
+      pre.removeAttribute("data-inf-feedback-whole");
+      var text = pre.firstChild;
+      if (pre.scrollHeight > pre.clientHeight) {
+        var at = feedbackBreak(pre, text, style);
+        if (at > 0) {
+          if (!fold) {
+            fold = document.createElement("details");
+            fold.setAttribute("data-inf-feedback-fold", "");
+            var summary = document.createElement("summary");
+            [read, less, note].forEach(function (words) {
+              var label = document.createElement("span");
+              label.textContent = words;
+              summary.append(label);
+            });
+            fold.append(summary, document.createElement("pre"));
+          }
+          fold.lastElementChild.replaceChildren(text.splitText(at));
+          pre.after(fold);
+        } else {
+          pre.setAttribute("data-inf-feedback-whole", "");
+        }
+      }
+      feedbackLayouts.set(pre, { layout: layout, text: text.data });
+    });
+  }
+`;
   const FRAME_FIND_SCRIPT = `
   // current: the current match's range, where visual mode starts and n moves its end (FRAME_VISUAL_SCRIPT).
   var finding = { seq: 0, nodes: [], starts: [], current: null };
@@ -285660,6 +285837,7 @@ ${FRAME_TAG_SCRIPT}
   var WRITTEN_MAX = ${CARD_WRITTEN_MAX};
   ${FRAME_ANNOTATION_SCRIPT}
   ${FRAME_FIND_SCRIPT}
+  ${FRAME_FEEDBACK_SCRIPT}
   ${FRAME_VISUAL_SCRIPT}
   var nextId = 1;
   var pending = {};
@@ -286349,6 +286527,7 @@ ${FRAME_FORM_SCRIPT}
       resizeQueued = false;
       capFigures();
       if (!document.body) return;
+      layoutFeedback();
       refreshSteps();
       var height = document.body.getBoundingClientRect().height;
       var width = document.documentElement.clientWidth;
@@ -286372,6 +286551,7 @@ ${FRAME_FORM_SCRIPT}
       resize();
       return;
     }
+    layoutFeedback();
     sizeWatch.takeRecords();
     var height = document.body.getBoundingClientRect().height;
     var width = document.documentElement.clientWidth;
@@ -286417,6 +286597,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   new ResizeObserver(resize).observe(document.documentElement);
   window.addEventListener("resize", resize);
   window.addEventListener("load", resize);
+  document.fonts.addEventListener("loadingdone", function () {
+    feedbackLayouts = new WeakMap();
+    resize();
+  });
+  document.addEventListener("focusout", resize, true);
+  document.addEventListener("selectionchange", resize);
   ["click", "focusin", "input", "keydown"].forEach(function (type) {
     document.addEventListener(type, function () { post({ type: "interaction" }); }, true);
   });
@@ -286448,7 +286634,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-wrWk1RaCRv9y9hnvSYxr47Rcb+PQZ9uMGNnsId6ApDI=";
+  const FRAME_BRIDGE_SHA256 = "sha256-L5C/yAHTKxzToIkQ+RoXsrR+LE3oWPgLP70IRBVTIiE=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

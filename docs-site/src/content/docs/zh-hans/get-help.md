@@ -5,7 +5,7 @@ source:
   "#ask-a-question-or-report-a-problem":
     "92b38c460f7a2f93"
   "#send-feedback-from-the-app":
-    "58ebcfa3f4b193ef"
+    "795939bc4b63a99f"
   "#follow-the-news":
     "2ce12bfdc0be7500"
   "#report-a-security-issue":
@@ -31,6 +31,7 @@ description: 在哪里询问关于 Infinitary 的问题、报告问题或报告�
 2. 一名船员会为 Infinitary 在 GitHub 上的公开项目起草一个议题，并给你送来一张卡片。
    卡片上显示的就是将要发布的议题。
 3. 阅读后，点击 **提交反馈**。
+   如果草稿较长，请打开**阅读剩余内容**，阅读包括诊断信息在内的完整内容。
 
 你的点击会用你自己的 GitHub 账户把议题公开发布，仅一次。
 在你点击之前，不会发布任何内容。

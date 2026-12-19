@@ -2,9 +2,12 @@
   "feedbackStripAccount": "Rien n’est envoyé avant votre clic. Il est publié sous votre compte GitHub {login}.",
   "feedbackStripBug": "Un nouveau signalement de problème",
   "feedbackStripComment": "Un commentaire sur le ticket n° {number}",
+  "feedbackStripDiagnostics": "Inclut les données de diagnostic",
   "feedbackStripHeading": "Votre clic publie ceci sur {place}, publiquement, une fois",
   "feedbackStripIdea": "Une nouvelle idée",
   "feedbackStripNoAccount": "Rien n’est envoyé avant votre clic. Il est publié sous votre compte GitHub.",
+  "feedbackStripReadRest": "Lire la suite",
+  "feedbackStripShowLess": "Afficher moins",
   "feedbackSubmitButton": "Envoyer l’avis",
   "feedbackTaskTitle": "Avis pour le créateur d’Infinitary"
 }

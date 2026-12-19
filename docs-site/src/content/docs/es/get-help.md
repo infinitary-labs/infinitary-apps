@@ -5,7 +5,7 @@ source:
   "#ask-a-question-or-report-a-problem":
     "92b38c460f7a2f93"
   "#send-feedback-from-the-app":
-    "58ebcfa3f4b193ef"
+    "795939bc4b63a99f"
   "#follow-the-news":
     "2ce12bfdc0be7500"
   "#report-a-security-issue":
@@ -31,6 +31,7 @@ Puedes contarle al creador de Infinitary un problema o una idea sin salir de la 
 2. Un tripulante redacta una incidencia para el proyecto público de Infinitary en GitHub y te trae una tarjeta.
    La tarjeta muestra la incidencia exacta.
 3. Léela y luego presiona **Enviar comentarios**.
+   Si el borrador es largo, abre **Leer el resto** para leerlo completo, incluidos los datos de diagnóstico.
 
 Tu clic publica la incidencia una sola vez, públicamente, con tu propia cuenta de GitHub.
 Nada se publica antes de ese clic.

@@ -2563,9 +2563,12 @@
     <string name="feedbackStripAccount">Nothing is sent before your click. It goes under your GitHub account %1$s.</string>
     <string name="feedbackStripBug">A new problem report</string>
     <string name="feedbackStripComment">A comment on issue #%1$s</string>
+    <string name="feedbackStripDiagnostics">Includes diagnostics</string>
     <string name="feedbackStripHeading">Your click publishes this on %1$s, publicly, once</string>
     <string name="feedbackStripIdea">A new idea</string>
     <string name="feedbackStripNoAccount">Nothing is sent before your click. It goes under your GitHub account.</string>
+    <string name="feedbackStripReadRest">Read the rest</string>
+    <string name="feedbackStripShowLess">Show less</string>
     <string name="feedbackSubmitButton">Submit feedback</string>
     <string name="feedbackTaskTitle">Feedback for Infinitary\'s maker</string>
     <string name="fileAdd">Add files</string>

@@ -5,7 +5,7 @@ source:
   "#ask-a-question-or-report-a-problem":
     "92b38c460f7a2f93"
   "#send-feedback-from-the-app":
-    "58ebcfa3f4b193ef"
+    "795939bc4b63a99f"
   "#follow-the-news":
     "2ce12bfdc0be7500"
   "#report-a-security-issue":
@@ -31,6 +31,7 @@ Vous pouvez signaler un problème ou une idée au créateur d’Infinitary sans 
 2. Un équipier rédige un ticket pour le projet public d’Infinitary sur GitHub, et vous apporte une carte.
    La carte montre le ticket exact.
 3. Lisez-le, puis appuyez sur **Envoyer l’avis**.
+   Si le brouillon est long, ouvrez **Lire la suite** pour le lire en entier, données de diagnostic comprises.
 
 Votre clic publie le ticket une seule fois, publiquement, sous votre propre compte GitHub.
 Rien n’est publié avant ce clic.

@@ -2747,9 +2747,12 @@
     <string name="feedbackStripAccount">До вашего нажатия ничего не отправляется. Публикация пойдёт от вашего аккаунта GitHub %1$s.</string>
     <string name="feedbackStripBug">Новое сообщение о проблеме</string>
     <string name="feedbackStripComment">Комментарий к issue #%1$s</string>
+    <string name="feedbackStripDiagnostics">Включает диагностические данные</string>
     <string name="feedbackStripHeading">По вашему нажатию это будет опубликовано на %1$s — публично и один раз</string>
     <string name="feedbackStripIdea">Новая идея</string>
     <string name="feedbackStripNoAccount">До вашего нажатия ничего не отправляется. Публикация пойдёт от вашего аккаунта GitHub.</string>
+    <string name="feedbackStripReadRest">Читать дальше</string>
+    <string name="feedbackStripShowLess">Свернуть</string>
     <string name="feedbackSubmitButton">Отправить отзыв</string>
     <string name="feedbackTaskTitle">Отзыв для создателя Infinitary</string>
     <string name="fileAdd">Добавить файлы</string>

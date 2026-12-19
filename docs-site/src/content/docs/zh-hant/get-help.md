@@ -5,7 +5,7 @@ source:
   "#ask-a-question-or-report-a-problem":
     "92b38c460f7a2f93"
   "#send-feedback-from-the-app":
-    "58ebcfa3f4b193ef"
+    "795939bc4b63a99f"
   "#follow-the-news":
     "2ce12bfdc0be7500"
   "#report-a-security-issue":
@@ -31,6 +31,7 @@ description: 在哪裡詢問 Infinitary 的問題、回報問題，或回報安�
 2. 一位船員會為 Infinitary 在 GitHub 上的公開專案草擬一個議題，並帶一張卡片給你。
    卡片上顯示的就是即將發布的議題。
 3. 讀過之後，按 **送出意見回饋**。
+   如果草稿較長，請開啟**閱讀其餘內容**，閱讀包含診斷資訊在內的完整內容。
 
 你按下後，議題會用你自己的 GitHub 帳號公開發布，僅一次。
 在你按下之前，不會發布任何東西。

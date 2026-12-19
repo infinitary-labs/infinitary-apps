@@ -20,6 +20,7 @@ You can tell Infinitary's maker about a problem or an idea without leaving the a
 2. A crewmate drafts an issue for Infinitary's public project on GitHub, and brings you a card.
    The card shows the exact issue.
 3. Read it, then press **Submit feedback**.
+   If the draft is long, open **Read the rest** to read it in full, including the diagnostics.
 
 Your click publishes the issue once, publicly, under your own GitHub account.
 Nothing is published before that click.

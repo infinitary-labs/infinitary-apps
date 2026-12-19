@@ -267,6 +267,27 @@ describe("the requests a session's runtime sent", () => {
     expect(await cached(74_999)).toMatchObject({ pauseMs: 12 * MINUTE, reread: true });
   });
 
+  it("counts the cache a hub reports in input_tokens_details on the chat path (issue 1743)", async () => {
+    // A chat-completions hub sends the Responses names; 1 USD per million input tokens, 0.1 cache read, 1 cache write.
+    const hub = await turnAfterTwelveMinutes(
+      server({
+        prompt_tokens: 150_000,
+        completion_tokens: 600,
+        input_tokens_details: { cached_tokens: 100_000, cache_write_tokens: 20_000 },
+      }),
+    );
+    expect(hub.row).toMatchObject({
+      input: 30_000,
+      cacheRead: 100_000,
+      measured: "input,output,cacheRead,cacheWrite",
+    });
+    expect(hub.row.cost).toBeCloseTo((30_000 * 1 + 600 * 4 + 100_000 * 0.1 + 20_000 * 1) / 1e6, 9);
+    expect(hub.observe).toMatchObject({
+      cacheRead: 100_000,
+      reported: { cacheRead: 1, cacheWrite: 1 },
+    });
+  });
+
   it("counts only the cache field the protocol's adapter reads", async () => {
     // Mistral names its cache read num_cached_tokens; Pi's Chat Completions adapter ignores it.
     const other = await turnAfterTwelveMinutes(

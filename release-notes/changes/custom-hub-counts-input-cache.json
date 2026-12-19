@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "custom-hub-counts-input-cache",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A custom connection's spend counts the cache its server reports",
+      "body": "A custom connection whose server reports cached and cache-written tokens under input_tokens_details now has them counted at the cache prices. Before, those requests were priced as full-price input. Usage already recorded is not recounted.",
+      "noPicture": "The change is in how a reply's token counts are read; no screen changes.",
+      "noDocsSite": "The docs site does not describe which fields a server reports its cache counts in.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -71,9 +71,12 @@ minimumReleaseAge: 0
 #   adapter also reads the
 #   `thinking_blocks` a LiteLLM gateway sends for Claude and sends them back
 #   unchanged on that assistant message, only to a server that sent them
-#   (docs/custom-api.md, "Protocol and storage profile"). Re-make it on an
-#   upgrade; src/core/pi/bedrockConnection.integration.test.ts and
-#   src/core/pi/chatThinkingBlocks.test.ts fail while it is missing.
+#   (docs/custom-api.md, "Protocol and storage profile"). It also reads the
+#   cache counts a hub sends as `input_tokens_details` on that path, after
+#   `prompt_tokens_details` (upstream issue 1743). Re-make it on an
+#   upgrade; src/core/pi/bedrockConnection.integration.test.ts,
+#   src/core/pi/chatThinkingBlocks.test.ts and the issue 1743 test in
+#   src/core/pi/requestObserver.test.ts fail while it is missing.
 # - @earendil-works/pi-coding-agent: ours, kept across upgrades (1.10.0 still
 #   widens). Rebuilding the model list - a registered provider, a catalog
 #   refresh, a credential change - keeps a provider that narrows its own list

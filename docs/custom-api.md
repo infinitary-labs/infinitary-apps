@@ -207,6 +207,7 @@ Four stated zeros price the model at nothing: its turns record a zero estimate f
 An exact model-id match in Pi's catalog as this computer knows it (`CustomApiCatalog`: each Pi account's runtime and the custom catalog runtime, with the pi.dev catalog each last fetched, then the bundled list) supplies the model's display name and listed prices, where an entry listing every rate at zero lists none; the first match in catalog order wins if multiple providers list that id.
 Only descriptive and price metadata is borrowed on its own: the approved destination, protocol, proven picture input and checked limits remain connection-owned, and a profile's catalog sizes reach a line only through the person's press of **Use these sizes** ("Setup, models and selection").
 Pi normalizes input, output, cache-read and cache-write counts and calculates each category once from its listed price.
+On the Chat protocol, the patched adapter reads cache counts from `prompt_tokens_details`, then from `input_tokens_details`, which a chat-completions hub may send; the presence observer reads the same order.
 A presence-only observer restores missing categories to unknown after normalization and pricing; it never invents a cache count.
 When input and output are reported without a total, Pi's context-token calculation supplies the compactor's total before unknown category markers are restored.
 Reported reasoning tokens remain an optional subset of output in the event and saved usage record, never another token or cost category.

@@ -692,7 +692,7 @@ export interface Forge {
    * merges a behind request itself.
    */
   readonly rebasesBehind?: boolean;
-  /** Whether a Git address, as git resolves it, is the repository the approval names: same service, port and path. */
+  /** Whether the Git repository's HTTPS identity names the approved service, port and path. */
   holdsRemote?(
     address: string,
     place: { host: string; owner: string; name: string; origin?: string },

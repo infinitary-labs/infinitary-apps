@@ -99,7 +99,7 @@ async function routedProject() {
         branch: "inf/work",
         base: "main",
         expectedHead: p.head,
-        holdsRemote: (address) => address === origin,
+        holdsRemote: (address) => URL.parse(address)?.href === origin,
       }),
     close: async () => {
       route.close();

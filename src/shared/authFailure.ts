@@ -130,7 +130,7 @@ export function spentRefusalOf(provider: string | undefined, message: string): C
  * "Codex error: " prefix) and Pi's friendly rewrite of the HTTP error ("You
  * have hit your ChatGPT usage limit (plus plan)."). Matched only for Codex.
  */
-const CODEX_USAGE_LIMIT_PATTERNS: readonly RegExp[] = [
+const CODEX_SPENT_ALLOWANCE_WORDS: readonly RegExp[] = [
   /\busage limit has been reached\b/i,
   /\bhit your ChatGPT usage limit\b/i,
   /\busage_limit_reached\b/,
@@ -145,7 +145,7 @@ export function isSpentAllowanceRefusal(provider: string | undefined, message: s
   return (
     isOutOfCreditsRefusal(provider, message) ||
     (provider === CODEX_PROVIDER_ID &&
-      CODEX_USAGE_LIMIT_PATTERNS.some((pattern) => pattern.test(message)))
+      CODEX_SPENT_ALLOWANCE_WORDS.some((pattern) => pattern.test(message)))
   );
 }
 

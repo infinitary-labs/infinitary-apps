@@ -47,7 +47,10 @@ import {
  * returns to a localhost address does for a command-line tool. A provider
  * sign-in kept for later tasks then finishes a later request begun at the
  * provider on one click, while one begun at the program's launcher, a site
- * that sign-in does not cover, offers only Sign in myself, which finishes it.
+ * that sign-in does not cover, offers no kept sign-in, and its card's own
+ * sign-in button, which takes control, finishes it. Each visit to the
+ * launcher starts a request with a state of its own, so the program's code
+ * shows which visit the provider answered.
  *
  * The provider is on 127.0.0.1 and the launcher and program on localhost:
  * a task's browser judges sites by name, never by port, so these are two
@@ -190,10 +193,14 @@ test("a program's sign-in ends at the program's return address, begun at the pro
   const callback = `${programUrl}/auth/callback`;
   const authorize = (state: string) =>
     `${providerUrl}/oauth/authorize?response_type=code&client_id=app_program&redirect_uri=${encodeURIComponent(callback)}&state=${state}`;
-  // The program's own launch address, which sends the browser on to the provider.
+  // The program's own launch address, which sends the browser on to the provider
+  // with a new state on each visit, as a program starting a sign-in again does.
+  const launches = new Map<string, number>();
   const launcher = createServer((request, response) => {
-    const at = new URL(request.url ?? "/", "http://localhost");
-    response.writeHead(302, { location: authorize(`from-${at.pathname.slice(1)}`) });
+    const name = new URL(request.url ?? "/", "http://localhost").pathname.slice(1);
+    const visit = (launches.get(name) ?? 0) + 1;
+    launches.set(name, visit);
+    response.writeHead(302, { location: authorize(`from-${name}-${visit}`) });
     response.end();
   });
   await new Promise<void>((resolve) => launcher.listen(0, "127.0.0.1", resolve));
@@ -285,7 +292,7 @@ test("a program's sign-in ends at the program's return address, begun at the pro
       generation += 1;
     });
 
-    await test.step("begun at the program's launcher with no sign-in in force, Take control starts it again from the launcher and signing in returns to the program", async () => {
+    await test.step("begun at the program's launcher with no sign-in in force, Take control visits the launcher again and signing in returns that second request to the program", async () => {
       const url = `${launcherUrl}/login`;
       const card = programSignInCard(url);
       const task = await askToSignIn(url);
@@ -293,7 +300,7 @@ test("a program's sign-in ends at the program's return address, begun at the pro
       expect(await signInByHand(task, card, "program-sign-in", true)).toBe("/auth/callback");
       expect(returns).toEqual([
         { code: "c0de", state: "at-provider" },
-        { code: "c0de", state: "from-login" },
+        { code: "c0de", state: "from-login-2" },
       ]);
       await stop(task);
     });
@@ -345,7 +352,7 @@ test("a program's sign-in ends at the program's return address, begun at the pro
       await expect.poll(returnedTo, { timeout: 30_000 }).toBe("?code=c0de&state=kept-grant");
       expect(returns).toEqual([
         { code: "c0de", state: "at-provider" },
-        { code: "c0de", state: "from-login" },
+        { code: "c0de", state: "from-login-2" },
         { code: "c0de", state: "kept-grant" },
       ]);
       // The program's address is no site the task may use in the kept profile:
@@ -356,19 +363,19 @@ test("a program's sign-in ends at the program's return address, begun at the pro
       await stop(task);
     });
 
-    await test.step("a request begun at the program's launcher offers no kept sign-in, and Sign in myself returns the program its code", async () => {
+    await test.step("a request begun at the program's launcher offers no kept sign-in, and its card's sign-in button visits the launcher again and returns that second request to the program", async () => {
       const url = `${launcherUrl}/start`;
       const card = programSignInCard(url);
       const task = await askToSignIn(url);
       expect(await actionsOf(task.id, card)).toEqual(asked);
       await takeControl(task, card);
       // The kept profile is already signed in at the provider: no form to fill.
-      await expect.poll(returnedTo, { timeout: 30_000 }).toBe("?code=c0de&state=from-start");
+      await expect.poll(returnedTo, { timeout: 30_000 }).toBe("?code=c0de&state=from-start-2");
       expect(returns).toEqual([
         { code: "c0de", state: "at-provider" },
-        { code: "c0de", state: "from-login" },
+        { code: "c0de", state: "from-login-2" },
         { code: "c0de", state: "kept-grant" },
-        { code: "c0de", state: "from-start" },
+        { code: "c0de", state: "from-start-2" },
       ]);
       if (evidence)
         await regionShot(view(page, task.id), join(evidence, "program-sign-in-launcher-kept.png"));

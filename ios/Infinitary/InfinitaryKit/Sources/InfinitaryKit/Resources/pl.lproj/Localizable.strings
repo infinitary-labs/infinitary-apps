@@ -719,6 +719,7 @@
 "cardBrowserPageWatching" = "Strona %1$@ tak, jak pokazuje ją przeglądarka członka załogi";
 "cardBrowserPageYours" = "Strona %1$@ pod twoim sterowaniem";
 "cardBrowserPageYoursOff" = "Strona %2$@ pod twoim sterowaniem · %1$@";
+"cardBrowserProgramSignInUnfinished" = "Strona przeglądarki jest w trakcie logowania programu na tym komputerze, którego Twoje logowanie w %2$@ nie może dokończyć. Wybierz zamiast tego %1$@.";
 "cardBrowserQuitLead" = "Ta przeglądarka zatrzymała się, gdy zamknięto Infinitary.";
 "cardBrowserRecord" = "Dziennik zadania";
 "cardBrowserReload" = "Odśwież";

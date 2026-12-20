@@ -153,6 +153,7 @@
   "cardBrowserPageWatching": "Die Seite auf {site}, wie der Browser des Crewmitglieds sie zeigt",
   "cardBrowserPageYours": "Die Seite auf {site}, unter deiner Kontrolle",
   "cardBrowserPageYoursOff": "Die Seite auf {site}, unter deiner Kontrolle · {off}",
+  "cardBrowserProgramSignInUnfinished": "Die Seite des Browsers ist mitten in einer Anmeldung für ein Programm auf diesem Computer, die deine Anmeldung bei {site} nicht abschließen kann. Wähle stattdessen {action}.",
   "cardBrowserQuitLead": "Dieser Browser wurde beim Beenden von Infinitary gestoppt.",
   "cardBrowserRecord": "Aufgabenprotokoll",
   "cardBrowserReload": "Neu laden",

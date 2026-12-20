@@ -719,6 +719,7 @@
 "cardBrowserPageWatching" = "The page at %1$@, as the crewmate's browser shows it";
 "cardBrowserPageYours" = "The page at %1$@, under your control";
 "cardBrowserPageYoursOff" = "The page at %2$@, under your control · %1$@";
+"cardBrowserProgramSignInUnfinished" = "Its page is partway through a sign-in for a program on this computer, which your sign-in at %2$@ cannot finish. Choose %1$@ instead.";
 "cardBrowserQuitLead" = "This browser stopped when Infinitary quit.";
 "cardBrowserRecord" = "Task record";
 "cardBrowserReload" = "Reload";

@@ -950,6 +950,7 @@
     <string name="cardBrowserPageWatching">Strona %1$s tak, jak pokazuje ją przeglądarka członka załogi</string>
     <string name="cardBrowserPageYours">Strona %1$s pod twoim sterowaniem</string>
     <string name="cardBrowserPageYoursOff">Strona %2$s pod twoim sterowaniem · %1$s</string>
+    <string name="cardBrowserProgramSignInUnfinished">Strona przeglądarki jest w trakcie logowania programu na tym komputerze, którego Twoje logowanie w %2$s nie może dokończyć. Wybierz zamiast tego %1$s.</string>
     <string name="cardBrowserQuitLead">Ta przeglądarka zatrzymała się, gdy zamknięto Infinitary.</string>
     <string name="cardBrowserRecord">Dziennik zadania</string>
     <string name="cardBrowserReload">Odśwież</string>

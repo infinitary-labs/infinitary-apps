@@ -167,6 +167,7 @@
   "cardBrowserPageWatching": "Страница {site} в браузере члена экипажа",
   "cardBrowserPageYours": "Страница {site} под вашим управлением",
   "cardBrowserPageYoursOff": "Страница {site} под вашим управлением · {off}",
+  "cardBrowserProgramSignInUnfinished": "Страница браузера находится посреди входа программы на этом компьютере, и ваш вход на {site} не может его завершить. Выберите вместо этого {action}.",
   "cardBrowserQuitLead": "Этот браузер остановился, когда Infinitary завершил работу.",
   "cardBrowserRecord": "Журнал задачи",
   "cardBrowserReload": "Обновить",

@@ -836,6 +836,7 @@
     <string name="cardBrowserPageWatching">%1$s 上的网页，与船员浏览器中显示的一致</string>
     <string name="cardBrowserPageYours">%1$s 上的网页，由你控制</string>
     <string name="cardBrowserPageYoursOff">%2$s 上的网页，由你控制 · %1$s</string>
+    <string name="cardBrowserProgramSignInUnfinished">浏览器页面正处于这台电脑上某个程序的登录过程中，你在 %2$s 的登录无法完成它。请改选 %1$s。</string>
     <string name="cardBrowserQuitLead">此浏览器在 Infinitary 退出时已停止。</string>
     <string name="cardBrowserRecord">任务记录</string>
     <string name="cardBrowserReload">重新载入</string>

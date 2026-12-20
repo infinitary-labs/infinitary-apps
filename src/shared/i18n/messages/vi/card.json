@@ -146,6 +146,7 @@
   "cardBrowserPageWatching": "Trang tại {site}, như trình duyệt của thủy thủ đang hiển thị",
   "cardBrowserPageYours": "Trang tại {site}, dưới quyền điều khiển của bạn",
   "cardBrowserPageYoursOff": "Trang tại {site}, dưới quyền điều khiển của bạn · {off}",
+  "cardBrowserProgramSignInUnfinished": "Trang của trình duyệt đang ở giữa bước đăng nhập của một chương trình trên máy tính này, và đăng nhập của bạn tại {site} không thể hoàn tất bước đó. Hãy chọn {action}.",
   "cardBrowserQuitLead": "Trình duyệt này đã dừng khi Infinitary thoát.",
   "cardBrowserRecord": "Hồ sơ tác vụ",
   "cardBrowserReload": "Tải lại",

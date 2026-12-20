@@ -874,6 +874,7 @@
     <string name="cardBrowserPageWatching">Die Seite auf %1$s, wie der Browser des Crewmitglieds sie zeigt</string>
     <string name="cardBrowserPageYours">Die Seite auf %1$s, unter deiner Kontrolle</string>
     <string name="cardBrowserPageYoursOff">Die Seite auf %2$s, unter deiner Kontrolle · %1$s</string>
+    <string name="cardBrowserProgramSignInUnfinished">Die Seite des Browsers ist mitten in einer Anmeldung für ein Programm auf diesem Computer, die deine Anmeldung bei %2$s nicht abschließen kann. Wähle stattdessen %1$s.</string>
     <string name="cardBrowserQuitLead">Dieser Browser wurde beim Beenden von Infinitary gestoppt.</string>
     <string name="cardBrowserRecord">Aufgabenprotokoll</string>
     <string name="cardBrowserReload">Neu laden</string>

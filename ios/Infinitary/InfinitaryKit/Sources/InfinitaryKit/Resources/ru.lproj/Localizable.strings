@@ -719,6 +719,7 @@
 "cardBrowserPageWatching" = "Страница %1$@ в браузере члена экипажа";
 "cardBrowserPageYours" = "Страница %1$@ под вашим управлением";
 "cardBrowserPageYoursOff" = "Страница %2$@ под вашим управлением · %1$@";
+"cardBrowserProgramSignInUnfinished" = "Страница браузера находится посреди входа программы на этом компьютере, и ваш вход на %2$@ не может его завершить. Выберите вместо этого %1$@.";
 "cardBrowserQuitLead" = "Этот браузер остановился, когда Infinitary завершил работу.";
 "cardBrowserRecord" = "Журнал задачи";
 "cardBrowserReload" = "Обновить";

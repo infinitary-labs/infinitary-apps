@@ -146,6 +146,7 @@
   "cardBrowserPageWatching": "{site} のページ（乗組員のブラウザの表示）",
   "cardBrowserPageYours": "{site} のページ（あなたが操作中）",
   "cardBrowserPageYoursOff": "{site} のページ（あなたが操作中） · {off}",
+  "cardBrowserProgramSignInUnfinished": "ブラウザーのページは、このコンピューター上のプログラムのサインインの途中です。{site} のサインインではこれを完了できません。代わりに {action} を選んでください。",
   "cardBrowserQuitLead": "このブラウザは Infinitary の終了時に停止しました。",
   "cardBrowserRecord": "タスクの記録",
   "cardBrowserReload": "再読み込み",

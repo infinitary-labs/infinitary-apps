@@ -160,6 +160,7 @@
   "cardBrowserPageWatching": "La page sur {site}, telle que la montre le navigateur de l’équipier",
   "cardBrowserPageYours": "La page sur {site}, sous votre contrôle",
   "cardBrowserPageYoursOff": "La page sur {site}, sous votre contrôle · {off}",
+  "cardBrowserProgramSignInUnfinished": "La page du navigateur est au milieu de la connexion d’un programme sur cet ordinateur, que votre connexion à {site} ne peut pas terminer. Choisissez plutôt {action}.",
   "cardBrowserQuitLead": "Ce navigateur s’est arrêté quand Infinitary a quitté.",
   "cardBrowserRecord": "Fiche de la tâche",
   "cardBrowserReload": "Actualiser",

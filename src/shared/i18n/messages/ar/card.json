@@ -181,6 +181,7 @@
   "cardBrowserPageWatching": "الصفحة على {site}، كما يعرضها متصفح فرد الطاقم",
   "cardBrowserPageYours": "الصفحة على {site}، تحت تحكمك",
   "cardBrowserPageYoursOff": "الصفحة على {site}، تحت تحكمك · {off}",
+  "cardBrowserProgramSignInUnfinished": "صفحة المتصفح في منتصف تسجيل دخول برنامج على هذا الحاسوب، ولا يستطيع تسجيل دخولك في ‏{site} إكماله. اختر {action} بدلًا من ذلك.",
   "cardBrowserQuitLead": "توقف هذا المتصفح عند إغلاق Infinitary.",
   "cardBrowserRecord": "سجل المهمة",
   "cardBrowserReload": "إعادة التحميل",

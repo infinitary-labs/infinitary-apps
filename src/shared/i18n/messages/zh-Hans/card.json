@@ -146,6 +146,7 @@
   "cardBrowserPageWatching": "{site} 上的网页，与船员浏览器中显示的一致",
   "cardBrowserPageYours": "{site} 上的网页，由你控制",
   "cardBrowserPageYoursOff": "{site} 上的网页，由你控制 · {off}",
+  "cardBrowserProgramSignInUnfinished": "浏览器页面正处于这台电脑上某个程序的登录过程中，你在 {site} 的登录无法完成它。请改选 {action}。",
   "cardBrowserQuitLead": "此浏览器在 Infinitary 退出时已停止。",
   "cardBrowserRecord": "任务记录",
   "cardBrowserReload": "重新载入",

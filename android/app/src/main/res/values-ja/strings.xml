@@ -836,6 +836,7 @@
     <string name="cardBrowserPageWatching">%1$s のページ（乗組員のブラウザの表示）</string>
     <string name="cardBrowserPageYours">%1$s のページ（あなたが操作中）</string>
     <string name="cardBrowserPageYoursOff">%2$s のページ（あなたが操作中） · %1$s</string>
+    <string name="cardBrowserProgramSignInUnfinished">ブラウザーのページは、このコンピューター上のプログラムのサインインの途中です。%2$s のサインインではこれを完了できません。代わりに %1$s を選んでください。</string>
     <string name="cardBrowserQuitLead">このブラウザは Infinitary の終了時に停止しました。</string>
     <string name="cardBrowserRecord">タスクの記録</string>
     <string name="cardBrowserReload">再読み込み</string>

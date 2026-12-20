@@ -719,6 +719,7 @@
 "cardBrowserPageWatching" = "La page sur %1$@, telle que la montre le navigateur de l’équipier";
 "cardBrowserPageYours" = "La page sur %1$@, sous votre contrôle";
 "cardBrowserPageYoursOff" = "La page sur %2$@, sous votre contrôle · %1$@";
+"cardBrowserProgramSignInUnfinished" = "La page du navigateur est au milieu de la connexion d’un programme sur cet ordinateur, que votre connexion à %2$@ ne peut pas terminer. Choisissez plutôt %1$@.";
 "cardBrowserQuitLead" = "Ce navigateur s’est arrêté quand Infinitary a quitté.";
 "cardBrowserRecord" = "Fiche de la tâche";
 "cardBrowserReload" = "Actualiser";

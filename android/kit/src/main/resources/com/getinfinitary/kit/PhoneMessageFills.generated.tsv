@@ -756,6 +756,7 @@ cardBrowserOpenOverHttp
 cardBrowserPageWatching	site	
 cardBrowserPageYours	site	
 cardBrowserPageYoursOff	off,site	
+cardBrowserProgramSignInUnfinished	action,site	
 cardBrowserQuitLead		
 cardBrowserRecord		
 cardBrowserReload		

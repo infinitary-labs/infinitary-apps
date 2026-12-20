@@ -1,8 +1,10 @@
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import {
   type OfferedSignIn,
   SAVED_SIGN_IN_FAILED_WORDS,
   SAVED_SIGN_INS_PER_TASK,
+  SIGN_IN_MYSELF_LABEL,
   type SavedSignIn,
   type TaskBrowserCommandResult,
   type TaskBrowserFact,
@@ -461,7 +463,10 @@ export class SavedSignInGrants {
       if (!this.finishes(browser, record)) {
         return {
           ok: false,
-          text: `Its page is partway through a sign-in for a program on ${HERE.this}, which your sign-in at ${record.site} cannot finish. Choose Sign in myself instead.`,
+          text: m.cardBrowserProgramSignInUnfinished({
+            site: record.site,
+            action: SIGN_IN_MYSELF_LABEL,
+          }),
         };
       }
       const request = browser.request;

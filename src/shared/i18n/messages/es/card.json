@@ -160,6 +160,7 @@
   "cardBrowserPageWatching": "La página de {site}, tal como la muestra el navegador del tripulante",
   "cardBrowserPageYours": "La página de {site}, bajo tu control",
   "cardBrowserPageYoursOff": "La página de {site}, bajo tu control · {off}",
+  "cardBrowserProgramSignInUnfinished": "La página del navegador está a mitad del inicio de sesión de un programa en esta computadora, y tu inicio de sesión en {site} no puede terminarlo. Elige {action} en su lugar.",
   "cardBrowserQuitLead": "Este navegador se detuvo al cerrarse Infinitary.",
   "cardBrowserRecord": "Registro de la tarea",
   "cardBrowserReload": "Recargar",

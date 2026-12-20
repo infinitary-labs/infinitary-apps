@@ -874,6 +874,7 @@
     <string name="cardBrowserPageWatching">The page at %1$s, as the crewmate\'s browser shows it</string>
     <string name="cardBrowserPageYours">The page at %1$s, under your control</string>
     <string name="cardBrowserPageYoursOff">The page at %2$s, under your control · %1$s</string>
+    <string name="cardBrowserProgramSignInUnfinished">Its page is partway through a sign-in for a program on this computer, which your sign-in at %2$s cannot finish. Choose %1$s instead.</string>
     <string name="cardBrowserQuitLead">This browser stopped when Infinitary quit.</string>
     <string name="cardBrowserRecord">Task record</string>
     <string name="cardBrowserReload">Reload</string>

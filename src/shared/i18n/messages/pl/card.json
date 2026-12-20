@@ -167,6 +167,7 @@
   "cardBrowserPageWatching": "Strona {site} tak, jak pokazuje ją przeglądarka członka załogi",
   "cardBrowserPageYours": "Strona {site} pod twoim sterowaniem",
   "cardBrowserPageYoursOff": "Strona {site} pod twoim sterowaniem · {off}",
+  "cardBrowserProgramSignInUnfinished": "Strona przeglądarki jest w trakcie logowania programu na tym komputerze, którego Twoje logowanie w {site} nie może dokończyć. Wybierz zamiast tego {action}.",
   "cardBrowserQuitLead": "Ta przeglądarka zatrzymała się, gdy zamknięto Infinitary.",
   "cardBrowserRecord": "Dziennik zadania",
   "cardBrowserReload": "Odśwież",

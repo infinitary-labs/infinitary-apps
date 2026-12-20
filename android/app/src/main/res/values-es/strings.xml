@@ -912,6 +912,7 @@
     <string name="cardBrowserPageWatching">La página de %1$s, tal como la muestra el navegador del tripulante</string>
     <string name="cardBrowserPageYours">La página de %1$s, bajo tu control</string>
     <string name="cardBrowserPageYoursOff">La página de %2$s, bajo tu control · %1$s</string>
+    <string name="cardBrowserProgramSignInUnfinished">La página del navegador está a mitad del inicio de sesión de un programa en esta computadora, y tu inicio de sesión en %2$s no puede terminarlo. Elige %1$s en su lugar.</string>
     <string name="cardBrowserQuitLead">Este navegador se detuvo al cerrarse Infinitary.</string>
     <string name="cardBrowserRecord">Registro de la tarea</string>
     <string name="cardBrowserReload">Recargar</string>

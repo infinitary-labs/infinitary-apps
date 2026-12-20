@@ -836,6 +836,7 @@
     <string name="cardBrowserPageWatching">Trang tại %1$s, như trình duyệt của thủy thủ đang hiển thị</string>
     <string name="cardBrowserPageYours">Trang tại %1$s, dưới quyền điều khiển của bạn</string>
     <string name="cardBrowserPageYoursOff">Trang tại %2$s, dưới quyền điều khiển của bạn · %1$s</string>
+    <string name="cardBrowserProgramSignInUnfinished">Trang của trình duyệt đang ở giữa bước đăng nhập của một chương trình trên máy tính này, và đăng nhập của bạn tại %2$s không thể hoàn tất bước đó. Hãy chọn %1$s.</string>
     <string name="cardBrowserQuitLead">Trình duyệt này đã dừng khi Infinitary thoát.</string>
     <string name="cardBrowserRecord">Hồ sơ tác vụ</string>
     <string name="cardBrowserReload">Tải lại</string>

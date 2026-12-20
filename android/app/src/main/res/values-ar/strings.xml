@@ -1026,6 +1026,7 @@
     <string name="cardBrowserPageWatching">الصفحة على %1$s، كما يعرضها متصفح فرد الطاقم</string>
     <string name="cardBrowserPageYours">الصفحة على %1$s، تحت تحكمك</string>
     <string name="cardBrowserPageYoursOff">الصفحة على %2$s، تحت تحكمك · %1$s</string>
+    <string name="cardBrowserProgramSignInUnfinished">صفحة المتصفح في منتصف تسجيل دخول برنامج على هذا الحاسوب، ولا يستطيع تسجيل دخولك في ‏%2$s إكماله. اختر %1$s بدلًا من ذلك.</string>
     <string name="cardBrowserQuitLead">توقف هذا المتصفح عند إغلاق Infinitary.</string>
     <string name="cardBrowserRecord">سجل المهمة</string>
     <string name="cardBrowserReload">إعادة التحميل</string>

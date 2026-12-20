@@ -762,6 +762,7 @@ object PhoneMessages {
     fun `cardBrowserPageWatching`(`site`: String): String = PhoneWords.format("cardBrowserPageWatching", listOf(`site`))
     fun `cardBrowserPageYours`(`site`: String): String = PhoneWords.format("cardBrowserPageYours", listOf(`site`))
     fun `cardBrowserPageYoursOff`(`off`: String, `site`: String): String = PhoneWords.format("cardBrowserPageYoursOff", listOf(`off`, `site`))
+    fun `cardBrowserProgramSignInUnfinished`(`action`: String, `site`: String): String = PhoneWords.format("cardBrowserProgramSignInUnfinished", listOf(`action`, `site`))
     fun `cardBrowserQuitLead`(): String = PhoneWords.format("cardBrowserQuitLead", listOf())
     fun `cardBrowserRecord`(): String = PhoneWords.format("cardBrowserRecord", listOf())
     fun `cardBrowserReload`(): String = PhoneWords.format("cardBrowserReload", listOf())

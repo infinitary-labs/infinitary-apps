@@ -719,6 +719,7 @@
 "cardBrowserPageWatching" = "الصفحة على %1$@، كما يعرضها متصفح فرد الطاقم";
 "cardBrowserPageYours" = "الصفحة على %1$@، تحت تحكمك";
 "cardBrowserPageYoursOff" = "الصفحة على %2$@، تحت تحكمك · %1$@";
+"cardBrowserProgramSignInUnfinished" = "صفحة المتصفح في منتصف تسجيل دخول برنامج على هذا الحاسوب، ولا يستطيع تسجيل دخولك في ‏%2$@ إكماله. اختر %1$@ بدلًا من ذلك.";
 "cardBrowserQuitLead" = "توقف هذا المتصفح عند إغلاق Infinitary.";
 "cardBrowserRecord" = "سجل المهمة";
 "cardBrowserReload" = "إعادة التحميل";

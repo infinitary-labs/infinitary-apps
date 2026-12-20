@@ -719,6 +719,7 @@
 "cardBrowserPageWatching" = "A página em %1$@, como o navegador do tripulante a mostra";
 "cardBrowserPageYours" = "A página em %1$@, sob seu controle";
 "cardBrowserPageYoursOff" = "A página em %2$@, sob seu controle · %1$@";
+"cardBrowserProgramSignInUnfinished" = "A página do navegador está no meio do login de um programa neste computador, que o seu login em %2$@ não consegue concluir. Escolha %1$@ no lugar.";
 "cardBrowserQuitLead" = "Este navegador parou quando o Infinitary foi fechado.";
 "cardBrowserRecord" = "Registro da tarefa";
 "cardBrowserReload" = "Recarregar";

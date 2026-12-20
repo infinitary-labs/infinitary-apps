@@ -153,6 +153,7 @@
   "cardBrowserPageWatching": "The page at {site}, as the crewmate's browser shows it",
   "cardBrowserPageYours": "The page at {site}, under your control",
   "cardBrowserPageYoursOff": "The page at {site}, under your control · {off}",
+  "cardBrowserProgramSignInUnfinished": "Its page is partway through a sign-in for a program on this computer, which your sign-in at {site} cannot finish. Choose {action} instead.",
   "cardBrowserQuitLead": "This browser stopped when Infinitary quit.",
   "cardBrowserRecord": "Task record",
   "cardBrowserReload": "Reload",

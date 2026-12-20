@@ -146,6 +146,7 @@
   "cardBrowserPageWatching": "{site} 페이지, 선원의 브라우저에 보이는 그대로",
   "cardBrowserPageYours": "{site} 페이지, 내가 제어 중",
   "cardBrowserPageYoursOff": "{site} 페이지, 내가 제어 중 · {off}",
+  "cardBrowserProgramSignInUnfinished": "브라우저 페이지가 이 컴퓨터에 있는 프로그램의 로그인 도중이에요. {site}의 로그인으로는 이 로그인을 마칠 수 없어요. 대신 {action}을(를) 선택하세요.",
   "cardBrowserQuitLead": "이 브라우저는 Infinitary가 종료될 때 중지됐어요.",
   "cardBrowserRecord": "작업 기록",
   "cardBrowserReload": "새로 고침",

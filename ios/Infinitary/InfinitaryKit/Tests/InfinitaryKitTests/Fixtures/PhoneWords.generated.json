@@ -649,6 +649,7 @@
   {"said":{"m":"cardBrowserPageWatching","a":{"site":"‹site›"}},"words":"The page at ‹site›, as the crewmate's browser shows it"},
   {"said":{"m":"cardBrowserPageYours","a":{"site":"‹site›"}},"words":"The page at ‹site›, under your control"},
   {"said":{"m":"cardBrowserPageYoursOff","a":{"off":"‹off›","site":"‹site›"}},"words":"The page at ‹site›, under your control · ‹off›"},
+  {"said":{"m":"cardBrowserProgramSignInUnfinished","a":{"action":"‹action›","site":"‹site›"}},"words":"Its page is partway through a sign-in for a program on this computer, which your sign-in at ‹site› cannot finish. Choose ‹action› instead."},
   {"said":{"m":"cardBrowserQuitLead"},"words":"This browser stopped when Infinitary quit."},
   {"said":{"m":"cardBrowserRecord"},"words":"Task record"},
   {"said":{"m":"cardBrowserReload"},"words":"Reload"},

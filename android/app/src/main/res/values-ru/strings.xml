@@ -950,6 +950,7 @@
     <string name="cardBrowserPageWatching">Страница %1$s в браузере члена экипажа</string>
     <string name="cardBrowserPageYours">Страница %1$s под вашим управлением</string>
     <string name="cardBrowserPageYoursOff">Страница %2$s под вашим управлением · %1$s</string>
+    <string name="cardBrowserProgramSignInUnfinished">Страница браузера находится посреди входа программы на этом компьютере, и ваш вход на %2$s не может его завершить. Выберите вместо этого %1$s.</string>
     <string name="cardBrowserQuitLead">Этот браузер остановился, когда Infinitary завершил работу.</string>
     <string name="cardBrowserRecord">Журнал задачи</string>
     <string name="cardBrowserReload">Обновить</string>

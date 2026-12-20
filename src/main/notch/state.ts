@@ -27,7 +27,15 @@ export function glanceShows(facts: GlanceFacts): boolean {
 }
 
 /** One pop: the words the system notification would have carried, and the card it is about. */
-export type Pop = { cardId: string; title: string; body: string };
+export type Pop = {
+  cardId: string;
+  title: string;
+  body: string;
+  /** Called once if the pop is dropped before it was ever drawn: the notification it replaced posts then. */
+  lost?: () => void;
+  /** Set when the page took the pop's words, so a later hide has nothing left to post. */
+  seen?: boolean;
+};
 
 /**
  * The pops one display owes: the one on screen, and the ones that arrived
@@ -53,9 +61,11 @@ export class PopQueue {
     this.shown = this.later.shift();
   }
 
-  /** Nothing shows any more, so nothing waits to. */
-  clear(): void {
+  /** Nothing shows any more, so nothing waits to. The pops it drops are returned. */
+  clear(): Pop[] {
+    const dropped = this.shown ? [this.shown, ...this.later] : [];
     this.shown = undefined;
     this.later = [];
+    return dropped;
   }
 }

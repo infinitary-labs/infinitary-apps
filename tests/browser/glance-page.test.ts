@@ -137,3 +137,31 @@ test("the page's title signals are read whole and unknown titles are left alone"
   expect(readSignal("Infinitary")).toBeUndefined();
   expect(readSignal("glance:card")).toBeUndefined();
 });
+
+// The Windows window takes clicks only inside the shape the page last reported
+// (`setShape`), so the report must be the shape asked for, never one measured mid-move.
+for (const kind of ["notch", "win32"] as const) {
+  test(`the ${kind} page reports the resting bar the moment the list closes, and the open shape while it is out`, async () => {
+    const { frame, win, byId, lines } = await open(kind);
+    try {
+      const shapes = () =>
+        lines
+          .map(readSignal)
+          .flatMap((signal) => (signal?.kind === "shape" ? [signal.rects[0]] : []));
+      win.glance(view);
+      const rest = shapes().at(-1);
+      expect(rest?.height).toBeGreaterThan(0);
+      expect(rest?.width).toBeLessThanOrEqual(frame.clientWidth);
+      byId("shape").dispatchEvent(new MouseEvent("mouseenter"));
+      await expect.poll(() => byId("list").checkVisibility()).toBe(true);
+      const opened = shapes().at(-1);
+      expect(opened?.width).toBe(frame.clientWidth);
+      expect(opened?.height).toBeGreaterThan(rest?.height ?? 0);
+      byId("shape").dispatchEvent(new MouseEvent("mouseleave"));
+      // Straight after the close, with the drawing still shrinking.
+      expect(shapes().at(-1)).toEqual(rest);
+    } finally {
+      frame.remove();
+    }
+  });
+}

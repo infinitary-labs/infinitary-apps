@@ -45,6 +45,14 @@ describe("the pops a display owes (INF plan point 6)", () => {
     expect(queue.current()).toBeUndefined();
   });
 
+  it("hands back every pop it drops, the shown one and the waiting ones", () => {
+    const queue = new PopQueue();
+    queue.add(pop(1));
+    queue.add(pop(2));
+    expect(queue.clear()).toEqual([pop(1), pop(2)]);
+    expect(queue.clear()).toEqual([]);
+  });
+
   it("shows nothing and owes nothing after clear", () => {
     const queue = new PopQueue();
     queue.add(pop(1));

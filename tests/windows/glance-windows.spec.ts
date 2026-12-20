@@ -1,11 +1,22 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { promptInput } from "../e2e/prompt";
+import { scratchDir } from "../helpers/scratchDirs";
 import { type InstalledApp, launchInstalled } from "../installed/installedApp";
 import { OVERLAY_CARD_PROMPT, OVERLAY_CARD_TITLE, overlayCards } from "./overlayCards";
-import { clickAt, EX_STYLE, frontWindow, shownWindows, workAreaAt } from "./overlayDesktop";
+import {
+  clickAt,
+  EX_STYLE,
+  frontWindow,
+  notificationState,
+  type StandInGame,
+  shownWindows,
+  startStandInGame,
+  windowAt,
+  workAreaAt,
+} from "./overlayDesktop";
 import { removalEntries, screenshot, uninstallerOf } from "./windowsMachine";
 
 /**
@@ -20,6 +31,10 @@ import { removalEntries, screenshot, uninstallerOf } from "./windowsMachine";
 const evidence = process.env.INFINITARY_INSTALLED_EVIDENCE;
 const GLANCE_WIDTH = 288;
 const GAP = 6;
+const BAR_WIDTH = 120;
+const BAR_HEIGHT = 28;
+/** What Windows tells its notifications while a full-screen program, Direct3D full screen or presentation mode holds the screen. */
+const SCREEN_HELD = [2, 3, 4];
 
 /** The glance's window among the app's windows: the tool window that sits at the top, not the card overlay's. */
 function glanceWindow(appPid: number) {
@@ -39,6 +54,7 @@ test("on Windows the glance is off until General's switch turns it on, then sits
 
   const app: InstalledApp = await launchInstalled({ scenarios: [overlayCards] });
   const appPid = app.process.pid ?? 0;
+  let game: StandInGame | undefined;
   try {
     const { page } = app;
     expect((await page.evaluate(() => window.infinitary.app.healthcheck())).platform).toBe("win32");
@@ -105,7 +121,61 @@ test("on Windows the glance is off until General's switch turns it on, then sits
         screenshot(join(evidence, "glance-windows.png"));
       }
     });
+
+    await test.step("clicks outside the drawn bar pass through the window to the program beneath, and clicks on the bar land on it", async () => {
+      const glance = glanceWindow(appPid);
+      if (!glance) throw new Error("The glance shows no window");
+      const middle = Math.round((glance.left + glance.right) / 2);
+      // The window is 288 wide and tall enough for the list; the bar is the 120 x 28 strip at its top centre.
+      expect(windowAt(middle, glance.top + Math.round(BAR_HEIGHT / 2)).hwnd).toBe(glance.hwnd);
+      const beside = windowAt(glance.left + 8, glance.top + Math.round(BAR_HEIGHT / 2));
+      const below = windowAt(middle, glance.top + BAR_HEIGHT + 80);
+      const edge = windowAt(middle + BAR_WIDTH / 2 + 12, glance.top + Math.round(BAR_HEIGHT / 2));
+      expect([beside.hwnd, below.hwnd, edge.hwnd]).not.toContain(glance.hwnd);
+      // A program placed under the window's empty part gets a real click there.
+      const under = await startStandInGame(
+        join(scratchDir("glance-under-"), "under.log"),
+        "Stand-in window under the glance",
+        {
+          left: glance.left,
+          top: glance.top + BAR_HEIGHT + 20,
+          width: GLANCE_WIDTH,
+          height: 160,
+          topmost: true,
+        },
+      );
+      game = under;
+      clickAt(middle, glance.top + BAR_HEIGHT + 80);
+      await expect
+        .poll(() => under.events().some((event) => event.kind === "click"), { timeout: 15_000 })
+        .toBe(true);
+      under.end();
+      game = undefined;
+    });
+
+    await test.step("a program that fills the screen hides the glance, and it comes back when the program ends, with nothing but Windows' own state to tell", async () => {
+      const covered = await startStandInGame(
+        join(scratchDir("glance-game-"), "game.log"),
+        "Stand-in full-screen game",
+      );
+      game = covered;
+      await expect.poll(() => frontWindow().pid, { timeout: 15_000 }).toBe(covered.pid);
+      const state = notificationState();
+      if (evidence) {
+        mkdirSync(evidence, { recursive: true });
+        writeFileSync(join(evidence, "notification-state.txt"), String(state));
+        screenshot(join(evidence, "glance-windows-fullscreen.png"));
+      }
+      // The rule is Windows' own words for it: the glance is gone exactly while it says a program holds the screen.
+      await expect
+        .poll(() => glanceWindow(appPid) === null, { timeout: 20_000 })
+        .toBe(SCREEN_HELD.includes(state));
+      covered.end();
+      game = undefined;
+      await expect.poll(() => glanceWindow(appPid) !== null, { timeout: 30_000 }).toBe(true);
+    });
   } finally {
+    game?.end();
     await app.close();
   }
 });

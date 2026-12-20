@@ -2,7 +2,7 @@ import { onLanguageChange } from "@shared/i18n/current";
 import type { PhonePushGlance } from "@shared/phonePush";
 import { app, BrowserWindow, powerMonitor, screen } from "electron";
 import { appWindows, markNotchWindow } from "../windows";
-import { exclusiveFullScreen } from "../windowsFront";
+import { fullScreenHeld } from "../windowsFront";
 import { cameraOn } from "./guides";
 import { glancePage, readSignal } from "./page";
 import { type Camera, macMenuBarHidden, type Placement, placeGlance } from "./placement";
@@ -18,8 +18,13 @@ export type GlanceEnv = {
   /** The card overlay is up: the glance holds its list open then. */
   overlayUp(): boolean;
   onOverlay(listener: () => void): void;
-  /** A pop or a card row: the card overlay on that card, whether or not its key is on. */
-  openCard(cardId: string): void;
+  /**
+   * A pop or a card row: the card overlay on that card, whether or not its key is on.
+   * A pop is about a card of this computer's own first mate, which the window may not show now.
+   */
+  openCard(cardId: string, fromPop: boolean): void;
+  /** Runs `run` every `ms` until the answer is called; the clock the Windows watch uses. */
+  every?(run: () => void, ms: number): () => void;
   /** A working row: the window on that task. */
   openTask(taskId: string): void;
 };
@@ -31,6 +36,9 @@ type Panel = {
   ready: boolean;
   shown: boolean;
 };
+
+/** How often a shown glance on Windows looks for a program that holds the screen. */
+export const WATCH_MS = 2000;
 
 const EMPTY: PhonePushGlance = { at: 0, waiting: 0, working: 0, open: 0, cards: [], tasks: [] };
 
@@ -48,6 +56,7 @@ export class NotchGlance {
   private placements = new Map<number, Placement>();
   private panels = new Map<number, Panel>();
   private reading = 0;
+  private watching: (() => void) | undefined;
 
   constructor(private readonly env: GlanceEnv) {
     const again = () => this.paintAll();
@@ -87,27 +96,61 @@ export class NotchGlance {
   /**
    * A new card's notification words. Takes them for a pop, and says so, when
    * this computer's glance would show: the system notification is not posted
-   * then. Shown on the display under the pointer.
+   * then. Shown on the display under the pointer. A pop that is dropped before
+   * the page ever drew it calls `lost`, which posts the notification after all.
    */
-  pop(notice: { title: string; body: string; cardId?: string | undefined }): boolean {
+  pop(
+    notice: { title: string; body: string; cardId?: string | undefined },
+    lost: () => void,
+  ): boolean {
     if (!this.on || !notice.cardId) return false;
     const point = screen.getCursorScreenPoint();
     const id = screen.getDisplayNearestPoint(point).id;
     if (!this.placements.has(id) || !this.shows(id, true)) return false;
     const [firstLine = ""] = notice.body.split("\n");
-    const pop: Pop = { cardId: notice.cardId, title: notice.title, body: firstLine };
+    const pop: Pop = { cardId: notice.cardId, title: notice.title, body: firstLine, lost };
     this.panel(id).pops.add(pop);
     this.paint(id);
     return true;
   }
 
   dispose(): void {
+    this.watching?.();
+    this.watching = undefined;
     for (const { win } of this.panels.values()) if (!win.isDestroyed()) win.destroy();
     this.panels.clear();
   }
 
   private clearPops(): void {
-    for (const panel of this.panels.values()) panel.pops.clear();
+    for (const panel of this.panels.values()) this.drop(panel);
+  }
+
+  /** Lets go of every pop a panel owes; one the page never drew posts its notification instead. */
+  private drop(panel: Panel): void {
+    for (const pop of panel.pops.clear()) if (!pop.seen) pop.lost?.();
+  }
+
+  /**
+   * A Windows PC says nothing when a program takes the whole screen, so while
+   * a glance is on screen its state is read again every few seconds; with
+   * nothing on screen no timer runs (docs/glance.md, "On Windows").
+   */
+  private watch(): void {
+    if (this.env.platform !== "win32") return;
+    const showing = [...this.panels.values()].some((panel) => panel.shown);
+    if (showing && !this.watching) {
+      const run = () => this.paintAll();
+      this.watching =
+        this.env.every?.(run, WATCH_MS) ??
+        (() => {
+          const timer = setInterval(run, WATCH_MS);
+          timer.unref?.();
+          return () => clearInterval(timer);
+        })();
+    } else if (!showing && this.watching) {
+      this.watching();
+      this.watching = undefined;
+    }
   }
 
   /** Whether this display shows no glance now. A display that owes a pop shows whatever the counts say: the new card's own push has yet to raise them. */
@@ -124,8 +167,7 @@ export class NotchGlance {
       working: counted ? 1 : this.glance.working,
       waiting: counted ? 1 : this.glance.open,
       appInFront: this.env.appInFront?.() ?? appWindows().some((win) => win.isFocused()),
-      displayCovered:
-        this.env.platform === "darwin" ? macMenuBarHidden(display) : exclusiveFullScreen(),
+      displayCovered: this.env.platform === "darwin" ? macMenuBarHidden(display) : fullScreenHeld(),
       locked: this.locked,
     });
   }
@@ -144,6 +186,7 @@ export class NotchGlance {
         panel.placement = next;
         if (!panel.win.isDestroyed()) panel.win.setBounds(next.window);
       } else {
+        this.drop(panel);
         if (!panel.win.isDestroyed()) panel.win.destroy();
         this.panels.delete(id);
       }
@@ -153,9 +196,13 @@ export class NotchGlance {
 
   private paintAll(): void {
     for (const id of this.placements.keys()) this.paint(id);
-    for (const id of [...this.panels.keys()]) {
-      if (!this.placements.has(id)) this.panels.get(id)?.win.hide();
+    for (const [id, panel] of this.panels) {
+      if (this.placements.has(id)) continue;
+      this.drop(panel);
+      if (!panel.win.isDestroyed()) panel.win.hide();
+      panel.shown = false;
     }
+    this.watch();
   }
 
   private panel(id: number): Panel {
@@ -194,7 +241,9 @@ export class NotchGlance {
     this.panels.set(id, panel);
     win.webContents.on("console-message", (event) => this.heard(id, event.message));
     win.once("closed", () => {
+      this.drop(panel);
       if (this.panels.get(id) === panel) this.panels.delete(id);
+      this.watch();
     });
     void win
       .loadURL(
@@ -206,6 +255,7 @@ export class NotchGlance {
           this.paint(id);
         },
         () => {
+          this.drop(panel);
           if (!win.isDestroyed()) win.destroy();
         },
       );
@@ -217,15 +267,19 @@ export class NotchGlance {
     const panel = hidden ? this.panels.get(id) : this.panel(id);
     if (!panel || panel.win.isDestroyed()) return;
     if (hidden) {
-      panel.pops.clear();
+      this.drop(panel);
       if (panel.shown) panel.win.hide();
       panel.shown = false;
+      this.watch();
+      // A pointer that was on the shape when it went must not leave the window catching clicks.
+      if (this.env.platform === "darwin") panel.win.setIgnoreMouseEvents(true, { forward: true });
       return;
     }
     if (!panel.ready) return;
     if (!panel.shown) {
       panel.win.showInactive();
       panel.shown = true;
+      this.watch();
     }
     const view = glanceView(
       this.glance,
@@ -233,9 +287,14 @@ export class NotchGlance {
       this.env.overlayUp(),
       this.env.rightToLeft(),
     );
+    const drawn = panel.pops.current()?.pop;
     void panel.win.webContents
       .executeJavaScript(`window.glance(${JSON.stringify(view)})`)
+      .then(() => {
+        if (drawn) drawn.seen = true;
+      })
       .catch(() => {
+        this.drop(panel);
         if (!panel.win.isDestroyed()) panel.win.destroy();
       });
   }
@@ -253,8 +312,9 @@ export class NotchGlance {
       panel.pops.finish();
       this.paint(id);
     } else if (signal.kind === "card") {
+      const fromPop = panel.pops.current()?.pop.cardId === signal.id;
       panel.pops.finish();
-      this.env.openCard(signal.id);
+      this.env.openCard(signal.id, fromPop);
       this.paint(id);
     } else if (signal.kind === "task") this.env.openTask(signal.id);
   }

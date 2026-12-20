@@ -35,8 +35,10 @@ Rest, open and pop are one black shape that grows and shrinks, and the list and 
   It shows only with no Infinitary window in front and the Notifications switch on, on the display under the pointer, and it is held while the pointer rests on it.
   Pops that arrive meanwhile wait, and the pop says how many (`PopQueue`).
   It is silent.
+  A notification the glance took but never drew is never lost: when the page cannot load, refuses the drawing, or the display hides the glance before the pop reached the screen, the system notification posts after all (`Pop.lost`).
 - **Clicks.**
   A pop or a card row opens the card overlay on that card, whether or not the overlay's key is on (`noteNoticedCard`, then `CardOverlayController.summon`); where the desktop has no overlay it opens the window on that card.
+  A pop is about a card of this computer's own first mate, so a click on it first brings the window to that first mate when it shows another (`showFirstMate(OWN)`); a row belongs to the first mate the window shows and opens as it is.
   A working row opens the window on that task (`inf:tasks:show`).
 
 ## Placement
@@ -50,20 +52,21 @@ On a Mac it is a `panel` window at screen-saver level able to sit over the menu 
 ## Hidden
 
 It is hidden when both counts are zero, an Infinitary window is in front, the display shows a full-screen app or hides its menu bar, or the screen is locked; the system notification posts as it always did in those cases.
-On a Mac a display with no menu bar strip in its work area counts as covered (`macMenuBarHidden`); on Windows a program holding exclusive full screen does (`exclusiveFullScreen`).
-Windows tells nothing when a program starts full screen, so the glance reads it again at the next card, focus, lock or display change rather than polling.
+On a Mac a display with no menu bar strip in its work area counts as covered (`macMenuBarHidden`); on Windows a program holding the screen does, whether exclusive or borderless or in presentation mode, as Windows tells its notifications (`fullScreenHeld`: busy, Direct3D full screen or presentation mode).
+Windows tells nothing when a program starts full screen, so while a glance is on screen there it reads the state again every 2 seconds (`WATCH_MS`), and it hides at once when a program holds the screen; with nothing on screen no timer runs, and the glance comes back at the next card, focus, lock or display change.
 
 ## Care
 
-No timer or poll runs while idle: the glance redraws on a board or card change (`GlanceHost.refresh`, called from the broadcast), a display change, a focus change, a lock or unlock, a language change, a pop and the switch.
+No timer or poll runs while idle, and the one Windows watch runs only while a glance is on screen: the glance redraws on a board or card change (`GlanceHost.refresh`, called from the broadcast), a display change, a focus change, a lock or unlock, a language change, a pop and the switch.
 The pop's countdown is a CSS animation, and the only timeouts are the pointer's rest and the pop's end.
 Reduce Motion makes every move a cut: the shape does not animate and the countdown does not run.
 The page speaks to the main process by one console line each (`glance:enter`, `glance:card:<id>`), which arrive whole and in order.
+On Windows the page reports the shape it is asked to draw, never one measured mid-move, so the window catches clicks only inside the drawn shape even while it shrinks; on a Mac a hidden window returns to passing clicks through.
 The window keeps no preload, never hears an app push, and is left out of `appWindows()` (`markNotchWindow`).
 
 ## Checks
 
-- Unit: `src/main/notch/placement.test.ts` (notch, no notch, several displays, Windows, covered display) and `src/main/notch/state.test.ts` (which state shows, the pop queue).
-- Page: `tests/browser/glance-page.test.ts` (counts, the 0.3 s rest, rows and their clicks, the pop, right to left).
+- Unit: `src/main/notch/glance.test.ts` (a pop never drawn posts its notification, a pop's click names the own first mate, the Windows watch and shape, a hidden Mac window passes clicks), `src/main/notch/view.test.ts`, `src/main/notch/placement.test.ts` (notch, no notch, several displays, Windows, covered display) and `src/main/notch/state.test.ts` (which state shows, the pop queue).
+- Page: `tests/browser/glance-page.test.ts` (counts, the 0.3 s rest, rows and their clicks, the pop, right to left, the shape the Windows window is given).
 - Journey: `tests/e2e/glance.spec.ts` (the switch, the counts, the list, a new card's pop in place of the notification, a click opening the overlay).
 - Windows: `tests/windows/glance-windows.spec.ts` on the installed app.

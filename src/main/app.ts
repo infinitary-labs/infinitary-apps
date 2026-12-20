@@ -7,6 +7,7 @@ import { changesWithout } from "@core/connection/contractChanges";
 import { shellSignIn } from "@core/devices/addressSignIn";
 import { ownComputerName } from "@core/devices/computerName";
 import { homeFinder } from "@core/devices/findHome";
+import { OWN } from "@core/devices/firstMates";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import {
@@ -1247,7 +1248,8 @@ export async function startApp(
           supported: () => host.notifications.supported(),
           focused: () => host.notifications.focused(),
           show: (notice) => {
-            if (!glance?.pop(notice)) host.notifications.show(notice);
+            if (!glance?.pop(notice, () => host.notifications.show(notice)))
+              host.notifications.show(notice);
           },
           ...(host.notifications.ask ? { ask: host.notifications.ask } : {}),
         },
@@ -1467,13 +1469,29 @@ export async function startApp(
             ) === "rtl",
           overlayUp: () => cardOverlay.controller.up(),
           onOverlay: (listener) => cardOverlay.controller.onUp(listener),
-          openCard: (cardId) => {
+          openCard: (cardId, fromPop) => {
             noteNoticedCard(cardId);
-            if (cardOverlay.controller.current().problem === null) cardOverlay.controller.summon();
-            else {
-              noteNotifiedCard(cardId);
-              reopen();
-            }
+            const open = () => {
+              if (cardOverlay.controller.current().problem === null)
+                cardOverlay.controller.summon();
+              else {
+                noteNotifiedCard(cardId);
+                reopen();
+              }
+            };
+            if (!fromPop) return open();
+            // A pop is about this computer's own first mate: bring the window to it first when it shows another.
+            void shell
+              .showFirstMate(OWN)
+              .then((answer) => {
+                if (answer.shown) return open();
+                noteNotifiedCard(cardId);
+                reopen();
+              })
+              .catch(() => {
+                noteNotifiedCard(cardId);
+                reopen();
+              });
           },
           openTask: (taskId) => {
             reopen();

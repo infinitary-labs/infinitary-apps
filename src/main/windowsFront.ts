@@ -102,3 +102,28 @@ export function exclusiveFullScreen(): boolean {
     return false;
   }
 }
+
+/** `QUNS_BUSY` and `QUNS_PRESENTATION_MODE`: a full-screen program, or presentation settings, hold the screen. */
+const FULL_SCREEN_BUSY = 2;
+const PRESENTATION_MODE = 4;
+
+/**
+ * Whether any program shows full screen now: a borderless one too, which
+ * Windows tells as busy, not as exclusive. The glance stays off the screen
+ * for each of them, where the card overlay sits over a borderless game on purpose.
+ */
+export function fullScreenHeld(): boolean {
+  const calls = frontApi();
+  if (!calls) return false;
+  try {
+    const state = [0];
+    if (calls.notificationState(state) !== 0) return false;
+    return (
+      state[0] === FULL_SCREEN_BUSY ||
+      state[0] === RUNNING_D3D_FULL_SCREEN ||
+      state[0] === PRESENTATION_MODE
+    );
+  } catch {
+    return false;
+  }
+}

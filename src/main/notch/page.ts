@@ -112,10 +112,12 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
     into.appendChild(r);
   }
   function report() {
-    var r = shape.getBoundingClientRect();
-    var h = shape.classList.contains("open") ? parseFloat(getComputedStyle(shape).getPropertyValue("--bar")) + (view ? listHeight() : 0) : shape.classList.contains("pop") ? parseFloat(getComputedStyle(shape).getPropertyValue("--bar")) + 54 : r.height;
-    var w = shape.classList.contains("wide") ? document.documentElement.clientWidth : r.width;
-    var x = shape.classList.contains("wide") ? 0 : r.left;
+    // The shape asked for, never the one measured mid-move: a shape that is still shrinking must not leave the window catching clicks outside the drawn one.
+    var barH = parseFloat(getComputedStyle(shape).getPropertyValue("--bar"));
+    var wide = shape.classList.contains("wide");
+    var h = shape.classList.contains("open") ? barH + (view ? listHeight() : 0) : shape.classList.contains("pop") ? barH + 54 : barH;
+    var w = wide ? document.documentElement.clientWidth : ${bar.width};
+    var x = wide ? 0 : ${bar.x};
     signal("shape", JSON.stringify([{ x: Math.round(x), y: 0, width: Math.round(w), height: Math.round(h) }]));
   }
   function listHeight() {

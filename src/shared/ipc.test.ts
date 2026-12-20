@@ -402,6 +402,9 @@ describe("ipc contract", () => {
       "inf:frames:focused",
       "inf:frames:mount",
       "inf:frames:unmount",
+      // The glance's switch, this computer's own (docs/glance.md).
+      "inf:glance:settings",
+      "inf:glance:settings:set",
       "inf:keyboard:keymap",
       "inf:keyboard:letter-ran",
       "inf:keyboard:offer",
@@ -420,8 +423,6 @@ describe("ipc contract", () => {
       "inf:local-yes:work-get",
       // INF-7063's approved plan: the card overlay's switch and key, this computer's own,
       // and its panel's page; INF-7222's accepted plan adds its message box's hand-back.
-      "inf:glance:settings",
-      "inf:glance:settings:set",
       "inf:overlay:hand-back",
       "inf:overlay:hide",
       "inf:overlay:pointer",

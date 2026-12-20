@@ -116,6 +116,7 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
 
 Choose **Follow a theme file** to use `~/.infinitary-theme.json` on one computer only.
 Infinitary reads it at startup and when it changes, keeps the last good colors if it cannot use the file, and stops following when you pick another theme.
+If warnings or errors would look too much like links or each other, Infinitary substitutes its own colors for those states.
 On Omarchy, save the [template](/themes/infinitary.json.tpl) as `~/.config/omarchy/themed/infinitary.json.tpl`.
 Apply your Omarchy theme again, then run this once to link the generated colors:
 

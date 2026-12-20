@@ -1,7 +1,7 @@
 import { constants, unwatchFile, watchFile } from "node:fs";
 import { open, stat } from "node:fs/promises";
 import { writePrivate } from "@core/devices/identity";
-import { type ThemeSeed, workOutTheme } from "@shared/colorThemes";
+import { BUILT_IN_THEMES, shippedTokens, type ThemeSeed, workOutTheme } from "@shared/colorThemes";
 import { savedOwnThemeSchema } from "@shared/ownColorThemes";
 import type { ThemeFile } from "@shared/themeFile";
 
@@ -9,6 +9,35 @@ import type { ThemeFile } from "@shared/themeFile";
 // the file can change between the two, and the path may be a symbolic link.
 const MAX_BYTES = 4096;
 const INVALID = { colors: null, status: "invalid" } as const;
+
+function checkedColors(seed: ThemeSeed): ThemeSeed | null {
+  const { base, faults } = workOutTheme(seed);
+  if (!faults.length) return seed;
+
+  // A terminal palette need not distinguish links, work and errors. Change as
+  // few roles as possible. Even the matching base can clash with an orange
+  // accent, so try the other base and built-in themes before giving up.
+  const states = (theme: "dark" | "light") => {
+    const tokens = shippedTokens(theme);
+    return { hot: tokens["--hot"] as string, danger: tokens["--danger"] as string };
+  };
+  const alternatives = [
+    states(base),
+    states(base === "dark" ? "light" : "dark"),
+    ...Object.values(BUILT_IN_THEMES).map(({ seed }) => seed),
+  ];
+  for (const { hot, danger } of alternatives) {
+    const warning = { ...seed, hot };
+    if (!workOutTheme(warning).faults.length) return warning;
+    const error = { ...seed, danger };
+    if (!workOutTheme(error).faults.length) return error;
+  }
+  for (const { hot, danger } of alternatives) {
+    const both = { ...seed, hot, danger };
+    if (!workOutTheme(both).faults.length) return both;
+  }
+  return null;
+}
 
 async function read(file: string): Promise<NonNullable<ThemeFile>> {
   try {
@@ -19,10 +48,11 @@ async function read(file: string): Promise<NonNullable<ThemeFile>> {
       if (!info.isFile() || !info.size || info.size > MAX_BYTES) return INVALID;
       const { buffer, bytesRead } = await handle.read(Buffer.alloc(MAX_BYTES + 1));
       if (bytesRead !== info.size) return INVALID;
-      const colors = savedOwnThemeSchema.shape.colors.parse(
+      const seed = savedOwnThemeSchema.shape.colors.parse(
         JSON.parse(buffer.toString("utf8", 0, bytesRead)),
       );
-      return workOutTheme(colors).faults.length ? INVALID : { colors, status: "ready" };
+      const colors = checkedColors(seed);
+      return colors ? { colors, status: "ready" } : INVALID;
     } finally {
       await handle.close();
     }

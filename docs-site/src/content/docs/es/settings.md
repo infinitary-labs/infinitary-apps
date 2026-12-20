@@ -118,6 +118,7 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
 
 Elige **Seguir un archivo de tema** para usar `~/.infinitary-theme.json` en una sola computadora.
 Infinitary lee el archivo al iniciarse y cuando cambia, conserva los últimos colores válidos si no puede usarlo y deja de seguirlo cuando eliges otro tema.
+Si las advertencias o los errores se parecen demasiado a los enlaces o entre sí, Infinitary usa sus propios colores para distinguirlos.
 En Omarchy, guarda la [plantilla](/themes/infinitary.json.tpl) como `~/.config/omarchy/themed/infinitary.json.tpl`.
 Vuelve a aplicar el tema de Omarchy y ejecuta este comando una vez para enlazar el archivo de colores generado:
 

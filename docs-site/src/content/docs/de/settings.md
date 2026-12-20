@@ -118,6 +118,7 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
 
 Wähle **Einer Designdatei folgen**, um `~/.infinitary-theme.json` nur auf einem Computer zu verwenden.
 Infinitary liest die Datei beim Start und bei Änderungen, behält bei Fehlern die letzten gültigen Farben und hört auf, der Datei zu folgen, sobald du ein anderes Design wählst.
+Wenn Warnungen und Fehler kaum voneinander oder von Links zu unterscheiden sind, verwendet Infinitary für die betroffenen Zustände seine eigenen Farben.
 Speichere unter Omarchy die [Vorlage](/themes/infinitary.json.tpl) als `~/.config/omarchy/themed/infinitary.json.tpl`.
 Wende dein Omarchy-Design erneut an und führe diesen Befehl einmal aus, um die erzeugte Farbdatei zu verknüpfen:
 

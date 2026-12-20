@@ -125,6 +125,7 @@ description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반�
 
 **테마 파일에 맞추기**를 선택하면 해당 컴퓨터에서만 `~/.infinitary-theme.json`을 사용합니다.
 Infinitary는 시작할 때와 파일이 바뀔 때 파일을 읽고, 파일을 쓸 수 없으면 마지막으로 유효했던 색상을 유지하며, 다른 테마를 선택하면 파일 반영을 중단합니다.
+경고나 오류의 색이 링크 색과 너무 비슷하거나 서로 구별하기 어려우면 Infinitary가 해당 색을 자체 색으로 바꿉니다.
 Omarchy에서는 [템플릿](/themes/infinitary.json.tpl)을 `~/.config/omarchy/themed/infinitary.json.tpl`로 저장합니다.
 Omarchy 테마를 다시 적용한 다음 이 명령을 한 번 실행하여 생성된 색상 파일을 연결합니다.
 

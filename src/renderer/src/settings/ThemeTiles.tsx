@@ -102,10 +102,9 @@ function describeOwnTheme(): void {
 }
 
 /**
- * The Theme row's choices as one group of tiles: Dark, Light, each built-in
- * theme under its maker's name, then the person's own under Yours, each
- * under the name they gave it, then the local file. They are native radios of one name, so the
- * arrow keys move the pick and every pick applies at once. Below them,
+ * Keep the local file outside Yours, which describes shared choices. Putting it
+ * first also keeps the arrow-key path from the last preset to the first saved
+ * theme. All choices are native radios of one name and apply at once. Below them,
  * Remove takes away the own theme the window wears, and Describe your own
  * starts the ask to the first mate.
  */
@@ -184,36 +183,6 @@ export function ThemeTiles() {
           marginTop: "var(--space-3)",
         }}
       >
-        {shown.map(tile)}
-        {ownTiles.length > 0 && (
-          <span
-            data-theme-yours=""
-            style={{
-              gridColumn: "1 / -1",
-              marginTop: "var(--space-2)",
-              fontFamily: "var(--font-ui)",
-              fontSize: "var(--text-xs)",
-              fontWeight: 500,
-              color: "var(--fg-3)",
-            }}
-          >
-            {m.settingsAppearanceThemeYours()}
-          </span>
-        )}
-        {ownTiles.length > 0 && (
-          <span
-            data-theme-yours-note=""
-            style={{
-              gridColumn: "1 / -1",
-              fontFamily: "var(--font-ui)",
-              fontSize: "var(--text-xs)",
-              color: "var(--fg-3)",
-            }}
-          >
-            {m.settingsAppearanceThemeYoursNote()}
-          </span>
-        )}
-        {ownTiles.map(tile)}
         <label
           data-theme-tile={THEME_FILE_ID}
           style={{
@@ -252,6 +221,36 @@ export function ThemeTiles() {
             </span>
           )}
         </label>
+        {shown.map(tile)}
+        {ownTiles.length > 0 && (
+          <span
+            data-theme-yours=""
+            style={{
+              gridColumn: "1 / -1",
+              marginTop: "var(--space-2)",
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--text-xs)",
+              fontWeight: 500,
+              color: "var(--fg-3)",
+            }}
+          >
+            {m.settingsAppearanceThemeYours()}
+          </span>
+        )}
+        {ownTiles.length > 0 && (
+          <span
+            data-theme-yours-note=""
+            style={{
+              gridColumn: "1 / -1",
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--text-xs)",
+              color: "var(--fg-3)",
+            }}
+          >
+            {m.settingsAppearanceThemeYoursNote()}
+          </span>
+        )}
+        {ownTiles.map(tile)}
       </div>
       <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
         {ownChosen && (

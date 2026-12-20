@@ -62,6 +62,9 @@ ln -s ~/.local/state/omarchy/current/theme/infinitary.json ~/.infinitary-theme.j
 
 The desktop reads the path on selection and at startup, then watches it through symlink and directory replacements (`src/main/themeFile.ts`).
 Only colors passing the saved theme format and `workOutTheme` checks reach the drawing code.
+For a file only, when a warning or error color is too close to the accent or to the other state, the reader tries Infinitary's own warning or error colors.
+It tries changing just one state before changing both, preferring the matching base, then the other base and then the built-in themes, since even the base's warning can look like an orange accent.
+It keeps the other four colors and runs the same checks on each replacement; if none passes, the file is invalid.
 The window and its frames use the file's background to choose the base, even when it differs from the saved fallback.
 If the file is missing or invalid, the Theme row says so and the desktop keeps its last good colors, including across launches in a writable profile (`last-theme-colors.json` in the app data folder).
 Without a good reading it shows the previous Dark or Light base.

@@ -118,6 +118,7 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 
 選擇「**跟隨主題檔案**」即可只在這台電腦上使用 `~/.infinitary-theme.json`。
 Infinitary 會在啟動時和檔案變更時讀取檔案，檔案無法使用時保留上次有效的配色，選擇其他主題後停止跟隨。
+如果警告或錯誤的顏色與連結顏色太相近，或兩者難以區分，Infinitary 會將相應的顏色換成自己的配色。
 在 Omarchy 上，將[範本](/themes/infinitary.json.tpl)儲存為 `~/.config/omarchy/themed/infinitary.json.tpl`。
 重新套用 Omarchy 主題，然後執行一次以下指令，連結產生的配色檔案：
 

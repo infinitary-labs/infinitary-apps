@@ -116,6 +116,7 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
 
 Chọn **Theo dõi tệp chủ đề** để dùng `~/.infinitary-theme.json` trên một máy tính duy nhất.
 Infinitary đọc tệp khi khởi động và khi tệp thay đổi, giữ các màu hợp lệ gần nhất nếu không dùng được tệp và ngừng theo dõi khi bạn chọn chủ đề khác.
+Nếu màu cảnh báo hoặc lỗi quá giống màu liên kết hoặc quá giống nhau, Infinitary sẽ dùng màu riêng cho các trạng thái đó.
 Trên Omarchy, lưu [mẫu](/themes/infinitary.json.tpl) thành `~/.config/omarchy/themed/infinitary.json.tpl`.
 Áp dụng lại chủ đề Omarchy rồi chạy lệnh sau một lần để liên kết tệp màu vừa tạo:
 

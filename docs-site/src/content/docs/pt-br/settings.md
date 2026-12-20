@@ -118,6 +118,7 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
 
 Escolha **Seguir um arquivo de tema** para usar `~/.infinitary-theme.json` em um só computador.
 O Infinitary lê o arquivo ao iniciar e sempre que ele muda, mantém as últimas cores válidas se não conseguir usá-lo e deixa de segui-lo quando você escolhe outro tema.
+Se os avisos ou erros ficarem muito parecidos com os links ou entre si, o Infinitary usa as próprias cores para diferenciá-los.
 No Omarchy, salve o [modelo](/themes/infinitary.json.tpl) como `~/.config/omarchy/themed/infinitary.json.tpl`.
 Aplique o tema do Omarchy de novo e execute este comando uma vez para vincular o arquivo de cores gerado:
 

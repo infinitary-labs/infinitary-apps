@@ -9,7 +9,7 @@
       "picture": {
         "dark": "local-theme-file-dark.webp",
         "light": "local-theme-file-light.webp",
-        "alt": "The Theme row in Appearance with Follow a theme file and the file name below the theme tiles and above Describe your own"
+        "alt": "The Theme row in Appearance with Follow a theme file and the file name above the theme tiles"
       },
       "docsSite": ["settings"],
       "provenance": { "origin": "change" }

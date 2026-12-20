@@ -2,7 +2,7 @@ import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { ACTIONS } from "@shared/actions";
-import { BUILT_IN_THEMES } from "@shared/colorThemes";
+import { BUILT_IN_THEMES, shippedTokens } from "@shared/colorThemes";
 import { appearanceSchema, DEFAULT_SHELL_PREFERENCES } from "@shared/preferences";
 import { THEME_FILE_ID, windowTheme } from "@shared/themeFile";
 import { expect, it } from "vitest";
@@ -63,7 +63,7 @@ it("retains only checked colors across missing, truncated and unreadable files a
   expect(await launch()).toEqual({ status: "missing", colors: GRUVBOX });
   for (const invalid of [
     '{"background":',
-    JSON.stringify({ ...TOKYO, danger: TOKYO.accent }),
+    JSON.stringify({ ...TOKYO, background: "#808080" }),
     JSON.stringify({ ...TOKYO, text: "white" }),
     JSON.stringify({ ...TOKYO, captain: undefined }),
     JSON.stringify(TOKYO) + " ".repeat(8192),
@@ -73,6 +73,47 @@ it("retains only checked colors across missing, truncated and unreadable files a
   }
   writeFileSync(path, JSON.stringify(BUILT_IN_THEMES["one-light"].seed));
   expect((await launch())?.colors).toEqual(BUILT_IN_THEMES["one-light"].seed);
+});
+
+// Issue #600: an Omarchy template cannot choose different warning and error
+// colors when the terminal palette makes them indistinguishable from links.
+it("keeps the file palette and replaces only the clashing state colors", async () => {
+  const dir = scratchDir("theme-states-");
+  const path = join(dir, "theme.json");
+  const source = new LocalThemeFile(path, join(dir, "cache.json"), () => {});
+  const dark = shippedTokens("dark");
+  const starship = {
+    background: "#1c1c1e",
+    text: "#f5f5f7",
+    accent: "#ff9f0a",
+    hot: "#ffc27a",
+    danger: "#ff5f4a",
+    captain: "#ff8fa3",
+  };
+  const hackerman = {
+    background: "#0B0C16",
+    text: "#ddf7ff",
+    accent: "#82FB9C",
+    hot: "#50f7d4",
+    danger: "#50f872",
+    captain: "#86a7df",
+  };
+  for (const [file, expected] of [
+    [
+      { ...TOKYO, danger: TOKYO.accent },
+      { ...TOKYO, danger: dark["--danger"] },
+    ],
+    [starship, { ...starship, hot: BUILT_IN_THEMES["one-light"].seed.hot }],
+    [hackerman, { ...hackerman, hot: dark["--hot"], danger: dark["--danger"] }],
+  ]) {
+    writeFileSync(path, JSON.stringify(file));
+    try {
+      await source.follow(true);
+      expect(source.current()).toEqual({ status: "ready", colors: expected });
+    } finally {
+      await source.follow(false);
+    }
+  }
 });
 
 it("stops following on a fixed pick, even while the initial read is outstanding", async () => {

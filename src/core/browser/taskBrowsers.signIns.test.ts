@@ -375,7 +375,7 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
     expect(reached).toEqual([PROGRAM_CALLBACK]);
   });
 
-  it("offers no kept sign-in on a program's sign-in begun at its launcher, refuses an earlier offer's click, and Sign in myself finishes it", async () => {
+  it("offers no kept sign-in on a program's sign-in begun at its launcher, refuses an earlier offer's click, and taking control finishes it", async () => {
     const reached: string[] = [];
     const h = await providerKept(reached);
     await h.browsers.forTask("t1").navigate({ url: PROGRAM_LAUNCHER });
@@ -406,66 +406,116 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
 
   // Formal verification bounded check (docs/task-browser.md, "Signed-in sites"):
   // Rule: Take control on a sign-in request, or Use my sign-in, reopens the page in the kept
-  // profile where the crewmate's own open began only when that open is a sign-in for a program on
-  // this computer - it began at a sign-in whose return address is on this computer, or at a
-  // program on this computer that sent it to another site - and the page has neither moved nor
-  // loaded again since; any other page reopens at its own address. Use my sign-in is neither offered nor
-  // carried out on such a sign-in whose start the task may not open in the kept profile, and opens
-  // there no site the task may not use.
-  it("bounded check: a sign-in move starts again only a program's sign-in the page still shows, and Use my sign-in neither offers nor opens one the task may not use", async () => {
+  // profile where the crewmate's own open began only when that open is an unfinished sign-in for
+  // a program on this computer - one of the open's own requests, its first or a redirect, named a
+  // return address on this computer that none of its later requests reached - and the page still
+  // shows where the open landed, with no move, new load or failed load since; any other page
+  // reopens at its own address. Use my sign-in is neither offered nor carried out on such a
+  // sign-in whose start the task may not open in the kept profile, and opens there no site the
+  // task may not use.
+  it("bounded check: a sign-in move starts again only an unfinished program's sign-in the page still shows, and Use my sign-in neither offers nor opens one the task may not use", async () => {
     const elsewhere = "https://login.example/log-in";
+    const providerSignIn =
+      "https://login.example/authorize?client_id=app&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fcallback&state=s1";
+    const signInHere =
+      "http://localhost:5173/authorize?redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fcallback&state=s1";
+    /** Each open's address, the redirects it passes through (`via`), and where it lands. */
     const STARTS = {
-      none: { url: elsewhere, lands: elsewhere, program: false },
+      none: { url: elsewhere, via: [], lands: elsewhere, program: false },
       "same-site": {
         url: "https://login.example/start?next=log-in",
+        via: [],
         lands: elsewhere,
         program: false,
       },
-      unrelated: { url: "https://links.example/r?to=log-in", lands: elsewhere, program: false },
+      unrelated: {
+        url: "https://links.example/r?to=log-in",
+        via: [],
+        lands: elsewhere,
+        program: false,
+      },
+      "local-redirect": {
+        url: "http://127.0.0.1:8767/docs",
+        via: [],
+        lands: elsewhere,
+        program: false,
+      },
       "website-sign-in": {
         url: "https://login.example/authorize?client_id=app&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&state=s1",
+        via: [],
         lands: elsewhere,
         program: false,
       },
       "on-this-computer": {
         url: "http://localhost:5173/",
+        via: [],
         lands: "http://localhost:5173/account",
         program: false,
       },
-      "program-sign-in": {
-        url: "https://login.example/authorize?client_id=app&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fcallback&state=s1",
-        lands: elsewhere,
-        program: true,
-      },
+      "program-sign-in": { url: providerSignIn, via: [], lands: elsewhere, program: true },
       "program-sign-in-elsewhere": {
         url: "https://sso.example/authorize?client_id=app&redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fcallback&state=s1",
+        via: [],
         lands: elsewhere,
         program: true,
       },
-      "program-launcher": { url: "http://127.0.0.1:8765/login", lands: elsewhere, program: true },
+      "program-sign-in-answered": {
+        url: "https://login.example/authorize?client_id=app&redirect_uri=http%3A%2F%2Flocalhost%3A1456%2Fcallback&state=s2",
+        via: ["http://localhost:1456/callback?code=c0de&state=s2"],
+        lands: elsewhere,
+        program: false,
+      },
+      "program-launcher": {
+        url: "http://127.0.0.1:8765/login",
+        via: [providerSignIn],
+        lands: elsewhere,
+        program: true,
+      },
       "program-sign-in-here": {
-        url: "http://localhost:5173/authorize?redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fcallback&state=s1",
+        url: signInHere,
+        via: [],
         lands: "http://localhost:5173/account",
         program: true,
       },
       "program-launcher-here": {
         url: "http://127.0.0.1:8766/login",
+        via: [signInHere],
         lands: "http://localhost:5173/account",
         program: true,
       },
     } as const;
     type Start = keyof typeof STARTS;
-    /** The addresses the page itself goes to after it landed, in order. */
+    /**
+     * What happens to the page after it landed, in order: it goes to an
+     * address, its load of one fails and shows the browser's error page
+     * there, or its address changes with nothing reported.
+     */
+    type Step = { to: string; as: "navigated" | "failed" | "unreported" };
     const WHERE = {
-      landed: () => [],
-      "same-page": (lands: string) => [`${lands}?step=2`],
-      moved: (lands: string) => [`${new URL(lands).origin}/help`],
-      "left-and-returned": (lands: string) => [`${new URL(lands).origin}/help`, lands],
-      reloaded: (lands: string) => [lands],
+      landed: (): Step[] => [],
+      "same-page": (lands: string): Step[] => [{ to: `${lands}?step=2`, as: "navigated" }],
+      moved: (lands: string): Step[] => [{ to: `${new URL(lands).origin}/help`, as: "navigated" }],
+      "left-and-returned": (lands: string): Step[] => [
+        { to: `${new URL(lands).origin}/help`, as: "navigated" },
+        { to: lands, as: "navigated" },
+      ],
+      reloaded: (lands: string): Step[] => [{ to: lands, as: "navigated" }],
+      "failed-in-place": (lands: string): Step[] => [{ to: lands, as: "failed" }],
+      "failed-elsewhere": (lands: string): Step[] => [
+        { to: `${new URL(lands).origin}/help`, as: "failed" },
+      ],
+      "moved-unreported": (lands: string): Step[] => [{ to: `${lands}?step=2`, as: "unreported" }],
     } as const;
     type Where = keyof typeof WHERE;
-    const servers: Servers = (url) =>
-      Object.values(STARTS).find((start) => start.url === url && start.lands !== url)?.lands;
+    // An open whose address is where it lands answers with the page itself.
+    const servers: Servers = (url) => {
+      for (const start of Object.values(STARTS)) {
+        const chain = [start.url, ...start.via, start.lands];
+        const next = chain[chain.indexOf(url) + 1];
+        if (chain.includes(url) && next !== undefined && next !== url) return next;
+      }
+      return undefined;
+    };
     const siteOfUrl = (url: string): string => new URL(url).host;
 
     let cases = 0;
@@ -484,9 +534,10 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
           const own = h.pages.at(-1) as FakePage;
           expect(own.opened.kept, label).toBeUndefined();
           expect(own.current, label).toBe(lands);
-          for (const next of WHERE[where](lands)) {
-            own.current = next;
-            own.opened.onNavigated(next);
+          for (const step of WHERE[where](lands)) {
+            own.current = step.to;
+            if (step.as === "navigated") own.opened.onNavigated(step.to);
+            if (step.as === "failed") own.opened.onLoadFailed(step.to);
           }
           const address = own.current;
           const handle = { session: h.browsers.session, generation: 1 };
@@ -529,7 +580,7 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
         }
       }
     }
-    expect(cases).toBe(100);
+    expect(cases).toBe(2 * 12 * 8);
   });
 
   it("carries the site's rule on this computer's list in the fact while the captain holds the kept browser, so Return control starts from it", async () => {

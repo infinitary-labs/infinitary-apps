@@ -2466,6 +2466,7 @@
     <string name="crewmatePlan">الخطة</string>
     <string name="crewmateProgress">التقدّم</string>
     <string name="crewmateQueued">في قائمة الانتظار</string>
+    <string name="crewmateRanOutMoved">نفد رصيد %2$s، لذا انتقلت هذه المهمة تلقائيًا إلى حساب %3$s %1$s؛ وتحتفظ بمحادثتها</string>
     <string name="crewmateReport">التقرير</string>
     <string name="crewmateRoutedAgain">لم يعد %1$s في أي مستوى في الإعدادات، لذا تستخدم هذه المهمة الآن %2$s</string>
     <string name="crewmateRunning">قيد التشغيل…</string>

@@ -1865,6 +1865,7 @@
   {"said":{"m":"crewmatePlan"},"words":"Plan"},
   {"said":{"m":"crewmateProgress"},"words":"Progress"},
   {"said":{"m":"crewmateQueued"},"words":"queued"},
+  {"said":{"m":"crewmateRanOutMoved","a":{"account":"‹account›","from":"‹from›","provider":"‹provider›"}},"words":"‹from› ran out of allowance, so this task moved by itself to the ‹provider› account ‹account›; it keeps its conversation"},
   {"said":{"m":"crewmateReport"},"words":"Report"},
   {"said":{"m":"crewmateRoutedAgain","a":{"left":"‹left›","model":"‹model›"}},"words":"‹left› is on no level in Settings any more, so this task now uses ‹model›"},
   {"said":{"m":"crewmateRunning"},"words":"running…"},

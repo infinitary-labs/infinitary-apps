@@ -2290,6 +2290,7 @@
     <string name="crewmatePlan">Plan</string>
     <string name="crewmateProgress">Postęp</string>
     <string name="crewmateQueued">w kolejce</string>
+    <string name="crewmateRanOutMoved">Na koncie %2$s wyczerpał się limit, więc to zadanie samo przeniosło się na konto %3$s %1$s; zachowuje swoją rozmowę</string>
     <string name="crewmateReport">Raport</string>
     <string name="crewmateRoutedAgain">Modelu %1$s nie ma już na żadnym poziomie w Ustawieniach, więc to zadanie używa teraz modelu %2$s</string>
     <string name="crewmateRunning">działa…</string>

@@ -2290,6 +2290,7 @@
     <string name="crewmatePlan">План</string>
     <string name="crewmateProgress">Прогресс</string>
     <string name="crewmateQueued">в очереди</string>
+    <string name="crewmateRanOutMoved">У аккаунта %2$s закончился лимит, поэтому эта задача сама перенеслась в аккаунт %3$s %1$s; её разговор сохраняется</string>
     <string name="crewmateReport">Отчёт</string>
     <string name="crewmateRoutedAgain">Модели %1$s больше нет ни на одном уровне в Настройках, поэтому эта задача теперь использует модель %2$s</string>
     <string name="crewmateRunning">выполняется…</string>

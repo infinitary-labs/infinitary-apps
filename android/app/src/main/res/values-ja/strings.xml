@@ -2026,6 +2026,7 @@
     <string name="crewmatePlan">プラン</string>
     <string name="crewmateProgress">進捗</string>
     <string name="crewmateQueued">待機中</string>
+    <string name="crewmateRanOutMoved">%2$s の利用枠を使い切ったため、このタスクは自動で %3$s アカウント %1$s に移りました。会話はそのまま続きます</string>
     <string name="crewmateReport">報告</string>
     <string name="crewmateRoutedAgain">%1$s は設定のどのレベルにもなくなったため、このタスクは今後 %2$s を使います</string>
     <string name="crewmateRunning">実行中…</string>

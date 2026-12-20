@@ -2114,6 +2114,7 @@
     <string name="crewmatePlan">Plan</string>
     <string name="crewmateProgress">Progress</string>
     <string name="crewmateQueued">queued</string>
+    <string name="crewmateRanOutMoved">%2$s ran out of allowance, so this task moved by itself to the %3$s account %1$s; it keeps its conversation</string>
     <string name="crewmateReport">Report</string>
     <string name="crewmateRoutedAgain">%1$s is on no level in Settings any more, so this task now uses %2$s</string>
     <string name="crewmateRunning">running…</string>

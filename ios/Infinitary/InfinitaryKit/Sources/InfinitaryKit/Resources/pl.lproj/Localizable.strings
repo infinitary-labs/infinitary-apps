@@ -1759,6 +1759,7 @@
 "crewmatePlan" = "Plan";
 "crewmateProgress" = "Postęp";
 "crewmateQueued" = "w kolejce";
+"crewmateRanOutMoved" = "Na koncie %2$@ wyczerpał się limit, więc to zadanie samo przeniosło się na konto %3$@ %1$@; zachowuje swoją rozmowę";
 "crewmateReport" = "Raport";
 "crewmateRoutedAgain" = "Modelu %1$@ nie ma już na żadnym poziomie w Ustawieniach, więc to zadanie używa teraz modelu %2$@";
 "crewmateRunning" = "działa…";

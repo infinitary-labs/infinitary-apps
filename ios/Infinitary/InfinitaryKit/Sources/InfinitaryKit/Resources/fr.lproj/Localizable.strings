@@ -1759,6 +1759,7 @@
 "crewmatePlan" = "Plan";
 "crewmateProgress" = "Avancement";
 "crewmateQueued" = "en attente";
+"crewmateRanOutMoved" = "%2$@ a épuisé son allocation, donc cette tâche est passée d’elle-même au compte %3$@ %1$@ ; elle garde sa conversation";
 "crewmateReport" = "Rapport";
 "crewmateRoutedAgain" = "%1$@ n’est plus dans aucun niveau des Réglages, donc cette tâche utilise désormais %2$@";
 "crewmateRunning" = "en cours…";

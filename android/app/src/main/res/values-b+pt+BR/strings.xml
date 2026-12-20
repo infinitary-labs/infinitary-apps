@@ -2202,6 +2202,7 @@
     <string name="crewmatePlan">Plano</string>
     <string name="crewmateProgress">Progresso</string>
     <string name="crewmateQueued">na fila</string>
+    <string name="crewmateRanOutMoved">%2$s esgotou a franquia, então esta tarefa passou sozinha para a conta do %3$s %1$s; ela mantém a conversa</string>
     <string name="crewmateReport">Relatório</string>
     <string name="crewmateRoutedAgain">%1$s não está mais em nenhum nível dos Ajustes, então esta tarefa agora usa %2$s</string>
     <string name="crewmateRunning">executando…</string>

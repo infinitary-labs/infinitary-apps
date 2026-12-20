@@ -2114,6 +2114,7 @@
     <string name="crewmatePlan">Plan</string>
     <string name="crewmateProgress">Fortschritt</string>
     <string name="crewmateQueued">eingereiht</string>
+    <string name="crewmateRanOutMoved">%2$s hat kein Kontingent mehr, daher wurde diese Aufgabe von selbst auf das %3$s-Konto %1$s verschoben; die Unterhaltung bleibt erhalten</string>
     <string name="crewmateReport">Bericht</string>
     <string name="crewmateRoutedAgain">%1$s ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt %2$s</string>
     <string name="crewmateRunning">läuft …</string>

@@ -1759,6 +1759,7 @@
 "crewmatePlan" = "Kế hoạch";
 "crewmateProgress" = "Tiến độ";
 "crewmateQueued" = "đang xếp hàng";
+"crewmateRanOutMoved" = "%2$@ đã hết hạn mức, nên tác vụ này tự chuyển sang tài khoản %3$@ %1$@; cuộc trò chuyện vẫn được giữ nguyên";
 "crewmateReport" = "Báo cáo";
 "crewmateRoutedAgain" = "%1$@ không còn nằm ở mức nào trong Cài đặt nữa, nên tác vụ này hiện dùng %2$@";
 "crewmateRunning" = "đang chạy…";

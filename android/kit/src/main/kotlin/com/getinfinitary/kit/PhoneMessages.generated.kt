@@ -1852,6 +1852,7 @@ object PhoneMessages {
     fun `crewmatePlan`(): String = PhoneWords.format("crewmatePlan", listOf())
     fun `crewmateProgress`(): String = PhoneWords.format("crewmateProgress", listOf())
     fun `crewmateQueued`(): String = PhoneWords.format("crewmateQueued", listOf())
+    fun `crewmateRanOutMoved`(`account`: String, `from`: String, `provider`: String): String = PhoneWords.format("crewmateRanOutMoved", listOf(`account`, `from`, `provider`))
     fun `crewmateReport`(): String = PhoneWords.format("crewmateReport", listOf())
     fun `crewmateRoutedAgain`(`left`: String, `model`: String): String = PhoneWords.format("crewmateRoutedAgain", listOf(`left`, `model`))
     fun `crewmateRunning`(): String = PhoneWords.format("crewmateRunning", listOf())

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { fmEventsFromPiEvent } from "../pi/piEvents";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { parseClaudeUsage } from "./providers/claude";
@@ -249,5 +250,97 @@ describe("recordCutOff", () => {
     expect(calls).toEqual([
       ["hold", "acct_grok", { class: "no_headroom", resetsAt: RESET }, { leftPercent: 0 }],
     ]);
+  });
+});
+
+// Upstream issue 448: Pi hands the Codex usage limit over with no reset, so
+// the hold takes the plan's own reading. Plus account, 5-hour window at 0%
+// resetting in 3 hours, weekly with room (the failing morning of the report).
+describe("a Codex usage limit, from Pi's failed turn to the hold", () => {
+  const FIVE_HOURS = NOW + 3 * 3_600_000;
+  const WEEK = NOW + 4 * 86_400_000;
+  const failure = fmEventsFromPiEvent(
+    {
+      type: "turn_end",
+      message: {
+        role: "assistant",
+        stopReason: "error",
+        errorMessage: "Codex error: The usage limit has been reached",
+      },
+    },
+    "t1",
+    "openai-codex",
+  )[0] as { cutOff: { class: "no_headroom" } };
+
+  function codexReading(windows: QuotaSnapshotView["providers"][number]["windows"]) {
+    return {
+      ...snapshot(windows),
+      providers: [
+        { ...snapshot(windows).providers[0]!, provider: "codex", label: "Codex", accountId: "plus" },
+      ],
+    };
+  }
+
+  function held(windows: QuotaSnapshotView["providers"][number]["windows"]) {
+    const calls: unknown[][] = [];
+    let holding = false;
+    recordCutOff(
+      {
+        providerOf: () => "openai-codex",
+        latest: () => codexReading(windows),
+        sensedLeft: () => undefined,
+        hold: (id, cutOff) => {
+          calls.push(["hold", id, cutOff]);
+          holding = cutOff.class === "no_headroom" && cutOff.resetsAt !== undefined;
+        },
+        holding: () => holding,
+        refuse: () => {},
+        refresh: () => {},
+      },
+      "plus",
+      failure.cutOff,
+      NOW,
+    );
+    return calls;
+  }
+
+  it("holds the account to the spent 5-hour window's reset, not the weekly's", () => {
+    expect(
+      held([
+        { id: "five_hour", label: "5h", percentRemaining: 0, resetsAtMs: FIVE_HOURS },
+        { id: "weekly", label: "Weekly", percentRemaining: 70, resetsAtMs: WEEK },
+      ]),
+    ).toEqual([["hold", "plus", { class: "no_headroom", resetsAt: FIVE_HOURS }]]);
+  });
+
+  it("holds to the later reset when both windows are spent", () => {
+    expect(
+      held([
+        { id: "five_hour", label: "5h", percentRemaining: 0, resetsAtMs: FIVE_HOURS },
+        { id: "weekly", label: "Weekly", percentRemaining: 0, resetsAtMs: WEEK },
+      ]),
+    ).toEqual([["hold", "plus", { class: "no_headroom", resetsAt: WEEK }]]);
+  });
+
+  it("holds nothing when the reading names no reset ahead, leaving an ordinary retry", () => {
+    expect(
+      held([{ id: "five_hour", label: "5h", percentRemaining: 0, resetsAtMs: NOW - 1 }]),
+    ).toEqual([["hold", "plus", { class: "no_headroom" }]]);
+  });
+
+  it("leaves a rate limit that Pi words alike unheld", () => {
+    const throttled = fmEventsFromPiEvent(
+      {
+        type: "turn_end",
+        message: {
+          role: "assistant",
+          stopReason: "error",
+          errorMessage: "You have hit your ChatGPT usage limit (plus plan). Try again in ~2 min.",
+        },
+      },
+      "t1",
+      "openai-codex",
+    )[0];
+    expect(throttled).not.toHaveProperty("cutOff");
   });
 });

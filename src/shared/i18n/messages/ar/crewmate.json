@@ -123,6 +123,7 @@
   "crewmatePlan": "الخطة",
   "crewmateProgress": "التقدّم",
   "crewmateQueued": "في قائمة الانتظار",
+  "crewmateRanOutMoved": "نفد رصيد {from}، لذا انتقلت هذه المهمة تلقائيًا إلى حساب {provider} {account}؛ وتحتفظ بمحادثتها",
   "crewmateReport": "التقرير",
   "crewmateRoutedAgain": "لم يعد {left} في أي مستوى في الإعدادات، لذا تستخدم هذه المهمة الآن {model}",
   "crewmateRunning": "قيد التشغيل…",

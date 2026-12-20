@@ -1759,6 +1759,7 @@
 "crewmatePlan" = "プラン";
 "crewmateProgress" = "進捗";
 "crewmateQueued" = "待機中";
+"crewmateRanOutMoved" = "%2$@ の利用枠を使い切ったため、このタスクは自動で %3$@ アカウント %1$@ に移りました。会話はそのまま続きます";
 "crewmateReport" = "報告";
 "crewmateRoutedAgain" = "%1$@ は設定のどのレベルにもなくなったため、このタスクは今後 %2$@ を使います";
 "crewmateRunning" = "実行中…";

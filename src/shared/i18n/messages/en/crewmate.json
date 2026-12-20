@@ -107,6 +107,7 @@
   "crewmatePlan": "Plan",
   "crewmateProgress": "Progress",
   "crewmateQueued": "queued",
+  "crewmateRanOutMoved": "{from} ran out of allowance, so this task moved by itself to the {provider} account {account}; it keeps its conversation",
   "crewmateReport": "Report",
   "crewmateRoutedAgain": "{left} is on no level in Settings any more, so this task now uses {model}",
   "crewmateRunning": "running…",

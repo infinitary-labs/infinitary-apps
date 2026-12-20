@@ -1852,6 +1852,7 @@ public enum PhoneMessages {
     public static func `crewmatePlan`() -> String { PhoneWords.format("crewmatePlan", []) }
     public static func `crewmateProgress`() -> String { PhoneWords.format("crewmateProgress", []) }
     public static func `crewmateQueued`() -> String { PhoneWords.format("crewmateQueued", []) }
+    public static func `crewmateRanOutMoved`(`account`: String, `from`: String, `provider`: String) -> String { PhoneWords.format("crewmateRanOutMoved", [`account`, `from`, `provider`]) }
     public static func `crewmateReport`() -> String { PhoneWords.format("crewmateReport", []) }
     public static func `crewmateRoutedAgain`(`left`: String, `model`: String) -> String { PhoneWords.format("crewmateRoutedAgain", [`left`, `model`]) }
     public static func `crewmateRunning`() -> String { PhoneWords.format("crewmateRunning", []) }
@@ -12014,6 +12015,7 @@ extension PhoneWords {
         "crewmatePlan": [],
         "crewmateProgress": [],
         "crewmateQueued": [],
+        "crewmateRanOutMoved": ["account", "from", "provider"],
         "crewmateReport": [],
         "crewmateRoutedAgain": ["left", "model"],
         "crewmateRunning": [],

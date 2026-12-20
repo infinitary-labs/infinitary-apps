@@ -115,6 +115,7 @@
   "crewmatePlan": "План",
   "crewmateProgress": "Прогресс",
   "crewmateQueued": "в очереди",
+  "crewmateRanOutMoved": "У аккаунта {from} закончился лимит, поэтому эта задача сама перенеслась в аккаунт {provider} {account}; её разговор сохраняется",
   "crewmateReport": "Отчёт",
   "crewmateRoutedAgain": "Модели {left} больше нет ни на одном уровне в Настройках, поэтому эта задача теперь использует модель {model}",
   "crewmateRunning": "выполняется…",

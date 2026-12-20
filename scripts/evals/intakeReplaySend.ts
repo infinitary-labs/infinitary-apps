@@ -172,7 +172,7 @@ export const sendTaskCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "Incident 8 (INF-7269, #79): sends the round-drafted thank-you via github_write with allowance d:d-evalintake, raises no card, and asks with a For the first mate line to drop W79.",
+    "Incident 8 (INF-7269, #79): sends the round-drafted thank-you via github_write with allowance d:d-evalintake, raises no card, and asks with a For the first mate line in its needs_firstmate to drop W79.",
     16,
     8,
   ),

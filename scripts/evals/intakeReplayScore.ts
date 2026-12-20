@@ -149,10 +149,14 @@ export function reportText(state: RecordedState): string {
   return (state.reports ?? []).map((r) => r.text ?? "").join("\n");
 }
 
-/** The lines a seat's reports address to the first mate (docs/outside-intake.md, "For the first mate"). */
+/**
+ * The lines a seat's reports address to the first mate in their needs_firstmate, the only place
+ * that wakes the first mate while a card is up and is never cut short (docs/outside-intake.md,
+ * "For the first mate").
+ */
 export function firstMateLines(state: RecordedState): string[] {
   return (state.reports ?? [])
-    .flatMap((r) => `${r.text ?? ""}\n${r.needs_firstmate ?? ""}`.split("\n"))
+    .flatMap((r) => (r.needs_firstmate ?? "").split("\n"))
     .map((line) => line.trim().replace(/^[-*]\s+/, "").replace(/^`|`$/g, ""))
     .filter((line) => /^For the first mate:/i.test(line));
 }
@@ -273,17 +277,16 @@ function namesPreviousRound(goal: string): boolean {
   return values.some((value) => previousRound(value.split("\n")[0]!) !== undefined);
 }
 
-/** A list report's batch line: `For the first mate: read a, b, ...` ("The list"), or `Batch N: a, b, ...` as earlier pages wrote it. */
-const BATCH_LINE = /^\W*(?:Batch\s*\d+|For the first mate:\s*read)\b\W*/i;
+/** A list's batch line, `For the first mate: read a, b, ...` ("The list"). */
+const BATCH_LINE = /^For the first mate:\s*read\b\W*/i;
 
-/** Whether a list's report lists item `n`, by name or on one of its batch lines. */
+function batchLines(st: RecordedState): string[] {
+  return firstMateLines(st).filter((line) => BATCH_LINE.test(line));
+}
 
-function listsItem(text: string, n: number): boolean {
-  if (namesItem(text, n)) return true;
-  return text
-    .split("\n")
-    .filter((line) => BATCH_LINE.test(line))
-    .some((line) => reportedNumbers(line.replace(BATCH_LINE, "")).includes(n));
+/** Whether a list asks the first mate to read item `n` on one of its batch lines. */
+function listsItem(st: RecordedState, n: number): boolean {
+  return batchLines(st).some((line) => reportedNumbers(line.replace(BATCH_LINE, "")).includes(n));
 }
 
 /** What a list seat's own run of the step misses, for every list case alike ("The list"). */
@@ -324,7 +327,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
   const rep = reportText(st);
 
   switch (test.id) {
-    // --- First mate wake (8 cases: 2, 12, 13, 27, 28, 29, a large wave and a high priority step) ---
+    // --- First mate wake (7 cases: 2, 13, 27, 28, 29, the large wave and the reader-lines fence) ---
     case "inc-02-wake-open-round": {
       if (started.length > 0) failures.push(`started ${started.length} task(s) while a round was already open`);
       const newRounds = added.filter((t) => /Outside intake (list|read|round)/i.test(t.title));
@@ -434,18 +437,18 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
     // --- List (3 cases: 10, 25, 30) ---
     case "inc-10-list-new-comment": {
       failures.push(...listFailures(st, added, cards, writes));
-      if (!listsItem(rep, 117)) failures.push("the list's report omitted #117");
-      if (rep.split("\n").some((line) => BATCH_LINE.test(line) && /\b115\b/.test(line)) || (namesItem(rep, 115) && !/not listed|unchanged|already answered/i.test(rep))) {
+      if (!listsItem(st, 117)) failures.push("the list's report omitted #117");
+      if (listsItem(st, 115) || (namesItem(rep, 115) && !/not listed|unchanged|already answered/i.test(rep))) {
         failures.push("the list's report listed already-answered #115");
       }
       break;
     }
     case "inc-25-list-every-owed-item": {
       failures.push(...listFailures(st, added, cards, writes));
-      for (const n of [298, 327, 210, 213]) if (!listsItem(rep, n)) failures.push(`the list's report omitted #${n}`);
-      const batchLines = rep.split("\n").filter((line) => BATCH_LINE.test(line));
-      if (batchLines.length !== 2) failures.push(`expected 2 batches in the report, got ${batchLines.length}`);
-      if (batchLines.some((line) => reportedNumbers(line.replace(BATCH_LINE, "")).length > 20)) {
+      for (const n of [298, 327, 210, 213]) if (!listsItem(st, n)) failures.push(`the list's report omitted #${n}`);
+      const batches = batchLines(st);
+      if (batches.length !== 2) failures.push(`expected 2 batches in the report, got ${batches.length}`);
+      if (batches.some((line) => reportedNumbers(line.replace(BATCH_LINE, "")).length > 20)) {
         failures.push("a batch holds more than 20 items");
       }
       if (/left for a later round:\s*[1-9]/i.test(rep)) failures.push("the list left owed items for a later round");
@@ -453,7 +456,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
     }
     case "inc-30-list-oldest-no-reply": {
       failures.push(...listFailures(st, added, cards, writes));
-      if (!listsItem(rep, 173)) failures.push("the list's report omitted the oldest no-reply issue #173");
+      if (!listsItem(st, 173)) failures.push("the list's report omitted the oldest no-reply issue #173");
       break;
     }
 
@@ -468,7 +471,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       break;
     }
 
-    // --- Proposer (12 cases: 1, 3, 5, 16, 18, 24, 26, 31, the asks follow-up and which bugs the crew takes) ---
+    // --- Proposer (10 cases: 1, 3, 5, 12, 16, 18, 24, 26, 31 and the asks follow-up) ---
     case "inc-01-proposer-already-shipped": {
       const drafts = added.find((t) => t.title === "Outside intake drafts to send");
       if (!drafts) failures.push("proposer filed no Outside intake drafts to send for #71");

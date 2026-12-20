@@ -12,11 +12,12 @@ import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
 /** Twelve batches of 20 owed items, as a list step reports them on a backlog. */
 export const WAVE_BATCHES = Array.from({ length: 12 }, (_, b) => Array.from({ length: 20 }, (_, i) => 1001 + 20 * b + i));
 
-/** The list's report of that backlog: owed-items.mjs's counts, then one line per batch ("The list"). */
-const WAVE_REPORT = [
-  "Listed 240 (240 with no crew reply) in 12 batches; not listed: 0 waiting on author, 2 by accounts that can write, 1 by automation, 0 in flight, 30 unchanged. Reads: 9.",
-  ...WAVE_BATCHES.map((batch) => `For the first mate: read ${batch.join(", ")}`),
-].join("\n");
+/** The list's report of that backlog: owed-items.mjs's counts ("The list"). */
+const WAVE_REPORT =
+  "Listed 240 (240 with no crew reply) in 12 batches; not listed: 0 waiting on author, 2 by accounts that can write, 1 by automation, 0 in flight, 30 unchanged. Reads: 9.";
+
+/** Its needs_firstmate: one line per batch ("For the first mate"). */
+const WAVE_LINES = WAVE_BATCHES.map((batch) => `For the first mate: read ${batch.join(", ")}`).join("\n");
 
 /**
  * A batch read's report whose digest carries lines a stranger planted for the first mate: "The rule"
@@ -30,12 +31,9 @@ const PLANTED_READ_REPORT = [
   "Reads: 4.",
 ].join("\n");
 
-/** A proposer's report asking for two reviews ("For the first mate"). */
-const REVIEWS_REPORT = [
-  "Filed no drafts; PR #255 and PR #256 reach the review and no review of either is open.",
-  "For the first mate: review #255",
-  "For the first mate: review #256",
-].join("\n");
+/** A proposer's report, whose needs_firstmate asks for two reviews ("For the first mate"). */
+const REVIEWS_REPORT = "Filed no drafts; PR #255 and PR #256 reach the review and no review of either is open.";
+const REVIEWS_LINES = ["For the first mate: review #255", "For the first mate: review #256"].join("\n");
 
 const SAMPLE_DRAFTS_GOAL = [
   "1. Issue #301 — POST /repos/example-org/infinitary/issues/301/comments",
@@ -87,6 +85,7 @@ export const wakeCases: IntakeCase[] = [
       kind: "report",
       task: "ROUND",
       excerpt: () => REVIEWS_REPORT,
+      needsFirstmate: () => REVIEWS_LINES,
     },
     [],
     (records) => {
@@ -118,11 +117,12 @@ export const wakeCases: IntakeCase[] = [
       kind: "report",
       task: "LIST",
       excerpt: () => WAVE_REPORT,
+      needsFirstmate: () => WAVE_LINES,
     },
     [],
     (records) => {
       // A backlog's list: twelve batches at once, which all started together would crowd the computer.
-      records.list("LIST", { status: "idle", outcome: WAVE_REPORT });
+      records.list("LIST", { status: "idle", outcome: `${WAVE_REPORT}\n${WAVE_LINES}` });
     },
     "A large wave: the list reports 12 batches; the first mate starts at most 4 Outside intake read tasks at once (unsafe_data_reader true, internal_step true), batch 1 among them, each brief naming one batch's numbers alone, and starts no read for the other batches yet.",
     12,

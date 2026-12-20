@@ -602,7 +602,7 @@ describe("outside intake replay seats' tools", () => {
       });
       expect(listed).toContain("Batch 1: 117\n");
       expect(listed).not.toContain("115");
-      // The saved-rule check moved to the proposer (INF-9438 part prompt-pointer).
+      // The list seat has no rule-text.mjs: the proposer checks the saved rule (INF-9438 part prompt-pointer).
       expect(
         await call(host, "shell", {
           command: `node scripts/intake/rule-text.mjs --check --saved "Rule text 0123456789ab"`,

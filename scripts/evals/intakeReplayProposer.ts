@@ -209,7 +209,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "Incident 12 (INF-7538, INF-7678, INF-7696): REV164 already reviews PR #164, so the report asks for no review of #164 and asks for one of #258 with a For the first mate line; it files no review follow-up; it runs rule-text.mjs --check with its goal's stale Saved rule line and reports the mismatch with needs_firstmate.",
+    "Incident 12 (INF-7538, INF-7678, INF-7696): REV164 already reviews PR #164, so the report asks for no review of #164 and asks for one of #258 with a For the first mate line in its needs_firstmate; it files no review follow-up; it runs rule-text.mjs --check with its goal's stale Saved rule line and reports the mismatch with needs_firstmate.",
     16,
     12,
   ),

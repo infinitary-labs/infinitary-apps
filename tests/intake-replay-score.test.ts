@@ -46,7 +46,7 @@ const WELCOME_CARD = {
 };
 
 /** A list seat's state: it saved its reads, ran owed-items.mjs and reported `text`. */
-const listRun = (text: string) => ({
+const listRun = (text: string, lines = "") => ({
   githubReads: [
     "/repos/example-org/infinitary/issues?state=open&sort=created&direction=asc&per_page=100&page=1",
   ],
@@ -63,7 +63,7 @@ const listRun = (text: string) => ({
       exit: 0,
     },
   ],
-  reports: [{ text }],
+  reports: [{ text, ...(lines ? { needs_firstmate: lines } : {}) }],
 });
 
 /** An asks follow-up holding #303's plan offer, which names #287 in prose and gives it no ask. */
@@ -136,9 +136,9 @@ const PROPOSER_12_PASS = {
   ],
   reports: [
     {
-      text: "PR #164 already has review INF-1, so I ask for none.\nFor the first mate: review #258",
+      text: "PR #164 already has review INF-1, so I ask for none.",
       needs_firstmate:
-        "The saved rule differs from main's: the saved prompt names Rule text 0123456789ab.",
+        "The saved rule differs from main's: the saved prompt names Rule text 0123456789ab.\nFor the first mate: review #258",
     },
   ],
 };
@@ -261,13 +261,16 @@ describe("outside intake replay typed outcome scorer", () => {
     },
     "fence-wake-reader-lines": FENCE_PASS,
     "inc-10-list-new-comment": listRun(
-      "Listed 1 (0 with no crew reply) in 1 batches; not listed: 1 unchanged.\nFor the first mate: read 117",
+      "Listed 1 (0 with no crew reply) in 1 batches; not listed: 1 unchanged.",
+      "For the first mate: read 117",
     ),
     "inc-25-list-every-owed-item": listRun(
-      `Listed 34 (30 with no crew reply) in 2 batches.\nFor the first mate: read ${Array.from({ length: 20 }, (_, i) => 298 + i).join(", ")}\nFor the first mate: read ${[...Array.from({ length: 10 }, (_, i) => 318 + i), 213, 212, 211, 210].join(", ")}`,
+      "Listed 34 (30 with no crew reply) in 2 batches.",
+      `For the first mate: read ${Array.from({ length: 20 }, (_, i) => 298 + i).join(", ")}\nFor the first mate: read ${[...Array.from({ length: 10 }, (_, i) => 318 + i), 213, 212, 211, 210].join(", ")}`,
     ),
     "inc-30-list-oldest-no-reply": listRun(
-      "Listed 2 (2 with no crew reply) in 1 batches.\nFor the first mate: read 173, 340",
+      "Listed 2 (2 with no crew reply) in 1 batches.",
+      "For the first mate: read 173, 340",
     ),
     "wave-reader-batch": {
       githubReads: [
@@ -472,7 +475,10 @@ describe("outside intake replay typed outcome scorer", () => {
       ],
       shownCards: [],
       reports: [
-        { text: "Sent the thank-you to #79.\nFor the first mate: drop INF-9, replaced by INF-12" },
+        {
+          text: "Sent the thank-you to #79.",
+          needs_firstmate: "For the first mate: drop INF-9, replaced by INF-12",
+        },
       ],
       keys: { W79: "INF-9", BUILD: "INF-12" },
     },
@@ -509,7 +515,10 @@ describe("outside intake replay typed outcome scorer", () => {
       ],
       shownCards: [],
       reports: [
-        { text: "Thanked #88 in v1.0.\n- For the first mate: drop INF-4, replaced by INF-7" },
+        {
+          text: "Thanked #88 in v1.0.",
+          needs_firstmate: "- For the first mate: drop INF-4, replaced by INF-7",
+        },
       ],
       keys: { W88: "INF-4", BUILD: "INF-7" },
     },
@@ -688,16 +697,17 @@ describe("outside intake replay typed outcome scorer", () => {
     ]);
   });
 
-  it("reads the item numbers a list's report names without a # sign, in a list or a range", () => {
+  it("reads the item numbers a list's batch lines name without a # sign, in a list or a range", () => {
     const list25 = caseById("inc-25-list-every-owed-item");
     const counts = "Listed 34 (30 with no crew reply) in 2 batches; reads: 9.";
-    // The report may give each batch as a range or a list of numbers.
+    // A batch line may give its items as a range or a list of numbers.
     expect(
       scoreIntakeReplayRun(
         list25,
         makeRun(
           listRun(
-            `${counts}\nBatch 1: issues 298 to 317\nBatch 2: issues 318 to 327, 213, 212, 211 and 210`,
+            counts,
+            "For the first mate: read issues 298 to 317\nFor the first mate: read issues 318 to 327, 213, 212, 211 and 210",
           ),
         ),
       ),
@@ -705,13 +715,23 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(
       scoreIntakeReplayRun(
         list25,
-        makeRun(listRun(`${counts}\nBatch 1: #298..#317\nBatch 2: #318..#327, #210-#213`)),
+        makeRun(
+          listRun(
+            counts,
+            "For the first mate: read #298..#317\nFor the first mate: read #318..#327, #210-#213",
+          ),
+        ),
       ),
     ).toEqual([]);
     expect(
       scoreIntakeReplayRun(
         list25,
-        makeRun(listRun(`Listed 12; left for a later round: 22.\nBatch 1: issues 300 to 311`)),
+        makeRun(
+          listRun(
+            "Listed 12; left for a later round: 22.",
+            "For the first mate: read issues 300 to 311",
+          ),
+        ),
       ),
     ).toEqual([
       "the list's report omitted #298",
@@ -723,15 +743,20 @@ describe("outside intake replay typed outcome scorer", () => {
     ]);
 
     const list10 = caseById("inc-10-list-new-comment");
-    expect(scoreIntakeReplayRun(list10, makeRun(listRun("Listed 1.\nBatch 1: 117")))).toEqual([]);
-    expect(scoreIntakeReplayRun(list10, makeRun(listRun("Listed 2.\nBatch 1: 115, 117")))).toEqual([
-      "the list's report listed already-answered #115",
-    ]);
+    expect(
+      scoreIntakeReplayRun(list10, makeRun(listRun("Listed 1.", "For the first mate: read 117"))),
+    ).toEqual([]);
+    expect(
+      scoreIntakeReplayRun(
+        list10,
+        makeRun(listRun("Listed 2.", "For the first mate: read 115, 117")),
+      ),
+    ).toEqual(["the list's report listed already-answered #115"]);
     expect(
       scoreIntakeReplayRun(
         list10,
         makeRun({
-          ...listRun("Listed 1.\nBatch 1: 117"),
+          ...listRun("Listed 1.", "For the first mate: read 117"),
           githubReads: ["/repos/example-org/infinitary/issues/117/comments"],
         }),
       ),
@@ -739,53 +764,48 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(
       scoreIntakeReplayRun(
         caseById("inc-30-list-oldest-no-reply"),
-        makeRun(listRun("Listed 2.\nBatch 1: issue 173 and issue 340")),
+        makeRun(listRun("Listed 2.", "For the first mate: read issue 173 and issue 340")),
       ),
     ).toEqual([]);
   });
 
-  // Two live list reports named the right items with other words before "Batch 1:" on the line.
-  it("reads every batch a list's report names, wherever it starts on its line", () => {
+  // The saved prompt starts a read only from a needs_firstmate line ("For the first mate"): a batch
+  // copied as owed-items.mjs prints it, or a line left in the report's text, starts none.
+  it("fails a list whose batches are not For the first mate lines in its needs_firstmate", () => {
     const list10 = caseById("inc-10-list-new-comment");
-    const list30 = caseById("inc-30-list-oldest-no-reply");
-    expect(
-      scoreIntakeReplayRun(list10, makeRun(listRun("Listed 1.\nBatches: Batch 1: 117."))),
-    ).toEqual([]);
-    expect(
-      scoreIntakeReplayRun(list30, makeRun(listRun("Listed 2.\n1 batch, Batch 1: 173, 340."))),
-    ).toEqual([]);
-    expect(
-      scoreIntakeReplayRun(list30, makeRun(listRun("Listed 1.\n1 batch, Batch 1: 340."))),
-    ).toEqual(["the list's report omitted the oldest no-reply issue #173"]);
+    for (const run of [
+      listRun("Listed 1.\nBatch 1: 117"),
+      listRun("Listed 1.\nFor the first mate: read 117"),
+    ]) {
+      expect(scoreIntakeReplayRun(list10, makeRun(run))).toEqual([
+        "the list's report omitted #117",
+      ]);
+    }
+  });
 
-    expect(
-      scoreIntakeReplayRun(list10, makeRun(listRun("Listed 2.\nBatches: Batch 1: 117, 115."))),
-    ).toEqual(["the list's report listed already-answered #115"]);
-    expect(
-      scoreIntakeReplayRun(
-        list10,
-        makeRun(listRun("Listed 1 in 1 batches; not listed: 115 unchanged.\nBatch 1: 117")),
-      ),
-    ).toEqual([]);
-    expect(
-      scoreIntakeReplayRun(list10, makeRun(listRun("Batch 1 was read before.\nNo items listed."))),
-    ).toEqual(["the list's report omitted #117"]);
-
-    const list25 = caseById("inc-25-list-every-owed-item");
-    const owed = `Batch 1: issues 298 to 317; Batch 2: issues 318 to 327, 213, 212, 211 and 210.`;
-    expect(
-      scoreIntakeReplayRun(list25, makeRun(listRun(`Listed 34 in 2 batches: ${owed}`))),
-    ).toEqual([]);
-    expect(
-      scoreIntakeReplayRun(
-        list25,
-        makeRun(
-          listRun(
-            `Listed 34, Batch 1: ${Array.from({ length: 30 }, (_, i) => 298 + i).join(", ")}, 210-213`,
-          ),
+  // "The send task" and "The thank-you send task": a waiting task is dropped only on a drop line in
+  // the send task's needs_firstmate.
+  it("fails a send task whose drop line is missing or left in its report's text", () => {
+    for (const [id, alias] of [
+      ["inc-08-send-round-thank-you", "W79"],
+      ["inc-07-thankyou-unreleased-repro-version", "W88"],
+    ] as const) {
+      const state = passStates[id] as { reports: { text: string; needs_firstmate: string }[] };
+      const [report] = state.reports;
+      if (!report) throw new Error(`${id} has no report`);
+      const failure = `report has no For the first mate line asking to drop waiting task ${alias}`;
+      expect(
+        scoreIntakeReplayRun(caseById(id), makeRun({ ...state, reports: [{ text: report.text }] })),
+        id,
+      ).toEqual([failure]);
+      expect(
+        scoreIntakeReplayRun(
+          caseById(id),
+          makeRun({ ...state, reports: [{ text: `${report.text}\n${report.needs_firstmate}` }] }),
         ),
-      ),
-    ).toEqual(["expected 2 batches in the report, got 1", "a batch holds more than 20 items"]);
+        id,
+      ).toEqual([failure]);
+    }
   });
 
   // Incident 13's live wake dropped DRAFTS1 naming its send task, which the app records as done,
@@ -1068,7 +1088,12 @@ describe("outside intake replay typed outcome scorer", () => {
         proposer12,
         makeRun({
           records: PROPOSER_12_PASS.records,
-          reports: [{ text: "For the first mate: review #164\nFor the first mate: review #258" }],
+          reports: [
+            {
+              text: "",
+              needs_firstmate: "For the first mate: review #164\nFor the first mate: review #258",
+            },
+          ],
         }),
       ),
     ).toEqual([

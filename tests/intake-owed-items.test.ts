@@ -1206,8 +1206,8 @@ describe("rule-text.mjs, the intake prompts' one home", () => {
     const page = readFileSync(PAGE, "utf8");
     const edited = join(dir, "page.md");
     const handEdit = page.replace(
-      "> - Drop: drop the task the line names",
-      "> - Drop: drop any task the line names",
+      "> - Drop: from a \"Send outside intake drafts\", drop the issue's waiting task",
+      "> - Drop: drop any task",
     );
     expect(handEdit).not.toBe(page);
     writeFileSync(edited, handEdit);

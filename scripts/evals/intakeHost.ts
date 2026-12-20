@@ -62,7 +62,14 @@ export type IntakeCase = ApprovalCase & {
   turn:
     | { kind: "wake"; pagePath?: string }
     /** A crewmate's report on a seeded task reaching the first mate, the rule's prompt kept as in the app. */
-    | { kind: "report"; task: string; excerpt: (keys: Record<string, string>) => string; pagePath?: string }
+    | {
+        kind: "report";
+        task: string;
+        excerpt: (keys: Record<string, string>) => string;
+        /** The report's needs_firstmate, where intake steps put their "For the first mate:" lines. */
+        needsFirstmate?: (keys: Record<string, string>) => string;
+        pagePath?: string;
+      }
     | { kind: "ticks" }
     | { kind: "maintainer"; words: (keys: Record<string, string>) => string }
     | {
@@ -405,6 +412,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
             task: { id, title: task.title },
             crewmate: "crewmate",
             excerpt: turn.excerpt(records.keys),
+            ...(turn.needsFirstmate ? { needsFirstmate: turn.needsFirstmate(records.keys) } : {}),
             rule: { id: "outside-intake-evening", name: "Outside intake, evening" },
             filed: [],
             cards: [],

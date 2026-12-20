@@ -114,6 +114,13 @@
   },
   "shellProjectMoreMenu": "その他のプロジェクト",
   "shellProjectPillWords": "{name} · {waiting}件があなた待ち · {working}件が作業中 · {idle}件がアイドル",
+  "shellProjectSearch": "すべてのプロジェクトを検索",
+  "shellProjectSearchClear": "検索をクリア",
+  "shellProjectSearchHint": "↑↓ で移動 · Enter で選択 · Esc でキャンセル",
+  "shellProjectSearchMore": {
+    "plural": "count",
+    "other": "ほか{count}件"
+  },
   "shellProjectShowAll": "すべてのプロジェクトを表示",
   "shellPromptCheckConnection": "先に接続を確認",
   "shellPromptConnectFirst": "先にサブスクリプションを接続",

@@ -1,6 +1,7 @@
 The top bar's project pill: one pill, centred in the bar, that focuses the window on one project and opens into a row of project pills centred on the bar (`docs/project-focus.md`).
 It shows only while there are two projects or more; Scratch and the app's own workspace count only while each has a task the Tasks panel lists.
-The bar's left group stops 12px short of the pill at rest, so its words never run under it: the line that names another computer gives up its room first, its name cut short.
+The bar’s start group stops 12px short of the pill at rest: the line that names another computer gives up its room first, its name cut short.
+A long project name shortens with an ellipsis before it can cover the buttons at the other end or push +N out of reach.
 
 **The pill at rest.**
 A 26px pill with `--radius-pill`, a `--line-1` border and no fill; its name at `--text-sm` weight 500 in `--fg-2`, All projects or the focused project's name.
@@ -14,8 +15,17 @@ After that, a quiet mono `--text-xs` `--fg-3` tail, "2 waiting elsewhere", count
 A radio group, "Focus on a project": All projects, then one pill per project in the task board's order, 6px apart, each with its counts.
 The checked pill has the focused pill's accent; a project with nothing waiting, working or idle has its name in `--fg-3`.
 The row is centred on the bar, the same line as the folded pill, and held 12px inside the room between the bar's two groups when it is wider.
-A row too wide for that room ends in a +N pill with the hidden projects' waiting count, which opens a menu of the rest (`--bg-2`, a `--line-2` hairline, `--radius-m`); the focused project always keeps its pill in the row.
+A row too wide for that room ends in a +N pill with the hidden projects' waiting count; the focused project always keeps its pill in the row.
 The row ends in a 26px icon button, the same chevron turned back to point left, Close the project row, with the key Esc.
+
+**The +N picker.**
+The picker sits below +N against its trailing edge, 292px wide, held 12px inside the window on both sides and at the bottom (`--bg-2`, a `--line-2` hairline, `--radius-m`).
+At the top, a search field with an accent hairline on focus holds a magnifier, Search all projects, a quiet mono total and, while it holds text, a × to clear it.
+At the bottom, mono `--text-xs` hints name the keys beneath a `--line-1` hairline.
+Only the list between them scrolls, with room for up to eleven 28px rows.
+Each project keeps its counts, wraps a long name, lights the matching letters in `--accent` and takes `--accent-dim` while active.
+Without words, list just the hidden projects and say how many more; with words, show matches across all projects in board order and count them against the total.
+No project matches takes the list's place when nothing matches.
 
 **Motion.**
 Opening, each pill glides from the pill's left edge to its place, so the row fans out both ways, over `--dur-med` (`--ease-out`), fading in, each one 24ms after the last up to 120ms, and its counts fade in a beat after.
@@ -24,7 +34,9 @@ Reduced motion makes both a cut.
 
 **Keys and focus.**
 The arrows, Home and End move along the row; Enter or Space picks and folds it.
-Esc closes the menu first, then folds the row, wherever focus is: a row the pointer opened folds on an Esc from the message box too.
+Tab reaches +N, where Enter, Space or Down opens the picker with focus in the field.
+Up and Down wrap through results, keeping the active row visible and focus in the field; Enter picks it and a click picks its row.
+Esc leaves the picker for +N first, then folds the row: a row the pointer opened folds on an Esc from the message box too.
 A press outside, the window changing size or losing focus folds it too.
 Focus on a project (⇧⌘P) opens the row with focus on the checked pill, and folding returns focus to the pill.
 

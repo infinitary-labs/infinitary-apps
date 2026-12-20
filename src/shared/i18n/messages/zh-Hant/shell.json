@@ -114,6 +114,13 @@
   },
   "shellProjectMoreMenu": "更多專案",
   "shellProjectPillWords": "{name} · {waiting} 項等你處理 · {working} 項進行中 · {idle} 項閒置",
+  "shellProjectSearch": "搜尋所有專案",
+  "shellProjectSearchClear": "清除搜尋",
+  "shellProjectSearchHint": "↑↓ 移動 · Enter 選取 · Esc 取消",
+  "shellProjectSearchMore": {
+    "plural": "count",
+    "other": "還有 {count} 項"
+  },
   "shellProjectShowAll": "顯示所有專案",
   "shellPromptCheckConnection": "請先檢查你的連線",
   "shellPromptConnectFirst": "請先連結一個訂閱方案",

@@ -14,10 +14,11 @@ import { elsewhereWords } from "../../src/shared/projectFocus";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
+import { chooseSize } from "./captureMarkers";
 import { emberCrew, waitForFirstmateIdle } from "./crew";
 import { askFirstmate, conversation, conversationView, yourBubble } from "./lastTurn";
 import { launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { atRest, minimumWindowSize, resizeWindow } from "./layout";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
@@ -39,7 +40,8 @@ import {
   WORK_POSTURE_QUIET_MARKER,
 } from "./scenarios/backgroundPosture";
 import { cardLeave, cardReply, pager, showCard, shownCard, stageAtRest } from "./stack";
-import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
+import { boardEntry, boardTile, hideBoard } from "./taskBoard";
+import { pressKey, pressWindowKey, runFromSearch, typeInto } from "./windowKeys";
 
 /**
  * Focusing the window on one project from the top bar (INF-1091, the
@@ -244,6 +246,203 @@ const pill = (page: Page): Locator => page.locator("[data-project-focus-pill]");
 const row = (page: Page): Locator => page.locator("[data-project-focus-row]");
 const option = (page: Page, key: string): Locator =>
   page.locator(`[data-project-focus-option="${key}"]`);
+
+// #1753: the last project must be reachable even with a long name and a short window.
+function seedOverflow(userDataDir: string) {
+  seed(userDataDir);
+  const db = openDatabase(userDataDir);
+  const names = [
+    ..."tide-pool ember fern sunroom birch-notes cobalt paper-fox brass juniper dune glow-worm atlas-mill flax poppy chalk-dock blue-hour kite-line spruce tidal-map orbit-press wheat pebble northstar lark field-notes website-studio silver-oak winter-studio honeycomb quartz skyloom finch bramble lilac fern-cabin mallow pinwheel rainpath oak-lantern starling ridge-map cedar-box fern-press rustle nightjar holly".split(
+      " ",
+    ),
+    "stone-ink-illustrations-for-the-autumn-catalogue-print-edition",
+    "violet",
+    "website-press",
+  ];
+  try {
+    const addedAt = Date.now();
+    for (const [i, name] of names.entries()) {
+      const id = `repo-print-${String(i).padStart(2, "0")}`;
+      const path = join(userDataDir, name);
+      mkdirSync(path);
+      const last = name === "website-press";
+      seedProject(db, { id, name, path, addedAt: addedAt + i, key: last ? "PRN" : undefined });
+      if (last) {
+        const worktreeDir = join(userDataDir, "worktrees", "print");
+        mkdirSync(worktreeDir, { recursive: true });
+        seedTask(new TaskService({ db, strict: true }), {
+          id: "print",
+          repoId: id,
+          title: "Check the print layout",
+          status: "completed",
+          worktreeDir,
+          model: { provider: MOCK_PROVIDER_ID, id: MOCK_MODEL_ID },
+        });
+      }
+    }
+  } finally {
+    db.close();
+  }
+  return [...PROJECTS.map((project) => project.name), ...names];
+}
+
+test("the +N project search scrolls, cancels and picks one project for Tasks and the board", async () => {
+  test.setTimeout(180_000);
+  const userDataDir = scratchDir("infinitary-project-search-");
+  const names = seedOverflow(userDataDir);
+  let launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    let { app, page } = launched;
+    const more = () => page.locator("[data-project-focus-more]");
+    const menu = () => page.locator("[data-project-focus-menu]");
+    const field = () => menu().getByRole("combobox");
+    const list = () => menu().getByRole("listbox");
+    const results = () => list().getByRole("option");
+    const last = () => results().last();
+    const projectTasks = async (project?: string) => {
+      const board = await page.evaluate(() => window.infinitary.tasks.board());
+      return board.tasks
+        .map((t) => t.key)
+        .filter((key) => !project || key.startsWith(`${project}-`))
+        .sort();
+    };
+    await resizeWindow(app, page, { width: 1160, height: 720 });
+    await expect(pill(page)).toContainText("All projects");
+    await expandDock(page, "now");
+    const allKeys = await projectTasks();
+    await expect.poll(() => listedKeys(page)).toEqual(allKeys);
+    const fits = async () => {
+      await expect(menu()).toBeInViewport({ ratio: 1 });
+      expect(await menu().evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await expect(field()).toBeFocused();
+    };
+    await test.step("the empty field lists only overflow in board order", async () => {
+      await pressWindowKey(app, "p", ["meta", "shift"]);
+      await expect(option(page, "all")).toBeFocused();
+      await expect(option(page, "WEB")).toBeVisible();
+      await atRest(more());
+      await page.keyboard.press("Tab");
+      await expect(more()).toBeFocused();
+      await page.keyboard.press("ArrowDown");
+      await expect(field()).toBeFocused();
+      const visible = (await row(page).getByRole("radio").count()) - 1;
+      await expect(results().locator("bdi")).toHaveText(names.slice(visible));
+      await expect(more()).toHaveAccessibleName(
+        m.shellProjectMoreCount({ count: names.length - visible }),
+      );
+      await fits();
+      await page.keyboard.press("ArrowUp");
+      await expect(last()).toHaveAttribute("aria-selected", "true");
+      await expect(last()).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press("ArrowDown");
+      await expect(results().first()).toBeInViewport({ ratio: 1 });
+    });
+    await test.step("typing includes visible names without changing focus, and no match cannot be picked", async () => {
+      await typeInto(field(), "BsItE");
+      await expect(results().locator("bdi")).toHaveText([
+        "website",
+        "website-studio",
+        "website-press",
+      ]);
+      await expect(results().locator("mark")).toHaveText(["bsite", "bsite", "bsite"]);
+      await expect(menu().getByRole("status")).toHaveText(`3 / ${names.length}`);
+      await expect(results().first().locator('[data-pf-count="idle"]')).toHaveText("1");
+      await page.keyboard.press("ArrowDown");
+      await expect.poll(() => listedKeys(page)).toEqual(allKeys);
+      await typeInto(field(), "missing");
+      await expect(results()).toHaveCount(0);
+      await expect(menu()).toContainText(m.projectsPickerNoMatch());
+      await expect(field()).not.toHaveAttribute("aria-activedescendant");
+      await page.keyboard.press("Enter");
+      await expect(field()).toBeFocused();
+      await menu().getByRole("button", { name: m.shellProjectSearchClear() }).click();
+      await expect(field()).toHaveValue("");
+      await expect(field()).toBeFocused();
+      await expect(last()).toContainText("website-press");
+      await typeInto(field(), "studio");
+      await page.keyboard.press("Escape");
+      await expect(more()).toBeFocused();
+      await expect(menu()).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(pill(page)).toBeFocused();
+      await expect.poll(() => listedKeys(page)).toEqual(allKeys);
+    });
+    await test.step("the smallest window at 150% still lets the wheel reach the last result", async () => {
+      await resizeWindow(app, page, await minimumWindowSize(app));
+      await chooseSize(app, page, 150);
+      await pill(page).click();
+      await more().click();
+      await expect(field()).toHaveValue("");
+      await fits();
+      await expect(more().locator('[data-pf-count="waiting"]')).toHaveText("1");
+      const header = await field().boundingBox();
+      await list().hover();
+      // Chromium applies wheel deltas before the window’s zoom, not in the list’s CSS pixels.
+      await page.mouse.wheel(0, await list().evaluate((el) => el.scrollHeight * devicePixelRatio));
+      await expect(last()).toBeInViewport({ ratio: 1 });
+      expect(await field().boundingBox()).toEqual(header);
+      await fits();
+      await field().fill("catalogue");
+      await expect(results().locator("mark")).toHaveText("catalogue");
+      await results().click();
+      await expect(pill(page)).toContainText("autumn-catalogue-print-edition");
+      const actions = await page.locator("[data-topbar-actions]").boundingBox();
+      if (!actions) throw new Error("The top bar has no actions");
+      const right = (target: Locator) => target.evaluate((el) => el.getBoundingClientRect().right);
+      expect(await right(page.locator("[data-project-focus-elsewhere]"))).toBeLessThan(actions.x);
+      await pill(page).click();
+      await atRest(more());
+      expect(await right(page.locator("[data-project-focus-fold]"))).toBeLessThan(actions.x);
+      await more().click();
+      await expect(field()).toHaveValue("");
+      await field().fill("website");
+      await page.keyboard.press("ArrowUp");
+      await expect(field()).toHaveAttribute(
+        "aria-activedescendant",
+        (await last().getAttribute("id")) ?? "",
+      );
+      await page.keyboard.press("Enter");
+      await expect(pill(page)).toContainText("website-press");
+      await expect(page.locator("[data-project-focus-elsewhere]")).toHaveText(elsewhereWords(2));
+      await pill(page).click();
+      await expect(row(page).locator('[data-project-focus-option="PRN"]')).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+      await more().click();
+      await field().fill("website");
+      await page.mouse.click(40, 120);
+      await expect(pill(page)).toContainText("website-press");
+      await chooseSize(app, page, 100);
+      await expandDock(page, "now");
+      await expect.poll(() => listedKeys(page)).toEqual(["PRN-1"]);
+    });
+    await test.step("only the pick survives restart, another click changes it and × restores every task", async () => {
+      await launched.close();
+      launched = await launchApp({ userDataDir, withMockProvider: true });
+      ({ app, page } = launched);
+      await expect(pill(page)).toContainText("website-press");
+      await expandDock(page, "now");
+      await expect.poll(() => listedKeys(page)).toEqual(["PRN-1"]);
+      await pressWindowKey(app, "b", ["meta"]);
+      await expect(boardTile(page, "PRN-1")).toBeVisible();
+      await expect(boardEntry(page).locator("[data-board-tile]")).toHaveCount(1);
+      await hideBoard(page).click();
+      await pill(page).click();
+      await more().click();
+      await expect(field()).toHaveValue("");
+      await field().fill("website");
+      await results().first().click();
+      await expect(pill(page)).toContainText("website");
+      await expect.poll(() => listedKeys(page)).toEqual(await projectTasks("WEB"));
+      await page.locator("[data-project-focus-clear]").click();
+      await expect(pill(page)).toContainText("All projects");
+      await expect.poll(() => listedKeys(page)).toEqual(allKeys);
+    });
+  } finally {
+    await launched.close();
+  }
+});
 
 test("the top bar's pill focuses the window on one project by keys, keeps it across a restart, and lets it go", async () => {
   test.setTimeout(180_000);

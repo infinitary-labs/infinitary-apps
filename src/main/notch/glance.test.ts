@@ -10,7 +10,7 @@ const h = vi.hoisted(() => {
     windows: [] as unknown[],
     loads: "ok" as "ok" | "fail",
     draws: "ok" as "ok" | "fail",
-    fullScreen: false,
+    program: null as { left: number; top: number; right: number; bottom: number } | null,
     cursor: { x: 100, y: 100 },
     appHandlers: new Map<string, Handler>(),
     powerHandlers: new Map<string, Handler>(),
@@ -20,6 +20,12 @@ const h = vi.hoisted(() => {
     internal: false,
     bounds: { x: 0, y: 0, width: 1920, height: 1080 },
     workArea: { x: 0, y: 24, width: 1920, height: 1056 },
+  };
+  const second = {
+    id: 2,
+    internal: false,
+    bounds: { x: 1920, y: 0, width: 1920, height: 1080 },
+    workArea: { x: 1920, y: 24, width: 1920, height: 1056 },
   };
   class FakeWindow {
     destroyed = false;
@@ -71,7 +77,7 @@ const h = vi.hoisted(() => {
       return false;
     }
   }
-  return { state, display, FakeWindow };
+  return { state, display, second, FakeWindow };
 });
 
 vi.mock("electron", () => ({
@@ -82,18 +88,20 @@ vi.mock("electron", () => ({
   },
   screen: {
     on: () => {},
-    getAllDisplays: () => [h.display],
+    getAllDisplays: () => [h.display, h.second],
+    dipToScreenRect: (_window: unknown, rect: unknown) => rect,
     getCursorScreenPoint: () => h.state.cursor,
-    getDisplayNearestPoint: () => h.display,
+    getDisplayNearestPoint: () => (h.state.cursor.x < 1920 ? h.display : h.second),
   },
 }));
 vi.mock("../windows", () => ({ appWindows: () => [], markNotchWindow: () => {} }));
-vi.mock("../windowsFront", () => ({ fullScreenHeld: () => h.state.fullScreen }));
+vi.mock("../windowsFront", () => ({ fullScreenWindow: () => h.state.program }));
 vi.mock("./guides", () => ({ cameraOn: async () => undefined }));
 vi.mock("@shared/i18n/current", () => ({ onLanguageChange: () => () => {} }));
 
-import { NotchGlance } from "./glance";
+import { NotchGlance, WATCH_MS } from "./glance";
 
+const FILLS_FIRST = { left: 0, top: 0, right: 1920, bottom: 1080 };
 const WORKING = { at: 1, waiting: 0, working: 2, open: 1, cards: [], tasks: [] };
 const NOTICE = { title: "Decision", body: "Pick a harbour\nmore", cardId: "card-1" };
 
@@ -119,7 +127,20 @@ function make(platform: "darwin" | "win32") {
   return { glance, openCard };
 }
 
-const last = () => h.state.windows.at(-1) as InstanceType<typeof h.FakeWindow>;
+type Fake = InstanceType<typeof h.FakeWindow>;
+/** The first display's window and the second's, in the order they were made. */
+const first = () => h.state.windows[0] as Fake;
+const secondWindow = () => h.state.windows[1] as Fake;
+/** The number of the pop the page was last told to draw, as the page names it back. */
+function popNumber(win: Fake): string {
+  const calls = win.webContents.executeJavaScript.mock.calls as unknown as [string][];
+  const script = [...calls].reverse().find(([text]) => text.includes('"pop":{'))?.[0] ?? "";
+  return /"n":"(\d+)"/.exec(script)?.[1] ?? "";
+}
+/** The page tells the glance it drew the pop that is on show. */
+function drawn(win: Fake): void {
+  win.console?.({ message: `glance:pop-shown:${popNumber(win)}` });
+}
 const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 async function shown(platform: "darwin" | "win32") {
@@ -136,7 +157,7 @@ beforeEach(() => {
   h.state.windows = [];
   h.state.loads = "ok";
   h.state.draws = "ok";
-  h.state.fullScreen = false;
+  h.state.program = null;
   h.state.appHandlers.clear();
   h.state.powerHandlers.clear();
   clock.runs = [];
@@ -166,65 +187,101 @@ describe("a notification the glance took but never drew posts after all", () => 
     expect(lost).toHaveBeenCalledTimes(1);
   });
 
-  it("posts when the screen locks before the pop was drawn, and not when it was", async () => {
+  it("posts when the screen locks before the page said it drew the pop, and not after", async () => {
     const { glance } = await shown("win32");
-    const drawn = vi.fn();
-    glance.pop(NOTICE, drawn);
+    const seen = vi.fn();
+    glance.pop(NOTICE, seen);
     await flush();
-    const lost = vi.fn();
-    h.state.draws = "fail";
-    glance.pop({ ...NOTICE, cardId: "card-2" }, lost);
+    drawn(first());
     h.state.powerHandlers.get("lock-screen")?.();
-    expect(lost).toHaveBeenCalledTimes(1);
-    // The first pop reached the screen, so its words were seen and nothing posts for them.
-    expect(drawn).not.toHaveBeenCalled();
+    // The page drew it, so its words were seen and nothing posts for them.
+    expect(seen).not.toHaveBeenCalled();
+
+    h.state.powerHandlers.get("unlock-screen")?.();
+    await flush();
+    const unseen = vi.fn();
+    glance.pop({ ...NOTICE, cardId: "card-2" }, unseen);
+    await flush();
+    // The page was handed the pop but never said it drew it, as when the open list covers it.
+    h.state.powerHandlers.get("lock-screen")?.();
+    expect(unseen).toHaveBeenCalledTimes(1);
   });
 
   it("does not take the notice at all while it would not show", async () => {
     const { glance } = await shown("win32");
-    h.state.fullScreen = true;
+    h.state.program = FILLS_FIRST;
     expect(glance.pop(NOTICE, vi.fn())).toBe(false);
   });
 });
 
-describe("a click names whether the card is this computer's own first mate's", () => {
-  it("says so for the pop and not for a row", async () => {
+describe("a click on a pop does what its notification's click does first", () => {
+  it("hands the pop's own opener to the app, and none for a row", async () => {
     const { glance, openCard } = await shown("darwin");
-    glance.pop(NOTICE, vi.fn());
+    const opening = vi.fn(async () => true);
+    glance.pop({ ...NOTICE, opening }, vi.fn());
     await flush();
-    last().console?.({ message: "glance:card:card-1" });
-    last().console?.({ message: "glance:card:card-7" });
+    first().console?.({ message: "glance:card:card-1" });
+    first().console?.({ message: "glance:card:card-7" });
     expect(openCard.mock.calls).toEqual([
-      ["card-1", true],
-      ["card-7", false],
+      ["card-1", opening, true],
+      ["card-7", undefined, false],
     ]);
   });
 });
 
-describe("on Windows the window never covers a program that holds the screen or catches stray clicks", () => {
-  it("hides when a program takes the whole screen, and shows again when it lets go, with no event to hear", async () => {
+describe("on Windows the glance leaves only the display a program fills, at once, and comes back when it ends", () => {
+  it("hides the first display alone while a program fills it", async () => {
     const made = make("win32");
     made.glance.setOn(true);
     await flush();
     made.glance.update(WORKING);
     await flush();
-    expect(last().visible).toBe(true);
-    h.state.fullScreen = true;
+    expect(first().visible).toBe(true);
+    expect(secondWindow().visible).toBe(true);
+    h.state.program = FILLS_FIRST;
     for (const run of clock.runs) run();
-    await flush();
-    expect(last().visible).toBe(false);
-    h.state.fullScreen = false;
-    // Hidden, nothing runs; the next thing the glance hears of redraws it.
-    for (const run of clock.runs) run();
-    await flush();
-    expect(last().visible).toBe(false);
-    made.glance.update({ ...WORKING, at: 2 });
-    await flush();
-    expect(last().visible).toBe(true);
+    expect(first().visible).toBe(false);
+    expect(secondWindow().visible).toBe(true);
     made.glance.dispose();
   });
 
-  it("keeps no timer while nothing is on screen", async () => {
+  it("does not hide for a program that fills only part of a display", async () => {
+    const made = make("win32");
+    made.glance.setOn(true);
+    await flush();
+    made.glance.update(WORKING);
+    await flush();
+    h.state.program = { left: 0, top: 0, right: 1920, bottom: 1040 };
+    for (const run of clock.runs) run();
+    expect(first().visible).toBe(true);
+    made.glance.dispose();
+  });
+
+  it("comes back by itself when the program ends, with no event of the app's to hear", async () => {
+    const made = make("win32");
+    made.glance.setOn(true);
+    await flush();
+    made.glance.update(WORKING);
+    await flush();
+    // A window spanning both displays hides both: nothing is on screen, yet the watch must go on.
+    h.state.program = { left: 0, top: 0, right: 3840, bottom: 1080 };
+    for (const run of clock.runs) run();
+    expect(first().visible).toBe(false);
+    expect(secondWindow().visible).toBe(false);
+    // Hidden, the watch is still running: the glance has something to say.
+    expect(clock.runs).toHaveLength(1);
+    h.state.program = null;
+    for (const run of clock.runs) run();
+    await flush();
+    expect(first().visible).toBe(true);
+    made.glance.dispose();
+  });
+
+  it("checks often enough to hide promptly", () => {
+    expect(WATCH_MS).toBeLessThanOrEqual(500);
+  });
+
+  it("keeps no timer while there is nothing to say", async () => {
     const made = make("win32");
     made.glance.setOn(true);
     await flush();
@@ -235,20 +292,20 @@ describe("on Windows the window never covers a program that holds the screen or 
 
   it("passes the page's reported shape to the window and no more", async () => {
     const { glance } = await shown("win32");
-    last().console?.({
+    first().console?.({
       message: `glance:shape:${JSON.stringify([{ x: 84, y: 0, width: 120, height: 28 }])}`,
     });
-    expect(last().shape).toEqual([{ x: 84, y: 0, width: 120, height: 28 }]);
+    expect(first().shape).toEqual([{ x: 84, y: 0, width: 120, height: 28 }]);
     glance.dispose();
   });
 
   it("on a Mac, a hidden window goes back to passing clicks through even if the pointer was on it", async () => {
     const { glance } = await shown("darwin");
-    last().console?.({ message: "glance:enter" });
-    expect(last().ignoring).toBe(false);
+    first().console?.({ message: "glance:enter" });
+    expect(first().ignoring).toBe(false);
     h.state.powerHandlers.get("lock-screen")?.();
-    expect(last().ignoring).toBe(true);
-    expect(last().visible).toBe(false);
+    expect(first().ignoring).toBe(true);
+    expect(first().visible).toBe(false);
     glance.dispose();
   });
 });

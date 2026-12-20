@@ -30,7 +30,12 @@ describe("which state the glance shows (docs/glance.md, 'What shows'; INF plan p
 });
 
 describe("the pops a display owes (INF plan point 6)", () => {
-  const pop = (n: number) => ({ cardId: `card-${n}`, title: `Ask ${n}`, body: `Name ${n}` });
+  const pop = (n: number) => ({
+    seq: n,
+    cardId: `card-${n}`,
+    title: `Ask ${n}`,
+    body: `Name ${n}`,
+  });
 
   it("shows the first at once, counts the ones that arrive meanwhile, and shows them in order", () => {
     const queue = new PopQueue();

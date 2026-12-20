@@ -2,10 +2,16 @@ import { onLanguageChange } from "@shared/i18n/current";
 import type { PhonePushGlance } from "@shared/phonePush";
 import { app, BrowserWindow, powerMonitor, screen } from "electron";
 import { appWindows, markNotchWindow } from "../windows";
-import { fullScreenHeld } from "../windowsFront";
+import { fullScreenWindow } from "../windowsFront";
 import { cameraOn } from "./guides";
 import { glancePage, readSignal } from "./page";
-import { type Camera, macMenuBarHidden, type Placement, placeGlance } from "./placement";
+import {
+  type Camera,
+  coversDisplay,
+  macMenuBarHidden,
+  type Placement,
+  placeGlance,
+} from "./placement";
 import { glanceShows, type Pop, PopQueue } from "./state";
 import { glanceView } from "./view";
 
@@ -20,9 +26,10 @@ export type GlanceEnv = {
   onOverlay(listener: () => void): void;
   /**
    * A pop or a card row: the card overlay on that card, whether or not its key is on.
-   * A pop is about a card of this computer's own first mate, which the window may not show now.
+   * A pop is about a card of the first mate its notification was from, which the window may not
+   * show now: `opening` is what that notification's own click does first, showing that first mate.
    */
-  openCard(cardId: string, fromPop: boolean): void;
+  openCard(cardId: string, opening?: () => Promise<boolean>, fromPop?: boolean): void;
   /** Runs `run` every `ms` until the answer is called; the clock the Windows watch uses. */
   every?(run: () => void, ms: number): () => void;
   /** A working row: the window on that task. */
@@ -37,8 +44,9 @@ type Panel = {
   shown: boolean;
 };
 
-/** How often a shown glance on Windows looks for a program that holds the screen. */
-export const WATCH_MS = 2000;
+/** How often a glance with something to say on Windows looks for a program that holds the screen. */
+export const WATCH_MS = 500;
+let popCount = 0;
 
 const EMPTY: PhonePushGlance = { at: 0, waiting: 0, working: 0, open: 0, cards: [], tasks: [] };
 
@@ -100,7 +108,12 @@ export class NotchGlance {
    * the page ever drew it calls `lost`, which posts the notification after all.
    */
   pop(
-    notice: { title: string; body: string; cardId?: string | undefined },
+    notice: {
+      title: string;
+      body: string;
+      cardId?: string | undefined;
+      opening?: (() => Promise<boolean>) | undefined;
+    },
     lost: () => void,
   ): boolean {
     if (!this.on || !notice.cardId) return false;
@@ -108,7 +121,14 @@ export class NotchGlance {
     const id = screen.getDisplayNearestPoint(point).id;
     if (!this.placements.has(id) || !this.shows(id, true)) return false;
     const [firstLine = ""] = notice.body.split("\n");
-    const pop: Pop = { cardId: notice.cardId, title: notice.title, body: firstLine, lost };
+    const pop: Pop = {
+      seq: ++popCount,
+      cardId: notice.cardId,
+      opening: notice.opening,
+      title: notice.title,
+      body: firstLine,
+      lost,
+    };
     this.panel(id).pops.add(pop);
     this.paint(id);
     return true;
@@ -137,8 +157,9 @@ export class NotchGlance {
    */
   private watch(): void {
     if (this.env.platform !== "win32") return;
-    const showing = [...this.panels.values()].some((panel) => panel.shown);
-    if (showing && !this.watching) {
+    // Wanted while the glance has something to say, even when a program that holds the screen hides it: it must come back when that program ends, which Windows does not announce.
+    const wanted = this.on && (this.glance.working > 0 || this.glance.open > 0);
+    if (wanted && !this.watching) {
       const run = () => this.paintAll();
       this.watching =
         this.env.every?.(run, WATCH_MS) ??
@@ -147,7 +168,7 @@ export class NotchGlance {
           timer.unref?.();
           return () => clearInterval(timer);
         })();
-    } else if (!showing && this.watching) {
+    } else if (!wanted && this.watching) {
       this.watching();
       this.watching = undefined;
     }
@@ -167,9 +188,26 @@ export class NotchGlance {
       working: counted ? 1 : this.glance.working,
       waiting: counted ? 1 : this.glance.open,
       appInFront: this.env.appInFront?.() ?? appWindows().some((win) => win.isFocused()),
-      displayCovered: this.env.platform === "darwin" ? macMenuBarHidden(display) : fullScreenHeld(),
+      displayCovered:
+        this.env.platform === "darwin" ? macMenuBarHidden(display) : this.covered(display),
       locked: this.locked,
     });
+  }
+
+  /** Whether a full-screen program fills this display, and so only this one. */
+  private covered(display: Electron.Display): boolean {
+    const program = fullScreenWindow();
+    if (!program) return false;
+    const screenBounds = screen.dipToScreenRect(null, display.bounds);
+    return coversDisplay(
+      {
+        x: program.left,
+        y: program.top,
+        width: program.right - program.left,
+        height: program.bottom - program.top,
+      },
+      screenBounds,
+    );
   }
 
   private async place(): Promise<void> {
@@ -287,12 +325,8 @@ export class NotchGlance {
       this.env.overlayUp(),
       this.env.rightToLeft(),
     );
-    const drawn = panel.pops.current()?.pop;
     void panel.win.webContents
       .executeJavaScript(`window.glance(${JSON.stringify(view)})`)
-      .then(() => {
-        if (drawn) drawn.seen = true;
-      })
       .catch(() => {
         this.drop(panel);
         if (!panel.win.isDestroyed()) panel.win.destroy();
@@ -311,10 +345,15 @@ export class NotchGlance {
     else if (signal.kind === "pop-done") {
       panel.pops.finish();
       this.paint(id);
+    } else if (signal.kind === "pop-shown") {
+      // The page drew this pop's words on screen: only now is the notification it replaced not owed.
+      const current = panel.pops.current()?.pop;
+      if (current && String(current.seq) === signal.id) current.seen = true;
     } else if (signal.kind === "card") {
-      const fromPop = panel.pops.current()?.pop.cardId === signal.id;
+      const current = panel.pops.current()?.pop;
+      const fromPop = current?.cardId === signal.id;
       panel.pops.finish();
-      this.env.openCard(signal.id, fromPop);
+      this.env.openCard(signal.id, fromPop ? current.opening : undefined, fromPop);
       this.paint(id);
     } else if (signal.kind === "task") this.env.openTask(signal.id);
   }

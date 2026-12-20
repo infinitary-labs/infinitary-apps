@@ -33,8 +33,6 @@ const GLANCE_WIDTH = 288;
 const GAP = 6;
 const BAR_WIDTH = 120;
 const BAR_HEIGHT = 28;
-/** What Windows tells its notifications while a full-screen program, Direct3D full screen or presentation mode holds the screen. */
-const SCREEN_HELD = [2, 3, 4];
 
 /** The glance's window among the app's windows: the tool window that sits at the top, not the card overlay's. */
 function glanceWindow(appPid: number) {
@@ -153,26 +151,23 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       game = undefined;
     });
 
-    await test.step("a program that fills the screen hides the glance, and it comes back when the program ends, with nothing but Windows' own state to tell", async () => {
+    await test.step("a program that fills the screen hides the glance at once, and it comes back soon after the program ends, with no event of the app's to hear", async () => {
       const covered = await startStandInGame(
         join(scratchDir("glance-game-"), "game.log"),
         "Stand-in full-screen game",
       );
       game = covered;
       await expect.poll(() => frontWindow().pid, { timeout: 15_000 }).toBe(covered.pid);
-      const state = notificationState();
+      // The stand-in has no title bar and fills the primary display, as a borderless full-screen game does.
+      await expect.poll(() => glanceWindow(appPid) === null, { timeout: 6_000 }).toBe(true);
       if (evidence) {
         mkdirSync(evidence, { recursive: true });
-        writeFileSync(join(evidence, "notification-state.txt"), String(state));
+        writeFileSync(join(evidence, "notification-state.txt"), String(notificationState()));
         screenshot(join(evidence, "glance-windows-fullscreen.png"));
       }
-      // The rule is Windows' own words for it: the glance is gone exactly while it says a program holds the screen.
-      await expect
-        .poll(() => glanceWindow(appPid) === null, { timeout: 20_000 })
-        .toBe(SCREEN_HELD.includes(state));
       covered.end();
       game = undefined;
-      await expect.poll(() => glanceWindow(appPid) !== null, { timeout: 30_000 }).toBe(true);
+      await expect.poll(() => glanceWindow(appPid) !== null, { timeout: 6_000 }).toBe(true);
     });
   } finally {
     game?.end();

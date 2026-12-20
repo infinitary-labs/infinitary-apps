@@ -96,6 +96,7 @@ test("a pop shows one line with its countdown, and a click on it names its card"
     win.glance({
       ...view,
       pop: {
+        n: "7",
         id: "card-9",
         title: "Decision · Infinitary",
         body: "Pick a name",
@@ -165,3 +166,33 @@ for (const kind of ["notch", "win32"] as const) {
     }
   });
 }
+
+// A pop the open list covers has not been drawn: the page tells the glance it drew one
+// only when its words are on screen, so the notification it replaced is not given up for it.
+test("the page says it drew a pop only once the pop is on screen, not while the list covers it", async () => {
+  const { frame, win, byId, lines } = await open("win32");
+  try {
+    const told = () =>
+      lines.map(readSignal).flatMap((signal) => (signal?.kind === "pop-shown" ? [signal.id] : []));
+    const pop = { n: "7", id: "card-9", title: "Pick a name", body: "Decision", more: "" };
+    win.glance(view);
+    byId("shape").dispatchEvent(new MouseEvent("mouseenter"));
+    await expect.poll(() => byId("list").checkVisibility()).toBe(true);
+    win.glance({ ...view, pop });
+    expect(byId("pop").checkVisibility()).toBe(false);
+    expect(told()).toEqual([]);
+    byId("shape").dispatchEvent(new MouseEvent("mouseleave"));
+    expect(byId("pop").checkVisibility()).toBe(true);
+    expect(told()).toEqual(["7"]);
+    // The same pop is not announced again by a redraw of the same view.
+    win.glance({ ...view, pop });
+    expect(told()).toEqual(["7"]);
+    // A held pop (the overlay is up) is covered too, and drawn when it comes down.
+    win.glance({ ...view, pop: { ...pop, n: "8" }, held: true });
+    expect(told()).toEqual(["7"]);
+    win.glance({ ...view, pop: { ...pop, n: "8" } });
+    expect(told()).toEqual(["7", "8"]);
+  } finally {
+    frame.remove();
+  }
+});

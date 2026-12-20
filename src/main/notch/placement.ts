@@ -97,3 +97,21 @@ export function placeGlance(
 export function macMenuBarHidden(display: Pick<DisplayFacts, "bounds" | "workArea">): boolean {
   return display.workArea.y - display.bounds.y <= 0;
 }
+
+/**
+ * Whether a full-screen program's rectangle fills this display's, both in
+ * screen pixels (a Windows PC's work in pixels, a display's bounds in points
+ * until `screen.dipToScreenRect` converts them). A program on another display, or
+ * a window that only fills part of this one, does not cover it.
+ */
+export function coversDisplay(
+  program: Rect,
+  display: { x: number; y: number; width: number; height: number },
+): boolean {
+  return (
+    program.x <= display.x &&
+    program.y <= display.y &&
+    program.x + program.width >= display.x + display.width &&
+    program.y + program.height >= display.y + display.height
+  );
+}

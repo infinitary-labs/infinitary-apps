@@ -28,7 +28,11 @@ export function glanceShows(facts: GlanceFacts): boolean {
 
 /** One pop: the words the system notification would have carried, and the card it is about. */
 export type Pop = {
+  /** This pop's own number: the page names the one it drew by it. */
+  seq: number;
   cardId: string;
+  /** What a click on the notification does first, such as showing the first mate it is from (`HostNotifications.show`'s `opening`). */
+  opening?: (() => Promise<boolean>) | undefined;
   title: string;
   body: string;
   /** Called once if the pop is dropped before it was ever drawn: the notification it replaced posts then. */

@@ -7,7 +7,6 @@ import { changesWithout } from "@core/connection/contractChanges";
 import { shellSignIn } from "@core/devices/addressSignIn";
 import { ownComputerName } from "@core/devices/computerName";
 import { homeFinder } from "@core/devices/findHome";
-import { OWN } from "@core/devices/firstMates";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import {
@@ -1469,9 +1468,9 @@ export async function startApp(
             ) === "rtl",
           overlayUp: () => cardOverlay.controller.up(),
           onOverlay: (listener) => cardOverlay.controller.onUp(listener),
-          openCard: (cardId, fromPop) => {
-            noteNoticedCard(cardId);
+          openCard: (cardId, opening) => {
             const open = () => {
+              noteNoticedCard(cardId);
               if (cardOverlay.controller.current().problem === null)
                 cardOverlay.controller.summon();
               else {
@@ -1479,19 +1478,9 @@ export async function startApp(
                 reopen();
               }
             };
-            if (!fromPop) return open();
-            // A pop is about this computer's own first mate: bring the window to it first when it shows another.
-            void shell
-              .showFirstMate(OWN)
-              .then((answer) => {
-                if (answer.shown) return open();
-                noteNotifiedCard(cardId);
-                reopen();
-              })
-              .catch(() => {
-                noteNotifiedCard(cardId);
-                reopen();
-              });
+            if (!opening) return open();
+            // A pop's click does what its notification's click does first: show the first mate it is from.
+            void opening().then(open, open);
           },
           openTask: (taskId) => {
             reopen();

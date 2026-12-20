@@ -102,7 +102,12 @@ export class GlanceHost {
 
   /** A new card's notification words: whether the glance took them for a pop. */
   pop(
-    notice: { title: string; body: string; cardId?: string | undefined },
+    notice: {
+      title: string;
+      body: string;
+      cardId?: string | undefined;
+      opening?: (() => Promise<boolean>) | undefined;
+    },
     lost: () => void,
   ): boolean {
     return this.glance?.pop(notice, lost) ?? false;

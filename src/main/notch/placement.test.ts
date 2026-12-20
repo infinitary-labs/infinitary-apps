@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { type DisplayFacts, macMenuBarHidden, POP_WIDTH, placeGlance } from "./placement";
+import {
+  coversDisplay,
+  type DisplayFacts,
+  macMenuBarHidden,
+  POP_WIDTH,
+  placeGlance,
+} from "./placement";
 
 // A 16-inch MacBook Pro's built-in display in points: 1728 x 1117, a 38-point menu bar,
 // camera housing 200 points wide, so 764 points of menu bar free on each side.
@@ -68,5 +74,23 @@ describe("a Mac display with no menu bar (INF plan point 7)", () => {
 
   it("is not covered while the menu bar shows", () => {
     expect(macMenuBarHidden(notched)).toBe(false);
+  });
+});
+
+describe("a full-screen program and the display it covers (INF plan point 7: only the affected display)", () => {
+  const first = { x: 0, y: 0, width: 1920, height: 1080 };
+  const secondDisplay = { x: 1920, y: 0, width: 1920, height: 1080 };
+
+  it("covers the display it fills, and not its neighbour", () => {
+    expect(coversDisplay(first, first)).toBe(true);
+    expect(coversDisplay(first, secondDisplay)).toBe(false);
+  });
+
+  it("covers a display that a larger window spans", () => {
+    expect(coversDisplay({ x: -8, y: -8, width: 1936, height: 1096 }, first)).toBe(true);
+  });
+
+  it("does not cover for a window that stops short of the taskbar", () => {
+    expect(coversDisplay({ x: 0, y: 0, width: 1920, height: 1040 }, first)).toBe(false);
   });
 });

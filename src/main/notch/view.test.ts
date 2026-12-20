@@ -35,8 +35,14 @@ describe("glanceView", () => {
   });
 
   it("carries the pop's words, and says how many more wait only when some do", () => {
-    const pop = { cardId: "card-9", title: "Pick a name", body: "The notification's own words" };
+    const pop = {
+      seq: 4,
+      cardId: "card-9",
+      title: "Pick a name",
+      body: "The notification's own words",
+    };
     expect(glanceView(glance, { pop, more: 0 }, false, false).pop).toEqual({
+      n: "4",
       id: "card-9",
       title: "Pick a name",
       body: "The notification's own words",

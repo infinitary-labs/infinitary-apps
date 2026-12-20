@@ -38,6 +38,7 @@ export function glanceView(
     tasks: glance.tasks.map((task) => ({ id: task.id, key: task.key, title: task.title })),
     pop: pop
       ? {
+          n: String(pop.pop.seq),
           id: pop.pop.cardId,
           title: pop.pop.title,
           body: pop.pop.body,

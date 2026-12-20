@@ -13,7 +13,7 @@ export type GlanceView = {
   cards: { id: string; title: string; ask: string; project: string }[];
   tasks: { id: string; key: string; title: string }[];
   /** The pop on show, with the words of the pops that wait behind it. */
-  pop: { id: string; title: string; body: string; more: string } | null;
+  pop: { n: string; id: string; title: string; body: string; more: string } | null;
   /** Held open from outside, as while the card overlay is up. */
   held: boolean;
 };
@@ -25,6 +25,7 @@ export type PageSignal =
   | { kind: "card"; id: string }
   | { kind: "task"; id: string }
   | { kind: "pop-done" }
+  | { kind: "pop-shown"; id: string }
   | { kind: "shape"; rects: { x: number; y: number; width: number; height: number }[] };
 
 const PREFIX = "glance:";
@@ -33,7 +34,8 @@ export function readSignal(line: string): PageSignal | undefined {
   if (!line.startsWith(PREFIX)) return undefined;
   const [, kind = "", payload = ""] = /^glance:([a-z-]+)(?::(.*))?$/s.exec(line) ?? [];
   if (kind === "enter" || kind === "leave" || kind === "pop-done") return { kind };
-  if (kind === "card" || kind === "task") return payload ? { kind, id: payload } : undefined;
+  if (kind === "card" || kind === "task" || kind === "pop-shown")
+    return payload ? { kind, id: payload } : undefined;
   if (kind === "shape") {
     try {
       return { kind, rects: JSON.parse(payload) };
@@ -100,7 +102,7 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
 <div id="drop"><div id="pop"><div class="t"></div><div class="b" data-body></div><div class="m"></div></div><div id="list"></div></div><div id="line"><u></u></div></div>
 <script>
 (function () {
-  var shape = document.getElementById("shape"), view = null, rest = 0, popTimer = 0, inside = false, opened = false;
+  var shape = document.getElementById("shape"), view = null, shownPop = "", rest = 0, popTimer = 0, inside = false, opened = false;
   function signal(kind, payload) { console.info("glance:" + kind + (payload === undefined ? "" : ":" + payload)); }
   function text(el, s) { el.textContent = s; }
   function row(into, key, title, extra, action, id) {
@@ -138,6 +140,9 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
     p.style.display = pop ? "block" : "none";
     line.style.display = pop ? "block" : "none";
     report();
+    // Told only once the pop's words are on screen: a pop the list is covering is not yet drawn, and the countdown starts when it is.
+    var drawn = pop && view && view.pop ? view.pop.n : "";
+    if (drawn !== shownPop) { shownPop = drawn; if (drawn) { signal("pop-shown", drawn); arm(); } }
   }
   function arm() {
     clearTimeout(popTimer);
@@ -146,7 +151,6 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
     popTimer = setTimeout(function () { if (!inside) signal("pop-done"); }, ${POP_MS});
   }
   window.glance = function (next) {
-    var was = view && view.pop && view.pop.id + view.pop.title;
     view = next;
     document.documentElement.dir = next.rtl ? "rtl" : "ltr";
     var a = next.rtl ? next.waiting : next.working, b = next.rtl ? next.working : next.waiting;
@@ -166,7 +170,6 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
       p.onclick = function () { signal("card", next.pop.id); };
     }
     layout();
-    if (next.pop && next.pop.id + next.pop.title !== was) arm();
   };
   shape.addEventListener("mouseenter", function () {
     inside = true; signal("enter"); layout();

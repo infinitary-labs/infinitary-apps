@@ -5,6 +5,7 @@ import {
   STOOD_IN_NOTIFICATIONS,
   type StoodInNotification,
 } from "../../src/main/host/notificationCenterStandIn";
+import { CARD_OVERLAY_ATTRIBUTE } from "../../src/shared/cardOverlay";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { say } from "./claudeSeat";
@@ -54,6 +55,29 @@ async function glancePage(app: ElectronApplication): Promise<Page> {
       }
       return found !== undefined;
     })
+    .toBe(true);
+  return found as Page;
+}
+
+/** The card overlay's page: the one whose document carries its attribute. */
+async function overlayPage(app: ElectronApplication): Promise<Page> {
+  let found: Page | undefined;
+  await expect
+    .poll(
+      async () => {
+        for (const each of app.windows()) {
+          const is = await each
+            .evaluate(
+              (attribute) => document.documentElement.hasAttribute(attribute),
+              CARD_OVERLAY_ATTRIBUTE,
+            )
+            .catch(() => false);
+          if (is) found = each;
+        }
+        return found !== undefined;
+      },
+      { timeout: 30_000 },
+    )
     .toBe(true);
   return found as Page;
 }
@@ -170,10 +194,17 @@ test("a new card's words show as the glance's pop, no system notification is pos
     }
     // The words went to the pop, not to the system's notifications.
     expect(await posted(app)).toBe(0);
-    // A click on it asks for the card overlay: its panel is a window of the app besides the glance and the hidden window.
+    // A click on it opens the card overlay on that very card: its panel is a window of the app
+    // besides the glance and the hidden one, and the card it shows is the one that popped.
+    const [card] = await page.evaluate(() => window.infinitary.cards.list());
+    if (!card) throw new Error("The decision put up no card");
     const before = app.windows().length;
     await glance.locator("#pop").click();
     await expect.poll(() => app.windows().length, { timeout: 30_000 }).toBeGreaterThan(before);
+    const overlay = await overlayPage(app);
+    await expect(overlay.getByRole("region", { name: card.title, exact: true })).toBeVisible({
+      timeout: 30_000,
+    });
   } finally {
     await launched.close();
   }

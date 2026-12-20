@@ -53,6 +53,7 @@ import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords
 import { type PriorPublishedStory, priorPublishedStory } from "./priorStory";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
+import { taskContributesUpstream } from "./workShape";
 
 /**
  * The branch the task's working copy has checked out, read where the task
@@ -209,10 +210,16 @@ export class ChangePublication {
         const current = currentChange(located.record.delivery, located.branch);
         const branch = (await this.presentationBranch(taskId)) ?? current.branch;
         const ledger = this.options.tasks.delivery.changePresentation(taskId, branch);
+        // A selected fork pull request on an upstream contribution is the author's own pull
+        // request, not a maintainer review comment, so prior-story checks still apply to it.
+        const maintainerForkReview =
+          Boolean(fork) &&
+          isForkReview(fork) &&
+          !(!located.elsewhere && taskContributesUpstream(located.record, located.repo));
         // Only a pull request still open for the branch with no closed-task saved story
         // predates saved stories; a recorded one that has closed is forgotten, as for any new task.
         const open =
-          !ledger && !(fork && isForkReview(fork)) && hasChangeRequests(located.forge.kind)
+          !ledger && !maintainerForkReview && hasChangeRequests(located.forge.kind)
             ? await located.forge.changeFor(
                 branch,
                 this.context.namedRequest(located.record, branch),
@@ -628,6 +635,12 @@ export class ChangePublication {
     const located = this.context.locate(taskId, "open", "own");
     if ("said" in located) return located.said;
     const { record, forge } = located;
+    // A selected fork pull request on an upstream contribution is the author's own pull request,
+    // not a maintainer review comment, so prior-story adoption and carry stay allowed on it.
+    const maintainerForkReview =
+      Boolean(selected) &&
+      isForkReview(selected) &&
+      !(!located.elsewhere && taskContributesUpstream(record, located.repo));
     if (input.repository !== undefined) {
       const named = this.projectNamed(record, input.repository);
       if ("said" in named) return named.said;
@@ -691,7 +704,7 @@ export class ChangePublication {
             Boolean(input.branch?.trim()) &&
             input.presentation !== undefined &&
             input.body === undefined &&
-            !(selected && isForkReview(selected));
+            !maintainerForkReview;
           if (!carryPath || !existing) throw caught;
           await this.options.bringBranchHome?.(record.id, true);
           const hasCommit =
@@ -779,10 +792,7 @@ export class ChangePublication {
         existing?.number,
       );
       const prior =
-        existing &&
-        hasChangeRequests(forge.kind) &&
-        !ownLedger?.published &&
-        !(selected && isForkReview(selected))
+        existing && hasChangeRequests(forge.kind) && !ownLedger?.published && !maintainerForkReview
           ? await this.priorStoryFor(taskId, forge, branch, existing)
           : ({ kind: "none" } as const);
       if (prior.kind === "active") return prior.said;
@@ -794,7 +804,7 @@ export class ChangePublication {
         input.presentation !== undefined &&
         input.body === undefined &&
         this.options.presentations &&
-        !(selected && isForkReview(selected))
+        !maintainerForkReview
       ) {
         const carry = await this.carryStory(
           taskId,
@@ -1295,7 +1305,9 @@ export class ChangePublication {
     const record = tasks.get(taskId);
     if (!record || tasks.delivery.changePresentation(taskId, branch)) return { words: "" };
     if (existing && hasChangeRequests(forge.kind) && !adoptable) return { words: "" };
-    const checkedOut = await this.presentationBranch(taskId).catch(() => undefined);
+    // Read the working copy's actual checked-out branch ("own") so a selected upstream fork PR
+    // does not mask the branch the story was prepared on.
+    const checkedOut = await this.presentationBranch(taskId, "own").catch(() => undefined);
     const from = checkedOut ?? currentChange(record.delivery, record.branch).branch;
     if (from === branch) return { words: "" };
     const where = `${from}, ${checkedOut ? "the branch the working copy has checked out" : "the task's current change"}`;

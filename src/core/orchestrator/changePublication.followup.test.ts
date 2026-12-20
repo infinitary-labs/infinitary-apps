@@ -1202,4 +1202,97 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
     expect(allDetails).toContain("USING INDEX tasks_branch");
     expect(allDetails).toContain("USING INDEX tasks_status");
   });
+
+  it("allows prior-story adoption and carry when an upstream contribution selects a fork PR, while keeping maintainer fork reviews guarded", async () => {
+    const at = await closedTaskWithOpenPr({
+      checkedOutBranch: "fm/task-ff7f9938",
+      checkedOutHead: repaired,
+    });
+    const upstreamRoute = {
+      upstream: { id: 1, fullName: "x/y", origin: "https://github.com/x/y.git" },
+      fork: { id: 99, fullName: "contributor/y", origin: "https://github.com/contributor/y.git" },
+      destination: "upstream" as const,
+    };
+    const selectedFork: MergeReview = {
+      id: "mr-fork-selected",
+      kind: "github",
+      host: "github.com",
+      owner: "x",
+      name: "y",
+      number: 99,
+      headSha: repaired,
+      base: "main",
+      branch: "fm/task-other-fork",
+      headRepo: "contributor/y",
+      headRepoId: 99,
+      method: "squash",
+      title: "feat: selected upstream fork PR",
+      at: 2,
+    };
+    const story = v2Story(at.story, {
+      taskId: at.followupId,
+      head: repaired,
+      title: at.prTitle,
+      why: ["Adopted prior story on an upstream contribution with a selected fork PR."],
+      validationRows: undefined,
+    });
+    expect(await at.service.publication.preparePresentation(at.followupId, story)).toContain(
+      "Prepared presentation 1 ",
+    );
+    seedDelivery(at.tasks, at.followupId, {
+      contribution: upstreamRoute,
+      mergeReviews: [selectedFork],
+      checkTarget: selectedFork,
+    });
+    // Placed computer with pruned closed branch: otherBranchHome fails for closedBranch,
+    // exercising carryPath, prior, and carryStory together while isForkReview(selected) is true.
+    at.bringBranchHome.mockImplementation(
+      async (_taskId: string, _strict?: boolean, branch?: string) => {
+        if (branch === at.closedBranch) {
+          throw new Error(`Branch ${at.closedBranch} does not exist on sleeping-work-computer.`);
+        }
+        return "";
+      },
+    );
+
+    const opened = await at.service.publication.open(at.followupId, {
+      branch: at.closedBranch,
+      title: at.prTitle,
+      presentation: 1,
+    });
+    expect(opened).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(at.forge.change?.body).toContain(
+      "Adopted prior story on an upstream contribution with a selected fork PR",
+    );
+
+    // Contrast: a maintainer fork review (no upstream contribution route) keeps carryPath,
+    // prior, and carryStory guarded when isForkReview(selected) is true.
+    const maintainer = await closedTaskWithOpenPr({
+      checkedOutBranch: "fm/task-ff7f9938",
+      checkedOutHead: repaired,
+    });
+    const maintainerStory = v2Story(maintainer.story, {
+      taskId: maintainer.followupId,
+      head: repaired,
+      title: maintainer.prTitle,
+      why: ["Should stay guarded on a maintainer fork review."],
+      validationRows: undefined,
+    });
+    expect(
+      await maintainer.service.publication.preparePresentation(
+        maintainer.followupId,
+        maintainerStory,
+      ),
+    ).toContain("Prepared presentation 1 ");
+    seedDelivery(maintainer.tasks, maintainer.followupId, {
+      mergeReviews: [selectedFork],
+      checkTarget: selectedFork,
+    });
+    const refusedMaintainer = await maintainer.service.publication.open(maintainer.followupId, {
+      branch: maintainer.closedBranch,
+      title: maintainer.prTitle,
+      presentation: 1,
+    });
+    expect(refusedMaintainer).toContain("does not use saved change stories");
+  });
 });

@@ -98,6 +98,8 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/file": `<!doctype html><title>File</title><input type="file" id="f">`,
   "/opens": `<!doctype html><title>Opener</title><button id="open" onclick="window.open('/second')">Open</button><button id="other" onclick="window.open('/refused-window')">Other</button>`,
   "/second": `<!doctype html><title>Second</title><p>second page</p>`,
+  // Its picture answers late, so the page's own move starts while its load runs.
+  "/moves-itself": `<!doctype html><title>Moves</title><script>location.replace("/second")</script><img src="/late.png">`,
   "/new-tab": `<!doctype html><title>New tab</title><a id="to" href="/sent">Sent</a><button onclick="document.getElementById('to').dispatchEvent(new MouseEvent('click', { metaKey: true, ctrlKey: true, bubbles: true, cancelable: true }))">New tab</button>`,
   "/audit": `<!doctype html><title>Audit</title><iframe src="/second"></iframe>`,
   "/audit-away": `<!doctype html><title>Away</title><script>location.href = "http://169.254.169.254/latest/"</script>`,
@@ -206,6 +208,13 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
   if (path === "/sent") {
     response.writeHead(200, { "content-type": "text/html" });
     response.end("<title>Sent</title><p>sent</p>");
+    return;
+  }
+  if (path === "/late.png") {
+    setTimeout(() => {
+      response.writeHead(200, { "content-type": "image/png" });
+      response.end();
+    }, 1_000);
     return;
   }
   if (path.endsWith(".png")) {
@@ -514,20 +523,22 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
   // A browser's pages share one guard, so only a page's own load can say which top-level
   // requests were its own (docs/task-browser.md, "Signed-in sites"): a program's sign-in starts
   // again from them.
-  it("tells the top-level addresses a page's own load asked for, its redirect included, and none another page asked for meanwhile", async () => {
-    const { open } = await opening();
-    const running = engine();
-    const page = await running.open(open);
-    const beside = await running.open(open);
-    const [own, other] = await Promise.all([
+  it("tells the top-level addresses a page's own load asked for, its redirect included, and none its popup or the page's own script asked for meanwhile", async () => {
+    secondPages.length = 0;
+    const { open } = await opening({ popups: true });
+    const page = await engine().open(open);
+    await page.load(local("/opens"));
+    await press(page, "Open");
+    const second = await until(() => secondPages[0]);
+    await until(() => second.url().endsWith("/second") || undefined);
+    const [own, popup] = await Promise.all([
       page.load(local("/audit-hop")),
-      beside.load(local("/facts")),
+      second.load(local("/moves-itself")),
     ]);
     expect(own).toMatchObject({ ok: true, asked: [local("/audit-hop"), local("/sent")] });
-    expect(other).toMatchObject({ ok: true, asked: [local("/facts")] });
+    expect(popup).toMatchObject({ ok: true, asked: [local("/moves-itself")] });
+    await until(() => second.url().endsWith("/second") || undefined);
     page.close();
-    beside.close();
-    await running.stop();
   });
 
   // INF-9921's approved plan, approach stop-flashes: on Linux a picture

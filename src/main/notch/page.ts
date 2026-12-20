@@ -1,4 +1,4 @@
-import type { Placement } from "./placement";
+import { LEFT_WING_WIDTH, type Placement, RIGHT_WING_WIDTH } from "./placement";
 import { HOVER_MS, POP_MS } from "./state";
 
 /** What the page draws, as the main process hands it over (`window.glance(state)`). */
@@ -71,7 +71,8 @@ export function glancePage(
     height: placement.bar.height,
   };
   const notch = placement.layout === "notch";
-  const wing = notch ? 44 : 0;
+  const leftWing = notch ? LEFT_WING_WIDTH : 0;
+  const rightWing = notch ? RIGHT_WING_WIDTH : 0;
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <style>
@@ -86,7 +87,8 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
 #shape.open { height: calc(var(--bar) + var(--list, 0px)); }
 #counts { position: absolute; top: 0; height: var(--bar); left: 0; width: var(--bw); direction: ltr; transition: left .18s ease; display: flex; align-items: center; justify-content: space-between; padding: 0 ${notch ? 0 : 14}px; }
 #shape.wide #counts { left: var(--bx); }
-.count { display: flex; align-items: center; justify-content: center; gap: 5px; ${notch ? `width: ${wing}px;` : ""} font-weight: 600; font-variant-numeric: tabular-nums; }
+.count { display: flex; align-items: center; justify-content: center; gap: 5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+${notch ? `#left { width: ${leftWing}px; } #right { width: ${rightWing}px; }` : ""}
 .count i { width: 6px; height: 6px; border-radius: 50%; background: #9aa0a6; }
 #waiting i { background: #ff9f0a; }
 #working i { background: #30d158; }

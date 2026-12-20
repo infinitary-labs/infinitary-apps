@@ -20,7 +20,7 @@ import { giveHandedFocusBack, guardFrameFocus } from "../plugins/frames/frameFoc
 import { OverlayMessage } from "./OverlayMessage";
 import { followOverlayShape } from "./overlayShape";
 import { settleOverlayDrafts, startOverlayStore, takeLentDraft } from "./overlayStart";
-import { overlayTarget } from "./overlayTarget";
+import { AskedCard, overlayTarget } from "./overlayTarget";
 import "./overlay.css";
 
 /** The panel's own clear area, where a click belongs to the app behind it: the page and the stack's empty boxes around the card and its pager. */
@@ -112,24 +112,36 @@ export function CardOverlay() {
 
   useEffect(() => window.infinitary.cardOverlay.onLeave(leave), [leave]);
 
-  // A click on a pop or a glance row while the panel is up: the card it is about comes to the front.
+  // A click on a pop or a glance row: the card it is about comes to the front. The newest click wins
+  // wherever it lands: while the page starts (the first read may be older), or before its card has
+  // reached the stack here, when it waits for the card.
+  const asked = useRef(new AskedCard());
+  const showAsked = useCallback(() => {
+    const state = useShellStore.getState();
+    const cardId = asked.current.due((id) => stackOf(state).some((entry) => entry.id === id));
+    if (cardId !== null) state.focusCard(cardId);
+  }, []);
   useEffect(
     () =>
       window.infinitary.cardOverlay.onTarget((cardId) => {
-        const state = useShellStore.getState();
-        const target = overlayTarget(stackOf(state), shownEntry(state)?.id, null, cardId);
-        if (target !== null) state.focusCard(target);
+        asked.current.ask(cardId);
+        showAsked();
       }),
-    [],
+    [showAsked],
   );
+  useEffect(() => useShellStore.subscribe(showAsked), [showAsked]);
 
-  // The first reads, then the card to show: the notified one while it asks.
+  // The first reads, then the card to show: the card asked for, else the notified one while it asks.
   useEffect(() => {
     void Promise.all([startOverlayStore(), window.infinitary.cardOverlay.start()])
-      .then(([, { cardId, asked, lent }]) => {
+      .then(([, { cardId, asked: first, lent }]) => {
         takeLentDraft(lent);
         const state = useShellStore.getState();
-        const target = overlayTarget(stackOf(state), shownEntry(state)?.id, cardId, asked);
+        // A click that came while the page started is newer than the one the start read.
+        const newest = asked.current.start(first ?? null, (id) =>
+          stackOf(state).some((entry) => entry.id === id),
+        );
+        const target = overlayTarget(stackOf(state), shownEntry(state)?.id, cardId, newest);
         if (target !== null) state.focusCard(target);
         setPhase("cards");
       })

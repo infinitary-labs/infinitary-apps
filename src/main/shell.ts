@@ -601,7 +601,6 @@ export class Shell {
         // Answer the window first; the switch starts it over.
         await new Promise<void>((resolve) => setImmediate(resolve));
         if (id !== OWN && this.remoteOff()) return;
-        await this.options.beforeSwitch?.();
         const before = mode.shown?.view ?? null;
         mode.shown = id === OWN ? null : { id, view: this.linkFor(id) };
         if (before) this.toBackground(before);
@@ -1301,6 +1300,8 @@ export class Shell {
   private switchTo(change: () => Promise<void>, keepWindows = false): Promise<void> {
     this.switching = (async () => {
       try {
+        // Starting the windows over reloads the card overlay too: it settles its unsent words first.
+        if (!keepWindows) await this.options.beforeSwitch?.();
         await change();
       } finally {
         this.switching = null;

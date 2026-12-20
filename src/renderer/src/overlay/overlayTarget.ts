@@ -28,3 +28,37 @@ export function overlayTarget(
   if (shownId && stack.some((entry) => entry.id === shownId)) return shownId;
   return stack[0]?.id ?? null;
 }
+
+/**
+ * The card a click on the glance asked for, kept by the overlay's page from the click to the moment its card is
+ * shown (docs/glance.md, "A click"): the newest click wins, whether it came before the page's first read was
+ * answered or before its card reached this page's stack, and none is dropped.
+ */
+export class AskedCard {
+  private wanted: string | null = null;
+  private started = false;
+
+  /** A click named this card. */
+  ask(cardId: string): void {
+    this.wanted = cardId;
+  }
+
+  /**
+   * The first read is answered with `first`, the card asked when it was read. Gives the card to show: a click
+   * that came meanwhile is newer. One whose card is not on the stack yet is still waited for.
+   */
+  start(first: string | null, onStack: (cardId: string) => boolean): string | null {
+    const newest = this.wanted ?? first;
+    this.wanted = newest !== null && !onStack(newest) ? newest : null;
+    this.started = true;
+    return newest;
+  }
+
+  /** The card to bring to the front now, once: asked, the page started, and its card is on the stack. */
+  due(onStack: (cardId: string) => boolean): string | null {
+    if (!this.started || this.wanted === null || !onStack(this.wanted)) return null;
+    const cardId = this.wanted;
+    this.wanted = null;
+    return cardId;
+  }
+}

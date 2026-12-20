@@ -1,10 +1,16 @@
 /**
  * Where the glance sits on each display (docs/glance.md, "Placement"): a wing
- * of WING_WIDTH points on each side of the camera housing on a notched Mac
+ * beside each side of the camera housing (LEFT_WING_WIDTH, RIGHT_WING_WIDTH) on a notched Mac
  * display, a 120-point island as tall as the menu bar on any other Mac
  * display, and a 120 x 28 island 6 pixels below the top on a Windows PC.
  */
-export const WING_WIDTH = 44;
+export const LEFT_WING_WIDTH = 44;
+/**
+ * The right wing stops short of where macOS 27 draws the menu bar's hidden-items arrow, which starts
+ * about 40 points past the housing: measured on a notched MacBook, the arrow's glyph spans 40.5 to
+ * 52.5 points from the housing's edge, and a 44-point wing covered its left chevron.
+ */
+export const RIGHT_WING_WIDTH = 36;
 export const ISLAND_WIDTH = 120;
 export const WINDOWS_ISLAND_HEIGHT = 28;
 export const WINDOWS_ISLAND_GAP = 6;
@@ -68,9 +74,9 @@ export function placeGlance(
     const housing = camera ? bounds.width - camera.left - camera.right : 0;
     if (internal && camera && camera.top > 0 && housing > 0) {
       const bar = {
-        x: bounds.x + camera.left - WING_WIDTH,
+        x: bounds.x + camera.left - LEFT_WING_WIDTH,
         y: bounds.y,
-        width: housing + 2 * WING_WIDTH,
+        width: housing + LEFT_WING_WIDTH + RIGHT_WING_WIDTH,
         height: camera.top,
       };
       placements.set(id, { ...around(bar), layout: "notch" });

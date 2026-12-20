@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { type GlanceView, glancePage, readSignal } from "../../src/main/notch/page";
-import { placeGlance } from "../../src/main/notch/placement";
+import { placeGlance, RIGHT_WING_WIDTH } from "../../src/main/notch/placement";
 
 // docs/glance.md: the page the glance draws. Intent: INF plan points 3-6 and 10 - two counts at
 // rest, the list on a 0.3 s pointer rest, the pop's one line with its countdown, counts swapped
@@ -294,6 +294,17 @@ test("a row takes the keyboard: Enter on a card and Space on a task activate it,
     expect(last()).toEqual({ kind: "card", id: "card-1" });
     rows[2]?.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
     expect(lines.map(readSignal)).toContainEqual({ kind: "task", id: "task-1" });
+  } finally {
+    frame.remove();
+  }
+});
+
+test("the notch's right count sits in its own shorter wing, so the bar ends before the hidden-items arrow", async () => {
+  const { frame, win, byId } = await open("notch");
+  try {
+    win.glance(view);
+    expect(byId("right").getBoundingClientRect().width).toBe(RIGHT_WING_WIDTH);
+    expect(byId("left").getBoundingClientRect().width).toBeGreaterThan(RIGHT_WING_WIDTH);
   } finally {
     frame.remove();
   }

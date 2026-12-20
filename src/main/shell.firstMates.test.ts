@@ -734,6 +734,32 @@ describe("several first mates on one computer", () => {
     expect(air.restartWindows.mock.calls.length).toBeGreaterThan(restarts);
   });
 
+  it("waits at the switch of first mate of a window that is only a view too, before the other first mate is shown", async () => {
+    const pro = await otherMac();
+    const studio = await otherMac();
+    const seen: string[] = [];
+    let air: ReturnType<typeof shell> | undefined;
+    const settle = vi.fn(async () => {
+      seen.push(`settle:${air?.shell.firstMatesView().shown}`);
+      await new Promise<void>((resolve) => setTimeout(resolve, 20));
+      seen.push(`settled:${air?.shell.firstMatesView().shown}`);
+    });
+    air = shell(undefined, undefined, { beforeSwitch: settle });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air?.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    await air.shell.join(await studio.link("mac"));
+    await air.until(() => air?.shell.firstMatesView().shown !== proId);
+    const studioId = air.shell.firstMatesView().shown;
+    settle.mockClear();
+    seen.length = 0;
+    await air.shell.show(proId);
+    expect(settle).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([`settle:${studioId}`, `settled:${studioId}`]);
+    expect(air.shell.firstMatesView().shown).toBe(proId);
+  });
+
   // The plan's piece 2: "A removal heard on a background link forgets that one alone."
   it("forgets a first mate not shown that removed this computer, and keeps every other", async () => {
     const pro = await otherMac();

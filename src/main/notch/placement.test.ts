@@ -25,10 +25,18 @@ const external: DisplayFacts = {
 };
 
 describe("where the glance sits (INF plan point 2)", () => {
-  it("puts 44-point wings on each side of the camera housing on a notched display", () => {
+  it("puts a 44-point left wing and a 36-point right wing, clear of the hidden-items arrow, beside the camera housing on a notched display", () => {
     const placement = placeGlance([notched], "darwin", camera).get(1);
     expect(placement?.layout).toBe("notch");
-    expect(placement?.bar).toEqual({ x: 764 - 44, y: 0, width: 200 + 88, height: 38 });
+    expect(placement?.bar).toEqual({ x: 764 - 44, y: 0, width: 200 + 44 + 36, height: 38 });
+  });
+
+  // Measured on a notched MacBook running macOS 27 (INA-20's captures): with the glance off the
+  // hidden-items arrow's glyph starts 40.5 points past the housing's right edge.
+  it("ends the right wing before the hidden-items arrow's first chevron", () => {
+    const bar = placeGlance([notched], "darwin", camera).get(1)?.bar;
+    const housingRight = notched.bounds.x + notched.bounds.width - camera.right;
+    expect((bar?.x ?? 0) + (bar?.width ?? 0) - housingRight).toBeLessThan(40.5);
   });
 
   it("hangs a 120-point island as tall as the menu bar on a Mac display without a camera", () => {

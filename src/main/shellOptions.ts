@@ -134,7 +134,7 @@ export type ShellOptions = {
   /**
    * Settles before the window changes the first mate it shows, which starts the app's pages over: a
    * panel of the card overlay that is up goes first, so its unsent words are handed back, not cut off.
-   * Only a switch that happens waits; a click on the first mate already shown never reaches here.
+   * Every switch that starts the windows over waits, whether this computer's own first mate or only a view is shown; a click on the first mate already shown never reaches here.
    */
   beforeSwitch?: () => Promise<void>;
   /**

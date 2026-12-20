@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { overlayTarget } from "./overlayTarget";
+import { AskedCard, overlayTarget } from "./overlayTarget";
 
 // Intent: INF-7063's plan, "Find the card": the last notified card that is
 // still eligible, otherwise the next eligible decision, then the current
@@ -48,5 +48,33 @@ describe("a card a click on the glance asked for", () => {
   });
   it("falls back to the usual rule when it is no longer on the stack", () => {
     expect(overlayTarget(stack, undefined, null, "gone")).toBe("decision");
+  });
+});
+
+describe("the card a click asked for while the overlay's page starts", () => {
+  const on =
+    (...ids: string[]) =>
+    (id: string) =>
+      ids.includes(id);
+  it("shows the newer click, not the older card the first read returned", () => {
+    const asked = new AskedCard();
+    asked.ask("card-b");
+    expect(asked.start("card-a", on("card-a", "card-b"))).toBe("card-b");
+    expect(asked.due(on("card-a", "card-b"))).toBeNull();
+  });
+  it("holds a click whose card has not reached the stack, and brings it forward once it has, once", () => {
+    const asked = new AskedCard();
+    expect(asked.start(null, on("card-a"))).toBeNull();
+    asked.ask("card-late");
+    expect(asked.due(on("card-a"))).toBeNull();
+    expect(asked.due(on("card-a", "card-late"))).toBe("card-late");
+    expect(asked.due(on("card-a", "card-late"))).toBeNull();
+  });
+  it("brings nothing forward before the page has started, then waits for the card the first read named", () => {
+    const asked = new AskedCard();
+    asked.ask("card-b");
+    expect(asked.due(on("card-b"))).toBeNull();
+    expect(asked.start("card-a", on("card-a"))).toBe("card-b");
+    expect(asked.due(on("card-a", "card-b"))).toBe("card-b");
   });
 });

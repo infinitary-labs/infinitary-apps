@@ -82,7 +82,10 @@ async function quiesce(services: CoreServices, stopCopies: () => void): Promise<
   services.sql.dispose();
   services.automaticPlacement.dispose();
   const records = services.recordReader.dispose();
-  await Promise.all([firstmate, crew, placedCopies, records, usageSent, panels]);
+  // A close's sweep already begun records the jobs it kept as this
+  // computer's, which the stop then names under the entry it makes.
+  const sweeps = services.leftovers.allSettled();
+  await Promise.all([firstmate, crew, placedCopies, records, usageSent, panels, sweeps]);
   services.stopGitRoute();
 }
 

@@ -1,0 +1,7 @@
+{
+  "glanceHeadingWaiting": "내 응답 대기",
+  "glanceHeadingWorking": "지금 작업 중",
+  "glanceLabelWaiting": "내 응답을 기다리는 카드",
+  "glanceLabelWorking": "크루 작업 중",
+  "glanceMore": "대기 중 추가: {count}"
+}

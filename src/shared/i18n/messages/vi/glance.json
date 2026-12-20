@@ -1,0 +1,7 @@
+{
+  "glanceHeadingWaiting": "Đang chờ bạn",
+  "glanceHeadingWorking": "Đang làm việc",
+  "glanceLabelWaiting": "Thẻ đang chờ bạn",
+  "glanceLabelWorking": "Thuỷ thủ đang làm việc",
+  "glanceMore": "Còn chờ: {count}"
+}

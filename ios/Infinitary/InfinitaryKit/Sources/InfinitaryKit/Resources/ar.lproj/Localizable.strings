@@ -2232,6 +2232,11 @@
 "fseventsdTurnedOffTitle" = "إعادة التشغيل التلقائي متوقفة على %1$@";
 "fseventsdTurningOff" = "وافق على الإيقاف في نافذة macOS على هذا الـ Mac.";
 "fseventsdUnconfirmed" = "لم أتمكن من تأكيد إعادة التشغيل. تحقق من أحدث قراءة قبل المحاولة مجددًا.";
+"glanceHeadingWaiting" = "بانتظارك";
+"glanceHeadingWorking" = "قيد العمل الآن";
+"glanceLabelWaiting" = "بطاقات تنتظرك";
+"glanceLabelWorking" = "الطاقم يعمل";
+"glanceMore" = "المزيد بالانتظار: %1$@";
 "handoverQuit" = "إنهاء";
 "handoverRunBothFolders" = "وجد %2$@ عملًا محفوظًا في مكانين: في مجلده الخاص وفي مجلد %1$@. افتح %2$@ بنافذته مرة واحدة لتختار العمل الذي يفتحه، ثم شغّل هذا الأمر مرة أخرى.";
 "handoverRunBusy" = "ينقل %1$@ عملك المحفوظ بالفعل. شغّل هذا الأمر مرة أخرى بعد انتهاء هذا النقل.";
@@ -5572,6 +5577,8 @@
 "settingsGeneralDictationRight" = "الأيمن";
 "settingsGeneralFirstMateModel" = "نموذج نائب القبطان";
 "settingsGeneralFirstMateModelAccount" = "نموذج نائب القبطان وحسابه";
+"settingsGeneralGlance" = "عرض ما يحتاجني في أعلى الشاشة";
+"settingsGeneralGlanceDescription" = "رقمان في منتصف أعلى كل شاشة: الطاقم الذي يعمل والبطاقات التي تنتظرك. أبقِ المؤشر عليهما لعرض القائمة. يُحفظ على هذا الكمبيوتر.";
 "settingsGeneralHeading" = "عام";
 "settingsGeneralKeptFiles" = "الاحتفاظ بملفات عمل المهمة المغلقة";
 "settingsGeneralKeptFiles30Days" = "30 يومًا";

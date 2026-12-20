@@ -2322,6 +2322,11 @@ fseventsdTurnedOff	computer
 fseventsdTurnedOffTitle	computer	
 fseventsdTurningOff		
 fseventsdUnconfirmed		
+glanceHeadingWaiting		
+glanceHeadingWorking		
+glanceLabelWaiting		
+glanceLabelWorking		
+glanceMore	count	
 handoverQuit		
 handoverRunBothFolders	from,to	
 handoverRunBusy	to	
@@ -5791,6 +5796,8 @@ settingsGeneralDictationPicking	choices,key
 settingsGeneralDictationRight		
 settingsGeneralFirstMateModel		
 settingsGeneralFirstMateModelAccount		
+settingsGeneralGlance		
+settingsGeneralGlanceDescription		
 settingsGeneralHeading		
 settingsGeneralKeptFiles		
 settingsGeneralKeptFiles30Days		

@@ -2232,6 +2232,11 @@
 "fseventsdTurnedOffTitle" = "%1$@ 的自动重新启动已关闭";
 "fseventsdTurningOff" = "请在这台 Mac 上的 macOS 提示中批准关闭。";
 "fseventsdUnconfirmed" = "我未能确认重新启动。重试前请检查最新读数。";
+"glanceHeadingWaiting" = "等你处理";
+"glanceHeadingWorking" = "正在工作";
+"glanceLabelWaiting" = "等待你的卡片";
+"glanceLabelWorking" = "船员工作中";
+"glanceMore" = "还有等待中：%1$@";
 "handoverQuit" = "退出";
 "handoverRunBothFolders" = "%2$@ 在两个地方找到了保存的工作：它自己的文件夹和 %1$@ 的文件夹。请用窗口打开一次 %2$@，选择它要打开的工作，然后再次运行此命令。";
 "handoverRunBusy" = "%1$@ 已在移动你保存的工作。等这次移动完成后，再次运行此命令。";
@@ -5572,6 +5577,8 @@
 "settingsGeneralDictationRight" = "右侧";
 "settingsGeneralFirstMateModel" = "大副模型";
 "settingsGeneralFirstMateModelAccount" = "大副模型和账户";
+"settingsGeneralGlance" = "在屏幕顶部显示需要我的事项";
+"settingsGeneralGlanceDescription" = "在每块屏幕顶部居中显示两个数字：工作中的船员和等待你的卡片。将指针停在上面可查看列表。仅保存在这台电脑上。";
 "settingsGeneralHeading" = "通用";
 "settingsGeneralKeptFiles" = "保留已关闭任务的工作文件";
 "settingsGeneralKeptFiles30Days" = "30 天";

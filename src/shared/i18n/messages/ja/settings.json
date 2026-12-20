@@ -980,6 +980,8 @@
   "settingsGeneralDictationRight": "右",
   "settingsGeneralFirstMateModel": "一等航海士のモデル",
   "settingsGeneralFirstMateModelAccount": "一等航海士のモデルとアカウント",
+  "settingsGeneralGlance": "画面上部に、自分が必要なものを表示",
+  "settingsGeneralGlanceDescription": "各画面の上部中央に2つの数を表示します。作業中のクルーと、あなたを待つカードです。ポインタを置くと一覧が開きます。この Mac または PC だけの設定です。",
   "settingsGeneralHeading": "一般",
   "settingsGeneralKeptFiles": "終了したタスクの作業ファイルを残す期間",
   "settingsGeneralKeptFiles30Days": "30日",

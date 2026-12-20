@@ -2963,6 +2963,11 @@
     <string name="fseventsdTurnedOffTitle">إعادة التشغيل التلقائي متوقفة على %1$s</string>
     <string name="fseventsdTurningOff">وافق على الإيقاف في نافذة macOS على هذا الـ Mac.</string>
     <string name="fseventsdUnconfirmed">لم أتمكن من تأكيد إعادة التشغيل. تحقق من أحدث قراءة قبل المحاولة مجددًا.</string>
+    <string name="glanceHeadingWaiting">بانتظارك</string>
+    <string name="glanceHeadingWorking">قيد العمل الآن</string>
+    <string name="glanceLabelWaiting">بطاقات تنتظرك</string>
+    <string name="glanceLabelWorking">الطاقم يعمل</string>
+    <string name="glanceMore">المزيد بالانتظار: %1$s</string>
     <string name="handoverQuit">إنهاء</string>
     <string name="handoverRunBothFolders">وجد %2$s عملًا محفوظًا في مكانين: في مجلده الخاص وفي مجلد %1$s. افتح %2$s بنافذته مرة واحدة لتختار العمل الذي يفتحه، ثم شغّل هذا الأمر مرة أخرى.</string>
     <string name="handoverRunBusy">ينقل %1$s عملك المحفوظ بالفعل. شغّل هذا الأمر مرة أخرى بعد انتهاء هذا النقل.</string>
@@ -7335,6 +7340,8 @@
     <string name="settingsGeneralDictationRight">الأيمن</string>
     <string name="settingsGeneralFirstMateModel">نموذج نائب القبطان</string>
     <string name="settingsGeneralFirstMateModelAccount">نموذج نائب القبطان وحسابه</string>
+    <string name="settingsGeneralGlance">عرض ما يحتاجني في أعلى الشاشة</string>
+    <string name="settingsGeneralGlanceDescription">رقمان في منتصف أعلى كل شاشة: الطاقم الذي يعمل والبطاقات التي تنتظرك. أبقِ المؤشر عليهما لعرض القائمة. يُحفظ على هذا الكمبيوتر.</string>
     <string name="settingsGeneralHeading">عام</string>
     <string name="settingsGeneralKeptFiles">الاحتفاظ بملفات عمل المهمة المغلقة</string>
     <string name="settingsGeneralKeptFiles30Days">30 يومًا</string>

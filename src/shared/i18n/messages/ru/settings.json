@@ -1025,6 +1025,8 @@
   "settingsGeneralDictationRight": "правый",
   "settingsGeneralFirstMateModel": "Модель старпома",
   "settingsGeneralFirstMateModelAccount": "Модель и аккаунт старпома",
+  "settingsGeneralGlance": "Показывать вверху экрана, что требует меня",
+  "settingsGeneralGlanceDescription": "Два счётчика вверху по центру каждого экрана: работающая команда и карточки, ждущие вас. Наведите указатель, чтобы увидеть список. Настройка действует на этом компьютере.",
   "settingsGeneralHeading": "Основные",
   "settingsGeneralKeptFiles": "Хранить рабочие файлы закрытой задачи",
   "settingsGeneralKeptFiles30Days": "30 дней",

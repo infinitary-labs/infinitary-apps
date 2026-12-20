@@ -2232,6 +2232,11 @@
 "fseventsdTurnedOffTitle" = "Le redémarrage automatique est désactivé sur %1$@";
 "fseventsdTurningOff" = "Approuvez la désactivation dans la fenêtre macOS de ce Mac.";
 "fseventsdUnconfirmed" = "Je n’ai pas pu confirmer le redémarrage. Vérifiez la dernière mesure avant de réessayer.";
+"glanceHeadingWaiting" = "En attente de vous";
+"glanceHeadingWorking" = "En cours";
+"glanceLabelWaiting" = "Cartes en attente de vous";
+"glanceLabelWorking" = "Équipage au travail";
+"glanceMore" = "Autres en attente : %1$@";
 "handoverQuit" = "Quitter";
 "handoverRunBothFolders" = "%2$@ a trouvé du travail enregistré à deux endroits : dans son propre dossier et dans celui de %1$@. Ouvrez %2$@ une fois avec sa fenêtre pour choisir le travail qu’il ouvre, puis relancez cette commande.";
 "handoverRunBusy" = "%1$@ déplace déjà votre travail enregistré. Relancez cette commande une fois ce déplacement terminé.";
@@ -5572,6 +5577,8 @@
 "settingsGeneralDictationRight" = "droite";
 "settingsGeneralFirstMateModel" = "Modèle du second";
 "settingsGeneralFirstMateModelAccount" = "Modèle et compte du second";
+"settingsGeneralGlance" = "Afficher ce qui m'attend en haut de l'écran";
+"settingsGeneralGlanceDescription" = "Deux compteurs en haut au centre de chaque écran : l'équipage au travail et les cartes qui vous attendent. Laissez le pointeur dessus pour voir la liste. Réglage propre à cet ordinateur.";
 "settingsGeneralHeading" = "Général";
 "settingsGeneralKeptFiles" = "Garder les fichiers de travail d’une tâche close";
 "settingsGeneralKeptFiles30Days" = "30 jours";

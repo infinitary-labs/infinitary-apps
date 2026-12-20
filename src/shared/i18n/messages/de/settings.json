@@ -995,6 +995,8 @@
   "settingsGeneralDictationRight": "rechts",
   "settingsGeneralFirstMateModel": "Modell des ersten Offiziers",
   "settingsGeneralFirstMateModelAccount": "Modell und Konto des ersten Offiziers",
+  "settingsGeneralGlance": "Zeigen, was mich braucht, am oberen Bildschirmrand",
+  "settingsGeneralGlanceDescription": "Zwei Zahlen oben in der Mitte jedes Bildschirms: arbeitende Crew und auf dich wartende Karten. Zeiger darauf ruhen lassen für eine Liste. Gilt nur für diesen Computer.",
   "settingsGeneralHeading": "Allgemein",
   "settingsGeneralKeptFiles": "Arbeitsdateien abgeschlossener Aufgaben behalten",
   "settingsGeneralKeptFiles30Days": "30 Tage",

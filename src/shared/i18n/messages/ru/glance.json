@@ -1,0 +1,7 @@
+{
+  "glanceHeadingWaiting": "Ждёт вас",
+  "glanceHeadingWorking": "Сейчас в работе",
+  "glanceLabelWaiting": "Карточки ждут вас",
+  "glanceLabelWorking": "Команда работает",
+  "glanceMore": "Ещё ждут: {count}"
+}

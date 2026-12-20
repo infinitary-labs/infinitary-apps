@@ -2232,6 +2232,11 @@
 "fseventsdTurnedOffTitle" = "El reinicio automático está desactivado en %1$@";
 "fseventsdTurningOff" = "Aprueba desactivarlo en el aviso de macOS de este Mac.";
 "fseventsdUnconfirmed" = "No pude confirmar el reinicio. Comprueba la última lectura antes de volver a intentarlo.";
+"glanceHeadingWaiting" = "Esperándote";
+"glanceHeadingWorking" = "Trabajando ahora";
+"glanceLabelWaiting" = "Tarjetas esperándote";
+"glanceLabelWorking" = "Tripulación trabajando";
+"glanceMore" = "Más en espera: %1$@";
 "handoverQuit" = "Salir";
 "handoverRunBothFolders" = "%2$@ encontró trabajo guardado en dos lugares: en su propia carpeta y en la de %1$@. Abre %2$@ con su ventana una vez para elegir el trabajo que abre y luego vuelve a ejecutar este comando.";
 "handoverRunBusy" = "%1$@ ya está moviendo tu trabajo guardado. Vuelve a ejecutar este comando cuando termine ese traslado.";
@@ -5572,6 +5577,8 @@
 "settingsGeneralDictationRight" = "derecha";
 "settingsGeneralFirstMateModel" = "Modelo del primer oficial";
 "settingsGeneralFirstMateModelAccount" = "Modelo y cuenta del primer oficial";
+"settingsGeneralGlance" = "Mostrar lo que me necesita en la parte superior de la pantalla";
+"settingsGeneralGlanceDescription" = "Dos contadores arriba en el centro de cada pantalla: la tripulación trabajando y las tarjetas que te esperan. Deja el puntero encima para ver la lista. Se guarda en este ordenador.";
 "settingsGeneralHeading" = "General";
 "settingsGeneralKeptFiles" = "Conservar los archivos de trabajo de una tarea cerrada";
 "settingsGeneralKeptFiles30Days" = "30 días";

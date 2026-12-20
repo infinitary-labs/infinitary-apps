@@ -995,6 +995,8 @@
   "settingsGeneralDictationRight": "right",
   "settingsGeneralFirstMateModel": "First mate model",
   "settingsGeneralFirstMateModelAccount": "First mate model and account",
+  "settingsGeneralGlance": "Show what needs me at the top of the screen",
+  "settingsGeneralGlanceDescription": "Two counts at the top centre of each screen: crew working and cards waiting on you. Rest the pointer on them for a list. It is kept on this computer.",
   "settingsGeneralHeading": "General",
   "settingsGeneralKeptFiles": "Keep a closed task's working files",
   "settingsGeneralKeptFiles30Days": "30 days",

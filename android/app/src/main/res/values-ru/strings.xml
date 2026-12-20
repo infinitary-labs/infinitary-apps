@@ -2781,6 +2781,11 @@
     <string name="fseventsdTurnedOffTitle">Автоматический перезапуск выключен на компьютере %1$s</string>
     <string name="fseventsdTurningOff">Подтвердите выключение в запросе macOS на этом компьютере.</string>
     <string name="fseventsdUnconfirmed">Мне не удалось подтвердить перезапуск. Проверьте последние показания, прежде чем пробовать снова.</string>
+    <string name="glanceHeadingWaiting">Ждёт вас</string>
+    <string name="glanceHeadingWorking">Сейчас в работе</string>
+    <string name="glanceLabelWaiting">Карточки ждут вас</string>
+    <string name="glanceLabelWorking">Команда работает</string>
+    <string name="glanceMore">Ещё ждут: %1$s</string>
     <string name="handoverQuit">Завершить</string>
     <string name="handoverRunBothFolders">Приложение %2$s нашло сохранённую работу в двух местах: в своей папке и в папке приложения %1$s. Один раз откройте окно приложения %2$s, чтобы выбрать, какую работу открыть, затем запустите эту команду снова.</string>
     <string name="handoverRunBusy">Приложение %1$s уже переносит вашу сохранённую работу. Запустите эту команду снова, когда перенос закончится.</string>
@@ -6895,6 +6900,8 @@
     <string name="settingsGeneralDictationRight">правый</string>
     <string name="settingsGeneralFirstMateModel">Модель старпома</string>
     <string name="settingsGeneralFirstMateModelAccount">Модель и аккаунт старпома</string>
+    <string name="settingsGeneralGlance">Показывать вверху экрана, что требует меня</string>
+    <string name="settingsGeneralGlanceDescription">Два счётчика вверху по центру каждого экрана: работающая команда и карточки, ждущие вас. Наведите указатель, чтобы увидеть список. Настройка действует на этом компьютере.</string>
     <string name="settingsGeneralHeading">Основные</string>
     <string name="settingsGeneralKeptFiles">Хранить рабочие файлы закрытой задачи</string>
     <string name="settingsGeneralKeptFiles30Days">30 дней</string>

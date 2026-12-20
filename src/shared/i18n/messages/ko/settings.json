@@ -980,6 +980,8 @@
   "settingsGeneralDictationRight": "오른쪽",
   "settingsGeneralFirstMateModel": "일등항해사 모델",
   "settingsGeneralFirstMateModelAccount": "일등항해사 모델과 계정",
+  "settingsGeneralGlance": "화면 상단에 내가 필요한 것 표시",
+  "settingsGeneralGlanceDescription": "각 화면 위쪽 가운데에 두 개의 숫자를 표시합니다. 작업 중인 크루와 내 응답을 기다리는 카드입니다. 포인터를 올리면 목록이 열립니다. 이 컴퓨터에만 저장됩니다.",
   "settingsGeneralHeading": "일반",
   "settingsGeneralKeptFiles": "끝난 작업의 작업 파일 보관",
   "settingsGeneralKeptFiles30Days": "30일",

@@ -980,6 +980,8 @@
   "settingsGeneralDictationRight": "bên phải",
   "settingsGeneralFirstMateModel": "Mô hình của thuyền phó",
   "settingsGeneralFirstMateModelAccount": "Mô hình và tài khoản của thuyền phó",
+  "settingsGeneralGlance": "Hiện những việc cần tôi ở đầu màn hình",
+  "settingsGeneralGlanceDescription": "Hai số ở giữa phía trên mỗi màn hình: thuỷ thủ đang làm việc và thẻ đang chờ bạn. Để con trỏ lên đó để xem danh sách. Chỉ lưu trên máy tính này.",
   "settingsGeneralHeading": "Chung",
   "settingsGeneralKeptFiles": "Giữ tệp làm việc của tác vụ đã đóng",
   "settingsGeneralKeptFiles30Days": "30 ngày",

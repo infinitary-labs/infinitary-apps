@@ -1010,6 +1010,8 @@
   "settingsGeneralDictationRight": "direita",
   "settingsGeneralFirstMateModel": "Modelo do imediato",
   "settingsGeneralFirstMateModelAccount": "Modelo e conta do imediato",
+  "settingsGeneralGlance": "Mostrar o que precisa de mim no alto da tela",
+  "settingsGeneralGlanceDescription": "Dois contadores no centro superior de cada tela: a tripulação trabalhando e os cartões esperando por você. Deixe o ponteiro sobre eles para ver a lista. Fica salvo neste computador.",
   "settingsGeneralHeading": "Geral",
   "settingsGeneralKeptFiles": "Manter os arquivos de trabalho de uma tarefa fechada",
   "settingsGeneralKeptFiles30Days": "30 dias",

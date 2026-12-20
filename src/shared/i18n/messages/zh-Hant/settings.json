@@ -980,6 +980,8 @@
   "settingsGeneralDictationRight": "右側",
   "settingsGeneralFirstMateModel": "大副的模型",
   "settingsGeneralFirstMateModelAccount": "大副的模型和帳號",
+  "settingsGeneralGlance": "在螢幕頂部顯示需要我的事項",
+  "settingsGeneralGlanceDescription": "在每個螢幕頂部置中顯示兩個數字：工作中的船員與等待你的卡片。將游標停在上面可查看清單。僅儲存在這台電腦上。",
   "settingsGeneralHeading": "一般",
   "settingsGeneralKeptFiles": "保留已關閉任務的工作檔案",
   "settingsGeneralKeptFiles30Days": "30 天",

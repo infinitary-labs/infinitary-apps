@@ -2781,6 +2781,11 @@
     <string name="fseventsdTurnedOffTitle">Automatyczne ponowne uruchamianie jest wyłączone na komputerze %1$s</string>
     <string name="fseventsdTurningOff">Zatwierdź wyłączenie w oknie systemu macOS na tym Macu.</string>
     <string name="fseventsdUnconfirmed">Nie udało mi się potwierdzić ponownego uruchomienia. Sprawdź najnowszy odczyt, zanim spróbujesz ponownie.</string>
+    <string name="glanceHeadingWaiting">Czeka na ciebie</string>
+    <string name="glanceHeadingWorking">Teraz pracuje</string>
+    <string name="glanceLabelWaiting">Karty czekają na ciebie</string>
+    <string name="glanceLabelWorking">Załoga pracuje</string>
+    <string name="glanceMore">Więcej oczekuje: %1$s</string>
     <string name="handoverQuit">Zakończ</string>
     <string name="handoverRunBothFolders">Aplikacja %2$s znalazła zapisaną pracę w dwóch miejscach: we własnym folderze i w folderze aplikacji %1$s. Otwórz raz aplikację %2$s z oknem, aby wybrać pracę, którą ma otwierać, a potem uruchom to ponownie.</string>
     <string name="handoverRunBusy">Aplikacja %1$s już przenosi twoją zapisaną pracę. Uruchom to ponownie, gdy przenoszenie się zakończy.</string>
@@ -6895,6 +6900,8 @@
     <string name="settingsGeneralDictationRight">prawy</string>
     <string name="settingsGeneralFirstMateModel">Model pierwszego oficera</string>
     <string name="settingsGeneralFirstMateModelAccount">Model i konto pierwszego oficera</string>
+    <string name="settingsGeneralGlance">Pokazuj u góry ekranu, co mnie potrzebuje</string>
+    <string name="settingsGeneralGlanceDescription">Dwa liczniki na górze, pośrodku każdego ekranu: pracująca załoga i karty czekające na ciebie. Zatrzymaj na nich wskaźnik, aby zobaczyć listę. Ustawienie dotyczy tego komputera.</string>
     <string name="settingsGeneralHeading">Ogólne</string>
     <string name="settingsGeneralKeptFiles">Zachowuj pliki robocze zamkniętego zadania</string>
     <string name="settingsGeneralKeptFiles30Days">30 dni</string>

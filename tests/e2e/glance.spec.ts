@@ -9,8 +9,8 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { say } from "./claudeSeat";
 import { launchApp } from "./launch";
-import { heroShotShowing } from "./pictures";
 import { ANSWER_PROMPT_MARKER } from "./mockProvider";
+import { heroShotShowing } from "./pictures";
 
 /**
  * The glance at the top of each screen (docs/glance.md; the maintainer's plan for
@@ -20,6 +20,9 @@ import { ANSWER_PROMPT_MARKER } from "./mockProvider";
  * to open on that card. The app's own window is hidden, as every journey's is, so
  * nothing of the app is in front and the glance shows.
  */
+
+const CHART = "Chart the harbour";
+const PAINT = "Paint the boathouse";
 
 function seedCard(dir: string, title: string, id: string) {
   const db = openDatabase(dir);
@@ -70,8 +73,8 @@ function posted(app: ElectronApplication) {
 test("the glance is off until its switch in General is turned on, then shows the counts and a list on a rest", async () => {
   test.setTimeout(240_000);
   const home = scratchDir("glance-home-");
-  seedCard(home, "Chart the harbour", "card-chart-the-harbour");
-  seedCard(home, "Paint the boathouse", "card-paint-the-boathouse");
+  seedCard(home, CHART, "card-chart-the-harbour");
+  seedCard(home, PAINT, "card-paint-the-boathouse");
   const launched = await launchApp({
     userDataDir: home,
     env: { INFINITARY_GLANCE: "1", INFINITARY_NOTIFICATIONS_STAND_IN: "1" },
@@ -98,15 +101,22 @@ test("the glance is off until its switch in General is turned on, then shows the
 
     // A rest of the pointer on the shape drops the list under the counts.
     await glance.locator("#shape").dispatchEvent("mouseenter");
-    await expect(glance.locator("#list .row")).toHaveCount(2);
-    await expect(glance.locator("#list")).toContainText("Chart the harbour");
-    await expect(glance.locator("#list")).toContainText("Paint the boathouse");
+    await expect(glance.locator("#list [data-row]")).toHaveCount(2);
+    await expect(glance.locator("#list")).toContainText(CHART);
+    await expect(glance.locator("#list")).toContainText(PAINT);
     await glance.locator("#shape").dispatchEvent("mouseleave");
     await expect(glance.locator("#list")).toBeHidden();
 
     // Turned off, it goes and keeps nothing on the screen.
     await page.evaluate(() => window.infinitary.glance.set({ on: false }));
-    await expect.poll(() => glance.locator("#shape").isVisible().catch(() => false)).toBe(false);
+    await expect
+      .poll(() =>
+        glance
+          .locator("#shape")
+          .isVisible()
+          .catch(() => false),
+      )
+      .toBe(false);
   } finally {
     await launched.close();
   }
@@ -128,26 +138,33 @@ test("a new card's words show as the glance's pop, no system notification is pos
     await expect(glance.locator("#pop")).toBeVisible({ timeout: 60_000 });
     await arrival;
     await expect(glance.locator("#right")).toHaveText("1");
-    await expect(glance.locator("#pop .b")).not.toBeEmpty();
+    await expect(glance.locator("#pop [data-body]")).not.toBeEmpty();
     await expect(glance.locator("#line")).toBeVisible();
     // Only when asked: the release note's picture pair, the pop drawn over a stand-in desktop.
     const pictures = process.env.INFINITARY_GLANCE_PICTURES;
     if (pictures) {
       await heroShotShowing(
         glance,
-        { region: glance.locator("#shape"), name: "glance-at-the-top-of-the-screen", dir: pictures },
+        {
+          region: glance.locator("#shape"),
+          name: "glance-at-the-top-of-the-screen",
+          dir: pictures,
+        },
         async (theme) => {
-          await glance.evaluate((color) => {
-            // Held still: the shape has finished growing, with no move left in the picture.
-            if (!document.getElementById("still")) {
-              const style = document.createElement("style");
-              style.id = "still";
-              style.textContent =
-                "*, *::before, *::after { transition: none !important; animation: none !important; }";
-              document.head.append(style);
-            }
-            document.body.style.background = color;
-          }, theme === "light" ? "#dfe6ee" : theme === "dark" ? "#1c2430" : "transparent");
+          await glance.evaluate(
+            (color) => {
+              // Held still: the shape has finished growing, with no move left in the picture.
+              if (!document.getElementById("still")) {
+                const style = document.createElement("style");
+                style.id = "still";
+                style.textContent =
+                  "*, *::before, *::after { transition: none !important; animation: none !important; }";
+                document.head.append(style);
+              }
+              document.body.style.background = color;
+            },
+            theme === "light" ? "#dfe6ee" : theme === "dark" ? "#1c2430" : "transparent",
+          );
         },
       );
     }

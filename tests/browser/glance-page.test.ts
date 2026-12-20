@@ -41,11 +41,14 @@ async function open(placementKind: "notch" | "win32") {
   frame.srcdoc = glancePage(placement, placementKind === "notch" ? "darwin" : "win32");
   document.body.replaceChildren(frame);
   await loaded;
-  const win = frame.contentWindow as Window & { glance(next: GlanceView): void };
+  const win = frame.contentWindow as Window & {
+    glance(next: GlanceView): void;
+    console: { info(line: string): void };
+  };
   const doc = win.document;
   // The page tells the main process with one console line each; this stands in for it.
   const lines: string[] = [];
-  (win.console as { info(line: string): void }).info = (line) => lines.push(line);
+  win.console.info = (line) => lines.push(line);
   const last = () => readSignal(lines.at(-1) ?? "");
   const byId = (id: string) => doc.getElementById(id) as HTMLElement;
   return { frame, win, doc, byId, lines, last };
@@ -92,7 +95,12 @@ test("a pop shows one line with its countdown, and a click on it names its card"
   try {
     win.glance({
       ...view,
-      pop: { id: "card-9", title: "Decision · Infinitary", body: "Pick a name", more: "More waiting: 2" },
+      pop: {
+        id: "card-9",
+        title: "Decision · Infinitary",
+        body: "Pick a name",
+        more: "More waiting: 2",
+      },
     });
     expect(byId("pop").checkVisibility()).toBe(true);
     expect(byId("pop").textContent).toBe("Decision · InfinitaryPick a nameMore waiting: 2");
@@ -121,7 +129,7 @@ test("a right-to-left language swaps the two counts and the words follow", async
 });
 
 test("the page's title signals are read whole and unknown titles are left alone", () => {
-  expect(readSignal("glance:shape:[{\"x\":0,\"y\":0,\"width\":288,\"height\":70}]")).toEqual({
+  expect(readSignal('glance:shape:[{"x":0,"y":0,"width":288,"height":70}]')).toEqual({
     kind: "shape",
     rects: [{ x: 0, y: 0, width: 288, height: 70 }],
   });

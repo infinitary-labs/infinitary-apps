@@ -39,7 +39,6 @@ import {
 import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import { callsHere } from "../callsHere";
 import type { CardOverlayHost } from "../cardOverlayWindow";
-import type { GlanceHost } from "../notch/host";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
 import {
@@ -51,6 +50,7 @@ import {
 } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
 import type { WorkLocalYes } from "../localYesWork";
+import type { GlanceHost } from "../notch/host";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";

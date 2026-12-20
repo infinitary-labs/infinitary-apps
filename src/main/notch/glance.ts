@@ -1,8 +1,8 @@
-import type { PhonePushGlance } from "@shared/phonePush";
 import { onLanguageChange } from "@shared/i18n/current";
+import type { PhonePushGlance } from "@shared/phonePush";
 import { app, BrowserWindow, powerMonitor, screen } from "electron";
-import { exclusiveFullScreen } from "../windowsFront";
 import { appWindows, markNotchWindow } from "../windows";
+import { exclusiveFullScreen } from "../windowsFront";
 import { cameraOn } from "./guides";
 import { glancePage, readSignal } from "./page";
 import { type Camera, macMenuBarHidden, type Placement, placeGlance } from "./placement";
@@ -182,7 +182,10 @@ export class NotchGlance {
     });
     markNotchWindow(win);
     win.setAlwaysOnTop(true, "screen-saver");
-    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
+    win.setVisibleOnAllWorkspaces(true, {
+      visibleOnFullScreen: true,
+      skipTransformProcessType: true,
+    });
     // Out of Mission Control (macOS); the toolbar type keeps it out of the taskbar and Alt+Tab.
     if (!windows) win.setHiddenInMissionControl(true);
     if (windows) win.setShape([]);
@@ -224,7 +227,12 @@ export class NotchGlance {
       panel.win.showInactive();
       panel.shown = true;
     }
-    const view = glanceView(this.glance, panel.pops.current(), this.env.overlayUp(), this.env.rightToLeft());
+    const view = glanceView(
+      this.glance,
+      panel.pops.current(),
+      this.env.overlayUp(),
+      this.env.rightToLeft(),
+    );
     void panel.win.webContents
       .executeJavaScript(`window.glance(${JSON.stringify(view)})`)
       .catch(() => {
@@ -238,7 +246,8 @@ export class NotchGlance {
     if (!panel || !signal || panel.win.isDestroyed()) return;
     const windows = this.env.platform === "win32";
     if (signal.kind === "enter" && !windows) panel.win.setIgnoreMouseEvents(false);
-    else if (signal.kind === "leave" && !windows) panel.win.setIgnoreMouseEvents(true, { forward: true });
+    else if (signal.kind === "leave" && !windows)
+      panel.win.setIgnoreMouseEvents(true, { forward: true });
     else if (signal.kind === "shape" && windows) panel.win.setShape(signal.rects);
     else if (signal.kind === "pop-done") {
       panel.pops.finish();

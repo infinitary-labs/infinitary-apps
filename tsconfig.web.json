@@ -83,6 +83,10 @@
     "src/main/keyboard.ts",
     // The panel picture document, which the browser layer draws to read the
     // colors each picture takes (tests/browser/panel-capture-colors.test.ts).
-    "src/main/host/panelCaptureDocument.ts"
+    "src/main/host/panelCaptureDocument.ts",
+    // The glance's page and the two files it reads, which its browser test draws in a frame.
+    "src/main/notch/page.ts",
+    "src/main/notch/placement.ts",
+    "src/main/notch/state.ts"
   ]
 }

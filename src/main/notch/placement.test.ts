@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DisplayFacts, macMenuBarHidden, placeGlance, POP_WIDTH } from "./placement";
+import { type DisplayFacts, macMenuBarHidden, POP_WIDTH, placeGlance } from "./placement";
 
 // A 16-inch MacBook Pro's built-in display in points: 1728 x 1117, a 38-point menu bar,
 // camera housing 200 points wide, so 764 points of menu bar free on each side.
@@ -40,7 +40,12 @@ describe("where the glance sits (INF plan point 2)", () => {
   it("puts a 120 x 28 island 6 pixels below the top on Windows, on every display", () => {
     const placements = placeGlance([notched, external], "win32");
     expect(placements.get(1)?.bar).toEqual({ x: (1728 - 120) / 2, y: 6, width: 120, height: 28 });
-    expect(placements.get(2)?.bar).toEqual({ x: 1728 + (2560 - 120) / 2, y: 6, width: 120, height: 28 });
+    expect(placements.get(2)?.bar).toEqual({
+      x: 1728 + (2560 - 120) / 2,
+      y: 6,
+      width: 120,
+      height: 28,
+    });
   });
 
   it("keeps the whole window as wide as the pop and centred on the bar, with room below", () => {

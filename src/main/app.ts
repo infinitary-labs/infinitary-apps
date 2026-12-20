@@ -73,8 +73,6 @@ import {
 } from "./besideRun";
 import { callsHere } from "./callsHere";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
-import { GlanceHost, glanceAbsent } from "./notch/host";
-import { noteNoticedCard, noteNotifiedCard } from "./notifiedCard";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
@@ -109,6 +107,8 @@ import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
+import { GlanceHost, glanceAbsent } from "./notch/host";
+import { noteNoticedCard, noteNotifiedCard } from "./notifiedCard";
 import { removeOldCompileCache } from "./oldCompileCache";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, presenceWatch } from "./presence";
@@ -1453,8 +1453,7 @@ export async function startApp(
       glance = new GlanceHost({
         file: join(app.getPath("userData"), "glance.json"),
         absent:
-          glanceAbsent(windowless) ||
-          (hideWindow && settingFrom(process.env, "GLANCE") !== "1"),
+          glanceAbsent(windowless) || (hideWindow && settingFrom(process.env, "GLANCE") !== "1"),
         read: async () => ({
           board: await shell.dispatch("inf:tasks:board", [{ closed: false }]),
           cards: await shell.dispatch("inf:cards:list", []),

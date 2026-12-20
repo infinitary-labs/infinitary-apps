@@ -97,14 +97,14 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
 [dir=rtl] .row em { margin-inline-start: auto; }
 </style></head><body>
 <div id="shape"><div id="counts"><div class="count" id="left"><i></i><span></span></div><div class="count" id="right"><i></i><span></span></div></div>
-<div id="drop"><div id="pop"><div class="t"></div><div class="b"></div><div class="m"></div></div><div id="list"></div></div><div id="line"><u></u></div></div>
+<div id="drop"><div id="pop"><div class="t"></div><div class="b" data-body></div><div class="m"></div></div><div id="list"></div></div><div id="line"><u></u></div></div>
 <script>
 (function () {
   var shape = document.getElementById("shape"), view = null, rest = 0, popTimer = 0, inside = false, opened = false;
   function signal(kind, payload) { console.info("glance:" + kind + (payload === undefined ? "" : ":" + payload)); }
   function text(el, s) { el.textContent = s; }
   function row(into, key, title, extra, action, id) {
-    var r = document.createElement("div"); r.className = "row";
+    var r = document.createElement("div"); r.className = "row"; r.setAttribute("data-row", "");
     var b = document.createElement("b"); text(b, key); r.appendChild(b);
     var s = document.createElement("span"); text(s, title); r.appendChild(s);
     if (extra) { var e = document.createElement("em"); text(e, extra); r.appendChild(e); }

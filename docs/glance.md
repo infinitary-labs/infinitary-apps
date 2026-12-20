@@ -27,11 +27,17 @@ The counts never move or hide while the shape is out.
 
 Rest, open and pop are one black shape that grows and shrinks, and the list and the pop grow downward under the counts.
 
-- **Open on hover.** After the pointer rests on it for 0.3 seconds, or while the card overlay is up, it lists up to 4 waiting cards (what each asks, and its project) and up to 3 working tasks. It closes when the pointer leaves.
-- **A pop for each new card.** It fires on the moments the app already notifies about, with the same words, and takes the place of the system notification on that computer: one line under the counts, about 288 points wide, what the card asks and its title, with a thin countdown line that lasts 6 seconds while the waiting count goes up in place.
+- **Open on hover.**
+  After the pointer rests on it for 0.3 seconds, or while the card overlay is up, it lists up to 4 waiting cards (what each asks, and its project) and up to 3 working tasks.
+  It closes when the pointer leaves.
+- **A pop for each new card.**
+  It fires on the moments the app already notifies about, with the same words, and takes the place of the system notification on that computer: one line under the counts, about 288 points wide, what the card asks and its title, with a thin countdown line that lasts 6 seconds while the waiting count goes up in place.
   It shows only with no Infinitary window in front and the Notifications switch on, on the display under the pointer, and it is held while the pointer rests on it.
-  Pops that arrive meanwhile wait, and the pop says how many (`PopQueue`). It is silent.
-- **Clicks.** A pop or a card row opens the card overlay on that card, whether or not the overlay's key is on (`noteNoticedCard`, then `CardOverlayController.summon`); where the desktop has no overlay it opens the window on that card. A working row opens the window on that task (`inf:tasks:show`).
+  Pops that arrive meanwhile wait, and the pop says how many (`PopQueue`).
+  It is silent.
+- **Clicks.**
+  A pop or a card row opens the card overlay on that card, whether or not the overlay's key is on (`noteNoticedCard`, then `CardOverlayController.summon`); where the desktop has no overlay it opens the window on that card.
+  A working row opens the window on that task (`inf:tasks:show`).
 
 ## Placement
 

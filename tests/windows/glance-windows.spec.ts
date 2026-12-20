@@ -4,18 +4,8 @@ import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { promptInput } from "../e2e/prompt";
 import { type InstalledApp, launchInstalled } from "../installed/installedApp";
-import {
-  OVERLAY_CARD_PROMPT,
-  OVERLAY_CARD_TITLE,
-  overlayCards,
-} from "./overlayCards";
-import {
-  clickAt,
-  EX_STYLE,
-  frontWindow,
-  shownWindows,
-  workAreaAt,
-} from "./overlayDesktop";
+import { OVERLAY_CARD_PROMPT, OVERLAY_CARD_TITLE, overlayCards } from "./overlayCards";
+import { clickAt, EX_STYLE, frontWindow, shownWindows, workAreaAt } from "./overlayDesktop";
 import { removalEntries, screenshot, uninstallerOf } from "./windowsMachine";
 
 /**
@@ -36,8 +26,7 @@ function glanceWindow(appPid: number) {
   return (
     shownWindows([appPid]).find(
       (window) =>
-        (window.exStyle & EX_STYLE.toolWindow) !== 0 &&
-        window.right - window.left === GLANCE_WIDTH,
+        (window.exStyle & EX_STYLE.toolWindow) !== 0 && window.right - window.left === GLANCE_WIDTH,
     ) ?? null
   );
 }
@@ -106,7 +95,9 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       expect(glance.exStyle & EX_STYLE.topmost).toBe(EX_STYLE.topmost);
       expect(glance.exStyle & EX_STYLE.appWindow).toBe(0);
       expect(glance.top).toBe(work.top + GAP);
-      expect(Math.abs((glance.left + glance.right) / 2 - (work.left + work.right) / 2)).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs((glance.left + glance.right) / 2 - (work.left + work.right) / 2),
+      ).toBeLessThanOrEqual(1);
       // It never takes the front: the window in front is still not the app's.
       expect(frontWindow().pid).not.toBe(appPid);
       if (evidence) {

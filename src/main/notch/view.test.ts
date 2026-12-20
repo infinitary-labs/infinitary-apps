@@ -1,5 +1,5 @@
-import type { PhonePushGlance } from "@shared/phonePush";
 import * as m from "@shared/i18n/messages.generated";
+import type { PhonePushGlance } from "@shared/phonePush";
 import { describe, expect, it } from "vitest";
 import { glanceView } from "./view";
 

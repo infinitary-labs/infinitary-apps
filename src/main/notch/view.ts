@@ -1,6 +1,6 @@
-import type { PhonePushGlance } from "@shared/phonePush";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import type { PhonePushGlance } from "@shared/phonePush";
 import type { GlanceView } from "./page";
 import type { Pop } from "./state";
 

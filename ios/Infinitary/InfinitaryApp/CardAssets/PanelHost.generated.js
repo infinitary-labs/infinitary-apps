@@ -28258,6 +28258,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The page at ${site}, under your control · ${off}`;
   }
+  function cardBrowserProgramSignInUnfinished(input2) {
+    const action = input2.action;
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صفحة المتصفح في منتصف تسجيل دخول برنامج على هذا الحاسوب، ولا يستطيع تسجيل دخولك في ‏${site} إكماله. اختر ${action} بدلًا من ذلك.`;
+      case "de":
+        return `Die Seite des Browsers ist mitten in einer Anmeldung für ein Programm auf diesem Computer, die deine Anmeldung bei ${site} nicht abschließen kann. Wähle stattdessen ${action}.`;
+      case "es":
+        return `La página del navegador está a mitad del inicio de sesión de un programa en esta computadora, y tu inicio de sesión en ${site} no puede terminarlo. Elige ${action} en su lugar.`;
+      case "fr":
+        return `La page du navigateur est au milieu de la connexion d’un programme sur cet ordinateur, que votre connexion à ${site} ne peut pas terminer. Choisissez plutôt ${action}.`;
+      case "ja":
+        return `ブラウザーのページは、このコンピューター上のプログラムのサインインの途中です。${site} のサインインではこれを完了できません。代わりに ${action} を選んでください。`;
+      case "ko":
+        return `브라우저 페이지가 이 컴퓨터에 있는 프로그램의 로그인 도중이에요. ${site}의 로그인으로는 이 로그인을 마칠 수 없어요. 대신 ${action}을(를) 선택하세요.`;
+      case "pl":
+        return `Strona przeglądarki jest w trakcie logowania programu na tym komputerze, którego Twoje logowanie w ${site} nie może dokończyć. Wybierz zamiast tego ${action}.`;
+      case "pt-BR":
+        return `A página do navegador está no meio do login de um programa neste computador, que o seu login em ${site} não consegue concluir. Escolha ${action} no lugar.`;
+      case "ru":
+        return `Страница браузера находится посреди входа программы на этом компьютере, и ваш вход на ${site} не может его завершить. Выберите вместо этого ${action}.`;
+      case "vi":
+        return `Trang của trình duyệt đang ở giữa bước đăng nhập của một chương trình trên máy tính này, và đăng nhập của bạn tại ${site} không thể hoàn tất bước đó. Hãy chọn ${action}.`;
+      case "zh-Hans":
+        return `浏览器页面正处于这台电脑上某个程序的登录过程中，你在 ${site} 的登录无法完成它。请改选 ${action}。`;
+      case "zh-Hant":
+        return `瀏覽器頁面正處於這台電腦上某個程式的登入過程中，你在 ${site} 的登入無法完成它。請改選 ${action}。`;
+      case "en-XA":
+        return `[Îţš þáĝé îš þáŕţŵáý ţĥŕöûĝĥ á šîĝñ-îñ ƒöŕ á þŕöĝŕáɱ öñ ţĥîš çöɱþûţéŕ, ŵĥîçĥ ýöûŕ šîĝñ-îñ áţ ${site} çáññöţ ƒîñîšĥ. Çĥööšé ${action} îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its page is partway through a sign-in for a program on this computer, which your sign-in at ‬${site}‮ cannot finish. Choose ‬${action}‮ instead.‬`;
+    }
+    return `Its page is partway through a sign-in for a program on this computer, which your sign-in at ${site} cannot finish. Choose ${action} instead.`;
+  }
   function cardBrowserQuitLead() {
     switch (currentLanguage()) {
       case "ar":
@@ -258926,6 +258961,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserPageWatching,
     cardBrowserPageYours,
     cardBrowserPageYoursOff,
+    cardBrowserProgramSignInUnfinished,
     cardBrowserQuitLead,
     cardBrowserRecord,
     cardBrowserReload,
@@ -265906,6 +265942,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserPageWatching": ["site"],
     "cardBrowserPageYours": ["site"],
     "cardBrowserPageYoursOff": ["off", "site"],
+    "cardBrowserProgramSignInUnfinished": ["action", "site"],
     "cardBrowserQuitLead": [],
     "cardBrowserRecord": [],
     "cardBrowserReload": [],

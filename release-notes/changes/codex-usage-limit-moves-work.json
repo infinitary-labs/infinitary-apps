@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "codex-usage-limit-moves-work",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Work on a Codex account that hit its usage limit moves to one with room",
+      "body": "When a Codex account reaches its usage limit, Infinitary now treats it as a spent allowance held until the reset, instead of retrying every few minutes as if the provider were down. Crew work on it moves by itself to another Codex account your project may use, as it does for Claude, and waits for the reset when none has room.",
+      "noPicture": "The change is how a failed turn is read and where its work goes; no view looks different.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

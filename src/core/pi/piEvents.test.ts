@@ -163,6 +163,35 @@ describe("fmEventsFromPiEvent", () => {
     expect(translate(refused)[0]).toMatchObject({ cutOff: { class: "no_headroom" } });
   });
 
+  // Upstream issue 448: a Codex account at its usage limit retried as an
+  // outage for hours; it is the same typed spent allowance as xAI's 402.
+  it("types a Codex usage limit as a spent allowance with no reset, and no other provider's", () => {
+    const limited = {
+      type: "turn_end",
+      message: {
+        role: "assistant",
+        stopReason: "error",
+        errorMessage: "Codex error: The usage limit has been reached",
+      },
+    };
+    expect(fmEventsFromPiEvent(limited, "t1", "openai-codex")[0]).toEqual({
+      type: "turn_failed",
+      taskId: "t1",
+      error: "Codex error: The usage limit has been reached",
+      cutOff: { class: "no_headroom" },
+    });
+    expect(fmEventsFromPiEvent(limited, "t1", "openrouter")[0]).not.toHaveProperty("cutOff");
+    const overloaded = {
+      type: "turn_end",
+      message: {
+        role: "assistant",
+        stopReason: "error",
+        errorMessage: "Codex error: The server is overloaded",
+      },
+    };
+    expect(fmEventsFromPiEvent(overloaded, "t1", "openai-codex")[0]).not.toHaveProperty("cutOff");
+  });
+
   // Issue #703: the Codex client's connection refused a 145-million-character
   // request in these words, and the outage retry sent it again and again.
   it("marks a request too big for the provider's connection as the context limit", () => {

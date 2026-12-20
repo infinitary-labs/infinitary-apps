@@ -1,6 +1,6 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { Said } from "@shared/i18n/said";
-import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import { wordedPlace } from "@shared/signIns";
 import type { AccountSelectors } from "../computers/accountChoice";
 import type { Computer, SignInsNow } from "../computers/computers";
@@ -36,19 +36,26 @@ function cardAccountsAt(computers: ClaudeComputers, computer: string | null) {
     .map((account) => ({ ...account, id: accountKeyOn(computer, account.id) }));
 }
 
-function claudeAccountsAt(computers: ClaudeComputers, computer: string | null) {
-  return (
-    cardAccountsAt(computers, computer)?.filter(
-      (account) => account.providerId === CLAUDE_PROVIDER_ID,
-    ) ?? null
-  );
+/**
+ * The providers whose work moves by itself once a spent allowance cut its
+ * account off: Claude, and Codex, whose usage limit is the same typed
+ * cut-off. The switch cards stay Claude's and the one-active providers'.
+ */
+const RUN_OUT_PROVIDERS: ReadonlySet<string> = new Set([CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID]);
+
+function runOutAccountsAt(computers: ClaudeComputers, computer: string | null) {
+  const now = computers.at(computer).signIns.now();
+  if (!now) return null;
+  return now.accounts
+    .filter((account) => RUN_OUT_PROVIDERS.has(account.providerId))
+    .map((account) => ({ ...account, id: accountKeyOn(computer, account.id) }));
 }
 
 /**
- * The Claude account a task moves to by itself, by `accountKeyOn`, or
+ * The account a task moves to by itself, by `accountKeyOn`, or
  * undefined while it stays: only off an account a spent allowance cut off,
- * only for a task served a Claude model, and only to another Claude
- * account of the same computer that the one run-out rule picks there
+ * only for a task served a Claude or Codex model, and only to another
+ * account of that provider on the same computer that the one run-out rule picks there
  * (`AccountSelector.runOutTarget` on that computer's selector): one whose
  * Use on allows the task's project, with the most room, serving its model.
  * The run-out moves and the first mate's cut-off wake read this one rule,
@@ -61,13 +68,13 @@ export function claudeRunOutTarget(deps: {
 }): (taskId: string, fromKey: string) => string | undefined {
   return (taskId, fromKey) => {
     const { deviceId: computer, accountId } = accountOnKey(fromKey);
-    const account = claudeAccountsAt(deps.computers(), computer)?.find((row) => row.id === fromKey);
+    const account = runOutAccountsAt(deps.computers(), computer)?.find((row) => row.id === fromKey);
     if (!account?.spent) return undefined;
     const model = deps.servedModel(taskId);
-    if (model?.provider !== CLAUDE_PROVIDER_ID) return undefined;
+    if (!model || model.provider !== account.providerId) return undefined;
     const selector = deps.selectors().at(computer);
     const to = selector.runOutTarget(
-      CLAUDE_PROVIDER_ID,
+      account.providerId,
       accountId,
       model.id,
       selector.projectOf(taskId),
@@ -157,7 +164,7 @@ export function startClaudeAccountCards(deps: {
   const target = claudeRunOutTarget({ ...deps, computers });
   const kept = new Map<string | null, ClaudeAccountsAt>();
   const open = (computer: string | null): ClaudeAccountsAt => {
-    const claudeAccounts = () => claudeAccountsAt(computers(), computer) ?? [];
+    const runOutAccounts = () => runOutAccountsAt(computers(), computer) ?? [];
     const cardAccounts = () => cardAccountsAt(computers(), computer) ?? [];
     const account = (key: string) => cardAccounts().find((row) => row.id === key);
     const startedOn = (key: string) =>
@@ -167,8 +174,8 @@ export function startClaudeAccountCards(deps: {
           (record) => (record.deviceId ?? null) === computer && deps.boundAccount(record) === key,
         );
     const moves = new ClaudeRunoutMoves({
-      accounts: claudeAccounts,
-      spent: (key) => account(key)?.spent === true,
+      accounts: runOutAccounts,
+      spent: (key) => runOutAccounts().find((row) => row.id === key)?.spent === true,
       tasksOn: startedOn,
       target,
       move: deps.switchAccount,

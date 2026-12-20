@@ -61,9 +61,15 @@ function onThisComputer(url: string | null): boolean {
   return parsed !== null && isWebAddress(parsed.href) && isLoopbackHost(parsed.hostname);
 }
 
-/** The return address a request names (`redirect_uri`), when that is a web page on this computer. */
+/**
+ * The return address an OAuth authorization request names (`redirect_uri`,
+ * beside the `response_type` and `client_id` every such request carries,
+ * RFC 6749 §4.1.1), when that is a web page on this computer.
+ */
 function returnHere(address: string): URL | undefined {
-  const back = URL.parse(URL.parse(address)?.searchParams.get("redirect_uri") ?? "");
+  const asks = URL.parse(address)?.searchParams;
+  if (!asks?.has("response_type") || !asks.has("client_id")) return undefined;
+  const back = URL.parse(asks.get("redirect_uri") ?? "");
   return back && onThisComputer(back.href) ? back : undefined;
 }
 
@@ -71,13 +77,14 @@ function returnHere(address: string): URL | undefined {
  * Where a sign-in for a program on this computer, partway through on the
  * browser's page, starts again in the kept profile (docs/task-browser.md,
  * "Signed-in sites"): where the crewmate's own open of the page began, when
- * one of that open's own requests, its first or a redirect, named a return
- * address on this computer (`redirect_uri`) that none of its later requests
- * reached, and the page still shows where the open landed. What its
- * redirects set, such as the provider's pending request, stays in the
- * context the page leaves. Nothing once the page has moved, loaded again or
- * failed a load (`PageEntry.redirected`), or for any other open, so an
- * ordinary redirect reopens at the page's own address.
+ * one of that open's own requests, its first or a redirect, was an OAuth
+ * authorization request naming a return address on this computer
+ * (`redirect_uri`) that none of its later requests reached, and the page
+ * still shows where the open landed. What its redirects set, such as the
+ * provider's pending request, stays in the context the page leaves. Nothing
+ * once the page has moved, loaded again or failed a load
+ * (`PageEntry.redirected`), or for any other open, so an ordinary redirect
+ * reopens at the page's own address.
  */
 function programSignInStart(browser: Browser): string | undefined {
   const entry = browser.current;
@@ -87,8 +94,12 @@ function programSignInStart(browser: Browser): string | undefined {
   for (const [at, address] of asked.entries()) {
     const back = returnHere(address);
     if (!back) continue;
-    // A later request that reached the program's return address finished its sign-in.
-    const answered = asked.slice(at + 1).some((later) => URL.parse(later)?.origin === back.origin);
+    // A later request to the program's return address itself, whatever its answer's
+    // query, finished its sign-in; another page of the program's server did not.
+    const answered = asked.slice(at + 1).some((later) => {
+      const reached = URL.parse(later);
+      return reached?.origin === back.origin && reached.pathname === back.pathname;
+    });
     return answered ? undefined : redirected.from;
   }
   return undefined;

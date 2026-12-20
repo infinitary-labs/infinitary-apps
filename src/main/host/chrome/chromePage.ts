@@ -240,6 +240,10 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   let lastNav = "";
   let loading = false;
   let lastStatus: number | undefined;
+  // The top-level addresses this page asked for since its last load began
+  // (`HostLoadOutcome.asked`): the browser's guard is shared by its pages,
+  // this target's own requests are this page's alone.
+  let asked: string[] = [];
   // The last document request's method, and whether the page answers a sent form.
   let documentMethod = "GET";
   let formAnswer = false;
@@ -538,7 +542,10 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
         const request = params.request as { url: string };
         const id = String(params.requestId);
         requestUrls.set(id, request.url);
-        if (params.type === "Document" && params.frameId === targetId) documents.add(id);
+        if (params.type === "Document" && params.frameId === targetId) {
+          documents.add(id);
+          asked.push(request.url);
+        }
       } else if (method === "Network.responseReceived") {
         const id = String(params.requestId);
         if (documents.has(id)) {
@@ -713,6 +720,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     title: () => title,
     load: async (next) => {
       lastStatus = undefined;
+      asked = [];
       const done = nextLoad();
       let answer: { errorText?: string; loaderId?: string };
       try {
@@ -732,7 +740,11 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       if (!answer.loaderId) stopped();
       const outcome = await done;
       if (!outcome.ok) return outcome;
-      return lastStatus === undefined ? { ok: true } : { ok: true, status: lastStatus };
+      return {
+        ok: true,
+        asked: [...asked],
+        ...(lastStatus === undefined ? {} : { status: lastStatus }),
+      };
     },
     history: async (direction) => {
       const { currentIndex, entries } = await send<{

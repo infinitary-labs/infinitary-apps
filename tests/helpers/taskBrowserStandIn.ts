@@ -246,16 +246,18 @@ export class FakePage implements HostBrowserPage {
     if (this.pendingLoad) return this.pendingLoad;
     // Each redirect is a request of its own, which the core allows or refuses as it leaves.
     let at = url;
+    const asked: string[] = [];
     for (;;) {
       if (!this.opened.allow({ url: at, topLevel: true }))
         return { ok: false, code: "ERR_BLOCKED_BY_CLIENT" };
+      asked.push(at);
       const next = this.servers?.(at, this.cookies);
       if (next === undefined) break;
       at = next;
     }
     this.current = at;
     this.opened.onNavigated(at);
-    return this.loadOutcome;
+    return this.loadOutcome.ok ? { asked, ...this.loadOutcome } : this.loadOutcome;
   };
   history = async (direction: "back" | "forward"): Promise<HostLoadOutcome> => {
     this.effects.push(`history ${direction}`);

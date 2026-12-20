@@ -731,6 +731,16 @@ async function drivePage(
   await givePagePrompt(shared.sendTo);
 
   let lastStatus: number | undefined;
+  // The top-level addresses this page asked for since its last load began
+  // (`HostLoadOutcome.asked`): the browser's guard is shared by its pages,
+  // these events are this page's alone.
+  let asked: string[] = [];
+  contents.on("did-start-navigation", (details) => {
+    if (details.isMainFrame && !details.isSameDocument) asked.push(details.url);
+  });
+  contents.on("did-redirect-navigation", (details) => {
+    if (details.isMainFrame) asked.push(details.url);
+  });
   const watchAgain = (): void => {
     if (state.watcher) screencast(send, state);
   };
@@ -778,9 +788,14 @@ async function drivePage(
     title: () => (contents.isDestroyed() ? "" : contents.getTitle()),
     load: async (url) => {
       lastStatus = undefined;
+      asked = [];
       try {
         await contents.loadURL(url);
-        return lastStatus === undefined ? { ok: true } : { ok: true, status: lastStatus };
+        return {
+          ok: true,
+          asked: [...asked],
+          ...(lastStatus === undefined ? {} : { status: lastStatus }),
+        };
       } catch (error) {
         return { ok: false, code: codeOf(error) };
       }

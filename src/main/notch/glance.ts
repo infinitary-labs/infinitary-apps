@@ -184,7 +184,7 @@ export class NotchGlance {
     else win.setIgnoreMouseEvents(true, { forward: true });
     const panel: Panel = { placement, win, pops: new PopQueue(), ready: false, shown: false };
     this.panels.set(id, panel);
-    win.webContents.on("page-title-updated", (_event, title) => this.heard(id, title));
+    win.webContents.on("console-message", (event) => this.heard(id, event.message));
     win.once("closed", () => {
       if (this.panels.get(id) === panel) this.panels.delete(id);
     });
@@ -227,9 +227,9 @@ export class NotchGlance {
       });
   }
 
-  private heard(id: number, title: string): void {
+  private heard(id: number, line: string): void {
     const panel = this.panels.get(id);
-    const signal = readSignal(title);
+    const signal = readSignal(line);
     if (!panel || !signal || panel.win.isDestroyed()) return;
     const windows = this.env.platform === "win32";
     if (signal.kind === "enter" && !windows) panel.win.setIgnoreMouseEvents(false);

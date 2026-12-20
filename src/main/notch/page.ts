@@ -18,7 +18,7 @@ export type GlanceView = {
   held: boolean;
 };
 
-/** What the page tells the main process, as the window's title. */
+/** What the page tells the main process: one console line each, which arrive whole and in order. */
 export type PageSignal =
   | { kind: "enter" }
   | { kind: "leave" }
@@ -29,10 +29,9 @@ export type PageSignal =
 
 const PREFIX = "glance:";
 
-export function readSignal(title: string): PageSignal | undefined {
-  if (!title.startsWith(PREFIX)) return undefined;
-  const [, kind = "", rest = ""] = /^glance:([a-z-]+)(?::(.*))?$/s.exec(title) ?? [];
-  const payload = rest.replace(/#\d+$/, "");
+export function readSignal(line: string): PageSignal | undefined {
+  if (!line.startsWith(PREFIX)) return undefined;
+  const [, kind = "", payload = ""] = /^glance:([a-z-]+)(?::(.*))?$/s.exec(line) ?? [];
   if (kind === "enter" || kind === "leave" || kind === "pop-done") return { kind };
   if (kind === "card" || kind === "task") return payload ? { kind, id: payload } : undefined;
   if (kind === "shape") {
@@ -101,8 +100,8 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
 <div id="drop"><div id="pop"><div class="t"></div><div class="b"></div><div class="m"></div></div><div id="list"></div></div><div id="line"><u></u></div></div>
 <script>
 (function () {
-  var shape = document.getElementById("shape"), seq = 0, view = null, rest = 0, popTimer = 0, inside = false, opened = false;
-  function signal(kind, payload) { document.title = "glance:" + kind + (payload === undefined ? "" : ":" + payload) + "#" + (++seq); }
+  var shape = document.getElementById("shape"), view = null, rest = 0, popTimer = 0, inside = false, opened = false;
+  function signal(kind, payload) { console.info("glance:" + kind + (payload === undefined ? "" : ":" + payload)); }
   function text(el, s) { el.textContent = s; }
   function row(into, key, title, extra, action, id) {
     var r = document.createElement("div"); r.className = "row";

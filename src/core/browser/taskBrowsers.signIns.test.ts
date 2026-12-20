@@ -307,7 +307,10 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
   /** The captain signed in at the provider for an earlier task and kept it, asked each time. */
   async function providerKept(reached: string[]) {
     const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
-    const h = { ...harness({ signIns, now: () => 1_000, servers: programServers(reached) }), signIns };
+    const h = {
+      ...harness({ signIns, now: () => 1_000, servers: programServers(reached) }),
+      signIns,
+    };
     await h.browsers.forTask("t0").navigate({ url: "https://auth.openai.com/log-in" });
     const handle = { session: h.browsers.session, generation: 1 };
     await h.browsers.requestHelp("t0", { ...request, site: "auth.openai.com" });
@@ -413,7 +416,11 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
     const elsewhere = "https://login.example/log-in";
     const STARTS = {
       none: { url: elsewhere, lands: elsewhere, program: false },
-      "same-site": { url: "https://login.example/start?next=log-in", lands: elsewhere, program: false },
+      "same-site": {
+        url: "https://login.example/start?next=log-in",
+        lands: elsewhere,
+        program: false,
+      },
       unrelated: { url: "https://links.example/r?to=log-in", lands: elsewhere, program: false },
       "website-sign-in": {
         url: "https://login.example/authorize?client_id=app&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&state=s1",
@@ -484,7 +491,10 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
           const address = own.current;
           const handle = { session: h.browsers.session, generation: 1 };
           const { signIn: _signIn, ...plain } = request;
-          const asked = { ...(path === "take-control" ? request : plain), site: siteOfUrl(address) };
+          const asked = {
+            ...(path === "take-control" ? request : plain),
+            site: siteOfUrl(address),
+          };
           expect(await h.browsers.requestHelp(taskId, asked), label).toEqual({ ok: true, handle });
 
           // Worked out from the rule alone: a program's sign-in the page still shows starts again;
@@ -497,7 +507,9 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
           if (path === "take-control") {
             expect(await h.browsers.takeControl(taskId, handle), label).toEqual({ ok: true });
           } else {
-            expect(h.browsers.fact(taskId)?.offer !== undefined, `${label}: offered`).toBe(!blocked);
+            const fact = h.browsers.fact(taskId);
+            const offered = fact !== undefined && "offer" in fact && fact.offer !== undefined;
+            expect(offered, `${label}: offered`).toBe(!blocked);
             expect((await h.browsers.grantSavedSignIn(taskId, handle)).ok, label).toBe(!blocked);
           }
           if (blocked) {

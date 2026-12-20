@@ -510,7 +510,7 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
     // An open whose address is where it lands answers with the page itself.
     const servers: Servers = (url) => {
       for (const start of Object.values(STARTS)) {
-        const chain = [start.url, ...start.via, start.lands];
+        const chain: readonly string[] = [start.url, ...start.via, start.lands];
         const next = chain[chain.indexOf(url) + 1];
         if (chain.includes(url) && next !== undefined && next !== url) return next;
       }

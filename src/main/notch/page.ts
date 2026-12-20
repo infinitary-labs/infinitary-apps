@@ -69,7 +69,7 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
   background: #000; border-radius: ${platform === "win32" ? "14px" : "0 0 12px 12px"};
   overflow: hidden; transition: left .18s ease, width .18s ease, height .18s ease; }
 #shape.wide { left: 0; width: var(--win); }
-#shape.pop { height: calc(var(--bar) + 44px); }
+#shape.pop { height: calc(var(--bar) + 54px); }
 #shape.open { height: calc(var(--bar) + var(--list, 0px)); }
 #counts { position: absolute; top: 0; height: var(--bar); left: 0; width: ${bar.width}px; transition: left .18s ease; display: flex; align-items: center; justify-content: space-between; padding: 0 ${notch ? 0 : 14}px; }
 #shape.wide #counts { left: ${bar.x}px; }
@@ -113,7 +113,7 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
   }
   function report() {
     var r = shape.getBoundingClientRect();
-    var h = shape.classList.contains("open") ? parseFloat(getComputedStyle(shape).getPropertyValue("--bar")) + (view ? listHeight() : 0) : shape.classList.contains("pop") ? parseFloat(getComputedStyle(shape).getPropertyValue("--bar")) + 44 : r.height;
+    var h = shape.classList.contains("open") ? parseFloat(getComputedStyle(shape).getPropertyValue("--bar")) + (view ? listHeight() : 0) : shape.classList.contains("pop") ? parseFloat(getComputedStyle(shape).getPropertyValue("--bar")) + 54 : r.height;
     var w = shape.classList.contains("wide") ? document.documentElement.clientWidth : r.width;
     var x = shape.classList.contains("wide") ? 0 : r.left;
     signal("shape", JSON.stringify([{ x: Math.round(x), y: 0, width: Math.round(w), height: Math.round(h) }]));

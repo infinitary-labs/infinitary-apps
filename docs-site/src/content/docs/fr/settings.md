@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "0ca1876c8d30af0c"
+    "7b14624cc30a74e0"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -64,6 +64,9 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Afficher dans le Dock**, sur un Mac, masque l’icône du Dock quand il est désactivé, tandis que la fenêtre reste.
 - **M’avertir quand mon second a besoin de moi** envoie une notification discrète pour les décisions et les rapports pendant que la fenêtre est à l’arrière-plan.
   Il ne concerne que vos ordinateurs : les téléphones et les tablettes suivent leurs propres réglages de notifications.
+- **Afficher ce qui m’attend en haut de l’écran**, sur un Mac et sous Windows, affiche deux compteurs en haut au centre de chaque écran : l’équipage au travail et les cartes qui vous attendent.
+  Laissez le pointeur dessus pour voir une liste, cliquez sur une ligne pour l’ouvrir, et une nouvelle carte s’y affiche six secondes à la place d’une notification du système.
+  Il est désactivé au départ et propre à chaque ordinateur.
 - **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur les modèles Claude, Pi et Antigravity sans distinction.
   Il est désactivé au départ ; une fois activé, il liste chaque hook de vos réglages utilisateur Claude Code, des réglages `.claude` de vos projets et ceux que vous y ajoutez, avec sa commande exacte et les fichiers qu’il exécute.
   Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel ou faire échouer son résultat.

@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "0ca1876c8d30af0c"
+    "7b14624cc30a74e0"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -64,6 +64,9 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 - **Im Dock anzeigen** blendet auf einem Mac das Dock-Symbol aus, wenn es aus ist, während das Fenster bleibt.
 - **Benachrichtigen, wenn mein erster Offizier mich braucht** sendet eine leise Benachrichtigung bei Entscheidungen und Berichten, solange das Fenster im Hintergrund ist.
   Er gilt nur für deine Computer: Telefone und Tablets folgen ihren eigenen Mitteilungseinstellungen.
+- **Zeigen, was mich braucht, am oberen Bildschirmrand** zeigt auf einem Mac und unter Windows zwei Zahlen oben in der Mitte jedes Bildschirms: arbeitende Crew und auf dich wartende Karten.
+  Lass den Zeiger darauf ruhen für eine Liste, klicke eine Zeile zum Öffnen, und eine neue Karte erscheint dort sechs Sekunden lang statt als Systembenachrichtigung.
+  Es ist zunächst aus und gilt für jeden Computer einzeln.
 - **Hooks** führt deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, auf Claude-, Pi- und Antigravity-Modellen gleichermaßen.
   Anfangs ist es aus; eingeschaltet listet es jeden Hook aus deinen Claude-Code-Benutzereinstellungen, den `.claude`-Einstellungen deiner Projekte und denen, die du dort hinzufügst, mit seinem genauen Befehl und den Dateien, die er ausführt.
   Keiner läuft, bevor du sein **Einschalten** drückst, und ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten.

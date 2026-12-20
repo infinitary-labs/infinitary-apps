@@ -1,0 +1,120 @@
+import { mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { expect, test } from "@playwright/test";
+import * as m from "../../src/shared/i18n/messages.generated";
+import { promptInput } from "../e2e/prompt";
+import { type InstalledApp, launchInstalled } from "../installed/installedApp";
+import {
+  OVERLAY_CARD_PROMPT,
+  OVERLAY_CARD_TITLE,
+  overlayCards,
+} from "./overlayCards";
+import {
+  clickAt,
+  EX_STYLE,
+  frontWindow,
+  shownWindows,
+  workAreaAt,
+} from "./overlayDesktop";
+import { removalEntries, screenshot, uninstallerOf } from "./windowsMachine";
+
+/**
+ * The glance on Windows 11 (docs/glance.md; the maintainer's plan for the Notch,
+ * points 1, 2, 7 and 9): the installed app, its switch turned on in Settings,
+ * General, as a person turns it on, and a waiting decision from the stand-in
+ * first mate. With the app's own window put away, what Windows says of the
+ * glance's window - a tool window with no taskbar button, topmost, a 288 point
+ * strip 6 pixels below the top centre - is read through user32.
+ */
+
+const evidence = process.env.INFINITARY_INSTALLED_EVIDENCE;
+const GLANCE_WIDTH = 288;
+const GAP = 6;
+
+/** The glance's window among the app's windows: the tool window that sits at the top, not the card overlay's. */
+function glanceWindow(appPid: number) {
+  return (
+    shownWindows([appPid]).find(
+      (window) =>
+        (window.exStyle & EX_STYLE.toolWindow) !== 0 &&
+        window.right - window.left === GLANCE_WIDTH,
+    ) ?? null
+  );
+}
+
+test("on Windows the glance is off until General's switch turns it on, then sits at the top centre as a topmost tool window and shows the waiting card", async () => {
+  test.setTimeout(20 * 60_000);
+  const [entry] = removalEntries();
+  if (!entry) throw new Error("The app is not installed");
+  process.env.INFINITARY_INSTALLED_APP = join(dirname(uninstallerOf(entry)), "Infinitary.exe");
+
+  const app: InstalledApp = await launchInstalled({ scenarios: [overlayCards] });
+  const appPid = app.process.pid ?? 0;
+  try {
+    const { page } = app;
+    expect((await page.evaluate(() => window.infinitary.app.healthcheck())).platform).toBe("win32");
+    const row = page.locator('[data-setting="glance"]');
+    const toggle = row.getByRole("switch", { name: m.settingsGeneralGlance(), exact: true });
+
+    await test.step("Settings → General shows the row off, and no glance window exists", async () => {
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("tab", { name: "General", exact: true }).click();
+      await expect(row).toBeVisible();
+      await expect(toggle).toHaveAttribute("aria-checked", "false");
+      expect(glanceWindow(appPid)).toBe(null);
+    });
+
+    await test.step("the first mate puts up a decision that waits, and turning the switch on shows the glance", async () => {
+      await page.keyboard.press("Escape");
+      const input = promptInput(page);
+      await input.click();
+      await input.fill(OVERLAY_CARD_PROMPT);
+      await input.press("Enter");
+      await expect
+        .poll(
+          async () =>
+            (await page.evaluate(() => window.infinitary.cards.list())).some(
+              (card) => card.title === OVERLAY_CARD_TITLE,
+            ),
+          { timeout: 120_000 },
+        )
+        .toBe(true);
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("tab", { name: "General", exact: true }).click();
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-checked", "true");
+    });
+
+    await test.step("with the app's window put away, the glance is a topmost tool window 6 pixels below the top centre", async () => {
+      const own = shownWindows([appPid]).find(
+        (window) => (window.exStyle & EX_STYLE.toolWindow) === 0,
+      );
+      if (!own) throw new Error("The app shows no window");
+      const minimize = page.getByRole("button", { name: m.shellTopBarMinimize(), exact: true });
+      const box = await minimize.boundingBox();
+      if (!box) throw new Error("The minimise button is not on the page");
+      const scale = await page.evaluate(() => window.devicePixelRatio);
+      clickAt(
+        Math.round(own.left + (box.x + box.width / 2) * scale),
+        Math.round(own.top + (box.y + box.height / 2) * scale),
+      );
+      await expect.poll(() => frontWindow().pid, { timeout: 15_000 }).not.toBe(appPid);
+      await expect.poll(() => glanceWindow(appPid) !== null, { timeout: 30_000 }).toBe(true);
+      const glance = glanceWindow(appPid);
+      if (!glance) throw new Error("The glance shows no window");
+      const work = workAreaAt(glance.left + 1, glance.top + 1);
+      expect(glance.exStyle & EX_STYLE.topmost).toBe(EX_STYLE.topmost);
+      expect(glance.exStyle & EX_STYLE.appWindow).toBe(0);
+      expect(glance.top).toBe(work.top + GAP);
+      expect(Math.abs((glance.left + glance.right) / 2 - (work.left + work.right) / 2)).toBeLessThanOrEqual(1);
+      // It never takes the front: the window in front is still not the app's.
+      expect(frontWindow().pid).not.toBe(appPid);
+      if (evidence) {
+        mkdirSync(evidence, { recursive: true });
+        screenshot(join(evidence, "glance-windows.png"));
+      }
+    });
+  } finally {
+    await app.close();
+  }
+});

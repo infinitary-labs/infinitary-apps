@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "0ca1876c8d30af0c"
+    "7b14624cc30a74e0"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -64,6 +64,9 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 - **Mostrar no Dock**, no Mac, esconde o ícone do Dock quando está desligado, e a janela continua.
 - **Avisar quando meu imediato precisar de mim** manda um aviso discreto para decisões e relatórios enquanto a janela está em segundo plano.
   Vale só para seus computadores: celulares e tablets seguem os próprios ajustes de notificação.
+- **Mostrar o que precisa de mim no alto da tela**, no Mac e no Windows, mostra dois contadores no centro superior de cada tela: a tripulação trabalhando e os cartões esperando por você.
+  Deixe o ponteiro sobre eles para ver uma lista, clique numa linha para abri-la, e um cartão novo aparece ali por seis segundos em vez de um aviso do sistema.
+  Começa desligado e fica salvo em cada computador.
 - **Hooks** executa seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, da mesma forma em modelos Claude, Pi e Antigravity.
   Ele começa desativado; ativado, lista cada hook das suas configurações de usuário do Claude Code, das configurações `.claude` dos seus projetos e os que você adiciona ali, com o comando exato e os arquivos que ele executa.
   Nenhum é executado até você pressionar o **Ativar** dele, e um hook pode parar uma chamada ou marcar o resultado dela como falha.

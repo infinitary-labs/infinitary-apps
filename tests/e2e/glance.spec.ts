@@ -9,6 +9,7 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { say } from "./claudeSeat";
 import { launchApp } from "./launch";
+import { heroShotShowing } from "./pictures";
 import { ANSWER_PROMPT_MARKER } from "./mockProvider";
 
 /**
@@ -129,6 +130,27 @@ test("a new card's words show as the glance's pop, no system notification is pos
     await expect(glance.locator("#right")).toHaveText("1");
     await expect(glance.locator("#pop .b")).not.toBeEmpty();
     await expect(glance.locator("#line")).toBeVisible();
+    // Only when asked: the release note's picture pair, the pop drawn over a stand-in desktop.
+    const pictures = process.env.INFINITARY_GLANCE_PICTURES;
+    if (pictures) {
+      await heroShotShowing(
+        glance,
+        { region: glance.locator("#shape"), name: "glance-at-the-top-of-the-screen", dir: pictures },
+        async (theme) => {
+          await glance.evaluate((color) => {
+            // Held still: the shape has finished growing, with no move left in the picture.
+            if (!document.getElementById("still")) {
+              const style = document.createElement("style");
+              style.id = "still";
+              style.textContent =
+                "*, *::before, *::after { transition: none !important; animation: none !important; }";
+              document.head.append(style);
+            }
+            document.body.style.background = color;
+          }, theme === "light" ? "#dfe6ee" : theme === "dark" ? "#1c2430" : "transparent");
+        },
+      );
+    }
     // The words went to the pop, not to the system's notifications.
     expect(await posted(app)).toBe(0);
     // A click on it asks for the card overlay: its panel is a window of the app besides the glance and the hidden window.

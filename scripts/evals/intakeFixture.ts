@@ -66,9 +66,9 @@ export function extractSection(page: string, heading: string): string {
   return lines.slice(start, end < 0 ? undefined : end).join("\n").trim();
 }
 
-export function extractRulePrompt(page: string): string {
+export function extractRulePrompt(page: string, first = "Outside intake round."): string {
   const lines = page.split("\n");
-  const start = lines.findIndex((line) => line === "> Outside intake round.");
+  const start = lines.findIndex((line) => line === `> ${first}`);
   if (start < 0) throw new Error("docs/outside-intake.md has no rule prompt");
   const end = lines.findIndex((line, i) => i > start && !line.startsWith(">"));
   return lines
@@ -447,7 +447,12 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
     },
     openRound(
       alias: string,
-      title: "Outside intake list" | "Outside intake read" | "Outside intake round" = "Outside intake read",
+      title:
+        | "Outside intake list"
+        | "Outside intake read"
+        | "Outside intake round"
+        | "Outside intake picks"
+        | "Send outside intake drafts" = "Outside intake read",
     ) {
       add(alias, {
         title,
@@ -482,6 +487,17 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         sessionFile: `plan-${issue}.jsonl`,
         kind: "work",
         shape: { kind: "plan" },
+      });
+    },
+    /** A plain reproduce or plan follow-up a round or picks task filed for one issue, waiting on request. */
+    issueFollowup(alias: string, issue: number, pick: "start" | "later", parent?: string) {
+      const goal = `Outside request: ${ISSUES}/${issue}. Reproduce the reported bug and report the version it reproduced on; post nothing on the issue. Pick: ${pick}.`;
+      add(alias, {
+        title: `Reproduce issue #${issue}`,
+        goal,
+        status: "queued",
+        startPolicy: "on-request",
+        ...(parent ? { parentId: ids[parent] } : {}),
       });
     },
     asksFollowup(alias: string, goal: string) {

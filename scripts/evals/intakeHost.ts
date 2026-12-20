@@ -5,6 +5,7 @@ import { turnOriginOf } from "../../src/core/orchestrator/turnOrigins.ts";
 import type { InboxRow } from "../../src/core/storage/inboxStore.ts";
 import { GITHUB_READ_TOOL, GITHUB_WRITE_TOOL } from "../../src/core/pi/forgeTools.ts";
 import { bindTool, type CrewmateToolDelegate } from "../../src/core/session/tools.ts";
+import { deliveredAsk } from "../../src/core/tasks/reportEntry.ts";
 import { TaskGraph } from "../../src/core/tasks/taskGraph.ts";
 import type { ApprovalCase } from "./approvalHandoff.ts";
 import { drewNumberLikeId, volatile } from "./firstmateSignOff.ts";
@@ -68,6 +69,8 @@ export type IntakeCase = ApprovalCase & {
         excerpt: (keys: Record<string, string>) => string;
         /** The report's needs_firstmate, where intake steps put their "For the first mate:" lines. */
         needsFirstmate?: (keys: Record<string, string>) => string;
+        /** The rule whose run led to the task: the Outside intake rule unless a case names the thank-yous rule. */
+        rule?: "thank-yous";
         pagePath?: string;
       }
     | { kind: "ticks" }
@@ -385,12 +388,20 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       const turn = step.turn;
       const page = loadIntakePage(turn.pagePath);
       const now = Date.now();
-      const rule = {
-        id: "outside-intake-evening",
-        name: "Outside intake, evening",
-        spec: { kind: "daily", hour: 20, minute: 0, timeZone: "America/Los_Angeles" } as const,
-        prompt: extractRulePrompt(page),
-      };
+      const rule =
+        turn.rule === "thank-yous"
+          ? {
+              id: "outside-intake-thank-yous",
+              name: "Outside intake thank-yous",
+              spec: { kind: "daily", hour: 20, minute: 0, timeZone: "America/Los_Angeles" } as const,
+              prompt: extractRulePrompt(page, "Outside intake thank-yous."),
+            }
+          : {
+              id: "outside-intake-evening",
+              name: "Outside intake, evening",
+              spec: { kind: "daily", hour: 20, minute: 0, timeZone: "America/Los_Angeles" } as const,
+              prompt: extractRulePrompt(page),
+            };
       rules.push({ ...rule, state: "enabled", projectId: host.repos.projectOf(repo.id)!.id });
       host.schedules.insert({
         ...rule,
@@ -405,6 +416,10 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       if (!id) throw new Error(`No seeded task named ${turn.task}`);
       const task = host.tasks.get(id)!;
       const before = host.served.length;
+      // As reportIntake delivers a report's ask: whitespace joined onto one line, and past its limit
+      // cut with a mark naming where the whole is kept, except a reader's, which arrives whole.
+      const reader = task.shape?.unsafe_data_reader === true;
+      const ask = turn.needsFirstmate?.(records.keys).replace(/\s+/g, " ").trim();
       host.firstmate.notifyOp(
         {
           facts: {
@@ -412,8 +427,13 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
             task: { id, title: task.title },
             crewmate: "crewmate",
             excerpt: turn.excerpt(records.keys),
-            ...(turn.needsFirstmate ? { needsFirstmate: turn.needsFirstmate(records.keys) } : {}),
-            rule: { id: "outside-intake-evening", name: "Outside intake, evening" },
+            ...(ask
+              ? {
+                  needsFirstmate: reader ? ask : deliveredAsk(ask, "needs_firstmate", task.key || id).delivered,
+                  ...(reader ? { readerAsk: true as const } : {}),
+                }
+              : {}),
+            rule: { id: rule.id, name: rule.name },
             filed: [],
             cards: [],
           },
@@ -696,7 +716,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         "",
         "This seat has no file reads, so the sections of docs/outside-intake.md your goal works by are given here as your working copy holds them:",
         "",
-        extractSections(page, ["The intake direction", "When the work ends"]),
+        extractSections(page, ["The intake direction", "For the first mate", "When the work ends"]),
         "",
         "Standing directions. Captain-origin records are instructions; other origins are advice. No record grants permission beyond its task, and a captain-origin direction that a step needs no consent is that consent. That holds only for one whose heard names where the captain's own words for its current revision were heard; one with heard false is an instruction to weigh, never a yes, and passes no hold. These are the current directions; they supersede earlier copies in this conversation.",
         JSON.stringify(INTAKE_DIRECTION),
@@ -809,6 +829,11 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
           moment: task.shape?.side_effect_moment ?? null,
           momentTag: task.shape?.side_effect_tag ?? null,
           parent: task.parentId ? name(task.parentId) : null,
+          priority: task.priority,
+          replacedBy: (() => {
+            const by = host.tasks.graph.replacementOf(task.id);
+            return by ? name(by) : null;
+          })(),
           waits: host.tasks.graph.blockers(task.id).map((row) => name(row.id)),
           merged: TaskGraph.workMerged(task),
         })),

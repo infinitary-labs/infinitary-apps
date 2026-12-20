@@ -1246,14 +1246,13 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
     });
     // Placed computer with pruned closed branch: otherBranchHome fails for closedBranch,
     // exercising carryPath, prior, and carryStory together while isForkReview(selected) is true.
-    at.bringBranchHome.mockImplementation(
-      async (_taskId: string, _strict?: boolean, branch?: string) => {
-        if (branch === at.closedBranch) {
-          throw new Error(`Branch ${at.closedBranch} does not exist on sleeping-work-computer.`);
-        }
-        return "";
-      },
-    );
+    at.bringBranchHome.mockImplementation(async (...args: unknown[]) => {
+      const branch = typeof args[2] === "string" ? args[2] : undefined;
+      if (branch === at.closedBranch) {
+        throw new Error(`Branch ${at.closedBranch} does not exist on sleeping-work-computer.`);
+      }
+      return "";
+    });
 
     const opened = await at.service.publication.open(at.followupId, {
       branch: at.closedBranch,

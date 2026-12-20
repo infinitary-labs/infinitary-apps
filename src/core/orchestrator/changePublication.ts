@@ -212,10 +212,11 @@ export class ChangePublication {
         const ledger = this.options.tasks.delivery.changePresentation(taskId, branch);
         // A selected fork pull request on an upstream contribution is the author's own pull
         // request, not a maintainer review comment, so prior-story checks still apply to it.
-        const maintainerForkReview =
-          Boolean(fork) &&
-          isForkReview(fork) &&
-          !(!located.elsewhere && taskContributesUpstream(located.record, located.repo));
+        const maintainerForkReview = Boolean(
+          fork &&
+            isForkReview(fork) &&
+            !(!located.elsewhere && taskContributesUpstream(located.record, located.repo)),
+        );
         // Only a pull request still open for the branch with no closed-task saved story
         // predates saved stories; a recorded one that has closed is forgotten, as for any new task.
         const open =
@@ -637,10 +638,11 @@ export class ChangePublication {
     const { record, forge } = located;
     // A selected fork pull request on an upstream contribution is the author's own pull request,
     // not a maintainer review comment, so prior-story adoption and carry stay allowed on it.
-    const maintainerForkReview =
-      Boolean(selected) &&
-      isForkReview(selected) &&
-      !(!located.elsewhere && taskContributesUpstream(record, located.repo));
+    const maintainerForkReview = Boolean(
+      selected &&
+        isForkReview(selected) &&
+        !(!located.elsewhere && taskContributesUpstream(record, located.repo)),
+    );
     if (input.repository !== undefined) {
       const named = this.projectNamed(record, input.repository);
       if ("said" in named) return named.said;

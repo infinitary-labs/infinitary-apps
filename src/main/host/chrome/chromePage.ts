@@ -245,6 +245,10 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   // (`HostLoadOutcome.asked`), since the page itself may start another meanwhile
   // and the browser's guard is shared by its pages. Nothing is kept once it settles.
   let asking: { url: string; loader: unknown }[] | undefined;
+  // The navigation whose document the page shows. A load settles when the frame
+  // stops loading, which may come after a move the page started meanwhile has
+  // replaced the requested navigation's document; it then tells nothing.
+  let shownLoader: string | undefined;
   // The last document request's method, and whether the page answers a sent form.
   let documentMethod = "GET";
   let formAnswer = false;
@@ -590,11 +594,13 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       const frame = params.frame as {
         id: string;
         parentId?: string;
+        loaderId: string;
         url: string;
         urlFragment?: string;
         unreachableUrl?: string;
       };
       if (frame.parentId || frame.id !== targetId) return;
+      shownLoader = frame.loaderId;
       // Chrome's own page for a load that failed is no new document of the
       // site's: the built-in engine reports none either.
       if (frame.unreachableUrl) {
@@ -746,7 +752,10 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
         if (!outcome.ok) return outcome;
         return {
           ok: true,
-          asked: own ? heard.filter((hop) => hop.loader === own).map((hop) => hop.url) : [],
+          asked:
+            own && shownLoader === own
+              ? heard.filter((hop) => hop.loader === own).map((hop) => hop.url)
+              : [],
           ...(lastStatus === undefined ? {} : { status: lastStatus }),
         };
       } finally {

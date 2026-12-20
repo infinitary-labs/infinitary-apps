@@ -735,6 +735,8 @@ async function drivePage(
   // as `loadURL` does, and not the page: the load tells only these
   // (`HostLoadOutcome.asked`), since the page itself may start another meanwhile
   // and the browser's guard is shared by its pages. Nothing is kept once it settles.
+  // `loadURL` ends as replaced (-3) when the page starts a move before it settles,
+  // so a load that settles shows its own navigation's document.
   let asking: string[] | undefined;
   contents.on("did-start-navigation", (details) => {
     if (details.isMainFrame && !details.isSameDocument && !details.initiator) {

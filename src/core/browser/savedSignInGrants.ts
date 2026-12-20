@@ -74,6 +74,22 @@ function returnHere(address: string): URL | undefined {
 }
 
 /**
+ * Whether `reached` is the return address `back` itself: its origin and path,
+ * and each pair of its own query, a pair named twice kept twice, beside
+ * whatever the answer adds (RFC 6749 §3.1.2).
+ */
+function reachesReturn(back: URL, reached: URL | null): boolean {
+  if (reached?.origin !== back.origin || reached.pathname !== back.pathname) return false;
+  const left = [...reached.searchParams];
+  return [...back.searchParams].every(([name, value]) => {
+    const at = left.findIndex(([n, v]) => n === name && v === value);
+    if (at < 0) return false;
+    left.splice(at, 1);
+    return true;
+  });
+}
+
+/**
  * Where a sign-in for a program on this computer, partway through on the
  * browser's page, starts again in the kept profile (docs/task-browser.md,
  * "Signed-in sites"): where the crewmate's own open of the page began, when
@@ -94,19 +110,9 @@ function programSignInStart(browser: Browser): string | undefined {
   for (const [at, address] of asked.entries()) {
     const back = returnHere(address);
     if (!back) continue;
-    // A later request to the program's return address itself, its own query kept
-    // beside whatever the answer adds (RFC 6749 §3.1.2), finished its sign-in;
+    // A later request to the program's return address itself finished its sign-in;
     // another page of the program's server, or the same path asked otherwise, did not.
-    const answered = asked.slice(at + 1).some((later) => {
-      const reached = URL.parse(later);
-      return (
-        reached?.origin === back.origin &&
-        reached.pathname === back.pathname &&
-        [...back.searchParams].every(([name, value]) =>
-          reached.searchParams.getAll(name).includes(value),
-        )
-      );
-    });
+    const answered = asked.slice(at + 1).some((later) => reachesReturn(back, URL.parse(later)));
     return answered ? undefined : redirected.from;
   }
   return undefined;

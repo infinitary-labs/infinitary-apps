@@ -17,7 +17,9 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "4d15d2c5c879f1e9"
+    "c918b32c4789e214"
+  "#keep-a-computer-awake-while-it-works":
+    "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
     "3f75e051c41b4c21"
   "#move-a-task-to-another-computer":
@@ -25,7 +27,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "b4262d55b97ef36c"
+    "528f773b49f294dc"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -187,6 +189,8 @@ Automático las contrasta con tu hora local y con si alguien está usando cada c
 Una computadora con Linux no puede saber si alguien la está usando.
 Una tarea que inicias con **Empezar ahora** empieza de todos modos.
 Configuración → **Dispositivos** cita la directriz en la fila de cada computadora, y la **Actividad** de la tarea dice qué directriz siguió.
+El trabajo que ya está en marcha también las sigue: cuando termina el horario de una computadora, una tarea que Automático empezó allí pasa a una computadora que tus directrices permiten al terminar su turno, o se pausa donde está hasta que una pueda tomarla, y su **Actividad** dice por qué, citando la directriz.
+Una directriz puede decir en cambio que ese trabajo termina donde está, se mueve o se pausa, y una tarea que pusiste en una computadora, que mantuviste allí o cuyo traslado cancelaste, se queda.
 Cuando una directriz pide algo sobre tus computadoras que nada puede seguir, como cuántas tareas toma una, tu primer oficial te lo dice.
 
 Una computadora también puede hacer trabajo como otro usuario en la computadora donde vive tu primer oficial.
@@ -208,6 +212,16 @@ Un ordenador Linux vinculado que ejecuta Infinitary desde un paquete puede actua
 Dispositivos indica entonces que ejecuta su propia copia de Infinitary.
 El paquete y el comando `infinitary` conservan la versión instalada. Al quitar el ordenador se borra la copia y se conserva el paquete.
 Si el ordenador no puede guardar su propia copia, actualizar el paquete de Ubuntu sigue requiriendo un clic y la contraseña de la cuenta.
+
+## Mantener una computadora despierta mientras trabaja {#keep-a-computer-awake-while-it-works}
+
+Mientras tu tripulación trabaja en una computadora, Infinitary evita que esa computadora se duerma cuando está inactiva, siempre que esté enchufada.
+Esto incluye un comando que tu tripulación dejó ejecutándose en segundo plano, hasta que termine.
+Con batería duerme como siempre.
+La pantalla puede apagarse igualmente, y cerrar la tapa de una laptop la sigue durmiendo.
+La fila de cada computadora en Configuración → **Dispositivos** dice qué hace, como **Se mantiene despierta mientras trabaja** o **Duerme como siempre: con batería**, y cita la directriz que lo decidió, si la hubo.
+Para cambiarlo, díselo a tu primer oficial, por ejemplo "Deja dormir mi MacBook después de las 10 PM" o "Mantén el Mac mini despierto incluso con batería", y guárdalo como directriz.
+Una computadora Linux cuyo escritorio no ofrece una forma de evitar la suspensión, y que no tiene `systemd-inhibit`, no se puede mantener despierta, y su fila lo dice.
 
 ## Espacio en disco en un equipo que ejecuta tareas {#disk-space-on-a-computer-that-runs-work}
 
@@ -247,6 +261,7 @@ Cuando tu primer oficial llega, Actividad dice si se inicia ahí al iniciar sesi
 Una vez que se ejecuta ahí, esa computadora puede controlar y ejecutar a tu primer oficial.
 La computadora que dejó sigue aceptando trabajo, y mantiene **Puede controlar a tu primer oficial** y **Puede ejecutar a tu primer oficial** activados, a menos que hayas desactivado uno de ellos para empezar la mudanza.
 Conserva las suscripciones y los demás inicios de sesión que tu primer oficial tenía allí, así que acepta trabajo sin pedirte que vuelvas a iniciar sesión.
+La excepción es un inicio de sesión en GitHub, GitLab o Bitbucket que tu primer oficial guardaba en Secretos: esa computadora te pide que vuelvas a iniciarlo.
 Tus [Secretos](/es/secrets/#when-your-first-mate-moves) se van con él una vez que confirmas en la computadora que deja, y ahí vuelves a iniciar sesión solo en las suscripciones que le faltan.
 Lo que esa computadora ya ejecutaba para ti pasa a ser de tu primer oficial: sus suscripciones, sus otros inicios de sesión y sus tareas, así que sigue siendo una sola computadora en tu lista.
 Si tu primer oficial se mudó ahí con una versión anterior, hace lo mismo la primera vez que se inicia después de una actualización, y Actividad lo dice una vez; si no puede, la fila de esa computadora en Configuración → **Dispositivos** lo dice, su trabajo sigue funcionando como antes y tu primer oficial lo vuelve a intentar después de su próxima actualización.

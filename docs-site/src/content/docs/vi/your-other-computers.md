@@ -17,7 +17,9 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "4d15d2c5c879f1e9"
+    "c918b32c4789e214"
+  "#keep-a-computer-awake-while-it-works":
+    "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
     "3f75e051c41b4c21"
   "#move-a-task-to-another-computer":
@@ -25,7 +27,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "b4262d55b97ef36c"
+    "528f773b49f294dc"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -187,6 +189,8 @@ Tự động đối chiếu chúng với giờ địa phương của bạn và v
 Máy tính Linux không biết được có ai đang dùng nó hay không.
 Một tác vụ bạn bắt đầu bằng **Bắt đầu ngay** vẫn bắt đầu.
 Cài đặt → **Thiết bị** trích dẫn chỉ dẫn trên hàng của từng máy tính, và **Hoạt động** của tác vụ cho biết nó đã theo chỉ dẫn nào.
+Công việc đang chạy cũng theo các chỉ dẫn đó: khi khung giờ của một máy tính kết thúc, một tác vụ mà Tự động đã bắt đầu trên máy đó sẽ chuyển sang một máy tính mà chỉ dẫn của bạn cho phép khi lượt của nó kết thúc, hoặc tạm dừng tại chỗ cho đến khi có máy được nhận nó, và **Hoạt động** của tác vụ cho biết lý do, trích dẫn chỉ dẫn.
+Một chỉ dẫn có thể nói thay vào đó rằng công việc như vậy chạy xong tại chỗ, chuyển đi hoặc tạm dừng, còn một tác vụ bạn đã đặt lên một máy tính, giữ lại trên máy đó, hoặc đã hủy việc chuyển đi, sẽ ở yên.
 Khi một chỉ dẫn yêu cầu điều gì đó về các máy tính của bạn mà không gì có thể làm theo, chẳng hạn một máy nhận bao nhiêu tác vụ, thuyền phó của bạn sẽ cho bạn biết.
 
 Một máy tính cũng có thể chạy công việc dưới tên một người dùng khác trên máy tính nơi thuyền phó của bạn sống.
@@ -208,6 +212,16 @@ Thuyền phó biết những máy tính nào của bạn nó liên lạc đượ
 Một máy tính mà Infinitary phải tự cho khóa của mình vào bằng mật khẩu thì không nằm trong số đó.
 Trên một trong các máy đó, thuyền phó dùng trước các thao tác trong Cài đặt như cập nhật hoặc khởi động lại.
 Với một bước không có thao tác nào đảm nhận, chẳng hạn đọc một nhật ký ở đó, thuyền phó bắt đầu một tác vụ trên máy tính nơi nó sống, tác vụ này làm đúng bước đó qua SSH của bạn và không động đến mọi thứ khác ở đó.
+
+## Giữ máy tính thức khi đang làm việc {#keep-a-computer-awake-while-it-works}
+
+Khi đội của bạn làm việc trên một máy tính, Infinitary giữ máy tính đó không ngủ khi rảnh, miễn là nó đang cắm sạc.
+Điều này gồm cả một lệnh mà đội của bạn để chạy nền, cho đến khi lệnh đó kết thúc.
+Khi chạy pin, nó ngủ như thường lệ.
+Màn hình vẫn có thể tắt, và gập nắp máy xách tay vẫn khiến nó ngủ.
+Hàng của mỗi máy tính trong Cài đặt → **Thiết bị** cho biết nó làm gì, như **Luôn thức khi đang làm việc** hoặc **Ngủ như thường lệ: đang chạy pin**, và trích chỉ dẫn cố định đã quyết định, nếu có.
+Để thay đổi, hãy nói với thuyền phó của bạn, ví dụ "Cho MacBook của tôi ngủ sau 10 giờ tối" hoặc "Giữ Mac mini thức kể cả khi chạy pin", và giữ điều đó làm chỉ dẫn cố định.
+Một máy tính Linux có màn hình nền không cho cách nào để ngăn ngủ và cũng không có `systemd-inhibit` thì không thể được giữ thức, và hàng của nó nói vậy.
 
 ## Dung lượng đĩa trên một máy tính chạy công việc {#disk-space-on-a-computer-that-runs-work}
 
@@ -247,6 +261,7 @@ Khi thuyền phó đến nơi, Hoạt động cho biết nó có khởi chạy k
 Khi thuyền phó đã chạy ở đó, máy tính đó có thể điều khiển và chạy thuyền phó của bạn.
 Máy tính mà thuyền phó rời đi vẫn tiếp tục nhận công việc, và vẫn bật **Có thể điều khiển thuyền phó của bạn** và **Có thể chạy thuyền phó của bạn**, trừ khi bạn đã tắt một trong hai để bắt đầu việc chuyển.
 Máy đó giữ các gói đăng ký và các lần đăng nhập khác mà thuyền phó đã có ở đó, nên nó nhận công việc mà không cần bạn đăng nhập lại.
+Ngoại lệ là lần đăng nhập GitHub, GitLab hoặc Bitbucket mà thuyền phó giữ trong Bí mật: máy tính đó sẽ yêu cầu bạn đăng nhập lại.
 [Bí mật](/vi/secrets/#when-your-first-mate-moves) của bạn đi theo khi bạn xác nhận trên máy tính mà thuyền phó rời đi, và ở đó bạn chỉ đăng nhập lại vào các gói đăng ký máy còn thiếu.
 Những gì máy tính đó đã chạy cho bạn trở thành của thuyền phó: các gói đăng ký, các lần đăng nhập khác và các nhiệm vụ của nó, nên nó vẫn là một máy tính trong danh sách của bạn.
 Nếu thuyền phó đã chuyển sang đó ở một phiên bản trước, nó làm điều tương tự ở lần khởi động đầu tiên sau khi cập nhật, và Hoạt động báo một lần; nếu không làm được, hàng của máy tính đó trong Cài đặt → **Thiết bị** sẽ báo, công việc của nó vẫn chạy như trước, và thuyền phó thử lại sau lần cập nhật tiếp theo.

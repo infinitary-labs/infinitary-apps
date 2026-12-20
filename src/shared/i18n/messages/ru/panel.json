@@ -1,4 +1,6 @@
 {
+  "panelAllow": "Разрешить",
+  "panelAsksMore": "Более новая версия из {project} просит читать или делать больше. Эта панель показывает добавленную вами версию, пока вы не разрешите новую.",
   "panelBackgroundExited": "Фоновая работа этой панели остановилась.",
   "panelBackgroundPaused": "Фоновая работа этой панели приостановлена: панель сделана для более ранней версии приложения.",
   "panelBackgroundStopped": "Фоновая работа этой панели перестала отвечать.",
@@ -75,7 +77,6 @@
   "panelChangeUpdateCheck": "Проверить наличие обновлений",
   "panelChangeUsageUnit": "Как считается использование",
   "panelChangeVoiceModel": "Голосовая модель",
-  "panelChangeWaitingIndicator": "Notch",
   "panelChangeWindowSize": "Размер текста",
   "panelChangeWindowWash": "Тонировка окна",
   "panelCollapse": "Свернуть панель {title}",
@@ -118,6 +119,7 @@
   "panelMarkDeclined": "Вы выбрали «Не сейчас»: {place}",
   "panelMarkDetails": "О панели {title}",
   "panelMarkFailing": "Фоновое чтение не удаётся с {time}",
+  "panelMarkMore": "Новая версия просит больше",
   "panelMarkPaused": "Фоновая работа приостановлена",
   "panelMarkStopped": "Фоновая работа остановлена",
   "panelMountFailed": "Не удалось открыть эту панель.",

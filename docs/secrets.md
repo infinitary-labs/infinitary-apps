@@ -4,9 +4,9 @@ The [Secrets primitive](../primitives/secrets.md) defines shared credential cust
 The code provides the protected owner, `ProtectedSecrets` in [`../src/core/secrets/protected.ts`](../src/core/secrets/protected.ts), behind the request coordinator and the optional AXI command seam.
 It also provides native custody and fresh system authentication for macOS, Linux and Windows in `src/main/host/`.
 The app supplies that custody and confirmation as its Secrets host capability on the person's own data folder on macOS, Linux and Windows ("In the app"), so the core builds the protected owner, Settings → Secrets and the task command.
-A run on an isolated or chosen data folder, and every other platform, gets no capability and offers no Secrets.
+A run on an isolated or chosen data folder, and every other platform, gets no capability and offers no Secrets beyond Signed-in sites ("A build without protected storage").
 The explicit host seam lets disposable checks exercise the real controller, trusted cards, secure entry and sealed files without opening a native credential store.
-The Google integration's sign-in, the keys and sign-ins of MCP servers a person adds in Integrations, the headers of the reporting connection, the keys of the search services a person adds to Web search and the keys a person gives native decision models are the consumers migrated so far ("App services"); every other consumer in the register keeps its own store.
+The Google integration's sign-in, the keys and sign-ins of MCP servers a person adds in Integrations, the sign-ins where projects live (GitHub, GitLab and Bitbucket), the headers of the reporting connection, the keys of the search services a person adds to Web search and the keys a person gives native decision models are the consumers migrated so far ("App services"); every other consumer in the register keeps its own store.
 
 ## Threat model and the accepted boundary
 
@@ -23,7 +23,7 @@ One protected owner must independently validate the exact recipient and operatio
 Protect custody and the authority-producing state, not just an encrypted file.
 The approved recipient receives a value and is trusted with it; this is not arbitrary-program containment or protection against every same-user malicious program, a compromised OS or an administrator.
 Direct and encoded output must not flow to the requesting agent merely because a masking pass found no familiar string.
-The default result is state and exit status; any typed projection or artifact needs its own reviewed rule.
+The default result is state, exit status and a reason from a closed list ("Why a run failed"), the one reviewed projection of output; any other typed projection or artifact needs its own reviewed rule.
 Secret permission remains separate from consent for an external action; one Allow on a crew program's card gives both, each recorded apart ("One yes for a check and its key").
 
 `ProtectedSecrets` refuses whenever custody, protected rules, the recipient's checked inputs or the durable journal is unavailable; there is no plaintext, environment or unprotected fallback.
@@ -87,6 +87,7 @@ On a Mac every Electron signed with the local development identity shares one de
 Every adapter reports what the platform answered (`value`, `absent`, `locked` or `unavailable`) and never falls back to a file, an environment variable or another store.
 Each adapter can also remove a slot's item, which only Reset Infinitary asks (`docs/reset.md`), answering `removed`, `absent`, `locked` or `unavailable`.
 The standby lock's custody, under its own name, uses a third slot, `post-quantum`, for its ML-KEM half (`docs/devices.md`, "The post-quantum half").
+It also keeps a fourth, `forge-sign-ins`, the key a computer that runs work seals its own code-host sign-ins with (`docs/helper.md`, "Its own sign-ins").
 
 On macOS, [`../src/main/host/darwinSecretCustody.ts`](../src/main/host/darwinSecretCustody.ts) keeps each slot as a generic password item in one keychain file it opens by its path, through Security.framework in the app's own process.
 The app aims it at the account's own login keychain, and a check at a scratch keychain file it made.
@@ -176,6 +177,7 @@ The Keychain trusts the app that created an item by its signature, so a release 
 The login keychain's lock is kept per session, so the store is unlocked only for a run in the account's logged-in session, where the log in unlocked it.
 `start-at-boot` starts the run there, as a login agent, at boot too once the Mac logs the account in automatically ([run](run.md), "Starting at boot").
 Where an installed Mac app's window starts that same run through that agent and opens beside it ([run](run.md), "The window starts it"), Secrets, their confirmations and the Unlock dialog come from the run, in the logged-in session; where the window runs its first mate itself, as when the command cannot start or after Start it here, they come from the window's own process.
+The recovery files' pickers alone come from the window in both cases, since a run has no window to show them over ("Recovery boundary").
 A run outside that session, such as one typed over a remote connection or a system job an earlier version set up, reads Secrets as locked, never lost, even after the account logs in at the Mac.
 Unlock cannot help it: the window opened beside it asks the run's own process, which cannot show either dialog ([run](run.md), "The window opened beside it").
 On Linux it composes the Secret Service custody, polkit and the custody's own unlock.
@@ -337,6 +339,7 @@ Typed values cross only inside the request, as on the first mate's computer, and
 The question open on a row and the status line under the list are kept for each window, so a Forget asked in one window never shows, or answers, in another.
 Each secret or use-history change a window on another computer makes - adding, replacing or forgetting a secret, ending access, cancelling a waiting use and deleting history - adds one feed line naming that computer and the secret (`secretChangeLine`), and End access from there writes no Activity line of its own beside it; a change from the first mate's own window adds no such line.
 A window whose first mate's computer does not list the change shows the Secrets tab with one line saying to update Infinitary there and sends none of the five requests (`secretsNeedUpdateThere`, `viewBackend.ts`).
+Command search's Open Secrets opens the tab in every window that controls the first mate, and Move secrets from another tool starts there as the page's button does, refused with that update line while the tab offers no such button (`commandRefusals.ts`).
 The first mate's card for a page or a row of Secrets opens it in the window it was pressed in; an older window still refuses it there.
 
 ### Asking to keep a secret
@@ -612,12 +615,13 @@ With `forProgram` it marks a key the service hands a program it starts ("Program
 It forgets one only after reading every saved setting whole: a damaged file, or one a newer build wrote, names nothing the service can see, so it forgets nothing.
 `forgetHidden` forgets only a hidden entry.
 `use` runs through the service's own registered broker and waits for the use to end with the broker's private result.
-The Google integration's sign-in, MCP servers' keys, the sign-ins of MCP servers at an address ([Integrations](integrations.md#keys)) the reporting connection's headers ([The usage report](usage-report.md#the-persons-reporting-connection)), the keys of the search services a person adds ([Web search](web-search.md#services-you-add)) and the keys a person gives native decision models ([Decision models](decision-models.md#egress-and-opt-in)) are such services today.
+The Google integration's sign-in, MCP servers' keys, the sign-ins of MCP servers at an address ([Integrations](integrations.md#keys)), the sign-ins where projects live ([The forge seam](forge.md#where-a-sign-in-is-kept)), the reporting connection's headers ([The usage report](usage-report.md#the-persons-reporting-connection)), the keys of the search services a person adds ([Web search](web-search.md#services-you-add)) and the keys a person gives native decision models ([Decision models](decision-models.md#egress-and-opt-in)) are such services today.
 
 ### App sign-ins
 
 A sign-in the person makes in the app itself is their consent to the app's own use of it, so that use asks nothing.
 A broker declares it with `signIn` (`SecretBroker`, `httpSecretBroker`): its adapter spends a sign-in made in the app, sent only to an address its own code names or, for an MCP server's sign-in (`mcp-sign-in`), the token or revocation address that sign-in's own documents named when the person signed in, saved with it and checked again on each send.
+A sign-in where projects live (`forge-sign-in`) is spent only on a use the app's own sign-in service began, by its one-use id: a renewal sent to that host, or the token read into the app's memory for its own requests to that host and its git endpoint.
 `prepareBrokered` allows a use with no card, no system confirmation and no saved decision only when the adapter declares `signIn` and every secret it names is a hidden entry not marked `forProgram`; the journal records the method `sign-in`, and history marks the use `signIn` with no approval ("Your sign-in" in Use history).
 Anything else is evaluated as before: an undeclared broker, a declaring broker that names a crew-visible secret, and every crewmate run.
 Signing out where the sign-in was made withdraws the consent: the service forgets its hidden entry.
@@ -691,6 +695,26 @@ The program starts with that same order as its `PATH`, so a script finds `cat`, 
 A `#!` line's POSIX interpreter names Git Bash's own program in that Git (`/bin/sh` and `/usr/bin/bash` are its `usr\bin\sh.exe` and `usr\bin\bash.exe`), so a script written for Git Bash runs as it would there.
 The base variables add what a Windows program needs to start and find its folders (`WINDOWS_RECIPIENT_VARIABLES`: `SystemRoot`, `PATHEXT`, `USERPROFILE`, `APPDATA`, `TEMP` and the rest), read from the host in any case, and a mapping onto one of them in any case is refused, since Windows reads a variable's name in any case.
 
+### Why a run failed
+
+A run that failed carries why, as one value of a closed list on its receipt (`failure`), in `status`, in the journal's line for its end, in the crewmate's message when the use ends and on its Use history row (INF-7917's plan, part 2, the captain's choice "A reason from the fixed list only; the output stays private").
+Infinitary works it out itself, inside the recipient, before the run's folder is removed (`failureOf` in `src/core/secrets/useFailure.ts`), in this order:
+
+1. `not-started`, with the system's code (`ENOENT`, `EACCES`, `ENOEXEC` or `other`): the system refused the start, whether Node reports it as an error or throws it as it does `ENOEXEC` on a Mac, so nothing ran (Linux runs a file with no `#!` line under `/bin/sh` instead, so it never refuses that one), and the use ends `unavailable` rather than `unknown`.
+2. `signal`, with the signal's name: the use stays `unknown`, since a killed run may have done part of its work.
+3. `task-command`: the error output or standard output holds the lines Infinitary's own task command launcher prints when its shell has no channel to a task (`NO_CHANNEL_LEADS`, each followed by `code: NO_CHANNEL`), so the run called one.
+4. `missing-beside`: the error output names a path inside the run's private `inputs/program` or `inputs/interpreter` folder, or beside a file argument's copy (the script of `/bin/sh script.sh`), that is not there before removal, so the program or script needed a file beside it that its copy left out.
+5. `read-only-copy`: exit 126, and the error output names a file argument's read-only copy, which the run tried to run as a program.
+6. `names-copy`: the error output names the private copy of the program or interpreter and nothing above matched; its words hedge, since a shell names its script's path in every error.
+
+The recipient reads at most the last 64 KB of the run's error output and of its standard output (`FAILURE_TAIL_BYTES`), each through the handle the run wrote and never by path; standard output counts only for the launcher's lines, which it prints there.
+It reads them once the program ends, and looks only for strings Infinitary itself made: the run's own random folder and the launcher's fixed lines.
+A name in the run's folder is read up to a space or a quote, except one of the run's own copies, which is read whole, since its name may hold a space.
+It keeps nothing it read, and only the reason's name and code leave: no output text, path from the output or count.
+A run that exited 0, or whose output holds none of these, carries no reason; the crewmate's words for exit 126 and 127 without one say what those codes usually mean, for the crewmate to judge.
+Some failures, such as a service refusing a token, are the program's own, and no reason names them.
+On a computer that runs work, that computer works out the reason the same way before removing its folder and sends it with `ended` (`notStarted` for a refused start), each only to a home that lists `secret-use-failure`; an older home hears a refused start as a failed one, which ends the use `unknown` as before, and the home sends `failure` on a receipt only to a computer that lists the change.
+
 ## On a computer that cannot confirm you
 
 A computer that keeps Secrets but cannot confirm the person, with no phone, Mac or Windows PC set up to approve secret uses, can allow no new crewmate's use; a saved Allow and a task's own allowance still run, and with one set up, that device's Only this time and Allow for this task are the allows it offers (INF-7715's plan, the captain's pick "Keep it for your sign-ins; turn off the crew's part and say why").
@@ -729,7 +753,7 @@ Any other run has only the computer-bound key, the digest of the computer and th
 Once the use starts, the home's last authorization check hands its values to `SecretHandoffs`, and the computer takes them once with `inf:work:secret-take`: the take checks the saved decisions again at that moment, answers the values once, and answers `taken` to any other call after that.
 The work route asks a call cut off by a dropped connection again under the same call id, so that one call receives the same values again until the use ends or its lifetime passes.
 That computer checks its bound files again, starts the program with the values in its environment from its private copies, or where it is for a native or Windows program and for the first run Allow for this task allowed ("Allow for this task"), fills the value buffers with zeros, and reports the exit code or signal with `ended`.
-A change before the start ends the use `invalidated`, values never taken within the request's lifetime end it `unavailable`, and a start that failed or was lost after the take ends it `unknown`.
+A change before the start ends the use `invalidated`, values never taken within the request's lifetime end it `unavailable`, a start the system refused ends it `unavailable` with its reason ("Why a run failed") where the home lists `secret-use-failure`, and a start that failed otherwise or was lost after the take ends it `unknown`.
 A program keeps running when its task closes, and a report of how it ended counts only until the home hears that its conversation there is gone, so a program that outlives its task almost always records `unknown`; once the home hears that computer closed the task's conversation for good, or that computer restarted, a use whose values were taken and that has not reported ends `unknown`, one started but not taken ends `unavailable`, one still waiting is cancelled, and a take still waiting from before answers `unavailable`.
 The values cross only the authenticated work route, as base64 strings that JavaScript cannot fill with zeros, and the ledger of work requests keeps neither channel.
 The home must be in reach to start a new use: a take that cannot reach the home starts nothing, and the home ends the use when no take arrives.
@@ -935,6 +959,7 @@ Linux windows do not approve: the Secret Service hands a key to any program runn
 History is the journal read as metadata: what was asked, which secrets, the bound program, the requester's reason shown as theirs, how it was approved and how it ended.
 It lists each use once, in the order the uses were asked, and Use history shows the newest first: a use a restore recovered sits among this home's own by when it was asked, labeled recovered, and one this home's journal, whole or on a counted line, or an earlier restore already holds under the request it was asked under is not listed again ("Recovery boundary").
 A run a task's allowance covered (`forTask`) says so in place of an approval.
+A run that failed for a reason on the closed list says that reason in words beside its state (`failure`, "Why a run failed").
 A copy (`copied`) is the person's own and carries no program or reason.
 It never holds a value, an environment or a full request body.
 A use an app service makes on an app sign-in ("App sign-ins") is counted rather than listed once it is older than the newest ten of its kind: history keeps the newest `WHOLE_SIGN_IN_USES` (10) settled uses of each service, secrets and reason whole, and counts the older ones on one line per day in the home computer's time zone (`counted`, `historyCounts.ts`), saying how many ended each way and when the first and the newest were asked.
@@ -971,7 +996,8 @@ New secret policy is Ask; Never overrides Ask, then Allow, with all required sec
 Fresh human authentication, a 300-second window on each confirmation and one-use program approval remain required; a task's ask waits for the captain, and Allow for this task is the one program yes beyond one use, held in memory for one task ("Allow for this task").
 The optional 600-second/20-use permission applies only to supported brokered reads through the protected owner, not unrestricted commands or renewal.
 Settings → Secrets exposes searchable metadata with each secret's last use, saved decisions, phone approvals, history and recovery, trusted Add/Replace, End access and export/storage display through the host seam, which the app fills on macOS, Linux and Windows.
-Without that capability, Settings offers no Secrets tab and command search no Open Secrets: nothing a person can open and not use.
+Without that capability, Settings offers a Secrets tab only where the first mate's computer keeps task browsers, holding Signed-in sites alone under one line naming that computer and saying it keeps no protected secrets, and command search offers Open Secrets only then (`secretsTabOf`, `readSecretsOffer`; INF-15602's plan, the captain's pick "A Secrets tab holding only Signed-in sites"); Move from another tool and every other act on secrets stay off: nothing a person can open and not use.
+The window reads `inf:browser:sign-ins` for that only where `inf:secrets:shown` answers no protected storage.
 The window asks `inf:secrets:shown` at start and again on each Secrets change.
 `shown` answers from the host seam without opening storage.
 Where Secrets is offered, `crewOff` opens it as Infinitary's start does, with no dialog, and keeps no store that reads locked or unavailable (`SecretsSettings.crewOff`).
@@ -998,7 +1024,7 @@ Public certificates, host pins, fingerprints, token counts and non-secret metada
 | Custom APIs | `src/core/pi/{customApiAccounts,customApiTransport,customApiPi}.ts` | Keys and secret headers in custody; credential-free Pi configuration and existing destination policy; Settings-approved Custom connection shell token commands retain their renewal and output isolation, outside the protected-recipient boundary. |
 | Decision model keys (migrated) | `src/core/decisions/{decisionKeys,decisionModel}.ts`; `jev/jevKeyStore.ts` | Each native decision model's key is a hidden entry the saved `decision-keys` setting names by reference, sent with each decision through the `decision-models` broker ("App sign-ins"); a key an earlier version kept in its 0600 file moves once at launch and answers from that file until Secrets takes it, a replaced or removed key forgets its entry, and a computer without Secrets keeps the key in that file. A provider's decision model answers on the person's Pi account (`providerDecisionModel.ts`), which the Pi accounts row covers. |
 | Claude | `src/core/claude/{claudeAuth,claudeQuota,claudeStoreLease,session}.ts`; `src/main/host/{darwinKeychain,claudeKeychainTool}.ts` | Delegated vendor custody through one access adapter; installed client and renewal remain vendor-owned, with no copied permanent token store. |
-| Forge and Git | `src/core/forge/signIns.ts`; `providers/`; `src/core/workspace/forgeAuth.ts`; `resources/git-askpass` | One per-host credential route for APIs, attachments and exact Git use; retire askpass's direct file read. |
+| Forge and Git (migrated) | `src/core/forge/{signIns,signInStore,signInValues}.ts`; `providers/`; `src/core/workspace/forgeAuth.ts`; `src/core/forge/gitEndpoint/` | One per-host credential route for APIs, attachments and Git: git reaches a host only through the app's git endpoint, which adds the sign-in in the app's process, and a child holds only its own key (`docs/forge.md`, "Crew git through the app"). Each sign-in's lasting value - its refresh token, or its token where nothing renews it - is one hidden entry per sign-in, not per host, which the sign-in's file names by reference beside the sign-in's own id, used through the `forge-sign-in` broker ("App sign-ins"); the access token stays in memory, one renewer per host replaces the entry in place, sign-out forgets it, and an earlier version's file moves once at launch and loses its token fields (`docs/forge.md`, "Where a sign-in is kept"). A computer that runs work seals its own under a key in its native store's `forge-sign-ins` slot; a computer without a native store keeps the token in its file as before. GitHub CLI's way keeps no token. |
 | Remembered websites | `src/core/browser/{webSignIns,taskBrowsers,savedSignInGrants}.ts`; `src/core/placed/placedBrowsers.ts`; `src/main/host/taskBrowser.ts` | Each computer's kept browser profile, its explicit grants and per-site rules, with no sign-in copied to a file or between computers. |
 | Desktop identity | `src/core/devices/{identity,ownKey,joinedHome,dial,ssh}.ts` | System-only keys/signing/connection adapters, preserving bootstrap and pairing; no agent discovery. |
 | Phone card pushes | `src/core/devices/pairing.ts` (`devices/pushes.json`, `devices/push-fcm.json`); `src/core/phonePush.ts`; `src/core/homeMove/record.ts` | Each paired phone's sealing key and relay grant, kept in plain text in the record beside its device entry, so a home move and standby copies carry it as they carry the record (`docs/phone-push.md`); a migration keeps `DevicePairing` as the one writer, forgets the entry with its device and on the relay's refusal, never writes over an unreadable file, and keeps both values off logs and the relay's view of the card. |
@@ -1023,6 +1049,10 @@ It refuses damaged or unreadable entries instead of silently making an incomplet
 The private native writer in `src/main/host/secretRecoveryFiles.ts` creates the two chosen files exclusively with private permissions, syncs their contents and directories, and never overwrites an existing archive or key.
 A partial save leaves its newly created files in place and reports that the pair is incomplete; two destinations cannot commit atomically.
 Native file dialogs choose both destinations or source files without sending their paths or contents through renderer, task or general IPC channels.
+Where the window runs its first mate itself, its own dialogs open over it (`createSecretRecoveryDialogs`, `src/main/host/secretRecoveryDialogs.ts`).
+Where a command runs the first mate and the window opens beside it ([run](run.md), "What only a window can do"), the run has no window to show them over, so it asks the window's program on that window's own connection (the `secrets-recovery` ask of `inf:own-window:ask`, `window-secret-recovery.md`).
+The window's program shows the same dialogs over its window and answers with the two chosen paths only; the run then writes or reads those files through its own private file owner, so no archive or key bytes cross.
+With no window open, Settings says to open Infinitary's window and try again, and a window from before that ask says to quit Infinitary and open it again; neither opens a picker or changes anything.
 The reader accepts only regular files and an exact-length recovery key, refuses final symbolic links, and never prints a parse error containing archived data.
 Settings → Secrets → Access, history & recovery → Backup and restore explains separate key storage, replacement of values, reset permissions, retained history and incomplete or unknown outcomes.
 The Settings controller runs Backup, Restore and Start over, and takes a copy's sealed values, through `SecretsRecovery` (`settingsRecovery.ts`), one at a time.

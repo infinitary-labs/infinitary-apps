@@ -115,7 +115,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   The page is four parts, each holding its own actions: a header with the name as its title, the state word beside its dot, the schedule, the next run in mono and Pause or Resume at its end; one tinted note under it (red for Failing, no colored border); then Setup, History and Notes on a tab strip with a 2px accent underline, as a project's Repositories strip has.
   Setup groups When into one block with one live caption, puts schedule details as small buttons under the prompt, folds Preview, and ends on a ruled foot: Save lit only after a change, Discard changes, Delete at the far end asking once as Delete for good.
   A history row leads with its date in mono and its state, then what it found and led to, with Details folded.
-- **Integrations** - Settings -> Integrations, between Automation and Devices (`components/integrations/IntegrationRow`): one row per connection outside the projects, signed in as the person, on the forge rows' rhythm, with a chevron that opens its actions.
+- **Integrations** - Settings -> Integrations, between Automation and Devices (`components/integrations/IntegrationRow`): one row per connection outside the projects, signed in as the person, on the forge rows' rhythm, ending with a chevron, after its ⋯ menu, that opens its actions.
   A project kept on this computer never needs it, and nothing anywhere suggests it does.
 - **Projects** - Settings -> Projects draws every project as one line in one list box: the project's name and, in quiet mono words after it, only what is set differently from a new project (builds in place, linked with its folder when it sits outside the projects folder, local merge, merges on its own, Quick or Careful care, runs on a named computer), and a chevron pointing right.
   A line opens the project's own page: Back, its heading, a Project box with its Name, and one Repositories panel whose top edge is a strip of tabs, one per repository, with Add a repository after the last, holding the chosen repository's Changes, Tasks and Details (`components/projects/ProjectPage`, `components/projects/ProjectRepositories`).
@@ -189,6 +189,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   A decision asks each question in the body inside the section it is about - each finding or proposal its own, never one list at the end; a choice among sections after their comparison - as ordinary named form controls presented however suits that decision, arriving unpicked with the recommendation marked `data-inf-recommended`, `required` on a must-pick, a bound `<label>` per option - and a pick sends nothing: the footer counts the picks and its button sends them all (`components/cards/ResponseCard.prompt.md`).
   An inline `<script>` (never `src`) may add behavior - draw a `<canvas>` in token colors read from the frame's computed style, toggle a view, raise a declared action with `inf.action`, move a figure - and can load nothing.
   A `<button data-inf-draft="words">` needs no script: the captain's own press puts its one line of words at the start of the message box, caret after them, sending nothing.
+  Text the captain takes out of the app as written - a drafted email, a reply to paste, a command - sits whole in one block marked `data-inf-copy`: a `--line-1` / `--radius-m` box on `--bg-1`, with the bridge's own Copy floated into its top-right corner as a `--text-xs` button on `--bg-2` that reads Copied in `--ok` for 1.5 s; a press copies the block's shown text as plain text (`docs/card-authoring.md`, "Text to take out").
   A figure plays only when a press shows what one still drawing cannot hold - the same thing in two places or more states than panels would fit - and a figure with one value the reader would vary takes one control.
   Every other figure stays still, including timelines, charts, numbered steps and flows; a cursor or highlight sweeping a drawing that already shows every state adds nothing.
   Previews are exempt: they draw something that does not exist yet.
@@ -256,6 +257,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   Only opacity-only fades of 160 ms or less may opt in with `--dur-fade` (160 ms), which stays nonzero; drift, size and blur transitions stop.
   Frame bodies share the stylesheet; an author’s own scripts are untouched.
   The first mate and crewmate structures keep their intentional motion and their own reduced-motion guards; never bounces, never spins UI chrome.
+- **Expand arrows:** a row that opens in place ends with its expand arrow, the last control at the line's end after its buttons and ⋯ menu, as side panel headers, Tasks groups, the Models heading and Settings' integration rows do; a fold's leading triangle, such as a card section's or a `details` summary's caret, stays at the start of its line.
 - **Hover:** background lifts one step (`--bg-3`) or opacity 0.8→1; text stays put.
   **Press:** no shrink; background darkens slightly.
   **Focus:** `--focus-ring` (hairline + soft glow), never a browser-default outline: the window and every frame draw it on whatever the keyboard reaches, over a selected row's tint rather than in place of it, and a part of the window F6 lands on (a panel's list, the shown card whole, Settings' tabs) draws it too; whatever an edge would cut draws `--focus-ring-inset`, the same hairline and glow turned inward: a card's body, which the card clips, the Activity list and a Tasks row or group header, which span the frame, and the Models heading, which its disclosure clips.
@@ -275,16 +277,6 @@ Reading history stays anchored to the same row when data or width changes; strea
 Main, Crew, Review, and Panels keep their worded group headings.
 The retired supervision session is not a group.
 Windowing adds no animation or new chrome, and keyboard selection must still reach offscreen sessions.
-
-## Notch on Mac
-
-Notch overlays other apps, so its isolated document uses the same dark palette over light and dark desktops.
-Black ink (`--ink`, `#000`) joins the camera cutout; on other displays the same counts share one rounded row.
-Use `--accent` for decisions and focus, `--hot` only for the Attention dot and count.
-Against black, use `#f4faff` for decisions, `#dce3ec` for notes, `#e3e8f0` for the hover label and `#fafcff` for its value.
-The page and clock icons use `#b8c4d2` and `#a8b3c5`; a `#373b42` hairline separates adjacent counts.
-An empty side folds away except during the brief width preview, which shows both counts even at zero.
-Reduce Motion removes both the fold and the count change animation.
 
 ## LINUX DESKTOP CONVENTIONS
 

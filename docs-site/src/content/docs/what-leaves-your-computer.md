@@ -51,6 +51,11 @@ A sign-in you type for another computer goes to that computer once.
 The computer where your first mate lives keeps no copy.
 See [Your other computers](/your-other-computers/).
 
+## Whether card links are open
+
+A card's **⋯** menu can ask our share service whether it takes card links, carrying nothing of the card.
+It never asks while an administrator's `disableCardSharing` policy is on; see [Manage Infinitary in your organization](/manage-in-your-organization/).
+
 ## Integrations you connect
 
 An integration you connect in Settings → **Integrations**, such as Google, is reached with its own sign-in, which stays on the computer you signed in on.
@@ -125,10 +130,21 @@ See [Update and remove Infinitary](/update-and-remove/).
 Dictation turns your voice into words on your computer.
 The first time you use it, it asks before a one-time download of its speech model.
 
+## Calls with your first mate
+
+A call is the one time your voice leaves your computer.
+While a call you started is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to the live voice model you picked, with your own sign-in or key: to xAI for Grok Voice, Google for Gemini, OpenAI for GPT-Live and GPT-Realtime, Amazon for Nova Sonic, or OpenRouter, which passes them on to xAI.
+Picking a model also holds one short test call, which sends fixed words, not your voice.
+Nothing goes until you accept that provider's approval screen in Settings → **Intelligence** → **Models** → **Live voice**.
+A call from your phone or tablet sends your voice to your computer over the same connection as the rest of its work ([Your other computers and your phone](#your-other-computers-and-your-phone)), and your computer sends it on.
+Infinitary keeps the words heard and said as text on your computer, and never keeps the sound.
+On alpha builds, for a week it also keeps a note of each call's first 20 seconds, to find why a call opens cut off: how loud each tenth of a second was and when each side spoke, with how many words but never the words or the sound.
+A Gemini key stays on your computer in [Secrets](/secrets/), and Infinitary sends it only to Google, to list its live models and to open each call.
+
 ## Diagnostics, the one switch that sends to us
 
 Settings → **General** → **Sharing** has the **Diagnostics** switch.
-It is the only switch that sends anything to us; without it, only the update check's first-of-the-day and first-of-the-month note above, which **Sharing** also describes, and a report you send from your phone (below) reach us.
+It is the only switch that sends anything to us; without it, only the update check's first-of-the-day and first-of-the-month note above, which **Sharing** also describes, a card menu's question whether card links are open (above), and a report you send from your phone (below) reach us.
 It is on unless you turn it off, and nothing in the app depends on it.
 
 On your first launch, a notice under the message box says what it sends, with **Turn off** and **OK**.

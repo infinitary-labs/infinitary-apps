@@ -69,6 +69,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | credits (X's pay-per-use credits, bought on its developer console) | 點數 | The same word as a provider's credits; 按量計費點數 where the pay-per-use sense matters. |
 | crew | 船員 | Chinese needs no plural; the orbit label reads 船員 and counts take 位. |
 | Crew actions | 船員操作 | Settings → General's setting |
+| crew sections (a runbook's) | 船員章節 | What a runbook tells its crewmates. |
 | crewmate | 船員 | Same word as crew; context and the 位 counter carry the singular. |
 | custom API (a connection the person adds) | 自訂 API | Taiwan writes 自訂, not 自定義; a saved one is a 連線, and Disconnect is 中斷連線. |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | 決定卡片 / 問我 / 推薦預設 / 自動決定 | |
@@ -76,6 +77,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | developer console (X's, where a person makes an X app) | 開發者控制台 | 「X 開發者控制台」; X's own labels on it stay English, since its console is English-only. |
 | Devices | 裝置 | Taiwan writes 裝置, not 設備. |
 | Diagnostics (Settings → Sharing) | 診斷 | |
+| dictation / dictation key | 聽寫 / 聽寫鍵 | The key pressed or held to talk; on a call a tap mutes or unmutes. |
 | direction (a standing direction) | 指引 | Kept apart from 指示, which is the Instruction kind. |
 | discard | 捨棄 | Standard in Taiwan software. |
 | Done / Got it | 完成 / 知道了 | The note's two buttons. |
@@ -93,14 +95,17 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | feed / activity | 動態 | The Activity label. |
 | feedback (/feedback, to Infinitary's maker) | 意見回饋 | 「傳送意見回饋」; the card's button is 「送出意見回饋」. |
 | file (to the backlog) | 排入 | Only for the backlog, as in 排入的原因. |
+| file picker (the computer's own) | 檔案選擇器 | The system window for choosing a file, as Save encrypted backup and Restore from backup open it. |
 | finding | 發現 | Counter 項, as on cards. |
 | fingerprint (a computer's key) | 指紋 |  |
 | first mate | 大副 | The ship's second-in-command in Chinese naval usage, written as a common noun, often 你的大副. |
+| first-mate guide (a runbook's) | 大副指南 | What a runbook tells the first mate. |
 | fold (where an iPhone Duo folds) | 摺痕 | |
 | folder picker (the computer's own) | 資料夾選擇器 | What Work in a folder on my computer opens; as the file picker is 檔案選擇器. |
 | font (Settings → Appearance) | 字體 | |
 | forget (a computer, on the phone) | 忘記 | As Apple's 忘記此網路; Leave stays 退出. |
 | frame (a frame inside a web page) | 框架 | In the administrator guide's section on the crew's browser. |
+| From your projects (Settings, Runbooks group) | 來自你的專案 | Runbooks a repository keeps in its own `.infinitary/runbooks` folder. |
 | Full access | 完整存取 | a Crew actions mode |
 | gate (the checks work passes before it merges) | 把關 | As in 不經過把關; 閘門 and 關卡 are avoided. |
 | Group Policy (Windows) | 群組原則 | Microsoft's own Taiwan name. |
@@ -137,6 +142,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | loopback (a computer's own network address) | 回送介面 | Windows' own Taiwan word; the computer's own network address. |
 | maintainers (of another project, who review a contribution) | 維護者 | |
 | managed settings (Claude Code's) | 受管理設定 | The file an administrator gives Claude Code; kept apart from 原則 (Infinitary's own policy). |
+| manifest (a runbook's runbook.json) | 資訊清單 | Microsoft Taiwan's word for a manifest. |
 | mark (a place marked on a picture or a page) | 標記 | 「標記 {mark}」, 「帶標記的圖片」. |
 | matcher (a Claude Code hook's) | 比對器 | Claude Code's matcher field; Taiwan writes 比對. |
 | MCP service (one turned on in a Google Cloud project) | MCP 服務 | 「Gmail 的 MCP 服務」; on and off are 開啟 and 關閉. |
@@ -149,6 +155,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | middle half (Usage, Cost per task) | 中間一半 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | 模型 | Standard. |
 | mount (a FUSE file system's, on Linux) | 掛載 | |
+| Mute / Unmute (on a call) | 靜音 / 取消靜音 | The call controls; 已靜音 while muted. |
 | Not now | 暫時不要 | The decline button. |
 | note (a comment pointed at part of a card) | 筆記 | The queued comment, counter 則: 「送出 2 則筆記」. |
 | Notifications (the phone's Settings row) | 通知 | Under This phone. |
@@ -229,6 +236,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | shortcut | 快速鍵 | Taiwan's word; 快捷鍵 is mainland. |
 | sign in again | 重新登入 | Standard. |
 | sign-in / sign in | 登入 | Taiwan's word; 登錄 is mainland. |
+| skills (an agent's) | 技能 | |
 | standing direction | 長期指引 | A direction meant to last; 指引 alone where the context is clear. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回覆 | |
 | start | 開始 | Standard. |
@@ -246,6 +254,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | task board | 任務看板 | 看板 alone for the Board view. |
 | task key | 任務編號前綴 | The letters tasks are numbered with, such as {key}-1; 鍵 alone would read as a keyboard key. |
 | tenant (a Microsoft Entra tenant) | 租用戶 | Microsoft Taiwan's word; in the administrator guide's section on the crew's browser. |
+| test call (when a live voice model is picked) | 測試通話 | One short call that sends fixed words, not the person's voice. |
 | Text size; Text Size, Control Center (iOS's own names) | 文字大小; 文字大小, 控制中心 | iOS's own Chinese names for the control. |
 | the app (thread author, "app") | 程式 / Infinitary | 程式 as a short label, Infinitary where a sentence needs the app's name. |
 | the checks (passed / failed / running) | 檢查（已通過 / 未通過 / 執行中） | Always keeps the word 檢查, as the English keeps "checks". |
@@ -259,6 +268,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | token (a collector's) | 權杖 | What a headers command prints for the collector. |
 | token (a custom API's token command) | 權杖 | Microsoft Taiwan's word, only on that form; model sizes stay "token" as on the usage line. |
 | token, credential (never said for a sign-in) | 登入 | Billable tokens on the usage line stay as token, as in English. |
+| top bar | 頂端列 | The bar across the top of the window. |
 | turn (one answer a model serves) | 一輪 | 「處理這一輪」. |
 | unsafe data reader | 不安全資料讀取者 | A crewmate that reads words anyone can write. |
 | Usage | 用量 | Standard. |

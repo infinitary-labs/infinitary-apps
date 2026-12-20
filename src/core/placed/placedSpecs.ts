@@ -5,6 +5,7 @@ import { offeringKey } from "@shared/modelSlots";
 import { backendForProvider, type SpeedOffer, speedOfferFor } from "@shared/providers";
 import { ROUTED_SEARCH } from "@shared/webSearch";
 import { type PlacedSpec, type PlacedState, placedSpecSchema, workOrders } from "@shared/work";
+import { APP_COMMAND_TOOL_NAME } from "../axi/names";
 import {
   ComputerBehindError,
   type ContractChangeName,
@@ -24,6 +25,26 @@ import {
 
 /** A computer that applies the skill switches of a task's policy (`policy-skill-switches.md`). */
 export const POLICY_SKILL_SWITCHES = contractChange("policy-skill-switches");
+/** A computer that holds runbooks from a project's own folder in a session's policy (`project-runbooks.md`). */
+export const PROJECT_RUNBOOKS = contractChange("project-runbooks");
+
+/** Whether a session serves a runbook from a project's own folder, which only a computer listing `PROJECT_RUNBOOKS` reads. */
+export function servesProjectRunbook(spec: Pick<SessionSpec, "runbooks">): boolean {
+  return spec.runbooks?.some((runbook) => runbook.source === "project") === true;
+}
+
+/**
+ * The runbooks an open names to a computer, by what it lists now: an older
+ * one cannot read a project source, and takes no turn of that session until
+ * it is updated (`placedOpens`). Each open and reopen asks again, so an
+ * updated computer hears every one and holds it to its own policy.
+ */
+export function runbooksThere(
+  runbooks: NonNullable<SessionSpec["runbooks"]>,
+  takesProjects: boolean,
+): NonNullable<SessionSpec["runbooks"]> {
+  return takesProjects ? runbooks : runbooks.filter((runbook) => runbook.source !== "project");
+}
 
 /** A computer that opens a session at the Max reasoning level (`reasoning-max.md`). */
 const REASONING_ABOVE_XHIGH = contractChange("reasoning-max");
@@ -233,7 +254,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     instructions: spec.instructions.base,
     ...(spec.homeSource ? { homeSource: spec.homeSource } : {}),
     ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
-    ...(spec.runbooks ? { runbooks: spec.runbooks } : {}),
+    ...(spec.runbooks
+      ? { runbooks: runbooksThere(spec.runbooks, takes.listsChange(deviceId, PROJECT_RUNBOOKS)) }
+      : {}),
     ...(spec.personalResources !== undefined
       ? {
           // A computer that cannot leave plugin skills out reads no personal
@@ -250,9 +273,19 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     ...(taskKey ? { taskKey } : {}),
     // Only to a computer that builds the fence, refused above for any other.
     ...(spec.fenced ? { fenced: true } : {}),
-    // Served commands, it binds the bridged tools there too, for its shell alone.
-    tools: [...spec.tools, ...(spec.appCommands ?? [])].map((tool) => tool.name),
-    ...(spec.appCommands ? { appCommands: true } : {}),
+    // Served commands, it binds the bridged tools there too, for its shell alone
+    // or for the command tool that computer builds over them in place of the home's.
+    tools: [
+      ...(spec.appCommandTool
+        ? spec.tools.filter((tool) => tool.name !== APP_COMMAND_TOOL_NAME)
+        : spec.tools),
+      ...(spec.appCommands ?? []),
+    ].map((tool) => tool.name),
+    ...(spec.appCommands
+      ? spec.appCommandTool
+        ? { appCommandTool: true }
+        : { appCommands: true }
+      : {}),
     ...(spec.providerSearch !== undefined && takes.listsChange(deviceId, WEB_SEARCH_LIST)
       ? { providerSearch: placedProviderSearch(spec.providerSearch) }
       : {}),

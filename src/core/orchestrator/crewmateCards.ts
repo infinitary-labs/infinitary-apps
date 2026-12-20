@@ -23,7 +23,9 @@ import { mergeActionsOf } from "@shared/mergeHeld";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
 import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
+import type { Rigor } from "@shared/rigor";
 import type { RiskAssessment } from "@shared/risk";
+import { mergeQuestionDecides } from "@shared/taskPolicies";
 import {
   failedChecksMergeWords,
   MERGE_NOT_NOW_WORDS,
@@ -74,6 +76,7 @@ import { allowsStop, standingAction, standingRefusal, standingStrip, yesStrip } 
 import { type CardChecksDeps, pendingCiGate } from "./crewmateCardChecks";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
+import { currentHandoff, mergeHandoff } from "./draftHandoff";
 import {
   type CoveredFailure,
   coveredNextStep,
@@ -1182,15 +1185,16 @@ export class CrewmateCards {
       if (
         !current ||
         !declaredMerge ||
-        !owner?.enabled() ||
+        !owner ||
+        !mergeQuestionDecides(this.options.tasks.policiesOf(current), owner.enabled()) ||
         declaredMerge.asksFirst ||
+        (!declaredMerge.review && mergeHandoff(current.delivery)) ||
         mergeHold(current.delivery) ||
-        (declaredMerge.review && this.mergeReviewOf(task.id, declaredMerge.review)?.skips) ||
-        this.options.tasks.policiesOf(current)?.autonomy.source !== "project"
+        (declaredMerge.review && this.mergeReviewOf(task.id, declaredMerge.review)?.skips)
       )
         return publish(checked, risk);
       return owner
-        .offer(current, declaredMerge.review, card)
+        .offer(current, declaredMerge.review, card, riskDeclaration)
         .catch((cause: unknown) => {
           if (cause instanceof SupersededMergeOffer) throw cause;
           return undefined;
@@ -1201,9 +1205,9 @@ export class CrewmateCards {
         });
     };
     const gated = (risk?: RiskAssessment) =>
-      (gate as Promise<"checked" | "running">).then(async (reading) => {
+      (gate as Promise<"checked" | "running" | "draft">).then(async (reading) => {
         const shown = await decideThenPublish(true, risk);
-        return reading === "checked" ? shown : `${shown} ${COMPLETION_REVISED_WHILE_RUNNING}`;
+        return reading === "running" ? `${shown} ${COMPLETION_REVISED_WHILE_RUNNING}` : shown;
       });
     const show = (risk?: RiskAssessment) => (gate ? gated(risk) : decideThenPublish(false, risk));
     const result = paused
@@ -1393,7 +1397,20 @@ export class CrewmateCards {
         });
       return;
     }
+    const handoff = mergeHandoff(record.delivery);
+    const draft = currentHandoff(record.delivery);
     this.host.keepOffer(taskId, offers, {
+      ...(handoff &&
+      !contribution &&
+      baseline &&
+      record.delivery?.headSha === head &&
+      handoff.number === prNumber
+        ? draft?.draft
+          ? { sendRound: draft.round }
+          : !handoff.draft
+            ? { afterDraft: handoff.round }
+            : {}
+        : {}),
       cardId,
       offerId,
       headSha: head,
@@ -1448,7 +1465,11 @@ export class CrewmateCards {
     const kept = coveringApproval(record, head, review);
     // A pull request merged outside the app leaves nothing for the approval
     // to merge: its card closes the task out instead.
-    if (!kept || (!review && record?.delivery?.ci === "merged")) return undefined;
+    if (
+      !kept ||
+      (!review && (record?.delivery?.ci === "merged" || currentHandoff(record?.delivery)?.draft))
+    )
+      return undefined;
     const reading = review ? undefined : record?.delivery;
     const failure: CoveredFailure =
       !reading || !head || reading.headSha !== head || currentCheckStatus(reading) !== "red"
@@ -1590,7 +1611,7 @@ export class CrewmateCards {
         : [{ id: MERGE_NOT_NOW_ID, label: MERGE_NOT_NOW_WORDS }];
     // A Quick or Default pull request can be made Careful from its merge
     // card (INF-562): drawn between Discard and Merge, so it takes ⌘2.
-    const careful: EmittedAction[] = this.offersCareful(taskId)
+    const careful: EmittedAction[] = this.offersCareful(taskId, declaredMerge)
       ? [{ id: "review-carefully", label: REVIEW_CAREFULLY_WORDS, care: "reviewed" }]
       : [];
     return { ...input, actions: [...declared, merge, ...beside, ...careful] };
@@ -1598,13 +1619,19 @@ export class CrewmateCards {
 
   /**
    * Whether a task's merge card offers Review carefully: pull-request work
-   * the captain merges himself, below Careful. Local merges, work that
-   * merges on its own and a Careful task get no button.
+   * the captain merges himself, below Careful. A card declaring asks_first
+   * waits for the captain's click even where autonomy is on, so it counts
+   * as theirs (INF-11293). Local merges, work that merges on its own and a
+   * Careful task get no button.
    */
-  private offersCareful(taskId: string): boolean {
+  private offersCareful(taskId: string, merge: MergeEffect): boolean {
     if (this.host.mergeModeFor(taskId) !== "merge-pr") return false;
     const policies = this.options.tasks.policiesOf(this.options.tasks.get(taskId));
-    return policies !== null && !policies.autonomy.value && policies.rigor.value !== "reviewed";
+    return reviewCarefullyOffered({
+      autonomy: policies?.autonomy.value,
+      rigor: policies?.rigor.value,
+      asksFirst: Boolean(merge.asksFirst),
+    });
   }
 
   /**
@@ -1684,4 +1711,19 @@ export function captainPlaceWords(place: CaptainPlace | undefined, now: number):
         ? "1 minute ago"
         : `${minutes} minutes ago`;
   return ` The captain's latest click or words came from their window on ${place.words}, ${ago}.`;
+}
+
+/**
+ * Whether a pull request's merge card offers Review carefully, from the
+ * task's policies and its card (INF-562, INF-11293): below Careful, and
+ * only where the captain's own click merges it - autonomy off, or a card
+ * whose merge declares asks_first. Unknown policies offer nothing.
+ */
+export function reviewCarefullyOffered(facts: {
+  autonomy: boolean | undefined;
+  rigor: Rigor | undefined;
+  asksFirst: boolean;
+}): boolean {
+  if (facts.autonomy === undefined || facts.rigor === undefined) return false;
+  return facts.rigor !== "reviewed" && (!facts.autonomy || facts.asksFirst);
 }

@@ -1,23 +1,17 @@
 import type { AutomationList, AutomationRule } from "@shared/automation";
 import { isServerIntegration } from "@shared/forgeKinds";
 import type { ForgesView } from "@shared/forges";
-import { formatDateTime, formatList } from "@shared/i18n/format";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
-  INBOX_WORDS,
-  INTEGRATION_EFFECT_WORDS,
   INTEGRATION_KIND_NAMES,
   INTEGRATION_NOTICES,
-  INTEGRATION_SECRET_WORDS,
   INTEGRATIONS_BROWSER_SIGN_IN_WORDS,
   INTEGRATIONS_MCP_WORDS,
   INTEGRATIONS_SIGN_IN_HOST,
   INTEGRATIONS_WORDS,
-  type IntegrationActionView,
-  type IntegrationDoorView,
   type IntegrationKind,
   type IntegrationMcpAdd,
-  type IntegrationNotice,
   type IntegrationPlacesView,
   type IntegrationRule,
   type IntegrationSettingsPatch,
@@ -31,44 +25,41 @@ import {
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
 import { isXAddress, X_CONNECTED_APPS_PAGE, X_CONSOLE_PAGE, X_NAME } from "@shared/x";
-import { type FormEvent, memo, useCallback, useEffect, useId, useRef, useState } from "react";
-import { useCopyCode } from "../accounts/CopyCode";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { choicesForUseOn, UseOnPanel, useUseOnProjects } from "../accounts/UseOnPanel";
 import { useShellStore } from "../app/store";
-import { Badge, Button, Input, Switch } from "../design";
+import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
-import { useFirstMateName, useHereAs } from "../devices/useFirstMatePlace";
-import {
-  googleUpdateThereWords,
-  isView,
-  RETURN_PASTE_WORDS,
-  type ViewMac,
-} from "../devices/viewWords";
-import { integrationEventLabel } from "./automationParts";
+import { useFirstMateName } from "../devices/useFirstMatePlace";
+import { googleUpdateThereWords, isView } from "../devices/viewWords";
 import { CommitsAs } from "./CommitsAs";
 import { ComputerGroup } from "./ComputerGroup";
 import { landOnForge } from "./forgeLanding";
+import { IntegrationActions, pressKey } from "./IntegrationActions";
+import { InboxDeleteRow, InboxSection } from "./IntegrationInbox";
+import { IntegrationKeys } from "./IntegrationKeys";
 import { IntegrationRow, type IntegrationRowPlace } from "./IntegrationRow";
+import { IntegrationNoticeAside, ReturnPaste } from "./IntegrationSignInAsides";
 import { splitIntegrations } from "./integrationSplit";
 import "./integrations.css";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { DeviceForgeRows } from "./DeviceForgeRows";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
-import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
-import { ActionRule, AskerLine } from "./IntegrationRule";
+import {
+  GOOGLE_ADD,
+  type GoogleAt,
+  GoogleOtherAccount,
+  GoogleRemoveConfirm,
+  needsSetup,
+  useGoogleAim,
+} from "./GoogleRowAsides";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
 import { SlackSetup } from "./SlackSetup";
-import {
-  LABEL_GAP,
-  ROW_GAP,
-  SECTION_GAP,
-  SectionLabel,
-  SettingError,
-  SettingRow,
-} from "./settingRows";
+import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
 import { XSetup } from "./XSetup";
 import "../accounts/connectChips.css";
 import "./forges.css";
@@ -118,7 +109,6 @@ const NO_FORGES: ForgesView = { signIns: [], hosts: [], flow: null, ended: null 
 
 const NO_PLACES: IntegrationPlacesView = { places: [], tasks: [] };
 const NO_PRESSES: ReadonlyMap<string, IntegrationRule> = new Map();
-const pressKey = (id: string, action: string) => `${id}\n${action}`;
 
 export function IntegrationsTab() {
   const thisMac = useShellStore((s) => s.thisMac);
@@ -126,6 +116,14 @@ export function IntegrationsTab() {
   const [forges, setForges] = useState<ForgesView>(NO_FORGES);
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  /**
+   * The row whose Use on picker is open (docs/integrations.md, "Use on"),
+   * and the row just added, whose picker opens once if its service already
+   * had a connection.
+   */
+  const [useOnOpen, setUseOnOpen] = useState<string | null>(null);
+  const [askUseOn, setAskUseOn] = useState<string | null>(null);
+  const useOnProjects = useUseOnProjects();
   const [editing, setEditing] = useState<{ id: string; trigger: HTMLButtonElement } | null>(null);
   const [starting, setStarting] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -160,6 +158,10 @@ export function IntegrationsTab() {
   const noticeFrom = useRef<HTMLElement | null>(null);
   /** Google's own-client setup is open (docs/integrations.md, "Google"). */
   const [setup, setSetup] = useState(false);
+  const google = useGoogleAim(view);
+  const { googleAt, aimedGoogle, aimGoogle, removing, setRemoving, returnRow } = google;
+  const { setReturnRow, googleRows, googleAddClient, googleClient, googleRowAt } = google;
+  const { googleAdd, googleHere, inFoot } = google;
   const hostSignIn = useForgeHostSignIn();
   const pending = useShellStore((s) => s.pendingForgeSignIn);
   // The words from outside this build keeps for a while, deleted in the Data section below.
@@ -265,14 +267,16 @@ export function IntegrationsTab() {
       const run = ++browserRun.current;
       setError(null);
       setBrowser(kind);
+      const target = kind === "google" ? aimedGoogle().target : undefined;
       window.infinitary.integrations
-        .signIn(kind, consent)
+        .signIn(kind, consent, target)
         .then(({ id, view: next }) => {
           if (browserRun.current !== run) return;
           setBrowser(null);
           setView(next);
           setEditing(null);
           setOpen(id);
+          setAskUseOn(id);
         })
         .catch((caught: unknown) => {
           if (browserRun.current !== run) return;
@@ -280,7 +284,7 @@ export function IntegrationsTab() {
           setError(caught instanceof Error ? caught.message : String(caught));
         });
     },
-    [],
+    [aimedGoogle],
   );
   // A kind with a notice shows it first (INF-949): its page opens only on
   // the notice's accept, and Cancel, or leaving the tab, asks nothing.
@@ -308,7 +312,9 @@ export function IntegrationsTab() {
     setNotice(null);
     // Keeping a client replaces the control that opened its setup: the Set up
     // Google chip by the sign-in chip, a row's Set up again by its next step.
-    const row = view.integrations.find((integration) => integration.kind === notice);
+    const row = view.integrations.find((integration) =>
+      notice === "google" ? integration.id === aimedGoogle().place : integration.kind === notice,
+    );
     const back = noticeFrom.current?.isConnected
       ? noticeFrom.current
       : row
@@ -319,14 +325,6 @@ export function IntegrationsTab() {
         : document.querySelector<HTMLElement>(`[data-forge-chip="${notice}"]`);
     back?.focus();
   };
-  // Google signs in only as the person's own client: with none kept, or one
-  // Google refused, its sign-in is the setup, which goes on to the notice.
-  const googleClient =
-    view.integrations.find((row) => row.kind === "google")?.client ??
-    view.addable.find((entry) => entry.kind === "google")?.client;
-  const googleNeedsSetup =
-    googleClient !== undefined &&
-    ((!googleClient.kept && !googleClient.runClient) || googleClient.refused !== undefined);
   const openSetup = useCallback(() => {
     setError(null);
     setNotice(null);
@@ -335,11 +333,17 @@ export function IntegrationsTab() {
     setSetup(true);
   }, []);
   const beginSignIn = useCallback(
-    (kind: IntegrationKind) => {
-      if (kind === "google" && googleNeedsSetup) openSetup();
+    (kind: IntegrationKind, at?: GoogleAt) => {
+      if (kind === "google" && at) aimGoogle(at);
+      const place = aimedGoogle().place;
+      const client =
+        place === null
+          ? view.addable.find((entry) => entry.kind === "google")?.client
+          : view.integrations.find((row) => row.id === place)?.client;
+      if (kind === "google" && needsSetup(client)) openSetup();
       else startBrowserSignIn(kind);
     },
-    [googleNeedsSetup, openSetup, startBrowserSignIn],
+    [view, aimedGoogle, aimGoogle, openSetup, startBrowserSignIn],
   );
   const cancelSetup = () => {
     setSetup(false);
@@ -439,7 +443,16 @@ export function IntegrationsTab() {
     setAdding(false);
     setEditing(null);
     setOpen(id);
+    setAskUseOn(id);
   };
+  // A second account of a service asks once where to use it, as a new AI account does.
+  useEffect(() => {
+    if (askUseOn === null) return;
+    const added = view.integrations.find((integration) => integration.id === askUseOn);
+    if (!added) return;
+    setAskUseOn(null);
+    if (added.several && added.takesUseOn) setUseOnOpen(added.id);
+  }, [askUseOn, view.integrations]);
   const formCancel = () => {
     setAdding(false);
     (slackSetup ? slackChip : xSetup ? xChip : addChip).current?.focus();
@@ -504,8 +517,10 @@ export function IntegrationsTab() {
     const kind =
       view.addable.find((entry) => entry.kind === pending)?.kind ??
       view.integrations.find((row) => row.kind === pending)?.kind;
-    if (kind) beginSignIn(kind);
-  }, [pending, loaded, signIn, view, forges, beginSignIn]);
+    // A card's Google sign-in names no account: the first row, or the next account with none.
+    const first = view.integrations.find((row) => row.kind === "google");
+    if (kind) beginSignIn(kind, kind === "google" && first ? googleRowAt(first.id) : GOOGLE_ADD);
+  }, [pending, loaded, signIn, view, forges, beginSignIn, googleRowAt]);
 
   // The inbox has nothing to wait for: it is on when the answer comes back.
   const turnOnInbox = () => {
@@ -557,11 +572,27 @@ export function IntegrationsTab() {
         setError(caught instanceof Error ? caught.message : String(caught));
       });
   };
-  const googleRow = view.integrations.find((integration) => integration.kind === "google");
+  // One return check, for the Google row whose step was pressed last.
+  const googleRow = googleRows.find((row) => row.id === returnRow) ?? googleRows[0];
   const googleState = googleRow && googleClientState(googleRow.client, googleRow.health);
   const googleReturn = useGoogleReturnCheck(googleState, async () => {
     if (googleRow) setView(await window.infinitary.integrations.check(googleRow.id));
   });
+  const answerOther = (add: boolean) =>
+    change(async () => {
+      const { id, view: next } = await window.infinitary.integrations.answerOtherAccount(
+        "google",
+        add,
+      );
+      if (id) setOpen(id);
+      return next;
+    });
+  const remove = (integration: IntegrationView) => {
+    setRemoving(null);
+    if (integration.kind === "mcp" && integration.runs && isXAddress(integration.runs))
+      setXRemoved(true);
+    change(() => window.infinitary.integrations.remove(integration.id));
+  };
 
   const github = forges.signIns.find((row) => row.host === INTEGRATIONS_SIGN_IN_HOST);
   const flowHere = (forges.flow ?? forges.ended)?.host === INTEGRATIONS_SIGN_IN_HOST;
@@ -629,6 +660,7 @@ export function IntegrationsTab() {
   const setupAside = setup && (
     <GoogleClientSetup
       refused={googleClient?.refused !== undefined}
+      {...(googleAt.target ? { target: googleAt.target } : {})}
       onKept={setupKept}
       onCancel={cancelSetup}
     />
@@ -642,7 +674,15 @@ export function IntegrationsTab() {
   const githubAddable = view.addable.find((entry) => entry.kind === "github");
 
   const connectionBlock = (integration: IntegrationView, place: IntegrationRowPlace) => {
-    const client = integration.kind === "google" ? googleState : undefined;
+    const client =
+      integration.kind === "google"
+        ? googleClientState(integration.client, integration.health)
+        : undefined;
+    const returning = client !== undefined && integration.id === googleRow?.id;
+    const other =
+      integration.kind === "google" && view.otherAccount?.connection === integration.id
+        ? view.otherAccount
+        : undefined;
     const forge =
       integration.host || integration.kind === "github"
         ? forges.signIns.find((row) => row.host === (integration.host ?? INTEGRATIONS_SIGN_IN_HOST))
@@ -656,22 +696,26 @@ export function IntegrationsTab() {
           onClient={
             (client?.next === "open" || client?.next === "turn-on") && client.link
               ? () => {
-                  googleReturn.pressed();
+                  setReturnRow(integration.id);
+                  googleReturn.pressed(client);
                   void window.infinitary.app.openExternal(client.link ?? "");
                 }
               : client?.next === "sign-in-again"
-                ? () => beginSignIn(integration.kind)
-                : openSetup
+                ? () => beginSignIn(integration.kind, googleRowAt(integration.id))
+                : () => {
+                    aimGoogle(googleRowAt(integration.id));
+                    openSetup();
+                  }
           }
           way={forge?.way}
-          clientChecking={client !== undefined && googleReturn.checking}
+          clientChecking={returning && googleReturn.checking}
           open={open === integration.id}
           busy={
             integration.kind === "github"
               ? starting
               : integration.kind === "mcp"
                 ? mcpWait === integration.id
-                : browser === integration.kind
+                : browser === integration.kind && googleHere(integration.kind, integration.id)
           }
           onToggle={() => {
             setEditing(null);
@@ -692,16 +736,45 @@ export function IntegrationsTab() {
                 ? () => mcpSignInAgain(integration.id)
                 : integration.host
                   ? () => hostSignIn.connect(integration.host ?? "")
-                  : () => beginSignIn(integration.kind)
+                  : () =>
+                      beginSignIn(
+                        integration.kind,
+                        integration.kind === "google" ? googleRowAt(integration.id) : undefined,
+                      )
           }
           onCheck={() => change(() => window.infinitary.integrations.check(integration.id))}
           onPause={(paused) => configure(integration.id, { paused })}
-          onRemove={() => {
-            if (integration.kind === "mcp" && integration.runs && isXAddress(integration.runs))
-              setXRemoved(true);
-            change(() => window.infinitary.integrations.remove(integration.id));
-          }}
+          onRemove={() =>
+            // Removing a Google account deletes the Google content read through every one, so
+            // with another Google row standing the remove waits for its confirm.
+            integration.kind === "google" && googleRows.length > 1
+              ? setRemoving(integration.id)
+              : remove(integration)
+          }
+          useOn={
+            integration.takesUseOn
+              ? {
+                  projects: choicesForUseOn(useOnProjects, integration.useOn),
+                  onOpen: () => setUseOnOpen(integration.id),
+                }
+              : undefined
+          }
         />
+        {useOnOpen === integration.id && integration.takesUseOn && (
+          <UseOnPanel
+            account={integration.name}
+            useOn={integration.useOn}
+            offer={{
+              projects: choicesForUseOn(useOnProjects, integration.useOn),
+              // The write's own refusal rejects, so the picker stays open with its words.
+              onSave: (projects) =>
+                window.infinitary.integrations
+                  .configure(integration.id, { useOn: projects })
+                  .then(setView),
+            }}
+            onClose={() => setUseOnOpen(null)}
+          />
+        )}
         {integration.outOfCredits && (
           <p className="fm-integrations-renamed" data-integration-out-of-credits={integration.id}>
             {m.integrationsXOutOfCredits()}{" "}
@@ -731,7 +804,7 @@ export function IntegrationsTab() {
         )}
         {client && (
           <p className="fm-integrations-renamed" data-integration-client-detail={integration.id}>
-            {googleReturn.detail ?? client.detail}
+            {(returning ? googleReturn.detail : undefined) ?? client.detail}
           </p>
         )}
         {integration.kind === "google" && (
@@ -741,8 +814,18 @@ export function IntegrationsTab() {
             aria-live="polite"
             data-integration-client-cleared={integration.id}
           >
-            {googleReturn.cleared}
+            {returning ? googleReturn.cleared : ""}
           </p>
+        )}
+        {removing === integration.id && (
+          <GoogleRemoveConfirm
+            integration={integration}
+            onRemove={() => remove(integration)}
+            onCancel={() => setRemoving(null)}
+          />
+        )}
+        {other && (
+          <GoogleOtherAccount integration={integration} other={other} onAnswer={answerOther} />
         )}
         {open === integration.id &&
           editing?.id === integration.id &&
@@ -783,7 +866,23 @@ export function IntegrationsTab() {
             onAction={(name, enabled) =>
               configure(integration.id, { actions: { [name]: enabled } })
             }
+            onGroupRule={(effect, allowed) => {
+              setError(null);
+              return window.infinitary.integrations
+                .groupRule(integration.id, effect, allowed, integration.runsRevision)
+                .then(setView)
+                .catch((caught: unknown) => {
+                  setError(caught instanceof Error ? caught.message : String(caught));
+                  throw caught;
+                });
+            }}
           />
+        )}
+        {open === integration.id && forge?.way === "cli" && (
+          // The app's git keeps its own sign-ins from crewmates; GitHub CLI's stays readable to them.
+          <p className="fm-integrations-runs" data-integration-cli-reach={integration.id}>
+            {m.settingsIntegrationsCliCrewReach()}
+          </p>
         )}
         {open === integration.id &&
           integration.kind === "mcp" &&
@@ -805,9 +904,9 @@ export function IntegrationsTab() {
         {forge && <CommitsAs connection={forge} hostName={integration.name} where={homeWhere} />}
         {integration.host && hostSignIn.asideFor(integration.host)}
         {integration.kind === "github" && aside}
-        {integration.kind === "google" && setupAside}
-        {notice === integration.kind && noticeAside}
-        {browser === integration.kind && browserAside}
+        {integration.kind === "google" && googleAt.place === integration.id && setupAside}
+        {notice === integration.kind && googleHere(notice, integration.id) && noticeAside}
+        {browser === integration.kind && googleHere(browser, integration.id) && browserAside}
         {mcpWait === integration.id && mcpSignInWait && (
           <div className="fm-connect-aside fm-forges-aside">{mcpSignInWait}</div>
         )}
@@ -848,9 +947,9 @@ export function IntegrationsTab() {
   const connectionsFootOpen =
     connectionKinds.length > 0 ||
     adding ||
-    (setup && !googleRow) ||
-    (notice !== null && !view.integrations.some((row) => row.kind === notice)) ||
-    (browser !== null && !view.integrations.some((row) => row.kind === browser));
+    (setup && googleAt.place === null) ||
+    (notice !== null && inFoot(notice)) ||
+    (browser !== null && inFoot(browser));
 
   return (
     <section
@@ -950,14 +1049,17 @@ export function IntegrationsTab() {
                         {plusIcon}
                         <span>{INTEGRATIONS_MCP_WORDS.add}</span>
                       </button>
-                    ) : kind.kind === "google" && googleNeedsSetup ? (
+                    ) : kind.kind === "google" && needsSetup(googleAddClient) ? (
                       <button
                         type="button"
                         className="fm-connect-chip"
                         data-forge-chip={kind.kind}
-                        aria-expanded={setup}
+                        aria-expanded={setup && googleAt.place === null}
                         disabled={browser === kind.kind}
-                        onClick={openSetup}
+                        onClick={() => {
+                          aimGoogle(googleAdd());
+                          openSetup();
+                        }}
                       >
                         {plusIcon}
                         <span>{kind.name}</span>
@@ -965,26 +1067,32 @@ export function IntegrationsTab() {
                     ) : (
                       <HostChip
                         host={{ host: kind.kind, name: kind.name }}
-                        busy={browser === kind.kind}
-                        onConnect={() => beginSignIn(kind.kind)}
+                        busy={browser === kind.kind && googleHere(kind.kind, null)}
+                        onConnect={() =>
+                          beginSignIn(kind.kind, kind.kind === "google" ? googleAdd() : undefined)
+                        }
                       />
                     )}
                   </span>
                 ))}
+                {/* A pick stays after the first account; another one asks for its own name first. */}
                 {mcpAddable &&
-                  MCP_SIGN_IN_PICKS.filter(
-                    (pick) =>
-                      !view.integrations.some(
-                        (row) => row.kind === "mcp" && row.runs === pick.runs,
-                      ),
-                  ).map((pick) => (
+                  MCP_SIGN_IN_PICKS.map((pick) => (
                     <button
                       key={pick.runs}
                       type="button"
                       className="fm-connect-chip"
                       data-integration-mcp-pick={pick.name}
                       aria-label={m.integrationsMcpAdd({ name: pick.name })}
-                      onClick={() => openMcpForm({ server: pick, go: true })}
+                      onClick={() =>
+                        openMcpForm(
+                          view.integrations.some(
+                            (row) => row.kind === "mcp" && row.runs === pick.runs,
+                          )
+                            ? { server: { name: "", runs: pick.runs }, go: false }
+                            : { server: pick, go: true },
+                        )
+                      }
                     >
                       {plusIcon}
                       <span>{pick.name}</span>
@@ -1059,9 +1167,9 @@ export function IntegrationsTab() {
                 onCancel={formCancel}
               />
             )}
-            {!googleRow && setupAside}
-            {notice && !view.integrations.some((row) => row.kind === notice) && noticeAside}
-            {browser && !view.integrations.some((row) => row.kind === browser) && browserAside}
+            {googleAt.place === null && setupAside}
+            {notice && inFoot(notice) && noticeAside}
+            {browser && inFoot(browser) && browserAside}
           </div>
         )}
       </section>
@@ -1099,545 +1207,5 @@ export function IntegrationsTab() {
         </div>
       )}
     </section>
-  );
-}
-
-/**
- * A kind's notice before its sign-in (INF-949; design skill
- * `components/integrations/IntegrationRow`): what it uses and where it
- * goes, then Accept, which starts the sign-in, beside Cancel, which asks
- * nothing. It takes the focus when it opens, so it is read from the top
- * and Tab reaches Accept; it never closes by itself.
- */
-function IntegrationNoticeAside({
-  kind,
-  notice,
-  there,
-  onAccept,
-  onCancel,
-}: {
-  kind: IntegrationKind;
-  notice: IntegrationNotice;
-  /**
-   * On a computer that controls a first mate too old to take this sign-in
-   * from here: the update it needs, in place of the accept.
-   */
-  there?: string;
-  onAccept: () => void;
-  onCancel: () => void;
-}) {
-  const ids = useId();
-  const box = useRef<HTMLElement>(null);
-  useEffect(() => {
-    box.current?.focus();
-  }, []);
-  return (
-    <div className="fm-connect-aside fm-forges-aside">
-      <section
-        ref={box}
-        tabIndex={-1}
-        className="fm-integrations-notice"
-        data-integration-notice={kind}
-        aria-labelledby={`${ids}-title`}
-      >
-        <div id={`${ids}-title`} className="fm-integrations-notice-title">
-          {notice.title}
-        </div>
-        <p className="fm-integrations-notice-lead">{notice.lead}</p>
-        {there && (
-          <p className="fm-integrations-notice-lead" data-integration-notice-there="">
-            {there}
-          </p>
-        )}
-        {notice.groups.map((group, index) => (
-          <div key={group.heading} className="fm-integrations-notice-group">
-            <div id={`${ids}-${index}`} className="fm-integrations-notice-head">
-              {group.heading}
-            </div>
-            <ul aria-labelledby={`${ids}-${index}`}>
-              {group.items.map((item) => (
-                <li key={item.text}>
-                  {item.name && <span className="fm-integrations-notice-name">{item.name}</span>}
-                  {item.text}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <p className="fm-integrations-notice-closing">{notice.closing}</p>
-        <div className="fm-forges-aside-actions">
-          <Button variant="primary" size="sm" onClick={onAccept} disabled={there !== undefined}>
-            {notice.accept}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={onCancel}>
-            {notice.cancel}
-          </Button>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-/**
- * The address the browser ended on, pasted, for a sign-in whose return this
- * computer could not catch: sent to the first mate's computer, which hands
- * it to the waiting sign-in; its refusal shows under the field.
- */
-function ReturnPaste({ mac, id, name }: { mac: ViewMac; id: string; name: string }) {
-  const [typed, setTyped] = useState("");
-  const [sending, setSending] = useState(false);
-  const [refusal, setRefusal] = useState<string | null>(null);
-  const send = (event: FormEvent) => {
-    event.preventDefault();
-    if (!typed.trim()) return;
-    setSending(true);
-    setRefusal(null);
-    window.infinitary.integrations
-      .signInReturn(id, typed.trim())
-      .then(({ status }) => {
-        if (status !== 200) setRefusal(RETURN_PASTE_WORDS.refused);
-      })
-      .catch((caught: unknown) =>
-        setRefusal(caught instanceof Error ? caught.message : String(caught)),
-      )
-      .finally(() => setSending(false));
-  };
-  return (
-    <form data-integration-return-paste="" onSubmit={send}>
-      <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
-        {RETURN_PASTE_WORDS.lead(name)}
-      </div>
-      <div
-        style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 8 }}
-      >
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <Input
-            mono
-            value={typed}
-            placeholder={RETURN_PASTE_WORDS.placeholder}
-            onChange={(event) => setTyped(event.target.value)}
-            aria-label={RETURN_PASTE_WORDS.label(name)}
-          />
-        </div>
-        <Button variant="primary" size="sm" type="submit" disabled={!typed.trim() || sending}>
-          {RETURN_PASTE_WORDS.send(mac)}
-        </Button>
-      </div>
-      {refusal && (
-        <div
-          role="alert"
-          style={{ fontSize: "var(--text-sm)", color: "var(--danger)", marginTop: 8 }}
-        >
-          {refusal}
-        </div>
-      )}
-    </form>
-  );
-}
-
-/**
- * An open row's actions: what each does, its rule, and its switch; then
- * what it can tell - an MCP server's "A resource changed" - which a rule
- * in Automation listens to. A pressed rule shows the rule it asked for
- * until the core answers.
- */
-function IntegrationActions({
-  integration,
-  places,
-  pressed,
-  onForget,
-  onAction,
-  onRule,
-}: {
-  integration: IntegrationView;
-  places: IntegrationPlacesView;
-  pressed: ReadonlyMap<string, IntegrationRule>;
-  onForget: (action: string, scope: string) => void;
-  onAction: (name: string, enabled: boolean) => void;
-  onRule: (name: string, allowed: boolean) => void;
-}) {
-  // The same three functions on every draw, calling the newest ones given, so
-  // an action whose line did not change is not drawn again.
-  const given = useRef({ onForget, onAction, onRule });
-  given.current = { onForget, onAction, onRule };
-  const [calls] = useState(() => ({
-    onForget: (action: string, scope: string) => given.current.onForget(action, scope),
-    onAction: (name: string, enabled: boolean) => given.current.onAction(name, enabled),
-    onRule: (name: string, allowed: boolean) => given.current.onRule(name, allowed),
-  }));
-  const asker = integration.asker;
-  return (
-    <>
-      <AskerLine integration={integration} />
-      <ul
-        className="fm-integrations-actions"
-        aria-label={m.settingsIntegrationsActionsLabel({ name: integration.name })}
-        data-integration-actions={integration.id}
-      >
-        {integration.actions.map((action) => {
-          const rule = action.enabled
-            ? pressed.get(pressKey(integration.id, action.name))
-            : undefined;
-          return (
-            <IntegrationActionLine
-              key={action.name}
-              action={rule && rule !== action.rule ? { ...action, rule } : action}
-              asker={asker}
-              places={places.places.filter(
-                (place) => place.integration === integration.id && place.action === action.name,
-              )}
-              {...calls}
-            />
-          );
-        })}
-        {integration.events?.map((event) => (
-          <li key={`event-${event.name}`} data-integration-event={event.name}>
-            <span className="fm-integrations-action-label">
-              {integrationEventLabel(integration, event)}
-            </span>
-            <Badge tone="outline">{INTEGRATIONS_MCP_WORDS.events}</Badge>
-            <span />
-            <span />
-          </li>
-        ))}
-      </ul>
-      <TaskYeses integration={integration} tasks={places.tasks} />
-    </>
-  );
-}
-
-type ActionLineProps = {
-  action: IntegrationActionView;
-  asker: string | undefined;
-  places: IntegrationPlacesView["places"];
-  onForget: (action: string, scope: string) => void;
-  onAction: (name: string, enabled: boolean) => void;
-  onRule: (name: string, allowed: boolean) => void;
-};
-
-/**
- * Every view the core sends is new objects, so a line compares what it
- * shows: on a server of hundreds of actions, drawing every line again for
- * each change held the window's thread over 50 ms.
- */
-const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const sameLine = (a: ActionLineProps, b: ActionLineProps) =>
-  a.asker === b.asker &&
-  a.onForget === b.onForget &&
-  a.onAction === b.onAction &&
-  a.onRule === b.onRule &&
-  sameJson(a.action, b.action) &&
-  sameJson(a.places, b.places);
-
-/** One action's line - its label, effect, rule and switch - and the places under it. */
-const IntegrationActionLine = memo(function IntegrationActionLine({
-  action,
-  asker,
-  places,
-  onForget,
-  onAction,
-  onRule,
-}: ActionLineProps) {
-  return (
-    <>
-      <li data-integration-action={action.name}>
-        <span className="fm-integrations-action-label">
-          {action.label}
-          {action.blocked && (
-            <span
-              className="fm-integrations-action-blocked"
-              data-integration-action-blocked={action.name}
-            >
-              {m.integrationsMcpBlocked()}
-            </span>
-          )}
-        </span>
-        <Badge tone="outline">{INTEGRATION_EFFECT_WORDS[action.effect]}</Badge>
-        <ActionRule action={action} asker={asker} onRule={onRule} />
-        <Switch
-          checked={action.enabled}
-          aria-label={`${action.label} on`}
-          onChange={(enabled) => onAction(action.name, enabled)}
-        />
-      </li>
-      <ActionPlaceKept action={action} asker={asker} />
-      <ActionPlaces action={action.name} places={places} onForget={onForget} />
-    </>
-  );
-}, sameLine);
-
-/**
- * The box of the captain's own command, `infinitary-axi`, in the inbox's
- * place (docs/axi-commands.md, "Infinitary from your terminal"; INF-1894),
- * kept as the inbox's box was (docs/integrations.md, "The inbox"; the
- * captain's reply on INF-1214: "it should be its own section, and default
- * it's off, and we tell the user what it is, and that they can turn it
- * on"): its name, what it is and a switch, then, while it is on, the line
- * to copy, one note, and whether a rule tells the first mate. The switch is
- * the connection's pause (INF-1567, direction C): off, the notes and the key
- * stay and scripts get an error.
- */
-function InboxSection({
-  inbox,
-  rules,
-  loaded,
-  onTurn,
-  onLink,
-}: {
-  inbox: IntegrationView | undefined;
-  rules: readonly AutomationRule[] | null;
-  loaded: boolean;
-  onTurn: (on: boolean) => void;
-  onLink: () => void;
-}) {
-  const firstMateName = useFirstMateName();
-  const on = inbox !== undefined && !inbox.paused;
-  const box = useRef<HTMLDivElement>(null);
-  // A card or a panel that named the Inbox (`settingsItem` "inbox"): its
-  // switch takes the keyboard, and turning it on stays the captain's click.
-  const arrival = useShellStore(
-    (s) => s.settingsItem?.section === "integrations" && s.settingsItem.item === "inbox",
-  );
-  useEffect(() => {
-    if (!arrival || !loaded) return;
-    useShellStore.getState().clearSettingsItem();
-    const toggle = box.current?.querySelector<HTMLElement>('[role="switch"]');
-    if (!toggle) return;
-    toggle.scrollIntoView?.({ block: "nearest" });
-    focusWithRing(toggle);
-  }, [arrival, loaded]);
-  return (
-    <div
-      ref={box}
-      className="fm-forges-box fm-integrations-inbox"
-      // Its place in the shared list (src/shared/settingsPlaces.ts), which a card lands on.
-      data-setting="inbox"
-      data-inbox-section={on ? "on" : "off"}
-    >
-      <div className="fm-integrations-inbox-head">
-        <div>
-          <div className="fm-integrations-inbox-title">{INBOX_WORDS.title}</div>
-          <p className="fm-integrations-door-lead">
-            {firstMateName === null
-              ? INBOX_WORDS.intro
-              : m.settingsIntegrationsCommandIntro({ computer: firstMateName })}
-          </p>
-        </div>
-        <Switch checked={on} disabled={!loaded} aria-label={INBOX_WORDS.toggle} onChange={onTurn} />
-      </div>
-      {loaded && !on && (
-        <p className="fm-integrations-door-note" data-inbox-off={inbox ? "kept" : "new"}>
-          {inbox ? `${INBOX_WORDS.offKept} ${INBOX_WORDS.off}` : INBOX_WORDS.off}
-        </p>
-      )}
-      {on && inbox.door && <InboxDoorPanel door={inbox.door} rules={rules} onLink={onLink} />}
-    </div>
-  );
-}
-
-/**
- * Whether a rule tells the first mate of a note (INF-1567, the captain's
- * q4: "the box then never says told at once when it is false"): a
- * turned-on rule listens; else one paused in Automation, named; else none.
- */
-function inboxRuleLine(rules: readonly AutomationRule[]): {
-  state: "told" | "paused" | "none";
-  words: string;
-} {
-  if (rules.some((rule) => rule.state === "enabled" && rule.stopped === undefined))
-    return { state: "told", words: INBOX_WORDS.told };
-  const paused = rules.find((rule) => rule.state === "paused");
-  if (paused)
-    return { state: "paused", words: INBOX_WORDS.rulePaused(paused.name ?? INBOX_WORDS.ruleName) };
-  return { state: "none", words: INBOX_WORDS.noRule };
-}
-
-/**
- * The inbox's open part (docs/integrations.md, "The inbox"; INF-1474, the
- * captain's wording B, shown whole on their reply to INF-1475): the line a
- * program runs, in full and copied with one press, and one note; then the
- * short name's link where the folder takes one or already holds it (the
- * captain's q4: nothing where it cannot be made); then whether a rule
- * tells the first mate, and what off does (INF-1567).
- */
-function InboxDoorPanel({
-  door,
-  rules,
-  onLink,
-}: {
-  door: IntegrationDoorView;
-  rules: readonly AutomationRule[] | null;
-  onLink: () => void;
-}) {
-  const { state, copy, status } = useCopyCode(door.line, true);
-  const { link } = door;
-  const rule = rules && inboxRuleLine(rules);
-  return (
-    <div className="fm-integrations-door" data-inbox-door={link.state}>
-      <div className="fm-integrations-door-line">
-        <code data-inbox-line="">{door.line}</code>
-        <span>
-          <Button
-            variant="secondary"
-            size="sm"
-            pending={state === "copying"}
-            pendingLabel={m.settingsIntegrationsCopying()}
-            onClick={() => void copy()}
-          >
-            {INBOX_WORDS.copy}
-          </Button>
-          {status}
-        </span>
-      </div>
-      <p className="fm-integrations-door-note" data-inbox-example-note="">
-        {INBOX_WORDS.exampleNote}
-      </p>
-      {(link.state === "linked" || link.state === "offered") && (
-        <div className="fm-integrations-door-link" data-inbox-link={link.state}>
-          <span>
-            {link.state === "linked"
-              ? INBOX_WORDS.linked(link.path)
-              : INBOX_WORDS.offered(link.path.slice(0, link.path.lastIndexOf("/")))}
-          </span>
-          {link.state === "offered" && (
-            <Button variant="secondary" size="sm" onClick={onLink}>
-              {INBOX_WORDS.link}
-            </Button>
-          )}
-        </div>
-      )}
-      <p className="fm-integrations-door-note" data-inbox-setup="">
-        {INBOX_WORDS.setup(link.state === "linked")}
-      </p>
-      {door.oldName && (
-        <p className="fm-integrations-door-note" data-inbox-old-name="">
-          {INBOX_WORDS.oldName(
-            formatDateTime(door.oldName.at, { dateStyle: "medium", timeStyle: "short" }),
-            door.oldName.cwd,
-          )}
-        </p>
-      )}
-      <p className="fm-integrations-door-lead" data-inbox-rule={rule?.state ?? "unread"}>
-        {rule ? `${rule.words} ` : ""}
-        {INBOX_WORDS.offKeeps}
-      </p>
-    </div>
-  );
-}
-
-/**
- * The inbox's delete, in the Data section (INF-1567, direction C): every
- * note the person's scripts sent and the inbox's key go, and the inbox is
- * off. Armed on the first press and run on the second, as the Gmail and
- * Calendar content's delete is.
- */
-function InboxDeleteRow({ onDelete }: { onDelete: () => Promise<void> }) {
-  const [armed, setArmed] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const remove = () => {
-    if (deleting) return;
-    if (!armed) {
-      setArmed(true);
-      return;
-    }
-    setDeleting(true);
-    setError(null);
-    onDelete()
-      .catch((caught: unknown) =>
-        setError(caught instanceof Error ? caught.message : String(caught)),
-      )
-      .finally(() => {
-        setDeleting(false);
-        setArmed(false);
-      });
-  };
-  return (
-    <SettingRow
-      id="delete-inbox-notes"
-      title={INBOX_WORDS.deleteTitle}
-      description={INBOX_WORDS.deleteLead}
-      error={error}
-      control={
-        <Button
-          variant={armed ? "danger" : "ghost"}
-          size="sm"
-          onClick={remove}
-          pending={deleting}
-          pendingLabel={INBOX_WORDS.pending}
-        >
-          {armed ? INBOX_WORDS.confirm : INBOX_WORDS.delete}
-        </Button>
-      }
-    />
-  );
-}
-
-/**
- * An open row's keys (docs/integrations.md, "Keys"): each slot its kind
- * declares, whether a value is kept, and a write-only field. The field
- * starts empty every time, and no call this component makes ever returns
- * a kept value.
- */
-function IntegrationKeys({
-  integration,
-  onSave,
-}: {
-  integration: IntegrationView;
-  onSave: (slot: string, value: string | null) => void;
-}) {
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const words = INTEGRATION_SECRET_WORDS;
-  const here = useHereAs();
-  return (
-    <div className="fm-integrations-keys" data-integration-keys={integration.id}>
-      <div className="fm-integrations-keys-head">{words.heading}</div>
-      <ul aria-label={`${integration.name} ${words.heading.toLowerCase()}`}>
-        {(integration.secrets ?? []).map((slot) => {
-          const draft = drafts[slot.name] ?? "";
-          const save = () => {
-            if (!draft.trim()) return;
-            onSave(slot.name, draft);
-            setDrafts((all) => ({ ...all, [slot.name]: "" }));
-          };
-          return (
-            <li key={slot.name} data-integration-key={slot.name} data-kept={slot.kept}>
-              <span className="fm-integrations-action-label">{slot.label}</span>
-              <span className="fm-forges-state" data-tone={slot.kept ? undefined : "danger"}>
-                {slot.kept ? here(words.kept) : words.missing}
-              </span>
-              <form
-                className="fm-integrations-key-entry"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  save();
-                }}
-              >
-                <Input
-                  type="password"
-                  mono
-                  autoComplete="off"
-                  aria-label={slot.label}
-                  placeholder={words.placeholder}
-                  value={draft}
-                  onChange={(event) =>
-                    setDrafts((all) => ({ ...all, [slot.name]: event.target.value }))
-                  }
-                />
-                <Button variant="primary" size="sm" disabled={!draft.trim()} onClick={save}>
-                  {slot.kept ? words.replace : words.save}
-                </Button>
-                {slot.kept && (
-                  <Button variant="ghost" size="sm" onClick={() => onSave(slot.name, null)}>
-                    {words.remove}
-                  </Button>
-                )}
-              </form>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="fm-integrations-keys-note">{here(words.stays)}</p>
-    </div>
   );
 }

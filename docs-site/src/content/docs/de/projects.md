@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "6d56aec8addb1f46"
+    "2bfb02b955a37ff1"
   "#settings-from-a-projects-files":
-    "4ec23274f83c72d3"
+    "082a97436fcc7e45"
   "#the-accounts-a-project-uses":
     "6b0171e915a198d4"
   "#remove-a-project":
@@ -221,6 +221,9 @@ Seine noch laufenden Überprüfungen werden dort, wo das Projekt liegt, abgebroc
 Wenn nichts ein angehaltenes Bündel voranbringt, erfährt dein erster Offizier es einmal und bringt es wieder in Gang: Er stößt die Reparatur an, versucht das Bündel erneut oder sagt dir, was es aufhält.
 Ein Bündel wartet auf die Überprüfungen, die sein eigener Pull Request ausführt, auch wenn der Branch keiner seiner Änderungen welche ausgeführt hat.
 Wartet ein Bündel zwei Stunden, ohne dass eine Überprüfung beginnt, erfährt dein erster Offizier es einmal und bietet einen Ausweg an, etwa **Überprüfungen für Pull Requests verlangen** auszuschalten, wenn die Pull Requests des Projekts keine Überprüfungen ausführen.
+Sobald die Überprüfungen eines Bündels bestanden sind, zeigt das Panel **Bündel** **führt zusammen** statt **prüft**.
+Schlägt das Zusammenführen dort fehl, wo das Projekt liegt, etwa bei einem Ausfall dort, versucht Infinitary es bei jedem Blick erneut, und die Details des Bündels nennen, wie viele Versuche fehlgeschlagen sind, und die letzte Antwort, die es bekam.
+Ist ein Bündel, dessen Überprüfungen bestanden sind, eine halbe Stunde später noch nicht zusammengeführt, erfährt dein erster Offizier es einmal und nennt dir den passenden Ausweg, etwa warten, das Bündel stoppen und neu starten oder es selbst dort zusammenführen, wo das Projekt liegt.
 Während eine Reparatur läuft oder eine Korrektur auf deine Bestätigung wartet, zeigt das Panel **Bündel** nur den Status (mit **Korrektur prüfen** oder **Karte öffnen**, wenn eine Karte auf dich wartet), und manuelle Eingriffe bleiben in **Einstellungen → Projekte** unter **Selbst eingreifen**.
 Das Panel sagt, was gerade geschieht, etwa **wird seit 14 Min. repariert** oder **braucht dich seit 14 Min.**, wer den nächsten Schritt hat und die letzte Berichtszeile der Reparatur, und zeigt seinen Überprüfungsbalken nur, während Überprüfungen laufen.
 Unter den wartenden Änderungen zählt eine Zeile, wie viele ins nächste Bündel passen, neu bauen, auf eine Reparatur warten, auf eine andere Änderung warten, auf der sie aufbauen (mit deren Schlüssel genannt), oder noch nicht geprüft sind, und nennt die dort wartende Korrektur eines angehaltenen Bündels, sodass die Zahlen zusammen die wartenden Änderungen ergeben.
@@ -233,8 +236,10 @@ Diese Dateien behalten die Fassung des Bündels, das Bündel schreibt sie neu, u
 **Vor dem Zusammenführen fragen** entscheidet, wer zusammenführt.
 In neuen Projekten ist die Einstellung aktiviert.
 Bei einem Merge-Angebot vergleicht das Entscheidungsmodell die Karte und die Liste geänderter Dateien mit deinen dauerhaften Anweisungen, ohne den Diff zu lesen.
+Es liest auch die Risikozeichnung der Karte, sodass eine Anweisung deren Bewertungen nennen kann, etwa „führe eine Änderung, die überall niedrig bewertet ist, ohne Rückfrage zusammen“ oder „frag mich zuerst bei jeder Änderung, die bei Rückgängig hoch bewertet ist“; eine Bewertung, die das Crewmitglied ausgelassen hat, zählt nie als niedrig.
 Erlaubt eine deiner Anweisungen die Änderung, führt die App die angebotene Version zusammen und nennt die Anweisung.
 Hast du die Entscheidung dir selbst vorbehalten, wartet die Karte auf deinen Klick.
+Ändert eine Reparatur Arbeit, die du schon bestätigt hast, etwa die Reparatur eines angehaltenen Bündels, die auf neuere Arbeit neu aufgebaut wurde, wird ihre neue Karte zum Zusammenführen genauso mit deinen Anweisungen verglichen, sodass eine Reparatur, die sie abdecken, ohne deinen Klick zusammengeführt wird.
 Entscheidet keine Anweisung, gilt die Projekteinstellung.
 Fügst du eine Anweisung hinzu oder änderst sie, während eine von einer deiner Anweisungen erlaubte Zusammenführung noch wartet, liest das Entscheidungsmodell dieselbe Version erneut: Erlaubt eine Anweisung sie weiterhin, geht die Zusammenführung weiter, sonst wartet sie auf dich, und die Aufgabe nennt die geänderte Anweisung.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
@@ -242,6 +247,8 @@ Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrag
 **Zusammenführen braucht ein Review** schaltet sich von selbst ein, wenn die Regeln des Projekts oder sein erster Pull Request zeigen, dass ein Zusammenführen auf das Review einer Person wartet, und du kannst es auch selbst ein- oder ausschalten.
 Solange es an ist, öffnet sich jeder Pull Request als Entwurf, und **Zum Review senden** auf seiner Karte markiert ihn als bereit zum Review.
 Wo der Host des Projekts Entwürfe ablehnt, öffnet sich der Pull Request erst, wenn du dies ausschaltest.
+
+Auch bei ausgeschalteter Einstellung kannst du einen bestehenden Entwurf der Aufgabe zum Review senden, ohne das Zusammenführen zu genehmigen.
 
 **Entscheidungskarten** legt fest, wer in diesem Repository die Entscheidungskarten eines Crewmitglieds beantwortet.
 **Mich fragen**, die Voreinstellung, wartet bei jeder Karte auf dich.
@@ -262,7 +269,7 @@ Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein
 
 Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfungen für Pull Requests verlangen** und seinen **Arbeitsbranch** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen, damit alle, die daran arbeiten, sie teilen.
 Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts mit der Datei und der Version, aus der sie stammt, und ändert sich nur in der Datei.
-Eine Änderung, die du nicht selbst zusammengeführt hast, wartet auf der Seite des Projekts auf **Übernehmen**.
+Eine Änderung, die Infinitary nicht zusammengeführt hat, wartet auf der Seite des Projekts auf **Übernehmen**.
 Unter [Projektdateien](/de/project-files/) findest du jede Einstellung, ein Beispiel und was in den Einstellungen bleibt.
 
 ## Die Konten eines Projekts {#the-accounts-a-project-uses}

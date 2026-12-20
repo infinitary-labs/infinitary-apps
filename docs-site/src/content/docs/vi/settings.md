@@ -5,9 +5,9 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "4d08e39a17869528"
+    "0ca1876c8d30af0c"
   "#appearance":
-    "1e8d4a930b64aee6"
+    "639faa02c09bcb75"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -102,9 +102,6 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 Trên máy tính do tổ chức của bạn quản lý, Chung cũng hiển thị **Do tổ chức của bạn đặt**: những gì chính sách của tổ chức tắt, và mỗi cài đặt đến từ đâu.
 Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản lý Infinitary trong tổ chức của bạn](/vi/manage-in-your-organization/).
 
-Trên một máy tính điều khiển thuyền phó từ nơi khác, Chung cũng liệt kê **Đăng nhập trang web**: các trang bạn đã đăng nhập trong [trình duyệt của một tác vụ](/vi/the-crews-browser/#signed-in-sites) ở đó.
-Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **Trang đã đăng nhập** trong **Bí mật**.
-
 ## Giao diện {#appearance}
 
 - **Kích thước** làm chữ và mọi thứ xung quanh lớn hơn hoặc nhỏ hơn, ở mức 80, 90, 100, 110, 125 hoặc 150%.
@@ -112,16 +109,13 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
   Bạn vẫn có thể đổi kích thước từng thẻ.
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.
 - **Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng** bật sẵn và hiển thị danh sách thẻ, thẻ và cuộc trò chuyện thành các cột trên cửa sổ rộng.
-- **Nhãn thủy thủ đoàn** chọn nội dung nhãn của mỗi thủy thủ trong hình động thủy thủ đoàn: **Mô hình** (mặc định), **Mã tác vụ**, **Tiêu đề ngắn** gồm vài chữ gọi tên tác vụ, hoặc **Tắt**.
+- **Nhãn thủy thủ đoàn** chọn nội dung nhãn của mỗi thủy thủ trong hình động thủy thủ đoàn: **Mô hình**, **Mã tác vụ**, **Tiêu đề ngắn** (mặc định) gồm vài chữ gọi tên tác vụ, hoặc **Tắt**.
   Nhãn hiện khi một quỹ đạo có từ 12 thủy thủ trở xuống, và trỏ vào một thủy thủ vẫn mở phần tóm tắt của thủy thủ đó.
 - **Nhóm hình động thủy thủ đoàn** xếp thủy thủ đoàn trong hoạt ảnh **Theo máy tính**, mặc định, **Theo dự án**, thủy thủ đoàn của mỗi dự án ngồi cùng nhau dù máy tính nào đang chạy họ, hoặc **Không nhóm**, mọi thành viên ngồi quanh thuyền phó.
   Nó chỉ áp dụng trên máy tính này, nên các máy tính và điện thoại khác của bạn giữ lựa chọn riêng.
   Nó hiện khi bạn có từ hai dự án trở lên hoặc một máy tính thứ hai chạy công việc, và tìm kiếm lệnh cùng thuyền phó cũng có thể đổi nó.
 - **Lớp phủ cửa sổ**, trên máy Mac, đặt mức màu chủ đề phủ lên nền mờ.
   Mặc định là 40%, giúp chữ vẫn dễ đọc trên một màn hình nền sáng.
-- Trên máy Mac, **Notch** hiển thị riêng số quyết định và số ghi chú ở đầu mỗi màn hình khi một ứng dụng khác ở phía trước.
-  Chọn **Độ rộng Notch** từ 90% đến 160%.
-  Khi bạn bật chỉ báo hoặc thay đổi độ rộng, cả hai số sẽ hiện trong vài giây, ngay cả khi cả hai đều bằng 0.
 - **Chủ đề** là **Tối**, **Sáng**, hoặc một trong mười ba chủ đề mang tên người tạo, chẳng hạn **Dracula**, **Catppuccin Mocha** hoặc **Rosé Pine Dawn**.
   Một lựa chọn sẽ đổi màu cửa sổ, các thẻ và các bảng ngay lập tức, và các phím mũi tên di chuyển giữa các lựa chọn.
   Để tạo một chủ đề của riêng bạn, hãy mô tả nó cho thuyền phó, chẳng hạn “một màn hình dòng lệnh màu xanh lá kiểu cũ”: thuyền phó lưu chủ đề dưới **Của bạn** và áp dụng nó ngay, và Infinitary giữ mọi màu luôn dễ đọc.

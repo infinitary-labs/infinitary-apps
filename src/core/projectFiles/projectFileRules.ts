@@ -14,6 +14,8 @@ import type { TypedWake } from "../orchestrator/wakes";
 import type { ScheduleRecord } from "../storage/scheduleStore";
 import type { CaptainMerge } from "./captainMerges";
 import { projectFaultWords } from "./faultWords";
+import type { ProjectPanels } from "./projectPanels";
+import type { ProjectRunbooks } from "./projectRunbooks";
 import { commitsLanded, commitsTouching, readProjectFolder } from "./readFolder";
 
 /**
@@ -26,8 +28,8 @@ import { commitsLanded, commitsTouching, readProjectFolder } from "./readFolder"
  * What a rule runs is text the captain approved: a new rule arrives turned
  * off, a rule that is off follows its file, and a rule that is on takes new
  * text only when every commit that changed its two files landed through a
- * merge the captain clicked. Anything else waits for the captain's Apply,
- * and the rule runs its last applied text meanwhile. A faulty file holds
+ * merge that counts as the captain's. Anything else waits for the captain's
+ * Apply, and the rule runs its last applied text meanwhile. A faulty file holds
  * back only what it declares, keeps its last applied version, and the
  * first mate hears once per commit.
  */
@@ -48,7 +50,7 @@ export type ProjectFileRulesOptions = {
    * brings it up to date with where the project lives, as before a run.
    */
   head: (repoDir: string, fetch: boolean) => Promise<string>;
-  /** The merges the captain clicked onto the repository's default branch, as receipts name them. */
+  /** The merges that count as the captain's on the repository's default branch, as receipts name them. */
   captainMerges: (repoId: string) => readonly CaptainMerge[];
   /** Wakes the first mate (the faults wake, once per commit). */
   notify: (wake: TypedWake) => void;
@@ -60,6 +62,24 @@ export type ProjectFileRulesOptions = {
    * Absent, the reader leaves settings alone.
    */
   settings?: FileSettingsStore;
+  /**
+   * The runbooks a repository's `.infinitary/runbooks/` folder brings
+   * (docs/project-files.md, "Runbooks"), read at each read by the rules'
+   * own approval rule. Absent, runbook folders are left alone.
+   */
+  runbooks?: Pick<
+    ProjectRunbooks,
+    "read" | "follow" | "waits" | "repositoryGone" | "repositories" | "apply"
+  >;
+  /**
+   * The panels a repository's `.infinitary/panels/` folder brings
+   * (docs/project-files.md, "Panels"), read beside its runbooks by the same
+   * rule. Absent, panel folders are left alone.
+   */
+  panels?: Pick<
+    ProjectPanels,
+    "read" | "follow" | "waits" | "repositoryGone" | "repositories" | "apply"
+  >;
   now: () => number;
   /** The zone a daily or weekly rule without one takes: this computer's. */
   zone: () => string;
@@ -132,6 +152,10 @@ export class ProjectFileRules {
       if (repoId && !here.has(repoId)) this.options.scheduler.retireFileRule(record.id);
     }
     for (const repoId of this.readings.keys()) if (!here.has(repoId)) this.readings.delete(repoId);
+    for (const repoId of this.options.runbooks?.repositories() ?? [])
+      if (!here.has(repoId)) this.options.runbooks?.repositoryGone(repoId);
+    for (const repoId of this.options.panels?.repositories() ?? [])
+      if (!here.has(repoId)) void this.options.panels?.repositoryGone(repoId);
     for (const repoId of here) void this.read(repoId, { fetch: false });
   }
 
@@ -241,8 +265,14 @@ export class ProjectFileRules {
     const repo = this.options.repositories().find((each) => each.id === repoId);
     if (!repo) return;
     const head = await this.options.head(repo.path, fetch);
-    if (head === reading.head && reading.pending.size === 0 && !reading.settingsPending) {
-      this.followProject(repoId);
+    if (
+      head === reading.head &&
+      reading.pending.size === 0 &&
+      !reading.settingsPending &&
+      !this.options.runbooks?.waits(repoId) &&
+      !this.options.panels?.waits(repoId)
+    ) {
+      this.followProject(repoId, repo.name);
       return;
     }
     const folder = parseProjectFolder(await readProjectFolder(repo.path, head), {
@@ -315,10 +345,22 @@ export class ProjectFileRules {
       folder.settings,
       approved,
     );
+    if (this.options.runbooks)
+      faults.push(
+        ...(await this.options.runbooks.read(repo, head, (from, paths) =>
+          this.approvedChange(repo.path, from, head, paths, approved),
+        )),
+      );
+    if (this.options.panels)
+      faults.push(
+        ...(await this.options.panels.read(repo, head, (from, paths) =>
+          this.approvedChange(repo.path, from, head, paths, approved),
+        )),
+      );
     reading.head = head;
     reading.pending = pending;
     reading.faults = { repoId, commit: head, faults };
-    this.followProject(repoId);
+    this.followProject(repoId, repo.name);
     if (faults.length > 0 && reading.told !== head) {
       reading.told = head;
       this.options.notify({
@@ -355,8 +397,8 @@ export class ProjectFileRules {
   /**
    * Which settings a read at `head` applies (docs/project-files.md, "Which
    * settings apply"), by the rules' own rule: a change every commit of which
-   * since the applied one landed through a merge the captain clicked applies
-   * now, and any other waits for Apply, returned here. A first read applies
+   * since the applied one landed through a merge that counts as the
+   * captain's applies now, and any other waits for Apply, returned here. A first read applies
    * a file that sets nothing and holds one that sets something, since no
    * merge of the captain's brought it. Settings a fault holds back keep what
    * they last applied, and nothing waits.
@@ -387,16 +429,46 @@ export class ProjectFileRules {
     return pending;
   }
 
-  /** A repository's rules join the project it is in now, as after a move. */
-  private followProject(repoId: string): void {
+  /**
+   * A repository's rules join the project it is in now, as after a move;
+   * its runbooks arrive there off.
+   */
+  private followProject(repoId: string, name: string): void {
     const projectId = this.options.projectOf(repoId)?.id;
     if (this.options.scheduler.followRepository(repoId, projectId) > 0) this.options.changed?.();
+    this.options.runbooks?.follow(repoId, name);
+    this.options.panels?.follow(repoId, name);
+  }
+
+  /**
+   * The captain's Apply of a project runbook's waiting change, at the
+   * commit Settings showed; refused when the change moved since.
+   */
+  async applyRunbook(repoId: string, id: string, commit: string): Promise<void> {
+    const runbooks = this.options.runbooks;
+    if (!runbooks) throw new Error("This runbook is not available.");
+    await this.read(repoId, { fetch: false });
+    await runbooks.apply(id, commit);
+    this.options.changed?.();
+  }
+
+  /**
+   * The captain's Apply of a project panel's waiting change, at the commit
+   * Settings showed; a change asking for more puts its add card up instead.
+   */
+  async applyPanel(repoId: string, id: string, commit: string): Promise<void> {
+    const panels = this.options.panels;
+    if (!panels) throw new Error("This panel is not available.");
+    await this.read(repoId, { fetch: false });
+    await panels.apply(id, commit);
+    this.options.changed?.();
   }
 
   /**
    * Whether every commit that changed a rule's or the settings' files since
-   * the version applied, `from`, landed through a merge the captain clicked. A default branch that
-   * no longer holds the applied commit approves nothing.
+   * the version applied, `from`, landed through a merge that counts as the
+   * captain's. A default branch that no longer holds the applied commit
+   * approves nothing.
    */
   private async approvedChange(
     repoDir: string,

@@ -156,94 +156,6 @@ describe("the window beside a command's first mate", () => {
     expect(newer.asked("inf:settings:own-list:remove")).toEqual([[removal]]);
   });
 
-  // PR #1911's Careful review: a first mate from before the Notch reads the look strictly, so
-  // the choice is not sent or kept, and the rest of the save still reaches it.
-  it("saves the other Appearance choices to a first mate from before the Notch", async () => {
-    const notch = { enabled: true, width: 120 };
-    const older = commandRun();
-    await older
-      .open(
-        JOINED,
-        CONTRACT_CHANGES.names.filter((name) => name !== "waiting-indicator"),
-      )
-      .settled();
-    const at = besideShell(older.doorDir);
-    await at.start();
-    const chosen = {
-      ...older.there.look.appearance,
-      theme: "dark" as const,
-      waitingIndicator: notch,
-    };
-    await at.shell.dispatch("inf:settings:appearance:set", [chosen]);
-    expect(older.asked("inf:settings:appearance:set")).toEqual([
-      [{ ...older.there.look.appearance, theme: "dark" }],
-    ]);
-    expect(older.there.look.appearance.theme).toBe("dark");
-    expect(at.shell.preferences.get().appearance.waitingIndicator).toBeUndefined();
-    // Settings turns the switch off and says why (`ThisMac.noNotch`).
-    expect(at.shell.thisMac()).toMatchObject({ noNotch: true });
-
-    const newer = commandRun();
-    await newer.open().settled();
-    const beside = besideShell(newer.doorDir);
-    await beside.start();
-    await beside.shell.dispatch("inf:settings:appearance:set", [chosen]);
-    expect(newer.asked("inf:settings:appearance:set")).toEqual([[chosen]]);
-    expect(beside.shell.thisMac()).not.toHaveProperty("noNotch");
-  });
-
-  // The same review: a save pressed before the first mate's welcome waits for it, so an older
-  // first mate is still asked without the Notch.
-  it("holds a Notch save pressed before welcome until it knows the first mate", async () => {
-    const command = commandRun();
-    const at = besideShell(command.doorDir, {
-      records: { running: false, run: null, lastStop: null },
-      startedAt: Date.now(),
-      readyMs: 60_000,
-    });
-    await at.shell.start();
-    const chosen = {
-      ...DEFAULT_SHELL_PREFERENCES.appearance,
-      theme: "dark" as const,
-      waitingIndicator: { enabled: true, width: 120 },
-    };
-    const sent = at.shell.dispatch("inf:settings:appearance:set", [chosen]);
-    expect(command.asked("inf:settings:appearance:set")).toEqual([]);
-    at.command.records = { running: true, run: JOINED, lastStop: null };
-    await command
-      .open(
-        JOINED,
-        CONTRACT_CHANGES.names.filter((name) => name !== "waiting-indicator"),
-      )
-      .settled();
-    await sent;
-    const { waitingIndicator: _notch, ...rest } = chosen;
-    expect(command.asked("inf:settings:appearance:set")).toEqual([[rest]]);
-  });
-
-  // Beside the older case above: a first mate that lists the Notch must be asked for the whole
-  // choice, which a save read before its welcome would have stripped.
-  it("sends a Notch save pressed before welcome whole to a first mate that keeps it", async () => {
-    const command = commandRun();
-    const at = besideShell(command.doorDir, {
-      records: { running: false, run: null, lastStop: null },
-      startedAt: Date.now(),
-      readyMs: 60_000,
-    });
-    await at.shell.start();
-    const chosen = {
-      ...DEFAULT_SHELL_PREFERENCES.appearance,
-      theme: "dark" as const,
-      waitingIndicator: { enabled: true, width: 120 },
-    };
-    const sent = at.shell.dispatch("inf:settings:appearance:set", [chosen]);
-    expect(command.asked("inf:settings:appearance:set")).toEqual([]);
-    at.command.records = { running: true, run: JOINED, lastStop: null };
-    await command.open().settled();
-    await sent;
-    expect(command.asked("inf:settings:appearance:set")).toEqual([[chosen]]);
-  });
-
   it("reads everything once the command's door opens after the window", async () => {
     const command = commandRun();
     const at = besideShell(command.doorDir, { readyMs: 20 });
@@ -351,6 +263,24 @@ describe("the window beside a command's first mate", () => {
     await expect
       .poll(() => command.there.answers.at(-1))
       .toEqual(["ask-2", { kind: "choose-files", paths: ["/home/kai/report.pdf"] }]);
+    // Outside issue #2132: a Secrets backup's pickers are this window's, and only their paths go back.
+    command.run.core.events.emit("inf:own-window:ask", {
+      id: "ask-3",
+      ask: { kind: "secrets-recovery", step: "save" },
+    });
+    await expect
+      .poll(() => command.there.answers.at(-1))
+      .toEqual([
+        "ask-3",
+        {
+          kind: "secrets-recovery",
+          paths: {
+            archive: "/home/kai/Secrets.infinitary-recovery",
+            key: "/media/kai/USB/Secrets.infinitary-recovery-key",
+          },
+        },
+      ]);
+    expect(at.program.recoverySteps).toEqual(["save"]);
     expect(
       at.pushes.filter(
         (push) => push.channel === "inf:own-window:ask" || push.channel === "inf:presence:dock",

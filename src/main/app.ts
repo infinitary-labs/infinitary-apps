@@ -55,12 +55,12 @@ import {
   languageOverride,
   startLanguage,
 } from "@shared/i18n/start";
-import { platformArgument } from "@shared/platform";
+import { macVersionArgument, majorVersion, platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
-import { hostDesktop, hostPlatform } from "../core/platform";
+import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { relaunchInstalledCopy } from "./appImageRestart";
 import { nameAppMenu } from "./appMenu";
 import {
@@ -74,12 +74,14 @@ import {
 import { callsHere } from "./callsHere";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
+import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
 import { FrameMountRegistry } from "./frames/frameMounts";
 import { handleFrameProtocol } from "./frames/frameProtocol";
+import { armFreezeRecorder } from "./freezeArming";
 import { handOverProfileDir, runHandOver } from "./handOver";
 import { handOverNames, handOverReach } from "./handOverReach";
 import {
@@ -96,6 +98,7 @@ import {
   nativeStandbyLock,
 } from "./host/nativeSecrets";
 import { openWindowStandIn } from "./host/openWindowStandIn";
+import { chooseSecretRecoveryPaths } from "./host/secretRecoveryDialogs";
 import { sessionScreen } from "./host/sessionScreen";
 import { broadcast, registerIpc } from "./ipc";
 import { KeyReminderStore } from "./keyReminders";
@@ -104,7 +107,6 @@ import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
-import { startNotchOverlay } from "./notchOverlay";
 import { removeOldCompileCache } from "./oldCompileCache";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, presenceWatch } from "./presence";
@@ -221,14 +223,18 @@ let computerLanguages: readonly string[] = [];
 /** The key reminder's switch and the keys pressed, made once userData is decided (./keyReminders.ts). */
 let keyReminders: KeyReminderStore | null = null;
 
+/** The Mac's macOS major version, read once; null on another desktop or when Electron reads none. */
+const macVersion = hostPlatform() === "darwin" ? majorVersion(hostSystemVersion()) : null;
+
 /**
  * What every app page learns from its preload's argv before its first paint:
- * its desktop (src/shared/platform.ts), its language (docs/i18n.md) and the
- * computer's languages (docs/fonts.md).
+ * its desktop and a Mac's macOS version (src/shared/platform.ts), its
+ * language (docs/i18n.md) and the computer's languages (docs/fonts.md).
  */
 function pageArguments(): string[] {
   return [
     platformArgument(hostPlatform()),
+    ...(macVersion !== null ? [macVersionArgument(macVersion)] : []),
     languageArgument(defaultLanguage(systemLanguage)),
     ...(computerLocale ? [localeArgument(computerLocale)] : []),
     computerLanguagesArgument(computerLanguages),
@@ -291,6 +297,11 @@ export async function startApp(
   // Chromium features the app never uses, off before Chromium reads its
   // feature list, so a quit never waits on one of them (./chromiumFeatures.ts).
   disableChromiumFeatures(app.commandLine);
+
+  // On Linux, a locked keyring's prompt can hold the task browser's kept
+  // profile forever; Chromium reads the store it uses before it is ready
+  // (./chromiumPasswordStore.ts).
+  chooseChromiumPasswordStore(app.commandLine);
 
   // userData is decided before anything reads it - above all before the
   // single-instance lock, which lives inside it (./userDataDir.ts). The
@@ -1054,8 +1065,6 @@ export async function startApp(
         const now = programIdentity(programPath);
         return programAtStart !== null && now !== null && now !== programAtStart;
       };
-      let waiting: ReturnType<typeof startNotchOverlay> | undefined;
-      const seedWaiting = () => void waiting?.seed(() => shell.dispatch("inf:cards:list", []));
       // Loaded by the core's start alone, so a window that starts no core never evaluates it.
       let coreCode: typeof import("./coreCode") | undefined;
       const shell: Shell = new Shell({
@@ -1090,6 +1099,7 @@ export async function startApp(
                 ...(answerWaitMs === undefined ? {} : { answerWaitMs }),
                 presence: host.presence,
                 chooseFiles: async (choice) => (await host.browser?.chooseFiles?.(choice)) ?? [],
+                chooseRecoveryPaths: chooseSecretRecoveryPaths,
                 ...(host.capture ? { capturePanel: host.capture.capturePanel } : {}),
                 // Only a window installs an update on a Mac that updates itself.
                 installsUpdates: Boolean(host.macUpdates),
@@ -1164,6 +1174,9 @@ export async function startApp(
           await devHold("RUN_START_HOLD");
           // The core's first request trusts this computer's certificates (above).
           await computerTrustSettled();
+          // A run armed its watchdog at its entry (./index.ts); a window arms one only here, as it
+          // starts its own core.
+          if (!windowless) armFreezeRecorder();
           coreCode = await import("./coreCode");
           const core = await coreCode.startCore(voiceHost, {
             policy,
@@ -1221,7 +1234,6 @@ export async function startApp(
         ...(windowless ? {} : { localDoor: (core: Core) => core.paths.localDoorDir }),
         broadcast: (channel, payload) => {
           broadcast(channel, payload as never);
-          if (channel === "inf:cards") waiting?.observe(payload);
           if (channel === "inf:release-notes") followReleaseNotes(payload as ReleaseNotesView);
         },
         notifications: host.notifications,
@@ -1234,10 +1246,7 @@ export async function startApp(
         appVersion:
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
-        restartWindows: () => {
-          startWindowsOver();
-          seedWaiting();
-        },
+        restartWindows: startWindowsOver,
         relaunch: (how) => {
           // Start it here is asked for one start: no later one carries it on.
           const args = process.argv
@@ -1493,14 +1502,6 @@ export async function startApp(
       });
       followReleaseNotes = opened.followReleaseNotes;
       reopen = opened.reopen;
-      // A hidden journey never puts anything over the desktop unless it asks to see the notch.
-      if (
-        hostPlatform() === "darwin" &&
-        (!hideWindow || settingFrom(process.env, "NOTCH_OVERLAY") === "1")
-      ) {
-        waiting = startNotchOverlay(reopen, shell.preferences);
-        seedWaiting();
-      }
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);
 
       deferCoreDisposal(app, () => shell.dispose());

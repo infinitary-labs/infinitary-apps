@@ -14,10 +14,11 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `requireLocalApproval` | switch | `true` keeps remote access on but asks first: no other device drives this computer until the person at it says yes ("A yes on this computer", below). |
 | `restrictLoopbackMcp` | switch | `true` limits an MCP server, or its sign-in, on this computer to `localhost` or `127.0.0.1` with a written port from 1024 to 65535 (`docs/integrations.md`, "MCP servers"). |
 | `disableDiagnostics` | switch | `true` turns off Diagnostics: its install ID, the events waiting and every paired phone's events are dropped, and nothing is kept or sent (`docs/sharing.md`, "The administrator's policy"). |
+| `disableCardSharing` | switch | `true` turns off sharing cards as links: no card offers Share, the panel refuses Create link and Update link, and Settings > General says so under Card links, where the open links stay listed to copy or end (`docs/card-links.md`, "Which cards offer Share"). |
 | `disableUsageConnection` | switch | `true` turns off the person's own reporting connection in Settings > Intelligence: none can be added or edited, and a saved one sends nothing and drops what waits, while it stays saved with Remove still offered (`docs/usage-report.md`, "Under an administrator's policy"). A company's Claude Code reporting setup is not this connection and keeps reporting. |
 | `disablePersonalResources` | switch | `true` turns off the person's own global instructions and skills, and their own runbooks, copies of built-ins included (`docs/personal-resources.md`, `docs/runbooks.md`). |
 | `disableClaudePluginSkills` | switch | `true` turns off skills from the person's turned-on Claude Code plugins (`docs/personal-resources.md`, "Claude Code plugins"). |
-| `disableRepositorySkills` | switch | `true` turns off skills from a working copy's own folders; its `AGENTS.md` or `CLAUDE.md` still loads (`docs/claude-client.md`, `docs/antigravity-client.md`). |
+| `disableRepositorySkills` | switch | `true` turns off skills from a working copy's own folders and runbooks and panels from a project's own `.infinitary` folder, panels its runbooks list included; its `AGENTS.md` or `CLAUDE.md` still loads (`docs/claude-client.md`, `docs/antigravity-client.md`, `docs/runbooks.md` "From a project", `docs/project-files.md` "Panels"). |
 | `disableBuiltInBrowserEngine` | switch | `true` turns off the crew's browser's built-in engine: it opens only in an installed Chrome or Edge, each browser in a fresh profile, under that browser's own managed policy (`docs/task-browser.md`, "Installed browser engines"). `disableBrowser` wins when both are set. |
 | `disableBrowserDownloads` | switch | `true` keeps the crew's browser from saving any file a page offers ("The crew's browser", below). |
 | `disableBrowserHttpOverride` | switch | `true` removes Open over http, so the crew's browser never opens a public website over plain http ("The crew's browser", below). |
@@ -56,7 +57,7 @@ Every other key a source names is listed in Settings and does nothing, so a poli
 A Mac profile's own `Payload…` keys belong to the profile and are not listed.
 
 This page covers reading, reporting and showing the policy; a part that a key turns off says on its own page how it reads the effective policy below.
-Diagnostics and the usage report leave only from the computer that keeps the first mate, so `disableDiagnostics` and `disableUsageConnection` follow that computer's own policy alone.
+Diagnostics, the usage report and shared cards leave only from the computer that keeps the first mate, so `disableDiagnostics`, `disableUsageConnection` and `disableCardSharing` follow that computer's own policy alone.
 
 ## Sources
 
@@ -104,6 +105,7 @@ The registry is read with Windows' own `reg.exe` in `C:\Windows\System32` in its
 Where `reg` cannot list Policies or read a listed key - an organization can block registry tools, `reg` among them, for every account - Windows PowerShell from `C:\Windows\System32` reads every hive `reg` could not answer, in one start, through its registry provider's cmdlets, which that block leaves open; a key neither can read is unreadable.
 The script calls only cmdlets and type checks, so it runs in Constrained Language Mode, where AppLocker or WDAC script rules put PowerShell, and it starts without the .NET profiler variables and with its module path pinned to Windows' own modules folder, as every Windows PowerShell the app runs its own scripts in is (`docs/windows.md`, "Windows PowerShell"), since a standard user can set either.
 Once `reg` has refused, later reads go to PowerShell alone.
+A `reg` that could not start counts as refused, but one stopped at its 10-second time limit has not refused: that read goes to PowerShell, and the next asks `reg` again (outside issue #2124).
 A hive with no `SOFTWARE\Policies` key has no source; `reg` cannot list it, so PowerShell answers that, and any other error it meets stays unreadable.
 Every program runs with the environment `hostEnv()` gives, and every source is read side by side.
 
@@ -195,6 +197,7 @@ How much the crew does without a person's yes is one of three modes, least stric
 | `ask` | Ask first | Runs only on the captain's yes on a consent card naming that exact call, once |
 
 The action gate applies the mode to every crewmate call on every model (`docs/action-gate.md`); reads and edits inside the working copy run in every mode.
+The one consent check applies it to each outside write a crewmate asks through an integration or `github_write`: its reads run, and under Ask first each change or send asks once, on Only this time, whatever yes is kept, except a shipping task's write to its own project, which goes in every mode with no card and no review (`docs/integrations.md`, "The crew's mode").
 
 Everyone gets the Crew actions setting in Settings > General, Full access by default, saved on the first mate's computer (`crew-approval-mode`).
 The crew runs in the person's pick when the policy allows it, and otherwise in the nearest allowed mode stricter than it, or, when none is stricter, the nearest less strict one (`crewApprovalMode`).
@@ -351,6 +354,8 @@ A conversation already open keeps what it read until it opens again.
 - `disableClaudePluginSkills`: `personalPluginSource` serves no plugin, so `personalSet` sends no plugin files and no session reads a kept plugin.
   A computer too old to leave plugin skills out is asked for no personal resources at all (`askedSpec`).
 - `disableRepositorySkills`: the crew session's spec carries `noRepositorySkills`, and `projectResources.ts` lists no skill from the working copy for Claude's staged project skills, Pi's loader, Antigravity's instructions and the name precedence beside personal skills.
+  No runbook from a project's own folder serves (`crewServing`), the computer that runs the session holds one the home sent off (`sessionPolicy`), Settings → Runbooks shows each such row Off with why, and its switch refuses to turn one on.
+  No panel from a project's own folder, nor one a project runbook lists, draws (`ProjectPanels.serving`, `ProjectRunbooks.panelEntries`), and Settings → Panels says why under From your projects and shows no switch.
   The working copy's instruction file still loads, the runbook skills the app serves still do, and the crewmate's prompt says that the policy keeps project skills out instead of naming them.
   The personal workspace's seeded skills are the app's, so a task there keeps them.
   A computer whose version cannot leave project skills out takes no turn: the task waits, open, for its update and carries on by itself once it lists `policy-skill-switches` (`docs/helper.md`, "Waiting for its update").
@@ -383,6 +388,7 @@ A task's runbooks serve under the strictest of its home's locks and those its co
 A runbook locked on serves whatever its switch says; one locked off serves nowhere.
 A locked runbook's switch is refused with `PolicyLocked` naming that runbook, from Settings, the first mate's `runbook` action and every other caller of `Runbooks.set`; installing a runbook from a plugin leaves a locked one's switch as it is.
 A runbook locked on turns off a built-in it replaces that no lock names; that built-in's row names the runbook kept on in its place, with no switch, and `Runbooks.set` refuses it with the same words.
+A project's own runbook that replaces a built-in changes neither of these two (`Runbooks.projectMayReplace`).
 `disablePersonalResources` wins over a lock that keeps a person's own runbook on: the runbook serves nowhere, and its row says the organization turned the person's own runbooks off.
 A built-in locked off can still be copied into the person's own runbooks, through the first mate's runbook copy action (`Runbooks.copy`), and the copy is the person's own runbook with the same guidance; only `disablePersonalResources` keeps such a copy from serving, so a policy that keeps a built-in off sets both keys.
 The Set by your organization row lists such a personal runbook as kept off while `disablePersonalResources` holds, as its own row reads.

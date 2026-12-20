@@ -21,15 +21,15 @@ source:
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
-    "c72fde7454e5ffb9"
+    "e33fcbf98aab9345"
   "#use-history-and-backups":
-    "027ef3c0cb929478"
+    "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
     "12f606c592455d0d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
-    "3555cb855578838e"
+    "f344ddb68beb9138"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
 title: Secretos
@@ -208,7 +208,7 @@ Cuando ese comando necesita una clave que guarda Secretos, lo confirmas de la mi
 
 ## Claves de tus integraciones {#keys-for-your-integrations}
 
-Cuando inicias sesión en Google o en un servidor MCP, o agregas un servidor MCP con claves, en Configuración → **Integraciones**, Infinitary guarda esas claves en Secretos.
+Cuando inicias sesión en Google, GitHub, GitLab, Bitbucket o en un servidor MCP, o agregas un servidor MCP con claves, en Configuración → **Integraciones**, Infinitary guarda esas claves en Secretos.
 También guarda el secreto del cliente de Google que configuras ahí.
 Secretos las enumera con **Gestionar en Integraciones** en lugar de Reemplazar y Olvidar.
 La clave de un servidor también ofrece **Copiar valor**; la entrada de un inicio de sesión, no.
@@ -220,6 +220,7 @@ Consulta [Integraciones](/es/integrations/).
 ## Historial de uso y copias de seguridad {#use-history-and-backups}
 
 **Historial de uso** enumera cada uso: qué secretos, el motivo, el programa, cómo se permitió y cómo terminó, nunca un valor.
+Cuando la ejecución de un tripulante falla por un motivo que Infinitary puede identificar, como un archivo que necesita y que su copia dejó fuera, la fila también dice ese motivo, nunca la salida de la ejecución.
 Los usos que la app hace por su cuenta con una clave o un inicio de sesión que le diste, como **Búsqueda web** o un modelo de decisión, muestran sus diez más recientes uno por uno y cuentan los anteriores en una línea por día, con cómo terminaron.
 Se queda hasta que lo eliminas, con **Exportar historial** y **Eliminar historial**.
 
@@ -275,6 +276,7 @@ En una computadora que no puede confirmar que eres tú, **Restaurar desde una co
 
 El pie de Secretos enumera **Sitios con sesión iniciada**: los sitios en los que iniciaste sesión en el navegador de una tarea.
 Se quedan en el perfil del navegador de esa computadora, no en el almacenamiento protegido.
+En una computadora que no guarda secretos protegidos, Secretos solo contiene esta lista.
 Consulta [El navegador de la tripulación](/es/the-crews-browser/#signed-in-sites).
 
 ## Cuando tu primer oficial se muda {#when-your-first-mate-moves}

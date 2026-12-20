@@ -27,6 +27,7 @@ import {
   type CrewmateLanguage,
   type CrewmateProcedureFacts,
   crewmateComputersNote,
+  crewmateTimeZoneNote,
 } from "../src/core/pi/piResources";
 import { piToolsOf } from "../src/core/pi/toolSpec";
 import { CLAUDE_TOOL_DESCRIPTION_CAP } from "../src/core/prompts/cardContract";
@@ -38,6 +39,7 @@ import {
 import { bindTools } from "../src/core/session/tools";
 import {
   appToolCommandLines,
+  CREWMATE_COMMANDS,
   NON_BRIDGED_CREWMATE_TOOLS,
   renderCommandHelp,
   servedCommandHelp,
@@ -117,7 +119,7 @@ const TASK_SOURCE: SelfSourceFacts = {
   availability: "available",
 };
 
-/** Its prompt, then what its first turn carries beside the brief: the computers paragraph. */
+/** Its prompt, then what its first turn carries beside the brief: the computers paragraph and the time zone. */
 function promptFor(
   runtime: CrewmateBackend | undefined,
   kind: CrewmateProcedureFacts | undefined,
@@ -126,7 +128,6 @@ function promptFor(
     runtime,
     TASK_EVIDENCE_DIR,
     TASK_CARD_BODIES_DIR,
-    TASK_TIME_ZONE,
     true,
     kind,
     TASK_TEMP_DIR,
@@ -137,7 +138,7 @@ function promptFor(
     "use",
     true,
     TASK_LANGUAGE,
-  )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}\n\n${crewmateComputersNote(TASK_COMPUTERS)}`;
+  )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}\n\n${crewmateComputersNote(TASK_COMPUTERS)}\n\n${crewmateTimeZoneNote(TASK_TIME_ZONE)}`;
 }
 
 type Schema = { description?: string; properties?: Record<string, Schema> };
@@ -293,6 +294,14 @@ async function textOf(
  * served words it names, waits for the captain's approval.
  */
 const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: string }[] = [
+  // INF-14952 part C: "moving a task should not break continuity of anything. it should be
+  // almost not perceivable by the user".
+  {
+    intent: "what reaches the captain",
+    rule: "a move to another computer never reaches the captain from a crewmate",
+    home: "prompt",
+    says: "A move of this task to another computer is the app's own step: never mention it on a card, in a thread, or in a report's text or summary, which the captain reads as your outcome, and never ask anyone to clear or cancel it.",
+  },
   {
     intent: "consent",
     rule: "a check uses a named sign-in only through what holds it",
@@ -444,9 +453,9 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
 
   it("counts the bridged command lines and stays under budget in command mode (INF-9584 part 4)", () => {
     const lines = appToolCommandLines();
-    expect(lines).toHaveLength(APP_TOOL_COMMANDS.length);
+    expect(lines).toHaveLength(CREWMATE_COMMANDS.length);
     const block = lines.join("\n");
-    for (const def of APP_TOOL_COMMANDS) {
+    for (const def of CREWMATE_COMMANDS) {
       expect(block).toContain(def.command);
     }
     const lineTokens = Math.ceil(block.length / 4);
@@ -462,7 +471,7 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
     // counted with the described descriptions, and the captain raised the templates' cap from 720
     // to 900, since its screening round measured help reads per trial falling from 0.33 to 0.19 on
     // Claude and from 0.52 to 0.40 on Codex with no case passing less often.
-    const verbs = APP_TOOL_COMMANDS.flatMap((def) => def.verbs as readonly AppToolVerbDef[]);
+    const verbs = CREWMATE_COMMANDS.flatMap((def) => def.verbs as readonly AppToolVerbDef[]);
     const toolOf = (verb: AppToolVerbDef) => CREWMATE_TOOLS.find((tool) => tool.name === verb.tool);
     const described = verbs
       .filter((verb) => verb.describedWhole)

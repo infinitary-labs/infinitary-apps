@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { type DisplayFacts, macMenuBarHidden, placeGlance, POP_WIDTH } from "./placement";
+
+// A 16-inch MacBook Pro's built-in display in points: 1728 x 1117, a 38-point menu bar,
+// camera housing 200 points wide, so 764 points of menu bar free on each side.
+const notched: DisplayFacts = {
+  id: 1,
+  internal: true,
+  bounds: { x: 0, y: 0, width: 1728, height: 1117 },
+  workArea: { x: 0, y: 38, width: 1728, height: 1079 },
+};
+const camera = { left: 764, right: 764, top: 38 };
+// A 27-inch external display to its right with a 24-point menu bar.
+const external: DisplayFacts = {
+  id: 2,
+  internal: false,
+  bounds: { x: 1728, y: 0, width: 2560, height: 1440 },
+  workArea: { x: 1728, y: 24, width: 2560, height: 1416 },
+};
+
+describe("where the glance sits (INF plan point 2)", () => {
+  it("puts 44-point wings on each side of the camera housing on a notched display", () => {
+    const placement = placeGlance([notched], "darwin", camera).get(1);
+    expect(placement?.layout).toBe("notch");
+    expect(placement?.bar).toEqual({ x: 764 - 44, y: 0, width: 200 + 88, height: 38 });
+  });
+
+  it("hangs a 120-point island as tall as the menu bar on a Mac display without a camera", () => {
+    const placement = placeGlance([external], "darwin", camera).get(2);
+    expect(placement?.layout).toBe("island");
+    expect(placement?.bar).toEqual({ x: 1728 + (2560 - 120) / 2, y: 0, width: 120, height: 24 });
+  });
+
+  it("gives the built-in display an island when AppKit gave no guides", () => {
+    const placement = placeGlance([notched], "darwin").get(1);
+    expect(placement?.layout).toBe("island");
+    expect(placement?.bar).toEqual({ x: (1728 - 120) / 2, y: 0, width: 120, height: 38 });
+  });
+
+  it("puts a 120 x 28 island 6 pixels below the top on Windows, on every display", () => {
+    const placements = placeGlance([notched, external], "win32");
+    expect(placements.get(1)?.bar).toEqual({ x: (1728 - 120) / 2, y: 6, width: 120, height: 28 });
+    expect(placements.get(2)?.bar).toEqual({ x: 1728 + (2560 - 120) / 2, y: 6, width: 120, height: 28 });
+  });
+
+  it("keeps the whole window as wide as the pop and centred on the bar, with room below", () => {
+    const { bar, window } = placeGlance([notched], "darwin", camera).get(1) ?? {};
+    expect(window?.width).toBe(POP_WIDTH);
+    expect((window?.x ?? 0) + POP_WIDTH / 2).toBe((bar?.x ?? 0) + (bar?.width ?? 0) / 2);
+    expect(window?.y).toBe(0);
+    expect(window?.height).toBeGreaterThan(bar?.height ?? 0);
+  });
+
+  it("leaves one placement per display", () => {
+    expect([...placeGlance([notched, external], "darwin", camera).keys()]).toEqual([1, 2]);
+  });
+});
+
+describe("a Mac display with no menu bar (INF plan point 7)", () => {
+  it("is covered when the work area takes the menu bar's strip back", () => {
+    expect(macMenuBarHidden({ ...notched, workArea: { ...notched.workArea, y: 0 } })).toBe(true);
+  });
+
+  it("is not covered while the menu bar shows", () => {
+    expect(macMenuBarHidden(notched)).toBe(false);
+  });
+});

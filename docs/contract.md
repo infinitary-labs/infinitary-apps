@@ -67,7 +67,7 @@ How the shapes are written:
 
 ## The version rule
 
-`PROTOCOL_VERSION` is `major.minor.patch` (`src/shared/ipc.ts`), and only a major change moves it.
+`PROTOCOL_VERSION` is `major.minor.patch` (`src/shared/protocolVersion.ts`), and only a major change moves it.
 Every change to the contract adds one Markdown file to `src/shared/contract-changes/`, named for the change and never for a number; that folder's README says how to write one.
 
 - **Minor**: additive - a new request, a new push, a new optional field, a new capability, a new order.
@@ -87,7 +87,7 @@ The minor stays where it is until the next major: major 10 keeps 10.1, the last 
 The published file and the phone's generated file carry the version, so they change it only with a major too.
 
 A computer that runs work is answered every request only on the home's own major (`PROTOCOL_MAJORS_BEHIND`, 0), because the home updates it over the connection from the same release.
-A view - a phone, or a computer with Infinitary open that controls the home - updates on its own schedule, a phone through TestFlight or App Review, so it is answered every request from the home's view floor (`VIEW_FLOOR`, `src/shared/ipc.ts`) up to the home's major.
+A view - a phone, or a computer with Infinitary open that controls the home - updates on its own schedule, a phone through TestFlight or App Review, so it is answered every request from the home's view floor (`VIEW_FLOOR`, `src/shared/protocolVersion.ts`) up to the home's major.
 A newer view says its own floor in its hello (`viewFloor`), and is answered every request on an older home whose major that floor reaches.
 A computer viewing from before the floor says none and reads closed lists strictly, so it is answered as a computer that runs work is; a phone from before it reads those lists as text and is measured against the floor all the same.
 A client outside its window is answered its reads (`effect: "read"`) and sent every push, and each change (`effect: "change"`) is refused, as the result's error, until the older side is updated.
@@ -337,6 +337,7 @@ It recovers saved conversations once, before any opens (`docs/helper.md`, "After
 `inf:session:clean-temp` removes only a closed task's provisioned temporary folder (`docs/task-retention.md`, "A task's temporary folder"); a pending answer is not final and is asked again.
 
 `inf:session:copy` may carry `refresh`, which has the computer refresh its app-owned session record from the live client's transcript before answering the first piece of a copy (`docs/helper.md`, "The record's copy").
+It may also carry `withoutStaged`, sent only to a computer that lists `record-copy-leaves-staged`, which leaves the sessions' staged skills out of the answer (#1997).
 A placed `continuation_ended` may carry `interrupted` when shutdown or recovery ended the computer's work, and the home then uses its own interruption wording with that computer's name; an ordinary client failure keeps its own `error` and `cutOff`.
 A background job's end (`inf:work:job-exit`) may carry `interrupted` (`docs/helper.md`, "Holding a conversation").
 It is `quit` or `crash` at a computer's next start, for a job its last run's end cut off, so the home tells the crewmate the job never exited.

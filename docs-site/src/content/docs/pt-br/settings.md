@@ -5,9 +5,9 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "4d08e39a17869528"
+    "0ca1876c8d30af0c"
   "#appearance":
-    "1e8d4a930b64aee6"
+    "639faa02c09bcb75"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -101,9 +101,6 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 Em um computador que sua organização gerencia, Geral também mostra **Definido pela sua organização**: o que a política dela desativa e de onde vem cada ajuste.
 Nada ali pode ser alterado no app; veja [Gerenciar o Infinitary na sua organização](/pt-br/manage-in-your-organization/).
 
-Em um computador que controla seu imediato de outro lugar, Geral também lista **Logins em sites**: os sites em que você fez login no [navegador de uma tarefa](/pt-br/the-crews-browser/#signed-in-sites) ali.
-No computador em que seu imediato vive, eles ficam em **Sites com login** em **Segredos**.
-
 Você pode remover um painel seu ou adicionado pela lista sem reativar os painéis, mesmo no modo de segurança.
 Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Ajustes → Geral**. Escolha **Remover** ao lado do painel e confirme.
 
@@ -114,16 +111,13 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   Você ainda pode redimensionar cada cartão.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Mostrar as visualizações lado a lado em janelas largas** vem ativado e mostra a lista de cartões, o cartão e a conversa como colunas em uma janela larga.
-- **Rótulos da tripulação** escolhe o que o rótulo de cada tripulante mostra na animação da tripulação: **Modelo**, o padrão, **Chave da tarefa**, **Título curto**, poucas palavras que nomeiam a tarefa, ou **Desativado**.
+- **Rótulos da tripulação** escolhe o que o rótulo de cada tripulante mostra na animação da tripulação: **Modelo**, **Chave da tarefa**, **Título curto** (o padrão), poucas palavras que nomeiam a tarefa, ou **Desativado**.
   Os rótulos aparecem enquanto uma órbita tem 12 tripulantes ou menos, e apontar para um tripulante ainda abre o resumo dele.
 - **Agrupar a animação da tripulação** posiciona a tripulação na animação **Por computador**, o padrão, **Por projeto**, os tripulantes de cada projeto juntos seja qual for o computador que os executa, ou **Sem agrupar**, todos os tripulantes ao redor do seu imediato.
   Vale só neste computador, então seus outros computadores e celulares mantêm a própria escolha.
   Aparece quando você tem dois projetos ou mais ou um segundo computador que executa trabalho, e a busca de comandos e o seu imediato também podem alterá-lo.
 - **Véu da janela**, no Mac, define quanto da cor do tema cobre o fundo desfocado.
   40% é o padrão, o que mantém o texto legível sobre uma área de trabalho clara.
-- No Mac, **Notch** mostra separadamente o número de decisões e de notas no alto de cada tela quando outro app está em primeiro plano.
-  Ajuste a **Largura de Notch** entre 90% e 160%.
-  Ao ativar o indicador ou mudar a largura, os dois números aparecem por alguns segundos, mesmo que ambos sejam zero.
 - **Tema** é **Escuro**, **Claro** ou um de treze temas com o nome que o autor deu, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   A escolha muda na hora as cores da janela, dos cartões e dos painéis, e as setas do teclado passam de uma opção para outra.
   Para ter um tema seu, descreva-o ao seu imediato, como "um terminal verde antigo": ele salva o tema em **Seus** e o aplica na hora, e o Infinitary mantém todas as cores fáceis de ler.

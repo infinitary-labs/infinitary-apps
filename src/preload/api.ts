@@ -619,6 +619,19 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:runbooks:set", () =>
           invoke("inf:settings:runbooks:set", id, enabled),
         ),
+      applyRunbook: (id, commit) =>
+        readableRequest("inf:settings:runbooks:apply", () =>
+          invoke("inf:settings:runbooks:apply", id, commit),
+        ),
+      getProjectPanels: () => invoke("inf:settings:project-panels:get"),
+      setProjectPanel: (id, enabled) =>
+        readableRequest("inf:settings:project-panels:set", () =>
+          invoke("inf:settings:project-panels:set", id, enabled),
+        ),
+      applyProjectPanel: (id, commit) =>
+        readableRequest("inf:settings:project-panels:apply", () =>
+          invoke("inf:settings:project-panels:apply", id, commit),
+        ),
       removeRunbook: (id) =>
         readableRequest("inf:settings:runbooks:remove", () =>
           invoke("inf:settings:runbooks:remove", id),
@@ -757,6 +770,20 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       show: (version) => invoke("inf:release-notes:show", version),
       onChange: (listener) => subscribe("inf:release-notes", listener),
     },
+    cardLinks: {
+      get: () => invoke("inf:card-links:get"),
+      card: (cardId) => invoke("inf:card-links:card", cardId),
+      preview: (cardId, choices, look) => invoke("inf:card-links:preview", cardId, choices, look),
+      create: (cardId, choices, look) => invoke("inf:card-links:create", cardId, choices, look),
+      update: (linkId, choices, look) => invoke("inf:card-links:update", linkId, choices, look),
+      end: (linkId) => invoke("inf:card-links:end", linkId),
+      showDecision: (linkId, on) => invoke("inf:card-links:show-decision", linkId, on),
+      onChange: (listener) => subscribe("inf:card-links", listener),
+      inputCounts: () => invoke("inf:card-link-input:counts"),
+      input: (cardId) => invoke("inf:card-link-input:card", cardId),
+      removeNote: (cardId, noteId) => invoke("inf:card-link-input:remove", cardId, noteId),
+      onInput: (listener) => subscribe("inf:card-link-input", listener),
+    },
     policy: {
       get: () => invoke("inf:policy:get"),
       onChange: (listener) => subscribe("inf:policy", listener),
@@ -821,6 +848,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       callStart: (input) => invoke("inf:call:start", input),
       callAudio: (callId, pcm) => invoke("inf:call:audio", callId, pcm),
       callCard: (callId, cardId) => invoke("inf:call:card", callId, cardId),
+      callMoved: (callId, moveId, moved) => invoke("inf:call:moved", callId, moveId, moved),
       callEnd: (callId) => invoke("inf:call:end", callId),
       onCall: (listener) => subscribe("inf:call:live", listener),
     },
@@ -1047,9 +1075,16 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         only
           ? invoke("inf:integrations:sign-in-page", only)
           : invoke("inf:integrations:sign-in-page"),
-      signIn: (kind, consent) =>
+      // A target rides only beside a notice's accept: Google, the one kind that takes it, always has one.
+      signIn: (kind, consent, target) =>
         readableRequest("inf:integrations:sign-in", () =>
-          invoke("inf:integrations:sign-in", kind, consent),
+          target && consent
+            ? invoke("inf:integrations:sign-in", kind, consent, target)
+            : invoke("inf:integrations:sign-in", kind, consent),
+        ),
+      answerOtherAccount: (kind, add) =>
+        readableRequest("inf:integrations:other-account", () =>
+          invoke("inf:integrations:other-account", kind, { add }),
         ),
       cancelSignIn: (only) =>
         only
@@ -1065,13 +1100,20 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         expected === undefined
           ? invoke("inf:integrations:rule", id, action, allowed)
           : invoke("inf:integrations:rule", id, action, allowed, expected),
+      groupRule: (id, effect, allowed, expected) =>
+        expected === undefined
+          ? invoke("inf:integrations:group-rule", id, effect, allowed)
+          : invoke("inf:integrations:group-rule", id, effect, allowed, expected),
       places: () => invoke("inf:integrations:places"),
       forgetPlace: (id, action, scope) =>
         invoke("inf:integrations:forget-place", id, action, scope),
       remove: (id) => invoke("inf:integrations:remove", id),
       check: (id) => invoke("inf:integrations:check", id),
       secret: (id, slot, value) => invoke("inf:integrations:secret", id, slot, value),
-      keepClient: (kind, file) => invoke("inf:integrations:client", kind, file),
+      keepClient: (kind, file, target) =>
+        target
+          ? invoke("inf:integrations:client", kind, file, target)
+          : invoke("inf:integrations:client", kind, file),
       onChange: (listener) => subscribe("inf:integrations", listener),
     },
     observe: {
@@ -1093,6 +1135,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         reportMounts: (mounts) => invoke("inf:plugins:personal:mounts", mounts),
         retry: (extensionId, options) => invoke("inf:plugins:retry", extensionId, options),
         update: (extensionId) => invoke("inf:plugins:update", extensionId),
+        allow: (extensionId) => invoke("inf:plugins:allow", extensionId),
         askFirstmate: (extensionId) => invoke("inf:plugins:ask-firstmate", extensionId),
         offPanels: () => invoke("inf:plugins:off-panels"),
         remove: (extensionId, source) =>

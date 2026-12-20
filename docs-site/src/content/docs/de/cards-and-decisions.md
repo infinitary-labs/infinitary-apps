@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "a08562d6485fa2b5"
+    "bf6b3aee1900440d"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -19,7 +19,7 @@ source:
   "#the-reply-field-and-the-thread":
     "8861058583725f9d"
   "#pointing-at-part-of-a-card":
-    "59a116f170d01d5d"
+    "17ae29046cff3be6"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -29,11 +29,13 @@ source:
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
-    "b8d71a7e044ef381"
+    "e60b2c150ee7b36d"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#copying-text-from-a-card":
+    "5d35743894a1d425"
   "#merge-cards":
-    "2d88f0eeb6edcf79"
+    "59de266b96e346e0"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -103,7 +105,7 @@ Um immer nur eine Ansicht zu sehen, schalte **Ansichten in breiten Fenstern nebe
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="Eine Entscheidungskarte in der Mitte des Fensters, über dem Nachrichtenfeld: eine Frage mit zwei Optionen, das Antwortfeld und die Schaltflächen „Ablehnen“, „Sichern und aufschieben“ und „Bestätigen und bauen“." width="1280" height="720" />
 <img class="picture-light" src="/pictures/window-light.webp" alt="Eine Entscheidungskarte in der Mitte des Fensters, über dem Nachrichtenfeld: eine Frage mit zwei Optionen, das Antwortfeld und die Schaltflächen „Ablehnen“, „Sichern und aufschieben“ und „Bestätigen und bauen“." width="1280" height="720" />
 
-Karten von deinem ersten Offizier und deiner Crew tragen eine von zwei Bezeichnungen:
+Eine Karte ist von einer von zwei Arten, die oben auf ihr steht:
 
 - Eine **Notiz** sagt dir etwas und fragt nichts.
   Ihre einzige Schaltfläche ist **Verstanden** oder **Fertig**, wenn das Lesen die Aufgabe abschließt, auf die sie antwortet.
@@ -111,14 +113,6 @@ Karten von deinem ersten Offizier und deiner Crew tragen eine von zwei Bezeichnu
   Sie bietet zwei oder drei Möglichkeiten, und die, die ihr Verfasser empfiehlt, ist die Hauptschaltfläche.
 
 Die meisten Entscheidungen haben außerdem eine dezente Schaltfläche **Ablehnen**, um die Karte ohne eine ihrer Optionen zu beenden; tippe in das Feld darunter, wenn du den Grund nennen möchtest.
-
-Aktiviere unter **Einstellungen → Erscheinungsbild** **Notch** und passe die **Notch-Breite** an.
-Wenn eine andere App im Vordergrund ist, zeigt dein MacBook links von der Kameraaussparung die offenen Entscheidungen und rechts die Notizen an.
-Ein bernsteinfarbener Punkt steht für Karten von Infinitary mit der Bezeichnung **Achtung**.
-Sie zählen nicht als Entscheidungen.
-Bewege den Zeiger auf eine der beiden Seiten, um die Anzahl dieser Karten oder die Wartezeit der ältesten Entscheidung oder Notiz zu sehen.
-Klicke darauf, um Infinitary zu öffnen.
-Auf jedem Bildschirm ohne Aussparung schweben die Zahlen oben in der Mitte, auch bei zugeklapptem MacBook.
 
 ## Eine Entscheidung beantworten {#answering-a-decision}
 
@@ -174,7 +168,7 @@ Deine Worte bleiben als Antwort der Karte erhalten, sodass dieselbe Frage nicht 
 
 Um zu sagen, um welchen Teil einer Karte es dir geht, zeig darauf.
 
-1. Drück **Zeigen auf**, den Zeiger oben rechts auf der Karte, vor der Lupe, oder ⇧⌘A (Ctrl+Shift+A unter Linux und Windows).
+1. Drück **Zeigen auf**, den Zeiger oben rechts auf der Karte, vor dem Menü **⋯** der Karte, oder ⇧⌘A (Ctrl+Shift+A unter Linux und Windows).
 2. Klick auf einen Teil der Karte, oder geh mit den Pfeiltasten dorthin und drück Enter.
 3. Schreib einen Kommentar, oder lass ihn leer, und drück **Vormerken**.
 
@@ -244,7 +238,7 @@ Für jeden Grund, aus dem eine Karte weg soll, gibt es einen Weg:
 
 ## Worte in einer Karte suchen {#finding-words-in-a-card}
 
-Drück ⌘F (Ctrl+F unter Linux und Windows) oder die Lupe oben in der Karte, um in der Karte auf dem Bildschirm nach Worten zu suchen.
+Drück ⌘F (Ctrl+F unter Linux und Windows) oder wähl **In dieser Karte suchen** im Menü **⋯** oben in der Karte, um in der Karte auf dem Bildschirm nach Worten zu suchen.
 Schreib in das Feld, das sich öffnet, und die Treffer leuchten auf, während du tippst.
 Groß- und Kleinschreibung und Akzente spielen keine Rolle.
 Ein Zähler wie „2 von 7“ sagt, bei welchem Treffer du bist.
@@ -268,6 +262,14 @@ Eine lange Adresse bricht innerhalb der Karte um.
 Eine Adresse, die die App nicht öffnen kann, bleibt als Text stehen, in der Karte und in ihrem Verlauf, damit sie nie wie ein Link aussieht, der nichts tut.
 Eine Adresse im Verlauf einer Karte, in deinen Antworten und in denen der Crew, öffnet sich genauso.
 
+## Text aus einer Karte kopieren {#copying-text-from-a-card}
+
+Wenn eine Karte Text enthält, den du so, wie er dasteht, aus der App mitnehmen sollst, etwa eine entworfene E-Mail, eine Antwort zum Einfügen oder einen Befehl, steht dieser Text in einem eigenen Kasten mit **Kopieren** in der oberen rechten Ecke.
+Klicke oder tippe auf **Kopieren**, oder erreiche es mit Tab und drücke Enter, und der ganze Kasten landet als reiner Text in deiner Zwischenablage, mit jeder Zeile, jeder Leerzeile und jeder Einrückung.
+Die Schaltfläche zeigt kurz **Kopiert**.
+Nichts wird gesendet: Du fügst den Text dort ein, wo du ihn brauchst.
+**Kopieren** funktioniert genauso auf deinem Computer, in einem Fenster auf einem anderen Computer, auf deinem iPhone, iPad und Android-Telefon und auf einer früheren Karte.
+
 ## Karten zum Zusammenführen {#merge-cards}
 
 Wenn eine Änderung bereit ist, bringt ihr Crewmitglied eine Karte zum Zusammenführen.
@@ -285,6 +287,7 @@ Oben rechts auf der Karte bewertet eine kleine Zeichnung die Änderung nach sieb
 Jeder ist niedrig, mittel oder hoch, und die Form wächst zu den höheren hin.
 Halt den Zeiger auf einen Punkt, um die Begründung des Crewmitglieds zu lesen.
 Es gibt keine Gesamtnote.
+Deine dauerhaften Vorgaben können diese Bewertungen nennen, um die [Sorgfalt](/de/tasks-and-crewmates/#rigor) einer Aufgabe festzulegen oder zu bestimmen, [wer zusammenführt](/de/projects/).
 
 **Dateien zum Sichern.**
 Eine Änderung kann dir Dateien zum Behalten mitbringen, etwa ein Dokument, das sie bearbeitet, oder ein daraus erstelltes Bild.
@@ -295,9 +298,14 @@ Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sa
 
 **Die Schaltflächen.**
 **Pull Request zusammenführen** führt ihn zusammen, **Sorgfältig prüfen** bittet zuerst um ein unabhängiges Review, und **Verwerfen** gibt die Arbeit auf.
+**Sorgfältig prüfen** erscheint auch in einem Projekt, das von selbst zusammenführt, wenn das Crewmitglied dir diese Zusammenführung nach einer deiner Vorgaben überlässt.
 Wenn der Host des Projekts noch das Review einer Person braucht, heißt die Schaltfläche **Zusammenführen, sobald genehmigt**: Dein Klick bleibt bestehen, die Aufgabe wartet auf die genannten Reviewer, und die Änderung wird zusammengeführt, sobald sie zustimmen. Wenn GitHub deiner Anmeldung erlaubt, ohne das Review zusammenzuführen, bleibt die Schaltfläche **Pull Request zusammenführen**, die Zeile **Genehmigung** sagt, dass deine Anmeldung ohne sie zusammenführen darf, und dein Klick führt sofort zusammen.
 Wenn das Zusammenführen in einem Projekt ein Review braucht, öffnet sich sein Pull Request als Entwurf, und die Schaltfläche lautet **Zum Review senden**: Dein Klick markiert ihn als bereit für die Reviewer, die die Karte nennt, oder die Karte sagt, wer zustimmen darf, wenn der Host niemanden fragt, und die Änderung wird zusammengeführt, sobald sie genehmigt ist.
 Unter [Deine erste Aufgabe](/de/your-first-task/) steht, was jede Schaltfläche tut, während die Überprüfungen laufen oder nachdem sie fehlgeschlagen sind.
+
+Besteht der Pull Request der Aufgabe bereits als Entwurf, markiert **Nur zum Review senden** ihn als bereit, ohne das Zusammenführen zu genehmigen. Das gilt auch, wenn Überprüfungen Entwürfe überspringen.
+Auch nach einem weiteren Push wartet dieser Pull Request darauf, dass du die aktuelle Version per Klick zum Zusammenführen freigibst.
+Nennst du in einer Antwort eine Person für das Review, wird sie angefragt. Der Entwurf bleibt ein Entwurf.
 
 ## Einen Plan kritisieren lassen {#critique-a-plan}
 

@@ -100,6 +100,9 @@
   "cards-run": {
     "iphone": 80941
   },
+  "cards-copy": {
+    "iphone": 60000
+  },
   "sent-rows": {
     "iphone": 240000
   },
@@ -159,6 +162,10 @@
     "iphone": 112425,
     "ipad": 70191
   },
+  "cards-share": {
+    "iphone": 124990,
+    "ipad": 126385
+  },
   "tasks-rest": {
     "ipad": 60000,
     "iphone": 60000
@@ -209,5 +216,9 @@
   "cards-swipe": {
     "ipad": 334316,
     "iphone": 305681
+  },
+  "call": {
+    "ipad": 123102,
+    "iphone": 122935
   }
 }

@@ -38,6 +38,7 @@ import {
 import { fieldsRefusal } from "../forge/answerFields";
 import { type ApiDialect, apiDialectAt, rawApiKind } from "../forge/api";
 import { guardApiWrite } from "../forge/apiWriteGuard";
+import { forgeSignInKey } from "../forge/signIns";
 import { IntegrationOutcomeUnknown } from "../integrations";
 import type { StandingDirections } from "../knowledge/directions";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
@@ -45,9 +46,18 @@ import { progressCounter } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
-import { type ApiCover, cover, type KeepReason, standingYes } from "../yeses/outsideYeses";
-import { render, rendered } from "./gatewayAnswer";
 import {
+  type ApiCover,
+  coverReviewed,
+  type KeepReason,
+  MODE_WORDS,
+  modeKeepOf,
+  standingYes,
+} from "../yeses/outsideYeses";
+import { render, rendered } from "./gatewayAnswer";
+import { askThrough, auditSentOnWords, type KeptWriteHand } from "./keptWriteThrough";
+import {
+  gateYesWords,
   notStandingWords,
   passedNothingWords,
   sentOnYesLine,
@@ -166,6 +176,16 @@ const PANEL_CALLS = "panel:";
 /** The host's address a forge with none of its own stands for. */
 const GITHUB_HOST = "github.com";
 
+/**
+ * The sign-in a write through `target` would go through: the project's, or
+ * the named host's for a write through a host's sign-in, by the sign-in
+ * store's key, which is how a kept write finds its connection (docs/forge.md,
+ * "A write that asks").
+ */
+function sendingSignIn(target: Target): string {
+  return forgeSignInKey(target.forge.host ?? GITHUB_HOST);
+}
+
 /** What the captain's click on a kept write did (`GithubGatewayService.sendAsk`). */
 export type WriteAskSent = {
   /** The host answered with a status under 300. */
@@ -190,6 +210,12 @@ export type WriteAskSent = {
 
 export class GithubGatewayService {
   private readonly calls = new Map<string, number>();
+  private keptWrites?: KeptWriteHand;
+
+  /** Who a kept write becomes a request to (`KeptWriteHand`): the integrations service. */
+  handKeptWritesTo(hand: KeptWriteHand): void {
+    this.keptWrites = hand;
+  }
 
   constructor(
     private readonly options: {
@@ -487,7 +513,7 @@ export class GithubGatewayService {
       // names are kept before it is measured, so the bound holds what reaches
       // the task, not the words it left out.
       const serve = (response: ForgeApiResponse, pastCap = false) => {
-        const answer = rendered(response, api, paged, fields);
+        const answer = rendered(response, api, paged, fields, path);
         if (!pastCap && most === undefined) return answer.text;
         // The JSON cap counts bytes; a reader's bound counts characters.
         const size = most === undefined ? Buffer.byteLength(answer.text) : answer.text.length;
@@ -592,12 +618,14 @@ export class GithubGatewayService {
         const covered =
           integrationAllowed && target.integration && !reader
             ? undefined
-            : this.cover(taskId, route, target, input.allowance);
+            : await this.cover(taskId, route, target, input, !input.validationEffect);
         if (covered && !isOwnProject(covered))
           return this.keepOrPass(taskId, target, route, covered, {
             body,
             validationEffect: input.validationEffect,
             replaces: input.replaces,
+            reason: input.reason,
+            standing: input.standing,
           });
         const dispatched = await this.dispatchBaseline(taskId, target, route, parsed);
         const response = await this.send(
@@ -653,7 +681,8 @@ export class GithubGatewayService {
         routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
       );
     }
-    const covered = this.cover(taskId, route, target, input.allowance);
+    // The connection's write action carries no file, so a release file keeps today's ask.
+    const covered = await this.cover(taskId, route, target, input, false);
     if (!isOwnProject(covered))
       return this.keepOrPass(taskId, target, route, covered, { file: located.rel });
     const response = await this.sendFile(taskId, api, route, located);
@@ -934,10 +963,19 @@ export class GithubGatewayService {
     taskId: string,
     route: ApiRoute,
     target: Target,
-    allowance: string | undefined,
-  ): ApiCover {
+    input: GithubWriteInput,
+    plain: boolean,
+  ): Promise<ApiCover> {
+    const allowance = input.allowance;
     const record = this.options.tasks.get(taskId);
-    return cover(
+    // A JSON write alone fits the connection's write action; a reader's
+    // writes keep its own approval card (docs/agents-reach.md).
+    const keptWrites = this.keptWrites;
+    const connection =
+      keptWrites && plain && !target.integration && !this.isReader(taskId)
+        ? () => keptWrites.connection(taskId, sendingSignIn(target))
+        : undefined;
+    return coverReviewed(
       {
         kind: "api",
         signIn: target.integration
@@ -950,15 +988,29 @@ export class GithubGatewayService {
         ...(allowance !== undefined ? { allowance } : {}),
         standing: (task, named) =>
           standingYes(this.options.tasks, task, named, this.options.directions),
+        ...(connection !== undefined ? { connection } : {}),
       },
       {
         kind: "task",
         taskId,
         reader: this.isReader(taskId),
+        mode: keptWrites?.mode(taskId) ?? "full",
         answers: record?.shape?.deliverable === "answer",
         sideEffect: record?.shape?.side_effect === true,
         project: Boolean(record?.repoId),
       },
+      () =>
+        keptWrites?.review(taskId, {
+          tool: appTool("github_write"),
+          input: JSON.stringify({
+            method: route.method,
+            path: route.path,
+            ...(input.body !== undefined ? { body: input.body } : {}),
+            ...(input.file !== undefined ? { file: input.file } : {}),
+            ...(allowance !== undefined ? { allowance } : {}),
+            ...(input.reason !== undefined ? { reason: input.reason } : {}),
+          }),
+        }) ?? Promise.resolve("failed"),
     );
   }
 
@@ -985,14 +1037,37 @@ export class GithubGatewayService {
     target: Target,
     route: ApiRoute,
     covered: Exclude<ApiCover, { goes: "own-project" }>,
-    call: { body?: string; file?: string; validationEffect?: string; replaces?: string },
+    call: {
+      body?: string;
+      file?: string;
+      validationEffect?: string;
+      replaces?: string;
+      reason?: string;
+      standing?: string;
+    },
   ): Promise<string> | string {
-    if ("refused" in covered) return notStandingWords(covered.allowance);
+    if ("refused" in covered)
+      return covered.refused === "hard-deny"
+        ? MODE_WORDS.refused
+        : covered.refused === "gate-yes"
+          ? gateYesWords(covered.allowance)
+          : notStandingWords(covered.allowance);
     if ("goes" in covered) return this.passOnYes(taskId, target, route, covered.yes, call);
+    // A named yes the crew's mode kept passed nothing because of the mode, which the
+    // line says in place of where a yes in words may pass.
+    const mode = modeKeepOf(covered);
+    const passed =
+      covered.passedNothing === undefined
+        ? ""
+        : `\n${mode ? MODE_WORDS.passedNothing(covered.passedNothing, mode) : passedNothingWords(covered.passedNothing)}`;
+    if (covered.through !== undefined && this.keptWrites)
+      return askThrough(this.keptWrites, this.options.tasks, taskId, route, covered, call).then(
+        (answer) => `${answer}${passed}`,
+      );
     const kept = this.keepAsk(taskId, target, route, covered.keep, call);
-    return covered.passedNothing === undefined
-      ? kept
-      : `${kept}\n${passedNothingWords(covered.passedNothing)}`;
+    const modeLine =
+      mode && covered.passedNothing === undefined ? `\n${MODE_WORDS.keep(mode)}` : "";
+    return `${kept}${modeLine}${passed}`;
   }
 
   private async passOnYes(
@@ -1008,6 +1083,7 @@ export class GithubGatewayService {
       taskId,
       this.options.tasks.delivery.takeWriteAsk(taskId, ask.id),
     );
+    auditSentOnWords(this.keptWrites, taskId, sendingSignIn(target), route, call, sent);
     if (sent.ask) {
       const line = sentOnYesLine(sent, yes.words);
       this.options.tasks.note(taskId, line.text, {
@@ -1123,7 +1199,7 @@ export class GithubGatewayService {
       `To ask, ${appTool("emit_card")} with one action whose effect is {"kind":"request_write","ask":"${ask.id}"} and no label - the app adds the exact call and names the button - beside your own Not now, and say in the body why it is needed.`,
       // i18n-exempt: served to the crewmate as a tool answer
       keep.soft
-        ? `The captain's click sends it once, and you then hear ${ask.place}'s answer; never send it around the app. ${softHoldWords("kept-write", "crewmate")}`
+        ? `The captain's click sends it once, and you then hear ${ask.place}'s answer; never send it around the app. ${softHoldWords("kept-write", "crewmate", appTool("github_write"))}`
         : `Only the captain's click sends it, once, and you then hear ${ask.place}'s answer. Never send it another way.`,
     ].join("\n");
   }

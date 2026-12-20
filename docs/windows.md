@@ -55,6 +55,40 @@ A step that runs in the person's terminal gets no module path instead, so Window
 Infinitary finds an installed Antigravity (`agy.exe`) on Windows by checking `%LOCALAPPDATA%\agy\bin` first — where Antigravity's `install.ps1` puts it — then the search path (`src/core/antigravity/agyExecutable.ts`), so installing Antigravity while the app or a work computer's runner is running enables it without a restart (`docs/antigravity-client.md`, "Finding and starting the program").
 Every start of `agy.exe` passes `windowsHide: true` (`acpConnection.ts`, `antigravityAuth.ts`, `antigravityUsage.ts`) so the console binary never opens or flashes a console window on the desktop.
 
+## Task programs under one memory ceiling
+
+Windows has no out-of-memory killer: a program that commits memory up to the commit limit, installed memory plus the page file, makes every other program's next allocation fail, and the app's window, which cannot allocate, crashes and stays blank (#480).
+So each shell command the app leads a job for ("On Windows" in [heavy-runs.md](heavy-runs.md)) first joins one crew job, which makes its own job a child of the crew job, and the crew job limits the private memory of every program in it together (`JOB_OBJECT_LIMIT_JOB_MEMORY`; `WindowsJobs.openCrew` and `lead`, `src/core/placed/windowsProcesses.ts`).
+Those are a Pi crewmate's and the first mate's shell commands from their start, and a Claude crewmate's command from when its shell names itself to the app (`claimShellGroup`, `src/core/placed/shellGroups.ts`); every program such a command starts is in its job too.
+
+- **The ceiling.**
+  Part 2's rule on Linux, unchanged ([helper.md](helper.md), "Task programs in groups of their own"): installed memory less a reserve of the largest of 1.5 GiB, a fifth of memory, and the most private memory the app's own programs have held with 1 GiB beside it, that last never past half of memory (`crewCeiling`).
+  The app's own programs are its process and every program it started outside a task program's job, each counted by its private memory (`PagefileUsage`), which is what Windows counts against the commit limit.
+  The app reads them again every minute and lowers the limit when the reserve grows by 64 MiB or more, and never raises it while it runs (`WindowsCrew`, `src/core/placed/windowsCrew.ts`).
+  The page file stays outside the ceiling, so the app and the desktop keep it beside their reserve.
+- **At the ceiling.**
+  Windows refuses the allocation of the task program that would cross it, as it would at the commit limit: the program fails or handles it, and nothing else is slowed or stopped.
+  The heavy-run line never admits past the ceiling ([heavy-runs.md](heavy-runs.md), "Asking and running").
+- **Telling the crewmate.**
+  Windows reports each refusal on the crew job's completion port, naming the refused program; every task program's own job reports on the same port which programs join and end it, so the app knows whose task the refused program runs for.
+  The computer reads the port every five seconds, and the load reading carries a held event marked `refused` to the home (`load-crew-refused.md`).
+  The task's crewmate hears that the system refused its program more memory, naming a Pi shell's command, its task's programs' private memory together and the ceiling, once per stretch of refusals and again only after two minutes without one, and the task gets one Activity line (`CrewMemoryNotices`, `src/core/placed/crewMemoryNotices.ts`).
+  The first mate's own commands belong to no task, so nobody is told of theirs.
+- **After a restart.**
+  A program a command left running outlives the app ([heavy-runs.md](heavy-runs.md), "On Windows"), so the crew job is named after the data folder (`crewJobName`), and each program in it and in a task program's job holds a handle that only reads the job, which keeps its name while that program runs, as a heavy run's job does.
+  A restarted app reopens the crew job, sets its limit again by the rule above, and reads its refusals on a new port, which replaces the earlier run's; programs from before and after the restart share the one limit.
+  The app saves each task program's job, its leader's number and birth and its task, in `load/crew-jobs.json` under the home or work data folder, which the crew's watch alone writes, and a restarted app reopens each one by its name, so a refusal of a program from before the restart still reaches its task's crewmate.
+  A program whose every handle-holding program ended while the app was not running keeps the earlier run's job and its limit, which nothing reads.
+  Where a found crew job will not take this run's port or limit, the app leaves it and makes a new crew job without the name, so this run keeps a limit: programs from before then keep the earlier limit, which nothing reads, beside a second full ceiling for the new task programs.
+- **Where it does not apply.**
+  A coding Claude crewmate's client itself, an Antigravity crewmate's program, a hook and a task page's start lead no job on Windows, so they stay outside the crew job.
+  The app's own reads, such as Antigravity's allowance, lead a job outside it.
+  Where Windows refuses to make or limit any crew job, every command leads its own job alone, as before.
+  A journey's isolated resources skip the crew job, so no journey's own app holds the machine's programs.
+- **Its checks.**
+  `src/core/placed/windowsCrew.integration.test.ts` runs only on Windows, in the Windows check's tests job: real Node programs led as the app leads a shell command are refused past a 256 MiB crew limit, alone and together, the port names the refused program's task, and the test's own process, outside the crew job, is not refused; after the program that made the crew job exits, a reopened crew job holds a program from before and one from after to the one limit and names the earlier program's task when Windows refuses it.
+  `src/core/placed/windowsCrew.test.ts` covers the ceiling from the reproduction PC's readings, its lowering, the telling once per stretch, which programs count as the app's, and the saved task jobs a reopened crew job adopts.
+
 ## Joining another computer
 
 Infinitary at its first launch on a Windows PC joins a first mate on a Mac, a Linux computer or another Windows PC by a pasted link or by that computer's address (`docs/view.md`, "Joining"), and both controls it and runs its work, as a Mac that joined by its window does (`systemRunsWork` in `src/shared/devices.ts`).
@@ -112,7 +146,9 @@ Beside the build, on the same Windows, `tests` runs the Windows-only tests, so t
 It runs `src/core/policy/readPolicy.registry.integration.test.ts`, which reads a policy from the machine's real registry (`docs/managed-policy.md`), `src/core/hooks/hookRunner.integration.test.ts`, which runs hooks whose program is missing under the real `cmd.exe` ([hooks](hooks.md), "Where it runs"), and `src/core/integrations/providers/mcp/windowsRuns.integration.test.ts`, which starts MCP servers from Runs lines written as a person on Windows writes them ([integrations](integrations.md), "MCP servers"); `scripts/windows-paths.ts` counts each test file a `vitest run` step names as the check's own, so a change to it runs the Windows check.
 It also runs `src/core/terminalStep/wrapper.integration.test.ts`, a terminal step's PowerShell wrapper under the real Windows PowerShell ([required actions](required-actions.md), "A step that runs in your terminal"), and `src/core/helper/updateTrial.windows.integration.test.ts`, which runs a Windows PC's own copy under the real Windows: the update's PowerShell watcher in every order of the trial's actors, a copy unpacked by `tar.exe` into an owner-only folder, and a script started outside the program that asked (`docs/helper.md`, "A Windows PC's own copy").
 And it runs `src/main/windowsPowerShell.integration.test.ts`, which reads a data folder's access list and an installer's signature through the app's own Windows PowerShell calls with the module path PowerShell 7 hands its children ("Windows PowerShell" above).
-It also runs `src/core/placed/windowsJobRestart.integration.test.ts`, which reopens a heavy run's job by its name after the program that made it exited ([heavy runs](heavy-runs.md), "On Windows").
+It also runs `src/core/placed/windowsJobRestart.integration.test.ts`, which reopens a heavy run's job by its name after the program that made it exited ([heavy runs](heavy-runs.md), "On Windows"), and `src/core/jobs/jobStop.integration.test.ts`, which stops a task's background job whose heavy run runs in Git Bash by its id, by its task's end and by the app's quit, and reads Windows' own process list for anything left ([heavy runs](heavy-runs.md), "Cancelling a run").
+And `src/main/awakeHold.windows.integration.test.ts` runs the stay-awake hold in a real Electron and reads it from `powercfg /requests` while work runs, after it ends and after the app quits (`docs/helper.md`, "Staying awake while it works"); Windows shows that list only to an administrator, as the hosted machine's account is, so the case fails on a standard account such as `vars.WINDOWS_RUNNER` may name.
+It runs `src/core/placed/loadCancel.windows.integration.test.ts` too, which cancels a heavy run of a native program and one of a Git Bash script by its id through the real launcher under Git Bash and expects each to exit 143 with the ended line ([heavy runs](heavy-runs.md), "Cancelling a run").
 Every job first unpacks Git for Windows' portable build, pinned by its SHA-256, and put it first on their own steps' search path, so the job's bash, git and curl are that release's: the places' own Git 2.45.2 has a curl that refuses a plain download (exit 43), and the fresh machine has no Git.
 Each job's checkout then waits while GitHub refuses the job's token and checks out once more, as every checkout a release reaches does (`docs/testing.md`, "GitHub refusing a job's token"); the wait runs in that Git Bash, in the PowerShell job too.
 The project's composite actions are bash, which that Git Bash runs; the pnpm action writes a `.cmd` shim beside each sh one on Windows, so PowerShell steps find `pnpm` too.

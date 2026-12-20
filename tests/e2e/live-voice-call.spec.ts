@@ -1,7 +1,6 @@
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { VoiceStandIn } from "../../src/core/call/voiceStandIn";
-import type { AccountRecord } from "../../src/core/pi/accountVault";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
@@ -13,9 +12,10 @@ import {
   GROK_VOICE_NAME,
   LIVE_VOICE_APPROVAL_VERSION,
 } from "../../src/shared/liveVoice";
+import { seedGrokSubscription } from "../helpers/liveVoiceHome";
 import { seedOpenAiConnection } from "../helpers/openAiConnection";
 import { scratchDir } from "../helpers/scratchDirs";
-import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
+import { seedAccountRegistry } from "./accountFixtures";
 import { DICTATION_KEY, holdPastTheHold, voiceSettled } from "./dictation";
 import { bubbleWords, conversation, mateBubble, yourBubble } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -96,27 +96,6 @@ async function pick({ page }: LaunchedApp, group: Locator, name: string, provide
   await expect(group.locator("[data-live-voice-row]")).toContainText(
     m.settingsLiveVoiceLine({ model: name, provider }),
   );
-}
-
-/** A Grok subscription sign-in, on, whose session token is a made-up one. */
-function seedGrokSubscription(userDataDir: string): AccountRecord {
-  seedAccountStore(userDataDir, "xai", "acct-grok");
-  seedAccountAuth(userDataDir, "xai", "acct-grok", {
-    xai: {
-      type: "oauth",
-      access: "grok-session-made-up-for-tests",
-      refresh: "r",
-      expires: Date.now() + 30 * 24 * 60 * 60 * 1000,
-    },
-  });
-  return {
-    id: "acct-grok",
-    providerId: "xai",
-    kind: "subscription_oauth",
-    label: "Personal",
-    enabled: true,
-    createdAt: Date.parse("2026-08-01T00:00:00Z"),
-  };
 }
 
 /**
@@ -485,17 +464,76 @@ test("a whole call by keys: its words, mute, the card in front, the top bar and 
 });
 
 /**
- * The captain, on the finished look: "let's gate this to alpha builds for
- * now. i need to dogfood for a day or two before making it publicly
- * available". The emulated installed build reports the version the launcher
- * stamps, the fact the gate reads. No model is picked, so a call the gate let
- * through would open Settings and reach no provider.
+ * INF-15583, from docs/live-voice.md, "A call": a call "ends when ... the
+ * window goes". The window on its first mate's own computer reaches it
+ * through the local door, whose connection outlives the window, so a call
+ * stayed on at the first mate after its window reloaded or its page died:
+ * the voice's session stayed open and the next Call answered that a call was
+ * already on in another window.
  */
-for (const { version, offered } of [
-  { version: "0.1.30", offered: false },
-  { version: "0.1.31-alpha.4", offered: true },
-])
-  test(`an installed ${offered ? "alpha offers" : "stable build offers no"} calls`, async () => {
+test("a call ends when its window reloads or its page is killed, and the next Call calls", async () => {
+  standIn = new VoiceStandIn();
+  const voice = standIn;
+  const url = await voice.start();
+  const userDataDir = scratchDir("infinitary-call-window-gone-");
+  seedAccountRegistry(userDataDir, [seedGrokSubscription(userDataDir)]);
+  const db = openDatabase(userDataDir);
+  try {
+    new SettingsStore(db).setLiveVoice({
+      version: 1,
+      pick: { source: "xai", model: GROK_VOICE_MODEL },
+      approvals: { xai: LIVE_VOICE_APPROVAL_VERSION },
+    });
+  } finally {
+    db.close();
+  }
+  launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    env: { INFINITARY_LIVE_VOICE_GROK_URL: url },
+  });
+  const { app, page } = launched;
+  await keepFirstmateOnStandIn(page);
+  const box = page.locator("[data-prompt-dock]");
+  const row = box.locator("[data-call-row]");
+
+  const callByKeys = async () => {
+    await voiceSettled(page);
+    const call = box.getByRole("button", { name: m.uiCallStart() });
+    await focusOn(call);
+    await pressKey(call, "Enter");
+    await expect(row).toHaveAttribute("data-call-row", "live");
+    await expect(page.locator("[data-call-notice]")).toHaveCount(0);
+  };
+
+  await test.step("a reload during a call ends it at the first mate, and Call calls again", async () => {
+    await callByKeys();
+    expect(voice.urls).toHaveLength(1);
+    expect(voice.closes).toBe(0);
+    await page.reload();
+    await expect(promptInput(page)).toBeVisible();
+    await callByKeys();
+    expect(voice.urls).toHaveLength(2);
+    await expect.poll(() => voice.closes).toBe(1);
+  });
+
+  await test.step("a page killed during a call ends it, though nothing loads the page again", async () => {
+    const window = await app.browserWindow(page);
+    // A kill, unlike a crash, is no reason for the app to load the page again (rendererRecovery.ts).
+    await window.evaluate((win) => win.webContents.forcefullyCrashRenderer());
+    await expect.poll(() => voice.closes).toBe(2);
+    expect(voice.urls).toHaveLength(2);
+  });
+});
+
+/**
+ * The captain, ending the alpha gate on calls: "make a change to make it
+ * available in every build". The emulated installed build reports the
+ * version the launcher stamps, a stable's or an alpha's. No model is picked,
+ * so a call opens Settings and reaches no provider.
+ */
+for (const version of ["0.1.30", "0.1.31-alpha.4"])
+  test(`an installed ${version} offers calls`, async () => {
     const userDataDir = scratchDir("infinitary-call-gate-");
     // Settings draws its Models card for a pin kept from before every choice was automatic, with no
     // sign-in: an installed build would ask a seeded one's real provider for its allowance.
@@ -510,28 +548,27 @@ for (const { version, offered } of [
     db.close();
     launched = await launchApp({ userDataDir, withMockProvider: true, packaged: true, version });
     const { app, page } = launched;
-    const count = offered ? 1 : 0;
     const search = commandSearch(page);
     const liveVoice = page.locator('[data-slot-group="live-voice"]');
     await expect
       .poll(() => page.evaluate(() => window.infinitary.voice.callShown()))
-      .toEqual({ shown: offered });
+      .toEqual({ shown: true });
     await expect(promptInput(page)).toBeVisible();
 
     await test.step("the message box and its key", async () => {
-      await expect(page.getByRole("button", { name: m.uiCallStart() })).toHaveCount(count);
+      await expect(page.getByRole("button", { name: m.uiCallStart() })).toHaveCount(1);
       await pressWindowKey(app, "C", ["meta", "alt"]);
-      if (offered) await expect(liveVoice).toBeVisible();
-      // Asked directly, past every surface: only a build that offers calls gets as far as the picked
-      // model. Its answer also comes after the answer to any call the key started.
+      await expect(liveVoice).toBeVisible();
+      // Asked directly, past every surface, the call gets as far as the picked model. Its answer
+      // also comes after the answer to any call the key started.
       expect(await page.evaluate(() => window.infinitary.voice.callStart({}))).toEqual({
         started: false,
-        reason: offered ? "no-model" : "failed",
+        reason: "no-model",
       });
       // Command search opens over whatever the key did, so that is drawn by now.
       await pressWindowKey(app, "k", ["meta"]);
       await expect(search.dialog).toBeVisible();
-      await expect(page.locator("[data-settings-tabs]")).toHaveCount(count);
+      await expect(page.locator("[data-settings-tabs]")).toHaveCount(1);
       await expect(page.locator("[data-call-notice]")).toHaveCount(0);
       await page.screenshot({ path: test.info().outputPath("after-call-key.png") });
     });
@@ -541,8 +578,8 @@ for (const { version, offered } of [
       await expect(search.row("firstmate.reply")).toBeVisible();
       await search.field.fill("voice");
       await expect(search.row("firstmate.reply")).toHaveCount(0);
-      await expect(search.row("call.toggle")).toHaveCount(count);
-      await expect(search.row("call.mute")).toHaveCount(count);
+      await expect(search.row("call.toggle")).toHaveCount(1);
+      await expect(search.row("call.mute")).toHaveCount(1);
       await page.screenshot({ path: test.info().outputPath("command-search.png") });
       await pressKey(search.field, "Escape");
       await expect(search.dialog).toHaveCount(0);
@@ -551,12 +588,12 @@ for (const { version, offered } of [
     await test.step("Settings: Keyboard and Intelligence", async () => {
       await runFromSearch(app, page, "settings.keyboard");
       await expect(page.locator('[data-keyboard-command="firstmate.reply"]')).toBeVisible();
-      await expect(page.locator('[data-keyboard-command="call.toggle"]')).toHaveCount(count);
+      await expect(page.locator('[data-keyboard-command="call.toggle"]')).toHaveCount(1);
       const tab = page.locator('[role="tab"][id$="-tab-subscriptions"]');
       await focusOn(tab);
       await pressKey(tab, "Enter");
       await expect(page.locator("[data-decision-row]").first()).toBeVisible();
-      await expect(liveVoice).toHaveCount(count);
+      await expect(liveVoice).toHaveCount(1);
       await page.screenshot({ path: test.info().outputPath("intelligence.png") });
     });
   });

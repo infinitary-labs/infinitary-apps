@@ -10,7 +10,7 @@ import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest } from "@shared/repos";
 import { seatTool, seatWords } from "../axi/appToolWords";
 import type { ForgePull } from "../forge";
-import { currentChange } from "../storage/changeProjection";
+import { appMergedAt, currentChange } from "../storage/changeProjection";
 import type { DirectionApproval, TaskRecord } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
@@ -25,6 +25,7 @@ import {
   keptNote,
   standingAuthorization,
 } from "./mergeAuthorization";
+import { appMergeFacts } from "./mergeHostState";
 import type { MergeIssuer } from "./mergeIssuerWords";
 import { asksAbout, openReviewQuestions } from "./reviewCard";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
@@ -115,6 +116,8 @@ export class SettleService {
    * Last synchronous check, after every asynchronous read and before each
    * send. `mark` is the same look before a version goes in line for its
    * project's batch: no request goes out, so the lease is not marked sent.
+   * The close rules' refusal at the latest look stays on `looked`, so the
+   * settle can answer with it, typed, rather than the look's words alone.
    */
   private mergeBoundary(
     lease: SettleLease,
@@ -124,6 +127,7 @@ export class SettleService {
     proceedWithOpen: boolean,
     direction?: DirectionApproval,
     questionHead?: string,
+    looked: { gate?: SettleRefusal } = {},
   ) {
     const initial = this.host.tasks.get(taskId);
     const signature = initial ? JSON.stringify(this.host.tasks.policiesOf(initial)) : "";
@@ -153,6 +157,7 @@ export class SettleService {
       if ((mode === "merge-pr") !== opensPullRequest(destination))
         return "the requested destination does not match its current delivery policy";
       const gate = closeGateRefusal(this.host, taskId, mode, proceedWithOpen);
+      looked.gate = gate;
       if (gate) return gate.text;
       if (questionHead && head !== questionHead) return englishOf(said("mergeDirectionStale"));
       if (direction && head !== direction.head) return englishOf(said("mergeDirectionStale"));
@@ -461,6 +466,7 @@ export class SettleService {
       this.host.tasks.delivery.recordChangeEvidence(taskId, {
         ci: "merged",
         ...(head ? { headSha: head } : {}),
+        ...appMergeFacts(result.receipt),
         ciAt: this.host.now(),
         ciWatch: undefined,
       });
@@ -546,6 +552,12 @@ export class SettleService {
       const other = await this.otherOpenChange(current, pull.number);
       const closes = this.closeDeclaredBy(current, pull);
       if (other !== undefined || !closes || this.closeWaits(current, "merge-pr")) {
+        // The app's own merge of this version already woke the crewmate
+        // once with what keeps the task open (#2127). Read again here, it
+        // is no merge made outside the app, and this wake would ask for a
+        // merge card that decides nothing.
+        if (appMergedAt(current, this.host.tasks.changesFor(taskId), pull.number, pull.headSha))
+          return true;
         const once = `external-merge:${pull.number}:${pull.headSha}`;
         if (!this.host.inbox.woken(taskId, once)) {
           // A merge card the card calls would refuse (INF-3799): the wake
@@ -841,10 +853,7 @@ export class SettleService {
               },
             }
           : {}),
-        delivery: {
-          landedMode: "pr",
-          ...(result.receipt?.sha ? { mergedSha: result.receipt.sha } : {}),
-        },
+        delivery: { landedMode: "pr", ...appMergeFacts(result.receipt) },
       },
       { recordBeforeStop: actor === "host" },
     );
@@ -1141,6 +1150,7 @@ export class SettleService {
     // One owner across cards, the shell, and conversational tools. Claim
     // before the first await, and retain it through worktree cleanup.
     const lease = this.locks.claim(taskId, mode);
+    const looked: { gate?: SettleRefusal } = {};
     const boundary = this.mergeBoundary(
       lease,
       taskId,
@@ -1149,6 +1159,7 @@ export class SettleService {
       proceedWithOpen,
       direction,
       questionHead,
+      looked,
     );
     try {
       if (mode === "merge-pr" || mode === "land") {
@@ -1178,7 +1189,7 @@ export class SettleService {
             plain: `${waited.cancelled} while its crewmate was working`,
           };
       }
-      return await this.settleTaskOnce(
+      const result = await this.settleTaskOnce(
         taskId,
         mode,
         confirm,
@@ -1189,6 +1200,11 @@ export class SettleService {
         after ?? this.declaredThen(taskId, actor),
         direction,
       );
+      // A merge the last look's close rules stopped answers with their refusal, as the first
+      // look's does, so a kept approval waits on that work rather than on a refusal (#2082).
+      return !result.ok && result.stop === "withdrawn" && !result.refusal && looked.gate
+        ? { ...result, refusal: looked.gate }
+        : result;
     } finally {
       if (mode === "merge-pr" || mode === "land") {
         const record = this.host.tasks.get(taskId);
@@ -1218,6 +1234,9 @@ export class SettleService {
     // refusal carries its ways out (WI-12); the prose still leads the result.
     const gateRefusal = closeGateRefusal(this.host, taskId, mode, proceedWithOpen);
     if (gateRefusal) {
+      // A kept merge the close rules hold reads its checks too, so its line and the first
+      // mate's wake name every hold now rather than each in turn (#2082).
+      if (mode === "merge-pr" && guard) await this.readChecks(taskId);
       const prefix = mode === "discard" ? "" : "Cannot merge: ";
       // A held merge reads in plain words on the feed, with no tool names.
       const plain =
@@ -1270,6 +1289,18 @@ export class SettleService {
     }
 
     throw new Error(`Task ${taskId}: ${mode} is not a merge or a land.`);
+  }
+
+  /**
+   * The task's checks read now and recorded on its record. A reading that
+   * fails leaves the one recorded before, which the merge's words then name.
+   */
+  private async readChecks(taskId: string): Promise<void> {
+    try {
+      await this.host.readChecks?.(taskId);
+    } catch (caught) {
+      console.warn("[settle] the checks of a held merge could not be read:", caught);
+    }
   }
 
   /**
@@ -1386,6 +1417,7 @@ export class SettleService {
           placeOf(this.host.repos, this.host.tasks.get(taskId), ""),
           currentCheckStatus(this.host.tasks.get(taskId)?.delivery),
           this.host.tasks.get(taskId)?.delivery?.pullReview,
+          result.refusal,
         ),
       );
     return result;

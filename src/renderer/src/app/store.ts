@@ -26,6 +26,7 @@ import {
 import { appReadExecutor, readBoardWithoutClosed } from "../plugins/reads/appExecutor";
 import { resyncReads, retryFailedReads } from "../plugins/reads/resync";
 import type { AccountArrival } from "../settings/accountArrival";
+import { readSecretsOffer } from "../settings/secretsTabOf";
 import { detectVoiceSupport } from "../voice/voiceInput";
 import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
@@ -229,11 +230,19 @@ type ShellCore = {
    */
   firstMateRefused: { id: string; refused: ShowFirstMateRefusal } | null;
   /**
-   * Whether Settings -> Secrets is offered here (`inf:secrets:shown`,
-   * docs/secrets.md): a build without protected storage has no tab and its
-   * command is not listed. False until read, and on a Mac that controls another.
+   * Whether the first mate's computer keeps protected storage
+   * (`inf:secrets:shown`, docs/secrets.md): without it, Settings -> Secrets
+   * holds only Signed-in sites (`secretsSitesOnly`) or is not offered, and
+   * Move from another tool is not listed. False until read; on a Mac that
+   * controls another, the first mate's computer answers it.
    */
   secretsShown: boolean;
+  /**
+   * Whether Settings -> Secrets is offered for Signed-in sites alone: no
+   * protected storage, but task browsers kept (`readSecretsOffer`,
+   * `secretsTabOf`). False until read.
+   */
+  secretsSitesOnly: boolean;
   /**
    * Whether no crewmate's use that needs a new approval can be allowed here (`secretsCrewOff`,
    * docs/secrets.md, "On a computer that cannot confirm you"), as
@@ -309,15 +318,18 @@ function readDevicesShown(): void {
 }
 
 /**
- * Whether Settings -> Secrets is offered, and whether the crew's part is off
- * (`inf:secrets:shown`), at start and on each Secrets change; unanswered, the
- * last known stays.
+ * Whether Settings -> Secrets is offered and what for, and whether the crew's
+ * part is off (`readSecretsOffer`), at start and on each Secrets change;
+ * unanswered, the last known stays.
  */
 function readSecretsShown(): void {
-  void window.infinitary.secrets
-    .shown()
-    .then(({ shown, crewOff }) =>
-      useShellStore.setState({ secretsShown: shown, secretsCrewOff: crewOff ?? false }),
+  void readSecretsOffer()
+    .then(({ shown, crewOff, sitesOnly }) =>
+      useShellStore.setState({
+        secretsShown: shown,
+        secretsCrewOff: crewOff,
+        secretsSitesOnly: sitesOnly,
+      }),
     )
     .catch(() => {});
 }
@@ -449,6 +461,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   firstMateTakeOver: null,
   firstMateRefused: null,
   secretsShown: false,
+  secretsSitesOnly: false,
   callsShown: false,
   secretsCrewOff: false,
   applyThisMac: (thisMac) => {
@@ -501,6 +514,12 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     if (linkBack) {
       readOnceAgain();
       retryFailedReads();
+      // Only a whole board read seats the crew already out: the board's
+      // subscription moves crew already on the stage, and a task's change
+      // seats only its own crewmate. A window whose boot read was refused
+      // while the link was down would otherwise keep a near-empty stage
+      // until a counted catch-up.
+      void readBoard();
       set((s) => ({ linkReturns: s.linkReturns + 1 }));
     }
     if (linkBack && get().cardsReadFailed)

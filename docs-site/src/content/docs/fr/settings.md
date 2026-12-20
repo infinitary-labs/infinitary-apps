@@ -5,9 +5,9 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "4d08e39a17869528"
+    "0ca1876c8d30af0c"
   "#appearance":
-    "1e8d4a930b64aee6"
+    "639faa02c09bcb75"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -101,9 +101,6 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 Sur un ordinateur que gère votre organisation, Général affiche aussi **Défini par votre organisation** : ce que sa stratégie désactive, et d’où vient chaque réglage.
 Rien n’y peut être modifié dans l’app ; voir [Gérer Infinitary dans votre organisation](/fr/manage-in-your-organization/).
 
-Sur un ordinateur qui pilote votre second depuis ailleurs, Général liste aussi **Connexions aux sites web** : les sites auxquels vous vous êtes connecté dans le [navigateur d’une tâche](/fr/the-crews-browser/#signed-in-sites) sur cet ordinateur.
-Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés** dans **Secrets**.
-
 Vous pouvez retirer un panneau personnel ou ajouté depuis la liste sans réactiver les panneaux, même en mode sans échec.
 Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur dans **Réglages → Général**. Choisissez **Retirer** en regard du panneau, puis confirmez.
 
@@ -114,16 +111,13 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   Vous pouvez toujours redimensionner chaque carte.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
 - **Afficher les vues côte à côte dans les fenêtres larges** est activé par défaut et affiche la liste des cartes, la carte et la conversation en colonnes dans une fenêtre large.
-- **Étiquettes de l’équipage** choisit ce qu’affiche l’étiquette de chaque équipier dans l’animation de l’équipage : **Modèle**, par défaut, **Clé de tâche**, **Titre court**, quelques mots qui nomment sa tâche, ou **Désactivé**.
+- **Étiquettes de l’équipage** choisit ce qu’affiche l’étiquette de chaque équipier dans l’animation de l’équipage : **Modèle**, **Clé de tâche**, **Titre court** (par défaut), quelques mots qui nomment sa tâche, ou **Désactivé**.
   Les étiquettes s’affichent tant qu’une orbite compte 12 équipiers ou moins, et pointer un équipier ouvre toujours son résumé.
 - **Grouper l’animation de l’équipage** place l’équipage dans l’animation **Par ordinateur**, le réglage par défaut, **Par projet**, les équipiers de chaque projet ensemble quel que soit l’ordinateur qui les exécute, ou **Sans groupes**, tous les équipiers autour de votre second.
   Il ne vaut que pour cet ordinateur, et vos autres ordinateurs et téléphones gardent leur propre choix.
   Il apparaît dès que vous avez au moins deux projets ou un deuxième ordinateur qui exécute du travail, et la recherche de commandes et votre second peuvent aussi le changer.
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
-- Sur Mac, **Notch** affiche séparément le nombre de décisions et de notes en haut de chaque écran quand une autre app est au premier plan.
-  Réglez la **Largeur de Notch** entre 90 et 160 %.
-  Quand vous activez l’indicateur ou modifiez sa largeur, les deux nombres apparaissent brièvement, même s’ils sont nuls.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.
   Pour avoir votre propre thème, décrivez-le à votre second, par exemple « un vieux terminal vert » : il l’enregistre sous **Les vôtres** et l’applique aussitôt, et Infinitary garde chaque couleur facile à lire.

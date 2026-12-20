@@ -1,6 +1,12 @@
 package com.getinfinitary.app
 
 import android.app.Application
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,15 +23,22 @@ import androidx.compose.ui.test.performScrollToNode
 import com.getinfinitary.kit.ApprovalKey
 import com.getinfinitary.kit.ApprovalKeys
 import com.getinfinitary.kit.JoinedMac
+import com.getinfinitary.kit.PhoneAutomationPage
+import com.getinfinitary.kit.PhoneDotTone
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneKeptMacs
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneProjectsPage
 import com.getinfinitary.kit.PhoneRequest
+import com.getinfinitary.kit.PhoneRuleAction
 import com.getinfinitary.kit.PhoneSecrets
+import com.getinfinitary.kit.PhoneSettings
+import com.getinfinitary.kit.SettingsHome
 import com.getinfinitary.kit.SecretsHome
 import com.getinfinitary.kit.StandInComputer
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,6 +69,23 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("phone-theme").assertExists()
         picture("settings-appearance")
     }
+
+    /**
+     * INF-15150: Back on a Settings page starts with an arrow pointing toward the side it goes back to, as the iPhone's
+     * turned-over row chevron does: left in English, and in Arabic right.
+     */
+    private fun settingsBackPoints(way: Pointing, name: String) {
+        inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        compose.onNodeWithTag("settings-appearance").performClick()
+        compose.onNodeWithTag("settings-back").assertIsDisplayed()
+        picture(name)
+        assertEquals(way, compose.onNodeWithTag("back-chevron", useUnmergedTree = true).pointing())
+    }
+
+    @Test fun settingsBackPointsLeftInEnglish() = settingsBackPoints(Pointing.Left, "settings-back-english")
+    @Test @Config(qualifiers = "+ar") fun settingsBackPointsRightInArabic() = settingsBackPoints(Pointing.Right, "settings-back-arabic")
 
     /**
      * docs/android.md, "Google in Settings" and "Updating the computer": Settings names the computer's Google sign-in
@@ -196,20 +226,121 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
     @Test @Config(fontScale = 2.0f) fun yourComputerAtTwiceTheTextSize() = pictureYourComputer("text-200")
 
     /** Add another computer: the first screen's ways in under its own title, with Cancel and no sample. */
-    @Test fun addAnotherComputer() {
+    private fun addAnother(name: String) {
         keepTwo()
         val home = PhoneHome(context, scope, "1.0.0")
         home.addAnother()
         compose.setContent { PhoneLook(dark = false) { JoinScreen(home) } }
         compose.onNodeWithTag("join-cancel").assertIsDisplayed()
         compose.onNodeWithTag("open-sample").assertDoesNotExist()
-        picture("add-another")
+        picture(name)
     }
+
+    @Test fun addAnotherComputer() = addAnother("add-another")
+    @Test @Config(qualifiers = "+ar") fun addAnotherComputerInArabic() = addAnother("add-another-arabic")
 
     @Test @Config(qualifiers = "+night") fun settingsInDark() = pictureSettings("dark", dark = true)
     @Test @Config(qualifiers = "+ar") fun settingsInArabic() = pictureSettings("arabic")
     @Test @Config(fontScale = 2.0f) fun settingsAtTwiceTheTextSize() = pictureSettings("text-200")
     @Test @Config(qualifiers = WIDE) fun settingsOnAWideTablet() = pictureSettings("wide")
+
+    /**
+     * INF-13068: a Settings row's arrow points the way a line reads, as the iPhone's row chevron does: right in English,
+     * and in Arabic left, toward the side the row opens. Each row's arrow is read from the pixels the sheet draws: the
+     * computer's row, Your computer's rows, This phone's rows and Appearance's Language row.
+     */
+    private fun settingsArrowsPoint(way: Pointing, look: String) {
+        keepTwo()
+        inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
+        val seen = linkedMapOf<String, Pointing>()
+        fun read(row: String) { seen[row] = compose.rowArrow(row).pointing() }
+        compose.onNodeWithTag("settings-button").performClick()
+        read("settings-computer")
+        compose.onNodeWithTag("settings-computer").performClick()
+        compose.onNodeWithTag("kept-computer").assertIsDisplayed()
+        picture("your-computer-$look")
+        read("kept-computer")
+        read("add-computer")
+        compose.onNodeWithTag("settings-back").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        for (row in listOf("settings-notifications", "settings-appearance", "settings-approvals", "settings-about")) {
+            if (showing(row)) read(row)
+        }
+        compose.onNodeWithTag("settings-appearance").performClick()
+        compose.onNodeWithTag("settings-sheet").performScrollToNode(hasTestTag("settings-language"))
+        read("settings-language")
+        assertTrue("Settings shows Appearance and About on This phone: $seen", "settings-appearance" in seen && "settings-about" in seen)
+        assertEquals(seen.mapValues { way }, seen)
+    }
+
+    @Test fun settingsArrowsPointRightInEnglish() = settingsArrowsPoint(Pointing.Right, "english")
+    @Test @Config(qualifiers = "+ar") fun settingsArrowsPointLeftInArabic() = settingsArrowsPoint(Pointing.Left, "arabic")
+
+    /** The words a page's script gives for the rows the pages test draws, in the language it speaks. */
+    private class PageWords(val lead: String, val rule: String, val schedule: String, val next: String, val pause: String, val pauseAll: String)
+
+    /**
+     * INF-13068: the computer's Projects and Automation pages, which the computer's own script builds, end each project's
+     * row and each automation's row in the same arrow, read here from pages in the shape the script answers.
+     */
+    private fun pageArrowsPoint(way: Pointing, look: String, words: PageWords) {
+        fun project(id: String, name: String) = PhoneProjectsPage.Project(
+            id = id, name = name, line = "", personal = false,
+            delivery = PhoneProjectsPage.Delivery(title = "", description = "", value = "pr", choices = emptyList()),
+            asks = PhoneProjectsPage.Asks(title = "", label = "", description = "", fixed = false, asksFirst = true),
+            rigor = PhoneProjectsPage.Rigor(title = "", description = "", value = "standard", choices = emptyList()),
+            notes = emptyList(),
+        )
+        val projects = PhoneProjectsPage(summary = "", projects = listOf(project("harbor", "Harbor Ledger"), project("tides", "Tide Tables")), foot = "")
+        val automation = PhoneAutomationPage(
+            summary = "", lead = words.lead, foot = "",
+            rules = listOf(
+                PhoneAutomationPage.Rule(
+                    "morning", words.rule, PhoneDotTone.Ok, words.schedule, PhoneAutomationPage.Next(words.next, "9:00"),
+                    PhoneRuleAction("pause", words.pause),
+                ),
+            ),
+            pauseAll = PhoneAutomationPage.PauseAll(words.pauseAll, words.pauseAll, enabled = true),
+        )
+        // The pages only draw here: nothing is pressed, so the computer is never asked.
+        val home = object : SettingsHome {
+            override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>): JsonElement = error("Nothing is asked")
+            override val canChange = true
+            override val name = mac.name
+            override val previewsRule = false
+        }
+        val settings = PhoneSettings(home, script = null)
+        compose.setContent {
+            PhoneLook(dark = false) {
+                Column(
+                    Modifier.fillMaxSize().background(LocalPalette.current.panel).padding(PhoneTheme.space4),
+                    verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
+                ) {
+                    ProjectsPage(projects) {}
+                    AutomationPage(automation, settings, changes = true, open = {}, review = {})
+                }
+            }
+        }
+        picture("settings-page-rows-$look")
+        val seen = listOf("project-harbor", "project-tides", "automation-rule-morning").associateWith { compose.rowArrow(it).pointing() }
+        assertEquals(seen.mapValues { way }, seen)
+    }
+
+    @Test fun pageArrowsPointRightInEnglish() = pageArrowsPoint(
+        Pointing.Right, "english",
+        PageWords(
+            PhoneMessages.`settingsAutomationDescription`(), "Morning sweep", "Every day at 9:00",
+            PhoneMessages.`settingsAutomationNextRun`(), PhoneMessages.`settingsAutomationPause`(), PhoneMessages.`settingsAutomationPauseAll`(),
+        ),
+    )
+
+    @Test @Config(qualifiers = "+ar") fun pageArrowsPointLeftInArabic() = pageArrowsPoint(
+        Pointing.Left, "arabic",
+        PageWords(
+            PhoneMessages.`settingsAutomationDescription`(), "جولة الصباح", "كل يوم الساعة 9:00",
+            PhoneMessages.`settingsAutomationNextRun`(), PhoneMessages.`settingsAutomationPause`(), PhoneMessages.`settingsAutomationPauseAll`(),
+        ),
+    )
 
     /**
      * INF-11905: Appearance's Language row names the language the app speaks in that language's own name, as the

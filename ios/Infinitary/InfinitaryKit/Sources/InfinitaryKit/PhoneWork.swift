@@ -12,6 +12,8 @@ public struct PhoneLastTurn: Decodable, Sendable {
     public internal(set) var sentAt: Double? = nil
     /// The captain took the message back.
     public internal(set) var takenBack: Bool? = nil
+    /// Said on a call with the first mate, not typed.
+    public internal(set) var spoken: Bool? = nil
     /// With `files`: what the captain typed, without the previews `you` holds for the first mate (`sent-files`).
     public internal(set) var words: String? = nil
     public internal(set) var files: [PhoneSentFile]? = nil
@@ -32,7 +34,7 @@ public struct PhoneLastTurn: Decodable, Sendable {
     /// This newest round as the older one, once a newer message is sent.
     public var round: PhoneLastRound {
         var round = PhoneLastRound(you: you, reply: reply, askId: askId, sentAt: sentAt, takenBack: takenBack)
-        round.words = words; round.files = files
+        round.words = words; round.files = files; round.spoken = spoken
         return round
     }
 }
@@ -44,6 +46,7 @@ public struct PhoneLastRound: Decodable, Sendable {
     public internal(set) var askId: String? = nil
     public internal(set) var sentAt: Double? = nil
     public internal(set) var takenBack: Bool? = nil
+    public internal(set) var spoken: Bool? = nil
     public internal(set) var words: String? = nil
     public internal(set) var files: [PhoneSentFile]? = nil
     public init(you: String, reply: PhoneLastTurn.Reply?, askId: String? = nil, sentAt: Double? = nil, takenBack: Bool? = nil) {
@@ -105,6 +108,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let review: Review?
         public struct Review: Decodable, Sendable { public let state: String; public let who: String? }
     }
+    /// Only the record's read carries it from a Mac with `board-rows-slim`; its Tasks rows send null.
     public let goal: String?
     public let startedAt: Double?
     public internal(set) var moves: [String: PhoneMove]?
@@ -215,6 +219,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let title: String
         public let state: String
         public let minimized: Bool?
+        /// How a closed card ended, as its past card's line says it, in the phone's language (`init(from:)`).
         public let ending: String?
         public let at: Double
         /// What the card holds for the Files tab, each absent when it holds none (`PhoneTaskFiles`).
@@ -665,6 +670,27 @@ public struct PhoneAnswer: Decodable, Sendable {
     /// `computer` names the computer that answered, for a refusal that carries no words of its own.
     public func accepted(computer: String) throws {
         if !ok { throw PhoneError.refused(text ?? PhoneMessages.phoneSessionChangeFailed(computer: computer)) }
+    }
+}
+
+extension PhoneTask.CardRow {
+    private enum Keys: String, CodingKey { case id, kind, title, state, minimized, ending, endingSaid, at, files, pictures, sounds }
+
+    /// A closed card's ending reads in the phone's language from the fact the Mac saved beside its English
+    /// (`endingSaid`); an older Mac's, or one this catalog cannot word, keeps the English the Mac wrote.
+    public init(from decoder: Decoder) throws {
+        let row = try decoder.container(keyedBy: Keys.self)
+        let english = try row.decodeIfPresent(String.self, forKey: .ending)
+        let fact = try? row.decodeIfPresent(PhoneSaid.self, forKey: .endingSaid)
+        self.init(
+            id: try row.decode(String.self, forKey: .id), kind: try row.decode(String.self, forKey: .kind),
+            title: try row.decode(String.self, forKey: .title), state: try row.decode(String.self, forKey: .state),
+            minimized: try row.decodeIfPresent(Bool.self, forKey: .minimized),
+            ending: english.map { text in fact.flatMap { PhoneWords.word($0) } ?? text },
+            at: try row.decode(Double.self, forKey: .at),
+            files: try row.decodeIfPresent(PhoneJSON.self, forKey: .files),
+            pictures: try row.decodeIfPresent(PhoneJSON.self, forKey: .pictures),
+            sounds: try row.decodeIfPresent(PhoneJSON.self, forKey: .sounds))
     }
 }
 

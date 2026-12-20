@@ -194,6 +194,9 @@ Its checks still running where the project lives are cancelled, except on Bitbuc
 When nothing is moving a held batch, your first mate hears about it once and gets it moving: it nudges the repair, tries the batch again, or tells you what stops it.
 A batch waits for the checks its own pull request runs, even when each change's own branch ran none.
 When a batch waits two hours with no check started, your first mate hears about it once and offers a way out, such as turning off **Require pull request checks** for a project whose pull requests run no checks.
+Once a batch's checks pass, the **Batches** panel says **merging** instead of **checking**.
+If the merge fails where the project lives, such as during an outage there, Infinitary tries again at each look, and the batch's details say how many tries failed and the last answer it got.
+When a batch whose checks passed has still not merged half an hour later, your first mate hears about it once and tells you the way out that fits, such as waiting, stopping the batch and starting it again, or merging it yourself where the project lives.
 While a repair is working or a fix waits for your approval, the **Batches** panel shows status only (with **Review the fix** or **Open its card** when a card waits on you), and by-hand overrides stay in **Settings → Projects** under **Step in yourself**.
 The panel says what is happening, such as **repairing 14m** or **needs you 14m**, who has the next step and the repair's latest report, and shows its checks bar only while checks are running.
 Under its changes waiting, one line counts how many fit the next batch, are rebuilding, wait on a repair, wait for another change they are built on (named by its key) or are not checked yet, and names a held batch's fix waiting there, so the counts add up to the changes waiting.
@@ -206,8 +209,10 @@ Those files keep the batch's copy, the batch writes them again, and the batch pu
 **Ask before merging** decides who merges.
 It is on for a new project.
 When a crewmate offers a merge, the decision model checks your standing directions against the card and the list of changed files, not the diff.
+It also reads the card's risk drawing, so a direction can name its ratings, such as "merge a change rated low on everything without asking" or "ask me first about any change rated high on Undo"; a rating the crewmate left out never counts as low.
 If one of your directions permits this change, the app merges the offered version and shows you which direction it followed.
 If your directions say to ask, the merge waits for your click.
+When a repair changes work you already approved, such as a held batch's fix rebuilt on newer work, its new merge card is checked against your directions the same way, so a fix they cover still merges without your click.
 When no direction decides, the project setting applies.
 When you add or change a direction while a merge one of them approved still waits, the decision model reads that same version again: the merge goes on if a direction still permits it, and otherwise waits for you, with the task saying which direction changed.
 Turn it off, and work that passes the checks may merge without asking you.
@@ -215,6 +220,8 @@ Turn it off, and work that passes the checks may merge without asking you.
 **Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
 While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.
 Where the project's host refuses drafts, the pull request does not open until you turn this off.
+
+With this setting off, a task can still send its existing draft for review without approving a merge.
 
 **Decision cards** decides who answers a crewmate's decision cards in this repository.
 **Ask me**, the default, waits for you on every card.
@@ -235,7 +242,7 @@ Change the line and press **Save**, or turn the switch off to leave it out.
 
 A repository can set its own **Scope**, **Rigor**, **Require pull request checks** and **Working branch** in `.infinitary/settings.json` on its default branch, so everyone who works on it shares them.
 A setting the file names shows on the project's page with the file and the version it came from, and changes only in the file.
-A change you did not merge yourself waits for **Apply** on the project's page.
+A change Infinitary did not merge waits for **Apply** on the project's page.
 See [Project files](/project-files/) for each setting, an example and what stays in Settings.
 
 ## The accounts a project uses

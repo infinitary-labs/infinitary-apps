@@ -21,15 +21,15 @@ source:
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
-    "c72fde7454e5ffb9"
+    "e33fcbf98aab9345"
   "#use-history-and-backups":
-    "027ef3c0cb929478"
+    "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
     "12f606c592455d0d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
-    "3555cb855578838e"
+    "f344ddb68beb9138"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
 title: Segredos
@@ -208,7 +208,7 @@ Quando esse comando precisa de uma chave que o Segredos guarda, você confirma d
 
 ## Chaves das suas integrações {#keys-for-your-integrations}
 
-Quando você faz login no Google ou em um servidor MCP, ou adiciona um servidor MCP com chaves, em Ajustes → **Integrações**, o Infinitary guarda essas chaves em Segredos.
+Quando você faz login no Google, GitHub, GitLab, Bitbucket ou em um servidor MCP, ou adiciona um servidor MCP com chaves, em Ajustes → **Integrações**, o Infinitary guarda essas chaves em Segredos.
 Ele também guarda a chave secreta do cliente do Google que você configura lá.
 Segredos as lista com **Gerenciar em Integrações** no lugar de Substituir e Esquecer.
 A chave de um servidor também oferece **Copiar valor**; a entrada de um login, não.
@@ -220,6 +220,7 @@ Veja [Integrações](/pt-br/integrations/).
 ## Histórico de uso e backups {#use-history-and-backups}
 
 **Histórico de uso** lista cada uso: quais segredos, o motivo, o programa, como foi permitido e como terminou, nunca um valor.
+Quando a execução de um tripulante falha por um motivo que o Infinitary consegue identificar, como um arquivo de que ela precisa e que a cópia deixou de fora, a linha também diz esse motivo, nunca a saída da execução.
 Os usos que o app faz por conta própria com uma chave ou um login que você deu a ele, como **Pesquisa na web** ou um modelo de decisão, mostram os dez mais recentes um a um e contam os mais antigos em uma linha por dia, com como terminaram.
 Ele fica até você excluí-lo, com **Exportar histórico** e **Excluir histórico**.
 
@@ -275,6 +276,7 @@ Em um computador que não consegue confirmar que é você, **Restaurar do backup
 
 O fim de Segredos lista **Sites com login**: os sites em que você fez login no navegador de uma tarefa.
 Eles ficam no perfil do navegador daquele computador, não no armazenamento protegido.
+Em um computador que não guarda segredos protegidos, Segredos traz só esta lista.
 Veja [O navegador da tripulação](/pt-br/the-crews-browser/#signed-in-sites).
 
 ## Quando seu imediato muda de computador {#when-your-first-mate-moves}

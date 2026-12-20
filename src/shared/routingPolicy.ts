@@ -16,7 +16,9 @@ import {
   awayCopySchema,
   computerMoveSchema,
   homeCopySchema,
+  hoursWatchSchema,
   lineKeepSchema,
+  linePlaceSchema,
   moveCancelSchema,
   placementRequirementsSchema,
   placementWaitSchema,
@@ -261,12 +263,16 @@ export const workShapeSchema = z.object({
   computer_move: computerMoveSchema.optional(),
   /** The captain's keep of the task in its computer's heavy-run line, written only by the host (`lineKeepSchema`). */
   line_kept: lineKeepSchema.optional(),
+  /** The end of a direction's hours watched for a started Automatic task, written only by the host (`hoursWatchSchema`). */
+  hours_watch: hoursWatchSchema.optional(),
   /** A switch to another model waiting for its crewmate's turn to end, written only by the host (`modelSwitchSchema`). */
   model_switch: modelSwitchSchema.optional(),
   /** A cancelled move the computer it waited on has not confirmed yet, written only by the host (`moveCancelSchema`). */
   move_cancel: moveCancelSchema.optional(),
   /** The commit this Mac last brought home of its branch on a computer that runs work, written only by the host (`homeCopySchema`). */
   home_copy: homeCopySchema.optional(),
+  /** Places of its heavy runs that left a line for its move, written only by the host (`linePlaceSchema`). */
+  line_places: z.array(linePlaceSchema).max(64).optional(),
   /** What it left on computers it moved off while they were out of reach, written only by the host (`awayCopySchema`). */
   away_copies: z.array(awayCopySchema).max(16).optional(),
   /**
@@ -602,6 +608,8 @@ export const HOST_KEPT_SHAPE_FIELDS = [
   "start_wait_since",
   "computer_move",
   "line_kept",
+  "hours_watch",
+  "line_places",
   "model_switch",
   "move_cancel",
   "home_copy",

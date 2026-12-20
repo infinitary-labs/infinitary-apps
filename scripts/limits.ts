@@ -387,6 +387,24 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "watch answers what it has with its cursor; the next watch --after reads on",
     ),
   },
+  // The app's git endpoint (docs/forge.md, "Crew git through the app")
+  // holds what it must read whole in memory, and git's own packet size.
+  "src/core/forge/gitEndpoint/gitEndpoint.ts": {
+    READ_WHOLE_MAX: physical(
+      "a host's advertisement or Git LFS reply over 64 MiB is refused with a 502 git shows, and its health line; the person reaches that repository over SSH",
+    ),
+    PUSH_OPENING_MAX: physical(
+      "a push naming more than 8 MiB of ref commands is refused in git's own words; the crewmate pushes its refs in smaller pushes",
+    ),
+    REPORT_COPY_MAX: physical(
+      "a push whose reply passes 4 MiB still goes through, but the branches it created are not recorded as the task's; the crewmate opens its change from that branch through the app, which declares it",
+    ),
+  },
+  "src/core/forge/gitEndpoint/pktLine.ts": {
+    PKT_MAX: outside(
+      "git's protocol caps a packet line at 65520 bytes; a longer one is git's or the host's fault and is refused in words",
+    ),
+  },
   "src/core/axi/channel.ts": {
     CAP_MARGIN_MS: physical("the op keeps running; the shell's next command gets its kept answer"),
     REQUEST_MAX: physical("refused in words: arguments too long; the 1 MiB bound is not named"),
@@ -599,7 +617,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     RELEASE_UPLOAD_MAX_BYTES: outside("refused in words naming the 2 GB cap; send a smaller file"),
     PATH_MAX: physical("refused in words that do not name the bound; give a shorter path"),
   },
-  "src/core/forge/signIns.ts": {
+  "src/core/forge/signInStore.ts": {
     HEALTH_LOG_MAX_BYTES: physical("the oldest lines drop; the newest half is kept"),
   },
   "src/core/forge/workflows.ts": {
@@ -876,6 +894,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     DIAGNOSTICS_PENDING_CAP: physical("none yet: a new event past it is silently dropped"),
     CONTRIBUTION_PREVIEW_LIMIT: physical("the viewer shows 20 in full and counts the rest"),
   },
+  "src/core/storage/cardEvidenceStore.ts": {
+    CONVERTED_TASKS_MAX: physical(
+      "the least recently read task's card evidence is let go and checked again at its next read",
+    ),
+  },
   "src/core/storage/inboxStore.ts": {
     INBOX_BACKOFF_CEILING_MS: record("retried every 15 minutes, forever, until the provider answers"),
     // The captain's "after the third identical failure" (INF-3714, direction A).
@@ -895,6 +918,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // A project file's schedule takes the app's own repeating floor (`MIN_INTERVAL_MINUTES`, docs/project-files.md).
   "src/shared/projectFiles.ts": {
     FLOOR_MINUTES: record("the rule file is a fault naming the floor; its rule keeps its last applied version"),
+  },
+  // A project panel is shown as its folder's name, a hyphen and an eight-letter mark of its repository, inside a panel id's length.
+  "src/shared/projectPanels.ts": {
+    PROJECT_PANEL_FOLDER_MAX: physical("the folder is a fault named by its path on the project's page; rename it shorter"),
   },
   "src/shared/refusalList.ts": {
     REFUSAL_LIST_CAP: physical(
@@ -1047,6 +1074,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/main/host/linuxSecretCustody.ts": {
     KEYRING_PROMPT_LIMIT_MS: physical("Unlock cancels the store's prompt and stops waiting on it, and the card offers Set up keyring again, whose next press opens a fresh prompt"),
   },
+  "src/main/host/linuxPasswordStore.ts": {
+    KEYRING_READ_LIMIT_MS: physical(
+      "Chromium starts with its basic password store, as for a locked keyring, and the next start reads the keyring again",
+    ),
+  },
   "src/main/host/panelCapture.ts": {
     CAPTURE_STABLE_MAX_POLLS: physical("photographs the last measured box anyway"),
   },
@@ -1178,6 +1210,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "as many as a link carries, since installed readers refuse more; the computer's own last addresses drop first and every Tailscale one stays",
     ),
   },
+  // A computer that runs work, older or newer than its home, checks the awake order against this schema.
+  "src/shared/awake.ts": {
+    AWAKE_DIRECTION_MAX: record(
+      "the home cuts a longer direction to it with an ellipsis before it names the direction on a row; the whole direction stays in Knowledge",
+    ),
+  },
   "src/shared/devices.ts": {
     PAIRING_LINK_ALSO_MAX: outside("installed readers refuse more; a link carries the first, the welcome all"),
   },
@@ -1223,11 +1261,6 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Always allow here keeps nothing and says so; Only this time or Allow for this task still runs the call",
     ),
   },
-  "src/shared/ipc.ts": {
-    VIEW_FLOOR: record(
-      "a view below it reads only and is told which side to update; only a major whose file says views break moves it",
-    ),
-  },
   "src/shared/keyboard.ts": {
     PANEL_COMMAND_ID_MAX: record("the panel's manifest is refused in words; shorten the command's id"),
   },
@@ -1263,12 +1296,22 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     RESOLVED_TOOL_LIMIT: record("none needed: no resolved set can exceed it"),
     FLOOR_REJECTIONS: record("the start is held until that level's reset, then placed again"),
   },
+  "src/shared/protocolVersion.ts": {
+    VIEW_FLOOR: record(
+      "a view below it reads only and is told which side to update; only a major whose file says views break moves it",
+    ),
+  },
   "src/shared/quotaSignals.ts": {
     // INF-1714: the captain chose 10%, a policy value, not a measured safe limit.
     CREW_NEAR_FLOOR_PERCENT: {
       rests: "consent",
       way: "none needed: a near-floor allowance still serves, after every one above it",
     },
+  },
+  "src/shared/cardLinks.ts": {
+    HIDDEN_WORDS_MAX: physical("bounds the words each preview hides across the whole card; a word hides everywhere it appears, so hide the shared part once"),
+    HIDDEN_WORD_MAX: physical("bounds each word each preview searches the whole card for; the field stops there, so hide the part that names it"),
+    SHARE_STYLE_MAX: outside("the shared card's own bound on its stylesheet, which the share service carries; the window's card stylesheet is far below it"),
   },
   "src/shared/share/sharedCard.ts": {
     SHARED_CARD_MAX_BYTES: outside("the share service refuses a larger sealed card; share a card with smaller pictures"),
@@ -1296,6 +1339,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     FRAME_LOG_NAME_MAX: physical("clipped by the bridge; the card body keeps the whole line"),
     FRAME_STORE_KEY_MAX: physical("refused as a malformed request (bad_request); the bound is unnamed"),
     FRAME_DATA_SRC_MAX: record("none needed: every data address the host mints fits; others are refused"),
+    FRAME_COPY_TEXT_MAX: physical(
+      "a card body's markup is at most 512 KiB (FRAME_TEMPLATE_MAX_BYTES), so a block's shown text never reaches 1 MiB; the frame's own copy still holds a longer one",
+    ),
   },
   "src/shared/plugins/frameDocument.ts": {
     FRAME_TEMPLATE_MAX_BYTES: physical(
@@ -1430,6 +1476,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/crewMemory.ts": {
     CREW_EVENTS_MAX: physical(
       "the oldest events leave the reading; each was already told to its crewmate once",
+    ),
+  },
+  "src/core/placed/windowsProcesses.ts": {
+    PORT_READS_MAX: physical(
+      "messages past it wait on the crew job's port for the next look, five seconds later",
     ),
   },
 };

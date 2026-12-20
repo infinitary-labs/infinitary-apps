@@ -464,7 +464,7 @@ The page reaches the view as pictures, never as itself.
 While a view watches (`inf:browser:watch`, a core request every view may ask), the host streams the hidden page's own pictures over the browser's protocol - one when watching starts and one each time the page changes - and sends each to that viewer alone on `inf:browser:frame`; the view draws the newest on a canvas, fitted to its width or at the page's own size.
 The core keeps each viewer's watches (`BrowserViews`, `src/core/browser/browserViews.ts`): a window on the first mate's computer, or the connection of a computer that controls it, which gets its pictures as `live` frames (`docs/connection.md`, "Live pushes") and hands them to its own windows that watch (`docs/view.md`, "A task's browser on a view").
 The page never enters the app's window, so the app's own menus, More's included, draw over it, and nothing the captain does in the view reaches the page.
-A window that unwatches, loads another document or goes, or a connection that drops, stops its pictures.
+A window that unwatches, loads another document, closes or whose page dies, or a connection that drops, stops its pictures.
 Every window works the same way, wherever the first mate lives; only a view of a first mate too old to send pictures says to update it there (`docs/view.md`, "A task's browser on a view").
 
 The page lays out at 1280 by 800 (`TASK_BROWSER_PAGE`) unless the captain maximizes the view (the design skill's ResponseCard, "Maximize").
@@ -704,7 +704,7 @@ The view cancels the window's own right click, so the window's menu for selected
 Return control hands the browser back with one press.
 While the captain has control, the view shows `Returning control lets the crewmate read and use this browser, including signed-in pages.` before that press.
 Command search's `Take or return browser control` runs the same control on the shown browser.
-A browser in the kept profile asks the site's rule for later tasks beside it, and a listed site adds Manage, which opens Signed-in sites in Settings → Secrets or Website sign-ins in Settings → General where the Secrets tab is not offered (`openSavedSignIns`, `src/renderer/src/app/shellCommands.ts`; "Signed-in sites").
+A browser in the kept profile asks the site's rule for later tasks beside it, and a listed site adds Manage, which opens Signed-in sites in Settings → Secrets, their one place on every window (`openSavedSignIns`, `src/renderer/src/app/shellCommands.ts`; "Signed-in sites").
 `BrowserControl.returnControl` waits, at most ten seconds, for a load the captain started to finish, so a return during a reload hands back the loaded page; then every page starts a new book, so every older ref is refused, nothing from the captain's time is kept, the crewmate's next answer leads with a line saying control came back, followed by why when the page rests on a refused address ("A page on a refused address"), and its fact carries `returned`, which the view's caption reads as `temporary · keeps what you signed in to until it stops`, or, in the kept profile, `what you signed in to here stays on this computer` until a listed site names it (`signInCaption`).
 While the captain holds a browser in the kept profile, the caption reads `what you sign in to here stays on this computer`.
 The crewmate is woken once through its task's durable lane: `CardActions.browserReturned` steers the typed `browser-returned` wake (`docs/inbox.md`), named by the run, the browser and its count of returns, so the inbox queues each return once.
@@ -793,6 +793,9 @@ The sign-in stays where the browser engine put it; nothing copies it to a file, 
 
 **The kept profile.**
 The built-in engine's kept profile is one partition on disk, `persist:task-browser-kept` (`KEPT_PARTITION`, `src/shared/taskBrowser.ts`), with Electron's cookie encryption fuse on in every packaged build, so its cookies on disk are encrypted with a key the system keeps for the app (`enableCookieEncryption`, `electron-builder.yml`; the fuse is one way, and `tests/release-contract.test.ts` holds it).
+On Linux the app reads the default keyring before Chromium starts, with no prompt and a two-second limit (`chooseChromiumPasswordStore`, `src/main/chromiumPasswordStore.ts`): where it is locked, missing or silent, Chromium starts with its basic store and encrypts with its own fixed key, since asking the keyring then opens a system prompt, and on a computer with no display GNOME Keyring can leave that prompt unfinished and the kept profile waiting forever (#1954).
+A store named at launch with `--password-store`, and KDE, where Chromium keeps its key in KWallet, are left as they are.
+Cookies saved while the keyring was unlocked cannot be read in a run that starts with it locked, so a site visited then finds no sign-in and may replace it; a later run with the keyring unlocked reads what that run saved and re-encrypts it with the keyring's key.
 Each installed engine keeps its profile under the app’s data, `task-browser-chrome-kept` or `task-browser-edge-kept`, opened in its own default context ("Installed browser engines").
 Every browser opened in the kept profile shares it, and one kept connection guard serves it, so a page there may go only where some browser in it may go ("Where a page may go").
 
@@ -859,7 +862,9 @@ The rule lasts across restarts and applies to tasks across every project on that
 Changing it to `Ask me each time` stops later uses and leaves a browser already using the site signed in; Remove signs it out.
 
 **Settings.**
-Settings → Secrets lists them last on the main page, under Signed-in sites, in every storage state, and says they stay in each computer's own browser profile, not in protected storage; where this window offers no Secrets tab - a build without protected storage, or a computer that controls another - Settings → General lists them instead, after Sharing (`signInsInSecrets`).
+Settings → Secrets lists them last, under Signed-in sites, on every window, a computer that controls another included, in every storage state, and says they stay in each computer's own browser profile, not in protected storage (`secretsTabOf`, `src/renderer/src/settings/secretsTabOf.ts`).
+Under the line saying to update a first mate's computer that predates `secrets-from-a-view`, they still show; and where the first mate's computer keeps no protected storage but keeps task browsers, the Secrets tab holds only them, under one line naming that computer and saying it keeps no protected secrets (INF-15602's plan, the captain's pick "A Secrets tab holding only Signed-in sites").
+General never lists them.
 In Secrets, each row shows the site’s current rule and opens to the rule control and Remove.
 The list is per computer: this computer's first, under its name once other computers are listed, then each computer that runs work, with its own sites, or a line saying it could not be asked (`WebsiteSignInsSection`, `src/renderer/src/settings/`, read with `inf:browser:sign-ins`, which answers `available: false` where this build keeps no task browsers).
 Each row shows the site with when the captain signed in there, its rule as a `Later tasks` choice and Remove.
@@ -882,7 +887,7 @@ The rule rides the grant's notice, not the card tool's own words, so it costs th
 The next request card on that site that offers it leads with `Sign in myself` as its default and keeps `Use my sign-in (did not work last time)` as a second choice, without the site, which the card names.
 The captain's next sign-in on the site clears the mark; a rule change keeps it.
 
-A signed-in site is as safe as that computer's own login and its disk: in the built-in engine's kept profile, also the key its system keeps for the app; in Chrome's, only Chrome's own fixed stand-in key, which never reaches the system's keychain ("Installed browser engines").
+A signed-in site is as safe as that computer's own login and its disk: in the built-in engine's kept profile, also the key its system keeps for the app, or on Linux Chromium's fixed key where the keyring was locked when the app started; in Chrome's, only Chrome's own fixed stand-in key, which never reaches the system's keychain ("Installed browser engines").
 
 ## A final submission
 

@@ -5,7 +5,7 @@ import { ownLanguageName, SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { loadLanguage } from "@shared/i18n/load";
 import * as m from "@shared/i18n/messages.generated";
 import { choosableLanguages, FOLLOWS_COMPUTER } from "@shared/i18n/start";
-import { ambientStyleIn, INDICATOR_WIDTH, UI_SIZES, type UiSize } from "@shared/preferences";
+import { ambientStyleIn, UI_SIZES, type UiSize } from "@shared/preferences";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "../ambient/presence";
 import { describeOwnStyle, STYLE_GROUPS, STYLE_WORDS, styleWords } from "../ambient/styleList";
@@ -150,63 +150,6 @@ function sizeDescription(larger: string | undefined, smaller: string | undefined
     : m.settingsAppearanceSizeDescription();
 }
 
-function WaitingIndicatorRow() {
-  const choice = useShellStore((s) => s.waitingIndicator);
-  const save = useShellStore((s) => s.setWaitingIndicator);
-  const error = useShellStore((s) => s.appearanceError);
-  const thisMac = useShellStore((s) => s.thisMac);
-  // The first mate beside this window is from before the Notch and could not keep the choice.
-  const older = thisMac?.noNotch === true;
-  return (
-    <SettingRow
-      id="waiting-indicator"
-      title={m.settingsAppearanceIndicator()}
-      description={
-        older ? m.settingsAppearanceIndicatorOlder() : m.settingsAppearanceIndicatorDescription()
-      }
-      error={error?.choice === "waitingIndicator" ? error.message : null}
-      control={
-        <Switch
-          checked={choice.enabled && !older}
-          disabled={older}
-          aria-label={m.settingsAppearanceIndicator()}
-          onChange={(enabled) => save({ ...choice, enabled })}
-        />
-      }
-      below={
-        choice.enabled &&
-        !older && (
-          <label
-            style={{
-              display: "flex",
-              flex: "0 0 100%",
-              alignItems: "center",
-              gap: "var(--space-3)",
-              marginTop: "var(--space-2)",
-              fontSize: "var(--text-sm)",
-              color: "var(--fg-2)",
-            }}
-          >
-            {m.settingsAppearanceIndicatorWidth()}
-            <input
-              type="range"
-              {...INDICATOR_WIDTH}
-              value={choice.width}
-              aria-label={m.settingsAppearanceIndicatorWidth()}
-              aria-valuetext={formatNumber(choice.width / 100, { style: "percent" })}
-              onChange={(event) => save({ ...choice, width: Number(event.target.value) })}
-              style={{ flex: 1, minWidth: 0, accentColor: "var(--accent)" }}
-            />
-            <span style={{ fontFamily: "var(--font-mono)", minWidth: "4ch", textAlign: "end" }}>
-              {formatNumber(choice.width / 100, { style: "percent" })}
-            </span>
-          </label>
-        )
-      }
-    />
-  );
-}
-
 export function AppearanceTab() {
   const desktop = thisDesktop();
   const largerKeys = useCommandKeys("size.larger");
@@ -266,7 +209,6 @@ export function AppearanceTab() {
             />
           }
         />
-        {desktop.mac && <WaitingIndicatorRow />}
         <SettingRow
           id="default-card-size"
           error={errorFor("defaultCardSize")}

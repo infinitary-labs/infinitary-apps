@@ -17,6 +17,7 @@ import {
   deliveryForRecord,
   opensPullRequest,
   type RepoDelivery,
+  RUNS_ON_THIS_MAC,
 } from "@shared/repos";
 import { SESSION_ORDER_ROOM } from "@shared/sessionOrders";
 import { cutText } from "@shared/textCut";
@@ -639,6 +640,14 @@ export class CrewFacts {
     // A cancelled move holds it until the computer it stays on confirmed the
     // cancel, so a heavy run the crewmate starts on hearing it is not refused.
     if (record?.shape?.move_cancel) return { kind: "move-cancel" };
+    // Paused for the hours in a direction: nothing starts a turn until a
+    // computer may take it (docs/helper.md, "When the hours in a direction end").
+    const paused = record?.shape?.hours_watch?.paused;
+    if (paused && !record?.shape?.computer_move)
+      return {
+        kind: "hours",
+        computer: this.core.moves.computerName(paused.on ?? RUNS_ON_THIS_MAC),
+      };
     // A hand-over of files still crossing: what is behind it waits for it (INF-3060).
     if (this.core.steer.handingOver(taskId)) return { kind: "hand-over" };
     // Its model left every level and no other can take it yet (docs/routing.md).
@@ -854,6 +863,11 @@ export class CrewFacts {
           this.core.tasks.has(record.id) || record.status === "open" || record.status === "active",
       );
     const threads = this.core.cards.threadFacts(crew.map((record) => record.id));
+    // A started task's line reads its report, restart, review and handover
+    // facts one task at a time; read them for every started row at once.
+    this.core.options.tasks.readAheadTaskFacts(
+      crew.filter((record) => record.status === "active").map((record) => record.id),
+    );
     return crew.map((record) => {
       const runtime = this.core.tasks.get(record.id);
       const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
@@ -1157,6 +1171,17 @@ export class CrewFacts {
     const pass = this.core.options.crewCountsPass;
     if (pass) pass();
     else this.core.options.broadcastEvent({ type: "crew_counts", ...this.crewCounts() });
+  }
+
+  /**
+   * Where a crewmate's background work runs now out of this home's own job
+   * list, as its Claude client or the computer running it last counted it:
+   * a device id, or null on this computer.
+   */
+  clientWorkDevices(): (string | null)[] {
+    return [...this.core.tasks.values()]
+      .filter((task) => task.session && (task.clientJobs ?? 0) > 0)
+      .map((task) => this.core.options.tasks.get(task.id)?.deviceId ?? null);
   }
 
   /** When the crewmate's running turn began; null while none runs (the Crewmate tab's clock). */

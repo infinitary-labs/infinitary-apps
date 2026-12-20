@@ -132,11 +132,19 @@ export type StandIns = {
   releaseNotesDir?: string;
   /** Where card pushes to a phone are posted instead of Infinitary's relay (docs/phone-push.md). */
   pushRelayUrl?: string;
+  /** The share service and page a test serves, for cards shared as links (docs/card-links.md). */
+  shareServiceUrl?: string;
   /**
    * The program that stands in for the system's opener of a terminal step,
    * called with the wrapper's path (docs/required-actions.md, "A step that runs in your terminal").
    */
   terminalOpener?: string;
+  /**
+   * The task channel does not open, as when it fails to (`openTaskChannel`), so
+   * every crewmate here has no shell commands (docs/axi-commands.md, "With no
+   * task channel").
+   */
+  taskChannelRefused?: true;
 };
 
 const PACKAGED: StandIns = { joinsFromAnotherMac: false };
@@ -210,6 +218,7 @@ export function readStandIns(
     ...(ownSshPort > 0 && ownSshPort < 65_536 ? { ownSshPort } : {}),
     publishedTap: text(env, "PUBLISHED_TAP"),
     terminalOpener: text(env, "TERMINAL_OPENER"),
+    ...(settingFrom(env, "TASK_CHANNEL_REFUSED") === "1" ? { taskChannelRefused: true } : {}),
     ssh: text(env, "SSH"),
     dnsSd: text(env, "DNS_SD"),
     privacyLog: text(env, "PRIVACY_LOG"),
@@ -226,5 +235,6 @@ export function readStandIns(
     openCodeGoDecisionsBaseUrl: text(env, "OPENCODE_GO_DECISIONS_BASE_URL"),
     releaseNotesDir: text(env, "RELEASE_NOTES_DIR"),
     pushRelayUrl: text(env, "PUSH_RELAY_URL"),
+    shareServiceUrl: text(env, "SHARE_SERVICE_URL"),
   };
 }

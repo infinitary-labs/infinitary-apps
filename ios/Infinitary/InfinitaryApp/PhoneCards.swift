@@ -880,6 +880,8 @@ struct PhoneCardPane: View {
     @Environment(\.verticalSizeClass) var verticalSize
     /// The field has the focus on this side; a turn carries it to the field on the other.
     @FocusState var replyFocus: CardSide?
+    /// A quote from the link went into the reply while From the link covered the card.
+    @State var quoteFocus = false
     /// INF-2568: where the face's field sits in the pane, read in the pane's own space before the lift moves it.
     @State var faceReplyFrame: CGRect?
     /// Counts the moments the face's scroller follows its focused field's caret: the field taking the focus or growing,
@@ -939,7 +941,7 @@ struct PhoneCardPane: View {
         let thread = session.threads[card.id]?["messages"].list ?? []
         // INF-3071: a card its author ended carries the computer's app line, as on the Mac, among the
         // messages by when it ended, so a line written after it, naming the work a reply started, reads under it.
-        guard let line = card.value["ended"]["line"].text else { return thread }
+        guard let line = card.endedLine else { return thread }
         let at = card.value["ended"]["at"]
         let split = thread.firstIndex { ($0["at"].numeric ?? 0) > (at.numeric ?? .infinity) } ?? thread.count
         return Array(thread[..<split]) + [.object(["who": .string("host"), "text": .string(line), "at": at])]
@@ -1107,6 +1109,25 @@ struct PhoneCardPane: View {
         // The card's sound stops when the card leaves the front: another card shows, it is answered, or it goes.
         .onChange(of: shown) { _, shown in if !shown { CardSound.shared.stop(card: card.id) } }
         .onChange(of: card.isPast) { _, past in if past { CardSound.shared.stop(card: card.id) } }
+        // Use in my reply from this card's From the link: the quote goes after what is typed, unsent, and the field takes
+        // the focus once the sheet has gone.
+        .onChange(of: messageContext.cardQuote) { _, quote in
+            guard let quote, quote.cardID == card.id else { return }
+            messageContext.cardQuote = nil
+            reply = PhoneCardLinks.putInReply(typed: reply, quote: quote.text)
+            quoteFocus = true
+        }
+        .onChange(of: messageContext.linkInput == nil) { _, closed in
+            guard closed, quoteFocus, shown else { return }
+            quoteFocus = false
+            replyFocus = showsBack ? .back : .face
+        }
+        // A shared card's body draws what came in from its link beside its options, read again on each counted change.
+        .task(id: session.cardLinkCounts[card.id]?.revision) {
+            let shared = session.cardLinkCounts[card.id] != nil
+            host.shareVotes(shared)
+            if shared, let input = await session.cardLinkInputJSON(card.id) { host.showVotes(input) }
+        }
         .onDisappear { CardSound.shared.stop(card: card.id) }
         // A same-offer answer keeps the drawn body and local drafts, but reports its new released identity.
         .onChange(of: card.currentUpdateID) { _, _ in connectHost(); markSeen() }
@@ -1474,6 +1495,7 @@ struct PhoneCardPane: View {
                     .layoutPriority(-1).accessibilityIdentifier("card-place")
             }
             Spacer(minLength: 0)
+            PhoneCardShareControls(card: card, session: session)
             reportButton(.face)
             PhoneCardSizeButton()
             putAsideButton(.face)

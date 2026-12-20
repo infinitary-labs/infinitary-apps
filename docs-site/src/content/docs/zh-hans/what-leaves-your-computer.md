@@ -12,6 +12,8 @@ source:
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
+  "#whether-card-links-are-open":
+    "103701228aecdfc3"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -26,8 +28,10 @@ source:
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
+  "#calls-with-your-first-mate":
+    "7148202abd3cf1c4"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c7df588e2337db43"
+    "485c88a310d6adaf"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#a-report-you-send-from-your-phone":
@@ -85,6 +89,11 @@ Infinitary 在你的电脑上运行，使用的是你已有的订阅。
 你为另一台电脑输入的登录信息只会发送给那台电脑一次。
 大副所在的电脑不保留任何副本。
 请参阅[你的其他电脑](/zh-hans/your-other-computers/)。
+
+## 卡片链接是否开放 {#whether-card-links-are-open}
+
+卡片的“**⋯**”菜单可能会询问我们的分享服务是否接受卡片链接，不携带卡片的任何内容。
+管理员的 `disableCardSharing` 策略开启时从不询问。请参阅[在你的组织中管理 Infinitary](/zh-hans/manage-in-your-organization/)。
 
 ## 你连接的集成 {#integrations-you-connect}
 
@@ -160,10 +169,21 @@ Infinitary 每隔几个小时会从发布版本的地方检查是否有新版本
 听写在你的电脑上把你的声音转成文字。
 你第一次使用它时，会先询问你，再一次性下载它的语音模型。
 
+## 与大副通话 {#calls-with-your-first-mate}
+
+通话是你的声音离开你的电脑的唯一情况。
+在你发起的通话期间，你说的话、你面前卡片的标题、文字和选项，以及你的大副的语音回复，会凭你自己的登录或密钥发送给你选择的实时语音模型：Grok Voice 发送到 xAI，Gemini 发送到 Google，GPT-Live 和 GPT-Realtime 发送到 OpenAI，Nova Sonic 发送到 Amazon，或者发送到 OpenRouter，再由它转交给 xAI。
+选择模型时还会进行一次简短的测试通话，发送的是固定的文字，而不是你的声音。
+在你于设置 → **智能** → **模型** → **实时语音**中接受该服务商的批准界面之前，什么都不会发送。
+从手机或平板电脑发起的通话，会通过与它其他工作相同的连接把你的声音发送到你的电脑（[你的其他电脑和手机](#your-other-computers-and-your-phone)），再由你的电脑转发出去。
+Infinitary 会把通话中听到和说出的话以文字形式保存在你的电脑上，绝不保存声音。
+为了查明通话开头为何被截断，alpha 版还会把每次通话前 20 秒的记录保存一周：每 0.1 秒的音量、双方各在何时说话以及字数，但绝不保存话语内容或声音。
+Gemini 密钥留在你电脑上的[机密](/zh-hans/secrets/)中，Infinitary 只把它发送给 Google，用于列出其实时模型和开启每次通话。
+
 ## 诊断，唯一向我们发送内容的开关 {#diagnostics-the-one-switch-that-sends-to-us}
 
 设置 → “**通用**” → “**共享**”中有“**诊断**”开关。
-它是唯一会向我们发送内容的开关；不经过它就会到达我们这里的，只有上文所说的检查更新时每天第一次和每月第一次的说明（“**共享**”中也有对它的描述），以及你从手机发送的举报（见下文）。
+它是唯一会向我们发送内容的开关；不经过它就会到达我们这里的，只有上文所说的检查更新时每天第一次和每月第一次的说明（“**共享**”中也有对它的描述）、卡片菜单关于卡片链接是否开放的询问（见上文），以及你从手机发送的举报（见下文）。
 除非你把它关闭，否则它是开启的，应用中的任何功能都不依赖它。
 
 首次启动时，消息框下方的通知会说明它发送什么，并有“**关闭**”和“**好**”两个按钮。

@@ -12,6 +12,8 @@ source:
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
+  "#whether-card-links-are-open":
+    "103701228aecdfc3"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -26,8 +28,10 @@ source:
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
+  "#calls-with-your-first-mate":
+    "7148202abd3cf1c4"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c7df588e2337db43"
+    "485c88a310d6adaf"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#a-report-you-send-from-your-phone":
@@ -85,6 +89,11 @@ Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic�
 다른 컴퓨터를 위해 입력한 로그인 정보는 그 컴퓨터로 한 번 가요.
 일등항해사가 있는 컴퓨터는 사본을 남기지 않아요.
 [다른 컴퓨터](/ko/your-other-computers/)를 보세요.
+
+## 카드 링크가 열려 있는지 {#whether-card-links-are-open}
+
+카드의 **⋯** 메뉴는 저희 공유 서비스에 카드 링크를 받는지 물을 수 있고, 카드의 내용은 아무것도 담지 않아요.
+관리자의 `disableCardSharing` 정책이 켜져 있는 동안은 묻지 않아요. [조직에서 Infinitary 관리하기](/ko/manage-in-your-organization/)를 보세요.
 
 ## 연결한 연동 {#integrations-you-connect}
 
@@ -166,10 +175,21 @@ Infinitary는 몇 시간마다 릴리스가 게시되는 곳에서 새 버전이
 받아쓰기는 컴퓨터 안에서 목소리를 글로 바꿔요.
 처음 쓸 때 음성 모델을 한 번 내려받기 전에 물어봐요.
 
+## 일등항해사와의 통화 {#calls-with-your-first-mate}
+
+통화는 선장님의 목소리가 컴퓨터 밖으로 나가는 유일한 때예요.
+선장님이 시작한 통화가 이어지는 동안에는 선장님이 하는 말, 앞에 있는 카드의 제목·내용·선택지, 일등항해사가 말로 한 답이 선장님 자신의 로그인이나 키로 선장님이 고른 실시간 음성 모델에 가요: Grok Voice는 xAI로, Gemini는 Google로, GPT-Live와 GPT-Realtime은 OpenAI로, Nova Sonic은 Amazon으로, 또는 OpenRouter로 가고 OpenRouter는 이를 xAI에 넘겨요.
+모델을 고를 때도 짧은 테스트 통화를 한 번 거는데, 이때는 선장님의 목소리가 아니라 정해진 말을 보내요.
+설정 → **지능** → **모델** → **실시간 음성**에서 그 제공자의 승인 화면을 수락하기 전까지는 아무것도 가지 않아요.
+휴대폰이나 태블릿에서 건 통화는 그 기기의 다른 작업과 같은 연결로 선장님의 목소리를 컴퓨터에 보내고([다른 컴퓨터와 휴대폰](#your-other-computers-and-your-phone)), 컴퓨터가 이를 넘겨요.
+Infinitary는 통화에서 듣고 말한 내용을 컴퓨터에 텍스트로 남기고, 소리는 절대 보관하지 않아요.
+통화 첫머리가 잘리는 이유를 찾으려고, 알파 버전에서는 각 통화의 처음 20초에 대한 기록도 일주일 동안 남겨요. 0.1초마다의 소리 크기와 각자 언제 말했는지, 단어 수를 남기고, 말한 내용이나 소리는 남기지 않아요.
+Gemini 키는 컴퓨터의 [비밀 정보](/ko/secrets/)에 남고, Infinitary는 실시간 모델 목록을 가져오고 각 통화를 열 때만 이 키를 Google에 보내요.
+
 ## 진단, 저희에게 보내는 단 하나의 스위치 {#diagnostics-the-one-switch-that-sends-to-us}
 
 설정 → **일반** → **공유**에 **진단** 스위치가 있어요.
-저희에게 무언가를 보내는 스위치는 이것 하나뿐이에요. 이 스위치 없이 저희에게 닿는 것은 위에서 말한 업데이트 확인의 하루 첫 확인과 한 달 첫 확인 표시, 그리고 휴대폰에서 보내는 신고(아래)뿐이고, **공유**에서도 그 표시를 설명해요.
+저희에게 무언가를 보내는 스위치는 이것 하나뿐이에요. 이 스위치 없이 저희에게 닿는 것은 위에서 말한 업데이트 확인의 하루 첫 확인과 한 달 첫 확인 표시, 카드 링크가 열려 있는지 묻는 카드 메뉴의 질문(위), 그리고 휴대폰에서 보내는 신고(아래)뿐이고, **공유**에서도 그 표시를 설명해요.
 끄지 않는 한 켜져 있고, 앱의 어떤 기능도 이 스위치에 기대지 않아요.
 
 처음 실행할 때 메시지 상자 아래의 안내가 무엇을 보내는지 알려 주고, **끄기**와 **확인**이 있어요.

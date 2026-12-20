@@ -79,6 +79,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | credits (X's pay-per-use credits, bought on its developer console) | кредиты | The same word as a provider's credits; «кредиты оплаты по факту» where the pay-per-use sense matters. |
 | crew | экипаж | A ship's crew; kept apart from "команда", which names a keyboard command. |
 | Crew actions | Действия экипажа | Settings → General's setting |
+| crew sections (a runbook's) | разделы для экипажа | What a runbook tells its crewmates; a list item in a merge card's runbook line. |
 | crewmate | член экипажа | Masculine, plural "члены экипажа"; "его член экипажа". |
 | custom API | свой API | A connection to a model server the person adds; "Добавить свой API". |
 | decision / note (card kinds) | решение / заметка | |
@@ -91,6 +92,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | developer console (X's, where a person makes an X app) | консоль разработчика | Feminine, «консоль разработчика X»; X's own labels on it stay English, since its console is English-only. |
 | Devices | Устройства | |
 | Diagnostics / Contribution (Sharing) | Диагностика / Вклад | The two Sharing switches; what Diagnostics sends is "диагностические данные". |
+| dictation / dictation key | диктовка / клавиша диктовки | The key pressed or held to talk; on a call, tapped to mute or unmute. |
 | direction (a standing knowledge entry) | указание | Kept apart from its kinds: instruction "инструкция", advice "совет". |
 | discard | отбросить | |
 | Done / Got it | Готово / Понятно | |
@@ -108,14 +110,17 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | feedback (/feedback, to Infinitary's maker) | отзыв | "Отправить отзыв". |
 | file (to the backlog) | отложить в бэклог | "Почему её отложили в бэклог". |
 | file change service (fseventsd) | служба изменений файлов | |
+| file picker (the computer's own) | окно выбора файлов | The system window for choosing a file, as Save encrypted backup and Restore from backup open it. |
 | fingerprint (a computer's key) | отпечаток | |
 | first mate | старпом | The Russian navy's everyday word for the captain's first assistant (старший помощник); a common noun, lowercase mid-sentence ("ваш старпом"). |
 | first mate (thread author tag) | Старпом | The short author label in a card's thread. |
+| first-mate guide (a runbook's) | указания для старпома | What a runbook tells the first mate; kept apart from "руководство", the runbook itself. |
 | fold (where an iPhone Duo folds) | сгиб | |
 | folder picker (the computer's own) | окно выбора папки | What Work in a folder on my computer opens. |
 | font (Settings → Appearance) | шрифт | |
 | forget (a computer, on the phone) | забыть | Pairs with "Покинуть" for Leave. |
 | frame (a frame inside a web page) | фрейм | In the administrator guide's section on the crew's browser. |
+| From your projects (Settings, Runbooks group) | Из ваших проектов | Runbooks a repository keeps in its own `.infinitary/runbooks` folder; as the docs site's section names the group. |
 | Full access | Полный доступ | a Crew actions mode |
 | gate (what work passes before it merges) | контроль | Kept apart from "проверки" and "ревью". |
 | General (Settings section) | Основные | As macOS Russian names its General settings. |
@@ -156,6 +161,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | main message | главное сообщение | |
 | maintainers (of another project, who review a contribution) | сопровождающие | |
 | managed settings (Claude Code's) | управляемые настройки | "файл управляемых настроек". |
+| manifest (a runbook's runbook.json) | манифест | |
 | mark (a place marked on a picture or a page) | отметка | "Отметка {mark}", "изображение с отметками"; kept apart from "метка", a task's tag. |
 | Match (a computer's Infinitary to this one's) | Синхронизировать | The button; "синхронизация" in a sentence. |
 | matcher (a Claude Code hook's) | матчер | Masculine; Claude Code's matcher field, transliterated as Russian developers say it. |
@@ -172,6 +178,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Models board | Доска моделей | The board of models under Интеллект in Settings. |
 | mount (a FUSE file system's, on Linux) | монтирование | "предел монтирований" for FUSE's limit. |
 | move (a task or a project to another computer) | перенос / перенести | |
+| Mute / Unmute / End call (a call's controls) | Выключить микрофон / Включить микрофон / Завершить звонок | The buttons a call shows by the message box; "Микрофон выключен" for Muted. |
 | Not now | Не сейчас | |
 | note (a comment pointed at part of a card) | пометка | The queued comment, "Отправить 2 пометки"; a note card stays "заметка". |
 | Notifications (the phone's Settings row) | Уведомления | Under This phone. |
@@ -263,6 +270,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | task board | доска задач | "Доска" alone for the board itself. |
 | task key (a project's task numbering, "INF") | префикс задач | Kept apart from "ключ", which unlocks something. |
 | tenant (a Microsoft Entra tenant) | клиент | Microsoft's own Russian word ("ограничения клиентов"); in the administrator guide's section on the crew's browser. |
+| test call (a live voice model's) | тестовый звонок | The one short call that checks a live voice model when it is picked. |
 | Text size; Text Size, Control Center (iOS's own names) | Размер текста; Размер текста, Пункт управления | iOS's own Russian names for the control. |
 | the checks | проверки | |
 | the checks are running | проверки выполняются | |
@@ -275,6 +283,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | This phone, This iPad (the phone's Settings side) | Этот телефон; Этот iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's replies) | переписка | Kept apart from "ветка", a branch. |
 | token (a sign-in token a command prints) | токен | Only in the custom API form; "токены" also for counted model tokens. |
+| top bar | верхняя панель | "на верхней панели". |
 | turn (a first mate's or crewmate's) | ход | "Шаг" stays for a step. |
 | unsafe data reader | читатель небезопасных данных | A crewmate that reads words anyone can write. |
 | Usage | Использование | |

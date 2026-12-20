@@ -14,6 +14,7 @@ import {
   sameArrangement,
   withoutPanel,
 } from "@shared/panelArrangement";
+import { withPanelProjects } from "@shared/panelProjects";
 import type {
   Appearance,
   Layout,
@@ -71,7 +72,9 @@ export class ShellPreferencesService {
   }
 
   /**
-   * Notify subscribers after the push so a client that reacts to either sees the same value.
+   * Every write, for the core services that must follow one. The personal
+   * extension host is the only subscriber today; it is notified after the
+   * push, so a client that reacts to either sees the same value.
    */
   subscribe(listener: (value: ShellPreferencesValue) => void): () => void {
     this.listeners.add(listener);
@@ -140,6 +143,11 @@ export class ShellPreferencesService {
 
   setKeymap(keymap: SavedKeymap): void {
     this.settings.setKeymap(keymap);
+  }
+
+  /** Sets the projects a panel shows in (`withPanelProjects`), as a panel from a project's own folder is set to its project. */
+  setPanelProjects(panelId: string, projects: readonly string[] | null): Layout {
+    return this.updateLayout((layout) => withPanelProjects(layout, panelId, projects));
   }
 
   /** Keeps a panel off its rail (`true`) or lets its own data decide again. */

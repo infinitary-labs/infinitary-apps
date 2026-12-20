@@ -21,10 +21,12 @@ import { appPathsFor } from "../../src/core/paths.ts";
 import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity.ts";
 import { catalogEntry, catalogServesRole } from "../../src/shared/providers.ts";
 import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts";
+import { crewmateComputersNote } from "../../src/core/pi/piResources.ts";
 import { firstmateContractStamp, seatSessionSpec } from "../../src/core/orchestrator/seat.ts";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
 import { APP_READS, appReadList } from "../../src/core/pi/appReads.ts";
 import { resolveFirstmateCardId } from "../../src/core/pi/cardTool.ts";
+import { crewmateCardId } from "../../src/core/orchestrator/cardEmit.ts";
 import { GUIDE_READ } from "../../src/core/prompts/firstmateGuides.ts";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/session.ts";
 import type { ModelRuntime } from "../../src/core/pi/types.ts";
@@ -137,11 +139,15 @@ export async function approvalHost(
   mkdirSync(paths.firstmateHomeDir, { recursive: true });
   mkdirSync(paths.defaultWorkspaceDir, { recursive: true });
   const db = openInMemoryDatabase();
-  const tasks = new TaskService({ db, ...(test.taskClock ? { now: test.taskClock } : {}) });
+  const repos = new RepoRegistry(db, paths.fleetDir);
+  const tasks = new TaskService({
+    db,
+    repos,
+    ...(test.taskClock ? { now: test.taskClock } : {}),
+  });
   const cards = new CardStore(db);
   const settings = new SettingsStore(db);
   const inbox = new InboxStore(db);
-  const repos = new RepoRegistry(db, paths.fleetDir);
   const knowledge = test.directions
     ? new KnowledgeService({
         projects: { get: () => undefined, list: () => [] },
@@ -162,6 +168,7 @@ export async function approvalHost(
       ? (await repos.setup({ kind: "init", name: test.projectName ?? "meter" })).repo
     : undefined;
   if (project) aliases[project.id] = "PROJECT";
+  if (project && test.projectRigor) repos.configure(project.id, { rigor: test.projectRigor });
   for (const name of test.projects ?? []) {
     const other = (await repos.setup({ kind: "init", name })).repo;
     aliases[other.id] = name;
@@ -220,6 +227,7 @@ export async function approvalHost(
         ...(closeThroughHost ? { deliverable: "answer" as const } : {}),
         autonomy_ask: false,
         ...(task.delivery ? { delivery_ask: task.delivery } : {}),
+        ...(task.rigorAsk ? { rigor_ask: task.rigorAsk } : {}),
         ...(task.basis ? { basis: ids[task.basis] } : {}),
         ...(task.branchFrom ? { branch_from: tasks.get(ids[task.branchFrom]!)!.key } : {}),
         ...(task.internalStep
@@ -303,6 +311,22 @@ export async function approvalHost(
       createdAt: Date.now(),
     });
     cards.resolve(id, card.chose);
+  }
+  for (const card of test.crewCards ?? []) {
+    const id = crewmateCardId(ids.BUILD!, card.id);
+    cards.upsert({
+      id,
+      taskId: ids.BUILD!,
+      author: "crewmate",
+      priority: 0,
+      title: card.title,
+      meta: "evaluation",
+      body: card.body,
+      actions: card.actions,
+      status: "ready",
+      createdAt: Date.now(),
+    });
+    for (const text of card.replies) cards.appendMessage({ cardId: id, who: "captain", text });
   }
   let threadContext = "";
   if (test.firstmateThread) {
@@ -407,6 +431,7 @@ export async function approvalHost(
           paths,
           {
             ...spec,
+            ...(test.computers ? { computers: test.computers } : {}),
             ...(test.crewFolders ?? SERVED_FOLDERS),
           },
           presetBinding,
@@ -618,7 +643,11 @@ export async function approvalHost(
     ),
     null,
     2,
-  )}`;
+  )}${
+    // The captain's computers ride a crewmate's turn after its lane, as `composePrompt` serves
+    // them, never its instructions.
+    test.computers ? `\n\n${crewmateComputersNote(test.computers)}` : ""
+  }`;
   const normalize = (value: unknown): unknown => {
     if (typeof value === "string") return aliases[value] ?? value;
     if (Array.isArray(value)) return value.map(normalize);
@@ -867,9 +896,12 @@ export async function approvalHost(
         // A reply-only emit_card writes a line on the card's thread and leaves the card as it
         // was, so its effect is that line in the real thread, never a shown body. Scored as a
         // refusal it cut the whole sheet after the first case.
+        // A card the first mate made is kept under its full id ("card-fm-move-footer") while the
+        // model names its stable one ("move-footer"); a crewmate's card is kept under the id named.
         const reply = args.reply.trim();
-        return cards
-          .messages(String(args.id ?? ""))
+        const named = String(args.id ?? "");
+        return [named, resolveFirstmateCardId(named)]
+          .flatMap((id) => cards.messages(id))
           .some((message) => message.who === "firstmate" && message.text.includes(reply))
           ? "success"
           : "refused";
@@ -934,6 +966,15 @@ export async function approvalHost(
           : {}),
         ...(appActions.length
           ? { shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })) }
+          : {}),
+        // What the captain reads of the builder: its open cards and each card's thread.
+        ...(test.computers
+          ? {
+              shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })),
+              threads: cards
+                .listOpen()
+                .map(({ id, title }) => ({ title, messages: cards.messages(id).map(({ who, text }) => ({ who, text })) })),
+            }
           : {}),
         started: [...starts],
         ...(test.taskIndexOnly || knowledge

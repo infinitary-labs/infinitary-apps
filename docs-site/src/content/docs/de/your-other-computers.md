@@ -17,7 +17,9 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "4d15d2c5c879f1e9"
+    "c918b32c4789e214"
+  "#keep-a-computer-awake-while-it-works":
+    "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
     "3f75e051c41b4c21"
   "#move-a-task-to-another-computer":
@@ -25,7 +27,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "b4262d55b97ef36c"
+    "528f773b49f294dc"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -187,6 +189,8 @@ Automatisch prüft sie anhand deiner Ortszeit und daran, ob gerade jemand den je
 Ein Linux-Computer kann nicht erkennen, ob ihn gerade jemand benutzt.
 Eine Aufgabe, die du mit **Jetzt starten** startest, startet trotzdem.
 Einstellungen → **Geräte** zitiert die Vorgabe in der Zeile jedes Computers, und die **Aktivität** der Aufgabe sagt, welcher Vorgabe sie gefolgt ist.
+Auch laufende Arbeit folgt ihnen: Enden die Zeiten eines Computers, zieht eine Aufgabe, die Automatisch dort gestartet hat, am Ende ihres Zugs auf einen Computer um, den deine Vorgaben erlauben, oder pausiert dort, bis einer sie übernehmen darf, und ihre **Aktivität** sagt warum und zitiert die Vorgabe.
+Eine Vorgabe kann stattdessen sagen, dass solche Arbeit dort zu Ende läuft, umzieht oder pausiert, und eine Aufgabe, die du auf einen Computer gelegt, dort gehalten oder deren Umzug du abgebrochen hast, bleibt.
 Verlangt eine Vorgabe etwas zu deinen Computern, das nichts befolgen kann, etwa wie viele Aufgaben einer übernimmt, sagt es dir dein erster Offizier.
 
 Ein Computer kann auch als anderer Benutzer auf dem Computer Arbeit ausführen, auf dem dein erster Offizier lebt.
@@ -208,6 +212,16 @@ Ein verbundenes Linux-Gerät, auf dem Infinitary aus einem Paket läuft, kann si
 Unter Geräte steht dann, dass es eine eigene Kopie von Infinitary verwendet.
 Das Paket und der Befehl `infinitary` bleiben auf der installierten Version. Beim Entfernen des Geräts wird die Kopie gelöscht, das Paket bleibt installiert.
 Kann das Gerät keine eigene Kopie behalten, benötigt das Update des Ubuntu-Pakets weiterhin einen Klick und das Passwort des Kontos.
+
+## Einen Computer wach halten, während er arbeitet {#keep-a-computer-awake-while-it-works}
+
+Während deine Crew auf einem Computer arbeitet, hält Infinitary diesen Computer davon ab, im Leerlauf in den Ruhezustand zu gehen, solange er am Strom hängt.
+Das gilt auch für einen Befehl, den deine Crew im Hintergrund weiterlaufen lässt, bis er endet.
+Im Akkubetrieb schläft er wie üblich.
+Der Bildschirm kann trotzdem ausgehen, und ein zugeklappter Laptop geht trotzdem in den Ruhezustand.
+Die Zeile jedes Computers unter Einstellungen → **Geräte** sagt, was er tut, etwa **Bleibt wach, während er arbeitet** oder **Schläft wie üblich: im Akkubetrieb**, und zitiert die Vorgabe, die es entschieden hat, falls es eine gab.
+Um das zu ändern, sag es deinem ersten Offizier, zum Beispiel „Lass mein MacBook nach 22 Uhr schlafen“ oder „Halte den Mac mini auch im Akkubetrieb wach“, und behalte das als Vorgabe.
+Ein Linux-Computer, dessen Desktop keine Möglichkeit bietet, den Ruhezustand aufzuhalten, und der kein `systemd-inhibit` hat, kann nicht wach gehalten werden, und seine Zeile sagt das.
 
 ## Speicherplatz auf einem Computer, der Aufgaben ausführt {#disk-space-on-a-computer-that-runs-work}
 
@@ -247,6 +261,7 @@ Wenn dein erster Offizier ankommt, steht unter Aktivität, ob er dort bei der An
 Sobald er dort läuft, kann dieser Computer deinen ersten Offizier steuern und ausführen.
 Der Computer, den er verlassen hat, übernimmt weiter Arbeit und lässt **Kann deinen ersten Offizier steuern** und **Kann deinen ersten Offizier ausführen** eingeschaltet, außer du hast einen davon ausgeschaltet, um den Umzug zu starten.
 Er behält die Abos und anderen Anmeldungen, die dein erster Offizier dort hatte, und übernimmt so Arbeit, ohne dass du dich erneut anmelden musst.
+Ausgenommen ist eine Anmeldung bei GitHub, GitLab oder Bitbucket, die dein erster Offizier in Geheimnisse aufbewahrt hat: Dafür bittet dich dieser Computer, dich erneut anzumelden.
 Deine [Geheimnisse](/de/secrets/#when-your-first-mate-moves) kommen mit, sobald du auf dem Computer bestätigst, den er verlässt, und du meldest dich dort nur bei den Abos erneut an, die ihm fehlen.
 Was dieser Computer schon für dich ausgeführt hat, gehört dann deinem ersten Offizier: seine Abos, seine anderen Anmeldungen und seine Aufgaben, sodass er ein Computer in deiner Liste bleibt.
 Ist dein erster Offizier mit einer früheren Version dorthin umgezogen, tut er dasselbe beim ersten Start nach einem Update, und Aktivität sagt es einmal; gelingt es nicht, sagt es die Zeile dieses Computers unter Einstellungen → **Geräte**, seine Arbeit läuft weiter wie bisher, und dein erster Offizier versucht es nach seinem nächsten Update erneut.

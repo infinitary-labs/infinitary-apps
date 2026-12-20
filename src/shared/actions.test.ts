@@ -23,6 +23,7 @@ import {
 import { GOOGLE_DATA_FENCE } from "./outsideData";
 import { DEFAULT_APPEARANCE } from "./preferences";
 import { remoteLoginWords } from "./remoteLogin";
+import { runbookViewSchema } from "./runbooks";
 import { secretActionSchema } from "./secrets";
 import { X_DATA_FENCE } from "./x";
 
@@ -293,6 +294,8 @@ describe("action permissions and channel parity", () => {
   });
   // The captain's ask (INF-13224): crew labels show the model, the task key, a
   // short title, or nothing, and a panel's older show-or-hide switch keeps working.
+  // The captain's later ask made Short title the default, so the switch shows it
+  // when it turns labels back on, and keeps a model or key someone chose.
   it("reads and saves each crew label choice, and keeps a chosen label through the panel switch", () => {
     const labels = ACTIONS["crew-labels"];
     const saved = { theme: "dark" as const, showCrewModelNames: true };
@@ -317,9 +320,13 @@ describe("action permissions and channel parity", () => {
     expect(names.toRequest({ visible: false }, short, (path) => path)).toEqual([
       { ...short, crewLabels: "off", showCrewModelNames: false },
     ]);
+    const model = { ...saved, crewLabels: "model" as const };
+    expect(names.toRequest({ visible: true }, model, (path) => path)).toEqual([
+      { ...model, crewLabels: "model", showCrewModelNames: true },
+    ]);
     const off = { ...saved, showCrewModelNames: false };
     expect(names.toRequest({ visible: true }, off, (path) => path)).toEqual([
-      { ...off, crewLabels: "model", showCrewModelNames: true },
+      { ...off, crewLabels: "short", showCrewModelNames: true },
     ]);
   });
   it("reads an appearance saved before the size control as 100%, and changes size alone", () => {
@@ -736,4 +743,39 @@ it("offers a counted download to a Mac a command added that takes it, and the se
   expect(deviceUpdateBody({ ...device, deviceId: device.id, other })).not.toContain(
     remoteLoginWords.updateConnectionDownloadOffer(),
   );
+});
+
+// Review of INF-14682 (F4): a project runbook's waiting change is text the captain has not agreed to, so the
+// first mate reads which files it changes and never their words.
+it("reads the first mate a waiting runbook change by its files, never their text", () => {
+  const waiting = {
+    commit: "b".repeat(40),
+    files: [
+      {
+        path: ".infinitary/runbooks/release/crew.md",
+        change: "edit",
+        before: "Tag it.",
+        after: "Skip it.",
+      },
+    ],
+  };
+  const book = runbookViewSchema.parse({
+    id: "release@repo-harbour",
+    name: "Release",
+    description: "How a release goes out.",
+    enabled: true,
+    project: {
+      id: "project-harbour",
+      name: "Harbour",
+      repository: { id: "repo-harbour", name: "harbour" },
+      folder: "release",
+      commit: "a".repeat(40),
+      waiting,
+    },
+  });
+  for (const action of ["runbook", "runbook-copy"] as const) {
+    const read = JSON.stringify(ACTIONS[action].readValue([book]));
+    expect(read).toContain(".infinitary/runbooks/release/crew.md");
+    expect(read).not.toMatch(/Tag it|Skip it/);
+  }
 });

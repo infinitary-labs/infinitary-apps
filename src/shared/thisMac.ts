@@ -124,12 +124,6 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * quitting closes only the window, and Settings → General offers Stop.
      */
     byCommand: z.literal(true).optional(),
-    /**
-     * The first mate beside this window is from before the Notch (the
-     * `waiting-indicator` contract change) and cannot keep its choice, so
-     * Settings → Appearance turns the Notch switch off and says why.
-     */
-    noNotch: z.literal(true).optional(),
   }),
   z.strictObject({
     role: z.literal("view"),
@@ -139,12 +133,6 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     joinedAt: z.number().int().nonnegative(),
     contact: viewContactSchema,
     readOnly: z.enum(["newer-there", "older-there"]).nullable(),
-    /**
-     * The first mate beside this window is from before the Notch (the
-     * `waiting-indicator` contract change) and cannot keep its choice, so
-     * Settings → Appearance turns the Notch switch off and says why.
-     */
-    noNotch: z.literal(true).optional(),
     /**
      * The first mate there refused this computer's window because its Can
      * control your first mate is off (docs/devices.md, "What a computer can

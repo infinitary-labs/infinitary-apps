@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "6d56aec8addb1f46"
+    "2bfb02b955a37ff1"
   "#settings-from-a-projects-files":
-    "4ec23274f83c72d3"
+    "082a97436fcc7e45"
   "#the-accounts-a-project-uses":
     "6b0171e915a198d4"
   "#remove-a-project":
@@ -221,6 +221,9 @@ Các kiểm tra của lô còn đang chạy tại nơi lưu trữ dự án sẽ 
 Khi không có gì đang đẩy một lô đang tạm giữ tiến lên, thuyền phó của bạn được báo một lần và làm cho lô chạy lại: nhắc tác vụ sửa chữa, thử lại lô, hoặc cho bạn biết điều gì đang chặn nó.
 Một lô chờ các kiểm tra mà pull request của chính nó chạy, kể cả khi nhánh của từng thay đổi không chạy kiểm tra nào.
 Khi một lô chờ hai giờ mà không có kiểm tra nào bắt đầu, thuyền phó của bạn được báo một lần và đưa ra một lối ra, chẳng hạn tắt **Yêu cầu các kiểm tra pull request** cho một dự án mà pull request không chạy kiểm tra nào.
+Khi các kiểm tra của một lô đã đạt, bảng **Lô** ghi **đang gộp** thay vì **đang kiểm tra**.
+Nếu việc gộp thất bại tại nơi lưu trữ dự án, chẳng hạn khi nơi đó gặp sự cố, Infinitary thử lại ở mỗi lần xem, và phần chi tiết của lô cho biết bao nhiêu lần thử đã thất bại cùng câu trả lời gần nhất nhận được.
+Khi một lô đã đạt kiểm tra mà nửa giờ sau vẫn chưa được gộp, thuyền phó của bạn được báo một lần và cho bạn biết lối ra phù hợp, chẳng hạn chờ, dừng lô rồi bắt đầu lại, hoặc tự gộp nó tại nơi lưu trữ dự án.
 Trong khi một tác vụ sửa chữa đang xử lý hoặc một bản sửa đang chờ bạn phê duyệt, bảng **Lô** chỉ hiển thị trạng thái (với **Xem bản sửa** hoặc **Mở thẻ** khi có một thẻ đang chờ bạn), và các thao tác can thiệp bằng tay vẫn nằm trong **Cài đặt → Dự án** dưới **Tự can thiệp**.
 Bảng cho biết điều đang diễn ra, như **đang sửa 14 phút** hoặc **đang chờ bạn 14 phút**, ai giữ bước tiếp theo và dòng báo cáo mới nhất của tác vụ sửa chữa, và chỉ hiện thanh kiểm tra trong khi các bước kiểm tra đang chạy.
 Dưới các thay đổi đang chờ, một dòng đếm bao nhiêu thay đổi khớp với lô tiếp theo, đang xây dựng lại, đang chờ sửa chữa, đang chờ một thay đổi khác mà nó được xây dựng trên đó (nêu theo mã của thay đổi đó) hoặc chưa kiểm tra, và nêu tên bản sửa của lô đang tạm giữ đang chờ ở đó, nên các con số cộng lại bằng số thay đổi đang chờ.
@@ -233,8 +236,10 @@ Những tệp đó giữ bản của lô, lô viết lại chúng, và phần m�
 **Hỏi trước khi gộp** quyết định ai gộp.
 Tuỳ chọn này bật trong dự án mới.
 Khi có đề nghị gộp, mô hình quyết định đối chiếu thẻ và danh sách tệp đã đổi với các chỉ dẫn thường trực của bạn, không đọc nội dung thay đổi.
+Nó cũng đọc hình vẽ rủi ro của thẻ, nên một chỉ dẫn có thể nêu các điểm trong đó, chẳng hạn “gộp mà không hỏi một thay đổi được chấm thấp ở mọi khía cạnh” hoặc “hỏi tôi trước về bất kỳ thay đổi nào bị chấm cao ở Hoàn tác”; một điểm mà thủy thủ bỏ trống không bao giờ được tính là thấp.
 Nếu một chỉ dẫn cho phép thay đổi này, ứng dụng gộp phiên bản được đề nghị và cho biết đã làm theo chỉ dẫn nào.
 Nếu bạn muốn tự quyết định, thẻ sẽ chờ bạn nhấn.
+Khi một bản sửa thay đổi phần việc bạn đã phê duyệt, chẳng hạn bản sửa của một lô bị dừng được dựng lại trên phần việc mới hơn, thẻ gộp mới của nó cũng được đối chiếu với các chỉ dẫn của bạn theo cách đó, nên bản sửa mà chỉ dẫn áp dụng sẽ được gộp mà không cần bạn nhấn.
 Nếu không có chỉ dẫn nào quyết định, cài đặt của dự án được áp dụng.
 Khi bạn thêm hoặc đổi một chỉ dẫn trong lúc một lần gộp do chỉ dẫn của bạn chấp thuận vẫn đang chờ, mô hình quyết định đọc lại đúng phiên bản đó: việc gộp tiếp tục nếu vẫn có chỉ dẫn cho phép, nếu không thì chờ bạn, và tác vụ cho biết chỉ dẫn nào đã thay đổi.
 Tắt nó đi, và công việc vượt qua các kiểm tra có thể được gộp mà không hỏi bạn.
@@ -242,6 +247,8 @@ Tắt nó đi, và công việc vượt qua các kiểm tra có thể được g
 **Gộp cần được rà soát** tự bật khi các quy tắc của dự án, hoặc pull request đầu tiên của dự án, cho thấy việc gộp phải chờ một người rà soát, và bạn có thể tự bật hoặc tắt nó.
 Khi tùy chọn này bật, mỗi pull request được mở dưới dạng bản nháp, và **Gửi đi rà soát** trên thẻ gộp của nó đánh dấu pull request là sẵn sàng để rà soát.
 Nơi máy chủ dự án từ chối bản nháp, pull request sẽ không mở cho đến khi bạn tắt tùy chọn này.
+
+Khi tắt tùy chọn này, bạn vẫn có thể gửi bản nháp hiện có của tác vụ để rà soát mà không phê duyệt việc gộp.
 
 **Thẻ quyết định** quyết định ai trả lời các thẻ quyết định của thủy thủ trong kho lưu trữ này.
 **Hỏi tôi**, lựa chọn mặc định, chờ bạn trên mọi thẻ.
@@ -262,7 +269,7 @@ Hãy sửa dòng đó và nhấn **Lưu**, hoặc tắt công tắc để bỏ d
 
 Một kho lưu trữ có thể tự đặt **Phạm vi**, **Độ kỹ lưỡng**, **Yêu cầu các kiểm tra pull request** và **Nhánh làm việc** trong `.infinitary/settings.json` trên nhánh mặc định của nó, để mọi người làm việc trên đó cùng dùng chung.
 Một cài đặt mà tệp nêu ra sẽ hiển thị trên trang của dự án cùng với tệp và phiên bản mà nó lấy từ đó, và chỉ thay đổi được trong tệp.
-Một thay đổi không do chính bạn gộp sẽ chờ **Áp dụng** trên trang của dự án.
+Một thay đổi không do Infinitary gộp sẽ chờ **Áp dụng** trên trang của dự án.
 Xem [Tệp của dự án](/vi/project-files/) để biết từng cài đặt, một ví dụ và những gì vẫn ở trong Cài đặt.
 
 ## Các tài khoản mà một dự án dùng {#the-accounts-a-project-uses}

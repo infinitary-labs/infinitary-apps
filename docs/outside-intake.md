@@ -133,7 +133,7 @@ Not now, an unanswered offer, or rewording a waiting reply after `skip`, `welcom
 The first step of each round is an ordinary read-only crewmate with a shell titled "Outside intake list" (`internal_step` true, "The rule").
 It decides which items the round owes a look from GitHub's metadata alone, numbers, times, logins, author associations, labels and comment counts, and never reads an item's words.
 It reads GitHub only through `infinitary-forge-axi read` in its shell, each read naming its `fields` and saved straight to a file in its temporary folder (`> FILE`), and never prints a saved file; `scripts/intake/owed-items.mjs` reads the files and prints only item numbers and counts.
-It saves these, each read writing its page's path on this project's own `/repos` path, never the next-page path GitHub gives, which names the repository by its number:
+It saves these, each read writing its page's path itself on this project's own `/repos` path, by its page number:
 
 | File | Read | Fields |
 | --- | --- | --- |
@@ -149,7 +149,7 @@ SINCE is the brief's "Previous round started:" time; on "none today", the day's 
 `owed-items.mjs logins --dir DIR` names each login whose author association could hold write access and whose permission is not yet saved, and `batches` refuses while any is missing, so whether an account can write is always GitHub's collaborator permission ("What a round lists").
 
 It then saves the task record's answers that name the items already in flight, which this round leaves alone.
-They are the live tasks titled exactly "Outside intake drafts to send" or "Outside intake asks", the drafts and asks follow-ups, whose goal's first line, `Items:`, gives their numbers, and "Outside intake picks" or "Send outside intake drafts", whose goal names by key the follow-ups it took; those follow-ups' `Items:` lines stay in flight while that task is live, though the follow-ups closed.
+They are the live tasks whose title starts with "Outside intake drafts to send" or "Outside intake asks", the drafts and asks follow-ups, whose goal's first line, `Items:`, gives their numbers, and those whose title starts with "Outside intake picks" or "Send outside intake drafts", such as "Send outside intake drafts, batch 23", whose goal names by key the follow-ups it took; those follow-ups' `Items:` lines stay in flight while that task is live, though the follow-ups closed.
 `node scripts/intake/owed-items.mjs in-flight --dir DIR` prints each `infinitary-task-axi tasks` read still to save, with its file: each title's list with `--status live`, since an idle task is live but not `open`, the next pages a list names, and each of those tasks' goals.
 The list step saves each read straight to its file, as it saves GitHub's, and runs `in-flight` again until it prints how many items are in flight; a live task it names as holding no `Items:` line the list step reads itself, and passes the item numbers that goal names with `--in-flight`.
 It runs `node scripts/intake/owed-items.mjs batches --dir DIR --since "PREVIOUS ROUND STARTED"`, with `--in-flight NUMBERS` for any it read by hand, which refuses while a task record read is missing, leaves out the items in flight, applies "What a round lists" and prints the owed items in batches of at most 20, items with no crew reply first, oldest filed first, then the rest, with how many it left out and why.
@@ -618,7 +618,9 @@ A draft this method says should not be sent, such as a first reply for an issue 
 It sends each other draft with no allowance, so it waits on the send task's approval card for the maintainer's tick, and its report says why each waits: a reply with anything odd about it ("What is odd") and a reply that says no or answers a dispute.
 A rerun that fails its check is not sent and raises no card: the report names it, and the next round decides again.
 It never sends a reply it rewrote without the maintainer's click.
-It sends every draft that passes, with no cap, paced inside GitHub's limits on writes from one account: one write at a time, at most 400 in one send task, and none after GitHub answers that a limit was reached; a reply it did not send is named in its report and comes back in a later round, since its item is still owed.
+It sends every draft that passes, paced inside GitHub's limits on writes from one account: one write at a time, and none after GitHub answers that a limit was reached.
+Its reads and its writes both spend the gateway's calls for one task, 200 in each run of the app (`docs/forge.md`, "Caps"), so it reads a fact from a list that covers many items, such as the project's issues or comments updated since the drafts' round, rather than from each item, and before each batch of writes reads again only what changed since its last read.
+Once those calls run out it sends nothing more; a reply it did not send is named in its report and comes back in a later round, since its item is still owed.
 It reruns the failed runs of at most 4 pull requests, those waiting longest first, so a wave of reruns never fills GitHub's machines at once; a rerun it leaves is named in its report, and a later round drafts it again.
 It reports to the first mate what it sent under which direction, what it dropped or left for a later round and why, what waits for the click and why, and what GitHub refused, which comes back next round ("What a round lists"); as an internal step it raises no outcome card ("The rule").
 

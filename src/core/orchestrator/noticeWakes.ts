@@ -14,6 +14,7 @@ import {
   allowanceTakenBackWords,
   alreadyAllowedWords,
   type CaptainAllowance,
+  NOTHING_ALREADY_ALLOWED,
 } from "@shared/captainAllowances";
 import { HERE } from "@shared/deviceNames";
 import type { DiskGrowth, DiskPause } from "@shared/diskResources";
@@ -29,8 +30,9 @@ import type { PlanCritiqueFinding } from "@shared/planCritique";
 import { formatDurationShort } from "@shared/quotaSignals";
 import type { FseventsdReading } from "@shared/resources";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
-import { seatTool } from "../axi/appToolWords";
+import { appTool, seatTool } from "../axi/appToolWords";
 import type { CorrectionInput, CorrectionReview } from "../decisions/correctionTypes";
+import type { ForgeReadiness } from "../forge";
 import type { FreezeLine } from "../freeze/freezeRecorder";
 import type { FreezeLocation, VersionSummary } from "../freeze/freezeTally";
 import { capWithOverflow } from "../overflow";
@@ -233,6 +235,8 @@ export type NoticeFacts =
       /** Why it did not finish, as its timeline says. */
       reason: string;
       by: "captain" | "firstmate";
+      /** The app asked it because the standing directions stopped allowing `from` (`ComputerMove.hours`). */
+      hours?: true;
       /** The card whose captain choice asked the move (`ComputerMove.card`). */
       card?: string;
       /** When the move was asked: one move's wake from the next. */
@@ -334,6 +338,32 @@ export type NoticeFacts =
     }
   | {
       /**
+       * A batch's checks passed at its version half an hour ago or more with nothing holding
+       * it, and it has not merged (#1941; docs/forge.md, "A batch whose checks passed"):
+       * each merge failed with a passing error, or the host never read it ready to merge.
+       * Told once per version.
+       */
+      kind: "batch-unmerged";
+      project: { id: string; name: string };
+      /** The batch's pull request, as it is named where the project lives. */
+      change: string;
+      url?: string;
+      /** Where the project lives, such as GitHub; null for a host with no name. */
+      place: string | null;
+      head: string;
+      /** How long since its checks passed at this version with nothing holding it. */
+      waitedMs: number;
+      /** The merges the host failed with a passing error since then. */
+      tries: number;
+      /** The host's words for the last of them. */
+      said?: string;
+      /** How the host read the pull request at the pass that told it. */
+      readiness: ForgeReadiness;
+      /** The changes it carries, by task key, in order. */
+      members: string[];
+    }
+  | {
+      /**
        * A computer the task moved off while it was out of reach is back
        * (docs/helper.md, "Moving a task off a computer that is out of
        * reach"): its conversation there is closed, its working copy stays
@@ -361,6 +391,24 @@ export type NoticeFacts =
       kind: "work-handed-over";
       /** A turn was under way when the work service stopped it. */
       running: boolean;
+    }
+  | {
+      /**
+       * The task's move to another computer ended (docs/heavy-runs.md, "A
+       * task that moves"): where it runs now, and each heavy run that left
+       * its line for the move, whose place waits there for the same command.
+       * Told once per move, whichever way it ended; it starts a turn unless
+       * the task is in the backlog, stopped or held.
+       */
+      kind: "computer-move-ended";
+      /** Where the task runs now, as Devices names it. */
+      computer: string;
+      /** Present when it did not move: where it was to go, and why it stayed when it did not finish. */
+      stayed?: { to: string; reason?: string };
+      /** Each run whose place waits, by its declared processors and memory in MiB. */
+      runs: { processors: number; memoryMib: number }[];
+      /** Its crewmate goes on by itself: the words end telling it to carry on. */
+      goesOn?: true;
     }
   | {
       kind: "task-policies-changed";
@@ -699,13 +747,16 @@ function renderMoveUnfinished(
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const what = `[fm-op] task ${facts.task.key} "${facts.task.title}" did not move from ${facts.from} to ${facts.to}: ${facts.reason.replace(/[.\s]+$/, "")}. It stays on ${facts.from} with its work and conversation, and nothing of it moved.`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
+  if (facts.hours)
+    return `${what} The app asked for it itself, because the standing directions no longer allow the task on ${facts.from}; at the next quarter hour it asks again, moving or pausing the task, so nothing is owed to the captain unless they ask about it.`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
   const where = facts.card
     ? `The captain asked for it on card ${facts.card}: answer once in that card's thread, with ${seatTool("emit_card")} id ${facts.card} and reply.`
     : facts.by === "firstmate"
       ? "You asked for it on the captain's words: tell the captain where they asked for it."
       : "The captain asked for it from the task's record: tell the captain in your conversation.";
   // i18n-exempt: a wake served to the first mate, never shown to a person
-  return `${what} ${where} Say that it did not move and why, in plain words. Ask again with ${seatTool("move_task")} only on the captain's word.`;
+  return `${what} ${where} Say that it did not move and why, in plain words. Ask again with ${seatTool("move_task")} only on the captain's word and only once what stopped it has changed; until then it fails the same way, so tell them what still stops it.`;
 }
 
 export const PANEL_READS_FAILING_OPENING = "[fm-op] a read of the captain's panel";
@@ -786,6 +837,30 @@ export const BATCH_NO_CHECKS_OPENING =
 function renderBatchNoChecks(facts: Extract<WakeFacts, { kind: "batch-no-checks" }>): string {
   // i18n-exempt: a wake served to the first mate, never shown to a person
   return `${BATCH_NO_CHECKS_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head}, carrying ${facts.members.join(", ")}, has waited ${formatDurationShort(facts.waitedMs)} since the app pushed it, and nothing counts its empty reading as no checks, so it never merges as it stands. A change's absentChecks declaration covers only its own pushed branch: the batch pull request runs the project's pull request checks. Offer the captain on one card the way that fits what you can find out: 1. if the project's pull requests run no checks, the captain turns off Require pull request checks for it (${seatTool("app_change")}'s project-settings requireChecks false, on their words), and the batch merges at the app's next look; 2. if a change's crewmate holds evidence that the project's pull requests run none, steer it to declare that with check_change absentChecks project true; 3. if the project's pull request checks exist and the host never started them, as in a host outage, stop the batch with ${seatTool("app_change")}'s project-batch-control stop once the host runs again, which closes this pull request and puts its changes back in line, then start-now. You hear this once for this version.`;
+}
+
+export const BATCH_UNMERGED_OPENING =
+  "[fm-op] a batch of the captain's approved changes whose checks passed has not merged in project";
+
+/** Why a batch whose checks passed has not merged, from the host's own answers. */
+function unmergedCause(facts: Extract<WakeFacts, { kind: "batch-unmerged" }>): string {
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const place = facts.place ?? "the project's host";
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  if (facts.tries > 0)
+    return `${place} failed its merge ${facts.tries === 1 ? "once" : `${facts.tries} times`}, each with an error the app treats as passing and sends again at its next look${facts.said ? `, the last saying "${facts.said}"` : ""}`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  if (facts.readiness === "computing")
+    return `${place} has not yet read it ready to merge, so no merge was sent`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  if (facts.readiness === "draft") return `it is a draft on ${place}, so no merge was sent`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return "no merge was sent at this version";
+}
+
+function renderBatchUnmerged(facts: Extract<WakeFacts, { kind: "batch-unmerged" }>): string {
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return `${BATCH_UNMERGED_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head}, carrying ${facts.members.join(", ")}, passed its checks ${formatDurationShort(facts.waitedMs)} ago and is still open: ${unmergedCause(facts)}. The Batches panel shows it as merging. Its ways out: 1. if the host's words name an outage on its side, wait, since the app sends the merge again at each look and the batch merges once the host takes it; 2. stop the batch with ${seatTool("app_change")}'s project-batch-control stop, which closes this pull request, puts its changes back at the front of the line and pauses new batches, then start-now, which combines them on a new pull request; 3. the captain merges the pull request where the project lives, keeping each commit, and the app's next look records the batch merged. Judge which fits from the host's words and the pull request's page, and tell the captain on one card what keeps it open when the way out needs their choice. You hear this once for this version.`;
 }
 
 export const SEAT_MOVED_OPENING = "Your seat moved on the captain's word";
@@ -934,7 +1009,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
       `[fm-op] On ${facts.label}, a heavy run of task ${facts.run.key} has waited ${Math.floor(facts.run.ageMs / 60_000)} minutes. Nothing was stopped. Never kill, pause or slow running work in response to this notice.`,
       movable.length > 0
         ? // i18n-exempt: instructions served to the first mate
-          `First judge, for each task under movable, whether a standing direction already says where such work runs. For each task one does, call ${seatTool("move_task")} with stay_from that direction's d: id and leave it off the card. If any task under movable is left, offer the captain one card for this computer's line, with id ${card}, listing each task left as a choice and its destinations by label. If that card is up, revise it in place with the same id; never take it down to raise another. Say what each move would wait for, from its waitsFor. Call ${seatTool("move_task")} only on the captain's ask, with the destination's moveTo as computer and from_card ${card}; for each task their choice keeps here, call ${seatTool("move_task")} with stay_from ${card}.`
+          `First judge, for each task under movable, whether a standing direction already says where such work runs. For each task one does, call ${seatTool("move_task")} with stay_from that direction's d: id and leave it off the card. Leave off the card, too, each task whose crewmate said its next steps need the computer it is on. If any task under movable is left, offer the captain one card for this computer's line, with id ${card}, listing each task left as a choice and its destinations by label. If that card is up, revise it in place with the same id; never take it down to raise another. Say what each move would wait for, from its waitsFor. Call ${seatTool("move_task")} only on the captain's ask, with the destination's moveTo as computer and from_card ${card}; for each task their choice keeps here, call ${seatTool("move_task")} with stay_from ${card}.`
         : facts.kept?.length
           ? // i18n-exempt: instructions served to the first mate
             "Each task in this line that could move is under kept: the captain already kept it on this computer. Show no card unless a run holding the line looks stuck; then name that run without stopping it."
@@ -966,7 +1041,9 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "batch-held": (facts) => renderBatchHeld(facts),
   "batch-stalled": (facts) => renderBatchStalled(facts),
   "batch-no-checks": (facts) => renderBatchNoChecks(facts),
+  "batch-unmerged": (facts) => renderBatchUnmerged(facts),
   "away-copy-kept": (facts) => awayCopyKeptWords(facts),
+  "computer-move-ended": (facts) => moveEndedWords(facts),
   "work-handed-over": ({ running }) =>
     // i18n-exempt: a notice served to a crewmate, never shown to a person
     `Your first mate moved to the computer your task already ran on and took over the work that computer ran for it. Your conversation reopened here as it was. Your working copy stays at the same path, and your evidence, your card bodies and your handed files were moved into the folders your instructions name now. Paths in your earlier messages that name your task's folders name the old ones, so use the ones your instructions name now. ${running ? "Your turn was under way when the work was handed over, and it stopped where nothing was lost: read your task's record, then carry on from where it stopped." : "Keep working without restarting; this notice changes nothing else."}`,
@@ -984,14 +1061,14 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
       return directionChanged && direction
         ? directionOverrideEndedWords({ holds: override.holds, direction })
         : overrideTakenBackWords(override);
-    const words = standingOverrideWords(override);
+    const words = standingOverrideWords(override, appTool("github_write"));
     return direction ? `${words} ${directionOverrideWords(direction)}` : words;
   },
   "task-allowed-changed": (facts) =>
     [
       ...(facts.takenBack ? [allowanceTakenBackWords(facts.takenBack)] : []),
-      alreadyAllowedWords(facts.allowed, "crewmate") ||
-        "Nothing is recorded as already allowed on this task now.",
+      alreadyAllowedWords(facts.allowed, "crewmate", appTool("github_write")) ||
+        NOTHING_ALREADY_ALLOWED,
     ].join("\n\n"),
   scheduled: (facts) => {
     if (facts.events)
@@ -1013,6 +1090,41 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "seat-moved": (facts) => renderSeatMoved(facts),
   "model-unasked": (facts) => renderModelUnasked(facts),
 };
+
+/**
+ * The message a conversation that replaced one the context limit failed
+ * opens on, when the failed turn carried nothing but the brief; a crewmate's
+ * turn after the record's Switch now (`CrewTurns.carryOn`); and the end of a
+ * move's wake when its crewmate goes on. It lives here, not in
+ * `crewRenewals`, because that module reaches `wakes`, which spreads these
+ * words: importing it from here would start that cycle from this side.
+ */
+// i18n-exempt: served to the crewmate as its turn's words, never shown to a person
+export const CONTEXT_CONTINUE_TEXT =
+  "Carry on with your task from where its record shows it stands.";
+
+/** The words naming runs that kept their places, which the crewmate re-claims on reading. */
+// i18n-exempt: a wake served to the crewmate, never shown to a person
+export const MOVE_KEPT_PLACES = "that waited in line when the move began kept";
+
+/** What a crewmate is told once its task's move ended, whichever way. */
+function moveEndedWords(facts: Extract<NoticeFacts, { kind: "computer-move-ended" }>): string {
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const where = facts.stayed
+    ? `Your task's move to ${facts.stayed.to} ${facts.stayed.reason ? `did not finish: ${facts.stayed.reason.replace(/[.\s]+$/, "")}` : "was called off"}. It stays on ${facts.computer}, with its work and conversation.`
+    : `Your task moved to ${facts.computer} and runs there now.`;
+  const runs = facts.runs.map(
+    ({ processors, memoryMib }) =>
+      // i18n-exempt: a wake served to the crewmate, never shown to a person
+      `${processors} ${processors === 1 ? "processor" : "processors"} and ${memoryMib} MiB`,
+  );
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const places =
+    runs.length === 0
+      ? "None of its heavy runs left the line for the move."
+      : `${runs.length === 1 ? "A heavy run" : `${runs.length} heavy runs`} ${MOVE_KEPT_PLACES} ${runs.length === 1 ? "its place" : "their places"}: ${runs.join("; ")}. Run the same command again with the same processors and memory, and it rejoins ${facts.computer}'s line at its place, its wait counted from when it first joined; a run with other processors or memory joins at the back.`;
+  return facts.goesOn ? `${where} ${places} ${CONTEXT_CONTINUE_TEXT}` : `${where} ${places}`;
+}
 
 /** What a crewmate is told once a computer its task moved off while out of reach is back. */
 function awayCopyKeptWords(facts: Extract<NoticeFacts, { kind: "away-copy-kept" }>): string {

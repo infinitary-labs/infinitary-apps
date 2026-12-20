@@ -9,10 +9,9 @@ import {
   crewGroupingSchema,
   crewLabelsOf,
   crewLabelsSchema,
-  DEFAULT_WAITING_INDICATOR,
+  DEFAULT_CREW_LABELS,
   defaultCardSizeSchema,
   uiSizeSchema,
-  waitingIndicatorSchema,
   washStrengthSchema,
 } from "./preferences";
 import {
@@ -40,20 +39,6 @@ const CREW_LABEL_DONE: Record<CrewLabels, string> = {
  * (primitives/app-actions.md).
  */
 export const appearanceLines = {
-  "waiting-indicator": {
-    fields: ["waitingIndicator"],
-    area: "appearance",
-    tier: "asked",
-    change: "inf:settings:appearance:set",
-    current: "inf:settings:appearance:get",
-    value: waitingIndicatorSchema,
-    // i18n-exempt: served to the first mate, a model, never shown
-    line: "Notch (Mac only): show waiting decisions and notes at the top of each display, off by default. Width is a percentage, 90 to 160 in steps of 5, normally 100. Keep the other choice unchanged unless asked.",
-    toRequest: (v, current) => [{ ...(current as Appearance), waitingIndicator: v }],
-    readValue: (current) => (current as Appearance).waitingIndicator ?? DEFAULT_WAITING_INDICATOR,
-    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
-    done: (v) => `Notch ${v.enabled ? "on" : "off"}, ${v.width}%`,
-  },
   "window-wash": {
     fields: ["washStrength"],
     area: "appearance",
@@ -90,7 +75,7 @@ export const appearanceLines = {
     current: "inf:settings:appearance:get",
     value: z.strictObject({ label: crewLabelsSchema }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "What each crewmate's label in the crew animation shows, when asked: model (the default) names its model, key its task's key, short its task's short title, and off shows none. Labels show only while one orbit holds the crew, 12 or fewer.",
+    line: "What each crewmate's label in the crew animation shows, when asked: short (the default) its task's short title, model names its model, key its task's key, and off shows none. Labels show only while one orbit holds the crew, 12 or fewer.",
     toRequest: (v, current) => [
       {
         ...(current as Appearance),
@@ -102,8 +87,8 @@ export const appearanceLines = {
     done: (v) => `crew labels ${CREW_LABEL_DONE[v.label as CrewLabels]}`,
   },
   // A panel's older switch (src/shared/panelSettings.ts): visible false is
-  // Off, and visible true shows models only when the labels were off, so
-  // it never undoes a key or short title someone chose.
+  // Off, and visible true shows the default only when the labels were off,
+  // so it never undoes a model or key someone chose.
   "crew-model-names": {
     fields: ["crewLabels", "showCrewModelNames"],
     saidBy: "crew-labels",
@@ -116,7 +101,7 @@ export const appearanceLines = {
     line: "Show or hide the crew labels, kept for panels; use crew-labels to choose what they show.",
     toRequest: (v, current) => {
       const was = crewLabelsOf(current as Appearance);
-      const label: CrewLabels = !v.visible ? "off" : was === "off" ? "model" : was;
+      const label: CrewLabels = !v.visible ? "off" : was === "off" ? DEFAULT_CREW_LABELS : was;
       return [{ ...(current as Appearance), crewLabels: label, showCrewModelNames: v.visible }];
     },
     readValue: crewModelNamesValue,

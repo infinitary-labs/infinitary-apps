@@ -29,6 +29,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | an automation | أتمتة | One is "أتمتة" ("هذه الأتمتة"), several are "عمليات الأتمتة". |
 | Appearance | المظهر | |
 | approval mode (`allowedApprovalModes`) | وضع الموافقة | Plural "أوضاع الموافقة"; one of the Crew actions modes an organization's policy allows. |
+| approval screen (a provider's, before its model is turned on) | شاشة الموافقة | "شاشة الموافقة الخاصة بذلك المزوّد". |
 | Approve and build / Save and defer (a plan card's buttons) | «الموافقة والبناء» / «الحفظ والتأجيل» | |
 | Approves secret uses (switch) | «يوافق على استخدام الأسرار» | The computer's Settings → Devices should show the same words. |
 | Ask before merging (a project's switch) | «السؤال قبل الدمج» | |
@@ -71,6 +72,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | credits (X's pay-per-use credits, bought on its developer console) | الاعتمادات | The same word as a provider's credits; «اعتمادات الدفع حسب الاستخدام» where the pay-per-use sense matters. |
 | crew | الطاقم | |
 | Crew actions | إجراءات الطاقم | Settings → General's setting |
+| crew section (a runbook's guidance for crewmates) | قسم الطاقم | Plural "أقسام الطاقم". |
 | crew's browser | متصفح الطاقم | |
 | crewmate | فرد الطاقم | Plural "أفراد الطاقم"; masculine default. |
 | custom API | API مخصصة | A connection to a model server the person adds; "اتصال API مخصص" for the connection itself. |
@@ -83,6 +85,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | developer console (X's, where a person makes an X app) | وحدة تحكم المطورين | «وحدة تحكم المطورين في X»; X's own labels on it stay English, since its console is English-only. |
 | device | جهاز | Only for the Devices list ("الأجهزة"). |
 | Diagnostics / Contribution (Sharing) | التشخيص / المساهمة | The two Sharing switches. |
+| dictation / dictation key | الإملاء / مفتاح الإملاء | Right ⌥ on a Mac, right Ctrl on Linux and Windows. |
 | direction (a standing knowledge entry) | توجيه | Plural "توجيهات"; its kinds are "تعليمة" (instruction) and "نصيحة" (advice). |
 | discard | تجاهل | The word Arabic interfaces use for discarding changes; "تم التجاهل" for "Discarded". |
 | drop (a task) | إسقاط | "أُسقطت" for "Dropped". |
@@ -90,6 +93,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Dynamic routing | التوزيع الديناميكي | |
 | early run (a held batch's checks run with its fix before the fix is approved) | التشغيل المبكر | |
 | End access (on a secret's row) | إنهاء الوصول | Ends what Allow for this task allowed. |
+| End call / Mute / Unmute (a call's buttons) | إنهاء المكالمة / كتم الصوت / إلغاء كتم الصوت | The app's own words; "إغلاق الخط" for hanging up in prose. |
 | error (never said) | تعذّر … | A line says what could not be done ("تعذّر فتح هذه اللوحة."). |
 | estimated (Usage) | تقديري | |
 | evidence | الأدلة | "أدلة متعارضة" for differing evidence. |
@@ -99,8 +103,10 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | feed / activity | النشاط | |
 | feedback (/feedback, to Infinitary's maker) | ملاحظات | Plural, as in "إرسال ملاحظات"; the card's button is "تقديم الملاحظات". |
 | file (to the backlog) | إدراج | Used only for the backlog, never for a task that starts now. |
+| file picker (the computer's own) | منتقي الملفات | The system window for choosing a file, as Save encrypted backup and Restore from backup open it. |
 | fingerprint (a computer's key) | بصمة |  |
 | first mate | نائب القبطان | The ship's second-in-command, a common noun; used without "your" because the captain is the reader, and "النائب" only as the thread's one-word author tag. |
+| first-mate guide (a runbook's guidance for the first mate) | إرشادات نائب القبطان | Kept apart from "دليل التشغيل", the runbook itself. |
 | fold (where an iPhone Duo folds) | الطيّة | |
 | folder picker (the computer's own) | نافذة اختيار المجلد | What Work in a folder on my computer opens; plainer than a word for picker. |
 | font (Settings → Appearance) | خط | |
@@ -146,8 +152,10 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | main message | الرسالة الرئيسية | |
 | maintainers (of another project, who review a contribution) | المشرفون | |
 | managed settings (Claude Code's) | الإعدادات المُدارة | "ملف الإعدادات المُدارة" for managed-settings.json. |
+| manifest (a runbook's runbook.json) | ملف التعريف | |
 | mark (a place marked on a picture or a page) | علامة | Numbered: "العلامة {mark}"; plural "علامات". |
 | matcher (a Claude Code hook's) | مُطابِق | Claude Code's matcher field; masculine. |
+| maximize (a card) | تكبير | "تكبير البطاقة"; a maximized card is "بطاقة مكبّرة". |
 | MCP service (one turned on in a Google Cloud project) | خدمة MCP | Plural "خدمات MCP"; "خدمة MCP الخاصة بـ Gmail", off is "معطّلة", turn on is "فعّل". |
 | median (Usage, Cost per task) | الوسيط | The middle task of a week's finished tasks; never "average". |
 | merge | دمج | "تعذّر الدمج" for "Cannot merge", "دُمج" for "Merged". |
@@ -234,6 +242,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Set by your organization (Settings → General) | مضبوط من مؤسستك |  |
 | Settings | الإعدادات | |
 | sign-in / sign in | تسجيل الدخول / سجّل الدخول | The usual Arabic interface words. |
+| skill (a runbook's, for crewmates) | مهارة | Plural "المهارات", as the Runbooks examples already say. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | ميزانية الإنفاق | "الميزانية" alone on the button, the row and the task's facts; the crew "يوزّع عمله" (paces) on it. |
 | standing direction | توجيه دائم | Plural "توجيهات دائمة". |
 | standing reply (your words kept on a task, which pass its holds) | الرد القائم | |
@@ -250,6 +259,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | task | مهمة | Feminine, plural "مهام"; feed lines about a task agree in the feminine. |
 | task key (a project's task numbering, "INF") | رمز المهام | "رمزه" for a project's own; kept apart from "مفتاح", which unlocks something. |
 | tenant (a Microsoft Entra tenant) | مستأجر | Microsoft's own Arabic word, plural "مستأجرون"; in the administrator guide's section on the crew's browser. |
+| test call (a live voice model's check) | مكالمة تجريبية | Feminine; "مكالمة تجريبية قصيرة". |
 | Text size; Text Size, Control Center (iOS's own names) | حجم النص; حجم النص, مركز التحكم | iOS's own Arabic names for the control. |
 | the checks | الفحوصات | "نجحت الفحوصات", "فشلت الفحوصات", "الفحوصات قيد التشغيل". |
 | the record (a task's record) | سجل المهمة | |
@@ -259,6 +269,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | thread (a card's replies) | السلسلة | |
 | token (a sign-in token a command prints) | رمز الوصول | Only in the custom API form ("أمر رمز الوصول"), kept apart from "رموز" for counted model tokens. |
 | token, credential (never said) | تسجيل الدخول | "رموز" appears only for counted model tokens in Usage. |
+| top bar | الشريط العلوي | |
 | turn (one answer a model serves) | جولة | «خدمة هذه الجولة». |
 | unsafe data reader | قارئ البيانات غير الآمنة | A crewmate that reads words anyone can write. |
 | Usage | الاستخدام | |

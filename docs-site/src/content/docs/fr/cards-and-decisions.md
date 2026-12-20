@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "a08562d6485fa2b5"
+    "bf6b3aee1900440d"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -19,7 +19,7 @@ source:
   "#the-reply-field-and-the-thread":
     "8861058583725f9d"
   "#pointing-at-part-of-a-card":
-    "59a116f170d01d5d"
+    "17ae29046cff3be6"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -29,11 +29,13 @@ source:
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
-    "b8d71a7e044ef381"
+    "e60b2c150ee7b36d"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#copying-text-from-a-card":
+    "5d35743894a1d425"
   "#merge-cards":
-    "2d88f0eeb6edcf79"
+    "59de266b96e346e0"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -103,7 +105,7 @@ Pour garder une seule vue à la fois, désactivez **Afficher les vues côte à c
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="Une carte de décision au milieu de la fenêtre, au-dessus de la zone de message : une question à deux options, le champ de réponse et les boutons Refuser, Garder pour plus tard et Approuver et construire." width="1280" height="720" />
 <img class="picture-light" src="/pictures/window-light.webp" alt="Une carte de décision au milieu de la fenêtre, au-dessus de la zone de message : une question à deux options, le champ de réponse et les boutons Refuser, Garder pour plus tard et Approuver et construire." width="1280" height="720" />
 
-Les cartes de votre second et de votre équipage portent l’une de ces deux mentions :
+Une carte est de l’un de deux types, indiqué en haut :
 
 - Une **Note** vous apprend quelque chose et ne demande rien.
   Son unique bouton est **Compris**, ou **Terminé** quand sa lecture clôt la tâche à laquelle elle répond.
@@ -111,13 +113,6 @@ Les cartes de votre second et de votre équipage portent l’une de ces deux men
   Elle propose deux ou trois choix, et celui que recommande son auteur est le bouton principal.
 
 La plupart des décisions ont aussi un discret bouton **Refuser**, pour mettre fin à la carte sans aucun de ses choix ; écrivez dans le champ dessous si vous voulez dire pourquoi.
-
-Dans **Réglages → Apparence**, activez **Notch**, puis réglez la **Largeur de Notch**.
-Quand une autre app est au premier plan, votre MacBook affiche les décisions en attente à gauche de l’encoche de la caméra et les notes à droite.
-Un point ambré signale les cartes **Attention** d’Infinitary, qui ne comptent pas comme des décisions.
-Survolez l’un des côtés pour voir leur nombre ou le temps d’attente de la décision ou de la note la plus ancienne.
-Cliquez pour ouvrir Infinitary.
-Sur chaque écran sans encoche, les nombres flottent en haut au centre, même quand vous fermez le capot du MacBook.
 
 ## Répondre à une décision {#answering-a-decision}
 
@@ -173,7 +168,7 @@ Vos mots sont gardés comme réponse de la carte, si bien que la même question 
 
 Pour dire de quelle partie d’une carte parlent vos mots, désignez-la.
 
-1. Appuyez sur **Désigner**, le pointeur en haut à droite de la carte, avant la loupe, ou sur ⇧⌘A (Ctrl+Shift+A sous Linux et Windows).
+1. Appuyez sur **Désigner**, le pointeur en haut à droite de la carte, avant le menu **⋯** de la carte, ou sur ⇧⌘A (Ctrl+Shift+A sous Linux et Windows).
 2. Cliquez sur une partie de la carte, ou allez-y avec les flèches et appuyez sur Entrée.
 3. Tapez un commentaire, ou laissez-le vide, et appuyez sur **Garder**.
 
@@ -243,7 +238,7 @@ Chaque raison pour laquelle vous voulez qu’une carte parte a une seule voie :
 
 ## Rechercher des mots dans une carte {#finding-words-in-a-card}
 
-Appuyez sur ⌘F (Ctrl+F sous Linux et Windows), ou sur la loupe en haut de la carte, pour rechercher des mots dans la carte à l’écran.
+Appuyez sur ⌘F (Ctrl+F sous Linux et Windows), ou choisissez **Rechercher dans cette carte** dans le menu **⋯** en haut de la carte, pour rechercher des mots dans la carte à l’écran.
 Tapez dans le champ qui s’ouvre, et les résultats s’allument à mesure que vous tapez.
 Les majuscules et les accents ne comptent pas.
 Un compteur comme « 2 sur 7 » dit sur quel résultat vous êtes.
@@ -267,6 +262,14 @@ Une longue adresse passe à la ligne dans la carte.
 Une adresse que l’app ne peut pas ouvrir reste du texte, dans la carte et dans son fil, pour ne jamais ressembler à un lien qui ne fait rien.
 Une adresse dans le fil d’une carte, dans vos réponses comme dans celles de l’équipage, s’ouvre de la même façon.
 
+## Copier le texte d'une carte {#copying-text-from-a-card}
+
+Quand une carte contient un texte à sortir de l'app tel quel, comme un e-mail rédigé, une réponse à coller ou une commande, ce texte se trouve dans son propre cadre avec **Copier** dans le coin supérieur droit.
+Cliquez ou touchez **Copier**, ou atteignez-le avec Tab et appuyez sur Entrée, et tout le cadre part dans votre presse-papiers en texte brut, avec chaque ligne, chaque ligne vide et chaque retrait.
+Le bouton affiche **Copié** un instant.
+Rien n'est envoyé : vous collez le texte où vous voulez.
+**Copier** fonctionne de la même façon sur votre ordinateur, dans une fenêtre d'un autre ordinateur, sur votre iPhone, iPad et téléphone Android, et sur une carte passée.
+
 ## Cartes de fusion {#merge-cards}
 
 Quand un changement est prêt, son équipier apporte une carte de fusion.
@@ -284,6 +287,7 @@ En haut à droite de la carte, un petit dessin évalue le changement sur sept po
 Chacun est faible, moyen ou élevé, et la forme s’étire vers les plus élevés.
 Laissez le pointeur sur un point pour lire la raison de l’équipier.
 Il n’y a pas de note globale.
+Vos consignes permanentes peuvent citer ces notes pour régler le [Soin](/fr/tasks-and-crewmates/#rigor) d’une tâche ou [qui fusionne](/fr/projects/).
 
 **Fichiers à enregistrer.**
 Un changement peut apporter des fichiers à conserver, comme un document qu’il modifie ou une image créée à partir de lui.
@@ -294,9 +298,14 @@ Un fichier de la modification vient de la version proposée, et la ligne indique
 
 **Les boutons.**
 **Fusionner la demande de tirage** la fusionne, **Revoir minutieusement** demande d’abord une revue indépendante, et **Abandonner** écarte le travail.
+**Revoir minutieusement** apparaît aussi sur un projet qui fusionne de lui-même quand l’équipier, suivant l’une de vos consignes, vous laisse cette fusion.
 Quand l’hébergeur du projet attend encore la revue d’une personne, le bouton indique **Fusionner une fois approuvée** : votre clic est conservé, la tâche attend les relecteurs qu’il nomme, et la modification est fusionnée dès qu’ils l’approuvent. Si GitHub laisse votre connexion fusionner sans la revue, le bouton reste **Fusionner la demande de tirage**, la ligne **Approbation** indique que votre connexion peut fusionner sans elle, et votre clic fusionne aussitôt.
 Quand les fusions d’un projet demandent une revue, sa demande de tirage s’ouvre en brouillon, et le bouton indique **Envoyer en revue** : votre clic la marque comme prête pour les personnes que la carte nomme, ou la carte indique qui peut l’approuver quand l’hébergeur ne sollicite personne, et la modification est fusionnée une fois approuvée.
 Voir [Votre première tâche](/fr/your-first-task/) pour ce que fait chaque bouton pendant que les vérifications tournent ou après leur échec.
+
+Si la demande de tirage de la tâche existe déjà à l’état de brouillon, **Envoyer en revue uniquement** la marque comme prête sans approuver sa fusion, même si les vérifications ignorent les brouillons.
+Même après un nouveau push, cette demande attend que vous cliquiez pour fusionner sa version actuelle.
+Nommer une personne dans une réponse lui demande une revue, sans marquer le brouillon comme prêt.
 
 ## Faire critiquer un plan {#critique-a-plan}
 

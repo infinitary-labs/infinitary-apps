@@ -5,6 +5,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -96,6 +97,47 @@ function readBundle(copies: WorkingCopies, task: string, ref: "branch" | "kept",
 }
 
 describe("the working copies a computer that runs work keeps", () => {
+  // What the git endpoint lets a task's push move here (docs/forge.md,
+  // "Crew git through the app", "The push rule"): the branches the home
+  // named, never the repository's own mark, which the crew can write.
+  it("keeps the branch and working branch the home named, whatever the repository's mark says", async () => {
+    const { origin, seed } = await project();
+    await git(seed, ["push", "--quiet", "origin", "HEAD:staging"]);
+    // The project lives at an https address, which git here reads from the bare repository on disk.
+    const at = "https://git.example.test/octo/site.git";
+    const settings = join(scratchDir("infinitary-copies-settings-"), "gitconfig");
+    writeFileSync(settings, `[url "${origin}"]\n\tinsteadOf = ${at}\n`);
+    const before = process.env.GIT_CONFIG_GLOBAL;
+    process.env.GIT_CONFIG_GLOBAL = settings;
+    try {
+      const { copies } = computer();
+      const made = await copies.prepare(
+        "t-named",
+        { origin: at },
+        undefined,
+        undefined,
+        "inf/named-by-home",
+        "staging",
+      );
+      expect(made.branch).toBe("inf/named-by-home");
+      // The crewmate moves the task's mark onto main in the shared repository.
+      const repo = await git(made.dir, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+      await git(repo, ["config", "branch.main.infinitaryTask", "t-named"]);
+      await git(made.dir, ["checkout", "--quiet", "-B", "main"]);
+      expect(await copies.branchOf("t-named")).toBe("inf/named-by-home");
+      expect(await copies.workingBranchesOf("git.example.test", "octo/site.git")).toEqual([
+        "staging",
+      ]);
+      expect(await copies.workingBranchesOf("git.example.test", "octo/site")).toEqual(["staging"]);
+      expect(await copies.workingBranchesOf("git.example.test", "octo/other")).toEqual([]);
+      await copies.discard("t-named");
+      expect(await copies.branchOf("t-named")).toBeNull();
+    } finally {
+      if (before === undefined) delete process.env.GIT_CONFIG_GLOBAL;
+      else process.env.GIT_CONFIG_GLOBAL = before;
+    }
+  });
+
   it("starts a new working copy from the working branch the prepare order names", async () => {
     const { origin, main, seed } = await project();
     await git(seed, ["checkout", "-b", "staging"]);
@@ -355,6 +397,35 @@ describe("the working copies a computer that runs work keeps", () => {
     expect(later.acquired?.base).toMatchObject({ sha: newer, fetch: "fetched" });
     expect(await git(later.dir, ["rev-parse", "HEAD"])).toBe(newer);
   });
+
+  // Outside request #1928: the project's copies were deleted on a computer
+  // that runs work while its app ran, and every later task there failed to
+  // start with ENOENT until that app restarted, since the clone it
+  // remembered was answered without looking for its folder.
+  it.each([
+    ["the whole repos folder", (dataDir: string) => join(dataDir, "repos")],
+    [
+      "only the project's clone",
+      (dataDir: string) => join(dataDir, "repos", readdirSync(join(dataDir, "repos"))[0] ?? ""),
+    ],
+  ])(
+    "clones a project again once %s was deleted while it runs, and starts the next task",
+    async (_, deleted) => {
+      const { origin, main } = await project();
+      const { dataDir, copies } = computer();
+      expect((await copies.prepare("t-before", { origin })).cloned).toBe(true);
+      rmSync(deleted(dataDir), { recursive: true, force: true });
+
+      const [after, alongside] = await Promise.all([
+        copies.prepare("t-after", { origin }),
+        copies.prepare("t-alongside", { origin }),
+      ]);
+      expect([after.cloned, alongside.cloned].sort()).toEqual([false, true]);
+      expect(await git(after.dir, ["rev-parse", "HEAD"])).toBe(main);
+      expect(await git(alongside.dir, ["rev-parse", "HEAD"])).toBe(main);
+      expect(readdirSync(join(dataDir, "repos"))).toHaveLength(1);
+    },
+  );
 
   // This computer's git fetches the project's SSH address over another
   // route (`url.<base>.insteadOf`, as `url.https://github.com/.insteadOf
@@ -892,6 +963,48 @@ describe("the working copies a computer that runs work keeps", () => {
         {},
       ),
     ).rejects.toThrow("No project is named ../meter.");
+  });
+
+  // Outside issue #2119: a project whose repository uses SHA-256 works on a
+  // computer that runs work, and a bundle fetches only into a repository of
+  // its own object format.
+  it("takes a moved task whose project is kept on the home only and uses SHA-256", async () => {
+    const root = scratchDir("infinitary-copies-local-sha256-");
+    const home = join(root, "meter");
+    mkdirSync(home);
+    await git(home, ["init", "--quiet", "--object-format=sha256", "--initial-branch=main"]);
+    writeFileSync(join(home, "meter.ts"), "export const unit = 'kWh';\n");
+    const start = await commitAll(home, "chore: start the meter");
+    const cwd = join(root, "task");
+    await git(home, ["worktree", "add", "--quiet", "-b", "fm/task-t-meter", cwd]);
+    writeFileSync(join(cwd, "meter.ts"), "export const unit = 'Wh';\n");
+    const head = await commitAll(cwd, "fix: meter unit");
+    const packFile = join(root, "move.pack");
+    const { pack } = await packWork(cwd, "fm/task-t-meter", {}, packFile);
+    const { copies } = computer();
+    const project = { local: "repo-meter", base: { branch: "main", sha: start } };
+    expect(
+      await copies.moveIn({ orderId: "move-in:t-meter:1", task: "t-meter", project, head }, {}, {}),
+    ).toEqual({ outcome: "need", have: [] });
+    const bundleFile = join(root, "move.bundle");
+    const made = await bundleRef(home, "refs/heads/fm/task-t-meter", [], bundleFile);
+    if (!made.bundle) throw new Error("The home made no bundle.");
+    const ready = await copies.moveIn(
+      {
+        orderId: "move-in:t-meter:2",
+        task: "t-meter",
+        project,
+        head,
+        bundle: { name: "move.bundle", ...made.bundle },
+        pack: { name: "move.pack", ...pack },
+      },
+      { bundle: bundleFile, pack: packFile },
+      {},
+    );
+    expect(ready).toMatchObject({ outcome: "ready", branch: "fm/task-t-meter" });
+    const dir = ready.outcome === "ready" ? ready.dir : "";
+    expect(await git(dir, ["rev-parse", "--show-object-format"])).toBe("sha256");
+    expect(await git(dir, ["rev-parse", "HEAD"])).toBe(head);
   });
 
   it("gives a task with no project a working copy of the computer's own local workspace", async () => {

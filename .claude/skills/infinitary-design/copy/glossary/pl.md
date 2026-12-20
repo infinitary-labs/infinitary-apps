@@ -109,6 +109,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | feedback (/feedback, to Infinitary's maker) | opinia | "Wyślij opinię". |
 | file (to the backlog) | dodać do backlogu | "Dlaczego trafiło do backlogu". |
 | file change service (fseventsd) | usługa zmian plików | |
+| file picker (the computer's own) | okno wyboru plików | The system window for choosing a file, as Save encrypted backup and Restore from backup open it. |
 | fingerprint (a computer's key) | odcisk klucza | |
 | first mate | pierwszy oficer | The captain's first officer, which every reader understands; "starszy oficer" is the merchant-navy title but reads as a rank. A common noun, lowercase mid-sentence ("twój pierwszy oficer"). |
 | first mate (thread author tag) | Pierwszy oficer | The short author label in a card's thread. |
@@ -116,6 +117,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | folder picker (the computer's own) | okno wyboru folderu | What Work in a folder on my computer opens. |
 | font (Settings → Appearance) | czcionka | |
 | forget (a computer, on the phone) | zapomnieć | "Zapomnij" on the button; pairs with "Opuść" for Leave. |
+| From your projects (Settings → Runbooks group) | Z twoich projektów | The group of runbooks a repository keeps in its .infinitary/runbooks folder; "Z twoich projektów: {project}" for one project. |
 | Full access | Pełny dostęp | a Crew actions mode |
 | gate (what work passes before it merges) | bramka | Kept apart from "kontrole" and "recenzja". |
 | General (Settings section) | Ogólne | As macOS Polish names its General settings. |

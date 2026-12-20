@@ -163,7 +163,10 @@ class PhoneSession(
      * card is shown on Home, the notice is opened or dismissed, or the connection stops (the iPhone's `notice`).
      */
     val notice: StateFlow<PhoneNotice?> = attention.notice
-    private val strip = PhoneSessionStrip(scope, { contact }, { generation }, { channel, args -> read(channel, args) })
+    /** The call with the first mate this phone holds, if any (docs/live-voice.md, "From a phone"). */
+    val call = PhoneCall(scope, PhoneSessionCallLink(::ask), now)
+    private val strip = PhoneSessionStrip(scope, { contact }, { generation }, { channel, args -> read(channel, args) },
+        call::turned)
     /**
      * INF-6366, the iPhone's `stripRounds`: the message area's rounds, newest first, from the conversation's newest page
      * with each message's reply taken from the last turn (`PhoneConversation.strip`); the last turn's two messages alone
@@ -263,6 +266,25 @@ class PhoneSession(
      * Send waits.
      */
     val homeTakesReports: StateFlow<Boolean> = _homeTakesReports.asStateFlow()
+    private val _cardLinks = MutableStateFlow<PhoneCardLinks.View?>(null)
+    /**
+     * The computer's card links (`card-links`): null while it lists no such change or has not answered, so no card offers
+     * its menu; read each time it is in reach and kept by its pushes (docs/android.md, "Sharing a card as a link").
+     */
+    val cardLinks: StateFlow<PhoneCardLinks.View?> = _cardLinks.asStateFlow()
+    private val _cardLinkCounts = MutableStateFlow<Map<String, PhoneCardLinks.Counts>>(emptyMap())
+    /** What came in from each shared card's links (`card-link-input`), by card id; a card in it was shared. */
+    val cardLinkCounts: StateFlow<Map<String, PhoneCardLinks.Counts>> = _cardLinkCounts.asStateFlow()
+    private var homeSharesCards = false
+    private var homeCountsLinkInput = false
+    private val _homeOffersCalls = MutableStateFlow(false)
+    private var homeSaysCalls = false
+    /**
+     * The first mate's computer runs a build that offers calls (docs/live-voice.md, "Where calls are offered"), so the
+     * message box offers one while changes are on: asked each time it is in reach, of a computer whose welcome lists
+     * `calls-offered`, and false until one says so.
+     */
+    val homeOffersCalls: StateFlow<Boolean> = _homeOffersCalls.asStateFlow()
     private val _homeTakesChoiceAttachments = MutableStateFlow(false)
     /**
      * The computer takes a card button's press carrying the field's photos and queued notes (`choice-attachments`); one
@@ -436,6 +458,8 @@ class PhoneSession(
      */
     private var resyncOnReach = false
     private var helloSent: Long? = null
+    /** The current connection's catch-up showed (`settleCatchUp`): only then does the next round dial at once. */
+    private var shownOnConnection = false
     private var held: HeldCatchUp? = null
     private var pause: CompletableDeferred<Unit>? = null
     private var woken = false
@@ -541,7 +565,15 @@ class PhoneSession(
             val dialed = replacement.also { replacement = null } ?: dialing.dial(PhoneAddresses.preferred(_mac.value.addresses + discoveries), current)
             if (!alive(current)) { dialed?.socket?.cancel(); return }
             if (dialed != null) _overTailscale.value = dialed.overTailscale
-            if (dialed != null && serve(dialed.address, dialed.socket, current)) { attempt = 0; continue }
+            if (dialed != null && serve(dialed.address, dialed.socket, current)) {
+                if (shownOnConnection || replacement != null || !alive(current)) { attempt = 0; continue }
+                // In reach whose catch-up never showed, such as a board this phone refuses each time, waits longer
+                // each round as a failed one does, so the refusal never redials at dial speed (#1955).
+                setContact(PhoneReach.Reaching)
+                attempt += 1
+                waitBetweenRounds(wait(attempt, random()))
+                continue
+            }
             if (!alive(current)) return
             setContact(PhoneReach.Lost)
             _homeLost.value = true
@@ -637,7 +669,7 @@ class PhoneSession(
 
     /** Greets the opened socket and reads it until it ends; true when the computer was in reach on it. */
     private suspend fun serve(address: String, socket: PhoneSocket, current: Int): Boolean {
-        this.socket = socket; serving = address; cutting = null; pongsHeard = socket.pongs
+        this.socket = socket; serving = address; cutting = null; pongsHeard = socket.pongs; shownOnConnection = false
         var reached = false
         val opened = now()
         val watchdog = scope.launch {
@@ -704,7 +736,7 @@ class PhoneSession(
             "viewFloor" to JsonPrimitive(PhoneContract.viewFloor),
             "system" to JsonPrimitive(PinnedTransport.SYSTEM),
             "spellings" to JsonArray(listOf(JsonPrimitive("inf"))),
-            "changes" to JsonArray(HELLO_CHANGES.map(::JsonPrimitive)),
+            "changes" to JsonArray(PhoneHello.CHANGES.map(::JsonPrimitive)),
         )
         epoch?.let { fields["cursor"] = PhoneJson.obj("epoch" to JsonPrimitive(it), "seq" to JsonPrimitive(sequence)) }
         appVersion?.let { fields["appVersion"] = JsonPrimitive(it) }
@@ -732,6 +764,11 @@ class PhoneSession(
         refreshChangesOff()
         settleReach()
         if (value != was) update.noteHomeContact(was)
+        if (value == PhoneReach.InReach && was != value && homeSaysCalls) scope.launch {
+            runCatching { _homeOffersCalls.value = ask(PhoneRequest.`callShown`)["shown"].flag }
+                .onFailure { if (it is CancellationException) throw it }
+        }
+        if (value == PhoneReach.InReach && was != value && (homeSharesCards || homeCountsLinkInput)) scope.launch { readCardLinks() }
     }
 
     /** Reads the computer's own update; a computer that does not answer it leaves nothing to read. */
@@ -780,6 +817,7 @@ class PhoneSession(
             "push" -> push(decoded, socket)
             "result" -> result(decoded, socket)
             "live" -> when (frame["channel"].text) {
+                PhoneContract.callLive -> PhoneCallLive.read(frame["payload"])?.let { (id, live) -> call.heard(id, live) }
                 "inf:cards:draft" -> frame["payload"]?.let(PhoneCardDraft::read)?.let(drafts::heard)
                 // The computers that keep a copy, and the routes, as the home now lists them.
                 PhoneStandbyContract.routes -> PhoneTakeOver.routed(_mac.value, frame["payload"])?.let(::updateMac)
@@ -851,6 +889,12 @@ class PhoneSession(
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
         _homeTakesBack.value = PhoneContract.takeBackMessage in changes
         _homeTakesReports.value = PhoneContract.outputReport in changes
+        homeSharesCards = PhoneContract.cardLinks in changes && !isSample
+        homeCountsLinkInput = PhoneContract.cardLinkInput in changes && !isSample
+        if (!homeSharesCards) _cardLinks.value = null
+        if (!homeCountsLinkInput) _cardLinkCounts.value = emptyMap()
+        homeSaysCalls = PhoneContract.callsOffered in changes && !isSample
+        if (!homeSaysCalls) _homeOffersCalls.value = false
         _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         homePreviewsRule = PhoneContract.automationPreviewRule in changes
@@ -954,6 +998,8 @@ class PhoneSession(
                 channel == "inf:app:sign-in-page" && !replayed -> PhoneSignInPage.read(payload)?.let { onSignInPage?.invoke(it) }
                 channel == "inf:app:sign-in-ended" -> payload["id"].text?.let { onSignInEnded?.invoke(it) }
                 channel == "inf:secrets:changed" -> onSecretsChanged?.invoke()
+                channel == "inf:card-links" && homeSharesCards -> PhoneCardLinks.View.read(payload)?.let { _cardLinks.value = it }
+                channel == "inf:card-link-input" && homeCountsLinkInput -> PhoneCardLinks.counts(payload)?.let { _cardLinkCounts.value = it }
                 channel == "inf:computers:presence" && sceneObservations -> PhoneComputerPresence.list(payload)?.let { list ->
                     if (holding) held?.computers = list else _computers.value = list
                     if (!replayed && !holding) supersede(PhoneRequest.`computers`.raw)
@@ -1087,6 +1133,7 @@ class PhoneSession(
     /** The catch-up ends once every first read has answered and the replay's last push is shown. */
     private fun settleCatchUp() {
         if (contact != PhoneReach.InReach || !caughtUp || sequence < welcomeSeq || held != null) return
+        shownOnConnection = true
         tellShown()
         _catchingUp.value = null
         settleReach()
@@ -1378,6 +1425,45 @@ class PhoneSession(
         }
     }
 
+    /** Reads the card links and their counts again, as the computer comes back in reach; one it cannot answer keeps what it had. */
+    private suspend fun readCardLinks() {
+        if (homeSharesCards) runCatching { PhoneCardLinks.View.read(ask(PhoneRequest.`cardLinks`))?.let { _cardLinks.value = it } }
+            .onFailure { if (it is CancellationException) throw it }
+        if (homeCountsLinkInput) runCatching { PhoneCardLinks.counts(ask(PhoneRequest.`cardLinkCounts`))?.let { _cardLinkCounts.value = it } }
+            .onFailure { if (it is CancellationException) throw it }
+    }
+
+    /** Whether the card's menu offers Share now; null when the computer did not answer. */
+    suspend fun cardShareState(cardId: String): PhoneCardLinks.ShareState? = linkAsk { PhoneCardLinks.ShareState.read(ask(PhoneRequest.`cardLinkCard`, listOf(JsonPrimitive(cardId)))) }
+
+    /** The finished page for `choices`, or the card's saved choices when null; `look` is the card stylesheet and language. */
+    suspend fun sharePreview(cardId: String, choices: PhoneCardLinks.Choices?, look: JsonObject): PhoneCardLinks.Answer<PhoneCardLinks.Preview> =
+        linkAnswer(PhoneRequest.`cardLinkPreview`, listOf(JsonPrimitive(cardId), choices?.json ?: JsonNull, look)) { PhoneCardLinks.Preview.read(it["preview"]) }
+
+    suspend fun createLink(cardId: String, choices: PhoneCardLinks.Choices, look: JsonObject): PhoneCardLinks.Answer<PhoneCardLinks.Link> =
+        linkAnswer(PhoneRequest.`cardLinkCreate`, listOf(JsonPrimitive(cardId), choices.json, look)) { PhoneCardLinks.Link.read(it["link"]) }
+
+    suspend fun updateLink(linkId: String, choices: PhoneCardLinks.Choices, look: JsonObject): PhoneCardLinks.Answer<PhoneCardLinks.Link> =
+        linkAnswer(PhoneRequest.`cardLinkUpdate`, listOf(JsonPrimitive(linkId), choices.json, look)) { PhoneCardLinks.Link.read(it["link"]) }
+
+    suspend fun endLink(linkId: String): PhoneCardLinks.Answer<Unit> = linkAnswer(PhoneRequest.`cardLinkEnd`, listOf(JsonPrimitive(linkId))) { }
+
+    suspend fun showDecision(linkId: String, on: Boolean): PhoneCardLinks.Answer<PhoneCardLinks.Link> =
+        linkAnswer(PhoneRequest.`cardLinkDecision`, listOf(JsonPrimitive(linkId), JsonPrimitive(on))) { PhoneCardLinks.Link.read(it["link"]) }
+
+    /** Every vote and note from the card's links; null when the computer did not answer. */
+    suspend fun cardLinkInput(cardId: String): PhoneCardLinks.Input? = linkAsk { PhoneCardLinks.Input.read(ask(PhoneRequest.`cardLinkInput`, listOf(JsonPrimitive(cardId)))) }
+
+    /** The author's Remove of a note and its replies: true once the share service deleted it. */
+    suspend fun removeLinkNote(cardId: String, noteId: String): Boolean =
+        linkAsk { ask(PhoneRequest.`cardLinkRemove`, listOf(JsonPrimitive(cardId), JsonPrimitive(noteId)))["ok"].flag } == true
+
+    private suspend fun <T> linkAsk(read: suspend () -> T?): T? = try { read() } catch (error: CancellationException) { throw error } catch (_: Exception) { null }
+
+    /** A refused or lost ask reads as the computer's `unavailable`, which says to try again later. */
+    private suspend fun <T> linkAnswer(channel: PhoneRequest, args: List<JsonElement>, take: (JsonElement?) -> T?): PhoneCardLinks.Answer<T> =
+        linkAsk { PhoneCardLinks.answer(ask(channel, args), take) } ?: PhoneCardLinks.Answer.Refused("unavailable")
+
     private fun readTurn() {
         val live = socket ?: return
         scope.launch { runCatching { refresh(PhoneRequest.`lastTurn`.raw, live) }.onFailure { if (it is CancellationException) throw it } }
@@ -1550,7 +1636,8 @@ class PhoneSession(
         } else continuation.resumeWithException(PhoneError.Unavailable)
     }
 
-    private fun failCalls() { calls.keys.toList().forEach(::failCall) }
+    /** The connection ended: no answer still owed arrives, and the computer ended the phone's call with it. */
+    private fun failCalls() { call.dropped(); calls.keys.toList().forEach(::failCall) }
 
     private fun clearContent() {
         wakeReachWaiters()
@@ -1660,29 +1747,6 @@ class PhoneSession(
         const val LEAVE_WAIT_MS = 15_000L
         /** How long a session the app left keeps its connection: about the background time iOS gives the iPhone app. */
         const val AWAY_KEEP_MS = 30_000L
-
-        /** The contract changes this phone understands, which the computer reads in its hello. */
-        val HELLO_CHANGES = listOf(
-            PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts,
-            PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
-            PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
-            PhoneContract.secretsAsk, PhoneContract.secretsBring,
-            PhoneContract.crewmateTranscriptTails, // A read naming the revision it holds gets only the lines after it.
-            // A past card's `carried`, the notes, pictures and files that went with its closing choice, which the computer
-            // leaves out for a phone that does not list it.
-            PhoneContract.choiceAttachments,
-            // A card line's notes come as notes for the thread to draw; a phone without this reads them folded into words.
-            PhoneContract.cardAnnotations,
-            // A panel that reads the computer's settings is sent to a phone that says it reads them.
-            PhoneContract.settingsCurrent,
-            PhoneGoogleWords.signInReturn,
-            // The look's crew grouping, which a computer leaves out of the look for a phone that does not list it, and
-            // No grouping in it, which a computer sends a phone that does not list it as by computer.
-            PhoneContract.crewGrouping,
-            PhoneContract.crewGroupingNone,
-            // A phone that lists it is asked to dial a move's addresses before the move.
-            PhoneContract.homeMoveReachPhone,
-        )
 
         /** Plain words to the first mate, the one change a computer that hears them takes from a phone reading only. */
         internal fun plainWords(channel: String, args: List<JsonElement>): Boolean {

@@ -230,6 +230,9 @@ export const REQUEST_COPY = {
     fallback: "Could not save this runbook. Please try again.",
     prefix: "",
   },
+  "inf:settings:runbooks:apply": { fallback: m.projectFilesApplyFailed(), prefix: "" },
+  "inf:settings:project-panels:set": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:settings:project-panels:apply": { fallback: m.projectFilesApplyFailed(), prefix: "" },
   "inf:settings:runbooks:remove": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:settings:personal-resources:set": {
     fallback: "Could not save your instructions and skills setting. Please try again.",
@@ -290,6 +293,7 @@ export const REQUEST_COPY = {
   "inf:integrations:add": { fallback: "Could not add this server. Please try again.", prefix: "" },
   "inf:integrations:configure": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:integrations:sign-in": INTEGRATION_SIGN_IN,
+  "inf:integrations:other-account": INTEGRATION_SIGN_IN,
   "inf:integrations:sign-in-again": INTEGRATION_SIGN_IN,
 } as const;
 

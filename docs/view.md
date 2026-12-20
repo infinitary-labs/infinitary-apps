@@ -28,6 +28,7 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`) and the l
 | `appearance.json` | This Mac's own look while it controls the other: size, theme, wash, crew labels, default card size and how its panels sit, and the keys a person changed here (`docs/keyboard.md`) |
 | `color-theme.json` | The color theme of that look and the base it was chosen on, beside it so an older version still reads `appearance.json` (`docs/themes.md`) |
 | `crew-labels.json` | The crew labels of that look when they show task keys or short titles, beside it so an older version still reads `appearance.json`, which keeps its crew model names switch on meanwhile (`docs/crew-orbits.md`, "Crew labels") |
+| `crew-labels-short.json` | Says that look's crew labels had their one move from Model to Short title, the default since (`docs/saved-data-compatibility.md`, "What crew labels show") |
 | `crew-grouping.json` | No grouping in that look's Group crew animation, beside it so an older version still reads `appearance.json`, which keeps By computer meanwhile; read only while the look says By computer, so an older version's later By project wins (`docs/crew-orbits.md`, "Grouping the crew") |
 | `smaller-size.json` | The size of that look when it is below 100%, beside it so an older version still reads `appearance.json`, which keeps 100% meanwhile (`docs/saved-data-compatibility.md`, "Sizes below 100%") |
 | `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason; since the other Mac keeps them, a copy of the shown first mate's list ("Your own styles and themes" below) |
@@ -299,10 +300,10 @@ It reads the door's address, pin and key from the door's folder at each dial, as
   On one computer a drop is only a restart of the connection, so it dials again every tenth of a second for the ten seconds a window waits for a welcome, then once a second, holding reads and refusing changes meanwhile, as every view does ("Reaching the other Mac" below).
   A first mate that starts, or starts again, so welcomes the window within a tenth of a second of opening its door (`DOOR_RETRY_MS`, `src/main/view/localWindow.ts`).
   A welcome that could not replay what the window missed makes the window read everything again, as a view's does; with nothing paired the connection keeps no pushes to replay, so a window that missed any reads everything again (`docs/connection.md`, "The handshake and the numbering").
-  Every welcome after the first, replayed or not, counts in `thisMac`'s `linkBack`, and the window asks again what it asks only once and otherwise follows by push: the release notes and whether Devices and Secrets are offered (`readOnceAgain`, `src/renderer/src/app/store.ts`).
+  Every welcome after the first, replayed or not, counts in `thisMac`'s `linkBack`, and the window asks again what it asks only once and otherwise follows by push: the release notes and whether Devices and Secrets are offered (`readOnceAgain`, `src/renderer/src/app/store.ts`), and the whole task board, which alone seats on the stage the crew already out (`readBoard`; `docs/crew-orbits.md`).
   It also runs again every read it follows whose last run failed, such as a record's that the drop refused, and no other (`retryFailedReads`, `src/renderer/src/plugins/reads/resync.ts`), since nothing else retries a refused read until something it declares changes.
   It also mounts again each panel it could not mount, such as one refused while the first mate beside it was briefly on another version around an update (`linkReturns`, `src/renderer/src/plugins/frames/FrameMount.tsx`).
-  A view does the same on each welcome after a drop, counted in its own `linkBack` even when the drop was short enough to keep the other computer in reach throughout, and when the other computer comes back in reach (`linkCameBack`, `src/renderer/src/devices/viewWords.ts`); either asks its panel gates again too ("Panels in every window" below).
+  A view does the same on each welcome after a drop, counted in its own `linkBack` even when the drop was short enough to keep the other computer in reach throughout, and when the other computer comes back in reach (`linkCameBack`, `src/renderer/src/devices/viewWords.ts`); either asks its panel gates and its panel list again too ("Panels in every window" below).
 - **Beside a command.**
   The window opened while a command runs the first mate in another program is the same view of it, from a process with no core of its own, and the only window that touches this computer's desktop for that first mate: it follows the first mate's look and keys, applies its Dock choice, changes Start at login, posts its notifications and answers what only a program in the person's session can (`docs/run.md`, "The window opened beside it").
   Once the command no longer runs it says so over itself and starts no first mate by itself (`docs/run.md`, "When the command stops").
@@ -443,6 +444,7 @@ The first mate keeps each panel, builds it and holds its data; a window asks for
   A view whose hello does not list `settings-current` reads a panel's reads as a closed list, so the first mate leaves out every panel that reads settings, built or being built, from the panel list it answers, pushes and replays to that view (`lookFor`, `src/core/connection/cardCompatibility.ts`).
 - **A gap.**
   A window that missed the first mate's pushes, because the first mate was out of reach or restarted, reads its panels again with everything else (`startPersonalPlugins`, `src/renderer/src/personal/personalPlugins.ts`).
+  It also asks for the list again each time its link comes back (`linkCameBack`), including when its first read of the link finds it already in reach, since a list refused as the window started is never pushed again and a welcome that replays, or one the window reads before it hears it, counts no re-read.
   Each drawn panel and panel card catches up on its store too, whose missed changes no read brings back: its frame controller lists the panel's slice and tells the frame each key whose value differs from what the frame last read and each key it knew of that is gone (`FrameController.resyncStore`), so the panel re-reads only what moved.
 - **An older first mate.**
   A first mate older than major 16 that does not list `panels-in-every-window` refuses these requests from a view, as before, and the view shows no panel of the captain's.
@@ -746,10 +748,12 @@ A project's folder is typed as its path on that computer, since a folder picker 
 Their keyboard commands work there (`src/renderer/src/app/commandRefusals.ts`).
 The Name of a project of several repositories and a project's Tags box change the project there too; a first mate's computer without that change (`paired-project-edits.md`) is not sent them, and the press says to update Infinitary there.
 Secrets is that computer's Secrets, at the same bar as there: its list, Add secret, Replace, Forget, End access, waiting requests and Use history, with Forget's and Delete history's questions asked in this window only (`docs/secrets.md`, "From a window on another computer").
+Open Secrets and Move secrets from another tool in command search reach it here too.
 Backup and restore, Start over and a phone's Approves secret uses are off here, each with a line naming that computer, except Approves secret uses while that computer cannot confirm the person and this one can confirm with its own system confirmation (`docs/secrets.md`, "Setting up from a computer that controls it"), and so is Unlock unless that computer's store is GNOME Keyring, which this window unlocks or sets up with the keyring password typed here; Export history saves on this Mac.
 Copy value stays off unless this window is an enrolled Mac with Touch ID and its home supports signed copy.
 Remove on a saved decision and Stop approvals work in an enrolled Mac window after its own Touch ID or password (docs/secrets.md, "Signed removals").
-A first mate's computer without that change shows the Secrets tab with one line saying to update Infinitary there (`secretsNeedUpdateThere`).
+Secrets ends with that computer's Signed-in sites, as there (`docs/task-browser.md`, "Signed-in sites"); General does not list them.
+A first mate's computer without that change shows the Secrets tab with one line saying to update Infinitary there, then its Signed-in sites (`secretsNeedUpdateThere`).
 A first mate's card for an act Settings shows only on that computer (moving the first mate, keeping a copy, keeping one of two first mates) sends nothing from here: the card stays up and says to choose it on that computer (`fromHomeWords`).
 The first mate refuses the click from a paired window too, an older one included, with the same instruction, so its card stays up (`cardActions.ts`).
 A card for a page or a row of Secrets opens it in this window; a window or a first mate's computer without `secrets-from-a-view` keeps it to that computer as before.
@@ -776,7 +780,7 @@ A first mate too old to list the `card-drafts` change keeps none, and each windo
 
 A task's browser shows its page in any window, wherever the first mate lives: the window asks the other Mac to watch the task, and the other Mac sends its pictures over the connection to this Mac alone (`docs/task-browser.md`, "The view"; `docs/connection.md`, "Live pushes").
 `ViewBackend` watches once for every window here that shows the task, hands each picture to those windows, and asks for the room the last maximized window gave the page.
-A window that closes or loads another document stops watching, and the other Mac stops sending once the last one has.
+A window that closes, loads another document or whose page dies stops watching, and the other Mac stops sending once the last one has.
 A drop ends every watch there, so each welcome watches again, with that room.
 
 - **Taking it over.**

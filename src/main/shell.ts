@@ -364,16 +364,7 @@ export class Shell {
       ...(this.homeLinkBack ? { linkBack: this.homeLinkBack } : {}),
       ...(command ? { command } : {}),
       ...(beside ? { byCommand: true as const } : {}),
-      ...this.noNotchSaid(),
     };
-  }
-
-  /**
-   * The Appearance saves go to this computer's own first mate, whichever one
-   * is shown, so the Notch switch follows it (`ThisMac.noNotch`).
-   */
-  private noNotchSaid(): { noNotch?: true } {
-    return this.mode?.kind === "beside" && this.mode.beside.lacksNotch() ? { noNotch: true } : {};
   }
 
   /**
@@ -776,11 +767,9 @@ export class Shell {
    * the first mate this computer runs work for (docs/view.md, "Several first mates").
    */
   private keptMac(id: string, mac: ThisMac): ThisMac {
-    // Every route the shown first mate's reading takes carries the local Notch restriction.
-    const local = this.noNotchSaid();
-    if (id === PRIMARY || mac.role !== "view") return { ...mac, ...local };
+    if (id === PRIMARY || mac.role !== "view") return mac;
     const { workSetup: _workSetup, takeOver: _takeOver, ...rest } = mac;
-    return { ...rest, runsWork: false, ...local };
+    return { ...rest, runsWork: false };
   }
 
   /** The window's look: this computer's own first mate's, with the shown one's panels switch. */
@@ -901,6 +890,8 @@ export class Shell {
     // Each computer out of reach over this Mac's own SSH is tried at once.
     core?.services.sshConnections.resume();
     core?.services.resetFarewells.resume();
+    // Each shared card's owner connection opens again and reads what came in while asleep.
+    core?.services.cardLinkInput.resumed();
   }
 
   /** The Mac goes to sleep: no SSH connection is tried until it wakes. */
@@ -997,7 +988,7 @@ export class Shell {
       linkBack: () => this.linkBackHere(),
       restartWindows: this.options.restartWindows,
       changed: () => {
-        this.options.broadcast("inf:devices:this-mac", this.thisMac());
+        if (!this.showsAnother()) this.options.broadcast("inf:devices:this-mac", this.thisMac());
       },
       ...(this.options.localWindow ? { localWindow: this.options.localWindow } : {}),
       phoneActed: () => this.attendance?.phoneActed(),

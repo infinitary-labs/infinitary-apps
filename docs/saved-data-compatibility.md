@@ -261,6 +261,17 @@ Files written before it read the same.
 An older build reads such a file as unreadable, because it has no token: the row reads "signed in · checking", git gets no answer and fails at once, and the sign-in card asks for GitHub; nothing is rewritten or deleted, so the sign-in works again in a build that knows the way.
 The format revision therefore stays at 1.
 
+## A code-host sign-in kept in Secrets
+
+Where Secrets is offered, `forges/<host>/sign-in.json` holds no `token` or `refreshToken`: it names the sign-in's hidden Secrets entry (`secret`) beside its own `id`, the host's user number (`user`) and `renews` for one that renews; on a computer that runs work with a native store it holds the value sealed (`sealed`) instead (`docs/forge.md`, "Where a sign-in is kept").
+`forges/forgetting.json` lists entries a sign-out could not forget yet.
+A file written before holds its tokens and reads the same; at launch it moves once and loses its token fields, and a computer without a native store keeps writing files as before.
+An older build reads a moved file as unreadable, because it has no token: the row reads "signed in · checking", git gets no answer and fails at once, and the sign-in card asks for the host, as for GitHub CLI's way above; nothing is rewritten or deleted, so the sign-in works again in a build that knows the fields.
+A sign-in made again in that older build writes a whole file with its token, which the next newer launch moves into a new entry; the entry the earlier file named stays hidden in Secrets until Reset Infinitary.
+An older build ignores `forgetting.json`.
+The vault record carries nothing new, so an older build opens it and lists it as a kept sign-in.
+The format revision therefore stays at 1.
+
 ## MCP server keys in Secrets
 
 Where Secrets is offered, an MCP server's line in `integrations/mcp.json` names each key as `NAME={secret:REF}` instead of its value, and at launch a line saved before moves its values into Secrets once (`docs/integrations.md`, "MCP servers").
@@ -281,6 +292,14 @@ A sign-in made with an own client carries two optional fields in `integrations/g
 A sign-in made with the run's own client carries neither, as before, so an older build reads and renews it unchanged.
 An older build reads a sign-in holding either field as unreadable, because its schema is strict, and shows Google as not signed in; nothing is rewritten, and a build that knows the fields reads it again.
 Such a sign-in could not renew in an older build anyway, since only this build adds the client's secret.
+No database migration or saved-data format revision is needed.
+
+## Several Google accounts
+
+The first Google account keeps `integrations/google.json` and `integrations/google-client.json` where one account always kept them, so an older build reads and renews it unchanged (`docs/integrations.md`, "Several Google accounts").
+Each further account keeps the same two files in a folder of its own, `integrations/google-accounts/<slot>/`, which an older build never reads, so it shows the first account alone; its Secrets entries stay, and a newer build shows every account again.
+Removing the first account in a newer build while another stays leaves the root files absent, so an older build shows Google as not signed in.
+Rules, approvals and message cursors name the account's connection id, `google` or `google-<slot>`; an older build runs the ones naming `google`, and a rule naming another account waits there as for a removed integration (`docs/automation.md`).
 No database migration or saved-data format revision is needed.
 
 ## The reporting connection
@@ -501,9 +520,11 @@ Each phone keeps its own choice in its own preferences under `phone-crew-groupin
 ## What crew labels show
 
 What crew labels show (`docs/crew-orbits.md`, "Crew labels") is the `crew-labels` settings row, written only while it is Task key or Short title; Model and Off stay the look's `showCrewModelNames`, true or false, which every older build reads.
-So a profile with nothing chosen needs no migration and reads Model, one whose switch was off reads Off, and an older build ignores the row and shows model names for a key or short title.
+A look with no row means Model, as it always has, so an older build or view reads every saved look as before; one whose switch was off reads Off, and a build from before the choice ignores the row and shows model names for a key or short title.
+Short title is the default: a look on Model, with nothing chosen or Model chosen, which an older build saves alike, moves to Short title once, under the `crew-labels-short-v1` settings flag (`SettingsStore.getAppearance`).
+The move writes the row, so an older build with the choice shows Short title too and keeps the row when it saves; the flag is written whether or not anything moved, so a Model chosen afterwards, by this build or an older one, stays.
 `showCrewModelNames` false is Off whatever the row says (`crewLabelsOf`), so an older build that turns the switch off is obeyed, and the next save removes the row.
-A computer showing another's first mate keeps the same choice beside its own look in `crew-labels.json` (`docs/view.md`), since an older version reads `appearance.json` strictly.
+A computer showing another's first mate keeps the same choice beside its own look in `crew-labels.json` (`docs/view.md`), since an older version reads `appearance.json` strictly, and moves it once under `crew-labels-short.json` beside it (`JoinedHome.look`): a look this version saves writes that marker when it is missing, first for a Model look, whose save fails when it cannot, and a move it cannot save still answers Short title and tries again at the next read, as the 40% wash move does.
 The appearance it hands a view carries `crewLabels` only for a view whose hello lists the `crew-labels` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
 ## The card list view
@@ -515,14 +536,6 @@ The appearance it hands a view carries `cardView` only for a view whose hello li
 
 Showing the views side by side on wide windows (`docs/renderer.md`, "Side-by-side views") is the `side-by-side-views` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows one view.
 The appearance it hands a view carries `sideBySideViews` only for a view whose hello lists the `side-by-side-views` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
-
-## Notch on Mac
-
-The `waiting-indicator` settings row keeps the switch and the chosen width together, even when the indicator is off.
-Without a saved choice, the indicator is off at 100% width.
-A viewing Mac starts with its own indicator off, not the other computer's choice, and keeps it in `waiting-indicator.json` beside `appearance.json`.
-Older versions can still read the strict appearance row and file.
-A view receives `waitingIndicator` only when its hello lists `waiting-indicator` (`unreadLook`).
 
 ## Sizes below 100%
 
@@ -691,6 +704,7 @@ Migration 99 moves each task's delivery facts out of the delivery column into a 
 Each value moves exactly as saved, a `null` and a field this build does not know included, and the delivery column keeps the closed policy snapshot and an older result copy.
 A kept merge approval keeps its approved version, its repairs and an attempt whose answer never came, so the boot reads that pull request back and never sends the merge again.
 A newly unbound write keeps an optional `unbound` fact on that same attempt: after restart, an open read cannot permit a resend.
+A merge the host took and could not confirm keeps an optional `unconfirmed` fact there the same way.
 Older attempts without that fact keep their existing reconciliation behavior.
 The migration makes no consent: a permission is only one the profile already held, and nothing is sent, granted or resumed by the move.
 An unreadable delivery or settle stays where it was saved, read as before.
@@ -722,6 +736,9 @@ A version's date is the earliest time a saved fact gives it; a version no fact d
 A task closed before this release gets no change and is read as before.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 A record export carries the task's delivery facts as before and no change row, and an import projects the change from them again.
+Since INF-15132 a merged pull request keeps a change of its own once the task's branch names its next one; no migration makes it for a task whose own change already followed its next pull request, because the earlier receipt was written over and nothing saved tells it apart.
+Such a change keeps its receipt as saved: the next pull request reads merged at the earlier commit on the Info tab until it merges itself, the earlier one has no line of its own, and the commit still counts for project files; a close reads the delivery facts, which no longer take the earlier approval as the next pull request's merge.
+An older build reads the profile and lists the kept change among the task's others in id order.
 
 ## The review's edge
 
@@ -900,6 +917,14 @@ Its Activity lines name the holds it passes as a list fill (`docs/i18n.md`, "Sav
 A task's kept `ForgeWriteAsk` may carry `yes`, the captain's yes it was sent on with no card (`docs/forge.md`, "A write that asks"); it rides the existing delivery JSON and adds no migration.
 Such an ask is saved already taken, so an older build ignores the field and never sends it again, the same as an ask a click took.
 
+## The account on a kept integration ask
+
+An integration ask among a task's `writeAsks` may carry an optional `account`, who its connection was signed in as when it was asked, kept only while another connection reached the same service (`docs/integrations.md`, "Several accounts"); it rides the existing JSON and adds no migration.
+An older build ignores it and draws the card without the account line, and an ask kept before it has none.
+
+Each panel manifest entry's tie to its connection lives in its own file, `panel-pins.json`, in the integrations folder: `saved`, whether the panels saved before it are tied yet, and `pins`, panel key, then the entry's name in its compared form, to the connection's reference (`docs/integrations.md`, "Several accounts").
+A home without it, or with `saved` false, ties every entry of the panels loaded at that start to the connection each name reached before, then sets `saved`, so it needs no migration; an unreadable file reads as tied with no pins and its entries are looked up again like new ones, and an older build never reads it and finds the connection by name as before.
+
 ## Google's question about a call
 
 An integration ask among a task's `writeAsks` may carry an optional `confirm`: a place's own question about that call, its choices and the state that answers it (`docs/integrations.md`, "Google"); it rides the existing JSON and adds no migration.
@@ -928,6 +953,25 @@ A task's `integrationAllowances` may also carry an optional `reason`, the crewma
 Its `card` names the approval card the person clicked, which several rows of a grouped or asked-ahead card share, and an optional `ask` names the row; an allowance kept before names the row in `card` alone, and an older build ignores `ask`.
 A task's delivery facts may carry `integrationDeclines`, one connection and action per entry the person turned down a crewmate's ask of, and a refused write ask's outcome may carry `declined`; a decision model never screens a declined connection and action on that task, a close drops the list, and an older build ignores both.
 An ask kept before `always` keeps the whole action's Always allow its card showed; an older build ignores the field, so its card for a removal kept by this build offers Always allow for the whole action, as every card there does.
+A task's close keeps its `integrationAllowances` on the record, so a task that takes over or retries its work reads them (`docs/integrations.md`, "The rules"); this build never lets the closed task's own calls run inside them, and an older build, which dropped them at the close, reads a list that is no longer empty only on a closed task, whose calls it already refuses.
+An integration ask kept for a `github_write` may carry `standing`, words its one-row card offers to keep as a project direction (`docs/forge.md`, "A write that asks"); an older build ignores the field and draws the card without Yes, and make it standing.
+An integration ask kept under Ask first carries an optional `once`, so its card offers Only this time and Not now alone and its click takes no lasting choice (`docs/integrations.md`, "The crew's mode"); it rides the existing `writeAsks` JSON, and an older build, back from a downgrade, ignores it and draws the card with every choice.
+
+## Group rules
+
+A connection's standing group rules live in their own file, `group-rules.json`, beside `action-approvals.json` in the integrations folder (`docs/integrations.md`, "Group rules"), so the older strict files keep their shape and no migration runs.
+Each connection reads on its own: one entry that does not fit loses only that connection's group rules, and an unreadable file reads as none, so a tool a server adds later asks.
+An older build never reads the file: there a tool a server adds asks, and every action a press set keeps the grant the press wrote in `action-approvals.json`, which reads the same on either build.
+An MCP tool its server marks destructive is named in `integrations/mcp-destructive.json`, 0600 beside `mcp.json`, which is there only while some server marks one; `mcp.json` keeps the shape it had, so an older build reads it whole.
+The mark joins what an action's Always allow is bound to, as the read-only mark is, so a tool's grant ends when its server marks it destructive or drops the mark; the first listing on this build marks such tools, so each one allowed before asks once again.
+A damaged or missing mark file marks no tool until the server's next listing, which marks them again, so such a tool's Always allow is forgotten and it asks once.
+
+## A connection's Use on
+
+A connection's Use on lives in its own file, `integrations/use-on.json` (0600), keyed by connection id beside `settings.json`, which older builds read strictly, so no other file changes shape and no migration runs (`docs/integrations.md`, "Use on").
+A connection it does not name is on All projects, so every connection saved before the setting keeps serving every project.
+An older build never reads the file: after a downgrade, a limited connection serves every project there, its rules and yeses included, until this build is back and reads the file again.
+This build reads a file that is there but cannot be parsed as serving no work on any connection that takes Use on, never as All projects, and the first save writes it afresh with every other such connection marked `unread`.
 
 ## Read a resource's fixed description
 
@@ -1136,6 +1180,13 @@ A migration adds a nullable `repos.review_gate_json`: whether the project's merg
 Every project saved before it keeps null, which opens the crew's pull requests ready, as before.
 `RepoRegistry` is the column's only writer: `configure` for the person's switch, which keeps an off as off, and `recordReviewGate`, which writes only while the column is null.
 A task's delivery may carry `reviewDraft`, the crew's draft pull request and the one time an approved merge marked it ready; an older build ignores it and reads that pull request as any draft, so its merge waits on `draft`.
+A task's `ownPublishedPull` identifies its own published request, branch and commit.
+Its `draftHandoff` records the draft round and whether a send was attempted or confirmed.
+An attempt holds its request across pushes; optional `earlierSends` keeps the request identities and rounds of sent drafts when a later draft replaces the record.
+A completion offer's `sendRound` permits only that send; its `afterDraft` binds a later merge offer and approval to the round that ended.
+The `sendDraft` card action carries the round, not a merge effect.
+These fields are optional: older records need no migration.
+An older build ignores the fields, cannot perform the send-only action, and does not enforce the newer build’s separate-decision hold once the request is ready.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 No published view reads the column; undoing it drops the column and removes the migration's history row.
 
@@ -1196,6 +1247,11 @@ No published view reads the column; undoing it drops the column and removes the 
 A merge question's answer row in `decisions.facts_json` may carry an optional `card`, the merge card's title and words it was asked with, and `digest`, a short hash of each fact it read: the person's words, the task's rigor, the review, the project's other merge facts and each applicable direction's words beside its id and revision (`mergeReceiptSchema`, `docs/decision-models.md`, "merge").
 Both are optional keys in JSON the column already holds, so no migration adds them, and an answer saved before them asks again with nothing to compare: an approval the app took under a direction on such an answer ends when its facts change, in words saying its directions could not be read again (`MergeDirections.recheck`).
 An older build's receipt schema strips both on read and reads the row as before; the hash over all the facts that decides whether an answer is current is unchanged, so neither build asks again for an answer the other recorded at the same facts.
+The `card` may also carry `risk`, the risk radar the crewmate declared on that card, so a question asked again at the same version reads the same reading (INF-11293); an older build strips it, and a reading in a shape this build cannot read drops alone, leaving the rest of the row readable.
+An answer recorded before the question read the radar names the earlier question version, `merge1`, so it is never reused; the current version names the merge question's and the reading question's versions, such as `merge3+reading4`, the merge question's served-bytes hash beside the first, so a change to either asks again.
+A direction's kept risk radar reading is a `decisions` row of the new kind `merge-reading`: `wake` holds the direction's id, `rule` a hash of its words and the reading question's version, and `verdict` the reading (`MergeReadings`, `docs/decision-models.md`, "merge").
+It uses columns the table already has, so no migration adds it; an older build never reads that kind, and its own merge offers ask the reading question as before.
+A question's optional `reasoned` field, which lets the model reason before its option, is served only by this build and never saved.
 The format revision stays at 1.
 
 ## How a folder's fetch failed
@@ -1212,3 +1268,37 @@ Such a refusal's cause is `unreadable`, a value every build knows, so an older b
 Both live in JSON the records already hold, so no migration adds it, and a refusal recorded before it has none.
 An older build's shape schema strips `status` on read and reads the repair as before; a later refusal it records writes the facts without it.
 The format revision stays at 1.
+
+## Card links
+
+A migration adds two tables to `firstmate.db` (`addCardLinks`, `src/core/cardLinks/cardLinkStore.ts`): `card_links`, one row per open link with its id, its card, the owner key and link key the share service and page need, the title and choices it was shared with, a digest of the card's version, its days and whether it was decided; and `card_link_fingerprint`, one row holding the first mate's fingerprint and when its first link was made (`docs/card-links.md`).
+`CardLinkStore` is the tables' only writer; a row past its days is deleted when the links are next read.
+The record is copied whole to the captain's standby computers, so a link's keys travel only to their own computers.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+No published view reads the tables; undoing the migration drops both and removes its history row.
+
+A second migration adds three tables for what came in from a link (`addCardLinkInput`, `src/core/cardLinks/cardLinkInputStore.ts`; docs/card-links.md, "What came in from the link"): `card_link_shared`, one row per link with its card, the copy's version, the card's text and the questions it offered votes on; `card_link_votes`, one row per browser and question with the option's digest; and `card_link_notes`, one row per opened note with its writer's guest number, the reply it answers, its words, its unchecked name, its place on the card and the version it was written on.
+`CardLinkInputStore` is the tables' only writer; rows outlive their link and go with their card when Purge task data removes it.
+The tables hold strangers' words: no published view, prompt, search or report reads them.
+An older build refuses the profile for the same reason; undoing the migration drops the three tables and removes its history row.
+
+## A failed Secrets run's reason
+
+A Secrets journal line that ends a use (`completed` or `ended`, `<userData>/secrets/history.jsonl`) may carry an optional `failure`, why the run failed from a closed list (`docs/secrets.md`, "Why a run failed"), and the history item read from it carries the same field.
+It is a new key in lines the journal already writes, so no migration adds it, and a line saved before it reads as a use with no reason.
+An older build reads past the key, since it reads journal lines by the fields it knows, and shows the use as before.
+A recovery archive or recovered history holding such an item is refused by an older build's strict history schema, as one holding `forProgram` is ("MCP server keys in Secrets"); the files stay as they are, and a build that knows the field reads them again.
+On a computer that runs work, a task's kept receipts (`secret-receipts.json`) may carry `failure` too; an older build's strict receipt schema skips such a receipt, so its `status` reads it from the home, or not at all once the home no longer knows it.
+
+## What a steer still has to copy
+
+A crewmate lane row of kind `attachments-kept` may carry an optional `crossing`: the steer's kept pictures past those that ride and its kept attached files, each as its saved reference, until their copies reach the task's hand-over folder (`docs/inbox.md`, "A lane behind a hand-over of files").
+It lives in the row's existing `payload` JSON, so no migration adds it, and a row saved before it carries none and reads as before, saying its pictures did not arrive.
+Naming the copies removes it (`withHandedNamed`); a launch that finds it still there holds the lane and makes the copies again (`CrewSteer.resumeCrossing`).
+An older build reads past the key, since it reads a row's facts by the fields it knows, and keeps it when it names the copies; a later launch of this build then copies them once more and names them again, which changes nothing the crewmate reads.
+The format revision stays at 1.
+
+A captain's reply on such a row (`thread-reply`) may carry an optional `filesCrossing` the same way: its files' kept copies and the block that names them, until its `files` fact names them (`CrewSteer.steerReplyWithFiles`).
+It lives in the same `payload` JSON, so no migration adds it, and a reply saved before it carries none and reads as before, saying its files did not arrive.
+Naming the files removes it (`reviseFiles`); a launch that finds it still there holds the lane and copies them again (`CrewSteer.resumeCrossing`).
+An older build reads past the key and keeps it when it names the files; a later launch of this build then copies them once more and names them again, which changes nothing the crewmate reads.

@@ -5,9 +5,9 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "4d08e39a17869528"
+    "0ca1876c8d30af0c"
   "#appearance":
-    "1e8d4a930b64aee6"
+    "639faa02c09bcb75"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -101,9 +101,6 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 En una computadora que administra tu organización, General también muestra **Establecido por tu organización**: lo que su directiva desactiva y de dónde viene cada ajuste.
 Nada ahí se puede cambiar en la app; consulta [Administrar Infinitary en tu organización](/es/manage-in-your-organization/).
 
-En una computadora que controla a tu primer oficial desde otro lugar, General también enumera **Inicios de sesión en sitios web**: los sitios en los que iniciaste sesión en el [navegador de una tarea](/es/the-crews-browser/#signed-in-sites) ahí.
-En la computadora donde vive tu primer oficial, están en **Sitios con sesión iniciada**, en **Secretos**.
-
 Puedes quitar un panel propio o añadido desde la lista sin volver a activar los paneles, incluso en modo seguro.
 Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Ajustes → General**. Elige **Quitar** junto al panel y confirma.
 
@@ -114,16 +111,13 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   Aun así puedes cambiar el tamaño de cada tarjeta.
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.
 - **Mostrar las vistas lado a lado en ventanas anchas** está activado de forma predeterminada y muestra la lista de tarjetas, la tarjeta y la conversación como columnas en una ventana ancha.
-- **Etiquetas de la tripulación** elige qué muestra la etiqueta de cada tripulante en la animación de la tripulación: **Modelo**, la opción predeterminada, **Clave de tarea**, **Título corto**, unas pocas palabras que nombran su tarea, o **Desactivado**.
+- **Etiquetas de la tripulación** elige qué muestra la etiqueta de cada tripulante en la animación de la tripulación: **Modelo**, **Clave de tarea**, **Título corto** (la opción predeterminada), unas pocas palabras que nombran su tarea, o **Desactivado**.
   Las etiquetas se muestran mientras una órbita tiene 12 tripulantes o menos, y al señalar a un tripulante se sigue abriendo su resumen.
 - **Agrupar la animación de la tripulación** sienta a la tripulación en su animación **Por computadora**, la opción predeterminada, **Por proyecto**, los tripulantes de cada proyecto juntos sea cual sea la computadora que los ejecuta, o **Sin agrupar**, todos los tripulantes alrededor de tu primer oficial.
   Se ajusta solo en esta computadora, así que tus otras computadoras y teléfonos conservan su propia elección.
   Aparece cuando tienes dos proyectos o más o una segunda computadora que ejecuta trabajo, y también puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
 - **Velo de la ventana**, en una Mac, define cuánto del color del tema cubre el fondo difuminado.
   40 % es el valor predeterminado, que mantiene el texto legible sobre un escritorio claro.
-- En una Mac, **Notch** muestra por separado cuántas decisiones y notas hay en la parte superior de cada pantalla cuando otra app está en primer plano.
-  Ajusta el **Ancho de Notch** entre el 90 y el 160 %.
-  Al activar el indicador o cambiar su ancho, ambas cifras aparecen unos segundos, aunque sean cero.
 - **Tema** es **Oscuro**, **Claro** o uno de trece temas con el nombre que les dio su autor, como **Dracula**, **Catppuccin Mocha** o **Rosé Pine Dawn**.
   Tu elección cambia al instante los colores de la ventana, sus tarjetas y sus paneles, y las flechas del teclado pasan de una opción a otra.
   Para tener un tema propio, descríbeselo a tu primer oficial, por ejemplo «una terminal verde antigua»: lo guarda en **Tuyos** y lo aplica al instante, e Infinitary mantiene cada color fácil de leer.

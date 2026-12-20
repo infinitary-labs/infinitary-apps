@@ -107,7 +107,7 @@ A step on a plan, merge or first mate card can name the same `moment` tag and `m
 Setting it ends a Not now, so the card comes back once the wait clears.
 The tag watcher reads it with every other tag-moment task (`TagWaits.look`), and the card goes up once every task it waits on closed and one matching tag holds their merged work (`stepWaits`, `src/core/tasks/stepWaits.ts`), as the same rule starts tag-moment work.
 The card then opens with the tag it found, and the step keeps that tag when its card goes up (`keptStepTag`), with the expression and merges it answered for, so a restart before the watcher's next look keeps the card up.
-A wait that was dropped, or waits that all closed with nothing merged, can never be in a tag (`TaskGraph.untaggedWaits`), so the card comes back at once with a line naming each such wait, and the captain decides, where such work's start waits for the first mate; a step with no tag wait keeps the rule above, where a dropped prerequisite never clears.
+A wait that was dropped, waits that all closed with nothing merged, or waits whose merges are in more than one project, since a tag belongs to one, can never be in a tag (`TaskGraph.untaggedWaits`), so the card comes back at once with a line naming each such wait, or each wait merged apart from the project holding the most merges, and the captain decides, where such work's start waits for the first mate; a step with no tag wait keeps the rule above, where a dropped prerequisite never clears.
 
 The event wait is a plan part's (`docs/task-graph.md`, "A part that waits for an outside event"): a plan card's step declares `waits_for` as a part does, and `start_plan` checks it can be watched, files the step and then watches for it (`HoldRules.watchPlanned`); on a step already filed, `update_task` `hold` with `on_event` and no `until` does the same, and the plan card's strip draws the event among the step's waits (`planPartsStrip`), and on a plan of steps alone, which has no strip, its steps list names it in the same words (`planCardBody`).
 The step's gate waits with no time and the event's words while its card is held, and the event's rule lifts it back to the step's own captain gate (`gateAfterEventWait`), as `hold` null does; the sweep then shows the card once its links clear too.
@@ -163,7 +163,8 @@ A correction of a step's words never changes its `terminal`, and two filings of 
 ### The card
 
 The step's card shows the command whole, in mono, with Copy, then where to press Run in Terminal by the computers' names, and the folder and version when it names them (`requiredActionCard`).
-Copy selects the command's own text and copies the selection, since a card's frame has no clipboard permission of its own.
+The command sits in a block marked `data-inf-copy`, so its Copy is the card frame's own (docs/card-authoring.md, "Text to take out"); the card carries no script of its own.
+A window or phone app from before that Copy shows the command with no Copy, where selecting it by hand still copies it.
 Every step with a command has one completion button, I ran it myself, in every window and on the phones, so a step someone ran by hand, or from a window where Run in Terminal does not show, finishes there (INF-14990).
 For completion `terminal` the card says the step completes when the command exits with status 0 or when the captain chooses I ran it myself, and Run in Terminal stays its default; for manual completion I ran it myself takes the place of the step's own label and is the default, unless the step names a site, whose crew's browser button is.
 
@@ -174,7 +175,7 @@ Run in Terminal shows only in a window in front of a computer the step names (`t
 | Infinitary's window on a named computer, or a view on the first mate's Mac when `this-mac` is named | Run in Terminal, I ran it myself, the command and Copy | The terminal opens where the captain sits. |
 | A window on another computer | The command, Copy, I ran it myself, and the computers where Run in Terminal opens it | A terminal opened elsewhere would wait where nobody sees it. |
 | A phone | The command, Copy, I ran it myself, and where to press | A phone runs no terminal step. |
-| A window from an Infinitary before this change | The command, Copy and I ran it myself, with no Run in Terminal | It cannot read the step's `terminal` (`src/shared/contract-changes/terminal-step.md`). |
+| A window from an Infinitary before this change | The command and I ran it myself, with no Run in Terminal, and with Copy only from a version that draws a marked block's Copy | It cannot read the step's `terminal` (`src/shared/contract-changes/terminal-step.md`). |
 | A named computer with no display of the person's own, or no terminal the app can find | Copy and I ran it myself, after a host line says no terminal opened | Nothing can show the command there. |
 
 The press is checked again before the card closes (`TerminalSteps.check`): the step must be the generation the card shows, the window must stand in front of one of its computers (`askedInFrontOf`, the same check the file change service's restart uses), and a computer that runs work must list the change; otherwise the card stays up and says where to press, or to update that computer.

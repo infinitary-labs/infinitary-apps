@@ -419,6 +419,22 @@
       <string>%1$ld warten auf %2$@</string>
     </dict>
   </dict>
+  <key>batchesPanelStateMergeFailing</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Überprüfungen bestanden; wird seit %3$@ zusammengeführt. Das Zusammenführen ist dort, wo das Projekt liegt, einmal fehlgeschlagen; die App versucht es weiter (%2$@)</string>
+      <key>other</key>
+      <string>Überprüfungen bestanden; wird seit %3$@ zusammengeführt. Das Zusammenführen ist dort, wo das Projekt liegt, %1$ld-mal fehlgeschlagen; die App versucht es weiter (%2$@)</string>
+    </dict>
+  </dict>
   <key>batchesPanelStopSays</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -835,6 +851,54 @@
       <string>%1$ld andere Teile aufgegeben</string>
     </dict>
   </dict>
+  <key>cardLinkNoteCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Notiz</string>
+      <key>other</key>
+      <string>%1$ld Notizen</string>
+    </dict>
+  </dict>
+  <key>cardLinkVoteCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Stimme</string>
+      <key>other</key>
+      <string>%1$ld Stimmen</string>
+    </dict>
+  </dict>
+  <key>cardLinkVotesFromLink</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Stimme über den Link</string>
+      <key>other</key>
+      <string>%1$ld Stimmen über den Link</string>
+    </dict>
+  </dict>
   <key>cardNoteQueued</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1009,6 +1073,38 @@
       <string>%1$@ hat einen gespeicherten Reset, mit dem du sein Kontingent jetzt wieder auffüllen kannst.</string>
       <key>other</key>
       <string>%1$@ hat %2$ld gespeicherte Resets, mit denen du sein Kontingent jetzt wieder auffüllen kannst.</string>
+    </dict>
+  </dict>
+  <key>cardShareDayCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Tag</string>
+      <key>other</key>
+      <string>%1$ld Tage</string>
+    </dict>
+  </dict>
+  <key>cardShareDetailCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld-mal</string>
+      <key>other</key>
+      <string>%1$ld-mal</string>
     </dict>
   </dict>
   <key>cardSkipStripExempt</key>
@@ -1425,6 +1521,22 @@
       <string>%2$@ ist eingeschaltet.</string>
       <key>other</key>
       <string>%2$@ sind eingeschaltet.</string>
+    </dict>
+  </dict>
+  <key>keptOpenWorkParts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>ihr Teil %2$@ ist noch offen</string>
+      <key>other</key>
+      <string>ihre Teile %2$@ sind noch offen</string>
     </dict>
   </dict>
   <key>knowledgePanelAllDirections</key>
@@ -2579,6 +2691,38 @@
       <string>%1$ld offene Aufgaben kommen zu %2$@, ihre Kürzel bleiben:</string>
     </dict>
   </dict>
+  <key>projectsMovePanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Panel aus den Dateien der verschobenen Repositorys kommt ausgeschaltet zu %2$@; füge es dort erneut hinzu, um es anzuzeigen.</string>
+      <key>other</key>
+      <string>%1$ld Panels aus den Dateien der verschobenen Repositorys kommen ausgeschaltet zu %2$@; füge jedes dort erneut hinzu, um es anzuzeigen.</string>
+    </dict>
+  </dict>
+  <key>projectsMoveRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Leitfaden aus den Dateien der verschobenen Repositorys kommt ausgeschaltet zu %2$@; füge ihn dort erneut hinzu, um ihn zu nutzen.</string>
+      <key>other</key>
+      <string>%1$ld Leitfäden aus den Dateien der verschobenen Repositorys kommen ausgeschaltet zu %2$@; füge jeden dort erneut hinzu, um ihn zu nutzen.</string>
+    </dict>
+  </dict>
   <key>projectsPickerCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2609,6 +2753,38 @@
       <string>%1$ld Projekt hinzufügen?</string>
       <key>other</key>
       <string>%1$ld Projekte hinzufügen?</string>
+    </dict>
+  </dict>
+  <key>projectsSetupPanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Seine Dateien bringen %1$ld Panel mit, das ausgeschaltet ankommt; unter Einstellungen, Panels schaltest du es ein.</string>
+      <key>other</key>
+      <string>Seine Dateien bringen %1$ld Panels mit, die ausgeschaltet ankommen; unter Einstellungen, Panels schaltest du jedes ein.</string>
+    </dict>
+  </dict>
+  <key>projectsSetupRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Seine Dateien bringen %1$ld Leitfaden mit, der ausgeschaltet ankommt; unter Einstellungen, Leitfäden schaltest du ihn ein.</string>
+      <key>other</key>
+      <string>Seine Dateien bringen %1$ld Leitfäden mit, die ausgeschaltet ankommen; unter Einstellungen, Leitfäden schaltest du jeden ein.</string>
     </dict>
   </dict>
   <key>projectsTagCount</key>
@@ -3395,6 +3571,22 @@
       <string>%2$@ löscht jetzt die behaltenen Dateien von %1$ld Aufgaben, endgültig.</string>
     </dict>
   </dict>
+  <key>settingsGeneralResetOpenLinks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Link zu einer geteilten Karte wird zuerst beendet.</string>
+      <key>other</key>
+      <string>%1$ld Links zu geteilten Karten werden zuerst beendet.</string>
+    </dict>
+  </dict>
   <key>settingsGeneralResetOpenTasks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3521,6 +3713,38 @@
       <string>%1$ld Aktion</string>
       <key>other</key>
       <string>%1$ld Aktionen</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsDirectionYesCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Vorgabe</string>
+      <key>other</key>
+      <string>%1$ld Vorgaben</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsGroupDestructive</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld zerstörende behält ihre eigene Regel</string>
+      <key>other</key>
+      <string>%1$ld zerstörende behalten ihre eigene Regel</string>
     </dict>
   </dict>
   <key>settingsIntegrationsHomeLine</key>

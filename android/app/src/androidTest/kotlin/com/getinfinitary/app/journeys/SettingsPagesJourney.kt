@@ -391,6 +391,25 @@ class SettingsPagesJourney : TalkJourney() {
             requireSoon("The first runbook never turned on", 20_000) { device.findObject(first)?.isChecked == true }
             keeps("runbooks.sequences", "true")
         }
+        projectRunbooks()
+    }
+
+    /**
+     * INF-14675's approved plan, part 1, done-when 7: From your projects lists the runbooks the website's own files
+     * bring, one only offered, off, and one whose change waits for Apply.
+     */
+    private fun projectRunbooks() {
+        val release = "release@phone-website"
+        val apply = By.res("runbook-apply-$release")
+        requireThat(!settingsReveal(By.res("runbook-review@phone-website"), "the offered runbook").isChecked, "The offered runbook is off")
+        requireThat(settingsReveal(By.res("runbook-$release"), "the added runbook").isChecked, "The added runbook is on")
+        requireWordsIn(By.res("runbook-from-$release"), "From Website at", whole = false)
+        appearances("settings-runbooks-projects", apply, "the waiting change")
+        keeps("runbookChanges.release", "waiting")
+        pressWhenOn(apply)
+        requireSoon("The waiting change never applied", 20_000) { device.findObject(apply) == null }
+        keeps("runbookChanges.release", "none")
+        settingsToTop()
     }
 
     /**
@@ -626,12 +645,15 @@ class SettingsPagesJourney : TalkJourney() {
     // The list has no Back, so pressing Back while one shows never goes past the list.
     private fun backToList() {
         settingsToTop()
+        // Back to Settings is pressed through its node, never at its place on the screen: on a busy emulator the screen's
+        // reading still held Back a second after a press had taken the sheet to the list, and a second tap there landed
+        // on the list and closed the sheet. A node the list no longer holds takes no press, and a second press that does
+        // land leaves the list where it is. The node is reached too when a focused field, such as a project's cost
+        // amount, scrolls the page back down to itself after a scroll to the top.
         repeat(3) {
-            // Back to Settings is pressed where it shows, or else through its node: a focused field, such as a project's
-            // cost amount, scrolls the page back down to itself after a scroll to the top.
-            val shown = runCatching { device.findObject(By.res("settings-back"))?.click() != null }.getOrDefault(false)
-            if (!shown) sheetPart("settings-back")?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-            device.waitForIdle()
+            val back = sheetPart("settings-back") ?: return@repeat
+            back.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            waitForGone(By.res("settings-back"), 5_000)
         }
         settingsReveal(By.res("settings-computer"), "the Settings list")
     }

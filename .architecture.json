@@ -221,7 +221,7 @@
     {
       "from": "main",
       "to": "the system",
-      "why": "keeps secrets, notifies and starts at login"
+      "why": "keeps secrets, notifies, starts at login and keeps a working computer from idle sleep"
     },
     {
       "from": "main",
@@ -276,7 +276,7 @@
     {
       "from": "core",
       "to": "GitHub, GitLab and Bitbucket",
-      "why": "opens changes, reads checks, merges and files /feedback reports"
+      "why": "opens changes, reads checks, merges, passes git with the sign-in added and files /feedback reports"
     },
     {
       "from": "core",
@@ -336,7 +336,7 @@
     {
       "from": "ios",
       "to": "core",
-      "why": "reads a paired Mac over the connection, and asks a computer that keeps a copy to take over"
+      "why": "reads a paired Mac over the connection, calls its first mate, and asks a computer that keeps a copy to take over"
     },
     {
       "from": "ios",
@@ -407,6 +407,11 @@
       "from": "share page",
       "to": "share service",
       "why": "reads the sealed card, live votes and notes, reports"
+    },
+    {
+      "from": "core",
+      "to": "share service",
+      "why": "sends a card the person shares as a link, sealed, reads its votes and notes as the owner, and ends its link"
     }
   ]
 }

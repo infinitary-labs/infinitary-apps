@@ -93,9 +93,7 @@ export class ViewLook implements PreferenceSource {
   /** Starts from the other Mac's look, once, with this Mac's keys on a new profile's preset. */
   seed(from: OwnLook): void {
     if (this.look) return;
-    // A new viewing Mac has not opted into putting counts over its other apps.
-    const { waitingIndicator: _indicator, ...appearance } = from.appearance;
-    this.save({ ...from, appearance, keyboard: from.keyboard ?? presetKeymap(NEW_PROFILE_PRESET) });
+    this.save({ ...from, keyboard: from.keyboard ?? presetKeymap(NEW_PROFILE_PRESET) });
   }
 
   get(): ShellPreferences {

@@ -675,15 +675,43 @@ export type HostTaskBrowser = {
   kept?: HostKeptProfiles;
 };
 
-/** Private native file choices. Contents and paths never cross renderer or task channels. */
+/** The archive's and the key's files, as a recovery's pickers chose them. */
+export type RecoveryPaths = { archive: string; key: string };
+
+/**
+ * Why no picker opened: `no-window` when no window of the app's is open on
+ * this computer to show one over, `old-window` when the window beside a
+ * first mate a command started is from before it could show them
+ * (`window-secret-recovery.md`).
+ */
+export type RecoveryNoPicker = "no-window" | "old-window";
+
+type RecoveryWriter = (
+  files: import("./secrets/recoveryArchive").RecoveryFiles,
+) => Promise<import("./secrets/protected").RecoverySave>;
+
+/**
+ * Private native file choices. Contents never cross renderer, task or general
+ * IPC channels; paths cross only from the window beside a first mate a
+ * command started, on its own connection (docs/secrets.md, "Recovery boundary").
+ * `undefined` is the person closing a picker.
+ */
 export type HostSecretsRecovery = {
-  chooseSave: () => Promise<
-    | ((
-        files: import("./secrets/recoveryArchive").RecoveryFiles,
-      ) => Promise<import("./secrets/protected").RecoverySave>)
-    | undefined
+  chooseSave: () => Promise<RecoveryWriter | RecoveryNoPicker | undefined>;
+  chooseRestore: () => Promise<
+    import("./secrets/recoveryArchive").RecoveryFiles | RecoveryNoPicker | undefined
   >;
-  chooseRestore: () => Promise<import("./secrets/recoveryArchive").RecoveryFiles | undefined>;
+  /**
+   * The same private file owner, for paths another program's pickers chose:
+   * a first mate a command started has no window, so the window beside it
+   * chooses and this program writes and reads (docs/run.md, "What only a
+   * window can do"). Absent where the host keeps no such owner.
+   */
+  atPaths?: {
+    save: (paths: RecoveryPaths) => RecoveryWriter;
+    /** Rejects when the chosen files cannot be read as a recovery pair. */
+    read: (paths: RecoveryPaths) => Promise<import("./secrets/recoveryArchive").RecoveryFiles>;
+  };
 };
 
 /** A process of the app's own that ended, as the host reports it. */
@@ -883,6 +911,11 @@ export type HostCapabilities = {
   /** Read-only placement scoring and bounded task selection, apart from the window. */
   readonly recordProcess?: HostChildSpawner;
   readonly diskDiscovery?: import("./placed/diskVolumes").DiskDiscovery;
+  /**
+   * This computer's own way to stay awake while its crew works (docs/helper.md,
+   * "Staying awake while it works"); absent where nothing holds, as in a test.
+   */
+  readonly awake?: import("./placed/stayAwake").AwakePort;
   /**
    * Starts the process that runs one task command (`infinitary-browser-axi`,
    * src/core/axi/axiProcess.ts): axi-sdk-js writes `process.exitCode`, so

@@ -1,10 +1,22 @@
-import { CALL_AUDIO_IN_RATE, type CallEnd } from "@shared/liveVoice";
+import { CALL_AUDIO_IN_RATE, CALL_AUDIO_OUT_RATE, type CallEnd } from "@shared/liveVoice";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { lendCardStage } from "../app/cardStage";
 import { followDictationKey } from "../app/dictationKey";
 import { callFirstMate } from "../app/shellCommands";
+import { shownEntry } from "../app/stack";
 import { useShellStore } from "../app/store";
+import { card, DECIDE } from "../app/storeTestKit";
+import { readCallLevels } from "../voice/callLevels";
 import { type CallProblem, endCall, startCall, toggleMute, useCallStore } from "./callController";
-import { clearCallStage, openMicrophone, settled, stage, stubCallStage } from "./callTestKit";
+import {
+  clearCallStage,
+  openMicrophone,
+  reaches,
+  type StageContext,
+  settled,
+  stage,
+  stubCallStage,
+} from "./callTestKit";
 
 // The approved look's rules for Mute and for a call that ends by itself
 // (docs/live-voice.md, "Mute" and "A call that ends by itself").
@@ -113,6 +125,60 @@ it("sends a second of silence after a mute, so the voice answers words said just
   expect(stage.computer.spoken).toEqual(Array(10).fill(btoa("\0".repeat(3_200))));
 });
 
+// The captain's pick on the INF-15074 answer: a steady 30 Hz hum at -40 dB
+// from call start to call end keeps USB speakers and adapters awake, so
+// each reply keeps its first word.
+describe("the hum that keeps the sound device awake", () => {
+  const speakers = (): StageContext | undefined =>
+    stage.contexts.find((ctx) => ctx.sampleRate === CALL_AUDIO_OUT_RATE);
+  const humOf = (ctx: StageContext) => ctx.nodes.filter((node) => node.kind === "oscillator");
+
+  it("plays from the moment the call is live, before any reply, and stops when it ends", async () => {
+    void startCall();
+    await settled();
+    stage.computer.take();
+    stage.computer.answer();
+    await settled();
+    expect(speakers()).toBeUndefined();
+    openMicrophone();
+    await settled();
+    expect(useCallStore.getState().state).toBe("live");
+
+    const ctx = speakers();
+    if (!ctx) throw new Error("the call opened no speakers when it went live");
+    const hum = humOf(ctx);
+    expect(hum).toHaveLength(1);
+    expect(hum[0]).toMatchObject({ type: "sine", frequency: { value: 30 }, started: true });
+    const level = hum[0]?.to[0];
+    expect(level).toMatchObject({ kind: "gain", gain: { value: 0.01 } });
+    expect(level && reaches(level, ctx.destination)).toBe(true);
+
+    endCall();
+    expect(ctx.closed).toBe(true);
+  });
+
+  it("keeps out of the voice's level, and plays once however many replies come", async () => {
+    await onACall();
+    const ctx = speakers();
+    if (!ctx) throw new Error("the call opened no speakers when it went live");
+    const meter = ctx.nodes.find((node) => node.kind === "analyser");
+    if (!meter) throw new Error("the call's speakers have no level meter");
+    const [hum] = humOf(ctx);
+    if (!hum) throw new Error("the call plays no hum");
+    expect(reaches(hum, meter)).toBe(false);
+    expect(readCallLevels()).toMatchObject({ firstMate: 0, speaking: false });
+
+    const reply = btoa("\x01\x00".repeat(2_400));
+    stage.computer.push({ kind: "audio", callId: "call-1", pcm: reply });
+    stage.computer.push({ kind: "audio", callId: "call-1", pcm: reply });
+    const pieces = ctx.nodes.filter((node) => node.kind === "buffer");
+    expect(pieces).toHaveLength(2);
+    for (const piece of pieces) expect(reaches(piece, meter)).toBe(true);
+    expect(humOf(ctx)).toHaveLength(1);
+    expect(stage.contexts.filter((one) => one.sampleRate === CALL_AUDIO_OUT_RATE)).toHaveLength(1);
+  });
+});
+
 // The last is what a joined computer's window hears when its connection to
 // the first mate's computer drops (INF-13680).
 it.each<[CallEnd, CallProblem]>([
@@ -155,4 +221,118 @@ it("says no model is picked when the call's end arrives before the answer to its
   stage.computer.end("call-1", "no-model");
   expect(await refused).toBe("no-model");
   expect(useCallStore.getState()).toMatchObject({ state: "idle", problem: null });
+});
+
+// INF-15533's approved plan, part voice-card-moves: the voice says what moved, so its answer to
+// putting the card in front aside names the card in front once the home has saved it aside.
+it("answers a put-aside with the card in front once the home saved it aside, however long that takes", async () => {
+  vi.stubGlobal("document", {
+    activeElement: null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  });
+  vi.stubGlobal("HTMLElement", class {});
+  vi.stubGlobal("CSS", { escape: (text: string) => text });
+  vi.stubGlobal("requestAnimationFrame", (next: () => void) => setTimeout(next, 16));
+  const first = card({
+    id: "card-a",
+    title: "Pick the launch day",
+    status: "ready",
+    actions: DECIDE,
+  });
+  const second = card({
+    id: "card-b",
+    title: "Name the release",
+    status: "ready",
+    actions: DECIDE,
+  });
+  useShellStore.setState({
+    cards: [first, second],
+    cardIndex: 0,
+    readyCardId: "card-a",
+    view: "home",
+  });
+  const SAVED_AFTER_MS = 300;
+  const giveBack = lendCardStage(() => ({
+    shownId: shownEntry(useShellStore.getState())?.id ?? "",
+    visibleId: shownEntry(useShellStore.getState())?.id,
+    page: () => {},
+    showNew: () => {},
+    close: () => {},
+    maximized: false,
+    toggleSize: () => {},
+    // The minus's request: the window reads the card aside only once the home saved it.
+    minimize: () =>
+      void setTimeout(
+        () =>
+          useShellStore.setState({
+            cards: [{ ...first, minimized: true }, second],
+            readyCardId: "card-b",
+          }),
+        SAVED_AFTER_MS,
+      ),
+  }));
+  try {
+    await onACall();
+    stage.computer.push({
+      kind: "move",
+      callId: "call-1",
+      moveId: "move-1",
+      move: "cards.minimize",
+    });
+    await vi.waitFor(() => expect(stage.computer.moved).toHaveLength(1), { timeout: 2_000 });
+    expect(stage.computer.moved).toEqual([{ moveId: "move-1", ran: true, cardId: "card-b" }]);
+  } finally {
+    giveBack();
+  }
+});
+
+// The same plan rule for bringing back every card put aside: with every card aside, the answer
+// names the card that comes back to the front once the home saved it, never no card at all.
+it("answers a bring-back with the card in front once the home brought the cards back", async () => {
+  vi.stubGlobal("document", {
+    activeElement: null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  });
+  vi.stubGlobal("HTMLElement", class {});
+  vi.stubGlobal("CSS", { escape: (text: string) => text });
+  vi.stubGlobal("requestAnimationFrame", (next: () => void) => setTimeout(next, 16));
+  const first = card({
+    id: "card-a",
+    title: "Pick the launch day",
+    status: "ready",
+    actions: DECIDE,
+  });
+  const second = card({
+    id: "card-b",
+    title: "Name the release",
+    status: "ready",
+    actions: DECIDE,
+  });
+  useShellStore.setState({
+    cards: [
+      { ...first, minimized: true },
+      { ...second, minimized: true },
+    ],
+    cardIndex: 0,
+    view: "home",
+  });
+  const SAVED_AFTER_MS = 300;
+  // The minus's request on the home, which saves each card back a moment later.
+  Object.assign(window.infinitary, {
+    cards: {
+      minimize: () => new Promise((saved) => setTimeout(() => saved({ ok: true }), SAVED_AFTER_MS)),
+      list: async () => [first, second],
+    },
+  });
+  await onACall();
+  stage.computer.push({
+    kind: "move",
+    callId: "call-1",
+    moveId: "move-1",
+    move: "cards.minimize-all",
+  });
+  await vi.waitFor(() => expect(stage.computer.moved).toHaveLength(1), { timeout: 2_000 });
+  expect(stage.computer.moved).toEqual([{ moveId: "move-1", ran: true, cardId: "card-a" }]);
 });

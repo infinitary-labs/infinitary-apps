@@ -19,6 +19,7 @@ import { askReceipt } from "../storage/askStore";
 import { currentChange, taskPullRequestsOf } from "../storage/changeProjection";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
 import { openWorkUnderFinished, settlePartsStatus } from "./partsStatus";
 import { type ConcernedEventView, condenseActivity } from "./recordActivity";
@@ -139,9 +140,11 @@ export function taskDetailOf(
   const reasoning = reasoningOf(record, timeline);
   const browser = options.browser?.(id);
   const cost = options.cost?.(record);
-  const time = options.time?.(record, timeline);
+  // One read of the task's card evidence serves its time, timeline and Cards row (#2092).
+  const evidence = options.cards.observationsForTask?.(id);
+  const time = options.time?.(record, timeline, evidence);
   const hold = holdOf(record);
-  const cards = options.cards.forTask?.(id, cardIdsOf(timeline)) ?? [];
+  const cards = options.cards.forTask?.(id, cardIdsOf(timeline), evidence) ?? [];
   const cardTitle = (cardId: string) => cards.find((card) => card.id === cardId)?.title;
   // Other tasks' events that concern this one, each naming the task that
   // wrote it (docs/task-record.md, "Whom an event concerns").
@@ -201,11 +204,12 @@ export function taskDetailOf(
   // listed only on the record's read (INF-2490).
   const pullRequests = taskPullRequestsOf(tasks.changesFor(id), finishingChange(options, record));
   // The record keeps a reader's words marked for the agents that read it; the person reads them bare.
+  // The row leaves the goal and most of the delivery to this read (`board-rows-slim`).
+  const delivery = deliveryViewOf(record.delivery);
   return withoutReaderMarksIn({
     ...view,
-    ...(view.delivery && pullRequests.length > 0
-      ? { delivery: { ...view.delivery, pullRequests } }
-      : {}),
+    goal: record.goal,
+    delivery: delivery && pullRequests.length > 0 ? { ...delivery, pullRequests } : delivery,
     ...(origin
       ? {
           filing: {
@@ -246,7 +250,7 @@ export function taskDetailOf(
     ...(reasoning ? { reasoning } : {}),
     cards,
     events,
-    ...(options.timeline ? { timeline: options.timeline.history(id) } : {}),
+    ...(options.timeline ? { timeline: options.timeline.history(id, evidence) } : {}),
     ...(time ? { time } : {}),
     activityLog: condenseActivity(events, modelLabel, {
       cardTitle,

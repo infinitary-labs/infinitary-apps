@@ -7,6 +7,12 @@ import {
   FIRSTMATE_TRADEOFFS_GUIDE,
 } from "./cardContract";
 import { HELD_MERGE_GUIDE } from "./heldMergeGuide";
+import {
+  STEP_OWN_CARD,
+  STEP_SITE_FIELD,
+  STEP_TERMINAL_FIELD,
+  STEP_WAITS,
+} from "./requiredActionWords";
 
 /**
  * The first mate's own guides (INF-10098, docs/orchestrator-contract.md,
@@ -47,23 +53,27 @@ const OUTSIDE_ACTIONS_FIELDS = [
 ].join(" ");
 
 /**
- * What a task's model, crew speed, Decision cards and cost limit take, which
- * update_task and spawn_crewmate's shape leave here, and what move_task waits
- * for and keeps; read when the captain names one for work, or asks to switch
- * its model or computer.
+ * Task settings and placement details left here by update_task and
+ * spawn_crewmate's shape; move_task also leaves what it waits for and keeps.
  */
 const TASK_SETTINGS_GUIDE = [
   "When the user names a model, pass override_model_id (start_now starts it): it keeps its key and links; never drop it to spawn a replacement. When their words keep started work going on another model, named or described (stronger, cheaper, another provider), override_model_id switches it in place, keeping its cards; with none named, pick from models_by_intelligence_bucket.",
   'override_model_id, on spawn_crewmate\'s shape or update_task: the user-named model, as a key from models_by_intelligence_bucket or app_state read models.offered, provider-qualified if the provider matters. Map their everyday name ("Neon") to that key; when no placed model fits, read the off models first. Two names that fit equally: ask on a card.',
+  "update_task override_model_id: Routes at start, moves started work between turns; empty clears, or ends a switch still waiting for its turn and keeps the model.",
+  "update_task runs_on (also spawn_crewmate's shape.runs_on_ask): automatic (model preference, then eligible answered basis's current work computer, then room).",
+  "update_task repository without project moves it to that repository of its own project, key kept; started work moves only with no commits of its own, as its crewmate reports, and starts again there.",
   `update_task crew_speed: First mate/Decisions stay Standard. Unavailable: explained Standard, same model/account. Offers: ${speedOffersLine(true)}.`,
   "update_task decision_cards: ask waits for them; recommend waits with its crewmate's recommended answers picked; choose takes its crewmate's default action and recommended answers at once and shows a note; project follows the project's.",
   "update_task cost_limit: Number in estimated dollars for task and descendants; none means unlimited; follow inherits nearest answer above, then project, then app.",
-  "move_task's safe pause: its crewmate's turn and running commands finish first, and a heavy run still waiting in its computer's line leaves it, for its crewmate to run again there, unless the task's own review is open, which may need those runs. A moved task keeps its key, branch, uncommitted work, files and record, and continues in a new conversation there on the same model. cancel stops a move before crossing starts. Files git ignores stay behind and go with the old copy unless keep names them.",
+  "move_task's safe pause: its crewmate's turn and running commands finish first, and a heavy run still waiting in its computer's line leaves it, for its crewmate to run again there, unless the task's own review is open, which may need those runs. A moved task keeps its key, branch, uncommitted work, files and record, and continues in a new conversation there on the same model. cancel stops a move before crossing starts. Files git ignores stay behind and go with the old copy unless keep names them. Offer no move for a task whose crewmate said its next steps need the computer it is on.",
 ].join("\n");
 
 /** What update_task's start_plan does and its changes field's shape, which the parameter leaves here; read when a plan's approval calls start_plan. */
 const START_PLAN_CHANGES =
   "update_task start_plan, on an approved plan's key, files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. Its changes field is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part or step whose when the answers missed, title? with short_title? (a new title without one drops the old), goal?, repo?, kind?: what it delivers, as the card's kinds, needs?: replaces its needs, waits_for?: replaces its outside event, null for none}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.";
+
+/** A required action's fields, waits and card beyond the names emit_card's required_actions keeps; read before declaring one. */
+const REQUIRED_ACTIONS_GUIDE = `A required action also takes ${STEP_TERMINAL_FIELD}, and ${STEP_SITE_FIELD}. ${STEP_WAITS} ${STEP_OWN_CARD}`;
 
 export const FIRSTMATE_GUIDES = {
   plans: FIRSTMATE_PLANS_GUIDE,
@@ -76,6 +86,7 @@ export const FIRSTMATE_GUIDES = {
   delivery: DELIVERY_GUIDE,
   "task-settings": TASK_SETTINGS_GUIDE,
   "outside-actions": `${FIRSTMATE_OUTSIDE_ACTIONS_GUIDE}\n${OUTSIDE_ACTIONS_FIELDS}`,
+  "required-actions": REQUIRED_ACTIONS_GUIDE,
 } as const satisfies Record<string, string>;
 
 export type FirstmateGuideName = keyof typeof FIRSTMATE_GUIDES;

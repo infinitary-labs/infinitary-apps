@@ -1,5 +1,4 @@
 import type { BrowserViewer } from "@core/browser/browserViews";
-import { WAITING_INDICATOR } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import { type HomeLinkConnection, HomeOutOfReachError } from "@core/devices/homeLink";
 import type { JoinedHome } from "@core/devices/joinedHome";
@@ -114,6 +113,10 @@ export type BesideOptions = {
   presence: HostPresence;
   /** This program's own file picker, over its window. */
   chooseFiles: (options: { multiple: boolean }) => Promise<string[]>;
+  /** This program's own pickers for a Secrets backup's or restore's two files, over its window (`chooseSecretRecoveryPaths`). */
+  chooseRecoveryPaths?: (
+    step: "save" | "restore",
+  ) => Promise<{ archive: string; key: string } | "cancelled" | "no-window">;
   /** A picture of one panel as this program's window draws it (`HostPanelCapture`). */
   capturePanel?: HostPanelCapture["capturePanel"];
   /**
@@ -425,12 +428,6 @@ export class BesideWindow {
     return this.window.dispatch(channel, rawArgs, viewer);
   }
 
-  /** Whether the first mate welcomed this window and is from before the Notch (`waiting-indicator`). */
-  lacksNotch(): boolean {
-    const changes = this.window.homeChanges();
-    return changes !== null && !listsChange(changes, WAITING_INDICATOR);
-  }
-
   /** The notice over the window, while no command runs. */
   notice(): CommandNotice | null {
     return this.shown;
@@ -673,15 +670,7 @@ export class BesideWindow {
       // Changed at the first mate, which keeps it; the copy follows its answer at once,
       // so a held size key steps from the size just set.
       case "inf:settings:appearance:set": {
-        // A first mate from before the Notch reads the look strictly and has no such choice to
-        // keep: after its welcome, the choice is left out of the save and out of this window's
-        // copy, so the other Appearance choices still save and nothing here outlives it.
-        if (this.held) await this.held;
-        await this.answering;
-        const [chosen] = parseInvokeRequest("inf:settings:appearance:set", rawArgs);
-        const { waitingIndicator: _notch, ...rest } = chosen;
-        const lists = listsChange(this.window.homeChanges(), WAITING_INDICATOR);
-        const appearance = await this.ask("inf:settings:appearance:set", lists ? rawArgs : [rest]);
+        const appearance = await this.ask("inf:settings:appearance:set", rawArgs);
         return this.look.followAppearance(appearance) as InvokeResponse<C>;
       }
       case "inf:settings:layout:set": {
@@ -840,7 +829,14 @@ export class BesideWindow {
         answer = { kind: "update", status: await this.ownUpdate(ask) };
       else if (ask.kind === "capture-panel")
         answer = { kind: "capture-panel", picture: await this.panelPicture(ask) };
-      else answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
+      else if (ask.kind === "secrets-recovery") {
+        const choose = this.options.beside.chooseRecoveryPaths;
+        answer = {
+          kind: "secrets-recovery",
+          paths: choose ? await choose(ask.step) : "no-window",
+        };
+      } else
+        answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
     } catch (error) {
       answer = { kind: "failed", message: (error as Error).message };
     }
@@ -1130,8 +1126,6 @@ export class BesideWindow {
     // A start, or Restart it, ends only on a welcome from the run it started, through the door that
     // run opened: never the run replaced, or one started by hand meanwhile.
     this.welcomedOn = this.window.connection();
-    // Settings reads from the welcome whether the first mate keeps the Notch choice.
-    this.options.changed();
     const status = this.options.beside.status();
     this.settleRestart(status);
     this.settleStart(status);

@@ -18,15 +18,17 @@ import { forgetMoved, movedToTell } from "./homeMove/movedToTell";
 import type { HomeHandOver } from "./homeMove/outgoing";
 import { movePending } from "./homeMove/pendingMove";
 import { askSignInsAgainAt, homeMoveStaging, outgoingHomeMove } from "./homeMove/wiring";
-import type { HostCapabilities } from "./host";
+import type { HostCapabilities, HostSecretsRecovery } from "./host";
 import { OwnWindow } from "./ownWindow";
 import type { AppPaths } from "./paths";
 import { appPanelGatesOf, appPanelsFor, watchAppPanels } from "./personal/appPanelsServed";
 import { followCustomApiFile } from "./pi/customApiFileSource";
 import type { ManagedPolicyOwner } from "./policy/managedPolicy";
+import { restClock } from "./restClock";
 import { createServices } from "./services";
 import { SIGN_IN_RETURN, SIGN_IN_RETURN_WORDS, SignInReturns } from "./signInReturns";
 import { type Standbys, standbyCopies } from "./standby/wiring";
+import { giveCacheBackAtRest } from "./storage/cacheAtRest";
 import { schedulePendingQueryIndexes } from "./storage/queryIndexes";
 import { recordStartAtLogin } from "./storage/startAtLoginRecord";
 import { homeViewWindows } from "./viewWindows";
@@ -93,6 +95,28 @@ export type CoreOptions = {
   joinWork?: Pick<JoinWorkOptions, "version" | "service" | "log">;
 };
 
+/**
+ * A Secrets backup or restore for a first mate a command started: the window
+ * beside it shows the pickers and sends back only the chosen paths, and this
+ * program writes or reads the files itself (docs/secrets.md, "Recovery boundary").
+ */
+function besideRecovery(
+  ownWindow: OwnWindow,
+  atPaths: NonNullable<HostSecretsRecovery["atPaths"]>,
+): HostSecretsRecovery {
+  return {
+    chooseSave: async () => {
+      const paths = await ownWindow.chooseRecoveryPaths("save");
+      return paths === undefined || typeof paths === "string" ? paths : atPaths.save(paths);
+    },
+    chooseRestore: async () => {
+      const paths = await ownWindow.chooseRecoveryPaths("restore");
+      return paths === undefined || typeof paths === "string" ? paths : atPaths.read(paths);
+    },
+    atPaths,
+  };
+}
+
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
   const events = new CoreEventBus();
   const signInReturns = new SignInReturns();
@@ -101,8 +125,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // the records and the crew, and only this computer's window, opened
   // beside it in another program, touches the desktop (docs/run.md, "The
   // window opened beside it"). So its own Dock call does nothing, it posts
-  // no notification, and a page's file picker and a panel's picture are
-  // the window's to take.
+  // no notification, and a page's file picker, a Secrets recovery's pickers
+  // and a panel's picture are the window's to take.
   const ownWindow = options.startedByCommand
     ? new OwnWindow((asked) => events.emit("inf:own-window:ask", asked))
     : undefined;
@@ -126,6 +150,14 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
             : {}),
           // This program draws no panel: the window beside it photographs its own.
           capture: { capturePanel: (input) => ownWindow.capturePanel(input) },
+          ...(given.secrets?.recovery?.atPaths
+            ? {
+                secrets: {
+                  ...given.secrets,
+                  recovery: besideRecovery(ownWindow, given.secrets.recovery.atPaths),
+                },
+              }
+            : {}),
         }
       : {}),
     openExternal: async (url) =>
@@ -329,6 +361,10 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
           : {}),
         log: (line) => console.info(line),
       });
+  const stopCacheRest = giveCacheBackAtRest(services.recordDatabase, {
+    repeat: restClock.every,
+    log: (line) => console.info(line),
+  });
   return {
     services,
     paths: services.paths,
@@ -339,6 +375,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       // even when the shell's limit ends the process before it finishes.
       services.runNote.end();
       cancelDeferredIndexes();
+      stopCacheRest();
       savedWork.abort();
       letCleanupsRun();
       // The health log dates the quit and the sign-in on file first, so a
@@ -391,8 +428,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       customApiFile.close();
       // A custom connection's catalog fetch stops, so no late write puts its store back.
       const catalog = services.vault.closeCustomCatalog();
-      return Promise.all([firstmate, crew, placedCopies, records, catalog, usageSent]).then(
-        () => undefined,
+      return Promise.all([firstmate, crew, placedCopies, records, catalog, usageSent]).then(() =>
+        services.stopGitRoute(),
       );
     },
   };

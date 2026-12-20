@@ -47,6 +47,7 @@ import {
 } from "./devicesWords";
 import { tailnetStanding } from "./deviceTailnet";
 import { LocalTailscaleRow } from "./LocalTailscaleRow";
+import { awakeWords } from "./ownComputerNames";
 import { PhoneApprovals } from "./PhoneApprovals";
 import { PhoneTailscaleRow } from "./PhoneTailscaleRow";
 import { StandbyLine } from "./Standby";
@@ -329,6 +330,11 @@ export function DeviceRow({
             {here(workLine)}
           </span>
         )}
+        {device.awake && (
+          <span className="fm-devices-summary" data-device-awake="" title={device.awake.direction}>
+            {awakeWords(device.awake)}
+          </span>
+        )}
         {versions && !behind && !updatingHere && (
           <span className="fm-devices-version" data-device-copy-versions="">
             {here(versions)}
@@ -379,6 +385,10 @@ export function DeviceRow({
               switchLabel={m.settingsDevicesTailscaleSwitchOnPlace({ place: label })}
               offSummary={m.settingsDevicesTailscaleOffPlace({ place: label })}
               needsLoginSummary={m.settingsDevicesTailscaleNeedsLoginPlace({ place: label })}
+              waitingSummary={m.settingsDevicesTailscaleSignInWaitingPlace({ place: label })}
+              unreachableSummary={m.settingsDevicesTailscaleSignInUnreachablePlace({
+                place: label,
+              })}
               unavailableSummary={
                 peerTailscale.needsUpdate
                   ? m.settingsDevicesTailscaleNeedsUpdatePlace({ place: label })

@@ -56,6 +56,7 @@ export const SETTINGS_ROW_FAMILIES: Readonly<Record<string, readonly string[] | 
   [FONT_ROW_PREFIX]: FONT_SLOTS,
   "image-generation-": null,
   "policy-": null,
+  "project-panel-": null,
   "runbook-": null,
   "web-search-": null,
 };
@@ -73,6 +74,7 @@ export const SETTINGS_ROWS_WITHOUT_PLACES = [
   "policy-unknown-values",
   "policy-unreadable",
   "project-accounts",
+  "project-integrations",
 ] as const;
 
 const FONT_TITLES = {
@@ -189,13 +191,6 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     item: "size",
     title: m.settingsAppearanceSize,
     words: m.settingsPlaceWordsSize,
-  },
-  {
-    section: "appearance",
-    item: "waiting-indicator",
-    title: m.settingsAppearanceIndicator,
-    words: m.settingsAppearanceIndicatorWidth,
-    drawnOn: "material",
   },
   { section: "appearance", item: "default-card-size", title: m.settingsAppearanceCardSize },
   {

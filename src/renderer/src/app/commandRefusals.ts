@@ -69,6 +69,7 @@ export type RefusalState = Pick<
   | "thisMac"
   | "devicesShown"
   | "secretsShown"
+  | "secretsSitesOnly"
   | "secretsCrewOff"
   | "callsShown"
   | "pendingCardActions"
@@ -128,6 +129,10 @@ export type WindowFacts = {
    */
   taskEditTags?: boolean;
   answerDoneReady?: boolean;
+  /** The shown card offers Share in its menu (docs/card-links.md). */
+  shareReady?: boolean;
+  /** The shown card was shared and counts what came in from its links. */
+  linkInputReady?: boolean;
   /** The shown decision offers a way to say no (INF-3108). */
   declineReady?: boolean;
   /** The crew's pages; byProject while the crew animation is grouped by project. */
@@ -207,12 +212,6 @@ function tabRefusal(s: RefusalState, command: TabCommand): string | null {
     : m.refuseThisCardHasNoSuchTab();
 }
 
-/** A tab that is the other computer's alone. */
-function refusedOnAView(tab: () => string): (s: RefusalState) => string | null {
-  return (s) =>
-    isView(s.thisMac) ? m.refuseTabIsOnComputer({ tab: tab(), computer: s.thisMac.name }) : null;
-}
-
 /** What a first mate on an older version cannot answer from here. */
 function refusedUntilUpdate(s: RefusalState): string | null {
   return waitsForUpdate(s.thisMac) ? updateThereWords(s.thisMac) : null;
@@ -275,6 +274,8 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.decline",
   "cards.minimize",
   "cards.maximize",
+  "cards.share",
+  "cards.link-input",
   "cards.thread",
   "cards.thread-new",
   "cards.show-info",
@@ -414,6 +415,12 @@ const REFUSALS: Readonly<
   "cards.decline": (s, facts) =>
     cardRefusal(s) ?? (facts.declineReady ? null : m.refuseThisCardHasNoWayToSay()),
   "cards.maximize": cardRefusal,
+  // A card a person could share, while the administrator allows it (docs/card-links.md, "The Share panel").
+  "cards.share": (s, facts) =>
+    cardRefusal(s) ?? (facts.shareReady ? null : m.refuseThisCardCannotBeShared()),
+  // A card shared as a link, whose count sits in its corner (docs/card-links.md, "What came in from the link").
+  "cards.link-input": (s, facts) =>
+    cardRefusal(s) ?? (facts.linkInputReady ? null : m.refuseThisCardWasNeverShared()),
   "cards.find": findRefusal,
   "cards.find-next": (s, facts) => findStepRefusal(s, facts),
   "cards.find-previous": (s, facts) => findStepRefusal(s, facts),
@@ -572,15 +579,18 @@ const REFUSALS: Readonly<
   "settings.automation": () => null,
   // Integrations sign in as the person on the home, like Projects.
   "settings.integrations": () => null,
-  // Secrets stay the home's own (docs/secrets.md), and a build without
-  // protected storage has no Secrets at all.
+  // Wherever Settings offers Secrets, a window that controls the first mate
+  // included (docs/secrets.md, "From a window on another computer"); without
+  // protected storage the tab is there only for Signed-in sites (`secretsTabOf`).
   "settings.secrets": (s) =>
-    refusedOnAView(m.refuseSecretsTab)(s) ??
-    (s.secretsShown ? null : m.refuseSecretsIsNotInThisBuild()),
-  // Only where Secrets is, and only while the message box takes words.
+    s.secretsShown || s.secretsSitesOnly ? null : m.refuseSecretsIsNotInThisBuild(),
+  // Only where Secrets is and its page offers the button, and only while the
+  // message box takes words.
   "secrets.move": (s) =>
-    refusedOnAView(m.refuseSecretsTab)(s) ??
     (s.secretsShown ? null : m.refuseSecretsIsNotInThisBuild()) ??
+    (isView(s.thisMac) && s.thisMac.secretsNeedUpdateThere
+      ? m.viewSecretsUpdateThere({ mac: s.thisMac.name })
+      : null) ??
     secretsMoveRefusal(s) ??
     mainMessageRefusal(s),
   // Only while the message box takes words.

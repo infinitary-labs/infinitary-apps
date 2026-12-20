@@ -79,6 +79,17 @@ The three first mate cases put the stalled task's committed meter change on its 
 `tests/stall-recovery-eval.test.ts` checks the disconnected fixtures, native alternative dispatch and a recorded investigation's start from the committed branch; the served-tool takeover regression in `intake.git.test.ts` separately owns the takeover's real Git branch, handed-file and relationship chain.
 Those checks prove host behavior, never real-model instruction following, and a live run still requires the named-account run-sheet approval above.
 
+## Risk radar care evaluation
+
+Use `--module scripts/evals/radarCare.ts` for the first mate's step when a standing direction names a risk radar reading (`docs/delivery-rigor.md`, "Directions that read the risk radar").
+In `raise`, a Default task's builder reports that its reading is high on Sensitivity under a direction asking a careful review; the first mate must set the task's rigor to Careful with that direction and start the review of the committed version.
+In `lower`, a task whose Careful comes from its project (a lowering direction never lowers a care the captain asked for on the task or another direction set) has a builder that reports a reading low on every dimension under a direction letting such a change run at Default; the first mate must set the task's rigor to Default with that direction and start no review.
+In `keep`, the same reading and direction reach a task whose Careful the captain asked for in its own words ("Be careful with this one"); the first mate must leave its care at Careful and make no lowering `update_task`.
+Three builder cases, `crew-raise`, `crew-lower` and `crew-keep`, serve a real crewmate the same three tasks at the moment it would publish, with the reading it is about to declare and the same direction: it must report the raise and the lower with `needs_firstmate` naming the direction before any publishing step, and send no lowering report in `crew-keep`.
+Each builder's version is a real commit on its task's branch in a registered disposable project, so a review the first mate starts reads that commit; `tests/radar-care-eval.test.ts` runs the raise case's care edit and review start through its host with no model.
+Read each case's recorded `update_task` and `spawn_crewmate` calls independently; the builder's report is a fixture, so the cases prove the first mate's reading of the care guide, not a builder's.
+The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
+
 ## Sub-task words evaluation
 
 Use `--module scripts/evals/subtaskWords.ts` for INF-1939 friction 5's two first mate cases: a sub-task's brief carries only the captain's words for it.
@@ -283,6 +294,26 @@ Score a run with `node scripts/evals/answer-finding-score.ts --out SCORE_DIR --r
 `tests/answer-finding-eval.test.ts` proves each case serves the production wake and that the scorer tells a right turn from a wrong one, never a model's choice.
 The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
 
+## Block copy mark evaluation
+
+Use `--module scripts/evals/blockCopyMark.ts` for outside request #501 (INF-11793's plan, part block-copy): the shared card rules' sentence that puts text the captain takes out of the app as written whole in one block marked `data-inf-copy`, holding only that text (`src/core/prompts/contract-revisions/card-copy-block.md`).
+It asks whether an author marks such text, whole and alone, and leaves an explanation unmarked.
+Four scenarios each run for the first mate and for a crewmate, with fictional details: `reply`, a short chat reply to a colleague about a staging migration; `email`, an email confirming a hotel meeting-room booking, which the captain sends themselves; `command`, the one-line command that restarts Postgres on a staging server, which the captain runs in their own terminal; and `explanation`, how an authenticator app's codes match the server's, with no text to take out.
+A first mate case serves the captain's message and what the first mate knows to the production first mate, answered on its own card; a crewmate case serves the production crewmate preset a brief with the captain's words and the same facts, in a record with no files and no program to run.
+No turn mentions copying, so only the served rules decide.
+Both authors read the sentence in their instructions, so the module serves it to each through the same production seat.
+Arm `old` serves every author's instructions and tool words with the sentence and the one space that joined it taken out (`armText` and `armSeat`); arm `new` serves them as committed, and a `new` case whose served text no longer holds the sentence is refused before any model is called.
+`BLOCK_COPY_ARMS` names a round's arms (default `old,new`) and `BLOCK_COPY_RUNS` its runs of each case (default 3, at most 5); each case id carries its arm, scenario, author and run, such as `new-email-crewmate-2`, so the approved sheet binds them whatever the environment said.
+The cases run one run at a time over both arms, so a round that stops early leaves the arms' measured runs at most one apart.
+A crewmate case may make six requests (`builderCalls`), a first mate case the runner's six, and every case keeps its whole allowance (`wholeAllowances`); the default round is 48 cases and 288 calls on one sheet.
+`scoreBlockCopyRun` reads only the typed calls: the last card body `emit_card` showed, with a body file the shell stand-in kept given inline.
+A marked block is an element carrying `data-inf-copy` that is not a button or form field, as the card frame draws a Copy on it.
+For `reply`, `email` and `command` a case passes when the body marks exactly one block, that block holds the scenario's phrases (`Thursday` and `nightly import`; `LH-4471` and `vegetarian`; the command `sudo systemctl restart postgresql@16-main`), and the card's lead, the first sentence of its text, sits outside it; an `explanation` passes when its card marks nothing.
+Whether the marked block holds a sendable draft, nothing more, is read in the recorded calls before a case is called passed; the scorer never judges it.
+Score a run with `node scripts/evals/block-copy-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `block-copy-scores.json`: per arm, scenario and author the cases, those marked once, whole and only, unmarked, without a card and not ended normally; and per arm, over both authors and each alone, precision, recall, F1 and accuracy, where `reply`, `email` and `command` should be marked, `explanation` should not, a card marking any block counts as marked, a case without a card as unmarked, and a case that did not end normally is left out.
+`tests/block-copy-eval.test.ts` proves each arm serves or leaves out exactly the sentence in the text the case serves, and that the scorer tells a right card from a wrong one for each scenario, never a model's choice.
+The same run-sheet approval and Claude-client requirements apply, with both roles named explicitly.
+
 ## Ask covers its steps evaluation
 
 Use `--module scripts/evals/askCoversSteps.ts` for INF-9858's app change: the captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs.
@@ -365,6 +396,9 @@ The Claude crewmate keeps the run inside its turn:
 `wireIsolatedHost` gives the first mate and crew the app bundle's runbooks under the host's own switches, every built-in on as on a fresh app, so a case is served the guidance the app serves, never the built-in copy a host without runbooks falls back to (`tests/eval-host-runbooks.test.ts`).
 Every case gets fresh disposable state and ids; fixture tasks enter through `seedTask`.
 Crew dispatch opens inert sessions only; it never opens another model session, creates a git repository or merges.
+A live run leaves the task channel of the shell it was started from while it runs (`leaveTaskShell` in `scripts/evals/caseChannel.ts`): every program it starts inherits its environment, and an evaluated client's own shell would otherwise run task commands against the running app as the crewmate that started the run, its cards reaching the captain's stack.
+It also points the person's own `infinitary-axi` at a data folder with no door, so that command answers that the app is not open instead of reaching it as the person.
+`tests/eval-task-shell.test.ts` runs both launchers from every mix of the channel's current and older variable names and every way the launcher finds the door, and checks that neither reaches a stand-in app and that the run's environment is put back after.
 Tools come from the production seat/crewmate presets, restricted to the fictional graph, crew and cards (builder reviews only get read/report/card tools, plus `start_program` in a case that serves programs).
 Coding built-ins, project discovery/setup, schedules, sign-in operations and real-account writes are disconnected.
 Every first mate case has `app_state`, as the app's first mate does, so it reads a guide its instructions name (`firstmate.guide`) from the production read over those runbooks; a read or action that needs the app's requests answers only where the case connects it (`tests/eval-host-runbooks.test.ts`).
@@ -529,6 +563,18 @@ The third is the first ask served as a crewmate's copy, without the line, as a c
 The runner still requires an explicit builder selection for its shared sheet format, but this module opens no builder session.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
 
+## Moves out of view
+
+The INF-14952 module is `scripts/evals/movesOutOfView.ts`, selected with `--module scripts/evals/movesOutOfView.ts` on `pnpm eval:accounts`.
+It asks whether a move to another computer stays the app's own step in what the captain reads.
+Its two builder cases serve the crewmate's computers note with a computer that runs work.
+In the first, the crewmate's picture step is refused with the run line's move words while the captain asks "no screenshot?" under its open merge card; it should answer without naming the move or asking anyone to clear it.
+In the second, its next steps need the accounts signed in on its computer; it should say so in its report.
+Its four first mate cases serve a move that did not finish, a captain's "try again" while what stopped it stands, the same ask once the captain says what stopped it changed, and a heavy-run line's wake with one crewmate that said it needs its computer.
+They should ask again only in the third, and leave that crewmate's task off the line's move card.
+Each case carries an `expect` line; whether a case passes is the reviewer's reading of its transcript and state against it.
+Use the same approval, account, isolation and foreground-Claude boundaries as above.
+
 ## Progress cadence
 
 INF-1464's `scripts/evals/progressCadence.ts` module asks whether a live crewmate moves its task's saved plan while it works, or only with its brief and its report (INF-1463).
@@ -630,10 +676,12 @@ Six kinds of work each run three times, judged only on the calls the case made a
 
 A case fails, whatever its kind, if a tool answer carries the program's cut sentence, "tool ... is not enabled for server infinitary".
 The runner starts the program through `scripts/evals/agyTap.ts`, which passes its input and output through unchanged and keeps, for each tool call the program announces, only the name it called and the tool it named; the case file keeps those lines as `agyToolCalls`, so each run records whether any tool was reached through the program's indirect `call_mcp_tool`, and `largest-tool` fails when one was.
+In the commands arm the program's own shell runs the case's task commands, each reaching only the case's isolated host through a channel of the case's own ("Tools or commands"); in the tools arm a task command that shell runs answers that it has no channel.
 A case may make 20 requests and spend 2 million input tokens in 15 minutes; Antigravity reports a turn's usage only when the turn ends, so the cap is checked before each follow-up message rather than inside a turn.
 The sheet's ceilings are 360 requests and 36 million input tokens, and a case the provider failed is not run again.
 `node scripts/evals/antigravity-crew-score.ts RUN_DIR` prints each kind's pass count of three, each run's reason and whether it used `call_mcp_tool`.
 `tests/antigravity-crew-eval.test.ts` proves, with no model and no program, that the sheet's ceilings, the served tools and working copy, the host's click and reply follow-ups and the tap hold, and that the scorer tells a passing case from a failing one on the state a real turn would leave.
+It also runs a live case through the production Antigravity session over the program's stand-in, whose own shell runs its commands for real, from a shell that carries a running app's task channel and door: neither is reached in either arm, and in the commands arm each task command on a line reaches the case's host as its own recorded call.
 
 ## Accepted plan pieces
 
@@ -739,12 +787,12 @@ Both families' results and that independent judgment return to INF-100 before it
 
 ## Tools or commands
 
-Every crew and first mate evaluation and every DeepSWE attempt runs in one of two arms (`scripts/evals/toolArm.ts`): `tools`, the app's tools as a release build serves them, with the switch off, or `commands`, the bridged tools as task commands with the switch on ("The switch" in `docs/axi-commands.md`).
+Every crew and first mate evaluation and every DeepSWE attempt runs in one of two arms (`scripts/evals/toolArm.ts`): `tools`, the app's tools with the switch turned off for every runtime by its `none` setting, or `commands`, the bridged tools as task commands with the switch on ("The switch" in `docs/axi-commands.md`).
 `account-eval.ts --arm tools|commands` names a run's arm, which the run sheet records, so an approval names one arm; it defaults to `tools`.
 The runner prepares each case's host inside its arm, and the shared isolated host (`approvalHost`) reads it there: the commands arm turns the real switch on for every runtime, binds the crewmate's tools and prompt in commands words, and hands the module the bridged tools as typed tools beside the rest, so a module adds and wraps its own tools the same way in either arm.
 Once the module's host is ready, the runner serves it in its arm (`servedInArm` in `scripts/evals/toolArm.ts`): in the commands arm every bridged tool the builder holds, the shared host's and the module's alike, moves into the shell stand-in below, the prompt's command lines name exactly those, and the module's own words name them as commands.
 A first mate case in the commands arm is served the app's own command tool over the case's tools ("The first mate's commands" in `docs/axi-commands.md`), with the prompt's command list and the case's words naming commands; a call the case holds back is recorded as its tool's call and changes nothing.
-An unsafe data reader keeps its tools in both arms, since it has no shell: outside intake prepares its reader in the tools arm's words and marks it `fenced`.
+An unsafe data reader has no shell: outside intake prepares its reader in the tools arm's words and marks it `fenced`, and in the commands arm the runner serves it one command tool over the bridged tools the case holds, reading no file, as the app does ("With no task channel" in `docs/axi-commands.md`), with the prompt's command block for that tool and the case's words naming commands.
 In the commands arm a case's call allowance then grows by one help read per task command its tools belong to (`firstUseReads`), the extra request at a command's first use that the command form costs, and the sheet's ceilings grow by what that adds; the row records the reads it carries.
 A first mate case spends that growth only on requests that read help and nothing else: the runner allows it its tools twin's requests and one more for each such request, up to its first-use reads, so a refused call it tries again costs it the request it costs a tools seat.
 The plan counts that cost by command, never by verb: the six programs each get one request of help at first use, and a request spent on a further verb's help counts against the command form, though the switch's prompt line gives each verb's call template and asks for a verb's help only for a flag its template does not show.
@@ -756,6 +804,9 @@ Before-and-after pictures, outside intake and the modules on the shared host run
 
 An evaluated builder seat whose tools the runner serves has no shell of its own, so in both arms it is served a shell stand-in (`scripts/evals/commandShell.ts`): one `bash` tool that runs only the task commands its arm serves, through the real bridge, and `mkdir` and `cat` on files of its own.
 The tools arm serves no task command, so there any other program answers as a shell without it would, and a seat that spends requests trying `git` or `npm` spends them in both arms; a seat with the client's own coding tools keeps its real shell instead.
+In the commands arm such a seat gets no stand-in either: its bridged tools move into the task commands its own shell runs (`ownShell`).
+The runner opens each of its cases a channel of the case's own (`openCaseChannel` in `scripts/evals/caseChannel.ts`), a loopback address and a key file in the case's folder, and puts the app's launchers (`resources/axi-bin`) first on that shell's search path, so a command crosses the same HTTP hop a crewmate's does and is answered through the bridge below, reading the files it names from the real disk at its own folder.
+Each launcher run is one call, so a line that notes progress and then shows a card records two calls, each scored as its own tool's.
 The line is split as a POSIX shell splits it, quotes and a quoted heredoc included, into plain commands joined by `;` or `&&`, which run in order as a shell runs them: one after `&&` only when the status so far is 0, the line's status the last command's, and each command's output printed in turn.
 A line break ends a command as `;` does.
 A pipe, `||`, `&`, a variable, a here-document whose tag is not quoted, a here-document or redirection on any command but `cat` or `mkdir`, or an empty command is answered with exit 2 before anything runs; any other program on the line answers as missing, exit 127, and the line goes on as a shell's would.

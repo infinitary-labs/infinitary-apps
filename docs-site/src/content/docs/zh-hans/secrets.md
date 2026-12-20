@@ -21,15 +21,15 @@ source:
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
-    "c72fde7454e5ffb9"
+    "e33fcbf98aab9345"
   "#use-history-and-backups":
-    "027ef3c0cb929478"
+    "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
     "12f606c592455d0d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
-    "3555cb855578838e"
+    "f344ddb68beb9138"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
 title: 机密
@@ -208,7 +208,7 @@ Infinitary 会自己运行命令或读取文件，并且只保存你勾选的内
 
 ## 集成的密钥 {#keys-for-your-integrations}
 
-当你在设置 → **集成**中登录 Google 或某个 MCP 服务器，或添加带密钥的 MCP 服务器时，Infinitary 会把这些密钥保存在机密中。
+当你在设置 → **集成**中登录 Google、GitHub、GitLab、Bitbucket 或某个 MCP 服务器，或添加带密钥的 MCP 服务器时，Infinitary 会把这些密钥保存在机密中。
 它也会保存你在那里设置的 Google 客户端的密钥。
 机密列出它们时，用**在集成中管理**代替替换和忘记。
 服务器的密钥还提供**复制值**；登录对应的条目则不提供。
@@ -220,6 +220,7 @@ Infinitary 使用它们时不会询问，因为登录或添加带密钥的服务
 ## 使用历史记录和备份 {#use-history-and-backups}
 
 **使用历史记录**列出每一次使用：用了哪些机密、理由、程序、以何种方式被允许以及结果如何，绝不包含值。
+当船员的运行因 Infinitary 能判断的原因失败时，例如它需要的文件没有随副本带上，该行也会写明这个原因，绝不包含运行的输出。
 应用用你给它的密钥或登录自行进行的使用，例如**网页搜索**或决策模型，会逐条列出最近十次，更早的按天计为一行，并注明结果如何。
 它会一直保留，直到你删除它，并提供**导出历史记录**和**删除历史记录**。
 
@@ -275,6 +276,7 @@ Infinitary 使用它们时不会询问，因为登录或添加带密钥的服务
 
 机密底部列出**已登录的网站**：你在任务浏览器中登录过的网站。
 它们保存在那台电脑的浏览器配置文件中，而不是受保护的存储中。
+在不保存受保护机密的电脑上，“机密”中只有这个列表。
 参见[船员的浏览器](/zh-hans/the-crews-browser/#signed-in-sites)。
 
 ## 当你的大副迁移时 {#when-your-first-mate-moves}

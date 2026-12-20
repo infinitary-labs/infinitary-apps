@@ -3,17 +3,21 @@ source:
   start:
     "3d136546609fb933"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "911a6a012d9f42d2"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "236e8b2d97cc0ee8"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "8b77b7cf6949d4c9"
+    "aa0abbcc99135b0a"
   "#mcp-servers":
     "85b4183bd4e027f3"
+  "#several-accounts-of-one-service":
+    "250c340851467e32"
+  "#use-on":
+    "36eb2dec03f1f83f"
   "#on-a-computer-your-organization-manages":
     "42b4d37d4e547cc9"
   "#a-server-that-asks-you-to-sign-in":
-    "1a7eba7bde140bc3"
+    "d9e9e48f6b18ccb1"
   "#slack":
     "ac4e0d07820e5b76"
   "#x":
@@ -21,13 +25,13 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "91b5c7e04d4e1cba"
   "#what-each-action-may-do-without-asking-you":
-    "505f8c1832278ac2"
+    "a2c47461469ea377"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
     "bd61cabcca4cb06f"
   "#the-infinitary-command":
-    "0b08355cc6ce93f7"
+    "0f126f1f528ab85f"
   "#private-sites":
     "2b9ff9c62d57a5ba"
   "#next":
@@ -60,6 +64,7 @@ Abre una fila para ver sus acciones, y lo que puede avisar a tus automatizacione
 El menú al final de una fila tiene:
 
 - **En pausa**: mientras su interruptor está activado, nadie la alcanza.
+- **Usar en**: qué proyectos pueden alcanzarla con su trabajo (consulta [Usar en](#use-on)).
 - **Comprobar ahora**, que comprueba que la conexión sigue funcionando.
 - **Editar comando**, disponible para un servidor MCP local.
 - **Cerrar sesión y quitar**, o **Quitar** para un servidor MCP.
@@ -140,6 +145,12 @@ En esos dos últimos casos sigues con la sesión iniciada, y no hace falta volve
 
 En tu iPhone o iPad, la fila de Google se configura de la misma forma: eliges el archivo de cliente, o pegas su contenido.
 
+Para conectar otra cuenta de Google, presiona de nuevo **Google** debajo de **Conexiones**, o **Añadir otra cuenta de Google** en tu iPhone, iPad o teléfono Android.
+Pasa por la misma configuración, con un cliente creado en el propio proyecto de Google Cloud de esa cuenta, así que inicia sesión en la página de Google con esa cuenta cada vez.
+Cada cuenta es una fila propia, con su nombre, sus reglas y sus aprobaciones, y tu primer oficial y tu tripulación nombran la cuenta que usan.
+Si inicias sesión en una fila con otra cuenta de Google, la fila se queda como estaba, e Infinitary ofrece añadir esa cuenta como una fila propia.
+**Cerrar sesión y quitar** en una fila de Google elimina lo que Infinitary guardó de todas las cuentas de Google, así que, con otra fila de Google conectada, pregunta primero.
+
 Con Google conectado, tu primer oficial y tu tripulación pueden buscar y leer tu correo, guardar un adjunto en la carpeta de una tarea, etiquetar o archivar un mensaje, redactar un mensaje y enviar uno.
 A partir del 1 de febrero de 2027, Google no deja que ningún agente de IA obtenga un archivo adjunto a un mensaje, así que desde entonces lo guardas tú desde Gmail.
 En Calendar pueden enumerar tus calendarios y eventos, leer un evento, encontrar horarios en los que todos están libres, y crear o actualizar un evento.
@@ -199,6 +210,24 @@ También puedes pedirle a tu primer oficial que lo cambie; dale el nuevo comando
 Si se interrumpe el guardado, Infinitary solo restaura las aprobaciones anteriores al reiniciarse si puede comprobar que el comando original sigue guardado.
 Si ves los ajustes desde una app enlazada antigua, actualízala antes de elegir **Permitir siempre** para un comando MCP local. Puedes quitar aprobaciones sin actualizarla.
 
+### Varias cuentas de un mismo servicio {#several-accounts-of-one-service}
+
+Cada cuenta que conectas es una fila propia, con su nombre, sus reglas y sus aprobaciones.
+Cuando dos filas llegan al mismo servicio, tu primer oficial y tu tripulación nombran la fila a la que se refieren y dicen qué cuenta usaron.
+Una solicitud que solo nombra el servicio, como Notion, se rechaza en lugar de adivinarse, y cuando tus palabras dejan la cuenta abierta, te preguntan antes de enviar o cambiar nada.
+La tarjeta de aprobación dice qué cuenta actuaría cuando el servicio dice quién inició sesión.
+Por ahora, GitHub y Google aceptan una cuenta cada uno.
+
+### Usar en {#use-on}
+
+Cada conexión de **Conexiones** puede servir a todos los proyectos o solo a los que elijas.
+Elige **Usar en** en el menú de su fila y luego **Todos los proyectos** o **Proyectos elegidos**; una fila limitada nombra sus proyectos.
+Cuando conectas una segunda cuenta de un servicio, Infinitary pregunta una vez a qué proyectos sirve la nueva.
+Un tripulante que trabaja en un proyecto que quedó fuera no ve esa conexión, y sus llamadas se rechazan, sin importar lo que hayas permitido antes.
+Las solicitudes propias de tu primer oficial y las automatizaciones sin proyecto solo alcanzan conexiones con **Todos los proyectos**, así que una automatización sobre una conexión limitada necesita uno de sus proyectos.
+La página de cada proyecto en Configuración → **Proyectos** lista las conexiones limitadas que su trabajo puede alcanzar.
+GitHub, GitLab, GitHub Enterprise y Bitbucket siempre sirven a todos los proyectos, y un panel conserva lo que permitiste en su propia tarjeta.
+
 ### En una computadora que administra tu organización {#on-a-computer-your-organization-manages}
 
 Tu organización puede limitar los servidores MCP de esa computadora a `localhost` o `127.0.0.1`, con un puerto de 1024 a 65535 escrito en la dirección, como `http://localhost:3000/mcp`.
@@ -224,6 +253,7 @@ Un inicio de sesión que no vuelve en 15 minutos termina por sí solo, y el form
 Abrir el formulario para otro servidor, por ejemplo desde una segunda tarjeta, termina un inicio de sesión que aún espera por el servidor anterior.
 
 **Notion**, **Linear** y **Atlassian**, junto a **Servidor MCP**, conectan esos tres servicios con solo presionarlos.
+Cada uno se queda después de conectar su servicio: para conectar otro espacio de trabajo u otra cuenta del mismo servicio, presiónalo de nuevo y dale a la nueva fila un nombre propio antes de **Conectar**.
 
 Infinitary guarda el inicio de sesión en [Secretos](/es/secrets/) y lo renueva por sí mismo.
 Cuando el servicio le pone fin, la fila dice **necesita volver a iniciar sesión**, con **Volver a iniciar sesión** en la fila y en su menú.
@@ -304,19 +334,30 @@ Cada acción empieza en **Te pregunta**, incluidas las lecturas, salvo las lectu
 Presiona su regla para alternar entre **Te pregunta** y **Siempre permitida**, que en la fila de Google se lee **Pregunta Google**.
 Solo tú puedes cambiar una regla.
 Bajo una acción, cada lugar para el que elegiste **Permitir siempre aquí** tiene un botón **Quitar**, y las tareas abiertas para las que elegiste **Permitir para esta tarea** aparecen por tarea.
+En GitHub, GitLab y Bitbucket, la fila también enumera cada proyecto en el que las directrices que diste a tu primer oficial pueden dejar pasar un cambio de un tripulante, y cuántas son, con **Mostrar** para leerlas en Conocimiento.
 El interruptor junto a una acción la desactiva, y entonces nadie puede ejecutarla.
+
+Una fila abierta agrupa sus acciones en **Lecturas**, **Cambios** y **Envíos**, cada grupo con cuántas acciones tiene y una regla para todo el grupo: **Te pregunta**, **Siempre permitida** o **Mixto** con cuántas están permitidas.
+Púlsala para fijar a la vez cada acción del grupo; después puedes seguir fijando cualquier acción en su propia línea.
+Una acción que su servidor MCP marca como **Destructiva** mantiene su propia regla, y el grupo **Envíos** solo fija sus acciones en **Te pregunta**, porque un envío llega a otras personas: permite un envío en su propia línea.
+Después de fijar **Lecturas** o **Cambios** en **Siempre permitida**, una acción que el servidor añada más tarde toma esa regla al instante, salvo que el servidor la marque como destructiva, y la línea del grupo dice **Añadidas después: Siempre permitida** mientras la regla siga en pie.
+Una acción que fijaste con la regla del grupo o en su propia línea te vuelve a preguntar cuando cambia su descripción; una que el servidor añadió después sigue la regla de su grupo.
+Un servidor con muchas acciones empieza con sus grupos plegados bajo **Buscar una acción**, que muestra solo las acciones cuyo nombre contiene tus palabras; la regla de un grupo sigue fijando todo el grupo.
 
 Cuando tu primer oficial o un tripulante usa una acción que te pregunta, Infinitary pone su propia tarjeta de aprobación.
 La tarjeta muestra exactamente lo que se ejecutaría, y el motivo que se dio.
+Un cambio de un tripulante en GitHub, GitLab o Bitbucket que te espera llega en la misma tarjeta, con las mismas opciones, sea cual sea la forma en que lo hizo el tripulante.
 
 - **Permitir siempre aquí**, en un añadido, cambio o envío en un lugar, la ejecuta, y desde entonces tu primer oficial, cualquier tripulante y tus paneles ejecutan la misma acción en ese lugar sin preguntar, hasta que la quites en Configuración.
   En GitHub, GitLab y Bitbucket el lugar es un proyecto: borrar algo y cambiar el propio proyecto siguen preguntando, y sus tarjetas no ofrecen **Permitir siempre**. Un cambio en otro proyecto también pregunta, y su tarjeta ofrece ese proyecto como su propio lugar. Fuera de un proyecto, el lugar es el mismo tipo de solicitud a esa dirección, como crear cualquier repositorio.
 - **Permitir siempre**, en una lectura o una acción sin lugar, la ejecuta, y esa acción se ejecuta desde entonces sin preguntar hasta que la cambies en Configuración, reemplaces la conexión o la acción cambie.
-- **Permitir para esta tarea**, en la petición de un tripulante, la ejecuta y deja que ese tripulante ejecute la misma acción en el mismo lugar sin preguntar hasta que se cierre su tarea.
+- **Permitir para esta tarea**, en la petición de un tripulante, la ejecuta y deja que ese tripulante ejecute la misma acción en el mismo lugar sin preguntar mientras su tarea siga abierta. Una tarea que se hace cargo de su trabajo, o lo vuelve a intentar, conserva el mismo sí.
   La tarjeta dice cuál es el lugar, como un repositorio en GitHub o los destinatarios de un mensaje.
   En GitHub, GitLab y Bitbucket el lugar es un proyecto: cubre cualquier adición o cambio en él, y eliminar cualquier cosa en él sigue preguntando.
 - **Solo esta vez** la ejecuta una vez.
 - **Ahora no** no ejecuta nada.
+
+Tu ajuste **Acciones de la tripulación** va primero. Con **Preguntar antes**, cada añadido, cambio o envío que pide un tripulante te espera, aunque antes hayas elegido **Permitir siempre**, y su tarjeta solo ofrece **Solo esta vez** y **Ahora no**; sus lecturas se ejecutan como antes. Con **Revisión automática**, el revisor comprueba primero cada añadido, cambio o envío, y el que detiene te espera en la tarjeta.
 
 Cuando un tripulante pregunta varias veces en una misma conexión, las peticiones comparten una tarjeta, con una fila para cada una y una casilla **Permitir** marcada.
 Desmarca una fila, y nunca se ejecuta.
@@ -324,7 +365,7 @@ Apartar la tarjeta deja sus peticiones en espera.
 
 Un tripulante que sabe lo que necesita su trabajo puede preguntar una sola vez, antes de empezar.
 Su tarjeta, **¿Permitir que esta tarea use GitHub?**, enumera cada lugar que necesita el trabajo en una línea marcada, como cualquier adición o cambio en un proyecto, con las eliminaciones señaladas.
-Desmarca cualquier línea que no quieras y elige **Permitir para esta tarea**: con el clic no se ejecuta nada, y las solicitudes posteriores del tripulante dentro de las líneas marcadas se ejecutan sin preguntar hasta que se cierre su tarea.
+Desmarca cualquier línea que no quieras y elige **Permitir para esta tarea**: con el clic no se ejecuta nada, y las solicitudes posteriores del tripulante dentro de las líneas marcadas se ejecutan sin preguntar mientras su tarea, o una tarea que se haga cargo de su trabajo, siga abierta.
 Todo lo demás sigue preguntando.
 
 Un interruptor en los ajustes de Decisiones, **Revisar solicitudes de aprobación**, cambia eso mientras está activado. Cuando una adición o un cambio de un tripulante en GitHub, GitLab o Bitbucket esperaría tu respuesta y su tarea ya tiene tu **Permitir para esta tarea** para un proyecto, un modelo de decisión comprueba si la solicitud pertenece claramente a ese trabajo, como un cambio en un fork que hizo el propio trabajo. Si es así, la solicitud se ejecuta una vez sin tarjeta y el registro de la tarea la nombra. Borrar cualquier cosa, los ajustes de un proyecto, fusionar, todo aquello para lo que elegiste **Ahora no** en esa tarea y todo lo que el modelo no tenga claro sigue preguntándote, y las tarjetas de aprobación nombran el interruptor donde dicen lo que sigue preguntando. Está desactivado hasta que lo actives.
@@ -391,6 +432,7 @@ Consulta [Automatización](/es/automation/#when-it-runs).
 El recuadro **Comando Infinitary** es para los programas que ejecutas en la computadora donde vive tu primer oficial, y para tus propios agentes de IA.
 Con un comando, pueden leer tus tarjetas y tareas y actuar sobre ellas, y hablar con tu primer oficial como tú.
 Un tripulante nunca lo recibe.
+Cada tarjeta que lista dice dónde está: delante de ti, dentro de la tarjeta de una automatización, apartada, en espera, o terminada y aún visible hasta que la cierres, para que un programa sepa qué tarjetas ves.
 
 Está desactivado hasta que lo activas.
 Cuando está activado, el recuadro muestra la línea que hay que ejecutar, con **Copiar**, y **Enlazarlo** ofrece un nombre más corto donde puede.

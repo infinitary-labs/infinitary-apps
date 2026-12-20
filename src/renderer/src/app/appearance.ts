@@ -12,11 +12,10 @@ import {
   DEFAULT_AMBIENT_STYLE,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
-  DEFAULT_WAITING_INDICATOR,
+  DEFAULT_CREW_LABELS,
   type DefaultCardSize,
   type Theme,
   type UiSize,
-  type WaitingIndicator,
 } from "@shared/preferences";
 import { DEFAULT_USAGE_UNIT, type UsageUnit } from "@shared/usage";
 import type { UsageWrappedSaved } from "@shared/wrappedPicture";
@@ -60,8 +59,6 @@ export type AppearanceSlice = {
   size: UiSize;
   setSize: (size: UiSize) => void;
   washStrength: number;
-  waitingIndicator: WaitingIndicator;
-  setWaitingIndicator: (choice: WaitingIndicator) => void;
   /** What each crewmate's label shows (docs/crew-orbits.md, "Crew labels"). */
   crewLabels: CrewLabels;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping the crew"). */
@@ -138,7 +135,6 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     colorTheme: appearance.colorTheme ?? null,
     ownColorThemes: appearance.ownColorThemes ?? NO_OWN_THEMES,
     defaultCardSize: appearance.defaultCardSize ?? "usual",
-    waitingIndicator: appearance.waitingIndicator ?? DEFAULT_WAITING_INDICATOR,
     keepCardsMaximized: appearance.keepCardsMaximized ?? false,
     cardsMaximized: appearance.cardsMaximized ?? false,
     size: appearance.size ?? 100,
@@ -163,7 +159,6 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
   } satisfies Partial<ShellState>;
   return Object.fromEntries(
     Object.entries(look).filter(([key, value]) =>
-      key === "waitingIndicator" ||
       key === "fonts" ||
       key === "ambientOwnStyles" ||
       key === "ownColorThemes" ||
@@ -239,7 +234,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         cardsMaximized: s.cardsMaximized,
         size: s.size,
         washStrength: s.washStrength,
-        waitingIndicator: s.waitingIndicator,
         showCrewModelNames: s.crewLabels !== "off",
         crewLabels: s.crewLabels,
         crewGrouping: s.crewGrouping,
@@ -267,12 +261,11 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     colorTheme: null,
     ownColorThemes: NO_OWN_THEMES,
     defaultCardSize: "usual",
-    waitingIndicator: DEFAULT_WAITING_INDICATOR,
     keepCardsMaximized: false,
     cardsMaximized: false,
     size: 100,
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
-    crewLabels: crewLabelsOf(DEFAULT_APPEARANCE),
+    crewLabels: DEFAULT_CREW_LABELS,
     crewGrouping: "computer",
     cardView: "stack",
     sideBySideViews: true,
@@ -363,10 +356,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ),
       }));
       saveAppearance("cardView", { cardView });
-    },
-    setWaitingIndicator: (waitingIndicator) => {
-      set({ waitingIndicator });
-      saveAppearance("waitingIndicator", { waitingIndicator });
     },
     setSideBySideViews: (sideBySideViews) => {
       set({ sideBySideViews });

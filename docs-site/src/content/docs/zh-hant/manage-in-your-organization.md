@@ -3,17 +3,17 @@ source:
   start:
     "996347c04e756ac3"
   "#what-you-can-turn-off":
-    "aee144d2a9279662"
+    "4bb3c12c24754c83"
   "#allow-only-some-kinds-of-remote-connection":
     "b459c032b5882e9b"
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "74c2ed780ebd2606"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "3a26bddb3fab420b"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -71,7 +71,7 @@ source:
   "#carry-over-a-claude-code-or-codex-policy":
     "574e2da20251fd52"
   "#what-claude-code-and-antigravity-still-enforce":
-    "906c4068edf75cdb"
+    "f7acfe4a30d37eb2"
 title: 在你的組織中管理 Infinitary
 description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原則或原則檔案，在你管理的電腦上關閉船員的瀏覽器、遠端存取、診斷，以及個人自己的用量回報，限制船員的瀏覽器開啟的網站和登入的帳號，在其他裝置操作某台電腦之前先取得許可，限制船員自行處理的範圍，在船員的每項操作之前執行你自己的 Hook，限制船員連線的 MCP 伺服器、讀取的技能以及作業手冊和面板的來源，並把用量、錯誤和稽核日誌傳送到你自己的收集器。
 ---
@@ -89,11 +89,12 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 | `disableBrowser` | 船員的瀏覽器。任何任務都不會在自己的瀏覽器裡開啟網頁，任務也沒有 **瀏覽器** 分頁。已經開啟的瀏覽器會關閉。 |
 | `disableRemoteAccess` | 和其他裝置之間的所有連線。手機、平板和其他電腦都無法配對或連線，內建的 Tailscale、透過 SSH 的連線、保存在另一台電腦上的大副副本和手機通知都會停止。只有受管理的電腦自己的視窗和命令列能連到它的大副。 |
 | `disableDiagnostics` | 診斷。Infinitary 不會保留或傳送來自受管理的電腦或與它配對的手機的診斷，並會忘記它的安裝 ID 和等待傳送的事件。 |
+| `disableCardSharing` | 以連結分享卡片。沒有卡片會提供 **分享**，開啟中的連結仍列在設定中，可以複製或結束。 |
 | `disableUsageConnection` | 個人自己的用量回報。無法在設定中新增或編輯回報連線，已儲存的連線不再傳送任何內容，但仍提供 **移除**。Claude Code 受管理設定中的公司回報設定不屬於這種連線，會繼續回報。 |
 
 每台電腦讀取自己的原則。
 任務在這個人的另一台電腦上執行時，會遵循兩台電腦的原則中較嚴格的那一個，所以大副所在電腦上的原則，對它送到別處的工作同樣有效。
-診斷和用量回報連線只從大副所在的電腦傳送，所以 `disableDiagnostics` 和 `disableUsageConnection` 在那台電腦上生效。
+診斷、用量回報連線和分享的卡片只從大副所在的電腦傳送，所以 `disableDiagnostics`、`disableUsageConnection` 和 `disableCardSharing` 在那台電腦上生效。
 
 不認識某個鍵的 Infinitary 版本會在設定中列出它，但不會因它關閉任何東西。
 
@@ -149,6 +150,8 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 
 讀取檔案，以及在船員自己的專案副本中編輯，在每種模式下都會執行。
 這個模式適用於船員使用的每個模型，不論由哪個供應商執行。
+整合的呼叫和 GitHub 寫入會在應用程式自己的同意檢查中遵循模式：它們的讀取在每種模式下都會執行；在**自動審查**下，審查者會在任何先前的同意放行之前檢查每項變更或傳送；在**先問過你**下，每項變更或傳送只有在本人於其專屬卡片上同意一次後才會執行。
+在每種模式下，交付自身工作的任務仍會在沒有卡片、也不經審查的情況下寫入它在 GitHub 上的自有專案。
 
 在沒有任何位置設定 `allowedApprovalModes` 時，每種模式都允許，預設為 **完整存取**。
 一旦有位置設定了它，只有每個設定它的位置都列出的模式才會保持允許。
@@ -204,6 +207,7 @@ Hook 是一條指令，會在船員的每項操作執行之前或之後檢查這
 ```
 
 每個事件包含若干 Hook 群組，每個群組的 `matcher` 指出它在每個模型上涵蓋的操作，例如 `Bash` 代表 shell 指令，`Edit|Write` 代表編輯和新檔案。
+在 Claude 或 Antigravity 上工作的船員會以 shell 指令（例如 `infinitary-task-axi report`）呼叫 Infinitary 自己的工具，像是回報和卡片，所以 `Bash` Hook 也會看到這些呼叫；拒絕陌生指令的防護必須放行它們，否則船員無法回報。
 Infinitary 在操作之前的 `PreToolUse` 和操作之後的 `PostToolUse` 執行 `command` Hook；其他事件或類型的 Hook，設定會列為不執行。
 Hook 的回答方式和 Claude Code 中相同：在操作之前，結束代碼 2 或 `deny` 會停止操作，`ask` 會讓它等待這個人的許可；在操作之後，結束代碼 2 或 `block` 會把它的結果判為失敗。
 無法啟動的 Hook，或執行時間超過其 `timeout` 秒數（省略時為 60）的 Hook，會停止這項操作，或在操作之後把它的結果判為失敗。
@@ -771,6 +775,11 @@ Infinitary 用來執行模型的程式中，有兩個是完整的程式，帶有
   Claude Code 留給人決定的操作，只有在這個人在卡片上同意後才會執行。
   當你的 Claude Code 原則強制使用自動模式時，由 Claude 自己的審查者決定每項操作，你的 `autoReview` 規則會當作它的 `autoMode` 設定傳給它，Infinitary 的審查者不會再被詢問，所以兩次審查永遠不會疊加。
   設定 → **一般** 會指出關閉了略過權限的 Claude Code 原則，並說明 Claude 船員以哪種模式工作。
+  當它的沙盒不讓任何指令出去時（`allowUnsandboxedCommands` 為 `false`），船員的指令無法到達 Infinitary，所以 Claude 船員改用 Infinitary 的工具 `mcp__infinitary__app_command` 執行 Infinitary 自己的指令，其他指令仍留在沙盒中。
+  Infinitary 會像對每位船員一樣，在沙盒之外的自身程序中執行這些指令，因此沙盒的網路和檔案規則不約束它們：船員的瀏覽器在[它自己的限制](#limit-what-the-crews-browser-opens)內開啟頁面，整合會到達各自的服務，Infinitary 也會讀取指令指定的檔案，例如卡片的內文。
+  在那裡，Infinitary 會拒絕每一條會讓它在沙盒之外啟動程式的指令。
+  Hook 會以這個工具的名稱看到這些呼叫；由於 Claude 的審查者把 Infinitary 自己的工具留給 Infinitary，Infinitary 會像檢查其他任何模型上的操作一樣檢查每一次呼叫。
+  當你的原則還只接受它自己的權限規則時（`allowManagedPermissionRulesOnly`），這些呼叫也由 Claude 的審查者決定，Infinitary 的審查者不會被詢問。
 - **Antigravity** 在這個人的 Google 帳號和 Google 的條款下執行它自己的代理程式迴圈。
   它在每項操作前都會詢問 Infinitary，Infinitary 用與其他所有模型相同的檢查來回覆每一項，在 **自動審查** 下使用自己的審查者。
   Antigravity 自己拒絕的操作仍會被拒絕。

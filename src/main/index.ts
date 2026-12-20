@@ -1,6 +1,5 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { armWatchdog, isFreezeRecorderEnabled } from "../core/freeze/watchdog";
 import { hostPlatform } from "../core/platform";
 import { trustComputerRootsInBackground } from "../core/trustedRoots";
 import { appExecutable } from "./appExecutable";
@@ -9,7 +8,7 @@ import { preferHybridKeyExchange } from "./hybridKeyExchange";
 import { linkCommand, runLinkCommand } from "./linkCommand";
 import { hasNoScreen, NO_SCREEN_WORDS } from "./noScreen";
 import { personWordArg } from "./personWordArg";
-import { installMainProcessErrorHandlers } from "./processErrors";
+import { errorText, installMainProcessErrorHandlers } from "./processErrors";
 import { resetCommand } from "./reset/command";
 import { askLoginShellEarly, runCommand } from "./runCommand";
 import { takeRunAgentMark } from "./runEnvironment";
@@ -128,30 +127,28 @@ async function finishAskedReset(windowless = false): Promise<boolean> {
   }
 }
 
-/**
- * Arms the freeze recorder's watchdog where this build runs the recorder,
- * before the app's own code loads, so the recorder that takes it names a
- * stall from its first heartbeat (docs/freeze-recorder.md, "At startup").
- */
-async function armFreezeRecorder(): Promise<void> {
-  const { app } = await import("electron");
-  const build = { packaged: app.isPackaged, version: app.getVersion(), env: process.env };
-  if (isFreezeRecorderEnabled(build)) armWatchdog();
-}
-
 if (word) {
   const { showPersonWord } = await import("./personWord");
   void showPersonWord(word);
 } else if (work) {
-  const { prepareWorkMode, runWorkMode } = await import("./work");
-  // On Linux with no display, the work mode's own starts here, before
-  // Chromium opens one (./ownDisplay.ts).
-  if (await prepareWorkMode(work)) {
-    // Its first request trusts this computer's certificates (src/core/trustedRoots.ts). Read
-    // only once no early end is left: Electron on Linux can crash with a signal when the
-    // process exits while the reading thread is still starting.
-    await trustComputerRootsInBackground();
-    runWorkMode(work, dirname(fileURLToPath(import.meta.url)));
+  // A start that throws ends with its error and exit code 1, so the service manager or
+  // command that started it starts it again. Left to Electron, a rejected entry only
+  // reaches the uncaught-exception listeners, which log it (./processErrors.ts), and the
+  // process stays running with nothing on stdout or in its work log.
+  try {
+    const { prepareWorkMode, runWorkMode } = await import("./work");
+    // On Linux with no display, the work mode's own starts here, before
+    // Chromium opens one (./ownDisplay.ts).
+    if (await prepareWorkMode(work)) {
+      // Its first request trusts this computer's certificates (src/core/trustedRoots.ts). Read
+      // only once no early end is left: Electron on Linux can crash with a signal when the
+      // process exits while the reading thread is still starting.
+      await trustComputerRootsInBackground();
+      runWorkMode(work, dirname(fileURLToPath(import.meta.url)));
+    }
+  } catch (error) {
+    await new Promise((done) => process.stderr.write(`${errorText(error)}\n`, done));
+    process.exit(1);
   }
 } else if (status) {
   // Read before readiness: no screen, lock, core, migration or saved-data write.
@@ -214,7 +211,8 @@ if (word) {
   const agentMark = takeRunAgentMark(process.env);
   askLoginShellEarly(run);
   if (await finishAskedReset(true)) {
-    await armFreezeRecorder();
+    // Armed before the app's own code loads; a window arms its own only as it starts its own core.
+    (await import("./freezeArming")).armFreezeRecorder();
     const { startApp } = await import("./app");
     await startApp(dirname(fileURLToPath(import.meta.url)), { args: run, agentMark });
   }
@@ -223,7 +221,6 @@ if (word) {
   process.stderr.write(`${NO_SCREEN_WORDS.join("\n")}\n`);
   process.exit(1);
 } else if (await finishAskedReset()) {
-  await armFreezeRecorder();
   const { startApp } = await import("./app");
   await startApp(dirname(fileURLToPath(import.meta.url)));
 }

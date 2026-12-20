@@ -21,15 +21,15 @@ source:
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
-    "c72fde7454e5ffb9"
+    "e33fcbf98aab9345"
   "#use-history-and-backups":
-    "027ef3c0cb929478"
+    "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
     "12f606c592455d0d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
-    "3555cb855578838e"
+    "f344ddb68beb9138"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
 title: 機密
@@ -208,7 +208,7 @@ Infinitary 會自己執行指令或讀取檔案，只保存你勾選的項目。
 
 ## 整合的金鑰 {#keys-for-your-integrations}
 
-當你在設定 → **整合** 裡登入 Google 或某個 MCP 伺服器，或加入一個帶有金鑰的 MCP 伺服器時，Infinitary 會把這些金鑰保存在「機密」裡。
+當你在設定 → **整合** 裡登入 Google、GitHub、GitLab、Bitbucket 或某個 MCP 伺服器，或加入一個帶有金鑰的 MCP 伺服器時，Infinitary 會把這些金鑰保存在「機密」裡。
 你在那裡設定的 Google 用戶端的密鑰，它也會保存。
 「機密」會列出它們，並以 **在整合中管理** 取代「更換」和「忘記」。
 伺服器的金鑰還會提供 **複製值**；登入的項目則沒有。
@@ -220,6 +220,7 @@ Infinitary 使用它們時不會問你，因為登入或加入帶有金鑰的伺
 ## 使用紀錄和備份 {#use-history-and-backups}
 
 **使用紀錄** 會列出每一次使用：哪些機密、理由、程式、如何被允許以及結果如何，絕不會列出值。
+當船員的執行因 Infinitary 能判斷的原因失敗時，例如它需要的檔案沒有隨副本帶上，該列也會寫明這個原因，絕不會列出執行的輸出。
 應用程式用你給它的金鑰或登入自行進行的使用，例如 **網頁搜尋** 或決策模型，會逐條列出最近十次，更早的按天計為一行，並註明結果如何。
 它會保留到你刪除為止，並附上 **匯出歷史紀錄** 和 **刪除歷史紀錄**。
 
@@ -275,6 +276,7 @@ Infinitary 使用它們時不會問你，因為登入或加入帶有金鑰的伺
 
 「機密」的底部會列出 **已登入的網站**：你在任務的瀏覽器裡登入過的網站。
 它們留在那台電腦的瀏覽器設定檔裡，而不是受保護的儲存區裡。
+在不保存受保護機密的電腦上，「機密」裡只有這份清單。
 請看 [船員的瀏覽器](/zh-hant/the-crews-browser/#signed-in-sites)。
 
 ## 大副搬家時 {#when-your-first-mate-moves}

@@ -3,17 +3,17 @@ source:
   start:
     "996347c04e756ac3"
   "#what-you-can-turn-off":
-    "aee144d2a9279662"
+    "4bb3c12c24754c83"
   "#allow-only-some-kinds-of-remote-connection":
     "b459c032b5882e9b"
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "74c2ed780ebd2606"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "3a26bddb3fab420b"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -71,7 +71,7 @@ source:
   "#carry-over-a-claude-code-or-codex-policy":
     "574e2da20251fd52"
   "#what-claude-code-and-antigravity-still-enforce":
-    "906c4068edf75cdb"
+    "f7acfe4a30d37eb2"
 title: Gérer Infinitary dans votre organisation
 description: Pour les administrateurs. Désactivez le navigateur de l’équipage, l’accès à distance, les Diagnostics et les rapports d’utilisation propres à une personne, limitez les sites qu’ouvre le navigateur de l’équipage et les comptes auxquels il se connecte, demandez un accord avant qu’un autre appareil pilote un ordinateur, limitez ce que l’équipage fait de lui-même et exécutez vos propres hooks avant chaque action de l’équipage, limitez les serveurs MCP qu’il joint, les compétences qu’il lit et la provenance de ses procédures et panneaux, sur les ordinateurs que vous gérez, avec un profil Mac, une stratégie de groupe Windows ou un fichier de stratégie, et envoyez l’utilisation, les erreurs et un journal d’audit à votre propre collecteur.
 ---
@@ -89,11 +89,12 @@ Chaque réglage est un interrupteur : `true` désactive sa partie, et `false`, o
 | `disableBrowser` | Le navigateur de l’équipage. Aucune tâche n’ouvre de page web dans un navigateur à elle, et une tâche n’a pas d’onglet **Navigateur**. Un navigateur déjà ouvert se ferme. |
 | `disableRemoteAccess` | Toute connexion depuis ou vers un autre appareil. Téléphones, tablettes et autres ordinateurs ne peuvent ni se jumeler ni se connecter, et Tailscale intégré, les connexions par SSH, les copies du second gardées sur un autre ordinateur et les notifications sur le téléphone s’arrêtent. Seules la fenêtre et la ligne de commande de l’ordinateur géré atteignent son second. |
 | `disableDiagnostics` | Les Diagnostics. Infinitary ne garde et n’envoie aucun diagnostic depuis l’ordinateur géré ni depuis les téléphones jumelés avec lui, et oublie son identifiant d’installation et les événements en attente d’envoi. |
+| `disableCardSharing` | Le partage de cartes sous forme de liens. Aucune carte ne propose **Partager**, et les liens actifs restent listés dans les Réglages pour être copiés ou pour y mettre fin. |
 | `disableUsageConnection` | Les rapports d’utilisation propres à la personne. Aucune connexion de rapports ne peut être ajoutée ou modifiée dans les Réglages, et celle déjà enregistrée n’envoie rien, tandis que **Retirer** reste proposé. Une configuration de rapports d’entreprise dans les réglages gérés de Claude Code n’est pas cette connexion et continue d’envoyer ses rapports. |
 
 Chaque ordinateur lit sa propre stratégie.
 Quand une tâche tourne sur un autre ordinateur de la personne, elle suit la plus stricte des stratégies des deux ordinateurs, si bien qu’une stratégie sur l’ordinateur où vit le second vaut aussi pour le travail qu’il envoie ailleurs.
-Les Diagnostics et la connexion de rapports d’utilisation n’envoient que depuis l’ordinateur où vit le second, donc `disableDiagnostics` et `disableUsageConnection` s’appliquent là.
+Les Diagnostics, la connexion de rapports d’utilisation et les cartes partagées n’envoient que depuis l’ordinateur où vit le second, donc `disableDiagnostics`, `disableUsageConnection` et `disableCardSharing` s’appliquent là.
 
 Une version d’Infinitary qui ne connaît pas une clé la liste dans les Réglages et ne désactive rien pour elle.
 
@@ -149,6 +150,8 @@ Chaque personne choisit **Actions de l’équipage** dans Réglages → **Géné
 
 Lire des fichiers, et modifier à l’intérieur de la copie du projet propre à l’équipier, s’exécutent dans tous les modes.
 Le mode vaut pour chaque modèle qu’utilise l’équipage, quel que soit le fournisseur qui le fait tourner.
+Les appels d’une intégration et les écritures sur GitHub sont soumis au mode dans la vérification de consentement propre à l’app : leurs lectures s’exécutent dans tous les modes, en **Revue automatique** le relecteur examine chaque modification ou envoi avant qu’un oui antérieur ne le laisse passer, et en **Demander d’abord** chaque modification ou envoi ne s’exécute qu’après le oui de la personne sur sa propre carte, une fois.
+Dans tous les modes, une tâche qui livre son travail écrit toujours dans son propre projet sur GitHub sans carte ni relecture.
 
 Tant qu’aucun endroit ne fixe `allowedApprovalModes`, chaque mode est autorisé et **Accès complet** est le mode par défaut.
 Dès qu’un endroit fixe cette clé, un mode ne reste autorisé que si chaque endroit qui la fixe liste ce mode.
@@ -204,6 +207,7 @@ Ils s’exécutent avant les hooks propres à chaque personne, à chaque action 
 ```
 
 Chaque événement contient des groupes de hooks, et le `matcher` de chaque groupe nomme les actions qu’il couvre sur chaque modèle, comme `Bash` pour les commandes shell ou `Edit|Write` pour les modifications et les nouveaux fichiers.
+Un équipier sur Claude ou Antigravity appelle les outils propres d’Infinitary, comme ses rapports et ses cartes, sous forme de commandes shell comme `infinitary-task-axi report`, donc un hook `Bash` voit aussi ces appels ; un garde qui refuse les commandes qu’il ne connaît pas doit les laisser passer, sinon l’équipage ne peut plus faire son rapport.
 Infinitary exécute les hooks `command` à `PreToolUse`, avant une action, et à `PostToolUse`, après elle ; Réglages indique qu’un hook de tout autre événement ou type ne s’exécute pas.
 Un hook répond comme dans Claude Code : avant une action, le code de sortie 2 ou `deny` l’arrête, et `ask` la retient jusqu’à l’accord de la personne ; après une action, le code de sortie 2 ou `block` fait échouer son résultat.
 Un hook qui ne peut pas démarrer, ou qui dépasse son `timeout` en secondes (60 s’il est absent), arrête l’action, ou fait échouer son résultat après elle.
@@ -771,6 +775,11 @@ Un modèle sur l’un d’eux répond à deux stratégies, celle de cette page e
   Une action que Claude Code retient pour une personne ne s’exécute qu’après le oui de la personne sur une carte.
   Quand votre stratégie Claude Code impose le mode auto, le propre relecteur de Claude décide de chaque action, avec vos règles `autoReview` qui lui sont passées comme son réglage `autoMode`, et le relecteur d’Infinitary n’est pas sollicité en plus, si bien que deux revues ne s’empilent jamais.
   Réglages → **Général** nomme une stratégie Claude Code qui désactive le contournement des permissions, et indique dans quel mode travaillent les équipiers Claude.
+  Quand son bac à sable ne laisse sortir aucune commande (`allowUnsandboxedCommands` à `false`), les commandes d’un équipier n’atteignent pas Infinitary, donc un équipier Claude exécute les commandes propres d’Infinitary par l’outil `mcp__infinitary__app_command` d’Infinitary, et toute autre commande reste dans le bac à sable.
+  Infinitary exécute ces commandes dans son propre processus, hors du bac à sable, comme il le fait pour chaque équipier, si bien que les règles de réseau et de fichiers du bac à sable ne les limitent pas : le navigateur de l’équipage ouvre des pages dans [ses propres limites](#limit-what-the-crews-browser-opens), les intégrations atteignent leurs services, et Infinitary lit les fichiers qu’une commande nomme, comme le corps d’une carte.
+  Là, Infinitary refuse chaque commande qui lui ferait démarrer un programme hors du bac à sable.
+  Un hook voit ces appels sous le nom de cet outil, et Infinitary vérifie chacun comme il vérifie une action sur n’importe quel autre modèle, puisque le relecteur de Claude laisse les outils propres d’Infinitary à Infinitary.
+  Quand votre stratégie n’accepte en outre que ses propres règles d’autorisation (`allowManagedPermissionRulesOnly`), le relecteur de Claude décide aussi de ces appels, et le relecteur d’Infinitary n’est pas sollicité.
 - **Antigravity** fait tourner sa propre boucle d’agent sous le compte Google de la personne et les conditions de Google.
   Il demande à Infinitary avant chaque action, et Infinitary répond à chacune par la même vérification que pour tout autre modèle, avec son propre relecteur en **Revue automatique**.
   Une action qu’Antigravity refuse de lui-même reste refusée.

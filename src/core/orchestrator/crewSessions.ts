@@ -60,6 +60,7 @@ import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
 import { keptOn, reopenedOn } from "./reopenedOn";
 import { noteOpenedAt, openOnLane } from "./repairConversations";
+import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
 import { restBuilder } from "./restingBuilder";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
@@ -204,6 +205,11 @@ export class CrewSessions {
       ...this.core.placement.computersFor(crewmate.machineId),
       // Its app reads here are answerable by the quiet check; there, that computer keeps its own.
       ...(crewmate.machineId === LOCAL_MACHINE_ID ? { openReads: task.openReads } : {}),
+      // A bare command run through its command tool shows what the channel's would; a computer
+      // that runs work builds its own, since a function does not cross to it.
+      ...(crewmate.appCommandTool
+        ? { appHome: (command: string) => this.core.toolHooks.appCommandHome(task.id, command) }
+        : {}),
       ...(crewmate.machineId === LOCAL_MACHINE_ID ||
       this.core.options.machines?.listsChange?.(crewmate.machineId, CODEX_WEB_SEARCH)
         ? {}
@@ -488,6 +494,7 @@ export class CrewSessions {
       taskKey: task.key || task.id,
       ...(saved ? { saved } : {}),
       ...this.savedPlan(task.id),
+      ...this.foldStanding(task.id, told),
     });
   }
 
@@ -518,7 +525,17 @@ export class CrewSessions {
       taskKey: record.key || taskId,
       ...(saved ? { saved } : {}),
       ...this.savedPlan(taskId),
+      ...this.foldStanding(taskId, told),
     });
+  }
+
+  /** The list a fold line serves after it (`foldStandingWords`), read now. */
+  private foldStanding(taskId: string, told: "folded" | "maybe"): { allowed?: string } {
+    const allowed = foldStandingWords(
+      told,
+      restartStanding(this.core.options.tasks, this.core.options.tasks.get(taskId)),
+    );
+    return allowed ? { allowed } : {};
   }
 
   /** The task's saved plan for its fold line, when it has one. */
@@ -592,6 +609,23 @@ export class CrewSessions {
   }
 
   /**
+   * `rows` as the turn composed now serves them: each restart's row with the
+   * task's list and policies read at this moment (`restartStanding`), so the
+   * conversation that replaced the earlier one reads them after its brief.
+   * The copies are never written back.
+   */
+  withStandingNow<Row extends Pick<InboxRow, "facts">>(
+    taskId: string,
+    rows: readonly Row[],
+  ): Row[] {
+    if (!rows.some((row) => row.facts?.kind === "conversation-restart")) return [...rows];
+    return rowsWithStanding(
+      rows,
+      restartStanding(this.core.options.tasks, this.core.options.tasks.get(taskId)),
+    );
+  }
+
+  /**
    * A renewed conversation's reason still waiting on the lane, claimed for
    * the turn about to start so it rides that turn and a clean end acks it.
    */
@@ -602,7 +636,7 @@ export class CrewSessions {
       .filter((row) => row.facts?.kind === "conversation-restart" && !claimed.has(row.id));
     if (leading.length === 0) return [];
     this.core.options.inbox.markDelivered(leading.map((row) => row.id));
-    return leading;
+    return this.withStandingNow(taskId, leading);
   }
 
   async cleanupFailedSpawn(task: TaskRuntime): Promise<void> {
@@ -1069,7 +1103,10 @@ export class CrewSessions {
     this.acceptOpened(session);
     this.core.moves.openedThere(record.id);
     // A sibling account the resume moved to is written, and said, only
-    // once the conversation on it was accepted.
+    // once the conversation on it was accepted. A move to another computer
+    // binds an account there by its own choice, never because the one it
+    // ran on failed, so that account is written and not said (INF-14952,
+    // part C: a move is the app's own step).
     if (attachment.changed) {
       this.core.options.tasks.atomic(
         () => {
@@ -1078,14 +1115,16 @@ export class CrewSessions {
         },
         () => attachment.selected?.(),
       );
-      const moved = attachment.accountId
-        ? `moved to ${this.core.options.accounts?.labelOf(attachment.accountId, local ? null : machine) ?? "another account"}`
-        : "continuing without a bound account";
-      this.core.options.broadcastEvent({
-        type: "firstmate_note",
-        text: `Task "${record.title}" ${moved} - its previous account is no longer available.`,
-        taskId: record.id,
-      });
+      if (!moving) {
+        const moved = attachment.accountId
+          ? `moved to ${this.core.options.accounts?.labelOf(attachment.accountId, local ? null : machine) ?? "another account"}`
+          : "continuing without a bound account";
+        this.core.options.broadcastEvent({
+          type: "firstmate_note",
+          text: `Task "${record.title}" ${moved} - its previous account is no longer available.`,
+          taskId: record.id,
+        });
+      }
     }
     task.unsubscribe = await this.core.toolHooks.follow(task, session);
     this.endIfLetGo(task);

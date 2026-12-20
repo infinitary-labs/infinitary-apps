@@ -26,16 +26,15 @@ import {
   type CardMessage,
   PAST_CARD_WORDS_LEAD,
 } from "@shared/cards";
-import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
 import {
   FOLDED_INTO_16_SINCE,
   MESSAGES_WHILE_READING,
   SCENE_OBSERVATIONS_SINCE,
   speaksSince,
 } from "@shared/contractFeatures";
-import { ENDED_CHIP_LABEL, ENDED_CLOSE_LABEL, endedLineWords } from "@shared/endedCard";
+import { ENDED_CLOSE_LABEL, endedLineOf } from "@shared/endedCard";
 import type { FmEvent } from "@shared/events";
-import { englishOf } from "@shared/i18n/said";
+import { englishOf, said } from "@shared/i18n/said";
 import { PROTOCOL_VERSION, VIEW_FLOOR } from "@shared/ipc";
 import { pastEndingWords } from "@shared/pastCard";
 import { RISK_WORDS } from "@shared/risk";
@@ -62,6 +61,7 @@ import { disposableCustody } from "./disposableCustody";
 import { standInDnsSd } from "./dnsSdStandIn";
 import { raiseAskedCard, raiseAskedOriginCards } from "./phoneAskedCards";
 import { phoneBackgroundWaits } from "./phoneBackgroundWaits";
+import { BEFORE_CALLS, startPhoneCall } from "./phoneCall";
 import { keepHarbourCardFiles } from "./phoneCardFiles";
 import { phoneCardReadControls } from "./phoneCardReads";
 import { carriedHeard, raiseCarriedCard, showCarriedPast } from "./phoneCarried";
@@ -106,9 +106,10 @@ import {
   phoneAppearanceCommand,
   phoneSettingsState,
   readPhoneAllowanceAgain,
-  seedPhoneAutomations,
   seedPhoneSettings,
+  seedRunningPhoneSettings,
 } from "./phoneSettings";
+import { phoneShareControls, startPhoneShare } from "./phoneShareCard";
 import { phoneSshControls } from "./phoneSsh";
 import { phoneTakeOverControls } from "./phoneTakeOver";
 import { phoneTalkControls, TALK_WRITES } from "./phoneTalk";
@@ -163,8 +164,8 @@ export async function startPhoneHome(
     ): Promise<PhoneKeyOutcome & { key: "tab" | "return" | "escape" }>;
   },
   // INF-3563: the Settings pages part's computer starts with accounts, projects, usage and automations to show.
-  // INF-5265: a second computer beside it names itself (tests/helpers/phoneSecondHome.ts).
-  options: { settings?: boolean; name?: string; launch?: boolean } = {},
+  // INF-5265: a second computer beside it names itself (tests/helpers/phoneSecondHome.ts); `call` picks a voice (phoneCall.ts).
+  options: { settings?: boolean; name?: string; launch?: boolean; call?: boolean } = {},
 ) {
   const homeName = options.name ?? (options.launch ? LAUNCH_HOME_NAME : "Test Mac mini");
   // The move-reach part opens the connection again at another port (`reach-another-start`).
@@ -192,6 +193,7 @@ export async function startPhoneHome(
     };
   };
   pointSenderAtRelay(pushRelay.url);
+  const shareStandIn = await startPhoneShare();
   const userData = join(root, "app");
   const paths = appPathsFor(userData);
   mkdirSync(paths.authDir, { recursive: true });
@@ -203,6 +205,7 @@ export async function startPhoneHome(
     JSON.stringify(options.launch ? prepareLaunchHome(models) : models),
   );
   if (options.settings) seedPhoneSettings(root, userData);
+  const call = options.call ? await startPhoneCall(userData) : undefined;
   let secretConfirms = 0;
   /** INF-5265: the cards `homes-card` made on this home. */
   let homesCards = 0;
@@ -260,9 +263,10 @@ export async function startPhoneHome(
   const scene = phoneSceneFixture(core, userData, () => connection.settled());
   const driftCard = phoneSceneDrift(core);
   const google = phoneGoogleControls(core, googleStandIn);
-  const settingsRules = options.settings ? await seedPhoneAutomations(core) : {};
+  const settingsRules = options.settings ? await seedRunningPhoneSettings(core) : {};
   const panels = phonePanelControls(core, frameLib);
   const launch = phoneLaunchWorld(core, userData, frameLib, () => connection.settled());
+  const sharing = phoneShareControls(core, () => shareStandIn.address);
   const cardReads = phoneCardReadControls(core, async () => {
     sqlEntry ??= await bundleSqlProcess();
   });
@@ -587,7 +591,7 @@ export async function startPhoneHome(
     without: readonly string[] = [],
   ) => {
     const connection = startConnection({
-      dispatch: async (channel, args, actor) => {
+      dispatch: async (channel, args, actor, viewer) => {
         if (channel === "inf:conversation:state" || channel === "inf:computers:presence") {
           sceneObservationReads += 1;
           if (!sceneSupport) throw new Error("This older home has no scene observation reads");
@@ -654,7 +658,7 @@ export async function startPhoneHome(
         const update = homeUpdate.answer(channel);
         if (update) return update as Awaited<ReturnType<typeof core.dispatch<typeof channel>>>;
         moveReach.heard(channel, args, actor);
-        const result = await core.dispatch(channel, args, actor);
+        const result = await core.dispatch(channel, args, actor, viewer);
         const lost = channel === "inf:converse" ? loseNextReply : undefined;
         if (lost === "after" || typeof lost === "number") loseNextReply = undefined;
         if (lost === "after") await connection.close();
@@ -1192,25 +1196,6 @@ export async function startPhoneHome(
           break;
         case "GET panel-state":
           result = await panels.state();
-          break;
-        // INF-5531 piece 2's phone part: a crewmate's card that reads live, a task added under it, and its end.
-        case "POST live-card":
-          result = await cardReads.card();
-          break;
-        case "POST live-card-add-task":
-          result = await cardReads.addTask();
-          break;
-        case "POST live-card-end":
-          result = await cardReads.end();
-          break;
-        case "POST live-card-beside":
-          result = await cardReads.beside();
-          break;
-        case "POST live-card-beside-end":
-          result = await cardReads.endBeside();
-          break;
-        case "POST live-card-past":
-          result = await cardReads.past();
           break;
         case "GET state":
           result = {
@@ -1960,10 +1945,10 @@ export async function startPhoneHome(
         case "POST carried-past":
           result = await showCarriedPast(core, cardIDs.carried);
           break;
-        // A computer from before the change: this build's home whose welcome leaves choice-attachments out.
+        // A computer from before both changes: this build's home whose welcome leaves choice-attachments and calls out.
         case "POST carried-older-home":
           await connection.close();
-          connection = connect(PROTOCOL_VERSION, true, undefined, [CHOICE_ATTACHMENTS]);
+          connection = connect(PROTOCOL_VERSION, true, undefined, BEFORE_CALLS);
           await connection.settled();
           result = { ok: true };
           break;
@@ -2447,9 +2432,9 @@ export async function startPhoneHome(
           result = {
             id,
             title: shown.title,
-            chip: ENDED_CHIP_LABEL,
+            chip: englishOf(said("uiCardKindEnded")),
             close: ENDED_CLOSE_LABEL,
-            line: endedLineWords("firstmate", reason),
+            line: endedLineOf("firstmate", reason).line,
           };
           break;
         }
@@ -3140,15 +3125,9 @@ export async function startPhoneHome(
           observations.push({ check: "phone-continue-and-steer", result });
           break;
         case "POST capture-composer-start":
-          await controls?.start("composer");
-          result = { ok: true };
-          break;
         case "POST capture-talk-start":
-          await controls?.start("talk");
-          result = { ok: true };
-          break;
         case "POST capture-reopen-start":
-          await controls?.start("reopen");
+          await controls?.start(command?.replace(/^capture-|-start$/g, ""));
           result = { ok: true };
           break;
         case "POST capture-start":
@@ -3187,11 +3166,18 @@ export async function startPhoneHome(
             (await secretUses.command(`${request.method} ${command}`));
           result ??= await projectFilterCommand(core, writes, until, command ?? "");
           result ??= await tasksRestCommand(core, command ?? "");
+          // INF-5531 piece 2's live card, and INF-14427's card to share, a vote and a note from its link, and its links.
+          result ??=
+            (await cardReads.command(`${request.method} ${command}`)) ??
+            (await sharing.command(`${request.method} ${command}`));
           result ??= await runCard.command(`${request.method} ${command}`);
           result ??= await launch.command(`${request.method} ${command}`, () =>
             controlBody(request),
           );
           result ??= await sentRows.command(request, command, controlBody);
+          result ??= await call?.command(core, `${request.method} ${command}`, () =>
+            controlBody(request),
+          );
           result ??= await panels.command(`${request.method} ${command}`);
           result ??= await newCards.command(
             `${request.method} ${command}`,
@@ -3299,6 +3285,8 @@ export async function startPhoneHome(
       await provider.close();
       await googleStandIn.close();
       await pushRelay.close();
+      await shareStandIn.close();
+      await call?.stop();
     },
   };
 }

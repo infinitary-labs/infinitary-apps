@@ -52,8 +52,13 @@ export type WindowCommandRunner = "main" | "shell";
  */
 export type CommandRisk = "view" | "edit" | "navigate" | "close";
 
-/** A part of the app a build may not offer, and whether this one does; one unread is not offered. */
-export type CommandSection = "devices" | "secrets" | "calls";
+/**
+ * A part of the app a build may not offer, and whether this one does; one
+ * unread is not offered. `secretsTab` is Settings -> Secrets, offered with
+ * protected storage or for Signed-in sites alone; `secrets` is protected
+ * storage itself.
+ */
+export type CommandSection = "devices" | "secrets" | "secretsTab" | "calls";
 export type CommandSections = Partial<Record<CommandSection, boolean>> & {
   browserDisabled?: boolean;
 };
@@ -83,9 +88,10 @@ export type KeyboardCommand = {
   /**
    * The part of the app it acts in, which this build may not offer, such as
    * Devices behind the multi-machine gate (docs/devices.md), Secrets in a
-   * build without protected storage (docs/secrets.md) or calls outside an
-   * alpha (docs/live-voice.md): command search and Keyboard settings list it
-   * only where that part shows, and it is refused anywhere else.
+   * build without protected storage (docs/secrets.md) or calls where the
+   * first mate's computer runs a stable build from before calls left alpha
+   * (docs/live-voice.md): command search and Keyboard settings list it only
+   * where that part shows, and it is refused anywhere else.
    */
   section?: CommandSection;
 } & (
@@ -656,6 +662,36 @@ export const KEYBOARD_COMMANDS = {
     keys: [],
     get searchWords() {
       return searchWords(m.commandCardsMaximizeWords());
+    },
+  },
+  // Share in the card's menu (docs/card-links.md, "The Share panel"): opens the shown card's Share panel. INF-15064
+  // gives it ⇧⌘S once Share moved into the ⋯ menu, a key no other command, preset or system key holds.
+  "cards.share": {
+    get label() {
+      return m.commandCardsShare();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "s", meta: true, shift: true }],
+    get searchWords() {
+      return searchWords(m.commandCardsShareWords());
+    },
+  },
+  // What came in from the link (docs/card-links.md, "What came in from the link"): opens the shown card's From the
+  // link view; chosen by name.
+  "cards.link-input": {
+    get label() {
+      return m.commandCardsLinkInput();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCardsLinkInputWords());
     },
   },
   // INF-5167's plan: ⌘F finds words in the shown card, as ⌘F finds in a
@@ -1384,7 +1420,7 @@ export const KEYBOARD_COMMANDS = {
     get searchWords() {
       return searchWords(m.commandSettingsSecretsWords());
     },
-    section: "secrets",
+    section: "secretsTab",
   },
   // INF-4718's plan, piece 2: starts the ask to move secrets from another tool
   // in the message box, for the captain to name the tool; no default key.

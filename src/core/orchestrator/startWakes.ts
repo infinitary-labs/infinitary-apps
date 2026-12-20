@@ -12,10 +12,12 @@ import type { DeviceChip, DeviceSystem } from "@shared/devices";
 import { softHoldWords } from "@shared/holds";
 import type { PlacementRequirements, WorkSystem } from "@shared/placement";
 import { appTool, seatTool, seatWords } from "../axi/appToolWords";
+import { CAPTAIN_WAIT_WORDS } from "../prompts/captainWait";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import type { LeftOut, LeftOutReason } from "../routing/placementEngine";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
+import type { ProjectShares } from "../tasks/tagProjects";
 import type { TaskGraph } from "../tasks/taskGraph";
 import { RESULT_WORDS, resultText } from "../tasks/taskResult";
 import { type NamedModel, namedModelWords } from "./namedModel";
@@ -298,6 +300,17 @@ export type StartFacts =
     }
   | {
       /**
+       * Queued tag-moment side-effect work whose waits merged in more than
+       * one project (docs/task-graph.md, "A side-effect task"): no tag holds
+       * it all, so it stays unstarted.
+       */
+      kind: "tag-projects";
+      task: WakeKeyedTask;
+      /** Each project's share of the merged work, the project holding the most first. */
+      projects: { project: string; merged: WakeKeyedTask[] }[];
+    }
+  | {
+      /**
        * A plan the captain approved with its card's default choice, whose
        * declared parts start_plan never filed once the first mate's turn on
        * its close ended (docs/task-graph.md, "An approved plan's chain").
@@ -527,7 +540,7 @@ export const START_WORDS: KindWords<StartFacts> = {
       : `[fm-op] queued task ${facts.task.id} "${facts.task.title}" started - its wait ended. A crewmate is working on it now${facts.model ? `, ${namedModelWords(facts.model)}` : ""}.`,
   "captain-hold-ended": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
-    `[fm-op] task ${facts.task.key} "${facts.task.title}" waited on the captain's word behind ${facts.behind.map((task) => `${task.key} "${task.title}" (${task.closed})`).join(", ")}, which ${facts.behind.length === 1 ? "has" : "have all"} closed, so the app ended that hold. Ask the captain on a card naming ${facts.task.key} in task_id whether to start it now, unless their words already said to start it once that work closed: then ${seatTool("update_task")} start_now. If they say to keep it waiting, record that with ${seatTool("update_task")} captain_stop true.`,
+    `[fm-op] task ${facts.task.key} "${facts.task.title}" waited on the captain's word behind ${facts.behind.map((task) => `${task.key} "${task.title}" (${task.closed})`).join(", ")}, which ${facts.behind.length === 1 ? "has" : "have all"} closed, so the app ended that hold. Ask the captain on a card naming ${facts.task.key} in task_id whether to start it now, unless their words already said to start it once that work closed: then ${seatTool("update_task")} start_now. If they say to keep it waiting, record that with ${seatTool("update_task")} captain_stop true. ${CAPTAIN_WAIT_WORDS}`,
   "queued-start-failed": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     facts.by === "captain"
@@ -609,6 +622,14 @@ export const START_WORDS: KindWords<StartFacts> = {
     const waits = facts.waits.map((wait) => `${wait.key} "${wait.title}" (${wait.closed})`);
     // i18n-exempt: a wake served to the first mate's model
     return `[fm-op] queued side-effect task ${facts.task.id} ${facts.task.key} "${facts.task.title}" stays unstarted: every task it waits on closed with nothing merged (${waits.join(", ")}), so nothing has shipped for its outside action to tell. Read its goal before asking the captain: it may already record their word on what the outside item hears.`;
+  },
+  "tag-projects": (facts) => {
+    const shares = facts.projects.map(
+      (share) =>
+        `${share.merged.map((task) => `${task.key} "${task.title}"`).join(", ")} in ${share.project}`,
+    );
+    // i18n-exempt: a wake served to the first mate's model
+    return `[fm-op] queued side-effect task ${facts.task.id} ${facts.task.key} "${facts.task.title}" stays unstarted: its moment is a tag holding all the work it waits on, and that work merged in more than one project (${shares.join("; ")}), while a tag belongs to one project, so no tag will ever hold it all. Read its goal and the person's standing directions before asking the captain: when it tells of one project's release, remove its waits on the other projects' work with ${seatTool("link_tasks")} remove so that project's tag starts it; when the merges themselves are its moment, set moment merge with ${seatTool("update_task")}, which starts it; otherwise drop it.`;
   },
   "plan-unfiled": (facts) => {
     const declared = [
@@ -694,6 +715,33 @@ export function nothingMergedWake(
 }
 
 /**
+ * The one wake for queued tag-moment work whose waits merged in more than one
+ * project: told once for that merged work, so a wait moved, added or removed
+ * since is new information.
+ */
+export function tagProjectsWake(
+  record: Pick<TaskRecord, "id" | "key" | "title">,
+  projects: ProjectShares,
+): TypedWake & { once: string } {
+  const keyed = (task: Pick<TaskRecord, "id" | "key" | "title">): WakeKeyedTask => ({
+    id: task.id,
+    key: task.key || task.id,
+    title: task.title,
+  });
+  return {
+    facts: {
+      kind: "tag-projects",
+      task: keyed(record),
+      projects: projects.map(({ project, merged }) => ({ project, merged: merged.map(keyed) })),
+    },
+    once: `tag-projects:${projects
+      .flatMap((share) => share.merged.map((task) => task.id))
+      .toSorted()
+      .join(",")}`,
+  };
+}
+
+/**
  * The one wake for queued work an answered plan's parts still hold: told
  * once for each plan and whether its chain was filed, so a filing that
  * leaves the wait in place is new information.
@@ -760,8 +808,8 @@ export function planUnfiledWake(
  *
  * A side-effect task's wait whose answer carries on in other work moves there
  * before anything reads it as finished; one whose every wait then closed with
- * nothing merged stays unstarted and is one wake (docs/task-graph.md, "A
- * side-effect task").
+ * nothing merged, or whose tag-moment waits merged in more than one project,
+ * stays unstarted and is one wake (docs/task-graph.md, "A side-effect task").
  *
  * A wait on an answered plan whose card declared parts moves to the parts it
  * filed; one no part took stays unstarted and is one wake (docs/task-graph.md,
@@ -781,6 +829,10 @@ export function carryWaitsOn(
   for (const { record, waits } of graph.listNothingMerged()) {
     if (waits.some((wait) => host.closeUnhandled(wait.id))) continue;
     host.notify(nothingMergedWake(record, waits), record);
+  }
+  for (const { record, projects } of graph.listMergedApart()) {
+    if (graph.blockers(record.id).some((wait) => host.closeUnhandled(wait.id))) continue;
+    host.notify(tagProjectsWake(record, projects), record);
   }
   graph.carryLatePlanWaits("host");
   for (const { record, plans } of graph.listAwaitingPlanParts()) {

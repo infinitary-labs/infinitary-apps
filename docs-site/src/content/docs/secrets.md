@@ -175,7 +175,7 @@ When that command needs a key Secrets keeps, you confirm it the same way, and In
 
 ## Keys for your integrations
 
-When you sign in to Google or to an MCP server, or add an MCP server with keys, in Settings → **Integrations**, Infinitary keeps those keys in Secrets.
+When you sign in to Google, GitHub, GitLab, Bitbucket or an MCP server, or add an MCP server with keys, in Settings → **Integrations**, Infinitary keeps those keys in Secrets.
 It keeps the secret of the Google client you set up there too.
 Secrets lists them with **Manage in Integrations** in place of Replace and Forget.
 A server's key also offers **Copy value**; a sign-in's entry does not.
@@ -187,6 +187,7 @@ See [Integrations](/integrations/).
 ## Use history and backups
 
 **Use history** lists each use: which secrets, the reason, the program, how it was allowed and how it ended, never a value.
+When a crewmate's run fails for a reason Infinitary can tell, such as a file it needs that its copy left out, the row says that reason too, never the run's output.
 Uses the app makes on its own with a key or sign-in you gave it, such as **Web search** or a decision model, list their newest ten one by one and count older ones on one line a day, with how they ended.
 It stays until you delete it, with **Export history** and **Delete history**.
 
@@ -242,6 +243,7 @@ On a computer that cannot confirm it is you, **Restore from backup** and **Start
 
 The foot of Secrets lists **Signed-in sites**: the sites you signed in to in a task's browser.
 They stay in that computer's browser profile, not in protected storage.
+On a computer that keeps no protected secrets, Secrets holds only this list.
 See [The crew's browser](/the-crews-browser/#signed-in-sites).
 
 ## When your first mate moves

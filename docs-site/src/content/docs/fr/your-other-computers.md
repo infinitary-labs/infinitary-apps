@@ -17,7 +17,9 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "4d15d2c5c879f1e9"
+    "c918b32c4789e214"
+  "#keep-a-computer-awake-while-it-works":
+    "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
     "3f75e051c41b4c21"
   "#move-a-task-to-another-computer":
@@ -25,7 +27,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "b4262d55b97ef36c"
+    "528f773b49f294dc"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -187,6 +189,8 @@ Ce réglage les confronte à votre heure locale et au fait que quelqu’un utili
 Un ordinateur Linux ne peut pas savoir si quelqu’un l’utilise.
 Une tâche que vous lancez avec **Démarrer maintenant** démarre quand même.
 Réglages → **Appareils** cite la consigne sur la ligne de chaque ordinateur, et l’**Activité** de la tâche indique quelle consigne elle a suivie.
+Le travail déjà en cours les suit aussi : quand les heures d’un ordinateur se terminent, une tâche qu’Automatiquement y a démarrée passe, à la fin de son tour, sur un ordinateur que vos consignes autorisent, ou se met en pause sur place jusqu’à ce qu’un ordinateur puisse la prendre, et son **Activité** dit pourquoi, en citant la consigne.
+Une consigne peut dire à la place que ce travail se termine sur place, se déplace ou se met en pause, et une tâche que vous avez placée sur un ordinateur, que vous y avez gardée ou dont vous avez annulé le déplacement, reste.
 Quand une consigne demande, au sujet de vos ordinateurs, quelque chose que rien ne peut suivre, comme le nombre de tâches que l’un d’eux prend, votre second vous le dit.
 
 Un ordinateur peut aussi exécuter le travail sous un autre utilisateur de l’ordinateur où vit votre second.
@@ -208,6 +212,16 @@ Un ordinateur Linux associé qui exécute Infinitary depuis un paquet peut se me
 Appareils indique alors qu’il exécute sa propre copie d’Infinitary.
 Le paquet et la commande `infinitary` restent à la version installée. Retirer l’ordinateur supprime la copie, mais conserve le paquet.
 Si l’ordinateur ne peut pas garder sa propre copie, la mise à jour du paquet Ubuntu exige toujours un clic et le mot de passe du compte.
+
+## Garder un ordinateur éveillé pendant qu’il travaille {#keep-a-computer-awake-while-it-works}
+
+Pendant que votre équipage travaille sur un ordinateur, Infinitary empêche cet ordinateur de se mettre en veille quand il est inactif, tant qu’il est branché.
+Cela vaut aussi pour une commande que votre équipage a laissée tourner en arrière-plan, jusqu’à ce qu’elle se termine.
+Sur batterie, il se met en veille comme d’habitude.
+L’écran peut quand même s’éteindre, et fermer le capot d’un portable le met toujours en veille.
+La ligne de chaque ordinateur dans Réglages → **Appareils** dit ce qu’il fait, par exemple **Reste éveillé pendant qu’il travaille** ou **Se met en veille comme d’habitude : sur batterie**, et cite la consigne qui l’a décidé, s’il y en a une.
+Pour le changer, dites-le à votre second, par exemple « Laisse mon MacBook se mettre en veille après 22 h » ou « Garde le Mac mini éveillé même sur batterie », et gardez-le comme consigne.
+Un ordinateur Linux dont le bureau n’offre aucun moyen d’empêcher la veille, et qui n’a pas `systemd-inhibit`, ne peut pas être gardé éveillé, et sa ligne le dit.
 
 ## Espace disque sur un ordinateur qui exécute des tâches {#disk-space-on-a-computer-that-runs-work}
 
@@ -247,6 +261,7 @@ La liste propose aussi **Démarrer le second à la connexion sur Mac mini**, ave
 Une fois qu’il y tourne, cet ordinateur peut contrôler et faire tourner votre second.
 L’ordinateur qu’il a quitté continue à prendre du travail, et garde **Peut contrôler votre second** et **Peut faire tourner votre second** activés, sauf si vous avez désactivé l’un d’eux pour lancer le déplacement.
 Il garde les abonnements et les autres connexions que votre second y avait, et prend donc du travail sans vous demander de vous reconnecter.
+Seule exception : une connexion à GitHub, GitLab ou Bitbucket que votre second gardait dans Secrets ; cet ordinateur vous demande de vous y reconnecter.
 Vos [Secrets](/fr/secrets/#when-your-first-mate-moves) partent avec lui une fois que vous confirmez sur l’ordinateur qu’il quitte, et vous vous reconnectez là-bas seulement aux abonnements qui lui manquent.
 Ce que cet ordinateur exécutait déjà pour vous revient à votre second : ses abonnements, ses autres connexions et ses tâches, si bien qu’il reste un seul ordinateur dans votre liste.
 Si votre second s’y est installé avec une version antérieure, il fait de même au premier démarrage après une mise à jour, et Activité le dit une fois ; s’il n’y arrive pas, la ligne de cet ordinateur dans Réglages → **Appareils** le dit, son travail continue comme avant, et votre second réessaie après sa prochaine mise à jour.

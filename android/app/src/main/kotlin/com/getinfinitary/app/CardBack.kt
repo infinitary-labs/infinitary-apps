@@ -156,7 +156,7 @@ internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: In
         Text(state, style = PhoneFonts.mono, color = if (unread > 0 && !working) palette.accent else palette.muted)
         if (working) CircularProgressIndicator(Modifier.size(12.dp), color = palette.muted, strokeWidth = 1.5.dp)
         Box {
-            Icon(PhoneIcons.chevronRight, contentDescription = null, tint = palette.muted, modifier = Modifier.size(14.dp))
+            RowChevron(14.dp)
             if (unread > 0) Box(Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp).size(6.dp).background(palette.accent, CircleShape))
         }
     }
@@ -216,7 +216,7 @@ internal fun CardBack(
                 ) {
                     // The latest line's own mark: a dot on the chevron, here for a revision behind the thread.
                     Box {
-                        Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(16.dp))
+                        BackChevron(16.dp, palette.secondary)
                         if (updated) Box(Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp).size(6.dp).background(palette.accent, CircleShape))
                     }
                     Text(PhoneCardWords.threadCard, style = PhoneFonts.callout, color = palette.secondary)
@@ -445,11 +445,12 @@ private fun ThreadSettings(rows: List<PhoneThreadSettings.Row>) {
     val palette = LocalPalette.current
     var open by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().testTag("thread-settings")) {
+        // The line fills the width and ends with its arrow, as the iPhone's fold does.
         Row(
-            Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { open = !open }.testTag("thread-settings-toggle"),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open = !open }.testTag("thread-settings-toggle"),
             horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(PhoneCardWords.settingsCount(rows.size), style = PhoneFonts.mono, color = palette.secondary)
+            Text(PhoneCardWords.settingsCount(rows.size), style = PhoneFonts.mono, color = palette.secondary, modifier = Modifier.weight(1f))
             Text(if (open) "▾" else "▸", style = PhoneFonts.mono, color = palette.secondary)
         }
         if (open) Column(Modifier.fillMaxWidth().testTag("thread-settings-rows"), verticalArrangement = Arrangement.spacedBy(2.dp)) {

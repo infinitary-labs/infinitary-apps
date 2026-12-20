@@ -29,6 +29,37 @@ class PhoneCard private constructor(val value: JsonObject) {
      */
     fun label(action: JsonElement): String? = action["label"].text?.let { PhoneWords.cardText(it, body) }
 
+    /**
+     * A live note's one button, Done or Got it, in the app's language from the fact the computer sent beside its label, as
+     * the Mac's `wordedNoteDone` and the iPhone's `noteDone`; the label as sent by a computer from before that fact. Null
+     * on a card the computer gave no such button.
+     */
+    val noteDoneLabel: String?
+        get() {
+            val done = value["noteDone"]
+            val label = done["label"].text ?: return null
+            return worded(label, done["said"]["label"])
+        }
+
+    /**
+     * The computer's line on a card its author ended (INF-3071), in the app's language from the fact saved beside it, as
+     * the Mac's `endedLineWords` and the iPhone's `endedLine`; the English as saved on a card ended before that fact.
+     * Null on a card not ended.
+     */
+    val endedLine: String?
+        get() {
+            val ended = value["ended"]
+            val line = ended["line"].text ?: return null
+            return worded(line, ended["said"])
+        }
+
+    /** Words the computer sent beside the fact they were worded from, in the app's language; as sent without one. */
+    private fun worded(text: String, said: JsonElement?): String {
+        val given = said?.takeUnless { it.isNull } ?: return text
+        val fact = runCatching { PhoneSaid.read(given) }.getOrNull() ?: return text
+        return PhoneWords.word(fact) ?: text
+    }
+
     val author: String get() = value["author"].text!!
     val meta: String? get() = value["meta"].text
     val firstmateModelChip: String? get() {
@@ -71,7 +102,7 @@ class PhoneCard private constructor(val value: JsonObject) {
     val endingWords: String?
         get() {
             val ending = endingForWords as? JsonObject ?: return null
-            return PhonePastEnding.words(ending["how"].text, ending["by"].text, ending["label"].text)
+            return PhonePastEnding.words(ending["how"].text, ending["by"].text, ending["label"].text, ending["actionId"].text)
         }
     val minimized: Boolean get() = value["minimized"].flag
 
@@ -167,7 +198,7 @@ class PhoneCard private constructor(val value: JsonObject) {
         if (isPast) return value["messages"].list
         val lines = thread["messages"].list
         val ended = value["ended"]
-        val line = ended["line"].text ?: return lines
+        val line = endedLine ?: return lines
         val at = ended["at"].numeric ?: Double.POSITIVE_INFINITY
         val split = lines.indexOfFirst { (it["at"].numeric ?: 0.0) > at }.takeIf { it >= 0 } ?: lines.size
         val app = PhoneJson.obj("who" to JsonPrimitive("host"), "text" to JsonPrimitive(line), "at" to ended["at"])

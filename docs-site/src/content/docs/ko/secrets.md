@@ -21,15 +21,15 @@ source:
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
-    "c72fde7454e5ffb9"
+    "e33fcbf98aab9345"
   "#use-history-and-backups":
-    "027ef3c0cb929478"
+    "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
     "12f606c592455d0d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
-    "3555cb855578838e"
+    "f344ddb68beb9138"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
 title: 비밀 정보
@@ -208,7 +208,7 @@ Automic Vault, .env 파일, Mac의 키체인 같은 다른 도구에 비밀 정�
 
 ## 연동을 위한 키 {#keys-for-your-integrations}
 
-설정 → **연동**에서 Google이나 MCP 서버에 로그인하거나 키가 있는 MCP 서버를 추가하면, Infinitary가 그 키를 비밀 정보에 보관해요.
+설정 → **연동**에서 Google, GitHub, GitLab, Bitbucket이나 MCP 서버에 로그인하거나 키가 있는 MCP 서버를 추가하면, Infinitary가 그 키를 비밀 정보에 보관해요.
 그곳에서 설정한 Google 클라이언트의 보안 비밀도 보관해요.
 비밀 정보는 그 키를 교체와 잊기 대신 **연동에서 관리**와 함께 보여 줘요.
 서버의 키에는 **값 복사**도 있지만, 로그인 항목에는 없어요.
@@ -220,6 +220,7 @@ Automic Vault, .env 파일, Mac의 키체인 같은 다른 도구에 비밀 정�
 ## 사용 기록과 백업 {#use-history-and-backups}
 
 **사용 기록**은 사용마다 어떤 비밀 정보였는지, 이유, 프로그램, 어떻게 허용되었고 어떻게 끝났는지를 보여 주며, 값은 절대 보여 주지 않아요.
+선원의 실행이 사본에 빠진 필요한 파일처럼 Infinitary가 알 수 있는 이유로 실패하면, 그 행에 이유도 함께 표시되며 실행의 출력은 절대 표시되지 않아요.
 **웹 검색**이나 결정 모델처럼 내가 준 키나 로그인으로 앱이 스스로 하는 사용은 최근 10개를 하나씩 보여 주고, 더 오래된 사용은 하루에 한 줄로 세어 어떻게 끝났는지와 함께 보여 줘요.
 지울 때까지 남아 있고, **기록 내보내기**와 **기록 삭제**가 있어요.
 
@@ -275,6 +276,7 @@ Infinitary가 보관한 것을 더 이상 읽을 수 없으면 비밀 정보에 
 
 비밀 정보 맨 아래에는 **로그인한 사이트**가 있어요: 작업의 브라우저에서 로그인한 사이트예요.
 보호된 저장소가 아니라 그 컴퓨터의 브라우저 프로필에 남아요.
+보호된 비밀 정보가 없는 컴퓨터에서는 비밀 정보에 이 목록만 있어요.
 [선원들의 브라우저](/ko/the-crews-browser/#signed-in-sites)를 보세요.
 
 ## 일등항해사가 옮겨 갈 때 {#when-your-first-mate-moves}

@@ -3,17 +3,21 @@ source:
   start:
     "3d136546609fb933"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "911a6a012d9f42d2"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "236e8b2d97cc0ee8"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "8b77b7cf6949d4c9"
+    "aa0abbcc99135b0a"
   "#mcp-servers":
     "85b4183bd4e027f3"
+  "#several-accounts-of-one-service":
+    "250c340851467e32"
+  "#use-on":
+    "36eb2dec03f1f83f"
   "#on-a-computer-your-organization-manages":
     "42b4d37d4e547cc9"
   "#a-server-that-asks-you-to-sign-in":
-    "1a7eba7bde140bc3"
+    "d9e9e48f6b18ccb1"
   "#slack":
     "ac4e0d07820e5b76"
   "#x":
@@ -21,13 +25,13 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "91b5c7e04d4e1cba"
   "#what-each-action-may-do-without-asking-you":
-    "505f8c1832278ac2"
+    "a2c47461469ea377"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
     "bd61cabcca4cb06f"
   "#the-infinitary-command":
-    "0b08355cc6ce93f7"
+    "0f126f1f528ab85f"
   "#private-sites":
     "2b9ff9c62d57a5ba"
   "#next":
@@ -60,6 +64,7 @@ Ouvrez une ligne pour voir ses actions, et ce qu’elle peut signaler à vos aut
 Le menu au bout d’une ligne propose :
 
 - **En pause** : tant que son interrupteur est activé, personne n’y accède.
+- **Utiliser pour** : les projets dont le travail peut y accéder (voir [Utiliser pour](#use-on)).
 - **Vérifier maintenant**, qui vérifie que la connexion fonctionne toujours.
 - **Modifier la commande**, pour un serveur MCP local.
 - **Se déconnecter et retirer**, ou **Retirer** pour un serveur MCP.
@@ -140,6 +145,12 @@ Dans ces deux derniers cas, vous restez connecté, et rien n’est à configurer
 
 Sur votre iPhone ou votre iPad, la ligne Google se configure de la même façon : vous choisissez le fichier de client, ou collez son contenu.
 
+Pour connecter un autre compte Google, appuyez de nouveau sur **Google** sous **Connexions**, ou sur **Ajouter un autre compte Google** sur votre iPhone, votre iPad ou votre téléphone Android.
+La configuration est la même, avec un client créé dans le propre projet Google Cloud de ce compte ; connectez-vous donc chaque fois avec ce compte sur la page de Google.
+Chaque compte est une ligne à part, avec son nom, ses règles et ses autorisations, et votre second et votre équipage nomment le compte qu’ils utilisent.
+Si vous vous connectez sur une ligne avec un autre compte Google, la ligne reste telle quelle, et Infinitary propose d’ajouter ce compte comme une ligne à part.
+**Se déconnecter et retirer** sur une ligne Google supprime ce qu’Infinitary a enregistré de tous les comptes Google ; si une autre ligne Google est connectée, il demande donc d’abord.
+
 Une fois Google connecté, votre second et votre équipage peuvent chercher dans votre courrier et le lire, enregistrer une pièce jointe dans le dossier d’une tâche, étiqueter ou archiver un message, rédiger un brouillon et envoyer un message.
 À partir du 1er février 2027, Google ne laisse plus aucun agent d’IA récupérer un fichier joint à un message ; vous l’enregistrez alors vous-même depuis Gmail.
 Dans Agenda, ils peuvent lister vos agendas et vos événements, lire un événement, trouver des créneaux où tout le monde est libre, et créer ou mettre à jour un événement.
@@ -199,6 +210,24 @@ Vous pouvez aussi demander à votre second de la modifier en lui donnant la nouv
 Si l’enregistrement est interrompu, Infinitary ne rétablit les autorisations précédentes au redémarrage que s’il peut vérifier que la commande d’origine est toujours enregistrée.
 Si vous consultez les réglages depuis une ancienne application jumelée, mettez-la à jour avant de choisir **Toujours autoriser** pour une commande MCP locale. Vous pouvez retirer des autorisations sans la mettre à jour.
 
+### Plusieurs comptes d’un même service {#several-accounts-of-one-service}
+
+Chaque compte que vous connectez est une ligne à part, avec son nom, ses règles et ses autorisations.
+Quand deux lignes atteignent le même service, votre second et votre équipage nomment la ligne qu’ils visent et disent quel compte ils ont utilisé.
+Une demande qui ne nomme que le service, comme Notion, est refusée plutôt que devinée, et quand vos mots laissent le compte ouvert, ils vous demandent avant que rien ne soit envoyé ou modifié.
+La carte d’approbation indique quel compte agirait quand le service dit qui est connecté.
+GitHub et Google prennent un seul compte chacun pour l’instant.
+
+### Utiliser pour {#use-on}
+
+Chaque connexion de **Connexions** peut servir tous les projets, ou seulement ceux que vous choisissez.
+Choisissez **Utiliser pour** dans le menu de sa ligne, puis **Tous les projets** ou **Projets choisis** ; une ligne limitée nomme ses projets.
+Quand vous connectez un deuxième compte d’un service, Infinitary demande une fois quels projets le nouveau sert.
+Un membre d’équipage qui travaille dans un projet laissé de côté ne voit pas cette connexion, et ses appels sont refusés, quoi que vous ayez autorisé avant.
+Les demandes propres de votre second, et les automatisations liées à aucun projet, n’atteignent que les connexions sur **Tous les projets** : une automatisation sur une connexion limitée a donc besoin de l’un de ses projets.
+La page de chaque projet dans Réglages → **Projets** liste les connexions limitées que son travail peut atteindre.
+GitHub, GitLab, GitHub Enterprise et Bitbucket servent toujours tous les projets, et un panneau garde ce que vous avez autorisé sur sa propre carte.
+
 ### Sur un ordinateur géré par votre organisation {#on-a-computer-your-organization-manages}
 
 Votre organisation peut limiter les serveurs MCP d’un tel ordinateur à `localhost` ou `127.0.0.1`, avec un port de 1024 à 65535 écrit dans l’adresse, comme `http://localhost:3000/mcp`.
@@ -224,6 +253,7 @@ Une connexion qui ne revient pas dans les 15 minutes prend fin d’elle-même, e
 Ouvrir le formulaire pour un autre serveur, par exemple depuis une deuxième carte, met fin à une connexion qui attend encore pour le serveur précédent.
 
 **Notion**, **Linear** et **Atlassian**, à côté de **Serveur MCP**, connectent ces trois services en un seul appui.
+Chacun reste une fois son service connecté : pour connecter un autre espace de travail ou un autre compte du même service, appuyez dessus de nouveau et donnez à la nouvelle ligne un nom à elle avant **Connecter**.
 
 Infinitary garde la connexion dans [Secrets](/fr/secrets/) et la renouvelle de lui-même.
 Quand le service y met fin, la ligne indique **doit se reconnecter**, avec **Se reconnecter** sur la ligne et dans son menu.
@@ -304,19 +334,30 @@ Chaque action commence sur **Vous demande**, y compris les lectures, sauf les le
 Appuyez sur sa règle pour passer de **Vous demande** à **Toujours autorisée**, et inversement ; sur la ligne Google, **Toujours autorisée** se lit **Google demande**.
 Vous seul pouvez changer une règle.
 Sous une action, chaque endroit pour lequel vous avez choisi **Toujours autoriser ici** a un bouton **Retirer**, et les tâches ouvertes pour lesquelles vous avez choisi **Autoriser pour cette tâche** sont listées par tâche.
+Sur GitHub, GitLab et Bitbucket, la ligne liste aussi chaque projet où les consignes que vous avez données à votre second peuvent laisser passer une modification d’un équipier, et combien, avec **Afficher** pour les lire dans Connaissances.
 L’interrupteur à côté d’une action la désactive, et plus personne ne peut alors l’exécuter.
+
+Une ligne ouverte range ses actions sous **Lectures**, **Modifications** et **Envois**, chacun avec son nombre d’actions et une règle pour tout le groupe : **Vous demande**, **Toujours autorisée** ou **Mixte** avec le nombre d’actions autorisées.
+Appuyez dessus pour régler d’un coup chaque action du groupe ; vous pouvez ensuite régler toute action sur sa propre ligne.
+Une action que son serveur MCP marque **Destructive** garde sa propre règle, et le groupe **Envois** ne règle ses actions que sur **Vous demande**, car un envoi atteint d’autres personnes : autorisez un envoi sur sa propre ligne.
+Une fois **Lectures** ou **Modifications** réglé sur **Toujours autorisée**, une action que le serveur ajoute plus tard prend aussitôt cette règle, sauf si le serveur la marque destructive, et la ligne du groupe indique **Ajoutées plus tard : Toujours autorisée** tant que la règle tient.
+Une action que vous avez réglée avec la règle du groupe ou sur sa propre ligne vous demande de nouveau quand sa description change ; une action que le serveur a ajoutée plus tard continue de suivre la règle de son groupe.
+Un serveur aux nombreuses actions affiche d’abord ses groupes repliés sous **Trouver une action**, qui ne montre que les actions dont le nom contient vos mots ; la règle d’un groupe règle toujours tout le groupe.
 
 Quand votre second ou un équipier utilise une action qui vous demande, Infinitary affiche sa propre carte d’approbation.
 La carte montre exactement ce qui s’exécuterait, et la raison qui a été donnée.
+Une modification d’un équipier sur GitHub, GitLab ou Bitbucket qui vous attend arrive sur la même carte, avec les mêmes choix, quelle que soit la façon dont l’équipier l’a faite.
 
 - **Toujours autoriser ici**, sur un ajout, une modification ou un envoi à un endroit, l’exécute, et votre second, tout équipier et vos panneaux exécutent ensuite la même action à cet endroit sans demander, jusqu’à ce que vous la retiriez dans les Réglages.
   Sur GitHub, GitLab et Bitbucket, l’endroit est un projet : supprimer quoi que ce soit et modifier le projet lui-même demandent toujours, et leurs cartes ne proposent pas **Toujours autoriser**. Une modification dans un autre projet demande aussi, et sa carte propose ce projet comme son propre endroit. Hors d’un projet, l’endroit est le même type de requête vers cette adresse, par exemple créer n’importe quel dépôt.
 - **Toujours autoriser**, sur une lecture ou une action sans endroit, l’exécute, et cette action s’exécute ensuite sans demander jusqu’à ce que vous la changiez dans les Réglages, que vous remplaciez la connexion ou que l’action change.
-- **Autoriser pour cette tâche**, sur une demande d’équipier, l’exécute et laisse cet équipier exécuter la même action au même endroit sans demander jusqu’à la fermeture de sa tâche.
+- **Autoriser pour cette tâche**, sur une demande d’équipier, l’exécute et laisse cet équipier exécuter la même action au même endroit sans demander tant que sa tâche est ouverte. Une tâche qui reprend son travail, ou le retente, garde le même oui.
   La carte précise quel est cet endroit, comme un dépôt sur GitHub ou les destinataires d’un message.
   Sur GitHub, GitLab et Bitbucket, l’endroit est un projet : tout ajout ou toute modification dedans est couvert, et supprimer quoi que ce soit dedans demande toujours.
 - **Seulement cette fois** l’exécute une fois.
 - **Pas maintenant** n’exécute rien.
+
+Votre réglage **Actions de l’équipage** passe en premier. En **Demander d’abord**, chaque ajout, modification ou envoi qu’un équipier demande vous attend, même là où vous aviez choisi **Toujours autoriser**, et sa carte ne propose que **Seulement cette fois** et **Pas maintenant** ; ses lectures s’exécutent comme avant. En **Revue automatique**, le relecteur vérifie d’abord chaque ajout, modification ou envoi, et celui qu’il arrête vous attend sur la carte.
 
 Quand un équipier demande plusieurs fois sur une même connexion, les demandes partagent une seule carte, une ligne chacune avec une case **Autoriser** cochée.
 Décochez une ligne, et elle ne s’exécute jamais.
@@ -324,7 +365,7 @@ Mettre la carte de côté laisse ses demandes en attente.
 
 Un équipier qui sait ce dont son travail a besoin peut demander une seule fois, avant de commencer.
 Sa carte, **Autoriser cette tâche à utiliser GitHub ?**, liste chaque endroit dont le travail a besoin sur une ligne cochée, comme tout ajout ou toute modification dans un projet, les suppressions étant signalées.
-Décochez toute ligne dont vous ne voulez pas, puis choisissez **Autoriser pour cette tâche** : rien ne s’exécute au clic, et les requêtes suivantes de l’équipier dans les lignes cochées s’exécutent sans demander jusqu’à la fermeture de sa tâche.
+Décochez toute ligne dont vous ne voulez pas, puis choisissez **Autoriser pour cette tâche** : rien ne s’exécute au clic, et les requêtes suivantes de l’équipier dans les lignes cochées s’exécutent sans demander tant que sa tâche, ou une tâche qui reprend son travail, est ouverte.
 Tout le reste demande toujours.
 
 Un interrupteur dans les réglages Décisions, **Filtrer les demandes d’approbation**, change cela tant qu’il est activé. Quand un ajout ou une modification d’un équipier sur GitHub, GitLab ou Bitbucket attendrait votre réponse et que sa tâche a déjà votre **Autoriser pour cette tâche** pour un projet, un modèle de décision vérifie si la demande appartient clairement à ce travail, comme une modification dans un fork que le travail lui-même a créé. Si oui, la demande s’exécute une fois sans carte, et l’historique de la tâche la nomme. Supprimer quoi que ce soit, les réglages d’un projet, fusionner, tout ce pour quoi vous avez choisi **Pas maintenant** sur cette tâche et tout ce dont le modèle n’est pas sûr vous demandent toujours, et les cartes d’approbation nomment l’interrupteur là où elles disent ce qui demande toujours. Il est désactivé jusqu’à ce que vous l’activiez.
@@ -391,6 +432,7 @@ Voir [Automatisation](/fr/automation/#when-it-runs).
 Le cadre **Commande Infinitary** est destiné aux programmes que vous exécutez sur l’ordinateur où vit votre second, et à vos propres agents d’IA.
 Avec une seule commande, ils peuvent lire vos cartes et vos tâches et agir dessus, et parler à votre second en votre nom.
 Un équipier ne la reçoit jamais.
+Chaque carte qu’elle liste dit où elle se trouve : devant vous, dans la carte d’une automatisation, mise de côté, en attente, ou terminée et encore affichée jusqu’à ce que vous la fermiez, pour qu’un programme sache quelles cartes vous voyez.
 
 Elle est désactivée jusqu’à ce que vous l’activiez.
 Une fois activée, le cadre affiche la ligne à exécuter, avec **Copier**, et **La lier** propose un nom plus court quand c’est possible.

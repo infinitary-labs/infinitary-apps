@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "a08562d6485fa2b5"
+    "bf6b3aee1900440d"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -19,7 +19,7 @@ source:
   "#the-reply-field-and-the-thread":
     "8861058583725f9d"
   "#pointing-at-part-of-a-card":
-    "59a116f170d01d5d"
+    "17ae29046cff3be6"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -29,11 +29,13 @@ source:
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
-    "b8d71a7e044ef381"
+    "e60b2c150ee7b36d"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#copying-text-from-a-card":
+    "5d35743894a1d425"
   "#merge-cards":
-    "2d88f0eeb6edcf79"
+    "59de266b96e346e0"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -103,7 +105,7 @@ Một thẻ phóng to vẫn che các cột, và Esc đưa các cột trở lại
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="Một thẻ quyết định ở giữa cửa sổ, phía trên ô tin nhắn: một câu hỏi với hai lựa chọn, ô trả lời, và các nút Từ chối, Lưu và hoãn lại, Phê duyệt và xây dựng." width="1280" height="720" />
 <img class="picture-light" src="/pictures/window-light.webp" alt="Một thẻ quyết định ở giữa cửa sổ, phía trên ô tin nhắn: một câu hỏi với hai lựa chọn, ô trả lời, và các nút Từ chối, Lưu và hoãn lại, Phê duyệt và xây dựng." width="1280" height="720" />
 
-Thẻ từ thuyền phó và thủy thủ đoàn có một trong hai nhãn:
+Thẻ thuộc một trong hai loại, được ghi ở đầu thẻ:
 
 - **Ghi chú** cho bạn biết điều gì đó và không hỏi gì.
   Nút duy nhất của nó là **Đã hiểu**, hoặc **Xong** khi việc đọc nó khép lại tác vụ mà nó trả lời.
@@ -111,13 +113,6 @@ Thẻ từ thuyền phó và thủy thủ đoàn có một trong hai nhãn:
   Nó đưa ra hai hoặc ba lựa chọn, và lựa chọn mà người viết đề xuất là nút chính.
 
 Hầu hết các quyết định còn có một nút **Từ chối** kín đáo, để kết thúc thẻ mà không chọn lựa chọn nào; hãy gõ vào ô bên dưới nếu bạn muốn nói lý do.
-
-Trong **Cài đặt → Giao diện**, bật **Notch** và chỉnh **Độ rộng Notch**.
-Khi ứng dụng khác ở phía trước, MacBook hiển thị số quyết định đang chờ ở bên trái phần khuyết camera và số ghi chú ở bên phải.
-Chấm màu hổ phách biểu thị các thẻ **Cần chú ý** từ Infinitary, không tính vào số quyết định.
-Di con trỏ lên một trong hai bên để xem số thẻ cần chú ý hoặc thời gian chờ của quyết định hay ghi chú cũ nhất.
-Bấm để mở Infinitary.
-Trên mỗi màn hình không có phần khuyết, các con số nổi ở chính giữa mép trên, ngay cả khi bạn gập MacBook lại.
 
 ## Trả lời một quyết định {#answering-a-decision}
 
@@ -173,7 +168,7 @@ Lời bạn được giữ làm câu trả lời của thẻ, nên cùng câu h�
 
 Để nói lời của bạn nhắm tới phần nào của thẻ, hãy chỉ vào phần đó.
 
-1. Nhấn **Chỉ vào**, biểu tượng con trỏ ở góc trên bên phải thẻ, trước kính lúp, hoặc ⇧⌘A (Ctrl+Shift+A trên Linux và Windows).
+1. Nhấn **Chỉ vào**, biểu tượng con trỏ ở góc trên bên phải thẻ, trước menu **⋯** của thẻ, hoặc ⇧⌘A (Ctrl+Shift+A trên Linux và Windows).
 2. Nhấp vào một phần của thẻ, hoặc di chuyển tới nó bằng các phím mũi tên rồi nhấn Enter.
 3. Gõ một nhận xét, hoặc để trống, rồi nhấn **Xếp hàng**.
 
@@ -243,7 +238,7 @@ Mỗi lý do khiến bạn muốn một thẻ biến mất có một cách riên
 
 ## Tìm từ trong thẻ {#finding-words-in-a-card}
 
-Nhấn ⌘F (Ctrl+F trên Linux và Windows), hoặc kính lúp ở đầu thẻ, để tìm từ trong thẻ đang hiển thị.
+Nhấn ⌘F (Ctrl+F trên Linux và Windows), hoặc chọn **Tìm trong thẻ này** trong menu **⋯** ở đầu thẻ, để tìm từ trong thẻ đang hiển thị.
 Gõ vào ô vừa mở ra, và các kết quả khớp sáng lên ngay khi bạn gõ.
 Chữ hoa và dấu thanh không tạo ra khác biệt.
 Một con số như “2 / 7” cho biết bạn đang ở kết quả nào.
@@ -267,6 +262,14 @@ Một địa chỉ dài sẽ xuống dòng bên trong thẻ.
 Một địa chỉ mà ứng dụng không mở được sẽ giữ nguyên là chữ, trong thẻ và trong chuỗi trao đổi, để không bao giờ trông như một liên kết không làm gì cả.
 Một địa chỉ trong chuỗi trao đổi của thẻ, trong câu trả lời của bạn và của thủy thủ đoàn, cũng mở theo cách đó.
 
+## Sao chép văn bản từ thẻ {#copying-text-from-a-card}
+
+Khi một thẻ có văn bản để bạn mang ra khỏi ứng dụng đúng như đã viết, chẳng hạn một email nháp, một câu trả lời để dán hoặc một lệnh, văn bản đó nằm trong một khung riêng có **Sao chép** ở góc trên bên phải.
+Nhấp hoặc chạm vào **Sao chép**, hoặc dùng Tab để đến đó rồi nhấn Enter, và toàn bộ khung được đưa vào bộ nhớ tạm dưới dạng văn bản thuần, giữ mọi dòng, dòng trống và thụt lề.
+Nút hiện **Đã sao chép** trong chốc lát.
+Không có gì được gửi đi: bạn dán văn bản vào nơi bạn muốn.
+**Sao chép** hoạt động giống nhau trên máy tính của bạn, trong cửa sổ trên một máy tính khác, trên iPhone, iPad và điện thoại Android, và trên một thẻ đã qua.
+
 ## Thẻ gộp {#merge-cards}
 
 Khi một thay đổi đã sẵn sàng, thủy thủ của nó mang đến một thẻ gộp.
@@ -284,6 +287,7 @@ Một bản ghi minh họa có nút phát.
 Mỗi khía cạnh là thấp, trung bình hoặc cao, và hình vẽ phình ra về phía các khía cạnh cao hơn.
 Đặt con trỏ lên một chấm để đọc lý do của thủy thủ.
 Không có điểm tổng.
+Các chỉ dẫn cố định của bạn có thể nêu các điểm này để đặt [Độ kỹ lưỡng](/vi/tasks-and-crewmates/#rigor) của một tác vụ hoặc [ai gộp](/vi/projects/).
 
 **Tệp để lưu.**
 Một thay đổi có thể mang theo tệp để bạn giữ, chẳng hạn một tài liệu mà nó sửa hoặc một bức ảnh được tạo từ nó.
@@ -294,9 +298,14 @@ Một tệp trong thay đổi lấy từ phiên bản đang được đề xuấ
 
 **Các nút.**
 **Gộp pull request** gộp nó, **Rà soát kỹ** yêu cầu một lượt rà soát độc lập trước, và **Hủy bỏ** bỏ đi công việc.
+**Rà soát kỹ** cũng hiện trên một dự án tự gộp khi thủy thủ, theo một chỉ dẫn của bạn, để lần gộp này cho bạn quyết định.
 Khi máy chủ dự án vẫn cần một người rà soát, nút ghi **Gộp ngay khi được phê duyệt**: lần nhấp của bạn được giữ lại, tác vụ chờ những người rà soát mà nó nêu tên, và thay đổi được gộp ngay khi họ phê duyệt. Nếu GitHub cho phép tài khoản đăng nhập của bạn gộp mà không cần rà soát, nút vẫn là **Gộp pull request**, dòng Phê duyệt cho biết tài khoản đăng nhập của bạn có thể gộp mà không cần rà soát, và lần nhấp của bạn gộp ngay lập tức.
 Khi việc gộp của một dự án cần rà soát, pull request của nó mở dưới dạng bản nháp, và nút ghi **Gửi đi rà soát**: lần nhấp của bạn đánh dấu nó sẵn sàng cho những người rà soát mà thẻ nêu tên, hoặc cho biết ai có thể phê duyệt khi máy chủ không yêu cầu ai cả, và thay đổi được gộp ngay khi được phê duyệt.
 Xem [Tác vụ đầu tiên của bạn](/vi/your-first-task/) để biết mỗi nút làm gì trong khi các kiểm tra đang chạy hoặc sau khi chúng thất bại.
+
+Nếu pull request của tác vụ đã tồn tại dưới dạng bản nháp, **Chỉ gửi đi rà soát** đánh dấu bản nháp là sẵn sàng mà không phê duyệt việc gộp, ngay cả khi các kiểm tra bỏ qua bản nháp.
+Ngay cả khi có thay đổi mới được đẩy lên, pull request này vẫn chờ bạn nhấn nút gộp cho phiên bản hiện tại.
+Nêu tên một người trong câu trả lời sẽ yêu cầu họ rà soát chứ không đánh dấu bản nháp là sẵn sàng.
 
 ## Phản biện một kế hoạch {#critique-a-plan}
 

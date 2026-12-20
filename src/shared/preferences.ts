@@ -37,20 +37,6 @@ export type Theme = z.infer<typeof themeSchema>;
 /** Window wash is the actual opacity percentage of the theme tint (0–100). */
 export const washStrengthSchema = z.number().int().min(0).max(100);
 
-// Keep enough room at the narrowest setting for two digits, the icon and an Attention dot.
-export const INDICATOR_WIDTH = { min: 90, max: 160, step: 5 } as const;
-export const waitingIndicatorSchema = z.strictObject({
-  enabled: z.boolean(),
-  width: z
-    .number()
-    .int()
-    .min(INDICATOR_WIDTH.min)
-    .max(INDICATOR_WIDTH.max)
-    .multipleOf(INDICATOR_WIDTH.step),
-});
-export type WaitingIndicator = z.infer<typeof waitingIndicatorSchema>;
-export const DEFAULT_WAITING_INDICATOR: WaitingIndicator = { enabled: false, width: 100 };
-
 /**
  * Size's choices, smallest first: the picker, the size keys, the View menu,
  * command search and the first mate all step through this one list. A size
@@ -155,9 +141,18 @@ export const crewLabelsSchema = z.enum(["model", "key", "short", "off"]);
 export type CrewLabels = z.infer<typeof crewLabelsSchema>;
 
 /**
+ * What crew labels show on a fresh install, and on a look that was on Model
+ * before this became the default: each store moves such a look here once
+ * (docs/saved-data-compatibility.md, "What crew labels show").
+ */
+export const DEFAULT_CREW_LABELS = "short" satisfies CrewLabels;
+
+/**
  * The crew labels a look shows. `showCrewModelNames` false is Off whatever
  * else is saved: it is the switch an older build still reads and writes, so
- * its off wins. Otherwise the saved choice, else Model.
+ * its off wins. Otherwise the saved choice, else Model: a look without a
+ * choice means Model to every older build and view, so it keeps meaning that
+ * here, and the stores save Short title, the default, as a choice of its own.
  */
 export function crewLabelsOf(
   look: Pick<Appearance, "crewLabels" | "showCrewModelNames">,
@@ -206,8 +201,6 @@ export const appearanceSchema = z.strictObject({
    */
   size: uiSizeSchema.optional(),
   washStrength: washStrengthSchema.optional(),
-  /** Opt in on this Mac. The width scales the counts, never the gap for the camera. */
-  waitingIndicator: waitingIndicatorSchema.optional(),
   /**
    * Whether crew labels show at all; missing means on, as on a fresh install.
    * False is the Crew labels choice Off (`crewLabelsOf`), and every other
@@ -215,10 +208,11 @@ export const appearanceSchema = z.strictObject({
    */
   showCrewModelNames: z.boolean().optional(),
   /**
-   * What crew labels show (`crewLabelsOf`). Missing means Model, on a fresh
-   * install and an older one. The core keeps Task key and Short title in a
-   * row of its own and Off and Model as `showCrewModelNames`, so an older
-   * build never meets it.
+   * What crew labels show (`crewLabelsOf`). Missing means Model, as every
+   * older build and view reads it. The core keeps Task key and Short title in
+   * a row of its own and Off and Model as `showCrewModelNames`, so an older
+   * build never meets it; a fresh install and a look on Model move to Short
+   * title once (`DEFAULT_CREW_LABELS`).
    */
   crewLabels: crewLabelsSchema.optional(),
   /**

@@ -523,6 +523,26 @@
       <string>%1$ld ждут %2$@</string>
     </dict>
   </dict>
+  <key>batchesPanelStateMergeFailing</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Проверки пройдены; сливается с %3$@. Слияние не удалось %1$ld раз там, где размещён проект; приложение продолжает пытаться (%2$@)</string>
+      <key>few</key>
+      <string>Проверки пройдены; сливается с %3$@. Слияние не удалось %1$ld раза там, где размещён проект; приложение продолжает пытаться (%2$@)</string>
+      <key>many</key>
+      <string>Проверки пройдены; сливается с %3$@. Слияние не удалось %1$ld раз там, где размещён проект; приложение продолжает пытаться (%2$@)</string>
+      <key>other</key>
+      <string>Проверки пройдены; сливается с %3$@. Слияние не удалось %1$ld раза там, где размещён проект; приложение продолжает пытаться (%2$@)</string>
+    </dict>
+  </dict>
   <key>batchesPanelStopSays</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1043,6 +1063,66 @@
       <string>Ещё %1$ld части сняты</string>
     </dict>
   </dict>
+  <key>cardLinkNoteCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld заметка</string>
+      <key>few</key>
+      <string>%1$ld заметки</string>
+      <key>many</key>
+      <string>%1$ld заметок</string>
+      <key>other</key>
+      <string>%1$ld заметки</string>
+    </dict>
+  </dict>
+  <key>cardLinkVoteCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld голос</string>
+      <key>few</key>
+      <string>%1$ld голоса</string>
+      <key>many</key>
+      <string>%1$ld голосов</string>
+      <key>other</key>
+      <string>%1$ld голоса</string>
+    </dict>
+  </dict>
+  <key>cardLinkVotesFromLink</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld голос по ссылке</string>
+      <key>few</key>
+      <string>%1$ld голоса по ссылке</string>
+      <key>many</key>
+      <string>%1$ld голосов по ссылке</string>
+      <key>other</key>
+      <string>%1$ld голоса по ссылке</string>
+    </dict>
+  </dict>
   <key>cardNoteQueued</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1261,6 +1341,46 @@
       <string>У аккаунта %1$@ есть %2$ld сохранённых сбросов, которыми можно сейчас восполнить лимит.</string>
       <key>other</key>
       <string>У аккаунта %1$@ есть %2$ld сохранённых сброса, которыми можно сейчас восполнить лимит.</string>
+    </dict>
+  </dict>
+  <key>cardShareDayCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld день</string>
+      <key>few</key>
+      <string>%1$ld дня</string>
+      <key>many</key>
+      <string>%1$ld дней</string>
+      <key>other</key>
+      <string>%1$ld дня</string>
+    </dict>
+  </dict>
+  <key>cardShareDetailCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld раз</string>
+      <key>few</key>
+      <string>%1$ld раза</string>
+      <key>many</key>
+      <string>%1$ld раз</string>
+      <key>other</key>
+      <string>%1$ld раза</string>
     </dict>
   </dict>
   <key>cardSkipStripExempt</key>
@@ -1781,6 +1901,26 @@
       <string>Службы %2$@ включены.</string>
       <key>other</key>
       <string>Службы %2$@ включены.</string>
+    </dict>
+  </dict>
+  <key>keptOpenWorkParts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>её часть %2$@ ещё открыта</string>
+      <key>few</key>
+      <string>её части %2$@ ещё открыты</string>
+      <key>many</key>
+      <string>её части %2$@ ещё открыты</string>
+      <key>other</key>
+      <string>её части %2$@ ещё открыты</string>
     </dict>
   </dict>
   <key>knowledgePanelAllDirections</key>
@@ -3223,6 +3363,46 @@
       <string>%1$ld открытые задачи переходят в проект %2$@, номера сохраняются:</string>
     </dict>
   </dict>
+  <key>projectsMovePanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld панель из файлов переносимых репозиториев попадёт в проект %2$@ выключенной; чтобы показать её, добавьте её там снова.</string>
+      <key>few</key>
+      <string>%1$ld панели из файлов переносимых репозиториев попадут в проект %2$@ выключенными; чтобы показать каждую, добавьте её там снова.</string>
+      <key>many</key>
+      <string>%1$ld панелей из файлов переносимых репозиториев попадут в проект %2$@ выключенными; чтобы показать каждую, добавьте её там снова.</string>
+      <key>other</key>
+      <string>%1$ld панели из файлов переносимых репозиториев попадут в проект %2$@ выключенными; чтобы показать каждую, добавьте её там снова.</string>
+    </dict>
+  </dict>
+  <key>projectsMoveRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld руководство из файлов переносимых репозиториев попадёт в проект %2$@ выключенным; чтобы использовать его, добавьте его там снова.</string>
+      <key>few</key>
+      <string>%1$ld руководства из файлов переносимых репозиториев попадут в проект %2$@ выключенными; чтобы использовать каждое, добавьте его там снова.</string>
+      <key>many</key>
+      <string>%1$ld руководств из файлов переносимых репозиториев попадут в проект %2$@ выключенными; чтобы использовать каждое, добавьте его там снова.</string>
+      <key>other</key>
+      <string>%1$ld руководства из файлов переносимых репозиториев попадут в проект %2$@ выключенными; чтобы использовать каждое, добавьте его там снова.</string>
+    </dict>
+  </dict>
   <key>projectsPickerCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3261,6 +3441,46 @@
       <string>Добавить %1$ld проектов?</string>
       <key>other</key>
       <string>Добавить %1$ld проекта?</string>
+    </dict>
+  </dict>
+  <key>projectsSetupPanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>В его файлах есть %1$ld панель. Она появится выключенной; включить её можно в Настройках, в разделе «Панели».</string>
+      <key>few</key>
+      <string>В его файлах есть %1$ld панели. Они появятся выключенными; включить каждую можно в Настройках, в разделе «Панели».</string>
+      <key>many</key>
+      <string>В его файлах есть %1$ld панелей. Они появятся выключенными; включить каждую можно в Настройках, в разделе «Панели».</string>
+      <key>other</key>
+      <string>В его файлах есть %1$ld панели. Они появятся выключенными; включить каждую можно в Настройках, в разделе «Панели».</string>
+    </dict>
+  </dict>
+  <key>projectsSetupRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>В его файлах есть %1$ld руководство. Оно появится выключенным; включить его можно в Настройках, в разделе «Руководства».</string>
+      <key>few</key>
+      <string>В его файлах есть %1$ld руководства. Они появятся выключенными; включить каждое можно в Настройках, в разделе «Руководства».</string>
+      <key>many</key>
+      <string>В его файлах есть %1$ld руководств. Они появятся выключенными; включить каждое можно в Настройках, в разделе «Руководства».</string>
+      <key>other</key>
+      <string>В его файлах есть %1$ld руководства. Они появятся выключенными; включить каждое можно в Настройках, в разделе «Руководства».</string>
     </dict>
   </dict>
   <key>projectsTagCount</key>
@@ -4243,6 +4463,26 @@
       <string>При сроке «%2$@» хранимые файлы %1$ld задач будут удалены сейчас и безвозвратно.</string>
     </dict>
   </dict>
+  <key>settingsGeneralResetOpenLinks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Сначала будет закрыта %1$ld ссылка на общую карточку.</string>
+      <key>few</key>
+      <string>Сначала будут закрыты %1$ld ссылки на общие карточки.</string>
+      <key>many</key>
+      <string>Сначала будут закрыты %1$ld ссылок на общие карточки.</string>
+      <key>other</key>
+      <string>Сначала будут закрыты %1$ld ссылки на общие карточки.</string>
+    </dict>
+  </dict>
   <key>settingsGeneralResetOpenTasks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4401,6 +4641,46 @@
       <string>%1$ld действий</string>
       <key>other</key>
       <string>%1$ld действия</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsDirectionYesCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld указание</string>
+      <key>few</key>
+      <string>%1$ld указания</string>
+      <key>many</key>
+      <string>%1$ld указаний</string>
+      <key>other</key>
+      <string>%1$ld указания</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsGroupDestructive</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld разрушительное сохраняет своё правило</string>
+      <key>few</key>
+      <string>%1$ld разрушительных сохраняют свои правила</string>
+      <key>many</key>
+      <string>%1$ld разрушительных сохраняют свои правила</string>
+      <key>other</key>
+      <string>%1$ld разрушительного сохраняют свои правила</string>
     </dict>
   </dict>
   <key>settingsIntegrationsHomeLine</key>

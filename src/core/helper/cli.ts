@@ -30,6 +30,7 @@ import { homeFinder } from "../devices/findHome";
 import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
+import type { AwakePort } from "../placed/stayAwake";
 import { hostPlatform } from "../platform";
 import { readLocalYes } from "../policy/localYes";
 import { askDoor } from "../policy/localYesDoor";
@@ -109,7 +110,7 @@ export type CliContext = Pick<
     /** Where its data lives, and whether it runs from a packaged app. */
     place: HelperPlace;
     /** The app's own git helper, which every git it starts answers a host's sign-in with. */
-    gitAskpass?: string;
+    gitHelper?: string;
     /** The app's own automatic fseventsd restart program, on a Mac (`placed/fseventsdAutoRestart.ts`). */
     fseventsdHelper?: string;
     /**
@@ -120,6 +121,8 @@ export type CliContext = Pick<
     appGit?: BundledGitApp;
     /** This computer's own lock for the secrets kept with its copy (`HelperOptions.standbyLock`). */
     standbyLock?: StandbyLockHost;
+    /** This computer's own way to stay awake while work runs there (`StartHelperOptions.awake`). */
+    awake?: AwakePort;
     /**
      * This computer's browser engine, the process a task's command runs in
      * and the launcher's folder: its tasks' own browsers run here
@@ -757,11 +760,12 @@ async function runCommand(
         ...(context.source ? { source: context.source } : {}),
         ...(verifier ? { verifier } : {}),
         background: inBackground ? { context: inBackground, env: context.backgroundEnv } : null,
-        ...(context.gitAskpass ? { gitAskpass: context.gitAskpass } : {}),
+        ...(context.gitHelper ? { gitHelper: context.gitHelper } : {}),
         ...(context.fseventsdHelper ? { fseventsdHelper: context.fseventsdHelper } : {}),
         ...(context.appGit ? { commandFolders: appCommandFolders(context.appGit) } : {}),
         ...(context.keychain ? { keychain: context.keychain } : {}),
         ...(context.standbyLock ? { standbyLock: context.standbyLock } : {}),
+        ...(context.awake ? { awake: context.awake } : {}),
         ...(context.mediaProbe ? { mediaProbe: context.mediaProbe } : {}),
         ...(context.typefaceProbe ? { typefaceProbe: context.typefaceProbe } : {}),
         ...(context.resourceMemory ? { resourceMemory: context.resourceMemory } : {}),

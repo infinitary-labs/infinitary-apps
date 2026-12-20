@@ -169,6 +169,35 @@ const verdictFacts = (): WakeFacts => ({
 /** The wakes a ledger rule lives on, as the host serves them (FI3-566 cut C, INF-490). */
 const WAKES = {
   findings: verdictFacts(),
+  "line wait": {
+    kind: "line-wait",
+    computerId: "mac-mini",
+    label: "Mac mini",
+    run: {
+      id: "6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10",
+      taskId: BUILDER.id,
+      demand: { cpu: 4, memoryBytes: 8_589_934_592 },
+      state: "waiting",
+      ahead: 1,
+      reason: "line",
+      ageMs: 1_800_000,
+      key: "INF-2413",
+      taskState: "open",
+    },
+    running: [],
+    destinations: [
+      { computerId: null, label: "This computer", room: { cpu: 8, memoryBytes: 16_000_000_000 } },
+    ],
+    card: "line-move-mac-mini",
+    movable: [
+      {
+        taskId: BUILDER.id,
+        key: "INF-2413",
+        ageMs: 1_800_000,
+        to: [{ computerId: null, label: "This computer", moveTo: "this-mac" }],
+      },
+    ],
+  },
   // Session audit finding E: the fixer preamble now reaches the builder directly.
   "builder findings": {
     kind: "review-handoff",
@@ -888,6 +917,48 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
     home: { guide: "task-settings" },
     says: "Files git ignores stay behind and go with the old copy unless keep names them.",
   },
+  {
+    rule: "an open model override takes effect at start or between turns; clearing preserves the model if a switch is still waiting",
+    home: { guide: "task-settings" },
+    says: "Routes at start, moves started work between turns; empty clears, or ends a switch still waiting for its turn and keeps the model.",
+  },
+  {
+    rule: "automatic placement prefers the model, then the eligible answered basis's work computer, then room",
+    home: { guide: "task-settings" },
+    says: "automatic (model preference, then eligible answered basis's current work computer, then room)",
+  },
+  {
+    rule: "a same-project repository move keeps the key and only restarts work with no commits of its own",
+    home: { guide: "task-settings" },
+    says: "update_task repository without project moves it to that repository of its own project, key kept; started work moves only with no commits of its own, as its crewmate reports, and starts again there.",
+  },
+  // The trim after the task-settings move moved what only declaring a required action needs out of
+  // emit_card's required_actions into the required-actions guide.
+  {
+    rule: "a terminal step shows its command whole, and I ran it myself or exit status 0 completes it",
+    home: { guide: "required-actions" },
+    says: "which the card shows whole with Copy, Run in Terminal and I ran it myself, which completes the step on the captain's word, as exit status 0 also does for completion terminal",
+  },
+  {
+    rule: "a step names the website it is done on so the captain can hand it to a task's browser",
+    home: { guide: "required-actions" },
+    says: "optional site (the host of the website a step is done on, such as example.com, so the captain can hand it to a task's browser)",
+  },
+  {
+    rule: "a step that waits on work says when it can be done, by a standing direction or how the project ships",
+    home: { guide: "required-actions" },
+    says: "A step that waits on work, its card's merge or a prerequisite that ships, says when it can be done: at_merge true once that work merges;",
+  },
+  {
+    rule: "a step's instructions carry every value verbatim and never point at another card",
+    home: { guide: "required-actions" },
+    says: "so its instructions carry every value, command and file name verbatim (a terminal command in terminal) and never point at this or another card.",
+  },
+  {
+    rule: "a required action is never performed by the merge",
+    home: { tool: "emit_card", parameter: "required_actions" },
+    says: "Merge never performs them; only the captain can.",
+  },
 ];
 
 /**
@@ -897,6 +968,28 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
  * served words it names, waits for the captain's approval.
  */
 const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: string }[] = [
+  // INF-14952 part C: a move stays out of the captain's view, so no card offers one for work
+  // its crewmate said needs the computer it is on.
+  {
+    intent: "what reaches the captain",
+    rule: "no move is offered for a task whose crewmate said it needs its computer",
+    home: { guide: "task-settings" },
+    says: "Offer no move for a task whose crewmate said its next steps need the computer it is on.",
+  },
+  {
+    intent: "what reaches the captain",
+    rule: "a line's move card leaves off a task whose crewmate said it needs its computer",
+    home: { wake: "line wait" },
+    says: "Leave off the card, too, each task whose crewmate said its next steps need the computer it is on.",
+  },
+  // #1466 case 1: a stop recorded on a bare Not now silenced begun work, so the captain never
+  // got the card saying it stands still.
+  {
+    intent: "what reaches the captain",
+    rule: "a declines click with no words is no captain stop",
+    home: { tool: "create_task", parameter: "start_policy" },
+    says: "Only the captain's words, or a card choice that says to keep it waiting, ask work to wait: a Not now or other declines choice with no words of theirs is no pause.",
+  },
   {
     intent: "consent",
     rule: "a direction saved before heard marks is no yes until the captain ticks it",

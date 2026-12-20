@@ -1,6 +1,7 @@
 import { z } from "zod";
 import * as m from "./i18n/messages.generated";
 import { GROK_PROVIDER_ID } from "./providers";
+import { VOICE_MOVES } from "./voiceMoves";
 
 /**
  * Live voice models (docs/live-voice.md): the models a call with the first
@@ -220,7 +221,22 @@ export type CallStarted = z.infer<typeof callStartedSchema>;
 /** At most a second of 16 kHz 16-bit mono speech per piece, as base64. */
 export const CALL_AUDIO_IN_RATE = 16_000;
 export const CALL_AUDIO_OUT_RATE = 24_000;
+
 export const callAudioSchema = z.string().max(Math.ceil((CALL_AUDIO_IN_RATE * 2 * 4) / 3) + 4);
+
+/**
+ * The hum a call plays under the voice from the moment it is live until it
+ * ends. Many USB speakers, sound adapters and headsets switch their
+ * amplifier off in quiet stretches and take a quarter to half a second to
+ * switch it on again, so the first word of each reply was lost on them.
+ * The hum keeps the device on. At 30 Hz and 40 dB below full scale it sits
+ * under what small speakers reproduce and under hearing at that level; on a
+ * USB device that lost every word's start, it kept every word with no hum
+ * heard. A hiss 80 dB down did not keep that device on.
+ */
+export const WAKE_HUM_HZ = 30;
+/** -40 dBFS as a linear gain. */
+export const WAKE_HUM_GAIN = 0.01;
 
 /**
  * What a call says to the one window that started it, unnumbered and never
@@ -249,5 +265,41 @@ export const callLiveSchema = z.discriminatedUnion("kind", [
     /** Requests the call started that have no result yet. */
     open: z.number().int().nonnegative(),
   }),
+  /**
+   * A move the voice made on the card stack, which the window runs as its
+   * command and answers on `inf:call:moved` (docs/live-voice.md, "Moving
+   * through the cards"). `card` is the title words Go to a card looks for.
+   * Only a window whose connection lists `call-voice-moves` hears one.
+   */
+  z.strictObject({
+    kind: z.literal("move"),
+    callId: z.string(),
+    moveId: z.string().min(1).max(128),
+    move: z.enum(VOICE_MOVES),
+    card: z.string().max(200).optional(),
+  }),
 ]);
 export type CallLive = z.infer<typeof callLiveSchema>;
+
+/**
+ * Where a card a voice move brought to the front stood before it: put aside,
+ * or held back by this window's project focus. Absent for a card already on
+ * the stack.
+ */
+export const VOICE_MOVE_PLACES = ["aside", "held-back"] as const;
+export type VoiceMovePlace = (typeof VOICE_MOVE_PLACES)[number];
+
+/**
+ * What a window's run of a voice move came to: it ran, with the card in
+ * front once it had and where that card came from, or the window refused it
+ * in its own words.
+ */
+export const callMovedSchema = z.discriminatedUnion("ran", [
+  z.strictObject({
+    ran: z.literal(true),
+    cardId: z.string().min(1).max(128).nullable(),
+    from: z.enum(VOICE_MOVE_PLACES).optional(),
+  }),
+  z.strictObject({ ran: z.literal(false), refusal: z.string().min(1).max(300) }),
+]);
+export type CallMoved = z.infer<typeof callMovedSchema>;

@@ -2,7 +2,11 @@ import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import { FIRST_REQUEST_ID, orderFrameBytes, shortestChannel } from "../connection/orderFrame";
 import { renderDirections } from "../knowledge/directions";
 import { capWithOverflow } from "../overflow";
-import { CREWMATE_NO_OTHER_COMPUTERS, crewmateComputersNote } from "../pi/piResources";
+import {
+  CREWMATE_NO_OTHER_COMPUTERS,
+  crewmateComputersNote,
+  crewmateTimeZoneNote,
+} from "../pi/piResources";
 import { promptOrderArgs } from "../placed/placedSession";
 import { SESSION_COMPACTION, summaryCompaction } from "../session/compaction";
 import { LOCAL_MACHINE_ID, type SessionCompaction } from "../session/session";
@@ -44,6 +48,8 @@ export type PromptParts = {
   directions?: string;
   /** The captain's computers, whole, when the conversation does not hold the current list. */
   computers?: string;
+  /** The captain's time zone, when the conversation does not hold its current offset. */
+  timeZone?: string;
   assignment?: string;
   /**
    * Whether the conversation already holds this pending-requests snapshot, named by its requests'
@@ -72,6 +78,7 @@ export function composePrompt(
   for (const answered of answeredWhileQueued(core, parts.laneIds)) served += `\n\n${answered}`;
   if (parts.directions) served += `\n\n${parts.directions}`;
   if (parts.computers) served += `\n\n${parts.computers}`;
+  if (parts.timeZone) served += `\n\n${parts.timeZone}`;
   // A request already in this prompt's guidance is served there once.
   // Only other pending requests need the recovery-context snapshot.
   const requests = core.facts
@@ -119,7 +126,7 @@ export function candidateFrameBytes(
   if (!row) return 0;
   const facts =
     remark && row.facts ? remarkGuidance(row.facts, remark.mark, remark.scope) : row.facts;
-  const lines = laneTurnText([{ ...row, facts, cuts: 0 }]);
+  const lines = laneTurnText(core.sessions.withStandingNow(taskId, [{ ...row, facts, cuts: 0 }]));
   const refs = rowAttachments([row]);
   // Base64 data is written into JSON as it is, so each picture adds its encoded length to an
   // order whose own pictures carry no data.
@@ -147,9 +154,12 @@ export function candidateFrameBytes(
     (bare ? 0 : (core.options.machines?.frameRoom?.(core.facts.machineOf(taskId), channel) ?? 0));
   if (bare || steersNow(core, taskId)) return frame("inf:session:steer", lines, [id], undefined);
   const task = core.tasks.get(taskId);
-  const leading = core.options.inbox
-    .pending(taskId, core.now(), { maxAttempts: INBOX_ATTEMPT_MAX })
-    .filter((other) => other.facts?.kind === "conversation-restart" && other.id !== id);
+  const leading = core.sessions.withStandingNow(
+    taskId,
+    core.options.inbox
+      .pending(taskId, core.now(), { maxAttempts: INBOX_ATTEMPT_MAX })
+      .filter((other) => other.facts?.kind === "conversation-restart" && other.id !== id),
+  );
   const report = core.options.tasks.turns.keptReport(taskId);
   const lane = core.facts.inBacklog(taskId) ? `${BACKLOG_STEER_LINE}\n\n${lines}` : lines;
   const ids = [...leading.map((other) => other.id), id];
@@ -171,6 +181,7 @@ export function candidateFrameBytes(
       ids,
       directions: directionsFor(core, taskId, task),
       computers: computersNoteFor(core, taskId, task),
+      timeZone: timeZoneNoteFor(core, taskId, task),
       assignment: task?.servedAssignment,
     },
     true,
@@ -298,6 +309,32 @@ export function computersNoteFor(
         : undefined;
   if (!block) return undefined;
   return servesDirections(held, conversation, block, core.facts.foldsHeard(taskId))
+    ? block
+    : undefined;
+}
+
+/**
+ * The captain's time zone with the offset in force now (`crewmateTimeZoneNote`),
+ * as a turn of `task` carries it: only when its conversation does not hold
+ * this very line - its first turn, a new conversation, a fold, a copy it
+ * never read, or a zone or offset that changed, as at a daylight saving
+ * shift. The zone is the one the home passes (`captainTimeZone`), its own,
+ * whichever computer runs the task.
+ */
+export function timeZoneNoteFor(
+  core: CrewCore,
+  taskId: string,
+  task: TaskRuntime | undefined,
+): string | undefined {
+  const zone = core.options.captainTimeZone?.(core.now());
+  if (zone === undefined) return undefined;
+  const block = crewmateTimeZoneNote(zone);
+  return servesDirections(
+    task?.heldTimeZone,
+    task?.session?.sessionId,
+    block,
+    core.facts.foldsHeard(taskId),
+  )
     ? block
     : undefined;
 }

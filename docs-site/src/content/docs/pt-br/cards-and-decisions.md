@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "a08562d6485fa2b5"
+    "bf6b3aee1900440d"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -19,7 +19,7 @@ source:
   "#the-reply-field-and-the-thread":
     "8861058583725f9d"
   "#pointing-at-part-of-a-card":
-    "59a116f170d01d5d"
+    "17ae29046cff3be6"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -29,11 +29,13 @@ source:
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
-    "b8d71a7e044ef381"
+    "e60b2c150ee7b36d"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#copying-text-from-a-card":
+    "5d35743894a1d425"
   "#merge-cards":
-    "2d88f0eeb6edcf79"
+    "59de266b96e346e0"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -103,7 +105,7 @@ Para ver uma visualização por vez, desative **Mostrar as visualizações lado 
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="Um cartão de decisão no meio da janela, acima da caixa de mensagem: uma pergunta com duas opções, o campo de resposta e os botões Recusar, Salvar e adiar, e Aprovar e construir." width="1280" height="720" />
 <img class="picture-light" src="/pictures/window-light.webp" alt="Um cartão de decisão no meio da janela, acima da caixa de mensagem: uma pergunta com duas opções, o campo de resposta e os botões Recusar, Salvar e adiar, e Aprovar e construir." width="1280" height="720" />
 
-Os cartões do seu imediato e da sua tripulação têm um destes dois rótulos:
+Um cartão é de um entre dois tipos, indicado no topo:
 
 - Uma **Nota** conta algo para você e não pergunta nada.
   O único botão dela é **Entendi**, ou **Concluído** quando lê-la encerra a tarefa a que ela responde.
@@ -111,13 +113,6 @@ Os cartões do seu imediato e da sua tripulação têm um destes dois rótulos:
   Ela oferece duas ou três escolhas, e a que o autor recomenda é o botão principal.
 
 A maioria das decisões também tem um botão discreto, **Recusar**, para encerrar o cartão sem nenhuma das escolhas; escreva no campo abaixo se quiser dizer o motivo.
-
-Em **Ajustes → Aparência**, ative **Notch** e ajuste a **Largura de Notch**.
-Quando outro app está em primeiro plano, o MacBook mostra as decisões pendentes à esquerda do recorte da câmera e as notas à direita.
-Um ponto âmbar indica cartões de **Atenção** do Infinitary, que não contam como decisões.
-Passe o cursor sobre um dos lados para ver quantos são ou há quanto tempo a decisão ou a nota mais antiga está esperando.
-Clique para abrir o Infinitary.
-Em cada tela sem recorte, os números flutuam no centro da borda superior, mesmo quando você fecha a tampa do MacBook.
 
 ## Responder a uma decisão {#answering-a-decision}
 
@@ -173,7 +168,7 @@ Suas palavras ficam como a resposta do cartão, então a mesma pergunta não é 
 
 Para dizer de qual parte de um cartão as suas palavras falam, aponte para ela.
 
-1. Pressione **Apontar para**, o ponteiro no canto superior direito do cartão, antes da lupa, ou ⇧⌘A (Ctrl+Shift+A no Linux e no Windows).
+1. Pressione **Apontar para**, o ponteiro no canto superior direito do cartão, antes do menu **⋯** do cartão, ou ⇧⌘A (Ctrl+Shift+A no Linux e no Windows).
 2. Clique em uma parte do cartão, ou vá até ela com as setas do teclado e pressione Enter.
 3. Digite um comentário, ou deixe-o vazio, e pressione **Pôr na fila**.
 
@@ -243,7 +238,7 @@ Cada motivo pelo qual você quer encerrar ou tirar um cartão da frente tem um c
 
 ## Buscar palavras em um cartão {#finding-words-in-a-card}
 
-Pressione ⌘F (Ctrl+F no Linux e no Windows), ou a lupa no alto do cartão, para buscar palavras no cartão que está na tela.
+Pressione ⌘F (Ctrl+F no Linux e no Windows), ou escolha **Buscar neste cartão** no menu **⋯** no alto do cartão, para buscar palavras no cartão que está na tela.
 Digite no campo que se abre, e os resultados se acendem enquanto você digita.
 Maiúsculas e acentos não fazem diferença.
 Um contador como “2 de 7” diz em qual resultado você está.
@@ -267,6 +262,14 @@ Um endereço longo quebra a linha dentro do cartão.
 Um endereço que o app não consegue abrir fica como texto, no cartão e na conversa, para nunca parecer um link que não faz nada.
 Um endereço na conversa de um cartão, nas suas respostas e nas da tripulação, abre do mesmo jeito.
 
+## Copiar texto de um cartão {#copying-text-from-a-card}
+
+Quando um cartão traz um texto para você levar para fora do app do jeito que está escrito, como um e-mail rascunhado, uma resposta para colar ou um comando, esse texto fica em uma caixa própria com **Copiar** no canto superior direito.
+Clique ou toque em **Copiar**, ou chegue até ele com Tab e pressione Enter, e a caixa inteira vai para a sua área de transferência como texto simples, com cada linha, linha em branco e recuo.
+O botão mostra **Copiado** por um momento.
+Nada é enviado: você cola o texto onde quiser.
+**Copiar** funciona do mesmo jeito no seu computador, em uma janela de outro computador, no seu iPhone, iPad e celular Android, e em um cartão anterior.
+
 ## Cartões de mesclagem {#merge-cards}
 
 Quando uma mudança está pronta, o tripulante dela traz um cartão de mesclagem.
@@ -284,6 +287,7 @@ No canto superior direito do cartão, um pequeno desenho avalia a mudança em se
 Cada um é baixo, médio ou alto, e a forma cresce na direção dos mais altos.
 Pare o ponteiro sobre um ponto para ler o motivo do tripulante.
 Não há uma nota geral.
+Suas diretrizes permanentes podem citar essas avaliações para definir o [Cuidado](/pt-br/tasks-and-crewmates/#rigor) de uma tarefa ou [quem mescla](/pt-br/projects/).
 
 **Arquivos para salvar.**
 Uma mudança pode trazer arquivos para você guardar, como um documento que ela edita ou uma imagem feita a partir dela.
@@ -294,9 +298,14 @@ Um arquivo da mudança vem da versão oferecida, e a linha diz quando um arquivo
 
 **Os botões.**
 **Mesclar a solicitação de pull** mescla a mudança, **Revisar com cuidado** pede antes uma revisão independente, e **Descartar** abandona o trabalho.
+**Revisar com cuidado** também aparece em um projeto que mescla sozinho quando o tripulante, seguindo uma das suas diretrizes, deixa essa mesclagem com você.
 Quando o servidor do projeto ainda precisa da revisão de uma pessoa, o botão diz **Mesclar quando for aprovada**: seu clique fica guardado, a tarefa espera pelos revisores indicados, e a mudança é mesclada assim que eles aprovam. Se o GitHub deixa sua conta conectada mesclar sem a revisão, o botão continua **Mesclar a solicitação de pull**, a linha **Aprovação** diz que sua conta pode mesclar sem ela, e seu clique mescla na hora.
 Quando as mesclagens de um projeto precisam de revisão, a solicitação de pull abre como um rascunho, e o botão diz **Enviar para revisão**: seu clique a marca como pronta para quem o cartão nomeia, ou o cartão diz quem pode aprovar quando o serviço não chama ninguém, e a mudança é mesclada quando aprovada.
 Veja [Sua primeira tarefa](/pt-br/your-first-task/) para saber o que cada botão faz enquanto as verificações rodam ou depois que elas falham.
+
+Se a solicitação de pull da tarefa já existe como rascunho, **Enviar apenas para revisão** a marca como pronta sem aprovar a mesclagem, mesmo quando as verificações ignoram rascunhos.
+Mesmo após outro push, essa solicitação de pull espera que você clique para mesclar a versão atual.
+Indicar alguém em uma resposta solicita a revisão dessa pessoa, mas não marca o rascunho como pronto.
 
 ## Pedir uma crítica de um plano {#critique-a-plan}
 

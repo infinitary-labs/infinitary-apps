@@ -97,6 +97,8 @@ On the first mate's computer, its own built-in Tailscale is a row of Ways to rea
 Every other connected desktop computer's row adds, under its facts and above a `--line-1` rule, the same row titled "Tailscale on MacBook Air", with its switch, sign-in link, status and Sign out, set on that computer through the first mate's computer.
 On a computer that controls the first mate, that computer's own row draws "Tailscale on this computer" in its place, read and set on this computer itself; it never stands under `CONTROLLING`, which holds only what happens on the other computer.
 It shows wherever this computer's row shows, and so waits with the rest of the list while the first mate's computer is too old to answer it.
+While it waits for sign-in, with a `warn` dot, its `--text-sm` line follows Tailscale: with the sign-in link, "Sign in on Tailscale's page to add this computer to your network." and a secondary Sign in to Tailscale button; with no link yet, "Waiting for Tailscale's sign-in page…" and nothing to press; with no link and Tailscale's sign-in error, "This computer could not reach Tailscale's sign-in service.", then a `details` "What Tailscale said" in `--fg-2` holding Tailscale's own words in mono `--text-xs` `--fg-3`, and a secondary Try again button that turns it on again (outside issue #2113).
+Another computer's row names it: "Mac mini could not reach Tailscale's sign-in service."
 Under its switch, a Tailscale row says where its device stands in one `--text-sm` line, with no status line of its own while it is off: "Not on Tailscale.
 On another network, Linux Box cannot reach this computer." in `--warn` with a `warn` dot (the first mate's computer's own row: "your other devices cannot reach this computer"), "On another Tailscale network, work.example.org. …" in `--warn` when it runs on another tailnet, and "On Tailscale through the Tailscale app.
 Built-in Tailscale is not needed there." in `--fg-2` with an `ok` dot when it holds the Tailscale app's address; a phone or computer too old to say reads nothing.
@@ -569,7 +571,7 @@ A Linux or Windows home looks at its own firewall, reading only what any user ma
   To let them in, run this once in a terminal:" over `sudo ufw allow 47623/tcp`.
 - firewalld running, unless it answers that the port is open or its zone is Fedora Workstation's own, which lets every port from 1025 in: "The firewall on this computer may keep your other computers out.
   To let them in, run this once in a terminal:" over `sudo firewall-cmd --permanent --add-port=47623/tcp && sudo firewall-cmd --reload`.
-- NixOS's own firewall on: "The firewall on this computer may keep your other computers out.
+- NixOS's own firewall on, with either backend, unless its rules accept the port on every interface: "The firewall on this computer may keep your other computers out.
   To let them in, add this to your NixOS configuration and rebuild it:" over `networking.firewall.allowedTCPPorts = [ 47623 ];`.
 - Windows Defender Firewall keeping the port closed on a network profile in use, as it does where its person did not let Infinitary in when Windows asked: "The firewall on this computer may keep your other computers out.
   To let them in, run this once in PowerShell as an administrator:" over one line that adds a rule letting Infinitary's program in at the port on those profiles, first removing a rule that blocks it, or letting rules apply where the profile blocks every incoming connection.

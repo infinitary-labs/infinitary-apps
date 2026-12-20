@@ -24,6 +24,8 @@ data class PhoneLastTurn(
     /** With `files`: what the captain typed, without the previews `you` holds for the first mate (`sent-files`). */
     val words: String? = null,
     val files: List<PhoneSentFile>? = null,
+    /** Said on a call with the first mate, not typed. */
+    val spoken: Boolean? = null,
 ) {
     data class Reply(
         val text: String,
@@ -51,7 +53,7 @@ data class PhoneLastTurn(
 
     /** This newest round as the older one, once a newer message is sent. */
     val round: PhoneLastRound
-        get() = PhoneLastRound(you, reply, askId, sentAt, takenBack, words, files)
+        get() = PhoneLastRound(you, reply, askId, sentAt, takenBack, words, files, spoken)
 
     companion object {
         fun read(value: JsonElement): PhoneLastTurn {
@@ -59,7 +61,7 @@ data class PhoneLastTurn(
             return PhoneLastTurn(
                 f.string("you"), f.objOr("reply", Reply::read), f.objOr("previous", PhoneLastRound::read),
                 f.stringOr("askId"), f.doubleOr("sentAt"), f.boolOr("takenBack"), f.stringOr("words"),
-                f.listOr("files", PhoneSentFile::read),
+                f.listOr("files", PhoneSentFile::read), f.boolOr("spoken"),
             )
         }
     }
@@ -74,6 +76,7 @@ data class PhoneLastRound(
     val takenBack: Boolean? = null,
     val words: String? = null,
     val files: List<PhoneSentFile>? = null,
+    val spoken: Boolean? = null,
 ) {
     /** The strip's line for the message, by the Conversation's rule (`PhoneConversationRound.cue`). */
     val cue: String get() = PhoneConversationRound.cueOf(words ?: you, files.orEmpty())
@@ -83,7 +86,7 @@ data class PhoneLastRound(
             val f = PhoneFields.of(value)
             return PhoneLastRound(
                 f.string("you"), f.objOr("reply", PhoneLastTurn.Reply::read), f.stringOr("askId"), f.doubleOr("sentAt"),
-                f.boolOr("takenBack"), f.stringOr("words"), f.listOr("files", PhoneSentFile::read),
+                f.boolOr("takenBack"), f.stringOr("words"), f.listOr("files", PhoneSentFile::read), f.boolOr("spoken"),
             )
         }
     }
@@ -127,6 +130,7 @@ data class PhoneTask(
     val reviewOf: String? = null,
     val program: Boolean? = null,
     val workPosture: WorkPosture? = null,
+    /** Only the record's read carries it from a Mac with `board-rows-slim`; its Tasks rows send null. */
     val goal: String? = null,
     val startedAt: Double? = null,
     val moves: Map<String, PhoneMove>? = null,
@@ -328,6 +332,7 @@ data class PhoneTask(
         val title: String,
         val state: String,
         val minimized: Boolean?,
+        /** How a closed card ended, as its past card's line says it, in the app's language (`read`). */
         val ending: String?,
         val at: Double,
         /** What the card holds for the Files tab, each absent when it holds none, kept as the computer sent it. */
@@ -336,11 +341,17 @@ data class PhoneTask(
         val sounds: JsonElement?,
     ) {
         companion object {
+            /**
+             * A closed card's ending reads in the app's language from the fact the Mac saved beside its English
+             * (`endingSaid`); an older Mac's, or one this catalog cannot word, keeps the English the Mac wrote.
+             */
             fun read(value: JsonElement): CardRow {
                 val f = PhoneFields.of(value)
+                val fact = runCatching { f.objOr("endingSaid", PhoneSaid::read) }.getOrNull()
                 return CardRow(
                     f.string("id"), f.string("kind"), f.string("title"), f.string("state"), f.boolOr("minimized"),
-                    f.stringOr("ending"), f.double("at"), f.raw("files"), f.raw("pictures"), f.raw("sounds"),
+                    f.stringOr("ending")?.let { english -> fact?.let(PhoneWords::word) ?: english },
+                    f.double("at"), f.raw("files"), f.raw("pictures"), f.raw("sounds"),
                 )
             }
         }

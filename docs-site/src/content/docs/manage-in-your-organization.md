@@ -16,11 +16,12 @@ Each setting is a switch: `true` turns its part off, and `false`, or leaving it 
 | `disableBrowser` | The crew's browser. No task opens a web page in a browser of its own, and a task has no **Browser** tab. A browser already open closes. |
 | `disableRemoteAccess` | Every connection from or to another device. Phones, tablets and other computers cannot pair or connect, and built-in Tailscale, connections over SSH, copies of the first mate kept on another computer, and phone notifications stop. Only the managed computer's own window and command line reach its first mate. |
 | `disableDiagnostics` | Diagnostics. Infinitary keeps and sends no Diagnostics from the managed computer or the phones paired with it, and forgets its install ID and the events waiting to be sent. |
+| `disableCardSharing` | Sharing cards as links. No card offers **Share**, and open links stay listed in Settings to copy or end. |
 | `disableUsageConnection` | The person's own usage reporting. No reporting connection can be added or edited in Settings, and one already saved sends nothing, while **Remove** is still offered. A company reporting setup in Claude Code's managed settings is not this connection and keeps reporting. |
 
 Each computer reads its own policy.
 When a task runs on another of the person's computers, it follows the strictest of the two computers' policies, so a policy on the computer where the first mate lives also holds for work it sends elsewhere.
-Diagnostics and the usage reporting connection send only from the computer where the first mate lives, so `disableDiagnostics` and `disableUsageConnection` apply there.
+Diagnostics, the usage reporting connection and shared cards send only from the computer where the first mate lives, so `disableDiagnostics`, `disableUsageConnection` and `disableCardSharing` apply there.
 
 A version of Infinitary that does not know a key lists it in Settings and turns nothing off for it.
 
@@ -76,6 +77,8 @@ Each person picks **Crew actions** in Settings → **General**: how much their c
 
 Reading files, and editing inside the crewmate's own copy of the project, run in every mode.
 The mode holds for every model the crew uses, whichever provider runs it.
+An integration's calls and GitHub writes meet the mode inside the app's own consent check: their reads run in every mode, under **Automatic review** the reviewer checks each change or send before any earlier yes lets it go, and under **Ask first** each change or send runs only after the person's yes on its own card, once.
+In every mode, a task that delivers its work still writes to its own project on GitHub with no card and no review.
 
 While no place sets `allowedApprovalModes`, every mode is allowed and **Full access** is the default.
 Once a place sets it, a mode stays allowed only when every place that sets it lists that mode.
@@ -131,6 +134,7 @@ They run before each person's own hooks, at every action they cover, on every mo
 ```
 
 Each event holds groups of hooks, and each group's `matcher` names the actions it covers on every model, such as `Bash` for shell commands or `Edit|Write` for edits and new files.
+A Claude or Antigravity crewmate calls Infinitary's own tools, such as its reports and cards, as shell commands like `infinitary-task-axi report`, so a `Bash` hook sees those calls too; a guard that refuses commands it does not know must let them through, or the crew cannot report.
 Infinitary runs `command` hooks at `PreToolUse`, before an action, and at `PostToolUse`, after it; Settings lists a hook of any other event or type as not run.
 A hook answers as it does in Claude Code: before an action, exit code 2 or `deny` stops it, and `ask` holds it for the person's yes; after an action, exit code 2 or `block` fails its result.
 A hook that cannot start, or runs past its `timeout` in seconds (60 when left out), stops the action, or fails its result after it.
@@ -698,6 +702,11 @@ A model on either answers to two policies, this page's and its program's; a mode
   An action Claude Code holds for a person runs only after the person's yes on a card.
   When your Claude Code policy forces auto mode, Claude's own reviewer decides each action, with your `autoReview` rules passed to it as its `autoMode` setting, and Infinitary's reviewer is not asked as well, so two reviews never stack.
   Settings → **General** names a Claude Code policy that turns permission bypass off, and says which mode Claude crewmates work in.
+  When its sandbox lets no command out (`allowUnsandboxedCommands` set to `false`), a crewmate's commands cannot reach Infinitary, so a Claude crewmate runs Infinitary's own commands through Infinitary's tool `mcp__infinitary__app_command` instead, and every other command stays in the sandbox.
+  Infinitary carries out those commands in its own process, outside the sandbox, as it does for every crewmate, so the sandbox's network and file rules do not bind them: the crew's browser opens pages within [its own limits](#limit-what-the-crews-browser-opens), integrations reach their services, and Infinitary reads the files a command names, such as a card's body.
+  Infinitary refuses there each command that would have it start a program outside the sandbox.
+  A hook sees those calls under that tool's name, and Infinitary checks each one as it checks an action on any other model, since Claude's reviewer leaves Infinitary's own tools to Infinitary.
+  When your policy also accepts only its own permission rules (`allowManagedPermissionRulesOnly`), Claude's reviewer decides those calls too, and Infinitary's reviewer is not asked.
 - **Antigravity** runs its own agent loop under the person's Google account and Google's terms.
   It asks Infinitary before every action, and Infinitary answers each through the same check as every other model, with its own reviewer under **Automatic review**.
   An action Antigravity refuses on its own stays refused.

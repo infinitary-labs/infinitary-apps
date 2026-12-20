@@ -148,6 +148,8 @@ Automatic reads them against your local time and whether someone is using each c
 A Linux computer cannot tell whether someone is using it.
 A task you start with **Start now** starts anyway.
 Settings → **Devices** quotes the direction on each computer's row, and the task's **Activity** says which direction it followed.
+Work already running follows them too: once a computer's hours end, a task Automatic started there moves to a computer your directions allow when its turn ends, or pauses where it is until one may, and its **Activity** says why, quoting the direction.
+A direction can say instead that such work finishes where it is, moves or pauses, and a task you placed on a computer, kept there, or whose move you cancelled, stays.
 When a direction asks for something about your computers that nothing can follow, such as how many tasks one takes, your first mate tells you.
 
 A computer can also run work as another user on the computer where your first mate lives.
@@ -169,6 +171,16 @@ Your first mate knows which of your computers it reaches with your SSH key: thos
 A computer where Infinitary had to let its own key in with a password is not among them.
 On one of them, it uses Settings actions such as updating or restarting first.
 For a step no action covers, such as reading a log there, it starts a task on the computer where it lives, which does that one step over your SSH and leaves everything else there alone.
+
+## Keep a computer awake while it works
+
+While your crew works on a computer, Infinitary keeps that computer from going to sleep when it is idle, as long as it is plugged in.
+This includes a command your crew left running in the background, until it ends.
+On battery it sleeps as usual.
+The display can still sleep, and closing a laptop's lid still puts it to sleep.
+Each computer's row in Settings → **Devices** says what it does, such as **Stays awake while it works** or **Sleeps as usual: on battery**, and quotes the standing direction that decided, if one did.
+To change it, tell your first mate, for example "Let my MacBook sleep after 10 PM" or "Keep the Mac mini awake even on battery", and keep that as a standing direction.
+A Linux computer whose desktop offers no way to hold off sleep, and that has no `systemd-inhibit`, cannot be kept awake, and its row says so.
 
 ## Disk space on a computer that runs work
 
@@ -208,6 +220,7 @@ When your first mate arrives, Activity says whether it starts at sign-in there; 
 Once it runs there, that computer can control and run your first mate.
 The computer it left keeps taking work, and keeps **Can control your first mate** and **Can run your first mate** on, unless you turned one of them off to start the move.
 It keeps the subscriptions and other sign-ins your first mate had there, so it takes work without asking you to sign in again.
+The exception is a GitHub, GitLab or Bitbucket sign-in your first mate kept in Secrets: that computer asks you to sign in to it again.
 Your [Secrets](/secrets/#when-your-first-mate-moves) go along once you confirm on the computer it leaves, and you sign in again there only to the subscriptions it lacks.
 What that computer already ran for you becomes your first mate's own: its subscriptions, its other sign-ins and its tasks, so it stays one computer in your list.
 If your first mate moved there on an earlier version, it does the same the first time it starts after an update, and Activity says so once; if it cannot, that computer's row in Settings → **Devices** says so, its work keeps running as before, and your first mate tries again after its next update.

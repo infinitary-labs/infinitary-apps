@@ -6,12 +6,14 @@ import { resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { cutText } from "@shared/textCut";
 import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workCopies";
-import { bundledGit, gitHelperResetParameters, hostEnv } from "../hostEnv";
+import { operationRefs } from "../forge/gitEndpoint/appOperation";
+import { bundledGit, gitOperationKey, gitRouteParameters, hostEnv } from "../hostEnv";
 import { atUtilityQos } from "../utilityQos";
 import { fetchFailureKind } from "./fetchFailure";
 import { GitCleanups } from "./gitCleanup";
 import { removeLeftOverLocks } from "./gitLeftOverLocks";
 import { runGitProcess } from "./gitProcess";
+import { GitStarts } from "./gitStarts";
 
 /**
  * The one identity the app commits under for itself (a fresh fleet init, the
@@ -413,7 +415,19 @@ async function editGitConfig(
 
 const worktreeCommands = new Map<string, Promise<unknown>>();
 
-async function runGit(
+/** Every git the runner starts, in the order asked and a few per turn of the main thread. */
+const starts = new GitStarts();
+
+function runGit(
+  repoDir: string,
+  args: string[],
+  options: Parameters<typeof startGit>[2],
+): Promise<string> {
+  // The whole start waits its turn, the environment it builds included: that is half its cost.
+  return starts.start(() => startGit(repoDir, args, options));
+}
+
+async function startGit(
   repoDir: string,
   args: string[],
   options: {
@@ -430,6 +444,16 @@ async function runGit(
   const app = bundledGit();
   // Checkouts and removals can touch tens of thousands of files: below the UI.
   const command = atUtilityQos(app?.binary ?? "git", ["-C", repoDir, ...args]);
+  // A push carries a key for itself alone; any other command fetches with the key every child carries.
+  const key = gitOperationKey(operationRefs(args), args.join(" ").slice(0, 120));
+  // Worktree/commit plumbing must not stall on user hooks or signing,
+  // and a host the app signs in to answers only through its git endpoint (`hostEnv.ts`).
+  const parameters = [
+    "'commit.gpgsign=false'",
+    "'core.hooksPath=/dev/null'",
+    ...(options.noCleanup || cleanups.held ? ["'maintenance.auto=false'"] : []),
+    ...gitRouteParameters(),
+  ].join(" ");
   const stdout = await runGitProcess(command.file, command.args, {
     maxBuffer: 16 * 1024 * 1024,
     ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
@@ -437,7 +461,8 @@ async function runGit(
     ...(options.signal ? { signal: options.signal } : {}),
     ...(options.ownGroup ? { ownGroup: true } : {}),
     env: {
-      ...hostEnv(),
+      // Named here, so `hostEnv` reads none of the route's hosts for settings this replaces.
+      ...hostEnv({ GIT_CONFIG_PARAMETERS: parameters }),
       ...options.env,
       // Where that git's own parts are: never the caller's to change.
       ...app?.env,
@@ -445,16 +470,10 @@ async function runGit(
       // index, and a commit the person or a crewmate makes in that folder
       // meanwhile fails. What has to write the index still locks it.
       GIT_OPTIONAL_LOCKS: "0",
-      // Worktree/commit plumbing must not stall on user hooks or signing,
-      // and GitHub answers only to the app's own sign-in (`hostEnv.ts`).
-      GIT_CONFIG_PARAMETERS: [
-        "'commit.gpgsign=false'",
-        "'core.hooksPath=/dev/null'",
-        ...(options.noCleanup || cleanups.held ? ["'maintenance.auto=false'"] : []),
-        ...gitHelperResetParameters(),
-      ].join(" "),
+      GIT_CONFIG_PARAMETERS: parameters,
+      ...key?.env,
     },
-  });
+  }).finally(() => key?.done());
   return options.trim === false ? stdout : stdout.trim();
 }
 

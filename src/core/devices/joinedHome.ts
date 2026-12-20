@@ -17,6 +17,7 @@ import {
   type Appearance,
   appearanceSchema,
   crewLabelsOf,
+  DEFAULT_CREW_LABELS,
   joinSize,
   type Layout,
   layoutSchema,
@@ -24,7 +25,6 @@ import {
   panelProjectsSchema,
   splitSize,
   themeSchema,
-  waitingIndicatorSchema,
 } from "@shared/preferences";
 import { z } from "zod";
 import { LOOPBACK_ADDRESS } from "../connection/addresses";
@@ -118,15 +118,16 @@ const smallerSizeFileSchema = z.strictObject({ version: z.literal(1), size: z.nu
  * `showCrewModelNames`, which an older version reads (`crewLabelsOf`).
  */
 const CREW_LABELS_FILE = "crew-labels.json";
-const WAITING_INDICATOR_FILE = "waiting-indicator.json";
-const indicatorFileSchema = z.strictObject({
-  version: z.literal(1),
-  indicator: waitingIndicatorSchema,
-});
 const crewLabelsFileSchema = z.strictObject({
   version: z.literal(1),
   labels: z.enum(["key", "short"]),
 });
+/**
+ * Says the look's crew labels had their one move to Short title, the default
+ * since: a look on Model without it, chosen or never chosen, since an older
+ * version saves both alike, moves once, and a Model chosen afterwards stays.
+ */
+const CREW_LABELS_MOVED_FILE = "crew-labels-short.json";
 /**
  * No grouping in the crew animation, beside the look for the same reason:
  * `appearance.json` keeps by computer meanwhile, which an older version
@@ -523,8 +524,8 @@ export class JoinedHome {
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
       rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
+      rmSync(join(this.dir, CREW_LABELS_MOVED_FILE), { force: true });
       rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
-      rmSync(join(this.dir, WAITING_INDICATOR_FILE), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
   }
@@ -647,15 +648,13 @@ export class JoinedHome {
       const colorTheme = this.colorTheme(saved.theme);
       const ownColorThemes = this.ownThemes();
       const size = joinSize(saved.size, this.smallerSize());
-      const crewLabels = this.crewLabels();
+      const crewLabels = this.labelsMoved(saved, this.crewLabels());
       const notGrouped = (saved.crewGrouping ?? "computer") === "computer" && this.notGrouped();
-      const waitingIndicator = this.waitingIndicator();
       const appearance = {
         ...saved,
         ...(size === undefined ? {} : { size }),
         ...(crewLabels === null ? {} : { crewLabels }),
         ...(notGrouped ? { crewGrouping: "none" as const } : {}),
-        ...(waitingIndicator ? { waitingIndicator } : {}),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(ownColorThemes.length === 0 ? {} : { ownColorThemes }),
       };
@@ -671,7 +670,6 @@ export class JoinedHome {
       ownColorThemes,
       crewLabels: _crewLabels,
       crewGrouping,
-      waitingIndicator,
       size: chosenSize,
       ...rest
     } = look.appearance;
@@ -683,11 +681,12 @@ export class JoinedHome {
       ...(size.look === undefined ? {} : { size: size.look }),
       ...(crewGrouping === "project" ? { crewGrouping } : {}),
     };
+    // The marker goes first for a Model look, and its failure fails the save:
+    // a Model saved unmarked would read as an older version's and move.
+    if (labels === "model" && !existsSync(join(this.dir, CREW_LABELS_MOVED_FILE)))
+      this.write(CREW_LABELS_MOVED_FILE, { version: 1 });
     if (crewGrouping === "none") this.write(CREW_GROUPING_FILE, { version: 1, grouping: "none" });
     else rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
-    if (waitingIndicator)
-      this.write(WAITING_INDICATOR_FILE, { version: 1, indicator: waitingIndicator });
-    else rmSync(join(this.dir, WAITING_INDICATOR_FILE), { force: true });
     if (labels === "key" || labels === "short")
       this.write(CREW_LABELS_FILE, { version: 1, labels });
     else rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
@@ -706,6 +705,7 @@ export class JoinedHome {
     const { panelProjects, ...layout } = look.layout;
     this.write(LOOK_FILE, { version: 1, ...look, appearance, layout });
     this.markWashMoved();
+    this.markLabelsMoved();
     // A layout without them keeps the saved ones, as the home's own store does.
     if (panelProjects !== undefined) {
       if (Object.keys(panelProjects).length === 0)
@@ -763,6 +763,35 @@ export class JoinedHome {
     } catch {}
   }
 
+  /**
+   * The saved crew labels with a look on Model moved to Short title once. A
+   * failed write still answers Short title and leaves the marker unwritten,
+   * so the next read tries the move again.
+   */
+  private labelsMoved(
+    saved: z.infer<typeof lookSchema>["appearance"],
+    labels: "key" | "short" | null,
+  ): "key" | "short" | null {
+    if (existsSync(join(this.dir, CREW_LABELS_MOVED_FILE))) return labels;
+    if (crewLabelsOf(labels === null ? saved : { ...saved, crewLabels: labels }) !== "model") {
+      this.markLabelsMoved();
+      return labels;
+    }
+    try {
+      this.write(CREW_LABELS_FILE, { version: 1, labels: DEFAULT_CREW_LABELS });
+      this.write(CREW_LABELS_MOVED_FILE, { version: 1 });
+    } catch {}
+    return DEFAULT_CREW_LABELS;
+  }
+
+  /** Writes the crew labels' marker when it is missing; a failed write is tried again by the next read or save. */
+  private markLabelsMoved(): void {
+    if (existsSync(join(this.dir, CREW_LABELS_MOVED_FILE))) return;
+    try {
+      this.write(CREW_LABELS_MOVED_FILE, { version: 1 });
+    } catch {}
+  }
+
   /** The saved size below 100; a file that cannot be read is none. */
   private smallerSize(): number | undefined {
     const path = join(this.dir, SMALLER_SIZE_FILE);
@@ -770,17 +799,6 @@ export class JoinedHome {
     try {
       return smallerSizeFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).size;
     } catch {
-      return undefined;
-    }
-  }
-
-  private waitingIndicator(): Appearance["waitingIndicator"] {
-    const path = join(this.dir, WAITING_INDICATOR_FILE);
-    if (!existsSync(path)) return undefined;
-    try {
-      return indicatorFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).indicator;
-    } catch {
-      // A damaged optional choice must not cost this Mac its entire look.
       return undefined;
     }
   }

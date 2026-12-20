@@ -73,6 +73,13 @@ extension EnvironmentValues {
     var openSettings: PhoneSettingsPlace?
     /// Report pressed on a card or chosen on the first mate's reply, for the workspace's one Report sheet.
     var report: PhoneReportOpening?
+    /// The card whose Share sheet, or From the link sheet, is open (docs/card-links.md, "Sharing from the app").
+    var share: PhoneShareOpening?
+    var linkInput: PhoneShareOpening?
+    /// Use in my reply on a card with its own reply field, for that card's pane to put after what is typed there.
+    var cardQuote: PhoneCardQuote?
+    /// Use in my reply on a past card, for the message box to put after what is typed there.
+    var quote: String?
     /// INF-2568: the software keyboard is up, and a card's reply field, or a text box in its body (INF-3427), holds its
     /// focus; a phone on its side then has no room for the pager (`PhoneCards`).
     var keyboardUp = false
@@ -116,6 +123,8 @@ extension EnvironmentValues {
     /// INF-2820 piece 2: the project the phone is focused on, which every message and card reply says to the first
     /// mate as a window's focus does; nil at All projects, which says nothing.
     var projectFocus: String?
+    /// The card a call with the first mate is about: the one the captain looks at now.
+    var cardInFront: String? { fields["visibleCardId"] }
     var fields: [String: String] {
         var fields: [String: String] = projectFocus.map { ["focusedProjectId": $0] } ?? [:]
         if let taskID { fields["taskId"] = taskID; return fields }
@@ -276,6 +285,11 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         PhoneLayout.composerOnTop(pages, pencil: messageContext.pencil.top, chosen: appearance?.pencilTop ?? true,
                                   folds: window.folds, composerUnderPanel: composerUnderPanel)
     }
+    /// The message box, and the call's row in it, is out of sight, so the chip stands for the call.
+    /// On an iPhone on its side a card's keyboard leaves no room for the chip, so it waits for the keyboard to close.
+    private var callCovered: Bool {
+        shown != .home || maximized || pages.homeWaits || (messageContext.composerAside && !phoneOnItsSide(verticalSize))
+    }
     private var offersPanelToggle: Bool {
         shown == .home && openDuo && messageContext.cardShown && !messageContext.keyboardUp && !maximized
     }
@@ -431,9 +445,17 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             PhoneReportSheet(session: session, opening: opening)
         }
         .focusedSceneValue(\.phoneReport, reportActions)
+        .sheet(item: Binding(get: { messageContext.share }, set: { messageContext.share = $0 })) { opening in
+            PhoneShareSheet(session: session, opening: opening)
+        }
+        .sheet(item: Binding(get: { messageContext.linkInput }, set: { messageContext.linkInput = $0 })) { opening in
+            PhoneLinkInputSheet(session: session, opening: opening).environment(messageContext)
+        }
+        .focusedSceneValue(\.phoneShare, shareActions)
         // The first reading is the layout the workspace opens in, so the bar starts there.
         .onChange(of: paged, initial: true) { old, paged in if old == paged { wideBar = paged } else { settle(paged) } }
         .onChange(of: shown == .home, initial: true) { _, visible in messageContext.cardsVisible = visible }
+        .modifier(PhoneCallInWorkspace(call: session.call, card: messageContext.cardInFront, offered: session.offersCall && !callCovered))
         .onChange(of: session.projectFocus, initial: true) { _, focus in messageContext.projectFocus = focus; panels.focus = focus }
         // The message box is Home's alone, so a keyboard typing into it closes with the tab it leaves.
         .onChange(of: shown) { _, tab in if tab != .home { dismissPhoneKeyboard() } }
@@ -538,6 +560,26 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         return PhoneReportActions(card: onCard, reply: onReply)
     }
 
+    /// Share and From the link from the keyboard reach the card Home shows, as its menu and count do: From the link
+    /// whenever the card has a count, Share while the computer shares cards. Share opens the Share sheet, which says why
+    /// when the card offers no Share or the share service takes no links, as the Mac's shortcut opens the menu that says why.
+    private var shareActions: PhoneShareActions? {
+        guard messageContext.cardsVisible else { return nil }
+        let card: PhoneCard? = switch messageContext.card {
+        case .current(let id): session.cards.first { $0.id == id }
+        case .past(let id): session.pastCards.first { $0.id == id }
+        case nil: nil
+        }
+        guard let card, card.panelEntryID == nil else { return nil }
+        let context = messageContext
+        var onShare: (@MainActor () -> Void)?
+        if session.offersCardShare { onShare = { context.share = PhoneShareOpening(card) } }
+        var onInput: (@MainActor () -> Void)?
+        if session.cardLinkCounts[card.id] != nil { onInput = { context.linkInput = PhoneShareOpening(card) } }
+        if onShare == nil && onInput == nil { return nil }
+        return PhoneShareActions(share: onShare, linkInput: onInput)
+    }
+
     /// A card's task key or a panel's pointing opens the record in the sidebar, so a maximized card gives the split back
     /// for the record to show, as the Mac restores a card for the main message.
     private func restoreCard() {
@@ -562,6 +604,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         content()
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 0) {
+                    if session.call.on && callCovered { PhoneCallChip(call: session.call).padding(.bottom, PhoneTheme.space2) }
                     reachLine(tab)
                     // INF-2820 piece 2: the focused project's row, under the reach line, across the sidebar and the stage.
                     PhoneFocusRow(session: session).background(tab == .home ? .clear : PhoneTheme.background)

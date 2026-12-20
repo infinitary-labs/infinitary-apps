@@ -80,17 +80,17 @@ extension PhoneCardPane {
 
     @ViewBuilder var choiceRow: some View {
             // INF-2794: every live note's one button, Done or Got it, where a decision's default sits.
-            if card.actions.isEmpty, !card.isPast, let label = card.value["noteDone"]["label"].text {
+            if card.actions.isEmpty, !card.isPast, let noteDone = card.noteDone {
                 PhoneChoiceRow {
                     Button { if !endsTypingInstead() { pressNote() } } label: {
                         HStack(spacing: 6) {
-                            Text(label)
+                            Text(noteDone.label)
                             if pending == Self.noteDoneID { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
                         }
                     }
                     .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : .primary))
                     .disabled(host.changing || !session.canChange || !footReady || carry.holds)
-                    .accessibilityHint(rest(card.value["noteDone"]["restWords"].text ?? ""))
+                    .accessibilityHint(rest(noteDone.rest))
                     .accessibilityIdentifier("note-done")
                 }
             }
@@ -321,7 +321,7 @@ extension PhoneCardPane {
     var kind: some View {
         let attention = !card.isPast && card.author == "host"
         let ended = !card.isPast && card.value["ended"] != .null
-        return Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.phoneCardsKindEnded() : attention ? PhoneMessages.uiCardKindAttention()
+        return Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.uiCardKindEnded() : attention ? PhoneMessages.uiCardKindAttention()
             : card.actions.isEmpty ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision())
             .font(.custom("JetBrainsMono-Regular", size: 11, relativeTo: .caption2))
             .foregroundStyle(attention ? PhoneTheme.danger : card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)

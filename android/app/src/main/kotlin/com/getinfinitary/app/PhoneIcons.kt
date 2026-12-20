@@ -27,12 +27,37 @@ object PhoneIcons {
         "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2",
     )
     val chevronRight = lucide("chevron-right", "m9 18 6-6-6-6")
+    /**
+     * A row's arrow to the page it opens points the way a line reads, so a right-to-left language turns it over, as the
+     * iPhone's `PhoneSymbol.rowChevron` does; [chevronRight] never turns over by itself.
+     */
+    val rowChevron = lucide("chevron-right", "m9 18 6-6-6-6", mirrored = true)
     /** Point at's outline pointer, the Mac's own (`AnnotationControls.tsx`). */
     val pointer = lucide("mouse-pointer", "m4 4 7.07 17 2.51-7.39L21 11.07 4 4z")
     val chevronLeft = lucide("chevron-left", "m15 18-6-6 6-6")
+    /**
+     * A way back's arrow points toward the side it returns to, so a right-to-left language turns it over, as the iPhone's
+     * `chevron.backward` and Settings' turned-over row chevron do; [chevronLeft] never turns over by itself.
+     */
+    val backChevron = lucide("chevron-left", "m15 18-6-6 6-6", mirrored = true)
     val settings = lucide("settings-2", "M20 7h-9", "M14 17H5", "M20 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0z", "M10 7a3 3 0 1 1-6 0a3 3 0 1 1 6 0z")
     val minus = lucide("minus", "M5 12h14")
     val plus = lucide("plus", "M5 12h14", "M12 5v14")
+    val handset = lucide(
+        "phone",
+        "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z",
+    )
+    val handsetOff = lucide(
+        "phone-off",
+        "M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91",
+        "M22 2 2 22",
+    )
+    val microphone = lucide("mic", "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z", "M19 10v2a7 7 0 0 1-14 0v-2", "M12 19v3")
+    val microphoneOff = lucide(
+        "mic-off", "m2 2 20 20", "M18.89 13.23A7.12 7.12 0 0 0 19 12v-2", "M5 10v2a7 7 0 0 0 12 5",
+        "M15 9.34V5a3 3 0 0 0-5.68-1.33", "M9 9v3a3 3 0 0 0 5.12 2.12", "M12 19v3",
+    )
+    val spoken = lucide("audio-lines", "M2 10v3", "M6 6v11", "M10 3v18", "M14 8v7", "M18 5v13", "M22 10v3")
     val send = lucide("arrow-up", "m5 12 7-7 7 7", "M12 19V5")
     // Lucide has no keyboard-down symbol: its keyboard, shortened to leave room under it for its chevron-down, stands in
     // for the iPhone's keyboard.chevron.compact.down.
@@ -88,6 +113,7 @@ object PhoneIcons {
     val clock = lucide("clock", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0z", "M12 6v6l4 2")
     val chart = lucide("chart-column", "M3 3v16a2 2 0 0 0 2 2h16", "M18 17V9", "M13 17V5", "M8 17v-3")
     val dot = lucide("dot", "M13 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0z")
+    val ellipsis = lucide("ellipsis", "M13 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0z", "M20 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0z", "M6 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0z")
     val flag = lucide("flag", "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z", "M4 22v-7")
 
     /** A panel's header button's icon, the one nearest each desktop icon (`PhonePanelWords.headerIcons`). */

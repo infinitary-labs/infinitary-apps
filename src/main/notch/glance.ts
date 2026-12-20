@@ -93,7 +93,7 @@ export class NotchGlance {
     if (!this.on || !notice.cardId) return false;
     const point = screen.getCursorScreenPoint();
     const id = screen.getDisplayNearestPoint(point).id;
-    if (!this.placements.has(id) || this.hidden(id, true)) return false;
+    if (!this.placements.has(id) || !this.shows(id, true)) return false;
     const [firstLine = ""] = notice.body.split("\n");
     const pop: Pop = { cardId: notice.cardId, title: notice.title, body: firstLine };
     this.panel(id).pops.add(pop);
@@ -110,11 +110,16 @@ export class NotchGlance {
     for (const panel of this.panels.values()) panel.pops.clear();
   }
 
-  /** Whether this display shows no glance now. `counted` skips the counts, which a new card's own push has yet to raise. */
-  private hidden(displayId: number, counted = false): boolean {
+  /** Whether this display shows no glance now. A display that owes a pop shows whatever the counts say: the new card's own push has yet to raise them. */
+  private hidden(displayId: number): boolean {
+    return !this.shows(displayId, this.panels.get(displayId)?.pops.current() !== undefined);
+  }
+
+  /** Whether the glance would show on this display, with the counts taken as nonzero when `counted`. */
+  private shows(displayId: number, counted: boolean): boolean {
     const display = screen.getAllDisplays().find((each) => each.id === displayId);
-    if (!display) return true;
-    return !glanceShows({
+    if (!display) return false;
+    return glanceShows({
       on: this.on,
       working: counted ? 1 : this.glance.working,
       waiting: counted ? 1 : this.glance.open,

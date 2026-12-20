@@ -77,6 +77,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `crew-orbits.md`: the crew's orbital formation around the first mate.
 - `composer.md`: the composer's keys, growth, paste and recall.
 - `keyboard.md`: keyboard commands, the catalog, scopes, the resolver, command search, key hints and a new feature's keys.
+- `glance.md`: the glance, two counts at the top centre of each screen on a Mac and on Windows (crew working, cards waiting), a hover list and a pop for each new card.
 - `card-overlay.md`: the card overlay, a system-wide key on a Mac and on Windows that shows the card stack over a full-screen app or game.
 - `first-launch.md`: the first launch.
 - `translucent-window.md`: the translucent window and what stays opaque.

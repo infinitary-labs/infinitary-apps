@@ -12,6 +12,9 @@ vi.mock("./glance", () => ({
     update(value: { working: number }) {
       updated.counts.push(String(value.working));
     }
+    forget() {
+      updated.counts.push("forgot");
+    }
     pop() {
       return false;
     }
@@ -62,14 +65,16 @@ describe("the glance draws what the first mate now shown has", () => {
     await later();
     expect(reads).toHaveLength(1);
     made.homeChanged();
+    // The old home's rows go at once, before any read of the new one is answered.
+    expect(updated.counts).toEqual(["forgot"]);
     // The old home's answer arrives after the switch: it is not drawn.
     reads[0]?.({ board: board(5), cards: [], home: "old" });
     await later();
-    expect(updated.counts).toEqual([]);
+    expect(updated.counts).toEqual(["forgot"]);
     expect(reads).toHaveLength(2);
     reads[1]?.({ board: board(1), cards: [], home: "new" });
     await later();
-    expect(updated.counts).toEqual(["1"]);
+    expect(updated.counts).toEqual(["forgot", "1"]);
   });
 
   it("drops a read whose board and cards came from two first mates, and reads again", async () => {

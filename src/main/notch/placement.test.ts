@@ -62,12 +62,21 @@ describe("where the glance sits (INF plan point 2)", () => {
     });
   });
 
-  it("keeps the whole window as wide as the pop and centred on the bar, with room below", () => {
+  it("keeps the whole window as wide as the pop, ending where the notch bar ends, with room below", () => {
     const { bar, window } = placeGlance([notched], "darwin", camera).get(1) ?? {};
     expect(window?.width).toBe(POP_WIDTH);
-    expect((window?.x ?? 0) + POP_WIDTH / 2).toBe((bar?.x ?? 0) + (bar?.width ?? 0) / 2);
+    expect((window?.x ?? 0) + POP_WIDTH).toBe((bar?.x ?? 0) + (bar?.width ?? 0));
     expect(window?.y).toBe(0);
     expect(window?.height).toBeGreaterThan(bar?.height ?? 0);
+  });
+
+  // The housing as measured on INA-20's notched MacBook (about 180 points), narrower than the 200-point stand-in:
+  // the bar is then narrower than the pop, which is the case that pushed the open list over the arrow.
+  it("keeps the expanded window clear of the hidden-items arrow on the measured housing", () => {
+    const measured = { left: 774, right: 774, top: 38 };
+    const window = placeGlance([notched], "darwin", measured).get(1)?.window;
+    const housingRight = notched.bounds.width - measured.right;
+    expect((window?.x ?? 0) + (window?.width ?? 0) - housingRight).toBeLessThan(40.5);
   });
 
   it("leaves one placement per display", () => {

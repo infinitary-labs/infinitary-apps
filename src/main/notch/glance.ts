@@ -101,6 +101,11 @@ export class NotchGlance {
     this.paintAll();
   }
 
+  /** The window shows another first mate: the rows drawn are the old one's, so none stays clickable until a read of the new. */
+  forget(): void {
+    this.update(EMPTY);
+  }
+
   /**
    * A new card's notification words. Takes them for a pop, and says so, when
    * this computer's glance would show: the system notification is not posted

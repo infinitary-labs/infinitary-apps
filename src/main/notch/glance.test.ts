@@ -11,6 +11,8 @@ const h = vi.hoisted(() => {
     loads: "ok" as "ok" | "fail",
     draws: "ok" as "ok" | "fail",
     program: null as { left: number; top: number; right: number; bottom: number } | null,
+    /** The camera guides AppKit gives the built-in display, when it has a housing. */
+    camera: undefined as { left: number; right: number; top: number } | undefined,
     cursor: { x: 100, y: 100 },
     /** How many times the front window was read natively. */
     reads: 0,
@@ -111,7 +113,7 @@ vi.mock("../windowsFront", () => ({
     return h.state.program;
   },
 }));
-vi.mock("./guides", () => ({ cameraOn: async () => undefined }));
+vi.mock("./guides", () => ({ cameraOn: async () => h.state.camera }));
 vi.mock("@shared/i18n/current", () => ({ onLanguageChange: () => () => {} }));
 
 import { NotchGlance, WATCH_MS } from "./glance";
@@ -173,6 +175,8 @@ beforeEach(() => {
   h.state.loads = "ok";
   h.state.draws = "ok";
   h.state.program = null;
+  h.state.camera = undefined;
+  h.display.internal = false;
   h.state.appHandlers.clear();
   h.state.powerHandlers.clear();
   clock.runs = [];
@@ -475,5 +479,27 @@ describe("a display that changes size keeps the window and the bar drawn in it t
     expect(geometry.window).toBeGreaterThan(0);
     glance.dispose();
     h.display.bounds = { ...h.display.bounds, width: 1920 };
+  });
+
+  it("tells the page the new bar when only the camera housing changes and the layout stays a notch", async () => {
+    h.display.internal = true;
+    h.state.camera = { left: 870, right: 870, top: 38 };
+    const { glance } = await shown("darwin");
+    const placed = () =>
+      (first().webContents.executeJavaScript.mock.calls as unknown as [string][])
+        .map(([text]) => text)
+        .filter((text) => text.startsWith("window.place("))
+        .map((text) => JSON.parse(text.slice("window.place(".length, -1)));
+    const before = placed().length;
+    // The display keeps its size and its layout; its housing is 20 points narrower than it was (180 points before).
+    h.state.camera = { left: 880, right: 880, top: 38 };
+    h.state.screenHandlers.get("display-metrics-changed")?.();
+    await flush();
+    await flush();
+    const told = placed();
+    expect(told.length).toBe(before + 1);
+    // The housing is now 160 points on the 1920-point display, so the bar is 160 + 44 + 36 = 240 wide; the window (288) ends where the bar ends.
+    expect(told[told.length - 1]).toMatchObject({ x: 288 - 240, width: 240, height: 38 });
+    glance.dispose();
   });
 });

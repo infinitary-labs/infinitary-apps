@@ -116,7 +116,7 @@ ${notch ? `#left { width: ${leftWing}px; } #right { width: ${rightWing}px; }` : 
 <div id="drop"><div id="pop"><div class="t"></div><div class="b" data-body></div><div class="m"></div></div><div id="list"></div></div><div id="line"><u></u></div></div>
 <script>
 (function () {
-  var shape = document.getElementById("shape"), view = null, shownPop = "", rest = 0, popTimer = 0, inside = false, opened = false;
+  var shape = document.getElementById("shape"), view = null, shownPop = "", rest = 0, popTimer = 0, inside = false, opened = false, armed = "";
   var remaining = ${popMs}, startedAt = 0, running = false;
   var RT = ${platform === "win32" ? 14 : 0}, RB = ${platform === "win32" ? 14 : 12};
   function signal(kind, payload) { console.info("glance:" + kind + (payload === undefined ? "" : ":" + payload)); }
@@ -194,7 +194,8 @@ ${notch ? `#left { width: ${leftWing}px; } #right { width: ${rightWing}px; }` : 
     report();
     // Told only once the pop's words are on screen: a pop the list is covering is not yet drawn, and the countdown starts when it is.
     var drawn = pop && view && view.pop ? view.pop.n : "";
-    if (drawn !== shownPop) { shownPop = drawn; if (drawn) { signal("pop-shown", drawn); arm(); } else stop(); }
+    // A pop's six seconds start once, when it is first drawn: covered by the list and drawn again, it goes on with what it had left.
+    if (drawn !== shownPop) { shownPop = drawn; if (drawn) { signal("pop-shown", drawn); if (drawn !== armed) { armed = drawn; arm(); } else run(); } else stop(); }
     else if (open) stop();
   }
   window.glance = function (next) {

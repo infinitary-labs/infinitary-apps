@@ -34,13 +34,17 @@ export type Placement = {
   window: Rect;
 };
 
-function around(bar: Rect): Placement {
+/**
+ * The window around a bar: centered on it, or, with `rightEdge`, ending where the bar ends so that nothing the
+ * glance draws or catches reaches past it (the notched Mac's arrow lies just beyond the right wing).
+ */
+function around(bar: Rect, rightEdge = false): Placement {
   const width = Math.max(bar.width, POP_WIDTH);
   return {
     layout: "island",
     bar,
     window: {
-      x: bar.x + Math.round((bar.width - width) / 2),
+      x: rightEdge ? bar.x + bar.width - width : bar.x + Math.round((bar.width - width) / 2),
       y: bar.y,
       width,
       height: bar.height + DROP_HEIGHT,
@@ -79,7 +83,7 @@ export function placeGlance(
         width: housing + LEFT_WING_WIDTH + RIGHT_WING_WIDTH,
         height: camera.top,
       };
-      placements.set(id, { ...around(bar), layout: "notch" });
+      placements.set(id, { ...around(bar, true), layout: "notch" });
       continue;
     }
     const menuBar = workArea.y - bounds.y;

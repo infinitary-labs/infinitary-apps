@@ -82,6 +82,8 @@ export class GlanceHost {
   /** The window shows another first mate now: a read still out is for the old one, so it is dropped and read again. */
   homeChanged(): void {
     this.epoch += 1;
+    // What is drawn is the old home's: its rows go at once, and stay gone if the new home's read is slow or fails.
+    this.glance?.forget();
     this.refresh();
   }
 

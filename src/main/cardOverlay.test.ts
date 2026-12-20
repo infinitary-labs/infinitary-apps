@@ -329,7 +329,7 @@ describe("the card overlay's panel", () => {
     expect(first.did).toContain("retarget:card-b");
   });
 
-  it("opens the card of the latest click once a switch of first mate has taken the panel down, and not before", async () => {
+  it("drops a row's card queued behind a switch of first mate, so the destination's own click is the one shown", async () => {
     const h = harness({ saved: ON });
     h.press();
     const first = h.opened(0);
@@ -337,17 +337,17 @@ describe("the card overlay's panel", () => {
     const order: string[] = [];
     // The home switch waits for the panel to settle its words ...
     void h.controller.leaveAndWait().then(() => order.push("switch"));
-    // ... and a click lands on a card while it does.
-    h.controller.summonOn("card-late");
+    // ... and a click on a row of the home being left lands while it does.
+    h.controller.summonOn("card-old-home");
     h.controller.hideAsked(first.it);
     await Promise.resolve();
     // The switch goes first; no new panel stands in its way.
     expect(order).toEqual(["switch"]);
     expect(h.panels).toHaveLength(1);
-    // After the switch, the click that caused it asks again for its own card: the later click wins.
-    h.controller.summonOn("card-early");
+    // After the switch, the pop of the destination asks for its own card: that one is shown.
+    h.controller.summonOn("card-destination");
     expect(h.panels).toHaveLength(2);
-    expect(h.controller.requestedFor(h.opened(1).it)).toBe("card-late");
+    expect(h.controller.requestedFor(h.opened(1).it)).toBe("card-destination");
   });
 
   it("leaves and waits for the page to settle its words before saying it has gone", async () => {

@@ -258,6 +258,26 @@ test("a pop under the pointer keeps its place, stays clickable, and resumes the 
   }
 });
 
+// Plan point 6: a pop is shown six seconds in all; the list covering it for a while does not start them over.
+test("a pop the list covers and then reveals goes on with the time it had left, not a fresh six seconds", async () => {
+  const { frame, win, lines } = await open("notch", 2000);
+  try {
+    const done = () => lines.map(readSignal).filter((signal) => signal?.kind === "pop-done");
+    win.glance({ ...view, pop: POP });
+    await sleep(1200);
+    win.glance({ ...view, pop: POP, held: true });
+    await sleep(400);
+    expect(done()).toEqual([]);
+    const revealed = Date.now();
+    win.glance({ ...view, pop: POP });
+    await expect.poll(done, { timeout: 3000 }).toEqual([{ kind: "pop-done", id: "7" }]);
+    // About 0.8 s of the 2 s were left.
+    expect(Date.now() - revealed).toBeLessThan(1500);
+  } finally {
+    frame.remove();
+  }
+});
+
 test("the counts keep their own left to right order in a right to left language: one swap, one each side", async () => {
   const { frame, win, byId } = await open("notch");
   try {

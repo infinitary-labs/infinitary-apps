@@ -520,6 +520,9 @@ export class Shell {
     if (!leaving || !this.firstMates.kept().some((entry) => entry.id === leaving)) return false;
     const link = shown?.id === leaving ? shown.view : this.links.get(leaving);
     const said = link?.thisMac() ?? null;
+    // Its open card overlay sends its unsent words over this link before it closes (a link taken away from
+    // outside, `removed`, is gone already and waits for nothing).
+    if (shown?.id === leaving) await this.options.beforeSwitch?.();
     await link?.leave();
     await this.forget(leaving, "left", said);
     return true;

@@ -236,8 +236,8 @@ export class CardOverlayController {
       this.reopenOnFinish = true;
       if (phase.kind === "nothing") this.leave();
     } else {
-      // Closed or warm: a card asked while a home switch waited for a panel to settle wins if it came later.
-      this.requested = this.queuedCard ?? cardId;
+      // Closed or warm: this click is the newest, and any older one that waited is moot.
+      this.requested = cardId;
       this.queuedCard = null;
       this.summon();
       // A press that opened nothing (over exclusive full screen) leaves no ask behind for a later key.
@@ -413,15 +413,16 @@ export class CardOverlayController {
 
   /**
    * The panel is gone. Whoever waited for that, such as a switch of first mate that starts the app's
-   * pages over, goes first; a reopening a click queued then waits for it, and one owner of the
-   * order means no new panel stands in the page restart's way.
+   * pages over, goes first and takes a click's queued card with it (it named a card of the home being left),
+   * and one owner of the order means no new panel stands in the page restart's way.
    */
   private afterClosed(reopen: boolean): void {
     const closers = this.closers;
     this.closers = [];
     for (const resolve of closers) resolve();
-    if (!reopen) return;
-    if (closers.length > 0) return;
+    // The switch that waited changes the home shown: a row clicked on the old one is not a card of the new.
+    if (closers.length > 0) this.queuedCard = null;
+    if (!reopen || closers.length > 0) return;
     const card = this.queuedCard;
     this.queuedCard = null;
     this.requested = card;

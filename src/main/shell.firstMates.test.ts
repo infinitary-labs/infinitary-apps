@@ -760,6 +760,34 @@ describe("several first mates on one computer", () => {
     expect(air.shell.firstMatesView().shown).toBe(proId);
   });
 
+  // The overlay sends an in-flight reply to the first mate it was shown from: the link must still be open then.
+  it("lets the card overlay settle before the shown first mate is left, and not for one left in the background", async () => {
+    const pro = await otherMac();
+    const studio = await otherMac();
+    const grants: number[] = [];
+    const settle = vi.fn(async () => {
+      grants.push(studio.pairing.list().length);
+    });
+    const air = shell(undefined, undefined, { beforeSwitch: settle });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    await air.shell.join(await studio.link("mac"));
+    await air.until(() => air.shell.firstMatesView().shown !== proId);
+    await air.until(() => air.view().contact === "in-reach");
+    settle.mockClear();
+    grants.length = 0;
+    // A first mate in the background is left with no wait.
+    await air.shell.leave(proId);
+    expect(settle).not.toHaveBeenCalled();
+    // The shown one settles while its grant still stands, then goes.
+    await air.shell.leave();
+    expect(settle).toHaveBeenCalled();
+    expect(grants[0]).toBe(1);
+    expect(studio.pairing.list()).toEqual([]);
+  });
+
   // The plan's piece 2: "A removal heard on a background link forgets that one alone."
   it("forgets a first mate not shown that removed this computer, and keeps every other", async () => {
     const pro = await otherMac();

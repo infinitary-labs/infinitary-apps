@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AskedCard, overlayTarget } from "./overlayTarget";
+import { AskedCard, overlayTarget, reachableCard } from "./overlayTarget";
 
 // Intent: INF-7063's plan, "Find the card": the last notified card that is
 // still eligible, otherwise the next eligible decision, then the current
@@ -76,5 +76,22 @@ describe("the card a click asked for while the overlay's page starts", () => {
     expect(asked.due(on("card-b"))).toBeNull();
     expect(asked.start("card-a", on("card-a"))).toBe("card-b");
     expect(asked.due(on("card-a", "card-b"))).toBe("card-b");
+  });
+});
+
+describe("a card a click asked for that the project focus holds back (docs/project-focus.md, plan point 8)", () => {
+  const stack = [{ id: "card-shown" }];
+
+  it("is reachable though it is not on the stack, so it is shown and not waited for", () => {
+    expect(reachableCard(stack, ["card-held"], "card-held")).toBe(true);
+    expect(reachableCard(stack, [], "card-held")).toBe(false);
+    expect(reachableCard(stack, ["card-held"], "card-shown")).toBe(true);
+  });
+
+  it("is not dropped by the asked card at start when it is held back", () => {
+    const asked = new AskedCard();
+    const onStack = (id: string) => reachableCard(stack, ["card-held"], id);
+    expect(asked.start("card-held", onStack)).toBe("card-held");
+    expect(asked.due(onStack)).toBeNull();
   });
 });

@@ -20,7 +20,7 @@ import { giveHandedFocusBack, guardFrameFocus } from "../plugins/frames/frameFoc
 import { OverlayMessage } from "./OverlayMessage";
 import { followOverlayShape } from "./overlayShape";
 import { settleOverlayDrafts, startOverlayStore, takeLentDraft } from "./overlayStart";
-import { AskedCard, overlayTarget } from "./overlayTarget";
+import { AskedCard, overlayTarget, reachableCard } from "./overlayTarget";
 import "./overlay.css";
 
 /** The panel's own clear area, where a click belongs to the app behind it: the page and the stack's empty boxes around the card and its pager. */
@@ -41,6 +41,11 @@ type Phase = "starting" | "cards" | "nothing";
  * once the last card closes or Escape leaves; and sends its unsent words,
  * and the window's message, back before it goes.
  */
+/** Whether a click's card is one the window can bring forward: on its stack, or held back by the project focus. */
+function reachable(state: ReturnType<typeof useShellStore.getState>, cardId: string): boolean {
+  return reachableCard(stackOf(state), state.heldBackCardIds, cardId);
+}
+
 export function CardOverlay() {
   // A card that closes here takes focus with it: it lands on the next card, as in the window.
   useEffect(() => {
@@ -118,7 +123,7 @@ export function CardOverlay() {
   const asked = useRef(new AskedCard());
   const showAsked = useCallback(() => {
     const state = useShellStore.getState();
-    const cardId = asked.current.due((id) => stackOf(state).some((entry) => entry.id === id));
+    const cardId = asked.current.due((id) => reachable(state, id));
     if (cardId !== null) state.focusCard(cardId);
   }, []);
   useEffect(
@@ -138,10 +143,12 @@ export function CardOverlay() {
         takeLentDraft(lent);
         const state = useShellStore.getState();
         // A click that came while the page started is newer than the one the start read.
-        const newest = asked.current.start(first ?? null, (id) =>
-          stackOf(state).some((entry) => entry.id === id),
-        );
-        const target = overlayTarget(stackOf(state), shownEntry(state)?.id, cardId, newest);
+        const newest = asked.current.start(first ?? null, (id) => reachable(state, id));
+        // A card the project focus holds back is pointed at all the same: `focusCard` lets it through.
+        const target =
+          newest !== null && reachable(state, newest)
+            ? newest
+            : overlayTarget(stackOf(state), shownEntry(state)?.id, cardId, newest);
         if (target !== null) state.focusCard(target);
         setPhase("cards");
       })

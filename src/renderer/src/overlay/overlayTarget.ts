@@ -30,6 +30,19 @@ export function overlayTarget(
 }
 
 /**
+ * Whether a card a click asked for can be brought forward now: it is on the stack, or the project focus holds it
+ * back (docs/project-focus.md: pointing at a held card lets it through without moving the focus, and the glance
+ * lists held cards too).
+ */
+export function reachableCard(
+  stack: readonly { id: string }[],
+  heldBackIds: readonly string[],
+  cardId: string,
+): boolean {
+  return stack.some((entry) => entry.id === cardId) || heldBackIds.includes(cardId);
+}
+
+/**
  * The card a click on the glance asked for, kept by the overlay's page from the click to the moment its card is
  * shown (docs/glance.md, "A click"): the newest click wins, whether it came before the page's first read was
  * answered or before its card reached this page's stack, and none is dropped.

@@ -1236,6 +1236,7 @@ export class TaskBrowsers {
           }
           if ("reach" in decision) browser.reached.add(decision.reach);
           page("opened");
+          if (request.topLevel) for (const entry of browser.pages) entry.asking?.push(request.url);
           return true;
         },
         // A site's every picture may fail its certificate: it is said once.

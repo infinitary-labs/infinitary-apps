@@ -80,6 +80,8 @@ export class PageEvents {
         if (live()) this.core.options.onChange?.(taskId);
       },
       onLoadFailed: () => {
+        // The browser's own error page replaced where the crewmate's open landed.
+        entry.redirected = undefined;
         // The captain's view reads the page's address again, and says why it is blocked.
         if (live()) this.core.options.onChange?.(taskId);
       },

@@ -52,13 +52,21 @@ export type PageEntry = {
   /** The last address it showed, kept for when its window has gone. */
   lastUrl?: string;
   /**
+   * The top-level addresses the browser's pages asked for while the
+   * crewmate's own open of this page ran (`openOwn`), in order, as the
+   * core's guard allowed them: the open's address, each redirect's, and
+   * where it landed.
+   */
+  asking?: string[];
+  /**
    * Where the crewmate's own open of the page, or its reopen in another
    * profile, began (`from`) when redirects brought it to another address
-   * (`to`), such as a program's sign-in whose authorize request left its
-   * pending request in this context's cookies alone (docs/task-browser.md,
-   * "Signed-in sites"). Gone once the page moves or loads again.
+   * (`to`), with every top-level address it asked for on the way (`asked`),
+   * such as a program's sign-in whose authorize request left its pending
+   * request in this context's cookies alone (docs/task-browser.md,
+   * "Signed-in sites"). Gone once the page moves, loads again or fails a load.
    */
-  redirected?: { from: string; to: string };
+  redirected?: { from: string; to: string; asked: readonly string[] };
   /** The page's request for a file that its crewmate has not answered yet. */
   chooser?: HostFileChooser;
 };
@@ -530,13 +538,21 @@ export async function loadOwn(
 
 /**
  * The crewmate's own open of an address, which notes where redirects
- * brought the page (`PageEntry.redirected`), or that they brought it nowhere else.
+ * brought the page and what it asked for on the way (`PageEntry.redirected`),
+ * or that they brought it nowhere else.
  */
 export async function openOwn(entry: PageEntry, url: string): Promise<HostLoadOutcome> {
-  const outcome = await loadOwn(entry, entry.page.load(url));
-  const landed = entry.page.url();
-  entry.redirected = outcome.ok && landed && landed !== url ? { from: url, to: landed } : undefined;
-  return outcome;
+  const asked: string[] = [];
+  entry.asking = asked;
+  try {
+    const outcome = await loadOwn(entry, entry.page.load(url));
+    const landed = entry.page.url();
+    entry.redirected =
+      outcome.ok && landed && landed !== url ? { from: url, to: landed, asked } : undefined;
+    return outcome;
+  } finally {
+    entry.asking = undefined;
+  }
 }
 
 /** Whether the captain allowed this public host and port over plain http in a browser (Open over http). */

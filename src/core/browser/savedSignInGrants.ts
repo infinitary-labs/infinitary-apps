@@ -61,24 +61,37 @@ function onThisComputer(url: string | null): boolean {
   return parsed !== null && isWebAddress(parsed.href) && isLoopbackHost(parsed.hostname);
 }
 
+/** The return address a request names (`redirect_uri`), when that is a web page on this computer. */
+function returnHere(address: string): URL | undefined {
+  const back = URL.parse(URL.parse(address)?.searchParams.get("redirect_uri") ?? "");
+  return back && onThisComputer(back.href) ? back : undefined;
+}
+
 /**
  * Where a sign-in for a program on this computer, partway through on the
  * browser's page, starts again in the kept profile (docs/task-browser.md,
  * "Signed-in sites"): where the crewmate's own open of the page began, when
- * that open began at a sign-in whose return address (`redirect_uri`) is on
- * this computer, or at a program on this computer that sent it to another
- * site. What its redirects set, such as the provider's pending request,
- * stays in the context the page leaves. Nothing once the page has moved or
- * loaded again (`PageEntry.redirected`), or for any other open, so an
+ * one of that open's own requests, its first or a redirect, named a return
+ * address on this computer (`redirect_uri`) that none of its later requests
+ * reached, and the page still shows where the open landed. What its
+ * redirects set, such as the provider's pending request, stays in the
+ * context the page leaves. Nothing once the page has moved, loaded again or
+ * failed a load (`PageEntry.redirected`), or for any other open, so an
  * ordinary redirect reopens at the page's own address.
  */
 function programSignInStart(browser: Browser): string | undefined {
-  const redirected = browser.current.redirected;
-  const from = redirected ? URL.parse(redirected.from) : null;
-  if (!redirected || !from) return undefined;
-  const returnsHere = onThisComputer(from.searchParams.get("redirect_uri"));
-  const sentAway = onThisComputer(from.href) && siteOf(redirected.to) !== siteOf(from.href);
-  return returnsHere || sentAway ? redirected.from : undefined;
+  const entry = browser.current;
+  const redirected = entry.redirected;
+  if (!redirected || addressOf(browser, entry) !== redirected.to) return undefined;
+  const { asked } = redirected;
+  for (const [at, address] of asked.entries()) {
+    const back = returnHere(address);
+    if (!back) continue;
+    // A later request that reached the program's return address finished its sign-in.
+    const answered = asked.slice(at + 1).some((later) => URL.parse(later)?.origin === back.origin);
+    return answered ? undefined : redirected.from;
+  }
+  return undefined;
 }
 
 /**

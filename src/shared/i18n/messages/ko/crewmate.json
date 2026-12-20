@@ -161,6 +161,7 @@
   "crewmatePreferredPassedOverThere": "{computer}에서 이제 새 선원 작업은 {to} 계정을 써요. 우선 사용하는 {provider} 계정 {from}의 남은 한도가 {floor}% 이하예요",
   "crewmateProgress": "진행 상황",
   "crewmateQueued": "대기 중",
+  "crewmateRanOutMoved": "{from}의 사용 한도가 바닥나서 이 작업이 {provider} 계정 {account}(으)로 저절로 옮겨졌어요. 대화는 그대로 이어져요",
   "crewmateReport": "보고",
   "crewmateRoutedAgain": "{left}이(가) 설정의 어떤 수준에도 없어서 이 작업은 이제 {model}을(를) 사용합니다",
   "crewmateRunning": "실행 중…",

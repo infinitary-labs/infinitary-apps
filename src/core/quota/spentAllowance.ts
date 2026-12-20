@@ -132,6 +132,25 @@ export function heldAgainst(
   return spentAllowanceOf(snapshot, accountId, now);
 }
 
+/** The window with the latest reset among those of the account's reading that bound it and read 0% left. */
+function jointlySpentOf(
+  snapshot: QuotaSnapshotView | null | undefined,
+  accountId: string,
+  now: number,
+): SpentAllowance | undefined {
+  const view = snapshot?.providers.find((entry) => entry.accountId === accountId);
+  if (!view || view.status !== "ok") return undefined;
+  let latest: QuotaWindowView | undefined;
+  for (const window of classifyProviderWindows("codex", [...view.windows]).bounding) {
+    if (window.percentRemaining !== 0) continue;
+    if (window.resetsAtMs === undefined || window.resetsAtMs <= now) continue;
+    if (!latest || window.resetsAtMs > (latest.resetsAtMs ?? 0)) latest = window;
+  }
+  return latest?.resetsAtMs === undefined
+    ? undefined
+    : { window: latest, resetsAt: latest.resetsAtMs, leftPercent: 0 };
+}
+
 /**
  * What a spent-allowance hold is observed against, so a later reading can
  * end it before its reset (`AccountVault.noteReading`): xAI's 402 takes the

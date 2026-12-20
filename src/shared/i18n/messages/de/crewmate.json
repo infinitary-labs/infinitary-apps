@@ -165,6 +165,7 @@
   "crewmatePreferredPassedOverThere": "Auf {computer} läuft neue Crew-Arbeit jetzt über {to}: {from}, dein bevorzugtes Konto bei {provider}, hat noch {floor} % oder weniger",
   "crewmateProgress": "Fortschritt",
   "crewmateQueued": "eingereiht",
+  "crewmateRanOutMoved": "{from} hat kein Kontingent mehr, daher wurde diese Aufgabe von selbst auf das {provider}-Konto {account} verschoben; die Unterhaltung bleibt erhalten",
   "crewmateReport": "Bericht",
   "crewmateRoutedAgain": "{left} ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt {model}",
   "crewmateRunning": "läuft …",

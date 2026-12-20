@@ -161,6 +161,7 @@
   "crewmatePreferredPassedOverThere": "{computer} では、乗組員の新しい作業は {to} を使います。優先している {provider} アカウント {from} の残りが{floor}%以下になったためです",
   "crewmateProgress": "進捗",
   "crewmateQueued": "待機中",
+  "crewmateRanOutMoved": "{from} の利用枠を使い切ったため、このタスクは自動で {provider} アカウント {account} に移りました。会話はそのまま続きます",
   "crewmateReport": "報告",
   "crewmateRoutedAgain": "{left} は設定のどのレベルにもなくなったため、このタスクは今後 {model} を使います",
   "crewmateRunning": "実行中…",

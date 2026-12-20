@@ -169,6 +169,7 @@
   "crewmatePreferredPassedOverThere": "Em {computer}, o novo trabalho da tripulação agora usa {to}: {from}, sua conta preferida do {provider}, tem {floor}% ou menos restante",
   "crewmateProgress": "Progresso",
   "crewmateQueued": "na fila",
+  "crewmateRanOutMoved": "{from} esgotou a franquia, então esta tarefa passou sozinha para a conta do {provider} {account}; ela mantém a conversa",
   "crewmateReport": "Relatório",
   "crewmateRoutedAgain": "{left} não está mais em nenhum nível dos Ajustes, então esta tarefa agora usa {model}",
   "crewmateRunning": "executando…",

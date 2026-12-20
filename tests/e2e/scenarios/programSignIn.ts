@@ -10,15 +10,21 @@ import { calledTool, providerMessages } from "../providerRequest";
  * or the provider's sign-in page - which the provider answers by keeping
  * any pending request in the browser's cookies and showing its bare sign-in
  * page, then asks the captain to sign in on the site the brief names with
- * `browser_sign_in`, on a card titled by the address's path, and reports.
+ * `browser_sign_in`, on a card titled by the address, and reports.
  */
 export const PROGRAM_SIGN_IN_MARKER = "sign the program in at ";
 export const PROGRAM_SIGN_IN_ON = " on ";
 export const PROGRAM_SIGN_IN_ASKED = "I asked the captain to sign the program in.";
 
-/** The card that asks to sign in after opening `url`. */
+/**
+ * The card that asks to sign in after opening `url`, named by its path and
+ * any `state` it carries: a request card stays in the stack after the
+ * captain's click, so two requests at one path need two names.
+ */
 export function programSignInCard(url: string): string {
-  return `Sign the program in from ${new URL(url).pathname}`;
+  const { pathname, searchParams } = new URL(url);
+  const state = searchParams.get("state");
+  return `Sign the program in from ${pathname}${state ? ` for ${state}` : ""}`;
 }
 
 export const programSignIn: Scenario =

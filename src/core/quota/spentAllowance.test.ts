@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
-import { fmEventsFromPiEvent } from "../pi/piEvents";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
+import { fmEventsFromPiEvent } from "../pi/piEvents";
 import { parseClaudeUsage } from "./providers/claude";
 import { withRejectedReadings } from "./pushedQuota";
 import {
@@ -276,7 +276,12 @@ describe("a Codex usage limit, from Pi's failed turn to the hold", () => {
     return {
       ...snapshot(windows),
       providers: [
-        { ...snapshot(windows).providers[0]!, provider: "codex", label: "Codex", accountId: "plus" },
+        {
+          ...snapshot(windows).providers[0]!,
+          provider: "codex",
+          label: "Codex",
+          accountId: "plus",
+        },
       ],
     };
   }

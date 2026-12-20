@@ -4,16 +4,26 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { TaskDetail } from "@shared/tasks";
 import { BROWSER_SIGN_IN_STEP } from "../../src/core/pi/cardTool";
+import { DECLINE_LABEL } from "../../src/shared/cardLeave";
+import {
+  ASK_EACH_TIME_LABEL,
+  RETURN_CONTROL_LABEL,
+  SIGN_IN_MYSELF_LABEL,
+  savedSignInLabel,
+  signInRuleLegend,
+} from "../../src/shared/taskBrowser";
+import { MOCK_LEAVE_WAITING } from "./browserScript";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { regionShot } from "./pictures";
+import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import {
   PROGRAM_SIGN_IN_ASKED,
-  PROGRAM_SIGN_IN_CARD,
   PROGRAM_SIGN_IN_MARKER,
+  PROGRAM_SIGN_IN_ON,
   programSignIn,
+  programSignInCard,
 } from "./scenarios/programSignIn";
 import { showCard, shownCard } from "./stack";
 import {
@@ -27,12 +37,20 @@ import {
 
 /**
  * A program on this computer signed in through a task's browser
- * (docs/task-browser.md, "Signed-in sites"): the crewmate opens the
- * program's authorize address, the provider keeps the pending request in
- * that browser's cookies and shows its bare sign-in page, and the captain
- * signs in there after Take control moved the page into the kept profile.
- * Signing in ends at the program's own return address with its code, as an
- * OAuth sign-in that returns to a localhost address does for Codex.
+ * (docs/task-browser.md, "Signing in"): the program's launcher sends the
+ * crewmate's page on to the provider's authorize address, the provider keeps
+ * the pending request in that browser's cookies and shows its bare sign-in
+ * page, and the captain signs in there after Take control moved the page into
+ * the kept profile. Signing in ends at the program's own return address with
+ * its code, as an OAuth sign-in that returns to a localhost address does for
+ * a command-line tool. A provider sign-in kept for later tasks then finishes
+ * a later request begun at the provider on one click, while one begun at the
+ * program's launcher, a site that sign-in does not cover, offers only Sign in
+ * myself, which finishes it.
+ *
+ * The provider is on 127.0.0.1 and the launcher and program on localhost:
+ * a task's browser judges sites by name, never by port, so these are two
+ * sites, as a provider elsewhere and a program here are.
  */
 
 let launched: LaunchedApp;
@@ -60,41 +78,83 @@ function cookiesOf(request: IncomingMessage): Map<string, string> {
 const pageOf = (title: string, body: string): string =>
   `<!doctype html><html><head><title>${title}</title><style>body { font: 18px sans-serif; margin: 32px; } input, button { font: inherit; margin: 8px 0; }</style></head><body>${body}</body></html>`;
 
-test("a program's sign-in started by the crewmate ends at the program's return address after the captain takes control", async () => {
-  test.setTimeout(180_000);
+/** A task's record by the start of its title, or nothing before it is filed. */
+function detailStarting(start: string): Promise<TaskDetail | null> {
+  return launched.page.evaluate(async (wanted) => {
+    const row = (await window.infinitary.tasks.board()).tasks.find((task) =>
+      task.title.startsWith(wanted),
+    );
+    return row ? window.infinitary.tasks.detail(row.id) : null;
+  }, start);
+}
+
+/** A sign-in request's card actions, as the card stack holds them. */
+async function actionsOf(taskId: string, title: string) {
+  const card = (await launched.page.evaluate(() => window.infinitary.cards.list())).find(
+    (one) => one.title === title && one.taskId === taskId,
+  );
+  return card?.actions.map((action) => ({
+    label: action.label,
+    default: action.default === true,
+    savedSignIn: action.effect?.kind === "open" && action.effect.savedSignIn === true,
+  }));
+}
+
+test("a program's sign-in ends at the program's return address, from its launcher and from a kept provider sign-in", async () => {
+  test.setTimeout(300_000);
   const { page, app } = launched;
   const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
   const returns: { code: string | null; state: string | null }[] = [];
   const program = createServer((request, response) => {
-    const at = new URL(request.url ?? "/", "http://127.0.0.1");
+    const at = new URL(request.url ?? "/", "http://localhost");
     if (at.pathname === "/auth/callback") {
       returns.push({ code: at.searchParams.get("code"), state: at.searchParams.get("state") });
     }
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-    response.end(pageOf("Program", '<h1 id="state">The program is signed in</h1>'));
+    response.end(
+      pageOf(
+        "Program",
+        // Large enough to read in the view's picture, which draws the whole page small.
+        '<div style="font-size: 48px; text-align: center; margin-top: 160px"><h1 id="state" style="font-size: 72px">The program is signed in</h1><p>You can close this page and go back to the program.</p></div>',
+      ),
+    );
   });
   const provider = createServer((request, response) => {
     const at = new URL(request.url ?? "/", "http://127.0.0.1");
+    const cookies = cookiesOf(request);
+    const signedIn = cookies.get("session") === "s3ssion";
     if (at.pathname === "/oauth/authorize") {
-      const pending = JSON.stringify({
-        redirect: at.searchParams.get("redirect_uri"),
-        state: at.searchParams.get("state"),
-      });
-      response.writeHead(302, {
-        location: "/log-in",
-        "set-cookie": `pending=${encodeURIComponent(pending)}; Path=/; HttpOnly; SameSite=Lax`,
-      });
+      const redirect = at.searchParams.get("redirect_uri");
+      const state = at.searchParams.get("state");
+      if (signedIn) {
+        response.writeHead(302, { location: `${redirect}?code=c0de&state=${state}` });
+      } else {
+        const pending = JSON.stringify({ redirect, state });
+        response.writeHead(302, {
+          location: "/log-in",
+          "set-cookie": `pending=${encodeURIComponent(pending)}; Path=/; HttpOnly; SameSite=Lax`,
+        });
+      }
       response.end();
       return;
     }
     if (at.pathname === "/log-in" && request.method === "POST") {
-      const pending = cookiesOf(request).get("pending");
+      const pending = cookies.get("pending");
       const { redirect, state } = pending
         ? (JSON.parse(pending) as { redirect: string; state: string })
         : { redirect: undefined, state: undefined };
       response.writeHead(302, {
         location: redirect ? `${redirect}?code=c0de&state=${state}` : "/home",
+        "set-cookie": [
+          "session=s3ssion; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400",
+          "pending=; Path=/; Max-Age=0",
+        ],
       });
+      response.end();
+      return;
+    }
+    if (at.pathname === "/log-in" && signedIn) {
+      response.writeHead(302, { location: "/home" });
       response.end();
       return;
     }
@@ -113,54 +173,168 @@ test("a program's sign-in started by the crewmate ends at the program's return a
   });
   await new Promise<void>((resolve) => program.listen(0, "127.0.0.1", resolve));
   await new Promise<void>((resolve) => provider.listen(0, "127.0.0.1", resolve));
-  const programUrl = `http://127.0.0.1:${(program.address() as AddressInfo).port}`;
+  const programUrl = `http://localhost:${(program.address() as AddressInfo).port}`;
   const providerUrl = `http://127.0.0.1:${(provider.address() as AddressInfo).port}`;
-  const authorize = `${providerUrl}/oauth/authorize?response_type=code&client_id=app_program&redirect_uri=${encodeURIComponent(`${programUrl}/auth/callback`)}&state=st4te`;
-  const title = `${PROGRAM_SIGN_IN_MARKER}${authorize}`;
-  // The task's title keeps only the start of the brief's words.
-  const detail = (): Promise<TaskDetail | null> =>
-    page.evaluate(async (start) => {
-      const row = (await window.infinitary.tasks.board()).tasks.find((task) =>
-        task.title.startsWith(start),
-      );
-      return row ? window.infinitary.tasks.detail(row.id) : null;
-    }, `${PROGRAM_SIGN_IN_MARKER}${providerUrl}/`);
-  try {
-    await resizeWindow(app, page, { width: 1280, height: 900 });
-    await promptInput(page).fill(`${SPAWN_PROMPT_MARKER} ${title}`);
-    await promptInput(page).press("Enter");
-    await expect
-      .poll(async () => (await detail())?.outcome ?? "", { timeout: 90_000 })
-      .toContain(PROGRAM_SIGN_IN_ASKED);
-    const task = (await detail()) as TaskDetail;
+  const providerSite = new URL(providerUrl).host;
+  const callback = `${programUrl}/auth/callback`;
+  const authorize = (state: string) =>
+    `${providerUrl}/oauth/authorize?response_type=code&client_id=app_program&redirect_uri=${encodeURIComponent(callback)}&state=${state}`;
+  // The program's own launch address, which sends the browser on to the provider.
+  const launcher = createServer((request, response) => {
+    const at = new URL(request.url ?? "/", "http://localhost");
+    response.writeHead(302, { location: authorize(`from-${at.pathname.slice(1)}`) });
+    response.end();
+  });
+  await new Promise<void>((resolve) => launcher.listen(0, "127.0.0.1", resolve));
+  const launcherUrl = `http://localhost:${(launcher.address() as AddressInfo).port}`;
 
-    await showCard(page, PROGRAM_SIGN_IN_CARD);
-    await shownCard(page, PROGRAM_SIGN_IN_CARD)
-      .getByRole("button", { name: BROWSER_SIGN_IN_STEP })
-      .click();
+  /** File a task whose crewmate opens `url` and asks the captain to sign in at the provider. */
+  const askToSignIn = async (url: string, titleStart: string): Promise<TaskDetail> => {
+    await promptInput(page).fill(
+      `${SPAWN_PROMPT_MARKER} ${PROGRAM_SIGN_IN_MARKER}${url}${PROGRAM_SIGN_IN_ON}${providerSite}`,
+    );
+    await promptInput(page).press("Enter");
+    // The task's title keeps only the start of the brief's words.
+    const start = `${PROGRAM_SIGN_IN_MARKER}${titleStart}`;
+    await expect
+      .poll(async () => (await detailStarting(start))?.outcome ?? "", { timeout: 90_000 })
+      .toContain(PROGRAM_SIGN_IN_ASKED);
+    return (await detailStarting(start)) as TaskDetail;
+  };
+  const browserOf = async (task: TaskDetail) =>
+    (await page.evaluate((id) => window.infinitary.tasks.detail(id), task.id))?.browser;
+  const takeControl = async (task: TaskDetail, card: string): Promise<void> => {
+    await showCard(page, card);
+    await shownCard(page, card).getByRole("button", { name: BROWSER_SIGN_IN_STEP }).click();
     await expect(view(page, task.id)).toHaveAttribute("data-browser-state", "captain", {
       timeout: 30_000,
     });
-    await expect.poll(async () => (await detail())?.browser).toMatchObject({ kept: true });
-    await expect.poll(async () => (await canvasReading(page)).frames).toBeGreaterThan(0);
+    await expect.poll(() => browserOf(task)).toMatchObject({ kept: true });
+  };
+  const stop = async (task: TaskDetail): Promise<void> => {
+    expect(await page.evaluate((id) => window.infinitary.browser.stop(id), task.id)).toEqual({
+      ok: true,
+    });
+    await expect.poll(async () => (await browserOf(task))?.state).toBe("stopped");
+  };
+  const returnedTo = () => onPage(app, `${callback}?`, "location.search");
+  const asked = [
+    { label: MOCK_LEAVE_WAITING, default: false, savedSignIn: false },
+    { label: BROWSER_SIGN_IN_STEP, default: true, savedSignIn: false },
+    { label: DECLINE_LABEL, default: false, savedSignIn: false }, // The app's Decline (INF-3108).
+  ];
+  try {
+    await resizeWindow(app, page, { width: 1280, height: 900 });
 
-    await typeOnPage(app, page, task.id, `${providerUrl}/log-in`, "email", "sam@example.com");
-    if (evidence) await regionShot(view(page, task.id), join(evidence, "program-sign-in-page.png"));
-    const drawn = (await canvasReading(page)).frames;
-    await clickOnPage(app, page, task.id, `${providerUrl}/log-in`, "continue");
-    // Where signing in ended: the program's return address, or the provider's own home.
-    const ended = () =>
-      Promise.all([
-        onPage(app, `${programUrl}/`, "location.pathname"),
-        onPage(app, `${providerUrl}/home`, "location.pathname"),
-      ]).then(([atProgram, atHome]) => atProgram ?? atHome);
-    await expect.poll(ended, { timeout: 30_000 }).not.toBeNull();
-    await expect.poll(async () => (await canvasReading(page)).frames).toBeGreaterThan(drawn);
-    if (evidence)
-      await regionShot(view(page, task.id), join(evidence, "program-sign-in-ended.png"));
-    expect(await ended()).toBe("/auth/callback");
-    expect(returns).toEqual([{ code: "c0de", state: "st4te" }]);
+    await test.step("from the program's launcher with nothing kept, Take control starts the sign-in again and signing in returns to the program", async () => {
+      const url = `${launcherUrl}/login`;
+      const card = programSignInCard(url);
+      const task = await askToSignIn(url, `${launcherUrl}/login`);
+      expect(await actionsOf(task.id, card)).toEqual(asked);
+      await takeControl(task, card);
+      await expect.poll(async () => (await canvasReading(page)).frames).toBeGreaterThan(0);
+      await typeOnPage(app, page, task.id, `${providerUrl}/log-in`, "email", "sam@example.com");
+      if (evidence)
+        await regionShot(view(page, task.id), join(evidence, "program-sign-in-page.png"));
+      const drawn = (await canvasReading(page)).frames;
+      await clickOnPage(app, page, task.id, `${providerUrl}/log-in`, "continue");
+      // Where signing in ended: the program's return address, or the provider's own home.
+      const ended = () =>
+        Promise.all([
+          onPage(app, `${programUrl}/`, "location.pathname"),
+          onPage(app, `${providerUrl}/home`, "location.pathname"),
+        ]).then(([atProgram, atHome]) => atProgram ?? atHome);
+      await expect.poll(ended, { timeout: 30_000 }).not.toBeNull();
+      await expect.poll(async () => (await canvasReading(page)).frames).toBeGreaterThan(drawn);
+      if (evidence) {
+        await regionShot(view(page, task.id), join(evidence, "program-sign-in-ended.png"));
+        // The release note's hero pair: signing in ended at the program's own page.
+        await heroShot(app, page, {
+          region: view(page, task.id),
+          name: "program-sign-in-starts-again",
+        });
+      }
+      expect(await ended()).toBe("/auth/callback");
+      expect(returns).toEqual([{ code: "c0de", state: "from-login" }]);
+      await stop(task);
+    });
+
+    await test.step("a later sign-in at the provider is kept for later tasks on Return control", async () => {
+      const url = `${providerUrl}/log-in`;
+      const card = programSignInCard(url);
+      const task = await askToSignIn(url, url);
+      await takeControl(task, card);
+      // The kept profile holds the sign-in the launcher's journey made there.
+      await expect
+        .poll(() =>
+          onPage(app, `${providerUrl}/home`, "document.getElementById('state').textContent"),
+        )
+        .toBe("Signed in to the provider. No program is waiting.");
+      await view(page, task.id)
+        .locator("[data-browser-sharing]")
+        .getByRole("group", { name: signInRuleLegend(providerSite) })
+        .getByRole("radio", { name: ASK_EACH_TIME_LABEL })
+        .check();
+      await view(page, task.id)
+        .locator("[data-browser-control-button]")
+        .getByRole("button", { name: RETURN_CONTROL_LABEL })
+        .click();
+      await expect
+        .poll(async () =>
+          (await page.evaluate(() => window.infinitary.browser.signIns())).signIns.map(
+            (one) => one.site,
+          ),
+        )
+        .toEqual([providerSite]);
+      await stop(task);
+    });
+
+    await test.step("a request begun at the provider's authorize address offers the kept sign-in, whose click returns the program its code", async () => {
+      const url = authorize("direct");
+      const card = programSignInCard(url);
+      const task = await askToSignIn(url, `${providerUrl}/oauth/authorize`);
+      expect(await actionsOf(task.id, card)).toEqual([
+        { label: MOCK_LEAVE_WAITING, default: false, savedSignIn: false },
+        { label: SIGN_IN_MYSELF_LABEL, default: false, savedSignIn: false },
+        { label: savedSignInLabel(providerSite), default: true, savedSignIn: true },
+        { label: DECLINE_LABEL, default: false, savedSignIn: false },
+      ]);
+      await showCard(page, card);
+      await shownCard(page, card)
+        .getByRole("button", { name: savedSignInLabel(providerSite) })
+        .click();
+      await expect.poll(returnedTo, { timeout: 30_000 }).toBe("?code=c0de&state=direct");
+      expect(returns).toEqual([
+        { code: "c0de", state: "from-login" },
+        { code: "c0de", state: "direct" },
+      ]);
+      // The program's address is no site the task may use in the kept profile:
+      // the browser went on to it in an empty context of its own.
+      const browser = await browserOf(task);
+      expect(browser).toMatchObject({ saved: [providerSite] });
+      expect(browser).not.toHaveProperty("kept");
+      await stop(task);
+    });
+
+    await test.step("a request begun at the program's launcher offers no kept sign-in, and Sign in myself returns the program its code", async () => {
+      const url = `${launcherUrl}/start`;
+      const card = programSignInCard(url);
+      const task = await askToSignIn(url, url);
+      expect(await actionsOf(task.id, card)).toEqual(asked);
+      await takeControl(task, card);
+      // The kept profile is already signed in at the provider: no form to fill.
+      await expect.poll(returnedTo, { timeout: 30_000 }).toBe("?code=c0de&state=from-start");
+      expect(returns).toEqual([
+        { code: "c0de", state: "from-login" },
+        { code: "c0de", state: "direct" },
+        { code: "c0de", state: "from-start" },
+      ]);
+      if (evidence)
+        await regionShot(view(page, task.id), join(evidence, "program-sign-in-launcher-kept.png"));
+      await stop(task);
+    });
   } finally {
+    await closeSite(launcher);
     await closeSite(provider);
     await closeSite(program);
   }

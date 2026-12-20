@@ -5,24 +5,30 @@ import { calledTool, providerMessages } from "../providerRequest";
 
 /**
  * A crewmate signing a program on this computer in through its task's
- * browser (task-browser-program-sign-in journey): it opens the program's
- * authorize address, which the provider answers by keeping the pending
- * request in the browser's cookies and showing its bare sign-in page, then
- * asks the captain to sign in there with `browser_sign_in`, and reports.
+ * browser (task-browser-program-sign-in journey): it opens the address its
+ * brief names - the program's launcher, the provider's authorize address,
+ * or the provider's sign-in page - which the provider answers by keeping
+ * any pending request in the browser's cookies and showing its bare sign-in
+ * page, then asks the captain to sign in on the site the brief names with
+ * `browser_sign_in`, on a card titled by the address's path, and reports.
  */
 export const PROGRAM_SIGN_IN_MARKER = "sign the program in at ";
-export const PROGRAM_SIGN_IN_CARD = "Sign the program in";
+export const PROGRAM_SIGN_IN_ON = " on ";
 export const PROGRAM_SIGN_IN_ASKED = "I asked the captain to sign the program in.";
+
+/** The card that asks to sign in after opening `url`. */
+export function programSignInCard(url: string): string {
+  return `Sign the program in from ${new URL(url).pathname}`;
+}
 
 export const programSignIn: Scenario =
   () =>
   ({ body, isFirstmate, wantsStream }) => {
     if (isFirstmate || !wantsStream) return undefined;
-    const ask = body.match(
-      /sign the program in at (http:\/\/127\.0\.0\.1:\d+\/oauth\/authorize\?[^\s"\\]+)/,
-    );
+    const ask = body.match(/sign the program in at (http:\/\/[^\s"\\]+) on ([^\s"\\]+)/);
     if (!ask) return undefined;
     const url = ask[1] as string;
+    const site = ask[2] as string;
     if (calledTool(body, "report")) return { text: "done" };
     const calls = lookingAgain(body, () => {
       const answers = toolAnswers(providerMessages(body));
@@ -33,10 +39,10 @@ export const programSignIn: Scenario =
             name: "emit_card",
             args: {
               id: "program-sign-in",
-              title: PROGRAM_SIGN_IN_CARD,
+              title: programSignInCard(url),
               body: "<p>The program needs your sign-in, so I paused the browser on its sign-in page.</p>",
               browser_handoff: {
-                site: new URL(url).host,
+                site,
                 reason: "The program needs your sign-in",
                 after: "check that the program is signed in",
               },

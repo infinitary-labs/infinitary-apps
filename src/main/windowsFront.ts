@@ -107,6 +107,7 @@ const GWL_STYLE = -16;
 /** `WS_CAPTION`: a window with a title bar. A full-screen program has none; a maximized window does. */
 const WS_CAPTION = 0xc00000;
 /** Windows' own desktop windows, which fill a display but hold nothing of a program. */
+// i18n-exempt: Windows' own window class names
 const DESKTOP_CLASSES = new Set(["Progman", "WorkerW"]);
 
 type CoverApi = {
@@ -124,7 +125,9 @@ let cover: CoverApi | null | undefined;
 function coverApi(): CoverApi | null {
   if (cover !== undefined) return cover;
   try {
+    // i18n-exempt: a Windows library name
     const user32 = koffi.load("user32.dll");
+    // i18n-exempt: a Windows structure's name
     koffi.struct("GlanceWindowRect", {
       left: "int32_t",
       top: "int32_t",

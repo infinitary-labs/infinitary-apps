@@ -85,7 +85,8 @@ It finds only what it holds and what the patterns name; anything else rests on t
 ## The review card
 
 The crewmate's card shows the kept write as its strip (`feedbackAskStrip`, `src/core/orchestrator/requestStrips.ts`): "Your click publishes this on GitHub, publicly, once", whether it is a new problem report, a new idea or a comment on an issue, the title and the body as readable text, the call, and the GitHub account it goes under.
-Short drafts show in full. A longer draft has a **Read the rest** divider at a reading break, with **Includes diagnostics** beside it.
+Short drafts show in full.
+A longer draft has a **Read the rest** divider at a reading break, with **Includes diagnostics** beside it.
 Open it to read and select the rest of the draft in the card’s own scrolling area; **Show less** closes it at the same break.
 The divider does not send anything or change the draft.
 The host names its button "Submit feedback", in the captain's language, in place of "Send it to GitHub" (`submitFeedbackWords`, `src/shared/vocabulary.ts`).

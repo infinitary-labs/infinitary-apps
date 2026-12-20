@@ -272,9 +272,11 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       setPhase("open");
       return;
     }
-    const width = (id: string) => pillRefs.current.get(id)?.offsetWidth ?? 0;
+    // Rounding each pill separately can shrink a full row just enough to ellipsize a name.
+    const barWidth = bar.getBoundingClientRect().width;
+    const width = (id: string) => pillRefs.current.get(id)?.getBoundingClientRect().width ?? 0;
     const fold = 26;
-    const more = moreRef.current?.offsetWidth ?? 0;
+    const more = moreRef.current?.getBoundingClientRect().width ?? 0;
     const roomWidth = Math.max(0, limits.right - limits.left - 2 * EDGE_PX);
     const shown = projects.map((project) => project.id);
     let needed = shown.reduce((sum, id) => sum + width(id) + GAP_PX, width("all") + fold + GAP_PX);
@@ -288,7 +290,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     }
     const rowWidth = Math.min(roomWidth, needed);
     // Centred on the bar, the same line as the folded pill, held inside the room.
-    const centred = (bar as HTMLElement).clientWidth / 2 - rowWidth / 2;
+    const centred = (barWidth - rowWidth) / 2;
     const left = Math.max(
       limits.left + EDGE_PX,
       Math.min(centred, limits.right - EDGE_PX - rowWidth),
@@ -304,7 +306,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     for (const id of shown) place(id, width(id) - (needed - rowWidth));
     if (shown.length < projects.length) place("more", more);
     place("fold", fold);
-    const inset = limits.rtl ? left : (bar as HTMLElement).clientWidth - left - rowWidth;
+    const inset = limits.rtl ? left : barWidth - left - rowWidth;
     setPlacement({
       left,
       shown,

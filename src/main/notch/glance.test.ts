@@ -261,12 +261,24 @@ describe("a click on a pop does what its notification's click does first", () =>
     const opening = vi.fn(async () => true);
     glance.pop({ ...NOTICE, opening }, vi.fn());
     await flush();
-    first().console?.({ message: "glance:card:card-1" });
+    first().console?.({ message: `glance:pop:${popNumber(first())}` });
     first().console?.({ message: "glance:card:card-7" });
     expect(openCard.mock.calls).toEqual([
       ["card-1", opening, true],
       ["card-7", undefined, false],
     ]);
+  });
+
+  it("treats a row of the pop's own card as a row: no opener, and the pop stays owed", async () => {
+    const { glance, openCard } = await shown("darwin");
+    const opening = vi.fn(async () => true);
+    const lost = vi.fn();
+    glance.pop({ ...NOTICE, opening }, lost);
+    await flush();
+    first().console?.({ message: "glance:card:card-1" });
+    expect(openCard.mock.calls).toEqual([["card-1", undefined, false]]);
+    h.state.powerHandlers.get("lock-screen")?.();
+    expect(lost).toHaveBeenCalledTimes(1);
   });
 });
 

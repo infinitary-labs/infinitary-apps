@@ -293,6 +293,24 @@ describe("the card overlay's panel", () => {
     expect(h.panels).toHaveLength(3);
   });
 
+  it("leaves and waits for the page to settle its words before saying it has gone", async () => {
+    const h = harness({ saved: ON });
+    h.press();
+    const first = h.opened(0);
+    h.controller.ready(first.it, true);
+    let gone = false;
+    void h.controller.leaveAndWait().then(() => {
+      gone = true;
+    });
+    await Promise.resolve();
+    expect(first.did.at(-1)).toBe("ask-to-leave");
+    expect(gone).toBe(false);
+    h.controller.hideAsked(first.it);
+    await Promise.resolve();
+    expect(gone).toBe(true);
+    await h.controller.leaveAndWait();
+  });
+
   it("spends a press made while its page starts on nothing", () => {
     const h = harness({ saved: ON });
     h.press();

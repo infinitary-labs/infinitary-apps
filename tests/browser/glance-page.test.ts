@@ -90,7 +90,7 @@ for (const kind of ["notch", "win32"] as const) {
   });
 }
 
-test("a pop shows one line with its countdown, and a click on it names its card", async () => {
+test("a pop shows one line with its countdown, and a click on it names the pop, not a row of the card", async () => {
   const { frame, win, doc, byId, lines, last } = await open("notch");
   try {
     win.glance({
@@ -108,7 +108,7 @@ test("a pop shows one line with its countdown, and a click on it names its card"
     expect(byId("line").checkVisibility()).toBe(true);
     expect(byId("list").checkVisibility()).toBe(false);
     byId("pop").click();
-    expect(last()).toEqual({ kind: "card", id: "card-9" });
+    expect(last()).toEqual({ kind: "pop", id: "7" });
     win.glance({ ...view, pop: null });
     expect(byId("pop").checkVisibility()).toBe(false);
   } finally {

@@ -1484,8 +1484,12 @@ export async function startApp(
               }
             };
             if (!opening) return open();
-            // A pop's click does what its notification's click does first: show the first mate it is from.
-            void opening().then(open, open);
+            // A pop's click does what its notification's click does first: show the first mate it is from,
+            // which starts the app's pages over. A panel already up settles its unsent words before that.
+            void cardOverlay.controller
+              .leaveAndWait()
+              .then(() => opening())
+              .then(open, open);
           },
           openTask: (taskId) => {
             reopen();

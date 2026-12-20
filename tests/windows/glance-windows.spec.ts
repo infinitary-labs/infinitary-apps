@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { CARD_OVERLAY_ATTRIBUTE } from "../../src/shared/cardOverlay";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { promptInput } from "../e2e/prompt";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -41,6 +42,34 @@ const FIRST_ROW_MIDDLE = 4 + 24 + 13;
 /** The display's scale: Windows reports a window's rectangle in pixels, the page draws in points. */
 let scale = 1;
 const px = (points: number) => Math.round(points * scale);
+
+/** The card overlay's page, the one whose document carries its attribute and is visible. */
+async function overlayPage(app: InstalledApp): Promise<Page> {
+  let found: Page | undefined;
+  await expect
+    .poll(
+      async () => {
+        const browser = app.page.context().browser();
+        const pages = (browser?.contexts() ?? [app.page.context()]).flatMap((c) => c.pages());
+        for (const page of pages) {
+          if (page.isClosed()) continue;
+          const shown = await page
+            .evaluate(
+              (attribute) =>
+                document.documentElement.hasAttribute(attribute) &&
+                document.visibilityState === "visible",
+              CARD_OVERLAY_ATTRIBUTE,
+            )
+            .catch(() => false);
+          if (shown) found = page;
+        }
+        return found !== undefined;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  return found as Page;
+}
 
 /** The glance's window among the app's windows: the tool window that sits at the top, not the card overlay's. */
 function glanceWindow(appPid: number) {
@@ -183,6 +212,11 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       await expect
         .poll(() => shownWindows([appPid]).length, { timeout: 30_000 })
         .toBeGreaterThan(before);
+      // The row opened its own card, not merely some window: the overlay shows the waiting decision.
+      const overlay = await overlayPage(app);
+      await expect(
+        overlay.getByRole("region", { name: OVERLAY_CARD_TITLE, exact: true }),
+      ).toBeVisible({ timeout: 30_000 });
       if (evidence) screenshot(join(evidence, "glance-windows-overlay.png"));
       // Escape sends the overlay away, so the next step starts with only the glance up.
       pressKeys(VK.escape);

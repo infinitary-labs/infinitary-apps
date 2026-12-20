@@ -364,13 +364,16 @@ export class NotchGlance {
       // The page drew this pop's words on screen: only now is the notification it replaced not owed.
       const current = panel.pops.current()?.pop;
       if (current && String(current.seq) === signal.id) current.seen = true;
-    } else if (signal.kind === "card") {
+    } else if (signal.kind === "pop") {
+      // The pop on show, named by its own number: a row of the same card is another click.
       const current = panel.pops.current()?.pop;
-      const fromPop = current?.cardId === signal.id;
-      // Only the pop itself is spent by a click; a click on another row leaves a pending notice as it was.
-      if (fromPop) panel.pops.finish();
-      this.env.openCard(signal.id, fromPop ? current.opening : undefined, fromPop);
+      if (!current || String(current.seq) !== signal.id) return;
+      panel.pops.finish();
+      this.env.openCard(current.cardId, current.opening, true);
       this.paint(id);
+    } else if (signal.kind === "card") {
+      // A row belongs to the first mate the window shows and spends no pop, even one about the same card.
+      this.env.openCard(signal.id, undefined, false);
     } else if (signal.kind === "task") this.env.openTask(signal.id);
   }
 }

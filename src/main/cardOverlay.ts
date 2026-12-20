@@ -111,6 +111,7 @@ export class CardOverlayController {
   private registered: string | null = null;
   /** A click asked for a card while the panel was leaving: it opens again once it has gone. */
   private reopenOnFinish = false;
+  private closers: (() => void)[] = [];
   private problem: CardOverlayProblem | null = null;
   private current_: Phase = { kind: "closed" };
   private readonly listeners = new Set<(value: CardOverlay) => void>();
@@ -228,6 +229,19 @@ export class CardOverlayController {
       this.reopenOnFinish = true;
       if (phase.kind === "nothing") this.leave();
     } else this.summon();
+  }
+
+  /**
+   * Asks a panel that is up to go, as the key does, and settles once it has: after its page settled
+   * its unsent words or the leave limit passed. At once when none is up. Whoever restarts the
+   * app's pages waits for this, so a restart never cuts a page off mid-hand-back.
+   */
+  leaveAndWait(): Promise<void> {
+    if (this.phase.kind === "closed") return Promise.resolve();
+    return new Promise((resolve) => {
+      this.closers.push(resolve);
+      this.leave();
+    });
   }
 
   /** The system shortcut was pressed. */
@@ -359,6 +373,7 @@ export class CardOverlayController {
       this.deps.cancel(phase.timer);
     this.phase = { kind: "closed" };
     phase.panel.destroy();
+    this.tellClosed();
     if (again) this.summon();
   }
 
@@ -371,7 +386,14 @@ export class CardOverlayController {
     const again = this.reopenOnFinish;
     this.reopenOnFinish = false;
     this.phase = { kind: "closed" };
+    this.tellClosed();
     if (again) this.summon();
+  }
+
+  private tellClosed(): void {
+    const closers = this.closers;
+    this.closers = [];
+    for (const resolve of closers) resolve();
   }
 
   private tell(): void {

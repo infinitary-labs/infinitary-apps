@@ -25,6 +25,7 @@ export type PageSignal =
   | { kind: "card"; id: string }
   | { kind: "task"; id: string }
   | { kind: "pop-done" }
+  | { kind: "pop"; id: string }
   | { kind: "pop-shown"; id: string }
   | { kind: "shape"; rects: { x: number; y: number; width: number; height: number }[] };
 
@@ -34,7 +35,7 @@ export function readSignal(line: string): PageSignal | undefined {
   if (!line.startsWith(PREFIX)) return undefined;
   const [, kind = "", payload = ""] = /^glance:([a-z-]+)(?::(.*))?$/s.exec(line) ?? [];
   if (kind === "enter" || kind === "leave" || kind === "pop-done") return { kind };
-  if (kind === "card" || kind === "task" || kind === "pop-shown")
+  if (kind === "card" || kind === "task" || kind === "pop-shown" || kind === "pop")
     return payload ? { kind, id: payload } : undefined;
   if (kind === "shape") {
     try {
@@ -167,7 +168,7 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
     var p = document.getElementById("pop");
     if (next.pop) {
       text(p.querySelector(".t"), next.pop.title); text(p.querySelector(".b"), next.pop.body); text(p.querySelector(".m"), next.pop.more);
-      p.onclick = function () { signal("card", next.pop.id); };
+      p.onclick = function () { signal("pop", next.pop.n); };
     }
     layout();
   };

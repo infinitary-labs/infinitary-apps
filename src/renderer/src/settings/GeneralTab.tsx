@@ -749,6 +749,7 @@ function GlanceRow() {
       description={m.settingsGeneralGlanceDescription()}
       control={
         <Switch
+          aria-label={m.settingsGeneralGlance()}
           checked={glance?.on ?? false}
           disabled={glance === null || save.saving}
           onChange={(on) => void save.save(() => window.infinitary.glance.set({ on }))}

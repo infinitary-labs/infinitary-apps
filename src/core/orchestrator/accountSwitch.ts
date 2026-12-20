@@ -1,6 +1,6 @@
 import { type Said, said, saidLine } from "@shared/i18n/said";
 import { offeringKey, type Slot } from "@shared/modelSlots";
-import { isOneActiveProvider } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import { accountKeyOn, parseAccountKey } from "../placed/placedAccounts";
 import type { ServedPool } from "../routing/computerPool";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -178,7 +178,13 @@ export async function switchTaskAccount(
     const oneActive = isOneActiveProvider(targetModel.provider);
     const line = saidLine(
       ranOut?.fromLabel
-        ? said("crewmateClaudeRanOutMoved", { from: ranOut.fromLabel, account: label })
+        ? targetModel.provider === CLAUDE_PROVIDER_ID
+          ? said("crewmateClaudeRanOutMoved", { from: ranOut.fromLabel, account: label })
+          : said("crewmateRanOutMoved", {
+              from: ranOut.fromLabel,
+              provider: deps.providerName(targetModel.provider),
+              account: label,
+            })
         : oneActive
           ? said("crewmateAccountSwitchedNewConversation", { account: label })
           : said("crewmateClaudeSwitched", { account: label }),

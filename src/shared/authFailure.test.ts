@@ -445,15 +445,17 @@ describe("isSpentAllowanceRefusal", () => {
     expect(
       isSpentAllowanceRefusal("openai-codex", "Codex error: The usage limit has been reached"),
     ).toBe(true);
+  });
+
+  it("keeps xAI's 402 and leaves other Codex failures, throttles and providers ordinary", () => {
+    // Pi writes this friendly line for rate limits and any 429 as well.
     expect(
       isSpentAllowanceRefusal(
         "openai-codex",
-        "You have hit your ChatGPT usage limit (plus plan). Try again in ~212 min.",
+        "You have hit your ChatGPT usage limit (plus plan). Try again in ~12 min.",
       ),
-    ).toBe(true);
-  });
-
-  it("keeps xAI's 402 and leaves other Codex failures and providers ordinary", () => {
+    ).toBe(false);
+    expect(isSpentAllowanceRefusal("openai-codex", "Codex error: rate_limit_exceeded")).toBe(false);
     expect(isSpentAllowanceRefusal("xai", "402: payment required")).toBe(true);
     expect(isSpentAllowanceRefusal("openai-codex", "Codex error: The server is overloaded")).toBe(
       false,

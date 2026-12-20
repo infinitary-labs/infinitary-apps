@@ -1,6 +1,6 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import * as m from "@shared/i18n/messages.generated";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
 import {
   endTurn,
@@ -120,6 +120,52 @@ describe("the Claude switch card's Move", () => {
     expect(tasks.timeline(taskId).map((event) => [event.actor, event.text])).toContainEqual([
       "host",
       m.crewmateClaudeRanOutMoved({ from: "alex@example.com", account: "alex+pro@example.com" }),
+    ]);
+  });
+
+  // Upstream issue 448: the same move for a Codex account's usage limit.
+  it("moves a task off a spent Codex account by itself, naming Codex and not Claude on its timeline", async () => {
+    const opus = { provider: CODEX_PROVIDER_ID, id: "gpt-5.5" };
+    const crewmate = fakeCrewmate({ model: opus });
+    const moved = fakeCrewmate({ model: opus });
+    const { supervisor, tasks, sessionSpecs, inbox } = setup(crewmate, {
+      routedModel: opus,
+      crewmates: [moved],
+      accounts: {
+        selectForSpawn: () => "acct_max",
+        reselectForResume: (_taskId, accountId) => ({
+          ...(accountId ? { accountId } : {}),
+          changed: false,
+        }),
+        labelOf: (accountId) => (accountId === "acct_pro" ? "alex+pro@example.com" : undefined),
+      },
+    });
+    const { taskId, started } = await supervisor.intake.commission({
+      title: "Fix the login timeout",
+      intent: intentOf("do something"),
+    });
+    await started;
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    await endTurn(crewmate, taskId, "Waiting for the allowance.");
+    const held = inbox.enqueue(taskId, "Carry on with the login fix.");
+    inbox.markDelivered([held]);
+    inbox.releaseAfterProviderFailure([held], { notBefore: Date.now() + 2 * 60 * 60 * 1000 });
+    const answer = await supervisor.moves.switchAccount(taskId, "acct_pro", {
+      fromLabel: "alex@example.com",
+    });
+    expect(answer.ok).toBe(true);
+    expect(tasks.get(taskId)?.accountId).toBe("acct_pro");
+    expect(sessionSpecs.at(-1)?.binding).toMatchObject({ accountId: "acct_pro" });
+    await vi.waitFor(() =>
+      expect(moved.promptCalls.join("\n")).toContain("Carry on with the login fix."),
+    );
+    expect(tasks.timeline(taskId).map((event) => [event.actor, event.text])).toContainEqual([
+      "host",
+      m.crewmateRanOutMoved({
+        from: "alex@example.com",
+        provider: "Codex",
+        account: "alex+pro@example.com",
+      }),
     ]);
   });
 

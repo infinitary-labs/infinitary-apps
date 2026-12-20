@@ -239,8 +239,8 @@ function StepBody({
             provider: providerName,
           })}
         </div>
+        {flow.link && <ThereLink link={flow.link} />}
         <div className="fm-code-step-actions">
-          {flow.link && <OpenLink link={flow.link} />}
           <Button variant="ghost" size="sm" onClick={onCancel}>
             {m.settingsDevicesCancel()}
           </Button>
@@ -361,15 +361,39 @@ function hostOf(url: string | undefined): string | undefined {
   }
 }
 
-function OpenLink({ link }: { link: string }) {
+/**
+ * The link a computer that runs work sent: its address to read and copy,
+ * Open the link, and the no-browser alert when this computer opens nothing,
+ * as this computer's own sign-in step has (`NoticeLine`).
+ */
+function ThereLink({ link }: { link: string }) {
+  const [openFailed, setOpenFailed] = useState(false);
   return (
-    <Button
-      variant="secondary"
-      size="sm"
-      onClick={() => void window.infinitary.app.openExternal(link).catch(() => {})}
-    >
-      {m.settingsDevicesSignInsOpenLink()}
-    </Button>
+    <>
+      {openFailed && (
+        <p role="alert" className="fm-code-step-error" data-sign-in-open-failed="">
+          {m.accountsConnectNoBrowser()}
+        </p>
+      )}
+      <div className="fm-sign-in-url" data-sign-in-url="">
+        {link}
+      </div>
+      <div className="fm-code-step-actions">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() =>
+            void window.infinitary.app.openExternal(link).then(
+              (result) => setOpenFailed(!result.ok),
+              () => setOpenFailed(true),
+            )
+          }
+        >
+          {m.settingsDevicesSignInsOpenLink()}
+        </Button>
+        <CopyAddress key={link} url={link} />
+      </div>
+    </>
   );
 }
 
@@ -433,6 +457,7 @@ function PasteBack({
               ? m.settingsDevicesSignInsPasteBackHere({ who: place.who })
               : m.settingsDevicesSignInsPasteBackAddress()}
       </div>
+      {code && link && <ThereLink link={link} />}
       <form
         className="fm-code-step-actions"
         onSubmit={(event: React.FormEvent) => {
@@ -440,7 +465,6 @@ function PasteBack({
           if (typed) onAnswer(typed);
         }}
       >
-        {code && link && <OpenLink link={link} />}
         <div style={{ flex: 1, minWidth: 200 }}>
           <Input
             mono

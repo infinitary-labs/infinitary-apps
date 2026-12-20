@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "work-computer-sign-in-address",
+      "kind": "fix",
+      "area": "settings",
+      "title": "A work computer's sign-in step shows its address and lets you copy it",
+      "body": "When a computer that runs your work asks you to sign in to Claude or Codex, Settings → Intelligence now shows the sign-in address with Copy address, and tells you when this computer cannot open a browser. Before, the step offered only Open the link, so a link that opened nothing left you with no address to copy.",
+      "noPicture": "The step needs a second signed-in computer to appear, so no picture is kept; it reuses the address and Copy address of this computer's own sign-in step.",
+      "noDocsSite": "No docs site page describes the sign-in step of a computer that runs work.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

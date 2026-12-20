@@ -4,6 +4,7 @@ import {
   isAuthFailureMessage,
   isLapsedRefresh,
   isOutOfCreditsRefusal,
+  isSpentAllowanceRefusal,
 } from "./authFailure";
 
 describe("isAuthFailureMessage", () => {
@@ -435,5 +436,32 @@ describe("isLapsedRefresh", () => {
       isLapsedRefresh("auth", "Credential store modify failed for kimi-coding: status 401"),
     ).toBe(false);
     expect(isLapsedRefresh(undefined, "fetch failed")).toBe(false);
+  });
+});
+
+// Upstream issue 448: Pi hands a Codex usage limit over as bare words.
+describe("isSpentAllowanceRefusal", () => {
+  it("reads a Codex usage limit in the words Pi's Codex client throws", () => {
+    expect(
+      isSpentAllowanceRefusal("openai-codex", "Codex error: The usage limit has been reached"),
+    ).toBe(true);
+    expect(
+      isSpentAllowanceRefusal(
+        "openai-codex",
+        "You have hit your ChatGPT usage limit (plus plan). Try again in ~212 min.",
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps xAI's 402 and leaves other Codex failures and providers ordinary", () => {
+    expect(isSpentAllowanceRefusal("xai", "402: payment required")).toBe(true);
+    expect(isSpentAllowanceRefusal("openai-codex", "Codex error: The server is overloaded")).toBe(
+      false,
+    );
+    expect(isSpentAllowanceRefusal("openai-codex", "Codex SSE response headers timed out")).toBe(
+      false,
+    );
+    expect(isSpentAllowanceRefusal("openrouter", "The usage limit has been reached")).toBe(false);
+    expect(isSpentAllowanceRefusal(undefined, "The usage limit has been reached")).toBe(false);
   });
 });

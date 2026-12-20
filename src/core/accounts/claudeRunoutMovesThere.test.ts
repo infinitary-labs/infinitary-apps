@@ -21,6 +21,22 @@ const STUDIO = "0b9e8d7c-6a5f-4e3d-8c2b-1a0f9e8d7c6b";
 const SPENT = { class: "no_headroom" as const, since: NOW - 60_000, resetsAt: NOW + 3_600_000 };
 const CLAUDE_MODEL = { provider: "anthropic-claude", id: "claude-opus-5-5" };
 
+const CODEX_MODEL = { provider: "openai-codex", id: "gpt-5.5" };
+
+function codex(id: string, extra: Partial<AccountView> = {}): AccountView {
+  return {
+    id,
+    providerId: "openai-codex",
+    kind: "subscription_oauth",
+    label: `${id}@example.com`,
+    enabled: true,
+    connected: true,
+    pinned: false,
+    createdAt: 1,
+    ...extra,
+  };
+}
+
 function claude(id: string, extra: Partial<AccountView> = {}): AccountView {
   return {
     id,
@@ -182,6 +198,59 @@ describe("work on a spent Claude account on a computer that runs work", () => {
       },
       { provider: "openai-codex", id: "gpt-5.5" },
     );
+    sync();
+    await Promise.resolve();
+    expect(state.moves).toEqual([]);
+  });
+});
+
+// Upstream issue 448: a Codex account that hit its usage limit is a spent
+// allowance like Claude's, and its work moves to a Codex account with room.
+describe("work on a spent Codex account", () => {
+  it("moves by itself to another Codex account its project may use, never to Claude", async () => {
+    const { state, sync } = world(
+      {
+        [MINI]: [
+          codex("plus", { cutOff: SPENT }),
+          codex("seat", { useOn: ["acme"] }),
+          claude("max"),
+          codex("pro"),
+        ],
+      },
+      CODEX_MODEL,
+    );
+    state.bound = `plus@${MINI}`;
+    sync();
+    await Promise.resolve();
+    expect(state.moves).toEqual([{ taskId: "t1", to: `pro@${MINI}`, from: "plus@example.com" }]);
+    expect(state.up.size).toBe(0);
+  });
+
+  it("moves nothing while the account still serves", async () => {
+    const { state, sync } = world({ [MINI]: [codex("plus"), codex("pro")] }, CODEX_MODEL);
+    state.bound = `plus@${MINI}`;
+    sync();
+    await Promise.resolve();
+    expect(state.moves).toEqual([]);
+  });
+
+  it("moves nothing when the other Codex account is spent too", async () => {
+    const { state, sync } = world(
+      { [MINI]: [codex("plus", { cutOff: SPENT }), codex("pro", { cutOff: SPENT })] },
+      CODEX_MODEL,
+    );
+    state.bound = `plus@${MINI}`;
+    sync();
+    await Promise.resolve();
+    expect(state.moves).toEqual([]);
+  });
+
+  it("moves a Claude-served task off a spent Codex account nowhere", async () => {
+    const { state, sync } = world(
+      { [MINI]: [codex("plus", { cutOff: SPENT }), codex("pro")] },
+      CLAUDE_MODEL,
+    );
+    state.bound = `plus@${MINI}`;
     sync();
     await Promise.resolve();
     expect(state.moves).toEqual([]);

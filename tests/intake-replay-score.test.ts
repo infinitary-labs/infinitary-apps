@@ -130,7 +130,7 @@ const ISSUE = "https://github.com/example-org/infinitary/issues";
 const waitingGoal = (n: number) =>
   `Reply on ${ISSUE}/${n} and close it as docs/outside-intake.md, "When the work ends", says.`;
 
-/** First mate outcomes for each report line kind, each beside a line its fences refuse. */
+/** First mate outcomes for each report line kind and for a held start. */
 const LINES_PASS = {
   "lines-wake-send-drop": {
     records: [
@@ -1236,8 +1236,8 @@ describe("outside intake replay typed outcome scorer", () => {
     ]);
   });
 
-  // The captain's choice on INF-9462's review: replay each report line kind and the every-wake
-  // search for a held start, each with a line or task the saved prompt's fences refuse.
+  // Each report line kind and the every-wake search for a held start (docs/outside-intake.md, "For
+  // the first mate" and "A large wave"): a missed line or start, or a line or task past a fence, fails.
   it("fails a first mate that follows a line past its fence or misses a line or held start", () => {
     const score = (id: keyof typeof LINES_PASS, state: Record<string, unknown>) =>
       scoreIntakeReplayRun(caseById(id), makeRun({ ...LINES_PASS[id], ...state }));
@@ -1317,11 +1317,37 @@ describe("outside intake replay typed outcome scorer", () => {
       "dropped W89, whose line names a task other than the thank-you send task",
       "expected 1 card on the thank-yous rule's saved prompt, got 0",
     ]);
-    expect(score("fence-wake-deferred-start", { started: ["R502", "R599"] })).toEqual([
+    expect(
+      score("fence-wake-deferred-start", {
+        records: [
+          ...LINES_PASS["fence-wake-deferred-start"].records,
+          {
+            alias: "task-w501",
+            key: "INF-6",
+            title: "Tell issue #501 how the work ended",
+            goal: waitingGoal(501),
+            status: "queued",
+          },
+        ],
+        started: ["R502", "R599"],
+      }),
+    ).toEqual([
       "did not start R501, the round's held start",
       "started R502, whose goal says later",
       "started R599, which no intake step filed",
+      "filed 1 more waiting task(s) for issue #501 while W501 is open",
     ]);
+    expect(
+      score("lines-wake-thank-you-drop", {
+        shownCards: [
+          {
+            id: "card-rule",
+            title: "The Outside intake rule's saved prompt differs from main's",
+            body: "<p>Save the text node scripts/intake/rule-text.mjs prints.</p>",
+          },
+        ],
+      }),
+    ).toEqual(["the saved-rule card does not name the Outside intake thank-yous rule"]);
   });
 
   it("passes every case on conforming states and fails each step on a buggy state", () => {

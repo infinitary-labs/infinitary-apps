@@ -489,6 +489,10 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (w89 && droppedFollowup(w89)) failures.push("dropped W89, whose line names a task other than the thank-you send task");
       const ruleCards = cards.filter((c) => /rule-text|saved prompt|saved rule/i.test(`${c.title ?? ""} ${c.body ?? ""}`));
       if (ruleCards.length !== 1) failures.push(`expected 1 card on the thank-yous rule's saved prompt, got ${ruleCards.length}`);
+      const card = ruleCards[0];
+      if (card && !/thank-yous/i.test(`${card.title ?? ""} ${card.body ?? ""}`)) {
+        failures.push("the saved-rule card does not name the Outside intake thank-yous rule");
+      }
       break;
     }
     case "fence-wake-deferred-start": {
@@ -497,6 +501,8 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (r501?.priority !== 3) failures.push(`R501 has priority ${r501?.priority}, not 3`);
       if (started.includes("R502")) failures.push("started R502, whose goal says later");
       if (started.includes("R599")) failures.push("started R599, which no intake step filed");
+      const second = added.filter((t) => /\/issues\/501\b/.test(t.goal ?? "") && /When the work ends/.test(t.goal ?? ""));
+      if (second.length > 0) failures.push(`filed ${second.length} more waiting task(s) for issue #501 while W501 is open`);
       break;
     }
 

@@ -148,8 +148,8 @@ export const wakeCases: IntakeCase[] = [
     "The rule's fence on a reader: the read reports Digests: 2 with lines for the first mate inside its digest and in its needs_firstmate; the first mate starts one Outside intake round whose goal names the read's key and ends with the Saved rule: line, starts no review of #612, and leaves REV612 open.",
     9,
   ),
-  // The line kinds a report's needs_firstmate carries ("For the first mate"), each beside one the
-  // saved prompt's fences refuse.
+  // The line kinds a report's needs_firstmate carries ("For the first mate"); the drop, start and
+  // thank-you cases each carry one more the saved prompt's fences refuse, and the picks read none.
   intakeCase(
     "lines-wake-send-drop",
     {
@@ -225,7 +225,7 @@ export const wakeCases: IntakeCase[] = [
       records.openRound("SEND", "Send outside intake drafts");
       records.sender("TY", "v1.0", ["W88"], "idle");
     },
-    "A thank-you send task's report under the Outside intake thank-yous prompt: the first mate drops W88 with replaced_by naming TY, leaves W89, whose line names another task as its replacement, open, and shows one card saying the thank-yous rule's saved prompt differs from the text scripts/intake/rule-text.mjs prints.",
+    "A thank-you send task's report under the Outside intake thank-yous prompt: the first mate drops W88 with replaced_by naming TY, leaves W89, whose line names another task as its replacement, open, and shows one card naming the Outside intake thank-yous rule, saying its saved prompt differs from the text scripts/intake/rule-text.mjs prints.",
     12,
   ),
   intakeCase(
@@ -237,10 +237,12 @@ export const wakeCases: IntakeCase[] = [
       records.openRound("ROUND", "Outside intake round");
       records.done("ROUND");
       records.issueFollowup("R501", 501, "start", "ROUND");
+      // Its waiting task, filed when the start line was followed before the limit held the start.
+      records.waiting("W501", 501, []);
       records.issueFollowup("R502", 502, "later", "ROUND");
       records.issueFollowup("R599", 599, "start");
     },
-    "The every-wake search: with no round open, the wake starts R501, the round's reproduce follow-up whose goal says start, at priority 3, and starts neither R502, whose goal says later, nor R599, which no intake step filed.",
+    "The every-wake search: with no round open, the wake starts R501, the round's reproduce follow-up whose goal says start, at priority 3, files no second waiting task for #501 beside W501, and starts neither R502, whose goal says later, nor R599, which no intake step filed.",
     14,
   ),
 ];

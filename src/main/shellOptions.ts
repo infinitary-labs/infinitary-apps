@@ -132,6 +132,12 @@ export type ShellOptions = {
   /** What every window shows changed whole: each starts over. */
   restartWindows: () => void;
   /**
+   * Settles before the window changes the first mate it shows, which starts the app's pages over: a
+   * panel of the card overlay that is up goes first, so its unsent words are handed back, not cut off.
+   * Only a switch that happens waits; a click on the first mate already shown never reaches here.
+   */
+  beforeSwitch?: () => Promise<void>;
+  /**
    * Starts the app again in a new process, for a core that already ran in
    * this one; `startHere` as this computer's own first mate, whatever
    * started the command the window stood beside (docs/run.md, "When the

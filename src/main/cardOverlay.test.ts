@@ -293,6 +293,63 @@ describe("the card overlay's panel", () => {
     expect(h.panels).toHaveLength(3);
   });
 
+  it("gives the card asked for to the panel that opens for it, and only that one", () => {
+    const h = harness({ saved: ON });
+    h.controller.summonOn("card-a");
+    const first = h.opened(0);
+    expect(h.controller.requestedFor(first.it)).toBe("card-a");
+    // Read by the page as it starts, and kept until it goes: a panel opened for the key later has none.
+    expect(h.controller.requestedFor(first.it)).toBe("card-a");
+    h.controller.ready(first.it, true);
+    h.controller.leave();
+    h.controller.hideAsked(first.it);
+    h.press();
+    expect(h.controller.requestedFor(h.opened(1).it)).toBeNull();
+    expect(h.controller.requestedFor(first.it)).toBeNull();
+  });
+
+  it("tells a panel still opening the card of a second click, and the page then starts on it", () => {
+    const h = harness({ saved: ON });
+    h.controller.summonOn("card-a");
+    const first = h.opened(0);
+    h.controller.summonOn("card-b");
+    expect(first.did).toContain("retarget:card-b");
+    expect(h.controller.requestedFor(first.it)).toBe("card-b");
+    expect(h.panels).toHaveLength(1);
+  });
+
+  it("keeps the open panel when the click is on the first mate already shown: no leaving, the card is told", () => {
+    const h = harness({ saved: ON });
+    h.press();
+    const first = h.opened(0);
+    h.controller.ready(first.it, true);
+    h.controller.summonOn("card-b");
+    expect(first.did).not.toContain("ask-to-leave");
+    expect(first.did).not.toContain("destroy");
+    expect(first.did).toContain("retarget:card-b");
+  });
+
+  it("opens the card of the latest click once a switch of first mate has taken the panel down, and not before", async () => {
+    const h = harness({ saved: ON });
+    h.press();
+    const first = h.opened(0);
+    h.controller.ready(first.it, true);
+    const order: string[] = [];
+    // The home switch waits for the panel to settle its words ...
+    void h.controller.leaveAndWait().then(() => order.push("switch"));
+    // ... and a click lands on a card while it does.
+    h.controller.summonOn("card-late");
+    h.controller.hideAsked(first.it);
+    await Promise.resolve();
+    // The switch goes first; no new panel stands in its way.
+    expect(order).toEqual(["switch"]);
+    expect(h.panels).toHaveLength(1);
+    // After the switch, the click that caused it asks again for its own card: the later click wins.
+    h.controller.summonOn("card-early");
+    expect(h.panels).toHaveLength(2);
+    expect(h.controller.requestedFor(h.opened(1).it)).toBe("card-late");
+  });
+
   it("leaves and waits for the page to settle its words before saying it has gone", async () => {
     const h = harness({ saved: ON });
     h.press();

@@ -40,8 +40,11 @@ export type GlanceHostOptions = {
   file: string;
   /** A run with no window, or a desktop other than a Mac or a Windows PC, has no glance. */
   absent: boolean;
-  /** Reads the shown first mate's board and cards: the same records the phone's widget is told. */
-  read: () => Promise<{ board: unknown; cards: unknown }>;
+  /**
+   * Reads the shown first mate's board and cards: the same records the phone's widget is told. `home`
+   * names the first mate both came from, or is null when the window switched between the two answers.
+   */
+  read: () => Promise<{ board: unknown; cards: unknown; home?: string | null }>;
   env: ConstructorParameters<typeof NotchGlance>[0];
   changed: (value: Glance) => void;
 };
@@ -52,6 +55,8 @@ export class GlanceHost {
   private readonly glance: NotchGlance | undefined;
   private reading = false;
   private again = false;
+  /** Counts the changes of the shown first mate, so a read begun before one is never drawn after it. */
+  private epoch = 0;
 
   constructor(private readonly options: GlanceHostOptions) {
     this.saved = glanceFile(options.file).read();
@@ -74,6 +79,12 @@ export class GlanceHost {
     return this.current();
   }
 
+  /** The window shows another first mate now: a read still out is for the old one, so it is dropped and read again. */
+  homeChanged(): void {
+    this.epoch += 1;
+    this.refresh();
+  }
+
   /** A card or a board change reached the windows: read the two records once more, never while one read is out. */
   refresh(): void {
     if (!this.glance || !this.saved.on) return;
@@ -82,9 +93,14 @@ export class GlanceHost {
       return;
     }
     this.reading = true;
+    const epoch = this.epoch;
     void this.options
       .read()
-      .then(({ board, cards }) => {
+      .then(({ board, cards, home }) => {
+        if (home === null || epoch !== this.epoch) {
+          this.again = true;
+          return;
+        }
         const tasks = readKeepingUnknown(taskBoardSchema, board);
         const stack = readKeepingUnknown(cardsSnapshotSchema, cards);
         if (tasks.success && stack.success)

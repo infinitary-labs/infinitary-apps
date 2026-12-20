@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { CARD_OVERLAY_ATTRIBUTE } from "../../src/shared/cardOverlay";
 import * as m from "../../src/shared/i18n/messages.generated";
+import type { Scenario } from "../e2e/mockProvider";
 import { promptInput } from "../e2e/prompt";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type InstalledApp, launchInstalled } from "../installed/installedApp";
@@ -12,6 +13,7 @@ import {
   clickAt,
   EX_STYLE,
   frontWindow,
+  monitorAt,
   notificationState,
   pressKeys,
   type StandInGame,
@@ -19,7 +21,6 @@ import {
   startStandInGame,
   VK,
   windowAt,
-  workAreaAt,
 } from "./overlayDesktop";
 import { screenshot } from "./windowsMachine";
 
@@ -37,11 +38,55 @@ const GLANCE_WIDTH = 288;
 const GAP = 6;
 const BAR_WIDTH = 120;
 const BAR_HEIGHT = 28;
-/** Where the first list row's middle sits under the bar, in the page's own points: the list's 4 padding, its heading's 24, half a 26 row (`listHeight` in src/main/notch/page.ts). */
-const FIRST_ROW_MIDDLE = 4 + 24 + 13;
-/** The display's scale: Windows reports a window's rectangle in pixels, the page draws in points. */
+/**
+ * The glance's own display's scale: Windows reports a window's rectangle in pixels, the page draws in
+ * points, and the glance is placed from the display it is on, not from the app's main window.
+ */
 let scale = 1;
 const px = (points: number) => Math.round(points * scale);
+
+/** A note that asks for no choice, put up beside the decision: the overlay's own default is the decision, not this card. */
+const NOTE_PROMPT = "put up the harbour log note";
+const NOTE_ID = "harbour-log";
+const NOTE_TITLE = "Harbour log filed";
+
+/** The decision of the overlay's check, and a note with no choice, so a row's own card is never the overlay's default. */
+const glanceCards: Scenario = () => {
+  const base = overlayCards();
+  return (request) => {
+    const { isFirstmate, wantsStream, latestUserTail, hasToolResults } = request;
+    if (isFirstmate && wantsStream && !hasToolResults && latestUserTail.includes(NOTE_PROMPT))
+      return {
+        calls: [
+          {
+            name: "emit_card",
+            args: { id: NOTE_ID, title: NOTE_TITLE, body: "<p>The log is filed.</p>" },
+          },
+        ],
+      };
+    return base(request);
+  };
+};
+
+/** The glance's own page among the app's pages: the one drawing the two counts. */
+async function glancePageOf(app: InstalledApp): Promise<Page> {
+  let found: Page | undefined;
+  await expect
+    .poll(
+      async () => {
+        const browser = app.page.context().browser();
+        const pages = (browser?.contexts() ?? [app.page.context()]).flatMap((c) => c.pages());
+        for (const page of pages) {
+          if (page.isClosed() || !page.url().startsWith("data:text/html")) continue;
+          if (await page.locator("#shape").count()) found = page;
+        }
+        return found !== undefined;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  return found as Page;
+}
 
 /** The card overlay's page, the one whose document carries its attribute and is visible. */
 async function overlayPage(app: InstalledApp): Promise<Page> {
@@ -98,12 +143,13 @@ test("on Windows the glance is off until General's switch turns it on, then sits
     writeFileSync(join(evidence, "glance-build.txt"), `${executable}\nsha256 ${digest}\n`);
   }
 
-  const app: InstalledApp = await launchInstalled({ scenarios: [overlayCards] });
+  const app: InstalledApp = await launchInstalled({ scenarios: [glanceCards] });
   const appPid = app.process.pid ?? 0;
   let game: StandInGame | undefined;
   try {
     const { page } = app;
-    scale = await page.evaluate(() => window.devicePixelRatio);
+    // The primary display's scale to find the window by; the glance's own display sets it once it is found.
+    scale = monitorAt(0, 0).scale;
     expect((await page.evaluate(() => window.infinitary.app.healthcheck())).platform).toBe("win32");
     const row = page.locator('[data-setting="glance"]');
     const toggle = row.getByRole("switch", { name: m.settingsGeneralGlance(), exact: true });
@@ -131,6 +177,20 @@ test("on Windows the glance is off until General's switch turns it on, then sits
           { timeout: 120_000 },
         )
         .toBe(true);
+      // A note beside it, which asks for nothing: the overlay's own pick would be the decision.
+      await page.keyboard.press("Escape");
+      await input.click();
+      await input.fill(NOTE_PROMPT);
+      await input.press("Enter");
+      await expect
+        .poll(
+          async () =>
+            (await page.evaluate(() => window.infinitary.cards.list())).some(
+              (card) => card.title === NOTE_TITLE,
+            ),
+          { timeout: 120_000 },
+        )
+        .toBe(true);
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByRole("tab", { name: "General", exact: true }).click();
       await toggle.click();
@@ -153,12 +213,15 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       await expect.poll(() => glanceWindow(appPid) !== null, { timeout: 30_000 }).toBe(true);
       const glance = glanceWindow(appPid);
       if (!glance) throw new Error("The glance shows no window");
-      const work = workAreaAt(glance.left + 1, glance.top + 1);
+      // Placed from the display it is on (its whole rectangle), whatever the display's scale.
+      const display = monitorAt(glance.left + 1, glance.top + 1);
+      scale = display.scale;
       expect(glance.exStyle & EX_STYLE.topmost).toBe(EX_STYLE.topmost);
       expect(glance.exStyle & EX_STYLE.appWindow).toBe(0);
-      expect(glance.top).toBe(work.top + px(GAP));
+      expect(glance.top).toBe(display.top + px(GAP));
+      expect(glance.right - glance.left).toBe(px(GLANCE_WIDTH));
       expect(
-        Math.abs((glance.left + glance.right) / 2 - (work.left + work.right) / 2),
+        Math.abs((glance.left + glance.right) / 2 - (display.left + display.right) / 2),
       ).toBeLessThanOrEqual(1);
       // It never takes the front: the window in front is still not the app's.
       expect(frontWindow().pid).not.toBe(appPid);
@@ -168,7 +231,7 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       }
     });
 
-    await test.step("clicks outside the drawn bar pass through the window to the program beneath, and clicks on the bar land on it", async () => {
+    await test.step("clicks outside the drawn bar, and in its rounded corners, pass through the window to the program beneath, and clicks on the bar land on it", async () => {
       const glance = glanceWindow(appPid);
       if (!glance) throw new Error("The glance shows no window");
       const middle = Math.round((glance.left + glance.right) / 2);
@@ -177,7 +240,12 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       const beside = windowAt(glance.left + px(8), glance.top + px(BAR_HEIGHT / 2));
       const below = windowAt(middle, glance.top + px(BAR_HEIGHT + 80));
       const edge = windowAt(middle + px(BAR_WIDTH / 2 + 12), glance.top + px(BAR_HEIGHT / 2));
-      expect([beside.hwnd, below.hwnd, edge.hwnd]).not.toContain(glance.hwnd);
+      // The bar's rounded bottom corners are drawn transparent: the pixel in the corner is the program's, not the window's.
+      const corner = windowAt(
+        middle - px(BAR_WIDTH / 2) + px(1),
+        glance.top + px(BAR_HEIGHT) - px(1),
+      );
+      expect([beside.hwnd, below.hwnd, edge.hwnd, corner.hwnd]).not.toContain(glance.hwnd);
       // A program placed under the window's empty part gets a real click there.
       const under = await startStandInGame(
         join(scratchDir("glance-under-"), "under.log"),
@@ -195,28 +263,52 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       await expect
         .poll(() => under.events().some((event) => event.kind === "click"), { timeout: 15_000 })
         .toBe(true);
+      const clicks = () => under.events().filter((event) => event.kind === "click").length;
+      // While the list is open it takes the clicks in the room it draws; the program under it gets none.
+      clickAt(middle, glance.top + px(BAR_HEIGHT / 2));
+      await expect
+        .poll(() => windowAt(middle, glance.top + px(BAR_HEIGHT + 80)).hwnd, { timeout: 10_000 })
+        .toBe(glance.hwnd);
+      const whileOpen = clicks();
+      // A press somewhere else ends the pointer's rest: the list goes, and the room is the program's again at once.
+      clickAt(glance.left - px(200), glance.top + px(BAR_HEIGHT + 80));
+      await expect
+        .poll(() => windowAt(middle, glance.top + px(BAR_HEIGHT + 80)).hwnd, { timeout: 10_000 })
+        .not.toBe(glance.hwnd);
+      clickAt(middle, glance.top + px(BAR_HEIGHT + 80));
+      await expect.poll(clicks, { timeout: 15_000 }).toBeGreaterThan(whileOpen);
       under.end();
       game = undefined;
     });
 
-    await test.step("a real pointer resting on the bar opens the list, and a real click on a row opens the card overlay", async () => {
+    await test.step("a real pointer resting on the bar opens the list, and a real click on the row of a note opens that note, not the decision the overlay would pick", async () => {
       const glance = glanceWindow(appPid);
       if (!glance) throw new Error("The glance shows no window");
       const middle = Math.round((glance.left + glance.right) / 2);
       const before = shownWindows([appPid]).length;
       // The pointer goes to the bar and stays: a click there changes nothing, and the rest opens the list.
       clickAt(middle, glance.top + px(BAR_HEIGHT / 2));
-      const rowY = glance.top + px(BAR_HEIGHT + FIRST_ROW_MIDDLE);
-      await expect.poll(() => windowAt(middle, rowY).hwnd, { timeout: 10_000 }).toBe(glance.hwnd);
-      clickAt(middle, rowY);
+      // The row's own place, measured on the glance's page, not worked out from the list's layout.
+      const glancePage = await glancePageOf(app);
+      const row = glancePage.locator("#list [data-row]", { hasText: NOTE_TITLE });
+      await expect(row).toBeVisible({ timeout: 10_000 });
+      const box = await row.boundingBox();
+      if (!box) throw new Error("The note's row has no place on the page");
+      const rowX = glance.left + Math.round((box.x + box.width / 2) * scale);
+      const rowY = glance.top + Math.round((box.y + box.height / 2) * scale);
+      await expect.poll(() => windowAt(rowX, rowY).hwnd, { timeout: 10_000 }).toBe(glance.hwnd);
+      clickAt(rowX, rowY);
       await expect
         .poll(() => shownWindows([appPid]).length, { timeout: 30_000 })
         .toBeGreaterThan(before);
-      // The row opened its own card, not merely some window: the overlay shows the waiting decision.
+      // The row opened its own card: the overlay shows the note, though the decision is the one it would pick unasked.
       const overlay = await overlayPage(app);
+      await expect(overlay.getByRole("region", { name: NOTE_TITLE, exact: true })).toBeVisible({
+        timeout: 30_000,
+      });
       await expect(
         overlay.getByRole("region", { name: OVERLAY_CARD_TITLE, exact: true }),
-      ).toBeVisible({ timeout: 30_000 });
+      ).toHaveCount(0);
       if (evidence) screenshot(join(evidence, "glance-windows-overlay.png"));
       // Escape sends the overlay away, so the next step starts with only the glance up.
       pressKeys(VK.escape);

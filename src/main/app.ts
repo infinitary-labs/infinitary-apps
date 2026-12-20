@@ -108,7 +108,7 @@ import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStar
 import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
 import { GlanceHost, glanceAbsent } from "./notch/host";
-import { noteAskedCard, noteNoticedCard, noteNotifiedCard } from "./notifiedCard";
+import { noteNoticedCard, noteNotifiedCard } from "./notifiedCard";
 import { removeOldCompileCache } from "./oldCompileCache";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, presenceWatch } from "./presence";
@@ -151,7 +151,13 @@ import {
 import { createVoiceHelper, speechPlace } from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
-import { appWindows, confirmationWindow, mainWindowOpen, startWindowsOver } from "./windows";
+import {
+  appWindows,
+  confirmationWindow,
+  frontWindows,
+  mainWindowOpen,
+  startWindowsOver,
+} from "./windows";
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
 import { windowsAppUserModelId } from "./windowsStartup";
 import { workContext, workEntryStart, workKeepsOwnCopy } from "./workContext";
@@ -1261,10 +1267,11 @@ export async function startApp(
         appVersion:
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
+        beforeSwitch: () => cardOverlay.controller.leaveAndWait(),
         restartWindows: () => {
           startWindowsOver();
           // The shown first mate changed: the glance counts and lists the one now shown.
-          glance?.refresh();
+          glance?.homeChanged();
         },
         relaunch: (how) => {
           // Start it here is asked for one start: no later one carries it on.
@@ -1459,10 +1466,14 @@ export async function startApp(
         file: join(app.getPath("userData"), "glance.json"),
         absent:
           glanceAbsent(windowless) || (hideWindow && settingFrom(process.env, "GLANCE") !== "1"),
-        read: async () => ({
-          board: await shell.dispatch("inf:tasks:board", [{ closed: false }]),
-          cards: await shell.dispatch("inf:cards:list", []),
-        }),
+        // Both answers must come from one first mate: a switch between them returns no home, and the
+        // host reads again.
+        read: async () => {
+          const home = shell.shownHome();
+          const board = await shell.dispatch("inf:tasks:board", [{ closed: false }]);
+          const cards = await shell.dispatch("inf:cards:list", []);
+          return shell.shownHome() === home ? { board, cards, home } : { board, cards, home: null };
+        },
         changed: (value) => broadcast("inf:glance:settings", value),
         env: {
           platform: hostPlatform() === "win32" ? "win32" : "darwin",
@@ -1473,23 +1484,21 @@ export async function startApp(
           overlayUp: () => cardOverlay.controller.up(),
           onOverlay: (listener) => cardOverlay.controller.onUp(listener),
           openCard: (cardId, opening) => {
-            const open = () => {
+            const open = (restarted: boolean) => {
               noteNoticedCard(cardId);
               if (cardOverlay.controller.current().problem === null) {
-                noteAskedCard(cardId);
                 cardOverlay.controller.summonOn(cardId);
-              } else {
-                noteNotifiedCard(cardId);
-                reopen();
+                return;
               }
+              // No overlay here: the window shows the card, as a notification's click does.
+              noteNotifiedCard(cardId);
+              reopen();
+              if (!restarted) frontWindows()[0]?.webContents.send("inf:cards:notified", {});
             };
-            if (!opening) return open();
-            // A pop's click does what its notification's click does first: show the first mate it is from,
-            // which starts the app's pages over. A panel already up settles its unsent words before that.
-            void cardOverlay.controller
-              .leaveAndWait()
-              .then(() => opening())
-              .then(open, open);
+            if (!opening) return open(false);
+            // A pop's click does what its notification's click does first: show the first mate it is from.
+            // A switch makes a panel that is up settle its unsent words first (`beforeSwitch`).
+            void opening().then(open, () => open(false));
           },
           openTask: (taskId) => {
             reopen();

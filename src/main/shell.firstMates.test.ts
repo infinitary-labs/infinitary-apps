@@ -41,8 +41,8 @@ stopEachTest();
 
 describe("several first mates on one computer", () => {
   /** A first mate here that was used, so a join keeps it instead of starting over as a view. */
-  function used(work?: ShellOptions["work"]) {
-    const air = shell(undefined, work);
+  function used(work?: ShellOptions["work"], more: Partial<ShellOptions> = {}) {
+    const air = shell(undefined, work, more);
     // The stand-in core's own answers, but for a first mate that already did something.
     air.own.dispatch.mockImplementation(async (channel) =>
       channel === "inf:app:first-run"
@@ -700,6 +700,38 @@ describe("several first mates on one computer", () => {
     expect(air.shell.firstMatesView().shown).toBe(proId);
     expect(air.restartWindows.mock.calls.length).toBeGreaterThan(restarts);
     expect(air.view()).toMatchObject({ name: "MacBook Pro" });
+  });
+
+  // The glance's pop asks the card overlay to settle its unsent words before the windows start over
+  // for another first mate (docs/glance.md, "A click"): the wait is at the switch itself.
+  it("waits at the switch of first mate, before the window shows another, and not for the one already shown", async () => {
+    const pro = await otherMac();
+    pro.show([shown("old", { title: "Already there" })]);
+    const seen: string[] = [];
+    let air: ReturnType<typeof used> | undefined;
+    const settle = vi.fn(async () => {
+      seen.push(`settle:${air?.shell.firstMatesView().shown}`);
+      await new Promise<void>((resolve) => setTimeout(resolve, 20));
+      seen.push(`settled:${air?.shell.firstMatesView().shown}`);
+    });
+    air = used(undefined, { beforeSwitch: settle });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air?.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    settle.mockClear();
+    seen.length = 0;
+    // The first mate already shown: no switch happens, so nothing waits and nothing restarts.
+    const restarts = air.restartWindows.mock.calls.length;
+    await air.shell.show(proId);
+    expect(settle).not.toHaveBeenCalled();
+    expect(air.restartWindows.mock.calls.length).toBe(restarts);
+    // A switch waits first, with the old first mate still shown, then restarts the windows.
+    await air.shell.show(OWN_FIRST_MATE);
+    expect(settle).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([`settle:${proId}`, `settled:${proId}`]);
+    expect(air.shell.firstMatesView().shown).not.toBe(proId);
+    expect(air.restartWindows.mock.calls.length).toBeGreaterThan(restarts);
   });
 
   // The plan's piece 2: "A removal heard on a background link forgets that one alone."

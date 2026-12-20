@@ -24,7 +24,7 @@ export type PageSignal =
   | { kind: "leave" }
   | { kind: "card"; id: string }
   | { kind: "task"; id: string }
-  | { kind: "pop-done" }
+  | { kind: "pop-done"; id: string }
   | { kind: "pop"; id: string }
   | { kind: "pop-shown"; id: string }
   | { kind: "shape"; rects: { x: number; y: number; width: number; height: number }[] };
@@ -34,8 +34,14 @@ const PREFIX = "glance:";
 export function readSignal(line: string): PageSignal | undefined {
   if (!line.startsWith(PREFIX)) return undefined;
   const [, kind = "", payload = ""] = /^glance:([a-z-]+)(?::(.*))?$/s.exec(line) ?? [];
-  if (kind === "enter" || kind === "leave" || kind === "pop-done") return { kind };
-  if (kind === "card" || kind === "task" || kind === "pop-shown" || kind === "pop")
+  if (kind === "enter" || kind === "leave") return { kind };
+  if (
+    kind === "card" ||
+    kind === "task" ||
+    kind === "pop-shown" ||
+    kind === "pop" ||
+    kind === "pop-done"
+  )
     return payload ? { kind, id: payload } : undefined;
   if (kind === "shape") {
     try {
@@ -54,7 +60,11 @@ export function readSignal(line: string): PageSignal | undefined {
  * while idle: the pop's countdown is a CSS animation, and the only timeouts
  * are the hover rest and the pop's end, each set by a pointer or a pop.
  */
-export function glancePage(placement: Placement, platform: "darwin" | "win32"): string {
+export function glancePage(
+  placement: Placement,
+  platform: "darwin" | "win32",
+  popMs: number = POP_MS,
+): string {
   const bar = {
     x: placement.bar.x - placement.window.x,
     width: placement.bar.width,
@@ -65,25 +75,26 @@ export function glancePage(placement: Placement, platform: "darwin" | "win32"): 
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <style>
-:root { color-scheme: dark; --bar: ${bar.height}px; --win: ${placement.window.width}px; }
+:root { color-scheme: dark; --bar: ${bar.height}px; --win: ${placement.window.width}px; --bx: ${bar.x}px; --bw: ${bar.width}px; }
 * { box-sizing: border-box; margin: 0; }
 html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-system, "Segoe UI", system-ui, sans-serif; color: #f2f2f2; user-select: none; }
-#shape { position: absolute; top: 0; left: ${bar.x}px; width: ${bar.width}px; height: var(--bar);
+#shape { position: absolute; top: 0; left: var(--bx); width: var(--bw); height: var(--bar);
   background: #000; border-radius: ${platform === "win32" ? "14px" : "0 0 12px 12px"};
   overflow: hidden; transition: left .18s ease, width .18s ease, height .18s ease; }
 #shape.wide { left: 0; width: var(--win); }
 #shape.pop { height: calc(var(--bar) + 54px); }
 #shape.open { height: calc(var(--bar) + var(--list, 0px)); }
-#counts { position: absolute; top: 0; height: var(--bar); left: 0; width: ${bar.width}px; transition: left .18s ease; display: flex; align-items: center; justify-content: space-between; padding: 0 ${notch ? 0 : 14}px; }
-#shape.wide #counts { left: ${bar.x}px; }
+#counts { position: absolute; top: 0; height: var(--bar); left: 0; width: var(--bw); direction: ltr; transition: left .18s ease; display: flex; align-items: center; justify-content: space-between; padding: 0 ${notch ? 0 : 14}px; }
+#shape.wide #counts { left: var(--bx); }
 .count { display: flex; align-items: center; justify-content: center; gap: 5px; ${notch ? `width: ${wing}px;` : ""} font-weight: 600; font-variant-numeric: tabular-nums; }
 .count i { width: 6px; height: 6px; border-radius: 50%; background: #9aa0a6; }
 #waiting i { background: #ff9f0a; }
 #working i { background: #30d158; }
 #drop { position: absolute; top: var(--bar); left: 0; width: var(--win); padding: 4px 10px 10px; }
 #drop h3 { font-size: 11px; font-weight: 600; color: #9aa0a6; margin: 8px 0 2px; }
-.row { display: flex; align-items: baseline; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: default; }
-.row:hover { background: #1c1c1e; }
+.row { outline: none; display: flex; align-items: baseline; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: default; }
+.row:hover, .row:focus-visible { background: #1c1c1e; }
+.row:focus-visible { box-shadow: inset 0 0 0 1.5px #0a84ff; }
 .row b { font-weight: 600; flex: none; }
 .row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d0d0d0; min-width: 0; }
 .row em { margin-inline-start: auto; font-style: normal; color: #9aa0a6; flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -92,7 +103,7 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
 #pop .b { color: #d0d0d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #pop .m { color: #9aa0a6; font-size: 11px; }
 #line { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 2px; background: #3a3a3c; border-radius: 1px; overflow: hidden; display: none; }
-#line u { display: block; height: 100%; background: #ff9f0a; transform-origin: left; animation: down ${POP_MS}ms linear forwards; }
+#line u { display: block; height: 100%; background: #ff9f0a; transform-origin: left; animation: down ${popMs}ms linear forwards; }
 #shape.rtl #line u { transform-origin: right; }
 #shape.hold #line u { animation-play-state: paused; }
 @keyframes down { from { transform: scaleX(1); } to { transform: scaleX(0); } }
@@ -104,28 +115,66 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
 <script>
 (function () {
   var shape = document.getElementById("shape"), view = null, shownPop = "", rest = 0, popTimer = 0, inside = false, opened = false;
+  var remaining = ${popMs}, startedAt = 0, running = false;
+  var RT = ${platform === "win32" ? 14 : 0}, RB = ${platform === "win32" ? 14 : 12};
   function signal(kind, payload) { console.info("glance:" + kind + (payload === undefined ? "" : ":" + payload)); }
   function text(el, s) { el.textContent = s; }
+  function css(name) { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)); }
   function row(into, key, title, extra, action, id) {
     var r = document.createElement("div"); r.className = "row"; r.setAttribute("data-row", "");
+    r.setAttribute("role", "button"); r.tabIndex = 0;
     var b = document.createElement("b"); text(b, key); r.appendChild(b);
     var s = document.createElement("span"); text(s, title); r.appendChild(s);
     if (extra) { var e = document.createElement("em"); text(e, extra); r.appendChild(e); }
     r.addEventListener("click", function () { signal(action, id); });
+    // The list is one set of buttons the keys reach: Enter or Space acts, the arrows walk the rows.
+    r.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); signal(action, id); return; }
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      var rows = Array.prototype.slice.call(document.querySelectorAll("#list .row")), at = rows.indexOf(r);
+      var next = rows[at + (event.key === "ArrowDown" ? 1 : -1)];
+      if (next) { event.preventDefault(); next.focus(); }
+    });
     into.appendChild(r);
-  }
-  function report() {
-    // The shape asked for, never the one measured mid-move: a shape that is still shrinking must not leave the window catching clicks outside the drawn one.
-    var barH = parseFloat(getComputedStyle(shape).getPropertyValue("--bar"));
-    var wide = shape.classList.contains("wide");
-    var h = shape.classList.contains("open") ? barH + (view ? listHeight() : 0) : shape.classList.contains("pop") ? barH + 54 : barH;
-    var w = wide ? document.documentElement.clientWidth : ${bar.width};
-    var x = wide ? 0 : ${bar.x};
-    signal("shape", JSON.stringify([{ x: Math.round(x), y: 0, width: Math.round(w), height: Math.round(h) }]));
   }
   function listHeight() {
     var n = view.cards.length + view.tasks.length, heads = (view.cards.length ? 1 : 0) + (view.tasks.length ? 1 : 0);
     return Math.min(300 - 4, 14 + n * 26 + heads * 24);
+  }
+  // Rows of the drawn shape, a pixel each where a corner rounds: the window takes clicks nowhere else.
+  function inset(r, k) { var dy = r - (k + 0.5); return Math.ceil(r - Math.sqrt(Math.max(0, r * r - dy * dy))); }
+  function rounded(x, w, h) {
+    var out = [], rt = Math.min(RT, Math.floor(h / 2), Math.floor(w / 2)), rb = Math.min(RB, Math.floor(h / 2), Math.floor(w / 2));
+    function add(rx, ry, rw, rh) { if (rw > 0 && rh > 0) out.push({ x: Math.round(rx), y: ry, width: Math.round(rw), height: rh }); }
+    for (var k = 0; k < rt; k++) { var i = inset(rt, k); add(x + i, k, w - 2 * i, 1); }
+    add(x, rt, w, h - rt - rb);
+    for (var t = 0; t < rb; t++) { var i2 = inset(rb, rb - 1 - t); add(x + i2, h - rb + t, w - 2 * i2, 1); }
+    return out;
+  }
+  function target() {
+    var barH = css("--bar"), wide = shape.classList.contains("wide");
+    var h = shape.classList.contains("open") ? barH + (view ? listHeight() : 0) : shape.classList.contains("pop") ? barH + 54 : barH;
+    return { x: wide ? 0 : css("--bx"), width: wide ? document.documentElement.clientWidth : css("--bw"), height: h };
+  }
+  function report() {
+    // Only what is drawn takes clicks: the smaller of the shape asked for and the one on screen, so a growing shape takes none of its room before it is drawn, and a shrinking one lets go at once.
+    var t = target(), d = shape.getBoundingClientRect();
+    var left = Math.max(t.x, d.left), right = Math.min(t.x + t.width, d.right), bottom = Math.min(t.height, d.bottom);
+    signal("shape", JSON.stringify(rounded(left, right - left, Math.round(bottom))));
+  }
+  shape.addEventListener("transitionend", report);
+  function stop() { if (running) remaining -= Date.now() - startedAt; running = false; clearTimeout(popTimer); }
+  // The pop's remaining time runs only while it is drawn and nothing holds it; a hover pauses it and the rest of the six seconds resumes.
+  function run() {
+    clearTimeout(popTimer); running = false;
+    if (!view || !view.pop || opened || view.held || inside) return;
+    var n = view.pop.n; startedAt = Date.now(); running = true;
+    popTimer = setTimeout(function () { running = false; signal("pop-done", n); }, Math.max(0, remaining));
+  }
+  function arm() {
+    remaining = ${popMs};
+    var u = document.querySelector("#line u"); u.style.animation = "none"; void u.offsetWidth; u.style.animation = "";
+    run();
   }
   function layout() {
     var open = opened || (view && view.held), pop = !open && view && view.pop;
@@ -143,20 +192,16 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
     report();
     // Told only once the pop's words are on screen: a pop the list is covering is not yet drawn, and the countdown starts when it is.
     var drawn = pop && view && view.pop ? view.pop.n : "";
-    if (drawn !== shownPop) { shownPop = drawn; if (drawn) { signal("pop-shown", drawn); arm(); } }
-  }
-  function arm() {
-    clearTimeout(popTimer);
-    if (!view || !view.pop || opened || view.held) return;
-    var u = document.querySelector("#line u"); u.style.animation = "none"; void u.offsetWidth; u.style.animation = "";
-    popTimer = setTimeout(function () { if (!inside) signal("pop-done"); }, ${POP_MS});
+    if (drawn !== shownPop) { shownPop = drawn; if (drawn) { signal("pop-shown", drawn); arm(); } else stop(); }
+    else if (open) stop();
   }
   window.glance = function (next) {
     view = next;
     document.documentElement.dir = next.rtl ? "rtl" : "ltr";
+    // The counts' row keeps its own left to right order, so the values swap once: the working count on the right in a right to left language.
     var a = next.rtl ? next.waiting : next.working, b = next.rtl ? next.working : next.waiting;
     var left = document.getElementById("left"), right = document.getElementById("right");
-    left.id = "left"; text(left.querySelector("span"), a); text(right.querySelector("span"), b);
+    text(left.querySelector("span"), a); text(right.querySelector("span"), b);
     var leftIsWorking = !next.rtl;
     left.setAttribute("aria-label", (leftIsWorking ? next.workingLabel : next.waitingLabel) + ": " + a);
     right.setAttribute("aria-label", (leftIsWorking ? next.waitingLabel : next.workingLabel) + ": " + b);
@@ -172,14 +217,22 @@ html, body { background: transparent; overflow: hidden; font: 12.5px/1.3 -apple-
     }
     layout();
   };
+  // The display changed size or moved: the bar's own place and size follow the window's, together.
+  window.place = function (g) {
+    var root = document.documentElement.style;
+    root.setProperty("--bx", g.x + "px"); root.setProperty("--bw", g.width + "px");
+    root.setProperty("--bar", g.height + "px"); root.setProperty("--win", g.window + "px");
+    layout();
+  };
   shape.addEventListener("mouseenter", function () {
-    inside = true; signal("enter"); layout();
+    stop(); inside = true; signal("enter"); layout();
     clearTimeout(rest);
-    rest = setTimeout(function () { if (inside) { opened = true; layout(); } }, ${HOVER_MS});
+    // A pop on show is held by the pointer, not replaced by the list: the list comes once the pop is gone.
+    rest = setTimeout(function () { if (inside && !(view && view.pop)) { opened = true; layout(); } }, ${HOVER_MS});
   });
   shape.addEventListener("mouseleave", function () {
-    inside = false; clearTimeout(rest); var wasOpen = opened; opened = false; layout(); signal("leave");
-    if (view && view.pop && !wasOpen) { clearTimeout(popTimer); popTimer = setTimeout(function () { signal("pop-done"); }, 1500); }
+    inside = false; clearTimeout(rest); opened = false; layout(); signal("leave");
+    run();
   });
 })();
 </script></body></html>`;

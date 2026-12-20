@@ -6,6 +6,7 @@ import {
   type StoodInNotification,
 } from "../../src/main/host/notificationCenterStandIn";
 import { CARD_OVERLAY_ATTRIBUTE } from "../../src/shared/cardOverlay";
+import { OWN_FIRST_MATE } from "../../src/shared/firstMates";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { say } from "./claudeSeat";
@@ -13,6 +14,7 @@ import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
 import { heroShotShowing } from "./pictures";
 import { shownCard } from "./stack";
+import { MAC_ONLY_TAG } from "./tags";
 import { pressWindowKey, untilWindowCommands } from "./windowKeys";
 
 /**
@@ -23,6 +25,12 @@ import { pressWindowKey, untilWindowCommands } from "./windowKeys";
  * to open on that card. The app's own window is hidden, as every journey's is, so
  * nothing of the app is in front and the glance shows.
  */
+
+/** The glance is a Mac and Windows feature: on Linux it is absent, and its portable parts are the page and state tests. */
+const NO_GLANCE =
+  "the glance is for a Mac and a Windows PC; its page and state are tested without a desktop";
+/** Words typed into a card's reply field and not sent, which a switch of first mate must not lose. */
+const DRAFT = "check the harbour lights";
 
 const CHART = "Chart the harbour";
 const PAINT = "Paint the boathouse";
@@ -113,7 +121,10 @@ function posted(app: ElectronApplication) {
   );
 }
 
-test("the glance is off until its switch in General is turned on, then shows the counts and a list on a rest", async () => {
+test("the glance is off until its switch in General is turned on, then shows the counts and a list on a rest", {
+  tag: MAC_ONLY_TAG,
+}, async () => {
+  test.skip(process.platform !== "darwin", NO_GLANCE);
   test.setTimeout(240_000);
   const home = scratchDir("glance-home-");
   seedCard(home, CHART, "card-chart-the-harbour");
@@ -165,7 +176,10 @@ test("the glance is off until its switch in General is turned on, then shows the
   }
 });
 
-test("a new card's words show as the glance's pop, no system notification is posted, and a click asks the card overlay to open", async () => {
+test("a new card's words show as the glance's pop, no system notification is posted, and a click asks the card overlay to open", {
+  tag: MAC_ONLY_TAG,
+}, async () => {
+  test.skip(process.platform !== "darwin", NO_GLANCE);
   test.setTimeout(240_000);
   const launched = await launchApp({
     withMockProvider: true,
@@ -229,7 +243,10 @@ test("a new card's words show as the glance's pop, no system notification is pos
   }
 });
 
-test("a click on a pop opens its own card from the other first mate, and a click on a row shows another card in the overlay already up", async () => {
+test("a click on a pop opens its own card from the other first mate, a row shows another card in the overlay already up, and unsent words survive a switch", {
+  tag: MAC_ONLY_TAG,
+}, async () => {
+  test.skip(process.platform !== "darwin", NO_GLANCE);
   test.setTimeout(360_000);
   const homePro = scratchDir("glance-pro-");
   seedCard(homePro, CHART, "card-chart-the-harbour");
@@ -263,12 +280,14 @@ test("a click on a pop opens its own card from the other first mate, and a click
     await mini.page.evaluate(() => window.infinitary.glance.set({ on: true }));
     const glance = await glancePage(mini.app);
 
+    let held: Page | undefined;
     await test.step("a pop from the other first mate opens that first mate's own card, not the one this window shows", async () => {
       // The window shows its own first mate and its own card; the other one answers with a note.
       await say(pro.page, `${ANSWER_PROMPT_MARKER} is the harbour charted?`);
       await expect(glance.locator("#pop")).toBeVisible({ timeout: 60_000 });
       await glance.locator("#pop").click();
       const overlay = await overlayPage(mini.app);
+      held = overlay;
       await expect(
         overlay.getByRole("region", { name: MOCK_ANSWER_TITLE, exact: true }),
       ).toBeVisible({ timeout: 60_000 });
@@ -277,13 +296,49 @@ test("a click on a pop opens its own card from the other first mate, and a click
       await expect(mini.page.locator("[data-first-mate-own]")).toHaveCount(0, { timeout: 30_000 });
     });
 
-    await test.step("a row clicked while the overlay is up shows that card there instead of closing it", async () => {
+    await test.step("a row clicked while the overlay is up replaces the card in that same panel, with no close", async () => {
+      const overlay = held;
+      if (!overlay) throw new Error("The pop opened no overlay");
       await glance.locator("#shape").dispatchEvent("mouseenter");
       await glance.locator("#list [data-row]", { hasText: CHART }).click({ timeout: 60_000 });
-      const overlay = await overlayPage(mini.app);
+      // The page that was already up now shows the other card, and it never closed.
       await expect(overlay.getByRole("region", { name: CHART, exact: true })).toBeVisible({
         timeout: 30_000,
       });
+      await expect(
+        overlay.getByRole("region", { name: MOCK_ANSWER_TITLE, exact: true }),
+      ).toHaveCount(0);
+      expect(overlay.isClosed()).toBe(false);
+      expect(await overlayPage(mini.app)).toBe(overlay);
+    });
+
+    await test.step("words typed in the overlay's reply field and not sent survive a switch of first mate from the window", async () => {
+      const overlay = held;
+      if (!overlay) throw new Error("The pop opened no overlay");
+      const proId = (await mini.page.evaluate(() => window.infinitary.devices.firstMates())).shown;
+      const field = overlay.locator("[data-card-reply] textarea").first();
+      await field.click();
+      await field.pressSequentially(DRAFT);
+      // The window switches back to its own first mate at once: the overlay settles its words first, which starts the app's pages over.
+      await mini.page.evaluate(
+        (own) => window.infinitary.devices.showFirstMate(own),
+        OWN_FIRST_MATE,
+      );
+      await expect(mini.page.locator("[data-first-mate-own]")).toBeVisible({ timeout: 30_000 });
+      // The other first mate still holds them: showing it again reads its card's draft with the words.
+      await mini.page.evaluate((id) => void window.infinitary.devices.showFirstMate(id), proId);
+      await expect(mini.page.locator("[data-first-mate-own]")).toHaveCount(0, { timeout: 30_000 });
+      await expect
+        .poll(
+          async () =>
+            (
+              (await mini.page
+                .evaluate(() => window.infinitary.cards.drafts?.())
+                .catch(() => [])) ?? []
+            ).map((draft) => draft.words),
+          { timeout: 30_000 },
+        )
+        .toContain(DRAFT);
     });
   } finally {
     await mini.close();

@@ -20,7 +20,7 @@ Linux and the phone apps are unchanged: the phone's widget already shows the sam
 
 Two counts, shown whenever either is above zero: crew working (`glanceOf`'s `working`, the tasks with an ember mark now) and cards waiting on you (its `open`, the open stack without minimized or ended cards).
 They read the same record the phone's widget is told, so a window that views another computer's first mate shows that first mate's counts the same way.
-A right-to-left language swaps the two counts.
+A right-to-left language swaps the two counts once: the counts' row keeps its left to right order, and the script puts the working count on the right.
 The counts never move or hide while the shape is out.
 
 ## One shape
@@ -32,15 +32,23 @@ Rest, open and pop are one black shape that grows and shrinks, and the list and 
   It closes when the pointer leaves.
 - **A pop for each new card.**
   It fires on the moments the app already notifies about, with the same words, and takes the place of the system notification on that computer: one line under the counts, about 288 points wide, what the card asks and its title, with a thin countdown line that lasts 6 seconds while the waiting count goes up in place.
-  It shows only with no Infinitary window in front and the Notifications switch on, on the display under the pointer, and it is held while the pointer rests on it.
+  It shows only with no Infinitary window in front and the Notifications switch on, on the display under the pointer.
+  A pointer on it pauses its time and the rest of the 6 seconds runs when the pointer leaves; resting there never swaps the pop for the list, and it stays clickable.
+  The page names the pop whose time ended (`glance:pop-done:<n>`), so a word for a pop that has gone never retires the one after it.
   Pops that arrive meanwhile wait, and the pop says how many (`PopQueue`).
   It is silent.
   A notification the glance took but never drew is never lost: when the page cannot load, refuses the drawing, or the display hides the glance before the pop reached the screen, the pop's time ends before the page drew it, the app quits, the system notification posts after all (`Pop.lost`); the page says a pop was drawn only when its words are on screen (`glance:pop-shown`), so a pop the open list or the overlay covers is still owed.
 - **Clicks.**
-  A pop or a card row opens the card overlay on that card, whether or not the overlay's key is on (`noteNoticedCard` and `noteAskedCard`, then `CardOverlayController.summonOn`), and shows it even when it only informs.
-  With the overlay already up, the click shows that card there (`inf:overlay:target`), where the overlay's own key would close it, and a panel that is only leaving settles its unsent words first and opens again on the card; a pop's click names the pop by its own number (`glance:pop:<n>`), so a row of the same card is only a row and never spends the pop; where the desktop has no overlay it opens the window on that card.
-  A pop does what its notification's click does first (`opening`), which shows the first mate the notification is from when the window shows another (a panel already up first settles its unsent words, `leaveAndWait`, since showing another first mate starts the app's pages over); a row belongs to the first mate the window shows and opens as it is.
+  A pop or a card row opens the card overlay on that card, whether or not the overlay's key is on (`noteNoticedCard`, then `CardOverlayController.summonOn`), and shows it even when it only informs.
+  The card belongs to the panel that receives it: a panel being opened reads it as its page starts (`inf:overlay:start`, `requestedFor`), one up or opening is told (`inf:overlay:target`), where the overlay's own key would close it, and a later click retargets the same panel; a panel that is only leaving settles its unsent words first and opens again on the latest card asked.
+  A pop's click names the pop by its own number (`glance:pop:<n>`), so a row of the same card is only a row and never spends the pop.
+  Where the desktop has no overlay, the click does what a notification's click does: the window opens on that card, and a window that was not restarted is told (`inf:cards:notified`).
+  A pop does what its notification's click does first (`opening`), which shows the first mate the notification is from when the window shows another.
+  A switch of first mate starts the app's pages over, so it waits at that moment for a panel that is up to settle its unsent words (`ShellOptions.beforeSwitch`, `CardOverlayController.leaveAndWait`), and a click on the first mate already shown never waits; the card asked meanwhile opens once the switch is done.
+  A row belongs to the first mate the window shows and opens as it is.
+  The rows are buttons a key presses (Enter or Space), and the arrows move between them; the glance's window never takes the focus, so the keyboard reaches a card through the overlay's own key, which a focused overlay does not hide the glance for (`personWindows`).
   A working row opens the window on that task (`inf:tasks:show`).
+  Only what is drawn takes clicks: the page reports the smaller of the shape asked for and the shape on screen, with the bar's rounded corners left out, and again when its move ends.
 
 ## Placement
 
@@ -54,12 +62,12 @@ On a Mac it is a `panel` window at screen-saver level able to sit over the menu 
 
 It is hidden when both counts are zero, an Infinitary window is in front, the display shows a full-screen app or hides its menu bar, or the screen is locked; the system notification posts as it always did in those cases.
 On a Mac a display with no menu bar strip in its work area counts as covered (`macMenuBarHidden`); on Windows a display is covered when the window in front has no title bar, is not Windows' own desktop, and fills that display's rectangle (`fullScreenWindow`, `coversDisplay`), so a borderless and an exclusive full-screen program both count and only the display they fill loses its glance.
-Windows tells nothing when a program starts or ends full screen, so while the glance has anything to say there (either count above zero), it checks every half second (`WATCH_MS`), hides the covered display, and brings it back when the program ends; a tick redraws only a display whose being hidden changed, never one that stays as it is, and only the window in front is read, so a program that fills a display while another window has the focus is not seen; with both counts at zero no timer runs.
+Windows tells nothing when a program starts or ends full screen, so while the glance has anything to say there (either count above zero), it checks every half second (`WATCH_MS`), hides the covered display, and brings it back when the program ends; a tick redraws only a display whose being hidden changed, never one that stays as it is, and only the window in front is read, once for all displays and not at all while a lock, a window in front or a full-screen app already hides the glance, so a program that fills a display while another window has the focus is not seen (a known limit); with both counts at zero no timer runs.
 The captain chose to keep this check, which departs from the plan's "no timer or poll while idle" only while the glance has something to say.
 
 ## Care
 
-No timer or poll runs while idle, and the one Windows watch runs only while the glance has something to say: the glance redraws on a board or card change (`GlanceHost.refresh`, called from the broadcast), a display change, a focus change, a lock or unlock, a language change, a pop and the switch.
+No timer or poll runs while idle, and the one Windows watch runs only while the glance has something to say: the glance redraws on a board or card change (`GlanceHost.refresh`, called from the broadcast; a read begun for another first mate than the one shown, or whose board and cards came from two, is dropped and read again), a display change (which moves the window and the bar drawn in it together), a focus change, a lock or unlock, a language change, a pop and the switch.
 The pop's countdown is a CSS animation, and the only timeouts are the pointer's rest and the pop's end.
 Reduce Motion makes every move a cut: the shape does not animate and the countdown does not run.
 The page speaks to the main process by one console line each (`glance:enter`, `glance:card:<id>`), which arrive whole and in order.
@@ -68,7 +76,8 @@ The window keeps no preload, never hears an app push, and is left out of `appWin
 
 ## Checks
 
-- Unit: `src/main/notch/glance.test.ts` (a pop never drawn posts its notification, a pop's click names the own first mate, the Windows watch redrawing only a changed display, the shape, a hidden Mac window passes clicks), `src/main/cardOverlay.test.ts` (a click shows its card in a panel already up) and `src/main/notifiedCard.test.ts`, `src/main/notch/view.test.ts`, `src/main/notch/placement.test.ts` (notch, no notch, several displays, Windows, covered display) and `src/main/notch/state.test.ts` (which state shows, the pop queue).
-- Page: `tests/browser/glance-page.test.ts` (counts, the 0.3 s rest, rows and their clicks, the pop, right to left, the shape the Windows window is given).
-- Journey: `tests/e2e/glance.spec.ts` (the switch, the counts, the list, a new card's pop in place of the notification, a click opening the overlay on its own card from two first mates, and a second click showing another card in the panel already up).
-- Windows: `tests/windows/glance-windows.spec.ts` on the exact build `INFINITARY_INSTALLED_APP` names, never an installed copy found by its uninstall entry; it records that executable's digest, uses a real pointer and click on the bar and a row, and covers the primary display only.
+- Unit: `src/main/notch/glance.test.ts` (a pop never drawn posts its notification, a stale pop-done retires nothing, a pop's click names the own first mate, the Windows watch redrawing only a changed display and reading the front window once or not at all, a display resize moving the window and the bar together, the shape, a hidden Mac window passes clicks), `src/main/cardOverlay.test.ts` (a click goes to the panel that opens or is up, never closes it, and waits behind a switch of first mate), `src/main/notch/host.test.ts` (a read for another first mate, or from two, is dropped), `src/main/shell.firstMates.test.ts` (the wait sits at the switch itself), `src/main/notch/view.test.ts`, `src/main/notch/placement.test.ts` (notch, no notch, several displays, Windows, covered display) and `src/main/notch/state.test.ts` (which state shows, the pop queue).
+- Page: `tests/browser/glance-page.test.ts` (counts, the 0.3 s rest, rows and their clicks and keys, the pop held and resumed under a pointer, right to left on its physical sides, the shape the Windows window is given, only where drawn and with rounded corners).
+- Journey: `tests/e2e/glance.spec.ts`, on a Mac (tagged `@mac-only` and skipped elsewhere: Windows has its own check below, and Linux has no glance): the switch, the counts, the list, a new card's pop in place of the notification, a click opening the overlay on its own card from two first mates, a second click replacing the card in the very panel already up, and unsent words surviving a switch of first mate.
+- Windows: `tests/windows/glance-windows.spec.ts` on the exact build `INFINITARY_INSTALLED_APP` names, never an installed copy found by its uninstall entry; it records that executable's digest, places the glance from its own display's rectangle and scale, hit-tests the bar's corners, the open list and the collapsed room above a window known to be underneath, clicks the measured row of a note that is not the overlay's default and reads which card shows, and hides and returns for a full-screen program in front; it covers the primary display only and the front window only.
+- Scenarios run by hand on a real desktop, which a unit run cannot stand in for: a notched Mac's placement and the arrow clearance beside the camera housing; Windows' placement, hit testing and full-screen hide and return; the notification fallback where the overlay is absent, and a click opening the card across first mates.

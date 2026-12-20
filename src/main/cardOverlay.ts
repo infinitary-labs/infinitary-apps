@@ -112,6 +112,10 @@ export class CardOverlayController {
   /** A click asked for a card while the panel was leaving: it opens again once it has gone. */
   private reopenOnFinish = false;
   private closers: (() => void)[] = [];
+  /** The card a click asked for, held for the panel it opened or told. */
+  private requested: string | null = null;
+  /** The card asked while the panel was leaving, which the panel opens on once gone. */
+  private queuedCard: string | null = null;
   private problem: CardOverlayProblem | null = null;
   private current_: Phase = { kind: "closed" };
   private readonly listeners = new Set<(value: CardOverlay) => void>();
@@ -217,18 +221,33 @@ export class CardOverlayController {
   }
 
   /**
-   * A click on a pop or a glance row asked for `cardId`: opens the overlay on it, and with the
-   * overlay already up shows that card there, where the key would close it.
+   * A click on a pop or a glance row asked for `cardId`. The card belongs to the panel that receives
+   * it: a panel being opened reads it as it starts (`requestedFor`), one up or opening is told, and
+   * the overlay's own key, which would close an open panel, is never what this does. A panel that
+   * is only leaving settles its unsent words first and opens again on the latest card asked.
    */
   summonOn(cardId: string): void {
     const phase = this.phase;
-    if (phase.kind === "answering") phase.panel.retarget(cardId);
-    else if (phase.kind === "nothing" || phase.kind === "leaving") {
-      // Its words about no card, or its leaving, must not swallow the click, nor cut short the page
-      // settling its unsent words: the panel goes as usual and opens again on the card once it has.
+    if (phase.kind === "opening" || phase.kind === "answering") {
+      this.requested = cardId;
+      phase.panel.retarget(cardId);
+    } else if (phase.kind === "nothing" || phase.kind === "leaving") {
+      this.queuedCard = cardId;
       this.reopenOnFinish = true;
       if (phase.kind === "nothing") this.leave();
-    } else this.summon();
+    } else {
+      // Closed or warm: a card asked while a home switch waited for a panel to settle wins if it came later.
+      this.requested = this.queuedCard ?? cardId;
+      this.queuedCard = null;
+      this.summon();
+      // A press that opened nothing (over exclusive full screen) leaves no ask behind for a later key.
+      if (this.phase.kind === "closed" || this.phase.kind === "warm") this.requested = null;
+    }
+  }
+
+  /** The card a click asked for, for the panel whose page is starting; null for any other panel or none. */
+  requestedFor(panel: OverlayPanel): string | null {
+    return this.phase.kind !== "closed" && this.phase.panel === panel ? this.requested : null;
   }
 
   /**
@@ -342,6 +361,7 @@ export class CardOverlayController {
   /** The app is quitting: the key goes back to the system. */
   dispose(): void {
     this.reopenOnFinish = false;
+    this.queuedCard = null;
     this.finish();
     this.release();
   }
@@ -359,6 +379,7 @@ export class CardOverlayController {
 
   private release(): void {
     this.reopenOnFinish = false;
+    this.queuedCard = null;
     if (this.registered) this.deps.unregister(this.registered);
     this.registered = null;
     this.leave();
@@ -372,9 +393,9 @@ export class CardOverlayController {
     if (phase.kind === "leaving" || phase.kind === "nothing" || phase.kind === "warm")
       this.deps.cancel(phase.timer);
     this.phase = { kind: "closed" };
+    this.requested = null;
     phase.panel.destroy();
-    this.tellClosed();
-    if (again) this.summon();
+    this.afterClosed(again);
   }
 
   /** The panel closed on its own, such as its page ending. */
@@ -386,14 +407,26 @@ export class CardOverlayController {
     const again = this.reopenOnFinish;
     this.reopenOnFinish = false;
     this.phase = { kind: "closed" };
-    this.tellClosed();
-    if (again) this.summon();
+    this.requested = null;
+    this.afterClosed(again);
   }
 
-  private tellClosed(): void {
+  /**
+   * The panel is gone. Whoever waited for that, such as a switch of first mate that starts the app's
+   * pages over, goes first; a reopening a click queued then waits for it, and one owner of the
+   * order means no new panel stands in the page restart's way.
+   */
+  private afterClosed(reopen: boolean): void {
     const closers = this.closers;
     this.closers = [];
     for (const resolve of closers) resolve();
+    if (!reopen) return;
+    if (closers.length > 0) return;
+    const card = this.queuedCard;
+    this.queuedCard = null;
+    this.requested = card;
+    this.summon();
+    if (this.phase.kind === "closed") this.requested = null;
   }
 
   private tell(): void {

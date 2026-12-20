@@ -1,7 +1,7 @@
 import { onLanguageChange } from "@shared/i18n/current";
 import type { PhonePushGlance } from "@shared/phonePush";
 import { app, BrowserWindow, powerMonitor, screen } from "electron";
-import { appWindows, markNotchWindow } from "../windows";
+import { markNotchWindow, personWindows } from "../windows";
 import { fullScreenWindow } from "../windowsFront";
 import { cameraOn } from "./guides";
 import { glancePage, readSignal } from "./page";
@@ -119,7 +119,12 @@ export class NotchGlance {
     if (!this.on || !notice.cardId) return false;
     const point = screen.getCursorScreenPoint();
     const id = screen.getDisplayNearestPoint(point).id;
-    if (!this.placements.has(id) || !this.shows(id, true)) return false;
+    let took = false;
+    this.pass(() => {
+      if (!this.placements.has(id) || !this.shows(id, true)) return;
+      took = true;
+    });
+    if (!took) return false;
     const [firstLine = ""] = notice.body.split("\n");
     const pop: Pop = {
       seq: ++popCount,
@@ -184,20 +189,39 @@ export class NotchGlance {
   private shows(displayId: number, counted: boolean): boolean {
     const display = screen.getAllDisplays().find((each) => each.id === displayId);
     if (!display) return false;
-    return glanceShows({
+    const facts = {
       on: this.on,
       working: counted ? 1 : this.glance.working,
       waiting: counted ? 1 : this.glance.open,
-      appInFront: this.env.appInFront?.() ?? appWindows().some((win) => win.isFocused()),
-      displayCovered:
-        this.env.platform === "darwin" ? macMenuBarHidden(display) : this.covered(display),
+      // A window a person uses, not the card overlay's panel: the panel holds the glance open and never hides it.
+      appInFront: this.env.appInFront?.() ?? personWindows().some((win) => win.isFocused()),
       locked: this.locked,
-    });
+    };
+    // The native read waits until nothing else already hides the glance.
+    if (!glanceShows({ ...facts, displayCovered: false })) return false;
+    return !(this.env.platform === "darwin" ? macMenuBarHidden(display) : this.covered(display));
+  }
+
+  private front: { rect: ReturnType<typeof fullScreenWindow> } | undefined;
+  private passing = false;
+  /** One native read of the front window serves every display in a pass, however many it checks. */
+  private pass(run: () => void): void {
+    const outer = this.passing;
+    this.passing = true;
+    if (!outer) this.front = undefined;
+    try {
+      run();
+    } finally {
+      this.passing = outer;
+      if (!outer) this.front = undefined;
+    }
   }
 
   /** Whether a full-screen program fills this display, and so only this one. */
   private covered(display: Electron.Display): boolean {
-    const program = fullScreenWindow();
+    if (this.passing && !this.front) this.front = { rect: fullScreenWindow() };
+    const sample = this.passing && this.front ? this.front : { rect: fullScreenWindow() };
+    const program = sample.rect;
     if (!program) return false;
     const screenBounds = screen.dipToScreenRect(null, display.bounds);
     return coversDisplay(
@@ -223,7 +247,11 @@ export class NotchGlance {
       const next = this.placements.get(id);
       if (next && next.layout === panel.placement.layout) {
         panel.placement = next;
-        if (!panel.win.isDestroyed()) panel.win.setBounds(next.window);
+        // The window and the bar the page draws in it move together.
+        if (!panel.win.isDestroyed()) {
+          panel.win.setBounds(next.window);
+          if (panel.ready) this.sizeBar(panel);
+        }
       } else {
         this.drop(panel);
         if (!panel.win.isDestroyed()) panel.win.destroy();
@@ -238,21 +266,39 @@ export class NotchGlance {
    * glance that stays as it is is never redrawn, which would reset a hover or a pop's countdown.
    */
   private recheck(): void {
-    for (const id of this.placements.keys()) {
-      const panel = this.panels.get(id);
-      if (panel?.shown !== !this.hidden(id)) this.paint(id);
-    }
+    this.pass(() => {
+      for (const id of this.placements.keys()) {
+        const panel = this.panels.get(id);
+        if (panel?.shown !== !this.hidden(id)) this.paint(id);
+      }
+    });
   }
 
   private paintAll(): void {
-    for (const id of this.placements.keys()) this.paint(id);
-    for (const [id, panel] of this.panels) {
-      if (this.placements.has(id)) continue;
-      this.drop(panel);
-      if (!panel.win.isDestroyed()) panel.win.hide();
-      panel.shown = false;
-    }
+    this.pass(() => {
+      for (const id of this.placements.keys()) this.paint(id);
+      for (const [id, panel] of this.panels) {
+        if (this.placements.has(id)) continue;
+        this.drop(panel);
+        if (!panel.win.isDestroyed()) panel.win.hide();
+        panel.shown = false;
+      }
+    });
     this.watch();
+  }
+
+  /** Tells the loaded page where its bar sits and how big it is inside the window, as the display now has it. */
+  private sizeBar(panel: Panel): void {
+    const { bar, window } = panel.placement;
+    const geometry = {
+      x: bar.x - window.x,
+      width: bar.width,
+      height: bar.height,
+      window: window.width,
+    };
+    void panel.win.webContents
+      .executeJavaScript(`window.place(${JSON.stringify(geometry)})`)
+      .catch(() => undefined);
   }
 
   private panel(id: number): Panel {
@@ -302,6 +348,8 @@ export class NotchGlance {
       .then(
         () => {
           panel.ready = true;
+          // The display may have changed while the page loaded.
+          this.sizeBar(panel);
           this.paint(id);
         },
         () => {
@@ -355,9 +403,11 @@ export class NotchGlance {
       panel.win.setIgnoreMouseEvents(true, { forward: true });
     else if (signal.kind === "shape" && windows) panel.win.setShape(signal.rects);
     else if (signal.kind === "pop-done") {
-      // A pop that goes without the page ever having drawn it still owes its notification.
+      // The page names the pop whose time ended: one that has already gone, or a successor, is not retired by it.
       const done = panel.pops.current()?.pop;
+      if (!done || String(done.seq) !== signal.id) return;
       panel.pops.finish();
+      // A pop that goes without the page ever having drawn it still owes its notification.
       if (done && !done.seen) done.lost?.();
       this.paint(id);
     } else if (signal.kind === "pop-shown") {

@@ -270,6 +270,11 @@ export class Shell {
     return this.mode?.kind === "home" ? this.mode.core : null;
   }
 
+  /** The id of the first mate the window shows now, this computer's own included. */
+  shownHome(): string {
+    return this.shownView()?.id ?? OWN;
+  }
+
   /** The kept first mate the window shows, with its id, or null while it shows this computer's own. */
   private shownView(): { id: string; view: ViewBackend } | null {
     const mode = this.mode;
@@ -596,6 +601,7 @@ export class Shell {
         // Answer the window first; the switch starts it over.
         await new Promise<void>((resolve) => setImmediate(resolve));
         if (id !== OWN && this.remoteOff()) return;
+        await this.options.beforeSwitch?.();
         const before = mode.shown?.view ?? null;
         mode.shown = id === OWN ? null : { id, view: this.linkFor(id) };
         if (before) this.toBackground(before);

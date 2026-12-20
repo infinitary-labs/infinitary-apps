@@ -12,6 +12,9 @@ const h = vi.hoisted(() => {
     draws: "ok" as "ok" | "fail",
     program: null as { left: number; top: number; right: number; bottom: number } | null,
     cursor: { x: 100, y: 100 },
+    /** How many times the front window was read natively. */
+    reads: 0,
+    screenHandlers: new Map<string, Handler>(),
     appHandlers: new Map<string, Handler>(),
     powerHandlers: new Map<string, Handler>(),
   };
@@ -32,6 +35,7 @@ const h = vi.hoisted(() => {
     visible = false;
     ignoring: boolean | undefined;
     shape: unknown;
+    bounds: { x: number; y: number; width: number; height: number }[] = [];
     console: Handler | undefined;
     calls: string[] = [];
     webContents = {
@@ -48,7 +52,9 @@ const h = vi.hoisted(() => {
     setAlwaysOnTop() {}
     setVisibleOnAllWorkspaces() {}
     setHiddenInMissionControl() {}
-    setBounds() {}
+    setBounds(rect: { x: number; y: number; width: number; height: number }) {
+      this.bounds.push(rect);
+    }
     setShape(rects: unknown) {
       this.shape = rects;
     }
@@ -87,15 +93,24 @@ vi.mock("electron", () => ({
     on: (name: string, handler: () => void) => h.state.powerHandlers.set(name, handler),
   },
   screen: {
-    on: () => {},
+    on: (name: string, handler: () => void) => h.state.screenHandlers.set(name, handler),
     getAllDisplays: () => [h.display, h.second],
     dipToScreenRect: (_window: unknown, rect: unknown) => rect,
     getCursorScreenPoint: () => h.state.cursor,
     getDisplayNearestPoint: () => (h.state.cursor.x < 1920 ? h.display : h.second),
   },
 }));
-vi.mock("../windows", () => ({ appWindows: () => [], markNotchWindow: () => {} }));
-vi.mock("../windowsFront", () => ({ fullScreenWindow: () => h.state.program }));
+vi.mock("../windows", () => ({
+  appWindows: () => [],
+  personWindows: () => [],
+  markNotchWindow: () => {},
+}));
+vi.mock("../windowsFront", () => ({
+  fullScreenWindow: () => {
+    h.state.reads += 1;
+    return h.state.program;
+  },
+}));
 vi.mock("./guides", () => ({ cameraOn: async () => undefined }));
 vi.mock("@shared/i18n/current", () => ({ onLanguageChange: () => () => {} }));
 
@@ -212,7 +227,24 @@ describe("a notification the glance took but never drew posts after all", () => 
     const lost = vi.fn();
     glance.pop(NOTICE, lost);
     await flush();
-    first().console?.({ message: "glance:pop-done" });
+    first().console?.({ message: `glance:pop-done:${popNumber(first())}` });
+    expect(lost).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets a repeated pop-done for a pop that already went leave its successor on show", async () => {
+    const { glance } = await shown("win32");
+    const lost = vi.fn();
+    glance.pop(NOTICE, vi.fn());
+    glance.pop({ ...NOTICE, cardId: "card-9" }, lost);
+    await flush();
+    const old = popNumber(first());
+    drawn(first());
+    first().console?.({ message: `glance:pop-done:${old}` });
+    await flush();
+    // The successor is on show now and still owed; the word for the old one again retires nothing.
+    first().console?.({ message: `glance:pop-done:${old}` });
+    expect(lost).not.toHaveBeenCalled();
+    glance.dispose();
     expect(lost).toHaveBeenCalledTimes(1);
   });
 
@@ -231,7 +263,7 @@ describe("a notification the glance took but never drew posts after all", () => 
     glance.pop(NOTICE, lost);
     await flush();
     drawn(first());
-    first().console?.({ message: "glance:pop-done" });
+    first().console?.({ message: `glance:pop-done:${popNumber(first())}` });
     glance.dispose();
     expect(lost).not.toHaveBeenCalled();
   });
@@ -366,6 +398,31 @@ describe("on Windows the glance leaves only the display a program fills, at once
     made.glance.dispose();
   });
 
+  it("reads the front window once for a tick, however many displays there are", async () => {
+    const made = make("win32");
+    made.glance.setOn(true);
+    await flush();
+    made.glance.update(WORKING);
+    await flush();
+    h.state.reads = 0;
+    for (const run of clock.runs) run();
+    expect(h.state.reads).toBe(1);
+    made.glance.dispose();
+  });
+
+  it("reads no window at all while the screen is locked", async () => {
+    const made = make("win32");
+    made.glance.setOn(true);
+    await flush();
+    made.glance.update(WORKING);
+    await flush();
+    h.state.powerHandlers.get("lock-screen")?.();
+    h.state.reads = 0;
+    for (const run of clock.runs) run();
+    expect(h.state.reads).toBe(0);
+    made.glance.dispose();
+  });
+
   it("checks often enough to hide promptly", () => {
     expect(WATCH_MS).toBeLessThanOrEqual(500);
   });
@@ -396,5 +453,27 @@ describe("on Windows the glance leaves only the display a program fills, at once
     expect(first().ignoring).toBe(true);
     expect(first().visible).toBe(false);
     glance.dispose();
+  });
+});
+
+describe("a display that changes size keeps the window and the bar drawn in it together", () => {
+  it("tells the loaded page the new window and bar when the size changes under the same layout", async () => {
+    const { glance } = await shown("win32");
+    const calls = () =>
+      (first().webContents.executeJavaScript.mock.calls as unknown as [string][])
+        .map(([text]) => text)
+        .filter((text) => text.startsWith("window.place("));
+    const before = calls().length;
+    h.display.bounds = { ...h.display.bounds, width: 2560 };
+    h.state.screenHandlers.get("display-metrics-changed")?.();
+    await flush();
+    const told = calls();
+    expect(told.length).toBe(before + 1);
+    const geometry = JSON.parse(told[told.length - 1]?.slice("window.place(".length, -1) ?? "{}");
+    const moved = first().bounds[first().bounds.length - 1];
+    expect(geometry.window).toBe(moved?.width);
+    expect(geometry.window).toBeGreaterThan(0);
+    glance.dispose();
+    h.display.bounds = { ...h.display.bounds, width: 1920 };
   });
 });

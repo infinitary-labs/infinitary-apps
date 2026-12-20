@@ -28,7 +28,7 @@ const view: GlanceView = {
   held: false,
 };
 
-async function open(placementKind: "notch" | "win32") {
+async function open(placementKind: "notch" | "win32", popMs?: number) {
   const placement =
     placementKind === "notch"
       ? placeGlance([display], "darwin", { left: 764, right: 764, top: 38 }).get(1)
@@ -38,7 +38,7 @@ async function open(placementKind: "notch" | "win32") {
   frame.width = String(placement.window.width);
   frame.height = String(placement.window.height);
   const loaded = new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
-  frame.srcdoc = glancePage(placement, placementKind === "notch" ? "darwin" : "win32");
+  frame.srcdoc = glancePage(placement, placementKind === "notch" ? "darwin" : "win32", popMs);
   document.body.replaceChildren(frame);
   await loaded;
   const win = frame.contentWindow as Window & {
@@ -91,7 +91,7 @@ for (const kind of ["notch", "win32"] as const) {
 }
 
 test("a pop shows one line with its countdown, and a click on it names the pop, not a row of the card", async () => {
-  const { frame, win, doc, byId, lines, last } = await open("notch");
+  const { frame, win, byId, last } = await open("notch");
   try {
     win.glance({
       ...view,
@@ -117,7 +117,7 @@ test("a pop shows one line with its countdown, and a click on it names the pop, 
 });
 
 test("a right-to-left language swaps the two counts and the words follow", async () => {
-  const { frame, win, doc, byId, lines, last } = await open("notch");
+  const { frame, win, doc, byId } = await open("notch");
   try {
     win.glance({ ...view, rtl: true });
     expect(doc.documentElement.dir).toBe("rtl");
@@ -134,7 +134,8 @@ test("the page's title signals are read whole and unknown titles are left alone"
     kind: "shape",
     rects: [{ x: 0, y: 0, width: 288, height: 70 }],
   });
-  expect(readSignal("glance:pop-done")).toEqual({ kind: "pop-done" });
+  expect(readSignal("glance:pop-done:7")).toEqual({ kind: "pop-done", id: "7" });
+  expect(readSignal("glance:pop-done")).toBeUndefined();
   expect(readSignal("Infinitary")).toBeUndefined();
   expect(readSignal("glance:card")).toBeUndefined();
 });
@@ -142,25 +143,54 @@ test("the page's title signals are read whole and unknown titles are left alone"
 // The Windows window takes clicks only inside the shape the page last reported
 // (`setShape`), so the report must be the shape asked for, never one measured mid-move.
 for (const kind of ["notch", "win32"] as const) {
-  test(`the ${kind} page reports the resting bar the moment the list closes, and the open shape while it is out`, async () => {
+  test(`the ${kind} page takes clicks only where it is drawn: nothing of the open room before it grows, and the room is let go at once as it closes`, async () => {
     const { frame, win, byId, lines } = await open(kind);
     try {
-      const shapes = () =>
-        lines
+      /** The box around the rows of the last reported shape. */
+      const box = () => {
+        const rects = lines
           .map(readSignal)
-          .flatMap((signal) => (signal?.kind === "shape" ? [signal.rects[0]] : []));
+          .flatMap((signal) => (signal?.kind === "shape" ? [signal.rects] : []))
+          .at(-1);
+        const left = Math.min(...(rects ?? []).map((rect) => rect.x));
+        const right = Math.max(...(rects ?? []).map((rect) => rect.x + rect.width));
+        const bottom = Math.max(...(rects ?? []).map((rect) => rect.y + rect.height));
+        return { width: right - left, height: bottom };
+      };
       win.glance(view);
-      const rest = shapes().at(-1);
-      expect(rest?.height).toBeGreaterThan(0);
-      expect(rest?.width).toBeLessThanOrEqual(frame.clientWidth);
+      const rest = box();
+      expect(rest.height).toBeGreaterThan(0);
+      expect(rest.width).toBeLessThanOrEqual(frame.clientWidth);
       byId("shape").dispatchEvent(new MouseEvent("mouseenter"));
+      // The list is asked for, not yet drawn: the room it will take is not a target for a click yet.
+      expect(box()).toEqual(rest);
       await expect.poll(() => byId("list").checkVisibility()).toBe(true);
-      const opened = shapes().at(-1);
-      expect(opened?.width).toBe(frame.clientWidth);
-      expect(opened?.height).toBeGreaterThan(rest?.height ?? 0);
+      // Once the shape has grown, the report is the whole open shape.
+      await expect
+        .poll(() => box(), { timeout: 3000 })
+        .toEqual({
+          width: frame.clientWidth,
+          height: expect.toSatisfy((h: number) => h > rest.height),
+        });
       byId("shape").dispatchEvent(new MouseEvent("mouseleave"));
       // Straight after the close, with the drawing still shrinking.
-      expect(shapes().at(-1)).toEqual(rest);
+      expect(box()).toEqual(rest);
+    } finally {
+      frame.remove();
+    }
+  });
+
+  test(`the ${kind} page's rounded bar leaves its corners out of the clickable shape`, async () => {
+    const { frame, win, lines } = await open(kind);
+    try {
+      win.glance(view);
+      const rects = lines
+        .map(readSignal)
+        .flatMap((signal) => (signal?.kind === "shape" ? [signal.rects] : []))
+        .at(-1);
+      // A rounded bottom has narrower rows than the middle of the bar.
+      const widths = (rects ?? []).map((rect) => rect.width);
+      expect(Math.min(...widths)).toBeLessThan(Math.max(...widths));
     } finally {
       frame.remove();
     }
@@ -192,6 +222,78 @@ test("the page says it drew a pop only once the pop is on screen, not while the 
     expect(told()).toEqual(["7"]);
     win.glance({ ...view, pop: { ...pop, n: "8" } });
     expect(told()).toEqual(["7", "8"]);
+  } finally {
+    frame.remove();
+  }
+});
+
+const POP = { n: "7", id: "card-9", title: "Decision", body: "Pick a name", more: "" };
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Plan point 5: a pop stays six seconds; a pointer on it holds that time and the rest runs on leaving.
+test("a pop under the pointer keeps its place, stays clickable, and resumes the time it had left", async () => {
+  const { frame, win, byId, lines } = await open("notch", 2000);
+  try {
+    const done = () => lines.map(readSignal).filter((signal) => signal?.kind === "pop-done");
+    win.glance({ ...view, pop: POP });
+    await sleep(800);
+    byId("shape").dispatchEvent(new MouseEvent("mouseenter"));
+    // Past the list's rest time, the pointer's rest does not swap the pop for the list.
+    await sleep(500);
+    expect(byId("pop").checkVisibility()).toBe(true);
+    expect(byId("list").checkVisibility()).toBe(false);
+    byId("pop").click();
+    expect(lines.map(readSignal)).toContainEqual({ kind: "pop", id: "7" });
+    await sleep(900);
+    expect(done()).toEqual([]);
+    const left = Date.now();
+    byId("shape").dispatchEvent(new MouseEvent("mouseleave"));
+    await expect.poll(done, { timeout: 3000 }).toEqual([{ kind: "pop-done", id: "7" }]);
+    // About 1.2 s of the 2 s were left: neither the whole time again nor a shorter stand-in.
+    const waited = Date.now() - left;
+    expect(waited).toBeGreaterThan(900);
+    expect(waited).toBeLessThan(1800);
+  } finally {
+    frame.remove();
+  }
+});
+
+test("the counts keep their own left to right order in a right to left language: one swap, one each side", async () => {
+  const { frame, win, byId } = await open("notch");
+  try {
+    win.glance({ ...view, rtl: true });
+    const left = byId("left").getBoundingClientRect();
+    const right = byId("right").getBoundingClientRect();
+    expect(left.left).toBeLessThan(right.left);
+    // Working is 3 and waiting 2: working sits on the right.
+    expect(byId("left").textContent).toBe("2");
+    expect(byId("right").textContent).toBe("3");
+    win.glance({ ...view, rtl: false });
+    expect(byId("left").getBoundingClientRect().left).toBeLessThan(
+      byId("right").getBoundingClientRect().left,
+    );
+    expect(byId("left").textContent).toBe("3");
+  } finally {
+    frame.remove();
+  }
+});
+
+// Plan point 6, and every feature working from the keyboard: the rows are buttons a key presses.
+test("a row takes the keyboard: Enter on a card and Space on a task activate it, and the arrows move between rows", async () => {
+  const { frame, win, doc, byId, lines, last } = await open("notch");
+  try {
+    win.glance(view);
+    byId("shape").dispatchEvent(new MouseEvent("mouseenter"));
+    await expect.poll(() => byId("list").checkVisibility()).toBe(true);
+    const rows = [...doc.querySelectorAll<HTMLElement>("#list .row")];
+    expect(rows.map((row) => row.getAttribute("role"))).toEqual(["button", "button", "button"]);
+    rows[0]?.focus();
+    rows[0]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(doc.activeElement).toBe(rows[1]);
+    rows[0]?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(last()).toEqual({ kind: "card", id: "card-1" });
+    rows[2]?.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+    expect(lines.map(readSignal)).toContainEqual({ kind: "task", id: "task-1" });
   } finally {
     frame.remove();
   }

@@ -94,11 +94,18 @@ function programSignInStart(browser: Browser): string | undefined {
   for (const [at, address] of asked.entries()) {
     const back = returnHere(address);
     if (!back) continue;
-    // A later request to the program's return address itself, whatever its answer's
-    // query, finished its sign-in; another page of the program's server did not.
+    // A later request to the program's return address itself, its own query kept
+    // beside whatever the answer adds (RFC 6749 §3.1.2), finished its sign-in;
+    // another page of the program's server, or the same path asked otherwise, did not.
     const answered = asked.slice(at + 1).some((later) => {
       const reached = URL.parse(later);
-      return reached?.origin === back.origin && reached.pathname === back.pathname;
+      return (
+        reached?.origin === back.origin &&
+        reached.pathname === back.pathname &&
+        [...back.searchParams].every(([name, value]) =>
+          reached.searchParams.getAll(name).includes(value),
+        )
+      );
     });
     return answered ? undefined : redirected.from;
   }

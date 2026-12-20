@@ -240,10 +240,11 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   let lastNav = "";
   let loading = false;
   let lastStatus: number | undefined;
-  // The top-level addresses this page asked for since its last load began
-  // (`HostLoadOutcome.asked`): the browser's guard is shared by its pages,
-  // this target's own requests are this page's alone.
-  let asked: string[] = [];
+  // While a load runs, this page's top-level document requests, each with the
+  // navigation it belongs to: the load tells only its own navigation's
+  // (`HostLoadOutcome.asked`), since the page itself may start another meanwhile
+  // and the browser's guard is shared by its pages. Nothing is kept once it settles.
+  let asking: { url: string; loader: unknown }[] | undefined;
   // The last document request's method, and whether the page answers a sent form.
   let documentMethod = "GET";
   let formAnswer = false;
@@ -544,7 +545,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
         requestUrls.set(id, request.url);
         if (params.type === "Document" && params.frameId === targetId) {
           documents.add(id);
-          asked.push(request.url);
+          asking?.push({ url: request.url, loader: params.loaderId });
         }
       } else if (method === "Network.responseReceived") {
         const id = String(params.requestId);
@@ -720,31 +721,37 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     title: () => title,
     load: async (next) => {
       lastStatus = undefined;
-      asked = [];
-      const done = nextLoad();
-      let answer: { errorText?: string; loaderId?: string };
+      const heard: { url: string; loader: unknown }[] = [];
+      asking = heard;
       try {
-        answer = await send<{ errorText?: string; loaderId?: string }>("Page.navigate", {
-          url: next,
-        });
-      } catch (error) {
-        stopped();
-        return { ok: false, code: error instanceof Error ? error.message : String(error) };
-      }
-      if (answer.errorText) {
-        stopped();
+        const done = nextLoad();
+        let answer: { errorText?: string; loaderId?: string };
+        try {
+          answer = await send<{ errorText?: string; loaderId?: string }>("Page.navigate", {
+            url: next,
+          });
+        } catch (error) {
+          stopped();
+          return { ok: false, code: error instanceof Error ? error.message : String(error) };
+        }
+        if (answer.errorText) {
+          stopped();
+          const outcome = await done;
+          return outcome.ok ? { ok: false, code: loadCode(answer.errorText) } : outcome;
+        }
+        const own = answer.loaderId;
+        // A move within the document loads nothing.
+        if (!own) stopped();
         const outcome = await done;
-        return outcome.ok ? { ok: false, code: loadCode(answer.errorText) } : outcome;
+        if (!outcome.ok) return outcome;
+        return {
+          ok: true,
+          asked: own ? heard.filter((hop) => hop.loader === own).map((hop) => hop.url) : [],
+          ...(lastStatus === undefined ? {} : { status: lastStatus }),
+        };
+      } finally {
+        if (asking === heard) asking = undefined;
       }
-      // A move within the document loads nothing.
-      if (!answer.loaderId) stopped();
-      const outcome = await done;
-      if (!outcome.ok) return outcome;
-      return {
-        ok: true,
-        asked: [...asked],
-        ...(lastStatus === undefined ? {} : { status: lastStatus }),
-      };
     },
     history: async (direction) => {
       const { currentIndex, entries } = await send<{

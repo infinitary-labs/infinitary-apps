@@ -731,15 +731,18 @@ async function drivePage(
   await givePagePrompt(shared.sendTo);
 
   let lastStatus: number | undefined;
-  // The top-level addresses this page asked for since its last load began
-  // (`HostLoadOutcome.asked`): the browser's guard is shared by its pages,
-  // these events are this page's alone.
-  let asked: string[] = [];
+  // While a load runs, the top-level hops of navigations the browser started,
+  // as `loadURL` does, and not the page: the load tells only these
+  // (`HostLoadOutcome.asked`), since the page itself may start another meanwhile
+  // and the browser's guard is shared by its pages. Nothing is kept once it settles.
+  let asking: string[] | undefined;
   contents.on("did-start-navigation", (details) => {
-    if (details.isMainFrame && !details.isSameDocument) asked.push(details.url);
+    if (details.isMainFrame && !details.isSameDocument && !details.initiator) {
+      asking?.push(details.url);
+    }
   });
   contents.on("did-redirect-navigation", (details) => {
-    if (details.isMainFrame) asked.push(details.url);
+    if (details.isMainFrame && !details.initiator) asking?.push(details.url);
   });
   const watchAgain = (): void => {
     if (state.watcher) screencast(send, state);
@@ -788,16 +791,19 @@ async function drivePage(
     title: () => (contents.isDestroyed() ? "" : contents.getTitle()),
     load: async (url) => {
       lastStatus = undefined;
-      asked = [];
+      const heard: string[] = [];
+      asking = heard;
       try {
         await contents.loadURL(url);
         return {
           ok: true,
-          asked: [...asked],
+          asked: heard,
           ...(lastStatus === undefined ? {} : { status: lastStatus }),
         };
       } catch (error) {
         return { ok: false, code: codeOf(error) };
+      } finally {
+        if (asking === heard) asking = undefined;
       }
     },
     history: async (direction) => {

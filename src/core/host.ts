@@ -191,10 +191,11 @@ export type HostPanelCapture = {
  * How a load the host was asked for ended: the server's status when the
  * page came, the browser's own error code when it did not, or
  * `FORM_RESEND` when it would have sent a form again and so never started.
- * A page's `load` also tells the top-level addresses that page asked for
- * while it ran (`asked`): its own, then each redirect's, in order. A
- * browser's pages share one guard, which cannot tell them apart, so only
- * the page itself can say which requests were its own.
+ * A page's `load` also tells the top-level addresses its requested
+ * navigation asked for (`asked`): its own, then each redirect's, in order,
+ * and none of a move the page's own script started meanwhile. A browser's
+ * pages share one guard, which cannot tell them apart, so only the page
+ * itself can say which requests were its own.
  */
 export type HostLoadOutcome =
   | { ok: true; status?: number; asked?: readonly string[] }

@@ -1,5 +1,5 @@
 diff --git a/dist/api/bedrock-converse-stream.js b/dist/api/bedrock-converse-stream.js
-index 9834c67..fa749ec 100644
+index 9834c6797d1362f0d1fb36bfd1f7c78cc446f757..fa749ec3bd2633f21f0c687f6d31fbbea17df241 100644
 --- a/dist/api/bedrock-converse-stream.js
 +++ b/dist/api/bedrock-converse-stream.js
 @@ -51,9 +51,11 @@ export const stream = (model, context, options = {}) => {
@@ -172,8 +172,43 @@ index 9834c67..fa749ec 100644
      };
      if (!options?.reasoning) {
          return stream(model, context, { ...base, reasoning: undefined });
+diff --git a/dist/api/openai-codex-responses.js b/dist/api/openai-codex-responses.js
+index 0f4e1a03accdd250f79d1221e54e90b4dd18e995..7133ad5795015c666191f760fba191b5559a9725 100644
+--- a/dist/api/openai-codex-responses.js
++++ b/dist/api/openai-codex-responses.js
+@@ -128,14 +128,17 @@ function loadNodeZlib() {
+ // Returns the zstd-compressed body bytes, or null when compression is
+ // unavailable (browser/Vite builds). Callers fall back to sending the
+ // uncompressed JSON when this returns null.
+-function compressRequestBodyZstd(bodyJson) {
++async function compressRequestBodyZstd(bodyJson) {
+     const zlib = loadNodeZlib();
+-    if (!zlib || typeof zlib.zstdCompressSync !== "function") {
++    if (!zlib || typeof zlib.zstdCompress !== "function") {
+         return null;
+     }
+     try {
+-        const compressed = zlib.zstdCompressSync(bodyJson, {
+-            params: { [zlib.constants.ZSTD_c_compressionLevel]: REQUEST_COMPRESSION_ZSTD_LEVEL },
++        // The desktop runs this adapter on the thread that also serves window input.
++        const compressed = await new Promise((resolve, reject) => {
++            zlib.zstdCompress(bodyJson, {
++                params: { [zlib.constants.ZSTD_c_compressionLevel]: REQUEST_COMPRESSION_ZSTD_LEVEL },
++            }, (error, bytes) => error ? reject(error) : resolve(bytes));
+         });
+         // A copy owns a plain ArrayBuffer, which fetch accepts as a body under every lib.
+         return new Uint8Array(compressed);
+@@ -258,7 +261,7 @@ export const stream = (model, context, options) => {
+             // Compress the request body once for the SSE path. The Codex backend
+             // decodes Content-Encoding: zstd; the WebSocket transport above sends the
+             // uncompressed JSON frame, matching the official Codex client.
+-            const compressedBody = compressRequestBodyZstd(bodyJson);
++            const compressedBody = await compressRequestBodyZstd(bodyJson);
+             if (compressedBody) {
+                 sseHeaders.set("content-encoding", "zstd");
+             }
 diff --git a/dist/api/openai-completions-reasoning.d.ts b/dist/api/openai-completions-reasoning.d.ts
-index f3a8b0a..3bc1529 100644
+index f3a8b0a33c4847b3f5da51236eae1433a2e70078..3bc1529bb8535c41ca08f8d741ec11d9ef467458 100644
 --- a/dist/api/openai-completions-reasoning.d.ts
 +++ b/dist/api/openai-completions-reasoning.d.ts
 @@ -29,6 +29,8 @@ export type OpenAIReasoningDetail = OpenAIReasoningSummaryDetail | OpenAIEncrypt
@@ -214,7 +249,7 @@ index f3a8b0a..3bc1529 100644
  export declare function decodeThinkingSignature(signature: string | undefined): CompletionsThinkingSignature | undefined;
  /** Encodes replay data for `thinkingSignature`, in the format `decodeThinkingSignature` reads. */
 diff --git a/dist/api/openai-completions-reasoning.js b/dist/api/openai-completions-reasoning.js
-index 9892987..b946650 100644
+index 9892987cfbb88b6a7a94d3d13ee2bb372cee8d49..b94665033c205a7a7c8065e8dc645d824610a239 100644
 --- a/dist/api/openai-completions-reasoning.js
 +++ b/dist/api/openai-completions-reasoning.js
 @@ -26,6 +26,8 @@ export function encodeThinkingSignature(signature) {
@@ -285,7 +320,7 @@ index 9892987..b946650 100644
      try {
          return JSON.parse(text);
 diff --git a/dist/api/openai-completions.js b/dist/api/openai-completions.js
-index add2925..886e727 100644
+index add29251fd9bef7ff0b15d151328905548f24f40..886e72769bd346386e1fa71551a454f7082d3ec2 100644
 --- a/dist/api/openai-completions.js
 +++ b/dist/api/openai-completions.js
 @@ -15,7 +15,7 @@ import { getSystemMessageText, renderSystemMessageUpdate } from "../utils/text.j

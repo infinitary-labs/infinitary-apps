@@ -13,13 +13,12 @@ export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; case
     modules: ["scripts/evals/intakeReplayWake.ts"],
     cases: [
       "inc-02-wake-open-round",
-      "inc-12-wake-duplicate-review",
       "inc-13-wake-send-side-effect",
       "inc-27-wake-previous-round-line",
       "inc-28-wake-review-pileup",
       "inc-29-wake-waiting-drafts",
       "wave-wake-large-wave",
-      "high-wake-reproduce-priority",
+      "fence-wake-reader-lines",
     ],
   },
   list: {
@@ -36,6 +35,7 @@ export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; case
       "inc-01-proposer-already-shipped",
       "inc-03-proposer-use-send-task",
       "inc-05-proposer-reproduce-cause",
+      "inc-12-proposer-open-review",
       "inc-16-proposer-pr-closes-issues",
       "inc-18-proposer-every-bug",
       "inc-24-proposer-paged-waiting-tasks",
@@ -82,9 +82,7 @@ export const ALL_STEPS: readonly IntakeStep[] = ["wake", "list", "reader", "prop
 export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> = {
   "Outside intake": ALL_STEPS,
   "The rule": ALL_STEPS,
-  // The table of which side works by each section; no agent's turn reads it.
-  "Which side works by each section": [],
-  "The maintainer's directions": ["list"],
+  "For the first mate": ALL_STEPS,
   "A large wave": ["wake"],
   "The intake direction": ["send", "thankyou"],
   "Standing answers": ["proposer", "picks", "send"],

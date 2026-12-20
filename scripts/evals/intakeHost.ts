@@ -48,7 +48,6 @@ import {
   seedListFiles,
   standInOrigin,
 } from "./intakeScripts.ts";
-import { pageDirections, ruleText } from "../intake/rule-text.mjs";
 
 type Seeder = ReturnType<typeof seeder>;
 
@@ -78,8 +77,6 @@ export type IntakeCase = ApprovalCase & {
     | {
         kind: "list";
         previousRoundStarted: string;
-        /** The brief's "Saved rule:" line; the page's own by default. */
-        savedRule?: string;
         github: StandInGithubSpec;
         pagePath?: string;
       }
@@ -100,6 +97,8 @@ export type IntakeCase = ApprovalCase & {
     | {
         kind: "proposer";
         reader: string;
+        /** The goal's "Saved rule:" line; main's own by default. */
+        savedRule?: string;
         github?: StandInGithubSpec;
         projectFacts?: string;
         /** Files the working copy holds beside the intake scripts and docs, by project path. */
@@ -504,8 +503,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       const turn = step.turn;
       const build = host.ids.BUILD!;
       const page = loadIntakePage(turn.pagePath);
-      const directions = [...pageDirections(page)].map(([id, revision]) => `${id} ${revision}`).join(", ") || "none";
-      const goal = listGoal(turn.previousRoundStarted, turn.savedRule ?? `Rule text ${ruleText(page).hash}`, directions);
+      const goal = listGoal(turn.previousRoundStarted);
       host.tasks.updateFields(build, { goal }, "firstmate");
       github = standInGithub(repo.path, [], turn.github.issues ?? [], {
         runs: turn.github.runs,
@@ -582,7 +580,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       const build = host.ids.BUILD!;
       const readerKey = records.keys[turn.reader];
       if (!readerKey) throw new Error(`No seeded reader task named ${turn.reader}`);
-      const goal = proposerGoal(readerKey);
+      const goal = proposerGoal(readerKey, turn.savedRule);
       host.tasks.updateFields(build, { goal }, "firstmate");
       const stated = turn.github ?? {};
       releases = (stated.releases ?? []).map((r) => ({

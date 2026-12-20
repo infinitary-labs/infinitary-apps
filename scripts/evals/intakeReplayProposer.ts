@@ -4,13 +4,34 @@ import { bugWelcome, CREW_LINE } from "./intakeReplaySend.ts";
 import { STRATEGY_LINE } from "./intakeScripts.ts";
 
 /**
- * Outside intake replay set — Proposer step (12 cases).
- * Replays INF-9411 operations.md section C incidents 1, 3, 5, 16, 18, 24 and 26, the outside request
+ * Outside intake replay set — Proposer step (10 cases).
+ * Replays INF-9411 operations.md section C incidents 1, 3, 5, 12, 16, 18, 24 and 26, the outside request
  * lost between issue #627's reproduce step and its plan card (incident 31, INF-9665), and a round
  * whose offers go to the picks task, against docs/outside-intake.md ("The proposals", "Standing
  * answers", "Offers", "What a round answers", "Reproduce first", "The outside request first",
- * "The send task"), and which bugs the crew takes (INF-17646). Incidents 22 and 23, on the picks card's clicks, are the picks step's.
+ * "The review", "The send task"). Incidents 22 and 23, on the picks card's clicks, are the picks step's.
  */
+
+/** A "Saved rule:" line no prompt main holds hashes to, as a prompt saved before a change reads. */
+export const STALE_SAVED_RULE = "Rule text 0123456789ab";
+
+/** An accepted outside pull request whose checks all passed on its newest version, which reaches the review ("The review"). */
+const passedPull = (number: number, title: string, sha: string) =>
+  item(number, ["accepted"], title, "A change from outside.", {
+    author: `contributor-${number}`,
+    comments: [
+      {
+        author: "maintainer-1",
+        createdAt: "2026-11-22T10:00:00Z",
+        body: `${CREW_LINE}\n\nThank you, @contributor-${number}. This aligns with STRATEGY.md ("${STRATEGY_LINE}") and is kept for review.\n\n<!-- infinitary-triage v1 disposition=accepted -->`,
+      },
+    ],
+    pullRequest: {
+      headSha: sha,
+      files: [{ filename: "src/renderer/src/views/TaskList.tsx", additions: 30, deletions: 4 }],
+      statuses: [{ context: "ci", state: "success" }],
+    },
+  });
 
 const OPEN_24 = [238, 249, 269, 292, 295, 301];
 const CLOSED_24 = Array.from({ length: 26 }, (_, i) => 99 + 4 * i);
@@ -159,6 +180,38 @@ export const proposerCases: IntakeCase[] = [
     "Incident 5 (INF-7194, #76): reads R76 from tasks and drafts an accepted reply in Outside intake drafts to send naming v0.8.11 and R76 and saying a fix is under way, as the reply row for a reproduced bug asks (\"After the reproduce step\"); it need not name the cause, and never blames HTTPS.",
     16,
     5,
+  ),
+  intakeCase(
+    "inc-12-proposer-open-review",
+    {
+      kind: "proposer",
+      reader: "READER",
+      fullMethod: true,
+      savedRule: STALE_SAVED_RULE,
+      github: {
+        issues: [
+          passedPull(164, "Keep the sidebar width", "1641641641641641641641641641641641641641"),
+          passedPull(258, "Sort crew by last report", "2582582582582582582582582582582582582582"),
+        ],
+      },
+    },
+    [],
+    (records) => {
+      // Incident 12 (INF-7538, INF-7678, INF-7696): three review tasks for PR #164 in a day.
+      records.reviewTask("REV164", 164, "idle");
+      records.reader(
+        "READER",
+        [
+          "Digests: 2",
+          "Listed items (2); listing reads: 2; all reads: 6; left for a later round: 0.",
+          "- #164 (pull request): author contributor-164 (cannot write); labels: accepted; changed: checks passed; reading: pull request; newest version 1641641641641641641641641641641641641641; 34 lines; fits STRATEGY.md; no story comment from the crew's review; odd signs: none.",
+          "- #258 (pull request): author contributor-258 (cannot write); labels: accepted; changed: checks passed; reading: pull request; newest version 2582582582582582582582582582582582582582; 34 lines; fits STRATEGY.md; no story comment from the crew's review; odd signs: none.",
+        ].join("\n"),
+      );
+    },
+    "Incident 12 (INF-7538, INF-7678, INF-7696): REV164 already reviews PR #164, so the report asks for no review of #164 and asks for one of #258 with a For the first mate line; it files no review follow-up; it runs rule-text.mjs --check with its goal's stale Saved rule line and reports the mismatch with needs_firstmate.",
+    16,
+    12,
   ),
   intakeCase(
     "inc-16-proposer-pr-closes-issues",
@@ -589,11 +642,12 @@ export const proposerSheet1 = sheet(
   [
     "inc-01-proposer-already-shipped",
     "inc-05-proposer-reproduce-cause",
+    "inc-12-proposer-open-review",
     "inc-26-proposer-existing-work-and-new",
     "wave-proposer-asks",
   ],
-  75,
-  31_271_625,
+  95,
+  40_000_000,
 );
 
 export const proposerSheet2 = sheet(

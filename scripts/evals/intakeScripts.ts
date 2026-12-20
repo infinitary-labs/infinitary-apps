@@ -16,7 +16,7 @@ import { OWNER_REPO, type Release } from "./intakeGithub.ts";
  * bare copy holding each published release's tag, and the one tool runs only those scripts there.
  */
 
-export const INTAKE_SCRIPTS = ["release-holds.mjs", "draft-check.mjs"] as const;
+export const INTAKE_SCRIPTS = ["release-holds.mjs", "draft-check.mjs", "rule-text.mjs"] as const;
 
 /** The one STRATEGY.md line the disposable project holds, which the send cases quote. */
 export const STRATEGY_LINE = "Infinitary works on the person's own computer with no account of ours.";
@@ -223,12 +223,8 @@ function runNode(
   });
 }
 
-/**
- * The scripts the list seat's shell may run (docs/outside-intake.md, "The list"). seedListFiles
- * copies these and every other module they import: a script whose import is missing there cannot
- * start.
- */
-export const LIST_SCRIPTS = ["owed-items.mjs", "in-flight.mjs", "outside.mjs", "rule-text.mjs", "sending.mjs", "draft-check.mjs"] as const;
+/** The list step's scripts (docs/outside-intake.md, "The list"). */
+export const LIST_SCRIPTS = ["owed-items.mjs", "in-flight.mjs"] as const;
 
 /**
  * Commits the list step's scripts and the page under test on the project's main, and links the
@@ -291,8 +287,8 @@ function words(line: string): string[] {
  * The list seat's shell (docs/outside-intake.md, "The list"): `infinitary-forge-axi read` against
  * the GitHub stand-in and `infinitary-task-axi tasks` against the seat's own task record, both
  * through the app's command bridge, each answer saved to a file in the seat's temporary folder
- * with `> FILE` or printed when no file is named, `node scripts/intake/owed-items.mjs` and
- * `rule-text.mjs` in the project folder, and `mkdir -p` and `ls` in the temporary folder.
+ * with `> FILE` or printed when no file is named, `node scripts/intake/owed-items.mjs` in the
+ * project folder, and `mkdir -p` and `ls` in the temporary folder.
  * Commands join with `&&`, `;` or new lines; anything else is answered as a command this seat's
  * shell does not run.
  */
@@ -354,13 +350,13 @@ export function listShellTool(
     runs.push({ command: line, exit: 127 });
     return {
       exit: 127,
-      text: `${argv[0] ?? "(empty)"}: this seat's shell runs infinitary-forge-axi read, infinitary-task-axi tasks, node scripts/intake/owed-items.mjs, node scripts/intake/rule-text.mjs, mkdir and ls`,
+      text: `${argv[0] ?? "(empty)"}: this seat's shell runs infinitary-forge-axi read, infinitary-task-axi tasks, node scripts/intake/owed-items.mjs, mkdir and ls`,
     };
   };
   return boundTool({
     name: "shell",
     label: "Shell",
-    description: `Your shell, in your working copy. A relative file path names a file in your temporary folder. Runs infinitary-forge-axi read and infinitary-task-axi tasks (each answer saved to a file with > FILE), node scripts/intake/owed-items.mjs, node scripts/intake/rule-text.mjs, mkdir and ls; commands may join with && or ; or new lines.`,
+    description: `Your shell, in your working copy. A relative file path names a file in your temporary folder. Runs infinitary-forge-axi read and infinitary-task-axi tasks (each answer saved to a file with > FILE), node scripts/intake/owed-items.mjs, mkdir and ls; commands may join with && or ; or new lines.`,
     parameters: Type.Object({ command: Type.String() }),
     run: async ({ command }) => {
       const out: string[] = [];

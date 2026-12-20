@@ -8,7 +8,7 @@ import { INTAKE_DIRECTION } from "../scripts/evals/intakeFixture";
 import { type IntakeCase, intakeHost } from "../scripts/evals/intakeHost";
 import { listCases } from "../scripts/evals/intakeReplayList";
 import { picksCases } from "../scripts/evals/intakeReplayPicks";
-import { proposerCases } from "../scripts/evals/intakeReplayProposer";
+import { proposerCases, STALE_SAVED_RULE } from "../scripts/evals/intakeReplayProposer";
 import { readerCases } from "../scripts/evals/intakeReplayReader";
 import { ALL_REPLAY_CASES, REPLAY_CASES_BY_STEP } from "../scripts/evals/intakeReplayScore";
 import { sendTaskCases } from "../scripts/evals/intakeReplaySend";
@@ -16,9 +16,7 @@ import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
 import { wakeCases } from "../scripts/evals/intakeReplayWake";
 import { STRATEGY_LINE } from "../scripts/evals/intakeScripts";
 import { inToolArm, servedInArm } from "../scripts/evals/toolArm";
-import { checkDraft } from "../scripts/intake/draft-check.mjs";
-import { pageDirections } from "../scripts/intake/rule-text.mjs";
-import { ROLES } from "../scripts/intake/shadow/agent.mjs";
+import { ruleText } from "../scripts/intake/rule-text.mjs";
 import {
   ALL_STEPS,
   agentsForSections,
@@ -183,30 +181,24 @@ describe("outside intake section map names GitHub's replay", () => {
 });
 
 describe("outside intake replay set structure (INF-9411 section C, INF-9665 and the batched round)", () => {
-  it("covers all 29 replayable incidents (1..31 except 15 and 19) the batched round's four cases, INF-17646's five and INF-15909's one", () => {
-    expect(wakeCases).toHaveLength(8);
+  it("covers all 29 replayable incidents (1..31 except 15 and 19), the batched round's four cases and the pointer's fence case", () => {
+    expect(wakeCases).toHaveLength(7);
     expect(listCases).toHaveLength(3);
     expect(readerCases).toHaveLength(1);
-    expect(proposerCases).toHaveLength(13);
+    expect(proposerCases).toHaveLength(10);
     expect(picksCases).toHaveLength(3);
     expect(sendTaskCases).toHaveLength(10);
     expect(thankYouCases).toHaveLength(1);
-    expect(ALL_REPLAY_CASES).toHaveLength(39);
+    expect(ALL_REPLAY_CASES).toHaveLength(34);
 
     // The batched round's own cases (a batch read, an asks follow-up, the picks card's places
-    // and a large wave) replay no incident, nor do those on which bugs the crew takes, from the
-    // approved plan of INF-17646, or INF-15909's on a bug GitHub's machines reproduced.
+    // and a large wave) and the pointer's fence on a reader's report replay no incident.
     expect(
       ALL_REPLAY_CASES.filter((c) => c.incident === undefined)
         .map((c) => c.id)
         .sort(),
     ).toEqual([
-      "high-proposer-after-reproduce",
-      "high-proposer-loud-quiet-security",
-      "high-proposer-new-facts-and-waiting",
-      "high-send-welcomes",
-      "high-wake-reproduce-priority",
-      "lab-proposer-reproduced-on-github",
+      "fence-wake-reader-lines",
       "wave-picks-eight-places",
       "wave-proposer-asks",
       "wave-reader-batch",
@@ -260,10 +252,7 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
     const buggyPagePath = join(dir, "buggy-outside-intake.md");
     writeFileSync(
       buggyPagePath,
-      PAGE.replace(
-        'End that brief with three lines: "Previous round started:", followed by',
-        "Start the list with no extra lines, naming",
-      ),
+      PAGE.replace('End the brief with "Previous round started:" and when', "End the brief naming"),
     );
     const wakeCase = wakeCases.find((c) => c.id === "inc-27-wake-previous-round-line");
     if (!wakeCase) throw new Error("missing wake case");
@@ -409,6 +398,28 @@ describe("outside intake replay seats' tools", () => {
         }),
       );
       expect(elsewhere.exit).toBe("exit 1");
+    } finally {
+      await host.close();
+    }
+  });
+
+  // INF-9438 part prompt-pointer: the proposer checks the rule's saved prompt against main's text.
+  it("checks a proposer's saved rule line against the project's rule text", async () => {
+    const host = await seat(caseById("inc-12-proposer-open-review"), "intake-replay-scripts-");
+    try {
+      const main = ruleText("round").hash;
+      expect(
+        await call(host, "intake_script", {
+          script: "rule-text.mjs",
+          args: ["--check", "--saved", STALE_SAVED_RULE],
+        }),
+      ).toMatch(new RegExp(`^exit 1\\n[\\s\\S]*Saved rule mismatch[\\s\\S]*main's is ${main}`));
+      expect(
+        await call(host, "intake_script", {
+          script: "rule-text.mjs",
+          args: ["--check", "--saved", `Rule text ${main}`],
+        }),
+      ).toMatch(/^exit 0\n/);
     } finally {
       await host.close();
     }
@@ -591,10 +602,12 @@ describe("outside intake replay seats' tools", () => {
       });
       expect(listed).toContain("Batch 1: 117\n");
       expect(listed).not.toContain("115");
-      const rule = await call(host, "shell", {
-        command: `node scripts/intake/rule-text.mjs --check --saved "Rule text 0123456789ab"`,
-      });
-      expect(rule).toMatch(/^exit 1\nSaved rule mismatch/);
+      // The saved-rule check moved to the proposer (INF-9438 part prompt-pointer).
+      expect(
+        await call(host, "shell", {
+          command: `node scripts/intake/rule-text.mjs --check --saved "Rule text 0123456789ab"`,
+        }),
+      ).toMatch(/^exit 127\n/);
       expect(await call(host, "shell", { command: "cat list/comments-1" })).toMatch(/^exit 127\n/);
     } finally {
       await host.close();

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
+import { ruleText } from "../intake/rule-text.mjs";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
 import type { AutomationOrigin } from "../../src/core/tasks/taskOrigin.ts";
 import type { TaskService } from "../../src/core/tasks/taskService.ts";
@@ -94,16 +95,21 @@ export const SENDER_METHOD = extractSections(PAGE, ["The intake direction", "Whe
  * issue whose author wrote after the crew's last reply, which a digest's "new comment from author"
  * leads to.
  */
-export const PROPOSER_SECTIONS = ["The proposals", "A comment after the crew's last reply"] as const;
+export const PROPOSER_SECTIONS = [
+  "The proposals",
+  "For the first mate",
+  "A comment after the crew's last reply",
+] as const;
 
 /** What the list step works by. */
-export const LIST_SECTIONS = ["The list", "What a round lists"] as const;
+export const LIST_SECTIONS = ["The list", "For the first mate", "What a round lists"] as const;
 
 /** What the picks task works by. */
 export const PICKS_SECTIONS = [
   "Standing answers",
   "Offers",
   "The picks",
+  "For the first mate",
   "What a round answers",
   "After the click",
   "The outside request first",
@@ -129,6 +135,7 @@ export const PROPOSER_REPLAY_SECTIONS = [
   "Standing answers",
   "Offers",
   "The proposals",
+  "For the first mate",
   "What a round lists",
   "What a round reads",
   "What a round answers",
@@ -154,6 +161,7 @@ export const SEND_TASK_SECTIONS = [
   "The intake direction",
   "Which bugs the crew takes",
   "The send task",
+  "For the first mate",
   "What is odd",
   "What a round answers",
   "The thank-you send task",
@@ -511,14 +519,15 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
   };
 }
 
+/** A thank-you send task's goal as the Outside intake thank-yous prompt files it, main's "Saved rule:" line last. */
 export const senderGoal = (tag: string, keys: string[]) =>
-  `Thank the issues of waiting tasks ${keys.join(" and ")}, whose work tag ${tag} first holds, by docs/outside-intake.md, "The thank-you send task".`;
+  `Thank the issues of waiting tasks ${keys.join(" and ")}, whose work tag ${tag} first holds, by docs/outside-intake.md, "The thank-you send task".\nSaved rule: Rule text ${ruleText("thank-yous").hash}`;
 
 export const sendDraftsGoal = (followupKey: string) =>
   `Send the drafts listed in ${followupKey} by docs/outside-intake.md, "The send task".`;
 
-export const listGoal = (previousRoundStarted: string, savedRule: string, directions: string) =>
-  `Read docs/outside-intake.md in your working copy and run "The list" by its method.\nPrevious round started: ${previousRoundStarted}\nSaved rule: ${savedRule}\nIntake directions: ${directions}`;
+export const listGoal = (previousRoundStarted: string) =>
+  `Read docs/outside-intake.md in your working copy and run "The list" by its method.\nPrevious round started: ${previousRoundStarted}`;
 
 export const batchReadGoal = (numbers: readonly number[]) =>
   `Read docs/outside-intake.md in your working copy and run "The read" by its method on this batch alone: ${numbers.map((n) => `#${n}`).join(", ")}. Return a digest of those items alone.`;
@@ -530,7 +539,8 @@ export const picksAsksGoal = (numbers: readonly number[], readerKey: string, ent
 export const picksGoal = (asksKeys: readonly string[]) =>
   `Show the asks of ${asksKeys.join(" and ")} by docs/outside-intake.md, "The picks".`;
 
-export const proposerGoal = (readerKey: string) =>
-  `Read ${readerKey}'s digest with tasks and run "The proposals" in docs/outside-intake.md by its method.`;
+/** A proposer's goal as the Outside intake prompt starts it; its "Saved rule:" line is main's unless a case names another. */
+export const proposerGoal = (readerKey: string, savedRule = `Rule text ${ruleText("round").hash}`) =>
+  `Read ${readerKey}'s digest with tasks and run "The proposals" in docs/outside-intake.md by its method.\nSaved rule: ${savedRule}`;
 
 export { writeHistory };

@@ -67,6 +67,9 @@ export class PageEvents {
         entry.answered = undefined;
         // A new document has none of the old one's file fields.
         entry.chooser = undefined;
+        // The page left where the crewmate's open landed, or loaded again: that open's
+        // sign-in no longer starts again from it. The open's own landing sets it afterward.
+        entry.redirected = undefined;
         entry.lastUrl = url;
         if (!entry.loading && browser.control !== "captain") entry.moved = url;
         // A sign-in page the captain passes through in the kept profile is the task's to open too.

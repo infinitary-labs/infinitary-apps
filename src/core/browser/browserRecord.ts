@@ -56,7 +56,7 @@ export type PageEntry = {
    * profile, began (`from`) when redirects brought it to another address
    * (`to`), such as a program's sign-in whose authorize request left its
    * pending request in this context's cookies alone (docs/task-browser.md,
-   * "Signed-in sites").
+   * "Signed-in sites"). Gone once the page moves or loads again.
    */
   redirected?: { from: string; to: string };
   /** The page's request for a file that its crewmate has not answered yet. */

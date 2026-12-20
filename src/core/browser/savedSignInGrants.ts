@@ -18,6 +18,7 @@ import {
   siteOf,
 } from "./browserRecord";
 import { browserCommand } from "./commandWords";
+import { isLoopbackHost } from "./destinations";
 import {
   cookiesOfSite,
   namesPage,
@@ -52,25 +53,30 @@ function isWebAddress(url: string): boolean {
   return /^https?:\/\//i.test(url);
 }
 
-/** Two addresses of one page: the same origin and path, whatever their query or fragment. */
-function samePage(one: string, other: string): boolean {
-  const a = URL.parse(one);
-  const b = URL.parse(other);
-  return a !== null && b !== null && a.origin === b.origin && a.pathname === b.pathname;
+/** Whether an address is a web page on this computer, such as a program's own. */
+function onThisComputer(url: string | null): boolean {
+  const parsed = url ? URL.parse(url) : null;
+  return parsed !== null && isWebAddress(parsed.href) && isLoopbackHost(parsed.hostname);
 }
 
 /**
- * Where a sign-in on the browser's page starts again in the other profile
- * (docs/task-browser.md, "Signed-in sites"): where the crewmate's open began,
- * while the page is still where that open's redirects landed, since what they
- * set, such as the pending request of a sign-in that returns to a program on
- * this computer, stays in the context the page leaves; otherwise the page's
- * own address.
+ * Where a sign-in for a program on this computer, partway through on the
+ * browser's page, starts again in the kept profile (docs/task-browser.md,
+ * "Signed-in sites"): where the crewmate's own open of the page began, when
+ * that open began at a sign-in whose return address (`redirect_uri`) is on
+ * this computer, or at a program on this computer that sent it to another
+ * site. What its redirects set, such as the provider's pending request,
+ * stays in the context the page leaves. Nothing once the page has moved or
+ * loaded again (`PageEntry.redirected`), or for any other open, so an
+ * ordinary redirect reopens at the page's own address.
  */
-function signInStart(browser: Browser): string {
-  const address = addressOf(browser, browser.current);
+function programSignInStart(browser: Browser): string | undefined {
   const redirected = browser.current.redirected;
-  return redirected && samePage(redirected.to, address) ? redirected.from : address;
+  const from = redirected ? URL.parse(redirected.from) : null;
+  if (!redirected || !from) return undefined;
+  const returnsHere = onThisComputer(from.searchParams.get("redirect_uri"));
+  const sentAway = onThisComputer(from.href) && siteOf(redirected.to) !== siteOf(from.href);
+  return returnsHere || sentAway ? redirected.from : undefined;
 }
 
 /**
@@ -128,7 +134,8 @@ export class SavedSignInGrants {
    * The signed-in site a request card may offer, as the browser's fact
    * carries it while its crewmate holds it: the one kept for the page's site,
    * unless the browser may use it already - then the kept sign-in has ended
-   * and the captain signs in - or the captain's own click opened it.
+   * and the captain signs in - or the captain's own click opened it, or the
+   * page is partway through a program's sign-in it cannot finish (`finishes`).
    */
   offerOf(browser: Browser): { offer?: OfferedSignIn } {
     if (browser.captains) return {};
@@ -136,6 +143,7 @@ export class SavedSignInGrants {
     if (!isWebAddress(address)) return {};
     const record = this.find(browser, siteOf(address));
     if (!record || [...browser.saved.values()].includes(record.id)) return {};
+    if (!this.finishes(browser, record)) return {};
     return {
       offer: {
         site: record.site,
@@ -259,6 +267,21 @@ export class SavedSignInGrants {
   }
 
   /**
+   * Whether letting the browser use `record` lets it finish a sign-in for a
+   * program on this computer partway through on its page: a grant opens its
+   * start in the kept profile only on a site the task may use there, and any
+   * other start, such as the program's own launch address, only the
+   * captain's own sign-in reaches. True for every other page.
+   */
+  private finishes(browser: Browser, record: SignedInSite): boolean {
+    if (browser.kept) return true;
+    const start = programSignInStart(browser);
+    if (!start || this.allows(browser, start)) return true;
+    const site = siteOf(start);
+    return [record.site, ...(record.via ?? [])].some((allowed) => sameSignInSite(allowed, site));
+  }
+
+  /**
    * A kept page's own navigation, checked as it starts: one to a site the
    * browser may not use there is refused, and the browser opens it in an
    * empty context of its own once the command running ends.
@@ -362,11 +385,12 @@ export class SavedSignInGrants {
 
   /**
    * The captain took a browser whose crewmate asked for a sign-in: its
-   * page reopens in the kept profile, at the sign-in's start, so what the
-   * captain signs in to stays (docs/task-browser.md, "Signed-in sites").
+   * page reopens in the kept profile, at its address or at the start of a
+   * program's sign-in partway through on it, so what the captain signs in
+   * to stays (docs/task-browser.md, "Signed-in sites").
    */
   async openForSignIn(taskId: string, browser: Browser): Promise<void> {
-    const url = signInStart(browser);
+    const url = programSignInStart(browser) ?? addressOf(browser, browser.current);
     if (!isWebAddress(url) || browser.captains || !this.core.options.signIns) return;
     if (!(await this.move(taskId, browser, true, url))) {
       this.core.options.note?.(
@@ -434,6 +458,12 @@ export class SavedSignInGrants {
       const site = siteOf(address);
       const record = this.find(browser, site);
       if (!record) return { ok: false, text: `No sign-in for ${site} is kept on ${HERE.this}.` };
+      if (!this.finishes(browser, record)) {
+        return {
+          ok: false,
+          text: `Its page is partway through a sign-in for a program on ${HERE.this}, which your sign-in at ${record.site} cannot finish. Choose Sign in myself instead.`,
+        };
+      }
       const request = browser.request;
       const after = request?.after;
       browser.saved.set(record.site, record.id);
@@ -442,11 +472,9 @@ export class SavedSignInGrants {
       browser.request = undefined;
       // The site reads its sign-in on the next load: in the kept profile, or
       // a reload there, unless the page answers a form a reload would resend.
-      // A sign-in's start the task may not open there leaves the page's own address.
-      const start = signInStart(browser);
       const outcome = browser.kept
         ? await loadOwn(browser.current, browser.current.page.reload()).catch(() => undefined)
-        : await this.move(taskId, browser, true, this.allows(browser, start) ? start : address);
+        : await this.move(taskId, browser, true, programSignInStart(browser) ?? address);
       if (this.core.browsers.get(taskId) !== browser) {
         return { ok: false, text: "This browser stopped before it could use your sign-in." };
       }

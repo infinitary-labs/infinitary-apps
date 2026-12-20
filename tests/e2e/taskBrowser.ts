@@ -89,7 +89,27 @@ export function onPage(
       const contents = webContents
         .getAllWebContents()
         .find((candidate) => candidate.getURL().startsWith(wanted.siteUrl));
-      if (contents) return (await contents.executeJavaScript(wanted.expression)) as unknown;
+      if (contents) {
+        // Electron's executeJavaScript waits for a loading page's next
+        // did-stop-loading, which never comes when the page closes first, as
+        // a page the browser moves to another profile does; such a page is
+        // gone, so the read answers as with no page.
+        if (contents.isLoadingMainFrame()) {
+          const stopped = await new Promise<boolean>((resolve) => {
+            const settle = (value: boolean) => {
+              contents.off("did-stop-loading", onStop);
+              contents.off("destroyed", onGone);
+              resolve(value);
+            };
+            const onStop = () => settle(true);
+            const onGone = () => settle(false);
+            contents.once("did-stop-loading", onStop);
+            contents.once("destroyed", onGone);
+          });
+          if (!stopped) return null;
+        }
+        return (await contents.executeJavaScript(wanted.expression)) as unknown;
+      }
       type Reading = { url: () => string; evaluate: (expression: string) => Promise<unknown> };
       const engines = (globalThis as Record<symbol, Set<{ pages: () => Reading[] }> | undefined>)[
         Symbol.for("infinitary.taskBrowser.chromeEngines")

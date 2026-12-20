@@ -648,10 +648,8 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     const { open } = await opening();
     const page = await engine().open(open);
     guarded.length = 0;
-    expect(await page.load(`http://${PUBLIC_NAME}:${site.port}/facts`)).toEqual({
-      ok: true,
-      status: 200,
-    });
+    const facts = `http://${PUBLIC_NAME}:${site.port}/facts`;
+    expect(await page.load(facts)).toEqual({ ok: true, status: 200, asked: [facts] });
     // A page on plain http is no secure context, so Chrome gives it no brands to show.
     expect(await until(() => textOf(page, "webdriver"))).toContain('"webdriver":false');
     expect(guarded).toContain(PUBLIC_ADDRESS);

@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "Signing a program on your computer in through a task's browser now finishes",
-      "body": "When a crewmate asks you to sign a program on your computer in through its browser, such as a command-line tool, taking control now opens that sign-in again from its start, and signing in returns to the program. Letting the task use a sign-in kept on your computer does the same when that sign-in covers the site where the program's sign-in started; otherwise the card offers Sign in myself. Before, the page reopened without the program's waiting request, and signing in ended on the provider's own site.",
+      "body": "When a crewmate asks you to sign a program on your computer in through its browser, such as a command-line tool, taking control now opens that sign-in again from its start, and signing in returns to the program. Letting the task use a sign-in kept on your computer does the same when that sign-in covers the site where the program's sign-in started; otherwise the card keeps its own sign-in button, which takes control and finishes it the same way. Before, the page reopened without the program's waiting request, and signing in ended on the provider's own site.",
       "picture": {
         "dark": "program-sign-in-starts-again-dark.webp",
         "light": "program-sign-in-starts-again-light.webp",

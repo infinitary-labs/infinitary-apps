@@ -117,7 +117,7 @@ export class NotchGlance {
     return !glanceShows({
       on: this.on,
       working: counted ? 1 : this.glance.working,
-      waiting: counted ? 1 : this.glance.waiting,
+      waiting: counted ? 1 : this.glance.open,
       appInFront: this.env.appInFront?.() ?? appWindows().some((win) => win.isFocused()),
       displayCovered:
         this.env.platform === "darwin" ? macMenuBarHidden(display) : exclusiveFullScreen(),

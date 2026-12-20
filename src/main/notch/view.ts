@@ -22,7 +22,8 @@ export function glanceView(
 ): GlanceView {
   return {
     working: formatNumber(glance.working),
-    waiting: formatNumber(glance.waiting),
+    // The cards waiting on you: the open stack the list below draws from, not the tasks' waiting count.
+    waiting: formatNumber(glance.open),
     workingLabel: m.glanceLabelWorking(),
     waitingLabel: m.glanceLabelWaiting(),
     waitingHeading: m.glanceHeadingWaiting(),

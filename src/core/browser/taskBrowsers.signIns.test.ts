@@ -404,21 +404,53 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
     expect(reached).toEqual([PROGRAM_CALLBACK]);
   });
 
+  // A browser's pages share one guard; what another page asks for while the crewmate's own open
+  // runs is no part of that open, so it never decides where Take control reopens the page.
+  it("reopens a page at its own address when only another page of its browser asked for a program's sign-in during its open", async () => {
+    const reached: string[] = [];
+    const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
+    const provider = programServers(reached);
+    const redirector = "https://links.example/r?to=log-in";
+    let second: FakePage | undefined;
+    const servers: Servers = (url, cookies) => {
+      if (url !== redirector) return provider(url, cookies);
+      void second?.load(PROGRAM_SIGN_IN);
+      return "https://auth.openai.com/log-in";
+    };
+    const h = harness({ signIns, now: () => 1_000, servers });
+    const browser = h.browsers.forTask("t1");
+    await browser.navigate({ url: "http://localhost:5173/account" });
+    const own = h.pages[0] as FakePage;
+    second = openPopup(own, "http://localhost:5173/help");
+    await browser.navigate({ page: 1 });
+    await browser.navigate({ url: redirector });
+    expect(own.current).toBe("https://auth.openai.com/log-in");
+    expect(second?.current).toBe("https://auth.openai.com/log-in");
+    const handle = { session: h.browsers.session, generation: 1 };
+    await h.browsers.requestHelp("t1", { ...request, site: "auth.openai.com" });
+    expect(await h.browsers.takeControl("t1", handle)).toEqual({ ok: true });
+    const kept = h.pages.find((page) => page.opened.kept && loads(page).length > 0) as FakePage;
+    expect(own.closed).toBe(true);
+    expect(loads(kept)).toEqual(["load https://auth.openai.com/log-in"]);
+    expect(reached).toEqual([]);
+  });
+
   // Formal verification bounded check (docs/task-browser.md, "Signed-in sites"):
   // Rule: Take control on a sign-in request, or Use my sign-in, reopens the page in the kept
   // profile where the crewmate's own open began only when that open is an unfinished sign-in for
-  // a program on this computer - one of the open's own requests, its first or a redirect, named a
-  // return address on this computer that none of its later requests reached - and the page still
-  // shows where the open landed, with no move, new load or failed load since; any other page
-  // reopens at its own address. Use my sign-in is neither offered nor carried out on such a
-  // sign-in whose start the task may not open in the kept profile, and opens there no site the
-  // task may not use.
+  // a program on this computer - one of the open's own requests, its first or a redirect, was an
+  // OAuth authorization request (response_type and client_id beside redirect_uri) naming a return
+  // address on this computer, and none of its later requests reached that return address itself -
+  // and the page still shows where the open landed, with no move, new load or failed load since;
+  // any other page reopens at its own address. Use my sign-in is neither offered nor carried out
+  // on such a sign-in whose start the task may not open in the kept profile, and opens there no
+  // site the task may not use.
   it("bounded check: a sign-in move starts again only an unfinished program's sign-in the page still shows, and Use my sign-in neither offers nor opens one the task may not use", async () => {
     const elsewhere = "https://login.example/log-in";
     const providerSignIn =
-      "https://login.example/authorize?client_id=app&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fcallback&state=s1";
+      "https://login.example/authorize?response_type=code&client_id=app&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fcallback&state=s1";
     const signInHere =
-      "http://localhost:5173/authorize?redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fcallback&state=s1";
+      "http://localhost:5173/authorize?response_type=code&client_id=app&redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fcallback&state=s1";
     /** Each open's address, the redirects it passes through (`via`), and where it lands. */
     const STARTS = {
       none: { url: elsewhere, via: [], lands: elsewhere, program: false },
@@ -441,7 +473,7 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
         program: false,
       },
       "website-sign-in": {
-        url: "https://login.example/authorize?client_id=app&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&state=s1",
+        url: "https://login.example/authorize?response_type=code&client_id=app&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&state=s1",
         via: [],
         lands: elsewhere,
         program: false,
@@ -454,14 +486,28 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
       },
       "program-sign-in": { url: providerSignIn, via: [], lands: elsewhere, program: true },
       "program-sign-in-elsewhere": {
-        url: "https://sso.example/authorize?client_id=app&redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fcallback&state=s1",
+        url: "https://sso.example/authorize?response_type=code&client_id=app&redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fcallback&state=s1",
         via: [],
         lands: elsewhere,
         program: true,
       },
       "program-sign-in-answered": {
-        url: "https://login.example/authorize?client_id=app&redirect_uri=http%3A%2F%2Flocalhost%3A1456%2Fcallback&state=s2",
+        url: "https://login.example/authorize?response_type=code&client_id=app&redirect_uri=http%3A%2F%2Flocalhost%3A1456%2Fcallback&state=s2",
         via: ["http://localhost:1456/callback?code=c0de&state=s2"],
+        lands: elsewhere,
+        program: false,
+      },
+      // Another page of the program's server is not its return address.
+      "program-sign-in-past-its-server": {
+        url: "https://login.example/authorize?response_type=code&client_id=app&redirect_uri=http%3A%2F%2Flocalhost%3A1457%2Fcallback&state=s3",
+        via: ["http://localhost:1457/status"],
+        lands: elsewhere,
+        program: true,
+      },
+      // A return address on this computer alone, with no authorization asked.
+      "local-return-not-a-sign-in": {
+        url: "https://links.example/out?redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fcallback",
+        via: [],
         lands: elsewhere,
         program: false,
       },
@@ -580,7 +626,7 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
         }
       }
     }
-    expect(cases).toBe(2 * 12 * 8);
+    expect(cases).toBe(2 * 14 * 8);
   });
 
   it("carries the site's rule on this computer's list in the fact while the captain holds the kept browser, so Return control starts from it", async () => {

@@ -490,7 +490,11 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     expect(chromeMajor(`Chrome/${(page.engine as { version: string }).version}`)).toBeGreaterThan(
       0,
     );
-    expect(await page.load(local("/facts"))).toEqual({ ok: true, status: 200 });
+    expect(await page.load(local("/facts"))).toEqual({
+      ok: true,
+      status: 200,
+      asked: [local("/facts")],
+    });
     const facts = JSON.parse(await until(() => textOf(page, "webdriver")));
     expect(facts.webdriver).toBe(false);
     expect(facts.brands).toContain("Google Chrome");
@@ -505,6 +509,25 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     page.close();
     await running.stop();
     expect(existsSync(join(dir, "downloads"))).toBe(false);
+  });
+
+  // A browser's pages share one guard, so only a page's own load can say which top-level
+  // requests were its own (docs/task-browser.md, "Signed-in sites"): a program's sign-in starts
+  // again from them.
+  it("tells the top-level addresses a page's own load asked for, its redirect included, and none another page asked for meanwhile", async () => {
+    const { open } = await opening();
+    const running = engine();
+    const page = await running.open(open);
+    const beside = await running.open(open);
+    const [own, other] = await Promise.all([
+      page.load(local("/audit-hop")),
+      beside.load(local("/facts")),
+    ]);
+    expect(own).toMatchObject({ ok: true, asked: [local("/audit-hop"), local("/sent")] });
+    expect(other).toMatchObject({ ok: true, asked: [local("/facts")] });
+    page.close();
+    beside.close();
+    await running.stop();
   });
 
   // INF-9921's approved plan, approach stop-flashes: on Linux a picture

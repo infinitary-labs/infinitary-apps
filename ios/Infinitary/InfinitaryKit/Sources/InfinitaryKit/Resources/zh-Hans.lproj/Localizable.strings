@@ -6147,6 +6147,7 @@
 "settingsPlaceWordsCrewLabels" = "模型名称, 任务编号, 简短标题, 船员动画";
 "settingsPlaceWordsDiagnostics" = "崩溃报告, 日志, 隐私, 共享";
 "settingsPlaceWordsDictation" = "语音, 说话, 麦克风, 听写";
+"settingsPlaceWordsGlance" = "概览, 刘海, 屏幕顶部, 菜单栏, 计数, 工作中, 等待中";
 "settingsPlaceWordsInbox" = "收件箱, 笔记, 命令行, 终端";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, 快捷键, 按键";
 "settingsPlaceWordsNotifications" = "通知, 提醒, 横幅";

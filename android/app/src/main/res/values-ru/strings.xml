@@ -7590,6 +7590,7 @@
     <string name="settingsPlaceWordsCrewLabels">названия моделей, номера задач, краткие названия, анимация экипажа</string>
     <string name="settingsPlaceWordsDiagnostics">отчёты о сбоях, журналы, конфиденциальность, отправка</string>
     <string name="settingsPlaceWordsDictation">голос, речь, микрофон, говорить</string>
+    <string name="settingsPlaceWordsGlance">обзор, вырез, верх экрана, строка меню, счётчики, в работе, ждёт</string>
     <string name="settingsPlaceWordsInbox">входящие, заметки, командная строка, терминал</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, сочетания, клавиши</string>
     <string name="settingsPlaceWordsNotifications">уведомления, оповещения, баннеры</string>

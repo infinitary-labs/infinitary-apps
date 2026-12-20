@@ -6147,6 +6147,7 @@
 "settingsPlaceWordsCrewLabels" = "noms de modèle, clés de tâche, titres courts, animation de l’équipage";
 "settingsPlaceWordsDiagnostics" = "rapports de plantage, journaux, confidentialité, partage";
 "settingsPlaceWordsDictation" = "voix, parole, micro, parler";
+"settingsPlaceWordsGlance" = "aperçu, encoche, haut de l'écran, barre des menus, compteurs, au travail, en attente";
 "settingsPlaceWordsInbox" = "boîte de réception, notes, ligne de commande, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, raccourcis, touches";
 "settingsPlaceWordsNotifications" = "notifications, alertes, bannières";

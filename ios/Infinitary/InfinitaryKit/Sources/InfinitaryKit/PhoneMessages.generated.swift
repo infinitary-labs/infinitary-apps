@@ -6392,6 +6392,7 @@ public enum PhoneMessages {
     public static func `settingsPlaceWordsCrewLabels`() -> String { PhoneWords.format("settingsPlaceWordsCrewLabels", []) }
     public static func `settingsPlaceWordsDiagnostics`() -> String { PhoneWords.format("settingsPlaceWordsDiagnostics", []) }
     public static func `settingsPlaceWordsDictation`() -> String { PhoneWords.format("settingsPlaceWordsDictation", []) }
+    public static func `settingsPlaceWordsGlance`() -> String { PhoneWords.format("settingsPlaceWordsGlance", []) }
     public static func `settingsPlaceWordsInbox`() -> String { PhoneWords.format("settingsPlaceWordsInbox", []) }
     public static func `settingsPlaceWordsKeyboardPreset`() -> String { PhoneWords.format("settingsPlaceWordsKeyboardPreset", []) }
     public static func `settingsPlaceWordsNotifications`() -> String { PhoneWords.format("settingsPlaceWordsNotifications", []) }
@@ -14782,6 +14783,7 @@ extension PhoneWords {
         "settingsPlaceWordsCrewLabels": [],
         "settingsPlaceWordsDiagnostics": [],
         "settingsPlaceWordsDictation": [],
+        "settingsPlaceWordsGlance": [],
         "settingsPlaceWordsInbox": [],
         "settingsPlaceWordsKeyboardPreset": [],
         "settingsPlaceWordsNotifications": [],

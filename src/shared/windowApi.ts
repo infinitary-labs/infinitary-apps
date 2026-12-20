@@ -544,6 +544,12 @@ export type FirstmateApi = {
    * The card overlay (docs/card-overlay.md): its switch and key, this
    * computer's own, and the calls only the overlay's own page makes.
    */
+  /** The glance at the top of each screen (docs/glance.md): this computer's own switch. */
+  glance: {
+    settings: () => Promise<import("./glance").Glance>;
+    onSettings: (listener: (value: import("./glance").Glance) => void) => () => void;
+    set: (next: import("./glance").SavedGlance) => Promise<import("./glance").Glance>;
+  };
   cardOverlay: {
     settings: () => Promise<import("./cardOverlay").CardOverlay>;
     onSettings: (listener: (value: import("./cardOverlay").CardOverlay) => void) => () => void;

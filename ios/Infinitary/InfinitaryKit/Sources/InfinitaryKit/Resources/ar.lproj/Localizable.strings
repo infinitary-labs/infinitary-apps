@@ -6147,6 +6147,7 @@
 "settingsPlaceWordsCrewLabels" = "أسماء النماذج, رموز المهام, عناوين قصيرة, رسوم الطاقم المتحركة";
 "settingsPlaceWordsDiagnostics" = "تقارير الأعطال, سجلات, الخصوصية, مشاركة";
 "settingsPlaceWordsDictation" = "صوت, كلام, ميكروفون, تحدث";
+"settingsPlaceWordsGlance" = "نظرة سريعة, النتوء, أعلى الشاشة, شريط القوائم, عدادات, يعمل, ينتظر";
 "settingsPlaceWordsInbox" = "صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, اختصارات, مفاتيح";
 "settingsPlaceWordsNotifications" = "إشعارات, تنبيهات, لافتات";

@@ -1630,6 +1630,7 @@
   "settingsPlaceWordsCrewLabels": "모델 이름, 작업 키, 짧은 제목, 선원 애니메이션",
   "settingsPlaceWordsDiagnostics": "충돌 보고서, 로그, 개인정보, 공유",
   "settingsPlaceWordsDictation": "음성, 말하기, 마이크, 받아쓰기",
+  "settingsPlaceWordsGlance": "한눈에, 노치, 화면 상단, 메뉴 막대, 개수, 작업 중, 대기 중",
   "settingsPlaceWordsInbox": "받은편지함, 메모, 명령줄, 터미널",
   "settingsPlaceWordsKeyboardPreset": "vim, emacs, tmux, 단축키, 키",
   "settingsPlaceWordsNotifications": "알림, 경고, 배너",

@@ -1735,6 +1735,7 @@
   "settingsPlaceWordsCrewLabels": "названия моделей, номера задач, краткие названия, анимация экипажа",
   "settingsPlaceWordsDiagnostics": "отчёты о сбоях, журналы, конфиденциальность, отправка",
   "settingsPlaceWordsDictation": "голос, речь, микрофон, говорить",
+  "settingsPlaceWordsGlance": "обзор, вырез, верх экрана, строка меню, счётчики, в работе, ждёт",
   "settingsPlaceWordsInbox": "входящие, заметки, командная строка, терминал",
   "settingsPlaceWordsKeyboardPreset": "vim, emacs, tmux, сочетания, клавиши",
   "settingsPlaceWordsNotifications": "уведомления, оповещения, баннеры",

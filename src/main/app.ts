@@ -73,6 +73,8 @@ import {
 } from "./besideRun";
 import { callsHere } from "./callsHere";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
+import { GlanceHost, glanceAbsent } from "./notch/host";
+import { noteNoticedCard, noteNotifiedCard } from "./notifiedCard";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
@@ -1065,6 +1067,8 @@ export async function startApp(
         const now = programIdentity(programPath);
         return programAtStart !== null && now !== null && now !== programAtStart;
       };
+      // The glance at the top of each screen (docs/glance.md), made once the card overlay it opens exists.
+      let glance: GlanceHost | undefined;
       // Loaded by the core's start alone, so a window that starts no core never evaluates it.
       let coreCode: typeof import("./coreCode") | undefined;
       const shell: Shell = new Shell({
@@ -1234,9 +1238,19 @@ export async function startApp(
         ...(windowless ? {} : { localDoor: (core: Core) => core.paths.localDoorDir }),
         broadcast: (channel, payload) => {
           broadcast(channel, payload as never);
+          if (channel === "inf:cards" || channel === "inf:tasks" || channel === "inf:tasks:delta")
+            glance?.refresh();
           if (channel === "inf:release-notes") followReleaseNotes(payload as ReleaseNotesView);
         },
-        notifications: host.notifications,
+        // A new card's words show as the glance's pop, in place of the system notification, when it shows.
+        notifications: {
+          supported: () => host.notifications.supported(),
+          focused: () => host.notifications.focused(),
+          show: (notice) => {
+            if (!glance?.pop(notice)) host.notifications.show(notice);
+          },
+          ...(host.notifications.ask ? { ask: host.notifications.ask } : {}),
+        },
         // Whether someone is at this computer, which the phone sender follows.
         presence: presenceWatch,
         deviceName: () => ownName,
@@ -1435,6 +1449,40 @@ export async function startApp(
         ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),
       });
       cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));
+      // The glance: its switch is this computer's own, and it needs no window of the overlay's.
+      glance = new GlanceHost({
+        file: join(app.getPath("userData"), "glance.json"),
+        absent:
+          glanceAbsent(windowless) ||
+          (hideWindow && settingFrom(process.env, "GLANCE") !== "1"),
+        read: async () => ({
+          board: await shell.dispatch("inf:tasks:board", [{ closed: false }]),
+          cards: await shell.dispatch("inf:cards:list", []),
+        }),
+        changed: (value) => broadcast("inf:glance:settings", value),
+        env: {
+          platform: hostPlatform() === "win32" ? "win32" : "darwin",
+          rightToLeft: () =>
+            textDirection(
+              chosenLanguage(shell.preferences.get().appearance.language, systemLanguage),
+            ) === "rtl",
+          overlayUp: () => cardOverlay.controller.up(),
+          onOverlay: (listener) => cardOverlay.controller.onUp(listener),
+          openCard: (cardId) => {
+            noteNoticedCard(cardId);
+            if (cardOverlay.controller.current().problem === null) cardOverlay.controller.summon();
+            else {
+              noteNotifiedCard(cardId);
+              reopen();
+            }
+          },
+          openTask: (taskId) => {
+            reopen();
+            void shell.dispatch("inf:tasks:show", [taskId]).catch(() => undefined);
+          },
+        },
+      });
+      glance.refresh();
       // The yes of the work this computer runs for another first mate, read and answered here.
       const workLocalYes = new WorkLocalYes({
         workDir: work.place.dataDir,
@@ -1448,6 +1496,7 @@ export async function startApp(
         shell,
         keyReminders: reminders,
         cardOverlay,
+        glance,
         host,
         frameMounts,
         fileViews,

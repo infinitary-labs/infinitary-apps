@@ -7110,6 +7110,7 @@
     <string name="settingsPlaceWordsCrewLabels">model names, task keys, short titles, crew animation</string>
     <string name="settingsPlaceWordsDiagnostics">crash reports, logs, privacy, sharing</string>
     <string name="settingsPlaceWordsDictation">voice, speech, microphone, talk</string>
+    <string name="settingsPlaceWordsGlance">glance, notch, top of screen, menu bar, counts, working, waiting</string>
     <string name="settingsPlaceWordsInbox">inbox, notes, command line, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, shortcuts, keys</string>
     <string name="settingsPlaceWordsNotifications">notifications, alerts, banners</string>

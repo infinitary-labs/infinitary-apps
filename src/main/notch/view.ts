@@ -1,0 +1,48 @@
+import type { PhonePushGlance } from "@shared/phonePush";
+import { formatNumber } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
+import type { GlanceView } from "./page";
+import type { Pop } from "./state";
+
+/** The words a card's ask wears in the list: the notification's own. */
+function askWord(ask: PhonePushGlance["cards"][number]["ask"]): string {
+  if (ask === "merge") return m.noticeReadyToMerge();
+  return ask === "note" ? m.uiCardKindNote() : m.uiCardKindDecision();
+}
+
+/**
+ * What one display draws: the two counts, the list rows and the pop on show,
+ * in the language the app speaks now (docs/glance.md, "What shows at rest").
+ */
+export function glanceView(
+  glance: PhonePushGlance,
+  pop: { pop: Pop; more: number } | undefined,
+  held: boolean,
+  rightToLeft: boolean,
+): GlanceView {
+  return {
+    working: formatNumber(glance.working),
+    waiting: formatNumber(glance.waiting),
+    workingLabel: m.glanceLabelWorking(),
+    waitingLabel: m.glanceLabelWaiting(),
+    waitingHeading: m.glanceHeadingWaiting(),
+    workingHeading: m.glanceHeadingWorking(),
+    rtl: rightToLeft,
+    cards: glance.cards.map((card) => ({
+      id: card.id,
+      title: card.title,
+      ask: askWord(card.ask),
+      project: card.project ?? "",
+    })),
+    tasks: glance.tasks.map((task) => ({ id: task.id, key: task.key, title: task.title })),
+    pop: pop
+      ? {
+          id: pop.pop.cardId,
+          title: pop.pop.title,
+          body: pop.pop.body,
+          more: pop.more > 0 ? m.glanceMore({ count: formatNumber(pop.more) }) : "",
+        }
+      : null,
+    held,
+  };
+}

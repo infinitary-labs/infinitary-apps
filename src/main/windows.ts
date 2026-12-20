@@ -2,8 +2,15 @@ import { BrowserWindow, type WebContents } from "electron";
 import { isTaskBrowserWindow } from "./host/taskBrowser";
 import { isMediaProbeWindow } from "./mediaProbe";
 
+const glances = new WeakSet<BrowserWindow>();
+
+/** The glance's windows (docs/glance.md): no preload, hearing only counts and words, never an app push or a reload. */
+export function markNotchWindow(win: BrowserWindow): void {
+  glances.add(win);
+}
+
 /**
- * The app's own windows: every window but a task browser's hidden pages
+ * The app's own windows: every window but the glance's, a task browser's hidden pages
  * (./host/taskBrowser.ts) and the media probe's (./mediaProbe.ts). An app
  * push, a reload, a focus, a notification's click or the dock's activate
  * reaches these and never a task's page, whose content is a project's, not
@@ -11,7 +18,7 @@ import { isMediaProbeWindow } from "./mediaProbe";
  */
 export function appWindows(): BrowserWindow[] {
   return BrowserWindow.getAllWindows().filter(
-    (win) => !isTaskBrowserWindow(win) && !isMediaProbeWindow(win),
+    (win) => !glances.has(win) && !isTaskBrowserWindow(win) && !isMediaProbeWindow(win),
   );
 }
 

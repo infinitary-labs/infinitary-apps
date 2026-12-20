@@ -7590,6 +7590,7 @@
     <string name="settingsPlaceWordsCrewLabels">nazwy modeli, numery zadań, krótkie tytuły, animacja załogi</string>
     <string name="settingsPlaceWordsDiagnostics">raporty o awariach, logi, prywatność, udostępnianie</string>
     <string name="settingsPlaceWordsDictation">głos, mowa, mikrofon, dyktowanie, mówienie</string>
+    <string name="settingsPlaceWordsGlance">podgląd, notch, góra ekranu, pasek menu, liczniki, pracuje, oczekuje</string>
     <string name="settingsPlaceWordsInbox">skrzynka odbiorcza, notatki, wiersz poleceń, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, skróty, klawisze</string>
     <string name="settingsPlaceWordsNotifications">powiadomienia, alerty, banery</string>

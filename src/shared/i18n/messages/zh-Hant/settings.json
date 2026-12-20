@@ -1630,6 +1630,7 @@
   "settingsPlaceWordsCrewLabels": "模型名稱, 任務編號, 簡短標題, 船員動畫",
   "settingsPlaceWordsDiagnostics": "當機報告, 記錄, 隱私, 分享",
   "settingsPlaceWordsDictation": "語音, 說話, 麥克風, 聽寫",
+  "settingsPlaceWordsGlance": "概覽, 瀏海, 螢幕頂部, 選單列, 計數, 工作中, 等待中",
   "settingsPlaceWordsInbox": "收件匣, 筆記, 命令列, 終端機",
   "settingsPlaceWordsKeyboardPreset": "vim, emacs, tmux, 快捷鍵, 按鍵",
   "settingsPlaceWordsNotifications": "通知, 提醒, 橫幅",

@@ -5490,6 +5490,7 @@
   {"said":{"m":"settingsPlaceWordsCrewLabels"},"words":"model names, task keys, short titles, crew animation"},
   {"said":{"m":"settingsPlaceWordsDiagnostics"},"words":"crash reports, logs, privacy, sharing"},
   {"said":{"m":"settingsPlaceWordsDictation"},"words":"voice, speech, microphone, talk"},
+  {"said":{"m":"settingsPlaceWordsGlance"},"words":"glance, notch, top of screen, menu bar, counts, working, waiting"},
   {"said":{"m":"settingsPlaceWordsInbox"},"words":"inbox, notes, command line, terminal"},
   {"said":{"m":"settingsPlaceWordsKeyboardPreset"},"words":"vim, emacs, tmux, shortcuts, keys"},
   {"said":{"m":"settingsPlaceWordsNotifications"},"words":"notifications, alerts, banners"},

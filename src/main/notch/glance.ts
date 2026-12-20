@@ -1,0 +1,247 @@
+import type { PhonePushGlance } from "@shared/phonePush";
+import { onLanguageChange } from "@shared/i18n/current";
+import { app, BrowserWindow, powerMonitor, screen } from "electron";
+import { exclusiveFullScreen } from "../windowsFront";
+import { appWindows, markNotchWindow } from "../windows";
+import { cameraOn } from "./guides";
+import { glancePage, readSignal } from "./page";
+import { type Camera, macMenuBarHidden, type Placement, placeGlance } from "./placement";
+import { glanceShows, type Pop, PopQueue } from "./state";
+import { glanceView } from "./view";
+
+/** What the glance asks of the rest of the app. */
+export type GlanceEnv = {
+  platform: "darwin" | "win32";
+  rightToLeft(): boolean;
+  /** An Infinitary window of the app is in front. */
+  appInFront?(): boolean;
+  /** The card overlay is up: the glance holds its list open then. */
+  overlayUp(): boolean;
+  onOverlay(listener: () => void): void;
+  /** A pop or a card row: the card overlay on that card, whether or not its key is on. */
+  openCard(cardId: string): void;
+  /** A working row: the window on that task. */
+  openTask(taskId: string): void;
+};
+
+type Panel = {
+  placement: Placement;
+  win: BrowserWindow;
+  pops: PopQueue;
+  ready: boolean;
+  shown: boolean;
+};
+
+const EMPTY: PhonePushGlance = { at: 0, waiting: 0, working: 0, open: 0, cards: [], tasks: [] };
+
+/**
+ * The glance (docs/glance.md): one frameless window per display at the top
+ * centre, drawn only while there is something to say. It redraws on a board
+ * or card change, a display change, a switch, a focus change, a lock or a pop,
+ * and keeps no timer or poll while idle.
+ */
+export class NotchGlance {
+  private glance: PhonePushGlance = EMPTY;
+  private on = false;
+  private camera: Camera | undefined;
+  private locked = false;
+  private placements = new Map<number, Placement>();
+  private panels = new Map<number, Panel>();
+  private reading = 0;
+
+  constructor(private readonly env: GlanceEnv) {
+    const again = () => this.paintAll();
+    app.on("browser-window-focus", again);
+    app.on("browser-window-blur", again);
+    powerMonitor.on("lock-screen", () => {
+      this.locked = true;
+      this.clearPops();
+      this.paintAll();
+    });
+    powerMonitor.on("unlock-screen", () => {
+      this.locked = false;
+      this.paintAll();
+    });
+    onLanguageChange(again);
+    env.onOverlay(again);
+    const place = () => void this.place();
+    screen.on("display-added", place);
+    screen.on("display-removed", place);
+    screen.on("display-metrics-changed", place);
+  }
+
+  /** This computer's switch changed, or was read at start. */
+  setOn(on: boolean): void {
+    if (this.on === on) return;
+    this.on = on;
+    if (!on) this.clearPops();
+    void this.place();
+  }
+
+  /** The newest glance of what the shown first mate has. */
+  update(glance: PhonePushGlance): void {
+    this.glance = glance;
+    this.paintAll();
+  }
+
+  /**
+   * A new card's notification words. Takes them for a pop, and says so, when
+   * this computer's glance would show: the system notification is not posted
+   * then. Shown on the display under the pointer.
+   */
+  pop(notice: { title: string; body: string; cardId?: string | undefined }): boolean {
+    if (!this.on || !notice.cardId) return false;
+    const point = screen.getCursorScreenPoint();
+    const id = screen.getDisplayNearestPoint(point).id;
+    if (!this.placements.has(id) || this.hidden(id, true)) return false;
+    const [firstLine = ""] = notice.body.split("\n");
+    const pop: Pop = { cardId: notice.cardId, title: notice.title, body: firstLine };
+    this.panel(id).pops.add(pop);
+    this.paint(id);
+    return true;
+  }
+
+  dispose(): void {
+    for (const { win } of this.panels.values()) if (!win.isDestroyed()) win.destroy();
+    this.panels.clear();
+  }
+
+  private clearPops(): void {
+    for (const panel of this.panels.values()) panel.pops.clear();
+  }
+
+  /** Whether this display shows no glance now. `counted` skips the counts, which a new card's own push has yet to raise. */
+  private hidden(displayId: number, counted = false): boolean {
+    const display = screen.getAllDisplays().find((each) => each.id === displayId);
+    if (!display) return true;
+    return !glanceShows({
+      on: this.on,
+      working: counted ? 1 : this.glance.working,
+      waiting: counted ? 1 : this.glance.waiting,
+      appInFront: this.env.appInFront?.() ?? appWindows().some((win) => win.isFocused()),
+      displayCovered:
+        this.env.platform === "darwin" ? macMenuBarHidden(display) : exclusiveFullScreen(),
+      locked: this.locked,
+    });
+  }
+
+  private async place(): Promise<void> {
+    const reading = ++this.reading;
+    const displays = this.on ? screen.getAllDisplays() : [];
+    const builtIn = this.env.platform === "darwin" && displays.find((display) => display.internal);
+    const camera = builtIn ? await cameraOn(builtIn.id) : undefined;
+    if (reading !== this.reading) return;
+    this.camera = camera;
+    this.placements = placeGlance(displays, this.env.platform, this.camera);
+    for (const [id, panel] of this.panels) {
+      const next = this.placements.get(id);
+      if (next && next.layout === panel.placement.layout) {
+        panel.placement = next;
+        if (!panel.win.isDestroyed()) panel.win.setBounds(next.window);
+      } else {
+        if (!panel.win.isDestroyed()) panel.win.destroy();
+        this.panels.delete(id);
+      }
+    }
+    this.paintAll();
+  }
+
+  private paintAll(): void {
+    for (const id of this.placements.keys()) this.paint(id);
+    for (const id of [...this.panels.keys()]) {
+      if (!this.placements.has(id)) this.panels.get(id)?.win.hide();
+    }
+  }
+
+  private panel(id: number): Panel {
+    const have = this.panels.get(id);
+    if (have) return have;
+    const placement = this.placements.get(id);
+    if (!placement) throw new Error("glance: no placement for the display");
+    const windows = this.env.platform === "win32";
+    const win = new BrowserWindow({
+      ...placement.window,
+      type: windows ? "toolbar" : "panel",
+      show: false,
+      frame: false,
+      transparent: true,
+      backgroundColor: "#00000000",
+      hasShadow: false,
+      focusable: false,
+      // macOS otherwise keeps a window below the menu bar, where the camera housing is.
+      enableLargerThanScreen: true,
+      resizable: false,
+      movable: false,
+      skipTaskbar: true,
+      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+    });
+    markNotchWindow(win);
+    win.setAlwaysOnTop(true, "screen-saver");
+    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
+    // Out of Mission Control (macOS); the toolbar type keeps it out of the taskbar and Alt+Tab.
+    if (!windows) win.setHiddenInMissionControl(true);
+    if (windows) win.setShape([]);
+    else win.setIgnoreMouseEvents(true, { forward: true });
+    const panel: Panel = { placement, win, pops: new PopQueue(), ready: false, shown: false };
+    this.panels.set(id, panel);
+    win.webContents.on("page-title-updated", (_event, title) => this.heard(id, title));
+    win.once("closed", () => {
+      if (this.panels.get(id) === panel) this.panels.delete(id);
+    });
+    void win
+      .loadURL(
+        `data:text/html;charset=utf-8,${encodeURIComponent(glancePage(placement, this.env.platform))}`,
+      )
+      .then(
+        () => {
+          panel.ready = true;
+          this.paint(id);
+        },
+        () => {
+          if (!win.isDestroyed()) win.destroy();
+        },
+      );
+    return panel;
+  }
+
+  private paint(id: number): void {
+    const hidden = this.hidden(id);
+    const panel = hidden ? this.panels.get(id) : this.panel(id);
+    if (!panel || panel.win.isDestroyed()) return;
+    if (hidden) {
+      panel.pops.clear();
+      if (panel.shown) panel.win.hide();
+      panel.shown = false;
+      return;
+    }
+    if (!panel.ready) return;
+    if (!panel.shown) {
+      panel.win.showInactive();
+      panel.shown = true;
+    }
+    const view = glanceView(this.glance, panel.pops.current(), this.env.overlayUp(), this.env.rightToLeft());
+    void panel.win.webContents
+      .executeJavaScript(`window.glance(${JSON.stringify(view)})`)
+      .catch(() => {
+        if (!panel.win.isDestroyed()) panel.win.destroy();
+      });
+  }
+
+  private heard(id: number, title: string): void {
+    const panel = this.panels.get(id);
+    const signal = readSignal(title);
+    if (!panel || !signal || panel.win.isDestroyed()) return;
+    const windows = this.env.platform === "win32";
+    if (signal.kind === "enter" && !windows) panel.win.setIgnoreMouseEvents(false);
+    else if (signal.kind === "leave" && !windows) panel.win.setIgnoreMouseEvents(true, { forward: true });
+    else if (signal.kind === "shape" && windows) panel.win.setShape(signal.rects);
+    else if (signal.kind === "pop-done") {
+      panel.pops.finish();
+      this.paint(id);
+    } else if (signal.kind === "card") {
+      panel.pops.finish();
+      this.env.openCard(signal.id);
+      this.paint(id);
+    } else if (signal.kind === "task") this.env.openTask(signal.id);
+  }
+}

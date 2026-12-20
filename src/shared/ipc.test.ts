@@ -420,6 +420,8 @@ describe("ipc contract", () => {
       "inf:local-yes:work-get",
       // INF-7063's approved plan: the card overlay's switch and key, this computer's own,
       // and its panel's page; INF-7222's accepted plan adds its message box's hand-back.
+      "inf:glance:settings",
+      "inf:glance:settings:set",
       "inf:overlay:hand-back",
       "inf:overlay:hide",
       "inf:overlay:pointer",
@@ -477,6 +479,7 @@ describe("ipc contract", () => {
       "inf:keyboard:reminders",
       "inf:keyboard:next",
       // INF-7063's approved plan: the card overlay's switch, and its panel told to let go.
+      "inf:glance:settings",
       "inf:overlay:settings",
       "inf:overlay:leave",
       // INF-7222's accepted plan: the window asked for its unsent message, given it back,

@@ -6392,6 +6392,7 @@ object PhoneMessages {
     fun `settingsPlaceWordsCrewLabels`(): String = PhoneWords.format("settingsPlaceWordsCrewLabels", listOf())
     fun `settingsPlaceWordsDiagnostics`(): String = PhoneWords.format("settingsPlaceWordsDiagnostics", listOf())
     fun `settingsPlaceWordsDictation`(): String = PhoneWords.format("settingsPlaceWordsDictation", listOf())
+    fun `settingsPlaceWordsGlance`(): String = PhoneWords.format("settingsPlaceWordsGlance", listOf())
     fun `settingsPlaceWordsInbox`(): String = PhoneWords.format("settingsPlaceWordsInbox", listOf())
     fun `settingsPlaceWordsKeyboardPreset`(): String = PhoneWords.format("settingsPlaceWordsKeyboardPreset", listOf())
     fun `settingsPlaceWordsNotifications`(): String = PhoneWords.format("settingsPlaceWordsNotifications", listOf())

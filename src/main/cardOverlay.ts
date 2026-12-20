@@ -108,8 +108,29 @@ export class CardOverlayController {
   private saved: SavedCardOverlay;
   private registered: string | null = null;
   private problem: CardOverlayProblem | null = null;
-  private phase: Phase = { kind: "closed" };
+  private current_: Phase = { kind: "closed" };
   private readonly listeners = new Set<(value: CardOverlay) => void>();
+  private readonly phaseListeners = new Set<() => void>();
+
+  private get phase(): Phase {
+    return this.current_;
+  }
+
+  private set phase(next: Phase) {
+    const was = this.up();
+    this.current_ = next;
+    if (was !== this.up()) for (const listener of this.phaseListeners) listener();
+  }
+
+  /** Whether the panel is up with a card to answer or its word that none waits (the glance holds its list open then). */
+  up(): boolean {
+    return this.current_.kind === "answering" || this.current_.kind === "nothing";
+  }
+
+  /** Hears the panel come up and go (docs/glance.md, "Clicks"). */
+  onUp(listener: () => void): void {
+    this.phaseListeners.add(listener);
+  }
 
   constructor(
     private readonly deps: CardOverlayDeps,

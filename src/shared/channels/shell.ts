@@ -7,6 +7,7 @@ import {
   savedCardOverlaySchema,
 } from "../cardOverlay";
 import { crewWordSchema, firstRunViewSchema } from "../firstRun";
+import { glanceSchema, savedGlanceSchema } from "../glance";
 import { MAIN_COMMAND_IDS, type MainCommandId } from "../keyboard";
 import { offeredKeySchema } from "../keyboardOffer";
 import { keymapSnapshotSchema, panelCommandsSchema, savedKeymapSchema } from "../keymap";
@@ -182,6 +183,19 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([keyReminderChangeSchema]),
     response: keyRemindersSchema,
+  },
+  // The glance's switch, this computer's own (docs/glance.md, "Settings").
+  "inf:glance:settings": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: glanceSchema,
+  },
+  "inf:glance:settings:set": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([savedGlanceSchema]),
+    response: glanceSchema,
   },
   // The card overlay's switch and key, this computer's own (docs/card-overlay.md).
   "inf:overlay:settings": {

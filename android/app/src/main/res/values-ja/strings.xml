@@ -6870,6 +6870,7 @@
     <string name="settingsPlaceWordsCrewLabels">モデル名, タスクキー, 短いタイトル, 乗組員のアニメーション</string>
     <string name="settingsPlaceWordsDiagnostics">クラッシュレポート, ログ, プライバシー, 共有</string>
     <string name="settingsPlaceWordsDictation">音声, 声, マイク, 話す</string>
+    <string name="settingsPlaceWordsGlance">ひと目, ノッチ, 画面上部, メニューバー, カウント, 作業中, 待機中</string>
     <string name="settingsPlaceWordsInbox">受信箱, メモ, コマンドライン, ターミナル</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, ショートカット, キー</string>
     <string name="settingsPlaceWordsNotifications">通知, アラート, バナー</string>

@@ -6870,6 +6870,7 @@
     <string name="settingsPlaceWordsCrewLabels">模型名称, 任务编号, 简短标题, 船员动画</string>
     <string name="settingsPlaceWordsDiagnostics">崩溃报告, 日志, 隐私, 共享</string>
     <string name="settingsPlaceWordsDictation">语音, 说话, 麦克风, 听写</string>
+    <string name="settingsPlaceWordsGlance">概览, 刘海, 屏幕顶部, 菜单栏, 计数, 工作中, 等待中</string>
     <string name="settingsPlaceWordsInbox">收件箱, 笔记, 命令行, 终端</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, 快捷键, 按键</string>
     <string name="settingsPlaceWordsNotifications">通知, 提醒, 横幅</string>

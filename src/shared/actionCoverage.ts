@@ -894,6 +894,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "The card's Copy beside Annotate: the window's own copy command on the words the person selected",
   ],
+  "inf:glance:settings:set": [
+    "window",
+    "This computer's own switch for the glance at the top of its screens, set where the person turns it on",
+  ],
   "inf:overlay:settings:set": [
     "window",
     "This computer's system-wide key for the card overlay, held by this computer's keyboard and set where the person presses it",

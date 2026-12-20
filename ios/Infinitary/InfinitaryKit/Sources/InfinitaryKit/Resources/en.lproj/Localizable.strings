@@ -6147,6 +6147,7 @@
 "settingsPlaceWordsCrewLabels" = "model names, task keys, short titles, crew animation";
 "settingsPlaceWordsDiagnostics" = "crash reports, logs, privacy, sharing";
 "settingsPlaceWordsDictation" = "voice, speech, microphone, talk";
+"settingsPlaceWordsGlance" = "glance, notch, top of screen, menu bar, counts, working, waiting";
 "settingsPlaceWordsInbox" = "inbox, notes, command line, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, shortcuts, keys";
 "settingsPlaceWordsNotifications" = "notifications, alerts, banners";

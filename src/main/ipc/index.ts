@@ -39,6 +39,7 @@ import {
 import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import { callsHere } from "../callsHere";
 import type { CardOverlayHost } from "../cardOverlayWindow";
+import type { GlanceHost } from "../notch/host";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
 import {
@@ -99,6 +100,8 @@ export type IpcOptions = {
   keyReminders: KeyReminderStore;
   /** The card overlay's switch, key and panel (docs/card-overlay.md). */
   cardOverlay: CardOverlayHost;
+  /** The glance's switch (docs/glance.md, "Settings"). */
+  glance: GlanceHost;
   host: HostCapabilities;
   frameMounts: FrameMountRegistry;
   /** The file viewer's open views (`../frames/fileViews`). */
@@ -118,6 +121,7 @@ export function registerIpc(options: IpcOptions): void {
     shell,
     keyReminders,
     cardOverlay,
+    glance,
     host,
     frameMounts,
     fileViews,
@@ -258,6 +262,8 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:keyboard:reminders:set", rendererSource, (_event, next) =>
     keyReminders.change(next),
   );
+  handleInvoke("inf:glance:settings", rendererSource, () => glance.current());
+  handleInvoke("inf:glance:settings:set", rendererSource, (_event, next) => glance.set(next));
   handleInvoke("inf:overlay:settings", rendererSource, () => cardOverlay.controller.current());
   handleInvoke("inf:overlay:settings:set", rendererSource, (_event, next) => cardOverlay.set(next));
   // The rest are the overlay page's alone: any other page asking changes nothing.

@@ -8070,6 +8070,7 @@
     <string name="settingsPlaceWordsCrewLabels">أسماء النماذج, رموز المهام, عناوين قصيرة, رسوم الطاقم المتحركة</string>
     <string name="settingsPlaceWordsDiagnostics">تقارير الأعطال, سجلات, الخصوصية, مشاركة</string>
     <string name="settingsPlaceWordsDictation">صوت, كلام, ميكروفون, تحدث</string>
+    <string name="settingsPlaceWordsGlance">نظرة سريعة, النتوء, أعلى الشاشة, شريط القوائم, عدادات, يعمل, ينتظر</string>
     <string name="settingsPlaceWordsInbox">صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, اختصارات, مفاتيح</string>
     <string name="settingsPlaceWordsNotifications">إشعارات, تنبيهات, لافتات</string>

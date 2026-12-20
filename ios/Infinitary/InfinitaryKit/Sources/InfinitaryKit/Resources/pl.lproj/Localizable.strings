@@ -973,6 +973,7 @@
 "cardReaderWritesHow" = "Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz wysyłać. Zaznaczone wiersze zostaną wysłane po jednym razie, od najstarszego, z twoim logowaniem w serwisie %1$@.";
 "cardReaderWritesLead" = "Członek załogi w zadaniu „%2$@” czyta słowa, które może napisać każdy, więc każdy jego zapis w serwisie %1$@ czeka na ciebie. Każdy wiersz to jedno wywołanie i żądanie, które ono wysyła.";
 "cardReaderWritesTitle" = "Zezwolić na zapisy w serwisie %1$@?";
+"cardRecordBackToBacklog" = "Cofnij do backlogu";
 "cardRecordBodyTitle" = "Treść dziennika zadania";
 "cardRecordCare" = "Staranność: %1$@";
 "cardRecordChecking" = "Sprawdzanie, czy się uruchomiło";
@@ -995,6 +996,7 @@
 "cardRecordPartOf" = "Część zadania";
 "cardRecordParts" = "Części";
 "cardRecordProjectRepository" = "%1$@ · %2$@";
+"cardRecordReport" = "Raport";
 "cardRecordRunsOn" = "Działa na";
 "cardRecordSpend" = "Wydatki";
 "cardRecordStillStarting" = "Nadal się uruchamia. Możesz pracować dalej.";

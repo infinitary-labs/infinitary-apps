@@ -39067,6 +39067,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `バックログに戻す`;
       case "ko":
         return `백로그로 되돌리기`;
+      case "pl":
+        return `Cofnij do backlogu`;
       case "pt-BR":
         return `Voltar ao backlog`;
       case "ru":
@@ -39951,6 +39953,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `報告`;
       case "ko":
         return `보고`;
+      case "pl":
+        return `Raport`;
       case "pt-BR":
         return `Relatório`;
       case "ru":

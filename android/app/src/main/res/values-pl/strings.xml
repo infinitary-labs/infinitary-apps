@@ -1330,6 +1330,7 @@
     <string name="cardReaderWritesHow">Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz wysyłać. Zaznaczone wiersze zostaną wysłane po jednym razie, od najstarszego, z twoim logowaniem w serwisie %1$s.</string>
     <string name="cardReaderWritesLead">Członek załogi w zadaniu „%2$s” czyta słowa, które może napisać każdy, więc każdy jego zapis w serwisie %1$s czeka na ciebie. Każdy wiersz to jedno wywołanie i żądanie, które ono wysyła.</string>
     <string name="cardReaderWritesTitle">Zezwolić na zapisy w serwisie %1$s?</string>
+    <string name="cardRecordBackToBacklog">Cofnij do backlogu</string>
     <string name="cardRecordBodyTitle">Treść dziennika zadania</string>
     <string name="cardRecordCare">Staranność: %1$s</string>
     <string name="cardRecordChecking">Sprawdzanie, czy się uruchomiło</string>
@@ -1358,6 +1359,7 @@
     <string name="cardRecordPartOf">Część zadania</string>
     <string name="cardRecordParts">Części</string>
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordReport">Raport</string>
     <string name="cardRecordRunsOn">Działa na</string>
     <string name="cardRecordSpend">Wydatki</string>
     <string name="cardRecordStillStarting">Nadal się uruchamia. Możesz pracować dalej.</string>

@@ -56,16 +56,16 @@ export function isOutOfCreditsRefusal(provider: string | undefined, message: str
 }
 
 /**
- * Pi's Codex client throws the Codex service's usage limit as bare words:
- * its stream wrapper keeps the message and drops the error code and the reset
- * time, so these two shapes are the only typed channel there is - the
- * service's own message ("The usage limit has been reached", behind Pi's
- * "Codex error: " prefix) and Pi's friendly rewrite of the HTTP error ("You
- * have hit your ChatGPT usage limit (plus plan)."). Matched only for Codex.
+ * Pi's Codex client keeps only a message when the service refuses a turn: the
+ * error code and the reset time are dropped. The service's own words for a
+ * spent plan ("The usage limit has been reached", behind Pi's "Codex error: "
+ * prefix) are the one shape that names a runout alone. Pi's friendlier "You
+ * have hit your ChatGPT usage limit" is left out on purpose: Pi also writes
+ * it for a rate limit, a plan without the feature and any 429, which are
+ * ordinary retries that must not sideline a healthy account.
  */
 const CODEX_SPENT_ALLOWANCE_WORDS: readonly RegExp[] = [
-  /\busage limit has been reached\b/i,
-  /\bhit your ChatGPT usage limit\b/i,
+  /\bCodex error: The usage limit has been reached\b/,
   /\busage_limit_reached\b/,
 ];
 

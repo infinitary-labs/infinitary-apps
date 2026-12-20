@@ -36,13 +36,19 @@ const GLANCE_WIDTH = 288;
 const GAP = 6;
 const BAR_WIDTH = 120;
 const BAR_HEIGHT = 28;
+/** Where the first list row's middle sits under the bar, in the page's own points: the list's 4 padding, its heading's 24, half a 26 row (`listHeight` in src/main/notch/page.ts). */
+const FIRST_ROW_MIDDLE = 4 + 24 + 13;
+/** The display's scale: Windows reports a window's rectangle in pixels, the page draws in points. */
+let scale = 1;
+const px = (points: number) => Math.round(points * scale);
 
 /** The glance's window among the app's windows: the tool window that sits at the top, not the card overlay's. */
 function glanceWindow(appPid: number) {
   return (
     shownWindows([appPid]).find(
       (window) =>
-        (window.exStyle & EX_STYLE.toolWindow) !== 0 && window.right - window.left === GLANCE_WIDTH,
+        (window.exStyle & EX_STYLE.toolWindow) !== 0 &&
+        window.right - window.left === px(GLANCE_WIDTH),
     ) ?? null
   );
 }
@@ -68,6 +74,7 @@ test("on Windows the glance is off until General's switch turns it on, then sits
   let game: StandInGame | undefined;
   try {
     const { page } = app;
+    scale = await page.evaluate(() => window.devicePixelRatio);
     expect((await page.evaluate(() => window.infinitary.app.healthcheck())).platform).toBe("win32");
     const row = page.locator('[data-setting="glance"]');
     const toggle = row.getByRole("switch", { name: m.settingsGeneralGlance(), exact: true });
@@ -109,7 +116,6 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       const minimize = page.getByRole("button", { name: m.shellTopBarMinimize(), exact: true });
       const box = await minimize.boundingBox();
       if (!box) throw new Error("The minimise button is not on the page");
-      const scale = await page.evaluate(() => window.devicePixelRatio);
       clickAt(
         Math.round(own.left + (box.x + box.width / 2) * scale),
         Math.round(own.top + (box.y + box.height / 2) * scale),
@@ -121,7 +127,7 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       const work = workAreaAt(glance.left + 1, glance.top + 1);
       expect(glance.exStyle & EX_STYLE.topmost).toBe(EX_STYLE.topmost);
       expect(glance.exStyle & EX_STYLE.appWindow).toBe(0);
-      expect(glance.top).toBe(work.top + GAP);
+      expect(glance.top).toBe(work.top + px(GAP));
       expect(
         Math.abs((glance.left + glance.right) / 2 - (work.left + work.right) / 2),
       ).toBeLessThanOrEqual(1);
@@ -138,10 +144,10 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       if (!glance) throw new Error("The glance shows no window");
       const middle = Math.round((glance.left + glance.right) / 2);
       // The window is 288 wide and tall enough for the list; the bar is the 120 x 28 strip at its top centre.
-      expect(windowAt(middle, glance.top + Math.round(BAR_HEIGHT / 2)).hwnd).toBe(glance.hwnd);
-      const beside = windowAt(glance.left + 8, glance.top + Math.round(BAR_HEIGHT / 2));
-      const below = windowAt(middle, glance.top + BAR_HEIGHT + 80);
-      const edge = windowAt(middle + BAR_WIDTH / 2 + 12, glance.top + Math.round(BAR_HEIGHT / 2));
+      expect(windowAt(middle, glance.top + px(BAR_HEIGHT / 2)).hwnd).toBe(glance.hwnd);
+      const beside = windowAt(glance.left + px(8), glance.top + px(BAR_HEIGHT / 2));
+      const below = windowAt(middle, glance.top + px(BAR_HEIGHT + 80));
+      const edge = windowAt(middle + px(BAR_WIDTH / 2 + 12), glance.top + px(BAR_HEIGHT / 2));
       expect([beside.hwnd, below.hwnd, edge.hwnd]).not.toContain(glance.hwnd);
       // A program placed under the window's empty part gets a real click there.
       const under = await startStandInGame(
@@ -149,14 +155,14 @@ test("on Windows the glance is off until General's switch turns it on, then sits
         "Stand-in window under the glance",
         {
           left: glance.left,
-          top: glance.top + BAR_HEIGHT + 20,
-          width: GLANCE_WIDTH,
-          height: 160,
+          top: glance.top + px(BAR_HEIGHT + 20),
+          width: px(GLANCE_WIDTH),
+          height: px(160),
           topmost: true,
         },
       );
       game = under;
-      clickAt(middle, glance.top + BAR_HEIGHT + 80);
+      clickAt(middle, glance.top + px(BAR_HEIGHT + 80));
       await expect
         .poll(() => under.events().some((event) => event.kind === "click"), { timeout: 15_000 })
         .toBe(true);
@@ -170,8 +176,8 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       const middle = Math.round((glance.left + glance.right) / 2);
       const before = shownWindows([appPid]).length;
       // The pointer goes to the bar and stays: a click there changes nothing, and the rest opens the list.
-      clickAt(middle, glance.top + Math.round(BAR_HEIGHT / 2));
-      const rowY = glance.top + BAR_HEIGHT + 20;
+      clickAt(middle, glance.top + px(BAR_HEIGHT / 2));
+      const rowY = glance.top + px(BAR_HEIGHT + FIRST_ROW_MIDDLE);
       await expect.poll(() => windowAt(middle, rowY).hwnd, { timeout: 10_000 }).toBe(glance.hwnd);
       clickAt(middle, rowY);
       await expect

@@ -109,6 +109,8 @@ export function carriedKeys(): {
 export class CardOverlayController {
   private saved: SavedCardOverlay;
   private registered: string | null = null;
+  /** A click asked for a card while the panel was leaving: it opens again once it has gone. */
+  private reopenOnFinish = false;
   private problem: CardOverlayProblem | null = null;
   private current_: Phase = { kind: "closed" };
   private readonly listeners = new Set<(value: CardOverlay) => void>();
@@ -221,9 +223,10 @@ export class CardOverlayController {
     const phase = this.phase;
     if (phase.kind === "answering") phase.panel.retarget(cardId);
     else if (phase.kind === "nothing" || phase.kind === "leaving") {
-      // Its words about no card, or its leaving, must not swallow the click: it starts over on the card.
-      this.finish();
-      this.summon();
+      // Its words about no card, or its leaving, must not swallow the click, nor cut short the page
+      // settling its unsent words: the panel goes as usual and opens again on the card once it has.
+      this.reopenOnFinish = true;
+      if (phase.kind === "nothing") this.leave();
     } else this.summon();
   }
 
@@ -324,6 +327,7 @@ export class CardOverlayController {
 
   /** The app is quitting: the key goes back to the system. */
   dispose(): void {
+    this.reopenOnFinish = false;
     this.finish();
     this.release();
   }
@@ -340,6 +344,7 @@ export class CardOverlayController {
   }
 
   private release(): void {
+    this.reopenOnFinish = false;
     if (this.registered) this.deps.unregister(this.registered);
     this.registered = null;
     this.leave();
@@ -348,10 +353,13 @@ export class CardOverlayController {
   private finish(): void {
     const phase = this.phase;
     if (phase.kind === "closed") return;
+    const again = this.reopenOnFinish;
+    this.reopenOnFinish = false;
     if (phase.kind === "leaving" || phase.kind === "nothing" || phase.kind === "warm")
       this.deps.cancel(phase.timer);
     this.phase = { kind: "closed" };
     phase.panel.destroy();
+    if (again) this.summon();
   }
 
   /** The panel closed on its own, such as its page ending. */
@@ -360,7 +368,10 @@ export class CardOverlayController {
     if (phase.kind === "closed" || phase.panel !== panel) return;
     if (phase.kind === "leaving" || phase.kind === "nothing" || phase.kind === "warm")
       this.deps.cancel(phase.timer);
+    const again = this.reopenOnFinish;
+    this.reopenOnFinish = false;
     this.phase = { kind: "closed" };
+    if (again) this.summon();
   }
 
   private tell(): void {

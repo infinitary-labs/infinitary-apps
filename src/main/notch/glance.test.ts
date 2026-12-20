@@ -236,6 +236,18 @@ describe("a notification the glance took but never drew posts after all", () => 
     expect(lost).not.toHaveBeenCalled();
   });
 
+  it("keeps a pending notice when a click lands on an unrelated row", async () => {
+    const { glance } = await shown("win32");
+    const lost = vi.fn();
+    glance.pop(NOTICE, lost);
+    await flush();
+    first().console?.({ message: "glance:card:card-7" });
+    expect(lost).not.toHaveBeenCalled();
+    // Still the pop on show, still owed: hiding it now posts the notification.
+    h.state.powerHandlers.get("lock-screen")?.();
+    expect(lost).toHaveBeenCalledTimes(1);
+  });
+
   it("does not take the notice at all while it would not show", async () => {
     const { glance } = await shown("win32");
     h.state.program = FILLS_FIRST;

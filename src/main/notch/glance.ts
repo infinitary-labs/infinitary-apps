@@ -367,7 +367,8 @@ export class NotchGlance {
     } else if (signal.kind === "card") {
       const current = panel.pops.current()?.pop;
       const fromPop = current?.cardId === signal.id;
-      panel.pops.finish();
+      // Only the pop itself is spent by a click; a click on another row leaves a pending notice as it was.
+      if (fromPop) panel.pops.finish();
       this.env.openCard(signal.id, fromPop ? current.opening : undefined, fromPop);
       this.paint(id);
     } else if (signal.kind === "task") this.env.openTask(signal.id);

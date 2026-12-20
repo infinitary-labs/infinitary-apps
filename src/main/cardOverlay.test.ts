@@ -270,18 +270,25 @@ describe("the card overlay's panel", () => {
     expect(h.opened(0).keys.pressed).toBe(1);
   });
 
-  it("starts over on the asked card when the panel only said no card waits, or is leaving", () => {
+  it("lets a panel that only said no card waits, or is leaving, settle its words before it opens again on the card", () => {
     const h = harness({ saved: ON });
     h.press();
     const first = h.opened(0);
     h.controller.ready(first.it, false);
     h.controller.summonOn("card-a");
+    // The page is asked to settle its words first: nothing is destroyed under it.
+    expect(first.did).toEqual(["show-inactive", "hide", "ask-to-leave"]);
+    expect(h.panels).toHaveLength(1);
+    h.controller.hideAsked(first.it);
     expect(first.did.at(-1)).toBe("destroy");
     expect(h.panels).toHaveLength(2);
     const second = h.opened(1);
     h.controller.ready(second.it, true);
     h.controller.leave();
     h.controller.summonOn("card-b");
+    expect(second.did).not.toContain("destroy");
+    expect(h.panels).toHaveLength(2);
+    h.controller.hideAsked(second.it);
     expect(second.did.at(-1)).toBe("destroy");
     expect(h.panels).toHaveLength(3);
   });

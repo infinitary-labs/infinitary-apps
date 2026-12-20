@@ -38,7 +38,7 @@ Rest, open and pop are one black shape that grows and shrinks, and the list and 
   A notification the glance took but never drew is never lost: when the page cannot load, refuses the drawing, or the display hides the glance before the pop reached the screen, the pop's time ends before the page drew it, the app quits, the system notification posts after all (`Pop.lost`); the page says a pop was drawn only when its words are on screen (`glance:pop-shown`), so a pop the open list or the overlay covers is still owed.
 - **Clicks.**
   A pop or a card row opens the card overlay on that card, whether or not the overlay's key is on (`noteNoticedCard` and `noteAskedCard`, then `CardOverlayController.summonOn`), and shows it even when it only informs.
-  With the overlay already up, the click shows that card there (`inf:overlay:target`), where the overlay's own key would close it; where the desktop has no overlay it opens the window on that card.
+  With the overlay already up, the click shows that card there (`inf:overlay:target`), where the overlay's own key would close it, and a panel that is only leaving settles its unsent words first and opens again on the card; a click on a row never spends the pop on show; where the desktop has no overlay it opens the window on that card.
   A pop does what its notification's click does first (`opening`), which shows the first mate the notification is from when the window shows another; a row belongs to the first mate the window shows and opens as it is.
   A working row opens the window on that task (`inf:tasks:show`).
 

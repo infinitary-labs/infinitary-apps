@@ -12,6 +12,8 @@ import { say } from "./claudeSeat";
 import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
 import { heroShotShowing } from "./pictures";
+import { shownCard } from "./stack";
+import { pressWindowKey, untilWindowCommands } from "./windowKeys";
 
 /**
  * The glance at the top of each screen (docs/glance.md; the maintainer's plan for
@@ -80,6 +82,23 @@ async function overlayPage(app: ElectronApplication): Promise<Page> {
     )
     .toBe(true);
   return found as Page;
+}
+
+/** Shows the first mate named from the top line's menu, by its key, as the several-first-mates journey does. */
+async function pick(app: ElectronApplication, page: Page, name: string) {
+  await untilWindowCommands(page, 30_000);
+  await pressWindowKey(app, "i", ["meta"]);
+  const menu = page.getByRole("menu", { name: m.devicesFirstMatesMenu() });
+  await expect(menu).toBeVisible();
+  const item = menu.getByRole("menuitemradio", { name: new RegExp(`^${name}`) });
+  for (
+    let step = 0;
+    step < 4 && !(await item.evaluate((node) => node === document.activeElement));
+    step++
+  )
+    await page.keyboard.press("ArrowDown");
+  await expect(item).toBeFocused();
+  await page.keyboard.press("Enter");
 }
 
 function posted(app: ElectronApplication) {
@@ -237,6 +256,10 @@ test("a click on a pop opens its own card from the other first mate, and a click
       void window.infinitary.devices.join(link);
     }, invite.link);
     await expect(mini.page.locator("[data-first-mate-switcher]")).toBeVisible({ timeout: 60_000 });
+    // Joining shows the other first mate; the window goes back to its own before anything pops.
+    await pick(mini.app, mini.page, "Mac mini");
+    await expect(mini.page.locator("[data-first-mate-own]")).toBeVisible({ timeout: 30_000 });
+    await expect(shownCard(mini.page, PAINT)).toBeVisible({ timeout: 30_000 });
     await mini.page.evaluate(() => window.infinitary.glance.set({ on: true }));
     const glance = await glancePage(mini.app);
 
@@ -250,6 +273,8 @@ test("a click on a pop opens its own card from the other first mate, and a click
         overlay.getByRole("region", { name: MOCK_ANSWER_TITLE, exact: true }),
       ).toBeVisible({ timeout: 60_000 });
       await expect(overlay.getByRole("region", { name: PAINT, exact: true })).toHaveCount(0);
+      // The click did what the notification's click does first: the window now shows the other first mate.
+      await expect(mini.page.locator("[data-first-mate-own]")).toHaveCount(0, { timeout: 30_000 });
     });
 
     await test.step("a row clicked while the overlay is up shows that card there instead of closing it", async () => {

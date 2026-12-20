@@ -1261,7 +1261,11 @@ export async function startApp(
         appVersion:
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
-        restartWindows: startWindowsOver,
+        restartWindows: () => {
+          startWindowsOver();
+          // The shown first mate changed: the glance counts and lists the one now shown.
+          glance?.refresh();
+        },
         relaunch: (how) => {
           // Start it here is asked for one start: no later one carries it on.
           const args = process.argv

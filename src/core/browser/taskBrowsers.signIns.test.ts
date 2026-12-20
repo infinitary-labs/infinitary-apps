@@ -441,10 +441,10 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
   // a program on this computer - one of the open's own requests, its first or a redirect, was an
   // OAuth authorization request (response_type and client_id beside redirect_uri) naming a return
   // address on this computer, and none of its later requests reached that return address itself
-  // with its own query kept - and the page still shows where the open landed, with no move, new
-  // load or failed load since; any other page reopens at its own address. Use my sign-in is
-  // neither offered nor carried out on such a sign-in whose start the task may not open in the
-  // kept profile, and opens there no site the task may not use.
+  // with each pair of its own query kept - and the page still shows where the open landed, with
+  // no move, new load or failed load since; any other page reopens at its own address. Use my
+  // sign-in is neither offered nor carried out on such a sign-in whose start the task may not
+  // open in the kept profile, and opens there no site the task may not use.
   it("bounded check: a sign-in move starts again only an unfinished program's sign-in the page still shows, and Use my sign-in neither offers nor opens one the task may not use", async () => {
     const elsewhere = "https://login.example/log-in";
     const providerSignIn =
@@ -497,6 +497,13 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
         via: ["http://localhost:1456/callback?client=cli&code=c0de&state=s2"],
         lands: elsewhere,
         program: false,
+      },
+      // A pair the return address names twice is kept twice; one is not the return address.
+      "program-sign-in-past-its-repeated-query": {
+        url: "https://login.example/authorize?response_type=code&client_id=app&redirect_uri=http%3A%2F%2Flocalhost%3A1459%2Fcallback%3Fclient%3Dcli%26client%3Dcli&state=s5",
+        via: ["http://localhost:1459/callback?client=cli&code=c0de&state=s5"],
+        lands: elsewhere,
+        program: true,
       },
       // The return address's path asked with another query is not the return address.
       "program-sign-in-past-its-query": {
@@ -634,7 +641,7 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
         }
       }
     }
-    expect(cases).toBe(2 * 15 * 8);
+    expect(cases).toBe(2 * 16 * 8);
   });
 
   it("carries the site's rule on this computer's list in the fact while the captain holds the kept browser, so Return control starts from it", async () => {

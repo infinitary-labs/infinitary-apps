@@ -5,10 +5,16 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "Signing a program on your computer in through a task's browser now finishes",
-      "body": "When a crewmate asks you to sign a program on your computer in through its browser, such as a command-line tool waiting for its sign-in, taking control now opens that sign-in again from its start in the browser that keeps your sign-ins. Signing in there returns to the program, as it expects. Before, the page reopened without the program's waiting request, and signing in ended on the provider's own site.",
-      "noPicture": "No view changes how it looks: the page under your control opens from the sign-in's start, and its address shows it.",
+      "body": "When a crewmate asks you to sign a program on your computer in through its browser, such as a command-line tool, taking control now opens that sign-in again from its start, and signing in returns to the program. Letting the task use a sign-in kept on your computer does the same when that sign-in covers the site where the program's sign-in started; otherwise the card offers Sign in myself. Before, the page reopened without the program's waiting request, and signing in ended on the provider's own site.",
+      "picture": {
+        "dark": "program-sign-in-starts-again-dark.webp",
+        "light": "program-sign-in-starts-again-light.webp",
+        "alt": "A task's browser under your control after signing in: its address is the program's return page on localhost with a code, and the page says the program is signed in, beside the crewmate's card asking to sign the program in"
+      },
       "noDocsSite": "The crew's browser page says what a sign-in keeps, not where its page reopens; this fix makes a sign-in that returns to a program on the computer finish.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []

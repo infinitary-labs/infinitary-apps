@@ -41,6 +41,24 @@ export function onNoticedCard(listener: () => void): () => void {
   };
 }
 
+/**
+ * The card a click on the glance's pop or row asked the overlay for: unlike the noticed card, the
+ * overlay shows it whether or not it asks for a choice, since a person pointed at it. Taken once
+ * by the page that starts for it, and forgotten after `ASKED_LIFE_MS` if no page does.
+ */
+export const ASKED_LIFE_MS = 10_000;
+let asked: { cardId: string; at: number } | null = null;
+
+export function noteAskedCard(cardId: string, now = Date.now()): void {
+  asked = { cardId, at: now };
+}
+
+export function takeAskedCard(now = Date.now()): string | null {
+  const taken = asked;
+  asked = null;
+  return taken && now - taken.at <= ASKED_LIFE_MS ? taken.cardId : null;
+}
+
 export function noticedCard(): string | null {
   return noticed;
 }

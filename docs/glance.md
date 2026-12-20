@@ -35,9 +35,10 @@ Rest, open and pop are one black shape that grows and shrinks, and the list and 
   It shows only with no Infinitary window in front and the Notifications switch on, on the display under the pointer, and it is held while the pointer rests on it.
   Pops that arrive meanwhile wait, and the pop says how many (`PopQueue`).
   It is silent.
-  A notification the glance took but never drew is never lost: when the page cannot load, refuses the drawing, or the display hides the glance before the pop reached the screen, the system notification posts after all (`Pop.lost`); the page says a pop was drawn only when its words are on screen (`glance:pop-shown`), so a pop the open list or the overlay covers is still owed.
+  A notification the glance took but never drew is never lost: when the page cannot load, refuses the drawing, or the display hides the glance before the pop reached the screen, the pop's time ends before the page drew it, the app quits, the system notification posts after all (`Pop.lost`); the page says a pop was drawn only when its words are on screen (`glance:pop-shown`), so a pop the open list or the overlay covers is still owed.
 - **Clicks.**
-  A pop or a card row opens the card overlay on that card, whether or not the overlay's key is on (`noteNoticedCard`, then `CardOverlayController.summon`); where the desktop has no overlay it opens the window on that card.
+  A pop or a card row opens the card overlay on that card, whether or not the overlay's key is on (`noteNoticedCard` and `noteAskedCard`, then `CardOverlayController.summonOn`), and shows it even when it only informs.
+  With the overlay already up, the click shows that card there (`inf:overlay:target`), where the overlay's own key would close it; where the desktop has no overlay it opens the window on that card.
   A pop does what its notification's click does first (`opening`), which shows the first mate the notification is from when the window shows another; a row belongs to the first mate the window shows and opens as it is.
   A working row opens the window on that task (`inf:tasks:show`).
 
@@ -53,7 +54,7 @@ On a Mac it is a `panel` window at screen-saver level able to sit over the menu 
 
 It is hidden when both counts are zero, an Infinitary window is in front, the display shows a full-screen app or hides its menu bar, or the screen is locked; the system notification posts as it always did in those cases.
 On a Mac a display with no menu bar strip in its work area counts as covered (`macMenuBarHidden`); on Windows a display is covered when the window in front has no title bar, is not Windows' own desktop, and fills that display's rectangle (`fullScreenWindow`, `coversDisplay`), so a borderless and an exclusive full-screen program both count and only the display they fill loses its glance.
-Windows tells nothing when a program starts or ends full screen, so while the glance has anything to say there (either count above zero), it checks every half second (`WATCH_MS`), hides the covered display, and brings it back when the program ends; with both counts at zero no timer runs.
+Windows tells nothing when a program starts or ends full screen, so while the glance has anything to say there (either count above zero), it checks every half second (`WATCH_MS`), hides the covered display, and brings it back when the program ends; a tick redraws only a display whose being hidden changed, never one that stays as it is, and only the window in front is read, so a program that fills a display while another window has the focus is not seen; with both counts at zero no timer runs.
 The captain chose to keep this check, which departs from the plan's "no timer or poll while idle" only while the glance has something to say.
 
 ## Care
@@ -67,7 +68,7 @@ The window keeps no preload, never hears an app push, and is left out of `appWin
 
 ## Checks
 
-- Unit: `src/main/notch/glance.test.ts` (a pop never drawn posts its notification, a pop's click names the own first mate, the Windows watch and shape, a hidden Mac window passes clicks), `src/main/notch/view.test.ts`, `src/main/notch/placement.test.ts` (notch, no notch, several displays, Windows, covered display) and `src/main/notch/state.test.ts` (which state shows, the pop queue).
+- Unit: `src/main/notch/glance.test.ts` (a pop never drawn posts its notification, a pop's click names the own first mate, the Windows watch redrawing only a changed display, the shape, a hidden Mac window passes clicks), `src/main/cardOverlay.test.ts` (a click shows its card in a panel already up) and `src/main/notifiedCard.test.ts`, `src/main/notch/view.test.ts`, `src/main/notch/placement.test.ts` (notch, no notch, several displays, Windows, covered display) and `src/main/notch/state.test.ts` (which state shows, the pop queue).
 - Page: `tests/browser/glance-page.test.ts` (counts, the 0.3 s rest, rows and their clicks, the pop, right to left, the shape the Windows window is given).
-- Journey: `tests/e2e/glance.spec.ts` (the switch, the counts, the list, a new card's pop in place of the notification, a click opening the overlay).
-- Windows: `tests/windows/glance-windows.spec.ts` on the installed app.
+- Journey: `tests/e2e/glance.spec.ts` (the switch, the counts, the list, a new card's pop in place of the notification, a click opening the overlay on its own card from two first mates, and a second click showing another card in the panel already up).
+- Windows: `tests/windows/glance-windows.spec.ts` on the exact build `INFINITARY_INSTALLED_APP` names, never an installed copy found by its uninstall entry; it records that executable's digest, uses a real pointer and click on the bar and a row, and covers the primary display only.

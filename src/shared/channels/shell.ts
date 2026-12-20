@@ -220,6 +220,8 @@ export const shellChannels = {
     request: z.tuple([]),
     response: z.object({
       cardId: z.string().min(1).max(256).nullable(),
+      /** The card a click on the glance asked for, which the overlay shows whether or not it asks. */
+      asked: z.string().min(1).max(256).nullable().optional(),
       lent: lentDraftSchema.nullable().optional(),
     }),
   },

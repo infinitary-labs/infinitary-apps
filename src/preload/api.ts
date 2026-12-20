@@ -318,6 +318,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       shape: (boxes) => invoke("inf:overlay:shape", boxes),
       wide: (wide) => invoke("inf:overlay:wide", wide),
       onLeave: (listener) => subscribe("inf:overlay:leave", () => listener()),
+      onTarget: (listener) => subscribe("inf:overlay:target", ({ cardId }) => listener(cardId)),
       handBack: (lent) => invoke("inf:overlay:hand-back", lent),
       onLendAsk: (listener) => subscribe("inf:composer:lend-ask", ({ ask }) => listener(ask)),
       lend: (lent) => invoke("inf:composer:lent", lent),

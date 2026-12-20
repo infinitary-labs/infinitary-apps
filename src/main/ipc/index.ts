@@ -51,7 +51,7 @@ import {
 import type { KeyReminderStore } from "../keyReminders";
 import type { WorkLocalYes } from "../localYesWork";
 import type { GlanceHost } from "../notch/host";
-import { noticedCard, takeNotifiedCard } from "../notifiedCard";
+import { noticedCard, takeAskedCard, takeNotifiedCard } from "../notifiedCard";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
@@ -273,7 +273,7 @@ export function registerIpc(options: IpcOptions): void {
     if (!panel) return { cardId: null, lent: null };
     await cardOverlay.controller.pressed(panel);
     // Lent at the key, so the box opens with the words the window holds as it is pressed, or those kept.
-    return { cardId: noticedCard(), lent: await cardOverlay.drafts.lend() };
+    return { cardId: noticedCard(), asked: takeAskedCard(), lent: await cardOverlay.drafts.lend() };
   });
   handleInvoke("inf:overlay:hand-back", rendererSource, (event, lent) => {
     if (cardOverlay.panelOf(event.sender)) cardOverlay.drafts.handBack(lent);

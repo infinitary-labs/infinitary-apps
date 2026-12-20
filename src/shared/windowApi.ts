@@ -564,6 +564,7 @@ export type FirstmateApi = {
      */
     start: () => Promise<{
       cardId: string | null;
+      asked?: string | null;
       lent?: import("./overlayDraft").LentDraft | null;
     }>;
     /** The overlay's message box hands its message back as the overlay goes, to the window or to be kept. */
@@ -580,6 +581,8 @@ export type FirstmateApi = {
     wide: (wide: boolean) => Promise<{ ok: true }>;
     /** The panel is going: settle unsent words, then `hide`. */
     onLeave: (listener: () => void) => () => void;
+    /** The panel is up and a click on a pop or a glance row asked for this card: show it. */
+    onTarget: (listener: (cardId: string) => void) => () => void;
     /** The window: the overlay asks for its unsent message; answer with `lend`. */
     onLendAsk: (listener: (ask: number) => void) => () => void;
     /** The window lends its unsent message for the overlay's opening `ask`. */

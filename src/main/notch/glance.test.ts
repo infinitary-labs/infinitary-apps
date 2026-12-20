@@ -207,6 +207,35 @@ describe("a notification the glance took but never drew posts after all", () => 
     expect(unseen).toHaveBeenCalledTimes(1);
   });
 
+  it("posts when the pop's time runs out before the page ever drew it", async () => {
+    const { glance } = await shown("win32");
+    const lost = vi.fn();
+    glance.pop(NOTICE, lost);
+    await flush();
+    first().console?.({ message: "glance:pop-done" });
+    expect(lost).toHaveBeenCalledTimes(1);
+  });
+
+  it("posts what it still owes when the app quits", async () => {
+    const { glance } = await shown("win32");
+    const lost = vi.fn();
+    glance.pop(NOTICE, lost);
+    await flush();
+    glance.dispose();
+    expect(lost).toHaveBeenCalledTimes(1);
+  });
+
+  it("posts nothing for a pop the page drew and the person let run out", async () => {
+    const { glance } = await shown("win32");
+    const lost = vi.fn();
+    glance.pop(NOTICE, lost);
+    await flush();
+    drawn(first());
+    first().console?.({ message: "glance:pop-done" });
+    glance.dispose();
+    expect(lost).not.toHaveBeenCalled();
+  });
+
   it("does not take the notice at all while it would not show", async () => {
     const { glance } = await shown("win32");
     h.state.program = FILLS_FIRST;
@@ -274,6 +303,42 @@ describe("on Windows the glance leaves only the display a program fills, at once
     for (const run of clock.runs) run();
     await flush();
     expect(first().visible).toBe(true);
+    made.glance.dispose();
+  });
+
+  it("redraws nothing on a tick that finds every display as it was", async () => {
+    const made = make("win32");
+    made.glance.setOn(true);
+    await flush();
+    made.glance.update(WORKING);
+    await flush();
+    const drawsBefore = [first(), secondWindow()].map(
+      (win) => win.webContents.executeJavaScript.mock.calls.length,
+    );
+    for (let tick = 0; tick < 3; tick++) for (const run of clock.runs) run();
+    await flush();
+    expect(
+      [first(), secondWindow()].map((win) => win.webContents.executeJavaScript.mock.calls.length),
+    ).toEqual(drawsBefore);
+    made.glance.dispose();
+  });
+
+  it("on a tick that finds one display changed, redraws that one only", async () => {
+    const made = make("win32");
+    made.glance.setOn(true);
+    await flush();
+    made.glance.update(WORKING);
+    await flush();
+    h.state.program = FILLS_FIRST;
+    for (const run of clock.runs) run();
+    await flush();
+    const drawsOfSecond = secondWindow().webContents.executeJavaScript.mock.calls.length;
+    const drawsOfFirst = first().webContents.executeJavaScript.mock.calls.length;
+    h.state.program = null;
+    for (const run of clock.runs) run();
+    await flush();
+    expect(first().webContents.executeJavaScript.mock.calls.length).toBe(drawsOfFirst + 1);
+    expect(secondWindow().webContents.executeJavaScript.mock.calls.length).toBe(drawsOfSecond);
     made.glance.dispose();
   });
 

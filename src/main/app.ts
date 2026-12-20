@@ -108,7 +108,7 @@ import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStar
 import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
 import { GlanceHost, glanceAbsent } from "./notch/host";
-import { noteNoticedCard, noteNotifiedCard } from "./notifiedCard";
+import { noteAskedCard, noteNoticedCard, noteNotifiedCard } from "./notifiedCard";
 import { removeOldCompileCache } from "./oldCompileCache";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, presenceWatch } from "./presence";
@@ -1471,9 +1471,10 @@ export async function startApp(
           openCard: (cardId, opening) => {
             const open = () => {
               noteNoticedCard(cardId);
-              if (cardOverlay.controller.current().problem === null)
-                cardOverlay.controller.summon();
-              else {
+              if (cardOverlay.controller.current().problem === null) {
+                noteAskedCard(cardId);
+                cardOverlay.controller.summonOn(cardId);
+              } else {
                 noteNotifiedCard(cardId);
                 reopen();
               }

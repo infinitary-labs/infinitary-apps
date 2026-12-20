@@ -34,3 +34,19 @@ describe("overlayTarget", () => {
     expect(overlayTarget([], undefined, "notified")).toBeNull();
   });
 });
+
+describe("a card a click on the glance asked for", () => {
+  const stack = [
+    { id: "decision", actions: [{}] },
+    { id: "note", actions: [] },
+  ];
+  it("shows even when it only informs and a decision waits ahead of it", () => {
+    expect(overlayTarget(stack, "decision", null, "note")).toBe("note");
+  });
+  it("wins over the card the newest notification was about", () => {
+    expect(overlayTarget(stack, undefined, "decision", "note")).toBe("note");
+  });
+  it("falls back to the usual rule when it is no longer on the stack", () => {
+    expect(overlayTarget(stack, undefined, null, "gone")).toBe("decision");
+  });
+});

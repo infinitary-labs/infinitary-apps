@@ -10,7 +10,7 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { say } from "./claudeSeat";
 import { launchApp } from "./launch";
-import { ANSWER_PROMPT_MARKER } from "./mockProvider";
+import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
 import { heroShotShowing } from "./pictures";
 
 /**
@@ -207,5 +207,62 @@ test("a new card's words show as the glance's pop, no system notification is pos
     });
   } finally {
     await launched.close();
+  }
+});
+
+test("a click on a pop opens its own card from the other first mate, and a click on a row shows another card in the overlay already up", async () => {
+  test.setTimeout(360_000);
+  const homePro = scratchDir("glance-pro-");
+  seedCard(homePro, CHART, "card-chart-the-harbour");
+  const homeMini = scratchDir("glance-mini-");
+  seedCard(homeMini, PAINT, "card-paint-the-boathouse");
+  const provider = await startMockProvider();
+  const pro = await launchApp({
+    userDataDir: homePro,
+    reuseMockProvider: provider,
+    env: { INFINITARY_DEVICE_NAME: "MacBook Pro" },
+  });
+  const mini = await launchApp({
+    userDataDir: homeMini,
+    reuseMockProvider: provider,
+    env: {
+      INFINITARY_DEVICE_NAME: "Mac mini",
+      INFINITARY_GLANCE: "1",
+      INFINITARY_NOTIFICATIONS_STAND_IN: "1",
+    },
+  });
+  try {
+    const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+    await mini.page.evaluate((link) => {
+      void window.infinitary.devices.join(link);
+    }, invite.link);
+    await expect(mini.page.locator("[data-first-mate-switcher]")).toBeVisible({ timeout: 60_000 });
+    await mini.page.evaluate(() => window.infinitary.glance.set({ on: true }));
+    const glance = await glancePage(mini.app);
+
+    await test.step("a pop from the other first mate opens that first mate's own card, not the one this window shows", async () => {
+      // The window shows its own first mate and its own card; the other one answers with a note.
+      await say(pro.page, `${ANSWER_PROMPT_MARKER} is the harbour charted?`);
+      await expect(glance.locator("#pop")).toBeVisible({ timeout: 60_000 });
+      await glance.locator("#pop").click();
+      const overlay = await overlayPage(mini.app);
+      await expect(
+        overlay.getByRole("region", { name: MOCK_ANSWER_TITLE, exact: true }),
+      ).toBeVisible({ timeout: 60_000 });
+      await expect(overlay.getByRole("region", { name: PAINT, exact: true })).toHaveCount(0);
+    });
+
+    await test.step("a row clicked while the overlay is up shows that card there instead of closing it", async () => {
+      await glance.locator("#shape").dispatchEvent("mouseenter");
+      await glance.locator("#list [data-row]", { hasText: CHART }).click({ timeout: 60_000 });
+      const overlay = await overlayPage(mini.app);
+      await expect(overlay.getByRole("region", { name: CHART, exact: true })).toBeVisible({
+        timeout: 30_000,
+      });
+    });
+  } finally {
+    await mini.close();
+    await pro.close();
+    await provider.close();
   }
 });

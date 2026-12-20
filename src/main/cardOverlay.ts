@@ -32,6 +32,8 @@ export type OverlayPanel = {
   destroy(): void;
   /** Asks its page to let go: settle its unsent words, then ask `hideAsked`. */
   askToLeave(): void;
+  /** Asks its page, already up, to show this card. */
+  retarget(cardId: string): void;
   /** The key was pressed for this panel: it moves to the display the pointer is on and notes the app in front. */
   summoned(): void;
 };
@@ -209,6 +211,20 @@ export class CardOverlayController {
     const phase = this.phase;
     if (phase.kind !== "warm" || phase.panel !== panel) return Promise.resolve();
     return new Promise((resolve) => phase.waiting.push(resolve));
+  }
+
+  /**
+   * A click on a pop or a glance row asked for `cardId`: opens the overlay on it, and with the
+   * overlay already up shows that card there, where the key would close it.
+   */
+  summonOn(cardId: string): void {
+    const phase = this.phase;
+    if (phase.kind === "answering") phase.panel.retarget(cardId);
+    else if (phase.kind === "nothing" || phase.kind === "leaving") {
+      // Its words about no card, or its leaving, must not swallow the click: it starts over on the card.
+      this.finish();
+      this.summon();
+    } else this.summon();
   }
 
   /** The system shortcut was pressed. */

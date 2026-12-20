@@ -112,13 +112,24 @@ export function CardOverlay() {
 
   useEffect(() => window.infinitary.cardOverlay.onLeave(leave), [leave]);
 
+  // A click on a pop or a glance row while the panel is up: the card it is about comes to the front.
+  useEffect(
+    () =>
+      window.infinitary.cardOverlay.onTarget((cardId) => {
+        const state = useShellStore.getState();
+        const target = overlayTarget(stackOf(state), shownEntry(state)?.id, null, cardId);
+        if (target !== null) state.focusCard(target);
+      }),
+    [],
+  );
+
   // The first reads, then the card to show: the notified one while it asks.
   useEffect(() => {
     void Promise.all([startOverlayStore(), window.infinitary.cardOverlay.start()])
-      .then(([, { cardId, lent }]) => {
+      .then(([, { cardId, asked, lent }]) => {
         takeLentDraft(lent);
         const state = useShellStore.getState();
-        const target = overlayTarget(stackOf(state), shownEntry(state)?.id, cardId);
+        const target = overlayTarget(stackOf(state), shownEntry(state)?.id, cardId, asked);
         if (target !== null) state.focusCard(target);
         setPhase("cards");
       })

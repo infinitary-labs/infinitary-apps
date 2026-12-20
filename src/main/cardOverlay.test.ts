@@ -36,6 +36,7 @@ function panel() {
     hide: () => did.push("hide"),
     destroy: () => did.push("destroy"),
     askToLeave: () => did.push("ask-to-leave"),
+    retarget: (cardId) => did.push(`retarget:${cardId}`),
   };
   return { it, did, keys };
 }
@@ -249,6 +250,40 @@ describe("the card overlay's panel", () => {
     expect(first.did).toEqual(["show-inactive"]);
     h.advance(NOTHING_WAITS_MS);
     expect(first.did).toEqual(["show-inactive", "hide", "ask-to-leave"]);
+  });
+
+  // The glance's pop or row asks for a card (docs/glance.md, "A click"): the key would close an open panel.
+  it("shows the asked card in a panel already up, where the key would close it", () => {
+    const h = harness({ saved: ON });
+    h.press();
+    const first = h.opened(0);
+    h.controller.ready(first.it, true);
+    h.controller.summonOn("card-b");
+    expect(first.did).toEqual(["show", "retarget:card-b"]);
+    expect(h.panels).toHaveLength(1);
+  });
+
+  it("opens a closed panel on a card asked for, with the key off or on", () => {
+    const h = harness({ saved: ON });
+    h.controller.summonOn("card-a");
+    expect(h.panels).toHaveLength(1);
+    expect(h.opened(0).keys.pressed).toBe(1);
+  });
+
+  it("starts over on the asked card when the panel only said no card waits, or is leaving", () => {
+    const h = harness({ saved: ON });
+    h.press();
+    const first = h.opened(0);
+    h.controller.ready(first.it, false);
+    h.controller.summonOn("card-a");
+    expect(first.did.at(-1)).toBe("destroy");
+    expect(h.panels).toHaveLength(2);
+    const second = h.opened(1);
+    h.controller.ready(second.it, true);
+    h.controller.leave();
+    h.controller.summonOn("card-b");
+    expect(second.did.at(-1)).toBe("destroy");
+    expect(h.panels).toHaveLength(3);
   });
 
   it("spends a press made while its page starts on nothing", () => {

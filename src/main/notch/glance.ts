@@ -137,6 +137,7 @@ export class NotchGlance {
   dispose(): void {
     this.watching?.();
     this.watching = undefined;
+    this.clearPops();
     for (const { win } of this.panels.values()) if (!win.isDestroyed()) win.destroy();
     this.panels.clear();
   }
@@ -160,7 +161,7 @@ export class NotchGlance {
     // Wanted while the glance has something to say, even when a program that holds the screen hides it: it must come back when that program ends, which Windows does not announce.
     const wanted = this.on && (this.glance.working > 0 || this.glance.open > 0);
     if (wanted && !this.watching) {
-      const run = () => this.paintAll();
+      const run = () => this.recheck();
       this.watching =
         this.env.every?.(run, WATCH_MS) ??
         (() => {
@@ -230,6 +231,17 @@ export class NotchGlance {
       }
     }
     this.paintAll();
+  }
+
+  /**
+   * The Windows watch's tick: only a display whose being hidden has changed is touched, so a
+   * glance that stays as it is is never redrawn, which would reset a hover or a pop's countdown.
+   */
+  private recheck(): void {
+    for (const id of this.placements.keys()) {
+      const panel = this.panels.get(id);
+      if (panel?.shown !== !this.hidden(id)) this.paint(id);
+    }
   }
 
   private paintAll(): void {
@@ -343,7 +355,10 @@ export class NotchGlance {
       panel.win.setIgnoreMouseEvents(true, { forward: true });
     else if (signal.kind === "shape" && windows) panel.win.setShape(signal.rects);
     else if (signal.kind === "pop-done") {
+      // A pop that goes without the page ever having drawn it still owes its notification.
+      const done = panel.pops.current()?.pop;
       panel.pops.finish();
+      if (done && !done.seen) done.lost?.();
       this.paint(id);
     } else if (signal.kind === "pop-shown") {
       // The page drew this pop's words on screen: only now is the notification it replaced not owed.

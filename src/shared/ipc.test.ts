@@ -483,6 +483,7 @@ describe("ipc contract", () => {
       "inf:glance:settings",
       "inf:overlay:settings",
       "inf:overlay:leave",
+      "inf:overlay:target",
       // INF-7222's accepted plan: the window asked for its unsent message, given it back,
       // and told words are kept (docs/card-overlay.md, "The message box").
       "inf:composer:lend-ask",

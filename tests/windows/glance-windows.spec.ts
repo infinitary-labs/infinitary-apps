@@ -1,5 +1,6 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { promptInput } from "../e2e/prompt";
@@ -11,13 +12,15 @@ import {
   EX_STYLE,
   frontWindow,
   notificationState,
+  pressKeys,
   type StandInGame,
   shownWindows,
   startStandInGame,
+  VK,
   windowAt,
   workAreaAt,
 } from "./overlayDesktop";
-import { removalEntries, screenshot, uninstallerOf } from "./windowsMachine";
+import { screenshot } from "./windowsMachine";
 
 /**
  * The glance on Windows 11 (docs/glance.md; the maintainer's plan for the Notch,
@@ -46,9 +49,19 @@ function glanceWindow(appPid: number) {
 
 test("on Windows the glance is off until General's switch turns it on, then sits at the top centre as a topmost tool window and shows the waiting card", async () => {
   test.setTimeout(20 * 60_000);
-  const [entry] = removalEntries();
-  if (!entry) throw new Error("The app is not installed");
-  process.env.INFINITARY_INSTALLED_APP = join(dirname(uninstallerOf(entry)), "Infinitary.exe");
+  // The exact build under test: the executable of the unpacked or installed build of the commit
+  // being checked, named by the runner. Another installed copy on the PC is never picked up.
+  const executable = process.env.INFINITARY_INSTALLED_APP?.trim();
+  if (!executable) {
+    throw new Error(
+      "INFINITARY_INSTALLED_APP names the executable of the exact build under test (docs/glance.md, Checks).",
+    );
+  }
+  if (evidence) {
+    mkdirSync(evidence, { recursive: true });
+    const digest = createHash("sha256").update(readFileSync(executable)).digest("hex");
+    writeFileSync(join(evidence, "glance-build.txt"), `${executable}\nsha256 ${digest}\n`);
+  }
 
   const app: InstalledApp = await launchInstalled({ scenarios: [overlayCards] });
   const appPid = app.process.pid ?? 0;
@@ -149,6 +162,27 @@ test("on Windows the glance is off until General's switch turns it on, then sits
         .toBe(true);
       under.end();
       game = undefined;
+    });
+
+    await test.step("a real pointer resting on the bar opens the list, and a real click on a row opens the card overlay", async () => {
+      const glance = glanceWindow(appPid);
+      if (!glance) throw new Error("The glance shows no window");
+      const middle = Math.round((glance.left + glance.right) / 2);
+      const before = shownWindows([appPid]).length;
+      // The pointer goes to the bar and stays: a click there changes nothing, and the rest opens the list.
+      clickAt(middle, glance.top + Math.round(BAR_HEIGHT / 2));
+      const rowY = glance.top + BAR_HEIGHT + 20;
+      await expect.poll(() => windowAt(middle, rowY).hwnd, { timeout: 10_000 }).toBe(glance.hwnd);
+      clickAt(middle, rowY);
+      await expect
+        .poll(() => shownWindows([appPid]).length, { timeout: 30_000 })
+        .toBeGreaterThan(before);
+      if (evidence) screenshot(join(evidence, "glance-windows-overlay.png"));
+      // Escape sends the overlay away, so the next step starts with only the glance up.
+      pressKeys(VK.escape);
+      await expect
+        .poll(() => shownWindows([appPid]).length, { timeout: 15_000 })
+        .toBeLessThanOrEqual(before);
     });
 
     await test.step("a program that fills the screen hides the glance at once, and it comes back soon after the program ends, with no event of the app's to hear", async () => {

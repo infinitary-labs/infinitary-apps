@@ -193,8 +193,9 @@ export type SpentAllowanceSeams = {
 
 /**
  * Record a typed cut-off a session observed. A spent allowance that names no
- * reset (xAI's 402 or an Antigravity `refusal` stop) is held until the reset of the
- * limiting window of the account's latest reading, and that window reads 0%
+ * reset (xAI's 402, an Antigravity `refusal` stop or a Codex usage limit) is
+ * held until the reset of the window `heldAgainst` picks from the account's
+ * latest reading (Codex: the latest spent window), and that window reads 0%
  * left until then, the way a Claude refusal is laid over its meter - otherwise
  * the hold alone would not keep this Mac's routing away. With no reset to hold
  * against the vault keeps it an ordinary failed turn. Either hold keeps what

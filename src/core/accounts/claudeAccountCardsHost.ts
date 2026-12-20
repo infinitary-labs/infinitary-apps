@@ -118,7 +118,7 @@ export type ClaudeDisconnect = { label: string; moving: string[]; remaining: str
  * task changes: work on a spent Claude or Codex account moves by itself
  * between turns to another account of that provider on the same computer its
  * project may use. The switch card is Claude's and the one-active
- * providers': it offers only Claude work that cannot move by itself. A computer that has said nothing
+ * providers' (Antigravity): it offers work that cannot move by itself. A computer that has said nothing
  * of its sign-ins yet keeps what it had; one the home let go takes its
  * cards with it. A failed sync is logged, never thrown, so a card that
  * cannot be raised never stops the tick or the sign-in that asked for it.

@@ -290,6 +290,26 @@ describe.each(["openai-completions", "openai-responses"] as const)(
       expect(requests).toBe(1);
     });
 
+    it("stands a reply that calls a tool the turn does not offer, for the agent to refuse it back", async () => {
+      // The model can correct itself on the recoverable "Tool not found" result
+      // Pi's agent answers with; failing the turn repeated the call on every wake.
+      let requests = 0;
+      const base = await fixture((_req, res) => {
+        requests++;
+        sendCustomStream(res, callStream("firstmate_echo", '{"text":"FIRSTMATE_CUSTOM_API_OK"}'));
+      });
+      const reply = await generateCustomApi(client(base), generation(protocol));
+      expect(reply.stopReason).toBe("toolUse");
+      expect(callsOf(reply)).toEqual([
+        {
+          id: expect.any(String),
+          name: "firstmate_echo",
+          arguments: { text: "FIRSTMATE_CUSTOM_API_OK" },
+        },
+      ]);
+      expect(requests).toBe(1);
+    });
+
     it("invalidates proof for each relevant revision but not canonical outer whitespace", async () => {
       let requests = 0;
       const base = await fixture((_req, res) => {

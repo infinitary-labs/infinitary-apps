@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "unoffered-tool-call-recovers",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A custom connection's turn keeps going when the model names a tool the turn does not offer",
+      "body": "When a model on a custom API connection calls a tool the current turn does not offer, the call now comes back to the model as an ordinary tool error it can read and correct, and the turn goes on. Before, the whole turn failed with a message about the connection's protocol, the model repeated the same call on every try, and the work never moved. The failure message that remains for replies the protocol truly cannot use now says the reply, not the connection, did not fit.",
+      "noPicture": "No screen changes: a turn that would have failed now continues, and only a failure card's wording changed.",
+      "noDocsSite": "The subscriptions page describes connecting a custom API and its checks, not its reply handling, and no page quotes the old failure wording.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

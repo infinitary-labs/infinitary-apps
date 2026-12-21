@@ -255,7 +255,8 @@ test("on Windows the glance is off until General's switch turns it on, then sits
           top: glance.top + px(BAR_HEIGHT + 20),
           width: px(GLANCE_WIDTH),
           height: px(160),
-          topmost: true,
+          // An ordinary window: a topmost one started after the glance sits above it, not beneath.
+          topmost: false,
         },
       );
       game = under;

@@ -9,7 +9,7 @@
       "picture": {
         "dark": "glance-at-the-top-of-the-screen-dark.webp",
         "light": "glance-at-the-top-of-the-screen-light.webp",
-        "alt": "A black strip at the top of the screen with two counts, 0 crew working and 1 card waiting, and under them a one-line pop with a card's kind, its words and an orange countdown line"
+        "alt": "A black strip at the top of the screen with two counts, 2 crew working and 1 card waiting, and under them a pop asking to approve the release notes for 1.4, with an orange countdown line"
       },
       "docsSite": ["settings"],
       "provenance": { "origin": "change" }

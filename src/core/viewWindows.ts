@@ -13,7 +13,7 @@ import {
   windowAskSchema,
 } from "@shared/windowAsks";
 import type { FilePicker } from "./browser/captainFiles";
-import { LOCAL_CLIENT } from "./connection/connection";
+import { LOCAL_CLIENT } from "./connection/connectionTypes";
 import { contractChange } from "./connection/contractChanges";
 import type { CoreActor } from "./dispatcher";
 

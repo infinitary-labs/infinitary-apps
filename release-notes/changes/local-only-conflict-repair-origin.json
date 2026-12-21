@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "local-only-conflict-repair-origin",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A repaired merge card shows again for work that merges locally",
+      "body": "When a task in a project whose work merges on this computer had its branch moved onto a newer main, the crewmate's repair declaration was refused, so a new merge card for the repaired branch could not be shown. The repair is now recorded and the repaired merge card appears.",
+      "noPicture": "The merge card looks the same before and after; only the refusal that kept a repaired card from showing is gone.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -199,6 +199,7 @@ export const SPLIT_OWNER_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/changePublication.test.ts",
       "src/core/orchestrator/changeRebuild.local.git.test.ts",
       "src/core/orchestrator/changeRebuild.test.ts",
+      "src/core/orchestrator/conflictRepair.local.git.test.ts",
       "src/core/orchestrator/ownBatchBranch.bounded.test.ts",
       "src/core/orchestrator/ownBatchChange.held.test.ts",
       "src/core/orchestrator/ownBatchChange.ownPull.test.ts",

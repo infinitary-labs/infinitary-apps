@@ -1,6 +1,13 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { createServer as createSecureServer } from "node:https";
 import { connect } from "node:net";
@@ -206,6 +213,12 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
   if (path === "/sent") {
     response.writeHead(200, { "content-type": "text/html" });
     response.end("<title>Sent</title><p>sent</p>");
+    return;
+  }
+  // A page the site lets the browser keep for an hour, as an account page may.
+  if (path === "/kept-an-hour") {
+    response.writeHead(200, { "content-type": "text/html", "cache-control": "max-age=3600" });
+    response.end("<!doctype html><title>Account</title><p>your account</p>");
     return;
   }
   if (path.endsWith(".png")) {
@@ -1021,6 +1034,49 @@ describe.skipIf(!chrome)("the person's own browser, never a task browser's Chrom
     page.close();
   });
 
+  // Outside request #1988: on a Mac, Chrome reads a zoomed window as
+  // maximized even in the Dock, and so every later window of a profile that
+  // kept a zoomed window's frame, and the person's own Chrome opened every
+  // 3 s with no click (a lab counted 10 in 30 s in the kept profile).
+  it.runIf(process.platform === "darwin")(
+    "leaves a zoomed task window in the Dock handing the person's own browser nothing, and opens it once for a Dock click",
+    { timeout: 30_000 },
+    async () => {
+      const dir = scratchDir("chrome-engine-");
+      // A person zooms a task window out of the Dock; Chrome keeps its frame
+      // in the profile as the window closes.
+      const before = engine(dir, { kept: true });
+      const first = await before.open((await opening()).open);
+      const zoomed = before.pages()[0];
+      await zoomed?.undock();
+      await until(async () => (await zoomed?.windowState()) === "normal" || undefined);
+      await zoomed?.zoom();
+      await until(async () => (await zoomed?.windowState()) === "maximized" || undefined);
+      first.close();
+      await until(() => before.pages().length === 0 || undefined);
+      await before.stop();
+
+      const handed: (string | undefined)[] = [];
+      const kept = engine(dir, { kept: true }, undefined, (url) => handed.push(url));
+      const page = await kept.open((await opening()).open);
+      await page.load(local("/"));
+      const reading = kept.pages()[0];
+      expect(await reading?.windowState()).toBe("maximized");
+      // The watcher holds for 1.5 s after a page opens, then looks every 0.3 s.
+      await new Promise((resolve) => setTimeout(resolve, 3_000));
+      expect(handed).toEqual([]);
+      expect(await reading?.shown()).toBe(false);
+
+      await reading?.undock();
+      await until(() => handed.length > 0 || undefined);
+      expect(handed).toEqual([undefined]);
+      expect(await until(async () => (await reading?.shown()) === false || undefined)).toBe(true);
+      // Still zoomed: the window that came out read maximized too.
+      expect(await reading?.windowState()).toBe("maximized");
+      page.close();
+    },
+  );
+
   it("opens a page's own second page and new tab as the browser's, handing the person's own browser nothing", async () => {
     secondPages.length = 0;
     const handed: (string | undefined)[] = [];
@@ -1555,5 +1611,102 @@ describe.skipIf(!chrome)("the audit stream through Google Chrome", () => {
       telemetry.stop();
       await telemetry.spool.running()?.catch(() => undefined);
     }
+  });
+});
+
+/**
+ * Where Chrome keeps a profile's disk cache (docs/task-browser.md, "Installed
+ * browser engines"; INF-16035): inside the profile folder. For a profile under
+ * the app data folder, as the app's are on a Mac and on Linux, Chrome would
+ * otherwise keep it in the cache folder, which the files command does not
+ * refuse and a fresh profile's stop left behind. Each profile sits under a
+ * scratch home's app data folder: Chrome takes its home from
+ * CFFIXED_USER_HOME on a Mac and its folders from XDG_CONFIG_HOME and
+ * XDG_CACHE_HOME on Linux.
+ */
+describe.skipIf(!chrome)("the disk cache of a profile under the app data folder", () => {
+  function underAppData(): { env: () => NodeJS.ProcessEnv; data: string; caches: string } {
+    const mac = process.platform === "darwin";
+    // Chrome reads a Mac profile by its real path, `/private/var/...` under the
+    // temporary folder, and CoreFoundation's home as `/var/...`, so there the
+    // two never match and Chrome keeps the cache inside the profile unasked.
+    // The data volume's own path for the same folder reads the same to both.
+    const home = mac
+      ? join("/System/Volumes/Data", realpathSync(scratchDir("chrome-home-")))
+      : scratchDir("chrome-home-");
+    return {
+      env: () => ({
+        ...chromiumTempEnv(),
+        CFFIXED_USER_HOME: home,
+        XDG_CONFIG_HOME: join(home, ".config"),
+        XDG_CACHE_HOME: join(home, ".cache"),
+      }),
+      data: join(home, ...(mac ? ["Library", "Application Support"] : [".config"]), "infinitary"),
+      caches: join(home, ...(mac ? ["Library", "Caches"] : [".cache"]), "infinitary"),
+    };
+  }
+
+  /** Every file under a folder, none when it is not there: Chrome leaves empty folders behind. */
+  function filesUnder(dir: string): string[] {
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name));
+  }
+
+  it("keeps the kept profile's cache inside its folder", async () => {
+    const { env, data, caches } = underAppData();
+    const profileDir = join(data, "task-browser-chrome-kept");
+    const kept = createChromeEngine({
+      kept: true,
+      executable: () => chrome,
+      platform: process.platform,
+      profileDir,
+      downloadsDir: join(data, "downloads"),
+      env,
+      clipboard: NO_CLIPBOARD,
+      log: () => undefined,
+    });
+    engines.push(kept);
+    const { open } = await opening();
+    const page = await kept.open(open);
+    await page.load(local("/kept-an-hour"));
+    expect(await until(() => textOf(page, "your account"))).toBe("your account");
+    page.close();
+    // Chrome writes what is left of its cache as it exits.
+    await kept.stop();
+    expect(filesUnder(join(profileDir, "Default", "Cache", "Cache_Data"))).not.toEqual([]);
+    expect(filesUnder(caches)).toEqual([]);
+  });
+
+  it("leaves nothing of a fresh profile's cache once its browser closes", async () => {
+    const { env, data, caches } = underAppData();
+    const profileDir = join(data, "task-browser-profiles", "chrome-1");
+    let stop: () => void = () => undefined;
+    const stopped = new Promise<void>((resolve) => {
+      stop = resolve;
+    });
+    const fresh = createChromeEngine({
+      kept: true,
+      fresh: { stopped: () => stop() },
+      policy: async () => ({ debugging: true, extensions: [] }),
+      executable: () => chrome,
+      platform: process.platform,
+      profileDir,
+      downloadsDir: join(data, "downloads"),
+      env,
+      clipboard: NO_CLIPBOARD,
+      log: () => undefined,
+    });
+    engines.push(fresh);
+    const { open } = await opening();
+    const page = await fresh.open({ ...open, installedOnly: true });
+    await page.load(local("/kept-an-hour"));
+    expect(await until(() => textOf(page, "your account"))).toBe("your account");
+    page.close();
+    await stopped;
+    expect(existsSync(profileDir)).toBe(false);
+    expect(existsSync(join(caches, "task-browser-profiles", "chrome-1"))).toBe(false);
+    expect(filesUnder(caches)).toEqual([]);
   });
 });

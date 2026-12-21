@@ -443,7 +443,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "premium only on the user's words or premium click",
     home: { tool: "spawn_crewmate", parameter: "shape" },
-    says: 'premium_ask: True only when the user asked for premium or the best model in words, or clicked your "Try a premium model" action. Never your own judgment.',
+    says: 'premium_ask: True only when the user asked for an on demand (premium) model or the best model in words, or clicked your "Try an on demand model" action. Never your own judgment.',
   },
   {
     rule: "a model override only when the user named a model",
@@ -673,7 +673,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "the captain's Start applies his directions, then starts",
     home: { wake: "captain start" },
-    says: "Apply every standing direction that bears on it with update_task (delivery, care, model, runs_on; merging only when the merge decision use is off), passing direction with each direction's id, then update_task start_now.",
+    says: "Apply every standing direction that bears on it with update_task (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id, then update_task start_now.",
   },
   {
     rule: "the captain's Start does not pin a computer for a direction Automatic follows",
@@ -995,6 +995,18 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
     rule: "a direction saved before heard marks is no yes until the captain ticks it",
     home: { wake: "directions to confirm" },
     says: "Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it.",
+  },
+  {
+    intent: "what reaches the captain",
+    rule: "an agreed follow-up asks once about only its uncovered scope or cost",
+    home: { guide: "plans" },
+    says: "If authority is missing, reuse a reachable question or ask once about just the uncovered scope or cost.",
+  },
+  {
+    intent: "consent",
+    rule: "arranging a conditional check does not release the protected action",
+    home: { guide: "plans" },
+    says: "Do not lift a stop to arrange the check.",
   },
   {
     intent: "what reaches the captain",

@@ -186,6 +186,12 @@ export type BatchesOptions = {
   /** Whether a task is still open: a closed task's receipts and notes are dropped. */
   live: (taskId: string) => boolean;
   /**
+   * The open task of `repo` whose own branch is `branch`, where one is: a pull request stacked
+   * on that branch while no change in the line or the open batch has it reads as waiting for
+   * that task (`BatchPractice`). Absent, none is known.
+   */
+  branchTask?: (repo: RepoView, branch: string) => string | undefined;
+  /**
    * The approved version a task's work merged at, once it closed done. A
    * change built on its approved version then joins with no base left to
    * wait for, checked against that version. Absent, none is merged.
@@ -560,7 +566,13 @@ export class Batches {
         !approval
       )
         return record;
-      const candidate = approval ? { ...change, approval: approval.id } : change;
+      // Timed inside the writer, so a batch that formed while this waited for it formed before
+      // this version joined the line, and the standing list does not call it passed over.
+      const candidate = {
+        ...change,
+        ...(approval ? { approval: approval.id } : {}),
+        admitted: this.options.now(),
+      };
       return enqueue(record, candidate);
     });
     void this.pass(repoId);

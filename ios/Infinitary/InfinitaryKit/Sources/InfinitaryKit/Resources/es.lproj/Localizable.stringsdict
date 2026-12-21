@@ -1227,6 +1227,42 @@
       <string>%1$ld días</string>
     </dict>
   </dict>
+  <key>cardShareDayCountAfterFirstWeek</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld día, después de tu primera semana</string>
+      <key>many</key>
+      <string>%1$ld de días, después de tu primera semana</string>
+      <key>other</key>
+      <string>%1$ld días, después de tu primera semana</string>
+    </dict>
+  </dict>
+  <key>cardShareDayCountFrom</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld día, desde el %2$@</string>
+      <key>many</key>
+      <string>%1$ld de días, desde el %2$@</string>
+      <key>other</key>
+      <string>%1$ld días, desde el %2$@</string>
+    </dict>
+  </dict>
   <key>cardShareDetailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3632,11 +3668,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Permitir el %1$ld uso exacto de Secretos que muestra Infinitary ahora y cada vez que se vuelva a pedir.</string>
+      <string>Permitir ahora el %1$ld uso de Secretos que muestra Infinitary y poner sus secretos en «Siempre permitida» para cualquier programa.</string>
       <key>many</key>
-      <string>Permitir los %1$ld usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.</string>
+      <string>Permitir ahora los %1$ld usos de Secretos que muestra Infinitary y poner sus secretos en «Siempre permitida» para cualquier programa.</string>
       <key>other</key>
-      <string>Permitir los %1$ld usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.</string>
+      <string>Permitir ahora los %1$ld usos de Secretos que muestra Infinitary y poner sus secretos en «Siempre permitida» para cualquier programa.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmOnce</key>
@@ -4807,6 +4843,24 @@
       <string>%2$@ muestra %1$ld números, y el pico de tripulación siempre va primero. Presiona uno en la imagen para cambiarlo.</string>
       <key>other</key>
       <string>%2$@ muestra %1$ld números, y el pico de tripulación siempre va primero. Presiona uno en la imagen para cambiarlo.</string>
+    </dict>
+  </dict>
+  <key>shareNotesCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld nota</string>
+      <key>many</key>
+      <string>%1$ld de notas</string>
+      <key>other</key>
+      <string>%1$ld notas</string>
     </dict>
   </dict>
   <key>shareNotesTab</key>

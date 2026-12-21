@@ -738,6 +738,11 @@
       "why": "checks hand-over files"
     },
     {
+      "from": "files",
+      "to": "standby",
+      "why": "refuses the sign-ins and keys in a kept copy of the record"
+    },
+    {
       "from": "folderMove",
       "to": "claude",
       "why": "moves Claude's session folders"
@@ -1729,8 +1734,13 @@
     },
     {
       "from": "runbooks",
+      "to": "runbook files",
+      "why": "lists a built-in runbook and reads its files for a controlling window"
+    },
+    {
+      "from": "runbooks",
       "to": "shared",
-      "why": "reads runbook manifests"
+      "why": "reads runbook manifests and the size of a file piece"
     },
     {
       "from": "runbooks",
@@ -2786,6 +2796,11 @@
       "from": "homeMove",
       "to": "shared",
       "why": "reads the move's orders, schemas and device words"
+    },
+    {
+      "from": "homeMove",
+      "to": "forge",
+      "why": "seals the code-host sign-ins Secrets keep before the record leaves"
     },
     {
       "from": "homeMove",

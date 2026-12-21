@@ -433,6 +433,8 @@
     "many": "{count} de votos pelo link",
     "other": "{count} votos pelo link"
   },
+  "cardMergeDiscard": "Descartar",
+  "cardMergeDiscardConfirm": "A tarefa termina sem mesclar as alterações, mas seu trabalho fica salvo.",
   "cardModelAndEffort": "{model} · Raciocínio: {level}",
   "cardModelCreditsMove": "Mudar seu imediato para {model} até lá?",
   "cardModelCreditsOthers": "Os outros modelos ainda têm franquia, e suas mensagens ficam guardadas.",
@@ -685,6 +687,18 @@
     "one": "{count} dia",
     "many": "{count} dias",
     "other": "{count} dias"
+  },
+  "cardShareDayCountAfterFirstWeek": {
+    "plural": "count",
+    "one": "{count} dia, depois da sua primeira semana",
+    "many": "{count} dias, depois da sua primeira semana",
+    "other": "{count} dias, depois da sua primeira semana"
+  },
+  "cardShareDayCountFrom": {
+    "plural": "count",
+    "one": "{count} dia, a partir de {date}",
+    "many": "{count} dias, a partir de {date}",
+    "other": "{count} dias, a partir de {date}"
   },
   "cardShareDays": "Duração do link",
   "cardShareDetailCount": {

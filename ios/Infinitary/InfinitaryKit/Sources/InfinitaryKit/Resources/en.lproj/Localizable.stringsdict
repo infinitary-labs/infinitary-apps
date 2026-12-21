@@ -1091,6 +1091,38 @@
       <string>%1$ld days</string>
     </dict>
   </dict>
+  <key>cardShareDayCountAfterFirstWeek</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld day, after your first week</string>
+      <key>other</key>
+      <string>%1$ld days, after your first week</string>
+    </dict>
+  </dict>
+  <key>cardShareDayCountFrom</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld day, from %2$@</string>
+      <key>other</key>
+      <string>%1$ld days, from %2$@</string>
+    </dict>
+  </dict>
   <key>cardShareDetailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3230,9 +3262,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Allow the %1$ld exact Secrets use shown in Infinitary now and every time it is asked again.</string>
+      <string>Allow the %1$ld Secrets use shown in Infinitary now, and set its secrets to Always allowed for any program.</string>
       <key>other</key>
-      <string>Allow the %1$ld exact Secrets uses shown in Infinitary now and every time each is asked again.</string>
+      <string>Allow the %1$ld Secrets uses shown in Infinitary now, and set their secrets to Always allowed for any program.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmOnce</key>
@@ -4273,6 +4305,22 @@
       <string>%2$@ shows %1$ld number, and peak crew always leads. Press one on the picture to change it.</string>
       <key>other</key>
       <string>%2$@ shows %1$ld numbers, and peak crew always leads. Press one on the picture to change it.</string>
+    </dict>
+  </dict>
+  <key>shareNotesCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld note</string>
+      <key>other</key>
+      <string>%1$ld notes</string>
     </dict>
   </dict>
   <key>shareNotesTab</key>

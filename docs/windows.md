@@ -50,9 +50,19 @@ Each starts with its module path pinned to that PowerShell's own modules folder 
 PowerShell 7 hands every program it starts a module path that names its own module folders first, and Windows PowerShell started with that path loads PowerShell 7's copies of the modules both ship, of which the Security module, holding `Get-Acl` and `Get-AuthenticodeSignature`, does not load; so without the pin an app started from a PowerShell 7 terminal would refuse its data folder with "Infinitary could not check this folder" and could not check Git for Windows' installer.
 A step that runs in the person's terminal gets no module path instead, so Windows PowerShell builds its own there, the person's own module folders included (`docs/required-actions.md`, "A step that runs in your terminal").
 
+## Programs installed while the app runs
+
+A Windows program keeps the search path it started with, and an installer that saves a new folder to the person's or the PC's `Path` (WinGet, Scoop, Chocolatey, a moved npm folder, the Path editor in Settings) reaches only programs started after it, while closing the window leaves the app running in the notification area.
+So every child's search path on Windows merges Windows' saved `Path` where a Mac merges the person's shell's answer (`hostPath`, `src/core/hostEnv.ts`): whatever the process path holds that the saved one lacks first, then the saved folders in Windows' order, each folder once in any case.
+The saved `Path` is read again at most once every two seconds (`SAVED_PATH_REREAD_MS`), in the app's own process through `CreateEnvironmentBlock` with the app's token and nothing inherited (`src/core/windowsSavedPath.ts`): the block a program started now would get, with the machine's `Path` and then the person's, `%NAME%` expanded, a variable saved since the app started included, and a folder named in any language as the registry holds it.
+Claude Code's and Antigravity's locators read that path (`docs/claude-client.md`, `docs/antigravity-client.md`), so a client installed into such a folder is enabled in Settings, Intelligence, at its next ten-second read, and a crewmate's shell finds any other program installed that way.
+When Windows will not build the block, children keep the process path, as before, and the log says so once.
+A run whose settings file names its folders reads no saved `Path` (`docs/run.md`, "A settings file").
+`src/core/windowsSavedPath.integration.test.ts` runs in the Windows check's tests job: the account's own `Path` gains two folders after the test starts, and the locators and a `cmd.exe` child find stand-ins there.
+
 ## Antigravity
 
-Infinitary finds an installed Antigravity (`agy.exe`) on Windows by checking `%LOCALAPPDATA%\agy\bin` first — where Antigravity's `install.ps1` puts it — then the search path (`src/core/antigravity/agyExecutable.ts`), so installing Antigravity while the app or a work computer's runner is running enables it without a restart (`docs/antigravity-client.md`, "Finding and starting the program").
+Infinitary finds an installed Antigravity (`agy.exe`) on Windows by checking `%LOCALAPPDATA%\agy\bin` first — where Antigravity's `install.ps1` puts it — then the search path (`src/core/antigravity/agyExecutable.ts`), which on Windows includes the saved `Path` ("Programs installed while the app runs"), so installing Antigravity with `install.ps1`, or with an installer that adds its folder to the saved `Path` such as WinGet, while the app or a work computer's runner is running enables it without a restart (`docs/antigravity-client.md`, "Finding and starting the program").
 Every start of `agy.exe` passes `windowsHide: true` (`acpConnection.ts`, `antigravityAuth.ts`, `antigravityUsage.ts`) so the console binary never opens or flashes a console window on the desktop.
 
 ## Task programs under one memory ceiling
@@ -197,9 +207,10 @@ That journey checks, in order:
    The journey ends the run as a crash would, and the task's next minute starts it again and it reaches the home again, with its copy as it was.
    When the home removes it, the run forgets the home and takes its task away.
    The window, opened on the person's own data folder, then joins such a home by its pasted link and sets up the same task, which reaches the home and leaves when the home removes it.
+   The window, which joined from beside the command it started, then leaves as Leave does: its own program ends, and the app starts again, starting the command again and opening beside it (`docs/run.md`, "The window starts it").
    The window then joins a home by its address with Windows' own `ssh.exe` (`tests/windows/loopbackSshd.ts`): the server is Win32-OpenSSH's `sshd.exe` from its release zip, pinned by its SHA-256 in `windows.yml`, run in the foreground as this person on the loopback, by key alone, handing each command to the job's Git Bash as a Mac's or Linux computer's shell would run it.
    The address is a door in front of that server whose TCP handshake completes only after 100 ms (`tests/windows/slowDoor.cs`), as across a network: a loopback connect is done before a client first looks, which hid a Windows `ssh-keyscan.exe` that waited out its whole timeout over any network.
-   A port nobody answers is refused as SSH off; the check line names the server's own key, read by `ssh.exe`; after the yes, `ssh.exe` signs in with the person's own key, the home's door answers a one-use link, and the window joins and sets up the same task.
+   A port nobody answers is refused as SSH off; the check line names the server's own key, read by `ssh.exe`; after the yes, `ssh.exe` signs in with the person's own key, the home's door answers a one-use link, and the window joins, sets up the same task, and leaves the same way when the home removes it.
    The PC's first mate offers no add by address, since Windows' own ssh keeps no control connection.
    A run asked with `home_link`, a one-use link from a throwaway home on another computer, also has the window join that home over the network, run its work until that home removes the PC, and end it.
 6. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.

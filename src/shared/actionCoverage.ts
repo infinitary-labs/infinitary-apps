@@ -134,10 +134,6 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:cards:act": CARD_CLICKS,
   "inf:cards:close": CARD_CLICKS,
   "inf:cards:note-done": CARD_CLICKS,
-  "inf:cards:minimize": [
-    "window",
-    "Captain-only saved card presentation; the first mate may restore through show-card, never minimize",
-  ],
   "inf:cards:show-past": [
     "not-a-setting",
     "Compatible closed-card gesture; the asked show-card action uses inf:cards:show for live and closed cards",
@@ -681,6 +677,14 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "consent",
       "Which task's program may use a secret is the captain's consent",
     ],
+    "kind=always-on": [
+      "consent",
+      "Letting the crew use a secret with no card is the captain's consent, under their own confirmation",
+    ],
+    "kind=always-off": [
+      "consent",
+      "Asking again before each use is the captain's choice, confirmed on the secret's own row",
+    ],
     "kind=delete-history": ["destructive", "Deleting the record of secret uses"],
     "kind=backup-recovery": ["credential", "A recovery backup holds the key to every secret"],
     "kind=restore-recovery": ["credential", "Restoring takes the captain's recovery key"],
@@ -701,7 +705,7 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     revision: ["credential", "The record a copy is bound to"],
     request: ["consent", "Names a use the captain reviews or withdraws"],
     rules: ["consent", "Which tasks may use which secret"],
-    ref: ["destructive", "The secret a forget deletes"],
+    ref: ["destructive", "The secret a forget deletes, or whose crew use the captain switches"],
     device: ["destructive", "The computer a forget ends"],
     paired: ["credential", "The phone the captain approves on"],
     pass: ["credential", "The pass code the captain types"],

@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "7b14624cc30a74e0"
+    "b8565bdcca1a2e79"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -60,7 +60,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 ## General {#general}
 
-- **Abrir al iniciar sesión** abre Infinitary cuando inicias sesión en tu computadora.
+- **Abrir al iniciar sesión** inicia a tu primer oficial cuando inicias sesión en la computadora donde vive.
 - **Mostrar en el Dock**, en una Mac, oculta el icono del Dock cuando está desactivado, mientras la ventana se queda.
 - **Avisarme cuando mi primer oficial me necesite** envía una notificación discreta para decisiones e informes mientras la ventana está en segundo plano.
   Solo cubre tus computadoras: los teléfonos y las tabletas siguen su propia configuración de notificaciones.
@@ -96,6 +96,8 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 - **Compartir** contiene el interruptor **Diagnósticos**, una línea sobre lo que nos dice la búsqueda de actualizaciones diga lo que diga ese interruptor, y **Lo que saldría de esta computadora**.
   **Política de privacidad** abre nuestra política de privacidad, que está en inglés, en tu navegador; la Configuración del teléfono → **Este teléfono** → **Acerca de** también la tiene.
   Consulta [Lo que sale de tu computadora](/es/what-leaves-your-computer/#diagnostics-the-one-switch-that-sends-to-us).
+- **Enlaces de tarjetas** lista cada tarjeta que compartiste como enlace, con **Copiar enlace** y **Terminar enlace**; **Restablecer Infinitary** los termina todos primero.
+  Consulta [Compartir una tarjeta como enlace](/es/share-a-card/).
 - **Versión** nombra la versión que usas, y vuelve a abrir cada nota de versión que se te mostró.
   Debajo, Infinitary dice si estás al día, con un botón como **Buscar actualizaciones**.
   En una computadora que controla a tu primer oficial, la zona de actualización empieza en cambio por la computadora donde vive tu primer oficial, y luego por cada computadora que sigue su versión.

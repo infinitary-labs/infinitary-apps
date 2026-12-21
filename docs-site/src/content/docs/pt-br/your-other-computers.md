@@ -7,7 +7,7 @@ source:
   "#add-a-computer":
     "718566354b368004"
   "#control-your-first-mate-from-another-computer":
-    "a13a3db7be571d91"
+    "acfc0f8b5d81ea1e"
   "#keep-several-first-mates":
     "017bd29577dda77d"
   "#rename-a-computer":
@@ -21,13 +21,13 @@ source:
   "#keep-a-computer-awake-while-it-works":
     "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
-    "3f75e051c41b4c21"
+    "4cc1823a0ed39d32"
   "#move-a-task-to-another-computer":
     "459a5044ad06307a"
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "528f773b49f294dc"
+    "5a33c6740f8ffcfa"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -112,7 +112,7 @@ Seus próprios temas e estilos de música são a exceção: todos os computadore
 Quando você pede ao seu imediato para mudar um desses ajustes a partir de um computador, ele lê e muda nesse computador, a menos que você cite outro.
 As outras seções dos Ajustes são lidas e alteradas no computador onde seu imediato mora.
 Um painel que muda ajustes, como **Lotes**, também funciona lá: os ajustes do seu imediato mudam no computador onde ele mora, e a aparência do computador que você está usando muda nele.
-Ajustes que só o computador onde seu imediato mora tem, como abrir ao iniciar a sessão, ficam de fora lá.
+Em Ajustes → **Geral**, você pode mudar **Abrir ao fazer login** ou reativar **Seus painéis** após um travamento, mesmo sem uma janela aberta nesse computador.
 
 Para parar, abra Ajustes → **Dispositivos** nesse computador e pressione **Sair**.
 Para desligar um computador do computador onde seu imediato mora, abra o menu dele, os três pontos na linha dele, e escolha **Remover**.
@@ -228,6 +228,8 @@ Um computador Linux cuja área de trabalho não oferece um modo de impedir o son
 A Atividade avisa uma vez quando o disco pode ficar cheio em até duas horas ou tem menos de 20 GiB livres, mesmo quando a tripulação não está trabalhando.
 Seu imediato avisa o tripulante cuja tarefa está gravando o arquivo ou consulta você se a tripulação não puder agir.
 Um aviso não impede que novas tarefas sejam iniciadas.
+Enquanto o disco que guarda o trabalho de uma tarefa tiver menos de 10 GiB livres, o computador dela roda uma execução pesada por vez nesse disco, como uma instalação, um build ou uma verificação, para que um disco pequeno também conclua seu trabalho; as que já estão rodando continuam.
+O registro da tarefa mostra uma execução que aguarda a vez como aguardando espaço em disco, com o espaço livre, e ela começa sozinha assim que a execução anterior termina ou o disco tiver mais.
 Se o espaço livre em um Mac cair abaixo de 10 GiB, o Infinitary pode pausar um programa de uma tarefa cujo arquivo continua crescendo e ocuparia todo o disco em 30 minutos.
 A atividade e o registro da tarefa mostram qual programa foi pausado. As outras tarefas continuam, e nada é pausado quando o pouco espaço livre permanece estável.
 O tripulante pode encerrar ou retomar o programa. O Infinitary nunca o retoma automaticamente.
@@ -257,11 +259,10 @@ Se o novo computador responder nesse endereço, seus dispositivos o tentam prime
 Num Mac em que o macOS não deixou o Infinitary usar sua rede local, a lista diz isso e nomeia onde permitir: Ajustes do Sistema › Privacidade e Segurança › Rede Local.
 Seus outros computadores, janelas e celulares conectados também o chamam, cada um pelo próprio Tailscale integrado quando ligado, e a lista nomeia os que chegaram; um que não conseguiu aparece como aviso com cada endereço que tentou, e **Mudar agora** continua disponível, já que você talvez alcance seu imediato de outro jeito depois da mudança.
 A lista também oferece **Iniciar o imediato ao fazer login em Mac mini**, com o nome desse computador, e a opção fica ativada a menos que você a desmarque.
-Quando seu imediato chega, Atividade diz se ele inicia lá ao fazer login; você pode mudar isso depois com **Abrir ao fazer login** em Ajustes → **Geral** nesse computador.
+Quando seu imediato chega, Atividade diz se ele inicia lá ao fazer login; você pode mudar isso depois com **Abrir ao fazer login** em Ajustes → **Geral** em qualquer janela que controle seu imediato.
 Quando ele roda lá, esse computador pode controlar e executar seu imediato.
 O computador que ele deixou continua aceitando trabalho, e mantém **Pode controlar seu imediato** e **Pode executar seu imediato** ativados, a menos que você tenha desativado um deles para começar a mudança.
 Ele mantém as assinaturas e os outros logins que seu imediato tinha ali, então aceita trabalho sem pedir que você entre de novo.
-A exceção é um login no GitHub, GitLab ou Bitbucket que seu imediato guardava em Segredos: esse computador pede que você entre nele de novo.
 Seus [Segredos](/pt-br/secrets/#when-your-first-mate-moves) vão junto quando você confirma no computador que ele deixa, e você faz login de novo lá só nas assinaturas que faltam nele.
 O que esse computador já executava para você passa a ser do seu imediato: as assinaturas, os outros logins e as tarefas dele, então ele continua sendo um só computador na sua lista.
 Se o seu imediato se mudou para lá numa versão anterior, ele faz o mesmo na primeira vez que inicia depois de uma atualização, e Atividade avisa uma vez; se não conseguir, a linha desse computador em Ajustes → **Dispositivos** diz isso, o trabalho dele continua rodando como antes e o seu imediato tenta de novo depois da próxima atualização.

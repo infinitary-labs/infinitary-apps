@@ -25,13 +25,13 @@ source:
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#switch-a-tasks-model":
-    "d0c2bc351801c401"
+    "da013bd4e54bb297"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
     "0b054ac81962355a"
   "#closing-a-task":
-    "7c8ffc068dacebfc"
+    "ca2df79640bb1c66"
 title: Aufgaben und Crewmitglieder
 description: Was eine Aufgabe ist, wie sie vom Backlog bis zu „Fertig“ wandert, wo du sie verfolgst und wie du das Crewmitglied lenkst, das sie bearbeitet.
 ---
@@ -263,7 +263,7 @@ Eine Aufgabe, die gestartet ist, kann zu einem anderen Modell wechseln und dort 
 Sie behält ihren Schlüssel, ihren Branch, ihre Arbeitskopie, ihren Verlauf und ihren Pull Request; nur das Modell, das die Arbeit macht, ändert sich.
 
 Drück auf dem Tab **Info** der Aufgabe auf den Wert bei **Modell**, oder führ **Modell der Aufgabe wechseln** in der Befehlssuche aus.
-Das Menü listet die vier Stufen von **Schwierigkeit** auf, Premium, Schwer, Normal und Einfach.
+Das Menü listet die vier Stufen von **Schwierigkeit** auf, Auf Abruf, Schwer, Normal und Einfach.
 Jede Stufe öffnet daneben eine Liste:
 
 - **Auto** nennt das Modell, das die App jetzt auf dieser Stufe wählen würde; wähl es, damit die App wählt.
@@ -311,7 +311,9 @@ Infinitary fügt einer zusammengeführten Änderung keine Worte hinzu, die ein I
 Die meisten Aufgaben schließen sich von selbst:
 
 - Das Zusammenführen ihrer Änderung schließt die Aufgabe.
-- **Verwerfen** auf ihrer Karte zum Zusammenführen gibt die Arbeit auf.
+- **Verwerfen** auf ihrer Karte zum Zusammenführen bittet um Bestätigung, bevor die Aufgabe ohne Zusammenführen endet.
+  Deine Arbeit bleibt gespeichert.
+  Um die gespeicherte Arbeit wiederherzustellen, öffne das Aufgabenprotokoll und wähle **Erneut starten**. Eine neue Aufgabe setzt die Arbeit ab der gespeicherten Version fort.
 - **Fertig** auf einer Notiz, die deine Frage beantwortet, schließt sie als beantwortet.
 
 Du kannst eine auch von ihrer Karte aus schließen:

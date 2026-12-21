@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "7b14624cc30a74e0"
+    "b8565bdcca1a2e79"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -60,7 +60,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
 ## Geral {#general}
 
-- **Abrir ao fazer login** abre o Infinitary quando você faz login no seu computador.
+- **Abrir ao fazer login** inicia seu imediato quando você faz login no computador onde ele mora.
 - **Mostrar no Dock**, no Mac, esconde o ícone do Dock quando está desligado, e a janela continua.
 - **Avisar quando meu imediato precisar de mim** manda um aviso discreto para decisões e relatórios enquanto a janela está em segundo plano.
   Vale só para seus computadores: celulares e tablets seguem os próprios ajustes de notificação.
@@ -96,6 +96,8 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 - **Compartilhamento** contém o interruptor **Diagnóstico**, uma linha sobre o que a verificação de atualizações nos informa seja qual for a posição desse interruptor, e **O que sairia deste computador**.
   **Política de privacidade** abre nossa política de privacidade, que está em inglês, no seu navegador; os Ajustes do celular → **Este celular** → **Sobre** também a têm.
   Veja [O que sai do seu computador](/pt-br/what-leaves-your-computer/#diagnostics-the-one-switch-that-sends-to-us).
+- **Links de cartões** lista cada cartão que você compartilhou como link, com **Copiar link** e **Encerrar link**; **Redefinir o Infinitary** encerra todos eles antes.
+  Veja [Compartilhar um cartão como link](/pt-br/share-a-card/).
 - **Versão** diz a versão que você usa e abre de novo cada nota de versão que já foi mostrada a você.
   Embaixo dela, o Infinitary diz se você está com a versão mais recente, com um botão como **Verificar atualizações**.
   Em um computador que controla o seu imediato, a área de atualização abre com o computador onde fica o seu imediato, e depois com cada computador que segue a versão dele.

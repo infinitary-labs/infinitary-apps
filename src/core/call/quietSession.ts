@@ -5,6 +5,7 @@ import {
   type Carry,
   type Said,
   VOICE_INPUT_RATE,
+  type VoiceClosed,
   type VoiceEvents,
   type VoicePressArgs,
   type VoiceSession,
@@ -180,7 +181,7 @@ export async function openQuietVoice(input: {
   const line = new OneStream<VoiceSession | undefined, Piece>(undefined, put);
   line.hold();
 
-  const finish = (how: "provider-closed" | "failed", detail?: string) => {
+  const finish = (how: VoiceClosed, detail?: string) => {
     if (done) return;
     done = true;
     clearInterval(tick);
@@ -213,7 +214,7 @@ export async function openQuietVoice(input: {
           place.text = text.trim();
           trimSaid(said);
         } else addSaid(said, "USER", text);
-        events.heard(text);
+        events.heard(text, item);
       },
       said: (text) => {
         if (!live()) return;
@@ -243,6 +244,7 @@ export async function openQuietVoice(input: {
           said.push(place);
           unwritten.set(item, place);
         }
+        events.taken?.(item);
       },
       provider: (event) => {
         if (live()) events.provider?.(event);

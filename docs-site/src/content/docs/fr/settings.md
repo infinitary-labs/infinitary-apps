@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "7b14624cc30a74e0"
+    "b8565bdcca1a2e79"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -60,7 +60,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 
 ## Général {#general}
 
-- **Ouvrir à la connexion** ouvre Infinitary quand vous vous connectez à votre ordinateur.
+- **Ouvrir à la connexion** démarre votre second quand vous ouvrez une session sur l’ordinateur où il vit.
 - **Afficher dans le Dock**, sur un Mac, masque l’icône du Dock quand il est désactivé, tandis que la fenêtre reste.
 - **M’avertir quand mon second a besoin de moi** envoie une notification discrète pour les décisions et les rapports pendant que la fenêtre est à l’arrière-plan.
   Il ne concerne que vos ordinateurs : les téléphones et les tablettes suivent leurs propres réglages de notifications.
@@ -96,6 +96,8 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Partage** contient l’interrupteur **Diagnostics**, une ligne sur ce que nous apprend la recherche de mises à jour quel que soit cet interrupteur, et **Ce qui quitterait cet ordinateur**.
   **Politique de confidentialité** ouvre notre politique de confidentialité, rédigée en anglais, dans votre navigateur ; les Réglages du téléphone → **Ce téléphone** → **À propos** l’ont aussi.
   Voir [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/#diagnostics-the-one-switch-that-sends-to-us).
+- **Liens de carte** liste chaque carte que vous avez partagée sous forme de lien, avec **Copier le lien** et **Mettre fin au lien** ; **Réinitialiser Infinitary** met d’abord fin à tous.
+  Voir [Partager une carte sous forme de lien](/fr/share-a-card/).
 - **Version** nomme la version que vous utilisez, et rouvre chaque note de version qui vous a été montrée.
   En dessous, Infinitary indique si vous êtes à jour, avec un bouton comme **Rechercher les mises à jour**.
   Sur un ordinateur qui pilote votre second, la zone de mise à jour s’ouvre plutôt sur l’ordinateur où vit votre second, puis sur chaque ordinateur qui suit sa version.

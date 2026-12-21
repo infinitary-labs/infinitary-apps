@@ -7,7 +7,7 @@ source:
   "#add-a-computer":
     "718566354b368004"
   "#control-your-first-mate-from-another-computer":
-    "a13a3db7be571d91"
+    "acfc0f8b5d81ea1e"
   "#keep-several-first-mates":
     "017bd29577dda77d"
   "#rename-a-computer":
@@ -21,13 +21,13 @@ source:
   "#keep-a-computer-awake-while-it-works":
     "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
-    "3f75e051c41b4c21"
+    "4cc1823a0ed39d32"
   "#move-a-task-to-another-computer":
     "459a5044ad06307a"
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "528f773b49f294dc"
+    "5a33c6740f8ffcfa"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -112,7 +112,7 @@ Tus propios temas y estilos de música son la excepción: todas las computadoras
 Cuando le pides a tu primer oficial que cambie uno de esos ajustes desde una computadora, lo lee y lo cambia en esa computadora a menos que nombres otra.
 Las demás secciones de Configuración se leen y se cambian en la computadora donde vive tu primer oficial.
 Un panel que cambia ajustes, como **Lotes**, también funciona allí: los ajustes de tu primer oficial cambian en la computadora donde vive, y el aspecto de la computadora que estás usando cambia en ella.
-Los ajustes que solo tiene la computadora donde vive tu primer oficial, como abrirse al iniciar sesión, no aparecen allí.
+En Configuración → **General**, puedes cambiar **Abrir al iniciar sesión** o volver a activar **Tus paneles** después de un cierre inesperado aunque no haya ninguna ventana abierta en esa computadora.
 
 Para dejar de hacerlo, abre Configuración → **Dispositivos** en esa computadora y presiona **Salir**.
 Para desconectar una computadora de la computadora donde vive tu primer oficial, abre su menú, los tres puntos de su fila, y elige **Quitar**.
@@ -228,6 +228,8 @@ Una computadora Linux cuyo escritorio no ofrece una forma de evitar la suspensi�
 Actividad avisa una vez si un disco se va a llenar en dos horas o tiene menos de 20 GiB libres, incluso cuando la tripulación no está trabajando.
 Tu primer oficial avisa al tripulante cuya tarea escribe el archivo o te pregunta si la tripulación no puede intervenir.
 Una advertencia no impide que se inicien tareas nuevas.
+Mientras el disco que guarda el trabajo de una tarea tenga menos de 10 GiB libres, su computadora ejecuta una sola ejecución pesada a la vez en ese disco, como una instalación, una compilación o una comprobación, para que un disco pequeño también termine su trabajo; las que ya están en marcha siguen.
+El registro de la tarea muestra una ejecución que espera su turno como en espera de espacio en disco, con el espacio libre, y empieza sola en cuanto termina la ejecución anterior o el disco tiene más.
 Si quedan menos de 10 GiB libres en una Mac, Infinitary puede pausar un programa de una tarea si su archivo sigue creciendo y llenaría el disco en 30 minutos.
 Actividad y el registro de la tarea indican qué programa se pausó. Las demás tareas siguen funcionando, y si el poco espacio libre se mantiene estable, nada se pausa.
 El tripulante puede terminar o reanudar el programa. Infinitary nunca lo reanuda automáticamente.
@@ -257,11 +259,10 @@ Si la nueva computadora responde en esa dirección, tus dispositivos la prueban 
 En un Mac donde macOS no ha dejado que Infinitary use tu red local, la lista lo dice y nombra dónde permitirlo: Configuración del Sistema › Privacidad y seguridad › Red local.
 Tus otras computadoras, ventanas y teléfonos conectados también la llaman, cada uno a través de su propio Tailscale integrado cuando está activado, y la lista nombra los que llegaron; uno que no pudo aparece como aviso con cada dirección que probó, y **Mudar ahora** sigue disponible, ya que quizá llegues a tu primer oficial de otra forma después de la mudanza.
 La lista también ofrece **Iniciar el primer oficial al iniciar sesión en Mac mini**, con el nombre de esa computadora, y está activado a menos que lo desmarques.
-Cuando tu primer oficial llega, Actividad dice si se inicia ahí al iniciar sesión; puedes cambiarlo después con **Abrir al iniciar sesión** en Configuración → **General** en esa computadora.
+Cuando tu primer oficial llega, Actividad dice si se inicia ahí al iniciar sesión; puedes cambiarlo después con **Abrir al iniciar sesión** en Configuración → **General** en cualquier ventana desde la que controles a tu primer oficial.
 Una vez que se ejecuta ahí, esa computadora puede controlar y ejecutar a tu primer oficial.
 La computadora que dejó sigue aceptando trabajo, y mantiene **Puede controlar a tu primer oficial** y **Puede ejecutar a tu primer oficial** activados, a menos que hayas desactivado uno de ellos para empezar la mudanza.
 Conserva las suscripciones y los demás inicios de sesión que tu primer oficial tenía allí, así que acepta trabajo sin pedirte que vuelvas a iniciar sesión.
-La excepción es un inicio de sesión en GitHub, GitLab o Bitbucket que tu primer oficial guardaba en Secretos: esa computadora te pide que vuelvas a iniciarlo.
 Tus [Secretos](/es/secrets/#when-your-first-mate-moves) se van con él una vez que confirmas en la computadora que deja, y ahí vuelves a iniciar sesión solo en las suscripciones que le faltan.
 Lo que esa computadora ya ejecutaba para ti pasa a ser de tu primer oficial: sus suscripciones, sus otros inicios de sesión y sus tareas, así que sigue siendo una sola computadora en tu lista.
 Si tu primer oficial se mudó ahí con una versión anterior, hace lo mismo la primera vez que se inicia después de una actualización, y Actividad lo dice una vez; si no puede, la fila de esa computadora en Configuración → **Dispositivos** lo dice, su trabajo sigue funcionando como antes y tu primer oficial lo vuelve a intentar después de su próxima actualización.

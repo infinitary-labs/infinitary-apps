@@ -7,7 +7,7 @@ source:
   "#add-a-computer":
     "718566354b368004"
   "#control-your-first-mate-from-another-computer":
-    "a13a3db7be571d91"
+    "acfc0f8b5d81ea1e"
   "#keep-several-first-mates":
     "017bd29577dda77d"
   "#rename-a-computer":
@@ -21,13 +21,13 @@ source:
   "#keep-a-computer-awake-while-it-works":
     "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
-    "3f75e051c41b4c21"
+    "4cc1823a0ed39d32"
   "#move-a-task-to-another-computer":
     "459a5044ad06307a"
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "528f773b49f294dc"
+    "5a33c6740f8ffcfa"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -112,7 +112,7 @@ Các chủ đề và phong cách nhạc riêng của bạn là ngoại lệ: m�
 Khi bạn nhờ thuyền phó đổi một trong các cài đặt đó từ một máy tính, thuyền phó đọc và đổi cài đặt trên chính máy tính đó, trừ khi bạn nêu tên máy khác.
 Các mục Cài đặt khác được đọc và thay đổi trên máy tính nơi thuyền phó của bạn sống.
 Một bảng thay đổi cài đặt, như **Lô**, cũng hoạt động ở đó: cài đặt của thuyền phó thay đổi trên máy tính nơi thuyền phó sống, còn giao diện của máy tính bạn đang dùng thay đổi trên chính máy đó.
-Những cài đặt chỉ máy tính nơi thuyền phó sống mới có, như mở khi đăng nhập, không có ở đó.
+Trong Cài đặt → **Chung**, bạn có thể đổi **Khởi chạy khi đăng nhập** hoặc bật lại **Bảng của bạn** sau sự cố ngay cả khi không có cửa sổ nào mở trên máy tính đó.
 
 Để dừng, mở Cài đặt → **Thiết bị** trên máy tính đó và nhấn **Rời khỏi**.
 Để cắt một máy tính khỏi máy tính nơi thuyền phó của bạn sống, mở menu của nó, ba dấu chấm trên hàng của nó, và chọn **Gỡ bỏ**.
@@ -228,6 +228,8 @@ Một máy tính Linux có màn hình nền không cho cách nào để ngăn ng
 Hoạt động cảnh báo một lần khi một ổ đĩa đầy nhanh đến mức sẽ hết chỗ trong vòng hai giờ hoặc còn trống dưới 20 GiB, ngay cả khi thủy thủ đoàn đang nghỉ.
 Thuyền phó liên hệ với thủy thủ có tác vụ đang ghi tệp đó, hoặc hỏi bạn khi thủy thủ đoàn không xử lý được.
 Một cảnh báo không ngăn các tác vụ mới bắt đầu.
+Khi đĩa chứa công việc của một tác vụ còn trống dưới 10 GiB, máy tính của nó chỉ chạy một lượt chạy nặng mỗi lần trên đĩa đó, như cài đặt, build hoặc kiểm tra, để đĩa nhỏ vẫn làm xong việc; các lượt đang chạy vẫn tiếp tục.
+Hồ sơ tác vụ cho thấy lượt chạy đang chờ đến lượt là đang chờ dung lượng đĩa, kèm dung lượng trống, và nó tự bắt đầu khi lượt chạy trước kết thúc hoặc đĩa có thêm chỗ.
 Nếu dung lượng trống xuống dưới 10 GiB trên máy Mac, Infinitary có thể tạm dừng một chương trình của tác vụ có tệp cứ lớn dần và sẽ làm đầy đĩa trong vòng 30 phút.
 Hoạt động và hồ sơ tác vụ cho bạn biết chương trình nào đã tạm dừng. Các tác vụ khác vẫn tiếp tục chạy, và một ổ đĩa sắp đầy nhưng ổn định thì không làm tạm dừng gì cả.
 Thủy thủ có thể kết thúc hoặc tiếp tục chương trình đã tạm dừng. Infinitary không bao giờ tự động cho nó chạy tiếp.
@@ -257,11 +259,10 @@ Nếu máy tính mới phản hồi tại địa chỉ đó, các thiết bị c
 Trên máy Mac mà macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn, danh sách nói điều đó và chỉ nơi cho phép: Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ.
 Các máy tính, cửa sổ và điện thoại khác đang kết nối của bạn cũng gọi tới đó, mỗi thiết bị qua Tailscale tích hợp của chính nó khi đang bật, và danh sách nêu tên những thiết bị đã tới được; thiết bị không tới được hiện dưới dạng cảnh báo kèm từng địa chỉ nó đã thử, và **Chuyển ngay** vẫn dùng được, vì sau khi chuyển bạn có thể tới thuyền phó bằng đường khác.
 Danh sách cũng có **Khởi chạy thuyền phó khi đăng nhập vào Mac mini**, với tên của máy tính đó, và mục này bật sẵn trừ khi bạn bỏ chọn.
-Khi thuyền phó đến nơi, Hoạt động cho biết nó có khởi chạy khi đăng nhập ở đó hay không; bạn có thể đổi sau bằng **Khởi chạy khi đăng nhập** trong Cài đặt → **Chung** trên máy tính đó.
+Khi thuyền phó đến nơi, Hoạt động cho biết nó có khởi chạy khi đăng nhập ở đó hay không; bạn có thể đổi sau bằng **Khởi chạy khi đăng nhập** trong Cài đặt → **Chung** trong bất kỳ cửa sổ nào điều khiển thuyền phó.
 Khi thuyền phó đã chạy ở đó, máy tính đó có thể điều khiển và chạy thuyền phó của bạn.
 Máy tính mà thuyền phó rời đi vẫn tiếp tục nhận công việc, và vẫn bật **Có thể điều khiển thuyền phó của bạn** và **Có thể chạy thuyền phó của bạn**, trừ khi bạn đã tắt một trong hai để bắt đầu việc chuyển.
 Máy đó giữ các gói đăng ký và các lần đăng nhập khác mà thuyền phó đã có ở đó, nên nó nhận công việc mà không cần bạn đăng nhập lại.
-Ngoại lệ là lần đăng nhập GitHub, GitLab hoặc Bitbucket mà thuyền phó giữ trong Bí mật: máy tính đó sẽ yêu cầu bạn đăng nhập lại.
 [Bí mật](/vi/secrets/#when-your-first-mate-moves) của bạn đi theo khi bạn xác nhận trên máy tính mà thuyền phó rời đi, và ở đó bạn chỉ đăng nhập lại vào các gói đăng ký máy còn thiếu.
 Những gì máy tính đó đã chạy cho bạn trở thành của thuyền phó: các gói đăng ký, các lần đăng nhập khác và các nhiệm vụ của nó, nên nó vẫn là một máy tính trong danh sách của bạn.
 Nếu thuyền phó đã chuyển sang đó ở một phiên bản trước, nó làm điều tương tự ở lần khởi động đầu tiên sau khi cập nhật, và Hoạt động báo một lần; nếu không làm được, hàng của máy tính đó trong Cài đặt → **Thiết bị** sẽ báo, công việc của nó vẫn chạy như trước, và thuyền phó thử lại sau lần cập nhật tiếp theo.

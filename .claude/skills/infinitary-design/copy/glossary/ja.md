@@ -24,12 +24,14 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Allow for this task (secrets approval button) | このタスクで許可 | Lets the same program use the secret again within one task. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | 利用枠リーダー | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | 読み取り | 「読み取りなし」 when no allowance was read. |
-| Always allow (secrets approval button) | 常に許可 | Saves one exact run for any task. |
+| Always allow (secrets approval button) | 常に許可 | Sets the secrets its run names to Always allowed. |
+| Always allowed (a secret's or an integration action's setting) | 「常に許可」 | Quoted mid-sentence; the status line writes it bare. |
 | Always use | 常に使う | The setting that sends all crew work to one model; quoted as 「常に使う」 in sentences. |
 | Appearance | 外観 | macOS Japanese. |
 | Approves secret uses (switch) | シークレットの使用を承認 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先に確認 | a Crew actions mode |
 | Asks first | 先に確認 | Merge setting. |
+| Asks you (the other choice of that setting) | 「確認する」 | |
 | audit log / audit event | 監査ログ / 監査イベント | What Infinitary sends an organization's collector about what the crew did. |
 | Automatic review | 自動レビュー | a Crew actions mode |
 | Automation | 自動化 | Settings section name. |
@@ -69,6 +71,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | credits (X's pay-per-use credits, bought on its developer console) | クレジット | The same word as a provider's credits; 従量課金クレジット where the pay-per-use sense matters. |
 | crew | 乗組員 | The native ship word reads warmer than クルー and works for one or many. |
 | Crew actions | 乗組員の操作 | Settings → General's setting |
+| Crew use (a secret's label for Always allowed or Asks you) | 乗組員による使用 | |
 | crewmate | 乗組員 | Same word as crew; 担当の乗組員 when it means the crewmate assigned to a task. |
 | custom API (a connection the person adds) | カスタム API | A saved one is a 接続, and Disconnect is 接続を解除. |
 | decision (card kind) | 判断 | Short label for a card with choices. |
@@ -137,7 +140,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Knowledge (the panel) | ナレッジ | The panel's name; 知識 reads as schooling. |
 | land / ship (avoided) | マージ | Never 反映 or 取り込み for a merge. |
 | Leave (a device) | 離脱 | At a computer that controls the first mate. |
-| level (a model's level; also "slot") | レベル | The Models board's Premium / High / Med / Low; "slot" and "slotted model" say the same thing. |
+| level (a model's level; also "slot") | レベル | The Models board's On demand / Hard / Normal / Simple; "slot" and "slotted model" say the same thing. |
 | link (to add a device) | リンク | The one-time link that adds a computer or phone. |
 | live validation | 実地検証 | Trying the change for real; kept apart from チェック. |
 | live voice / live voice model | ライブ音声 / ライブ音声モデル | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
@@ -166,6 +169,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | note (a comment pointed at part of a card) | メモ | The queued comment, 「2件のメモを送信」; a note card stays お知らせ. |
 | note (card kind) | お知らせ | A note card carries a fact for the person; メモ is kept for a crewmate's own notes and first mate's noted lines. |
 | Notifications (the phone's Settings row) | 通知 | Under This phone. |
+| On demand / Hard / Normal / Simple (a task's level), Difficulty | オンデマンド / 難しい / 普通 / 簡単, 難易度 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | 今回のみ | Gives the secret to one run. |
 | out of reach | 連絡がつきません | Replaces offline; the short label is the same phrase. |
 | Overruled (the Wrapped number) | 推奨を変更 | |
@@ -182,7 +186,6 @@ A number placeholder sits directly against its counter with no space (「{count}
 | policy address | ポリシーのアドレス | The HTTPS address an administrator serves a signed policy from; the catalog's own label. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit認証エージェント | The technical name Linux guides use; never an AI agent. |
 | PR #N | PR #N | Kept as the identifier, in mono. |
-| Premium / Hard / Normal / Simple (a task's level), Difficulty | プレミアム / 難しい / 普通 / 簡単, 難易度 | How hard the task is, never a reasoning word. |
 | priority: urgent / high / normal / low (a task's) | 緊急 / 高 / 通常 / 低 | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private network | プライベートネットワーク | A network that joins computers wherever they are. |
 | project | プロジェクト | Standard. |

@@ -23,7 +23,7 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "991e188c22a3d426"
+    "141f9d556dcc6aad"
   "#maximizing-a-card":
     "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
@@ -34,8 +34,10 @@ source:
     "385e226415cbfc72"
   "#copying-text-from-a-card":
     "5d35743894a1d425"
+  "#sharing-a-card":
+    "763d878c61598082"
   "#merge-cards":
-    "59de266b96e346e0"
+    "ca9b40f4c0f82ef9"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -217,6 +219,8 @@ En una decisión, el trabajo que espera esa decisión sigue detenido hasta que r
 - **Apartar todas las tarjetas o traerlas de vuelta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M en Linux y Windows).
 
 Para traer de vuelta una tarjeta, haz clic en su tarea en Tareas.
+Tu primer oficial aparta una tarjeta solo cuando se lo pides, y puede traer de vuelta una tarjeta o todas.
+Una tarjeta que se muestra dentro de la tarjeta de una automatización se mueve con esa tarjeta.
 
 ## Maximizar una tarjeta {#maximizing-a-card}
 
@@ -270,6 +274,12 @@ El botón muestra **Copiado** un momento.
 No se envía nada: pegas el texto donde lo quieras.
 **Copiar** funciona igual en tu computadora, en una ventana de otra computadora, en tu iPhone, iPad y teléfono Android, y en una tarjeta pasada.
 
+## Compartir una tarjeta {#sharing-a-card}
+
+Elige **Compartir…** en el menú **⋯** de la tarjeta, o presiona ⇧⌘S (Ctrl+Shift+S en Linux y Windows), para enviar la tarjeta como una página web que cualquiera con el enlace puede leer, en la que puede votar y dejar notas.
+Una tarjeta compartida muestra cuántos votos y notas llegaron, justo antes de su menú **⋯**.
+Consulta [Compartir una tarjeta como enlace](/es/share-a-card/).
+
 ## Tarjetas de fusión {#merge-cards}
 
 Cuando un cambio está listo, su tripulante trae una tarjeta de fusión.
@@ -297,7 +307,8 @@ Un PDF, una grabación, una imagen o un sonido tiene además **Ver**, que lo abr
 Un archivo del cambio sale de la versión que se ofrece, y la fila indica cuándo un archivo se hizo a partir de una versión anterior.
 
 **Los botones.**
-**Fusionar la solicitud de incorporación de cambios** la fusiona, **Revisar con cuidado** pide primero una revisión independiente, y **Descartar** abandona el trabajo.
+**Fusionar la solicitud de incorporación de cambios** la fusiona, **Revisar con cuidado** pide primero una revisión independiente, y **Descartar** pide confirmación antes de terminar la tarea sin fusionar los cambios.
+Tu trabajo queda guardado.
 **Revisar con cuidado** también aparece en un proyecto que fusiona por su cuenta cuando el tripulante, siguiendo una de tus directrices, te deja esta fusión a ti.
 Cuando el servidor del proyecto todavía necesita la revisión de una persona, el botón dice **Fusionar cuando se apruebe**: tu clic se guarda, la tarea espera a los revisores que nombra, y el cambio se fusiona en cuanto lo aprueban. Si GitHub permite a tu sesión fusionar sin la revisión, el botón sigue diciendo **Fusionar la solicitud de incorporación de cambios**, la línea **Aprobación** dice que tu sesión puede fusionar sin ella, y tu clic fusiona en el acto.
 Cuando las fusiones de un proyecto necesitan revisión, su solicitud de incorporación de cambios se abre como un borrador, y el botón dice **Enviar a revisión**: tu clic la marca como lista para las personas que nombra la tarjeta, o la tarjeta dice quién puede aprobarla cuando el servicio no pide revisión a nadie, y el cambio se fusiona cuando se aprueba.

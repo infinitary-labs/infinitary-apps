@@ -27,6 +27,7 @@ import {
   type ForgeRepo,
   type GithubReadInput,
   type GithubWriteInput,
+  githubLimitOf,
   isSignInForgeFailure,
   type LocatedReleaseFile,
   OversizedAnswer,
@@ -36,7 +37,7 @@ import {
   smallerPage,
 } from "../forge";
 import { fieldsRefusal } from "../forge/answerFields";
-import { type ApiDialect, apiDialectAt, rawApiKind } from "../forge/api";
+import { type ApiDialect, apiDialectAt, fromPlace, heldFrom, rawApiKind } from "../forge/api";
 import { guardApiWrite } from "../forge/apiWriteGuard";
 import { forgeSignInKey } from "../forge/signIns";
 import { IntegrationOutcomeUnknown } from "../integrations";
@@ -384,7 +385,8 @@ export class GithubGatewayService {
    * An Automation rule's look at GitHub's events through the same sign-in
    * (docs/integrations.md, "GitHub's events"): a read, under the same shape
    * checks and answer cap, that throws when it cannot read, so the rule
-   * keeps its place and waits.
+   * keeps its place and waits; a rate-limit refusal throws the host's wait
+   * (`ForgeAllowanceSpent`), which holds the rule's looks until then.
    */
   readForLook(input: GithubReadInput, host?: string): Promise<string> {
     return this.answerWith(
@@ -494,6 +496,8 @@ export class GithubGatewayService {
     if (unreadable) throw new ForgeError("refused", unreadable);
     let path = route.path;
     let served: number | undefined;
+    // The items at the front of `path`'s page that come before the asked place.
+    let skip = 0;
     const pageParam = api.pageParam ?? "per_page";
     const bound = most ?? API_RESPONSE_MAX_BYTES;
     // i18n-exempt: served to the crewmate as a tool answer
@@ -503,11 +507,12 @@ export class GithubGatewayService {
         : `${most} characters an unsafe data reader's answer carries whole`;
     for (;;) {
       const asked = new URLSearchParams(route.path.split("?")[1]).get(pageParam);
+      // i18n-exempt: served to the crewmate as a tool answer
       const paged =
         served === undefined
           ? []
           : [
-              `The answer ${asked === null ? "at the default page size" : `at ${pageParam}=${asked}`} exceeds the ${limit}, so this is ${api.place}'s page at ${pageParam}=${served}; nextPath continues at that size.`,
+              `The answer ${asked === null ? "at the default page size" : `at ${pageParam}=${asked}`} exceeds the ${limit}, so this is ${api.place}'s page at ${pageParam}=${served}${skip === 0 ? "" : skip === 1 ? " without its first item, which comes before the asked page" : ` without its first ${skip} items, which come before the asked page`}; nextPath continues at that size.`,
             ];
       // The served answer, or what held it past its bound. The fields a read
       // names are kept before it is measured, so the bound holds what reaches
@@ -525,13 +530,24 @@ export class GithubGatewayService {
       };
       let outcome: string | OversizedAnswer;
       try {
-        outcome = serve(await this.send(caller, api, route.method, path));
+        const response = fromPlace(await this.send(caller, api, route.method, path), skip);
+        // A look is the host's own timed read: GitHub refusing it for its
+        // rate limit is a wait the rule keeps, never an answer to read.
+        const limited =
+          caller === LOOK_CALLS
+            ? githubLimitOf(response, route.method, path, this.options.now())
+            : undefined;
+        if (limited) throw limited;
+        outcome = serve(response);
       } catch (caught) {
         if (!(caught instanceof OversizedAnswer)) throw caught;
+        // A page from the asked place can fit once the items before it are
+        // left out, so it is measured as served, like one that keeps fields.
+        const fromAsked = heldFrom(caught, skip);
         outcome =
-          fields && caught.answer && caught.answer.status < 300
-            ? serve(caught.answer, true)
-            : caught;
+          (fields || skip > 0) && fromAsked.answer && fromAsked.answer.status < 300
+            ? serve(fromAsked.answer, true)
+            : fromAsked;
       }
       if (typeof outcome === "string") return outcome;
       const held = outcome;
@@ -539,10 +555,10 @@ export class GithubGatewayService {
       const over = most === undefined ? held.message : `The answer exceeds the ${limit}.`;
       if (route.method !== "GET")
         throw new ForgeError("refused", `${over}${most === undefined ? "" : READER_NARROW}`);
-      const smaller = smallerPage(path, held, api.defaultPerPage, pageParam, bound);
-      // A reader's answer, or one that keeps fields, is measured as rendered,
-      // so a page can still miss by its estimate; each try must ask for fewer
-      // items, so the tries end.
+      const smaller = smallerPage(path, held, api, bound, skip);
+      // A reader's answer, or one that keeps fields or leaves items out, is
+      // measured as rendered, so a page can still miss by its estimate; each
+      // try must ask for a smaller page, so the tries end.
       if ("refused" in smaller || (served !== undefined && smaller.perPage >= served))
         throw new ForgeError(
           "refused",
@@ -550,6 +566,7 @@ export class GithubGatewayService {
         );
       path = api.route("GET", smaller.path).path;
       served = smaller.perPage;
+      skip = smaller.skip;
     }
   }
 

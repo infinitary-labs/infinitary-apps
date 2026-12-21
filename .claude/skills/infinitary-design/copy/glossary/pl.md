@@ -28,13 +28,15 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Allow for this task (secrets approval button) | Zezwól dla tego zadania | Lets the same program use the secret again within one task. |
 | allowance reader | odczyt limitu | The command that reads an account's allowance; the menu item and title are „Odczyt limitu”, its tag „Odczyt”. |
 | allowance reading, as of | stan sprzed | "Stan sprzed 5 min", "dane nieaktualne"; an allowance not read is "limit nieodczytany". |
-| Always allow (secrets approval button) | Zawsze zezwalaj | Saves one exact run for any task. |
+| Always allow (secrets approval button) | Zawsze zezwalaj | Sets the secrets its run names to Always allowed. |
+| Always allowed (a secret's or an integration action's setting) | „Zawsze dozwolone” | Quoted mid-sentence; the status line writes it bare. |
 | Always use | Zawsze używaj | Quoted „Zawsze używaj” mid-sentence. |
 | Appearance | Wygląd | As macOS Polish names it. |
 | approval mode (`allowedApprovalModes`) | tryb zatwierdzania | One of the Crew actions modes an organization's policy allows. |
 | Approves secret uses (switch) | Zatwierdza użycia sekretów | The computer's Settings → Devices should show the same words. |
 | Ask first | Najpierw pytaj | a Crew actions mode |
 | Asks first | Najpierw pyta | |
+| Asks you (the other choice of that setting) | „Pyta ciebie” | |
 | audit log, audit event (sent to an organization's collector) | dziennik audytu, zdarzenie audytu | What the crew did outside the person's projects, sent through Claude Code's managed settings. |
 | Automatic review | Automatyczna recenzja | a Crew actions mode |
 | Automation | Automatyzacja | The Settings section; one of them is "automatyzacja", feminine. |
@@ -80,6 +82,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | crew | załoga | A ship's crew; kept apart from "zespół", a team of people. |
 | Crew actions | Działania załogi | Settings → General's setting |
 | crew labels (the words under each crewmate in the crew animation) | podpisy załogi | Kept apart from "etykieta", a tag; "Co pokazuje podpis każdego członka załogi". |
+| Crew use (a secret's label for Always allowed or Asks you) | Użycie przez załogę | |
 | crewmate | członek załogi | Masculine, plural "członkowie załogi"; "załogant" is sailing slang. |
 | custom API | własne API | A connection to a model server the person adds; "Dodaj własne API". |
 | decision / note (card kinds) | decyzja / notatka | |
@@ -177,6 +180,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Not now | Nie teraz | |
 | note (a comment pointed at part of a card) | uwaga | The queued comment, "Wyślij 2 uwagi"; a note card stays "notatka". |
 | Notifications (the phone's Settings row) | Powiadomienia | Under This phone. |
+| On demand / Hard / Normal / Simple (a task's level), Difficulty | Na żądanie / Trudne / Zwykłe / Proste, Trudność | How hard the task is, agreeing with "zadanie"; never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | w normie / wyczerpany | "wyczerpany za 2 godz.", "wyczerpany teraz". |
 | Only this time (secrets approval button) | Tylko tym razem | Gives the secret to one run. |
 | out of reach | poza zasięgiem | Replaces offline and unreachable. |
@@ -198,7 +202,6 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | polkit authentication agent (Linux, the desktop program that asks for the password) | agent uwierzytelniania polkit | The technical name Linux guides use; never an AI agent ("agent AI"). |
 | port (a computer's SSH port) | port | "jego port, jeśli to nie 22". |
 | PR #N | PR #N | Stays as is, in mono. |
-| Premium / Hard / Normal / Simple (a task's level), Difficulty | Premium / Trudne / Zwykłe / Proste, Trudność | How hard the task is, agreeing with "zadanie"; never a reasoning word. |
 | preset (keyboard) | zestaw | "Zestaw skrótów klawiszowych" where the sentence needs it. |
 | priority: urgent / high / normal / low (a task's) | Pilny / Wysoki / Zwykły / Niski | Agrees with "priorytet"; the record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | projekt | |

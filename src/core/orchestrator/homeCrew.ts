@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
+import { saidLine } from "@shared/i18n/said";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { isFolderRepair } from "@shared/routingPolicy";
@@ -77,7 +78,9 @@ import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
+import { unreadableDirectionLine } from "./mergeDirections";
 import { runBatchFacts } from "./ownBatches";
+import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
 import { ReaderWebService } from "./readerWeb";
 import { reviewerChooser } from "./reviewerChoice";
 import type { Ticker } from "./ticker";
@@ -287,6 +290,7 @@ export function startHomeCrew({
     home: () => vault.list(),
     there: (deviceId) => homeDevices.signIns.lastSaid(deviceId)?.accounts,
   });
+  const purgedFolders = new PurgedFolderHolds(settings);
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     captainTimeZone: (at) => timeZoneFact(at),
@@ -312,6 +316,11 @@ export function startHomeCrew({
           crewRecords.crewTranscripts.of(record, tasks.timeline(record.id), false).lines,
         ),
       directions: (repo) => knowledge.directions.applying(repo),
+      onUnreadable: (direction) =>
+        broadcastEvent({
+          type: "firstmate_note",
+          ...saidLine(unreadableDirectionLine(direction)),
+        }),
       // A read ahead runs at start and after every knowledge change, a purge
       // included; reading the directions opens the collection, which would
       // create its file again, so a collection with nothing held reads none.
@@ -538,6 +547,7 @@ export function startHomeCrew({
     batchStanding: batches.standing.bind(batches),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
     killJobs: (taskId) => jobs.killForOwner(taskId),
+    purgedFolders,
     leftovers: leftoverPrograms,
     step,
     personal: homePersonal.live,
@@ -631,6 +641,13 @@ export function startHomeCrew({
   githubGateway.presentReaderAsksWith(
     (taskId, ask) => supervisor.integrationAsks.askForge(taskId, ask),
     (taskId, askId) => supervisor.integrationAsks.waitsOnCard(taskId, askId),
+  );
+  // What a session still closing at the last quit wrote into a purged
+  // task's folder goes now (docs/task-retention.md).
+  void removeLeftPurgedFolders(
+    paths.crewmatesDir,
+    purgedFolders,
+    (taskId) => tasks.get(taskId) !== undefined,
   );
   return supervisor;
 }

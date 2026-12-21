@@ -42,6 +42,8 @@ import {
 import { readSavedKeymap, type SavedKeymap, type SavedKeymapRead } from "@shared/keymap";
 import {
   DEFAULT_LIVE_VOICE,
+  EARLIER_GPT_LIVE_MODEL,
+  GPT_LIVE_MODEL,
   type LiveVoiceSettings,
   liveVoiceSettingsSchema,
 } from "@shared/liveVoice";
@@ -106,6 +108,7 @@ import {
   type WebSearchChoice,
   type WebSearchRow,
 } from "@shared/webSearch";
+import { placedTaskIdSchema } from "@shared/workIdentity";
 import { usageWrappedSavedSchema } from "@shared/wrappedPicture";
 import { z } from "zod";
 import { runbookStateSchema } from "../../shared/runbooks";
@@ -549,11 +552,18 @@ export class SettingsStore {
   /**
    * The Live voice row (docs/live-voice.md): the picked live voice model and
    * each source's approval, never a key. Absent, or a row this build cannot
-   * read, is no pick, so no call opens.
+   * read, is no pick, so no call opens. A pick an earlier build saved on the
+   * GPT-Live it offered reads as this build's GPT-Live, and the row keeps it
+   * as saved, so that earlier build still finds its own pick
+   * (docs/saved-data-compatibility.md, "A GPT-Live pick saved as 1.1").
    */
   getLiveVoice(): LiveVoiceSettings {
     const parsed = liveVoiceSettingsSchema.safeParse(this.get("live-voice"));
-    return parsed.success ? parsed.data : DEFAULT_LIVE_VOICE;
+    if (!parsed.success) return DEFAULT_LIVE_VOICE;
+    const { pick } = parsed.data;
+    return pick?.source === "openai" && pick.model === EARLIER_GPT_LIVE_MODEL
+      ? { ...parsed.data, pick: { source: "openai", model: GPT_LIVE_MODEL } }
+      : parsed.data;
   }
 
   setLiveVoice(settings: LiveVoiceSettings): void {
@@ -1257,6 +1267,23 @@ export class SettingsStore {
 
   setKeptFilesRemovedAt(at: number): void {
     this.set("kept-files-removed-at", at);
+  }
+
+  /**
+   * The purged tasks whose folder a session the purge let go of may still
+   * write into (`PurgedFolderHolds`). Each entry is read on its own, and only
+   * a task id that names a folder inside `crewmates/` counts, since a start
+   * removes each one's folder.
+   */
+  getPurgedTaskFolders(): string[] {
+    const saved = this.get("purged-task-folders");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter((entry): entry is string => placedTaskIdSchema.safeParse(entry).success);
+  }
+
+  setPurgedTaskFolders(taskIds: readonly string[]): void {
+    if (taskIds.length === 0) this.remove("purged-task-folders");
+    else this.set("purged-task-folders", taskIds);
   }
 
   /**

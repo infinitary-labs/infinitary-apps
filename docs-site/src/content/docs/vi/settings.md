@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "7b14624cc30a74e0"
+    "b8565bdcca1a2e79"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -60,7 +60,7 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 
 ## Chung {#general}
 
-- **Khởi chạy khi đăng nhập** mở Infinitary khi bạn đăng nhập vào máy tính.
+- **Khởi chạy khi đăng nhập** khởi chạy thuyền phó khi bạn đăng nhập vào máy tính nơi thuyền phó sống.
 - **Hiện trên Dock**, trên máy Mac, ẩn biểu tượng trên Dock khi tắt, còn cửa sổ vẫn giữ nguyên.
 - **Thông báo khi thuyền phó cần tôi** gửi một thông báo nhẹ nhàng cho các quyết định và báo cáo khi cửa sổ đang ở chế độ nền.
   Tùy chọn này chỉ áp dụng cho máy tính của bạn: điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.
@@ -97,6 +97,8 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 - **Chia sẻ** chứa công tắc **Chẩn đoán**, một dòng về những gì lần kiểm tra cập nhật cho chúng tôi biết bất kể công tắc đó ở trạng thái nào, và **Những gì sẽ rời khỏi máy tính này**.
   **Chính sách quyền riêng tư** mở chính sách quyền riêng tư của chúng tôi, bằng tiếng Anh, trong trình duyệt của bạn; Cài đặt → **Điện thoại này** → **Giới thiệu** trên điện thoại cũng có mục này.
   Xem [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/#diagnostics-the-one-switch-that-sends-to-us).
+- **Liên kết thẻ** liệt kê mọi thẻ bạn đã chia sẻ dưới dạng liên kết, kèm **Sao chép liên kết** và **Kết thúc liên kết**; **Đặt lại Infinitary** kết thúc tất cả chúng trước tiên.
+  Xem [Chia sẻ thẻ dưới dạng liên kết](/vi/share-a-card/).
 - **Phiên bản** nêu phiên bản bạn đang chạy, và mở lại từng ghi chú phát hành bạn đã được xem.
   Bên dưới, Infinitary cho biết bạn đã cập nhật mới nhất hay chưa, kèm một nút như **Kiểm tra bản cập nhật**.
   Trên một máy tính điều khiển thuyền phó của bạn, khu vực cập nhật sẽ mở ra với máy tính nơi thuyền phó của bạn ở, rồi đến từng máy tính theo phiên bản của máy đó.

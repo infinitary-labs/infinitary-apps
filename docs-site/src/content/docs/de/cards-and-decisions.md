@@ -23,7 +23,7 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "991e188c22a3d426"
+    "141f9d556dcc6aad"
   "#maximizing-a-card":
     "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
@@ -34,8 +34,10 @@ source:
     "385e226415cbfc72"
   "#copying-text-from-a-card":
     "5d35743894a1d425"
+  "#sharing-a-card":
+    "763d878c61598082"
   "#merge-cards":
-    "59de266b96e346e0"
+    "ca9b40f4c0f82ef9"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -217,6 +219,8 @@ Bei einer Entscheidung bleibt die Arbeit, die auf diese Entscheidung wartet, ang
 - **Alle Karten beiseitelegen oder zurückholen**: ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows).
 
 Um eine Karte zurückzuholen, klick in „Aufgaben“ auf ihre Aufgabe.
+Dein erster Offizier legt eine Karte nur beiseite, wenn du ihn darum bittest, und kann eine Karte oder alle Karten zurückholen.
+Eine Karte, die in der Karte einer Automatisierung gezeigt wird, bewegt sich mit dieser Karte.
 
 ## Eine Karte maximieren {#maximizing-a-card}
 
@@ -270,6 +274,12 @@ Die Schaltfläche zeigt kurz **Kopiert**.
 Nichts wird gesendet: Du fügst den Text dort ein, wo du ihn brauchst.
 **Kopieren** funktioniert genauso auf deinem Computer, in einem Fenster auf einem anderen Computer, auf deinem iPhone, iPad und Android-Telefon und auf einer früheren Karte.
 
+## Eine Karte teilen {#sharing-a-card}
+
+Wähle **Teilen …** im Menü **⋯** der Karte oder drück ⇧⌘S (Ctrl+Shift+S unter Linux und Windows), um die Karte als Webseite zu senden, die jeder mit dem Link lesen, auf der er abstimmen und Notizen hinterlassen kann.
+Eine geteilte Karte zeigt direkt vor ihrem Menü **⋯**, wie viele Stimmen und Notizen hereinkamen.
+Siehe [Eine Karte als Link teilen](/de/share-a-card/).
+
 ## Karten zum Zusammenführen {#merge-cards}
 
 Wenn eine Änderung bereit ist, bringt ihr Crewmitglied eine Karte zum Zusammenführen.
@@ -297,7 +307,8 @@ Ein PDF, eine Aufnahme, ein Bild oder ein Ton hat außerdem **Ansehen**, das die
 Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sagt, wenn eine Datei aus einer früheren Version erstellt wurde.
 
 **Die Schaltflächen.**
-**Pull Request zusammenführen** führt ihn zusammen, **Sorgfältig prüfen** bittet zuerst um ein unabhängiges Review, und **Verwerfen** gibt die Arbeit auf.
+**Pull Request zusammenführen** führt ihn zusammen, **Sorgfältig prüfen** bittet zuerst um ein unabhängiges Review, und **Verwerfen** bittet um Bestätigung, bevor die Aufgabe ohne Zusammenführen endet.
+Deine Arbeit bleibt gespeichert.
 **Sorgfältig prüfen** erscheint auch in einem Projekt, das von selbst zusammenführt, wenn das Crewmitglied dir diese Zusammenführung nach einer deiner Vorgaben überlässt.
 Wenn der Host des Projekts noch das Review einer Person braucht, heißt die Schaltfläche **Zusammenführen, sobald genehmigt**: Dein Klick bleibt bestehen, die Aufgabe wartet auf die genannten Reviewer, und die Änderung wird zusammengeführt, sobald sie zustimmen. Wenn GitHub deiner Anmeldung erlaubt, ohne das Review zusammenzuführen, bleibt die Schaltfläche **Pull Request zusammenführen**, die Zeile **Genehmigung** sagt, dass deine Anmeldung ohne sie zusammenführen darf, und dein Klick führt sofort zusammen.
 Wenn das Zusammenführen in einem Projekt ein Review braucht, öffnet sich sein Pull Request als Entwurf, und die Schaltfläche lautet **Zum Review senden**: Dein Klick markiert ihn als bereit für die Reviewer, die die Karte nennt, oder die Karte sagt, wer zustimmen darf, wenn der Host niemanden fragt, und die Änderung wird zusammengeführt, sobald sie genehmigt ist.

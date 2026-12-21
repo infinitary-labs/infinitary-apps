@@ -25,13 +25,13 @@ source:
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#switch-a-tasks-model":
-    "d0c2bc351801c401"
+    "da013bd4e54bb297"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
     "0b054ac81962355a"
   "#closing-a-task":
-    "7c8ffc068dacebfc"
+    "ca2df79640bb1c66"
 title: Tarefas e tripulantes
 description: O que é uma tarefa, como ela vai do backlog até concluída, onde acompanhá-la e como orientar o tripulante que a faz.
 ---
@@ -263,7 +263,7 @@ Uma tarefa que já começou pode trocar para outro modelo e continuar de onde es
 Ela mantém a chave, a branch, a cópia de trabalho, o registro e o pull request; só muda o modelo que faz o trabalho.
 
 Na aba **Info** da tarefa, toque no valor de **Modelo**, ou execute **Trocar o modelo da tarefa** na busca de comandos.
-O menu lista os quatro níveis de Dificuldade, Premium, Difícil, Normal e Simples.
+O menu lista os quatro níveis de Dificuldade, Sob demanda, Difícil, Normal e Simples.
 Cada nível abre uma lista ao lado:
 
 - **Auto** nomeia o modelo que o app escolheria agora naquele nível; escolha-o para deixar o app escolher.
@@ -311,7 +311,9 @@ O Infinitary não adiciona a uma mudança mesclada palavras que fechem uma issue
 A maioria das tarefas se fecha sozinha:
 
 - Mesclar a mudança dela fecha a tarefa.
-- **Descartar** no cartão de mesclagem dela abandona o trabalho.
+- **Descartar** no cartão de mesclagem dela pede confirmação antes de encerrar a tarefa sem mesclar as alterações.
+  Seu trabalho fica salvo.
+  Para recuperar o trabalho salvo, abra o registro da tarefa e escolha **Iniciar de novo**. Uma nova tarefa continua a partir da versão salva.
 - **Concluído** em uma nota que responde à sua pergunta fecha a tarefa como respondida.
 
 Você também pode fechar uma pelo cartão dela:

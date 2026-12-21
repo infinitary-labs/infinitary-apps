@@ -23,7 +23,7 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "991e188c22a3d426"
+    "141f9d556dcc6aad"
   "#maximizing-a-card":
     "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
@@ -34,8 +34,10 @@ source:
     "385e226415cbfc72"
   "#copying-text-from-a-card":
     "5d35743894a1d425"
+  "#sharing-a-card":
+    "763d878c61598082"
   "#merge-cards":
-    "59de266b96e346e0"
+    "ca9b40f4c0f82ef9"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -217,6 +219,8 @@ Em uma decisão, o trabalho que aguarda essa decisão continua parado até você
 - **Deixar todos os cartões de lado ou trazê-los de volta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows).
 
 Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
+Seu imediato só deixa um cartão de lado quando você pede, e pode trazer de volta um cartão ou todos.
+Um cartão mostrado dentro do cartão de uma automação se move junto com esse cartão.
 
 ## Maximizar um cartão {#maximizing-a-card}
 
@@ -270,6 +274,12 @@ O botão mostra **Copiado** por um momento.
 Nada é enviado: você cola o texto onde quiser.
 **Copiar** funciona do mesmo jeito no seu computador, em uma janela de outro computador, no seu iPhone, iPad e celular Android, e em um cartão anterior.
 
+## Compartilhar um cartão {#sharing-a-card}
+
+Escolha **Compartilhar…** no menu **⋯** do cartão, ou pressione ⇧⌘S (Ctrl+Shift+S no Linux e no Windows), para enviar o cartão como uma página web que qualquer pessoa com o link pode ler, votar e comentar com notas.
+Um cartão compartilhado mostra quantos votos e notas chegaram, logo antes do menu **⋯** dele.
+Veja [Compartilhar um cartão como link](/pt-br/share-a-card/).
+
 ## Cartões de mesclagem {#merge-cards}
 
 Quando uma mudança está pronta, o tripulante dela traz um cartão de mesclagem.
@@ -297,7 +307,8 @@ Um PDF, uma gravação, uma imagem ou um som também tem **Ver**, que abre o arq
 Um arquivo da mudança vem da versão oferecida, e a linha diz quando um arquivo foi feito a partir de uma versão anterior.
 
 **Os botões.**
-**Mesclar a solicitação de pull** mescla a mudança, **Revisar com cuidado** pede antes uma revisão independente, e **Descartar** abandona o trabalho.
+**Mesclar a solicitação de pull** mescla a mudança, **Revisar com cuidado** pede antes uma revisão independente, e **Descartar** pede confirmação antes de encerrar a tarefa sem mesclar as alterações.
+Seu trabalho fica salvo.
 **Revisar com cuidado** também aparece em um projeto que mescla sozinho quando o tripulante, seguindo uma das suas diretrizes, deixa essa mesclagem com você.
 Quando o servidor do projeto ainda precisa da revisão de uma pessoa, o botão diz **Mesclar quando for aprovada**: seu clique fica guardado, a tarefa espera pelos revisores indicados, e a mudança é mesclada assim que eles aprovam. Se o GitHub deixa sua conta conectada mesclar sem a revisão, o botão continua **Mesclar a solicitação de pull**, a linha **Aprovação** diz que sua conta pode mesclar sem ela, e seu clique mescla na hora.
 Quando as mesclagens de um projeto precisam de revisão, a solicitação de pull abre como um rascunho, e o botão diz **Enviar para revisão**: seu clique a marca como pronta para quem o cartão nomeia, ou o cartão diz quem pode aprovar quando o serviço não chama ninguém, e a mudança é mesclada quando aprovada.

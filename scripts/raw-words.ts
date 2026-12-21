@@ -584,7 +584,9 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/crewSessions.ts": 17,
   "src/core/orchestrator/crewSignIn.ts": 8,
   "src/core/orchestrator/crewSteer.ts": 13,
-  "src/core/orchestrator/crewSupervisor.ts": 9,
+  "src/core/orchestrator/crewSupervisor.ts": 8,
+  // Split out of crewSupervisor.ts.
+  "src/core/orchestrator/crewSessionPlacement.ts": 1,
   "src/core/orchestrator/crewToolHooks.ts": 3,
   "src/core/orchestrator/crewTurns.ts": 13,
   "src/core/orchestrator/crewUpdates.ts": 9,
@@ -747,7 +749,9 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/pi/validationEvidence.ts": 2,
   "src/core/placed/automaticPlacement.ts": 12,
   "src/core/placed/computerChoice.ts": 29,
-  "src/core/placed/loadLine.ts": 6,
+  // Split out of loadLine.ts with the words each held.
+  "src/core/placed/loadClaims.ts": 2,
+  "src/core/placed/loadLine.ts": 4,
   "src/core/placed/personalSync.ts": 1,
   "src/core/placed/placedAccounts.ts": 1,
   "src/core/placed/placedBrowsers.ts": 10,

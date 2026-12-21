@@ -1,9 +1,11 @@
 import { WebSocket } from "ws";
 import {
-  cardChangedNote,
   cardInstructions,
   earlierResultNote,
+  FINISHES_LAST,
+  openingCard,
   retoldInstructions,
+  silentCardNote,
 } from "../prompts/liveVoiceCall";
 import type { ProviderEvent, Reopened } from "./callTrace";
 
@@ -29,8 +31,12 @@ export type VoiceEvents = {
   heard(text: string, item?: string): void;
   /** Words the voice said. */
   said(text: string): void;
-  /** The voice asked for work: one request, in the captain's words. */
-  work(call: { id: string; request: string }): void;
+  /**
+   * The voice asked for work: one request, in the captain's words.
+   * `finishesLast` says it is the voice's last request with the captain's
+   * later words joined to it, so it takes that request's place.
+   */
+  work(call: { id: string; request: string; finishesLast?: true }): void;
   /**
    * The voice pressed a move on the card stack or an act on the card in
    * front (`VoiceSetup.tools`' press): `move` is the command's or act's id
@@ -41,8 +47,12 @@ export type VoiceEvents = {
   press?(call: { id: string; move: string } & VoicePressArgs): void;
   /** What a response cost, as the provider reported it. */
   usage(usage: VoiceUsage): void;
-  /** The provider ended the session, or it failed. */
-  closed(how: "provider-closed" | "failed", detail?: string): void;
+  /**
+   * The provider ended the session, or it failed; `provider-refused` when the
+   * provider ended it refusing what the session sent, as Gemini's
+   * `GEMINI_REFUSED` close says.
+   */
+  closed(how: VoiceClosed, detail?: string): void;
   /** The provider's handle on the conversation so far, which a new session can resume from. */
   resumable?(handle: string): void;
   /** The provider will end the session soon, as Gemini's GoAway says. */
@@ -59,6 +69,9 @@ export type VoiceEvents = {
   /** A quiet call opened a new session, whose audio starts at `fromAudioMs` of the call's. */
   reopened?(why: Reopened, fromAudioMs: number): void;
 };
+
+/** How a session ended (`VoiceEvents.closed`). */
+export type VoiceClosed = "provider-closed" | "provider-refused" | "failed";
 
 /** One side's words on the call, as a new session is told them. */
 export type Said = { role: "USER" | "ASSISTANT"; text: string };
@@ -117,19 +130,35 @@ export type VoicePressArgs = {
 const PRESS_ARGS = ["card", "question", "value", "words", "button", "version"] as const;
 
 /**
- * One tool a voice may call. `work` takes the captain's `request`; `press`
- * takes a `move` and, for Go to a card, the `card`'s title words, or an act on
- * the card in front and what it names. Each
- * argument is a string; `options` lists the only values it takes.
+ * One tool a voice may call. `work` takes the captain's `request` and the
+ * `finishes_last` flag; `press` takes a `move` and, for Go to a card, the
+ * `card`'s title words, or an act on the card in front and what it names.
+ * Each argument is a string, or true or false when it is a `flag`; `options`
+ * lists the only values it takes.
  */
 export type VoiceTool = {
   kind: "work" | "press";
   name: string;
   description: string;
   parameters: Readonly<
-    Record<string, { description: string; options?: readonly string[]; optional?: true }>
+    Record<
+      string,
+      { description: string; options?: readonly string[]; optional?: true; flag?: true }
+    >
   >;
 };
+
+/** A work call's typed fields; a flag sent as anything but `true` is no flag. */
+export function workCall(
+  id: string,
+  args: { request?: unknown; [FINISHES_LAST]?: unknown } | undefined,
+): { id: string; request: string; finishesLast?: true } {
+  return {
+    id,
+    request: typeof args?.request === "string" ? args.request : "",
+    ...(args?.[FINISHES_LAST] === true ? { finishesLast: true as const } : {}),
+  };
+}
 
 /**
  * A tool's arguments as a JSON schema. Gemini names the types in capitals
@@ -139,7 +168,7 @@ export function toolParameters(tool: VoiceTool, capitals = false): Record<string
   const properties: Record<string, unknown> = {};
   for (const [name, parameter] of Object.entries(tool.parameters))
     properties[name] = {
-      type: capitals ? "STRING" : "string",
+      type: parameter.flag ? (capitals ? "BOOLEAN" : "boolean") : capitals ? "STRING" : "string",
       description: parameter.description,
       ...(parameter.options ? { enum: [...parameter.options] } : {}),
     };
@@ -185,7 +214,7 @@ export function toolCalled(
       } else args[key] = given;
     }
     events.press({ id: call.id, move: text("move"), ...args });
-  } else events.work({ id: call.id, request: text("request") });
+  } else events.work(workCall(call.id, call.args));
 }
 
 /** What a session opens with: the instructions and tools, or `marking` alone. */
@@ -404,6 +433,7 @@ export async function openRealtimeVoice(input: {
   carry?: Carry;
 }): Promise<VoiceSession> {
   const { socket, dialect, carry } = input;
+  const opening = openingCard(Boolean(carry));
   const retold = carry && !carry.resume ? recentTurns(carry.said, RETOLD_BYTES) : [];
   const instructions =
     dialect.retell === "instructions"
@@ -564,7 +594,7 @@ export async function openRealtimeVoice(input: {
     },
     setCard(note) {
       // Grok reads no conversation item as context, so the card rides the instructions.
-      send(update(dialect.later(tools), cardInstructions(instructions, note)));
+      send(update(dialect.later(tools), cardInstructions(instructions, note, opening())));
     },
     sendResult(id, result, speak) {
       ask(
@@ -623,6 +653,16 @@ function geminiEvents(message: Record<string, unknown>): string[] {
 }
 
 /**
+ * The close code Gemini Live ends a session with when the model refuses what
+ * the session sent, as read on Google's own address: the setup's fields, as
+ * audio replies for a transcribe model, or a typed note, which a translate
+ * model takes no part of. Google closes with it for a missing or malformed
+ * token too, which the token minted for this one session just before it
+ * opened is not.
+ */
+export const GEMINI_REFUSED = 1007;
+
+/**
  * Gemini Live, over Google's bidirectional protocol, opened with a
  * one-session token minted from the person's key inside Secrets, so the key
  * never reaches the session or its address.
@@ -638,6 +678,7 @@ export async function openGeminiVoice(input: {
   carry?: Carry;
 }): Promise<VoiceSession> {
   const { carry } = input;
+  const opening = openingCard(Boolean(carry));
   const instructions = carry
     ? cardInstructions(
         carry.resume
@@ -685,7 +726,11 @@ export async function openGeminiVoice(input: {
           },
         }),
       ),
-  );
+  ).catch((error: unknown) => {
+    throw error instanceof VoiceRefused && error.code === GEMINI_REFUSED
+      ? new VoiceUnreachable(REFUSED_SETUP)
+      : error;
+  });
   let closed = false;
   const send = (message: unknown) => {
     if (!closed && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
@@ -743,10 +788,10 @@ export async function openGeminiVoice(input: {
       });
     }
   });
-  socket.on("close", () => {
+  socket.on("close", (code: number) => {
     if (closed) return;
     closed = true;
-    input.events.closed("provider-closed");
+    input.events.closed(code === GEMINI_REFUSED ? "provider-refused" : "provider-closed");
   });
   socket.on("error", (error: Error) => {
     if (closed) return;
@@ -770,7 +815,7 @@ export async function openGeminiVoice(input: {
               role: "user",
               parts: [
                 {
-                  text: cardChangedNote(note),
+                  text: silentCardNote(note, opening()),
                 },
               ],
             },

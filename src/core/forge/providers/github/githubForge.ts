@@ -48,7 +48,8 @@ import { CODEOWNERS_PATHS, codeOwnersFor, parseCodeOwners } from "./codeOwners";
 import { readCommitFiles, readOwnComments, readPullComments } from "./comments";
 import { GitHubContributions } from "./contributions";
 import { GitHubDownloads } from "./downloads";
-import { failureOf } from "./failures";
+import { failureOf, retryAfterAt } from "./failures";
+import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
 import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
@@ -69,6 +70,13 @@ export { githubUploadOrigin };
 export const GITHUB_API_URL = "https://api.github.com";
 /** GitHub's page size for a list read that names no `per_page`. */
 const GITHUB_DEFAULT_PER_PAGE = 30;
+/**
+ * GitHub's forward cursor. Its issue listing's next link names `after` with a
+ * `page` it ignores: INF-16131's read of `page=48&per_page=1` beside an
+ * `after` answered the issue right after that cursor. `before` stays a page
+ * placed by number, since notifications take it as a time beside `page`.
+ */
+const GITHUB_CURSOR_PARAMS = ["after"] as const;
 const API_VERSION = "2022-11-28";
 /** GitHub documents its asynchronous merge, the call every merge goes through, at this version. */
 const ASYNC_MERGE_API_VERSION = "2026-03-10";
@@ -209,6 +217,7 @@ export class GitHubForge implements Forge {
     this.api = {
       place: this.place,
       defaultPerPage: GITHUB_DEFAULT_PER_PAGE,
+      cursorParams: GITHUB_CURSOR_PARAMS,
       route: (method, raw, bodyBytes) => parseApiRequest(method, raw, this.apiProject(), bodyBytes),
       nextPath: (link, from) => nextPagePath(link, this.base, this.apiProject(), from),
       call: (method, path, body) => this.apiCall(method, path, body),
@@ -421,8 +430,21 @@ export class GitHubForge implements Forge {
         ...(input.draft ? { draft: true } : {}),
       }),
     );
-    if (answer.status !== 201)
-      throw changeWriteError(answer.status, "opening the pull request", answer.body);
+    if (answer.status !== 201) {
+      const refused = changeWriteError(answer.status, "opening the pull request", answer.body);
+      if (!EXPLAINED_OPEN_REFUSALS.includes(answer.status)) throw refused;
+      const facts = await readOpenRefusalFacts({
+        branchRef: () =>
+          this.apiCall(
+            "GET",
+            `${this.sourcePath()}/git/ref/heads/${encodeURIComponent(input.branch)}`,
+          ),
+        read: (path) => this.request("GET", path),
+        viewerLogin: () => this.viewerLogin(),
+        repoPath: this.repoPath(),
+      }).catch(() => undefined);
+      throw new ForgeWriteError(refused.outcome, refused.failure, refused.message, facts);
+    }
     return changeOf(JSON.parse(answer.body) as PullJson, input.branch);
   }
 
@@ -1519,7 +1541,9 @@ export class GitHubForge implements Forge {
     }
     const remaining = response.headers.get("x-ratelimit-remaining");
     const reset = Number(response.headers.get("x-ratelimit-reset"));
-    const retryAfter = Number(response.headers.get("retry-after"));
+    const now = Date.now();
+    const retryAt = retryAfterAt(response.headers.get("retry-after"), now);
+    const retryAfter = retryAt === undefined ? 0 : Math.ceil((retryAt - now) / 1000);
     const answerOf = (body: string): ForgeApiResponse => ({
       status: response.status,
       requestId: response.headers.get("x-github-request-id"),
@@ -1531,7 +1555,7 @@ export class GitHubForge implements Forge {
               resetAt:
                 Number.isFinite(reset) && reset > 0 ? new Date(reset * 1000).toISOString() : null,
             },
-      retryAfterSeconds: Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
+      retryAfterSeconds: retryAfter > 0 ? retryAfter : null,
       link: response.headers.get("link"),
       body,
     });

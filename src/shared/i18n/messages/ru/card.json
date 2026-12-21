@@ -458,6 +458,8 @@
     "many": "{count} голосов по ссылке",
     "other": "{count} голоса по ссылке"
   },
+  "cardMergeDiscard": "Отбросить",
+  "cardMergeDiscardConfirm": "Задача завершится без слияния, но ваша работа сохранится.",
   "cardModelAndEffort": "{model} · Рассуждение: {level}",
   "cardModelCreditsMove": "Перевести вашего старпома на модель {model} до тех пор?",
   "cardModelCreditsOthers": "У других моделей этого аккаунта ещё остался лимит, а ваши сообщения сохранены.",
@@ -722,6 +724,20 @@
     "few": "{count} дня",
     "many": "{count} дней",
     "other": "{count} дня"
+  },
+  "cardShareDayCountAfterFirstWeek": {
+    "plural": "count",
+    "one": "{count} день, после первой недели",
+    "few": "{count} дня, после первой недели",
+    "many": "{count} дней, после первой недели",
+    "other": "{count} дня, после первой недели"
+  },
+  "cardShareDayCountFrom": {
+    "plural": "count",
+    "one": "{count} день, с {date}",
+    "few": "{count} дня, с {date}",
+    "many": "{count} дней, с {date}",
+    "other": "{count} дня, с {date}"
   },
   "cardShareDays": "Срок действия ссылки",
   "cardShareDetailCount": {

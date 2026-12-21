@@ -24,12 +24,14 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Allow for this task (secrets approval button) | Permitir para esta tarea | Lets the same program use the secret again within one task. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | lector de asignación | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | lectura | «Sin lectura», «ninguna lectura indica…». |
-| Always allow (secrets approval button) | Permitir siempre | Saves one exact run for any task. |
+| Always allow (secrets approval button) | Permitir siempre | Sets the secrets its run names to Always allowed. |
+| Always allowed (a secret's or an integration action's setting) | «Siempre permitida» | Quoted mid-sentence; the status line writes it bare. |
 | Appearance | Apariencia | |
 | approval mode (`allowedApprovalModes`) | modo de aprobación | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | pantalla de aprobación | |
 | Approves secret uses (switch) | Aprueba usos de secretos | The computer's Settings → Devices should show the same words. |
 | Ask first | Preguntar antes | a Crew actions mode |
+| Asks you (the other choice of that setting) | «Te pregunta» | |
 | audit event | evento de auditoría | Plural "eventos de auditoría". |
 | audit log (sent to an organization's collector) | registro de auditoría | |
 | Automatic review | Revisión automática | a Crew actions mode |
@@ -67,6 +69,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | crew | tripulación | |
 | Crew actions | Acciones de la tripulación | Settings → General's setting |
 | crew section (a runbook's guidance for crewmates) | sección de la tripulación | Feminine. |
+| Crew use (a secret's label for Always allowed or Asks you) | Uso por la tripulación | |
 | crewmate | tripulante | Masculine by default ("el tripulante", "los tripulantes"). |
 | custom API | API personalizada | Feminine: "una API personalizada"; a connection the person adds to a server of their own. |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Tarjetas de decisión / Preguntarme / Recomendar por defecto / Decidir automáticamente | |
@@ -157,6 +160,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | note (a comment pointed at part of a card) | nota | The queued comment, "Enviar 2 notas". |
 | Notifications (the phone's Settings row) | Notificaciones | Under This phone. |
 | offline, disconnected (never said) | fuera de alcance | |
+| On demand / Hard / Normal / Simple (a task's level), Difficulty | Bajo demanda / Difícil / Normal / Simple, Dificultad | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (an allowance) | al ritmo / se agota, agotada | "se agota en 2h", "agotada"; never "vacía". |
 | Only this time (secrets approval button) | Solo esta vez | Gives the secret to one run. |
 | out of reach | fuera de alcance | Never "desconectado" or "sin conexión". |
@@ -173,7 +177,6 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | polkit authentication agent (Linux, the desktop program that asks for the password) | agente de autenticación de polkit | The technical name Linux guides use; never an AI agent. |
 | port (a computer's SSH port) | puerto | "su puerto si no es el 22". |
 | PR #N | PR #N | Stays as it is, in mono. |
-| Premium / Hard / Normal / Simple (a task's level), Difficulty | Premium / Difícil / Normal / Simple, Dificultad | How hard the task is, never a reasoning word. |
 | preset (keyboard) | preajuste | |
 | press (a button or key) | presionar | Chosen over "pulsar" as the more widely shared word; "pulsa Z" kept in one tight hint. |
 | priority: urgent / high / normal / low (a task's) | Urgente / Alta / Normal / Baja | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |

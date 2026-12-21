@@ -23,7 +23,7 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "991e188c22a3d426"
+    "141f9d556dcc6aad"
   "#maximizing-a-card":
     "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
@@ -34,8 +34,10 @@ source:
     "385e226415cbfc72"
   "#copying-text-from-a-card":
     "5d35743894a1d425"
+  "#sharing-a-card":
+    "763d878c61598082"
   "#merge-cards":
-    "59de266b96e346e0"
+    "ca9b40f4c0f82ef9"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -217,6 +219,8 @@ Sur une décision, le travail qui attend cette décision reste en suspens jusqu�
 - **Mettre toutes les cartes de côté ou les ramener** : ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows).
 
 Pour ramener une carte, cliquez sur sa tâche dans Tâches.
+Votre second ne met une carte de côté que lorsque vous le lui demandez, et peut ramener une carte ou toutes les cartes.
+Une carte affichée dans la carte d’une automatisation se déplace avec cette carte.
 
 ## Agrandir une carte {#maximizing-a-card}
 
@@ -270,6 +274,12 @@ Le bouton affiche **Copié** un instant.
 Rien n'est envoyé : vous collez le texte où vous voulez.
 **Copier** fonctionne de la même façon sur votre ordinateur, dans une fenêtre d'un autre ordinateur, sur votre iPhone, iPad et téléphone Android, et sur une carte passée.
 
+## Partager une carte {#sharing-a-card}
+
+Choisissez **Partager…** dans le menu **⋯** de la carte, ou appuyez sur ⇧⌘S (Ctrl+Shift+S sous Linux et Windows), pour envoyer la carte sous forme de page web que toute personne qui a le lien peut lire, où elle peut voter et laisser des notes.
+Une carte partagée affiche combien de votes et de notes sont arrivés, juste avant son menu **⋯**.
+Voir [Partager une carte sous forme de lien](/fr/share-a-card/).
+
 ## Cartes de fusion {#merge-cards}
 
 Quand un changement est prêt, son équipier apporte une carte de fusion.
@@ -297,7 +307,8 @@ Un PDF, un enregistrement, une image ou un son a aussi **Voir**, qui l’ouvre d
 Un fichier de la modification vient de la version proposée, et la ligne indique quand un fichier a été créé à partir d’une version précédente.
 
 **Les boutons.**
-**Fusionner la demande de tirage** la fusionne, **Revoir minutieusement** demande d’abord une revue indépendante, et **Abandonner** écarte le travail.
+**Fusionner la demande de tirage** la fusionne, **Revoir minutieusement** demande d’abord une revue indépendante, et **Abandonner** demande confirmation avant de terminer la tâche sans fusion.
+Votre travail reste enregistré.
 **Revoir minutieusement** apparaît aussi sur un projet qui fusionne de lui-même quand l’équipier, suivant l’une de vos consignes, vous laisse cette fusion.
 Quand l’hébergeur du projet attend encore la revue d’une personne, le bouton indique **Fusionner une fois approuvée** : votre clic est conservé, la tâche attend les relecteurs qu’il nomme, et la modification est fusionnée dès qu’ils l’approuvent. Si GitHub laisse votre connexion fusionner sans la revue, le bouton reste **Fusionner la demande de tirage**, la ligne **Approbation** indique que votre connexion peut fusionner sans elle, et votre clic fusionne aussitôt.
 Quand les fusions d’un projet demandent une revue, sa demande de tirage s’ouvre en brouillon, et le bouton indique **Envoyer en revue** : votre clic la marque comme prête pour les personnes que la carte nomme, ou la carte indique qui peut l’approuver quand l’hébergeur ne sollicite personne, et la modification est fusionnée une fois approuvée.

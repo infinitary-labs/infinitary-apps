@@ -408,6 +408,8 @@
     "one": "{count} vote from the link",
     "other": "{count} votes from the link"
   },
+  "cardMergeDiscard": "Discard",
+  "cardMergeDiscardConfirm": "This ends the task without merging, but keeps your work saved.",
   "cardModelAndEffort": "{model} · Reasoning: {level}",
   "cardModelCreditsMove": "Move your first mate to {model} until then?",
   "cardModelCreditsOthers": "Its other models still have allowance, and your messages are kept.",
@@ -648,6 +650,16 @@
     "plural": "count",
     "one": "{count} day",
     "other": "{count} days"
+  },
+  "cardShareDayCountAfterFirstWeek": {
+    "plural": "count",
+    "one": "{count} day, after your first week",
+    "other": "{count} days, after your first week"
+  },
+  "cardShareDayCountFrom": {
+    "plural": "count",
+    "one": "{count} day, from {date}",
+    "other": "{count} days, from {date}"
   },
   "cardShareDays": "Link lasts",
   "cardShareDetailCount": {

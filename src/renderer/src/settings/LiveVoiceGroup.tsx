@@ -52,6 +52,12 @@ export function LiveVoiceGroup() {
   const [view, setView] = useState<LiveVoiceView | null>(null);
   const [picking, setPicking] = useState(false);
   const [checking, setChecking] = useState<LiveVoiceModel | null>(null);
+  /**
+   * The model this window's newest test call tried, for a home from before
+   * the view named it (`tried`). A failed test call keeps the earlier pick,
+   * so the line names the tried model, never the pick.
+   */
+  const [checked, setChecked] = useState<LiveVoiceModel | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   /** The key as it is typed, cleared once sent or the dialog closes. */
   const [keyDraft, setKeyDraft] = useState("");
@@ -89,6 +95,7 @@ export function LiveVoiceGroup() {
 
   const choose = (model: LiveVoiceModel, approve: boolean) => {
     setChecking(model);
+    setChecked(model);
     setProblem(null);
     void modelsApi()
       .setLiveVoice({
@@ -154,14 +161,18 @@ export function LiveVoiceGroup() {
     setKeyDraft("");
     setDialog(null);
   };
+  // The home keeps the tried model with the check, so Settings opened again still names it.
+  const tried = view.tried ?? checked;
+  const triedName =
+    tried &&
+    (view.models.find((row) => row.source === tried.source && row.model === tried.model)?.name ??
+      tried.model);
   const checkLine =
     checking !== null
       ? m.settingsLiveVoiceChecking({ model: checking.name })
-      : view.check && pickRow
-        ? liveVoiceCheckLine(view.check, pickRow)
-        : view.check && view.pick
-          ? liveVoiceCheckLine(view.check, { name: view.pick.model })
-          : undefined;
+      : view.check && triedName
+        ? liveVoiceCheckLine(view.check, { name: triedName })
+        : undefined;
 
   return (
     <div

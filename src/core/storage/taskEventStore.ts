@@ -307,7 +307,7 @@ export class TaskEventStore {
 
   /** One event by its id, whatever its task; undefined once it is gone (compacted or erased). */
   get(id: number): TaskEvent | undefined {
-    const row = this.db.prepare("SELECT * FROM task_events WHERE id = ?").get(id) as
+    const row = prepared(this.db, "SELECT * FROM task_events WHERE id = ?").get(id) as
       | Row
       | undefined;
     return row ? fromRow(row) : undefined;
@@ -804,6 +804,24 @@ export class TaskEventStore {
          FROM json_each(?) AS asked)`,
     ).all(JSON.stringify(taskIds)) as Row[];
     return new Map(rows.map((row) => [row.task_id, fromRow(row)]));
+  }
+
+  /**
+   * The newest note or status line under `ref` of each of these tasks, in
+   * one read; a task with none is left out. A task's first start go is such
+   * a line (`TaskStarts.recordGo`).
+   */
+  latestAtForRefEach(taskIds: readonly string[], ref: string): Map<string, number> {
+    if (taskIds.length === 0) return new Map();
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT asked.value AS task_id,
+         (SELECT MAX(at) FROM task_events
+          WHERE task_id = asked.value AND kind IN ('note', 'status') AND ref = ?) AS at
+       FROM json_each(?) AS asked`,
+    ).all(ref, JSON.stringify(taskIds)) as { task_id: string; at: number | null }[];
+    return new Map(rows.flatMap((row) => (row.at == null ? [] : [[row.task_id, row.at] as const])));
   }
 
   latestAtForRef(taskId: string, kind: TaskEventKind, ref: string): number | undefined {

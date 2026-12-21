@@ -230,7 +230,7 @@ A task that has started can switch to another model and keep going where it is.
 It keeps its key, its branch, its working copy, its record and its pull request; only the model doing the work changes.
 
 On the task's **Info** tab, press the **Model** value, or run **Switch the task's model** from command search.
-The menu lists the four Difficulty levels, Premium, Hard, Normal and Simple.
+The menu lists the four Difficulty levels, On demand, Hard, Normal and Simple.
 Each level opens a list beside it:
 
 - **Auto** names the model the app would pick at that level now; choose it to let the app pick.
@@ -278,7 +278,9 @@ Infinitary adds no closing words to a merged change, so an issue closes through 
 Most tasks close by themselves:
 
 - Merging its change closes the task.
-- **Discard** on its merge card drops the work.
+- **Discard** on its merge card asks for confirmation before ending the task without merging.
+  Your work stays saved.
+  To restore saved work, open the task’s record and choose **Start again**. A new task continues from the saved version.
 - **Done** on a note that answers your question closes it as answered.
 
 You can also close one from its card:

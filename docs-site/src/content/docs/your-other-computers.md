@@ -71,7 +71,7 @@ Your own themes and music styles are the exception: every computer shows the sam
 When you ask your first mate to change one of those settings from a computer, it reads and changes it on that computer unless you name another.
 Other Settings sections are read and changed on the computer where your first mate lives.
 A panel that changes settings, such as **Batches**, works there too: your first mate's settings change on the computer where it lives, and the look of the computer you are using changes on it.
-Settings only the computer where your first mate lives has, such as starting at login, are left out there.
+In Settings → **General**, change **Start at login** or turn **Your panels** back on after a crash, even if no window is open on that computer.
 
 To stop, open Settings → **Devices** on that computer and press **Leave**.
 To cut a computer off from the computer where your first mate lives, open its menu, the three dots on its row, and choose **Remove**.
@@ -187,6 +187,8 @@ A Linux computer whose desktop offers no way to hold off sleep, and that has no 
 Activity warns once when a disk is filling fast enough to run out within two hours or has less than 20 GiB free, even while the crew is idle.
 Your first mate contacts the crewmate whose task is writing the file, or asks you when the crew cannot handle it.
 A warning does not prevent new tasks from starting.
+While the disk holding a task's work has less than 10 GiB free, its computer runs one heavy run at a time on that disk, such as an install, build or check, so a small disk still gets its work done; runs already going keep going.
+The task record shows a run waiting its turn as waiting for disk space, with the free space, and it starts by itself once the run ahead ends or the disk has more.
 If free space drops below 10 GiB on a Mac, Infinitary can pause one task program whose file keeps growing and would fill the disk within 30 minutes.
 Activity and the task record tell you which program paused. Other tasks keep running, and a disk that is low but steady does not pause anything.
 The crewmate can end or continue the paused program. Infinitary never resumes it automatically.
@@ -216,11 +218,10 @@ If the new computer answers there, your devices try that address first after the
 On a Mac where macOS has not let Infinitary use your local network, the list says so and names where to allow it: System Settings › Privacy & Security › Local Network.
 Your other computers, windows and phones that are connected dial there too, each through its own built-in Tailscale when it is on, and the list names those that reached it; one that could not is named with each address it tried, as a warning, and **Move now** still goes, since you may reach your first mate another way after the move.
 The list also offers **Start the first mate when Mac mini signs in**, with that computer's own name, and it is on unless you clear it.
-When your first mate arrives, Activity says whether it starts at sign-in there; change it later with **Start at login** in Settings → **General** on that computer.
+When your first mate arrives, Activity says whether it starts at sign-in there; change it later with **Start at login** in Settings → **General** in any window that controls your first mate.
 Once it runs there, that computer can control and run your first mate.
 The computer it left keeps taking work, and keeps **Can control your first mate** and **Can run your first mate** on, unless you turned one of them off to start the move.
 It keeps the subscriptions and other sign-ins your first mate had there, so it takes work without asking you to sign in again.
-The exception is a GitHub, GitLab or Bitbucket sign-in your first mate kept in Secrets: that computer asks you to sign in to it again.
 Your [Secrets](/secrets/#when-your-first-mate-moves) go along once you confirm on the computer it leaves, and you sign in again there only to the subscriptions it lacks.
 What that computer already ran for you becomes your first mate's own: its subscriptions, its other sign-ins and its tasks, so it stays one computer in your list.
 If your first mate moved there on an earlier version, it does the same the first time it starts after an update, and Activity says so once; if it cannot, that computer's row in Settings → **Devices** says so, its work keeps running as before, and your first mate tries again after its next update.

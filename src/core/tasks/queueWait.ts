@@ -2,13 +2,14 @@ import { regionalLocale } from "@shared/i18n/current";
 import { dateTimeFormat, formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { saidPart, wordSaid } from "@shared/i18n/said";
+import { levelModel } from "@shared/levelWords";
 import { providerLabel } from "@shared/modelSlots";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { TaskView } from "@shared/tasks";
 import type { TaskRecord } from "../storage/taskRecords";
-import { savedStartNotice } from "./roomRetry";
+import { failedStartOf, type SavedStartNotice } from "./roomRetry";
 import type { ProjectShares } from "./tagProjects";
-import { type CrewFilingState, crewFilingWaitWords, waitedTaskWords } from "./taskWaits";
+import { type CrewFilingState, crewFilingWaitWords, gateLevel, waitedTaskWords } from "./taskWaits";
 
 /**
  * What an unstarted part's start waits for when it waits for an outside
@@ -87,8 +88,19 @@ const SINCE_FORMAT = {
   minute: "2-digit",
 } as const;
 let sinceFormat: { place: string; format: Intl.DateTimeFormat } | undefined;
+let resolvedPlace: { locale: string; timeZone: string } | undefined;
 function sinceWords(since: number): string {
-  const { locale, timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  if (!resolvedPlace) {
+    // Resolving the zone builds a formatter too, about 40 microseconds, and
+    // a board build reads every unstarted row in one synchronous stretch,
+    // in which the zone cannot move; so once per stretch.
+    const { locale, timeZone } = Intl.DateTimeFormat().resolvedOptions();
+    resolvedPlace = { locale, timeZone };
+    queueMicrotask(() => {
+      resolvedPlace = undefined;
+    });
+  }
+  const { locale, timeZone } = resolvedPlace;
   const place = `${regionalLocale() ?? locale} ${timeZone}`;
   if (sinceFormat?.place !== place) sinceFormat = { place, format: dateTimeFormat(SINCE_FORMAT) };
   return sinceFormat.format.format(since);
@@ -119,10 +131,48 @@ export function queueWaitOf(
   filing?: CrewFilingState,
 ): TaskView["queueWait"] {
   if (!hasStartQueueWait(record)) return undefined;
-  const dated = (reason: string, since?: number): NonNullable<TaskView["queueWait"]> => ({
-    line: `${reason} · ${since === undefined ? "start of wait not recorded" : `since ${sinceWords(since)}`}`,
-    ...(since === undefined ? {} : { since }),
-  });
+  // A failed start leads whatever else the task waits on: those waits
+  // clearing starts nothing, so a line naming only them reads as work that
+  // starts by itself (INF-16076). Dated from the failure, the newer event.
+  const failed = failedStartOf(record);
+  // Saved with its fact, so the phone words it in its own language (`PhoneTask.QueueWait`).
+  const failedLine = (
+    notice: SavedStartNotice,
+    at: number | undefined,
+    wait?: string,
+  ): NonNullable<TaskView["queueWait"]> => {
+    const said =
+      wait === undefined
+        ? notice.room
+          ? saidPart("taskQueueWaitCouldNotStartRetries", { reason: notice.reason })
+          : saidPart("cardRecordCouldNotStart", { reason: notice.reason })
+        : notice.room
+          ? saidPart("taskQueueWaitCouldNotStartRetriesAlso", { reason: notice.reason, wait })
+          : saidPart("taskQueueWaitCouldNotStartAlso", { reason: notice.reason, wait });
+    const words =
+      wait === undefined
+        ? notice.room
+          ? m.taskQueueWaitCouldNotStartRetries({ reason: notice.reason })
+          : m.cardRecordCouldNotStart({ reason: notice.reason })
+        : notice.room
+          ? m.taskQueueWaitCouldNotStartRetriesAlso({ reason: notice.reason, wait })
+          : m.taskQueueWaitCouldNotStartAlso({ reason: notice.reason, wait });
+    return {
+      line:
+        at === undefined
+          ? m.taskQueueWaitSinceUnrecorded({ wait: words })
+          : m.taskQueueWaitSince({ wait: words, since: sinceWords(at) }),
+      said,
+      ...(at === undefined ? {} : { since: at }),
+    };
+  };
+  const dated = (reason: string, since?: number): NonNullable<TaskView["queueWait"]> => {
+    if (failed) return failedLine(failed, failed.at ?? since, reason);
+    return {
+      line: `${reason} · ${since === undefined ? "start of wait not recorded" : `since ${sinceWords(since)}`}`,
+      ...(since === undefined ? {} : { since }),
+    };
+  };
   const sinceByBlocker = new Map<string, number>();
   for (const link of links) {
     if (link.type === "blocks" && link.toId === record.id && !sinceByBlocker.has(link.fromId))
@@ -182,13 +232,14 @@ export function queueWaitOf(
   const event = eventStartWait(record);
   if (event) return dated(m.taskQueueWaitEvent({ event }), stamps?.gate);
   if (gate) {
+    const level = gateLevel(gate.ref);
     const reason =
       gate.kind === "captain"
         ? "Waiting for your decision"
         : gate.kind === "at-time"
           ? "Waiting for its start time"
-          : gate.ref?.startsWith("bucket:")
-            ? `Waiting for a ${gate.ref.slice("bucket:".length)} model${gate.cause === "pictures" ? " that reads pictures" : gate.cause === "empty" ? "" : " with allowance"}`
+          : level
+            ? `Waiting for ${levelModel(level)}${gate.cause === "pictures" ? " that reads pictures" : gate.cause === "empty" ? "" : " with allowance"}`
             : `Waiting for ${gate.ref ? providerLabel(gate.ref) : "a plan’s"} allowance`;
     return dated(reason, stamps?.gate);
   }
@@ -202,20 +253,7 @@ export function queueWaitOf(
   );
   // A start that failed says why, and whether it starts again by itself,
   // in place of the go it waits for (docs/task-graph.md, "A start that found no room").
-  const failed = savedStartNotice(record.startNotice);
-  if (failed && record.startPolicy === "on-request") {
-    const at = failed.at ?? since;
-    const wait = failed.room
-      ? m.taskQueueWaitCouldNotStartRetries({ reason: failed.reason })
-      : m.cardRecordCouldNotStart({ reason: failed.reason });
-    return {
-      line: m.taskQueueWaitSince({ wait, since: sinceWords(at) }),
-      said: failed.room
-        ? saidPart("taskQueueWaitCouldNotStartRetries", { reason: failed.reason })
-        : saidPart("cardRecordCouldNotStart", { reason: failed.reason }),
-      since: at,
-    };
-  }
+  if (failed) return failedLine(failed, failed.at ?? since);
   if (filing) {
     // Saved with its fact, so the phone words it in its own language (`PhoneTask.QueueWait`).
     return {

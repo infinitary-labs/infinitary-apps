@@ -161,6 +161,13 @@ export type OpenedVoice = {
   session: VoiceSession;
   model: { provider: string; id: string };
   accountId?: string;
+  /**
+   * The provider names each of the captain's turns as it takes them
+   * (`VoiceEvents.taken`), so a call can tell the captain's yes from late
+   * words of an earlier turn. A voice without it leaves buttons held for the
+   * click to the click (docs/live-voice.md, "Buttons held for the click").
+   */
+  namesTurns?: true;
 };
 
 /** Why no session opened. */
@@ -179,7 +186,8 @@ export class LiveVoiceModels {
   private geminiKey: LiveVoiceKeyState = "none";
   /** The Bedrock account Nova Sonic talks on, as its saved settings last read. */
   private bedrock: { accountId: string; place: BedrockVoicePlace } | undefined;
-  private lastCheck: LiveVoiceCheck | undefined;
+  /** The newest pick's test call and the model it tried, kept together until the next write. */
+  private lastCheck: { check: LiveVoiceCheck; tried: LiveVoicePick } | undefined;
   private writes = 0;
 
   constructor(private readonly options: LiveVoiceModelsOptions) {}
@@ -280,7 +288,7 @@ export class LiveVoiceModels {
       geminiKey: this.geminiKey,
       approvals: settings.approvals,
       approvalVersion: LIVE_VOICE_APPROVAL_VERSION,
-      ...(this.lastCheck ? { check: this.lastCheck } : {}),
+      ...(this.lastCheck ? { check: this.lastCheck.check, tried: this.lastCheck.tried } : {}),
     };
   }
 
@@ -310,7 +318,7 @@ export class LiveVoiceModels {
       if (!liveVoiceApproved(next, sent.pick.source)) throw new Error("approve this model first");
       const check = await this.testCall(sent.pick);
       if (write !== this.writes) return this.view();
-      this.lastCheck = check;
+      this.lastCheck = { check, tried: sent.pick };
       this.markRefusal(sent.pick, check.outcome === "refused");
       if (check.outcome !== "passed") return this.view();
     }
@@ -440,7 +448,12 @@ export class LiveVoiceModels {
             ...(carry ? { carry } : {}),
           }),
     );
-    return { session, model: { provider: "openai", id: model }, accountId };
+    return {
+      session,
+      model: { provider: "openai", id: model },
+      accountId,
+      ...(model === GPT_LIVE_MODEL ? {} : { namesTurns: true as const }),
+    };
   }
 
   private async openOpenRouter(
@@ -470,6 +483,7 @@ export class LiveVoiceModels {
       session,
       model: { provider: OPENROUTER_PROVIDER_ID, id: model },
       accountId: account.id,
+      namesTurns: true,
     };
   }
 
@@ -511,6 +525,7 @@ export class LiveVoiceModels {
       session,
       model: { provider: LIVE_VOICE_GROK_PROVIDER, id: model },
       accountId: account.id,
+      namesTurns: true,
     };
   }
 
@@ -601,6 +616,7 @@ export class LiveVoiceModels {
   ): Promise<LiveVoiceCheck | "silent"> {
     let spoke = false;
     let worked = false;
+    let refused = false;
     let settle: () => void = () => {};
     const done = new Promise<void>((resolve) => {
       settle = resolve;
@@ -629,7 +645,10 @@ export class LiveVoiceModels {
             usage,
           });
       },
-      closed: () => settle(),
+      closed: (how) => {
+        refused = how === "provider-refused";
+        settle();
+      },
     };
     try {
       opened = await this.openOn(pick, { ...CALL_SETUP, typed: TEST_CALL_WORDS }, events);
@@ -655,6 +674,8 @@ export class LiveVoiceModels {
     clearTimeout(quiet);
     session.close();
     if (spoke && worked) return { outcome: "passed" };
+    // Unlike any other close, a refusal of what the call sent is about the model, so it marks it.
+    if (refused) return { outcome: "refused" };
     if (silent) return "silent";
     // A call that ended with neither speech nor work says nothing about the
     // model, so it marks nothing.

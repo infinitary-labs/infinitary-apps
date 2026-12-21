@@ -2,10 +2,11 @@ import { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
 import {
   ALREADY_UNDER_WAY,
-  cardChangedNote,
   cardInstructions,
   earlierResultNote,
   missedRequestNote,
+  openingCard,
+  silentCardNote,
   wholeResult,
 } from "../prompts/liveVoiceCall";
 import { HeardTurns, MID_REQUEST_MS } from "./heardTurns";
@@ -144,6 +145,11 @@ export async function openGptLiveVoice(input: {
             instructions: marking,
             ...(history.length > 0 ? { input: history } : {}),
             audio: { format, output: { voice: "marin" } },
+            // At its default eagerness GPT-Live can begin answering "What's the
+            // next card?" as "next" ends, describe the card in front and mark
+            // nothing; at low, 1.2 waited for the whole request in live replay
+            // runs. It takes this only in the session's start.
+            speech_eagerness: "low",
             delegation: { type: "client" },
           },
         }),
@@ -168,6 +174,7 @@ export async function openGptLiveVoice(input: {
   let lastWords = 0;
   let asked = false;
   let card: string | undefined = carry?.card;
+  const opening = openingCard(Boolean(carry));
   // The session's clock moves only with the audio it is sent: without any, it
   // reads no note and never speaks.
   let lastAudioIn = 0;
@@ -178,9 +185,8 @@ export async function openGptLiveVoice(input: {
 
   const results: { id: string; result: string; speak: boolean; until: number }[] = [];
   let telling: NodeJS.Timeout | undefined;
-  // Where the captain's words, the voice's and its marks end on the session's timeline.
+  // Where the captain's words and the voice's marks end on the session's timeline.
   let captainEnd = 0;
-  let voiceEnd = 0;
   let markedAt = 0;
   let lastVoice = 0;
   const tellResults = () => {
@@ -188,7 +194,7 @@ export async function openGptLiveVoice(input: {
     for (let next = results[0]; next && !closed; next = results[0]) {
       const now = Date.now();
       const answered =
-        markedAt >= captainEnd || (voiceEnd > captainEnd && now - lastVoice >= ANSWERED_MS);
+        markedAt >= captainEnd || (heard.answered(captainEnd) && now - lastVoice >= ANSWERED_MS);
       if (!answered && now < Math.max(next.until, lastWords + MID_REQUEST_MS)) {
         telling = setTimeout(tellResults, 100);
         return;
@@ -245,7 +251,6 @@ export async function openGptLiveVoice(input: {
       answerMarks();
     } else {
       lastVoice = Date.now();
-      voiceEnd = Math.max(voiceEnd, end);
       events.said(message.delta);
     }
   };
@@ -308,9 +313,10 @@ export async function openGptLiveVoice(input: {
     setCard(note) {
       // Every call starts with no card, and a note saying so talks over the
       // words the session opened with.
+      const first = opening();
       if (note === card) return;
       card = note;
-      append("thinking", null, cardChangedNote(note));
+      append("thinking", null, silentCardNote(note, first));
     },
     sendResult(id, result, speak) {
       results.push({ id, result, speak, until: Date.now() + ANSWER_MS });

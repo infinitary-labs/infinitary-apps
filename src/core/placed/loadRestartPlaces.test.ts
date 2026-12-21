@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmdirSync } from "node:fs";
 import { join } from "node:path";
 import type { LoadDemand } from "@shared/load";
 import type { ResourceObservation } from "@shared/resources";
@@ -141,6 +141,29 @@ it("hands its place back to a claim that comes before the app's first reading", 
       .map((run) => [run.taskId, run.ahead, run.ageMs]),
   ).toEqual([["A", 0, f.clock.wall - f.joined]]);
   expect(f.saved()).toEqual([]);
+});
+
+// #1536: a failed save of the holds grants nothing and leaves memory as it was, so a taken
+// place's spent passing window waits for the save too.
+it("gives a place's spent window to the run that took it only once the order is saved", async () => {
+  const f = await restarted(undefined, false);
+  expect(await f.claim("A", 4405, a)).toMatchObject({ state: "waiting" });
+  const holds = join(f.folder, "holds.json");
+  const aside = join(f.folder, "aside.json");
+  const [old] = f
+    .line()
+    .forTask("A")
+    .groups()
+    .filter((hold) => hold.pid === 4403);
+  renameSync(holds, aside);
+  mkdirSync(holds);
+  f.pass(2_000);
+  rmdirSync(holds);
+  renameSync(aside, holds);
+  await f.line().forTask("A").cancel(old?.id ?? "");
+  f.pass(2_000);
+  // 3.6 processors are left beside R; A's window is unspent, so the small run passes it.
+  expect(await f.claim("C", 4503, small)).toMatchObject({ state: "running" });
 });
 
 it("survives further restarts and goes a day after the app last opened", async () => {

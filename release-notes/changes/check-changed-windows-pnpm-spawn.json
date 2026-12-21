@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "check-changed-windows-pnpm-spawn",
+      "reason": "Internal: check:changed starts Biome and the adherence lint through Node on their package entries so the gate runs on Windows, where spawning the bare name pnpm fails; nothing a person sees changes."
+    }
+  ]
+}

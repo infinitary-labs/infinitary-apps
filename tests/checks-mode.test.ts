@@ -3,9 +3,12 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  adherenceStep,
   baseRef,
+  biomeBin,
   biomeStep,
   checkScripts,
+  eslintBin,
   LANE_MEMORY_BYTES,
   quickCheckLanes,
   sideBySide,
@@ -163,17 +166,49 @@ describe("where the heavy checks run", () => {
     // Biome names the files it checked when asked to be verbose.
     const checked = (command: string, args: string[]) => {
       const result = spawnSync(command, [...args, "--verbose"], { encoding: "utf8" });
+      expect(result.error, result.error?.message).toBeUndefined();
       const listed = (result.stdout + result.stderr).split("Files processed:")[1] ?? "";
       const names = (listed.split("Files fixed:")[0] ?? "").matchAll(/^\s*- (.+)$/gm);
       return [...names].map(([, file]) => file ?? "").sort();
     };
-    // The paths as the full lint's Biome takes them, with no word on which to check.
-    const full = checked("pnpm", ["exec", "biome", "check", "--no-errors-on-unmatched", ...files]);
+    // Same entry the full lint reaches through `pnpm exec biome`, started with
+    // Node so the comparison holds on Windows too (INA-4).
+    const full = checked(process.execPath, [
+      biomeBin(),
+      "check",
+      "--no-errors-on-unmatched",
+      ...files,
+    ]);
     const mjs = full.filter((file) => file.endsWith(".mjs"));
     expect(mjs, full.join(" ")).not.toEqual([]);
     const step = biomeStep(files);
     expect(step).toBeDefined();
     expect(checked(step?.command ?? "", step?.args ?? [])).toEqual(full);
+  });
+
+  // INA-4: spawn("pnpm") is ENOENT on Windows (extensionless shim / .cmd).
+  // Intent: Biome and the adherence lint start through Node on their package
+  // entries so check:changed can run them without spawning pnpm.
+  it("starts Biome and the adherence lint through Node, not pnpm", () => {
+    const biome = biomeStep(["scripts/check-changed.ts"]);
+    expect(biome).toBeDefined();
+    if (!biome) return;
+    expect(biome.command).toBe(process.execPath);
+    expect(biome.args[0]).toBe(biomeBin());
+    expect(biome.command).not.toBe("pnpm");
+    const biomeRun = spawnSync(biome.command, biome.args, { encoding: "utf8" });
+    expect(biomeRun.error, biomeRun.error?.message).toBeUndefined();
+    expect(biomeRun.status, biomeRun.stdout + biomeRun.stderr).toBe(0);
+
+    const adherence = adherenceStep(["src/renderer/src/main.tsx"]);
+    expect(adherence).toBeDefined();
+    if (!adherence) return;
+    expect(adherence.command).toBe(process.execPath);
+    expect(adherence.args[0]).toBe(eslintBin());
+    expect(adherence.command).not.toBe("pnpm");
+    const adherenceRun = spawnSync(adherence.command, adherence.args, { encoding: "utf8" });
+    expect(adherenceRun.error, adherenceRun.error?.message).toBeUndefined();
+    expect(adherenceRun.status, adherenceRun.stdout + adherenceRun.stderr).toBe(0);
   });
 
   // The bug a main check found: its push checkout holds one commit and no main

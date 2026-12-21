@@ -103,7 +103,7 @@ export function backlogLeftLine(actor: "captain" | "firstmate", basis?: BacklogS
     : "words" in basis
       ? `, citing the captain: "${basis.words.trim()}"`
       : ` because ${basis.reason.trim().replace(/[.!?]+$/, "")}`;
-  return `This task left the backlog: ${actor === "captain" ? "the captain" : "the first mate"} started it again${on}. Carry on from where you stopped, with anything that waited on this task while it was there.`;
+  return `This task left the backlog: ${actor === "captain" ? "the captain" : "the first mate"} started it again${on}. Carry on from where you stopped, with anything that waited on this task while it was there. Any earlier limit or instruction to stop is superseded by this start: carry the captain's authorized scope through to done unless a real blocker, denial or the captain's stop stops it.`;
 }
 
 /**

@@ -1774,6 +1774,7 @@
     <string name="crewmateAccountSwitchFailed">無法切換 %2$s 的帳戶：%1$s</string>
     <string name="crewmateAccountSwitchedNewConversation">你已將此任務移到 %1$s；它會在那裡開始新對話。</string>
     <string name="crewmateApp">來自程式</string>
+    <string name="crewmateBacklog">待辦清單</string>
     <string name="crewmateBrief">任務說明</string>
     <string name="crewmateCard">卡片</string>
     <string name="crewmateChange">Pull request</string>

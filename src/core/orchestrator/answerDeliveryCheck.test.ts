@@ -420,4 +420,29 @@ describe("a reply spoken on a call", () => {
     f.boot().sweep();
     expect(f.retryRows()).toEqual(["m1"]);
   });
+
+  it("names a direction that took effect when the missing answer is asked for", () => {
+    const f = fixture();
+    seedTask(f.tasks, { id: "release", title: "Start the release", status: "running" });
+    f.ask("m1", "save that direction and start the release");
+    f.tasks.capture.attachAsk("m1", "release", "tool:spawn_crewmate");
+    f.tasks.capture.closeAsk("m1", "closed");
+    f.tasks.capture.noteDelivery(["m1"], {
+      outcome: "action",
+      kind: "record",
+      tool: "app_change",
+      ref: "d:abc",
+      at: 1,
+    });
+    const check = f.boot();
+    check.endTurn({ asks: ["m1"], held: false, unread: [] });
+    f.tasks.close("release", { status: "done", reason: "answered", actor: "host" });
+    f.boot().sweep();
+    const wake = f.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find((row) => row.facts?.kind === "answer-missing");
+    expect(wake?.facts).toMatchObject({
+      tookEffect: [{ kind: "record", tool: "app_change", ref: "d:abc" }],
+    });
+  });
 });

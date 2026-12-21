@@ -1543,6 +1543,7 @@
 "crewmateAccountSwitchFailed" = "Zadanie %2$@ nie mogło zmienić konta: %1$@";
 "crewmateAccountSwitchedNewConversation" = "To zadanie zostało przez ciebie przeniesione na konto %1$@; zaczyna tam nową rozmowę.";
 "crewmateApp" = "Z aplikacji";
+"crewmateBacklog" = "Backlog";
 "crewmateBrief" = "Opis zadania";
 "crewmateCard" = "Karta";
 "crewmateChange" = "Pull request";

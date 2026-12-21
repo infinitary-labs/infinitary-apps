@@ -392,6 +392,11 @@ export type CaptainFacts =
       ownedBy?: string;
       /** The work a crewmate ran for the message, all ended with no card answering it. */
       workEnded?: { id: string; title: string }[];
+      /**
+       * Actions that did take effect after the message, such as a saved
+       * direction or a change to a task, while it still has no answer.
+       */
+      tookEffect?: { kind: string; tool: string; ref?: string }[];
     }
   | {
       /**
@@ -894,6 +899,33 @@ export const CAPTAIN_MESSAGE_OPENINGS: readonly string[] = [
 /** How the answer-delivery retry's wake opens; a scripted stand-in recognizes the retry by it. */
 export const ANSWER_MISSING_OPENING = "Nothing took effect after the captain's message";
 
+function tookEffectItem(item: { kind: string; tool: string; ref?: string }): string {
+  // i18n-exempt: a wake served only to the first mate, never shown to a person
+  if (item.tool === "app_change" && item.ref?.startsWith("d:"))
+    return `saved direction ${item.ref}`;
+  // i18n-exempt: a wake served only to the first mate, never shown to a person
+  switch (item.kind) {
+    case "record":
+      return item.ref ? `${item.tool} recorded ${item.ref}` : `${item.tool} recorded a change`;
+    case "work":
+      return item.ref
+        ? `${item.tool} started or steered work ${item.ref}`
+        : `${item.tool} started or steered work`;
+    case "card":
+      return item.ref ? `${item.tool} showed card ${item.ref}` : `${item.tool} showed a card`;
+    case "reply":
+      return item.ref ? `${item.tool} replied in ${item.ref}` : `${item.tool} replied`;
+    case "close":
+      return item.ref ? `${item.tool} closed ${item.ref}` : `${item.tool} closed work`;
+    case "reaction":
+      return `${item.tool} reacted`;
+    case "spoken":
+      return `${item.tool} spoke a reply`;
+    default:
+      return item.ref ? `${item.tool} (${item.ref})` : item.tool;
+  }
+}
+
 function renderAnswerMissing(facts: Extract<WakeFacts, { kind: "answer-missing" }>): string {
   const about = facts.aboutCard
     ? ` It was ${facts.aboutCard.messageId !== undefined ? `the captain's message ${facts.aboutCard.messageId}, ` : ""}a reply under your card "${facts.aboutCard.title}" (${facts.aboutCard.id}).`
@@ -905,6 +937,10 @@ function renderAnswerMissing(facts: Extract<WakeFacts, { kind: "answer-missing" 
       ? ` Your card was refused because ${facts.ownedBy ? `the crewmate's card ${facts.ownedBy}` : "the crewmate's card"} is already on screen for that work: write on it with ${seatTool("emit_card")} and its id.`
       : " Your card was refused."
     : "";
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const opening = facts.tookEffect?.length
+    ? `Actions did take effect after the captain's message (${facts.tookEffect.map(tookEffectItem).join("; ")}), but they still have no answer yet`
+    : `${ANSWER_MISSING_OPENING}, so they have no answer yet`;
   // A message typed outside any card has no thread line, so answers_message
   // has nothing to name. Left unsaid, the first mate fills it with the
   // message's open_asks id, unquoted, and the model client refuses the call
@@ -918,7 +954,8 @@ function renderAnswerMissing(facts: Extract<WakeFacts, { kind: "answer-missing" 
     : ` It was not a reply under a card, so it has no number for answers_message: leave answers_message out, and name the message with ask_id "${facts.askId}".`;
   if (facts.workEnded?.length) {
     const work = facts.workEnded.map((task) => `${task.id} "${task.title}"`).join(", ");
-    return `[fm-op] ${ANSWER_MISSING_ENDED_OPENING}: ${work}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}".${about} Show them the answer the work found now with ${seatTool("emit_card")} and answering true, from its record.${noNumber} If another task took the work over, link it as the replacement with ${seatTool("link_tasks")} instead. Starting, steering, stopping or closing work and changing settings are refused this turn.`;
+    // i18n-exempt: a wake served only to the first mate, never shown to a person
+    return `[fm-op] ${ANSWER_MISSING_ENDED_OPENING}: ${work}, so they have no answer yet.${facts.tookEffect?.length ? ` Actions already took effect: ${facts.tookEffect.map(tookEffectItem).join("; ")}.` : ""} Their words, verbatim: "${facts.excerpt}".${about} Show them the answer the work found now with ${seatTool("emit_card")} and answering true, from its record.${noNumber} If another task took the work over, link it as the replacement with ${seatTool("link_tasks")} instead. Starting, steering, stopping or closing work and changing settings are refused this turn.`;
   }
   // Under a card, its thread is the one place for the answer (INF-5202):
   // a wake naming two places had the first mate answer in both. A refused
@@ -927,7 +964,7 @@ function renderAnswerMissing(facts: Extract<WakeFacts, { kind: "answer-missing" 
     facts.aboutCard && !facts.refusal
       ? ` Answer it once, in that card's thread: ${seatTool("emit_card")} with id ${facts.aboutCard.id}, reply and answers_message ${facts.aboutCard.messageId ?? "naming their message"}. Change the card itself only when the answer changes what it says. A reaction may stand in only when the message asks for nothing.`
       : ` Show them the answer now with ${seatTool("emit_card")} and answering true, or answer in the card's thread; a reaction may stand in only when the message asks for nothing.`;
-  return `[fm-op] ${ANSWER_MISSING_OPENING}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}".${about}${refused}${answer}${noNumber} Starting, steering, stopping or closing work and changing settings are refused this turn.`;
+  return `[fm-op] ${opening}. Their words, verbatim: "${facts.excerpt}".${about}${refused}${answer}${noNumber} Starting, steering, stopping or closing work and changing settings are refused this turn.`;
 }
 
 export const ANSWER_MISSING_ENDED_OPENING =

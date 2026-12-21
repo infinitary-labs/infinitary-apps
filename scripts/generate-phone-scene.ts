@@ -937,6 +937,8 @@ try {
       ["working, its cards holding files, pictures, a recording and clips", { cards: holdingCards, activityLog: log }, null],
       ["working, a newer card holding only a picture", { cards: lateCards }, null],
       ["working between turns, its live words still coming", { activity: "idle", workPosture: { state: "idle", reason: "inactive" } }, { since: now - 2 * min }],
+      // SCR-171: a started task parked in the backlog is stopped there, even while its last turn still shows running.
+      ["stopped in the backlog while its last turn still runs", { activity: "running", workPosture: { state: "active", reason: "turn" }, backlogSince: now - 15 * min }, { since: now - 2 * min }],
       // INF-9997: a turn held after the app stopped under it twice - its attention words, and no Continue on its bar.
       ["held after the app stopped twice", { activity: "interrupted", workPosture: { state: "idle", reason: "inactive", crashHeld: true } }, null],
       ["backlog, never started", { ...unstarted, startPolicy: "on-request", dropEffects: effects([], ["INF-3002"], ["INF-3003", "INF-3004"]) }, null],

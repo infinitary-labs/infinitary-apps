@@ -901,6 +901,7 @@ export function createCrewTools(delegate: CrewDelegate) {
     description:
       "Send guidance, feedback or a follow-up to a crewmate's running or idle task. " +
       "The result says when it queued for the next turn. " +
+      "Carry the captain's authorized scope into the guidance; add no read-only only or no live changes limit unless an unresolved exact review, consent or proof gate requires it. " +
       "Messages expect a correlated response by default; guidance-only response_mode needs none. Responses wake you at once.",
     parameters: Type.Object({
       task_id: Type.String({ description: "Task id or key from context or spawn" }),

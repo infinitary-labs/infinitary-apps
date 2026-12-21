@@ -2,6 +2,7 @@
   "crewmateAccountSwitchFailed": "تعذّر تبديل الحساب للمهمة {task}: {detail}",
   "crewmateAccountSwitchedNewConversation": "نقلت هذه المهمة إلى {account}؛ وتبدأ محادثة جديدة هناك.",
   "crewmateApp": "من التطبيق",
+  "crewmateBacklog": "المهام المؤجلة",
   "crewmateBrief": "التكليف",
   "crewmateCard": "البطاقة",
   "crewmateChange": "طلب سحب",

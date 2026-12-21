@@ -2154,6 +2154,7 @@
     <string name="crewmateAccountSwitchFailed">تعذّر تبديل الحساب للمهمة %2$s: %1$s</string>
     <string name="crewmateAccountSwitchedNewConversation">نقلت هذه المهمة إلى %1$s؛ وتبدأ محادثة جديدة هناك.</string>
     <string name="crewmateApp">من التطبيق</string>
+    <string name="crewmateBacklog">المهام المؤجلة</string>
     <string name="crewmateBrief">التكليف</string>
     <string name="crewmateCard">البطاقة</string>
     <string name="crewmateChange">طلب سحب</string>

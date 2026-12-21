@@ -2,6 +2,7 @@
   "crewmateAccountSwitchFailed": "{task} のアカウントを切り替えられませんでした: {detail}",
   "crewmateAccountSwitchedNewConversation": "このタスクを {account} に移動しました。そこで新しい会話を始めます。",
   "crewmateApp": "アプリから",
+  "crewmateBacklog": "バックログ",
   "crewmateBrief": "依頼内容",
   "crewmateCard": "カード",
   "crewmateChange": "プルリクエスト",

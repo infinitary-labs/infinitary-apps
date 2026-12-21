@@ -1774,6 +1774,7 @@
     <string name="crewmateAccountSwitchFailed">%2$s không thể chuyển tài khoản: %1$s</string>
     <string name="crewmateAccountSwitchedNewConversation">Bạn đã chuyển tác vụ này sang %1$s; nó sẽ bắt đầu một cuộc trò chuyện mới tại đó.</string>
     <string name="crewmateApp">Từ ứng dụng</string>
+    <string name="crewmateBacklog">Kho chờ</string>
     <string name="crewmateBrief">Tóm tắt yêu cầu</string>
     <string name="crewmateCard">Thẻ</string>
     <string name="crewmateChange">Pull request</string>

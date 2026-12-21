@@ -2,6 +2,7 @@
   "crewmateAccountSwitchFailed": "Задаче {task} не удалось сменить аккаунт: {detail}",
   "crewmateAccountSwitchedNewConversation": "Вы перенесли эту задачу в аккаунт {account}; там она начнёт новый разговор.",
   "crewmateApp": "От приложения",
+  "crewmateBacklog": "Бэклог",
   "crewmateBrief": "Постановка задачи",
   "crewmateCard": "Карточка",
   "crewmateChange": "Пул-реквест",

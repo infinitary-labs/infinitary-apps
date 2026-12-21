@@ -655,7 +655,7 @@ object PhoneRecord {
 
     // MARK: The Crewmate tab
 
-    enum class CrewState(val raw: String) { working("working"), paused("paused"), waiting("waiting"), idle("idle"), closed("closed") }
+    enum class CrewState(val raw: String) { working("working"), paused("paused"), waiting("waiting"), idle("idle"), backlog("backlog"), closed("closed") }
 
     /**
      * Where the crewmate stands: its turn running, the captain holding its browser, a card of its waiting on the
@@ -663,6 +663,8 @@ object PhoneRecord {
      */
     fun crewState(task: PhoneTask, live: PhoneCrewLive?): CrewState {
         if (task.status == "done" || task.status == "dropped") return CrewState.closed
+        // A started task parked in the backlog is stopped there, whatever its last turn still shows.
+        if (task.status == "active" && task.backlogSince != null) return CrewState.backlog
         if (task.browser?.state == "open" && task.browser.control == "captain") return CrewState.paused
         // A Stop the computer still holds keeps the line on Working, its button saying Stopping, as the Mac's does.
         if (task.activity == "running" || task.activity == "starting" || task.activity == "stopping" || live?.since != null) return CrewState.working
@@ -676,6 +678,7 @@ object PhoneRecord {
         CrewState.paused -> PhoneRecordWords.crewPaused
         CrewState.waiting -> PhoneRecordWords.crewWaiting
         CrewState.idle -> PhoneRecordWords.crewIdle
+        CrewState.backlog -> PhoneRecordWords.crewBacklog
         CrewState.closed -> null
     }
 

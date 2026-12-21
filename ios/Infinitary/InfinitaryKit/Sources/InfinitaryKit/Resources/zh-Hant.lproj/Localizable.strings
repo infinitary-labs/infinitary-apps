@@ -1543,6 +1543,7 @@
 "crewmateAccountSwitchFailed" = "無法切換 %2$@ 的帳戶：%1$@";
 "crewmateAccountSwitchedNewConversation" = "你已將此任務移到 %1$@；它會在那裡開始新對話。";
 "crewmateApp" = "來自程式";
+"crewmateBacklog" = "待辦清單";
 "crewmateBrief" = "任務說明";
 "crewmateCard" = "卡片";
 "crewmateChange" = "Pull request";

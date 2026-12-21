@@ -128,7 +128,7 @@ It follows its end while the captain reads at its end, and stays where the capta
 The message box under it is drawn apart from the transcript, so a streamed word never redraws the box a letter is typed into.
 A fold's whole result and a call's pictures are read when shown and let go when the tab closes, so an idle task keeps none of them in the window.
 
-The status line reads where the crewmate stands, from the task's typed state (`crewStateOf`, `src/renderer/src/cards/crewmateState.ts`): Working with the running turn's age, `⌃C to interrupt` and Stop; Paused while the captain holds its browser; Waiting on you while a card of its waits on the captain; Idle; or nothing on a closed task, which keeps its Crewmate tab as a read-only replay with no prompt.
+The status line reads where the crewmate stands, from the task's typed state (`crewStateOf`, `src/renderer/src/cards/crewmateState.ts`): Backlog when it is a started task parked in the backlog, even while its last turn still shows activity or live words; Working with the running turn's age, `⌃C to interrupt` and Stop; Paused while the captain holds its browser; Waiting on you while a card of its waits on the captain; Idle; or nothing on a closed task, which keeps its Crewmate tab as a read-only replay with no prompt.
 
 With no card docked in the Browser tab, its folded Crewmate line opens this same transcript and message box beside the page ([`docs/task-browser.md`](task-browser.md), "The crewmate beside the page").
 

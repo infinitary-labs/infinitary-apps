@@ -395,6 +395,19 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
         '[fm-op] Nothing took effect after the captain\'s message, so they have no answer yet. Their words, verbatim: "What changed in the meter?". Show them the answer now with emit_card and answering true, or answer in the card\'s thread; a reaction may stand in only when the message asks for nothing. It was not a reply under a card, so it has no number for answers_message: leave answers_message out, and name the message with ask_id "cd2762b0". Starting, steering, stopping or closing work and changing settings are refused this turn.',
     },
     {
+      name: "a saved direction took effect while the answer is still owed",
+      wake: {
+        facts: {
+          kind: "answer-missing",
+          askId: "ask-13",
+          excerpt: "Save that direction",
+          tookEffect: [{ kind: "record", tool: "app_change", ref: "d:abc" }],
+        },
+      },
+      words:
+        '[fm-op] Actions did take effect after the captain\'s message (saved direction d:abc), but they still have no answer yet. Their words, verbatim: "Save that direction". Show them the answer now with emit_card and answering true, or answer in the card\'s thread; a reaction may stand in only when the message asks for nothing. It was not a reply under a card, so it has no number for answers_message: leave answers_message out, and name the message with ask_id "ask-13". Starting, steering, stopping or closing work and changing settings are refused this turn.',
+    },
+    {
       name: "work that ended unanswered",
       wake: {
         facts: {

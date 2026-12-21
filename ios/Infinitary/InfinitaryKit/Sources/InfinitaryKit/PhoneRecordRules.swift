@@ -592,12 +592,14 @@ public enum PhoneRecord {
         "\(task?.activity ?? "")|\(task?.updatedAt.map { String($0) } ?? "")"
     }
 
-    public enum CrewState: String, Sendable { case working, paused, waiting, idle, closed }
+    public enum CrewState: String, Sendable { case working, paused, waiting, idle, backlog, closed }
 
     /// Where the crewmate stands: its turn running, the captain holding its browser, a card of its waiting on the
     /// captain, idle, or the task closed.
     public static func crewState(_ task: PhoneTask, live: PhoneCrewLive?) -> CrewState {
         if task.status == "done" || task.status == "dropped" { return .closed }
+        // A started task parked in the backlog is stopped there, whatever its last turn still shows.
+        if task.status == "active" && task.backlogSince != nil { return .backlog }
         if task.browser?.state == "open" && task.browser?.control == "captain" { return .paused }
         // A Stop the computer still holds keeps the line on Working, its button saying Stopping, as the Mac's does.
         if task.activity == "running" || task.activity == "starting" || task.activity == "stopping" || live?.since != nil { return .working }
@@ -612,6 +614,7 @@ public enum PhoneRecord {
         case .paused: PhoneRecordWords.crewPaused
         case .waiting: PhoneRecordWords.crewWaiting
         case .idle: PhoneRecordWords.crewIdle
+        case .backlog: PhoneRecordWords.crewBacklog
         case .closed: nil
         }
     }

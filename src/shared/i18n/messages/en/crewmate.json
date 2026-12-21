@@ -2,6 +2,7 @@
   "crewmateAccountSwitchFailed": "{task} could not switch accounts: {detail}",
   "crewmateAccountSwitchedNewConversation": "You moved this task to {account}; it starts a new conversation there.",
   "crewmateApp": "From the app",
+  "crewmateBacklog": "Backlog",
   "crewmateBrief": "The brief",
   "crewmateCard": "Card",
   "crewmateChange": "Pull request",

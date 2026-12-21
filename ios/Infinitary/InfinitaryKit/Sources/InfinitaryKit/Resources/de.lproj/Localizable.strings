@@ -1543,6 +1543,7 @@
 "crewmateAccountSwitchFailed" = "Das Konto für %2$@ konnte nicht gewechselt werden: %1$@";
 "crewmateAccountSwitchedNewConversation" = "Du hast diese Aufgabe zu %1$@ verschoben; sie beginnt dort eine neue Unterhaltung.";
 "crewmateApp" = "Von der App";
+"crewmateBacklog" = "Backlog";
 "crewmateBrief" = "Der Auftrag";
 "crewmateCard" = "Karte";
 "crewmateChange" = "Pull Request";

@@ -1926,6 +1926,7 @@
     <string name="crewmateAccountSwitchFailed">Impossible de changer le compte de %2$s : %1$s</string>
     <string name="crewmateAccountSwitchedNewConversation">Vous avez déplacé cette tâche vers %1$s ; elle y commence une nouvelle conversation.</string>
     <string name="crewmateApp">De la part de l’app</string>
+    <string name="crewmateBacklog">Réserve</string>
     <string name="crewmateBrief">La consigne</string>
     <string name="crewmateCard">Carte</string>
     <string name="crewmateChange">Demande de tirage</string>

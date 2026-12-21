@@ -388,9 +388,16 @@ export class NextMove {
    * captain gate naming a card still held from the captain, since a card
    * off their stack is not a next move they can take.
    */
-  private gateHolds({ gate, status }: TaskRecord): boolean {
+  private gateHolds(record: TaskRecord): boolean {
+    const { gate, status } = record;
     if (!gate) return false;
-    if (gate.kind === "captain" && gate.ref) return keepsCaptainTurn(this.host.place?.(gate.ref));
+    if (gate.kind === "captain" && gate.ref) {
+      // This check's own card holds the part open for the captain, never
+      // another owner that would make the part stop standing and withdraw it.
+      if (gate.ref === nextMoveCardId(record.id) || gate.ref === lastPartCardId(record.id))
+        return false;
+      return keepsCaptainTurn(this.host.place?.(gate.ref));
+    }
     // Only open work's start sweep reads a quota reset (`IdleLadder.sweepGates`);
     // on started work nothing ends that gate, so it holds nothing there.
     return gate.kind !== "quota-reset" || status === "open";

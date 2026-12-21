@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "scr-171-start-cards-and-stop-loop",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Start cards stay up, and a restarted task is not stopped again",
+      "body": "The app's standing-still card on a parked task now stays on screen until you choose Start it or Leave it, instead of disappearing a minute after it appears. A restarted task is no longer moved back to the backlog by an earlier stop instruction, and the Crewmate tab and the phone read Backlog while a stopped task waits there instead of Working. A reply that saved a direction or started a task no longer reports that nothing took effect.",
+      "noPicture": "The fix changes existing status words and stop and start behavior, with no new screen or control.",
+      "noDocsSite": "The docs site describes Start cards, task status and a saved direction taking effect already; this fix keeps those behaviors as described.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

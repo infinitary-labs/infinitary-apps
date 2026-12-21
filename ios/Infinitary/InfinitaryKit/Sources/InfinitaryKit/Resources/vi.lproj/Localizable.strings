@@ -1543,6 +1543,7 @@
 "crewmateAccountSwitchFailed" = "%2$@ không thể chuyển tài khoản: %1$@";
 "crewmateAccountSwitchedNewConversation" = "Bạn đã chuyển tác vụ này sang %1$@; nó sẽ bắt đầu một cuộc trò chuyện mới tại đó.";
 "crewmateApp" = "Từ ứng dụng";
+"crewmateBacklog" = "Kho chờ";
 "crewmateBrief" = "Tóm tắt yêu cầu";
 "crewmateCard" = "Thẻ";
 "crewmateChange" = "Pull request";

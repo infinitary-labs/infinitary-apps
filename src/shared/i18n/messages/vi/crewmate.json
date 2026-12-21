@@ -2,6 +2,7 @@
   "crewmateAccountSwitchFailed": "{task} không thể chuyển tài khoản: {detail}",
   "crewmateAccountSwitchedNewConversation": "Bạn đã chuyển tác vụ này sang {account}; nó sẽ bắt đầu một cuộc trò chuyện mới tại đó.",
   "crewmateApp": "Từ ứng dụng",
+  "crewmateBacklog": "Kho chờ",
   "crewmateBrief": "Tóm tắt yêu cầu",
   "crewmateCard": "Thẻ",
   "crewmateChange": "Pull request",

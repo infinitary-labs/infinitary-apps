@@ -8,10 +8,13 @@ import type { TaskDetail } from "@shared/tasks";
  * captain holding its browser, a card of its waiting on him, idle, or the
  * task closed - read from the task's typed state, never from words.
  */
-export type CrewState = "working" | "paused" | "waiting" | "idle" | "closed";
+export type CrewState = "working" | "paused" | "waiting" | "idle" | "backlog" | "closed";
 
 export function crewStateOf(detail: TaskDetail, live: CrewLive | null): CrewState {
   if (detail.status === "done" || detail.status === "dropped") return "closed";
+  // A started task parked in the backlog is stopped there, whatever its last
+  // turn's activity or live words still say.
+  if (detail.status === "active" && detail.backlogSince != null) return "backlog";
   if (detail.browser && browserDriverOf(detail, detail.browser) === "captain") return "paused";
   if (detail.activity === "running" || detail.activity === "starting" || live?.since != null) {
     return "working";

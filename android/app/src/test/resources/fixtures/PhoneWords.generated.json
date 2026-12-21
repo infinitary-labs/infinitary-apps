@@ -1619,6 +1619,7 @@
   {"said":{"m":"crewmateAccountSwitchFailed","a":{"detail":"‹detail›","task":"‹task›"}},"words":"‹task› could not switch accounts: ‹detail›"},
   {"said":{"m":"crewmateAccountSwitchedNewConversation","a":{"account":"‹account›"}},"words":"You moved this task to ‹account›; it starts a new conversation there."},
   {"said":{"m":"crewmateApp"},"words":"From the app"},
+  {"said":{"m":"crewmateBacklog"},"words":"Backlog"},
   {"said":{"m":"crewmateBrief"},"words":"The brief"},
   {"said":{"m":"crewmateCard"},"words":"Card"},
   {"said":{"m":"crewmateChange"},"words":"Pull request"},

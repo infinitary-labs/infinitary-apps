@@ -2,6 +2,7 @@
   "crewmateAccountSwitchFailed": "无法切换 {task} 的账户：{detail}",
   "crewmateAccountSwitchedNewConversation": "你已将此任务移到 {account}；它会在那里开始新对话。",
   "crewmateApp": "来自应用",
+  "crewmateBacklog": "待办列表",
   "crewmateBrief": "任务说明",
   "crewmateCard": "卡片",
   "crewmateChange": "拉取请求",

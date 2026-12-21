@@ -276,6 +276,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         // Working though no crewmate holds it, as the Mac's row and summary read a task handed to the first mate.
         if status == "open" && firstmate == "handed" { return "\(PhoneMessages.phoneWorkStateWorking()) · \(PhoneMessages.taskStatusWithFirstmate())" }
         if status == "open" { return startPolicy == "on-request" ? PhoneMessages.phoneWorkStateBacklog() : PhoneMessages.phoneWorkStateQueued() }
+        // Started work parked in the backlog shows Backlog, never Working while its last turn still runs.
+        if status == "active", backlogSince != nil { return PhoneMessages.phoneWorkStateBacklog() }
         switch activity {
         case "running": return PhoneMessages.phoneWorkStateWorking()
         case "starting": return PhoneMessages.phoneWorkStateStarting()

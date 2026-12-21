@@ -523,6 +523,8 @@ object PhoneRecordWords {
         get() = PhoneMessages.`crewmateStop`()
     val crewStopping: String
         get() = PhoneMessages.`crewmateStopping`()
+    val crewBacklog: String
+        get() = PhoneMessages.`crewmateBacklog`()
     val crewIdle: String
         get() = PhoneMessages.`crewmateIdle`()
     val crewWaiting: String

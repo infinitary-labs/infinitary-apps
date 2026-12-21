@@ -356,6 +356,10 @@ export const CREWMATE_WORDS = {
   get brief() {
     return m.crewmateBrief();
   },
+  /** A started task stopped in the backlog, even while its last turn still shows. */
+  get backlog() {
+    return m.crewmateBacklog();
+  },
   /** Labels for a line someone else sent. */
   get firstmate() {
     return m.crewmateFirstmate();

@@ -1624,6 +1624,7 @@ object PhoneMessages {
     fun `crewmateAccountSwitchFailed`(`detail`: String, `task`: String): String = PhoneWords.format("crewmateAccountSwitchFailed", listOf(`detail`, `task`))
     fun `crewmateAccountSwitchedNewConversation`(`account`: String): String = PhoneWords.format("crewmateAccountSwitchedNewConversation", listOf(`account`))
     fun `crewmateApp`(): String = PhoneWords.format("crewmateApp", listOf())
+    fun `crewmateBacklog`(): String = PhoneWords.format("crewmateBacklog", listOf())
     fun `crewmateBrief`(): String = PhoneWords.format("crewmateBrief", listOf())
     fun `crewmateCard`(): String = PhoneWords.format("crewmateCard", listOf())
     fun `crewmateChange`(): String = PhoneWords.format("crewmateChange", listOf())

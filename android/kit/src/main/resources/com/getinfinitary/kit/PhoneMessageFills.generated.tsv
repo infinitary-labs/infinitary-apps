@@ -1618,6 +1618,7 @@ crewWorkComputers
 crewmateAccountSwitchFailed	detail,task	
 crewmateAccountSwitchedNewConversation	account	
 crewmateApp		
+crewmateBacklog		
 crewmateBrief		
 crewmateCard		
 crewmateChange		

@@ -1543,6 +1543,7 @@
 "crewmateAccountSwitchFailed" = "Задаче %2$@ не удалось сменить аккаунт: %1$@";
 "crewmateAccountSwitchedNewConversation" = "Вы перенесли эту задачу в аккаунт %1$@; там она начнёт новый разговор.";
 "crewmateApp" = "От приложения";
+"crewmateBacklog" = "Бэклог";
 "crewmateBrief" = "Постановка задачи";
 "crewmateCard" = "Карточка";
 "crewmateChange" = "Пул-реквест";

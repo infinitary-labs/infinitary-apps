@@ -2002,6 +2002,7 @@
     <string name="crewmateAccountSwitchFailed">Zadanie %2$s nie mogło zmienić konta: %1$s</string>
     <string name="crewmateAccountSwitchedNewConversation">To zadanie zostało przez ciebie przeniesione na konto %1$s; zaczyna tam nową rozmowę.</string>
     <string name="crewmateApp">Z aplikacji</string>
+    <string name="crewmateBacklog">Backlog</string>
     <string name="crewmateBrief">Opis zadania</string>
     <string name="crewmateCard">Karta</string>
     <string name="crewmateChange">Pull request</string>

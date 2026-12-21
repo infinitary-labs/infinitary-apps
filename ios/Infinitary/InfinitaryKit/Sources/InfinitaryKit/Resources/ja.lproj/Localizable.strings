@@ -1543,6 +1543,7 @@
 "crewmateAccountSwitchFailed" = "%2$@ のアカウントを切り替えられませんでした: %1$@";
 "crewmateAccountSwitchedNewConversation" = "このタスクを %1$@ に移動しました。そこで新しい会話を始めます。";
 "crewmateApp" = "アプリから";
+"crewmateBacklog" = "バックログ";
 "crewmateBrief" = "依頼内容";
 "crewmateCard" = "カード";
 "crewmateChange" = "プルリクエスト";

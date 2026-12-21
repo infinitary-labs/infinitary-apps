@@ -2002,6 +2002,7 @@
     <string name="crewmateAccountSwitchFailed">Задаче %2$s не удалось сменить аккаунт: %1$s</string>
     <string name="crewmateAccountSwitchedNewConversation">Вы перенесли эту задачу в аккаунт %1$s; там она начнёт новый разговор.</string>
     <string name="crewmateApp">От приложения</string>
+    <string name="crewmateBacklog">Бэклог</string>
     <string name="crewmateBrief">Постановка задачи</string>
     <string name="crewmateCard">Карточка</string>
     <string name="crewmateChange">Пул-реквест</string>

@@ -194,9 +194,11 @@ function StatusLine({
         ? WORDS.paused
         : state === "waiting"
           ? WORDS.waiting
-          : state === "idle"
-            ? WORDS.idle
-            : null;
+          : state === "backlog"
+            ? WORDS.backlog
+            : state === "idle"
+              ? WORDS.idle
+              : null;
   if (!words) return null;
   const tone =
     state === "working"

@@ -132,6 +132,20 @@ describe("the next-move check (INF-3846 piece 2)", () => {
     expect(h.card(part.id)).toBeUndefined();
   });
 
+  it("keeps its card up when the card's own captain gate is set, and Start still works", async () => {
+    const h = harness();
+    const { part } = workstream(h);
+    await h.at(STALL_WAKE_MS);
+    await h.at(STALL_WAKE_MS + minutes(1));
+    expect(h.card(part.id)).toBeDefined();
+    h.tasks.placement.setGate(part.id, { kind: "captain", ref: nextMoveCardId(part.id) });
+    await h.at(STALL_WAKE_MS + minutes(2));
+    expect(h.card(part.id)).toBeDefined();
+    h.supervisor.cardActions.act(nextMoveCardId(part.id), "start");
+    await settle();
+    expect(h.tasks.get(part.id)?.status).toBe("active");
+  });
+
   it("raises no card while the first mate has not finished a turn on the news", async () => {
     const h = harness("paused");
     const { part } = workstream(h);

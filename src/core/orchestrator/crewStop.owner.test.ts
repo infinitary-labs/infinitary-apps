@@ -115,6 +115,22 @@ describe("a crew stop names its wait's owner (INF-15889, part wait-owner)", () =
       );
     });
 
+  it("does not let an old turn's stop move a restarted task back to the backlog", async () => {
+    const h = await stopping();
+    clock.now += minutes(1);
+    h.supervisor.hostOps.moveToBacklog(h.taskId, {
+      actor: "firstmate",
+      via: "tool",
+      decision: null,
+    });
+    h.supervisor.hostOps.startFromBacklog(h.tasks.get(h.taskId)!, "captain");
+    const receipt = await h.report({
+      stop: { why: WHY, until: UNTIL, owner: "firstmate" },
+    });
+    expect(receipt).toContain("was started again after this turn began");
+    expect(h.tasks.get(h.taskId)?.backlogSince ?? null).toBeNull();
+  });
+
   it("names the work a task-owned stop waited on when it closed without finishing", async () => {
     const h = await stopping();
     await h.report({

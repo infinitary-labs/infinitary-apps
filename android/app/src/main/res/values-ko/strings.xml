@@ -1774,6 +1774,7 @@
     <string name="crewmateAccountSwitchFailed">%2$s의 계정을 전환하지 못했습니다: %1$s</string>
     <string name="crewmateAccountSwitchedNewConversation">이 작업을 %1$s(으)로 옮겼어요. 그곳에서 새 대화를 시작해요.</string>
     <string name="crewmateApp">앱에서</string>
+    <string name="crewmateBacklog">백로그</string>
     <string name="crewmateBrief">지시서</string>
     <string name="crewmateCard">카드</string>
     <string name="crewmateChange">끌어오기 요청</string>

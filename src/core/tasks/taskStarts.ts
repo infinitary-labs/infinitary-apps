@@ -548,6 +548,15 @@ export class TaskStarts {
   }
 
   /**
+   * Whether a line started this task out of the backlog after `at` (a restart
+   * supersedes an earlier stop instruction carried by the turn that began then).
+   */
+  startedAfter(id: string, at: number): boolean {
+    const line = this.writer.latestStopLine(id);
+    return line !== undefined && line.at > at && line.data?.backlog === "left";
+  }
+
+  /**
    * Whether moving this unstarted task is the captain's alone: they stopped
    * it, or it is a step only they can do, whose own card asks them and which
    * no start of the first mate's moves (docs/required-actions.md). The idle

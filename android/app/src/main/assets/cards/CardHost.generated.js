@@ -59857,6 +59857,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `From the app`;
   }
+  function crewmateBacklog() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهام المؤجلة`;
+      case "de":
+        return `Backlog`;
+      case "es":
+        return `Pendientes`;
+      case "fr":
+        return `Réserve`;
+      case "ja":
+        return `バックログ`;
+      case "ko":
+        return `백로그`;
+      case "pl":
+        return `Backlog`;
+      case "pt-BR":
+        return `Backlog`;
+      case "ru":
+        return `Бэклог`;
+      case "vi":
+        return `Kho chờ`;
+      case "zh-Hans":
+        return `待办列表`;
+      case "zh-Hant":
+        return `待辦清單`;
+      case "en-XA":
+        return `[Ɓáçķļöĝ ~~~]`;
+      case "ar-XB":
+        return `‮Backlog‬`;
+    }
+    return `Backlog`;
+  }
   function crewmateBrief() {
     switch (currentLanguage()) {
       case "ar":
@@ -264386,6 +264419,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateAccountSwitchFailed,
     crewmateAccountSwitchedNewConversation,
     crewmateApp,
+    crewmateBacklog,
     crewmateBrief,
     crewmateCard,
     crewmateChange,
@@ -271502,6 +271536,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateAccountSwitchFailed": ["detail", "task"],
     "crewmateAccountSwitchedNewConversation": ["account"],
     "crewmateApp": [],
+    "crewmateBacklog": [],
     "crewmateBrief": [],
     "crewmateCard": [],
     "crewmateChange": [],

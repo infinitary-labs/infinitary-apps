@@ -443,6 +443,7 @@ public enum PhoneRecordWords {
     public static let crewWorking = PhoneMessages.`crewmateWorking`()
     public static let crewStop = PhoneMessages.`crewmateStop`()
     public static let crewStopping = PhoneMessages.`crewmateStopping`()
+    public static let crewBacklog = PhoneMessages.`crewmateBacklog`()
     public static let crewIdle = PhoneMessages.`crewmateIdle`()
     public static let crewWaiting = PhoneMessages.`crewmateWaiting`()
     public static let crewPaused = PhoneMessages.`crewmatePaused`()

@@ -62,6 +62,8 @@ data class SceneTask(
             if (blockedBy.isNotEmpty()) return PhoneMessages.`phoneWorkStateWaitingOnTask`()
             if (status == "open" && firstmate == "handed") return "${PhoneMessages.`phoneWorkStateWorking`()} · ${PhoneMessages.`taskStatusWithFirstmate`()}"
             if (status == "open") return if (startPolicy == "on-request") PhoneMessages.`phoneWorkStateBacklog`() else PhoneMessages.`phoneWorkStateQueued`()
+            // Started work parked in the backlog shows Backlog, never Working while its last turn still runs.
+            if (status == "active" && backlogSince != null) return PhoneMessages.`phoneWorkStateBacklog`()
             return when (activity) {
                 "running" -> PhoneMessages.`phoneWorkStateWorking`()
                 "starting" -> PhoneMessages.`phoneWorkStateStarting`()

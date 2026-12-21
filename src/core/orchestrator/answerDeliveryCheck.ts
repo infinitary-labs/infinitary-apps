@@ -455,6 +455,11 @@ export class AnswerDeliveryCheck {
     const ran = thread
       ? this.host.ending.ownWork(thread).filter((task) => task.startedAt !== null)
       : [];
+    const tookEffect = ask.deliveryFacts.entries.flatMap((entry) =>
+      entry.outcome === "action"
+        ? [{ kind: entry.kind, tool: entry.tool, ...(entry.ref ? { ref: entry.ref } : {}) }]
+        : [],
+    );
     const queued = this.host.inbox.enqueueWake(
       FIRSTMATE_RECIPIENT,
       answerMissingWake({
@@ -476,6 +481,7 @@ export class AnswerDeliveryCheck {
         ...(ran.length > 0
           ? { workEnded: ran.map((task) => ({ id: task.id, title: task.title })) }
           : {}),
+        ...(tookEffect.length > 0 ? { tookEffect } : {}),
       }),
       "agent",
       ANSWER_MISSING_REF,

@@ -903,6 +903,10 @@ export class ReportIntake {
     stop: { why: string; until: string; owner?: CrewStopOwner },
   ): string {
     const record = this.options.tasks.get(task.id);
+    if (this.options.tasks.starts.startedAfter(task.id, task.turnStartedAt)) {
+      // i18n-exempt: the report tool's receipt, served only to the crewmate
+      return `${task.key || task.id} was started again after this turn began, so its earlier stop instruction is superseded: this stop did not move it back to the backlog. Carry on with the new start and report again when that work is done.`;
+    }
     const isReview = record?.shape?.kind === "review";
     const builder = isReview ? this.host.reviewBuilderOf(record) : undefined;
     if (isReview && !builder)

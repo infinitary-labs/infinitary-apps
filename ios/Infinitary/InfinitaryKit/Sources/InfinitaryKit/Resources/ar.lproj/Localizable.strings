@@ -1543,6 +1543,7 @@
 "crewmateAccountSwitchFailed" = "تعذّر تبديل الحساب للمهمة %2$@: %1$@";
 "crewmateAccountSwitchedNewConversation" = "نقلت هذه المهمة إلى %1$@؛ وتبدأ محادثة جديدة هناك.";
 "crewmateApp" = "من التطبيق";
+"crewmateBacklog" = "المهام المؤجلة";
 "crewmateBrief" = "التكليف";
 "crewmateCard" = "البطاقة";
 "crewmateChange" = "طلب سحب";

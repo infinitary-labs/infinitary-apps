@@ -328,6 +328,10 @@ export type NextMoveBegun =
  * wait-owner) leads the moves, so a wait another task, the first mate or
  * someone outside ends is settled without the captain.
  */
+/** The decision a next-move wake asks of the first mate, never ending with the task parked. */
+const NEXT_MOVE_DECISION_RULE =
+  "Act on this wake this turn: start it, raise one concrete decision card about it, or record the captain's stop; never end your turn leaving it parked. Carry the captain's authorized scope into any start reason or steer, adding no read-only only or no live changes limit unless an unresolved exact review, consent or proof gate requires it. After one stop and restart without new captain words, do not start it again with a narrowed step: raise one concrete decision card or leave it stopped.";
+
 function crewStopWake(
   facts: {
     key: string;
@@ -344,7 +348,7 @@ function crewStopWake(
   const cleared = facts.cleared
     ? ` The last work it waited on closed done: ${facts.cleared.key} "${facts.cleared.title}". If that is what it waits until, start it with ${seatTool("update_task")} start_now and reason naming that close.`
     : "";
-  return `[fm-op] task ${facts.key} "${facts.task.title}" was stopped by ${who} ${formatDurationShort(facts.standingMs)} ago and waits in the backlog: ${stop.why}.${cleared}${droppedWaitWords(facts.key, facts.dropped)} ${crewStopRule(stop)}. ${stopOwnerWords(facts.key, stop)} ${CAPTAIN_WAIT_WORDS} You are told this once: if it still stands after this turn, the app shows the captain one card about it.`;
+  return `[fm-op] task ${facts.key} "${facts.task.title}" was stopped by ${who} ${formatDurationShort(facts.standingMs)} ago and waits in the backlog: ${stop.why}.${cleared}${droppedWaitWords(facts.key, facts.dropped)} ${crewStopRule(stop)}. ${stopOwnerWords(facts.key, stop)} ${CAPTAIN_WAIT_WORDS} Make the move its owner requires, or one of start, one concrete card, or the captain's recorded stop: never end your turn leaving it parked. Carry the captain's authorized scope into any start reason or steer, adding no read-only only or no live changes limit unless an unresolved exact review, consent or proof gate requires it. After one stop and restart without new captain words, do not start it again with a narrowed step: raise one concrete decision card or leave it stopped. You are told this once: if it still stands after this turn, the app shows the captain one card about it.`;
 }
 
 /** What a crew stop holds and the only starts it takes, for each wake that meets one. */
@@ -576,7 +580,7 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
     if (facts.stop) return crewStopWake(facts, facts.stop);
     if (facts.begun.why === "filed") {
       const origin = `${facts.begun.task.key} "${facts.begun.task.title}"`;
-      return `[fm-op] task ${facts.key} "${facts.task.title}", a crewmate's filing from ${origin}, has waited on request for ${formatDurationShort(facts.standingMs)} with no verdict, no start, no drop and no stop from the captain, so nobody has judged it. Give it one of four outcomes: start it now with ${seatTool("update_task")} start_now; queue it behind its wait with ${seatTool("update_task")} start_policy when-ready and blocked_by naming the work it waits on; leave it for the captain's Start with ${seatTool("update_task")} verdict and priority, saying why it waits for their Start and what waiting costs; or drop it with ${seatTool("update_task")} drop and a reason, with replaced_by naming the task that covers it when one does. If the captain asked for it to wait, record that with ${seatTool("update_task")} captain_stop true. ${CAPTAIN_WAIT_WORDS} You are told this once.`;
+      return `[fm-op] task ${facts.key} "${facts.task.title}", a crewmate's filing from ${origin}, has waited on request for ${formatDurationShort(facts.standingMs)} with no verdict, no start, no drop and no stop from the captain, so nobody has judged it. Give it one of four outcomes: start it now with ${seatTool("update_task")} start_now; queue it behind its wait with ${seatTool("update_task")} start_policy when-ready and blocked_by naming the work it waits on; leave it for the captain's Start with ${seatTool("update_task")} verdict and priority, saying why it waits for their Start and what waiting costs; or drop it with ${seatTool("update_task")} drop and a reason, with replaced_by naming the task that covers it when one does. Decide it this turn, never leaving it unjudged. If the captain asked for it to wait, record that with ${seatTool("update_task")} captain_stop true. When you start it, carry the captain's authorized scope into the start's reason or from, adding no read-only only or no live changes limit unless an unresolved exact review, consent or proof gate requires it. ${CAPTAIN_WAIT_WORDS} You are told this once.`;
     }
     const open = facts.stands === "on-request";
     const stands = open
@@ -590,7 +594,7 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
       ? ` The last work it waited on closed done: ${facts.cleared.key} "${facts.cleared.title}"; start it with ${seatTool("update_task")} start_now and reason naming that close.`
       : "";
     const moves = open ? openMoves() : backlogMoves(facts.key);
-    return `[fm-op] task ${facts.key} "${facts.task.title}" is begun work (${begunWords(facts.begun)}), and nothing will move it: it ${stands}, no card of it asks the captain anything, and no stop from the captain is recorded on it.${cleared}${droppedWaitWords(facts.key, facts.dropped)} Begun work is always moving, waiting on the captain with a card up, or stopped by the captain. First read its history with ${seatTool("tasks")}: if the captain asked for it to wait, record that with ${seatTool("update_task")} captain_stop true and leave it. ${CAPTAIN_WAIT_WORDS} Otherwise give it a next move: ${start}. ${moves} You are told this once: if it still stands after this turn, the app shows the captain one card about it.`;
+    return `[fm-op] task ${facts.key} "${facts.task.title}" is begun work (${begunWords(facts.begun)}), and nothing will move it: it ${stands}, no card of it asks the captain anything, and no stop from the captain is recorded on it.${cleared}${droppedWaitWords(facts.key, facts.dropped)} Begun work is always moving, waiting on the captain with a card up, or stopped by the captain. First read its history with ${seatTool("tasks")}: if the captain asked for it to wait, record that with ${seatTool("update_task")} captain_stop true and leave it. ${CAPTAIN_WAIT_WORDS} Otherwise give it a next move: ${start}. ${moves} ${NEXT_MOVE_DECISION_RULE} You are told this once: if it still stands after this turn, the app shows the captain one card about it.`;
   },
   "idle-owed": (facts, wake) => {
     if (facts.held !== "captain-gate") return retiredCountHold(facts.task);

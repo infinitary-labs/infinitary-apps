@@ -1543,6 +1543,7 @@
 "crewmateAccountSwitchFailed" = "No se pudo cambiar la cuenta de %2$@: %1$@";
 "crewmateAccountSwitchedNewConversation" = "Moviste esta tarea a %1$@; comienza una nueva conversación allí.";
 "crewmateApp" = "De la app";
+"crewmateBacklog" = "Pendientes";
 "crewmateBrief" = "El encargo";
 "crewmateCard" = "Tarjeta";
 "crewmateChange" = "Solicitud de incorporación de cambios";

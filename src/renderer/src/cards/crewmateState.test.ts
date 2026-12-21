@@ -28,6 +28,13 @@ describe("the Crewmate tab's state", () => {
   it("reads where the crewmate stands from the task's typed state", () => {
     expect(crewStateOf(detail({ status: "done" }), null)).toBe("closed");
     expect(crewStateOf(detail({ activity: "running" }), null)).toBe("working");
+    expect(
+      crewStateOf(detail({ activity: "running", backlogSince: 5 }), {
+        taskId: "t1",
+        text: "Still typing",
+        since: 5,
+      }),
+    ).toBe("backlog");
     expect(crewStateOf(detail(), { taskId: "t1", text: "", since: 5 })).toBe("working");
     expect(crewStateOf(detail({ waitingCardId: "card-1" }), null)).toBe("waiting");
     expect(crewStateOf(detail(), null)).toBe("idle");

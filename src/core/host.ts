@@ -219,7 +219,9 @@ export type HostChosen =
   /** A closed list, which shows its options once pressed. */
   | { kind: "closed" }
   | { kind: "no-match"; options: string[] }
-  | { kind: "not-a-list" | "ambiguous" | "disabled" | "covered" };
+  /** `apart`: the options of that label sit in different lists. */
+  | { kind: "ambiguous"; apart: boolean }
+  | { kind: "not-a-list" | "disabled" | "covered" };
 
 export type HostConsoleLevel = "log" | "debug" | "info" | "warning" | "error";
 /** Only diagnostic metadata crosses the host seam, never payloads or headers. */

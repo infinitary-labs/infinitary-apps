@@ -226,6 +226,12 @@ export class PageActions {
               break;
             }
           }
+          // A list takes no typed words, and a press at its middle takes whatever option sits there.
+          if (target.role === "listbox")
+            // i18n-exempt: served to a crewmate model, not shown to a person
+            return refused(
+              `${labelOf(target)} is a list whose options could not be read, so nothing was picked. Move in it with press on its ref (ArrowDown, then Enter), then run ${browserCommand("snapshot")}.`,
+            );
           const clicked = await this.clickAt(browser, page, target.target, () => {
             // What was typed never reaches the captain's line, only where.
             browser.did = `${text ? "typed into" : "cleared"} ${nameOf(target)}${input.submit ? " and pressed Enter" : ""}`;
@@ -344,7 +350,11 @@ export class PageActions {
         );
       case "ambiguous":
         return refuse(
-          `${labelOf(target)} shows more than one option ${quoted(option)}. Name the one list that holds yours by its own ref.`,
+          `${labelOf(target)} shows more than one option ${quoted(option)}, so none was picked. ${
+            chosen.apart
+              ? "Name the one list that holds yours by its own ref."
+              : "Move to yours with press on the list's ref (ArrowDown, then Enter)."
+          }`,
         );
       case "disabled":
         return refuse(`The option ${quoted(option)} in ${labelOf(target)} is turned off.`);

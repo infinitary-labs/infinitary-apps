@@ -1,3 +1,5 @@
+import type { HostChosen } from "@core/host";
+
 /**
  * Choosing from a list, as the page runs it (docs/task-browser.md, "A list's
  * option"). Runs on the element a ref names, inside its own document.
@@ -24,12 +26,16 @@ export const CHOOSE_OPTION = `function (wanted, orType) {
   }
   const role = this.getAttribute("role");
   if (role !== "listbox" && role !== "combobox") return say({ kind: "not-a-list" });
-  const typed = this.matches("textarea, input:not([type=button]):not([type=submit])")
-    ? !this.readOnly
-    : this.isContentEditable;
-  if (orType && (typed || this.querySelector("input:not([readonly]), textarea:not([readonly])"))) {
-    return say({ kind: "not-a-list" });
-  }
+  // A combobox's hidden form value or an option's checkbox takes no typed words.
+  const takesText = (field) =>
+    field.matches("textarea, input") &&
+    !field.readOnly &&
+    !["hidden", "checkbox", "radio", "button", "submit", "reset", "image", "file", "range", "color"].includes(field.type);
+  const typed =
+    takesText(this) ||
+    this.isContentEditable ||
+    (role === "combobox" && Array.from(this.querySelectorAll("textarea, input")).some(takesText));
+  if (orType && typed) return say({ kind: "not-a-list" });
   // The options are the element's own, and those of whatever it says it
   // controls or owns, such as a list drawn at the end of the page.
   const root = this.getRootNode();
@@ -76,10 +82,12 @@ export const CHOOSE_OPTION = `function (wanted, orType) {
       .filter(Boolean);
   };
   const label = (option) => names(option)[0] || "";
-  let matches = shown.filter((option) => names(option).some((name) => norm(name) === norm(wanted)));
-  if (matches.length === 0) matches = shown.filter((option) => option.getAttribute("data-value") === wanted);
+  const matches = shown.filter((option) => names(option).some((name) => norm(name) === norm(wanted)));
   if (matches.length === 0) return say({ kind: "no-match", options: shown.map(label) });
-  if (matches.length > 1) return say({ kind: "ambiguous" });
+  if (matches.length > 1) {
+    const lists = new Set(matches.map((option) => option.closest('[role="listbox"]')));
+    return say({ kind: "ambiguous", apart: lists.size > 1 });
+  }
   const match = matches[0];
   if (match.closest('[aria-disabled="true"]') || match.matches(":disabled")) return say({ kind: "disabled" });
   // What a press at the option's middle would land on: a list's own scroll or
@@ -94,3 +102,30 @@ export const CHOOSE_OPTION = `function (wanted, orType) {
   if (!reached()) match.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
   return reached() ? match : say({ kind: "covered" });
 }`;
+
+/**
+ * The script's words, as an outcome. It runs in the page's own world, where the
+ * page may replace what it calls, so words only ever name an outcome: the
+ * element to press is the one the script returns, never a number in them.
+ */
+export function chosenWords(words: string): HostChosen {
+  let said: { kind?: unknown; options?: unknown; apart?: unknown } | null = null;
+  try {
+    said = JSON.parse(words);
+  } catch {
+    // Not the script's own answer.
+  }
+  switch (said?.kind) {
+    case "chosen":
+    case "closed":
+    case "disabled":
+    case "covered":
+      return { kind: said.kind };
+    case "ambiguous":
+      return { kind: "ambiguous", apart: said.apart === true };
+    case "no-match":
+      if (Array.isArray(said.options) && said.options.every((option) => typeof option === "string"))
+        return { kind: "no-match", options: said.options };
+  }
+  return { kind: "not-a-list" };
+}

@@ -490,13 +490,16 @@ A field's new text is marked as the crewmate's own in its current ref book, as o
 A native `<select>` takes the option in the page, with the `input` and `change` events a person's pick sends.
 A list the page draws itself, a `listbox` or `combobox` with `option` roles, is picked with real input, since it may listen for nothing but the pointer (`CHOOSE_OPTION`, `src/main/host/pageChoose.ts`):
 
-- The options are the element's own and those of what it names in `aria-controls` or `aria-owns`, so a list drawn elsewhere in the page is found.
-  Only the ones the page shows count.
+- The options are the element's own and those of each list it reaches: what it, or an element inside it or inside a list already reached, names in `aria-controls` or `aria-owns`.
+  A list drawn elsewhere in the page is found this way, and only the options the page shows count.
 - An option answers to its accessible name, which the outline shows, and to the words drawn on it, such as "Hours 17" or "17".
 - A closed combobox is clicked open first.
 - The option is scrolled into view, in its list and on the page, and clicked at its middle.
 - A field that takes typed words, such as a combobox that completes as one types, is typed into by `fill`.
+  A hidden input, a checkbox or a button inside a list takes none.
+- A `listbox` whose options cannot be read, because they lack the `option` role, sit in a shadow root or are not drawn yet, is refused rather than pressed at its middle.
 - A pick that would not be the one asked is refused in words: no such option, two with that label, a turned-off option, one the page covers, or clearing a list with `fill @ref ""`.
+- The script runs in the page's own world, so its words only name an outcome, and the element pressed is only ever the one it returns (`chosenWords`).
 
 A scroll without a ref accepts `top` or `bottom` as well as `up` and `down`.
 Top and bottom scroll the document to its edge, and answer with the lines on screen, as other scrolls do.
@@ -1462,6 +1465,7 @@ It walks one order of each pair of the engine's moves that commute, a run and a 
 On Linux it also waits until the browser has slowed the hidden page.
 It then drags in a list on the page and in one inside a frame from another site.
 Each item lands, and the drag waits for no frame at each move.
+Its second journey picks options from scrolled, closed, framed and native lists, keeps typing into a field that completes, and checks each refusal leaves the page unchanged.
 `offscreenInput.test.ts` holds the input on a page drawn offscreen, through the host's own routing against a stand-in protocol.
 Every list of up to three inputs reaches the page in the order given, each in the document under it and a drag in the one it began in, whatever order the browser answers in.
 A click in a frame lands at the same place inside it across 1,000 generated moved, turned, slanted, scaled and flipped frames.

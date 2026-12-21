@@ -345,12 +345,11 @@ describe("a behind branch's leased rebase", () => {
       const bare = `http://${host}/acme/meter.git`;
       const url = bare;
       run(p.work, "remote", "set-url", "origin", url);
-      const saved = { count: process.env.GIT_CONFIG_COUNT };
       if (inherited) {
         // Git reads an address-specific entry before the general key the app passes.
-        process.env.GIT_CONFIG_COUNT = "1";
-        process.env.GIT_CONFIG_KEY_0 = `http.${bare}.followRedirects`;
-        process.env.GIT_CONFIG_VALUE_0 = "true";
+        vi.stubEnv("GIT_CONFIG_COUNT", "1");
+        vi.stubEnv("GIT_CONFIG_KEY_0", `http.${bare}.followRedirects`);
+        vi.stubEnv("GIT_CONFIG_VALUE_0", "true");
       }
       try {
         await expect(
@@ -364,10 +363,7 @@ describe("a behind branch's leased rebase", () => {
         ).rejects.toThrow(RebaseRefused);
         expect(elsewhere).toBe(0);
       } finally {
-        if (saved.count === undefined) delete process.env.GIT_CONFIG_COUNT;
-        else process.env.GIT_CONFIG_COUNT = saved.count;
-        delete process.env.GIT_CONFIG_KEY_0;
-        delete process.env.GIT_CONFIG_VALUE_0;
+        if (inherited) vi.unstubAllEnvs();
         proven.close();
         other.close();
       }
@@ -482,9 +478,9 @@ describe("a behind branch's leased rebase", () => {
     const other = join(scratchDir("infinitary-leased-other-"), "other.git");
     mkdirSync(other);
     run(other, "init", "--bare", "-q");
-    process.env.GIT_CONFIG_COUNT = "1";
-    process.env.GIT_CONFIG_KEY_0 = "remote.pinned.pushurl";
-    process.env.GIT_CONFIG_VALUE_0 = other;
+    vi.stubEnv("GIT_CONFIG_COUNT", "1");
+    vi.stubEnv("GIT_CONFIG_KEY_0", "remote.pinned.pushurl");
+    vi.stubEnv("GIT_CONFIG_VALUE_0", other);
     try {
       await expect(
         leasedRebase({
@@ -496,9 +492,7 @@ describe("a behind branch's leased rebase", () => {
         }),
       ).rejects.toThrow(RebaseRefused);
     } finally {
-      delete process.env.GIT_CONFIG_COUNT;
-      delete process.env.GIT_CONFIG_KEY_0;
-      delete process.env.GIT_CONFIG_VALUE_0;
+      vi.unstubAllEnvs();
     }
     expect(run(other, "for-each-ref")).toBe("");
     expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);

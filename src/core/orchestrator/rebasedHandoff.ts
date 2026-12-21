@@ -143,7 +143,6 @@ export async function rebasedHandoff(
       // i18n-exempt: served to the crewmate in the merge answer, stays English
       plain: "it was behind the main branch and has been rebased",
       stop: "moved",
-      dispatched: true,
     };
   } catch (caught) {
     if (caught instanceof RebaseUncertain) {
@@ -155,7 +154,6 @@ export async function rebasedHandoff(
         problem: caught.message,
         stop: "outcome",
         noResend: true,
-        dispatched: true,
       };
     }
     // i18n-exempt: served to the crewmate in the merge answer, stays English

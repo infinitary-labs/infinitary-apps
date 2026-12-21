@@ -16,6 +16,7 @@ import {
   mcpIntegration,
   standInIntegration,
 } from "./index";
+import { macAppsIntegration } from "./providers/macApps";
 
 /**
  * The repo rule of INF-14501's approved plan, part 1: a new integration
@@ -83,6 +84,7 @@ function registered(): Record<IntegrationKind, IntegrationBinding> {
       linkDir: join(root, "bin"),
     }).binding(),
     "stand-in": standInIntegration({ dir: join(root, "stand-in") }),
+    "mac-apps": macAppsIntegration({ link: { send: unreached as never, close: async () => {} } }),
   };
 }
 
@@ -105,10 +107,12 @@ describe("every integration takes several accounts unless its binding says why n
     const held = Object.values(registered())
       .filter((binding) => binding.one)
       .map((binding) => [binding.kind, binding.one?.until ?? "for good"]);
-    // Only the inbox and the stand-in hold one for good (the approved plan's part 1).
+    // For good: the inbox and the stand-in (the approved plan's part 1), and Mac
+    // apps, which drives this Mac's apps and has no account to add (issue #1716).
     expect(Object.fromEntries(held)).toEqual({
       github: "code-host-accounts",
       inbox: "for good",
+      "mac-apps": "for good",
       "stand-in": "for good",
     });
   });

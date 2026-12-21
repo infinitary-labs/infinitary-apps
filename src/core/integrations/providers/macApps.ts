@@ -321,6 +321,8 @@ export function macAppsIntegration(options: { link: MacHelperLink }): Integratio
   const { link } = options;
   return {
     kind: "mac-apps",
+    // i18n-exempt: a decision record read by developers, never shown
+    one: { why: "one helper drives this Mac's apps, and there is no account to add" },
     identity: { id: MAC_APPS_ID, name: m.settingsMacAppsName() },
     fence: MAC_APPS_FENCE,
     kept: MAC_APPS_KEPT,

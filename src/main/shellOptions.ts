@@ -137,8 +137,8 @@ export type ShellOptions = {
    * Every switch that starts the windows over waits, whether this computer's own first mate or only a view is shown; a click on the first mate already shown never reaches here.
    */
   beforeSwitch?: () => Promise<void>;
-  /** Keeps the card overlay from opening until the returned function is called, while the shown first mate is left. */
-  holdOverlay?: () => () => void;
+  /** Keeps the card overlay from opening while `active` answers true, until the returned function is called: the shown first mate is being left. */
+  holdOverlay?: (active: () => boolean) => () => void;
   /**
    * Starts the app again in a new process, for a core that already ran in
    * this one; `startHere` as this computer's own first mate, whatever

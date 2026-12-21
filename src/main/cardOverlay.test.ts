@@ -352,14 +352,21 @@ describe("the card overlay's panel", () => {
 
   it("opens no panel while held, for a click or the key, and opens again once released", () => {
     const h = harness({ saved: ON });
-    const release = h.controller.hold();
+    let departing = true;
+    const release = h.controller.hold(() => departing);
     h.controller.summonOn("card-a");
     h.press();
     expect(h.panels).toHaveLength(0);
+    // The window moved to another first mate meanwhile: its click opens a panel.
+    departing = false;
+    h.controller.summonOn("card-b");
+    expect(h.panels).toHaveLength(1);
+    h.controller.hideAsked(h.opened(0).it);
+    departing = true;
     release();
     h.press();
-    expect(h.panels).toHaveLength(1);
-    expect(h.controller.requestedFor(h.opened(0).it)).toBeNull();
+    expect(h.panels).toHaveLength(2);
+    expect(h.controller.requestedFor(h.opened(1).it)).toBeNull();
   });
 
   it("leaves and waits for the page to settle its words before saying it has gone", async () => {

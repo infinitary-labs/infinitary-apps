@@ -80,7 +80,7 @@ export type HostNotifications = {
     subtitle?: string;
     body: string;
     cardId?: string;
-    opening?: () => Promise<boolean>;
+    opening?: (then?: (restarted: boolean) => void) => Promise<boolean>;
   }) => void;
   /**
    * Shows one that asks the person here a question with two buttons, such

@@ -1,7 +1,7 @@
 import type { Card } from "@shared/cards";
 import type { TaskView } from "@shared/tasks";
-import { expect, it } from "vitest";
-import { type CardSearchState, cardSearchRows, listedRows } from "./cardSearchRows";
+import { expect, it, vi } from "vitest";
+import { type CardSearchState, cardSearchRows, listedBoard, listedRows } from "./cardSearchRows";
 
 function decision(id: string, title: string, createdAt: number, fields: Partial<Card> = {}): Card {
   return {
@@ -114,4 +114,34 @@ it("lists what the glance lists: open cards, not put-aside ones, then the workin
     "Write the importer",
   ]);
   expect(listedRows(shell, tasks, "app-3").map((row) => row.label)).toEqual(["Fix the installer"]);
+});
+
+// The captain's same-shortlist choice: a board that arrives before its card still ranks as the glance ranks it.
+it("ranks the board as the core holds it, so a task waiting on a card not here yet is not listed as working", async () => {
+  const waiting = {
+    id: "t-1",
+    key: "APP-1",
+    title: "Pick the sync order",
+    updatedAt: 2,
+    status: "active",
+    activity: "running",
+    waitingCardId: "card-not-here-yet",
+  } as TaskView;
+  const working = {
+    id: "t-2",
+    key: "APP-2",
+    title: "Write the importer",
+    updatedAt: 1,
+    status: "active",
+    activity: "running",
+  } as TaskView;
+  vi.stubGlobal("window", {
+    infinitary: { tasks: { board: async () => ({ tasks: [waiting, working] }) } },
+  });
+  try {
+    const rows = listedRows({ ...shell, cards: [] }, await listedBoard(), "");
+    expect(rows.map((row) => row.label)).toEqual(["Write the importer"]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

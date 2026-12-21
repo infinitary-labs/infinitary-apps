@@ -94,6 +94,8 @@ export class Shell {
   /** The times the window's link to its first mate came back after a drop, which the window follows. */
   private homeLinkBack = 0;
   private switching: Promise<void> | null = null;
+  /** The last notification click still showing its first mate or opening its card. */
+  private clicks: Promise<unknown> = Promise.resolve();
   /** This Mac's checks of its work half, for the window open now (`checkWork`). */
   private workChecks: {
     view: ViewBackend | null;
@@ -331,11 +333,16 @@ export class Shell {
   /**
    * What a notification's click does first: shows its first mate, when the
    * window shows another then. It is read at the click, not when the card
-   * posted, since the window may have switched between the two; it answers
-   * whether the windows started over, false when nothing changed.
+   * posted, since the window may have switched between the two; `then`, which
+   * opens the card, hears whether the windows started over. Clicks take turns,
+   * each through its `then`, so a later one's switch finds the earlier one's
+   * panel up and lets it settle.
    */
-  private openerOf(id: string, link?: () => ViewBackend): () => Promise<boolean> {
-    return async () => {
+  private openerOf(
+    id: string,
+    link?: () => ViewBackend,
+  ): (then?: (restarted: boolean) => void) => Promise<boolean> {
+    const show = async (): Promise<boolean> => {
       // A switch still under way is waited for: refused as busy, this click would open on the wrong first mate.
       while (this.switching) await this.switching.catch(() => undefined);
       if (id === OWN) return this.showsAnother() ? this.show(OWN) : false;
@@ -343,6 +350,15 @@ export class Shell {
       return open !== undefined && open === link?.() && this.shownView()?.view !== open
         ? this.show(id)
         : false;
+    };
+    return (then) => {
+      const clicked = this.clicks.then(async () => {
+        const restarted = await show().catch(() => false);
+        then?.(restarted);
+        return restarted;
+      });
+      this.clicks = clicked.catch(() => undefined);
+      return clicked;
     };
   }
 
@@ -525,7 +541,10 @@ export class Shell {
     // Its open card overlay sends its unsent words over this link before it closes (a link taken away from
     // outside, `removed`, is gone already and waits for nothing).
     // It stays down until this one is forgotten: one opened while the link closes would have no link to send over.
-    const release = shown?.id === leaving ? this.options.holdOverlay?.() : undefined;
+    const release =
+      shown?.id === leaving
+        ? this.options.holdOverlay?.(() => this.shownView()?.id === leaving)
+        : undefined;
     try {
       if (shown?.id === leaving) await this.options.beforeSwitch?.();
       await link?.leave();

@@ -3,6 +3,7 @@ import { listedCards, listedTasks } from "@shared/glanceShortlist";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskView } from "@shared/tasks";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
+import { readBoardWithoutClosed } from "../plugins/reads/appExecutor";
 import { commandMatches } from "./commandRows";
 import { shownEntry, visibleCards } from "./stack";
 import type { ShellState } from "./store";
@@ -35,6 +36,13 @@ export type TaskSearchRow = {
   context: string;
   refusal: null;
 };
+
+/**
+ * The tasks the glance's list is ranked from: the board as the core holds it, which the glance reads too.
+ * The window's own reading settles a waiting mark against the cards it holds yet, and would rank another list.
+ */
+export const listedBoard = (): Promise<readonly TaskView[]> =>
+  readBoardWithoutClosed().then((board) => board.tasks);
 
 /** What the glance lists, as command search rows: its waiting cards, then its working tasks. */
 export function listedRows(

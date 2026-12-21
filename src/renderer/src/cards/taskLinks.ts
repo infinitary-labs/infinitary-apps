@@ -157,10 +157,6 @@ export const taskKeyIndex = {
   task(key: string): TaskView | undefined {
     return boardRows.get(key) ?? earlier.get(key);
   },
-  /** The board's own rows, in its order, as last read. */
-  rows(): TaskView[] {
-    return [...boardRows.values()];
-  },
   byId(id: string): TaskView | undefined {
     return boardById.get(id);
   },

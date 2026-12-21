@@ -26,6 +26,7 @@ import { keptCopy } from "../../tests/helpers/keptCopy";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest } from "../../tests/helpers/shellStandIns";
 import { viewShell as shell } from "../../tests/helpers/viewShell";
+import { CardOverlayController } from "./cardOverlay";
 import type { ShellOptions } from "./shell";
 import { VIEW_TAKE_OVER_WORDS } from "./view/viewTakeOver";
 
@@ -827,6 +828,109 @@ describe("several first mates on one computer", () => {
     await expect(opened).resolves.toBe(true);
     expect(air.shell.thisMac()).toMatchObject({ role: "home" });
     expect(air.shell.firstMatesView().shown).toBe(OWN_FIRST_MATE);
+  });
+
+  // Plan point 8: two pops' clicks take turns, so the second switch finds the first one's panel to settle.
+  it("shows one click's first mate and opens its card before the next click switches", async () => {
+    const pro = await otherMac();
+    const did: string[] = [];
+    let release: (() => void) | undefined;
+    let holding = false;
+    const air = used(undefined, {
+      beforeSwitch: () => {
+        did.push("settle");
+        if (!holding) return Promise.resolve();
+        holding = false;
+        return new Promise<void>((resolve) => {
+          release = resolve;
+        });
+      },
+    });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    await air.shell.show(OWN_FIRST_MATE);
+    pro.show([...pro.stage.cards, shown("report", { title: "Tests fixed" })]);
+    await air.until(() => air.notified.length === 1);
+    air.window.focused = false;
+    air.shell.ownNotifications.show({ title: "Decision", body: "Pick", cardId: "mine" });
+    type Posted = { opening: (then: () => void) => Promise<boolean> };
+    const [theirs, mine] = air.notified as unknown as Posted[];
+    const open = () => did.push(`open on ${air.shell.firstMatesView().shown}`);
+    did.length = 0;
+    holding = true;
+    const first = theirs?.opening(open);
+    const second = mine?.opening(open);
+    await air.until(() => release !== undefined);
+    release?.();
+    await Promise.all([first, second]);
+    expect(did).toEqual(["settle", `open on ${proId}`, "settle", `open on ${OWN_FIRST_MATE}`]);
+  });
+
+  // Plan point 8: a first mate being left holds its own panel down, never another's click.
+  it("opens another first mate's card while the shown one's leave still waits for its computer", async () => {
+    const pro = await otherMac();
+    const studio = await otherMac();
+    const opened: string[] = [];
+    const panel = {
+      summoned() {},
+      showWithKeys() {},
+      showWithoutKeys() {},
+      hide() {},
+      destroy() {},
+      askToLeave() {},
+      retarget() {},
+    };
+    const overlay = new CardOverlayController(
+      {
+        absent: null,
+        register: () => true,
+        unregister: () => {},
+        systemShortcut: () => false,
+        openPanel: () => {
+          opened.push(air.shell.firstMatesView().shown);
+          return panel;
+        },
+        later: () => 0,
+        cancel: () => {},
+        now: () => 0,
+      },
+      { read: () => ({ on: false, key: { key: "o", ctrl: true, shift: true } }), write: () => {} },
+    );
+    const air = shell(undefined, undefined, {
+      holdOverlay: (active) => overlay.hold(active),
+    });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    await air.shell.join(await studio.link("mac"));
+    await air.until(() => air.shell.firstMatesView().shown !== proId);
+    await air.until(() => air.view().contact === "in-reach");
+    const studioId = air.shell.firstMatesView().shown;
+    // The computer being left is slow to acknowledge.
+    const link = (
+      air.shell as unknown as { shownView(): { view: { leave(): Promise<void> } } }
+    ).shownView().view;
+    const acknowledge = link.leave.bind(link);
+    let release: (() => void) | undefined;
+    vi.spyOn(link, "leave").mockImplementation(async () => {
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await acknowledge();
+    });
+    const leaving = air.shell.leave();
+    await air.until(() => release !== undefined);
+    overlay.summonOn("departing-card");
+    expect(opened).toEqual([]);
+    await air.shell.show(proId);
+    overlay.summonOn("their-card");
+    expect(opened).toEqual([proId]);
+    release?.();
+    await leaving;
+    expect(studioId).not.toBe(proId);
   });
 
   // The plan's piece 2: "A removal heard on a background link forgets that one alone."

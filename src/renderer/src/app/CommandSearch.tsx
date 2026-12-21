@@ -1,4 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
+import type { TaskView } from "@shared/tasks";
 import type React from "react";
 import {
   Fragment,
@@ -25,6 +26,7 @@ import {
   type CardSearchRow,
   cardSearchRefusal,
   cardSearchRows,
+  listedBoard,
   listedRows,
   searchableCard,
   type TaskSearchRow,
@@ -123,7 +125,24 @@ function SearchPanel({
     () => (open && (includeCards || only === "glance") ? taskKeyIndex.hold() : undefined),
     [open, includeCards, only],
   );
-  useSyncExternalStore(taskKeyIndex.subscribe, taskKeyIndex.version, taskKeyIndex.version);
+  const boardVersion = useSyncExternalStore(
+    taskKeyIndex.subscribe,
+    taskKeyIndex.version,
+    taskKeyIndex.version,
+  );
+  const [glanceTasks, setGlanceTasks] = useState<readonly TaskView[]>([]);
+  // The glance's list is read again with each board change the window hears.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: boardVersion is why it reads again
+  useEffect(() => {
+    if (!open || only !== "glance") return;
+    let current = true;
+    void listedBoard()
+      .then((tasks) => current && setGlanceTasks(tasks))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [open, only, boardVersion]);
 
   const commands = only
     ? []
@@ -176,7 +195,7 @@ function SearchPanel({
         },
       })
     : [];
-  const listed = only === "glance" ? listedRows(shell, taskKeyIndex.rows(), query) : [];
+  const listed = only === "glance" ? listedRows(shell, glanceTasks, query) : [];
   const rows: SearchRow[] = [...commands, ...firstMates, ...cards, ...settings, ...listed];
   const label =
     only === "glance"

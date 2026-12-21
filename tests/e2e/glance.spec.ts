@@ -1,6 +1,8 @@
 import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
 import {
   STOOD_IN_NOTIFICATIONS,
   type StoodInNotification,
@@ -13,6 +15,7 @@ import { say } from "./claudeSeat";
 import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
 import { heroShotShowing } from "./pictures";
+import { recordCard } from "./rails";
 import { shownCard } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import { pressWindowKey, runFromSearch, untilWindowCommands } from "./windowKeys";
@@ -34,6 +37,8 @@ const DRAFT = "check the harbour lights";
 
 const CHART = "Chart the harbour";
 const PAINT = "Paint the boathouse";
+const WORKING = "Sound the channel";
+const WORKING_TASK_ID = "task-sound-the-channel";
 
 function seedCard(dir: string, title: string, id: string) {
   const db = openDatabase(dir);
@@ -121,6 +126,20 @@ function posted(app: ElectronApplication) {
   );
 }
 
+function seedWorkingTask(dir: string) {
+  const db = openDatabase(dir);
+  // Work the first mate holds counts as working with no crewmate running it.
+  const tasks = new TaskService({ db, strict: true });
+  seedTask(tasks, {
+    id: WORKING_TASK_ID,
+    title: WORKING,
+    status: "queued",
+    shape: { kind: "implement", doer: "firstmate" },
+  });
+  tasks.starts.handToFirstmate(WORKING_TASK_ID, "host");
+  db.close();
+}
+
 test("the glance is off until its switch in General is turned on, then shows the counts and a list on a rest", {
   tag: MAC_ONLY_TAG,
 }, async () => {
@@ -129,6 +148,7 @@ test("the glance is off until its switch in General is turned on, then shows the
   const home = scratchDir("glance-home-");
   seedCard(home, CHART, "card-chart-the-harbour");
   seedCard(home, PAINT, "card-paint-the-boathouse");
+  seedWorkingTask(home);
   const launched = await launchApp({
     userDataDir: home,
     env: { INFINITARY_GLANCE: "1", INFINITARY_NOTIFICATIONS_STAND_IN: "1" },
@@ -146,7 +166,7 @@ test("the glance is off until its switch in General is turned on, then shows the
     await page.evaluate(() => window.infinitary.glance.set({ on: true }));
     const glance = await glancePage(app);
     await expect(glance.locator("#right")).toHaveText("2");
-    await expect(glance.locator("#left")).toHaveText("0");
+    await expect(glance.locator("#left")).toHaveText("1");
     await expect(glance.locator("#right")).toHaveAttribute(
       "aria-label",
       `${m.glanceLabelWaiting()}: 2`,
@@ -155,7 +175,7 @@ test("the glance is off until its switch in General is turned on, then shows the
 
     // A rest of the pointer on the shape drops the list under the counts.
     await glance.locator("#shape").dispatchEvent("mouseenter");
-    await expect(glance.locator("#list [data-row]")).toHaveCount(2);
+    await expect(glance.locator("#list [data-row]")).toHaveCount(3);
     await expect(glance.locator("#list")).toContainText(CHART);
     await expect(glance.locator("#list")).toContainText(PAINT);
     await glance.locator("#shape").dispatchEvent("mouseleave");
@@ -165,14 +185,26 @@ test("the glance is off until its switch in General is turned on, then shows the
     await untilWindowCommands(page, 30_000);
     await runFromSearch(app, page, "cards.listed");
     const search = page.locator("[data-command-search]");
-    await expect(search.locator("[data-command-card]")).toHaveCount(2);
-    const chosen = search.locator('[data-command-card][aria-selected="true"]');
+    const rows = search.locator("[role=option]");
+    await expect(rows).toHaveCount(3);
+    // The second card, not the one the stack already shows.
+    await page.keyboard.press("ArrowDown");
+    const chosen = search.locator('[role=option][aria-selected="true"]');
     const cardId = await chosen.getAttribute("data-command-card");
+    const title = cardId === "card-chart-the-harbour" ? CHART : PAINT;
+    await expect(chosen).toContainText(title);
     await page.keyboard.press("Enter");
     await expect(search).toHaveCount(0);
-    await expect(
-      shownCard(page, cardId === "card-chart-the-harbour" ? CHART : PAINT),
-    ).toBeVisible();
+    await expect(shownCard(page, title)).toBeVisible();
+
+    // The working task, last in the list, opens its record.
+    await runFromSearch(app, page, "cards.listed");
+    await expect(rows).toHaveCount(3);
+    await page.keyboard.press("ArrowUp");
+    await expect(chosen).toHaveAttribute("data-command-task", WORKING_TASK_ID);
+    await page.keyboard.press("Enter");
+    await expect(search).toHaveCount(0);
+    await expect(recordCard(page)).toContainText(WORKING);
 
     // Turned off, it goes and keeps nothing on the screen.
     await page.evaluate(() => window.infinitary.glance.set({ on: false }));

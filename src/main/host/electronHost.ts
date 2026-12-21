@@ -321,17 +321,20 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
           letGo();
           // The window takes the card when told, or when the click opened it.
           if (cardId) noteNotifiedCard(cardId);
-          // Windows that start over take the card as they start; a push would reach the old page.
-          const restarted = opening ? await opening().catch(() => false) : false;
-          const win = frontWindows()[0];
-          if (win) {
-            if (win.isMinimized()) win.restore();
-            win.show();
-            win.focus();
-            if (cardId && !restarted) win.webContents.send("inf:cards:notified", {});
-          } else {
-            openWindow?.();
-          }
+          const front = (restarted: boolean) => {
+            const win = frontWindows()[0];
+            if (win) {
+              if (win.isMinimized()) win.restore();
+              win.show();
+              win.focus();
+              // Windows that start over take the card as they start; a push would reach the old page.
+              if (cardId && !restarted) win.webContents.send("inf:cards:notified", {});
+            } else {
+              openWindow?.();
+            }
+          };
+          if (opening) await opening(front).catch(() => false);
+          else front(false);
         });
         notification.show();
       },

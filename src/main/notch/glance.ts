@@ -29,7 +29,11 @@ export type GlanceEnv = {
    * A pop is about a card of the first mate its notification was from, which the window may not
    * show now: `opening` is what that notification's own click does first, showing that first mate.
    */
-  openCard(cardId: string, opening?: () => Promise<boolean>, fromPop?: boolean): void;
+  openCard(
+    cardId: string,
+    opening?: (then?: (restarted: boolean) => void) => Promise<boolean>,
+    fromPop?: boolean,
+  ): void;
   /** Runs `run` every `ms` until the answer is called; the clock the Windows watch uses. */
   every?(run: () => void, ms: number): () => void;
   /** A working row: the window on that task. */
@@ -117,7 +121,7 @@ export class NotchGlance {
       title: string;
       body: string;
       cardId?: string | undefined;
-      opening?: (() => Promise<boolean>) | undefined;
+      opening?: ((then?: (restarted: boolean) => void) => Promise<boolean>) | undefined;
     },
     lost: () => void,
   ): boolean {

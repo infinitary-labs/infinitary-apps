@@ -1268,7 +1268,7 @@ export async function startApp(
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
         beforeSwitch: () => cardOverlay.controller.leaveAndWait(),
-        holdOverlay: () => cardOverlay.controller.hold(),
+        holdOverlay: (active) => cardOverlay.controller.hold(active),
         restartWindows: () => {
           startWindowsOver();
           // The shown first mate changed: the glance counts and lists the one now shown.
@@ -1499,7 +1499,7 @@ export async function startApp(
             if (!opening) return open(false);
             // A pop's click does what its notification's click does first: show the first mate it is from.
             // A switch makes a panel that is up settle its unsent words first (`beforeSwitch`).
-            void opening().then(open, () => open(false));
+            void opening(open);
           },
           openTask: (taskId) => {
             reopen();

@@ -32,7 +32,7 @@ export type Pop = {
   seq: number;
   cardId: string;
   /** What a click on the notification does first, such as showing the first mate it is from (`HostNotifications.show`'s `opening`). */
-  opening?: (() => Promise<boolean>) | undefined;
+  opening?: ((then?: (restarted: boolean) => void) => Promise<boolean>) | undefined;
   title: string;
   body: string;
   /** Called once if the pop is dropped before it was ever drawn: the notification it replaced posts then. */

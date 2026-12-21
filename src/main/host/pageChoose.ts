@@ -63,11 +63,20 @@ export const CHOOSE_OPTION = `function (wanted, orType) {
       ["aria-expanded", "aria-haspopup", "aria-controls", "aria-owns"].some((name) => this.hasAttribute(name));
     return say({ kind: opens ? "closed" : "not-a-list" });
   }
-  const label = (option) =>
-    (option.getAttribute("aria-label") || option.innerText || option.textContent || "")
-      .replace(/\\s+/g, " ")
-      .trim();
-  let matches = shown.filter((option) => norm(label(option)) === norm(wanted));
+  // An option answers to its accessible name, which the outline shows, and to
+  // the words drawn on it: "Hours 17" and "17" where a list names them apart.
+  const flat = (text) => String(text || "").replace(/\\s+/g, " ").trim();
+  const names = (option) => {
+    const labelled = (option.getAttribute("aria-labelledby") || "")
+      .split(/\\s+/)
+      .map((id) => (id && option.getRootNode().getElementById(id)?.textContent) || "")
+      .join(" ");
+    return [labelled, option.getAttribute("aria-label"), option.innerText || option.textContent]
+      .map(flat)
+      .filter(Boolean);
+  };
+  const label = (option) => names(option)[0] || "";
+  let matches = shown.filter((option) => names(option).some((name) => norm(name) === norm(wanted)));
   if (matches.length === 0) matches = shown.filter((option) => option.getAttribute("data-value") === wanted);
   if (matches.length === 0) return say({ kind: "no-match", options: shown.map(label) });
   if (matches.length > 1) return say({ kind: "ambiguous" });

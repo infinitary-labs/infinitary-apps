@@ -492,6 +492,7 @@ A list the page draws itself, a `listbox` or `combobox` with `option` roles, is 
 
 - The options are the element's own and those of what it names in `aria-controls` or `aria-owns`, so a list drawn elsewhere in the page is found.
   Only the ones the page shows count.
+- An option answers to its accessible name, which the outline shows, and to the words drawn on it, such as "Hours 17" or "17".
 - A closed combobox is clicked open first.
 - The option is scrolled into view, in its list and on the page, and clicked at its middle.
 - A field that takes typed words, such as a combobox that completes as one types, is typed into by `fill`.

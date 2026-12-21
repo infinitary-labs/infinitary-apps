@@ -1961,6 +1961,7 @@ jobs:
           - windows-tests
           - windows-check
           - windows-check-card-overlay-windows
+          - windows-check-glance-windows
           - mac-installer-build
           - zip
           - mac-update

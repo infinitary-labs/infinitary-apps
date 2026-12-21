@@ -697,7 +697,7 @@ jobs:
         run: pnpm exec vitest run src/main/awakeHold.windows.integration.test.ts
 
   check:
-    name: ${{ format('{0} · {1} (fresh Windows 11{2})', (inputs.trigger || 'Manual request'), (matrix.journey == 'card-overlay-windows' && 'Show the card overlay over a game' || 'Install and run the Windows app'), (needs.build.outputs.round_count != '1' && format('; round {0} of {1}', matrix.round, needs.build.outputs.round_count) || '')) }}
+    name: ${{ format('{0} · {1} (fresh Windows 11{2})', (inputs.trigger || 'Manual request'), (matrix.journey == 'card-overlay-windows' && 'Show the card overlay over a game' || matrix.journey == 'glance-windows' && 'Show the glance at the top of the screen' || 'Install and run the Windows app'), (needs.build.outputs.round_count != '1' && format('; round {0} of {1}', matrix.round, needs.build.outputs.round_count) || '')) }}
     needs: build
     # The PC's clean machine never takes a hosted run's installer.
     if: ${{ !inputs.hosted && !inputs.update_check }}
@@ -733,7 +733,7 @@ jobs:
     # each have their own group, so side-by-side jobs never queue behind each
     # other.
     concurrency:
-      group: ${{ format('batch-stop-{0}-{1}-windows-check{2}{3}', github.run_id, github.run_attempt, matrix.journey == 'card-overlay-windows' && '-card-overlay-windows' || '', matrix.round > 1 && format('-round-{0}', matrix.round) || '') }}
+      group: ${{ format('batch-stop-{0}-{1}-windows-check{2}{3}', github.run_id, github.run_attempt, matrix.journey == 'card-overlay-windows' && '-card-overlay-windows' || matrix.journey == 'glance-windows' && '-glance-windows' || '', matrix.round > 1 && format('-round-{0}', matrix.round) || '') }}
     # Windows PowerShell 5.1, the one Windows ships: a fresh Windows 11
     # machine has no PowerShell 7 (pwsh).
     defaults:
@@ -912,8 +912,8 @@ jobs:
       # release, goes where the app's offer installs it, and the window the
       # install opened on that offer is closed first; the same checked
       # installer then puts the app back, silently and without opening it.
-      - name: Put Git for Windows in place for the card overlay check
-        if: ${{ matrix.journey == 'card-overlay-windows' }}
+      - name: Put Git for Windows in place for the card overlay and glance checks
+        if: ${{ matrix.journey == 'card-overlay-windows' || matrix.journey == 'glance-windows' }}
         run: |
           Get-Process -Name Infinitary -ErrorAction SilentlyContinue | Stop-Process -Force
           $archive = Join-Path $env:RUNNER_TEMP 'PortableGit.7z.exe'
@@ -922,8 +922,8 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "the portable Git unpacked with $($p.ExitCode)" }
           & (Join-Path $dir 'cmd\git.exe') --version
           if ($LASTEXITCODE -ne 0) { throw "the Git put in place does not run" }
-      - name: Install the app again for the card overlay check
-        if: ${{ matrix.journey == 'card-overlay-windows' }}
+      - name: Install the app again for the card overlay and glance checks
+        if: ${{ matrix.journey == 'card-overlay-windows' || matrix.journey == 'glance-windows' }}
         working-directory: ${{ runner.temp }}/windows-installer
         env:
           SUMS: ${{ needs.build.outputs.sums }}
@@ -939,15 +939,31 @@ jobs:
         env:
           INFINITARY_INSTALLED_EVIDENCE: ${{ runner.temp }}/windows-overlay-evidence
         run: pnpm exec playwright test --config playwright.windows.config.ts tests/windows/card-overlay-windows.spec.ts
+      # The glance at the top of the screen (docs/glance.md;
+      # tests/windows/glance-windows.spec.ts), in a job of its own on the same
+      # set-up as the card overlay's. The journey drives the executable it is
+      # given, which the install's removal entry locates.
+      - name: Check the glance at the top of the screen
+        if: ${{ matrix.journey == 'glance-windows' }}
+        env:
+          INFINITARY_INSTALLED_EVIDENCE: ${{ runner.temp }}/windows-glance-evidence
+        run: |
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -like 'Infinitary*' } | Select-Object -First 1
+          if (-not $entry) { throw 'the app is not installed' }
+          $uninstaller = [regex]::Match($entry.UninstallString, '^"([^"]+)"').Groups[1].Value
+          $env:INFINITARY_INSTALLED_APP = Join-Path (Split-Path $uninstaller) 'Infinitary.exe'
+          pnpm exec playwright test --config playwright.windows.config.ts tests/windows/glance-windows.spec.ts
+          exit $LASTEXITCODE
       # Kept even when the job's timeout cancels it, so a hang leaves its
       # pictures and trace.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ always() }}
         with:
-          name: ${{ format('windows-evidence-{0}round-{1}', matrix.journey == 'card-overlay-windows' && 'card-overlay-' || '', matrix.round) }}
+          name: ${{ format('windows-evidence-{0}round-{1}', matrix.journey == 'card-overlay-windows' && 'card-overlay-' || matrix.journey == 'glance-windows' && 'glance-' || '', matrix.round) }}
           path: |
             ${{ runner.temp }}/windows-evidence
             ${{ runner.temp }}/windows-overlay-evidence
+            ${{ runner.temp }}/windows-glance-evidence
             test-results/windows
           if-no-files-found: ignore
           retention-days: 7

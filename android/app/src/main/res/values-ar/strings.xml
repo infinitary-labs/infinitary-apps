@@ -1837,6 +1837,8 @@
     <string name="commandCardsGoToWords">تبديل, فتح, انتقال, قائمة</string>
     <string name="commandCardsLinkInput">عرض ما وصل من الرابط</string>
     <string name="commandCardsLinkInputWords">أصوات, ملاحظات, أشخاص, تعليقات, رابط, ويب</string>
+    <string name="commandCardsListed">الانتقال إلى بطاقة تنتظرك أو مهمة قيد التنفيذ</string>
+    <string name="commandCardsListedWords">لمحة, انتظار, عمل, الطاقم, قائمة</string>
     <string name="commandCardsMaximize">تكبير البطاقة أو استعادتها</string>
     <string name="commandCardsMaximizeWords">كامل, شاشة, تكبير, توسيع, أكبر</string>
     <string name="commandCardsMinimize">وضع البطاقة جانبًا</string>

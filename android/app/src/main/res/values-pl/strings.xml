@@ -1691,6 +1691,8 @@
     <string name="commandCardsGoToWords">przełącz, otwórz, skocz, lista</string>
     <string name="commandCardsLinkInput">Pokaż, co przyszło z linku</string>
     <string name="commandCardsLinkInputWords">głosy, notatki, osoby, komentarze, link, sieć, web</string>
+    <string name="commandCardsListed">Przejdź do czekającej karty lub trwającego zadania</string>
+    <string name="commandCardsListedWords">podgląd, czeka, w toku, załoga, lista</string>
     <string name="commandCardsMaximize">Zmaksymalizuj lub przywróć kartę</string>
     <string name="commandCardsMaximizeWords">pełny, ekran, powiększ, rozwiń, większa</string>
     <string name="commandCardsMinimize">Odłóż kartę na bok</string>

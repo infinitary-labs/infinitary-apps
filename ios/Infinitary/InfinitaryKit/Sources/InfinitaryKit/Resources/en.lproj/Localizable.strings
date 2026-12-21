@@ -1250,6 +1250,8 @@
 "commandCardsGoToWords" = "switch, open, jump, list";
 "commandCardsLinkInput" = "Show what came in from the link";
 "commandCardsLinkInputWords" = "votes, notes, viewers, comments, link, web";
+"commandCardsListed" = "Go to a waiting card or working task";
+"commandCardsListedWords" = "glance, waiting, working, crew, list";
 "commandCardsMaximize" = "Maximize or restore card";
 "commandCardsMaximizeWords" = "full, screen, enlarge, expand, bigger";
 "commandCardsMinimize" = "Put card aside";

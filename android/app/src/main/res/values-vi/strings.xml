@@ -1472,6 +1472,8 @@
     <string name="commandCardsGoToWords">chuyển, mở, nhảy tới, danh sách</string>
     <string name="commandCardsLinkInput">Xem những gì đến từ liên kết</string>
     <string name="commandCardsLinkInputWords">phiếu bầu, ghi chú, người xem, bình luận, liên kết, web</string>
+    <string name="commandCardsListed">Đi đến thẻ đang chờ hoặc tác vụ đang làm</string>
+    <string name="commandCardsListedWords">liếc nhanh, đang chờ, đang làm, đội, danh sách</string>
     <string name="commandCardsMaximize">Phóng to hoặc khôi phục thẻ</string>
     <string name="commandCardsMaximizeWords">toàn màn hình, phóng to, mở rộng, lớn hơn</string>
     <string name="commandCardsMinimize">Đặt thẻ sang một bên</string>

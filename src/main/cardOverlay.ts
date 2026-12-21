@@ -116,6 +116,7 @@ export class CardOverlayController {
   private requested: string | null = null;
   /** The card asked while the panel was leaving, which the panel opens on once gone. */
   private queuedCard: string | null = null;
+  private holds = 0;
   private problem: CardOverlayProblem | null = null;
   private current_: Phase = { kind: "closed" };
   private readonly listeners = new Set<(value: CardOverlay) => void>();
@@ -263,9 +264,23 @@ export class CardOverlayController {
     });
   }
 
+  /**
+   * No panel opens until the returned function is called: the first mate shown is being left, and a
+   * panel opened meanwhile could not send its words over the closing link.
+   */
+  hold(): () => void {
+    this.holds += 1;
+    let held = true;
+    return () => {
+      if (held) this.holds -= 1;
+      held = false;
+    };
+  }
+
   /** The system shortcut was pressed. */
   summon(): void {
     const phase = this.phase;
+    if (this.holds > 0 && (phase.kind === "closed" || phase.kind === "warm")) return;
     if ((phase.kind === "closed" || phase.kind === "warm") && this.deps.exclusiveFullScreen?.()) {
       // i18n-exempt: a timing line for a check, read by no person in the app
       this.deps.mark?.("pressed over exclusive full screen: opened nothing");

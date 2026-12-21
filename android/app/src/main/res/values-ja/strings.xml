@@ -1472,6 +1472,8 @@
     <string name="commandCardsGoToWords">切り替え, 開く, ジャンプ, 一覧</string>
     <string name="commandCardsLinkInput">リンクから届いたものを表示</string>
     <string name="commandCardsLinkInputWords">投票, メモ, 閲覧者, コメント, リンク, Web</string>
+    <string name="commandCardsListed">待っているカードや作業中のタスクへ移動</string>
+    <string name="commandCardsListedWords">グランス、待機中、作業中、クルー、一覧</string>
     <string name="commandCardsMaximize">カードを最大化または元に戻す</string>
     <string name="commandCardsMaximizeWords">全体, 画面, 拡大, 広げる, 大きく</string>
     <string name="commandCardsMinimize">カードを脇に置く</string>

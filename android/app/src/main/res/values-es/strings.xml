@@ -1618,6 +1618,8 @@
     <string name="commandCardsGoToWords">cambiar, abrir, saltar, listar</string>
     <string name="commandCardsLinkInput">Mostrar lo que llegó desde el enlace</string>
     <string name="commandCardsLinkInputWords">votos, notas, personas, comentarios, enlace, web</string>
+    <string name="commandCardsListed">Ir a una tarjeta en espera o a una tarea en curso</string>
+    <string name="commandCardsListedWords">vistazo, en espera, en curso, tripulación, lista</string>
     <string name="commandCardsMaximize">Maximizar o restaurar la tarjeta</string>
     <string name="commandCardsMaximizeWords">completa, pantalla, agrandar, expandir, más grande</string>
     <string name="commandCardsMinimize">Apartar la tarjeta</string>

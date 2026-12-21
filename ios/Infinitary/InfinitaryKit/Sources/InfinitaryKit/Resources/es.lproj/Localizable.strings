@@ -1250,6 +1250,8 @@
 "commandCardsGoToWords" = "cambiar, abrir, saltar, listar";
 "commandCardsLinkInput" = "Mostrar lo que llegó desde el enlace";
 "commandCardsLinkInputWords" = "votos, notas, personas, comentarios, enlace, web";
+"commandCardsListed" = "Ir a una tarjeta en espera o a una tarea en curso";
+"commandCardsListedWords" = "vistazo, en espera, en curso, tripulación, lista";
 "commandCardsMaximize" = "Maximizar o restaurar la tarjeta";
 "commandCardsMaximizeWords" = "completa, pantalla, agrandar, expandir, más grande";
 "commandCardsMinimize" = "Apartar la tarjeta";

@@ -1472,6 +1472,8 @@
     <string name="commandCardsGoToWords">切換, 開啟, 跳轉, 清單</string>
     <string name="commandCardsLinkInput">查看來自連結的內容</string>
     <string name="commandCardsLinkInputWords">投票, 筆記, 查看者, 留言, 連結, 網頁</string>
+    <string name="commandCardsListed">前往等待中的卡片或進行中的任務</string>
+    <string name="commandCardsListedWords">概覽、等待、進行中、船員、清單</string>
     <string name="commandCardsMaximize">放大或還原卡片</string>
     <string name="commandCardsMaximizeWords">全螢幕, 螢幕, 放大, 展開, 變大</string>
     <string name="commandCardsMinimize">把卡片放到一旁</string>

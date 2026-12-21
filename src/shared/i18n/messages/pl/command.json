@@ -48,6 +48,8 @@
   "commandCardsGoToWords": "przełącz, otwórz, skocz, lista",
   "commandCardsLinkInput": "Pokaż, co przyszło z linku",
   "commandCardsLinkInputWords": "głosy, notatki, osoby, komentarze, link, sieć, web",
+  "commandCardsListed": "Przejdź do czekającej karty lub trwającego zadania",
+  "commandCardsListedWords": "podgląd, czeka, w toku, załoga, lista",
   "commandCardsMaximize": "Zmaksymalizuj lub przywróć kartę",
   "commandCardsMaximizeWords": "pełny, ekran, powiększ, rozwiń, większa",
   "commandCardsMinimize": "Odłóż kartę na bok",

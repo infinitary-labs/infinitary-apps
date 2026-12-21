@@ -1250,6 +1250,8 @@
 "commandCardsGoToWords" = "전환, 열기, 이동, 목록";
 "commandCardsLinkInput" = "링크에서 온 내용 보기";
 "commandCardsLinkInputWords" = "투표, 메모, 사람, 댓글, 링크, 웹";
+"commandCardsListed" = "대기 중인 카드나 작업 중인 태스크로 이동";
+"commandCardsListedWords" = "글랜스, 대기, 작업 중, 크루, 목록";
 "commandCardsMaximize" = "카드 최대화 또는 복원";
 "commandCardsMaximizeWords" = "전체, 화면, 확대, 펼치기, 크게";
 "commandCardsMinimize" = "카드 치워 두기";

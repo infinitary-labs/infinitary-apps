@@ -768,7 +768,15 @@ describe("several first mates on one computer", () => {
     const settle = vi.fn(async () => {
       grants.push(studio.pairing.list().length);
     });
-    const air = shell(undefined, undefined, { beforeSwitch: settle });
+    // The overlay is held down from before the settle until the first mate is forgotten.
+    const holds: string[] = [];
+    const air = shell(undefined, undefined, {
+      beforeSwitch: settle,
+      holdOverlay: () => {
+        holds.push(`held:${studio.pairing.list().length}`);
+        return () => holds.push(`released:${studio.pairing.list().length}`);
+      },
+    });
     await air.shell.start();
     await air.shell.join(await pro.link("mac"));
     await air.until(() => air.view().contact === "in-reach");
@@ -786,6 +794,39 @@ describe("several first mates on one computer", () => {
     expect(settle).toHaveBeenCalled();
     expect(grants[0]).toBe(1);
     expect(studio.pairing.list()).toEqual([]);
+    expect(holds).toEqual(["held:1", "released:0"]);
+  });
+
+  // A second pop's click while a switch is under way: refused as busy it would open on the first mate being left.
+  it("waits for a switch under way before a notification's click shows its own first mate", async () => {
+    const pro = await otherMac();
+    let release: (() => void) | undefined;
+    let holding = false;
+    const air = used(undefined, {
+      beforeSwitch: () =>
+        holding
+          ? new Promise<void>((resolve) => {
+              holding = false;
+              release = resolve;
+            })
+          : Promise.resolve(),
+    });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    air.window.focused = false;
+    air.shell.ownNotifications.show({ title: "Decision", body: "Pick", open: () => {} } as never);
+    const posted = air.notified.at(-1) as { opening?: () => Promise<boolean> };
+    await air.shell.show(OWN_FIRST_MATE);
+    holding = true;
+    const proId = air.shell.firstMatesView().rows.find((row) => row.id !== OWN_FIRST_MATE)?.id;
+    const switching = air.shell.show(proId ?? "");
+    const opened = posted.opening?.();
+    release?.();
+    await switching;
+    await expect(opened).resolves.toBe(true);
+    expect(air.shell.thisMac()).toMatchObject({ role: "home" });
+    expect(air.shell.firstMatesView().shown).toBe(OWN_FIRST_MATE);
   });
 
   // The plan's piece 2: "A removal heard on a background link forgets that one alone."

@@ -1,5 +1,7 @@
 import { type Card, firstmateOwnCard, onStage } from "@shared/cards";
+import { listedCards, listedTasks } from "@shared/glanceShortlist";
 import * as m from "@shared/i18n/messages.generated";
+import type { TaskView } from "@shared/tasks";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 import { commandMatches } from "./commandRows";
 import { shownEntry, visibleCards } from "./stack";
@@ -25,6 +27,34 @@ export function searchableCard(card: Card): boolean {
 
 export function cardSearchRefusal(card: Card, mac: ShellState["thisMac"]): string | null {
   return card.minimized && isView(mac) && changesOff(mac) ? changesOffWords(mac) : null;
+}
+
+export type TaskSearchRow = {
+  taskId: string;
+  label: string;
+  context: string;
+  refusal: null;
+};
+
+/** What the glance lists, as command search rows: its waiting cards, then its working tasks. */
+export function listedRows(
+  shell: Pick<ShellState, "cards" | "thisMac">,
+  tasks: readonly TaskView[],
+  query: string,
+): (CardSearchRow | TaskSearchRow)[] {
+  return [
+    ...listedCards(shell.cards)
+      .filter((card) => commandMatches(card.title, query))
+      .map((card) => ({
+        cardId: card.id,
+        label: card.title,
+        context: "",
+        refusal: cardSearchRefusal(card, shell.thisMac),
+      })),
+    ...listedTasks(tasks)
+      .filter((task) => commandMatches(task.title, query, [task.key]))
+      .map((task) => ({ taskId: task.id, label: task.title, context: task.key, refusal: null })),
+  ];
 }
 
 export function cardSearchRows(

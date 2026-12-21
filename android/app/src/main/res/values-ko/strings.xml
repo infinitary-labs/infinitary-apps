@@ -1472,6 +1472,8 @@
     <string name="commandCardsGoToWords">전환, 열기, 이동, 목록</string>
     <string name="commandCardsLinkInput">링크에서 온 내용 보기</string>
     <string name="commandCardsLinkInputWords">투표, 메모, 사람, 댓글, 링크, 웹</string>
+    <string name="commandCardsListed">대기 중인 카드나 작업 중인 태스크로 이동</string>
+    <string name="commandCardsListedWords">글랜스, 대기, 작업 중, 크루, 목록</string>
     <string name="commandCardsMaximize">카드 최대화 또는 복원</string>
     <string name="commandCardsMaximizeWords">전체, 화면, 확대, 펼치기, 크게</string>
     <string name="commandCardsMinimize">카드 치워 두기</string>

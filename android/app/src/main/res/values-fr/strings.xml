@@ -1618,6 +1618,8 @@
     <string name="commandCardsGoToWords">basculer, ouvrir, atteindre, lister</string>
     <string name="commandCardsLinkInput">Afficher ce qui est arrivé par le lien</string>
     <string name="commandCardsLinkInputWords">votes, notes, personnes, commentaires, lien, web</string>
+    <string name="commandCardsListed">Aller à une carte en attente ou à une tâche en cours</string>
+    <string name="commandCardsListedWords">aperçu, en attente, en cours, équipage, liste</string>
     <string name="commandCardsMaximize">Agrandir ou restaurer la carte</string>
     <string name="commandCardsMaximizeWords">plein, écran, agrandir, développer, plus grand</string>
     <string name="commandCardsMinimize">Mettre la carte de côté</string>

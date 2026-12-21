@@ -270,6 +270,10 @@ test("a pop the list covers and then reveals goes on with the time it had left, 
     expect(done()).toEqual([]);
     const revealed = Date.now();
     win.glance({ ...view, pop: POP });
+    // The line goes on too, from where the time left puts it, not from full.
+    const running = win.document.querySelector("#line u")?.getAnimations()[0];
+    // 1.2 s of the 2 s had passed, so the line is past its middle.
+    expect(Number(running?.effect?.getComputedTiming().progress)).toBeGreaterThan(0.5);
     await expect.poll(done, { timeout: 3000 }).toEqual([{ kind: "pop-done", id: "7" }]);
     // About 0.8 s of the 2 s were left.
     expect(Date.now() - revealed).toBeLessThan(1500);

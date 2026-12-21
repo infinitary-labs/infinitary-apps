@@ -1268,6 +1268,7 @@ export async function startApp(
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
         beforeSwitch: () => cardOverlay.controller.leaveAndWait(),
+        holdOverlay: () => cardOverlay.controller.hold(),
         restartWindows: () => {
           startWindowsOver();
           // The shown first mate changed: the glance counts and lists the one now shown.

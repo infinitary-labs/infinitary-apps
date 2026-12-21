@@ -1328,6 +1328,8 @@ public enum PhoneMessages {
     public static func `commandCardsGoToWords`() -> String { PhoneWords.format("commandCardsGoToWords", []) }
     public static func `commandCardsLinkInput`() -> String { PhoneWords.format("commandCardsLinkInput", []) }
     public static func `commandCardsLinkInputWords`() -> String { PhoneWords.format("commandCardsLinkInputWords", []) }
+    public static func `commandCardsListed`() -> String { PhoneWords.format("commandCardsListed", []) }
+    public static func `commandCardsListedWords`() -> String { PhoneWords.format("commandCardsListedWords", []) }
     public static func `commandCardsMaximize`() -> String { PhoneWords.format("commandCardsMaximize", []) }
     public static func `commandCardsMaximizeWords`() -> String { PhoneWords.format("commandCardsMaximizeWords", []) }
     public static func `commandCardsMinimize`() -> String { PhoneWords.format("commandCardsMinimize", []) }
@@ -9719,6 +9721,8 @@ extension PhoneWords {
         "commandCardsGoToWords": [],
         "commandCardsLinkInput": [],
         "commandCardsLinkInputWords": [],
+        "commandCardsListed": [],
+        "commandCardsListedWords": [],
         "commandCardsMaximize": [],
         "commandCardsMaximizeWords": [],
         "commandCardsMinimize": [],

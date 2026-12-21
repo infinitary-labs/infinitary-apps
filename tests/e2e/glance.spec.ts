@@ -15,7 +15,7 @@ import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mo
 import { heroShotShowing } from "./pictures";
 import { shownCard } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
-import { pressWindowKey, untilWindowCommands } from "./windowKeys";
+import { pressWindowKey, runFromSearch, untilWindowCommands } from "./windowKeys";
 
 /**
  * The glance at the top of each screen (docs/glance.md; the maintainer's plan for
@@ -160,6 +160,19 @@ test("the glance is off until its switch in General is turned on, then shows the
     await expect(glance.locator("#list")).toContainText(PAINT);
     await glance.locator("#shape").dispatchEvent("mouseleave");
     await expect(glance.locator("#list")).toBeHidden();
+
+    // The glance never takes the focus, so the keyboard reaches the same cards through command search.
+    await untilWindowCommands(page, 30_000);
+    await runFromSearch(app, page, "cards.listed");
+    const search = page.locator("[data-command-search]");
+    await expect(search.locator("[data-command-card]")).toHaveCount(2);
+    const chosen = search.locator('[data-command-card][aria-selected="true"]');
+    const cardId = await chosen.getAttribute("data-command-card");
+    await page.keyboard.press("Enter");
+    await expect(search).toHaveCount(0);
+    await expect(
+      shownCard(page, cardId === "card-chart-the-harbour" ? CHART : PAINT),
+    ).toBeVisible();
 
     // Turned off, it goes and keeps nothing on the screen.
     await page.evaluate(() => window.infinitary.glance.set({ on: false }));

@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "cards",
       "title": "See what needs you at the top of every screen on a Mac or a Windows PC",
-      "body": "Turn on Show what needs me at the top of the screen in Settings, General, and two counts sit at the top centre of each screen: crew working and cards waiting on you. Rest the pointer on them for a list, click a row to open it, and a new card shows there for six seconds instead of a system notification. It stays out of the way of full-screen apps and of the app's own windows.",
+      "body": "Turn on Show what needs me at the top of the screen in Settings, General, and two counts sit at the top centre of each screen: crew working and cards waiting on you. Rest the pointer on them for a list, click a row to open it, and a new card shows there for six seconds instead of a system notification. From the keyboard, Go to a waiting card or working task in command search lists the same. It stays out of the way of full-screen apps and of the app's own windows.",
       "picture": {
         "dark": "glance-at-the-top-of-the-screen-dark.webp",
         "light": "glance-at-the-top-of-the-screen-light.webp",

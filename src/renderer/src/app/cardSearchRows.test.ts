@@ -1,6 +1,7 @@
 import type { Card } from "@shared/cards";
+import type { TaskView } from "@shared/tasks";
 import { expect, it } from "vitest";
-import { type CardSearchState, cardSearchRows } from "./cardSearchRows";
+import { type CardSearchState, cardSearchRows, listedRows } from "./cardSearchRows";
 
 function decision(id: string, title: string, createdAt: number, fields: Partial<Card> = {}): Card {
   return {
@@ -93,4 +94,24 @@ it("omits a visible card that its author ended", () => {
     },
   });
   expect(cardSearchRows({ ...shell, cards: [ended] }, "installer", () => ({}))).toEqual([]);
+});
+
+// Plan point 8 and the captain's choice on the glance's keyboard route ("Add the same shortlist to an existing
+// keyboard view"): the open cards the glance lists, then its working tasks, narrowed by what is typed.
+it("lists what the glance lists: open cards, not put-aside ones, then the working tasks, newest first", () => {
+  const task = (id: string, key: string, title: string, updatedAt: number, activity: string) =>
+    ({ id, key, title, updatedAt, activity, status: "active" }) as TaskView;
+  const tasks = [
+    task("t-1", "APP-1", "Write the importer", 1, "running"),
+    task("t-2", "APP-2", "Waiting on nothing", 3, "idle"),
+    task("t-3", "APP-3", "Fix the installer", 2, "running"),
+  ];
+  expect(listedRows(shell, tasks, "").map((row) => row.label)).toEqual([
+    "Review offline sync before release",
+    "Review the installer smoke results",
+    "Review the pricing page",
+    "Fix the installer",
+    "Write the importer",
+  ]);
+  expect(listedRows(shell, tasks, "app-3").map((row) => row.label)).toEqual(["Fix the installer"]);
 });

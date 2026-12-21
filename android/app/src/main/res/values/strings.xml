@@ -1545,6 +1545,8 @@
     <string name="commandCardsGoToWords">switch, open, jump, list</string>
     <string name="commandCardsLinkInput">Show what came in from the link</string>
     <string name="commandCardsLinkInputWords">votes, notes, viewers, comments, link, web</string>
+    <string name="commandCardsListed">Go to a waiting card or working task</string>
+    <string name="commandCardsListedWords">glance, waiting, working, crew, list</string>
     <string name="commandCardsMaximize">Maximize or restore card</string>
     <string name="commandCardsMaximizeWords">full, screen, enlarge, expand, bigger</string>
     <string name="commandCardsMinimize">Put card aside</string>

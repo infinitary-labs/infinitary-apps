@@ -1320,6 +1320,8 @@
   {"said":{"m":"commandCardsGoToWords"},"words":"switch, open, jump, list"},
   {"said":{"m":"commandCardsLinkInput"},"words":"Show what came in from the link"},
   {"said":{"m":"commandCardsLinkInputWords"},"words":"votes, notes, viewers, comments, link, web"},
+  {"said":{"m":"commandCardsListed"},"words":"Go to a waiting card or working task"},
+  {"said":{"m":"commandCardsListedWords"},"words":"glance, waiting, working, crew, list"},
   {"said":{"m":"commandCardsMaximize"},"words":"Maximize or restore card"},
   {"said":{"m":"commandCardsMaximizeWords"},"words":"full, screen, enlarge, expand, bigger"},
   {"said":{"m":"commandCardsMinimize"},"words":"Put card aside"},

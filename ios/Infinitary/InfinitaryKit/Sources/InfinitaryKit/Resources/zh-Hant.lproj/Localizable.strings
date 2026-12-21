@@ -1250,6 +1250,8 @@
 "commandCardsGoToWords" = "切換, 開啟, 跳轉, 清單";
 "commandCardsLinkInput" = "查看來自連結的內容";
 "commandCardsLinkInputWords" = "投票, 筆記, 查看者, 留言, 連結, 網頁";
+"commandCardsListed" = "前往等待中的卡片或進行中的任務";
+"commandCardsListedWords" = "概覽、等待、進行中、船員、清單";
 "commandCardsMaximize" = "放大或還原卡片";
 "commandCardsMaximizeWords" = "全螢幕, 螢幕, 放大, 展開, 變大";
 "commandCardsMinimize" = "把卡片放到一旁";

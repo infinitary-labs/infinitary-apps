@@ -1322,6 +1322,8 @@ commandCardsGoTo
 commandCardsGoToWords		
 commandCardsLinkInput		
 commandCardsLinkInputWords		
+commandCardsListed		
+commandCardsListedWords		
 commandCardsMaximize		
 commandCardsMaximizeWords		
 commandCardsMinimize		

@@ -1691,6 +1691,8 @@
     <string name="commandCardsGoToWords">переключить, открыть, перейти, список</string>
     <string name="commandCardsLinkInput">Показать, что пришло по ссылке</string>
     <string name="commandCardsLinkInputWords">голоса, заметки, люди, комментарии, ссылка, веб</string>
+    <string name="commandCardsListed">Перейти к ожидающей карточке или задаче в работе</string>
+    <string name="commandCardsListedWords">обзор, ожидает, в работе, команда, список</string>
     <string name="commandCardsMaximize">Развернуть или восстановить карточку</string>
     <string name="commandCardsMaximizeWords">полный, экран, увеличить, развернуть, больше</string>
     <string name="commandCardsMinimize">Свернуть карточку</string>

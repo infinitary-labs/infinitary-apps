@@ -1328,6 +1328,8 @@ object PhoneMessages {
     fun `commandCardsGoToWords`(): String = PhoneWords.format("commandCardsGoToWords", listOf())
     fun `commandCardsLinkInput`(): String = PhoneWords.format("commandCardsLinkInput", listOf())
     fun `commandCardsLinkInputWords`(): String = PhoneWords.format("commandCardsLinkInputWords", listOf())
+    fun `commandCardsListed`(): String = PhoneWords.format("commandCardsListed", listOf())
+    fun `commandCardsListedWords`(): String = PhoneWords.format("commandCardsListedWords", listOf())
     fun `commandCardsMaximize`(): String = PhoneWords.format("commandCardsMaximize", listOf())
     fun `commandCardsMaximizeWords`(): String = PhoneWords.format("commandCardsMaximizeWords", listOf())
     fun `commandCardsMinimize`(): String = PhoneWords.format("commandCardsMinimize", listOf())

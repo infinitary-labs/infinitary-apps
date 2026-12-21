@@ -336,6 +336,8 @@ export class Shell {
    */
   private openerOf(id: string, link?: () => ViewBackend): () => Promise<boolean> {
     return async () => {
+      // A switch still under way is waited for: refused as busy, this click would open on the wrong first mate.
+      while (this.switching) await this.switching.catch(() => undefined);
       if (id === OWN) return this.showsAnother() ? this.show(OWN) : false;
       const open = this.links.get(id);
       return open !== undefined && open === link?.() && this.shownView()?.view !== open
@@ -522,9 +524,15 @@ export class Shell {
     const said = link?.thisMac() ?? null;
     // Its open card overlay sends its unsent words over this link before it closes (a link taken away from
     // outside, `removed`, is gone already and waits for nothing).
-    if (shown?.id === leaving) await this.options.beforeSwitch?.();
-    await link?.leave();
-    await this.forget(leaving, "left", said);
+    // It stays down until this one is forgotten: one opened while the link closes would have no link to send over.
+    const release = shown?.id === leaving ? this.options.holdOverlay?.() : undefined;
+    try {
+      if (shown?.id === leaving) await this.options.beforeSwitch?.();
+      await link?.leave();
+      await this.forget(leaving, "left", said);
+    } finally {
+      release?.();
+    }
     return true;
   }
 

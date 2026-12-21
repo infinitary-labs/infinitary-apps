@@ -1250,6 +1250,8 @@
 "commandCardsGoToWords" = "تبديل, فتح, انتقال, قائمة";
 "commandCardsLinkInput" = "عرض ما وصل من الرابط";
 "commandCardsLinkInputWords" = "أصوات, ملاحظات, أشخاص, تعليقات, رابط, ويب";
+"commandCardsListed" = "الانتقال إلى بطاقة تنتظرك أو مهمة قيد التنفيذ";
+"commandCardsListedWords" = "لمحة, انتظار, عمل, الطاقم, قائمة";
 "commandCardsMaximize" = "تكبير البطاقة أو استعادتها";
 "commandCardsMaximizeWords" = "كامل, شاشة, تكبير, توسيع, أكبر";
 "commandCardsMinimize" = "وضع البطاقة جانبًا";

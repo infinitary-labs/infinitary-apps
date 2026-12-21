@@ -173,9 +173,14 @@ ${notch ? `#left { width: ${leftWing}px; } #right { width: ${rightWing}px; }` : 
     var n = view.pop.n; startedAt = Date.now(); running = true;
     popTimer = setTimeout(function () { running = false; signal("pop-done", n); }, Math.max(0, remaining));
   }
+  // The line shows the same time the pop has left: an animation hidden and drawn again would start over.
+  function syncLine() {
+    var u = document.querySelector("#line u"); u.style.animation = "none"; void u.offsetWidth; u.style.animation = "";
+    u.style.animationDelay = (remaining - ${popMs}) + "ms";
+  }
   function arm() {
     remaining = ${popMs};
-    var u = document.querySelector("#line u"); u.style.animation = "none"; void u.offsetWidth; u.style.animation = "";
+    syncLine();
     run();
   }
   function layout() {
@@ -195,7 +200,7 @@ ${notch ? `#left { width: ${leftWing}px; } #right { width: ${rightWing}px; }` : 
     // Told only once the pop's words are on screen: a pop the list is covering is not yet drawn, and the countdown starts when it is.
     var drawn = pop && view && view.pop ? view.pop.n : "";
     // A pop's six seconds start once, when it is first drawn: covered by the list and drawn again, it goes on with what it had left.
-    if (drawn !== shownPop) { shownPop = drawn; if (drawn) { signal("pop-shown", drawn); if (drawn !== armed) { armed = drawn; arm(); } else run(); } else stop(); }
+    if (drawn !== shownPop) { shownPop = drawn; if (drawn) { signal("pop-shown", drawn); if (drawn !== armed) { armed = drawn; arm(); } else { syncLine(); run(); } } else stop(); }
     else if (open) stop();
   }
   window.glance = function (next) {

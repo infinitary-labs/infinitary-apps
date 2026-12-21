@@ -49992,6 +49992,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `votes, notes, viewers, comments, link, web`;
   }
+  function commandCardsListed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى بطاقة تنتظرك أو مهمة قيد التنفيذ`;
+      case "de":
+        return `Zu einer wartenden Karte oder laufenden Aufgabe gehen`;
+      case "es":
+        return `Ir a una tarjeta en espera o a una tarea en curso`;
+      case "fr":
+        return `Aller à une carte en attente ou à une tâche en cours`;
+      case "ja":
+        return `待っているカードや作業中のタスクへ移動`;
+      case "ko":
+        return `대기 중인 카드나 작업 중인 태스크로 이동`;
+      case "pl":
+        return `Przejdź do czekającej karty lub trwającego zadania`;
+      case "pt-BR":
+        return `Ir para um cartão em espera ou tarefa em andamento`;
+      case "ru":
+        return `Перейти к ожидающей карточке или задаче в работе`;
+      case "vi":
+        return `Đi đến thẻ đang chờ hoặc tác vụ đang làm`;
+      case "zh-Hans":
+        return `前往等待中的卡片或进行中的任务`;
+      case "zh-Hant":
+        return `前往等待中的卡片或進行中的任務`;
+      case "en-XA":
+        return `[Ĝö ţö á ŵáîţîñĝ çáŕð öŕ ŵöŕķîñĝ ţášķ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to a waiting card or working task‬`;
+    }
+    return `Go to a waiting card or working task`;
+  }
+  function commandCardsListedWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لمحة, انتظار, عمل, الطاقم, قائمة`;
+      case "de":
+        return `Glance, wartet, läuft, Crew, Liste`;
+      case "es":
+        return `vistazo, en espera, en curso, tripulación, lista`;
+      case "fr":
+        return `aperçu, en attente, en cours, équipage, liste`;
+      case "ja":
+        return `グランス、待機中、作業中、クルー、一覧`;
+      case "ko":
+        return `글랜스, 대기, 작업 중, 크루, 목록`;
+      case "pl":
+        return `podgląd, czeka, w toku, załoga, lista`;
+      case "pt-BR":
+        return `relance, aguardando, em andamento, tripulação, lista`;
+      case "ru":
+        return `обзор, ожидает, в работе, команда, список`;
+      case "vi":
+        return `liếc nhanh, đang chờ, đang làm, đội, danh sách`;
+      case "zh-Hans":
+        return `概览、等待、进行中、船员、列表`;
+      case "zh-Hant":
+        return `概覽、等待、進行中、船員、清單`;
+      case "en-XA":
+        return `[ĝļáñçé, ŵáîţîñĝ, ŵöŕķîñĝ, çŕéŵ, ļîšţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮glance, waiting, working, crew, list‬`;
+    }
+    return `glance, waiting, working, crew, list`;
+  }
   function commandCardsMaximize() {
     switch (currentLanguage()) {
       case "ar":
@@ -259979,6 +260045,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsGoToWords,
     commandCardsLinkInput,
     commandCardsLinkInputWords,
+    commandCardsListed,
+    commandCardsListedWords,
     commandCardsMaximize,
     commandCardsMaximizeWords,
     commandCardsMinimize,
@@ -266981,6 +267049,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsGoToWords": [],
     "commandCardsLinkInput": [],
     "commandCardsLinkInputWords": [],
+    "commandCardsListed": [],
+    "commandCardsListedWords": [],
     "commandCardsMaximize": [],
     "commandCardsMaximizeWords": [],
     "commandCardsMinimize": [],
@@ -281739,6 +281809,20 @@ ${FRAME_KEYBOARD_SCRIPT}
       },
       get searchWords() {
         return searchWords(commandCardsGoToWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // The glance's own list from the keyboard (docs/glance.md, "A click"): chosen by name, with no default key.
+    "cards.listed": {
+      get label() {
+        return commandCardsListed();
+      },
+      get searchWords() {
+        return searchWords(commandCardsListedWords());
       },
       scope: "window",
       runs: "shell",

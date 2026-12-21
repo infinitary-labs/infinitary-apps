@@ -1250,6 +1250,8 @@
 "commandCardsGoToWords" = "wechseln, öffnen, springen, auflisten";
 "commandCardsLinkInput" = "Zeigen, was über den Link kam";
 "commandCardsLinkInputWords" = "Stimmen, Notizen, Personen, Kommentare, Link, Web";
+"commandCardsListed" = "Zu einer wartenden Karte oder laufenden Aufgabe gehen";
+"commandCardsListedWords" = "Glance, wartet, läuft, Crew, Liste";
 "commandCardsMaximize" = "Karte maximieren oder wiederherstellen";
 "commandCardsMaximizeWords" = "Vollbild, Bildschirm, vergrößern, erweitern, größer";
 "commandCardsMinimize" = "Karte beiseitelegen";

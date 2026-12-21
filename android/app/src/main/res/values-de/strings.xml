@@ -1545,6 +1545,8 @@
     <string name="commandCardsGoToWords">wechseln, öffnen, springen, auflisten</string>
     <string name="commandCardsLinkInput">Zeigen, was über den Link kam</string>
     <string name="commandCardsLinkInputWords">Stimmen, Notizen, Personen, Kommentare, Link, Web</string>
+    <string name="commandCardsListed">Zu einer wartenden Karte oder laufenden Aufgabe gehen</string>
+    <string name="commandCardsListedWords">Glance, wartet, läuft, Crew, Liste</string>
     <string name="commandCardsMaximize">Karte maximieren oder wiederherstellen</string>
     <string name="commandCardsMaximizeWords">Vollbild, Bildschirm, vergrößern, erweitern, größer</string>
     <string name="commandCardsMinimize">Karte beiseitelegen</string>

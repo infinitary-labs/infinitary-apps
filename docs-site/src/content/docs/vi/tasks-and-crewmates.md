@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "defd451ae580806b"
+    "5fff688577ba57a4"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
@@ -52,6 +52,7 @@ Tác vụ, ở bên phải cửa sổ, liệt kê các tác vụ của bạn the
 - **Đang xếp hàng**: nó tự bắt đầu khi thứ nó chờ đã xong, chẳng hạn một tác vụ khác.
 - **Kho chờ**: nó chờ bạn bắt đầu.
   Nhấn **Bắt đầu** trên hàng của nó khi bạn muốn nó bắt đầu.
+  Để bàn về nó trước, hãy mở nó và nhấn **Trò chuyện**: thuyền phó trả lời ở đó, tác vụ vẫn nằm trong kho chờ của bạn, và thủy thủ của nó đọc cuộc trò chuyện khi nó bắt đầu.
   Một tác vụ được giao cho thuyền phó của bạn, chẳng hạn một bước thuyền phó tự làm sau khi gộp, cũng chờ ở đây: nút **Bắt đầu** của nó giao nó cho thuyền phó thay vì cho một thủy thủ. Khi thuyền phó đã nhận, nó chuyển sang **Đang làm**, ghi *Đang ở chỗ thuyền phó của bạn* và không có **Bắt đầu**, và nó ở đó cho đến khi thuyền phó đóng nó.
 - **Xong · 7 ng**: đã hoàn thành trong tuần này.
 

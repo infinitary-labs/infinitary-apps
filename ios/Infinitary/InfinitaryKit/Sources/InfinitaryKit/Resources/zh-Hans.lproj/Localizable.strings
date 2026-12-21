@@ -1169,6 +1169,9 @@
 "cardStandingStripNote" = "之后它涵盖的写入会直接发送，不再问你。要收回，请告诉你的大副。";
 "cardStandingYes" = "同意，并长期有效";
 "cardTabStripLabel" = "任务卡片";
+"cardTaskChatCrewmate" = "你开始它后，它的船员会先读这段聊天再动手。";
+"cardTaskChatStays" = "你在这里和大副讨论时，%1$@ 会留在待办列表中。聊天永远不会开始它。";
+"cardTaskChatTitle" = "聊聊 %1$@";
 "cardThreadAddFiles" = "向这条回复添加文件";
 "cardThreadCard" = "卡片";
 "cardThreadCardUpdated" = "已更新";
@@ -4281,6 +4284,10 @@
 "recordCareCareful" = "谨慎";
 "recordCareDefault" = "默认";
 "recordCareQuick" = "快速";
+"recordChatClosed" = "无法聊 %1$@：它已关闭。";
+"recordChatMissing" = "无法聊 %1$@：这个任务不在这里。";
+"recordChatNotWork" = "无法在这里聊 %1$@：它不是船员的工作。";
+"recordChatStarted" = "无法在这里聊 %1$@：它已开始，它的船员会在自己的卡片上回答。";
 "recordClosedBeforeStart" = "你在这个任务开始前关闭了它。";
 "recordComparedComputers" = "开始时比较过的电脑";
 "recordContinue" = "继续";

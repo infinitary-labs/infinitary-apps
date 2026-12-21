@@ -368,6 +368,7 @@ The shared `recordStartOf` (`src/shared/recordStart.ts`) reads that line and the
 It also says, as a typed fact, whether that reason is a start in flight, which the record's title row draws in the plain color rather than the quiet one in every language (`RecordPaneChrome`'s `startInFlight`).
 Its state is read only from the task's typed fields through the shared `recordBarOf` (`src/shared/recordBar.ts`), never its prose; Done records and rows with no button have no bar; eligible dropped work offers Start again in the next slot (`docs/task-record.md`, "Starting dropped work again").
 The design skill's `TaskRecord` owns the layout and the attention box's words.
+Work that has never started also offers Chat after the next slot (`recordOffersChat`, `src/shared/recordChat.ts`): it changes nothing about the task and only brings the task's chat card forward, so the judgment still happens on a card (`docs/card-threads.md`, "Chat about a backlog task").
 
 | Task (typed, through the shared status) | End slot | Next slot |
 |---|---|---|

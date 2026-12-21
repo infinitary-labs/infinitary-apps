@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "defd451ae580806b"
+    "5fff688577ba57a4"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
@@ -52,6 +52,7 @@ Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
 - **Na fila**: ela começa sozinha assim que aquilo que ela aguarda estiver concluído, como outra tarefa.
 - **Backlog**: ela espera você iniciá-la.
   Pressione **Iniciar** na linha dela quando quiser que ela comece.
+  Para conversar sobre ela antes, abra-a e pressione **Chat**: seu imediato responde ali, a tarefa continua no seu backlog e o tripulante dela lê a conversa quando ela começa.
   Uma tarefa atribuída ao seu imediato, como uma etapa que ele faz sozinho depois de uma mesclagem, também espera aqui: o **Iniciar** dela a entrega ao seu imediato em vez de a um tripulante. Quando seu imediato a recebe, ela passa para **Trabalhando**, mostra *Com seu imediato* e não tem mais **Iniciar**, e fica até seu imediato fechá-la.
 - **Concluídas · 7 d**: terminadas nesta semana.
 

@@ -1240,6 +1240,9 @@ cardStandingStripLead	button
 cardStandingStripNote		
 cardStandingYes		
 cardTabStripLabel		
+cardTaskChatCrewmate		
+cardTaskChatStays	key	
+cardTaskChatTitle	title	
 cardThreadAddFiles		
 cardThreadCard		
 cardThreadCardUpdated		
@@ -4460,6 +4463,10 @@ recordCardPutAside
 recordCareCareful		
 recordCareDefault		
 recordCareQuick		
+recordChatClosed	key	
+recordChatMissing	key	
+recordChatNotWork	key	
+recordChatStarted	key	
 recordClosedBeforeStart		
 recordComparedComputers		
 recordContinue		

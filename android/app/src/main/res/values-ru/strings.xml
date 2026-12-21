@@ -1604,6 +1604,9 @@
     <string name="cardStandingStripNote">Последующие записи, на которые оно распространяется, будут выполняться без вопросов. Чтобы отменить его, попросите об этом старпома.</string>
     <string name="cardStandingYes">Да, и сделать постоянным</string>
     <string name="cardTabStripLabel">Карточка задачи</string>
+    <string name="cardTaskChatCrewmate">Когда вы её запустите, её член экипажа прочитает этот чат, прежде чем начать.</string>
+    <string name="cardTaskChatStays">%1$s остаётся в бэклоге, пока вы обсуждаете её здесь со старпомом. Чат никогда её не запускает.</string>
+    <string name="cardTaskChatTitle">Чат о задаче «%1$s»</string>
     <string name="cardThreadAddFiles">Добавить файлы к этому ответу</string>
     <string name="cardThreadCard">карточка</string>
     <string name="cardThreadCardUpdated">обновлена</string>
@@ -5364,6 +5367,10 @@
     <string name="recordCareCareful">Тщательно</string>
     <string name="recordCareDefault">Стандартно</string>
     <string name="recordCareQuick">Быстро</string>
+    <string name="recordChatClosed">Нельзя открыть чат о %1$s: задача уже закрыта.</string>
+    <string name="recordChatMissing">Нельзя открыть чат о %1$s: этой задачи здесь нет.</string>
+    <string name="recordChatNotWork">Здесь нельзя открыть чат о %1$s: это не работа для члена экипажа.</string>
+    <string name="recordChatStarted">Здесь нельзя открыть чат о %1$s: задача запущена, и её член экипажа отвечает на своих карточках.</string>
     <string name="recordClosedBeforeStart">Вы закрыли эту задачу до её запуска.</string>
     <string name="recordComparedComputers">Сравнение компьютеров при запуске</string>
     <string name="recordContinue">Продолжить</string>

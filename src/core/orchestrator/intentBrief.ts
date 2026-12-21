@@ -581,6 +581,23 @@ export function assertDeliverableConstraints(
 }
 
 /**
+ * What the captain and the first mate said under the task's chat card
+ * before it started (docs/card-threads.md, "Chat about a backlog task"),
+ * oldest first, so the crewmate starts from that talk rather than asking
+ * again. Served text stays English; the lines stay as written.
+ */
+export function renderTaskChatSection(
+  cardId: string,
+  lines: readonly { who: string; text: string }[],
+): string {
+  return [
+    // i18n-exempt: served only to the builder model
+    `Before this task started, the captain talked it over with the first mate under its chat card ${cardId}, oldest first. Read it with the captain's words above: it may refine or narrow what they want, and their latest words there are their newest.`,
+    ...lines.map((line) => `- ${line.who}: ${line.text}`),
+  ].join("\n");
+}
+
+/**
  * When a task with the captain's words was filed, in the captain's zone
  * (INF-9858: a submission resumed the next afternoon read as another
  * version). Wakes carry no times, so a resumed crewmate reads it here to name

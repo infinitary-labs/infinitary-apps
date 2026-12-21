@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "backlog-task-chat",
+      "kind": "feature",
+      "title": "Chat about a task before you start it",
+      "body": "A task in your backlog now has Chat beside Start. It opens a chat with your first mate about that task, which stays in your backlog until you press Start. When it starts, its crewmate reads the chat first.",
+      "area": "tasks",
+      "picture": {
+        "dark": "backlog-task-chat-dark.webp",
+        "light": "backlog-task-chat-light.webp",
+        "alt": "A backlog task's window with Drop task on the left, and Start and Chat on the right"
+      },
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

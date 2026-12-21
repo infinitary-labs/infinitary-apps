@@ -1388,6 +1388,9 @@
     <string name="cardStandingStripNote">之后它涵盖的写入会直接发送，不再问你。要收回，请告诉你的大副。</string>
     <string name="cardStandingYes">同意，并长期有效</string>
     <string name="cardTabStripLabel">任务卡片</string>
+    <string name="cardTaskChatCrewmate">你开始它后，它的船员会先读这段聊天再动手。</string>
+    <string name="cardTaskChatStays">你在这里和大副讨论时，%1$s 会留在待办列表中。聊天永远不会开始它。</string>
+    <string name="cardTaskChatTitle">聊聊 %1$s</string>
     <string name="cardThreadAddFiles">向这条回复添加文件</string>
     <string name="cardThreadCard">卡片</string>
     <string name="cardThreadCardUpdated">已更新</string>
@@ -4824,6 +4827,10 @@
     <string name="recordCareCareful">谨慎</string>
     <string name="recordCareDefault">默认</string>
     <string name="recordCareQuick">快速</string>
+    <string name="recordChatClosed">无法聊 %1$s：它已关闭。</string>
+    <string name="recordChatMissing">无法聊 %1$s：这个任务不在这里。</string>
+    <string name="recordChatNotWork">无法在这里聊 %1$s：它不是船员的工作。</string>
+    <string name="recordChatStarted">无法在这里聊 %1$s：它已开始，它的船员会在自己的卡片上回答。</string>
     <string name="recordClosedBeforeStart">你在这个任务开始前关闭了它。</string>
     <string name="recordComparedComputers">开始时比较过的电脑</string>
     <string name="recordContinue">继续</string>

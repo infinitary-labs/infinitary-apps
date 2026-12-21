@@ -1460,6 +1460,9 @@
     <string name="cardStandingStripNote">Later writes it covers go without asking you. Ask your first mate to take it back.</string>
     <string name="cardStandingYes">Yes, and make it standing</string>
     <string name="cardTabStripLabel">Task card</string>
+    <string name="cardTaskChatCrewmate">When you start it, its crewmate reads this chat before it begins.</string>
+    <string name="cardTaskChatStays">%1$s stays in your backlog while you talk it over with your first mate here. Chatting never starts it.</string>
+    <string name="cardTaskChatTitle">Chat about %1$s</string>
     <string name="cardThreadAddFiles">Add files to this reply</string>
     <string name="cardThreadCard">card</string>
     <string name="cardThreadCardUpdated">updated</string>
@@ -5004,6 +5007,10 @@
     <string name="recordCareCareful">Careful</string>
     <string name="recordCareDefault">Default</string>
     <string name="recordCareQuick">Quick</string>
+    <string name="recordChatClosed">Cannot chat about %1$s: it is already closed.</string>
+    <string name="recordChatMissing">Cannot chat about %1$s: that task is not here.</string>
+    <string name="recordChatNotWork">Cannot chat about %1$s here: it is not work for a crewmate.</string>
+    <string name="recordChatStarted">Cannot chat about %1$s here: it has started, so its crewmate answers on its own cards.</string>
     <string name="recordClosedBeforeStart">You closed this task before it started.</string>
     <string name="recordComparedComputers">Compared computers at start</string>
     <string name="recordContinue">Continue</string>

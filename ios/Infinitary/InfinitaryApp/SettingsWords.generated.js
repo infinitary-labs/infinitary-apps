@@ -25278,6 +25278,12 @@ ${events}` : prompt;
       crewmateFiles: literal(true).optional(),
       seenUpdates: literal(true).optional(),
       cardDrafts: literal(true).optional(),
+      /**
+       * The first mate there opens a task's chat from its record (the
+       * `task-chat` contract change), so a record offers Chat
+       * (docs/card-threads.md, "Chat about a backlog task").
+       */
+      taskChat: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
       caughtUp: number().int().nonnegative(),
       /**

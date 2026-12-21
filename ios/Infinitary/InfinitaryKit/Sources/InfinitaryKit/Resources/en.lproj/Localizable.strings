@@ -1169,6 +1169,9 @@
 "cardStandingStripNote" = "Later writes it covers go without asking you. Ask your first mate to take it back.";
 "cardStandingYes" = "Yes, and make it standing";
 "cardTabStripLabel" = "Task card";
+"cardTaskChatCrewmate" = "When you start it, its crewmate reads this chat before it begins.";
+"cardTaskChatStays" = "%1$@ stays in your backlog while you talk it over with your first mate here. Chatting never starts it.";
+"cardTaskChatTitle" = "Chat about %1$@";
 "cardThreadAddFiles" = "Add files to this reply";
 "cardThreadCard" = "card";
 "cardThreadCardUpdated" = "updated";
@@ -4281,6 +4284,10 @@
 "recordCareCareful" = "Careful";
 "recordCareDefault" = "Default";
 "recordCareQuick" = "Quick";
+"recordChatClosed" = "Cannot chat about %1$@: it is already closed.";
+"recordChatMissing" = "Cannot chat about %1$@: that task is not here.";
+"recordChatNotWork" = "Cannot chat about %1$@ here: it is not work for a crewmate.";
+"recordChatStarted" = "Cannot chat about %1$@ here: it has started, so its crewmate answers on its own cards.";
 "recordClosedBeforeStart" = "You closed this task before it started.";
 "recordComparedComputers" = "Compared computers at start";
 "recordContinue" = "Continue";

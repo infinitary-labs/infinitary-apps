@@ -1388,6 +1388,9 @@
     <string name="cardStandingStripNote">これに該当する今後の書き込みは確認なしで送信されます。取り消すには一等航海士に伝えてください。</string>
     <string name="cardStandingYes">はい、今後も許可する</string>
     <string name="cardTabStripLabel">タスクカード</string>
+    <string name="cardTaskChatCrewmate">開始すると、担当の乗組員が作業の前にこのチャットを読みます。</string>
+    <string name="cardTaskChatStays">ここで一等航海士と話し合っている間、%1$s はバックログに残ります。チャットで開始されることはありません。</string>
+    <string name="cardTaskChatTitle">%1$s についてチャット</string>
     <string name="cardThreadAddFiles">この返信にファイルを追加</string>
     <string name="cardThreadCard">カード</string>
     <string name="cardThreadCardUpdated">更新</string>
@@ -4824,6 +4827,10 @@
     <string name="recordCareCareful">慎重</string>
     <string name="recordCareDefault">標準</string>
     <string name="recordCareQuick">クイック</string>
+    <string name="recordChatClosed">%1$s についてチャットできません: すでに閉じています。</string>
+    <string name="recordChatMissing">%1$s についてチャットできません: そのタスクはここにありません。</string>
+    <string name="recordChatNotWork">%1$s についてここではチャットできません: 乗組員の作業ではありません。</string>
+    <string name="recordChatStarted">%1$s についてここではチャットできません: 開始済みのため、担当の乗組員が自分のカードで答えます。</string>
     <string name="recordClosedBeforeStart">開始前にこのタスクを閉じました。</string>
     <string name="recordComparedComputers">開始時に比較したコンピューター</string>
     <string name="recordContinue">続行</string>

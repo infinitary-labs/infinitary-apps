@@ -18,6 +18,13 @@ import { said, saidLine } from "@shared/i18n/said";
 import { slotSchema } from "@shared/modelSlots";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import {
+  chatClosedRefusal,
+  chatMissingRefusal,
+  chatNotWorkRefusal,
+  chatStartedRefusal,
+  type RecordChatResult,
+} from "@shared/recordChat";
+import {
   closeDoneClosedRefusal,
   closeDoneMissingRefusal,
   closeDoneNotStartedRefusal,
@@ -55,6 +62,7 @@ import { crewRefusedOf } from "./refusedAccounts";
 import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
+import { taskChatCard, taskChatCardId } from "./taskChat";
 import type { ChoiceSource } from "./voiceClickOnly";
 
 function startWaitRefusal(
@@ -613,6 +621,28 @@ export class HostOps {
       return { ok: false, text: closeDoneNotStartedRefusal(key) };
     const done = await this.core.settling.done.close(taskId, { fromRecord: true });
     return { ok: done.ok, text: done.text };
+  }
+
+  /**
+   * The record's Chat (docs/card-threads.md, "Chat about a backlog task"):
+   * raises the task's chat note, or reopens it with its thread, and answers
+   * the card to show. Nothing about the task changes: it stays unstarted
+   * wherever it waits. Work that started or closed has no chat of its own,
+   * since its crewmate answers on its own cards.
+   */
+  chatFromRecord(taskId: string): RecordChatResult {
+    const record = this.core.options.tasks.get(taskId);
+    const key = record?.key || taskId;
+    if (!record) return { ok: false, text: chatMissingRefusal(key) };
+    if (record.status === "done" || record.status === "dropped")
+      return { ok: false, text: chatClosedRefusal(key) };
+    if (record.kind !== "work") return { ok: false, text: chatNotWorkRefusal(key) };
+    if (record.status !== "open") return { ok: false, text: chatStartedRefusal(key) };
+    const cardId = taskChatCardId(taskId);
+    // An open chat keeps its card as it stands, a reply waiting on the first mate included.
+    if (!this.core.cards.get(cardId))
+      this.core.cards.hostCards.raiseHostCard(taskChatCard(record), { note: true });
+    return { ok: true, cardId };
   }
 
   /**

@@ -31,3 +31,8 @@ export function useChoiceAttachmentsHome(): boolean {
 export function useCrewmateFilesHome(): boolean {
   return useShellStore((s) => s.thisMac?.role !== "view" || s.thisMac.crewmateFiles === true);
 }
+
+/** A record offers Chat only where its home opens a task's chat (`task-chat.md`). */
+export function useTaskChatHome(): boolean {
+  return useShellStore((s) => s.thisMac?.role !== "view" || s.thisMac.taskChat === true);
+}

@@ -433,6 +433,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     ...taskRowChannels(() => services.supervisor.hostOps, services.tasks),
     "inf:task:close-done": (taskId) => services.supervisor.hostOps.closeDoneFromRecord(taskId),
+    "inf:task:chat": (taskId) => services.supervisor.hostOps.chatFromRecord(taskId),
 
     "inf:task:delete": async (taskId) => {
       // Behaves like discard (task-system P0): the worktree goes, the

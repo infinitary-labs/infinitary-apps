@@ -1169,6 +1169,9 @@
 "cardStandingStripNote" = "Escritas futuras que ela cobre seguem sem perguntar a você. Peça ao seu imediato para desfazer.";
 "cardStandingYes" = "Sim, e tornar permanente";
 "cardTabStripLabel" = "Cartão da tarefa";
+"cardTaskChatCrewmate" = "Quando você a iniciar, o tripulante dela lê este chat antes de começar.";
+"cardTaskChatStays" = "%1$@ continua no seu backlog enquanto você conversa sobre ela aqui com seu imediato. Conversar nunca a inicia.";
+"cardTaskChatTitle" = "Chat sobre %1$@";
 "cardThreadAddFiles" = "Adicionar arquivos a esta resposta";
 "cardThreadCard" = "cartão";
 "cardThreadCardUpdated" = "atualizado";
@@ -4281,6 +4284,10 @@
 "recordCareCareful" = "Cuidadoso";
 "recordCareDefault" = "Padrão";
 "recordCareQuick" = "Rápido";
+"recordChatClosed" = "Não é possível conversar sobre %1$@: ela já está fechada.";
+"recordChatMissing" = "Não é possível conversar sobre %1$@: essa tarefa não está aqui.";
+"recordChatNotWork" = "Não é possível conversar sobre %1$@ aqui: não é trabalho para um tripulante.";
+"recordChatStarted" = "Não é possível conversar sobre %1$@ aqui: ela já começou, então o tripulante dela responde nos próprios cartões.";
 "recordClosedBeforeStart" = "Você fechou esta tarefa antes de ela começar.";
 "recordComparedComputers" = "Computadores comparados no início";
 "recordContinue" = "Continuar";

@@ -1604,6 +1604,9 @@
     <string name="cardStandingStripNote">Późniejsze zapisy, które obejmuje, będą wysyłane bez pytania cię o zgodę. Aby ją cofnąć, poproś pierwszego oficera.</string>
     <string name="cardStandingYes">Tak, i ustaw jako stałą</string>
     <string name="cardTabStripLabel">Karta zadania</string>
+    <string name="cardTaskChatCrewmate">Gdy je uruchomisz, jego członek załogi przeczyta ten czat, zanim zacznie.</string>
+    <string name="cardTaskChatStays">%1$s zostaje w twoim backlogu, gdy omawiasz je tutaj ze swoim pierwszym oficerem. Czat nigdy go nie uruchamia.</string>
+    <string name="cardTaskChatTitle">Czat o: %1$s</string>
     <string name="cardThreadAddFiles">Dodaj pliki do tej odpowiedzi</string>
     <string name="cardThreadCard">karta</string>
     <string name="cardThreadCardUpdated">zaktualizowana</string>
@@ -5364,6 +5367,10 @@
     <string name="recordCareCareful">Starannie</string>
     <string name="recordCareDefault">Standardowo</string>
     <string name="recordCareQuick">Szybko</string>
+    <string name="recordChatClosed">Nie można czatować o %1$s: jest już zamknięte.</string>
+    <string name="recordChatMissing">Nie można czatować o %1$s: tego zadania tu nie ma.</string>
+    <string name="recordChatNotWork">Nie można tu czatować o %1$s: to nie jest praca dla członka załogi.</string>
+    <string name="recordChatStarted">Nie można tu czatować o %1$s: zostało uruchomione, więc jego członek załogi odpowiada na własnych kartach.</string>
     <string name="recordClosedBeforeStart">Zadanie zamknięte przez ciebie przed uruchomieniem.</string>
     <string name="recordComparedComputers">Komputery porównane przy uruchomieniu</string>
     <string name="recordContinue">Kontynuuj</string>

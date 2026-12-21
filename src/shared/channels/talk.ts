@@ -16,6 +16,7 @@ import { lastTurnSchema } from "../lastTurn";
 import { slotSchema } from "../modelSlots";
 import { switchOptionsSchema } from "../modelSwitch";
 import { messageFilesSchema, messagePicturesSchema, picturesFit } from "../pictureSets";
+import { recordChatResultSchema } from "../recordChat";
 import {
   folderOfferSchema,
   projectAccountChoicesSchema,
@@ -227,6 +228,17 @@ export const talkChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1).max(64)]),
     response: z.object({ ok: z.boolean(), text: z.string().min(1) }),
+  },
+  // The record's Chat on work that has not started (docs/card-threads.md,
+  // "Chat about a backlog task"): raises the task's chat note, or reopens
+  // it with its thread, and answers its id for the window to show. The task
+  // stays as it is. A refusal comes back as text and writes nothing.
+  "inf:task:chat": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: recordChatResultSchema,
   },
   // Pin a task to the top of Tasks, or unpin it (INF-3127): the Tasks
   // panel's row button, the task board's tile menu and the task record, on

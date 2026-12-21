@@ -1388,6 +1388,9 @@
     <string name="cardStandingStripNote">이후 여기에 해당하는 쓰기는 묻지 않고 보내요. 되돌리려면 일등항해사에게 말하세요.</string>
     <string name="cardStandingYes">예, 앞으로도 허용</string>
     <string name="cardTabStripLabel">작업 카드</string>
+    <string name="cardTaskChatCrewmate">시작하면 선원이 일을 시작하기 전에 이 채팅을 읽어요.</string>
+    <string name="cardTaskChatStays">여기서 일등항해사와 이야기하는 동안 %1$s은 백로그에 그대로 있어요. 채팅으로는 시작되지 않아요.</string>
+    <string name="cardTaskChatTitle">%1$s에 대해 채팅</string>
     <string name="cardThreadAddFiles">이 답장에 파일 추가</string>
     <string name="cardThreadCard">카드</string>
     <string name="cardThreadCardUpdated">업데이트됨</string>
@@ -4824,6 +4827,10 @@
     <string name="recordCareCareful">신중하게</string>
     <string name="recordCareDefault">기본</string>
     <string name="recordCareQuick">빠르게</string>
+    <string name="recordChatClosed">%1$s에 대해 채팅할 수 없어요: 이미 닫혔어요.</string>
+    <string name="recordChatMissing">%1$s에 대해 채팅할 수 없어요: 그 작업이 여기 없어요.</string>
+    <string name="recordChatNotWork">여기서는 %1$s에 대해 채팅할 수 없어요: 선원이 할 일이 아니에요.</string>
+    <string name="recordChatStarted">여기서는 %1$s에 대해 채팅할 수 없어요: 이미 시작했으니 선원이 자기 카드에서 답해요.</string>
     <string name="recordClosedBeforeStart">시작하기 전에 이 작업을 닫았어요.</string>
     <string name="recordComparedComputers">시작할 때 비교한 컴퓨터</string>
     <string name="recordContinue">이어서 하기</string>

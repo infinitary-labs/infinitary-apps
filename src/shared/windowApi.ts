@@ -167,6 +167,7 @@ import type {
   RoutingSettings,
 } from "./quota";
 import type { ReadArgs, ReadGrant, ReadName, ReadResult } from "./reads";
+import type { RecordChatResult } from "./recordChat";
 import type { ReleaseNotesView, ShownReleaseNote } from "./releaseTracking";
 import type {
   PackageUpdateAddressQuestion,
@@ -390,6 +391,8 @@ export type FirstmateApi = {
     ) => Promise<{ ok: true } | { ok: false; text: string }>;
     /** The record's Close as done: close started work as done on the captain's word. */
     closeDone: (taskId: string) => Promise<{ ok: boolean; text: string }>;
+    /** The record's Chat: open the task's chat card, or say why there is none. */
+    chat: (taskId: string) => Promise<RecordChatResult>;
     /**
      * Pin a task to the top of Tasks, or unpin it with `pinned` false
      * (INF-3127): the Tasks panel, the task board and the task record.

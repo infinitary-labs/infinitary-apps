@@ -65,6 +65,7 @@ import {
   renderResultShapeSection,
   renderReviewedPlanSection,
   renderRigorSection,
+  renderTaskChatSection,
   unsafeDataReaderWords,
   withApprovalWords,
   withoutOriginReadLine,
@@ -78,6 +79,7 @@ import {
   handoverHost,
 } from "./pictureHandover";
 import { renderSideEffectSection } from "./sideEffectBrief";
+import { taskChatCardId, taskChatLines } from "./taskChat";
 import { renderIntoLine } from "./taskInto";
 import {
   basisFacts,
@@ -457,6 +459,12 @@ export class CrewBrief {
     const record = this.options.tasks.get(taskId);
     if (record?.intent?.userWords && record.shape?.kind !== "review")
       sections.push([renderFiledAtLine(record.createdAt)]);
+    // The backlog chat sits beside the captain's words, which it adds to.
+    if (record && record.shape?.kind !== "review") {
+      const chatId = taskChatCardId(taskId);
+      const chat = taskChatLines(this.host.cards.messages(chatId));
+      if (chat.length) sections.push([renderTaskChatSection(chatId, chat)]);
+    }
     const policies = this.options.tasks.policiesOf(record);
     if (policies)
       sections.push([

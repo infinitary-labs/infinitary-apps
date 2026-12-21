@@ -228,6 +228,12 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     crewmateFiles: z.literal(true).optional(),
     seenUpdates: z.literal(true).optional(),
     cardDrafts: z.literal(true).optional(),
+    /**
+     * The first mate there opens a task's chat from its record (the
+     * `task-chat` contract change), so a record offers Chat
+     * (docs/card-threads.md, "Chat about a backlog task").
+     */
+    taskChat: z.literal(true).optional(),
     heardAt: z.number().int().nonnegative().nullable(),
     caughtUp: z.number().int().nonnegative(),
     /**

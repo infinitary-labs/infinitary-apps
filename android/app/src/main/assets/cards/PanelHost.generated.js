@@ -47238,6 +47238,107 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Task card`;
   }
+  function cardTaskChatCrewmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عندما تبدؤها، يقرأ فرد الطاقم هذه المحادثة قبل أن يبدأ العمل.`;
+      case "de":
+        return `Wenn du sie startest, liest ihr Crewmitglied diesen Chat, bevor es beginnt.`;
+      case "es":
+        return `Cuando la inicies, su tripulante lee esta conversación antes de empezar.`;
+      case "fr":
+        return `Quand vous la démarrez, son équipier lit cette discussion avant de commencer.`;
+      case "ja":
+        return `開始すると、担当の乗組員が作業の前にこのチャットを読みます。`;
+      case "ko":
+        return `시작하면 선원이 일을 시작하기 전에 이 채팅을 읽어요.`;
+      case "pl":
+        return `Gdy je uruchomisz, jego członek załogi przeczyta ten czat, zanim zacznie.`;
+      case "pt-BR":
+        return `Quando você a iniciar, o tripulante dela lê este chat antes de começar.`;
+      case "ru":
+        return `Когда вы её запустите, её член экипажа прочитает этот чат, прежде чем начать.`;
+      case "vi":
+        return `Khi bạn khởi chạy nó, thủy thủ của nó sẽ đọc cuộc trò chuyện này trước khi bắt đầu.`;
+      case "zh-Hans":
+        return `你开始它后，它的船员会先读这段聊天再动手。`;
+      case "zh-Hant":
+        return `你開始它後，它的船員會先讀這段聊天再動手。`;
+      case "en-XA":
+        return `[Ŵĥéñ ýöû šţáŕţ îţ, îţš çŕéŵɱáţé ŕéáðš ţĥîš çĥáţ ƀéƒöŕé îţ ƀéĝîñš. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮When you start it, its crewmate reads this chat before it begins.‬`;
+    }
+    return `When you start it, its crewmate reads this chat before it begins.`;
+  }
+  function cardTaskChatStays(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبقى ${key} في قائمة المهام المؤجلة بينما تناقشها هنا مع نائب القبطان. المحادثة لا تبدؤها أبدًا.`;
+      case "de":
+        return `${key} bleibt in deinem Backlog, während du sie hier mit deinem ersten Offizier besprichst. Der Chat startet sie nie.`;
+      case "es":
+        return `${key} sigue en tus pendientes mientras lo hablas aquí con tu primer oficial. Conversar nunca la inicia.`;
+      case "fr":
+        return `${key} reste dans votre réserve pendant que vous en parlez ici avec votre second. Discuter ne la démarre jamais.`;
+      case "ja":
+        return `ここで一等航海士と話し合っている間、${key} はバックログに残ります。チャットで開始されることはありません。`;
+      case "ko":
+        return `여기서 일등항해사와 이야기하는 동안 ${key}은 백로그에 그대로 있어요. 채팅으로는 시작되지 않아요.`;
+      case "pl":
+        return `${key} zostaje w twoim backlogu, gdy omawiasz je tutaj ze swoim pierwszym oficerem. Czat nigdy go nie uruchamia.`;
+      case "pt-BR":
+        return `${key} continua no seu backlog enquanto você conversa sobre ela aqui com seu imediato. Conversar nunca a inicia.`;
+      case "ru":
+        return `${key} остаётся в бэклоге, пока вы обсуждаете её здесь со старпомом. Чат никогда её не запускает.`;
+      case "vi":
+        return `${key} vẫn nằm trong kho chờ của bạn trong lúc bạn bàn với thuyền phó tại đây. Trò chuyện không bao giờ khởi chạy nó.`;
+      case "zh-Hans":
+        return `你在这里和大副讨论时，${key} 会留在待办列表中。聊天永远不会开始它。`;
+      case "zh-Hant":
+        return `你在這裡和大副討論時，${key} 會留在待辦清單中。聊天永遠不會開始它。`;
+      case "en-XA":
+        return `[${key} šţáýš îñ ýöûŕ ƀáçķļöĝ ŵĥîļé ýöû ţáļķ îţ öṽéŕ ŵîţĥ ýöûŕ ƒîŕšţ ɱáţé ĥéŕé. Çĥáţţîñĝ ñéṽéŕ šţáŕţš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ stays in your backlog while you talk it over with your first mate here. Chatting never starts it.‬`;
+    }
+    return `${key} stays in your backlog while you talk it over with your first mate here. Chatting never starts it.`;
+  }
+  function cardTaskChatTitle(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `محادثة حول ${title}`;
+      case "de":
+        return `Chat über ${title}`;
+      case "es":
+        return `Conversar sobre ${title}`;
+      case "fr":
+        return `Discuter de ${title}`;
+      case "ja":
+        return `${title} についてチャット`;
+      case "ko":
+        return `${title}에 대해 채팅`;
+      case "pl":
+        return `Czat o: ${title}`;
+      case "pt-BR":
+        return `Chat sobre ${title}`;
+      case "ru":
+        return `Чат о задаче «${title}»`;
+      case "vi":
+        return `Trò chuyện về ${title}`;
+      case "zh-Hans":
+        return `聊聊 ${title}`;
+      case "zh-Hant":
+        return `聊聊 ${title}`;
+      case "en-XA":
+        return `[Çĥáţ áƀöûţ ${title} ~~~~]`;
+      case "ar-XB":
+        return `‮Chat about ‬${title}`;
+    }
+    return `Chat about ${title}`;
+  }
   function cardThreadAddFiles() {
     switch (currentLanguage()) {
       case "ar":
@@ -118538,6 +118639,142 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Quick‬`;
     }
     return `Quick`;
+  }
+  function recordChatClosed(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت المحادثة حول ${key}: إنها مغلقة بالفعل.`;
+      case "de":
+        return `Chat über ${key} nicht möglich: Sie ist bereits geschlossen.`;
+      case "es":
+        return `No se puede conversar sobre ${key}: ya está cerrada.`;
+      case "fr":
+        return `Impossible de discuter de ${key} : elle est déjà close.`;
+      case "ja":
+        return `${key} についてチャットできません: すでに閉じています。`;
+      case "ko":
+        return `${key}에 대해 채팅할 수 없어요: 이미 닫혔어요.`;
+      case "pl":
+        return `Nie można czatować o ${key}: jest już zamknięte.`;
+      case "pt-BR":
+        return `Não é possível conversar sobre ${key}: ela já está fechada.`;
+      case "ru":
+        return `Нельзя открыть чат о ${key}: задача уже закрыта.`;
+      case "vi":
+        return `Không thể trò chuyện về ${key}: tác vụ đã đóng.`;
+      case "zh-Hans":
+        return `无法聊 ${key}：它已关闭。`;
+      case "zh-Hant":
+        return `無法聊 ${key}：它已關閉。`;
+      case "en-XA":
+        return `[Çáññöţ çĥáţ áƀöûţ ${key}: îţ îš áļŕéáðý çļöšéð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot chat about ‬${key}‮: it is already closed.‬`;
+    }
+    return `Cannot chat about ${key}: it is already closed.`;
+  }
+  function recordChatMissing(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت المحادثة حول ${key}: هذه المهمة ليست هنا.`;
+      case "de":
+        return `Chat über ${key} nicht möglich: Diese Aufgabe ist nicht hier.`;
+      case "es":
+        return `No se puede conversar sobre ${key}: esa tarea no está aquí.`;
+      case "fr":
+        return `Impossible de discuter de ${key} : cette tâche n’est pas ici.`;
+      case "ja":
+        return `${key} についてチャットできません: そのタスクはここにありません。`;
+      case "ko":
+        return `${key}에 대해 채팅할 수 없어요: 그 작업이 여기 없어요.`;
+      case "pl":
+        return `Nie można czatować o ${key}: tego zadania tu nie ma.`;
+      case "pt-BR":
+        return `Não é possível conversar sobre ${key}: essa tarefa não está aqui.`;
+      case "ru":
+        return `Нельзя открыть чат о ${key}: этой задачи здесь нет.`;
+      case "vi":
+        return `Không thể trò chuyện về ${key}: tác vụ đó không có ở đây.`;
+      case "zh-Hans":
+        return `无法聊 ${key}：这个任务不在这里。`;
+      case "zh-Hant":
+        return `無法聊 ${key}：這個任務不在這裡。`;
+      case "en-XA":
+        return `[Çáññöţ çĥáţ áƀöûţ ${key}: ţĥáţ ţášķ îš ñöţ ĥéŕé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot chat about ‬${key}‮: that task is not here.‬`;
+    }
+    return `Cannot chat about ${key}: that task is not here.`;
+  }
+  function recordChatNotWork(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت المحادثة حول ${key} هنا: ليست عملًا لفرد الطاقم.`;
+      case "de":
+        return `Chat über ${key} hier nicht möglich: Sie ist keine Arbeit für ein Crewmitglied.`;
+      case "es":
+        return `No se puede conversar sobre ${key} aquí: no es trabajo para un tripulante.`;
+      case "fr":
+        return `Impossible de discuter de ${key} ici : ce n’est pas un travail pour un équipier.`;
+      case "ja":
+        return `${key} についてここではチャットできません: 乗組員の作業ではありません。`;
+      case "ko":
+        return `여기서는 ${key}에 대해 채팅할 수 없어요: 선원이 할 일이 아니에요.`;
+      case "pl":
+        return `Nie można tu czatować o ${key}: to nie jest praca dla członka załogi.`;
+      case "pt-BR":
+        return `Não é possível conversar sobre ${key} aqui: não é trabalho para um tripulante.`;
+      case "ru":
+        return `Здесь нельзя открыть чат о ${key}: это не работа для члена экипажа.`;
+      case "vi":
+        return `Không thể trò chuyện về ${key} tại đây: đây không phải việc cho thủy thủ.`;
+      case "zh-Hans":
+        return `无法在这里聊 ${key}：它不是船员的工作。`;
+      case "zh-Hant":
+        return `無法在這裡聊 ${key}：它不是船員的工作。`;
+      case "en-XA":
+        return `[Çáññöţ çĥáţ áƀöûţ ${key} ĥéŕé: îţ îš ñöţ ŵöŕķ ƒöŕ á çŕéŵɱáţé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot chat about ‬${key}‮ here: it is not work for a crewmate.‬`;
+    }
+    return `Cannot chat about ${key} here: it is not work for a crewmate.`;
+  }
+  function recordChatStarted(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت المحادثة حول ${key} هنا: لقد بدأت، فيردّ فرد الطاقم على بطاقاته.`;
+      case "de":
+        return `Chat über ${key} hier nicht möglich: Sie wurde gestartet, also antwortet ihr Crewmitglied auf seinen eigenen Karten.`;
+      case "es":
+        return `No se puede conversar sobre ${key} aquí: ya se inició, así que su tripulante responde en sus propias tarjetas.`;
+      case "fr":
+        return `Impossible de discuter de ${key} ici : elle a démarré, donc son équipier répond sur ses propres cartes.`;
+      case "ja":
+        return `${key} についてここではチャットできません: 開始済みのため、担当の乗組員が自分のカードで答えます。`;
+      case "ko":
+        return `여기서는 ${key}에 대해 채팅할 수 없어요: 이미 시작했으니 선원이 자기 카드에서 답해요.`;
+      case "pl":
+        return `Nie można tu czatować o ${key}: zostało uruchomione, więc jego członek załogi odpowiada na własnych kartach.`;
+      case "pt-BR":
+        return `Não é possível conversar sobre ${key} aqui: ela já começou, então o tripulante dela responde nos próprios cartões.`;
+      case "ru":
+        return `Здесь нельзя открыть чат о ${key}: задача запущена, и её член экипажа отвечает на своих карточках.`;
+      case "vi":
+        return `Không thể trò chuyện về ${key} tại đây: tác vụ đã khởi chạy, nên thủy thủ của nó trả lời trên thẻ của chính nó.`;
+      case "zh-Hans":
+        return `无法在这里聊 ${key}：它已开始，它的船员会在自己的卡片上回答。`;
+      case "zh-Hant":
+        return `無法在這裡聊 ${key}：它已開始，它的船員會在自己的卡片上回答。`;
+      case "en-XA":
+        return `[Çáññöţ çĥáţ áƀöûţ ${key} ĥéŕé: îţ ĥáš šţáŕţéð, šö îţš çŕéŵɱáţé áñšŵéŕš öñ îţš öŵñ çáŕðš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot chat about ‬${key}‮ here: it has started, so its crewmate answers on its own cards.‬`;
+    }
+    return `Cannot chat about ${key} here: it has started, so its crewmate answers on its own cards.`;
   }
   function recordClosedBeforeStart() {
     switch (currentLanguage()) {
@@ -264262,6 +264499,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardStandingStripNote,
     cardStandingYes,
     cardTabStripLabel,
+    cardTaskChatCrewmate,
+    cardTaskChatStays,
+    cardTaskChatTitle,
     cardThreadAddFiles,
     cardThreadCard,
     cardThreadCardUpdated,
@@ -266254,6 +266494,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordCareCareful,
     recordCareDefault,
     recordCareQuick,
+    recordChatClosed,
+    recordChatMissing,
+    recordChatNotWork,
+    recordChatStarted,
     recordClosedBeforeStart,
     recordComparedComputers,
     recordContinue,
@@ -271378,6 +271622,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardStandingStripNote": [],
     "cardStandingYes": [],
     "cardTabStripLabel": [],
+    "cardTaskChatCrewmate": [],
+    "cardTaskChatStays": ["key"],
+    "cardTaskChatTitle": ["title"],
     "cardThreadAddFiles": [],
     "cardThreadCard": [],
     "cardThreadCardUpdated": [],
@@ -273370,6 +273617,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordCareCareful": [],
     "recordCareDefault": [],
     "recordCareQuick": [],
+    "recordChatClosed": ["key"],
+    "recordChatMissing": ["key"],
+    "recordChatNotWork": ["key"],
+    "recordChatStarted": ["key"],
     "recordClosedBeforeStart": [],
     "recordComparedComputers": [],
     "recordContinue": [],
@@ -287588,6 +287839,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       crewmateFiles: literal(true).optional(),
       seenUpdates: literal(true).optional(),
       cardDrafts: literal(true).optional(),
+      /**
+       * The first mate there opens a task's chat from its record (the
+       * `task-chat` contract change), so a record offers Chat
+       * (docs/card-threads.md, "Chat about a backlog task").
+       */
+      taskChat: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
       caughtUp: number().int().nonnegative(),
       /**

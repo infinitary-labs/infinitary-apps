@@ -75,6 +75,7 @@ import {
 import { crewBrowserSite } from "./requiredActionCard";
 import { ageText } from "./savedPlan";
 import { scheduleText } from "./scheduler";
+import { isTaskChatCard } from "./taskChat";
 import { choiceOrigin } from "./turnOrigins";
 
 /** The open messages the context block lists, newest first; open_work reads them all. */
@@ -725,6 +726,18 @@ export class FirstmateContext {
       aboutCard?.author === "host" && aboutCard.answeredBy === "firstmate"
         ? `; the app's own card${aboutCard.taskId ? `, task_id ${aboutCard.taskId}` : ""}, which you answer and cannot revise: any act it asks goes through your tools, and its buttons stay the captain's`
         : "";
+    // A backlog task's chat (docs/card-threads.md, "Chat about a backlog
+    // task"): the press that opened it asked for talk, never a start. Once
+    // the task starts, the chat is an ordinary host card.
+    const chatTask =
+      aboutCard?.taskId && isTaskChatCard(aboutCard)
+        ? this.options.tasks.get(aboutCard.taskId)
+        : undefined;
+    const taskChatGuide =
+      chatTask?.status === "open" && chatTask.startedAt == null
+        ? // i18n-exempt: the about line, served only to the first mate's model
+          `; the captain's chat about ${chatTask.key || chatTask.id} before it starts: answer here, leave it where it waits unless they ask to start it, and when their words change what it should do, revise its goal with ${seatTool("update_task")}; its crewmate reads this thread in its brief when it starts`
+        : "";
     // Only a line naming the captain's message answers it; the closing
     // words are a line that leaves it open (the captain's "Only a line that
     // says it answers it; a handoff stays open"). The line is the one the
@@ -772,7 +785,7 @@ export class FirstmateContext {
         ? ` as message ${asked}; answer it with an ${seatTool("emit_card")} reply on this id naming answers_message ${asked}, since your closing words alone leave it open${signOffGuide}${settleGuide}`
         : "";
     const aboutCardLine = aboutCard
-      ? `about: card ${aboutCard.id} (${cardPresentation(aboutCard)}) "${this.readerMark(aboutCard)(aboutCard.title)}" - the captain replied in its thread${answerGuide}${endedGuide}${requiredActionGuide}${hostAlertGuide}`
+      ? `about: card ${aboutCard.id} (${cardPresentation(aboutCard)}) "${this.readerMark(aboutCard)(aboutCard.title)}" - the captain replied in its thread${answerGuide}${endedGuide}${requiredActionGuide}${hostAlertGuide}${taskChatGuide}`
       : undefined;
     const maybeCard = aboutCardLine
       ? undefined

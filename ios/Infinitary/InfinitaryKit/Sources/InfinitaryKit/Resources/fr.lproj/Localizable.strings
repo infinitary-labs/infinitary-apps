@@ -1169,6 +1169,9 @@
 "cardStandingStripNote" = "Les écritures suivantes qu’elle couvre partent sans vous demander. Demandez à votre second de la retirer.";
 "cardStandingYes" = "Oui, et de façon permanente";
 "cardTabStripLabel" = "Carte de la tâche";
+"cardTaskChatCrewmate" = "Quand vous la démarrez, son équipier lit cette discussion avant de commencer.";
+"cardTaskChatStays" = "%1$@ reste dans votre réserve pendant que vous en parlez ici avec votre second. Discuter ne la démarre jamais.";
+"cardTaskChatTitle" = "Discuter de %1$@";
 "cardThreadAddFiles" = "Ajouter des fichiers à cette réponse";
 "cardThreadCard" = "carte";
 "cardThreadCardUpdated" = "mise à jour";
@@ -4281,6 +4284,10 @@
 "recordCareCareful" = "Minutieux";
 "recordCareDefault" = "Par défaut";
 "recordCareQuick" = "Rapide";
+"recordChatClosed" = "Impossible de discuter de %1$@ : elle est déjà close.";
+"recordChatMissing" = "Impossible de discuter de %1$@ : cette tâche n’est pas ici.";
+"recordChatNotWork" = "Impossible de discuter de %1$@ ici : ce n’est pas un travail pour un équipier.";
+"recordChatStarted" = "Impossible de discuter de %1$@ ici : elle a démarré, donc son équipier répond sur ses propres cartes.";
 "recordClosedBeforeStart" = "Vous avez fermé cette tâche avant son démarrage.";
 "recordComparedComputers" = "Ordinateurs comparés au démarrage";
 "recordContinue" = "Poursuivre";

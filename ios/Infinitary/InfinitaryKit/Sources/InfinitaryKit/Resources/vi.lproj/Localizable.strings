@@ -1169,6 +1169,9 @@
 "cardStandingStripNote" = "Những thao tác ghi sau này thuộc phạm vi đó sẽ chạy mà không cần hỏi bạn. Hãy bảo thuyền phó nếu bạn muốn rút lại.";
 "cardStandingYes" = "Có, và đặt làm chỉ dẫn cố định";
 "cardTabStripLabel" = "Thẻ tác vụ";
+"cardTaskChatCrewmate" = "Khi bạn khởi chạy nó, thủy thủ của nó sẽ đọc cuộc trò chuyện này trước khi bắt đầu.";
+"cardTaskChatStays" = "%1$@ vẫn nằm trong kho chờ của bạn trong lúc bạn bàn với thuyền phó tại đây. Trò chuyện không bao giờ khởi chạy nó.";
+"cardTaskChatTitle" = "Trò chuyện về %1$@";
 "cardThreadAddFiles" = "Thêm tệp vào phản hồi này";
 "cardThreadCard" = "thẻ";
 "cardThreadCardUpdated" = "đã cập nhật";
@@ -4281,6 +4284,10 @@
 "recordCareCareful" = "Cẩn thận";
 "recordCareDefault" = "Mặc định";
 "recordCareQuick" = "Nhanh";
+"recordChatClosed" = "Không thể trò chuyện về %1$@: tác vụ đã đóng.";
+"recordChatMissing" = "Không thể trò chuyện về %1$@: tác vụ đó không có ở đây.";
+"recordChatNotWork" = "Không thể trò chuyện về %1$@ tại đây: đây không phải việc cho thủy thủ.";
+"recordChatStarted" = "Không thể trò chuyện về %1$@ tại đây: tác vụ đã khởi chạy, nên thủy thủ của nó trả lời trên thẻ của chính nó.";
 "recordClosedBeforeStart" = "Bạn đã đóng tác vụ này trước khi nó bắt đầu.";
 "recordComparedComputers" = "Đã so sánh máy tính lúc bắt đầu";
 "recordContinue" = "Tiếp tục";

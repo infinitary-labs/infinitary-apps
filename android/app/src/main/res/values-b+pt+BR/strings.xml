@@ -1532,6 +1532,9 @@
     <string name="cardStandingStripNote">Escritas futuras que ela cobre seguem sem perguntar a você. Peça ao seu imediato para desfazer.</string>
     <string name="cardStandingYes">Sim, e tornar permanente</string>
     <string name="cardTabStripLabel">Cartão da tarefa</string>
+    <string name="cardTaskChatCrewmate">Quando você a iniciar, o tripulante dela lê este chat antes de começar.</string>
+    <string name="cardTaskChatStays">%1$s continua no seu backlog enquanto você conversa sobre ela aqui com seu imediato. Conversar nunca a inicia.</string>
+    <string name="cardTaskChatTitle">Chat sobre %1$s</string>
     <string name="cardThreadAddFiles">Adicionar arquivos a esta resposta</string>
     <string name="cardThreadCard">cartão</string>
     <string name="cardThreadCardUpdated">atualizado</string>
@@ -5184,6 +5187,10 @@
     <string name="recordCareCareful">Cuidadoso</string>
     <string name="recordCareDefault">Padrão</string>
     <string name="recordCareQuick">Rápido</string>
+    <string name="recordChatClosed">Não é possível conversar sobre %1$s: ela já está fechada.</string>
+    <string name="recordChatMissing">Não é possível conversar sobre %1$s: essa tarefa não está aqui.</string>
+    <string name="recordChatNotWork">Não é possível conversar sobre %1$s aqui: não é trabalho para um tripulante.</string>
+    <string name="recordChatStarted">Não é possível conversar sobre %1$s aqui: ela já começou, então o tripulante dela responde nos próprios cartões.</string>
     <string name="recordClosedBeforeStart">Você fechou esta tarefa antes de ela começar.</string>
     <string name="recordComparedComputers">Computadores comparados no início</string>
     <string name="recordContinue">Continuar</string>

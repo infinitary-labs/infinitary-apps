@@ -869,6 +869,7 @@ describe("ipc contract", () => {
       "inf:standby:other-home",
       "inf:standby:ready",
       "inf:task:abort",
+      "inf:task:chat",
       "inf:task:close-done",
       "inf:task:delete",
       "inf:task:interrupt",

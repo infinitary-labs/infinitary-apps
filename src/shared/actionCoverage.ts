@@ -348,6 +348,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "The captain's own pin in Tasks, on the task board or on the record; what the Tasks panel lists first, never an app setting",
   ],
+  "inf:task:chat": [
+    "window",
+    "The captain's own Chat on a task's record, which opens that task's chat card; the first mate answers in its thread, never an app setting",
+  ],
   "inf:task:tags": [
     "window",
     "The captain's own Edit tags on a task's record; the first mate sets a task's tags with update_task, never an app setting",

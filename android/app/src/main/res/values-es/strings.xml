@@ -1532,6 +1532,9 @@
     <string name="cardStandingStripNote">Las escrituras posteriores que cubra se envían sin preguntarte. Pide a tu primer oficial que lo retire.</string>
     <string name="cardStandingYes">Sí, y que sea permanente</string>
     <string name="cardTabStripLabel">Tarjeta de la tarea</string>
+    <string name="cardTaskChatCrewmate">Cuando la inicies, su tripulante lee esta conversación antes de empezar.</string>
+    <string name="cardTaskChatStays">%1$s sigue en tus pendientes mientras lo hablas aquí con tu primer oficial. Conversar nunca la inicia.</string>
+    <string name="cardTaskChatTitle">Conversar sobre %1$s</string>
     <string name="cardThreadAddFiles">Agregar archivos a esta respuesta</string>
     <string name="cardThreadCard">tarjeta</string>
     <string name="cardThreadCardUpdated">actualizada</string>
@@ -5184,6 +5187,10 @@
     <string name="recordCareCareful">Cuidadoso</string>
     <string name="recordCareDefault">Predeterminado</string>
     <string name="recordCareQuick">Rápido</string>
+    <string name="recordChatClosed">No se puede conversar sobre %1$s: ya está cerrada.</string>
+    <string name="recordChatMissing">No se puede conversar sobre %1$s: esa tarea no está aquí.</string>
+    <string name="recordChatNotWork">No se puede conversar sobre %1$s aquí: no es trabajo para un tripulante.</string>
+    <string name="recordChatStarted">No se puede conversar sobre %1$s aquí: ya se inició, así que su tripulante responde en sus propias tarjetas.</string>
     <string name="recordClosedBeforeStart">Cerraste esta tarea antes de que se iniciara.</string>
     <string name="recordComparedComputers">Computadoras comparadas al inicio</string>
     <string name="recordContinue">Continuar</string>

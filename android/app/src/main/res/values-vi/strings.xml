@@ -1388,6 +1388,9 @@
     <string name="cardStandingStripNote">Những thao tác ghi sau này thuộc phạm vi đó sẽ chạy mà không cần hỏi bạn. Hãy bảo thuyền phó nếu bạn muốn rút lại.</string>
     <string name="cardStandingYes">Có, và đặt làm chỉ dẫn cố định</string>
     <string name="cardTabStripLabel">Thẻ tác vụ</string>
+    <string name="cardTaskChatCrewmate">Khi bạn khởi chạy nó, thủy thủ của nó sẽ đọc cuộc trò chuyện này trước khi bắt đầu.</string>
+    <string name="cardTaskChatStays">%1$s vẫn nằm trong kho chờ của bạn trong lúc bạn bàn với thuyền phó tại đây. Trò chuyện không bao giờ khởi chạy nó.</string>
+    <string name="cardTaskChatTitle">Trò chuyện về %1$s</string>
     <string name="cardThreadAddFiles">Thêm tệp vào phản hồi này</string>
     <string name="cardThreadCard">thẻ</string>
     <string name="cardThreadCardUpdated">đã cập nhật</string>
@@ -4824,6 +4827,10 @@
     <string name="recordCareCareful">Cẩn thận</string>
     <string name="recordCareDefault">Mặc định</string>
     <string name="recordCareQuick">Nhanh</string>
+    <string name="recordChatClosed">Không thể trò chuyện về %1$s: tác vụ đã đóng.</string>
+    <string name="recordChatMissing">Không thể trò chuyện về %1$s: tác vụ đó không có ở đây.</string>
+    <string name="recordChatNotWork">Không thể trò chuyện về %1$s tại đây: đây không phải việc cho thủy thủ.</string>
+    <string name="recordChatStarted">Không thể trò chuyện về %1$s tại đây: tác vụ đã khởi chạy, nên thủy thủ của nó trả lời trên thẻ của chính nó.</string>
     <string name="recordClosedBeforeStart">Bạn đã đóng tác vụ này trước khi nó bắt đầu.</string>
     <string name="recordComparedComputers">Đã so sánh máy tính lúc bắt đầu</string>
     <string name="recordContinue">Tiếp tục</string>

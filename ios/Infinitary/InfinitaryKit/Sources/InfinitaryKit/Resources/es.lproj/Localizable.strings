@@ -1169,6 +1169,9 @@
 "cardStandingStripNote" = "Las escrituras posteriores que cubra se envían sin preguntarte. Pide a tu primer oficial que lo retire.";
 "cardStandingYes" = "Sí, y que sea permanente";
 "cardTabStripLabel" = "Tarjeta de la tarea";
+"cardTaskChatCrewmate" = "Cuando la inicies, su tripulante lee esta conversación antes de empezar.";
+"cardTaskChatStays" = "%1$@ sigue en tus pendientes mientras lo hablas aquí con tu primer oficial. Conversar nunca la inicia.";
+"cardTaskChatTitle" = "Conversar sobre %1$@";
 "cardThreadAddFiles" = "Agregar archivos a esta respuesta";
 "cardThreadCard" = "tarjeta";
 "cardThreadCardUpdated" = "actualizada";
@@ -4281,6 +4284,10 @@
 "recordCareCareful" = "Cuidadoso";
 "recordCareDefault" = "Predeterminado";
 "recordCareQuick" = "Rápido";
+"recordChatClosed" = "No se puede conversar sobre %1$@: ya está cerrada.";
+"recordChatMissing" = "No se puede conversar sobre %1$@: esa tarea no está aquí.";
+"recordChatNotWork" = "No se puede conversar sobre %1$@ aquí: no es trabajo para un tripulante.";
+"recordChatStarted" = "No se puede conversar sobre %1$@ aquí: ya se inició, así que su tripulante responde en sus propias tarjetas.";
 "recordClosedBeforeStart" = "Cerraste esta tarea antes de que se iniciara.";
 "recordComparedComputers" = "Computadoras comparadas al inicio";
 "recordContinue" = "Continuar";

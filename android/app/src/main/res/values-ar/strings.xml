@@ -1748,6 +1748,9 @@
     <string name="cardStandingStripNote">تُرسَل الكتابات اللاحقة التي يشملها دون سؤالك. اطلب من نائب القبطان التراجع عنه.</string>
     <string name="cardStandingYes">نعم، واجعلها دائمة</string>
     <string name="cardTabStripLabel">بطاقة المهمة</string>
+    <string name="cardTaskChatCrewmate">عندما تبدؤها، يقرأ فرد الطاقم هذه المحادثة قبل أن يبدأ العمل.</string>
+    <string name="cardTaskChatStays">تبقى %1$s في قائمة المهام المؤجلة بينما تناقشها هنا مع نائب القبطان. المحادثة لا تبدؤها أبدًا.</string>
+    <string name="cardTaskChatTitle">محادثة حول %1$s</string>
     <string name="cardThreadAddFiles">إضافة ملفات إلى هذا الرد</string>
     <string name="cardThreadCard">بطاقة</string>
     <string name="cardThreadCardUpdated">حُدّثت</string>
@@ -5724,6 +5727,10 @@
     <string name="recordCareCareful">متأنٍّ</string>
     <string name="recordCareDefault">افتراضي</string>
     <string name="recordCareQuick">سريع</string>
+    <string name="recordChatClosed">تعذّرت المحادثة حول %1$s: إنها مغلقة بالفعل.</string>
+    <string name="recordChatMissing">تعذّرت المحادثة حول %1$s: هذه المهمة ليست هنا.</string>
+    <string name="recordChatNotWork">تعذّرت المحادثة حول %1$s هنا: ليست عملًا لفرد الطاقم.</string>
+    <string name="recordChatStarted">تعذّرت المحادثة حول %1$s هنا: لقد بدأت، فيردّ فرد الطاقم على بطاقاته.</string>
     <string name="recordClosedBeforeStart">أغلقت هذه المهمة قبل أن تبدأ.</string>
     <string name="recordComparedComputers">الحواسيب التي قورنت عند البدء</string>
     <string name="recordContinue">متابعة</string>

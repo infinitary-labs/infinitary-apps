@@ -1532,6 +1532,9 @@
     <string name="cardStandingStripNote">Les écritures suivantes qu’elle couvre partent sans vous demander. Demandez à votre second de la retirer.</string>
     <string name="cardStandingYes">Oui, et de façon permanente</string>
     <string name="cardTabStripLabel">Carte de la tâche</string>
+    <string name="cardTaskChatCrewmate">Quand vous la démarrez, son équipier lit cette discussion avant de commencer.</string>
+    <string name="cardTaskChatStays">%1$s reste dans votre réserve pendant que vous en parlez ici avec votre second. Discuter ne la démarre jamais.</string>
+    <string name="cardTaskChatTitle">Discuter de %1$s</string>
     <string name="cardThreadAddFiles">Ajouter des fichiers à cette réponse</string>
     <string name="cardThreadCard">carte</string>
     <string name="cardThreadCardUpdated">mise à jour</string>
@@ -5184,6 +5187,10 @@
     <string name="recordCareCareful">Minutieux</string>
     <string name="recordCareDefault">Par défaut</string>
     <string name="recordCareQuick">Rapide</string>
+    <string name="recordChatClosed">Impossible de discuter de %1$s : elle est déjà close.</string>
+    <string name="recordChatMissing">Impossible de discuter de %1$s : cette tâche n’est pas ici.</string>
+    <string name="recordChatNotWork">Impossible de discuter de %1$s ici : ce n’est pas un travail pour un équipier.</string>
+    <string name="recordChatStarted">Impossible de discuter de %1$s ici : elle a démarré, donc son équipier répond sur ses propres cartes.</string>
     <string name="recordClosedBeforeStart">Vous avez fermé cette tâche avant son démarrage.</string>
     <string name="recordComparedComputers">Ordinateurs comparés au démarrage</string>
     <string name="recordContinue">Poursuivre</string>

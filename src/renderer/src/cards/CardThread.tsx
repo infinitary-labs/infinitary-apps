@@ -170,8 +170,8 @@ const TIME_STYLE = {
   userSelect: "none",
 } as const;
 
-/** Chat's speech bubble (Lucide's message-square). */
-const chatIcon = (
+/** Chat's speech bubble (Lucide's message-square), on a card and on a record's Chat. */
+export const chatIcon = (
   <svg
     width="14"
     height="14"

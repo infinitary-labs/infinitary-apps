@@ -216,7 +216,7 @@ export function firstmatePauseTitle(pause: SeatPauseClass, providerName: string)
 /** A card the host puts up, before the stack dates it. */
 type HostCard = Omit<Card, "createdAt">;
 /** What a host card's builder gives: every host card takes a reply, so none turns replies off. */
-type HostCardInput = Omit<Card, "author" | "priority" | "status" | "createdAt" | "replies">;
+export type HostCardInput = Omit<Card, "author" | "priority" | "status" | "createdAt" | "replies">;
 
 /**
  * The host's own card, the one builder every card here goes through: the

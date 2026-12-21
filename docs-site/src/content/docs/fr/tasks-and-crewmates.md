@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "defd451ae580806b"
+    "5fff688577ba57a4"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
@@ -52,6 +52,7 @@ Tâches, à droite de la fenêtre, classe vos tâches selon leur état :
 - **En attente** : elle démarre d’elle-même une fois terminé ce qu’elle attend, comme une autre tâche.
 - **Réserve** : elle attend que vous la démarriez.
   Appuyez sur **Démarrer** sur sa ligne quand vous voulez qu’elle commence.
+  Pour en parler d’abord, ouvrez-la et appuyez sur **Discuter** : votre second vous répond là, la tâche reste dans votre réserve, et son équipier lit la discussion quand elle démarre.
   Une tâche confiée à votre second, comme une étape qu’il fait lui-même après une fusion, attend aussi ici : son bouton **Démarrer** la remet à votre second plutôt qu’à un membre d’équipage. Une fois que votre second l’a, elle passe dans **En cours**, affiche *Avec votre second* et n’a plus de bouton **Démarrer**, et elle reste jusqu’à ce que votre second la ferme.
 - **Terminées · 7 j** : finies cette semaine.
 

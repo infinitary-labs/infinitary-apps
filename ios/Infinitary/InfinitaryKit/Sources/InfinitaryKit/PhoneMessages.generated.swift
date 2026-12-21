@@ -1246,6 +1246,9 @@ public enum PhoneMessages {
     public static func `cardStandingStripNote`() -> String { PhoneWords.format("cardStandingStripNote", []) }
     public static func `cardStandingYes`() -> String { PhoneWords.format("cardStandingYes", []) }
     public static func `cardTabStripLabel`() -> String { PhoneWords.format("cardTabStripLabel", []) }
+    public static func `cardTaskChatCrewmate`() -> String { PhoneWords.format("cardTaskChatCrewmate", []) }
+    public static func `cardTaskChatStays`(`key`: String) -> String { PhoneWords.format("cardTaskChatStays", [`key`]) }
+    public static func `cardTaskChatTitle`(`title`: String) -> String { PhoneWords.format("cardTaskChatTitle", [`title`]) }
     public static func `cardThreadAddFiles`() -> String { PhoneWords.format("cardThreadAddFiles", []) }
     public static func `cardThreadCard`() -> String { PhoneWords.format("cardThreadCard", []) }
     public static func `cardThreadCardUpdated`() -> String { PhoneWords.format("cardThreadCardUpdated", []) }
@@ -4466,6 +4469,10 @@ public enum PhoneMessages {
     public static func `recordCareCareful`() -> String { PhoneWords.format("recordCareCareful", []) }
     public static func `recordCareDefault`() -> String { PhoneWords.format("recordCareDefault", []) }
     public static func `recordCareQuick`() -> String { PhoneWords.format("recordCareQuick", []) }
+    public static func `recordChatClosed`(`key`: String) -> String { PhoneWords.format("recordChatClosed", [`key`]) }
+    public static func `recordChatMissing`(`key`: String) -> String { PhoneWords.format("recordChatMissing", [`key`]) }
+    public static func `recordChatNotWork`(`key`: String) -> String { PhoneWords.format("recordChatNotWork", [`key`]) }
+    public static func `recordChatStarted`(`key`: String) -> String { PhoneWords.format("recordChatStarted", [`key`]) }
     public static func `recordClosedBeforeStart`() -> String { PhoneWords.format("recordClosedBeforeStart", []) }
     public static func `recordComparedComputers`() -> String { PhoneWords.format("recordComparedComputers", []) }
     public static func `recordContinue`() -> String { PhoneWords.format("recordContinue", []) }
@@ -9761,6 +9768,9 @@ extension PhoneWords {
         "cardStandingStripNote": [],
         "cardStandingYes": [],
         "cardTabStripLabel": [],
+        "cardTaskChatCrewmate": [],
+        "cardTaskChatStays": ["key"],
+        "cardTaskChatTitle": ["title"],
         "cardThreadAddFiles": [],
         "cardThreadCard": [],
         "cardThreadCardUpdated": [],
@@ -12981,6 +12991,10 @@ extension PhoneWords {
         "recordCareCareful": [],
         "recordCareDefault": [],
         "recordCareQuick": [],
+        "recordChatClosed": ["key"],
+        "recordChatMissing": ["key"],
+        "recordChatNotWork": ["key"],
+        "recordChatStarted": ["key"],
         "recordClosedBeforeStart": [],
         "recordComparedComputers": [],
         "recordContinue": [],

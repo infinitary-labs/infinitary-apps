@@ -1169,6 +1169,9 @@
 "cardStandingStripNote" = "이후 여기에 해당하는 쓰기는 묻지 않고 보내요. 되돌리려면 일등항해사에게 말하세요.";
 "cardStandingYes" = "예, 앞으로도 허용";
 "cardTabStripLabel" = "작업 카드";
+"cardTaskChatCrewmate" = "시작하면 선원이 일을 시작하기 전에 이 채팅을 읽어요.";
+"cardTaskChatStays" = "여기서 일등항해사와 이야기하는 동안 %1$@은 백로그에 그대로 있어요. 채팅으로는 시작되지 않아요.";
+"cardTaskChatTitle" = "%1$@에 대해 채팅";
 "cardThreadAddFiles" = "이 답장에 파일 추가";
 "cardThreadCard" = "카드";
 "cardThreadCardUpdated" = "업데이트됨";
@@ -4281,6 +4284,10 @@
 "recordCareCareful" = "신중하게";
 "recordCareDefault" = "기본";
 "recordCareQuick" = "빠르게";
+"recordChatClosed" = "%1$@에 대해 채팅할 수 없어요: 이미 닫혔어요.";
+"recordChatMissing" = "%1$@에 대해 채팅할 수 없어요: 그 작업이 여기 없어요.";
+"recordChatNotWork" = "여기서는 %1$@에 대해 채팅할 수 없어요: 선원이 할 일이 아니에요.";
+"recordChatStarted" = "여기서는 %1$@에 대해 채팅할 수 없어요: 이미 시작했으니 선원이 자기 카드에서 답해요.";
 "recordClosedBeforeStart" = "시작하기 전에 이 작업을 닫았어요.";
 "recordComparedComputers" = "시작할 때 비교한 컴퓨터";
 "recordContinue" = "이어서 하기";

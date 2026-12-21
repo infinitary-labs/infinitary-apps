@@ -996,14 +996,22 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     const entry = shellRef.current?.querySelector<HTMLElement>('[data-stage-entry="shown"]');
     if (!entry || entry.inert) return;
     focusedVisit.current = cardFocusRequest;
-    const since = useShellStore.getState().cardFocusPresses;
+    const { cardFocusPresses: since, cardFocusField } = useShellStore.getState();
+    const toField = cardFocusField === cardId;
     oncePressesHeard(() => {
       if (useShellStore.getState().cardFocusRequest !== cardFocusRequest) return;
       if (!entry.isConnected || entry.inert || entry.dataset.stageEntry !== "shown") return;
-      if (pressesSoFar() === since)
-        takeFocusFromFrame(entry, (card) => focusWithRing(card, { preventScroll: true }));
+      if (pressesSoFar() !== since) return;
+      // A record's Chat asks for the reply field, so the captain types at once.
+      const field = toField
+        ? entry.querySelector<HTMLTextAreaElement>(
+            `[data-card-reply="${CSS.escape(cardId)}"] textarea`,
+          )
+        : null;
+      if (field) takeFocusFromFrame(field, (target) => target.focus({ preventScroll: true }));
+      else takeFocusFromFrame(entry, (card) => focusWithRing(card, { preventScroll: true }));
     });
-    useShellStore.setState({ cardFocusTarget: null });
+    useShellStore.setState({ cardFocusTarget: null, cardFocusField: null });
   }, [cardFocusTarget, cardFocusRequest, stage.revealed, cardId]);
 
   const viewing = viewer !== null && viewer.cardId === cardId ? viewer : null;

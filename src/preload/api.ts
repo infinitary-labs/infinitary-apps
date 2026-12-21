@@ -201,6 +201,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             ? invoke("inf:task:run", taskId, op, review)
             : invoke("inf:task:run", taskId, op),
       closeDone: (taskId) => invoke("inf:task:close-done", taskId),
+      chat: (taskId) => invoke("inf:task:chat", taskId),
       pin: (taskId, pinned, from) =>
         from
           ? invoke("inf:task:pin", taskId, pinned, from)

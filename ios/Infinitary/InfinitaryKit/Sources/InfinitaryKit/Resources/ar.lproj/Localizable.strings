@@ -1169,6 +1169,9 @@
 "cardStandingStripNote" = "تُرسَل الكتابات اللاحقة التي يشملها دون سؤالك. اطلب من نائب القبطان التراجع عنه.";
 "cardStandingYes" = "نعم، واجعلها دائمة";
 "cardTabStripLabel" = "بطاقة المهمة";
+"cardTaskChatCrewmate" = "عندما تبدؤها، يقرأ فرد الطاقم هذه المحادثة قبل أن يبدأ العمل.";
+"cardTaskChatStays" = "تبقى %1$@ في قائمة المهام المؤجلة بينما تناقشها هنا مع نائب القبطان. المحادثة لا تبدؤها أبدًا.";
+"cardTaskChatTitle" = "محادثة حول %1$@";
 "cardThreadAddFiles" = "إضافة ملفات إلى هذا الرد";
 "cardThreadCard" = "بطاقة";
 "cardThreadCardUpdated" = "حُدّثت";
@@ -4281,6 +4284,10 @@
 "recordCareCareful" = "متأنٍّ";
 "recordCareDefault" = "افتراضي";
 "recordCareQuick" = "سريع";
+"recordChatClosed" = "تعذّرت المحادثة حول %1$@: إنها مغلقة بالفعل.";
+"recordChatMissing" = "تعذّرت المحادثة حول %1$@: هذه المهمة ليست هنا.";
+"recordChatNotWork" = "تعذّرت المحادثة حول %1$@ هنا: ليست عملًا لفرد الطاقم.";
+"recordChatStarted" = "تعذّرت المحادثة حول %1$@ هنا: لقد بدأت، فيردّ فرد الطاقم على بطاقاته.";
 "recordClosedBeforeStart" = "أغلقت هذه المهمة قبل أن تبدأ.";
 "recordComparedComputers" = "الحواسيب التي قورنت عند البدء";
 "recordContinue" = "متابعة";

@@ -1,6 +1,7 @@
 import { DECLINE_LABEL } from "@shared/cardLeave";
 import { inLanguage } from "@shared/i18n/current";
 import type { RecordBar } from "@shared/recordBar";
+import { recordOffersChat } from "@shared/recordChat";
 import { CLOSE_DONE_LABEL, recordOffersCloseDone } from "@shared/recordCloseDone";
 import { DROP_TASK_LABEL, HIDE_RECORD_LABEL } from "@shared/recordDrop";
 import { recordStartOf } from "@shared/recordStart";
@@ -143,7 +144,12 @@ const emptyEffects: DropEffects = { parts: [], waiting: [], underway: [] };
 
 function bar(
   state: RecordBar | null,
-  extra: { effects?: DropEffects | null; closeDone?: boolean; notice?: string } = {},
+  extra: {
+    effects?: DropEffects | null;
+    closeDone?: boolean;
+    chat?: boolean;
+    notice?: string;
+  } = {},
 ): Node {
   const html = renderToStaticMarkup(
     <RecordPaneFooter
@@ -160,6 +166,14 @@ function bar(
             closeDone: {
               offered: extra.closeDone,
               close: () => Promise.resolve({ ok: true, text: "Closed." }),
+            },
+          }
+        : {})}
+      {...(extra.chat !== undefined
+        ? {
+            chat: {
+              offered: extra.chat,
+              open: () => Promise.resolve({ ok: true as const, cardId: "card-task-chat-task-84" }),
             },
           }
         : {})}
@@ -343,6 +357,52 @@ describe("task record action bar", () => {
     expect(recordOffersCloseDone(view({ answerNoteId: "card-answer" }))).toBe(false);
     expect(recordOffersCloseDone(view({ kind: "decision" }))).toBe(false);
     expect(recordOffersCloseDone(view({ status: "done", activity: null }))).toBe(false);
+  });
+
+  // Issue #1298: "give the backlog task's window the same button" other
+  // cards have - Chat at the right edge, after the default, as on a card.
+  it("puts Chat at the right edge after the next step, only when it is offered", () => {
+    expect(buttons(bar(open({}), { chat: true }))).toEqual([DROP_TASK_LABEL, "Start", "Chat"]);
+    const row = marked(bar(open({}), { chat: true }), "data-record-footer")?.children?.[0];
+    const order = (row?.children ?? []).map((child) => child.attribs?.["data-record-slot"] ?? "");
+    expect(order).toEqual(["end", "", "next", "chat"]);
+    // A blocked task can still be talked over while its Start waits.
+    expect(buttons(bar(open({ blocked: true }), { chat: true }))).toEqual([
+      DROP_TASK_LABEL,
+      "Start",
+      "Chat",
+    ]);
+    expect(buttons(bar(open({}), { chat: false }))).toEqual([DROP_TASK_LABEL, "Start"]);
+  });
+
+  it("offers Chat on work that has not started, never once it starts, runs or closes", () => {
+    const view = (patch: Partial<TaskView>) =>
+      ({
+        kind: "work",
+        status: "open",
+        activity: null,
+        startPolicy: "on-request",
+        flags: { blocked: false, held: false, needsYou: false, ready: false },
+        waitingCardId: null,
+        children: { total: 0, closed: 0 },
+        blockedBy: [],
+        startedAt: null,
+        ...patch,
+      }) as TaskView;
+    expect(recordOffersChat(view({}))).toBe(true);
+    expect(recordOffersChat(view({ startPolicy: "when-ready" }))).toBe(true);
+    expect(recordOffersChat(view({ blockedBy: ["FI3-6"] }))).toBe(true);
+    expect(recordOffersChat(view({ startAttempt: { phase: "preparing", since: 1 } }))).toBe(false);
+    expect(recordOffersChat(view({ status: "active", activity: "idle", startedAt: 1 }))).toBe(
+      false,
+    );
+    // Started work back in the backlog has its crewmate's own cards.
+    expect(
+      recordOffersChat(view({ status: "active", activity: "idle", startedAt: 1, backlogSince: 2 })),
+    ).toBe(false);
+    expect(recordOffersChat(view({ status: "done" }))).toBe(false);
+    expect(recordOffersChat(view({ status: "dropped" }))).toBe(false);
+    expect(recordOffersChat(view({ kind: "decision" }))).toBe(false);
   });
 
   it("draws no bar on an open row with no button", () => {

@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "defd451ae580806b"
+    "5fff688577ba57a4"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
@@ -52,6 +52,7 @@ Tareas, a la derecha de la ventana, enumera tus tareas según en qué punto est�
 - **En cola**: empieza sola cuando termina aquello que espera, como otra tarea.
 - **Pendientes**: espera a que la inicies.
   Presiona **Iniciar** en su fila cuando quieras que empiece.
+  Para hablarla antes, ábrela y presiona **Conversar**: tu primer oficial responde ahí, la tarea sigue en tus pendientes y su tripulante lee la conversación cuando empieza.
   Una tarea asignada a tu primer oficial, como un paso que hace por sí mismo después de una fusión, también espera aquí: su **Iniciar** se la entrega a tu primer oficial en lugar de a un tripulante. Cuando tu primer oficial la tiene, pasa a **Trabajando**, dice *Con tu primer oficial* y ya no tiene **Iniciar**, y sigue ahí hasta que tu primer oficial la cierra.
 - **Terminadas · 7 d**: terminadas esta semana.
 

@@ -7,6 +7,7 @@ import {
   RECORD_NEXT_LABELS,
   type RecordBar,
 } from "@shared/recordBar";
+import type { RecordChatResult } from "@shared/recordChat";
 import { CLOSE_DONE_LABEL, closeDoneConfirm } from "@shared/recordCloseDone";
 import { dropQuestionOf, dropRefusalOf } from "@shared/recordDrop";
 import type { TaskStatusReading } from "@shared/taskPresentation";
@@ -20,6 +21,7 @@ import { CardCorner } from "../design/cards/CardSize";
 import { useCutWords } from "../design/core/overflowTitle";
 import { TaskStatusMark } from "../design/core/TaskStatusMark";
 import { retryFailedReads } from "../plugins/reads/resync";
+import { chatIcon } from "./CardThread";
 import { ModelSwitchLine, type RecordModelSwitch } from "./RecordModelSwitch";
 import type { RecordPillTone } from "./recordFooter";
 import { KeyedText } from "./TaskKey";
@@ -245,6 +247,12 @@ export type RecordCloseDone = {
   close: () => Promise<{ ok: boolean; text: string }>;
 };
 
+/** The record's Chat: whether it is offered, and the press, which opens the task's chat card. */
+export type RecordChat = {
+  offered: boolean;
+  open: () => Promise<RecordChatResult>;
+};
+
 /**
  * A started task's Move to a computer on its record (docs/helper.md,
  * "Moving a started task"): whether it may move now, the move that stands,
@@ -284,6 +292,12 @@ export type RecordMove = {
  * takes the end slot and focus, the confirm sentence says what the close
  * does to the work, and a primary Close as done takes the next slot. The
  * record stays, and reads Done once the close is accepted.
+ *
+ * Chat (docs/card-threads.md, "Chat about a backlog task") sits at the
+ * right edge after the next slot on work that has not started, as it sits
+ * after a card's default: the quiet button that opens the task's chat card
+ * with the caret in its field. It starts nothing; a refusal is the same
+ * inline error.
  */
 export function RecordPaneFooter({
   bar,
@@ -296,6 +310,7 @@ export function RecordPaneFooter({
   onShowCard,
   move,
   closeDone,
+  chat,
   modelSwitch,
 }: {
   bar: RecordBar | null;
@@ -311,6 +326,7 @@ export function RecordPaneFooter({
   onShowCard: () => void;
   move?: RecordMove;
   closeDone?: RecordCloseDone;
+  chat?: RecordChat;
   /** A switch to another model that waits for the turn to end, or runs. */
   modelSwitch?: RecordModelSwitch;
 }) {
@@ -327,6 +343,7 @@ export function RecordPaneFooter({
   const moveKeys = useCommandKeys("task.move-computer");
   const doneKeys = useCommandKeys("cards.done");
   const closeDoneKeys = useCommandKeys("task.close-done");
+  const [chatting, setChatting] = useState(false);
   const reviewKey = effects ? JSON.stringify(effects) : "";
 
   // A new reading of the record settles whatever was in flight.
@@ -354,7 +371,8 @@ export function RecordPaneFooter({
   }, [move?.movable, move?.computerMove?.state, taskKey]);
 
   const offersDone = closeDone?.offered === true;
-  if (!bar || (!bar.end && !bar.next && !offersDone)) return null;
+  const offersChat = chat?.offered === true;
+  if (!bar || (!bar.end && !bar.next && !offersDone && !offersChat)) return null;
   const end = bar.end;
 
   const run = (op: TaskLifecycleOp, review?: DropTaskReview) => {
@@ -402,6 +420,22 @@ export function RecordPaneFooter({
       .catch((caught: unknown) => {
         setClosingDone(false);
         setConfirming(null);
+        setError(caught instanceof Error ? caught.message : String(caught));
+      });
+  };
+
+  const openChat = () => {
+    if (!chat) return;
+    setChatting(true);
+    setError(null);
+    chat
+      .open()
+      .then((opened) => {
+        setChatting(false);
+        if (!opened.ok) setError(opened.text);
+      })
+      .catch((caught: unknown) => {
+        setChatting(false);
         setError(caught instanceof Error ? caught.message : String(caught));
       });
   };
@@ -457,6 +491,7 @@ export function RecordPaneFooter({
   let endButton: React.ReactNode = null;
   let nextButton: React.ReactNode = null;
   let doneButton: React.ReactNode = null;
+  let chatButton: React.ReactNode = null;
   let between: React.ReactNode = confirmLine;
   if (askingDone) {
     // Its own key: the end slot's Drop task must not be reused, or autoFocus never runs.
@@ -637,6 +672,18 @@ export function RecordPaneFooter({
           {CLOSE_DONE_LABEL}
         </Button>
       );
+    if (offersChat)
+      chatButton = (
+        <Button
+          variant="ghost"
+          data-record-chat=""
+          icon={chatIcon}
+          disabled={chatting}
+          onClick={openChat}
+        >
+          {m.cardChat()}
+        </Button>
+      );
     if (bar.next === "show-card") {
       nextButton = (
         <Button variant="primary" onClick={onShowCard}>
@@ -731,6 +778,11 @@ export function RecordPaneFooter({
         <div data-record-slot="next" style={{ display: "flex", flexShrink: 0 }}>
           {nextButton}
         </div>
+        {chatButton && (
+          <div data-record-slot="chat" style={{ display: "flex", flexShrink: 0 }}>
+            {chatButton}
+          </div>
+        )}
       </div>
       {error && (
         <p role="alert" style={{ margin: 0, color: "var(--danger)", fontSize: "var(--text-sm)" }}>

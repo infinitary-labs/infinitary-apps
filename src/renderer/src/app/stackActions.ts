@@ -89,6 +89,8 @@ export type StackSlice = {
   cardFocusTarget: string | null;
   /** The captain's presses counted when the pointing began: one begun since keeps focus where it is. */
   cardFocusPresses: number;
+  /** The card whose reply field takes that focus instead of the card, as a record's Chat asks. */
+  cardFocusField: string | null;
   /**
    * The browser a request card's open-browser click handed the captain
    * (docs/task-browser.md, "Asking for help"), with the presses counted when
@@ -247,9 +249,9 @@ export type StackSlice = {
    * Brings a stacked card to the front; false when it is not on the stack.
    * It takes focus once it appears unless the captain began a press since
    * `since`, his presses counted when the pointing began (app/presses.ts):
-   * by default, now.
+   * by default, now. With `field`, its reply field takes that focus.
    */
-  focusCard: (cardId: string, since?: number) => boolean;
+  focusCard: (cardId: string, since?: number, field?: boolean) => boolean;
   /**
    * Applies a cards list: the owner's (the default), whose evidence settles
    * the window's seen intents, or the window's own drawn list again.
@@ -528,6 +530,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     cardFocusRequest: 0,
     cardFocusTarget: null,
     cardFocusPresses: 0,
+    cardFocusField: null,
     browserPageFocus: null,
     unreadCardIds: [],
     heldBackCardIds: [],
@@ -564,6 +567,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
           cardFocusRequest: now.cardFocusRequest + 1,
           cardFocusTarget: entry.id,
           cardFocusPresses: pressesSoFar(),
+          cardFocusField: null,
           columnFocus: { view, seq: now.columnFocus.seq + 1 },
         }));
         return true;
@@ -638,6 +642,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
           cardFocusRequest: s.cardFocusRequest + 1,
           cardFocusTarget: stackOf(s)[cardIndex]?.id ?? null,
           cardFocusPresses: pressesSoFar(),
+          cardFocusField: null,
         };
       }),
     goingAsideCardIds: [],
@@ -859,11 +864,11 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       forgetReadingPlace(pastReadingPlaceId(cardId));
       set((s) => closeHeld(s, (record) => "pastCardId" in record && record.pastCardId === cardId));
     },
-    focusCard: (cardId, since = pressesSoFar()) => {
+    focusCard: (cardId, since = pressesSoFar(), field = false) => {
       const minimized = get().cards.find((card) => card.id === cardId)?.minimized;
       if (minimized) {
         if (changesOff(get().thisMac)) return false;
-        restoreCard(get, set, cardId, () => get().focusCard(cardId, since));
+        restoreCard(get, set, cardId, () => get().focusCard(cardId, since, field));
         return true;
       }
       // Pointing at a card the focus holds back lets it through while that
@@ -883,6 +888,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         cardFocusRequest: s.cardFocusRequest + 1,
         cardFocusTarget: cardId,
         cardFocusPresses: since,
+        cardFocusField: field ? cardId : null,
         heldBackCardIds,
         ...(heldBackCardIds.length < s.heldBackCardIds.length
           ? { letThroughCardIds: [...letThrough, cardId], letThroughFocus: heldProjectFocus() }

@@ -4,6 +4,7 @@ import { isSafeCardHref } from "@shared/linkify";
 import type { FrameTheme } from "@shared/plugins/frameDocument";
 import { partsDoTheWork, partsSentenceSpeaks } from "@shared/recordAttention";
 import { recordBarOf } from "@shared/recordBar";
+import { recordOffersChat } from "@shared/recordChat";
 import { recordOffersCloseDone } from "@shared/recordCloseDone";
 import { recordProofDemo, recordProofPictures } from "@shared/recordProof";
 import { recordStartOf } from "@shared/recordStart";
@@ -14,6 +15,8 @@ import { presentTask } from "@shared/taskWaiting";
 import { taskWaitStatus } from "@shared/taskWaits";
 import { RIGOR_LABELS } from "@shared/vocabulary";
 import { type ComponentProps, type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { readCardsAgain } from "../app/cardsReadAgain";
+import { pressesSoFar } from "../app/presses";
 import { focusPanelCard } from "../app/shellCommands";
 import type { RecordView } from "../app/stack";
 import { useShellStore } from "../app/store";
@@ -51,6 +54,7 @@ import { TaskTabStrip } from "./TaskTabStrip";
 import { TaskTimelineView } from "./TaskTimelineView";
 import { taskKeyGesture, useTaskLinks } from "./taskLinks";
 import { taskTabFactsOf } from "./taskTabs";
+import { useTaskChatHome } from "./useAnnotationHome";
 
 /** The wire-less kind the built-in manifest dresses the record with. */
 export const RECORD_CARD_KIND = "task-record";
@@ -303,6 +307,21 @@ export function RecordCard({
     if (listed.state === "open") useShellStore.getState().focusCard(cardId);
     else await window.infinitary.cards.showPast(cardId).catch(() => {});
   };
+  // Chat opens the task's chat card and puts the caret in its field. The
+  // card can reach the stack after the answer, so one read of the cards
+  // brings it in; presses begun meanwhile keep focus where they put it.
+  const openChat = async () => {
+    const since = pressesSoFar();
+    const opened = await window.infinitary.task.chat(taskId);
+    if (!opened.ok) return opened;
+    const shell = useShellStore.getState;
+    if (!shell().focusCard(opened.cardId, since, true)) {
+      await readCardsAgain(shell);
+      shell().focusCard(opened.cardId, since, true);
+    }
+    return opened;
+  };
+  const takesChat = useTaskChatHome();
   const [optimisticStart, setOptimisticStart] = useState(false);
   const runOp = async (op: TaskLifecycleOp, review?: DropTaskReview) => {
     if (op === "start-task") setOptimisticStart(true);
@@ -467,6 +486,7 @@ export function RecordCard({
               offered: recordOffersCloseDone(shown),
               close: () => window.infinitary.task.closeDone(taskId),
             }}
+            chat={{ offered: takesChat && recordOffersChat(shown), open: openChat }}
             {...(shown.modelSwitch
               ? {
                   modelSwitch: {

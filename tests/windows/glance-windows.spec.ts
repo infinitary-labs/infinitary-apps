@@ -251,9 +251,10 @@ test("on Windows the glance is off until General's switch turns it on, then sits
         join(scratchDir("glance-under-"), "under.log"),
         "Stand-in window under the glance",
         {
-          left: glance.left,
+          // Wide enough to take the press beside the glance too: a press on another window would raise it over this one.
+          left: glance.left - px(240),
           top: glance.top + px(BAR_HEIGHT + 20),
-          width: px(GLANCE_WIDTH),
+          width: px(GLANCE_WIDTH + 240),
           height: px(160),
           // An ordinary window: a topmost one started after the glance sits above it, not beneath.
           topmost: false,
@@ -276,8 +277,11 @@ test("on Windows the glance is off until General's switch turns it on, then sits
       await expect
         .poll(() => windowAt(middle, glance.top + px(BAR_HEIGHT + 80)).hwnd, { timeout: 10_000 })
         .not.toBe(glance.hwnd);
-      clickAt(middle, glance.top + px(BAR_HEIGHT + 80));
+      // The press beside it has reached the program before the next one is counted.
       await expect.poll(clicks, { timeout: 15_000 }).toBeGreaterThan(whileOpen);
+      const closed = clicks();
+      clickAt(middle, glance.top + px(BAR_HEIGHT + 80));
+      await expect.poll(clicks, { timeout: 15_000 }).toBeGreaterThan(closed);
       under.end();
       game = undefined;
     });

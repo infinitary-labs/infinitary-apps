@@ -1680,6 +1680,8 @@
     <string name="commandSizeLarger">全部放大</string>
     <string name="commandSizeReset">回到一般大小</string>
     <string name="commandSizeSmaller">全部縮小</string>
+    <string name="commandTaskChat">聊聊這個任務</string>
+    <string name="commandTaskChatWords">聊天, 討論, 交談, 回覆, 待辦, 記錄, 任務</string>
     <string name="commandTaskCloseDone">將任務以完成關閉</string>
     <string name="commandTaskCloseDoneWords">完成, 結束, 已完成, 做完, 關閉, 紀錄, 任務</string>
     <string name="commandTaskEditTags">編輯任務的標籤</string>
@@ -4829,6 +4831,7 @@
     <string name="recordCareQuick">快速</string>
     <string name="recordChatClosed">無法聊 %1$s：它已關閉。</string>
     <string name="recordChatMissing">無法聊 %1$s：這個任務不在這裡。</string>
+    <string name="recordChatNotBacklog">無法在這裡聊 %1$s：它不在待辦清單中等你開始。</string>
     <string name="recordChatNotWork">無法在這裡聊 %1$s：它不是船員的工作。</string>
     <string name="recordChatStarted">無法在這裡聊 %1$s：它已開始，它的船員會在自己的卡片上回答。</string>
     <string name="recordClosedBeforeStart">你在這項任務開始前關閉了它。</string>
@@ -5067,6 +5070,7 @@
     <string name="refuseSettingsIsOpen">設定已開啟</string>
     <string name="refuseSettingsIsRecordingAKey">設定正在記錄按鍵</string>
     <string name="refuseSettingsIsWaitingForADictationKey">設定正在等待聽寫按鍵</string>
+    <string name="refuseShowABacklogTasksRecordFirst">請先顯示一項待辦清單中任務的紀錄</string>
     <string name="refuseShowABrowserPageYouControlFirst">請先顯示你正在控制的瀏覽器頁面</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">請先顯示可以控制的瀏覽器</string>
     <string name="refuseShowACardBesideABrowserPageFirst">請先在瀏覽器頁面旁顯示一張卡片</string>

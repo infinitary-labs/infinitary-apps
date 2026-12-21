@@ -1830,6 +1830,8 @@
     <string name="commandSizeLarger">Aumentar tudo</string>
     <string name="commandSizeReset">Voltar ao tamanho normal</string>
     <string name="commandSizeSmaller">Diminuir tudo</string>
+    <string name="commandTaskChat">Conversar sobre a tarefa</string>
+    <string name="commandTaskChatWords">chat, conversar, discutir, responder, backlog, registro, tarefa</string>
     <string name="commandTaskCloseDone">Encerrar a tarefa como concluída</string>
     <string name="commandTaskCloseDoneWords">concluído, concluir, terminar, terminado, completo, encerrar, fechar, registro, tarefa</string>
     <string name="commandTaskEditTags">Editar as etiquetas da tarefa</string>
@@ -5189,6 +5191,7 @@
     <string name="recordCareQuick">Rápido</string>
     <string name="recordChatClosed">Não é possível conversar sobre %1$s: ela já está fechada.</string>
     <string name="recordChatMissing">Não é possível conversar sobre %1$s: essa tarefa não está aqui.</string>
+    <string name="recordChatNotBacklog">Não é possível conversar sobre %1$s aqui: ela não está esperando no seu backlog para você iniciar.</string>
     <string name="recordChatNotWork">Não é possível conversar sobre %1$s aqui: não é trabalho para um tripulante.</string>
     <string name="recordChatStarted">Não é possível conversar sobre %1$s aqui: ela já começou, então o tripulante dela responde nos próprios cartões.</string>
     <string name="recordClosedBeforeStart">Você fechou esta tarefa antes de ela começar.</string>
@@ -5457,6 +5460,7 @@
     <string name="refuseSettingsIsOpen">Ajustes está aberto</string>
     <string name="refuseSettingsIsRecordingAKey">Ajustes está gravando uma tecla</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Ajustes está aguardando uma tecla de ditado</string>
+    <string name="refuseShowABacklogTasksRecordFirst">Mostre primeiro o registro de uma tarefa do seu backlog</string>
     <string name="refuseShowABrowserPageYouControlFirst">Mostre primeiro uma página do navegador que você controla</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">Mostre primeiro um navegador com controle disponível</string>
     <string name="refuseShowACardBesideABrowserPageFirst">Mostre primeiro um cartão ao lado de uma página do navegador</string>

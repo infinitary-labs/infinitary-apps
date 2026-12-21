@@ -237,6 +237,8 @@
   "commandSizeLarger": "모두 크게",
   "commandSizeReset": "원래 크기로",
   "commandSizeSmaller": "모두 작게",
+  "commandTaskChat": "작업에 대해 채팅하기",
+  "commandTaskChatWords": "채팅, 대화, 논의, 답장, 백로그, 기록, 작업",
   "commandTaskCloseDone": "작업을 완료로 닫기",
   "commandTaskCloseDoneWords": "완료, 마치기, 끝남, 종료, 닫기, 기록, 작업",
   "commandTaskEditTags": "작업의 태그 편집",

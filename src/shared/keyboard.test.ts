@@ -104,6 +104,7 @@ describe("the command catalog", () => {
       "task.move-computer",
       "task.switch-model", // INF-11647's plan, the model menu: chosen by name.
       "task.close-done",
+      "task.chat", // Issue #1298: a backlog task's Chat, chosen by name.
       "task.edit-tags",
       "cards.show-browser",
       "cards.next-tab",
@@ -247,6 +248,7 @@ describe("the command catalog", () => {
       "task.move-computer",
       "task.switch-model", // INF-11647's plan, the model menu: chosen by name.
       "task.close-done",
+      "task.chat", // Issue #1298: a backlog task's Chat, chosen by name.
       "task.edit-tags",
       "cards.show-browser",
       "cards.next-tab",

@@ -2055,6 +2055,8 @@
     <string name="commandSizeLarger">تكبير كل شيء</string>
     <string name="commandSizeReset">العودة إلى الحجم المعتاد</string>
     <string name="commandSizeSmaller">تصغير كل شيء</string>
+    <string name="commandTaskChat">المحادثة حول المهمة</string>
+    <string name="commandTaskChatWords">محادثة, حديث, نقاش, رد, مؤجلة, سجل, مهمة</string>
     <string name="commandTaskCloseDone">إغلاق المهمة كمنجزة</string>
     <string name="commandTaskCloseDoneWords">تم, إنهاء, منتهية, مكتملة, إغلاق, سجل, مهمة</string>
     <string name="commandTaskEditTags">تعديل وسوم المهمة</string>
@@ -5729,6 +5731,7 @@
     <string name="recordCareQuick">سريع</string>
     <string name="recordChatClosed">تعذّرت المحادثة حول %1$s: إنها مغلقة بالفعل.</string>
     <string name="recordChatMissing">تعذّرت المحادثة حول %1$s: هذه المهمة ليست هنا.</string>
+    <string name="recordChatNotBacklog">تعذّرت المحادثة حول %1$s هنا: لا تنتظر في قائمتك المؤجلة أن تبدأها.</string>
     <string name="recordChatNotWork">تعذّرت المحادثة حول %1$s هنا: ليست عملًا لفرد الطاقم.</string>
     <string name="recordChatStarted">تعذّرت المحادثة حول %1$s هنا: لقد بدأت، فيردّ فرد الطاقم على بطاقاته.</string>
     <string name="recordClosedBeforeStart">أغلقت هذه المهمة قبل أن تبدأ.</string>
@@ -6042,6 +6045,7 @@
     <string name="refuseSettingsIsOpen">الإعدادات مفتوحة</string>
     <string name="refuseSettingsIsRecordingAKey">الإعدادات تسجّل مفتاحًا</string>
     <string name="refuseSettingsIsWaitingForADictationKey">الإعدادات بانتظار مفتاح الإملاء</string>
+    <string name="refuseShowABacklogTasksRecordFirst">اعرض أولًا سجل مهمة في قائمتك المؤجلة</string>
     <string name="refuseShowABrowserPageYouControlFirst">اعرض أولًا صفحة متصفح تتحكم فيها</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">اعرض أولًا متصفحًا يمكن تولّي التحكم فيه</string>
     <string name="refuseShowACardBesideABrowserPageFirst">اعرض أولًا بطاقة بجانب صفحة متصفح</string>

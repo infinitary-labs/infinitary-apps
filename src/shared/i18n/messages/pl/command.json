@@ -237,6 +237,8 @@
   "commandSizeLarger": "Powiększ wszystko",
   "commandSizeReset": "Przywróć zwykły rozmiar",
   "commandSizeSmaller": "Pomniejsz wszystko",
+  "commandTaskChat": "Czat o zadaniu",
+  "commandTaskChatWords": "czat, rozmowa, omówić, odpowiedź, backlog, rekord, zadanie",
   "commandTaskCloseDone": "Zamknij zadanie jako gotowe",
   "commandTaskCloseDoneWords": "gotowe, zakończ, zakończone, ukończ, zamknij, dziennik, zadanie",
   "commandTaskEditTags": "Edytuj etykiety zadania",

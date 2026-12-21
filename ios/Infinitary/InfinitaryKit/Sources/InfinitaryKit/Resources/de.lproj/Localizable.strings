@@ -1452,6 +1452,8 @@
 "commandSizeLarger" = "Alles größer machen";
 "commandSizeReset" = "Zur üblichen Größe zurückkehren";
 "commandSizeSmaller" = "Alles kleiner machen";
+"commandTaskChat" = "Über die Aufgabe chatten";
+"commandTaskChatWords" = "Chat, reden, besprechen, antworten, Backlog, Eintrag, Aufgabe";
 "commandTaskCloseDone" = "Aufgabe als erledigt schließen";
 "commandTaskCloseDoneWords" = "erledigt, fertig, beenden, abgeschlossen, abschließen, schließen, Protokoll, Aufgabe";
 "commandTaskEditTags" = "Tags der Aufgabe bearbeiten";
@@ -4286,6 +4288,7 @@
 "recordCareQuick" = "Schnell";
 "recordChatClosed" = "Chat über %1$@ nicht möglich: Sie ist bereits geschlossen.";
 "recordChatMissing" = "Chat über %1$@ nicht möglich: Diese Aufgabe ist nicht hier.";
+"recordChatNotBacklog" = "Chat über %1$@ hier nicht möglich: Sie wartet nicht in deinem Backlog darauf, dass du sie startest.";
 "recordChatNotWork" = "Chat über %1$@ hier nicht möglich: Sie ist keine Arbeit für ein Crewmitglied.";
 "recordChatStarted" = "Chat über %1$@ hier nicht möglich: Sie wurde gestartet, also antwortet ihr Crewmitglied auf seinen eigenen Karten.";
 "recordClosedBeforeStart" = "Du hast diese Aufgabe geschlossen, bevor sie gestartet ist.";
@@ -4479,6 +4482,7 @@
 "refuseSettingsIsOpen" = "Die Einstellungen sind offen";
 "refuseSettingsIsRecordingAKey" = "Die Einstellungen nehmen gerade eine Taste auf";
 "refuseSettingsIsWaitingForADictationKey" = "Die Einstellungen warten auf eine Diktiertaste";
+"refuseShowABacklogTasksRecordFirst" = "Zeig zuerst das Protokoll einer Aufgabe in deinem Backlog";
 "refuseShowABrowserPageYouControlFirst" = "Zeig zuerst eine Browserseite, die du steuerst";
 "refuseShowABrowserWithControlAvailableFirst" = "Zeig zuerst einen Browser, den du übernehmen kannst";
 "refuseShowACardBesideABrowserPageFirst" = "Zeig zuerst eine Karte neben einer Browserseite";

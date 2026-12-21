@@ -368,14 +368,14 @@ The shared `recordStartOf` (`src/shared/recordStart.ts`) reads that line and the
 It also says, as a typed fact, whether that reason is a start in flight, which the record's title row draws in the plain color rather than the quiet one in every language (`RecordPaneChrome`'s `startInFlight`).
 Its state is read only from the task's typed fields through the shared `recordBarOf` (`src/shared/recordBar.ts`), never its prose; Done records and rows with no button have no bar; eligible dropped work offers Start again in the next slot (`docs/task-record.md`, "Starting dropped work again").
 The design skill's `TaskRecord` owns the layout and the attention box's words.
-Work that has never started also offers Chat after the next slot (`recordOffersChat`, `src/shared/recordChat.ts`): it changes nothing about the task and only brings the task's chat card forward, so the judgment still happens on a card (`docs/card-threads.md`, "Chat about a backlog task").
+Backlog work also offers Chat after the next slot, by the one rule the host and the first mate's guide read too (`takesBacklogChat`, `src/shared/recordChat.ts`): it changes nothing about the task and only brings the task's chat card forward, so the judgment still happens on a card (`docs/card-threads.md`, "Chat about a backlog task").
 
 | Task (typed, through the shared status) | End slot | Next slot |
 |---|---|---|
-| Backlog: open work on request, held or not, no parts, no blockers | Drop task | Start (primary) |
-| Backlog, could not start: open work on request with a start notice | Drop task | Try again (primary); Could not start and its reason between the slots |
-| Backlog or Queued with live blockers, or a dropped dependency edge | Drop task | Start, disabled; the attention box names what it waits on |
-| Backlog or Queued with parts of its own | Drop task. Open parts refuse the drop. | empty: the attention box says what its open parts wait on, or on a queued parent or a program its queue line, Waiting for its parts |
+| Backlog: open work on request, held or not, no parts, no blockers | Drop task | Start (primary), then Chat |
+| Backlog, could not start: open work on request with a start notice | Drop task | Try again (primary), then Chat; Could not start and its reason between the slots |
+| Backlog or Queued with live blockers, or a dropped dependency edge | Drop task | Start, disabled, then Chat on Backlog; the attention box names what it waits on |
+| Backlog or Queued with parts of its own | Drop task. Open parts refuse the drop. | Chat alone on Backlog, else empty: the attention box says what its open parts wait on, or on a queued parent or a program its queue line, Waiting for its parts |
 | Queued: when-ready work, held for a later start or not | Drop task | empty: no Start now |
 | Working or Idle | Drop task | empty: nothing needs the captain |
 | Interrupted | Drop task | Continue (primary) |

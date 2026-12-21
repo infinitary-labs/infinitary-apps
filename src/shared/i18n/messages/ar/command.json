@@ -237,6 +237,8 @@
   "commandSizeLarger": "تكبير كل شيء",
   "commandSizeReset": "العودة إلى الحجم المعتاد",
   "commandSizeSmaller": "تصغير كل شيء",
+  "commandTaskChat": "المحادثة حول المهمة",
+  "commandTaskChatWords": "محادثة, حديث, نقاش, رد, مؤجلة, سجل, مهمة",
   "commandTaskCloseDone": "إغلاق المهمة كمنجزة",
   "commandTaskCloseDoneWords": "تم, إنهاء, منتهية, مكتملة, إغلاق, سجل, مهمة",
   "commandTaskEditTags": "تعديل وسوم المهمة",

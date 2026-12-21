@@ -1,7 +1,9 @@
 import { type Card, type CardMessage, cardMessageText } from "@shared/cards";
 import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
+import { takesBacklogChat } from "@shared/recordChat";
 import { withoutFirstmateHint } from "../overflow";
 import type { TaskRecord } from "../storage/taskRecords";
+import type { TaskService } from "../tasks/taskService";
 import type { HostCardInput } from "./hostCards";
 
 /**
@@ -15,6 +17,15 @@ import type { HostCardInput } from "./hostCards";
 /** The card's id: one chat per task, so pressing Chat again reopens the same thread. */
 export function taskChatCardId(taskId: string): string {
   return `card-task-chat-${taskId}`;
+}
+
+/** Whether a task waits in the backlog for a chat, by the one rule (`takesBacklogChat`), read from its record. */
+export function waitsForBacklogChat(tasks: TaskService, record: TaskRecord): boolean {
+  return takesBacklogChat({
+    ...record,
+    handedToFirstmate: tasks.starts.handedToFirstmate(record.id),
+    starting: tasks.starts.startAttemptOf(record.id) !== undefined,
+  });
 }
 
 /** Whether a card is a task's chat. */

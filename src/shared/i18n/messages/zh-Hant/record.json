@@ -26,6 +26,7 @@
   "recordCareQuick": "快速",
   "recordChatClosed": "無法聊 {key}：它已關閉。",
   "recordChatMissing": "無法聊 {key}：這個任務不在這裡。",
+  "recordChatNotBacklog": "無法在這裡聊 {key}：它不在待辦清單中等你開始。",
   "recordChatNotWork": "無法在這裡聊 {key}：它不是船員的工作。",
   "recordChatStarted": "無法在這裡聊 {key}：它已開始，它的船員會在自己的卡片上回答。",
   "recordClosedBeforeStart": "你在這項任務開始前關閉了它。",

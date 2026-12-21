@@ -32,6 +32,7 @@
   "recordCareQuick": "Rapide",
   "recordChatClosed": "Impossible de discuter de {key} : elle est déjà close.",
   "recordChatMissing": "Impossible de discuter de {key} : cette tâche n’est pas ici.",
+  "recordChatNotBacklog": "Impossible de discuter de {key} ici : elle n’attend pas dans votre réserve que vous la démarriez.",
   "recordChatNotWork": "Impossible de discuter de {key} ici : ce n’est pas un travail pour un équipier.",
   "recordChatStarted": "Impossible de discuter de {key} ici : elle a démarré, donc son équipier répond sur ses propres cartes.",
   "recordClosedBeforeStart": "Vous avez fermé cette tâche avant son démarrage.",

@@ -8,7 +8,12 @@
  * harness and reads the card, the task and the crewmate's first prompt.
  */
 
-import { chatClosedRefusal, chatMissingRefusal, chatStartedRefusal } from "@shared/recordChat";
+import {
+  chatClosedRefusal,
+  chatMissingRefusal,
+  chatNotBacklogRefusal,
+  chatStartedRefusal,
+} from "@shared/recordChat";
 import { describe, expect, it } from "vitest";
 import {
   fakeCrewmate,
@@ -71,7 +76,7 @@ describe("a backlog task's chat", () => {
     ]);
   });
 
-  it("refuses a task that started, closed or is not here, and raises nothing", async () => {
+  it("refuses a task that started, closed, is queued or is not here, and raises nothing", async () => {
     const { supervisor, tasks, task } = planned();
     const key = tasks.get(task.id)?.key || task.id;
     expect(supervisor.hostOps.chatFromRecord("no-such-task")).toEqual({
@@ -93,6 +98,14 @@ describe("a backlog task's chat", () => {
     expect(supervisor.hostOps.chatFromRecord(dropped.id)).toEqual({
       ok: false,
       text: chatClosedRefusal(droppedKey),
+    });
+    // Issue #1298 asks for Chat on backlog tasks: work queued to start by itself is not one.
+    const queued = supervisor.intake.plan({ title: "Later", intent: intentOf("later") });
+    const queuedKey = tasks.get(queued.id)?.key || queued.id;
+    tasks.updateFields(queued.id, { startPolicy: "when-ready" }, "firstmate");
+    expect(supervisor.hostOps.chatFromRecord(queued.id)).toEqual({
+      ok: false,
+      text: chatNotBacklogRefusal(queuedKey),
     });
     expect(supervisor.cards.snapshot().some((card) => card.id.startsWith("card-task-chat-"))).toBe(
       false,

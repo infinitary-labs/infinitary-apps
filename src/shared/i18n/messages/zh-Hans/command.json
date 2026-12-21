@@ -237,6 +237,8 @@
   "commandSizeLarger": "放大所有内容",
   "commandSizeReset": "恢复为默认大小",
   "commandSizeSmaller": "缩小所有内容",
+  "commandTaskChat": "聊聊这个任务",
+  "commandTaskChatWords": "聊天, 讨论, 交谈, 回复, 待办, 记录, 任务",
   "commandTaskCloseDone": "将任务关闭为已完成",
   "commandTaskCloseDoneWords": "完成, 结束, 已完成, 做完, 关闭, 记录, 任务",
   "commandTaskEditTags": "编辑任务的标签",

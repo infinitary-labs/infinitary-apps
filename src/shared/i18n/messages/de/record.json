@@ -29,6 +29,7 @@
   "recordCareQuick": "Schnell",
   "recordChatClosed": "Chat über {key} nicht möglich: Sie ist bereits geschlossen.",
   "recordChatMissing": "Chat über {key} nicht möglich: Diese Aufgabe ist nicht hier.",
+  "recordChatNotBacklog": "Chat über {key} hier nicht möglich: Sie wartet nicht in deinem Backlog darauf, dass du sie startest.",
   "recordChatNotWork": "Chat über {key} hier nicht möglich: Sie ist keine Arbeit für ein Crewmitglied.",
   "recordChatStarted": "Chat über {key} hier nicht möglich: Sie wurde gestartet, also antwortet ihr Crewmitglied auf seinen eigenen Karten.",
   "recordClosedBeforeStart": "Du hast diese Aufgabe geschlossen, bevor sie gestartet ist.",

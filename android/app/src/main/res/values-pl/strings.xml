@@ -1905,6 +1905,8 @@
     <string name="commandSizeLarger">Powiększ wszystko</string>
     <string name="commandSizeReset">Przywróć zwykły rozmiar</string>
     <string name="commandSizeSmaller">Pomniejsz wszystko</string>
+    <string name="commandTaskChat">Czat o zadaniu</string>
+    <string name="commandTaskChatWords">czat, rozmowa, omówić, odpowiedź, backlog, rekord, zadanie</string>
     <string name="commandTaskCloseDone">Zamknij zadanie jako gotowe</string>
     <string name="commandTaskCloseDoneWords">gotowe, zakończ, zakończone, ukończ, zamknij, dziennik, zadanie</string>
     <string name="commandTaskEditTags">Edytuj etykiety zadania</string>
@@ -5369,6 +5371,7 @@
     <string name="recordCareQuick">Szybko</string>
     <string name="recordChatClosed">Nie można czatować o %1$s: jest już zamknięte.</string>
     <string name="recordChatMissing">Nie można czatować o %1$s: tego zadania tu nie ma.</string>
+    <string name="recordChatNotBacklog">Nie można tu czatować o %1$s: nie czeka w backlogu, aż je uruchomisz.</string>
     <string name="recordChatNotWork">Nie można tu czatować o %1$s: to nie jest praca dla członka załogi.</string>
     <string name="recordChatStarted">Nie można tu czatować o %1$s: zostało uruchomione, więc jego członek załogi odpowiada na własnych kartach.</string>
     <string name="recordClosedBeforeStart">Zadanie zamknięte przez ciebie przed uruchomieniem.</string>
@@ -5652,6 +5655,7 @@
     <string name="refuseSettingsIsOpen">Ustawienia są otwarte</string>
     <string name="refuseSettingsIsRecordingAKey">Ustawienia rejestrują klawisz</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Ustawienia czekają na klawisz dyktowania</string>
+    <string name="refuseShowABacklogTasksRecordFirst">Najpierw pokaż dziennik zadania z backlogu</string>
     <string name="refuseShowABrowserPageYouControlFirst">Najpierw pokaż stronę przeglądarki, nad którą masz kontrolę</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">Najpierw pokaż przeglądarkę, nad którą można przejąć kontrolę</string>
     <string name="refuseShowACardBesideABrowserPageFirst">Najpierw pokaż kartę obok strony przeglądarki</string>

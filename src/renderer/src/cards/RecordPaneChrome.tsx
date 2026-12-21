@@ -343,6 +343,7 @@ export function RecordPaneFooter({
   const moveKeys = useCommandKeys("task.move-computer");
   const doneKeys = useCommandKeys("cards.done");
   const closeDoneKeys = useCommandKeys("task.close-done");
+  const chatKeys = useCommandKeys("task.chat");
   const [chatting, setChatting] = useState(false);
   const reviewKey = effects ? JSON.stringify(effects) : "";
 
@@ -678,6 +679,7 @@ export function RecordPaneFooter({
           variant="ghost"
           data-record-chat=""
           icon={chatIcon}
+          {...chatKeys}
           disabled={chatting}
           onClick={openChat}
         >

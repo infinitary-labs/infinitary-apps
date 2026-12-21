@@ -1452,6 +1452,8 @@
 "commandSizeLarger" = "Увеличить всё";
 "commandSizeReset" = "Вернуть обычный размер";
 "commandSizeSmaller" = "Уменьшить всё";
+"commandTaskChat" = "Чат о задаче";
+"commandTaskChatWords" = "чат, обсудить, поговорить, ответить, бэклог, запись, задача";
 "commandTaskCloseDone" = "Закрыть задачу как выполненную";
 "commandTaskCloseDoneWords" = "готово, завершить, завершена, выполнена, закрыть, журнал, задача";
 "commandTaskEditTags" = "Изменить метки задачи";
@@ -4286,6 +4288,7 @@
 "recordCareQuick" = "Быстро";
 "recordChatClosed" = "Нельзя открыть чат о %1$@: задача уже закрыта.";
 "recordChatMissing" = "Нельзя открыть чат о %1$@: этой задачи здесь нет.";
+"recordChatNotBacklog" = "Здесь нельзя открыть чат о %1$@: задача не ждёт в бэклоге, пока вы её запустите.";
 "recordChatNotWork" = "Здесь нельзя открыть чат о %1$@: это не работа для члена экипажа.";
 "recordChatStarted" = "Здесь нельзя открыть чат о %1$@: задача запущена, и её член экипажа отвечает на своих карточках.";
 "recordClosedBeforeStart" = "Вы закрыли эту задачу до её запуска.";
@@ -4479,6 +4482,7 @@
 "refuseSettingsIsOpen" = "Настройки открыты";
 "refuseSettingsIsRecordingAKey" = "Настройки записывают сочетание клавиш";
 "refuseSettingsIsWaitingForADictationKey" = "Настройки ждут нажатия клавиши для диктовки";
+"refuseShowABacklogTasksRecordFirst" = "Сначала покажите журнал задачи из бэклога";
 "refuseShowABrowserPageYouControlFirst" = "Сначала покажите страницу браузера, которой вы управляете";
 "refuseShowABrowserWithControlAvailableFirst" = "Сначала покажите браузер, которым можно управлять";
 "refuseShowACardBesideABrowserPageFirst" = "Сначала покажите карточку рядом со страницей браузера";

@@ -237,6 +237,8 @@
   "commandSizeLarger": "Agrandar todo",
   "commandSizeReset": "Volver al tamaño habitual",
   "commandSizeSmaller": "Achicar todo",
+  "commandTaskChat": "Conversar sobre la tarea",
+  "commandTaskChatWords": "conversar, chat, hablar, responder, pendientes, registro, tarea",
   "commandTaskCloseDone": "Cerrar la tarea como hecha",
   "commandTaskCloseDoneWords": "hecho, terminar, terminada, completar, cerrar, registro, tarea",
   "commandTaskEditTags": "Editar las etiquetas de la tarea",

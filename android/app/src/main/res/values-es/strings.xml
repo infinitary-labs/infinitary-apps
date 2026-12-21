@@ -1830,6 +1830,8 @@
     <string name="commandSizeLarger">Agrandar todo</string>
     <string name="commandSizeReset">Volver al tamaño habitual</string>
     <string name="commandSizeSmaller">Achicar todo</string>
+    <string name="commandTaskChat">Conversar sobre la tarea</string>
+    <string name="commandTaskChatWords">conversar, chat, hablar, responder, pendientes, registro, tarea</string>
     <string name="commandTaskCloseDone">Cerrar la tarea como hecha</string>
     <string name="commandTaskCloseDoneWords">hecho, terminar, terminada, completar, cerrar, registro, tarea</string>
     <string name="commandTaskEditTags">Editar las etiquetas de la tarea</string>
@@ -5189,6 +5191,7 @@
     <string name="recordCareQuick">Rápido</string>
     <string name="recordChatClosed">No se puede conversar sobre %1$s: ya está cerrada.</string>
     <string name="recordChatMissing">No se puede conversar sobre %1$s: esa tarea no está aquí.</string>
+    <string name="recordChatNotBacklog">No se puede conversar sobre %1$s aquí: no espera en tus pendientes a que la inicies.</string>
     <string name="recordChatNotWork">No se puede conversar sobre %1$s aquí: no es trabajo para un tripulante.</string>
     <string name="recordChatStarted">No se puede conversar sobre %1$s aquí: ya se inició, así que su tripulante responde en sus propias tarjetas.</string>
     <string name="recordClosedBeforeStart">Cerraste esta tarea antes de que se iniciara.</string>
@@ -5457,6 +5460,7 @@
     <string name="refuseSettingsIsOpen">Configuración está abierta</string>
     <string name="refuseSettingsIsRecordingAKey">Configuración está grabando una tecla</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Configuración está esperando una tecla de dictado</string>
+    <string name="refuseShowABacklogTasksRecordFirst">Primero muestra el registro de una tarea de tus pendientes</string>
     <string name="refuseShowABrowserPageYouControlFirst">Primero muestra una página del navegador que controles</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">Primero muestra un navegador con el control disponible</string>
     <string name="refuseShowACardBesideABrowserPageFirst">Primero muestra una tarjeta junto a una página del navegador</string>

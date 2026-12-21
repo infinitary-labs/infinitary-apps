@@ -75,7 +75,7 @@ import {
 import { crewBrowserSite } from "./requiredActionCard";
 import { ageText } from "./savedPlan";
 import { scheduleText } from "./scheduler";
-import { isTaskChatCard } from "./taskChat";
+import { isTaskChatCard, waitsForBacklogChat } from "./taskChat";
 import { choiceOrigin } from "./turnOrigins";
 
 /** The open messages the context block lists, newest first; open_work reads them all. */
@@ -728,13 +728,13 @@ export class FirstmateContext {
         : "";
     // A backlog task's chat (docs/card-threads.md, "Chat about a backlog
     // task"): the press that opened it asked for talk, never a start. Once
-    // the task starts, the chat is an ordinary host card.
+    // the task leaves the backlog, the chat is an ordinary host card.
     const chatTask =
       aboutCard?.taskId && isTaskChatCard(aboutCard)
         ? this.options.tasks.get(aboutCard.taskId)
         : undefined;
     const taskChatGuide =
-      chatTask?.status === "open" && chatTask.startedAt == null
+      chatTask && waitsForBacklogChat(this.options.tasks, chatTask)
         ? // i18n-exempt: the about line, served only to the first mate's model
           `; the captain's chat about ${chatTask.key || chatTask.id} before it starts: answer here, leave it where it waits unless they ask to start it, and when their words change what it should do, revise its goal with ${seatTool("update_task")}; its crewmate reads this thread in its brief when it starts`
         : "";

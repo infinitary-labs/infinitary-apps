@@ -34,6 +34,7 @@
   "refuseSettingsIsOpen": "Settings is open",
   "refuseSettingsIsRecordingAKey": "Settings is recording a key",
   "refuseSettingsIsWaitingForADictationKey": "Settings is waiting for a dictation key",
+  "refuseShowABacklogTasksRecordFirst": "Show a backlog task's record first",
   "refuseShowABrowserPageYouControlFirst": "Show a browser page you have control of first",
   "refuseShowABrowserWithControlAvailableFirst": "Show a browser with control available first",
   "refuseShowACardBesideABrowserPageFirst": "Show a card beside a browser page first",

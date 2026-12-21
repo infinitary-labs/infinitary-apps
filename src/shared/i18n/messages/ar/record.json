@@ -41,6 +41,7 @@
   "recordCareQuick": "سريع",
   "recordChatClosed": "تعذّرت المحادثة حول {key}: إنها مغلقة بالفعل.",
   "recordChatMissing": "تعذّرت المحادثة حول {key}: هذه المهمة ليست هنا.",
+  "recordChatNotBacklog": "تعذّرت المحادثة حول {key} هنا: لا تنتظر في قائمتك المؤجلة أن تبدأها.",
   "recordChatNotWork": "تعذّرت المحادثة حول {key} هنا: ليست عملًا لفرد الطاقم.",
   "recordChatStarted": "تعذّرت المحادثة حول {key} هنا: لقد بدأت، فيردّ فرد الطاقم على بطاقاته.",
   "recordClosedBeforeStart": "أغلقت هذه المهمة قبل أن تبدأ.",

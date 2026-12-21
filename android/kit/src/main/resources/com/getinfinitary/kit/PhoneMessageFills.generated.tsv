@@ -1526,6 +1526,8 @@ commandSettingsUsageWords
 commandSizeLarger		
 commandSizeReset		
 commandSizeSmaller		
+commandTaskChat		
+commandTaskChatWords		
 commandTaskCloseDone		
 commandTaskCloseDoneWords		
 commandTaskEditTags		
@@ -4465,6 +4467,7 @@ recordCareDefault
 recordCareQuick		
 recordChatClosed	key	
 recordChatMissing	key	
+recordChatNotBacklog	key	
 recordChatNotWork	key	
 recordChatStarted	key	
 recordClosedBeforeStart		
@@ -4673,6 +4676,7 @@ refuseSettingsIsAlreadyOpen
 refuseSettingsIsOpen		
 refuseSettingsIsRecordingAKey		
 refuseSettingsIsWaitingForADictationKey		
+refuseShowABacklogTasksRecordFirst		
 refuseShowABrowserPageYouControlFirst		
 refuseShowABrowserWithControlAvailableFirst		
 refuseShowACardBesideABrowserPageFirst		

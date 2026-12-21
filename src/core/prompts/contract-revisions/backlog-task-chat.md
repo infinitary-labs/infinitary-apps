@@ -5,7 +5,7 @@ The record's Chat raises a host note under `card-task-chat-<task id>` that the f
 
 What changed for the first mate:
 
-- A reply under that note carries one more clause on its `about:` line: it is the captain's chat about the task before it starts, the first mate answers there, leaves the task where it waits unless the captain asks to start it, and revises its goal with `update_task` when the captain's words change what it should do; the task's crewmate reads the thread in its brief when it starts.
+- While the task waits in the backlog (`takesBacklogChat`), a reply under that note carries one more clause on its `about:` line: it is the captain's chat about the task before it starts, the first mate answers there, leaves the task where it waits unless the captain asks to start it, and revises its goal with `update_task` when the captain's words change what it should do; the task's crewmate reads the thread in its brief when it starts.
 
 What changed for a crewmate:
 

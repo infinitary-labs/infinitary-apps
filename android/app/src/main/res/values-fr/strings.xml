@@ -1830,6 +1830,8 @@
     <string name="commandSizeLarger">Tout agrandir</string>
     <string name="commandSizeReset">Revenir à la taille habituelle</string>
     <string name="commandSizeSmaller">Tout réduire</string>
+    <string name="commandTaskChat">Discuter de la tâche</string>
+    <string name="commandTaskChatWords">discuter, parler, répondre, réserve, fiche, tâche</string>
     <string name="commandTaskCloseDone">Clore la tâche comme terminée</string>
     <string name="commandTaskCloseDoneWords">terminé, finir, fini, achevé, clore, fermer, fiche, tâche</string>
     <string name="commandTaskEditTags">Modifier les étiquettes de la tâche</string>
@@ -5189,6 +5191,7 @@
     <string name="recordCareQuick">Rapide</string>
     <string name="recordChatClosed">Impossible de discuter de %1$s : elle est déjà close.</string>
     <string name="recordChatMissing">Impossible de discuter de %1$s : cette tâche n’est pas ici.</string>
+    <string name="recordChatNotBacklog">Impossible de discuter de %1$s ici : elle n’attend pas dans votre réserve que vous la démarriez.</string>
     <string name="recordChatNotWork">Impossible de discuter de %1$s ici : ce n’est pas un travail pour un équipier.</string>
     <string name="recordChatStarted">Impossible de discuter de %1$s ici : elle a démarré, donc son équipier répond sur ses propres cartes.</string>
     <string name="recordClosedBeforeStart">Vous avez fermé cette tâche avant son démarrage.</string>
@@ -5457,6 +5460,7 @@
     <string name="refuseSettingsIsOpen">Les Réglages sont ouverts</string>
     <string name="refuseSettingsIsRecordingAKey">Les Réglages enregistrent une touche</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Les Réglages attendent une touche de dictée</string>
+    <string name="refuseShowABacklogTasksRecordFirst">Affichez d’abord la fiche d’une tâche de votre réserve</string>
     <string name="refuseShowABrowserPageYouControlFirst">Affichez d’abord une page de navigateur dont vous avez le contrôle</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">Affichez d’abord un navigateur dont le contrôle est disponible</string>
     <string name="refuseShowACardBesideABrowserPageFirst">Affichez d’abord une carte à côté d’une page de navigateur</string>

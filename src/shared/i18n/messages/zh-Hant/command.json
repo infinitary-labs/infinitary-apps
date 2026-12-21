@@ -237,6 +237,8 @@
   "commandSizeLarger": "全部放大",
   "commandSizeReset": "回到一般大小",
   "commandSizeSmaller": "全部縮小",
+  "commandTaskChat": "聊聊這個任務",
+  "commandTaskChatWords": "聊天, 討論, 交談, 回覆, 待辦, 記錄, 任務",
   "commandTaskCloseDone": "將任務以完成關閉",
   "commandTaskCloseDoneWords": "完成, 結束, 已完成, 做完, 關閉, 紀錄, 任務",
   "commandTaskEditTags": "編輯任務的標籤",

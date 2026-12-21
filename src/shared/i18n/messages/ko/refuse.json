@@ -34,6 +34,7 @@
   "refuseSettingsIsOpen": "설정이 열려 있어요",
   "refuseSettingsIsRecordingAKey": "설정에서 키를 입력받는 중이에요",
   "refuseSettingsIsWaitingForADictationKey": "설정에서 받아쓰기 키를 기다리는 중이에요",
+  "refuseShowABacklogTasksRecordFirst": "백로그에 있는 작업의 기록을 먼저 표시하세요",
   "refuseShowABrowserPageYouControlFirst": "먼저 제어 중인 브라우저 페이지를 표시하세요",
   "refuseShowABrowserWithControlAvailableFirst": "제어할 수 있는 브라우저를 먼저 표시하세요",
   "refuseShowACardBesideABrowserPageFirst": "먼저 브라우저 페이지 옆에 카드를 표시하세요",

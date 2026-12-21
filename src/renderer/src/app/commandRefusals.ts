@@ -123,6 +123,8 @@ export type WindowFacts = {
   taskSwitchModel?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
+  /** The shown record offers Chat: a backlog task's (docs/card-threads.md). */
+  taskChat?: boolean;
   /**
    * Edit tags can run: the shown record, card or task tab belongs to a task
    * whose project has tags or that carries tags.
@@ -488,6 +490,7 @@ const REFUSALS: Readonly<
     facts.taskSwitchModel ? null : m.refuseShowAStartedTaskThatCanSwitchModel(),
   "task.close-done": (_s, facts) =>
     facts.taskCloseDone ? null : m.refuseShowAStartedTasksRecordFirst(),
+  "task.chat": (_s, facts) => (facts.taskChat ? null : m.refuseShowABacklogTasksRecordFirst()),
   "task.edit-tags": (_s, facts) =>
     facts.taskEditTags ? null : m.refuseShowATaggableTasksRecordFirst(),
   "cards.show-browser": (s) => tabRefusal(s, "cards.show-browser"),

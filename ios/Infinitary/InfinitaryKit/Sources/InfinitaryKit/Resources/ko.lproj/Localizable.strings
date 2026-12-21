@@ -1452,6 +1452,8 @@
 "commandSizeLarger" = "모두 크게";
 "commandSizeReset" = "원래 크기로";
 "commandSizeSmaller" = "모두 작게";
+"commandTaskChat" = "작업에 대해 채팅하기";
+"commandTaskChatWords" = "채팅, 대화, 논의, 답장, 백로그, 기록, 작업";
 "commandTaskCloseDone" = "작업을 완료로 닫기";
 "commandTaskCloseDoneWords" = "완료, 마치기, 끝남, 종료, 닫기, 기록, 작업";
 "commandTaskEditTags" = "작업의 태그 편집";
@@ -4286,6 +4288,7 @@
 "recordCareQuick" = "빠르게";
 "recordChatClosed" = "%1$@에 대해 채팅할 수 없어요: 이미 닫혔어요.";
 "recordChatMissing" = "%1$@에 대해 채팅할 수 없어요: 그 작업이 여기 없어요.";
+"recordChatNotBacklog" = "여기서는 %1$@에 대해 채팅할 수 없어요: 백로그에서 시작을 기다리는 작업이 아니에요.";
 "recordChatNotWork" = "여기서는 %1$@에 대해 채팅할 수 없어요: 선원이 할 일이 아니에요.";
 "recordChatStarted" = "여기서는 %1$@에 대해 채팅할 수 없어요: 이미 시작했으니 선원이 자기 카드에서 답해요.";
 "recordClosedBeforeStart" = "시작하기 전에 이 작업을 닫았어요.";
@@ -4479,6 +4482,7 @@
 "refuseSettingsIsOpen" = "설정이 열려 있어요";
 "refuseSettingsIsRecordingAKey" = "설정에서 키를 입력받는 중이에요";
 "refuseSettingsIsWaitingForADictationKey" = "설정에서 받아쓰기 키를 기다리는 중이에요";
+"refuseShowABacklogTasksRecordFirst" = "백로그에 있는 작업의 기록을 먼저 표시하세요";
 "refuseShowABrowserPageYouControlFirst" = "먼저 제어 중인 브라우저 페이지를 표시하세요";
 "refuseShowABrowserWithControlAvailableFirst" = "제어할 수 있는 브라우저를 먼저 표시하세요";
 "refuseShowACardBesideABrowserPageFirst" = "먼저 브라우저 페이지 옆에 카드를 표시하세요";

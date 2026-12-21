@@ -1,5 +1,4 @@
 import { expect, type Locator, test } from "@playwright/test";
-import { renderTaskChatSection } from "../../src/core/orchestrator/intentBrief";
 import { taskChatCardId } from "../../src/core/orchestrator/taskChat";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -28,7 +27,7 @@ import {
   backlogChat,
 } from "./scenarios/backlogChat";
 import { cardReply, cardThread, shownCard } from "./stack";
-import { focusOn } from "./windowKeys";
+import { focusOn, runFromSearch } from "./windowKeys";
 
 /**
  * A backlog task's Chat, against the built app (issue #1298; docs/card-threads.md,
@@ -40,9 +39,10 @@ import { focusOn } from "./windowKeys";
  *
  * 1. The record of a task in the backlog offers Chat at the right edge,
  *    after Start, as a card offers it after its default.
- * 2. Chat brings the task's chat card forward with the caret in its field;
- *    the captain's words reach the first mate, whose answer lands in the
- *    card's thread.
+ * 2. Chat, run by name from command search as a keyboard user runs it,
+ *    brings the task's chat card forward with the caret in its field; the
+ *    captain's words reach the first mate, whose answer lands in the card's
+ *    thread.
  * 3. The task is still in the backlog, never started, and its record still
  *    offers Start and Chat.
  * 4. Start begins its crewmate, whose brief carries the chat.
@@ -136,7 +136,7 @@ test("Chat on a backlog task opens its chat, keeps the task in the backlog, and 
   expect(await slotOrder()).toEqual(["end", "next", "chat"]);
 
   // 2. The chat card comes forward with the caret in its field.
-  await chatButton().click();
+  await runFromSearch(launched.app, page, "task.chat");
   await expect(shownCard(page, m.cardTaskChatTitle({ title: BACKLOG_CHAT_TASK }))).toBeVisible({
     timeout: 30_000,
   });
@@ -174,17 +174,14 @@ test("Chat on a backlog task opens its chat, keeps the task in the backlog, and 
       { timeout: 30_000 },
     )
     .toBe("active");
-  // The brief's section as its owner words it, with the thread's two lines.
-  const section = renderTaskChatSection(CHAT_CARD, [
-    { who: "captain", text: BACKLOG_CHAT_QUESTION },
-    { who: "firstmate", text: BACKLOG_CHAT_ANSWER },
-  ]);
+  // The thread's two lines, oldest first, under the chat card's id.
+  const lines = `- captain: ${BACKLOG_CHAT_QUESTION}\n- firstmate: ${BACKLOG_CHAT_ANSWER}`;
   await expect
     .poll(
       () =>
         (launched.mockProvider?.requestBodies() ?? [])
           .flatMap((body) => providerMessages(body).map((message) => message.text))
-          .some((text) => text.includes(section)),
+          .some((text) => text.includes(CHAT_CARD) && text.includes(lines)),
       { timeout: 30_000 },
     )
     .toBe(true);

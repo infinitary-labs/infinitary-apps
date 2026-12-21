@@ -1452,6 +1452,8 @@
 "commandSizeLarger" = "すべてを大きく表示";
 "commandSizeReset" = "通常のサイズに戻す";
 "commandSizeSmaller" = "すべてを小さく表示";
+"commandTaskChat" = "タスクについてチャット";
+"commandTaskChatWords" = "チャット, 話す, 相談, 返信, バックログ, 記録, タスク";
 "commandTaskCloseDone" = "タスクを完了として閉じる";
 "commandTaskCloseDoneWords" = "完了, 終了, 済み, 閉じる, 記録, タスク";
 "commandTaskEditTags" = "タスクのタグを編集";
@@ -4286,6 +4288,7 @@
 "recordCareQuick" = "クイック";
 "recordChatClosed" = "%1$@ についてチャットできません: すでに閉じています。";
 "recordChatMissing" = "%1$@ についてチャットできません: そのタスクはここにありません。";
+"recordChatNotBacklog" = "%1$@ についてここではチャットできません: バックログで開始を待っているタスクではありません。";
 "recordChatNotWork" = "%1$@ についてここではチャットできません: 乗組員の作業ではありません。";
 "recordChatStarted" = "%1$@ についてここではチャットできません: 開始済みのため、担当の乗組員が自分のカードで答えます。";
 "recordClosedBeforeStart" = "開始前にこのタスクを閉じました。";
@@ -4479,6 +4482,7 @@
 "refuseSettingsIsOpen" = "設定が開いています";
 "refuseSettingsIsRecordingAKey" = "設定がキーを記録中です";
 "refuseSettingsIsWaitingForADictationKey" = "設定が音声入力のキーを待っています";
+"refuseShowABacklogTasksRecordFirst" = "先にバックログのタスクの記録を表示してください";
 "refuseShowABrowserPageYouControlFirst" = "先に操作中のブラウザのページを表示してください";
 "refuseShowABrowserWithControlAvailableFirst" = "先に操作できるブラウザを表示してください";
 "refuseShowACardBesideABrowserPageFirst" = "先にブラウザのページの横にカードを表示してください";

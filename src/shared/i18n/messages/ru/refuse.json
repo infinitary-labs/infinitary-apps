@@ -34,6 +34,7 @@
   "refuseSettingsIsOpen": "Настройки открыты",
   "refuseSettingsIsRecordingAKey": "Настройки записывают сочетание клавиш",
   "refuseSettingsIsWaitingForADictationKey": "Настройки ждут нажатия клавиши для диктовки",
+  "refuseShowABacklogTasksRecordFirst": "Сначала покажите журнал задачи из бэклога",
   "refuseShowABrowserPageYouControlFirst": "Сначала покажите страницу браузера, которой вы управляете",
   "refuseShowABrowserWithControlAvailableFirst": "Сначала покажите браузер, которым можно управлять",
   "refuseShowACardBesideABrowserPageFirst": "Сначала покажите карточку рядом со страницей браузера",

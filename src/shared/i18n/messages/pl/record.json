@@ -35,6 +35,7 @@
   "recordCareQuick": "Szybko",
   "recordChatClosed": "Nie można czatować o {key}: jest już zamknięte.",
   "recordChatMissing": "Nie można czatować o {key}: tego zadania tu nie ma.",
+  "recordChatNotBacklog": "Nie można tu czatować o {key}: nie czeka w backlogu, aż je uruchomisz.",
   "recordChatNotWork": "Nie można tu czatować o {key}: to nie jest praca dla członka załogi.",
   "recordChatStarted": "Nie można tu czatować o {key}: zostało uruchomione, więc jego członek załogi odpowiada na własnych kartach.",
   "recordClosedBeforeStart": "Zadanie zamknięte przez ciebie przed uruchomieniem.",

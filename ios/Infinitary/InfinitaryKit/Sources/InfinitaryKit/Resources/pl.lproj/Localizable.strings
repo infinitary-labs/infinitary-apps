@@ -1452,6 +1452,8 @@
 "commandSizeLarger" = "Powiększ wszystko";
 "commandSizeReset" = "Przywróć zwykły rozmiar";
 "commandSizeSmaller" = "Pomniejsz wszystko";
+"commandTaskChat" = "Czat o zadaniu";
+"commandTaskChatWords" = "czat, rozmowa, omówić, odpowiedź, backlog, rekord, zadanie";
 "commandTaskCloseDone" = "Zamknij zadanie jako gotowe";
 "commandTaskCloseDoneWords" = "gotowe, zakończ, zakończone, ukończ, zamknij, dziennik, zadanie";
 "commandTaskEditTags" = "Edytuj etykiety zadania";
@@ -4286,6 +4288,7 @@
 "recordCareQuick" = "Szybko";
 "recordChatClosed" = "Nie można czatować o %1$@: jest już zamknięte.";
 "recordChatMissing" = "Nie można czatować o %1$@: tego zadania tu nie ma.";
+"recordChatNotBacklog" = "Nie można tu czatować o %1$@: nie czeka w backlogu, aż je uruchomisz.";
 "recordChatNotWork" = "Nie można tu czatować o %1$@: to nie jest praca dla członka załogi.";
 "recordChatStarted" = "Nie można tu czatować o %1$@: zostało uruchomione, więc jego członek załogi odpowiada na własnych kartach.";
 "recordClosedBeforeStart" = "Zadanie zamknięte przez ciebie przed uruchomieniem.";
@@ -4479,6 +4482,7 @@
 "refuseSettingsIsOpen" = "Ustawienia są otwarte";
 "refuseSettingsIsRecordingAKey" = "Ustawienia rejestrują klawisz";
 "refuseSettingsIsWaitingForADictationKey" = "Ustawienia czekają na klawisz dyktowania";
+"refuseShowABacklogTasksRecordFirst" = "Najpierw pokaż dziennik zadania z backlogu";
 "refuseShowABrowserPageYouControlFirst" = "Najpierw pokaż stronę przeglądarki, nad którą masz kontrolę";
 "refuseShowABrowserWithControlAvailableFirst" = "Najpierw pokaż przeglądarkę, nad którą można przejąć kontrolę";
 "refuseShowACardBesideABrowserPageFirst" = "Najpierw pokaż kartę obok strony przeglądarki";

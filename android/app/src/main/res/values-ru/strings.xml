@@ -1905,6 +1905,8 @@
     <string name="commandSizeLarger">Увеличить всё</string>
     <string name="commandSizeReset">Вернуть обычный размер</string>
     <string name="commandSizeSmaller">Уменьшить всё</string>
+    <string name="commandTaskChat">Чат о задаче</string>
+    <string name="commandTaskChatWords">чат, обсудить, поговорить, ответить, бэклог, запись, задача</string>
     <string name="commandTaskCloseDone">Закрыть задачу как выполненную</string>
     <string name="commandTaskCloseDoneWords">готово, завершить, завершена, выполнена, закрыть, журнал, задача</string>
     <string name="commandTaskEditTags">Изменить метки задачи</string>
@@ -5369,6 +5371,7 @@
     <string name="recordCareQuick">Быстро</string>
     <string name="recordChatClosed">Нельзя открыть чат о %1$s: задача уже закрыта.</string>
     <string name="recordChatMissing">Нельзя открыть чат о %1$s: этой задачи здесь нет.</string>
+    <string name="recordChatNotBacklog">Здесь нельзя открыть чат о %1$s: задача не ждёт в бэклоге, пока вы её запустите.</string>
     <string name="recordChatNotWork">Здесь нельзя открыть чат о %1$s: это не работа для члена экипажа.</string>
     <string name="recordChatStarted">Здесь нельзя открыть чат о %1$s: задача запущена, и её член экипажа отвечает на своих карточках.</string>
     <string name="recordClosedBeforeStart">Вы закрыли эту задачу до её запуска.</string>
@@ -5652,6 +5655,7 @@
     <string name="refuseSettingsIsOpen">Настройки открыты</string>
     <string name="refuseSettingsIsRecordingAKey">Настройки записывают сочетание клавиш</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Настройки ждут нажатия клавиши для диктовки</string>
+    <string name="refuseShowABacklogTasksRecordFirst">Сначала покажите журнал задачи из бэклога</string>
     <string name="refuseShowABrowserPageYouControlFirst">Сначала покажите страницу браузера, которой вы управляете</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">Сначала покажите браузер, которым можно управлять</string>
     <string name="refuseShowACardBesideABrowserPageFirst">Сначала покажите карточку рядом со страницей браузера</string>

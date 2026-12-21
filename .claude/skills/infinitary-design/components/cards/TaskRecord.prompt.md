@@ -35,7 +35,7 @@ Hide or Esc removes only the shown record, and Start again the host accepts remo
 A Start pressed in that record removes it as soon as the host accepts it, while the task reads Starting, without taking focus back if you have moved on (the captain's "hide the card immediately when it enters the 'starting' state", FI3-1538).
 A start that fails after that still says why: its own line in the feed, its row back in the backlog, and, on the record opened again, the reason with `Start` or `Try again` in its bar.
 A record opened while its task is starting elsewhere stays open when the crewmate begins.
-Records have no thread or reply row; a never-started task's record offers Chat instead, which opens the task's chat card (below).
+Records have no thread or reply row; a backlog task's record offers Chat instead, which opens the task's chat card (below).
 
 **Its footer is the action bar: one shape in every open state; judgment calls stay on cards** (the captain's 4A, 2026-09-28, reversing the 2026-09-09 read-only record; Drop task, FI3-243; one bar, FI3-565 direction A piece 4, with the captain's `end_verb` "Drop task in every state" and `end_while_waiting` "yes"; Drop task at the left edge, FI3-948, the captain's layout B).
 Every open record ends in one row of buttons read only from the task's typed state (`recordBarOf`), under the body, `--space-3` above it: the end slot holds the row's left edge and the next slot its right edge, in every state, so neither button moves when the state changes.
@@ -44,17 +44,17 @@ The row has no sentence of its own at rest: the reason beside the status pill an
 The one exception is a start that could not begin, which says Could not start and its concrete reason between Drop task and Try again, in `--warn`, and never in the title row (the captain, 2026-11-09: "showing the could not start message in the title is really odd. it should be closer to the try again button").
 A row with no button draws nothing, and Done records have no bar.
 A Dropped work record has only Start again in its next slot unless a replacement or stronger-model retry superseded it, or it has parts.
-Work that has never started, in the backlog or queued, also offers `Chat` at the row's right edge, after the next slot, as a card offers Chat after its default: a ghost button with the card's speech-bubble icon and the card's own label (issue #1298).
-It shows even when the next slot is empty, never once the task is starting, has started or has closed, and brings the task's chat card forward with the caret in its field.
+A task in the backlog - open work on request that never started, with no start underway and not handed to the first mate - also offers `Chat` at the row's right edge, after the next slot, as a card offers Chat after its default: a ghost button with the card's speech-bubble icon, the card's own label and the key hint of `task.chat` (issue #1298).
+It shows even when the next slot is empty, never on queued work, a task the first mate has, or once the task is starting, has started or has closed, and brings the task's chat card forward with the caret in its field.
 
 | Status | End | Next | Said in the body's attention box |
 |---|---|---|---|
 | Backlog | Drop task | `Start`, then `Chat` | - |
 | Backlog, started before | Drop task | `Close as done`, `Start` | - |
 | Starting | empty | `Starting`, unavailable | Still starting. You can keep working. after 15 seconds, or Checking whether it started if contact is lost. |
-| Backlog, could not start | Drop task | `Try again` | - (the bar says Could not start and the concrete reason between its buttons) |
-| Backlog or Queued, blocked | Drop task | `Start`, disabled | Waiting on FI3-6 (a dropped dependency: A task it waits on was dropped, Ask your first mate about its dependencies before starting.) |
-| Backlog, with parts and no program (its pill reads the most pressing word of its open parts and of the open work under its finished parts, Working or Waiting on you among them) | Drop task | empty | What its open parts wait on: Its last part waits for your Start, FI3-9 is in your backlog. This task closes by itself once its parts close. Several open: Waiting for 2 of its 5 parts, 1 working and 1 in your backlog. Open work under a finished part follows as Under its finished parts: 1 working; with no part of its own open, the title is Waiting for the work under its finished parts. |
+| Backlog, could not start | Drop task | `Try again`, then `Chat` | - (the bar says Could not start and the concrete reason between its buttons) |
+| Backlog or Queued, blocked | Drop task | `Start`, disabled, then `Chat` on Backlog | Waiting on FI3-6 (a dropped dependency: A task it waits on was dropped, Ask your first mate about its dependencies before starting.) |
+| Backlog, with parts and no program (its pill reads the most pressing word of its open parts and of the open work under its finished parts, Working or Waiting on you among them) | Drop task | `Chat` alone | What its open parts wait on: Its last part waits for your Start, FI3-9 is in your backlog. This task closes by itself once its parts close. Several open: Waiting for 2 of its 5 parts, 1 working and 1 in your backlog. Open work under a finished part follows as Under its finished parts: 1 working; with no part of its own open, the title is Waiting for the work under its finished parts. |
 | Queued with parts, or a program | Drop task | empty | Its queue line: Waiting for its parts · since Nov 17, 4:44 PM |
 | Queued, held or not | Drop task | empty - no Start now | - (held: what it waits for and what ends the wait, Waiting for an on demand model, You asked for an on demand model, and no on demand model has allowance now. It starts by itself once one does. Ask your first mate to start it sooner on another model.) |
 | Dropped, with no replacement or parts | empty | `Start again` | - |

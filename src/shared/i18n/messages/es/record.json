@@ -32,6 +32,7 @@
   "recordCareQuick": "Rápido",
   "recordChatClosed": "No se puede conversar sobre {key}: ya está cerrada.",
   "recordChatMissing": "No se puede conversar sobre {key}: esa tarea no está aquí.",
+  "recordChatNotBacklog": "No se puede conversar sobre {key} aquí: no espera en tus pendientes a que la inicies.",
   "recordChatNotWork": "No se puede conversar sobre {key} aquí: no es trabajo para un tripulante.",
   "recordChatStarted": "No se puede conversar sobre {key} aquí: ya se inició, así que su tripulante responde en sus propias tarjetas.",
   "recordClosedBeforeStart": "Cerraste esta tarea antes de que se iniciara.",

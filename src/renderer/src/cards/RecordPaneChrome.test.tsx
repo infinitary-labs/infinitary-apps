@@ -375,7 +375,7 @@ describe("task record action bar", () => {
     expect(buttons(bar(open({}), { chat: false }))).toEqual([DROP_TASK_LABEL, "Start"]);
   });
 
-  it("offers Chat on work that has not started, never once it starts, runs or closes", () => {
+  it("offers Chat only on backlog work: never queued, starting, with the first mate, started or closed", () => {
     const view = (patch: Partial<TaskView>) =>
       ({
         kind: "work",
@@ -390,7 +390,10 @@ describe("task record action bar", () => {
         ...patch,
       }) as TaskView;
     expect(recordOffersChat(view({}))).toBe(true);
-    expect(recordOffersChat(view({ startPolicy: "when-ready" }))).toBe(true);
+    // Issue #1298 asks for Chat on backlog tasks: work queued to start by itself is not one.
+    expect(recordOffersChat(view({ startPolicy: "when-ready" }))).toBe(false);
+    // A task handed to the first mate reads Working, With your first mate.
+    expect(recordOffersChat(view({ firstmate: "handed" }))).toBe(false);
     expect(recordOffersChat(view({ blockedBy: ["FI3-6"] }))).toBe(true);
     expect(recordOffersChat(view({ startAttempt: { phase: "preparing", since: 1 } }))).toBe(false);
     expect(recordOffersChat(view({ status: "active", activity: "idle", startedAt: 1 }))).toBe(

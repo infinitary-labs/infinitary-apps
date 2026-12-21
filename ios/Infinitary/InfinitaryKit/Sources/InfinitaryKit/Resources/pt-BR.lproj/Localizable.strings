@@ -1452,6 +1452,8 @@
 "commandSizeLarger" = "Aumentar tudo";
 "commandSizeReset" = "Voltar ao tamanho normal";
 "commandSizeSmaller" = "Diminuir tudo";
+"commandTaskChat" = "Conversar sobre a tarefa";
+"commandTaskChatWords" = "chat, conversar, discutir, responder, backlog, registro, tarefa";
 "commandTaskCloseDone" = "Encerrar a tarefa como concluída";
 "commandTaskCloseDoneWords" = "concluído, concluir, terminar, terminado, completo, encerrar, fechar, registro, tarefa";
 "commandTaskEditTags" = "Editar as etiquetas da tarefa";
@@ -4286,6 +4288,7 @@
 "recordCareQuick" = "Rápido";
 "recordChatClosed" = "Não é possível conversar sobre %1$@: ela já está fechada.";
 "recordChatMissing" = "Não é possível conversar sobre %1$@: essa tarefa não está aqui.";
+"recordChatNotBacklog" = "Não é possível conversar sobre %1$@ aqui: ela não está esperando no seu backlog para você iniciar.";
 "recordChatNotWork" = "Não é possível conversar sobre %1$@ aqui: não é trabalho para um tripulante.";
 "recordChatStarted" = "Não é possível conversar sobre %1$@ aqui: ela já começou, então o tripulante dela responde nos próprios cartões.";
 "recordClosedBeforeStart" = "Você fechou esta tarefa antes de ela começar.";
@@ -4479,6 +4482,7 @@
 "refuseSettingsIsOpen" = "Ajustes está aberto";
 "refuseSettingsIsRecordingAKey" = "Ajustes está gravando uma tecla";
 "refuseSettingsIsWaitingForADictationKey" = "Ajustes está aguardando uma tecla de ditado";
+"refuseShowABacklogTasksRecordFirst" = "Mostre primeiro o registro de uma tarefa do seu backlog";
 "refuseShowABrowserPageYouControlFirst" = "Mostre primeiro uma página do navegador que você controla";
 "refuseShowABrowserWithControlAvailableFirst" = "Mostre primeiro um navegador com controle disponível";
 "refuseShowACardBesideABrowserPageFirst" = "Mostre primeiro um cartão ao lado de uma página do navegador";

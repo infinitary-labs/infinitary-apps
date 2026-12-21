@@ -26,6 +26,7 @@
   "recordCareQuick": "빠르게",
   "recordChatClosed": "{key}에 대해 채팅할 수 없어요: 이미 닫혔어요.",
   "recordChatMissing": "{key}에 대해 채팅할 수 없어요: 그 작업이 여기 없어요.",
+  "recordChatNotBacklog": "여기서는 {key}에 대해 채팅할 수 없어요: 백로그에서 시작을 기다리는 작업이 아니에요.",
   "recordChatNotWork": "여기서는 {key}에 대해 채팅할 수 없어요: 선원이 할 일이 아니에요.",
   "recordChatStarted": "여기서는 {key}에 대해 채팅할 수 없어요: 이미 시작했으니 선원이 자기 카드에서 답해요.",
   "recordClosedBeforeStart": "시작하기 전에 이 작업을 닫았어요.",

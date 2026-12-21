@@ -191,6 +191,9 @@ const modelMenuButton = (entryId: string) => shownPart(entryId, "[data-record-mo
 
 const closeDoneButton = (entryId: string) => shownPart(entryId, "[data-record-close-done]:enabled");
 
+/** The shown backlog record's Chat (docs/card-threads.md, "Chat about a backlog task"). */
+const chatButton = (entryId: string) => shownPart(entryId, "[data-record-chat]:enabled");
+
 /** The shown record's Edit tags, on its Info tab while its project has tags. */
 const editTagsButton = (entryId: string) => shownPart(entryId, "[data-record-tags] button");
 
@@ -566,6 +569,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "task.switch-model": () => toShownPart(modelMenuButton, (button) => button.click()),
   // The click itself: the one confirm opens with focus on Cancel.
   "task.close-done": () => toShownPart(closeDoneButton, (button) => button.click()),
+  "task.chat": () => toShownPart(chatButton, (button) => button.click()),
   // The click itself: the menu opens with focus on its first tag.
   "task.edit-tags": editTags,
   "cards.show-browser": () => toTab("cards.show-browser"),
@@ -871,6 +875,10 @@ function windowFacts(s: ShellState): WindowFacts {
     taskCloseDone: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && closeDoneButton(id) !== null;
+    })(),
+    taskChat: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      return !!id && chatButton(id) !== null;
     })(),
     taskEditTags: (() => {
       const id = shownEntry(useShellStore.getState())?.id;

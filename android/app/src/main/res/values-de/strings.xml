@@ -1755,6 +1755,8 @@
     <string name="commandSizeLarger">Alles größer machen</string>
     <string name="commandSizeReset">Zur üblichen Größe zurückkehren</string>
     <string name="commandSizeSmaller">Alles kleiner machen</string>
+    <string name="commandTaskChat">Über die Aufgabe chatten</string>
+    <string name="commandTaskChatWords">Chat, reden, besprechen, antworten, Backlog, Eintrag, Aufgabe</string>
     <string name="commandTaskCloseDone">Aufgabe als erledigt schließen</string>
     <string name="commandTaskCloseDoneWords">erledigt, fertig, beenden, abgeschlossen, abschließen, schließen, Protokoll, Aufgabe</string>
     <string name="commandTaskEditTags">Tags der Aufgabe bearbeiten</string>
@@ -5009,6 +5011,7 @@
     <string name="recordCareQuick">Schnell</string>
     <string name="recordChatClosed">Chat über %1$s nicht möglich: Sie ist bereits geschlossen.</string>
     <string name="recordChatMissing">Chat über %1$s nicht möglich: Diese Aufgabe ist nicht hier.</string>
+    <string name="recordChatNotBacklog">Chat über %1$s hier nicht möglich: Sie wartet nicht in deinem Backlog darauf, dass du sie startest.</string>
     <string name="recordChatNotWork">Chat über %1$s hier nicht möglich: Sie ist keine Arbeit für ein Crewmitglied.</string>
     <string name="recordChatStarted">Chat über %1$s hier nicht möglich: Sie wurde gestartet, also antwortet ihr Crewmitglied auf seinen eigenen Karten.</string>
     <string name="recordClosedBeforeStart">Du hast diese Aufgabe geschlossen, bevor sie gestartet ist.</string>
@@ -5262,6 +5265,7 @@
     <string name="refuseSettingsIsOpen">Die Einstellungen sind offen</string>
     <string name="refuseSettingsIsRecordingAKey">Die Einstellungen nehmen gerade eine Taste auf</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Die Einstellungen warten auf eine Diktiertaste</string>
+    <string name="refuseShowABacklogTasksRecordFirst">Zeig zuerst das Protokoll einer Aufgabe in deinem Backlog</string>
     <string name="refuseShowABrowserPageYouControlFirst">Zeig zuerst eine Browserseite, die du steuerst</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">Zeig zuerst einen Browser, den du übernehmen kannst</string>
     <string name="refuseShowACardBesideABrowserPageFirst">Zeig zuerst eine Karte neben einer Browserseite</string>

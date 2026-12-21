@@ -237,6 +237,8 @@
   "commandSizeLarger": "Tout agrandir",
   "commandSizeReset": "Revenir à la taille habituelle",
   "commandSizeSmaller": "Tout réduire",
+  "commandTaskChat": "Discuter de la tâche",
+  "commandTaskChatWords": "discuter, parler, répondre, réserve, fiche, tâche",
   "commandTaskCloseDone": "Clore la tâche comme terminée",
   "commandTaskCloseDoneWords": "terminé, finir, fini, achevé, clore, fermer, fiche, tâche",
   "commandTaskEditTags": "Modifier les étiquettes de la tâche",

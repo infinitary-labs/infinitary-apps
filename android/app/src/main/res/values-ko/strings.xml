@@ -1680,6 +1680,8 @@
     <string name="commandSizeLarger">모두 크게</string>
     <string name="commandSizeReset">원래 크기로</string>
     <string name="commandSizeSmaller">모두 작게</string>
+    <string name="commandTaskChat">작업에 대해 채팅하기</string>
+    <string name="commandTaskChatWords">채팅, 대화, 논의, 답장, 백로그, 기록, 작업</string>
     <string name="commandTaskCloseDone">작업을 완료로 닫기</string>
     <string name="commandTaskCloseDoneWords">완료, 마치기, 끝남, 종료, 닫기, 기록, 작업</string>
     <string name="commandTaskEditTags">작업의 태그 편집</string>
@@ -4829,6 +4831,7 @@
     <string name="recordCareQuick">빠르게</string>
     <string name="recordChatClosed">%1$s에 대해 채팅할 수 없어요: 이미 닫혔어요.</string>
     <string name="recordChatMissing">%1$s에 대해 채팅할 수 없어요: 그 작업이 여기 없어요.</string>
+    <string name="recordChatNotBacklog">여기서는 %1$s에 대해 채팅할 수 없어요: 백로그에서 시작을 기다리는 작업이 아니에요.</string>
     <string name="recordChatNotWork">여기서는 %1$s에 대해 채팅할 수 없어요: 선원이 할 일이 아니에요.</string>
     <string name="recordChatStarted">여기서는 %1$s에 대해 채팅할 수 없어요: 이미 시작했으니 선원이 자기 카드에서 답해요.</string>
     <string name="recordClosedBeforeStart">시작하기 전에 이 작업을 닫았어요.</string>
@@ -5067,6 +5070,7 @@
     <string name="refuseSettingsIsOpen">설정이 열려 있어요</string>
     <string name="refuseSettingsIsRecordingAKey">설정에서 키를 입력받는 중이에요</string>
     <string name="refuseSettingsIsWaitingForADictationKey">설정에서 받아쓰기 키를 기다리는 중이에요</string>
+    <string name="refuseShowABacklogTasksRecordFirst">백로그에 있는 작업의 기록을 먼저 표시하세요</string>
     <string name="refuseShowABrowserPageYouControlFirst">먼저 제어 중인 브라우저 페이지를 표시하세요</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">제어할 수 있는 브라우저를 먼저 표시하세요</string>
     <string name="refuseShowACardBesideABrowserPageFirst">먼저 브라우저 페이지 옆에 카드를 표시하세요</string>

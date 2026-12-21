@@ -1680,6 +1680,8 @@
     <string name="commandSizeLarger">Phóng to mọi thứ</string>
     <string name="commandSizeReset">Trở về kích cỡ bình thường</string>
     <string name="commandSizeSmaller">Thu nhỏ mọi thứ</string>
+    <string name="commandTaskChat">Trò chuyện về tác vụ</string>
+    <string name="commandTaskChatWords">trò chuyện, bàn, thảo luận, trả lời, kho chờ, hồ sơ, tác vụ</string>
     <string name="commandTaskCloseDone">Đóng tác vụ là đã xong</string>
     <string name="commandTaskCloseDoneWords">xong, hoàn tất, hoàn thành, đóng, hồ sơ, tác vụ</string>
     <string name="commandTaskEditTags">Sửa nhãn của tác vụ</string>
@@ -4829,6 +4831,7 @@
     <string name="recordCareQuick">Nhanh</string>
     <string name="recordChatClosed">Không thể trò chuyện về %1$s: tác vụ đã đóng.</string>
     <string name="recordChatMissing">Không thể trò chuyện về %1$s: tác vụ đó không có ở đây.</string>
+    <string name="recordChatNotBacklog">Không thể trò chuyện về %1$s tại đây: tác vụ không nằm chờ trong kho chờ để bạn khởi chạy.</string>
     <string name="recordChatNotWork">Không thể trò chuyện về %1$s tại đây: đây không phải việc cho thủy thủ.</string>
     <string name="recordChatStarted">Không thể trò chuyện về %1$s tại đây: tác vụ đã khởi chạy, nên thủy thủ của nó trả lời trên thẻ của chính nó.</string>
     <string name="recordClosedBeforeStart">Bạn đã đóng tác vụ này trước khi nó bắt đầu.</string>
@@ -5067,6 +5070,7 @@
     <string name="refuseSettingsIsOpen">Cài đặt đang mở</string>
     <string name="refuseSettingsIsRecordingAKey">Cài đặt đang ghi nhận một phím</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Cài đặt đang chờ phím đọc chính tả</string>
+    <string name="refuseShowABacklogTasksRecordFirst">Hãy mở hồ sơ của một tác vụ trong kho chờ trước</string>
     <string name="refuseShowABrowserPageYouControlFirst">Hãy mở một trang trình duyệt mà bạn đang điều khiển trước</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">Hãy mở một trình duyệt có thể tiếp quản điều khiển trước</string>
     <string name="refuseShowACardBesideABrowserPageFirst">Hãy mở một thẻ bên cạnh trang trình duyệt trước</string>

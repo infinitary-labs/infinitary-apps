@@ -1755,6 +1755,8 @@
     <string name="commandSizeLarger">Make everything larger</string>
     <string name="commandSizeReset">Return to the usual size</string>
     <string name="commandSizeSmaller">Make everything smaller</string>
+    <string name="commandTaskChat">Chat about the task</string>
+    <string name="commandTaskChatWords">chat, talk, discuss, reply, backlog, record, task</string>
     <string name="commandTaskCloseDone">Close the task as done</string>
     <string name="commandTaskCloseDoneWords">done, finish, finished, complete, close, record, task</string>
     <string name="commandTaskEditTags">Edit the task\'s tags</string>
@@ -5009,6 +5011,7 @@
     <string name="recordCareQuick">Quick</string>
     <string name="recordChatClosed">Cannot chat about %1$s: it is already closed.</string>
     <string name="recordChatMissing">Cannot chat about %1$s: that task is not here.</string>
+    <string name="recordChatNotBacklog">Cannot chat about %1$s here: it is not waiting in your backlog for you to start it.</string>
     <string name="recordChatNotWork">Cannot chat about %1$s here: it is not work for a crewmate.</string>
     <string name="recordChatStarted">Cannot chat about %1$s here: it has started, so its crewmate answers on its own cards.</string>
     <string name="recordClosedBeforeStart">You closed this task before it started.</string>
@@ -5262,6 +5265,7 @@
     <string name="refuseSettingsIsOpen">Settings is open</string>
     <string name="refuseSettingsIsRecordingAKey">Settings is recording a key</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Settings is waiting for a dictation key</string>
+    <string name="refuseShowABacklogTasksRecordFirst">Show a backlog task\'s record first</string>
     <string name="refuseShowABrowserPageYouControlFirst">Show a browser page you have control of first</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">Show a browser with control available first</string>
     <string name="refuseShowACardBesideABrowserPageFirst">Show a card beside a browser page first</string>

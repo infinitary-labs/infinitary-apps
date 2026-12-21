@@ -1452,6 +1452,8 @@
 "commandSizeLarger" = "Make everything larger";
 "commandSizeReset" = "Return to the usual size";
 "commandSizeSmaller" = "Make everything smaller";
+"commandTaskChat" = "Chat about the task";
+"commandTaskChatWords" = "chat, talk, discuss, reply, backlog, record, task";
 "commandTaskCloseDone" = "Close the task as done";
 "commandTaskCloseDoneWords" = "done, finish, finished, complete, close, record, task";
 "commandTaskEditTags" = "Edit the task's tags";
@@ -4286,6 +4288,7 @@
 "recordCareQuick" = "Quick";
 "recordChatClosed" = "Cannot chat about %1$@: it is already closed.";
 "recordChatMissing" = "Cannot chat about %1$@: that task is not here.";
+"recordChatNotBacklog" = "Cannot chat about %1$@ here: it is not waiting in your backlog for you to start it.";
 "recordChatNotWork" = "Cannot chat about %1$@ here: it is not work for a crewmate.";
 "recordChatStarted" = "Cannot chat about %1$@ here: it has started, so its crewmate answers on its own cards.";
 "recordClosedBeforeStart" = "You closed this task before it started.";
@@ -4479,6 +4482,7 @@
 "refuseSettingsIsOpen" = "Settings is open";
 "refuseSettingsIsRecordingAKey" = "Settings is recording a key";
 "refuseSettingsIsWaitingForADictationKey" = "Settings is waiting for a dictation key";
+"refuseShowABacklogTasksRecordFirst" = "Show a backlog task's record first";
 "refuseShowABrowserPageYouControlFirst" = "Show a browser page you have control of first";
 "refuseShowABrowserWithControlAvailableFirst" = "Show a browser with control available first";
 "refuseShowACardBesideABrowserPageFirst" = "Show a card beside a browser page first";

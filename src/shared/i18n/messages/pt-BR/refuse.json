@@ -34,6 +34,7 @@
   "refuseSettingsIsOpen": "Ajustes está aberto",
   "refuseSettingsIsRecordingAKey": "Ajustes está gravando uma tecla",
   "refuseSettingsIsWaitingForADictationKey": "Ajustes está aguardando uma tecla de ditado",
+  "refuseShowABacklogTasksRecordFirst": "Mostre primeiro o registro de uma tarefa do seu backlog",
   "refuseShowABrowserPageYouControlFirst": "Mostre primeiro uma página do navegador que você controla",
   "refuseShowABrowserWithControlAvailableFirst": "Mostre primeiro um navegador com controle disponível",
   "refuseShowACardBesideABrowserPageFirst": "Mostre primeiro um cartão ao lado de uma página do navegador",

@@ -34,6 +34,7 @@
   "refuseSettingsIsOpen": "設定已開啟",
   "refuseSettingsIsRecordingAKey": "設定正在記錄按鍵",
   "refuseSettingsIsWaitingForADictationKey": "設定正在等待聽寫按鍵",
+  "refuseShowABacklogTasksRecordFirst": "請先顯示一項待辦清單中任務的紀錄",
   "refuseShowABrowserPageYouControlFirst": "請先顯示你正在控制的瀏覽器頁面",
   "refuseShowABrowserWithControlAvailableFirst": "請先顯示可以控制的瀏覽器",
   "refuseShowACardBesideABrowserPageFirst": "請先在瀏覽器頁面旁顯示一張卡片",

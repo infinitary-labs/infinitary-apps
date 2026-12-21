@@ -29,6 +29,7 @@
   "recordCareQuick": "Quick",
   "recordChatClosed": "Cannot chat about {key}: it is already closed.",
   "recordChatMissing": "Cannot chat about {key}: that task is not here.",
+  "recordChatNotBacklog": "Cannot chat about {key} here: it is not waiting in your backlog for you to start it.",
   "recordChatNotWork": "Cannot chat about {key} here: it is not work for a crewmate.",
   "recordChatStarted": "Cannot chat about {key} here: it has started, so its crewmate answers on its own cards.",
   "recordClosedBeforeStart": "You closed this task before it started.",

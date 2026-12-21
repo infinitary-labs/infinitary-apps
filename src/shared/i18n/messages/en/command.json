@@ -237,6 +237,8 @@
   "commandSizeLarger": "Make everything larger",
   "commandSizeReset": "Return to the usual size",
   "commandSizeSmaller": "Make everything smaller",
+  "commandTaskChat": "Chat about the task",
+  "commandTaskChatWords": "chat, talk, discuss, reply, backlog, record, task",
   "commandTaskCloseDone": "Close the task as done",
   "commandTaskCloseDoneWords": "done, finish, finished, complete, close, record, task",
   "commandTaskEditTags": "Edit the task's tags",

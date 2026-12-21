@@ -1680,6 +1680,8 @@
     <string name="commandSizeLarger">放大所有内容</string>
     <string name="commandSizeReset">恢复为默认大小</string>
     <string name="commandSizeSmaller">缩小所有内容</string>
+    <string name="commandTaskChat">聊聊这个任务</string>
+    <string name="commandTaskChatWords">聊天, 讨论, 交谈, 回复, 待办, 记录, 任务</string>
     <string name="commandTaskCloseDone">将任务关闭为已完成</string>
     <string name="commandTaskCloseDoneWords">完成, 结束, 已完成, 做完, 关闭, 记录, 任务</string>
     <string name="commandTaskEditTags">编辑任务的标签</string>
@@ -4829,6 +4831,7 @@
     <string name="recordCareQuick">快速</string>
     <string name="recordChatClosed">无法聊 %1$s：它已关闭。</string>
     <string name="recordChatMissing">无法聊 %1$s：这个任务不在这里。</string>
+    <string name="recordChatNotBacklog">无法在这里聊 %1$s：它不在待办列表中等你开始。</string>
     <string name="recordChatNotWork">无法在这里聊 %1$s：它不是船员的工作。</string>
     <string name="recordChatStarted">无法在这里聊 %1$s：它已开始，它的船员会在自己的卡片上回答。</string>
     <string name="recordClosedBeforeStart">你在这个任务开始前关闭了它。</string>
@@ -5067,6 +5070,7 @@
     <string name="refuseSettingsIsOpen">设置已打开</string>
     <string name="refuseSettingsIsRecordingAKey">设置正在录制按键</string>
     <string name="refuseSettingsIsWaitingForADictationKey">设置正在等待听写按键</string>
+    <string name="refuseShowABacklogTasksRecordFirst">请先显示一个待办列表中任务的记录</string>
     <string name="refuseShowABrowserPageYouControlFirst">请先显示你正在控制的浏览器页面</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">请先显示一个可以接管控制的浏览器</string>
     <string name="refuseShowACardBesideABrowserPageFirst">请先在浏览器页面旁显示一张卡片</string>

@@ -34,6 +34,7 @@
   "refuseSettingsIsOpen": "設定が開いています",
   "refuseSettingsIsRecordingAKey": "設定がキーを記録中です",
   "refuseSettingsIsWaitingForADictationKey": "設定が音声入力のキーを待っています",
+  "refuseShowABacklogTasksRecordFirst": "先にバックログのタスクの記録を表示してください",
   "refuseShowABrowserPageYouControlFirst": "先に操作中のブラウザのページを表示してください",
   "refuseShowABrowserWithControlAvailableFirst": "先に操作できるブラウザを表示してください",
   "refuseShowACardBesideABrowserPageFirst": "先にブラウザのページの横にカードを表示してください",

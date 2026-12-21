@@ -237,6 +237,8 @@
   "commandSizeLarger": "Aumentar tudo",
   "commandSizeReset": "Voltar ao tamanho normal",
   "commandSizeSmaller": "Diminuir tudo",
+  "commandTaskChat": "Conversar sobre a tarefa",
+  "commandTaskChatWords": "chat, conversar, discutir, responder, backlog, registro, tarefa",
   "commandTaskCloseDone": "Encerrar a tarefa como concluída",
   "commandTaskCloseDoneWords": "concluído, concluir, terminar, terminado, completo, encerrar, fechar, registro, tarefa",
   "commandTaskEditTags": "Editar as etiquetas da tarefa",

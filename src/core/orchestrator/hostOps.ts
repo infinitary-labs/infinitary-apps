@@ -20,6 +20,7 @@ import { TASK_CARD_VIA } from "@shared/provenance";
 import {
   chatClosedRefusal,
   chatMissingRefusal,
+  chatNotBacklogRefusal,
   chatNotWorkRefusal,
   chatStartedRefusal,
   type RecordChatResult,
@@ -62,7 +63,7 @@ import { crewRefusedOf } from "./refusedAccounts";
 import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
-import { taskChatCard, taskChatCardId } from "./taskChat";
+import { taskChatCard, taskChatCardId, waitsForBacklogChat } from "./taskChat";
 import type { ChoiceSource } from "./voiceClickOnly";
 
 function startWaitRefusal(
@@ -627,8 +628,10 @@ export class HostOps {
    * The record's Chat (docs/card-threads.md, "Chat about a backlog task"):
    * raises the task's chat note, or reopens it with its thread, and answers
    * the card to show. Nothing about the task changes: it stays unstarted
-   * wherever it waits. Work that started or closed has no chat of its own,
-   * since its crewmate answers on its own cards.
+   * in the backlog. Only backlog work has a chat (`takesBacklogChat`):
+   * work that started or closed has its crewmate's own cards, and queued
+   * work, a start underway or a task the first mate has is not waiting
+   * on the captain.
    */
   chatFromRecord(taskId: string): RecordChatResult {
     const record = this.core.options.tasks.get(taskId);
@@ -637,7 +640,10 @@ export class HostOps {
     if (record.status === "done" || record.status === "dropped")
       return { ok: false, text: chatClosedRefusal(key) };
     if (record.kind !== "work") return { ok: false, text: chatNotWorkRefusal(key) };
-    if (record.status !== "open") return { ok: false, text: chatStartedRefusal(key) };
+    if (record.status !== "open" || record.startedAt != null)
+      return { ok: false, text: chatStartedRefusal(key) };
+    if (!waitsForBacklogChat(this.core.options.tasks, record))
+      return { ok: false, text: chatNotBacklogRefusal(key) };
     const cardId = taskChatCardId(taskId);
     // An open chat keeps its card as it stands, a reply waiting on the first mate included.
     if (!this.core.cards.get(cardId))

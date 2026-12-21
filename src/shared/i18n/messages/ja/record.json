@@ -26,6 +26,7 @@
   "recordCareQuick": "クイック",
   "recordChatClosed": "{key} についてチャットできません: すでに閉じています。",
   "recordChatMissing": "{key} についてチャットできません: そのタスクはここにありません。",
+  "recordChatNotBacklog": "{key} についてここではチャットできません: バックログで開始を待っているタスクではありません。",
   "recordChatNotWork": "{key} についてここではチャットできません: 乗組員の作業ではありません。",
   "recordChatStarted": "{key} についてここではチャットできません: 開始済みのため、担当の乗組員が自分のカードで答えます。",
   "recordClosedBeforeStart": "開始前にこのタスクを閉じました。",

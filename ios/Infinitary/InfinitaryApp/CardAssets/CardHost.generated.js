@@ -56708,6 +56708,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Make everything smaller`;
   }
+  function commandTaskChat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المحادثة حول المهمة`;
+      case "de":
+        return `Über die Aufgabe chatten`;
+      case "es":
+        return `Conversar sobre la tarea`;
+      case "fr":
+        return `Discuter de la tâche`;
+      case "ja":
+        return `タスクについてチャット`;
+      case "ko":
+        return `작업에 대해 채팅하기`;
+      case "pl":
+        return `Czat o zadaniu`;
+      case "pt-BR":
+        return `Conversar sobre a tarefa`;
+      case "ru":
+        return `Чат о задаче`;
+      case "vi":
+        return `Trò chuyện về tác vụ`;
+      case "zh-Hans":
+        return `聊聊这个任务`;
+      case "zh-Hant":
+        return `聊聊這個任務`;
+      case "en-XA":
+        return `[Çĥáţ áƀöûţ ţĥé ţášķ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Chat about the task‬`;
+    }
+    return `Chat about the task`;
+  }
+  function commandTaskChatWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محادثة, حديث, نقاش, رد, مؤجلة, سجل, مهمة`;
+      case "de":
+        return `Chat, reden, besprechen, antworten, Backlog, Eintrag, Aufgabe`;
+      case "es":
+        return `conversar, chat, hablar, responder, pendientes, registro, tarea`;
+      case "fr":
+        return `discuter, parler, répondre, réserve, fiche, tâche`;
+      case "ja":
+        return `チャット, 話す, 相談, 返信, バックログ, 記録, タスク`;
+      case "ko":
+        return `채팅, 대화, 논의, 답장, 백로그, 기록, 작업`;
+      case "pl":
+        return `czat, rozmowa, omówić, odpowiedź, backlog, rekord, zadanie`;
+      case "pt-BR":
+        return `chat, conversar, discutir, responder, backlog, registro, tarefa`;
+      case "ru":
+        return `чат, обсудить, поговорить, ответить, бэклог, запись, задача`;
+      case "vi":
+        return `trò chuyện, bàn, thảo luận, trả lời, kho chờ, hồ sơ, tác vụ`;
+      case "zh-Hans":
+        return `聊天, 讨论, 交谈, 回复, 待办, 记录, 任务`;
+      case "zh-Hant":
+        return `聊天, 討論, 交談, 回覆, 待辦, 記錄, 任務`;
+      case "en-XA":
+        return `[çĥáţ, ţáļķ, ðîšçûšš, ŕéþļý, ƀáçķļöĝ, ŕéçöŕð, ţášķ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮chat, talk, discuss, reply, backlog, record, task‬`;
+    }
+    return `chat, talk, discuss, reply, backlog, record, task`;
+  }
   function commandTaskCloseDone() {
     switch (currentLanguage()) {
       case "ar":
@@ -118454,6 +118520,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Cannot chat about ${key}: that task is not here.`;
   }
+  function recordChatNotBacklog(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت المحادثة حول ${key} هنا: لا تنتظر في قائمتك المؤجلة أن تبدأها.`;
+      case "de":
+        return `Chat über ${key} hier nicht möglich: Sie wartet nicht in deinem Backlog darauf, dass du sie startest.`;
+      case "es":
+        return `No se puede conversar sobre ${key} aquí: no espera en tus pendientes a que la inicies.`;
+      case "fr":
+        return `Impossible de discuter de ${key} ici : elle n’attend pas dans votre réserve que vous la démarriez.`;
+      case "ja":
+        return `${key} についてここではチャットできません: バックログで開始を待っているタスクではありません。`;
+      case "ko":
+        return `여기서는 ${key}에 대해 채팅할 수 없어요: 백로그에서 시작을 기다리는 작업이 아니에요.`;
+      case "pl":
+        return `Nie można tu czatować o ${key}: nie czeka w backlogu, aż je uruchomisz.`;
+      case "pt-BR":
+        return `Não é possível conversar sobre ${key} aqui: ela não está esperando no seu backlog para você iniciar.`;
+      case "ru":
+        return `Здесь нельзя открыть чат о ${key}: задача не ждёт в бэклоге, пока вы её запустите.`;
+      case "vi":
+        return `Không thể trò chuyện về ${key} tại đây: tác vụ không nằm chờ trong kho chờ để bạn khởi chạy.`;
+      case "zh-Hans":
+        return `无法在这里聊 ${key}：它不在待办列表中等你开始。`;
+      case "zh-Hant":
+        return `無法在這裡聊 ${key}：它不在待辦清單中等你開始。`;
+      case "en-XA":
+        return `[Çáññöţ çĥáţ áƀöûţ ${key} ĥéŕé: îţ îš ñöţ ŵáîţîñĝ îñ ýöûŕ ƀáçķļöĝ ƒöŕ ýöû ţö šţáŕţ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot chat about ‬${key}‮ here: it is not waiting in your backlog for you to start it.‬`;
+    }
+    return `Cannot chat about ${key} here: it is not waiting in your backlog for you to start it.`;
+  }
   function recordChatNotWork(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
@@ -126741,6 +126841,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Settings is waiting for a dictation key‬`;
     }
     return `Settings is waiting for a dictation key`;
+  }
+  function refuseShowABacklogTasksRecordFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اعرض أولًا سجل مهمة في قائمتك المؤجلة`;
+      case "de":
+        return `Zeig zuerst das Protokoll einer Aufgabe in deinem Backlog`;
+      case "es":
+        return `Primero muestra el registro de una tarea de tus pendientes`;
+      case "fr":
+        return `Affichez d’abord la fiche d’une tâche de votre réserve`;
+      case "ja":
+        return `先にバックログのタスクの記録を表示してください`;
+      case "ko":
+        return `백로그에 있는 작업의 기록을 먼저 표시하세요`;
+      case "pl":
+        return `Najpierw pokaż dziennik zadania z backlogu`;
+      case "pt-BR":
+        return `Mostre primeiro o registro de uma tarefa do seu backlog`;
+      case "ru":
+        return `Сначала покажите журнал задачи из бэклога`;
+      case "vi":
+        return `Hãy mở hồ sơ của một tác vụ trong kho chờ trước`;
+      case "zh-Hans":
+        return `请先显示一个待办列表中任务的记录`;
+      case "zh-Hant":
+        return `請先顯示一項待辦清單中任務的紀錄`;
+      case "en-XA":
+        return `[Šĥöŵ á ƀáçķļöĝ ţášķ'š ŕéçöŕð ƒîŕšţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show a backlog task's record first‬`;
+    }
+    return `Show a backlog task's record first`;
   }
   function refuseShowABrowserPageYouControlFirst() {
     switch (currentLanguage()) {
@@ -264531,6 +264664,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandSizeLarger,
     commandSizeReset,
     commandSizeSmaller,
+    commandTaskChat,
+    commandTaskChatWords,
     commandTaskCloseDone,
     commandTaskCloseDoneWords,
     commandTaskEditTags,
@@ -266242,6 +266377,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordCareQuick,
     recordChatClosed,
     recordChatMissing,
+    recordChatNotBacklog,
     recordChatNotWork,
     recordChatStarted,
     recordClosedBeforeStart,
@@ -266450,6 +266586,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseSettingsIsOpen,
     refuseSettingsIsRecordingAKey,
     refuseSettingsIsWaitingForADictationKey,
+    refuseShowABacklogTasksRecordFirst,
     refuseShowABrowserPageYouControlFirst,
     refuseShowABrowserWithControlAvailableFirst,
     refuseShowACardBesideABrowserPageFirst,
@@ -271654,6 +271791,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandSizeLarger": [],
     "commandSizeReset": [],
     "commandSizeSmaller": [],
+    "commandTaskChat": [],
+    "commandTaskChatWords": [],
     "commandTaskCloseDone": [],
     "commandTaskCloseDoneWords": [],
     "commandTaskEditTags": [],
@@ -273365,6 +273504,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordCareQuick": [],
     "recordChatClosed": ["key"],
     "recordChatMissing": ["key"],
+    "recordChatNotBacklog": ["key"],
     "recordChatNotWork": ["key"],
     "recordChatStarted": ["key"],
     "recordClosedBeforeStart": [],
@@ -273573,6 +273713,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseSettingsIsOpen": [],
     "refuseSettingsIsRecordingAKey": [],
     "refuseSettingsIsWaitingForADictationKey": [],
+    "refuseShowABacklogTasksRecordFirst": [],
     "refuseShowABrowserPageYouControlFirst": [],
     "refuseShowABrowserWithControlAvailableFirst": [],
     "refuseShowACardBesideABrowserPageFirst": [],
@@ -285741,6 +285882,21 @@ ${FRAME_KEYBOARD_SCRIPT}
       keys: [],
       get searchWords() {
         return searchWords(commandTaskCloseDoneWords());
+      }
+    },
+    // The shown backlog task record's Chat (docs/card-threads.md, "Chat about
+    // a backlog task"): opens the task's chat card, which starts nothing.
+    "task.chat": {
+      get label() {
+        return commandTaskChat();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskChatWords());
       }
     },
     // The shown task record's Edit tags (docs/task-tags.md): opens its menu

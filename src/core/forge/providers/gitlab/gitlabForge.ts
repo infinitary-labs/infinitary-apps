@@ -621,7 +621,7 @@ export class GitLabForge implements Forge {
     const sha =
       answer.merge_commit_sha ??
       answer.squash_commit_sha ??
-      (way === "merge" ? mergedHead : undefined);
+      (way !== "squash" ? mergedHead : undefined);
     const from = sha !== undefined && sha === mergedHead ? fastForwardStart(answer) : undefined;
     return {
       ...(sha ? { sha } : {}),

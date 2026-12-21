@@ -15,14 +15,12 @@ import { HOOKS_MAX, hookRunSchema } from "./hooks";
 import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
-import { browserPolicyAnswerSchema } from "./managedPolicy";
 import { personalVersionSchema } from "./personalSet";
 import {
   PLACEMENT_FACTS_ORDER,
   placementFactsAnswerSchema,
   placementFactsRequestSchema,
 } from "./placement";
-import { privateSiteSchema } from "./privateSites";
 import { persistentAskSchema, persistentSelectionSchema, reasoningSchema } from "./reasoning";
 import { runbookSkillFilesSchema, servedRunbookSchema } from "./runbooks";
 import { outsideDueSchema } from "./savedOutsideData";
@@ -51,6 +49,7 @@ import {
   placedTaskIdSchema,
   workOrderIdSchema,
 } from "./workIdentity";
+import { workLiveReads } from "./workLiveReads";
 import { secretWorkRequests } from "./workSecretRequests";
 import { staySchema } from "./workStay";
 import { HANDOVER_FILE_NAME, workRequestsOfTools } from "./workTools";
@@ -871,28 +870,7 @@ export const workRequests = {
         .optional(),
     }),
   },
-  /**
-   * The captain's private sites list, read live as a task's browser there
-   * opens a page (docs/task-browser.md, "Private sites"; major 15):
-   * the home lends it and that computer keeps no copy.
-   */
-  "inf:work:private-sites": {
-    effect: "read",
-    request: z.tuple([z.strictObject({ task: placedTaskIdSchema })]),
-    response: z.object({ sites: z.array(privateSiteSchema) }),
-  },
-  /**
-   * Whether the home's administrator turned off the built-in browser engine
-   * (the managed policy key `disableBuiltInBrowserEngine`), read live as a
-   * task's browser there opens (docs/managed-policy.md, "On every computer";
-   * `managed-browser-engine.md`): that computer combines it with its own
-   * policy, true winning; with it, its browser keys (`browserPolicyAnswerSchema`).
-   */
-  "inf:work:browser-policy": {
-    effect: "read",
-    request: z.tuple([z.strictObject({ task: placedTaskIdSchema })]),
-    response: browserPolicyAnswerSchema,
-  },
+  ...workLiveReads,
   /** One picture of a task's page while the captain watches it there; asked once, like the fact. */
   "inf:work:browser-frame": {
     effect: "change",

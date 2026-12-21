@@ -1,4 +1,5 @@
 import { HERE } from "@shared/deviceNames";
+import type { ReadTaskPushBranches } from "@shared/gitPush";
 import type { InvokeRequest, InvokeResponse, WorkInvokeChannel } from "@shared/ipc";
 import { browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
 import type { PlacedEventRecord } from "@shared/work";
@@ -51,6 +52,23 @@ export type RequestsReach = {
   numbersStays(deviceId: string): boolean;
 };
 
+export type PlacedPushOptions = { taskPushBranches?: ReadTaskPushBranches };
+
+function allowedAfterClose<C extends WorkInvokeChannel>(
+  channel: C,
+  request: InvokeRequest<C>[0],
+): boolean {
+  if (channel === "inf:work:browser-event") {
+    // A closing browser still copies back a sign-in (docs/task-browser.md).
+    return (request as InvokeRequest<"inf:work:browser-event">[0]).event.kind === "sign-in";
+  }
+  if (channel === "inf:work:secret-use") {
+    // A Secrets use that was started still reports how it ended.
+    return (request as InvokeRequest<"inf:work:secret-use">[0]).input.op === "ended";
+  }
+  return false;
+}
+
 export class PlacedRequests {
   /**
    * Each task's Secrets uses on the computer that runs it, as its session
@@ -63,7 +81,13 @@ export class PlacedRequests {
   constructor(
     private readonly options: Pick<
       PlacedSessionsOptions,
-      "tasks" | "devices" | "browsers" | "refreshSignIns" | "beforeKept" | "now"
+      | "tasks"
+      | "taskPushBranches"
+      | "devices"
+      | "browsers"
+      | "refreshSignIns"
+      | "beforeKept"
+      | "now"
     >,
     private readonly reach: RequestsReach,
   ) {}
@@ -88,17 +112,16 @@ export class PlacedRequests {
       const through = Math.max(...events.map((record) => record.seq));
       return { through, kept: through } as InvokeResponse<C>;
     }
-    // A browser that stops as its task closes copies a saved sign-in back
-    // after the close (docs/task-browser.md, "On another computer").
-    const copyBack =
-      channel === "inf:work:browser-event" &&
-      (request as InvokeRequest<"inf:work:browser-event">[0]).event.kind === "sign-in";
-    // A Secrets program started there tells how it ended after the close too.
-    const secretEnded =
-      channel === "inf:work:secret-use" &&
-      (request as InvokeRequest<"inf:work:secret-use">[0]).input.op === "ended";
-    if (TaskService.isClosed(record) && !copyBack && !secretEnded)
+    if (TaskService.isClosed(record) && !allowedAfterClose(channel, request))
       throw new Error(`That task is closed on ${HERE.this}.`);
+    if (channel === "inf:work:git-push-branches") {
+      // The work dispatcher validates the matching request; narrowing the channel does not narrow C.
+      const { destination } = request as InvokeRequest<"inf:work:git-push-branches">[0];
+      // Rights change with the task record and never replay a kept callback answer.
+      const answer = await this.pushBranches(record.id, destination);
+      // The channel checked above determines the reply schema.
+      return answer as InvokeResponse<C>;
+    }
     // A browser's fact and pictures are said once, and the next says it whole.
     if (channel === "inf:work:browser") {
       const { fact, unstarted } = request as InvokeRequest<"inf:work:browser">[0];
@@ -276,6 +299,14 @@ export class PlacedRequests {
     const session = heldSession(placed);
     if (!session) throw new NotHeldHere(`That task's conversation is not open on ${HERE.this}.`);
     return session;
+  }
+
+  private pushBranches(
+    taskId: string,
+    destination: InvokeRequest<"inf:work:git-push-branches">[0]["destination"],
+  ) {
+    if (!this.options.taskPushBranches) throw new Error("Task push records are not available.");
+    return this.options.taskPushBranches(taskId, destination);
   }
 
   private async events(

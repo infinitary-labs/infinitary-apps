@@ -3,6 +3,7 @@ import { runsForAnotherFirstmate } from "@shared/sshConnection";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/antigravitySession";
 import type { HomeDevices } from "../devices/homeDevices";
+import { taskPushBranchesOf } from "../homeProjectGit";
 import { reachedByCaptainKey } from "../orchestrator/computerFacts";
 import type { HomePersonalSet } from "../session/homePersonalSet";
 import type { SessionFactories } from "../session/session";
@@ -14,6 +15,22 @@ type PlacementDevices = Pick<
   HomeDevices,
   "work" | "pairing" | "signIns" | "sshConnections" | "reachOf" | "updatingOf"
 >;
+
+type HomePlacedSessionsOptions = Pick<
+  PlacedSessionsOptions,
+  "tasks" | "paths" | "browsers" | "now" | "selectors" | "policyOf"
+> & {
+  beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
+  homeDevices: PlacementDevices;
+  sessionFactories: SessionFactories;
+  repos: Pick<RepoRegistry, "get" | "list">;
+  workspace: Pick<WorkspaceService, "ensureDefaultRepo" | "dispatchBase">;
+  folderMissing: NonNullable<PlacedSessionsOptions["folderMissing"]>;
+  quotaCatalogModels: NonNullable<PlacedSessionsOptions["catalogModels"]>;
+  scheduleWorkPresentation: () => void;
+  broadcastEvent: PlacedSessionsOptions["broadcastEvent"];
+  homePersonalSet: HomePersonalSet;
+};
 
 export function startHomePlacedSessions({
   tasks,
@@ -32,21 +49,7 @@ export function startHomePlacedSessions({
   homePersonalSet,
   selectors,
   policyOf,
-}: Pick<
-  PlacedSessionsOptions,
-  "tasks" | "paths" | "browsers" | "now" | "selectors" | "policyOf"
-> & {
-  beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
-  homeDevices: PlacementDevices;
-  sessionFactories: SessionFactories;
-  repos: Pick<RepoRegistry, "get" | "list">;
-  workspace: Pick<WorkspaceService, "ensureDefaultRepo" | "dispatchBase">;
-  folderMissing: NonNullable<PlacedSessionsOptions["folderMissing"]>;
-  quotaCatalogModels: NonNullable<PlacedSessionsOptions["catalogModels"]>;
-  scheduleWorkPresentation: () => void;
-  broadcastEvent: PlacedSessionsOptions["broadcastEvent"];
-  homePersonalSet: HomePersonalSet;
-}): PlacedSessions {
+}: HomePlacedSessionsOptions): PlacedSessions {
   const {
     work: workDevices,
     pairing: devices,
@@ -57,6 +60,7 @@ export function startHomePlacedSessions({
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   return new PlacedSessions({
     tasks,
+    taskPushBranches: taskPushBranchesOf(tasks, repos),
     paths,
     beforeKept: beforeAct,
     devices: workDevices,

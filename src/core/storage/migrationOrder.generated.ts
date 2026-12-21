@@ -8,6 +8,7 @@ import { migration as projectBatchAsksStep } from "./migration-steps/project-bat
 import { migration as taskStayStateStep } from "./migration-steps/task-stay-state";
 import { migration as cardAppNoteStep } from "./migration-steps/card-app-note";
 import { migration as pluginListingStep } from "./migration-steps/plugin-listing";
+import { migration as openedPushHeadsStep } from "./migration-steps/opened-push-heads";
 
 export const MIGRATION_STEPS: readonly Migration[] = [
   cardRowEndingsStep,
@@ -18,4 +19,5 @@ export const MIGRATION_STEPS: readonly Migration[] = [
   taskStayStateStep,
   cardAppNoteStep,
   pluginListingStep,
+  openedPushHeadsStep,
 ];

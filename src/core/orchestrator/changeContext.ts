@@ -6,7 +6,7 @@ import { sameRequestLink } from "@shared/forge";
 import { type ChangeRequestKind, changeRequestKind } from "@shared/forgeKinds";
 import { notSignedInText } from "@shared/forges";
 import { acceptedValidation } from "@shared/liveValidation";
-import { MERGE_REVIEW_CAP, type MergeReview } from "@shared/mergeReview";
+import type { MergeReview } from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
@@ -31,13 +31,14 @@ import {
   isForkReview,
 } from "../forge";
 import type { StepRunner } from "../freeze/passSteps";
-import { currentChange, openedByTask, storyNumberOf } from "../storage/changeProjection";
+import { currentChange, storyNumberOf } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { checkoutOf, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangePresentations } from "./changePresentations";
+import { type ChangeSelectionOptions, selectionRecords } from "./changeSelection";
 import { carriedReview, type LineageFacts, type LineageQuestion } from "./mergeAuthorization";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
@@ -455,29 +456,12 @@ export class ChangeContext {
     return change.branch === record.branch ? this.options.tasks.changeFor(record.id) : undefined;
   }
 
-  /**
-   * Make the named pull request the task's current change (INF-2490,
-   * `primitives/changes.md`): the slot's readings then follow it. The task's
-   * own branch needs no selection; any other branch is selected by the
-   * review that named it. The review is kept either way.
-   */
-  select(record: TaskRecord, review: MergeReview, readURL?: string | null): void {
-    // The slot keeps only the newest MERGE_REVIEW_CAP reviews, so a pull
-    // request the task opened stays opened on each later review of it.
-    const named =
-      review.opened || !openedByTask(record, review.number, review.repoId ?? record.repoId)
-        ? review
-        : { ...review, opened: true as const };
-    const kept = [
-      named,
-      ...(record.delivery?.mergeReviews ?? []).filter((item) => item.id !== review.id),
-    ].slice(0, MERGE_REVIEW_CAP);
-    const own = review.branch === record.branch && !isForkReview(review);
-    this.options.tasks.delivery.recordPermissionRecords(record.id, {
-      mergeReviews: kept,
-      ...(own ? {} : { checkTarget: named }),
-    });
-    if (own) this.options.tasks.delivery.selectOwnChange(record.id, { ...review, url: readURL });
+  /** A referenced review selects the request; an own-branch review updates its existing selection. */
+  select(record: TaskRecord, review: MergeReview, options: ChangeSelectionOptions = {}): void {
+    const { own, permissions } = selectionRecords(record, review, options);
+    this.options.tasks.delivery.recordPermissionRecords(record.id, permissions);
+    if (own)
+      this.options.tasks.delivery.selectOwnChange(record.id, { ...review, url: options.url });
   }
 
   /**

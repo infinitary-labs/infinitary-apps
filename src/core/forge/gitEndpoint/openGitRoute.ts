@@ -1,5 +1,8 @@
 import { join } from "node:path";
 import { settingFrom } from "@shared/envSettings";
+import type { ForgeKind, forgeOf } from "@shared/forge";
+import { changeRequestHost } from "@shared/forgeKinds";
+import type { GitPushRepository, ReadTaskPushBranches } from "@shared/gitPush";
 import { clearGitRoute, configureGitRoute } from "../../hostEnv";
 import type { ForgeSignIns } from "../signIns";
 import { GitEndpoint, type GitEndpointOptions, type GitSignIn } from "./gitEndpoint";
@@ -46,6 +49,41 @@ export type AccountFor = (
 
 export { isRepository } from "@shared/forge";
 
+type GitPushSource = GitPushRepository & { kind: ForgeKind };
+
+const GIT_SUFFIX = /\.git$/;
+
+/** GitHub and Bitbucket fold project names; GitLab distinguishes their spelling. */
+export function namesPushRepository(
+  destination: GitPushRepository,
+  source: GitPushSource,
+): boolean {
+  const repository = destination.repository.replace(GIT_SUFFIX, "");
+  const fold = changeRequestHost(source.kind)?.foldsNames;
+  return (
+    destination.host === source.host.toLowerCase() &&
+    (fold
+      ? repository.toLowerCase() === source.repository.toLowerCase()
+      : repository === source.repository)
+  );
+}
+
+export function pushRepositoryIs(
+  destination: GitPushRepository,
+  where: ReturnType<typeof forgeOf>,
+): boolean {
+  return (
+    !!where.host &&
+    !!where.owner &&
+    !!where.name &&
+    namesPushRepository(destination, {
+      host: where.host,
+      repository: `${where.owner}/${where.name}`,
+      kind: where.kind,
+    })
+  );
+}
+
 /** What the endpoint reads of a computer's own sign-ins: the home's `ForgeSignIns`, or a computer's held ones. */
 export type GitSignInSource = Pick<
   ForgeSignIns,
@@ -55,15 +93,7 @@ export type GitSignInSource = Pick<
 export type GitRouteHandle = {
   endpoint: GitEndpoint;
   /** What the endpoint reads of the app's tasks and projects, once the stack that holds them is built. */
-  attach: (reads: {
-    ownedBranches: (taskId: string) => readonly string[] | Promise<readonly string[]>;
-    workingBranches?: (
-      host: string,
-      repository: string,
-    ) => readonly string[] | Promise<readonly string[]>;
-    /** The project a request is made for (`signInServing`); absent, none is, and the host's first account serves. */
-    accountFor?: AccountFor;
-  }) => void;
+  attach: (reads: { taskPushBranches: ReadTaskPushBranches; accountFor?: AccountFor }) => void;
   /** Closes the endpoint, deleting its keys, and sets its route aside. */
   close: () => void;
 };
@@ -90,7 +120,11 @@ export async function openGitRoute(options: {
   packaged: boolean;
   upstream?: GitEndpointOptions["upstream"];
 }): Promise<GitRouteHandle> {
-  let reads: Parameters<GitRouteHandle["attach"]>[0] = { ownedBranches: () => [] };
+  let reads: Parameters<GitRouteHandle["attach"]>[0] = {
+    taskPushBranches: () => {
+      throw new Error("The task push records have not opened.");
+    },
+  };
   const { signIns } = options;
   const endpoint = await GitEndpoint.open({
     keysDir: join(options.dir, "keys"),
@@ -98,8 +132,7 @@ export async function openGitRoute(options: {
     hosts: () => signIns.routedGitHosts(options.resetHosts()),
     signInFor: (owner, host, repository) =>
       signInServing(signIns, (...asked) => reads.accountFor?.(...asked), owner, host, repository),
-    ownedBranches: (taskId) => reads.ownedBranches(taskId),
-    workingBranches: (host, repository) => reads.workingBranches?.(host, repository) ?? [],
+    taskPushBranches: (taskId, destination) => reads.taskPushBranches(taskId, destination),
     log: (line) => signIns.noteGit(line),
     onRejected: (host) => signIns.rejected(host),
     upstream: options.upstream ?? ((host) => standInUpstream(options.packaged, host)),

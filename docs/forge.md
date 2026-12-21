@@ -402,10 +402,11 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   It never moves the default branch (read from the host before the push), a project's working branch, a tag, or a ref outside `refs/heads/`, and a key that only fetches pushes nothing, uploads no Git LFS object and makes or removes no Git LFS lock.
   A push moves nothing unless every ref it names may: git prints `! [remote rejected]` for each refused ref with the way that passes - the merge card for the default and working branches, a write the person approves for a tag, a new branch or the app's open change for someone else's - and "another ref in this push was refused" for the rest.
   Each endpoint keeps the branches each task created through it (`git-endpoint/created.json`).
-  A move of a started task carries that list to the endpoint where the task lands, in its pack's manifest (`created`, `src/core/workspace/workMove.ts`),
-  so the task can still push to and delete them there; a move off a computer out of reach carries none.
-  On a computer that runs work, a task owns the branch the home named for its working copy there, and the project's working branch is the one the home named with it, both kept in that computer's own data (`WorkingCopies`), never read from the repository, whose branch mark the crew can write.
-  Working branches that cannot be read push nothing.
+  A move carries that list in its pack (`src/core/workspace/workMove.ts`); a move off a computer out of reach carries none.
+  The home binds the task's branch to its prepared push remote or project origin, and keeps the host-confirmed source of pull requests the task explicitly opens or attaches.
+  Check reads and crew-writable Git marks grant no rights.
+  A current helper reads push rights live for its own tasks; if the home cannot confirm them the push moves nothing.
+  A known older home uses the helper's home-written branch note when it names this push repository.
 - **Fetch**: a task fetches any repository the sign-in can read, as before.
 - **Health**: each refusal and failure is a line in the code-host health log, and a host's 401 asks for a health read as an API refusal does.
 - **What it does not cover**: SSH origins stay the person's own agent and keys; hosts without an app sign-in keep the person's own helpers; a tool with its own git library (libgit2) does not read git's `insteadOf`; and GitHub CLI's own sign-in ("GitHub CLI's sign-in" above) and the person's other stores stay readable to a crewmate's command, which only a fenced shell closes.

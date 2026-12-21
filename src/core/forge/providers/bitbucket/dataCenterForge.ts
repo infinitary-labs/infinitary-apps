@@ -46,9 +46,9 @@ import {
   dataCenterProjectKey,
   dataCenterRepositoryPath,
 } from "./dataCenterProjects";
+import { dataCenterPushSource, type PullRequestJson, type RefJson } from "./dataCenterPullRequest";
 import {
   bitbucketDraftAsks,
-  type DataCenterReviewerJson,
   dataCenterReview,
   dataCenterReviewers,
   dataCenterUser,
@@ -80,31 +80,8 @@ import {
  */
 export type DataCenterForgeOptions = DataCenterOptions;
 
-type RefJson = {
-  id?: string;
-  displayId?: string;
-  latestCommit?: string;
-  repository?: DataCenterRepository | null;
-};
-
 /** The pull request states Data Center names. */
 const PULL_REQUEST_STATES = new Set(["OPEN", "MERGED", "DECLINED"]);
-
-type PullRequestJson = {
-  id: number;
-  version?: number;
-  title?: string;
-  description?: string | null;
-  /** `OPEN`, `MERGED` or `DECLINED`. */
-  state?: string;
-  draft?: boolean;
-  fromRef?: RefJson;
-  toRef?: RefJson;
-  reviewers?: DataCenterReviewerJson[];
-  author?: { user?: { name?: unknown; slug?: unknown } | null } | null;
-  links?: { self?: { href?: unknown }[] };
-  properties?: { mergeCommit?: { id?: unknown } | null } | null;
-};
 
 type BuildStatusJson = {
   key?: string;
@@ -764,6 +741,7 @@ export class DataCenterForge implements Forge {
     const base = branchOf(request.toRef);
     return {
       number: request.id,
+      ...dataCenterPushSource(request),
       ...(request.draft === true ? { draft: true } : {}),
       url: typeof page === "string" && page ? page : null,
       branch: branchOf(request.fromRef) ?? "",

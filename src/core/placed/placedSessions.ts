@@ -65,7 +65,7 @@ import type { PlacedLedger } from "./placedLedger";
 import { PlacedOpens } from "./placedOpens";
 import { deleteOutside, type OutsideReach } from "./placedOutside";
 import type { MoveCheckInput } from "./placedRehearsal";
-import { PlacedRequests } from "./placedRequests";
+import { type PlacedPushOptions, PlacedRequests } from "./placedRequests";
 import { type PlacedSession, working } from "./placedSession";
 import {
   awaitRoster,
@@ -133,9 +133,9 @@ const KEPT_JOBS = contractChange("kept-jobs");
 /** A move's rehearsal there (`landing-rehearsal.md`). */
 const LANDING_REHEARSAL = contractChange("landing-rehearsal");
 
-/** How long a computer with work is out of reach before the feed says so. */
 const OUT_OF_REACH_LINE_MS = 60_000;
-export type PlacedSessionsOptions = {
+
+export type PlacedSessionsOptions = PlacedPushOptions & {
   /**
    * Waited on before a computer is told what was kept, which it then
    * forgets (docs/devices.md, "Before an act that cannot be undone").

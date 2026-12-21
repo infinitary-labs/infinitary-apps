@@ -264,10 +264,18 @@ export class TaskDeliveryStore {
         `UPDATE task_permissions SET ${names.map((name) => `${name} = ?`).join(", ")} WHERE task_id = ?`,
       )
       .run(...Object.values(columns), taskId);
-    prepared(
-      this.db,
-      `DELETE FROM task_permissions WHERE task_id = ? AND ${PERMISSION_ROW_COLUMNS.map((column) => `${column} IS NULL`).join(" AND ")}`,
-    ).run(taskId);
+    if (!named) this.removeEmptyPermissions(taskId);
+  }
+
+  private removeEmptyPermissions(taskId: string): void {
+    // Historical schemas may not have newer permissions; only the stored columns determine emptiness.
+    const record = this.permissions(taskId);
+    if (
+      !record ||
+      Object.entries(record).some(([column, value]) => column !== "task_id" && value !== null)
+    )
+      return;
+    prepared(this.db, "DELETE FROM task_permissions WHERE task_id = ?").run(taskId);
   }
 
   deleteFor(taskId: string): void {

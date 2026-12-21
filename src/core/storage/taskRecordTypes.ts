@@ -882,12 +882,10 @@ export type TaskDelivery = {
    * or ended. An ended one stays as the record of how it ended.
    */
   mergeAuthorization?: MergeAuthorization;
-  /**
-   * Reviewed pull requests a merge card may name (FI3-1543).
-   * Selecting a referenced one updates the displayed `prNumber` and checks,
-   * but only `checkTarget` selects it; the task's own branch remains its own.
-   */
+  /** Reviews a merge card may name; only `checkTarget` selects one. */
   mergeReviews?: MergeReview[];
+  /** Explicit publication outlives the bounded history of individual check readings. */
+  openedPushHeads?: import("@shared/gitPush").OpenedPushHead[];
   /** Explicitly selected referenced pull request for status and check watches, never branch ownership. */
   checkTarget?: MergeReview;
   /**

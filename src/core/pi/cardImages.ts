@@ -31,6 +31,8 @@ import {
   cardTypefaceFileName,
   cardTypefaceUrl,
   isPictureTaskId,
+  isPlayableDemoSource,
+  isViewablePictureSource,
 } from "@shared/cardPictures";
 import type { CardDemo, CardPicture } from "@shared/cards";
 import { hasHook, hasHookClass, hookAttributes, hookValue } from "@shared/codeNames";
@@ -72,8 +74,10 @@ import { fontFaceUrls } from "./fontFaces";
  * the pictures and rewrites only that figure's `data-inf-demo` (to the frame
  * scheme's `media` host), `data-inf-demo-duration` (from the file) and
  * `data-inf-demo-sound` (`true` when the MP4 keeps a sound track; an
- * author's own mark on a silent one becomes `false`). A recording is never named by a
- * URL: one that is refuses the card.
+ * author's own mark on a silent one becomes `false`). A recording is named
+ * by a path, never a web URL; the one URL kept is the host's own minted
+ * address, as a merge card's body names a story's recording, which is left
+ * as written.
  *
  * A sound clip (docs/card-authoring.md "Sound clips") is markup too:
  * `<figure data-inf-sound="<path to an M4A, MP3 or WAV>">`, usually with a
@@ -128,9 +132,13 @@ export const SOUND_DURATION_ATTRIBUTE = "data-inf-sound-duration";
 /**
  * How long the host's probe may take over one recording before the card is
  * refused: a recording that cannot show three frames in this long is not
- * one the captain can play.
+ * one the captain can play. Seeking a recording's middle and end decodes
+ * every frame since the keyframe before them, so a long, high-resolution
+ * recording with sparse keyframes can take seconds on an idle computer and
+ * several times that on a busy one; the budget is generous because a
+ * refusal here costs the crewmate its whole recording.
  */
-export const MEDIA_PROBE_DEADLINE_MS = 5_000;
+export const MEDIA_PROBE_DEADLINE_MS = 15_000;
 /** A refusal's words for a recording the probe could not play; a scripted stand-in recognizes them. */
 export const DEMO_UNPLAYED_WORDS = "did not play back";
 
@@ -162,8 +170,9 @@ export type TypefaceProbeResult = { ok: true } | { ok: false; reason: string };
  * The host's isolated font loader (`src/main/mediaProbe.ts`): it loads a
  * card's fonts as web fonts, all in one window of its own, with no network,
  * sign-in or app bridge, through the same sanitizer a card's frame uses,
- * within `MEDIA_PROBE_DEADLINE_MS`, and answers one result per font in the
- * order given. The core stays free of Electron, so the host hands this in.
+ * within its own load limit (`TYPEFACE_LOAD_MS`), and answers one result per
+ * font in the order given. The core stays free of Electron, so the host
+ * hands this in.
  */
 export type TypefaceProbe = (
   typefaces: readonly {
@@ -896,22 +905,36 @@ export async function verifyCardImages(
     }
     return { tag, src };
   });
-  const demos = found.demos.map((demo) => {
+  const demos: { demo: FoundDemo; src: string; poster: number }[] = [];
+  for (const demo of found.demos) {
     const src = hookValue(Object.fromEntries(demo.attribs), "demo")?.trim() ?? "";
-    if (!src || isUrl(src)) {
+    const poster = demo.images[0];
+    const image = poster === undefined ? undefined : found.images[poster];
+    if (!src)
       throw new Error(
         `Card demo refused: ${DEMO_ATTRIBUTE} names the recording's file - a path in the working copy, or an absolute path in the task's evidence folder - never a URL.`,
       );
+    if (isUrl(src)) {
+      // The host's own kept copy, as a merge card's body names it: already
+      // verified, copied and served, so only the figure's shape is checked.
+      if (!isPlayableDemoSource(src))
+        throw new Error(
+          `Card demo refused: ${DEMO_ATTRIBUTE} names a recording's file - a path in the working copy, or an absolute path in the task's evidence folder - never a URL.`,
+        );
+      const shown = image ? (attribute(image, "src")?.trim() ?? "") : "";
+      if (demo.images.length !== 1 || !image || !isViewablePictureSource(shown))
+        throw new Error(
+          `Card demo refused: the demo figure for ${src} holds exactly one <img>, its poster - a picture the app can show - beside its <figcaption>.`,
+        );
+      continue;
     }
-    const poster = demo.images[0];
-    const image = poster === undefined ? undefined : found.images[poster];
     if (demo.images.length !== 1 || !image || !isNamed(image)) {
       throw new Error(
         `Card demo refused: the demo figure for ${src} holds exactly one <img>, its poster - a frame of the recording named by its file path - beside its <figcaption>.`,
       );
     }
-    return { demo, src, poster: poster as number };
-  });
+    demos.push({ demo, src, poster: poster as number });
+  }
   const named = found.images
     .map((image, index) => ({ image, index }))
     .filter(({ image }) => isNamed(image));

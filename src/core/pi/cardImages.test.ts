@@ -308,37 +308,46 @@ describe("verifyCardImages", () => {
   // URL scheme `c:`, it was left as written and the frame showed a blank picture with no refusal.
   it("judges a Windows drive-letter src as a path, never as a URL left as written", async () => {
     const at = await root();
-    // Off Windows the same text is a path relative to the working copy, so it reaches the path
-    // rules and the copy a Windows computer gives its absolute evidence path.
-    const windows = "C:\\Users\\captain\\evidence/shot.png";
-    await mkdir(join(at.worktree, "C:\\Users\\captain\\evidence"), { recursive: true });
-    await writeFile(join(at.worktree, windows), png(5, 4));
+    // A drive-letter path is absolute on Windows, where only the task's evidence folder may
+    // hold it; off Windows the same text is a path relative to the working copy, and reading it
+    // as one is what a Windows computer does with its absolute evidence path.
+    const onWindows = process.platform === "win32";
+    const evidenceDir = join(at.worktree, "..", "crewmates", "t1", "evidence");
+    await mkdir(evidenceDir, { recursive: true });
+    const context = onWindows ? { ...at, evidenceDir } : at;
+    const home = onWindows ? evidenceDir : join(at.worktree, "C:\\Users\\captain\\evidence");
+    await mkdir(home, { recursive: true });
+    const windows = join(home, "shot.png");
+    await writeFile(windows, png(5, 4));
 
     const { body, pictures } = await verifyCardImages(
       `<img src="${windows}" alt="After the change">`,
-      at,
+      context,
     );
     expect(pictures).toMatchObject([{ alt: "After the change", width: 5, height: 4 }]);
     expect(body).toBe(
       `<img src="app-frame://images/${pictures[0]?.id}.png" alt="After the change" width="5" height="4">`,
     );
 
-    for (const missing of [
-      "C:\\Users\\captain\\evidence\\gone.png",
-      "c:/Users/captain/evidence/gone.png",
-      "D:\\worktrees\\t1\\gone.png",
-    ]) {
-      await expect(verifyCardImages(`<img src="${missing}" alt="Gone">`, at)).rejects.toThrow(
+    for (const missing of onWindows
+      ? [join(home, "gone.png"), `${home.replaceAll("\\", "/")}/gone.png`]
+      : [
+          "C:\\Users\\captain\\evidence\\gone.png",
+          "c:/Users/captain/evidence/gone.png",
+          "D:\\worktrees\\t1\\gone.png",
+        ]) {
+      await expect(verifyCardImages(`<img src="${missing}" alt="Gone">`, context)).rejects.toThrow(
         `Card picture refused: file not found: ${missing}`,
       );
     }
     await writeFile(join(at.worktree, "poster.png"), png(4, 4));
+    const goneDemo = onWindows ? join(home, "gone.mp4") : "C:\\evidence\\gone.mp4";
     await expect(
       verifyCardImages(
-        `<figure data-inf-demo="C:\\evidence\\gone.mp4"><img src="poster.png" alt="Poster"></figure>`,
-        at,
+        `<figure data-inf-demo="${goneDemo}"><img src="poster.png" alt="Poster"></figure>`,
+        context,
       ),
-    ).rejects.toThrow(/file not found: C:\\evidence\\gone\.mp4/);
+    ).rejects.toThrow(`file not found: ${goneDemo}`);
   });
 
   it("refuses files that merely claim to be pictures, and GIF", async () => {
@@ -592,12 +601,32 @@ describe("verifyCardImages: demo recordings", () => {
       [`<figure data-inf-demo="https://example.com/a.mp4">${poster}</figure>`, /never a URL/],
       [
         `<figure data-inf-demo="app-frame://media/t1-${"a".repeat(32)}.mp4">${poster}</figure>`,
+        /holds exactly one <img>, its poster/,
+      ],
+      [
+        `<figure data-inf-demo="app-frame://media/not-minted.mp4">${poster}</figure>`,
         /never a URL/,
       ],
       [`<figure data-inf-demo="">${poster}</figure>`, /never a URL/],
     ] as const) {
       await expect(verifyCardImages(markup, at), markup).rejects.toThrow(refusal);
     }
+    expect(await copies(at)).toEqual([]);
+  });
+
+  // A merge card's body is the host's own: its demo figure names the kept
+  // recording and poster by the host's minted addresses, so there is nothing
+  // to verify or copy and every byte stays as written.
+  it("keeps a demo figure the host itself wrote, by its own kept addresses", async () => {
+    const at = await demoRoot();
+    const recording = `app-frame://media/t1-${"a".repeat(32)}.mp4`;
+    const poster = `app-frame://images/t1-${"b".repeat(32)}.png`;
+    const body = `<figure data-inf-demo="${recording}" data-inf-demo-duration="3000"><img src="${poster}" alt="Drag the row" width="48" height="27"><figcaption>Drag the row.</figcaption></figure>`;
+
+    const kept = await verifyCardImages(body, at);
+
+    expect(kept.body).toBe(body);
+    expect(kept.pictures).toEqual([]);
     expect(await copies(at)).toEqual([]);
   });
 

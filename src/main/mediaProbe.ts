@@ -28,7 +28,7 @@ import {
  * A preview's project fonts (docs/card-authoring.md "Fonts by reference") are
  * loaded the same way: all of a card's fonts in one window of the same kind,
  * through the same font sanitizer a card's frame uses, each must load as a
- * web font within the same deadline on a clock of its own, and the
+ * web font within its own load limit on a clock of its own, and the
  * sanitizer's own message is a refusal's reason (`./typefaceProbePage`).
  *
  * A card's sound clip (docs/card-authoring.md "Sound clips") plays the same

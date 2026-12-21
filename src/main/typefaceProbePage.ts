@@ -1,5 +1,3 @@
-import { MEDIA_PROBE_DEADLINE_MS } from "@core/pi/cardImages";
-
 /**
  * The font half of the host's probe (`./mediaProbe.ts`; docs/card-authoring.md
  * "Fonts by reference"), as plain text and plain functions, so it is read
@@ -7,8 +5,12 @@ import { MEDIA_PROBE_DEADLINE_MS } from "@core/pi/cardImages";
  * fonts, and how the page's console names the font its sanitizer refused.
  */
 
-/** How long each font may take to load in the probe page before it is refused, on its own clock. */
-export const TYPEFACE_LOAD_MS = MEDIA_PROBE_DEADLINE_MS;
+/**
+ * How long each font may take to load in the probe page before it is refused,
+ * on its own clock: a font either loads at once or is broken, so this is not
+ * the recording probe's longer budget for seeking and decoding pictures.
+ */
+export const TYPEFACE_LOAD_MS = 5_000;
 
 /**
  * How long the probe window itself may take to answer for all of a card's

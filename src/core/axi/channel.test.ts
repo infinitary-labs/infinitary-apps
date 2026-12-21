@@ -542,9 +542,8 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     });
     expect(claims).toHaveLength(1);
     // INF-10486 run-peak-line: every started run asks for its peak as it ends. The line
-    // measures the run's own process group alone, so it names what a later declaration
-    // must still cover: a run that booted a simulator read a peak of 19 MiB while the
-    // simulator's programs, in groups of their own, held gigabytes.
+    // measures the run's own process group alone, and a simulator the run boots runs
+    // outside that group, so the line names what a later declaration must still cover.
     const peak = await load(["peak", "--caller", "4242"]);
     expect(peak.exitCode).toBe(0);
     expect(peak.stdout).toBe(

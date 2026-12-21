@@ -123,7 +123,7 @@ ${notch ? `#left { width: ${leftWing}px; } #right { width: ${rightWing}px; }` : 
   function text(el, s) { el.textContent = s; }
   function css(name) { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)); }
   function row(into, key, title, extra, action, id) {
-    var r = document.createElement("div"); r.className = "row"; r.setAttribute("data-row", "");
+    var r = document.createElement("div"); r.className = "row"; r.setAttribute("data-row", ""); r.setAttribute("data-" + action, id);
     r.setAttribute("role", "button"); r.tabIndex = 0;
     var b = document.createElement("b"); text(b, key); r.appendChild(b);
     var s = document.createElement("span"); text(s, title); r.appendChild(s);

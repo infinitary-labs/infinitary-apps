@@ -124,7 +124,9 @@ export class GlanceHost {
       title: string;
       body: string;
       cardId?: string | undefined;
-      opening?: ((then?: (restarted: boolean) => void) => Promise<boolean>) | undefined;
+      opening?:
+        | ((then?: (restarted: boolean) => void | Promise<void>) => Promise<boolean>)
+        | undefined;
     },
     lost: () => void,
   ): boolean {

@@ -341,7 +341,7 @@ export class Shell {
   private openerOf(
     id: string,
     link?: () => ViewBackend,
-  ): (then?: (restarted: boolean) => void) => Promise<boolean> {
+  ): (then?: (restarted: boolean) => void | Promise<void>) => Promise<boolean> {
     const show = async (): Promise<boolean> => {
       // A switch still under way is waited for: refused as busy, this click would open on the wrong first mate.
       while (this.switching) await this.switching.catch(() => undefined);
@@ -354,7 +354,7 @@ export class Shell {
     return (then) => {
       const clicked = this.clicks.then(async () => {
         const restarted = await show().catch(() => false);
-        then?.(restarted);
+        await then?.(restarted);
         return restarted;
       });
       this.clicks = clicked.catch(() => undefined);

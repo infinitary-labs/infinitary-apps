@@ -1492,11 +1492,12 @@ export async function startApp(
                 return;
               }
               // No overlay here: the window shows the card, as a notification's click does.
-              noteNotifiedCard(cardId);
+              const taken = noteNotifiedCard(cardId);
               reopen();
               if (!restarted) frontWindows()[0]?.webContents.send("inf:cards:notified", {});
+              return taken;
             };
-            if (!opening) return open(false);
+            if (!opening) return void open(false);
             // A pop's click does what its notification's click does first: show the first mate it is from.
             // A switch makes a panel that is up settle its unsent words first (`beforeSwitch`).
             void opening(open);

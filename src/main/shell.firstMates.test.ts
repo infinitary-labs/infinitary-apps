@@ -858,22 +858,30 @@ describe("several first mates on one computer", () => {
     air.shell.ownNotifications.show({ title: "Decision", body: "Pick", cardId: "mine" });
     type Posted = {
       cardId: string;
-      opening: (then: (restarted: boolean) => void) => Promise<boolean>;
+      opening: (then: (restarted: boolean) => void | Promise<void>) => Promise<boolean>;
     };
     const [theirs, mine] = air.notified as unknown as Posted[];
-    // Each window takes the card its click noted, as the window a click brings up does.
     const click = (posted: Posted | undefined) =>
-      openNotified(posted?.cardId, posted?.opening, () =>
-        did.push(`${takeNotifiedCard()} on ${air.shell.firstMatesView().shown}`),
-      );
+      openNotified(posted?.cardId, posted?.opening, () => {
+        did.push(`open on ${air.shell.firstMatesView().shown}`);
+      });
+    // A window takes its card only once its page has started and read its cards, well after the click brought it up.
+    const pageStarts = () => new Promise((resolve) => setTimeout(resolve, 100));
     did.length = 0;
     holding = true;
     const first = click(theirs);
     const second = click(mine);
     await air.until(() => release !== undefined);
     release?.();
+    await air.until(() => did.includes(`open on ${proId}`));
+    await pageStarts();
+    expect(did).toEqual(["settle", `open on ${proId}`]);
+    expect(takeNotifiedCard()).toBe("report");
+    await air.until(() => did.includes(`open on ${OWN_FIRST_MATE}`));
+    await pageStarts();
+    expect(takeNotifiedCard()).toBe("mine");
     await Promise.all([first, second]);
-    expect(did).toEqual(["settle", `report on ${proId}`, "settle", `mine on ${OWN_FIRST_MATE}`]);
+    expect(did).toEqual(["settle", `open on ${proId}`, "settle", `open on ${OWN_FIRST_MATE}`]);
   });
 
   // Plan point 8: a first mate being left holds its own panel down, never another's click.

@@ -177,9 +177,15 @@ test("the glance is off until its switch in General is turned on, then shows the
 
     // A rest of the pointer on the shape drops the list under the counts.
     await glance.locator("#shape").dispatchEvent("mouseenter");
-    await expect(glance.locator("#list [data-row]")).toHaveCount(3);
-    await expect(glance.locator("#list")).toContainText(CHART);
-    await expect(glance.locator("#list")).toContainText(PAINT);
+    const drawn = glance.locator("#list [data-row]");
+    await expect(drawn).toHaveCount(3);
+    // In the order command search lists them below, each row opening its own card or task.
+    await expect(drawn.nth(0)).toHaveAttribute("data-card", CHART_ID);
+    await expect(drawn.nth(0)).toContainText(CHART);
+    await expect(drawn.nth(1)).toHaveAttribute("data-card", PAINT_ID);
+    await expect(drawn.nth(1)).toContainText(PAINT);
+    await expect(drawn.nth(2)).toHaveAttribute("data-task", WORKING_TASK_ID);
+    await expect(drawn.nth(2)).toContainText(WORKING);
     await glance.locator("#shape").dispatchEvent("mouseleave");
     await expect(glance.locator("#list")).toBeHidden();
 

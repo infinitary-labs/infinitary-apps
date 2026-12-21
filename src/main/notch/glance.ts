@@ -31,7 +31,7 @@ export type GlanceEnv = {
    */
   openCard(
     cardId: string,
-    opening?: (then?: (restarted: boolean) => void) => Promise<boolean>,
+    opening?: (then?: (restarted: boolean) => void | Promise<void>) => Promise<boolean>,
     fromPop?: boolean,
   ): void;
   /** Runs `run` every `ms` until the answer is called; the clock the Windows watch uses. */
@@ -124,7 +124,9 @@ export class NotchGlance {
       title: string;
       body: string;
       cardId?: string | undefined;
-      opening?: ((then?: (restarted: boolean) => void) => Promise<boolean>) | undefined;
+      opening?:
+        | ((then?: (restarted: boolean) => void | Promise<void>) => Promise<boolean>)
+        | undefined;
     },
     lost: () => void,
   ): boolean {
@@ -153,6 +155,8 @@ export class NotchGlance {
 
   dispose(): void {
     this.disposed = true;
+    // A display read still on its way places nothing.
+    this.reading += 1;
     this.watching?.();
     this.watching = undefined;
     this.clearPops();
@@ -175,7 +179,7 @@ export class NotchGlance {
    * nothing on screen no timer runs (docs/glance.md, "On Windows").
    */
   private watch(): void {
-    if (this.env.platform !== "win32") return;
+    if (this.disposed || this.env.platform !== "win32") return;
     // Wanted while the glance has something to say, even when a program that holds the screen hides it: it must come back when that program ends, which Windows does not announce.
     const wanted = this.on && (this.glance.working > 0 || this.glance.open > 0);
     if (wanted && !this.watching) {
@@ -249,6 +253,7 @@ export class NotchGlance {
   }
 
   private async place(): Promise<void> {
+    if (this.disposed) return;
     const reading = ++this.reading;
     const displays = this.on ? screen.getAllDisplays() : [];
     const builtIn = this.env.platform === "darwin" && displays.find((display) => display.internal);

@@ -8,33 +8,55 @@
  * no later window opens it again.
  */
 let notified: string | null = null;
+let accepted: (() => void) | undefined;
+/**
+ * How long a click waits for a window to take its card before the next click
+ * goes on: a page that cannot load, or cannot read its first mate's cards,
+ * never takes it.
+ */
+export const NOTIFIED_TAKE_LIMIT_MS = 10_000;
 
-export function noteNotifiedCard(cardId: string): void {
+/** Notes the card a window is to open; resolves once a window takes it, another card replaces it, or the limit passes. */
+export function noteNotifiedCard(cardId: string): Promise<void> {
+  accepted?.();
   notified = cardId;
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(bound);
+      if (accepted === done) accepted = undefined;
+      resolve();
+    };
+    const bound = setTimeout(done, NOTIFIED_TAKE_LIMIT_MS);
+    bound.unref?.();
+    accepted = done;
+  });
 }
 
 /**
  * What a notification's click does: `opening` shows its first mate, in turn
  * with other clicks, and `front` brings its window up. The card is noted
- * inside that turn, so a later click's card never takes its place while this
- * one waits for its first mate (docs/glance.md).
+ * inside that turn, and the turn lasts until the window takes it, so a later
+ * click neither takes its place nor switches first mates under it
+ * (docs/glance.md).
  */
 export async function openNotified(
   cardId: string | undefined,
-  opening: ((then: (restarted: boolean) => void) => Promise<boolean>) | undefined,
+  opening: ((then: (restarted: boolean) => void | Promise<void>) => Promise<boolean>) | undefined,
   front: (restarted: boolean) => void,
 ): Promise<void> {
   const open = (restarted: boolean) => {
-    if (cardId) noteNotifiedCard(cardId);
+    const taken = cardId ? noteNotifiedCard(cardId) : undefined;
     front(restarted);
+    return taken;
   };
   if (opening) await opening(open).catch(() => false);
-  else open(false);
+  else await open(false);
 }
 
 export function takeNotifiedCard(): string | null {
   const cardId = notified;
   notified = null;
+  accepted?.();
   return cardId;
 }
 

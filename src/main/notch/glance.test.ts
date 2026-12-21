@@ -506,8 +506,8 @@ describe("a display that changes size keeps the window and the bar drawn in it t
 
 // Intent: quitting quits (docs/glance.md, "Care"). The app once stayed running on a window the glance drew while it quit.
 describe("the glance at quit", () => {
-  it("takes its windows down, posts the pop it still owes, and draws none for what closing the others changes", async () => {
-    const { glance } = await shown("darwin");
+  it("takes its windows down, posts the pop it still owes, and neither draws nor watches again for what follows", async () => {
+    const { glance } = await shown("win32");
     const lost = vi.fn();
     glance.pop(NOTICE, lost);
     await flush();
@@ -519,8 +519,11 @@ describe("the glance at quit", () => {
 
     h.state.appHandlers.get("browser-window-blur")?.();
     h.state.screenHandlers.get("display-metrics-changed")?.();
+    glance.update(WORKING);
     await flush();
     await flush();
     expect(h.state.windows).toHaveLength(made);
+    // Windows watches for a full-screen program while the glance shows; quit leaves no watch running.
+    expect(clock.runs).toEqual([]);
   });
 });

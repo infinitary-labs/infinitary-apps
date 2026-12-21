@@ -90,6 +90,7 @@ export const SPLIT_OWNER_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/carefulRepair.test.ts",
       "src/core/orchestrator/changeRebuild.test.ts",
       "src/core/orchestrator/checkWatch.test.ts",
+      "src/core/orchestrator/conflictRepair.local.git.test.ts",
       "src/core/orchestrator/costLimits.test.ts",
       "src/core/orchestrator/crewSessions.leftModel.test.ts",
       "src/core/orchestrator/crewStarted.automation.test.ts",

@@ -160,7 +160,10 @@ it("gives a place's spent window to the run that took it only once the order is 
   f.pass(2_000);
   rmdirSync(holds);
   renameSync(aside, holds);
-  await f.line().forTask("A").cancel(old?.id ?? "");
+  await f
+    .line()
+    .forTask("A")
+    .cancel(old?.id ?? "");
   f.pass(2_000);
   // 3.6 processors are left beside R; A's window is unspent, so the small run passes it.
   expect(await f.claim("C", 4503, small)).toMatchObject({ state: "running" });

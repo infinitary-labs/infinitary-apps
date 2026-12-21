@@ -79,6 +79,8 @@ export type ForgeChange = {
   headSha: string;
   /** Source repository when the host reports it, including when the source is a fork. */
   headRepo?: string;
+  /** Verified repository for push authority, separate from the request's review identity. */
+  headPushRepo?: string;
   /** Request title; at a contributor merge, the verified story supplies the squash title. */
   title?: string;
   /** A prerequisite publication remains a draft until final proof is reviewed. */

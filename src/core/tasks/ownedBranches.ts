@@ -1,11 +1,8 @@
 import type { TaskService } from "./taskService";
 
 /**
- * The branches a task owns anywhere on its project's host: its recorded
- * branch and each branch it named through the app by opening a change from
- * it (docs/forge.md, "Crew git through the app"). The push rule moves only
- * these and the branches the task created through the git endpoint, and a
- * run read on one of them is the task's own run (docs/forge.md, "The run watch").
+ * The run watch counts the recorded branch and branches this task opened changes from.
+ * Pushes use repository-specific rights from `taskPushBranchesOf` instead.
  */
 export function ownedBranches(
   tasks: Pick<TaskService, "get" | "changesFor">,

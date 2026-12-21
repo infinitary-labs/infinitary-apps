@@ -142,7 +142,7 @@ describe("a short read watches only the task's own runs (INF-17847)", () => {
       createdFile: join(scratchDir("infinitary-own-runs-endpoint-"), "created.json"),
       hosts: () => [],
       signInFor: async () => undefined,
-      ownedBranches: () => [],
+      taskPushBranches: () => ({ owned: [], working: [] }),
       log: () => {},
     });
     onTestFinished(() => endpoint.close());

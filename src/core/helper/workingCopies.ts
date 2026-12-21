@@ -11,6 +11,7 @@ import {
 import { mkdir, readdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { forgeOf, forgePlace, type KnownForgeHost } from "@shared/forge";
+import type { GitPushRepository } from "@shared/gitPush";
 import { type SaidPart, saidLine, saidPart } from "@shared/i18n/said";
 import type { ProjectBlock } from "@shared/projectBlocks";
 import type { ContainerRuntime, RuntimeFact } from "@shared/runsIn";
@@ -25,7 +26,6 @@ import {
 } from "@shared/work";
 import type { BundledRef, OwnEarlierAt, ReadableRef } from "@shared/workCopies";
 import type { LANDING_REFUSED_THERE } from "@shared/workCopyOrders";
-import { z } from "zod";
 import { SaidError } from "../../shared/i18n/saidError";
 import { checkKeptFile, refuseUnkeptWork } from "../computers/copies";
 import { runtimeRefusal } from "../environments/runtimeFacts";
@@ -34,7 +34,7 @@ import { writePiece } from "../files/pieces";
 import { FolderHoldsMount, mountRefusal } from "../folderMounts";
 import type { GitEndpoint } from "../forge/gitEndpoint/gitEndpoint";
 import type { KeyOwner } from "../forge/gitEndpoint/keys";
-import { isRepository } from "../forge/gitEndpoint/openGitRoute";
+import { isRepository, pushRepositoryIs } from "../forge/gitEndpoint/openGitRoute";
 import { KeyedTurns } from "../keyedTurns";
 import type { RestingTaskFilesOptions } from "../tasks/restingTaskFiles";
 import { adoptTaskBranch } from "../workspace/adoptTaskBranch";
@@ -100,6 +100,7 @@ import {
   type WorkspaceServiceOptions,
 } from "../workspace/workspaceService";
 import { pathExists, repositoryOf, worktreeAdmin } from "../workspace/worktreeLink";
+import { type BranchNote, branchNoteSuffix, readBranchNote } from "./branchNotes";
 import { ProjectAccounts } from "./projectAccounts";
 
 /** A clone still being made; it takes its own name only once whole. */
@@ -214,15 +215,6 @@ export class RuntimeNotReady extends SaidError {
   }
 }
 
-const branchNoteSchema = z.object({
-  branch: z.string().min(1),
-  origin: z.string().optional(),
-  workingBranch: z.string().min(1).optional(),
-  /** The host's number for the account the project uses (`forge-accounts`). */
-  account: z.string().min(1).optional(),
-});
-type BranchNote = z.infer<typeof branchNoteSchema>;
-
 /** A slow or silent remote must not hold the home's start for long. */
 const FETCH_TIMEOUT_MS = 2 * 60 * 1000;
 
@@ -305,7 +297,7 @@ export class WorkingCopies {
     );
     keepAwayCopies(
       this.worktreesDir,
-      async (dir) => (await this.branchNote(basename(dir))) !== undefined,
+      async (dir) => (await readBranchNote(this.branchesDir, basename(dir))) !== undefined,
     );
   }
 
@@ -361,8 +353,16 @@ export class WorkingCopies {
   }
 
   /** The branch the home named for the task's working copy here, or null without one. */
-  async branchOf(task: string): Promise<string | null> {
-    return (await this.branchNote(task))?.branch ?? null;
+  async branchOf(task: string, destination?: GitPushRepository): Promise<string | null> {
+    const note = await readBranchNote(this.branchesDir, task);
+    if (!note) return null;
+    if (!destination) return note.branch;
+    const source = forgeOf(note.pushOrigin ?? note.origin, this.knownHosts());
+    // Notes from before push addresses may name the target of a fork contribution.
+    const matches = note.pushOrigin
+      ? pushRepositoryIs(destination, source)
+      : source.host === destination.host;
+    return matches ? note.branch : null;
   }
 
   /** The branches the task created through this computer's git endpoint, in every repository. */
@@ -372,7 +372,7 @@ export class WorkingCopies {
 
   /** The account the task's project uses, as the home named it; absent while its host held one. */
   async accountOfTask(task: string): Promise<string | undefined> {
-    return (await this.branchNote(task))?.account;
+    return (await readBranchNote(this.branchesDir, task))?.account;
   }
 
   /**
@@ -388,7 +388,7 @@ export class WorkingCopies {
   ): Promise<{ account?: string } | undefined> {
     const of = (account: string | undefined) => (account ? { account } : {});
     if (owner.kind === "task" || owner.kind === "cleanup") {
-      const note = await this.branchNote(owner.taskId);
+      const note = await readBranchNote(this.branchesDir, owner.taskId);
       // A task's fork and its project are on one host and use one account.
       if (note?.origin && forgeOf(note.origin).host === host.toLowerCase()) return of(note.account);
     }
@@ -396,7 +396,7 @@ export class WorkingCopies {
     if (named) return named;
     const names = await readdir(this.branchesDir).catch(() => [] as string[]);
     for (const name of names) {
-      const note = await this.branchNote(name.replace(/\.json$/, ""));
+      const note = await readBranchNote(this.branchesDir, name.replace(branchNoteSuffix, ""));
       if (note?.origin && isRepository(note.origin, host, repository)) return of(note.account);
     }
     return undefined;
@@ -406,10 +406,12 @@ export class WorkingCopies {
   async workingBranchesOf(host: string, repository: string): Promise<string[]> {
     const names = await readdir(this.branchesDir).catch(() => [] as string[]);
     const notes = await Promise.all(
-      names.map((name) => this.branchNote(name.replace(/\.json$/, ""))),
+      names.map((name) => readBranchNote(this.branchesDir, name.replace(branchNoteSuffix, ""))),
     );
     return notes.flatMap((note) =>
-      note?.workingBranch && isRepository(note.origin, host, repository)
+      note?.workingBranch &&
+      (isRepository(note.origin, host, repository) ||
+        isRepository(note.pushOrigin, host, repository))
         ? [note.workingBranch]
         : [],
     );
@@ -446,13 +448,6 @@ export class WorkingCopies {
     }
   }
 
-  private async branchNote(task: string): Promise<BranchNote | undefined> {
-    if (!placedTaskIdSchema.safeParse(task).success) return undefined;
-    const text = await readFile(join(this.branchesDir, `${task}.json`), "utf8").catch(() => "");
-    const parsed = branchNoteSchema.safeParse(text ? JSON.parse(text) : undefined);
-    return parsed.success ? parsed.data : undefined;
-  }
-
   /**
    * Whether the task's copy in `repoDir` is the project's at `origin`: by the
    * address its last prepare or follow noted, else the one its repository was
@@ -460,7 +455,7 @@ export class WorkingCopies {
    */
   private async isCopyOf(task: string, repoDir: string, origin: string): Promise<boolean> {
     const from =
-      (await this.branchNote(task))?.origin ??
+      (await readBranchNote(this.branchesDir, task))?.origin ??
       (await git(repoDir, ["config", "--get", "remote.origin.url"]).catch(() => ""));
     return sameProject(from, origin, this.knownHosts());
   }
@@ -601,10 +596,11 @@ export class WorkingCopies {
           }
           await this.forgetSavedNames(existing.repoDir);
           // A copy made before branches were noted here keeps the one it was made on.
-          if (branch || !(await this.branchNote(task)))
+          if (branch || !(await readBranchNote(this.branchesDir, task)))
             await this.noteBranch(task, {
               branch: branch ?? existing.branch,
               origin: project.origin,
+              pushOrigin: project.pushOrigin ?? project.origin,
               ...(workingBranch ? { workingBranch } : {}),
               ...(project.account ? { account: project.account } : {}),
             });
@@ -643,9 +639,8 @@ export class WorkingCopies {
       if (made.branch)
         await this.noteBranch(task, {
           branch: made.branch,
-          ...(project ? { origin: project.origin } : {}),
+          ...(project ? { ...project, pushOrigin: project.pushOrigin ?? project.origin } : {}),
           ...(workingBranch ? { workingBranch } : {}),
-          ...(project?.account ? { account: project.account } : {}),
         });
       return {
         dir: made.cwd,
@@ -1192,7 +1187,7 @@ export class WorkingCopies {
         to,
         restore,
       });
-      const note = await this.branchNote(task);
+      const note = await readBranchNote(this.branchesDir, task);
       if (note) await this.noteBranch(task, { ...note, branch: restore ? from : to });
     });
   }
@@ -1380,8 +1375,9 @@ export class WorkingCopies {
       if (arrived.created) this.gitCreated?.carryCreated(task, arrived.created);
       await this.noteBranch(task, {
         branch,
-        ...(project && "origin" in project ? { origin: project.origin } : {}),
-        ...(project && "origin" in project && project.account ? { account: project.account } : {}),
+        ...(project && "origin" in project
+          ? { ...project, pushOrigin: project.pushOrigin ?? project.origin }
+          : {}),
       });
       if (files.bundle) await rm(files.bundle, { force: true });
       await rm(pack, { force: true });

@@ -110,6 +110,8 @@ export type MergeReview = {
   /** Source identity read with this review; absent on older same-project reviews. */
   headRepo?: string;
   headRepoId?: number;
+  /** Whether the fork's author allows edits, read while preparing this review rather than reading checks. */
+  maintainerEditsAllowed?: boolean;
   base: string;
   branch: string;
   /** Who opened it, where its host said; absent on reviews read before authors were kept. */

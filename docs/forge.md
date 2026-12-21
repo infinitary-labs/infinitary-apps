@@ -561,15 +561,18 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   3. Pushes: the push advertisement offers only the features the endpoint reads (`pktLine.ts`), and every ref command is read before the pack and judged by the push rule below; a push the endpoint cannot read is refused.
   4. Git LFS batch replies: a link on the host itself comes back as an endpoint link, its headers kept by the endpoint and replaced by the shell's own key, since GitLab's batch reply carries a project LFS token there, or the request's own Authorization header (`lfs.ts`).
      A reply whose headers or LFS reply would carry the sign-in is refused, and no log line or error names it.
-- **The push rule** (`refRule.ts`): a crewmate's push may create, update, force or delete only branches its task owns - its recorded branch, a branch it opened a change from through the app, or one it created through the endpoint in that repository - and may create a branch that does not exist yet.
+- **The push rule** (`refRule.ts`): a task may create a new branch; it may move an existing branch only if it created it there or holds push rights for that destination.
   It never moves the default branch (read from the host before the push), a project's working branch, a tag, or a ref outside `refs/heads/`, and a key that only fetches pushes nothing, uploads no Git LFS object and makes or removes no Git LFS lock.
   A closed task's stop's key only deletes branches that task created, and uploads and locks nothing.
   A push moves nothing unless every ref it names may: git prints `! [remote rejected]` for each refused ref with the way that passes - the merge card for the default and working branches, a write the person approves for a tag, a new branch or the app's open change for someone else's - and "another ref in this push was refused" for the rest.
   Each endpoint keeps the branches each task created through it (`git-endpoint/created.json`).
-  A move of a started task carries that list to the endpoint where the task lands, in its pack's manifest (`created`, `src/core/workspace/workMove.ts`),
-  so the task can still push to and delete them there; a move off a computer out of reach carries none.
-  On a computer that runs work, a task owns the branch the home named for its working copy there, and the project's working branch is the one the home named with it, both kept in that computer's own data (`WorkingCopies`), never read from the repository, whose branch mark the crew can write.
-  Working branches that cannot be read push nothing.
+  A move carries that list in its pack (`src/core/workspace/workMove.ts`); a move off a computer out of reach carries none.
+  The home binds the task's branch to its prepared push remote or project origin and keeps the host-confirmed source of pull requests it opens or attaches.
+  Ordinary check reads and crew-writable Git marks grant no rights.
+  A review grants rights to its source branch only when the host confirms that the author allows maintainer edits.
+  A current helper reads push rights live; if the home refuses, the push moves nothing.
+  If the home does not answer or is older, the helper allows its locally created branches, new branches, and the branch in a matching home-written note.
+  A note with a push address matches only that repository; an older note without one matches any repository on the origin's host.
 - **Fetch**: a task fetches any repository the sign-in can read, as before.
 - **Health**: each refusal and failure is a line in the code-host health log, and a host's 401 asks for a health read as an API refusal does.
 - **What it does not cover**:

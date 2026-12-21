@@ -47,6 +47,7 @@ import {
   dataCenterProjectKey,
   dataCenterRepositoryPath,
 } from "./dataCenterProjects";
+import { dataCenterPushSource, type RefJson } from "./dataCenterPullSource";
 import {
   bitbucketDraftAsks,
   type DataCenterReviewerJson,
@@ -81,13 +82,6 @@ import {
  * so it offers no run logs, runs or release files (`workflows` is absent).
  */
 export type DataCenterForgeOptions = DataCenterOptions;
-
-type RefJson = {
-  id?: string;
-  displayId?: string;
-  latestCommit?: string;
-  repository?: DataCenterRepository | null;
-};
 
 /** The pull request states Data Center names. */
 const PULL_REQUEST_STATES = new Set(["OPEN", "MERGED", "DECLINED"]);
@@ -771,6 +765,7 @@ export class DataCenterForge implements Forge {
     const base = branchOf(request.toRef);
     return {
       number: request.id,
+      ...dataCenterPushSource(request.fromRef?.repository),
       ...(request.draft === true ? { draft: true } : {}),
       url: typeof page === "string" && page ? page : null,
       branch: branchOf(request.fromRef) ?? "",

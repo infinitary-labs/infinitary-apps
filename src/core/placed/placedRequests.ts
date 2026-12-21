@@ -1,4 +1,5 @@
 import { HERE } from "@shared/deviceNames";
+import type { ReadTaskPushBranches } from "@shared/gitPush";
 import type { InvokeRequest, InvokeResponse, WorkInvokeChannel } from "@shared/ipc";
 import { browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
 import type { PlacedEventRecord } from "@shared/work";
@@ -51,6 +52,10 @@ export type RequestsReach = {
   numbersStays(deviceId: string): boolean;
 };
 
+export type PlacedPushOptions = { taskPushBranches?: ReadTaskPushBranches };
+
+type PlacedDispatch<C extends WorkInvokeChannel> = { channel: C; request: InvokeRequest<C>[0] };
+
 export class PlacedRequests {
   /**
    * Each task's Secrets uses on the computer that runs it, as its session
@@ -63,10 +68,30 @@ export class PlacedRequests {
   constructor(
     private readonly options: Pick<
       PlacedSessionsOptions,
-      "tasks" | "devices" | "browsers" | "refreshSignIns" | "beforeKept" | "onDisk" | "now"
+      | "tasks"
+      | "taskPushBranches"
+      | "devices"
+      | "browsers"
+      | "refreshSignIns"
+      | "beforeKept"
+      | "onDisk"
+      | "now"
     >,
     private readonly reach: RequestsReach,
   ) {}
+
+  dispatch<C extends WorkInvokeChannel>(
+    deviceId: string,
+    { channel, request }: PlacedDispatch<C>,
+  ): Promise<InvokeResponse<C>> {
+    if (channel === "inf:work:git-push-branches")
+      // A fresh authority read never replays a kept callback answer.
+      return this.pushBranches(
+        deviceId,
+        request as InvokeRequest<"inf:work:git-push-branches">[0],
+      ) as Promise<InvokeResponse<C>>;
+    return this.answer(deviceId, channel, request);
+  }
 
   async answer<C extends WorkInvokeChannel>(
     deviceId: string,
@@ -303,6 +328,16 @@ export class PlacedRequests {
     const session = heldSession(placed);
     if (!session) throw new NotHeldHere(`That task's conversation is not open on ${HERE.this}.`);
     return session;
+  }
+
+  private async pushBranches(
+    deviceId: string,
+    { task, stay, destination }: InvokeRequest<"inf:work:git-push-branches">[0],
+  ) {
+    const refusal = this.refusalOf(deviceId, task, stay, false);
+    if (refusal) throw refusal;
+    if (!this.options.taskPushBranches) throw new Error("Task push records are not available.");
+    return this.options.taskPushBranches(task, destination);
   }
 
   private async events(

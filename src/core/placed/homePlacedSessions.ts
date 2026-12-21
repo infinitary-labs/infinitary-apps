@@ -3,6 +3,7 @@ import { runsForAnotherFirstmate } from "@shared/sshConnection";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/antigravitySession";
 import type { HomeDevices } from "../devices/homeDevices";
+import { taskPushBranchesOf } from "../homeProjectGit";
 import { reachedByCaptainKey } from "../orchestrator/computerFacts";
 import type { SaidPolicies } from "../policy/computerPolicies";
 import type { HomePersonalSet } from "../session/homePersonalSet";
@@ -70,6 +71,7 @@ export function startHomePlacedSessions({
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   const sessions = new PlacedSessions({
     tasks,
+    taskPushBranches: taskPushBranchesOf(tasks, repos),
     paths,
     beforeKept: beforeAct,
     onDisk,
@@ -98,8 +100,7 @@ export function startHomePlacedSessions({
     projectName: (repoId) => repos.get(repoId)?.name,
     // A placed task's branch and kept work come into its project's own
     // repository here, or this Mac's local workspace for a task with none.
-    homeRepo: async (repoId) =>
-      repoId ? repos.get(repoId)?.path : await workspace.ensureDefaultRepo(),
+    homeRepo: async (repoId) => (repoId ? repos.get(repoId)?.path : workspace.ensureDefaultRepo()),
     refreshDefaultBranch: (repoDir) => workspace.dispatchBase(repoDir),
     folderMissing,
     projectOrigin: (repoId) => repos.get(repoId)?.origin,

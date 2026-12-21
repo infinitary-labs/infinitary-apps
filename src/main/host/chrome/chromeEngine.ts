@@ -352,6 +352,11 @@ export type ChromeEngineOptions = {
    * the person meant for their own.
    */
   ownBrowser?: (url: string | undefined) => void;
+  /**
+   * The executable to start from in the installed one's place
+   * (`./engineCopy.ts`). One that does not start leaves the installed one.
+   */
+  startFrom?: (installed: string) => Promise<string>;
 };
 
 /**
@@ -516,7 +521,23 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   const start = async (proxy: string | undefined, managed: boolean): Promise<Running> => {
     const spawned: { child?: ChildProcess } = {};
     try {
-      return await startChrome(proxy, managed, spawned);
+      const installed = options.executable();
+      if (!installed) {
+        throw new ChromeUnavailable("not-installed", `no ${name} on this computer`);
+      }
+      const from = (await options.startFrom?.(installed)) ?? installed;
+      try {
+        return await startChrome(from, proxy, managed, spawned);
+      } catch (error) {
+        const refused = error instanceof ChromeUnavailable && error.reason === "would-not-start";
+        if (from === installed || !refused) throw error;
+        options.log(`[task-browser] ${name}'s copy did not start: ${String(error)}`);
+        // The one that failed holds the profile until it exits.
+        const child = spawned.child;
+        if (child?.pid !== undefined && child.exitCode === null && child.signalCode === null)
+          await new Promise<void>((resolve) => child.once("exit", () => resolve()));
+        return await startChrome(installed, proxy, managed, spawned);
+      }
     } catch (error) {
       startFailed(spawned.child);
       throw error;
@@ -524,12 +545,11 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   };
 
   const startChrome = async (
+    executable: string,
     proxy: string | undefined,
     managed: boolean,
     spawned: { child?: ChildProcess },
   ): Promise<Running> => {
-    const executable = options.executable();
-    if (!executable) throw new ChromeUnavailable("not-installed", `no ${name} on this computer`);
     // The browser's own policy is read before it starts: one that turns off
     // its debugging pipe would only let it time out.
     const policy = managed && options.policy ? await options.policy() : undefined;

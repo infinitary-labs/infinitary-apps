@@ -1,0 +1,141 @@
+import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdir, readdir, readFile, rename, rm } from "node:fs/promises";
+import { posix } from "node:path";
+import { promisify } from "node:util";
+
+/**
+ * On a Mac, the app the engine's Chrome runs from: a clone of the installed
+ * one, its bytes and signature unchanged, in a folder named differently. macOS
+ * opens an app by name or bundle id in the running copy that started first,
+ * unless that copy runs from a folder of another name; then the installed app
+ * gets it, running or not (docs/task-browser.md, "The person's own browser on
+ * a Mac").
+ */
+
+/**
+ * Any name but the installed app's. It must end in `.app`: Chrome finds its
+ * own app by that, and without it refuses every process it starts for a page.
+ */
+// i18n-exempt: a folder name under the app's data, never words the app shows
+const COPY_FOLDER = "Task Browser Chrome.app";
+
+/**
+ * How long a new copy's first run may take. macOS checks an app's files the
+ * first time they run from a new place, about half a minute for Chrome's and
+ * longer on a busy computer, well past the engine's start limit.
+ */
+const CHECK_MS = 180_000;
+
+const run = promisify(execFile);
+
+/**
+ * APFS clones each file, which takes no more disk until Chrome's update
+ * replaces the installed one; elsewhere `cp` copies.
+ */
+async function cloneFolder(from: string, to: string, env: NodeJS.ProcessEnv): Promise<void> {
+  await run("/bin/cp", ["-cRp", from, to], { env });
+}
+
+/** Runs the program once to print its version: macOS's check, with no window and no profile. */
+async function checkByRunning(executable: string, env: NodeJS.ProcessEnv): Promise<void> {
+  await run(executable, ["--version"], { env, timeout: CHECK_MS });
+}
+
+export type EngineCopyOptions = {
+  /** The app's own folder for the copies. */
+  folder: string;
+  env: () => NodeJS.ProcessEnv;
+  log: (line: string) => void;
+  clone?: (from: string, to: string, env: NodeJS.ProcessEnv) => Promise<void>;
+  check?: (executable: string, env: NodeJS.ProcessEnv) => Promise<void>;
+};
+
+export type EngineCopy = {
+  /**
+   * The executable to start the engine from, given the installed one: the
+   * same program in the copy of its app once that is ready, and until then
+   * the installed one, while the copy is made. A browser never waits for it.
+   */
+  executableFor: (installed: string) => Promise<string>;
+  /** Settles once no copy is being made. */
+  settled: () => Promise<void>;
+};
+
+/**
+ * A browser updated while the app runs gets a copy of its own, since the one
+ * already running still reads its files; the copies of other versions go when
+ * the app next starts. A copy that cannot be made leaves the installed
+ * executable, so the browser still opens.
+ */
+export function createEngineCopy(options: EngineCopyOptions): EngineCopy {
+  const clone = options.clone ?? cloneFolder;
+  const check = options.check ?? checkByRunning;
+  const ready = new Set<string>();
+  const making = new Map<string, Promise<void>>();
+  let tidied: Promise<void> | undefined;
+
+  const fellBack = (error: unknown): void =>
+    // i18n-exempt: a line in the app's log, which no window shows
+    options.log(`[task-browser] the browser runs from where it is installed: ${String(error)}`);
+
+  /** Every folder but this version's, once: no Chrome of this run has started from any yet. */
+  const tidy = async (version: string): Promise<void> => {
+    const names = await readdir(options.folder).catch(() => []);
+    await Promise.all(
+      names
+        .filter((name) => name !== version)
+        .map((name) => rm(posix.join(options.folder, name), { recursive: true, force: true })),
+    );
+  };
+
+  const make = async (bundle: string, version: string, program: string): Promise<void> => {
+    tidied ??= tidy(version);
+    await tidied;
+    const copy = posix.join(options.folder, version, COPY_FOLDER);
+    if (existsSync(copy)) {
+      // Checked before it was kept; macOS may check it again after a restart.
+      await check(posix.join(copy, program), options.env());
+      return;
+    }
+    const staging = posix.join(options.folder, version, "staging");
+    await mkdir(posix.dirname(copy), { recursive: true });
+    try {
+      // What an app that quit while copying left.
+      await rm(staging, { recursive: true, force: true });
+      await clone(bundle, staging, options.env());
+      await check(posix.join(staging, program), options.env());
+      // Renamed whole, so a copy cut short or unchecked is never taken for one.
+      await rename(staging, copy);
+    } finally {
+      await rm(staging, { recursive: true, force: true }).catch(() => undefined);
+    }
+  };
+
+  return {
+    executableFor: async (installed) => {
+      const bundle = posix.dirname(posix.dirname(posix.dirname(installed)));
+      const program = posix.relative(bundle, installed);
+      try {
+        // Its version is in it, so an update reads as another app.
+        const info = await readFile(posix.join(bundle, "Contents", "Info.plist"));
+        const version = createHash("sha256").update(info).digest("hex").slice(0, 16);
+        const executable = posix.join(options.folder, version, COPY_FOLDER, program);
+        if (ready.has(version) && existsSync(executable)) return executable;
+        if (!making.has(version)) {
+          const made = make(bundle, version, program)
+            .then(() => void ready.add(version), fellBack)
+            .finally(() => making.delete(version));
+          making.set(version, made);
+        }
+      } catch (error) {
+        fellBack(error);
+      }
+      return installed;
+    },
+    settled: async () => {
+      await Promise.all([...making.values()]);
+    },
+  };
+}

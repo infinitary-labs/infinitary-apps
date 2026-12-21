@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "mac-own-chrome-gets-app-commands",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Other apps reach your own Google Chrome while a task's browser runs",
+      "body": "On a Mac, another app that opened or switched to Google Chrome could reach a task's browser instead of your own Chrome, and type into a window you could not see. The task's browser now runs from a copy of Chrome that macOS keeps apart from yours, with the same saved sign-ins and no extra disk space. Until the copy is ready, such as at first use or after Chrome updates, it may still run from your Chrome app. An app that reads the list of running programs itself can still pick the task's browser. Microsoft Edge is unchanged.",
+      "noPicture": "Nothing in Infinitary's window changes; what changes is which Chrome another app reaches, which a still picture cannot show.",
+      "noDocsSite": "The crew's browser page already says the task's browser is kept apart from your own, and describes no way another app reaches it.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -41,7 +41,7 @@ it("says nothing until a card put aside is back in front, and nothing for one th
     },
   });
   state().applyCards([first, aside]);
-  const opening = openNotifiedCard(useShellStore.getState, useShellStore.subscribe);
+  const opening = openNotifiedCard(useShellStore.getState);
   await vi.waitFor(() => expect(restore).toBeDefined());
   expect(openedNotified).not.toHaveBeenCalled();
   restore?.();
@@ -51,6 +51,82 @@ it("says nothing until a card put aside is back in front, and nothing for one th
 
   openedNotified.mockClear();
   takeNotified.mockResolvedValue({ cardId: "gone", delivery: 9 });
-  await openNotifiedCard(useShellStore.getState, useShellStore.subscribe);
+  await openNotifiedCard(useShellStore.getState);
+  expect(openedNotified).not.toHaveBeenCalled();
+});
+
+// Plan point 8: the newest click's card stays in front, however late an older click's read or restore ends.
+it.each(["minimize", "list"] as const)(
+  "moves nothing when an old %s ends after a newer click",
+  async (slow) => {
+    const { openNotifiedCard } = await import("./stackActions");
+    const first = card({ id: "first", status: "ready" });
+    const second = card({ id: "second", status: "ready" });
+    const aside = card({
+      id: "aside",
+      status: "ready",
+      ...(slow === "minimize" ? { minimized: true as const } : {}),
+    });
+    let finish: (() => void) | undefined;
+    let listed: Card[] = slow === "minimize" ? [first, second, aside] : [first, second];
+    const later = (then: () => void) =>
+      new Promise<void>((resolve) => {
+        finish = () => {
+          then();
+          resolve();
+        };
+      });
+    const openedNotified = vi.fn(async () => {});
+    const takeNotified = vi.fn(async () => ({ cardId: "aside", delivery: 8 }));
+    vi.stubGlobal("window", {
+      infinitary: {
+        cards: {
+          takeNotified,
+          openedNotified,
+          list: async () => {
+            if (slow === "list" && !finish) await later(() => {});
+            return listed;
+          },
+          minimize: () =>
+            later(() => {
+              listed = [first, second, card({ id: "aside", status: "ready" })];
+            }),
+        },
+      },
+    });
+    state().applyCards(listed);
+    const old = openNotifiedCard(useShellStore.getState);
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    takeNotified.mockResolvedValue({ cardId: "second", delivery: 9 });
+    await openNotifiedCard(useShellStore.getState);
+    expect(shownId()).toBe("second");
+    if (slow === "list") listed = [first, second, aside];
+    finish?.();
+    await old;
+    expect(shownId()).toBe("second");
+    expect(openedNotified).toHaveBeenCalledTimes(1);
+    expect(openedNotified).toHaveBeenCalledWith(9);
+  },
+);
+
+it("ends without a word when the restore is refused", async () => {
+  const { openNotifiedCard } = await import("./stackActions");
+  const first = card({ id: "first", status: "ready" });
+  const aside = card({ id: "aside", status: "ready", minimized: true });
+  const openedNotified = vi.fn(async () => {});
+  vi.stubGlobal("window", {
+    infinitary: {
+      cards: {
+        takeNotified: async () => ({ cardId: "aside", delivery: 8 }),
+        openedNotified,
+        minimize: async () => {
+          throw new Error("this card could not be brought back");
+        },
+      },
+    },
+  });
+  state().applyCards([first, aside]);
+  await openNotifiedCard(useShellStore.getState);
+  expect(shownId()).toBe("first");
   expect(openedNotified).not.toHaveBeenCalled();
 });

@@ -29,7 +29,9 @@ import { viewShell as shell } from "../../tests/helpers/viewShell";
 import { CardOverlayController } from "./cardOverlay";
 import {
   noteNotifiedCard,
+  noticedCard,
   openedNotifiedCard,
+  openGlanceCard,
   openNotified,
   takeNotifiedCard,
 } from "./notifiedCard";
@@ -863,7 +865,9 @@ describe("several first mates on one computer", () => {
     air.shell.ownNotifications.show({ title: "Decision", body: "Pick", cardId: "mine" });
     type Posted = {
       cardId: string;
-      opening: (then: (restarted: boolean) => void | Promise<void>) => Promise<boolean>;
+      opening: (
+        then: (restarted: boolean, stays: () => boolean) => void | Promise<void>,
+      ) => Promise<boolean>;
     };
     const [theirs, mine] = air.notified as unknown as Posted[];
     const click = (posted: Posted | undefined) =>
@@ -933,6 +937,35 @@ describe("several first mates on one computer", () => {
     await click(theirs);
     expect(did).toEqual([`open on ${OWN_FIRST_MATE}`]);
     expect(takeNotifiedCard().cardId).toBeNull();
+
+    // A Glance pop's click, the overlay there to take it: a refused switch opens neither.
+    const summoned: string[] = [];
+    const noticed = noticedCard();
+    did.length = 0;
+    await theirs?.opening?.((_restarted, stays) =>
+      openGlanceCard(
+        "report",
+        stays,
+        (cardId) => summoned.push(cardId),
+        () => void did.push("window"),
+      ),
+    );
+    expect(summoned).toEqual([]);
+    expect(noticedCard()).toBe(noticed);
+    expect(did).toEqual(["window"]);
+    expect(takeNotifiedCard().cardId).toBeNull();
+    // Its own first mate shown, the overlay takes it and the window is left alone.
+    await mine?.opening?.((_restarted, stays) =>
+      openGlanceCard(
+        "mine",
+        stays,
+        (cardId) => summoned.push(cardId),
+        () => void did.push("window"),
+      ),
+    );
+    expect(summoned).toEqual(["mine"]);
+    expect(noticedCard()).toBe("mine");
+    expect(did).toEqual(["window"]);
   });
 
   // Plan point 8: a first mate being left holds its own panel down, never another's click.

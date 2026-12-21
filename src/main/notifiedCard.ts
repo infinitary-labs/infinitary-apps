@@ -66,6 +66,28 @@ export async function openNotified(
   else await open(false);
 }
 
+/**
+ * A Glance click on a card: the overlay where there is one, else the window.
+ * A window that does not show the card's first mate, its switch refused,
+ * opens nothing either way; it only comes to the front.
+ */
+export function openGlanceCard(
+  cardId: string,
+  stays: () => boolean,
+  overlay: ((cardId: string) => void) | null,
+  front: () => void,
+): Promise<void> {
+  const here = stays();
+  if (here) noteNoticedCard(cardId);
+  if (here && overlay) {
+    overlay(cardId);
+    return Promise.resolve();
+  }
+  const opened = noteNotifiedCard(cardId, stays);
+  front();
+  return opened;
+}
+
 /** The card a window is to open now, for a page of the first mate it is from; it stays until opened. */
 export function takeNotifiedCard(): { cardId: string | null; delivery?: number } {
   if (!notified?.stays()) return { cardId: null };

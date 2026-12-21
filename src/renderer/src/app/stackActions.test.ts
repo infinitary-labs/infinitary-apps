@@ -949,7 +949,7 @@ describe("a click on a card's notification", () => {
     });
     state().applyCards([first]);
     expect(shownId()).toBe("first");
-    await openNotifiedCard(useShellStore.getState, useShellStore.subscribe);
+    await openNotifiedCard(useShellStore.getState);
     expect(shownId()).toBe("asked");
     expect(opened).toEqual(["asked"]);
     expect(openedNotified).toHaveBeenCalledWith(7);
@@ -957,7 +957,7 @@ describe("a click on a card's notification", () => {
     // Opened, it is retired: nothing is asked for after.
     takeNotified.mockResolvedValue({ cardId: null, delivery: 7 });
     state().focusCard("first");
-    await openNotifiedCard(useShellStore.getState, useShellStore.subscribe);
+    await openNotifiedCard(useShellStore.getState);
     expect(shownId()).toBe("first");
   });
 });

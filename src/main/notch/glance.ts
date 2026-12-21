@@ -69,6 +69,7 @@ export class NotchGlance {
   private panels = new Map<number, Panel>();
   private reading = 0;
   private watching: (() => void) | undefined;
+  private disposed = false;
 
   constructor(private readonly env: GlanceEnv) {
     const again = () => this.paintAll();
@@ -89,6 +90,8 @@ export class NotchGlance {
     screen.on("display-added", place);
     screen.on("display-removed", place);
     screen.on("display-metrics-changed", place);
+    // Quit closes the windows, and what that changes would draw a new one that keeps the app running.
+    app.on("before-quit", () => this.dispose());
   }
 
   /** This computer's switch changed, or was read at start. */
@@ -125,7 +128,7 @@ export class NotchGlance {
     },
     lost: () => void,
   ): boolean {
-    if (!this.on || !notice.cardId) return false;
+    if (this.disposed || !this.on || !notice.cardId) return false;
     const point = screen.getCursorScreenPoint();
     const id = screen.getDisplayNearestPoint(point).id;
     let took = false;
@@ -149,6 +152,7 @@ export class NotchGlance {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.watching?.();
     this.watching = undefined;
     this.clearPops();
@@ -370,6 +374,7 @@ export class NotchGlance {
   }
 
   private paint(id: number): void {
+    if (this.disposed) return;
     const hidden = this.hidden(id);
     const panel = hidden ? this.panels.get(id) : this.panel(id);
     if (!panel || panel.win.isDestroyed()) return;

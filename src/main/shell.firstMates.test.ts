@@ -27,6 +27,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest } from "../../tests/helpers/shellStandIns";
 import { viewShell as shell } from "../../tests/helpers/viewShell";
 import { CardOverlayController } from "./cardOverlay";
+import { openNotified, takeNotifiedCard } from "./notifiedCard";
 import type { ShellOptions } from "./shell";
 import { VIEW_TAKE_OVER_WORDS } from "./view/viewTakeOver";
 
@@ -855,17 +856,24 @@ describe("several first mates on one computer", () => {
     await air.until(() => air.notified.length === 1);
     air.window.focused = false;
     air.shell.ownNotifications.show({ title: "Decision", body: "Pick", cardId: "mine" });
-    type Posted = { opening: (then: () => void) => Promise<boolean> };
+    type Posted = {
+      cardId: string;
+      opening: (then: (restarted: boolean) => void) => Promise<boolean>;
+    };
     const [theirs, mine] = air.notified as unknown as Posted[];
-    const open = () => did.push(`open on ${air.shell.firstMatesView().shown}`);
+    // Each window takes the card its click noted, as the window a click brings up does.
+    const click = (posted: Posted | undefined) =>
+      openNotified(posted?.cardId, posted?.opening, () =>
+        did.push(`${takeNotifiedCard()} on ${air.shell.firstMatesView().shown}`),
+      );
     did.length = 0;
     holding = true;
-    const first = theirs?.opening(open);
-    const second = mine?.opening(open);
+    const first = click(theirs);
+    const second = click(mine);
     await air.until(() => release !== undefined);
     release?.();
     await Promise.all([first, second]);
-    expect(did).toEqual(["settle", `open on ${proId}`, "settle", `open on ${OWN_FIRST_MATE}`]);
+    expect(did).toEqual(["settle", `report on ${proId}`, "settle", `mine on ${OWN_FIRST_MATE}`]);
   });
 
   // Plan point 8: a first mate being left holds its own panel down, never another's click.

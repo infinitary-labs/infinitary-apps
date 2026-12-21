@@ -13,6 +13,25 @@ export function noteNotifiedCard(cardId: string): void {
   notified = cardId;
 }
 
+/**
+ * What a notification's click does: `opening` shows its first mate, in turn
+ * with other clicks, and `front` brings its window up. The card is noted
+ * inside that turn, so a later click's card never takes its place while this
+ * one waits for its first mate (docs/glance.md).
+ */
+export async function openNotified(
+  cardId: string | undefined,
+  opening: ((then: (restarted: boolean) => void) => Promise<boolean>) | undefined,
+  front: (restarted: boolean) => void,
+): Promise<void> {
+  const open = (restarted: boolean) => {
+    if (cardId) noteNotifiedCard(cardId);
+    front(restarted);
+  };
+  if (opening) await opening(open).catch(() => false);
+  else open(false);
+}
+
 export function takeNotifiedCard(): string | null {
   const cardId = notified;
   notified = null;

@@ -1,7 +1,8 @@
 import type { Card } from "@shared/cards";
-import type { TaskView } from "@shared/tasks";
+import type { TaskBoardDelta, TaskView } from "@shared/tasks";
 import { expect, it, vi } from "vitest";
-import { type CardSearchState, cardSearchRows, listedBoard, listedRows } from "./cardSearchRows";
+import { appReadExecutor, boardAsRead } from "../plugins/reads/appExecutor";
+import { type CardSearchState, cardSearchRows, listedRows } from "./cardSearchRows";
 
 function decision(id: string, title: string, createdAt: number, fields: Partial<Card> = {}): Card {
   return {
@@ -116,8 +117,9 @@ it("lists what the glance lists: open cards, not put-aside ones, then the workin
   expect(listedRows(shell, tasks, "app-3").map((row) => row.label)).toEqual(["Fix the installer"]);
 });
 
-// The captain's same-shortlist choice: a board that arrives before its card still ranks as the glance ranks it.
-it("ranks the board as the core holds it, so a task waiting on a card not here yet is not listed as working", async () => {
+// The captain's same-shortlist choice: a board that arrives before its card still ranks as the glance ranks it,
+// and each later change reaches the list from the board already held, with no other board read.
+it("ranks the board as the core holds it, through its pushed changes, reading it once", async () => {
   const waiting = {
     id: "t-1",
     key: "APP-1",
@@ -135,13 +137,50 @@ it("ranks the board as the core holds it, so a task waiting on a card not here y
     status: "active",
     activity: "running",
   } as TaskView;
+  const deltas = new Set<(delta: TaskBoardDelta) => void>();
+  const read = vi.fn(async () => ({
+    seq: 1,
+    at: 1,
+    projects: [],
+    tasks: [waiting, working],
+    links: [],
+  }));
   vi.stubGlobal("window", {
-    infinitary: { tasks: { board: async () => ({ tasks: [waiting, working] }) } },
+    infinitary: {
+      plugins: { read },
+      events: { on: () => () => {} },
+      tasks: {
+        onBoardJson: () => () => {},
+        onBoardDelta: (listener: (delta: TaskBoardDelta) => void) => {
+          deltas.add(listener);
+          return () => deltas.delete(listener);
+        },
+      },
+    },
   });
+  const listed = () =>
+    listedRows({ ...shell, cards: [] }, boardAsRead()?.tasks ?? [], "").map((row) => row.label);
+  const stop = appReadExecutor().subscribe(
+    "tasks.board",
+    { closed: false },
+    { onValue: () => {}, onError: () => {} },
+  );
   try {
-    const rows = listedRows({ ...shell, cards: [] }, await listedBoard(), "");
-    expect(rows.map((row) => row.label)).toEqual(["Write the importer"]);
+    await vi.waitFor(() => expect(listed()).toEqual(["Write the importer"]));
+    for (const push of deltas)
+      push({
+        baseSeq: 1,
+        seq: 2,
+        at: 2,
+        upserts: [{ ...working, title: "Write the exporter", updatedAt: 3 }],
+        removed: [],
+        projects: [],
+        links: { added: [], removed: [] },
+      } as unknown as TaskBoardDelta);
+    await vi.waitFor(() => expect(listed()).toEqual(["Write the exporter"]));
+    expect(read).toHaveBeenCalledTimes(1);
   } finally {
+    stop();
     vi.unstubAllGlobals();
   }
 });

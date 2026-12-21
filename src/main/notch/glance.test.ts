@@ -503,3 +503,24 @@ describe("a display that changes size keeps the window and the bar drawn in it t
     glance.dispose();
   });
 });
+
+// Intent: quitting quits (docs/glance.md, "Care"). The app once stayed running on a window the glance drew while it quit.
+describe("the glance at quit", () => {
+  it("takes its windows down, posts the pop it still owes, and draws none for what closing the others changes", async () => {
+    const { glance } = await shown("darwin");
+    const lost = vi.fn();
+    glance.pop(NOTICE, lost);
+    await flush();
+    const made = h.state.windows.length;
+
+    h.state.appHandlers.get("before-quit")?.();
+    expect(h.state.windows.every((win) => (win as Fake).destroyed)).toBe(true);
+    expect(lost).toHaveBeenCalledTimes(1);
+
+    h.state.appHandlers.get("browser-window-blur")?.();
+    h.state.screenHandlers.get("display-metrics-changed")?.();
+    await flush();
+    await flush();
+    expect(h.state.windows).toHaveLength(made);
+  });
+});

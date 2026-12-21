@@ -165,6 +165,15 @@ export function boardOnScreen(): TaskBoard | undefined {
   return presentedBoard;
 }
 
+/**
+ * The newest board a reader was presented from, as the core holds it: no
+ * waiting mark settled against the cards this window holds yet.
+ */
+let coreBoard: TaskBoard | undefined;
+export function boardAsRead(): TaskBoard | undefined {
+  return coreBoard;
+}
+
 /** How many tasks a search found are remembered for pointing: the newest finds. */
 const SEARCHED_KEPT = 500;
 /**
@@ -265,7 +274,8 @@ export function firstmateReadApi(): ReadApi {
     present: (name, value, grant) => {
       const { cards } = useShellStore.getState();
       if (name === "tasks.board") {
-        return projectBoard(rememberBoard(value as TaskBoard));
+        coreBoard = rememberBoard(value as TaskBoard);
+        return projectBoard(coreBoard);
       }
       if (name === "feed.recent") {
         // Each line the app saved as a fact is worded now, in the window's

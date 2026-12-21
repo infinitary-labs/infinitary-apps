@@ -16,7 +16,7 @@ import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
 import { heroShotShowing } from "./pictures";
 import { recordCard } from "./rails";
-import { shownCard } from "./stack";
+import { shownCard, shownEntry } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import { pressWindowKey, runFromSearch, untilWindowCommands } from "./windowKeys";
 
@@ -36,7 +36,9 @@ const NO_GLANCE =
 const DRAFT = "check the harbour lights";
 
 const CHART = "Chart the harbour";
+const CHART_ID = "card-chart-the-harbour";
 const PAINT = "Paint the boathouse";
+const PAINT_ID = "card-paint-the-boathouse";
 const WORKING = "Sound the channel";
 const WORKING_TASK_ID = "task-sound-the-channel";
 
@@ -146,8 +148,8 @@ test("the glance is off until its switch in General is turned on, then shows the
   test.skip(process.platform !== "darwin", NO_GLANCE);
   test.setTimeout(240_000);
   const home = scratchDir("glance-home-");
-  seedCard(home, CHART, "card-chart-the-harbour");
-  seedCard(home, PAINT, "card-paint-the-boathouse");
+  seedCard(home, CHART, CHART_ID);
+  seedCard(home, PAINT, PAINT_ID);
   seedWorkingTask(home);
   const launched = await launchApp({
     userDataDir: home,
@@ -187,15 +189,19 @@ test("the glance is off until its switch in General is turned on, then shows the
     const search = page.locator("[data-command-search]");
     const rows = search.locator("[role=option]");
     await expect(rows).toHaveCount(3);
+    // The same shortlist in the same order: the waiting cards as the stack holds them, then the working task.
+    await expect(rows.nth(0)).toHaveAttribute("data-command-card", CHART_ID);
+    await expect(rows.nth(1)).toHaveAttribute("data-command-card", PAINT_ID);
+    await expect(rows.nth(2)).toHaveAttribute("data-command-task", WORKING_TASK_ID);
+    await expect(shownEntry(page)).toHaveAttribute("data-stage-entry-id", CHART_ID);
     // The second card, not the one the stack already shows.
     await page.keyboard.press("ArrowDown");
     const chosen = search.locator('[role=option][aria-selected="true"]');
-    const cardId = await chosen.getAttribute("data-command-card");
-    const title = cardId === "card-chart-the-harbour" ? CHART : PAINT;
-    await expect(chosen).toContainText(title);
+    await expect(chosen).toHaveAttribute("data-command-card", PAINT_ID);
     await page.keyboard.press("Enter");
     await expect(search).toHaveCount(0);
-    await expect(shownCard(page, title)).toBeVisible();
+    await expect(shownEntry(page)).toHaveAttribute("data-stage-entry-id", PAINT_ID);
+    await expect(shownCard(page, PAINT)).toBeVisible();
 
     // The working task, last in the list, opens its record.
     await runFromSearch(app, page, "cards.listed");
@@ -204,6 +210,7 @@ test("the glance is off until its switch in General is turned on, then shows the
     await expect(chosen).toHaveAttribute("data-command-task", WORKING_TASK_ID);
     await page.keyboard.press("Enter");
     await expect(search).toHaveCount(0);
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", WORKING_TASK_ID);
     await expect(recordCard(page)).toContainText(WORKING);
 
     // Turned off, it goes and keeps nothing on the screen.
@@ -294,9 +301,9 @@ test("a click on a pop opens its own card from the other first mate, a row shows
   test.skip(process.platform !== "darwin", NO_GLANCE);
   test.setTimeout(360_000);
   const homePro = scratchDir("glance-pro-");
-  seedCard(homePro, CHART, "card-chart-the-harbour");
+  seedCard(homePro, CHART, CHART_ID);
   const homeMini = scratchDir("glance-mini-");
-  seedCard(homeMini, PAINT, "card-paint-the-boathouse");
+  seedCard(homeMini, PAINT, PAINT_ID);
   const provider = await startMockProvider();
   const pro = await launchApp({
     userDataDir: homePro,

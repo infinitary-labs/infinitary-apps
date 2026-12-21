@@ -1,5 +1,4 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { TaskView } from "@shared/tasks";
 import type React from "react";
 import {
   Fragment,
@@ -22,11 +21,11 @@ import { showFirstMate } from "../devices/FirstMateSwitcher";
 import { sectionWaitsForUpdate, showsSection } from "../devices/viewWords";
 import { pluginHost } from "../plugins/host";
 import { beginPointing, settingsPlaceState } from "../plugins/point/settingsPlace";
+import { boardAsRead } from "../plugins/reads/appExecutor";
 import {
   type CardSearchRow,
   cardSearchRefusal,
   cardSearchRows,
-  listedBoard,
   listedRows,
   searchableCard,
   type TaskSearchRow,
@@ -125,24 +124,9 @@ function SearchPanel({
     () => (open && (includeCards || only === "glance") ? taskKeyIndex.hold() : undefined),
     [open, includeCards, only],
   );
-  const boardVersion = useSyncExternalStore(
-    taskKeyIndex.subscribe,
-    taskKeyIndex.version,
-    taskKeyIndex.version,
-  );
-  const [glanceTasks, setGlanceTasks] = useState<readonly TaskView[]>([]);
-  // The glance's list is read again with each board change the window hears.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: boardVersion is why it reads again
-  useEffect(() => {
-    if (!open || only !== "glance") return;
-    let current = true;
-    void listedBoard()
-      .then((tasks) => current && setGlanceTasks(tasks))
-      .catch(() => {});
-    return () => {
-      current = false;
-    };
-  }, [open, only, boardVersion]);
+  useSyncExternalStore(taskKeyIndex.subscribe, taskKeyIndex.version, taskKeyIndex.version);
+  // The glance's list is ranked from the board as read, before the window settles it: the hold above keeps it current.
+  const glanceTasks = useSyncExternalStore(taskKeyIndex.subscribe, boardAsRead)?.tasks ?? [];
 
   const commands = only
     ? []

@@ -16,7 +16,7 @@ import {
 import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platform";
 import { relaunchInstalledCopy } from "../appImageRestart";
 import { electronAwakePort } from "../awakeHold";
-import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
+import { noteNoticedCard, openNotified } from "../notifiedCard";
 import { followProcessesGone } from "../processesGone";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
@@ -320,7 +320,6 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
         notification.on("click", async () => {
           letGo();
           // The window takes the card when told, or when the click opened it.
-          if (cardId) noteNotifiedCard(cardId);
           const front = (restarted: boolean) => {
             const win = frontWindows()[0];
             if (win) {
@@ -333,8 +332,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
               openWindow?.();
             }
           };
-          if (opening) await opening(front).catch(() => false);
-          else front(false);
+          await openNotified(cardId, opening, front);
         });
         notification.show();
       },

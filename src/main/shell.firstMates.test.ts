@@ -27,7 +27,12 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest } from "../../tests/helpers/shellStandIns";
 import { viewShell as shell } from "../../tests/helpers/viewShell";
 import { CardOverlayController } from "./cardOverlay";
-import { openedNotifiedCard, openNotified, takeNotifiedCard } from "./notifiedCard";
+import {
+  noteNotifiedCard,
+  openedNotifiedCard,
+  openNotified,
+  takeNotifiedCard,
+} from "./notifiedCard";
 import type { ShellOptions } from "./shell";
 import { VIEW_TAKE_OVER_WORDS } from "./view/viewTakeOver";
 
@@ -868,8 +873,9 @@ describe("several first mates on one computer", () => {
     // A page starts, reads its cards and only then has its card in front, well after the click brought it up.
     const pageStarts = () => new Promise((resolve) => setTimeout(resolve, 100));
     const opens = (cardId: string) => {
-      expect(takeNotifiedCard()).toBe(cardId);
-      openedNotifiedCard(cardId);
+      const taken = takeNotifiedCard();
+      expect(taken.cardId).toBe(cardId);
+      openedNotifiedCard(taken.delivery ?? 0);
     };
     did.length = 0;
     holding = true;
@@ -888,7 +894,7 @@ describe("several first mates on one computer", () => {
     const second = click(mine);
     // Taken early, and not yet opened: the card stays, and nothing behind it goes on.
     await pageStarts();
-    expect(takeNotifiedCard()).toBe("report");
+    expect(takeNotifiedCard().cardId).toBe("report");
     await pageStarts();
     expect(did).toEqual(["settle", `open on ${proId}`]);
     opens("report");
@@ -898,8 +904,11 @@ describe("several first mates on one computer", () => {
     await air.until(() => did.includes(`open on ${OWN_FIRST_MATE}`));
     // A page of the other first mate, shown from the window meanwhile, neither takes nor retires it.
     await air.shell.show(proId);
-    expect(takeNotifiedCard()).toBeNull();
-    openedNotifiedCard("mine");
+    expect(takeNotifiedCard().cardId).toBeNull();
+    await air.shell.show(OWN_FIRST_MATE);
+    const early = takeNotifiedCard().delivery ?? 0;
+    await air.shell.show(proId);
+    openedNotifiedCard(early);
     await air.shell.show(OWN_FIRST_MATE);
     opens("mine");
     await Promise.all([first, row, second]);
@@ -908,7 +917,22 @@ describe("several first mates on one computer", () => {
       "row",
       `open on ${OWN_FIRST_MATE}`,
     ]);
-    expect(takeNotifiedCard()).toBeNull();
+    expect(takeNotifiedCard().cardId).toBeNull();
+
+    // A word for an earlier delivery of the same card retires nothing of the newer one.
+    const old = noteNotifiedCard("mine");
+    const stale = takeNotifiedCard().delivery ?? 0;
+    const newer = noteNotifiedCard("mine");
+    openedNotifiedCard(stale);
+    opens("mine");
+    await Promise.all([old, newer]);
+
+    // A switch the window refuses brings it forward and asks it to open nothing.
+    vi.spyOn(air.shell, "show").mockResolvedValue(false);
+    did.length = 0;
+    await click(theirs);
+    expect(did).toEqual([`open on ${OWN_FIRST_MATE}`]);
+    expect(takeNotifiedCard().cardId).toBeNull();
   });
 
   // Plan point 8: a first mate being left holds its own panel down, never another's click.

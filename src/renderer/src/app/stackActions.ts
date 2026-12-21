@@ -476,16 +476,30 @@ function freshPanelCardId(open: readonly { panelCard: PanelCardEntry }[]): strin
 /**
  * Brings the card a click on its notification asked for to the front, once
  * (docs/view.md, "Notifications"): taken from the shell, read again first when
- * this window does not hold it yet, and then told to the shell as opened.
+ * this window does not hold it yet, and told to the shell as opened once it is
+ * the shown entry: a card put aside is shown only after it is restored, and one
+ * that never shows is left to the shell's limit.
  */
-export async function openNotifiedCard(get: ShellGet): Promise<void> {
-  const { cardId } = await window.infinitary.cards.takeNotified();
-  if (!cardId) return;
+export async function openNotifiedCard(
+  get: ShellGet,
+  subscribe: (listener: () => void) => () => void,
+): Promise<void> {
+  const { cardId, delivery } = await window.infinitary.cards.takeNotified();
+  if (!cardId || delivery === undefined) return;
   if (!get().focusCard(cardId)) {
     await readCardsAgain(get);
-    get().focusCard(cardId);
+    if (!get().focusCard(cardId)) return;
   }
-  await window.infinitary.cards.openedNotified(cardId);
+  const shown = () => shownEntry(get())?.id === cardId;
+  if (!shown())
+    await new Promise<void>((resolve) => {
+      const stop = subscribe(() => {
+        if (!shown()) return;
+        stop();
+        resolve();
+      });
+    });
+  await window.infinitary.cards.openedNotified(delivery);
 }
 
 /**

@@ -8,7 +8,10 @@
  * loading. The open, or the limit, retires it, so no later window opens it
  * again.
  */
-let notified: { cardId: string; stays: () => boolean; done: () => void } | undefined;
+let notified:
+  | { cardId: string; delivery: number; stays: () => boolean; done: () => void }
+  | undefined;
+let deliveries = 0;
 /**
  * How long a click waits for its window to open its card before the next click
  * goes on: a page that cannot load, or cannot read its first mate's cards,
@@ -17,19 +20,21 @@ let notified: { cardId: string; stays: () => boolean; done: () => void } | undef
 export const NOTIFIED_OPEN_LIMIT_MS = 30_000;
 
 /**
- * Notes the card a window is to open while `stays` says it still shows the
- * first mate the card is from; resolves once that window has opened it,
- * another card replaces it, or the limit passes.
+ * Notes the card a window is to open while `stays` says it shows the first
+ * mate the card is from; resolves once that window has opened it, another
+ * card replaces it, or the limit passes. A window that does not show that
+ * first mate, its switch refused, is asked to open nothing.
  */
 export function noteNotifiedCard(cardId: string, stays: () => boolean = () => true): Promise<void> {
   notified?.done();
+  if (!stays()) return Promise.resolve();
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(bound);
       if (notified === note) notified = undefined;
       resolve();
     };
-    const note = { cardId, stays, done };
+    const note = { cardId, delivery: ++deliveries, stays, done };
     const bound = setTimeout(done, NOTIFIED_OPEN_LIMIT_MS);
     bound.unref?.();
     notified = note;
@@ -62,13 +67,14 @@ export async function openNotified(
 }
 
 /** The card a window is to open now, for a page of the first mate it is from; it stays until opened. */
-export function takeNotifiedCard(): string | null {
-  return notified?.stays() ? notified.cardId : null;
+export function takeNotifiedCard(): { cardId: string | null; delivery?: number } {
+  if (!notified?.stays()) return { cardId: null };
+  return { cardId: notified.cardId, delivery: notified.delivery };
 }
 
-/** A window has this card in front. */
-export function openedNotifiedCard(cardId: string): void {
-  if (notified?.cardId === cardId && notified.stays()) notified.done();
+/** A window has this delivery's card in front: a late word for an earlier one changes nothing. */
+export function openedNotifiedCard(delivery: number): void {
+  if (notified?.delivery === delivery && notified.stays()) notified.done();
 }
 
 /**

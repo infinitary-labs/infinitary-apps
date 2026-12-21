@@ -860,9 +860,9 @@ export type FirstmateApi = {
     /** What this window changed in one card's draft since it last heard it at `change.since`. */
     draft?: (cardId: string, change: CardDraftChange) => Promise<CardDraftChanged>;
     /** The card a click on its notification asked this window to open, once; null for none. */
-    takeNotified: () => Promise<{ cardId: string | null }>;
+    takeNotified: () => Promise<{ cardId: string | null; delivery?: number }>;
     /** The window has that card in front. */
-    openedNotified: (cardId: string) => Promise<unknown>;
+    openedNotified: (delivery: number) => Promise<unknown>;
     /** A click on a card's notification: take which card with `takeNotified`. */
     onNotified: (listener: () => void) => () => void;
     /** A closed card as the captain last saw it; null while it is open or unknown. */

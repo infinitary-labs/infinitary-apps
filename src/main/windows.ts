@@ -63,6 +63,11 @@ export function pushWindows(): BrowserWindow[] {
 
 const mainWindows = new WeakSet<BrowserWindow>();
 
+/** Whether `contents` is a main window's page that is staying: not the card overlay's, and not one starting over. */
+export function stayingMainPage(contents: WebContents): boolean {
+  return pushWindows().some((win) => mainWindows.has(win) && win.webContents === contents);
+}
+
 /** Marks the app's main window, the one that shows the crew, Settings and its Keyboard settings. */
 export function markMainWindow(win: BrowserWindow): void {
   mainWindows.add(win);

@@ -585,7 +585,9 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     followOverlayLending(get, set);
     // A click on a card's notification brings that card to the front, here or
     // in the window the click opened (src/main/notifiedCard.ts).
-    window.infinitary.cards.onNotified(() => void openNotifiedCard(get).catch(() => {}));
+    window.infinitary.cards.onNotified(
+      () => void openNotifiedCard(get, useShellStore.subscribe).catch(() => {}),
+    );
     window.infinitary.events.on((event) => get().applyEvent(event));
     // Unanswered (a Mac this one controls is out of reach): the stage stays
     // as it is, and reads again when that Mac is back (resync).
@@ -593,7 +595,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       cardsSnapshotLoaded: true,
       bootCardId: shownEntry(get())?.id ?? null,
     }))
-      .then((read) => (read ? openNotifiedCard(get) : undefined))
+      .then((read) => (read ? openNotifiedCard(get, useShellStore.subscribe) : undefined))
       .catch(() => {});
     // The crew orbit's roster at boot (a side channel, never shell state).
     void readBoard();

@@ -460,13 +460,16 @@ export const shellChannels = {
     effect: "change",
     surface: "host",
     request: z.tuple([]),
-    response: z.object({ cardId: z.string().min(1).max(256).nullable() }),
+    response: z.object({
+      cardId: z.string().min(1).max(256).nullable(),
+      delivery: z.number().int().optional(),
+    }),
   },
   // The window has that card in front, so the next click may go on.
   "inf:cards:opened-notified": {
     effect: "change",
     surface: "host",
-    request: z.tuple([z.string().min(1).max(256)]),
+    request: z.tuple([z.number().int()]),
     response: okSchema,
   },
   "inf:voice:open-mic-settings": {

@@ -58,7 +58,7 @@ import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import { controlWindow, windowState } from "../windowControls";
-import { pushWindows } from "../windows";
+import { pushWindows, stayingMainPage } from "../windows";
 import { markDownload } from "./downloadMark";
 import { eventBatch } from "./eventBatch";
 import { pictureFile } from "./pictureSave";
@@ -683,14 +683,12 @@ export function registerIpc(options: IpcOptions): void {
       });
     return { access: micAccess() };
   });
-  // A page starting over is about to go: neither its take nor its word is the window's.
-  const fromWindow = (sender: WebContents) =>
-    pushWindows().some((win) => win.webContents === sender);
-  handleInvoke("inf:cards:take-notified", rendererSource, (event) => ({
-    cardId: fromWindow(event.sender) ? takeNotifiedCard() : null,
-  }));
-  handleInvoke("inf:cards:opened-notified", rendererSource, (event, cardId) => {
-    if (fromWindow(event.sender)) openedNotifiedCard(cardId);
+  // The card overlay boots the same page, and a page starting over is about to go: neither is the window brought forward.
+  handleInvoke("inf:cards:take-notified", rendererSource, (event) =>
+    stayingMainPage(event.sender) ? takeNotifiedCard() : { cardId: null },
+  );
+  handleInvoke("inf:cards:opened-notified", rendererSource, (event, delivery) => {
+    if (stayingMainPage(event.sender)) openedNotifiedCard(delivery);
     return { ok: true as const };
   });
   handleInvoke("inf:voice:open-mic-settings", rendererSource, async () => {

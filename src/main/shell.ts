@@ -356,7 +356,10 @@ export class Shell {
     return (then) =>
       this.queued(async () => {
         const restarted = await show().catch(() => false);
-        await then?.(restarted, this.staysShown());
+        // The first mate the notification is from, not whichever a refused switch left shown.
+        await then?.(restarted, () =>
+          id === OWN ? !this.showsAnother() : this.shownView()?.view === link?.(),
+        );
         return restarted;
       });
   }

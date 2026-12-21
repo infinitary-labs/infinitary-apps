@@ -155,7 +155,7 @@ export function createEngineCopy(options: EngineCopyOptions): EngineCopy {
     try {
       // What an app that quit while copying left.
       await rm(staging, { recursive: true, force: true });
-      // macOS can give an open by name or a link to the copy while the
+      // macOS can give an open by bundle id or a link to the copy while the
       // installed app has not run since it was installed or updated. Run
       // first, so no browser starts from the copy before that.
       await runInstalled(posix.join(bundle, program), profile, options.env());

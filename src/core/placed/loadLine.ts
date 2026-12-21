@@ -914,7 +914,11 @@ export class LoadLine {
    * Saves the place of each hold in `leaving` an app restart ended, unless a run
    * that asked before the line saw its group end takes it at once (`rejoinBehind`).
    */
-  private keepRestartPlaces(next: Held[], leaving: readonly Held[]): Held[] {
+  private keepRestartPlaces(
+    next: Held[],
+    leaving: readonly Held[],
+    windows: Map<string, number>,
+  ): Held[] {
     const wall = this.wallNow();
     for (const held of leaving) {
       const place = {
@@ -929,7 +933,7 @@ export class LoadLine {
       next = rejoined.next;
       if (!rejoined.taken)
         this.away.add({ ...place, ...(windowUsedMs === undefined ? {} : { windowUsedMs }) }, wall);
-      else if (windowUsedMs !== undefined) this.used.set(rejoined.taken.id, windowUsedMs);
+      else if (windowUsedMs !== undefined) windows.set(rejoined.taken.id, windowUsedMs);
     }
     return next;
   }
@@ -1343,9 +1347,12 @@ export class LoadLine {
         !next.some((row) => row.id === held.id),
     );
     // Saved before the holds, so a quit between the writes loses no place (`RestartPlaces.add`).
-    if (restarted.length) next = this.keepRestartPlaces(next, restarted);
+    // A window a taken place carries is applied only once its order is saved.
+    const windows = new Map<string, number>();
+    if (restarted.length) next = this.keepRestartPlaces(next, restarted, windows);
     // Persist before a caller can receive a grant. A failed write grants nothing.
     this.store.save(next);
+    for (const [id, used] of windows) this.used.set(id, used);
     const ended: LineEnded[] = [];
     for (const held of this.held) {
       if (next.some((row) => row.id === held.id)) continue;

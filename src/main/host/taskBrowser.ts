@@ -1,4 +1,4 @@
-import { execFile, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
@@ -1097,25 +1097,10 @@ function prepareEngineCopy(): void {
     env: () => hostEnv(),
     log: (line) => console.info(line),
   });
-  let excluded = false;
-  startEngineFrom = async (installed) => {
-    const from = await copy.executableFor(installed);
-    if (from !== installed && !excluded) {
-      excluded = true;
-      excludeFromBackups(folder);
-    }
-    return from;
-  };
+  startEngineFrom = copy.executableFor;
   const installed = findInstalledBrowser("chrome", "darwin", process.env, homedir());
   const used = [keptBrowserProfile("chrome"), emptyBrowserProfile("chrome")].some(existsSync);
   if (installed && used) void startEngineFrom(installed);
-}
-
-/** A clone takes no disk here, but a backup would keep the whole app again. */
-function excludeFromBackups(folder: string): void {
-  execFile("/usr/bin/tmutil", ["addexclusion", folder], { env: hostEnv() }, (error) => {
-    if (error) console.warn(`[task-browser] a backup may keep the browser's copy: ${error}`);
-  });
 }
 
 /** The profile folder of an installed browser's empty contexts under the app's data. */

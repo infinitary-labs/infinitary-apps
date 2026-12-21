@@ -43,6 +43,11 @@ async function checkByRunning(executable: string, env: NodeJS.ProcessEnv): Promi
   await run(executable, ["--version"], { env, timeout: CHECK_MS });
 }
 
+/** A clone takes no disk here, but a backup would keep the whole app again. */
+async function excludeFromBackups(folder: string, env: NodeJS.ProcessEnv): Promise<void> {
+  await run("/usr/bin/tmutil", ["addexclusion", folder], { env });
+}
+
 export type EngineCopyOptions = {
   /** The app's own folder for the copies. */
   folder: string;
@@ -50,6 +55,7 @@ export type EngineCopyOptions = {
   log: (line: string) => void;
   clone?: (from: string, to: string, env: NodeJS.ProcessEnv) => Promise<void>;
   check?: (executable: string, env: NodeJS.ProcessEnv) => Promise<void>;
+  exclude?: (folder: string, env: NodeJS.ProcessEnv) => Promise<void>;
 };
 
 export type EngineCopy = {
@@ -72,15 +78,16 @@ export type EngineCopy = {
 export function createEngineCopy(options: EngineCopyOptions): EngineCopy {
   const clone = options.clone ?? cloneFolder;
   const check = options.check ?? checkByRunning;
+  const exclude = options.exclude ?? excludeFromBackups;
   const ready = new Set<string>();
   const making = new Map<string, Promise<void>>();
-  let tidied: Promise<void> | undefined;
+  let prepared: Promise<void> | undefined;
 
   const fellBack = (error: unknown): void =>
     // i18n-exempt: a line in the app's log, which no window shows
     options.log(`[task-browser] the browser runs from where it is installed: ${String(error)}`);
 
-  /** Every folder but this version's, once: no Chrome of this run has started from any yet. */
+  /** Every folder but this version's: no Chrome of this run has started from any yet. */
   const tidy = async (version: string): Promise<void> => {
     const names = await readdir(options.folder).catch(() => []);
     await Promise.all(
@@ -90,9 +97,19 @@ export function createEngineCopy(options: EngineCopyOptions): EngineCopy {
     );
   };
 
+  /** Once, and before the first clone, so no backup can take one. */
+  const prepare = async (version: string): Promise<void> => {
+    await mkdir(options.folder, { recursive: true });
+    await exclude(options.folder, options.env()).catch((error: unknown) =>
+      // i18n-exempt: a line in the app's log, which no window shows
+      options.log(`[task-browser] a backup may keep the browser's copy: ${String(error)}`),
+    );
+    await tidy(version);
+  };
+
   const make = async (bundle: string, version: string, program: string): Promise<void> => {
-    tidied ??= tidy(version);
-    await tidied;
+    prepared ??= prepare(version);
+    await prepared;
     const copy = posix.join(options.folder, version, COPY_FOLDER);
     if (existsSync(copy)) {
       // Checked before it was kept; macOS may check it again after a restart.

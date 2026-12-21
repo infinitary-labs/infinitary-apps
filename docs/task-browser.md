@@ -1367,6 +1367,7 @@ An installed engine on that page shows no line, since nothing has shown Google r
 On a Mac, the installed engine's Chrome or Edge is the person's own signed app, so macOS counts it as that browser running (outside request #1044). macOS sends an open by name or bundle id, an activation that follows it, and each link another app opens, to the running copy that started first, and computer-use apps reach the browser that way.
 
 **Chrome runs from a clone of its app** (`createEngineCopy`, `src/main/host/chrome/engineCopy.ts`), so that macOS gives those to the person's own Chrome. macOS does so when the running copy that started first runs from a folder whose name differs from the installed app's, whether the person's Chrome is running or not.
+Among copies that are not the running one, it prefers the app that was opened before, so a Chrome the person has never opened on this Mac can lose an open by bundle id or a link to the clone.
 
 - The host clones the installed `Google Chrome.app` with `cp -c` into `task-browser-app/<version>/Task Browser Chrome.app` under the app's data.
   The name must differ from the installed app's and still end in `.app`, which Chrome finds its own app by.

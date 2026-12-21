@@ -31,6 +31,8 @@ function copier(fails: { clone?: Error; check?: Error } = {}, folder = data()) {
   const cloned: string[] = [];
   const checked: string[] = [];
   const lines: string[] = [];
+  /** Each folder kept out of backups, with how many clones had been made by then. */
+  const excluded: [string, number][] = [];
   const copy = createEngineCopy({
     folder,
     env: () => ({}),
@@ -44,6 +46,9 @@ function copier(fails: { clone?: Error; check?: Error } = {}, folder = data()) {
       checked.push(readFileSync(executable, "utf8"));
       if (fails.check) throw fails.check;
     },
+    exclude: async (path) => {
+      excluded.push([path, cloned.length]);
+    },
   });
   /** What a browser starts from once no copy is being made. */
   const made = async (executable: string) => {
@@ -51,7 +56,7 @@ function copier(fails: { clone?: Error; check?: Error } = {}, folder = data()) {
     await copy.settled();
     return copy.executableFor(executable);
   };
-  return { copy, made, folder, cloned, checked, lines };
+  return { copy, made, folder, cloned, checked, lines, excluded };
 }
 
 const data = () => join(scratchDir("engine-copy-data-"), "task-browser-app");
@@ -81,6 +86,14 @@ describe("the copy of the installed browser the engine starts from", () => {
     expect(from).not.toContain("Google Chrome.app");
     expect(from.endsWith(join("Contents", "MacOS", "Google Chrome"))).toBe(true);
     expect(readFileSync(from, "utf8")).toBe("Chrome 159.0.8154.108");
+  });
+
+  // docs/task-browser.md: a backup would keep the whole app again.
+  it("keeps the copies' folder out of backups before the first copy is made", async () => {
+    const app = installed("159.0.8154.108");
+    const { made, folder, excluded } = copier();
+    await made(app.executable);
+    expect(excluded).toEqual([[folder, 0]]);
   });
 
   it("keeps the copy for the next run of the app, which runs it once before using it", async () => {

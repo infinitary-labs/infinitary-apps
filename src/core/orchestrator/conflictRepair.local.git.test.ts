@@ -43,7 +43,7 @@ fakeCrewTimersEachTest();
 vi.setConfig({ testTimeout: 10_000 });
 
 const TITLE = "The meter reads true";
-const ORIGIN = "https://github.com/ben-trainer/homeless-simulator.git";
+const ORIGIN = "https://github.com/acme/meter.git";
 const REPAIR_RECORDED =
   "Local repair recorded for review history only. No merge permission carries. Run the local gate and show a new merge card.";
 const REPAIR_REFUSED =

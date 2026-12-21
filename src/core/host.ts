@@ -210,6 +210,17 @@ export const FORM_RESEND = "form-resend";
 /** An element's place on the page, in the page's own viewport pixels. */
 export type HostBrowserBox = { x: number; y: number; width: number; height: number };
 
+/** What choosing an option from the element a ref names came to. */
+export type HostChosen =
+  /** A native list took it. */
+  | { kind: "chosen" }
+  /** A list the page draws itself: the option to press with real input. */
+  | { kind: "option"; target: number }
+  /** A closed list, which shows its options once pressed. */
+  | { kind: "closed" }
+  | { kind: "no-match"; options: string[] }
+  | { kind: "not-a-list" | "ambiguous" | "disabled" | "covered" };
+
 export type HostConsoleLevel = "log" | "debug" | "info" | "warning" | "error";
 /** Only diagnostic metadata crosses the host seam, never payloads or headers. */
 export type HostBrowserNetwork =
@@ -499,15 +510,10 @@ export type HostBrowserPage = {
   press: (key: BrowserKey) => Promise<void>;
   scroll: (direction: "up" | "down" | "top" | "bottom") => Promise<void>;
   /**
-   * Choose a list's option by its label or value: `chosen`, the option
-   * labels when none matched, or `not-a-list` for an element that is not one.
+   * Choose a list's option by its label or value. With `orType`, a field
+   * that takes typed words answers `not-a-list`, for the typing to fill.
    */
-  choose: (
-    target: number,
-    option: string,
-  ) => Promise<
-    { kind: "chosen" } | { kind: "no-match"; options: string[] } | { kind: "not-a-list" }
-  >;
+  choose: (target: number, option: string, options?: { orType?: boolean }) => Promise<HostChosen>;
   capture: (options: {
     fullPage: boolean;
     /** Photograph only this element; null when it has no visible box. */

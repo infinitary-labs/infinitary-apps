@@ -22,12 +22,14 @@ import {
   type HostBrowserOpen,
   type HostBrowserPage,
   type HostBrowserViewport,
+  type HostChosen,
   type HostCookie,
   type HostDialogAnswer,
   type HostPageEvents,
   type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
+import { CHOOSE_OPTION } from "./pageChoose";
 import { pickerGuard } from "./pageGuard";
 import { answerScript, type Holding, holdPage, holdReady, newHolding } from "./pageHold";
 import { cropPng } from "./pngCrop";
@@ -76,20 +78,6 @@ const SELECT_ALL = `function () {
   selection.addRange(range);
 }`;
 
-/** Choose a list's option by label (or value), as a person's pick would announce it. */
-const CHOOSE_OPTION = `function (wanted) {
-  if (!(this instanceof HTMLSelectElement)) return { kind: "not-a-list" };
-  const norm = (text) => String(text).replace(/\\s+/g, " ").trim().toLowerCase();
-  const options = Array.from(this.options);
-  const match =
-    options.find((option) => norm(option.label) === norm(wanted)) ||
-    options.find((option) => option.value === wanted);
-  if (!match) return { kind: "no-match", options: options.map((option) => option.label.trim()) };
-  match.selected = true;
-  this.dispatchEvent(new Event("input", { bubbles: true }));
-  this.dispatchEvent(new Event("change", { bubbles: true }));
-  return { kind: "chosen" };
-}`;
 
 /** The engine's own permissions a yes to each ask grants: none for a passkey, which the page's call itself asks. */
 const ASK_PERMISSIONS: Record<HostAskKind, readonly AskPermission[]> = {
@@ -1222,25 +1210,28 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       // reads the page (wheelScroll).
       await wheelScroll(send, direction, state.size);
     },
-    choose: async (target, option) => {
+    choose: async (target, option, options) => {
       const objectId = await objectOf(target);
       if (!objectId) return { kind: "not-a-list" };
-      const result = await sendTo<{ result?: { value?: unknown } }>(
+      const { sessionId } = placed(target);
+      const { result } = await sendTo<{ result?: { value?: unknown; objectId?: string } }>(
         "Runtime.callFunctionOn",
         {
           objectId,
           functionDeclaration: CHOOSE_OPTION,
-          arguments: [{ value: option }],
-          returnByValue: true,
+          arguments: [{ value: option }, { value: options?.orType === true }],
         },
-        placed(target).sessionId,
+        sessionId,
       );
-      const value = result.result?.value as
-        | { kind: "chosen" }
-        | { kind: "no-match"; options: string[] }
-        | { kind: "not-a-list" }
-        | undefined;
-      return value ?? { kind: "not-a-list" };
+      // A string is the page's own answer; an element is the option to press.
+      if (typeof result?.value === "string") return JSON.parse(result.value) as HostChosen;
+      if (!result?.objectId) return { kind: "not-a-list" };
+      const { node } = await sendTo<{ node: { backendNodeId: number } }>(
+        "DOM.describeNode",
+        { objectId: result.objectId },
+        sessionId,
+      );
+      return { kind: "option", target: frames.targetOf(node.backendNodeId, sessionId) };
     },
     capture: async ({ fullPage, target }) => {
       const size = state.size;

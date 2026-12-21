@@ -485,6 +485,18 @@ Filling is not a transaction: if the page moves or a later field disappears afte
 A field's new text is marked as the crewmate's own in its current ref book, as ordinary typing is; values never appear in the captain's action line.
 `fill` puts text in one field, replacing what it holds, or chooses the option of that label when the element is a list (`action: "set"`): the host tries the list first, which does nothing to anything that is not one.
 
+### A list's option
+
+A native `<select>` takes the option in the page, with the `input` and `change` events a person's pick sends.
+A list the page draws itself, a `listbox` or `combobox` with `option` roles, is picked with real input, since it may listen for nothing but the pointer (`CHOOSE_OPTION`, `src/main/host/pageChoose.ts`):
+
+- The options are the element's own and those of what it names in `aria-controls` or `aria-owns`, so a list drawn elsewhere in the page is found.
+  Only the ones the page shows count.
+- A closed combobox is clicked open first.
+- The option is scrolled into view, in its list and on the page, and clicked at its middle.
+- A field that takes typed words, such as a combobox that completes as one types, is typed into by `fill`.
+- A pick that would not be the one asked is refused in words: no such option, two with that label, a turned-off option, one the page covers, or clearing a list with `fill @ref ""`.
+
 A scroll without a ref accepts `top` or `bottom` as well as `up` and `down`.
 Top and bottom scroll the document to its edge, and answer with the lines on screen, as other scrolls do.
 Up and down send a real wheel, and the host does not return until that scroll has ended, or until a one-second bound when the page never says so, so the answer is not read at the old position.

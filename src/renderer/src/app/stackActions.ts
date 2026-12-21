@@ -484,19 +484,23 @@ function freshPanelCardId(open: readonly { panelCard: PanelCardEntry }[]): strin
  * Brings the card a click on its notification asked for to the front, once
  * (docs/view.md, "Notifications"): taken from the shell, read again and
  * brought back from aside first when it has to be, and told to the shell as
- * opened once it is the shown entry. A read or a restore that ends after the
- * shell let this delivery go moves nothing, so an older click never undoes a
+ * opened once it is the shown entry. Once the shell lets this delivery go, it
+ * asks for no restore and moves nothing, so an older click never undoes a
  * newer one.
  */
 export async function openNotifiedCard(get: ShellGet): Promise<void> {
   const { cardId, delivery } = await window.infinitary.cards.takeNotified();
   if (!cardId || delivery === undefined) return;
   const since = pressesSoFar();
-  const held = () => get().cards.find((card) => card.id === cardId);
-  if (!held()) await readCardsAgain(get);
-  if (held()?.minimized && !changesOff(get().thisMac)) await get().bringBackCard(cardId);
-  if (held()?.minimized) return;
-  if ((await window.infinitary.cards.takeNotified()).delivery !== delivery) return;
+  const card = () => get().cards.find((held) => held.id === cardId);
+  const current = async () => (await window.infinitary.cards.takeNotified()).delivery === delivery;
+  if (!card()) await readCardsAgain(get);
+  if (card()?.minimized && !changesOff(get().thisMac)) {
+    if (!(await current())) return;
+    await get().bringBackCard(cardId);
+  }
+  // One put aside since would be restored by `focusCard` itself, on no delivery's word.
+  if (!(await current()) || card()?.minimized) return;
   if (!get().focusCard(cardId, since) || shownEntry(get())?.id !== cardId) return;
   await window.infinitary.cards.openedNotified(delivery);
 }

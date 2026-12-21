@@ -1493,9 +1493,9 @@ export class LoadLine {
   }
 
   /**
-   * A failed save changed nothing in memory (`commit` saves first), so the holds
-   * here are still the truth: once saving them works again, such as after a full
-   * disk has room, the line takes runs again (#1536).
+   * A failed save leaves the in-memory holds as they were (`commit` saves before
+   * it changes them), so they are still the truth: once saving them works again,
+   * such as after a full disk has room, the line takes runs again (#1536).
    */
   private recovered(): boolean {
     if (this.store.unreadable || this.failure) return false;

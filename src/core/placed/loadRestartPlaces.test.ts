@@ -143,8 +143,8 @@ it("hands its place back to a claim that comes before the app's first reading", 
   expect(f.saved()).toEqual([]);
 });
 
-// #1536: a failed save of the holds grants nothing and leaves memory as it was, so a taken
-// place's spent passing window waits for the save too.
+// #1536: a failed save of the holds leaves them unchanged and grants nothing, so the spent
+// passing window a taken place carries waits for that save too.
 it("gives a place's spent window to the run that took it only once the order is saved", async () => {
   const f = await restarted(undefined, false);
   expect(await f.claim("A", 4405, a)).toMatchObject({ state: "waiting" });

@@ -51,7 +51,7 @@ import {
 import type { KeyReminderStore } from "../keyReminders";
 import type { WorkLocalYes } from "../localYesWork";
 import type { GlanceHost } from "../notch/host";
-import { noticedCard, takeNotifiedCard } from "../notifiedCard";
+import { noticedCard, openedNotifiedCard, takeNotifiedCard } from "../notifiedCard";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
@@ -683,9 +683,16 @@ export function registerIpc(options: IpcOptions): void {
       });
     return { access: micAccess() };
   });
-  handleInvoke("inf:cards:take-notified", rendererSource, () => ({
-    cardId: takeNotifiedCard(),
+  // A page starting over is about to go: neither its take nor its word is the window's.
+  const fromWindow = (sender: WebContents) =>
+    pushWindows().some((win) => win.webContents === sender);
+  handleInvoke("inf:cards:take-notified", rendererSource, (event) => ({
+    cardId: fromWindow(event.sender) ? takeNotifiedCard() : null,
   }));
+  handleInvoke("inf:cards:opened-notified", rendererSource, (event, cardId) => {
+    if (fromWindow(event.sender)) openedNotifiedCard(cardId);
+    return { ok: true as const };
+  });
   handleInvoke("inf:voice:open-mic-settings", rendererSource, async () => {
     await host.openExternal(micSettingsUrl());
     return { ok: true as const };

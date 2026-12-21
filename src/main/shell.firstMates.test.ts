@@ -27,7 +27,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest } from "../../tests/helpers/shellStandIns";
 import { viewShell as shell } from "../../tests/helpers/viewShell";
 import { CardOverlayController } from "./cardOverlay";
-import { openNotified, takeNotifiedCard } from "./notifiedCard";
+import { openedNotifiedCard, openNotified, takeNotifiedCard } from "./notifiedCard";
 import type { ShellOptions } from "./shell";
 import { VIEW_TAKE_OVER_WORDS } from "./view/viewTakeOver";
 
@@ -865,23 +865,50 @@ describe("several first mates on one computer", () => {
       openNotified(posted?.cardId, posted?.opening, () => {
         did.push(`open on ${air.shell.firstMatesView().shown}`);
       });
-    // A window takes its card only once its page has started and read its cards, well after the click brought it up.
+    // A page starts, reads its cards and only then has its card in front, well after the click brought it up.
     const pageStarts = () => new Promise((resolve) => setTimeout(resolve, 100));
+    const opens = (cardId: string) => {
+      expect(takeNotifiedCard()).toBe(cardId);
+      openedNotifiedCard(cardId);
+    };
     did.length = 0;
     holding = true;
     const first = click(theirs);
-    const second = click(mine);
     await air.until(() => release !== undefined);
     release?.();
     await air.until(() => did.includes(`open on ${proId}`));
+    // A row clicked while that card is on its way, then the other first mate's notification.
+    const row = air.shell.inTurn((stays) =>
+      openNotified(
+        "row",
+        (then) => Promise.resolve(then(false, stays)).then(() => false),
+        () => void did.push("row"),
+      ),
+    );
+    const second = click(mine);
+    // Taken early, and not yet opened: the card stays, and nothing behind it goes on.
+    await pageStarts();
+    expect(takeNotifiedCard()).toBe("report");
     await pageStarts();
     expect(did).toEqual(["settle", `open on ${proId}`]);
-    expect(takeNotifiedCard()).toBe("report");
-    await air.until(() => did.includes(`open on ${OWN_FIRST_MATE}`));
+    opens("report");
+    await air.until(() => did.includes("row"));
     await pageStarts();
-    expect(takeNotifiedCard()).toBe("mine");
-    await Promise.all([first, second]);
-    expect(did).toEqual(["settle", `open on ${proId}`, "settle", `open on ${OWN_FIRST_MATE}`]);
+    opens("row");
+    await air.until(() => did.includes(`open on ${OWN_FIRST_MATE}`));
+    // A page of the other first mate, shown from the window meanwhile, neither takes nor retires it.
+    await air.shell.show(proId);
+    expect(takeNotifiedCard()).toBeNull();
+    openedNotifiedCard("mine");
+    await air.shell.show(OWN_FIRST_MATE);
+    opens("mine");
+    await Promise.all([first, row, second]);
+    expect(did.filter((step) => step !== "settle")).toEqual([
+      `open on ${proId}`,
+      "row",
+      `open on ${OWN_FIRST_MATE}`,
+    ]);
+    expect(takeNotifiedCard()).toBeNull();
   });
 
   // Plan point 8: a first mate being left holds its own panel down, never another's click.

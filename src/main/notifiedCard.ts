@@ -2,62 +2,73 @@
  * The card a notification's click asked the window to open (docs/view.md,
  * "Notifications"; INF-4243's plan, piece 5: "Notifications appear and open
  * their card"). The click notes it here and tells the window, which takes it
- * (`inf:cards:take-notified`) and brings that card to the front; a window
- * the click had to open first takes it once it starts, so it never depends
- * on a push reaching a page that is still loading. Taking it clears it, so
- * no later window opens it again.
+ * (`inf:cards:take-notified`), brings that card to the front and says it has
+ * (`inf:cards:opened-notified`); a window the click had to open first takes it
+ * once it starts, so it never depends on a push reaching a page that is still
+ * loading. The open, or the limit, retires it, so no later window opens it
+ * again.
  */
-let notified: string | null = null;
-let accepted: (() => void) | undefined;
+let notified: { cardId: string; stays: () => boolean; done: () => void } | undefined;
 /**
- * How long a click waits for a window to take its card before the next click
+ * How long a click waits for its window to open its card before the next click
  * goes on: a page that cannot load, or cannot read its first mate's cards,
- * never takes it.
+ * never does.
  */
-export const NOTIFIED_TAKE_LIMIT_MS = 10_000;
+export const NOTIFIED_OPEN_LIMIT_MS = 30_000;
 
-/** Notes the card a window is to open; resolves once a window takes it, another card replaces it, or the limit passes. */
-export function noteNotifiedCard(cardId: string): Promise<void> {
-  accepted?.();
-  notified = cardId;
+/**
+ * Notes the card a window is to open while `stays` says it still shows the
+ * first mate the card is from; resolves once that window has opened it,
+ * another card replaces it, or the limit passes.
+ */
+export function noteNotifiedCard(cardId: string, stays: () => boolean = () => true): Promise<void> {
+  notified?.done();
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(bound);
-      if (accepted === done) accepted = undefined;
+      if (notified === note) notified = undefined;
       resolve();
     };
-    const bound = setTimeout(done, NOTIFIED_TAKE_LIMIT_MS);
+    const note = { cardId, stays, done };
+    const bound = setTimeout(done, NOTIFIED_OPEN_LIMIT_MS);
     bound.unref?.();
-    accepted = done;
+    notified = note;
   });
 }
 
 /**
  * What a notification's click does: `opening` shows its first mate, in turn
  * with other clicks, and `front` brings its window up. The card is noted
- * inside that turn, and the turn lasts until the window takes it, so a later
- * click neither takes its place nor switches first mates under it
+ * inside that turn, and the turn lasts until the window has opened it, so a
+ * later click neither takes its place nor switches first mates under it
  * (docs/glance.md).
  */
 export async function openNotified(
   cardId: string | undefined,
-  opening: ((then: (restarted: boolean) => void | Promise<void>) => Promise<boolean>) | undefined,
+  opening:
+    | ((
+        then: (restarted: boolean, stays?: () => boolean) => void | Promise<void>,
+      ) => Promise<boolean>)
+    | undefined,
   front: (restarted: boolean) => void,
 ): Promise<void> {
-  const open = (restarted: boolean) => {
-    const taken = cardId ? noteNotifiedCard(cardId) : undefined;
+  const open = (restarted: boolean, stays?: () => boolean) => {
+    const opened = cardId ? noteNotifiedCard(cardId, stays) : undefined;
     front(restarted);
-    return taken;
+    return opened;
   };
   if (opening) await opening(open).catch(() => false);
   else await open(false);
 }
 
+/** The card a window is to open now, for a page of the first mate it is from; it stays until opened. */
 export function takeNotifiedCard(): string | null {
-  const cardId = notified;
-  notified = null;
-  accepted?.();
-  return cardId;
+  return notified?.stays() ? notified.cardId : null;
+}
+
+/** A window has this card in front. */
+export function openedNotifiedCard(cardId: string): void {
+  if (notified?.cardId === cardId && notified.stays()) notified.done();
 }
 
 /**

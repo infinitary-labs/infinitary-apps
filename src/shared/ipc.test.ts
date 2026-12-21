@@ -345,6 +345,8 @@ describe("ipc contract", () => {
       "inf:app:stop-command",
       "inf:cards:open-saved-file",
       "inf:cards:open-task-folder",
+      // The window says it opened that card (below).
+      "inf:cards:opened-notified",
       // A card's file saved into the Downloads of the computer whose window
       // the captain clicked Save in (docs/card-authoring.md, "Files for the captain").
       "inf:cards:save-file",

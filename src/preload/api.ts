@@ -500,6 +500,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       onThread: (listener) => subscribe("inf:cards:thread", listener),
       onDraft: (listener) => subscribe("inf:cards:draft", listener),
       takeNotified: () => invoke("inf:cards:take-notified"),
+      openedNotified: (cardId) => invoke("inf:cards:opened-notified", cardId),
       onNotified: (listener) => subscribe("inf:cards:notified", () => listener()),
     },
     events: {

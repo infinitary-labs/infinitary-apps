@@ -1485,22 +1485,24 @@ export async function startApp(
           overlayUp: () => cardOverlay.controller.up(),
           onOverlay: (listener) => cardOverlay.controller.onUp(listener),
           openCard: (cardId, opening) => {
-            const open = (restarted: boolean) => {
+            const open = (restarted: boolean, stays?: () => boolean) => {
               noteNoticedCard(cardId);
               if (cardOverlay.controller.current().problem === null) {
                 cardOverlay.controller.summonOn(cardId);
                 return;
               }
               // No overlay here: the window shows the card, as a notification's click does.
-              const taken = noteNotifiedCard(cardId);
+              const opened = noteNotifiedCard(cardId, stays);
               reopen();
               if (!restarted) frontWindows()[0]?.webContents.send("inf:cards:notified", {});
-              return taken;
+              return opened;
             };
-            if (!opening) return void open(false);
             // A pop's click does what its notification's click does first: show the first mate it is from.
             // A switch makes a panel that is up settle its unsent words first (`beforeSwitch`).
-            void opening(open);
+            if (opening) return void opening(open);
+            // A row is of the first mate shown: the overlay retargets at once, and the window takes it in turn.
+            if (cardOverlay.controller.current().problem === null) return void open(false);
+            void shell.inTurn((stays) => open(false, stays));
           },
           openTask: (taskId) => {
             reopen();

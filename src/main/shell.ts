@@ -341,7 +341,9 @@ export class Shell {
   private openerOf(
     id: string,
     link?: () => ViewBackend,
-  ): (then?: (restarted: boolean) => void | Promise<void>) => Promise<boolean> {
+  ): (
+    then?: (restarted: boolean, stays: () => boolean) => void | Promise<void>,
+  ) => Promise<boolean> {
     const show = async (): Promise<boolean> => {
       // A switch still under way is waited for: refused as busy, this click would open on the wrong first mate.
       while (this.switching) await this.switching.catch(() => undefined);
@@ -351,15 +353,36 @@ export class Shell {
         ? this.show(id)
         : false;
     };
-    return (then) => {
-      const clicked = this.clicks.then(async () => {
+    return (then) =>
+      this.queued(async () => {
         const restarted = await show().catch(() => false);
-        await then?.(restarted);
+        await then?.(restarted, this.staysShown());
         return restarted;
       });
-      this.clicks = clicked.catch(() => undefined);
-      return clicked;
-    };
+  }
+
+  /**
+   * A click in the window's own first mate that the main window is to open:
+   * it takes its turn after the notification clicks before it, and is dropped
+   * when one of them shows another first mate.
+   */
+  inTurn(then: (stays: () => boolean) => void | Promise<void>): Promise<void> {
+    const stays = this.staysShown();
+    return this.queued(async () => {
+      if (stays()) await then(stays);
+    });
+  }
+
+  private queued<T>(run: () => Promise<T>): Promise<T> {
+    const next = this.clicks.then(run);
+    this.clicks = next.catch(() => undefined);
+    return next;
+  }
+
+  /** Whether the window still shows the first mate it shows now. */
+  private staysShown(): () => boolean {
+    const at = this.shownView()?.id;
+    return () => this.shownView()?.id === at;
   }
 
   /** Which first mate a notification is from, named while this computer keeps more than one. */

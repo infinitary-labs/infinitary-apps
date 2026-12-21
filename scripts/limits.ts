@@ -57,7 +57,7 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // A click's window may never load or read its cards, and the next click waits on it.
   "src/main/notifiedCard.ts": {
-    NOTIFIED_TAKE_LIMIT_MS: physical("the next click goes on; clicking the notification again asks again"),
+    NOTIFIED_OPEN_LIMIT_MS: physical("the next click goes on; clicking the notification again asks again"),
   },
   // A person's hooks cross the connection with each prompt and their kept
   // copies travel in the personal set (docs/hooks.md); the list and each

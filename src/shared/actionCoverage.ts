@@ -946,6 +946,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "The card a click on this computer's notification asked to open",
   ],
+  "inf:cards:opened-notified": [
+    "window",
+    "The window says it opened the card a notification's click asked for",
+  ],
   "inf:voice:open-mic-settings": ["window", "Opens this computer's own microphone settings"],
   "inf:voice:warm-up": ["window", "Loads this computer's voice model while the person talks"],
   "inf:voice:transcribe": [

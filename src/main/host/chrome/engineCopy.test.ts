@@ -16,7 +16,10 @@ function installed(version: string): { bundle: string; executable: string } {
   const bundle = join(scratchDir("engine-copy-app-"), "Google Chrome.app");
   mkdirSync(join(bundle, "Contents", "MacOS"), { recursive: true });
   update(bundle, version);
-  return { bundle, executable: join(bundle, "Contents", "MacOS", "Google Chrome") };
+  return {
+    bundle,
+    executable: join(bundle, "Contents", "MacOS", "Google Chrome"),
+  };
 }
 
 function update(bundle: string, version: string): void {
@@ -27,7 +30,12 @@ function update(bundle: string, version: string): void {
   writeFileSync(join(bundle, "Contents", "MacOS", "Google Chrome"), `Chrome ${version}`);
 }
 
-function copier(fails: { clone?: Error; check?: Error } = {}, folder = data()) {
+type Fails = { run?: Error; clone?: Error; check?: Error };
+
+function copier(fails: Fails = {}, folder = data()) {
+  /** Each program run or cloned, in order. */
+  const steps: string[] = [];
+  const profiles: string[] = [];
   const cloned: string[] = [];
   const checked: string[] = [];
   const lines: string[] = [];
@@ -37,12 +45,19 @@ function copier(fails: { clone?: Error; check?: Error } = {}, folder = data()) {
     folder,
     env: () => ({}),
     log: (line) => lines.push(line),
+    runInstalled: async (executable, profile) => {
+      steps.push(`installed ${readFileSync(executable, "utf8")}`);
+      profiles.push(profile);
+      if (fails.run) throw fails.run;
+    },
     clone: async (from, to) => {
+      steps.push("clone");
       cloned.push(from);
       await cp(from, to, { recursive: true });
       if (fails.clone) throw fails.clone;
     },
     check: async (executable) => {
+      steps.push("copy");
       checked.push(readFileSync(executable, "utf8"));
       if (fails.check) throw fails.check;
     },
@@ -56,7 +71,17 @@ function copier(fails: { clone?: Error; check?: Error } = {}, folder = data()) {
     await copy.settled();
     return copy.executableFor(executable);
   };
-  return { copy, made, folder, cloned, checked, lines, excluded };
+  return {
+    copy,
+    made,
+    folder,
+    steps,
+    profiles,
+    cloned,
+    checked,
+    lines,
+    excluded,
+  };
 }
 
 const data = () => join(scratchDir("engine-copy-data-"), "task-browser-app");
@@ -96,6 +121,23 @@ describe("the copy of the installed browser the engine starts from", () => {
     expect(excluded).toEqual([[folder, 0]]);
   });
 
+  // The reviewer's question, answered by the person: their Chrome runs once,
+  // windowless, before each new copy, so that macOS does not take the copy for
+  // it (docs/task-browser.md).
+  it("runs each installed version once, on a profile of its own, before its copy", async () => {
+    const app = installed("159.0.8154.108");
+    const first = copier();
+    await first.made(app.executable);
+    expect(first.steps).toEqual(["installed Chrome 159.0.8154.108", "clone", "copy"]);
+    expect(first.profiles[0]?.startsWith(first.folder)).toBe(true);
+    const kept = copier({}, first.folder);
+    await kept.made(app.executable);
+    expect(kept.steps).toEqual(["copy"]);
+    update(app.bundle, "160.0.8200.12");
+    await kept.made(app.executable);
+    expect(kept.steps.slice(1)).toEqual(["installed Chrome 160.0.8200.12", "clone", "copy"]);
+  });
+
   it("keeps the copy for the next run of the app, which runs it once before using it", async () => {
     const app = installed("159.0.8154.108");
     const first = copier();
@@ -123,14 +165,15 @@ describe("the copy of the installed browser the engine starts from", () => {
     expect(existsSync(before)).toBe(false);
   });
 
-  it.each<[string, { clone?: Error; check?: Error }]>([
+  it.each<[string, Fails]>([
+    ["the installed browser does not run", { run: new Error("Headless mode is disabled") }],
     ["no copy can be made", { clone: new Error("No space left on device") }],
     ["the copy does not run", { check: new Error("Operation not permitted") }],
   ])("starts from the installed browser when %s, keeping no part of one", async (_, fails) => {
     const app = installed("159.0.8154.108");
     const { made, folder, lines } = copier(fails);
     expect(await made(app.executable)).toBe(app.executable);
-    expect(lines[0]).toContain((fails.clone ?? fails.check)?.message);
+    expect(lines[0]).toContain((fails.run ?? fails.clone ?? fails.check)?.message);
     expect(bundles(folder)).toEqual([]);
   });
 });

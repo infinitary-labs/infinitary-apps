@@ -43,6 +43,32 @@ async function checkByRunning(executable: string, env: NodeJS.ProcessEnv): Promi
   await run(executable, ["--version"], { env, timeout: CHECK_MS });
 }
 
+/**
+ * Starts the installed app and lets it quit: headless, so no window or Dock
+ * icon, and on a profile and keychain of its own, so nothing of the person's
+ * is read. `--version` would not do, since it quits before macOS counts a run.
+ */
+async function runHeadless(
+  executable: string,
+  profile: string,
+  env: NodeJS.ProcessEnv,
+): Promise<void> {
+  await run(
+    executable,
+    [
+      "--headless",
+      `--user-data-dir=${profile}`,
+      "--use-mock-keychain",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-updater-scheduler",
+      "--dump-dom",
+      "about:blank",
+    ],
+    { env, timeout: CHECK_MS },
+  );
+}
+
 /** A clone takes no disk here, but a backup would keep the whole app again. */
 async function excludeFromBackups(folder: string, env: NodeJS.ProcessEnv): Promise<void> {
   await run("/usr/bin/tmutil", ["addexclusion", folder], { env });
@@ -55,6 +81,7 @@ export type EngineCopyOptions = {
   log: (line: string) => void;
   clone?: (from: string, to: string, env: NodeJS.ProcessEnv) => Promise<void>;
   check?: (executable: string, env: NodeJS.ProcessEnv) => Promise<void>;
+  runInstalled?: (executable: string, profile: string, env: NodeJS.ProcessEnv) => Promise<void>;
   exclude?: (folder: string, env: NodeJS.ProcessEnv) => Promise<void>;
 };
 
@@ -79,6 +106,7 @@ export function createEngineCopy(options: EngineCopyOptions): EngineCopy {
   const clone = options.clone ?? cloneFolder;
   const check = options.check ?? checkByRunning;
   const exclude = options.exclude ?? excludeFromBackups;
+  const runInstalled = options.runInstalled ?? runHeadless;
   const ready = new Set<string>();
   const making = new Map<string, Promise<void>>();
   let prepared: Promise<void> | undefined;
@@ -93,7 +121,12 @@ export function createEngineCopy(options: EngineCopyOptions): EngineCopy {
     await Promise.all(
       names
         .filter((name) => name !== version)
-        .map((name) => rm(posix.join(options.folder, name), { recursive: true, force: true })),
+        .map((name) =>
+          rm(posix.join(options.folder, name), {
+            recursive: true,
+            force: true,
+          }),
+        ),
     );
   };
 
@@ -117,16 +150,23 @@ export function createEngineCopy(options: EngineCopyOptions): EngineCopy {
       return;
     }
     const staging = posix.join(options.folder, version, "staging");
+    const profile = posix.join(options.folder, version, "run-profile");
     await mkdir(posix.dirname(copy), { recursive: true });
     try {
       // What an app that quit while copying left.
       await rm(staging, { recursive: true, force: true });
+      // macOS can give an open by name or a link to the copy while the
+      // installed app has not run since it was installed or updated. Run
+      // first, so no browser starts from the copy before that.
+      await runInstalled(posix.join(bundle, program), profile, options.env());
       await clone(bundle, staging, options.env());
       await check(posix.join(staging, program), options.env());
       // Renamed whole, so a copy cut short or unchecked is never taken for one.
       await rename(staging, copy);
     } finally {
       await rm(staging, { recursive: true, force: true }).catch(() => undefined);
+      // Chrome's helpers can still be writing as it quits.
+      await rm(profile, { recursive: true, force: true, maxRetries: 5 }).catch(() => undefined);
     }
   };
 

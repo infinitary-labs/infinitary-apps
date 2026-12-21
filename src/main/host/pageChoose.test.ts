@@ -6,18 +6,18 @@ import { AskGrants, type ProtocolPage, protocolCommands, protocolState } from ".
  * A pick from a page's own list (docs/task-browser.md, "A list's option"),
  * asked for as "Fix inf gaps?". The script that reads the list runs in the
  * page's world, where a page, or a frame from another site on it, may replace
- * what the script calls; its independent review found that such words could
- * name any node for the host to press. The answers below are the protocol's
- * own shapes for `Runtime.callFunctionOn`.
+ * what the script calls, so the page's words never name a node for the host to
+ * press. The answers below are the protocol's own shapes for
+ * `Runtime.callFunctionOn`.
  */
 async function choose(answer: unknown) {
   const sent: string[] = [];
   const page: ProtocolPage = {
-    sendTo: async <T>(method: string) => {
+    sendTo: async <T>(method: string, params: Record<string, unknown> = {}) => {
       sent.push(method);
       if (method === "DOM.resolveNode") return { object: { objectId: "list" } } as T;
       if (method === "Runtime.callFunctionOn") return answer as T;
-      return { node: { backendNodeId: 41 } } as T;
+      return { node: { backendNodeId: params.objectId === "option" ? 41 : 12 } } as T;
     },
     events: new Proxy({} as HostPageEvents, { get: () => () => undefined }),
     onRefused: () => undefined,

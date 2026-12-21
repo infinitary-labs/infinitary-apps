@@ -19,6 +19,7 @@ import { appTool } from "../axi/appToolWords";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { filesAskedOfHome, type TaskFiles } from "../files/taskFiles";
 import { PLACED_RELEASE_FILE_REFUSAL } from "../forge";
+import { viewsForOlderHome } from "../forge/storyMap";
 import type { TaskIntegrations } from "../integrations";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { verifyKeptValidationEvidenceSync } from "../pi/validationEvidence";
@@ -110,7 +111,12 @@ function filesForHome<File extends { kind?: unknown }>(
 
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
+/** A story's map packed with brotli (`story-map-packing.md`). */
+const STORY_MAP_PACKING = contractChange("story-map-packing");
+const STORY_SQUASH_TEXT = contractChange("story-squash-text");
 
+/** A crewmate's steps filed at once (`card-steps-now.md`). */
+const CARD_STEPS_NOW = contractChange("card-steps-now");
 /** A plan card's parts past an older home's count (`plan-parts-uncapped.md`). */
 const PLAN_PARTS_UNCAPPED = contractChange("plan-parts-uncapped");
 /** What a home without `plan-parts-uncapped` reads of one plan card: its strict schema refuses more. */
@@ -121,6 +127,22 @@ const PLAN_PART_ANSWER_KINDS = contractChange("plan-part-answer-kinds");
 const OLDER_HOME_PART_KINDS: readonly (string | undefined)[] = [undefined, "implement", "plan"];
 
 /**
+ * The story as its home reads it: an older home's strict schema refuses a
+ * kind on a file and a map's packing, so they go as that home reads them.
+ */
+function storyForHome<Story extends StagedChangePresentation | undefined>(
+  story: Story,
+  homeChanges: readonly string[] | null,
+): Story {
+  if (!story) return story;
+  const files = story.files ? { files: filesForHome(story.files, homeChanges) } : {};
+  const views = listsChange(homeChanges, STORY_MAP_PACKING)
+    ? {}
+    : { views: viewsForOlderHome(story.views) };
+  return { ...story, ...files, ...views };
+}
+
+/**
  * An older home's strict story schema refuses a story with files or card
  * sections whole, so such a story is refused here, before anything is sent.
  */
@@ -128,6 +150,9 @@ function olderHomeStoryRefusal(
   story: StagedChangePresentation | undefined,
   homeChanges: readonly string[] | null,
 ): string | undefined {
+  if (story?.squash && !listsChange(homeChanges, STORY_SQUASH_TEXT))
+    // i18n-exempt: compatibility refusal served only to the crewmate
+    return `Refused: ${HOME.the} must be updated before it can keep the story’s squash message. Nothing was sent.`;
   if (story?.sections?.length && !listsChange(homeChanges, STORY_SECTIONS))
     // i18n-exempt: served to the crewmate as a tool answer
     return `Refused: ${HOME.the} runs an older Infinitary whose story cannot carry sections. Nothing was sent; say what each section would show in checked facts instead, or report the gap to the first mate.`;
@@ -223,6 +248,15 @@ export function toolCallbacks(
           ) {
             throw new Error(
               `Card refused: ${HOME.the} runs an older Infinitary that files at most ${OLDER_HOME_PLAN_PARTS_MAX} parts of one plan, and this card declares ${card.planParts?.length}. Declare at most ${OLDER_HOME_PLAN_PARTS_MAX} parts here and the rest on a later plan card, or wait until it is updated.`,
+            );
+          }
+          // An older home drops the mark and keeps the step for an approval that may never come.
+          if (
+            card.stepsNow?.length &&
+            !listsChange(options.homeChanges?.() ?? null, CARD_STEPS_NOW)
+          ) {
+            throw new Error(
+              `Card refused: ${HOME.the} runs an older Infinitary that cannot file a step now, so step ${card.stepsNow[0]} would wait for an approval instead. Leave now out and say in the card's words what the captain runs, or wait until it is updated.`,
             );
           }
           const newKind = card.planParts?.find(
@@ -434,9 +468,7 @@ export function toolCallbacks(
       const homeChanges = options.homeChanges?.() ?? null;
       const refused = olderHomeStoryRefusal(drafted, homeChanges);
       if (refused) return Promise.resolve(refused);
-      const story = drafted.files
-        ? { ...drafted, files: filesForHome(drafted.files, homeChanges) }
-        : drafted;
+      const story = storyForHome(drafted, homeChanges);
       return asks.withDeadline(
         "inf:work:prepare-change",
         (signal) =>
@@ -452,11 +484,8 @@ export function toolCallbacks(
       const homeChanges = options.homeChanges?.() ?? null;
       const refused = olderHomeStoryRefusal(asked.story, homeChanges);
       if (refused) return Promise.resolve(refused);
-      const input = asked.story?.files
-        ? {
-            ...asked,
-            story: { ...asked.story, files: filesForHome(asked.story.files, homeChanges) },
-          }
+      const input = asked.story
+        ? { ...asked, story: storyForHome(asked.story, homeChanges) }
         : asked;
       return asks.withDeadline(
         "inf:work:show-merge-card",
@@ -470,6 +499,12 @@ export function toolCallbacks(
     onOpenChange: async (input, signal) => {
       // An older home would drop around and answer as if nothing was asked.
       const home = options.homeVersion?.() ?? null;
+      if (
+        input.recovery?.squash &&
+        !listsChange(options.homeChanges?.() ?? null, STORY_SQUASH_TEXT)
+      )
+        // i18n-exempt: compatibility refusal served only to the crewmate
+        return `Refused: ${HOME.the} must be updated before it can reconcile the squash message. Nothing was sent.`;
       if (input.around && home !== null && !changesStoryAround(home))
         throw new Error(
           `around refused: ${HOME.the} runs an older Infinitary that cannot change the words around a story; nothing was sent. Report it until ${HOME.the} is updated.`,

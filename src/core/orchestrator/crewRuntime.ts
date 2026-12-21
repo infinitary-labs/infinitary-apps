@@ -67,11 +67,13 @@ export type LaneHold =
   | { kind: "move-cancel" }
   | { kind: "hand-over" }
   | { kind: "model"; cause: ModelWaitCause }
-  | { kind: "account"; model?: string }
+  | { kind: "account"; model?: string; limit?: string }
   | { kind: "update" }
   | { kind: "out-of-reach" }
   /** Its computer waits for its person's yes (docs/managed-policy.md, "A yes on this computer"). */
-  | { kind: "local-yes"; computer: string };
+  | { kind: "local-yes"; computer: string }
+  /** The standing directions keep it off its computer now and none they allow can take it (`WorkShape.hours_watch`). */
+  | { kind: "hours"; computer: string };
 
 /** Who issued a steer, how it arrived, and the decision behind it (R2 capture). */
 export type SteerSource = {
@@ -120,6 +122,15 @@ export const SUPERVISOR_STEER: SteerSource = {
  * rather than holding the quit.
  */
 export const QUIT_SETTLE_MS = 2_000;
+
+/**
+ * How long the retention purge waits for the sessions it let go of to close
+ * before it removes their tasks' folders (`removePurgedFolders`): a session
+ * closes once its client has exited and its record's last copy has landed.
+ * A slower session's folder goes once it closes, so the person's press
+ * waits no longer than this.
+ */
+export const PURGE_SETTLE_MS = 10_000;
 
 /** What placement reads of a task, or of one about to exist (docs/helper.md, "Runs on"). */
 export type PlacementRecord = {
@@ -257,6 +268,16 @@ export type TaskRuntime = {
    * restart forgets it until the next report.
    */
   committed?: CommittedVersion;
+  /**
+   * Its newest report said its work still runs (`workStillRuns`): it named
+   * a check-back, or it was a turn's closing text while a row 3 witness
+   * moved (`ReportSorting.noteWorkRuns`). Set when a report call counts,
+   * before any relay wakes the first mate, and again at the turn's end, so
+   * the crew status names a Careful review owed at `committed` as not due
+   * until a report without either, as row 0e reads it (INF-11989). Kept in
+   * memory only, like `committed`.
+   */
+  workRuns?: boolean;
   /** The typed review this turn's report recorded (INF-1875): a reviewer's verdict, read at the turn's end. */
   turnReview?: Extract<KeptValidationInput, { kind: "review" }>;
   /** The phase owner carries input from preparation through its one exit. */
@@ -380,6 +401,17 @@ export type TaskRuntime = {
   heldAssignment?: HeldDirections;
   heldPending?: HeldDirections;
   /**
+   * The paragraph naming the captain's computers this conversation holds,
+   * held the same way (`computersNoteFor`): a turn sends it again whole only
+   * when the list changed, or the conversation never read it, started over
+   * or folded.
+   */
+  heldComputers?: HeldDirections;
+  /** The captain's time zone line this conversation holds, held the same way (`timeZoneNoteFor`). */
+  heldTimeZone?: HeldDirections;
+  /** Its open conversation's shell has the files command, which that paragraph names (`crewmateCopiesFiles`). */
+  copiesFiles?: boolean;
+  /**
    * What a reviewer conversation read of its assignment, held the same way
    * (INF-11899's plan, part b): once its session read it, a later turn of the
    * same conversation is served only what changed since (`renderReviewHandoff`).
@@ -418,6 +450,8 @@ export type TaskRuntime = {
   servedAssignment?: string;
   /** `lastTurnError` is the model refusing the conversation, as the backend typed it. */
   lastTurnRefused?: { category?: string };
+  /** The server's reason beside `lastTurnError`, consumed with it (`turn_failed`'s `serverReason`). */
+  lastTurnServerReason?: string;
   /** `lastTurnError` is a Claude Code policy that left the client in neither permission bypass nor auto mode, as the backend typed it. */
   lastTurnBypassWithheld?: true;
   /**

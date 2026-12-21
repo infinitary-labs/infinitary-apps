@@ -31,7 +31,7 @@ The captain's click alone is no ground: a control with none of these is a catalo
 
 ## Owner and entry points
 
-- The catalog: `ACTIONS`, `ActionTier`, `ActionLine`, `actionRefusal` and `actionActors` in [`src/shared/actions.ts`](../src/shared/actions.ts).
+- The catalog: `ACTIONS`, `actionRefusal` and `actionActors` in [`src/shared/actions.ts`](../src/shared/actions.ts); a line's shape, `ActionLine`, `ActionTier` and `HandoverOffer`, in [`src/shared/actionLine.ts`](../src/shared/actionLine.ts).
 - The appearance lines, the panel line and the one-off acts: [`src/shared/appearanceActions.ts`](../src/shared/appearanceActions.ts), [`src/shared/panelActions.ts`](../src/shared/panelActions.ts) and [`src/shared/settingsActs.ts`](../src/shared/settingsActs.ts), spread into `ACTIONS`.
 - Coverage and exceptions: `EXCEPTION_GROUNDS`, `ACTION_EXCEPTIONS`, `ACTION_FIELD_EXCEPTIONS`, `HOST_ACTION_EXCEPTIONS`, `unaccountedChanges`, `groundlessExcuses` and `uncoveredSettings` in [`src/shared/actionCoverage.ts`](../src/shared/actionCoverage.ts).
 - The one dispatcher: `createCoreDispatcher` in [`src/core/dispatcher.ts`](../src/core/dispatcher.ts), whose catalog change (`createCatalogDispatch` in [`src/core/dispatcher/catalogDispatch.ts`](../src/core/dispatcher/catalogDispatch.ts)) enforces actor permissions independently of any tool and writes the trail (`SETTLE_MS`).
@@ -45,7 +45,8 @@ The captain's click alone is no ground: a control with none of these is a catalo
   With `read` it returns one named read that `area: "reads"` lists (`APP_READS` in [`src/core/pi/appReads.ts`](../src/core/pi/appReads.ts)), on demand, through the read catalog's own entry where it has one ([live-reads.md](live-reads.md)).
 - Execute: the dispatcher checks the actor, parses the request, reads the value before, runs the handler and, for an applied change, writes one attributed feed line and one operation (never a card).
 - Unchanged values and refusals leave no success trail; acts rather than values (`alwaysTrail`) always leave one.
-- Acts: a line whose request does something besides set a value, such as Check for updates or Stop keeping a copy, writes its trail from the request and the handler's answer (`trailOf`), or none when the act found nothing to do; `app_change` answers what the handler said (`answers`) beside the value read after.
+- One step, one line: a line whose value another line on the same request also shows names that line (`saidBy`), and when both changed only that line's trail is written, so a panel's older crew labels switch and the crew labels choice never write two lines for one step.
+- Acts: a line whose request does something besides set a value, such as Check for updates or Stop keeping a copy, writes its trail from the request and the handler's answer (`trailOf`), or none when the act found nothing to do, and an act on one of several settings (an integration's action, a computer's switch) names which one (`settlesAs`) so the captain's steps on it settle as one run; `app_change` answers what the handler said (`answers`) beside the value read after.
 - A line that runs only part of its request's acts names the others in `refuses`, and the dispatcher refuses them for the first mate: turning a decision model use on, any secret action but ending a read, starting to keep a copy.
 - Settle: a run of the captain's own steps on one setting is one feed line and one operation, rewritten in place until `SETTLE_MS` (10 seconds) pass, another line enters Activity, or another setting changes; a run that returns to its start is withdrawn (`TaskService.archive.withdrawOperation`).
 - Each first mate change stays its own line and operation, so the answer check finds one action per captain message (`docs/task-capture.md`).
@@ -84,6 +85,8 @@ The captain's click alone is no ground: a control with none of these is a catalo
 - Settings → Automation's edits are catalog lines over `inf:automation:list` ([automation.md](automation.md)).
 - Settings → Intelligence (first mate model and account, crew slots, pins, routing, decision answerer) is catalog lines ([intelligence-buckets.md](intelligence-buckets.md)).
 - Proposal and hand-over cards are ordinary host cards under [cards-and-consent.md](cards-and-consent.md); `show-card` brings a card forward and runs no effect.
+- Card moves: `show-card` (`inf:cards:show`) and `card-aside` (`inf:cards:minimize`, putting aside only) are `asked` lines over the requests the window's minus and its show send, so the captain's own press and the first mate's move are one path (`src/shared/cardMoveActions.ts`, `docs/card-threads.md`, "Moving a card"); each reads every card off the stack by its place before and after, and only the first mate's move leaves a feed line.
+  `card-aside` says to put a card aside only when the captain asks, never on the first mate's own judgment.
 - The trail is the task record's `operation` rows and Activity's feed lines ([tasks.md](tasks.md)).
 
 ## Failure and recovery

@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.view.accessibility.AccessibilityManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -76,6 +77,9 @@ class PanelPage(
     private val appFiles: suspend (String, String) -> PhonePanelFiles,
     private val library: suspend (String) -> PhonePanelLibrary,
 ) {
+    /** The name of the computer the page runs on, which a file still on its way names. */
+    val computer: String get() = session.mac.value.name
+
     sealed class Stand {
         data object Loading : Stand()
         data object Drawn : Stand()
@@ -146,6 +150,12 @@ class PanelPage(
         // The page sizes its text from textScale alone; WebView would otherwise multiply it by the font scale again.
         web.settings.textZoom = 100
         web.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        // The frost redraws the screen under each floating surface in an offscreen layer. Android's GL renderer draws a
+        // WebView it meets there through a scratch surface the size of the WebView's part inside that layer, and ends the
+        // app in its render thread when that part is empty, as for a panel in the wide sidebar clear of the Settings
+        // button. A page on a layer of its own is copied instead, as a card body is from its card's rounded corners; a
+        // page too tall for any layer turns the frost off (PhoneGpu).
+        web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
         // The column's scroller is the only one: a content panel is as tall as it draws, a fill panel scrolls inside itself.
         web.isVerticalScrollBarEnabled = false
         web.isHorizontalScrollBarEnabled = false
@@ -156,6 +166,13 @@ class PanelPage(
             if (isMainFrame && source === view) receive(message, reply)
         }
         view = web
+        // Chromium's Android accessibility (System WebView 133 among others) remembers which nodes it shows as leaves by
+        // their memory address, and forgets only when a node's children change in a WebView whose accessibility has
+        // started. A page first asked about only once it has loaded and drawn, as a panel card's page often is when Home
+        // makes it again, could take a closed page's "a leaf, no children" answer for its frame: the panel's buttons stand
+        // drawn, but TalkBack and the journeys read only the frame's title. Started before the page loads, the load's own
+        // changes clear those answers, as a card body's do (CardBody).
+        if (context.getSystemService(AccessibilityManager::class.java)?.isEnabled == true) web.getAccessibilityNodeProvider()
         load()
         return web
     }

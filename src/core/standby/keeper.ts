@@ -54,6 +54,20 @@ const BLOBS = "blobs";
 const INCOMING = "incoming";
 const OLD_COPY = "copy-old";
 
+/**
+ * The folders in `STANDBY_DIR` that hold the record laid out as the home's
+ * data folder: the copy, a full copy being built, and the copy it replaces
+ * while it is swapped in.
+ */
+export const STANDBY_LAID_OUT = [STANDBY_COPY, INCOMING, OLD_COPY] as const;
+
+/**
+ * What in `STANDBY_DIR` holds the record's files away from their places:
+ * each file of a full copy or a change kept whole or in pieces by its hash,
+ * and an apply's changes, their content among them, until it finished.
+ */
+export const STANDBY_UNPLACED = [BLOBS, REDO_FILE] as const;
+
 const stateSchema = z.object({
   version: z.literal(1),
   stream: z.string().uuid().nullable(),
@@ -149,6 +163,13 @@ export class StandbyKeeper {
   private readonly trusted = new Set<string>();
   /** The files of a full copy named so far, by its stream. */
   private incoming: { stream: string; part: number } | null = null;
+  /**
+   * Set by a drop until the home's next hello. A home from before keeps
+   * sending a stopped copy's pieces, packs and full parts after its drop,
+   * which would fill the emptied folder again; a home always says hello
+   * before it starts a copy.
+   */
+  private dropped = false;
   private readonly access: CopyAccess;
 
   constructor(private readonly options: StandbyKeeperOptions) {
@@ -161,21 +182,27 @@ export class StandbyKeeper {
     switch (channel) {
       case STANDBY_HELLO_ORDER:
         standbyOrders[STANDBY_HELLO_ORDER].request.parse(args);
-        return this.inTurn(() => this.hello());
+        return this.inTurn(() => {
+          this.dropped = false;
+          return this.hello();
+        });
       case STANDBY_PIECE_ORDER:
-        return this.inTurn(async () =>
-          this.piece(standbyOrders[STANDBY_PIECE_ORDER].request.parse(args)[0]),
-        );
+        return this.inTurn(async () => {
+          this.refuseDropped();
+          return this.piece(standbyOrders[STANDBY_PIECE_ORDER].request.parse(args)[0]);
+        });
       case STANDBY_PACK_ORDER:
-        return this.inTurn(() =>
-          this.pack(standbyOrders[STANDBY_PACK_ORDER].request.parse(args)[0]),
-        );
+        return this.inTurn(async () => {
+          this.refuseDropped();
+          return this.pack(standbyOrders[STANDBY_PACK_ORDER].request.parse(args)[0]);
+        });
       case STANDBY_LACKS_ORDER:
         return this.inTurn(() =>
           this.lacks(standbyOrders[STANDBY_LACKS_ORDER].request.parse(args)[0].files),
         );
       case STANDBY_FULL_ORDER:
         return this.inTurn(async () => {
+          this.refuseDropped();
           const done = await this.full(standbyOrders[STANDBY_FULL_ORDER].request.parse(args)[0]);
           if (done.swapped) this.tell("changed");
           return { ok: done.ok };
@@ -202,6 +229,7 @@ export class StandbyKeeper {
           this.hashes.clear();
           this.trusted.clear();
           this.incoming = null;
+          this.dropped = true;
           this.tell("dropped");
           return { dropped: had };
         });
@@ -209,6 +237,13 @@ export class StandbyKeeper {
         // The computer's lock is not the copy's: `StandbyLockKeeper` answers it.
         return Promise.reject(new Error("The copy does not keep the lock."));
     }
+  }
+
+  private refuseDropped(): void {
+    if (this.dropped)
+      throw new Error(
+        "The copy here was dropped; the home says hello before it sends a copy again.",
+      );
   }
 
   /** What the copy did, told to whoever listens for the other copies; never the order's failure. */
@@ -297,15 +332,18 @@ export class StandbyKeeper {
     this.writeState(NO_COPY);
   }
 
-  private piece(order: { sha256: string; size: number; offset: number; data: string }): {
+  private piece(order: { sha256: string; size: number; offset: number; data: string }): Promise<{
     complete: boolean;
-  } {
+  }> {
     return this.pieceOf({ ...order, data: Buffer.from(order.data, "base64") });
   }
 
-  private pieceOf(order: { sha256: string; size: number; offset: number; data: Buffer }): {
-    complete: boolean;
-  } {
+  private async pieceOf(order: {
+    sha256: string;
+    size: number;
+    offset: number;
+    data: Buffer;
+  }): Promise<{ complete: boolean }> {
     const blobs = this.at(BLOBS);
     const done = join(blobs, order.sha256);
     if (this.trusted.has(order.sha256) && existsSync(done)) return { complete: true };
@@ -322,7 +360,8 @@ export class StandbyKeeper {
     } finally {
       closeSync(fd);
     }
-    const sha256 = createHash("sha256").update(readFileSync(part)).digest("hex");
+    // Read in pieces: Node reads no file over 2 GiB whole, and a record's database may be larger.
+    const sha256 = await hashFile(part);
     if (sha256 !== order.sha256) {
       rmSync(part, { force: true });
       throw new Error("A blob arrived unlike its hash and is asked again.");
@@ -344,7 +383,7 @@ export class StandbyKeeper {
   }): Promise<{ kept: number }> {
     const bytes = await unpackBytes(order);
     if (order.piece)
-      return { kept: this.pieceOf({ ...order.piece, data: bytes }).complete ? 1 : 0 };
+      return { kept: (await this.pieceOf({ ...order.piece, data: bytes })).complete ? 1 : 0 };
     const files = order.files ?? [];
     const parts = splitPack(files, bytes);
     const blobs = this.at(BLOBS);

@@ -11,6 +11,7 @@ import {
   type WorkShape,
   type WorkShapeAsk,
 } from "@shared/routingPolicy";
+import { seatWords } from "../axi/appToolWords";
 import { recordsCopy } from "../computers/copyClose";
 import { withoutFirstmateHint } from "../overflow";
 import { CLASSIFY_TIMEOUT_MS } from "../routing/decisionKindClassifier";
@@ -136,7 +137,7 @@ export function resolveEscalation(
   const floor = escalationFloor(previous.difficulty ?? "medium", attempt);
   if ("refused" in floor) {
     throw new Error(
-      `Cannot escalate ${handle}: ${floor.refused}. Ask the captain which model to try instead and pass it as override_model_id. ${softHoldWords("escalation", "firstmate")}`,
+      `Cannot escalate ${handle}: ${floor.refused}. Ask the captain which model to try instead and pass it as override_model_id. ${seatWords(softHoldWords("escalation", "firstmate"))}`,
     );
   }
   // R1a outranks R1b: the captain's premium click still spends a bounded
@@ -215,6 +216,9 @@ export function workShape(
     // work, not of the attempt that failed, so it rides the lineage the
     // way the posture does.
     const autonomyAsk = ask?.autonomy_ask ?? inherited?.autonomy_ask;
+    // The direction behind it goes with it, so a retry still holds as it did.
+    const autonomyDirection =
+      ask?.autonomy_ask !== undefined ? ask.autonomy_direction : inherited?.autonomy_direction;
     // So is the captain's word on where it runs (docs/helper.md, "A
     // task's own Runs on").
     const runsOnAsk = ask?.runs_on_ask ?? inherited?.runs_on_ask;
@@ -243,6 +247,9 @@ export function workShape(
       ...(ask?.rigor_ask ? { rigor_ask: ask.rigor_ask } : {}),
       ...(deliveryAsk ? { delivery_ask: deliveryAsk } : {}),
       ...(autonomyAsk !== undefined ? { autonomy_ask: autonomyAsk } : {}),
+      ...(autonomyAsk === true && autonomyDirection
+        ? { autonomy_direction: autonomyDirection }
+        : {}),
       ...(runsOnAsk ? { runs_on_ask: runsOnAsk } : {}),
       ...((ask?.placement_requirements ?? inherited?.placement_requirements)
         ? {
@@ -271,6 +278,9 @@ export function workShape(
     ...(ask?.rigor_ask ? { rigor_ask: ask.rigor_ask } : {}),
     ...(ask?.delivery_ask ? { delivery_ask: ask.delivery_ask } : {}),
     ...(ask?.autonomy_ask !== undefined ? { autonomy_ask: ask.autonomy_ask } : {}),
+    ...(ask?.autonomy_ask === true && ask.autonomy_direction
+      ? { autonomy_direction: ask.autonomy_direction }
+      : {}),
     ...(ask?.runs_on_ask?.trim() ? { runs_on_ask: ask.runs_on_ask.trim() } : {}),
     ...(ask?.placement_requirements ? { placement_requirements: ask.placement_requirements } : {}),
     ...(ask?.internal_step ? { internal_step: true } : {}),
@@ -613,6 +623,15 @@ export function branchFromSource(
   };
 }
 
+/** Start again carries only the replaced change's own work in this repository, never a basis or a retry. */
+export function restartWork(tasks: TaskService, record: TaskRecord) {
+  const task = tasks.graph.startedAgainFrom(record);
+  if (!task || task.repoId !== record.repoId || deliverableOf(task) !== "change") return undefined;
+  const ref = keptRefOf(tasks, task.id);
+  if (ref || sourceComingHome(tasks, task.id, record.repoId, record.id)) return { task, ref };
+  return undefined;
+}
+
 /**
  * A `branch_from` source whose crewmate has closed while its working copy
  * is still on the computer that ran it, with nothing of it saved here yet:
@@ -779,8 +798,8 @@ export function handOffShape(
   if ("refused" in merging) return merging;
   // The first mate's branch name is taken as written or refused in words,
   // never rewritten to fit (docs/architecture.md, "A task's branch").
-  const branch = ask?.branch?.trim();
-  const branchRefused = branch ? branchNameRefusal(branch) : undefined;
+  const branch = ask?.branch;
+  const branchRefused = branch === undefined ? undefined : branchNameRefusal(branch);
   if (branchRefused) return { refused: branchRefused };
   const ref = ask?.branch_from?.trim();
   const source = ref ? branchFromSource(tasks, ref, repoId, selfId) : undefined;

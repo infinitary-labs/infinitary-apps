@@ -3,10 +3,10 @@ import { join } from "node:path";
 import { chipWords, HERE } from "@shared/deviceNames";
 import type { ComputerReach, DeviceView } from "@shared/devices";
 import {
+  HELD_ROOM_WAIT,
+  MODEL_WAIT,
   PLACEMENT_FACTS_ORDER,
   PLACEMENT_FACTS_SINCE,
-  PLACEMENT_HELD_WAIT,
-  PLACEMENT_MODEL_WAIT,
   type PlacementFacts,
   placementCandidateLines,
   placementNamedModelWait,
@@ -22,6 +22,7 @@ import {
   ledger,
   macMini,
   opus,
+  pickWorld,
   reading,
   world,
 } from "../../../tests/helpers/automaticPlacementWorld";
@@ -34,7 +35,6 @@ import { ForgeSignInStore, ForgeSignIns } from "../forge";
 import type { RoutePreview, Router } from "../routing/router";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import type { AutomaticPlacement } from "./automaticPlacement";
 import { type ComputerChoiceComputer, computerAskKey } from "./computerChoice";
 import { ComputerResourceFeed } from "./computerResourceFeed";
 import { ComputerResources } from "./computerResources";
@@ -131,7 +131,7 @@ describe("AutomaticPlacement's room set aside for starting tasks", () => {
 
       await vi.advanceTimersByTimeAsync(150_000);
       const header = w.task("header", "Fix the ledger header");
-      expect(await w.start(header)).toEqual({ wait: { kind: "room", words: PLACEMENT_HELD_WAIT } });
+      expect(await w.start(header)).toEqual({ wait: HELD_ROOM_WAIT });
       expect(w.tasks.get(footer.id)?.placement?.reservation).toBe("pending");
       expect(w.tasks.get(totals.id)?.placement?.reservation).toBe("pending");
       expect(w.tasks.get(header.id)?.placement).toBeNull();
@@ -461,7 +461,8 @@ describe("Automatic on a Windows home with a Windows PC that runs work", () => {
   });
 
   // INF-10846's approved plan: after the person at a computer says Not now to
-  // a task's start, Automatic chooses among the other computers for it.
+  // a task's start, Automatic chooses among the other computers for it. The
+  // start clears its choice of that computer (INF-16148), as `Starts` does.
   it("leaves out the PC whose person said Not now to that task, and only for that task", async () => {
     const observation = reading(1);
     if (observation.status !== "sampled") throw new Error("The captured reading is missing.");
@@ -506,12 +507,18 @@ describe("Automatic on a Windows home with a Windows PC that runs work", () => {
       expect(await w.start(task, { kind: "fix" }, notes)).toMatchObject({ computerId: pc.id });
       const placed = w.tasks.get(task.id)?.placement;
       if (!placed) throw new Error("The start saved no placement.");
-      w.tasks.placement.releasePlacement(task.id, placed.snapshot.orderId, "ended");
+      w.tasks.placement.clearPlacement(task.id, placed.snapshot.orderId);
       w.placement.refusedThere(task.id, pc.id);
 
       // This computer has no git, so with the PC left out no computer fits it now: it waits.
-      expect(await w.start(task, { kind: "fix" }, notes)).toBeUndefined();
-      expect(w.tasks.get(task.id)?.placement?.reservation).toBe("ended");
+      expect(await w.start(task, { kind: "fix" }, notes)).toEqual({
+        wait: {
+          kind: "other",
+          words:
+            "Waiting for a computer that can take this task. This computer: a required program was missing. Existing work stays where it started.",
+        },
+      });
+      expect(w.tasks.get(task.id)?.placement).toBeNull();
       // Another task may still run on that PC.
       const other = w.task("dates", "Sort the meeting notes");
       expect(await w.start(other, { kind: "fix" }, notes)).toMatchObject({ computerId: pc.id });
@@ -1153,48 +1160,6 @@ describe("Automatic starts beside their direct answered basis", () => {
  * the task; with it off, or unsure, the ordinary rules choose.
  */
 describe("Automatic asks the decision model which computer starts a new task", () => {
-  function pickWorld(
-    chooser: ConstructorParameters<typeof AutomaticPlacement>[0]["chooser"],
-    more: Partial<ConstructorParameters<typeof AutomaticPlacement>[0]> = {},
-  ) {
-    const observation = reading(1);
-    if (observation.status !== "sampled") throw new Error("The captured reading is missing.");
-    const resource = {
-      status: "fresh" as const,
-      observation,
-      ageMs: 0,
-      memoryUsedBytes: memoryUsedBytes(observation.memory),
-    };
-    const work = {
-      onWorkDevice: () => () => {},
-      inReach: () => true,
-      version: () => ({ contract: PLACEMENT_FACTS_SINCE }),
-      ask: async () => ({
-        ...facts,
-        physicalComputerId: "b".repeat(64),
-        signIns: { providers: [], accounts: [], quota: null, served: [] },
-      }),
-    } as unknown as WorkDevices;
-    return world(undefined, {
-      devices: () => [macMini],
-      work,
-      homeName: () => "Kun's MacBook Pro",
-      ...(chooser ? { chooser } : {}),
-      resources: {
-        onSample: () => () => {},
-        readCurrent: async () => {},
-        snapshot: () => ({
-          computers: [
-            { computerId: null, reading: resource },
-            { computerId: macMini.id, reading: resource },
-          ],
-        }),
-        sampledAt: () => undefined,
-      } as unknown as ComputerResourceFeed,
-      ...more,
-    });
-  }
-
   it("starts on the picked computer, handing it both computers, and says why", async () => {
     const asked: unknown[] = [];
     const w = pickWorld({
@@ -1461,6 +1426,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
           kind: "room",
           words:
             "Waiting for room on Mac mini: the decision model picked it, reading your standing directions. Existing work stays where it started.",
+          said: { m: "placePickedRoomWait", a: { computer: "Mac mini" } },
         },
       });
     } finally {
@@ -1546,7 +1512,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
       try {
         const task = w.task("fable", "Find why the phone hides the Mac mini's crew");
         expect(await w.start(task, named)).toEqual({
-          wait: { kind: "model", words: placementNamedModelWait(fable) },
+          wait: placementNamedModelWait(fable),
           namedUnserved: fable,
         });
         expect(w.tasks.get(task.id)?.placement).toBeNull();
@@ -1569,7 +1535,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
         // The sign-in that served it went away before the crewmate opened.
         here = substitutes;
         expect(await w.start(w.tasks.get(task.id) ?? task, named)).toEqual({
-          wait: { kind: "model", words: placementNamedModelWait(fable) },
+          wait: placementNamedModelWait(fable),
           namedUnserved: fable,
         });
         expect(w.tasks.get(task.id)?.placement).toEqual(committed);
@@ -1693,7 +1659,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
           // The anthropic-claude sign-in went away; the custom provider still serves its model.
           here = collision;
           expect(await w.start(w.tasks.get(task.id) ?? task, byKey)).toEqual({
-            wait: { kind: "model", words: placementNamedModelWait(key) },
+            wait: placementNamedModelWait(key),
             namedUnserved: key,
           });
           expect(w.tasks.get(task.id)?.placement).toEqual(committed);
@@ -1711,9 +1677,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
       });
       try {
         const task = w.task("fable", "Find why the phone hides the Mac mini's crew");
-        expect(await w.start(task, named)).toEqual({
-          wait: { kind: "model", words: PLACEMENT_MODEL_WAIT },
-        });
+        expect(await w.start(task, named)).toEqual({ wait: MODEL_WAIT });
       } finally {
         w.dispose();
       }

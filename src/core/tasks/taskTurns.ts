@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { CrewResponse } from "@shared/crewResponses";
+import type { CrewStopOwner } from "@shared/crewStopOwners";
 import { reportSummary } from "@shared/feed";
 import type { KeptValidationInput } from "@shared/liveValidation";
 import { providerOutageFold, type TypedFailure } from "@shared/plainProblem";
@@ -10,6 +11,7 @@ import type { HandoverFile } from "@shared/work";
 import { redactObserveText } from "../observe/redact";
 import type { ConversationLane } from "../orchestrator/repairLane";
 import { capWithOverflow, MESSAGE_EXCERPT_LIMIT } from "../overflow";
+import { formatServedLocalTime } from "../prompts/timeZone";
 import { withoutOutsideWords } from "../storage/outsideDataScrub";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { AppUpdateWait, TaskActivity, TaskRecord } from "../storage/taskRecords";
@@ -95,9 +97,10 @@ export type ReportDeclaration = {
    * project's instructions, a check asking for a person or the captain's
    * words said to pause or ask, named in `why`, with what it waits until.
    * The task - for a review, the change it reads - goes to the backlog
-   * until a recorded start (`HostOps.crewStop`).
+   * until a recorded start (`HostOps.crewStop`). `owner` says who ends the
+   * wait; a task owner is named in `waitsOn`.
    */
-  stop?: { why: string; until: string };
+  stop?: { why: string; until: string; owner?: CrewStopOwner };
 };
 
 /**
@@ -562,7 +565,7 @@ export class TaskTurns {
       });
       return {
         ok: true as const,
-        text: `Held ${name} until ${new Date(hold.until).toISOString()}: ${reason}. Any turn of it ends the hold; if it is still held at that time, it hears once that its time came. A captain reply it has not answered still brings reminders.`,
+        text: `Held ${name} until ${formatServedLocalTime(hold.until)}: ${reason}. Any turn of it ends the hold; if it is still held at that time, it hears once that its time came. A captain reply it has not answered still brings reminders.`,
       };
     });
     return run();
@@ -607,6 +610,8 @@ export class TaskTurns {
     error: string,
     typed?: TypedFailure,
     retry?: { failures: number; since: number; stuck?: true },
+    /** The server's own reason beside `error`, as `turn_failed` carried it. */
+    serverReason?: string,
   ): void {
     const at = this.writer.now();
     const run = this.writer.write(() => {
@@ -625,6 +630,8 @@ export class TaskTurns {
           ...(typed?.access ? { access: typed.access } : {}),
           ...(typed?.refused ? { refused: typed.refused } : {}),
           ...(typed?.bypassWithheld ? { bypassWithheld: true } : {}),
+          ...(typed?.contextOverflow ? { contextOverflow: true } : {}),
+          ...(serverReason ? { serverReason } : {}),
           ...(retry ? { retry, feedOnce: providerOutageFold(retry.since) } : {}),
         },
       });

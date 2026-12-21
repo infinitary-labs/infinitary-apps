@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { keepsCaptainTurn } from "@shared/cardPlace";
 import { cardWord } from "@shared/cards";
 import {
   type AskedResponsePolicy,
@@ -6,6 +7,7 @@ import {
   crewResponseSchema,
   type ResponseCard,
 } from "@shared/crewResponses";
+import type { CrewStopOwner } from "@shared/crewStopOwners";
 import { STANDING_WORDS_FROM } from "@shared/holds";
 import {
   checkApproval,
@@ -21,12 +23,12 @@ import {
 import { fencedListReminder } from "@shared/outsideData";
 import { keptRecoveryWaySchema, workWaitSchema } from "@shared/recovery";
 import { deliveryFor } from "@shared/repos";
-import { type PlanItem, planOf, readPlanItems } from "@shared/taskPlan";
+import { type PlanItem, planCounts, planOf, readPlanItems } from "@shared/taskPlan";
 import type { CrewStop } from "@shared/tasks";
-import { taskTitleRefusal } from "@shared/taskTitle";
+import { savedShortTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
-import { appTool } from "../axi/appToolWords";
+import { appTool, keepAppToolMentions } from "../axi/appToolWords";
 import { crewmateCardPicturesDir } from "../paths";
 import {
   verifyKeptValidationEvidence,
@@ -45,6 +47,7 @@ import type { ReportDeclaration } from "../tasks/taskTurns";
 import { crewmateAnswerAsk } from "./answerDelivery";
 import type { AskEnding } from "./askEnding";
 import { cardEmitter, crewmateCardId } from "./cardEmit";
+import { lineWriterWords } from "./cardMutationText";
 import type { CardService } from "./cardService";
 import { checkedOutHead, otherCheckedOutBranch } from "./checkedOutHead";
 import type { TaskRuntime } from "./crewRuntime";
@@ -52,10 +55,11 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { type PersonalBriefFacts, renderFollowupBrief } from "./intentBrief";
 import { checkBackReceipt } from "./jobWakes";
 import { READER_DATA_LABEL, readerDataAnswer, readerDataLine } from "./readerData";
+import { repeatedFixes } from "./repeatedFixes";
 import { implausibleReport } from "./reportPlausibility";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
+import { isCaptainWord } from "./reviewHistory";
 import { planOpen, savedPlanText } from "./savedPlan";
-import { keepsCaptainTurn } from "./stackHold";
 import { carryTakenOverReview } from "./takeoverCarry";
 import { retireCheckQuestions } from "./validationQuestionRetire";
 
@@ -126,6 +130,10 @@ export class ReportIntake {
     // The title is the crewmate's words: past its room it is refused, never cut.
     const titleRefused = taskTitleRefusal(title);
     if (titleRefused) throw new Error(`Nothing was filed. ${titleRefused}`);
+    const shortTitle = savedShortTitle(input.shortTitle);
+    const shortRefused = shortTitle ? shortTitleRefusal(shortTitle) : undefined;
+    // i18n-exempt: served to the crewmate's tool, never shown to a person
+    if (shortRefused) throw new Error(`Nothing was filed. ${shortRefused}`);
     if (!goal) throw new Error("goal is required: one sentence saying what done looks like.");
     if (!why) throw new Error("why is required: what you found that makes this follow-up needed.");
     const personal = this.host.isPersonalTask(task.id);
@@ -144,18 +152,22 @@ export class ReportIntake {
       id: randomUUID().slice(0, 8),
       originId: origin.id,
       title,
+      ...(shortTitle ? { shortTitle } : {}),
       goal: keptGoal,
       why: keptWhy,
-      prompt: renderFollowupBrief(
-        {
-          goal: keptGoal,
-          why: reader ? `${keptWhy}\n${fencedListReminder(READER_DATA_LABEL)}` : why,
-          filedBy: task.crewmate,
-          originTitle: origin.title,
-          originKey: origin.key,
-        },
-        delivery,
-        personal ? this.host.personalFacts() : undefined,
+      // Another task's crewmate reads it, in words known only once its conversation opens.
+      prompt: keepAppToolMentions(() =>
+        renderFollowupBrief(
+          {
+            goal: keptGoal,
+            why: reader ? `${keptWhy}\n${fencedListReminder(READER_DATA_LABEL)}` : why,
+            filedBy: task.crewmate,
+            originTitle: origin.title,
+            originKey: origin.key,
+          },
+          delivery,
+          personal ? this.host.personalFacts() : undefined,
+        ),
       ),
       ...(input.blocksMe ? { blocksOrigin: true } : {}),
       ...(input.testFailure ? { testFailure: true } : {}),
@@ -444,6 +456,26 @@ export class ReportIntake {
         }`,
       );
     }
+    // #2120: an auto-fix finding the builder already got at this version,
+    // with no answer or reply of the captain's since, is not sent again; the
+    // reviewer asks the captain or drops it.
+    if (input.kind === "review" && builder && assigned) {
+      const repeated = repeatedFixes({
+        validation: builder.delivery?.liveValidation,
+        reviewer: task.id,
+        head: assigned.head,
+        revision: assigned.revision,
+        stateRevision: assigned.stateRevision ?? 0,
+        review: input,
+        answeredAt: this.options.tasks.timeline(task.id).findLast(isCaptainWord)?.at,
+        sent: (once) => this.options.inbox.woken(builder.id, once),
+      });
+      if (repeated.length)
+        // i18n-exempt: refusal served only to the reviewer crewmate
+        throw new Error(
+          `Live validation refused: nothing was recorded. ${repeated.length === 1 ? `Finding ${repeated[0]} already went` : `Findings ${repeated.join(", ")} already went`} to the builder as auto-fix at this version (${assigned.head.slice(0, 7)}, evidence revision ${assigned.revision}), and the captain has not answered or replied under your card since. A finding the builder already has from this version stays out of a new record until the builder answers it; once its answer disputes it, says it cannot make it or leaves it unmade, record it as ask-user for the captain, or drop it if the answer settles it. Findings with new ids still go to the builder as fixes. Record the review again.`,
+        );
+    }
     const current = this.options.tasks.get(owner.id);
     if (!current) throw new Error("The task no longer exists.");
     const before = current.delivery?.liveValidation;
@@ -540,7 +572,7 @@ export class ReportIntake {
             responseText,
           ),
         ),
-        linked: this.linkReportedWaits(task, declaration?.waitsOn),
+        linked: this.linkReportedWaits(task, declaration?.waitsOn, declaration?.stop),
       }),
       () => {},
     );
@@ -572,13 +604,14 @@ export class ReportIntake {
       // He answers what is on his screen; with nothing there the Firstmate asks (INF-11).
       if (
         !this.host.cards.openCardsFor(task.id).some((card) => {
-          const hold = this.host.cards.stackHold(card.id);
+          const place = this.host.cards.place(card.id);
           // This report closes out its writer immediately after producing the receipt.
           return (
-            keepsCaptainTurn(hold) ||
-            (hold?.why === "close-out" &&
-              hold.writer.kind === "crewmate" &&
-              hold.writer.taskId === task.id)
+            keepsCaptainTurn(place) ||
+            (place?.place === "waiting" &&
+              place.wait.for === "close-out" &&
+              place.wait.writer.kind === "crewmate" &&
+              place.wait.writer.taskId === task.id)
           );
         })
       ) {
@@ -658,8 +691,9 @@ export class ReportIntake {
    * A response a card line carries (docs/card-threads.md, "Shared cards"):
    * its request is live, a request about a card names this card's current
    * lifecycle, and an answer names the captain message the request is
-   * about. An identity already saved is refused: a correction is a new one.
-   * Nothing is written here; a refusal changes nothing.
+   * about while no other line answers it; a refusal for that names the line
+   * that does. An identity already saved is refused: a correction is a new
+   * one. Nothing is written here; a refusal changes nothing.
    */
   checkCardResponse(
     response: CrewResponse,
@@ -683,10 +717,17 @@ export class ReportIntake {
       throw new Error(
         `request ${request.id} is about card ${request.card.id} in lifecycle ${request.card.lifecycle}; answer it there.`,
       );
-    if (parsed.status === "answered" && card.messageId !== request.card.messageId)
+    if (parsed.status === "answered" && card.messageId !== request.card.messageId) {
+      // A line naming a message another line already answers is kept as a
+      // comment, so it reaches here naming none; asking it to name the
+      // message would send it round again.
+      const answer = this.options.cardStore.answerTo(card.id, request.card.messageId);
       throw new Error(
-        `request ${request.id} asks about the captain's message ${request.card.messageId}; name it in answers_message.`,
+        answer
+          ? `request ${request.id} asks about the captain's message ${request.card.messageId}, which message ${answer.id} from ${lineWriterWords(answer)} already answers, so a line now is a comment and carries no answered response for it. Reply without response to add your line as a comment, and send this response in ${appTool("report")}'s responses.`
+          : `request ${request.id} asks about the captain's message ${request.card.messageId}; name it in answers_message.`,
       );
+    }
   }
 
   /**
@@ -797,7 +838,7 @@ export class ReportIntake {
       if (request?.card && !this.options.inbox.savedResponse(response.responseId))
         this.checkResponseCard(request.card);
     }
-    const stop = this.checkStop(declared);
+    const stop = this.checkStop(declared, waitsOn);
     const needs = {
       ...(stop ? { stop } : {}),
       ...(responses?.length ? { responses } : {}),
@@ -831,9 +872,12 @@ export class ReportIntake {
 
   /**
    * A report's stop (#357): why and until, both said, and never beside a
-   * finish or a wait of its own, since the stop is the task's wait.
+   * finish or a wait of its own, since the stop is the task's wait. Its
+   * owner (INF-15889's plan, part wait-owner) is one: a stop owned by other
+   * work names it in `waitsOn`, the one way a task wait is named, so its
+   * links are the record; any other owner names no task there.
    */
-  private checkStop(declared: ReportDeclaration | undefined) {
+  private checkStop(declared: ReportDeclaration | undefined, waitsOn: string[] | undefined) {
     if (!declared?.stop) return undefined;
     const why = declared.stop.why.replace(/\s+/g, " ").trim();
     const until = declared.stop.until.replace(/\s+/g, " ").trim();
@@ -845,11 +889,19 @@ export class ReportIntake {
       throw new Error(
         "Report refused: stop is your task's wait until a recorded start; pass it without finished, waiting_on_captain or check_back.",
       );
-    return { why, until };
+    const owner = declared.stop.owner;
+    if (owner === "task" && !waitsOn?.length)
+      throw new Error(
+        "Report refused: stop owner task needs the task it waits on in waits_on, which records the wait.",
+      );
+    return { why, until, ...(owner ? { owner } : {}) };
   }
 
   /** Apply a report's stop at once: a review's moves the change it reads. */
-  private applyStop(task: TaskRuntime, stop: { why: string; until: string }): string {
+  private applyStop(
+    task: TaskRuntime,
+    stop: { why: string; until: string; owner?: CrewStopOwner },
+  ): string {
     const record = this.options.tasks.get(task.id);
     const isReview = record?.shape?.kind === "review";
     const builder = isReview ? this.host.reviewBuilderOf(record) : undefined;
@@ -942,9 +994,7 @@ export class ReportIntake {
     for (const ref of refs) {
       const named = this.options.tasks.resolve(ref);
       if (!named) {
-        throw new Error(
-          `Report refused: waits_on names "${ref}", which is no task. Search with tasks and pass its key.`,
-        );
+        throw new Error(unknownWaitRefusal(ref));
       }
       // A replaced task's wait is recorded on the task carrying its work (INF-1826).
       const record = this.options.tasks.graph.carrierOf(named.id) ?? named;
@@ -990,13 +1040,22 @@ export class ReportIntake {
    * task's merge until that work closes (INF-3167), and the idle ladder and
    * the report's sort read it like any other (docs/report-sort.md). A cycle
    * refuses the report with the graph's own words. Returns the receipt's
-   * line, if any link was new.
+   * line, if any link was new. A review's stop holds the change it reads,
+   * so the waits that stop names are that change's links: the next-move
+   * check reads them on the task the stop moved.
    */
-  private linkReportedWaits(task: TaskRuntime, waitsOn: string[] | undefined): string | undefined {
+  private linkReportedWaits(
+    task: TaskRuntime,
+    waitsOn: string[] | undefined,
+    stop: ReportDeclaration["stop"],
+  ): string | undefined {
     if (!waitsOn?.length) return undefined;
+    const record = this.options.tasks.get(task.id);
+    const builder =
+      stop && record?.shape?.kind === "review" ? this.host.reviewBuilderOf(record) : undefined;
     let linked: string[];
     try {
-      linked = this.options.tasks.graph.linkWaits(task.id, waitsOn, "crewmate");
+      linked = this.options.tasks.graph.linkWaits(builder?.id ?? task.id, waitsOn, "crewmate");
     } catch (caught) {
       if (caught instanceof TaskGraphRefusal) throw new Error(`Report refused: ${caught.message}`);
       throw caught;
@@ -1005,7 +1064,14 @@ export class ReportIntake {
       const record = this.options.tasks.get(id);
       return record?.key || id;
     });
-    return `${linked.length > 0 ? "Recorded" : "Already recorded"}: your task waits on ${names.join(", ")}. While that work is underway nothing nudges you, and when it closes you are steered; work nobody has started goes to the first mate.`;
+    // i18n-exempt: the report tool's receipt, served only to the crewmate
+    const waiter = builder ? `the change you read, ${builder.key || builder.id},` : "your task";
+    // i18n-exempt: the report tool's receipt, served only to the crewmate
+    const closes = stop
+      ? "nothing asks about the stop, and when it closes the first mate hears it"
+      : "nothing nudges you, and when it closes you are steered";
+    // i18n-exempt: the report tool's receipt, served only to the crewmate
+    return `${linked.length > 0 ? "Recorded" : "Already recorded"}: ${waiter} waits on ${names.join(", ")}. While that work is underway ${closes}; work nobody has started goes to the first mate.`;
   }
 
   /**
@@ -1077,7 +1143,13 @@ export class ReportIntake {
       items,
     );
     this.host.noteTaskActivity(task);
-    if (items) return "Noted on your task's timeline, with your plan.";
+    if (items) {
+      const { done, total, current } = planCounts(items);
+      // i18n-exempt: an answer served to the crewmate's model, never shown to a person
+      return current
+        ? `Noted on your task's timeline, with your plan: ${done} of ${total} · ${current.label}. When ${current.label} finishes, send the whole list again in the same message as your next call.`
+        : "Noted on your task's timeline, with your plan.";
+    }
     // i18n-exempt: an answer served to the crewmate's model, never shown to a person
     return saved
       ? `Noted on your task's timeline; your ${savedPlanText(saved, this.options.now?.() ?? Date.now())}. If an item has moved, send the whole list with your next note.`
@@ -1090,7 +1162,10 @@ export class ReportIntake {
  * first mate and the task's wait receive: each field's counts, and the
  * read that returns its whole words.
  */
-function wholeAsksReceipt(whole: WholeAsks | undefined, taskKey: string): string | undefined {
+export function wholeAsksReceipt(
+  whole: WholeAsks | undefined,
+  taskKey: string,
+): string | undefined {
   // i18n-exempt: served to the crewmate's model, which reads English.
   const fields = [
     ["needs_firstmate", whole?.needsFirstmate],
@@ -1099,7 +1174,13 @@ function wholeAsksReceipt(whole: WholeAsks | undefined, taskKey: string): string
   ].flatMap(([field, words]) => (words ? [`${field} (${words.length} characters)`] : []));
   if (!fields.length) return undefined;
   // i18n-exempt: served to the crewmate's model, which reads English.
-  return `Delivered cut to its first ${DELIVERED_ASK_LIMIT} characters, with a mark naming its counts: ${fields.join(", ")}. This report keeps the whole words; you and the first mate read them with tasks key ${taskKey} field reports.`;
+  return `Delivered cut to its first ${DELIVERED_ASK_LIMIT} characters, with a mark naming its counts: ${fields.join(", ")}. This report keeps the whole words; you and the first mate read them with ${appTool("tasks")} key ${taskKey} field reports.`;
+}
+
+/** The report's refusal of a waits_on entry that resolves to no task. */
+export function unknownWaitRefusal(ref: string): string {
+  // i18n-exempt: served to the crewmate's model, never shown to a person
+  return `Report refused: waits_on names "${ref}", which is no task. Search with ${appTool("tasks")} and pass its key.`;
 }
 
 /**

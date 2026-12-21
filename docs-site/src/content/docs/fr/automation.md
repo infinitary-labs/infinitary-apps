@@ -13,7 +13,7 @@ source:
   "#pause-change-or-delete":
     "efd7220e4a5e77e2"
   "#automations-from-a-projects-files":
-    "6d32cdeb12e0cfbb"
+    "b5be092a38a745e0"
   "#when-infinitary-is-closed":
     "75c517d6a88b9a2d"
   "#history":
@@ -23,7 +23,7 @@ source:
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
-    "09b619aef95c8a72"
+    "573c0cd70aaa461d"
   "#the-automation-panel":
     "1b9072414d50d0fb"
 title: Automatisation
@@ -112,15 +112,10 @@ Une automatisation récurrente que votre second crée de lui-même attend comme 
 ## Automatisations issues des fichiers d'un projet {#automations-from-a-projects-files}
 
 Un projet peut garder des automatisations à côté de son code, dans un dossier `.infinitary` à la racine de son dépôt.
-Chaque automatisation tient en deux fichiers dans `.infinitary/rules` : un fichier `.json` avec son nom et le moment où elle s'exécute, et un fichier `.md` avec son message.
-Infinitary les lit sur la branche par défaut du projet et les affiche dans **Réglages → Automatisation**, avec le fichier et la version dont elles viennent.
-
-- Une nouvelle automatisation issue des fichiers d'un projet commence comme brouillon et ne s'exécute qu'une fois que vous l'activez.
-- Pour changer son nom, ses horaires ou son message, modifiez ses fichiers sur la branche par défaut.
-  **Configuration** les affiche sans les modifier.
-- Une modification que vous avez fusionnée vous-même s'applique tout de suite.
-  Toute autre modification attend : l'automatisation affiche **Avant**, **Après** et **Appliquer**, et continue d'exécuter ce que vous avez approuvé jusqu'à ce que vous choisissiez **Appliquer**.
-- Un fichier qu'Infinitary ne peut pas utiliser est nommé sur la page du projet dans **Réglages → Projets**, et l'automatisation qu'il déclare garde sa dernière version appliquée.
+Chaque automatisation tient en deux fichiers dans `.infinitary/rules` : un fichier `.json` avec son nom et le moment où elle s'exécute, et un fichier `.md` avec sa consigne.
+Infinitary les lit sur la branche par défaut du projet et les affiche ici comme brouillons, qui ne s'exécutent qu'une fois que vous les activez.
+Pour en changer une, modifiez ses fichiers : une modification qu'Infinitary n'a pas fusionnée attend **Appliquer** sur la page de l'automatisation.
+Voir [Fichiers du projet](/fr/project-files/#automations) pour un exemple, chaque horaire et ses limites.
 
 ## Quand Infinitary est fermé {#when-infinitary-is-closed}
 
@@ -168,7 +163,7 @@ Ce sont des conseils, jamais des instructions.
 
 ## Toujours en marche {#kept-running}
 
-Sous la liste, **Toujours en marche** affiche les programmes qu’un équipier a mis en place à votre demande et qui continuent de tourner après la fermeture de leur tâche.
+Sous la liste, **Toujours en marche** affiche les programmes qu’un équipier a mis en place à votre demande et qui continuent de tourner après la fermeture de leur tâche ou son passage sur un autre ordinateur.
 **Vérifier** regarde si un programme tourne encore, et **Retirer** le supprime.
 
 ## Le panneau Automatisation {#the-automation-panel}

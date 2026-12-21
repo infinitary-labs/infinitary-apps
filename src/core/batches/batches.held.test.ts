@@ -306,7 +306,7 @@ describe("a held batch", () => {
     home.host.report([failed("unit-tests")]);
     await home.pass();
     const pull = home.host.pulls.get(31) as StandInPull;
-    expect(pull.title).toBe("chore: merge 3 approved changes");
+    expect(pull.title).toBe("merge 3 approved changes");
     // Opened with its words, the pull request needed no rewrite.
     expect(home.host.rewrites).toEqual([]);
 
@@ -319,10 +319,10 @@ describe("a held batch", () => {
     });
     expect(home.members()).toEqual(["t-parser", "t-export"]);
     expect(home.host.rewrites).toEqual([]);
-    expect(pull.title).toBe("chore: merge 3 approved changes");
+    expect(pull.title).toBe("merge 3 approved changes");
 
     await home.pass();
-    expect(home.host.rewrites).toEqual([{ number: 31, title: "chore: merge 2 approved changes" }]);
+    expect(home.host.rewrites).toEqual([{ number: 31, title: "merge 2 approved changes" }]);
     expect(pull.body).toContain(`- ${PARSER.title}\n- ${EXPORT.title}`);
     expect(pull.body).not.toContain(LEGEND.title);
     await home.pass();
@@ -404,7 +404,7 @@ describe("a held batch", () => {
     // Joined, the fix stays declared until a batch merges with it.
     expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
     expect([...home.host.pulls.keys()]).toEqual([31]);
-    expect((home.host.pulls.get(31) as StandInPull).title).toBe("chore: merge 3 approved changes");
+    expect((home.host.pulls.get(31) as StandInPull).title).toBe("merge 3 approved changes");
   });
 
   // Intent: the captain's approved plan to stop changes bouncing between batches, piece 3:
@@ -615,7 +615,10 @@ describe("a held batch", () => {
     home.approve(older);
     await home.pass();
     expect(home.open()).toEqual({ ...held, repair: FIX.taskId });
-    expect(home.record().line).toEqual([LEGEND, older]);
+    expect(home.record().line).toEqual([
+      { ...LEGEND, admitted: expect.any(Number) },
+      { ...older, admitted: expect.any(Number) },
+    ]);
     expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
     expect(home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.boundCommit).toBe(
       FIX.head,
@@ -641,7 +644,7 @@ describe("a held batch", () => {
     home.approve(delivered);
     await home.pass();
     expect(home.open()).toEqual({ ...held, repair: FIX.taskId });
-    expect(home.record().line).toEqual([delivered]);
+    expect(home.record().line).toEqual([{ ...delivered, admitted: expect.any(Number) }]);
     expect(home.host.merges).toEqual([]);
   });
 
@@ -689,7 +692,9 @@ describe("a held batch", () => {
     expect(
       home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.base,
     ).toBeUndefined();
-    expect(home.record().line).toEqual([{ ...delivered, heldBase: held.head }]);
+    expect(home.record().line).toEqual([
+      { ...delivered, heldBase: held.head, admitted: expect.any(Number) },
+    ]);
 
     // The checked batch merges, and the next one takes the delivery from that version.
     home.host.report([passed("build"), passed("unit-tests"), passed("lint")]);
@@ -714,7 +719,7 @@ describe("a held batch", () => {
     home.approve(moved);
     await home.pass();
     expect(home.members()).toEqual(["t-parser", "t-export"]);
-    expect(home.record().line).toEqual([moved]);
+    expect(home.record().line).toEqual([{ ...moved, admitted: expect.any(Number) }]);
     expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
   });
 

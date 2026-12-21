@@ -8,21 +8,25 @@ import { cardMerges, taskMovesOf } from "@shared/taskMoves";
 import {
   BOARD_RECENT_MS,
   type CrewStop,
+  type CrewStopView,
   type ProjectView,
+  type StartNotice,
   type TaskPlace,
   type TaskView,
 } from "@shared/tasks";
 import { goesIntoOwnBranch } from "@shared/workingBranch";
 import type { WorkPosture } from "@shared/workPosture";
-import { reviewCoversHead, reviewSameFilesAt } from "../orchestrator/reviewCarry";
+import { withoutReaderMarksIn } from "../orchestrator/readerData";
 import type { ProjectRecord } from "../storage/projectStore";
 import type { TaskLink } from "../storage/taskLinkStore";
 import type { PartCounts, TaskRecord } from "../storage/taskRecords";
-import { deliveryViewOf } from "./deliveryView";
+import { outcomeHeadline } from "./boardRecords";
+import { boardDeliveryOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
 import { holdingWaits, waitsSince } from "./holdingWaits";
 import { crewFilingStateOf, queueWaitOf } from "./queueWait";
-import { reportHeadline } from "./recordActivity";
+import { savedStartNotice } from "./roomRetry";
+import { stepWayBack } from "./stepWaits";
 import type { TaskProtocolOptions } from "./taskProtocolOptions";
 import { TaskService } from "./taskService";
 import { type TaskWaitFacts, taskWaitsOf } from "./taskWaits";
@@ -223,6 +227,11 @@ export function tiersOf(
   return ids.length > 0 && options.tiers ? options.tiers(ids) : new Map();
 }
 
+/**
+ * A task as its Tasks row reads it (`board-rows-slim`): a null goal and
+ * only the delivery summary rows draw. `taskDetailOf` adds both whole for
+ * the record's own read.
+ */
 export function viewOf(
   options: Pick<TaskProtocolOptions, "tasks" | "cards">,
   record: TaskRecord,
@@ -314,14 +323,7 @@ export function viewOf(
   const filing = crewFilingStateOf(record, crewFilingOrigin(record, graph) !== undefined, () =>
     options.tasks.starts.stoppedByCaptain(record),
   );
-  const delivery = deliveryViewOf(record.delivery);
-  // Whether a pass covers the version on offer, so a screen that shows
-  // "passed" can say when it covers only an earlier one (INF-3141).
-  if (delivery?.reviewVerdict === "pass" && delivery.reviewSha && delivery.headSha) {
-    delivery.reviewCovers = reviewCoversHead(delivery, delivery.headSha);
-    if (reviewSameFilesAt(delivery, delivery.headSha)) delivery.reviewSameFiles = true;
-  }
-  return withMoves({
+  const view = withMoves({
     id: record.id,
     key: record.key,
     projectId: record.projectId,
@@ -339,7 +341,8 @@ export function viewOf(
     ...computerMove,
     kind: record.kind,
     title: record.title,
-    goal: record.goal,
+    ...(record.shortTitle ? { shortTitle: record.shortTitle } : {}),
+    goal: null,
     priority: record.priority,
     status: record.status,
     activity: record.activity,
@@ -392,12 +395,11 @@ export function viewOf(
           ...(goesIntoOwnBranch(record, repo) ? { into: record.shape?.into?.trim() } : {}),
         }
       : null,
-    delivery,
-    // A summary stored before reports skipped their Intent section reads
-    // again from the report (the popup audit, A2).
-    outcomeSummary: record.outcome
-      ? reportHeadline(record.outcome, record.outcomeSummary)
-      : record.outcomeSummary,
+    delivery: boardDeliveryOf(
+      record.delivery,
+      record.status === "done" || record.status === "dropped",
+    ),
+    outcomeSummary: outcomeHeadline(record),
     waitingCardId,
     ...(answerNote ? { answerNoteId: answerNote.id, answerSince: answerNote.createdAt } : {}),
     ...(record.delivery?.captainAction
@@ -406,6 +408,7 @@ export function viewOf(
             cardId: record.delivery.captainAction.cardId,
             state: record.delivery.captainAction.state,
             result: captainActionResult(record.delivery.captainAction),
+            ...(open ? { wayBack: stepWayBack(options.tasks.graph, record) } : {}),
           },
         }
       : {}),
@@ -429,6 +432,8 @@ export function viewOf(
       ? { crewFiling: { state: filing, ...(record.verdict ? { verdict: record.verdict } : {}) } }
       : {}),
   });
+  // The record keeps a reader's words marked for the agents that read it; the person reads them bare.
+  return withoutReaderMarksIn(view);
 }
 
 /**
@@ -601,8 +606,10 @@ function push(map: Map<string, TaskRecord[]>, key: string, value: TaskRecord): v
   else map.set(key, [value]);
 }
 
-function backlogStopOf(stop: CrewStop | undefined): { backlogStop?: CrewStop } {
-  return stop ? { backlogStop: stop } : {};
+function backlogStopOf(stop: CrewStop | undefined): { backlogStop?: CrewStopView } {
+  if (!stop) return {};
+  const { owner: _owner, ...view } = stop;
+  return { backlogStop: view };
 }
 
 function startMarksOf(
@@ -616,14 +623,8 @@ function startMarksOf(
   };
 }
 
-function parseStartNotice(raw: string | null | undefined): { reason: string } | undefined {
-  if (!raw) return undefined;
-  try {
-    const parsed = JSON.parse(raw) as { reason?: unknown };
-    return typeof parsed.reason === "string" && parsed.reason.length > 0
-      ? { reason: parsed.reason }
-      : undefined;
-  } catch {
-    return undefined;
-  }
+function parseStartNotice(raw: string | null | undefined): StartNotice | undefined {
+  const saved = savedStartNotice(raw);
+  if (!saved) return undefined;
+  return { reason: saved.reason, ...(saved.room ? { retries: true as const } : {}) };
 }

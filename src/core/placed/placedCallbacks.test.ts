@@ -13,6 +13,7 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { projectFontBytes } from "../../../tests/helpers/fontFixture";
@@ -683,15 +684,14 @@ describe("a task that runs on a computer that runs work", () => {
     expect(JSON.stringify(brief?.body.system)).toContain(at.folders("t-first").evidence);
     // It is told which computer it is on (INF-567: "hmm this is because we
     // set this up on my macbook?"), so a folder path from the home reads as
-    // naming nothing there.
-    expect(JSON.stringify(brief?.body.system)).toContain(
-      JSON.stringify(
-        crewmateComputersNote({
-          here: "Builder",
-          workers: [{ name: "Builder", sameComputer: true }],
-        }),
-      ).slice(1, -1),
-    );
+    // naming nothing there. It reads them in its first turn, not its stamped
+    // prompt, so a change to the list does not start it over.
+    const told = crewmateComputersNote({
+      here: "Builder",
+      workers: [{ name: "Builder", sameComputer: true }],
+    });
+    expect(said(brief)).toContain(told);
+    expect(JSON.stringify(brief?.body.system)).not.toContain("The captain's computers");
     expect(kinds(home, "t-first").filter((kind) => kind === "progress")).toHaveLength(1);
     expect(home.inbox.allFor("t-first")).toEqual([]);
     expect(home.inbox.inFlight("t-first")).toEqual([]);
@@ -1255,6 +1255,34 @@ describe("a task that runs on a computer that runs work", () => {
     slow.open();
   });
 
+  // Intent: INF-15889's approved plan, part wait-owner: a crewmate on a computer that runs work
+  // names who ends its stop's wait as one on this Mac does, and the same refusal holds. The
+  // report goes through the computer's own tool, the connection and this Mac's request check.
+  it("keeps the owner of a stop a computer's crewmate reports, and refuses a task owner with no waits_on", async () => {
+    const at = await world();
+    const stop = {
+      why: "CONTRIBUTING.md says the review waits for the accepted label",
+      until: "pull request #519 carries the accepted label",
+    };
+    const text = "The review waits for the accepted label.";
+    model([
+      { tools: [{ name: "report", args: { text, stop: { ...stop, owner: "task" } } }] },
+      { tools: [{ name: "report", args: { text, stop: { ...stop, owner: "outside" } } }] },
+      { text: "Stopped." },
+    ]);
+    await at.start("t-stop");
+    const home = at.home();
+    await expect
+      .poll(() => {
+        const record = home.tasks.get("t-stop");
+        return record && home.tasks.starts.crewStopOf(record)?.owner;
+      })
+      .toBe("outside");
+    expect(JSON.stringify(api.requests.map((request) => request.body.messages))).toContain(
+      "stop owner task needs the task it waits on in waits_on",
+    );
+  });
+
   it("refuses what a computer asks about a task this Mac does not run there", async () => {
     const at = await world();
     const home = at.home();
@@ -1282,6 +1310,11 @@ describe("a task that runs on a computer that runs work", () => {
   // stops (docs/task-browser.md, "On another computer").
   it("hands a computer's task browser to this Mac's browser owner, and a closed task only its sign-in", async () => {
     const heard: unknown[][] = [];
+    const homeRules = browserRuleValues({
+      ...NO_POLICY,
+      browserBlockedUrls: ["club.example/admin"],
+      disableBrowserDownloads: true,
+    });
     const held = { cookies: [], storage: [] };
     const saved = {
       ...held,
@@ -1301,6 +1334,7 @@ describe("a task that runs on a computer that runs work", () => {
         heardEvent: (deviceId, task, event) => heard.push(["event", deviceId, task, event]),
         privateSiteList: () => ["wiki.corp.example"],
         installedOnly: () => true,
+        browserRules: () => homeRules,
       }),
     });
     model([{ text: "Looking." }]);
@@ -1332,10 +1366,11 @@ describe("a task that runs on a computer that runs work", () => {
     await expect(
       home.placed.answer(at.deviceId, "inf:work:private-sites", { task: "t-browse" }),
     ).resolves.toEqual({ sites: ["wiki.corp.example"] });
-    // The home's disableBuiltInBrowserEngine reaches that computer's browser (INF-10824 review F1).
+    // The home's disableBuiltInBrowserEngine reaches that computer's browser (INF-10824 review F1),
+    // and so do its browser keys (the captain's answer to INF-10825's review).
     await expect(
       home.placed.answer(at.deviceId, "inf:work:browser-policy", { task: "t-browse" }),
-    ).resolves.toEqual({ installedOnly: true });
+    ).resolves.toEqual({ installedOnly: true, rules: homeRules });
     const note = { kind: "note" as const, text: "Signed in to the club." };
     for (let repeat = 0; repeat < 2; repeat++)
       await expect(

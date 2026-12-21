@@ -375,7 +375,7 @@ Backlog work also offers Chat after the next slot, by the one rule the host and 
 | Backlog: open work on request, held or not, no parts, no blockers | Drop task | Start (primary), then Chat |
 | Backlog, could not start: open work on request with a start notice | Drop task | Try again (primary), then Chat; Could not start and its reason between the slots |
 | Backlog or Queued with live blockers, or a dropped dependency edge | Drop task | Start, disabled, then Chat on Backlog; the attention box names what it waits on |
-| Backlog or Queued with parts of its own | Drop task. Open parts refuse the drop. | Chat alone on Backlog, else empty: the attention box says what its open parts wait on, or on a queued parent or a program its queue line, Waiting for its parts |
+| Backlog or Queued with parts of its own | Drop task. Open parts refuse the drop. | empty: the attention box says what its open parts wait on, or on a queued parent or a program its queue line, Waiting for its parts |
 | Queued: when-ready work, held for a later start or not | Drop task | empty: no Start now |
 | Working or Idle | Drop task | empty: nothing needs the captain |
 | Interrupted | Drop task | Continue (primary) |

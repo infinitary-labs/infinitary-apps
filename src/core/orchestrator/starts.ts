@@ -64,6 +64,7 @@ import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
 import { StartsBehind } from "./startsBehind";
 import { computerLeftOutWake, namedModelWaitWake, systemWaitWake } from "./startWakes";
+import { taskChatCardId } from "./taskChat";
 import { heldForUseOn, heldWithNoModel } from "./useOnHold";
 import { withAttachmentsKept } from "./wakes";
 import {
@@ -847,6 +848,9 @@ export class CrewStarts {
       );
       this.captainStarts.delete(taskId);
       this.heldAfterNotNow.delete(taskId);
+      // The brief just handed over carries the backlog chat, so its note
+      // comes down; its thread stays on the record's Cards tab.
+      this.core.cards.hostCards.withdrawHostCard(taskChatCardId(taskId), "task-started");
       personal?.beginLiveTask(taskId);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);

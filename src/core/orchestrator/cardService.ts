@@ -72,6 +72,7 @@ import { isRunCard, RunCards } from "./runCards";
 import { type OpenMergeAction, openMergeActionIn } from "./settleHost";
 import { seenMergeOf } from "./sinceSeen";
 import { StackOrder } from "./stackRanks";
+import { taskChatCardId } from "./taskChat";
 
 /**
  * The card stack (the primitives review's P4 and P6, docs/card-threads.md):
@@ -522,10 +523,15 @@ export class CardService {
     return card && !card.taskId ? this.shown(card.id) : undefined;
   }
 
-  /** A task that never started leaves no card rows behind. */
+  /**
+   * A task that never started leaves no card rows behind, except its
+   * backlog chat (`taskChatCardId`), which stays with the task for the start
+   * that tries again (docs/card-threads.md, "Chat about a backlog task").
+   */
   deleteRowsForTask(taskId: string): void {
-    this.host.cardStore.deleteForTask(taskId);
-    this.ended.drop(taskId);
+    const chat = taskChatCardId(taskId);
+    this.host.cardStore.deleteForTask(taskId, chat);
+    this.ended.drop(taskId, chat);
   }
 
   /**

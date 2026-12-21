@@ -629,9 +629,9 @@ export class HostOps {
    * raises the task's chat note, or reopens it with its thread, and answers
    * the card to show. Nothing about the task changes: it stays unstarted
    * in the backlog. Only backlog work has a chat (`takesBacklogChat`):
-   * work that started or closed has its crewmate's own cards, and queued
-   * work, a start underway or a task the first mate has is not waiting
-   * on the captain.
+   * work that started or closed has its crewmate's own cards, queued work
+   * and a start underway are not waiting on the captain, and a parent with
+   * parts or a task assigned to the first mate starts no crewmate to read it.
    */
   chatFromRecord(taskId: string): RecordChatResult {
     const record = this.core.options.tasks.get(taskId);

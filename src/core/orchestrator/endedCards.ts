@@ -113,9 +113,9 @@ export class EndedCards {
     return true;
   }
 
-  /** A task's ended cards leave the stack with its rows. */
-  drop(taskId: string): void {
-    for (const [id, card] of this.cards) if (card.taskId === taskId) this.close(id);
+  /** A task's ended cards leave the stack with its rows; `keep` names one whose rows stay. */
+  drop(taskId: string, keep?: string): void {
+    for (const [id, card] of this.cards) if (card.taskId === taskId && id !== keep) this.close(id);
   }
 }
 

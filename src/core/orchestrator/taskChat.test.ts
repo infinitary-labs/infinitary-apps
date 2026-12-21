@@ -14,7 +14,7 @@ import {
   chatNotBacklogRefusal,
   chatStartedRefusal,
 } from "@shared/recordChat";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -22,6 +22,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { seedTask } from "../tasks/seedTask";
 
 fakeCrewTimersEachTest();
 
@@ -110,6 +111,72 @@ describe("a backlog task's chat", () => {
     expect(supervisor.cards.snapshot().some((card) => card.id.startsWith("card-task-chat-"))).toBe(
       false,
     );
+  });
+
+  // The captain's ruling on the review: no Chat on work no crewmate of its own starts to read it.
+  it("refuses a task assigned to the first mate and a parent with parts", () => {
+    const { supervisor, tasks } = planned();
+    const mine = seedTask(tasks, {
+      id: "fm-own",
+      title: "Turn off the nightly batch rule",
+      shape: { kind: "unclear", doer: "firstmate" },
+      startPolicy: "on-request",
+      status: "queued",
+    });
+    const parent = seedTask(tasks, {
+      id: "parent",
+      title: "Chart every harbour",
+      startPolicy: "on-request",
+      status: "queued",
+    });
+    seedTask(tasks, {
+      id: "part",
+      title: "Chart the north harbour",
+      parentId: parent.id,
+      startPolicy: "on-request",
+      status: "queued",
+    });
+    for (const record of [mine, parent])
+      expect(supervisor.hostOps.chatFromRecord(record.id)).toEqual({
+        ok: false,
+        text: chatNotBacklogRefusal(record.key || record.id),
+      });
+    expect(supervisor.hostOps.chatFromRecord("part")).toMatchObject({ ok: true });
+  });
+
+  // The captain's ruling on the review: the note comes down at Start, its thread kept on the task.
+  it("takes the note down once the task starts and keeps its thread with the task", async () => {
+    const { supervisor, task } = planned();
+    const opened = supervisor.hostOps.chatFromRecord(task.id);
+    if (!opened.ok) throw new Error(opened.text);
+    supervisor.cards.addMessage(opened.cardId, "captain", CAPTAIN_SAYS);
+
+    supervisor.hostOps.runTaskOp(task.id, "start-task");
+    await tick();
+
+    expect(supervisor.cards.get(opened.cardId)).toBeUndefined();
+    expect(supervisor.cards.messages(opened.cardId).map((message) => message.text)).toEqual([
+      CAPTAIN_SAYS,
+    ]);
+  });
+
+  // Issue #1298: "The chat should stay with the task": a start that fails sends it back to the backlog.
+  it("keeps the chat and its thread when the start fails", async () => {
+    const { supervisor, tasks, sessions, task } = planned();
+    const opened = supervisor.hostOps.chatFromRecord(task.id);
+    if (!opened.ok) throw new Error(opened.text);
+    supervisor.cards.addMessage(opened.cardId, "captain", CAPTAIN_SAYS);
+    vi.mocked(sessions.open).mockRejectedValueOnce(new Error("Claude is not signed in here."));
+
+    supervisor.hostOps.runTaskOp(task.id, "start-task");
+    await vi.waitFor(() => expect(sessions.open).toHaveBeenCalledTimes(1));
+    await tick();
+
+    expect(tasks.get(task.id)).toMatchObject({ status: "open", startPolicy: "on-request" });
+    expect(supervisor.cards.get(opened.cardId)?.taskId).toBe(task.id);
+    expect(supervisor.cards.messages(opened.cardId).map((message) => message.text)).toEqual([
+      CAPTAIN_SAYS,
+    ]);
   });
 
   it("puts the chat in its crewmate's brief, oldest first, once the task starts", async () => {

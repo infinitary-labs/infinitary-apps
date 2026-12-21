@@ -1116,7 +1116,8 @@ export class CardStore {
     return row?.awaiting === "answer";
   }
 
-  deleteForTask(taskId: string): void {
+  deleteForTask(taskId: string, keep?: string): void {
+    const kept = keep ?? "";
     this.db.transaction(() => {
       for (const table of [
         "card_messages",
@@ -1125,11 +1126,15 @@ export class CardStore {
         "card_contributions",
       ]) {
         this.db
-          .prepare(`DELETE FROM ${table} WHERE card_id IN (SELECT id FROM cards WHERE task_id = ?)`)
-          .run(taskId);
+          .prepare(
+            `DELETE FROM ${table} WHERE card_id IN (SELECT id FROM cards WHERE task_id = ? AND id != ?)`,
+          )
+          .run(taskId, kept);
       }
-      this.db.prepare("DELETE FROM card_observations WHERE task_id = ?").run(taskId);
-      this.db.prepare("DELETE FROM cards WHERE task_id = ?").run(taskId);
+      this.db
+        .prepare("DELETE FROM card_observations WHERE task_id = ? AND card_id != ?")
+        .run(taskId, kept);
+      this.db.prepare("DELETE FROM cards WHERE task_id = ? AND id != ?").run(taskId, kept);
     })();
     this.evidence.forgetConverted();
   }

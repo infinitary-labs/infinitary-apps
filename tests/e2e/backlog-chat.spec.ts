@@ -45,7 +45,9 @@ import { focusOn, runFromSearch } from "./windowKeys";
  *    thread.
  * 3. The task is still in the backlog, never started, and its record still
  *    offers Start and Chat.
- * 4. Start begins its crewmate, whose brief carries the chat.
+ * 4. Start begins its crewmate, whose brief carries the chat; the chat card
+ *    comes down and its thread stays with the task (the captain's ruling on
+ *    the review).
  */
 
 const TASK_ID = "bc-chart";
@@ -185,6 +187,21 @@ test("Chat on a backlog task opens its chat, keeps the task in the backlog, and 
       { timeout: 30_000 },
     )
     .toBe(true);
+  // The chat card came down at Start; its thread stays with the task.
+  await expect
+    .poll(
+      async () =>
+        (await page.evaluate(() => window.infinitary.cards.list())).some(
+          (card) => card.id === CHAT_CARD,
+        ),
+      { timeout: 30_000 },
+    )
+    .toBe(false);
+  const kept = await page.evaluate((id) => window.infinitary.cards.thread(id), CHAT_CARD);
+  expect(kept.messages.map((message) => [message.who, message.text])).toEqual([
+    ["captain", BACKLOG_CHAT_QUESTION],
+    ["firstmate", BACKLOG_CHAT_ANSWER],
+  ]);
   // A started task's record no longer offers Chat: its crewmate answers on its own cards.
   await openRecordFromPanel();
   await expect(recordBar(page)).toHaveAttribute("data-record-end", "stop-task", {

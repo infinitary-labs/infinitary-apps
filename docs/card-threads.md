@@ -430,7 +430,8 @@ A view whose hello does not list `card-answered-by-crewmate`, a phone included, 
 
 A task that has never started has no crewmate to answer its cards, so its record offers Chat to talk it over with the first mate first (issue #1298: "The chat should stay with the task, so its crewmate can read it once the task starts.
 The task must stay in the backlog: chatting must not start it.").
-Chat sits at the right edge of the record's bar, after its next slot, on backlog work: open work on request that never started, with no start underway and not handed to the first mate (`takesBacklogChat`, `src/shared/recordChat.ts`, the one rule the record, the host and the first mate's guide read).
+Chat sits at the right edge of the record's bar, after its next slot, on backlog work: open work on request that never started, with no start underway, no parts and not assigned to the first mate (`takesBacklogChat`, `src/shared/recordChat.ts`, the one rule the record, the host and the first mate's guide read).
+A parent with parts and a task assigned to the first mate start no crewmate of their own to read a chat, so their records offer none (the captain's ruling on the review).
 The window's `task.chat` command presses it by name.
 It calls `inf:task:chat` (`window.infinitary.task.chat`), which `HostOps.chatFromRecord` answers: it raises the task's chat note (`taskChatCard`, `src/core/orchestrator/taskChat.ts`) through `HostCardStack.raiseHostCard`, or leaves the one already up, and the window brings that card forward with the caret in its reply field.
 A task that is missing, closed, started, not work or not in the backlog is refused with a sentence that says so, and nothing is raised.
@@ -439,7 +440,8 @@ The note asks nothing and has no choices; the first mate answers it, so a reply 
 Its about line adds that this is the captain's chat about the task before it starts: answer there, leave the task where it waits unless they ask to start it, revise its goal with `update_task` when their words change what it should do, and know its crewmate reads the thread when it starts (`taskChatGuide`, `firstmateContext.ts`).
 Nothing in the chat moves the task: it keeps its start policy and its place in the backlog or the queue, and no crewmate is woken.
 When the task starts, `CrewBrief.mintInWords` reads the chat's thread oldest first (`taskChatLines`) and puts it in the crewmate's brief after the captain's words, as `renderTaskChatSection` words it (`intentBrief.ts`); a task nobody chatted about gets no such section.
-Once the task leaves the backlog its record no longer offers Chat, and a reply under the chat is an ordinary host card's: a started task's crewmate answers on its own cards.
+Once that brief is handed over, the start takes the note down (`CrewStarts`, `HostCardStack.withdrawHostCard`), and its thread stays on the record's Cards tab; the started task's crewmate answers on its own cards, and its record no longer offers Chat.
+A start that fails before then leaves the note up: the rows a failed start removes (`CardService.deleteRowsForTask`) never include the chat, so the thread stays with the task for the start that tries again.
 A view whose home does not list the `task-chat` change draws no Chat (`ThisMac.taskChat`, `docs/view.md`).
 The chat card reaches every view, phones included, as any host card does; the phones' own record bar has no Chat.
 

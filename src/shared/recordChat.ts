@@ -18,8 +18,13 @@ export type BacklogChatFacts = Pick<
   TaskView,
   "kind" | "status" | "startedAt" | "activity" | "startPolicy"
 > & {
-  /** The first mate has it, so it reads Working (docs/task-graph.md, "A task assigned to the first mate"). */
-  handedToFirstmate: boolean;
+  /**
+   * It is assigned to the first mate, handed or not (docs/task-graph.md,
+   * "A task assigned to the first mate"): no crewmate starts it to read the chat.
+   */
+  withFirstmate: boolean;
+  /** It has parts: its parts' crewmates do its work, so none starts it to read the chat. */
+  hasParts: boolean;
   /** A start is underway: it reads Starting. */
   starting: boolean;
 };
@@ -27,15 +32,17 @@ export type BacklogChatFacts = Pick<
 /**
  * The one rule for a task's chat, which the record's Chat, the host's
  * answer to it and the first mate's guide under the chat all read: open
- * work that never started, waiting in the backlog for the captain's Start.
- * Work queued to start by itself, a start underway and a task the first
- * mate has are not in the backlog.
+ * work that never started, waiting in the backlog for the captain's Start
+ * of the crewmate that reads it. Work queued to start by itself and a start
+ * underway are not in the backlog; a task assigned to the first mate and a
+ * parent with parts start no crewmate of their own to read it.
  */
 export function takesBacklogChat(task: BacklogChatFacts): boolean {
   return (
     isUnstartedWork(task) &&
     task.startPolicy === "on-request" &&
-    !task.handedToFirstmate &&
+    !task.withFirstmate &&
+    !task.hasParts &&
     !task.starting
   );
 }
@@ -44,7 +51,8 @@ export function takesBacklogChat(task: BacklogChatFacts): boolean {
 export function recordOffersChat(task: RecordBarInput): boolean {
   return takesBacklogChat({
     ...task,
-    handedToFirstmate: task.firstmate === "handed",
+    withFirstmate: task.firstmate !== undefined,
+    hasParts: task.children.total > 0,
     starting: task.startAttempt !== undefined,
   });
 }

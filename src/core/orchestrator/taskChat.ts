@@ -1,6 +1,7 @@
 import { type Card, type CardMessage, cardMessageText } from "@shared/cards";
 import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
 import { takesBacklogChat } from "@shared/recordChat";
+import { assignedToFirstmate } from "@shared/routingPolicy";
 import { withoutFirstmateHint } from "../overflow";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
@@ -23,7 +24,8 @@ export function taskChatCardId(taskId: string): string {
 export function waitsForBacklogChat(tasks: TaskService, record: TaskRecord): boolean {
   return takesBacklogChat({
     ...record,
-    handedToFirstmate: tasks.starts.handedToFirstmate(record.id),
+    withFirstmate: assignedToFirstmate(record),
+    hasParts: (tasks.childCounts([record.id]).get(record.id)?.total ?? 0) > 0,
     starting: tasks.starts.startAttemptOf(record.id) !== undefined,
   });
 }

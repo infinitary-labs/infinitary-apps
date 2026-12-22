@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "1994a565cecb1527"
+    "85e4ed4f9092c647"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -69,7 +69,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
   Ninguno se ejecuta hasta que presionas su **Activar**, y un hook puede detener una llamada, dar su resultado por fallido o dejar una tarea abierta.
   Un hook configurado en **Antes de que una tarea se cierre como terminada**, `TaskCompleted` en la configuración de Claude Code, se ejecuta en la computadora de tu primer oficial, así que tu gestor de incidencias puede dejar la tarea abierta: cualquier código de salida que no sea 0 impide el cierre, y tu primer oficial lee el motivo.
   Nunca detiene una fusión: una tarea cuyo cambio ya se fusionó sigue abierta hasta que el hook permita cerrarla.
-  Abandonar una tarea o responder a su tarjeta no lo consulta.
+  Abandonar una tarea no lo consulta.
   La referencia que devuelve tu gestor aparece como **Tracker** en el registro de la tarea.
   Si el comando o los archivos de un hook cambian después, muestra **Cambiado**, y la versión que activaste se sigue ejecutando hasta que presionas **Volver a activar**.
   Cada archivo que ejecuta un comando tiene un botón **Leer** que muestra su texto, y la fila indica que los hooks de una llamada se ejecutan en la computadora que ejecuta al tripulante, en su copia de trabajo.

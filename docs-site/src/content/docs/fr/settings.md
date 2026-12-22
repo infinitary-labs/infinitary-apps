@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "1994a565cecb1527"
+    "85e4ed4f9092c647"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -69,7 +69,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
   Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel, faire échouer son résultat ou laisser une tâche ouverte.
   Un hook réglé sur **Avant qu’une tâche soit close comme terminée**, `TaskCompleted` dans les réglages de Claude Code, s’exécute sur l’ordinateur de votre second, afin que votre outil de suivi des tickets puisse laisser la tâche ouverte : tout code de sortie autre que 0 empêche la clôture, et votre second lit pourquoi.
   Il n’arrête jamais une fusion : une tâche dont la modification est déjà fusionnée reste ouverte jusqu’à ce que le hook la laisse se clore.
-  Écarter une tâche ou répondre à sa carte ne le consulte pas.
+  Écarter une tâche ne le consulte pas.
   La référence que renvoie votre outil de suivi s’affiche sous **Suivi** dans la fiche de la tâche.
   Si la commande ou les fichiers d’un hook changent ensuite, il affiche **Modifié**, et la version que vous avez activée continue de s’exécuter jusqu’à ce que vous appuyiez sur **Réactiver**.
   Chaque fichier qu’une commande exécute a un bouton **Lire** qui affiche son texte, et la ligne indique que les hooks d’un appel s’exécutent sur l’ordinateur qui exécute l’équipier, dans sa copie de travail.

@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "1994a565cecb1527"
+    "85e4ed4f9092c647"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -69,7 +69,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
   Keiner läuft, bevor du sein **Einschalten** drückst, und ein Hook kann einen Aufruf stoppen, sein Ergebnis als fehlgeschlagen werten oder eine Aufgabe offen halten.
   Ein Hook mit der Einstellung **Bevor eine Aufgabe als erledigt geschlossen wird**, in den Einstellungen von Claude Code `TaskCompleted`, läuft auf dem Computer deines ersten Offiziers, sodass dein Issue-Tracker die Aufgabe offen halten kann: Jeder Exit-Code außer 0 verhindert das Schließen, und dein erster Offizier liest, warum.
   Er stoppt nie einen Merge: Eine Aufgabe, deren Änderung schon gemergt ist, bleibt offen, bis der Hook sie schließen lässt.
-  Wenn du eine Aufgabe aufgibst oder ihre Karte beantwortest, läuft er nicht.
+  Wenn du eine Aufgabe aufgibst, läuft er nicht.
   Eine Referenz, die dein Tracker zurückgibt, erscheint als **Tracker** im Verlauf der Aufgabe.
   Ändern sich später Befehl oder Dateien eines Hooks, zeigt er **Geändert**, und die Version, die du eingeschaltet hast, läuft weiter, bis du **Wieder einschalten** drückst.
   Jede Datei, die ein Befehl ausführt, hat eine Schaltfläche **Lesen**, die ihren Text zeigt, und die Zeile sagt, dass Hooks zu einem Aufruf auf dem Computer laufen, der das Crewmitglied ausführt, in seiner Arbeitskopie.

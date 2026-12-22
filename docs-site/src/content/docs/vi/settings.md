@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "1994a565cecb1527"
+    "85e4ed4f9092c647"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -69,7 +69,7 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
   Không hook nào chạy cho đến khi bạn nhấn **Bật** của nó, và một hook có thể dừng lệnh gọi, đánh dấu kết quả của nó là thất bại hoặc giữ tác vụ mở.
   Hook được đặt là **Trước khi tác vụ được đóng là đã xong**, tức `TaskCompleted` trong cài đặt Claude Code, chạy trên máy tính của thuyền phó, nên trình theo dõi vấn đề của bạn có thể giữ tác vụ mở: mọi mã thoát khác 0 đều chặn việc đóng, và thuyền phó đọc lý do.
   Hook này không bao giờ chặn việc hợp nhất: tác vụ có thay đổi đã được hợp nhất vẫn mở cho đến khi hook cho phép đóng.
-  Bỏ qua một tác vụ hoặc trả lời thẻ của nó thì không chạy hook này.
+  Bỏ qua một tác vụ thì không chạy hook này.
   Tham chiếu mà trình theo dõi trả về hiện là **Theo dõi** trong hồ sơ của tác vụ.
   Nếu sau đó lệnh hoặc các tệp của một hook thay đổi, nó hiện **Đã thay đổi**, và phiên bản bạn đã bật vẫn tiếp tục chạy cho đến khi bạn nhấn **Bật lại**.
   Mỗi tệp mà lệnh chạy có nút **Đọc** để hiện nội dung của tệp, và dòng này cho biết hook của lệnh gọi chạy trên máy tính chạy thủy thủ, trong bản sao làm việc của thủy thủ đó.

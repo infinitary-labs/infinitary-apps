@@ -52,7 +52,7 @@ See [Your other computers](/your-other-computers/).
   None runs until you press its **Turn on**, and a hook can stop a call, fail its result or keep a task open.
   A hook set to **Before a task closes as done**, `TaskCompleted` in Claude Code's settings, runs on your first mate's computer, so your issue tracker can keep the task open: any exit code but 0 holds the close, and your first mate reads why.
   It never stops a merge: a task whose change already merged stays open until the hook lets it close.
-  Dropping a task or answering its card does not ask it.
+  Dropping a task does not ask it.
   A reference your tracker returns shows as **Tracker** on the task's record.
   If a hook's command or files change later, it shows **Changed**, and the version you turned on keeps running until you press **Turn on again**.
   Each file a command runs has a **Read** button that shows its text, and the row says hooks on calls run on the computer that runs the crewmate, in its working copy.

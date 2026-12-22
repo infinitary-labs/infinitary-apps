@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "1994a565cecb1527"
+    "85e4ed4f9092c647"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -69,7 +69,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
   Nenhum é executado até você pressionar o **Ativar** dele, e um hook pode parar uma chamada, marcar o resultado dela como falha ou manter uma tarefa aberta.
   Um hook definido como **Antes de uma tarefa ser fechada como concluída**, `TaskCompleted` nas configurações do Claude Code, é executado no computador do seu imediato, para que o seu rastreador de issues possa manter a tarefa aberta: qualquer código de saída diferente de 0 impede o fechamento, e o seu imediato lê o motivo.
   Ele nunca impede um merge: uma tarefa cuja mudança já passou pelo merge continua aberta até o hook permitir que ela seja fechada.
-  Abandonar uma tarefa ou responder ao cartão dela não o consulta.
+  Abandonar uma tarefa não o consulta.
   A referência que o seu rastreador devolve aparece como **Tracker** no registro da tarefa.
   Se o comando ou os arquivos de um hook mudarem depois, ele mostra **Alterado**, e a versão que você ativou continua sendo executada até você pressionar **Ativar de novo**.
   Cada arquivo que um comando executa tem um botão **Ler** que mostra o texto dele, e a linha diz que os hooks de uma chamada são executados no computador que executa o tripulante, na cópia de trabalho dele.

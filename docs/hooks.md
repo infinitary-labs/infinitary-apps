@@ -150,8 +150,9 @@ For the command `~/bin/tracker-close`, standard input holds:
 
 | Answer | What happens |
 | --- | --- |
-| Exit 0 with no output, or `{"externalRef": "K-42"}` | The task closes, and keeps the reference. |
+| Exit 0 with no output or plain text, or `{"externalRef": "K-42"}` | The task closes, and keeps any reference. |
 | Exit 0 with `{"decision": "block", "reason": "K-42 has no evidence", "externalRef": "K-42"}` | The task stays open with those words, and keeps the reference. |
+| Exit 0 with output that starts with `{` but is not readable JSON | The task stays open, with words saying the answer could not be read. |
 | Any exit but 0, with the reason on standard error | The task stays open with those words. |
 
 A `deny`, an `ask`, `continue: false`, a time limit passed and a hook that cannot start hold the close too.
@@ -163,11 +164,12 @@ One hook's hold is enough, and the words are a line on the task's timeline.
 - The first mate's close as done, for every reason and for its own tasks, and the captain's Close as done, once every other hold and proof has passed and before anything is written ([one close as done](task-record.md)); the captain's words do not pass a hook's hold.
 - The close after a merge or a land, whether the app made it or it was made outside.
   The merge itself is never asked, since it cannot be undone: the hook is asked after it, and a hold leaves the task open with its code merged.
+- An answer task's close by its card's choice, its Done or its crewmate's sign-off.
 - The app's close of a parent as done once its parts finished ([a container completes with its children](task-graph.md)).
 
 Never asked:
 
-- An answer card's choice, Done or its crewmate's sign-off, a required action, a decision or operation, and the app's own folder repairs.
+- A required action, a decision or operation, and the app's own folder repairs.
 - A drop, discard, cancel or failed turn, and a parent none of whose parts was done.
   Replacing work that has not started, `update_task`'s drop with `replaced_by`, is a drop too, so its issue in the tracker stays open; `settle_task` done with `carried_on` is asked.
 - The app's own close of a program and of its parts' answers: they are the crew's way of doing one task's work, and the task that waits on the program is asked when it closes.
@@ -179,12 +181,13 @@ A close as done answers which hook kept the task open and its words, to the firs
 One that ran out of time or could not start says so in place of its words.
 After a merge, the words reach the first mate once for each merged version, in its `settle_task` answer when it made the merge and as a `settled` wake otherwise.
 The app does not ask again by itself for that version; the first mate's or the captain's next close as done does, without merging again.
+After an answer, the choice stands, and the first mate gets it with the hook's words as a `settled` wake; the next close as done asks again.
 A held parent stays open and wakes the first mate once, until another of its parts closes; its next close as done asks again.
 
 ### The tracker's reference
 
 An `externalRef`, any text that is not blank, is kept on the task, from a hold too, and the next ask hands it back as `external_ref` ([a task's change evidence](task-record.md)).
-When several hooks return one, the first in the list's order is kept.
+When several hooks return one at the same ask, the one from the hook turned on earliest is kept; turning a hook on again puts it last.
 
 ## Cost
 

@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "tasks",
       "title": "Your issue tracker can keep a task open until it accepts the work",
-      "body": "A hook you turn on in Settings, General can now run before a task closes as done, on your first mate's computer. If it refuses, or cannot run, the task stays open and your first mate reads why, even when the change has already merged. The task's record shows the reference your tracker returns as Tracker, and the next try hands it back. Dropping a task or answering its card does not ask the hook.",
+      "body": "A hook you turn on in Settings, General can now run before a task closes as done, on your first mate's computer. If it refuses, or cannot run, the task stays open and your first mate reads why, even when the change has already merged. The task's record shows the reference your tracker returns as Tracker, and the next try hands it back. Dropping a task does not ask the hook.",
       "picture": {
         "dark": "task-close-hooks-dark.webp",
         "light": "task-close-hooks-light.webp",

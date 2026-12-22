@@ -26715,6 +26715,44 @@ ${events}` : prompt;
     name: string().min(1).max(256),
     definition: customHomeConnectionSchema
   });
+  const customLinkPairSchema = object({
+    homeModelId: string().min(1).max(256),
+    remoteModelId: string().min(1).max(256)
+  });
+  const customLinkSchema = object({
+    /** The computer that runs work whose connection this links. */
+    deviceId: string().min(1).max(64),
+    /** Its connection's provider id (`fm-custom-…`). */
+    remoteProviderId: string().min(1).max(128),
+    /** This computer's connection's provider id. */
+    homeProviderId: string().min(1).max(128),
+    models: array(customLinkPairSchema).max(64)
+  });
+  const customLinkMirrorSchema = object({
+    remoteProviderId: string().min(1).max(128),
+    homeProviderId: string().min(1).max(128),
+    models: array(customLinkPairSchema).max(64)
+  });
+  const customLinkCandidateSchema = object({
+    homeProviderId: string().min(1).max(128),
+    label: string(),
+    baseUrl: string(),
+    protocol: string(),
+    models: array(object({ id: string(), checked: boolean() }))
+  });
+  object({
+    deviceId: string(),
+    remoteProviderId: string(),
+    link: customLinkSchema.nullable(),
+    candidates: array(customLinkCandidateSchema),
+    /** The linked connections' names where they are saved, when a link covers this one. */
+    homeLabel: string().optional(),
+    remoteLabel: string().optional()
+  });
+  union([
+    object({ ok: literal(true) }),
+    object({ ok: literal(false), text: string() })
+  ]);
   const forgeSignInStateSchema = _enum(["ok", "needs_reauth", "unavailable", "unknown"]);
   const forgeServerViewSchema = object({
     kind: string().min(1).max(32),
@@ -27002,7 +27040,13 @@ ${events}` : prompt;
      * Absent when nothing moved, and from a computer or to a home older than
      * `antigravity-moved-on-sign-ins`.
      */
-    antigravityMoved: antigravityMovedSchema.optional()
+    antigravityMoved: antigravityMovedSchema.optional(),
+    /**
+     * The links this computer holds to its own custom API connections, each
+     * mirrored from the home's link (the contract change `custom-link`).
+     * Absent from a computer older than `custom-link`, and when it holds none.
+     */
+    customLinks: array(customLinkMirrorSchema).max(32).optional()
   });
   const signInStepSchema = discriminatedUnion("kind", [
     /** It waits for the captain: a choice, a code to paste back, or a key. */
@@ -27168,6 +27212,15 @@ ${events}` : prompt;
      */
     "inf:sign-ins:custom-definitions": {
       request: tuple([array(customHomeDefinitionSchema).max(32)])
+    },
+    /**
+     * Saves the inverse of a link to one of the home's custom API connections
+     * on its own connection, or removes the one on that connection with null
+     * (docs/custom-api.md, "Linked connections"), from the contract change
+     * `custom-link`. Only provider ids and model pairs cross.
+     */
+    "inf:sign-ins:custom-link": {
+      request: tuple([string().min(1).max(128), customLinkMirrorSchema.nullable()])
     },
     /**
      * Turns one of that computer's own accounts' Keep going on credits switch
@@ -27368,6 +27421,12 @@ ${events}` : prompt;
      * does not, so the home's connections offer no Use on it.
      */
     customFromHome: boolean().optional(),
+    /**
+     * It links its own custom API connections to the home's connections and
+     * models (the contract change `custom-link`). Absent means it does not,
+     * so the link item stays dim.
+     */
+    customLink: boolean().optional(),
     /**
      * It takes Keep going on credits for its own accounts (the contract change
      * `computer-keep-going`). Absent means it does not, so the item stays dim.

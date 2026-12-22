@@ -41,7 +41,7 @@ source:
   "#connections-from-a-file":
     "a9227c279d801e6a"
   "#on-your-other-computers":
-    "f3ad5a719e688fde"
+    "d426cc28c4ee2fd2"
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
@@ -368,6 +368,10 @@ Khi một máy tính khác chạy công việc cho bạn, hàng của một kế
 Bạn gõ khóa riêng của máy tính đó, và máy tính đó tự giữ khóa; máy tính nơi thuyền phó của bạn sống không giữ bản sao nào.
 Với khóa đó, máy tính kia kiểm tra mô hình đầu tiên mà máy tính của thuyền phó đã kiểm tra, rồi dùng lại các lần kiểm tra đó cho những mô hình khác có trong danh sách mô hình của chính nó; mọi mô hình khác nó tự kiểm tra.
 Những thay đổi sau này của kết nối cũng được áp dụng ở đó.
+Mỗi kết nối tùy chỉnh trên máy tính khác có thể được liên kết với một kết nối của bạn có cùng địa chỉ và giao thức.
+Trong khối kết nối của máy tính đó, chọn **Liên kết với kết nối của máy tính này**, ghép từng mô hình với một mô hình của kết nối kia rồi chọn **Lưu liên kết**.
+Các mô hình đã ghép có thể chạy trên cả hai máy tính, và mỗi máy tính tiếp tục dùng khóa riêng của mình.
+Chọn **Gỡ liên kết** để bỏ liên kết.
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 
 ## Sử dụng {#usage}

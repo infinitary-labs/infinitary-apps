@@ -60,6 +60,8 @@
   "crewmateMoveCancelAsked": "Son déplacement vers {to} est en cours d'annulation ; elle reste sur {from} dès que {from} confirme l'annulation",
   "crewmateMoveCancelConfirmed": "{computer} a confirmé l'annulation, donc elle reste là-bas",
   "crewmateMoveCancelled": "Son déplacement vers {to} a été annulé ; elle reste sur {from}",
+  "crewmateMoveLinkedHere": "Sur {computer}, elle s’exécute avec la connexion de cet ordinateur {connection} ({provider}) comme {model}, au lieu de {remoteConnection} ({remoteProvider}) comme {remoteModel} ; la clé propre à {computer} paie.",
+  "crewmateMoveLinkedThere": "Sur {computer}, elle s’exécute avec sa propre connexion {connection} ({provider}) comme {model}, au lieu de celle de cet ordinateur {homeConnection} ({homeProvider}) comme {homeModel} ; la clé propre à {computer} paie.",
   "crewmateMoveNoAnswer": "{computer} n’a pas répondu s’il peut prendre la tâche ({error}). Redemande quand il répond.",
   "crewmateMoveNoAnswerWaiting": "{computer} n’a pas répondu s’il peut prendre la tâche ({error}). Le déplacement attend et redemande.",
   "crewmateMoveNotStarted": "Son déplacement vers {to} n’a pas commencé : {reason} Elle reste sur {from}.",

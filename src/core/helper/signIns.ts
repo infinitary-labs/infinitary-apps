@@ -1,5 +1,8 @@
+import { join } from "node:path";
 import type { AccountView } from "@shared/accounts";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { isCustomApiProvider } from "@shared/customApi";
+import type { CustomLinkMirror } from "@shared/customLink";
 import * as m from "@shared/i18n/messages.generated";
 import type { AuthPromptView } from "@shared/providers";
 import {
@@ -20,6 +23,7 @@ import {
 } from "../codex/savedResets";
 import { signInsReport } from "../computers/signInsReport";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { type CustomLinkMirrorStore, customLinkMirrorFile } from "../customLinks/customLinkStore";
 import { sealedSignInValues } from "../forge/signInValues";
 import type { HostKeychain } from "../host";
 import type { AuthInteractionBridge } from "../pi/piAuth";
@@ -67,6 +71,8 @@ const ACCOUNT_USE_ON = contractChange("account-use-on");
 const ANTIGRAVITY_MOVED = contractChange("antigravity-moved-on-sign-ins");
 /** The home reads the models held on an account's credits (`model-holds-on-rows.md`). */
 const MODEL_HOLD_ROWS = contractChange("model-holds-on-rows");
+/** The home reads and sends the inverse links of its custom connections (`custom-link.md`). */
+const CUSTOM_LINK = contractChange("custom-link");
 
 /**
  * This computer's account rows as its home reads them: which login a Claude
@@ -104,6 +110,8 @@ export type SignInHostOptions = {
   savedResets?: SavedResetReach;
   /** The contract changes its home listed (`HomeLinkState.homeChanges`); absent, none. */
   homeChanges?: () => readonly string[] | null | undefined;
+  /** This computer's inverse links to the home's custom connections (`custom-link.md`); absent, none kept. */
+  customLinks?: CustomLinkMirrorStore;
 };
 
 export class SignInHost {
@@ -131,6 +139,7 @@ export class SignInHost {
     const { accounts, forges } = this.options;
     const changes = this.options.homeChanges?.();
     const showsAntigravity = listsChange(changes, ANTIGRAVITY_ON_COMPUTERS);
+    const showsLinks = listsChange(changes, CUSTOM_LINK);
     const canRead = (providerId: string) =>
       showsAntigravity || providerId !== ANTIGRAVITY_PROVIDER_ID;
     return signInsReport({
@@ -149,7 +158,17 @@ export class SignInHost {
       antigravityMoved: listsChange(changes, ANTIGRAVITY_MOVED)
         ? accounts.antigravityMoved
         : () => undefined,
+      customLinks: showsLinks ? () => this.options.customLinks?.read() ?? [] : undefined,
     });
+  }
+
+  /** Removes the inverse link of one of this computer's own connections, when it has one. */
+  private dropLink(providerId: string): void {
+    const store = this.options.customLinks;
+    if (!store) return;
+    const links = store.read();
+    if (!links.some((link: CustomLinkMirror) => link.remoteProviderId === providerId)) return;
+    store.write(links.filter((link) => link.remoteProviderId !== providerId));
   }
 
   /** Tells the home its sign-ins again once the model checks a home edit started end. */
@@ -218,10 +237,11 @@ export class SignInHost {
       }
       case "inf:sign-ins:remove": {
         const [remove] = request as SignInOrderRequest<"inf:sign-ins:remove">;
-        if (!this.options.accounts.vault.get(remove.accountId))
-          throw new Error("This computer has no account with that id.");
+        const gone = this.options.accounts.vault.get(remove.accountId);
+        if (!gone) throw new Error("This computer has no account with that id.");
         // Claude's own login goes too when Firstmate made it here; the home says which.
         const signedOut = await this.options.accounts.vault.remove(remove.accountId);
+        if (isCustomApiProvider(gone.providerId)) this.dropLink(gone.providerId);
         void this.report();
         return { ok: true, ...(signedOut ? { login: signedOut.login } : {}) };
       }
@@ -291,13 +311,28 @@ export class SignInHost {
       }
       case "inf:sign-ins:custom-save": {
         const [draftId, paused] = request as SignInOrderRequest<"inf:sign-ins:custom-save">;
-        const record = await this.options.accounts.vault.customSave(draftId, paused);
+        const vault = this.options.accounts.vault;
+        const editedFrom = vault.customEditedFrom(draftId);
+        const previous = editedFrom ? vault.get(editedFrom) : undefined;
+        const before = editedFrom
+          ? vault.customViews().find((entry) => entry.accountId === editedFrom)
+          : undefined;
+        const record = await vault.customSave(draftId, paused);
         // A connection approved from the home's starts following what the home last sent at once.
-        this.settled(this.options.accounts.vault.reapplyCustomHome());
-        const view = this.options.accounts.vault
-          .customViews()
-          .find((entry) => entry.accountId === record.id);
+        this.settled(vault.reapplyCustomHome());
+        const view = vault.customViews().find((entry) => entry.accountId === record.id);
         if (!view) throw new Error("This connection could not be saved.");
+        // A changed canonical address or protocol saves a new connection and leaves its old link removed.
+        if (
+          previous &&
+          (record.id !== previous.id ||
+            !before ||
+            before.baseUrl !== view.baseUrl ||
+            before.protocol !== view.protocol)
+        ) {
+          this.dropLink(previous.providerId);
+          if (record.providerId !== previous.providerId) this.dropLink(record.providerId);
+        }
         void this.report();
         return view;
       }
@@ -310,6 +345,20 @@ export class SignInHost {
       case "inf:sign-ins:custom-definitions": {
         const [definitions] = request as SignInOrderRequest<"inf:sign-ins:custom-definitions">;
         this.settled(this.options.accounts.vault.applyCustomHome(definitions));
+        void this.report();
+        return { ok: true };
+      }
+      case "inf:sign-ins:custom-link": {
+        const [remoteProviderId, mirror] =
+          request as SignInOrderRequest<"inf:sign-ins:custom-link">;
+        if (mirror && mirror.remoteProviderId !== remoteProviderId)
+          throw new Error("Rejected inf:sign-ins:custom-link: malformed request");
+        const store = this.options.customLinks;
+        const links = store?.read() ?? [];
+        const next = mirror
+          ? [...links.filter((link) => link.remoteProviderId !== remoteProviderId), { ...mirror }]
+          : links.filter((link) => link.remoteProviderId !== remoteProviderId);
+        store?.write(next);
         void this.report();
         return { ok: true };
       }
@@ -664,6 +713,7 @@ export async function startSignIns(options: {
     log: options.log,
     savedResets: savedResetReach(accounts.vault, version, options.codex),
     ...(options.homeChanges ? { homeChanges: options.homeChanges } : {}),
+    customLinks: customLinkMirrorFile(join(options.dataDir, "custom-links.json")),
   });
   const held = host;
   // A cut-off a turn here met, or its end, is news to the home: a task it

@@ -13,6 +13,9 @@ type SignInActionChannel = Extract<
   | "inf:accounts:custom:cancel"
   | "inf:accounts:custom:save"
   | "inf:accounts:custom:recheck"
+  | "inf:accounts:custom-link:view"
+  | "inf:accounts:custom-link:save"
+  | "inf:accounts:custom-link:remove"
   | "inf:accounts:add"
   | "inf:accounts:sign-in"
   | "inf:accounts:use-saved-reset"
@@ -65,6 +68,11 @@ export function signInActionHandlers(
     "inf:accounts:custom:save": (draftId, paused, deviceId) =>
       at(deviceId).custom.save(draftId, paused, { reapplyCustomFile: helpers.reapplyCustomFile }),
     "inf:accounts:custom:recheck": (accountId, deviceId) => at(deviceId).custom.recheck(accountId),
+    "inf:accounts:custom-link:view": (deviceId, remoteProviderId) =>
+      services.customLinks.view(deviceId, remoteProviderId),
+    "inf:accounts:custom-link:save": (link) => services.customLinks.save(link),
+    "inf:accounts:custom-link:remove": (deviceId, remoteProviderId) =>
+      services.customLinks.remove(deviceId, remoteProviderId),
 
     "inf:accounts:add": async (providerId, type, options) =>
       at(options?.deviceId).add(

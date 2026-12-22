@@ -63,6 +63,8 @@
   "crewmateMoveCancelAsked": "Trwa anulowanie jego przeniesienia na komputer {to}; zostanie na komputerze {from}, gdy komputer {from} potwierdzi anulowanie",
   "crewmateMoveCancelConfirmed": "Komputer {computer} potwierdził anulowanie, więc zostaje tam",
   "crewmateMoveCancelled": "Jego przeniesienie na komputer {to} zostało anulowane; zostaje na komputerze {from}",
+  "crewmateMoveLinkedHere": "Na {computer} działa ono przez połączenie tego komputera {connection} ({provider}) jako {model}, zamiast {remoteConnection} ({remoteProvider}) jako {remoteModel}; płaci własny klucz komputera {computer}.",
+  "crewmateMoveLinkedThere": "Na {computer} działa ono przez własne połączenie {connection} ({provider}) jako {model}, zamiast połączenia tego komputera {homeConnection} ({homeProvider}) jako {homeModel}; płaci własny klucz komputera {computer}.",
   "crewmateMoveNoAnswer": "Komputer {computer} nie odpowiedział, czy może przyjąć zadanie ({error}). Poproś ponownie, gdy odpowie.",
   "crewmateMoveNoAnswerWaiting": "Komputer {computer} nie odpowiedział, czy może przyjąć zadanie ({error}). Przeniesienie czeka i zapyta ponownie.",
   "crewmateMoveNotStarted": "Jego przeniesienie na komputer {to} się nie zaczęło: {reason} Zostaje na komputerze {from}.",

@@ -865,6 +865,26 @@ export class Router {
     });
   }
 
+  /**
+   * Records the paired model of a linked custom connection the task moves
+   * to (docs/custom-api.md, "Linked connections"): the destination's
+   * provider and model id become the task's newest routing choice, so a
+   * reopen there asks for them and a move back resolves the inverse link.
+   */
+  recordLinkedModel(taskId: string, model: PiModelRef): void {
+    const previous = this.servedChoice(taskId);
+    this.options.decisions.recordRouting({
+      taskId,
+      provider: model.provider,
+      model: model.id,
+      bucket: previous?.slot ?? "medium",
+      rule: "R0",
+      served: previous?.slot ?? "medium",
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+      reasons: [`linked custom connection: ${model.provider}/${model.id}`],
+    });
+  }
+
   /** Every slot a named model is placed at (`ModelSlots.namedSlots`); empty with no slot record. */
   namedSlots(model: string): Slot[] {
     return this.options.slots?.namedSlots(model) ?? [];

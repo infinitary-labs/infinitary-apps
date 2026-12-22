@@ -330,6 +330,8 @@ export type SetupExtras = {
   /** A task's administrator policy (docs/managed-policy.md); absent, nothing is turned off. */
   policyOf?: CrewSupervisorOptions["policyOf"];
   moveChangedLine?: CrewSupervisorOptions["moveChangedLine"];
+  /** Links between this computer's custom connections and a work computer's own (`docs/custom-api.md`). */
+  customLinks?: CrewSupervisorOptions["customLinks"];
   /** The computers whose followed update is a restart (`Computers.restartingOf`); absent, none. */
   restartingOf?: CrewSupervisorOptions["restartingOf"];
   oldestLineJob?: CrewSupervisorOptions["oldestLineJob"];
@@ -658,6 +660,13 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
           slotsOf: () => [],
           // It keeps no routing record, so an account-less start records nothing.
           recordNamedAccountless: () => {},
+          // A linked custom connection's move records the paired model as the newest choice.
+          recordLinkedModel: (taskId: string, model: { provider: string; id: string }) =>
+            routedChoices.set(taskId, {
+              model,
+              slot: "high" as const,
+              named: true,
+            }),
           // A move's evaluation, never recorded until it is committed.
           preview: (
             _prompt: string,
@@ -759,6 +768,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.quotaGateRefValid ? { quotaGateRefValid: extras.quotaGateRefValid } : {}),
     ...(extras.hasRunningJobs ? { hasRunningJobs: extras.hasRunningJobs } : {}),
     ...(extras.moveChangedLine ? { moveChangedLine: extras.moveChangedLine } : {}),
+    ...(extras.customLinks ? { customLinks: extras.customLinks } : {}),
     ...(extras.restartingOf ? { restartingOf: extras.restartingOf } : {}),
     ...(extras.oldestRunningJob ? { oldestRunningJob: extras.oldestRunningJob } : {}),
     ...(extras.oldestLineJob ? { oldestLineJob: extras.oldestLineJob } : {}),

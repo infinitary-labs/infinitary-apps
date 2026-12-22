@@ -1,5 +1,6 @@
 import type { AccountView } from "@shared/accounts";
 import type { CrewSpeed } from "@shared/crewSpeed";
+import type { CustomLinkMirror } from "@shared/customLink";
 import type { ForgesView } from "@shared/forges";
 import { backendForProvider, type ProviderView, speedOfferFor } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
@@ -51,6 +52,8 @@ export type SignInsSource = {
   refusedForLimit?: () => readonly LimitRefusal[];
   /** What this start's move onto one Antigravity account did (`AntigravityHome.moved`); absent, nothing to say. */
   antigravityMoved?: () => AntigravityMoved | undefined;
+  /** The inverse links it keeps to the home's custom connections (`docs/custom-api.md`, "Linked connections"); absent, none. */
+  customLinks?: () => readonly CustomLinkMirror[];
 };
 
 /**
@@ -72,6 +75,7 @@ export async function signInsReport(source: SignInsSource): Promise<ComputerSign
   const forges = source.forges?.();
   const refused = source.refusedForLimit?.() ?? [];
   const moved = source.antigravityMoved?.();
+  const links = source.customLinks?.() ?? [];
   return {
     providers: source.providers(),
     accounts: source.rows ? source.rows(facts.accounts) : facts.accounts,
@@ -82,6 +86,7 @@ export async function signInsReport(source: SignInsSource): Promise<ComputerSign
       ? { limitRefused: [...refused].sort((a, b) => a.at - b.at).slice(-LIMIT_REFUSALS_MAX) }
       : {}),
     ...(moved ? { antigravityMoved: moved } : {}),
+    ...(links.length > 0 ? { customLinks: links.map((link) => ({ ...link })) } : {}),
     // Always present, so a reader can tell this computer from one too old to say.
     custom: source.vault.customViews(),
     served: (facts.served ?? []).flatMap((row) => {

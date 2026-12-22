@@ -1375,3 +1375,9 @@ A job a task left running on a computer that runs work while still open, as afte
 The task's close takes the field off, hands the job to the task that carries its work on, or removes the job; a job saved before it has none and reads as before.
 An older build's schema strips the field on read, so it lists the job under Kept running as any kept job, its Remove still works, and its task's close leaves it running; its next write of the file drops the field.
 The format revision stays at 1.
+
+## Links between custom connections
+
+This computer keeps links between its custom API connections and a work computer's own in the `custom-links` settings row (`SettingsStore.setCustomLinks`), and the work computer keeps the inverse in `custom-links.json` under its data folder (`customLinkMirrorFile`, its one writer; docs/custom-api.md, "Linked connections").
+Neither exists before a link is saved, and an older build reads neither, so it moves a task by exact provider and model ids.
+The format revision stays at 1.

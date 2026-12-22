@@ -60,6 +60,8 @@
   "crewmateMoveCancelAsked": "Su mudanza a {to} se está cancelando; se queda en {from} cuando {from} confirme la cancelación",
   "crewmateMoveCancelConfirmed": "{computer} confirmó la cancelación, así que se queda allí",
   "crewmateMoveCancelled": "Su mudanza a {to} se canceló; se queda en {from}",
+  "crewmateMoveLinkedHere": "En {computer} se ejecuta con la conexión de esta computadora {connection} ({provider}) como {model}, en lugar de {remoteConnection} ({remoteProvider}) como {remoteModel}; paga la clave propia de {computer}.",
+  "crewmateMoveLinkedThere": "En {computer} se ejecuta con su propia conexión {connection} ({provider}) como {model}, en lugar de la de esta computadora {homeConnection} ({homeProvider}) como {homeModel}; paga la clave propia de {computer}.",
   "crewmateMoveNoAnswer": "{computer} no respondió si puede recibir la tarea ({error}). Vuelve a pedirlo cuando responda.",
   "crewmateMoveNoAnswerWaiting": "{computer} no respondió si puede recibir la tarea ({error}). La mudanza espera y vuelve a preguntar.",
   "crewmateMoveNotStarted": "Su mudanza a {to} no empezó: {reason} Se queda en {from}.",

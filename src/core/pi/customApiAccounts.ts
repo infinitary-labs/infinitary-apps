@@ -86,6 +86,12 @@ type Draft = Stored & {
   /** The models whose check is in flight; several run at once (`runCustomChecks`). */
   checking: Set<string>;
   /**
+   * The connection this draft was opened from, when its Save may create a
+   * new one (a changed canonical address or mode), so the old connection's
+   * custom link is removed (docs/custom-api.md, "Linked connections").
+   */
+  editedFrom?: string;
+  /**
    * The reasoning levels this draft's last reading of the server's list named,
    * by model: what Find tries on a level field. A model the list did not name,
    * or a draft that read no list, has none.
@@ -360,8 +366,10 @@ export class CustomApiAccountOwner {
       throw new CustomApiError("incompatible");
     if (new Set(input.models.map((model) => model.id)).size !== input.models.length)
       throw new CustomApiError("incompatible");
+    let editedFrom: string | undefined;
     if (input.replaceAccountId) {
       const original = this.requireLive(input.replaceAccountId);
+      editedFrom = original.ref.accountId;
       if (
         original.stored.input.baseUrl !== input.baseUrl ||
         original.stored.input.mode !== input.mode
@@ -433,6 +441,7 @@ export class CustomApiAccountOwner {
         ? reviewCustomApiCertificates(input.certificates.pem)
         : [],
       id: revision(),
+      ...(editedFrom ? { editedFrom } : {}),
       abort: new AbortController(),
       failures: new Map(),
       checking: new Set(),
@@ -564,6 +573,10 @@ export class CustomApiAccountOwner {
 
   draftReplacement(draftId: string): string | undefined {
     return this.requireDraft(draftId).input.replaceAccountId;
+  }
+  /** The connection a draft was opened from, whose Save may save a separate one. */
+  draftEditedFrom(draftId: string): string | undefined {
+    return this.requireDraft(draftId).editedFrom;
   }
   draftLabel(draftId: string): string {
     return this.requireDraft(draftId).input.label;

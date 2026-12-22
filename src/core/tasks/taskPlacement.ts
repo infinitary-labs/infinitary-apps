@@ -337,6 +337,13 @@ export class TaskPlacement {
       said?: Said;
       /** What it leaves on a computer out of reach, kept with the commit so a restart finds it. */
       awayCopy?: AwayCopy;
+      /**
+       * A linked custom connection's paired model on the computer it lands
+       * on (docs/custom-api.md, "Linked connections"): the task's model,
+       * and a named override that model, are rewritten to the destination's
+       * provider and model ids in this same commit.
+       */
+      model?: { from: { provider: string; id: string }; to: { provider: string; id: string } };
     },
   ): void {
     const at = this.writer.now();
@@ -346,6 +353,17 @@ export class TaskPlacement {
       if ((record.deviceId ?? null) === input.deviceId)
         throw new Error("This task already runs on that computer.");
       let shape = withShapeKey(record.shape, "computer_move", input.move);
+      if (input.model) {
+        const named = shape?.override_model_id?.trim();
+        const whole = `${input.model.from.provider}/${input.model.from.id}`;
+        const next =
+          named === whole
+            ? `${input.model.to.provider}/${input.model.to.id}`
+            : named === input.model.from.id
+              ? input.model.to.id
+              : undefined;
+        if (next) shape = withShapeKey(shape, "override_model_id", next);
+      }
       if (input.awayCopy)
         shape = withShapeKey(shape, "away_copies", [
           ...(record.shape?.away_copies ?? []).slice(-15),
@@ -365,6 +383,7 @@ export class TaskPlacement {
         worktreeDir: input.worktreeDir,
         branch: input.branch,
         workspaceState: "present",
+        ...(input.model ? { model: `${input.model.to.provider}/${input.model.to.id}` } : {}),
         shape,
         updatedAt: at,
       });

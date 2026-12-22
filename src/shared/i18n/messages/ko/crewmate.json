@@ -54,6 +54,8 @@
   "crewmateMoveCancelAsked": "{to}(으)로의 이동을 취소하는 중이에요. {from}이(가) 취소를 확인하면 {from}에 남아요",
   "crewmateMoveCancelConfirmed": "{computer}이(가) 취소를 확인해서 그곳에 남아요",
   "crewmateMoveCancelled": "{to}(으)로의 이동이 취소됐어요. {from}에 남아요",
+  "crewmateMoveLinkedHere": "{computer}에서는 이 컴퓨터의 {connection} ({provider})을 {model}(으)로 실행하며, {remoteConnection} ({remoteProvider})의 {remoteModel} 대신 사용해요. {computer}의 자체 키로 결제돼요.",
+  "crewmateMoveLinkedThere": "{computer}에서는 자체 {connection} ({provider})을 {model}(으)로 실행하며, 이 컴퓨터의 {homeConnection} ({homeProvider})의 {homeModel} 대신 사용해요. {computer}의 자체 키로 결제돼요.",
   "crewmateMoveNoAnswer": "{computer}이(가) 작업을 받을 수 있는지 응답하지 않았어요({error}). 응답하면 다시 요청하세요.",
   "crewmateMoveNoAnswerWaiting": "{computer}이(가) 작업을 받을 수 있는지 응답하지 않았어요({error}). 이동은 기다렸다가 다시 확인해요.",
   "crewmateMoveNotStarted": "{to}(으)로의 이동이 시작되지 않았어요: {reason} {from}에 남아요.",

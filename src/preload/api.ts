@@ -941,6 +941,20 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         list: () => invoke("inf:accounts:custom:list"),
         file: () => invoke("inf:accounts:custom:file"),
         setFile: (path) => invoke("inf:accounts:custom:file:set", path),
+        link: {
+          view: (deviceId, remoteProviderId) =>
+            readableRequest("inf:accounts:custom-link:view", () =>
+              invoke("inf:accounts:custom-link:view", deviceId, remoteProviderId),
+            ),
+          save: (link) =>
+            readableRequest("inf:accounts:custom-link:save", () =>
+              invoke("inf:accounts:custom-link:save", link),
+            ),
+          remove: (deviceId, remoteProviderId) =>
+            readableRequest("inf:accounts:custom-link:remove", () =>
+              invoke("inf:accounts:custom-link:remove", deviceId, remoteProviderId),
+            ),
+        },
       },
       list: () => readableRequest("inf:accounts:list", () => invoke("inf:accounts:list")),
       add: ((

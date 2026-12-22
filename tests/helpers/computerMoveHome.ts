@@ -103,13 +103,24 @@ export function computerMoveHome() {
       rehearsal?: { current: LandingCheck | Error };
       /** An error the computer's fresh read of what it serves fails with now; absent, it answers. */
       servedFresh?: { fails?: Error };
+      /** The home's links between its custom connections and a work computer's own. */
+      customLinks?: CrewSupervisorOptions["customLinks"];
+      /** The model routing chooses for the task it starts here. */
+      routedModel?: { provider: string; id: string };
+      /** What a computer answers it serves now (`CrewMachines.served`); absent, it serves every model. */
+      served?: (machine: string, fresh?: boolean, taskId?: string) => Promise<unknown> | unknown;
+      /** The model its session reports here, when a test runs it on a custom connection. */
+      crewmateModel?: { provider: string; id: string };
+      /** The model each later computer's session reports, by the order it opens. */
+      bootModels?: Array<{ provider: string; id: string }>;
     } = {},
   ) {
-    const crewmate = fakeCrewmate();
+    const crewmate = fakeCrewmate(options.crewmateModel ? { model: options.crewmateModel } : {});
     const boots = [MINI, AIR, MINI].map((machine, n) =>
       fakeCrewmate({
         sessionId: `s-${machine}-${n}`,
         resume: { backend: "pi", sessionFile: `/${machine}/s-${n}.jsonl` },
+        ...(options.bootModels?.[n] ? { model: options.bootModels[n] } : {}),
       }),
     );
     const boot = boots[0] as FakeCrewmate;
@@ -201,8 +212,9 @@ export function computerMoveHome() {
         sessions: join(thereOf(id), "sessions"),
       }),
       factories: () => ({ pi: factory, claude: { ...factory, backend: "claude" as const } }),
-      served: async (_id: string, fresh?: boolean) => {
+      served: async (id: string, fresh?: boolean, taskId?: string) => {
         if (fresh && options.servedFresh?.fails) throw options.servedFresh.fails;
+        if (options.served) return options.served(id, fresh, taskId);
         return { accounts: { has: () => true }, modelAccounts: { has: () => true } };
       },
       servingAccount: () => undefined,
@@ -252,6 +264,8 @@ export function computerMoveHome() {
       ...(options.jobs ? { hasRunningJobs: () => options.jobs?.running === true } : {}),
       ...(options.moveChangedLine ? { moveChangedLine: options.moveChangedLine } : {}),
       ...(options.accounts ? { accounts: options.accounts } : {}),
+      ...(options.customLinks ? { customLinks: options.customLinks } : {}),
+      ...(options.routedModel ? { routedModel: options.routedModel } : {}),
       ...(browser
         ? {
             browsers: {

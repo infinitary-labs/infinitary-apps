@@ -54,6 +54,8 @@
   "crewmateMoveCancelAsked": "正在取消它到 {to} 的移動；{from} 確認取消後，它留在 {from}",
   "crewmateMoveCancelConfirmed": "{computer} 已確認取消，因此它留在那裡",
   "crewmateMoveCancelled": "它到 {to} 的移動已取消；它留在 {from}",
+  "crewmateMoveLinkedHere": "在 {computer} 上，它使用這台電腦的 {connection} ({provider}) 以 {model} 執行，而不是 {remoteConnection} ({remoteProvider}) 的 {remoteModel}；由 {computer} 自己的金鑰付費。",
+  "crewmateMoveLinkedThere": "在 {computer} 上，它使用該電腦自己的 {connection} ({provider}) 以 {model} 執行，而不是這台電腦的 {homeConnection} ({homeProvider}) 的 {homeModel}；由 {computer} 自己的金鑰付費。",
   "crewmateMoveNoAnswer": "{computer} 沒有回答能否接收這個任務（{error}）。等它回答後再請求一次。",
   "crewmateMoveNoAnswerWaiting": "{computer} 沒有回答能否接收這個任務（{error}）。移動會等待並再次詢問。",
   "crewmateMoveNotStarted": "它到 {to} 的移動沒有開始：{reason} 它留在 {from}。",

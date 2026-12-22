@@ -24,6 +24,7 @@ import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { type AccountActions, AccountGroup, ArrivalWait, LABEL_STYLE } from "./AccountGroup";
 import type { ArrivalReach } from "./accountArrival";
 import { awayNote, DEVICE_SIGN_INS_WORDS } from "./accountRows";
+import { CustomConnectionLink } from "./CustomConnectionLink";
 import { DeviceSignInWait, deviceSignInWaitLine } from "./DeviceSignInWait";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP } from "./settingRows";
 import { useDeviceSignIns } from "./useDeviceSignIns";
@@ -297,7 +298,14 @@ export function ComputerAccountGroups({
                       },
                     }}
                     {...(device.accountSettings ? {} : { pauseOff: update })}
-                  />
+                  >
+                    <CustomConnectionLink
+                      deviceId={device.deviceId}
+                      providerId={customAccount(view.accountId).account?.providerId ?? ""}
+                      capable={device.customLink === true}
+                      view={view}
+                    />
+                  </ComputerCustomConnection>
                 ))}
                 {device.signIns && listedAccounts.length === 0 && custom.length === 0 && (
                   <div

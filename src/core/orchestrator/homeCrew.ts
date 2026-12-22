@@ -99,6 +99,7 @@ export function startHomeCrew({
   decisions,
   tasks,
   automaticPlacement,
+  customLinks,
   host,
   programQuestions,
   slots,
@@ -177,6 +178,7 @@ export function startHomeCrew({
   decisions: DecisionModels;
   tasks: TaskService;
   automaticPlacement: AutomaticPlacement;
+  customLinks?: import("../customLinks/customLinks").CustomLinks;
   host: HostCapabilities;
   programQuestions: Pick<ProgramQuestions, "answerJson">;
   slots: Pick<ModelSlots, "speed" | "nameOf" | "slotsOf">;
@@ -333,6 +335,7 @@ export function startHomeCrew({
     reviewerChooser: reviewerChooser(decisions, knowledge.directions),
     prepareContribution: (taskId) => later.projectContributions().prepareTask(taskId, tasks, false),
     automaticPlacement,
+    ...(customLinks ? { customLinks } : {}),
     automaticReadsHours: () => readsHours(decisions),
     hoursEnd: {
       models: decisions,

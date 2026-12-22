@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
+import type { CustomLinkMirror } from "@shared/customLink";
 import type { DeviceGrant, SteppedDown } from "@shared/devices";
 import { KEEP_BOTH, type MoveLeave } from "@shared/firstMateRoles";
 import {
@@ -182,9 +183,13 @@ export type OutgoingHost = {
   /** This home's subscriptions, by provider, and the hosts where projects live it is signed in to. */
   providers: () => { id: string; name: string }[];
   forges: () => { host: string; name: string }[];
-  signInsThere?: (deviceId: string) => Promise<Record<"providers" | "forges", string[]> | null>;
-  /** The provider of the model the first mate runs on, or null while it has not chosen one. */
-  firstMateProvider?: () => string | null;
+  signInsThere?: (
+    deviceId: string,
+  ) => Promise<
+    (Record<"providers" | "forges", string[]> & { customLinks?: CustomLinkMirror[] }) | null
+  >;
+  /** The model the first mate runs on, or null while it has not chosen one. */
+  firstMateModel?: () => { provider: string; id: string } | null;
   /** The computers that reach this home only through its own SSH connection. */
   sshComputers: () => { id: string; name: string }[];
   secretsKept: () => boolean;

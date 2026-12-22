@@ -10,6 +10,7 @@ import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerMoveView, TaskView } from "@shared/tasks";
 import { takesNoNewWorkWords } from "@shared/workComputer";
 import { seatTool } from "../axi/appToolWords";
+import type { LinkedMove } from "../customLinks/customLinks";
 import type { MoveRefusal } from "../placed/automaticPlacement";
 import { spentWhereServed } from "../routing/spentAllowance";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -254,47 +255,61 @@ export class ComputerMoveEligibility {
         kind: "build",
         text: `Infinitary on ${name} cannot take a started task yet. Update it first.`,
       };
-    const model = this.modelOfTask(record);
-    if (model) {
+    const own = this.modelOfTask(record);
+    if (own) {
       // A fresh read that gets no answer is no answer, never no account:
       // the move it is for waits for one (docs/helper.md, "A move's rehearsal").
       const pool = await machines.served(to, fresh, record.id).catch((caught: unknown) => {
         if (fresh) throw caught;
         return undefined;
       });
-      // An account a spent allowance holds binds no model there
-      // (`AccountSelector.crewAccount`), so a model an account there lists
-      // is read for a spent allowance, as routing reads it there, before
-      // asking whether an account binds it. A computer too old to list what
-      // it serves is read by provider, as `serves` below reads it.
-      const listed = pool
-        ? (pool.servedBy?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
-        : false;
-      const spent = pool && listed ? spentWhereServed(pool, model, this.host.now()) : undefined;
-      if (spent)
-        return {
-          kind: "allowance",
-          text: englishOf(
-            spent.resetsAt !== undefined
-              ? said("crewmateMoveSpentThere", {
-                  model: this.host.modelName(model),
-                  computer: name,
-                  time: resetWhen(spent.resetsAt, this.host.now()),
-                })
-              : said("crewmateMoveSpentThereUnread", {
-                  model: this.host.modelName(model),
-                  computer: name,
-                }),
-          ),
-        };
-      const serves = pool
-        ? (pool.modelAccounts?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
-        : false;
-      if (!serves)
-        return {
-          kind: "account",
-          text: `${name} has no signed-in account that serves ${this.host.modelName(model)}.`,
-        };
+      const refusal = (model: { provider: string; id: string }): DestinationRefusal | undefined => {
+        // An account a spent allowance holds binds no model there
+        // (`AccountSelector.crewAccount`), so a model an account there lists
+        // is read for a spent allowance, as routing reads it there, before
+        // asking whether an account binds it. A computer too old to list what
+        // it serves is read by provider, as `serves` below reads it.
+        const listed = pool
+          ? (pool.servedBy?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
+          : false;
+        const spent = pool && listed ? spentWhereServed(pool, model, this.host.now()) : undefined;
+        if (spent)
+          return {
+            kind: "allowance",
+            text: englishOf(
+              spent.resetsAt !== undefined
+                ? said("crewmateMoveSpentThere", {
+                    model: this.host.modelName(model),
+                    computer: name,
+                    time: resetWhen(spent.resetsAt, this.host.now()),
+                  })
+                : said("crewmateMoveSpentThereUnread", {
+                    model: this.host.modelName(model),
+                    computer: name,
+                  }),
+            ),
+          };
+        const serves = pool
+          ? (pool.modelAccounts?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
+          : false;
+        if (!serves)
+          return {
+            kind: "account",
+            text: `${name} has no signed-in account that serves ${this.host.modelName(model)}.`,
+          };
+        return undefined;
+      };
+      const exact = refusal(own);
+      if (exact?.kind !== "account") return exact ?? eligible();
+      // After the exact provider id misses, a linked custom connection pairs
+      // this computer's model with one there (docs/custom-api.md, "Linked connections").
+      const linked = this.linkedMoveFor(record, to);
+      if (linked) {
+        const paired = refusal(linked);
+        if (!paired) return eligible();
+        if (paired.kind !== "account") return paired;
+      }
+      return exact;
     }
     return eligible();
   }
@@ -359,7 +374,10 @@ export class ComputerMoveEligibility {
       needBytes: number;
     },
   ): Promise<LandingCheck> {
-    const model = this.modelOfTask(record);
+    const own = this.modelOfTask(record);
+    // Moving back from a work computer, its own provider and model id resolve through the link.
+    const linked = own ? this.linkedMoveFor(record, RUNS_ON_THIS_MAC) : undefined;
+    const model = linked ?? own;
     const pick = model
       ? await this.options.accounts?.pickForSpawn?.(record.id, model.provider, { model: model.id })
       : undefined;
@@ -409,6 +427,18 @@ export class ComputerMoveEligibility {
     if (read.unread)
       return unreadTipCheck(at.repoDir, read.unread.branch, read.unread.tip, at.head);
     return {};
+  }
+
+  /**
+   * The paired model on `to` when a link between this computer's custom
+   * connection and that computer's covers the task's model
+   * (docs/custom-api.md, "Linked connections").
+   */
+  linkedMoveFor(record: TaskRecord, to: string): LinkedMove | undefined {
+    const own = this.modelOfTask(record);
+    if (!own) return undefined;
+    const from = record.deviceId ?? null;
+    return this.options.customLinks?.linkedMove(from, to === RUNS_ON_THIS_MAC ? null : to, own);
   }
 
   modelOfTask(record: TaskRecord): { provider: string; id: string } | undefined {

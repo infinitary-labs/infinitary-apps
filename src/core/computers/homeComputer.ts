@@ -51,6 +51,8 @@ export type HomeUpkeep = {
     accountHasActiveTurns: (accountId: string) => boolean;
   };
   emit: (channel: "inf:models:changed", payload: { ok: true }) => void;
+  /** Removes a link whose home connection went or changed address or protocol (`docs/custom-api.md`, "Linked connections"); absent, none kept. */
+  customLinks?: { reconcileHome: () => void; dropHome?: (providerId: string) => void };
 };
 
 export type HomeForges = {
@@ -248,6 +250,11 @@ async function saveCustomHere(
     throw new Error(
       "Matching work is still running. Apply this checked replacement once it is idle.",
     );
+  const editedFrom = vault.customEditedFrom(draftId);
+  const previous = editedFrom ? vault.get(editedFrom) : undefined;
+  const before = editedFrom
+    ? vault.customViews().find((entry) => entry.accountId === editedFrom)
+    : undefined;
   const record = await vault.customSave(draftId, paused);
   // A connection approved from the file starts following it at once.
   after?.reapplyCustomFile?.();
@@ -255,6 +262,16 @@ async function saveCustomHere(
   void options.firstRun().reconcile();
   const view = vault.customViews().find((entry) => entry.accountId === record.id);
   if (!view) throw new Error("This connection could not be saved.");
+  // A changed canonical address or protocol saves a new connection and leaves its old link removed.
+  if (
+    previous &&
+    (record.id !== previous.id ||
+      !before ||
+      before.baseUrl !== view.baseUrl ||
+      before.protocol !== view.protocol)
+  )
+    upkeep.customLinks?.dropHome?.(previous.providerId);
+  upkeep.customLinks?.reconcileHome();
   modelsChanged(upkeep);
   return view;
 }
@@ -330,6 +347,7 @@ async function removeHere(options: HomeComputerOptions, accountId: string): Prom
       pins: routing.pins.filter((pin) => pin.provider !== removed.providerId),
     });
   }
+  if (custom) upkeep.customLinks?.reconcileHome();
   modelsChanged(upkeep);
   // A removed flagship un-pins; the agent re-derives at the next idle
   // boundary and announces the move.

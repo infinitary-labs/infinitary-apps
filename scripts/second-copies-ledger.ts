@@ -57,8 +57,14 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/changePublication.ts": [stands("one record", BRANCH_HOME, 5)],
     "src/core/orchestrator/checkedOutHead.ts": [stands("one record", BRANCH_HOME, 2)],
     "src/core/orchestrator/crewBrief.ts": [stands("owns", "the brief names the folders and files of the computer that runs the task", 8)],
-    "src/core/orchestrator/computerMoveEligibility.ts": [stands("link", MOVES, 10)],
-    "src/core/orchestrator/computerMoves.ts": [stands("link", MOVES, 13)],
+    "src/core/orchestrator/computerMoveEligibility.ts": [
+      stands("link", MOVES, 10),
+      stands("link", "a linked custom connection's move resolves its paired connection on the computer the task moves to", 1),
+    ],
+    "src/core/orchestrator/computerMoves.ts": [
+      stands("link", MOVES, 13),
+      stands("link", "a linked custom connection's move names both connections and model ids and rewrites the task's model between them", 3),
+    ],
     "src/core/orchestrator/crewFacts.ts": [
       stands("link", "a task on another computer is read from the copy the home keeps of its conversation, which that computer reports over the connection", 2),
       stands("older", "a computer on an older contract does not report its conversation's folds", 1),
@@ -479,7 +485,14 @@ export const LEDGER: Ledger = {
           ),
         ],
         "src/core/routing/router.ts": [merges("accounts-shape", 2)],
-        "src/core/services.ts": [stands("owns", OWN_WIRING, 1)],
+        "src/core/services.ts": [
+          stands("owns", OWN_WIRING, 1),
+          stands(
+            "owns",
+            "the home's own custom connections and models are the home's own rows, read by the link rule; a work computer reports its own in ComputerSignIns",
+            1,
+          ),
+        ],
       },
     },
     copies: {

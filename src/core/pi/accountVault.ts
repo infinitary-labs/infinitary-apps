@@ -466,6 +466,9 @@ export class AccountVault {
   customReplacement(draftId: string) {
     return this.pi.custom.draftReplacement(draftId);
   }
+  customEditedFrom(draftId: string) {
+    return this.pi.custom.draftEditedFrom(draftId);
+  }
   customClose(accountId: string) {
     this.pi.custom.close(accountId);
   }

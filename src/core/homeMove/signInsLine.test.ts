@@ -14,7 +14,11 @@ describe("the move's Ready list note on sign-ins", () => {
   };
   const line = (chosen: string | null, there: { providers: string[]; forges: string[] } | null) =>
     signInsLine(
-      { ...signedIn, firstMateProvider: () => chosen, signInsThere: async () => there },
+      {
+        ...signedIn,
+        firstMateModel: () => (chosen ? { provider: chosen, id: "model" } : null),
+        signInsThere: async () => there,
+      },
       "mini",
       "Mac mini",
     );

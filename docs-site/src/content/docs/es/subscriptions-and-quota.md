@@ -41,7 +41,7 @@ source:
   "#connections-from-a-file":
     "a9227c279d801e6a"
   "#on-your-other-computers":
-    "f3ad5a719e688fde"
+    "d426cc28c4ee2fd2"
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
@@ -368,6 +368,10 @@ Cuando otra computadora hace trabajo para ti, la fila de una conexión personali
 Escribes la clave propia de esa computadora, que guarda ella misma la clave; la computadora donde vive tu primer oficial no guarda ninguna copia.
 Con esa clave comprueba el primer modelo que ya comprobó la computadora de tu primer oficial y después reutiliza sus comprobaciones para los demás modelos que nombra su propia lista de modelos; cualquier otro modelo lo comprueba ella misma.
 Los cambios posteriores en la conexión la siguen hasta ahí.
+Cada conexión personalizada en otra computadora se puede vincular con una conexión tuya que tenga la misma dirección y el mismo protocolo.
+En el bloque de conexión de esa computadora, elige **Vincular con la conexión de esta computadora**, empareja cada modelo con un modelo de la otra conexión y elige **Guardar vínculo**.
+Los modelos emparejados pueden ejecutarse en cualquiera de las dos computadoras, y cada una sigue usando su propia clave.
+Elige **Desvincular** para quitar el vínculo.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 ## Uso {#usage}

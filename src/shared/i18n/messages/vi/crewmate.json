@@ -54,6 +54,8 @@
   "crewmateMoveCancelAsked": "Đang hủy việc chuyển sang {to}; tác vụ sẽ ở lại trên {from} khi {from} xác nhận hủy",
   "crewmateMoveCancelConfirmed": "{computer} đã xác nhận hủy, nên tác vụ ở lại đó",
   "crewmateMoveCancelled": "Việc chuyển sang {to} đã bị hủy; tác vụ ở lại trên {from}",
+  "crewmateMoveLinkedHere": "Trên {computer}, nó chạy bằng kết nối của máy tính này {connection} ({provider}) dưới dạng {model}, thay vì {remoteConnection} ({remoteProvider}) dưới dạng {remoteModel}; khóa riêng của {computer} trả phí.",
+  "crewmateMoveLinkedThere": "Trên {computer}, nó chạy bằng kết nối riêng của máy đó {connection} ({provider}) dưới dạng {model}, thay vì kết nối của máy tính này {homeConnection} ({homeProvider}) dưới dạng {homeModel}; khóa riêng của {computer} trả phí.",
   "crewmateMoveNoAnswer": "{computer} chưa trả lời liệu có nhận được tác vụ không ({error}). Hãy yêu cầu lại khi máy trả lời.",
   "crewmateMoveNoAnswerWaiting": "{computer} chưa trả lời liệu có nhận được tác vụ không ({error}). Việc chuyển sẽ chờ và hỏi lại.",
   "crewmateMoveNotStarted": "Việc chuyển sang {to} chưa bắt đầu: {reason} Tác vụ ở lại trên {from}.",

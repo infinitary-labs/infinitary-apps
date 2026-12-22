@@ -1,6 +1,7 @@
 import type { OwnAccounts } from "../accounts/ownAccounts";
 import { providerViewsOf } from "../accounts/providerViews";
 import type { ClaudeAuthBackend } from "../claude/claudeAuth";
+import type { CustomLinks } from "../customLinks/customLinks";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import type { FirstRunService } from "../firstRun";
@@ -42,6 +43,7 @@ export function startHomeComputerPort({
   homeDevices,
   placedCopies,
   saidPolicies,
+  customLinks,
 }: {
   own: Pick<OwnAccounts, "vault" | "served" | "antigravity" | "allowance">;
   auth: PiAuthService;
@@ -61,6 +63,8 @@ export function startHomeComputerPort({
   homeDevices: Pick<HomeDevices, "signIns" | "reachOf" | "work">;
   placedCopies: PlacedSessions["copies"];
   saidPolicies: SaidPolicies;
+  /** Links between this computer's custom connections and a work computer's own; absent, none read. */
+  customLinks?: Pick<CustomLinks, "reconcileHome" | "dropHome">;
 }) {
   const { vault, served, antigravity } = own;
   const { quota } = homeQuota;
@@ -77,7 +81,15 @@ export function startHomeComputerPort({
           quota.restamp();
         },
       },
-      upkeep: { served, settings, slots, firstmate, sessions: supervisor.sessions, emit },
+      upkeep: {
+        served,
+        settings,
+        slots,
+        firstmate,
+        sessions: supervisor.sessions,
+        emit,
+        ...(customLinks ? { customLinks } : {}),
+      },
       firstRun,
       now,
       copies: homeCopiesOf(tasks, workspace),

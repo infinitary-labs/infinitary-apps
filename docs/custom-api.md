@@ -548,6 +548,29 @@ Approving it again at a new address saves a separate connection there, as on thi
 A save there applies the home's last send again only to the connections that send names, so one approved since waits for the home's next send rather than reading as gone.
 Its row there says **From this computer** (the first mate's computer, by name on a window that controls it) and why it is paused.
 
+## Linked connections
+
+A custom connection added separately on a computer that runs work has its own random `fm-custom-…` provider id.
+On a computer that lists the `custom-link` change (`docs/contract.md`), each custom connection block in Settings → Intelligence offers **Link with this computer's connection**.
+The sheet lists this computer's own custom connections whose canonical base address (`normalizeCustomApiBase`) and protocol match that connection; a different address or protocol is never listed or saved.
+
+The sheet pairs models: each row is one of this computer's models, paired with a model of that computer's connection, preselected when the exact model id matches there.
+A differently named model pairs by hand, each model pairs with at most one model on the other connection, and an unpaired model stays unlinked.
+**Save link** stores `{deviceId, remoteProviderId, homeProviderId, models: [{homeModelId, remoteModelId}]}` in this computer's settings under `custom-links` (`SettingsStore.getCustomLinks`) and sends the inverse to that computer in `inf:sign-ins:custom-link`; **Unlink** removes both.
+One connection can be in one link only; linking a connection already in a link asks to unlink it first.
+The work computer keeps its inverse links in a file of its own under its data folder (`CustomLinkMirrorStore`, `customLinkMirrorFile`) and reports them as `customLinks` only to a home that lists the change.
+The block then shows **Linked to** this computer's connection, the model pairs and **Unlink**.
+No key, model check or saved provider id changes: each computer keeps its own key, checks and model-board placements, and the first mate's model keeps each computer's own provider id.
+
+Move resolves a link after the exact provider id misses at the destination (`ComputerMoveEligibility.destinationRefusal`): when the destination serves the paired model through an enabled, usable account whose model check counts, the move is accepted.
+The Move answer names both connections and model ids and says the destination's own key pays.
+On a move the task's `model` and any named override that model are rewritten to the destination's provider and paired model id in the same commit (`commitComputerMove`), and the paired model becomes the task's newest routing choice (`Router.recordLinkedModel`); moving back resolves the inverse link and restores this computer's provider and model ids.
+A task with no link or an unpaired model keeps the refusal it had before.
+The move's missing sign-ins line (`src/core/homeMove/signInsLine.ts`) counts a linked connection as present when that computer reports the paired connection's provider signed in.
+The link lookup reaches Move through `CrewSupervisorOptions.customLinks` and the work computer through `SignInHost`'s `customLinks` store.
+
+Removing or disconnecting either connection, or unpairing that computer, removes the link on both sides; a computer that has not reported since this one started keeps its link; a changed canonical address or protocol, which saves a new connection, leaves the old link removed (`CustomLinks.reconcileHome`, `CustomLinks.reconcileDevice`, and the helper's `inf:sign-ins:remove` and `inf:sign-ins:custom-save`).
+
 ## Lifecycle
 
 - Rename preserves identity and use choices.

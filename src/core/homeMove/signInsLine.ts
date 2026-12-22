@@ -1,3 +1,4 @@
+import { linkedModelThere } from "@shared/customLink";
 import type { HomeMoveGap, SignInsMissing } from "@shared/homeMove";
 import type { OutgoingHost } from "./outgoing";
 import { HOME_MOVE_WORDS } from "./words";
@@ -29,13 +30,27 @@ export function firstMateStops(
  * start there, only from a destination that said what it holds.
  */
 export async function signInsLine(
-  host: Pick<OutgoingHost, "providers" | "forges" | "signInsThere" | "firstMateProvider">,
+  host: Pick<OutgoingHost, "providers" | "forges" | "signInsThere" | "firstMateModel">,
   deviceId: string,
   name: string,
 ): Promise<{ gaps: HomeMoveGap[]; missing?: SignInsMissing }> {
   const there = await host.signInsThere?.(deviceId).catch(() => null);
+  const chosen = host.firstMateModel?.();
+  // A linked custom connection counts as present there, unless it pairs no
+  // model or leaves the first mate's own model unpaired.
+  const linked = new Set(
+    (there?.customLinks ?? []).flatMap((link) =>
+      there?.providers.includes(link.remoteProviderId) &&
+      link.models.length > 0 &&
+      (chosen?.provider !== link.homeProviderId || linkedModelThere(link, chosen))
+        ? [link.homeProviderId]
+        : [],
+    ),
+  );
   const lacking = {
-    providers: host.providers().filter((p) => !there?.providers.includes(p.id)),
+    providers: host
+      .providers()
+      .filter((p) => !there?.providers.includes(p.id) && !linked.has(p.id)),
     forges: host
       .forges()
       .filter((f) => !there?.forges.includes(f.host))
@@ -44,7 +59,7 @@ export async function signInsLine(
   const signIns = [...lacking.providers, ...lacking.forges].map((held) => held.name);
   if (!signIns.length) return { gaps: [] };
   const again = HOME_MOVE_WORDS.signInAgain(name, signIns);
-  const stops = firstMateStops(lacking.providers, host.firstMateProvider?.(), there?.providers);
+  const stops = firstMateStops(lacking.providers, chosen?.provider, there?.providers);
   const gap: HomeMoveGap = stops.length
     ? {
         id: "sign-ins",

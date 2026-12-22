@@ -19,6 +19,7 @@ import type {
 import type { TaskTime } from "@shared/taskTime";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { ComputerCopiesSide } from "../computers/copies";
+import type { LinkedMove } from "../customLinks/customLinks";
 import type { TaskFiles } from "../files/taskFiles";
 import type {
   DownloadArtifactInput,
@@ -544,6 +545,19 @@ export type CrewSupervisorOptions = {
   classifier?: KindClassifier;
   /** Optional account selection (broker phase 4); absent = base runtime. */
   accounts?: AccountAttachment;
+  /**
+   * Links between this computer's custom connections and a work computer's
+   * own (docs/custom-api.md, "Linked connections"). A move resolves the link
+   * for the task's model on the computer it lands on, and rewrites the
+   * task's model id to the destination's own; absent, no link is read.
+   */
+  customLinks?: {
+    linkedMove(
+      fromDevice: string | null,
+      toDevice: string | null,
+      model: { provider: string; id: string },
+    ): LinkedMove | undefined;
+  };
   /**
    * A typed cut-off a crewmate's turn observed, recorded on its account
    * (`AccountVault.noteCutOff`): the fact every reader of serveability sees.

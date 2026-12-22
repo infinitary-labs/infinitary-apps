@@ -19,6 +19,7 @@ import {
   customNetworkModeSchema,
 } from "./customApi";
 import { customHomeDefinitionSchema } from "./customApiFile";
+import { customLinkMirrorSchema } from "./customLink";
 import { COMPUTER } from "./deviceNames";
 import {
   computerReachSchema,
@@ -272,6 +273,12 @@ export const computerSignInsSchema = z.object({
    * `antigravity-moved-on-sign-ins`.
    */
   antigravityMoved: antigravityMovedSchema.optional(),
+  /**
+   * The links this computer holds to its own custom API connections, each
+   * mirrored from the home's link (the contract change `custom-link`).
+   * Absent from a computer older than `custom-link`, and when it holds none.
+   */
+  customLinks: z.array(customLinkMirrorSchema).max(32).optional(),
 });
 export type ComputerSignIns = z.infer<typeof computerSignInsSchema>;
 
@@ -482,6 +489,17 @@ export const signInOrders = {
   "inf:sign-ins:custom-definitions": {
     effect: "change",
     request: z.tuple([z.array(customHomeDefinitionSchema).max(32)]),
+    response: okSchema,
+  },
+  /**
+   * Saves the inverse of a link to one of the home's custom API connections
+   * on its own connection, or removes the one on that connection with null
+   * (docs/custom-api.md, "Linked connections"), from the contract change
+   * `custom-link`. Only provider ids and model pairs cross.
+   */
+  "inf:sign-ins:custom-link": {
+    effect: "change",
+    request: z.tuple([z.string().min(1).max(128), customLinkMirrorSchema.nullable()]),
     response: okSchema,
   },
   /**
@@ -748,6 +766,12 @@ export const deviceSignInsSchema = z.object({
    * does not, so the home's connections offer no Use on it.
    */
   customFromHome: z.boolean().optional(),
+  /**
+   * It links its own custom API connections to the home's connections and
+   * models (the contract change `custom-link`). Absent means it does not,
+   * so the link item stays dim.
+   */
+  customLink: z.boolean().optional(),
   /**
    * It takes Keep going on credits for its own accounts (the contract change
    * `computer-keep-going`). Absent means it does not, so the item stays dim.

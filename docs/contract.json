@@ -29493,6 +29493,53 @@
                         "removed",
                         "at"
                       ]
+                    },
+                    "customLinks": {
+                      "maxItems": 32,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "remoteProviderId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "homeProviderId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "models": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "homeModelId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                },
+                                "remoteModelId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                }
+                              },
+                              "required": [
+                                "homeModelId",
+                                "remoteModelId"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "remoteProviderId",
+                          "homeProviderId",
+                          "models"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -29516,6 +29563,9 @@
               "type": "boolean"
             },
             "customFromHome": {
+              "type": "boolean"
+            },
+            "customLink": {
               "type": "boolean"
             },
             "keepGoing": {
@@ -57121,6 +57171,281 @@
             ]
           }
         }
+      }
+    },
+    "inf:accounts:custom-link:view": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string"
+          },
+          "remoteProviderId": {
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "deviceId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "remoteProviderId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "homeProviderId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "models": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "homeModelId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "remoteModelId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        }
+                      },
+                      "required": [
+                        "homeModelId",
+                        "remoteModelId"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "deviceId",
+                  "remoteProviderId",
+                  "homeProviderId",
+                  "models"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "homeProviderId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "label": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "protocol": {
+                  "type": "string"
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "checked": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "checked"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "homeProviderId",
+                "label",
+                "baseUrl",
+                "protocol",
+                "models"
+              ]
+            }
+          },
+          "homeLabel": {
+            "type": "string"
+          },
+          "remoteLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceId",
+          "remoteProviderId",
+          "link",
+          "candidates"
+        ]
+      }
+    },
+    "inf:accounts:custom-link:save": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "remoteProviderId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "homeProviderId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "models": {
+                "maxItems": 64,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "homeModelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "remoteModelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "homeModelId",
+                    "remoteModelId"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "deviceId",
+              "remoteProviderId",
+              "homeProviderId",
+              "models"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "text"
+            ]
+          }
+        ]
+      }
+    },
+    "inf:accounts:custom-link:remove": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
       }
     },
     "inf:accounts:list": {
@@ -172587,6 +172912,53 @@
                   "removed",
                   "at"
                 ]
+              },
+              "customLinks": {
+                "maxItems": 32,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "remoteProviderId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "homeProviderId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "models": {
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "homeModelId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "remoteModelId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          }
+                        },
+                        "required": [
+                          "homeModelId",
+                          "remoteModelId"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "remoteProviderId",
+                    "homeProviderId",
+                    "models"
+                  ]
+                }
               }
             },
             "required": [
@@ -194476,6 +194848,53 @@
                         "removed",
                         "at"
                       ]
+                    },
+                    "customLinks": {
+                      "maxItems": 32,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "remoteProviderId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "homeProviderId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "models": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "homeModelId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                },
+                                "remoteModelId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                }
+                              },
+                              "required": [
+                                "homeModelId",
+                                "remoteModelId"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "remoteProviderId",
+                          "homeProviderId",
+                          "models"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -194499,6 +194918,9 @@
               "type": "boolean"
             },
             "customFromHome": {
+              "type": "boolean"
+            },
+            "customLink": {
               "type": "boolean"
             },
             "keepGoing": {
@@ -197256,6 +197678,53 @@
                         "removed",
                         "at"
                       ]
+                    },
+                    "customLinks": {
+                      "maxItems": 32,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "remoteProviderId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "homeProviderId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "models": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "homeModelId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                },
+                                "remoteModelId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                }
+                              },
+                              "required": [
+                                "homeModelId",
+                                "remoteModelId"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "remoteProviderId",
+                          "homeProviderId",
+                          "models"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -203271,6 +203740,53 @@
                 "removed",
                 "at"
               ]
+            },
+            "customLinks": {
+              "maxItems": 32,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "remoteProviderId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "homeProviderId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "models": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "homeModelId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "remoteModelId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        }
+                      },
+                      "required": [
+                        "homeModelId",
+                        "remoteModelId"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "remoteProviderId",
+                  "homeProviderId",
+                  "models"
+                ]
+              }
             }
           },
           "required": [
@@ -207689,6 +208205,84 @@
               ]
             }
           }
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "ok"
+          ]
+        }
+      },
+      "inf:sign-ins:custom-link": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "remoteProviderId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "homeProviderId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "models": {
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "homeModelId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "remoteModelId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          }
+                        },
+                        "required": [
+                          "homeModelId",
+                          "remoteModelId"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "remoteProviderId",
+                    "homeProviderId",
+                    "models"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
         },
         "response": {
           "type": "object",

@@ -19694,6 +19694,908 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use ${name} ${on}`;
   }
+  function accountsCustomLinkAlreadyLinked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أحد هذين الاتصالين مرتبط بالفعل باتصال آخر. ألغِ ربطه أولًا.`;
+      case "de":
+        return `Eine dieser Verbindungen ist bereits mit einer anderen Verbindung verknüpft. Löse zuerst diese Verknüpfung.`;
+      case "es":
+        return `Una de estas conexiones ya está vinculada con otra conexión. Desvincúlala primero.`;
+      case "fr":
+        return `L’une de ces connexions est déjà liée à une autre connexion. Déliez-la d’abord.`;
+      case "ja":
+        return `このうち一方の接続はすでに別の接続とリンクされています。先にリンクを解除してください。`;
+      case "ko":
+        return `이 연결 중 하나는 이미 다른 연결과 링크되어 있어요. 먼저 링크를 해제하세요.`;
+      case "pl":
+        return `Jedno z tych połączeń jest już powiązane z innym połączeniem. Najpierw usuń tamto powiązanie.`;
+      case "pt-BR":
+        return `Uma destas conexões já está vinculada a outra conexão. Desvincule-a primeiro.`;
+      case "ru":
+        return `Одно из этих подключений уже связано с другим подключением. Сначала разорвите ту связь.`;
+      case "vi":
+        return `Một trong hai kết nối này đã được liên kết với một kết nối khác. Hãy gỡ liên kết đó trước.`;
+      case "zh-Hans":
+        return `这些连接中有一个已经与另一个连接关联。请先取消那个关联。`;
+      case "zh-Hant":
+        return `這些連線中有一個已經與另一個連線關聯。請先取消那個關聯。`;
+      case "en-XA":
+        return `[Öñé öƒ ţĥéšé çöññéçţîöñš îš áļŕéáðý ļîñķéð ţö áñöţĥéŕ çöññéçţîöñ. Ûñļîñķ îţ ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮One of these connections is already linked to another connection. Unlink it first.‬`;
+    }
+    return `One of these connections is already linked to another connection. Unlink it first.`;
+  }
+  function accountsCustomLinkButton() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط باتصال هذا الحاسوب`;
+      case "de":
+        return `Mit der Verbindung dieses Computers verknüpfen`;
+      case "es":
+        return `Vincular con la conexión de esta computadora`;
+      case "fr":
+        return `Lier à la connexion de cet ordinateur`;
+      case "ja":
+        return `このコンピューターの接続とリンク`;
+      case "ko":
+        return `이 컴퓨터의 연결과 링크`;
+      case "pl":
+        return `Powiąż z połączeniem na tym komputerze`;
+      case "pt-BR":
+        return `Vincular à conexão deste computador`;
+      case "ru":
+        return `Связать с подключением на этом компьютере`;
+      case "vi":
+        return `Liên kết với kết nối của máy tính này`;
+      case "zh-Hans":
+        return `与这台电脑的连接关联`;
+      case "zh-Hant":
+        return `與這台電腦的連線關聯`;
+      case "en-XA":
+        return `[Ļîñķ ŵîţĥ ţĥîš çöɱþûţéŕ'š çöññéçţîöñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Link with this computer's connection‬`;
+    }
+    return `Link with this computer's connection`;
+  }
+  function accountsCustomLinkCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pl":
+        return `Anuluj`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отменить`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function accountsCustomLinkFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر ربط هذا الاتصال.`;
+      case "de":
+        return `Diese Verbindung konnte nicht verknüpft werden.`;
+      case "es":
+        return `No se pudo vincular esta conexión.`;
+      case "fr":
+        return `Impossible de lier cette connexion.`;
+      case "ja":
+        return `この接続をリンクできませんでした。`;
+      case "ko":
+        return `이 연결을 링크하지 못했어요.`;
+      case "pl":
+        return `Nie udało się powiązać tego połączenia.`;
+      case "pt-BR":
+        return `Não foi possível vincular esta conexão.`;
+      case "ru":
+        return `Не удалось связать это подключение.`;
+      case "vi":
+        return `Không thể liên kết kết nối này.`;
+      case "zh-Hans":
+        return `无法关联此连接。`;
+      case "zh-Hant":
+        return `無法關聯這個連線。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ļîñķ ţĥîš çöññéçţîöñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not link this connection.‬`;
+    }
+    return `Could not link this connection.`;
+  }
+  function accountsCustomLinkGoneHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الاتصال لم يعد موجودًا على هذا الحاسوب.`;
+      case "de":
+        return `Diese Verbindung ist auf diesem Computer nicht mehr vorhanden.`;
+      case "es":
+        return `Esa conexión ya no está en esta computadora.`;
+      case "fr":
+        return `Cette connexion n’est plus sur cet ordinateur.`;
+      case "ja":
+        return `その接続はこのコンピューターにありません。`;
+      case "ko":
+        return `그 연결은 더 이상 이 컴퓨터에 없어요.`;
+      case "pl":
+        return `Tego połączenia nie ma już na tym komputerze.`;
+      case "pt-BR":
+        return `Essa conexão não está mais neste computador.`;
+      case "ru":
+        return `Этого подключения больше нет на этом компьютере.`;
+      case "vi":
+        return `Kết nối đó không còn trên máy tính này.`;
+      case "zh-Hans":
+        return `那个连接已不在这台电脑上。`;
+      case "zh-Hant":
+        return `那個連線已不在這台電腦上。`;
+      case "en-XA":
+        return `[Ţĥáţ çöññéçţîöñ îš ñö ļöñĝéŕ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That connection is no longer on this computer.‬`;
+    }
+    return `That connection is no longer on this computer.`;
+  }
+  function accountsCustomLinkGoneThere(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد لدى ${computer} ذلك الاتصال.`;
+      case "de":
+        return `${computer} hat diese Verbindung nicht mehr.`;
+      case "es":
+        return `${computer} ya no tiene esa conexión.`;
+      case "fr":
+        return `${computer} n’a plus cette connexion.`;
+      case "ja":
+        return `${computer} にその接続はありません。`;
+      case "ko":
+        return `${computer}에 그 연결이 더 이상 없어요.`;
+      case "pl":
+        return `${computer} nie ma już tego połączenia.`;
+      case "pt-BR":
+        return `${computer} não tem mais essa conexão.`;
+      case "ru":
+        return `На ${computer} больше нет этого подключения.`;
+      case "vi":
+        return `${computer} không còn kết nối đó.`;
+      case "zh-Hans":
+        return `${computer} 上已没有那个连接。`;
+      case "zh-Hant":
+        return `${computer} 上已沒有那個連線。`;
+      case "en-XA":
+        return `[${computer} ñö ļöñĝéŕ ĥáš ţĥáţ çöññéçţîöñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ no longer has that connection.‬`;
+    }
+    return `${computer} no longer has that connection.`;
+  }
+  function accountsCustomLinkHomeModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج على هذا الحاسوب`;
+      case "de":
+        return `Modell auf diesem Computer`;
+      case "es":
+        return `Modelo en esta computadora`;
+      case "fr":
+        return `Modèle sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターのモデル`;
+      case "ko":
+        return `이 컴퓨터의 모델`;
+      case "pl":
+        return `Model na tym komputerze`;
+      case "pt-BR":
+        return `Modelo neste computador`;
+      case "ru":
+        return `Модель на этом компьютере`;
+      case "vi":
+        return `Mô hình trên máy tính này`;
+      case "zh-Hans":
+        return `这台电脑上的模型`;
+      case "zh-Hant":
+        return `這台電腦上的模型`;
+      case "en-XA":
+        return `[Ṁöðéļ öñ ţĥîš çöɱþûţéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Model on this computer‬`;
+    }
+    return `Model on this computer`;
+  }
+  function accountsCustomLinkHomeModelGone(input2) {
+    const home = input2.home;
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتوي ${home} على هذا الحاسوب على النموذج ${model}.`;
+      case "de":
+        return `${home} auf diesem Computer hat kein Modell ${model}.`;
+      case "es":
+        return `${home} en esta computadora no tiene el modelo ${model}.`;
+      case "fr":
+        return `${home} sur cet ordinateur n’a pas le modèle ${model}.`;
+      case "ja":
+        return `このコンピューターの ${home} にモデル ${model} はありません。`;
+      case "ko":
+        return `이 컴퓨터의 ${home}에는 ${model} 모델이 없어요.`;
+      case "pl":
+        return `${home} na tym komputerze nie ma modelu ${model}.`;
+      case "pt-BR":
+        return `${home} neste computador não tem o modelo ${model}.`;
+      case "ru":
+        return `У ${home} на этом компьютере нет модели ${model}.`;
+      case "vi":
+        return `${home} trên máy tính này không có mô hình ${model}.`;
+      case "zh-Hans":
+        return `这台电脑上的 ${home} 没有模型 ${model}。`;
+      case "zh-Hant":
+        return `這台電腦上的 ${home} 沒有模型 ${model}。`;
+      case "en-XA":
+        return `[${home} öñ ţĥîš çöɱþûţéŕ ĥáš ñö ɱöðéļ ${model}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${home}‮ on this computer has no model ‬${model}‮.‬`;
+    }
+    return `${home} on this computer has no model ${model}.`;
+  }
+  function accountsCustomLinkLinkedTo(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرتبط بـ ${home}`;
+      case "de":
+        return `Verknüpft mit ${home}`;
+      case "es":
+        return `Vinculada con ${home}`;
+      case "fr":
+        return `Liée à ${home}`;
+      case "ja":
+        return `${home} とリンク済み`;
+      case "ko":
+        return `${home}와 링크됨`;
+      case "pl":
+        return `Powiązane z ${home}`;
+      case "pt-BR":
+        return `Vinculada a ${home}`;
+      case "ru":
+        return `Связано с ${home}`;
+      case "vi":
+        return `Đã liên kết với ${home}`;
+      case "zh-Hans":
+        return `已关联到 ${home}`;
+      case "zh-Hant":
+        return `已關聯到 ${home}`;
+      case "en-XA":
+        return `[Ļîñķéð ţö ${home} ~~~~]`;
+      case "ar-XB":
+        return `‮Linked to ‬${home}`;
+    }
+    return `Linked to ${home}`;
+  }
+  function accountsCustomLinkMismatch(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنوان ذلك الاتصال أو بروتوكوله لا يطابق ${home} على هذا الحاسوب.`;
+      case "de":
+        return `Adresse oder Protokoll dieser Verbindung stimmt nicht mit ${home} auf diesem Computer überein.`;
+      case "es":
+        return `La dirección o el protocolo de esa conexión no coincide con ${home} en esta computadora.`;
+      case "fr":
+        return `L’adresse ou le protocole de cette connexion ne correspond pas à ${home} sur cet ordinateur.`;
+      case "ja":
+        return `その接続のアドレスまたはプロトコルが、このコンピューターの ${home} と一致しません。`;
+      case "ko":
+        return `그 연결의 주소나 프로토콜이 이 컴퓨터의 ${home}과 일치하지 않아요.`;
+      case "pl":
+        return `Adres lub protokół tego połączenia nie zgadza się z ${home} na tym komputerze.`;
+      case "pt-BR":
+        return `O endereço ou o protocolo dessa conexão não corresponde a ${home} neste computador.`;
+      case "ru":
+        return `Адрес или протокол этого подключения не совпадает с ${home} на этом компьютере.`;
+      case "vi":
+        return `Địa chỉ hoặc giao thức của kết nối đó không khớp với ${home} trên máy tính này.`;
+      case "zh-Hans":
+        return `那个连接的地址或协议与这台电脑上的 ${home} 不匹配。`;
+      case "zh-Hant":
+        return `那個連線的位址或協定與這台電腦上的 ${home} 不相符。`;
+      case "en-XA":
+        return `[Ţĥáţ çöññéçţîöñ'š áððŕéšš öŕ þŕöţöçöļ ðöéš ñöţ ɱáţçĥ ${home} öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That connection's address or protocol does not match ‬${home}‮ on this computer.‬`;
+    }
+    return `That connection's address or protocol does not match ${home} on this computer.`;
+  }
+  function accountsCustomLinkModelOnce() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل نموذج يُقرن بنموذج واحد فقط على الاتصال الآخر.`;
+      case "de":
+        return `Jedes Modell wird mit genau einem Modell der anderen Verbindung verknüpft.`;
+      case "es":
+        return `Cada modelo se vincula con un solo modelo de la otra conexión.`;
+      case "fr":
+        return `Chaque modèle s’associe à un seul modèle de l’autre connexion.`;
+      case "ja":
+        return `各モデルはもう一方の接続の1つのモデルとだけペアになります。`;
+      case "ko":
+        return `각 모델은 다른 연결의 모델 하나와만 짝지어져요.`;
+      case "pl":
+        return `Każdy model paruje z jednym modelem drugiego połączenia.`;
+      case "pt-BR":
+        return `Cada modelo é pareado com um modelo da outra conexão.`;
+      case "ru":
+        return `Каждая модель связывается только с одной моделью другого подключения.`;
+      case "vi":
+        return `Mỗi mô hình chỉ ghép cặp với một mô hình của kết nối kia.`;
+      case "zh-Hans":
+        return `每个模型只能与另一个连接上的一个模型配对。`;
+      case "zh-Hant":
+        return `每個模型只能與另一個連線上的模型配對一次。`;
+      case "en-XA":
+        return `[Éáçĥ ɱöðéļ þáîŕš ŵîţĥ öñé ɱöðéļ öñ ţĥé öţĥéŕ çöññéçţîöñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each model pairs with one model on the other connection.‬`;
+    }
+    return `Each model pairs with one model on the other connection.`;
+  }
+  function accountsCustomLinkNoModels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُربط نماذج بعد.`;
+      case "de":
+        return `Noch keine Modelle verknüpft.`;
+      case "es":
+        return `Aún no hay modelos vinculados.`;
+      case "fr":
+        return `Aucun modèle n’est encore lié.`;
+      case "ja":
+        return `リンクされたモデルはまだありません。`;
+      case "ko":
+        return `아직 링크된 모델이 없어요.`;
+      case "pl":
+        return `Żadne modele nie są jeszcze powiązane.`;
+      case "pt-BR":
+        return `Nenhum modelo vinculado ainda.`;
+      case "ru":
+        return `Пока нет связанных моделей.`;
+      case "vi":
+        return `Chưa có mô hình nào được liên kết.`;
+      case "zh-Hans":
+        return `还没有关联的模型。`;
+      case "zh-Hant":
+        return `尚未關聯任何模型。`;
+      case "en-XA":
+        return `[Ñö ɱöðéļš áŕé ļîñķéð ýéţ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No models are linked yet.‬`;
+    }
+    return `No models are linked yet.`;
+  }
+  function accountsCustomLinkNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد اتصال على هذا الحاسوب بالعنوان والبروتوكول نفسيهما.`;
+      case "de":
+        return `Keine Verbindung auf diesem Computer hat dieselbe Adresse und dasselbe Protokoll.`;
+      case "es":
+        return `Ninguna conexión en esta computadora tiene la misma dirección y el mismo protocolo.`;
+      case "fr":
+        return `Aucune connexion sur cet ordinateur n’a la même adresse ni le même protocole.`;
+      case "ja":
+        return `このコンピューターに、同じアドレスとプロトコルの接続はありません。`;
+      case "ko":
+        return `이 컴퓨터에 같은 주소와 프로토콜을 쓰는 연결이 없어요.`;
+      case "pl":
+        return `Żadne połączenie na tym komputerze nie ma tego samego adresu i protokołu.`;
+      case "pt-BR":
+        return `Nenhuma conexão neste computador tem o mesmo endereço e protocolo.`;
+      case "ru":
+        return `На этом компьютере нет подключения с тем же адресом и протоколом.`;
+      case "vi":
+        return `Không có kết nối nào trên máy tính này cùng địa chỉ và giao thức.`;
+      case "zh-Hans":
+        return `这台电脑上没有地址和协议相同的连接。`;
+      case "zh-Hant":
+        return `這台電腦上沒有位址和協定相同的連線。`;
+      case "en-XA":
+        return `[Ñö çöññéçţîöñ öñ ţĥîš çöɱþûţéŕ ĥáš ţĥé šáɱé áððŕéšš áñð þŕöţöçöļ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No connection on this computer has the same address and protocol.‬`;
+    }
+    return `No connection on this computer has the same address and protocol.`;
+  }
+  function accountsCustomLinkOutOfReach(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى ${computer}، لذلك لم يُربط شيء.`;
+      case "de":
+        return `${computer} ist nicht erreichbar, deshalb wurde nichts verknüpft.`;
+      case "es":
+        return `${computer} no está accesible, así que no se vinculó nada.`;
+      case "fr":
+        return `${computer} est injoignable, donc rien n’a été lié.`;
+      case "ja":
+        return `${computer} に到達できないため、何もリンクされませんでした。`;
+      case "ko":
+        return `${computer}에 닿을 수 없어 아무것도 링크하지 않았어요.`;
+      case "pl":
+        return `${computer} jest nieosiągalny, więc nic nie powiązano.`;
+      case "pt-BR":
+        return `${computer} está fora de alcance, então nada foi vinculado.`;
+      case "ru":
+        return `${computer} недоступен, поэтому ничего не связано.`;
+      case "vi":
+        return `Không thể liên lạc với ${computer}, nên chưa liên kết gì.`;
+      case "zh-Hans":
+        return `无法联系到 ${computer}，因此没有关联任何内容。`;
+      case "zh-Hant":
+        return `無法連線到 ${computer}，因此沒有關聯任何內容。`;
+      case "en-XA":
+        return `[${computer} îš öûţ öƒ ŕéáçĥ, šö ñöţĥîñĝ ŵáš ļîñķéð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ is out of reach, so nothing was linked.‬`;
+    }
+    return `${computer} is out of reach, so nothing was linked.`;
+  }
+  function accountsCustomLinkPairedModels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النماذج المرتبطة`;
+      case "de":
+        return `Verknüpfte Modelle`;
+      case "es":
+        return `Modelos vinculados`;
+      case "fr":
+        return `Modèles liés`;
+      case "ja":
+        return `リンクされたモデル`;
+      case "ko":
+        return `링크된 모델`;
+      case "pl":
+        return `Powiązane modele`;
+      case "pt-BR":
+        return `Modelos vinculados`;
+      case "ru":
+        return `Связанные модели`;
+      case "vi":
+        return `Mô hình đã liên kết`;
+      case "zh-Hans":
+        return `已关联的模型`;
+      case "zh-Hant":
+        return `已關聯的模型`;
+      case "en-XA":
+        return `[Ļîñķéð ɱöðéļš ~~~~~]`;
+      case "ar-XB":
+        return `‮Linked models‬`;
+    }
+    return `Linked models`;
+  }
+  function accountsCustomLinkPick() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاتصال على هذا الحاسوب`;
+      case "de":
+        return `Verbindung auf diesem Computer`;
+      case "es":
+        return `Conexión en esta computadora`;
+      case "fr":
+        return `Connexion sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターの接続`;
+      case "ko":
+        return `이 컴퓨터의 연결`;
+      case "pl":
+        return `Połączenie na tym komputerze`;
+      case "pt-BR":
+        return `Conexão neste computador`;
+      case "ru":
+        return `Подключение на этом компьютере`;
+      case "vi":
+        return `Kết nối trên máy tính này`;
+      case "zh-Hans":
+        return `这台电脑上的连接`;
+      case "zh-Hant":
+        return `這台電腦上的連線`;
+      case "en-XA":
+        return `[Çöññéçţîöñ öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connection on this computer‬`;
+    }
+    return `Connection on this computer`;
+  }
+  function accountsCustomLinkReadFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر قراءة ربط هذا الاتصال. يُرجى المحاولة مرة أخرى.`;
+      case "de":
+        return `Die Verknüpfung dieser Verbindung konnte nicht gelesen werden. Versuch es bitte noch einmal.`;
+      case "es":
+        return `No se pudo leer el vínculo de esta conexión. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible de lire le lien de cette connexion. Réessayez.`;
+      case "ja":
+        return `この接続のリンクを読み込めませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 연결의 링크를 읽지 못했어요. 다시 시도하세요.`;
+      case "pl":
+        return `Nie udało się odczytać powiązania tego połączenia. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `Não foi possível ler o vínculo desta conexão. Tente novamente.`;
+      case "ru":
+        return `Не удалось прочитать связь этого подключения. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không thể đọc liên kết của kết nối này. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法读取此连接的关联。请重试。`;
+      case "zh-Hant":
+        return `無法讀取這個連線的關聯。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáð ţĥîš çöññéçţîöñ'š ļîñķ. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not read this connection's link. Please try again.‬`;
+    }
+    return `Could not read this connection's link. Please try again.`;
+  }
+  function accountsCustomLinkRemoteModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج على ذلك الحاسوب`;
+      case "de":
+        return `Modell auf jenem Computer`;
+      case "es":
+        return `Modelo en esa computadora`;
+      case "fr":
+        return `Modèle sur cet ordinateur-là`;
+      case "ja":
+        return `そのコンピューターのモデル`;
+      case "ko":
+        return `그 컴퓨터의 모델`;
+      case "pl":
+        return `Model na tamtym komputerze`;
+      case "pt-BR":
+        return `Modelo naquele computador`;
+      case "ru":
+        return `Модель на том компьютере`;
+      case "vi":
+        return `Mô hình trên máy tính kia`;
+      case "zh-Hans":
+        return `那台电脑上的模型`;
+      case "zh-Hant":
+        return `那台電腦上的模型`;
+      case "en-XA":
+        return `[Ṁöðéļ öñ ţĥáţ çöɱþûţéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Model on that computer‬`;
+    }
+    return `Model on that computer`;
+  }
+  function accountsCustomLinkRemoteModelGone(input2) {
+    const computer = input2.computer;
+    const connection = input2.connection;
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتصال ${connection} على ${computer} لا يحتوي على النموذج ${model}.`;
+      case "de":
+        return `Die Verbindung ${connection} von ${computer} hat kein Modell ${model}.`;
+      case "es":
+        return `La conexión ${connection} de ${computer} no tiene el modelo ${model}.`;
+      case "fr":
+        return `La connexion ${connection} de ${computer} n’a pas le modèle ${model}.`;
+      case "ja":
+        return `${computer} の ${connection} にモデル ${model} はありません。`;
+      case "ko":
+        return `${computer}의 ${connection}에는 ${model} 모델이 없어요.`;
+      case "pl":
+        return `Połączenie ${connection} na ${computer} nie ma modelu ${model}.`;
+      case "pt-BR":
+        return `A conexão ${connection} de ${computer} não tem o modelo ${model}.`;
+      case "ru":
+        return `У подключения ${connection} на ${computer} нет модели ${model}.`;
+      case "vi":
+        return `Kết nối ${connection} của ${computer} không có mô hình ${model}.`;
+      case "zh-Hans":
+        return `${computer} 的 ${connection} 没有模型 ${model}。`;
+      case "zh-Hant":
+        return `${computer} 的 ${connection} 沒有模型 ${model}。`;
+      case "en-XA":
+        return `[${computer}'š ${connection} ĥáš ñö ɱöðéļ ${model}. ~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮'s ‬${connection}‮ has no model ‬${model}‮.‬`;
+    }
+    return `${computer}'s ${connection} has no model ${model}.`;
+  }
+  function accountsCustomLinkSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ الربط`;
+      case "de":
+        return `Verknüpfung speichern`;
+      case "es":
+        return `Guardar vínculo`;
+      case "fr":
+        return `Enregistrer le lien`;
+      case "ja":
+        return `リンクを保存`;
+      case "ko":
+        return `링크 저장`;
+      case "pl":
+        return `Zapisz powiązanie`;
+      case "pt-BR":
+        return `Salvar vínculo`;
+      case "ru":
+        return `Сохранить связь`;
+      case "vi":
+        return `Lưu liên kết`;
+      case "zh-Hans":
+        return `保存关联`;
+      case "zh-Hant":
+        return `儲存關聯`;
+      case "en-XA":
+        return `[Šáṽé ļîñķ ~~~]`;
+      case "ar-XB":
+        return `‮Save link‬`;
+    }
+    return `Save link`;
+  }
+  function accountsCustomLinkSaveFailedPrefix() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر ربط هذا الاتصال: `;
+      case "de":
+        return `Diese Verbindung konnte nicht verknüpft werden: `;
+      case "es":
+        return `No se pudo vincular esta conexión: `;
+      case "fr":
+        return `Impossible de lier cette connexion : `;
+      case "ja":
+        return `この接続をリンクできませんでした: `;
+      case "ko":
+        return `이 연결을 링크하지 못했어요: `;
+      case "pl":
+        return `Nie udało się powiązać tego połączenia: `;
+      case "pt-BR":
+        return `Não foi possível vincular esta conexão: `;
+      case "ru":
+        return `Не удалось связать это подключение: `;
+      case "vi":
+        return `Không thể liên kết kết nối này: `;
+      case "zh-Hans":
+        return `无法关联此连接：`;
+      case "zh-Hant":
+        return `無法關聯這個連線：`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ļîñķ ţĥîš çöññéçţîöñ:  ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not link this connection: ‬`;
+    }
+    return `Could not link this connection: `;
+  }
+  function accountsCustomLinkTitle(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط ${name} باتصال هذا الحاسوب`;
+      case "de":
+        return `${name} mit der Verbindung dieses Computers verknüpfen`;
+      case "es":
+        return `Vincular ${name} con la conexión de esta computadora`;
+      case "fr":
+        return `Lier ${name} à la connexion de cet ordinateur`;
+      case "ja":
+        return `${name} をこのコンピューターの接続とリンク`;
+      case "ko":
+        return `${name}을(를) 이 컴퓨터의 연결과 링크`;
+      case "pl":
+        return `Powiąż ${name} z połączeniem na tym komputerze`;
+      case "pt-BR":
+        return `Vincular ${name} à conexão deste computador`;
+      case "ru":
+        return `Связать ${name} с подключением на этом компьютере`;
+      case "vi":
+        return `Liên kết ${name} với kết nối của máy tính này`;
+      case "zh-Hans":
+        return `将 ${name} 与这台电脑的连接关联`;
+      case "zh-Hant":
+        return `將 ${name} 與這台電腦的連線關聯`;
+      case "en-XA":
+        return `[Ļîñķ ${name} ŵîţĥ ţĥîš çöɱþûţéŕ'š çöññéçţîöñ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Link ‬${name}‮ with this computer's connection‬`;
+    }
+    return `Link ${name} with this computer's connection`;
+  }
+  function accountsCustomLinkUnlink() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء الربط`;
+      case "de":
+        return `Verknüpfung lösen`;
+      case "es":
+        return `Desvincular`;
+      case "fr":
+        return `Délier`;
+      case "ja":
+        return `リンクを解除`;
+      case "ko":
+        return `링크 해제`;
+      case "pl":
+        return `Usuń powiązanie`;
+      case "pt-BR":
+        return `Desvincular`;
+      case "ru":
+        return `Разорвать связь`;
+      case "vi":
+        return `Gỡ liên kết`;
+      case "zh-Hans":
+        return `取消关联`;
+      case "zh-Hant":
+        return `取消關聯`;
+      case "en-XA":
+        return `[Ûñļîñķ ~~]`;
+      case "ar-XB":
+        return `‮Unlink‬`;
+    }
+    return `Unlink`;
+  }
+  function accountsCustomLinkUnlinkFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر إلغاء ربط هذا الاتصال.`;
+      case "de":
+        return `Die Verknüpfung dieser Verbindung konnte nicht gelöst werden.`;
+      case "es":
+        return `No se pudo desvincular esta conexión.`;
+      case "fr":
+        return `Impossible de délier cette connexion.`;
+      case "ja":
+        return `この接続のリンクを解除できませんでした。`;
+      case "ko":
+        return `이 연결의 링크를 해제하지 못했어요.`;
+      case "pl":
+        return `Nie udało się usunąć powiązania tego połączenia.`;
+      case "pt-BR":
+        return `Não foi possível desvincular esta conexão.`;
+      case "ru":
+        return `Не удалось разорвать связь этого подключения.`;
+      case "vi":
+        return `Không thể gỡ liên kết của kết nối này.`;
+      case "zh-Hans":
+        return `无法取消关联此连接。`;
+      case "zh-Hant":
+        return `無法取消關聯這個連線。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ûñļîñķ ţĥîš çöññéçţîöñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not unlink this connection.‬`;
+    }
+    return `Could not unlink this connection.`;
+  }
+  function accountsCustomLinkUnlinkFailedPrefix() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر إلغاء ربط هذا الاتصال: `;
+      case "de":
+        return `Die Verknüpfung dieser Verbindung konnte nicht gelöst werden: `;
+      case "es":
+        return `No se pudo desvincular esta conexión: `;
+      case "fr":
+        return `Impossible de délier cette connexion : `;
+      case "ja":
+        return `この接続のリンクを解除できませんでした: `;
+      case "ko":
+        return `이 연결의 링크를 해제하지 못했어요: `;
+      case "pl":
+        return `Nie udało się usunąć powiązania tego połączenia: `;
+      case "pt-BR":
+        return `Não foi possível desvincular esta conexão: `;
+      case "ru":
+        return `Не удалось разорвать связь этого подключения: `;
+      case "vi":
+        return `Không thể gỡ liên kết của kết nối này: `;
+      case "zh-Hans":
+        return `无法取消关联此连接：`;
+      case "zh-Hant":
+        return `無法取消關聯這個連線：`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ûñļîñķ ţĥîš çöññéçţîöñ:  ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not unlink this connection: ‬`;
+    }
+    return `Could not unlink this connection: `;
+  }
+  function accountsCustomLinkUnpaired() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير مرتبط`;
+      case "de":
+        return `Nicht verknüpft`;
+      case "es":
+        return `Sin vincular`;
+      case "fr":
+        return `Non lié`;
+      case "ja":
+        return `リンクなし`;
+      case "ko":
+        return `링크 안 됨`;
+      case "pl":
+        return `Brak powiązania`;
+      case "pt-BR":
+        return `Sem vínculo`;
+      case "ru":
+        return `Нет связи`;
+      case "vi":
+        return `Chưa liên kết`;
+      case "zh-Hans":
+        return `未关联`;
+      case "zh-Hant":
+        return `未關聯`;
+      case "en-XA":
+        return `[Ñöţ ļîñķéð ~~~~]`;
+      case "ar-XB":
+        return `‮Not linked‬`;
+    }
+    return `Not linked`;
+  }
+  function accountsCustomLinkUpdateThere(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على ${computer} لربط الاتصالات المخصصة.`;
+      case "de":
+        return `Aktualisiere Infinitary auf ${computer}, um benutzerdefinierte Verbindungen zu verknüpfen.`;
+      case "es":
+        return `Actualiza Infinitary en ${computer} para vincular conexiones personalizadas.`;
+      case "fr":
+        return `Mettez Infinitary à jour sur ${computer} pour lier des connexions personnalisées.`;
+      case "ja":
+        return `カスタム接続をリンクするには、${computer} の Infinitary を更新してください。`;
+      case "ko":
+        return `사용자 지정 연결을 링크하려면 ${computer}에서 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Zaktualizuj Infinitary na ${computer}, aby powiązać niestandardowe połączenia.`;
+      case "pt-BR":
+        return `Atualize o Infinitary em ${computer} para vincular conexões personalizadas.`;
+      case "ru":
+        return `Обновите Infinitary на ${computer}, чтобы связывать пользовательские подключения.`;
+      case "vi":
+        return `Hãy cập nhật Infinitary trên ${computer} để liên kết các kết nối tùy chỉnh.`;
+      case "zh-Hans":
+        return `请在 ${computer} 上更新 Infinitary 以关联自定义连接。`;
+      case "zh-Hant":
+        return `請在 ${computer} 上更新 Infinitary 以關聯自訂連線。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ${computer} ţö ļîñķ çûšţöɱ çöññéçţîöñš. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on ‬${computer}‮ to link custom connections.‬`;
+    }
+    return `Update Infinitary on ${computer} to link custom connections.`;
+  }
   function accountsPanelPlace(input2) {
     const number2 = input2.number;
     switch (currentLanguage()) {
@@ -61839,6 +62741,86 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Its move to ‬${to}‮ was cancelled; it stays on ‬${from}`;
     }
     return `Its move to ${to} was cancelled; it stays on ${from}`;
+  }
+  function crewmateMoveLinkedHere(input2) {
+    const computer = input2.computer;
+    const connection = input2.connection;
+    const model = input2.model;
+    const provider = input2.provider;
+    const remoteConnection = input2.remoteConnection;
+    const remoteModel = input2.remoteModel;
+    const remoteProvider = input2.remoteProvider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على ${computer} يعمل عبر اتصال هذا الحاسوب ${connection} (${provider}) باسم ${model}، بدلًا من ${remoteConnection} (${remoteProvider}) باسم ${remoteModel}؛ يدفع مفتاح ${computer} الخاص.`;
+      case "de":
+        return `Auf ${computer} läuft sie über die Verbindung dieses Computers ${connection} (${provider}) als ${model} statt über ${remoteConnection} (${remoteProvider}) als ${remoteModel}; der eigene Schlüssel von ${computer} bezahlt.`;
+      case "es":
+        return `En ${computer} se ejecuta con la conexión de esta computadora ${connection} (${provider}) como ${model}, en lugar de ${remoteConnection} (${remoteProvider}) como ${remoteModel}; paga la clave propia de ${computer}.`;
+      case "fr":
+        return `Sur ${computer}, elle s’exécute avec la connexion de cet ordinateur ${connection} (${provider}) comme ${model}, au lieu de ${remoteConnection} (${remoteProvider}) comme ${remoteModel} ; la clé propre à ${computer} paie.`;
+      case "ja":
+        return `${computer} では、このコンピューターの ${connection} (${provider}) の ${model} として実行され、${remoteConnection} (${remoteProvider}) の ${remoteModel} の代わりになります。${computer} 自身のキーで支払われます。`;
+      case "ko":
+        return `${computer}에서는 이 컴퓨터의 ${connection} (${provider})을 ${model}(으)로 실행하며, ${remoteConnection} (${remoteProvider})의 ${remoteModel} 대신 사용해요. ${computer}의 자체 키로 결제돼요.`;
+      case "pl":
+        return `Na ${computer} działa ono przez połączenie tego komputera ${connection} (${provider}) jako ${model}, zamiast ${remoteConnection} (${remoteProvider}) jako ${remoteModel}; płaci własny klucz komputera ${computer}.`;
+      case "pt-BR":
+        return `Em ${computer}, ela roda com a conexão deste computador ${connection} (${provider}) como ${model}, em vez de ${remoteConnection} (${remoteProvider}) como ${remoteModel}; a chave própria de ${computer} paga.`;
+      case "ru":
+        return `На ${computer} она работает через подключение этого компьютера ${connection} (${provider}) как ${model}, вместо ${remoteConnection} (${remoteProvider}) как ${remoteModel}; платит собственный ключ ${computer}.`;
+      case "vi":
+        return `Trên ${computer}, nó chạy bằng kết nối của máy tính này ${connection} (${provider}) dưới dạng ${model}, thay vì ${remoteConnection} (${remoteProvider}) dưới dạng ${remoteModel}; khóa riêng của ${computer} trả phí.`;
+      case "zh-Hans":
+        return `在 ${computer} 上，它使用这台电脑的 ${connection} (${provider}) 以 ${model} 运行，而不是 ${remoteConnection} (${remoteProvider}) 的 ${remoteModel}；由 ${computer} 自己的密钥付费。`;
+      case "zh-Hant":
+        return `在 ${computer} 上，它使用這台電腦的 ${connection} (${provider}) 以 ${model} 執行，而不是 ${remoteConnection} (${remoteProvider}) 的 ${remoteModel}；由 ${computer} 自己的金鑰付費。`;
+      case "en-XA":
+        return `[Öñ ${computer} îţ ŕûñš öñ ţĥîš çöɱþûţéŕ'š ${connection} (${provider}) áš ${model}, îñšţéáð öƒ ${remoteConnection} (${remoteProvider}) áš ${remoteModel}; ${computer}'š öŵñ ķéý þáýš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On ‬${computer}‮ it runs on this computer's ‬${connection}‮ (‬${provider}‮) as ‬${model}‮, instead of ‬${remoteConnection}‮ (‬${remoteProvider}‮) as ‬${remoteModel}‮; ‬${computer}‮'s own key pays.‬`;
+    }
+    return `On ${computer} it runs on this computer's ${connection} (${provider}) as ${model}, instead of ${remoteConnection} (${remoteProvider}) as ${remoteModel}; ${computer}'s own key pays.`;
+  }
+  function crewmateMoveLinkedThere(input2) {
+    const computer = input2.computer;
+    const connection = input2.connection;
+    const homeConnection = input2.homeConnection;
+    const homeModel = input2.homeModel;
+    const homeProvider = input2.homeProvider;
+    const model = input2.model;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على ${computer} يعمل عبر اتصاله الخاص ${connection} (${provider}) باسم ${model}، بدلًا من اتصال هذا الحاسوب ${homeConnection} (${homeProvider}) باسم ${homeModel}؛ يدفع مفتاح ${computer} الخاص.`;
+      case "de":
+        return `Auf ${computer} läuft sie über die eigene Verbindung ${connection} (${provider}) als ${model} statt über die Verbindung dieses Computers ${homeConnection} (${homeProvider}) als ${homeModel}; der eigene Schlüssel von ${computer} bezahlt.`;
+      case "es":
+        return `En ${computer} se ejecuta con su propia conexión ${connection} (${provider}) como ${model}, en lugar de la de esta computadora ${homeConnection} (${homeProvider}) como ${homeModel}; paga la clave propia de ${computer}.`;
+      case "fr":
+        return `Sur ${computer}, elle s’exécute avec sa propre connexion ${connection} (${provider}) comme ${model}, au lieu de celle de cet ordinateur ${homeConnection} (${homeProvider}) comme ${homeModel} ; la clé propre à ${computer} paie.`;
+      case "ja":
+        return `${computer} では、そのコンピューター自身の ${connection} (${provider}) の ${model} として実行され、このコンピューターの ${homeConnection} (${homeProvider}) の ${homeModel} の代わりになります。${computer} 自身のキーで支払われます。`;
+      case "ko":
+        return `${computer}에서는 자체 ${connection} (${provider})을 ${model}(으)로 실행하며, 이 컴퓨터의 ${homeConnection} (${homeProvider})의 ${homeModel} 대신 사용해요. ${computer}의 자체 키로 결제돼요.`;
+      case "pl":
+        return `Na ${computer} działa ono przez własne połączenie ${connection} (${provider}) jako ${model}, zamiast połączenia tego komputera ${homeConnection} (${homeProvider}) jako ${homeModel}; płaci własny klucz komputera ${computer}.`;
+      case "pt-BR":
+        return `Em ${computer}, ela roda com a própria conexão ${connection} (${provider}) como ${model}, em vez da conexão deste computador ${homeConnection} (${homeProvider}) como ${homeModel}; a chave própria de ${computer} paga.`;
+      case "ru":
+        return `На ${computer} она работает через собственное подключение ${connection} (${provider}) как ${model}, вместо подключения этого компьютера ${homeConnection} (${homeProvider}) как ${homeModel}; платит собственный ключ ${computer}.`;
+      case "vi":
+        return `Trên ${computer}, nó chạy bằng kết nối riêng của máy đó ${connection} (${provider}) dưới dạng ${model}, thay vì kết nối của máy tính này ${homeConnection} (${homeProvider}) dưới dạng ${homeModel}; khóa riêng của ${computer} trả phí.`;
+      case "zh-Hans":
+        return `在 ${computer} 上，它使用该电脑自己的 ${connection} (${provider}) 以 ${model} 运行，而不是这台电脑的 ${homeConnection} (${homeProvider}) 的 ${homeModel}；由 ${computer} 自己的密钥付费。`;
+      case "zh-Hant":
+        return `在 ${computer} 上，它使用該電腦自己的 ${connection} (${provider}) 以 ${model} 執行，而不是這台電腦的 ${homeConnection} (${homeProvider}) 的 ${homeModel}；由 ${computer} 自己的金鑰付費。`;
+      case "en-XA":
+        return `[Öñ ${computer} îţ ŕûñš öñ îţš öŵñ ${connection} (${provider}) áš ${model}, îñšţéáð öƒ ţĥîš çöɱþûţéŕ'š ${homeConnection} (${homeProvider}) áš ${homeModel}; ${computer}'š öŵñ ķéý þáýš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On ‬${computer}‮ it runs on its own ‬${connection}‮ (‬${provider}‮) as ‬${model}‮, instead of this computer's ‬${homeConnection}‮ (‬${homeProvider}‮) as ‬${homeModel}‮; ‬${computer}‮'s own key pays.‬`;
+    }
+    return `On ${computer} it runs on its own ${connection} (${provider}) as ${model}, instead of this computer's ${homeConnection} (${homeProvider}) as ${homeModel}; ${computer}'s own key pays.`;
   }
   function crewmateMoveNoAnswer(input2) {
     const computer = input2.computer;
@@ -264515,6 +265497,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiUseProfileSizes,
     accountsCustomApiUseProfileSizesFor,
     accountsCustomApiUseTitle,
+    accountsCustomLinkAlreadyLinked,
+    accountsCustomLinkButton,
+    accountsCustomLinkCancel,
+    accountsCustomLinkFailed,
+    accountsCustomLinkGoneHere,
+    accountsCustomLinkGoneThere,
+    accountsCustomLinkHomeModel,
+    accountsCustomLinkHomeModelGone,
+    accountsCustomLinkLinkedTo,
+    accountsCustomLinkMismatch,
+    accountsCustomLinkModelOnce,
+    accountsCustomLinkNoModels,
+    accountsCustomLinkNone,
+    accountsCustomLinkOutOfReach,
+    accountsCustomLinkPairedModels,
+    accountsCustomLinkPick,
+    accountsCustomLinkReadFailed,
+    accountsCustomLinkRemoteModel,
+    accountsCustomLinkRemoteModelGone,
+    accountsCustomLinkSave,
+    accountsCustomLinkSaveFailedPrefix,
+    accountsCustomLinkTitle,
+    accountsCustomLinkUnlink,
+    accountsCustomLinkUnlinkFailed,
+    accountsCustomLinkUnlinkFailedPrefix,
+    accountsCustomLinkUnpaired,
+    accountsCustomLinkUpdateThere,
     accountsPanelPlace,
     accountsQuotaOpenCodeGoNoPlan,
     accountsSavedResetBusy,
@@ -265638,6 +266647,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateMoveCancelAsked,
     crewmateMoveCancelConfirmed,
     crewmateMoveCancelled,
+    crewmateMoveLinkedHere,
+    crewmateMoveLinkedThere,
     crewmateMoveNoAnswer,
     crewmateMoveNoAnswerWaiting,
     crewmateMoveNotStarted,
@@ -271659,6 +272670,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiUseProfileSizes": [],
     "accountsCustomApiUseProfileSizesFor": ["name"],
     "accountsCustomApiUseTitle": ["name", "on"],
+    "accountsCustomLinkAlreadyLinked": [],
+    "accountsCustomLinkButton": [],
+    "accountsCustomLinkCancel": [],
+    "accountsCustomLinkFailed": [],
+    "accountsCustomLinkGoneHere": [],
+    "accountsCustomLinkGoneThere": ["computer"],
+    "accountsCustomLinkHomeModel": [],
+    "accountsCustomLinkHomeModelGone": ["home", "model"],
+    "accountsCustomLinkLinkedTo": ["home"],
+    "accountsCustomLinkMismatch": ["home"],
+    "accountsCustomLinkModelOnce": [],
+    "accountsCustomLinkNoModels": [],
+    "accountsCustomLinkNone": [],
+    "accountsCustomLinkOutOfReach": ["computer"],
+    "accountsCustomLinkPairedModels": [],
+    "accountsCustomLinkPick": [],
+    "accountsCustomLinkReadFailed": [],
+    "accountsCustomLinkRemoteModel": [],
+    "accountsCustomLinkRemoteModelGone": ["computer", "connection", "model"],
+    "accountsCustomLinkSave": [],
+    "accountsCustomLinkSaveFailedPrefix": [],
+    "accountsCustomLinkTitle": ["name"],
+    "accountsCustomLinkUnlink": [],
+    "accountsCustomLinkUnlinkFailed": [],
+    "accountsCustomLinkUnlinkFailedPrefix": [],
+    "accountsCustomLinkUnpaired": [],
+    "accountsCustomLinkUpdateThere": ["computer"],
     "accountsPanelPlace": ["number"],
     "accountsQuotaOpenCodeGoNoPlan": [],
     "accountsSavedResetBusy": ["account"],
@@ -272782,6 +273820,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateMoveCancelAsked": ["from", "to"],
     "crewmateMoveCancelConfirmed": ["computer"],
     "crewmateMoveCancelled": ["from", "to"],
+    "crewmateMoveLinkedHere": ["computer", "connection", "model", "provider", "remoteConnection", "remoteModel", "remoteProvider"],
+    "crewmateMoveLinkedThere": ["computer", "connection", "homeConnection", "homeModel", "homeProvider", "model", "provider"],
     "crewmateMoveNoAnswer": ["computer", "error"],
     "crewmateMoveNoAnswerWaiting": ["computer", "error"],
     "crewmateMoveNotStarted": ["from", "reason", "to"],
@@ -291825,6 +292865,44 @@ ${FRAME_KEYBOARD_SCRIPT}
     name: string().min(1).max(256),
     definition: customHomeConnectionSchema
   });
+  const customLinkPairSchema = object({
+    homeModelId: string().min(1).max(256),
+    remoteModelId: string().min(1).max(256)
+  });
+  const customLinkSchema = object({
+    /** The computer that runs work whose connection this links. */
+    deviceId: string().min(1).max(64),
+    /** Its connection's provider id (`fm-custom-…`). */
+    remoteProviderId: string().min(1).max(128),
+    /** This computer's connection's provider id. */
+    homeProviderId: string().min(1).max(128),
+    models: array(customLinkPairSchema).max(64)
+  });
+  const customLinkMirrorSchema = object({
+    remoteProviderId: string().min(1).max(128),
+    homeProviderId: string().min(1).max(128),
+    models: array(customLinkPairSchema).max(64)
+  });
+  const customLinkCandidateSchema = object({
+    homeProviderId: string().min(1).max(128),
+    label: string(),
+    baseUrl: string(),
+    protocol: string(),
+    models: array(object({ id: string(), checked: boolean() }))
+  });
+  object({
+    deviceId: string(),
+    remoteProviderId: string(),
+    link: customLinkSchema.nullable(),
+    candidates: array(customLinkCandidateSchema),
+    /** The linked connections' names where they are saved, when a link covers this one. */
+    homeLabel: string().optional(),
+    remoteLabel: string().optional()
+  });
+  union([
+    object({ ok: literal(true) }),
+    object({ ok: literal(false), text: string() })
+  ]);
   const forgeSignInStateSchema = _enum(["ok", "needs_reauth", "unavailable", "unknown"]);
   const forgeServerViewSchema = object({
     kind: string().min(1).max(32),
@@ -292112,7 +293190,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * Absent when nothing moved, and from a computer or to a home older than
      * `antigravity-moved-on-sign-ins`.
      */
-    antigravityMoved: antigravityMovedSchema.optional()
+    antigravityMoved: antigravityMovedSchema.optional(),
+    /**
+     * The links this computer holds to its own custom API connections, each
+     * mirrored from the home's link (the contract change `custom-link`).
+     * Absent from a computer older than `custom-link`, and when it holds none.
+     */
+    customLinks: array(customLinkMirrorSchema).max(32).optional()
   });
   const signInStepSchema = discriminatedUnion("kind", [
     /** It waits for the captain: a choice, a code to paste back, or a key. */
@@ -292278,6 +293362,15 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     "inf:sign-ins:custom-definitions": {
       request: tuple([array(customHomeDefinitionSchema).max(32)])
+    },
+    /**
+     * Saves the inverse of a link to one of the home's custom API connections
+     * on its own connection, or removes the one on that connection with null
+     * (docs/custom-api.md, "Linked connections"), from the contract change
+     * `custom-link`. Only provider ids and model pairs cross.
+     */
+    "inf:sign-ins:custom-link": {
+      request: tuple([string().min(1).max(128), customLinkMirrorSchema.nullable()])
     },
     /**
      * Turns one of that computer's own accounts' Keep going on credits switch
@@ -292478,6 +293571,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      * does not, so the home's connections offer no Use on it.
      */
     customFromHome: boolean().optional(),
+    /**
+     * It links its own custom API connections to the home's connections and
+     * models (the contract change `custom-link`). Absent means it does not,
+     * so the link item stays dim.
+     */
+    customLink: boolean().optional(),
     /**
      * It takes Keep going on credits for its own accounts (the contract change
      * `computer-keep-going`). Absent means it does not, so the item stays dim.

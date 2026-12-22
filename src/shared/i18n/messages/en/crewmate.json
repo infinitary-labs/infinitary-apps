@@ -57,6 +57,8 @@
   "crewmateMoveCancelAsked": "Its move to {to} is being cancelled; it stays on {from} once {from} confirms the cancel",
   "crewmateMoveCancelConfirmed": "{computer} confirmed the cancel, so it stays there",
   "crewmateMoveCancelled": "Its move to {to} was cancelled; it stays on {from}",
+  "crewmateMoveLinkedHere": "On {computer} it runs on this computer's {connection} ({provider}) as {model}, instead of {remoteConnection} ({remoteProvider}) as {remoteModel}; {computer}'s own key pays.",
+  "crewmateMoveLinkedThere": "On {computer} it runs on its own {connection} ({provider}) as {model}, instead of this computer's {homeConnection} ({homeProvider}) as {homeModel}; {computer}'s own key pays.",
   "crewmateMoveNoAnswer": "{computer} did not answer whether it can take the task ({error}). Ask again once it answers.",
   "crewmateMoveNoAnswerWaiting": "{computer} did not answer whether it can take the task ({error}). The move waits and asks again.",
   "crewmateMoveNotStarted": "Its move to {to} did not start: {reason} It stays on {from}.",

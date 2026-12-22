@@ -63,6 +63,8 @@
   "crewmateMoveCancelAsked": "Перенос задачи на компьютер {to} отменяется; она останется на компьютере {from}, как только {from} подтвердит отмену",
   "crewmateMoveCancelConfirmed": "Компьютер {computer} подтвердил отмену, поэтому задача остаётся там",
   "crewmateMoveCancelled": "Перенос задачи на компьютер {to} отменён; она остаётся на компьютере {from}",
+  "crewmateMoveLinkedHere": "На {computer} она работает через подключение этого компьютера {connection} ({provider}) как {model}, вместо {remoteConnection} ({remoteProvider}) как {remoteModel}; платит собственный ключ {computer}.",
+  "crewmateMoveLinkedThere": "На {computer} она работает через собственное подключение {connection} ({provider}) как {model}, вместо подключения этого компьютера {homeConnection} ({homeProvider}) как {homeModel}; платит собственный ключ {computer}.",
   "crewmateMoveNoAnswer": "Компьютер {computer} не ответил, может ли он принять задачу ({error}). Попросите снова, когда он ответит.",
   "crewmateMoveNoAnswerWaiting": "Компьютер {computer} не ответил, может ли он принять задачу ({error}). Перенос ждёт и спросит снова.",
   "crewmateMoveNotStarted": "Перенос задачи на компьютер {to} не начался: {reason} Она остаётся на компьютере {from}.",

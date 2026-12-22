@@ -141,6 +141,7 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
       homeCalls.push("home:custom:cancel");
     },
     customReplacement: () => null,
+    customEditedFrom: () => null,
     customSave: async () => {
       homeCalls.push("home:custom:save");
       return { id: CUSTOM_VIEW.accountId };

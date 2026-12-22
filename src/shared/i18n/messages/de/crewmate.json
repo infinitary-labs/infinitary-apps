@@ -57,6 +57,8 @@
   "crewmateMoveCancelAsked": "Ihr Umzug auf {to} wird abgebrochen; sie bleibt auf {from}, sobald {from} den Abbruch bestätigt",
   "crewmateMoveCancelConfirmed": "{computer} hat den Abbruch bestätigt, deshalb bleibt sie dort",
   "crewmateMoveCancelled": "Ihr Umzug auf {to} wurde abgebrochen; sie bleibt auf {from}",
+  "crewmateMoveLinkedHere": "Auf {computer} läuft sie über die Verbindung dieses Computers {connection} ({provider}) als {model} statt über {remoteConnection} ({remoteProvider}) als {remoteModel}; der eigene Schlüssel von {computer} bezahlt.",
+  "crewmateMoveLinkedThere": "Auf {computer} läuft sie über die eigene Verbindung {connection} ({provider}) als {model} statt über die Verbindung dieses Computers {homeConnection} ({homeProvider}) als {homeModel}; der eigene Schlüssel von {computer} bezahlt.",
   "crewmateMoveNoAnswer": "{computer} hat nicht beantwortet, ob es die Aufgabe übernehmen kann ({error}). Frag erneut, sobald es antwortet.",
   "crewmateMoveNoAnswerWaiting": "{computer} hat nicht beantwortet, ob es die Aufgabe übernehmen kann ({error}). Der Umzug wartet und fragt erneut.",
   "crewmateMoveNotStarted": "Ihr Umzug auf {to} hat nicht begonnen: {reason} Sie bleibt auf {from}.",

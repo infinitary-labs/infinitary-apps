@@ -317,8 +317,11 @@ When another computer runs work for you, a custom connection's row offers **Use*
 You type that computer's own key, and it keeps the key itself; the computer where your first mate lives keeps no copy.
 With that key it checks the first model your first mate's computer already checked, then reuses its checks for the other models its own model list names; it checks any other model itself.
 Later changes to the connection follow it there.
+Each custom connection on another computer can be linked to a connection of yours with the same address and protocol.
+In that computer's connection block, choose **Link with this computer's connection**, pair each model with a model on the other connection, and choose **Save link**.
+Models you pair can run on either computer, and each computer keeps using its own key.
+Choose **Unlink** to remove the link.
 See [Your other computers](/your-other-computers/).
-
 ## Usage
 
 Settings → **Usage** shows how much your first mate and your crew have used, across every project.

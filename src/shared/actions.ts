@@ -871,7 +871,11 @@ const actionLines = {
     "intelligence",
     "hands",
     "Enter a custom connection in Settings → Intelligence.",
-    ["inf:accounts:custom:save"],
+    [
+      "inf:accounts:custom:save",
+      "inf:accounts:custom-link:save",
+      "inf:accounts:custom-link:remove",
+    ],
     "subscriptions",
     "custom connection saved",
   ),

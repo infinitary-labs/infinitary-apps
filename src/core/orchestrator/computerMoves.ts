@@ -11,6 +11,7 @@ import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { MoveDestination, MoveOptions, TaskView } from "@shared/tasks";
 import { seatTool } from "../axi/appToolWords";
 import { computerBehind } from "../connection/contractChanges";
+import type { LinkedMove } from "../customLinks/customLinks";
 import {
   crewmateCardBodiesDir,
   crewmateEvidenceDir,
@@ -294,6 +295,10 @@ export class ComputerMoves {
       ? this.moveRefusal(now, replacing && this.waitsOnAwaySource(now))
       : `Unknown task "${taskId}".`;
     if (again) return { ok: false, text: again };
+    const linked = this.eligibility.linkedMoveFor(record, to);
+    const ownModel = this.eligibility.modelOfTask(record);
+    const linkedWords =
+      linked && ownModel ? this.linkedMoveWords(ownModel, linked, to, toName) : "";
     const who = whoAsked(by);
     const at = this.host.now();
     // A computer out of reach cannot answer; its move leaves it as it is.
@@ -335,17 +340,63 @@ export class ComputerMoves {
     );
     this.host.broadcastCrewCounts();
     if (!(await this.confirmations.move(record.id, from, at)))
-      return { ok: true, text: SourceConfirmations.unconfirmedMove(handle, toName, fromName) };
+      return {
+        ok: true,
+        text: `${SourceConfirmations.unconfirmedMove(handle, toName, fromName)}${linkedWords}`,
+      };
     const waiting = this.eligibility.pauseBlockers(record.id);
     // The answer comes before the move lands, so it says only that it was asked.
     return {
       ok: true,
-      text: waiting.length
-        ? `Asked to move ${handle} to ${toName}; it has not moved yet and moves once ${waiting.join(" and ")}. Messages to it wait from when its work starts crossing until it is open on ${toName}.`
-        : away
-          ? `Asked to move ${handle} to ${toName} from commit ${away.head.slice(0, 7)}, which ${HERE.this} holds; it has not moved yet, keeps its key, cards and branch, and leaves what only ${fromName} holds there.`
-          : `Asked to move ${handle} to ${toName}; it has not moved yet, and keeps its key, branch, working copy and files.`,
+      text: `${
+        waiting.length
+          ? `Asked to move ${handle} to ${toName}; it has not moved yet and moves once ${waiting.join(" and ")}. Messages to it wait from when its work starts crossing until it is open on ${toName}.`
+          : away
+            ? `Asked to move ${handle} to ${toName} from commit ${away.head.slice(0, 7)}, which ${HERE.this} holds; it has not moved yet, keeps its key, cards and branch, and leaves what only ${fromName} holds there.`
+            : `Asked to move ${handle} to ${toName}; it has not moved yet, and keeps its key, branch, working copy and files.`
+      }${linkedWords}`,
     };
+  }
+
+  /**
+   * The Move's words for a linked custom connection: both connections and
+   * model ids, and that the destination's own key pays (docs/custom-api.md,
+   * "Linked connections").
+   */
+  private linkedMoveWords(
+    own: { provider: string; id: string },
+    linked: LinkedMove,
+    to: string,
+    toName: string,
+  ): string {
+    const { link, homeLabel, remoteLabel } = linked;
+    const homeId = to === RUNS_ON_THIS_MAC ? linked.id : own.id;
+    const remoteId = to === RUNS_ON_THIS_MAC ? own.id : linked.id;
+    const homeModel = `${link.homeProviderId}/${homeId}`;
+    const remoteModel = `${link.remoteProviderId}/${remoteId}`;
+    return to === RUNS_ON_THIS_MAC
+      ? ` ${englishOf(
+          said("crewmateMoveLinkedHere", {
+            computer: toName,
+            connection: homeLabel,
+            provider: link.homeProviderId,
+            model: homeModel,
+            remoteConnection: remoteLabel,
+            remoteProvider: link.remoteProviderId,
+            remoteModel,
+          }),
+        )}`
+      : ` ${englishOf(
+          said("crewmateMoveLinkedThere", {
+            computer: toName,
+            connection: remoteLabel,
+            provider: link.remoteProviderId,
+            model: remoteModel,
+            homeConnection: homeLabel,
+            homeProvider: link.homeProviderId,
+            homeModel,
+          }),
+        )}`;
   }
 
   /**
@@ -692,7 +743,10 @@ export class ComputerMoves {
       let branch = out.branch;
       let accountId: string | undefined;
       if (move.to === RUNS_ON_THIS_MAC) {
-        const model = this.eligibility.modelOfTask(record);
+        const latest = this.options.tasks.get(taskId) ?? record;
+        const own = this.eligibility.modelOfTask(latest);
+        const linked = own ? this.eligibility.linkedMoveFor(latest, RUNS_ON_THIS_MAC) : undefined;
+        const model = linked ?? own;
         const selecting = model
           ? this.options.accounts?.selectForSpawn(taskId, model.provider)
           : undefined;
@@ -735,11 +789,22 @@ export class ComputerMoves {
       const forget = machines?.forgetExecution?.(taskId);
       const who = whoAsked(move.by);
       const fromName = this.computerName(move.from);
+      const landed = this.options.tasks.get(taskId) ?? record;
+      const ownModel = this.eligibility.modelOfTask(landed);
+      const linkedModel = this.eligibility.linkedMoveFor(landed, move.to);
       this.options.tasks.placement.commitComputerMove(taskId, {
         deviceId: move.to === RUNS_ON_THIS_MAC ? null : move.to,
         repoDir: out.repoDir,
         worktreeDir: move.to === RUNS_ON_THIS_MAC ? cwd : "",
         branch,
+        ...(linkedModel && ownModel
+          ? {
+              model: {
+                from: ownModel,
+                to: { provider: linkedModel.provider, id: linkedModel.id },
+              },
+            }
+          : {}),
         move: {
           ...move,
           phase: "retiring",
@@ -768,6 +833,11 @@ export class ComputerMoves {
             }),
         ...(away ? { awayCopy: { from: move.from, head: out.head, at: this.host.now() } } : {}),
       });
+      if (linkedModel)
+        this.options.router?.recordLinkedModel(taskId, {
+          provider: linkedModel.provider,
+          id: linkedModel.id,
+        });
       // Before the set-aside: one that throws ends a committed move, never an unfinished one.
       committed = true;
       // A computer that runs work binds its own account there again.

@@ -69,6 +69,8 @@
   "crewmateMoveCancelAsked": "يجري إلغاء نقلها إلى {to}؛ وتبقى على {from} حالما يؤكد {from} الإلغاء",
   "crewmateMoveCancelConfirmed": "أكد {computer} الإلغاء، لذلك تبقى هناك",
   "crewmateMoveCancelled": "أُلغي نقلها إلى {to}؛ وتبقى على {from}",
+  "crewmateMoveLinkedHere": "على {computer} يعمل عبر اتصال هذا الحاسوب {connection} ({provider}) باسم {model}، بدلًا من {remoteConnection} ({remoteProvider}) باسم {remoteModel}؛ يدفع مفتاح {computer} الخاص.",
+  "crewmateMoveLinkedThere": "على {computer} يعمل عبر اتصاله الخاص {connection} ({provider}) باسم {model}، بدلًا من اتصال هذا الحاسوب {homeConnection} ({homeProvider}) باسم {homeModel}؛ يدفع مفتاح {computer} الخاص.",
   "crewmateMoveNoAnswer": "لم يُجب {computer} عمّا إذا كان يستطيع استلام المهمة ({error}). اطلب مرة أخرى عندما يُجيب.",
   "crewmateMoveNoAnswerWaiting": "لم يُجب {computer} عمّا إذا كان يستطيع استلام المهمة ({error}). ينتظر النقل ويسأل مرة أخرى.",
   "crewmateMoveNotStarted": "لم يبدأ نقلها إلى {to}: {reason} وتبقى على {from}.",

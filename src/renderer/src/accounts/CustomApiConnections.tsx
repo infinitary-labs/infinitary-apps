@@ -408,6 +408,7 @@ export function ComputerCustomConnection({
   onSetEnabled,
   pauseOff,
   useOn,
+  children,
 }: {
   view: CustomApiView;
   /** Its account on that computer, and that computer's allowance row for it. */
@@ -423,6 +424,8 @@ export function ComputerCustomConnection({
   pauseOff?: string;
   /** Its Use on as that computer said it, and how to change it (docs/subscriptions-tab.md, "Use on"). */
   useOn?: { current: readonly string[] | undefined; offer: UseOnOffer };
+  /** Lines of its own after its models, such as its link with this computer's connection. */
+  children?: React.ReactNode;
 }) {
   const home = useFirstMatePlace().this;
   // A refusal from that computer shows under its block, as this computer's own do.
@@ -492,6 +495,7 @@ export function ComputerCustomConnection({
           {error}
         </p>
       )}
+      {children}
     </CustomConnection>
   );
 }

@@ -370,6 +370,33 @@ accountsCustomApiUseOn	on
 accountsCustomApiUseProfileSizes		
 accountsCustomApiUseProfileSizesFor	name	
 accountsCustomApiUseTitle	name,on	
+accountsCustomLinkAlreadyLinked		
+accountsCustomLinkButton		
+accountsCustomLinkCancel		
+accountsCustomLinkFailed		
+accountsCustomLinkGoneHere		
+accountsCustomLinkGoneThere	computer	
+accountsCustomLinkHomeModel		
+accountsCustomLinkHomeModelGone	home,model	
+accountsCustomLinkLinkedTo	home	
+accountsCustomLinkMismatch	home	
+accountsCustomLinkModelOnce		
+accountsCustomLinkNoModels		
+accountsCustomLinkNone		
+accountsCustomLinkOutOfReach	computer	
+accountsCustomLinkPairedModels		
+accountsCustomLinkPick		
+accountsCustomLinkReadFailed		
+accountsCustomLinkRemoteModel		
+accountsCustomLinkRemoteModelGone	computer,connection,model	
+accountsCustomLinkSave		
+accountsCustomLinkSaveFailedPrefix		
+accountsCustomLinkTitle	name	
+accountsCustomLinkUnlink		
+accountsCustomLinkUnlinkFailed		
+accountsCustomLinkUnlinkFailedPrefix		
+accountsCustomLinkUnpaired		
+accountsCustomLinkUpdateThere	computer	
 accountsPanelPlace	number	
 accountsQuotaOpenCodeGoNoPlan		
 accountsSavedResetBusy	account	
@@ -1661,6 +1688,8 @@ crewmateMoreLines	count	count
 crewmateMoveCancelAsked	from,to	
 crewmateMoveCancelConfirmed	computer	
 crewmateMoveCancelled	from,to	
+crewmateMoveLinkedHere	computer,connection,model,provider,remoteConnection,remoteModel,remoteProvider	
+crewmateMoveLinkedThere	computer,connection,homeConnection,homeModel,homeProvider,model,provider	
 crewmateMoveNoAnswer	computer,error	
 crewmateMoveNoAnswerWaiting	computer,error	
 crewmateMoveNotStarted	from,reason,to	

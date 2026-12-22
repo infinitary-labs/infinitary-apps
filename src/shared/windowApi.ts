@@ -67,6 +67,7 @@ import type {
   CustomListedModel,
 } from "./customApi";
 import type { CustomApiFileView } from "./customApiFile";
+import type { CustomLink, CustomLinkSaveResult, CustomLinkView } from "./customLink";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "./decisions";
 import type { DecisionUseRequest } from "./decisionUses";
 import type { AbilityAnswer, DeviceAbility } from "./deviceAbilities";
@@ -1382,6 +1383,15 @@ export type FirstmateApi = {
       file: () => Promise<CustomApiFileView>;
       /** Chooses it by its full path, or none, and reads it at once. */
       setFile: (path: string | null) => Promise<CustomApiFileView>;
+      /** Links between this computer's custom connections and a work computer's (docs/custom-api.md, "Linked connections"). */
+      link: {
+        /** One work computer's connection's link, or the home connections it may link to. */
+        view: (deviceId: string, remoteProviderId: string) => Promise<CustomLinkView>;
+        /** Saves a link and sends its inverse to the work computer; a refusal is words a person reads. */
+        save: (link: CustomLink) => Promise<CustomLinkSaveResult>;
+        /** Removes the link covering one connection and its inverse on that computer. */
+        remove: (deviceId: string, remoteProviderId: string) => Promise<{ ok: true }>;
+      };
     };
     list: () => Promise<AccountView[]>;
     /** Add an account: runs the provider's own sign-in into a fresh store (or on `deviceId`). */

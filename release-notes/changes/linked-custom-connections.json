@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "linked-custom-connections",
+      "kind": "improvement",
+      "title": "Link custom connections across computers",
+      "body": "A custom connection on another computer can link to one of yours with the same address and protocol, pairing their models by id or by hand. A linked model works on either computer with that computer's own key, and a task can move between them. Each computer keeps its own connection and its own models.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "linked-custom-connections-dark.webp",
+        "light": "linked-custom-connections-light.webp",
+        "alt": "A work computer's custom connection showing it is linked to this computer's connection, with the paired model ids listed above an Unlink button"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

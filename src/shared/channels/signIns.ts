@@ -20,6 +20,7 @@ import {
   customNetworkModeSchema,
 } from "../customApi";
 import { customApiFileViewSchema } from "../customApiFile";
+import { customLinkSaveResultSchema, customLinkSchema, customLinkViewSchema } from "../customLink";
 import {
   commitIdentitySchema,
   forgeBrowserSignInSchema,
@@ -193,6 +194,32 @@ export const signInChannels = {
     reach: "views",
     request: z.tuple([]),
     response: z.array(customApiViewSchema),
+  },
+  // One work computer's custom connection as Settings draws its link: its
+  // link, or the home connections it may link to (docs/custom-api.md, "Linked connections").
+  "inf:accounts:custom-link:view": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64), z.string().min(1).max(128)]),
+    response: customLinkViewSchema,
+  },
+  // Saves a link between this computer's connection and one on a work
+  // computer, and sends its inverse there; a refusal is words a person reads.
+  "inf:accounts:custom-link:save": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([customLinkSchema]),
+    response: customLinkSaveResultSchema,
+  },
+  // Removes the link covering one connection and its inverse on that computer.
+  "inf:accounts:custom-link:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64), z.string().min(1).max(128)]),
+    response: okSchema,
   },
   "inf:accounts:list": {
     effect: "read",

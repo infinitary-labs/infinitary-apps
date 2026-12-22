@@ -283,6 +283,7 @@ export const SPLIT_OWNER_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/homeMove/signInAgain.test.ts",
       "src/core/orchestrator/cardActions.merge.test.ts",
       "src/core/orchestrator/changePresentations.files.test.ts",
+      "src/core/orchestrator/computerMoveLinked.test.ts",
       "src/core/orchestrator/crewCounts.reads.test.ts",
       "src/core/orchestrator/crewSupervisor.doors.test.ts",
       "src/core/orchestrator/crewTurns.crashHeld.test.ts",

@@ -55,6 +55,7 @@
   "recordFactResult": "成果",
   "recordFactRunsOn": "运行于",
   "recordFactTags": "标签",
+  "recordFactTracker": "跟踪器",
   "recordFirstmateReplied": "大副在“{title}”下回复：{words}",
   "recordFirstmateRepliedUntitled": "大副在一张卡片下回复：{words}",
   "recordFoldedMore": {

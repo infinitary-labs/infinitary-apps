@@ -55,6 +55,7 @@
   "recordFactResult": "결과물",
   "recordFactRunsOn": "실행 위치",
   "recordFactTags": "태그",
+  "recordFactTracker": "트래커",
   "recordFirstmateReplied": "일등항해사가 \"{title}\"에서 답장했어요: {words}",
   "recordFirstmateRepliedUntitled": "일등항해사가 카드에서 답장했어요: {words}",
   "recordFoldedMore": {

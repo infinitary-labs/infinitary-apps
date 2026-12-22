@@ -4323,6 +4323,7 @@
 "recordFactResult" = "Kết quả";
 "recordFactRunsOn" = "Chạy trên";
 "recordFactTags" = "Nhãn";
+"recordFactTracker" = "Theo dõi";
 "recordFirstmateReplied" = "Thuyền phó đã trả lời trên “%1$@”: %2$@";
 "recordFirstmateRepliedUntitled" = "Thuyền phó đã trả lời trên một thẻ: %1$@";
 "recordFromCommand" = "%2$@ Từ %1$@.";
@@ -5752,6 +5753,7 @@
 "settingsHooks" = "Hook";
 "settingsHooksAfter" = "Sau lệnh gọi";
 "settingsHooksBefore" = "Trước lệnh gọi";
+"settingsHooksBeforeClose" = "Trước khi tác vụ được đóng là đã xong";
 "settingsHooksCallsApp" = "công cụ riêng của Infinitary";
 "settingsHooksCallsEdit" = "sửa tệp";
 "settingsHooksCallsEvery" = "mọi lệnh gọi";
@@ -5762,7 +5764,7 @@
 "settingsHooksCallsWeb" = "đọc web";
 "settingsHooksCallsWrite" = "tệp mới";
 "settingsHooksChangedNote" = "Hook này đã thay đổi từ khi bạn bật nó. Bản sao bạn đã duyệt, ở bên dưới, vẫn tiếp tục chạy cho đến khi bạn bật lại.";
-"settingsHooksDescription" = "Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, trên mọi mô hình. Một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại. Không có gì chạy cho đến khi bạn bật một hook bên dưới.";
+"settingsHooksDescription" = "Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, trên mọi mô hình, và trước khi một tác vụ được đóng là đã xong. Một hook có thể dừng lệnh gọi, đánh dấu kết quả của nó là thất bại hoặc giữ tác vụ mở. Không có gì chạy cho đến khi bạn bật một hook bên dưới.";
 "settingsHooksFile" = "%2$@ · %1$@";
 "settingsHooksFileNotText" = "Tệp này không phải văn bản.";
 "settingsHooksFileUnreadable" = "Không đọc được tệp này.";
@@ -5772,6 +5774,7 @@
 "settingsHooksManagedOnly" = "Tổ chức của bạn chỉ chạy hook của chính họ, nên hook của bạn và của các dự án đều tắt.";
 "settingsHooksNone" = "Không tìm thấy hook nào trong cài đặt người dùng Claude Code của bạn hoặc trong cài đặt .claude của các dự án.";
 "settingsHooksNotRunEvent" = "Infinitary chỉ chạy hook trước và sau lệnh gọi.";
+"settingsHooksNotRunEventOrClose" = "Infinitary chỉ chạy hook trước và sau lệnh gọi và trước khi một tác vụ đóng.";
 "settingsHooksNotRunLargeFile" = "Lệnh của nó nêu một tệp lớn hơn 1 MiB, mà Infinitary không giữ bản sao.";
 "settingsHooksNotRunLongCommand" = "Lệnh của nó quá dài để chạy.";
 "settingsHooksNotRunMatcher" = "Matcher của nó không phải là mẫu mà Infinitary đọc được.";
@@ -5813,7 +5816,7 @@
 "settingsHooksTurnOn" = "Bật";
 "settingsHooksTurnOnAgain" = "Bật lại";
 "settingsHooksWhenCalls" = "%2$@: %1$@, trên mọi mô hình";
-"settingsHooksWhere" = "Hook chạy trên máy tính chạy thuyền viên, trong bản sao làm việc của nó. Infinitary giữ bản sao của từng lệnh và các tệp nó nêu; những gì chương trình được khởi chạy làm thì không được giữ.";
+"settingsHooksWhere" = "Hook của lệnh gọi chạy trên máy tính chạy thủy thủ, trong bản sao làm việc của thủy thủ đó; hook trước khi một tác vụ đóng chạy trên máy tính của thuyền phó. Infinitary giữ bản sao của từng lệnh và các tệp nó nêu; những gì chương trình được khởi chạy làm thì không được giữ.";
 "settingsHooksWrite" = "Thêm hook";
 "settingsHooksWriteAdd" = "Thêm";
 "settingsHooksWriteCommand" = "Lệnh";

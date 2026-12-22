@@ -4866,6 +4866,7 @@
     <string name="recordFactResult">成果</string>
     <string name="recordFactRunsOn">実行先</string>
     <string name="recordFactTags">タグ</string>
+    <string name="recordFactTracker">トラッカー</string>
     <string name="recordFirstmateReplied">一等航海士が「%1$s」で返信しました：%2$s</string>
     <string name="recordFirstmateRepliedUntitled">一等航海士がカードで返信しました：%1$s</string>
     <plurals name="recordFoldedMore">
@@ -6454,6 +6455,7 @@
     <string name="settingsHooks">フック</string>
     <string name="settingsHooksAfter">呼び出しの後</string>
     <string name="settingsHooksBefore">呼び出しの前</string>
+    <string name="settingsHooksBeforeClose">タスクを完了として閉じる前</string>
     <string name="settingsHooksCallsApp">Infinitary 独自のツール</string>
     <string name="settingsHooksCallsEdit">ファイルの編集</string>
     <string name="settingsHooksCallsEvery">すべての呼び出し</string>
@@ -6464,7 +6466,7 @@
     <string name="settingsHooksCallsWeb">Web の読み取り</string>
     <string name="settingsHooksCallsWrite">新しいファイル</string>
     <string name="settingsHooksChangedNote">このフックは、オンにした後で変更されました。もう一度オンにするまでは、下に示す承認済みのコピーが引き続き実行されます。</string>
-    <string name="settingsHooksDescription">乗組員の呼び出しの前後に、自分の Claude Code フックをどのモデルでも実行します。フックは呼び出しを止めたり、その結果を失敗にしたりできます。下でフックをオンにするまで、何も実行されません。</string>
+    <string name="settingsHooksDescription">乗組員の呼び出しの前後と、タスクを完了として閉じる前に、自分の Claude Code フックをどのモデルでも実行します。フックは呼び出しを止めたり、その結果を失敗にしたり、タスクを開いたままにしたりできます。下でフックをオンにするまで、何も実行されません。</string>
     <string name="settingsHooksFile">%2$s · %1$s</string>
     <string name="settingsHooksFileNotText">このファイルはテキストではありません。</string>
     <string name="settingsHooksFileUnreadable">このファイルを読めませんでした。</string>
@@ -6474,6 +6476,7 @@
     <string name="settingsHooksManagedOnly">組織は自身のフックだけを実行するため、自分のフックとプロジェクトのフックはオフです。</string>
     <string name="settingsHooksNone">Claude Code のユーザー設定にも、プロジェクトの .claude の設定にもフックが見つかりません。</string>
     <string name="settingsHooksNotRunEvent">Infinitary が実行するのは、呼び出しの前後のフックだけです。</string>
+    <string name="settingsHooksNotRunEventOrClose">Infinitary が実行するのは、呼び出しの前後と、タスクを閉じる前のフックだけです。</string>
     <string name="settingsHooksNotRunLargeFile">コマンドが 1 MiB を超えるファイルを指定しています。Infinitary はそのコピーを保持しません。</string>
     <string name="settingsHooksNotRunLongCommand">コマンドが長すぎて実行できません。</string>
     <string name="settingsHooksNotRunMatcher">マッチャーが、Infinitary の読み取れるパターンではありません。</string>
@@ -6515,7 +6518,7 @@
     <string name="settingsHooksTurnOn">オンにする</string>
     <string name="settingsHooksTurnOnAgain">もう一度オンにする</string>
     <string name="settingsHooksWhenCalls">%2$s：%1$s（すべてのモデル）</string>
-    <string name="settingsHooksWhere">フックはクルーを動かすコンピュータ上の、その作業コピーで実行されます。Infinitary は各コマンドと指定されたファイルのコピーを保持しますが、起動されるプログラムの動作は保持しません。</string>
+    <string name="settingsHooksWhere">呼び出しのフックは、乗組員を動かすコンピューター上の、その作業コピーで実行されます。タスクを閉じる前のフックは、一等航海士のコンピューターで実行されます。Infinitary は各コマンドと指定されたファイルのコピーを保持しますが、起動されるプログラムの動作は保持しません。</string>
     <string name="settingsHooksWrite">フックを追加</string>
     <string name="settingsHooksWriteAdd">追加</string>
     <string name="settingsHooksWriteCommand">コマンド</string>

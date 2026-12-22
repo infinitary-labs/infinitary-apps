@@ -4866,6 +4866,7 @@
     <string name="recordFactResult">Kết quả</string>
     <string name="recordFactRunsOn">Chạy trên</string>
     <string name="recordFactTags">Nhãn</string>
+    <string name="recordFactTracker">Theo dõi</string>
     <string name="recordFirstmateReplied">Thuyền phó đã trả lời trên “%1$s”: %2$s</string>
     <string name="recordFirstmateRepliedUntitled">Thuyền phó đã trả lời trên một thẻ: %1$s</string>
     <plurals name="recordFoldedMore">
@@ -6454,6 +6455,7 @@
     <string name="settingsHooks">Hook</string>
     <string name="settingsHooksAfter">Sau lệnh gọi</string>
     <string name="settingsHooksBefore">Trước lệnh gọi</string>
+    <string name="settingsHooksBeforeClose">Trước khi tác vụ được đóng là đã xong</string>
     <string name="settingsHooksCallsApp">công cụ riêng của Infinitary</string>
     <string name="settingsHooksCallsEdit">sửa tệp</string>
     <string name="settingsHooksCallsEvery">mọi lệnh gọi</string>
@@ -6464,7 +6466,7 @@
     <string name="settingsHooksCallsWeb">đọc web</string>
     <string name="settingsHooksCallsWrite">tệp mới</string>
     <string name="settingsHooksChangedNote">Hook này đã thay đổi từ khi bạn bật nó. Bản sao bạn đã duyệt, ở bên dưới, vẫn tiếp tục chạy cho đến khi bạn bật lại.</string>
-    <string name="settingsHooksDescription">Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, trên mọi mô hình. Một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại. Không có gì chạy cho đến khi bạn bật một hook bên dưới.</string>
+    <string name="settingsHooksDescription">Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, trên mọi mô hình, và trước khi một tác vụ được đóng là đã xong. Một hook có thể dừng lệnh gọi, đánh dấu kết quả của nó là thất bại hoặc giữ tác vụ mở. Không có gì chạy cho đến khi bạn bật một hook bên dưới.</string>
     <string name="settingsHooksFile">%2$s · %1$s</string>
     <string name="settingsHooksFileNotText">Tệp này không phải văn bản.</string>
     <string name="settingsHooksFileUnreadable">Không đọc được tệp này.</string>
@@ -6474,6 +6476,7 @@
     <string name="settingsHooksManagedOnly">Tổ chức của bạn chỉ chạy hook của chính họ, nên hook của bạn và của các dự án đều tắt.</string>
     <string name="settingsHooksNone">Không tìm thấy hook nào trong cài đặt người dùng Claude Code của bạn hoặc trong cài đặt .claude của các dự án.</string>
     <string name="settingsHooksNotRunEvent">Infinitary chỉ chạy hook trước và sau lệnh gọi.</string>
+    <string name="settingsHooksNotRunEventOrClose">Infinitary chỉ chạy hook trước và sau lệnh gọi và trước khi một tác vụ đóng.</string>
     <string name="settingsHooksNotRunLargeFile">Lệnh của nó nêu một tệp lớn hơn 1 MiB, mà Infinitary không giữ bản sao.</string>
     <string name="settingsHooksNotRunLongCommand">Lệnh của nó quá dài để chạy.</string>
     <string name="settingsHooksNotRunMatcher">Matcher của nó không phải là mẫu mà Infinitary đọc được.</string>
@@ -6515,7 +6518,7 @@
     <string name="settingsHooksTurnOn">Bật</string>
     <string name="settingsHooksTurnOnAgain">Bật lại</string>
     <string name="settingsHooksWhenCalls">%2$s: %1$s, trên mọi mô hình</string>
-    <string name="settingsHooksWhere">Hook chạy trên máy tính chạy thuyền viên, trong bản sao làm việc của nó. Infinitary giữ bản sao của từng lệnh và các tệp nó nêu; những gì chương trình được khởi chạy làm thì không được giữ.</string>
+    <string name="settingsHooksWhere">Hook của lệnh gọi chạy trên máy tính chạy thủy thủ, trong bản sao làm việc của thủy thủ đó; hook trước khi một tác vụ đóng chạy trên máy tính của thuyền phó. Infinitary giữ bản sao của từng lệnh và các tệp nó nêu; những gì chương trình được khởi chạy làm thì không được giữ.</string>
     <string name="settingsHooksWrite">Thêm hook</string>
     <string name="settingsHooksWriteAdd">Thêm</string>
     <string name="settingsHooksWriteCommand">Lệnh</string>

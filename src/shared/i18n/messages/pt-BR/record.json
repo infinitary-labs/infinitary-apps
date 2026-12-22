@@ -61,6 +61,7 @@
   "recordFactResult": "Resultado",
   "recordFactRunsOn": "Roda em",
   "recordFactTags": "Etiquetas",
+  "recordFactTracker": "Tracker",
   "recordFirstmateReplied": "O imediato respondeu em “{title}”: {words}",
   "recordFirstmateRepliedUntitled": "O imediato respondeu em um cartão: {words}",
   "recordFoldedMore": {

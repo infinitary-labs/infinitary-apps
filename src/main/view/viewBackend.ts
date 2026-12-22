@@ -9,6 +9,7 @@ import {
   X_INTEGRATION,
 } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
+import { TASK_CLOSE_HOOKS } from "@core/connection/taskCloseHooksCompatibility";
 import {
   BROWSER_FROM_ANY_VIEW,
   DEVICES_FROM_A_VIEW,
@@ -860,6 +861,9 @@ export class ViewBackend {
       ...(listsChange(state.homeChanges, MOVE_FROM_A_VIEW) ? { moveFromView: true as const } : {}),
       ...(listsChange(state.homeChanges, HOME_RESET) ? { homeResets: true as const } : {}),
       ...(listsChange(state.homeChanges, HOME_SETTINGS) ? { homeSettings: true as const } : {}),
+      ...(listsChange(state.homeChanges, TASK_CLOSE_HOOKS)
+        ? { taskCloseHooks: true as const }
+        : {}),
       ...(listsChange(state.homeChanges, PICTURE_SETS) ? { pictureSets: true as const } : {}),
       ...(listsChange(state.homeChanges, ANY_FILES) ? { anyFiles: true as const } : {}),
       ...(listsChange(state.homeChanges, PANEL_SETTINGS) ? { panelSettings: true as const } : {}),

@@ -5226,6 +5226,7 @@
     <string name="recordFactResult">Resultado</string>
     <string name="recordFactRunsOn">Se ejecuta en</string>
     <string name="recordFactTags">Etiquetas</string>
+    <string name="recordFactTracker">Tracker</string>
     <string name="recordFirstmateReplied">El primer oficial respondió en «%1$s»: %2$s</string>
     <string name="recordFirstmateRepliedUntitled">El primer oficial respondió en una tarjeta: %1$s</string>
     <plurals name="recordFoldedMore">
@@ -6920,6 +6921,7 @@
     <string name="settingsHooks">Hooks</string>
     <string name="settingsHooksAfter">Después de una llamada</string>
     <string name="settingsHooksBefore">Antes de una llamada</string>
+    <string name="settingsHooksBeforeClose">Antes de que una tarea se cierre como terminada</string>
     <string name="settingsHooksCallsApp">las herramientas propias de Infinitary</string>
     <string name="settingsHooksCallsEdit">ediciones de archivos</string>
     <string name="settingsHooksCallsEvery">cada llamada</string>
@@ -6930,7 +6932,7 @@
     <string name="settingsHooksCallsWeb">lecturas web</string>
     <string name="settingsHooksCallsWrite">archivos nuevos</string>
     <string name="settingsHooksChangedNote">Este hook cambió desde que lo activaste. La copia que aprobaste, abajo, se sigue ejecutando hasta que lo vuelvas a activar.</string>
-    <string name="settingsHooksDescription">Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, en cualquier modelo. Un hook puede detener una llamada o dar su resultado por fallido. No se ejecuta nada hasta que actives un hook abajo.</string>
+    <string name="settingsHooksDescription">Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, en cualquier modelo, y antes de que una tarea se cierre como terminada. Un hook puede detener una llamada, dar su resultado por fallido o dejar una tarea abierta. No se ejecuta nada hasta que actives un hook abajo.</string>
     <string name="settingsHooksFile">%2$s · %1$s</string>
     <string name="settingsHooksFileNotText">Este archivo no es texto.</string>
     <string name="settingsHooksFileUnreadable">No se pudo leer este archivo.</string>
@@ -6940,6 +6942,7 @@
     <string name="settingsHooksManagedOnly">Tu organización solo ejecuta sus propios hooks, así que los tuyos y los de tus proyectos están desactivados.</string>
     <string name="settingsHooksNone">No se encontraron hooks en tu configuración de usuario de Claude Code ni en la configuración .claude de tus proyectos.</string>
     <string name="settingsHooksNotRunEvent">Infinitary solo ejecuta hooks antes y después de una llamada.</string>
+    <string name="settingsHooksNotRunEventOrClose">Infinitary solo ejecuta hooks antes y después de una llamada y antes de que se cierre una tarea.</string>
     <string name="settingsHooksNotRunLargeFile">Su comando indica un archivo de más de 1 MiB, del que Infinitary no guarda copia.</string>
     <string name="settingsHooksNotRunLongCommand">Su comando es demasiado largo para ejecutarse.</string>
     <string name="settingsHooksNotRunMatcher">Su matcher no es un patrón que Infinitary pueda leer.</string>
@@ -6981,7 +6984,7 @@
     <string name="settingsHooksTurnOn">Activar</string>
     <string name="settingsHooksTurnOnAgain">Volver a activar</string>
     <string name="settingsHooksWhenCalls">%2$s: %1$s, en cualquier modelo</string>
-    <string name="settingsHooksWhere">Los hooks se ejecutan en el ordenador que ejecuta al tripulante, en su copia de trabajo. Infinitary guarda una copia de cada comando y de los archivos que indica; lo que hacen los programas que inician no se guarda.</string>
+    <string name="settingsHooksWhere">Los hooks de una llamada se ejecutan en la computadora que ejecuta al tripulante, en su copia de trabajo; los que van antes de que se cierre una tarea se ejecutan en la computadora de tu primer oficial. Infinitary guarda una copia de cada comando y de los archivos que indica; lo que hacen los programas que inician no se guarda.</string>
     <string name="settingsHooksWrite">Agregar un hook</string>
     <string name="settingsHooksWriteAdd">Agregar</string>
     <string name="settingsHooksWriteCommand">Comando</string>

@@ -4323,6 +4323,7 @@
 "recordFactResult" = "成果";
 "recordFactRunsOn" = "実行先";
 "recordFactTags" = "タグ";
+"recordFactTracker" = "トラッカー";
 "recordFirstmateReplied" = "一等航海士が「%1$@」で返信しました：%2$@";
 "recordFirstmateRepliedUntitled" = "一等航海士がカードで返信しました：%1$@";
 "recordFromCommand" = "%2$@（%1$@ から）";
@@ -5752,6 +5753,7 @@
 "settingsHooks" = "フック";
 "settingsHooksAfter" = "呼び出しの後";
 "settingsHooksBefore" = "呼び出しの前";
+"settingsHooksBeforeClose" = "タスクを完了として閉じる前";
 "settingsHooksCallsApp" = "Infinitary 独自のツール";
 "settingsHooksCallsEdit" = "ファイルの編集";
 "settingsHooksCallsEvery" = "すべての呼び出し";
@@ -5762,7 +5764,7 @@
 "settingsHooksCallsWeb" = "Web の読み取り";
 "settingsHooksCallsWrite" = "新しいファイル";
 "settingsHooksChangedNote" = "このフックは、オンにした後で変更されました。もう一度オンにするまでは、下に示す承認済みのコピーが引き続き実行されます。";
-"settingsHooksDescription" = "乗組員の呼び出しの前後に、自分の Claude Code フックをどのモデルでも実行します。フックは呼び出しを止めたり、その結果を失敗にしたりできます。下でフックをオンにするまで、何も実行されません。";
+"settingsHooksDescription" = "乗組員の呼び出しの前後と、タスクを完了として閉じる前に、自分の Claude Code フックをどのモデルでも実行します。フックは呼び出しを止めたり、その結果を失敗にしたり、タスクを開いたままにしたりできます。下でフックをオンにするまで、何も実行されません。";
 "settingsHooksFile" = "%2$@ · %1$@";
 "settingsHooksFileNotText" = "このファイルはテキストではありません。";
 "settingsHooksFileUnreadable" = "このファイルを読めませんでした。";
@@ -5772,6 +5774,7 @@
 "settingsHooksManagedOnly" = "組織は自身のフックだけを実行するため、自分のフックとプロジェクトのフックはオフです。";
 "settingsHooksNone" = "Claude Code のユーザー設定にも、プロジェクトの .claude の設定にもフックが見つかりません。";
 "settingsHooksNotRunEvent" = "Infinitary が実行するのは、呼び出しの前後のフックだけです。";
+"settingsHooksNotRunEventOrClose" = "Infinitary が実行するのは、呼び出しの前後と、タスクを閉じる前のフックだけです。";
 "settingsHooksNotRunLargeFile" = "コマンドが 1 MiB を超えるファイルを指定しています。Infinitary はそのコピーを保持しません。";
 "settingsHooksNotRunLongCommand" = "コマンドが長すぎて実行できません。";
 "settingsHooksNotRunMatcher" = "マッチャーが、Infinitary の読み取れるパターンではありません。";
@@ -5813,7 +5816,7 @@
 "settingsHooksTurnOn" = "オンにする";
 "settingsHooksTurnOnAgain" = "もう一度オンにする";
 "settingsHooksWhenCalls" = "%2$@：%1$@（すべてのモデル）";
-"settingsHooksWhere" = "フックはクルーを動かすコンピュータ上の、その作業コピーで実行されます。Infinitary は各コマンドと指定されたファイルのコピーを保持しますが、起動されるプログラムの動作は保持しません。";
+"settingsHooksWhere" = "呼び出しのフックは、乗組員を動かすコンピューター上の、その作業コピーで実行されます。タスクを閉じる前のフックは、一等航海士のコンピューターで実行されます。Infinitary は各コマンドと指定されたファイルのコピーを保持しますが、起動されるプログラムの動作は保持しません。";
 "settingsHooksWrite" = "フックを追加";
 "settingsHooksWriteAdd" = "追加";
 "settingsHooksWriteCommand" = "コマンド";

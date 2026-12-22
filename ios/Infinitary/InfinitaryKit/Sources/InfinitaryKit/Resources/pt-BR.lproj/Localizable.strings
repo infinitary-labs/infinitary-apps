@@ -4323,6 +4323,7 @@
 "recordFactResult" = "Resultado";
 "recordFactRunsOn" = "Roda em";
 "recordFactTags" = "Etiquetas";
+"recordFactTracker" = "Tracker";
 "recordFirstmateReplied" = "O imediato respondeu em “%1$@”: %2$@";
 "recordFirstmateRepliedUntitled" = "O imediato respondeu em um cartão: %1$@";
 "recordFromCommand" = "%2$@ Pelo %1$@.";
@@ -5752,6 +5753,7 @@
 "settingsHooks" = "Hooks";
 "settingsHooksAfter" = "Depois de uma chamada";
 "settingsHooksBefore" = "Antes de uma chamada";
+"settingsHooksBeforeClose" = "Antes de uma tarefa ser fechada como concluída";
 "settingsHooksCallsApp" = "as ferramentas do próprio Infinitary";
 "settingsHooksCallsEdit" = "edições de arquivos";
 "settingsHooksCallsEvery" = "toda chamada";
@@ -5762,7 +5764,7 @@
 "settingsHooksCallsWeb" = "leituras da web";
 "settingsHooksCallsWrite" = "arquivos novos";
 "settingsHooksChangedNote" = "Este hook mudou desde que você o ativou. A cópia que você aprovou, abaixo, continua sendo executada até você ativá-lo de novo.";
-"settingsHooksDescription" = "Execute seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, em qualquer modelo. Um hook pode parar uma chamada ou marcar o resultado dela como falha. Nada é executado até você ativar um hook abaixo.";
+"settingsHooksDescription" = "Execute seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, em qualquer modelo, e antes de uma tarefa ser fechada como concluída. Um hook pode parar uma chamada, marcar o resultado dela como falha ou manter uma tarefa aberta. Nada é executado até você ativar um hook abaixo.";
 "settingsHooksFile" = "%2$@ · %1$@";
 "settingsHooksFileNotText" = "Este arquivo não é texto.";
 "settingsHooksFileUnreadable" = "Não foi possível ler este arquivo.";
@@ -5772,6 +5774,7 @@
 "settingsHooksManagedOnly" = "Sua organização executa só os próprios hooks, então os seus e os dos seus projetos estão desativados.";
 "settingsHooksNone" = "Nenhum hook encontrado nas suas configurações de usuário do Claude Code nem nas configurações .claude dos seus projetos.";
 "settingsHooksNotRunEvent" = "O Infinitary só executa hooks antes e depois de uma chamada.";
+"settingsHooksNotRunEventOrClose" = "O Infinitary só executa hooks antes e depois de uma chamada e antes de uma tarefa ser fechada.";
 "settingsHooksNotRunLargeFile" = "O comando dele indica um arquivo com mais de 1 MiB, do qual o Infinitary não guarda cópia.";
 "settingsHooksNotRunLongCommand" = "O comando dele é longo demais para ser executado.";
 "settingsHooksNotRunMatcher" = "O matcher dele não é um padrão que o Infinitary consiga ler.";
@@ -5813,7 +5816,7 @@
 "settingsHooksTurnOn" = "Ativar";
 "settingsHooksTurnOnAgain" = "Ativar de novo";
 "settingsHooksWhenCalls" = "%2$@: %1$@, em qualquer modelo";
-"settingsHooksWhere" = "Os hooks rodam no computador que roda o tripulante, na cópia de trabalho dele. O Infinitary guarda uma cópia de cada comando e dos arquivos que ele indica; o que os programas iniciados fazem não é guardado.";
+"settingsHooksWhere" = "Os hooks de uma chamada rodam no computador que roda o tripulante, na cópia de trabalho dele; os hooks de antes de uma tarefa ser fechada rodam no computador do seu imediato. O Infinitary guarda uma cópia de cada comando e dos arquivos que ele indica; o que os programas iniciados fazem não é guardado.";
 "settingsHooksWrite" = "Adicionar um hook";
 "settingsHooksWriteAdd" = "Adicionar";
 "settingsHooksWriteCommand" = "Comando";

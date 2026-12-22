@@ -4,14 +4,15 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { userHookScript, userHooksHome, writeUserHookScript } from "./hooksFixtures";
 import { launchApp } from "./launch";
 import { settingRow, settingsSection } from "./settings";
-import { pressKey, pressWindowKey } from "./windowKeys";
+import { focusOn, pressKey, pressWindowKey, typeInto } from "./windowKeys";
 
 // INF-11292's approved plan, part personal-hooks, from outside request #422:
 // Settings, General's Hooks row is off by default; turned on, it lists each
 // hook with the exact command and each file it names with a fingerprint and a
 // way to read it, says where hooks run, and
 // nothing runs until the person presses Turn on. A changed source shows
-// Changed beside the approved copy until turned on again. Every feature
+// Changed beside the approved copy until turned on again. A hook written
+// for the moment before a task closes takes no calls (#2470). Every feature
 // works from the keyboard (AGENTS.md).
 
 function hooksView(page: Page) {
@@ -67,7 +68,7 @@ test("Hooks lists exactly what would run, runs nothing until Turn on, and shows 
       await expect(guard).toContainText(m.settingsHooksSourceUser());
       await expect(
         row.locator('[data-hook-state="not-run"]').filter({ hasText: "say done" }),
-      ).toContainText(m.settingsHooksNotRunEvent());
+      ).toContainText(m.settingsHooksNotRunEventOrClose());
       expect(view.rows.map((each) => each.state)).toEqual(["off", "off"]);
     });
 
@@ -98,6 +99,30 @@ test("Hooks lists exactly what would run, runs nothing until Turn on, and shows 
       await expect(guard).toHaveAttribute("data-hook-state", "on");
       expect((await pre())?.approved).toBeUndefined();
       expect((await pre())?.hook.files[0]?.sha256).not.toBe(before);
+    });
+
+    await test.step("a hook before a task closes is written without calls and turns on", async () => {
+      const form = row.locator("[data-hooks-write]");
+      const matcher = form.getByLabel(m.settingsHooksWriteMatcher(), { exact: true });
+      await expect(matcher).toBeVisible();
+      await form.locator("select").selectOption({ label: m.settingsHooksBeforeClose() });
+      await expect(matcher).toHaveCount(0);
+      const command = form.getByLabel(m.settingsHooksWriteCommand(), { exact: true });
+      await focusOn(command);
+      await typeInto(command, "cat >/dev/null; exit 0");
+      await pressKey(command, "Enter");
+      const written = row.locator("[data-hook]").filter({ hasText: "cat >/dev/null; exit 0" });
+      await expect(written).toContainText(m.settingsHooksBeforeClose());
+      await expect(written).not.toContainText(m.settingsHooksCallsEvery());
+      await expect(written).toHaveAttribute("data-hook-state", "off");
+      await pressKey(
+        written.getByRole("button", { name: m.settingsHooksTurnOn(), exact: true }),
+        "Enter",
+      );
+      await expect(written).toHaveAttribute("data-hook-state", "on");
+      expect((await hooksView(page)).written).toMatchObject([
+        { event: "TaskCompleted", matcher: "" },
+      ]);
     });
   } finally {
     await app.close();

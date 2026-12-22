@@ -4502,6 +4502,7 @@ recordFactPersonal
 recordFactResult		
 recordFactRunsOn		
 recordFactTags		
+recordFactTracker		
 recordFirstmateReplied	title,words	
 recordFirstmateRepliedUntitled	words	
 recordFoldedMore	count	count
@@ -5984,6 +5985,7 @@ settingsHomeUpdateWaitingCount	count	count
 settingsHooks		
 settingsHooksAfter		
 settingsHooksBefore		
+settingsHooksBeforeClose		
 settingsHooksCallsApp		
 settingsHooksCallsEdit		
 settingsHooksCallsEvery		
@@ -6004,6 +6006,7 @@ settingsHooksIfIgnored	rule
 settingsHooksManagedOnly		
 settingsHooksNone		
 settingsHooksNotRunEvent		
+settingsHooksNotRunEventOrClose		
 settingsHooksNotRunLargeFile		
 settingsHooksNotRunLongCommand		
 settingsHooksNotRunMatcher		

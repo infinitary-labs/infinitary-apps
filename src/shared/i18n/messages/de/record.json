@@ -58,6 +58,7 @@
   "recordFactResult": "Ergebnis",
   "recordFactRunsOn": "Läuft auf",
   "recordFactTags": "Tags",
+  "recordFactTracker": "Tracker",
   "recordFirstmateReplied": "Der erste Offizier hat unter „{title}“ geantwortet: {words}",
   "recordFirstmateRepliedUntitled": "Der erste Offizier hat unter einer Karte geantwortet: {words}",
   "recordFoldedMore": {

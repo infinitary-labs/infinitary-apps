@@ -38,21 +38,21 @@ function leftHome() {
 }
 
 describe("the stops a first mate's move left here", () => {
-  it("go to each task's folder in this computer's work, as they were registered", () => {
+  it("go to each task's folder in this computer's work, as they were registered", async () => {
     const { aside, workDir, task, file } = leftHome();
-    expect(takeStopsLeftHere(aside, workDir, () => {})).toEqual(["task-1"]);
+    await expect(takeStopsLeftHere(aside, workDir, () => {})).resolves.toEqual(["task-1"]);
     expect(readStops(join(workDir, "tasks", "task-1"))).toEqual(file);
     expect(existsSync(stopsFile(task))).toBe(false);
     // A task that registered none leaves no folder in the work.
     expect(existsSync(join(workDir, "tasks", "task-2"))).toBe(false);
   });
 
-  it("go after the stops the work already holds for that task", () => {
+  it("go after the stops the work already holds for that task", async () => {
     const { aside, workDir, file } = leftHome();
     const there = join(workDir, "tasks", "task-1");
     taskStopsCommand(there, NOW).add({ label: "the preview server", command: "kill 5151" });
     const held = readStops(there);
-    expect(takeStopsLeftHere(aside, workDir, () => {})).toEqual(["task-1"]);
+    await expect(takeStopsLeftHere(aside, workDir, () => {})).resolves.toEqual(["task-1"]);
     expect(readStops(there)).toEqual({
       next: 4,
       stops: [...held.stops, { ...file.stops[0], id: "s2" }],
@@ -60,12 +60,14 @@ describe("the stops a first mate's move left here", () => {
     });
   });
 
-  it("stay with the moved record while a run holds the work folder", () => {
+  it("stay with the moved record while a run holds the work folder", async () => {
     const { aside, workDir, task, file } = leftHome();
     const release = lockFolder(workDir, { pid: process.ppid, alive: () => true });
     try {
       const lines: string[] = [];
-      expect(takeStopsLeftHere(aside, workDir, (line) => lines.push(line))).toEqual([]);
+      await expect(takeStopsLeftHere(aside, workDir, (line) => lines.push(line))).resolves.toEqual(
+        [],
+      );
       expect(readStops(task)).toEqual(file);
       expect(lines).toHaveLength(1);
     } finally {

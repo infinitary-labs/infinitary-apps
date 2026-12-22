@@ -1034,7 +1034,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }
       if (isHomeMoveOrderChannel(channel)) return homeMove.answer(channel, args);
       // A kept job's own check or remove, the home's Kept running asks (docs/leftover-programs.md).
-      if (channel === KEPT_JOB_ORDER) return runKeptJobHere(keptRoots(placedTasks.tasksDir), args);
+      if (channel === KEPT_JOB_ORDER)
+        return keptRoots(placedTasks.tasksDir).then((roots) => runKeptJobHere(roots, args));
       // The home's pass over the working files kept apart here (docs/helper.md, "Kept working files").
       if (channel === KEPT_FILES_ORDER) return placedTasks.kept.pass(args);
       if (channel === STANDBY_LOCK_ORDER) return standbyLock.answer(args);

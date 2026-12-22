@@ -21,7 +21,7 @@ import { openDatabase } from "../storage/db";
 import { keptJobsFile, keptJobsText, readKeptJobs, withComputer } from "../tasks/keptJobs";
 import { TaskPlacement } from "../tasks/taskPlacement";
 import { TaskService } from "../tasks/taskService";
-import { joinedStops, readStops, stopsFile, stopsText } from "../tasks/taskStops";
+import { holdsStops, joinedStops, readStops, stopsFile, stopsText } from "../tasks/taskStops";
 import { TaskWriter } from "../tasks/taskWriter";
 import { git } from "../workspace/git";
 import { bringTaskFolders, type CopyHandOver, handOverCopy, worktreeAdmin } from "./handOverCopies";
@@ -165,7 +165,7 @@ export async function handOverWork(
       const own = join(homeData, "crewmates", id);
       const account = accountOf(folder);
       await bringTaskFolders(folder, own, join(aside, "crewmates", id), journal);
-      bringStops(folder, own, join(aside, "crewmates", id), journal);
+      await bringStops(folder, own, join(aside, "crewmates", id), journal);
       carryOutbox(folder, join(own, "placed"), journal);
       // A conversation that keeps no git worktree works in its task folder's own `work`.
       let copy = join(workDir, "worktrees", id);
@@ -240,11 +240,16 @@ export async function handOverWork(
  * the first mate's for the task, after any it holds itself, and the
  * service's file goes aside.
  */
-function bringStops(folder: string, own: string, aside: string, journal: HandOverJournal): void {
+async function bringStops(
+  folder: string,
+  own: string,
+  aside: string,
+  journal: HandOverJournal,
+): Promise<void> {
+  if (!(await holdsStops(folder))) return;
   const from = stopsFile(folder);
-  if (!existsSync(from)) return;
   const to = stopsFile(own);
-  if (!existsSync(to)) {
+  if (!(await holdsStops(own))) {
     journal.rename(from, to);
     return;
   }

@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, readdirSync, renameSync } from "node:fs";
+import { mkdir, readdir, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { placedTaskIdSchema } from "@shared/workIdentity";
 import { FolderBusyError, lockFolder } from "../helper/lock";
-import { handOverStops, stopsFile } from "../tasks/taskStops";
+import { handOverStops, holdsStops, stopsFile } from "../tasks/taskStops";
 
 /**
  * The computer a first mate moved away from keeps the stops and keeps its
@@ -18,22 +18,22 @@ import { handOverStops, stopsFile } from "../tasks/taskStops";
  * there; a run already holding it leaves them in the set-aside record.
  * Answers the tasks whose stops it took.
  */
-export function takeStopsLeftHere(
+export async function takeStopsLeftHere(
   aside: string,
   workDir: string,
   log: (line: string) => void,
-): string[] {
+): Promise<string[]> {
   const crewmates = join(aside, "crewmates");
   let names: string[];
   try {
-    names = readdirSync(crewmates);
+    names = await readdir(crewmates);
   } catch {
     return [];
   }
-  const left = names.filter(
-    (name) =>
-      placedTaskIdSchema.safeParse(name).success && existsSync(stopsFile(join(crewmates, name))),
-  );
+  const left: string[] = [];
+  for (const name of names)
+    if (placedTaskIdSchema.safeParse(name).success && (await holdsStops(join(crewmates, name))))
+      left.push(name);
   if (!left.length) return [];
   let release: () => void;
   try {
@@ -52,10 +52,10 @@ export function takeStopsLeftHere(
       const from = join(crewmates, task);
       const to = join(workDir, "tasks", task);
       try {
-        if (existsSync(stopsFile(to))) handOverStops(from, to);
+        if (await holdsStops(to)) handOverStops(from, to);
         else {
-          mkdirSync(to, { recursive: true, mode: 0o700 });
-          renameSync(stopsFile(from), stopsFile(to));
+          await mkdir(to, { recursive: true, mode: 0o700 });
+          await rename(stopsFile(from), stopsFile(to));
         }
         taken.push(task);
       } catch (error) {

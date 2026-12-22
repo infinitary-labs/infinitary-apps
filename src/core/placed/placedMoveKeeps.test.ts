@@ -237,7 +237,7 @@ describe("the stops and keeps a first mate's move left on the computer it moved 
     writeFileSync(join(job.folder, "backup.log"), "backed up 112 files\n");
 
     await at.stopComputer();
-    expect(takeStopsLeftHere(aside, at.dataDir, () => {})).toEqual([TASK]);
+    await expect(takeStopsLeftHere(aside, at.dataDir, () => {})).resolves.toEqual([TASK]);
     await at.restartComputer();
 
     await expect

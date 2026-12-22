@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { access } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import {
   KEPT_JOB_ORDER,
@@ -230,9 +230,12 @@ export async function runKeptJobHere(
  * one a first mate that moved away left its own jobs running in
  * (docs/leftover-programs.md, "A first mate's move").
  */
-export function keptRoots(tasksDir: string): string[] {
+export async function keptRoots(tasksDir: string): Promise<string[]> {
   const own = keptRoot(tasksDir);
   const data = dirname(dirname(tasksDir));
-  if (existsSync(join(data, "firstmate.db"))) return [own];
-  return [own, keptRoot(join(data, "crewmates"))];
+  const homeHere = await access(join(data, "firstmate.db")).then(
+    () => true,
+    () => false,
+  );
+  return homeHere ? [own] : [own, keptRoot(join(data, "crewmates"))];
 }

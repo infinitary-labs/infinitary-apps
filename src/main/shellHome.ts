@@ -209,13 +209,12 @@ export class ShellHome {
     // (docs/leftover-programs.md, "A first mate's move"); the copy a
     // takeover started from carried them, so a step-down leaves them aside.
     if (aside && work && !handOver.steppedDown)
-      try {
-        takeStopsLeftHere(aside, work.dataDir, (line) => console.warn(`[shell] ${line}`));
-      } catch (error) {
-        console.warn(
-          `[shell] the stops registered here stay with the moved record: ${String(error)}`,
-        );
-      }
+      await takeStopsLeftHere(aside, work.dataDir, (line) => console.warn(`[shell] ${line}`)).catch(
+        (error: unknown) =>
+          console.warn(
+            `[shell] the stops registered here stay with the moved record: ${String(error)}`,
+          ),
+      );
     const joinedAt = this.host.now();
     this.host.firstMates.joinAsTop(handOver.grant, joinedAt, handOver.name);
     this.options.joined.keepHomeNumber(handOver.homeNumber);

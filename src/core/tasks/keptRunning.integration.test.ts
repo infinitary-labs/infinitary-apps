@@ -219,11 +219,11 @@ describe("kept running", () => {
     const left = join(data, "kept", "task-1-s1");
     mkdirSync(left, { recursive: true });
     writeFileSync(join(left, "backup.timer"), "[Timer]\nOnCalendar=daily\n");
-    await expect(runKeptJobHere(keptRoots(tasksDir), order(left))).resolves.toEqual({
+    await expect(runKeptJobHere(await keptRoots(tasksDir), order(left))).resolves.toEqual({
       outcome: "ran",
     });
     writeFileSync(join(data, "firstmate.db"), "");
-    await expect(runKeptJobHere(keptRoots(tasksDir), order(left))).rejects.toThrow(
+    await expect(runKeptJobHere(await keptRoots(tasksDir), order(left))).rejects.toThrow(
       /not a kept job's folder/,
     );
     expect(existsSync(join(left, "backup.timer"))).toBe(true);

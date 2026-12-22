@@ -7,6 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { access } from "node:fs/promises";
 import { userInfo } from "node:os";
 import { basename, dirname, join } from "node:path";
 import {
@@ -99,6 +100,14 @@ const EMPTY: TaskStopsFile = { next: 1, stops: [] };
 /** The stops file of a task's folder. */
 export function stopsFile(taskFolder: string): string {
   return join(taskFolder, STOPS_FILE_NAME);
+}
+
+/** Whether a task's folder holds a stops file, read off the main thread. */
+export function holdsStops(taskFolder: string): Promise<boolean> {
+  return access(stopsFile(taskFolder)).then(
+    () => true,
+    () => false,
+  );
 }
 
 /** The task's stops, oldest first; a missing or unreadable file holds none. */

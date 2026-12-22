@@ -76,6 +76,7 @@ export class DeclaredCloses {
           ...(settled ? { settled } : {}),
         }
       : undefined;
+    const reader = handoff && readerWroteCard(this.host.tasks, card);
     const close = () =>
       this.closing.closeTask(record.id, {
         status: "done",
@@ -85,7 +86,7 @@ export class DeclaredCloses {
         ...(signedOff ? { data: { signedOff: true } } : {}),
         ...(handoff ? { answerHandoff: handoff } : {}),
         ...(handoff && carried ? { answerCarried: carried } : {}),
-        ...(handoff && readerWroteCard(this.host.tasks, card) ? { answerReader: true } : {}),
+        ...(reader ? { answerReader: true } : {}),
       });
     if (choice && handoff && this.settle.closeHookCovers(record))
       this.host.notifyOp(
@@ -96,6 +97,7 @@ export class DeclaredCloses {
             card: { id: card.id, title: card.title, taskId: record.id },
             choice: { id: choice.id, label: choice.label, carried },
             automatic: handoff.automatic,
+            ...(reader ? { readerCard: true as const } : {}),
           },
         },
         "agent",

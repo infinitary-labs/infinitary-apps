@@ -28,6 +28,7 @@ import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
 import { isCardClosedSteer } from "./captainWakes";
 import type { CrewmateSpec } from "./crewSession";
+import { readerSavedLine } from "./readerData";
 import { renderWake } from "./wakes";
 import { branchFromSource, handOffShape, sourceComingHome } from "./workShape";
 
@@ -490,6 +491,28 @@ describe("the deliverable axis (Task B)", () => {
     });
   }
 
+  it("marks both reader words before a hook answers", async () => {
+    const { supervisor, card, tasks, taskId, opWakes } = await heldAnswer([
+      { id: "read", label: "Read", default: true },
+      { id: "later", label: "Later" },
+    ]);
+    const get = tasks.get.bind(tasks);
+    vi.spyOn(tasks, "get").mockImplementation((id) => {
+      const task = get(id);
+      return id === taskId && task?.shape
+        ? { ...task, shape: { ...task.shape, unsafe_data_reader: true } }
+        : task;
+    });
+    supervisor.settling.declared.closeAnsweredTask(
+      card,
+      { how: "chose", action: "read" },
+      "captain",
+    );
+    const wake = opWakes.find((w) => w.wake.facts.kind === "card-choice");
+    expect(wake?.line).toContain(readerSavedLine(`card:${card.id}`, card.title));
+    expect(wake?.line).toContain(readerSavedLine(`card:${card.id}`, "Read"));
+  });
+
   it.each(["host", "captain"] as const)(
     "queues the %s choice before a hook answers",
     async (by) => {
@@ -529,6 +552,7 @@ describe("the deliverable axis (Task B)", () => {
       expect(wake?.wake.facts).not.toHaveProperty("carriedOut");
       if (by === "host") {
         expect(wake?.line).toContain("the user did not pick it");
+        expect(wake?.line).toContain("this task's Decision cards setting");
         expect(wake?.line).not.toContain("[user]");
       }
       await vi.waitFor(() =>

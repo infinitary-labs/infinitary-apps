@@ -113,6 +113,7 @@ export type CaptainFacts =
       card: { title: string; id?: string; taskId?: string };
       source?: "chrome" | "frame";
       choice: WakeChoice;
+      readerCard?: true;
       /**
        * The app made this choice under a Decision cards setting
        * (docs/fleet.md, "Decision cards"): the captain did not pick it.
@@ -739,6 +740,13 @@ function standingText(facts: Extract<WakeFacts, { kind: "card-choice" }>): strin
 export const AUTOMATIC_ANSWER_WORDS =
   "The app made this choice automatically under the Decision cards setting named in automatic; the user did not pick it. Their setting authorizes it as their click would; never say they chose it.";
 
+function automaticSetting(mark: AutomaticChoiceMark): string {
+  // i18n-exempt: served to the model
+  return mark.source === "task"
+    ? "this task's Decision cards setting"
+    : "its project's Decision cards setting";
+}
+
 /**
  * The app's choice on a crewmate's card under a Decision cards setting: its
  * crewmate hears it was the app's, never the user's, and that a reply may
@@ -749,9 +757,7 @@ function renderAutomaticChoice(
   mark: AutomaticChoiceMark,
 ): string {
   // i18n-exempt: served to the crewmate, never shown to a person
-  const where = mark.source === "task" ? "this task's" : "its project's";
-  // i18n-exempt: served to the crewmate, never shown to a person
-  return `Card "${facts.card.title}": the app chose "${facts.choice.label}" (${facts.choice.id}) automatically under ${where} Decision cards setting, with every recommended answer; the user did not pick it. A note tells the user what was chosen, and the user may reply to change course: carry on with this choice until they do.${answersText(facts.choice, "host")}`;
+  return `Card "${facts.card.title}": the app chose "${facts.choice.label}" (${facts.choice.id}) automatically under ${automaticSetting(mark)}, with every recommended answer; the user did not pick it. A note tells the user what was chosen, and the user may reply to change course: carry on with this choice until they do.${answersText(facts.choice, "host")}`;
 }
 
 function renderBrowserGone(facts: Extract<WakeFacts, { kind: "card-choice" }>): string {
@@ -1025,12 +1031,19 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
     // The app's Decline (INF-3108) is the captain's no to every choice.
     const declined = facts.choice.id === DECLINE_ACTION_ID ? ` ${DECLINE_WORDS}` : "";
     if (facts.to === "firstmate") {
-      const about = `card "${facts.card.title}"${facts.card.id ? ` (${facts.card.id})` : ""}${facts.card.taskId ? ` on task ${facts.card.taskId}` : ""}`;
+      const words = readerCardWords(facts.card.id ?? "", facts.readerCard);
+      const label = words(facts.choice.label);
+      const finish = (line: string) => (facts.readerCard ? withReaderDataReminder(line) : line);
+      const about = `card "${words(facts.card.title)}"${facts.card.id ? ` (${facts.card.id})` : ""}${facts.card.taskId ? ` on task ${facts.card.taskId}` : ""}`;
       if (facts.automatic)
-        return `[fm-op] The app chose "${facts.choice.label}" (${facts.choice.id}) on ${about}. ${AUTOMATIC_ANSWER_WORDS}${answersText(facts.choice, "host")}${carriedText(facts.choice.carried, "firstmate")}`;
-      return facts.source === "frame"
-        ? `[fm-op] a script chose "${facts.choice.label}" (${facts.choice.id}) on ${about}.${valueText(facts.choice)}${answersText(facts.choice, facts.source)}`
-        : `[user]\n${facts.choice.label}\nChoice on ${about}${facts.through ? `, ${fromWords(facts.through)}` : ""}.${declined}${declinedStepText(facts.declinedStep)}${facts.carriedOut ? ` ${CARRIED_OUT_WORDS}` : ""}${standingText(facts)}${valueText(facts.choice)}${answersText(facts.choice)}${carriedText(facts.choice.carried, "firstmate")}`;
+        return finish(
+          `[fm-op] The app chose "${label}" (${facts.choice.id}) on ${about} automatically under ${automaticSetting(facts.automatic)}; the user did not pick it. Their setting authorizes it as their click would; never say they chose it.${answersText(facts.choice, "host")}${carriedText(facts.choice.carried, "firstmate")}`,
+        );
+      return finish(
+        facts.source === "frame"
+          ? `[fm-op] a script chose "${label}" (${facts.choice.id}) on ${about}.${valueText(facts.choice)}${answersText(facts.choice, facts.source)}`
+          : `[user]\n${label}\nChoice on ${about}${facts.through ? `, ${fromWords(facts.through)}` : ""}.${declined}${declinedStepText(facts.declinedStep)}${facts.carriedOut ? ` ${CARRIED_OUT_WORDS}` : ""}${standingText(facts)}${valueText(facts.choice)}${answersText(facts.choice)}${carriedText(facts.choice.carried, "firstmate")}`,
+      );
     }
     if (facts.browserGone) return renderBrowserGone(facts);
     if (facts.automatic) return renderAutomaticChoice(facts, facts.automatic);

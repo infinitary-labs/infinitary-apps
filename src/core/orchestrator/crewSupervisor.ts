@@ -636,7 +636,12 @@ export class CrewSupervisor {
                 ...(outcome.receipt?.head || review?.headSha
                   ? { head: outcome.receipt?.head ?? review?.headSha }
                   : {}),
-                ...(outcome.stillOpen ? { open: outcome.stillOpen } : {}),
+                ...(outcome.stillOpen
+                  ? {
+                      // i18n-exempt: a clause of the crewmate's wake, whose text gives the hook's words
+                      open: outcome.hookHeld ? "a hook kept it open" : outcome.stillOpen,
+                    }
+                  : {}),
                 ...(asked.length > 0 ? { asked } : {}),
                 text: outcome.text,
               },

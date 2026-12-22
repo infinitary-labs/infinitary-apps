@@ -54,7 +54,7 @@ export type DoneCloseInput = {
   dropWaiting?: readonly number[];
 };
 
-const DONE_LEASE = "a close as done";
+export const DONE_LEASE = "a close as done";
 // i18n-exempt: the settle tool reports a concurrent close to the first mate.
 const CLOSED_DURING_CHECK = "it is already closed.";
 
@@ -276,7 +276,7 @@ export class DoneClose {
             });
       if (hook) {
         const held = await hook;
-        if (held) return refuse(held);
+        if (held) return { ok: false, text: held };
         const after = check();
         if (after) return after;
       }
@@ -707,7 +707,7 @@ export class DoneClose {
       });
       if (hook) {
         const held = await hook;
-        if (held) return refuse(held);
+        if (held) return { ok: false, text: held };
         const current = this.host.tasks.get(record.id);
         if (!current || TaskService.isClosed(current)) return refuse(CLOSED_DURING_CHECK);
       }

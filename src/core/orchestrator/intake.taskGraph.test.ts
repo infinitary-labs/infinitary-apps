@@ -1557,6 +1557,41 @@ describe("parent tasks with planned children", () => {
     expect(closeRuns).toHaveBeenCalledTimes(4);
   });
 
+  it("names the hook that kept a landed task open, to the first mate and its crewmate", async () => {
+    const closeRuns = () => [
+      {
+        id: "tracker",
+        name: "tracker",
+        event: "TaskCompleted" as const,
+        matcher: "",
+        parts: ["echo 'no evidence' >&2; exit 2"],
+        files: [],
+        timeout: 5,
+      },
+    ];
+    const crewmate = fakeCrewmate();
+    const { supervisor, tasks } = setup(crewmate, {
+      hooks: { closeRuns, runsFor: () => [], copies: () => "." },
+    });
+    const { taskId } = await supervisor.intake.commission({
+      title: "Build the meter",
+      intent: intentOf("Build the meter"),
+    });
+    await tick();
+    crewmate.finishPrompt();
+    await tick();
+    const landed =
+      'Merged "Build the meter" into main. The hook "tracker" kept SCR-1 open: no evidence. Once that is fixed, the task can be closed as done.';
+    expect(await supervisor.settling.settle.settleTask(taskId, "land", undefined, "captain")).toBe(
+      landed,
+    );
+    expect(tasks.get(taskId)?.status).toBe("active");
+    await vi.waitFor(() => expect(crewmate.promptCalls.at(-1)).toContain(landed));
+    expect(crewmate.promptCalls.at(-1)).toContain(
+      "The task stays open because a hook kept it open;",
+    );
+  });
+
   it("closes a parent no crewmate holds once every child is closed", async () => {
     const { supervisor, tasks } = setup(fakeCrewmate());
     const planOf = (title: string, parent?: string) =>

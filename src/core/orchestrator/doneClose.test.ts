@@ -1294,7 +1294,7 @@ describe("a close refusal names a wait's own owner and the first mate's way firs
   });
 });
 
-function hooked(command: string) {
+function hooked(command?: string) {
   const world: SettleWorld = settleWorld({
     closeHook: (record, claim) =>
       closeHooks(
@@ -1307,8 +1307,9 @@ function hooked(command: string) {
             event: "TaskCompleted",
             matcher: "",
             name: "tracker",
-            parts: [command],
+            parts: [command ?? ""],
             files: [],
+            ...(command ? {} : { refuse: "guard was not found" }),
             timeout: 1,
           },
         ],
@@ -1323,14 +1324,23 @@ it("keeps the task open when TaskCompleted exits 2", async () => {
   const world = hooked("cat >/dev/null; echo 'missing evidence' >&2; exit 2");
   expect(await world.done.close(TASK, { fromRecord: true })).toMatchObject({
     ok: false,
-    text: expect.stringContaining("missing evidence"),
+    text: `The hook "tracker" kept ${world.tasks.get(TASK)?.key} open: missing evidence. Once that is fixed, the task can be closed as done.`,
   });
   expect(world.tasks.get(TASK)?.status).toBe("active");
 });
 
-it.each(["exit 1", "sleep 5"])("holds a close when the tracker fails with %s", async (command) => {
+it.each([
+  ["exit 1", "no reason given."],
+  ["echo 'Is it done?' >&2; exit 1", "Is it done?"],
+  ["sleep 5", "it ran past its time limit (1 seconds)."],
+  [undefined, "it could not start (guard was not found)."],
+])("holds a close when the tracker fails with %s", async (command, words) => {
   const world = hooked(command);
-  expect((await world.done.close(TASK, { fromRecord: true })).ok).toBe(false);
+  const { ok, text } = await world.done.close(TASK, { fromRecord: true });
+  expect(ok).toBe(false);
+  expect(text).toBe(
+    `The hook "tracker" kept ${world.tasks.get(TASK)?.key} open: ${words} Once that is fixed, the task can be closed as done.`,
+  );
   expect(world.tasks.get(TASK)?.status).toBe("active");
 });
 

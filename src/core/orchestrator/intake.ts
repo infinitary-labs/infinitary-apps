@@ -42,6 +42,7 @@ import { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
 import type { InterruptSource, TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { DONE_LEASE } from "./doneClose";
 import { IntakeReviews } from "./intakeReviews";
 import {
   assertDeliverableConstraints,
@@ -1206,7 +1207,7 @@ export class TaskIntake {
       };
       const hook = done && this.host.closeHook?.(record, { reason: "finished", evidence: text });
       if (hook) {
-        const lease = locks.claim(record.id, "a close as done");
+        const lease = locks.claim(record.id, DONE_LEASE);
         void hook
           .then((held) => {
             const current = this.options.tasks.get(record.id);

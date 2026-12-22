@@ -17,6 +17,13 @@ export type CloseHook = (
   claim: Claim,
 ) => Promise<string | undefined> | undefined;
 
+/** Which hook kept a task open and its own words, ended as a sentence so the next one reads apart. */
+function heldBy(hook: string, task: string, words: string): string {
+  const end = /[.!?\u2026]$/.test(words) ? "" : ".";
+  // i18n-exempt: part of the hold's text, English as every close refusal is.
+  return `The hook "${hook}" kept ${task} open: ${words}${end}`;
+}
+
 export async function closeHooks(
   tasks: TaskService,
   record: TaskRecord,
@@ -43,6 +50,7 @@ export async function closeHooks(
     pr_url: record.delivery?.prUrl,
     head_sha: claim.head ?? record.delivery?.headSha,
   };
+  const handle = record.key || record.id;
   const answers = await Promise.all(
     runs.map(async (run) => {
       const end = await runHook(run, input, { owner: record.id, cwd, copies }).catch(
@@ -51,16 +59,16 @@ export async function closeHooks(
       const answer = preAnswer(end);
       return {
         ref: externalRefOf(end),
-        held: "words" in answer ? `${run.name}: ${answer.words}` : undefined,
+        held: "words" in answer ? heldBy(run.name, handle, answer.words) : undefined,
       };
     }),
   );
   const externalRef = answers.find((answer) => answer.ref)?.ref;
   if (externalRef) tasks.delivery.recordChangeEvidence(record.id, { externalRef });
-  const held = answers.flatMap((answer) => (answer.held ? [answer.held] : [])).join(" ");
-  if (!held) return;
-  // i18n-exempt: the hook result and retry instructions are served to the first mate as task evidence.
-  const text = `TaskCompleted held the close. ${held} Resolve the hook's objection and try closing again.`;
+  const held = answers.flatMap((answer) => (answer.held ? [answer.held] : []));
+  if (held.length === 0) return;
+  // i18n-exempt: one text for the first mate's tool answer, the timeline and the record's line, English as every close refusal is.
+  const text = `${held.join(" ")} Once that is fixed, the task can be closed as done.`;
   tasks.note(record.id, text, { actor: "host", news: true });
   return text;
 }

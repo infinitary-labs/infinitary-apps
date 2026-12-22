@@ -1,6 +1,8 @@
 import { execFile } from "node:child_process";
 import {
   chmodSync,
+  constants,
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -10,10 +12,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { LEFTOVERS_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
+import { LEFTOVERS_DATA_KEY, leftoversLine, leftoversOf } from "@shared/leftoverPrograms";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
 import { PlacedTasks } from "../helper/placedTasks";
 import { readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
@@ -85,6 +87,45 @@ async function detached(
     expect(stdout.trim()).toMatch(/(^|\/)sleep$/);
   }, WAIT);
   return pid;
+}
+
+/**
+ * Starts a program the system adopts whose own program file is named
+ * `name`, working in `cwd`, holding `file` open and bound to `socket`. The
+ * file is a copy of Node, since a Mac refuses to run a copy of its own
+ * programs; the copy shares the original's blocks where the disk can.
+ */
+async function programNamed(
+  name: string,
+  root: string,
+  { cwd = root, file, socket }: { cwd?: string; file?: string; socket?: string },
+): Promise<number> {
+  const bin = join(root, "bin", name);
+  mkdirSync(join(root, "bin"), { recursive: true });
+  if (!existsSync(bin)) copyFileSync(process.execPath, bin, constants.COPYFILE_FICLONE);
+  const ready = join(root, `ready-${readdirSync(root).length}`);
+  const script = `const fs = require("node:fs"); const [file, socket, ready] = process.argv.slice(1);
+    if (file) fs.openSync(file, "r");
+    const done = () => fs.writeFileSync(ready, String(process.pid));
+    if (socket) require("node:net").createServer().listen(socket, done); else done();
+    setInterval(() => {}, 60_000);`;
+  await exec(
+    "/bin/sh",
+    [
+      "-c",
+      '("$@" </dev/null >/dev/null 2>&1 &)',
+      "sh",
+      bin,
+      "-e",
+      script,
+      file ?? "",
+      socket ?? "",
+      ready,
+    ],
+    { cwd, timeout: 2_000 },
+  );
+  await vi.waitFor(() => expect(readFileSync(ready, "utf8")).toMatch(/^\d+$/), WAIT);
+  return Number(readFileSync(ready, "utf8"));
 }
 
 function killAll(pids: readonly number[]): void {
@@ -251,6 +292,107 @@ describe("a closed task's leftover programs", () => {
       expect(await running(owned)).toBe(true);
     } finally {
       world.end();
+    }
+  });
+
+  /**
+   * Outside issue 2216: Docker restarted while the task was open, so its
+   * machine's process was younger than the task and still held a file a
+   * container had read from the task's folder; the close ended it, and every
+   * container on the computer with it.
+   */
+  it("leaves Docker's machine running and names it, and still ends the other holder", async () => {
+    const root = scratchDir("infinitary-leftover-docker-");
+    const tasks = new PlacedTasks(join(root, "work"), join(root, "worktrees"));
+    const { temp } = tasks.ensure("task-closed");
+    mkdirSync(temp, { recursive: true });
+    writeFileSync(join(temp, "app.conf"), "port = 80\n");
+    const startedAt = Date.now() - 60_000;
+    const pids: number[] = [];
+    try {
+      const machine = await programNamed("com.apple.Virtualization.VirtualMachine", root, {
+        file: join(temp, "app.conf"),
+      });
+      pids.push(machine);
+      const left = await detached("exec sleep 307", temp, join(root, "left.pid"));
+      pids.push(left);
+
+      const report = await placedLeftovers(tasks, { graceMs: 2000 })("task-closed", { startedAt });
+
+      expect(report).toEqual({
+        stops: [],
+        programs: [{ pid: left, name: "sleep", outcome: "ended", started: expect.any(String) }],
+        holders: "checked",
+        leftRunning: [
+          {
+            pid: machine,
+            name: "com.apple.Virtualization.VirtualMachine",
+            started: expect.any(String),
+          },
+        ],
+      });
+      expect(leftoversLine(report)).toBe(
+        `Leftovers at close: sleep (${left}) ended; left running, as part of a shared virtual machine: com.apple.Virtualization.VirtualMachine (${machine}).`,
+      );
+      expect(await running(machine)).toBe(true);
+      await vi.waitFor(async () => expect(await running(left)).toBe(false), WAIT);
+    } finally {
+      killAll(pids);
+    }
+  });
+
+  /**
+   * Outside issue 1500: a Lima machine started from a shell in the task's
+   * folder leaves limactl and the ssh connection it detaches working there.
+   * One whose own folder is inside the task's goes with it, as before.
+   */
+  it("leaves a shared Lima machine started in the folder, and ends one kept inside it", async () => {
+    const root = socketScratchDir("inf-lima-");
+    const tasks = new PlacedTasks(join(root, "work"), join(root, "trees"));
+    const { temp } = tasks.ensure("t1");
+    const shared = join(root, "lima", "default");
+    const own = join(temp, "lima", "try");
+    for (const folder of [shared, own]) mkdirSync(folder, { recursive: true });
+    const pids: number[] = [];
+    try {
+      const lima = await programNamed("limactl", root, {
+        cwd: temp,
+        socket: join(shared, "ha.sock"),
+      });
+      const ssh = await programNamed("ssh", root, {
+        cwd: temp,
+        socket: join(shared, "ssh.sock.cwpbFv5K2BuoCAYK"),
+      });
+      // An ssh of the task's own, connected to no machine.
+      const tunnel = await programNamed("ssh", root, { cwd: temp });
+      // Lima keeps its log open in the machine's folder, which is what Linux lists it by.
+      const log = join(own, "ha.stderr.log");
+      writeFileSync(log, "");
+      const ownLima = await programNamed("limactl", root, {
+        file: log,
+        socket: join(own, "ha.sock"),
+      });
+      pids.push(lima, ssh, tunnel, ownLima);
+
+      const report = await placedLeftovers(tasks, { graceMs: 2000 })("t1", {
+        startedAt: Date.now() - 60_000,
+      });
+
+      expect(report.leftRunning?.map(({ pid, name }) => [name, pid]).sort()).toEqual([
+        ["limactl", lima],
+        ["ssh", ssh],
+      ]);
+      expect(
+        report.programs
+          .map(({ pid, outcome }) => [pid, outcome])
+          .sort(([a], [b]) => Number(a) - Number(b)),
+      ).toEqual([tunnel, ownLima].sort((a, b) => a - b).map((pid) => [pid, "ended"]));
+      expect(await running(lima)).toBe(true);
+      expect(await running(ssh)).toBe(true);
+      expect(await running(tunnel)).toBe(false);
+      expect(await running(ownLima)).toBe(false);
+    } finally {
+      killAll(pids);
     }
   });
 

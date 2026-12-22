@@ -102,6 +102,9 @@ export const programOutcomeSchema = z.object({
 });
 export type ProgramOutcome = z.infer<typeof programOutcomeSchema>;
 
+/** A program of a shared virtual machine that held the task's folders, as the system lists it. */
+export const leftRunningSchema = programOutcomeSchema.omit({ outcome: true });
+
 /**
  * What a close did about a task's leftovers. `handedTo` names the task that
  * carries the work on and took the stops instead of running them (by key); `holders` says
@@ -126,6 +129,12 @@ export const leftoversReportSchema = z.object({
   kept: z.array(taskKeepSchema.omit({ cwd: true, at: true })).optional(),
   /** How each keep's remove went at a discard, cancel or failure close, after the stops. */
   removed: z.array(stopOutcomeSchema).optional(),
+  /**
+   * The programs of a virtual machine or container runtime the whole
+   * computer shares that held the task's folders, which the close left
+   * running on purpose: named, never an unresolved leftover.
+   */
+  leftRunning: z.array(leftRunningSchema).optional(),
   /** How many keeps went to `handedTo` with the stops. */
   handedKeeps: z.number().int().nonnegative().optional(),
 });
@@ -142,13 +151,15 @@ export function reportsAnything(report: LeftoversReport): boolean {
     (report.handedKeeps ?? 0) > 0 ||
     (report.kept?.length ?? 0) > 0 ||
     (report.removed?.length ?? 0) > 0 ||
+    (report.leftRunning?.length ?? 0) > 0 ||
     report.holders === "unreadable"
   );
 }
 
 /**
  * What the close left behind: a stop or a keep's remove that did not run
- * cleanly, or a program that survived. A job kept on purpose is not a leftover.
+ * cleanly, or a program that survived. A job kept on purpose is not a
+ * leftover, nor is a shared virtual machine the close never tried to end.
  */
 export function leftoversKept(report: LeftoversReport): {
   stops: StopOutcome[];
@@ -218,6 +229,11 @@ export function leftoversParts(report: LeftoversReport): string[] {
   for (const program of report.programs) {
     parts.push(`${program.name || "a program"} (${program.pid}) ${PROGRAM_WORDS[program.outcome]}`);
   }
+  const running = (report.leftRunning ?? []).map(
+    (program) => `${program.name || "a program"} (${program.pid})`,
+  );
+  if (running.length > 0)
+    parts.push(`left running, as part of a shared virtual machine: ${running.join(", ")}`);
   if (report.holders === "unreadable") parts.push("its folders could not be checked for programs");
   return parts;
 }

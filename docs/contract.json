@@ -199317,6 +199317,31 @@
                     ]
                   }
                 },
+                "leftRunning": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pid": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "started": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "pid",
+                      "name"
+                    ]
+                  }
+                },
                 "handedKeeps": {
                   "type": "integer",
                   "minimum": 0,

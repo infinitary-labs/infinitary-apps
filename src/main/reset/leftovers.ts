@@ -14,7 +14,7 @@ export const LEFTOVER_WAIT_MS = 15_000;
 const LOOK_MS = 1_000;
 
 export type LeftoverSeams = {
-  /** The programs holding the folder outside `kept`, never this app or anything it started. */
+  /** The programs holding the folder outside `kept`, never this app, anything it started or a shared virtual machine. */
   find: (folder: string, kept: readonly string[]) => Promise<HoldersReading>;
   end: (holder: FolderHolder) => Promise<ProgramOutcome>;
   wait: (ms: number) => Promise<void>;

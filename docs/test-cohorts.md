@@ -193,6 +193,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/orchestrator/changeChecks.test.ts` | real git at the run's own priority | 5 s default (Mac slowest case 0.59 s) |
 | `src/core/orchestrator/changeChecks.watch.test.ts` | real git at the run's own priority | 5 s default (Mac slowest case 0.36 s) |
 | `src/core/orchestrator/changeCutover.test.ts` | real Git project setup and isolated forge | 5 s default |
+| `src/core/orchestrator/conflictRepair.local.git.test.ts` | real git: a reviewed local-only task whose project has a GitHub origin, its merge click refused by a conflict, the rebased branch and repaired merge card, at the run's own priority | 10 s (fastest case 1.3 s on Linux) |
 | `src/core/orchestrator/changeMerge.test.ts` | real git at the run's own priority, the put-in's 300 + 900 ms backoff | 10 s (Mac slowest case 1.3 s, the retried put-in) |
 | `src/core/orchestrator/changePublication.test.ts` | real git at the run's own priority | 5 s default (Mac slowest case 0.66 s) |
 | `src/core/orchestrator/workingBranchRange.test.ts` | real git: a bare origin, a project folder and the task branch it pushes, at the run's own priority | 5 s, the budget its working branch cases carried; 10 s for the cases whose pull request is open onto another branch (Mac slowest case 1.4 s, the merge card walk) |

@@ -171,6 +171,7 @@
   "src/core/orchestrator/changeRebuild.local.git.test.ts": 3.8,
   "src/core/orchestrator/changeRebuild.review.git.test.ts": 4.2,
   "src/core/orchestrator/changeRebuild.test.ts": 4,
+  "src/core/orchestrator/conflictRepair.local.git.test.ts": 2.6,
   "src/core/orchestrator/crewBrief.context.test.ts": 5.8,
   "src/core/orchestrator/crewBrief.test.ts": 3.3,
   "src/core/orchestrator/crewPrograms.test.ts": 25.3,

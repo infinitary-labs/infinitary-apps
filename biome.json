@@ -755,6 +755,7 @@
         "!src/core/orchestrator/changeRebuild.test.ts",
         "!src/core/orchestrator/changeRebuild.review.git.test.ts",
         "!src/core/orchestrator/changeRebuild.local.git.test.ts",
+        "!src/core/orchestrator/conflictRepair.local.git.test.ts",
         "!src/core/orchestrator/settleService.localLand.git.test.ts",
         "!src/core/batches/workingBranchCombine.test.ts",
         "!src/core/workspace/clone.test.ts",

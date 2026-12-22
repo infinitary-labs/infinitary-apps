@@ -310,11 +310,16 @@ export class CheckChangeTool {
         const record = this.options.tasks.get(taskId.trim());
         const approval = currentCarefulApproval(record);
         const repo = approval && this.options.repos.get(approval.target.repoId);
+        // A local-only task whose project lives on a host records its careful
+        // approval with the completion offer's repository origin; a project
+        // with no host records the empty origin. Any other origin does not
+        // name this project's local address.
         if (
           !record ||
           !approval ||
           !repo ||
-          approval.target.origin !== "" ||
+          (approval.target.origin !== "" &&
+            approval.target.origin !== publicationRepo(record, repo).origin) ||
           this.options.tasks.policiesOf(record)?.delivery.value !== "local-only"
         )
           return located.said;

@@ -17,7 +17,7 @@ Turned on, it lists every hook found, each with:
 - its time limit, its own or 60 seconds, at most 10 minutes;
 - where it was found.
 
-Above the list, a line says hooks run on the computer that runs the crewmate, in its working copy, and that what the programs a command starts do is not kept.
+Above the list, a line says hooks around a call run on the computer that runs the crewmate, in its working copy, that hooks before a task closes run on the first mate's computer, and that what the programs a command starts do is not kept.
 No hook runs until the person presses its Turn on.
 A hook Infinitary does not run is listed as Not run, with the reason: another event than `PreToolUse`, `PostToolUse` or `TaskCompleted` (`Stop`, `SessionStart` and the rest), a hook type other than `command`, a command longer than 8,192 characters, a command naming a file over 1 MiB under the home or project folder, a command naming a file from the project's folder that has no kept copy, which would run what the crewmate's working copy holds (a user hook's `$CLAUDE_PROJECT_DIR/...`, `./...` or `../...` anywhere in the line, or a relative path where the line names its program or the script a shell or interpreter runs, such as `.claude/hooks/guard.sh` or `bash scripts/check.sh`; for a project hook, such a file missing from the project's folder), a matcher that is not a regular expression, a time limit that is not between 1 second and 10 minutes, or more than 64 hooks.
 Turning the row off stops every hook at once and keeps what was turned on, so turning it on again restores them.
@@ -29,7 +29,7 @@ An organization's hooks list above the person's under Set by your organization, 
 
 - The `hooks` key of the person's Claude Code user settings, read through the client library's own settings reader, its user tier alone.
 - Each project's `.claude/settings.json` and `.claude/settings.local.json`, read from the project's own folder, never a task's working copy; a project's hook covers only that project's tasks.
-- Hooks written in the row's Add a hook form, kept in Settings.
+- Hooks written in the row's Add a hook form, kept in Settings; one that runs before a task closes takes no matcher, so the form leaves that field out.
 
 A crewmate cannot add, change or turn on a hook: it writes only in its working copy, which is never a source.
 The first mate reads the list through the `hooks` catalog line and says which hooks are on; its offer opens Settings, General, and it never turns one on.
@@ -175,7 +175,8 @@ Never asked:
 
 ### After a hold
 
-A close as done answers with the hook's words, to the first mate or in the record's inline line.
+A close as done answers which hook kept the task open and its words, to the first mate or in the record's inline line, as in `The hook "Claude Code user settings: ~/bin/tracker-close" kept INF-12 open: K-42 has no evidence.`, then that the task can be closed as done once that is fixed.
+One that ran out of time or could not start says so in place of its words.
 After a merge, the words reach the first mate once for each merged version, in its `settle_task` answer when it made the merge and as a `settled` wake otherwise.
 The app does not ask again by itself for that version; the first mate's or the captain's next close as done does, without merging again.
 A held parent stays open and wakes the first mate once, until another of its parts closes; its next close as done asks again.

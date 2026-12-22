@@ -153,6 +153,8 @@ const CLOSED_OWNER_READS = (where: Where): Record<string, string> => ({
   INFINITARY_GIT_UPSTREAM_URL: CLOSED_ORIGIN,
   INFINITARY_GITHUB_CLI: "none",
   INFINITARY_TAILSCALE_BIN: "none",
+  // The browser door never reads or asks this computer's own Tailscale app (docs/browser-door.md).
+  INFINITARY_TAILSCALE_APP_BIN: "none",
   INFINITARY_RUN_START_ENTRY: join(where.dir, "no-start-entry"),
 });
 

@@ -60,6 +60,8 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Cancel move (a task's move that waits) | Hủy chuyển | The record's button while the move waits. |
 | captain | thuyền trưởng | The word a ship's crew uses; lowercase mid-sentence ("Chào mừng đến với Infinitary, thuyền trưởng."). |
 | card | thẻ | |
+| certificate (the HTTPS certificate Tailscale gives a computer's name) | chứng chỉ | "chứng chỉ HTTPS", as the Tailscale rows already say. |
+| certificate log (public, where certificates are recorded) | nhật ký chứng chỉ | "nhật ký chứng chỉ công khai". |
 | Chat (card button) | Trò chuyện | A verb, as buttons are ("nhấn **Trò chuyện**"); pages name it as the button shows. |
 | checksum | mã kiểm tra | "mã kiểm tra SHA-256". |
 | CI's queue (where a check run waits) | hàng đợi CI | As the app says it: “đang chờ trong hàng đợi CI”. |
@@ -218,6 +220,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | preset (keyboard) | bộ phím mẫu | |
 | priority: urgent / high / normal / low (a task's) | Khẩn cấp / Cao / Bình thường / Thấp | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private sites; signed-in sites | trang riêng tư; trang đã đăng nhập | Settings → Secrets and the browser page use the same words. |
+| private window (a browser's) | cửa sổ riêng tư | "ngoài cửa sổ riêng tư". |
 | project | dự án | |
 | project files (the .infinitary folder) | tệp của dự án | A docs page title and glossary entry; the folder name stays `.infinitary`. |
 | prompt (an automation's) | yêu cầu | What the first mate is told on a schedule, as in "Yêu cầu tác vụ". |
@@ -296,6 +299,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | tablet | máy tính bảng | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Kept as Git says it so it never collides with a task's "nhãn". |
 | tag (a project's name for a kind of task) | nhãn | "Nhãn", "Thêm nhãn", "Chưa gắn nhãn". |
+| tailnet (a person's Tailscale network) | mạng Tailscale của bạn | Never "tailnet", as the Tailscale rows already say. |
 | Take control / Return control (browser) | Tiếp quản / Trả lại quyền điều khiển | |
 | task | tác vụ | |
 | task board / its lanes | bảng tác vụ / Đang chờ bạn, Kho chờ, Đang xếp hàng, Đang làm, Xong · 7 ng | |

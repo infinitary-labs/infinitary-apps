@@ -142,6 +142,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 
 - `devices.md`: pairing, device keys and the threat review.
 - `connection.md`: the connection paired devices use.
+- `browser-door.md`: the browser door, pairing a browser, and the window drawn in it.
 - `view.md`: the app as a view of another Mac.
 - `helper.md`: running work for another computer with no window, and the one writer of each store under `userData/work/`.
 - `harness-policies.md`: Infinitary as the harness, each control it provides beside Claude Code's and Codex's, what Claude Code and Antigravity still enforce, and the Claude permission mode chosen from a Claude Code policy.

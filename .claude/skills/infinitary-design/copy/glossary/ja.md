@@ -44,6 +44,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | bot (a Discord bot) | ボット | Discord's own Japanese word; ボットトークン for its token. |
 | branch | ブランチ | GitHub Japanese docs. |
 | bring up to date | 最新の状態に更新 | Replaces rebase; 競合 (conflict) is avoided and the clash is said as 食い違い. |
+| browser (a web browser paired with the first mate) | ブラウザ | Without the long-vowel mark, as the card's Browser tab says; the button is 「+ ブラウザ」. |
 | builder (the crewmate whose change a review reads) | ビルダー | The crewmate whose change a review reads; ビルダーのプロバイダー. |
 | built in place | その場で作成 | Delivery with no branch or pull request. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | キャッシュ用の印 | |
@@ -56,6 +57,8 @@ A number placeholder sits directly against its counter with no space (「{count}
 | card | カード | Plain loanword. |
 | Careful | 慎重 | Rigor level. |
 | certificate | 証明書 | Only where the person chooses an organization's CA certificate. |
+| certificate (the HTTPS certificate Tailscale gives a computer's name) | 証明書 | 「HTTPS 証明書」, as the Tailscale rows already say. |
+| certificate log (public, where certificates are recorded) | 証明書ログ | 「公開の証明書ログ」. |
 | Chat (card button) | チャット | Plain loanword; pages name it as the button shows. |
 | check (of a finding) | 検証 | 「検証済み」「再検証が必要」; チェック stays for a pull request's checks. |
 | CI's queue (where a check run waits) | CI のキュー | As the app says it: 「CI のキューで待機中」. |
@@ -194,6 +197,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | out of reach | 連絡がつきません | Replaces offline; the short label is the same phrase. |
 | Override (a merge card's state where your words pass a hold) | 保留の解除 | Names what your words do: lift a hold (保留). |
 | Overruled (the Wrapped number) | 推奨を変更 | |
+| pair / paired (a browser with the first mate) | ペアリング | 「ペアリングしたブラウザ」, as paired devices are ペアリングしたデバイス. |
 | panel | パネル | Plain loanword. |
 | part (of a program) | パート | A program's sub-task. |
 | pause / paused | 一時停止 / 一時停止中 | Standard; 停止 stays for stop. |
@@ -211,6 +215,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | practice version (of the next batch) | 試しに組んだバージョン |  |
 | priority: urgent / high / normal / low (a task's) | 緊急 / 高 / 通常 / 低 | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private network | プライベートネットワーク | A network that joins computers wherever they are. |
+| private window (a browser's) | プライベートウインドウ | With Apple's ウインドウ spelling. |
 | project | プロジェクト | Standard. |
 | project files (a repository's .infinitary folder) | プロジェクトのファイル | The docs site page and glossary entry; the folder name stays `.infinitary`. |
 | provider | プロバイダー | Long-vowel mark per current Microsoft and Apple style. |
@@ -278,6 +283,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | tablet | タブレット | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | タグ | Git's word, as Japanese developer tools say it; the sentence names commits or patterns, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | タグ | The app's own word and the standard loanword in Japanese software; no plural form. 「タグを付ける」 for tagging a task, 「タグ別」 for By tag. |
+| tailnet (a person's Tailscale network) | Tailscale ネットワーク | Never 「tailnet」, as the Tailscale rows already say. |
 | task | タスク | Standard in Japanese software. |
 | task board | タスクボード | The Tasks panel's board; 列 for its columns. |
 | task key | タスクキー | The letters tasks are numbered with, such as {key}-1, as Japanese project tools say. |

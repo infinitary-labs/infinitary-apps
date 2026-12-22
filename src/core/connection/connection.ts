@@ -99,6 +99,7 @@ import {
   type HomeConnection,
   LOCAL_CLIENT,
   type PairedDevice,
+  type PairedDevices,
   type RunningDeviceVersion,
   type ViewDeviceContact,
   type WorkDeviceContact,
@@ -333,9 +334,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   // A paired browser is a window held while its key is (docs/browser-door.md):
   // the list a connection is cut by holds it beside the devices, controlling
   // and running no work. Listening on the device door still follows devices alone.
-  const held = (id: string): boolean => devices.holds(id) || (browsers?.holds(id) ?? false);
+  const holdsAny = (id: string): boolean => devices.holds(id) || (browsers?.holds(id) ?? false);
   const known: Pick<PairedDevices, "holds" | "controls" | "takesWork"> = {
-    holds: held,
+    holds: holdsAny,
     controls: (id) => browsers?.holds(id) === true || devices.controls(id),
     takesWork: (id) => browsers?.holds(id) !== true && devices.takesWork(id),
   };
@@ -1125,7 +1126,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         asked: new Map(),
       };
       clients.add(client);
-      if (!viaDoor && !held(device.id)) cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
+      if (!viaDoor && !holdsAny(device.id)) cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
       ws.on("close", () => {
         clients.delete(client);
         client.catchUp?.gone();
@@ -1182,7 +1183,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       ws.on("error", () => {});
       ws.on("message", (raw, isBinary) => {
         if (client.closing) return;
-        if (!client.local && !held(client.device.id)) {
+        if (!client.local && !holdsAny(client.device.id)) {
           cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
           return;
         }

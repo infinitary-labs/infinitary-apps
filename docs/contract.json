@@ -217139,6 +217139,11 @@
               "card": {
                 "type": "string",
                 "maxLength": 200
+              },
+              "cardId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
               }
             },
             "required": [

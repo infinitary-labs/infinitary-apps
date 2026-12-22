@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, rmdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { FolderHolder } from "../../src/core/placed/folderHolders";
 import type { ProgramOutcome } from "../../src/shared/leftoverPrograms";
 import { RUN_ROOT_ENV, readScratchFolders, SCRATCH_FOLDERS_FILE } from "./runScratchFolders.ts";
 
@@ -53,10 +54,12 @@ export type RunTempRoot = {
 export type RunLeaks = {
   entries: string[];
   programs: ProgramOutcome[];
+  /** Programs named like a shared virtual machine's: reported, never ended, since one may be the computer's own. */
+  shared: FolderHolder[];
   unreadable: string[];
 };
 
-const emptyLeaks = (): RunLeaks => ({ entries: [], programs: [], unreadable: [] });
+const emptyLeaks = (): RunLeaks => ({ entries: [], programs: [], shared: [], unreadable: [] });
 
 /** Reuses the task-close reader and birth-checked stop, but a finished run owns its children too. */
 async function endPrograms(root: string, excludeFolders: string[] = []): Promise<RunLeaks> {
@@ -71,8 +74,10 @@ async function endPrograms(root: string, excludeFolders: string[] = []): Promise
     excludeFolders,
   });
   if (reading.status === "unreadable") leaked.unreadable.push(root);
-  if (reading.status === "checked")
+  if (reading.status === "checked") {
     leaked.programs = await Promise.all(reading.holders.map((holder) => endHolder(holder)));
+    leaked.shared = reading.shared ?? [];
+  }
   return leaked;
 }
 
@@ -105,6 +110,7 @@ async function sweepAbandonedRoots(runsDir: string): Promise<RunLeaks> {
     const root = join(runsDir, name);
     const found = await endPrograms(root);
     leaked.programs.push(...found.programs);
+    leaked.shared.push(...found.shared);
     leaked.unreadable.push(...found.unreadable);
     if (canRemove(found)) rmSync(root, { recursive: true, force: true, maxRetries: 2 });
   }
@@ -178,6 +184,7 @@ export async function closeRunTempRoot(
     return {
       entries: leaked.filter((name) => !ignored.includes(name)),
       programs: [...abandoned.programs, ...found.programs],
+      shared: [...abandoned.shared, ...found.shared],
       unreadable: [...abandoned.unreadable, ...found.unreadable],
     };
   } finally {
@@ -223,6 +230,12 @@ export function leakReport(kind: string, leaks: RunLeaks): string {
       ? [
           `The ${kind} run left ${programs.length} program(s) behind. Stop and await each child before its test finishes:`,
           ...programs.map((p) => `  ${p.name} (pid ${p.pid}): ${p.outcome}`),
+        ]
+      : []),
+    ...(leaks.shared.length
+      ? [
+          `The ${kind} run left ${leaks.shared.length} program(s) of a shared virtual machine running. End each a test started:`,
+          ...leaks.shared.map((p) => `  ${p.name} (pid ${p.pid}): left running`),
         ]
       : []),
     ...leaks.unreadable.map(

@@ -114,6 +114,7 @@ The removal record beside the folder is neither, and stays for the fresh first m
 Windows refuses to rename a folder another program holds open.
 The start tries again every two seconds for a minute, never opening the folder meanwhile, then shows one box on a throwaway profile outside it: Infinitary could not finish its reset, with Try again, which starts the app once more, and Quit (`showResetHeld`, `src/main/reset/held.ts`).
 A run with no window says so on its terminal and ends.
+The reset leaves a shared virtual machine's programs running, so a Docker Desktop started from a task's folder can hold it until the person closes Docker Desktop and tries again.
 
 ## Computers out of reach
 

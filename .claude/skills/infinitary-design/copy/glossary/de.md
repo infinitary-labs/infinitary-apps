@@ -267,6 +267,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | „Use this client for an AI-powered agent“ | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | Benutzer | "as {user}" is "als {user}"; "Läuft als {user}" for running as that user. |
 | version (replaces SHA, hash) | Version | |
+| virtual machine (such as Docker's) | virtuelle Maschine | The standard word; the line names programs of one every container on the computer shares. |
 | vote (on a shared card's options) | Stimme, abstimmen | Voting is "die Abstimmung". |
 | waiting on others (sub-line under Working) | wartet auf andere | |
 | Waiting on you (board lane) | Wartet auf dich | |

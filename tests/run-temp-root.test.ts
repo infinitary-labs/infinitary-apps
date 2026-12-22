@@ -137,6 +137,30 @@ describe("the run's private temp root", () => {
     120_000,
   );
 
+  // Outside issue 2216's fix leaves a shared virtual machine's programs running, by name:
+  // a stand-in a test leaks must still fail the run, since nothing else would say it runs on.
+  it.skipIf(process.platform === "win32")(
+    "fails a run that left a program named like a shared virtual machine's, without ending it",
+    () => {
+      const shared = scratchDir("infinitary-shared-run-");
+      const pidFile = join(shared, "leftover.pid");
+      try {
+        const run = runFixture(shared, {
+          INFINITARY_FIXTURE_PROGRAM: "shared",
+          INFINITARY_FIXTURE_PID: pidFile,
+        });
+        const [pid] = fixturePids(pidFile);
+        expect(run.status, run.output).toBe(1);
+        expect(run.output).toContain(`  limactl (pid ${pid}): left running`);
+        expect(() => process.kill(pid as number, 0)).not.toThrow();
+        expect(readdirSync(shared).sort()).toEqual(["leftover.pid", "limactl"]);
+      } finally {
+        stopFixturePids(pidFile);
+      }
+    },
+    120_000,
+  );
+
   it.each(["clean", "multiple"])(
     "applies end-and-fail to a %s Playwright run too",
     (mode) => {
@@ -319,6 +343,7 @@ describe("the run's private temp root", () => {
         { pid: 14852, name: "node", outcome: "killed" },
         { pid: 14853, name: "node", outcome: "survived" },
       ],
+      shared: [],
       unreadable: [],
     });
 
@@ -330,7 +355,9 @@ describe("the run's private temp root", () => {
         "  node (pid 14853): survived",
       ].join("\n"),
     );
-    expect(leakReport("unit", { entries: [], programs: [gone], unreadable: [] })).toBe("");
+    expect(leakReport("unit", { entries: [], programs: [gone], shared: [], unreadable: [] })).toBe(
+      "",
+    );
   });
 
   // That program was the journey launcher's watcher: tests/e2e-provider-addresses.bounded.test.ts

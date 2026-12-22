@@ -91,29 +91,31 @@ async function detached(
 
 /**
  * Starts a program the system adopts whose own program file is named
- * `name`, working in `cwd`, holding `file` open and bound to `socket`. The
- * file is a copy of Node, since a Mac refuses to run a copy of its own
- * programs; the copy shares the original's blocks where the disk can.
+ * `name`, working in `cwd`, holding `file` open and bound to `socket`, and
+ * adds it to `pids` before it waits for it. The file is a copy of Node,
+ * since a Mac refuses to run a copy of its own programs; the copy shares the
+ * original's blocks where the disk can.
  */
 async function programNamed(
   name: string,
   root: string,
+  pids: number[],
   { cwd = root, file, socket }: { cwd?: string; file?: string; socket?: string },
 ): Promise<number> {
   const bin = join(root, "bin", name);
   mkdirSync(join(root, "bin"), { recursive: true });
   if (!existsSync(bin)) copyFileSync(process.execPath, bin, constants.COPYFILE_FICLONE);
-  const ready = join(root, `ready-${readdirSync(root).length}`);
+  const ready = join(root, `ready-${pids.length}`);
   const script = `const fs = require("node:fs"); const [file, socket, ready] = process.argv.slice(1);
     if (file) fs.openSync(file, "r");
-    const done = () => fs.writeFileSync(ready, String(process.pid));
+    const done = () => fs.writeFileSync(ready, "");
     if (socket) require("node:net").createServer().listen(socket, done); else done();
     setInterval(() => {}, 60_000);`;
-  await exec(
+  const { stdout } = await exec(
     "/bin/sh",
     [
       "-c",
-      '("$@" </dev/null >/dev/null 2>&1 &)',
+      '"$@" </dev/null >/dev/null 2>&1 & echo $!',
       "sh",
       bin,
       "-e",
@@ -124,8 +126,10 @@ async function programNamed(
     ],
     { cwd, timeout: 2_000 },
   );
-  await vi.waitFor(() => expect(readFileSync(ready, "utf8")).toMatch(/^\d+$/), WAIT);
-  return Number(readFileSync(ready, "utf8"));
+  const pid = Number(stdout);
+  pids.push(pid);
+  await vi.waitFor(() => expect(existsSync(ready)).toBe(true), WAIT);
+  return pid;
 }
 
 function killAll(pids: readonly number[]): void {
@@ -310,10 +314,9 @@ describe("a closed task's leftover programs", () => {
     const startedAt = Date.now() - 60_000;
     const pids: number[] = [];
     try {
-      const machine = await programNamed("com.apple.Virtualization.VirtualMachine", root, {
+      const machine = await programNamed("com.apple.Virtualization.VirtualMachine", root, pids, {
         file: join(temp, "app.conf"),
       });
-      pids.push(machine);
       const left = await detached("exec sleep 307", temp, join(root, "left.pid"));
       pids.push(left);
 
@@ -344,57 +347,66 @@ describe("a closed task's leftover programs", () => {
   /**
    * Outside issue 1500: a Lima machine started from a shell in the task's
    * folder leaves limactl and the ssh connection it detaches working there.
-   * One whose own folder is inside the task's goes with it, as before.
+   * One whose own folder is inside the task's goes with it, as before, but
+   * Docker's machine reading a file there does not. Nix names the program
+   * file of a wrapped limactl `.limactl-wrapped`.
    */
-  it("leaves a shared Lima machine started in the folder, and ends one kept inside it", async () => {
-    const root = socketScratchDir("inf-lima-");
-    const tasks = new PlacedTasks(join(root, "work"), join(root, "trees"));
-    const { temp } = tasks.ensure("t1");
-    const shared = join(root, "lima", "default");
-    const own = join(temp, "lima", "try");
-    for (const folder of [shared, own]) mkdirSync(folder, { recursive: true });
-    const pids: number[] = [];
-    try {
-      const lima = await programNamed("limactl", root, {
-        cwd: temp,
-        socket: join(shared, "ha.sock"),
-      });
-      const ssh = await programNamed("ssh", root, {
-        cwd: temp,
-        socket: join(shared, "ssh.sock.cwpbFv5K2BuoCAYK"),
-      });
-      // An ssh of the task's own, connected to no machine.
-      const tunnel = await programNamed("ssh", root, { cwd: temp });
-      // Lima keeps its log open in the machine's folder, which is what Linux lists it by.
-      const log = join(own, "ha.stderr.log");
-      writeFileSync(log, "");
-      const ownLima = await programNamed("limactl", root, {
-        file: log,
-        socket: join(own, "ha.sock"),
-      });
-      pids.push(lima, ssh, tunnel, ownLima);
+  it.each(["limactl", ".limactl-wrapped"])(
+    "leaves a shared Lima machine (%s) started in the folder, and ends one kept inside it",
+    async (program) => {
+      const root = socketScratchDir("inf-lima-");
+      const tasks = new PlacedTasks(join(root, "work"), join(root, "trees"));
+      const { temp } = tasks.ensure("t1");
+      const shared = join(root, "lima", "default");
+      const own = join(temp, "lima", "try");
+      for (const folder of [shared, own]) mkdirSync(folder, { recursive: true });
+      const pids: number[] = [];
+      try {
+        const lima = await programNamed(program, root, pids, {
+          cwd: temp,
+          socket: join(shared, "ha.sock"),
+        });
+        const ssh = await programNamed("ssh", root, pids, {
+          cwd: temp,
+          socket: join(shared, "ssh.sock.cwpbFv5K2BuoCAYK"),
+        });
+        // An ssh of the task's own, connected to no machine.
+        const tunnel = await programNamed("ssh", root, pids, { cwd: temp });
+        // Lima keeps its log open in the machine's folder, which is what Linux lists it by.
+        const log = join(own, "ha.stderr.log");
+        writeFileSync(log, "");
+        const ownLima = await programNamed("limactl", root, pids, {
+          file: log,
+          socket: join(own, "ha.sock"),
+        });
+        const docker = await programNamed("com.docker.backend", root, pids, { file: log });
 
-      const report = await placedLeftovers(tasks, { graceMs: 2000 })("t1", {
-        startedAt: Date.now() - 60_000,
-      });
+        const report = await placedLeftovers(tasks, { graceMs: 2000 })("t1", {
+          startedAt: Date.now() - 60_000,
+        });
 
-      expect(report.leftRunning?.map(({ pid, name }) => [name, pid]).sort()).toEqual([
-        ["limactl", lima],
-        ["ssh", ssh],
-      ]);
-      expect(
-        report.programs
-          .map(({ pid, outcome }) => [pid, outcome])
-          .sort(([a], [b]) => Number(a) - Number(b)),
-      ).toEqual([tunnel, ownLima].sort((a, b) => a - b).map((pid) => [pid, "ended"]));
-      expect(await running(lima)).toBe(true);
-      expect(await running(ssh)).toBe(true);
-      expect(await running(tunnel)).toBe(false);
-      expect(await running(ownLima)).toBe(false);
-    } finally {
-      killAll(pids);
-    }
-  });
+        expect(report.leftRunning?.map(({ pid, name }) => [name, pid]).sort()).toEqual(
+          [
+            [program, lima],
+            ["com.docker.backend", docker],
+            ["ssh", ssh],
+          ].sort(),
+        );
+        expect(
+          report.programs
+            .map(({ pid, outcome }) => [pid, outcome])
+            .sort(([a], [b]) => Number(a) - Number(b)),
+        ).toEqual([tunnel, ownLima].sort((a, b) => a - b).map((pid) => [pid, "ended"]));
+        expect(await running(lima)).toBe(true);
+        expect(await running(ssh)).toBe(true);
+        expect(await running(docker)).toBe(true);
+        expect(await running(tunnel)).toBe(false);
+        expect(await running(ownLima)).toBe(false);
+      } finally {
+        killAll(pids);
+      }
+    },
+  );
 
   /**
    * The captain's answer on the review of piece 1: a task carried on by

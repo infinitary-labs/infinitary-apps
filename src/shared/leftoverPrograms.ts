@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { taskLeftoversShared } from "./i18n/messages.generated";
 import { loadDemandSchema } from "./load";
 
 /**
@@ -201,6 +202,10 @@ function exitOf(stop: StopOutcome): string {
   return stop.outcome === "failed" && stop.exitCode !== undefined ? ` (exit ${stop.exitCode})` : "";
 }
 
+function named(program: { name: string; pid: number }): string {
+  return `${program.name || "a program"} (${program.pid})`;
+}
+
 /** The one timeline line a close writes: each kept job, stop and program, and how it went. */
 export function leftoversLine(report: LeftoversReport): string {
   const parts = leftoversParts(report);
@@ -226,14 +231,10 @@ export function leftoversParts(report: LeftoversReport): string[] {
     parts.push(`stop "${stop.label}" ${STOP_WORDS[stop.outcome]}${exitOf(stop)}`);
   for (const job of report.removed ?? [])
     parts.push(`job "${job.label}" ${REMOVE_WORDS[job.outcome]}${exitOf(job)}`);
-  for (const program of report.programs) {
-    parts.push(`${program.name || "a program"} (${program.pid}) ${PROGRAM_WORDS[program.outcome]}`);
-  }
-  const running = (report.leftRunning ?? []).map(
-    (program) => `${program.name || "a program"} (${program.pid})`,
-  );
-  if (running.length > 0)
-    parts.push(`left running, as part of a shared virtual machine: ${running.join(", ")}`);
+  for (const program of report.programs)
+    parts.push(`${named(program)} ${PROGRAM_WORDS[program.outcome]}`);
+  const running = (report.leftRunning ?? []).map(named);
+  if (running.length > 0) parts.push(taskLeftoversShared({ programs: running.join(", ") }));
   if (report.holders === "unreadable") parts.push("its folders could not be checked for programs");
   return parts;
 }

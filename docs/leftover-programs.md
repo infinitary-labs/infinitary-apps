@@ -47,10 +47,11 @@ A program belongs to a shared virtual machine when it or a program above it is o
 
 - `com.apple.Virtualization.VirtualMachine`, the system's process for a machine on a Mac, whichever app asked for it: the system starts it, so nothing says which app or task did.
 - Docker Desktop's own programs (`com.docker.*`, `Docker Desktop`), but not the `docker` command, which is an ordinary leftover.
-- `limactl` and `colima`.
+- `limactl` and `colima`, also as Nix wraps them (`.limactl-wrapped`).
 - The ssh connection Lima detaches, which carries the machine's forwarded ports, told by the `ssh.sock` it holds in a running Lima machine's folder.
 
-A Lima machine kept inside the closing task's own folders is the task's: its disk goes with the folder, so its programs are ended as any other holder.
+A Lima machine kept inside the closing task's own folders is the task's: its disk goes with the folder, so its `limactl`, told by the `ha.sock` it holds there, and what that started are ended as any other holder.
+On a Mac the system's process for that machine is still named as left running, since nothing tells it from Docker's reading a file there; it stops with its `limactl`.
 A task that starts its own machine elsewhere registers a stop for it, which runs first and is the only thing here that ends it; one that registered none leaves it running and named.
 Other virtual machine programs, such as a `qemu` or `tart` the task started itself, are ordinary holders.
 

@@ -8059,6 +8059,7 @@ object PhoneMessages {
     fun `taskLeftoversEvidence`(`size`: String): String = PhoneWords.format("taskLeftoversEvidence", listOf(`size`))
     fun `taskLeftoversEvidenceAnd`(`count`: Int, `size`: String): String = PhoneWords.format("taskLeftoversEvidenceAnd", listOf(`count`, `size`), count = `count`)
     fun `taskLeftoversOthers`(`count`: Int, `size`: String): String = PhoneWords.format("taskLeftoversOthers", listOf(`count`, `size`), count = `count`)
+    fun `taskLeftoversShared`(`programs`: String): String = PhoneWords.format("taskLeftoversShared", listOf(`programs`))
     fun `taskMoveCrashHeld`(): String = PhoneWords.format("taskMoveCrashHeld", listOf())
     fun `taskMoveWithFirstmate`(): String = PhoneWords.format("taskMoveWithFirstmate", listOf())
     fun `taskNextMoveCrewStopped`(`ago`: String, `until`: String, `why`: String): String = PhoneWords.format("taskNextMoveCrewStopped", listOf(`ago`, `until`, `why`))

@@ -26142,6 +26142,7 @@ ${events}` : prompt;
      */
     started: string().max(64).optional()
   });
+  const leftRunningSchema = programOutcomeSchema.omit({ outcome: true });
   const leftoversReportSchema = object({
     stops: array(stopOutcomeSchema),
     programs: array(programOutcomeSchema),
@@ -26161,6 +26162,12 @@ ${events}` : prompt;
     kept: array(taskKeepSchema.omit({ cwd: true, at: true })).optional(),
     /** How each keep's remove went at a discard, cancel or failure close, after the stops. */
     removed: array(stopOutcomeSchema).optional(),
+    /**
+     * The programs of a virtual machine or container runtime the whole
+     * computer shares that held the task's folders, which the close left
+     * running on purpose: named, never an unresolved leftover.
+     */
+    leftRunning: array(leftRunningSchema).optional(),
     /** How many keeps went to `handedTo` with the stops. */
     handedKeeps: number().int().nonnegative().optional()
   });

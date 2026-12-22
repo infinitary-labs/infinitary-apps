@@ -246917,6 +246917,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} things its crewmate left, ${size}`;
     }
   }
+  function taskLeftoversShared(input2) {
+    const programs = input2.programs;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُركت قيد التشغيل لأنها جزء من جهاز افتراضي مشترك: ${programs}`;
+      case "de":
+        return `läuft weiter, als Teil einer gemeinsam genutzten virtuellen Maschine: ${programs}`;
+      case "es":
+        return `sigue en ejecución, como parte de una máquina virtual compartida: ${programs}`;
+      case "fr":
+        return `laissé en marche, car il fait partie d’une machine virtuelle partagée : ${programs}`;
+      case "ja":
+        return `共有の仮想マシンの一部のため、動作したままにしました：${programs}`;
+      case "ko":
+        return `공유 가상 머신의 일부라서 계속 실행되게 두었어요: ${programs}`;
+      case "pl":
+        return `nadal działa jako część współdzielonej maszyny wirtualnej: ${programs}`;
+      case "pt-BR":
+        return `continua rodando, como parte de uma máquina virtual compartilhada: ${programs}`;
+      case "ru":
+        return `продолжает работать как часть общей виртуальной машины: ${programs}`;
+      case "vi":
+        return `vẫn để chạy, vì thuộc một máy ảo dùng chung: ${programs}`;
+      case "zh-Hans":
+        return `属于共享虚拟机，保持运行：${programs}`;
+      case "zh-Hant":
+        return `屬於共用虛擬機器，保持執行：${programs}`;
+      case "en-XA":
+        return `[ļéƒţ ŕûññîñĝ, áš þáŕţ öƒ á šĥáŕéð ṽîŕţûáļ ɱáçĥîñé: ${programs} ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮left running, as part of a shared virtual machine: ‬${programs}`;
+    }
+    return `left running, as part of a shared virtual machine: ${programs}`;
+  }
   function taskMoveCrashHeld() {
     switch (currentLanguage()) {
       case "ar":
@@ -270802,6 +270836,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskLeftoversEvidence,
     taskLeftoversEvidenceAnd,
     taskLeftoversOthers,
+    taskLeftoversShared,
     taskMoveCrashHeld,
     taskMoveWithFirstmate,
     taskNextMoveCrewStopped,
@@ -277946,6 +277981,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskLeftoversEvidence": ["size"],
     "taskLeftoversEvidenceAnd": ["count", "size"],
     "taskLeftoversOthers": ["count", "size"],
+    "taskLeftoversShared": ["programs"],
     "taskMoveCrashHeld": [],
     "taskMoveWithFirstmate": [],
     "taskNextMoveCrewStopped": ["ago", "until", "why"],
@@ -290779,6 +290815,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     started: string().max(64).optional()
   });
+  const leftRunningSchema = programOutcomeSchema.omit({ outcome: true });
   const leftoversReportSchema = object({
     stops: array(stopOutcomeSchema),
     programs: array(programOutcomeSchema),
@@ -290798,6 +290835,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     kept: array(taskKeepSchema.omit({ cwd: true, at: true })).optional(),
     /** How each keep's remove went at a discard, cancel or failure close, after the stops. */
     removed: array(stopOutcomeSchema).optional(),
+    /**
+     * The programs of a virtual machine or container runtime the whole
+     * computer shares that held the task's folders, which the close left
+     * running on purpose: named, never an unresolved leftover.
+     */
+    leftRunning: array(leftRunningSchema).optional(),
     /** How many keeps went to `handedTo` with the stops. */
     handedKeeps: number().int().nonnegative().optional()
   });

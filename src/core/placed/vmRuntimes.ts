@@ -11,8 +11,11 @@ import { prefixesOf, under } from "./workingFolders";
  * it stops every container on the computer.
  */
 
+/** Nix runs a wrapped program from a file named `.limactl-wrapped`. */
 const nameOf = (program: string): string =>
-  basename(program.replace(/\\/g, "/")).replace(/\.exe$/i, "");
+  basename(program.replace(/\\/g, "/"))
+    .replace(/\.exe$/i, "")
+    .replace(/^\.(.+)-wrapped_*$/, "$1");
 
 /**
  * Docker's own command (`docker`, `com.docker.cli` in some versions) is left
@@ -43,7 +46,9 @@ const LIMA_SSH_SOCKET = /^ssh\.sock(\.|$)/;
  * programs these are what they started, such as qemu, and the ssh connection
  * Lima detaches, which carries the machine's forwarded ports.
  * A Lima machine kept inside `prefixes`, the closing task's folders, is the
- * task's own: its disk goes with the folder, so its programs are left out.
+ * task's own: its disk goes with the folder, so its limactl and what that
+ * started are left out. Only the socket says so, never another open file: a
+ * shared machine may hold a file there too, read through a mounted folder.
  */
 export async function sharedRuntimes(
   holders: Iterable<number>,
@@ -55,25 +60,25 @@ export async function sharedRuntimes(
   const lines = new Map([...holders].map((pid) => [pid, lineOf(pid, byPid)]));
   const lima = [...programs].filter(([, program]) => nameOf(program) === "limactl");
   const files = await filesOf(new Set([...lines.values(), lima.map(([pid]) => pid)].flat()));
-  const machines = new Set(
-    lima.flatMap(([pid]) =>
-      (files.get(pid) ?? []).filter((file) => basename(file) === LIMA_SOCKET).map(dirname),
-    ),
+  const machines = lima.flatMap(([pid]) =>
+    (files.get(pid) ?? [])
+      .filter((file) => basename(file) === LIMA_SOCKET)
+      .map((file) => ({ pid, folder: dirname(file) })),
   );
-  const own = await prefixesOf([...machines].filter((folder) => under(folder, prefixes)));
-  const shared = await prefixesOf([...machines].filter((folder) => !under(folder, prefixes)));
-  const ownMachine = (pid: number) => (files.get(pid) ?? []).some((file) => under(file, own));
+  const own = new Set(
+    machines.filter(({ folder }) => under(folder, prefixes)).map(({ pid }) => pid),
+  );
+  const shared = await prefixesOf(
+    machines.filter(({ pid }) => !own.has(pid)).map(({ folder }) => folder),
+  );
   const sharedSsh = (pid: number) =>
     (files.get(pid) ?? []).some(
       (file) => LIMA_SSH_SOCKET.test(basename(file)) && under(file, shared),
     );
   const found = new Set<number>();
   for (const [holder, line] of lines) {
-    if (ownMachine(holder)) continue;
-    if (
-      line.some((pid) => !ownMachine(pid) && (runtimeProgram(programs.get(pid)) || sharedSsh(pid)))
-    )
-      found.add(holder);
+    if (line.some((pid) => own.has(pid))) continue;
+    if (line.some((pid) => runtimeProgram(programs.get(pid)) || sharedSsh(pid))) found.add(holder);
   }
   return found;
 }

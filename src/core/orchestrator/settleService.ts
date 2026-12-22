@@ -518,8 +518,8 @@ export class SettleService {
       };
   }
 
-  private reportHook(record: TaskRecord, result: SettleOutcome, tool: boolean) {
-    if (!result.hookHeld) return;
+  private reportHook(record: TaskRecord | undefined, result: SettleOutcome, tool: boolean) {
+    if (!record || !result.hookHeld) return;
     const { once, mode } = result.hookHeld;
     if (this.host.inbox.woken(record.id, once)) return;
     if (tool) this.host.inbox.recordOnce(record.id, once);
@@ -1127,8 +1127,7 @@ export class SettleService {
       () => {},
     );
     // The committed task note already reaches Activity through the task-event seam.
-    const current = this.host.tasks.get(taskId);
-    if (current && result.hookHeld) this.reportHook(current, result, tool);
+    if (result.hookHeld) this.reportHook(this.host.tasks.get(taskId), result, tool);
     this.host.mergeContinued?.(taskId, review, result);
   }
 

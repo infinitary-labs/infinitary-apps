@@ -261,6 +261,7 @@ type RecordUsageInput = {
 };
 
 export type SetupExtras = {
+  hooks?: CrewSupervisorOptions["hooks"];
   /** The integrations a task reaches (docs/integrations.md); absent, none. */
   integrations?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["integrations"];
   realRouter?: (
@@ -787,6 +788,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.panelAskAnswered ? { panelAskAnswered: extras.panelAskAnswered } : {}),
     ...(extras.checkCi ? { checkCi: extras.checkCi } : {}),
     ...(extras.runbooks ? { runbooks: extras.runbooks } : {}),
+    hooks: extras.hooks,
     ...(extras.policyOf ? { policyOf: extras.policyOf } : {}),
     ...(extras.openChange ? { openChange: extras.openChange } : {}),
     ...(extras.completionPresentation

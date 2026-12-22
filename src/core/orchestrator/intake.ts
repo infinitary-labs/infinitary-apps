@@ -77,6 +77,7 @@ export type TaskIntakeHost = {
   readonly cards: CardService;
   /** Settling and closing: every close's teardown, and a carried-on close. */
   readonly settling: SettleOwners;
+  closeHook?: import("../hooks/closeHooks").CloseHook;
   /** Where each task runs: routing, Runs on, and the waits for a computer. */
   readonly placement: TaskPlacement;
   /** Independent reviews: the builder's branch and evidence a review reads. */
@@ -1121,15 +1122,14 @@ export class TaskIntake {
    * no working copy - and no program, with at least one part and every part
    * closed, and no card of its own. Waits on the first mate are read apart.
    */
-  private closesWithParts(record: TaskRecord): boolean {
-    if (!this.mayCloseWithParts(record)) return false;
+  private closingParts(record: TaskRecord) {
+    if (!this.mayCloseWithParts(record)) return;
     const children = this.options.tasks.graph.children(record.id);
-    if (children.length === 0 || children.some((child) => !TaskService.isClosed(child)))
-      return false;
-    return !this.host.cards.snapshot().some((card) => card.taskId === record.id);
+    if (children.length === 0 || children.some((child) => !TaskService.isClosed(child))) return;
+    if (!this.host.cards.snapshot().some((card) => card.taskId === record.id)) return children;
   }
 
-  /** The parent's own side of `closesWithParts`, read without its parts. */
+  /** The parent's own side of `closingParts`, read without its parts. */
   private mayCloseWithParts(record: TaskRecord): boolean {
     if (record.kind !== "work" || record.startPolicy !== "on-request") return false;
     if (TaskService.isClosed(record)) return false;
@@ -1141,6 +1141,24 @@ export class TaskIntake {
       return false;
     // A program closes when its script ends, not when its parts so far have.
     return !record.shape?.program;
+  }
+
+  private readyParts(record: TaskRecord) {
+    const children = this.closingParts(record);
+    if (!children) return;
+    if (
+      children.some(
+        (child) =>
+          this.turnClosed?.ids.has(child.id) ||
+          this.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, child.id),
+      )
+    )
+      return;
+    const latest = children.reduce((at, child) => Math.max(at, child.closedAt ?? 0), 0);
+    return {
+      done: children.some((child) => child.status === "done"),
+      once: `close-hook:${record.id}:${latest}`,
+    };
   }
 
   /**
@@ -1167,25 +1185,53 @@ export class TaskIntake {
     for (const [index, record] of candidates.entries()) {
       const count = counts.get(record.id);
       if (!count || count.closed < count.total) continue;
-      if (!this.closesWithParts(record)) continue;
-      const children = this.options.tasks.graph.children(record.id);
-      const turnClosed = this.turnClosed?.ids;
-      if (turnClosed && children.some((child) => turnClosed.has(child.id))) continue;
-      if (
-        children.some((child) => this.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, child.id))
-      )
+      const { locks, closing, settle } = this.host.settling;
+      if (locks.holder(record.id)) continue;
+      const parts = this.readyParts(record);
+      if (!parts) continue;
+      const { done, once } = parts;
+      if (done && this.options.inbox.woken(record.id, once)) continue;
+      const text = done ? "everything under it is finished" : "nothing under it went ahead";
+      const close = () => {
+        closing.closeAndPurge([record.id], () =>
+          this.options.tasks.close(record.id, {
+            status: done ? "done" : "dropped",
+            reason: done ? "finished" : "cancelled",
+            actor: "host",
+            text,
+            data: { container: true },
+          }),
+        );
+        this.host.broadcastCrewCounts();
+      };
+      const hook = done && this.host.closeHook?.(record, { reason: "finished", evidence: text });
+      if (hook) {
+        const lease = locks.claim(record.id, "a close as done");
+        void hook
+          .then((held) => {
+            const current = this.options.tasks.get(record.id);
+            const now = current && this.readyParts(current);
+            if (!now?.done || now.once !== once) return;
+            if (held)
+              settle.wakeOnSettle(
+                record.id,
+                record.title,
+                "close",
+                { ok: true, text: held },
+                [],
+                false,
+                [],
+                [],
+                [],
+                once,
+              );
+            else close();
+          })
+          .finally(() => lease.release())
+          .catch((error: unknown) => console.warn("[intake] parent close failed:", error));
         continue;
-      const done = children.some((child) => child.status === "done");
-      this.host.settling.closing.closeAndPurge([record.id], () =>
-        this.options.tasks.close(record.id, {
-          status: done ? "done" : "dropped",
-          reason: done ? "finished" : "cancelled",
-          actor: "host",
-          text: done ? "everything under it is finished" : "nothing under it went ahead",
-          data: { container: true },
-        }),
-      );
-      this.host.broadcastCrewCounts();
+      }
+      close();
       // This close may have been the last open part of a parent later in the list.
       counts = this.options.tasks.childCounts(
         candidates.slice(index + 1).map((candidate) => candidate.id),
@@ -1205,8 +1251,9 @@ export class TaskIntake {
     const record = this.options.tasks.resolve(taskId);
     if (!record?.parentId || !TaskService.isClosed(record)) return "";
     const parent = this.options.tasks.get(record.parentId);
-    if (!parent || !this.closesWithParts(parent)) return "";
-    const children = this.options.tasks.graph.children(parent.id);
+    if (!parent) return "";
+    const children = this.closingParts(parent);
+    if (!children) return "";
     const done = children.some((child) => child.status === "done");
     const basis =
       this.options.tasks.graph.basisOf(parent)?.ref ??

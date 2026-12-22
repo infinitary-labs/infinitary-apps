@@ -760,7 +760,12 @@ export class DoneClose {
       return `it is the recorded repair of ${batch}, and the batch record holds no answer of its to that hold. Steer its crewmate to answer it with check_change's batch (a fix, a send-back, or a rerun that passed), or try the batch again with ${seatTool("app_change")}'s project-batch-answer; the hold also ends once its failed checks pass when run again. Closed now, it leaves the batch held with no repair.`;
     const unmerged = read.held && holdsUnmergedWork(read.held);
     const elsewhere = read.merged !== undefined || why === "released" || carrier !== undefined;
-    if (record.status === "open" && !elsewhere)
+    if (
+      record.status === "open" &&
+      !elsewhere &&
+      (record.shape?.program ||
+        !this.host.tasks.graph.children(record.id).some((child) => child.status === "done"))
+    )
       return "it has not started, and the close names nowhere else its work went; name the task carrying it on, or the pull request, commit or release that delivered it.";
     // A started answer task's copy, such as a reproduction's failing check,
     // went to the live task that builds on its answer or waits on it.

@@ -123,7 +123,7 @@ export class HomeHooks {
     ];
   }
 
-  closeRuns(projectId: string | null, policy = this.policy().effective) {
+  closeRuns(projectId: string | null, policy: EffectivePolicy = NO_POLICY) {
     const saved = this.options.saved.get();
     if (
       !saved.enabled ||

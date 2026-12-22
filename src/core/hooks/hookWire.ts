@@ -2,6 +2,7 @@ import { isAbsolute, resolve } from "node:path";
 import type { GateRuntime } from "@shared/actionGate";
 import type { HookEvent } from "@shared/hooks";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
+import { OUTPUT_MAX } from "./hookRunner";
 
 /**
  * Claude Code's hook wire for every model (docs/hooks.md, "The wire"): a
@@ -217,9 +218,13 @@ export type PostAnswer =
   | { kind: "block" | "failed"; words: string; context?: string }
   | { kind: "note"; words: string };
 
+/** A reply that opens as an object and is not one, or reached the cap and may go on unread. */
+const unreadable = (stdout: string, out: Json | undefined) =>
+  (!out || stdout.length >= OUTPUT_MAX) && stdout.trimStart().startsWith("{");
+
 export function closeAnswer(end: HookEnd) {
   const out = parsed(end.stdout ?? "");
-  if (end.ran && end.code === 0 && !out && end.stdout.trimStart().startsWith("{")) {
+  if (end.ran && end.code === 0 && unreadable(end.stdout, out)) {
     // i18n-exempt: served to the model when the close is held.
     const answer: PreAnswer = { kind: "failed", words: "its answer could not be read" };
     return { answer, ref: undefined };

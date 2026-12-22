@@ -17,6 +17,7 @@ import { failedStartOf } from "../tasks/roomRetry";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
 import { type MergeGuard, mergedNote, mergedReceipt, type PrOutcome } from "./changeMerge";
+import { tellCutChoice } from "./declaredCloses";
 import { afterMergeWords } from "./deliveryWakes";
 import type { KeptApproval } from "./keptApproval";
 import { landClickedByCaptain, localLandFacts } from "./localLandReceipt";
@@ -253,7 +254,7 @@ export class SettleService {
 
   /** What the launch says and resumes once the Firstmate's wake path is attached. */
   resumeAtLaunch(): void {
-    reportCutCloses(this.host, this.locks);
+    reportCutCloses(this.host, this.locks, (taskId) => tellCutChoice(this.host, taskId));
     this.resumePendingSettles();
   }
 
@@ -520,6 +521,25 @@ export class SettleService {
     });
   }
 
+  private openReason(record: TaskRecord, open: { number: number; unread: boolean }) {
+    return `${changeName(record, open.number)} on this task ${open.unread ? "could not be read, so it may still be open" : "is still open"}`;
+  }
+
+  private pendingWork(record: TaskRecord, merged: number | undefined) {
+    const open = [...this.host.cards.values()].find(
+      (card) => asksAbout(card, record.id, this.host.tasks) && keepsTaskOpen(card),
+    );
+    if (open) return `the card "${open.title}" on this task is still open`;
+    // An approved merge of another of its pull requests waits its turn (INF-2746).
+    const approved = record.delivery?.mergeAuthorization;
+    const waiting = [
+      ...(approved?.status === "standing" ? [approved] : []),
+      ...(approved?.queued ?? []),
+    ].find((item) => item.target.prNumber !== merged);
+    if (waiting)
+      return `the approved merge of ${changeName(record, waiting.target.prNumber)} on this task has not run yet`;
+  }
+
   private async watcherMayClose(record: TaskRecord, number: number | undefined, head: string) {
     if (number === undefined && this.host.inbox.woken(record.id, closeOnce(number, head)))
       return false;
@@ -533,20 +553,18 @@ export class SettleService {
         held,
       );
       this.finishContinued(record.id, undefined, result);
-      this.reportOutcome(
-        record.id,
-        record.title,
-        held.hookHeld.mode,
-        undefined,
-        result,
-        undefined,
-        false,
-      );
+      const mode = held.hookHeld.mode;
+      this.reportOutcome(record.id, record.title, mode, undefined, result, undefined, false);
       return false;
+    }
+    if (number !== undefined) {
+      const latest = this.host.tasks.get(record.id);
+      if (!latest || (await this.otherOpenChange(latest, number))) return false;
     }
     const current = this.host.tasks.get(record.id);
     return (
       current &&
+      !this.pendingWork(current, number) &&
       !TaskService.isClosed(current) &&
       !this.closeWaits(current, number === undefined ? "land" : "merge-pr")
     );
@@ -568,34 +586,24 @@ export class SettleService {
     afterHook?: () => string | undefined,
   ): Promise<string | HookHold | undefined> {
     if (after === "continue") return "its merge card said the task continues after this merge";
-    const question = () => {
-      const open = [...this.host.cards.values()].find(
-        (card) => asksAbout(card, record.id, this.host.tasks) && keepsTaskOpen(card),
-      );
-      return open ? `the card "${open.title}" on this task is still open` : undefined;
-    };
-    const before = question();
+    const before = this.pendingWork(record, merged);
     if (before) return before;
-    // An approved merge of another of its pull requests waits its turn (INF-2746).
-    const approved = record.delivery?.mergeAuthorization;
-    const waiting = [
-      ...(approved?.status === "standing" ? [approved] : []),
-      ...(approved?.queued ?? []),
-    ].find((item) => item.target.prNumber !== merged);
-    if (waiting)
-      return `the approved merge of ${changeName(record, waiting.target.prNumber)} on this task has not run yet`;
     if (merged !== undefined) {
       const open = await this.otherOpenChange(record, merged);
-      if (open)
-        return `${changeName(record, open.number)} on this task ${open.unread ? "could not be read, so it may still be open" : "is still open"}`;
+      if (open) return this.openReason(record, open);
     }
     const hook = this.mergedHook(record, merged, head);
     if (!hook) return;
     const held = await hook;
     if (held) return held;
+    if (merged !== undefined) {
+      const current = this.host.tasks.get(record.id) ?? record;
+      const open = await this.otherOpenChange(current, merged);
+      if (open) return this.openReason(current, open);
+    }
     // i18n-exempt: the close result is served to the first mate
     if (this.locks.working(record.id)) return "its crewmate is still working";
-    return question() ?? afterHook?.();
+    return this.pendingWork(this.host.tasks.get(record.id) ?? record, merged) ?? afterHook?.();
   }
 
   /**
@@ -1094,11 +1102,7 @@ export class SettleService {
   }
 
   /** The close rules' hold on a merged task, in the words its crewmate reads. */
-  private gateHeld(
-    taskId: string,
-    mode: "merge-pr" | "land" | "discard",
-    proceedWithOpen: boolean,
-  ) {
+  gateHeld(taskId: string, mode: "merge-pr" | "land" | "discard", proceedWithOpen: boolean) {
     const gate = closeGateRefusal(this.host, taskId, mode, proceedWithOpen);
     if (!gate) return undefined;
     return gate.refused === "waits-on"

@@ -9,7 +9,7 @@ export function quitDuringHook() {
   return vi.spyOn(hookRunner, "runHook").mockReturnValueOnce(new Promise(() => {}));
 }
 
-/** The app's next launch over the same record, and the quit notices it queued for the first mate. */
+/** The app's next launch over the same record, what it queued for the first mate and its quit notices. */
 export async function relaunch(last: ReturnType<typeof setup>) {
   const { inbox } = last;
   const hooks = commandHook(() => "exit 0");
@@ -22,7 +22,7 @@ export async function relaunch(last: ReturnType<typeof setup>) {
   const rows = inbox.allFor(FIRSTMATE_RECIPIENT);
   inbox.ack(rows.map((row) => row.id));
   const notices = rows.map((row) => renderWake(row)).filter((line) => line.includes("app quit"));
-  return { supervisor, notices };
+  return { supervisor, notices, wakes: rows };
 }
 
 export function commandHook(command: () => string) {

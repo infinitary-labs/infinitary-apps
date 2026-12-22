@@ -152,7 +152,7 @@ For the command `~/bin/tracker-close`, standard input holds:
 | --- | --- |
 | Exit 0 with no output or plain text, or `{"externalRef": "K-42"}` | The task closes, and keeps any reference. |
 | Exit 0 with `{"decision": "block", "reason": "K-42 has no evidence", "externalRef": "K-42"}` | The task stays open with those words, and keeps the reference. |
-| Exit 0 with output that starts with `{` but is not readable JSON | The task stays open, with words saying the answer could not be read. |
+| Exit 0 with output that starts with `{` and is not readable JSON, or reaches the 64 KiB that are read | The task stays open, with words saying the answer could not be read. |
 | Any exit but 0, with the reason on standard error | The task stays open with those words. |
 
 A `deny`, an `ask`, `continue: false`, a time limit passed and a hook that cannot start hold the close too.
@@ -182,15 +182,18 @@ One that ran out of time or could not start says so in place of its words.
 After a merge, the words reach the first mate once for each merged version, in its `settle_task` answer when it made the merge and as a `settled` wake otherwise.
 The app does not ask again by itself for a version a hook held, and the next close as done merges nothing again.
 After a land made by hand, the open merge card holds the first mate's close, so only that card or the captain's Close as done asks again.
-After an answer, the choice stands: the first mate gets it, with its notes and pictures, as a `card-choice` wake before the hook runs, and a hold's words as a `settled` wake.
+After an answer, the choice stands.
+When the hooks pass, the first mate gets it once, in the close's receipt.
+On a hold, it gets the choice, with its notes and pictures, as a `card-choice` wake, then the hold's words as a `settled` wake.
 A held parent stays open and wakes the first mate once, until another of its parts closes.
 
 If the app quits while a hook runs, the next launch tells the first mate once, as a `settled` wake, that the task is still open and that closing it as done asks again.
+A choice on an answer's card that it has not heard comes first, with its notes and pictures, as a `card-choice` wake.
 The app itself asks an unanswered hook again in three places: the sweep that closes a parent, the watch for merges made outside the app, and a merge click that was waiting for its crewmate's turn to end.
 
 ### The tracker's reference
 
-An `externalRef`, any text that is not blank, is kept on the task, from a hold and from exit 126 or 127 too, and the next ask hands it back as `external_ref` ([a task's change evidence](task-record.md)).
+An `externalRef`, any text that is not blank, is kept on the task, from a hold, from exit 126 or 127 and from a hook that ran out of time or was ended by a signal too, and the next ask hands it back as `external_ref` ([a task's change evidence](task-record.md)).
 A task holds one reference and every hook that covers it is sent it, so let only one of them be a tracker.
 When several return one at the same ask, the one from the hook turned on earliest is kept; turning a hook on again puts it last.
 

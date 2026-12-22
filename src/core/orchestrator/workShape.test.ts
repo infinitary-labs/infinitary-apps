@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ANSWER_DONE_LABEL } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
-import { commandHook } from "../../../tests/helpers/commandHook";
+import { commandHook, quitDuringHook, relaunch } from "../../../tests/helpers/commandHook";
 import {
   completionBody,
   type FakeCrewmate,
@@ -16,6 +16,8 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { initAttachmentsDir } from "../attachments";
 import {
   ABANDON,
   APPROVE_AND_BUILD,
@@ -479,7 +481,7 @@ describe("the deliverable axis (Task B)", () => {
   }
 
   it.each(["host", "captain", "reader"] as const)(
-    "queues the %s choice before a hook answers",
+    "tells the %s choice ahead of a hook's hold",
     async (path) => {
       const by = path === "reader" ? "captain" : path;
       const { supervisor, card, tasks, taskId, opWakes } = await heldAnswer([
@@ -519,7 +521,10 @@ describe("the deliverable axis (Task B)", () => {
         by,
         carried,
       );
-      const wake = opWakes.find((w) => w.wake.facts.kind === "card-choice");
+      await vi.waitFor(() => expect(opWakes.some((w) => w.line.includes("incomplete"))).toBe(true));
+      const told = opWakes.findIndex((w) => w.wake.facts.kind === "card-choice");
+      expect(told).toBeLessThan(opWakes.findIndex((w) => w.line.includes("incomplete")));
+      const wake = opWakes[told];
       if (path === "reader") {
         expect(wake?.line).toContain(readerSavedLine(`card:${card.id}`, card.title));
         expect(wake?.line).toContain(readerSavedLine(`card:${card.id}`, "Read"));
@@ -534,13 +539,61 @@ describe("the deliverable axis (Task B)", () => {
         expect(wake?.line).toContain("this task's Decision cards setting");
         expect(wake?.line).not.toContain("[user]");
       }
-      await vi.waitFor(() =>
-        expect(opWakes.find((w) => w.line.includes("incomplete"))?.line).toContain(
-          by === "host" ? "The app chose" : "The captain chose",
-        ),
+      expect(opWakes.find((w) => w.line.includes("incomplete"))?.line).toContain(
+        by === "host" ? "The app chose" : "The captain chose",
       );
     },
   );
+  const twoChoices: EmittedAction[] = [
+    { id: "read", label: "Read", default: true },
+    { id: "later", label: "Later" },
+  ];
+  it("tells a choice its hook passes once, in the close's receipt", async () => {
+    const { supervisor, card, tasks, taskId, inbox, opWakes } = await answerCardUp(
+      fakeCrewmate(),
+      twoChoices,
+      { hooks: commandHook(() => "exit 0") },
+    );
+    supervisor.cardActions.act(card.id, "read", "chrome");
+    await vi.waitFor(() => expect(tasks.get(taskId)?.status).toBe("done"));
+    expect(opWakes.filter((w) => w.wake.facts.kind === "card-choice")).toEqual([]);
+    expect(inbox.pending(FIRSTMATE_RECIPIENT).map((row) => row.facts?.kind)).toEqual([
+      "answer-closed",
+    ]);
+  });
+  it("tells a choice a quit cut off once at the next launch, and no choice twice", async () => {
+    initAttachmentsDir(scratchDir("cut-choice-"));
+    const app = await answerCardUp(fakeCrewmate(), twoChoices, {
+      hooks: commandHook(() => "exit 0"),
+    });
+    const hung = quitDuringHook();
+    app.supervisor.cardActions.act(app.card.id, "read", "chrome", {
+      answers: [],
+      notes: [
+        { start: 0, key: "a", kind: "text", excerpt: "INF", comment: "check again", line: 1 },
+      ],
+      images: [{ mimeType: "image/png", data: "iVBORw0KGgo=", name: "meter.png" }],
+    });
+    await vi.waitFor(() => expect(hung).toHaveBeenCalled());
+    const first = await relaunch(app);
+    expect(first.wakes.map((row) => row.facts)).toMatchObject([
+      {
+        kind: "card-choice",
+        to: "firstmate",
+        card: { id: app.card.id },
+        choice: { id: "read", carried: { pictures: [{ name: "meter.png" }] } },
+      },
+      { kind: "settled", held: true },
+    ]);
+    expect(renderWake(first.wakes[0] ?? "")).toContain("check again");
+    expect(first.notices).toEqual([expect.stringContaining("The task is still open")]);
+    expect((await relaunch(app)).wakes).toEqual([]);
+    // A later ask cut short says only that the task is open: the choice was heard.
+    quitDuringHook();
+    void first.supervisor.settling.done.close(app.taskId, { why: "answered" });
+    await vi.waitFor(() => expect(hung).toHaveBeenCalledTimes(2));
+    expect((await relaunch(app)).wakes.map((row) => row.facts?.kind)).toEqual(["settled"]);
+  });
   it.each(["with", "without"])(
     "handles Done %s a hook while another settle holds the task",
     async (mode) => {
@@ -583,7 +636,6 @@ describe("the deliverable axis (Task B)", () => {
   it("holds Done and tells the first mate what was chosen", async () => {
     const { supervisor, tasks, taskId, opWakes } = await heldAnswer();
     supervisor.hostOps.runTaskOp(taskId, "answer-done");
-    expect(tasks.capture.resultHandoffOf(taskId)).toBe(false);
     await tick();
     expect(tasks.get(taskId)?.status).toBe("active");
     await vi.waitFor(() =>

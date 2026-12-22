@@ -36,16 +36,23 @@ function keepAsk(inbox: Pick<InboxStore, "recordOnce" | "wokenNames">, taskId: s
   return () => inbox.recordOnce(taskId, `${ANSWERED}${ask}`);
 }
 
-/** At launch: tells the first mate, once, of an open task whose hooks a quit left unanswered. */
-export function reportCutCloses(
-  host: Pick<SettleServiceHost, "tasks" | "inbox" | "notifyOp">,
-  locks: Pick<SettleLocks, "holder">,
-) {
+type CutHost = Pick<SettleServiceHost, "tasks" | "inbox" | "notifyOp">;
+type Holder = Pick<SettleLocks, "holder">;
+
+/** How many of a task's asks no hook answered. */
+const unanswered = (inbox: Pick<InboxStore, "wokenNames">, taskId: string) =>
+  inbox.wokenNames(taskId, ASKED).length - inbox.wokenNames(taskId, ANSWERED).length;
+
+/**
+ * At launch: tells the first mate, once, of an open task whose hooks a quit left unanswered,
+ * after `tell` says what that ask followed.
+ */
+export function reportCutCloses(host: CutHost, locks: Holder, tell: (taskId: string) => void) {
   for (const { id, title } of host.tasks.listLive()) {
-    const asked = host.inbox.wokenNames(id, ASKED).length;
-    const cut = asked - host.inbox.wokenNames(id, ANSWERED).length;
+    const cut = unanswered(host.inbox, id);
     // A task something holds now was asked in this run, so no quit cut it off.
     if (!cut || locks.holder(id)) continue;
+    tell(id);
     // i18n-exempt: served to the first mate
     const outcome = `The app quit while a hook ran, before it answered (unanswered asks: ${cut}). The task is still open; closing it as done asks again.`;
     const task = { id, title };
@@ -87,10 +94,9 @@ export async function closeHooks(
         (error: unknown) => ({ ran: false as const, why: "start" as const, detail: String(error) }),
       );
       const { answer, ref } = closeAnswer(end);
-      return {
-        ref,
-        held: "words" in answer ? heldBy(run.name, record, answer.words) : undefined,
-      };
+      if (ref) tasks.delivery.recordChangeEvidence(record.id, { externalRef: ref });
+      const held = "words" in answer ? heldBy(run.name, record, answer.words) : undefined;
+      return { ref, held };
     }),
   );
   answered();

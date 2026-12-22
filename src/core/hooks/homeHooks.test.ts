@@ -427,10 +427,10 @@ it.each(["", " \t "])("lists %j as naming no command", async (command) => {
   expect((await hooks.view()).rows[0]?.hook.notRun).toBe("no-command");
 });
 
-async function commandAnswer(command: string) {
+async function commandAnswer(command: string, timeout = 5) {
   return closeAnswer(
     await runHook(
-      { parts: [command], files: [], timeout: 5 },
+      { parts: [command], files: [], timeout },
       {},
       { cwd: work, owner: "test", copies: undefined },
     ),
@@ -442,6 +442,13 @@ it("reads a refusal after 64 KiB of leading blanks", async () => {
     `printf '%65536s%s' '' '{"decision":"block","reason":"wait"}'`,
   );
   expect(result.answer).toEqual({ kind: "deny", words: "wait" });
+});
+
+it("holds on a reply cut at the output cap, and passes plain text past it", async () => {
+  // A whole object that ends at the cap, then a refusal the app never reads.
+  const cut = await commandAnswer(`printf '%-65536s%s' '{}' '{"decision":"block"}'`);
+  expect(cut.answer).toEqual({ kind: "failed", words: "its answer could not be read" });
+  expect((await commandAnswer(`printf '%-65537s' done`)).answer).toEqual({ kind: "none" });
 });
 
 it("reads a tracker reference split inside a character", async () => {
@@ -471,4 +478,10 @@ it.each([126, 127])("keeps the reference on exit %i", async (code) => {
     answer: { kind: "failed", words: `it could not start (exit ${code})` },
     ref: "K-42",
   });
+});
+
+it.each(["sleep 10", "kill -TERM $$"])("keeps the reference before %s", async (end) => {
+  const result = await commandAnswer(`echo '{"externalRef":"K-42"}'; ${end}`, 1);
+  expect(result.answer.kind).toBe("failed");
+  expect(result.ref).toBe("K-42");
 });

@@ -18,7 +18,8 @@ import {
 import type { Card } from "@shared/cards";
 import { deliveryFactsOf } from "@shared/deliveryFacts";
 import type { MergeReview } from "@shared/mergeReview";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { firstmateSeat } from "../../../tests/helpers/firstmateTools";
 import {
   HEAD,
@@ -32,6 +33,7 @@ import { combined, hold, repaired, sendBack } from "../batches/line";
 import { type HomeCopiesWorkspace, homeCopies, recordedCopy } from "../computers/homeCopies";
 import type { ForgePull } from "../forge";
 import { closeHooks } from "../hooks/closeHooks";
+import * as runner from "../hooks/hookRunner";
 import { seedTask } from "../tasks/seedTask";
 
 const EVIDENCE = "The meter reads on time on the bench.";
@@ -1436,4 +1438,40 @@ it("does not settle queued work when its parts finish", async () => {
   expect(
     (await done.close("parent", { why: "finished", evidence: "Design complete" })).text,
   ).toContain("has not started");
+});
+
+it("saves the tracker reference while another hook is pending", async () => {
+  const world = settleWorld();
+  const record = world.tasks.get(TASK);
+  if (!record) throw new Error("missing task");
+  const runs = ["tracker", "check"].map((name) => ({
+    id: name,
+    name,
+    event: "TaskCompleted" as const,
+    matcher: "",
+    files: [],
+    parts: [name],
+    timeout: 1,
+  }));
+  const answer = (ref: string) => ({
+    ran: true as const,
+    code: 0,
+    stderr: "",
+    stdout: JSON.stringify({ externalRef: ref }),
+  });
+  const pending = deferred<ReturnType<typeof answer>>();
+  const run = vi
+    .spyOn(runner, "runHook")
+    .mockResolvedValueOnce(answer("K-42"))
+    .mockReturnValueOnce(pending.promise);
+  const close = closeHooks(world, record, { reason: "finished" }, runs, undefined, tmpdir());
+  try {
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(world.tasks.get(TASK)?.delivery?.externalRef).toBe("K-42");
+  } finally {
+    pending.resolve(answer("K-43"));
+    run.mockRestore();
+    await close;
+  }
+  expect(world.tasks.get(TASK)?.delivery?.externalRef).toBe("K-42");
 });

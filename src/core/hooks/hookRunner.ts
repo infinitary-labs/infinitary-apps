@@ -22,7 +22,7 @@ import { missingWindowsProgram } from "./windowsProgram";
  */
 
 /** The most a hook may print that is read, per stream. */
-const OUTPUT_MAX = 64 * 1024;
+export const OUTPUT_MAX = 64 * 1024;
 
 export type HookRunContext = {
   /** The folder of kept copies on this computer, or undefined when none is kept here. */
@@ -123,7 +123,7 @@ export async function runHook(
     const timer = setTimeout(() => {
       end();
       // i18n-exempt: served to the crewmate model as why its call stopped.
-      finish({ ran: false, why: "timeout", detail: `${hook.timeout} seconds` });
+      finish({ ran: false, why: "timeout", stdout, detail: `${hook.timeout} seconds` });
     }, hook.timeout * 1000);
     const onAbort = () => {
       end();
@@ -145,7 +145,7 @@ export async function runHook(
       release();
       if (code === null)
         // i18n-exempt: served to the crewmate model as why its call stopped.
-        finish({ ran: false, why: "start", detail: `it ended on ${signal ?? "a signal"}` });
+        finish({ ran: false, why: "start", stdout, detail: `it ended on ${signal ?? "a signal"}` });
       // sh answers 126 or 127 when the program cannot start or is not found, as
       // Git Bash does on Windows; cmd.exe answers 1, so its program was looked up first.
       else if (code === 126 || code === 127)

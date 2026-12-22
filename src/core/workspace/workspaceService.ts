@@ -1130,7 +1130,12 @@ export class WorkspaceService {
   async landTaskWork(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
     beforeDispatch?: (head?: string) => string | undefined,
-  ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
+  ): Promise<{
+    mode: "fast-forward" | "merge";
+    into: string;
+    head: string;
+    landed?: LocalLanding;
+  }> {
     const { repoDir, branch, authored } = workspace;
     const head = await git(repoDir, ["rev-parse", `${branch}^{commit}`]);
     const current = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
@@ -1155,7 +1160,7 @@ export class WorkspaceService {
     // names nothing landed, since this land brought no commit in.
     if (base === head) {
       check();
-      return { mode: "fast-forward", into };
+      return { head, mode: "fast-forward", into };
     }
     const message = authored
       ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
@@ -1168,7 +1173,7 @@ export class WorkspaceService {
       const from = await git(repoDir, ["rev-parse", "HEAD"]);
       try {
         await git(repoDir, ["merge", "--ff-only", head]);
-        return { mode: "fast-forward", into, landed: { sha: head, from } };
+        return { head, mode: "fast-forward", into, landed: { sha: head, from } };
       } catch {
         // Fall through to a real merge commit.
       }
@@ -1184,6 +1189,7 @@ export class WorkspaceService {
       }
       return {
         mode: "merge",
+        head,
         into,
         landed: { sha: await git(repoDir, ["rev-parse", "HEAD"]), from },
       };
@@ -1197,7 +1203,7 @@ export class WorkspaceService {
       message,
       check,
     });
-    return { mode, into, landed };
+    return { mode, into, head, landed };
   }
 
   /**

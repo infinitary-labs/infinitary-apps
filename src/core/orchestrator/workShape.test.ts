@@ -448,8 +448,12 @@ describe("the deliverable axis (Task B)", () => {
   });
 
   // INF-1879 replaces INF-1732's implicit close receipt with explicit Done.
-  async function answerCardUp(crewmate: FakeCrewmate, actions: EmittedAction[] = []) {
-    const harness = await investigation(crewmate);
+  async function answerCardUp(
+    crewmate: FakeCrewmate,
+    actions: EmittedAction[] = [],
+    extras: SetupExtras = {},
+  ) {
+    const harness = await investigation(crewmate, extras);
     harness.specs[0]?.onCard?.({
       title: "The answer",
       body: "<p>INF-1718 stayed open because no report set the finished flag.</p>",
@@ -466,6 +470,32 @@ describe("the deliverable axis (Task B)", () => {
     return { ...harness, card };
   }
 
+  it("holds Done and tells the first mate what was chosen", async () => {
+    const { supervisor, tasks, taskId, opWakes } = await answerCardUp(fakeCrewmate(), [], {
+      hooks: {
+        runsFor: () => [],
+        copies: () => ".",
+        closeRuns: () => [
+          {
+            id: "tracker",
+            name: "tracker",
+            event: "TaskCompleted",
+            matcher: "",
+            files: [],
+            parts: ["echo incomplete >&2; exit 2"],
+            timeout: 5,
+          },
+        ],
+      },
+    });
+    supervisor.hostOps.runTaskOp(taskId, "answer-done");
+    await tick();
+    expect(tasks.get(taskId)?.status).toBe("active");
+    await vi.waitFor(() =>
+      expect(opWakes.map((w) => w.line).join(" ")).toMatch(/marked answer Done.*incomplete/),
+    );
+    expect(tasks.capture.resultHandoffOf(taskId)).toBeTruthy();
+  });
   it("closes the answer task answered when the captain presses Done on its marked answer note, with no finished report (INF-1732)", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, tasks, taskId, card } = await answerCardUp(crewmate);

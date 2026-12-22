@@ -285,7 +285,6 @@ export class SettleService {
     beforeDispatch?: (head?: string) => string | undefined,
     after?: "close" | "continue",
     direction?: DirectionApproval,
-    tool = false,
   ): Promise<SettleOutcome> {
     if (this.locks.working(taskId)) {
       return {
@@ -328,7 +327,7 @@ export class SettleService {
         story?.squash && story.head === storyHead
           ? { ...story.squash, head: story.head }
           : undefined;
-      const { mode, into, landed } = await this.host.workspace.landTaskWork(
+      const { mode, into, landed, head } = await this.host.workspace.landTaskWork(
         {
           taskId,
           cwd: record.worktreeDir,
@@ -347,25 +346,15 @@ export class SettleService {
         landed,
         landClickedByCaptain(actor, direction, record.pendingSettle),
       );
+      this.host.tasks.delivery.recordChangeEvidence(taskId, {
+        landedMode: mode,
+        ...(storyHead ? { landedHead: storyHead } : {}),
+        ...receipt,
+        ciAt: this.host.now(),
+      });
       this.host.broadcastEvent({ type: "task_landed", taskId, title: record.title, mode });
-      // A question still open on the task keeps it open past the merge (INF-2525).
-      const stillOpen = await this.stillOpen(
-        record,
-        undefined,
-        after,
-        storyHead ??
-          direction?.head ??
-          (mode === "fast-forward" ? landed?.sha : record.delivery?.headSha),
-      );
+      const stillOpen = await this.stillOpen(record, undefined, after, head);
       if (stillOpen) {
-        // The receipt says merged, when, and at which version, while the
-        // task stays open.
-        this.host.tasks.delivery.recordChangeEvidence(taskId, {
-          landedMode: mode,
-          ...(storyHead ? { landedHead: storyHead } : {}),
-          ...receipt,
-          ciAt: this.host.now(),
-        });
         const continued = this.continued(
           {
             ok: true,
@@ -373,18 +362,13 @@ export class SettleService {
           },
           stillOpen,
         );
-        this.finishContinued(taskId, undefined, continued, actor, tool);
+        this.finishContinued(taskId, undefined, continued, actor);
         return continued;
       }
       await this.closing.closeTask(taskId, {
         status: "done",
         reason: "landed",
         actor: closeActor(actor),
-        delivery: {
-          landedMode: mode,
-          ...(storyHead ? { landedHead: storyHead } : {}),
-          ...receipt,
-        },
       });
       // Landing releases any queued row waiting on this task (R1).
       void this.host.sweepGates(this.host.now());
@@ -402,7 +386,6 @@ export class SettleService {
     beforeDispatch?: (head: string, mark?: boolean) => string | undefined,
     after?: "close" | "continue",
     direction?: DirectionApproval,
-    tool = false,
   ): Promise<SettleOutcome> {
     if (this.locks.working(taskId)) {
       return {
@@ -473,20 +456,20 @@ export class SettleService {
     // Something else on the task is still open (INF-2525): the merge went
     // through and the task stays, for its crewmate to judge what is next.
     const merged = record.delivery?.prNumber;
+    const head = result.receipt?.head ?? record.delivery?.headSha;
+    this.host.tasks.delivery.recordChangeEvidence(taskId, {
+      ci: "merged",
+      ...(head ? { headSha: head } : {}),
+      ...appMergeFacts(
+        handedToQueueReceipt(this.host.tasks.get(taskId)?.delivery, merged, result.receipt),
+      ),
+      ciAt: this.host.now(),
+      ciWatch: undefined,
+    });
     const stillOpen = await this.stillOpen(record, merged, after, result.receipt?.head);
     if (stillOpen) {
-      const head = result.receipt?.head ?? record.delivery?.headSha;
-      this.host.tasks.delivery.recordChangeEvidence(taskId, {
-        ci: "merged",
-        ...(head ? { headSha: head } : {}),
-        ...appMergeFacts(
-          handedToQueueReceipt(this.host.tasks.get(taskId)?.delivery, merged, result.receipt),
-        ),
-        ciAt: this.host.now(),
-        ciWatch: undefined,
-      });
       const continued = this.continued(result, stillOpen);
-      this.finishContinued(taskId, undefined, continued, actor, tool);
+      this.finishContinued(taskId, undefined, continued, actor);
       return continued;
     }
     return this.closeMerged(record, closeActor(actor), result);
@@ -505,8 +488,14 @@ export class SettleService {
   ): Promise<HookHold | undefined> {
     const held = await this.host.closeHook?.(this.host.tasks.get(record.id) ?? record, {
       reason: number === undefined ? "landed" : "merged",
-      prNumber: number,
-      head,
+      change: {
+        prNumber: number,
+        prUrl:
+          number !== undefined && number === record.delivery?.prNumber
+            ? record.delivery.prUrl
+            : undefined,
+        headSha: head,
+      },
     });
     if (held)
       return {
@@ -518,13 +507,11 @@ export class SettleService {
       };
   }
 
-  private reportHook(record: TaskRecord | undefined, result: SettleOutcome, tool: boolean) {
+  private reportHook(record: TaskRecord | undefined, result: SettleOutcome) {
     if (!record || !result.hookHeld) return;
     const { once, mode } = result.hookHeld;
     if (this.host.inbox.woken(record.id, once)) return;
-    if (tool) this.host.inbox.recordOnce(record.id, once);
-    else
-      this.reports.wakeOnSettle(record.id, record.title, mode, result, [], false, [], [], [], once);
+    this.reports.wakeOnSettle(record.id, record.title, mode, result, [], false, [], [], [], once);
   }
 
   private async watcherMayClose(record: TaskRecord, number: number | undefined, head: string) {
@@ -532,13 +519,19 @@ export class SettleService {
       return false;
     const held = await this.mergedHook(record, number, head);
     if (held) {
-      this.reportHook(
-        record,
-        this.continued(
-          // i18n-exempt: the settled wake tells the first mate what merged outside the app
-          { ok: true, text: number === undefined ? "Landed locally." : `Merged #${number}.` },
-          held,
-        ),
+      const result = this.continued(
+        // i18n-exempt: the settled wake tells the first mate what merged outside the app
+        { ok: true, text: number === undefined ? "Landed locally." : `Merged #${number}.` },
+        held,
+      );
+      this.finishContinued(record.id, undefined, result);
+      this.reportOutcome(
+        record.id,
+        record.title,
+        held.hookHeld.mode,
+        undefined,
+        result,
+        undefined,
         false,
       );
       return false;
@@ -589,6 +582,7 @@ export class SettleService {
     }
     const held = await this.mergedHook(record, merged, head);
     if (held) return held;
+    if (this.locks.working(record.id)) return "its crewmate is still working";
     return question();
   }
 
@@ -625,12 +619,7 @@ export class SettleService {
         currentChange(current.delivery, current.branch).number !== pull.number
       )
         return false;
-      this.host.tasks.delivery.recordChangeEvidence(taskId, {
-        ci: "merged",
-        headSha: pull.headSha,
-        ciAt: this.host.now(),
-        ciWatch: undefined,
-      });
+      this.recordOutsideMerge(taskId, pull);
       if (this.host.inbox.woken(taskId, closeOnce(pull.number, pull.headSha))) return true;
       // Another of its pull requests still open keeps the task open (INF-2525).
       const other = await this.otherOpenChange(current, pull.number);
@@ -883,6 +872,14 @@ export class SettleService {
     return undefined;
   }
 
+  private recordOutsideMerge(taskId: string, pull: ForgePull) {
+    this.host.tasks.delivery.recordChangeEvidence(taskId, {
+      ci: "merged",
+      headSha: pull.headSha,
+      ciAt: this.host.now(),
+      ciWatch: undefined,
+    });
+  }
   /**
    * Close a task whose pull request was merged outside the app: nothing is
    * sent where the project lives, and the record closes as merged, the way
@@ -1040,7 +1037,8 @@ export class SettleService {
             review?.number,
             undefined,
             result.receipt?.head ?? review?.headSha,
-          )))
+          )) ??
+          this.closeHeld(this.host.tasks.get(taskId) ?? record, review))
         : "continue";
     if (!record || stillOpen) {
       const continued =
@@ -1092,7 +1090,6 @@ export class SettleService {
     review: MergeReview | undefined,
     result: SettleOutcome,
     actor?: MergeActor,
-    tool = false,
   ): void {
     // A story note held for the merge shows once the settle ends: the
     // card stack draws its merged line from the change's receipt (INF-2678).
@@ -1127,7 +1124,10 @@ export class SettleService {
       () => {},
     );
     // The committed task note already reaches Activity through the task-event seam.
-    if (result.hookHeld) this.reportHook(this.host.tasks.get(taskId), result, tool);
+    if (result.hookHeld) {
+      if (review) this.reportHook(this.host.tasks.get(taskId), result);
+      else this.host.inbox.recordOnce(taskId, result.hookHeld.once);
+    }
     this.host.mergeContinued?.(taskId, review, result);
   }
 
@@ -1143,18 +1143,7 @@ export class SettleService {
     actor: "captain" | "firstmate" = "firstmate",
     proceedWithOpen = false,
   ): Promise<string> {
-    const result = await this.settleTaskGuarded(
-      taskId,
-      mode,
-      confirm,
-      actor,
-      proceedWithOpen,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      true,
-    );
+    const result = await this.settleTaskGuarded(taskId, mode, confirm, actor, proceedWithOpen);
     this.reports.recordRefusal(taskId, mode, result);
     return result.text;
   }
@@ -1177,18 +1166,7 @@ export class SettleService {
         : undefined;
     const result =
       approved ??
-      (await this.settleTaskGuarded(
-        taskId,
-        mode,
-        confirm,
-        actor,
-        proceedWithOpen ?? false,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        true,
-      ));
+      (await this.settleTaskGuarded(taskId, mode, confirm, actor, proceedWithOpen ?? false));
     this.reports.recordRefusal(taskId, mode, result);
     // The first mate's own merge hears what it filed in its tool result, as
     // the captain's click's wake says it (INF-2796).
@@ -1217,7 +1195,6 @@ export class SettleService {
     after?: "close" | "continue",
     direction?: DirectionApproval,
     questionHead?: string,
-    tool = false,
   ): Promise<SettleOutcome> {
     const pending = this.locks.holder(taskId);
     if (pending) {
@@ -1324,7 +1301,6 @@ export class SettleService {
         boundary,
         after ?? this.declaredThen(taskId, actor),
         direction,
-        tool,
       );
       // A merge the last look's close rules stopped answers with their refusal, as the first
       // look's does, so a kept approval waits on that work rather than on a refusal (#2082).
@@ -1350,7 +1326,6 @@ export class SettleService {
     boundary?: (head?: string, mark?: boolean) => string | undefined,
     after?: "close" | "continue",
     direction?: DirectionApproval,
-    tool = false,
   ): Promise<SettleOutcome> {
     const record = this.host.tasks.get(taskId);
     if (!record) throw new Error(`Unknown task "${taskId}".`);
@@ -1384,13 +1359,22 @@ export class SettleService {
       const pull = await this.mergedOutside(record);
       // Its question, or another of its pull requests, still open keeps the
       // task open too (INF-2525).
+      if (pull) this.recordOutsideMerge(taskId, pull);
       const stillOpen = pull
         ? await this.stillOpen(record, pull.number, after, pull.headSha)
         : undefined;
       if (pull && stillOpen !== undefined) {
         if (typeof stillOpen !== "string") {
-          this.host.inbox.recordOnce(taskId, stillOpen.hookHeld.once);
-          return { ok: false, text: stillOpen.stillOpen };
+          const result = this.continued(
+            {
+              ok: true,
+              text: `${changeName(record, pull.number)} is already merged.`,
+              receipt: mergedReceipt(pull),
+            },
+            stillOpen,
+          );
+          this.finishContinued(taskId, undefined, result, actor);
+          return result;
         }
         return {
           ok: false,
@@ -1415,10 +1399,10 @@ export class SettleService {
       if (asked) return asked;
     }
     if (mode === "merge-pr") {
-      return this.mergePrTaskOnce(taskId, actor, guard, boundary, after, direction, tool);
+      return this.mergePrTaskOnce(taskId, actor, guard, boundary, after, direction);
     }
     if (mode === "land") {
-      return this.landTaskOnce(taskId, actor, boundary, after, direction, tool);
+      return this.landTaskOnce(taskId, actor, boundary, after, direction);
     }
 
     throw new Error(`Task ${taskId}: ${mode} is not a merge or a land.`);
@@ -1541,10 +1525,6 @@ export class SettleService {
       undefined,
       "captain",
       proceedWithOpen,
-      undefined,
-      undefined,
-      undefined,
-      true,
     );
     if (kept)
       this.reports.settleLine(
@@ -1625,7 +1605,6 @@ export class SettleService {
     after?: "close" | "continue",
     direction?: DirectionApproval,
     questionHead?: string,
-    tool = false,
   ) {
     // The click's own approval, minted with its card resolution (FI3-304):
     // this attempt merges only the head that approval covers.
@@ -1646,7 +1625,6 @@ export class SettleService {
         after ?? authorization?.after,
         direction ?? authorization?.direction,
         questionHead ?? authorization?.questionHead,
-        tool,
       );
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);

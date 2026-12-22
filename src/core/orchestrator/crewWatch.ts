@@ -491,10 +491,13 @@ export class CrewWatch {
       const tasks = new Set<string>();
       for (const card of this.core.cards.values())
         if (card.taskId && card.author === "crewmate") tasks.add(card.taskId);
-      for (const taskId of tasks)
-        await this.core.settling.settle.reconcileLocalLand(taskId).catch((caught: unknown) => {
-          console.warn("[crew] could not read whether a local branch merged by hand:", caught);
-        });
+      await Promise.all(
+        Array.from(tasks, (taskId) =>
+          this.core.settling.settle.reconcileLocalLand(taskId).catch((caught: unknown) => {
+            console.warn("[crew] could not read whether a local branch merged by hand:", caught);
+          }),
+        ),
+      );
     } finally {
       this.readingLands = false;
     }

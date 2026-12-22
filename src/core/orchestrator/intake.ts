@@ -1205,7 +1205,7 @@ export class TaskIntake {
         );
         this.host.broadcastCrewCounts();
       };
-      const hook = done && this.host.closeHook?.(record, { reason: "finished", evidence: text });
+      const hook = done && this.host.closeHook?.(record, { reason: "finished" });
       if (hook) {
         const lease = locks.claim(record.id, DONE_LEASE);
         void hook

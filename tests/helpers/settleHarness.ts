@@ -162,6 +162,7 @@ export function settleWorld(
   const workspace = {
     landedHead: async () => HEAD,
     landTaskWork: async () => ({
+      head: HEAD,
       mode: "fast-forward",
       into: "main",
       landed: { from: "b".repeat(40), sha: HEAD },

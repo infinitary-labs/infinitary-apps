@@ -182,7 +182,8 @@ export class SettleReports {
       firstmateSteps.length === 0 &&
       raised.length === 0 &&
       unfiled.length === 0 &&
-      (result.hookHeld || !this.freesWorkAwaitingStart(taskId))
+      !result.hookHeld &&
+      !this.freesWorkAwaitingStart(taskId)
     )
       return;
     this.wakeOnSettle(

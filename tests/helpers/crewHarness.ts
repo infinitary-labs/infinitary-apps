@@ -552,7 +552,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     listWorktreeDirs: vi.fn(() => [] as string[]),
     workspaceAt: vi.fn(async () => null),
     removeEmptyWorktreeDir: vi.fn(async () => false),
-    landTaskWork: vi.fn(async () => ({ mode: "fast-forward" as const, into: "main" })),
+    landTaskWork: vi.fn(async () => ({
+      head: "a".repeat(40),
+      mode: "fast-forward" as const,
+      into: "main",
+    })),
     taskWorkStatus: vi.fn(async () => ({ dirty: false, unlandedCommits: 0 })),
     ensureDefaultRepo: vi.fn(async () => paths.defaultWorkspaceDir),
     baseAt: vi.fn(async (_repo: string, ref: string) => ({

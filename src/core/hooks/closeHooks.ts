@@ -3,13 +3,12 @@ import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { HomeHooks } from "./homeHooks";
 import { runHook } from "./hookRunner";
-import { externalRefOf, preAnswer } from "./hookWire";
+import { closeAnswer } from "./hookWire";
 
 type Claim = {
   reason: string;
   evidence?: string;
-  prNumber?: number;
-  head?: string;
+  change?: { prNumber?: number; prUrl?: string; headSha?: string };
   carriedBy?: string;
 };
 export type CloseHook = (
@@ -32,6 +31,7 @@ export async function closeHooks(
   copies: string | undefined,
   cwd = homedir(),
 ) {
+  const change = claim.change ?? record.delivery;
   const input = {
     hook_event_name: "TaskCompleted",
     cwd,
@@ -46,9 +46,9 @@ export async function closeHooks(
     reason: claim.reason,
     evidence: claim.evidence ?? record.outcome,
     carried_by: claim.carriedBy,
-    pr_number: claim.prNumber,
-    pr_url: record.delivery?.prUrl,
-    head_sha: claim.head ?? record.delivery?.headSha,
+    pr_number: change?.prNumber,
+    pr_url: change?.prUrl,
+    head_sha: change?.headSha,
   };
   const handle = record.key || record.id;
   const answers = await Promise.all(
@@ -56,9 +56,9 @@ export async function closeHooks(
       const end = await runHook(run, input, { owner: record.id, cwd, copies }).catch(
         (error: unknown) => ({ ran: false as const, why: "start" as const, detail: String(error) }),
       );
-      const answer = preAnswer(end);
+      const { answer, ref } = closeAnswer(end);
       return {
-        ref: externalRefOf(end),
+        ref,
         held: "words" in answer ? heldBy(run.name, handle, answer.words) : undefined,
       };
     }),

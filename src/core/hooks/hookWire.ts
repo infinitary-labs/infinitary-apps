@@ -217,8 +217,9 @@ export type PostAnswer =
   | { kind: "block" | "failed"; words: string; context?: string }
   | { kind: "note"; words: string };
 
-export function externalRefOf(end: HookEnd): string | undefined {
-  return end.ran ? str(parsed(end.stdout)?.externalRef)?.trim() || undefined : undefined;
+export function closeAnswer(end: HookEnd) {
+  const out = end.ran ? parsed(end.stdout) : undefined;
+  return { answer: readPreAnswer(end, out), ref: str(out?.externalRef)?.trim() || undefined };
 }
 
 function parsed(stdout: string): Json | undefined {
@@ -246,10 +247,12 @@ function unfinished(end: Extract<HookEnd, { ran: false }>): string {
 
 /** A hook's answer before a call, as Claude Code reads its exit code and output. */
 export function preAnswer(end: HookEnd): PreAnswer {
+  return readPreAnswer(end, end.ran && end.code === 0 ? parsed(end.stdout) : undefined);
+}
+function readPreAnswer(end: HookEnd, out: Json | undefined): PreAnswer {
   if (!end.ran) return { kind: "failed", words: unfinished(end) };
   if (end.code === 2) return { kind: "deny", words: said({ stdout: "", stderr: end.stderr }) };
   if (end.code !== 0) return { kind: "note", words: said(end) };
-  const out = parsed(end.stdout);
   if (!out) return { kind: "none" };
   const specific = record(out.hookSpecificOutput);
   const decision = str(specific.permissionDecision) ?? str(out.decision);

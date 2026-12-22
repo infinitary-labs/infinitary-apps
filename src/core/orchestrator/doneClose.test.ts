@@ -1390,3 +1390,31 @@ it("asks once for concurrent closes of first mate work", async () => {
   expect(results.map((result) => result.ok)).toEqual([true, false]);
   expect(calls).toBe(1);
 });
+
+it.each(["crew", "firstmate"])("sends no press as evidence for %s", async (who) => {
+  const world = hooked("if grep -q 'Close as done' ; then exit 2; fi");
+  if (who === "firstmate")
+    seedTask(world.tasks, {
+      id: STEP,
+      title: "Measure",
+      status: "idle",
+      shape: { kind: "unclear", doer: "firstmate" },
+    });
+  expect((await world.done.close(who === "crew" ? TASK : STEP, { fromRecord: true })).ok).toBe(
+    true,
+  );
+});
+it.each(["#65", "d".repeat(40)])("sends only the checked change for %s", async (deliveredIn) => {
+  const pull = deliveredIn === "#65";
+  const world = hooked(
+    `node -e 'const x=JSON.parse(require("fs").readFileSync(0)); if(x.pr_url || x.pr_number!==${pull ? 65 : "undefined"} || x.head_sha!=="${pull ? merged(65).headSha : deliveredIn}")process.exit(2)'`,
+  );
+  seedDelivery(world.tasks, TASK, {
+    prUrl: "https://example.org/64",
+    prNumber: pull ? undefined : PR,
+  });
+  world.live.pull = pull ? merged(65) : { ...merged(PR), merged: false };
+  world.live.onMain = true;
+  const result = await world.done.close(TASK, { why: "merged", deliveredIn, evidence: EVIDENCE });
+  expect(result.ok, result.text).toBe(true);
+});

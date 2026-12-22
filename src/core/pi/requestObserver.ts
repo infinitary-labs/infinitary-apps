@@ -8,6 +8,7 @@ import {
   isCustomApiProvider,
 } from "@shared/customApi";
 import { customCacheRetention } from "./customCompaction";
+import { finishReasonTrail } from "./finishReasonRecord";
 import type { ObservedRequest } from "./piEvents";
 import { failedOutOfTime, failedTooLarge } from "./summaryLimit";
 import type { ModelRuntime } from "./types";
@@ -102,6 +103,7 @@ export function observeRequests(
     if (asked > 0 && clampMaxTokensToContext(model, normalizeContext(context), asked) < asked)
       request.trimmed = true;
     const sentAt = Date.now();
+    const trail = finishReasonTrail();
     requests.push(request);
     // Only the newest requests are read: the turn that just ended, or the calls of the summary running.
     if (requests.length > KEPT_REQUESTS) requests.shift();
@@ -109,6 +111,7 @@ export function observeRequests(
       ...options,
       onProviderStreamEvent: async (data, served) => {
         forwarded = true;
+        trail.keep(data);
         if (counts) readReportedCounts(model.api, data, counts);
         await options?.onProviderStreamEvent?.(data, served);
       },
@@ -118,6 +121,7 @@ export function observeRequests(
     void source.result().then(
       (message) => {
         request.endedAt = Date.now();
+        trail.recordOn(message);
         if (failedOutOfTime(message, request.endedAt - sentAt, options?.timeoutMs))
           request.timedOut = true;
         if (failedTooLarge(message)) request.overflowed = true;

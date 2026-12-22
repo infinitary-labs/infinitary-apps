@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "provider-finish-reason-record",
+      "reason": "A reply an OpenAI-compatible provider ends with an unexplained finish reason, such as GitHub Copilot's finish_reason error, now keeps the raw ending of its stream in the session file for diagnosis; Pi's retries and the failure card a person sees are unchanged."
+    }
+  ]
+}

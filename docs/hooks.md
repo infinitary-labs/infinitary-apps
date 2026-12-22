@@ -146,7 +146,7 @@ For the command `~/bin/tracker-close`, standard input holds:
 }
 ```
 
-`external_ref` is null until a hook returns one, `carried_by` names the task a `carried_on` close hands the work to, and a pull request field with nothing to say is left out.
+`external_ref` is null until a hook returns one, `carried_by` names the task a `carried_on` close hands the work to, and `pr_number`, `pr_url` and `head_sha` are sent only for a change this close confirmed merged, less any it lacks.
 
 | Answer | What happens |
 | --- | --- |
@@ -170,7 +170,7 @@ One hook's hold is enough, and the words are a line on the task's timeline.
 Never asked:
 
 - A required action, a decision or operation, and the app's own folder repairs.
-- A drop, discard, cancel or failed turn, and a parent none of whose parts was done.
+- A drop, discard, cancel or failed turn, and a parent none of whose parts was done; a failed turn on merged work leaves the task open for its next close to ask.
   Replacing work that has not started, `update_task`'s drop with `replaced_by`, is a drop too, so its issue in the tracker stays open; `settle_task` done with `carried_on` is asked.
 - The app's own close of a program and of its parts' answers: they are the crew's way of doing one task's work, and the task that waits on the program is asked when it closes.
 - The app's own close of a review or repair assessment; the task it read is asked when it closes.
@@ -181,7 +181,8 @@ A close as done answers which hook kept the task open and its words, to the firs
 One that ran out of time or could not start says so in place of its words.
 After a merge, the words reach the first mate once for each merged version, in its `settle_task` answer when it made the merge and as a `settled` wake otherwise.
 The app does not ask again by itself for that version; the first mate's or the captain's next close as done does, without merging again.
-After an answer, the choice stands, and the first mate gets it with the hook's words as a `settled` wake; the next close as done asks again.
+After a land made by hand, the open merge card holds the first mate's close, so that card or the captain's Close as done asks again.
+After an answer, the choice stands: the first mate gets it, with its notes and pictures, as a `card-choice` wake before the hook runs, and a hold's words as a `settled` wake; the next close as done asks again.
 A held parent stays open and wakes the first mate once, until another of its parts closes; its next close as done asks again.
 
 ### The tracker's reference

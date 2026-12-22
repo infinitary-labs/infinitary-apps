@@ -3,6 +3,7 @@
 A person's own hooks hold for crew work on every model: Claude's client, Pi and Antigravity.
 A hook is a command written for Claude Code's hooks, and Infinitary runs it itself at the action gate ([action gate](action-gate.md)), before each crewmate call and after it.
 A hook before a call can stop it, or hold it for the captain's yes; a hook after a call can fail its result, and its words reach the crewmate with that result.
+A `TaskCompleted` hook runs before a task closes as done instead, and can keep it open ("Before a task closes", below).
 An organization's administrator can set hooks of their own in its policy, which run ahead of the person's on every model, except that on Claude one Claude Code's own managed settings also hold runs under Claude Code's rules ("An organization's hooks", below).
 
 ## The Hooks row
@@ -10,7 +11,7 @@ An organization's administrator can set hooks of their own in its policy, which 
 Settings, General has a Hooks row under Crew actions, off by default (`HooksRow.tsx`).
 Turned on, it lists every hook found, each with:
 
-- when it runs, before or after a call, and which calls it covers on every model, read from its matcher;
+- when it runs: before or after a call, with the calls it covers on every model, read from its matcher, or before a task closes as done, which reads no matcher;
 - its exact command;
 - each file the command names, with the first 16 hex characters of the SHA-256 of its bytes and a Read button that shows its text, as the source holds it at that fingerprint or as its kept copy (`inf:settings:hooks:file`);
 - its time limit, its own or 60 seconds, at most 10 minutes;
@@ -18,7 +19,7 @@ Turned on, it lists every hook found, each with:
 
 Above the list, a line says hooks run on the computer that runs the crewmate, in its working copy, and that what the programs a command starts do is not kept.
 No hook runs until the person presses its Turn on.
-A hook Infinitary does not run is listed as Not run, with the reason: another event than `PreToolUse` or `PostToolUse` (`Stop`, `SessionStart` and the rest), a hook type other than `command`, a command longer than 8,192 characters, a command naming a file over 1 MiB under the home or project folder, a command naming a file from the project's folder that has no kept copy, which would run what the crewmate's working copy holds (a user hook's `$CLAUDE_PROJECT_DIR/...`, `./...` or `../...` anywhere in the line, or a relative path where the line names its program or the script a shell or interpreter runs, such as `.claude/hooks/guard.sh` or `bash scripts/check.sh`; for a project hook, such a file missing from the project's folder), a matcher that is not a regular expression, a time limit that is not between 1 second and 10 minutes, or more than 64 hooks.
+A hook Infinitary does not run is listed as Not run, with the reason: another event than `PreToolUse`, `PostToolUse` or `TaskCompleted` (`Stop`, `SessionStart` and the rest), a hook type other than `command`, a command longer than 8,192 characters, a command naming a file over 1 MiB under the home or project folder, a command naming a file from the project's folder that has no kept copy, which would run what the crewmate's working copy holds (a user hook's `$CLAUDE_PROJECT_DIR/...`, `./...` or `../...` anywhere in the line, or a relative path where the line names its program or the script a shell or interpreter runs, such as `.claude/hooks/guard.sh` or `bash scripts/check.sh`; for a project hook, such a file missing from the project's folder), a matcher that is not a regular expression, a time limit that is not between 1 second and 10 minutes, or more than 64 hooks.
 Turning the row off stops every hook at once and keeps what was turned on, so turning it on again restores them.
 An organization's hooks list above the person's under Set by your organization, whether the row is on or off, read-only, each with its sources ("An organization's hooks").
 
@@ -53,7 +54,7 @@ Infinitary reads them from its own policy, never from Claude Code's settings fil
 Each `command` hook at `PreToolUse` or `PostToolUse` runs ahead of the person's hooks at every crewmate call it covers, whether or not Hooks is on (`organizationRuns`, `src/core/hooks/organizationHooks.ts`).
 It runs as written, with no kept copy, since the administrator installed what it runs: each program the line runs, and each script a shell or interpreter it names runs, is an absolute path, and no word names a file from the project's folder (`organizationCommandProblem`, `src/core/hooks/hookCommand.ts`).
 A hook written another way stops every call it covers, and fails every result after one, rather than being left out, so a policy written wrong fails closed: a command that is missing, not absolute or from the project's folder, a matcher that is not a regular expression (it then covers every call), a time limit not between 1 second and 10 minutes, or `args`.
-Another event or hook type is listed as Not run and does nothing.
+Another event, `TaskCompleted` included, or another hook type is listed as Not run and does nothing.
 Infinitary does not read Claude Code's `if` filter: such a hook runs on every call its matcher covers, and its Settings row shows the rule and says so.
 Its answers are read as the person's are ("Answers"), except on Claude for a hook left to the client (below); an organization's stop or ask is the answer without the person's hooks running, and after a call the organization's hooks run first and every hook still runs.
 
@@ -115,6 +116,66 @@ Each prompt carries the task's turned-on hooks as they stand (`hooks`, `personal
 A copy the computer does not keep yet stops the call it covers, with words saying so.
 A computer without the change is sent no message while the task has a hook turned on, so the task waits there until it updates (`hooksRefusal`); one without the `organization-hooks` change waits the same way while the task has an organization's hook.
 An administrator's policy that keeps personal resources off a computer keeps the copies off too, so a covered call stops there.
+
+## Before a task closes
+
+A `TaskCompleted` hook, Claude Code's own event, is asked before a task closes as done, so a tracker can keep the task open until it accepts the work (`closeHooks`, `src/core/hooks/closeHooks.ts`).
+It is found, turned on and kept as any other hook is, a project's hook covers only that project's tasks, and with none turned on a close waits for nothing.
+Every one that covers the task runs at once, on the first mate's computer whichever computer ran the crewmate, so its kept copies are not sent to the others.
+Its `cwd` and `CLAUDE_PROJECT_DIR` are the project's own folder there, or the home folder for a task with no project.
+
+For the command `~/bin/tracker-close`, standard input holds:
+
+```json
+{
+  "hook_event_name": "TaskCompleted",
+  "cwd": "/Users/ada/meter",
+  "task_id": "task-7f3a",
+  "task_subject": "Fix the flaky meter test",
+  "task_description": "The brief its crewmate worked from",
+  "task_key": "INF-12",
+  "parent_id": null,
+  "blocks": ["task-81bc"],
+  "project": "repo-meter",
+  "external_ref": "K-42",
+  "reason": "merged",
+  "evidence": "Its latest report, or the evidence the close gave",
+  "pr_number": 118,
+  "pr_url": "https://github.com/ada/meter/pull/118",
+  "head_sha": "9c1e4d2"
+}
+```
+
+`external_ref` is null until a hook returns one, `carried_by` names the task a `carried_on` close hands the work to, and a pull request field with nothing to say is left out.
+
+| Answer | What happens |
+| --- | --- |
+| Exit 0 with no output, or `{"externalRef": "K-42"}` | The task closes, and keeps the reference. |
+| Exit 0 with `{"decision": "block", "reason": "K-42 has no evidence", "externalRef": "K-42"}` | The task stays open with those words, and keeps the reference. |
+| Any exit but 0, with the reason on standard error | The task stays open with those words. |
+
+A `deny`, an `ask`, `continue: false`, a time limit passed and a hook that cannot start hold the close too.
+Holding on every exit but 0 differs from Claude Code, where only exit 2 blocks: a tracker that is down must not let the close through.
+One hook's hold is enough, and the words are a line on the task's timeline.
+
+### Which closes are asked
+
+- The first mate's close as done, for every reason and for its own tasks, and the captain's Close as done, once every other hold and proof has passed and before anything is written ([one close as done](task-record.md)); the captain's words do not pass a hook's hold.
+- The close after a merge or a land, whether the app made it or it was made outside.
+  The merge itself is never asked, since it cannot be undone: the hook is asked after it, and a hold leaves the task open with its code merged.
+
+Never asked: an answer card's choice, Done or its crewmate's sign-off, a required action, a decision or operation, a drop, discard, cancel or failed turn, a review, a program and its parts, a parent that closes with its parts, and the app's own folder repairs.
+
+### After a hold
+
+A close as done answers with the hook's words, to the first mate or in the record's inline line.
+After a merge, the words reach the first mate once for each merged version, in its `settle_task` answer when it made the merge and as a `settled` wake otherwise.
+The app does not ask again by itself for that version; the first mate's or the captain's next close as done does, without merging again.
+
+### The tracker's reference
+
+An `externalRef`, any text that is not blank, is kept on the task, from a hold too, and the next ask hands it back as `external_ref` ([a task's change evidence](task-record.md)).
+When several hooks return one, the first in the list's order is kept.
 
 ## Cost
 

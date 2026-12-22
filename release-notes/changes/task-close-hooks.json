@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "task-close-hooks",
+      "kind": "feature",
+      "area": "tasks",
+      "title": "Your issue tracker can keep a task open until it accepts the work",
+      "body": "A hook you turn on in Settings, General can now run before a task closes as done, on your first mate's computer. If it refuses, or cannot run, the task stays open and your first mate reads why, even when the change has already merged. The task keeps the reference your tracker returns and hands it back on the next try. Dropping a task or answering its card does not ask the hook.",
+      "noPicture": "What changes is when a task closes; Settings gains one choice in the Hooks form and a task's record one line of text.",
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -241,7 +241,7 @@ export class DoneClose {
 
     const lease = this.locks.claim(record.id, DONE_LEASE);
     try {
-      const read = await this.readFacts(record, named, carrier, why, evidence);
+      let read = await this.readFacts(record, named, carrier, why, evidence);
       const check = (): DoneCloseResult | undefined => {
         const current = this.host.tasks.get(record.id);
         if (!current || TaskService.isClosed(current)) return refuse(CLOSED_DURING_CHECK);
@@ -282,6 +282,13 @@ export class DoneClose {
       if (hook) {
         const held = await hook;
         if (held) return { ok: false, text: held };
+        read = await this.readFacts(
+          this.host.tasks.get(record.id) ?? record,
+          named,
+          carrier,
+          why,
+          evidence,
+        );
         const after = check();
         if (after) return after;
       }

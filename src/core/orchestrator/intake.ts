@@ -908,10 +908,7 @@ export class TaskIntake {
     // The captain's chosen link: provenance only. A discovered-from edge
     // gates no readiness and holds no close, so the fresh attempt starts
     // although its origin is still being closed below.
-    if (plan.previous.delivery?.externalRef)
-      this.options.tasks.delivery.recordChangeEvidence(fresh.id, {
-        externalRef: plan.previous.delivery.externalRef,
-      });
+    this.options.tasks.delivery.carryExternalRef(plan.previous, fresh.id);
     this.options.tasks.graph.link(fresh.id, plan.previous.id, "discovered-from", "captain");
     this.options.tasks.turns.recordEscalation({
       from: { id: plan.previous.id, key: plan.previous.key || plan.previous.id },
@@ -1218,7 +1215,7 @@ export class TaskIntake {
                 record.id,
                 record.title,
                 "close",
-                { ok: true, text: held },
+                { ok: true, text: held, held: true },
                 [],
                 false,
                 [],

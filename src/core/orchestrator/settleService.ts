@@ -481,12 +481,16 @@ export class SettleService {
       : { ...result, continued: true, ...hold, text: `${result.text} ${hold.stillOpen}` };
   }
 
-  private async mergedHook(
+  closeHookCovers(record: TaskRecord): boolean {
+    return this.host.closeHookCovers?.(record) ?? Boolean(this.host.closeHook);
+  }
+
+  private mergedHook(
     record: TaskRecord,
     number: number | undefined,
     head: string | undefined,
-  ): Promise<HookHold | undefined> {
-    const held = await this.host.closeHook?.(this.host.tasks.get(record.id) ?? record, {
+  ): Promise<HookHold | undefined> | undefined {
+    const hook = this.host.closeHook?.(this.host.tasks.get(record.id) ?? record, {
       reason: number === undefined ? "landed" : "merged",
       change: {
         prNumber: number,
@@ -497,14 +501,16 @@ export class SettleService {
         headSha: head,
       },
     });
-    if (held)
-      return {
-        hookHeld: {
-          once: closeOnce(number, head),
-          mode: number === undefined ? "land" : "merge-pr",
-        },
-        stillOpen: held,
-      };
+    return hook?.then((held): HookHold | undefined => {
+      if (held)
+        return {
+          hookHeld: {
+            once: closeOnce(number, head),
+            mode: number === undefined ? "land" : "merge-pr",
+          },
+          stillOpen: held,
+        };
+    });
   }
 
   private reportHook(record: TaskRecord | undefined, result: SettleOutcome) {
@@ -517,7 +523,9 @@ export class SettleService {
   private async watcherMayClose(record: TaskRecord, number: number | undefined, head: string) {
     if (number === undefined && this.host.inbox.woken(record.id, closeOnce(number, head)))
       return false;
-    const held = await this.mergedHook(record, number, head);
+    const hook = this.mergedHook(record, number, head);
+    if (!hook) return true;
+    const held = await hook;
     if (held) {
       const result = this.continued(
         // i18n-exempt: the settled wake tells the first mate what merged outside the app
@@ -557,6 +565,7 @@ export class SettleService {
     merged: number | undefined,
     after?: "close" | "continue",
     head = record.delivery?.headSha,
+    afterHook?: () => string | undefined,
   ): Promise<string | HookHold | undefined> {
     if (after === "continue") return "its merge card said the task continues after this merge";
     const question = () => {
@@ -580,10 +589,12 @@ export class SettleService {
       if (open)
         return `${changeName(record, open.number)} on this task ${open.unread ? "could not be read, so it may still be open" : "is still open"}`;
     }
-    const held = await this.mergedHook(record, merged, head);
+    const hook = this.mergedHook(record, merged, head);
+    if (!hook) return;
+    const held = await hook;
     if (held) return held;
     if (this.locks.working(record.id)) return "its crewmate is still working";
-    return question();
+    return question() ?? afterHook?.();
   }
 
   /**
@@ -717,6 +728,11 @@ export class SettleService {
         this.closeWaits(current, "land")
       )
         return false;
+      if (this.closeHookCovers(current))
+        this.host.tasks.delivery.recordChangeEvidence(taskId, {
+          landedMode: "fast-forward",
+          landedHead: head,
+        });
       if (!(await this.watcherMayClose(current, undefined, head))) return false;
       const merged = mergedInLine({ commit: head.slice(0, 12) });
       await this.closing.closeTask(
@@ -1037,8 +1053,8 @@ export class SettleService {
             review?.number,
             undefined,
             result.receipt?.head ?? review?.headSha,
-          )) ??
-          this.closeHeld(this.host.tasks.get(taskId) ?? record, review))
+            () => this.closeHeld(this.host.tasks.get(taskId) ?? record, review),
+          )))
         : "continue";
     if (!record || stillOpen) {
       const continued =

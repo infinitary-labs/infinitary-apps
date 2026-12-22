@@ -538,8 +538,7 @@ export class CrewSupervisor {
       tellFirstmate: (taskId, wake) => this.routeCrewEvent(taskId, wake, "agent"),
     });
     this.hoursEnd = options.hoursEnd && hoursEndOf(options.hoursEnd, options, this);
-    const runbooks = options.runbooks;
-    const closeHook: CloseHook = (record, claim) => {
+    const closeRuns = (record: TaskRecord) => {
       const hooks = options.hooks;
       const runs = hooks?.closeRuns?.(record.repoId, options.policyOf?.(record.id));
       if (
@@ -549,16 +548,22 @@ export class CrewSupervisor {
         deliverableOf(record) === "operation"
       )
         return;
+      return runs;
+    };
+    const closeHook: CloseHook = (record, claim) => {
+      const runs = closeRuns(record);
+      if (!runs) return;
       return closeHooks(
         options.tasks,
         record,
         claim,
         runs,
-        hooks?.copies(),
+        options.hooks?.copies(),
         record.repoId ? options.repos.get(record.repoId)?.path : undefined,
       );
     };
     this.settling = createSettleOwners({
+      closeHookCovers: (record) => Boolean(closeRuns(record)),
       syncCaptainGate: (taskId) => this.ladder.syncCaptainGate(taskId, this.now()),
       closeHook,
       now: this.now,

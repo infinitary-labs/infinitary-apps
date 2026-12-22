@@ -1418,3 +1418,30 @@ it.each(["#65", "d".repeat(40)])("sends only the checked change for %s", async (
   const result = await world.done.close(TASK, { why: "merged", deliveredIn, evidence: EVIDENCE });
   expect(result.ok, result.text).toBe(true);
 });
+
+it("keeps a tracker reference split inside a character", async () => {
+  const world = hooked(
+    `node -e 'const b=Buffer.from(JSON.stringify({externalRef:"界"}));const i=b.indexOf("界")+1;process.stdout.write(b.subarray(0,i));setTimeout(()=>process.stdout.write(b.subarray(i)),80)'`,
+  );
+  await world.done.close(TASK, { fromRecord: true });
+  expect(world.tasks.get(TASK)?.delivery?.externalRef).toBe("界");
+});
+it("omits unverified change fields", async () => {
+  const world = hooked(`if grep -Eq '"(pr_url|pr_number|head_sha)"'; then exit 2; fi`);
+  seedDelivery(world.tasks, TASK, {
+    prNumber: PR,
+    prUrl: "https://example.org/71",
+    headSha: "b".repeat(40),
+  });
+  expect((await world.done.close(TASK, { fromRecord: true })).ok).toBe(true);
+});
+it("checks delivery again after a hook", async () => {
+  const world: SettleWorld = settleWorld({
+    closeHook: async () => {
+      world.live.pull = { ...merged(PR), state: "open", merged: false };
+      return undefined;
+    },
+  });
+  world.live.pull = merged(PR);
+  expect((await world.done.close(TASK, { why: "finished", evidence: EVIDENCE })).ok).toBe(false);
+});

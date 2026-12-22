@@ -64,6 +64,7 @@ export type DeliveryFacts =
   | {
       /** A settle the captain chose on a card, run by the host, and its outcome. */
       kind: "settled";
+      held?: boolean;
       issuer?: MergeIssuer;
       task: WakeTask;
       /** What the captain chose: merge, land, discard. */
@@ -1415,7 +1416,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
   "secrets-bring-ended": (facts) => secretsBringEndedWords(facts.ended),
   // i18n-exempt: the settlement wake served to the first mate
   settled: (facts) =>
-    `[fm-op] ${facts.issuer ? `${mergeApprover(facts.issuer)} chose` : "the host processed"} ${facts.chose} for task ${facts.task.id} "${facts.task.title}"; the host settled it and the outcome was: ${facts.outcome}${facts.unseen ? ` ${UNSEEN_STOP_WORDS}` : ""}${facts.afterMerge?.length || facts.firstmateSteps?.length || facts.raisedActions?.length ? ` ${afterMergeWords(facts.afterMerge ?? [], facts.firstmateSteps, facts.raisedActions)}` : ""}${facts.unfiledSteps?.length ? ` ${unfiledStepsWords(facts.unfiledSteps)}` : ""}${facts.refusal ? `\n\`\`\`json\n${JSON.stringify(facts.refusal, null, 2)}\n\`\`\`` : ""}`,
+    `[fm-op] ${facts.issuer ? `${mergeApprover(facts.issuer)} chose` : "the host processed"} ${facts.chose} for task ${facts.task.id} "${facts.task.title}"; ${facts.held ? "the task stays open." : "the host settled it and the outcome was:"} ${facts.outcome}${facts.unseen ? ` ${UNSEEN_STOP_WORDS}` : ""}${facts.afterMerge?.length || facts.firstmateSteps?.length || facts.raisedActions?.length ? ` ${afterMergeWords(facts.afterMerge ?? [], facts.firstmateSteps, facts.raisedActions)}` : ""}${facts.unfiledSteps?.length ? ` ${unfiledStepsWords(facts.unfiledSteps)}` : ""}${facts.refusal ? `\n\`\`\`json\n${JSON.stringify(facts.refusal, null, 2)}\n\`\`\`` : ""}`,
   "contribution-updated": (facts) =>
     `The host reports new activity on ${facts.change}; it is ${facts.state}. Read the maintainers' review and comments, apply requested fixes on the same fork branch, and update its contribution note. Never offer a merge or mark their queue. If it merged or closed, report that confirmed outcome and any remaining work.`,
   "pull-comments": (facts) =>

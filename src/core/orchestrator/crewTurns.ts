@@ -56,6 +56,7 @@ import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
 import { sortReport } from "./reportSort";
 import { ReportSorting, relayRecovery } from "./reportSorting";
+import { mergedClose } from "./taskClose";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import {
   batchWakeKind,
@@ -461,7 +462,11 @@ export class CrewTurns {
         task.lastTurnError ??= message;
         task.lastTurnTooLong = caught;
         this.turnComplete(task);
-      } else if (isSignInFailure(task.session?.controlProfile, message)) {
+      } else if (
+        isSignInFailure(task.session?.controlProfile, message) ||
+        this.keepMergedOpen(task.id)
+      ) {
+        // A thrown turn cannot close merged work past its close hook.
         // A sign-in the provider refused as the turn started (Pi's "No API
         // key found") is the captain's to fix, like one a turn reports: the
         // task stays open and idle with its working copy and the card up,
@@ -472,6 +477,11 @@ export class CrewTurns {
         this.core.sessions.finish(task, "failed", message);
       }
     }
+  }
+
+  private keepMergedOpen(id: string) {
+    const record = this.core.options.tasks.get(id);
+    return record && mergedClose(record) && this.core.settling.settle.closeHookCovers(record);
   }
 
   /** Reset every per-turn buffer before either host- or provider-initiated work. */

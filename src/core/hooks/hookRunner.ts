@@ -131,13 +131,11 @@ export async function runHook(
       finish({ ran: false, why: "start", detail: "the call was cancelled" });
     };
     context.signal?.addEventListener("abort", onAbort, { once: true });
-    child.stdout?.on("data", (chunk: Buffer) => {
-      if (stdout.length < OUTPUT_MAX)
-        stdout += chunk.toString("utf8").slice(0, OUTPUT_MAX - stdout.length);
+    child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
+      if (stdout.length < OUTPUT_MAX) stdout += chunk.slice(0, OUTPUT_MAX - stdout.length);
     });
-    child.stderr?.on("data", (chunk: Buffer) => {
-      if (stderr.length < OUTPUT_MAX)
-        stderr += chunk.toString("utf8").slice(0, OUTPUT_MAX - stderr.length);
+    child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
+      if (stderr.length < OUTPUT_MAX) stderr += chunk.slice(0, OUTPUT_MAX - stderr.length);
     });
     child.on("error", (error) => {
       release();

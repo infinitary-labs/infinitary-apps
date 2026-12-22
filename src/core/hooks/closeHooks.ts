@@ -31,7 +31,7 @@ export async function closeHooks(
   copies: string | undefined,
   cwd = homedir(),
 ) {
-  const change = claim.change ?? record.delivery;
+  const change = claim.change;
   const input = {
     hook_event_name: "TaskCompleted",
     cwd,

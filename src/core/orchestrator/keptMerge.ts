@@ -576,6 +576,7 @@ export class KeptMerge {
       if (stillOpen) {
         this.host.tasks.delivery.recordChangeEvidence(taskId, {
           ci: "merged",
+          ...appMergeFacts(receipt),
           headSha: pull.headSha,
           ciAt: this.host.now(),
           ciWatch: undefined,

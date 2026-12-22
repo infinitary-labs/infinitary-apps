@@ -296,7 +296,7 @@ export class SettleReports {
     taskId: string,
     title: string,
     chose: string,
-    result: SettleOutcome & { issuer?: MergeIssuer },
+    result: SettleOutcome & { issuer?: MergeIssuer; held?: boolean },
     afterMerge: FiledAfterMergeStep[] = [],
     clicked = true,
     firstmateSteps: FirstmateAfterMergeStep[] = [],
@@ -310,6 +310,7 @@ export class SettleReports {
         ...(once ? { once } : {}),
         facts: {
           kind: "settled",
+          ...(result.held || result.hookHeld ? { held: true } : {}),
           issuer: result.issuer,
           task: { id: taskId, title },
           chose,

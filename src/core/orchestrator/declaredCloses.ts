@@ -87,6 +87,20 @@ export class DeclaredCloses {
         ...(handoff && carried ? { answerCarried: carried } : {}),
         ...(handoff && readerWroteCard(this.host.tasks, card) ? { answerReader: true } : {}),
       });
+    if (choice && handoff && this.settle.closeHookCovers(record))
+      this.host.notifyOp(
+        {
+          facts: {
+            kind: "card-choice",
+            to: "firstmate",
+            card: { id: card.id, title: card.title, taskId: record.id },
+            choice: { id: choice.id, label: choice.label, carried },
+            automatic: handoff.automatic,
+          },
+        },
+        "agent",
+        record.id,
+      );
     const hook = this.host.closeHook?.(record, { reason: "answered" });
     if (!hook) void close().catch(() => {});
     else {
@@ -107,7 +121,11 @@ export class DeclaredCloses {
             record.id,
             record.title,
             "close",
-            { ok: true, text: `${signedOff ? "The crewmate" : "The captain"} ${text}. ${held}` },
+            {
+              ok: true,
+              held: true,
+              text: `${signedOff ? "The crewmate" : by === "host" ? "The app" : "The captain"} ${text}. ${held}`,
+            },
             [],
             false,
           );

@@ -8,6 +8,20 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 
+function commandHook(command: () => string) {
+  const closeRuns = vi.fn(() => [
+    {
+      id: "tracker",
+      name: "tracker",
+      event: "TaskCompleted" as const,
+      matcher: "",
+      parts: [command()],
+      files: [],
+      timeout: 5,
+    },
+  ]);
+  return { closeRuns, runsFor: () => [], copies: () => "." };
+}
 fakeCrewTimersEachTest();
 describe("close hooks", () => {
   it("does not settle queued work when its parts finish", async () => {
@@ -34,21 +48,7 @@ describe("close hooks", () => {
   });
   it("does not send the parent close line as evidence", async () => {
     const { supervisor, tasks } = setup(fakeCrewmate(), {
-      hooks: {
-        runsFor: () => [],
-        copies: () => ".",
-        closeRuns: () => [
-          {
-            id: "tracker",
-            name: "tracker",
-            event: "TaskCompleted",
-            matcher: "",
-            files: [],
-            parts: ["if grep -q 'everything under it is finished'; then exit 2; fi"],
-            timeout: 5,
-          },
-        ],
-      },
+      hooks: commandHook(() => "if grep -q 'everything under it is finished'; then exit 2; fi"),
     });
     const parent = supervisor.intake.plan({ title: "Build", intent: intentOf("Build") });
     const child = supervisor.intake.plan({
@@ -63,19 +63,10 @@ describe("close hooks", () => {
   });
   it("asks once for finished parts, then lets the first mate retry a held parent", async () => {
     let command = "echo incomplete >&2; exit 2";
-    const closeRuns = vi.fn(() => [
-      {
-        id: "tracker",
-        name: "tracker",
-        event: "TaskCompleted" as const,
-        matcher: "",
-        parts: [command],
-        files: [],
-        timeout: 5,
-      },
-    ]);
+    const hooks = commandHook(() => command);
+    const { closeRuns } = hooks;
     const { supervisor, tasks, inbox, opWakes } = setup(fakeCrewmate(), {
-      hooks: { closeRuns, runsFor: () => [], copies: () => "." },
+      hooks,
     });
     const plan = (title: string, parent?: string) =>
       supervisor.intake.plan({ title, intent: intentOf(title), ...(parent ? { parent } : {}) });
@@ -96,6 +87,9 @@ describe("close hooks", () => {
     expect(tasks.get(parent.id)?.status).toBe("open");
     await vi.waitFor(() =>
       expect(opWakes.some(({ line }) => line.includes("incomplete"))).toBe(true),
+    );
+    expect(opWakes.find((w) => w.line.includes("incomplete"))?.line).toContain(
+      "the task stays open",
     );
     for (const { wake, origin, ref } of opWakes)
       inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref);
@@ -127,21 +121,34 @@ describe("close hooks", () => {
     expect(closeRuns).toHaveBeenCalledTimes(4);
   });
 
+  it("keeps merged work open after a thrown turn with one wake", async () => {
+    const hooks = commandHook(() => "echo 'no evidence' >&2; exit 2");
+    const crewmate = fakeCrewmate();
+    const { supervisor, tasks, opWakes } = setup(crewmate, {
+      hooks,
+    });
+    const { taskId } = await supervisor.intake.commission({
+      title: "Build the meter",
+      intent: intentOf("Build the meter"),
+    });
+    await tick();
+    tasks.delivery.recordChangeEvidence(taskId, {
+      ci: "merged",
+      prNumber: 71,
+      headSha: "a".repeat(40),
+    });
+    crewmate.failPrompt("The client exited.");
+    await tick();
+    expect(tasks.get(taskId)?.status).toBe("active");
+    expect(opWakes.filter((w) => w.ref === taskId).map((w) => w.wake.facts.kind)).toEqual([
+      "outage-failed",
+    ]);
+  });
   it("names the hook that kept a landed task open, to the first mate and its crewmate", async () => {
-    const closeRuns = () => [
-      {
-        id: "tracker",
-        name: "tracker",
-        event: "TaskCompleted" as const,
-        matcher: "",
-        parts: ["echo 'no evidence' >&2; exit 2"],
-        files: [],
-        timeout: 5,
-      },
-    ];
+    const hooks = commandHook(() => "echo 'no evidence' >&2; exit 2");
     const crewmate = fakeCrewmate();
     const { supervisor, tasks } = setup(crewmate, {
-      hooks: { closeRuns, runsFor: () => [], copies: () => "." },
+      hooks,
     });
     const { taskId } = await supervisor.intake.commission({
       title: "Build the meter",

@@ -1026,6 +1026,8 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
     const declined = facts.choice.id === DECLINE_ACTION_ID ? ` ${DECLINE_WORDS}` : "";
     if (facts.to === "firstmate") {
       const about = `card "${facts.card.title}"${facts.card.id ? ` (${facts.card.id})` : ""}${facts.card.taskId ? ` on task ${facts.card.taskId}` : ""}`;
+      if (facts.automatic)
+        return `[fm-op] The app chose "${facts.choice.label}" (${facts.choice.id}) on ${about}. ${AUTOMATIC_ANSWER_WORDS}${answersText(facts.choice, "host")}${carriedText(facts.choice.carried, "firstmate")}`;
       return facts.source === "frame"
         ? `[fm-op] a script chose "${facts.choice.label}" (${facts.choice.id}) on ${about}.${valueText(facts.choice)}${answersText(facts.choice, facts.source)}`
         : `[user]\n${facts.choice.label}\nChoice on ${about}${facts.through ? `, ${fromWords(facts.through)}` : ""}.${declined}${declinedStepText(facts.declinedStep)}${facts.carriedOut ? ` ${CARRIED_OUT_WORDS}` : ""}${standingText(facts)}${valueText(facts.choice)}${answersText(facts.choice)}${carriedText(facts.choice.carried, "firstmate")}`;

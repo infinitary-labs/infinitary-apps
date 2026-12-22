@@ -470,8 +470,8 @@ describe("the deliverable axis (Task B)", () => {
     return { ...harness, card };
   }
 
-  function heldAnswer() {
-    return answerCardUp(fakeCrewmate(), [], {
+  function heldAnswer(actions: EmittedAction[] = []) {
+    return answerCardUp(fakeCrewmate(), actions, {
       hooks: {
         runsFor: () => [],
         copies: () => ".",
@@ -490,6 +490,54 @@ describe("the deliverable axis (Task B)", () => {
     });
   }
 
+  it.each(["host", "captain"] as const)(
+    "queues the %s choice before a hook answers",
+    async (by) => {
+      const { supervisor, card, tasks, taskId, opWakes } = await heldAnswer([
+        { id: "read", label: "Read", default: true },
+        { id: "later", label: "Later" },
+      ]);
+      if (by === "host")
+        vi.spyOn(tasks, "decisionCardsOf").mockReturnValue({ value: "choose", source: "task" });
+      const carried = {
+        notes: [
+          { key: "a", start: 0, kind: "text", excerpt: "meter", comment: "check again", line: 1 },
+        ],
+        pictures: [
+          {
+            kind: "image" as const,
+            id: "p",
+            name: "meter.png",
+            mimeType: "image/png" as const,
+            bytes: 1,
+            sha256: "a".repeat(64),
+            file: "p/meter.png",
+          },
+        ],
+      };
+      supervisor.settling.declared.closeAnsweredTask(
+        card,
+        { how: "chose", action: "read" },
+        by,
+        carried,
+      );
+      const wake = opWakes.find((w) => w.wake.facts.kind === "card-choice");
+      expect(wake).toMatchObject({
+        ref: taskId,
+        wake: { facts: { choice: { id: "read", carried } } },
+      });
+      expect(wake?.wake.facts).not.toHaveProperty("carriedOut");
+      if (by === "host") {
+        expect(wake?.line).toContain("the user did not pick it");
+        expect(wake?.line).not.toContain("[user]");
+      }
+      await vi.waitFor(() =>
+        expect(opWakes.find((w) => w.line.includes("incomplete"))?.line).toContain(
+          by === "host" ? "The app chose" : "The captain chose",
+        ),
+      );
+    },
+  );
   it("closes Done without a hook while another settle holds the task", async () => {
     const { supervisor, tasks, taskId } = await answerCardUp(fakeCrewmate());
     const lease = supervisor.settling.locks.claim(taskId, "merge-pr");

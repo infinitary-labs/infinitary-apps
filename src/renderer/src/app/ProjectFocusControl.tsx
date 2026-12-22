@@ -1,11 +1,15 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { elsewhereWords, type ProjectPill } from "@shared/projectFocus";
+import { foldForSearch } from "@shared/searchText";
 import type React from "react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { IconButton } from "../design";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { IconButton, Input } from "../design";
+import { isComposing } from "../design/core/composing";
 import { useRestLabel } from "../design/core/restLabel";
+import { focusWithRing } from "../design/focus";
 import { motionToken } from "../design/motion";
+import { selectedSearchIndex, stepSelection } from "./commandRows";
 import { type CommandKeys, useCommandKeys } from "./keyHints";
 import { idleMark, waitingMark, workingMark } from "./projectMarks";
 import "./projectFocus.css";
@@ -25,11 +29,11 @@ import { projectFocus, useProjectFocus } from "./projectFocus";
  * Focused, the pill wears the accent border and a × beside it (Show all
  * projects), and a quiet tail says how many tasks wait on the captain in
  * other projects, which opens the row. A row too wide for the bar's room
- * ends in a +N pill that lists the rest.
+ * ends in a +N pill that lists the rest and searches every project by name.
  */
 
 /** The bar's room the row may take, in the bar's own coordinates. */
-export type BarRoom = { left: number; right: number };
+export type BarRoom = { left: number; right: number; rtl: boolean };
 
 /** Space between pills, px: the row's `gap`. */
 const GAP_PX = 6;
@@ -44,6 +48,8 @@ type Phase = "closed" | "measuring" | "open" | "closing";
 /** Where the open row sits, and where each pill glides from. */
 type Placement = {
   left: number;
+  maxWidth: number;
+  menuInset: number;
   /** The projects drawn in the row; the rest are behind the +N pill. */
   shown: readonly string[];
   /** Each drawn item's start, px from its place: "all", project ids, "more", "fold". */
@@ -67,6 +73,21 @@ function arrow(back: boolean) {
     </svg>
   );
 }
+
+const clearIcon = (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <path d="M18 6 6 18M6 6l12 12" />
+  </svg>
+);
 
 type CountsOf = { waiting: number; working: number; idle: number };
 
@@ -172,7 +193,7 @@ function OptionPill({
       }}
       onClick={() => onPick(item.id)}
     >
-      {item.name}
+      <bdi className="fm-pf-name">{item.name}</bdi>
       <Counts waiting={item.waiting} working={item.working} idle={item.idle} />
     </button>
   );
@@ -251,45 +272,48 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       setPhase("open");
       return;
     }
-    const width = (id: string) => pillRefs.current.get(id)?.offsetWidth ?? 0;
+    // Rounding each pill separately can shrink a full row just enough to ellipsize a name.
+    const barWidth = bar.getBoundingClientRect().width;
+    const width = (id: string) => pillRefs.current.get(id)?.getBoundingClientRect().width ?? 0;
     const fold = 26;
-    const more = 40;
-    const roomWidth = limits.right - limits.left - 2 * EDGE_PX;
-    const total = (ids: readonly string[], withMore: boolean) =>
-      width("all") +
-      ids.reduce((sum, id) => sum + width(id) + GAP_PX, 0) +
-      (withMore ? more + GAP_PX : 0) +
-      fold +
-      GAP_PX;
-    let shown = projects.map((project) => project.id);
-    if (total(shown, false) > roomWidth) {
-      while (shown.length > 1 && total(shown, true) > roomWidth) shown = shown.slice(0, -1);
-      // The focused project always keeps its pill.
-      if (focus !== null && !shown.includes(focus)) {
-        const keep = new Set([...shown.slice(0, -1), focus]);
-        shown = projects.map((project) => project.id).filter((id) => keep.has(id));
+    const more = moreRef.current?.getBoundingClientRect().width ?? 0;
+    const roomWidth = Math.max(0, limits.right - limits.left - 2 * EDGE_PX);
+    const shown = projects.map((project) => project.id);
+    let needed = shown.reduce((sum, id) => sum + width(id) + GAP_PX, width("all") + fold + GAP_PX);
+    if (needed > roomWidth) {
+      needed += more + GAP_PX;
+      // Keep the chosen project in order, counting its own width even when it was in +N.
+      while (shown.length > 1 && needed > roomWidth) {
+        const [removed] = shown.splice(shown.at(-1) === focus ? -2 : -1, 1);
+        if (removed !== undefined) needed -= width(removed) + GAP_PX;
       }
     }
-    const withMore = shown.length < projects.length;
-    const rowWidth = total(shown, withMore);
+    const rowWidth = Math.min(roomWidth, needed);
     // Centred on the bar, the same line as the folded pill, held inside the room.
-    const centred = (bar as HTMLElement).clientWidth / 2 - rowWidth / 2;
+    const centred = (barWidth - rowWidth) / 2;
     const left = Math.max(
       limits.left + EDGE_PX,
       Math.min(centred, limits.right - EDGE_PX - rowWidth),
     );
     const from: Record<string, number> = {};
-    let x = left;
-    for (const id of ["all", ...shown]) {
-      from[id] = anchor.current - x;
-      x += width(id) + GAP_PX;
-    }
-    if (withMore) {
-      from.more = anchor.current - x;
-      x += more + GAP_PX;
-    }
-    from.fold = anchor.current - x;
-    setPlacement({ left, shown, from });
+    let x = limits.rtl ? left + rowWidth : left;
+    const place = (id: string, size: number) => {
+      from[id] = anchor.current - (limits.rtl ? x - size : x);
+      x += (limits.rtl ? -1 : 1) * (size + GAP_PX);
+    };
+    place("all", width("all"));
+    // Only a lone project can still be too wide; its label takes the ellipsis.
+    for (const id of shown) place(id, width(id) - (needed - rowWidth));
+    if (shown.length < projects.length) place("more", more);
+    place("fold", fold);
+    const inset = limits.rtl ? left : barWidth - left - rowWidth;
+    setPlacement({
+      left,
+      shown,
+      from,
+      maxWidth: limits.right - EDGE_PX - left,
+      menuInset: inset + fold + GAP_PX,
+    });
     setStop(focus ?? "all");
     setPhase("open");
   });
@@ -347,12 +371,13 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   };
 
   const onRowKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (isComposing(event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
       if (menu) {
         setMenu(false);
-        moreRef.current?.focus();
+        if (moreRef.current) focusWithRing(moreRef.current, { preventScroll: true });
       } else projectFocus.setOpen(false);
       return;
     }
@@ -404,18 +429,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
             data-project-focus-clear=""
             onClick={() => projectFocus.pick(null)}
           >
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
+            {clearIcon}
           </IconButton>
         )}
         {focused && elsewhere > 0 && (
@@ -441,13 +455,15 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       "--pf-delay": `${Math.min(index * STAGGER_MS, STAGGER_LAST_MS)}ms`,
     }) as React.CSSProperties;
   const keep = phase === "closing" ? (focus ?? "all") : null;
-  const hiddenWaiting = hidden.reduce((sum, project) => sum + project.waiting, 0);
+  // Measure +N with room for its waiting count before deciding which pills fit.
+  const overflow = measuring ? projects : hidden;
+  const hiddenWaiting = overflow.reduce((sum, project) => sum + project.waiting, 0);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Esc and the arrows move inside the row
     <div
       ref={rootRef}
       data-project-focus={measuring ? "measuring" : phase}
-      style={{ left: placement?.left ?? 0 }}
+      style={{ left: placement?.left ?? 0, maxWidth: placement?.maxWidth }}
       onKeyDown={onRowKey}
     >
       <div data-project-focus-row="" role="radiogroup" aria-label={m.shellProjectFocusRow()}>
@@ -466,15 +482,15 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
             />
           ))}
       </div>
-      {hidden.length > 0 && !measuring && (
+      {overflow.length > 0 && (
         <button
           ref={moreRef}
           type="button"
           className="fm-pf-pill fm-pf-slide"
           data-project-focus-more=""
-          aria-haspopup="menu"
+          aria-haspopup="dialog"
           aria-expanded={menu ? "true" : "false"}
-          aria-label={m.shellProjectMoreCount({ count: hidden.length })}
+          aria-label={m.shellProjectMoreCount({ count: overflow.length })}
           style={slide("more", shownIds.length + 1)}
           onClick={() => setMenu((was) => !was)}
           onKeyDown={(event) => {
@@ -483,7 +499,11 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
             setMenu(true);
           }}
         >
-          <span className="fm-pf-n" style={{ color: "inherit" }}>{`+${hidden.length}`}</span>
+          <span
+            className="fm-pf-n"
+            dir="ltr"
+            style={{ color: "inherit" }}
+          >{`+${formatNumber(overflow.length)}`}</span>
           <Counts waiting={hiddenWaiting} working={0} idle={0} />
         </button>
       )}
@@ -501,9 +521,9 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       </span>
       {menu && hidden.length > 0 && (
         <MoreMenu
-          projects={hidden}
-          focus={focus}
-          at={moreRef.current?.offsetLeft ?? 0}
+          projects={projects}
+          hidden={hidden}
+          inset={placement?.menuInset ?? EDGE_PX}
           onPick={pick}
         />
       )}
@@ -552,70 +572,199 @@ function SummaryPill({
       data-key-command={keys["data-key-command"]}
       onClick={onOpen}
     >
-      {name}
-      <Counts {...counts} />
+      <bdi className="fm-pf-name">{name}</bdi>
+      <Counts waiting={counts.waiting} working={counts.working} idle={counts.idle} />
       <span className="fm-pf-arrow">{arrow(false)}</span>
     </button>
   );
 }
 
+/** A fold can expand a letter (İ becomes i and a combining dot). Mark the original letters. */
+function matchedName(name: string, term: string) {
+  if (!term) return name;
+  const folded = foldForSearch(name);
+  const at = folded.indexOf(term);
+  if (at < 0) return null;
+  let start = at;
+  let end = at + term.length;
+  if (name.length !== folded.length) {
+    let offset = 0;
+    start = 0;
+    end = 0;
+    for (const letter of name) {
+      offset += foldForSearch(letter).length;
+      end += letter.length;
+      if (offset <= at) start = end;
+      if (offset >= at + term.length) break;
+    }
+  }
+  return (
+    <>
+      {name.slice(0, start)}
+      <mark>{name.slice(start, end)}</mark>
+      {name.slice(end)}
+    </>
+  );
+}
+
 function MoreMenu({
   projects,
-  focus,
-  at,
+  hidden,
+  inset,
   onPick,
 }: {
   projects: readonly ProjectPill[];
-  focus: string | null;
-  at: number;
+  hidden: readonly ProjectPill[];
+  inset: number;
   onPick: (id: string) => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>("[role=menuitemradio]")?.focus();
+  const field = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<string | null>(null);
+  const term = foldForSearch(query.trim());
+  const rows = (term ? projects : hidden).flatMap((project) => {
+    const name = matchedName(project.name, term);
+    return name === null ? [] : [{ project, name }];
+  });
+  const ids = rows.map(({ project }) => project.id);
+  const at = selectedSearchIndex(ids, selected);
+  const active = ids[at];
+  const optionId = (index: number) => `${listId}-${index}`;
+  const change = (value: string) => {
+    if (list.current) list.current.scrollTop = 0;
+    setQuery(value);
+    setSelected(null);
+  };
+
+  useLayoutEffect(() => {
+    if (field.current) focusWithRing(field.current, { preventScroll: true });
   }, []);
+  // As in command search, a board refresh must not retarget Enter when a project goes away.
+  useLayoutEffect(() => {
+    if (selected === null && active) setSelected(active);
+  }, [selected, active]);
+  // A background count update must not undo a wheel scroll.
+  useLayoutEffect(() => {
+    if (at >= 0) list.current?.children[at]?.scrollIntoView({ block: "nearest" });
+  }, [at]);
+
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the arrows move between its items
     <div
-      ref={ref}
       className="fm-pf-menu"
-      role="menu"
+      role="dialog"
       aria-label={m.shellProjectMoreMenu()}
       data-project-focus-menu=""
-      style={{ left: at }}
-      onKeyDown={(event) => {
-        const items = [
-          ...(ref.current?.querySelectorAll<HTMLElement>("[role=menuitemradio]") ?? []),
-        ];
-        const at = items.indexOf(document.activeElement as HTMLElement);
-        if (at < 0) return;
-        const to =
-          event.key === "ArrowDown"
-            ? (at + 1) % items.length
-            : event.key === "ArrowUp"
-              ? (at - 1 + items.length) % items.length
-              : -1;
-        if (to < 0) return;
-        event.preventDefault();
-        items[to]?.focus();
-      }}
+      style={{ "--pf-inset": `${inset}px` } as React.CSSProperties}
     >
-      {projects.map((project) => (
-        <button
-          key={project.id}
-          type="button"
-          role="menuitemradio"
-          className="fm-pf-item"
-          aria-checked={focus === project.id ? "true" : "false"}
-          data-project-focus-option={project.key}
-          onClick={() => onPick(project.id)}
+      <div className="fm-pf-search">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
         >
-          {project.name}
-          <span style={{ display: "inline-flex", gap: 6 }}>
-            <Counts waiting={project.waiting} working={project.working} idle={project.idle} />
-          </span>
-        </button>
-      ))}
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <Input
+          ref={field}
+          role="combobox"
+          aria-label={m.shellProjectSearch()}
+          aria-expanded="true"
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={active ? optionId(at) : undefined}
+          placeholder={m.shellProjectSearch()}
+          autoComplete="off"
+          spellCheck={false}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            padding: 0,
+            background: "transparent",
+            border: 0,
+            boxShadow: "none",
+            fontSize: "var(--text-sm)",
+          }}
+          value={query}
+          onChange={(event) => change(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (isComposing(event) || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.key === "Enter") {
+              event.preventDefault();
+              if (active && !event.repeat) onPick(active);
+            } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              const step = event.key === "ArrowDown" ? 1 : -1;
+              setSelected(
+                (current) =>
+                  ids[stepSelection(ids.length, selectedSearchIndex(ids, current), step)] ?? null,
+              );
+            }
+          }}
+        />
+        <span className="fm-pf-total" role="status">
+          {term ? (
+            <bdi dir="ltr">
+              {formatNumber(rows.length)} / {formatNumber(projects.length)}
+            </bdi>
+          ) : (
+            m.shellProjectSearchMore({ count: hidden.length })
+          )}
+        </span>
+        {query && (
+          <IconButton
+            label={m.shellProjectSearchClear()}
+            size={22}
+            onClick={() => {
+              change("");
+              field.current?.focus({ preventScroll: true });
+            }}
+          >
+            {clearIcon}
+          </IconButton>
+        )}
+      </div>
+      <div
+        ref={list}
+        id={listId}
+        role="listbox"
+        aria-label={m.projectsPickerList()}
+        className="fm-pf-list"
+      >
+        {rows.map(({ project, name }, index) => (
+          // biome-ignore lint/a11y/useKeyWithClickEvents: the combobox keeps focus and picks the active option on Enter
+          <div
+            key={project.id}
+            id={optionId(index)}
+            role="option"
+            tabIndex={-1}
+            className="fm-pf-item"
+            aria-selected={at === index}
+            aria-label={wordsOf(project.name, project)}
+            data-project-focus-option={project.key}
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={() => onPick(project.id)}
+          >
+            <bdi>{name}</bdi>
+            <span className="fm-pf-counts">
+              <Counts waiting={project.waiting} working={project.working} idle={project.idle} />
+            </span>
+          </div>
+        ))}
+      </div>
+      {rows.length === 0 && (
+        <div role="status" className="fm-pf-empty">
+          {m.projectsPickerNoMatch()}
+        </div>
+      )}
+      <div className="fm-pf-hint">{m.shellProjectSearchHint()}</div>
     </div>
   );
 }

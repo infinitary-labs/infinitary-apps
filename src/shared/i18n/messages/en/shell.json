@@ -116,6 +116,14 @@
   },
   "shellProjectMoreMenu": "More projects",
   "shellProjectPillWords": "{name} · {waiting} waiting on you · {working} working · {idle} idle",
+  "shellProjectSearch": "Search all projects",
+  "shellProjectSearchClear": "Clear search",
+  "shellProjectSearchHint": "↑↓ Move · Enter Pick · Esc Cancel",
+  "shellProjectSearchMore": {
+    "plural": "count",
+    "one": "{count} more",
+    "other": "{count} more"
+  },
   "shellProjectShowAll": "Show all projects",
   "shellPromptCheckConnection": "check your connection first",
   "shellPromptConnectFirst": "connect a subscription first",

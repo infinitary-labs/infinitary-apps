@@ -8749,6 +8749,13 @@
     </plurals>
     <string name="shellProjectMoreMenu">More projects</string>
     <string name="shellProjectPillWords">%2$s · %3$s waiting on you · %4$s working · %1$s idle</string>
+    <string name="shellProjectSearch">Search all projects</string>
+    <string name="shellProjectSearchClear">Clear search</string>
+    <string name="shellProjectSearchHint">↑↓ Move · Enter Pick · Esc Cancel</string>
+    <plurals name="shellProjectSearchMore">
+        <item quantity="one">%1$s more</item>
+        <item quantity="other">%1$s more</item>
+    </plurals>
     <string name="shellProjectShowAll">Show all projects</string>
     <string name="shellPromptCheckConnection">check your connection first</string>
     <string name="shellPromptConnectFirst">connect a subscription first</string>

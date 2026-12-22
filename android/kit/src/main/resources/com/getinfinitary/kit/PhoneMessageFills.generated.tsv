@@ -7920,6 +7920,10 @@ shellProjectFocusRow
 shellProjectMoreCount	count	count
 shellProjectMoreMenu		
 shellProjectPillWords	idle,name,waiting,working	
+shellProjectSearch		
+shellProjectSearchClear		
+shellProjectSearchHint		
+shellProjectSearchMore	count	count
 shellProjectShowAll		
 shellPromptCheckConnection		
 shellPromptConnectFirst		

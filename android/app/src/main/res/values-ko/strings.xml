@@ -8474,6 +8474,12 @@
     </plurals>
     <string name="shellProjectMoreMenu">프로젝트 더 보기</string>
     <string name="shellProjectPillWords">%2$s · 내 응답 대기 %3$s · 작업 중 %4$s · 유휴 %1$s</string>
+    <string name="shellProjectSearch">모든 프로젝트 검색</string>
+    <string name="shellProjectSearchClear">검색어 지우기</string>
+    <string name="shellProjectSearchHint">↑↓ 이동 · Enter 선택 · Esc 취소</string>
+    <plurals name="shellProjectSearchMore">
+        <item quantity="other">%1$s개 더</item>
+    </plurals>
     <string name="shellProjectShowAll">모든 프로젝트 보기</string>
     <string name="shellPromptCheckConnection">먼저 연결을 확인하세요</string>
     <string name="shellPromptConnectFirst">먼저 구독을 연결하세요</string>

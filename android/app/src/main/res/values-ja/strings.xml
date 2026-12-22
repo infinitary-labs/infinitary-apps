@@ -8474,6 +8474,12 @@
     </plurals>
     <string name="shellProjectMoreMenu">その他のプロジェクト</string>
     <string name="shellProjectPillWords">%2$s · %3$s件があなた待ち · %4$s件が作業中 · %1$s件がアイドル</string>
+    <string name="shellProjectSearch">すべてのプロジェクトを検索</string>
+    <string name="shellProjectSearchClear">検索をクリア</string>
+    <string name="shellProjectSearchHint">↑↓ で移動 · Enter で選択 · Esc でキャンセル</string>
+    <plurals name="shellProjectSearchMore">
+        <item quantity="other">ほか%1$s件</item>
+    </plurals>
     <string name="shellProjectShowAll">すべてのプロジェクトを表示</string>
     <string name="shellPromptCheckConnection">先に接続を確認</string>
     <string name="shellPromptConnectFirst">先にサブスクリプションを接続</string>

@@ -7646,6 +7646,9 @@
 "shellProjectFocusRow" = "التركيز على مشروع";
 "shellProjectMoreMenu" = "مشاريع أخرى";
 "shellProjectPillWords" = "%2$@ · %3$@ بانتظارك · %4$@ قيد العمل · %1$@ خامل";
+"shellProjectSearch" = "البحث في كل المشاريع";
+"shellProjectSearchClear" = "مسح البحث";
+"shellProjectSearchHint" = "↑↓ للتنقل · Enter للاختيار · Esc للإلغاء";
 "shellProjectShowAll" = "عرض كل المشاريع";
 "shellPromptCheckConnection" = "افحص اتصالك أولًا";
 "shellPromptConnectFirst" = "اربط اشتراكًا أولًا";

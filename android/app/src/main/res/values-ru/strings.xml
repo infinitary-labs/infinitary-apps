@@ -9299,6 +9299,15 @@
     </plurals>
     <string name="shellProjectMoreMenu">Другие проекты</string>
     <string name="shellProjectPillWords">%2$s · ждут вас: %3$s · в работе: %4$s · простаивают: %1$s</string>
+    <string name="shellProjectSearch">Поиск по всем проектам</string>
+    <string name="shellProjectSearchClear">Очистить поиск</string>
+    <string name="shellProjectSearchHint">↑↓ Перейти · Enter Выбрать · Esc Отмена</string>
+    <plurals name="shellProjectSearchMore">
+        <item quantity="one">ещё %1$s</item>
+        <item quantity="few">ещё %1$s</item>
+        <item quantity="many">ещё %1$s</item>
+        <item quantity="other">ещё %1$s</item>
+    </plurals>
     <string name="shellProjectShowAll">Показать все проекты</string>
     <string name="shellPromptCheckConnection">сначала проверьте подключение</string>
     <string name="shellPromptConnectFirst">сначала подключите подписку</string>

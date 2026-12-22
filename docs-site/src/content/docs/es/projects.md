@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "063e21dd28f4633a"
+    "996c203006bc812d"
   "#how-changes-reach-your-project":
     "6049a8fd02f8feb8"
   "#settings-from-a-projects-files":
@@ -160,6 +160,11 @@ Con dos proyectos o más, la barra superior muestra una píldora de proyecto.
 Presiónala, o presiona ⇧⌘P (Ctrl+Shift+P en Linux y Windows), para abrir una fila con tus proyectos.
 Cada píldora cuenta las tareas que te esperan, la tripulación que trabaja ahora y las tareas en reposo dentro de Trabajando, como una que espera sus comprobaciones.
 Elige un proyecto para centrar la ventana en él.
+
+Si la fila termina en un número como +12, presiónalo para desplazarte por los demás proyectos.
+Escribe parte de un nombre para buscar en todos los proyectos, incluidos los que ya aparecen en la fila.
+Haz clic en un resultado o usa ↑ y ↓ y presiona Enter para elegirlo.
+Presiona Esc para cancelar la búsqueda sin cambiar el enfoque.
 
 Mientras un proyecto está en el centro:
 

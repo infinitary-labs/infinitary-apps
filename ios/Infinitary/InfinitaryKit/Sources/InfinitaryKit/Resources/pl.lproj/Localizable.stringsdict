@@ -5503,6 +5503,26 @@
       <string>Jeszcze %1$ld projektu</string>
     </dict>
   </dict>
+  <key>shellProjectSearchMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>jeszcze %1$ld</string>
+      <key>few</key>
+      <string>jeszcze %1$ld</string>
+      <key>many</key>
+      <string>jeszcze %1$ld</string>
+      <key>other</key>
+      <string>jeszcze %1$ld</string>
+    </dict>
+  </dict>
   <key>taskLeftoversEvidenceAnd</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

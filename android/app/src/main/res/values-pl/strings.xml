@@ -9299,6 +9299,15 @@
     </plurals>
     <string name="shellProjectMoreMenu">Więcej projektów</string>
     <string name="shellProjectPillWords">%2$s · czeka na ciebie: %3$s · pracuje: %4$s · bezczynne: %1$s</string>
+    <string name="shellProjectSearch">Szukaj we wszystkich projektach</string>
+    <string name="shellProjectSearchClear">Wyczyść wyszukiwanie</string>
+    <string name="shellProjectSearchHint">↑↓ Przejdź · Enter Wybierz · Esc Anuluj</string>
+    <plurals name="shellProjectSearchMore">
+        <item quantity="one">jeszcze %1$s</item>
+        <item quantity="few">jeszcze %1$s</item>
+        <item quantity="many">jeszcze %1$s</item>
+        <item quantity="other">jeszcze %1$s</item>
+    </plurals>
     <string name="shellProjectShowAll">Pokaż wszystkie projekty</string>
     <string name="shellPromptCheckConnection">najpierw sprawdź połączenie</string>
     <string name="shellPromptConnectFirst">najpierw połącz subskrypcję</string>

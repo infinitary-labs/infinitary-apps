@@ -120,6 +120,16 @@
   },
   "shellProjectMoreMenu": "Другие проекты",
   "shellProjectPillWords": "{name} · ждут вас: {waiting} · в работе: {working} · простаивают: {idle}",
+  "shellProjectSearch": "Поиск по всем проектам",
+  "shellProjectSearchClear": "Очистить поиск",
+  "shellProjectSearchHint": "↑↓ Перейти · Enter Выбрать · Esc Отмена",
+  "shellProjectSearchMore": {
+    "plural": "count",
+    "one": "ещё {count}",
+    "few": "ещё {count}",
+    "many": "ещё {count}",
+    "other": "ещё {count}"
+  },
   "shellProjectShowAll": "Показать все проекты",
   "shellPromptCheckConnection": "сначала проверьте подключение",
   "shellPromptConnectFirst": "сначала подключите подписку",

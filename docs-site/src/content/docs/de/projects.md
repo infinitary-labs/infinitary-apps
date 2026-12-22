@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "063e21dd28f4633a"
+    "996c203006bc812d"
   "#how-changes-reach-your-project":
     "6049a8fd02f8feb8"
   "#settings-from-a-projects-files":
@@ -160,6 +160,11 @@ Bei zwei oder mehr Projekten zeigt die obere Leiste eine Projektauswahl.
 Drück darauf oder drück ⇧⌘P (Ctrl+Shift+P unter Linux und Windows), um eine Reihe deiner Projekte zu öffnen.
 Jede Auswahl zählt die Aufgaben, die auf dich warten, die Crew, die gerade arbeitet, und die Aufgaben, die unter „In Arbeit“ im Leerlauf sind, etwa eine, die auf ihre Prüfungen wartet.
 Wähl ein Projekt, um das Fenster darauf zu konzentrieren.
+
+Endet die Reihe mit einer Zahl wie +12, drück darauf, um durch die übrigen Projekte zu scrollen.
+Gib einen Teil des Namens ein, um alle Projekte zu durchsuchen, auch die in der Reihe.
+Klick auf einen Treffer oder wähl ihn mit ↑ und ↓ aus und drück Enter.
+Mit Esc brichst du die Suche ab, ohne den Fokus zu ändern.
 
 Solange ein Projekt im Fokus ist:
 

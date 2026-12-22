@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "063e21dd28f4633a"
+    "996c203006bc812d"
   "#how-changes-reach-your-project":
     "6049a8fd02f8feb8"
   "#settings-from-a-projects-files":
@@ -160,6 +160,11 @@ Vos fichiers restent tels quels jusqu’à ce que vous fusionniez un changement.
 Appuyez dessus, ou appuyez sur ⇧⌘P (Ctrl+Shift+P sous Linux et Windows), pour ouvrir une rangée de vos projets.
 Chaque pastille compte les tâches qui vous attendent, l'équipage qui travaille en ce moment et les tâches au repos sous En cours, comme une tâche qui attend ses vérifications.
 Choisissez un projet pour y concentrer la fenêtre.
+
+Si la rangée se termine par un nombre comme +12, appuyez dessus pour faire défiler les autres projets.
+Saisissez une partie du nom pour rechercher un projet parmi tous les projets, même ceux de la rangée.
+Cliquez sur un résultat ou utilisez ↑ et ↓ puis appuyez sur Enter pour le choisir.
+Appuyez sur Esc pour annuler la recherche sans changer de projet.
 
 Tant qu’un projet a le focus :
 

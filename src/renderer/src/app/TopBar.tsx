@@ -83,12 +83,14 @@ const PILL_CLEARANCE = 12;
 function useRoomBeforePill(
   bar: React.RefObject<HTMLDivElement | null>,
   start: React.RefObject<HTMLDivElement | null>,
+  end: React.RefObject<HTMLDivElement | null>,
 ): number | null {
   const [room, setRoom] = useState<number | null>(null);
   useLayoutEffect(() => {
     const barNode = bar.current;
     const startNode = start.current;
-    if (!barNode || !startNode || typeof ResizeObserver !== "function") return;
+    const endNode = end.current;
+    if (!barNode || !startNode || !endNode || typeof ResizeObserver !== "function") return;
     let pill: Element | null = null;
     const measure = () => {
       const closed = barNode.querySelector('[data-project-focus="closed"]');
@@ -101,16 +103,25 @@ function useRoomBeforePill(
         if (!barNode.querySelector("[data-project-focus]")) setRoom(null);
         return;
       }
-      const pillBox = pill.getBoundingClientRect();
+      // The start label can give up room, but the window buttons and end controls cannot.
+      const rtl = getComputedStyle(barNode).direction === "rtl";
+      const barBox = barNode.getBoundingClientRect();
       const startBox = startNode.getBoundingClientRect();
-      const fromStart =
-        getComputedStyle(barNode).direction === "rtl"
-          ? startBox.right - pillBox.right
-          : pillBox.left - startBox.left;
+      const endBox = endNode.getBoundingClientRect();
+      const inset = rtl
+        ? Math.max(barBox.right - startBox.right, endBox.right - barBox.left)
+        : Math.max(startBox.left - barBox.left, barBox.right - endBox.left);
+      barNode.style.setProperty(
+        "--pf-room",
+        `${Math.max(0, barBox.width - 2 * (inset + PILL_CLEARANCE))}px`,
+      );
+      const pillBox = pill.getBoundingClientRect();
+      const fromStart = rtl ? startBox.right - pillBox.right : pillBox.left - startBox.left;
       setRoom(Math.max(0, Math.floor(fromStart - PILL_CLEARANCE)));
     };
     const sizes = new ResizeObserver(measure);
     sizes.observe(barNode);
+    sizes.observe(endNode);
     // The pill comes and goes with the projects, and opens into its row.
     const changes = new MutationObserver(measure);
     changes.observe(barNode, {
@@ -123,7 +134,7 @@ function useRoomBeforePill(
       sizes.disconnect();
       changes.disconnect();
     };
-  }, [bar, start]);
+  }, [bar, start, end]);
   return room;
 }
 
@@ -205,15 +216,16 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
   const barRef = useRef<HTMLDivElement>(null);
   const startRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
-  const startRoom = useRoomBeforePill(barRef, startRef);
-  // The room the project row may open into: between what the bar holds at
-  // its left and its buttons at its right, in the bar's own coordinates.
+  const startRoom = useRoomBeforePill(barRef, startRef, endRef);
+  // The row animates in physical coordinates, even when the two groups swap ends.
   const room = useCallback((): BarRoom | null => {
     const bar = barRef.current?.getBoundingClientRect();
     const start = startRef.current?.getBoundingClientRect();
     const end = endRef.current?.getBoundingClientRect();
     if (!bar || !start || !end) return null;
-    return { left: start.right - bar.left, right: end.left - bar.left };
+    return start.left > end.left
+      ? { left: end.right - bar.left, right: start.left - bar.left, rtl: true }
+      : { left: start.right - bar.left, right: end.left - bar.left, rtl: false };
   }, []);
   return (
     <div

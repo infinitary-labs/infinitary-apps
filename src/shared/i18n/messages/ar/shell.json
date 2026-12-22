@@ -124,6 +124,18 @@
   },
   "shellProjectMoreMenu": "مشاريع أخرى",
   "shellProjectPillWords": "{name} · {waiting} بانتظارك · {working} قيد العمل · {idle} خامل",
+  "shellProjectSearch": "البحث في كل المشاريع",
+  "shellProjectSearchClear": "مسح البحث",
+  "shellProjectSearchHint": "↑↓ للتنقل · Enter للاختيار · Esc للإلغاء",
+  "shellProjectSearchMore": {
+    "plural": "count",
+    "zero": "{count} أخرى",
+    "one": "{count} آخر",
+    "two": "{count} آخران",
+    "few": "{count} أخرى",
+    "many": "{count} آخر",
+    "other": "{count} آخر"
+  },
   "shellProjectShowAll": "عرض كل المشاريع",
   "shellPromptCheckConnection": "افحص اتصالك أولًا",
   "shellPromptConnectFirst": "اربط اشتراكًا أولًا",

@@ -242314,6 +242314,226 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${name} · ${waiting} waiting on you · ${working} working · ${idle} idle`;
   }
+  function shellProjectSearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في كل المشاريع`;
+      case "de":
+        return `Alle Projekte durchsuchen`;
+      case "es":
+        return `Buscar en todos los proyectos`;
+      case "fr":
+        return `Rechercher dans tous les projets`;
+      case "ja":
+        return `すべてのプロジェクトを検索`;
+      case "ko":
+        return `모든 프로젝트 검색`;
+      case "pl":
+        return `Szukaj we wszystkich projektach`;
+      case "pt-BR":
+        return `Buscar em todos os projetos`;
+      case "ru":
+        return `Поиск по всем проектам`;
+      case "vi":
+        return `Tìm trong mọi dự án`;
+      case "zh-Hans":
+        return `搜索所有项目`;
+      case "zh-Hant":
+        return `搜尋所有專案`;
+      case "en-XA":
+        return `[Šéáŕçĥ áļļ þŕöĵéçţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Search all projects‬`;
+    }
+    return `Search all projects`;
+  }
+  function shellProjectSearchClear() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسح البحث`;
+      case "de":
+        return `Suche löschen`;
+      case "es":
+        return `Borrar búsqueda`;
+      case "fr":
+        return `Effacer la recherche`;
+      case "ja":
+        return `検索をクリア`;
+      case "ko":
+        return `검색어 지우기`;
+      case "pl":
+        return `Wyczyść wyszukiwanie`;
+      case "pt-BR":
+        return `Limpar busca`;
+      case "ru":
+        return `Очистить поиск`;
+      case "vi":
+        return `Xóa nội dung tìm kiếm`;
+      case "zh-Hans":
+        return `清除搜索`;
+      case "zh-Hant":
+        return `清除搜尋`;
+      case "en-XA":
+        return `[Çļéáŕ šéáŕçĥ ~~~~]`;
+      case "ar-XB":
+        return `‮Clear search‬`;
+    }
+    return `Clear search`;
+  }
+  function shellProjectSearchHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `↑↓ للتنقل · Enter للاختيار · Esc للإلغاء`;
+      case "de":
+        return `↑↓ Navigieren · Enter Wählen · Esc Abbrechen`;
+      case "es":
+        return `↑↓ Mover · Enter Elegir · Esc Cancelar`;
+      case "fr":
+        return `↑↓ Parcourir · Enter Choisir · Esc Annuler`;
+      case "ja":
+        return `↑↓ で移動 · Enter で選択 · Esc でキャンセル`;
+      case "ko":
+        return `↑↓ 이동 · Enter 선택 · Esc 취소`;
+      case "pl":
+        return `↑↓ Przejdź · Enter Wybierz · Esc Anuluj`;
+      case "pt-BR":
+        return `↑↓ Navegar · Enter Escolher · Esc Cancelar`;
+      case "ru":
+        return `↑↓ Перейти · Enter Выбрать · Esc Отмена`;
+      case "vi":
+        return `↑↓ Di chuyển · Enter Chọn · Esc Hủy`;
+      case "zh-Hans":
+        return `↑↓ 移动 · Enter 选择 · Esc 取消`;
+      case "zh-Hant":
+        return `↑↓ 移動 · Enter 選取 · Esc 取消`;
+      case "en-XA":
+        return `[↑↓ Ṁöṽé · Éñţéŕ Þîçķ · Éšç Çáñçéļ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮↑↓ Move · Enter Pick · Esc Cancel‬`;
+    }
+    return `↑↓ Move · Enter Pick · Esc Cancel`;
+  }
+  function shellProjectSearchMore(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} أخرى`;
+          case "one":
+            return `${count} آخر`;
+          case "two":
+            return `${count} آخران`;
+          case "few":
+            return `${count} أخرى`;
+          case "many":
+            return `${count} آخر`;
+          default:
+            return `${count} آخر`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} weiteres`;
+          default:
+            return `${count} weitere`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} más`;
+          case "many":
+            return `${count} más`;
+          default:
+            return `${count} más`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} de plus`;
+          case "many":
+            return `${count} de plus`;
+          default:
+            return `${count} de plus`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `ほか${count}件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}개 더`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `jeszcze ${count}`;
+          case "few":
+            return `jeszcze ${count}`;
+          case "many":
+            return `jeszcze ${count}`;
+          default:
+            return `jeszcze ${count}`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `mais ${count}`;
+          case "many":
+            return `mais ${count}`;
+          default:
+            return `mais ${count}`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `ещё ${count}`;
+          case "few":
+            return `ещё ${count}`;
+          case "many":
+            return `ещё ${count}`;
+          default:
+            return `ещё ${count}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `còn ${count}`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `还有 ${count} 项`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `還有 ${count} 項`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ɱöŕé ~~]`;
+          default:
+            return `[${count} ɱöŕé ~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ more‬`;
+          default:
+            return `${count}‮ more‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} more`;
+      default:
+        return `${count} more`;
+    }
+  }
   function shellProjectShowAll() {
     switch (currentLanguage()) {
       case "ar":
@@ -270669,6 +270889,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellProjectMoreCount,
     shellProjectMoreMenu,
     shellProjectPillWords,
+    shellProjectSearch,
+    shellProjectSearchClear,
+    shellProjectSearchHint,
+    shellProjectSearchMore,
     shellProjectShowAll,
     shellPromptCheckConnection,
     shellPromptConnectFirst,
@@ -277813,6 +278037,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellProjectMoreCount": ["count"],
     "shellProjectMoreMenu": [],
     "shellProjectPillWords": ["idle", "name", "waiting", "working"],
+    "shellProjectSearch": [],
+    "shellProjectSearchClear": [],
+    "shellProjectSearchHint": [],
+    "shellProjectSearchMore": ["count"],
     "shellProjectShowAll": [],
     "shellPromptCheckConnection": [],
     "shellPromptConnectFirst": [],

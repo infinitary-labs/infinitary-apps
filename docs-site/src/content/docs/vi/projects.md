@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "063e21dd28f4633a"
+    "996c203006bc812d"
   "#how-changes-reach-your-project":
     "6049a8fd02f8feb8"
   "#settings-from-a-projects-files":
@@ -160,6 +160,11 @@ Khi có từ hai dự án trở lên, thanh trên cùng hiển thị một nút 
 Nhấn vào nút đó, hoặc nhấn ⇧⌘P (Ctrl+Shift+P trên Linux và Windows), để mở một hàng gồm các dự án của bạn.
 Mỗi nút đếm số tác vụ đang chờ bạn, số thủy thủ đang làm việc và số tác vụ đang nghỉ dưới Đang làm, chẳng hạn một tác vụ đang chờ các kiểm tra của nó.
 Chọn một dự án để tập trung cửa sổ vào dự án đó.
+
+Nếu cuối hàng có một số như +12, hãy nhấn vào đó để cuộn qua các dự án còn lại.
+Nhập một phần tên để tìm trong mọi dự án, kể cả những dự án đã có trên hàng.
+Nhấp vào một kết quả hoặc dùng ↑ và ↓ rồi nhấn Enter để chọn.
+Nhấn Esc để hủy tìm kiếm mà không thay đổi dự án đang được tập trung.
 
 Trong khi một dự án đang được tập trung:
 

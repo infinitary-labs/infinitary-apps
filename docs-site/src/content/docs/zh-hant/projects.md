@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "063e21dd28f4633a"
+    "996c203006bc812d"
   "#how-changes-reach-your-project":
     "6049a8fd02f8feb8"
   "#settings-from-a-projects-files":
@@ -160,6 +160,11 @@ Bitbucket 專案也可以選擇批次 pull request，它的合併會遵循它在
 按一下它，或按 ⇧⌘P（Linux 和 Windows 上是 Ctrl+Shift+P），就會打開一列你的專案。
 每個按鈕都會計算等你處理的任務數、正在工作的船員數，以及在「進行中」下閒置的任務數，例如等待檢查的任務。
 選一個專案，讓視窗聚焦在它上面。
+
+如果這一列末端顯示 +12 這樣的數字，按一下就能捲動查看其餘專案。
+輸入名稱的一部分即可搜尋所有專案，包括這一列已顯示的專案。
+按一下搜尋結果，或用 ↑ 和 ↓ 移動後按 Enter 選取。
+按 Esc 可取消搜尋，不改變目前聚焦的專案。
 
 聚焦在一個專案時：
 

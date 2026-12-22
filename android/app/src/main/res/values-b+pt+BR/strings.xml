@@ -9024,6 +9024,14 @@
     </plurals>
     <string name="shellProjectMoreMenu">Mais projetos</string>
     <string name="shellProjectPillWords">%2$s · %3$s esperando por você · %4$s trabalhando · %1$s ociosas</string>
+    <string name="shellProjectSearch">Buscar em todos os projetos</string>
+    <string name="shellProjectSearchClear">Limpar busca</string>
+    <string name="shellProjectSearchHint">↑↓ Navegar · Enter Escolher · Esc Cancelar</string>
+    <plurals name="shellProjectSearchMore">
+        <item quantity="one">mais %1$s</item>
+        <item quantity="many">mais %1$s</item>
+        <item quantity="other">mais %1$s</item>
+    </plurals>
     <string name="shellProjectShowAll">Mostrar todos os projetos</string>
     <string name="shellPromptCheckConnection">verifique sua conexão primeiro</string>
     <string name="shellPromptConnectFirst">conecte uma assinatura primeiro</string>

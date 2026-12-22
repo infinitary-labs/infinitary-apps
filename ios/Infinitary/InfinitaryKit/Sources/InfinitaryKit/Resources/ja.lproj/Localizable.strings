@@ -7646,6 +7646,9 @@
 "shellProjectFocusRow" = "プロジェクトに絞り込む";
 "shellProjectMoreMenu" = "その他のプロジェクト";
 "shellProjectPillWords" = "%2$@ · %3$@件があなた待ち · %4$@件が作業中 · %1$@件がアイドル";
+"shellProjectSearch" = "すべてのプロジェクトを検索";
+"shellProjectSearchClear" = "検索をクリア";
+"shellProjectSearchHint" = "↑↓ で移動 · Enter で選択 · Esc でキャンセル";
 "shellProjectShowAll" = "すべてのプロジェクトを表示";
 "shellPromptCheckConnection" = "先に接続を確認";
 "shellPromptConnectFirst" = "先にサブスクリプションを接続";

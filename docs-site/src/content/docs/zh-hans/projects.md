@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "063e21dd28f4633a"
+    "996c203006bc812d"
   "#how-changes-reach-your-project":
     "6049a8fd02f8feb8"
   "#settings-from-a-projects-files":
@@ -160,6 +160,11 @@ Bitbucket 项目也可以选择批量拉取请求，它的合并遵循它的主�
 点击它，或按 ⇧⌘P（Linux 和 Windows 上为 Ctrl+Shift+P），即可打开一排你的项目。
 每个项目按钮都会计数等你处理的任务、正在工作的船员，以及在“处理中”下空闲的任务，例如等待检查的任务。
 选择一个项目，窗口就会聚焦于它。
+
+如果这一排末尾显示 +12 这样的数字，点击它就能滚动查看其余项目。
+输入名称的一部分即可搜索所有项目，包括这一排中已显示的项目。
+点击搜索结果，或用 ↑ 和 ↓ 移动后按 Enter 选择。
+按 Esc 可取消搜索，不改变当前聚焦的项目。
 
 当一个项目处于聚焦状态时：
 

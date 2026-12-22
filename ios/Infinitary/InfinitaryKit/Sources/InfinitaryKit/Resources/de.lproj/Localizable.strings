@@ -7646,6 +7646,9 @@
 "shellProjectFocusRow" = "Auf ein Projekt konzentrieren";
 "shellProjectMoreMenu" = "Weitere Projekte";
 "shellProjectPillWords" = "%2$@ · %3$@ warten auf dich · %4$@ in Arbeit · %1$@ im Leerlauf";
+"shellProjectSearch" = "Alle Projekte durchsuchen";
+"shellProjectSearchClear" = "Suche löschen";
+"shellProjectSearchHint" = "↑↓ Navigieren · Enter Wählen · Esc Abbrechen";
 "shellProjectShowAll" = "Alle Projekte anzeigen";
 "shellPromptCheckConnection" = "prüf zuerst deine Verbindung";
 "shellPromptConnectFirst" = "verbinde zuerst ein Abo";

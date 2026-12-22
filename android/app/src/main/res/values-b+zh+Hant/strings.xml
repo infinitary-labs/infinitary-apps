@@ -8474,6 +8474,12 @@
     </plurals>
     <string name="shellProjectMoreMenu">更多專案</string>
     <string name="shellProjectPillWords">%2$s · %3$s 項等你處理 · %4$s 項進行中 · %1$s 項閒置</string>
+    <string name="shellProjectSearch">搜尋所有專案</string>
+    <string name="shellProjectSearchClear">清除搜尋</string>
+    <string name="shellProjectSearchHint">↑↓ 移動 · Enter 選取 · Esc 取消</string>
+    <plurals name="shellProjectSearchMore">
+        <item quantity="other">還有 %1$s 項</item>
+    </plurals>
     <string name="shellProjectShowAll">顯示所有專案</string>
     <string name="shellPromptCheckConnection">請先檢查你的連線</string>
     <string name="shellPromptConnectFirst">請先連結一個訂閱方案</string>

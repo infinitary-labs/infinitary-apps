@@ -142,14 +142,28 @@ A press on the pill, Enter or Space on it, the tail or Focus on a project (⇧�
 The row is centred on the bar, the same line as the folded pill, and each pill glides out from where the pill was, so the row fans out both ways (the captain's answer on INF-1196).
 A row wider than the bar's room is held 12px inside it.
 At rest the bar's left group stops 12px short of the pill, so the line naming another computer and the folded work notice never run under it; the computer's name is cut short first (`useRoomBeforePill`, `TopBar.tsx`).
+In either reading direction a long project name shortens before it can push the waiting count, +N or the fold button over the bar’s controls.
 The row ends in the same arrow turned back, Close the project row, which folds it again.
 Esc, a press outside the row, the window changing size or losing focus, and a pick fold it too, playing the glide back into the pill.
 Esc folds it wherever focus is: a row the pointer opened leaves focus where it was, such as the message box, so the window's Escape folds the open row before anything else it closes (`App.tsx`, INF-1294).
-A row too wide for the bar's room ends in a +N pill that lists the rest in a menu; the focused project always keeps its pill in the row.
+A row too wide for the bar's room ends in a +N pill with the hidden projects' waiting count; the focused project always keeps its pill in the row.
 A pointer or the keyboard resting on a pill lights that project's crew on the stage before anything is picked.
 The pointer lights a pill only once it moves onto it: the row opens under the pointer that pressed the folded pill, and a pill that lands under a still pointer lights nothing, so a click alone never dims the crew (INF-1292).
 The row is a radio group: the arrows, Home and End move along it, and Enter or Space picks.
 Opened by a key or the command, focus lands on the checked pill; folded, focus goes back to the pill.
+
+### Finding a project in +N
+
+On desktop, pressing +N or reaching it with Tab and pressing Enter, Space or Down opens a picker with focus in its search field.
+With an empty field it lists only the hidden projects, in board order.
+Typing any part of a name searches all the projects with pills, visible and hidden, in the same order, ignoring case (`foldForSearch`).
+The field counts matches against the total; clearing it restores the hidden list.
+Only the list scrolls, so the field and key hints stay visible even in a short window.
+Up and Down wrap through the list, keeping the active result in view and the caret in the field.
+Enter picks that project, or none if it no longer matches; a click picks the project clicked.
+Neither typing nor moving through results changes the window's focus.
+Esc closes the picker and returns to +N; another Esc folds the row.
+Closing the picker discards the search, including when the whole row folds.
 
 ## Where it is kept
 

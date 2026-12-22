@@ -7648,6 +7648,9 @@
 "shellProjectFocusRow" = "프로젝트에 집중";
 "shellProjectMoreMenu" = "프로젝트 더 보기";
 "shellProjectPillWords" = "%2$@ · 내 응답 대기 %3$@ · 작업 중 %4$@ · 유휴 %1$@";
+"shellProjectSearch" = "모든 프로젝트 검색";
+"shellProjectSearchClear" = "검색어 지우기";
+"shellProjectSearchHint" = "↑↓ 이동 · Enter 선택 · Esc 취소";
 "shellProjectShowAll" = "모든 프로젝트 보기";
 "shellPromptCheckConnection" = "먼저 연결을 확인하세요";
 "shellPromptConnectFirst" = "먼저 구독을 연결하세요";

@@ -118,6 +118,15 @@
   },
   "shellProjectMoreMenu": "Mais projetos",
   "shellProjectPillWords": "{name} · {waiting} esperando por você · {working} trabalhando · {idle} ociosas",
+  "shellProjectSearch": "Buscar em todos os projetos",
+  "shellProjectSearchClear": "Limpar busca",
+  "shellProjectSearchHint": "↑↓ Navegar · Enter Escolher · Esc Cancelar",
+  "shellProjectSearchMore": {
+    "plural": "count",
+    "one": "mais {count}",
+    "many": "mais {count}",
+    "other": "mais {count}"
+  },
   "shellProjectShowAll": "Mostrar todos os projetos",
   "shellPromptCheckConnection": "verifique sua conexão primeiro",
   "shellPromptConnectFirst": "conecte uma assinatura primeiro",

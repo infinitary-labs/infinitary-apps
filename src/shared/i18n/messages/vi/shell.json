@@ -114,6 +114,13 @@
   },
   "shellProjectMoreMenu": "Thêm dự án",
   "shellProjectPillWords": "{name} · {waiting} đang chờ bạn · {working} đang làm · {idle} đang nghỉ",
+  "shellProjectSearch": "Tìm trong mọi dự án",
+  "shellProjectSearchClear": "Xóa nội dung tìm kiếm",
+  "shellProjectSearchHint": "↑↓ Di chuyển · Enter Chọn · Esc Hủy",
+  "shellProjectSearchMore": {
+    "plural": "count",
+    "other": "còn {count}"
+  },
   "shellProjectShowAll": "Hiện tất cả dự án",
   "shellPromptCheckConnection": "hãy kiểm tra kết nối trước",
   "shellPromptConnectFirst": "hãy kết nối gói đăng ký trước",

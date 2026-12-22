@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "search-project-overflow",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Find a project by name in the top bar",
+      "body": "When the project row ends in a number such as +12, press it to scroll through the remaining projects. Type part of a name to search all projects, including the ones already in the row. Click a result or use the arrow keys and Enter to focus on it.",
+      "picture": {
+        "dark": "search-project-overflow-dark.webp",
+        "light": "search-project-overflow-light.webp",
+        "alt": "The project picker shows three matches for tide, with tide-clock highlighted between tide-pool and tide-glass."
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

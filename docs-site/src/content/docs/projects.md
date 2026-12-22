@@ -134,6 +134,11 @@ Press it, or press ⇧⌘P (Ctrl+Shift+P on Linux and Windows), to open a row of
 Each pill counts the tasks that wait on you, the crew working now and the tasks that sit idle under Working, such as one waiting for its checks.
 Pick a project to focus the window on it.
 
+If the row ends in a number such as +12, press it to scroll through the remaining projects.
+Type part of a name to search all projects, including those already in the row.
+Click a result or use ↑ and ↓ and press Enter to pick it.
+Press Esc to cancel the search without changing the focus.
+
 While a project is in focus:
 
 - The Tasks panel and the task board show only that project's tasks.

@@ -8474,6 +8474,12 @@
     </plurals>
     <string name="shellProjectMoreMenu">Thêm dự án</string>
     <string name="shellProjectPillWords">%2$s · %3$s đang chờ bạn · %4$s đang làm · %1$s đang nghỉ</string>
+    <string name="shellProjectSearch">Tìm trong mọi dự án</string>
+    <string name="shellProjectSearchClear">Xóa nội dung tìm kiếm</string>
+    <string name="shellProjectSearchHint">↑↓ Di chuyển · Enter Chọn · Esc Hủy</string>
+    <plurals name="shellProjectSearchMore">
+        <item quantity="other">còn %1$s</item>
+    </plurals>
     <string name="shellProjectShowAll">Hiện tất cả dự án</string>
     <string name="shellPromptCheckConnection">hãy kiểm tra kết nối trước</string>
     <string name="shellPromptConnectFirst">hãy kết nối gói đăng ký trước</string>

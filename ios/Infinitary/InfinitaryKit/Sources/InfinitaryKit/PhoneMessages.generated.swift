@@ -7926,6 +7926,10 @@ public enum PhoneMessages {
     public static func `shellProjectMoreCount`(`count`: Int) -> String { PhoneWords.format("shellProjectMoreCount", [`count`]) }
     public static func `shellProjectMoreMenu`() -> String { PhoneWords.format("shellProjectMoreMenu", []) }
     public static func `shellProjectPillWords`(`idle`: String, `name`: String, `waiting`: String, `working`: String) -> String { PhoneWords.format("shellProjectPillWords", [`idle`, `name`, `waiting`, `working`]) }
+    public static func `shellProjectSearch`() -> String { PhoneWords.format("shellProjectSearch", []) }
+    public static func `shellProjectSearchClear`() -> String { PhoneWords.format("shellProjectSearchClear", []) }
+    public static func `shellProjectSearchHint`() -> String { PhoneWords.format("shellProjectSearchHint", []) }
+    public static func `shellProjectSearchMore`(`count`: Int) -> String { PhoneWords.format("shellProjectSearchMore", [`count`]) }
     public static func `shellProjectShowAll`() -> String { PhoneWords.format("shellProjectShowAll", []) }
     public static func `shellPromptCheckConnection`() -> String { PhoneWords.format("shellPromptCheckConnection", []) }
     public static func `shellPromptConnectFirst`() -> String { PhoneWords.format("shellPromptConnectFirst", []) }
@@ -16469,6 +16473,10 @@ extension PhoneWords {
         "shellProjectMoreCount": ["count"],
         "shellProjectMoreMenu": [],
         "shellProjectPillWords": ["idle", "name", "waiting", "working"],
+        "shellProjectSearch": [],
+        "shellProjectSearchClear": [],
+        "shellProjectSearchHint": [],
+        "shellProjectSearchMore": ["count"],
         "shellProjectShowAll": [],
         "shellPromptCheckConnection": [],
         "shellPromptConnectFirst": [],
@@ -17364,6 +17372,7 @@ extension PhoneWords {
         "shareVotesSoFar": "count",
         "shellGateFreshCheckLine": "count",
         "shellProjectMoreCount": "count",
+        "shellProjectSearchMore": "count",
         "taskLeftoversEvidenceAnd": "count",
         "taskLeftoversOthers": "count",
         "uiCardListAside": "count",

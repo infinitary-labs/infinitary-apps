@@ -7646,6 +7646,9 @@
 "shellProjectFocusRow" = "Фокус на проекте";
 "shellProjectMoreMenu" = "Другие проекты";
 "shellProjectPillWords" = "%2$@ · ждут вас: %3$@ · в работе: %4$@ · простаивают: %1$@";
+"shellProjectSearch" = "Поиск по всем проектам";
+"shellProjectSearchClear" = "Очистить поиск";
+"shellProjectSearchHint" = "↑↓ Перейти · Enter Выбрать · Esc Отмена";
 "shellProjectShowAll" = "Показать все проекты";
 "shellPromptCheckConnection" = "сначала проверьте подключение";
 "shellPromptConnectFirst" = "сначала подключите подписку";

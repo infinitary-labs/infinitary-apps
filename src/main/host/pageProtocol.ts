@@ -202,7 +202,7 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
       replace(owner, name, (own) =>
         ({ [name]() { return asking("clipboard", own, this, arguments); } })[name]));
   // A write and a copy are told, never what they hold: the host reads its own
-  // clipboard once the write ends, for a captain's window on another computer.
+  // clipboard once the write ends, for a captain's window that does not share it.
   // Unheld, a write is refused here, before the browser's own grant: in
   // Chrome's kept profile that grant is by site, so it also covers a page
   // the crewmate drives in another browser of the profile.
@@ -1502,10 +1502,10 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         if (input.kind === "pointer" && input.button === "right" && input.type === "down") {
           copying.menu = false;
         }
-        // A copy key for a window on another computer starts from an empty
-        // clipboard, so the words after it are the copy's own; a clipboard
-        // holding what could not be put back is never emptied, and a copy key
-        // while an earlier one's put-back waits takes that put-back over.
+        // A carried copy key starts from an empty clipboard, so the words after
+        // it are the copy's own; a clipboard holding what could not be put back
+        // is never emptied, and a copy key while an earlier one's put-back
+        // waits takes that put-back over.
         if (carry && copyKey) {
           const earlier = copying.putBack;
           const restore = earlier?.restore ?? page.clipboard.keep();
@@ -1619,7 +1619,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           modifiers: input.modifiers,
         });
       case "key": {
-        // A paste from a computer whose clipboard holds other words types
+        // A paste whose words this computer's clipboard does not hold types
         // those words; the page's own paste keeps what only it can read,
         // such as a picture or formatting (docs/task-browser.md, "Paste").
         const typed =
@@ -1629,7 +1629,10 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           input.clipboard !== page.clipboard.readText()
             ? input.clipboard
             : undefined;
-        const key = send("Input.dispatchKeyEvent", {
+        // Off a Mac, Chromium runs its own paste for a Ctrl+V key that names no
+        // command, so the words go in place of the key, never beside it.
+        if (typed) return send("Input.insertText", { text: typed });
+        return send("Input.dispatchKeyEvent", {
           type: input.type === "up" ? "keyUp" : input.text ? "keyDown" : "rawKeyDown",
           key: input.key,
           code: input.code,
@@ -1638,11 +1641,8 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           ...(input.type === "down" && input.text
             ? { text: input.text, unmodifiedText: input.text }
             : {}),
-          ...(input.type === "down" && input.command && !typed
-            ? { commands: [input.command] }
-            : {}),
+          ...(input.type === "down" && input.command ? { commands: [input.command] } : {}),
         });
-        return typed ? Promise.all([key, send("Input.insertText", { text: typed })]) : key;
       }
     }
   }
@@ -1672,7 +1672,7 @@ async function copiedText(clipboard: PageClipboard): Promise<string> {
 
 /**
  * How long after the captain's press a page's write may still start for it
- * to come back to his window on another computer: a copy button that first
+ * to come back to a window that does not share the clipboard: a copy button that first
  * does work of its own writes within it.
  */
 const WRITE_START_MS = 300;

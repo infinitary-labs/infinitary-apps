@@ -183,6 +183,7 @@ export function settleWorld(
   } as unknown as SettleServiceHost["workspace"];
   const host: SettleServiceHost = {
     closeHook: options.closeHook,
+    closeHookCovers: () => options.closeHook !== undefined,
     now: () => now,
     tasks,
     inbox,

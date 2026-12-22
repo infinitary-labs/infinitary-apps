@@ -489,7 +489,7 @@ export class SettleService {
   }
 
   closeHookCovers(record: TaskRecord): boolean {
-    return this.host.closeHookCovers?.(record) ?? Boolean(this.host.closeHook);
+    return Boolean(this.host.closeHookCovers?.(record));
   }
 
   private mergedHook(
@@ -518,13 +518,6 @@ export class SettleService {
           stillOpen: held,
         };
     });
-  }
-
-  private reportHook(record: TaskRecord | undefined, result: SettleOutcome) {
-    if (!record || !result.hookHeld) return;
-    const { once, mode } = result.hookHeld;
-    if (this.host.inbox.woken(record.id, once)) return;
-    this.reports.wakeOnSettle(record.id, record.title, mode, result, [], false, [], [], [], once);
   }
 
   private async watcherMayClose(record: TaskRecord, number: number | undefined, head: string) {
@@ -1158,8 +1151,11 @@ export class SettleService {
     );
     // The committed task note already reaches Activity through the task-event seam.
     if (result.hookHeld) {
-      if (review) this.reportHook(this.host.tasks.get(taskId), result);
-      else this.host.inbox.recordOnce(taskId, result.hookHeld.once);
+      const { once, mode } = result.hookHeld;
+      const title = this.host.tasks.get(taskId)?.title ?? taskId;
+      if (review)
+        this.reports.wakeOnSettle(taskId, title, mode, result, [], false, [], [], [], once);
+      else this.host.inbox.recordOnce(taskId, once);
     }
     this.host.mergeContinued?.(taskId, review, result);
   }
@@ -1439,6 +1435,7 @@ export class SettleService {
     if (mode === "land") {
       return this.landTaskOnce(taskId, actor, boundary, after, direction, recheck);
     }
+
     throw new Error(`Task ${taskId}: ${mode} is not a merge or a land.`);
   }
 

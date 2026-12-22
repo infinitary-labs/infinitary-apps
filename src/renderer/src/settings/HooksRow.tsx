@@ -30,14 +30,13 @@ import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
 /**
  * Settings → General's Hooks (docs/hooks.md): the person's own Claude Code
  * hooks, run before and after each crewmate call on every model, or before
- * a task closes as done. Off by default; turned on, it lists every hook found with exactly what would run
- * - when, which calls, the command, each file it names with its
+ * a task closes as done. Off by default; turned on, it lists every hook
+ * found with exactly what would run - when, which calls, the command, each file it names with its
  * fingerprint, its time limit and where it was found - and none runs until
  * the person presses its Turn on. A hook whose source changed since shows
  * Changed beside the copy that keeps running. An organization's hooks
  * from its policy list first, read-only with their sources, whatever the
  * switch says; while the policy keeps only those, the switch is locked off.
- * A window offers the close moment only where the first mate has it.
  */
 export function HooksRow() {
   const [view, setView] = useState<HooksView | null>(null);

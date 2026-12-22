@@ -186,7 +186,7 @@ export class TaskStarts {
           ...(input.panel ? { panel: input.panel } : {}),
         },
       });
-      return this.writer.mustGet(fresh.id);
+      return fresh;
     })();
   }
 

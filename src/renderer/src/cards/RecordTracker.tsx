@@ -4,9 +4,7 @@ import { LinkedText } from "./LinkedText";
 
 /**
  * The record's Tracker row on its Info tab (docs/task-record.md): the
- * reference a close hook returned for the task. An address is a link and
- * anything else stays as written, so a reference spelled like a task key
- * here leads nowhere.
+ * reference a close hook returned for the task.
  */
 export function RecordTracker({ detail }: { detail: TaskDetail }) {
   if (!detail.externalRef) return null;

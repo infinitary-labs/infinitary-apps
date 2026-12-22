@@ -192,7 +192,7 @@ describe("starting dropped work again", () => {
       shape: { kind: "unclear" },
       actor: "captain",
     });
-    expect(fresh.delivery?.externalRef).toBe("K-42");
+    expect(tasks.get(fresh.id)?.delivery?.externalRef).toBe("K-42");
     expect(tasks.timeline(old.id)).toContainEqual(
       expect.objectContaining({
         kind: "note",

@@ -538,6 +538,7 @@ export class CrewSupervisor {
       tellFirstmate: (taskId, wake) => this.routeCrewEvent(taskId, wake, "agent"),
     });
     this.hoursEnd = options.hoursEnd && hoursEndOf(options.hoursEnd, options, this);
+    const runbooks = options.runbooks;
     const closeRuns = (record: TaskRecord) => {
       const hooks = options.hooks;
       const runs = hooks?.closeRuns?.(record.repoId, options.policyOf?.(record.id));

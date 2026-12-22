@@ -125,12 +125,7 @@ export class HomeHooks {
 
   closeRuns(projectId: string | null, policy: EffectivePolicy = NO_POLICY) {
     const saved = this.options.saved.get();
-    if (
-      !saved.enabled ||
-      policy.allowManagedHooksOnly ||
-      this.policy().effective.allowManagedHooksOnly
-    )
-      return [];
+    if (!saved.enabled || policy.allowManagedHooksOnly) return [];
     return saved.approved
       .filter(
         (hook) =>

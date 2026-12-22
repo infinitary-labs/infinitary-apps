@@ -132,7 +132,7 @@ export async function runHook(
     };
     context.signal?.addEventListener("abort", onAbort, { once: true });
     child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
-      if (stdout.length < OUTPUT_MAX) stdout += chunk.slice(0, OUTPUT_MAX - stdout.length);
+      stdout = (stdout + chunk).trimStart().slice(0, OUTPUT_MAX);
     });
     child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
       if (stderr.length < OUTPUT_MAX) stderr += chunk.slice(0, OUTPUT_MAX - stderr.length);
@@ -150,7 +150,7 @@ export async function runHook(
       // Git Bash does on Windows; cmd.exe answers 1, so its program was looked up first.
       else if (code === 126 || code === 127)
         // i18n-exempt: served to the crewmate model as why its call stopped.
-        finish({ ran: false, why: "start", detail: stderr.trim() || `exit ${code}` });
+        finish({ ran: false, why: "start", stdout, detail: stderr.trim() || `exit ${code}` });
       else finish({ ran: true, code, stdout, stderr });
     });
     // A hook that never reads its input closes the pipe early; that is no failure of the hook.

@@ -126,6 +126,7 @@ export class DeclaredCloses {
             {
               ok: true,
               held: true,
+              // i18n-exempt: the close result is served to the first mate
               text: `${signedOff ? "The crewmate" : by === "host" ? "The app" : "The captain"} ${text}. ${held}`,
             },
             [],

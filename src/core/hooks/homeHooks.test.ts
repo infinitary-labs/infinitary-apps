@@ -17,6 +17,7 @@ import { taskCloseHooksFor } from "../connection/taskCloseHooksCompatibility";
 import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
 import { HomeHooks, HooksRefused } from "./homeHooks";
+import { runHook } from "./hookRunner";
 import { afterCall, beforeCall, type CrewHooks } from "./hookStep";
 import { closeAnswer } from "./hookWire";
 
@@ -451,4 +452,28 @@ it.each(["", " \t "])("lists %j as naming no command", async (command) => {
   const hooks = store({ TaskCompleted: [{ hooks: [{ type: "command", command }] }] });
   await hooks.change({ kind: "enabled", enabled: true });
   expect((await hooks.view()).rows[0]?.hook.notRun).toBe("no-command");
+});
+
+async function commandAnswer(command: string) {
+  return closeAnswer(
+    await runHook(
+      { parts: [command], files: [], timeout: 5 },
+      {},
+      { cwd: work, owner: "test", copies: undefined },
+    ),
+  );
+}
+
+it("reads a refusal after 64 KiB of leading blanks", async () => {
+  const result = await commandAnswer(
+    `printf '%65536s%s' '' '{"decision":"block","reason":"wait"}'`,
+  );
+  expect(result.answer).toEqual({ kind: "deny", words: "wait" });
+});
+
+it.each([126, 127])("keeps the reference on exit %i", async (code) => {
+  expect(await commandAnswer(`echo '{"externalRef":"K-42"}'; exit ${code}`)).toEqual({
+    answer: { kind: "failed", words: `it could not start (exit ${code})` },
+    ref: "K-42",
+  });
 });

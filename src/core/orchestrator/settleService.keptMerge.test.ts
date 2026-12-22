@@ -12,6 +12,7 @@ import {
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { currentReceipt } from "../storage/changeProjection";
 import type { MergeAuthorization } from "../storage/taskRecords";
+import { seedTask } from "../tasks/seedTask";
 import type { MergeGuard, MergeStop, PrOutcome } from "./changeMerge";
 import { PULL_NOT_THE_TASKS } from "./keptApproval";
 
@@ -987,3 +988,35 @@ it("closes when work starts during a land without a hook", async () => {
   await world.settle.reportCardSettle(TASK, "land");
   expect(world.tasks.get(TASK)?.status).toBe("done");
 });
+
+it.each(["land", "merge-pr", "already merged"] as const)(
+  "holds %s when a part arrives during the hook",
+  async (path) => {
+    const world: SettleWorld = settleWorld({
+      closeHook: async () => {
+        seedTask(world.tasks, {
+          id: "part",
+          title: "Fit the meter",
+          parentId: TASK,
+          status: "idle",
+        });
+        return undefined;
+      },
+    });
+    world.live.autonomy = true;
+    if (path === "land") {
+      world.live.delivery = "local-only";
+      const card = completionCard();
+      world.cards.put(card);
+      seedDelivery(world.tasks, TASK, {
+        completionOffers: [{ cardId: card.id, offerId: "offer", headSha: HEAD, at: 1 }],
+      });
+    }
+    if (path === "already merged" && world.live.pull) {
+      world.live.pull = { ...world.live.pull, state: "closed", merged: true };
+      await world.settle.settleTaskDetailed(TASK, "merge-pr");
+    } else await world.settle.reportCardSettle(TASK, path === "land" ? "land" : "merge-pr");
+    expect(world.tasks.get("part")).toBeDefined();
+    expect(world.tasks.get(TASK)?.status).toBe("active");
+  },
+);

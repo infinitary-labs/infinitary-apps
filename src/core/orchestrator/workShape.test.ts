@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ANSWER_DONE_LABEL } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
+import { commandHook, quitDuringHook, relaunch } from "../../../tests/helpers/commandHook";
 import {
   completionBody,
   type FakeCrewmate,
@@ -473,23 +474,26 @@ describe("the deliverable axis (Task B)", () => {
 
   function heldAnswer(actions: EmittedAction[] = []) {
     return answerCardUp(fakeCrewmate(), actions, {
-      hooks: {
-        runsFor: () => [],
-        copies: () => ".",
-        closeRuns: () => [
-          {
-            id: "tracker",
-            name: "tracker",
-            event: "TaskCompleted",
-            matcher: "",
-            files: [],
-            parts: ["echo incomplete >&2; exit 2"],
-            timeout: 5,
-          },
-        ],
-      },
+      hooks: commandHook(() => "echo incomplete >&2; exit 2"),
     });
   }
+
+  it("says once at the next launch that the app quit while an answer's hook ran", async () => {
+    const app = await heldAnswer([
+      { id: "read", label: "Read", default: true },
+      { id: "later", label: "Later" },
+    ]);
+    const hung = quitDuringHook();
+    app.supervisor.settling.declared.closeAnsweredTask(
+      app.card,
+      { how: "chose", action: "read" },
+      "captain",
+    );
+    await vi.waitFor(() => expect(hung).toHaveBeenCalled());
+    expect((await relaunch(app)).notices).toEqual([expect.stringContaining("still open")]);
+    expect((await relaunch(app)).notices).toEqual([]);
+    expect(app.tasks.get(app.taskId)?.status).toBe("active");
+  });
 
   it("marks both reader words before a hook answers", async () => {
     const { supervisor, card, tasks, taskId, opWakes } = await heldAnswer([

@@ -44,7 +44,6 @@ import {
 import { countChangeLines, type LineTotals } from "./lineCount";
 import {
   headLandedIn,
-  type LocalLanding,
   landBesideFolder,
   landingBranch,
   requireFolderTakesMerge,
@@ -1130,12 +1129,7 @@ export class WorkspaceService {
   async landTaskWork(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
     beforeDispatch?: (head?: string) => string | undefined,
-  ): Promise<{
-    mode: "fast-forward" | "merge";
-    into: string;
-    head: string;
-    landed?: LocalLanding;
-  }> {
+  ): Promise<import("./localLand").LandResult> {
     const { repoDir, branch, authored } = workspace;
     const head = await git(repoDir, ["rev-parse", `${branch}^{commit}`]);
     const current = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(

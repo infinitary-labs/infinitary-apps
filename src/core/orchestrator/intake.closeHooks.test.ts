@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { commandHook, quitDuringHook, relaunch } from "../../../tests/helpers/commandHook";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -8,20 +9,6 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 
-function commandHook(command: () => string) {
-  const closeRuns = vi.fn(() => [
-    {
-      id: "tracker",
-      name: "tracker",
-      event: "TaskCompleted" as const,
-      matcher: "",
-      parts: [command()],
-      files: [],
-      timeout: 5,
-    },
-  ]);
-  return { closeRuns, runsFor: () => [], copies: () => "." };
-}
 fakeCrewTimersEachTest();
 describe("close hooks", () => {
   it("does not settle queued work when its parts finish", async () => {
@@ -167,5 +154,45 @@ describe("close hooks", () => {
     expect(crewmate.promptCalls.at(-1)).toContain(
       "The task stays open because a hook kept it open;",
     );
+  });
+
+  async function builtTask(command: string) {
+    const crewmate = fakeCrewmate();
+    const app = setup(crewmate, { hooks: commandHook(() => command) });
+    const { taskId } = await app.supervisor.intake.commission({
+      title: "Build the meter",
+      intent: intentOf("Build the meter"),
+    });
+    await tick();
+    crewmate.finishPrompt();
+    await tick();
+    return { ...app, taskId };
+  }
+
+  it("says once that the app quit while a merge's hook ran, and again for a later ask", async () => {
+    const app = await builtTask("exit 0");
+    const land = (supervisor: typeof app.supervisor) =>
+      void supervisor.settling.settle.settleTask(app.taskId, "land", undefined, "captain");
+    const hung = quitDuringHook();
+    land(app.supervisor);
+    await vi.waitFor(() => expect(hung).toHaveBeenCalledTimes(1));
+    const first = await relaunch(app);
+    expect(first.notices).toEqual([expect.stringContaining("closing it as done asks again")]);
+    expect((await relaunch(app)).notices).toEqual([]);
+    expect(hung).toHaveBeenCalledTimes(1);
+    expect(app.tasks.get(app.taskId)?.status).toBe("active");
+
+    quitDuringHook();
+    land(first.supervisor);
+    await vi.waitFor(() => expect(hung).toHaveBeenCalledTimes(2));
+    expect((await relaunch(app)).notices).toHaveLength(1);
+    expect((await relaunch(app)).notices).toEqual([]);
+  });
+
+  it("has nothing to say at launch about a hook that answered", async () => {
+    const app = await builtTask("echo 'no evidence' >&2; exit 2");
+    await app.supervisor.settling.settle.settleTask(app.taskId, "land", undefined, "captain");
+    expect(app.tasks.get(app.taskId)?.status).toBe("active");
+    expect((await relaunch(app)).notices).toEqual([]);
   });
 });

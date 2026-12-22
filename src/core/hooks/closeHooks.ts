@@ -1,4 +1,7 @@
 import { homedir } from "node:os";
+import type { SettleServiceHost } from "../orchestrator/settleHost";
+import type { SettleLocks } from "../orchestrator/settleLocks";
+import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { HomeHooks } from "./homeHooks";
@@ -17,21 +20,48 @@ export type CloseHook = (
 ) => Promise<string | undefined> | undefined;
 
 /** Which hook kept a task open and its own words, ended as a sentence so the next one reads apart. */
-function heldBy(hook: string, task: string, words: string): string {
+function heldBy(hook: string, task: TaskRecord, words: string): string {
   const end = /[.!?\u2026]$/.test(words) ? "" : ".";
   // i18n-exempt: part of the hold's text, English as every close refusal is.
-  return `The hook "${hook}" kept ${task} open: ${words}${end}`;
+  return `The hook "${hook}" kept ${task.key || task.id} open: ${words}${end}`;
+}
+
+const ASKED = "close-asked:";
+const ANSWERED = "close-answered:";
+
+/** Keeps that a task's close hooks were asked; the returned call keeps that they answered. */
+function keepAsk(inbox: Pick<InboxStore, "recordOnce" | "wokenNames">, taskId: string) {
+  const ask = inbox.wokenNames(taskId, ASKED).length;
+  inbox.recordOnce(taskId, `${ASKED}${ask}`);
+  return () => inbox.recordOnce(taskId, `${ANSWERED}${ask}`);
+}
+
+/** At launch: tells the first mate, once, of an open task whose hooks a quit left unanswered. */
+export function reportCutCloses(
+  host: Pick<SettleServiceHost, "tasks" | "inbox" | "notifyOp">,
+  locks: Pick<SettleLocks, "holder">,
+) {
+  for (const { id, title } of host.tasks.listLive()) {
+    const asked = host.inbox.wokenNames(id, ASKED).length;
+    const cut = asked - host.inbox.wokenNames(id, ANSWERED).length;
+    // A task something holds now was asked in this run, so no quit cut it off.
+    if (!cut || locks.holder(id)) continue;
+    // i18n-exempt: served to the first mate
+    const outcome = `The app quit while a hook ran, before it answered (unanswered asks: ${cut}). The task is still open; closing it as done asks again.`;
+    const task = { id, title };
+    const facts = { kind: "settled" as const, held: true, task, chose: "close", outcome };
+    host.notifyOp({ once: `close-cut:${cut}`, facts }, "agent", id);
+  }
 }
 
 export async function closeHooks(
-  tasks: TaskService,
+  { tasks, inbox }: { tasks: TaskService; inbox: InboxStore },
   record: TaskRecord,
   claim: Claim,
   runs: ReturnType<HomeHooks["closeRuns"]>,
   copies: string | undefined,
   cwd = homedir(),
 ) {
-  const change = claim.change;
   const input = {
     hook_event_name: "TaskCompleted",
     cwd,
@@ -46,11 +76,11 @@ export async function closeHooks(
     reason: claim.reason,
     evidence: claim.evidence ?? record.outcome,
     carried_by: claim.carriedBy,
-    pr_number: change?.prNumber,
-    pr_url: change?.prUrl,
-    head_sha: change?.headSha,
+    pr_number: claim.change?.prNumber,
+    pr_url: claim.change?.prUrl,
+    head_sha: claim.change?.headSha,
   };
-  const handle = record.key || record.id;
+  const answered = keepAsk(inbox, record.id);
   const answers = await Promise.all(
     runs.map(async (run) => {
       const end = await runHook(run, input, { owner: record.id, cwd, copies }).catch(
@@ -59,10 +89,11 @@ export async function closeHooks(
       const { answer, ref } = closeAnswer(end);
       return {
         ref,
-        held: "words" in answer ? heldBy(run.name, handle, answer.words) : undefined,
+        held: "words" in answer ? heldBy(run.name, record, answer.words) : undefined,
       };
     }),
   );
+  answered();
   const externalRef = answers.find((answer) => answer.ref)?.ref;
   if (externalRef) tasks.delivery.recordChangeEvidence(record.id, { externalRef });
   const held = answers.flatMap((answer) => (answer.held ? [answer.held] : []));

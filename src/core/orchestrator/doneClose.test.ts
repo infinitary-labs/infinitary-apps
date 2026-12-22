@@ -1298,7 +1298,7 @@ function hooked(command?: string) {
   const world: SettleWorld = settleWorld({
     closeHook: (record, claim) =>
       closeHooks(
-        world.tasks,
+        world,
         record,
         claim,
         [

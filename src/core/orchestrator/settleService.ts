@@ -10,6 +10,7 @@ import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest } from "@shared/repos";
 import { seatTool, seatWords } from "../axi/appToolWords";
 import type { ForgePull } from "../forge";
+import { reportCutCloses } from "../hooks/closeHooks";
 import { appMergedAt, currentChange } from "../storage/changeProjection";
 import type { DirectionApproval, TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { failedStartOf } from "../tasks/roomRetry";
@@ -250,6 +251,12 @@ export class SettleService {
     return reason ? `${reason}. ${seatWords(softHoldWords("decisions", "firstmate"))}` : undefined;
   }
 
+  /** What the launch says and resumes once the Firstmate's wake path is attached. */
+  resumeAtLaunch(): void {
+    reportCutCloses(this.host, this.locks);
+    this.resumePendingSettles();
+  }
+
   /**
    * A merge or land the captain asked for that a quit interrupted: resumed
    * once the Firstmate's wake path is attached, so its outcome is not lost.
@@ -285,6 +292,7 @@ export class SettleService {
     beforeDispatch?: (head?: string) => string | undefined,
     after?: "close" | "continue",
     direction?: DirectionApproval,
+    recheck?: () => string | undefined,
   ): Promise<SettleOutcome> {
     if (this.locks.working(taskId)) {
       return {
@@ -301,8 +309,7 @@ export class SettleService {
         plain: `it is already ${describeStatus(record)}`,
       };
     }
-    // The close gate (children, blockers) is settleTaskOnce's single check,
-    // which honors proceed_with_open before it reaches here (WI-12).
+    // settleTaskOnce holds the close gate; `recheck` reads it again after a close hook (WI-12).
     try {
       // A branch on a computer that runs work merges from here once it is
       // home, in the repository it came home to.
@@ -353,7 +360,7 @@ export class SettleService {
         ciAt: this.host.now(),
       });
       this.host.broadcastEvent({ type: "task_landed", taskId, title: record.title, mode });
-      const stillOpen = await this.stillOpen(record, undefined, after, head);
+      const stillOpen = await this.stillOpen(record, undefined, after, head, recheck);
       if (stillOpen) {
         const continued = this.continued(
           {
@@ -386,6 +393,7 @@ export class SettleService {
     beforeDispatch?: (head: string, mark?: boolean) => string | undefined,
     after?: "close" | "continue",
     direction?: DirectionApproval,
+    recheck?: () => string | undefined,
   ): Promise<SettleOutcome> {
     if (this.locks.working(taskId)) {
       return {
@@ -409,7 +417,6 @@ export class SettleService {
         plain: "it does not deliver as a pull request",
       };
     }
-    // The close gate is settleTaskOnce's single check (WI-12).
     if (!this.host.mergePullRequest) {
       // Named by where the project lives (git integration PR 1.3), never
       // assumed to be GitHub.
@@ -466,7 +473,7 @@ export class SettleService {
       ciAt: this.host.now(),
       ciWatch: undefined,
     });
-    const stillOpen = await this.stillOpen(record, merged, after, result.receipt?.head);
+    const stillOpen = await this.stillOpen(record, merged, after, result.receipt?.head, recheck);
     if (stillOpen) {
       const continued = this.continued(result, stillOpen);
       this.finishContinued(taskId, undefined, continued, actor);
@@ -593,6 +600,7 @@ export class SettleService {
     if (!hook) return;
     const held = await hook;
     if (held) return held;
+    // i18n-exempt: the close result is served to the first mate
     if (this.locks.working(record.id)) return "its crewmate is still working";
     return question() ?? afterHook?.();
   }
@@ -1089,7 +1097,16 @@ export class SettleService {
       review !== undefined && authorization?.review?.id === review.id
         ? authorization.proceedWithOpen
         : false;
-    const gate = closeGateRefusal(this.host, record.id, "merge-pr", proceedWithOpen);
+    return this.gateHeld(record.id, "merge-pr", proceedWithOpen);
+  }
+
+  /** The close rules' hold on a merged task, in the words its crewmate reads. */
+  private gateHeld(
+    taskId: string,
+    mode: "merge-pr" | "land" | "discard",
+    proceedWithOpen: boolean,
+  ) {
+    const gate = closeGateRefusal(this.host, taskId, mode, proceedWithOpen);
     if (!gate) return undefined;
     return gate.refused === "waits-on"
       ? "it still waits on another task to finish"
@@ -1348,6 +1365,7 @@ export class SettleService {
     if (record.kind === "decision") {
       throw new Error(`Task ${taskId} is a decision, not crew work.`);
     }
+    const recheck = () => this.gateHeld(taskId, mode, proceedWithOpen);
     // The close rules (P2): every settle mode closes the record. A structured
     // refusal carries its ways out (WI-12); the prose still leads the result.
     const gateRefusal = closeGateRefusal(this.host, taskId, mode, proceedWithOpen);
@@ -1377,13 +1395,14 @@ export class SettleService {
       // task open too (INF-2525).
       if (pull) this.recordOutsideMerge(taskId, pull);
       const stillOpen = pull
-        ? await this.stillOpen(record, pull.number, after, pull.headSha)
+        ? await this.stillOpen(record, pull.number, after, pull.headSha, recheck)
         : undefined;
       if (pull && stillOpen !== undefined) {
         if (typeof stillOpen !== "string") {
           const result = this.continued(
             {
               ok: true,
+              // i18n-exempt: the close result is served to the first mate
               text: `${changeName(record, pull.number)} is already merged.`,
               receipt: mergedReceipt(pull),
             },
@@ -1415,12 +1434,11 @@ export class SettleService {
       if (asked) return asked;
     }
     if (mode === "merge-pr") {
-      return this.mergePrTaskOnce(taskId, actor, guard, boundary, after, direction);
+      return this.mergePrTaskOnce(taskId, actor, guard, boundary, after, direction, recheck);
     }
     if (mode === "land") {
-      return this.landTaskOnce(taskId, actor, boundary, after, direction);
+      return this.landTaskOnce(taskId, actor, boundary, after, direction, recheck);
     }
-
     throw new Error(`Task ${taskId}: ${mode} is not a merge or a land.`);
   }
 

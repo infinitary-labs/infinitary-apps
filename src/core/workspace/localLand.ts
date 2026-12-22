@@ -11,6 +11,13 @@ import { git } from "./git";
  */
 export type LocalLanding = { sha: string; from: string };
 
+export type LandResult = {
+  mode: "fast-forward" | "merge";
+  into: string;
+  head: string;
+  landed?: LocalLanding;
+};
+
 /**
  * Lands `head` on the branch `into` of `repoDir` while the folder has
  * another branch checked out (INF-7250's finding 4), never touching the

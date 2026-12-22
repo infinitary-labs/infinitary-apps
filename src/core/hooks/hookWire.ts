@@ -198,7 +198,7 @@ export function hookInput(input: {
 /** How one hook ended: its exit code and what it printed, or why it did not finish. */
 export type HookEnd =
   | { ran: true; code: number; stdout: string; stderr: string }
-  | { ran: false; why: "start" | "copy" | "timeout"; detail: string };
+  | { ran: false; why: "start" | "copy" | "timeout"; detail: string; stdout?: string };
 
 /** A hook's answer before a call. */
 export type PreAnswer =
@@ -218,7 +218,7 @@ export type PostAnswer =
   | { kind: "note"; words: string };
 
 export function closeAnswer(end: HookEnd) {
-  const out = end.ran ? parsed(end.stdout) : undefined;
+  const out = parsed(end.stdout ?? "");
   if (end.ran && end.code === 0 && !out && end.stdout.trimStart().startsWith("{")) {
     // i18n-exempt: served to the model when the close is held.
     const answer: PreAnswer = { kind: "failed", words: "its answer could not be read" };

@@ -559,6 +559,7 @@ export class CrewSupervisor {
       );
     };
     this.settling = createSettleOwners({
+      syncCaptainGate: (taskId) => this.ladder.syncCaptainGate(taskId, this.now()),
       closeHook,
       now: this.now,
       tasks: options.tasks,

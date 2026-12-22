@@ -5,10 +5,10 @@ import { TaskService } from "../tasks/taskService";
 import { taskResultResponse } from "./answerTaskResponse";
 import type { AnswerTaskClosedPayload } from "./captainWakes";
 import { DONE_LEASE } from "./doneClose";
-import type { SettleLocks } from "./settleLocks";
-import type { SettleService } from "./settleService";
 import { readerWroteCard } from "./readerData";
 import type { SettleServiceHost } from "./settleHost";
+import type { SettleLocks } from "./settleLocks";
+import type { SettleService } from "./settleService";
 import type { TaskClosing } from "./taskClose";
 
 /**
@@ -60,7 +60,8 @@ export class DeclaredCloses {
         : undefined;
     // A plain result choice is a receipt, never consent or a merge effect.
     // Change tasks still wait for an explicit answered settle and a clean-work check.
-    if ((choice && !choice.effect) || how === "answer-done")
+    const plainChoice = choice && !choice.effect;
+    if (plainChoice)
       this.host.tasks.capture.recordResultHandoff(record.id, { cardId: card.id, action });
     if (this.host.deliverableOf(record) !== "answer") return false;
     const settled = how === "settled" ? this.settledWords(card) : undefined;
@@ -86,16 +87,22 @@ export class DeclaredCloses {
         ...(handoff && carried ? { answerCarried: carried } : {}),
         ...(handoff && readerWroteCard(this.host.tasks, card) ? { answerReader: true } : {}),
       });
-    if (this.locks.holder(record.id)) return false;
     const hook = this.host.closeHook?.(record, { reason: "answered" });
     if (!hook) void close().catch(() => {});
     else {
-      const lease = this.locks.claim(record.id, DONE_LEASE);
+      const lease = this.locks.holder(record.id)
+        ? undefined
+        : this.locks.claim(record.id, DONE_LEASE);
       void hook
         .then((held) => {
           const current = this.host.tasks.get(record.id);
           if (!current || TaskService.isClosed(current)) return;
           if (!held) return close();
+          if (!plainChoice)
+            this.host.tasks.capture.recordResultHandoff(record.id, { cardId: card.id, action });
+          if (current.delivery?.captainWait?.cardId === card.id)
+            this.host.tasks.delivery.clearCaptainWait(record.id);
+          this.host.syncCaptainGate?.(record.id);
           this.settle.wakeOnSettle(
             record.id,
             record.title,
@@ -105,7 +112,7 @@ export class DeclaredCloses {
             false,
           );
         })
-        .finally(() => lease.release())
+        .finally(() => lease?.release())
         .catch((error: unknown) => console.warn("[answer] close failed:", error));
     }
     return true;

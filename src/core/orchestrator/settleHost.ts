@@ -140,6 +140,7 @@ export function openMergeActionIn(
  * settle owner (`createSettleOwners`).
  */
 export type SettleServiceHost = {
+  syncCaptainGate?(taskId: string): void;
   closeHook?: import("../hooks/closeHooks").CloseHook;
   /** The host's one clock (the ticker's). */
   now: () => number;

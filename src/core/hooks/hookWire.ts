@@ -219,6 +219,11 @@ export type PostAnswer =
 
 export function closeAnswer(end: HookEnd) {
   const out = end.ran ? parsed(end.stdout) : undefined;
+  if (end.ran && end.code === 0 && !out && end.stdout.trimStart().startsWith("{")) {
+    // i18n-exempt: served to the model when the close is held.
+    const answer: PreAnswer = { kind: "failed", words: "its answer could not be read" };
+    return { answer, ref: undefined };
+  }
   return { answer: readPreAnswer(end, out), ref: str(out?.externalRef)?.trim() || undefined };
 }
 

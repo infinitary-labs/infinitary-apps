@@ -107,7 +107,7 @@ export function readHooksKey(
         const place = places.get(matcher) ?? 0;
         places.set(matcher, place + 1);
         const type = typeof hook.type === "string" ? hook.type : "";
-        const whole = typeof hook.command === "string" ? hook.command : "";
+        const whole = typeof hook.command === "string" && hook.command.trim() ? hook.command : "";
         // Shown cut and never run: a cut command would run something other than what was written.
         const long = whole.length > HOOK_COMMAND_MAX;
         const command = long ? whole.slice(0, HOOK_COMMAND_MAX) : whole;

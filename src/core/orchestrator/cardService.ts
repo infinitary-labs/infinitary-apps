@@ -774,7 +774,9 @@ export class CardService {
       !head.continues &&
       head.awaiting === undefined &&
       head.status === "ready" &&
-      cardEmitter(head.id, taskId) === "crewmate"
+      cardEmitter(head.id, taskId) === "crewmate" &&
+      // A held Done ends this saved answer even while its task stays active.
+      !this.host.tasks.hasNoteWith(taskId, "resultHandoff.cardId", head.id)
       ? this.host.cardStore.get(head.id)
       : undefined;
   }

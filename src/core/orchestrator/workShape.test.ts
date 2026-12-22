@@ -470,8 +470,8 @@ describe("the deliverable axis (Task B)", () => {
     return { ...harness, card };
   }
 
-  it("holds Done and tells the first mate what was chosen", async () => {
-    const { supervisor, tasks, taskId, opWakes } = await answerCardUp(fakeCrewmate(), [], {
+  function heldAnswer() {
+    return answerCardUp(fakeCrewmate(), [], {
       hooks: {
         runsFor: () => [],
         copies: () => ".",
@@ -488,14 +488,64 @@ describe("the deliverable axis (Task B)", () => {
         ],
       },
     });
+  }
+
+  it("closes Done without a hook while another settle holds the task", async () => {
+    const { supervisor, tasks, taskId } = await answerCardUp(fakeCrewmate());
+    const lease = supervisor.settling.locks.claim(taskId, "merge-pr");
+    try {
+      supervisor.hostOps.runTaskOp(taskId, "answer-done");
+      await tick();
+      expect(tasks.get(taskId)?.status).toBe("done");
+    } finally {
+      lease.release();
+    }
+  });
+
+  it("asks the hook without replacing another settle's lease", async () => {
+    const { supervisor, taskId, opWakes } = await heldAnswer();
+    const lease = supervisor.settling.locks.claim(taskId, "merge-pr");
+    try {
+      supervisor.hostOps.runTaskOp(taskId, "answer-done");
+      await vi.waitFor(() => expect(opWakes.some((w) => w.line.includes("incomplete"))).toBe(true));
+      expect(supervisor.settling.locks.holder(taskId)).toBe("merge-pr");
+    } finally {
+      lease.release();
+    }
+  });
+
+  it("reaches the hook again after a held crewmate sign-off", async () => {
+    const { supervisor, taskId, card, opWakes } = await heldAnswer();
+    const asked = supervisor.cards.addMessage(card.id, "captain", "Anything else?").id;
+    supervisor.cards.replyFromCrewmate(taskId, {
+      cardId: card.id,
+      text: "Nothing else.",
+      answersMessage: asked,
+      signsOff: true,
+    });
+    await vi.waitFor(() => expect(opWakes.some((w) => w.line.includes("incomplete"))).toBe(true));
+    expect(await supervisor.settling.done.close(taskId, { why: "answered" })).toMatchObject({
+      ok: false,
+      text: expect.stringContaining("incomplete"),
+    });
+  });
+
+  it("holds Done and tells the first mate what was chosen", async () => {
+    const { supervisor, tasks, taskId, opWakes } = await heldAnswer();
     supervisor.hostOps.runTaskOp(taskId, "answer-done");
+    expect(tasks.capture.resultHandoffOf(taskId)).toBe(false);
     await tick();
     expect(tasks.get(taskId)?.status).toBe("active");
     await vi.waitFor(() =>
       expect(opWakes.map((w) => w.line).join(" ")).toMatch(/marked answer Done.*incomplete/),
     );
     expect(tasks.capture.resultHandoffOf(taskId)).toBeTruthy();
+    expect(await supervisor.settling.done.close(taskId, { why: "answered" })).toMatchObject({
+      ok: false,
+      text: expect.stringContaining("incomplete"),
+    });
   });
+
   it("closes the answer task answered when the captain presses Done on its marked answer note, with no finished report (INF-1732)", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, tasks, taskId, card } = await answerCardUp(crewmate);
@@ -510,6 +560,7 @@ describe("the deliverable axis (Task B)", () => {
     expect(supervisor.hostOps.runTaskOp(taskId, "answer-done")).toBeUndefined();
     await tick();
     expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "answered" });
+    expect(tasks.capture.resultHandoffOf(taskId)).toBe(false);
     // The task is closed: its crewmate has no close left to judge.
     expect(crewmate.promptCalls.slice(prompts).filter(isCardClosedSteer)).toEqual([]);
   });

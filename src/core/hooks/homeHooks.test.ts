@@ -18,6 +18,7 @@ import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
 import { HomeHooks, HooksRefused } from "./homeHooks";
 import { afterCall, beforeCall, type CrewHooks } from "./hookStep";
+import { closeAnswer } from "./hookWire";
 
 /**
  * INF-11292's approved plan, part personal-hooks: "Only a kept copy of the
@@ -430,4 +431,24 @@ it("keeps TaskCompleted on the home and hides it from older windows", async () =
   expect(taskCloseHooksFor("inf:settings:hooks:change", written, ["task-close-hooks"])).toBe(
     written,
   );
+});
+
+it.each([
+  ["malformed", "  {bad}"],
+  ["cut at the output cap", JSON.stringify({ reason: "x".repeat(65536) }).slice(0, 65536)],
+])("holds a close when the answer is %s", (_, stdout) => {
+  expect(closeAnswer({ ran: true, code: 0, stdout, stderr: "" }).answer).toEqual({
+    kind: "failed",
+    words: "its answer could not be read",
+  });
+});
+
+it("lets plain output close the task", () => {
+  expect(closeAnswer({ ran: true, code: 0, stdout: "done", stderr: "" }).answer.kind).toBe("none");
+});
+
+it.each(["", " \t "])("lists %j as naming no command", async (command) => {
+  const hooks = store({ TaskCompleted: [{ hooks: [{ type: "command", command }] }] });
+  await hooks.change({ kind: "enabled", enabled: true });
+  expect((await hooks.view()).rows[0]?.hook.notRun).toBe("no-command");
 });

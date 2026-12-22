@@ -545,7 +545,7 @@ async function buildServices(
     dir: join(paths.userData, "browsers"),
     tailscaleCommand: tailscaleAppCommand(host.app.packaged, process.env),
     ...(standIns.browserDoorPort !== undefined ? { port: standIns.browserDoorPort } : {}),
-    allows: () => ({ here: windowsAllowed(), network: windowsAllowed() }),
+    allows: windowsAllowed,
     emit: (view) => emit("inf:browsers", view),
     onProblem: (text) => console.warn(`[browsers] ${text}`),
   });

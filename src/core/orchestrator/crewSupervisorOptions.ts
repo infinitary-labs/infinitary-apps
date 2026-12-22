@@ -464,6 +464,7 @@ export type CrewSupervisorOptions = {
    * (docs/hooks.md).
    */
   hooks?: {
+    closeRuns?: import("../hooks/homeHooks").HomeHooks["closeRuns"];
     runsFor: (
       projectId: string | null,
       policy?: import("@shared/managedPolicy").EffectivePolicy,

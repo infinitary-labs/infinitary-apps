@@ -35,7 +35,7 @@ export type HookRunContext = {
 };
 
 export async function runHook(
-  hook: HookRun,
+  hook: Pick<HookRun, "parts" | "files" | "refuse" | "timeout">,
   input: Record<string, unknown>,
   context: HookRunContext,
 ): Promise<HookEnd> {

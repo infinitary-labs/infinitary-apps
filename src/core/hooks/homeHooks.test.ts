@@ -11,7 +11,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SavedHooks } from "@shared/hooks";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { toolsCrew } from "../../../tests/helpers/firstmateTools";
 import type { ResolveClaudeSettings } from "../claude/claudeAccess";
+import { taskCloseHooksFor } from "../connection/taskCloseHooksCompatibility";
+import { seedTask } from "../tasks/seedTask";
+import { seedProject } from "../workspace/seedProject";
 import { HomeHooks, HooksRefused } from "./homeHooks";
 import { afterCall, beforeCall, type CrewHooks } from "./hookStep";
 
@@ -382,4 +386,48 @@ describe("a person's hook", () => {
     await hooks.change({ kind: "off", id: saved.approved[0]?.id ?? "" });
     expect(existsSync(join(hooks.copies(), sha))).toBe(false);
   });
+});
+
+it("keeps TaskCompleted on the home and hides it from older windows", async () => {
+  const hooks = store({
+    TaskCompleted: [
+      { hooks: [{ type: "command", command: script("tracker", "echo incomplete >&2; exit 2") }] },
+    ],
+  });
+  expect(hooks.closeRuns(null)).toEqual([]);
+  await turnOnFirst(hooks);
+  expect(hooks.closeRuns(null)).toHaveLength(1);
+  expect(hooks.runsFor(null)).toEqual([]);
+  expect(hooks.setFiles()).toEqual([]);
+  const { supervisor, tasks, db } = toolsCrew([], {
+    copies: () => hooks.copies(),
+    runsFor: () => [],
+    closeRuns: (id) => hooks.closeRuns(id),
+  });
+  seedProject(db, { id: "project", name: "Meter", path: work });
+  seedTask(tasks, {
+    id: "track",
+    status: "idle",
+    title: "Measure",
+    repoId: "project",
+    shape: { kind: "unclear", doer: "firstmate" },
+  });
+  expect((await supervisor.settling.done.close("track", { fromRecord: true })).text).toContain(
+    "incomplete",
+  );
+  const view = await hooks.view();
+  expect(view.rows[0]?.hook.event).toBe("TaskCompleted");
+  expect(taskCloseHooksFor("inf:settings:hooks:get", view, [])).toMatchObject({ rows: [] });
+  const written = await hooks.change({
+    kind: "write",
+    hook: { event: "TaskCompleted", matcher: "", command: "exit 0" },
+  });
+  expect(written.written).toHaveLength(1);
+  expect(taskCloseHooksFor("inf:settings:hooks:change", written, [])).toMatchObject({
+    rows: [],
+    written: [],
+  });
+  expect(taskCloseHooksFor("inf:settings:hooks:change", written, ["task-close-hooks"])).toBe(
+    written,
+  );
 });

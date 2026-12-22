@@ -182,6 +182,18 @@ describe("reading every task at start", () => {
 });
 
 describe("starting dropped work again", () => {
+  it("keeps a tracker reference on the new attempt", () => {
+    const { tasks } = setup();
+    const old = tasks.create({ id: "old", title: "Measure", prompt: "Measure", repoId: "r1" });
+    tasks.delivery.recordChangeEvidence(old.id, { externalRef: "K-42" });
+    tasks.close(old.id, { status: "dropped", reason: "discarded", actor: "captain" });
+    const fresh = tasks.starts.startAgain(old.id, {
+      id: "fresh",
+      shape: { kind: "unclear" },
+      actor: "captain",
+    });
+    expect(fresh.delivery?.externalRef).toBe("K-42");
+  });
   it("copies project/repository and priority while publishing the replacement and live waits atomically", () => {
     const { tasks } = setup();
     const old = tasks.create({

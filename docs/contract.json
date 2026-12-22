@@ -97287,6 +97287,9 @@
               }
             ]
           },
+          "externalRef": {
+            "type": "string"
+          },
           "brief": {
             "type": "string"
           },
@@ -132157,7 +132160,8 @@
                       "type": "string",
                       "enum": [
                         "PreToolUse",
-                        "PostToolUse"
+                        "PostToolUse",
+                        "TaskCompleted"
                       ]
                     },
                     "matcher": {
@@ -132276,7 +132280,8 @@
                   "type": "string",
                   "enum": [
                     "PreToolUse",
-                    "PostToolUse"
+                    "PostToolUse",
+                    "TaskCompleted"
                   ]
                 },
                 "matcher": {
@@ -132538,7 +132543,8 @@
                         "type": "string",
                         "enum": [
                           "PreToolUse",
-                          "PostToolUse"
+                          "PostToolUse",
+                          "TaskCompleted"
                         ]
                       },
                       "matcher": {
@@ -132795,7 +132801,8 @@
                       "type": "string",
                       "enum": [
                         "PreToolUse",
-                        "PostToolUse"
+                        "PostToolUse",
+                        "TaskCompleted"
                       ]
                     },
                     "matcher": {
@@ -132914,7 +132921,8 @@
                   "type": "string",
                   "enum": [
                     "PreToolUse",
-                    "PostToolUse"
+                    "PostToolUse",
+                    "TaskCompleted"
                   ]
                 },
                 "matcher": {

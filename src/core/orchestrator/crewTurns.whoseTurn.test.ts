@@ -1335,12 +1335,14 @@ describe("a turn cut by a close still reaches the usage ledger", () => {
     const previous = tasks.get(previousId);
     if (!previous) throw new Error("the attempt has no record");
 
-    await supervisor.intake.commission({
+    tasks.delivery.recordChangeEvidence(previousId, { externalRef: "K-42" });
+    const { taskId: nextId } = await supervisor.intake.commission({
       title: "Fix the flaky meter test",
       intent: intentOf("that is not a fix, try again"),
       shape: { escalate_from: previous.key },
     });
     await tick();
+    expect(tasks.get(nextId)?.delivery?.externalRef).toBe("K-42");
     expect(tasks.get(previousId)).toMatchObject({ status: "dropped", closedReason: "superseded" });
     expect(recordUsage).not.toHaveBeenCalled();
 

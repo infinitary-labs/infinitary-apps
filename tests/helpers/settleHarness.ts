@@ -89,6 +89,7 @@ export type SettleWorld = SettleOwners & {
 export function settleWorld(
   options: {
     reviews?: boolean;
+    closeHook?: SettleServiceHost["closeHook"];
     mergeDecision?: SettleServiceHost["mergeDecision"];
     removeQueuedApproval?: SettleServiceHost["removeQueuedApproval"];
     /** The computer port's copies, as the app wires them (`homeCrew`); absent, the close reads `workspace`. */
@@ -159,6 +160,12 @@ export function settleWorld(
     wakes,
   };
   const workspace = {
+    landedHead: async () => HEAD,
+    landTaskWork: async () => ({
+      mode: "fast-forward",
+      into: "main",
+      landed: { from: "b".repeat(40), sha: HEAD },
+    }),
     taskWorkStatus: async () => {
       const work = await world.readWork();
       if (!work) throw new Error("the working copy is gone");
@@ -174,6 +181,7 @@ export function settleWorld(
     },
   } as unknown as SettleServiceHost["workspace"];
   const host: SettleServiceHost = {
+    closeHook: options.closeHook,
     now: () => now,
     tasks,
     inbox,
@@ -221,7 +229,9 @@ export function settleWorld(
       if (!record) throw new Error(`Unknown task "${ref}".`);
       return record;
     },
-    notifyOp: (wake) => wakes.push(wake.facts),
+    notifyOp: (wake, _origin, ref) => {
+      if (!wake.once || inbox.recordOnce(ref ?? "", wake.once)) wakes.push(wake.facts);
+    },
     pokeInbox: () => {},
     sweepGates: async () => {},
     broadcastCrewCounts: () => {},

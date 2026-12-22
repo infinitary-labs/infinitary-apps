@@ -182,7 +182,7 @@ export class SettleReports {
       firstmateSteps.length === 0 &&
       raised.length === 0 &&
       unfiled.length === 0 &&
-      !this.freesWorkAwaitingStart(taskId)
+      (result.hookHeld || !this.freesWorkAwaitingStart(taskId))
     )
       return;
     this.wakeOnSettle(
@@ -301,10 +301,12 @@ export class SettleReports {
     firstmateSteps: FirstmateAfterMergeStep[] = [],
     unfiledSteps: AfterMergeShown[] = [],
     raisedActions: RaisedRequiredAction[] = [],
+    once?: string,
   ): void {
     if (result.contention) return;
     this.host.notifyOp(
       {
+        ...(once ? { once } : {}),
         facts: {
           kind: "settled",
           issuer: result.issuer,

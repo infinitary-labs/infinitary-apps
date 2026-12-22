@@ -99,7 +99,8 @@ export function readHooksKey(
     for (const group of groups) {
       const entry = record(group);
       if (!entry) continue;
-      const matcher = typeof entry.matcher === "string" ? entry.matcher : "";
+      const matcher =
+        event !== "TaskCompleted" && typeof entry.matcher === "string" ? entry.matcher : "";
       const list = Array.isArray(entry.hooks) ? entry.hooks : [];
       for (const raw of list) {
         const hook = record(raw) ?? {};

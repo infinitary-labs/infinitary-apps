@@ -297753,6 +297753,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     basis: object({ ref: string(), verified: boolean() }).nullable(),
     /** Firstmate's declared reason for building without a plan, if any. */
     skippedPlanBecause: string().nullable(),
+    externalRef: string().optional(),
     /** The rendered brief the crewmate ran from. */
     brief: string(),
     /** The latest complete report; an answer given on a card reads as the card's words. */

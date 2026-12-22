@@ -54,6 +54,10 @@ export type DoneCloseInput = {
   dropWaiting?: readonly number[];
 };
 
+const DONE_LEASE = "a close as done";
+// i18n-exempt: the settle tool reports a concurrent close to the first mate.
+const CLOSED_DURING_CHECK = "it is already closed.";
+
 /** The words a press of Close as done on the record carries as the captain's. */
 export const CLOSE_AS_DONE_PRESS = "Close as done, pressed on the task's record.";
 
@@ -180,11 +184,11 @@ export class DoneClose {
     // The real limits.
     const stepRefusal = refuseStepDone(record);
     if (stepRefusal) return stepRefusal;
-    if (assignedToFirstmate(record)) return this.closeFirstmateTask(record, input, refuse);
-    if (record.kind !== "work") return refuse("it is not crew work.");
     const pending = this.locks.holder(record.id);
     if (pending || record.pendingSettle)
       return refuse("another settle of it is already in progress. Wait for its outcome.");
+    if (assignedToFirstmate(record)) return this.closeFirstmateTask(record, input, refuse);
+    if (record.kind !== "work") return refuse("it is not crew work.");
     if (TaskService.isClosed(record)) return refuse(`it is already ${describeStatus(record)}.`);
 
     const words =
@@ -235,29 +239,47 @@ export class DoneClose {
     const held = words ? undefined : this.heldOnRecord(record, input.why, carrier, drop);
     if (held) return held.refusal ? held : refuse(held.text);
 
-    const lease = this.locks.claim(record.id, "a close as done");
+    const lease = this.locks.claim(record.id, DONE_LEASE);
     try {
       const read = await this.readFacts(record, named, carrier, why, evidence);
-      if (!words) {
-        // The reads yield: a turn may have started, a card gone up or a
-        // wait begun meanwhile, so the holds are read again.
+      const check = (): DoneCloseResult | undefined => {
         const current = this.host.tasks.get(record.id);
-        if (
-          !current ||
-          this.locks.working(record.id) ||
-          current.status !== record.status ||
-          current.activity !== record.activity
-        )
-          return refuse("its state changed while its delivery was read; try again.");
-        const again = this.heldOnRecord(current, input.why, carrier, drop);
-        if (again) return again.refusal ? again : refuse(again.text);
-        const proof = overridePasses(current.delivery, "proof", current.delivery?.headSha)
+        if (!current || TaskService.isClosed(current)) return refuse(CLOSED_DURING_CHECK);
+        if (!words) {
+          // The reads yield: a turn may have started, a card gone up or a
+          // wait begun meanwhile, so the holds are read again.
+          if (
+            this.locks.working(record.id) ||
+            current.status !== record.status ||
+            current.activity !== record.activity
+          )
+            return refuse("its state changed while its delivery was read; try again.");
+          const again = this.heldOnRecord(current, input.why, carrier, drop);
+          if (again) return again.refusal ? again : refuse(again.text);
+          const proof = overridePasses(current.delivery, "proof", current.delivery?.headSha)
+            ? undefined
+            : this.proofHeld(current, why, carrier, read);
+          if (proof) return refuse(`${proof} ${seatWords(softHoldWords("proof", "firstmate"))}`);
+        }
+        return busy(current);
+      };
+      const before = check();
+      if (before) return before;
+      const hook =
+        this.host.deliverableOf(record) === "operation"
           ? undefined
-          : this.proofHeld(current, why, carrier, read);
-        if (proof) return refuse(`${proof} ${seatWords(softHoldWords("proof", "firstmate"))}`);
+          : this.host.closeHook?.(record, {
+              reason: why ?? "finished",
+              evidence: evidence ?? input.deliveredIn ?? words,
+              prNumber: named && "pull" in named ? named.pull : ownNumber,
+              carriedBy: carrier?.id,
+            });
+      if (hook) {
+        const held = await hook;
+        if (held) return refuse(held);
+        const after = check();
+        if (after) return after;
       }
-      const stillBusy = busy(this.host.tasks.get(record.id) ?? record);
-      if (stillBusy) return stillBusy;
       const lead = this.dropNamed(record, drop);
       const closed = await this.closeWith(
         record,
@@ -677,20 +699,35 @@ export class DoneClose {
         // i18n-exempt: served to the first mate's settle_task, never shown to a person
         return refuse("finished needs evidence: what you changed and what shows it.");
     }
-    await this.closing.closeTask(record.id, {
-      status: "done",
-      reason: "finished",
-      actor: input.fromRecord ? "captain" : "firstmate",
-      text: evidence ? `finished: ${evidence}` : `finished: ${words}`,
-      data: {
-        firstmateTask: true,
-        ...(evidence ? { completionEvidence: evidence } : {}),
-        ...(words ? { captainWords: words } : {}),
-        ...(input.fromRecord ? { via: TASK_CARD_VIA } : {}),
-      },
-    });
-    // i18n-exempt: served to the first mate's settle_task, never shown to a person
-    return { ok: true, text: `Closed ${record.key || record.id} "${record.title}" as finished.` };
+    const lease = this.locks.claim(record.id, DONE_LEASE);
+    try {
+      const hook = this.host.closeHook?.(record, {
+        reason: "finished",
+        evidence: evidence || words,
+      });
+      if (hook) {
+        const held = await hook;
+        if (held) return refuse(held);
+        const current = this.host.tasks.get(record.id);
+        if (!current || TaskService.isClosed(current)) return refuse(CLOSED_DURING_CHECK);
+      }
+      await this.closing.closeTask(record.id, {
+        status: "done",
+        reason: "finished",
+        actor: input.fromRecord ? "captain" : "firstmate",
+        text: evidence ? `finished: ${evidence}` : `finished: ${words}`,
+        data: {
+          firstmateTask: true,
+          ...(evidence ? { completionEvidence: evidence } : {}),
+          ...(words ? { captainWords: words } : {}),
+          ...(input.fromRecord ? { via: TASK_CARD_VIA } : {}),
+        },
+      });
+      // i18n-exempt: served to the first mate's settle_task, never shown to a person
+      return { ok: true, text: `Closed ${record.key || record.id} "${record.title}" as finished.` };
+    } finally {
+      lease.release();
+    }
   }
 
   /**

@@ -217,6 +217,10 @@ export type PostAnswer =
   | { kind: "block" | "failed"; words: string; context?: string }
   | { kind: "note"; words: string };
 
+export function externalRefOf(end: HookEnd): string | undefined {
+  return end.ran ? str(parsed(end.stdout)?.externalRef)?.trim() || undefined : undefined;
+}
+
 function parsed(stdout: string): Json | undefined {
   const text = stdout.trim();
   if (!text.startsWith("{")) return undefined;

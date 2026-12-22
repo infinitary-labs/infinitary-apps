@@ -760,3 +760,82 @@ it.each([
     expect(approvalOf(world)?.status).toBe("standing");
   },
 );
+
+describe("TaskCompleted after a merge", () => {
+  function tracker() {
+    let calls = 0;
+    const world = settleWorld({
+      closeHook: async () => (++calls === 1 ? "need evidence" : undefined),
+    });
+    world.live.autonomy = true;
+    return { world, calls: () => calls };
+  }
+  it.each(["local", "outside", "click"] as const)(
+    "holds a %s merge through a watcher pass until explicit retry",
+    async (path) => {
+      const { world, calls } = tracker();
+      if (path === "local") {
+        world.live.delivery = "local-only";
+        const card = completionCard();
+        world.cards.put(card);
+        seedDelivery(world.tasks, TASK, {
+          completionOffers: [{ cardId: card.id, offerId: "offer", headSha: HEAD, at: 1 }],
+        });
+        await world.settle.reportCardSettle(TASK, "land");
+        await world.settle.reconcileLocalLand(TASK);
+      } else {
+        seedDelivery(world.tasks, TASK, { mergeAuthorization: standingApproval() });
+        if (path === "click") await world.settle.reportCardSettle(TASK, "merge-pr");
+        if (world.live.pull)
+          world.live.pull = { ...world.live.pull, state: "closed", merged: true };
+        await world.settle.reconcileExternalMerge(TASK);
+        await world.settle.reconcileExternalMerge(TASK);
+      }
+      expect(calls()).toBe(1);
+      expect(world.log.filter((line) => line.startsWith("merge:"))).toHaveLength(
+        path === "click" ? 1 : 0,
+      );
+      expect(world.tasks.get(TASK)?.status).toBe("active");
+      expect(world.wakes).toEqual([
+        expect.objectContaining({
+          kind: "settled",
+          outcome: expect.stringContaining("need evidence"),
+        }),
+      ]);
+      expect((await world.done.close(TASK, { fromRecord: true })).ok).toBe(true);
+      expect(calls()).toBe(2);
+    },
+  );
+  it("returns the hold to settle_task without a wake", async () => {
+    const { world } = tracker();
+    const answer = await world.settle.settleTaskDetailed(TASK, "merge-pr");
+    expect(answer.text).toContain("need evidence");
+    expect(world.wakes).toEqual([]);
+    expect(world.inbox.woken(TASK, `task-close:${PR}:${HEAD}`)).toBe(true);
+  });
+  it("wakes once on a review merge", async () => {
+    const { world } = tracker();
+    const result = await world.settle.finishReviewMerge(
+      TASK,
+      {
+        id: "review",
+        kind: "github",
+        host: "github.com",
+        owner: "o",
+        name: "meter",
+        number: PR,
+        headSha: HEAD,
+        base: "main",
+        branch: "fm/task-meter",
+        method: "squash",
+        title: "Meter",
+        at: 1,
+      },
+      { ok: true, text: "Merged.", receipt: { head: HEAD } },
+      "close",
+      "captain",
+    );
+    expect(result.text).toContain("need evidence");
+    expect(world.wakes).toHaveLength(1);
+  });
+});

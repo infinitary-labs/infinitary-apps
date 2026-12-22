@@ -502,6 +502,7 @@ export type PlanCritiqueRun = {
 
 /** Delivery facts, as they become known (check_pr_ci, land, merge-pr, review). */
 export type TaskDelivery = {
+  externalRef?: string;
   /** A prepared task's publication target, independent of later project route choices. */
   publicationOrigin?: string;
   /** Credential-free push transport captured with the task's publication route. */

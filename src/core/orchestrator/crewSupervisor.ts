@@ -17,6 +17,7 @@ import {
 } from "@shared/taskPolicies";
 import { RIGOR_WORDS } from "@shared/vocabulary";
 import type { AppToolWordsMode } from "../axi/appToolWords";
+import { closeHooks } from "../hooks/closeHooks";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { PlacedHost } from "../placed/crewMachines";
 import type { HoursEnd } from "../placed/hoursEnd";
@@ -539,6 +540,25 @@ export class CrewSupervisor {
     this.hoursEnd = options.hoursEnd && hoursEndOf(options.hoursEnd, options, this);
     const runbooks = options.runbooks;
     this.settling = createSettleOwners({
+      closeHook: (record, claim) => {
+        const hooks = options.hooks;
+        const runs = hooks?.closeRuns?.(record.repoId, options.policyOf?.(record.id));
+        if (
+          !runs?.length ||
+          record.delivery?.captainAction ||
+          record.kind !== "work" ||
+          deliverableOf(record) === "operation"
+        )
+          return;
+        return closeHooks(
+          options.tasks,
+          record,
+          claim,
+          runs,
+          hooks?.copies(),
+          record.repoId ? options.repos.get(record.repoId)?.path : undefined,
+        );
+      },
       now: this.now,
       tasks: options.tasks,
       inbox: options.inbox,

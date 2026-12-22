@@ -571,7 +571,7 @@ export class KeptMerge {
       const text = `Merged ${changeName(record, pull.number)} on ${placeOf(this.host.repos, record)}.${other.told}`;
       // Something else on the task still open keeps it open (INF-2525).
       const stillOpen = record
-        ? await this.settle.stillOpen(record, pull.number, authorization?.after)
+        ? await this.settle.stillOpen(record, pull.number, authorization?.after, pull.headSha)
         : undefined;
       if (stillOpen) {
         this.host.tasks.delivery.recordChangeEvidence(taskId, {
@@ -580,7 +580,7 @@ export class KeptMerge {
           ciAt: this.host.now(),
           ciWatch: undefined,
         });
-        const continued = { ok: true, text, continued: true, stillOpen };
+        const continued = this.settle.continued({ ok: true, text }, stillOpen);
         this.settle.finishContinued(taskId, undefined, continued);
         this.settle.reportOutcome(
           taskId,

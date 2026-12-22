@@ -71,6 +71,16 @@ Die Tasten eines Panels funktionieren dort auch, etwa **Jetzt starten** und **Pa
 Vom Telefon aus kann ein Panel das eigene Aussehen deines Computers, etwa sein Design, nicht ändern.
 Solange **Filter** das Telefon auf ein Projekt konzentriert, verlässt ein Panel, das du nur in anderen Projekten zeigst, **Panels**, und **Alle Projekte** bringt es an dieselbe Stelle zurück; siehe [Ein Panel nur in manchen Projekten zeigen](/de/panels/#show-a-panel-only-in-some-projects).
 
+## Eine Karte mit mehr Platz lesen {#read-a-card-with-more-room}
+
+Auf einem aufrecht gehaltenen iPhone steht, während **Übersicht** eine Karte zeigt, das Blättern der Karten unten links, neben einem kürzeren Nachrichtenfeld mit **Frag den ersten Offizier**.
+Tipp auf das Feld, um zu schreiben: Es nimmt die ganze Zeile ein, und die Fototaste und deine letzten Nachrichten kommen zurück.
+Scrollst du in einer langen Karte nach unten, gehen die obere Leiste, das Blättern und das Nachrichtenfeld aus dem Weg, und die Karte füllt den Bildschirm.
+Scroll ein wenig nach oben, tipp auf die Titelzeile der Karte oder erreiche ihr Ende, und sie kommen zurück.
+Solange sie weg sind, zeigt die Titelzeile der Karte, bei welcher Karte du bist.
+Mit VoiceOver oder Schaltersteuerung bleiben sie an ihrem Platz, auf dem iPad immer.
+**Panels** nimmt seine obere Leiste beim Scrollen genauso aus dem Weg; **Aufgaben** und **Aktivität** behalten ihre.
+
 ## Wischen zum Entscheiden {#swipe-to-decide}
 
 Aktiviere **Wischen zum Entscheiden** unter Einstellungen → **Darstellung**, um die **Übersicht** als Stapel darzustellen, den du per Wisch beantwortest.

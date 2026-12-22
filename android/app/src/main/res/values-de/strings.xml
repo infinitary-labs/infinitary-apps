@@ -2574,9 +2574,12 @@
     <string name="feedbackStripAccount">Vor deinem Klick wird nichts gesendet. Es erscheint unter deinem GitHub-Konto %1$s.</string>
     <string name="feedbackStripBug">Eine neue Problemmeldung</string>
     <string name="feedbackStripComment">Ein Kommentar zum Issue #%1$s</string>
+    <string name="feedbackStripDiagnostics">Enthält Diagnosedaten</string>
     <string name="feedbackStripHeading">Dein Klick veröffentlicht dies auf %1$s, öffentlich, einmal</string>
     <string name="feedbackStripIdea">Eine neue Idee</string>
     <string name="feedbackStripNoAccount">Vor deinem Klick wird nichts gesendet. Es erscheint unter deinem GitHub-Konto.</string>
+    <string name="feedbackStripReadRest">Weiterlesen</string>
+    <string name="feedbackStripShowLess">Weniger anzeigen</string>
     <string name="feedbackSubmitButton">Feedback absenden</string>
     <string name="feedbackTaskTitle">Feedback an den Macher von Infinitary</string>
     <string name="fileAdd">Dateien hinzufügen</string>

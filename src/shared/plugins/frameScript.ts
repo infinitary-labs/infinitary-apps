@@ -15,6 +15,7 @@ import { FRAME_BRIDGE_VERSION, FRAME_LOG_NAME_MAX } from "./bridge";
 import { FRAME_ANNOTATION_SCRIPT } from "./frameAnnotationScript";
 import { FRAME_COPY_SCRIPT } from "./frameCopyScript";
 import { FRAME_EXPAND_SCRIPT } from "./frameExpandScript";
+import { FRAME_FEEDBACK_SCRIPT } from "./frameFeedbackScript";
 import { FRAME_FIND_SCRIPT } from "./frameFindScript";
 import { FRAME_FORM_SCRIPT } from "./frameFormScript";
 import { FRAME_HOLD_SCRIPT } from "./frameHoldScript";
@@ -220,6 +221,7 @@ export const FRAME_BRIDGE_SCRIPT = `${CLASSIC_WEBRTC_GUARD}(function () {
   var WRITTEN_MAX = ${CARD_WRITTEN_MAX};
   ${FRAME_ANNOTATION_SCRIPT}
   ${FRAME_FIND_SCRIPT}
+  ${FRAME_FEEDBACK_SCRIPT}
   ${FRAME_VISUAL_SCRIPT}
   var nextId = 1;
   var pending = {};
@@ -592,12 +594,13 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       var targets = document.querySelectorAll('[data-inf-target="' + data.start + '"]');
       var target = targets.length === 1 ? targets[0] : null;
       if (!target) { post({ type: "revealed", seq: data.seq, offerId: data.offerId }); return; }
-      var ancestor = target.parentElement;
-      while (ancestor) { if (ancestor.tagName === "DETAILS") ancestor.open = true; ancestor = ancestor.parentElement; }
+      var range = data.span ? annotationRange(target, data.span) : null;
+      if (data.span && !range) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
+      var opened = range ? openRangeFolds(range) : openFoldAncestors(target.parentElement);
       resize();
-      requestAnimationFrame(function () {
+      function reportReveal() {
         if (!target.isConnected) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
-        var range = data.span ? annotationRange(target, data.span) : null;
+        if (range) range = annotationRange(target, data.span);
         if (data.span && !range) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
         var rect = (range || target).getBoundingClientRect();
         if (!target.getClientRects().length) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
@@ -613,7 +616,9 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         // A note on a place opens the viewer at its picture: the host asks which pictures that is.
         var shown = caps.pictures && Number.isSafeInteger(data.picture) && data.picture >= 0 ? partPictureSet(target, data.picture) : null;
         post({ type: "revealed", seq: data.seq, offerId: data.offerId, top: rect.top + window.scrollY, height: rect.height, index: shown ? shown.index : undefined, pictures: shown ? shown.pictures : undefined });
-      });
+      }
+      // The shell needs the expanded frame height before it clamps the scroll destination.
+      requestAnimationFrame(opened ? function () { requestAnimationFrame(reportReveal); } : reportReveal);
     } else if (data.type === "find-read") {
       if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1) return;
       readFind(data.seq);
@@ -910,6 +915,7 @@ ${FRAME_FORM_SCRIPT}
       resizeQueued = false;
       capFigures();
       if (!document.body) return;
+      layoutFeedback();
       refreshSteps();
       var height = document.body.getBoundingClientRect().height;
       var width = document.documentElement.clientWidth;
@@ -933,6 +939,7 @@ ${FRAME_FORM_SCRIPT}
       resize();
       return;
     }
+    layoutFeedback();
     sizeWatch.takeRecords();
     var height = document.body.getBoundingClientRect().height;
     var width = document.documentElement.clientWidth;
@@ -978,6 +985,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   new ResizeObserver(resize).observe(document.documentElement);
   window.addEventListener("resize", resize);
   window.addEventListener("load", resize);
+  document.fonts.addEventListener("loadingdone", function () {
+    feedbackLayouts = new WeakMap();
+    resize();
+  });
+  document.addEventListener("focusout", resize, true);
+  document.addEventListener("selectionchange", resize);
   ["click", "focusin", "input", "keydown"].forEach(function (type) {
     document.addEventListener(type, function () { post({ type: "interaction" }); }, true);
   });
@@ -1015,4 +1028,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-wrWk1RaCRv9y9hnvSYxr47Rcb+PQZ9uMGNnsId6ApDI=";
+export const FRAME_BRIDGE_SHA256 = "sha256-/dpFhJjx9udp8ye5CNnV/NN0GYxCgRF9FDQM2+GT0Lg=";

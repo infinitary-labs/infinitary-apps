@@ -2203,9 +2203,12 @@
 "feedbackStripAccount" = "Nothing is sent before your click. It goes under your GitHub account %1$@.";
 "feedbackStripBug" = "A new problem report";
 "feedbackStripComment" = "A comment on issue #%1$@";
+"feedbackStripDiagnostics" = "Includes diagnostics";
 "feedbackStripHeading" = "Your click publishes this on %1$@, publicly, once";
 "feedbackStripIdea" = "A new idea";
 "feedbackStripNoAccount" = "Nothing is sent before your click. It goes under your GitHub account.";
+"feedbackStripReadRest" = "Read the rest";
+"feedbackStripShowLess" = "Show less";
 "feedbackSubmitButton" = "Submit feedback";
 "feedbackTaskTitle" = "Feedback for Infinitary's maker";
 "fileAdd" = "Add files";

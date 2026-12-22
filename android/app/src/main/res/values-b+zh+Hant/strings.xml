@@ -2482,9 +2482,12 @@
     <string name="feedbackStripAccount">按下之前不會傳送任何內容。它會以你的 GitHub 帳號 %1$s 發布。</string>
     <string name="feedbackStripBug">一份新的問題回報</string>
     <string name="feedbackStripComment">對議題 #%1$s 的留言</string>
+    <string name="feedbackStripDiagnostics">包含診斷資訊</string>
     <string name="feedbackStripHeading">你按下後，這會公開發布到 %1$s，僅一次</string>
     <string name="feedbackStripIdea">一個新想法</string>
     <string name="feedbackStripNoAccount">按下之前不會傳送任何內容。它會以你的 GitHub 帳號發布。</string>
+    <string name="feedbackStripReadRest">閱讀其餘內容</string>
+    <string name="feedbackStripShowLess">收合</string>
     <string name="feedbackSubmitButton">送出意見回饋</string>
     <string name="feedbackTaskTitle">給 Infinitary 開發者的意見回饋</string>
     <string name="fileAdd">加入檔案</string>

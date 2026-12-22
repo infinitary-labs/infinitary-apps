@@ -84155,6 +84155,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A comment on issue #${number2}`;
   }
+  function feedbackStripDiagnostics() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتضمن بيانات التشخيص`;
+      case "de":
+        return `Enthält Diagnosedaten`;
+      case "es":
+        return `Incluye datos de diagnóstico`;
+      case "fr":
+        return `Inclut les données de diagnostic`;
+      case "ja":
+        return `診断情報を含む`;
+      case "ko":
+        return `진단 정보 포함`;
+      case "pl":
+        return `Zawiera dane diagnostyczne`;
+      case "pt-BR":
+        return `Inclui dados de diagnóstico`;
+      case "ru":
+        return `Включает диагностические данные`;
+      case "vi":
+        return `Có dữ liệu chẩn đoán`;
+      case "zh-Hans":
+        return `包含诊断信息`;
+      case "zh-Hant":
+        return `包含診斷資訊`;
+      case "en-XA":
+        return `[Îñçļûðéš ðîáĝñöšţîçš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Includes diagnostics‬`;
+    }
+    return `Includes diagnostics`;
+  }
   function feedbackStripHeading(input2) {
     const place = input2.place;
     switch (currentLanguage()) {
@@ -84254,6 +84287,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing is sent before your click. It goes under your GitHub account.‬`;
     }
     return `Nothing is sent before your click. It goes under your GitHub account.`;
+  }
+  function feedbackStripReadRest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اقرأ الباقي`;
+      case "de":
+        return `Weiterlesen`;
+      case "es":
+        return `Leer el resto`;
+      case "fr":
+        return `Lire la suite`;
+      case "ja":
+        return `続きを読む`;
+      case "ko":
+        return `나머지 읽기`;
+      case "pl":
+        return `Przeczytaj resztę`;
+      case "pt-BR":
+        return `Ler o restante`;
+      case "ru":
+        return `Читать дальше`;
+      case "vi":
+        return `Đọc phần còn lại`;
+      case "zh-Hans":
+        return `阅读剩余内容`;
+      case "zh-Hant":
+        return `閱讀其餘內容`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé ŕéšţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read the rest‬`;
+    }
+    return `Read the rest`;
+  }
+  function feedbackStripShowLess() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض أقل`;
+      case "de":
+        return `Weniger anzeigen`;
+      case "es":
+        return `Mostrar menos`;
+      case "fr":
+        return `Afficher moins`;
+      case "ja":
+        return `折りたたむ`;
+      case "ko":
+        return `접기`;
+      case "pl":
+        return `Pokaż mniej`;
+      case "pt-BR":
+        return `Mostrar menos`;
+      case "ru":
+        return `Свернуть`;
+      case "vi":
+        return `Thu gọn`;
+      case "zh-Hans":
+        return `收起`;
+      case "zh-Hant":
+        return `收合`;
+      case "en-XA":
+        return `[Šĥöŵ ļéšš ~~~]`;
+      case "ar-XB":
+        return `‮Show less‬`;
+    }
+    return `Show less`;
   }
   function feedbackSubmitButton() {
     switch (currentLanguage()) {
@@ -266017,9 +266116,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedbackStripAccount,
     feedbackStripBug,
     feedbackStripComment,
+    feedbackStripDiagnostics,
     feedbackStripHeading,
     feedbackStripIdea,
     feedbackStripNoAccount,
+    feedbackStripReadRest,
+    feedbackStripShowLess,
     feedbackSubmitButton,
     feedbackTaskTitle,
     fileAdd,
@@ -273161,9 +273263,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedbackStripAccount": ["login"],
     "feedbackStripBug": [],
     "feedbackStripComment": ["number"],
+    "feedbackStripDiagnostics": [],
     "feedbackStripHeading": ["place"],
     "feedbackStripIdea": [],
     "feedbackStripNoAccount": [],
+    "feedbackStripReadRest": [],
+    "feedbackStripShowLess": [],
     "feedbackSubmitButton": [],
     "feedbackTaskTitle": [],
     "fileAdd": [],
@@ -281060,19 +281165,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var annotation = { enabled: false, mode: false, index: -1, current: null, queued: [], offered: false };
   var annotationControl = 'a,button,input,select,textarea,summary,label,[role=button],[contenteditable],[data-inf-action],[data-inf-draft]';
   function annotationParts() { return Array.from(document.querySelectorAll('[data-inf-target]')).filter(function(el) { return el.getClientRects().length && !el.matches(annotationControl); }); }
-  // Selected words are read, never pressed: words in a link (a task key's two parts among them), a button,
-  // a toggle's summary or an option's label belong to the part around them, while a press there keeps its
-  // own action. Only a field the person types in keeps its words to itself.
+  // Selected words belong to the surrounding part even when pressing them would act on a control.
+  // Typed fields keep their own words, and the generated feedback summary is not part of the source draft.
   var annotationWordsControl = 'input,select,textarea,[contenteditable]';
+  var annotationFeedbackSummary = '[data-inf-feedback-fold] > summary';
   function annotationPart(node, words) {
     var el = node && (node.nodeType === 1 ? node : node.parentElement);
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
+    if (el.closest(annotationFeedbackSummary)) return null;
     return el.closest('[data-inf-target]');
   }
-  function annotationBoundary(el, offset) {
+  function annotationBoundary(el, offset, start) {
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, remaining = offset;
+    var feedback = el.matches(feedbackTextSelector);
     while ((node = walk.nextNode())) {
-      if (remaining <= node.textContent.length) return {node:node,offset:remaining};
+      if (feedback && node.parentElement.closest('summary')) return null;
+      if (remaining < node.length || (!start && remaining === node.length)) return {node:node,offset:remaining};
       remaining -= node.textContent.length;
     }
     return null;
@@ -281080,7 +281188,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function annotationRange(el, span) {
     var last = span.endPart === undefined ? el : document.querySelector('[data-inf-target="' + span.endPart + '"]');
     if (!last) return null;
-    var start = annotationBoundary(el,span.start), end = annotationBoundary(last,span.end);
+    var start = annotationBoundary(el,span.start,el.matches(feedbackTextSelector)), end = annotationBoundary(last,span.end);
     if (!start || !end) return null;
     var range = document.createRange();range.setStart(start.node,start.offset);range.setEnd(end.node,end.offset);
     return range.collapsed ? null : range;
@@ -281104,8 +281212,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   // A row's own text runs its cells' words together ("Browser testsLinuxFailed"), so a whole row reads each
   // cell's words apart; the host reads a row's words the same way to find the note's place (cardNoteWhere.ts).
   function annotationWords(el) {
+    if (el.matches(feedbackTextSelector)) return Array.from(el.querySelectorAll('pre'), function(pre) { return pre.textContent; }).join('');
     if (el.tagName !== 'TR') return el.textContent;
     return Array.from(el.cells, function(cell) { return cell.textContent.replace(/\\s+/g, ' ').trim(); }).filter(Boolean).join(' \\u00b7 ');
+  }
+  function annotationExcerpt(range) {
+    var remaining = range.cloneRange(), text = '';
+    document.querySelectorAll(annotationFeedbackSummary).forEach(function(summary) {
+      if (!remaining.intersectsNode(summary)) return;
+      var before = remaining.cloneRange();
+      before.setEndBefore(summary);
+      text += before.toString();
+      remaining.setStartAfter(summary);
+    });
+    return text + remaining.toString();
   }
   // keys: picked by keys in visual mode, so the host gives focus back to the words after Queue.
   function pickAnnotation(el, span, focusComment, keys) {
@@ -281113,8 +281233,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     var range = span ? annotationRange(el, span) : null;
     if (span && !range) return;
     var rect = (range || el).getBoundingClientRect();
-    var text = range ? range.toString() : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
-    var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question', excerpt: text.slice(0,240) };
+    var text = range ? annotationExcerpt(range) : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
+    var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : (el.matches(feedbackTextSelector) ? 'code' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question'), excerpt: text.slice(0,240) };
     if (span) note.span = span;
     annotation.current = note; paintAnnotations();
     post({ type: 'annotate', document: documentId, target: note, focus: focusComment !== false, keys: keys === true, box: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } });
@@ -281326,6 +281446,128 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     };
     ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (type) { listen.call(part, type, track, true); });
   };`;
+  const FRAME_FEEDBACK_SCRIPT = String.raw`
+  var feedbackLayouts = new WeakMap();
+  var feedbackTextSelector = "[data-inf-feedback-text]";
+  function feedbackBreak(pre, style) {
+    var nodes = [], ends = [], text = "";
+    var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT), node;
+    while ((node = walk.nextNode())) {
+      if (!node.length) continue;
+      nodes.push(node);
+      text += node.data;
+      ends.push(text.length);
+    }
+    if (!nodes.length) return null;
+    function pointAt(offset) {
+      var low = 0, high = ends.length - 1;
+      while (low < high) {
+        var mid = Math.floor((low + high) / 2);
+        if (ends[mid] < offset) low = mid + 1;
+        else high = mid;
+      }
+      return { node: nodes[low], offset: offset - (ends[low - 1] || 0) };
+    }
+    var bottom = pre.getBoundingClientRect().top + pre.clientHeight - parseFloat(style.paddingBottom);
+    var range = document.createRange();
+    range.setStart(nodes[0], 0);
+    function endAt(offset) {
+      var point = pointAt(offset);
+      range.setEnd(point.node, point.offset);
+      return range.getBoundingClientRect().bottom;
+    }
+    var low = 0, high = text.length;
+    while (low + 1 < high) {
+      var mid = Math.floor((low + high) / 2);
+      if (endAt(mid) <= bottom) low = mid;
+      else high = mid;
+    }
+    var opening = text.slice(0, low + 1);
+    var paragraph = /\r?\n[^\S\r\n]*\r?\n/g, match, at = 0;
+    while ((match = paragraph.exec(opening))) at = match.index;
+    if (!at || endAt(at) < bottom - pre.clientHeight / 3) {
+      var whitespace = /\s+\S/g;
+      while ((match = whitespace.exec(opening))) at = match.index;
+    }
+    if (!at) return null;
+    var point = pointAt(at), part = point.node;
+    // Auto-linking can produce several inline nodes. Keep an inline element intact at the break.
+    while (part.parentNode !== pre) part = part.parentNode;
+    if (part === point.node) return point.offset === part.length ? part.nextSibling : part.splitText(point.offset);
+    range.selectNodeContents(part);
+    range.setStart(point.node, point.offset);
+    if (range.collapsed || !range.toString()) return part.nextSibling;
+    return part.previousSibling ? part : null;
+  }
+  function layoutFeedback() {
+    document.querySelectorAll("[data-inf-call-feedback] pre[data-inf-call-body]").forEach(function (pre) {
+      var group = pre.closest(feedbackTextSelector);
+      var strip = group ? group.parentElement : pre.parentElement;
+      if (!strip.hasAttribute("data-inf-call-feedback")) return;
+      var read = strip.getAttribute("data-inf-feedback-read");
+      var less = strip.getAttribute("data-inf-feedback-less");
+      var note = strip.getAttribute("data-inf-feedback-note");
+      if (!read || !less || !note || !pre.clientWidth) return;
+      var fold = group && pre.nextElementSibling;
+      var style = getComputedStyle(pre);
+      var layout = pre.clientWidth + ":" + style.font + ":" + style.lineHeight;
+      var previous = feedbackLayouts.get(pre);
+      if (previous && previous.layout === layout && previous.text === pre.textContent) return;
+      // Active Find and keyboard selection hold DOM boundaries that a re-split would move.
+      if (finding.nodes.length || visual.on || (group || pre).contains(document.activeElement) || (fold && fold.open)) return;
+      var selection = document.getSelection();
+      if (selection && !selection.isCollapsed && selection.containsNode(group || pre, true)) return;
+      if (fold) {
+        pre.append(...fold.firstElementChild.childNodes);
+        pre.normalize();
+        fold.remove();
+      }
+      pre.removeAttribute("data-inf-feedback-whole");
+      if (pre.scrollHeight > pre.clientHeight) {
+        var first = feedbackBreak(pre, style);
+        if (first) {
+          if (!group) {
+            group = document.createElement("div");
+            group.setAttribute("data-inf-feedback-text", "");
+            if (pre.hasAttribute("data-inf-target")) {
+              group.setAttribute("data-inf-target", pre.getAttribute("data-inf-target"));
+              pre.removeAttribute("data-inf-target");
+            }
+            pre.before(group);
+            group.append(pre);
+          }
+          if (!fold) {
+            fold = document.createElement("details");
+            fold.setAttribute("data-inf-feedback-fold", "");
+            var summary = document.createElement("summary");
+            [read, less, note].forEach(function (words) {
+              var label = document.createElement("span");
+              label.textContent = words;
+              summary.append(label);
+            });
+            function labelFold() { summary.setAttribute("aria-label", (fold.open ? less : read) + ". " + note); }
+            labelFold();
+            fold.addEventListener("toggle", labelFold);
+            // The native summary slot draws first; keeping its words after the draft in the DOM
+            // makes the control searchable without inserting its label into a selected draft range.
+            fold.append(document.createElement("pre"), summary);
+          }
+          var rest = fold.firstElementChild;
+          while (first) {
+            var next = first.nextSibling;
+            rest.append(first);
+            first = next;
+          }
+          pre.after(fold);
+        } else {
+          pre.setAttribute("data-inf-feedback-whole", "");
+        }
+      }
+      feedbackLayouts.set(pre, { layout: layout, text: pre.textContent });
+      if (group && (annotation.current || annotation.queued.length)) paintAnnotations();
+    });
+  }
+`;
   const FRAME_FIND_SCRIPT = `
   // current: the current match's range, where visual mode starts and n moves its end (FRAME_VISUAL_SCRIPT).
   var finding = { seq: 0, nodes: [], starts: [], current: null };
@@ -281345,6 +281587,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return false;
   }
+  function findBlock(element) {
+    var block = element.closest(FIND_BLOCK);
+    return block && block.tagName === "PRE" ? element.closest(feedbackTextSelector) || block : block;
+  }
+  function openFoldAncestors(element) {
+    var opened = false;
+    var child = null;
+    for (var at = element; at; child = at, at = at.parentElement) {
+      if (at.tagName === "DETAILS" && !at.open && !(at.hasAttribute("data-inf-feedback-fold") && child?.tagName === "SUMMARY")) { at.open = true; opened = true; }
+    }
+    return opened;
+  }
+  function openRangeFolds(range) {
+    var start = openFoldAncestors(range.startContainer.parentElement);
+    return openFoldAncestors(range.endContainer.parentElement) || start;
+  }
   function readFind(seq) {
     var walk = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
     var node, text = "", nodes = [], starts = [], block = null, shown = new Map();
@@ -281354,7 +281612,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       var ok = shown.get(element);
       if (ok === undefined) { ok = findShown(element); shown.set(element, ok); }
       if (!ok) continue;
-      var at = element.closest(FIND_BLOCK);
+      var at = findBlock(element);
       if (nodes.length && at !== block) text += "\\u0000";
       block = at;
       nodes.push(node);
@@ -281390,7 +281648,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (globalThis.CSS && CSS.highlights) { CSS.highlights.delete("inf-find"); CSS.highlights.delete("inf-find-current"); }
   }
   function markFind(data) {
-    if (!Array.isArray(data.spans) || !data.spans.length) { clearFind(); finding = { seq: 0, nodes: [], starts: [], current: null }; post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    if (!Array.isArray(data.spans) || !data.spans.length) {
+      clearFind();
+      finding = { seq: 0, nodes: [], starts: [], current: null };
+      resize();
+      post({ type: "found", seq: data.seq, mark: data.mark });
+      return;
+    }
     if (data.seq !== finding.seq) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
     // The matches of one read are resolved and drawn once, in one pass; a
     // step to another match only moves the current one, drawn above them.
@@ -281416,10 +281680,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     finding.current = current;
     finding.currentSpan = current ? String(data.spans[data.current]) : null;
     if (!current) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    if (openRangeFolds(current)) resize();
     if (visual.on && stepped) visualToMatch(current);
-    var opened = false, ancestor = current.startContainer.parentElement;
-    while (ancestor) { if (ancestor.tagName === "DETAILS" && !ancestor.open) { ancestor.open = true; opened = true; } ancestor = ancestor.parentElement; }
-    if (opened) resize();
     requestAnimationFrame(function () {
       var rect = current.getBoundingClientRect();
       post({ type: "found", seq: data.seq, mark: data.mark, top: Math.max(0, rect.top + window.scrollY), height: Math.max(0, rect.height) });
@@ -283440,7 +283702,7 @@ ${FRAME_TAG_SCRIPT}
       if (!ok) continue;
       // The line break between two blocks lays out at no size, and a cursor drawn there is a 0 px block at the body's top-left.
       if (!/\\S/.test(node.data)) { var drawn = document.createRange(); drawn.selectNodeContents(node); if (!drawn.getClientRects().length) continue; }
-      var at = element.closest(FIND_BLOCK);
+      var at = findBlock(element);
       if (nodes.length && at !== block) text += "\\n";
       block = at;
       nodes.push(node);
@@ -284256,6 +284518,7 @@ ${FRAME_TAG_SCRIPT}
   var WRITTEN_MAX = ${CARD_WRITTEN_MAX};
   ${FRAME_ANNOTATION_SCRIPT}
   ${FRAME_FIND_SCRIPT}
+  ${FRAME_FEEDBACK_SCRIPT}
   ${FRAME_VISUAL_SCRIPT}
   var nextId = 1;
   var pending = {};
@@ -284628,12 +284891,13 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       var targets = document.querySelectorAll('[data-inf-target="' + data.start + '"]');
       var target = targets.length === 1 ? targets[0] : null;
       if (!target) { post({ type: "revealed", seq: data.seq, offerId: data.offerId }); return; }
-      var ancestor = target.parentElement;
-      while (ancestor) { if (ancestor.tagName === "DETAILS") ancestor.open = true; ancestor = ancestor.parentElement; }
+      var range = data.span ? annotationRange(target, data.span) : null;
+      if (data.span && !range) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
+      var opened = range ? openRangeFolds(range) : openFoldAncestors(target.parentElement);
       resize();
-      requestAnimationFrame(function () {
+      function reportReveal() {
         if (!target.isConnected) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
-        var range = data.span ? annotationRange(target, data.span) : null;
+        if (range) range = annotationRange(target, data.span);
         if (data.span && !range) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
         var rect = (range || target).getBoundingClientRect();
         if (!target.getClientRects().length) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
@@ -284649,7 +284913,9 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         // A note on a place opens the viewer at its picture: the host asks which pictures that is.
         var shown = caps.pictures && Number.isSafeInteger(data.picture) && data.picture >= 0 ? partPictureSet(target, data.picture) : null;
         post({ type: "revealed", seq: data.seq, offerId: data.offerId, top: rect.top + window.scrollY, height: rect.height, index: shown ? shown.index : undefined, pictures: shown ? shown.pictures : undefined });
-      });
+      }
+      // The shell needs the expanded frame height before it clamps the scroll destination.
+      requestAnimationFrame(opened ? function () { requestAnimationFrame(reportReveal); } : reportReveal);
     } else if (data.type === "find-read") {
       if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1) return;
       readFind(data.seq);
@@ -284945,6 +285211,7 @@ ${FRAME_FORM_SCRIPT}
       resizeQueued = false;
       capFigures();
       if (!document.body) return;
+      layoutFeedback();
       refreshSteps();
       var height = document.body.getBoundingClientRect().height;
       var width = document.documentElement.clientWidth;
@@ -284968,6 +285235,7 @@ ${FRAME_FORM_SCRIPT}
       resize();
       return;
     }
+    layoutFeedback();
     sizeWatch.takeRecords();
     var height = document.body.getBoundingClientRect().height;
     var width = document.documentElement.clientWidth;
@@ -285013,6 +285281,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   new ResizeObserver(resize).observe(document.documentElement);
   window.addEventListener("resize", resize);
   window.addEventListener("load", resize);
+  document.fonts.addEventListener("loadingdone", function () {
+    feedbackLayouts = new WeakMap();
+    resize();
+  });
+  document.addEventListener("focusout", resize, true);
+  document.addEventListener("selectionchange", resize);
   ["click", "focusin", "input", "keydown"].forEach(function (type) {
     document.addEventListener(type, function () { post({ type: "interaction" }); }, true);
   });
@@ -285044,7 +285318,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-wrWk1RaCRv9y9hnvSYxr47Rcb+PQZ9uMGNnsId6ApDI=";
+  const FRAME_BRIDGE_SHA256 = "sha256-/dpFhJjx9udp8ye5CNnV/NN0GYxCgRF9FDQM2+GT0Lg=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -292010,6 +292284,20 @@ a:hover {
   .inf-call-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
   .inf-call-line { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-1); overflow-wrap: anywhere; }
   .inf-call pre { margin: var(--space-1) 0 0; padding: var(--space-2); background: var(--bg-1); border-radius: var(--radius-s); max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  [data-inf-call-feedback] pre:is([data-inf-feedback-whole], :has(+ [data-inf-feedback-fold])),
+  [data-inf-feedback-fold] > pre { max-height: none; overflow: visible; user-select: text; }
+  [data-inf-feedback-text] > pre:has(+ [data-inf-feedback-fold]) { border-end-start-radius: 0; border-end-end-radius: 0; }
+  [data-inf-feedback-fold] { margin: 0; padding: 0; border: 0; background: var(--bg-1); border-radius: 0 0 var(--radius-s) var(--radius-s); }
+  [data-inf-feedback-fold] > summary { margin: 0; padding: var(--space-2); min-block-size: 40px; inline-size: 100%; max-width: none; box-sizing: border-box; border-block-start: 1px solid var(--line-1); border-radius: var(--radius-s); color: var(--accent); font-size: var(--text-sm); align-items: baseline; flex-wrap: wrap; overflow-wrap: anywhere; }
+  [data-inf-feedback-fold] > summary::before { border-inline-start-color: currentColor; transition: none; }
+  [data-inf-feedback-fold] > summary:hover { background: var(--bg-3); }
+  [data-inf-feedback-fold] > summary:focus-visible { box-shadow: var(--focus-ring-inset); }
+  [data-inf-feedback-fold] > summary > :last-child { color: var(--fg-2); font-weight: 400; margin-inline-start: auto; }
+  [data-inf-feedback-fold]:not([open]) > summary > :nth-child(2),
+  [data-inf-feedback-fold][open] > summary > :first-child { display: none; }
+  [data-inf-feedback-fold][open] > summary { margin: 0; border-block-end: 1px solid var(--line-1); }
+  [data-inf-feedback-fold][open]::details-content { transition: none; }
+  [data-inf-feedback-fold] > pre { margin: 0; }
   .inf-call ul { margin: var(--space-1) 0 0; }
   .inf-call li[data-inf-skip="check"] { color: var(--warn); }
   .inf-call-gap details { border: 0; padding: 0; margin: var(--space-2) 0 0; }

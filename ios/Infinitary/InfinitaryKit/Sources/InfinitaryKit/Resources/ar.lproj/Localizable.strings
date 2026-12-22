@@ -2203,9 +2203,12 @@
 "feedbackStripAccount" = "لا يُرسل شيء قبل نقرتك. يُنشر باسم حسابك على GitHub ‏%1$@.";
 "feedbackStripBug" = "بلاغ جديد عن مشكلة";
 "feedbackStripComment" = "تعليق على البلاغ #%1$@";
+"feedbackStripDiagnostics" = "يتضمن بيانات التشخيص";
 "feedbackStripHeading" = "نقرتك تنشر هذا على %1$@ علنًا، مرة واحدة";
 "feedbackStripIdea" = "فكرة جديدة";
 "feedbackStripNoAccount" = "لا يُرسل شيء قبل نقرتك. يُنشر باسم حسابك على GitHub.";
+"feedbackStripReadRest" = "اقرأ الباقي";
+"feedbackStripShowLess" = "عرض أقل";
 "feedbackSubmitButton" = "تقديم الملاحظات";
 "feedbackTaskTitle" = "ملاحظات لصانع Infinitary";
 "fileAdd" = "إضافة ملفات";

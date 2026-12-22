@@ -2,9 +2,12 @@
   "feedbackStripAccount": "لا يُرسل شيء قبل نقرتك. يُنشر باسم حسابك على GitHub ‏{login}.",
   "feedbackStripBug": "بلاغ جديد عن مشكلة",
   "feedbackStripComment": "تعليق على البلاغ #{number}",
+  "feedbackStripDiagnostics": "يتضمن بيانات التشخيص",
   "feedbackStripHeading": "نقرتك تنشر هذا على {place} علنًا، مرة واحدة",
   "feedbackStripIdea": "فكرة جديدة",
   "feedbackStripNoAccount": "لا يُرسل شيء قبل نقرتك. يُنشر باسم حسابك على GitHub.",
+  "feedbackStripReadRest": "اقرأ الباقي",
+  "feedbackStripShowLess": "عرض أقل",
   "feedbackSubmitButton": "تقديم الملاحظات",
   "feedbackTaskTitle": "ملاحظات لصانع Infinitary"
 }

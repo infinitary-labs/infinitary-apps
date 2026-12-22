@@ -2482,9 +2482,12 @@
     <string name="feedbackStripAccount">Không có gì được gửi trước khi bạn nhấn. Nội dung sẽ được đăng dưới tài khoản GitHub %1$s của bạn.</string>
     <string name="feedbackStripBug">Báo cáo vấn đề mới</string>
     <string name="feedbackStripComment">Bình luận trên issue #%1$s</string>
+    <string name="feedbackStripDiagnostics">Có dữ liệu chẩn đoán</string>
     <string name="feedbackStripHeading">Khi bạn nhấn, nội dung này sẽ được đăng công khai trên %1$s, một lần</string>
     <string name="feedbackStripIdea">Ý tưởng mới</string>
     <string name="feedbackStripNoAccount">Không có gì được gửi trước khi bạn nhấn. Nội dung sẽ được đăng dưới tài khoản GitHub của bạn.</string>
+    <string name="feedbackStripReadRest">Đọc phần còn lại</string>
+    <string name="feedbackStripShowLess">Thu gọn</string>
     <string name="feedbackSubmitButton">Gửi phản hồi</string>
     <string name="feedbackTaskTitle">Phản hồi gửi người tạo Infinitary</string>
     <string name="fileAdd">Thêm tệp</string>

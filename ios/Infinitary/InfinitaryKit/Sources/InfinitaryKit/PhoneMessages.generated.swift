@@ -2300,9 +2300,12 @@ public enum PhoneMessages {
     public static func `feedbackStripAccount`(`login`: String) -> String { PhoneWords.format("feedbackStripAccount", [`login`]) }
     public static func `feedbackStripBug`() -> String { PhoneWords.format("feedbackStripBug", []) }
     public static func `feedbackStripComment`(`number`: String) -> String { PhoneWords.format("feedbackStripComment", [`number`]) }
+    public static func `feedbackStripDiagnostics`() -> String { PhoneWords.format("feedbackStripDiagnostics", []) }
     public static func `feedbackStripHeading`(`place`: String) -> String { PhoneWords.format("feedbackStripHeading", [`place`]) }
     public static func `feedbackStripIdea`() -> String { PhoneWords.format("feedbackStripIdea", []) }
     public static func `feedbackStripNoAccount`() -> String { PhoneWords.format("feedbackStripNoAccount", []) }
+    public static func `feedbackStripReadRest`() -> String { PhoneWords.format("feedbackStripReadRest", []) }
+    public static func `feedbackStripShowLess`() -> String { PhoneWords.format("feedbackStripShowLess", []) }
     public static func `feedbackSubmitButton`() -> String { PhoneWords.format("feedbackSubmitButton", []) }
     public static func `feedbackTaskTitle`() -> String { PhoneWords.format("feedbackTaskTitle", []) }
     public static func `fileAdd`() -> String { PhoneWords.format("fileAdd", []) }
@@ -10843,9 +10846,12 @@ extension PhoneWords {
         "feedbackStripAccount": ["login"],
         "feedbackStripBug": [],
         "feedbackStripComment": ["number"],
+        "feedbackStripDiagnostics": [],
         "feedbackStripHeading": ["place"],
         "feedbackStripIdea": [],
         "feedbackStripNoAccount": [],
+        "feedbackStripReadRest": [],
+        "feedbackStripShowLess": [],
         "feedbackSubmitButton": [],
         "feedbackTaskTitle": [],
         "fileAdd": [],

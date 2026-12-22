@@ -5,7 +5,7 @@ source:
   "#ask-a-question-or-report-a-problem":
     "92b38c460f7a2f93"
   "#send-feedback-from-the-app":
-    "58ebcfa3f4b193ef"
+    "795939bc4b63a99f"
   "#follow-the-news":
     "2ce12bfdc0be7500"
   "#report-a-security-issue":
@@ -31,6 +31,7 @@ description: Infinitary について質問したり、問題やセキュリテ�
 2. 乗組員が、GitHub にある Infinitary の公開プロジェクト向けの Issue を下書きし、カードを届けます。
    カードには、Issue の内容がそのまま表示されます。
 3. 読んでから、**フィードバックを送信** を押します。
+   下書きが長い場合は、**続きを読む** を開くと、診断情報を含む全文を読めます。
 
 あなたのクリックで、Issue はあなた自身の GitHub アカウントで、一度だけ公開されます。
 クリックするまでは、何も公開されません。

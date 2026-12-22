@@ -2203,9 +2203,12 @@
 "feedbackStripAccount" = "Không có gì được gửi trước khi bạn nhấn. Nội dung sẽ được đăng dưới tài khoản GitHub %1$@ của bạn.";
 "feedbackStripBug" = "Báo cáo vấn đề mới";
 "feedbackStripComment" = "Bình luận trên issue #%1$@";
+"feedbackStripDiagnostics" = "Có dữ liệu chẩn đoán";
 "feedbackStripHeading" = "Khi bạn nhấn, nội dung này sẽ được đăng công khai trên %1$@, một lần";
 "feedbackStripIdea" = "Ý tưởng mới";
 "feedbackStripNoAccount" = "Không có gì được gửi trước khi bạn nhấn. Nội dung sẽ được đăng dưới tài khoản GitHub của bạn.";
+"feedbackStripReadRest" = "Đọc phần còn lại";
+"feedbackStripShowLess" = "Thu gọn";
 "feedbackSubmitButton" = "Gửi phản hồi";
 "feedbackTaskTitle" = "Phản hồi gửi người tạo Infinitary";
 "fileAdd" = "Thêm tệp";

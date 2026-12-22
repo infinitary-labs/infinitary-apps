@@ -5,7 +5,7 @@ source:
   "#ask-a-question-or-report-a-problem":
     "92b38c460f7a2f93"
   "#send-feedback-from-the-app":
-    "58ebcfa3f4b193ef"
+    "795939bc4b63a99f"
   "#follow-the-news":
     "2ce12bfdc0be7500"
   "#report-a-security-issue":
@@ -31,6 +31,7 @@ Bạn có thể báo với nhà phát triển Infinitary về một sự cố ho
 2. Một thủy thủ soạn một issue cho dự án công khai của Infinitary trên GitHub, rồi mang đến cho bạn một thẻ.
    Thẻ hiển thị đúng issue đó.
 3. Đọc nó, rồi nhấn **Gửi phản hồi**.
+   Nếu bản nháp dài, mở **Đọc phần còn lại** để đọc toàn bộ, kể cả dữ liệu chẩn đoán.
 
 Cú nhấn của bạn đăng issue một lần, công khai, dưới tài khoản GitHub của chính bạn.
 Không có gì được đăng trước cú nhấn đó.

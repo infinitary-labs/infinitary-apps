@@ -32,7 +32,7 @@ export const FRAME_VISUAL_SCRIPT = `
       if (!ok) continue;
       // The line break between two blocks lays out at no size, and a cursor drawn there is a 0 px block at the body's top-left.
       if (!/\\S/.test(node.data)) { var drawn = document.createRange(); drawn.selectNodeContents(node); if (!drawn.getClientRects().length) continue; }
-      var at = element.closest(FIND_BLOCK);
+      var at = findBlock(element);
       if (nodes.length && at !== block) text += "\\n";
       block = at;
       nodes.push(node);

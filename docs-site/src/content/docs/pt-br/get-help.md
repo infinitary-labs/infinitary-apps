@@ -5,7 +5,7 @@ source:
   "#ask-a-question-or-report-a-problem":
     "92b38c460f7a2f93"
   "#send-feedback-from-the-app":
-    "58ebcfa3f4b193ef"
+    "795939bc4b63a99f"
   "#follow-the-news":
     "2ce12bfdc0be7500"
   "#report-a-security-issue":
@@ -31,6 +31,7 @@ Você pode contar ao criador do Infinitary um problema ou uma ideia sem sair do 
 2. Um tripulante redige uma issue para o projeto público do Infinitary no GitHub e traz um cartão para você.
    O cartão mostra a issue exata.
 3. Leia e depois pressione **Enviar feedback**.
+   Se o rascunho for longo, abra **Ler o restante** para ler tudo, incluindo os dados de diagnóstico.
 
 Seu clique publica a issue uma única vez, publicamente, na sua própria conta do GitHub.
 Nada é publicado antes desse clique.

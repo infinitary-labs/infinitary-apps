@@ -3,19 +3,22 @@ export const FRAME_ANNOTATION_SCRIPT = `
   var annotation = { enabled: false, mode: false, index: -1, current: null, queued: [], offered: false };
   var annotationControl = 'a,button,input,select,textarea,summary,label,[role=button],[contenteditable],[data-inf-action],[data-inf-draft]';
   function annotationParts() { return Array.from(document.querySelectorAll('[data-inf-target]')).filter(function(el) { return el.getClientRects().length && !el.matches(annotationControl); }); }
-  // Selected words are read, never pressed: words in a link (a task key's two parts among them), a button,
-  // a toggle's summary or an option's label belong to the part around them, while a press there keeps its
-  // own action. Only a field the person types in keeps its words to itself.
+  // Selected words belong to the surrounding part even when pressing them would act on a control.
+  // Typed fields keep their own words, and the generated feedback summary is not part of the source draft.
   var annotationWordsControl = 'input,select,textarea,[contenteditable]';
+  var annotationFeedbackSummary = '[data-inf-feedback-fold] > summary';
   function annotationPart(node, words) {
     var el = node && (node.nodeType === 1 ? node : node.parentElement);
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
+    if (el.closest(annotationFeedbackSummary)) return null;
     return el.closest('[data-inf-target]');
   }
-  function annotationBoundary(el, offset) {
+  function annotationBoundary(el, offset, start) {
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, remaining = offset;
+    var feedback = el.matches(feedbackTextSelector);
     while ((node = walk.nextNode())) {
-      if (remaining <= node.textContent.length) return {node:node,offset:remaining};
+      if (feedback && node.parentElement.closest('summary')) return null;
+      if (remaining < node.length || (!start && remaining === node.length)) return {node:node,offset:remaining};
       remaining -= node.textContent.length;
     }
     return null;
@@ -23,7 +26,7 @@ export const FRAME_ANNOTATION_SCRIPT = `
   function annotationRange(el, span) {
     var last = span.endPart === undefined ? el : document.querySelector('[data-inf-target="' + span.endPart + '"]');
     if (!last) return null;
-    var start = annotationBoundary(el,span.start), end = annotationBoundary(last,span.end);
+    var start = annotationBoundary(el,span.start,el.matches(feedbackTextSelector)), end = annotationBoundary(last,span.end);
     if (!start || !end) return null;
     var range = document.createRange();range.setStart(start.node,start.offset);range.setEnd(end.node,end.offset);
     return range.collapsed ? null : range;
@@ -47,8 +50,20 @@ export const FRAME_ANNOTATION_SCRIPT = `
   // A row's own text runs its cells' words together ("Browser testsLinuxFailed"), so a whole row reads each
   // cell's words apart; the host reads a row's words the same way to find the note's place (cardNoteWhere.ts).
   function annotationWords(el) {
+    if (el.matches(feedbackTextSelector)) return Array.from(el.querySelectorAll('pre'), function(pre) { return pre.textContent; }).join('');
     if (el.tagName !== 'TR') return el.textContent;
     return Array.from(el.cells, function(cell) { return cell.textContent.replace(/\\s+/g, ' ').trim(); }).filter(Boolean).join(' \\u00b7 ');
+  }
+  function annotationExcerpt(range) {
+    var remaining = range.cloneRange(), text = '';
+    document.querySelectorAll(annotationFeedbackSummary).forEach(function(summary) {
+      if (!remaining.intersectsNode(summary)) return;
+      var before = remaining.cloneRange();
+      before.setEndBefore(summary);
+      text += before.toString();
+      remaining.setStartAfter(summary);
+    });
+    return text + remaining.toString();
   }
   // keys: picked by keys in visual mode, so the host gives focus back to the words after Queue.
   function pickAnnotation(el, span, focusComment, keys) {
@@ -56,8 +71,8 @@ export const FRAME_ANNOTATION_SCRIPT = `
     var range = span ? annotationRange(el, span) : null;
     if (span && !range) return;
     var rect = (range || el).getBoundingClientRect();
-    var text = range ? range.toString() : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
-    var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question', excerpt: text.slice(0,240) };
+    var text = range ? annotationExcerpt(range) : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
+    var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : (el.matches(feedbackTextSelector) ? 'code' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question'), excerpt: text.slice(0,240) };
     if (span) note.span = span;
     annotation.current = note; paintAnnotations();
     post({ type: 'annotate', document: documentId, target: note, focus: focusComment !== false, keys: keys === true, box: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } });

@@ -1191,7 +1191,8 @@ export function writeCompiledMessages(root = "."): void {
  * word them in their document's language at once, with nothing to load.
  */
 export function inlineCatalogPlugin(root: string): { name: string; enforce: "pre"; load(id: string): string | undefined } {
-  const compiled = join(root, COMPILED_PATH);
+  // Vite passes slash-separated module IDs even when the generator runs on Windows.
+  const compiled = join(root, COMPILED_PATH).replaceAll("\\", "/");
   let inline: string | undefined;
   return {
     name: "inline-catalog",

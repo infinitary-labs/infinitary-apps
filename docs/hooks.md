@@ -163,7 +163,7 @@ One hook's hold is enough, and the words are a line on the task's timeline.
 
 - The first mate's close as done, for every reason and for its own tasks, and the captain's Close as done, once every other hold and proof has passed and before anything is written ([one close as done](task-record.md)); the captain's words do not pass a hook's hold.
 - The close after a merge or a land, whether the app made it or it was made outside.
-  The merge itself is never asked, since it cannot be undone: the hook is asked after it, and a hold leaves the task open with its code merged.
+  The merge itself is never asked, since it cannot be undone: the hook is asked after it, and a hold leaves the task open with its code merged, as does a turn, a question, a part or a wait that came up while the hook ran.
 - An answer task's close by its card's choice, its Done or its crewmate's sign-off.
 - The app's close of a parent as done once its parts finished ([a container completes with its children](task-graph.md)).
 
@@ -177,18 +177,22 @@ Never asked:
 
 ### After a hold
 
-A close as done answers which hook kept the task open and its words, to the first mate or in the record's inline line, as in `The hook "Claude Code user settings: ~/bin/tracker-close" kept INF-12 open: K-42 has no evidence.`, then that the task can be closed as done once that is fixed.
+A close as done answers which hook kept the task open and its words, to the first mate or in the record's inline line, as in `The hook "Claude Code user settings: ~/bin/tracker-close" kept INF-12 open: K-42 has no evidence.`, then that the task can be closed as done once that is fixed; that next close, the first mate's or the captain's, asks again.
 One that ran out of time or could not start says so in place of its words.
 After a merge, the words reach the first mate once for each merged version, in its `settle_task` answer when it made the merge and as a `settled` wake otherwise.
-The app does not ask again by itself for that version; the first mate's or the captain's next close as done does, without merging again.
-After a land made by hand, the open merge card holds the first mate's close, so that card or the captain's Close as done asks again.
-After an answer, the choice stands: the first mate gets it, with its notes and pictures, as a `card-choice` wake before the hook runs, and a hold's words as a `settled` wake; the next close as done asks again.
-A held parent stays open and wakes the first mate once, until another of its parts closes; its next close as done asks again.
+The app does not ask again by itself for a version a hook held, and the next close as done merges nothing again.
+After a land made by hand, the open merge card holds the first mate's close, so only that card or the captain's Close as done asks again.
+After an answer, the choice stands: the first mate gets it, with its notes and pictures, as a `card-choice` wake before the hook runs, and a hold's words as a `settled` wake.
+A held parent stays open and wakes the first mate once, until another of its parts closes.
+
+If the app quits while a hook runs, the next launch tells the first mate once, as a `settled` wake, that the task is still open and that closing it as done asks again.
+The app itself asks an unanswered hook again in three places: the sweep that closes a parent, the watch for merges made outside the app, and a merge click that was waiting for its crewmate's turn to end.
 
 ### The tracker's reference
 
-An `externalRef`, any text that is not blank, is kept on the task, from a hold too, and the next ask hands it back as `external_ref` ([a task's change evidence](task-record.md)).
-When several hooks return one at the same ask, the one from the hook turned on earliest is kept; turning a hook on again puts it last.
+An `externalRef`, any text that is not blank, is kept on the task, from a hold and from exit 126 or 127 too, and the next ask hands it back as `external_ref` ([a task's change evidence](task-record.md)).
+A task holds one reference and every hook that covers it is sent it, so let only one of them be a tracker.
+When several return one at the same ask, the one from the hook turned on earliest is kept; turning a hook on again puts it last.
 
 ## Cost
 

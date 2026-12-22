@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { inLanguage } from "./i18n/current";
+import { SOURCE_LANGUAGE } from "./i18n/languages";
 import { taskLeftoversShared } from "./i18n/messages.generated";
 import { loadDemandSchema } from "./load";
 
@@ -206,15 +208,27 @@ function named(program: { name: string; pid: number }): string {
   return `${program.name || "a program"} (${program.pid})`;
 }
 
-/** The one timeline line a close writes: each kept job, stop and program, and how it went. */
+/** The programs of a shared virtual machine the close left running, or "" when none held the folders. */
+export function sharedLeftRunning(report: LeftoversReport): string {
+  return (report.leftRunning ?? []).map(named).join(", ");
+}
+
+/**
+ * The timeline line a close writes: each kept job, stop and program, and how
+ * it went. A shared virtual machine's programs have a line of their own,
+ * worded in the language of whoever reads it (`noteLeftovers`).
+ */
 export function leftoversLine(report: LeftoversReport): string {
-  const parts = leftoversParts(report);
+  const parts = leftoversParts({ ...report, leftRunning: [] });
   // A close that only kept jobs left nothing over: its line says what keeps running.
   const onlyKept = (report.kept?.length ?? 0) > 0 && parts.length === report.kept?.length;
   return `${onlyKept ? "At close" : "Leftovers at close"}: ${parts.join("; ")}.`;
 }
 
-/** Each kept job, handed stop, stop, remove and program a close names, and how it went. */
+/**
+ * Each kept job, handed stop, stop, remove and program a close names, and how
+ * it went, in English whatever the app speaks: a crewmate is served these.
+ */
 export function leftoversParts(report: LeftoversReport): string[] {
   const parts: string[] = [];
   const kept = report.kept ?? [];
@@ -233,8 +247,9 @@ export function leftoversParts(report: LeftoversReport): string[] {
     parts.push(`job "${job.label}" ${REMOVE_WORDS[job.outcome]}${exitOf(job)}`);
   for (const program of report.programs)
     parts.push(`${named(program)} ${PROGRAM_WORDS[program.outcome]}`);
-  const running = (report.leftRunning ?? []).map(named);
-  if (running.length > 0) parts.push(taskLeftoversShared({ programs: running.join(", ") }));
+  const shared = sharedLeftRunning(report);
+  if (shared)
+    parts.push(inLanguage(SOURCE_LANGUAGE, () => taskLeftoversShared({ programs: shared })));
   if (report.holders === "unreadable") parts.push("its folders could not be checked for programs");
   return parts;
 }

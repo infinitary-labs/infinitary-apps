@@ -32,6 +32,7 @@ The working copy's retirement and the temporary folder's removal (`TaskTempFiles
 4. Each other holder gets an end request, then a kill after five seconds; its birth is read before each signal, so a number the system gave a new program is never signalled.
    While the process table cannot be read, its birth is unconfirmed, so it gets no signal and counts as surviving (`endHolder`).
 5. One timeline line names each stop and program and how it went; its data carries the typed report (`leftoversReportSchema`, `src/shared/leftoverPrograms.ts`) under `leftoverPrograms`.
+   A shared virtual machine's programs are named on a line of their own (below).
    A stop that failed or did not finish, or a program that survived, makes the line news, and `leftoversKept` reads them back for later work.
    New reports also retain their computer (`leftoversComputerId`, null for this computer) and whether they left an unresolved outcome (`leftoversUnresolved`), so memory pressure can seek those reports without reading the closed history.
 
@@ -39,8 +40,9 @@ The working copy's retirement and the temporary folder's removal (`TaskTempFiles
 
 Docker Desktop, Colima and Lima run one virtual machine for every container on the computer, and it can hold a closing task's folder: on a Mac the machine's process keeps a file a container read from a mounted folder open after the container is gone, until the folder is unmounted, and Lima started from a shell in the folder keeps working there.
 A machine restarted while the task was open is younger than the task, so the task's start does not spare it.
-The close ends none of its programs, whether or not the task started the machine, and names them on the timeline line ("left running, as part of a shared virtual machine: ..."), in the report's `leftRunning` (`sharedRuntimes`, `src/core/placed/vmRuntimes.ts`).
-They are no unresolved leftover: the line is not news for them, nothing is kept in `leftovers.json`, and no notice offers to end them.
+The close ends none of its programs, whether or not the task started the machine, and names them on a timeline line of their own ("left running, as part of a shared virtual machine: ...") and in the report's `leftRunning` (`sharedRuntimes`, `src/core/placed/vmRuntimes.ts`).
+That line is saved as a fact, so each reader sees it in their own language (`docs/i18n.md`, "Saved facts"); it carries the report when the close has nothing else to say.
+They are no unresolved leftover: the line is not news, nothing is kept in `leftovers.json`, and no notice offers to end them.
 `findFolderHolders` answers them apart from the holders, so nothing else that ends holders, such as a reset (`docs/reset.md`), ends them either.
 
 A program belongs to a shared virtual machine when it or a program above it is one of these, told by its own program file, since `lsof` cuts a long name short and a program can rewrite the name `ps` lists:

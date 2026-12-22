@@ -64,7 +64,7 @@
     "many": "{count} éléments laissés par son équipier, {size}",
     "other": "{count} éléments laissés par son équipier, {size}"
   },
-  "taskLeftoversShared": "laissé en marche, car il fait partie d’une machine virtuelle partagée : {programs}",
+  "taskLeftoversShared": "toujours en marche, dans le cadre d’une machine virtuelle partagée : {programs}",
   "taskMoveCrashHeld": "L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc votre second choisit comment elle continue.",
   "taskMoveWithFirstmate": "Elle est entre les mains de votre second.",
   "taskNextMoveCrewStopped": "Son équipier l’a arrêtée il y a {ago} et l’a déplacée dans Réserve : {why}. Elle attend : {until}, et rien ne retourne en revue avant qu’elle démarre.",

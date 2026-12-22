@@ -7777,7 +7777,7 @@
 "taskKeptTemp" = "temporäre Dateien bis %2$@ getrennt behalten, %1$@";
 "taskKeptTempForever" = "temporäre Dateien getrennt behalten, bis du sie entfernst, %1$@";
 "taskLeftoversEvidence" = "der Belegordner, %1$@";
-"taskLeftoversShared" = "läuft weiter, als Teil einer gemeinsam genutzten virtuellen Maschine: %1$@";
+"taskLeftoversShared" = "weiter in Betrieb, als Teil einer gemeinsam genutzten virtuellen Maschine: %1$@";
 "taskMoveCrashHeld" = "Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.";
 "taskMoveWithFirstmate" = "Sie liegt bei deinem ersten Offizier.";
 "taskNextMoveCrewStopped" = "Ihr Crewmitglied hat sie vor %1$@ gestoppt und ins Backlog verschoben: %3$@. Sie wartet auf: %2$@, und nichts geht zurück ins Review, bis sie startet.";

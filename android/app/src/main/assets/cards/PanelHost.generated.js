@@ -246923,21 +246923,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تُركت قيد التشغيل لأنها جزء من جهاز افتراضي مشترك: ${programs}`;
       case "de":
-        return `läuft weiter, als Teil einer gemeinsam genutzten virtuellen Maschine: ${programs}`;
+        return `weiter in Betrieb, als Teil einer gemeinsam genutzten virtuellen Maschine: ${programs}`;
       case "es":
-        return `sigue en ejecución, como parte de una máquina virtual compartida: ${programs}`;
+        return `aún en ejecución, como parte de una máquina virtual compartida: ${programs}`;
       case "fr":
-        return `laissé en marche, car il fait partie d’une machine virtuelle partagée : ${programs}`;
+        return `toujours en marche, dans le cadre d’une machine virtuelle partagée : ${programs}`;
       case "ja":
         return `共有の仮想マシンの一部のため、動作したままにしました：${programs}`;
       case "ko":
         return `공유 가상 머신의 일부라서 계속 실행되게 두었어요: ${programs}`;
       case "pl":
-        return `nadal działa jako część współdzielonej maszyny wirtualnej: ${programs}`;
+        return `pozostawiono w działaniu jako część współdzielonej maszyny wirtualnej: ${programs}`;
       case "pt-BR":
-        return `continua rodando, como parte de uma máquina virtual compartilhada: ${programs}`;
+        return `ainda em execução, como parte de uma máquina virtual compartilhada: ${programs}`;
       case "ru":
-        return `продолжает работать как часть общей виртуальной машины: ${programs}`;
+        return `оставлено в работе как часть общей виртуальной машины: ${programs}`;
       case "vi":
         return `vẫn để chạy, vì thuộc một máy ảo dùng chung: ${programs}`;
       case "zh-Hans":

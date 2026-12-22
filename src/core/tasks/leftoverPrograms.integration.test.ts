@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { LEFTOVERS_DATA_KEY, leftoversLine, leftoversOf } from "@shared/leftoverPrograms";
+import { LEFTOVERS_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
 import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
@@ -334,9 +334,6 @@ describe("a closed task's leftover programs", () => {
           },
         ],
       });
-      expect(leftoversLine(report)).toBe(
-        `Leftovers at close: sleep (${left}) ended; left running, as part of a shared virtual machine: com.apple.Virtualization.VirtualMachine (${machine}).`,
-      );
       expect(await running(machine)).toBe(true);
       await vi.waitFor(async () => expect(await running(left)).toBe(false), WAIT);
     } finally {

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ANSWER_DONE_LABEL } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
-import { commandHook, quitDuringHook, relaunch } from "../../../tests/helpers/commandHook";
+import { commandHook } from "../../../tests/helpers/commandHook";
 import {
   completionBody,
   type FakeCrewmate,
@@ -478,52 +478,23 @@ describe("the deliverable axis (Task B)", () => {
     });
   }
 
-  it("says once at the next launch that the app quit while an answer's hook ran", async () => {
-    const app = await heldAnswer([
-      { id: "read", label: "Read", default: true },
-      { id: "later", label: "Later" },
-    ]);
-    const hung = quitDuringHook();
-    app.supervisor.settling.declared.closeAnsweredTask(
-      app.card,
-      { how: "chose", action: "read" },
-      "captain",
-    );
-    await vi.waitFor(() => expect(hung).toHaveBeenCalled());
-    expect((await relaunch(app)).notices).toEqual([expect.stringContaining("still open")]);
-    expect((await relaunch(app)).notices).toEqual([]);
-    expect(app.tasks.get(app.taskId)?.status).toBe("active");
-  });
-
-  it("marks both reader words before a hook answers", async () => {
-    const { supervisor, card, tasks, taskId, opWakes } = await heldAnswer([
-      { id: "read", label: "Read", default: true },
-      { id: "later", label: "Later" },
-    ]);
-    const get = tasks.get.bind(tasks);
-    vi.spyOn(tasks, "get").mockImplementation((id) => {
-      const task = get(id);
-      return id === taskId && task?.shape
-        ? { ...task, shape: { ...task.shape, unsafe_data_reader: true } }
-        : task;
-    });
-    supervisor.settling.declared.closeAnsweredTask(
-      card,
-      { how: "chose", action: "read" },
-      "captain",
-    );
-    const wake = opWakes.find((w) => w.wake.facts.kind === "card-choice");
-    expect(wake?.line).toContain(readerSavedLine(`card:${card.id}`, card.title));
-    expect(wake?.line).toContain(readerSavedLine(`card:${card.id}`, "Read"));
-  });
-
-  it.each(["host", "captain"] as const)(
+  it.each(["host", "captain", "reader"] as const)(
     "queues the %s choice before a hook answers",
-    async (by) => {
+    async (path) => {
+      const by = path === "reader" ? "captain" : path;
       const { supervisor, card, tasks, taskId, opWakes } = await heldAnswer([
         { id: "read", label: "Read", default: true },
         { id: "later", label: "Later" },
       ]);
+      if (path === "reader") {
+        const get = tasks.get.bind(tasks);
+        vi.spyOn(tasks, "get").mockImplementation((id) => {
+          const task = get(id);
+          return id === taskId && task?.shape
+            ? { ...task, shape: { ...task.shape, unsafe_data_reader: true } }
+            : task;
+        });
+      }
       if (by === "host")
         vi.spyOn(tasks, "decisionCardsOf").mockReturnValue({ value: "choose", source: "task" });
       const carried = {
@@ -549,6 +520,10 @@ describe("the deliverable axis (Task B)", () => {
         carried,
       );
       const wake = opWakes.find((w) => w.wake.facts.kind === "card-choice");
+      if (path === "reader") {
+        expect(wake?.line).toContain(readerSavedLine(`card:${card.id}`, card.title));
+        expect(wake?.line).toContain(readerSavedLine(`card:${card.id}`, "Read"));
+      }
       expect(wake).toMatchObject({
         ref: taskId,
         wake: { facts: { choice: { id: "read", carried } } },
@@ -566,29 +541,28 @@ describe("the deliverable axis (Task B)", () => {
       );
     },
   );
-  it("closes Done without a hook while another settle holds the task", async () => {
-    const { supervisor, tasks, taskId } = await answerCardUp(fakeCrewmate());
-    const lease = supervisor.settling.locks.claim(taskId, "merge-pr");
-    try {
-      supervisor.hostOps.runTaskOp(taskId, "answer-done");
-      await tick();
-      expect(tasks.get(taskId)?.status).toBe("done");
-    } finally {
-      lease.release();
-    }
-  });
-
-  it("asks the hook without replacing another settle's lease", async () => {
-    const { supervisor, taskId, opWakes } = await heldAnswer();
-    const lease = supervisor.settling.locks.claim(taskId, "merge-pr");
-    try {
-      supervisor.hostOps.runTaskOp(taskId, "answer-done");
-      await vi.waitFor(() => expect(opWakes.some((w) => w.line.includes("incomplete"))).toBe(true));
-      expect(supervisor.settling.locks.holder(taskId)).toBe("merge-pr");
-    } finally {
-      lease.release();
-    }
-  });
+  it.each(["with", "without"])(
+    "handles Done %s a hook while another settle holds the task",
+    async (mode) => {
+      const { supervisor, tasks, taskId, opWakes } =
+        mode === "with" ? await heldAnswer() : await answerCardUp(fakeCrewmate());
+      const lease = supervisor.settling.locks.claim(taskId, "merge-pr");
+      try {
+        supervisor.hostOps.runTaskOp(taskId, "answer-done");
+        if (mode === "without") {
+          await tick();
+          expect(tasks.get(taskId)?.status).toBe("done");
+        } else {
+          await vi.waitFor(() =>
+            expect(opWakes.some((w) => w.line.includes("incomplete"))).toBe(true),
+          );
+          expect(supervisor.settling.locks.holder(taskId)).toBe("merge-pr");
+        }
+      } finally {
+        lease.release();
+      }
+    },
+  );
 
   it("reaches the hook again after a held crewmate sign-off", async () => {
     const { supervisor, taskId, card, opWakes } = await heldAnswer();

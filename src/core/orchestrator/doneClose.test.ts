@@ -1320,18 +1320,10 @@ function hooked(command?: string) {
   return world;
 }
 
-it("keeps the task open when TaskCompleted exits 2", async () => {
-  const world = hooked("cat >/dev/null; echo 'missing evidence' >&2; exit 2");
-  expect(await world.done.close(TASK, { fromRecord: true })).toMatchObject({
-    ok: false,
-    text: `The hook "tracker" kept ${world.tasks.get(TASK)?.key} open: missing evidence. Once that is fixed, the task can be closed as done.`,
-  });
-  expect(world.tasks.get(TASK)?.status).toBe("active");
-});
-
 it.each([
   ["exit 1", "no reason given."],
   ["echo 'Is it done?' >&2; exit 1", "Is it done?"],
+  ["cat >/dev/null; echo 'missing evidence' >&2; exit 2", "missing evidence."],
   ["sleep 5", "it ran past its time limit (1 seconds)."],
   [undefined, "it could not start (guard was not found)."],
 ])("holds a close when the tracker fails with %s", async (command, words) => {
@@ -1354,22 +1346,27 @@ it("keeps a blocked reference, passes it to the next attempt and saves the new a
   expect(world.tasks.get(TASK)?.delivery?.externalRef).toBe("K-43");
 });
 
-it("checks proof before asking and checks for a new turn after the answer", async () => {
-  let calls = 0;
-  const world: SettleWorld = settleWorld({
-    closeHook: async () => {
-      calls++;
-      world.live.runtime = "streaming";
-      return undefined;
-    },
-  });
-  const input = { why: "finished" as const, evidence: EVIDENCE };
-  expect((await world.done.close(TASK, input)).ok).toBe(false);
-  expect(calls).toBe(0);
-  world.live.pull = merged(PR);
-  expect((await world.done.close(TASK, input)).ok).toBe(false);
-  expect(calls).toBe(1);
-});
+it.each(["new turn", "unmerged work"])(
+  "checks proof before asking and checks for %s after the answer",
+  async (change) => {
+    let calls = 0;
+    const world: SettleWorld = settleWorld({
+      closeHook: async () => {
+        calls++;
+        if (change === "new turn") world.live.runtime = "streaming";
+        else world.live.work = { dirty: true, unlandedCommits: 0 };
+        return undefined;
+      },
+    });
+    const input = { why: "finished" as const, evidence: EVIDENCE };
+    expect((await world.done.close(TASK, input)).ok).toBe(false);
+    expect(calls).toBe(0);
+    if (change === "new turn") world.live.pull = merged(PR);
+    else if (world.live.pull) world.live.pull = { ...world.live.pull, state: "closed" };
+    expect((await world.done.close(TASK, input)).ok).toBe(false);
+    expect(calls).toBe(1);
+  },
+);
 
 it("asks once for concurrent closes of first mate work", async () => {
   let calls = 0;
@@ -1391,43 +1388,38 @@ it("asks once for concurrent closes of first mate work", async () => {
   expect(calls).toBe(1);
 });
 
-it.each(["crew", "firstmate"])("sends no press as evidence for %s", async (who) => {
+it("sends no press as evidence for first mate work", async () => {
   const world = hooked("if grep -q 'Close as done' ; then exit 2; fi");
-  if (who === "firstmate")
-    seedTask(world.tasks, {
-      id: STEP,
-      title: "Measure",
-      status: "idle",
-      shape: { kind: "unclear", doer: "firstmate" },
-    });
-  expect((await world.done.close(who === "crew" ? TASK : STEP, { fromRecord: true })).ok).toBe(
-    true,
-  );
+  seedTask(world.tasks, {
+    id: STEP,
+    title: "Measure",
+    status: "idle",
+    shape: { kind: "unclear", doer: "firstmate" },
+  });
+  expect((await world.done.close(STEP, { fromRecord: true })).ok).toBe(true);
 });
 it.each(["#65", "d".repeat(40)])("sends only the checked change for %s", async (deliveredIn) => {
   const pull = deliveredIn === "#65";
-  const world = hooked(
-    `node -e 'const x=JSON.parse(require("fs").readFileSync(0)); if(x.pr_url || x.pr_number!==${pull ? 65 : "undefined"} || x.head_sha!=="${pull ? merged(65).headSha : deliveredIn}")process.exit(2)'`,
-  );
+  const url = "https://example.org/65";
+  const world = hooked(`node -e '
+    const x = JSON.parse(require("fs").readFileSync(0));
+    if (x.pr_url !== ${pull ? JSON.stringify(url) : "undefined"} ||
+        x.pr_number !== ${pull ? 65 : "undefined"} ||
+        x.head_sha !== "${pull ? merged(65).headSha : deliveredIn}") process.exit(2);
+  '`);
   seedDelivery(world.tasks, TASK, {
     prUrl: "https://example.org/64",
     prNumber: pull ? undefined : PR,
   });
-  world.live.pull = pull ? merged(65) : { ...merged(PR), merged: false };
+  world.live.pull = pull ? { ...merged(65), url } : { ...merged(PR), merged: false };
   world.live.onMain = true;
   const result = await world.done.close(TASK, { why: "merged", deliveredIn, evidence: EVIDENCE });
   expect(result.ok, result.text).toBe(true);
 });
-
-it("keeps a tracker reference split inside a character", async () => {
-  const world = hooked(
-    `node -e 'const b=Buffer.from(JSON.stringify({externalRef:"界"}));const i=b.indexOf("界")+1;process.stdout.write(b.subarray(0,i));setTimeout(()=>process.stdout.write(b.subarray(i)),80)'`,
-  );
-  await world.done.close(TASK, { fromRecord: true });
-  expect(world.tasks.get(TASK)?.delivery?.externalRef).toBe("界");
-});
 it("omits unverified change fields", async () => {
-  const world = hooked(`if grep -Eq '"(pr_url|pr_number|head_sha)"'; then exit 2; fi`);
+  const world = hooked(
+    `if grep -Eq '"(pr_url|pr_number|head_sha)"|Close as done'; then exit 2; fi`,
+  );
   seedDelivery(world.tasks, TASK, {
     prNumber: PR,
     prUrl: "https://example.org/71",
@@ -1435,13 +1427,13 @@ it("omits unverified change fields", async () => {
   });
   expect((await world.done.close(TASK, { fromRecord: true })).ok).toBe(true);
 });
-it("checks delivery again after a hook", async () => {
-  const world: SettleWorld = settleWorld({
-    closeHook: async () => {
-      world.live.pull = { ...merged(PR), state: "open", merged: false };
-      return undefined;
-    },
-  });
-  world.live.pull = merged(PR);
-  expect((await world.done.close(TASK, { why: "finished", evidence: EVIDENCE })).ok).toBe(false);
+
+it("does not settle queued work when its parts finish", async () => {
+  const { tasks, done } = settleWorld();
+  seedTask(tasks, { id: "parent", title: "Build", status: "queued", startPolicy: "when-ready" });
+  seedTask(tasks, { id: "child", title: "Design", status: "queued", parentId: "parent" });
+  tasks.close("child", { status: "done", reason: "finished", actor: "host" });
+  expect(
+    (await done.close("parent", { why: "finished", evidence: "Design complete" })).text,
+  ).toContain("has not started");
 });

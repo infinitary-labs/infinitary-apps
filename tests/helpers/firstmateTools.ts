@@ -37,10 +37,7 @@ export async function firstmateTools(): Promise<BoundTool[]> {
  * holding the cards an earlier run saved. Nothing is bound to the
  * workspace; a tool that reaches it fails.
  */
-export function toolsCrew(
-  saved: Card[] = [],
-  hooks?: ConstructorParameters<typeof CrewSupervisor>[0]["hooks"],
-): {
+export function toolsCrew(saved: Card[] = []): {
   paths: ReturnType<typeof appPathsFor>;
   db: AppDatabase;
   repos: RepoRegistry;
@@ -55,7 +52,6 @@ export function toolsCrew(
   const cardStore = new CardStore(db);
   for (const card of saved) cardStore.upsert(card);
   const supervisor = new CrewSupervisor({
-    hooks,
     sessions: { pi: fakeSessionFactory() },
     bind: async (accountId) => fakeBinding(accountId),
     workspace: {} as WorkspaceService,

@@ -7,15 +7,13 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SavedHooks } from "@shared/hooks";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { toolsCrew } from "../../../tests/helpers/firstmateTools";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolveClaudeSettings } from "../claude/claudeAccess";
 import { taskCloseHooksFor } from "../connection/taskCloseHooksCompatibility";
-import { seedTask } from "../tasks/seedTask";
-import { seedProject } from "../workspace/seedProject";
 import { HomeHooks, HooksRefused } from "./homeHooks";
 import { runHook } from "./hookRunner";
 import { afterCall, beforeCall, type CrewHooks } from "./hookStep";
@@ -401,22 +399,6 @@ it("keeps TaskCompleted on the home and hides it from older windows", async () =
   expect(hooks.closeRuns(null)).toHaveLength(1);
   expect(hooks.runsFor(null)).toEqual([]);
   expect(hooks.setFiles()).toEqual([]);
-  const { supervisor, tasks, db } = toolsCrew([], {
-    copies: () => hooks.copies(),
-    runsFor: () => [],
-    closeRuns: (id) => hooks.closeRuns(id),
-  });
-  seedProject(db, { id: "project", name: "Meter", path: work });
-  seedTask(tasks, {
-    id: "track",
-    status: "idle",
-    title: "Measure",
-    repoId: "project",
-    shape: { kind: "unclear", doer: "firstmate" },
-  });
-  expect((await supervisor.settling.done.close("track", { fromRecord: true })).text).toContain(
-    "incomplete",
-  );
   const view = await hooks.view();
   expect(view.rows[0]?.hook.event).toBe("TaskCompleted");
   expect(taskCloseHooksFor("inf:settings:hooks:get", view, [])).toMatchObject({ rows: [] });
@@ -434,20 +416,11 @@ it("keeps TaskCompleted on the home and hides it from older windows", async () =
   );
 });
 
-it.each([
-  ["malformed", "  {bad}"],
-  ["cut at the output cap", JSON.stringify({ reason: "x".repeat(65536) }).slice(0, 65536)],
-])("holds a close when the answer is %s", (_, stdout) => {
-  expect(closeAnswer({ ran: true, code: 0, stdout, stderr: "" }).answer).toEqual({
-    kind: "failed",
-    words: "its answer could not be read",
-  });
+it("holds unreadable JSON and lets plain output close the task", () => {
+  const answer = (stdout: string) => closeAnswer({ ran: true, code: 0, stdout, stderr: "" }).answer;
+  expect(answer("  {bad}")).toEqual({ kind: "failed", words: "its answer could not be read" });
+  expect(answer("done").kind).toBe("none");
 });
-
-it("lets plain output close the task", () => {
-  expect(closeAnswer({ ran: true, code: 0, stdout: "done", stderr: "" }).answer.kind).toBe("none");
-});
-
 it.each(["", " \t "])("lists %j as naming no command", async (command) => {
   const hooks = store({ TaskCompleted: [{ hooks: [{ type: "command", command }] }] });
   await hooks.change({ kind: "enabled", enabled: true });
@@ -469,6 +442,28 @@ it("reads a refusal after 64 KiB of leading blanks", async () => {
     `printf '%65536s%s' '' '{"decision":"block","reason":"wait"}'`,
   );
   expect(result.answer).toEqual({ kind: "deny", words: "wait" });
+});
+
+it("reads a tracker reference split inside a character", async () => {
+  // Split the bytes before the stream decodes them, even for one pipe read.
+  const push = Socket.prototype.push;
+  const chunks = vi.spyOn(Socket.prototype, "push").mockImplementation(function (
+    this: Socket,
+    chunk,
+    encoding,
+  ) {
+    if (Buffer.isBuffer(chunk) && chunk.includes("界")) {
+      const split = chunk.indexOf("界") + 1;
+      push.call(this, chunk.subarray(0, split));
+      return push.call(this, chunk.subarray(split));
+    }
+    return push.call(this, chunk, encoding);
+  });
+  try {
+    expect((await commandAnswer(`printf '%s' '{"externalRef":"界"}'`)).ref).toBe("界");
+  } finally {
+    chunks.mockRestore();
+  }
 });
 
 it.each([126, 127])("keeps the reference on exit %i", async (code) => {

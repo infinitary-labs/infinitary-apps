@@ -11,43 +11,6 @@ import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 
 fakeCrewTimersEachTest();
 describe("close hooks", () => {
-  it("does not settle queued work when its parts finish", async () => {
-    const { supervisor, tasks } = setup(fakeCrewmate());
-    const parent = supervisor.intake.plan({
-      title: "Build",
-      intent: intentOf("Build"),
-      startPolicy: "when-ready",
-    });
-    const child = supervisor.intake.plan({
-      title: "Design",
-      intent: intentOf("Design"),
-      parent: parent.id,
-    });
-    tasks.close(child.id, { status: "done", reason: "finished", actor: "host" });
-    expect(
-      (
-        await supervisor.settling.done.close(parent.id, {
-          why: "finished",
-          evidence: "Design complete",
-        })
-      ).text,
-    ).toContain("has not started");
-  });
-  it("does not send the parent close line as evidence", async () => {
-    const { supervisor, tasks } = setup(fakeCrewmate(), {
-      hooks: commandHook(() => "if grep -q 'everything under it is finished'; then exit 2; fi"),
-    });
-    const parent = supervisor.intake.plan({ title: "Build", intent: intentOf("Build") });
-    const child = supervisor.intake.plan({
-      title: "Design",
-      intent: intentOf("Design"),
-      parent: parent.id,
-    });
-    tasks.close(child.id, { status: "done", reason: "finished", actor: "host" });
-    supervisor.intake.completeContainers();
-    await vi.waitFor(() => expect(supervisor.settling.locks.holder(parent.id)).toBeFalsy());
-    expect(tasks.get(parent.id)?.status).toBe("done");
-  });
   it("asks once for finished parts, then lets the first mate retry a held parent", async () => {
     let command = "echo incomplete >&2; exit 2";
     const hooks = commandHook(() => command);
@@ -87,7 +50,7 @@ describe("close hooks", () => {
     ).toMatchObject([{ outcome: expect.stringContaining("incomplete") }]);
     expect(tasks.get(parent.id)?.status).toBe("open");
 
-    command = "exit 0";
+    command = "if grep -q 'everything under it is finished'; then exit 2; fi";
     const result = await supervisor.settling.done.close(parent.id, {
       why: "finished",
       evidence: "The meter is built and tested.",
@@ -132,18 +95,8 @@ describe("close hooks", () => {
     ]);
   });
   it("names the hook that kept a landed task open, to the first mate and its crewmate", async () => {
-    const hooks = commandHook(() => "echo 'no evidence' >&2; exit 2");
-    const crewmate = fakeCrewmate();
-    const { supervisor, tasks } = setup(crewmate, {
-      hooks,
-    });
-    const { taskId } = await supervisor.intake.commission({
-      title: "Build the meter",
-      intent: intentOf("Build the meter"),
-    });
-    await tick();
-    crewmate.finishPrompt();
-    await tick();
+    const app = await builtTask("echo 'no evidence' >&2; exit 2");
+    const { supervisor, tasks, taskId, crewmate } = app;
     const landed =
       'Merged "Build the meter" into main. The hook "tracker" kept SCR-1 open: no evidence. Once that is fixed, the task can be closed as done.';
     expect(await supervisor.settling.settle.settleTask(taskId, "land", undefined, "captain")).toBe(
@@ -154,6 +107,7 @@ describe("close hooks", () => {
     expect(crewmate.promptCalls.at(-1)).toContain(
       "The task stays open because a hook kept it open;",
     );
+    expect((await relaunch(app)).notices).toEqual([]);
   });
 
   async function builtTask(command: string) {
@@ -166,7 +120,7 @@ describe("close hooks", () => {
     await tick();
     crewmate.finishPrompt();
     await tick();
-    return { ...app, taskId };
+    return { ...app, taskId, crewmate };
   }
 
   it("says once that the app quit while a merge's hook ran, and again for a later ask", async () => {
@@ -177,6 +131,7 @@ describe("close hooks", () => {
     land(app.supervisor);
     await vi.waitFor(() => expect(hung).toHaveBeenCalledTimes(1));
     const first = await relaunch(app);
+    expect(first.notices[0]).toContain("still open");
     expect(first.notices).toEqual([expect.stringContaining("closing it as done asks again")]);
     expect((await relaunch(app)).notices).toEqual([]);
     expect(hung).toHaveBeenCalledTimes(1);
@@ -186,13 +141,6 @@ describe("close hooks", () => {
     land(first.supervisor);
     await vi.waitFor(() => expect(hung).toHaveBeenCalledTimes(2));
     expect((await relaunch(app)).notices).toHaveLength(1);
-    expect((await relaunch(app)).notices).toEqual([]);
-  });
-
-  it("has nothing to say at launch about a hook that answered", async () => {
-    const app = await builtTask("echo 'no evidence' >&2; exit 2");
-    await app.supervisor.settling.settle.settleTask(app.taskId, "land", undefined, "captain");
-    expect(app.tasks.get(app.taskId)?.status).toBe("active");
     expect((await relaunch(app)).notices).toEqual([]);
   });
 });

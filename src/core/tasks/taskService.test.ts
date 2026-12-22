@@ -182,25 +182,6 @@ describe("reading every task at start", () => {
 });
 
 describe("starting dropped work again", () => {
-  it("keeps a tracker reference on the new attempt", () => {
-    const { tasks } = setup();
-    const old = tasks.create({ id: "old", title: "Measure", prompt: "Measure", repoId: "r1" });
-    tasks.delivery.recordChangeEvidence(old.id, { externalRef: "K-42" });
-    tasks.close(old.id, { status: "dropped", reason: "discarded", actor: "captain" });
-    const fresh = tasks.starts.startAgain(old.id, {
-      id: "fresh",
-      shape: { kind: "unclear" },
-      actor: "captain",
-    });
-    expect(tasks.get(fresh.id)?.delivery?.externalRef).toBe("K-42");
-    expect(tasks.timeline(old.id)).toContainEqual(
-      expect.objectContaining({
-        kind: "note",
-        text: `Started again as ${fresh.key}.`,
-        data: expect.objectContaining({ startAgain: fresh.key }),
-      }),
-    );
-  });
   it("copies project/repository and priority while publishing the replacement and live waits atomically", () => {
     const { tasks } = setup();
     const old = tasks.create({
@@ -213,6 +194,7 @@ describe("starting dropped work again", () => {
       repoId: "r1",
       priority: 1,
     });
+    tasks.delivery.recordChangeEvidence(old.id, { externalRef: "K-42" });
     const waiter = tasks.create({
       id: "waiter",
       title: "Share",
@@ -235,6 +217,14 @@ describe("starting dropped work again", () => {
       actor: "captain",
       via: "task-card",
     });
+    expect(tasks.get(fresh.id)?.delivery?.externalRef).toBe("K-42");
+    expect(tasks.timeline(old.id)).toContainEqual(
+      expect.objectContaining({
+        kind: "note",
+        text: `Started again as ${fresh.key}.`,
+        data: expect.objectContaining({ startAgain: fresh.key }),
+      }),
+    );
     expect(fresh).toMatchObject({
       title: old.title,
       // The short title its author wrote stays with the title it names.

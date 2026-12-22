@@ -180,7 +180,6 @@ export class TaskStarts {
         this.tasks.delivery.recordChangeEvidence(fresh.id, {
           externalRef: old.delivery.externalRef,
         });
-        return this.writer.mustGet(fresh.id);
       }
       this.tasks.note(id, `Started again as ${fresh.key}.`, {
         actor: input.actor,
@@ -191,7 +190,7 @@ export class TaskStarts {
           ...(input.panel ? { panel: input.panel } : {}),
         },
       });
-      return fresh;
+      return this.writer.mustGet(fresh.id);
     })();
   }
 

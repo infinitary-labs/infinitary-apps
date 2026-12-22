@@ -193,6 +193,13 @@ describe("starting dropped work again", () => {
       actor: "captain",
     });
     expect(fresh.delivery?.externalRef).toBe("K-42");
+    expect(tasks.timeline(old.id)).toContainEqual(
+      expect.objectContaining({
+        kind: "note",
+        text: `Started again as ${fresh.key}.`,
+        data: expect.objectContaining({ startAgain: fresh.key }),
+      }),
+    );
   });
   it("copies project/repository and priority while publishing the replacement and live waits atomically", () => {
     const { tasks } = setup();

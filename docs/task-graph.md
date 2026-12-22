@@ -441,6 +441,7 @@ Discard and Drop task close through the one drop (`docs/task-record.md`, "One dr
 A **container completes with its children**.
 A parent that never started - on request, no crewmate, no working copy, no card of its own open - has nothing of its own to settle, so the ready sweep closes it.
 Once every child is closed, the ready sweep (`TaskIntake.completeContainers`, which runs after any close) closes it through `TaskService` as the host: `done/finished` when at least one child is done, else `dropped/cancelled`, with one feed line ("KEY done: everything under it is finished", or "stopped: nothing under it went ahead").
+Before a `done` close the person's `TaskCompleted` hooks are asked, and one that holds it leaves the parent open and wakes the first mate once, until another part closes; the first mate's close as done, with its evidence, asks again ([hooks](hooks.md), "Before a task closes").
 A parent that carries a crewmate, ever started, or still has an open child is never touched, and `closeRefusal` is unchanged.
 The sweep runs after every close and every minute, so it counts the parts of every parent that could close in one read (`TaskService.childCounts`) and reads a parent's parts whole only once every one of them closed, counting again after each close it makes (INF-5130).
 It also waits while the first mate's lane still holds news about one of its parts that no turn has finished on (`InboxStore.holdsUnhandled`, INF-3846): the approval of a plan closes the plan, and the first mate's answer to it may file the parts the plan named.

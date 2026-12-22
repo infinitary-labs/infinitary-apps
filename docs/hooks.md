@@ -163,14 +163,22 @@ One hook's hold is enough, and the words are a line on the task's timeline.
 - The first mate's close as done, for every reason and for its own tasks, and the captain's Close as done, once every other hold and proof has passed and before anything is written ([one close as done](task-record.md)); the captain's words do not pass a hook's hold.
 - The close after a merge or a land, whether the app made it or it was made outside.
   The merge itself is never asked, since it cannot be undone: the hook is asked after it, and a hold leaves the task open with its code merged.
+- The app's close of a parent as done once its parts finished ([a container completes with its children](task-graph.md)).
 
-Never asked: an answer card's choice, Done or its crewmate's sign-off, a required action, a decision or operation, a drop, discard, cancel or failed turn, a review, a program and its parts, a parent that closes with its parts, and the app's own folder repairs.
+Never asked:
+
+- An answer card's choice, Done or its crewmate's sign-off, a required action, a decision or operation, and the app's own folder repairs.
+- A drop, discard, cancel or failed turn, and a parent none of whose parts was done.
+  Replacing work that has not started, `update_task`'s drop with `replaced_by`, is a drop too, so its issue in the tracker stays open; `settle_task` done with `carried_on` is asked.
+- The app's own close of a program and of its parts' answers: they are the crew's way of doing one task's work, and the task that waits on the program is asked when it closes.
+- The app's own close of a review or repair assessment; the task it read is asked when it closes.
 
 ### After a hold
 
 A close as done answers with the hook's words, to the first mate or in the record's inline line.
 After a merge, the words reach the first mate once for each merged version, in its `settle_task` answer when it made the merge and as a `settled` wake otherwise.
 The app does not ask again by itself for that version; the first mate's or the captain's next close as done does, without merging again.
+A held parent stays open and wakes the first mate once, until another of its parts closes; its next close as done asks again.
 
 ### The tracker's reference
 

@@ -366,10 +366,14 @@ describe("ipc contract", () => {
       "inf:cards:view-close",
       "inf:cards:view-file",
       "inf:cards:view-piece",
-      // The window's unsent message lent to the card overlay, and words the overlay kept with
-      // no window to take them (docs/card-overlay.md, "The message box").
+      // The window's unsent message lent to the card overlay, words the overlay kept with
+      // no window to take them, and words the window gives back to be kept because it was
+      // typed in as they came (docs/card-overlay.md, "The message box").
+      "inf:composer:keep",
       "inf:composer:lent",
       "inf:composer:take-kept",
+      // A move from a controlling window: only that computer's program may confirm the transfer of Secrets.
+      "inf:devices:confirm-move",
       // Control it from here, once a home turned this computer's control back on: the window follows that grant, switching only itself (docs/view.md, "A computer that cannot control").
       "inf:devices:control-from-here",
       // The approved plan for several first mates on a desktop: the list this computer
@@ -582,6 +586,7 @@ describe("ipc contract", () => {
       "inf:call:card",
       "inf:call:end",
       "inf:call:moved",
+      "inf:call:output",
       "inf:call:shown",
       "inf:call:start",
       "inf:card-link-input:card",
@@ -769,6 +774,9 @@ describe("ipc contract", () => {
       "inf:plugins:off-panels",
       "inf:plugins:personal:list",
       "inf:plugins:personal:mounts",
+      // A panel the captain pressed in from any window may start sound on its later loads
+      // (docs/live-prototype-security.md, "Sound").
+      "inf:plugins:pressed",
       "inf:plugins:remove",
       "inf:plugins:retry",
       // The captain asked why the Batches panel on another device shows no Start or Pause:
@@ -885,6 +893,7 @@ describe("ipc contract", () => {
       "inf:task:pin",
       "inf:task:run",
       "inf:task:steer",
+      "inf:task:switch-effort",
       "inf:task:switch-model",
       "inf:task:switch-options",
       "inf:task:tags",

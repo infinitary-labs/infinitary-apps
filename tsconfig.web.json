@@ -67,6 +67,8 @@
     "tests/browser/**/*.ts",
     "tests/browser/**/*.tsx",
     "tests/helpers/browserProvided.ts",
+    // Browser measurements and the branch guard expand the same per-screen findings.
+    "scripts/languageDebt.ts",
     // The home's drafts for one window, shared by the browser layer and the window's unit test.
     "tests/helpers/cardDraftStandIn.ts",
     "tests/helpers/loadClock.ts",
@@ -87,6 +89,9 @@
     // The glance's page and the two files it reads, which its browser test draws in a frame.
     "src/main/notch/page.ts",
     "src/main/notch/placement.ts",
-    "src/main/notch/state.ts"
+    "src/main/notch/state.ts",
+    // The main process's draft relay, which the window's bounded check runs beside the window's own side
+    // (src/renderer/src/app/lendDraft.interleavings.bounded.test.ts).
+    "src/main/overlayDraft.ts"
   ]
 }

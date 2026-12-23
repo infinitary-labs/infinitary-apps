@@ -220,6 +220,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       interrupt: (taskId) => invoke("inf:task:interrupt", taskId),
       switchModel: (taskId, to) => invoke("inf:task:switch-model", taskId, to),
       switchOptions: (taskId) => invoke("inf:task:switch-options", taskId),
+      switchEffort: (taskId, to) => invoke("inf:task:switch-effort", taskId, to),
     },
     automation: {
       list: () => invoke("inf:automation:list"),
@@ -325,6 +326,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       onHandBack: (listener) => subscribe("inf:composer:hand-back", listener),
       onKept: (listener) => subscribe("inf:composer:kept", () => listener()),
       takeKept: () => invoke("inf:composer:take-kept"),
+      keep: (draft) => invoke("inf:composer:keep", draft),
     },
     devices: {
       shown: () => invoke("inf:devices:shown"),
@@ -1160,6 +1162,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         update: (extensionId) => invoke("inf:plugins:update", extensionId),
         allow: (extensionId) => invoke("inf:plugins:allow", extensionId),
         askFirstmate: (extensionId) => invoke("inf:plugins:ask-firstmate", extensionId),
+        pressed: (extensionId) => invoke("inf:plugins:pressed", extensionId),
         offPanels: () => invoke("inf:plugins:off-panels"),
         remove: (extensionId, source) =>
           source

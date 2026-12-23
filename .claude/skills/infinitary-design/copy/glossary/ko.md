@@ -20,7 +20,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | administrative template (Windows) | 관리 템플릿 | Windows's own Korean name in the Group Policy editor. |
 | agent plugins | 에이전트 플러그인 | Only the plugins turned on in the person's coding agent; a panel stays 패널. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 기반 에이전트 | "AI 에이전트" for AI agents in general. |
-| Allow for this task (secrets approval button) | 이 작업에 허용 | Lets the same program use the secret again within one task. |
+| Allow for this task (secrets approval button) | 이 작업에 허용 | Lets any program in one task use the secret until the task closes. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | 한도 리더 | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | 한도 정보 | "한도 정보 없음" when no allowance was read. |
 | Always allow (secrets approval button) | 항상 허용 | Sets the secrets its run names to Always allowed. |
@@ -54,6 +54,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | claim (recorded claim) | 주장 | "Recorded claim" is 기록된 주장 |
 | clipboard | 클립보드 | Where Copy value puts a secret's value. |
 | clone | 복제 | GitHub's Korean docs say 복제; never 복사 |
+| code host (where a project's repositories live, such as GitHub) | 코드 호스트 | Matches 프로젝트 호스트. |
 | collection | 모음 | |
 | collector (an organization's OpenTelemetry collector) | 컬렉터 | "OpenTelemetry Collector" stays as written when it names the product. |
 | command search | 명령 검색 | |
@@ -90,6 +91,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Dynamic routing | 동적 배분 | Sending work by level, then by allowance left |
 | early run (a held batch's checks run with its fix before the fix is approved) | 조기 실행 | |
 | End access (on a secret's row) | 접근 끝내기 | Ends what Allow for this task allowed. |
+| end-to-end encrypted (a phone's card notifications) | 종단간 암호화 | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | evidence | 근거 | "Differing evidence" is 엇갈리는 근거 |
 | exclusive full screen (a game's display mode) | 독점 전체 화면 | As games name it in their display settings. |
 | exempt (from a host's rule set) | 면제 | The rule set applies none of its rules to that sign-in. |

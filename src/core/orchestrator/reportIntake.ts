@@ -27,12 +27,13 @@ import { type PlanItem, planCounts, planOf, readPlanItems } from "@shared/taskPl
 import type { CrewStop } from "@shared/tasks";
 import { savedShortTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
+import type { WebReadAsk } from "@shared/writeAsk";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { appTool, keepAppToolMentions } from "../axi/appToolWords";
 import { crewmateCardPicturesDir } from "../paths";
 import {
   verifyKeptValidationEvidence,
-  verifyKeptValidationEvidenceSync,
+  verifyKeptValidationRunsSync,
 } from "../pi/validationEvidence";
 import { ORDINARY_NOTE_READ_ACK } from "../prompts/cardContract";
 import type { FollowupInput } from "../session/tools";
@@ -63,6 +64,10 @@ import { planOpen, savedPlanText } from "./savedPlan";
 import { carryTakenOverReview } from "./takeoverCarry";
 import { retireCheckQuestions } from "./validationQuestionRetire";
 
+/** Why a page a reader waited to open retired when its report declared its work finished. */
+// i18n-exempt: the why the crewmate's model hears
+const FINISHED_PAGE_WHY = "You reported your work finished, so the app never opened this page.";
+
 /** What the report intake reaches of the supervisor beyond its options. */
 export type ReportIntakeHost = {
   /** The card stack: a crewmate's open cards and the threads awaiting it. */
@@ -86,6 +91,8 @@ export type ReportIntakeHost = {
   broadcastCrewCounts(): void;
   /** Whether a relay made now wakes the first mate at once (`CrewTurns.relayWakesNow`). */
   relayWakesNow(task: TaskRuntime): boolean;
+  /** Retire an unsafe data reader's pages still waiting, never opened (`IntegrationAsks.retirePages`). */
+  retirePages(taskId: string, why: string): readonly WebReadAsk[];
   /** The captain's words a report passes on, read where he typed them (`CaptainOverrides.relayedCaptainWords`). */
   relayedCaptainWords(
     taskId: string,
@@ -193,13 +200,11 @@ export class ReportIntake {
 
   verifyValidationEvidence(taskId: string): void {
     const state = this.options.tasks.get(taskId)?.delivery?.liveValidation;
-    const runs = runWithCarried(state, state?.runs.at(-1));
-    if (runs.length)
-      verifyKeptValidationEvidenceSync(
-        runs.flatMap((run) => run.evidence),
-        crewmateCardPicturesDir(this.options.paths, taskId),
-        taskId,
-      );
+    verifyKeptValidationRunsSync(
+      runWithCarried(state, state?.runs.at(-1)),
+      crewmateCardPicturesDir(this.options.paths, taskId),
+      taskId,
+    );
   }
 
   private validationAllowances(record: TaskRecord, head: string) {
@@ -587,6 +592,14 @@ export class ReportIntake {
       this.options.tasks.get(task.id)?.key || task.id,
     );
     if (cut) receipt.push(cut);
+    if (declaration?.finished) {
+      const retired = this.host.retirePages(task.id, FINISHED_PAGE_WHY);
+      if (retired.length > 0)
+        // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
+        receipt.push(
+          `Your work is finished, so the app retired the ${retired.length === 1 ? "page" : `${retired.length} pages`} still waiting on the captain's card, never opened: ${retired.map((ask) => ask.url).join(", ")}.`,
+        );
+    }
     if (responseReceipts.length)
       receipt.push(
         ...responseReceipts.map(

@@ -1048,6 +1048,11 @@
     </plurals>
     <string name="cardConsentUsesLine">Usa %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Por quê, nas palavras dele: “%1$s”</string>
+    <plurals name="cardContributionUncredited">
+        <item quantity="one">%1$s commit não credita ninguém: o endereço do autor ou de quem fez o commit não pertence a nenhuma pessoa</item>
+        <item quantity="many">%1$s commits não creditam ninguém: o endereço do autor ou de quem fez o commit não pertence a nenhuma pessoa</item>
+        <item quantity="other">%1$s commits não creditam ninguém: o endereço do autor ou de quem fez o commit não pertence a nenhuma pessoa</item>
+    </plurals>
     <string name="cardCreditsKeepWaiting">Continuar esperando</string>
     <string name="cardCrewRefusedHeld">Nenhum trabalho novo da tripulação começa nesta conta, e o que já está nela espera, até você retomá-la. Pausar ou remover a conta continua nos Ajustes.</string>
     <string name="cardCrewRefusedKeep">Manter retida</string>
@@ -1946,6 +1951,17 @@
         <item quantity="many">%1$s linhas anteriores não são mostradas.</item>
         <item quantity="other">%1$s linhas anteriores não são mostradas.</item>
     </plurals>
+    <string name="crewmateEffortAskedCaptain">você pediu raciocínio %1$s quando o turno dele terminar</string>
+    <string name="crewmateEffortAskedFirstmate">seu imediato pediu raciocínio %1$s quando o turno dele terminar</string>
+    <string name="crewmateEffortChangedCaptain">você mudou o raciocínio dele de %1$s para %2$s</string>
+    <string name="crewmateEffortChangedFirstmate">seu imediato mudou o raciocínio dele de %1$s para %2$s</string>
+    <string name="crewmateEffortChangedToCaptain">você mudou o raciocínio dele para %1$s</string>
+    <string name="crewmateEffortChangedToFirstmate">seu imediato mudou o raciocínio dele para %1$s</string>
+    <string name="crewmateEffortKeptCaptain">você manteve o raciocínio %1$s; a mudança para %2$s terminou</string>
+    <string name="crewmateEffortKeptCurrentCaptain">você manteve o raciocínio atual dele; a mudança para %1$s terminou</string>
+    <string name="crewmateEffortKeptCurrentFirstmate">seu imediato manteve o raciocínio atual dele; a mudança para %1$s terminou</string>
+    <string name="crewmateEffortKeptFirstmate">seu imediato manteve o raciocínio %1$s; a mudança para %2$s terminou</string>
+    <string name="crewmateEffortReopenFailed">a mudança de raciocínio não conseguiu reabri-la: %1$s</string>
     <string name="crewmateEmpty">Ainda não há linhas da sessão para mostrar.</string>
     <string name="crewmateFailed">O turno dele falhou:</string>
     <string name="crewmateField">Mensagem ao tripulante</string>
@@ -2511,6 +2527,7 @@
     <string name="feedCaptainSaid">Capitão: %1$s</string>
     <string name="feedCaptainSet">Capitão · %1$s</string>
     <string name="feedCaptainSetInPanel">Capitão, no painel %1$s · %2$s</string>
+    <string name="feedCardView">%3$s%1$s · %2$s</string>
     <string name="feedCareQuick">Rápido</string>
     <string name="feedCareReviewed">Cuidadoso</string>
     <string name="feedCareStandard">Padrão</string>
@@ -3421,6 +3438,7 @@
     <string name="mergeHeldOther">Outra solicitação de pull virou a mudança atual desta tarefa depois que este cartão apareceu. Mesclar volta quando o cartão mostrá-la.</string>
     <string name="mergeHeldPushed">Uma versão mais recente recebeu push depois que este cartão apareceu. Mesclar volta quando o cartão mostrar a versão mais recente.</string>
     <string name="mergeHeldUnpushed">O branch desta tarefa tem commits mais recentes que não receberam push. Mesclar volta quando o tripulante fizer push deles e mostrar este cartão de novo.</string>
+    <string name="mergeLocalConflict">Não é possível mesclar: há um conflito com trabalho mais recente em %1$s (%2$s). O tripulante está atualizando a alteração.</string>
     <string name="mergeReadingAllLow">Uma diretriz mescla uma mudança só quando todos os riscos são baixos.</string>
     <string name="mergeReadingAskAnyHigh">Uma diretriz deixa a seu critério uma mudança com algum risco alto.</string>
     <string name="mergeReadingAskHigh">Uma diretriz deixa a seu critério uma mudança avaliada como alta em %1$s.</string>
@@ -3755,6 +3773,7 @@
     <string name="panelChangeAutomationPauseAll">Pausar todas as automações</string>
     <string name="panelChangeAutomationState">Pausar ou retomar uma automação</string>
     <string name="panelChangeCardSize">Tamanho dos cartões</string>
+    <string name="panelChangeCardView">Mostrar os cartões em espera em pilha ou lista</string>
     <string name="panelChangeCopyStop">Parar de manter uma cópia em outro computador</string>
     <string name="panelChangeCostLimit">Quando uma tarefa pergunta antes de gastar mais</string>
     <string name="panelChangeCrewGrouping">Como a animação agrupa a tripulação</string>
@@ -3923,7 +3942,7 @@
     <string name="phoneAddressCopyKeyInstead">Ou copie a chave deste celular para a sua conta lá e tente de novo.</string>
     <string name="phoneAddressKeyRefused">%1$s não aceitou a chave deste celular e não aceita senha. Adicione esta chave às chaves autorizadas da sua conta lá e tente de novo.</string>
     <string name="phoneAddressKeyRefusedPassword">%1$s ainda não aceitou a chave deste celular. Digite sua senha de lá uma vez e o Infinitary faz a chave ser aceita. Ele não guarda nada da senha.</string>
-    <string name="phoneAddressLooking">Procurando computadores nesta rede com a Sessão Remota ativada…</string>
+    <string name="phoneAddressLooking">Procurando computadores nesta rede que aceitam login por SSH…</string>
     <string name="phoneAddressLookingFailed">Não foi possível procurar computadores nesta rede. Você ainda pode digitar um endereço.</string>
     <string name="phoneAddressLookingNotAllowed">O iOS não deixou o Infinitary procurar computadores nesta rede. Permita Rede Local para o Infinitary em Ajustes. Você ainda pode digitar um endereço.</string>
     <string name="phoneAddressNoNetwork">Este celular não está em uma rede onde possa procurar. Você ainda pode digitar um endereço.</string>
@@ -3948,7 +3967,7 @@
     <string name="phoneAddressTrustLine">Este celular nunca fez login em %1$s. A impressão digital dele é:</string>
     <string name="phoneAddressTrustNamed">Confiar em %1$s</string>
     <string name="phoneAddressTrustWarning">Só continue na sua própria rede ou com o seu próprio computador. Este celular pergunta uma vez e para se a impressão digital mudar algum dia.</string>
-    <string name="phoneAddressTypingHelp">Digite sua conta e seu computador, como faria para fazer login nele. A Sessão Remota precisa estar ativada nos ajustes de Compartilhamento do seu Mac, ou o SSH no Linux.</string>
+    <string name="phoneAddressTypingHelp">Digite sua conta e seu computador, como faria para fazer login nele. Em um Mac, ative a Sessão Remota nos ajustes de Compartilhamento; no Linux, o servidor SSH.</string>
     <string name="phoneAppHideKeyboard">Ocultar teclado</string>
     <string name="phoneAppYourComputer">Seu computador</string>
     <string name="phoneApprovalChanged">A aprovação de Segredos salva neste celular mudou, então nada foi substituído.</string>
@@ -4020,6 +4039,7 @@
     <string name="phoneCardsAddPhotos">Adicionar fotos</string>
     <string name="phoneCardsAnswerRequiredFirst">Responda primeiro a cada pergunta obrigatória.</string>
     <string name="phoneCardsApprovalAsks">Cada Permitir aqui pede %1$s.</string>
+    <string name="phoneCardsApprovalComputer">Use um Mac ou PC com Windows configurado para aprovar o uso de segredos.</string>
     <string name="phoneCardsApprovalOnDevices">%1$s não consegue confirmar que é você, então permita esta vez em %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">%1$s não aceitou esta decisão. O uso continua aguardando.</string>
     <string name="phoneCardsApprovalTurnOn">Para permitir aqui, ative Aprova usos de segredos em Ajustes. Você também pode permitir em %1$s.</string>
@@ -4151,7 +4171,7 @@
     <string name="phoneHomeUpdateStillAvailable">A versão %1$s continua disponível.</string>
     <string name="phoneIdentityNotKept">Não foi possível ler nem guardar a identidade deste celular. Desbloqueie o celular e tente de novo.</string>
     <string name="phoneIdentityUnreadable">Não foi possível ler a identidade deste celular.</string>
-    <string name="phoneJoinAddressLine">Um computador com a Sessão Remota ativada, como kun@studio.</string>
+    <string name="phoneJoinAddressLine">Um Mac ou computador Linux em que você faz login por SSH.</string>
     <string name="phoneJoinAddressTitle">Conectar pelo endereço</string>
     <string name="phoneJoinAgain">Conectar de novo</string>
     <string name="phoneJoinCameraFailed">Não foi possível abrir a câmera. Cole o link.</string>
@@ -4186,7 +4206,7 @@
     <string name="phoneJoinUnavailable">Seu computador está fora de alcance. Verifique se o Infinitary está aberto e se os dois dispositivos estão na mesma rede.</string>
     <string name="phoneJoinUnconfirmed">Não foi possível confirmar a alteração. Verifique seu computador antes de enviá-la de novo.</string>
     <string name="phoneJoinUnfinished">Este celular não conseguiu terminar de se conectar. Tente de novo com um novo link em Dispositivos no seu computador.</string>
-    <string name="phoneJoinWelcomeLine">Seu imediato mora no seu Mac. Conecte-se a ele para ler aqui seus cartões e a Atividade.</string>
+    <string name="phoneJoinWelcomeLine">Seu imediato mora no seu computador. Conecte-se a ele para ler aqui seus cartões e a Atividade.</string>
     <string name="phoneJoinWelcomeTitle">Bem-vindo a bordo do Infinitary</string>
     <string name="phoneJoinWrongComputer">Este não é o computador indicado pelo seu link. Nada foi enviado.</string>
     <string name="phoneJoinYourComputer">seu computador</string>
@@ -4226,9 +4246,9 @@
     <string name="phoneNoticeNewCard">Novo cartão</string>
     <string name="phoneNoticeOpenHint">Abre o cartão</string>
     <string name="phoneNoticeReply">Resposta</string>
-    <string name="phonePairLinkSpent">Este link não funciona mais. Crie um novo em Dispositivos no seu Mac.</string>
-    <string name="phonePairRefused">Seu Mac não conseguiu adicionar este celular. Crie um novo link em Dispositivos e tente de novo.</string>
-    <string name="phonePairUpdateMac">Atualize o Infinitary no seu Mac antes de conectar este celular.</string>
+    <string name="phonePairLinkSpent">Este link não funciona mais. Crie um novo em Dispositivos no seu computador.</string>
+    <string name="phonePairRefused">Seu computador não conseguiu adicionar este celular. Crie um novo link em Dispositivos e tente de novo.</string>
+    <string name="phonePairUpdateComputer">Atualize o Infinitary no seu computador antes de conectar este celular.</string>
     <string name="phonePanelFileMismatch">O arquivo que chegou não corresponde ao que este painel guardou. Tente de novo.</string>
     <string name="phonePanelFileWaiting">Aguardando %1$s</string>
     <string name="phonePanelIntegrity">Um dos arquivos dele não correspondia ao que o computador disse que contém, então ele não foi executado.</string>
@@ -4239,11 +4259,11 @@
     <string name="phonePanelWebTooLarge">O painel é grande demais.</string>
     <string name="phonePromptCamera">O Infinitary lê o código que você abre em Dispositivos no seu computador para que este celular possa se conectar a ele, e tira as fotos que você adiciona a uma resposta.</string>
     <string name="phonePromptFaceId">O Infinitary pede o Face ID antes de cada uso dos seus segredos que você permitir neste dispositivo.</string>
-    <string name="phonePromptLocalNetwork">O Infinitary encontra seu computador e lê os cartões e a Atividade dele na sua rede, e lista aqui os computadores com a Sessão Remota ativada quando você se conecta por um endereço.</string>
+    <string name="phonePromptLocalNetwork">O Infinitary encontra seu computador e lê os cartões e a Atividade dele na sua rede, e lista aqui os computadores que aceitam login por SSH quando você se conecta por um endereço.</string>
     <string name="phonePromptMicrophone">Durante uma ligação com seu imediato, o Infinitary envia o que você diz ao seu computador e, dali, ao modelo de voz ao vivo que você escolheu.</string>
     <string name="phonePromptPhotosAdd">O Infinitary salva nas suas fotos uma imagem ou um vídeo do arquivo de um cartão quando você escolhe.</string>
-    <string name="phonePushAskLine">%1$s lacra cada cartão e resposta novos só para este %2$s. O retransmissor do Infinitary os repassa à Apple e não consegue lê-los.</string>
-    <string name="phonePushAskLineGoogle">%1$s lacra cada cartão e resposta novos só para este %2$s. O retransmissor do Infinitary os repassa à Google e não consegue lê-los.</string>
+    <string name="phonePushAskLine">%1$s envia a este %2$s uma notificação para cada cartão e resposta novos. Elas são criptografadas de ponta a ponta, então só este %2$s consegue lê-las. A Infinitary Labs e a Apple podem ver que uma notificação chegou, mas nunca o que ela diz.</string>
+    <string name="phonePushAskLineGoogle">%1$s envia a este celular uma notificação para cada cartão e resposta novos. Elas são criptografadas de ponta a ponta, então só este celular consegue lê-las. A Infinitary Labs e a Google podem ver que uma notificação chegou, mas nunca o que ela diz.</string>
     <string name="phonePushAskTitle">Receber uma notificação para cada cartão?</string>
     <string name="phonePushCardReady">Há um cartão pronto</string>
     <string name="phonePushChannel">Cartões</string>
@@ -4704,13 +4724,13 @@
         <item quantity="many">%1$s tarefas estão em andamento.</item>
         <item quantity="other">%1$s tarefas estão em andamento.</item>
     </plurals>
-    <string name="phoneSshJoinAddressInvalid">Digite o endereço como sua conta e seu computador, por exemplo kun@studio.</string>
+    <string name="phoneSshJoinAddressInvalid">Digite o endereço como sua conta e seu computador, por exemplo you@desktop.</string>
     <string name="phoneSshJoinComputerTooOld">O Infinitary em %1$s precisa de uma atualização antes que este celular possa se conectar a ele pelo endereço.</string>
     <string name="phoneSshJoinFailed">Não foi possível fazer login em %1$s. Tente de novo.</string>
     <string name="phoneSshJoinHostChanged">A impressão digital de %1$s mudou desde que este celular passou a confiar nele. Nada foi enviado. Se você não a mudou, outra pessoa pode estar respondendo nesse endereço.</string>
     <string name="phoneSshJoinKeyRefused">%1$s não aceitou a chave deste celular.</string>
     <string name="phoneSshJoinKeyRefusedNoPassword">%1$s não aceitou a chave deste celular e não aceita senha. Copie a chave deste celular para a sua conta lá e tente de novo.</string>
-    <string name="phoneSshJoinLoginOff">%1$s respondeu, mas não para login. Ative a Sessão Remota nos ajustes de Compartilhamento do seu Mac, ou o servidor SSH no Linux.</string>
+    <string name="phoneSshJoinLoginOff">%1$s respondeu, mas não para login. Em um Mac, ative a Sessão Remota nos ajustes de Compartilhamento; no Linux, o servidor SSH.</string>
     <string name="phoneSshJoinNoCurl">%1$s precisa do curl para que este celular se conecte a ele. Instale o curl lá e tente de novo.</string>
     <string name="phoneSshJoinNoLink">O Infinitary em %1$s não conseguiu criar um link. Abra Dispositivos lá para ver o motivo.</string>
     <string name="phoneSshJoinNotOpen">O Infinitary não está aberto em %1$s. Abra-o lá e tente de novo.</string>
@@ -5049,6 +5069,7 @@
         <item quantity="many">%1$s tarefas em %2$s agora são feitas localmente, sem solicitação de pull.</item>
         <item quantity="other">%1$s tarefas em %2$s agora são feitas localmente, sem solicitação de pull.</item>
     </plurals>
+    <string name="projectsForgeAccountUpdate">%1$s precisa ser atualizado antes de poder trabalhar em um projeto que usa uma de várias contas no host de código dele.</string>
     <string name="projectsHost">o host do projeto</string>
     <string name="projectsMoveAfterNew">Um projeto próprio (%1$s)</string>
     <string name="projectsMoveAfterRevive">Seu próprio projeto de novo (%1$s)</string>
@@ -5163,6 +5184,45 @@
     <string name="projectsTagTitle">Mostrado só em %1$s</string>
     <string name="projectsWorkingBranchMissing">%1$s não é um branch onde este projeto vive, então o trabalho não pode começar dele.</string>
     <string name="projectsWorkingBranchUpdate">%2$s precisa ser atualizado antes que o trabalho novo possa começar de %1$s.</string>
+    <string name="recordAbout">%2$s %1$s</string>
+    <string name="recordAboutAnswered">foi respondida.</string>
+    <string name="recordAboutBlocker">%1$s, que esta tarefa aguarda,</string>
+    <string name="recordAboutBuiltOn">%1$s, construída sobre esta tarefa,</string>
+    <string name="recordAboutCarriedOn">foi encerrada: %1$s continua o trabalho dela.</string>
+    <string name="recordAboutClosed">foi encerrada.</string>
+    <string name="recordAboutCouldNotMerge">não pôde ser mesclada.</string>
+    <string name="recordAboutDiscarded">foi descartada.</string>
+    <string name="recordAboutDropped">foi abandonada.</string>
+    <string name="recordAboutDroppedFor">foi abandonada: %1$s a substitui.</string>
+    <string name="recordAboutDroppedWhy">foi abandonada: %1$s.</string>
+    <string name="recordAboutFailed">falhou.</string>
+    <string name="recordAboutFiled">foi registrada.</string>
+    <string name="recordAboutFiledFrom">Registrada durante o trabalho em %1$s.</string>
+    <string name="recordAboutFinished">foi concluída.</string>
+    <string name="recordAboutFollowUp">%1$s, registrada por esta tarefa,</string>
+    <string name="recordAboutMerged">foi mesclada.</string>
+    <string name="recordAboutMergedBranch">mesclou o branch %1$s.</string>
+    <string name="recordAboutMergedPullRequest">mesclou a solicitação de pull %1$s.</string>
+    <string name="recordAboutNoLongerFiledFrom">Não está mais registrada como vinda de %1$s.</string>
+    <string name="recordAboutNoLongerRelated">%1$s não está mais relacionada a esta tarefa.</string>
+    <string name="recordAboutNoLongerReplaces">%1$s não substitui mais esta tarefa.</string>
+    <string name="recordAboutNoLongerWaits">%1$s não aguarda mais esta tarefa.</string>
+    <string name="recordAboutOpenedPull">abriu uma solicitação de pull.</string>
+    <string name="recordAboutOpenedPullRequest">abriu a solicitação de pull %1$s.</string>
+    <string name="recordAboutOrigin">%1$s, a partir da qual esta tarefa foi registrada,</string>
+    <string name="recordAboutParent">%1$s, da qual esta tarefa faz parte,</string>
+    <string name="recordAboutPart">%1$s, uma parte desta tarefa,</string>
+    <string name="recordAboutPushedBranch">fez push do branch %1$s.</string>
+    <string name="recordAboutRelated">%1$s está relacionada a esta tarefa.</string>
+    <string name="recordAboutRelatedTask">%1$s, relacionada a esta tarefa,</string>
+    <string name="recordAboutReleased">foi publicada.</string>
+    <string name="recordAboutReplaced">%1$s, que esta tarefa substituiu,</string>
+    <string name="recordAboutReplacement">%1$s, que substituiu esta tarefa,</string>
+    <string name="recordAboutReplaces">%1$s substitui esta tarefa.</string>
+    <string name="recordAboutStarted">começou.</string>
+    <string name="recordAboutVia">%1$s, que substituiu %2$s,</string>
+    <string name="recordAboutWaiter">%1$s, que aguarda esta tarefa,</string>
+    <string name="recordAboutWaits">%1$s aguarda esta tarefa.</string>
     <plurals name="recordAgeDays">
         <item quantity="one">há %1$s dia</item>
         <item quantity="many">há %1$s dias</item>
@@ -5183,6 +5243,7 @@
     <string name="recordAgeShortHours">%1$s h</string>
     <string name="recordAgeShortMinutes">%1$s min</string>
     <string name="recordAgeShortNow">agora</string>
+    <string name="recordCancelRequested">cancelamento solicitado</string>
     <string name="recordCardClosed">Fechado</string>
     <string name="recordCardDecision">Decisão</string>
     <string name="recordCardNote">Nota</string>
@@ -5191,7 +5252,54 @@
     <string name="recordCareCareful">Cuidadoso</string>
     <string name="recordCareDefault">Padrão</string>
     <string name="recordCareQuick">Rápido</string>
+    <string name="recordChecksFailed">As verificações falharam.</string>
+    <string name="recordChecksFailedOnBranch">As verificações do branch %1$s falharam.</string>
+    <string name="recordChecksFailedOnBranchRound">As verificações do branch %1$s falharam; rodada registrada: %2$s.</string>
+    <string name="recordChecksFailedOnPullRequest">As verificações da solicitação de pull %1$s falharam.</string>
+    <string name="recordChecksFailedOnPullRequestRound">As verificações da solicitação de pull %1$s falharam; rodada registrada: %2$s.</string>
+    <string name="recordChecksFailedRound">As verificações falharam; rodada registrada: %1$s.</string>
+    <string name="recordChecksMergedOutside">A solicitação de pull foi mesclada fora do app.</string>
+    <string name="recordChecksMergedOutsideNamed">A solicitação de pull %1$s foi mesclada fora do app.</string>
+    <string name="recordChecksPassed">As verificações passaram.</string>
+    <string name="recordChecksPassedOnBranch">As verificações do branch %1$s passaram.</string>
+    <string name="recordChecksPassedOnPullRequest">As verificações da solicitação de pull %1$s passaram.</string>
+    <string name="recordChecksRead">Verificações: %1$s.</string>
+    <string name="recordChecksReadOnBranch">Verificações do branch %1$s: %2$s.</string>
+    <string name="recordChecksReadOnPullRequest">Verificações da solicitação de pull %1$s: %2$s.</string>
+    <string name="recordChecksRunning">As verificações estão em execução.</string>
+    <string name="recordChecksRunningOnBranch">As verificações do branch %1$s estão em execução.</string>
+    <string name="recordChecksRunningOnPullRequest">As verificações da solicitação de pull %1$s estão em execução.</string>
+    <string name="recordClosedAllFinished">tudo o que está dentro dela terminou</string>
+    <string name="recordClosedAnswered">respondida</string>
     <string name="recordClosedBeforeStart">Você fechou esta tarefa antes de ela começar.</string>
+    <string name="recordClosedBuilderClosed">substituída - a tarefa de quem construiu a mudança foi encerrada</string>
+    <string name="recordClosedCancelled">cancelada</string>
+    <string name="recordClosedCardGone">o cartão dela não existe mais</string>
+    <string name="recordClosedChose">opção escolhida: “%1$s”</string>
+    <string name="recordClosedDiscarded">descartada</string>
+    <string name="recordClosedDroppedWhy">abandonada - %1$s</string>
+    <string name="recordClosedFailed">falhou: %1$s</string>
+    <string name="recordClosedFailedUnknown">falhou: erro desconhecido</string>
+    <string name="recordClosedFinished">concluída</string>
+    <string name="recordClosedFinishedWith">concluída: %1$s</string>
+    <string name="recordClosedLanded">mesclada no branch principal</string>
+    <string name="recordClosedLandedFastForward">mesclada no branch principal (fast-forward)</string>
+    <string name="recordClosedLandedMerge">mesclada no branch principal (mesclagem)</string>
+    <string name="recordClosedLandedPr">mesclada no branch principal (pr)</string>
+    <string name="recordClosedMerged">mesclada</string>
+    <string name="recordClosedNoLongerWanted">abandonada - Não é mais necessária</string>
+    <string name="recordClosedNoneWentAhead">nada dentro dela foi adiante</string>
+    <string name="recordClosedParentClosed">substituída - a tarefa “%1$s” foi encerrada</string>
+    <string name="recordClosedParentDropped">substituída - a tarefa “%2$s” (%1$s) foi abandonada</string>
+    <string name="recordClosedProgramDropped">substituída - o programa dela foi abandonado</string>
+    <string name="recordClosedProgramEnded">substituída - o programa dela terminou sem esperar por ela</string>
+    <string name="recordClosedProgramRead">respondida - o programa dela leu o resultado</string>
+    <string name="recordClosedReleased">publicada por um processo externo</string>
+    <string name="recordClosedScriptFinished">o script dela terminou</string>
+    <string name="recordClosedScriptStopped">o script dela parou: %1$s</string>
+    <string name="recordClosedSettled">resolvida</string>
+    <string name="recordClosedSuperseded">substituída</string>
+    <string name="recordClosedWithdrawn">retirada por estar obsoleta</string>
     <string name="recordComparedComputers">Computadores comparados no início</string>
     <string name="recordContinue">Continuar</string>
     <string name="recordCreated">Tarefa criada: “%1$s”</string>
@@ -5204,6 +5312,12 @@
     <string name="recordDropCancel">Cancelar</string>
     <string name="recordDropReviewStale">Esta tarefa mudou. Revise-a de novo antes de abandoná-la.</string>
     <string name="recordDropTask">Abandonar tarefa</string>
+    <string name="recordEffortKeep">Manter %1$s</string>
+    <string name="recordEffortKeepCurrent">Manter o raciocínio atual</string>
+    <string name="recordEffortNow">Mudar agora</string>
+    <string name="recordEffortRunning">Mudando o raciocínio para %1$s. Continua de onde o último turno parou.</string>
+    <string name="recordEffortWaiting">O raciocínio vai mudar para %2$s quando este turno terminar. Até lá, trabalha em %1$s.</string>
+    <string name="recordEffortWaitingUnknown">O raciocínio vai mudar para %1$s quando este turno terminar.</string>
     <string name="recordFactBranch">Branch</string>
     <string name="recordFactCare">Cuidado</string>
     <string name="recordFactComputerChoice">Escolha do computador</string>
@@ -5254,12 +5368,18 @@
     <string name="recordHelperAskFirstMate">Peça ao seu imediato para mudar isso nesta tarefa.</string>
     <string name="recordHelperClosed">Esta tarefa está fechada. Suas políticas ficam guardadas como histórico.</string>
     <string name="recordHelperLocalCare">A mesclagem local usa o cuidado Padrão; para solicitações de pull, o pedido continua sendo Cuidadoso.</string>
+    <string name="recordHitProblem">encontrou um problema: %1$s</string>
+    <string name="recordInterruptRequested">interrupção solicitada</string>
     <string name="recordKnowledgeUsedNote">Aquilo em que este trabalho declarou se apoiar, pela versão que usou. Abrir um não registra uso.</string>
     <string name="recordLabelKnowledgeUsed">Conhecimento usado</string>
     <string name="recordLabelLiveValidation">Validação ao vivo</string>
     <string name="recordLabelMore">Mais</string>
     <string name="recordLandsCare">cuidado: %1$s</string>
     <string name="recordLandsMerged">mesclada</string>
+    <string name="recordLinkedFollowUp">tarefa derivada registrada: “%2$s” (%1$s)</string>
+    <string name="recordLinkedRelated">relacionada a “%2$s” (%1$s)</string>
+    <string name="recordLinkedReplaces">substitui “%2$s” (%1$s)</string>
+    <string name="recordLinkedWaitsFor">aguarda “%2$s” (%1$s)</string>
     <string name="recordMergedPullRequest">Solicitação de pull %1$s mesclada.</string>
     <string name="recordMergingAsksFirst">Pergunta antes</string>
     <string name="recordMergingOnItsOwn">Mescla por conta própria</string>
@@ -5395,6 +5515,16 @@
     <string name="recordStartedCrewmateOn">Um tripulante começou com %1$s.</string>
     <string name="recordStartedOn">%2$s começou com %1$s.</string>
     <string name="recordStarting">Iniciando</string>
+    <string name="recordStatusCardWaitLifted">O cartão dela não aguarda mais %1$s</string>
+    <string name="recordStatusDirectionSaving">a diretriz escolhida aguarda ser salva e verificada</string>
+    <string name="recordStatusHeld">Retida até a espera acabar: %1$s</string>
+    <string name="recordStatusHoldLifted">Retenção encerrada</string>
+    <string name="recordStatusOpenAgainFiled">aberta de novo: uma parte foi registrada dentro dela (%1$s)</string>
+    <string name="recordStatusOpenAgainOpen">aberta de novo: uma parte dentro dela ainda está aberta</string>
+    <string name="recordStatusProgramStarted">programa iniciado</string>
+    <string name="recordStatusStartWaitLifted">O início dela não aguarda mais %1$s</string>
+    <string name="recordStatusStartedOnRequest">iniciada a pedido</string>
+    <string name="recordStatusStarting">iniciando</string>
     <string name="recordSwitchKeep">Manter %1$s</string>
     <string name="recordSwitchNow">Trocar agora</string>
     <string name="recordSwitchRunning">Trocando para %1$s agora. Continua de onde o último turno parou.</string>
@@ -5406,6 +5536,10 @@
     <string name="recordToldCrewmateSomething">Você disse algo ao tripulante.</string>
     <string name="recordTryAgain">Tentar de novo</string>
     <string name="recordUndated">Sem data · %1$s</string>
+    <string name="recordUnlinkedBlockedBy">não está mais bloqueada por “%1$s”</string>
+    <string name="recordUnlinkedDiscoveredFrom">“%1$s” não é mais uma tarefa derivada</string>
+    <string name="recordUnlinkedRelated">não está mais relacionada a “%1$s”</string>
+    <string name="recordUnlinkedReplacing">não substitui mais “%1$s”</string>
     <string name="recordUnreadable">Não foi possível ler este registro.</string>
     <string name="recordUseConcept">Conceito</string>
     <string name="recordUseCurrentRevision">usou a versão %1$s, a atual</string>
@@ -5607,10 +5741,10 @@
     <string name="secretsApprovalSecret">Segredo</string>
     <string name="secretsApprovalSecrets">Segredos</string>
     <string name="secretsApprovalSends">Envia para</string>
-    <string name="secretsApprovalTaskMany">%1$s com estes segredos, rodando qualquer script</string>
-    <string name="secretsApprovalTaskManyOn">%2$s em %1$s com estes segredos, rodando qualquer script</string>
-    <string name="secretsApprovalTaskOne">%1$s com este segredo, rodando qualquer script</string>
-    <string name="secretsApprovalTaskOneOn">%2$s em %1$s com este segredo, rodando qualquer script</string>
+    <string name="secretsApprovalTaskMany">Qualquer programa desta tarefa com estes segredos, até a tarefa ser encerrada</string>
+    <string name="secretsApprovalTaskManyOn">Qualquer programa desta tarefa em %1$s com estes segredos, até a tarefa ser encerrada</string>
+    <string name="secretsApprovalTaskOne">Qualquer programa desta tarefa com este segredo, até a tarefa ser encerrada</string>
+    <string name="secretsApprovalTaskOneOn">Qualquer programa desta tarefa em %1$s com este segredo, até a tarefa ser encerrada</string>
     <string name="secretsApprovalTitleApp">Dar %1$s ao Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Dar %2$s a %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Dar %1$s a %2$s?</string>
@@ -5691,12 +5825,14 @@
     <string name="secretsKeyOpenTitle">Escolha a chave de recuperação separada dele</string>
     <string name="secretsKeySaveMessage">Guarde esta chave separada do arquivo. Quem tiver os dois pode ler os segredos salvos. Não há como redefinir a chave.</string>
     <string name="secretsKeySaveTitle">Salvar a chave de recuperação separada</string>
+    <string name="secretsMacConfirmAlways">permitir %1$s usos em %2$s e sempre permitir os respectivos segredos para qualquer programa</string>
     <string name="secretsMacConfirmBring">entregar chaves guardadas a um programa uma vez para trazer segredos em %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">permitir uma vez %1$s uso de Segredos em %2$s</item>
         <item quantity="many">permitir uma vez %1$s usos de Segredos em %2$s</item>
         <item quantity="other">permitir uma vez %1$s usos de Segredos em %2$s</item>
     </plurals>
+    <string name="secretsMacConfirmShort">permitir esta leitura em %1$s por %2$s minutos ou %3$s usos, o que ocorrer primeiro</string>
     <plurals name="secretsMacConfirmTask">
         <item quantity="one">permitir %1$s uso de Segredos na tarefa dele em %2$s</item>
         <item quantity="many">permitir %1$s usos de Segredos nas tarefas deles em %2$s</item>
@@ -5738,7 +5874,7 @@
         <item quantity="other">Permitir que os %1$s programas mostrados no Infinitary usem seus segredos pelo resto das tarefas.</item>
     </plurals>
     <string name="secretsRowsDeny">Recusa todas as linhas; cada tripulante fica sabendo</string>
-    <string name="secretsRowsEachTask">O programa de cada linha marcada com seus segredos, rodando qualquer script, na tarefa dessa linha</string>
+    <string name="secretsRowsEachTask">Qualquer programa da tarefa de cada linha marcada com os segredos dessa linha, até a tarefa ser encerrada</string>
     <string name="secretsRowsJoined">Entrou enquanto este cartão esperava</string>
     <string name="secretsRowsLead">Esperando neste computador, do mais antigo ao mais novo. Cada linha vem marcada; desmarque Permitir nas que você não quer executar.</string>
     <string name="secretsRowsNoneTicked">Nenhuma linha está marcada, então nada foi permitido. Marque uma linha ou escolha Agora não.</string>
@@ -5754,9 +5890,11 @@
     <string name="secretsWindowAdded">%1$s adicionou %2$s a Segredos.</string>
     <string name="secretsWindowApprover">%1$s confirmou que %2$s aprova usos de Segredos.</string>
     <string name="secretsWindowCancelled">%1$s cancelou o pedido pendente de %2$s.</string>
+    <string name="secretsWindowDecision">Confirmado em %1$s: %2$s</string>
     <string name="secretsWindowEnded">%1$s encerrou o acesso a %2$s.</string>
     <string name="secretsWindowForgot">%1$s esqueceu %2$s em Segredos.</string>
     <string name="secretsWindowHistory">%1$s excluiu o histórico de uso de Segredos.</string>
+    <string name="secretsWindowNamedDecision">Confirmado em %1$s: %3$s — %2$s</string>
     <string name="secretsWindowReplaced">%1$s substituiu %2$s em Segredos.</string>
     <string name="sentFilePasted">Texto colado</string>
     <string name="sentPictureGone">A cópia salva não existe mais</string>
@@ -5772,6 +5910,9 @@
         <item quantity="many">%1$s · %2$s precisam de login</item>
         <item quantity="other">%1$s · %2$s precisam de login</item>
     </plurals>
+    <string name="settingsAddProjectAccount">Conta</string>
+    <string name="settingsAddProjectAccountAutomatic">A que consegue abri-lo</string>
+    <string name="settingsAddProjectAccountCheckFailed">O Infinitary não conseguiu verificar qual das suas contas do %1$s pode abrir este projeto. Tente de novo em instantes.</string>
     <string name="settingsAddProjectAdd">Adicionar</string>
     <string name="settingsAddProjectAddFolder">Adicionar pasta</string>
     <string name="settingsAddProjectAdded">%1$s adicionado.</string>
@@ -5780,6 +5921,7 @@
     <string name="settingsAddProjectAddedMark">adicionado</string>
     <string name="settingsAddProjectAdding">Adicionando...</string>
     <string name="settingsAddProjectAlreadyAdded">%1$s já foi adicionado. A linha dele está aberta.</string>
+    <string name="settingsAddProjectChooseAccount">Mais de uma das suas contas pode abrir este projeto: %1$s. Escolha uma em Conta e adicione-o de novo.</string>
     <string name="settingsAddProjectClose">Fechar</string>
     <string name="settingsAddProjectFind">Buscar um repositório</string>
     <string name="settingsAddProjectFirstmate">Migrar uma configuração do kunchenguid/firstmate</string>
@@ -5793,6 +5935,7 @@
     <string name="settingsAddProjectName">Nome</string>
     <string name="settingsAddProjectNew">Novo projeto</string>
     <string name="settingsAddProjectNewProject">Um projeto vazio em %1$s. As alterações dele são mescladas no %2$s; você pode mudar isso na linha dele.</string>
+    <string name="settingsAddProjectNoAccountOpens">Nenhuma das suas contas do %1$s pode abrir este projeto. Faça login em uma que possa e tente de novo.</string>
     <string name="settingsAddProjectNotAllListed">Nem todos os seus repositórios do %1$s foram verificados, então alguns podem faltar aqui. Para adicionar um, cole o link dele abaixo.</string>
     <string name="settingsAddProjectOrPasteLink">Ou cole um link do %1$s</string>
     <string name="settingsAddProjectOtherHost">Para outro host, pergunte ao seu imediato.</string>
@@ -5819,6 +5962,8 @@
     <string name="settingsAppearanceCardSizeDescription">Escolha como os cartões abrem. Você ainda pode redimensionar cada cartão.</string>
     <string name="settingsAppearanceCardUsual">Normal</string>
     <string name="settingsAppearanceCardWide">Largo</string>
+    <string name="settingsAppearanceCardsList">Cartões em lista</string>
+    <string name="settingsAppearanceCardsStack">Cartões em pilha</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Animação da tripulação agrupada por computador</string>
     <string name="settingsAppearanceCrewGroupedByProject">Animação da tripulação agrupada por projeto</string>
     <string name="settingsAppearanceCrewGrouping">Agrupar a animação da tripulação</string>
@@ -6279,6 +6424,7 @@
     <string name="settingsDevicesAbilityFixedSameComputer">É um segundo Infinitary no computador do imediato, que já aceita o trabalho.</string>
     <string name="settingsDevicesAbilityFixedSettling">Espere até ele terminar de atualizar ou ser alcançado de novo.</string>
     <string name="settingsDevicesAbilityKeepOn">Manter ativado</string>
+    <string name="settingsDevicesAbilityMoveTo">Ative para mudar seu imediato para %1$s. Só um computador o executa.</string>
     <string name="settingsDevicesAbilityRun">Pode executar seu imediato</string>
     <string name="settingsDevicesAbilityRunHereLine">Ele guarda o registro do seu imediato.</string>
     <string name="settingsDevicesAbilityRunLine">Ele mantém uma cópia ao vivo do seu imediato, então pode assumir se o computador que o executa estiver fora de alcance.</string>
@@ -6287,6 +6433,7 @@
     <string name="settingsDevicesAbilityRunsHereLine">Seu imediato roda aqui. Só um computador o executa.</string>
     <string name="settingsDevicesAbilityRunsLine">Ative para mudar seu imediato para cá. Só um computador o executa.</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s executa seu imediato</string>
+    <string name="settingsDevicesAbilityRunsOn">Seu imediato roda em %1$s. Só um computador o executa.</string>
     <string name="settingsDevicesAbilityTurnOff">Desativar</string>
     <string name="settingsDevicesAbilityUnreadable">Não é possível ler agora o que cada computador pode fazer, então nada mudou.</string>
     <string name="settingsDevicesAbilityWork">Pode aceitar trabalho</string>
@@ -6429,6 +6576,7 @@
     <string name="settingsDevicesMoveCancel">Cancelar a mudança</string>
     <string name="settingsDevicesMoveChecking">Verificando %1$s…</string>
     <string name="settingsDevicesMoveCouldNot">Não foi possível verificar %1$s. Tente de novo em instantes.</string>
+    <string name="settingsDevicesMoveFrom">Seu imediato roda em %1$s. Para qual computador mudá-lo primeiro?</string>
     <string name="settingsDevicesMoveHereNamed">Mudar seu imediato para %1$s</string>
     <string name="settingsDevicesMoveKeepWaiting">Continuar esperando</string>
     <string name="settingsDevicesMoveLeavesBoth">Este computador mantém Pode controlar e Pode executar seu imediato ativados e continua aceitando trabalho.</string>
@@ -6444,16 +6592,23 @@
     <string name="settingsDevicesMoveSay">Seu imediato continua trabalhando enquanto o registro passa, pausa para a última cópia e então roda em %1$s, e seus outros dispositivos acompanham sozinhos.</string>
     <string name="settingsDevicesMoveSecretsGoApprovers">Seus Segredos vão junto, selados com o próprio cadeado de %1$s, assim que você confirmar neste computador em Mudar agora. Seus dispositivos que aprovam também vão junto. Escolhas salvas começam vazias lá.</string>
     <string name="settingsDevicesMoveSecretsGoApproversHere">Seus Segredos vão junto, selados com o próprio cadeado de %1$s, assim que você confirmar neste computador em Mudar agora. Seus dispositivos que aprovam vão junto, e este computador passa a ser um deles. Escolhas salvas começam vazias lá.</string>
+    <string name="settingsDevicesMoveSecretsGoApproversHereView">Seus Segredos vão junto, selados com o próprio cadeado de %1$s, assim que você confirmar aqui em Mudar agora. Seus dispositivos que aprovam vão junto, e este computador passa a ser um deles. Escolhas salvas começam vazias lá.</string>
+    <string name="settingsDevicesMoveSecretsGoApproversView">Seus Segredos vão junto, selados com o próprio cadeado de %1$s, assim que você confirmar aqui em Mudar agora. Seus dispositivos que aprovam também vão junto. Escolhas salvas começam vazias lá.</string>
     <string name="settingsDevicesMoveSecretsGoOwn">Seus Segredos vão junto, selados com o próprio cadeado de %1$s, assim que você confirmar neste computador em Mudar agora. %1$s tem Segredos próprios, então seu imediato lá pergunta quais usar.</string>
+    <string name="settingsDevicesMoveSecretsGoOwnView">Seus Segredos vão junto, selados com o próprio cadeado de %1$s, assim que você confirmar aqui em Mudar agora. %1$s tem Segredos próprios, então seu imediato lá pergunta quais usar.</string>
+    <string name="settingsDevicesMoveSecretsNoApprover">Esta janela não pode aprovar a transferência. Seus Segredos ficam neste computador. Adicione-os de novo em %1$s após a mudança.</string>
+    <string name="settingsDevicesMoveSecretsNotSigned">A transferência de Segredos não foi confirmada. Seu imediato fica neste computador. Pressione Mudar agora para tentar de novo.</string>
     <string name="settingsDevicesMoveSecretsRefused">Você não confirmou neste computador, então seu imediato fica aqui. Pressione Mudar agora para tentar de novo.</string>
     <string name="settingsDevicesMoveSecretsStayClosed">Seus Segredos ficam neste computador porque não estão abertos aqui. Abra Segredos neste computador antes de tocar em Mudar agora, e eles vão junto.</string>
     <string name="settingsDevicesMoveSecretsStayNoConfirm">Seus Segredos ficam neste computador porque ele não tem como confirmar que é você. Adicione-os de novo em %1$s depois da mudança.</string>
     <string name="settingsDevicesMoveSecretsStayNoLock">Seus Segredos ficam neste computador: %1$s não tem um chaveiro para guardá-los. Adicione-os de novo em %1$s depois da mudança.</string>
     <string name="settingsDevicesMoveSecretsStayOlder">Seus Segredos ficam neste computador: %1$s roda um Infinitary mais antigo que não consegue recebê-los. Atualize-o lá antes da mudança, ou adicione-os de novo em %1$s depois.</string>
+    <string name="settingsDevicesMoveStartAgainOn">Iniciar meu imediato de novo em %1$s</string>
     <string name="settingsDevicesMoveStartAtLogin">Iniciar o imediato ao fazer login em %1$s</string>
     <string name="settingsDevicesMoveStartHere">Iniciar meu imediato aqui de novo</string>
     <string name="settingsDevicesMoveStartHereConfirm">Iniciar aqui</string>
     <string name="settingsDevicesMoveStartHereSure">Se %1$s voltar, ele também pode executar seu imediato. Seus dispositivos ficam com este computador e recusam %1$s.</string>
+    <string name="settingsDevicesMoveStartOn">Iniciar em %1$s</string>
     <string name="settingsDevicesMoveStartedSecretsStay">Mudando seu imediato para %1$s. Não foi possível selar seus Segredos para %1$s, então eles ficam neste computador.</string>
     <string name="settingsDevicesMoveSwitchesOn">Assim que seu imediato rodar lá, %1$s pode controlá-lo e executá-lo.</string>
     <string name="settingsDevicesMoveTo">Mudar para %1$s</string>
@@ -6701,6 +6856,8 @@
     <string name="settingsFontReading">Fonte de leitura</string>
     <string name="settingsFontReadingDescription">O que a tripulação escreve nos cartões.</string>
     <string name="settingsFontSameAsApp">A mesma do app</string>
+    <string name="settingsForgeAccountSignInAgain">O Infinitary não conseguiu ler o login do %1$s que seus projetos usam, então não sabe qual conta eles usam. Entre nessa conta de novo e tente outra vez.</string>
+    <string name="settingsForgeAccountUnconfirmed">O Infinitary não conseguiu confirmar qual conta do %1$s seus projetos usam agora, então nada mudou. Tente de novo em instantes.</string>
     <string name="settingsForgeBrowserGitlabAdd">Adicionar nova aplicação</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID do aplicativo</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidencial</string>
@@ -6730,6 +6887,7 @@
     <string name="settingsForgeCommitsAs">Commits como</string>
     <string name="settingsForgeConnecting">Conectando...</string>
     <string name="settingsForgeDeviceRole">clona e faz push</string>
+    <string name="settingsForgeGithubCliTooOld">O GitHub CLI é anterior à %1$s, a primeira versão que consegue entrar com uma de várias contas. Atualize o GitHub CLI e tente de novo.</string>
     <string name="settingsForgeKeyDataCenterScopes">Dê ao token as permissões Project read e Repository write.</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s não respondeu como o Bitbucket Data Center 8.19 ou mais recente. Confira o endereço.</string>
     <string name="settingsForgeMakeKey">Criar uma chave no %1$s</string>
@@ -6978,6 +7136,8 @@
     <string name="settingsImageGenerationHeading">Geração de imagens</string>
     <string name="settingsImageGenerationIntro">Os tripulantes criam imagens com estas fontes quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração.</string>
     <string name="settingsImageGenerationSaveFailed">Não foi possível salvar a lista de geração de imagens. Tente de novo.</string>
+    <string name="settingsIntegrationsAccountProjects">Projetos que usam %1$s: %2$s. Mova-os para outra conta ou deixe as tarefas deles aguardando até que %1$s faça login de novo.</string>
+    <string name="settingsIntegrationsAccountRemoval">Remover %1$s</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="one">%1$s ação</item>
         <item quantity="many">%1$s ações</item>
@@ -7032,7 +7192,10 @@
     </plurals>
     <string name="settingsIntegrationsHomeLineNone">O computador do imediato.</string>
     <string name="settingsIntegrationsIntro">O que seu imediato e sua tripulação alcançam fora dos seus projetos, e como cada computador chega aonde seus projetos ficam.</string>
+    <string name="settingsIntegrationsKeepAccount">Manter conta</string>
+    <string name="settingsIntegrationsLeaveProjectsWaiting">Deixá-los aguardando e remover</string>
     <string name="settingsIntegrationsMcpAdd">Servidor MCP</string>
+    <string name="settingsIntegrationsMoveProjects">Movê-los para %1$s e remover</string>
     <string name="settingsIntegrationsPauseDetail">Ninguém acessa até você retomar</string>
     <string name="settingsIntegrationsPaused">pausada</string>
     <string name="settingsIntegrationsPlace">Sempre permitida aqui</string>
@@ -7063,6 +7226,7 @@
     <string name="settingsIntegrationsTitle">Integrações</string>
     <string name="settingsIntegrationsUnreachable">não foi possível contatar</string>
     <string name="settingsIntegrationsUseOnUnread">Não foi possível ler. Escolha de novo</string>
+    <string name="settingsKeepHomeBoth">Tanto %1$s quanto %2$s dizem que executam seu imediato com o mesmo número.</string>
     <string name="settingsKeepHomeFailed">Seu imediato não conseguiu manter um. Tente de novo.</string>
     <string name="settingsKeepHomeHere">Manter este</string>
     <string name="settingsKeepHomeLabel">Dois imediatos</string>
@@ -7706,6 +7870,9 @@
     <string name="settingsProjectsFolderPickerFailed">Não foi possível abrir o seletor de pastas. Tente de novo.</string>
     <string name="settingsProjectsFolderSave">Salvar</string>
     <string name="settingsProjectsFolderUseDefault">Usar a padrão</string>
+    <string name="settingsProjectsForgeAccount">Conta</string>
+    <string name="settingsProjectsForgeAccountDescription">A conta no host de código deste projeto que busca, faz push, abre solicitações de pull e põe o nome dela nos commits.</string>
+    <string name="settingsProjectsForgeAccountSignedOut">Sem login (as tarefas aguardam)</string>
     <string name="settingsProjectsGroupNameDescription">Seu projeto mantém a chave %1$s e o histórico. Cada repositório mantém o próprio nome.</string>
     <string name="settingsProjectsIntegrations">Integrações</string>
     <string name="settingsProjectsIntegrationsDescription">As conexões limitadas por “Usar em” que o trabalho deste projeto pode alcançar. Mude o “Usar em” de uma conexão em Ajustes → Integrações.</string>
@@ -7960,8 +8127,8 @@
     <string name="settingsSecretsAllowedBySetting">Permitido pelo seu ajuste</string>
     <string name="settingsSecretsAllowedForItsTask">Permitido para a tarefa</string>
     <string name="settingsSecretsAllowedForItsTaskOn">Permitido para a tarefa em %1$s</string>
-    <string name="settingsSecretsAllowedForTaskRow">%1$s pode usá-lo em “%2$s”</string>
-    <string name="settingsSecretsAllowedForTaskRowOn">%2$s em %1$s pode usá-lo em “%3$s”</string>
+    <string name="settingsSecretsAllowedForTaskRow">Qualquer programa de “%2$s” pode usar %1$s</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">Qualquer programa de “%3$s” em %1$s pode usar %2$s</string>
     <string name="settingsSecretsAlwaysConfirm">Colocar %1$s em “Sempre permitida”, para que qualquer programa que a tripulação executa possa usá-lo sem perguntar a você.</string>
     <string name="settingsSecretsAlwaysLabel">Uso pela tripulação</string>
     <string name="settingsSecretsAlwaysNote">Qualquer programa que a sua tripulação executa pode usar esta chave, em qualquer um dos seus computadores, sem cartão. O que a recebe pode guardá-la ou enviá-la. Escolha isto só para uma chave com limite de gastos no provedor.</string>
@@ -8229,6 +8396,8 @@
     <string name="settingsSubscriptionsClaudeOwnLogin">conectado só para o Infinitary</string>
     <string name="settingsSubscriptionsClaudeSignIn">login do Claude em %1$s</string>
     <string name="settingsSubscriptionsClaudeTerminalLogin">o login do Claude do seu terminal</string>
+    <string name="settingsSubscriptionsComputerMarked">%1$s: %2$s</string>
+    <string name="settingsSubscriptionsComputers">Computadores</string>
     <string name="settingsSubscriptionsConnecting">Conectando...</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailable">Uso extra ativado</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">Uso extra ativado · %1$s%% do seu limite mensal usado</string>
@@ -9102,8 +9271,95 @@
     <string name="taskBrowserStoppedIdle">parou após 30 minutos sem uso</string>
     <string name="taskBrowserStoppedQuit">parou quando o Infinitary foi fechado</string>
     <string name="taskBrowserStoppedTaskClosed">parou quando a tarefa foi encerrada</string>
+    <string name="taskChecksAllowedToFail">falha permitida</string>
+    <plurals name="taskChecksAllowedToFailCount">
+        <item quantity="one">falha permitida: %1$s</item>
+        <item quantity="many">falha permitida: %1$s</item>
+        <item quantity="other">falha permitida: %1$s</item>
+    </plurals>
+    <string name="taskChecksCancelled">cancelado</string>
+    <plurals name="taskChecksCancelledCount">
+        <item quantity="one">cancelado: %1$s</item>
+        <item quantity="many">cancelado: %1$s</item>
+        <item quantity="other">cancelado: %1$s</item>
+    </plurals>
+    <string name="taskChecksDidNotStart">não iniciou</string>
+    <plurals name="taskChecksDidNotStartCount">
+        <item quantity="one">não iniciou: %1$s</item>
+        <item quantity="many">não iniciou: %1$s</item>
+        <item quantity="other">não iniciou: %1$s</item>
+    </plurals>
+    <string name="taskChecksError">erro</string>
+    <plurals name="taskChecksErrorCount">
+        <item quantity="one">erro: %1$s</item>
+        <item quantity="many">erro: %1$s</item>
+        <item quantity="other">erro: %1$s</item>
+    </plurals>
+    <string name="taskChecksFailed">com falha</string>
+    <plurals name="taskChecksFailedCount">
+        <item quantity="one">com falha: %1$s</item>
+        <item quantity="many">com falha: %1$s</item>
+        <item quantity="other">com falha: %1$s</item>
+    </plurals>
+    <string name="taskChecksIncomplete">leitura incompleta</string>
+    <string name="taskChecksNeedsDecision">precisa de uma decisão</string>
+    <plurals name="taskChecksNeedsDecisionCount">
+        <item quantity="one">precisa de uma decisão: %1$s</item>
+        <item quantity="many">precisa de uma decisão: %1$s</item>
+        <item quantity="other">precisa de uma decisão: %1$s</item>
+    </plurals>
+    <string name="taskChecksNeutral">neutro</string>
+    <plurals name="taskChecksNeutralCount">
+        <item quantity="one">neutro: %1$s</item>
+        <item quantity="many">neutro: %1$s</item>
+        <item quantity="other">neutro: %1$s</item>
+    </plurals>
+    <string name="taskChecksNone">sem verificações</string>
+    <string name="taskChecksNoneReported">nenhuma relatada</string>
+    <string name="taskChecksOutOfDate">desatualizado</string>
+    <plurals name="taskChecksOutOfDateCount">
+        <item quantity="one">desatualizado: %1$s</item>
+        <item quantity="many">desatualizado: %1$s</item>
+        <item quantity="other">desatualizado: %1$s</item>
+    </plurals>
+    <string name="taskChecksPassed">aprovado</string>
+    <plurals name="taskChecksPassedCount">
+        <item quantity="one">aprovado: %1$s</item>
+        <item quantity="many">aprovado: %1$s</item>
+        <item quantity="other">aprovado: %1$s</item>
+    </plurals>
     <string name="taskChecksRequiredNotReported">obrigatória, não relatada</string>
+    <plurals name="taskChecksRequiredNotReportedCount">
+        <item quantity="one">obrigatória, não relatada: %1$s</item>
+        <item quantity="many">obrigatória, não relatada: %1$s</item>
+        <item quantity="other">obrigatória, não relatada: %1$s</item>
+    </plurals>
+    <string name="taskChecksRunning">em execução</string>
+    <plurals name="taskChecksRunningCount">
+        <item quantity="one">em execução: %1$s</item>
+        <item quantity="many">em execução: %1$s</item>
+        <item quantity="other">em execução: %1$s</item>
+    </plurals>
+    <string name="taskChecksSkipped">pulado</string>
+    <plurals name="taskChecksSkippedCount">
+        <item quantity="one">pulado: %1$s</item>
+        <item quantity="many">pulado: %1$s</item>
+        <item quantity="other">pulado: %1$s</item>
+    </plurals>
+    <string name="taskChecksTimedOut">tempo esgotado</string>
+    <plurals name="taskChecksTimedOutCount">
+        <item quantity="one">tempo esgotado: %1$s</item>
+        <item quantity="many">tempo esgotado: %1$s</item>
+        <item quantity="other">tempo esgotado: %1$s</item>
+    </plurals>
+    <string name="taskChecksUnreadable">não é possível ler todas as verificações: %1$s</string>
     <string name="taskChecksWaitingForBatch">aguardando seu lote</string>
+    <string name="taskChecksWaitingToStart">aguardando início</string>
+    <plurals name="taskChecksWaitingToStartCount">
+        <item quantity="one">aguardando início: %1$s</item>
+        <item quantity="many">aguardando início: %1$s</item>
+        <item quantity="other">aguardando início: %1$s</item>
+    </plurals>
     <string name="taskFilesListen">Ouvir</string>
     <string name="taskFilesNone">Nenhum cartão desta tarefa tem ainda um arquivo, imagem, gravação ou clipe de som.</string>
     <string name="taskFilesOpenPicture">Abrir imagem: %1$s</string>

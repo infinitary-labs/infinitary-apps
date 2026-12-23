@@ -3,7 +3,7 @@ import type { Forge, ForgeChange, ForgePull } from "../forge";
 import type { MergeAttempt, readinessStop } from "./changeMerge";
 import { leasedRebase, RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
 import { NEW_MERGE_OFFER } from "./mergeIssuerWords";
-import type { MergeBoundary, MergeGuard } from "./mergeOutcome";
+import { type MergeBoundary, type MergeGuard, withdrawnOutcome } from "./mergeOutcome";
 
 /** The host proves the request's source is the project's own: GitLab names another project `gitlab-project:<id>`. */
 const OTHER_PROJECT = "gitlab-project:";
@@ -103,6 +103,7 @@ export async function rebasedHandoff(
   const place = guard?.place;
   // An outcome another task left unread while the rebase was prepared waits; any other look is guidance.
   let unread = false;
+  let policy: ReturnType<MergeBoundary["beforeDispatch"]>;
   const head = guard?.head ?? change.headSha;
   const earlier = guard?.unresolved?.();
   // i18n-exempt: served to the crewmate in the merge answer, stays English
@@ -123,10 +124,11 @@ export async function rebasedHandoff(
       beforeWrite: (to) => {
         const earlier = guard?.unresolved?.();
         unread = earlier !== undefined;
+        const held = earlier ?? guard?.held?.();
+        if (held !== undefined) return held;
+        policy = boundary?.beforeDispatch(head, true);
         return (
-          earlier ??
-          guard?.held?.() ??
-          boundary?.beforeDispatch(head, true) ??
+          (typeof policy === "object" ? policy.text : policy) ??
           guard?.beforeDispatch(head, false, { branch: change.branch, to })
         );
       },
@@ -153,16 +155,17 @@ export async function rebasedHandoff(
         text: `Cannot merge yet: ${caught.message}`,
         problem: caught.message,
         stop: "outcome",
-        noResend: true,
       };
     }
-    // i18n-exempt: served to the crewmate in the merge answer, stays English
-    if (caught instanceof RebaseWithheld)
+    if (caught instanceof RebaseWithheld) {
+      if (typeof policy === "object") return withdrawnOutcome(policy);
       return {
         ok: false,
+        // i18n-exempt: served to the crewmate in the merge answer, stays English
         text: `Cannot merge yet: ${caught.message}.`,
         stop: unread ? "outcome" : "guidance",
       };
+    }
     if (caught instanceof RebaseRefused) return input.held;
     throw caught;
   }

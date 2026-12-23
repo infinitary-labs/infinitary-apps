@@ -77,7 +77,9 @@ async function routedProject() {
     helper: join(__dirname, "../../../resources/git-credential-infinitary"),
     packaged: true,
     signIns: {
-      gitSignIn: async () => ({ user, token }),
+      keyOn: (candidate) => (candidate === host ? host : undefined),
+      keyServing: ({ host: candidate }) => (candidate === host ? host : undefined),
+      gitSignIn: async (key) => (key === host ? { user, token } : undefined),
       routedGitHosts: () => [host],
       noteGit: () => {},
       rejected: () => {},

@@ -24,6 +24,7 @@ import {
 } from "../forge";
 import type { MergeAuthorization } from "../storage/taskRecords";
 import type { TaskSeed } from "../tasks/seedTask";
+import type { SettleRefusal } from "../tasks/taskGraph";
 import type { MergeGuard } from "./changeMerge";
 import { RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
 import { MERGE_CHECKS_HOLD_REASON } from "./mergeAuthorization";
@@ -1164,7 +1165,6 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       expect(await service.merges.merge("ab12cd34", kept)).toMatchObject({
         ok: false,
         stop: "outcome",
-        noResend: true,
       });
       expect(unbound).toBe(true);
       expect(await service.merges.merge("ab12cd34", kept)).toMatchObject({ stop: "outcome" });
@@ -1229,6 +1229,32 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       });
       expect(outcome).toMatchObject({ ok: false });
       expect(outcome.text).toContain("the policy changed");
+      expect(asked).toEqual([]);
+      expect(forge.calls.filter((call) => call.startsWith("beforeDispatch"))).toEqual([]);
+    });
+
+    it("returns the policy's typed refusal without sending the prepared rebase", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const blocker = { id: "schema09", key: "METER-9", title: "Land the meter schema" };
+      const refusal: SettleRefusal = {
+        refused: "waits-on",
+        task: { id: "ab12cd34", key: "METER-12", title: "Write a meter reading" },
+        tasks: [blocker],
+        ways: [{ label: "Land the meter schema", tool: "settle_task", args: { task: blocker.id } }],
+        text: "METER-12 still waits on METER-9.",
+      };
+      const outcome = await service.merges.merge("ab12cd34", guard(saved), {
+        unattended: true,
+        beforeDispatch: () => refusal,
+      });
+      expect(outcome).toMatchObject({
+        ok: false,
+        stop: "withdrawn",
+        text: "Cannot merge: METER-12 still waits on METER-9.",
+        refusal,
+      });
       expect(asked).toEqual([]);
       expect(forge.calls.filter((call) => call.startsWith("beforeDispatch"))).toEqual([]);
     });

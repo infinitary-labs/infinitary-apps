@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { VoiceStandIn } from "../../src/core/call/voiceStandIn";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
+import { formatList } from "../../src/shared/i18n/format";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { GROK_VOICE_MODEL, GROK_VOICE_NAME } from "../../src/shared/liveVoice";
 import { seedGrokVoicePicked } from "../helpers/liveVoiceHome";
@@ -12,10 +13,11 @@ import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 /**
  * INF-16688's approved plan, from the captain's ask that people set "how fast
  * it talks and which voice it uses": How it sounds under the picked voice
- * sets a voice and a pace, the choice is saved apart from
- * the pick, and the next call's session opens with them in xAI's own fields
- * (docs/live-voice.md, "How it sounds"). The voice is the stand-in for xAI's
- * realtime address.
+ * sets a voice and a pace, the choice is saved apart from the pick, a call
+ * opens with them in xAI's own fields, a change reaches a call under way at
+ * its next pause, and a setup the provider refuses opens the call at
+ * Standard with Settings naming the refused setting (docs/live-voice.md,
+ * "How it sounds"). The voice is the stand-in for xAI's realtime address.
  */
 
 let launched: LaunchedApp | undefined;
@@ -36,7 +38,7 @@ const setups = () =>
       (message) => message.session as { voice?: string; audio?: { output?: { speed?: number } } },
     );
 
-test("How it sounds sets Grok Voice's speaker and a slower pace, and the next call opens with both", async () => {
+test("How it sounds sets Grok Voice's speaker and pace, reaching a call under way and falling back to Standard when refused", async () => {
   standIn = new VoiceStandIn();
   const url = await standIn.start();
   const userDataDir = scratchDir("infinitary-live-voice-style-");
@@ -75,11 +77,7 @@ test("How it sounds sets Grok Voice's speaker and a slower pace, and the next ca
     await expect(sounds.locator("[data-live-voice-style-note]")).toHaveCount(0);
   });
 
-  await test.step("Slower is chosen from the keyboard and the voice Ara from its list, both saved apart from the pick", async () => {
-    const slower = sounds.getByRole("radio", { name: m.settingsLiveVoicePaceSlower() });
-    await focusOn(slower);
-    await pressKey(slower, "Space");
-    await expect(slower).toBeChecked();
+  await test.step("the voice Ara is chosen from its list and saved apart from the pick", async () => {
     const speaker = sounds.locator("[data-live-voice-speaker]");
     await expect(speaker.locator("option").first()).toHaveText(
       m.settingsLiveVoiceSpeakerAbout({
@@ -94,7 +92,7 @@ test("How it sounds sets Grok Voice's speaker and a slower pace, and the next ca
       .poll(() => readSavedData(userDataDir, (db) => new SettingsStore(db).getLiveVoiceStyle()))
       .toEqual({
         version: 1,
-        pace: "slower",
+        pace: "standard",
         wait: "standard",
         speakers: { [`xai/${GROK_VOICE_MODEL}`]: "ara" },
       });
@@ -104,13 +102,52 @@ test("How it sounds sets Grok Voice's speaker and a slower pace, and the next ca
     });
   });
 
-  await test.step("the next call's session opens with the speaker and xAI's speed field", async () => {
-    await focusOn(tab);
-    await pressKey(tab, "Escape");
+  await test.step("the next call's session opens with the speaker and no speed", async () => {
     await pressWindowKey(app.app, "C", ["meta", "alt"]);
     await expect.poll(() => setups().length).toBeGreaterThan(0);
-    expect(setups()[0]).toMatchObject({ voice: "ara", audio: { output: { speed: 0.85 } } });
+    expect(setups()[0]?.voice).toBe("ara");
+    expect(setups()[0]?.audio?.output?.speed).toBeUndefined();
+  });
+
+  await test.step("Slower chosen from the keyboard during the call moves it to a session at xAI's speed", async () => {
+    const opened = setups().length;
+    const slower = sounds.getByRole("radio", { name: m.settingsLiveVoicePaceSlower() });
+    await focusOn(slower);
+    await pressKey(slower, "Space");
+    await expect(slower).toBeChecked();
+    await expect.poll(() => setups().length).toBeGreaterThan(opened);
+    expect(setups().at(-1)).toMatchObject({ voice: "ara", audio: { output: { speed: 0.85 } } });
     await pressWindowKey(app.app, "C", ["meta", "alt"]);
-    await expect.poll(() => standIn?.closes).toBe(1);
+    await expect.poll(() => standIn?.closes).toBeGreaterThan(0);
+  });
+
+  await test.step("a setup xAI refuses opens the next call at Standard, and Settings names the voice and pace it carried", async () => {
+    const live = standIn as VoiceStandIn;
+    live.refusesSetup = (session) =>
+      "speed" in ((session.audio as { output?: object } | undefined)?.output ?? {});
+    const opened = setups().length;
+    await pressWindowKey(app.app, "C", ["meta", "alt"]);
+    await expect.poll(() => setups().length).toBeGreaterThan(opened + 1);
+    expect(setups()[opened]?.audio?.output?.speed).toBe(0.85);
+    expect(setups()[opened + 1]?.audio?.output?.speed).toBeUndefined();
+    // Settings reads the list as it opens, so the refusal shows when it opens again.
+    await focusOn(tab);
+    await pressKey(tab, "Escape");
+    await pressWindowKey(app.app, ",", ["meta"]);
+    await focusOn(tab);
+    await pressKey(tab, "Enter");
+    await expect(sounds.locator('[data-live-voice-style-note="refused"]')).toHaveText(
+      m.settingsLiveVoiceStyleRefused({
+        provider: "Grok",
+        model: GROK_VOICE_NAME,
+        // The provider refused the whole setup, so every setting it carried is named.
+        settings: formatList([m.settingsLiveVoiceStyleVoice(), m.settingsLiveVoiceStylePace()]),
+      }),
+    );
+    expect(readSavedData(userDataDir, (db) => new SettingsStore(db).getLiveVoice().pick)).toEqual({
+      source: "xai",
+      model: GROK_VOICE_MODEL,
+    });
+    await pressWindowKey(app.app, "C", ["meta", "alt"]);
   });
 });

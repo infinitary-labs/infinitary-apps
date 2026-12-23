@@ -1,16 +1,6 @@
 import { realpathSync } from "node:fs";
-import {
-  chmod,
-  copyFile,
-  mkdir,
-  readdir,
-  readFile,
-  realpath,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
-import { basename, join, resolve } from "node:path";
+import { chmod, copyFile, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { basename, join } from "node:path";
 import type { Card } from "@shared/cards";
 import {
   SECRET_APPROVAL_CARD_WORDS,
@@ -20,6 +10,7 @@ import {
 } from "@shared/secrets";
 import { placedSecretTakeAnswerSchema, placedSecretUseAnswerSchema } from "@shared/workSecrets";
 import { describe, expect, it, vi } from "vitest";
+import { copyNode } from "../../../tests/helpers/copyNode";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CONTRACT_CHANGES, listsChange } from "../connection/contractChanges";
@@ -522,12 +513,8 @@ describe("Allow for this task on a computer that runs work", () => {
       ).toMatchObject({ decision: "allow" });
       // A new file, not one rewritten in place, which macOS would kill for its cached signature.
       await rm(program);
-      await copyFile(process.execPath, program);
+      await copyNode(program);
       await chmod(program, 0o755);
-      // A Node built against a shared libnode, as Homebrew's is, looks for it beside itself.
-      const libraries = resolve(realpathSync(process.execPath), "../../lib");
-      for (const name of await readdir(libraries).catch(() => []))
-        if (name.startsWith("libnode.")) await symlink(join(libraries, name), join(f.cwd, name));
       const cards = h.cards.length;
       const other = await there.inject(f.use("other-content", [program, ...code]));
       await h.settled(other.request);

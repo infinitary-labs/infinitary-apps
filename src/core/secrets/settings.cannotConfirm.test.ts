@@ -10,6 +10,7 @@ import {
 } from "@shared/secrets";
 import { placedSecretUseAnswerSchema } from "@shared/workSecrets";
 import { describe, expect, it } from "vitest";
+import { copyNode } from "../../../tests/helpers/copyNode";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { asAView } from "../askedFromAView";
@@ -379,7 +380,7 @@ describe("Secrets on a computer that cannot confirm the person and has no approv
     await expect.poll(first.state).toBe("completed");
     // A new file, not one rewritten in place, which macOS would kill for its cached signature.
     await rm(program);
-    await copyFile(process.execPath, program);
+    await copyNode(program);
     f.cannotConfirm();
     expect(await f.command.check(run)).toMatchObject({ decision: "allow", allowedBy: "task" });
     const raised = f.cards.length;

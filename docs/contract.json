@@ -3791,6 +3791,10 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "direction": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -3823,6 +3827,13 @@
                               "spent",
                               "pictures",
                               "context"
+                            ]
+                          },
+                          "tag": {
+                            "type": "string",
+                            "enum": [
+                              "planned",
+                              "built"
                             ]
                           }
                         },
@@ -47604,14 +47615,17 @@
                 "type": "boolean",
                 "const": false
               },
-              "text": {
+              "reason": {
                 "type": "string",
-                "minLength": 1
+                "enum": [
+                  "no-menu",
+                  "no-routing"
+                ]
               }
             },
             "required": [
               "ok",
-              "text"
+              "reason"
             ]
           }
         ]

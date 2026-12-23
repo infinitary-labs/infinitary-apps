@@ -1164,8 +1164,11 @@ cardReviewModelBuilt
 cardReviewModelChevron	button	
 cardReviewModelChevronPicked	button,model	
 cardReviewModelHead	button	
+cardReviewModelNoMenu		
+cardReviewModelNoRouting		
 cardReviewModelNone		
 cardReviewModelPlanned		
+cardReviewModelStarted	model,review	
 cardReviewModelWith	button,model	
 cardRevisedPartsNew	count	count
 cardRevisedPartsRemoved	count	count

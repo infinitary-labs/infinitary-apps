@@ -226,7 +226,9 @@ async function interleave(w: ReturnType<typeof world>, actor: Actor) {
       await steer.steerCrewmate(TASK, "Keep the meter's readout in watt-hours.");
       break;
     case "stream ended":
-      await expect(w.h.supervisor.adoptPlaced(TASK)).rejects.toThrow("moving off that computer");
+      await expect(w.h.supervisor.adoptPlaced(TASK)).rejects.toThrow(
+        "move to another computer holds its stay",
+      );
       break;
     case "allowance ran out":
       expect(

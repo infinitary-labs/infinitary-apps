@@ -17,6 +17,7 @@ import {
 } from "@shared/taskPolicies";
 import { RIGOR_WORDS } from "@shared/vocabulary";
 import type { AppToolWordsMode } from "../axi/appToolWords";
+import { type CloseHook, closeHooks } from "../hooks/closeHooks";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { PlacedHost } from "../placed/crewMachines";
 import type { HoursEnd } from "../placed/hoursEnd";
@@ -537,7 +538,34 @@ export class CrewSupervisor {
     });
     this.hoursEnd = options.hoursEnd && hoursEndOf(options.hoursEnd, options, this);
     const runbooks = options.runbooks;
+    const closeRuns = (record: TaskRecord) => {
+      const hooks = options.hooks;
+      const runs = hooks?.closeRuns?.(record.repoId, options.policyOf?.(record.id));
+      if (
+        !runs?.length ||
+        record.delivery?.captainAction ||
+        record.kind !== "work" ||
+        deliverableOf(record) === "operation"
+      )
+        return;
+      return runs;
+    };
+    const closeHook: CloseHook = (record, claim) => {
+      const runs = closeRuns(record);
+      if (!runs) return;
+      return closeHooks(
+        options,
+        record,
+        claim,
+        runs,
+        options.hooks?.copies(),
+        record.repoId ? options.repos.get(record.repoId)?.path : undefined,
+      );
+    };
     this.settling = createSettleOwners({
+      closeHookCovers: (record) => Boolean(closeRuns(record)),
+      syncCaptainGate: (taskId) => this.ladder.syncCaptainGate(taskId, this.now()),
+      closeHook,
       now: this.now,
       tasks: options.tasks,
       inbox: options.inbox,
@@ -616,7 +644,12 @@ export class CrewSupervisor {
                 ...(outcome.receipt?.head || review?.headSha
                   ? { head: outcome.receipt?.head ?? review?.headSha }
                   : {}),
-                ...(outcome.stillOpen ? { open: outcome.stillOpen } : {}),
+                ...(outcome.stillOpen
+                  ? {
+                      // i18n-exempt: a clause of the crewmate's wake, whose text gives the hook's words
+                      open: outcome.hookHeld ? "a hook kept it open" : outcome.stillOpen,
+                    }
+                  : {}),
                 ...(asked.length > 0 ? { asked } : {}),
                 text: outcome.text,
               },
@@ -794,6 +827,7 @@ export class CrewSupervisor {
       sweepGates: (at) => this.watch.sweepGates(at),
     });
     this.intake = new TaskIntake(options, {
+      closeHook,
       now: this.now,
       cards: this.cards,
       settling: this.settling,
@@ -956,7 +990,7 @@ export class CrewSupervisor {
       // up leaves that card down: it comes up now, and a card up is redrawn.
       for (const record of this.options.tasks.listLive())
         this.integrationAsks.showWaiting(record.id, true);
-      this.settling.settle.resumePendingSettles();
+      this.settling.settle.resumeAtLaunch();
       this.settling.kept.resumeMergeAuthorizations();
       // A direction revised or retired while the app was closed ends the
       // override that cited it now.

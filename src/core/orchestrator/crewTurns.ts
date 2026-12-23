@@ -57,6 +57,7 @@ import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
 import { sortReport } from "./reportSort";
 import { ReportSorting, relayRecovery } from "./reportSorting";
+import { mergedClose } from "./taskClose";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import {
   batchWakeKind,
@@ -458,16 +459,23 @@ export class CrewTurns {
         this.turnComplete(task);
       } else if (
         task.turn.disconnecting ||
-        isSignInFailure(task.session?.controlProfile, message)
+        isSignInFailure(task.session?.controlProfile, message) ||
+        this.keepMergedOpen(task.id)
       ) {
         // A refused sign-in or a disconnect during attach has the same recovery
         // as one reported mid-turn. Neither closes the task or its working copy.
+        // A thrown turn cannot close merged work past its close hook either.
         task.lastTurnError ??= message;
         this.turnComplete(task);
       } else {
         this.core.sessions.finish(task, "failed", message);
       }
     }
+  }
+
+  private keepMergedOpen(id: string) {
+    const record = this.core.options.tasks.get(id);
+    return record && mergedClose(record) && this.core.settling.settle.closeHookCovers(record);
   }
 
   /** Reset every per-turn buffer before either host- or provider-initiated work. */

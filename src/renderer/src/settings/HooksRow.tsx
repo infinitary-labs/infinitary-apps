@@ -12,7 +12,9 @@ import {
 } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
 import { useCallback, useEffect, useId, useState } from "react";
+import { useShellStore } from "../app/store";
 import { Badge, type BadgeTone, Button, Input, Switch } from "../design";
+import { isView } from "../devices/viewWords";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import {
   hookCallsWords,
@@ -27,9 +29,9 @@ import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
 
 /**
  * Settings → General's Hooks (docs/hooks.md): the person's own Claude Code
- * hooks, run before and after each crewmate call on every model. Off by
- * default; turned on, it lists every hook found with exactly what would run
- * - when, which calls, the command, each file it names with its
+ * hooks, run before and after each crewmate call on every model, or before
+ * a task closes as done. Off by default; turned on, it lists every hook
+ * found with exactly what would run - when, which calls, the command, each file it names with its
  * fingerprint, its time limit and where it was found - and none runs until
  * the person presses its Turn on. A hook whose source changed since shows
  * Changed beside the copy that keeps running. An organization's hooks
@@ -40,6 +42,8 @@ export function HooksRow() {
   const [view, setView] = useState<HooksView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const thisMac = useShellStore((s) => s.thisMac);
+  const closes = !isView(thisMac) || thisMac.taskCloseHooks === true;
 
   useEffect(() => {
     let live = true;
@@ -116,7 +120,7 @@ export function HooksRow() {
           >
             {organization.length > 0 ? <OrganizationHooks rows={organization} /> : null}
             {view.enabled && !managedOnly ? (
-              <PersonalHooks view={view} saving={saving} change={change} />
+              <PersonalHooks view={view} saving={saving} change={change} closes={closes} />
             ) : null}
           </div>
         ) : null
@@ -130,10 +134,12 @@ function PersonalHooks({
   view,
   saving,
   change,
+  closes,
 }: {
   view: HooksView;
   saving: boolean;
   change: (asked: HooksChange) => void;
+  closes: boolean;
 }) {
   return (
     <>
@@ -151,11 +157,12 @@ function PersonalHooks({
             row={row}
             saving={saving}
             change={change}
+            closes={closes}
             written={view.written.some((each) => row.hook.id === `settings-${each.id}`)}
           />
         ))
       )}
-      <WriteHook saving={saving} change={change} />
+      <WriteHook saving={saving} change={change} closes={closes} />
     </>
   );
 }
@@ -320,11 +327,13 @@ function HookEntry({
   saving,
   change,
   written,
+  closes,
 }: {
   row: HookRow;
   saving: boolean;
   change: (asked: HooksChange) => void;
   written: boolean;
+  closes: boolean;
 }) {
   const { hook, state, approved } = row;
   const id = hook.id;
@@ -345,7 +354,7 @@ function HookEntry({
       <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: "var(--text-base)", color: "var(--fg-1)" }}>
-            {hook.notRun === "event"
+            {hook.notRun === "event" || hook.event === "TaskCompleted"
               ? hookWhenWords(hook.event)
               : m.settingsHooksWhenCalls({
                   when: hookWhenWords(hook.event),
@@ -406,7 +415,7 @@ function HookEntry({
           </Button>
         ) : null}
       </div>
-      {hook.notRun ? <div style={QUIET}>{hookNotRunWords(hook.notRun)}</div> : null}
+      {hook.notRun ? <div style={QUIET}>{hookNotRunWords(hook.notRun, closes)}</div> : null}
       <HookRuns hook={hook} />
       {approved && state !== "on" ? <ApprovedCopy approved={approved} state={state} /> : null}
     </div>
@@ -435,12 +444,22 @@ function ApprovedCopy({ approved, state }: { approved: ApprovedHook; state: Hook
 }
 
 /** A hook written here, in Claude Code's terms: when, which calls, the command and its time limit. */
-function WriteHook({ saving, change }: { saving: boolean; change: (asked: HooksChange) => void }) {
+function WriteHook({
+  saving,
+  change,
+  closes,
+}: {
+  saving: boolean;
+  change: (asked: HooksChange) => void;
+  closes: boolean;
+}) {
   const [event, setEvent] = useState<HookEvent>("PreToolUse");
   const [matcher, setMatcher] = useState("");
   const [command, setCommand] = useState("");
   const [timeout, setTimeout] = useState("");
   const ids = useId();
+  // A task's close is no call, so it takes no matcher.
+  const forCalls = event !== "TaskCompleted";
   const seconds = timeout.trim() === "" ? undefined : Number(timeout);
   const valid =
     command.trim() !== "" &&
@@ -452,7 +471,7 @@ function WriteHook({ saving, change }: { saving: boolean; change: (asked: HooksC
       kind: "write",
       hook: {
         event,
-        matcher: matcher.trim(),
+        matcher: forCalls ? matcher.trim() : "",
         command: command.trim(),
         ...(seconds !== undefined ? { timeout: seconds } : {}),
       },
@@ -484,18 +503,21 @@ function WriteHook({ saving, change }: { saving: boolean; change: (asked: HooksC
         >
           <option value="PreToolUse">{m.settingsHooksBefore()}</option>
           <option value="PostToolUse">{m.settingsHooksAfter()}</option>
+          {closes ? <option value="TaskCompleted">{m.settingsHooksBeforeClose()}</option> : null}
         </select>
       </label>
-      <label style={QUIET} htmlFor={`${ids}-matcher`}>
-        {m.settingsHooksWriteMatcher()}
-        <Input
-          id={`${ids}-matcher`}
-          mono
-          value={matcher}
-          onChange={(each) => setMatcher(each.target.value)}
-          onSend={add}
-        />
-      </label>
+      {forCalls ? (
+        <label style={QUIET} htmlFor={`${ids}-matcher`}>
+          {m.settingsHooksWriteMatcher()}
+          <Input
+            id={`${ids}-matcher`}
+            mono
+            value={matcher}
+            onChange={(each) => setMatcher(each.target.value)}
+            onSend={add}
+          />
+        </label>
+      ) : null}
       <label style={QUIET} htmlFor={`${ids}-command`}>
         {m.settingsHooksWriteCommand()}
         <Input

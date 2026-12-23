@@ -194,6 +194,7 @@ describe("starting dropped work again", () => {
       repoId: "r1",
       priority: 1,
     });
+    tasks.delivery.recordChangeEvidence(old.id, { externalRef: "K-42" });
     const waiter = tasks.create({
       id: "waiter",
       title: "Share",
@@ -216,6 +217,14 @@ describe("starting dropped work again", () => {
       actor: "captain",
       via: "task-card",
     });
+    expect(tasks.get(fresh.id)?.delivery?.externalRef).toBe("K-42");
+    expect(tasks.timeline(old.id)).toContainEqual(
+      expect.objectContaining({
+        kind: "note",
+        text: `Started again as ${fresh.key}.`,
+        data: expect.objectContaining({ startAgain: fresh.key }),
+      }),
+    );
     expect(fresh).toMatchObject({
       title: old.title,
       // The short title its author wrote stays with the title it names.

@@ -151,6 +151,7 @@
   "recordFactResult": "Результат",
   "recordFactRunsOn": "Работает на",
   "recordFactTags": "Метки",
+  "recordFactTracker": "Трекер",
   "recordFirstmateReplied": "Старпом ответил в карточке «{title}»: {words}",
   "recordFirstmateRepliedUntitled": "Старпом ответил в карточке: {words}",
   "recordFoldedMore": {

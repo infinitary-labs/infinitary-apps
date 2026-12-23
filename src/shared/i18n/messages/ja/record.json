@@ -142,6 +142,7 @@
   "recordFactResult": "成果",
   "recordFactRunsOn": "実行先",
   "recordFactTags": "タグ",
+  "recordFactTracker": "トラッカー",
   "recordFirstmateReplied": "一等航海士が「{title}」で返信しました：{words}",
   "recordFirstmateRepliedUntitled": "一等航海士がカードで返信しました：{words}",
   "recordFoldedMore": {

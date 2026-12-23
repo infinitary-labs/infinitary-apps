@@ -4601,6 +4601,7 @@ public enum PhoneMessages {
     public static func `recordFactResult`() -> String { PhoneWords.format("recordFactResult", []) }
     public static func `recordFactRunsOn`() -> String { PhoneWords.format("recordFactRunsOn", []) }
     public static func `recordFactTags`() -> String { PhoneWords.format("recordFactTags", []) }
+    public static func `recordFactTracker`() -> String { PhoneWords.format("recordFactTracker", []) }
     public static func `recordFirstmateReplied`(`title`: String, `words`: String) -> String { PhoneWords.format("recordFirstmateReplied", [`title`, `words`]) }
     public static func `recordFirstmateRepliedUntitled`(`words`: String) -> String { PhoneWords.format("recordFirstmateRepliedUntitled", [`words`]) }
     public static func `recordFoldedMore`(`count`: Int) -> String { PhoneWords.format("recordFoldedMore", [`count`]) }
@@ -6117,6 +6118,7 @@ public enum PhoneMessages {
     public static func `settingsHooks`() -> String { PhoneWords.format("settingsHooks", []) }
     public static func `settingsHooksAfter`() -> String { PhoneWords.format("settingsHooksAfter", []) }
     public static func `settingsHooksBefore`() -> String { PhoneWords.format("settingsHooksBefore", []) }
+    public static func `settingsHooksBeforeClose`() -> String { PhoneWords.format("settingsHooksBeforeClose", []) }
     public static func `settingsHooksCallsApp`() -> String { PhoneWords.format("settingsHooksCallsApp", []) }
     public static func `settingsHooksCallsEdit`() -> String { PhoneWords.format("settingsHooksCallsEdit", []) }
     public static func `settingsHooksCallsEvery`() -> String { PhoneWords.format("settingsHooksCallsEvery", []) }
@@ -6137,6 +6139,7 @@ public enum PhoneMessages {
     public static func `settingsHooksManagedOnly`() -> String { PhoneWords.format("settingsHooksManagedOnly", []) }
     public static func `settingsHooksNone`() -> String { PhoneWords.format("settingsHooksNone", []) }
     public static func `settingsHooksNotRunEvent`() -> String { PhoneWords.format("settingsHooksNotRunEvent", []) }
+    public static func `settingsHooksNotRunEventOrClose`() -> String { PhoneWords.format("settingsHooksNotRunEventOrClose", []) }
     public static func `settingsHooksNotRunLargeFile`() -> String { PhoneWords.format("settingsHooksNotRunLargeFile", []) }
     public static func `settingsHooksNotRunLongCommand`() -> String { PhoneWords.format("settingsHooksNotRunLongCommand", []) }
     public static func `settingsHooksNotRunMatcher`() -> String { PhoneWords.format("settingsHooksNotRunMatcher", []) }
@@ -13312,6 +13315,7 @@ extension PhoneWords {
         "recordFactResult": [],
         "recordFactRunsOn": [],
         "recordFactTags": [],
+        "recordFactTracker": [],
         "recordFirstmateReplied": ["title", "words"],
         "recordFirstmateRepliedUntitled": ["words"],
         "recordFoldedMore": ["count"],
@@ -14828,6 +14832,7 @@ extension PhoneWords {
         "settingsHooks": [],
         "settingsHooksAfter": [],
         "settingsHooksBefore": [],
+        "settingsHooksBeforeClose": [],
         "settingsHooksCallsApp": [],
         "settingsHooksCallsEdit": [],
         "settingsHooksCallsEvery": [],
@@ -14848,6 +14853,7 @@ extension PhoneWords {
         "settingsHooksManagedOnly": [],
         "settingsHooksNone": [],
         "settingsHooksNotRunEvent": [],
+        "settingsHooksNotRunEventOrClose": [],
         "settingsHooksNotRunLargeFile": [],
         "settingsHooksNotRunLongCommand": [],
         "settingsHooksNotRunMatcher": [],

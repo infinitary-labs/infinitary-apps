@@ -1,5 +1,5 @@
 import type { Card } from "@shared/cards";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { settleLines } from "../../../tests/helpers/crewHarness";
 import {
   HEAD,
@@ -10,7 +10,9 @@ import {
   TASK,
 } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { currentReceipt } from "../storage/changeProjection";
 import type { MergeAuthorization } from "../storage/taskRecords";
+import { seedTask } from "../tasks/seedTask";
 import type { MergeGuard, MergeStop, PrOutcome } from "./changeMerge";
 import { PULL_NOT_THE_TASKS } from "./keptApproval";
 
@@ -758,5 +760,283 @@ it.each([
     expect(attempts).toBeGreaterThanOrEqual(others.length + 1);
     expect(attempts).toBeLessThanOrEqual(2 * (others.length + 1));
     expect(approvalOf(world)?.status).toBe("standing");
+  },
+);
+
+describe("TaskCompleted after a merge", () => {
+  function tracker() {
+    const seen: unknown[] = [];
+    const world = settleWorld({
+      closeHook: async (record) => {
+        seen.push(record.delivery);
+        return seen.length === 1 ? "need evidence" : undefined;
+      },
+    });
+    world.live.autonomy = true;
+    return { world, seen };
+  }
+  it.each(["local", "hand", "outside", "click"] as const)(
+    "holds a %s merge through a watcher pass until explicit retry",
+    async (path) => {
+      const { world, seen } = tracker();
+      if (path === "local" || path === "hand") {
+        world.live.delivery = "local-only";
+        const card = completionCard();
+        world.cards.put(card);
+        seedDelivery(world.tasks, TASK, {
+          completionOffers: [{ cardId: card.id, offerId: "offer", headSha: HEAD, at: 1 }],
+        });
+        if (path === "local") await world.settle.reportCardSettle(TASK, "land");
+        await world.settle.reconcileLocalLand(TASK);
+      } else {
+        seedDelivery(world.tasks, TASK, { mergeAuthorization: standingApproval() });
+        if (path === "click") await world.settle.reportCardSettle(TASK, "merge-pr");
+        if (world.live.pull)
+          world.live.pull = { ...world.live.pull, state: "closed", merged: true };
+        await world.settle.reconcileExternalMerge(TASK);
+        await world.settle.reconcileExternalMerge(TASK);
+      }
+      expect(seen).toHaveLength(1);
+      expect(world.log.filter((line) => line.startsWith("merge:"))).toHaveLength(
+        path === "click" ? 1 : 0,
+      );
+      expect(world.tasks.get(TASK)?.status).toBe("active");
+      expect(world.wakes).toEqual([
+        expect.objectContaining({
+          kind: "settled",
+          outcome: expect.stringContaining("need evidence"),
+        }),
+      ]);
+      if (path === "hand") {
+        const landed = world.tasks.get(TASK);
+        expect(landed && currentReceipt(landed)?.outcome).toBe("merged");
+        expect(seen[0]).toMatchObject({ landedMode: "fast-forward", landedHead: HEAD });
+        await world.settle.reportCardSettle(TASK, "land");
+        expect(world.tasks.get(TASK)?.status).toBe("done");
+      } else expect((await world.done.close(TASK, { fromRecord: true })).ok).toBe(true);
+      expect(seen).toHaveLength(2);
+    },
+  );
+  it("returns the hold to settle_task without a wake", async () => {
+    const { world } = tracker();
+    const answer = await world.settle.settleTaskDetailed(TASK, "merge-pr");
+    expect(answer.text).toContain("need evidence");
+    expect(world.wakes).toEqual([]);
+    expect(world.inbox.woken(TASK, `task-close:${PR}:${HEAD}`)).toBe(true);
+  });
+  it("keeps a review open when work resumes during the hook", async () => {
+    const world = settleWorld({
+      closeHook: async () => {
+        vi.spyOn(world.locks, "working").mockReturnValue(true);
+        return undefined;
+      },
+    });
+    const result = await world.settle.finishReviewMerge(
+      TASK,
+      {
+        id: "review",
+        kind: "github",
+        host: "github.com",
+        owner: "o",
+        name: "meter",
+        number: PR,
+        headSha: HEAD,
+        base: "main",
+        branch: "fm/task-meter",
+        method: "squash",
+        title: "Meter",
+        at: 1,
+      },
+      { ok: true, text: "Merged.", receipt: { head: HEAD } },
+      "close",
+      "captain",
+    );
+    expect(result.stillOpen).toContain("working");
+  });
+  it.each(["land", "merge-pr"] as const)("records %s before asking", async (mode) => {
+    let seen: unknown;
+    const world = settleWorld({
+      closeHook: async (record) => {
+        seen = record.delivery;
+        return "held";
+      },
+    });
+    world.live.autonomy = true;
+    if (mode === "land") world.live.delivery = "local-only";
+    await world.settle.reportCardSettle(TASK, mode);
+    expect(seen).toMatchObject(mode === "land" ? { landedMode: "fast-forward" } : { ci: "merged" });
+  });
+  it("reports the hold and action together", async () => {
+    const { world } = tracker();
+    vi.spyOn(world.tasks.delivery, "raisedRequiredActions").mockReturnValue([
+      { key: "A", title: "Deploy" },
+    ]);
+    await world.settle.reportCardSettle(TASK, "merge-pr");
+    expect(world.wakes).toMatchObject([
+      { outcome: expect.stringContaining("need evidence"), raisedActions: [{ key: "A" }] },
+    ]);
+  });
+  it.each(["watch", "tool"])("files actions for a held outside merge via %s", async (path) => {
+    const { world } = tracker();
+    const activate = vi.spyOn(world.tasks.delivery, "activateRequiredActions");
+    if (world.live.pull) world.live.pull = { ...world.live.pull, state: "closed", merged: true };
+    if (path === "watch") {
+      seedDelivery(world.tasks, TASK, { mergeAuthorization: standingApproval() });
+      await world.settle.reconcileExternalMerge(TASK);
+    } else {
+      const result = await world.settle.settleTaskDetailed(TASK, "merge-pr");
+      expect(result.text).toContain("merged");
+    }
+    expect(world.tasks.get(TASK)?.delivery?.ci).toBe("merged");
+    expect(activate).toHaveBeenCalled();
+  });
+  it("wakes once on a review merge", async () => {
+    const { world } = tracker();
+    const result = await world.settle.finishReviewMerge(
+      TASK,
+      {
+        id: "review",
+        kind: "github",
+        host: "github.com",
+        owner: "o",
+        name: "meter",
+        number: PR,
+        headSha: HEAD,
+        base: "main",
+        branch: "fm/task-meter",
+        method: "squash",
+        title: "Meter",
+        at: 1,
+      },
+      { ok: true, text: "Merged.", receipt: { head: HEAD } },
+      "close",
+      "captain",
+    );
+    expect(result.text).toContain("need evidence");
+    expect(world.wakes).toHaveLength(1);
+  });
+});
+
+it.each(["land", "merge-pr"] as const)(
+  "skips post-hook checks when work starts during %s without a hook",
+  async (mode) => {
+    const world = settleWorld();
+    world.live.autonomy = true;
+    if (mode === "land") {
+      world.live.delivery = "local-only";
+      const write = world.tasks.delivery.recordChangeEvidence.bind(world.tasks.delivery);
+      vi.spyOn(world.tasks.delivery, "recordChangeEvidence").mockImplementation((...args) => {
+        write(...args);
+        if (args[1].landedMode) vi.spyOn(world.locks, "working").mockReturnValue(true);
+      });
+    } else {
+      world.merge = async () => {
+        vi.spyOn(world.locks, "working").mockReturnValue(true);
+        return { ok: true, text: "Merged.", receipt: { head: HEAD } };
+      };
+      vi.spyOn(world.settle, "openChangeAmong").mockImplementation(async () => {
+        world.cards.put({ ...completionCard(), actions: [{ id: "answer", label: "Answer" }] });
+        return undefined;
+      });
+    }
+    await world.settle.reportCardSettle(TASK, mode);
+    expect(world.tasks.get(TASK)?.status).toBe("done");
+  },
+);
+it("leaves a cancellation in place during a merge hook", async () => {
+  const world: SettleWorld = settleWorld({
+    closeHook: async () => {
+      world.tasks.close(TASK, { status: "dropped", reason: "cancelled", actor: "captain" });
+      return undefined;
+    },
+  });
+  world.live.autonomy = true;
+  await world.settle.reportCardSettle(TASK, "merge-pr");
+  expect(world.tasks.get(TASK)?.closedReason).toBe("cancelled");
+});
+it("keeps a recovered app merge receipt while continuing", async () => {
+  const world = approved({
+    attempt: { token: "attempt-1", head: HEAD, at: 1000 },
+    after: "continue",
+  });
+  if (world.live.pull)
+    world.live.pull = { ...world.live.pull, state: "closed", merged: true, mergedSha: OTHER_HEAD };
+  await world.kept.runMergeAuthorization(TASK);
+  expect(world.tasks.get(TASK)?.delivery).toMatchObject({
+    mergedSha: OTHER_HEAD,
+    mergedByApp: true,
+  });
+});
+async function mergeWithNewPart(world: SettleWorld, path: string) {
+  if (path === "land") {
+    world.live.delivery = "local-only";
+    const card = completionCard();
+    world.cards.put(card);
+    seedDelivery(world.tasks, TASK, {
+      completionOffers: [{ cardId: card.id, offerId: "offer", headSha: HEAD, at: 1 }],
+    });
+  }
+  if (path === "recovered" && world.live.pull) {
+    seedDelivery(world.tasks, TASK, {
+      mergeAuthorization: standingApproval({
+        attempt: { token: "attempt-1", head: HEAD, at: 1000 },
+      }),
+    });
+    world.live.pull = {
+      ...world.live.pull,
+      state: "closed",
+      merged: true,
+      mergedSha: OTHER_HEAD,
+    };
+    await world.kept.runMergeAuthorization(TASK);
+  } else if (path === "already merged" && world.live.pull) {
+    world.live.pull = { ...world.live.pull, state: "closed", merged: true };
+    await world.settle.settleTaskDetailed(TASK, "merge-pr");
+  } else await world.settle.reportCardSettle(TASK, path === "land" ? "land" : "merge-pr");
+}
+
+it.each(["land", "merge-pr", "already merged", "recovered"] as const)(
+  "holds %s when a part arrives during the hook",
+  async (path) => {
+    const world: SettleWorld = settleWorld({
+      closeHook: async () => {
+        seedTask(world.tasks, {
+          id: "part",
+          title: "Fit the meter",
+          parentId: TASK,
+          status: "idle",
+        });
+        return undefined;
+      },
+    });
+    world.live.autonomy = true;
+    await mergeWithNewPart(world, path);
+    expect(world.tasks.get("part")).toBeDefined();
+    expect(world.tasks.get(TASK)?.status).toBe("active");
+  },
+);
+
+it.each(["click", "outside"])(
+  "keeps the task open for approval queued during the hook (%s)",
+  async (path) => {
+    const world: SettleWorld = settleWorld({
+      closeHook: async () => {
+        const secondary = standingApproval({ id: "secondary", approvedHead: OTHER_HEAD });
+        secondary.target = { ...secondary.target, prNumber: PR + 1, branch: "fm/task-other" };
+        seedDelivery(world.tasks, TASK, {
+          mergeAuthorization: standingApproval({ queued: [secondary] }),
+        });
+        return undefined;
+      },
+    });
+    world.live.autonomy = true;
+    seedDelivery(world.tasks, TASK, { mergeAuthorization: standingApproval() });
+    if (path === "click") await world.settle.reportCardSettle(TASK, "merge-pr");
+    else {
+      if (world.live.pull) world.live.pull = { ...world.live.pull, state: "closed", merged: true };
+      await world.settle.reconcileExternalMerge(TASK);
+    }
+    expect(world.tasks.get(TASK)?.status).toBe("active");
+    expect(approvalOf(world)?.queued?.[0]?.target.prNumber).toBe(PR + 1);
   },
 );

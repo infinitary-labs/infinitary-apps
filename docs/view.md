@@ -753,6 +753,7 @@ Its words name the computer the first mate lives on where they would say this co
 An account row under a computer that runs work names that computer instead, since the account is on it (`AccountRow`'s `place`, from `ComputerAccountGroups`).
 When the first mate lists `home-settings`, General shows Start at login for the named computer and Your panels, including the removal list after safe mode (`GeneralTab`), in Settings and command search.
 `inf:home-login:get` and `inf:home-login:set` read and change only that computer's startup entry, never its Dock or the controlling computer's login item (`docs/run.md`, "The window starts it").
+When the first mate lists `task-close-hooks` (`thisMac.taskCloseHooks`), the Hooks row's Add a hook form offers Before a task closes as done (`HooksRow`, `docs/hooks.md`); an older first mate has no such hook, so the form leaves the choice out.
 A view leaves out Show in Dock and dictation.
 Runbooks offers View and Open folder as read-only lists and file contents from that computer (`docs/runbooks.md`); no path opens on the controlling computer.
 A view of an older first mate leaves out both General rows and the file controls and names the computer that holds the folder.

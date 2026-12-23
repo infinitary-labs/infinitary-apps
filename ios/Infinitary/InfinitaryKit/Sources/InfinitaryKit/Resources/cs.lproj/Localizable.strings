@@ -4415,6 +4415,7 @@
 "recordFactResult" = "Výsledek";
 "recordFactRunsOn" = "Běží na";
 "recordFactTags" = "Štítky";
+"recordFactTracker" = "Tracker";
 "recordFirstmateReplied" = "První důstojník odpověděl pod kartou „%1$@“: %2$@";
 "recordFirstmateRepliedUntitled" = "První důstojník odpověděl pod kartou: %1$@";
 "recordFromCommand" = "%2$@ Z příkazu %1$@.";
@@ -5878,6 +5879,7 @@
 "settingsHooks" = "Hooky";
 "settingsHooksAfter" = "Po volání";
 "settingsHooksBefore" = "Před voláním";
+"settingsHooksBeforeClose" = "Před uzavřením úkolu jako hotového";
 "settingsHooksCallsApp" = "vlastní nástroje aplikace Infinitary";
 "settingsHooksCallsEdit" = "úpravy souborů";
 "settingsHooksCallsEvery" = "každé volání";
@@ -5898,6 +5900,7 @@
 "settingsHooksManagedOnly" = "Vaše organizace spouští jen své vlastní hooky, takže vaše hooky a hooky vašich projektů jsou vypnuté.";
 "settingsHooksNone" = "Ve vašich uživatelských nastaveních Claude Code ani v nastaveních .claude vašich projektů nebyly nalezeny žádné hooky.";
 "settingsHooksNotRunEvent" = "Infinitary spouští jen hooky před voláním a po něm.";
+"settingsHooksNotRunEventOrClose" = "Infinitary spouští jen hooky před voláním a po něm a před uzavřením úkolu.";
 "settingsHooksNotRunLargeFile" = "Jeho příkaz uvádí soubor větší než 1 MiB, jehož kopii si aplikace Infinitary neuchovává.";
 "settingsHooksNotRunLongCommand" = "Jeho příkaz je příliš dlouhý na spuštění.";
 "settingsHooksNotRunMatcher" = "Jeho matcher není vzor, který aplikace Infinitary umí přečíst.";

@@ -33,6 +33,7 @@ import type { GuidanceUnfit, TypedWake } from "./wakes";
  * refusal never raises its own failure card.
  */
 export type SettleOutcome = Omit<PrOutcome, "signIn"> & {
+  hookHeld?: { once: string; mode: "merge-pr" | "land" };
   contention?: boolean;
   localConflict?: import("../workspace/localLand").LocalConflict;
   /** A structured close refusal (WI-12): its ways ride the wake and the tool result. */
@@ -141,6 +142,9 @@ export function openMergeActionIn(
  * settle owner (`createSettleOwners`).
  */
 export type SettleServiceHost = {
+  syncCaptainGate?(taskId: string): void;
+  closeHookCovers?: (record: TaskRecord) => boolean;
+  closeHook?: import("../hooks/closeHooks").CloseHook;
   /** The host's one clock (the ticker's). */
   now: () => number;
   tasks: TaskService;

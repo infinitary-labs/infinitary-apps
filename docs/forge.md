@@ -1427,6 +1427,7 @@ A continuing merge, on the task's own branch or any other, keeps the task and it
 A closing merge goes through the same gates and closes the task as merged.
 The captain's words on INF-2525: "if they both got raised, then we should make sure the merge card doesn't close the task directly".
 So every merged close shares one rule: a task closes as merged once its finishing change merged and nothing else on it is open - an open question of its crewmate's or the first mate's (`keepsTaskOpen`, `src/shared/cards.ts`), another of its pull requests that is open or could not be read, or a kept approval of another of its pull requests that has not run yet (`SettleService.stillOpen`).
+The person's `TaskCompleted` hooks are asked last, and one that holds the close keeps the merged task open ([hooks](hooks.md), "Before a task closes").
 A reviewed pull request's merge that declared it closes the task passes the task's own close rules too: its crewmate still working, a part it did not leave planned, or a task it waits on keeps it open (`SettleService.closeHeld`).
 With one open, the captain's Merge click, the first mate's merge and a kept approval merge without closing the task: the change is recorded as merged, the task, its working copy and its cards stay, and its crewmate hears the merge once with what is still open.
 The first mate's close of a change already merged refuses while one is open, and the watch on outside merges wakes the crewmate instead of closing.

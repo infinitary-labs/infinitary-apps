@@ -186,6 +186,7 @@ export class SettleReports {
       firstmateSteps.length === 0 &&
       raised.length === 0 &&
       unfiled.length === 0 &&
+      !result.hookHeld &&
       !this.freesWorkAwaitingStart(taskId)
     )
       return;
@@ -299,18 +300,21 @@ export class SettleReports {
     taskId: string,
     title: string,
     chose: string,
-    result: SettleOutcome & { issuer?: MergeIssuer },
+    result: SettleOutcome & { issuer?: MergeIssuer; held?: boolean },
     afterMerge: FiledAfterMergeStep[] = [],
     clicked = true,
     firstmateSteps: FirstmateAfterMergeStep[] = [],
     unfiledSteps: AfterMergeShown[] = [],
     raisedActions: RaisedRequiredAction[] = [],
+    once?: string,
   ): void {
     if (result.contention) return;
     this.host.notifyOp(
       {
+        ...(once ? { once } : {}),
         facts: {
           kind: "settled",
+          ...(result.held || result.hookHeld ? { held: true } : {}),
           issuer: result.issuer,
           task: { id: taskId, title },
           chose,

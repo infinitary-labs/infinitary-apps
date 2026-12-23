@@ -524,6 +524,15 @@ export class KeptMerge {
     const lease = this.locks.claim(taskId, "merge-pr");
     try {
       const authorization = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
+      const report = (result: SettleOutcome) =>
+        this.settle.reportOutcome(
+          taskId,
+          title,
+          "merge-pr",
+          undefined,
+          { ...result, issuer: authorization?.issuer },
+          undefined,
+        );
       const named = this.host.tasks.get(taskId);
       // The attempt is the request the app sent: its merge, read back at the
       // version it sent, is the app's own rather than one found made.
@@ -555,41 +564,35 @@ export class KeptMerge {
           then,
           authorization.issuer !== "captain" ? "app" : "captain",
         );
-        if (!result.continued)
-          this.settle.reportOutcome(
-            taskId,
-            title,
-            "merge-pr",
-            undefined,
-            { ...result, issuer: authorization.issuer },
-            undefined,
-          );
+        if (!result.continued) report(result);
         return;
       }
       this.approvals.consumeStanding(taskId, receipt);
       const record = this.host.tasks.get(taskId);
       const text = `Merged ${changeName(record, pull.number)} on ${placeOf(this.host.repos, record)}.${other.told}`;
       // Something else on the task still open keeps it open (INF-2525).
+      const recheck = () =>
+        this.settle.gateHeld(taskId, "merge-pr", authorization?.proceedWithOpen ?? false);
       const stillOpen = record
-        ? await this.settle.stillOpen(record, pull.number, authorization?.after)
+        ? await this.settle.stillOpen(
+            record,
+            pull.number,
+            authorization?.after,
+            pull.headSha,
+            recheck,
+          )
         : undefined;
       if (stillOpen) {
         this.host.tasks.delivery.recordChangeEvidence(taskId, {
           ci: "merged",
+          ...appMergeFacts(receipt),
           headSha: pull.headSha,
           ciAt: this.host.now(),
           ciWatch: undefined,
         });
-        const continued = { ok: true, text, continued: true, stillOpen };
+        const continued = this.settle.continued({ ok: true, text }, stillOpen);
         this.settle.finishContinued(taskId, undefined, continued);
-        this.settle.reportOutcome(
-          taskId,
-          title,
-          "merge-pr",
-          undefined,
-          { ...continued, issuer: authorization?.issuer },
-          undefined,
-        );
+        report(continued);
         return;
       }
       await this.closing.closeTask(taskId, {
@@ -600,14 +603,7 @@ export class KeptMerge {
         ...(other.line ? { data: { line: other.line.line, lineSaid: other.line.lineSaid } } : {}),
         delivery: { landedMode: "pr", ...appMergeFacts(receipt) },
       });
-      this.settle.reportOutcome(
-        taskId,
-        title,
-        "merge-pr",
-        undefined,
-        { ok: true, text, issuer: authorization?.issuer },
-        undefined,
-      );
+      report({ ok: true, text });
     } finally {
       lease.release();
     }

@@ -130217,6 +130217,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Tags`;
   }
+  function recordFactTracker() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المتتبّع`;
+      case "cs":
+        return `Tracker`;
+      case "de":
+        return `Tracker`;
+      case "es":
+        return `Tracker`;
+      case "fr":
+        return `Suivi`;
+      case "ja":
+        return `トラッカー`;
+      case "ko":
+        return `트래커`;
+      case "pl":
+        return `Tracker`;
+      case "pt-BR":
+        return `Tracker`;
+      case "ru":
+        return `Трекер`;
+      case "vi":
+        return `Theo dõi`;
+      case "zh-Hans":
+        return `跟踪器`;
+      case "zh-Hant":
+        return `追蹤器`;
+      case "en-XA":
+        return `[Ţŕáçķéŕ ~~~]`;
+      case "ar-XB":
+        return `‮Tracker‬`;
+    }
+    return `Tracker`;
+  }
   function recordFirstmateReplied(input2) {
     const title = input2.title;
     const words2 = input2.words;
@@ -189026,6 +189061,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Before a call`;
   }
+  function settingsHooksBeforeClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قبل إغلاق مهمة على أنها منجزة`;
+      case "cs":
+        return `Před uzavřením úkolu jako hotového`;
+      case "de":
+        return `Bevor eine Aufgabe als erledigt geschlossen wird`;
+      case "es":
+        return `Antes de que una tarea se cierre como terminada`;
+      case "fr":
+        return `Avant qu’une tâche soit close comme terminée`;
+      case "ja":
+        return `タスクを完了として閉じる前`;
+      case "ko":
+        return `작업이 완료로 닫히기 전`;
+      case "pl":
+        return `Przed zamknięciem zadania jako wykonanego`;
+      case "pt-BR":
+        return `Antes de uma tarefa ser fechada como concluída`;
+      case "ru":
+        return `Перед закрытием задачи как выполненной`;
+      case "vi":
+        return `Trước khi tác vụ được đóng là đã xong`;
+      case "zh-Hans":
+        return `任务以完成状态关闭前`;
+      case "zh-Hant":
+        return `任務以完成狀態關閉前`;
+      case "en-XA":
+        return `[Ɓéƒöŕé á ţášķ çļöšéš áš ðöñé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Before a task closes as done‬`;
+    }
+    return `Before a task closes as done`;
+  }
   function settingsHooksCallsApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -189380,37 +189450,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsHooksDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده، على كل نموذج. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة. لا يعمل شيء حتى تشغّل خطافًا أدناه.`;
+        return `شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده، على كل نموذج، وقبل إغلاق مهمة على أنها منجزة. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة أو أن يُبقي المهمة مفتوحة. لا يعمل شيء حتى تشغّل خطافًا أدناه.`;
       case "cs":
         return `Vlastní hooky Claude Code se spouštějí před každým voláním člena posádky a po něm, na každém modelu. Hook může volání zastavit nebo jeho výsledek označit za neúspěšný. Nic se nespustí, dokud níže nezapnete některý hook.`;
       case "de":
-        return `Führ deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, auf jedem Modell. Ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten. Nichts läuft, bis du unten einen Hook einschaltest.`;
+        return `Führ deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, auf jedem Modell, und bevor eine Aufgabe als erledigt geschlossen wird. Ein Hook kann einen Aufruf stoppen, sein Ergebnis als fehlgeschlagen werten oder eine Aufgabe offen halten. Nichts läuft, bis du unten einen Hook einschaltest.`;
       case "es":
-        return `Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, en cualquier modelo. Un hook puede detener una llamada o dar su resultado por fallido. No se ejecuta nada hasta que actives un hook abajo.`;
+        return `Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, en cualquier modelo, y antes de que una tarea se cierre como terminada. Un hook puede detener una llamada, dar su resultado por fallido o dejar una tarea abierta. No se ejecuta nada hasta que actives un hook abajo.`;
       case "fr":
-        return `Exécutez vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur tous les modèles. Un hook peut arrêter un appel ou faire échouer son résultat. Rien ne s’exécute tant que vous n’activez pas un hook ci-dessous.`;
+        return `Exécutez vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur tous les modèles, et avant qu’une tâche soit close comme terminée. Un hook peut arrêter un appel, faire échouer son résultat ou laisser une tâche ouverte. Rien ne s’exécute tant que vous n’activez pas un hook ci-dessous.`;
       case "ja":
-        return `乗組員の呼び出しの前後に、自分の Claude Code フックをどのモデルでも実行します。フックは呼び出しを止めたり、その結果を失敗にしたりできます。下でフックをオンにするまで、何も実行されません。`;
+        return `乗組員の呼び出しの前後と、タスクを完了として閉じる前に、自分の Claude Code フックをどのモデルでも実行します。フックは呼び出しを止めたり、その結果を失敗にしたり、タスクを開いたままにしたりできます。下でフックをオンにするまで、何も実行されません。`;
       case "ko":
-        return `모든 모델에서 선원의 각 호출 전후에 직접 만든 Claude Code 훅을 실행해요. 훅은 호출을 멈추거나 결과를 실패로 처리할 수 있어요. 아래에서 훅을 켜기 전에는 아무것도 실행되지 않아요.`;
+        return `모든 모델에서 선원의 각 호출 전후와 작업이 완료로 닫히기 전에 직접 만든 Claude Code 훅을 실행해요. 훅은 호출을 멈추거나, 결과를 실패로 처리하거나, 작업을 열어 둘 수 있어요. 아래에서 훅을 켜기 전에는 아무것도 실행되지 않아요.`;
       case "pl":
-        return `Uruchamiaj własne hooki Claude Code przed każdym wywołaniem członka załogi i po nim, na każdym modelu. Hook może zatrzymać wywołanie albo oznaczyć jego wynik jako nieudany. Nic się nie uruchomi, dopóki nie włączysz hooka poniżej.`;
+        return `Uruchamiaj własne hooki Claude Code przed każdym wywołaniem członka załogi i po nim, na każdym modelu, oraz przed zamknięciem zadania jako wykonanego. Hook może zatrzymać wywołanie, oznaczyć jego wynik jako nieudany albo zostawić zadanie otwarte. Nic się nie uruchomi, dopóki nie włączysz hooka poniżej.`;
       case "pt-BR":
-        return `Execute seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, em qualquer modelo. Um hook pode parar uma chamada ou marcar o resultado dela como falha. Nada é executado até você ativar um hook abaixo.`;
+        return `Execute seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, em qualquer modelo, e antes de uma tarefa ser fechada como concluída. Um hook pode parar uma chamada, marcar o resultado dela como falha ou manter uma tarefa aberta. Nada é executado até você ativar um hook abaixo.`;
       case "ru":
-        return `Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа, на любой модели. Хук может остановить вызов или признать его результат неудачным. Ничего не запускается, пока вы не включите хук ниже.`;
+        return `Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа, на любой модели, и перед тем, как задача закроется как выполненная. Хук может остановить вызов, признать его результат неудачным или оставить задачу открытой. Ничего не запускается, пока вы не включите хук ниже.`;
       case "vi":
-        return `Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, trên mọi mô hình. Một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại. Không có gì chạy cho đến khi bạn bật một hook bên dưới.`;
+        return `Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, trên mọi mô hình, và trước khi một tác vụ được đóng là đã xong. Một hook có thể dừng lệnh gọi, đánh dấu kết quả của nó là thất bại hoặc giữ tác vụ mở. Không có gì chạy cho đến khi bạn bật một hook bên dưới.`;
       case "zh-Hans":
-        return `在每个模型上，于每次船员调用前后运行你自己的 Claude Code 钩子。钩子可以停止一次调用，或把它的结果判为失败。在你于下方打开某个钩子之前，什么都不会运行。`;
+        return `在每个模型上，于每次船员调用前后，以及任务以完成状态关闭前，运行你自己的 Claude Code 钩子。钩子可以停止一次调用、把它的结果判为失败，或让任务保持打开。在你于下方打开某个钩子之前，什么都不会运行。`;
       case "zh-Hant":
-        return `在每個模型上，於每次船員呼叫前後執行你自己的 Claude Code Hook。Hook 可以停止一次呼叫，或把它的結果判為失敗。在你於下方開啟某個 Hook 之前，什麼都不會執行。`;
+        return `在每個模型上，於每次船員呼叫前後，以及任務以完成狀態關閉前，執行你自己的 Claude Code Hook。Hook 可以停止一次呼叫、把它的結果判為失敗，或讓任務保持開啟。在你於下方開啟某個 Hook 之前，什麼都不會執行。`;
       case "en-XA":
-        return `[Ŕûñ ýöûŕ öŵñ Çļáûðé Çöðé ĥööķš ƀéƒöŕé áñð áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ, öñ éṽéŕý ɱöðéļ. Å ĥööķ çáñ šţöþ á çáļļ öŕ ƒáîļ îţš ŕéšûļţ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû ţûŕñ öñ á ĥööķ ƀéļöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŕûñ ýöûŕ öŵñ Çļáûðé Çöðé ĥööķš ƀéƒöŕé áñð áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ, öñ éṽéŕý ɱöðéļ, áñð ƀéƒöŕé á ţášķ çļöšéš áš ðöñé. Å ĥööķ çáñ šţöþ á çáļļ, ƒáîļ îţš ŕéšûļţ öŕ ķééþ á ţášķ öþéñ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû ţûŕñ öñ á ĥööķ ƀéļöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Run your own Claude Code hooks before and after each crewmate call, on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook below.‬`;
+        return `‮Run your own Claude Code hooks before and after each crewmate call, on every model, and before a task closes as done. A hook can stop a call, fail its result or keep a task open. Nothing runs until you turn on a hook below.‬`;
     }
-    return `Run your own Claude Code hooks before and after each crewmate call, on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook below.`;
+    return `Run your own Claude Code hooks before and after each crewmate call, on every model, and before a task closes as done. A hook can stop a call, fail its result or keep a task open. Nothing runs until you turn on a hook below.`;
   }
   function settingsHooksFile(input2) {
     const fingerprint = input2.fingerprint;
@@ -189731,6 +189801,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary runs only hooks before and after a call.‬`;
     }
     return `Infinitary runs only hooks before and after a call.`;
+  }
+  function settingsHooksNotRunEventOrClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يشغّل Infinitary إلا الخطافات التي تأتي قبل الاستدعاء وبعده وقبل إغلاق مهمة.`;
+      case "cs":
+        return `Infinitary spouští jen hooky před voláním a po něm a před uzavřením úkolu.`;
+      case "de":
+        return `Infinitary führt nur Hooks vor und nach einem Aufruf und vor dem Schließen einer Aufgabe aus.`;
+      case "es":
+        return `Infinitary solo ejecuta hooks antes y después de una llamada y antes de que se cierre una tarea.`;
+      case "fr":
+        return `Infinitary n’exécute que les hooks placés avant et après un appel et avant la clôture d’une tâche.`;
+      case "ja":
+        return `Infinitary が実行するのは、呼び出しの前後と、タスクを閉じる前のフックだけです。`;
+      case "ko":
+        return `Infinitary는 호출 전후와 작업을 닫기 전의 훅만 실행해요.`;
+      case "pl":
+        return `Infinitary uruchamia tylko hooki przed wywołaniem i po nim oraz przed zamknięciem zadania.`;
+      case "pt-BR":
+        return `O Infinitary só executa hooks antes e depois de uma chamada e antes de uma tarefa ser fechada.`;
+      case "ru":
+        return `Infinitary запускает только хуки до и после вызова и перед закрытием задачи.`;
+      case "vi":
+        return `Infinitary chỉ chạy hook trước và sau lệnh gọi và trước khi một tác vụ đóng.`;
+      case "zh-Hans":
+        return `Infinitary 只运行调用前后和任务关闭前的钩子。`;
+      case "zh-Hant":
+        return `Infinitary 只執行呼叫前後和任務關閉前的 Hook。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŕûñš öñļý ĥööķš ƀéƒöŕé áñð áƒţéŕ á çáļļ áñð ƀéƒöŕé á ţášķ çļöšéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary runs only hooks before and after a call and before a task closes.‬`;
+    }
+    return `Infinitary runs only hooks before and after a call and before a task closes.`;
   }
   function settingsHooksNotRunLargeFile() {
     switch (currentLanguage()) {
@@ -191175,37 +191280,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsHooksWhere() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعمل الخطافات على الكمبيوتر الذي يشغّل فرد الطاقم، داخل نسخة عمله. يحتفظ Infinitary بنسخة من كل أمر ومن الملفات التي يذكرها؛ أما ما تفعله البرامج التي يبدؤها فلا يُحتفظ به.`;
+        return `تعمل خطافات الاستدعاء على الحاسوب الذي يشغّل فرد الطاقم، داخل نسخة عمله، وتعمل الخطافات التي تسبق إغلاق مهمة على حاسوب نائب القبطان. يحتفظ Infinitary بنسخة من كل أمر ومن الملفات التي يذكرها؛ أما ما تفعله البرامج التي يبدؤها فلا يُحتفظ به.`;
       case "cs":
         return `Hooky se spouštějí na počítači, na kterém běží člen posádky, v jeho pracovní kopii. Aplikace Infinitary si uchovává kopii každého příkazu a souborů, které uvádí; co dělají programy, které spouštějí, se neuchovává.`;
       case "de":
-        return `Hooks laufen auf dem Computer, der das Crewmitglied ausführt, in seiner Arbeitskopie. Infinitary behält eine Kopie jedes Befehls und der Dateien, die er nennt; was die gestarteten Programme tun, wird nicht festgehalten.`;
+        return `Hooks zu einem Aufruf laufen auf dem Computer, der das Crewmitglied ausführt, in seiner Arbeitskopie; Hooks vor dem Schließen einer Aufgabe laufen auf dem Computer deines ersten Offiziers. Infinitary behält eine Kopie jedes Befehls und der Dateien, die er nennt; was die gestarteten Programme tun, wird nicht festgehalten.`;
       case "es":
-        return `Los hooks se ejecutan en el ordenador que ejecuta al tripulante, en su copia de trabajo. Infinitary guarda una copia de cada comando y de los archivos que indica; lo que hacen los programas que inician no se guarda.`;
+        return `Los hooks de una llamada se ejecutan en la computadora que ejecuta al tripulante, en su copia de trabajo; los que van antes de que se cierre una tarea se ejecutan en la computadora de tu primer oficial. Infinitary guarda una copia de cada comando y de los archivos que indica; lo que hacen los programas que inician no se guarda.`;
       case "fr":
-        return `Les hooks s'exécutent sur l'ordinateur qui fait tourner le membre d'équipage, dans sa copie de travail. Infinitary garde une copie de chaque commande et des fichiers qu'elle nomme ; ce que font les programmes lancés n'est pas conservé.`;
+        return `Les hooks d’un appel s’exécutent sur l’ordinateur qui fait tourner l’équipier, dans sa copie de travail ; ceux placés avant la clôture d’une tâche s’exécutent sur l’ordinateur de votre second. Infinitary garde une copie de chaque commande et des fichiers qu’elle nomme ; ce que font les programmes lancés n’est pas conservé.`;
       case "ja":
-        return `フックはクルーを動かすコンピュータ上の、その作業コピーで実行されます。Infinitary は各コマンドと指定されたファイルのコピーを保持しますが、起動されるプログラムの動作は保持しません。`;
+        return `呼び出しのフックは、乗組員を動かすコンピューター上の、その作業コピーで実行されます。タスクを閉じる前のフックは、一等航海士のコンピューターで実行されます。Infinitary は各コマンドと指定されたファイルのコピーを保持しますが、起動されるプログラムの動作は保持しません。`;
       case "ko":
-        return `후크는 크루원을 실행하는 컴퓨터에서, 그 작업 사본 안에서 실행돼요. Infinitary는 각 명령과 명령이 지정한 파일의 사본을 보관하지만, 명령이 시작하는 프로그램의 동작은 보관하지 않아요.`;
+        return `호출의 훅은 선원을 실행하는 컴퓨터에서, 그 작업 사본 안에서 실행돼요. 작업을 닫기 전의 훅은 일등항해사의 컴퓨터에서 실행돼요. Infinitary는 각 명령과 명령이 지정한 파일의 사본을 보관하지만, 명령이 시작하는 프로그램의 동작은 보관하지 않아요.`;
       case "pl":
-        return `Hooki działają na komputerze, na którym pracuje członek załogi, w jego kopii roboczej. Infinitary zachowuje kopię każdego polecenia i plików, które ono wymienia; tego, co robią uruchamiane przez nie programy, nie zachowuje.`;
+        return `Hooki wywołań działają na komputerze, na którym pracuje członek załogi, w jego kopii roboczej, a hooki przed zamknięciem zadania na komputerze twojego pierwszego oficera. Infinitary zachowuje kopię każdego polecenia i plików, które ono wymienia; tego, co robią uruchamiane przez nie programy, nie zachowuje.`;
       case "pt-BR":
-        return `Os hooks rodam no computador que roda o tripulante, na cópia de trabalho dele. O Infinitary guarda uma cópia de cada comando e dos arquivos que ele indica; o que os programas iniciados fazem não é guardado.`;
+        return `Os hooks de uma chamada rodam no computador que roda o tripulante, na cópia de trabalho dele; os hooks de antes de uma tarefa ser fechada rodam no computador do seu imediato. O Infinitary guarda uma cópia de cada comando e dos arquivos que ele indica; o que os programas iniciados fazem não é guardado.`;
       case "ru":
-        return `Хуки выполняются на компьютере, где работает член экипажа, в его рабочей копии. Infinitary хранит копию каждой команды и названных ею файлов; что делают запускаемые программы, не сохраняется.`;
+        return `Хуки вызовов выполняются на компьютере, где работает член экипажа, в его рабочей копии, а хуки перед закрытием задачи — на компьютере вашего старпома. Infinitary хранит копию каждой команды и названных ею файлов; что делают запускаемые программы, не сохраняется.`;
       case "vi":
-        return `Hook chạy trên máy tính chạy thuyền viên, trong bản sao làm việc của nó. Infinitary giữ bản sao của từng lệnh và các tệp nó nêu; những gì chương trình được khởi chạy làm thì không được giữ.`;
+        return `Hook của lệnh gọi chạy trên máy tính chạy thủy thủ, trong bản sao làm việc của thủy thủ đó; hook trước khi một tác vụ đóng chạy trên máy tính của thuyền phó. Infinitary giữ bản sao của từng lệnh và các tệp nó nêu; những gì chương trình được khởi chạy làm thì không được giữ.`;
       case "zh-Hans":
-        return `钩子在运行船员的电脑上、在其工作副本中运行。Infinitary 会保留每条命令及其指定文件的副本；命令启动的程序做什么不会被保留。`;
+        return `调用的钩子在运行船员的电脑上、在其工作副本中运行；任务关闭前的钩子在大副的电脑上运行。Infinitary 会保留每条命令及其指定文件的副本；命令启动的程序做什么不会被保留。`;
       case "zh-Hant":
-        return `鉤子在執行船員的電腦上、在其工作副本中執行。Infinitary 會保留每條指令及其指定檔案的副本；指令啟動的程式做什麼不會被保留。`;
+        return `呼叫的 Hook 在執行船員的電腦上、在其工作副本中執行；任務關閉前的 Hook 在大副的電腦上執行。Infinitary 會保留每條指令及其指定檔案的副本；指令啟動的程式做什麼不會被保留。`;
       case "en-XA":
-        return `[Ĥööķš ŕûñ öñ ţĥé çöɱþûţéŕ ţĥáţ ŕûñš ţĥé çŕéŵɱáţé, îñ îţš ŵöŕķîñĝ çöþý. Îñƒîñîţáŕý ķééþš á çöþý öƒ éáçĥ çöɱɱáñð áñð ţĥé ƒîļéš îţ ñáɱéš; ŵĥáţ ţĥé þŕöĝŕáɱš ţĥéý šţáŕţ ðö îš ñöţ ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĥööķš áŕöûñð á çáļļ ŕûñ öñ ţĥé çöɱþûţéŕ ţĥáţ ŕûñš ţĥé çŕéŵɱáţé, îñ îţš ŵöŕķîñĝ çöþý; ĥööķš ƀéƒöŕé á ţášķ çļöšéš ŕûñ öñ ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ. Îñƒîñîţáŕý ķééþš á çöþý öƒ éáçĥ çöɱɱáñð áñð ţĥé ƒîļéš îţ ñáɱéš; ŵĥáţ ţĥé þŕöĝŕáɱš ţĥéý šţáŕţ ðö îš ñöţ ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Hooks run on the computer that runs the crewmate, in its working copy. Infinitary keeps a copy of each command and the files it names; what the programs they start do is not kept.‬`;
+        return `‮Hooks around a call run on the computer that runs the crewmate, in its working copy; hooks before a task closes run on your first mate's computer. Infinitary keeps a copy of each command and the files it names; what the programs they start do is not kept.‬`;
     }
-    return `Hooks run on the computer that runs the crewmate, in its working copy. Infinitary keeps a copy of each command and the files it names; what the programs they start do is not kept.`;
+    return `Hooks around a call run on the computer that runs the crewmate, in its working copy; hooks before a task closes run on your first mate's computer. Infinitary keeps a copy of each command and the files it names; what the programs they start do is not kept.`;
   }
   function settingsHooksWrite() {
     switch (currentLanguage()) {
@@ -290681,6 +290786,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordFactResult,
     recordFactRunsOn,
     recordFactTags,
+    recordFactTracker,
     recordFirstmateReplied,
     recordFirstmateRepliedUntitled,
     recordFoldedMore,
@@ -292197,6 +292303,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsHooks,
     settingsHooksAfter,
     settingsHooksBefore,
+    settingsHooksBeforeClose,
     settingsHooksCallsApp,
     settingsHooksCallsEdit,
     settingsHooksCallsEvery,
@@ -292217,6 +292324,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsHooksManagedOnly,
     settingsHooksNone,
     settingsHooksNotRunEvent,
+    settingsHooksNotRunEventOrClose,
     settingsHooksNotRunLargeFile,
     settingsHooksNotRunLongCommand,
     settingsHooksNotRunMatcher,
@@ -297992,6 +298100,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordFactResult": [],
     "recordFactRunsOn": [],
     "recordFactTags": [],
+    "recordFactTracker": [],
     "recordFirstmateReplied": ["title", "words"],
     "recordFirstmateRepliedUntitled": ["words"],
     "recordFoldedMore": ["count"],
@@ -299508,6 +299617,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsHooks": [],
     "settingsHooksAfter": [],
     "settingsHooksBefore": [],
+    "settingsHooksBeforeClose": [],
     "settingsHooksCallsApp": [],
     "settingsHooksCallsEdit": [],
     "settingsHooksCallsEvery": [],
@@ -299528,6 +299638,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsHooksManagedOnly": [],
     "settingsHooksNone": [],
     "settingsHooksNotRunEvent": [],
+    "settingsHooksNotRunEventOrClose": [],
     "settingsHooksNotRunLargeFile": [],
     "settingsHooksNotRunLongCommand": [],
     "settingsHooksNotRunMatcher": [],
@@ -317367,6 +317478,12 @@ ${startersHtml()}`;
       /** Login, panel recovery and runbook files on the first mate's computer. */
       homeSettings: literal(true).optional(),
       /**
+       * The first mate's computer runs a hook before a task closes (the
+       * `task-close-hooks` contract change), so Settings → General offers that
+       * moment (docs/hooks.md).
+       */
+      taskCloseHooks: literal(true).optional(),
+      /**
        * The first mate takes a whole set of pictures in one message (the
        * `message-picture-sets` contract change), so a message from this Mac may
        * carry more than four (docs/composer.md, "Paste and limits").
@@ -326637,6 +326754,7 @@ ${startersHtml()}`;
     basis: object({ ref: string(), verified: boolean() }).nullable(),
     /** Firstmate's declared reason for building without a plan, if any. */
     skippedPlanBecause: string().nullable(),
+    externalRef: string().optional(),
     /** The rendered brief the crewmate ran from. */
     brief: string(),
     /** The latest complete report; an answer given on a card reads as the card's words. */

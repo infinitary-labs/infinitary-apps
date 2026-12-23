@@ -7,6 +7,7 @@ import * as m from "@shared/i18n/messages.generated";
 export function hookWhenWords(event: string): string {
   if (event === "PreToolUse") return m.settingsHooksBefore();
   if (event === "PostToolUse") return m.settingsHooksAfter();
+  if (event === "TaskCompleted") return m.settingsHooksBeforeClose();
   return event;
 }
 
@@ -78,11 +79,11 @@ export function hookStateWords(state: HookState): string {
   }
 }
 
-/** Why a hook found does not run. */
-export function hookNotRunWords(why: HookNotRun): string {
+/** Why a hook found does not run; `closes` says whether a hook of this kind may run before a task closes. */
+export function hookNotRunWords(why: HookNotRun, closes = false): string {
   switch (why) {
     case "event":
-      return m.settingsHooksNotRunEvent();
+      return closes ? m.settingsHooksNotRunEventOrClose() : m.settingsHooksNotRunEvent();
     case "type":
       return m.settingsHooksNotRunType();
     case "matcher":

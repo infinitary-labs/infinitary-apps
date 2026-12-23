@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ANSWER_DONE_LABEL } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
+import { commandHook, quitDuringHook, relaunch } from "../../../tests/helpers/commandHook";
 import {
   completionBody,
   type FakeCrewmate,
@@ -15,6 +16,8 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { initAttachmentsDir } from "../attachments";
 import {
   ABANDON,
   APPROVE_AND_BUILD,
@@ -28,6 +31,7 @@ import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
 import { isCardClosedSteer } from "./captainWakes";
 import type { CrewmateSpec } from "./crewSession";
+import { readerSavedLine } from "./readerData";
 import { renderWake } from "./wakes";
 import { branchFromSource, handOffShape, sourceComingHome } from "./workShape";
 
@@ -448,8 +452,12 @@ describe("the deliverable axis (Task B)", () => {
   });
 
   // INF-1879 replaces INF-1732's implicit close receipt with explicit Done.
-  async function answerCardUp(crewmate: FakeCrewmate, actions: EmittedAction[] = []) {
-    const harness = await investigation(crewmate);
+  async function answerCardUp(
+    crewmate: FakeCrewmate,
+    actions: EmittedAction[] = [],
+    extras: SetupExtras = {},
+  ) {
+    const harness = await investigation(crewmate, extras);
     harness.specs[0]?.onCard?.({
       title: "The answer",
       body: "<p>INF-1718 stayed open because no report set the finished flag.</p>",
@@ -466,6 +474,180 @@ describe("the deliverable axis (Task B)", () => {
     return { ...harness, card };
   }
 
+  function heldAnswer(actions: EmittedAction[] = []) {
+    return answerCardUp(fakeCrewmate(), actions, {
+      hooks: commandHook(() => "echo incomplete >&2; exit 2"),
+    });
+  }
+
+  it.each(["host", "captain", "reader"] as const)(
+    "tells the %s choice ahead of a hook's hold",
+    async (path) => {
+      const by = path === "reader" ? "captain" : path;
+      const { supervisor, card, tasks, taskId, opWakes } = await heldAnswer([
+        { id: "read", label: "Read", default: true },
+        { id: "later", label: "Later" },
+      ]);
+      if (path === "reader") {
+        const get = tasks.get.bind(tasks);
+        vi.spyOn(tasks, "get").mockImplementation((id) => {
+          const task = get(id);
+          return id === taskId && task?.shape
+            ? { ...task, shape: { ...task.shape, unsafe_data_reader: true } }
+            : task;
+        });
+      }
+      if (by === "host")
+        vi.spyOn(tasks, "decisionCardsOf").mockReturnValue({ value: "choose", source: "task" });
+      const carried = {
+        notes: [
+          { key: "a", start: 0, kind: "text", excerpt: "meter", comment: "check again", line: 1 },
+        ],
+        pictures: [
+          {
+            kind: "image" as const,
+            id: "p",
+            name: "meter.png",
+            mimeType: "image/png" as const,
+            bytes: 1,
+            sha256: "a".repeat(64),
+            file: "p/meter.png",
+          },
+        ],
+      };
+      supervisor.settling.declared.closeAnsweredTask(
+        card,
+        { how: "chose", action: "read" },
+        by,
+        carried,
+      );
+      await vi.waitFor(() => expect(opWakes.some((w) => w.line.includes("incomplete"))).toBe(true));
+      const told = opWakes.findIndex((w) => w.wake.facts.kind === "card-choice");
+      expect(told).toBeLessThan(opWakes.findIndex((w) => w.line.includes("incomplete")));
+      const wake = opWakes[told];
+      if (path === "reader") {
+        expect(wake?.line).toContain(readerSavedLine(`card:${card.id}`, card.title));
+        expect(wake?.line).toContain(readerSavedLine(`card:${card.id}`, "Read"));
+      }
+      expect(wake).toMatchObject({
+        ref: taskId,
+        wake: { facts: { choice: { id: "read", carried } } },
+      });
+      expect(wake?.wake.facts).not.toHaveProperty("carriedOut");
+      if (by === "host") {
+        expect(wake?.line).toContain("the user did not pick it");
+        expect(wake?.line).toContain("this task's Decision cards setting");
+        expect(wake?.line).not.toContain("[user]");
+      }
+      expect(opWakes.find((w) => w.line.includes("incomplete"))?.line).toContain(
+        by === "host" ? "The app chose" : "The captain chose",
+      );
+    },
+  );
+  const twoChoices: EmittedAction[] = [
+    { id: "read", label: "Read", default: true },
+    { id: "later", label: "Later" },
+  ];
+  it("tells a choice its hook passes once, in the close's receipt", async () => {
+    const { supervisor, card, tasks, taskId, inbox, opWakes } = await answerCardUp(
+      fakeCrewmate(),
+      twoChoices,
+      { hooks: commandHook(() => "exit 0") },
+    );
+    supervisor.cardActions.act(card.id, "read", "chrome");
+    await vi.waitFor(() => expect(tasks.get(taskId)?.status).toBe("done"));
+    expect(opWakes.filter((w) => w.wake.facts.kind === "card-choice")).toEqual([]);
+    expect(inbox.pending(FIRSTMATE_RECIPIENT).map((row) => row.facts?.kind)).toEqual([
+      "answer-closed",
+    ]);
+  });
+  it("tells a choice a quit cut off once at the next launch, and no choice twice", async () => {
+    initAttachmentsDir(scratchDir("cut-choice-"));
+    const app = await answerCardUp(fakeCrewmate(), twoChoices, {
+      hooks: commandHook(() => "exit 0"),
+    });
+    const hung = quitDuringHook();
+    app.supervisor.cardActions.act(app.card.id, "read", "chrome", {
+      answers: [],
+      notes: [
+        { start: 0, key: "a", kind: "text", excerpt: "INF", comment: "check again", line: 1 },
+      ],
+      images: [{ mimeType: "image/png", data: "iVBORw0KGgo=", name: "meter.png" }],
+    });
+    await vi.waitFor(() => expect(hung).toHaveBeenCalled());
+    const first = await relaunch(app);
+    expect(first.wakes.map((row) => row.facts)).toMatchObject([
+      {
+        kind: "card-choice",
+        to: "firstmate",
+        card: { id: app.card.id },
+        choice: { id: "read", carried: { pictures: [{ name: "meter.png" }] } },
+      },
+      { kind: "settled", held: true },
+    ]);
+    expect(renderWake(first.wakes[0] ?? "")).toContain("check again");
+    expect(first.notices).toEqual([expect.stringContaining("The task is still open")]);
+    expect((await relaunch(app)).wakes).toEqual([]);
+    // A later ask cut short says only that the task is open: the choice was heard.
+    quitDuringHook();
+    void first.supervisor.settling.done.close(app.taskId, { why: "answered" });
+    await vi.waitFor(() => expect(hung).toHaveBeenCalledTimes(2));
+    expect((await relaunch(app)).wakes.map((row) => row.facts?.kind)).toEqual(["settled"]);
+  });
+  it.each(["with", "without"])(
+    "handles Done %s a hook while another settle holds the task",
+    async (mode) => {
+      const { supervisor, tasks, taskId, opWakes } =
+        mode === "with" ? await heldAnswer() : await answerCardUp(fakeCrewmate());
+      const lease = supervisor.settling.locks.claim(taskId, "merge-pr");
+      try {
+        supervisor.hostOps.runTaskOp(taskId, "answer-done");
+        if (mode === "without") {
+          await tick();
+          expect(tasks.get(taskId)?.status).toBe("done");
+        } else {
+          await vi.waitFor(() =>
+            expect(opWakes.some((w) => w.line.includes("incomplete"))).toBe(true),
+          );
+          expect(supervisor.settling.locks.holder(taskId)).toBe("merge-pr");
+        }
+      } finally {
+        lease.release();
+      }
+    },
+  );
+
+  it("reaches the hook again after a held crewmate sign-off", async () => {
+    const { supervisor, taskId, card, opWakes } = await heldAnswer();
+    const asked = supervisor.cards.addMessage(card.id, "captain", "Anything else?").id;
+    supervisor.cards.replyFromCrewmate(taskId, {
+      cardId: card.id,
+      text: "Nothing else.",
+      answersMessage: asked,
+      signsOff: true,
+    });
+    await vi.waitFor(() => expect(opWakes.some((w) => w.line.includes("incomplete"))).toBe(true));
+    expect(await supervisor.settling.done.close(taskId, { why: "answered" })).toMatchObject({
+      ok: false,
+      text: expect.stringContaining("incomplete"),
+    });
+  });
+
+  it("holds Done and tells the first mate what was chosen", async () => {
+    const { supervisor, tasks, taskId, opWakes } = await heldAnswer();
+    supervisor.hostOps.runTaskOp(taskId, "answer-done");
+    await tick();
+    expect(tasks.get(taskId)?.status).toBe("active");
+    await vi.waitFor(() =>
+      expect(opWakes.map((w) => w.line).join(" ")).toMatch(/marked answer Done.*incomplete/),
+    );
+    expect(tasks.capture.resultHandoffOf(taskId)).toBeTruthy();
+    expect(await supervisor.settling.done.close(taskId, { why: "answered" })).toMatchObject({
+      ok: false,
+      text: expect.stringContaining("incomplete"),
+    });
+  });
+
   it("closes the answer task answered when the captain presses Done on its marked answer note, with no finished report (INF-1732)", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, tasks, taskId, card } = await answerCardUp(crewmate);
@@ -480,6 +662,7 @@ describe("the deliverable axis (Task B)", () => {
     expect(supervisor.hostOps.runTaskOp(taskId, "answer-done")).toBeUndefined();
     await tick();
     expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "answered" });
+    expect(tasks.capture.resultHandoffOf(taskId)).toBe(false);
     // The task is closed: its crewmate has no close left to judge.
     expect(crewmate.promptCalls.slice(prompts).filter(isCardClosedSteer)).toEqual([]);
   });

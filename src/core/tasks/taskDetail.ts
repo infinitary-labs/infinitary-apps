@@ -241,6 +241,7 @@ export function taskDetailOf(
     // The basis as the record names it, its verdict derived now.
     basis: tasks.graph.basisOf(record),
     skippedPlanBecause: record.shape?.skipped_plan_because ?? null,
+    externalRef: record.delivery?.externalRef,
     // A brief kept for its reader's words reads here as tools.
     brief: renderKeptAppToolMentions(record.prompt, "tools"),
     outcome: readableOutcome(record, timeline),

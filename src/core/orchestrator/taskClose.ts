@@ -99,7 +99,7 @@ type MergedClose = "merged" | "landed";
  * receipt (`currentReceipt`): landed when the work went into a local main
  * line, merged otherwise; undefined while its change has not merged.
  */
-function mergedClose(record: TaskRecord): MergedClose | undefined {
+export function mergedClose(record: TaskRecord): MergedClose | undefined {
   if (currentReceipt(record)?.outcome !== "merged") return undefined;
   const mode = record.delivery?.landedMode;
   return mode && mode !== "pr" ? "landed" : "merged";

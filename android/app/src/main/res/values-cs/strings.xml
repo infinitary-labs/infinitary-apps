@@ -5504,6 +5504,7 @@
     <string name="recordFactResult">Výsledek</string>
     <string name="recordFactRunsOn">Běží na</string>
     <string name="recordFactTags">Štítky</string>
+    <string name="recordFactTracker">Tracker</string>
     <string name="recordFirstmateReplied">První důstojník odpověděl pod kartou „%1$s“: %2$s</string>
     <string name="recordFirstmateRepliedUntitled">První důstojník odpověděl pod kartou: %1$s</string>
     <plurals name="recordFoldedMore">
@@ -7285,6 +7286,7 @@
     <string name="settingsHooks">Hooky</string>
     <string name="settingsHooksAfter">Po volání</string>
     <string name="settingsHooksBefore">Před voláním</string>
+    <string name="settingsHooksBeforeClose">Před uzavřením úkolu jako hotového</string>
     <string name="settingsHooksCallsApp">vlastní nástroje aplikace Infinitary</string>
     <string name="settingsHooksCallsEdit">úpravy souborů</string>
     <string name="settingsHooksCallsEvery">každé volání</string>
@@ -7305,6 +7307,7 @@
     <string name="settingsHooksManagedOnly">Vaše organizace spouští jen své vlastní hooky, takže vaše hooky a hooky vašich projektů jsou vypnuté.</string>
     <string name="settingsHooksNone">Ve vašich uživatelských nastaveních Claude Code ani v nastaveních .claude vašich projektů nebyly nalezeny žádné hooky.</string>
     <string name="settingsHooksNotRunEvent">Infinitary spouští jen hooky před voláním a po něm.</string>
+    <string name="settingsHooksNotRunEventOrClose">Infinitary spouští jen hooky před voláním a po něm a před uzavřením úkolu.</string>
     <string name="settingsHooksNotRunLargeFile">Jeho příkaz uvádí soubor větší než 1 MiB, jehož kopii si aplikace Infinitary neuchovává.</string>
     <string name="settingsHooksNotRunLongCommand">Jeho příkaz je příliš dlouhý na spuštění.</string>
     <string name="settingsHooksNotRunMatcher">Jeho matcher není vzor, který aplikace Infinitary umí přečíst.</string>

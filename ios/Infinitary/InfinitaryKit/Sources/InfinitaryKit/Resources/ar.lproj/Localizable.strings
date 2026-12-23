@@ -4415,6 +4415,7 @@
 "recordFactResult" = "الناتج";
 "recordFactRunsOn" = "تعمل على";
 "recordFactTags" = "الوسوم";
+"recordFactTracker" = "المتتبّع";
 "recordFirstmateReplied" = "ردّ نائب القبطان في «%1$@»: %2$@";
 "recordFirstmateRepliedUntitled" = "ردّ نائب القبطان في بطاقة: %1$@";
 "recordFromCommand" = "%2$@ عبر %1$@.";
@@ -5878,6 +5879,7 @@
 "settingsHooks" = "الخطافات";
 "settingsHooksAfter" = "بعد الاستدعاء";
 "settingsHooksBefore" = "قبل الاستدعاء";
+"settingsHooksBeforeClose" = "قبل إغلاق مهمة على أنها منجزة";
 "settingsHooksCallsApp" = "أدوات Infinitary الخاصة";
 "settingsHooksCallsEdit" = "تعديل الملفات";
 "settingsHooksCallsEvery" = "كل استدعاء";
@@ -5888,7 +5890,7 @@
 "settingsHooksCallsWeb" = "قراءة الويب";
 "settingsHooksCallsWrite" = "الملفات الجديدة";
 "settingsHooksChangedNote" = "تغيّر هذا الخطاف منذ أن شغّلته. تبقى النسخة التي وافقت عليها، أدناه، تعمل حتى تشغّله مجددًا.";
-"settingsHooksDescription" = "شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده، على كل نموذج. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة. لا يعمل شيء حتى تشغّل خطافًا أدناه.";
+"settingsHooksDescription" = "شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده، على كل نموذج، وقبل إغلاق مهمة على أنها منجزة. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة أو أن يُبقي المهمة مفتوحة. لا يعمل شيء حتى تشغّل خطافًا أدناه.";
 "settingsHooksFile" = "%2$@ · %1$@";
 "settingsHooksFileNotText" = "هذا الملف ليس نصًا.";
 "settingsHooksFileUnreadable" = "تعذّرت قراءة هذا الملف.";
@@ -5898,6 +5900,7 @@
 "settingsHooksManagedOnly" = "لا تشغّل مؤسستك إلا خطافاتها الخاصة، لذا خطافاتك وخطافات مشاريعك متوقفة.";
 "settingsHooksNone" = "لم يُعثر على خطافات في إعدادات المستخدم في Claude Code ولا في إعدادات .claude لمشاريعك.";
 "settingsHooksNotRunEvent" = "لا يشغّل Infinitary إلا الخطافات التي تأتي قبل الاستدعاء وبعده.";
+"settingsHooksNotRunEventOrClose" = "لا يشغّل Infinitary إلا الخطافات التي تأتي قبل الاستدعاء وبعده وقبل إغلاق مهمة.";
 "settingsHooksNotRunLargeFile" = "يذكر أمره ملفًا أكبر من 1 ميبيبايت، ولا يحتفظ Infinitary بنسخة منه.";
 "settingsHooksNotRunLongCommand" = "أمره أطول من أن يُشغَّل.";
 "settingsHooksNotRunMatcher" = "مُطابِقه ليس نمطًا يستطيع Infinitary قراءته.";
@@ -5939,7 +5942,7 @@
 "settingsHooksTurnOn" = "تشغيل";
 "settingsHooksTurnOnAgain" = "التشغيل مجددًا";
 "settingsHooksWhenCalls" = "%2$@: %1$@، على كل نموذج";
-"settingsHooksWhere" = "تعمل الخطافات على الكمبيوتر الذي يشغّل فرد الطاقم، داخل نسخة عمله. يحتفظ Infinitary بنسخة من كل أمر ومن الملفات التي يذكرها؛ أما ما تفعله البرامج التي يبدؤها فلا يُحتفظ به.";
+"settingsHooksWhere" = "تعمل خطافات الاستدعاء على الحاسوب الذي يشغّل فرد الطاقم، داخل نسخة عمله، وتعمل الخطافات التي تسبق إغلاق مهمة على حاسوب نائب القبطان. يحتفظ Infinitary بنسخة من كل أمر ومن الملفات التي يذكرها؛ أما ما تفعله البرامج التي يبدؤها فلا يُحتفظ به.";
 "settingsHooksWrite" = "إضافة خطاف";
 "settingsHooksWriteAdd" = "إضافة";
 "settingsHooksWriteCommand" = "الأمر";

@@ -279,6 +279,7 @@ A write of a task's whole delivery facts replaces its evidence and its delivery 
 It writes again only what moves (INF-2220): the evidence row when any of its columns would change, each permission column whose value would change, the history row and the turn's declarations when theirs would.
 A write that would move none of them, carrying no timeline line, is an exact no-op: the task keeps its updated time and the board does not move.
 A row left with nothing in it is removed, so a task with no delivery facts has no records.
+The evidence also keeps `externalRef`, the reference a tracker's `TaskCompleted` hook returned (`docs/hooks.md`, "The tracker's reference"); Start again and a stronger-model retry copy it to the new task.
 `v_tasks_v1` and `v_feed_v1` read the delivery mode from the evidence row.
 A record export carries the delivery facts it carried before, which hold no permission, so an import grants nothing.
 Restart recovery reads the same facts it read before: a kept approval's attempt token is read back from where the project lives before anything is sent (`docs/delivery-rigor.md`), and a settle that has not run resumes once.
@@ -676,6 +677,7 @@ A gate names its owner (`gateOwnerWords`, `src/core/orchestrator/gateOwner.ts`):
 An answer closed `carried_on` by the task the captain's own reply under its crewmate's card started (`spawn_crewmate`'s `from_card`, `docs/card-threads.md`) passes `decisions` on its own: the reply shows the captain read the answer and chose what follows, so its answer card still up or never chosen on holds nothing; a card that still asks, a wait on the captain, a reply under another card and any other carrier still hold it.
 The refusal of an answer the captain has not read names that way before the override sentence, so the first mate takes it rather than recording the captain's reply as an override (`carriedOnWay`): with its crewmate's card up it names that card's id to pass as `from_card`, once no card is up it also names its crewmate's report with `finished` true, which passes it too, and it says when the carrier the close named was not started from that card.
 The proof holds while its crewmate is still working, has guidance queued or has not reported, while its own pull request reads open, while a `merged` close's change does not read merged, and while its working copy holds work that is not merged and the close names nowhere else it went.
+It also holds a task that never started when the close names nowhere else its work went, except a parent that starts only on request, not a program, whose parts are all closed with at least one done.
 The task's own pull requests are the ones it opened: its own branch's, one its `open_change` opened on another branch, which the review it keeps of it marks opened (`MergeReview.opened`), and one `open_change` opened in another project the app manages (`ownPullNumbers`).
 A later review of a pull request it opened keeps the mark, and one whose every review the slot's newest eight have pushed out reads as someone else's.
 A pull request the task only reviewed or checked, from a contributor's fork or another branch, is someone else's even while it is the current change: it never holds the close and the close records no fact about it.
@@ -691,7 +693,8 @@ Where the work went is a merged pull request or commit, a release or the task ca
 The captain's own words pass every soft hold: `captain_words` names where they came in (this turn, the card or the Crewmate tab line), and the close records them with the facts.
 They are words asking the close or saying the work is over; thanks or an acknowledgement alone asks none, as the parameter tells the first mate (#1386).
 A merge click is never such words; merging stays on the merge card.
-The close only refuses outright what no words change: a task that is not crew work, one already closed, one another settle holds, and missing evidence or a missing carrier.
+The close only refuses outright what no words change: a task that is not crew work, one already closed, one another settle holds, missing evidence or a missing carrier, and a hold by the person's `TaskCompleted` hook.
+That hook is asked last, before a waiting message is dropped or a pull request closed, and the close reads its holds and proof again after the answer (`docs/hooks.md`, "Before a task closes").
 
 The record shows the facts as its first row, labelled Delivered beside Goal and Now, each with how it is known at the line's right edge: Checked, As stated, or Not read (`closing.facts` on the task's detail, `RecordDelivered` in `src/renderer/src/cards/RecordHead.tsx`).
 A close the captain's word asked reads `Finished on your word` (`closing.onWord`), and the line keeps only the words the close adds beyond its reason.
@@ -804,6 +807,7 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
 5. Project, Now, Progress and the Browser line, as the summary draws them.
    Project names the task's project, and in a project of several repositories the repository it works in beside it ("Harbor Ledger · ledger-api"; `projectFact`, `src/renderer/src/character/crew/projectFact.ts`, and `PhoneRecord.projectFact` on the phone).
    Tags follows Project once the project has tags or the task carries one: the tags it carries, then Edit tags (`RecordTags`, `docs/task-tags.md`).
+   Tracker follows it once a `TaskCompleted` hook returned a reference (`TaskDetail.externalRef`): a web address is a link and other text is plain, never a link to a task whose key it matches.
 6. One row of facts under a hairline, as the summary's footer row: the model, the task's Difficulty badge (the level its routing asked for), the reasoning, the change with its checks as one cell, the review, Delivery, Priority when the task is not normal (Urgent, High or Low; `taskPriorityWords`), Runs on, a dim mono Use cell and a Run cell beside it ("Live resource use"), then Why this model.
    A backlog parent that runs no program never runs itself, so its record leaves out Now, Delivery, Runs on and Use, and keeps Spend (`partsDoTheWork`); a queued parent and a program keep every fact.
 7. One closed More row at the end, scrolling with the body: the facts the summary leaves out, with their policy sources, Knowledge used and Live validation; a short dim preview beside its name says what it holds.

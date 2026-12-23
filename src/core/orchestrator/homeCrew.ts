@@ -183,7 +183,7 @@ export function startHomeCrew({
   slots: Pick<ModelSlots, "speed" | "nameOf" | "slotsOf">;
   settings: SettingsStore;
   homePersonalSet: Pick<HomePersonalSet, "current">;
-  homeHooks: Pick<import("../hooks/homeHooks").HomeHooks, "runsFor" | "copies">;
+  homeHooks: Pick<import("../hooks/homeHooks").HomeHooks, "runsFor" | "copies" | "closeRuns">;
   runbooks: Runbooks;
   sourceLocation: Parameters<typeof readSelfSourceAsync>[0];
   sessionFactories: SessionFactories;
@@ -366,6 +366,7 @@ export function startHomeCrew({
     actionGate: (taskId, machineId, action, signal, approval) =>
       actionGate.decide(taskId, machineId, action, signal, approval),
     hooks: {
+      closeRuns: (projectId, policy) => homeHooks.closeRuns(projectId, policy),
       runsFor: (projectId, policy) => homeHooks.runsFor(projectId, policy),
       copies: () => homeHooks.copies(),
     },

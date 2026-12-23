@@ -2,6 +2,7 @@ import { isAbsolute, resolve } from "node:path";
 import type { GateRuntime } from "@shared/actionGate";
 import type { HookEvent } from "@shared/hooks";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
+import { OUTPUT_MAX } from "./hookRunner";
 
 /**
  * Claude Code's hook wire for every model (docs/hooks.md, "The wire"): a
@@ -198,7 +199,7 @@ export function hookInput(input: {
 /** How one hook ended: its exit code and what it printed, or why it did not finish. */
 export type HookEnd =
   | { ran: true; code: number; stdout: string; stderr: string }
-  | { ran: false; why: "start" | "copy" | "timeout"; detail: string };
+  | { ran: false; why: "start" | "copy" | "timeout"; detail: string; stdout?: string };
 
 /** A hook's answer before a call. */
 export type PreAnswer =
@@ -216,6 +217,20 @@ export type PostAnswer =
   | { kind: "context"; words: string }
   | { kind: "block" | "failed"; words: string; context?: string }
   | { kind: "note"; words: string };
+
+/** A reply that opens as an object and is not one, or reached the cap and may go on unread. */
+const unreadable = (stdout: string, out: Json | undefined) =>
+  (!out || stdout.length >= OUTPUT_MAX) && stdout.trimStart().startsWith("{");
+
+export function closeAnswer(end: HookEnd) {
+  const out = parsed(end.stdout ?? "");
+  if (end.ran && end.code === 0 && unreadable(end.stdout, out)) {
+    // i18n-exempt: served to the model when the close is held.
+    const answer: PreAnswer = { kind: "failed", words: "its answer could not be read" };
+    return { answer, ref: undefined };
+  }
+  return { answer: readPreAnswer(end, out), ref: str(out?.externalRef)?.trim() || undefined };
+}
 
 function parsed(stdout: string): Json | undefined {
   const text = stdout.trim();
@@ -242,10 +257,12 @@ function unfinished(end: Extract<HookEnd, { ran: false }>): string {
 
 /** A hook's answer before a call, as Claude Code reads its exit code and output. */
 export function preAnswer(end: HookEnd): PreAnswer {
+  return readPreAnswer(end, end.ran && end.code === 0 ? parsed(end.stdout) : undefined);
+}
+function readPreAnswer(end: HookEnd, out: Json | undefined): PreAnswer {
   if (!end.ran) return { kind: "failed", words: unfinished(end) };
   if (end.code === 2) return { kind: "deny", words: said({ stdout: "", stderr: end.stderr }) };
   if (end.code !== 0) return { kind: "note", words: said(end) };
-  const out = parsed(end.stdout);
   if (!out) return { kind: "none" };
   const specific = record(out.hookSpecificOutput);
   const decision = str(specific.permissionDecision) ?? str(out.decision);

@@ -1,12 +1,69 @@
 import type { CardResolved } from "@shared/cardLeave";
-import type { Card, ChoiceCarriedRecord } from "@shared/cards";
+import { type Card, type ChoiceCarriedRecord, choiceCarriedRecordSchema } from "@shared/cards";
+import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { taskResultResponse } from "./answerTaskResponse";
 import type { AnswerTaskClosedPayload } from "./captainWakes";
+import { DONE_LEASE } from "./doneClose";
 import { readerWroteCard } from "./readerData";
 import type { SettleServiceHost } from "./settleHost";
+import type { SettleLocks } from "./settleLocks";
+import type { SettleService } from "./settleService";
 import type { TaskClosing } from "./taskClose";
+
+/**
+ * The choice on an answer's card, for a close its hooks did not let through -
+ * held, or cut short by a quit. Once for each time the card was answered.
+ */
+function tellChoice(
+  host: SettleServiceHost,
+  record: TaskRecord,
+  card: Card,
+  { id, label }: Card["actions"][number],
+  carried: ChoiceCarriedRecord | undefined,
+  automatic: AnswerTaskClosedPayload["automatic"],
+  answered: TaskEvent | undefined,
+): void {
+  const reader = readerWroteCard(host.tasks, card);
+  host.notifyOp(
+    {
+      once: `answer-choice:${answered?.id ?? card.id}`,
+      facts: {
+        kind: "card-choice",
+        to: "firstmate",
+        card: { id: card.id, title: card.title, taskId: record.id },
+        choice: { id, label, carried },
+        automatic,
+        ...(reader ? { readerCard: true as const } : {}),
+      },
+    },
+    "agent",
+    record.id,
+  );
+}
+
+/** At the launch after a quit cut a close hook short: the choice the answer task's record keeps. */
+export function tellCutChoice(host: SettleServiceHost, taskId: string): void {
+  const record = host.tasks.get(taskId);
+  if (!record || host.deliverableOf(record) !== "answer") return;
+  for (const event of host.tasks.timeline(taskId).toReversed()) {
+    const { cardId, action, how, carried } = event.data ?? {};
+    if (event.kind !== "card_resolved" || (how !== "chose" && how !== "settled")) continue;
+    const card = host.cards.stored(String(cardId));
+    const choice = card?.actions.find((entry) => entry.id === action);
+    if (!card || !choice || event.actor === "supervisor") continue;
+    if (!taskResultResponse(card, record, { how, action: choice.id }, event.actor)) continue;
+    // The record's "host" is the app's own choice, which only Decide automatically makes.
+    const automatic =
+      event.actor === "host"
+        ? { setting: "choose" as const, source: host.tasks.decisionCardsOf(record).source }
+        : undefined;
+    const kept = choiceCarriedRecordSchema.safeParse(carried).data;
+    tellChoice(host, record, card, choice, kept, automatic, event);
+    return;
+  }
+}
 
 /**
  * The closes the host declares on a typed fact rather than a settle: an
@@ -18,6 +75,8 @@ export class DeclaredCloses {
   constructor(
     private readonly host: SettleServiceHost,
     private readonly closing: TaskClosing,
+    private readonly locks: SettleLocks,
+    private readonly settle: SettleService,
   ) {}
 
   /**
@@ -55,7 +114,8 @@ export class DeclaredCloses {
         : undefined;
     // A plain result choice is a receipt, never consent or a merge effect.
     // Change tasks still wait for an explicit answered settle and a clean-work check.
-    if (choice && !choice.effect)
+    const plainChoice = choice && !choice.effect;
+    if (plainChoice)
       this.host.tasks.capture.recordResultHandoff(record.id, { cardId: card.id, action });
     if (this.host.deliverableOf(record) !== "answer") return false;
     const settled = how === "settled" ? this.settledWords(card) : undefined;
@@ -70,8 +130,9 @@ export class DeclaredCloses {
           ...(settled ? { settled } : {}),
         }
       : undefined;
-    void this.closing
-      .closeTask(card.taskId, {
+    const reader = handoff && readerWroteCard(this.host.tasks, card);
+    const close = () =>
+      this.closing.closeTask(record.id, {
         status: "done",
         reason: "answered",
         actor: signedOff ? "crewmate" : by === "host" ? "host" : "captain",
@@ -79,9 +140,47 @@ export class DeclaredCloses {
         ...(signedOff ? { data: { signedOff: true } } : {}),
         ...(handoff ? { answerHandoff: handoff } : {}),
         ...(handoff && carried ? { answerCarried: carried } : {}),
-        ...(handoff && readerWroteCard(this.host.tasks, card) ? { answerReader: true } : {}),
-      })
-      .catch(() => {});
+        ...(reader ? { answerReader: true } : {}),
+      });
+    const hook = this.host.closeHook?.(record, { reason: "answered" });
+    if (!hook) void close().catch(() => {});
+    else {
+      const lease = this.locks.holder(record.id)
+        ? undefined
+        : this.locks.claim(record.id, DONE_LEASE);
+      const answered = this.host.tasks
+        .timeline(record.id)
+        .findLast((event) => event.kind === "card_resolved" && event.ref === card.id);
+      // The card is answered whatever the hook says, a quit before it does included.
+      if (!plainChoice)
+        this.host.tasks.capture.recordResultHandoff(record.id, { cardId: card.id, action });
+      if (record.delivery?.captainWait?.cardId === card.id)
+        this.host.tasks.delivery.clearCaptainWait(record.id);
+      this.host.syncCaptainGate?.(record.id);
+      void hook
+        .then((held) => {
+          const current = this.host.tasks.get(record.id);
+          if (held && choice && handoff)
+            tellChoice(this.host, record, card, choice, carried, handoff.automatic, answered);
+          if (!current || TaskService.isClosed(current)) return;
+          if (!held) return close();
+          this.settle.wakeOnSettle(
+            record.id,
+            record.title,
+            "close",
+            {
+              ok: true,
+              held: true,
+              // i18n-exempt: the close result is served to the first mate
+              text: `${signedOff ? "The crewmate" : by === "host" ? "The app" : "The captain"} ${text}. ${held}`,
+            },
+            [],
+            false,
+          );
+        })
+        .finally(() => lease?.release())
+        .catch((error: unknown) => console.warn("[answer] close failed:", error));
+    }
     return true;
   }
 

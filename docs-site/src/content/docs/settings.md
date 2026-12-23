@@ -47,11 +47,15 @@ See [Your other computers](/your-other-computers/).
 - **Show in dock**, on a Mac, hides the dock icon when it is off, while the window stays.
 - **Notify me when my first mate needs me** sends a quiet notification for decisions and reports while the window is in the background.
   It covers only your computers: phones and tablets follow their own notification settings.
-- **Hooks** runs your own Claude Code hooks before and after each crewmate call, on Claude, Pi and Antigravity models alike.
+- **Hooks** runs your own Claude Code hooks before and after each crewmate call, on Claude, Pi and Antigravity models alike, and before a task closes as done.
   It is off at first; turned on, it lists each hook from your Claude Code user settings, your projects' `.claude` settings and the ones you add there, with its exact command and the files it runs.
-  None runs until you press its **Turn on**, and a hook can stop a call or fail its result.
+  None runs until you press its **Turn on**, and a hook can stop a call, fail its result or keep a task open.
+  A hook set to **Before a task closes as done**, `TaskCompleted` in Claude Code's settings, runs on your first mate's computer, so your issue tracker can keep the task open: any exit code but 0 holds the close, and your first mate reads why.
+  It never stops a merge: a task whose change already merged stays open until the hook lets it close.
+  Dropping a task does not ask it.
+  A reference your tracker returns shows as **Tracker** on the task's record.
   If a hook's command or files change later, it shows **Changed**, and the version you turned on keeps running until you press **Turn on again**.
-  Each file a command runs has a **Read** button that shows its text, and the row says hooks run on the computer that runs the crewmate, in its working copy.
+  Each file a command runs has a **Read** button that shows its text, and the row says hooks on calls run on the computer that runs the crewmate, in its working copy.
   On a computer your organization manages, its hooks list first under **Set by your organization**, with where each was set; they run before yours on every model, whether or not Hooks is on, and you cannot change them.
   On a Claude crewmate, a hook that Claude Code's own managed settings also hold is left to Claude Code, which answers it by its own rules and runs it beside yours.
   If your organization runs only its own hooks, Hooks shows **Off** with where that was set, and yours stay off.

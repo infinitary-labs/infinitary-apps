@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "ef468c456f3982f6"
+    "85e4ed4f9092c647"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -64,11 +64,15 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Afficher dans le Dock**, sur un Mac, masque l’icône du Dock quand il est désactivé, tandis que la fenêtre reste.
 - **M’avertir quand mon second a besoin de moi** envoie une notification discrète pour les décisions et les rapports pendant que la fenêtre est à l’arrière-plan.
   Il ne concerne que vos ordinateurs : les téléphones et les tablettes suivent leurs propres réglages de notifications.
-- **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur les modèles Claude, Pi et Antigravity sans distinction.
+- **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur les modèles Claude, Pi et Antigravity sans distinction, et avant qu’une tâche soit close comme terminée.
   Il est désactivé au départ ; une fois activé, il liste chaque hook de vos réglages utilisateur Claude Code, des réglages `.claude` de vos projets et ceux que vous y ajoutez, avec sa commande exacte et les fichiers qu’il exécute.
-  Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel ou faire échouer son résultat.
+  Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel, faire échouer son résultat ou laisser une tâche ouverte.
+  Un hook réglé sur **Avant qu’une tâche soit close comme terminée**, `TaskCompleted` dans les réglages de Claude Code, s’exécute sur l’ordinateur de votre second, afin que votre outil de suivi des tickets puisse laisser la tâche ouverte : tout code de sortie autre que 0 empêche la clôture, et votre second lit pourquoi.
+  Il n’arrête jamais une fusion : une tâche dont la modification est déjà fusionnée reste ouverte jusqu’à ce que le hook la laisse se clore.
+  Écarter une tâche ne le consulte pas.
+  La référence que renvoie votre outil de suivi s’affiche sous **Suivi** dans la fiche de la tâche.
   Si la commande ou les fichiers d’un hook changent ensuite, il affiche **Modifié**, et la version que vous avez activée continue de s’exécuter jusqu’à ce que vous appuyiez sur **Réactiver**.
-  Chaque fichier qu’une commande exécute a un bouton **Lire** qui affiche son texte, et la ligne indique que les hooks s’exécutent sur l’ordinateur qui exécute l’équipier, dans sa copie de travail.
+  Chaque fichier qu’une commande exécute a un bouton **Lire** qui affiche son texte, et la ligne indique que les hooks d’un appel s’exécutent sur l’ordinateur qui exécute l’équipier, dans sa copie de travail.
   Sur un ordinateur que gère votre organisation, ses hooks apparaissent d’abord sous **Définis par votre organisation**, avec l’endroit où chacun a été défini ; ils s’exécutent avant les vôtres sur tous les modèles, que Hooks soit activé ou non, et vous ne pouvez pas les modifier.
   Sur un équipier Claude, un hook que les réglages gérés de Claude Code contiennent aussi est laissé à Claude Code, qui y répond selon ses propres règles et l’exécute à côté des vôtres.
   Si votre organisation n’exécute que ses propres hooks, Hooks affiche **Désactivé** avec l’endroit où cela a été défini, et les vôtres restent désactivés.

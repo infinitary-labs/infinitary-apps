@@ -31,7 +31,7 @@ export function isolatedWorkspace(paths: AppPaths, allowReplayMerge = false): Wo
     removeEmptyWorktreeDir: async () => false,
     landTaskWork: async () => {
       if (!allowReplayMerge) throw new Error("Merge is disconnected in evaluations");
-      return { mode: "fast-forward" as const };
+      return { head: "a".repeat(40), mode: "fast-forward" as const };
     },
     taskWorkStatus: async () => ({ dirty: false, unlandedCommits: 0 }),
     ensureDefaultRepo: async () => paths.defaultWorkspaceDir,

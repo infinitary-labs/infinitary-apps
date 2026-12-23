@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "ef468c456f3982f6"
+    "85e4ed4f9092c647"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -64,11 +64,15 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 - **Mostrar en el Dock**, en una Mac, oculta el icono del Dock cuando está desactivado, mientras la ventana se queda.
 - **Avisarme cuando mi primer oficial me necesite** envía una notificación discreta para decisiones e informes mientras la ventana está en segundo plano.
   Solo cubre tus computadoras: los teléfonos y las tabletas siguen su propia configuración de notificaciones.
-- **Hooks** ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, igual con modelos de Claude, Pi y Antigravity.
+- **Hooks** ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, igual con modelos de Claude, Pi y Antigravity, y antes de que una tarea se cierre como terminada.
   Al principio está desactivado; activado, muestra cada hook de tu configuración de usuario de Claude Code, de la configuración `.claude` de tus proyectos y los que agregas allí, con su comando exacto y los archivos que ejecuta.
-  Ninguno se ejecuta hasta que presionas su **Activar**, y un hook puede detener una llamada o dar su resultado por fallido.
+  Ninguno se ejecuta hasta que presionas su **Activar**, y un hook puede detener una llamada, dar su resultado por fallido o dejar una tarea abierta.
+  Un hook configurado en **Antes de que una tarea se cierre como terminada**, `TaskCompleted` en la configuración de Claude Code, se ejecuta en la computadora de tu primer oficial, así que tu gestor de incidencias puede dejar la tarea abierta: cualquier código de salida que no sea 0 impide el cierre, y tu primer oficial lee el motivo.
+  Nunca detiene una fusión: una tarea cuyo cambio ya se fusionó sigue abierta hasta que el hook permita cerrarla.
+  Abandonar una tarea no lo consulta.
+  La referencia que devuelve tu gestor aparece como **Tracker** en el registro de la tarea.
   Si el comando o los archivos de un hook cambian después, muestra **Cambiado**, y la versión que activaste se sigue ejecutando hasta que presionas **Volver a activar**.
-  Cada archivo que ejecuta un comando tiene un botón **Leer** que muestra su texto, y la fila indica que los hooks se ejecutan en la computadora que ejecuta al tripulante, en su copia de trabajo.
+  Cada archivo que ejecuta un comando tiene un botón **Leer** que muestra su texto, y la fila indica que los hooks de una llamada se ejecutan en la computadora que ejecuta al tripulante, en su copia de trabajo.
   En una computadora que gestiona tu organización, sus hooks aparecen primero en **Establecidos por tu organización**, con dónde se estableció cada uno; se ejecutan antes que los tuyos en cualquier modelo, esté Hooks activado o no, y no puedes cambiarlos.
   En un tripulante de Claude, un hook que también tienen los ajustes administrados de Claude Code queda en manos de Claude Code, que lo responde según sus propias reglas y lo ejecuta junto a los tuyos.
   Si tu organización solo ejecuta sus propios hooks, Hooks muestra **Desactivado** con dónde se estableció, y los tuyos siguen desactivados.

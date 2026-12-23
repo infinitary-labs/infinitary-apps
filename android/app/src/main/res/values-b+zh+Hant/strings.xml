@@ -4961,6 +4961,7 @@
     <string name="recordFactResult">成果</string>
     <string name="recordFactRunsOn">執行於</string>
     <string name="recordFactTags">標籤</string>
+    <string name="recordFactTracker">追蹤器</string>
     <string name="recordFirstmateReplied">大副在「%1$s」下回覆：%2$s</string>
     <string name="recordFirstmateRepliedUntitled">大副在一張卡片下回覆：%1$s</string>
     <plurals name="recordFoldedMore">
@@ -6583,6 +6584,7 @@
     <string name="settingsHooks">Hook</string>
     <string name="settingsHooksAfter">呼叫後</string>
     <string name="settingsHooksBefore">呼叫前</string>
+    <string name="settingsHooksBeforeClose">任務以完成狀態關閉前</string>
     <string name="settingsHooksCallsApp">Infinitary 自己的工具</string>
     <string name="settingsHooksCallsEdit">編輯檔案</string>
     <string name="settingsHooksCallsEvery">每次呼叫</string>
@@ -6593,7 +6595,7 @@
     <string name="settingsHooksCallsWeb">讀取網頁</string>
     <string name="settingsHooksCallsWrite">新增檔案</string>
     <string name="settingsHooksChangedNote">這個 Hook 在你開啟後已變更。在你重新開啟之前，下方你核准的副本會繼續執行。</string>
-    <string name="settingsHooksDescription">在每個模型上，於每次船員呼叫前後執行你自己的 Claude Code Hook。Hook 可以停止一次呼叫，或把它的結果判為失敗。在你於下方開啟某個 Hook 之前，什麼都不會執行。</string>
+    <string name="settingsHooksDescription">在每個模型上，於每次船員呼叫前後，以及任務以完成狀態關閉前，執行你自己的 Claude Code Hook。Hook 可以停止一次呼叫、把它的結果判為失敗，或讓任務保持開啟。在你於下方開啟某個 Hook 之前，什麼都不會執行。</string>
     <string name="settingsHooksFile">%2$s · %1$s</string>
     <string name="settingsHooksFileNotText">此檔案不是文字。</string>
     <string name="settingsHooksFileUnreadable">無法讀取此檔案。</string>
@@ -6603,6 +6605,7 @@
     <string name="settingsHooksManagedOnly">你的組織只執行它自己的 Hook，所以你的 Hook 和你的專案的 Hook 都已關閉。</string>
     <string name="settingsHooksNone">在你的 Claude Code 使用者設定和專案的 .claude 設定中都沒有找到 Hook。</string>
     <string name="settingsHooksNotRunEvent">Infinitary 只執行呼叫前後的 Hook。</string>
+    <string name="settingsHooksNotRunEventOrClose">Infinitary 只執行呼叫前後和任務關閉前的 Hook。</string>
     <string name="settingsHooksNotRunLargeFile">它的指令指定了一個超過 1 MiB 的檔案，Infinitary 不會保留其副本。</string>
     <string name="settingsHooksNotRunLongCommand">它的指令太長，無法執行。</string>
     <string name="settingsHooksNotRunMatcher">它的比對器不是 Infinitary 能讀懂的模式。</string>
@@ -6644,7 +6647,7 @@
     <string name="settingsHooksTurnOn">開啟</string>
     <string name="settingsHooksTurnOnAgain">重新開啟</string>
     <string name="settingsHooksWhenCalls">%2$s：%1$s，適用於每個模型</string>
-    <string name="settingsHooksWhere">鉤子在執行船員的電腦上、在其工作副本中執行。Infinitary 會保留每條指令及其指定檔案的副本；指令啟動的程式做什麼不會被保留。</string>
+    <string name="settingsHooksWhere">呼叫的 Hook 在執行船員的電腦上、在其工作副本中執行；任務關閉前的 Hook 在大副的電腦上執行。Infinitary 會保留每條指令及其指定檔案的副本；指令啟動的程式做什麼不會被保留。</string>
     <string name="settingsHooksWrite">新增 Hook</string>
     <string name="settingsHooksWriteAdd">加入</string>
     <string name="settingsHooksWriteCommand">指令</string>

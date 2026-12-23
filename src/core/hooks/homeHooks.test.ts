@@ -7,13 +7,17 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SavedHooks } from "@shared/hooks";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolveClaudeSettings } from "../claude/claudeAccess";
+import { taskCloseHooksFor } from "../connection/taskCloseHooksCompatibility";
 import { HomeHooks, HooksRefused } from "./homeHooks";
+import { runHook } from "./hookRunner";
 import { afterCall, beforeCall, type CrewHooks } from "./hookStep";
+import { closeAnswer } from "./hookWire";
 
 /**
  * INF-11292's approved plan, part personal-hooks: "Only a kept copy of the
@@ -382,4 +386,102 @@ describe("a person's hook", () => {
     await hooks.change({ kind: "off", id: saved.approved[0]?.id ?? "" });
     expect(existsSync(join(hooks.copies(), sha))).toBe(false);
   });
+});
+
+it("keeps TaskCompleted on the home and hides it from older windows", async () => {
+  const hooks = store({
+    TaskCompleted: [
+      { hooks: [{ type: "command", command: script("tracker", "echo incomplete >&2; exit 2") }] },
+    ],
+  });
+  expect(hooks.closeRuns(null)).toEqual([]);
+  await turnOnFirst(hooks);
+  expect(hooks.closeRuns(null)).toHaveLength(1);
+  expect(hooks.runsFor(null)).toEqual([]);
+  expect(hooks.setFiles()).toEqual([]);
+  const view = await hooks.view();
+  expect(view.rows[0]?.hook.event).toBe("TaskCompleted");
+  expect(taskCloseHooksFor("inf:settings:hooks:get", view, [])).toMatchObject({ rows: [] });
+  const written = await hooks.change({
+    kind: "write",
+    hook: { event: "TaskCompleted", matcher: "", command: "exit 0" },
+  });
+  expect(written.written).toHaveLength(1);
+  expect(taskCloseHooksFor("inf:settings:hooks:change", written, [])).toMatchObject({
+    rows: [],
+    written: [],
+  });
+  expect(taskCloseHooksFor("inf:settings:hooks:change", written, ["task-close-hooks"])).toBe(
+    written,
+  );
+});
+
+it("holds unreadable JSON and lets plain output close the task", () => {
+  const answer = (stdout: string) => closeAnswer({ ran: true, code: 0, stdout, stderr: "" }).answer;
+  expect(answer("  {bad}")).toEqual({ kind: "failed", words: "its answer could not be read" });
+  expect(answer("done").kind).toBe("none");
+});
+it.each(["", " \t "])("lists %j as naming no command", async (command) => {
+  const hooks = store({ TaskCompleted: [{ hooks: [{ type: "command", command }] }] });
+  await hooks.change({ kind: "enabled", enabled: true });
+  expect((await hooks.view()).rows[0]?.hook.notRun).toBe("no-command");
+});
+
+async function commandAnswer(command: string, timeout = 5) {
+  return closeAnswer(
+    await runHook(
+      { parts: [command], files: [], timeout },
+      {},
+      { cwd: work, owner: "test", copies: undefined },
+    ),
+  );
+}
+
+it("reads a refusal after 64 KiB of leading blanks", async () => {
+  const result = await commandAnswer(
+    `printf '%65536s%s' '' '{"decision":"block","reason":"wait"}'`,
+  );
+  expect(result.answer).toEqual({ kind: "deny", words: "wait" });
+});
+
+it("holds on a reply cut at the output cap, and passes plain text past it", async () => {
+  // A whole object that ends at the cap, then a refusal the app never reads.
+  const cut = await commandAnswer(`printf '%-65536s%s' '{}' '{"decision":"block"}'`);
+  expect(cut.answer).toEqual({ kind: "failed", words: "its answer could not be read" });
+  expect((await commandAnswer(`printf '%-65537s' done`)).answer).toEqual({ kind: "none" });
+});
+
+it("reads a tracker reference split inside a character", async () => {
+  // Split the bytes before the stream decodes them, even for one pipe read.
+  const push = Socket.prototype.push;
+  const chunks = vi.spyOn(Socket.prototype, "push").mockImplementation(function (
+    this: Socket,
+    chunk,
+    encoding,
+  ) {
+    if (Buffer.isBuffer(chunk) && chunk.includes("界")) {
+      const split = chunk.indexOf("界") + 1;
+      push.call(this, chunk.subarray(0, split));
+      return push.call(this, chunk.subarray(split));
+    }
+    return push.call(this, chunk, encoding);
+  });
+  try {
+    expect((await commandAnswer(`printf '%s' '{"externalRef":"界"}'`)).ref).toBe("界");
+  } finally {
+    chunks.mockRestore();
+  }
+});
+
+it.each([126, 127])("keeps the reference on exit %i", async (code) => {
+  expect(await commandAnswer(`echo '{"externalRef":"K-42"}'; exit ${code}`)).toEqual({
+    answer: { kind: "failed", words: `it could not start (exit ${code})` },
+    ref: "K-42",
+  });
+});
+
+it.each(["sleep 10", "kill -TERM $$"])("keeps the reference before %s", async (end) => {
+  const result = await commandAnswer(`echo '{"externalRef":"K-42"}'; ${end}`, 1);
+  expect(result.answer.kind).toBe("failed");
+  expect(result.ref).toBe("K-42");
 });

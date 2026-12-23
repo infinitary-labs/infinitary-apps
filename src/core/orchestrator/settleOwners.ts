@@ -46,7 +46,7 @@ export function createSettleOwners(host: SettleServiceHost): SettleOwners {
   const drops = new TaskDrop(host, locks, closing);
   const settle = new SettleService(host, locks, approvals, closing, drops);
   const kept = new KeptMerge(host, locks, approvals, closing, settle);
-  const declared = new DeclaredCloses(host, closing);
+  const declared = new DeclaredCloses(host, closing, locks, settle);
   const done = new DoneClose(host, locks, closing, settle, declared);
   locks.runKept = (taskId) => {
     void kept.runMergeAuthorization(taskId).catch((caught: unknown) => {

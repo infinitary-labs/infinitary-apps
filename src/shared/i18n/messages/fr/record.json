@@ -148,6 +148,7 @@
   "recordFactResult": "Résultat",
   "recordFactRunsOn": "S’exécute sur",
   "recordFactTags": "Étiquettes",
+  "recordFactTracker": "Suivi",
   "recordFirstmateReplied": "Le second a répondu sous « {title} » : {words}",
   "recordFirstmateRepliedUntitled": "Le second a répondu sous une carte : {words}",
   "recordFoldedMore": {

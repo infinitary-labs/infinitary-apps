@@ -305,6 +305,11 @@ export class TaskDeliveries {
     })();
   }
 
+  carryExternalRef(previous: TaskRecord, id: string): void {
+    const externalRef = previous.delivery?.externalRef;
+    if (externalRef) this.recordChangeEvidence(id, { externalRef });
+  }
+
   /**
    * Delivery facts as they become known: a CI read, an opened PR. The mode
    * comes from the repo posture when the row has none yet.

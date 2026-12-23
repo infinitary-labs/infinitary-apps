@@ -36,6 +36,7 @@ import { reposFor } from "./projectFileCompatibility";
 import { secretConsumersFor } from "./secretConsumersCompatibility";
 import { readRequest } from "./stagedText";
 import { withoutUnreadActions } from "./taskAllow";
+import { taskCloseHooksFor } from "./taskCloseHooksCompatibility";
 import { type TerminalStepReads, terminalStepFor } from "./terminalStepCompatibility";
 import { webSearchServicesFor } from "./webSearchServicesCompatibility";
 
@@ -203,7 +204,11 @@ export async function answerRequest(
                     channel,
                     liveVoiceTriedFor(
                       channel,
-                      secretConsumersFor(channel, answered, client.changes),
+                      secretConsumersFor(
+                        channel,
+                        taskCloseHooksFor(channel, answered, client.changes),
+                        client.changes,
+                      ),
                       client.changes,
                     ),
                     client.changes,

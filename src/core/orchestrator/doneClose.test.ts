@@ -7,6 +7,8 @@
  * task's own pull request: "Leave it open where the project lives, and say
  * so on the record".
  */
+
+import { tmpdir } from "node:os";
 import {
   type BatchMember,
   type BatchRecord,
@@ -16,7 +18,8 @@ import {
 import type { Card } from "@shared/cards";
 import { deliveryFactsOf } from "@shared/deliveryFacts";
 import type { MergeReview } from "@shared/mergeReview";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { firstmateSeat } from "../../../tests/helpers/firstmateTools";
 import {
   HEAD,
@@ -29,6 +32,8 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { combined, hold, repaired, sendBack } from "../batches/line";
 import { type HomeCopiesWorkspace, homeCopies, recordedCopy } from "../computers/homeCopies";
 import type { ForgePull } from "../forge";
+import { closeHooks } from "../hooks/closeHooks";
+import * as runner from "../hooks/hookRunner";
 import { seedTask } from "../tasks/seedTask";
 
 const EVIDENCE = "The meter reads on time on the bench.";
@@ -1289,4 +1294,184 @@ describe("a close refusal names a wait's own owner and the first mate's way firs
     expect(carried, carried.text).toMatchObject({ ok: true });
     expect(world.tasks.get(TASK)).toMatchObject({ status: "done", closedReason: "superseded" });
   });
+});
+
+function hooked(command?: string) {
+  const world: SettleWorld = settleWorld({
+    closeHook: (record, claim) =>
+      closeHooks(
+        world,
+        record,
+        claim,
+        [
+          {
+            id: "test",
+            event: "TaskCompleted",
+            matcher: "",
+            name: "tracker",
+            parts: [command ?? ""],
+            files: [],
+            ...(command ? {} : { refuse: "guard was not found" }),
+            timeout: 1,
+          },
+        ],
+        undefined,
+        tmpdir(),
+      ),
+  });
+  return world;
+}
+
+it.each([
+  ["exit 1", "no reason given."],
+  ["echo 'Is it done?' >&2; exit 1", "Is it done?"],
+  ["cat >/dev/null; echo 'missing evidence' >&2; exit 2", "missing evidence."],
+  ["sleep 5", "it ran past its time limit (1 seconds)."],
+  [undefined, "it could not start (guard was not found)."],
+])("holds a close when the tracker fails with %s", async (command, words) => {
+  const world = hooked(command);
+  const { ok, text } = await world.done.close(TASK, { fromRecord: true });
+  expect(ok).toBe(false);
+  expect(text).toBe(
+    `The hook "tracker" kept ${world.tasks.get(TASK)?.key} open: ${words} Once that is fixed, the task can be closed as done.`,
+  );
+  expect(world.tasks.get(TASK)?.status).toBe("active");
+});
+
+it("keeps a blocked reference, passes it to the next attempt and saves the new answer", async () => {
+  const world = hooked(
+    `if grep -q '"external_ref":"K-42"'; then echo '{"externalRef":"K-43"}'; else echo '{"decision":"block","reason":"need proof","externalRef":"K-42"}'; fi`,
+  );
+  expect((await world.done.close(TASK, { fromRecord: true })).text).toContain("need proof");
+  expect(world.tasks.get(TASK)?.delivery?.externalRef).toBe("K-42");
+  expect((await world.done.close(TASK, { fromRecord: true })).ok).toBe(true);
+  expect(world.tasks.get(TASK)?.delivery?.externalRef).toBe("K-43");
+});
+
+it.each(["new turn", "unmerged work"])(
+  "checks proof before asking and checks for %s after the answer",
+  async (change) => {
+    let calls = 0;
+    const world: SettleWorld = settleWorld({
+      closeHook: async () => {
+        calls++;
+        if (change === "new turn") world.live.runtime = "streaming";
+        else world.live.work = { dirty: true, unlandedCommits: 0 };
+        return undefined;
+      },
+    });
+    const input = { why: "finished" as const, evidence: EVIDENCE };
+    expect((await world.done.close(TASK, input)).ok).toBe(false);
+    expect(calls).toBe(0);
+    if (change === "new turn") world.live.pull = merged(PR);
+    else if (world.live.pull) world.live.pull = { ...world.live.pull, state: "closed" };
+    expect((await world.done.close(TASK, input)).ok).toBe(false);
+    expect(calls).toBe(1);
+  },
+);
+
+it("asks once for concurrent closes of first mate work", async () => {
+  let calls = 0;
+  const world = settleWorld({
+    closeHook: async () => {
+      calls++;
+      return undefined;
+    },
+  });
+  seedTask(world.tasks, {
+    id: STEP,
+    title: "Measure",
+    status: "idle",
+    shape: { kind: "unclear", doer: "firstmate" },
+  });
+  const close = () => world.done.close(STEP, { fromRecord: true });
+  const results = await Promise.all([close(), close()]);
+  expect(results.map((result) => result.ok)).toEqual([true, false]);
+  expect(calls).toBe(1);
+});
+
+it("sends no press as evidence for first mate work", async () => {
+  const world = hooked("if grep -q 'Close as done' ; then exit 2; fi");
+  seedTask(world.tasks, {
+    id: STEP,
+    title: "Measure",
+    status: "idle",
+    shape: { kind: "unclear", doer: "firstmate" },
+  });
+  expect((await world.done.close(STEP, { fromRecord: true })).ok).toBe(true);
+});
+it.each(["#65", "d".repeat(40)])("sends only the checked change for %s", async (deliveredIn) => {
+  const pull = deliveredIn === "#65";
+  const url = "https://example.org/65";
+  const world = hooked(`node -e '
+    const x = JSON.parse(require("fs").readFileSync(0));
+    if (x.pr_url !== ${pull ? JSON.stringify(url) : "undefined"} ||
+        x.pr_number !== ${pull ? 65 : "undefined"} ||
+        x.head_sha !== "${pull ? merged(65).headSha : deliveredIn}") process.exit(2);
+  '`);
+  seedDelivery(world.tasks, TASK, {
+    prUrl: "https://example.org/64",
+    prNumber: pull ? undefined : PR,
+  });
+  world.live.pull = pull ? { ...merged(65), url } : { ...merged(PR), merged: false };
+  world.live.onMain = true;
+  const result = await world.done.close(TASK, { why: "merged", deliveredIn, evidence: EVIDENCE });
+  expect(result.ok, result.text).toBe(true);
+});
+it("omits unverified change fields", async () => {
+  const world = hooked(
+    `if grep -Eq '"(pr_url|pr_number|head_sha)"|Close as done'; then exit 2; fi`,
+  );
+  seedDelivery(world.tasks, TASK, {
+    prNumber: PR,
+    prUrl: "https://example.org/71",
+    headSha: "b".repeat(40),
+  });
+  expect((await world.done.close(TASK, { fromRecord: true })).ok).toBe(true);
+});
+
+it("does not settle queued work when its parts finish", async () => {
+  const { tasks, done } = settleWorld();
+  seedTask(tasks, { id: "parent", title: "Build", status: "queued", startPolicy: "when-ready" });
+  seedTask(tasks, { id: "child", title: "Design", status: "queued", parentId: "parent" });
+  tasks.close("child", { status: "done", reason: "finished", actor: "host" });
+  expect(
+    (await done.close("parent", { why: "finished", evidence: "Design complete" })).text,
+  ).toContain("has not started");
+});
+
+it("saves the tracker reference while another hook is pending", async () => {
+  const world = settleWorld();
+  const record = world.tasks.get(TASK);
+  if (!record) throw new Error("missing task");
+  const runs = ["tracker", "check"].map((name) => ({
+    id: name,
+    name,
+    event: "TaskCompleted" as const,
+    matcher: "",
+    files: [],
+    parts: [name],
+    timeout: 1,
+  }));
+  const answer = (ref: string) => ({
+    ran: true as const,
+    code: 0,
+    stderr: "",
+    stdout: JSON.stringify({ externalRef: ref }),
+  });
+  const pending = deferred<ReturnType<typeof answer>>();
+  const run = vi
+    .spyOn(runner, "runHook")
+    .mockResolvedValueOnce(answer("K-42"))
+    .mockReturnValueOnce(pending.promise);
+  const close = closeHooks(world, record, { reason: "finished" }, runs, undefined, tmpdir());
+  try {
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(world.tasks.get(TASK)?.delivery?.externalRef).toBe("K-42");
+  } finally {
+    pending.resolve(answer("K-43"));
+    run.mockRestore();
+    await close;
+  }
+  expect(world.tasks.get(TASK)?.delivery?.externalRef).toBe("K-42");
 });

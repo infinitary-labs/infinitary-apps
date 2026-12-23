@@ -2,14 +2,15 @@ import { z } from "zod";
 
 /**
  * A person's own hooks for crew work (docs/hooks.md): commands written for
- * Claude Code's hooks that Infinitary runs itself at the action gate, before
- * and after each crewmate call on every model. Off until the person turns
+ * Claude Code's hooks that Infinitary runs before and after crewmate calls
+ * or before a task closes as done. Off until the person turns
  * Hooks on in Settings, General, and only a kept copy of what they approved
  * there runs.
  */
 
 /** The moments a hook runs at: before a call, which it may stop, and after one, whose result it may fail. */
-export const HOOK_EVENTS = ["PreToolUse", "PostToolUse"] as const;
+export const CALL_EVENTS = ["PreToolUse", "PostToolUse"] as const;
+export const HOOK_EVENTS = [...CALL_EVENTS, "TaskCompleted"] as const;
 export const hookEventSchema = z.enum(HOOK_EVENTS);
 export type HookEvent = z.infer<typeof hookEventSchema>;
 
@@ -135,7 +136,7 @@ export const hookRunSchema = z.object({
    * words, as a hook that cannot start does.
    */
   refuse: z.string().max(512).optional(),
-  event: hookEventSchema,
+  event: z.enum(CALL_EVENTS),
   matcher: z.string().max(1024),
   timeout: z.number().int().positive().max(HOOK_TIMEOUT_MAX_SECONDS),
   parts: z.array(hookPartSchema),

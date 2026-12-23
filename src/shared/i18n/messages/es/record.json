@@ -148,6 +148,7 @@
   "recordFactResult": "Resultado",
   "recordFactRunsOn": "Se ejecuta en",
   "recordFactTags": "Etiquetas",
+  "recordFactTracker": "Tracker",
   "recordFirstmateReplied": "El primer oficial respondió en «{title}»: {words}",
   "recordFirstmateRepliedUntitled": "El primer oficial respondió en una tarjeta: {words}",
   "recordFoldedMore": {

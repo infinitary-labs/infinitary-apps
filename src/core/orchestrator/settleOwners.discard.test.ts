@@ -734,7 +734,11 @@ describe("CrewSupervisor", () => {
   it("names the branch a local merge went into", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, workspace } = setup(crewmate);
-    vi.mocked(workspace.landTaskWork).mockResolvedValue({ mode: "merge", into: "master" });
+    vi.mocked(workspace.landTaskWork).mockResolvedValue({
+      head: "a".repeat(40),
+      mode: "merge",
+      into: "master",
+    });
     const { taskId } = await supervisor.intake.commission({
       title: "Land it",
       intent: intentOf("work"),

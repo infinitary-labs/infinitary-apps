@@ -261,6 +261,7 @@ type RecordUsageInput = {
 };
 
 export type SetupExtras = {
+  hooks?: CrewSupervisorOptions["hooks"];
   /** The integrations a task reaches (docs/integrations.md); absent, none. */
   integrations?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["integrations"];
   realRouter?: (
@@ -552,7 +553,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     listWorktreeDirs: vi.fn(() => [] as string[]),
     workspaceAt: vi.fn(async () => null),
     removeEmptyWorktreeDir: vi.fn(async () => false),
-    landTaskWork: vi.fn(async () => ({ mode: "fast-forward" as const, into: "main" })),
+    landTaskWork: vi.fn(async () => ({
+      head: "a".repeat(40),
+      mode: "fast-forward" as const,
+      into: "main",
+    })),
     taskWorkStatus: vi.fn(async () => ({ dirty: false, unlandedCommits: 0 })),
     ensureDefaultRepo: vi.fn(async () => paths.defaultWorkspaceDir),
     baseAt: vi.fn(async (_repo: string, ref: string) => ({
@@ -788,6 +793,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.panelAskAnswered ? { panelAskAnswered: extras.panelAskAnswered } : {}),
     ...(extras.checkCi ? { checkCi: extras.checkCi } : {}),
     ...(extras.runbooks ? { runbooks: extras.runbooks } : {}),
+    hooks: extras.hooks,
     ...(extras.policyOf ? { policyOf: extras.policyOf } : {}),
     ...(extras.openChange ? { openChange: extras.openChange } : {}),
     ...(extras.completionPresentation

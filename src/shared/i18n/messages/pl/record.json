@@ -151,6 +151,7 @@
   "recordFactResult": "Wynik",
   "recordFactRunsOn": "Działa na",
   "recordFactTags": "Etykiety",
+  "recordFactTracker": "Tracker",
   "recordFirstmateReplied": "Odpowiedź pierwszego oficera na karcie „{title}”: {words}",
   "recordFirstmateRepliedUntitled": "Odpowiedź pierwszego oficera na karcie: {words}",
   "recordFoldedMore": {

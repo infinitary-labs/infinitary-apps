@@ -4415,6 +4415,7 @@
 "recordFactResult" = "Результат";
 "recordFactRunsOn" = "Работает на";
 "recordFactTags" = "Метки";
+"recordFactTracker" = "Трекер";
 "recordFirstmateReplied" = "Старпом ответил в карточке «%1$@»: %2$@";
 "recordFirstmateRepliedUntitled" = "Старпом ответил в карточке: %1$@";
 "recordFromCommand" = "%2$@ Через команду %1$@.";
@@ -5878,6 +5879,7 @@
 "settingsHooks" = "Хуки";
 "settingsHooksAfter" = "После вызова";
 "settingsHooksBefore" = "Перед вызовом";
+"settingsHooksBeforeClose" = "Перед закрытием задачи как выполненной";
 "settingsHooksCallsApp" = "собственные инструменты Infinitary";
 "settingsHooksCallsEdit" = "правка файлов";
 "settingsHooksCallsEvery" = "каждый вызов";
@@ -5888,7 +5890,7 @@
 "settingsHooksCallsWeb" = "чтение веб-страниц";
 "settingsHooksCallsWrite" = "новые файлы";
 "settingsHooksChangedNote" = "Этот хук изменился с тех пор, как вы его включили. Одобренная вами копия, показанная ниже, продолжает работать, пока вы не включите его снова.";
-"settingsHooksDescription" = "Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа, на любой модели. Хук может остановить вызов или признать его результат неудачным. Ничего не запускается, пока вы не включите хук ниже.";
+"settingsHooksDescription" = "Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа, на любой модели, и перед тем, как задача закроется как выполненная. Хук может остановить вызов, признать его результат неудачным или оставить задачу открытой. Ничего не запускается, пока вы не включите хук ниже.";
 "settingsHooksFile" = "%2$@ · %1$@";
 "settingsHooksFileNotText" = "Этот файл не текстовый.";
 "settingsHooksFileUnreadable" = "Не удалось прочитать этот файл.";
@@ -5898,6 +5900,7 @@
 "settingsHooksManagedOnly" = "Ваша организация запускает только свои хуки, поэтому ваши хуки и хуки ваших проектов выключены.";
 "settingsHooksNone" = "В ваших пользовательских настройках Claude Code и в настройках .claude ваших проектов хуков не найдено.";
 "settingsHooksNotRunEvent" = "Infinitary запускает только хуки до и после вызова.";
+"settingsHooksNotRunEventOrClose" = "Infinitary запускает только хуки до и после вызова и перед закрытием задачи.";
 "settingsHooksNotRunLargeFile" = "Его команда называет файл больше 1 МиБ, копию которого Infinitary не хранит.";
 "settingsHooksNotRunLongCommand" = "Его команда слишком длинная для запуска.";
 "settingsHooksNotRunMatcher" = "Его матчер — не шаблон, который Infinitary умеет читать.";
@@ -5939,7 +5942,7 @@
 "settingsHooksTurnOn" = "Включить";
 "settingsHooksTurnOnAgain" = "Включить снова";
 "settingsHooksWhenCalls" = "%2$@: %1$@, на любой модели";
-"settingsHooksWhere" = "Хуки выполняются на компьютере, где работает член экипажа, в его рабочей копии. Infinitary хранит копию каждой команды и названных ею файлов; что делают запускаемые программы, не сохраняется.";
+"settingsHooksWhere" = "Хуки вызовов выполняются на компьютере, где работает член экипажа, в его рабочей копии, а хуки перед закрытием задачи — на компьютере вашего старпома. Infinitary хранит копию каждой команды и названных ею файлов; что делают запускаемые программы, не сохраняется.";
 "settingsHooksWrite" = "Добавить хук";
 "settingsHooksWriteAdd" = "Добавить";
 "settingsHooksWriteCommand" = "Команда";

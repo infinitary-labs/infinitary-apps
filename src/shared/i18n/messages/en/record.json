@@ -145,6 +145,7 @@
   "recordFactResult": "Result",
   "recordFactRunsOn": "Runs on",
   "recordFactTags": "Tags",
+  "recordFactTracker": "Tracker",
   "recordFirstmateReplied": "The first mate replied under \"{title}\": {words}",
   "recordFirstmateRepliedUntitled": "The first mate replied under a card: {words}",
   "recordFoldedMore": {

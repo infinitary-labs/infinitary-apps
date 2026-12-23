@@ -5504,6 +5504,7 @@
     <string name="recordFactResult">Результат</string>
     <string name="recordFactRunsOn">Работает на</string>
     <string name="recordFactTags">Метки</string>
+    <string name="recordFactTracker">Трекер</string>
     <string name="recordFirstmateReplied">Старпом ответил в карточке «%1$s»: %2$s</string>
     <string name="recordFirstmateRepliedUntitled">Старпом ответил в карточке: %1$s</string>
     <plurals name="recordFoldedMore">
@@ -7285,6 +7286,7 @@
     <string name="settingsHooks">Хуки</string>
     <string name="settingsHooksAfter">После вызова</string>
     <string name="settingsHooksBefore">Перед вызовом</string>
+    <string name="settingsHooksBeforeClose">Перед закрытием задачи как выполненной</string>
     <string name="settingsHooksCallsApp">собственные инструменты Infinitary</string>
     <string name="settingsHooksCallsEdit">правка файлов</string>
     <string name="settingsHooksCallsEvery">каждый вызов</string>
@@ -7295,7 +7297,7 @@
     <string name="settingsHooksCallsWeb">чтение веб-страниц</string>
     <string name="settingsHooksCallsWrite">новые файлы</string>
     <string name="settingsHooksChangedNote">Этот хук изменился с тех пор, как вы его включили. Одобренная вами копия, показанная ниже, продолжает работать, пока вы не включите его снова.</string>
-    <string name="settingsHooksDescription">Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа, на любой модели. Хук может остановить вызов или признать его результат неудачным. Ничего не запускается, пока вы не включите хук ниже.</string>
+    <string name="settingsHooksDescription">Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа, на любой модели, и перед тем, как задача закроется как выполненная. Хук может остановить вызов, признать его результат неудачным или оставить задачу открытой. Ничего не запускается, пока вы не включите хук ниже.</string>
     <string name="settingsHooksFile">%2$s · %1$s</string>
     <string name="settingsHooksFileNotText">Этот файл не текстовый.</string>
     <string name="settingsHooksFileUnreadable">Не удалось прочитать этот файл.</string>
@@ -7305,6 +7307,7 @@
     <string name="settingsHooksManagedOnly">Ваша организация запускает только свои хуки, поэтому ваши хуки и хуки ваших проектов выключены.</string>
     <string name="settingsHooksNone">В ваших пользовательских настройках Claude Code и в настройках .claude ваших проектов хуков не найдено.</string>
     <string name="settingsHooksNotRunEvent">Infinitary запускает только хуки до и после вызова.</string>
+    <string name="settingsHooksNotRunEventOrClose">Infinitary запускает только хуки до и после вызова и перед закрытием задачи.</string>
     <string name="settingsHooksNotRunLargeFile">Его команда называет файл больше 1 МиБ, копию которого Infinitary не хранит.</string>
     <string name="settingsHooksNotRunLongCommand">Его команда слишком длинная для запуска.</string>
     <string name="settingsHooksNotRunMatcher">Его матчер — не шаблон, который Infinitary умеет читать.</string>
@@ -7346,7 +7349,7 @@
     <string name="settingsHooksTurnOn">Включить</string>
     <string name="settingsHooksTurnOnAgain">Включить снова</string>
     <string name="settingsHooksWhenCalls">%2$s: %1$s, на любой модели</string>
-    <string name="settingsHooksWhere">Хуки выполняются на компьютере, где работает член экипажа, в его рабочей копии. Infinitary хранит копию каждой команды и названных ею файлов; что делают запускаемые программы, не сохраняется.</string>
+    <string name="settingsHooksWhere">Хуки вызовов выполняются на компьютере, где работает член экипажа, в его рабочей копии, а хуки перед закрытием задачи — на компьютере вашего старпома. Infinitary хранит копию каждой команды и названных ею файлов; что делают запускаемые программы, не сохраняется.</string>
     <string name="settingsHooksWrite">Добавить хук</string>
     <string name="settingsHooksWriteAdd">Добавить</string>
     <string name="settingsHooksWriteCommand">Команда</string>

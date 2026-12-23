@@ -168,6 +168,12 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     /** Login, panel recovery and runbook files on the first mate's computer. */
     homeSettings: z.literal(true).optional(),
     /**
+     * The first mate's computer runs a hook before a task closes (the
+     * `task-close-hooks` contract change), so Settings → General offers that
+     * moment (docs/hooks.md).
+     */
+    taskCloseHooks: z.literal(true).optional(),
+    /**
      * The first mate takes a whole set of pictures in one message (the
      * `message-picture-sets` contract change), so a message from this Mac may
      * carry more than four (docs/composer.md, "Paste and limits").

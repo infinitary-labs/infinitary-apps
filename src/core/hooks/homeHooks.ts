@@ -74,7 +74,7 @@ function hookName(hook: Pick<FoundHook, "source" | "project" | "command">): stri
   return `${from}: ${command}`;
 }
 
-export function hookRunOf(hook: ApprovedHook): HookRun {
+function hookRunOf(hook: ApprovedHook) {
   return {
     id: hook.id,
     name: hookName(hook),
@@ -115,10 +115,23 @@ export class HomeHooks {
     if (!saved.enabled || policy.allowManagedHooksOnly) return organization;
     return [
       ...organization,
-      ...saved.approved
-        .filter((hook) => !hook.project || hook.project.id === projectId)
-        .map(hookRunOf),
+      ...saved.approved.flatMap((hook): HookRun[] =>
+        hook.event === "TaskCompleted" || (hook.project && hook.project.id !== projectId)
+          ? []
+          : [{ ...hookRunOf(hook), event: hook.event }],
+      ),
     ];
+  }
+
+  closeRuns(projectId: string | null, policy: EffectivePolicy = NO_POLICY) {
+    const saved = this.options.saved.get();
+    if (!saved.enabled || policy.allowManagedHooksOnly) return [];
+    return saved.approved
+      .filter(
+        (hook) =>
+          hook.event === "TaskCompleted" && (!hook.project || hook.project.id === projectId),
+      )
+      .map(hookRunOf);
   }
 
   private policy(): ManagedPolicy {
@@ -135,7 +148,9 @@ export class HomeHooks {
     if (!saved.enabled || this.policy().effective.allowManagedHooksOnly) return [];
     const seen = new Set<string>();
     const files: { path: string; data: Buffer; exec: boolean }[] = [];
-    for (const run of saved.approved.map(hookRunOf))
+    for (const run of saved.approved
+      .filter((hook) => hook.event !== "TaskCompleted")
+      .map(hookRunOf))
       for (const file of run.files) {
         const path = `${HOOK_SET_ROOT}/${file.sha256}/${file.name}`;
         if (seen.has(path)) continue;

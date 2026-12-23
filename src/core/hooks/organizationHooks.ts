@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import {
-  HOOK_EVENTS,
+  CALL_EVENTS,
   HOOK_TIMEOUT_DEFAULT_SECONDS,
   HOOK_TIMEOUT_MAX_SECONDS,
   type HookRun,
@@ -104,7 +104,7 @@ export function organizationRuns(hooks: PolicyHooks | undefined): HookRun[] {
   if (!hooks) return [];
   const runs: HookRun[] = [];
   for (const each of flat(hooks)) {
-    if (!(HOOK_EVENTS as readonly string[]).includes(each.event)) continue;
+    if (!(CALL_EVENTS as readonly string[]).includes(each.event)) continue;
     if (each.hook.type !== "command") continue;
     const limit = timeoutOf(each.hook.timeout);
     const problem = problemOf(each, limit.bad);
@@ -136,14 +136,14 @@ export function organizationRows(policy: ManagedPolicy): OrganizationHookRow[] {
       holders.set(id, list);
     }
   const rank = (event: string) => {
-    const at = (HOOK_EVENTS as readonly string[]).indexOf(event);
-    return at < 0 ? HOOK_EVENTS.length : at;
+    const at = (CALL_EVENTS as readonly string[]).indexOf(event);
+    return at < 0 ? CALL_EVENTS.length : at;
   };
   // Before-call hooks list first, as a call meets them; the joined policy sorts by its own key.
   const hooks = flat(policy.effective.hooks ?? {}).sort((a, b) => rank(a.event) - rank(b.event));
   return hooks.map((each) => {
     const limit = timeoutOf(each.hook.timeout);
-    const event = (HOOK_EVENTS as readonly string[]).includes(each.event);
+    const event = (CALL_EVENTS as readonly string[]).includes(each.event);
     const command = each.hook.type === "command";
     const problem = event && command ? problemOf(each, limit.bad) : undefined;
     return {

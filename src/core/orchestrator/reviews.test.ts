@@ -37,6 +37,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { taskFeedLine } from "../tasks/taskFeed";
 import { readChangeReading } from "../workspace/changeReading";
 import type { CrewmateSpec } from "./crewSession";
+import { JOB_BOUND_MS } from "./idleLadder";
 import { BUILDER_HANDOFF_WORDS, REVIEW_FIX_RULES, renderRigorSection } from "./intentBrief";
 import { REVIEW_CARD_RULES, REVIEW_HANDOFF_NEXT } from "./reportWakes";
 import type { ReviewerChooser, ReviewerPick } from "./reviewerChoice";
@@ -1510,6 +1511,91 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       repo.dispose();
     }
   });
+
+  // Source: the approved plan's words, "hold the no-verdict notice while a
+  // reviewer's own background job still runs, keep it for real missing
+  // verdicts". Each order is one a reviewer's job and turns can take.
+  it.each([
+    { after: "the job ends and no turn answers it", end: "quiet", told: 1 },
+    { after: "the job outlives the job bound", end: "stuck", told: 1 },
+    {
+      after: "the job ends and the next report still has no record",
+      end: "report",
+      told: 1,
+    },
+    {
+      after: "the job ends and the next report records the verdict",
+      end: "verdict",
+      told: 0,
+    },
+  ] as const)(
+    "holds the missing verdict while the reviewer's job runs; then, when $after, tells it $told times",
+    async ({ end, told }) => {
+      const repo = gitRepo();
+      try {
+        const builder = fakeCrewmate();
+        const reviewer = fakeCrewmate();
+        let job: { jobId: string; command: string; startedAt: number } | undefined;
+        let reviewId = "";
+        const { supervisor, tasks, repos, ops, workspace, specs } = setup(builder, {
+          crewmates: [reviewer],
+          hasRunningJobs: (taskId) => taskId === reviewId && job !== undefined,
+          oldestRunningJob: (taskId) => (taskId === reviewId ? job : undefined),
+        });
+        const { repo: view } = await repos.setup({
+          kind: "adopt",
+          path: repo.dir,
+          name: repo.name,
+        });
+        repos.configure(view.id, { delivery: "direct-pr" });
+        const { taskId: builderId } = await supervisor.intake.commission({
+          title: "Fix the meter test",
+          intent: intentOf("fix it"),
+          repoId: view.id,
+          shape: { rigor_ask: "reviewed" },
+        });
+        await tick();
+        await reportTurn(builder, builderId, BUILDER_REPORT);
+        seedDelivery(tasks, builderId, { headSha: HEAD });
+        vi.mocked(workspace.branchHead).mockResolvedValue(HEAD);
+        ({ taskId: reviewId } = await supervisor.intake.commission({
+          title: "Review",
+          intent: intentOf("fix it"),
+          shape: { review_of: builderId },
+        }));
+        await tick();
+        const notices = () => ops.filter((line) => line.includes("with no typed review record"));
+
+        job = { jobId: "job-1", command: "pnpm test", startedAt: Date.now() };
+        await reportTurn(reviewer, reviewId, "Waiting for the tests to finish.");
+        await supervisor.watch.sweepGates(Date.now());
+        expect(notices()).toEqual([]);
+
+        if (end === "stuck") job = { ...job, startedAt: Date.now() - JOB_BOUND_MS };
+        else job = undefined;
+        if (end === "report" || end === "verdict") {
+          await supervisor.steer.steerCrewmate(reviewId, "the tests finished");
+          await tick();
+          // A turn that is running will answer the held notice itself.
+          await supervisor.watch.sweepGates(Date.now());
+          expect(notices()).toEqual([]);
+          if (end === "verdict")
+            await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "No findings.", {
+              code: "clear",
+              risk: { level: "low", why: "one line moves." },
+            });
+          else await reportTurn(reviewer, reviewId, "The tests finished.");
+        }
+        await supervisor.watch.sweepGates(Date.now());
+        await supervisor.watch.sweepGates(Date.now());
+        expect(notices()).toHaveLength(told);
+        if (told && end !== "report")
+          expect(notices()[0]).toContain("Waiting for the tests to finish.");
+      } finally {
+        repo.dispose();
+      }
+    },
+  );
 
   it("records nothing on a report with no typed review record: an acknowledgment is not a verdict and spends no round", async () => {
     const repo = gitRepo();

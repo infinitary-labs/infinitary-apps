@@ -814,6 +814,13 @@ export class CrewSupervisor {
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
       heldModel: (deviceId, bucket) => this.starts.spent.held(deviceId, bucket),
       reviewSections: (builderId, changes) => this.briefs.reviewSections(builderId, changes),
+      jobRunning: (taskId) => this.ladder.jobInBound(taskId, this.now()),
+      turnOwed: (taskId) =>
+        this.tasks.get(taskId)?.turn.busy === true ||
+        this.facts.servesTurn(taskId, this.now()) ||
+        // Taken off the lane while its conversation is still reopening.
+        options.inbox.inFlight(taskId).length > 0 ||
+        this.facts.outOfReach(taskId),
       mergeQuestionOn: () => this.mergeDirections?.enabled() === true,
     });
     this.crewmateCards = new CrewmateCards(options, {

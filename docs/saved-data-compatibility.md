@@ -1559,4 +1559,10 @@ A migration adds `said_json` to `card_messages`, null on every existing line, wh
 A revision's host line saves its English in `text` and the fact it was worded from in `said_json`, so the window words it in its own language when it shows it.
 No published view reads the column; an older build refuses the profile, because its migration history names a migration it does not know ("Before services start"), and undoing the migration drops the column.
 A desktop or phone connected to this home that does not list `thread-line-said` gets the line worded in the home's language, as it was saved before (`threadLinesFor`).
+
+## A review's held missing verdict
+
+A review task's delivery facts may carry an optional `heldUnstated`, the missing-verdict notice kept while its reviewer's background job runs (`docs/delivery-rigor.md`); `Reviews` is its only writer.
+It is saved inside the delivery evidence's JSON, so no migration adds it.
+An older build reads past it and sends no notice for a verdict a newer build was still holding; a newer build that opens the record again sends it, unless a later report replaced it.
 The format revision stays at 1.

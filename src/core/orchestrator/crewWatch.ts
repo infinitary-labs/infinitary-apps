@@ -1327,6 +1327,7 @@ export class CrewWatch {
     this.core.cards.fileMissingHostCardTasks();
     // A fix whose return to its reviewer lost its computer goes once it is back.
     void this.core.reviews.resumeLostReturns();
+    this.core.reviews.tellHeldUnstated();
     // Only a sweep with a move to drive yields here, so one with none keeps its order.
     if (this.core.options.tasks.listWithComputerMove().length > 0) {
       await this.core.moves.driveComputerMoves();

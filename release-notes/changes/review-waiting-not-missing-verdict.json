@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "review-waiting-not-missing-verdict",
+      "reason": "The first mate is no longer told a review recorded no verdict while the reviewer's own background job still runs; it is told once the job ends with none. This changes when an internal message to the first mate is sent, not anything a person sees in the app."
+    }
+  ]
+}

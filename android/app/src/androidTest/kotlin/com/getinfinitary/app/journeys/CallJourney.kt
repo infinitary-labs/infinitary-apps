@@ -36,6 +36,12 @@ import kotlin.math.sin
  * front; the words, the mute, the spoken message and each end show on the phone; no call is left open at the voice; and
  * Android's output has played by the time a call's sound counts as open.
  */
+/**
+ * The card note's own title line (`cardNoteText` in `src/core/prompts/liveVoiceCall.ts`): the call also gets the cards
+ * list, which names every open card, so a title alone in the instructions no longer says which card is in front.
+ */
+private fun cardInFront(title: String) = "Title: \"$title\""
+
 @RunWith(AndroidJUnit4::class)
 class CallJourney : TalkJourney() {
     @After fun ownSoundAgain() { phoneCallSound = ::PhoneCallSound }
@@ -58,7 +64,7 @@ class CallJourney : TalkJourney() {
         callIsOn()
         requireAbsent(By.res("call-problem"), "Calling again takes the line away")
         requireAbsent(START, "One call at a time: the Call button is gone while one is on")
-        callReads("The voice knows the card in front and hears the phone") { it.opened == 1 && JOIN_CARD in it.instructions && it.loud > 0 }
+        callReads("The voice knows the card in front and hears the phone") { it.opened == 1 && cardInFront(JOIN_CARD) in it.instructions && it.loud > 0 }
 
         // What is said shows as the newest lines above the box.
         home("call-heard", body = "Which card needs me first?")
@@ -69,7 +75,7 @@ class CallJourney : TalkJourney() {
 
         // Another card in front is the one the voice knows now.
         showCard(other)
-        callReads("The voice knows the card now in front") { other in it.instructions && JOIN_CARD !in it.instructions }
+        callReads("The voice knows the card now in front") { cardInFront(other) in it.instructions && cardInFront(JOIN_CARD) !in it.instructions }
 
         muteAndOpen()
         callElsewhere()

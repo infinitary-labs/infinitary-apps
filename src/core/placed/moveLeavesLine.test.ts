@@ -116,7 +116,7 @@ async function world() {
       modelName: () => "",
       beingUpdated: () => false,
       waitsOnAwaySource: () => false,
-      isCrossing: () => false,
+      moveHoldsStay: () => false,
       laneHeld: () => false,
       switchingModel: () => false,
     },

@@ -8,6 +8,7 @@ import { savedWorkPage } from "../storage/savedWork";
 import { SessionTurnsReader } from "../storage/sessionTurns";
 import { TaskEventStore } from "../storage/taskEventStore";
 import { TaskStore } from "../storage/taskRecords";
+import type { TaskSearchIndex } from "../storage/taskSearchIndex";
 import {
   matchTasks,
   registerTaskSearch,
@@ -46,7 +47,15 @@ export class RecordReadEngine {
   private readonly events: TaskEventStore;
   private tookUp = false;
 
-  constructor(private readonly db: AppDatabase) {
+  /**
+   * `index` writes the record's word index on a connection of its own
+   * (`TaskSearchIndex`); without one, a step is refused and a search reads
+   * the index as it stands.
+   */
+  constructor(
+    private readonly db: AppDatabase,
+    private readonly index?: TaskSearchIndex,
+  ) {
     registerTaskSearch(db);
     this.usage = new UsageStore(db, { folds: false });
     this.costLimits = new CostLimitStore(db);
@@ -62,6 +71,19 @@ export class RecordReadEngine {
   }
 
   batch(reads: Extract<RecordParent, { type: "batch" }>["reads"]): RecordChild[] {
+    // The index writes before this batch's read transaction opens, so the
+    // batch's snapshot holds what it wrote.
+    const steps = new Map<number, RecordChild>();
+    if (this.index && reads.some(({ request }) => readsWords(request)))
+      this.index.catchUpForSearch();
+    for (const { id, request } of reads) {
+      if (request.kind !== "indexStep" || !this.index) continue;
+      try {
+        steps.set(id, { type: "answer", id, answer: { more: this.index.step() } });
+      } catch (error) {
+        steps.set(id, { type: "error", id, message: String(error) });
+      }
+    }
     try {
       return this.db.transaction(() => {
         for (const { request } of reads) {
@@ -88,6 +110,8 @@ export class RecordReadEngine {
             ? this.scores.data(placed.request.input.now)
             : undefined;
         return reads.map(({ id, request }): RecordChild => {
+          const step = steps.get(id);
+          if (step) return step;
           try {
             return { type: "answer", id, answer: this.answer(request, data) };
           } catch (error) {
@@ -148,6 +172,8 @@ export class RecordReadEngine {
       case "warmTask":
         warmTaskRows(this.db, this.tasks, request.input.taskId);
         return { warmed: true };
+      case "indexStep":
+        throw new Error("the record process has no word index to write");
       case "warmTable":
         return warmTableChunk(
           this.db,
@@ -170,6 +196,14 @@ export class RecordReadEngine {
     }
     return { rows };
   }
+}
+
+/** A read that searches the word index, which catches it up first. */
+function readsWords(request: RecordRead): boolean {
+  return (
+    (request.kind === "tasks" && Boolean(request.input.text?.trim())) ||
+    request.kind === "taskMatches"
+  );
 }
 
 /**

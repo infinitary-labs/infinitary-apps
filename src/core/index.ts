@@ -383,7 +383,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         log: (line) => console.info(line),
       });
   // The record's word index fills and catches up in small steps after the
-  // core starts (docs/task-record.md, "Searching the record by its words").
+  // core starts, written in the record process where there is one
+  // (docs/task-record.md, "Searching the record by its words").
   const searchIndex = services.tasks.searchIndex;
   const cancelSearchIndex =
     paused || !searchIndex
@@ -391,6 +392,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       : scheduleTaskSearchIndex(searchIndex, {
           log: (line) => console.info(line),
           open: () => services.recordDatabase.open,
+          ...(services.recordReader.available
+            ? { step: () => services.recordReader.indexStep() }
+            : {}),
         });
   const stopCacheRest = giveCacheBackAtRest(services.recordDatabase, {
     repeat: restClock.every,

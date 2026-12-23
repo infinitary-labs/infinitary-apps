@@ -299595,6 +299595,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `أُضيفت علامات إلى هذه المهمة: ${markers}.`;
+      case "cs":
+        return `Markery přidané k tomuto úkolu: ${markers}.`;
       case "de":
         return `Marker an dieser Aufgabe hinzugefügt: ${markers}.`;
       case "es":
@@ -299629,6 +299631,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `أُزيلت علامات عن هذه المهمة: ${markers}.`;
+      case "cs":
+        return `Markery odebrané z tohoto úkolu: ${markers}.`;
       case "de":
         return `Marker von dieser Aufgabe entfernt: ${markers}.`;
       case "es":

@@ -279,6 +279,8 @@ export type ForgePull = {
    * in its words: nothing went in, so that merge's outcome is known.
    */
   mergeTaskFailed?: string;
+  /** The source branch's own head, read by name when the caller asked (`ChangeMerge.pullState`'s `branch`). */
+  sourceHead?: string;
 };
 
 /**
@@ -693,6 +695,18 @@ export interface Forge {
      */
     beforeSend?: () => void,
   ): Promise<MergeAnswer | undefined>;
+  /**
+   * The host holds a request that is behind its target until its branch is
+   * rebased, and the app does that itself for a task's own change, with a
+   * lease on the approved version (`leasedRebase`). Absent where the host
+   * merges a behind request itself.
+   */
+  readonly rebasesBehind?: boolean;
+  /** Whether the Git repository's HTTPS identity names the approved service, port and path. */
+  holdsRemote?(
+    address: string,
+    place: { host: string; owner: string; name: string; origin?: string },
+  ): boolean;
   /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by

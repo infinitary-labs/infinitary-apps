@@ -419,7 +419,7 @@ describe("GitLabForge", () => {
     it("names the start only for a merge that left the branch at the head, from the version GitLab merged, over every answer", async () => {
       const wrong: string[] = [];
       let cases = 0;
-      for (const way of ["merge", "squash"] as const)
+      for (const way of ["merge", "rebase", "squash"] as const)
         for (const [named, fields] of Object.entries(NAMED))
           for (const [version, diff_refs] of Object.entries(VERSIONS)) {
             const { forge } = forgeAnswering(() =>
@@ -445,7 +445,7 @@ describe("GitLabForge", () => {
                 ? fields.merge_commit_sha
                 : "squash_commit_sha" in fields
                   ? fields.squash_commit_sha
-                  : way === "merge"
+                  : way !== "squash"
                     ? head
                     : undefined;
             const from =
@@ -463,7 +463,7 @@ describe("GitLabForge", () => {
             cases++;
           }
       expect(wrong).toEqual([]);
-      expect(cases).toBe(2 * 5 * 6);
+      expect(cases).toBe(3 * 5 * 6);
     });
 
     it("sends only the merge for it, with no read before", async () => {

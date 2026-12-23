@@ -398,6 +398,8 @@
         "!src/core/claude/claudeRenewProbe.test.ts",
         "!src/core/claude/claudeToolSurface.test.ts",
         "!src/core/batches/combine.test.ts",
+        "!src/core/orchestrator/leasedRebase.integration.test.ts",
+        "!tests/gitlabApprovalRoute.integration.test.ts",
         "!src/core/batches/combine.deliveredVersion.test.ts",
         "!src/core/batches/combine.stack.test.ts",
         "!src/core/orchestrator/stackApproval.test.ts",

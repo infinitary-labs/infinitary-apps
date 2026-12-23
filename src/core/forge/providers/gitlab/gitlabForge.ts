@@ -177,12 +177,58 @@ const REF_STATUS_SOURCES = new Set([
   "external_pull_request_event",
 ]);
 
+/**
+ * Where an https Git address reaches: its service, with any port other than
+ * https's own, and its repository path. Nothing else is proven: an ssh address
+ * (the scp form included) names a host and port the person's own ssh
+ * configuration may answer for another service, so it has no route here and
+ * the branch stays on the crew's repair path.
+ */
+function routeOf(address: string): { host: string; path: string } | undefined {
+  let url: URL;
+  try {
+    url = new URL(address);
+  } catch {
+    return undefined;
+  }
+  if (url.protocol !== "https:") return undefined;
+  return {
+    host: url.host.toLowerCase(),
+    path: url.pathname
+      .replace(/^\/+|\/+$/g, "")
+      .replace(/\.git$/, "")
+      .toLowerCase(),
+  };
+}
+
 export class GitLabForge implements Forge {
   readonly kind = "gitlab" as const;
   readonly host: string;
   /** "GitLab", or a self-hosted server's own address. */
   readonly place: string;
   readonly hasChecks = true;
+  readonly rebasesBehind = true;
+
+  holdsRemote(
+    address: string,
+    place: { host: string; owner: string; name: string; origin?: string },
+  ): boolean {
+    if (place.host.toLowerCase() !== this.host.toLowerCase()) return false;
+    const route = routeOf(address);
+    // Without the saved publication origin no service is proven.
+    if (!route || !place.origin) return false;
+    // The API that approves the request and reads the branch back reaches this
+    // forge's host on its default port, so a Git address on any other port, or a
+    // saved origin that is not an https address (ssh, http) or names one, cannot
+    // be proven the same service.
+    const saved = routeOf(place.origin);
+    const service = this.host.toLowerCase();
+    return (
+      route.host === service &&
+      saved?.host === service &&
+      route.path === `${place.owner}/${place.name}`.toLowerCase()
+    );
+  }
   readonly nestedNamespace = true;
   /** Pipelines, job logs and artifacts archives, by pipeline and job ids. */
   readonly workflows: GitLabWorkflows;
@@ -537,6 +583,8 @@ export class GitLabForge implements Forge {
       `${this.mergeRequestPath(iid)}/merge`,
       // A batch merges without squash, so each change keeps its own commit; a
       // merge commit, where the project writes one, takes the batch's title.
+      // A rebase merge is the same request: a fast-forward project writes no
+      // merge commit and ignores the message.
       way === "squash"
         ? {
             sha: headSha,
@@ -587,7 +635,7 @@ export class GitLabForge implements Forge {
     const sha =
       answer.merge_commit_sha ??
       answer.squash_commit_sha ??
-      (way === "merge" ? mergedHead : undefined);
+      (way !== "squash" ? mergedHead : undefined);
     const from = sha !== undefined && sha === mergedHead ? fastForwardStart(answer) : undefined;
     return {
       ...(sha ? { sha } : {}),
@@ -719,14 +767,26 @@ export class GitLabForge implements Forge {
   }
 
   /**
-   * GitLab's squash setting decides: "Require" allows only a squash, "Do not
-   * allow" none. Its merge without squash keeps every commit under each of
-   * its merge methods, so it is the one way a batch of several merges.
+   * GitLab's squash setting and merge method decide. "Require" squash allows
+   * only a squash, "Do not allow" none. Without squash, a project whose merge
+   * method is fast-forward (`ff`) writes no merge commit, so it merges only
+   * by rebase; `merge` writes one, so it never merges by rebase; and
+   * `rebase_merge` rebases then writes one, so it allows both. Each of them
+   * keeps every commit, so they are the ways a batch of several merges.
    */
   async mergeWays(): Promise<MergeWays> {
-    const project = (await this.read(this.projectPath())) as { squash_option?: string } | null;
+    const project = (await this.read(this.projectPath())) as {
+      squash_option?: string;
+      merge_method?: string;
+    } | null;
     const option = project?.squash_option ?? "default_off";
-    return { squash: option !== "never", rebase: false, merge: option !== "always" };
+    const method = project?.merge_method ?? "merge";
+    const keeps = option !== "always";
+    return {
+      squash: option !== "never",
+      rebase: keeps && method !== "merge",
+      merge: keeps && method !== "ff",
+    };
   }
 
   async teamQueueLeftovers(): Promise<TeamQueueLeftovers> {

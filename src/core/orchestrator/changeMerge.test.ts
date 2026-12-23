@@ -24,7 +24,9 @@ import {
 } from "../forge";
 import type { MergeAuthorization } from "../storage/taskRecords";
 import type { TaskSeed } from "../tasks/seedTask";
+import type { SettleRefusal } from "../tasks/taskGraph";
 import type { MergeGuard } from "./changeMerge";
+import { RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
 import { MERGE_CHECKS_HOLD_REASON } from "./mergeAuthorization";
 
 // Integration budget (docs/test-cohorts.md): real git plus the put-in's own
@@ -811,6 +813,33 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
     }
   }
 
+  /** A host that holds a behind request until the app rebases its branch, as GitLab does. */
+  class RebasingForge extends PinnedForge {
+    readonly rebasesBehind = true;
+    /** Where the request's source lives, as the host names it. */
+    headRepo: string | undefined = "x/y";
+    holdsRemote(): boolean {
+      return true;
+    }
+    override async pull(number: number) {
+      return { ...(await super.pull(number)), headRepo: this.headRepo };
+    }
+  }
+
+  /** The project's remote, stood in for: what the leased rebase was asked for and what it answers. */
+  function rebaseStub(
+    answer: () => Promise<{ headSha: string }> = async () => ({ headSha: "rebased01" }),
+  ) {
+    const asked: { branch: string; base: string; expectedHead: string }[] = [];
+    const rebase: NonNullable<Parameters<typeof setup>[0]>["rebase"] = async (input) => {
+      const refusal = input.beforeWrite?.("rebased01");
+      if (refusal) throw new RebaseWithheld(refusal);
+      asked.push({ branch: input.branch, base: input.base, expectedHead: input.expectedHead });
+      return answer();
+    };
+    return { rebase, asked };
+  }
+
   /** A branch with a merge queue of GitHub's own: a merge request is taken into it, never merged at once. */
   class QueueBranchForge extends PinnedForge {
     queued = false;
@@ -825,9 +854,12 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
     }
   }
 
-  async function pinned<F extends PinnedForge = PinnedForge>(made?: F) {
+  async function pinned<F extends PinnedForge = PinnedForge>(
+    made?: F,
+    rebase?: NonNullable<Parameters<typeof setup>[0]>["rebase"],
+  ) {
     const forge = (made ?? new PinnedForge()) as F;
-    const harness = setup({ forge });
+    const harness = setup({ forge, ...(rebase ? { rebase } : {}) });
     await insertDirectPrTask(harness.tasks, harness.repos);
     const dispatched: string[] = [];
     let refuse: string | undefined;
@@ -835,8 +867,8 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       head: "feedbeef",
       prNumber: 23,
       unattended: true,
-      beforeDispatch: (head) => {
-        forge.calls.push(`beforeDispatch ${head}`);
+      beforeDispatch: (head, _mark, rebase) => {
+        forge.calls.push(`beforeDispatch ${head}${rebase ? ` ${rebase.to}` : ""}`);
         dispatched.push(head);
         return refuse;
       },
@@ -1025,6 +1057,241 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       expect(outcome).toMatchObject({ ok: false, stop: "computing" });
       expect(outcome.problem).toContain("Base branch was modified");
       expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(3);
+    });
+  });
+
+  // Intent: the captain's choice, "Automatically rebase task branches only if they still match
+  // the approved version": a crewmate need not rebase by hand, yet the update is leased to the
+  // approved head, nothing merges a version the approval and the checks never covered, and an
+  // outcome that is not known is never written twice.
+  describe("a task's own change that its host reads as behind", () => {
+    // The saved approval at this version, which the rebase is bound to.
+    const saved = { approval: "auth-1", place: { host: "gitlab.com", owner: "x", name: "y" } };
+    it("is rebased once with a lease on the approved head, after the approval look, and merges nothing", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const outcome = await service.merges.merge("ab12cd34", guard(saved));
+      expect(outcome).toMatchObject({ ok: false, stop: "moved" });
+      expect(outcome.text).toContain("rebased01");
+      expect(outcome.text).toContain("Declare the repair");
+      expect(asked).toEqual([
+        { branch: "fm/task-ab12cd34", base: "main", expectedHead: "feedbeef" },
+      ]);
+      // The approval's last look, recording the attempt, comes before the write.
+      expect(forge.calls.filter((call) => call.startsWith("beforeDispatch"))).toEqual([
+        "beforeDispatch feedbeef rebased01",
+      ]);
+      expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
+    });
+
+    // The standing-direction merge rule binds its decision to the offered commit.
+    it("asks for a new merge offer, not a repair declaration, after rebasing an offer-bound approval", async () => {
+      const { rebase } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const outcome = await service.merges.merge("ab12cd34", guard({ ...saved, offerBound: true }));
+      expect(outcome.text).toContain(
+        "A new commit needs a new merge offer and a new decision once its checks pass.",
+      );
+      expect(outcome.text).not.toMatch(/declare the repair/i);
+    });
+
+    it("is not rebased when the approval's last look withdraws it", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard, refuseDispatch } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      refuseDispatch("the approval was withdrawn");
+      expect(await service.merges.merge("ab12cd34", guard(saved))).toMatchObject({ ok: false });
+      expect(asked).toEqual([]);
+    });
+
+    it("is not rebased while an earlier send's outcome is unread", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const outcome = await service.merges.merge(
+        "ab12cd34",
+        guard({ ...saved, unresolved: () => "an earlier send is unread" }),
+      );
+      expect(outcome).toMatchObject({ ok: false, stop: "outcome" });
+      expect(asked).toEqual([]);
+    });
+
+    it("never rebases because of a 405: the merge request's refusal keeps its own answer", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.refusals = [new ForgeError("refused", "GitLab answered 405 to PUT merge")];
+      forge.readiness = "clean";
+      const outcome = await service.merges.merge(
+        "ab12cd34",
+        guard({ ...saved, unattended: false }),
+      );
+      expect(outcome).toMatchObject({ ok: false });
+      expect(outcome.stop).not.toBe("moved");
+      expect(asked).toEqual([]);
+    });
+
+    it("is never rebased when the request's source is not the project itself", async () => {
+      for (const headRepo of ["gitlab-project:41", undefined]) {
+        const { rebase, asked } = rebaseStub();
+        const forge = new RebasingForge();
+        forge.headRepo = headRepo;
+        const { service, guard } = await pinned(forge, rebase);
+        forge.readiness = "behind";
+        expect(await service.merges.merge("ab12cd34", guard(saved))).toMatchObject({
+          stop: "behind",
+        });
+        expect(asked).toEqual([]);
+      }
+    });
+
+    it("answers an uncertain update as an outcome kept on its attempt, and a retry writes nothing", async () => {
+      const { rebase, asked } = rebaseStub(async () => {
+        throw new RebaseUncertain("the update may have landed");
+      });
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      let unbound = false;
+      const kept = guard({
+        ...saved,
+        beforeDispatch: (_head, _mark, rebase) => {
+          // The attempt is recorded unbound, naming the version it will hold, before the push.
+          if (rebase?.to === "rebased01") unbound = true;
+          return undefined;
+        },
+        unresolved: () => (unbound ? "the rebase of the branch is unread" : undefined),
+      });
+      expect(await service.merges.merge("ab12cd34", kept)).toMatchObject({
+        ok: false,
+        stop: "outcome",
+      });
+      expect(unbound).toBe(true);
+      expect(await service.merges.merge("ab12cd34", kept)).toMatchObject({ stop: "outcome" });
+      expect(asked).toHaveLength(1);
+      expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
+    });
+
+    it("keeps the existing repair stop for a branch that does not rebase or moved, sending nothing", async () => {
+      const { rebase } = rebaseStub(async () => {
+        throw new RebaseRefused("fm/task-ab12cd34 does not rebase onto main cleanly");
+      });
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const outcome = await service.merges.merge("ab12cd34", guard(saved));
+      expect(outcome).toMatchObject({ ok: false, stop: "behind" });
+      expect(outcome.text).not.toContain("does not rebase");
+      expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
+    });
+
+    it("answers a withdrawn approval with the approval's own reason, not a rebase instruction", async () => {
+      const { rebase } = rebaseStub();
+      const { service, forge, guard, refuseDispatch } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      refuseDispatch("the approval was withdrawn");
+      const outcome = await service.merges.merge("ab12cd34", guard(saved));
+      expect(outcome).toMatchObject({ ok: false, stop: "guidance" });
+      expect(outcome.text).toContain("the approval was withdrawn");
+      expect(outcome.text).not.toContain("push it");
+    });
+
+    it("rebases on the captain's own click too, which reads nothing else of the host", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const outcome = await service.merges.merge(
+        "ab12cd34",
+        guard({ ...saved, unattended: false }),
+      );
+      expect(outcome).toMatchObject({ ok: false, stop: "moved" });
+      expect(asked).toHaveLength(1);
+    });
+
+    it("never rebases a request that is closed or merged, whatever its detailed status reads", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const open = forge.pull.bind(forge);
+      forge.pull = async (number) => ({ ...(await open(number)), state: "closed" as const });
+      expect(await service.merges.merge("ab12cd34", guard(saved))).toMatchObject({ ok: false });
+      // The click's own read finds a closed request and leaves the merge as it was.
+      await service.merges.merge("ab12cd34", guard({ ...saved, unattended: false }));
+      expect(asked).toEqual([]);
+    });
+
+    it("writes nothing when the merge's own policy look refuses after the rebase was prepared", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const outcome = await service.merges.merge("ab12cd34", guard(saved), {
+        unattended: true,
+        beforeDispatch: () => "the policy changed",
+      });
+      expect(outcome).toMatchObject({ ok: false });
+      expect(outcome.text).toContain("the policy changed");
+      expect(asked).toEqual([]);
+      expect(forge.calls.filter((call) => call.startsWith("beforeDispatch"))).toEqual([]);
+    });
+
+    it("returns the policy's typed refusal without sending the prepared rebase", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const blocker = { id: "schema09", key: "METER-9", title: "Land the meter schema" };
+      const refusal: SettleRefusal = {
+        refused: "waits-on",
+        task: { id: "ab12cd34", key: "METER-12", title: "Write a meter reading" },
+        tasks: [blocker],
+        ways: [{ label: "Land the meter schema", tool: "settle_task", args: { task: blocker.id } }],
+        text: "METER-12 still waits on METER-9.",
+      };
+      const outcome = await service.merges.merge("ab12cd34", guard(saved), {
+        unattended: true,
+        beforeDispatch: () => refusal,
+      });
+      expect(outcome).toMatchObject({
+        ok: false,
+        stop: "withdrawn",
+        text: "Cannot merge: METER-12 still waits on METER-9.",
+        refusal,
+      });
+      expect(asked).toEqual([]);
+      expect(forge.calls.filter((call) => call.startsWith("beforeDispatch"))).toEqual([]);
+    });
+
+    it("waits on an unread send another task left while the rebase was prepared, writing nothing", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      let calls = 0;
+      // Clear at the first look and unread at the last, after the rebase was prepared.
+      const unresolved = () => (++calls > 1 ? "another send of this request is unread" : undefined);
+      const outcome = await service.merges.merge("ab12cd34", guard({ ...saved, unresolved }));
+      expect(outcome).toMatchObject({ ok: false, stop: "outcome" });
+      expect(asked).toEqual([]);
+    });
+
+    it("leaves a merge with no saved approval at this version on the existing stop, rewriting nothing", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      for (const gone of [
+        { ...saved, approval: undefined },
+        { ...saved, place: undefined },
+      ]) {
+        expect(await service.merges.merge("ab12cd34", guard(gone))).toMatchObject({
+          stop: "behind",
+        });
+      }
+      expect(asked).toEqual([]);
+    });
+
+    it("keeps the plain stop on a host that does not ask the app to rebase", async () => {
+      const { service, forge, guard } = await pinned();
+      forge.readiness = "behind";
+      expect(await service.merges.merge("ab12cd34", guard(saved))).toMatchObject({
+        stop: "behind",
+      });
     });
   });
 

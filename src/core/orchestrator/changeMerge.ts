@@ -86,6 +86,7 @@ import {
   requestAtRepo,
   savedRequestAtRepo,
 } from "./publicationRepo";
+import * as behind from "./rebasedHandoff";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
 import { sendForReview } from "./reviewDraftSend";
 import { admittedStack } from "./stackApproval";
@@ -436,6 +437,10 @@ export class ChangeMerge {
     }
     const { change, forge } = checked;
     let send: MergeSend | undefined;
+    let behindHold: { pull: ForgePull; held: MergeAttempt } | undefined;
+    let ownDir: string | undefined;
+    const rebasing = () =>
+      behind.rebaseContext(this.context, { forge, change, repoDir: ownDir, guard, boundary });
     try {
       const record = this.options.tasks.get(taskId);
       const target = record?.delivery?.checkTarget;
@@ -443,6 +448,7 @@ export class ChangeMerge {
       // A selected request may live in another project; only the task's own
       // branch can use its working copy to verify the range.
       const own = !fork && change.branch === record?.branch;
+      if (own && record) ownDir = behind.rebaseHome(this.context, record);
       if (own && record && !record.delivery?.presentation) await this.context.branchHome(record);
       // Another change is read in the project it is in (INF-2510).
       const elsewhere =
@@ -481,10 +487,9 @@ export class ChangeMerge {
       // A host whose merge names no version is read this way on every merge,
       // the captain's own click included: its merge would not hold to the
       // version or, for an owner's sign-in, to the branch's rules.
-      if (
-        hasChangeRequests(forge.kind) &&
-        (guard?.unattended || boundary?.unattended || settle || forge.mergeNamesNoVersion)
-      ) {
+      const readsAlways =
+        guard?.unattended || boundary?.unattended || settle || forge.mergeNamesNoVersion;
+      if (hasChangeRequests(forge.kind) && readsAlways) {
         if (change.number === undefined)
           return { ok: false, text: "Cannot merge: the pull request identity is missing." };
         const number = guard?.prNumber ?? change.number;
@@ -500,8 +505,10 @@ export class ChangeMerge {
         this.checks.observeReview(taskId, pull);
         const kept = this.options.tasks.get(taskId)?.delivery?.pullReview;
         const held = readinessStop(forge, pull, { head }, kept);
-        if (held) return held;
-      }
+        if (held?.stop === "behind" && behind.rebaseEligible(forge, pull, head, ownDir, guard))
+          behindHold = { pull, held };
+        else if (held) return held;
+      } else behindHold = await behind.probeRebaseHold(rebasing(), readinessStop);
       // The review this merge's own checks read just now, not the one the card
       // showed: Activity names it as skipped only while that read still holds
       // it, so an approval since, or a read the host could not answer, gives
@@ -555,6 +562,7 @@ export class ChangeMerge {
       const way = await wayToSend(forge, publishedChange);
       const held = guard?.held?.();
       if (held) return { ok: false, text: `Cannot merge yet: ${held}.`, stop: "guidance" };
+      if (behindHold) return behind.rebasedHandoff({ ...rebasing(), ...behindHold });
       send = await sendMerge(forge, publishedChange, publishedChange.headSha, way, {
         prepare: (sent) =>
           atDispatch(
@@ -1165,6 +1173,7 @@ export class ChangeMerge {
     prNumber: number,
     mergeTask?: string,
     place?: { host: string; owner: string; name: string },
+    branch?: string,
   ): Promise<ForgePull | undefined> {
     const record = this.options.tasks.get(taskId);
     if (!record) return undefined;
@@ -1187,7 +1196,8 @@ export class ChangeMerge {
     if (!own) return undefined;
     const forge = this.options.forgeFor(own);
     if (!forge.pull) return undefined;
-    const pull = await this.context.pullOf(forge, prNumber);
+    const read = await this.context.pullOf(forge, prNumber);
+    const pull = await behind.withSourceHead(forge, read, branch);
     // A merge the host took and had not confirmed, still open: the host's
     // own word on that merge says whether it failed.
     if (!mergeTask || pull.state !== "open" || pull.merged) return pull;

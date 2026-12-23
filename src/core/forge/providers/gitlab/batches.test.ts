@@ -44,20 +44,27 @@ function forgeAnswering(answer: (call: Call) => Response) {
 const notFound = () => Response.json({ message: "404 Not Found" }, { status: 404 });
 
 describe("the merges a GitLab project allows", () => {
-  // GitLab's four squash settings, as a project's `squash_option` answers them.
+  // The squash setting and merge method a project's own answer carries.
   it.each([
-    ["default_off", { squash: true, rebase: false, merge: true }],
-    ["default_on", { squash: true, rebase: false, merge: true }],
-    ["always", { squash: true, rebase: false, merge: false }],
-    ["never", { squash: false, rebase: false, merge: true }],
-  ])("reads squash setting %s as %j", async (squash_option, ways) => {
-    const { forge } = forgeAnswering(({ path }) =>
-      path === API
-        ? Response.json({ id: 7, path_with_namespace: "acme/meter", squash_option })
-        : notFound(),
-    );
-    expect(await forge.mergeWays()).toEqual(ways);
-  });
+    ["default_off", "merge", { squash: true, rebase: false, merge: true }],
+    ["default_on", "merge", { squash: true, rebase: false, merge: true }],
+    ["always", "merge", { squash: true, rebase: false, merge: false }],
+    ["never", "merge", { squash: false, rebase: false, merge: true }],
+    ["default_off", "rebase_merge", { squash: true, rebase: true, merge: true }],
+    ["default_off", "ff", { squash: true, rebase: true, merge: false }],
+    ["never", "ff", { squash: false, rebase: true, merge: false }],
+    ["always", "ff", { squash: true, rebase: false, merge: false }],
+  ])(
+    "reads squash setting %s with merge method %s as %j",
+    async (squash_option, merge_method, ways) => {
+      const { forge } = forgeAnswering(({ path }) =>
+        path === API
+          ? Response.json({ id: 7, path_with_namespace: "acme/meter", squash_option, merge_method })
+          : notFound(),
+      );
+      expect(await forge.mergeWays()).toEqual(ways);
+    },
+  );
 });
 
 describe("merging a batch's merge request on GitLab", () => {
@@ -466,3 +473,111 @@ it.each(["write", "unmerged-write", "fallback", "unreadable"] as const)(
     ]);
   },
 );
+
+// Intent: the captain's chosen way for a GitLab request behind its target: the app rebases the
+// task's own branch itself under a lease, never through GitLab's unversioned rebase call, and a
+// 405 on the merge keeps its plain refusal (INA-32 owns its retry).
+describe("a GitLab merge request that is behind its target", () => {
+  const head = "c7e9d1f3b5a79d1c7e2a4b6f8091a3c5e7d9f1b3";
+  const change = {
+    number: 12,
+    url: `https://${HOST}/acme/meter/-/merge_requests/12`,
+    branch: "inf/fix-dates",
+    headSha: head,
+    title: "fix(parser): read dates with a time zone",
+  };
+  const mr = `${API}/merge_requests/12`;
+
+  it("never writes a rebase: a 405 of the merge itself stays a plain refusal", async () => {
+    const { forge, calls } = forgeAnswering(({ method, path }) =>
+      method === "PUT" && path === `${mr}/merge`
+        ? Response.json({ message: "405 Method Not Allowed" }, { status: 405 })
+        : notFound(),
+    );
+    await expect(forge.putIn(change, head, "rebase")).rejects.toMatchObject({
+      failure: "refused",
+    });
+    expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([`PUT ${mr}/merge`]);
+  });
+
+  const place = {
+    host: HOST,
+    owner: "acme",
+    name: "meter",
+    origin: "https://gitlab.example.com/acme/meter.git",
+  };
+  it.each([
+    ["https://gitlab.example.com/acme/meter.git", true],
+    // An ssh address may be answered for by the person's own ssh configuration: no route is proven.
+    ["git@gitlab.example.com:acme/meter.git", false],
+    ["ssh://git@gitlab.example.com/acme/meter.git", false],
+    ["https://gitlab.example.com/Acme/Meter", true],
+    ["https://gitlab.example.com/other/meter.git", false],
+    ["https://gitlab.example.com:8443/acme/meter.git", false],
+    ["ssh://git@gitlab.example.com:2222/acme/meter.git", false],
+    ["http://gitlab.example.com/acme/meter.git", false],
+    ["https://gitlab.com/acme/meter.git", false],
+    ["/tmp/acme/meter", false],
+  ])("reads %s as the approved repository: %s", (address, own) => {
+    const { forge } = forgeAnswering(() => notFound());
+    expect(forge.holdsRemote(address, place)).toBe(own);
+  });
+
+  it.each([
+    // The API that approves the request and reads the branch back is reached on the default
+    // port, so a Git route on another port is not proven to be the same service.
+    [
+      "https://gitlab.example.com:8443/acme/meter.git",
+      "https://gitlab.example.com:8443/acme/meter.git",
+      false,
+    ],
+    [
+      "https://gitlab.example.com/acme/meter.git",
+      "https://gitlab.example.com:8443/acme/meter.git",
+      false,
+    ],
+    [
+      "https://gitlab.example.com:8443/acme/meter.git",
+      "https://gitlab.example.com/acme/meter.git",
+      false,
+    ],
+    // A saved origin the app cannot read as an https route proves no service.
+    ["https://gitlab.example.com/acme/meter.git", "git@gitlab.example.com:acme/meter.git", false],
+    [
+      "https://gitlab.example.com/acme/meter.git",
+      "ssh://git@gitlab.example.com:2222/acme/meter.git",
+      false,
+    ],
+    [
+      "https://gitlab.example.com/acme/meter.git",
+      "http://gitlab.example.com:8080/acme/meter.git",
+      false,
+    ],
+    [
+      "https://gitlab.example.com:8443/acme/meter.git",
+      "git@gitlab.example.com:acme/meter.git",
+      false,
+    ],
+  ])("reads %s against the saved publication origin %s: %s", (address, origin, own) => {
+    const { forge } = forgeAnswering(() => notFound());
+    expect(forge.holdsRemote(address, { ...place, origin })).toBe(own);
+  });
+
+  it("proves no route for an approval that saved no publication origin", () => {
+    const { forge } = forgeAnswering(() => notFound());
+    expect(
+      forge.holdsRemote("https://gitlab.example.com/acme/meter.git", {
+        host: HOST,
+        owner: "acme",
+        name: "meter",
+      }),
+    ).toBe(false);
+  });
+
+  it("holds no address for another project than the approval names", () => {
+    const { forge } = forgeAnswering(() => notFound());
+    expect(
+      forge.holdsRemote("https://gitlab.example.com/acme/meter.git", { ...place, name: "other" }),
+    ).toBe(false);
+  });
+});

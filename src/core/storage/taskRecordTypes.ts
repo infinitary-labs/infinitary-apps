@@ -325,6 +325,8 @@ export type MergeAuthorization = {
     host: string;
     owner: string;
     name: string;
+    /** The task's saved publication origin: the service and port a branch rewrite may reach. */
+    origin?: string;
     /**
      * Absent for a pushed branch with no pull request of its own: it merges
      * in this person's batch (docs/forge.md, "Batches of your own").
@@ -429,6 +431,7 @@ export type MergeAuthorization = {
    * `unconfirmed` is a merge the host took and could not confirm (`MergeAnswer.unconfirmed`),
    * such as GitHub's background merge whose result could not be read: it may still land, so
    * it is read-only the same way.
+   * `rebase` names a branch update, whose open request releases the wait only once the branch itself reads at `to`, or a repair moved what the approval covers past `head`.
    */
   attempt?: {
     token: string;
@@ -437,7 +440,21 @@ export type MergeAuthorization = {
     task?: string;
     unbound?: true;
     unconfirmed?: true;
+    /**
+     * The app's own update of the task's behind branch from `head` to `to`,
+     * recorded unbound before the push: an interrupted push is read back
+     * from the branch's version, never sent again (`KeptMerge.reconcileAttempt`).
+     */
+    rebase?: { branch: string; to: string };
   };
+  /**
+   * The versions the app tried to update the task's behind branch from under
+   * this approval, recorded with the attempt right before the push and kept
+   * after the attempt is read back or cleared. It records that a push was
+   * attempted, not that the branch changed: a push goes out at most once from
+   * a version under one approval, whatever the branch reads afterwards.
+   */
+  rebaseSent?: string[];
   /**
    * Merges sent under earlier approvals of the task's other pull requests,
    * or of this one, whose outcome was never read back, kept by pull request

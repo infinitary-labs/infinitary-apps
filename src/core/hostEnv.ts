@@ -318,6 +318,26 @@ function helperCommand(path: string): string {
   return `!sh "${posix}"`;
 }
 
+const gitEndpointPrefix = (endpoint: string, host: string): string => `${endpoint}/forge/${host}/`;
+
+/** The repository named by a resolved Git address, without undoing the transport for network calls. */
+export function gitRemoteIdentity(address: string): { url: string; routed: boolean } | undefined {
+  if (!gitRoute) return { url: address, routed: false };
+  const parsed = URL.parse(address);
+  for (const host of gitRoute.hosts(gitRoute.resetHosts())) {
+    const prefix = gitEndpointPrefix(gitRoute.endpoint, host);
+    if (address.startsWith(prefix)) {
+      const path = address.slice(prefix.length);
+      const url = `https://${host}/${path}`;
+      // A normalized path could name a different repository than the endpoint receives.
+      if (!path || /[%?#\\]/.test(path) || URL.parse(url)?.href !== url) return undefined;
+      return { url, routed: true };
+    }
+    if (parsed?.protocol === "https:" && parsed.host === host) return undefined;
+  }
+  return { url: address, routed: false };
+}
+
 /** The `GIT_CONFIG_PARAMETERS` entries of the app's git route (see `configureGitRoute`). */
 export function gitRouteParameters(): string[] {
   if (!gitRoute) return [];
@@ -327,7 +347,9 @@ export function gitRouteParameters(): string[] {
     ...resetHosts.map((host) => configEntry(`credential.https://${host}.helper`, "")),
     ...gitRoute
       .hosts(resetHosts)
-      .map((host) => configEntry(`url.${endpoint}/forge/${host}/.insteadOf`, `https://${host}/`)),
+      .map((host) =>
+        configEntry(`url.${gitEndpointPrefix(endpoint, host)}.insteadOf`, `https://${host}/`),
+      ),
     configEntry(`http.${endpoint}/.proxy`, ""),
     configEntry(`credential.${endpoint}.helper`, ""),
     configEntry(`credential.${endpoint}.helper`, helperCommand(helper)),

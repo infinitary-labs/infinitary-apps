@@ -158,7 +158,11 @@ export type MergeGuard = {
    */
   unresolved?: () => string | undefined;
   /** Where the approved pull request lives: what a read-back reads, never the selected project. */
-  place?: { host: string; owner: string; name: string };
+  place?: { host: string; owner: string; name: string; origin?: string };
+  /** This approval cannot follow a repair beyond the offered commit. */
+  offerBound?: boolean;
+  /** This approval already attempted a branch update from this version (not proof that it landed): it never pushes from it again. */
+  rebaseSent?: boolean;
   /** The dispatch token outlives its approval, so identity evidence follows that token. */
   markUnbound?: () => void;
   /**
@@ -166,7 +170,14 @@ export type MergeGuard = {
    * same token, so no later open read of the pull request sends it again.
    */
   markUnconfirmed?: () => void;
-  beforeDispatch: (head: string, mark?: boolean) => string | undefined;
+  /**
+   * `rebase` records the app's update of the task's branch instead of a merge: its attempt is unbound from the start.
+   */
+  beforeDispatch: (
+    head: string,
+    mark?: boolean,
+    rebase?: { branch: string; to: string },
+  ) => string | undefined;
 };
 
 export function withdrawnOutcome(why: string | SettleRefusal): PrOutcome {

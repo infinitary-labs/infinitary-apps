@@ -1,8 +1,7 @@
 /**
- * On GitLab, a project whose squash setting is "Do not allow" gets a merge
- * without squash from the app (`changeMergeWay`), and under the project's
- * fast-forward merge method that merge moves the default branch straight to
- * the merge request's head, writing no commit of its own. A project file
+ * For a fast-forward GitLab project whose squash setting is "Do not allow",
+ * the app picks a rebase merge (`changeMergeWay`). GitLab moves the default
+ * branch straight to the merge request's head, writing no commit of its own. A project file
  * change in an earlier commit of that merge request takes effect at the next
  * read, as a change the app merged does (docs/project-files.md, "Which text
  * runs"), and one someone pushed straight to the default branch before the
@@ -258,7 +257,7 @@ describe("a GitLab fast-forward merge's project file changes", () => {
           const answer = await forge.putIn(
             { number: 23, url: null, branch: "inf/tides", headSha: head, title: "Chart the tides" },
             head,
-            "merge",
+            "rebase",
           );
           expect(git(dir, "rev-parse", "main")).toBe(head);
           tasks.close("tides", {

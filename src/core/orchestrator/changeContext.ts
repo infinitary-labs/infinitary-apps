@@ -142,6 +142,8 @@ export type ChangeDeliveryOptions = {
    * `pushed` (`CrewMachines.unpushed`); absent, none are read there.
    */
   unpushed?: (taskId: string, pushed: string) => Promise<Unpushed | undefined | null>;
+  /** The leased rebase of a task's own behind branch (`leasedRebase`); a test stands in for the project's remote. */
+  rebase?: typeof import("./leasedRebase").leasedRebase;
 };
 
 /** Where a sign-in was missing, and the project it was for. */

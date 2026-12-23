@@ -415,7 +415,8 @@ export class KeptMerge {
    * is marked unbound or unconfirmed (a merge the host took and could not
    * confirm, which may still land), or the host's merge names no version.
    * Then open proves nothing and it waits like an unreadable one, never
-   * sending again, until it reads merged or closed;
+   * sending again, until it reads merged or closed, except that a branch update the app made (`attempt.rebase`) is read from the
+   * branch itself: only the version it proposed releases the wait, and any other proves nothing;
    * a host refusing the read of the merge it took (`attempt.task`) keeps
    * that wait, and the host's own word that the merge it took failed
    * (`ForgePull.mergeTaskFailed`) ends it: nothing went in, so the task
@@ -428,7 +429,13 @@ export class KeptMerge {
       const number = authorization.target.prNumber;
       pull =
         readPull && number !== undefined
-          ? await readPull(taskId, number, authorization.attempt?.task, authorization.target)
+          ? await readPull(
+              taskId,
+              number,
+              authorization.attempt?.task,
+              authorization.target,
+              authorization.attempt?.rebase?.branch,
+            )
           : undefined;
     } catch {
       pull = undefined;
@@ -470,7 +477,9 @@ export class KeptMerge {
       !pull ||
       (pull.state === "open" &&
         !pull.merged &&
-        (pull.mergeNamesNoVersion || current.attempt?.unbound || current.attempt?.unconfirmed))
+        (pull.mergeNamesNoVersion ||
+          current.attempt?.unconfirmed ||
+          (current.attempt?.unbound && !branchLanded(current, pull))))
     ) {
       const retries = (current.retries ?? 0) + 1;
       // The host refused the read of the merge it took, or no longer keeps
@@ -686,13 +695,23 @@ export class KeptMerge {
           pull =
             number === undefined
               ? undefined
-              : await readPull(record.id, number, send.attempt.task, send.target);
+              : await readPull(
+                  record.id,
+                  number,
+                  send.attempt.task,
+                  send.target,
+                  send.attempt.rebase?.branch,
+                );
         } catch {
           pull = undefined;
         }
         // The host's own word that the merge failed settles it too: nothing went in.
         const settled =
-          pull && (pull.merged || pull.state !== "open" || pull.mergeTaskFailed !== undefined);
+          pull &&
+          (pull.merged ||
+            pull.state !== "open" ||
+            pull.mergeTaskFailed !== undefined ||
+            branchLandedAfter(send.attempt, pull));
         if (!settled) {
           const retries = (due?.retries ?? 0) + 1;
           this.unsettledReads.set(key, { retries, retryAt: retryAfter("outcome", retries, now) });
@@ -700,7 +719,13 @@ export class KeptMerge {
           continue;
         }
         this.unsettledReads.delete(key);
-        if (!this.leaveUnsettled(record.id, send.attempt.token, false) || !pull?.merged) continue;
+        // A merge of the request made elsewhere is not a merge this branch update sent.
+        if (
+          !this.leaveUnsettled(record.id, send.attempt.token, false) ||
+          !pull?.merged ||
+          send.attempt.rebase
+        )
+          continue;
         const named = this.host.tasks.get(record.id);
         // Said where it was read, and against the version that send was
         // approved at: a push after that click is told (INF-5193).
@@ -814,4 +839,23 @@ export class KeptMerge {
       });
     }
   }
+}
+
+/**
+ * The app's own update of a branch, read back from the branch itself by name
+ * (`ForgePull.sourceHead`), never from the request's snapshot of it: only
+ * the version it proposed proves it landed, and nothing else releases the
+ * wait, except that a repair the approval accepted since moved what it covers
+ * past the version sent from, so that write can never be sent under it again.
+ * Any other version proves nothing, so the wait stays read-only.
+ */
+function branchLanded(approval: MergeAuthorization, pull: ForgePull): boolean {
+  const { attempt } = approval;
+  if (!attempt?.rebase) return false;
+  return pull.sourceHead === attempt.rebase.to || candidateHead(approval) !== attempt.head;
+}
+
+/** The same read for a send that outlived its approval: only the proposed version proves it. */
+function branchLandedAfter(attempt: NonNullable<MergeAuthorization["attempt"]>, pull: ForgePull) {
+  return attempt.rebase !== undefined && pull.sourceHead === attempt.rebase.to;
 }

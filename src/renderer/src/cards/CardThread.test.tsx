@@ -41,6 +41,27 @@ describe("card thread working state", () => {
 });
 
 describe("card thread messages", () => {
+  it("shows a reply's command as inline code instead of literal backticks, open and collapsed", () => {
+    const messages: CardMessage[] = [
+      {
+        id: 1,
+        cardId: "changes",
+        who: "firstmate",
+        text: "Run `git status` or `git diff` before pushing. A lone backtick: `",
+        at: 0,
+      },
+    ];
+    const open = renderToStaticMarkup(<MessageList messages={messages} />);
+    const cue = renderToStaticMarkup(
+      <LatestLine cardId="changes" messages={messages} onOpen={() => {}} />,
+    );
+    for (const markup of [open, cue]) {
+      expect(markup).toMatch(
+        /Run <code[^>]*>git status<\/code> or <code[^>]*>git diff<\/code> before pushing\. A lone backtick: `/,
+      );
+    }
+  });
+
   it("keeps a multi-line reply's line breaks, as typed", () => {
     const markup = renderToStaticMarkup(
       <MessageList

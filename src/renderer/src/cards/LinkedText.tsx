@@ -1,4 +1,5 @@
 import { splitCardBodyUrls } from "@shared/linkify";
+import type { ReactNode } from "react";
 import { usePrivateSites } from "./privateSitesView";
 import { KeyedText } from "./TaskKey";
 
@@ -11,7 +12,7 @@ import { KeyedText } from "./TaskKey";
  * captain's own - opens the address in the default browser through the
  * app's opener, never by the window following the link.
  */
-export function LinkedText({ text }: { text: string }) {
+function LinkedText({ text }: { text: string }) {
   const privateSites = usePrivateSites();
   let offset = 0;
   return (
@@ -51,4 +52,23 @@ export function LinkedText({ text }: { text: string }) {
       })}
     </>
   );
+}
+
+/** The collapsed preview is itself a button, so only the open thread can contain links. */
+export function ThreadWords({ text, preview = false }: { text: string; preview?: boolean }) {
+  const words = (value: string, at: number) =>
+    preview ? value : <LinkedText key={at} text={value} />;
+  const parts: ReactNode[] = [];
+  let start = 0;
+  for (const match of text.matchAll(/(?<!`)`[^`\r\n]+`(?!`)/g)) {
+    if (start < match.index) parts.push(words(text.slice(start, match.index), start));
+    parts.push(
+      <code key={match.index} style={{ fontFamily: "var(--font-mono)" }}>
+        {words(match[0].slice(1, -1), match.index + 1)}
+      </code>,
+    );
+    start = match.index + match[0].length;
+  }
+  if (start < text.length) parts.push(words(text.slice(start), start));
+  return parts;
 }

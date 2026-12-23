@@ -720,6 +720,7 @@ The rails keep their panels while folded, which is why `--rail-docked-*` (what t
 In place is the last rung - a segmented control in the card's head swaps the body for the message list - and needs a stage under 720px: the window's 960px minimum never gives one, and the card overlay's narrow panel always does (`docs/card-overlay.md`).
 A line that arrives after the thread's first read - the captain's own reply, or its author's answer - turns the control to the thread, as it opens a collapsed thread beside the card.
 
+On desktop, the open thread and its collapsed latest line show same-line text between paired single backticks as inline code (`ThreadWords`), leaving unmatched backticks and the saved message alone.
 A message's words link every recorded task's key (`KeyedText`) and every address the safe opener takes,
 an https address anywhere or an http one to this computer or to a name the captain's Private sites list covers,
 written as words (INF-7045's plan,

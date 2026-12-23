@@ -100,9 +100,12 @@ class Ranker(Prompts):
             self.dtype = torch.float16
         else:
             self.dtype = torch.bfloat16
+        # Both Gemma releases nest their text tensors inside a multimodal model.
+        # The text-only classes expect that same backbone directly under model.
+        text_keys = {r"^model\.language_model\.": "model."} if name.startswith("gemma") else None
         base, info = cls.from_pretrained(
             source, revision=revision, dtype=self.dtype, output_loading_info=True,
-            attn_implementation="sdpa", weights_only=True,
+            attn_implementation="sdpa", weights_only=True, key_mapping=text_keys,
         )
         if info["missing_keys"] or info["mismatched_keys"]:
             raise ValueError(f"Incomplete backbone: {info['missing_keys']}, {info['mismatched_keys']}")

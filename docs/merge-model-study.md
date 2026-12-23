@@ -98,7 +98,9 @@ pnpm -s score:merge --study scores --predictions "$D/logits.json" \
   --calibration "$D/local-dev.json" --out "$D/model-test.json"
 ```
 
-For a decoder, point `LLAMA_CPP` at llama.cpp revision `cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` with its converter dependencies installed.
+For a decoder, point `LLAMA_CPP` at llama.cpp revision `cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4`.
+Keep the neural model environment above and add `numpy==2.5.5`, `requests==2.34.2`, `sentencepiece==0.2.3` and `protobuf==4.25.9`.
+The script imports that checkout's `conversion` and `gguf-py` directly; its generic converter requirements pin older versions of PyTorch and Transformers that conflict with the training environment.
 The converter folds the adapter into the text backbone and writes Q8_0 weights with the same choice template and single-token option labels as training.
 Use a distinct local name for each checkpoint and recalibrate the converted weights on development rather than borrowing the original adapter's confidence floor.
 

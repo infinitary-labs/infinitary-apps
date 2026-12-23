@@ -1,3 +1,4 @@
+import { type StayActor, StayRefused } from "@shared/stayDoors";
 import { existsSync } from "node:fs";
 import { basename, isAbsolute, join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
@@ -766,18 +767,31 @@ export class CrewSessions {
    * open, and two wakes after a restart each ask. A move or a restart waits
    * for an open under way, whose crewmate it let go (`openResumed`). A switch
    * to another model a quit kept from its turn's end runs first, opening the
-   * conversation itself (docs/task-record.md).
+   * conversation itself (docs/task-record.md). Every open passes the stay's
+   * conversation door as `actor` (docs/helper.md, "A stay's holder"): while
+   * a move holds the stay it waits behind it or is refused (`StayRefused`),
+   * as the actor's row says.
    */
-  resumeTask(taskId: string, move?: MoveTarget, restart?: CrewmateRestart): Promise<TaskRuntime> {
+  resumeTask(
+    taskId: string,
+    actor: StayActor,
+    move?: MoveTarget,
+    restart?: CrewmateRestart,
+  ): Promise<TaskRuntime> {
     const replaces = move !== undefined || restart !== undefined;
     const opening = this.resuming.get(taskId);
     if (opening && !replaces) return opening;
     const live = this.core.tasks.get(taskId);
     if (!opening && !replaces && live?.session && !live.turn.closing) return Promise.resolve(live);
     const ran = replaces || live ? undefined : this.core.moves.switchBeforeOpen(taskId);
-    if (ran) return ran.then(() => this.core.tasks.get(taskId) ?? this.resumeTask(taskId));
-    const open = () =>
-      openOnLane(this.core, taskId, { move, restart }, (m, r) => this.openResumed(taskId, m, r));
+    if (ran) return ran.then(() => this.core.tasks.get(taskId) ?? this.resumeTask(taskId, actor));
+    const open = async () => {
+      const door = await this.core.options.tasks.stays.enter(taskId, actor);
+      if (door.kind !== "pass") throw new StayRefused(door);
+      return openOnLane(this.core, taskId, { move, restart }, (m, r) =>
+        this.openResumed(taskId, m, r),
+      );
+    };
     const resuming = opening ? opening.then(open, open) : open();
     this.resuming.set(taskId, resuming);
     const opened = () => {

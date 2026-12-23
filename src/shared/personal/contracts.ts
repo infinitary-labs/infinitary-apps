@@ -92,7 +92,8 @@ export type PanelReadName =
 
 /**
  * Physical-system observations, not task limits or available scheduling capacity.
- * A panel sees installed memory, the one memory-used figure and Mac pressure.
+ * A panel sees installed memory, the one memory-used figure, Mac pressure, swap,
+ * the space on each disk work uses and what each task uses.
  * It does not see the raw counts, so it cannot compute its own RAM used.
  * Unknown never means zero usage. A missing figure is unknown, never zero.
  * Ages come from the home's receiver, not a computer's wall clock.
@@ -114,7 +115,34 @@ export type PanelComputerResourceReading =
           totalBytes: number;
           /** Absent when this reading did not carry a Mac pressure level. */
           memoryPressure?: "normal" | "warning" | "critical";
+          /** Swap in use. Absent on Windows or after a failed read. */
+          swapUsedBytes?: number;
+          /** Configured swap, which macOS grows as it needs. Also absent on an older computer. */
+          swapTotalBytes?: number;
         };
+        /** The disks work uses on this computer. Absent means unknown; some readings miss it. */
+        disk?: {
+          /** A work location could not be read, or a disk the computer may not have read this time was left out, so a disk may be missing from `volumes`. */
+          incomplete: boolean;
+          volumes: {
+            /** Names one disk of that computer while readings list it; one that comes back may get another. */
+            id: number;
+            freeBytes: number;
+            totalBytes: number;
+            /** `low` is under 20 GiB free. `unknown` is too little history to say. */
+            state: "unknown" | "normal" | "low" | "filling";
+          }[];
+        };
+        /** Each task the app saw a process of on this computer. Absent means unknown; empty means it saw none. */
+        tasks?: {
+          /** The task's `id` on `tasks.board`. */
+          taskId: string;
+          processCount: number;
+          /** Its processes' resident bytes added up. Shared memory counts once per process, so never add tasks up as RAM used. */
+          residentBytes: number;
+          /** Processors' worth of time used: 1.5 is one and a half. Absent means unknown, never zero. */
+          cpuCores?: number;
+        }[];
       };
     }
   | {

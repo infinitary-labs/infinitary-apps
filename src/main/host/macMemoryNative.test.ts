@@ -32,8 +32,11 @@ describe("the Mac's memory facts from the kernel's own answers (INF-16346)", () 
     });
   });
 
-  it("reads swap in use in bytes, the 5589.50M sysctl rounds", () => {
-    expect(macSwapFromXswUsage(SWAP_USAGE, 32)).toBe(5_861_015_552);
+  it("reads swap in use and configured swap in bytes, the 5589.50M and 7168.00M sysctl rounds", () => {
+    expect(macSwapFromXswUsage(SWAP_USAGE, 32)).toEqual({
+      usedBytes: 5_861_015_552,
+      totalBytes: 7_516_192_768,
+    });
   });
 
   it("reads the pressure levels sysctl prints, any other positive level as critical", () => {
@@ -146,7 +149,7 @@ function kernel(answers: Partial<Record<string, Answer>> = {}, translated?: numb
 const READ = {
   pages: { inactiveBytes: 1_052_950 * 16_384, speculativeBytes: 786 * 16_384 },
   pressure: "normal",
-  swap: 5_861_015_552,
+  swap: { usedBytes: 5_861_015_552, totalBytes: 7_516_192_768 },
 };
 
 // INF-16346: the native layer's own rules, the goal's "validate return codes
@@ -161,7 +164,7 @@ describe("the native reader's calls into libSystem (INF-16346)", () => {
     const reader = nativeMemoryFrom(mac.calls, "arm64");
     expect(await reader.pages()).toEqual(READ.pages);
     expect(await reader.pressure()).toBe(READ.pressure);
-    expect(await reader.swapUsedBytes()).toBe(READ.swap);
+    expect(await reader.swap()).toEqual(READ.swap);
   });
 
   it("answers nothing for a field whose call returns an error or throws", async () => {
@@ -181,7 +184,7 @@ describe("the native reader's calls into libSystem (INF-16346)", () => {
         "arm64",
       );
       expect(await reader.pressure()).toBeNull();
-      expect(await reader.swapUsedBytes()).toBeUndefined();
+      expect(await reader.swap()).toBeUndefined();
       expect(await reader.pages()).toEqual(READ.pages);
     }
   });
@@ -214,7 +217,7 @@ describe("the native reader's calls into libSystem (INF-16346)", () => {
       const reader = nativeMemoryFrom(mac.calls, arch);
       expect(await reader.pages(), arch).toBeNull();
       expect(await reader.pressure(), arch).toBeNull();
-      expect(await reader.swapUsedBytes(), arch).toBeUndefined();
+      expect(await reader.swap(), arch).toBeUndefined();
       expect(
         mac.called.filter((key) => key !== "sysctl sysctl.proc_translated"),
         arch,
@@ -242,6 +245,6 @@ describe("the native reader's calls into libSystem (INF-16346)", () => {
     expect(await first).toBeNull();
     expect(await reader.pages()).toBeNull();
     expect(mac.called.filter((key) => key === "statistics")).toHaveLength(1);
-    expect(await reader.swapUsedBytes()).toBe(READ.swap);
+    expect(await reader.swap()).toEqual(READ.swap);
   });
 });

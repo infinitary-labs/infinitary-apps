@@ -319500,6 +319500,11 @@ ${startersHtml()}`;
     totalBytes: bytes$1.positive(),
     state: _enum(["unknown", "normal", "low", "filling"]),
     qualifying: object({ state: _enum(["low", "filling"]), freeBytes: bytes$1 }).optional(),
+    /**
+     * False for a volume this sample did not read, listed for a warning the
+     * home has not heard. Absent from an older computer, which does not say.
+     */
+    present: boolean().optional(),
     diagnosing: boolean(),
     growth: array(diskGrowthSchema).max(8)
   }).refine((reading) => reading.freeBytes <= reading.totalBytes);
@@ -319767,6 +319772,8 @@ ${startersHtml()}`;
     totalBytes: bytes.positive(),
     /** Swap occupancy, not part of installed memory or the placement allowance. */
     swapUsedBytes: bytes.optional(),
+    /** Configured swap, which macOS grows as it needs. Absent on Windows, an older computer, or a failed read. */
+    swapTotalBytes: bytes.optional(),
     freeBytes: bytes,
     /** Linux MemAvailable. A reading with this is Linux to the one memory figure. */
     availableBytes: bytes.optional(),
@@ -319953,7 +319960,9 @@ ${startersHtml()}`;
   }
   function panelReading(reading) {
     if (reading.status !== "fresh") return reading;
-    const { memoryPressure } = reading.observation.memory;
+    const { memoryPressure, swapUsedBytes, swapTotalBytes } = reading.observation.memory;
+    const { processes } = reading.observation;
+    const disk = panelDisk(reading.observation.disk);
     return {
       status: "fresh",
       ageMs: reading.ageMs,
@@ -319969,10 +319978,38 @@ ${startersHtml()}`;
         },
         memory: {
           totalBytes: reading.observation.memory.totalBytes,
-          ...memoryPressure === void 0 ? {} : { memoryPressure }
-        }
+          ...memoryPressure === void 0 ? {} : { memoryPressure },
+          ...swapUsedBytes === void 0 ? {} : { swapUsedBytes },
+          ...swapTotalBytes === void 0 ? {} : { swapTotalBytes }
+        },
+        ...disk ? { disk } : {},
+        ...processes?.status === "sampled" ? {
+          tasks: processes.tasks.map(({ taskId: taskId2, processCount, residentBytes, cpuCores }) => ({
+            taskId: taskId2,
+            processCount,
+            residentBytes,
+            ...cpuCores === void 0 ? {} : { cpuCores }
+          }))
+        } : {}
       }
     };
+  }
+  function panelDisk(disk) {
+    if (!disk) return void 0;
+    const read = disk.volumes.filter((volume2) => volume2.present ?? !mayBeUnread(volume2));
+    if (read.length === 0) return void 0;
+    return {
+      incomplete: disk.incomplete || read.length < disk.volumes.length,
+      volumes: read.map(({ id: id2, freeBytes, totalBytes, state }) => ({
+        id: id2,
+        freeBytes,
+        totalBytes,
+        state
+      }))
+    };
+  }
+  function mayBeUnread({ state, freeBytes, qualifying }) {
+    return state === "unknown" && qualifying?.freeBytes === freeBytes;
   }
   const panelSignInNameSchema = object({
     signIn: string().min(1),
@@ -327182,7 +327219,7 @@ ${startersHtml()}`;
         // Renew the shared core source's demand lease, never sample per subscription.
         pollMs: RESOURCE_DEMAND_RENEW_MS
       },
-      description: "Current CPU and memory readings for the computers that run work, with age or why unavailable."
+      description: "Current CPU, memory, swap, disk and per-task use for the computers that run work, with age or why unavailable."
     }),
     "observe.sessions": entry({
       channel: "inf:observe:sessions",

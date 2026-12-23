@@ -27110,6 +27110,11 @@ ${events}` : prompt;
     totalBytes: bytes$1.positive(),
     state: _enum(["unknown", "normal", "low", "filling"]),
     qualifying: object({ state: _enum(["low", "filling"]), freeBytes: bytes$1 }).optional(),
+    /**
+     * False for a volume this sample did not read, listed for a warning the
+     * home has not heard. Absent from an older computer, which does not say.
+     */
+    present: boolean().optional(),
     diagnosing: boolean(),
     growth: array(diskGrowthSchema).max(8)
   }).refine((reading) => reading.freeBytes <= reading.totalBytes);
@@ -27377,6 +27382,8 @@ ${events}` : prompt;
     totalBytes: bytes.positive(),
     /** Swap occupancy, not part of installed memory or the placement allowance. */
     swapUsedBytes: bytes.optional(),
+    /** Configured swap, which macOS grows as it needs. Absent on Windows, an older computer, or a failed read. */
+    swapTotalBytes: bytes.optional(),
     freeBytes: bytes,
     /** Linux MemAvailable. A reading with this is Linux to the one memory figure. */
     availableBytes: bytes.optional(),

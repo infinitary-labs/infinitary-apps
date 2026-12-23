@@ -80,7 +80,7 @@ describe("a stood-in memory pressure level", () => {
  * without a stand-in and with no native binding at all, runs on the real
  * reader. Native figures are the Mac mini's (macMemoryNative.test.ts); the
  * command texts are the MacBook's vm_stat above, `sysctl` level 2 and its
- * 6451.20M swap from INF-1621.
+ * swap line from INF-1621 (7372.80M total, 6451.20M used).
  */
 describe("rule: a failed native field reads only its own command (INF-16346)", () => {
   const FIELDS = ["pages", "pressure", "swap"] as const;
@@ -90,12 +90,12 @@ describe("rule: a failed native field reads only its own command (INF-16346)", (
   const NATIVE = {
     pages: { inactiveBytes: 1_052_950 * 16_384, speculativeBytes: 786 * 16_384 },
     pressure: "normal" as const,
-    swap: 5_861_015_552,
+    swap: { swapUsedBytes: 5_861_015_552, swapTotalBytes: 7_516_192_768 },
   };
   const COMMAND = {
     pages: { inactiveBytes: 553_134 * 16_384, speculativeBytes: 13_408 * 16_384 },
     pressure: "warning" as const,
-    swap: 6_764_573_491,
+    swap: { swapUsedBytes: 6_764_573_491, swapTotalBytes: 7_730_941_133 },
   };
   const TEXT: Record<Field, string> = {
     pages: MACBOOK_VM_STAT,
@@ -132,7 +132,14 @@ describe("rule: a failed native field reads only its own command (INF-16346)", (
                 ? {
                     pages: answer("pages", NATIVE.pages, null),
                     pressure: answer("pressure", NATIVE.pressure, null),
-                    swapUsedBytes: answer("swap", NATIVE.swap, undefined),
+                    swap: answer(
+                      "swap",
+                      {
+                        usedBytes: NATIVE.swap.swapUsedBytes,
+                        totalBytes: NATIVE.swap.swapTotalBytes,
+                      },
+                      undefined,
+                    ),
                   }
                 : null,
               command: async (file, args) => {
@@ -159,14 +166,14 @@ describe("rule: a failed native field reads only its own command (INF-16346)", (
                     : undefined;
             const pages = read("pages") as MacMemoryFacts | undefined;
             const pressure = read("pressure") as MacMemoryFacts["memoryPressure"];
-            const swap = read("swap") as number | undefined;
+            const swap = read("swap") as MacMemoryFacts | undefined;
             const expected: MacMemoryFacts | null =
-              !pages && !pressure && swap === undefined
+              !pages && !pressure && !swap
                 ? null
                 : {
                     ...pages,
                     ...(pressure ? { memoryPressure: pressure } : {}),
-                    ...(swap === undefined ? {} : { swapUsedBytes: swap }),
+                    ...swap,
                   };
             const label = JSON.stringify({ bound, native, command, standIn });
             expect(await macMemoryFactsFrom(standIn, reads), label).toEqual(expected);

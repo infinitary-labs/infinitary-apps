@@ -12,8 +12,11 @@ import koffi from "koffi";
 export type MacNativeMemory = {
   pages(): Promise<MacPageBytes | null>;
   pressure(): Promise<MacMemoryPressure | null>;
-  swapUsedBytes(): Promise<number | undefined>;
+  swap(): Promise<MacSwapBytes | undefined>;
 };
+
+/** Swap in use and configured swap, from one answer so the two agree. */
+export type MacSwapBytes = { usedBytes: number; totalBytes: number };
 
 export type MacPageBytes = { inactiveBytes: number; speculativeBytes: number };
 
@@ -65,13 +68,13 @@ export function macPagesFromVmStatistics(
   return { inactiveBytes, speculativeBytes };
 }
 
-/** Swap in use in bytes from one `vm.swapusage` answer of `length` bytes, which can never exceed its total. */
-export function macSwapFromXswUsage(usage: Buffer, length: number): number | undefined {
+/** Swap in use and configured swap in bytes from one `vm.swapusage` answer of `length` bytes; use can never exceed the total. */
+export function macSwapFromXswUsage(usage: Buffer, length: number): MacSwapBytes | undefined {
   if (length !== XSW_USAGE_BYTES || usage.length < XSW_USAGE_BYTES) return undefined;
   const total = usage.readBigUInt64LE(XSU_TOTAL_OFFSET);
   const used = usage.readBigUInt64LE(XSU_USED_OFFSET);
-  if (used > total || used > BigInt(Number.MAX_SAFE_INTEGER)) return undefined;
-  return Number(used);
+  if (used > total || total > BigInt(Number.MAX_SAFE_INTEGER)) return undefined;
+  return { usedBytes: Number(used), totalBytes: Number(total) };
 }
 
 /** The level `kern.memorystatus_vm_pressure_level` answered in `length` bytes, or nothing for another size. */
@@ -225,7 +228,7 @@ export function nativeMemoryFrom(native: MacMemoryCalls, arch: string): MacNativ
         return level === undefined ? null : macPressureFromLevel(level);
       }),
     ),
-    swapUsedBytes: bounded(
+    swap: bounded(
       undefined,
       whenNative(undefined, async () => {
         const read = await sysctlBytes(native, "vm.swapusage", XSW_USAGE_BYTES);

@@ -15498,6 +15498,11 @@
                                   "minimum": 0,
                                   "maximum": 9007199254740991
                                 },
+                                "swapTotalBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
                                 "freeBytes": {
                                   "type": "integer",
                                   "minimum": 0,
@@ -15807,6 +15812,9 @@
                                           "state",
                                           "freeBytes"
                                         ]
+                                      },
+                                      "present": {
+                                        "type": "boolean"
                                       },
                                       "diagnosing": {
                                         "type": "boolean"
@@ -96453,6 +96461,11 @@
                                       "minimum": 0,
                                       "maximum": 9007199254740991
                                     },
+                                    "swapTotalBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
                                     "freeBytes": {
                                       "type": "integer",
                                       "minimum": 0,
@@ -96762,6 +96775,9 @@
                                               "state",
                                               "freeBytes"
                                             ]
+                                          },
+                                          "present": {
+                                            "type": "boolean"
                                           },
                                           "diagnosing": {
                                             "type": "boolean"
@@ -190657,6 +190673,11 @@
                                   "minimum": 0,
                                   "maximum": 9007199254740991
                                 },
+                                "swapTotalBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
                                 "freeBytes": {
                                   "type": "integer",
                                   "minimum": 0,
@@ -190966,6 +190987,9 @@
                                           "state",
                                           "freeBytes"
                                         ]
+                                      },
+                                      "present": {
+                                        "type": "boolean"
                                       },
                                       "diagnosing": {
                                         "type": "boolean"
@@ -214575,6 +214599,9 @@
                               "freeBytes"
                             ]
                           },
+                          "present": {
+                            "type": "boolean"
+                          },
                           "diagnosing": {
                             "type": "boolean"
                           },
@@ -215098,6 +215125,11 @@
                       "minimum": 0,
                       "maximum": 9007199254740991
                     },
+                    "swapTotalBytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
                     "freeBytes": {
                       "type": "integer",
                       "minimum": 0,
@@ -215407,6 +215439,9 @@
                               "state",
                               "freeBytes"
                             ]
+                          },
+                          "present": {
+                            "type": "boolean"
                           },
                           "diagnosing": {
                             "type": "boolean"

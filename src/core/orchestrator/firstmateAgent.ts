@@ -322,6 +322,7 @@ export class FirstmateAgent {
         buildFirstmateTools(this.toolHost(), answerWhole, writingModel, commands),
       sequences: () => this.inWords(() => this.context.servedSequences()),
       contextChanged: () => this.context.delivery.reset(),
+      sessionOpened: (conversation) => this.context.delivery.attach(conversation),
       onSessionEvent: (event) => this.inWords(() => this.events.onSessionEvent(event)),
       drain: () => this.drainInbox(),
     });
@@ -1086,6 +1087,9 @@ export class FirstmateAgent {
     if (this.conversationBusy()) return false;
     const session = this.seat.session;
     this.seat.detach();
+    // The pass rewrites the files this conversation reopens from: what it
+    // read is no longer vouched for, so the next input is complete.
+    this.context.delivery.reset();
     await session?.closed().catch(() => {});
     return true;
   }

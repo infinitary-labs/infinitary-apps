@@ -142,6 +142,45 @@ A result for a request the old stream made is told to the new one in words.
 Grok Voice through OpenRouter speaks xAI's protocol at OpenRouter's realtime address, with the OpenRouter account's key in the connection's header.
 Its approval screen says the call goes to OpenRouter, which passes it on to xAI.
 
+### How it sounds
+
+Under the picked voice's row, **How it sounds** (`src/renderer/src/settings/LiveVoiceStyle.tsx`) sets three things for calls:
+
+- **Voice**: one of that model's own speakers, listed from the provider's documents (`liveVoiceStyleAbilities`, `src/shared/liveVoiceStyle.ts`); the first entry is the speaker calls used before, marked standard, and Gemini's is "Google's default voice", since its setup named none.
+  Each speaker carries its style word (Gemini) or its languages (GPT-Live, Nova Sonic).
+- **Pace**: Slower, Standard or Faster.
+- **Wait before answering**: Standard or Longer, for someone who pauses mid-thought.
+
+Each voice keeps its own speaker; pace and wait are shared by every voice.
+At Standard every setup carries exactly the fields it did before these settings existed, and its instructions carry no pace words.
+Each adapter puts a setting in its provider's own field where one exists (`SessionFields`, `src/core/call/voiceSession.ts`):
+
+| Voice | Speaker | Pace | Wait at Longer |
+| --- | --- | --- | --- |
+| Grok Voice at xAI | `voice` | `audio.output.speed` 0.85 or 1.2 | no field: unchanged |
+| Grok Voice through OpenRouter | `voice` | in the instructions | no field: unchanged |
+| GPT-Realtime | `audio.output.voice` | `audio.output.speed` 0.85 or 1.2 | `silence_duration_ms` 1,000 (OpenAI's own is 500) |
+| GPT-Live | `audio.output.voice` | in the instructions | no field; its speech eagerness stays `low` |
+| Gemini | `speechConfig` voice name | in the instructions | `END_SENSITIVITY_LOW` and `silenceDurationMs` 1,200 |
+| Nova Sonic | `voiceId` | in the instructions | `endpointingSensitivity` `LOW` (2 s; Standard is `MEDIUM`, 1.75 s) |
+
+Pace words (`PACE_WORDS`, `src/core/prompts/liveVoiceCall.ts`) go in only away from Standard, so a call at Standard is asked nothing about its pace, and a voice may drift from words, as its row's note says.
+A voice with no wait field says so under its row, and Settings never sends it one.
+
+The settings sit in their own saved row, `live-voice-style`, apart from `live-voice`, whose strict schema in older builds would read an extra key as no pick (`docs/saved-data-compatibility.md`, "How calls sound").
+A style change never touches the pick, its approvals or where a call goes.
+Every session reads the row as it opens, so a quiet call takes a change at its next pause: setting it asks each call open now to move to a new session at its next quiet moment (`restyle`, `src/core/call/quietSession.ts`).
+A call that keeps one session, on a computer that cannot load the speech detector, takes the change at its next call.
+The test call opens at Standard, since it checks the model, not the style.
+
+A provider that refuses a setup carrying a setting away from Standard gets one more try at Standard, and the call goes on (`LiveVoiceModels.openOn`, `src/core/call/liveVoiceModels.ts`).
+The row keeps the refused style for that voice, so its calls open at Standard without asking again, and a line under the row names the provider, the settings it refused and the voice; choosing any setting again clears it and tries once more.
+
+The request is `inf:settings:live-voice:style` (`liveVoiceStyleSetSchema`), and the view's `style` carries the shared settings and the picked voice's speakers, what it takes and any refusal.
+A view from before `style` gets the view without it (`liveVoiceStyleFor`, `src/core/connection/liveVoiceStyleCompatibility.ts`), and a window from before it shows no How it sounds.
+The first mate changes the same settings through its asked catalog line `live-voice-style` (`src/shared/liveVoiceStyleActions.ts`), so "talk slower on calls from now on", said on a call or typed, sets Pace.
+`src/core/call/liveVoiceStyle.test.ts` opens every listed voice, at every pace, wait and speaker its list offers, against its provider's stand-in, and checks that Standard sends exactly the earlier setup and that no style change moves the pick, its approvals or the address a call reaches.
+
 ## A call
 
 `inf:call:start` opens a call for the window or phone that asks (`Calls`, `src/core/call/calls.ts`); one call at a time, whichever computer or phone started it.
@@ -628,6 +667,7 @@ An ask two cards fit is right only when the voice asks which and names both, and
 The lookups report precision (right cards among cards found), recall (asks naming one card that found it), F1, accuracy over every ask and the wrong-card count; they own their wrong cards, so `wrongCard` leaves them out.
 A voice passes when every call held, accuracy is at least `PASS_ACCURACY` (0.9), it has none of the five press faults and it brought up no wrong card; the run exits with a failure otherwise.
 A voice is listed for calls only once it passes, and a listed voice must pass again when its adapter or the call instructions change.
+`--style slower` or `--style longer` opens every session at that pace or wait, as How it sounds sets it, and `--speaker <id>` with that speaker from the voice's own list, and each listed voice must pass at Standard, Slower and Longer; Call 1's "From now on, talk a bit slower on calls." is a lasting request, so it belongs to work.
 Its voices include Gemini's, opened as a call opens them: the app's own key broker asks Google for a one-session token from the key in the environment, and the session opens on that token.
 Grok Voice at xAI and both Nova Sonic voices take no key: they open on a sign-in the app keeps, so the replay reads the app's own account store, read-only, and reaches only the account its command line names (`scripts/live-voice/signIns.ts`, `tests/live-voice-sign-ins.test.ts`).
 `--grok-account` names a Grok subscription sign-in and `--bedrock-account` an Amazon Bedrock account; `--accounts` lists both kinds by id and label and reads none of their sign-ins.

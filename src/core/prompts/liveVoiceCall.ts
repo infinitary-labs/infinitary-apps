@@ -1,5 +1,5 @@
 import type { QuestionForm } from "@shared/cardQuestions";
-import type { VoiceMovePlace } from "@shared/liveVoice";
+import type { LiveVoicePace, VoiceMovePlace } from "@shared/liveVoice";
 import {
   VOICE_CARD_ACTS,
   VOICE_MOVES,
@@ -327,6 +327,29 @@ export const MOVING_CALL_SETUP: VoiceSetup = {
   tools: [WORK_TOOL, PRESS_TOOL],
   marking: MARKING_INSTRUCTIONS,
 };
+
+/**
+ * The pace a person chose for a voice whose provider takes no speed field,
+ * asked for in its instructions, as Google's and OpenAI's guides say to
+ * (docs/live-voice.md, "How it sounds"). At Standard the instructions say
+ * nothing of pace: the captain's ruling on the plan was "by default don't ask
+ * anything. ask only if the user set a non-default preference".
+ */
+export const PACE_WORDS: Readonly<Record<Exclude<LiveVoicePace, "standard">, string>> = {
+  slower: "Speak noticeably slower than usual, with a short pause between sentences.",
+  faster: "Speak a little faster than usual, keeping every word clear.",
+};
+
+/** A setup whose instructions, and GPT-Live's marking ones, end with the pace asked for. */
+export function pacedSetup(setup: VoiceSetup, pace: LiveVoicePace): VoiceSetup {
+  if (pace === "standard") return setup;
+  const words = PACE_WORDS[pace];
+  return {
+    ...setup,
+    instructions: `${setup.instructions}\n\n${words}`,
+    marking: `${setup.marking}\n\n${words}`,
+  };
+}
 
 /** Where a card the move brought forward stood, in words the voice says. */
 const PLACE_WORDS: Record<VoiceMovePlace, string> = {

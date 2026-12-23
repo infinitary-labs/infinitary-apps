@@ -7391,6 +7391,10 @@ settingsLiveVoiceNeedGemini
 settingsLiveVoiceNeedGrok		
 settingsLiveVoiceNeedOpenai	address	
 settingsLiveVoiceNeedOpenrouter		
+settingsLiveVoicePaceFaster		
+settingsLiveVoicePaceSlower		
+settingsLiveVoicePaceStandard		
+settingsLiveVoicePaceWords	model	
 settingsLiveVoicePickFailed	model	
 settingsLiveVoicePickGone		
 settingsLiveVoicePriceBedrock		
@@ -7403,8 +7407,39 @@ settingsLiveVoiceRemoveKey
 settingsLiveVoiceReplaceKey		
 settingsLiveVoiceShared	model,provider	
 settingsLiveVoiceSharedOpenrouter	model	
+settingsLiveVoiceSpeakerAbout	about,name	
+settingsLiveVoiceSpeakerBreathy		
+settingsLiveVoiceSpeakerBreezy		
+settingsLiveVoiceSpeakerBright		
+settingsLiveVoiceSpeakerCasual		
+settingsLiveVoiceSpeakerClear		
+settingsLiveVoiceSpeakerDefault	provider	
+settingsLiveVoiceSpeakerEasyGoing		
+settingsLiveVoiceSpeakerEven		
+settingsLiveVoiceSpeakerExcitable		
+settingsLiveVoiceSpeakerFirm		
+settingsLiveVoiceSpeakerForward		
+settingsLiveVoiceSpeakerFriendly		
+settingsLiveVoiceSpeakerGentle		
+settingsLiveVoiceSpeakerGravelly		
+settingsLiveVoiceSpeakerInformative		
+settingsLiveVoiceSpeakerKnowledgeable		
+settingsLiveVoiceSpeakerLively		
+settingsLiveVoiceSpeakerMature		
+settingsLiveVoiceSpeakerSmooth		
+settingsLiveVoiceSpeakerSoft		
+settingsLiveVoiceSpeakerStandard	name	
+settingsLiveVoiceSpeakerUpbeat		
+settingsLiveVoiceSpeakerWarm		
+settingsLiveVoiceSpeakerYouthful		
 settingsLiveVoiceStateLocked		
 settingsLiveVoiceStateReady		
+settingsLiveVoiceStyleHeading		
+settingsLiveVoiceStyleNote		
+settingsLiveVoiceStylePace		
+settingsLiveVoiceStyleRefused	model,provider,settings	
+settingsLiveVoiceStyleVoice		
+settingsLiveVoiceStyleWait		
 settingsLiveVoiceSubtitle		
 settingsLiveVoiceThrough	model,provider	
 settingsLiveVoiceTurnOn		
@@ -7419,6 +7454,9 @@ settingsLiveVoiceUseResult
 settingsLiveVoiceUseToken		
 settingsLiveVoiceVoiceList	names	
 settingsLiveVoiceVoiceName	model	
+settingsLiveVoiceWaitLonger		
+settingsLiveVoiceWaitNone	model	
+settingsLiveVoiceWaitStandard		
 settingsLiveVoiceWhyBedrockAddress		
 settingsLiveVoiceWhyKeyOnly		
 settingsLiveVoiceWhyNoProfile		

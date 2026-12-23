@@ -91,9 +91,15 @@ class Ranker(Prompts):
         source, revision, cls = BASES[name]
         # Turing GPUs can allocate bfloat16 tensors but lack native arithmetic.
         no_bf16 = self.device == "cuda" and not torch.cuda.is_bf16_supported(including_emulation=False)
-        self.dtype = torch.float32 if self.device == "cpu" or no_bf16 else torch.bfloat16
-        if checkpoint and json.loads((checkpoint / "recipe.json").read_text()).get("dtype") == "torch.float32":
+        saved = json.loads((checkpoint / "recipe.json").read_text()).get("dtype") if checkpoint else None
+        if self.device == "cpu" or saved == "torch.float32" or (no_bf16 and self.encoder):
             self.dtype = torch.float32
+        elif no_bf16 or saved == "torch.float16":
+            if name not in {"qwen", "tev"}:
+                raise ValueError("This decoder needs a GPU with native bfloat16 support")
+            self.dtype = torch.float16
+        else:
+            self.dtype = torch.bfloat16
         base, info = cls.from_pretrained(
             source, revision=revision, dtype=self.dtype, output_loading_info=True,
             attn_implementation="sdpa", weights_only=True,

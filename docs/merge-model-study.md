@@ -25,9 +25,10 @@ The training order groups the two cases from each commit and orders pairs by a s
 Development and frozen cases have different jobs: all selection and calibration use the former, only the final comparison uses the latter.
 
 Use a fresh Python 3.12 or 3.13 environment with `scikit-learn==1.8.0` for the linear model and `torch==2.16.0`, `transformers==5.27.1`, `peft==0.22.0`, `safetensors==0.8.0` and `jinja2==3.1.6` for neural models.
-For decoder training, use a CUDA GPU with native bfloat16 support and install `flash-linear-attention==0.6.2` for Qwen's gated attention.
-The encoders use float32 instead on older GPUs without native bfloat16 arithmetic.
-The recipe records the training precision, and scoring preserves float32 for those checkpoints.
+For training, prefer a CUDA GPU with native bfloat16 support and install `flash-linear-attention==0.6.2` for Qwen's gated attention.
+On older CUDA GPUs without native bfloat16 arithmetic the encoders use float32, and Qwen3.5-4B and Tev1-4B use float16 backbones with float32 adapters.
+Gemma and the larger decoders require native bfloat16 for GPU training.
+The recipe records the backbone precision, so use the same hardware capabilities when reproducing a run.
 `scripts/merge-study/model.py` pins the base model and tokenizer revisions.
 A remote training machine needs only the Python scripts and the public `training.json` and `development.json` exports.
 Keep the original cases, model-provider credentials and any private examples off that machine.
@@ -84,9 +85,18 @@ Use `scores` as above with that checkpoint's `development.json` to save its cali
 
 ## Local serving
 
-An encoder uses `python scripts/merge-study/fit.py score "$CHECKPOINT" "$D/held-out.json" "$D/logits.json"`, then `--study scores --predictions "$D/logits.json" --calibration "$D/model-dev.json" --out "$D/model-test.json"`.
+Reload an encoder on the target machine and recalibrate there: even with the same weights, small numerical differences between devices can change the leading option.
 The scorer requires a complete set of scores for the options each case actually offered.
-Run scoring on the target machine, not the training GPU.
+After selection, export the frozen prompts as described below.
+
+```sh
+python scripts/merge-study/fit.py score "$CHECKPOINT" "$D/development.json" "$D/local-dev-logits.json"
+pnpm -s score:merge --study scores --split development --cases "$D/development.jsonl" \
+  --predictions "$D/local-dev-logits.json" --out "$D/local-dev.json"
+python scripts/merge-study/fit.py score "$CHECKPOINT" "$D/held-out.json" "$D/logits.json"
+pnpm -s score:merge --study scores --predictions "$D/logits.json" \
+  --calibration "$D/local-dev.json" --out "$D/model-test.json"
+```
 
 For a decoder, point `LLAMA_CPP` at llama.cpp revision `cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` with its converter dependencies installed.
 The converter folds the adapter into the text backbone and writes Q8_0 weights with the same choice template and single-token option labels as training.

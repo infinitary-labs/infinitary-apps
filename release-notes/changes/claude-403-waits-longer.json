@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-403-waits-longer",
+      "kind": "fix",
+      "title": "A refused Claude allowance check waits longer",
+      "body": "When Claude refuses to say how much of your allowance is left, Infinitary now waits at least ten minutes before asking again, or as long as Claude asks for. It used to ask every five minutes.",
+      "area": "subscriptions",
+      "noPicture": "Only how often Infinitary asks changed, so there is no new view to photograph.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

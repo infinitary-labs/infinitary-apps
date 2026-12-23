@@ -1,7 +1,7 @@
 import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { claudeQuotaWorld } from "../../../tests/helpers/claudeQuotaWorld";
-import { CLAUDE_ASK_INTERVAL_MS, claudeRateLimitWaitMs } from "./fetchQuota";
+import { claudeRateLimitWaitMs } from "./fetchQuota";
 import { mergeStaleProviders } from "./quotaService";
 
 // INF-8652 part 1, approved by the captain: after a Claude quota 401 that
@@ -305,6 +305,61 @@ describe("Claude's wait after a 429", () => {
   });
 });
 
+// The person's ask: after a 403 from Claude's usage service, wait longer than
+// five minutes before asking again and honor its Retry-After. Recorded on one
+// Mac: a subscription Claude stopped accepting was read every five minutes,
+// answered 403 twice, then 429 with Retry-After 3600.
+describe("Claude's wait after a 403", () => {
+  const usage = {
+    status: 200,
+    json: { five_hour: { utilization: 10, resets_at: "2099-01-01T00:00:00Z" } },
+  };
+
+  it("honors Retry-After 3600 across a restart, naming the 403 and never a rate limit", async () => {
+    const world = claudeQuotaWorld(["acct"], pacific("09:00:00"));
+    const start = world.clock.now;
+    world.answer(() => (world.requests.length === 0 ? { status: 403, retryAfter: "3600" } : usage));
+    let fetcher = world.open();
+    await fetcher("interval");
+    expect(world.rows.get("acct")).toEqual({
+      until: start + HOUR,
+      login: "acct-login",
+      reason: "http_403",
+    });
+    for (let minutes = 5; minutes < 60; minutes += 5) {
+      if (minutes === 30) fetcher = world.open();
+      world.clock.now = start + minutes * MINUTE;
+      expect(rowOf((await fetcher("interval")).snapshot, "acct")).toMatchObject({
+        status: "unavailable",
+        reason: "http_403",
+      });
+    }
+    expect(world.requests).toHaveLength(1);
+    world.clock.now = start + HOUR;
+    expect(rowOf((await fetcher("interval")).snapshot, "acct").status).toBe("ok");
+    expect(world.requests.map((request) => request.at - start)).toEqual([0, HOUR]);
+    expect(world.rows.has("acct")).toBe(false);
+    expect(world.renewals).toEqual([]);
+  });
+
+  it("lets a Recheck ask at once, and its 403 never shortens a longer standing wait", async () => {
+    const world = claudeQuotaWorld(["acct"], pacific("09:00:00"));
+    const start = world.clock.now;
+    world.answer(() =>
+      world.requests.length === 0 ? { status: 429, retryAfter: "3600" } : { status: 403 },
+    );
+    const fetcher = world.open();
+    await fetcher("interval");
+    world.clock.now = start + 5 * MINUTE;
+    await fetcher("demand");
+    for (let minutes = 10; minutes <= 60; minutes += 5) {
+      world.clock.now = start + minutes * MINUTE;
+      await fetcher("interval");
+    }
+    expect(world.requests.map((request) => request.at - start)).toEqual([0, 5 * MINUTE, HOUR]);
+  });
+});
+
 describe("only a 401 renews or holds", () => {
   it("keeps 401, 429 and 403 apart, each account on its own", async () => {
     const world = claudeQuotaWorld(["rejected", "limited", "forbidden"], pacific("09:00:00"));
@@ -324,13 +379,8 @@ describe("only a 401 renews or holds", () => {
     expect(world.renewals.map((renewal) => renewal.account)).toEqual(["rejected"]);
     expect(world.sent("rejected")).toHaveLength(1);
     expect(world.sent("limited").map((request) => request.at - start)).toEqual([0, 10 * MINUTE]);
-    expect(world.sent("forbidden").map((request) => request.at - start)).toEqual([
-      0,
-      CLAUDE_ASK_INTERVAL_MS,
-      2 * CLAUDE_ASK_INTERVAL_MS,
-    ]);
+    expect(world.sent("forbidden").map((request) => request.at - start)).toEqual([0, 10 * MINUTE]);
     expect(world.rows.has("rejected")).toBe(false);
-    expect(world.rows.has("forbidden")).toBe(false);
   });
 
   it("holds a sign-in rejected again after a renewal that rewrote it, still saying sign in again", async () => {

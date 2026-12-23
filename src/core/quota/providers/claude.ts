@@ -219,6 +219,12 @@ export async function fetchClaudeQuota(
       Accept: "application/json",
     }),
   });
-  if (!succeeded(result)) return failureFromResponse(result);
+  if (!succeeded(result)) {
+    const failure = failureFromResponse(result);
+    // A 403 can name a wait too; `fetchQuota.ts` waits it out like a 429's.
+    return result.status === 403 && result.retryAfter
+      ? { ...failure, retryAfter: result.retryAfter }
+      : failure;
+  }
   return { status: "ok", ...parseClaudeUsage(result.json, now) };
 }

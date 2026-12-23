@@ -7167,7 +7167,7 @@
 "settingsLiveVoiceStyleHeading" = "Jak zní";
 "settingsLiveVoiceStyleNote" = "Změna se do hovoru promítne při jeho nejbližší pauze.";
 "settingsLiveVoiceStylePace" = "Tempo";
-"settingsLiveVoiceStyleRefused" = "Poskytovatel %2$@ pro model %1$@ odmítl nastavení: %3$@, takže jeho hovory používají „Standardně“. Vyberte znovu a zkuste to ještě jednou.";
+"settingsLiveVoiceStyleRefused" = "Poskytovatel %2$@ pro model %1$@ odmítl nastavení: %3$@, takže jeho hovory používají „Standardně“. Změňte tu libovolné nastavení a zkusí se to znovu.";
 "settingsLiveVoiceStyleVoice" = "Hlas";
 "settingsLiveVoiceStyleWait" = "Čekání před odpovědí";
 "settingsLiveVoiceSubtitle" = "Hlas, kterým váš první důstojník mluví při hovoru";

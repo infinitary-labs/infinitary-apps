@@ -7167,7 +7167,7 @@
 "settingsLiveVoiceStyleHeading" = "So klingt es";
 "settingsLiveVoiceStyleNote" = "Eine Änderung erreicht einen Anruf bei seiner nächsten Pause.";
 "settingsLiveVoiceStylePace" = "Tempo";
-"settingsLiveVoiceStyleRefused" = "%2$@ hat %3$@ für %1$@ abgelehnt, daher nutzen Anrufe damit „Standard“. Wähl erneut, um es noch einmal zu versuchen.";
+"settingsLiveVoiceStyleRefused" = "%2$@ hat %3$@ für %1$@ abgelehnt, daher nutzen Anrufe damit „Standard“. Ändere hier eine beliebige Einstellung, um es noch einmal zu versuchen.";
 "settingsLiveVoiceStyleVoice" = "Stimme";
 "settingsLiveVoiceStyleWait" = "Warten vor der Antwort";
 "settingsLiveVoiceSubtitle" = "Die Stimme, mit der dein erster Offizier bei einem Anruf spricht";

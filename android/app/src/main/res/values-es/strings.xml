@@ -8525,7 +8525,7 @@
     <string name="settingsLiveVoiceStyleHeading">Cómo suena</string>
     <string name="settingsLiveVoiceStyleNote">Un cambio llega a una llamada en su próxima pausa.</string>
     <string name="settingsLiveVoiceStylePace">Ritmo</string>
-    <string name="settingsLiveVoiceStyleRefused">%2$s rechazó %3$s para %1$s, así que sus llamadas usan «Estándar». Vuelve a elegir para intentarlo otra vez.</string>
+    <string name="settingsLiveVoiceStyleRefused">%2$s rechazó %3$s para %1$s, así que sus llamadas usan «Estándar». Cambia cualquier ajuste de aquí para intentarlo otra vez.</string>
     <string name="settingsLiveVoiceStyleVoice">Voz</string>
     <string name="settingsLiveVoiceStyleWait">Espera antes de responder</string>
     <string name="settingsLiveVoiceSubtitle">La voz con la que habla tu primer oficial en una llamada</string>

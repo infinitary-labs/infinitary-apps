@@ -7167,7 +7167,7 @@
 "settingsLiveVoiceStyleHeading" = "Jak brzmi";
 "settingsLiveVoiceStyleNote" = "Zmiana trafia do połączenia przy jego najbliższej pauzie.";
 "settingsLiveVoiceStylePace" = "Tempo";
-"settingsLiveVoiceStyleRefused" = "Dostawca %2$@ odrzucił dla modelu %1$@ ustawienia: %3$@, więc jego połączenia używają opcji „Standardowo”. Wybierz ponownie, aby spróbować jeszcze raz.";
+"settingsLiveVoiceStyleRefused" = "Dostawca %2$@ odrzucił dla modelu %1$@ ustawienia: %3$@, więc jego połączenia używają opcji „Standardowo”. Zmień tu dowolne ustawienie, aby spróbować jeszcze raz.";
 "settingsLiveVoiceStyleVoice" = "Głos";
 "settingsLiveVoiceStyleWait" = "Czekanie przed odpowiedzią";
 "settingsLiveVoiceSubtitle" = "Głos, którym twój pierwszy oficer mówi podczas połączenia";

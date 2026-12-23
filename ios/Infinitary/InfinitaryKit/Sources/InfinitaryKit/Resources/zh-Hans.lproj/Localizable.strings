@@ -7167,7 +7167,7 @@
 "settingsLiveVoiceStyleHeading" = "声音效果";
 "settingsLiveVoiceStyleNote" = "更改会在通话的下一次停顿时生效。";
 "settingsLiveVoiceStylePace" = "语速";
-"settingsLiveVoiceStyleRefused" = "%2$@ 拒绝了 %1$@ 的 %3$@ 设置，因此其通话使用“标准”。重新选择即可再试一次。";
+"settingsLiveVoiceStyleRefused" = "%2$@ 拒绝了 %1$@ 的 %3$@ 设置，因此其通话使用“标准”。在这里更改任一设置即可再试一次。";
 "settingsLiveVoiceStyleVoice" = "声音";
 "settingsLiveVoiceStyleWait" = "回答前等待";
 "settingsLiveVoiceSubtitle" = "大副在通话中使用的声音";

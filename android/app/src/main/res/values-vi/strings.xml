@@ -7983,7 +7983,7 @@
     <string name="settingsLiveVoiceStyleHeading">Âm sắc giọng nói</string>
     <string name="settingsLiveVoiceStyleNote">Thay đổi áp dụng cho cuộc gọi ở lần ngắt nghỉ tiếp theo.</string>
     <string name="settingsLiveVoiceStylePace">Tốc độ nói</string>
-    <string name="settingsLiveVoiceStyleRefused">%2$s đã từ chối %3$s cho %1$s, nên các cuộc gọi với nó dùng “Chuẩn”. Chọn lại để thử thêm lần nữa.</string>
+    <string name="settingsLiveVoiceStyleRefused">%2$s đã từ chối %3$s cho %1$s, nên các cuộc gọi với nó dùng “Chuẩn”. Đổi bất kỳ thiết lập nào ở đây để thử lại.</string>
     <string name="settingsLiveVoiceStyleVoice">Giọng</string>
     <string name="settingsLiveVoiceStyleWait">Chờ trước khi trả lời</string>
     <string name="settingsLiveVoiceSubtitle">Giọng nói thuyền phó của bạn dùng trong cuộc gọi</string>

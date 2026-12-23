@@ -7167,7 +7167,7 @@
 "settingsLiveVoiceStyleHeading" = "Como soa";
 "settingsLiveVoiceStyleNote" = "Uma mudança chega à ligação na próxima pausa.";
 "settingsLiveVoiceStylePace" = "Ritmo";
-"settingsLiveVoiceStyleRefused" = "%2$@ recusou %3$@ para %1$@, então as ligações com ele usam “Padrão”. Escolha de novo para tentar mais uma vez.";
+"settingsLiveVoiceStyleRefused" = "%2$@ recusou %3$@ para %1$@, então as ligações com ele usam “Padrão”. Mude qualquer ajuste aqui para tentar de novo.";
 "settingsLiveVoiceStyleVoice" = "Voz";
 "settingsLiveVoiceStyleWait" = "Espera antes de responder";
 "settingsLiveVoiceSubtitle" = "A voz com que seu imediato fala em uma ligação";

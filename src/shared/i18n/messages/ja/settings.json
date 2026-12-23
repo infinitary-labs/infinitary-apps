@@ -1736,7 +1736,7 @@
   "settingsLiveVoiceStyleHeading": "声と話し方",
   "settingsLiveVoiceStyleNote": "変更は、通話の次の間合いで反映されます。",
   "settingsLiveVoiceStylePace": "話す速さ",
-  "settingsLiveVoiceStyleRefused": "{provider} が {model} の {settings} を受け付けなかったため、通話は「標準」を使います。もう一度選ぶと再度試します。",
+  "settingsLiveVoiceStyleRefused": "{provider} が {model} の {settings} を受け付けなかったため、通話は「標準」を使います。ここでいずれかの設定を変えると再度試します。",
   "settingsLiveVoiceStyleVoice": "声",
   "settingsLiveVoiceStyleWait": "応答までの間",
   "settingsLiveVoiceSubtitle": "通話で一等航海士が話す声",

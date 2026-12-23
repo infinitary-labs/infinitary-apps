@@ -8796,7 +8796,7 @@
     <string name="settingsLiveVoiceStyleHeading">Как звучит</string>
     <string name="settingsLiveVoiceStyleNote">Изменение доходит до звонка на его следующей паузе.</string>
     <string name="settingsLiveVoiceStylePace">Темп</string>
-    <string name="settingsLiveVoiceStyleRefused">Провайдер %2$s отклонил для модели %1$s настройки: %3$s, поэтому её звонки идут с вариантом «Стандартно». Выберите снова, чтобы попробовать ещё раз.</string>
+    <string name="settingsLiveVoiceStyleRefused">Провайдер %2$s отклонил для модели %1$s настройки: %3$s, поэтому её звонки идут с вариантом «Стандартно». Измените здесь любую настройку, чтобы попробовать ещё раз.</string>
     <string name="settingsLiveVoiceStyleVoice">Голос</string>
     <string name="settingsLiveVoiceStyleWait">Пауза перед ответом</string>
     <string name="settingsLiveVoiceSubtitle">Голос, которым ваш старпом говорит во время звонка</string>

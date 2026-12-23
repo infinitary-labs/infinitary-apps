@@ -2,14 +2,6 @@ import type { ActionLine } from "./actions";
 import type { LiveVoiceView } from "./liveVoice";
 import { liveVoiceStyleSetSchema } from "./liveVoiceStyle";
 
-/**
- * The catalog line for how calls sound (docs/live-voice.md, "How it
- * sounds"): the request Settings → Intelligence → Live voice sends, on the
- * captain's ask, so a lasting "talk slower on calls" said on a call, or on a
- * phone, which has no Live voice settings, changes the setting. It is no
- * consent ground: the provider a call reaches and what leaves the computer
- * stay as they were.
- */
 /** The settings a request changed, in the words of its saved title. */
 function doneParts(v: Record<string, unknown>): string[] {
   const speaker = v.speaker as { model: string; speaker: string | null } | undefined;
@@ -23,6 +15,14 @@ function doneParts(v: Record<string, unknown>): string[] {
   ];
 }
 
+/**
+ * The catalog line for how calls sound (docs/live-voice.md, "How it
+ * sounds"): the request Settings → Intelligence → Live voice sends, on the
+ * captain's ask, so a lasting "talk slower on calls" said on a call, or on a
+ * phone, which has no Live voice settings, changes the setting. It is no
+ * consent ground: the provider a call reaches and what leaves the computer
+ * stay as they were.
+ */
 export const liveVoiceStyleLines = {
   "live-voice-style": {
     fields: ["pace", "wait", "speaker"],

@@ -1773,7 +1773,7 @@
   "settingsLiveVoiceStyleHeading": "How it sounds",
   "settingsLiveVoiceStyleNote": "A change reaches a call at its next pause.",
   "settingsLiveVoiceStylePace": "Pace",
-  "settingsLiveVoiceStyleRefused": "{provider} refused {settings} for {model}, so its calls use Standard. Choose again to try once more.",
+  "settingsLiveVoiceStyleRefused": "{provider} refused {settings} for {model}, so its calls use Standard. Change any setting here to try it again.",
   "settingsLiveVoiceStyleVoice": "Voice",
   "settingsLiveVoiceStyleWait": "Wait before answering",
   "settingsLiveVoiceSubtitle": "The voice your first mate talks in on a call",

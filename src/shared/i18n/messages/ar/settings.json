@@ -1921,7 +1921,7 @@
   "settingsLiveVoiceStyleHeading": "كيف يبدو الصوت",
   "settingsLiveVoiceStyleNote": "يسري التغيير على المكالمة عند وقفتها التالية.",
   "settingsLiveVoiceStylePace": "سرعة الكلام",
-  "settingsLiveVoiceStyleRefused": "رفض {provider} إعدادات {settings} للنموذج {model}، لذا تستخدم مكالماته «قياسي». اختر مرة أخرى للمحاولة من جديد.",
+  "settingsLiveVoiceStyleRefused": "رفض {provider} إعدادات {settings} للنموذج {model}، لذا تستخدم مكالماته «قياسي». غيّر أي إعداد هنا للمحاولة من جديد.",
   "settingsLiveVoiceStyleVoice": "الصوت",
   "settingsLiveVoiceStyleWait": "الانتظار قبل الرد",
   "settingsLiveVoiceSubtitle": "الصوت الذي يتحدث به نائب القبطان في المكالمة",

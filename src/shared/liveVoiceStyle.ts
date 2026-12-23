@@ -248,7 +248,7 @@ export const liveVoiceStyleSettingsSchema = z.looseObject({
   refused: z
     .record(
       voiceKeySchema,
-      z.strictObject({
+      z.looseObject({
         speaker: z.string().min(1).max(80).optional(),
         pace: liveVoicePaceSchema,
         wait: liveVoiceWaitSchema,
@@ -282,8 +282,8 @@ export type LiveVoiceSessionStyle = {
 export function liveVoiceSessionStyle(
   saved: LiveVoiceStyleSettings,
   pick: LiveVoicePick,
+  abilities = liveVoiceStyleAbilities(pick),
 ): LiveVoiceSessionStyle {
-  const abilities = liveVoiceStyleAbilities(pick);
   const chosen = saved.speakers[liveVoiceKey(pick)];
   const speaker =
     chosen !== undefined &&

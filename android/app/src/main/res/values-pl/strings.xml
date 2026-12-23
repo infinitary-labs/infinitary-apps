@@ -8796,7 +8796,7 @@
     <string name="settingsLiveVoiceStyleHeading">Jak brzmi</string>
     <string name="settingsLiveVoiceStyleNote">Zmiana trafia do połączenia przy jego najbliższej pauzie.</string>
     <string name="settingsLiveVoiceStylePace">Tempo</string>
-    <string name="settingsLiveVoiceStyleRefused">Dostawca %2$s odrzucił dla modelu %1$s ustawienia: %3$s, więc jego połączenia używają opcji „Standardowo”. Wybierz ponownie, aby spróbować jeszcze raz.</string>
+    <string name="settingsLiveVoiceStyleRefused">Dostawca %2$s odrzucił dla modelu %1$s ustawienia: %3$s, więc jego połączenia używają opcji „Standardowo”. Zmień tu dowolne ustawienie, aby spróbować jeszcze raz.</string>
     <string name="settingsLiveVoiceStyleVoice">Głos</string>
     <string name="settingsLiveVoiceStyleWait">Czekanie przed odpowiedzią</string>
     <string name="settingsLiveVoiceSubtitle">Głos, którym twój pierwszy oficer mówi podczas połączenia</string>

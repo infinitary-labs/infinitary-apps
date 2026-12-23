@@ -1736,7 +1736,7 @@
   "settingsLiveVoiceStyleHeading": "들리는 방식",
   "settingsLiveVoiceStyleNote": "바꾼 내용은 통화의 다음 쉬는 틈에 적용돼요.",
   "settingsLiveVoiceStylePace": "말하는 속도",
-  "settingsLiveVoiceStyleRefused": "{provider}에서 {model}의 {settings} 설정을 거부해서 통화에 ‘기본’을 써요. 다시 고르면 한 번 더 시도해요.",
+  "settingsLiveVoiceStyleRefused": "{provider}에서 {model}의 {settings} 설정을 거부해서 통화에 ‘기본’을 써요. 여기서 아무 설정이나 바꾸면 다시 시도해요.",
   "settingsLiveVoiceStyleVoice": "목소리",
   "settingsLiveVoiceStyleWait": "응답 전 대기",
   "settingsLiveVoiceSubtitle": "통화에서 일등항해사가 말하는 목소리",

@@ -8254,7 +8254,7 @@
     <string name="settingsLiveVoiceStyleHeading">So klingt es</string>
     <string name="settingsLiveVoiceStyleNote">Eine Änderung erreicht einen Anruf bei seiner nächsten Pause.</string>
     <string name="settingsLiveVoiceStylePace">Tempo</string>
-    <string name="settingsLiveVoiceStyleRefused">%2$s hat %3$s für %1$s abgelehnt, daher nutzen Anrufe damit „Standard“. Wähl erneut, um es noch einmal zu versuchen.</string>
+    <string name="settingsLiveVoiceStyleRefused">%2$s hat %3$s für %1$s abgelehnt, daher nutzen Anrufe damit „Standard“. Ändere hier eine beliebige Einstellung, um es noch einmal zu versuchen.</string>
     <string name="settingsLiveVoiceStyleVoice">Stimme</string>
     <string name="settingsLiveVoiceStyleWait">Warten vor der Antwort</string>
     <string name="settingsLiveVoiceSubtitle">Die Stimme, mit der dein erster Offizier bei einem Anruf spricht</string>

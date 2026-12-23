@@ -9338,7 +9338,7 @@
     <string name="settingsLiveVoiceStyleHeading">كيف يبدو الصوت</string>
     <string name="settingsLiveVoiceStyleNote">يسري التغيير على المكالمة عند وقفتها التالية.</string>
     <string name="settingsLiveVoiceStylePace">سرعة الكلام</string>
-    <string name="settingsLiveVoiceStyleRefused">رفض %2$s إعدادات %3$s للنموذج %1$s، لذا تستخدم مكالماته «قياسي». اختر مرة أخرى للمحاولة من جديد.</string>
+    <string name="settingsLiveVoiceStyleRefused">رفض %2$s إعدادات %3$s للنموذج %1$s، لذا تستخدم مكالماته «قياسي». غيّر أي إعداد هنا للمحاولة من جديد.</string>
     <string name="settingsLiveVoiceStyleVoice">الصوت</string>
     <string name="settingsLiveVoiceStyleWait">الانتظار قبل الرد</string>
     <string name="settingsLiveVoiceSubtitle">الصوت الذي يتحدث به نائب القبطان في المكالمة</string>

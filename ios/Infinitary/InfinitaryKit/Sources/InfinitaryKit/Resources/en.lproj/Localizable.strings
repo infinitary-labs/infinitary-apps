@@ -7167,7 +7167,7 @@
 "settingsLiveVoiceStyleHeading" = "How it sounds";
 "settingsLiveVoiceStyleNote" = "A change reaches a call at its next pause.";
 "settingsLiveVoiceStylePace" = "Pace";
-"settingsLiveVoiceStyleRefused" = "%2$@ refused %3$@ for %1$@, so its calls use Standard. Choose again to try once more.";
+"settingsLiveVoiceStyleRefused" = "%2$@ refused %3$@ for %1$@, so its calls use Standard. Change any setting here to try it again.";
 "settingsLiveVoiceStyleVoice" = "Voice";
 "settingsLiveVoiceStyleWait" = "Wait before answering";
 "settingsLiveVoiceSubtitle" = "The voice your first mate talks in on a call";

@@ -1847,7 +1847,7 @@
   "settingsLiveVoiceStyleHeading": "Как звучит",
   "settingsLiveVoiceStyleNote": "Изменение доходит до звонка на его следующей паузе.",
   "settingsLiveVoiceStylePace": "Темп",
-  "settingsLiveVoiceStyleRefused": "Провайдер {provider} отклонил для модели {model} настройки: {settings}, поэтому её звонки идут с вариантом «Стандартно». Выберите снова, чтобы попробовать ещё раз.",
+  "settingsLiveVoiceStyleRefused": "Провайдер {provider} отклонил для модели {model} настройки: {settings}, поэтому её звонки идут с вариантом «Стандартно». Измените здесь любую настройку, чтобы попробовать ещё раз.",
   "settingsLiveVoiceStyleVoice": "Голос",
   "settingsLiveVoiceStyleWait": "Пауза перед ответом",
   "settingsLiveVoiceSubtitle": "Голос, которым ваш старпом говорит во время звонка",

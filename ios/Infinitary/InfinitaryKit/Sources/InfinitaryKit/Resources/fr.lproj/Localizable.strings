@@ -7167,7 +7167,7 @@
 "settingsLiveVoiceStyleHeading" = "Le son de la voix";
 "settingsLiveVoiceStyleNote" = "Un changement s’applique à un appel à sa prochaine pause.";
 "settingsLiveVoiceStylePace" = "Débit";
-"settingsLiveVoiceStyleRefused" = "%2$@ a refusé %3$@ pour %1$@ : ses appels utilisent donc « Standard ». Choisissez à nouveau pour réessayer.";
+"settingsLiveVoiceStyleRefused" = "%2$@ a refusé %3$@ pour %1$@ : ses appels utilisent donc « Standard ». Modifiez n’importe quel réglage ici pour réessayer.";
 "settingsLiveVoiceStyleVoice" = "Voix";
 "settingsLiveVoiceStyleWait" = "Attente avant de répondre";
 "settingsLiveVoiceSubtitle" = "La voix de votre second pendant un appel";

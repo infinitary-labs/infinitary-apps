@@ -228,7 +228,7 @@ export const LIVE_VOICE_WAITS = ["standard", "longer"] as const;
 export const liveVoiceWaitSchema = z.enum(LIVE_VOICE_WAITS);
 export type LiveVoiceWait = z.infer<typeof liveVoiceWaitSchema>;
 
-/** A speaker's provider description: Gemini's one style word, or the language it speaks. */
+/** The one style word Google's guide gives each Gemini voice. */
 export const GEMINI_SPEAKER_STYLES = [
   "bright",
   "upbeat",
@@ -256,7 +256,7 @@ export const GEMINI_SPEAKER_STYLES = [
 export type GeminiSpeakerStyle = (typeof GEMINI_SPEAKER_STYLES)[number];
 
 /**
- * One of a model's own voices. `language` is a BCP-47 tag, or several where
+ * One of a model's own voices. `languages` holds a BCP-47 tag, or several where
  * the provider lists the voice under each; a polyglot voice names none.
  */
 export const liveVoiceSpeakerSchema = z.strictObject({

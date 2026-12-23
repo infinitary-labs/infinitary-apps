@@ -13,7 +13,7 @@ import {
   liveVoiceStyleAbilities,
   liveVoiceStyleSetSchema,
 } from "@shared/liveVoiceStyle";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoreDispatch } from "../dispatcher";
 import { createAppTools } from "../pi/appTools";
 import { CALL_SETUP, PACE_WORDS } from "../prompts/liveVoiceCall";
@@ -373,6 +373,27 @@ describe("a change to how calls sound", () => {
       wait: "longer",
       speakers: { "bedrock/amazon.nova-2-sonic-v1:0": "matthew" },
     });
+  });
+
+  it("reaches a call already open at its next quiet moment, whose new session opens at the new pace", async () => {
+    const pick: LiveVoicePick = { source: "xai", model: "grok-voice-latest" };
+    standIns.choose(pick);
+    // A quiet call: nobody speaks, so the moment comes 1.2 s after the
+    // change, well before the quiet stretch would close the session.
+    const models = new LiveVoiceModels({
+      ...standIns.options,
+      speech: async () => ({ hears: async () => false }),
+      quietTimes: { quietMs: 60_000, moveLookMs: 3_000, moveByMs: 1_000 },
+    });
+    const opened = await models.open(CALL_SETUP, QUIET);
+    const before = standIns.counts();
+    models.setStyle({ pace: "slower" });
+    await vi.waitFor(() => standIns.read(pick, before), { timeout: 4_000 });
+    expect(standIns.read(pick, before).fields).toEqual(
+      expected(pick, { pace: "slower", wait: "standard", speaker: undefined }),
+    );
+    expect(standIns.voice.urls).toHaveLength(before.urls + 1);
+    opened.session.close();
   });
 });
 

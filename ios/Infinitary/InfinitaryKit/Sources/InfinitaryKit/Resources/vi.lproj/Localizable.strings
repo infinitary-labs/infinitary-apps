@@ -7167,7 +7167,7 @@
 "settingsLiveVoiceStyleHeading" = "Âm sắc giọng nói";
 "settingsLiveVoiceStyleNote" = "Thay đổi áp dụng cho cuộc gọi ở lần ngắt nghỉ tiếp theo.";
 "settingsLiveVoiceStylePace" = "Tốc độ nói";
-"settingsLiveVoiceStyleRefused" = "%2$@ đã từ chối %3$@ cho %1$@, nên các cuộc gọi với nó dùng “Chuẩn”. Chọn lại để thử thêm lần nữa.";
+"settingsLiveVoiceStyleRefused" = "%2$@ đã từ chối %3$@ cho %1$@, nên các cuộc gọi với nó dùng “Chuẩn”. Đổi bất kỳ thiết lập nào ở đây để thử lại.";
 "settingsLiveVoiceStyleVoice" = "Giọng";
 "settingsLiveVoiceStyleWait" = "Chờ trước khi trả lời";
 "settingsLiveVoiceSubtitle" = "Giọng nói thuyền phó của bạn dùng trong cuộc gọi";

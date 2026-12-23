@@ -8254,7 +8254,7 @@
     <string name="settingsLiveVoiceStyleHeading">How it sounds</string>
     <string name="settingsLiveVoiceStyleNote">A change reaches a call at its next pause.</string>
     <string name="settingsLiveVoiceStylePace">Pace</string>
-    <string name="settingsLiveVoiceStyleRefused">%2$s refused %3$s for %1$s, so its calls use Standard. Choose again to try once more.</string>
+    <string name="settingsLiveVoiceStyleRefused">%2$s refused %3$s for %1$s, so its calls use Standard. Change any setting here to try it again.</string>
     <string name="settingsLiveVoiceStyleVoice">Voice</string>
     <string name="settingsLiveVoiceStyleWait">Wait before answering</string>
     <string name="settingsLiveVoiceSubtitle">The voice your first mate talks in on a call</string>

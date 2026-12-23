@@ -7983,7 +7983,7 @@
     <string name="settingsLiveVoiceStyleHeading">聲音效果</string>
     <string name="settingsLiveVoiceStyleNote">變更會在通話的下一次停頓時生效。</string>
     <string name="settingsLiveVoiceStylePace">語速</string>
-    <string name="settingsLiveVoiceStyleRefused">%2$s 拒絕了 %1$s 的 %3$s 設定，因此其通話使用「標準」。重新選擇即可再試一次。</string>
+    <string name="settingsLiveVoiceStyleRefused">%2$s 拒絕了 %1$s 的 %3$s 設定，因此其通話使用「標準」。在這裡變更任一設定即可再試一次。</string>
     <string name="settingsLiveVoiceStyleVoice">聲音</string>
     <string name="settingsLiveVoiceStyleWait">回答前等待</string>
     <string name="settingsLiveVoiceSubtitle">你的大副在通話中使用的聲音</string>

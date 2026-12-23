@@ -435,9 +435,15 @@ export const REALTIME_LONGER_SILENCE_MS = 1_000;
 /** Gemini's wait after speech stops before it answers, at Longer; Google's own is about 800 ms. */
 export const GEMINI_LONGER_SILENCE_MS = 1_200;
 
+/**
+ * Grok Voice's session. xAI documents no wait field, so a longer wait sends
+ * GPT-Realtime's `silence_duration_ms` only where the call replay tries it.
+ */
 const grokSession = (tools: readonly Record<string, unknown>[], fields: SessionFields = {}) => ({
   voice: fields.speaker ?? "eve",
-  turn_detection: { type: "server_vad" },
+  turn_detection: fields.longerWait
+    ? { type: "server_vad", silence_duration_ms: REALTIME_LONGER_SILENCE_MS }
+    : { type: "server_vad" },
   audio: {
     input: {
       format: { type: "audio/pcm", rate: VOICE_INPUT_RATE },

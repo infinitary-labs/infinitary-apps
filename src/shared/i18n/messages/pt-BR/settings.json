@@ -1810,7 +1810,7 @@
   "settingsLiveVoiceStyleHeading": "Como soa",
   "settingsLiveVoiceStyleNote": "Uma mudança chega à ligação na próxima pausa.",
   "settingsLiveVoiceStylePace": "Ritmo",
-  "settingsLiveVoiceStyleRefused": "{provider} recusou {settings} para {model}, então as ligações com ele usam “Padrão”. Escolha de novo para tentar mais uma vez.",
+  "settingsLiveVoiceStyleRefused": "{provider} recusou {settings} para {model}, então as ligações com ele usam “Padrão”. Mude qualquer ajuste aqui para tentar de novo.",
   "settingsLiveVoiceStyleVoice": "Voz",
   "settingsLiveVoiceStyleWait": "Espera antes de responder",
   "settingsLiveVoiceSubtitle": "A voz com que seu imediato fala em uma ligação",

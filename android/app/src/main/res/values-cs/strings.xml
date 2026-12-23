@@ -8796,7 +8796,7 @@
     <string name="settingsLiveVoiceStyleHeading">Jak zní</string>
     <string name="settingsLiveVoiceStyleNote">Změna se do hovoru promítne při jeho nejbližší pauze.</string>
     <string name="settingsLiveVoiceStylePace">Tempo</string>
-    <string name="settingsLiveVoiceStyleRefused">Poskytovatel %2$s pro model %1$s odmítl nastavení: %3$s, takže jeho hovory používají „Standardně“. Vyberte znovu a zkuste to ještě jednou.</string>
+    <string name="settingsLiveVoiceStyleRefused">Poskytovatel %2$s pro model %1$s odmítl nastavení: %3$s, takže jeho hovory používají „Standardně“. Změňte tu libovolné nastavení a zkusí se to znovu.</string>
     <string name="settingsLiveVoiceStyleVoice">Hlas</string>
     <string name="settingsLiveVoiceStyleWait">Čekání před odpovědí</string>
     <string name="settingsLiveVoiceSubtitle">Hlas, kterým váš první důstojník mluví při hovoru</string>

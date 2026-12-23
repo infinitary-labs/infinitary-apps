@@ -7167,7 +7167,7 @@
 "settingsLiveVoiceStyleHeading" = "Cómo suena";
 "settingsLiveVoiceStyleNote" = "Un cambio llega a una llamada en su próxima pausa.";
 "settingsLiveVoiceStylePace" = "Ritmo";
-"settingsLiveVoiceStyleRefused" = "%2$@ rechazó %3$@ para %1$@, así que sus llamadas usan «Estándar». Vuelve a elegir para intentarlo otra vez.";
+"settingsLiveVoiceStyleRefused" = "%2$@ rechazó %3$@ para %1$@, así que sus llamadas usan «Estándar». Cambia cualquier ajuste de aquí para intentarlo otra vez.";
 "settingsLiveVoiceStyleVoice" = "Voz";
 "settingsLiveVoiceStyleWait" = "Espera antes de responder";
 "settingsLiveVoiceSubtitle" = "La voz con la que habla tu primer oficial en una llamada";

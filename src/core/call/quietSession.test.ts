@@ -431,31 +431,9 @@ describe("a session near its provider's limit", () => {
 });
 
 /**
- * The rules, from the plan the captain approved ("hold the last 0.5 s and
- * everything said during the reconnect, and send it in order", "losing
- * nothing"; "a first mate answer that comes while closed reopens the session
- * first"):
- * 1. When a provider takes the person's turn into the conversation, that
- *    session has been sent every piece of the turn, in the order it was said;
- *    no session gets a piece twice, and no later session gets a piece of a
- *    turn an earlier one took.
- * 2. A session whose provider took a turn stays open until its voice
- *    answers, unless the take stretch passes (out of reach here) or its
- *    limit, its end notice or a quiet stretch closes it.
- * 3. Every first mate result reaches exactly one session, once.
- * 4. Nothing reaches a session after the call closed it.
- * Every order of up to five events runs on the real layer, from speech, room
- * sound, a moment's pause, a quiet stretch, the provider taking the turn, the
- * voice answering, a provider opening the next session, the provider saying it will end the
- * session, and a result, on a session whose limit is always near: a pause
- * may move it in a quiet moment and three pauses reach the point where it
- * moves whatever is being said.
- */
-/**
- * INF-16688's approved plan: a change to how a call sounds applies at the
- * call's next pause, so the session moves to one that opens with the change
- * at its next quiet moment, and never while the person speaks or waits for
- * an answer.
+ * The approved plan for how calls sound: a change applies at the call's next
+ * pause, so the session moves to one that opens with the change at its next
+ * quiet moment, and never while the person speaks or waits for an answer.
  */
 describe("a change in how the call sounds", () => {
   async function talk(session: VoiceSession, from: number, ms: number): Promise<number> {
@@ -504,9 +482,34 @@ describe("a change in how the call sounds", () => {
     session.sendAudio(piece(1, true));
     await vi.advanceTimersByTimeAsync(TICK);
     expect(sessions).toHaveLength(2);
+    // Past the take stretch and a quiet moment, short of the quiet stretch:
+    // the new session already has the change, so nothing moves it.
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(sessions).toHaveLength(2);
   });
 });
 
+/**
+ * The rules, from the plan the captain approved ("hold the last 0.5 s and
+ * everything said during the reconnect, and send it in order", "losing
+ * nothing"; "a first mate answer that comes while closed reopens the session
+ * first"):
+ * 1. When a provider takes the person's turn into the conversation, that
+ *    session has been sent every piece of the turn, in the order it was said;
+ *    no session gets a piece twice, and no later session gets a piece of a
+ *    turn an earlier one took.
+ * 2. A session whose provider took a turn stays open until its voice
+ *    answers, unless the take stretch passes (out of reach here) or its
+ *    limit, its end notice or a quiet stretch closes it.
+ * 3. Every first mate result reaches exactly one session, once.
+ * 4. Nothing reaches a session after the call closed it.
+ * Every order of up to five events runs on the real layer, from speech, room
+ * sound, a moment's pause, a quiet stretch, the provider taking the turn, the
+ * voice answering, a provider opening the next session, the provider saying it will end the
+ * session, and a result, on a session whose limit is always near: a pause
+ * may move it in a quiet moment and three pauses reach the point where it
+ * moves whatever is being said.
+ */
 describe("every order of up to five events", () => {
   const EVENTS = [
     "speech",

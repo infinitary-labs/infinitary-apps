@@ -15,7 +15,7 @@ A change is written as soon as it is picked, with no Save.
 
 **The notes.**
 Under the rows, one `--text-xs` / `--fg-3` line for each setting the picked model takes only approximately ("is asked for in its instructions and may drift", shown only away from Standard) or not at all ("has no setting for how long it waits"), naming the model.
-A setting the provider refused gets one `--warn` line naming the provider, the settings it refused and the model, saying the calls use Standard and that choosing again tries once more.
+A setting the provider refused gets one `--warn` line naming the provider, the settings it refused and the model, saying the calls use Standard and that changing any setting there tries it again, since a choice already made sends nothing.
 A last `--fg-3` line says when a change takes effect.
 
 **The keys.**

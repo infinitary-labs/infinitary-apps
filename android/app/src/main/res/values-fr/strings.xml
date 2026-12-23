@@ -8525,7 +8525,7 @@
     <string name="settingsLiveVoiceStyleHeading">Le son de la voix</string>
     <string name="settingsLiveVoiceStyleNote">Un changement s’applique à un appel à sa prochaine pause.</string>
     <string name="settingsLiveVoiceStylePace">Débit</string>
-    <string name="settingsLiveVoiceStyleRefused">%2$s a refusé %3$s pour %1$s : ses appels utilisent donc « Standard ». Choisissez à nouveau pour réessayer.</string>
+    <string name="settingsLiveVoiceStyleRefused">%2$s a refusé %3$s pour %1$s : ses appels utilisent donc « Standard ». Modifiez n’importe quel réglage ici pour réessayer.</string>
     <string name="settingsLiveVoiceStyleVoice">Voix</string>
     <string name="settingsLiveVoiceStyleWait">Attente avant de répondre</string>
     <string name="settingsLiveVoiceSubtitle">La voix de votre second pendant un appel</string>

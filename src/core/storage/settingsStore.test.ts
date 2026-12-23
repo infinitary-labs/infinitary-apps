@@ -981,6 +981,7 @@ describe("how calls sound, saved", () => {
       pace: "faster",
       wait: "longer",
       speakers: {},
+      refused: { "xai/grok-voice-latest": { pace: "faster", wait: "standard", loudness: "soft" } },
       laterKey: { kept: true },
     });
     settings.setLiveVoiceStyle({ ...settings.getLiveVoiceStyle(), pace: "standard" });
@@ -989,6 +990,7 @@ describe("how calls sound, saved", () => {
       pace: "standard",
       wait: "longer",
       speakers: {},
+      refused: { "xai/grok-voice-latest": { pace: "faster", wait: "standard", loudness: "soft" } },
       laterKey: { kept: true },
     });
   });

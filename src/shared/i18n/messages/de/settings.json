@@ -1773,7 +1773,7 @@
   "settingsLiveVoiceStyleHeading": "So klingt es",
   "settingsLiveVoiceStyleNote": "Eine Änderung erreicht einen Anruf bei seiner nächsten Pause.",
   "settingsLiveVoiceStylePace": "Tempo",
-  "settingsLiveVoiceStyleRefused": "{provider} hat {settings} für {model} abgelehnt, daher nutzen Anrufe damit „Standard“. Wähl erneut, um es noch einmal zu versuchen.",
+  "settingsLiveVoiceStyleRefused": "{provider} hat {settings} für {model} abgelehnt, daher nutzen Anrufe damit „Standard“. Ändere hier eine beliebige Einstellung, um es noch einmal zu versuchen.",
   "settingsLiveVoiceStyleVoice": "Stimme",
   "settingsLiveVoiceStyleWait": "Warten vor der Antwort",
   "settingsLiveVoiceSubtitle": "Die Stimme, mit der dein erster Offizier bei einem Anruf spricht",

@@ -6614,7 +6614,7 @@
   {"said":{"m":"settingsLiveVoiceStyleHeading"},"words":"How it sounds"},
   {"said":{"m":"settingsLiveVoiceStyleNote"},"words":"A change reaches a call at its next pause."},
   {"said":{"m":"settingsLiveVoiceStylePace"},"words":"Pace"},
-  {"said":{"m":"settingsLiveVoiceStyleRefused","a":{"model":"‹model›","provider":"‹provider›","settings":"‹settings›"}},"words":"‹provider› refused ‹settings› for ‹model›, so its calls use Standard. Choose again to try once more."},
+  {"said":{"m":"settingsLiveVoiceStyleRefused","a":{"model":"‹model›","provider":"‹provider›","settings":"‹settings›"}},"words":"‹provider› refused ‹settings› for ‹model›, so its calls use Standard. Change any setting here to try it again."},
   {"said":{"m":"settingsLiveVoiceStyleVoice"},"words":"Voice"},
   {"said":{"m":"settingsLiveVoiceStyleWait"},"words":"Wait before answering"},
   {"said":{"m":"settingsLiveVoiceSubtitle"},"words":"The voice your first mate talks in on a call"},

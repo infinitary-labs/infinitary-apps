@@ -7983,7 +7983,7 @@
     <string name="settingsLiveVoiceStyleHeading">声と話し方</string>
     <string name="settingsLiveVoiceStyleNote">変更は、通話の次の間合いで反映されます。</string>
     <string name="settingsLiveVoiceStylePace">話す速さ</string>
-    <string name="settingsLiveVoiceStyleRefused">%2$s が %1$s の %3$s を受け付けなかったため、通話は「標準」を使います。もう一度選ぶと再度試します。</string>
+    <string name="settingsLiveVoiceStyleRefused">%2$s が %1$s の %3$s を受け付けなかったため、通話は「標準」を使います。ここでいずれかの設定を変えると再度試します。</string>
     <string name="settingsLiveVoiceStyleVoice">声</string>
     <string name="settingsLiveVoiceStyleWait">応答までの間</string>
     <string name="settingsLiveVoiceSubtitle">通話で一等航海士が話す声</string>

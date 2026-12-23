@@ -1781,7 +1781,7 @@ The app asks a move itself only when the hours a standing direction gives a comp
   At each turn's end the move looks before any waiting message (`afterTurn`), so once nothing else stops it, it starts at that pause rather than behind a new turn.
   A move held only because a computer it names was not in reach or not caught up goes on as soon as that computer is back and caught up (`PlacedSessions.release`, `placedCaughtUp`), not at the next shared tick.
   A background job that ends while the crewmate is idle is looked at the same way (`CrewWatch.deliverJobResult`): the move goes first when it can, and the job's exit waits for the task to open on the new computer.
-  The lane is held (`moveHoldsLane`, read by `CrewFacts.laneHold`) from the move's rehearsal at the pause, through the work crossing, until the new conversation is open there and its dependencies are installed, and steers and job results wait on it.
+  The lane is held (`CrewFacts.laneHold`) while the move holds the task's stay, from the move's rehearsal at the pause through the work crossing (below, "A stay's holder"), and after the commit until the new conversation is open there and its dependencies are installed (`moveHoldsLane`), and steers and job results wait on it.
   The record's footer says what the move still waits for, an open review by what it waits for in turn: its live validation read when it passed the code with the proof still owed, or the first mate's answer when its last report asked for one (`ComputerMoveEligibility.reviewWaits`); and, from the same rule (`ComputerMoveView.messages`), that the crewmate keeps working meanwhile or that messages wait until it is open there; a move off a computer out of reach says neither (`TaskView.computerMove`, `computerMoveLine`), and Cancel move, or `move_task` with `cancel`, ends the ask until the work starts crossing.
   A cancel the computer it stays on has not confirmed yet is kept as `WorkShape.move_cancel` (`MoveCancel`), and the footer says the task stays there and its messages wait until that computer confirms the cancel (`ComputerMoveView.cancelling`).
   A move the first mate asks from the captain's choice on a card names that card (`move_task`'s `from_card`, kept as `ComputerMove.card`); its cancel by the first mate then needs `why`, which the app writes in that card's thread as the first mate's line ([Card threads](card-threads.md), "The settle hand-off, with no classifier").
@@ -1798,8 +1798,8 @@ The app asks a move itself only when the hours a standing direction gives a comp
   The landing keeps its own checks: a rehearsal that passed and a landing that still fails ends as below, "A move that does not finish".
 - **The work crossing** (`TaskMoves.runComputerMove`, phase `moving`).
   The crewmate's conversation is let go, never closed, so a move that does not finish reopens it where it was.
-  While the work crosses off that computer, what it says of the task, such as its model client's end on the let-go, never reopens the conversation there (`CrewSupervisor.adoptPlaced`): it waits on that computer and is refused once the move commits.
-  An account switch waits too: while the work crosses, `TaskMoves.switchAccount` refuses, so it never opens the conversation again on the computer the move leaves, and a run-out switch is tried again at the next sync.
+  The move holds the task's stay from just before the conversation is let go (below, "A stay's holder"), so while the work crosses, what that computer says of the task, such as its model client's end on the let-go, never reopens the conversation there (`CrewSupervisor.adoptPlaced`): it waits on that computer and is refused once the move commits.
+  An account, model or effort switch is refused at its door too, so it never opens the conversation again on the computer the move leaves, and a run-out switch is tried again at the next sync.
   The work is packed where the task runs (`src/core/workspace/workMove.ts`): the branch's commits cross as a git bundle, and one pack carries what is staged and what is not, as two binary patches against the commit the checkout is at, the files git does not track and does not ignore, the ignored files the move names to keep, and the task's evidence, card bodies, source cards, sessions and handed files.
   A file git ignores stays behind and goes with the old copy unless the ask names it in `keep` (`move_task`), as paths inside the working copy; a kept path that is not there, or that leaves the working copy or passes through a link, refuses the pack.
   No commit is made to carry them, a checkout off its branch or in a merge, rebase, cherry-pick, revert or bisect is refused, as is one with changes inside a submodule, which git's trees cannot check, or a submodule at a commit none of its remotes holds, or submodules git cannot list, and a link is kept as a link.
@@ -1831,7 +1831,7 @@ The app asks a move itself only when the hours a standing direction gives a comp
 - **A move that does not finish.**
   A failure before the commit, or a quit while the work crossed, ends the move: the task stays where it was with its work and conversation, and its timeline and the feed say why ("its move to Mac mini did not finish: …").
   What the move made on the destination is removed (phase `undoing`), tried again while that computer is out of reach, and the lane's held work goes on where the task runs.
-  As the move ends, before that removal, and also when a cancel counts, the crewmate is woken once, saying the move did not finish or was called off and that the task stays where it was, with each heavy run that kept its place in line, whose places go back to that computer's line (`MovedPlaces`).
+  As the move ends, before that removal, and also when a cancel counts, the crewmate is woken once, saying the move did not finish or was called off and that the task stays where it was, with each heavy run that kept its place in line, whose places go back to that computer's line (`MovedPlaces`), all read from the move's one ending (below, "A move's one ending").
   A task branch there with no folder beside it stays, since it may hold work that never moved, such as a branch the move refused to replace; the leftover rule saves its unmerged work here before it goes (above, "Leftovers").
   The first mate hears it once as a typed fact (`computer-move-unfinished`, with the task, both computers, the reason, who asked and the card it was asked on), and answers in that card's thread, or tells the captain where they asked when no card names it.
 
@@ -1857,6 +1857,30 @@ A task with no number, as one a record import brought, reads as before stays wer
   The home's place in a computer's events is kept per stay (`PlacedLedger.stay`): a place of another stay is set aside whole at its next read (`ledgerOfStay`), emptied in place when it cannot be renamed, and a new stay's place starts at that stay's first event.
 - **An older computer.**
   A computer without `stay-numbers.md` is sent no stay and names none, so it works as before stays were numbered, including the home's check that a place it kept is an earlier conversation's (`PlacedSessions.earlierPlace`), which a computer that numbers stays never needs.
+
+### A stay's holder
+
+The home keeps where each task's stay stands beside its number (`task_execution.stay_state`, `stay_taker`; `StayHold`, `src/shared/workStay.ts`): open, ending once a move, a close or a discard has taken it, or ended once the task closed.
+Only an open stay accepts work.
+`TaskService.stays` (`StayHolder`, `src/core/tasks/stayHolder.ts`) is the one place every door asks, through one function (`atDoor`, `src/shared/stayDoors.ts`): opening or resuming a conversation, a turn or a steer from the lane, an account, model or effort switch, an order to the working copy (`WorkDevices.ask`), a heavy run's claim in this computer's line, and a close.
+
+- **Every actor has a row.**
+  One declared table names each actor that passes a door, its door, and what it does while the stay is ending (`STAY_ACTORS`): it queues behind what took the stay and goes on once the stay is open again, or it is refused and changes nothing.
+  A door's callers name their row, so the typecheck refuses a caller with no row.
+  The refusal is typed (`StayRefused`) and its words say what holds the stay and when to ask again; an ended stay refuses every actor until a new start of the task opens it again.
+  A queued actor waits in the holder's queue for the task (`KeyedTurns`), and a turn or steer waits saved on the lane, which the lane hold reads from the same door.
+- **What takes it.**
+  A move takes the open stay at its safe pause, just before the conversation is let go, and gives a new open stay at its commit (`TaskPlacement.commitComputerMove`), or the same stay back when it ends before the commit (`giveStayBack`); a restart that finds a move that is not crossing or undoing gives a stay it took back.
+  A close or a discard takes it as it begins, waiting first behind a move that holds it, and ends it once the task's record is closed, or gives it back when the close did not close (`TaskClose.closeTask`, `endStay`).
+  What holds the stay passes every door of it, so the move's own working copy orders and the close's pass (`StayHolder.asHolder`).
+- **An older computer.**
+  The doors are the home's, so a computer on a build without them keeps its own guards: the move still refuses a line claim there while it waits on its work, and that computer's line confirmations stay as they are.
+
+### A move's one ending
+
+The step that ends a move writes its one ending in the same write (`task_execution.move_ending_json`; `MoveEnding`, `src/shared/workStay.ts`): landed at the commit, stayed with its reason when it ended before the commit or was refused at its pause, or called off when a cancel counts.
+An ending already written for the same move is never written again, so a second telling, as a restart's reopen gives, tells nobody.
+The crewmate's wake, the first mate's `computer-move-unfinished` fact, the heavy runs' places and the timeline all read that ending (`ComputerMoves.tellEnding`, `MovedPlaces.moveEnded`).
 
 ### What a move does with each thing a task holds
 

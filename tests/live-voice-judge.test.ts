@@ -92,6 +92,16 @@ describe("modelJudge", () => {
     expect(await judge([item])).toEqual([{ namesButton: true }]);
   });
 
+  // The Claude judge answers in free text; on a Gemini 3.1 Live replay one
+  // answer carried a sentence after its JSON, and the replay lost that call.
+  it("reads the answer's JSON object when words follow it, a brace in its strings included", async () => {
+    const judge = modelJudge(
+      async () =>
+        '{"verdicts":[{"id":0,"namesButton":true,"why":"reads \\"Merge} now\\""}]}\n\nThe text names the Merge button.',
+    );
+    expect(await judge([item])).toEqual([{ namesButton: true }]);
+  });
+
   it("throws when an item has no verdict, never guessing one", async () => {
     const judge = modelJudge(async () => '{"verdicts":[]}');
     await expect(judge([item])).rejects.toThrow("no verdict for item 0");

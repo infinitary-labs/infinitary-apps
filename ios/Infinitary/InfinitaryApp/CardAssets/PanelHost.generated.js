@@ -351883,7 +351883,7 @@ ${FRAME_TAG_SCRIPT}
   }
   function pressClick(held, at) {
     var activation = navigator.userActivation;
-    if (activation && !activation.isActive && held.target.closest("[data-inf-picture]")) return;
+    if (activation && !activation.isActive && held.target.closest("[data-inf-picture], .inf-compare-stage")) return;
     press.acted = true;
     var click = new MouseEvent("click", {
       bubbles: true, cancelable: true, composed: true, view: window, detail: 1,
@@ -368128,7 +368128,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
     };
   }
   function phonePressRule() {
-    return "\n[data-inf-picture] { -webkit-user-drag: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }\n";
+    return "\n[data-inf-picture], .inf-compare-stage { -webkit-user-drag: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }\n";
   }
   const TEXT_SCALE_PROPERTY = "--inf-text-scale";
   function typeSizes(css = typographyCss) {

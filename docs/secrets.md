@@ -102,13 +102,15 @@ On Linux, [`../src/main/host/linuxSecretCustody.ts`](../src/main/host/linuxSecre
 It refuses libsecret's file backend.
 With no store on the session bus it keeps nothing, so the Ubuntu and Fedora packages recommend one, GNOME Keyring first, and the Arch recipe lists them as optional ([Linux packages](linux-packages.md), "A secret store").
 Reads search for unlocked and locked paths separately: a locked match returns `locked`, without calling Unlock or Prompt.
+Its schema is made with `SECRET_SCHEMA_DONT_MATCH_NAME`, so searches match the store and slot alone: GNOME Keyring loads a keyring that is locked at its start, as after an automatic login, without each item's plain `xdg:schema`, and a search naming the schema would find nothing there and read a locked root as absent, then `lost`.
+Writes still set `xdg:schema` on each item.
 Writes check the collection before creating an item, never run a returned creation prompt, and replace existing items through SetSecret, which cannot request an unlock.
 Only two explicit capabilities may unlock: `LinuxSecretCustody.unlock()` invokes the service's unlock flow and its prompt, and `keyringPassword.open` sends a password typed in a window to GNOME Keyring's own password methods ("Opening GNOME Keyring with its password"); each checks the resulting lock state rather than treating a dismissed prompt or a sent password as success.
 The same gesture makes the default keyring when the store has none ("When the store needs setting up").
 Potentially blocking service calls run in Koffi's native worker pool; local memory allocation, decoding and release do not make service calls.
 Each operation owns a fresh service proxy, rather than keeping a process-wide encrypted session whose daemon may have restarted.
 The fake-store tests cover locked reads and writes, racing locks, explicit and refused unlocks, native-item replacement and buffer lifetime; a separate native-thread test checks worker identity without opening a credential store.
-The native probe (`linuxSecretCustody.test.ts`) drives a real gnome-keyring on a private session bus: a locked login keyring opened by its password and left locked by a wrong one, and a login keyring made with a typed password where the store had none, with no prompt process started.
+The native probe (`linuxSecretCustody.test.ts`) drives a real gnome-keyring on a private session bus: a login keyring that restarted with no password reading `locked`, never absent, and its value once another process unlocks it, a locked login keyring opened by its password and left locked by a wrong one, and a login keyring made with a typed password where the store had none, with no prompt process started.
 Live locked-store verification requires the prepared disposable Linux desktop, a private session bus and a scratch keyring; it never uses the person's store.
 The [Secret Service specification](https://specifications.freedesktop.org/secret-service/latest/ch10.html) does not require per-program access control; implementations may add it, and its [unlocking contract](https://specifications.freedesktop.org/secret-service/latest/unlocking.html) allows either per-client or shared unlocking.
 The GNOME Keyring backend used by the Linux proof trusts the user's session: while the collection is unlocked, another same-user program can read these items, an agent's ordinary shell included.
@@ -158,6 +160,8 @@ The display a run starts for itself is never a screen, because no one sees it.
 Its own Unlock and Set up keyring answer with a line saying so, naming a window on another computer where the store is GNOME Keyring, and the ask card draws no Unlock or Set up keyring, saying the same.
 
 The root opens once per owner start and is read again at every use, so a locked or replaced root stops a use that was already approved.
+An owner that opened its store is kept until recovery replaces it, so its uses wait and run on it even once the store locks again.
+One that opened without its store keeps that opening's reading, so every reader opens the store again through `SecretsSettings.ready`: Settings, the crew's commands, app services, a phone and a window on another computer each find a store unlocked elsewhere meanwhile, such as a keyring unlocked over SSH after a restart, with no Settings read between; while the store reads the same, the controller keeps that owner and the receipts its readers hold.
 Only the trusted controller's first Add creates a root, and only where nothing was ever sealed.
 A missing root beside sealed records is `lost`, never silently replaced; only a restore, the captain's Start over ("Starting over") or a copy's or a move's sealed values a first mate takes on a new home replace it ("Sealed for each computer that keeps a copy").
 
@@ -1035,7 +1039,7 @@ Without that capability, Settings offers a Secrets tab only where the first mate
 The window reads `inf:browser:sign-ins` for that only where `inf:secrets:shown` answers no protected storage.
 The window asks `inf:secrets:shown` at start and again on each Secrets change.
 `shown` answers from the host seam without opening storage.
-Where Secrets is offered, `crewOff` opens it as Infinitary's start does, with no dialog, and keeps no store that reads locked or unavailable (`SecretsSettings.crewOff`).
+Where Secrets is offered, `crewOff` opens it as Infinitary's start does, with no dialog (`SecretsSettings.crewOff`), and its next read opens a store that read locked or unavailable again ("Native custody").
 Asked to show a page of Manage, the first mate's `secrets-page` offers a card whose Open Secrets opens Settings → Secrets on that page (`item` `decisions`, `phone`, `history` or `copy`); every act there stays the captain's, and no value reaches the first mate.
 Asked to read a saved value back, it names the secret instead: the card opens that secret's row (`item` `secret:` and its name or reference), where Copy value stays the captain's press.
 Copy value is the only way a value comes back out ("Copying a value"): there is no reveal or partial-value display, and an agent never draws a field for a secret: it asks, and Infinitary draws the field ("Asking to keep a secret").
@@ -1067,7 +1071,7 @@ Public certificates, host pins, fingerprints, token counts and non-secret metada
 | Temporary capabilities | `src/core/axi/channel.ts`; `src/core/devices/pairing.ts`; `src/core/browser/connectionGuard.ts`; OAuth state/proof keys | Explicit ephemeral lifetime and recipient, not generic durable vault entries or protected task identity. |
 | One-use passwords | `src/core/devices/sshPassword.ts`; remote login and system installer authentication | No persistence; exact recipient or delegated system authentication, not reusable captured passwords. |
 | Shell and remote work | `src/core/hostEnv.ts`; `src/core/jobs/jobManager.ts`; `src/core/claude/claudeSessionOptions.ts`; `src/core/helper/` | Audit inherited credentials, separate recipient environments and reference-only task/session specifications. |
-| Development evaluations | `scripts/evals/runner.ts`; `scripts/check-account-models.ts`; `scripts/bench/attempt.ts` | Same service/account adapters and live-check consent, no parallel credential reader or renewer. |
+| Development evaluations | `scripts/evals/runner.ts`; `scripts/check-account-models.ts`; `scripts/bench/attempt.ts`; `scripts/live-voice/signIns.ts` | Same service/account adapters and live-check consent, no parallel credential reader or renewer. |
 | Build, signing and release | `.github/workflows/`; `scripts/phone-{certificates,release}.ts`; local signing/release scripts | Explicit delegated CI/platform custody and short-lived recipients; no copying signing material or organization credentials into a desktop vault. |
 
 ## Recovery boundary
@@ -1150,7 +1154,8 @@ A window that cannot approve sees before moving that the Secrets stay behind; an
 A data folder removed while its flavor's custody items remain opens as `tampered` (Reset Infinitary removes those items with the folder, `docs/reset.md`), the same reading as a rolled-back rules record: the owner cannot tell a removed folder from an agent hiding one, so it never treats leftover items as a fresh start.
 A root missing beside sealed records opens as `lost`, and a damaged rules record as `tampered`, with the same way out.
 `ProtectedSecrets.startOver` is that way out when no recovery backup exists: Settings → Secrets offers Start over only where storage reads `lost` or `tampered`, and an available, uninitialized, locked or unavailable store is left as it is without asking anything.
-An owner that opened without its records keeps that opening's reading, so the Settings controller opens the store again before asking, as Unlock does: a data folder or root item that came back while the app ran is used, never replaced.
+An owner that opened without its records keeps that opening's reading, so Start over opens the store again before asking, as every read does ("Native custody"): a data folder or root item that came back while the app ran is used, never replaced.
+Settings → Secrets reads again when its window comes back to the front while storage reads locked, lost or unavailable, so a store unlocked in another program, such as GNOME Keyring after an automatic login, shows its secrets without reopening the window.
 It asks for fresh native confirmation with its own reason, then runs restore's path with no archive: the same pause of the request coordinator, a fresh root and empty authority in a new generation, the readable history re-keyed, and one native activation that replaces the leftover custody.
 The values the old root sealed stay where they were, unreadable for good; nothing is imported and no history row is marked recovered.
 Refused confirmation, running uses or uncollected results change nothing, and a changed or unknown activation is never repeated.

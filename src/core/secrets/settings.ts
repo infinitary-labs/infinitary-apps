@@ -274,10 +274,6 @@ export class SecretsSettings {
       offers: this.offers,
       ready: (initialize) => this.ready(initialize),
       now: () => this.now(),
-      owner: () => this.owner,
-      letGo: () => {
-        this.owner = undefined;
-      },
     });
     this.appServices = new SecretAppServices({
       options: this.options,
@@ -334,10 +330,6 @@ export class SecretsSettings {
     this.recovery = new SecretsRecovery({
       options: this.options,
       ready: (initialize) => this.ready(initialize),
-      owner: () => this.owner,
-      letGo: () => {
-        this.owner = undefined;
-      },
       say,
       homeReplaced: () => this.homeReplaced(),
     });
@@ -426,11 +418,26 @@ export class SecretsSettings {
     );
   }
 
+  /**
+   * The protected owner every reader opens Secrets through. An owner that
+   * opened its store stays until recovery replaces it, so its uses wait and
+   * run on it even once the store locks again. One that opened without its
+   * store keeps that opening's reading (`ProtectedSecrets.status`), so each
+   * read opens the store again and sees one unlocked elsewhere meanwhile,
+   * such as a keyring unlocked over SSH; while the store reads the same, the
+   * kept owner stays, with the receipts its readers hold.
+   */
   async ready(initialize = false): Promise<Owner | undefined> {
     if (!this.options.open) return undefined;
-    if (this.opening) await this.opening;
-    if (this.owner && !(initialize && this.owner.protected.availability === "uninitialized"))
-      return this.owner;
+    const joined = this.opening;
+    if (joined) await joined;
+    const kept = this.owner;
+    if (kept) {
+      const reading = kept.protected.availability;
+      // A read that waited for an opening under way takes what that opening read.
+      if (reading === "available" || (joined && !(initialize && reading === "uninitialized")))
+        return kept;
+    }
     const opening = this.options.open(initialize).then((protectedOwner) => {
       const changed = (receipt: UseReceipt) => this.receiptChanged(receipt);
       const before = this.options.beforeUse;
@@ -445,6 +452,8 @@ export class SecretsSettings {
     this.opening = opening;
     try {
       const opened = await opening;
+      const still = this.owner;
+      if (still && still.protected.availability === opened.protected.availability) return still;
       for (const broker of this.appServices.brokers.values())
         opened.protected.registerBroker(broker);
       this.owner = opened;
@@ -503,14 +512,12 @@ export class SecretsSettings {
 
   /**
    * Opens Secrets once as Infinitary starts, as Settings does, which shows no
-   * dialog: a use a restart ended is told to its requester now. Nobody asked
-   * for this open, so a store that reads locked or unavailable is not kept:
-   * its next use reads custody again, and tells the ended uses then.
+   * dialog: a use a restart ended is told to its requester now. A store that
+   * reads locked or unavailable is opened again by its next read (`ready`),
+   * which tells the ended uses then.
    */
   async resumeUses(): Promise<void> {
-    const owner = await this.ready().catch(() => undefined);
-    if (owner && owner.protected.availability !== "available" && this.owner === owner)
-      this.owner = undefined;
+    await this.ready().catch(() => undefined);
   }
 
   /**
@@ -544,17 +551,13 @@ export class SecretsSettings {
 
   /**
    * `secretsCrewOff` of the view, from only the two facts it reads. It opens
-   * Secrets as `resumeUses` does, showing no dialog, and likewise keeps no
-   * store that reads locked or unavailable: nobody asked for this open.
+   * Secrets as `resumeUses` does, showing no dialog.
    */
   async crewOff(): Promise<boolean> {
     const owner = await this.ready().catch(() => undefined);
     if (!owner) return false;
     const availability = await owner.protected.status().catch(() => "unavailable" as const);
-    const off = secretsCrewOff({ availability, allows: await secretAllowsWhere(owner.protected) });
-    if (owner.protected.availability !== "available" && this.owner === owner)
-      this.owner = undefined;
-    return off;
+    return secretsCrewOff({ availability, allows: await secretAllowsWhere(owner.protected) });
   }
 
   async view(): Promise<SecretsView> {
@@ -916,8 +919,6 @@ export class SecretsSettings {
             action.password,
             there,
           );
-          // The next read opens the owner again on what the store holds now, as Unlock does.
-          if (owner.protected.availability !== "available") this.owner = undefined;
           break;
         }
         // Unlock also makes a missing keyring, through the store's own prompt;
@@ -932,7 +933,6 @@ export class SecretsSettings {
         }
         const unlocked =
           lacking === "no-store" ? false : this.options.unlock ? await this.options.unlock() : true;
-        if (owner.protected.availability !== "available") this.owner = undefined;
         const setup = unlocked ? undefined : await owner.protected.setup();
         this.message = unlocked
           ? null

@@ -388,7 +388,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     // The approved plan's templates (INF-9709, part command-templates): a shape past it is help's.
     TEMPLATE_SHAPE_MAX: record(
-      "a longer shape shows as <json|@file> in the call template; <command> <verb> --help gives it whole",
+      "a longer shape shows as <json|@file> in the call template, or only the fields its verb names with ...; <command> <verb> --help gives it whole",
     ),
   },
   "src/core/axi/cli.ts": {
@@ -1109,6 +1109,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/main/host/linuxPasswordStore.ts": {
     KEYRING_READ_LIMIT_MS: physical(
       "Chromium starts with its basic password store, as for a locked keyring, and the next start reads the keyring again",
+    ),
+  },
+  "src/main/host/macMemoryNative.ts": {
+    MAX_PAGE_BYTES: outside(
+      "a larger page size is a reading no Mac gives, so the pages come from vm_stat as before",
     ),
   },
   "src/main/host/panelCapture.ts": {

@@ -1096,6 +1096,12 @@
     </plurals>
     <string name="cardConsentUsesLine">Использует %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Зачем, по собственным словам: «%1$s»</string>
+    <plurals name="cardContributionUncredited">
+        <item quantity="one">%1$s коммит никому не засчитан: его адрес автора или коммитера не принадлежит ни одному человеку</item>
+        <item quantity="few">%1$s коммита никому не засчитаны: их адрес автора или коммитера не принадлежит ни одному человеку</item>
+        <item quantity="many">%1$s коммитов никому не засчитаны: их адрес автора или коммитера не принадлежит ни одному человеку</item>
+        <item quantity="other">%1$s коммита никому не засчитаны: их адрес автора или коммитера не принадлежит ни одному человеку</item>
+    </plurals>
     <string name="cardCreditsKeepWaiting">Ждать дальше</string>
     <string name="cardCrewRefusedHeld">Пока вы не возобновите этот аккаунт, новая работа команды на нём не начнётся, а уже идущая работа команды будет ждать. Приостановить или удалить аккаунт по-прежнему можно в Настройках.</string>
     <string name="cardCrewRefusedKeep">Оставить удержанным</string>
@@ -3540,6 +3546,7 @@
     <string name="mergeHeldOther">После появления этой карточки текущим изменением задачи стал другой пул-реквест. Слияние снова станет доступно, когда карточка покажет его.</string>
     <string name="mergeHeldPushed">После появления этой карточки была отправлена более новая версия. Слияние снова станет доступно, когда карточка покажет более новую версию.</string>
     <string name="mergeHeldUnpushed">В ветке этой задачи есть более новые коммиты, которые не были отправлены. Слияние снова станет доступно, когда член экипажа отправит их и снова покажет эту карточку.</string>
+    <string name="mergeLocalConflict">Не удалось слить: конфликт с более новой работой в %1$s (%2$s). Член экипажа обновляет изменение.</string>
     <string name="mergeReadingAllLow">Указание сливает изменение, только когда каждый риск низкий.</string>
     <string name="mergeReadingAskAnyHigh">По указанию решение об изменении с высоким риском принимаете вы.</string>
     <string name="mergeReadingAskHigh">По указанию решение об изменении с высокой оценкой по критерию «%1$s» принимаете вы.</string>
@@ -5216,6 +5223,7 @@
         <item quantity="many">%1$s задач в проекте %2$s теперь собираются локально, без пул-реквеста.</item>
         <item quantity="other">%1$s задачи в проекте %2$s теперь собираются локально, без пул-реквеста.</item>
     </plurals>
+    <string name="projectsForgeAccountUpdate">Компьютер %1$s нужно обновить, прежде чем он сможет работать над проектом, который использует один из нескольких аккаунтов на своём хостинге кода.</string>
     <string name="projectsHost">хостинг проекта</string>
     <string name="projectsMoveAfterNew">Отдельный проект (%1$s)</string>
     <string name="projectsMoveAfterRevive">Снова отдельный проект (%1$s)</string>
@@ -5344,6 +5352,45 @@
     <string name="projectsTagTitle">Показывается только в проектах: %1$s</string>
     <string name="projectsWorkingBranchMissing">Ветки %1$s нет там, где размещён этот проект, поэтому работа не может начаться с неё.</string>
     <string name="projectsWorkingBranchUpdate">Компьютер %2$s нужно обновить, прежде чем новая работа сможет начинаться с ветки %1$s.</string>
+    <string name="recordAbout">%2$s %1$s</string>
+    <string name="recordAboutAnswered">получила ответ.</string>
+    <string name="recordAboutBlocker">Задача %1$s, которую ждёт эта задача,</string>
+    <string name="recordAboutBuiltOn">Задача %1$s, построенная на этой задаче,</string>
+    <string name="recordAboutCarriedOn">закрыта: её работу продолжает задача %1$s.</string>
+    <string name="recordAboutClosed">закрыта.</string>
+    <string name="recordAboutCouldNotMerge">не прошла слияние.</string>
+    <string name="recordAboutDiscarded">отброшена.</string>
+    <string name="recordAboutDropped">снята.</string>
+    <string name="recordAboutDroppedFor">снята: её заменяет задача %1$s.</string>
+    <string name="recordAboutDroppedWhy">снята: %1$s.</string>
+    <string name="recordAboutFailed">не удалась.</string>
+    <string name="recordAboutFiled">создана.</string>
+    <string name="recordAboutFiledFrom">Создана при работе над задачей %1$s.</string>
+    <string name="recordAboutFinished">завершена.</string>
+    <string name="recordAboutFollowUp">Задача %1$s, созданная этой задачей,</string>
+    <string name="recordAboutMerged">слита.</string>
+    <string name="recordAboutMergedBranch">слила ветку %1$s.</string>
+    <string name="recordAboutMergedPullRequest">слила пул-реквест %1$s.</string>
+    <string name="recordAboutNoLongerFiledFrom">Больше не считается созданной при работе над задачей %1$s.</string>
+    <string name="recordAboutNoLongerRelated">Задача %1$s больше не связана с этой задачей.</string>
+    <string name="recordAboutNoLongerReplaces">Задача %1$s больше не заменяет эту задачу.</string>
+    <string name="recordAboutNoLongerWaits">Задача %1$s больше не ждёт эту задачу.</string>
+    <string name="recordAboutOpenedPull">открыла пул-реквест.</string>
+    <string name="recordAboutOpenedPullRequest">открыла пул-реквест %1$s.</string>
+    <string name="recordAboutOrigin">Задача %1$s, при работе над которой создана эта задача,</string>
+    <string name="recordAboutParent">Задача %1$s, частью которой является эта задача,</string>
+    <string name="recordAboutPart">Задача %1$s, часть этой задачи,</string>
+    <string name="recordAboutPushedBranch">отправила ветку %1$s.</string>
+    <string name="recordAboutRelated">Задача %1$s связана с этой задачей.</string>
+    <string name="recordAboutRelatedTask">Задача %1$s, связанная с этой задачей,</string>
+    <string name="recordAboutReleased">выпущена.</string>
+    <string name="recordAboutReplaced">Задача %1$s, которую заменила эта задача,</string>
+    <string name="recordAboutReplacement">Задача %1$s, которая заменила эту задачу,</string>
+    <string name="recordAboutReplaces">Задача %1$s заменяет эту задачу.</string>
+    <string name="recordAboutStarted">запущена.</string>
+    <string name="recordAboutVia">Задача %1$s, которая заменила задачу %2$s,</string>
+    <string name="recordAboutWaiter">Задача %1$s, которая ждёт эту задачу,</string>
+    <string name="recordAboutWaits">Задача %1$s ждёт эту задачу.</string>
     <plurals name="recordAgeDays">
         <item quantity="one">%1$s день назад</item>
         <item quantity="few">%1$s дня назад</item>
@@ -5367,6 +5414,7 @@
     <string name="recordAgeShortHours">%1$s ч</string>
     <string name="recordAgeShortMinutes">%1$s мин</string>
     <string name="recordAgeShortNow">сейчас</string>
+    <string name="recordCancelRequested">запрошена отмена</string>
     <string name="recordCardClosed">Закрыта</string>
     <string name="recordCardDecision">Решение</string>
     <string name="recordCardNote">Заметка</string>
@@ -5375,7 +5423,54 @@
     <string name="recordCareCareful">Тщательно</string>
     <string name="recordCareDefault">Стандартно</string>
     <string name="recordCareQuick">Быстро</string>
+    <string name="recordChecksFailed">Проверки не пройдены.</string>
+    <string name="recordChecksFailedOnBranch">Проверки ветки %1$s не пройдены.</string>
+    <string name="recordChecksFailedOnBranchRound">Проверки ветки %1$s не пройдены, записан раунд %2$s.</string>
+    <string name="recordChecksFailedOnPullRequest">Проверки пул-реквеста %1$s не пройдены.</string>
+    <string name="recordChecksFailedOnPullRequestRound">Проверки пул-реквеста %1$s не пройдены, записан раунд %2$s.</string>
+    <string name="recordChecksFailedRound">Проверки не пройдены, записан раунд %1$s.</string>
+    <string name="recordChecksMergedOutside">Пул-реквест слит вне приложения.</string>
+    <string name="recordChecksMergedOutsideNamed">Пул-реквест %1$s слит вне приложения.</string>
+    <string name="recordChecksPassed">Проверки пройдены.</string>
+    <string name="recordChecksPassedOnBranch">Проверки ветки %1$s пройдены.</string>
+    <string name="recordChecksPassedOnPullRequest">Проверки пул-реквеста %1$s пройдены.</string>
+    <string name="recordChecksRead">Проверки: %1$s.</string>
+    <string name="recordChecksReadOnBranch">Проверки ветки %1$s: %2$s.</string>
+    <string name="recordChecksReadOnPullRequest">Проверки пул-реквеста %1$s: %2$s.</string>
+    <string name="recordChecksRunning">Проверки выполняются.</string>
+    <string name="recordChecksRunningOnBranch">Проверки ветки %1$s выполняются.</string>
+    <string name="recordChecksRunningOnPullRequest">Проверки пул-реквеста %1$s выполняются.</string>
+    <string name="recordClosedAllFinished">всё, что в неё входит, завершено</string>
+    <string name="recordClosedAnswered">ответ дан</string>
     <string name="recordClosedBeforeStart">Вы закрыли эту задачу до её запуска.</string>
+    <string name="recordClosedBuilderClosed">заменена — задача автора изменения закрыта</string>
+    <string name="recordClosedCancelled">отменена</string>
+    <string name="recordClosedCardGone">её карточки больше нет</string>
+    <string name="recordClosedChose">выбрано «%1$s»</string>
+    <string name="recordClosedDiscarded">отброшена</string>
+    <string name="recordClosedDroppedWhy">снята — %1$s</string>
+    <string name="recordClosedFailed">сбой: %1$s</string>
+    <string name="recordClosedFailedUnknown">сбой: неизвестная ошибка</string>
+    <string name="recordClosedFinished">завершена</string>
+    <string name="recordClosedFinishedWith">завершена: %1$s</string>
+    <string name="recordClosedLanded">слита в основную ветку</string>
+    <string name="recordClosedLandedFastForward">слита в основную ветку (fast-forward)</string>
+    <string name="recordClosedLandedMerge">слита в основную ветку (слияние)</string>
+    <string name="recordClosedLandedPr">слита в основную ветку (pr)</string>
+    <string name="recordClosedMerged">слита</string>
+    <string name="recordClosedNoLongerWanted">снята — Больше не нужна</string>
+    <string name="recordClosedNoneWentAhead">ничего из того, что в неё входит, не выполнено</string>
+    <string name="recordClosedParentClosed">заменена — задача «%1$s» закрыта</string>
+    <string name="recordClosedParentDropped">заменена — задача «%2$s» (%1$s) снята</string>
+    <string name="recordClosedProgramDropped">заменена — её программа снята</string>
+    <string name="recordClosedProgramEnded">заменена — её программа завершилась, не дождавшись этой задачи</string>
+    <string name="recordClosedProgramRead">ответ дан — её программа прочитала результат</string>
+    <string name="recordClosedReleased">выпущена через внешний процесс</string>
+    <string name="recordClosedScriptFinished">её скрипт завершился</string>
+    <string name="recordClosedScriptStopped">её скрипт остановился: %1$s</string>
+    <string name="recordClosedSettled">решена</string>
+    <string name="recordClosedSuperseded">заменена</string>
+    <string name="recordClosedWithdrawn">отозвана как устаревшая</string>
     <string name="recordComparedComputers">Сравнение компьютеров при запуске</string>
     <string name="recordContinue">Продолжить</string>
     <string name="recordCreated">Создана задача «%1$s»</string>
@@ -5448,12 +5543,18 @@
     <string name="recordHelperAskFirstMate">Попросите старпома изменить их для этой задачи.</string>
     <string name="recordHelperClosed">Эта задача закрыта. Её правила сохранены как история.</string>
     <string name="recordHelperLocalCare">Локальное слияние идёт с тщательностью «Стандартно»; для пул-реквестов по-прежнему запрошено «Тщательно».</string>
+    <string name="recordHitProblem">возникла проблема: %1$s</string>
+    <string name="recordInterruptRequested">запрошено прерывание</string>
     <string name="recordKnowledgeUsedNote">Записи, на которые, по её словам, опиралась эта работа, в тех редакциях, которые она использовала. Открытие записи не считается использованием.</string>
     <string name="recordLabelKnowledgeUsed">Использованные знания</string>
     <string name="recordLabelLiveValidation">Проверка вживую</string>
     <string name="recordLabelMore">Ещё</string>
     <string name="recordLandsCare">тщательность: %1$s</string>
     <string name="recordLandsMerged">слито</string>
+    <string name="recordLinkedFollowUp">создана последующая задача: «%2$s» (%1$s)</string>
+    <string name="recordLinkedRelated">связана с задачей «%2$s» (%1$s)</string>
+    <string name="recordLinkedReplaces">заменяет задачу «%2$s» (%1$s)</string>
+    <string name="recordLinkedWaitsFor">ждёт задачу «%2$s» (%1$s)</string>
     <string name="recordMergedPullRequest">Пул-реквест %1$s слит.</string>
     <string name="recordMergingAsksFirst">Сначала спрашивает</string>
     <string name="recordMergingOnItsOwn">Сливает сам</string>
@@ -5600,6 +5701,16 @@
     <string name="recordStartedCrewmateOn">Член экипажа начал работу на модели %1$s.</string>
     <string name="recordStartedOn">%2$s начал работу на модели %1$s.</string>
     <string name="recordStarting">Запускается</string>
+    <string name="recordStatusCardWaitLifted">Её карточка больше не ждёт события: %1$s</string>
+    <string name="recordStatusDirectionSaving">выбранное указание ждёт сохранения и проверки</string>
+    <string name="recordStatusHeld">Задержана до конца ожидания: %1$s</string>
+    <string name="recordStatusHoldLifted">Задержка снята</string>
+    <string name="recordStatusOpenAgainFiled">снова открыта: в неё добавлена часть (%1$s)</string>
+    <string name="recordStatusOpenAgainOpen">снова открыта: часть, которая в неё входит, ещё открыта</string>
+    <string name="recordStatusProgramStarted">программа запущена</string>
+    <string name="recordStatusStartWaitLifted">Её запуск больше не ждёт события: %1$s</string>
+    <string name="recordStatusStartedOnRequest">запущена по запросу</string>
+    <string name="recordStatusStarting">запускается</string>
     <string name="recordSwitchKeep">Оставить %1$s</string>
     <string name="recordSwitchNow">Переключить сейчас</string>
     <string name="recordSwitchRunning">Переключается на %1$s. Продолжит с того места, где остановился последний ход.</string>
@@ -5611,6 +5722,10 @@
     <string name="recordToldCrewmateSomething">Вы что-то сказали члену экипажа.</string>
     <string name="recordTryAgain">Попробовать снова</string>
     <string name="recordUndated">Без даты · %1$s</string>
+    <string name="recordUnlinkedBlockedBy">больше не заблокирована задачей «%1$s»</string>
+    <string name="recordUnlinkedDiscoveredFrom">задача «%1$s» больше не считается последующей</string>
+    <string name="recordUnlinkedRelated">больше не связана с задачей «%1$s»</string>
+    <string name="recordUnlinkedReplacing">больше не заменяет задачу «%1$s»</string>
     <string name="recordUnreadable">Не удалось прочитать этот журнал.</string>
     <string name="recordUseConcept">Понятие</string>
     <string name="recordUseCurrentRevision">использована редакция %1$s, текущая</string>
@@ -5992,6 +6107,9 @@
         <item quantity="many">%1$s · %2$s ждут входа</item>
         <item quantity="other">%1$s · %2$s ждут входа</item>
     </plurals>
+    <string name="settingsAddProjectAccount">Аккаунт</string>
+    <string name="settingsAddProjectAccountAutomatic">Тот, который может его открыть</string>
+    <string name="settingsAddProjectAccountCheckFailed">Infinitary не удалось проверить, какой из ваших аккаунтов на %1$s может открыть этот проект. Попробуйте снова через минуту.</string>
     <string name="settingsAddProjectAdd">Добавить</string>
     <string name="settingsAddProjectAddFolder">Добавить папку</string>
     <string name="settingsAddProjectAdded">Проект %1$s добавлен.</string>
@@ -6000,6 +6118,7 @@
     <string name="settingsAddProjectAddedMark">добавлен</string>
     <string name="settingsAddProjectAdding">Добавление…</string>
     <string name="settingsAddProjectAlreadyAdded">Проект %1$s уже добавлен. Его строка открыта.</string>
+    <string name="settingsAddProjectChooseAccount">Этот проект могут открыть несколько ваших аккаунтов: %1$s. Выберите один в поле «Аккаунт» и добавьте проект ещё раз.</string>
     <string name="settingsAddProjectClose">Закрыть</string>
     <string name="settingsAddProjectFind">Найти репозиторий</string>
     <string name="settingsAddProjectFirstmate">Перенести настройку kunchenguid/firstmate</string>
@@ -6013,6 +6132,7 @@
     <string name="settingsAddProjectName">Название</string>
     <string name="settingsAddProjectNew">Новый проект</string>
     <string name="settingsAddProjectNewProject">Пустой проект в папке %1$s. Компьютер, где сливаются его изменения: %2$s. Это можно поменять в строке проекта.</string>
+    <string name="settingsAddProjectNoAccountOpens">Ни один из ваших аккаунтов на %1$s не может открыть этот проект. Войдите в тот, который может, и попробуйте снова.</string>
     <string name="settingsAddProjectNotAllListed">Проверены не все репозитории на %1$s, поэтому некоторых здесь может не быть. Чтобы добавить такой репозиторий, вставьте ссылку на него ниже.</string>
     <string name="settingsAddProjectOrPasteLink">Или вставьте ссылку с %1$s</string>
     <string name="settingsAddProjectOtherHost">Если проект на другом хостинге, обратитесь к старпому.</string>
@@ -6944,6 +7064,8 @@
     <string name="settingsFontReading">Шрифт для чтения</string>
     <string name="settingsFontReadingDescription">То, что экипаж пишет в карточках.</string>
     <string name="settingsFontSameAsApp">Как шрифт приложения</string>
+    <string name="settingsForgeAccountSignInAgain">Infinitary не удалось прочитать вход на %1$s, который используют ваши проекты, поэтому неизвестно, какой аккаунт они используют. Войдите в этот аккаунт снова и повторите попытку.</string>
+    <string name="settingsForgeAccountUnconfirmed">Infinitary не удалось подтвердить, какой аккаунт на %1$s сейчас используют ваши проекты, поэтому ничего не изменилось. Попробуйте снова через минуту.</string>
     <string name="settingsForgeBrowserGitlabAdd">Добавить новое приложение</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID приложения</string>
     <string name="settingsForgeBrowserGitlabConfidential">Конфиденциально</string>
@@ -6973,6 +7095,7 @@
     <string name="settingsForgeCommitsAs">Автор коммитов</string>
     <string name="settingsForgeConnecting">Подключение…</string>
     <string name="settingsForgeDeviceRole">клонирует и отправляет</string>
+    <string name="settingsForgeGithubCliTooOld">GitHub CLI старше версии %1$s, первой, которая умеет входить в один из нескольких аккаунтов. Обновите GitHub CLI и попробуйте снова.</string>
     <string name="settingsForgeKeyDataCenterScopes">Дайте токену права «Project read» и «Repository write».</string>
     <string name="settingsForgeKeyNotDataCenter">Сервер %1$s ответил не так, как Bitbucket Data Center 8.19 или новее. Проверьте адрес.</string>
     <string name="settingsForgeMakeKey">Создать ключ на %1$s</string>
@@ -7232,6 +7355,8 @@
     <string name="settingsImageGenerationHeading">Создание изображений</string>
     <string name="settingsImageGenerationIntro">Члены экипажа создают с их помощью изображения, когда работе нужно, например, значок, спрайт или иллюстрация.</string>
     <string name="settingsImageGenerationSaveFailed">Не удалось сохранить список создания изображений. Попробуйте ещё раз.</string>
+    <string name="settingsIntegrationsAccountProjects">Проекты, которые используют аккаунт %1$s: %2$s. Перенесите их на другой аккаунт или оставьте их задачи ждать, пока вы снова не войдёте в аккаунт %1$s.</string>
+    <string name="settingsIntegrationsAccountRemoval">Удалить аккаунт %1$s</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="one">%1$s действие</item>
         <item quantity="few">%1$s действия</item>
@@ -7290,7 +7415,10 @@
     </plurals>
     <string name="settingsIntegrationsHomeLineNone">Компьютер старпома.</string>
     <string name="settingsIntegrationsIntro">Что ваш старпом и экипаж используют за пределами ваших проектов и как каждый компьютер попадает туда, где размещены ваши проекты.</string>
+    <string name="settingsIntegrationsKeepAccount">Оставить аккаунт</string>
+    <string name="settingsIntegrationsLeaveProjectsWaiting">Оставить ждать и удалить</string>
     <string name="settingsIntegrationsMcpAdd">Сервер MCP</string>
+    <string name="settingsIntegrationsMoveProjects">Перенести на аккаунт %1$s и удалить</string>
     <string name="settingsIntegrationsPauseDetail">Никто не обращается к ней, пока вы её не возобновите</string>
     <string name="settingsIntegrationsPaused">на паузе</string>
     <string name="settingsIntegrationsPlace">Всегда разрешено здесь</string>
@@ -7976,6 +8104,9 @@
     <string name="settingsProjectsFolderPickerFailed">Не удалось открыть окно выбора папки. Попробуйте снова.</string>
     <string name="settingsProjectsFolderSave">Сохранить</string>
     <string name="settingsProjectsFolderUseDefault">Использовать по умолчанию</string>
+    <string name="settingsProjectsForgeAccount">Аккаунт</string>
+    <string name="settingsProjectsForgeAccountDescription">Аккаунт на хостинге кода этого проекта, который получает изменения, отправляет их, открывает пул-реквесты и чьё имя стоит в коммитах.</string>
+    <string name="settingsProjectsForgeAccountSignedOut">Выход выполнен (задачи ждут его)</string>
     <string name="settingsProjectsGroupNameDescription">Ваш проект сохраняет префикс задач %1$s и свою историю. Каждый репозиторий сохраняет своё имя.</string>
     <string name="settingsProjectsIntegrations">Интеграции</string>
     <string name="settingsProjectsIntegrationsDescription">Подключения, ограниченные «Использовать в», к которым может обращаться работа этого проекта. Изменить «Использовать в» для подключения можно в разделе «Настройки → Интеграции».</string>
@@ -8509,6 +8640,8 @@
     <string name="settingsSubscriptionsClaudeOwnLogin">вход только для Infinitary</string>
     <string name="settingsSubscriptionsClaudeSignIn">вход в Claude: %1$s</string>
     <string name="settingsSubscriptionsClaudeTerminalLogin">вход в Claude, которым пользуется ваш терминал</string>
+    <string name="settingsSubscriptionsComputerMarked">%1$s: %2$s</string>
+    <string name="settingsSubscriptionsComputers">Компьютеры</string>
     <string name="settingsSubscriptionsConnecting">Подключение…</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailable">Дополнительное использование включено</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">Дополнительное использование включено · израсходовано %1$s %% месячного лимита</string>
@@ -9398,8 +9531,109 @@
     <string name="taskBrowserStoppedIdle">остановлен после 30 минут простоя</string>
     <string name="taskBrowserStoppedQuit">остановлен при выходе из Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">остановлен при закрытии задачи</string>
+    <string name="taskChecksAllowedToFail">необязательно</string>
+    <plurals name="taskChecksAllowedToFailCount">
+        <item quantity="one">%1$s необязательно</item>
+        <item quantity="few">%1$s необязательно</item>
+        <item quantity="many">%1$s необязательно</item>
+        <item quantity="other">%1$s необязательно</item>
+    </plurals>
+    <string name="taskChecksCancelled">отменено</string>
+    <plurals name="taskChecksCancelledCount">
+        <item quantity="one">%1$s отменено</item>
+        <item quantity="few">%1$s отменено</item>
+        <item quantity="many">%1$s отменено</item>
+        <item quantity="other">%1$s отменено</item>
+    </plurals>
+    <string name="taskChecksDidNotStart">не запустилось</string>
+    <plurals name="taskChecksDidNotStartCount">
+        <item quantity="one">%1$s не запустилось</item>
+        <item quantity="few">%1$s не запустилось</item>
+        <item quantity="many">%1$s не запустилось</item>
+        <item quantity="other">%1$s не запустилось</item>
+    </plurals>
+    <string name="taskChecksError">с ошибкой</string>
+    <plurals name="taskChecksErrorCount">
+        <item quantity="one">%1$s с ошибкой</item>
+        <item quantity="few">%1$s с ошибкой</item>
+        <item quantity="many">%1$s с ошибкой</item>
+        <item quantity="other">%1$s с ошибкой</item>
+    </plurals>
+    <string name="taskChecksFailed">не пройдено</string>
+    <plurals name="taskChecksFailedCount">
+        <item quantity="one">%1$s не пройдено</item>
+        <item quantity="few">%1$s не пройдено</item>
+        <item quantity="many">%1$s не пройдено</item>
+        <item quantity="other">%1$s не пройдено</item>
+    </plurals>
+    <string name="taskChecksIncomplete">данные неполные</string>
+    <string name="taskChecksNeedsDecision">ждёт решения</string>
+    <plurals name="taskChecksNeedsDecisionCount">
+        <item quantity="one">%1$s ждёт решения</item>
+        <item quantity="few">%1$s ждёт решения</item>
+        <item quantity="many">%1$s ждёт решения</item>
+        <item quantity="other">%1$s ждёт решения</item>
+    </plurals>
+    <string name="taskChecksNeutral">нейтрально</string>
+    <plurals name="taskChecksNeutralCount">
+        <item quantity="one">%1$s нейтрально</item>
+        <item quantity="few">%1$s нейтрально</item>
+        <item quantity="many">%1$s нейтрально</item>
+        <item quantity="other">%1$s нейтрально</item>
+    </plurals>
+    <string name="taskChecksNone">проверок нет</string>
+    <string name="taskChecksNoneReported">сведений нет</string>
+    <string name="taskChecksOutOfDate">устарело</string>
+    <plurals name="taskChecksOutOfDateCount">
+        <item quantity="one">%1$s устарело</item>
+        <item quantity="few">%1$s устарело</item>
+        <item quantity="many">%1$s устарело</item>
+        <item quantity="other">%1$s устарело</item>
+    </plurals>
+    <string name="taskChecksPassed">пройдено</string>
+    <plurals name="taskChecksPassedCount">
+        <item quantity="one">%1$s пройдено</item>
+        <item quantity="few">%1$s пройдено</item>
+        <item quantity="many">%1$s пройдено</item>
+        <item quantity="other">%1$s пройдено</item>
+    </plurals>
     <string name="taskChecksRequiredNotReported">обязательна, не сообщила</string>
+    <plurals name="taskChecksRequiredNotReportedCount">
+        <item quantity="one">%1$s обязательна, не сообщила</item>
+        <item quantity="few">%1$s обязательна, не сообщила</item>
+        <item quantity="many">%1$s обязательна, не сообщила</item>
+        <item quantity="other">%1$s обязательна, не сообщила</item>
+    </plurals>
+    <string name="taskChecksRunning">выполняется</string>
+    <plurals name="taskChecksRunningCount">
+        <item quantity="one">%1$s выполняется</item>
+        <item quantity="few">%1$s выполняется</item>
+        <item quantity="many">%1$s выполняется</item>
+        <item quantity="other">%1$s выполняется</item>
+    </plurals>
+    <string name="taskChecksSkipped">пропущено</string>
+    <plurals name="taskChecksSkippedCount">
+        <item quantity="one">%1$s пропущено</item>
+        <item quantity="few">%1$s пропущено</item>
+        <item quantity="many">%1$s пропущено</item>
+        <item quantity="other">%1$s пропущено</item>
+    </plurals>
+    <string name="taskChecksTimedOut">прервано по времени</string>
+    <plurals name="taskChecksTimedOutCount">
+        <item quantity="one">%1$s прервано по времени</item>
+        <item quantity="few">%1$s прервано по времени</item>
+        <item quantity="many">%1$s прервано по времени</item>
+        <item quantity="other">%1$s прервано по времени</item>
+    </plurals>
+    <string name="taskChecksUnreadable">не удаётся прочитать все проверки: %1$s</string>
     <string name="taskChecksWaitingForBatch">ждёт своего пакета</string>
+    <string name="taskChecksWaitingToStart">ждёт запуска</string>
+    <plurals name="taskChecksWaitingToStartCount">
+        <item quantity="one">%1$s ждёт запуска</item>
+        <item quantity="few">%1$s ждёт запуска</item>
+        <item quantity="many">%1$s ждёт запуска</item>
+        <item quantity="other">%1$s ждёт запуска</item>
+    </plurals>
     <string name="taskFilesListen">Слушать</string>
     <string name="taskFilesNone">Ни в одной карточке этой задачи пока нет файла, изображения, записи или звукового фрагмента.</string>
     <string name="taskFilesOpenPicture">Открыть изображение: %1$s</string>

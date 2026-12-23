@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AttachmentRef } from "@shared/attachments";
 import { formatDateTime } from "@shared/i18n/format";
+import { said } from "@shared/i18n/said";
 import type { InterruptEventData } from "@shared/provenance";
 import { deliveryFor, type RepoDelivery, type RepoView } from "@shared/repos";
 import {
@@ -303,9 +304,12 @@ export class TaskIntake {
         return this.commissionCritique(named.id, {
           started: "first-mate",
           behind: true,
+          ...(input.intent.constraints?.length ? { constraints: input.intent.constraints } : {}),
+          ...(input.intent.deliveryNote ? { deliveryNote: input.intent.deliveryNote } : {}),
           ...(input.shape.override_model_id?.trim()
             ? { named: input.shape.override_model_id.trim() }
             : {}),
+          ...(input.intent.userWords ? { userWords: input.intent.userWords } : {}),
         });
       return this.commissionReview(
         {
@@ -1189,14 +1193,13 @@ export class TaskIntake {
       if (!parts) continue;
       const { done, once } = parts;
       if (done && this.options.inbox.woken(record.id, once)) continue;
-      const text = done ? "everything under it is finished" : "nothing under it went ahead";
       const close = () => {
         closing.closeAndPurge([record.id], () =>
           this.options.tasks.close(record.id, {
             status: done ? "done" : "dropped",
             reason: done ? "finished" : "cancelled",
             actor: "host",
-            text,
+            said: said(done ? "recordClosedAllFinished" : "recordClosedNoneWentAhead"),
             data: { container: true },
           }),
         );
@@ -1399,7 +1402,7 @@ export class TaskIntake {
               status: "dropped",
               reason: "superseded",
               actor,
-              text: "superseded - its program was dropped",
+              said: said("recordClosedProgramDropped"),
             });
           this.dropTask(record.id, { ...input, confirm: true });
         })().catch((caught: unknown) => console.warn("[program] drop did not finish:", caught));

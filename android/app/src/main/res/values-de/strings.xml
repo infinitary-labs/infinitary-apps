@@ -1000,6 +1000,10 @@
     </plurals>
     <string name="cardConsentUsesLine">Nutzt %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Warum, in seinen Worten: „%1$s“</string>
+    <plurals name="cardContributionUncredited">
+        <item quantity="one">%1$s Commit wird niemandem gutgeschrieben: Seine Autor- oder Committer-Adresse gehört keiner Person</item>
+        <item quantity="other">%1$s Commits werden niemandem gutgeschrieben: Ihre Autor- oder Committer-Adresse gehört keiner Person</item>
+    </plurals>
     <string name="cardCreditsKeepWaiting">Weiter warten</string>
     <string name="cardCrewRefusedHeld">Auf diesem Konto startet keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.</string>
     <string name="cardCrewRefusedKeep">Zurückgehalten lassen</string>
@@ -3310,6 +3314,7 @@
     <string name="mergeHeldOther">Nachdem diese Karte erschienen ist, wurde ein anderer Pull Request zur aktuellen Änderung dieser Aufgabe. Zusammenführen ist wieder verfügbar, sobald die Karte ihn zeigt.</string>
     <string name="mergeHeldPushed">Nachdem diese Karte erschienen ist, wurde eine neuere Version gepusht. Zusammenführen ist wieder verfügbar, sobald die Karte die neuere Version zeigt.</string>
     <string name="mergeHeldUnpushed">Der Branch dieser Aufgabe hat neuere Commits, die nicht gepusht wurden. Zusammenführen ist wieder verfügbar, sobald das Crewmitglied sie pusht und diese Karte erneut zeigt.</string>
+    <string name="mergeLocalConflict">Zusammenführen nicht möglich: Konflikt mit neuerer Arbeit in %1$s (%2$s). Das Crewmitglied bringt die Änderung auf den neuesten Stand.</string>
     <string name="mergeReadingAllLow">Eine Anweisung führt eine Änderung nur zusammen, wenn jedes Risiko niedrig bewertet ist.</string>
     <string name="mergeReadingAskAnyHigh">Eine Anweisung überlässt dir eine Änderung mit einem hoch bewerteten Risiko.</string>
     <string name="mergeReadingAskHigh">Eine Anweisung überlässt dir eine Änderung, die bei %1$s hoch bewertet ist.</string>
@@ -4890,6 +4895,7 @@
         <item quantity="one">%1$s Aufgabe in %2$s wird jetzt lokal erledigt, ohne Pull Request.</item>
         <item quantity="other">%1$s Aufgaben in %2$s werden jetzt lokal erledigt, ohne Pull Request.</item>
     </plurals>
+    <string name="projectsForgeAccountUpdate">%1$s muss aktualisiert werden, bevor er an einem Projekt arbeiten kann, das eines von mehreren Konten auf seinem Code-Host verwendet.</string>
     <string name="projectsHost">der Host des Projekts</string>
     <string name="projectsMoveAfterNew">Ein eigenes Projekt (%1$s)</string>
     <string name="projectsMoveAfterRevive">Wieder ein eigenes Projekt (%1$s)</string>
@@ -4990,6 +4996,45 @@
     <string name="projectsTagTitle">Nur in %1$s angezeigt</string>
     <string name="projectsWorkingBranchMissing">%1$s ist kein Branch dort, wo dieses Projekt liegt, daher kann die Arbeit nicht davon ausgehen.</string>
     <string name="projectsWorkingBranchUpdate">%2$s muss aktualisiert werden, bevor neue Arbeit von %1$s starten kann.</string>
+    <string name="recordAbout">%2$s %1$s</string>
+    <string name="recordAboutAnswered">wurde beantwortet.</string>
+    <string name="recordAboutBlocker">%1$s, auf die diese Aufgabe wartet,</string>
+    <string name="recordAboutBuiltOn">%1$s, die auf dieser Aufgabe aufbaut,</string>
+    <string name="recordAboutCarriedOn">wurde geschlossen: %1$s führt ihre Arbeit fort.</string>
+    <string name="recordAboutClosed">wurde geschlossen.</string>
+    <string name="recordAboutCouldNotMerge">konnte nicht zusammengeführt werden.</string>
+    <string name="recordAboutDiscarded">wurde verworfen.</string>
+    <string name="recordAboutDropped">wurde aufgegeben.</string>
+    <string name="recordAboutDroppedFor">wurde aufgegeben: %1$s ersetzt sie.</string>
+    <string name="recordAboutDroppedWhy">wurde aufgegeben: %1$s.</string>
+    <string name="recordAboutFailed">ist fehlgeschlagen.</string>
+    <string name="recordAboutFiled">wurde abgelegt.</string>
+    <string name="recordAboutFiledFrom">Bei der Arbeit an %1$s abgelegt.</string>
+    <string name="recordAboutFinished">wurde abgeschlossen.</string>
+    <string name="recordAboutFollowUp">%1$s, von dieser Aufgabe abgelegt,</string>
+    <string name="recordAboutMerged">wurde zusammengeführt.</string>
+    <string name="recordAboutMergedBranch">hat den Branch %1$s zusammengeführt.</string>
+    <string name="recordAboutMergedPullRequest">hat den Pull Request %1$s zusammengeführt.</string>
+    <string name="recordAboutNoLongerFiledFrom">Stammt nicht mehr aus %1$s.</string>
+    <string name="recordAboutNoLongerRelated">%1$s hängt nicht mehr mit dieser Aufgabe zusammen.</string>
+    <string name="recordAboutNoLongerReplaces">%1$s ersetzt diese Aufgabe nicht mehr.</string>
+    <string name="recordAboutNoLongerWaits">%1$s wartet nicht mehr auf diese Aufgabe.</string>
+    <string name="recordAboutOpenedPull">hat einen Pull Request geöffnet.</string>
+    <string name="recordAboutOpenedPullRequest">hat den Pull Request %1$s geöffnet.</string>
+    <string name="recordAboutOrigin">%1$s, aus der diese Aufgabe stammt,</string>
+    <string name="recordAboutParent">%1$s, von der diese Aufgabe ein Teil ist,</string>
+    <string name="recordAboutPart">%1$s, ein Teil dieser Aufgabe,</string>
+    <string name="recordAboutPushedBranch">hat den Branch %1$s gepusht.</string>
+    <string name="recordAboutRelated">%1$s hängt mit dieser Aufgabe zusammen.</string>
+    <string name="recordAboutRelatedTask">%1$s, die mit dieser Aufgabe zusammenhängt,</string>
+    <string name="recordAboutReleased">wurde veröffentlicht.</string>
+    <string name="recordAboutReplaced">%1$s, die von dieser Aufgabe ersetzt wurde,</string>
+    <string name="recordAboutReplacement">%1$s, durch die diese Aufgabe ersetzt wurde,</string>
+    <string name="recordAboutReplaces">%1$s ersetzt diese Aufgabe.</string>
+    <string name="recordAboutStarted">ist gestartet.</string>
+    <string name="recordAboutVia">%1$s, durch die %2$s ersetzt wurde,</string>
+    <string name="recordAboutWaiter">%1$s, die auf diese Aufgabe wartet,</string>
+    <string name="recordAboutWaits">%1$s wartet auf diese Aufgabe.</string>
     <plurals name="recordAgeDays">
         <item quantity="one">vor %1$s Tag</item>
         <item quantity="other">vor %1$s Tagen</item>
@@ -5007,6 +5052,7 @@
     <string name="recordAgeShortHours">%1$s Std.</string>
     <string name="recordAgeShortMinutes">%1$s Min.</string>
     <string name="recordAgeShortNow">jetzt</string>
+    <string name="recordCancelRequested">Abbruch angefordert</string>
     <string name="recordCardClosed">Geschlossen</string>
     <string name="recordCardDecision">Entscheidung</string>
     <string name="recordCardNote">Notiz</string>
@@ -5015,7 +5061,54 @@
     <string name="recordCareCareful">Sorgfältig</string>
     <string name="recordCareDefault">Standard</string>
     <string name="recordCareQuick">Schnell</string>
+    <string name="recordChecksFailed">Die Überprüfungen sind fehlgeschlagen.</string>
+    <string name="recordChecksFailedOnBranch">Die Überprüfungen bei Branch %1$s sind fehlgeschlagen.</string>
+    <string name="recordChecksFailedOnBranchRound">Die Überprüfungen bei Branch %1$s sind fehlgeschlagen; Runde %2$s erfasst.</string>
+    <string name="recordChecksFailedOnPullRequest">Die Überprüfungen bei Pull Request %1$s sind fehlgeschlagen.</string>
+    <string name="recordChecksFailedOnPullRequestRound">Die Überprüfungen bei Pull Request %1$s sind fehlgeschlagen; Runde %2$s erfasst.</string>
+    <string name="recordChecksFailedRound">Die Überprüfungen sind fehlgeschlagen; Runde %1$s erfasst.</string>
+    <string name="recordChecksMergedOutside">Der Pull Request wurde außerhalb der App zusammengeführt.</string>
+    <string name="recordChecksMergedOutsideNamed">Der Pull Request %1$s wurde außerhalb der App zusammengeführt.</string>
+    <string name="recordChecksPassed">Die Überprüfungen waren erfolgreich.</string>
+    <string name="recordChecksPassedOnBranch">Die Überprüfungen bei Branch %1$s waren erfolgreich.</string>
+    <string name="recordChecksPassedOnPullRequest">Die Überprüfungen bei Pull Request %1$s waren erfolgreich.</string>
+    <string name="recordChecksRead">Überprüfungen: %1$s.</string>
+    <string name="recordChecksReadOnBranch">Überprüfungen bei Branch %1$s: %2$s.</string>
+    <string name="recordChecksReadOnPullRequest">Überprüfungen bei Pull Request %1$s: %2$s.</string>
+    <string name="recordChecksRunning">Die Überprüfungen laufen.</string>
+    <string name="recordChecksRunningOnBranch">Die Überprüfungen bei Branch %1$s laufen.</string>
+    <string name="recordChecksRunningOnPullRequest">Die Überprüfungen bei Pull Request %1$s laufen.</string>
+    <string name="recordClosedAllFinished">alles darunter ist abgeschlossen</string>
+    <string name="recordClosedAnswered">beantwortet</string>
     <string name="recordClosedBeforeStart">Du hast diese Aufgabe geschlossen, bevor sie gestartet ist.</string>
+    <string name="recordClosedBuilderClosed">ersetzt – ihr Ersteller wurde geschlossen</string>
+    <string name="recordClosedCancelled">abgebrochen</string>
+    <string name="recordClosedCardGone">ihre Karte gibt es nicht mehr</string>
+    <string name="recordClosedChose">„%1$s“ gewählt</string>
+    <string name="recordClosedDiscarded">verworfen</string>
+    <string name="recordClosedDroppedWhy">aufgegeben – %1$s</string>
+    <string name="recordClosedFailed">fehlgeschlagen: %1$s</string>
+    <string name="recordClosedFailedUnknown">fehlgeschlagen: unbekannter Fehler</string>
+    <string name="recordClosedFinished">abgeschlossen</string>
+    <string name="recordClosedFinishedWith">abgeschlossen: %1$s</string>
+    <string name="recordClosedLanded">in den Hauptbranch zusammengeführt</string>
+    <string name="recordClosedLandedFastForward">in den Hauptbranch zusammengeführt (Fast-Forward)</string>
+    <string name="recordClosedLandedMerge">in den Hauptbranch zusammengeführt (Merge-Commit)</string>
+    <string name="recordClosedLandedPr">in den Hauptbranch zusammengeführt (Pull Request)</string>
+    <string name="recordClosedMerged">zusammengeführt</string>
+    <string name="recordClosedNoLongerWanted">aufgegeben – Nicht mehr gewünscht</string>
+    <string name="recordClosedNoneWentAhead">nichts darunter wurde weitergeführt</string>
+    <string name="recordClosedParentClosed">ersetzt – „%1$s“ wurde geschlossen</string>
+    <string name="recordClosedParentDropped">ersetzt – „%2$s“ (%1$s) wurde aufgegeben</string>
+    <string name="recordClosedProgramDropped">ersetzt – ihr Programm wurde aufgegeben</string>
+    <string name="recordClosedProgramEnded">ersetzt – ihr Programm endete, ohne auf sie zu warten</string>
+    <string name="recordClosedProgramRead">beantwortet – ihr Programm hat ihr Ergebnis gelesen</string>
+    <string name="recordClosedReleased">über einen externen Prozess veröffentlicht</string>
+    <string name="recordClosedScriptFinished">ihr Skript ist fertig</string>
+    <string name="recordClosedScriptStopped">ihr Skript hat gestoppt: %1$s</string>
+    <string name="recordClosedSettled">erledigt</string>
+    <string name="recordClosedSuperseded">ersetzt</string>
+    <string name="recordClosedWithdrawn">als überholt zurückgezogen</string>
     <string name="recordComparedComputers">Beim Start verglichene Computer</string>
     <string name="recordContinue">Fortsetzen</string>
     <string name="recordCreated">Aufgabe „%1$s“ angelegt</string>
@@ -5082,12 +5175,18 @@
     <string name="recordHelperAskFirstMate">Bitte deinen ersten Offizier, sie für diese Aufgabe zu ändern.</string>
     <string name="recordHelperClosed">Diese Aufgabe ist geschlossen. Ihre Regeln bleiben zur Nachverfolgung erhalten.</string>
     <string name="recordHelperLocalCare">Lokales Zusammenführen nutzt die Sorgfalt „Standard“; für Pull Requests bleibt „Sorgfältig“ angefordert.</string>
+    <string name="recordHitProblem">auf ein Problem gestoßen: %1$s</string>
+    <string name="recordInterruptRequested">Unterbrechung angefordert</string>
     <string name="recordKnowledgeUsedNote">Worauf sich diese Arbeit nach eigener Angabe gestützt hat, in der Revision, die sie genutzt hat. Öffnen zählt nicht als Nutzung.</string>
     <string name="recordLabelKnowledgeUsed">Genutztes Wissen</string>
     <string name="recordLabelLiveValidation">Live-Prüfung</string>
     <string name="recordLabelMore">Mehr</string>
     <string name="recordLandsCare">Sorgfalt: %1$s</string>
     <string name="recordLandsMerged">zusammengeführt</string>
+    <string name="recordLinkedFollowUp">Folgeaufgabe abgelegt: „%2$s“ (%1$s)</string>
+    <string name="recordLinkedRelated">hängt mit „%2$s“ (%1$s) zusammen</string>
+    <string name="recordLinkedReplaces">ersetzt „%2$s“ (%1$s)</string>
+    <string name="recordLinkedWaitsFor">wartet auf „%2$s“ (%1$s)</string>
     <string name="recordMergedPullRequest">Pull Request %1$s zusammengeführt.</string>
     <string name="recordMergingAsksFirst">Fragt vorher</string>
     <string name="recordMergingOnItsOwn">Führt selbst zusammen</string>
@@ -5212,6 +5311,16 @@
     <string name="recordStartedCrewmateOn">Ein Crewmitglied hat mit %1$s gestartet.</string>
     <string name="recordStartedOn">%2$s hat mit %1$s gestartet.</string>
     <string name="recordStarting">Startet</string>
+    <string name="recordStatusCardWaitLifted">Ihre Karte wartet nicht mehr auf %1$s</string>
+    <string name="recordStatusDirectionSaving">die gewählte Vorgabe wartet darauf, gespeichert und geprüft zu werden</string>
+    <string name="recordStatusHeld">Zurückgehalten, bis ihre Wartezeit endet: %1$s</string>
+    <string name="recordStatusHoldLifted">Nicht mehr zurückgehalten</string>
+    <string name="recordStatusOpenAgainFiled">wieder offen: ein Teil wurde darunter abgelegt (%1$s)</string>
+    <string name="recordStatusOpenAgainOpen">wieder offen: ein Teil darunter ist noch offen</string>
+    <string name="recordStatusProgramStarted">Programm gestartet</string>
+    <string name="recordStatusStartWaitLifted">Ihr Start wartet nicht mehr auf %1$s</string>
+    <string name="recordStatusStartedOnRequest">auf Anfrage gestartet</string>
+    <string name="recordStatusStarting">startet</string>
     <string name="recordSwitchKeep">%1$s behalten</string>
     <string name="recordSwitchNow">Jetzt wechseln</string>
     <string name="recordSwitchRunning">Wechselt jetzt zu %1$s. Es macht dort weiter, wo der letzte Durchgang aufgehört hat.</string>
@@ -5223,6 +5332,10 @@
     <string name="recordToldCrewmateSomething">Du hast dem Crewmitglied etwas gesagt.</string>
     <string name="recordTryAgain">Erneut versuchen</string>
     <string name="recordUndated">Ohne Datum · %1$s</string>
+    <string name="recordUnlinkedBlockedBy">nicht mehr von „%1$s“ blockiert</string>
+    <string name="recordUnlinkedDiscoveredFrom">„%1$s“ ist keine Folgeaufgabe mehr</string>
+    <string name="recordUnlinkedRelated">hängt nicht mehr mit „%1$s“ zusammen</string>
+    <string name="recordUnlinkedReplacing">ersetzt „%1$s“ nicht mehr</string>
     <string name="recordUnreadable">Dieses Protokoll konnte nicht gelesen werden.</string>
     <string name="recordUseConcept">Begriff</string>
     <string name="recordUseCurrentRevision">Revision %1$s genutzt, die aktuelle</string>
@@ -5574,6 +5687,9 @@
         <item quantity="one">%1$s · %2$s braucht eine Anmeldung</item>
         <item quantity="other">%1$s · %2$s brauchen eine Anmeldung</item>
     </plurals>
+    <string name="settingsAddProjectAccount">Konto</string>
+    <string name="settingsAddProjectAccountAutomatic">Das Konto, das es öffnen kann</string>
+    <string name="settingsAddProjectAccountCheckFailed">Infinitary konnte nicht prüfen, welches deiner Konten auf %1$s dieses Projekt öffnen kann. Versuch es gleich noch einmal.</string>
     <string name="settingsAddProjectAdd">Hinzufügen</string>
     <string name="settingsAddProjectAddFolder">Ordner hinzufügen</string>
     <string name="settingsAddProjectAdded">%1$s hinzugefügt.</string>
@@ -5582,6 +5698,7 @@
     <string name="settingsAddProjectAddedMark">hinzugefügt</string>
     <string name="settingsAddProjectAdding">Wird hinzugefügt ...</string>
     <string name="settingsAddProjectAlreadyAdded">%1$s ist schon hinzugefügt. Seine Zeile ist offen.</string>
+    <string name="settingsAddProjectChooseAccount">Mehr als eines deiner Konten kann dieses Projekt öffnen: %1$s. Wähl eines unter Konto und füg es dann noch einmal hinzu.</string>
     <string name="settingsAddProjectClose">Schließen</string>
     <string name="settingsAddProjectFind">Projekt suchen</string>
     <string name="settingsAddProjectFirstmate">Ein kunchenguid/firstmate-Setup übernehmen</string>
@@ -5595,6 +5712,7 @@
     <string name="settingsAddProjectName">Name</string>
     <string name="settingsAddProjectNew">Neues Projekt</string>
     <string name="settingsAddProjectNewProject">Ein leeres Projekt in %1$s. Seine Änderungen werden auf %2$s zusammengeführt; das kannst du in seiner Zeile ändern.</string>
+    <string name="settingsAddProjectNoAccountOpens">Keines deiner Konten auf %1$s kann dieses Projekt öffnen. Melde dich mit einem an, das es kann, und versuch es dann erneut.</string>
     <string name="settingsAddProjectNotAllListed">Nicht alle deine Projekte auf %1$s wurden geprüft, daher können hier welche fehlen. Um eines hinzuzufügen, füg unten seinen Link ein.</string>
     <string name="settingsAddProjectOrPasteLink">Oder füg einen Link von %1$s ein</string>
     <string name="settingsAddProjectOtherHost">Für einen anderen Host frag deinen ersten Offizier.</string>
@@ -6500,6 +6618,8 @@
     <string name="settingsFontReading">Leseschrift</string>
     <string name="settingsFontReadingDescription">Was die Crew auf Karten schreibt.</string>
     <string name="settingsFontSameAsApp">Wie die App-Schrift</string>
+    <string name="settingsForgeAccountSignInAgain">Infinitary konnte die Anmeldung bei %1$s, die deine Projekte nutzen, nicht lesen und weiß daher nicht, welches Konto sie nutzen. Melde dich bei diesem Konto erneut an und versuch es dann noch einmal.</string>
+    <string name="settingsForgeAccountUnconfirmed">Infinitary konnte nicht bestätigen, welches Konto auf %1$s deine Projekte jetzt nutzen, deshalb hat sich nichts geändert. Versuch es gleich noch einmal.</string>
     <string name="settingsForgeBrowserGitlabAdd">Neue Anwendung hinzufügen</string>
     <string name="settingsForgeBrowserGitlabApplicationId">Anwendungs-ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">Vertraulich</string>
@@ -6529,6 +6649,7 @@
     <string name="settingsForgeCommitsAs">Commits als</string>
     <string name="settingsForgeConnecting">Wird verbunden ...</string>
     <string name="settingsForgeDeviceRole">klont und pusht</string>
+    <string name="settingsForgeGithubCliTooOld">GitHub CLI ist älter als %1$s, die erste Version, die sich mit einem von mehreren Konten anmelden kann. Aktualisiere GitHub CLI und versuch es dann noch einmal.</string>
     <string name="settingsForgeKeyDataCenterScopes">Gib dem Token die Berechtigungen Project read und Repository write.</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s hat nicht wie Bitbucket Data Center 8.19 oder neuer geantwortet. Prüf die Adresse.</string>
     <string name="settingsForgeMakeKey">Einen Schlüssel auf %1$s erstellen</string>
@@ -6766,6 +6887,8 @@
     <string name="settingsImageGenerationHeading">Bilderzeugung</string>
     <string name="settingsImageGenerationIntro">Crewmitglieder erstellen hiermit Bilder, wenn ihre Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration.</string>
     <string name="settingsImageGenerationSaveFailed">Die Liste für die Bilderzeugung konnte nicht gespeichert werden. Versuch es noch einmal.</string>
+    <string name="settingsIntegrationsAccountProjects">Projekte, die %1$s verwenden: %2$s. Verschieb sie zu einem anderen Konto oder lass ihre Aufgaben warten, bis %1$s wieder angemeldet ist.</string>
+    <string name="settingsIntegrationsAccountRemoval">%1$s entfernen</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="one">%1$s Aktion</item>
         <item quantity="other">%1$s Aktionen</item>
@@ -6816,7 +6939,10 @@
     </plurals>
     <string name="settingsIntegrationsHomeLineNone">Der Computer des ersten Offiziers.</string>
     <string name="settingsIntegrationsIntro">Was dein erster Offizier und deine Crew außerhalb deiner Projekte erreichen, und wie jeder Computer erreicht, wo deine Projekte liegen.</string>
+    <string name="settingsIntegrationsKeepAccount">Konto behalten</string>
+    <string name="settingsIntegrationsLeaveProjectsWaiting">Warten lassen und entfernen</string>
     <string name="settingsIntegrationsMcpAdd">MCP-Server</string>
+    <string name="settingsIntegrationsMoveProjects">Zu %1$s verschieben und entfernen</string>
     <string name="settingsIntegrationsPauseDetail">Niemand erreicht es, bis du es fortsetzt</string>
     <string name="settingsIntegrationsPaused">pausiert</string>
     <string name="settingsIntegrationsPlace">Hier immer erlaubt</string>
@@ -7478,6 +7604,9 @@
     <string name="settingsProjectsFolderPickerFailed">Die Ordnerauswahl konnte nicht geöffnet werden. Bitte versuch es erneut.</string>
     <string name="settingsProjectsFolderSave">Speichern</string>
     <string name="settingsProjectsFolderUseDefault">Standard verwenden</string>
+    <string name="settingsProjectsForgeAccount">Konto</string>
+    <string name="settingsProjectsForgeAccountDescription">Das Konto auf dem Code-Host dieses Projekts, das abruft, pusht, Pull Requests öffnet und seinen Namen in die Commits schreibt.</string>
+    <string name="settingsProjectsForgeAccountSignedOut">Abgemeldet (Aufgaben warten darauf)</string>
     <string name="settingsProjectsGroupNameDescription">Dein Projekt behält sein Kürzel %1$s und seinen Verlauf. Jedes Repository behält seinen eigenen Namen.</string>
     <string name="settingsProjectsIntegrations">Integrationen</string>
     <string name="settingsProjectsIntegrationsDescription">Die durch „Verwenden für“ begrenzten Verbindungen, die die Arbeit dieses Projekts erreichen darf. „Verwenden für“ einer Verbindung änderst du unter Einstellungen → Integrationen.</string>
@@ -7991,6 +8120,8 @@
     <string name="settingsSubscriptionsClaudeOwnLogin">nur für Infinitary angemeldet</string>
     <string name="settingsSubscriptionsClaudeSignIn">Claude-Anmeldung auf %1$s</string>
     <string name="settingsSubscriptionsClaudeTerminalLogin">die Claude-Anmeldung deines Terminals</string>
+    <string name="settingsSubscriptionsComputerMarked">%1$s: %2$s</string>
+    <string name="settingsSubscriptionsComputers">Computer</string>
     <string name="settingsSubscriptionsConnecting">Verbinden …</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailable">Zusätzliche Nutzung an</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">Zusätzliche Nutzung an · %1$s %% deines Monatslimits verbraucht</string>
@@ -8848,8 +8979,81 @@
     <string name="taskBrowserStoppedIdle">nach 30 Minuten ohne Nutzung gestoppt</string>
     <string name="taskBrowserStoppedQuit">beim Beenden von Infinitary gestoppt</string>
     <string name="taskBrowserStoppedTaskClosed">beim Schließen der Aufgabe gestoppt</string>
+    <string name="taskChecksAllowedToFail">Fehlschlag erlaubt</string>
+    <plurals name="taskChecksAllowedToFailCount">
+        <item quantity="one">%1$s Fehlschlag erlaubt</item>
+        <item quantity="other">%1$s Fehlschlag erlaubt</item>
+    </plurals>
+    <string name="taskChecksCancelled">abgebrochen</string>
+    <plurals name="taskChecksCancelledCount">
+        <item quantity="one">%1$s abgebrochen</item>
+        <item quantity="other">%1$s abgebrochen</item>
+    </plurals>
+    <string name="taskChecksDidNotStart">nicht gestartet</string>
+    <plurals name="taskChecksDidNotStartCount">
+        <item quantity="one">%1$s nicht gestartet</item>
+        <item quantity="other">%1$s nicht gestartet</item>
+    </plurals>
+    <string name="taskChecksError">Fehler</string>
+    <plurals name="taskChecksErrorCount">
+        <item quantity="one">%1$s Fehler</item>
+        <item quantity="other">%1$s Fehler</item>
+    </plurals>
+    <string name="taskChecksFailed">fehlgeschlagen</string>
+    <plurals name="taskChecksFailedCount">
+        <item quantity="one">%1$s fehlgeschlagen</item>
+        <item quantity="other">%1$s fehlgeschlagen</item>
+    </plurals>
+    <string name="taskChecksIncomplete">unvollständig gelesen</string>
+    <string name="taskChecksNeedsDecision">braucht eine Entscheidung</string>
+    <plurals name="taskChecksNeedsDecisionCount">
+        <item quantity="one">%1$s braucht eine Entscheidung</item>
+        <item quantity="other">%1$s brauchen eine Entscheidung</item>
+    </plurals>
+    <string name="taskChecksNeutral">neutral</string>
+    <plurals name="taskChecksNeutralCount">
+        <item quantity="one">%1$s neutral</item>
+        <item quantity="other">%1$s neutral</item>
+    </plurals>
+    <string name="taskChecksNone">keine Überprüfungen</string>
+    <string name="taskChecksNoneReported">keine gemeldet</string>
+    <string name="taskChecksOutOfDate">veraltet</string>
+    <plurals name="taskChecksOutOfDateCount">
+        <item quantity="one">%1$s veraltet</item>
+        <item quantity="other">%1$s veraltet</item>
+    </plurals>
+    <string name="taskChecksPassed">erfolgreich</string>
+    <plurals name="taskChecksPassedCount">
+        <item quantity="one">%1$s erfolgreich</item>
+        <item quantity="other">%1$s erfolgreich</item>
+    </plurals>
     <string name="taskChecksRequiredNotReported">erforderlich, nicht gemeldet</string>
+    <plurals name="taskChecksRequiredNotReportedCount">
+        <item quantity="one">%1$s erforderlich, nicht gemeldet</item>
+        <item quantity="other">%1$s erforderlich, nicht gemeldet</item>
+    </plurals>
+    <string name="taskChecksRunning">laufend</string>
+    <plurals name="taskChecksRunningCount">
+        <item quantity="one">%1$s laufend</item>
+        <item quantity="other">%1$s laufend</item>
+    </plurals>
+    <string name="taskChecksSkipped">übersprungen</string>
+    <plurals name="taskChecksSkippedCount">
+        <item quantity="one">%1$s übersprungen</item>
+        <item quantity="other">%1$s übersprungen</item>
+    </plurals>
+    <string name="taskChecksTimedOut">Zeit überschritten</string>
+    <plurals name="taskChecksTimedOutCount">
+        <item quantity="one">%1$s Zeit überschritten</item>
+        <item quantity="other">%1$s Zeit überschritten</item>
+    </plurals>
+    <string name="taskChecksUnreadable">nicht alle Überprüfungen lesbar: %1$s</string>
     <string name="taskChecksWaitingForBatch">wartet auf sein Bündel</string>
+    <string name="taskChecksWaitingToStart">wartet auf Start</string>
+    <plurals name="taskChecksWaitingToStartCount">
+        <item quantity="one">%1$s wartet auf Start</item>
+        <item quantity="other">%1$s warten auf Start</item>
+    </plurals>
     <string name="taskFilesListen">Anhören</string>
     <string name="taskFilesNone">Noch keine Karte dieser Aufgabe enthält eine Datei, ein Bild, eine Aufnahme oder einen Tonclip.</string>
     <string name="taskFilesOpenPicture">Bild öffnen: %1$s</string>

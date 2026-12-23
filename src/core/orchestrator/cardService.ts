@@ -30,6 +30,7 @@ import {
   onStage,
   type PastCard,
 } from "@shared/cards";
+import { said } from "@shared/i18n/said";
 import { unknownCloseCardRefusal } from "@shared/refusalList";
 import { SPENT_START_CARD_PREFIX } from "@shared/spentStartAnswer";
 import { shortTaskTitle } from "@shared/taskTitle";
@@ -1456,7 +1457,7 @@ export class CardService {
       status: "dropped",
       reason: "superseded",
       actor: "host",
-      text: "its card is gone",
+      said: said("recordClosedCardGone"),
       feed: false,
     });
   }

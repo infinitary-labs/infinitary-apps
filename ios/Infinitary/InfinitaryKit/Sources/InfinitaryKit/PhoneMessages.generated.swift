@@ -858,6 +858,7 @@ public enum PhoneMessages {
     public static func `cardConsentUsesEvents`(`count`: Int, `integration`: String, `names`: String) -> String { PhoneWords.format("cardConsentUsesEvents", [`count`, `integration`, `names`]) }
     public static func `cardConsentUsesLine`(`integration`: String, `names`: String) -> String { PhoneWords.format("cardConsentUsesLine", [`integration`, `names`]) }
     public static func `cardConsentUsesWhy`(`why`: String) -> String { PhoneWords.format("cardConsentUsesWhy", [`why`]) }
+    public static func `cardContributionUncredited`(`count`: Int) -> String { PhoneWords.format("cardContributionUncredited", [`count`]) }
     public static func `cardCreditsKeepWaiting`() -> String { PhoneWords.format("cardCreditsKeepWaiting", []) }
     public static func `cardCrewRefusedHeld`() -> String { PhoneWords.format("cardCrewRefusedHeld", []) }
     public static func `cardCrewRefusedKeep`() -> String { PhoneWords.format("cardCrewRefusedKeep", []) }
@@ -2967,6 +2968,7 @@ public enum PhoneMessages {
     public static func `mergeHeldOther`() -> String { PhoneWords.format("mergeHeldOther", []) }
     public static func `mergeHeldPushed`() -> String { PhoneWords.format("mergeHeldPushed", []) }
     public static func `mergeHeldUnpushed`() -> String { PhoneWords.format("mergeHeldUnpushed", []) }
+    public static func `mergeLocalConflict`(`branch`: String, `files`: String) -> String { PhoneWords.format("mergeLocalConflict", [`branch`, `files`]) }
     public static func `mergeReadingAllLow`() -> String { PhoneWords.format("mergeReadingAllLow", []) }
     public static func `mergeReadingAskAnyHigh`() -> String { PhoneWords.format("mergeReadingAskAnyHigh", []) }
     public static func `mergeReadingAskHigh`(`dimension`: String) -> String { PhoneWords.format("mergeReadingAskHigh", [`dimension`]) }
@@ -4403,6 +4405,7 @@ public enum PhoneMessages {
     public static func `projectsAddressDiffers`() -> String { PhoneWords.format("projectsAddressDiffers", []) }
     public static func `projectsAddressKept`() -> String { PhoneWords.format("projectsAddressKept", []) }
     public static func `projectsContributionBuildLocally`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsContributionBuildLocally", [`count`, `project`]) }
+    public static func `projectsForgeAccountUpdate`(`name`: String) -> String { PhoneWords.format("projectsForgeAccountUpdate", [`name`]) }
     public static func `projectsHost`() -> String { PhoneWords.format("projectsHost", []) }
     public static func `projectsMoveAfterNew`(`key`: String) -> String { PhoneWords.format("projectsMoveAfterNew", [`key`]) }
     public static func `projectsMoveAfterRevive`(`key`: String) -> String { PhoneWords.format("projectsMoveAfterRevive", [`key`]) }
@@ -4461,6 +4464,45 @@ public enum PhoneMessages {
     public static func `projectsTagTitle`(`projects`: String) -> String { PhoneWords.format("projectsTagTitle", [`projects`]) }
     public static func `projectsWorkingBranchMissing`(`branch`: String) -> String { PhoneWords.format("projectsWorkingBranchMissing", [`branch`]) }
     public static func `projectsWorkingBranchUpdate`(`branch`: String, `name`: String) -> String { PhoneWords.format("projectsWorkingBranchUpdate", [`branch`, `name`]) }
+    public static func `recordAbout`(`happened`: String, `subject`: String) -> String { PhoneWords.format("recordAbout", [`happened`, `subject`]) }
+    public static func `recordAboutAnswered`() -> String { PhoneWords.format("recordAboutAnswered", []) }
+    public static func `recordAboutBlocker`(`key`: String) -> String { PhoneWords.format("recordAboutBlocker", [`key`]) }
+    public static func `recordAboutBuiltOn`(`key`: String) -> String { PhoneWords.format("recordAboutBuiltOn", [`key`]) }
+    public static func `recordAboutCarriedOn`(`key`: String) -> String { PhoneWords.format("recordAboutCarriedOn", [`key`]) }
+    public static func `recordAboutClosed`() -> String { PhoneWords.format("recordAboutClosed", []) }
+    public static func `recordAboutCouldNotMerge`() -> String { PhoneWords.format("recordAboutCouldNotMerge", []) }
+    public static func `recordAboutDiscarded`() -> String { PhoneWords.format("recordAboutDiscarded", []) }
+    public static func `recordAboutDropped`() -> String { PhoneWords.format("recordAboutDropped", []) }
+    public static func `recordAboutDroppedFor`(`key`: String) -> String { PhoneWords.format("recordAboutDroppedFor", [`key`]) }
+    public static func `recordAboutDroppedWhy`(`why`: String) -> String { PhoneWords.format("recordAboutDroppedWhy", [`why`]) }
+    public static func `recordAboutFailed`() -> String { PhoneWords.format("recordAboutFailed", []) }
+    public static func `recordAboutFiled`() -> String { PhoneWords.format("recordAboutFiled", []) }
+    public static func `recordAboutFiledFrom`(`key`: String) -> String { PhoneWords.format("recordAboutFiledFrom", [`key`]) }
+    public static func `recordAboutFinished`() -> String { PhoneWords.format("recordAboutFinished", []) }
+    public static func `recordAboutFollowUp`(`key`: String) -> String { PhoneWords.format("recordAboutFollowUp", [`key`]) }
+    public static func `recordAboutMerged`() -> String { PhoneWords.format("recordAboutMerged", []) }
+    public static func `recordAboutMergedBranch`(`change`: String) -> String { PhoneWords.format("recordAboutMergedBranch", [`change`]) }
+    public static func `recordAboutMergedPullRequest`(`change`: String) -> String { PhoneWords.format("recordAboutMergedPullRequest", [`change`]) }
+    public static func `recordAboutNoLongerFiledFrom`(`key`: String) -> String { PhoneWords.format("recordAboutNoLongerFiledFrom", [`key`]) }
+    public static func `recordAboutNoLongerRelated`(`key`: String) -> String { PhoneWords.format("recordAboutNoLongerRelated", [`key`]) }
+    public static func `recordAboutNoLongerReplaces`(`key`: String) -> String { PhoneWords.format("recordAboutNoLongerReplaces", [`key`]) }
+    public static func `recordAboutNoLongerWaits`(`key`: String) -> String { PhoneWords.format("recordAboutNoLongerWaits", [`key`]) }
+    public static func `recordAboutOpenedPull`() -> String { PhoneWords.format("recordAboutOpenedPull", []) }
+    public static func `recordAboutOpenedPullRequest`(`change`: String) -> String { PhoneWords.format("recordAboutOpenedPullRequest", [`change`]) }
+    public static func `recordAboutOrigin`(`key`: String) -> String { PhoneWords.format("recordAboutOrigin", [`key`]) }
+    public static func `recordAboutParent`(`key`: String) -> String { PhoneWords.format("recordAboutParent", [`key`]) }
+    public static func `recordAboutPart`(`key`: String) -> String { PhoneWords.format("recordAboutPart", [`key`]) }
+    public static func `recordAboutPushedBranch`(`change`: String) -> String { PhoneWords.format("recordAboutPushedBranch", [`change`]) }
+    public static func `recordAboutRelated`(`key`: String) -> String { PhoneWords.format("recordAboutRelated", [`key`]) }
+    public static func `recordAboutRelatedTask`(`key`: String) -> String { PhoneWords.format("recordAboutRelatedTask", [`key`]) }
+    public static func `recordAboutReleased`() -> String { PhoneWords.format("recordAboutReleased", []) }
+    public static func `recordAboutReplaced`(`key`: String) -> String { PhoneWords.format("recordAboutReplaced", [`key`]) }
+    public static func `recordAboutReplacement`(`key`: String) -> String { PhoneWords.format("recordAboutReplacement", [`key`]) }
+    public static func `recordAboutReplaces`(`key`: String) -> String { PhoneWords.format("recordAboutReplaces", [`key`]) }
+    public static func `recordAboutStarted`() -> String { PhoneWords.format("recordAboutStarted", []) }
+    public static func `recordAboutVia`(`key`: String, `via`: String) -> String { PhoneWords.format("recordAboutVia", [`key`, `via`]) }
+    public static func `recordAboutWaiter`(`key`: String) -> String { PhoneWords.format("recordAboutWaiter", [`key`]) }
+    public static func `recordAboutWaits`(`key`: String) -> String { PhoneWords.format("recordAboutWaits", [`key`]) }
     public static func `recordAgeDays`(`count`: Int) -> String { PhoneWords.format("recordAgeDays", [`count`]) }
     public static func `recordAgeHours`(`count`: Int) -> String { PhoneWords.format("recordAgeHours", [`count`]) }
     public static func `recordAgeJustNow`() -> String { PhoneWords.format("recordAgeJustNow", []) }
@@ -4469,6 +4511,7 @@ public enum PhoneMessages {
     public static func `recordAgeShortHours`(`hours`: String) -> String { PhoneWords.format("recordAgeShortHours", [`hours`]) }
     public static func `recordAgeShortMinutes`(`minutes`: String) -> String { PhoneWords.format("recordAgeShortMinutes", [`minutes`]) }
     public static func `recordAgeShortNow`() -> String { PhoneWords.format("recordAgeShortNow", []) }
+    public static func `recordCancelRequested`() -> String { PhoneWords.format("recordCancelRequested", []) }
     public static func `recordCardClosed`() -> String { PhoneWords.format("recordCardClosed", []) }
     public static func `recordCardDecision`() -> String { PhoneWords.format("recordCardDecision", []) }
     public static func `recordCardNote`() -> String { PhoneWords.format("recordCardNote", []) }
@@ -4477,7 +4520,54 @@ public enum PhoneMessages {
     public static func `recordCareCareful`() -> String { PhoneWords.format("recordCareCareful", []) }
     public static func `recordCareDefault`() -> String { PhoneWords.format("recordCareDefault", []) }
     public static func `recordCareQuick`() -> String { PhoneWords.format("recordCareQuick", []) }
+    public static func `recordChecksFailed`() -> String { PhoneWords.format("recordChecksFailed", []) }
+    public static func `recordChecksFailedOnBranch`(`change`: String) -> String { PhoneWords.format("recordChecksFailedOnBranch", [`change`]) }
+    public static func `recordChecksFailedOnBranchRound`(`change`: String, `round`: String) -> String { PhoneWords.format("recordChecksFailedOnBranchRound", [`change`, `round`]) }
+    public static func `recordChecksFailedOnPullRequest`(`change`: String) -> String { PhoneWords.format("recordChecksFailedOnPullRequest", [`change`]) }
+    public static func `recordChecksFailedOnPullRequestRound`(`change`: String, `round`: String) -> String { PhoneWords.format("recordChecksFailedOnPullRequestRound", [`change`, `round`]) }
+    public static func `recordChecksFailedRound`(`round`: String) -> String { PhoneWords.format("recordChecksFailedRound", [`round`]) }
+    public static func `recordChecksMergedOutside`() -> String { PhoneWords.format("recordChecksMergedOutside", []) }
+    public static func `recordChecksMergedOutsideNamed`(`change`: String) -> String { PhoneWords.format("recordChecksMergedOutsideNamed", [`change`]) }
+    public static func `recordChecksPassed`() -> String { PhoneWords.format("recordChecksPassed", []) }
+    public static func `recordChecksPassedOnBranch`(`change`: String) -> String { PhoneWords.format("recordChecksPassedOnBranch", [`change`]) }
+    public static func `recordChecksPassedOnPullRequest`(`change`: String) -> String { PhoneWords.format("recordChecksPassedOnPullRequest", [`change`]) }
+    public static func `recordChecksRead`(`tally`: String) -> String { PhoneWords.format("recordChecksRead", [`tally`]) }
+    public static func `recordChecksReadOnBranch`(`change`: String, `tally`: String) -> String { PhoneWords.format("recordChecksReadOnBranch", [`change`, `tally`]) }
+    public static func `recordChecksReadOnPullRequest`(`change`: String, `tally`: String) -> String { PhoneWords.format("recordChecksReadOnPullRequest", [`change`, `tally`]) }
+    public static func `recordChecksRunning`() -> String { PhoneWords.format("recordChecksRunning", []) }
+    public static func `recordChecksRunningOnBranch`(`change`: String) -> String { PhoneWords.format("recordChecksRunningOnBranch", [`change`]) }
+    public static func `recordChecksRunningOnPullRequest`(`change`: String) -> String { PhoneWords.format("recordChecksRunningOnPullRequest", [`change`]) }
+    public static func `recordClosedAllFinished`() -> String { PhoneWords.format("recordClosedAllFinished", []) }
+    public static func `recordClosedAnswered`() -> String { PhoneWords.format("recordClosedAnswered", []) }
     public static func `recordClosedBeforeStart`() -> String { PhoneWords.format("recordClosedBeforeStart", []) }
+    public static func `recordClosedBuilderClosed`() -> String { PhoneWords.format("recordClosedBuilderClosed", []) }
+    public static func `recordClosedCancelled`() -> String { PhoneWords.format("recordClosedCancelled", []) }
+    public static func `recordClosedCardGone`() -> String { PhoneWords.format("recordClosedCardGone", []) }
+    public static func `recordClosedChose`(`label`: String) -> String { PhoneWords.format("recordClosedChose", [`label`]) }
+    public static func `recordClosedDiscarded`() -> String { PhoneWords.format("recordClosedDiscarded", []) }
+    public static func `recordClosedDroppedWhy`(`why`: String) -> String { PhoneWords.format("recordClosedDroppedWhy", [`why`]) }
+    public static func `recordClosedFailed`(`error`: String) -> String { PhoneWords.format("recordClosedFailed", [`error`]) }
+    public static func `recordClosedFailedUnknown`() -> String { PhoneWords.format("recordClosedFailedUnknown", []) }
+    public static func `recordClosedFinished`() -> String { PhoneWords.format("recordClosedFinished", []) }
+    public static func `recordClosedFinishedWith`(`words`: String) -> String { PhoneWords.format("recordClosedFinishedWith", [`words`]) }
+    public static func `recordClosedLanded`() -> String { PhoneWords.format("recordClosedLanded", []) }
+    public static func `recordClosedLandedFastForward`() -> String { PhoneWords.format("recordClosedLandedFastForward", []) }
+    public static func `recordClosedLandedMerge`() -> String { PhoneWords.format("recordClosedLandedMerge", []) }
+    public static func `recordClosedLandedPr`() -> String { PhoneWords.format("recordClosedLandedPr", []) }
+    public static func `recordClosedMerged`() -> String { PhoneWords.format("recordClosedMerged", []) }
+    public static func `recordClosedNoLongerWanted`() -> String { PhoneWords.format("recordClosedNoLongerWanted", []) }
+    public static func `recordClosedNoneWentAhead`() -> String { PhoneWords.format("recordClosedNoneWentAhead", []) }
+    public static func `recordClosedParentClosed`(`title`: String) -> String { PhoneWords.format("recordClosedParentClosed", [`title`]) }
+    public static func `recordClosedParentDropped`(`key`: String, `title`: String) -> String { PhoneWords.format("recordClosedParentDropped", [`key`, `title`]) }
+    public static func `recordClosedProgramDropped`() -> String { PhoneWords.format("recordClosedProgramDropped", []) }
+    public static func `recordClosedProgramEnded`() -> String { PhoneWords.format("recordClosedProgramEnded", []) }
+    public static func `recordClosedProgramRead`() -> String { PhoneWords.format("recordClosedProgramRead", []) }
+    public static func `recordClosedReleased`() -> String { PhoneWords.format("recordClosedReleased", []) }
+    public static func `recordClosedScriptFinished`() -> String { PhoneWords.format("recordClosedScriptFinished", []) }
+    public static func `recordClosedScriptStopped`(`error`: String) -> String { PhoneWords.format("recordClosedScriptStopped", [`error`]) }
+    public static func `recordClosedSettled`() -> String { PhoneWords.format("recordClosedSettled", []) }
+    public static func `recordClosedSuperseded`() -> String { PhoneWords.format("recordClosedSuperseded", []) }
+    public static func `recordClosedWithdrawn`() -> String { PhoneWords.format("recordClosedWithdrawn", []) }
     public static func `recordComparedComputers`() -> String { PhoneWords.format("recordComparedComputers", []) }
     public static func `recordContinue`() -> String { PhoneWords.format("recordContinue", []) }
     public static func `recordCreated`(`title`: String) -> String { PhoneWords.format("recordCreated", [`title`]) }
@@ -4535,12 +4625,18 @@ public enum PhoneMessages {
     public static func `recordHelperAskFirstMate`() -> String { PhoneWords.format("recordHelperAskFirstMate", []) }
     public static func `recordHelperClosed`() -> String { PhoneWords.format("recordHelperClosed", []) }
     public static func `recordHelperLocalCare`() -> String { PhoneWords.format("recordHelperLocalCare", []) }
+    public static func `recordHitProblem`(`error`: String) -> String { PhoneWords.format("recordHitProblem", [`error`]) }
+    public static func `recordInterruptRequested`() -> String { PhoneWords.format("recordInterruptRequested", []) }
     public static func `recordKnowledgeUsedNote`() -> String { PhoneWords.format("recordKnowledgeUsedNote", []) }
     public static func `recordLabelKnowledgeUsed`() -> String { PhoneWords.format("recordLabelKnowledgeUsed", []) }
     public static func `recordLabelLiveValidation`() -> String { PhoneWords.format("recordLabelLiveValidation", []) }
     public static func `recordLabelMore`() -> String { PhoneWords.format("recordLabelMore", []) }
     public static func `recordLandsCare`(`care`: String) -> String { PhoneWords.format("recordLandsCare", [`care`]) }
     public static func `recordLandsMerged`() -> String { PhoneWords.format("recordLandsMerged", []) }
+    public static func `recordLinkedFollowUp`(`key`: String, `title`: String) -> String { PhoneWords.format("recordLinkedFollowUp", [`key`, `title`]) }
+    public static func `recordLinkedRelated`(`key`: String, `title`: String) -> String { PhoneWords.format("recordLinkedRelated", [`key`, `title`]) }
+    public static func `recordLinkedReplaces`(`key`: String, `title`: String) -> String { PhoneWords.format("recordLinkedReplaces", [`key`, `title`]) }
+    public static func `recordLinkedWaitsFor`(`key`: String, `title`: String) -> String { PhoneWords.format("recordLinkedWaitsFor", [`key`, `title`]) }
     public static func `recordMergedPullRequest`(`change`: String) -> String { PhoneWords.format("recordMergedPullRequest", [`change`]) }
     public static func `recordMergingAsksFirst`() -> String { PhoneWords.format("recordMergingAsksFirst", []) }
     public static func `recordMergingOnItsOwn`() -> String { PhoneWords.format("recordMergingOnItsOwn", []) }
@@ -4632,6 +4728,16 @@ public enum PhoneMessages {
     public static func `recordStartedCrewmateOn`(`model`: String) -> String { PhoneWords.format("recordStartedCrewmateOn", [`model`]) }
     public static func `recordStartedOn`(`model`: String, `who`: String) -> String { PhoneWords.format("recordStartedOn", [`model`, `who`]) }
     public static func `recordStarting`() -> String { PhoneWords.format("recordStarting", []) }
+    public static func `recordStatusCardWaitLifted`(`event`: String) -> String { PhoneWords.format("recordStatusCardWaitLifted", [`event`]) }
+    public static func `recordStatusDirectionSaving`() -> String { PhoneWords.format("recordStatusDirectionSaving", []) }
+    public static func `recordStatusHeld`(`reason`: String) -> String { PhoneWords.format("recordStatusHeld", [`reason`]) }
+    public static func `recordStatusHoldLifted`() -> String { PhoneWords.format("recordStatusHoldLifted", []) }
+    public static func `recordStatusOpenAgainFiled`(`part`: String) -> String { PhoneWords.format("recordStatusOpenAgainFiled", [`part`]) }
+    public static func `recordStatusOpenAgainOpen`() -> String { PhoneWords.format("recordStatusOpenAgainOpen", []) }
+    public static func `recordStatusProgramStarted`() -> String { PhoneWords.format("recordStatusProgramStarted", []) }
+    public static func `recordStatusStartWaitLifted`(`event`: String) -> String { PhoneWords.format("recordStatusStartWaitLifted", [`event`]) }
+    public static func `recordStatusStartedOnRequest`() -> String { PhoneWords.format("recordStatusStartedOnRequest", []) }
+    public static func `recordStatusStarting`() -> String { PhoneWords.format("recordStatusStarting", []) }
     public static func `recordSwitchKeep`(`running`: String) -> String { PhoneWords.format("recordSwitchKeep", [`running`]) }
     public static func `recordSwitchNow`() -> String { PhoneWords.format("recordSwitchNow", []) }
     public static func `recordSwitchRunning`(`to`: String) -> String { PhoneWords.format("recordSwitchRunning", [`to`]) }
@@ -4643,6 +4749,10 @@ public enum PhoneMessages {
     public static func `recordToldCrewmateSomething`() -> String { PhoneWords.format("recordToldCrewmateSomething", []) }
     public static func `recordTryAgain`() -> String { PhoneWords.format("recordTryAgain", []) }
     public static func `recordUndated`(`summary`: String) -> String { PhoneWords.format("recordUndated", [`summary`]) }
+    public static func `recordUnlinkedBlockedBy`(`title`: String) -> String { PhoneWords.format("recordUnlinkedBlockedBy", [`title`]) }
+    public static func `recordUnlinkedDiscoveredFrom`(`title`: String) -> String { PhoneWords.format("recordUnlinkedDiscoveredFrom", [`title`]) }
+    public static func `recordUnlinkedRelated`(`title`: String) -> String { PhoneWords.format("recordUnlinkedRelated", [`title`]) }
+    public static func `recordUnlinkedReplacing`(`title`: String) -> String { PhoneWords.format("recordUnlinkedReplacing", [`title`]) }
     public static func `recordUnreadable`() -> String { PhoneWords.format("recordUnreadable", []) }
     public static func `recordUseConcept`() -> String { PhoneWords.format("recordUseConcept", []) }
     public static func `recordUseCurrentRevision`(`revision`: String) -> String { PhoneWords.format("recordUseCurrentRevision", [`revision`]) }
@@ -4949,6 +5059,9 @@ public enum PhoneMessages {
     public static func `sentPicturesViewerTitle`() -> String { PhoneWords.format("sentPicturesViewerTitle", []) }
     public static func `settingsAccountsCount`(`count`: Int) -> String { PhoneWords.format("settingsAccountsCount", [`count`]) }
     public static func `settingsAccountsWaiting`(`accounts`: String, `count`: Int) -> String { PhoneWords.format("settingsAccountsWaiting", [`accounts`, `count`]) }
+    public static func `settingsAddProjectAccount`() -> String { PhoneWords.format("settingsAddProjectAccount", []) }
+    public static func `settingsAddProjectAccountAutomatic`() -> String { PhoneWords.format("settingsAddProjectAccountAutomatic", []) }
+    public static func `settingsAddProjectAccountCheckFailed`(`host`: String) -> String { PhoneWords.format("settingsAddProjectAccountCheckFailed", [`host`]) }
     public static func `settingsAddProjectAdd`() -> String { PhoneWords.format("settingsAddProjectAdd", []) }
     public static func `settingsAddProjectAddFolder`() -> String { PhoneWords.format("settingsAddProjectAddFolder", []) }
     public static func `settingsAddProjectAdded`(`name`: String) -> String { PhoneWords.format("settingsAddProjectAdded", [`name`]) }
@@ -4957,6 +5070,7 @@ public enum PhoneMessages {
     public static func `settingsAddProjectAddedMark`() -> String { PhoneWords.format("settingsAddProjectAddedMark", []) }
     public static func `settingsAddProjectAdding`() -> String { PhoneWords.format("settingsAddProjectAdding", []) }
     public static func `settingsAddProjectAlreadyAdded`(`name`: String) -> String { PhoneWords.format("settingsAddProjectAlreadyAdded", [`name`]) }
+    public static func `settingsAddProjectChooseAccount`(`accounts`: String) -> String { PhoneWords.format("settingsAddProjectChooseAccount", [`accounts`]) }
     public static func `settingsAddProjectClose`() -> String { PhoneWords.format("settingsAddProjectClose", []) }
     public static func `settingsAddProjectFind`() -> String { PhoneWords.format("settingsAddProjectFind", []) }
     public static func `settingsAddProjectFirstmate`() -> String { PhoneWords.format("settingsAddProjectFirstmate", []) }
@@ -4970,6 +5084,7 @@ public enum PhoneMessages {
     public static func `settingsAddProjectName`() -> String { PhoneWords.format("settingsAddProjectName", []) }
     public static func `settingsAddProjectNew`() -> String { PhoneWords.format("settingsAddProjectNew", []) }
     public static func `settingsAddProjectNewProject`(`folder`: String, `place`: String) -> String { PhoneWords.format("settingsAddProjectNewProject", [`folder`, `place`]) }
+    public static func `settingsAddProjectNoAccountOpens`(`host`: String) -> String { PhoneWords.format("settingsAddProjectNoAccountOpens", [`host`]) }
     public static func `settingsAddProjectNotAllListed`(`host`: String) -> String { PhoneWords.format("settingsAddProjectNotAllListed", [`host`]) }
     public static func `settingsAddProjectOrPasteLink`(`host`: String) -> String { PhoneWords.format("settingsAddProjectOrPasteLink", [`host`]) }
     public static func `settingsAddProjectOtherHost`() -> String { PhoneWords.format("settingsAddProjectOtherHost", []) }
@@ -5836,6 +5951,8 @@ public enum PhoneMessages {
     public static func `settingsFontReading`() -> String { PhoneWords.format("settingsFontReading", []) }
     public static func `settingsFontReadingDescription`() -> String { PhoneWords.format("settingsFontReadingDescription", []) }
     public static func `settingsFontSameAsApp`() -> String { PhoneWords.format("settingsFontSameAsApp", []) }
+    public static func `settingsForgeAccountSignInAgain`(`host`: String) -> String { PhoneWords.format("settingsForgeAccountSignInAgain", [`host`]) }
+    public static func `settingsForgeAccountUnconfirmed`(`host`: String) -> String { PhoneWords.format("settingsForgeAccountUnconfirmed", [`host`]) }
     public static func `settingsForgeBrowserGitlabAdd`() -> String { PhoneWords.format("settingsForgeBrowserGitlabAdd", []) }
     public static func `settingsForgeBrowserGitlabApplicationId`() -> String { PhoneWords.format("settingsForgeBrowserGitlabApplicationId", []) }
     public static func `settingsForgeBrowserGitlabConfidential`() -> String { PhoneWords.format("settingsForgeBrowserGitlabConfidential", []) }
@@ -5865,6 +5982,7 @@ public enum PhoneMessages {
     public static func `settingsForgeCommitsAs`() -> String { PhoneWords.format("settingsForgeCommitsAs", []) }
     public static func `settingsForgeConnecting`() -> String { PhoneWords.format("settingsForgeConnecting", []) }
     public static func `settingsForgeDeviceRole`() -> String { PhoneWords.format("settingsForgeDeviceRole", []) }
+    public static func `settingsForgeGithubCliTooOld`(`version`: String) -> String { PhoneWords.format("settingsForgeGithubCliTooOld", [`version`]) }
     public static func `settingsForgeKeyDataCenterScopes`() -> String { PhoneWords.format("settingsForgeKeyDataCenterScopes", []) }
     public static func `settingsForgeKeyNotDataCenter`(`host`: String) -> String { PhoneWords.format("settingsForgeKeyNotDataCenter", [`host`]) }
     public static func `settingsForgeMakeKey`(`host`: String) -> String { PhoneWords.format("settingsForgeMakeKey", [`host`]) }
@@ -6069,6 +6187,8 @@ public enum PhoneMessages {
     public static func `settingsImageGenerationHeading`() -> String { PhoneWords.format("settingsImageGenerationHeading", []) }
     public static func `settingsImageGenerationIntro`() -> String { PhoneWords.format("settingsImageGenerationIntro", []) }
     public static func `settingsImageGenerationSaveFailed`() -> String { PhoneWords.format("settingsImageGenerationSaveFailed", []) }
+    public static func `settingsIntegrationsAccountProjects`(`account`: String, `projects`: String) -> String { PhoneWords.format("settingsIntegrationsAccountProjects", [`account`, `projects`]) }
+    public static func `settingsIntegrationsAccountRemoval`(`account`: String) -> String { PhoneWords.format("settingsIntegrationsAccountRemoval", [`account`]) }
     public static func `settingsIntegrationsActionCount`(`count`: Int) -> String { PhoneWords.format("settingsIntegrationsActionCount", [`count`]) }
     public static func `settingsIntegrationsActionsLabel`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsActionsLabel", [`name`]) }
     public static func `settingsIntegrationsAs`(`account`: String) -> String { PhoneWords.format("settingsIntegrationsAs", [`account`]) }
@@ -6107,7 +6227,10 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsHomeLine`(`count`: Int, `hosts`: String) -> String { PhoneWords.format("settingsIntegrationsHomeLine", [`count`, `hosts`]) }
     public static func `settingsIntegrationsHomeLineNone`() -> String { PhoneWords.format("settingsIntegrationsHomeLineNone", []) }
     public static func `settingsIntegrationsIntro`() -> String { PhoneWords.format("settingsIntegrationsIntro", []) }
+    public static func `settingsIntegrationsKeepAccount`() -> String { PhoneWords.format("settingsIntegrationsKeepAccount", []) }
+    public static func `settingsIntegrationsLeaveProjectsWaiting`() -> String { PhoneWords.format("settingsIntegrationsLeaveProjectsWaiting", []) }
     public static func `settingsIntegrationsMcpAdd`() -> String { PhoneWords.format("settingsIntegrationsMcpAdd", []) }
+    public static func `settingsIntegrationsMoveProjects`(`account`: String) -> String { PhoneWords.format("settingsIntegrationsMoveProjects", [`account`]) }
     public static func `settingsIntegrationsPauseDetail`() -> String { PhoneWords.format("settingsIntegrationsPauseDetail", []) }
     public static func `settingsIntegrationsPaused`() -> String { PhoneWords.format("settingsIntegrationsPaused", []) }
     public static func `settingsIntegrationsPlace`() -> String { PhoneWords.format("settingsIntegrationsPlace", []) }
@@ -6733,6 +6856,9 @@ public enum PhoneMessages {
     public static func `settingsProjectsFolderPickerFailed`() -> String { PhoneWords.format("settingsProjectsFolderPickerFailed", []) }
     public static func `settingsProjectsFolderSave`() -> String { PhoneWords.format("settingsProjectsFolderSave", []) }
     public static func `settingsProjectsFolderUseDefault`() -> String { PhoneWords.format("settingsProjectsFolderUseDefault", []) }
+    public static func `settingsProjectsForgeAccount`() -> String { PhoneWords.format("settingsProjectsForgeAccount", []) }
+    public static func `settingsProjectsForgeAccountDescription`() -> String { PhoneWords.format("settingsProjectsForgeAccountDescription", []) }
+    public static func `settingsProjectsForgeAccountSignedOut`() -> String { PhoneWords.format("settingsProjectsForgeAccountSignedOut", []) }
     public static func `settingsProjectsGroupNameDescription`(`key`: String) -> String { PhoneWords.format("settingsProjectsGroupNameDescription", [`key`]) }
     public static func `settingsProjectsIntegrations`() -> String { PhoneWords.format("settingsProjectsIntegrations", []) }
     public static func `settingsProjectsIntegrationsDescription`() -> String { PhoneWords.format("settingsProjectsIntegrationsDescription", []) }
@@ -7216,6 +7342,8 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsClaudeOwnLogin`() -> String { PhoneWords.format("settingsSubscriptionsClaudeOwnLogin", []) }
     public static func `settingsSubscriptionsClaudeSignIn`(`here`: String) -> String { PhoneWords.format("settingsSubscriptionsClaudeSignIn", [`here`]) }
     public static func `settingsSubscriptionsClaudeTerminalLogin`() -> String { PhoneWords.format("settingsSubscriptionsClaudeTerminalLogin", []) }
+    public static func `settingsSubscriptionsComputerMarked`(`computer`: String, `why`: String) -> String { PhoneWords.format("settingsSubscriptionsComputerMarked", [`computer`, `why`]) }
+    public static func `settingsSubscriptionsComputers`() -> String { PhoneWords.format("settingsSubscriptionsComputers", []) }
     public static func `settingsSubscriptionsConnecting`() -> String { PhoneWords.format("settingsSubscriptionsConnecting", []) }
     public static func `settingsSubscriptionsCreditsClaudeAvailable`() -> String { PhoneWords.format("settingsSubscriptionsCreditsClaudeAvailable", []) }
     public static func `settingsSubscriptionsCreditsClaudeAvailableUsed`(`percent`: String) -> String { PhoneWords.format("settingsSubscriptionsCreditsClaudeAvailableUsed", [`percent`]) }
@@ -8025,8 +8153,39 @@ public enum PhoneMessages {
     public static func `taskBrowserStoppedIdle`() -> String { PhoneWords.format("taskBrowserStoppedIdle", []) }
     public static func `taskBrowserStoppedQuit`() -> String { PhoneWords.format("taskBrowserStoppedQuit", []) }
     public static func `taskBrowserStoppedTaskClosed`() -> String { PhoneWords.format("taskBrowserStoppedTaskClosed", []) }
+    public static func `taskChecksAllowedToFail`() -> String { PhoneWords.format("taskChecksAllowedToFail", []) }
+    public static func `taskChecksAllowedToFailCount`(`count`: Int) -> String { PhoneWords.format("taskChecksAllowedToFailCount", [`count`]) }
+    public static func `taskChecksCancelled`() -> String { PhoneWords.format("taskChecksCancelled", []) }
+    public static func `taskChecksCancelledCount`(`count`: Int) -> String { PhoneWords.format("taskChecksCancelledCount", [`count`]) }
+    public static func `taskChecksDidNotStart`() -> String { PhoneWords.format("taskChecksDidNotStart", []) }
+    public static func `taskChecksDidNotStartCount`(`count`: Int) -> String { PhoneWords.format("taskChecksDidNotStartCount", [`count`]) }
+    public static func `taskChecksError`() -> String { PhoneWords.format("taskChecksError", []) }
+    public static func `taskChecksErrorCount`(`count`: Int) -> String { PhoneWords.format("taskChecksErrorCount", [`count`]) }
+    public static func `taskChecksFailed`() -> String { PhoneWords.format("taskChecksFailed", []) }
+    public static func `taskChecksFailedCount`(`count`: Int) -> String { PhoneWords.format("taskChecksFailedCount", [`count`]) }
+    public static func `taskChecksIncomplete`() -> String { PhoneWords.format("taskChecksIncomplete", []) }
+    public static func `taskChecksNeedsDecision`() -> String { PhoneWords.format("taskChecksNeedsDecision", []) }
+    public static func `taskChecksNeedsDecisionCount`(`count`: Int) -> String { PhoneWords.format("taskChecksNeedsDecisionCount", [`count`]) }
+    public static func `taskChecksNeutral`() -> String { PhoneWords.format("taskChecksNeutral", []) }
+    public static func `taskChecksNeutralCount`(`count`: Int) -> String { PhoneWords.format("taskChecksNeutralCount", [`count`]) }
+    public static func `taskChecksNone`() -> String { PhoneWords.format("taskChecksNone", []) }
+    public static func `taskChecksNoneReported`() -> String { PhoneWords.format("taskChecksNoneReported", []) }
+    public static func `taskChecksOutOfDate`() -> String { PhoneWords.format("taskChecksOutOfDate", []) }
+    public static func `taskChecksOutOfDateCount`(`count`: Int) -> String { PhoneWords.format("taskChecksOutOfDateCount", [`count`]) }
+    public static func `taskChecksPassed`() -> String { PhoneWords.format("taskChecksPassed", []) }
+    public static func `taskChecksPassedCount`(`count`: Int) -> String { PhoneWords.format("taskChecksPassedCount", [`count`]) }
     public static func `taskChecksRequiredNotReported`() -> String { PhoneWords.format("taskChecksRequiredNotReported", []) }
+    public static func `taskChecksRequiredNotReportedCount`(`count`: Int) -> String { PhoneWords.format("taskChecksRequiredNotReportedCount", [`count`]) }
+    public static func `taskChecksRunning`() -> String { PhoneWords.format("taskChecksRunning", []) }
+    public static func `taskChecksRunningCount`(`count`: Int) -> String { PhoneWords.format("taskChecksRunningCount", [`count`]) }
+    public static func `taskChecksSkipped`() -> String { PhoneWords.format("taskChecksSkipped", []) }
+    public static func `taskChecksSkippedCount`(`count`: Int) -> String { PhoneWords.format("taskChecksSkippedCount", [`count`]) }
+    public static func `taskChecksTimedOut`() -> String { PhoneWords.format("taskChecksTimedOut", []) }
+    public static func `taskChecksTimedOutCount`(`count`: Int) -> String { PhoneWords.format("taskChecksTimedOutCount", [`count`]) }
+    public static func `taskChecksUnreadable`(`problem`: String) -> String { PhoneWords.format("taskChecksUnreadable", [`problem`]) }
     public static func `taskChecksWaitingForBatch`() -> String { PhoneWords.format("taskChecksWaitingForBatch", []) }
+    public static func `taskChecksWaitingToStart`() -> String { PhoneWords.format("taskChecksWaitingToStart", []) }
+    public static func `taskChecksWaitingToStartCount`(`count`: Int) -> String { PhoneWords.format("taskChecksWaitingToStartCount", [`count`]) }
     public static func `taskFilesListen`() -> String { PhoneWords.format("taskFilesListen", []) }
     public static func `taskFilesNone`() -> String { PhoneWords.format("taskFilesNone", []) }
     public static func `taskFilesOpenPicture`(`alt`: String) -> String { PhoneWords.format("taskFilesOpenPicture", [`alt`]) }
@@ -9404,6 +9563,7 @@ extension PhoneWords {
         "cardConsentUsesEvents": ["count", "integration", "names"],
         "cardConsentUsesLine": ["integration", "names"],
         "cardConsentUsesWhy": ["why"],
+        "cardContributionUncredited": ["count"],
         "cardCreditsKeepWaiting": [],
         "cardCrewRefusedHeld": [],
         "cardCrewRefusedKeep": [],
@@ -11513,6 +11673,7 @@ extension PhoneWords {
         "mergeHeldOther": [],
         "mergeHeldPushed": [],
         "mergeHeldUnpushed": [],
+        "mergeLocalConflict": ["branch", "files"],
         "mergeReadingAllLow": [],
         "mergeReadingAskAnyHigh": [],
         "mergeReadingAskHigh": ["dimension"],
@@ -12949,6 +13110,7 @@ extension PhoneWords {
         "projectsAddressDiffers": [],
         "projectsAddressKept": [],
         "projectsContributionBuildLocally": ["count", "project"],
+        "projectsForgeAccountUpdate": ["name"],
         "projectsHost": [],
         "projectsMoveAfterNew": ["key"],
         "projectsMoveAfterRevive": ["key"],
@@ -13007,6 +13169,45 @@ extension PhoneWords {
         "projectsTagTitle": ["projects"],
         "projectsWorkingBranchMissing": ["branch"],
         "projectsWorkingBranchUpdate": ["branch", "name"],
+        "recordAbout": ["happened", "subject"],
+        "recordAboutAnswered": [],
+        "recordAboutBlocker": ["key"],
+        "recordAboutBuiltOn": ["key"],
+        "recordAboutCarriedOn": ["key"],
+        "recordAboutClosed": [],
+        "recordAboutCouldNotMerge": [],
+        "recordAboutDiscarded": [],
+        "recordAboutDropped": [],
+        "recordAboutDroppedFor": ["key"],
+        "recordAboutDroppedWhy": ["why"],
+        "recordAboutFailed": [],
+        "recordAboutFiled": [],
+        "recordAboutFiledFrom": ["key"],
+        "recordAboutFinished": [],
+        "recordAboutFollowUp": ["key"],
+        "recordAboutMerged": [],
+        "recordAboutMergedBranch": ["change"],
+        "recordAboutMergedPullRequest": ["change"],
+        "recordAboutNoLongerFiledFrom": ["key"],
+        "recordAboutNoLongerRelated": ["key"],
+        "recordAboutNoLongerReplaces": ["key"],
+        "recordAboutNoLongerWaits": ["key"],
+        "recordAboutOpenedPull": [],
+        "recordAboutOpenedPullRequest": ["change"],
+        "recordAboutOrigin": ["key"],
+        "recordAboutParent": ["key"],
+        "recordAboutPart": ["key"],
+        "recordAboutPushedBranch": ["change"],
+        "recordAboutRelated": ["key"],
+        "recordAboutRelatedTask": ["key"],
+        "recordAboutReleased": [],
+        "recordAboutReplaced": ["key"],
+        "recordAboutReplacement": ["key"],
+        "recordAboutReplaces": ["key"],
+        "recordAboutStarted": [],
+        "recordAboutVia": ["key", "via"],
+        "recordAboutWaiter": ["key"],
+        "recordAboutWaits": ["key"],
         "recordAgeDays": ["count"],
         "recordAgeHours": ["count"],
         "recordAgeJustNow": [],
@@ -13015,6 +13216,7 @@ extension PhoneWords {
         "recordAgeShortHours": ["hours"],
         "recordAgeShortMinutes": ["minutes"],
         "recordAgeShortNow": [],
+        "recordCancelRequested": [],
         "recordCardClosed": [],
         "recordCardDecision": [],
         "recordCardNote": [],
@@ -13023,7 +13225,54 @@ extension PhoneWords {
         "recordCareCareful": [],
         "recordCareDefault": [],
         "recordCareQuick": [],
+        "recordChecksFailed": [],
+        "recordChecksFailedOnBranch": ["change"],
+        "recordChecksFailedOnBranchRound": ["change", "round"],
+        "recordChecksFailedOnPullRequest": ["change"],
+        "recordChecksFailedOnPullRequestRound": ["change", "round"],
+        "recordChecksFailedRound": ["round"],
+        "recordChecksMergedOutside": [],
+        "recordChecksMergedOutsideNamed": ["change"],
+        "recordChecksPassed": [],
+        "recordChecksPassedOnBranch": ["change"],
+        "recordChecksPassedOnPullRequest": ["change"],
+        "recordChecksRead": ["tally"],
+        "recordChecksReadOnBranch": ["change", "tally"],
+        "recordChecksReadOnPullRequest": ["change", "tally"],
+        "recordChecksRunning": [],
+        "recordChecksRunningOnBranch": ["change"],
+        "recordChecksRunningOnPullRequest": ["change"],
+        "recordClosedAllFinished": [],
+        "recordClosedAnswered": [],
         "recordClosedBeforeStart": [],
+        "recordClosedBuilderClosed": [],
+        "recordClosedCancelled": [],
+        "recordClosedCardGone": [],
+        "recordClosedChose": ["label"],
+        "recordClosedDiscarded": [],
+        "recordClosedDroppedWhy": ["why"],
+        "recordClosedFailed": ["error"],
+        "recordClosedFailedUnknown": [],
+        "recordClosedFinished": [],
+        "recordClosedFinishedWith": ["words"],
+        "recordClosedLanded": [],
+        "recordClosedLandedFastForward": [],
+        "recordClosedLandedMerge": [],
+        "recordClosedLandedPr": [],
+        "recordClosedMerged": [],
+        "recordClosedNoLongerWanted": [],
+        "recordClosedNoneWentAhead": [],
+        "recordClosedParentClosed": ["title"],
+        "recordClosedParentDropped": ["key", "title"],
+        "recordClosedProgramDropped": [],
+        "recordClosedProgramEnded": [],
+        "recordClosedProgramRead": [],
+        "recordClosedReleased": [],
+        "recordClosedScriptFinished": [],
+        "recordClosedScriptStopped": ["error"],
+        "recordClosedSettled": [],
+        "recordClosedSuperseded": [],
+        "recordClosedWithdrawn": [],
         "recordComparedComputers": [],
         "recordContinue": [],
         "recordCreated": ["title"],
@@ -13081,12 +13330,18 @@ extension PhoneWords {
         "recordHelperAskFirstMate": [],
         "recordHelperClosed": [],
         "recordHelperLocalCare": [],
+        "recordHitProblem": ["error"],
+        "recordInterruptRequested": [],
         "recordKnowledgeUsedNote": [],
         "recordLabelKnowledgeUsed": [],
         "recordLabelLiveValidation": [],
         "recordLabelMore": [],
         "recordLandsCare": ["care"],
         "recordLandsMerged": [],
+        "recordLinkedFollowUp": ["key", "title"],
+        "recordLinkedRelated": ["key", "title"],
+        "recordLinkedReplaces": ["key", "title"],
+        "recordLinkedWaitsFor": ["key", "title"],
         "recordMergedPullRequest": ["change"],
         "recordMergingAsksFirst": [],
         "recordMergingOnItsOwn": [],
@@ -13178,6 +13433,16 @@ extension PhoneWords {
         "recordStartedCrewmateOn": ["model"],
         "recordStartedOn": ["model", "who"],
         "recordStarting": [],
+        "recordStatusCardWaitLifted": ["event"],
+        "recordStatusDirectionSaving": [],
+        "recordStatusHeld": ["reason"],
+        "recordStatusHoldLifted": [],
+        "recordStatusOpenAgainFiled": ["part"],
+        "recordStatusOpenAgainOpen": [],
+        "recordStatusProgramStarted": [],
+        "recordStatusStartWaitLifted": ["event"],
+        "recordStatusStartedOnRequest": [],
+        "recordStatusStarting": [],
         "recordSwitchKeep": ["running"],
         "recordSwitchNow": [],
         "recordSwitchRunning": ["to"],
@@ -13189,6 +13454,10 @@ extension PhoneWords {
         "recordToldCrewmateSomething": [],
         "recordTryAgain": [],
         "recordUndated": ["summary"],
+        "recordUnlinkedBlockedBy": ["title"],
+        "recordUnlinkedDiscoveredFrom": ["title"],
+        "recordUnlinkedRelated": ["title"],
+        "recordUnlinkedReplacing": ["title"],
         "recordUnreadable": [],
         "recordUseConcept": [],
         "recordUseCurrentRevision": ["revision"],
@@ -13495,6 +13764,9 @@ extension PhoneWords {
         "sentPicturesViewerTitle": [],
         "settingsAccountsCount": ["count"],
         "settingsAccountsWaiting": ["accounts", "count"],
+        "settingsAddProjectAccount": [],
+        "settingsAddProjectAccountAutomatic": [],
+        "settingsAddProjectAccountCheckFailed": ["host"],
         "settingsAddProjectAdd": [],
         "settingsAddProjectAddFolder": [],
         "settingsAddProjectAdded": ["name"],
@@ -13503,6 +13775,7 @@ extension PhoneWords {
         "settingsAddProjectAddedMark": [],
         "settingsAddProjectAdding": [],
         "settingsAddProjectAlreadyAdded": ["name"],
+        "settingsAddProjectChooseAccount": ["accounts"],
         "settingsAddProjectClose": [],
         "settingsAddProjectFind": [],
         "settingsAddProjectFirstmate": [],
@@ -13516,6 +13789,7 @@ extension PhoneWords {
         "settingsAddProjectName": [],
         "settingsAddProjectNew": [],
         "settingsAddProjectNewProject": ["folder", "place"],
+        "settingsAddProjectNoAccountOpens": ["host"],
         "settingsAddProjectNotAllListed": ["host"],
         "settingsAddProjectOrPasteLink": ["host"],
         "settingsAddProjectOtherHost": [],
@@ -14382,6 +14656,8 @@ extension PhoneWords {
         "settingsFontReading": [],
         "settingsFontReadingDescription": [],
         "settingsFontSameAsApp": [],
+        "settingsForgeAccountSignInAgain": ["host"],
+        "settingsForgeAccountUnconfirmed": ["host"],
         "settingsForgeBrowserGitlabAdd": [],
         "settingsForgeBrowserGitlabApplicationId": [],
         "settingsForgeBrowserGitlabConfidential": [],
@@ -14411,6 +14687,7 @@ extension PhoneWords {
         "settingsForgeCommitsAs": [],
         "settingsForgeConnecting": [],
         "settingsForgeDeviceRole": [],
+        "settingsForgeGithubCliTooOld": ["version"],
         "settingsForgeKeyDataCenterScopes": [],
         "settingsForgeKeyNotDataCenter": ["host"],
         "settingsForgeMakeKey": ["host"],
@@ -14615,6 +14892,8 @@ extension PhoneWords {
         "settingsImageGenerationHeading": [],
         "settingsImageGenerationIntro": [],
         "settingsImageGenerationSaveFailed": [],
+        "settingsIntegrationsAccountProjects": ["account", "projects"],
+        "settingsIntegrationsAccountRemoval": ["account"],
         "settingsIntegrationsActionCount": ["count"],
         "settingsIntegrationsActionsLabel": ["name"],
         "settingsIntegrationsAs": ["account"],
@@ -14653,7 +14932,10 @@ extension PhoneWords {
         "settingsIntegrationsHomeLine": ["count", "hosts"],
         "settingsIntegrationsHomeLineNone": [],
         "settingsIntegrationsIntro": [],
+        "settingsIntegrationsKeepAccount": [],
+        "settingsIntegrationsLeaveProjectsWaiting": [],
         "settingsIntegrationsMcpAdd": [],
+        "settingsIntegrationsMoveProjects": ["account"],
         "settingsIntegrationsPauseDetail": [],
         "settingsIntegrationsPaused": [],
         "settingsIntegrationsPlace": [],
@@ -15279,6 +15561,9 @@ extension PhoneWords {
         "settingsProjectsFolderPickerFailed": [],
         "settingsProjectsFolderSave": [],
         "settingsProjectsFolderUseDefault": [],
+        "settingsProjectsForgeAccount": [],
+        "settingsProjectsForgeAccountDescription": [],
+        "settingsProjectsForgeAccountSignedOut": [],
         "settingsProjectsGroupNameDescription": ["key"],
         "settingsProjectsIntegrations": [],
         "settingsProjectsIntegrationsDescription": [],
@@ -15762,6 +16047,8 @@ extension PhoneWords {
         "settingsSubscriptionsClaudeOwnLogin": [],
         "settingsSubscriptionsClaudeSignIn": ["here"],
         "settingsSubscriptionsClaudeTerminalLogin": [],
+        "settingsSubscriptionsComputerMarked": ["computer", "why"],
+        "settingsSubscriptionsComputers": [],
         "settingsSubscriptionsConnecting": [],
         "settingsSubscriptionsCreditsClaudeAvailable": [],
         "settingsSubscriptionsCreditsClaudeAvailableUsed": ["percent"],
@@ -16571,8 +16858,39 @@ extension PhoneWords {
         "taskBrowserStoppedIdle": [],
         "taskBrowserStoppedQuit": [],
         "taskBrowserStoppedTaskClosed": [],
+        "taskChecksAllowedToFail": [],
+        "taskChecksAllowedToFailCount": ["count"],
+        "taskChecksCancelled": [],
+        "taskChecksCancelledCount": ["count"],
+        "taskChecksDidNotStart": [],
+        "taskChecksDidNotStartCount": ["count"],
+        "taskChecksError": [],
+        "taskChecksErrorCount": ["count"],
+        "taskChecksFailed": [],
+        "taskChecksFailedCount": ["count"],
+        "taskChecksIncomplete": [],
+        "taskChecksNeedsDecision": [],
+        "taskChecksNeedsDecisionCount": ["count"],
+        "taskChecksNeutral": [],
+        "taskChecksNeutralCount": ["count"],
+        "taskChecksNone": [],
+        "taskChecksNoneReported": [],
+        "taskChecksOutOfDate": [],
+        "taskChecksOutOfDateCount": ["count"],
+        "taskChecksPassed": [],
+        "taskChecksPassedCount": ["count"],
         "taskChecksRequiredNotReported": [],
+        "taskChecksRequiredNotReportedCount": ["count"],
+        "taskChecksRunning": [],
+        "taskChecksRunningCount": ["count"],
+        "taskChecksSkipped": [],
+        "taskChecksSkippedCount": ["count"],
+        "taskChecksTimedOut": [],
+        "taskChecksTimedOutCount": ["count"],
+        "taskChecksUnreadable": ["problem"],
         "taskChecksWaitingForBatch": [],
+        "taskChecksWaitingToStart": [],
+        "taskChecksWaitingToStartCount": ["count"],
         "taskFilesListen": [],
         "taskFilesNone": [],
         "taskFilesOpenPicture": ["alt"],
@@ -17143,6 +17461,7 @@ extension PhoneWords {
         "cardConsentShowsPanels": "count",
         "cardConsentUsesActions": "count",
         "cardConsentUsesEvents": "count",
+        "cardContributionUncredited": "count",
         "cardFilesAll": "count",
         "cardFilesMore": "count",
         "cardHeadMoreProjectsLabel": "count",
@@ -17370,6 +17689,20 @@ extension PhoneWords {
         "shareVotesSoFar": "count",
         "shellGateFreshCheckLine": "count",
         "shellProjectMoreCount": "count",
+        "taskChecksAllowedToFailCount": "count",
+        "taskChecksCancelledCount": "count",
+        "taskChecksDidNotStartCount": "count",
+        "taskChecksErrorCount": "count",
+        "taskChecksFailedCount": "count",
+        "taskChecksNeedsDecisionCount": "count",
+        "taskChecksNeutralCount": "count",
+        "taskChecksOutOfDateCount": "count",
+        "taskChecksPassedCount": "count",
+        "taskChecksRequiredNotReportedCount": "count",
+        "taskChecksRunningCount": "count",
+        "taskChecksSkippedCount": "count",
+        "taskChecksTimedOutCount": "count",
+        "taskChecksWaitingToStartCount": "count",
         "taskLeftoversEvidenceAnd": "count",
         "taskLeftoversOthers": "count",
         "uiCardListAside": "count",

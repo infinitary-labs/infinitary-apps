@@ -178,6 +178,11 @@ The host refuses both direct and reviewed merges on that contribution.
 The existing change watcher keeps reading the upstream request, records its open, merged or closed state, and steers the crewmate when the host reports new activity; while a runbook asks for the comment wake and the crewmate's conversation holds that guidance, only a change of state steers it, and new comments reach it as that wake ("Comments on a pull request").
 The crewmate reads maintainer comments through the existing host reads and pushes requested fixes to the same fork branch.
 Its waiting state says Waiting for the maintainers, and its story note's existing status line follows the confirmed external outcome.
+Before a contribution opens or answers its pull request, `open_change` reads the branch's own commits, those past where its range starts, and tests each one's author and committer address with `creditable`, the batch credit's own test (`forge/contributionCredit.ts`).
+The address is read as written, since `.mailmap` changes nothing where the project lives.
+The pull request opens whatever they credit, the captain's choice of a warning over a stop: the delivery keeps the count at that version (`contributionCredit`), the status line adds how many commits credit nobody when any do, in the reader's language, and `open_change`'s answer names the count and the addresses so the crewmate reports them.
+A project the sign-in can push to reads nothing here.
+Evidence: `forge/contributionCredit.bounded.test.ts` holds the count over every branch of up to three own commits and a merge, and `tests/e2e/fork-contribution.spec.ts` the line on the note.
 While a check still runs on its version it counts as working; once only the maintainers can move it, its posture is idle and the task rests at Working's end under waiting on others, out of the Working count.
 A confirmed external merge can close a completed contribution whose saved-story note named that exact request and head, without sending another merge.
 Checks that require upstream write access are named as not run in the story; the contributor does not attempt to start the maintainers' checks or queue.
@@ -320,6 +325,36 @@ Each code-host sign-in's lasting value - its refresh token where it renews, else
   GitHub CLI's way keeps no token here, as before.
 - **An older version** reads a moved file as unreadable and asks for a sign-in rather than failing (`docs/saved-data-compatibility.md`, "A code-host sign-in kept in Secrets").
 
+## Several accounts on one host
+
+A code host holds several accounts, and each project uses exactly one of them for everything: its API calls, its clones, fetches and pushes through the app's git, its forks, batches and holds, and the name its commits carry.
+
+- **Each sign-in is kept under its own key** (`src/shared/forgeAccounts.ts`): the host's own name for the host's first account, the folder every earlier version reads, and `<host>+<id>` with a random id for each further one, a folder an earlier version never lists.
+  Which account a key holds is its record's permanent user number (`user`), never its login, which the person can change; signing in again as an account already held replaces that account's sign-in in place.
+- **One rule picks the sign-in for a project** (`signInServingProject`, read through `ForgeSignIns.keyServing`): a project that records its account is served by that account's sign-in alone, and by nothing while that account is signed out; a project that records none is served by its host's only account, else by the host's first account.
+  Work with no project - the first mate's own calls, /feedback - uses the host's first account (`firstAccountOn`).
+  The API client, the git endpoint (`signInServing` in `gitEndpoint/openGitRoute.ts`), the app's own git, forks, batches, holds and commit names all go through that rule; a request no sign-in serves is refused, never sent with another account.
+  The git endpoint answers such a request 401, so git's own refusal makes the task wait on the account's sign-in.
+- **The project record keeps its account** (`repos.forge_account`, the project view's `forgeAccount`): the host's number for the account.
+  Nothing is written while a host holds one account; adding a second stamps the account every existing project on that host used onto it, and signing out of an account while another stays stamps the projects it served, so none moves to another account by itself.
+  While a project on the host records no account, a second account or such a sign-out is refused until the serving account's number can be read: a failed read says to try again, and a sign-in that cannot be read at all says to sign in to it again (`recordsNoAccount` on `ForgeSignIns`).
+- **Add project** lists each account's projects, with an Account choice once the host holds two or more.
+  A pasted link, an added folder and a project's address moved onto such a host follow one rule (`accountForOrigin` in `src/core/forge/projectAccountChoice.ts`): no account that can open it asks the person to sign in; one that one account can open uses it; one that several can open uses the only one of them that can push.
+  When several can open it and none or several can push, the person's Account choice decides (`accountChoice` on the setup spec, `forgeAccount` sent with the address): a pasted link added again after that refusal uses the account its list shows, and an added folder or a moved address offers an Account choice whose first option leaves it to the rule.
+  An account the host refuses the project to, such as an organization's single sign-on, cannot open it; any other failed read, a spent allowance included, says the check could not be made and adds nothing.
+  A project's page shows its Account choice only while its host holds two or more accounts; changing it resumes the project's tasks waiting on the old account's sign-in.
+- **A signed-out account keeps its projects waiting.**
+  A task whose project's account is signed out, or cannot reach the project, waits on a sign-in card naming the account and the computer (`accountWaitTarget`, `forge-sign-in:<host>#<user>`), and resumes when that account signs in again.
+  That start reads the project's access again, however soon after the refusal, since this computer's sign-ins are part of the placement reading it would otherwise reuse (`automaticPlacement.ts`).
+  Signing out of an account from Settings -> Integrations lists the projects that use it and offers to move them to another account on the host, or leave them waiting.
+- **Computers that run work** keep their own sign-ins, one per account the same way; the home sends the project's account number with each working copy order, and the computer uses the sign-in holding that account, or waits on it.
+  A computer whose version predates several accounts is refused work on a project that records one, with a card asking to update it (`ComputerBehindError`).
+- **Commits as** stays per sign-in, so each account names its own commits.
+- **GitHub CLI's way** asks for the account by its login (`gh auth token --hostname <host> --user <login>`, GitHub CLI 2.40 or later) once the host holds several accounts.
+- **Integrations** show one GitHub row per account ("Several accounts" in `docs/integrations.md`).
+- **Older windows and computers** see each host's first account only (`src/shared/contract-changes/forge-accounts.md`).
+- **A moved home** asks again for each account the old home held, matched by host and the host's number (`forgeAccountId` in `src/core/homeMove/signInAgain.ts`), since a further account's key has a random part each computer picks.
+
 ## Crew git through the app
 
 No crewmate holds a code host's sign-in: every child the app starts, a crewmate's shell on any client, the first mate's tools and the app's own git, reaches a host the app signs in to over `https://` through the app's git endpoint, which adds the sign-in in the app's own process (`src/core/forge/gitEndpoint/`).
@@ -336,7 +371,8 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   Every other child - the first mate's tools, Git LFS fetching during the app's checkout, a package manager's git dependency - carries the one key that only fetches (`gitRouteEnv`); a task's hooks carry the task's key.
   A push of the app's own git gets a key for that one operation (`gitOperationKey`, `appOperation.ts`), which may push only the refs that one command names and closes when the command ends: crew processes can write the hooks and settings of the repositories the app's git runs in, so the app's git holds no sign-in either.
   A program the person runs themselves, such as a terminal a step opens, gets the person's own git without the route (`personEnv`).
-- **Which sign-in** (`signInServing` in `openGitRoute.ts`): the one function the endpoint asks for the sign-in that serves a key's owner on a host; today each host has one sign-in on each computer.
+  A developer script a task's shell runs, such as the evaluation runner's read of `origin`, opens no route of its own and keeps the shell's, its key beside the route's settings (`shellScriptEnv`); `hostEnv` drops an inherited key, as an app started from that shell must, so git under it alone fails for want of a user name.
+- **Which sign-in** (`signInServing` in `openGitRoute.ts`): the one function the endpoint asks for the sign-in that serves a key's owner on a host, the owner's project's account by the rule in "Several accounts on one host" above.
 - **What passes**: git's own requests (`info/refs` for fetch and push, `git-upload-pack`, `git-receive-pack`) and Git LFS's (`info/lfs/objects/batch`, its lock calls, and transfer links the endpoint issued), byte for byte both ways, unknown headers and protocol versions included.
   Every other path on the host is refused with a 403 and a line in the code-host health log: GitLab serves its API at `/api/v4` and GitHub Enterprise at `/api/v3` on the same host as git, and a crewmate reaches those only through the app's own tools.
 - **The four edits**, and no other:
@@ -938,7 +974,7 @@ A paused connection, or a `write` action set to Off, refuses the write unsent, a
 A call may carry `standing`, words for a project direction, offered as a standing card's is only when the task record, the rule's notes or the Already allowed list show the captain approved the same kind of write before: on a task with a project, for a write the soft hold `kept-write` keeps, the one-row approval card adds Yes, and make it standing (`IntegrationAsk.standing`), which sends the write once and wakes the first mate with the words as a standing card click does (`CardActions.standingYes`); elsewhere the words are dropped and the answer says so.
 The home decides which path a write takes: a task on a computer whose build does not list the `github-write-reason` change keeps today's ask below (`docs/contract.md`).
 The rest of this section is the ask a write takes where no connection serves its sign-in, and the one a release file, a validation effect, a reader's write and a `/feedback` draft keep everywhere.
-The kept write is a `WriteAsk` on the task's delivery facts - its host, whose sign-in sends it (`project` or `account`), the method, the policy's path, the JSON body, and for a release file the path of that file in the working copy - kept through `TaskService` (`keepWriteAsk`), newest first; past 8 kept asks (`WRITE_ASK_CAP`) only answered ones drop, never one still waiting.
+The kept write is a `WriteAsk` on the task's delivery facts - its host, whose sign-in sends it (`project` or `account`) and, for an account's write, that account's number, which the click's send must still find on that sign-in or it is refused, the method, the policy's path, the JSON body, and for a release file the path of that file in the working copy - kept through `TaskService` (`keepWriteAsk`), newest first; past 8 kept asks (`WRITE_ASK_CAP`) only answered ones drop, never one still waiting.
 An unsafe data reader's write that rewords one still waiting on its approval card, when the captain asked for a change to it, names that ask in `replaces`: the new words take that ask's place under its id - its spot in the list, its time and its card - with the next `ForgeWriteAsk.revision`, so a row the captain unticked stays unticked, and the old words are gone, never sent.
 `replaces` must name such a write of the same task, on a card that is up or waits its turn and not one its crewmate withdrew, with the same host, sign-in, method and path, the same JSON but its `body` or `title`, and carrying no release file, /feedback report or validation effect, on a JSON write with no allowance or file (`replaceableAsk`, `IntegrationAsks.waitsOnCard`); anything else, and any other task's reword, is refused, the waiting write stays as it was, and nothing is kept or sent.
 A computer that runs work sends `replaces` home only to a home that lists the `github-write-replaces` change, and refuses it otherwise, since an older home would keep the reword as a second write.
@@ -2202,6 +2238,7 @@ The panel has no link to the batch's pull request, since a panel's frame opens n
 Under the waiting row the panel offers Start now and Pause, or Start now and Resume while new batches are paused; under a checking or merging batch it offers Stop, which asks inline first ("Stop batch #N?"); under a held batch it offers Review the fix or Open its card while the repair waits on a card, and Try again (with a line explaining what it does) beside Open in Settings only while a setting refuses the merge or no repair is working on it — while the crew or captain has the step, by-hand overrides live in Settings → Projects under Step in yourself.
 A held batch offers no Stop.
 A refused control says why in the panel, under the row it belongs to.
+A control stays disabled while its own answer is on its way, and only that one: the computer's new value can draw before the answer that made it, so Resume can show while Pause's answer is still coming, and a press on it then goes to the computer, which takes the project's controls one at a time in the order they came.
 The controls join the rows' Tab stop, and the commands Start the next batch now, Pause new batches, Resume new batches and Stop the open batch reach them with no default keys.
 A control pressed in the panel hands the keyboard to what replaces it once that draws: Pause to Resume, Resume to Pause (or the open batch when none waits), Stop to the waiting row and Start now to the batch it formed (`focusAfter`).
 After Pause or Resume it stays on the control until the panel draws the pause set or cleared (`showsResult`), since a `batches.list` answer read before the control took can still arrive after it; a refused control keeps it, and a person who moves it meanwhile keeps it where they put it.

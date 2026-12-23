@@ -43,14 +43,16 @@ import {
 } from "./git";
 import { countChangeLines, type LineTotals } from "./lineCount";
 import {
+  checkLocalMergeTree,
   headLandedIn,
   type LocalLanding,
   landBesideFolder,
   landingBranch,
+  mergeInFolder,
   requireFolderTakesMerge,
 } from "./localLand";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
-import { clearOtherFormat, type ObjectFormat } from "./objectFormat";
+import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFormat";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { ProjectFilesHeads } from "./projectFilesHeads";
 import { readBranchHead, readSince } from "./reviewRevision";
@@ -654,11 +656,7 @@ export class WorkspaceService {
       }
     }
     await mkdir(dir, { recursive: true });
-    await git(dir, [
-      "init",
-      "--initial-branch=main",
-      ...(format ? [`--object-format=${format}`] : []),
-    ]);
+    await initRepository(dir, format, "workspace");
     await git(dir, ["config", "user.name", APP_GIT_NAME]);
     await git(dir, ["config", "user.email", APP_GIT_EMAIL]);
     await writeFile(
@@ -1166,6 +1164,7 @@ export class WorkspaceService {
       ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
       : "integrate task work";
     if (into === current) {
+      if (base !== target) await checkLocalMergeTree(repoDir, into, target, head);
       await requireFolderTakesMerge(repoDir, base, head);
       check();
       // Read just before the merge, so the commits it names as landed are
@@ -1178,15 +1177,7 @@ export class WorkspaceService {
         // Fall through to a real merge commit.
       }
       check();
-      try {
-        await git(repoDir, ["merge", "--no-ff", "-m", message, head]);
-      } catch (caught) {
-        await git(repoDir, ["merge", "--abort"]).catch(() => {});
-        const said = caught instanceof Error ? caught.message : String(caught);
-        throw new Error(
-          `Merging ${branch} into ${into} hit a conflict; resolve it manually. ${firstGitError(said)}`,
-        );
-      }
+      await mergeInFolder({ repoDir, branch, into, target: from, head, message });
       return {
         mode: "merge",
         head,
@@ -1692,13 +1683,4 @@ function installError(caught: unknown): string {
     .filter(Boolean);
   const reason = lines.find((line) => /ERR_|error/i.test(line)) ?? lines.at(-1) ?? "unknown error";
   return reason.length > 200 ? `${cutText(reason, 200)}...` : reason;
-}
-
-/** The first stderr-ish line of a git failure, for a card-sized reason. */
-function firstGitError(message: string): string {
-  const line = message
-    .split("\n")
-    .map((entry) => entry.trim())
-    .find((entry) => entry.startsWith("CONFLICT") || entry.startsWith("error:"));
-  return line ?? "";
 }

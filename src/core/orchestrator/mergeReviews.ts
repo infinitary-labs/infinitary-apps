@@ -1046,7 +1046,7 @@ export class MergeReviews {
         : undefined;
     const stop = guard
       ? (refusal ??
-        // A typed refusal is known even when the request left; it is not unknown.
+        // `ForgeBaseMoved` is a typed refusal after dispatch, not an unknown outcome.
         (caught instanceof ForgeBaseMoved
           ? undefined
           : sent

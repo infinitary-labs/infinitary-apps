@@ -1530,9 +1530,11 @@ export class ChangeMerge {
   }
 
   /**
-   * Resolve a guarded refusal from typed failures and the pull request's state.
-   * The endpoint-specific moved-head and conflict answers keep their existing
-   * rules; a clean GitLab 405 retries without holding a kept approval on computing.
+   * Why GitHub refused a guarded merge request, read from its typed answer
+   * and the pull request's own state - never from the words, but for the
+   * merge endpoint's conflict refusal the feed already recognizes. A refusal
+   * because the main branch moved, with nothing in the pull request's state
+   * that stops it, waits on the host: the app reads it again on its own.
    */
   async refusalStop(
     forge: Forge,

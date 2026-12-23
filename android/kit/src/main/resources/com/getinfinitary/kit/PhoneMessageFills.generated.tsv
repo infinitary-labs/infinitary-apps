@@ -3455,6 +3455,7 @@ panelChangeCustomConnectionFile
 panelChangeDecisionModel		
 panelChangeDecisionUseOff		
 panelChangeDeviceFixWork		
+panelChangeDeviceHours		
 panelChangeDeviceKeep		
 panelChangeDeviceRename		
 panelChangeDeviceTryAgain		

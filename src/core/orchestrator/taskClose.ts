@@ -417,6 +417,31 @@ export class TaskClosing {
     close: TaskClose,
     options: { recordBeforeStop?: boolean } = {},
   ): Promise<void> {
+    // The close door (docs/helper.md, "A stay's holder"): a close waits
+    // behind a move that holds the task's stay, then takes the stay itself,
+    // so no move or other actor starts on the task while it closes; the
+    // stay ends with the close. A stay that already ended, as when a task
+    // already done is discarded, is closed again without one.
+    const stays = this.host.tasks.stays;
+    const door = await stays.enter(taskId, "close");
+    const taker = close.status === "dropped" ? "discard" : "close";
+    const took = door.kind === "pass" && stays.hold(taskId).stay > 0 && stays.take(taskId, taker);
+    try {
+      await stays.asHolder(taskId, () => this.closeHeld(taskId, close, options));
+    } finally {
+      if (took) {
+        const record = this.host.tasks.get(taskId);
+        if (record && TaskService.isClosed(record)) this.host.tasks.placement.endStay(taskId);
+        else this.host.tasks.placement.giveStayBack(taskId, taker);
+      }
+    }
+  }
+
+  private async closeHeld(
+    taskId: string,
+    close: TaskClose,
+    options: { recordBeforeStop?: boolean },
+  ): Promise<void> {
     const ahead = options.recordBeforeStop ? undefined : this.host.tasks.readAheadOfClose(taskId);
     // Nothing left to read costs no turn of the event loop.
     if (ahead) await ahead;

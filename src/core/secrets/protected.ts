@@ -671,7 +671,7 @@ export class ProtectedSecrets implements SecretsBackend {
     let recorded = false;
     const end = async (
       state: Ended,
-      removed: { filesRemoved?: number; failure?: UseFailure } = {},
+      removed: { filesRemoved?: number; failure?: UseFailure; libraryNotLoaded?: true } = {},
     ) => {
       if (recorded) return;
       recorded = true;
@@ -780,8 +780,12 @@ export class ProtectedSecrets implements SecretsBackend {
             ...(launched.failure ? { failure: launched.failure } : {}),
           };
           if ("signal" in launched) {
-            await end("unknown", removed);
-            return { state: "unknown", ...removed };
+            const ended = {
+              ...removed,
+              ...(launched.libraryNotLoaded ? { libraryNotLoaded: true as const } : {}),
+            };
+            await end("unknown", ended);
+            return { state: "unknown", ...ended };
           }
           recorded = true;
           await ready.journal

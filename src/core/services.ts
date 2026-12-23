@@ -1260,6 +1260,7 @@ export async function createServices(
     cards: supervisor.cards,
     here: leftBehind,
     work: workDevices,
+    hoursOf: (computerId) => homeDevices.pairing.hours.of(computerId),
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
     steer: (taskId, wake) => supervisor.steer.heavyRunQuiet(taskId, wake),
     steerMemory: (taskId, wake) => supervisor.steer.crewMemory(taskId, wake),

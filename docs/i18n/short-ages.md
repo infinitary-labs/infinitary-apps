@@ -7,6 +7,6 @@ Its words are the messages the task record's Activity uses, `recordAgeShortNow` 
 A reader that puts the age inside a line asks `relativeAge` for its unit and never compares the words.
 The task record's finished checks do so with `recordAgeShortAgo` and `recordAgeJustNow`.
 The update line's last check does so with `updateChecked` and `updateCheckedNow`.
-A merge card's strip still says its finished checks in English (`checksFinishedAgo`).
+A merge card's strip keeps the unit and count as a fact each window words (`checksFinishedAgoSaid`), with the `settleAgoMinutes` messages and the three beside it, since the card is written before its reader is known.
 
 The Activity panel's and `FeedLine`'s age column is 32px, as wide as English ever needs, and grows to a longer age, which stays on one line (`tests/browser/activity-ages.test.tsx`).

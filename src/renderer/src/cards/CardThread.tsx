@@ -61,7 +61,7 @@ import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { AnnotationPopovers, NO_NOTES, NoteAnchor, QueuedNotes } from "./AnnotationControls";
 import { FOLLOW_SLACK_PX } from "./CrewmateView";
-import { LinkedText } from "./LinkedText";
+import { ThreadWords } from "./LinkedText";
 import type { CollectAnswers } from "./PrototypeBody";
 import { useAsking } from "./questionSend";
 import { ReplyPictureChips } from "./ReplyPictureChips";
@@ -837,7 +837,8 @@ export function LatestLine({
         data-thread-cue-said=""
         data-quiet={waitingText !== undefined || last.who === "host" ? "" : undefined}
       >
-        {waitingText ?? (shownText(last) || pictureOnly(last))}
+        {waitingText ??
+          (shownText(last) ? <ThreadWords text={shownText(last)} preview /> : pictureOnly(last))}
       </span>
       <span data-thread-cue-state="">{working ? m.cardThreadWorking() : count}</span>
       {openIcon}
@@ -1345,7 +1346,7 @@ function Message({ message }: { message: CardMessage }) {
       >
         {/* Line breaks kept: a multi-line reply reads the way it was typed. */}
         <span style={{ alignSelf: "stretch", overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
-          <LinkedText text={shownText(message)} />
+          <ThreadWords text={shownText(message)} />
           <span style={{ ...TIME_STYLE, color: "var(--fg-3)" }}>{timeOf(message.at)}</span>
         </span>
         {message.contributor || message.clarification ? (

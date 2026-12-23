@@ -52966,6 +52966,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `فرد الطاقم يعمل، اعرض محادثته`;
+      case "cs":
+        return `Člen posádky pracuje, zobrazit jeho konverzaci`;
       case "de":
         return `Crewmitglied arbeitet, seine Unterhaltung anzeigen`;
       case "es":

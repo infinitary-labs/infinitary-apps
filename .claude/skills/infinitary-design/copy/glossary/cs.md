@@ -62,6 +62,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | branch | větev | Feminine; "main branch" is "hlavní větev". |
 | brief (a crewmate's) | zadání | |
 | bring up to date | aktualizovat | Replaces rebase and conflict; "koliduje s novější prací" says what happened. |
+| browser (a web browser paired with the first mate) | prohlížeč | Masculine; the button is „+ Prohlížeč“, quoted mid-sentence like „+ Počítač“. |
 | build (of the app, from its code) | sestavení, sestavit | |
 | builder (the crewmate whose change a review reads) | autor změny | "poskytovatel autora změny". |
 | built in place | sestaveno přímo ve složce | Says where the work happened without "in place" jargon. |
@@ -75,6 +76,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | captain | kapitán | Vocative "kapitáne"; masculine default, see the register. |
 | card | karta | |
 | certificate | certifikát | "certifikát CA" for an organization certificate. |
+| certificate log (public, where certificates are recorded) | protokol certifikátů | "veřejné protokoly certifikátů". |
 | Chat (card button) | Chat | Masculine; pages name it as the button shows. |
 | choice (on a card) | volba | "Vaše volba: {label}" keeps the person's past tense out. |
 | CI's queue (where a check run waits) | fronta svého CI | As the app says it: „čeká ve frontě svého CI“; CI stays as written. |
@@ -224,6 +226,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | out of reach | mimo dosah | Replaces offline and unreachable. |
 | Override (a merge card's state where your words pass a hold) | Výjimka | An exception your words make to a hold. |
 | Overruled (the Wrapped number) | Přehlasováno | The share of decisions where the recommendation was changed. |
+| pair / paired (a device) | spárovat / spárovaný | "Spárovat prohlížeč", "spárovaná zařízení". |
 | panel | panel | Masculine, plural "panely". |
 | part (of a task) | část | Plural "části", as in "Sbalit všechny části". |
 | passcode (iOS) | kód | iOS Czech says "Face ID a kód". |
@@ -242,6 +245,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | practice version (of the next batch) | zkušební verze | |
 | preset (keyboard) | předvolba | |
 | priority: urgent / high / normal / low (a task's) | Naléhavá / Vysoká / Běžná / Nízká | Agrees with "priorita"; the record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
+| private window (a browser's) | anonymní okno | "mimo anonymní okno", as Czech browsers name it. |
 | Progress | Průběh | Kept apart from "postup", a runbook. |
 | project | projekt | |
 | project files (a repository's `.infinitary` folder) | soubory projektu | The docs page and glossary entry for the folder. |
@@ -317,6 +321,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | tablet | tablet | Masculine, plural "tablety"; an iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Git's own word, masculine ("tag v1.2.0"); "dosažen tagem" for work a tag holds. |
 | tag (a project's name for a kind of task) | štítek | Plural "štítky"; tagging a task is "označit štítkem". |
+| tailnet (a person's Tailscale network) | vaše síť Tailscale | Never "tailnet". |
 | take over | převzít, převzetí | |
 | task | úkol | Masculine. |
 | task board | nástěnka úkolů | "nástěnka" for the board itself. |

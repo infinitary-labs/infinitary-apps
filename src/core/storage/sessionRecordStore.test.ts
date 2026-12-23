@@ -254,6 +254,70 @@ describe("the Claude seat's transcript copy", () => {
     });
   });
 
+  // Issue 2261: the copy was read as one string and every entry held parsed,
+  // so a first mate's long transcript ended the main process, at every start.
+  describe("a copy longer than one read", () => {
+    /** Past two 4 MB reads, in lines whose two-byte letters fall across where a read ends. */
+    const long = (count: number) =>
+      Array.from({ length: count }, (_, at) => ({
+        type: at % 2 === 0 ? "user" : "assistant",
+        uuid: `u${at}`,
+        parentUuid: at === 0 ? null : `u${at - 1}`,
+        message: { role: "user", content: `${at} ${"é".repeat(350_001)}` },
+      }));
+
+    for (const how of ["index", "catchUp"] as const) {
+      it(`reads every line once and whole, and holds none of its words (${how})`, async () => {
+        const { transcripts, source } = setup();
+        const written = long(14);
+        writeFileSync(source, `${written.map(line).join("")}{"type":"assis`);
+        await transcripts.mirror(SESSION, source);
+        if (how === "catchUp") await transcripts.catchUp(SESSION);
+        const held = transcripts.index(SESSION);
+        expect(held.entries).toEqual(
+          written.map(({ type, uuid, parentUuid }) => ({ type, uuid, parentUuid })),
+        );
+        expect(held.entries.map((entry) => transcripts.json(entry))).toEqual(
+          written.map((entry) => JSON.stringify(entry)),
+        );
+        // The unfinished line, begun in the last read, is found where it is once it ends.
+        appendFileSync(source, 'tant","uuid":"last","message":"résumé"}\n');
+        await transcripts.mirror(SESSION, source);
+        const last = transcripts.index(SESSION).byUuid.get("last");
+        expect(last && transcripts.json(last)).toBe(
+          '{"type":"assistant","uuid":"last","message":"résumé"}',
+        );
+      });
+    }
+  });
+
+  it("holds what finds a folded steer and a model swap, without their words", async () => {
+    const { transcripts, source } = setup();
+    const swap = { type: "system", subtype: "model_refusal_fallback", originalModel: "m" };
+    writeFileSync(
+      source,
+      line({
+        type: "attachment",
+        uuid: "s",
+        attachment: { type: "queued_command", source_uuid: "sent", prompt: "words" },
+      }) + line({ ...swap, content: "words" }),
+    );
+    await transcripts.mirror(SESSION, source);
+    expect(transcripts.index(SESSION).entries).toEqual([
+      { type: "attachment", uuid: "s", attachment: { source_uuid: "sent" } },
+      swap,
+    ]);
+  });
+
+  it("refuses an entry's words when the file holds another line there", async () => {
+    const { transcripts, source } = setup();
+    writeFileSync(source, line({ type: "user", uuid: "a" }));
+    await transcripts.mirror(SESSION, source);
+    const [entry] = transcripts.index(SESSION).entries;
+    writeFileSync(transcripts.transcriptPath(SESSION), line({ type: "user", uuid: "b" }));
+    expect(() => entry && transcripts.json(entry)).toThrow("no longer holds an entry");
+  });
+
   it("stamps the sidecar beside the copy, oldest first", async () => {
     const { transcripts } = setup();
     await transcripts.stamp(SESSION, {

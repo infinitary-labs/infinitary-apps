@@ -464,6 +464,29 @@ describe("a task that runs on a computer that runs work", () => {
     expect(reports).toHaveLength(1);
   });
 
+  it("ends the turn a refused late report opened when it is interrupted (#1852)", async () => {
+    const at = await world();
+    model([
+      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
+      { text: "Done." },
+    ]);
+    await at.start("t-refused");
+    const home = at.home();
+    await expect.poll(() => home.tasks.get("t-refused")?.outcome).toBe("Merge request open.");
+    await expect.poll(() => home.tasks.get("t-refused")?.activity).toBe("idle");
+    await expect(
+      home.placed.answer(at.deviceId, "inf:work:report", {
+        task: "t-refused",
+        callId: "report-refused",
+        text: "Halfway.",
+      }),
+    ).rejects.toThrow("Report refused");
+
+    await home.supervisor.sessions.interruptCrewmate("t-refused", "interrupt");
+
+    await expect.poll(() => home.tasks.get("t-refused")?.activity, { timeout: 2000 }).toBe("idle");
+  });
+
   it("leaves a turn still working there running when a report comes in (#1852)", async () => {
     const at = await world();
     const slow = gate();

@@ -263,10 +263,11 @@ async function answerInWords(
   }
   // Every other tool's request, answered by the callback its declaration names.
   if (!isToolChannel(channel)) throw new Error(`${channel} is not a request ${HERE.this} answers.`);
-  const pending = (slotOf(callbacks, channel) ?? missing())(...argumentsOf(channel, request));
-  // Only after the call started: a report refused outright opened no turn to follow.
+  const callback = slotOf(callbacks, channel) ?? missing();
+  // Before the call: the crew opens its turn before it checks the report, so
+  // a refused one needs following too.
   if (channel === "inf:work:report") session.followLateReport();
-  const answer = await pending;
+  const answer = await callback(...argumentsOf(channel, request));
   return answersInWords(channel) ? { text: answer } : answer;
 }
 

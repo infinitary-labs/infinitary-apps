@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { appendFile, open } from "node:fs/promises";
 import { join } from "node:path";
+import { afterLine, type LineScan, lineScanStart, type ScannedLine, takeBytes } from "./lineScan";
 import {
   type SessionCopier,
   type SessionMirrorOutcome,
@@ -110,10 +111,8 @@ type EntryPlace = { path: string; at: number; length: number };
 type ParsedCopy = {
   entries: SessionRecordEntry[];
   byUuid: Map<string, SessionRecordEntry>;
-  /** Bytes of the copy read so far. */
-  offset: number;
-  /** The bytes after the last newline read: a line the client was still writing. */
-  partial: Buffer;
+  /** How far the copy was read, and the line the client was still writing there. */
+  scan: LineScan;
   /** The file read, by its inode: a copy written again whole (`SavedOutsideData`) is read from its start. */
   ino: number;
 };
@@ -236,33 +235,26 @@ export class SessionRecordStore {
   index(sessionId: string): SessionRecordIndex {
     const path = this.transcriptPath(sessionId);
     const { copy, size } = this.parsedCopy(path);
-    if (size > copy.offset) {
+    if (size > copy.scan.offset) {
       withFile(path, (fd) => {
-        while (copy.offset < size) {
-          const fresh = readAt(fd, copy.offset, Math.min(READ_BYTES, size - copy.offset));
+        while (copy.scan.offset < size) {
+          const { offset } = copy.scan;
+          const fresh = readAt(fd, offset, Math.min(READ_BYTES, size - offset));
           if (fresh.length === 0) break;
-          const bytes = Buffer.concat([copy.partial, fresh]);
-          const start = copy.offset - copy.partial.length;
-          let from = 0;
-          for (let end = bytes.indexOf(0x0a); end >= 0; end = bytes.indexOf(0x0a, from)) {
-            this.hold(path, copy, bytes.subarray(from, end), start + from);
-            from = end + 1;
-          }
-          copy.offset += fresh.length;
-          // A copy of the unfinished line, never a view: a view keeps the whole
-          // read alive for as long as the copy is held (INF-2392).
-          copy.partial = Buffer.from(bytes.subarray(from));
+          const { lines, next } = takeBytes(copy.scan, fresh);
+          for (const line of lines) this.hold(path, copy, line);
+          copy.scan = next;
         }
       });
     }
     return copy;
   }
 
-  /** Holds the entry of one complete line, whose bytes start at `at` in the file. */
-  private hold(path: string, copy: ParsedCopy, line: Buffer, at: number): void {
-    for (const entry of parseLines(line.toString("utf8"))) {
+  /** Holds the entry of one complete line. */
+  private hold(path: string, copy: ParsedCopy, { at, bytes }: ScannedLine): void {
+    for (const entry of parseLines(bytes.toString("utf8"))) {
       const held = heldOf(entry);
-      this.places.set(held, { path, at, length: line.length });
+      this.places.set(held, { path, at, length: bytes.length });
       copy.entries.push(held);
       if (typeof held.uuid === "string") copy.byUuid.set(held.uuid, held);
     }
@@ -304,7 +296,7 @@ export class SessionRecordStore {
       if (held && !this.parsed.has(path)) return;
       const { copy, size } = this.parsedCopy(path);
       held = copy;
-      const offset = copy.offset;
+      const { offset } = copy.scan;
       if (size <= offset) return;
       const read = this.readLines(path, copy, size).finally(() => {
         if (this.reading.get(path) === read) this.reading.delete(path);
@@ -312,32 +304,26 @@ export class SessionRecordStore {
       this.reading.set(path, read);
       await read;
       // A file that gave no more than it had read before has nothing left to read.
-      if (this.parsed.get(path) === copy && copy.offset === offset) return;
+      if (this.parsed.get(path) === copy && copy.scan.offset === offset) return;
     }
   }
 
   private async readLines(path: string, copy: ParsedCopy, size: number): Promise<void> {
-    const start = copy.offset;
-    const carried = copy.partial;
-    const fresh = await readRange(path, start, Math.min(READ_BYTES, size - start));
-    const bytes = Buffer.concat([carried, fresh]);
+    const started = copy.scan;
+    const { offset } = started;
+    const fresh = await readRange(path, offset, Math.min(READ_BYTES, size - offset));
+    const { lines, next } = takeBytes(started, fresh);
     // The read stops wherever anything else read further or started the copy over.
-    const ours = (at: number) => this.parsed.get(path) === copy && copy.offset === at;
-    let from = 0;
-    let at = start;
-    for (let end = bytes.indexOf(0x0a); end >= 0; end = bytes.indexOf(0x0a, from)) {
+    let ours = started;
+    const stillOurs = () => this.parsed.get(path) === copy && copy.scan === ours;
+    for (const line of lines) {
       await new Promise<void>((resolve) => setImmediate(resolve));
-      if (!ours(at)) return;
-      this.hold(path, copy, bytes.subarray(from, end), start - carried.length + from);
-      at = start + end + 1 - carried.length;
-      copy.offset = at;
-      copy.partial = Buffer.alloc(0);
-      from = end + 1;
+      if (!stillOurs()) return;
+      this.hold(path, copy, line);
+      ours = afterLine(line);
+      copy.scan = ours;
     }
-    if (!ours(at)) return;
-    copy.offset = start + fresh.length;
-    // A copy of the unfinished line, never a view of the whole read (INF-2392).
-    copy.partial = Buffer.from(bytes.subarray(from));
+    if (stillOurs()) copy.scan = next;
   }
 
   /** A copy's parsed state, started over when the file was written again whole. */
@@ -346,8 +332,8 @@ export class SessionRecordStore {
     const size = facts?.size ?? 0;
     const ino = facts?.ino ?? 0;
     let copy = this.parsed.get(path);
-    if (!copy || (copy.offset > 0 && copy.ino !== ino)) {
-      copy = { entries: [], byUuid: new Map(), offset: 0, partial: Buffer.alloc(0), ino };
+    if (!copy || (copy.scan.offset > 0 && copy.ino !== ino)) {
+      copy = { entries: [], byUuid: new Map(), scan: lineScanStart(), ino };
       this.parsed.set(path, copy);
     }
     copy.ino = ino;

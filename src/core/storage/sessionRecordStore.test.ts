@@ -131,9 +131,9 @@ describe("the Claude seat's transcript copy", () => {
     const written = `${line({ type: "user", uuid: "a", filler })}{"type":"assis`;
     writeFileSync(source, written);
     await transcripts.mirror(SESSION, source);
-    const held = transcripts.index(SESSION) as unknown as { partial: Buffer };
-    expect(held.partial.toString("utf8")).toBe('{"type":"assis');
-    expect(held.partial.buffer.byteLength).toBeLessThan(Buffer.byteLength(written));
+    const { scan } = transcripts.index(SESSION) as unknown as { scan: { partial: Buffer } };
+    expect(scan.partial.toString("utf8")).toBe('{"type":"assis');
+    expect(scan.partial.buffer.byteLength).toBeLessThan(Buffer.byteLength(written));
   });
 
   // INF-2408 (the captain: "File a fix for later"): the seat reads what its
@@ -240,7 +240,7 @@ describe("the Claude seat's transcript copy", () => {
       const held = transcripts.index(SESSION);
       expect(held.entries.map((entry) => entry.uuid)).toEqual(["u0"]);
       // INF-2392: the unfinished line is its own copy, not a view of the whole read.
-      const { partial } = held as unknown as { partial: Buffer };
+      const { partial } = (held as unknown as { scan: { partial: Buffer } }).scan;
       expect(partial.toString("utf8")).toBe('{"type":"assis');
       expect(partial.buffer.byteLength).toBeLessThan(Buffer.byteLength(written));
       appendFileSync(source, `tant","uuid":"u1"}\n${turnLines(2, 1)}`);

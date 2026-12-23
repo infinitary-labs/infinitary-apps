@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "aa0abbcc99135b0a"
   "#mcp-servers":
-    "85b4183bd4e027f3"
+    "9d6b0ea9476ebd48"
   "#several-accounts-of-one-service":
     "b3affd772cd8322a"
   "#use-on":
@@ -206,6 +206,7 @@ O Infinitary move a chave para [Segredos](/pt-br/secrets/), e a linha guarda só
 O servidor recebe a chave toda vez que é iniciado, sem perguntar a você.
 Seu imediato e sua tripulação nunca a veem.
 Remover o servidor esquece as chaves dele.
+Para que um servidor lento que roda como programa possa levar mais de 60 segundos para responder a uma chamada, coloque também `MCP_CALL_TIMEOUT=300` (em segundos) no começo da linha **Executa**; ele fica na linha e não é movido para os segredos.
 
 Para mudar o comando de um servidor local, abra o menu no fim da linha dele, escolha **Editar comando** e depois **Salvar**.
 O Infinitary mantém as chaves salvas, verifica as ações do novo programa e só remove as aprovações anteriores quando ele responde.

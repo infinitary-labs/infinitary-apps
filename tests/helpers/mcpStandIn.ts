@@ -81,6 +81,12 @@ function noteOf(book: NotesBook, id: number): string {
   return book.notes[id - 1] ?? `There is no note ${id}.`;
 }
 
+/** A slow tool, for the call time limit's tests: a child started with NOTES_DELAY_MS answers that late. */
+async function slowIfAsked(): Promise<void> {
+  const delay = Number(process.env.NOTES_DELAY_MS ?? 0);
+  if (delay > 0) await new Promise((done) => setTimeout(done, delay));
+}
+
 function modernNotes(
   book: NotesBook,
   added: () => void,
@@ -94,7 +100,10 @@ function modernNotes(
   server.registerTool(
     "list_notes",
     { ...LIST, inputSchema: z.object({}), annotations: { readOnlyHint: true } },
-    async () => ({ content: [{ type: "text", text: listed(book) }] }),
+    async () => {
+      await slowIfAsked();
+      return { content: [{ type: "text", text: listed(book) }] };
+    },
   );
   server.registerTool(
     "getNote",
@@ -159,7 +168,10 @@ function legacyNotes(
   server.registerTool(
     "list_notes",
     { ...LIST, inputSchema: {}, annotations: { readOnlyHint: true } },
-    async () => ({ content: [{ type: "text", text: listed(book) }] }),
+    async () => {
+      await slowIfAsked();
+      return { content: [{ type: "text", text: listed(book) }] };
+    },
   );
   server.registerTool(
     "getNote",

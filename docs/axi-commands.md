@@ -68,7 +68,7 @@ That answer is kept for the task's next command: if it has finished by then, tha
 A browser command's refusal only because the captain held the browser, or was asked to (`held` on the answer, set where `BrowserControl.held` makes it), did nothing, so it is never served: the next command runs in its place and reads who holds the browser now, so a command kept while the captain took control never answers after Return control that he still holds it.
 The bare browser command never refuses: any other kept refusal it reads goes under `earlier:` above a fresh look at the page.
 The bare command is the way to look again, so an action is never sent twice.
-A shell with no limit, such as the Claude client's, waits for every answer except file copies and bridged app-tool verbs, which still park before the command process's one-minute bound so a slow effect never loses its answer.
+A shell with no limit, such as the Claude client's, waits for every answer except file copies, integration calls and bridged app-tool verbs, which still park before the command process's one-minute bound so a slow effect never loses its answer.
 Every answer comes back through the shell that ran the command, and on a loaded Mac that way back, or the app's own process, can be held up past the limit, which no margin covers.
 So a request tells the shell whose id it carries that its command reached the app (`JobManager.answering`), and that shell waits for the answer to come back instead of turning it into a background job.
 It waits at most one limit more, so a shell that goes on with other work after the command still becomes a job.
@@ -162,7 +162,9 @@ The crewmate waits for the existing `write-answered` outcome instead of authorin
 Nothing runs; it prints each row's state (asking, allowed, same or refused) under a note saying what waits on the app's card, and a list that is not JSON, not a list or malformed exits 2.
 A task on this Mac is granted it whenever the host has a command process, and a task on a computer that runs work where the home says it reaches them (`docs/integrations.md`, "On a computer that runs work").
 Its kept answers follow the shell's limit as the browser's do.
-There, a call waits on this Mac at most until 750 milliseconds before the command process would be stopped, so the command always prints an answer, and a call not yet sent then is never sent.
+On this Mac a `call` still running 750 milliseconds before the command process would be stopped (60 seconds in) is kept the same way, even for a shell with no limit of its own, and is never abandoned or sent twice: the next integrations command prints its answer under `earlier:` (one that comes while the call still runs answers `BUSY` before the command process is stopped, and leaves the answer kept), so a call on an MCP server whose line sets a longer `MCP_CALL_TIMEOUT` (`docs/integrations.md`, "MCP servers") still reaches the crewmate.
+On a computer that runs work, a list, a show or an ask ahead waits on this Mac at most until 750 milliseconds before the command process would be stopped, so the command always prints an answer, and one not yet sent then is never sent.
+A `call` there has no such end: it waits as long as the task runs and is sent when this Mac can be reached again, so one made while this Mac is asleep goes out when it wakes, and its answer is kept for the next command.
 
 ## The files command
 
@@ -480,6 +482,7 @@ The task browser journeys (`tests/e2e/task-browser*.spec.ts`) drive every browse
 When the shell itself becomes a background job, the helper ends the turn until that job's exit wake supplies its output, or until the wake after a restart says the quit stopped it, ignoring the receipt's partial output and unrelated or repeated job exits rather than running the browser action again.
 `tests/mockProvider.test.ts` exercises those answers through the provider's request interface using the shell tool's receipt and the host's rendered exit wake, including a job whose output itself asks for the next look.
 `channel.test.ts` also runs `infinitary-integrations-axi`: list, show and call reach only the integrations the task was granted, a refusal exits 1, a malformed input exits 2 before reaching them, and a task without the command is answered `NO_TOOL`.
+`channel.keptCall.integration.test.ts` holds that a call outlasting the command's bound is kept for the next command, which answers `BUSY` while it runs and then the kept answer, the call sent once.
 `placedOutside.test.ts` runs it from a Pi crewmate's shell on a computer that runs work, across the connection to this Mac's integrations (`docs/integrations.md`, "Tests").
 `channel.test.ts` also runs `infinitary-files-axi`: the computers, a listing and a copy reach only the task's own files, and a copy past the shell's limit answers `running` and is read with the next look; `placedOutside.test.ts` runs it across the connection in both directions (`docs/files.md`, "Tests").
 `tests/release-contract.test.ts` holds the launcher, its identical POSIX copies, `infinitary-win-launch`, the thirteen crew `.cmd` launchers and the absence of `.cmd` launchers for `infinitary-axi` and `infinitary-inbox-axi` shipped outside the archive.

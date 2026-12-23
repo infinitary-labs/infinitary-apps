@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "aa0abbcc99135b0a"
   "#mcp-servers":
-    "85b4183bd4e027f3"
+    "9d6b0ea9476ebd48"
   "#several-accounts-of-one-service":
     "b3affd772cd8322a"
   "#use-on":
@@ -206,6 +206,7 @@ Infinitary chuyển khóa vào [Bí mật](/vi/secrets/), và dòng lệnh chỉ
 Máy chủ nhận khóa mỗi lần khởi chạy, mà không hỏi bạn.
 Thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy nó.
 Gỡ bỏ máy chủ sẽ quên các khóa của nó.
+Để một máy chủ chậm chạy như một chương trình được phép mất hơn 60 giây để trả lời một lệnh gọi, hãy đặt thêm `MCP_CALL_TIMEOUT=300` (tính bằng giây) ở đầu dòng **Chạy**; nó nằm lại trên dòng và không được chuyển vào Bí mật.
 
 Để đổi lệnh của một máy chủ cục bộ, mở menu ở cuối hàng của nó, chọn **Sửa lệnh**, rồi **Lưu**.
 Infinitary giữ các khóa đã lưu, kiểm tra các thao tác của chương trình mới, và chỉ xóa các phê duyệt trước đó khi chương trình mới đã phản hồi.

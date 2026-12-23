@@ -28,7 +28,7 @@ export function mcpProgramKeys({
   /**
    * Keep a line's values in Secrets, each under a fresh reference labelled
    * with the server and its variable, and answer the line naming them; a
-   * line with no values, or only those that stay on it such as PATH, is
+   * line with no values, or only those that stay on it such as PATH or MCP_CALL_TIMEOUT, is
    * answered as it is. Undefined when Secrets cannot keep them now, with
    * none of them kept.
    */

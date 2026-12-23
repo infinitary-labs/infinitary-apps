@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "aa0abbcc99135b0a"
   "#mcp-servers":
-    "85b4183bd4e027f3"
+    "9d6b0ea9476ebd48"
   "#several-accounts-of-one-service":
     "b3affd772cd8322a"
   "#use-on":
@@ -206,6 +206,7 @@ Infinitary 会把密钥移到[机密](/zh-hans/secrets/)中，这一行只保留
 服务器每次启动时都会得到这个密钥，不会询问你。
 你的大副和船员永远看不到它。
 移除服务器会忘记它的密钥。
+如果想让以程序方式运行的较慢服务器用超过 60 秒来回应一次调用，也请把 `MCP_CALL_TIMEOUT=300`（单位为秒）放在“**运行**”一行的开头；它会留在这一行，不会被移入密钥。
 
 要更改本地服务器的命令，请打开该行末尾的菜单，选择**编辑命令**，再选择**保存**。
 Infinitary 会保留已保存的密钥，检查新程序的操作，并在新程序响应后才清除之前的批准。

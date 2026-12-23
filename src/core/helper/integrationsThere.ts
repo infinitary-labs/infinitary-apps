@@ -19,8 +19,9 @@ export type AskHomeForIntegrations = (
  * (`inf:work:use-integration`). The home answers it with its own integrations
  * and sign-ins under the task's rules, and keeps the answer, so one asked
  * again after a drop is answered once. Nothing of a sign-in is here. The
- * command's `signal` ends a wait it could no longer answer: one never sent
- * then is not sent when the home returns.
+ * command's `signal` ends a list, a show or an ask ahead it could no longer
+ * answer: one never sent then is not sent when the home returns. A call gets
+ * no ending signal: it waits for the home and is sent when the home returns.
  */
 export function integrationsAskedOfHome(
   ask: AskHomeForIntegrations,

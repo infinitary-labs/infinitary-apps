@@ -92,8 +92,7 @@ describe("modelJudge", () => {
     expect(await judge([item])).toEqual([{ namesButton: true }]);
   });
 
-  // The Claude judge answers in free text; on a Gemini 3.1 Live replay one
-  // answer carried a sentence after its JSON, and the replay lost that call.
+  // The Claude judge answers in free text, so a sentence can follow its JSON.
   it("reads the answer's JSON object when words follow it, a brace in its strings included", async () => {
     const judge = modelJudge(
       async () =>

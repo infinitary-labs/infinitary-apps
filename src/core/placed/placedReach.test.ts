@@ -407,7 +407,7 @@ describe("a task that runs on a computer that runs work", () => {
     ).toEqual([]);
   });
 
-  // INFI-58's reproduction report: a crewmate's report command went on as a
+  // Upstream issue #1852: a crewmate's report command went on as a
   // background job and reached the home after its turn had ended there. The
   // task showed running for hours, and no interrupt ended it.
   it("ends the turn a late report opened when it is interrupted, and sends the words waiting on it", async () => {
@@ -439,7 +439,52 @@ describe("a task that runs on a computer that runs work", () => {
     );
   });
 
-  // INFI-58: an interrupt answers why the task still shows running when it
+  it("ends the turn a late report opened at the twenty-minute check, counting the report once (#1852)", async () => {
+    const at = await world();
+    model([
+      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
+      { text: "Done." },
+    ]);
+    await at.start("t-quiet");
+    const home = at.home();
+    await expect.poll(() => home.tasks.get("t-quiet")?.outcome).toBe("Merge request open.");
+    await expect.poll(() => home.tasks.get("t-quiet")?.activity).toBe("idle");
+    await home.placed.answer(at.deviceId, "inf:work:report", {
+      task: "t-quiet",
+      callId: "report-quiet",
+      text: "The check finished too.",
+    });
+
+    home.supervisor.watch.checkQuietTasks(now() + QUIET_CARD_MS);
+
+    await expect.poll(() => home.tasks.get("t-quiet")?.activity).toBe("idle");
+    const reports = home.tasks
+      .timeline("t-quiet")
+      .filter((event) => event.kind === "report" && event.text === "The check finished too.");
+    expect(reports).toHaveLength(1);
+  });
+
+  it("leaves a turn still working there running when a report comes in (#1852)", async () => {
+    const at = await world();
+    const slow = gate();
+    stops.push(() => slow.open());
+    model([{ held: slow.held, text: "The suite passed." }]);
+    await at.start("t-busy");
+    await expect.poll(() => api.openRequests()).toBe(1);
+    const home = at.home();
+    await home.placed.answer(at.deviceId, "inf:work:report", {
+      task: "t-busy",
+      callId: "report-busy",
+      text: "Halfway through the suite.",
+    });
+
+    expect(await home.placed.confirm("t-busy")).toBe(false);
+    expect(home.tasks.get("t-busy")?.activity).toBe("running");
+    slow.open();
+    await expect.poll(() => home.tasks.get("t-busy")?.activity).toBe("idle");
+  });
+
+  // Upstream issue #1852: an interrupt answers why the task still shows running when it
   // cannot reach the computer that runs the turn.
   it("says which computer an interrupt waits for while it is out of reach, and ends the turn once it is back", async () => {
     const at = await world();

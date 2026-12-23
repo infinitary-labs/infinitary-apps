@@ -34,10 +34,12 @@ export class CrewStops {
     mode: "interrupt" | "cancel",
     source: InterruptSource = { actor: "firstmate", via: "tool", decision: null },
     closingSentence?: string,
-  ): Promise<{ approvalEnded?: true }> {
+  ): Promise<{ approvalEnded?: true; stillRunningOn?: string }> {
     const ended = (revoked: boolean) => (revoked ? { approvalEnded: true as const } : {});
-    if (mode !== "cancel" || !closingSentence)
-      return ended(await this.interruptOnce(taskId, mode, source));
+    if (mode !== "cancel" || !closingSentence) {
+      const revoked = await this.interruptOnce(taskId, mode, source);
+      return { ...ended(revoked), ...(mode === "interrupt" ? this.stopWaits(taskId) : {}) };
+    }
     // The first mate's cancel carries its sentence to the close it brings
     // about, now or when the stopped turn ends (INF-547), keyed by the
     // record the close names.
@@ -53,6 +55,15 @@ export class CrewStops {
     // With no turn left to end, no later close will take it.
     if (!this.core.tasks.has(id)) this.core.settling.closing.forgetClosingSentence(id);
     return ended(revoked);
+  }
+
+  /** The computer a stop could not reach, whose turn therefore still shows running here. */
+  private stopWaits(taskId: string): { stillRunningOn?: string } {
+    const task = this.core.tasks.get(this.core.options.tasks.resolve(taskId)?.id ?? taskId);
+    if (!task?.turn.running || !this.core.facts.outOfReach(task.id)) return {};
+    return {
+      stillRunningOn: this.core.moves.computerName(this.core.facts.machineOf(task.id)),
+    };
   }
 
   /** True when this stop or cancel is what revoked the task's kept merge approval. */

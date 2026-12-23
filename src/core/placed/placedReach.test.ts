@@ -407,6 +407,63 @@ describe("a task that runs on a computer that runs work", () => {
     ).toEqual([]);
   });
 
+  // INFI-58's reproduction report: a crewmate's report command went on as a
+  // background job and reached the home after its turn had ended there. The
+  // task showed running for hours, and no interrupt ended it.
+  it("ends the turn a late report opened when it is interrupted, and sends the words waiting on it", async () => {
+    const at = await world();
+    model([
+      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
+      { text: "Done." },
+      { text: "Read your follow-up." },
+    ]);
+    await at.start("t-late");
+    const home = at.home();
+    await expect.poll(() => home.tasks.get("t-late")?.outcome).toBe("Merge request open.");
+    await expect.poll(() => home.tasks.get("t-late")?.activity).toBe("idle");
+
+    await home.placed.answer(at.deviceId, "inf:work:report", {
+      task: "t-late",
+      callId: "report-late",
+      text: "The check finished too.",
+    });
+    const requests = api.requests.length;
+    await home.supervisor.steer.steerCrewmate("t-late", "Now check the header.");
+    await home.supervisor.sessions.interruptCrewmate("t-late", "interrupt");
+
+    await expect.poll(() => said(api.requests[requests])).toContain("Now check the header.");
+    await expect.poll(() => home.tasks.get("t-late")?.outcome).toBe("Read your follow-up.");
+    await expect.poll(() => home.tasks.get("t-late")?.activity).toBe("idle");
+    expect(home.tasks.timeline("t-late").map((event) => event.text)).not.toContain(
+      UNHEARD_END_NOTE,
+    );
+  });
+
+  // INFI-58: an interrupt answers why the task still shows running when it
+  // cannot reach the computer that runs the turn.
+  it("says which computer an interrupt waits for while it is out of reach, and ends the turn once it is back", async () => {
+    const at = await world();
+    const slow = gate();
+    stops.push(() => slow.open());
+    model([{ held: slow.held, text: "Never read." }]);
+    await at.start("t-wait");
+    await expect.poll(() => api.openRequests()).toBe(1);
+    const home = at.home();
+    const computer = at
+      .pairing()
+      .list()
+      .find((device) => device.id === at.deviceId)?.name;
+    await home.drop();
+    await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
+
+    const answer = await home.supervisor.sessions.interruptCrewmate("t-wait", "interrupt");
+
+    expect(answer).toEqual({ stillRunningOn: computer });
+    expect(home.tasks.get("t-wait")?.activity).toBe("running");
+    await home.listen();
+    await expect.poll(() => home.tasks.get("t-wait")?.activity).toBe("idle");
+  });
+
   it("follows a turn a home restart left running there, with no second prompt, and keeps the report it already gave", async () => {
     const at = await world();
     const slow = gate();

@@ -1,6 +1,16 @@
 import { realpathSync } from "node:fs";
-import { chmod, copyFile, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import {
+  chmod,
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
+import { basename, join, resolve } from "node:path";
 import type { Card } from "@shared/cards";
 import {
   SECRET_APPROVAL_CARD_WORDS,
@@ -514,6 +524,10 @@ describe("Allow for this task on a computer that runs work", () => {
       await rm(program);
       await copyFile(process.execPath, program);
       await chmod(program, 0o755);
+      // A Node built against a shared libnode, as Homebrew's is, looks for it beside itself.
+      const libraries = resolve(realpathSync(process.execPath), "../../lib");
+      for (const name of await readdir(libraries).catch(() => []))
+        if (name.startsWith("libnode.")) await symlink(join(libraries, name), join(f.cwd, name));
       const cards = h.cards.length;
       const other = await there.inject(f.use("other-content", [program, ...code]));
       await h.settled(other.request);

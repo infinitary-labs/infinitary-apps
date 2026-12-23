@@ -122,7 +122,7 @@ test("How it sounds sets Grok Voice's speaker and pace, reaching a call under wa
     await expect.poll(() => standIn?.closes ?? 0).toBeGreaterThan(closed);
   });
 
-  await test.step("a setup xAI refuses opens the next call at Standard, and Settings names the voice and pace it carried", async () => {
+  await test.step("a setup xAI refuses opens the next call live at Standard, and Settings names the voice and pace it carried", async () => {
     const live = standIn as VoiceStandIn;
     live.refusesSetup = (session) =>
       "speed" in ((session.audio as { output?: object } | undefined)?.output ?? {});
@@ -134,6 +134,10 @@ test("How it sounds sets Grok Voice's speaker and pace, reaching a call under wa
     // Settings reads the list as it opens, so the refusal shows when it opens again.
     await focusOn(tab);
     await pressKey(tab, "Escape");
+    await expect(page.locator("[data-prompt-dock] [data-call-row]")).toHaveAttribute(
+      "data-call-row",
+      "live",
+    );
     await pressWindowKey(app.app, ",", ["meta"]);
     await focusOn(tab);
     await pressKey(tab, "Enter");

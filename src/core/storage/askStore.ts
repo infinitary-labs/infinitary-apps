@@ -658,6 +658,7 @@ export class AskStore {
   listFollowedNewest(): Pick<AskRecord, "id" | "at" | "text">[] {
     return prepared(
       this.db,
+      // i18n-exempt: SQL, never shown to a person
       `SELECT id, at, text FROM captain_asks WHERE followed = 1 AND taken_back_at IS NULL
        ORDER BY at DESC, rowid DESC`,
     ).all() as Pick<AskRecord, "id" | "at" | "text">[];

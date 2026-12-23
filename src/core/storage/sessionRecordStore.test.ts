@@ -1,6 +1,6 @@
 import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { SessionCopier, SessionMirrorOutcome } from "./sessionCopyThread";
 import { SessionRecordStore } from "./sessionRecordStore";
@@ -272,8 +272,13 @@ describe("the Claude seat's transcript copy", () => {
         const written = long(14);
         writeFileSync(source, `${written.map(line).join("")}{"type":"assis`);
         await transcripts.mirror(SESSION, source);
+        const reads = vi.spyOn(Buffer, "alloc");
         if (how === "catchUp") await transcripts.catchUp(SESSION);
         const held = transcripts.index(SESSION);
+        const sizes = reads.mock.calls.map(([size]) => size);
+        reads.mockRestore();
+        // No read takes the file whole, however long it is.
+        expect(Math.max(...sizes)).toBe(4 * 1024 * 1024);
         expect(held.entries).toEqual(
           written.map(({ type, uuid, parentUuid }) => ({ type, uuid, parentUuid })),
         );

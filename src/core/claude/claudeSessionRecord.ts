@@ -10,7 +10,7 @@ import type {
   SessionSidecarRecord,
 } from "../storage/sessionRecordStore";
 import type { ClaudeTranscriptLookup } from "./claudeTranscript";
-import { chainTo, PrefixDigest } from "./prefixDigest";
+import { chainTo, PrefixDigest, type PrefixFingerprint } from "./prefixDigest";
 
 /** A message a rolling session pushed to its client, and whether a turn took it in. */
 export type Pushed = {
@@ -297,7 +297,7 @@ export class ClaudeSessionRecord {
             const { found, ...served } = asServed(first);
             return {
               ...served,
-              prefix: found ? this.prefix.of(chainTo(byUuid, served.parentEntryId)) : null,
+              prefix: found ? this.prefixOf(chainTo(byUuid, served.parentEntryId)) : null,
             };
           })()
         : null;
@@ -308,6 +308,17 @@ export class ClaudeSessionRecord {
         return served;
       });
     return { sessionFile: this.store.transcriptPath(sessionId), prompt, steers };
+  }
+
+  /** The chain's fingerprint, or null when the copy could not be read for it: a turn closes either way. */
+  private prefixOf(chain: SessionRecordEntry[]): PrefixFingerprint | null {
+    try {
+      return this.prefix.of(chain);
+    } catch (caught) {
+      // i18n-exempt: a line in the app's log
+      this.note(`the prompt's prefix could not be read: ${String(caught)}`);
+      return null;
+    }
   }
 
   /**

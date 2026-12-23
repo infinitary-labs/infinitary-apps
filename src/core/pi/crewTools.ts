@@ -304,7 +304,8 @@ export type CrewDelegate = NamedWords & {
     mode: "interrupt" | "cancel",
     closingSentence?: string,
   ): Promise<
-    { approvalEnded?: true; refused?: string; wrote?: string[]; lost?: string } | undefined
+    | { approvalEnded?: true; stillRunningOn?: string; refused?: string; wrote?: string[]; lost?: string }
+    | undefined
   >;
   crewStatus(taskId?: string): CrewStatusEntry[];
   /**
@@ -379,6 +380,10 @@ export type CrewDelegate = NamedWords & {
  */
 export const STOP_ENDED_APPROVAL =
   "This stop ended the kept merge approval: it does not carry on, whatever the checks read next, so never tell the crewmate that it does. Only a new merge card the captain clicks merges the change.";
+
+/** An interrupt whose computer could not take it: why the task still shows running. */
+export const stopWaitsWords = (taskId: string, computer: string) =>
+  `Task ${taskId} is not stopped yet: ${computer} is out of reach or updating, so its turn still shows running here. The stop goes to it once it is back, and the turn ends here when it answers.`;
 
 export const CLOSING_SENTENCE_DESCRIPTION =
   "Required except done answered or carried_on, and then too when the close ends the captain's merge click on a card: one plain sentence for the captain on what became of the work and why, which the app also writes in that card's thread as your line.";
@@ -1053,7 +1058,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         text:
           params.mode === "cancel"
             ? `Cancelled task ${params.task_id}.${wrote}${done?.lost ? ` ${done.lost}` : ""}`
-            : `Interrupted task ${params.task_id}; it remains steerable.${done?.approvalEnded ? ` ${STOP_ENDED_APPROVAL}` : ""}${wrote}`,
+            : `${done?.stillRunningOn ? stopWaitsWords(params.task_id, done.stillRunningOn) : `Interrupted task ${params.task_id}; it remains steerable.`}${done?.approvalEnded ? ` ${STOP_ENDED_APPROVAL}` : ""}${wrote}`,
       };
     },
   });

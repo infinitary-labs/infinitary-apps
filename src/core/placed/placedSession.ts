@@ -167,11 +167,12 @@ export class PlacedSession implements ModelSession {
     | { turn: number; orderId: string; adopted: boolean; seen: boolean; answered?: number }
     | undefined;
   /**
-   * A client continuation, a replayed report whose prompt's start is before the kept checkpoint,
-   * or work an open found there with no turn named (`found`): a continuation, or a prompt's turn
-   * whose start is still on its way and then stands for it (`started`).
+   * A client continuation; a replayed report whose prompt's start is before the kept checkpoint;
+   * work an open found there with no turn named (`found`): a continuation, or a prompt's turn
+   * whose start is still on its way and then stands for it (`started`); or a report that arrived
+   * with nothing followed here (`late`), as from a command that outlived its turn there.
    */
-  private continuing: "client" | "report" | "found" | undefined;
+  private continuing: "client" | "report" | "found" | "late" | undefined;
   /** The newest turn that ended there. */
   private lastEnded = 0;
   private undelivered: string[] = [];
@@ -672,8 +673,21 @@ export class PlacedSession implements ModelSession {
       if (this.continuing === continuing) this.continuing = undefined;
     } else if (continuing) {
       this.continuing = undefined;
-      this.emit({ type: "continuation_ended", unheard: true });
+      // A late report's turn lost no end: the one it came from was heard.
+      this.emit({
+        type: "continuation_ended",
+        ...(continuing === "late" ? {} : { unheard: true }),
+      });
     }
+  }
+
+  /**
+   * A report the computer asked this Mac to take. The crew opens a turn for
+   * one that arrives while it holds none, so that boundary is followed here
+   * too: without it the computer's idle answer finds nothing to end.
+   */
+  followLateReport(): void {
+    this.follow("late");
   }
 
   /**
@@ -683,8 +697,12 @@ export class PlacedSession implements ModelSession {
    * the same turn the supervisor follows.
    */
   followReport(): void {
+    this.follow("report");
+  }
+
+  private follow(kind: "report" | "late"): void {
     if (this.isStreaming()) return;
-    this.continuing = "report";
+    this.continuing = kind;
     this.emit({ type: "continuation_started" });
   }
 
@@ -742,6 +760,9 @@ export class PlacedSession implements ModelSession {
     const asked =
       (running && !running.adopted ? this.prompts.get(running.orderId) : undefined) ??
       [...this.prompts.values()].find((prompt) => prompt.turn === event.turn);
+    // A report's boundary ends with whichever turn ends next, a prompt's too.
+    const report = this.continuing === "report" || this.continuing === "late";
+    if (report) this.continuing = undefined;
     const error = unheard
       ? this.link.unheard()
       : event.outcome === "interrupted"
@@ -777,8 +798,6 @@ export class PlacedSession implements ModelSession {
       asked.resolve(this.unreadPrompt ? "unread" : undefined);
       return;
     }
-    const report = this.continuing === "report";
-    if (report) this.continuing = undefined;
     if (running?.adopted || report)
       this.emit(
         unheard

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "stuck-turn-on-another-computer",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A finished turn on another computer no longer stays shown as running",
+      "body": "A report that arrived after its turn had already ended on another computer could leave the task shown as running, and interrupting did nothing. An interrupt, or the check after twenty quiet minutes, now ends it and your waiting words are sent. When that computer is out of reach, the first mate is told the stop is waiting for it.",
+      "noPicture": "No screen changes: the task reads idle again when its turn is over.",
+      "noDocsSite": "The docs site describes interrupting a task; this fix makes it work as described.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

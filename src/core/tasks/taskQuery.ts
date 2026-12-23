@@ -11,12 +11,18 @@ import type { TaskListRowKey } from "@shared/taskListRow";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
 import type { TaskTime, TaskTimeSpan } from "@shared/taskTime";
 import { attachmentPath } from "../attachments";
-import { readerTimeline, servedTaskTitle } from "../orchestrator/readerData";
+import {
+  readerResolvedEvent,
+  readerSavedAnswer,
+  readerTimeline,
+  servedTaskTitle,
+} from "../orchestrator/readerData";
 import type { CardResolution } from "../storage/cardStore";
 import { currentReceipt } from "../storage/changeProjection";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
 import type { MarkerMatch } from "../storage/taskMarkerStore";
 import type { TaskDelivery, TaskRecord, TaskStatus } from "../storage/taskRecords";
+import type { TaskMatch } from "../storage/taskSearch";
 import type { TaskSelection, TaskSelectionInput } from "../storage/taskSelection";
 import type { WindowUsage, WindowUsageInput } from "../storage/windowUsage";
 import type { TagReader } from "../workspace/tagReader";
@@ -58,7 +64,11 @@ export type TaskQueryInput = {
   key?: string;
   /** The explicitly requested field; only timeline reads load its retained source bodies. */
   field?: string;
-  /** Case-insensitive substring over title and goal. */
+  /**
+   * Today's case-insensitive substring over title and goal first, then the
+   * tasks the record's word index finds across every part of their record,
+   * each list row with its `match`.
+   */
   text?: string;
   /** Children of this task (key or id). */
   parent?: string;
@@ -138,6 +148,8 @@ export type TaskTimeRead = { events: readonly TaskEvent[] } & Partial<TaskReadAh
 /** What the core's composition supplies beyond the record; each absent says nothing. */
 export type TaskQueryReach = {
   select?: (input: TaskSelectionInput) => Promise<TaskSelection>;
+  /** Where a later page of a kept text search's rows matched, read off the main thread. */
+  matches?: (input: { ids: string[]; text: string }) => Promise<Record<string, TaskMatch>>;
   pendingResponses?: (taskId: string) => import("@shared/crewResponses").ResponseRequest[];
   timeline?: Pick<TaskTimeline, "sources" | "replyUnder">;
   /** A project's folder on the computer where the first mate lives. */
@@ -202,6 +214,8 @@ function queryResolution(resolved: CardResolution, newestBody?: string): TaskQue
 }
 
 export type TaskQueryRow = {
+  /** On a text search's list row: where the words matched, its reference and a snippet. */
+  match?: ServedTaskMatch;
   /** Retained entries and exact sources, shared with Activity. Explicit timeline field reads only. */
   timeline?: ReturnType<TaskTimeline["sources"]>;
   /** Every conversation on this task; earlier attempts keep their own lists. By-key only. */
@@ -448,6 +462,34 @@ export function taskListRow(row: TaskQueryRow): TaskListRow {
     ...(row.hold ? { hold: row.hold } : {}),
     ...(row.closed_reason ? { closed_reason: row.closed_reason } : {}),
     ...(row.matching_markers ? { matching_markers: row.matching_markers } : {}),
+    ...(row.match ? { match: row.match } : {}),
+  };
+}
+
+/** A list row's match as an agent reads it (`TaskMatch`). */
+export type ServedTaskMatch = Omit<TaskMatch, "marked">;
+
+/**
+ * A match as the list serves it: a snippet of an unsafe data reader's words
+ * keeps their fence, marked the same on every read, as the by-key read marks
+ * them (docs/agents-reach.md, "An unsafe data reader"). A reader task's words
+ * are its own except the captain's messages attached to it.
+ */
+function servedMatch(
+  record: TaskRecord,
+  match: TaskMatch | undefined,
+): ServedTaskMatch | undefined {
+  if (!match) return undefined;
+  const { marked, snippet, ...rest } = match;
+  if (snippet === undefined) return rest;
+  const reader =
+    marked === true ||
+    (record.shape?.unsafe_data_reader === true && match.in !== "captain's message");
+  return {
+    ...rest,
+    snippet: reader
+      ? readerSavedAnswer(`search:${record.id}:${match.in}:${match.ref ?? ""}`, snippet)
+      : snippet,
   };
 }
 
@@ -637,7 +679,21 @@ async function selectAndQuery(
       queryTasks(tasks, input, args[2], args[3], args[4], reach, undefined, ahead);
     return reach.step ? reach.step(build) : build();
   }
+  const text = input.text?.trim();
+  if (input.ids && text && reach?.matches && !input.key && !input.projects) {
+    tasks.searchIndex?.catchUp();
+    const ids = input.ids.slice(0, TASK_QUERY_MAX_LIMIT);
+    const matches = await reach.matches({ ids, text });
+    const build = () =>
+      queryTasks(tasks, input, args[2], args[3], args[4], reach, {
+        ids,
+        total: ids.length,
+        matches,
+      });
+    return reach.step ? reach.step(build) : build();
+  }
   if (!reach?.select || input.key || input.ids || input.projects) return queryTasks(...args);
+  if (text) tasks.searchIndex?.catchUp();
   const asked = listSelection(tasks, input);
   if (!asked) return { rows: [], total: 0 };
   const selection = await reach.select(asked);
@@ -666,11 +722,14 @@ export function queryTasks(
     const projectKeys = new Map(tasks.projects.list().map((entry) => [entry.id, entry.key]));
     const wanted = input.ids.slice(0, TASK_QUERY_MAX_LIMIT);
     const found = new Map(tasks.getMany(wanted).map((record) => [record.id, record]));
+    const text = input.text?.trim();
+    const matches = text ? (selection?.matches ?? tasks.matches({ ids: wanted, text })) : {};
     const rows = wanted.flatMap((id) => {
       const record = found.get(id);
-      return record
-        ? [windowRow(tasks, record, toRow(tasks, record, projectKeys, repoName), input)]
-        : [];
+      if (!record) return [];
+      const match = servedMatch(record, matches[id]);
+      const row = windowRow(tasks, record, toRow(tasks, record, projectKeys, repoName), input);
+      return [{ ...row, ...(match ? { match } : {}) }];
     });
     return { rows: withMatchingMarkers(tasks, input, rows), total: rows.length };
   }
@@ -785,6 +844,10 @@ export function queryTasks(
               ? { validation_assignment: record.delivery.validationAssignment }
               : {}),
             ...(one ? (reach.placeOf?.(record) ?? {}) : {}),
+            ...(() => {
+              const match = one ? undefined : servedMatch(record, selected?.matches?.[record.id]);
+              return match ? { match } : {};
+            })(),
           };
         }),
     matched,

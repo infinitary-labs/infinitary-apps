@@ -14,6 +14,7 @@ import type { RecentFamilies } from "../storage/costLimitStore";
 import type { WarmableTable } from "../storage/queryIndexes";
 import type { SavedWorkPage } from "../storage/savedWork";
 import type { SessionTurnsRead } from "../storage/sessionTurns";
+import type { TaskMatch } from "../storage/taskSearch";
 import type {
   ClosedTaskSearch,
   ClosedTaskSearchInput,
@@ -86,6 +87,13 @@ export class RecordReader {
 
   tasks(input: TaskSelectionInput): Promise<TaskSelection> {
     return this.read({ kind: "tasks", input }) as Promise<TaskSelection>;
+  }
+
+  /** Where a later page of a kept text search's rows matched (`matchTasks`). */
+  taskMatches(input: { ids: string[]; text: string }): Promise<Record<string, TaskMatch>> {
+    return (
+      this.read({ kind: "taskMatches", input }) as Promise<{ matches: Record<string, TaskMatch> }>
+    ).then((answer) => answer.matches);
   }
 
   /** The window's search of earlier work (`TaskProtocol.search`). */

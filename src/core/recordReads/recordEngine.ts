@@ -8,7 +8,12 @@ import { savedWorkPage } from "../storage/savedWork";
 import { SessionTurnsReader } from "../storage/sessionTurns";
 import { TaskEventStore } from "../storage/taskEventStore";
 import { TaskStore } from "../storage/taskRecords";
-import { registerTaskSearch, selectClosedTasks, selectTasks } from "../storage/taskSelection";
+import {
+  matchTasks,
+  registerTaskSearch,
+  selectClosedTasks,
+  selectTasks,
+} from "../storage/taskSelection";
 import { RECORDED_USAGE_NAMES, UsageStore } from "../storage/usageStore";
 import { usageWrapped } from "../storage/usageWrapped";
 import type {
@@ -106,6 +111,8 @@ export class RecordReadEngine {
         return selectClosedTasks(this.db, request.input);
       case "cards":
         return selectCardSlice(this.db, request.input);
+      case "taskMatches":
+        return { matches: matchTasks(this.db, request.input) };
       case "placed":
         return {
           data: data

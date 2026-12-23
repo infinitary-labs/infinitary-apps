@@ -1295,6 +1295,10 @@ export class CrewWatch {
 
   /** The idle reconciler over every live idle record (docs/report-sort.md; idleLadder.ts). */
   reconcileIdle(now: number): void {
+    // Here, not in the ready sweep: the boot's ready sweep runs before the first
+    // mate's wake path is attached and before the job ends the last run left are
+    // on their lanes (services.ts).
+    this.core.reviews.tellHeldUnstated();
     this.core.ladder.reconcileIdle(now);
   }
 
@@ -1327,7 +1331,6 @@ export class CrewWatch {
     this.core.cards.fileMissingHostCardTasks();
     // A fix whose return to its reviewer lost its computer goes once it is back.
     void this.core.reviews.resumeLostReturns();
-    this.core.reviews.tellHeldUnstated();
     // Only a sweep with a move to drive yields here, so one with none keeps its order.
     if (this.core.options.tasks.listWithComputerMove().length > 0) {
       await this.core.moves.driveComputerMoves();

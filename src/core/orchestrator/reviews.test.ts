@@ -17,10 +17,12 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  reboot,
   reportTurn,
   reviewTurn,
   SETTLE_DISCARD,
   SETTLE_MERGE,
+  served,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
@@ -28,10 +30,12 @@ import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { recoverAtBoot } from "../bootRecovery";
 import { initOverflowDir } from "../overflow";
 import { crewmateCardPicturesDir } from "../paths";
 import type { CrewMachines } from "../placed/crewMachines";
 import { taskProjects } from "../routing/taskProjects";
+import { JobEnds, memoryJobRows } from "../session/conversationRules";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { taskFeedLine } from "../tasks/taskFeed";
@@ -1568,7 +1572,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
 
         job = { jobId: "job-1", command: "pnpm test", startedAt: Date.now() };
         await reportTurn(reviewer, reviewId, "Waiting for the tests to finish.");
-        await supervisor.watch.sweepGates(Date.now());
+        supervisor.watch.reconcileIdle(Date.now());
         expect(notices()).toEqual([]);
 
         if (end === "stuck") job = { ...job, startedAt: Date.now() - JOB_BOUND_MS };
@@ -1577,7 +1581,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
           await supervisor.steer.steerCrewmate(reviewId, "the tests finished");
           await tick();
           // A turn that is running will answer the held notice itself.
-          await supervisor.watch.sweepGates(Date.now());
+          supervisor.watch.reconcileIdle(Date.now());
           expect(notices()).toEqual([]);
           if (end === "verdict")
             await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "No findings.", {
@@ -1586,11 +1590,108 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
             });
           else await reportTurn(reviewer, reviewId, "The tests finished.");
         }
-        await supervisor.watch.sweepGates(Date.now());
-        await supervisor.watch.sweepGates(Date.now());
+        supervisor.watch.reconcileIdle(Date.now());
+        supervisor.watch.reconcileIdle(Date.now());
         expect(notices()).toHaveLength(told);
         if (told && end !== "report")
           expect(notices()[0]).toContain("Waiting for the tests to finish.");
+      } finally {
+        repo.dispose();
+      }
+    },
+  );
+
+  // Source: the same words, across a restart. The order is the app's own boot
+  // (services.ts): the ready sweep, then the first mate's wake path, then
+  // `recoverAtBoot`, which puts the job the quit stopped on the reviewer's lane.
+  it.each([
+    { where: "here", told: 1 },
+    { where: "on a computer not yet back", told: 0 },
+  ] as const)(
+    "after a restart tells a held missing verdict $told times for a reviewer $where",
+    async ({ where, told }) => {
+      const repo = gitRepo();
+      try {
+        const builder = fakeCrewmate();
+        const reviewer = fakeCrewmate();
+        const command = "pnpm test";
+        let reviewId = "";
+        const first = setup(builder, {
+          crewmates: [reviewer],
+          hasRunningJobs: (taskId) => taskId === reviewId,
+          oldestRunningJob: () => ({ jobId: "job-1", command, startedAt: Date.now() }),
+        });
+        const { supervisor, tasks, repos, workspace } = first;
+        const { repo: view } = await repos.setup({
+          kind: "adopt",
+          path: repo.dir,
+          name: repo.name,
+        });
+        repos.configure(view.id, { delivery: "direct-pr" });
+        const { taskId: builderId } = await supervisor.intake.commission({
+          title: "Fix the meter test",
+          intent: intentOf("fix it"),
+          repoId: view.id,
+          shape: { rigor_ask: "reviewed" },
+        });
+        await tick();
+        await reportTurn(builder, builderId, BUILDER_REPORT);
+        seedDelivery(tasks, builderId, { headSha: HEAD });
+        vi.mocked(workspace.branchHead).mockResolvedValue(HEAD);
+        ({ taskId: reviewId } = await supervisor.intake.commission({
+          title: "Review",
+          intent: intentOf("fix it"),
+          shape: { review_of: builderId },
+        }));
+        await tick();
+        await reportTurn(reviewer, reviewId, "Waiting for the tests to finish.");
+        supervisor.disposeAll();
+        if (where !== "here") tasks.placement.setDevice(reviewId, "other-computer");
+
+        const woken = fakeCrewmate();
+        const next = reboot(first, async () => woken);
+        const ops: string[] = [];
+        await next.watch.sweepGates(Date.now());
+        next.setFirstmateHooks({
+          notifyOp: (wake) => ops.push(served(wake)),
+          notifyCaptainChoice: () => {},
+          retryConverse: () => {},
+        });
+        const store = memoryJobRows();
+        // Only this computer's own jobs are told at boot; another's end arrives
+        // with it, so until then nothing is on the reviewer's lane.
+        if (where === "here") {
+          store.keep({ id: "job-1", ownerId: reviewId, command, startedAt: Date.now() });
+          store.markStopped("job-1", reviewId, Date.now());
+        }
+        const notices = () => ops.filter((line) => line.includes("with no typed review record"));
+        const recovered = recoverAtBoot({
+          enteredSafeMode: false,
+          jobs: new JobEnds({
+            store,
+            tell: (end) => next.watch.deliverJobEnd(end),
+            now: () => Date.now(),
+          }),
+          supervisor: next,
+          inbox: first.inbox,
+          sweepRead: Promise.resolve(),
+          now: () => Date.now(),
+          broadcastEvent: () => {},
+        });
+        await tick();
+        await recovered;
+
+        // The turn that hears the job's end finishes with no report at all.
+        if (where === "here") {
+          expect(woken.promptCalls.join()).toContain(command);
+          expect(notices()).toEqual([]);
+          await endTurn(woken, reviewId);
+        }
+        next.watch.reconcileIdle(Date.now());
+        next.watch.reconcileIdle(Date.now());
+        expect(notices()).toHaveLength(told);
+        if (told) expect(notices()[0]).toContain("Waiting for the tests to finish.");
+        next.disposeAll();
       } finally {
         repo.dispose();
       }

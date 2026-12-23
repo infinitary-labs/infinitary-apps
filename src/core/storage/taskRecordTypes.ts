@@ -864,7 +864,7 @@ export type TaskDelivery = {
    * turn that follows the job may write no report, or follow a restart. Not a
    * published field.
    */
-  heldUnstated?: { crewmate: string; excerpt: string };
+  heldUnstated?: { crewmate: string; excerpt: string; afterVerdict?: true };
   /**
    * A later head a pass covered because its change reading matched.
    * No longer written: the reading stored with that version covers it.

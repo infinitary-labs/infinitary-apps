@@ -52,6 +52,7 @@ async function run(order: readonly Event[]) {
       { id: "review", title: "Review", crewmate: "crewmate 1" } as never,
       `report ${++reports}`,
       undefined,
+      [],
     );
   /** The reports the rule owes the first mate: each one no later report replaced while held. */
   const owed: string[] = [];

@@ -101,7 +101,6 @@ import { workHoursSchema } from "../workHours";
 import { workSetupReportSchema } from "../workSetup";
 import { type ChannelDeclaration, okSchema } from "./common";
 
-/** Your computers and phones: who is in reach, pairing, their sign-ins and joining another Mac. */
 /**
  * A mount request as a browser's connection carries it: the window's own
  * (`frameMountRequestSchema`), with a plugin's template written without the
@@ -113,6 +112,7 @@ const browserFrameMountRequestSchema = z.union([
   pluginFrameMountRequestSchema.omit({ kind: true }),
 ]);
 
+/** Your computers and phones: who is in reach, pairing, their sign-ins and joining another Mac. */
 export const deviceChannels = {
   // Shared live observations carry no sign-in or device-management authority.
   "inf:computers:presence": {

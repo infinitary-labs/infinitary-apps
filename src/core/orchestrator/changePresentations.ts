@@ -190,6 +190,12 @@ export class ChangePresentations {
       reuseSame?: boolean;
       /** The approved project address seen by the caller, checked again when saving. */
       approvedAddress?: { origin: string; current: () => boolean; recover: boolean };
+      /**
+       * The story a closed task this one carries on published on the open
+       * request (`takenOverStory`), taken on where the branch has no story of
+       * this task's own.
+       */
+      takenOver?: ChangePresentationRecord;
     } = {},
   ): Promise<number> {
     try {
@@ -200,7 +206,9 @@ export class ChangePresentations {
             throw new Error("The code changed. Prepare a story for the current committed version.");
           const branch = await this.options.branch?.(taskId);
           const destination = await storyDestination(target);
-          const kept = this.options.tasks.delivery.changePresentation(taskId, branch);
+          const own = this.options.tasks.delivery.changePresentation(taskId, branch);
+          const taken = own ? undefined : how.takenOver;
+          const kept = own ?? taken;
           const at = kept && { number: storyNumberOf(kept) };
           const address = how.approvedAddress;
           if (address) assertBranchStoryAddress(destination, address.origin);
@@ -262,7 +270,14 @@ export class ChangePresentations {
                 `The committed version ${staged.head} does not descend from the Before base ${staged.base}. Give the full id of the commit the change started from, such as git merge-base prints against the branch work goes into, then prepare the story again.`,
               );
           }
-          const revision = retired ? 1 : this.nextRevision(taskId, branch);
+          // The request's description holds the earlier task's revision, and a
+          // publication of that same number reads as already sent there.
+          const revision = retired
+            ? 1
+            : Math.max(
+                this.nextRevision(taskId, branch),
+                ...[taken?.published, taken?.publication].map((sent) => (sent?.revision ?? 0) + 1),
+              );
 
           // The home names the computer holding each kept file: the one this
           // task runs on, never what the staged story claimed.
@@ -343,7 +358,7 @@ export class ChangePresentations {
             (saved) => {
               if (address && !address.current())
                 throw new Error("The approved project address changed. Prepare the story again.");
-              const record = retired ? undefined : saved;
+              const record = retired ? undefined : (saved ?? taken);
               const receipts = [...(record?.receipts ?? [])];
               for (const asset of nativeAssets(story)) {
                 if (!hostedPresentation(story.destination))

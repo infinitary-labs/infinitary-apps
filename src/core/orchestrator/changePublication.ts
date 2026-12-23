@@ -51,6 +51,7 @@ import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
+import { takenOverStory } from "./takeoverStory";
 
 /**
  * The branch the task's working copy has checked out, read where the task
@@ -195,12 +196,15 @@ export class ChangePublication {
         const ledger = this.options.tasks.delivery.changePresentation(taskId, branch);
         // Only a pull request still open for the branch predates saved stories;
         // a recorded one that has closed is forgotten, as for any new task.
-        if (
-          !ledger &&
-          !(fork && isForkReview(fork)) &&
-          hasChangeRequests(located.forge.kind) &&
-          (await located.forge.changeFor(branch))
-        )
+        const open =
+          !ledger && !(fork && isForkReview(fork)) && hasChangeRequests(located.forge.kind)
+            ? await located.forge.changeFor(branch)
+            : null;
+        const takenOver =
+          open?.number !== undefined
+            ? takenOverStory(this.options.tasks, located.record, { branch, number: open.number })
+            : undefined;
+        if (open && !takenOver)
           return said(
             `This pull request predates saved stories and will not be rewritten into one. To replace its description, pass body to ${appTool("open_change")}.`,
           );
@@ -217,6 +221,7 @@ export class ChangePublication {
         const origin = repo ? publicationRepo(located.record, repo).origin : null;
         const revision = await this.options.presentations.prepare(taskId, staged, located.forge, {
           ...how,
+          ...(takenOver ? { takenOver } : {}),
           ...(repo && origin
             ? {
                 approvedAddress: {
@@ -787,7 +792,12 @@ export class ChangePublication {
       if (usesStory && (input.presentation === undefined || input.body !== undefined))
         return `Prepare the current change story with ${appTool("prepare_change")}, then pass its presentation revision, not body. Native media hosts confirm every selected attachment before publication; other description hosts receive text only. A plain branch keeps its story on the merge card. To change only the words around a published story, pass around. ${softHoldWords("story", "crewmate")}`;
       if (!usesStory && input.presentation !== undefined)
-        return "This host or existing pull request does not use saved change stories. Keep its existing delivery.";
+        return existing?.number !== undefined &&
+          !ledger &&
+          takenOverStory(this.options.tasks, current, { branch, number: existing.number })
+          ? // i18n-exempt: a tool refusal served to the crewmate
+            `The open ${numberLabel(forge, existing.number)} carries the story of a closed task this one carries on, so its story goes on from a story prepared on ${branch}. ${checkOutWords(branch)} and prepare its story there with ${appTool("prepare_change")}, then pass that revision.`
+          : "This host or existing pull request does not use saved change stories. Keep its existing delivery.";
       if (input.recovery?.squash && (!usesStory || !existing || input.around || input.record))
         return "Reconcile a squash only on its existing published story; send no description edits or review record with it.";
       if (!usesStory && (input.around !== undefined || input.record))

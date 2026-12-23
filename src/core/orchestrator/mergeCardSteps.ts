@@ -20,6 +20,7 @@ import { type ChangePublication, LOCAL_BRANCH_WORDS } from "./changePublication"
 import { type MergedStory, mergedAheadWords, mergedStory } from "./mergedStory";
 import { sameFilesOf } from "./reviewCarry";
 import { carryTakenOverReview } from "./takeoverCarry";
+import { takenOverStory } from "./takeoverStory";
 
 /**
  * The steps show_merge_card walks, in their fixed order (INF-3717 piece 2):
@@ -306,7 +307,11 @@ export class MergeCardSteps {
             `The pull request that carried this story for ${branch} is no longer open. Publication stops; the app does not reopen or replace it. Reopen it where the project lives, or close this task.`,
             "captain",
           );
-        if (!ledger())
+        const record = options.tasks.get(taskId);
+        if (
+          !ledger() &&
+          !(record && takenOverStory(options.tasks, record, { branch, number: selectedRequest }))
+        )
           return stop(
             "story",
             // i18n-exempt: a tool refusal served to the crewmate

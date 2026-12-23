@@ -2749,7 +2749,7 @@ With no identical copy left, the refusal names the view and side the picture sho
 `show_merge_card` (`src/core/pi/forgeTools.ts`, INF-3717) takes a crewmate from its committed work to the saved-story merge card in one call, walking fixed steps in order (`src/core/orchestrator/mergeCardSteps.ts`): work committed, story words, branch pushed at that version, review and live proof at this version, pull request open, story published and read back, checks passed, no open waits, card shown.
 Its optional story refers to the full shape served on `prepare_change`, and both calls validate it through the same story parser before staging.
 It resolves the change from the checkout.
-On direct pull-request delivery, a selected request pins its number: a different checkout or a request no longer open never opens a replacement, and a request that predates saved stories uses its explicit merge review instead.
+On direct pull-request delivery, a selected request pins its number: a different checkout or a request no longer open never opens a replacement, and a request that predates saved stories uses its explicit merge review instead; one carrying the story of a closed task this one carries on goes on to the story step, as described below for `prepare_change`.
 To return to the task’s own branch instead, select its change id with `check_change`.
 It does the app's own steps itself: it prepares the story it was given at the committed version, prepares the same words again once live proof was accepted since the story with the same scenarios, opens the pull request with the story or publishes it on the open one, and reads it back.
 A change that joins a batch of the person's own opens no pull request: the call confirms its story on the pushed branch and reads that branch as the change, as the card call and `check_change` do ("Batches of your own").
@@ -2796,6 +2796,11 @@ Each refusal on the way to the merge card names the one thing missing (INF-3717)
 Only proof accepted after the story was prepared asks for the story to be prepared again.
 A task whose pull request was opened before saved stories and has since closed forgets it: its next `prepare_change` and `open_change` start a saved story like any new task, and only a pull request still open for the branch is refused as predating them.
 One that merged outside the app stops there like a merged published story: nothing more is opened for it.
+A pull request still open with the story of a task this one carries on is no such pull request (`takeoverStory.ts`).
+The earlier task is one whose work this task was handed (`sameWorkLineage`: a takeover, a retry, a branch it continues, through any number of tasks), in the same project.
+Once that task has closed and its last write to the request is settled, `prepare_change` on the branch the working copy has checked out saves this task's story numbered after the published one, and `open_change` replaces that story where it stands, keeping a person's words around it, with the review record of this task's own version where the project's checks read it.
+The nearest earlier task with a story on the request decides: one still open, or with a write still sending or uncertain, keeps the refusal, since it could write over this task's story or may have changed the description.
+The earlier task's revisions and files stay with it; only its publication carries.
 Hosted files can outlive a failed or abandoned opening, and local cleanup never deletes them.
 
 New stories print no publication-time checks status; the host's live checks strip remains authoritative.

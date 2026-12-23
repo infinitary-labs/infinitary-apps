@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "carried-on-pull-request-story",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A task that carries on another task's pull request can publish its story there",
+      "body": "When a task takes over work whose pull request an earlier, now closed task opened and published a story on, its crewmate can publish its own story on that pull request, in place of the earlier one, keeping any words people added around it. Before, the app refused it as a pull request older than saved stories, so a project check that reads the Careful review record found none and failed.",
+      "noPicture": "No screen of the app changes: the difference is the story and review record a crewmate publishes on the pull request where the project lives.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

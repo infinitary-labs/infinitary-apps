@@ -726,6 +726,7 @@ The first mate closes work another task carries on with `settle_task` done, why 
 It is also the close for work another task delivered in its merged pull request while the old task's own pull request closed unmerged (INF-2626), since the merge close reads that closed pull request and cannot close the task.
 The close writes the `replaced-by` link first, so the old task's live waits move to that task before the close clears them (`docs/task-graph.md`, "A wait follows moved work").
 Its unmerged commits are saved as every close saves them, and its own pull request is closed unless the task carrying the work carries that same pull request.
+A task that carries that same pull request takes on the story the old task published there (`docs/forge.md`, "The one call to the merge card").
 It closes with status `done` and reason `superseded`, an existing closing reason, so the published contract gains no member (`carriedOnClose`).
 `closedWithoutClick` gives that reason no outcome, so no closing note goes up; Activity shows one line, `Carried on by SCR-6`.
 The close is refused for the task itself, a dropped task and a task already carried on by another, and, when the first mate closes on its own, held while a decision card of the old task waits on the captain.

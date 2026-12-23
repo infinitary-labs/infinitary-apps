@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
-import { HOST_MODULES, hostCodeReach, PHONE_CARD_CATALOG } from "./phone-card-modules.ts";
+import { catalogHosts, HOST_MODULES, hostCodeReach, PHONE_CARD_CATALOG } from "./phone-card-modules.ts";
 import { PACKAGE_TEST_FIXTURES, PART_OWNERS, phoneFileOwners, SHARED_FILE_OWNERS } from "./phone-part-owners.ts";
 import { commentOnly } from "./source-comments.ts";
 import { before, catalogFileLines, changedMessages, changedSides, diffHunks, hostCalls, hostLines, quietLine } from "./words-diff.ts";
@@ -1572,13 +1572,7 @@ function main(): void {
             if (text !== undefined) sources.set(path, text);
           }
         } catch { /* With no sources read, each generated file keeps every part. */ }
-        // The hosts as the change leaves them, which the catalog file's messages reach through their own code.
-        const hosts = new Map<string, string>();
-        for (const name of ["CardHost.generated.js", "PanelHost.generated.js"]) {
-          const path = `${PHONE_CATALOG.slice(0, PHONE_CATALOG.lastIndexOf("/"))}/${name}`;
-          const text = readFile(join(root, path));
-          if (text !== undefined) hosts.set(path, text);
-        }
+        const hosts = catalogHosts(PHONE_CATALOG, hostModules, (path) => readFile(join(root, path)));
         for (const path of changedGenerated) {
           let diff: string | undefined;
           try { diff = changeDiff([path]); } catch { /* Every part keeps it. */ }

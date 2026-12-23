@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, lstatSync } from "node:fs";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
@@ -32,7 +32,7 @@ export function wrapperWords(
 }
 
 /** A program and its arguments that open `file` in the person's own terminal. */
-export type OpenCommand = { program: string; args: string[] };
+export type OpenCommand = { program: string; args: string[]; detached?: boolean };
 
 /**
  * How each system opens the wrapper (docs/required-actions.md, "A step that
@@ -58,9 +58,17 @@ export function openCommand(
     const terminal = found("wt.exe");
     if (terminal)
       return { program: terminal, args: ["-w", "new", "powershell.exe", ...powershell] };
-    // Started detached, a console program gets a console window of its own.
+    // Started detached, a console program gets no console and PowerShell exits without running
+    // the wrapper; `start` gives PowerShell a console of its own whose input waits for Return.
+    // The wrapper's arguments are PowerShell's own, not words.
     const shell = found("powershell.exe");
-    return shell ? { program: shell, args: powershell } : undefined;
+    return shell
+      ? {
+          program: env.ComSpec ?? "cmd.exe",
+          args: ["/d", "/s", "/c", "start", "", "powershell.exe", ...powershell],
+          detached: false,
+        }
+      : undefined;
   }
   if (!env.DISPLAY && !env.WAYLAND_DISPLAY) return undefined;
   const own = env.TERMINAL?.trim();
@@ -96,20 +104,38 @@ export function terminalEnv(env: NodeJS.ProcessEnv, work?: WorkDisplay): NodeJS.
 /** The first `name` on PATH, or `name` itself when it is already a path to a program. */
 export function onPath(env: NodeJS.ProcessEnv): (name: string) => string | undefined {
   return (name) => {
-    if (name.includes("/") || name.includes("\\")) return existsSync(name) ? name : undefined;
+    if (name.includes("/") || name.includes("\\")) return present(name) ? name : undefined;
     for (const folder of (env.PATH ?? env.Path ?? "").split(delimiter)) {
       if (!folder) continue;
       const path = join(folder, name);
-      if (existsSync(path)) return path;
+      if (present(path)) return path;
     }
     return undefined;
   };
+}
+
+/**
+ * Whether a program is at `path`: on Windows an App Execution Alias in
+ * WindowsApps is a reparse point whose target Node's stat cannot read
+ * (EACCES), so existsSync misses it while lstatSync sees the alias itself.
+ */
+function present(path: string): boolean {
+  if (existsSync(path)) return true;
+  if (process.platform !== "win32") return false;
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export type OpenerOptions = {
   platform: NodeJS.Platform;
   /** A program standing in for the system's opener, called with the wrapper's path (journeys). */
   standIn?: string;
+  /** The environment to open in; this computer's own unless a test names one. */
+  env?: NodeJS.ProcessEnv;
   /** How often the private folder is read for the result. */
   pollMs?: number;
   /** How long a run may wait for the person before its outcome is unknown. */
@@ -133,7 +159,8 @@ export async function runInTerminal(
   // none: the person's own module folders, then Windows', as when they open it themselves. A path
   // handed down from PowerShell 7 names PowerShell 7's copies of modules both ship first, and
   // Windows PowerShell cannot load the Security one (`windowsPowerShellEnv`).
-  const own = options.platform === "win32" ? withoutModulePath(personEnv()) : personEnv();
+  const base = options.env ?? personEnv();
+  const own = options.platform === "win32" ? withoutModulePath(base) : base;
   const env = terminalEnv(own, getWorkDisplay());
   const dir = await mkdtemp(join(tmpdir(), "infinitary-step-"));
   try {
@@ -171,7 +198,7 @@ function started(open: OpenCommand, env: NodeJS.ProcessEnv): Promise<boolean> {
     const child = spawn(open.program, open.args, {
       env,
       stdio: "ignore",
-      detached: true,
+      detached: open.detached ?? true,
       windowsHide: false,
     });
     let settled = false;

@@ -51,8 +51,9 @@ describe("the terminal a step opens in", () => {
       args: ["-w", "new", "powershell.exe", ...powershell],
     });
     expect(openCommand(script, "win32", {}, found("powershell.exe"))).toEqual({
-      program: "/usr/bin/powershell.exe",
-      args: powershell,
+      program: "cmd.exe",
+      args: ["/d", "/s", "/c", "start", "", "powershell.exe", ...powershell],
+      detached: false,
     });
     expect(openCommand(script, "win32", {}, found())).toBeUndefined();
   });

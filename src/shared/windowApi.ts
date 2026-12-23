@@ -442,6 +442,15 @@ export type FirstmateApi = {
     ) => Promise<{ ok: true; text: string } | { ok: false; text: string }>;
     /** What the record's model menu lists: each level's app pick and placed models, with why one cannot take it. */
     switchOptions: (taskId: string) => Promise<SwitchOptions>;
+    /**
+     * The record's footer for a change of effort waiting for a running turn
+     * to end: "now" for Change now, which ends that turn and carries the work
+     * on at the new effort, or null for Keep.
+     */
+    switchEffort: (
+      taskId: string,
+      to: "now" | null,
+    ) => Promise<{ ok: true; text: string } | { ok: false; text: string }>;
   };
   automation: {
     list: () => Promise<AutomationList>;
@@ -584,6 +593,8 @@ export type FirstmateApi = {
     onKept: (listener: () => void) => () => void;
     /** The window: takes the kept words, once, or null when none are kept. */
     takeKept: () => Promise<import("./overlayDraft").MainDraft | null>;
+    /** The window: gives back words it could not take, typed in as they came, to be kept for the next opening or an empty box. */
+    keep: (draft: import("./overlayDraft").MainDraft) => Promise<{ ok: true }>;
   };
   /** Settings -> Devices (docs/devices.md): the captain's own, on this Mac's window. */
   devices: {
@@ -1628,6 +1639,11 @@ export type FirstmateApi = {
       allow: (extensionId: string) => Promise<boolean>;
       /** The captain's Ask the first mate on a panel whose reads keep failing. */
       askFirstmate: (extensionId: string) => Promise<boolean>;
+      /**
+       * The captain's first press in a panel's page, as the window counts their
+       * gestures in a frame: its pages may start sound from their next load on.
+       */
+      pressed: (extensionId: string) => Promise<boolean>;
       /** The captain's Remove of their own or an added panel, after its question. */
       offPanels: () => Promise<OffPanel[]>;
       remove: (extensionId: string, confirmed?: OffPanel) => Promise<PanelRemoveAnswer>;

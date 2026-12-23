@@ -20,7 +20,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | agent plugins | plugins d’agent | Only the plugins turned on in the person's coding agent; a panel stays "panneau". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent basé sur l’IA | "agents d’IA" for AI agents in general. |
 | Allow (secrets approval button) | « Autoriser » |  |
-| Allow for this task (secrets approval button) | Autoriser pour cette tâche | Lets the same program use the secret again within one task. |
+| Allow for this task (secrets approval button) | Autoriser pour cette tâche | Lets any program in one task use the secret until the task closes. |
 | allowance left | restant | "40 % restant". |
 | allowance reader (a command that reads an allowance Infinitary cannot) | lecteur d’allocation | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | mesure | « Aucune mesure », as the spent-allowance card says. |
@@ -55,6 +55,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | claim (a recorded relationship) | affirmation | "Affirmation enregistrée". |
 | clipboard | presse-papiers | Where Copy value puts a secret's value. |
 | clone | cloner | "cloné", never "copié". |
+| code host (where a project's repositories live, such as GitHub) | hébergeur de code | Masculine; matches "l’hébergeur du projet". |
 | collector (an organization's OpenTelemetry collector) | collecteur | Masculine; "OpenTelemetry Collector" stays as written when it names the product. |
 | command search | recherche de commandes | |
 | commit | commit | GitHub's French docs keep "commit"; masculine ("le commit"). |
@@ -91,6 +92,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | early run (a held batch's checks run with its fix before the fix is approved) | exécution anticipée | |
 | End access (on a secret's row) | Mettre fin à l’accès | Ends what Allow for this task allowed. |
 | End call / Mute / Unmute (a call's buttons) | Raccrocher / Couper le micro / Rétablir le micro | The app's own words; "micro coupé" for muted. |
+| end-to-end encrypted (a phone's card notifications) | chiffrées de bout en bout | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | error (never said) | what happened | "Fusion impossible", "n’a pas pu", never "erreur". |
 | evidence | éléments | "Éléments divergents", "Ouvrez ses éléments"; plain and countable. |
 | exclusive full screen (a game's display mode) | plein écran exclusif | As games name it in their display settings. |

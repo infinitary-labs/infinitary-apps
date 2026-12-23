@@ -1096,6 +1096,12 @@
     </plurals>
     <string name="cardConsentUsesLine">Использует %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Зачем, по собственным словам: «%1$s»</string>
+    <plurals name="cardContributionUncredited">
+        <item quantity="one">%1$s коммит никому не засчитан: его адрес автора или коммитера не принадлежит ни одному человеку</item>
+        <item quantity="few">%1$s коммита никому не засчитаны: их адрес автора или коммитера не принадлежит ни одному человеку</item>
+        <item quantity="many">%1$s коммитов никому не засчитаны: их адрес автора или коммитера не принадлежит ни одному человеку</item>
+        <item quantity="other">%1$s коммита никому не засчитаны: их адрес автора или коммитера не принадлежит ни одному человеку</item>
+    </plurals>
     <string name="cardCreditsKeepWaiting">Ждать дальше</string>
     <string name="cardCrewRefusedHeld">Пока вы не возобновите этот аккаунт, новая работа команды на нём не начнётся, а уже идущая работа команды будет ждать. Приостановить или удалить аккаунт по-прежнему можно в Настройках.</string>
     <string name="cardCrewRefusedKeep">Оставить удержанным</string>
@@ -2022,6 +2028,17 @@
         <item quantity="many">%1$s более ранних строк не показано.</item>
         <item quantity="other">%1$s более ранние строки не показаны.</item>
     </plurals>
+    <string name="crewmateEffortAskedCaptain">вы попросили рассуждения %1$s, когда закончится его ход</string>
+    <string name="crewmateEffortAskedFirstmate">ваш старпом попросил рассуждения %1$s, когда закончится его ход</string>
+    <string name="crewmateEffortChangedCaptain">вы сменили его рассуждения с %1$s на %2$s</string>
+    <string name="crewmateEffortChangedFirstmate">ваш старпом сменил его рассуждения с %1$s на %2$s</string>
+    <string name="crewmateEffortChangedToCaptain">вы сменили его рассуждения на %1$s</string>
+    <string name="crewmateEffortChangedToFirstmate">ваш старпом сменил его рассуждения на %1$s</string>
+    <string name="crewmateEffortKeptCaptain">вы оставили рассуждения %1$s; смена на %2$s отменена</string>
+    <string name="crewmateEffortKeptCurrentCaptain">вы оставили текущие рассуждения; смена на %1$s отменена</string>
+    <string name="crewmateEffortKeptCurrentFirstmate">ваш старпом оставил текущие рассуждения; смена на %1$s отменена</string>
+    <string name="crewmateEffortKeptFirstmate">ваш старпом оставил рассуждения %1$s; смена на %2$s отменена</string>
+    <string name="crewmateEffortReopenFailed">смена рассуждений не смогла снова открыть её: %1$s</string>
     <string name="crewmateEmpty">Строк разговора пока нет.</string>
     <string name="crewmateFailed">Его ход завершился ошибкой:</string>
     <string name="crewmateField">Сообщение члену экипажа</string>
@@ -2597,6 +2614,7 @@
     <string name="feedCaptainSaid">Капитан: %1$s</string>
     <string name="feedCaptainSet">Капитан · %1$s</string>
     <string name="feedCaptainSetInPanel">Капитан, в панели %1$s · %2$s</string>
+    <string name="feedCardView">%3$s%1$s · %2$s</string>
     <string name="feedCareQuick">Быстро</string>
     <string name="feedCareReviewed">Тщательно</string>
     <string name="feedCareStandard">Стандартно</string>
@@ -3529,6 +3547,7 @@
     <string name="mergeHeldOther">После появления этой карточки текущим изменением задачи стал другой пул-реквест. Слияние снова станет доступно, когда карточка покажет его.</string>
     <string name="mergeHeldPushed">После появления этой карточки была отправлена более новая версия. Слияние снова станет доступно, когда карточка покажет более новую версию.</string>
     <string name="mergeHeldUnpushed">В ветке этой задачи есть более новые коммиты, которые не были отправлены. Слияние снова станет доступно, когда член экипажа отправит их и снова покажет эту карточку.</string>
+    <string name="mergeLocalConflict">Не удалось слить: конфликт с более новой работой в %1$s (%2$s). Член экипажа обновляет изменение.</string>
     <string name="mergeReadingAllLow">Указание сливает изменение, только когда каждый риск низкий.</string>
     <string name="mergeReadingAskAnyHigh">По указанию решение об изменении с высоким риском принимаете вы.</string>
     <string name="mergeReadingAskHigh">По указанию решение об изменении с высокой оценкой по критерию «%1$s» принимаете вы.</string>
@@ -3875,6 +3894,7 @@
     <string name="panelChangeAutomationPauseAll">Поставить на паузу все автоматизации</string>
     <string name="panelChangeAutomationState">Поставить на паузу или возобновить автоматизацию</string>
     <string name="panelChangeCardSize">Размер карточек</string>
+    <string name="panelChangeCardView">Показывать ждущие карточки стопкой или списком</string>
     <string name="panelChangeCopyStop">Перестать хранить копию на другом компьютере</string>
     <string name="panelChangeCostLimit">Когда задача спрашивает, прежде чем потратить больше</string>
     <string name="panelChangeCrewGrouping">Как анимация группирует экипаж</string>
@@ -4045,7 +4065,7 @@
     <string name="phoneAddressCopyKeyInstead">Или скопируйте ключ этого телефона в свой аккаунт на том компьютере, затем повторите попытку.</string>
     <string name="phoneAddressKeyRefused">Компьютер %1$s не принял ключ этого телефона и не принимает пароль. Добавьте этот ключ в авторизованные ключи своего аккаунта на нём, затем повторите попытку.</string>
     <string name="phoneAddressKeyRefusedPassword">Компьютер %1$s пока не принимает ключ этого телефона. Один раз введите свой пароль от него, и Infinitary добавит ключ. Пароль нигде не сохраняется.</string>
-    <string name="phoneAddressLooking">Поиск компьютеров в этой сети, где включён «Удаленный вход»…</string>
+    <string name="phoneAddressLooking">Поиск компьютеров в этой сети, которые принимают вход по SSH…</string>
     <string name="phoneAddressLookingFailed">Не удалось выполнить поиск компьютеров в этой сети. Адрес можно ввести вручную.</string>
     <string name="phoneAddressLookingNotAllowed">iOS не разрешает Infinitary искать компьютеры в этой сети. В Настройках включите для Infinitary параметр «Локальная сеть». Адрес можно ввести вручную.</string>
     <string name="phoneAddressNoNetwork">Этот телефон не подключён к сети, в которой можно выполнить поиск. Адрес можно ввести вручную.</string>
@@ -4071,7 +4091,7 @@
     <string name="phoneAddressTrustLine">Этот телефон ещё не входил на компьютер %1$s. Отпечаток компьютера:</string>
     <string name="phoneAddressTrustNamed">Доверять компьютеру %1$s</string>
     <string name="phoneAddressTrustWarning">Продолжайте, только если это ваша сеть или ваш компьютер. Этот телефон спросит один раз и остановится, если отпечаток когда-нибудь изменится.</string>
-    <string name="phoneAddressTypingHelp">Введите свой аккаунт и компьютер так же, как при входе на него. На Mac в разделе «Общий доступ» настроек должен быть включён «Удаленный вход», на Linux — SSH.</string>
+    <string name="phoneAddressTypingHelp">Введите свой аккаунт и компьютер так же, как при входе на него. На Mac включите «Удаленный вход» в разделе «Общий доступ» настроек, на Linux — SSH-сервер.</string>
     <string name="phoneAppHideKeyboard">Скрыть клавиатуру</string>
     <string name="phoneAppYourComputer">Ваш компьютер</string>
     <string name="phoneApprovalChanged">Сохранённое на этом телефоне одобрение секретов изменилось, поэтому ничего не заменено.</string>
@@ -4144,6 +4164,7 @@
     <string name="phoneCardsAddPhotos">Добавить фото</string>
     <string name="phoneCardsAnswerRequiredFirst">Сначала ответьте на все обязательные вопросы.</string>
     <string name="phoneCardsApprovalAsks">Каждое нажатие «Разрешить» здесь запрашивает %1$s.</string>
+    <string name="phoneCardsApprovalComputer">Используйте Mac или ПК с Windows, настроенный для подтверждения использования секретов.</string>
     <string name="phoneCardsApprovalOnDevices">%1$s не может подтвердить, что это вы, поэтому разрешите это один раз на %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">Компьютер %1$s не принял это решение. Запрос на использование всё ещё ждёт.</string>
     <string name="phoneCardsApprovalTurnOn">Чтобы разрешать здесь, включите «Одобряет использование секретов» в Настройках. Разрешить можно и на компьютере %1$s.</string>
@@ -4278,7 +4299,7 @@
     <string name="phoneHomeUpdateStillAvailable">Версия %1$s по-прежнему доступна.</string>
     <string name="phoneIdentityNotKept">Не удалось прочитать или сохранить идентификатор этого телефона. Разблокируйте телефон и повторите попытку.</string>
     <string name="phoneIdentityUnreadable">Не удалось прочитать идентификатор этого телефона.</string>
-    <string name="phoneJoinAddressLine">Компьютер, на котором включён «Удаленный вход», например kun@studio.</string>
+    <string name="phoneJoinAddressLine">Mac или компьютер с Linux, на который вы входите по SSH.</string>
     <string name="phoneJoinAddressTitle">Подключиться по адресу</string>
     <string name="phoneJoinAgain">Подключиться снова</string>
     <string name="phoneJoinCameraFailed">Не удалось открыть камеру. Вместо этого вставьте ссылку.</string>
@@ -4313,7 +4334,7 @@
     <string name="phoneJoinUnavailable">Ваш компьютер вне досягаемости. Убедитесь, что приложение Infinitary открыто и оба устройства в одной сети.</string>
     <string name="phoneJoinUnconfirmed">Не удалось подтвердить изменение. Проверьте компьютер, прежде чем отправлять снова.</string>
     <string name="phoneJoinUnfinished">Этому телефону не удалось завершить подключение. Попробуйте снова с новой ссылкой из раздела «Устройства» на вашем компьютере.</string>
-    <string name="phoneJoinWelcomeLine">Ваш старпом живёт на вашем Mac. Подключитесь к нему, чтобы читать здесь карточки и Активность.</string>
+    <string name="phoneJoinWelcomeLine">Ваш старпом живёт на вашем компьютере. Подключитесь к нему, чтобы читать здесь карточки и Активность.</string>
     <string name="phoneJoinWelcomeTitle">Добро пожаловать на борт Infinitary</string>
     <string name="phoneJoinWrongComputer">Это не тот компьютер, который указан в ссылке. Ничего не отправлено.</string>
     <string name="phoneJoinYourComputer">ваш компьютер</string>
@@ -4354,9 +4375,9 @@
     <string name="phoneNoticeNewCard">Новая карточка</string>
     <string name="phoneNoticeOpenHint">Открывает карточку</string>
     <string name="phoneNoticeReply">Ответ</string>
-    <string name="phonePairLinkSpent">Эта ссылка больше не работает. Создайте новую в разделе «Устройства» на вашем Mac.</string>
-    <string name="phonePairRefused">Ваш Mac не смог добавить этот телефон. Создайте новую ссылку в разделе «Устройства» и повторите попытку.</string>
-    <string name="phonePairUpdateMac">Обновите Infinitary на вашем Mac, прежде чем подключать этот телефон.</string>
+    <string name="phonePairLinkSpent">Эта ссылка больше не работает. Создайте новую в разделе «Устройства» на вашем компьютере.</string>
+    <string name="phonePairRefused">Ваш компьютер не смог добавить этот телефон. Создайте новую ссылку в разделе «Устройства» и повторите попытку.</string>
+    <string name="phonePairUpdateComputer">Обновите Infinitary на вашем компьютере, прежде чем подключать этот телефон.</string>
     <string name="phonePanelFileMismatch">Полученный файл не соответствует тому, что сохранила эта панель. Повторите попытку.</string>
     <string name="phonePanelFileWaiting">Ожидание компьютера %1$s</string>
     <string name="phonePanelIntegrity">Один из файлов панели не совпал с тем, что о нём сообщил компьютер, поэтому панель не запущена.</string>
@@ -4367,11 +4388,11 @@
     <string name="phonePanelWebTooLarge">Панель слишком большая.</string>
     <string name="phonePromptCamera">Infinitary сканирует код, который вы открываете в разделе «Устройства» на компьютере, чтобы этот телефон мог к нему подключиться, и снимает фото, которые вы добавляете к ответу.</string>
     <string name="phonePromptFaceId">Infinitary запрашивает Face ID перед каждым использованием ваших секретов, которое вы разрешаете с этого устройства.</string>
-    <string name="phonePromptLocalNetwork">Infinitary находит ваш компьютер и читает его карточки и Активность в вашей сети, а при подключении по адресу показывает здесь компьютеры, на которых включён «Удаленный вход».</string>
+    <string name="phonePromptLocalNetwork">Infinitary находит ваш компьютер и читает его карточки и Активность в вашей сети, а при подключении по адресу показывает здесь компьютеры, которые принимают вход по SSH.</string>
     <string name="phonePromptMicrophone">Во время звонка со старпомом Infinitary отправляет ваши слова на ваш компьютер, а оттуда — выбранной вами модели живого голоса.</string>
     <string name="phonePromptPhotosAdd">Infinitary сохраняет изображение или видео из файла карточки в Фото, когда вы это выбираете.</string>
-    <string name="phonePushAskLine">Компьютер %1$s запечатывает каждую новую карточку и ответ только для этого %2$s. Ретранслятор Infinitary передаёт их Apple и не может их прочитать.</string>
-    <string name="phonePushAskLineGoogle">Компьютер %1$s запечатывает каждую новую карточку и ответ только для этого %2$s. Ретранслятор Infinitary передаёт их Google и не может их прочитать.</string>
+    <string name="phonePushAskLine">Компьютер %1$s присылает на этот %2$s уведомление о каждой новой карточке и ответе. Они защищены сквозным шифрованием, поэтому прочитать их может только этот %2$s. Infinitary Labs и Apple видят, что уведомление пришло, но никогда — что в нём.</string>
+    <string name="phonePushAskLineGoogle">Компьютер %1$s присылает на этот телефон уведомление о каждой новой карточке и ответе. Они защищены сквозным шифрованием, поэтому прочитать их может только этот телефон. Infinitary Labs и Google видят, что уведомление пришло, но никогда — что в нём.</string>
     <string name="phonePushAskTitle">Получать уведомление о каждой карточке?</string>
     <string name="phonePushCardReady">Карточка готова</string>
     <string name="phonePushChannel">Карточки</string>
@@ -4852,13 +4873,13 @@
         <item quantity="many">%1$s задач в работе.</item>
         <item quantity="other">%1$s задачи в работе.</item>
     </plurals>
-    <string name="phoneSshJoinAddressInvalid">Введите адрес в виде аккаунта и компьютера, например kun@studio.</string>
+    <string name="phoneSshJoinAddressInvalid">Введите адрес в виде аккаунта и компьютера, например you@desktop.</string>
     <string name="phoneSshJoinComputerTooOld">Infinitary на компьютере %1$s нужно обновить, чтобы этот телефон мог подключиться к нему по адресу.</string>
     <string name="phoneSshJoinFailed">Не удалось войти на компьютер %1$s. Повторите попытку.</string>
     <string name="phoneSshJoinHostChanged">Отпечаток компьютера %1$s изменился с тех пор, как этот телефон стал ему доверять. Ничего не отправлено. Если вы его не меняли, по этому адресу может отвечать кто-то другой.</string>
     <string name="phoneSshJoinKeyRefused">Компьютер %1$s не принял ключ этого телефона.</string>
     <string name="phoneSshJoinKeyRefusedNoPassword">Компьютер %1$s не принял ключ этого телефона и не принимает пароль. Скопируйте ключ этого телефона в свой аккаунт на нём, затем повторите попытку.</string>
-    <string name="phoneSshJoinLoginOff">Компьютер %1$s ответил, но не принимает вход. Включите «Удаленный вход» в разделе «Общий доступ» настроек Mac или SSH-сервер на Linux.</string>
+    <string name="phoneSshJoinLoginOff">Компьютер %1$s ответил, но не принимает вход. На Mac включите «Удаленный вход» в разделе «Общий доступ» настроек, на Linux — SSH-сервер.</string>
     <string name="phoneSshJoinNoCurl">Чтобы этот телефон мог подключиться, на компьютере %1$s нужен curl. Установите там curl и повторите попытку.</string>
     <string name="phoneSshJoinNoLink">Не удалось создать ссылку в Infinitary на компьютере %1$s. Откройте там «Устройства», чтобы узнать причину.</string>
     <string name="phoneSshJoinNotOpen">Приложение Infinitary не открыто на компьютере %1$s. Откройте его там и повторите попытку.</string>
@@ -5205,6 +5226,7 @@
         <item quantity="many">%1$s задач в проекте %2$s теперь собираются локально, без пул-реквеста.</item>
         <item quantity="other">%1$s задачи в проекте %2$s теперь собираются локально, без пул-реквеста.</item>
     </plurals>
+    <string name="projectsForgeAccountUpdate">Компьютер %1$s нужно обновить, прежде чем он сможет работать над проектом, который использует один из нескольких аккаунтов на своём хостинге кода.</string>
     <string name="projectsHost">хостинг проекта</string>
     <string name="projectsMoveAfterNew">Отдельный проект (%1$s)</string>
     <string name="projectsMoveAfterRevive">Снова отдельный проект (%1$s)</string>
@@ -5333,6 +5355,45 @@
     <string name="projectsTagTitle">Показывается только в проектах: %1$s</string>
     <string name="projectsWorkingBranchMissing">Ветки %1$s нет там, где размещён этот проект, поэтому работа не может начаться с неё.</string>
     <string name="projectsWorkingBranchUpdate">Компьютер %2$s нужно обновить, прежде чем новая работа сможет начинаться с ветки %1$s.</string>
+    <string name="recordAbout">%2$s %1$s</string>
+    <string name="recordAboutAnswered">получила ответ.</string>
+    <string name="recordAboutBlocker">Задача %1$s, которую ждёт эта задача,</string>
+    <string name="recordAboutBuiltOn">Задача %1$s, построенная на этой задаче,</string>
+    <string name="recordAboutCarriedOn">закрыта: её работу продолжает задача %1$s.</string>
+    <string name="recordAboutClosed">закрыта.</string>
+    <string name="recordAboutCouldNotMerge">не прошла слияние.</string>
+    <string name="recordAboutDiscarded">отброшена.</string>
+    <string name="recordAboutDropped">снята.</string>
+    <string name="recordAboutDroppedFor">снята: её заменяет задача %1$s.</string>
+    <string name="recordAboutDroppedWhy">снята: %1$s.</string>
+    <string name="recordAboutFailed">не удалась.</string>
+    <string name="recordAboutFiled">создана.</string>
+    <string name="recordAboutFiledFrom">Создана при работе над задачей %1$s.</string>
+    <string name="recordAboutFinished">завершена.</string>
+    <string name="recordAboutFollowUp">Задача %1$s, созданная этой задачей,</string>
+    <string name="recordAboutMerged">слита.</string>
+    <string name="recordAboutMergedBranch">слила ветку %1$s.</string>
+    <string name="recordAboutMergedPullRequest">слила пул-реквест %1$s.</string>
+    <string name="recordAboutNoLongerFiledFrom">Больше не считается созданной при работе над задачей %1$s.</string>
+    <string name="recordAboutNoLongerRelated">Задача %1$s больше не связана с этой задачей.</string>
+    <string name="recordAboutNoLongerReplaces">Задача %1$s больше не заменяет эту задачу.</string>
+    <string name="recordAboutNoLongerWaits">Задача %1$s больше не ждёт эту задачу.</string>
+    <string name="recordAboutOpenedPull">открыла пул-реквест.</string>
+    <string name="recordAboutOpenedPullRequest">открыла пул-реквест %1$s.</string>
+    <string name="recordAboutOrigin">Задача %1$s, при работе над которой создана эта задача,</string>
+    <string name="recordAboutParent">Задача %1$s, частью которой является эта задача,</string>
+    <string name="recordAboutPart">Задача %1$s, часть этой задачи,</string>
+    <string name="recordAboutPushedBranch">отправила ветку %1$s.</string>
+    <string name="recordAboutRelated">Задача %1$s связана с этой задачей.</string>
+    <string name="recordAboutRelatedTask">Задача %1$s, связанная с этой задачей,</string>
+    <string name="recordAboutReleased">выпущена.</string>
+    <string name="recordAboutReplaced">Задача %1$s, которую заменила эта задача,</string>
+    <string name="recordAboutReplacement">Задача %1$s, которая заменила эту задачу,</string>
+    <string name="recordAboutReplaces">Задача %1$s заменяет эту задачу.</string>
+    <string name="recordAboutStarted">запущена.</string>
+    <string name="recordAboutVia">Задача %1$s, которая заменила задачу %2$s,</string>
+    <string name="recordAboutWaiter">Задача %1$s, которая ждёт эту задачу,</string>
+    <string name="recordAboutWaits">Задача %1$s ждёт эту задачу.</string>
     <plurals name="recordAgeDays">
         <item quantity="one">%1$s день назад</item>
         <item quantity="few">%1$s дня назад</item>
@@ -5356,6 +5417,7 @@
     <string name="recordAgeShortHours">%1$s ч</string>
     <string name="recordAgeShortMinutes">%1$s мин</string>
     <string name="recordAgeShortNow">сейчас</string>
+    <string name="recordCancelRequested">запрошена отмена</string>
     <string name="recordCardClosed">Закрыта</string>
     <string name="recordCardDecision">Решение</string>
     <string name="recordCardNote">Заметка</string>
@@ -5364,7 +5426,54 @@
     <string name="recordCareCareful">Тщательно</string>
     <string name="recordCareDefault">Стандартно</string>
     <string name="recordCareQuick">Быстро</string>
+    <string name="recordChecksFailed">Проверки не пройдены.</string>
+    <string name="recordChecksFailedOnBranch">Проверки ветки %1$s не пройдены.</string>
+    <string name="recordChecksFailedOnBranchRound">Проверки ветки %1$s не пройдены, записан раунд %2$s.</string>
+    <string name="recordChecksFailedOnPullRequest">Проверки пул-реквеста %1$s не пройдены.</string>
+    <string name="recordChecksFailedOnPullRequestRound">Проверки пул-реквеста %1$s не пройдены, записан раунд %2$s.</string>
+    <string name="recordChecksFailedRound">Проверки не пройдены, записан раунд %1$s.</string>
+    <string name="recordChecksMergedOutside">Пул-реквест слит вне приложения.</string>
+    <string name="recordChecksMergedOutsideNamed">Пул-реквест %1$s слит вне приложения.</string>
+    <string name="recordChecksPassed">Проверки пройдены.</string>
+    <string name="recordChecksPassedOnBranch">Проверки ветки %1$s пройдены.</string>
+    <string name="recordChecksPassedOnPullRequest">Проверки пул-реквеста %1$s пройдены.</string>
+    <string name="recordChecksRead">Проверки: %1$s.</string>
+    <string name="recordChecksReadOnBranch">Проверки ветки %1$s: %2$s.</string>
+    <string name="recordChecksReadOnPullRequest">Проверки пул-реквеста %1$s: %2$s.</string>
+    <string name="recordChecksRunning">Проверки выполняются.</string>
+    <string name="recordChecksRunningOnBranch">Проверки ветки %1$s выполняются.</string>
+    <string name="recordChecksRunningOnPullRequest">Проверки пул-реквеста %1$s выполняются.</string>
+    <string name="recordClosedAllFinished">всё, что в неё входит, завершено</string>
+    <string name="recordClosedAnswered">ответ дан</string>
     <string name="recordClosedBeforeStart">Вы закрыли эту задачу до её запуска.</string>
+    <string name="recordClosedBuilderClosed">заменена — задача автора изменения закрыта</string>
+    <string name="recordClosedCancelled">отменена</string>
+    <string name="recordClosedCardGone">её карточки больше нет</string>
+    <string name="recordClosedChose">выбрано «%1$s»</string>
+    <string name="recordClosedDiscarded">отброшена</string>
+    <string name="recordClosedDroppedWhy">снята — %1$s</string>
+    <string name="recordClosedFailed">сбой: %1$s</string>
+    <string name="recordClosedFailedUnknown">сбой: неизвестная ошибка</string>
+    <string name="recordClosedFinished">завершена</string>
+    <string name="recordClosedFinishedWith">завершена: %1$s</string>
+    <string name="recordClosedLanded">слита в основную ветку</string>
+    <string name="recordClosedLandedFastForward">слита в основную ветку (fast-forward)</string>
+    <string name="recordClosedLandedMerge">слита в основную ветку (слияние)</string>
+    <string name="recordClosedLandedPr">слита в основную ветку (pr)</string>
+    <string name="recordClosedMerged">слита</string>
+    <string name="recordClosedNoLongerWanted">снята — Больше не нужна</string>
+    <string name="recordClosedNoneWentAhead">ничего из того, что в неё входит, не выполнено</string>
+    <string name="recordClosedParentClosed">заменена — задача «%1$s» закрыта</string>
+    <string name="recordClosedParentDropped">заменена — задача «%2$s» (%1$s) снята</string>
+    <string name="recordClosedProgramDropped">заменена — её программа снята</string>
+    <string name="recordClosedProgramEnded">заменена — её программа завершилась, не дождавшись этой задачи</string>
+    <string name="recordClosedProgramRead">ответ дан — её программа прочитала результат</string>
+    <string name="recordClosedReleased">выпущена через внешний процесс</string>
+    <string name="recordClosedScriptFinished">её скрипт завершился</string>
+    <string name="recordClosedScriptStopped">её скрипт остановился: %1$s</string>
+    <string name="recordClosedSettled">решена</string>
+    <string name="recordClosedSuperseded">заменена</string>
+    <string name="recordClosedWithdrawn">отозвана как устаревшая</string>
     <string name="recordComparedComputers">Сравнение компьютеров при запуске</string>
     <string name="recordContinue">Продолжить</string>
     <string name="recordCreated">Создана задача «%1$s»</string>
@@ -5377,6 +5486,12 @@
     <string name="recordDropCancel">Отменить</string>
     <string name="recordDropReviewStale">Эта задача изменилась. Посмотрите её ещё раз, прежде чем снимать.</string>
     <string name="recordDropTask">Снять задачу</string>
+    <string name="recordEffortKeep">Оставить %1$s</string>
+    <string name="recordEffortKeepCurrent">Оставить текущие рассуждения</string>
+    <string name="recordEffortNow">Сменить сейчас</string>
+    <string name="recordEffortRunning">Рассуждения меняются на %1$s. Работа продолжится с того места, где остановился последний ход.</string>
+    <string name="recordEffortWaiting">Рассуждения сменятся на %2$s, когда закончится этот ход. До тех пор работает на уровне %1$s.</string>
+    <string name="recordEffortWaitingUnknown">Рассуждения сменятся на %1$s, когда закончится этот ход.</string>
     <string name="recordFactBranch">Ветка</string>
     <string name="recordFactCare">Тщательность</string>
     <string name="recordFactComputerChoice">Выбор компьютера</string>
@@ -5430,12 +5545,18 @@
     <string name="recordHelperAskFirstMate">Попросите старпома изменить их для этой задачи.</string>
     <string name="recordHelperClosed">Эта задача закрыта. Её правила сохранены как история.</string>
     <string name="recordHelperLocalCare">Локальное слияние идёт с тщательностью «Стандартно»; для пул-реквестов по-прежнему запрошено «Тщательно».</string>
+    <string name="recordHitProblem">возникла проблема: %1$s</string>
+    <string name="recordInterruptRequested">запрошено прерывание</string>
     <string name="recordKnowledgeUsedNote">Записи, на которые, по её словам, опиралась эта работа, в тех редакциях, которые она использовала. Открытие записи не считается использованием.</string>
     <string name="recordLabelKnowledgeUsed">Использованные знания</string>
     <string name="recordLabelLiveValidation">Проверка вживую</string>
     <string name="recordLabelMore">Ещё</string>
     <string name="recordLandsCare">тщательность: %1$s</string>
     <string name="recordLandsMerged">слито</string>
+    <string name="recordLinkedFollowUp">создана последующая задача: «%2$s» (%1$s)</string>
+    <string name="recordLinkedRelated">связана с задачей «%2$s» (%1$s)</string>
+    <string name="recordLinkedReplaces">заменяет задачу «%2$s» (%1$s)</string>
+    <string name="recordLinkedWaitsFor">ждёт задачу «%2$s» (%1$s)</string>
     <string name="recordMergedPullRequest">Пул-реквест %1$s слит.</string>
     <string name="recordMergingAsksFirst">Сначала спрашивает</string>
     <string name="recordMergingOnItsOwn">Сливает сам</string>
@@ -5582,6 +5703,16 @@
     <string name="recordStartedCrewmateOn">Член экипажа начал работу на модели %1$s.</string>
     <string name="recordStartedOn">%2$s начал работу на модели %1$s.</string>
     <string name="recordStarting">Запускается</string>
+    <string name="recordStatusCardWaitLifted">Её карточка больше не ждёт события: %1$s</string>
+    <string name="recordStatusDirectionSaving">выбранное указание ждёт сохранения и проверки</string>
+    <string name="recordStatusHeld">Задержана до конца ожидания: %1$s</string>
+    <string name="recordStatusHoldLifted">Задержка снята</string>
+    <string name="recordStatusOpenAgainFiled">снова открыта: в неё добавлена часть (%1$s)</string>
+    <string name="recordStatusOpenAgainOpen">снова открыта: часть, которая в неё входит, ещё открыта</string>
+    <string name="recordStatusProgramStarted">программа запущена</string>
+    <string name="recordStatusStartWaitLifted">Её запуск больше не ждёт события: %1$s</string>
+    <string name="recordStatusStartedOnRequest">запущена по запросу</string>
+    <string name="recordStatusStarting">запускается</string>
     <string name="recordSwitchKeep">Оставить %1$s</string>
     <string name="recordSwitchNow">Переключить сейчас</string>
     <string name="recordSwitchRunning">Переключается на %1$s. Продолжит с того места, где остановился последний ход.</string>
@@ -5593,6 +5724,10 @@
     <string name="recordToldCrewmateSomething">Вы что-то сказали члену экипажа.</string>
     <string name="recordTryAgain">Попробовать снова</string>
     <string name="recordUndated">Без даты · %1$s</string>
+    <string name="recordUnlinkedBlockedBy">больше не заблокирована задачей «%1$s»</string>
+    <string name="recordUnlinkedDiscoveredFrom">задача «%1$s» больше не считается последующей</string>
+    <string name="recordUnlinkedRelated">больше не связана с задачей «%1$s»</string>
+    <string name="recordUnlinkedReplacing">больше не заменяет задачу «%1$s»</string>
     <string name="recordUnreadable">Не удалось прочитать этот журнал.</string>
     <string name="recordUseConcept">Понятие</string>
     <string name="recordUseCurrentRevision">использована редакция %1$s, текущая</string>
@@ -5799,10 +5934,10 @@
     <string name="secretsApprovalSecret">Секрет</string>
     <string name="secretsApprovalSecrets">Секреты</string>
     <string name="secretsApprovalSends">Куда отправляет</string>
-    <string name="secretsApprovalTaskMany">Программа %1$s с этими секретами, выполняющая любой скрипт</string>
-    <string name="secretsApprovalTaskManyOn">Программа %2$s на компьютере %1$s с этими секретами, выполняющая любой скрипт</string>
-    <string name="secretsApprovalTaskOne">Программа %1$s с этим секретом, выполняющая любой скрипт</string>
-    <string name="secretsApprovalTaskOneOn">Программа %2$s на компьютере %1$s с этим секретом, выполняющая любой скрипт</string>
+    <string name="secretsApprovalTaskMany">Любая программа в этой задаче с этими секретами, пока задача не закроется</string>
+    <string name="secretsApprovalTaskManyOn">Любая программа в этой задаче на компьютере %1$s с этими секретами, пока задача не закроется</string>
+    <string name="secretsApprovalTaskOne">Любая программа в этой задаче с этим секретом, пока задача не закроется</string>
+    <string name="secretsApprovalTaskOneOn">Любая программа в этой задаче на компьютере %1$s с этим секретом, пока задача не закроется</string>
     <string name="secretsApprovalTitleApp">Передать %1$s приложению Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Передать %2$s программе %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Передать %1$s программе %2$s?</string>
@@ -5885,6 +6020,7 @@
     <string name="secretsKeyOpenTitle">Выберите отдельный ключ восстановления</string>
     <string name="secretsKeySaveMessage">Храните этот ключ отдельно от архива. Любой, у кого есть и то и другое, может прочитать сохранённые секреты. Сбросить ключ нельзя.</string>
     <string name="secretsKeySaveTitle">Сохранить отдельный ключ восстановления</string>
+    <string name="secretsMacConfirmAlways">разрешить операции (%1$s) на компьютере %2$s и всегда разрешать любым программам использовать эти секреты</string>
     <string name="secretsMacConfirmBring">передать сохранённые ключи программе один раз, чтобы перенести секреты на компьютере %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">разрешить один раз %1$s использование Секретов на компьютере %2$s</item>
@@ -5892,6 +6028,7 @@
         <item quantity="many">разрешить один раз %1$s использований Секретов на компьютере %2$s</item>
         <item quantity="other">разрешить один раз %1$s использования Секретов на компьютере %2$s</item>
     </plurals>
+    <string name="secretsMacConfirmShort">разрешить это чтение на компьютере %1$s на %2$s мин или до %3$s обращений, что наступит раньше</string>
     <plurals name="secretsMacConfirmTask">
         <item quantity="one">разрешить %1$s использование Секретов для его задачи на компьютере %2$s</item>
         <item quantity="few">разрешить %1$s использования Секретов для их задач на компьютере %2$s</item>
@@ -5937,7 +6074,7 @@
         <item quantity="other">Разрешить %1$s показанной в Infinitary программы использовать свои секреты до конца их задач.</item>
     </plurals>
     <string name="secretsRowsDeny">Отклоняет все строки; каждый член экипажа узнает об этом</string>
-    <string name="secretsRowsEachTask">Программа каждой отмеченной строки с её секретами, выполняющая любой скрипт, для задачи этой строки</string>
+    <string name="secretsRowsEachTask">Любая программа в задаче каждой отмеченной строки с секретами этой строки, пока задача не закроется</string>
     <string name="secretsRowsJoined">Добавлено, пока карточка ждала</string>
     <string name="secretsRowsLead">Ждут на этом компьютере, сначала самые старые. Каждая строка отмечена; снимите отметку «Разрешить» там, где запуск не нужен.</string>
     <string name="secretsRowsNoneTicked">Ни одна строка не отмечена, поэтому ничего не разрешено. Отметьте строку или выберите «Не сейчас».</string>
@@ -5954,9 +6091,11 @@
     <string name="secretsWindowAdded">Компьютер %1$s добавил %2$s в Секреты.</string>
     <string name="secretsWindowApprover">Компьютер %1$s подтвердил, что %2$s одобряет использование Секретов.</string>
     <string name="secretsWindowCancelled">Компьютер %1$s отменил ожидающий запрос для %2$s.</string>
+    <string name="secretsWindowDecision">Подтверждено на компьютере %1$s: %2$s</string>
     <string name="secretsWindowEnded">Компьютер %1$s закрыл доступ к %2$s.</string>
     <string name="secretsWindowForgot">Компьютер %1$s удалил %2$s из Секретов.</string>
     <string name="secretsWindowHistory">Компьютер %1$s удалил историю использования Секретов.</string>
+    <string name="secretsWindowNamedDecision">Подтверждено на компьютере %1$s: %3$s — %2$s</string>
     <string name="secretsWindowReplaced">Компьютер %1$s заменил %2$s в Секретах.</string>
     <string name="sentFilePasted">Вставленный текст</string>
     <string name="sentPictureGone">Сохранённой копии больше нет</string>
@@ -5974,6 +6113,9 @@
         <item quantity="many">%1$s · %2$s ждут входа</item>
         <item quantity="other">%1$s · %2$s ждут входа</item>
     </plurals>
+    <string name="settingsAddProjectAccount">Аккаунт</string>
+    <string name="settingsAddProjectAccountAutomatic">Тот, который может его открыть</string>
+    <string name="settingsAddProjectAccountCheckFailed">Infinitary не удалось проверить, какой из ваших аккаунтов на %1$s может открыть этот проект. Попробуйте снова через минуту.</string>
     <string name="settingsAddProjectAdd">Добавить</string>
     <string name="settingsAddProjectAddFolder">Добавить папку</string>
     <string name="settingsAddProjectAdded">Проект %1$s добавлен.</string>
@@ -5982,6 +6124,7 @@
     <string name="settingsAddProjectAddedMark">добавлен</string>
     <string name="settingsAddProjectAdding">Добавление…</string>
     <string name="settingsAddProjectAlreadyAdded">Проект %1$s уже добавлен. Его строка открыта.</string>
+    <string name="settingsAddProjectChooseAccount">Этот проект могут открыть несколько ваших аккаунтов: %1$s. Выберите один в поле «Аккаунт» и добавьте проект ещё раз.</string>
     <string name="settingsAddProjectClose">Закрыть</string>
     <string name="settingsAddProjectFind">Найти репозиторий</string>
     <string name="settingsAddProjectFirstmate">Перенести настройку kunchenguid/firstmate</string>
@@ -5995,6 +6138,7 @@
     <string name="settingsAddProjectName">Название</string>
     <string name="settingsAddProjectNew">Новый проект</string>
     <string name="settingsAddProjectNewProject">Пустой проект в папке %1$s. Компьютер, где сливаются его изменения: %2$s. Это можно поменять в строке проекта.</string>
+    <string name="settingsAddProjectNoAccountOpens">Ни один из ваших аккаунтов на %1$s не может открыть этот проект. Войдите в тот, который может, и попробуйте снова.</string>
     <string name="settingsAddProjectNotAllListed">Проверены не все репозитории на %1$s, поэтому некоторых здесь может не быть. Чтобы добавить такой репозиторий, вставьте ссылку на него ниже.</string>
     <string name="settingsAddProjectOrPasteLink">Или вставьте ссылку с %1$s</string>
     <string name="settingsAddProjectOtherHost">Если проект на другом хостинге, обратитесь к старпому.</string>
@@ -6021,6 +6165,8 @@
     <string name="settingsAppearanceCardSizeDescription">Выберите, каким размером открываются карточки. Размер каждой карточки можно изменить и потом.</string>
     <string name="settingsAppearanceCardUsual">Обычный</string>
     <string name="settingsAppearanceCardWide">Широкий</string>
+    <string name="settingsAppearanceCardsList">Карточки показаны списком</string>
+    <string name="settingsAppearanceCardsStack">Карточки показаны стопкой</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Анимация экипажа сгруппирована по компьютерам</string>
     <string name="settingsAppearanceCrewGroupedByProject">Анимация экипажа сгруппирована по проектам</string>
     <string name="settingsAppearanceCrewGrouping">Группировать анимацию экипажа</string>
@@ -6485,6 +6631,7 @@
     <string name="settingsDevicesAbilityFixedSameComputer">Это второй Infinitary на компьютере старпома, который уже берёт задачи.</string>
     <string name="settingsDevicesAbilityFixedSettling">Подождите, пока компьютер закончит обновление или снова станет доступен.</string>
     <string name="settingsDevicesAbilityKeepOn">Оставить включённым</string>
+    <string name="settingsDevicesAbilityMoveTo">Включите, чтобы перенести старпома на %1$s. Запускать его может только один компьютер.</string>
     <string name="settingsDevicesAbilityRun">Может запускать вашего старпома</string>
     <string name="settingsDevicesAbilityRunHereLine">Здесь хранится журнал вашего старпома.</string>
     <string name="settingsDevicesAbilityRunLine">Он хранит актуальную копию вашего старпома, поэтому может принять роль, если компьютер, на котором тот работает, вне досягаемости.</string>
@@ -6493,6 +6640,7 @@
     <string name="settingsDevicesAbilityRunsHereLine">Ваш старпом работает здесь. Запускать его может только один компьютер.</string>
     <string name="settingsDevicesAbilityRunsLine">Включите, чтобы перенести старпома сюда. Запускать его может только один компьютер.</string>
     <string name="settingsDevicesAbilityRunsNamed">Компьютер %1$s запускает вашего старпома</string>
+    <string name="settingsDevicesAbilityRunsOn">Ваш старпом работает на %1$s. Запускать его может только один компьютер.</string>
     <string name="settingsDevicesAbilityTurnOff">Выключить</string>
     <string name="settingsDevicesAbilityUnreadable">Сейчас не удаётся прочитать, что может каждый компьютер, поэтому ничего не изменилось.</string>
     <string name="settingsDevicesAbilityWork">Может брать задачи</string>
@@ -6637,6 +6785,7 @@
     <string name="settingsDevicesMoveCancel">Отменить переезд</string>
     <string name="settingsDevicesMoveChecking">Проверка компьютера %1$s…</string>
     <string name="settingsDevicesMoveCouldNot">Не удалось проверить компьютер %1$s. Попробуйте ещё раз чуть позже.</string>
+    <string name="settingsDevicesMoveFrom">Ваш старпом работает на %1$s. На какой компьютер сначала его перенести?</string>
     <string name="settingsDevicesMoveHereNamed">Перенести старпома на компьютер %1$s</string>
     <string name="settingsDevicesMoveKeepWaiting">Подождать ещё</string>
     <string name="settingsDevicesMoveLeavesBoth">Этот компьютер оставит включёнными «Может управлять вашим старпомом» и «Может запускать вашего старпома» и продолжит брать задачи.</string>
@@ -6652,16 +6801,23 @@
     <string name="settingsDevicesMoveSay">Старпом продолжает работать, пока переходит его журнал, приостанавливается для последней копии, затем работает на компьютере %1$s, а ваши другие устройства последуют сами.</string>
     <string name="settingsDevicesMoveSecretsGoApprovers">Ваши Секреты переедут вместе с ним, запечатанные собственным замком компьютера %1$s, когда вы подтвердите это на этом компьютере кнопкой «Перенести сейчас». Устройства, которые одобряют использование секретов, тоже переедут. Сохранённых решений там поначалу не будет.</string>
     <string name="settingsDevicesMoveSecretsGoApproversHere">Ваши Секреты переедут вместе с ним, запечатанные собственным замком компьютера %1$s, когда вы подтвердите это на этом компьютере кнопкой «Перенести сейчас». Устройства, которые одобряют использование секретов, тоже переедут, и этот компьютер станет одним из них. Сохранённых решений там поначалу не будет.</string>
+    <string name="settingsDevicesMoveSecretsGoApproversHereView">Ваши Секреты переедут вместе с ним, запечатанные собственным замком компьютера %1$s, когда вы подтвердите это здесь кнопкой «Перенести сейчас». Устройства, которые одобряют использование секретов, тоже переедут, и этот компьютер станет одним из них. Сохранённых решений там поначалу не будет.</string>
+    <string name="settingsDevicesMoveSecretsGoApproversView">Ваши Секреты переедут вместе с ним, запечатанные собственным замком компьютера %1$s, когда вы подтвердите это здесь кнопкой «Перенести сейчас». Устройства, которые одобряют использование секретов, тоже переедут. Сохранённых решений там поначалу не будет.</string>
     <string name="settingsDevicesMoveSecretsGoOwn">Ваши Секреты переедут вместе с ним, запечатанные собственным замком компьютера %1$s, когда вы подтвердите это на этом компьютере кнопкой «Перенести сейчас». На компьютере %1$s есть свои Секреты, поэтому старпом там спросит, какие использовать.</string>
+    <string name="settingsDevicesMoveSecretsGoOwnView">Ваши Секреты переедут вместе с ним, запечатанные собственным замком компьютера %1$s, когда вы подтвердите это здесь кнопкой «Перенести сейчас». На компьютере %1$s есть свои Секреты, поэтому старпом там спросит, какие использовать.</string>
+    <string name="settingsDevicesMoveSecretsNoApprover">В этом окне нельзя одобрить перенос. Ваши Секреты останутся на этом компьютере. После переноса добавьте их заново на компьютере %1$s.</string>
+    <string name="settingsDevicesMoveSecretsNotSigned">Перенос Секретов не подтверждён. Ваш старпом остаётся на этом компьютере. Нажмите «Перенести сейчас», чтобы повторить попытку.</string>
     <string name="settingsDevicesMoveSecretsRefused">Вы не подтвердили перенос на этом компьютере, поэтому старпом остаётся здесь. Нажмите «Перенести сейчас», чтобы попробовать снова.</string>
     <string name="settingsDevicesMoveSecretsStayClosed">Ваши Секреты останутся на этом компьютере, потому что здесь они не открыты. Откройте Секреты на этом компьютере, прежде чем нажать «Перенести сейчас», и они переедут вместе со старпомом.</string>
     <string name="settingsDevicesMoveSecretsStayNoConfirm">Ваши Секреты останутся на этом компьютере, потому что ему нечем подтвердить, что это вы. После переезда добавьте их снова на компьютере %1$s.</string>
     <string name="settingsDevicesMoveSecretsStayNoLock">Ваши Секреты останутся на этом компьютере: на компьютере %1$s нет связки ключей, где их можно хранить. После переезда добавьте их снова на компьютере %1$s.</string>
     <string name="settingsDevicesMoveSecretsStayOlder">Ваши Секреты останутся на этом компьютере: на компьютере %1$s старая версия Infinitary, которая не может их принять. Обновите там Infinitary до переезда или потом добавьте Секреты снова на компьютере %1$s.</string>
+    <string name="settingsDevicesMoveStartAgainOn">Снова запустить старпома на %1$s</string>
     <string name="settingsDevicesMoveStartAtLogin">Запускать старпома при входе в систему на компьютере %1$s</string>
     <string name="settingsDevicesMoveStartHere">Снова запустить старпома здесь</string>
     <string name="settingsDevicesMoveStartHereConfirm">Запустить здесь</string>
     <string name="settingsDevicesMoveStartHereSure">Если компьютер %1$s вернётся, ваш старпом может заработать и на нём. Ваши устройства останутся с этим компьютером и откажут компьютеру %1$s.</string>
+    <string name="settingsDevicesMoveStartOn">Запустить на %1$s</string>
     <string name="settingsDevicesMoveStartedSecretsStay">Старпом переезжает на компьютер %1$s. Ваши Секреты не удалось запечатать для компьютера %1$s, поэтому они остаются на этом компьютере.</string>
     <string name="settingsDevicesMoveSwitchesOn">Когда ваш старпом заработает там, компьютер %1$s сможет управлять им и запускать его.</string>
     <string name="settingsDevicesMoveTo">Перенести на %1$s</string>
@@ -6916,6 +7072,8 @@
     <string name="settingsFontReading">Шрифт для чтения</string>
     <string name="settingsFontReadingDescription">То, что экипаж пишет в карточках.</string>
     <string name="settingsFontSameAsApp">Как шрифт приложения</string>
+    <string name="settingsForgeAccountSignInAgain">Infinitary не удалось прочитать вход на %1$s, который используют ваши проекты, поэтому неизвестно, какой аккаунт они используют. Войдите в этот аккаунт снова и повторите попытку.</string>
+    <string name="settingsForgeAccountUnconfirmed">Infinitary не удалось подтвердить, какой аккаунт на %1$s сейчас используют ваши проекты, поэтому ничего не изменилось. Попробуйте снова через минуту.</string>
     <string name="settingsForgeBrowserGitlabAdd">Добавить новое приложение</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID приложения</string>
     <string name="settingsForgeBrowserGitlabConfidential">Конфиденциально</string>
@@ -6945,6 +7103,7 @@
     <string name="settingsForgeCommitsAs">Автор коммитов</string>
     <string name="settingsForgeConnecting">Подключение…</string>
     <string name="settingsForgeDeviceRole">клонирует и отправляет</string>
+    <string name="settingsForgeGithubCliTooOld">GitHub CLI старше версии %1$s, первой, которая умеет входить в один из нескольких аккаунтов. Обновите GitHub CLI и попробуйте снова.</string>
     <string name="settingsForgeKeyDataCenterScopes">Дайте токену права «Project read» и «Repository write».</string>
     <string name="settingsForgeKeyNotDataCenter">Сервер %1$s ответил не так, как Bitbucket Data Center 8.19 или новее. Проверьте адрес.</string>
     <string name="settingsForgeMakeKey">Создать ключ на %1$s</string>
@@ -7202,6 +7361,8 @@
     <string name="settingsImageGenerationHeading">Создание изображений</string>
     <string name="settingsImageGenerationIntro">Члены экипажа создают с их помощью изображения, когда работе нужно, например, значок, спрайт или иллюстрация.</string>
     <string name="settingsImageGenerationSaveFailed">Не удалось сохранить список создания изображений. Попробуйте ещё раз.</string>
+    <string name="settingsIntegrationsAccountProjects">Проекты, которые используют аккаунт %1$s: %2$s. Перенесите их на другой аккаунт или оставьте их задачи ждать, пока вы снова не войдёте в аккаунт %1$s.</string>
+    <string name="settingsIntegrationsAccountRemoval">Удалить аккаунт %1$s</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="one">%1$s действие</item>
         <item quantity="few">%1$s действия</item>
@@ -7260,7 +7421,10 @@
     </plurals>
     <string name="settingsIntegrationsHomeLineNone">Компьютер старпома.</string>
     <string name="settingsIntegrationsIntro">Что ваш старпом и экипаж используют за пределами ваших проектов и как каждый компьютер попадает туда, где размещены ваши проекты.</string>
+    <string name="settingsIntegrationsKeepAccount">Оставить аккаунт</string>
+    <string name="settingsIntegrationsLeaveProjectsWaiting">Оставить ждать и удалить</string>
     <string name="settingsIntegrationsMcpAdd">Сервер MCP</string>
+    <string name="settingsIntegrationsMoveProjects">Перенести на аккаунт %1$s и удалить</string>
     <string name="settingsIntegrationsPauseDetail">Никто не обращается к ней, пока вы её не возобновите</string>
     <string name="settingsIntegrationsPaused">на паузе</string>
     <string name="settingsIntegrationsPlace">Всегда разрешено здесь</string>
@@ -7291,6 +7455,7 @@
     <string name="settingsIntegrationsTitle">Интеграции</string>
     <string name="settingsIntegrationsUnreachable">не удалось связаться</string>
     <string name="settingsIntegrationsUseOnUnread">Не удалось прочитать. Выберите снова</string>
+    <string name="settingsKeepHomeBoth">И %1$s, и %2$s сообщают, что у них работает ваш старпом с одним и тем же номером.</string>
     <string name="settingsKeepHomeFailed">Ваш старпом не смог выполнить выбор. Попробуйте снова.</string>
     <string name="settingsKeepHomeHere">Оставить этот</string>
     <string name="settingsKeepHomeLabel">Два старпома</string>
@@ -7945,6 +8110,9 @@
     <string name="settingsProjectsFolderPickerFailed">Не удалось открыть окно выбора папки. Попробуйте снова.</string>
     <string name="settingsProjectsFolderSave">Сохранить</string>
     <string name="settingsProjectsFolderUseDefault">Использовать по умолчанию</string>
+    <string name="settingsProjectsForgeAccount">Аккаунт</string>
+    <string name="settingsProjectsForgeAccountDescription">Аккаунт на хостинге кода этого проекта, который получает изменения, отправляет их, открывает пул-реквесты и чьё имя стоит в коммитах.</string>
+    <string name="settingsProjectsForgeAccountSignedOut">Выход выполнен (задачи ждут его)</string>
     <string name="settingsProjectsGroupNameDescription">Ваш проект сохраняет префикс задач %1$s и свою историю. Каждый репозиторий сохраняет своё имя.</string>
     <string name="settingsProjectsIntegrations">Интеграции</string>
     <string name="settingsProjectsIntegrationsDescription">Подключения, ограниченные «Использовать в», к которым может обращаться работа этого проекта. Изменить «Использовать в» для подключения можно в разделе «Настройки → Интеграции».</string>
@@ -8205,8 +8373,8 @@
     <string name="settingsSecretsAllowedBySetting">Разрешено вашей настройкой</string>
     <string name="settingsSecretsAllowedForItsTask">Разрешено для своей задачи</string>
     <string name="settingsSecretsAllowedForItsTaskOn">Разрешено для своей задачи на компьютере %1$s</string>
-    <string name="settingsSecretsAllowedForTaskRow">%1$s может использовать его для задачи «%2$s»</string>
-    <string name="settingsSecretsAllowedForTaskRowOn">%2$s на компьютере %1$s может использовать его для задачи «%3$s»</string>
+    <string name="settingsSecretsAllowedForTaskRow">Любая программа задачи «%2$s» может использовать: %1$s</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">Любая программа задачи «%3$s» на компьютере %1$s может использовать: %2$s</string>
     <string name="settingsSecretsAlwaysConfirm">Задать секрету %1$s «Всегда разрешено», чтобы любая программа, которую запускает экипаж, могла использовать его, не спрашивая вас.</string>
     <string name="settingsSecretsAlwaysLabel">Использование экипажем</string>
     <string name="settingsSecretsAlwaysNote">Любая программа, которую запускает ваш экипаж, может использовать этот ключ на любом из ваших компьютеров без карточки. Получатель может его сохранить или отправить. Выбирайте это только для ключа с лимитом расходов у его провайдера.</string>
@@ -8478,6 +8646,8 @@
     <string name="settingsSubscriptionsClaudeOwnLogin">вход только для Infinitary</string>
     <string name="settingsSubscriptionsClaudeSignIn">вход в Claude: %1$s</string>
     <string name="settingsSubscriptionsClaudeTerminalLogin">вход в Claude, которым пользуется ваш терминал</string>
+    <string name="settingsSubscriptionsComputerMarked">%1$s: %2$s</string>
+    <string name="settingsSubscriptionsComputers">Компьютеры</string>
     <string name="settingsSubscriptionsConnecting">Подключение…</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailable">Дополнительное использование включено</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">Дополнительное использование включено · израсходовано %1$s %% месячного лимита</string>
@@ -9367,8 +9537,109 @@
     <string name="taskBrowserStoppedIdle">остановлен после 30 минут простоя</string>
     <string name="taskBrowserStoppedQuit">остановлен при выходе из Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">остановлен при закрытии задачи</string>
+    <string name="taskChecksAllowedToFail">необязательно</string>
+    <plurals name="taskChecksAllowedToFailCount">
+        <item quantity="one">%1$s необязательно</item>
+        <item quantity="few">%1$s необязательно</item>
+        <item quantity="many">%1$s необязательно</item>
+        <item quantity="other">%1$s необязательно</item>
+    </plurals>
+    <string name="taskChecksCancelled">отменено</string>
+    <plurals name="taskChecksCancelledCount">
+        <item quantity="one">%1$s отменено</item>
+        <item quantity="few">%1$s отменено</item>
+        <item quantity="many">%1$s отменено</item>
+        <item quantity="other">%1$s отменено</item>
+    </plurals>
+    <string name="taskChecksDidNotStart">не запустилось</string>
+    <plurals name="taskChecksDidNotStartCount">
+        <item quantity="one">%1$s не запустилось</item>
+        <item quantity="few">%1$s не запустилось</item>
+        <item quantity="many">%1$s не запустилось</item>
+        <item quantity="other">%1$s не запустилось</item>
+    </plurals>
+    <string name="taskChecksError">с ошибкой</string>
+    <plurals name="taskChecksErrorCount">
+        <item quantity="one">%1$s с ошибкой</item>
+        <item quantity="few">%1$s с ошибкой</item>
+        <item quantity="many">%1$s с ошибкой</item>
+        <item quantity="other">%1$s с ошибкой</item>
+    </plurals>
+    <string name="taskChecksFailed">не пройдено</string>
+    <plurals name="taskChecksFailedCount">
+        <item quantity="one">%1$s не пройдено</item>
+        <item quantity="few">%1$s не пройдено</item>
+        <item quantity="many">%1$s не пройдено</item>
+        <item quantity="other">%1$s не пройдено</item>
+    </plurals>
+    <string name="taskChecksIncomplete">данные неполные</string>
+    <string name="taskChecksNeedsDecision">ждёт решения</string>
+    <plurals name="taskChecksNeedsDecisionCount">
+        <item quantity="one">%1$s ждёт решения</item>
+        <item quantity="few">%1$s ждёт решения</item>
+        <item quantity="many">%1$s ждёт решения</item>
+        <item quantity="other">%1$s ждёт решения</item>
+    </plurals>
+    <string name="taskChecksNeutral">нейтрально</string>
+    <plurals name="taskChecksNeutralCount">
+        <item quantity="one">%1$s нейтрально</item>
+        <item quantity="few">%1$s нейтрально</item>
+        <item quantity="many">%1$s нейтрально</item>
+        <item quantity="other">%1$s нейтрально</item>
+    </plurals>
+    <string name="taskChecksNone">проверок нет</string>
+    <string name="taskChecksNoneReported">сведений нет</string>
+    <string name="taskChecksOutOfDate">устарело</string>
+    <plurals name="taskChecksOutOfDateCount">
+        <item quantity="one">%1$s устарело</item>
+        <item quantity="few">%1$s устарело</item>
+        <item quantity="many">%1$s устарело</item>
+        <item quantity="other">%1$s устарело</item>
+    </plurals>
+    <string name="taskChecksPassed">пройдено</string>
+    <plurals name="taskChecksPassedCount">
+        <item quantity="one">%1$s пройдено</item>
+        <item quantity="few">%1$s пройдено</item>
+        <item quantity="many">%1$s пройдено</item>
+        <item quantity="other">%1$s пройдено</item>
+    </plurals>
     <string name="taskChecksRequiredNotReported">обязательна, не сообщила</string>
+    <plurals name="taskChecksRequiredNotReportedCount">
+        <item quantity="one">%1$s обязательна, не сообщила</item>
+        <item quantity="few">%1$s обязательна, не сообщила</item>
+        <item quantity="many">%1$s обязательна, не сообщила</item>
+        <item quantity="other">%1$s обязательна, не сообщила</item>
+    </plurals>
+    <string name="taskChecksRunning">выполняется</string>
+    <plurals name="taskChecksRunningCount">
+        <item quantity="one">%1$s выполняется</item>
+        <item quantity="few">%1$s выполняется</item>
+        <item quantity="many">%1$s выполняется</item>
+        <item quantity="other">%1$s выполняется</item>
+    </plurals>
+    <string name="taskChecksSkipped">пропущено</string>
+    <plurals name="taskChecksSkippedCount">
+        <item quantity="one">%1$s пропущено</item>
+        <item quantity="few">%1$s пропущено</item>
+        <item quantity="many">%1$s пропущено</item>
+        <item quantity="other">%1$s пропущено</item>
+    </plurals>
+    <string name="taskChecksTimedOut">прервано по времени</string>
+    <plurals name="taskChecksTimedOutCount">
+        <item quantity="one">%1$s прервано по времени</item>
+        <item quantity="few">%1$s прервано по времени</item>
+        <item quantity="many">%1$s прервано по времени</item>
+        <item quantity="other">%1$s прервано по времени</item>
+    </plurals>
+    <string name="taskChecksUnreadable">не удаётся прочитать все проверки: %1$s</string>
     <string name="taskChecksWaitingForBatch">ждёт своего пакета</string>
+    <string name="taskChecksWaitingToStart">ждёт запуска</string>
+    <plurals name="taskChecksWaitingToStartCount">
+        <item quantity="one">%1$s ждёт запуска</item>
+        <item quantity="few">%1$s ждёт запуска</item>
+        <item quantity="many">%1$s ждёт запуска</item>
+        <item quantity="other">%1$s ждёт запуска</item>
+    </plurals>
     <string name="taskFilesListen">Слушать</string>
     <string name="taskFilesNone">Ни в одной карточке этой задачи пока нет файла, изображения, записи или звукового фрагмента.</string>
     <string name="taskFilesOpenPicture">Открыть изображение: %1$s</string>

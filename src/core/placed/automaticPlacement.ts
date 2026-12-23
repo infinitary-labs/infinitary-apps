@@ -4,6 +4,7 @@ import { speaksSince } from "@shared/contractFeatures";
 import { chipWords, HERE, SYSTEM_WORDS } from "@shared/deviceNames";
 import { type ComputerReach, type DeviceView, deviceLabel, deviceTakesWork } from "@shared/devices";
 import { forgeOf, forgePlace, type KnownForgeHost } from "@shared/forge";
+import type { ComputerLoadReading } from "@shared/load";
 import { namesOffering, offeringKey } from "@shared/modelSlots";
 import {
   directionQuote,
@@ -852,7 +853,13 @@ export class AutomaticPlacement {
           : {}),
       };
       if (pickable(row)) {
-        const busy = row.rejections.some((each) => each === "cpu-busy" || each === "memory-busy");
+        // A heavy-run line with runs waiting is busy too. Room here reads
+        // measured use while the line admits by declared needs, so a computer
+        // can read room with dozens of runs waiting, and a direction allowing
+        // another computer only while this one is busy would never send work on.
+        const busy =
+          row.rejections.some((each) => each === "cpu-busy" || each === "memory-busy") ||
+          lineWaits(live, row.computerId);
         const choice = row.model?.result.choice;
         return [
           {
@@ -976,7 +983,14 @@ export class AutomaticPlacement {
   ): Promise<Facts | null> {
     if (id && !speaksSince(this.options.work.version(id)?.contract ?? "", PLACEMENT_FACTS_SINCE))
       return Promise.resolve(null);
-    const key = `${id ?? "home"}\n${JSON.stringify({ origin, tools, cwd: id === null ? cwd : undefined })}`;
+    // This computer's sign-ins are part of its read: a project's access read
+    // before a sign-in came back says it lacks that sign-in, and a waiting
+    // task that start resumes would be held again on it at once.
+    const signIns =
+      id === null
+        ? this.options.forgeSignIns?.()?.map((each) => [each.key ?? each.host, each.state])
+        : undefined;
+    const key = `${id ?? "home"}\n${JSON.stringify({ origin, tools, cwd: id === null ? cwd : undefined, signIns })}`;
     const previous = this.reads.get(key);
     if (previous && this.now() - previous.started < 2_000) return previous.result;
     const started = this.now();
@@ -1130,6 +1144,15 @@ export class AutomaticPlacement {
 }
 
 /** Whether someone uses a computer now, by its fresh reading; undefined where it cannot tell. */
+/** Whether a computer's fresh heavy-run line reading holds a run waiting to start. */
+function lineWaits(
+  live: readonly { computerId: string | null; load?: ComputerLoadReading }[],
+  computerId: string | null,
+): boolean {
+  const load = live.find((row) => row.computerId === computerId)?.load;
+  return load?.status === "fresh" && load.runs.some((run) => run.state === "waiting");
+}
+
 function usingOf(
   live: readonly { computerId: string | null; reading: ComputerResourceReading }[],
   computerId: string | null,

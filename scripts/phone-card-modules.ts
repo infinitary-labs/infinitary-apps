@@ -7,6 +7,13 @@
 export const HOST_MODULES = "scripts/phone-card-modules.generated.json";
 
 /**
+ * The catalog file each phone app keeps beside its hosts: the whole catalog and the language state, which every page
+ * running a host loads first, under this global, so the hosts carry none of the catalog (INF-16784's part 2).
+ */
+export const PHONE_CARD_CATALOG = "CardCatalog.generated.js";
+export const PHONE_CARD_CATALOG_GLOBAL = "PhoneCardCatalog";
+
+/**
  * Card code: the card runtime, the renderer's cards, frames, panels and design tokens, the frame bridge and the
  * shared modules a card's own face is built from, as INF-16773 measured them. The catalog's words are not here: a
  * changed message reaches the parts whose code calls it (wordsReach).

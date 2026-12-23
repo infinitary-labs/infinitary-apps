@@ -4,10 +4,10 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
-import { HOST_MODULES, hostCodeReach } from "./phone-card-modules.ts";
+import { HOST_MODULES, hostCodeReach, PHONE_CARD_CATALOG } from "./phone-card-modules.ts";
 import { PACKAGE_TEST_FIXTURES, PART_OWNERS, phoneFileOwners, SHARED_FILE_OWNERS } from "./phone-part-owners.ts";
 import { commentOnly } from "./source-comments.ts";
-import { before, changedMessages, changedSides, diffHunks, hostCalls, hostLines, quietLine } from "./words-diff.ts";
+import { before, catalogFileLines, changedMessages, changedSides, diffHunks, hostCalls, hostLines, quietLine } from "./words-diff.ts";
 import {
   dealPhonePasses, PHONE_CORE_PARTS, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
   type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_STORE_TEST, phonePassName, phonePasses,
@@ -240,15 +240,20 @@ export function generatedReach(
 }
 
 // INF-6223's answer (the captain's "Run only the phone parts that read a changed word"): every part owns the phone's
-// generated messages and their string files, and the card and panels parts own the card and panel hosts, which
-// bundle the whole catalog; a change to them reaches only the parts whose code calls a changed message: the owners of each Swift
-// file naming it through `PhoneMessages`, and a host's owners when the host's own code calls it. A message the phone
-// words only from a saved fact, by its name at run time, reaches no part here; the release check runs every part.
+// generated messages and their string files, and the card and panels parts own the card and panel hosts and the catalog
+// file both read the whole catalog from; a change to them reaches only the parts whose code calls a changed message: the
+// owners of each Swift file naming it through `PhoneMessages`, and a host's owners when the host's own code calls it. A
+// message the phone words only from a saved fact, by its name at run time, reaches no part here; the release check runs
+// every part.
 const PHONE_STRINGS = /^ios\/Infinitary\/InfinitaryKit\/Sources\/InfinitaryKit\/Resources\/[\w-]+\.lproj\/Localizable\.strings(dict)?$/;
 // The hosts scripts/generate-phone-cards.ts bundles.
 const PHONE_HOSTS = /^ios\/Infinitary\/InfinitaryApp\/CardAssets\/\w+Host\.generated\.js$/;
+/** The catalog file the generator writes beside the hosts: the catalog the hosts read (INF-16784's part 2). */
+export const PHONE_CATALOG = `ios/Infinitary/InfinitaryApp/CardAssets/${PHONE_CARD_CATALOG}`;
+/** A file scripts/generate-phone-cards.ts bundles, which reaches a part through a host's own code. */
+const bundled = (path: string) => PHONE_HOSTS.test(path) || path === PHONE_CATALOG;
 export const phoneWordsFile = (path: string) =>
-  path === PHONE_MESSAGES_PATH || PHONE_STRINGS.test(path) || PHONE_HOSTS.test(path);
+  path === PHONE_MESSAGES_PATH || PHONE_STRINGS.test(path) || bundled(path);
 
 /**
  * The message each changed line of a phone words file words, "" for a blank or comment line, undefined for a line
@@ -256,6 +261,7 @@ export const phoneWordsFile = (path: string) =>
  */
 function wordsLines(path: string, text: string, changed: readonly number[]): (string | undefined)[] {
   if (PHONE_HOSTS.test(path)) return hostLines(text, changed);
+  if (path === PHONE_CATALOG) return catalogFileLines(text, changed);
   const lines = text.split("\n");
   return changed.map((line) => {
     const at = lines[line - 1]?.trim() ?? "";
@@ -275,17 +281,18 @@ function wordsLines(path: string, text: string, changed: readonly number[]): (st
 
 /**
  * The parts a change to a phone words file reaches: the owners of each Swift file calling a changed message through
- * `PhoneMessages`, and for a host, its owners when its own code calls one. `diff` is the file's zero-context diff,
- * `after` the file as the change leaves it and `sources` every other Swift file's text. A host's line naming no
- * message reaches `codeReach` (hostCodeReach) when it is given. Undefined when the change cannot be placed, so every
- * part keeps the file: an unreadable diff, any other line naming no message, or a reader nobody owns.
+ * `PhoneMessages`; for a host, its owners when its own code calls one; and for the catalog file, the owners of each host
+ * in `hosts` (each host's text as the change leaves it) whose own code calls one. `diff` is the file's zero-context
+ * diff, `after` the file as the change leaves it and `sources` every other Swift file's text. A bundle's line naming
+ * no message reaches `codeReach` (hostCodeReach) when it is given. Undefined when the change cannot be placed, so
+ * every part keeps the file: an unreadable diff, any other line naming no message, or a reader nobody owns.
  */
 export function wordsReach(
   diff: string | undefined, after: string | undefined, sources: ReadonlyMap<string, string>, path: string,
-  codeReach?: readonly string[],
+  codeReach?: readonly string[], hosts?: ReadonlyMap<string, string>,
 ): string[] | undefined {
   const sides = changedSides(diff, after, path);
-  const placesCode = codeReach !== undefined && PHONE_HOSTS.test(path);
+  const placesCode = codeReach !== undefined && bundled(path);
   let code = false;
   const messages = sides && changedMessages(sides, (text, lines) => wordsLines(path, text, lines).map((message) => {
     if (message !== undefined || !placesCode) return message;
@@ -295,6 +302,17 @@ export function wordsReach(
   if (!sides || !messages) return undefined;
   const outside = code ? [...codeReach!] : [];
   if (!messages.size) return outside;
+  if (path === PHONE_CATALOG) {
+    if (!hosts?.size) return undefined;
+    const reached = new Set(outside);
+    for (const [host, text] of hosts) {
+      if (!hostCalls(text, messages)) continue;
+      const owners = phoneFileOwners(host);
+      if (!owners.length) return undefined;
+      for (const part of owners) reached.add(part);
+    }
+    return [...reached];
+  }
   if (PHONE_HOSTS.test(path)) {
     if (!sides.some((side) => hostCalls(side.text, messages))) return outside;
     const owners = phoneFileOwners(path);
@@ -1554,12 +1572,19 @@ function main(): void {
             if (text !== undefined) sources.set(path, text);
           }
         } catch { /* With no sources read, each generated file keeps every part. */ }
+        // The hosts as the change leaves them, which the catalog file's messages reach through their own code.
+        const hosts = new Map<string, string>();
+        for (const name of ["CardHost.generated.js", "PanelHost.generated.js"]) {
+          const path = `${PHONE_CATALOG.slice(0, PHONE_CATALOG.lastIndexOf("/"))}/${name}`;
+          const text = readFile(join(root, path));
+          if (text !== undefined) hosts.set(path, text);
+        }
         for (const path of changedGenerated) {
           let diff: string | undefined;
           try { diff = changeDiff([path]); } catch { /* Every part keeps it. */ }
           const after = readFile(join(root, path));
           generated.set(path, !sources.size ? undefined : phoneWordsFile(path)
-            ? wordsReach(diff, after, sources, path, hostCodeReach(path, paths ?? [], hostModules))
+            ? wordsReach(diff, after, sources, path, hostCodeReach(path, paths ?? [], hostModules), hosts)
             : generatedReach(diff, after, sources, path));
         }
       }

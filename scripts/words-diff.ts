@@ -92,7 +92,16 @@ const CATALOG_TABLES = ["MESSAGES", "MESSAGE_FILLS"];
  * The message each changed line of a card or panel host (scripts/generate-phone-cards.ts) words: a line in a message's
  * function, or in a catalog table's entry for one.
  */
-export function hostLines(text: string, changed: readonly number[]): (string | undefined)[] {
+export const hostLines = (text: string, changed: readonly number[]) => bundleLines(text, changed, CATALOG_TABLES);
+
+/**
+ * The same for the card catalog file beside the hosts (PHONE_CARD_CATALOG), whose export, the namespace of every
+ * message, lists one name per line as the tables do.
+ */
+export const catalogFileLines = (text: string, changed: readonly number[]) =>
+  bundleLines(text, changed, [...CATALOG_TABLES, "messages_generated"]);
+
+function bundleLines(text: string, changed: readonly number[], tables: readonly string[]): (string | undefined)[] {
   const lines = text.split("\n");
   const host = hostDeclarations(lines);
   const catalog = new Set(host.filter((each) => each.name === "MESSAGES")
@@ -102,7 +111,7 @@ export function hostLines(text: string, changed: readonly number[]): (string | u
     if (quietLine(at)) return "";
     const around = host.findLast((each) => each.start <= line);
     if (!around || around.end < line) return undefined;
-    if (CATALOG_TABLES.includes(around.name)) return /^"?([\w$]+)"?(?:[,:]|$)/.exec(at)?.[1];
+    if (tables.includes(around.name)) return /^"?([\w$]+)"?(?:[,:]|$)/.exec(at)?.[1];
     return catalog.has(around.name) ? around.name : undefined;
   });
 }

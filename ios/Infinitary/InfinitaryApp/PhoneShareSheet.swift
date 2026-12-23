@@ -437,7 +437,7 @@ struct PhoneShareSheet: View {
     }
 }
 
-/// The preview page's own files: the card host's script and the app's fonts, never the computer's files.
+/// The preview page's own files: the card host's catalog file and script and the app's fonts, never the computer's files.
 @MainActor final class PhoneShareAssets: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {}
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
@@ -446,8 +446,8 @@ struct PhoneShareSheet: View {
         }
         let name = url.lastPathComponent
         var found: (URL, String)?
-        if url.host == "runtime", name == "CardHost.generated.js" {
-            found = Bundle.main.url(forResource: "CardHost.generated", withExtension: "js").map { ($0, "text/javascript") }
+        if url.host == "runtime", CardWebHost.runtimeFiles.contains(name) {
+            found = Bundle.main.url(forResource: String(name.dropLast(3)), withExtension: "js").map { ($0, "text/javascript") }
         } else if url.host == "fonts", name.range(of: "^[a-z0-9-]+\\.woff2$", options: .regularExpression) != nil {
             found = Bundle.main.url(forResource: String(name.dropLast(6)), withExtension: "woff2").map { ($0, "font/woff2") }
         }

@@ -222,11 +222,16 @@ import SwiftUI
         return view
     }
 
-    /// The card host's own page; the card's words only ever reach its frame's srcdoc.
+    /// The scripts the card host's page loads from `app-frame://runtime`, in the order it loads them; the share preview
+    /// serves the same two.
+    static let runtimeFiles = ["CardCatalog.generated.js", "CardHost.generated.js"]
+    /// The card host's own page; the card's words only ever reach its frame's srcdoc. The catalog file comes first: the
+    /// host reads the catalog and the language it sets from it (scripts/generate-phone-cards.ts).
     static let pageHTML = """
     <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' app-frame://runtime; style-src 'unsafe-inline'; frame-src about:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
     <style>html,body{margin:0;padding:0;background:transparent}iframe{width:100%;border:0}</style>
+    <script src="app-frame://runtime/CardCatalog.generated.js"></script>
     <script src="app-frame://runtime/CardHost.generated.js"></script></head><body></body></html>
     """
     private var page: String?
@@ -815,8 +820,8 @@ struct CardWatchdog {
               url.query == nil, url.fragment == nil, url.pathComponents.count == 2 else { throw PhoneError.invalidReply }
         let name = url.lastPathComponent
         let result: (Data, String)
-        if url.host == "runtime", name == "CardHost.generated.js" {
-            guard let file = Bundle.main.url(forResource: "CardHost.generated", withExtension: "js") else { throw PhoneError.invalidReply }
+        if url.host == "runtime", CardWebHost.runtimeFiles.contains(name) {
+            guard let file = Bundle.main.url(forResource: String(name.dropLast(3)), withExtension: "js") else { throw PhoneError.invalidReply }
             result = (try Data(contentsOf: file), "text/javascript")
         } else if url.host == "fonts", name.range(of: "^[a-z0-9-]+\\.woff2$", options: .regularExpression) != nil {
             guard let file = Bundle.main.url(forResource: String(name.dropLast(6)), withExtension: "woff2") else { throw PhoneError.invalidReply }

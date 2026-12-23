@@ -774,7 +774,7 @@ class CardBody(
         """.trimIndent()
 
         /**
-         * The trusted page: the same parent the iPhone loads, with the bridge's shim before the runtime. The runtime asks
+         * The trusted page: the same parent the iPhone loads, with the bridge's shim before the catalog file and runtime. The runtime asks
          * `window.webkit.messageHandlers.cardHost` as on the iPhone, and the shim carries each ask to this host and back.
          * It also carries the claims the card's own frame posts (`CLAIMS`), moved from the frame's CSS pixels to this
          * view's pixels by where the frame sits on the page, each with its slider mark. Its `frame-src` lets the frame
@@ -798,6 +798,7 @@ class CardBody(
             window.addEventListener("message",function(event){var frame=document.querySelector("iframe");if(!frame||event.source!==frame.contentWindow)return;
             var box=event.data&&event.data.cardFocus;if(!Array.isArray(box))return;if(box.length===4){var at=frame.getBoundingClientRect();box=[box[0]+at.left,box[1]+at.top,box[2],box[3]];}
             window.webkit.messageHandlers.cardHost.postMessage({type:"focus",box:box}).catch(function(){});});})();</script>
+            <script src="${PhoneCardPage.WORDS}"></script>
             <script src="${PhoneCardPage.RUNTIME}"></script></head><body></body></html>
         """.trimIndent()
     }

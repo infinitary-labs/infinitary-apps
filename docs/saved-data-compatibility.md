@@ -1387,6 +1387,10 @@ An older build reads past the key, since it reads journal lines by the fields it
 A recovery archive or recovered history holding such an item is refused by an older build's strict history schema, as one holding `forProgram` is ("MCP server keys in Secrets"); the files stay as they are, and a build that knows the field reads them again.
 On a computer that runs work, a task's kept receipts (`secret-receipts.json`) may carry `failure` too; an older build's strict receipt schema skips such a receipt, so its `status` reads it from the home, or not at all once the home no longer knows it.
 
+The line that ends a use by a signal (`ended`) may also carry an optional `libraryNotLoaded` (`docs/secrets.md`, "Why a run failed"); a line saved before it reads as a use without it.
+An older build reads past the key, and a history item never carries it, so a recovery archive keeps its shape.
+On a computer that runs work, a task's kept receipts (`secret-receipts.json`) may carry it too; an older build's strict receipt schema skips such a receipt, so its `status` reads it from the home, or not at all once the home no longer knows it.
+
 ## What a steer still has to copy
 
 A crewmate lane row of kind `attachments-kept` may carry an optional `crossing`: the steer's kept pictures past those that ride and its kept attached files, each as its saved reference, until their copies reach the task's hand-over folder (`docs/inbox.md`, "A lane behind a hand-over of files").

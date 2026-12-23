@@ -66,7 +66,7 @@ export type AccountRecord = {
   /**
    * The provider's usage service asked Infinitary to wait until `until`
    * (epoch ms) before reading this account's allowance again, under the
-   * login named then: Claude's answer 429 (docs/quota.md, "Claude's wait").
+   * login named then: Claude's answer 429 or 403 (docs/quota.md, "Claude's wait").
    * Kept on the row so an app restart does not ask inside the wait; a
    * changed login ends it. Absent is no wait, as on an older row.
    */
@@ -87,8 +87,11 @@ export type AccountRecord = {
   budget?: AccountBudget;
 };
 
-/** A saved allowance wait (`AccountRecord.quotaWait`). */
-export type QuotaWait = { until: number; login?: string };
+/**
+ * A saved allowance wait (`AccountRecord.quotaWait`). `reason` names
+ * a wait after a 403; absent is a 429, as on every wait an older version saved.
+ */
+export type QuotaWait = { until: number; login?: string; reason?: "http_403" };
 
 /**
  * A cut-off recorded on an account (the cut-off contract, docs/quota.md

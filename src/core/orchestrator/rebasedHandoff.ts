@@ -101,7 +101,6 @@ export async function rebasedHandoff(
 ): Promise<MergeAttempt> {
   const { forge, change, pull, guard, boundary } = input;
   const place = guard?.place;
-  // An outcome another task left unread while the rebase was prepared waits; any other look is guidance.
   let unread = false;
   let policy: ReturnType<MergeBoundary["beforeDispatch"]>;
   const head = guard?.head ?? change.headSha;

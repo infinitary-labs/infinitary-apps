@@ -1305,7 +1305,7 @@ export async function createServices(
     homeBuild: () => {
       const identity = readSelfSourceIdentity(sourceLocation);
       return {
-        version: identity.version,
+        version: identity.version ?? host.app.version,
         commit: identity.commit,
         ...(starter ? { build: starterBuild(starter) } : {}),
       };

@@ -94,8 +94,8 @@ test("shows How it sounds under the picked voice, opening on the voice calls use
     group.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value;
   expect(checked("live-voice-pace")).toBe("standard");
   expect(checked("live-voice-wait")).toBe("standard");
-  // Grok Voice takes a speed field, so only its missing wait gets a note.
-  expect(notes()).toEqual([m.settingsLiveVoiceWaitNone({ model: GROK.name })]);
+  // Grok Voice takes a speed field and a wait field, so neither gets a note.
+  expect(notes()).toEqual([]);
 });
 
 test("sends each choice as it is made: a voice, a pace and a wait", async () => {

@@ -129,6 +129,7 @@ function expected(pick: LiveVoicePick, style: Style): Record<string, unknown> {
     case "xai/grok-voice-latest":
       if (style.speaker) set(["voice"], style.speaker);
       if (speed) set(["audio", "output", "speed"], speed);
+      if (longer) set(["turn_detection", "silence_duration_ms"], 1_000);
       return today;
     case "openrouter/x-ai/grok-voice":
       if (style.speaker) set(["voice"], style.speaker);

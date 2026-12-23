@@ -204,13 +204,15 @@ export type LiveVoiceStyleAbilities = {
  * The one owner of which setting each voice takes (docs/live-voice.md, "How
  * it sounds"). OpenRouter documents no speed field for Grok and refuses an
  * option it does not pass on, so its pace is asked for in words. xAI
- * documents no turn-taking tuning, and GPT-Live already waits at its lowest
+ * documents no turn-taking tuning but honors GPT-Realtime's
+ * `silence_duration_ms`, as the call replay's `--try wait` showed: it echoes
+ * the field and answers later. GPT-Live already waits at its lowest
  * eagerness.
  */
 export function liveVoiceStyleAbilities(pick: LiveVoicePick): LiveVoiceStyleAbilities {
   switch (pick.source) {
     case "xai":
-      return { speakers: GROK_SPEAKERS, standard: "eve", pace: "field", wait: false };
+      return { speakers: GROK_SPEAKERS, standard: "eve", pace: "field", wait: true };
     case "openrouter":
       return pick.model === OPENROUTER_GROK_VOICE_MODEL
         ? { speakers: GROK_SPEAKERS, standard: "eve", pace: "words", wait: false }

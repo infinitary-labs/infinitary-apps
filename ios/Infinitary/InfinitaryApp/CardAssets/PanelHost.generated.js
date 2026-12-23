@@ -239855,37 +239855,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const settings = input2.settings;
     switch (currentLanguage()) {
       case "ar":
-        return `رفض ${provider} إعدادات ${settings} للنموذج ${model}، لذا تستخدم مكالماته «قياسي». اختر مرة أخرى للمحاولة من جديد.`;
+        return `رفض ${provider} إعدادات ${settings} للنموذج ${model}، لذا تستخدم مكالماته «قياسي». غيّر أي إعداد هنا للمحاولة من جديد.`;
       case "cs":
-        return `Poskytovatel ${provider} pro model ${model} odmítl nastavení: ${settings}, takže jeho hovory používají „Standardně“. Vyberte znovu a zkuste to ještě jednou.`;
+        return `Poskytovatel ${provider} pro model ${model} odmítl nastavení: ${settings}, takže jeho hovory používají „Standardně“. Změňte tu libovolné nastavení a zkusí se to znovu.`;
       case "de":
-        return `${provider} hat ${settings} für ${model} abgelehnt, daher nutzen Anrufe damit „Standard“. Wähl erneut, um es noch einmal zu versuchen.`;
+        return `${provider} hat ${settings} für ${model} abgelehnt, daher nutzen Anrufe damit „Standard“. Ändere hier eine beliebige Einstellung, um es noch einmal zu versuchen.`;
       case "es":
-        return `${provider} rechazó ${settings} para ${model}, así que sus llamadas usan «Estándar». Vuelve a elegir para intentarlo otra vez.`;
+        return `${provider} rechazó ${settings} para ${model}, así que sus llamadas usan «Estándar». Cambia cualquier ajuste de aquí para intentarlo otra vez.`;
       case "fr":
-        return `${provider} a refusé ${settings} pour ${model} : ses appels utilisent donc « Standard ». Choisissez à nouveau pour réessayer.`;
+        return `${provider} a refusé ${settings} pour ${model} : ses appels utilisent donc « Standard ». Modifiez n’importe quel réglage ici pour réessayer.`;
       case "ja":
-        return `${provider} が ${model} の ${settings} を受け付けなかったため、通話は「標準」を使います。もう一度選ぶと再度試します。`;
+        return `${provider} が ${model} の ${settings} を受け付けなかったため、通話は「標準」を使います。ここでいずれかの設定を変えると再度試します。`;
       case "ko":
-        return `${provider}에서 ${model}의 ${settings} 설정을 거부해서 통화에 ‘기본’을 써요. 다시 고르면 한 번 더 시도해요.`;
+        return `${provider}에서 ${model}의 ${settings} 설정을 거부해서 통화에 ‘기본’을 써요. 여기서 아무 설정이나 바꾸면 다시 시도해요.`;
       case "pl":
-        return `Dostawca ${provider} odrzucił dla modelu ${model} ustawienia: ${settings}, więc jego połączenia używają opcji „Standardowo”. Wybierz ponownie, aby spróbować jeszcze raz.`;
+        return `Dostawca ${provider} odrzucił dla modelu ${model} ustawienia: ${settings}, więc jego połączenia używają opcji „Standardowo”. Zmień tu dowolne ustawienie, aby spróbować jeszcze raz.`;
       case "pt-BR":
-        return `${provider} recusou ${settings} para ${model}, então as ligações com ele usam “Padrão”. Escolha de novo para tentar mais uma vez.`;
+        return `${provider} recusou ${settings} para ${model}, então as ligações com ele usam “Padrão”. Mude qualquer ajuste aqui para tentar de novo.`;
       case "ru":
-        return `Провайдер ${provider} отклонил для модели ${model} настройки: ${settings}, поэтому её звонки идут с вариантом «Стандартно». Выберите снова, чтобы попробовать ещё раз.`;
+        return `Провайдер ${provider} отклонил для модели ${model} настройки: ${settings}, поэтому её звонки идут с вариантом «Стандартно». Измените здесь любую настройку, чтобы попробовать ещё раз.`;
       case "vi":
-        return `${provider} đã từ chối ${settings} cho ${model}, nên các cuộc gọi với nó dùng “Chuẩn”. Chọn lại để thử thêm lần nữa.`;
+        return `${provider} đã từ chối ${settings} cho ${model}, nên các cuộc gọi với nó dùng “Chuẩn”. Đổi bất kỳ thiết lập nào ở đây để thử lại.`;
       case "zh-Hans":
-        return `${provider} 拒绝了 ${model} 的 ${settings} 设置，因此其通话使用“标准”。重新选择即可再试一次。`;
+        return `${provider} 拒绝了 ${model} 的 ${settings} 设置，因此其通话使用“标准”。在这里更改任一设置即可再试一次。`;
       case "zh-Hant":
-        return `${provider} 拒絕了 ${model} 的 ${settings} 設定，因此其通話使用「標準」。重新選擇即可再試一次。`;
+        return `${provider} 拒絕了 ${model} 的 ${settings} 設定，因此其通話使用「標準」。在這裡變更任一設定即可再試一次。`;
       case "en-XA":
-        return `[${provider} ŕéƒûšéð ${settings} ƒöŕ ${model}, šö îţš çáļļš ûšé Šţáñðáŕð. Çĥööšé áĝáîñ ţö ţŕý öñçé ɱöŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${provider} ŕéƒûšéð ${settings} ƒöŕ ${model}, šö îţš çáļļš ûšé Šţáñðáŕð. Çĥáñĝé áñý šéţţîñĝ ĥéŕé ţö ţŕý îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${provider}‮ refused ‬${settings}‮ for ‬${model}‮, so its calls use Standard. Choose again to try once more.‬`;
+        return `${provider}‮ refused ‬${settings}‮ for ‬${model}‮, so its calls use Standard. Change any setting here to try it again.‬`;
     }
-    return `${provider} refused ${settings} for ${model}, so its calls use Standard. Choose again to try once more.`;
+    return `${provider} refused ${settings} for ${model}, so its calls use Standard. Change any setting here to try it again.`;
   }
   function settingsLiveVoiceStyleVoice() {
     switch (currentLanguage()) {

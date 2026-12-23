@@ -68,9 +68,11 @@ test("How it sounds sets Grok Voice's speaker and a slower pace, and the next ca
       pace.getByRole("radio", { name: m.settingsLiveVoicePaceStandard() }),
     ).toBeChecked();
     await expect(sounds.locator("[data-live-voice-speaker]")).toHaveValue("");
-    await expect(sounds.locator('[data-live-voice-style-note="no-wait"]')).toHaveText(
-      m.settingsLiveVoiceWaitNone({ model: GROK_VOICE_NAME }),
-    );
+    const wait = sounds.getByRole("radiogroup", { name: m.settingsLiveVoiceStyleWait() });
+    await expect(
+      wait.getByRole("radio", { name: m.settingsLiveVoiceWaitStandard() }),
+    ).toBeChecked();
+    await expect(sounds.locator("[data-live-voice-style-note]")).toHaveCount(0);
   });
 
   await test.step("Slower is chosen from the keyboard and the voice Ara from its list, both saved apart from the pick", async () => {

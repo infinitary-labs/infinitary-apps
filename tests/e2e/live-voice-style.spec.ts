@@ -117,8 +117,9 @@ test("How it sounds sets Grok Voice's speaker and pace, reaching a call under wa
     await expect(slower).toBeChecked();
     await expect.poll(() => setups().length).toBeGreaterThan(opened);
     expect(setups().at(-1)).toMatchObject({ voice: "ara", audio: { output: { speed: 0.85 } } });
+    const closed = standIn?.closes ?? 0;
     await pressWindowKey(app.app, "C", ["meta", "alt"]);
-    await expect.poll(() => standIn?.closes).toBeGreaterThan(0);
+    await expect.poll(() => standIn?.closes ?? 0).toBeGreaterThan(closed);
   });
 
   await test.step("a setup xAI refuses opens the next call at Standard, and Settings names the voice and pace it carried", async () => {

@@ -10,6 +10,7 @@ import type {
   ChangeVersion,
 } from "@shared/change";
 import type { ChangePresentationRecord } from "@shared/changePresentation";
+import { contributesUpstream } from "@shared/contributions";
 import { type ForgeKind, forgeOf, hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changeHostOf, changePageUrl } from "@shared/forgeKinds";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
@@ -76,6 +77,26 @@ export function currentChange(
   return target
     ? { number: target.number, branch: target.branch }
     : { number: delivery?.prNumber, branch: ownBranch };
+}
+
+/** Only a maintainer's comment has a separate numbered ledger. The author's
+ * description keeps its branch ledger even after a check by pull number. */
+export function reviewStoryNumber(
+  delivery: TaskDelivery | null | undefined,
+  review = delivery?.checkTarget,
+): number | undefined {
+  if (!review || !isForkReview(review)) return undefined;
+  const route = delivery?.contribution;
+  if (
+    !review.repoId &&
+    contributesUpstream(route) &&
+    route?.fork &&
+    (review.headRepoId !== undefined
+      ? review.headRepoId === route.fork.id
+      : review.headRepo?.toLowerCase() === route.fork.fullName.toLowerCase())
+  )
+    return undefined;
+  return review.number;
 }
 
 /** Every story ledger the slot keeps: the current change's, then each other change's. */
@@ -853,7 +874,8 @@ export function projectOtherChange(
       record.branch,
       branch,
       record.delivery.mergeReviews?.some(
-        (review) => review.number === number && isForkReview(review),
+        (review) =>
+          review.number === number && reviewStoryNumber(record.delivery, review) !== undefined,
       )
         ? number
         : undefined,

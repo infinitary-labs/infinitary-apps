@@ -1261,7 +1261,7 @@ Evidence: `providers/github/merge.test.ts` holds the read over every listing of 
 The verified story supplies the fork’s squash text without renaming the contributor’s request.
 An edit to the contributor’s title, their description or the review story comment needs a new squash reconciliation; it rewrites none of them.
 The captain's click merges the reviewed version as its own pull request, under the crew's title, except where it joins the next batch ("An outside pull request in a batch"): another pull request named by number joins no batch.
-Fork stories carry their pull request number beside their branch in the ledger, so a fork using the task's branch name cannot share its story.
+Maintainer review stories carry their pull request number beside their branch in the ledger, so a fork using the task's branch name cannot share its story.
 A merge and its attachment receipts read that request's ledger explicitly, even when another change is selected.
 Comment reads use the gateway's smaller-page recovery when a long thread exceeds its response limit.
 The branch-rule bypass route remains limited to same-project requests.
@@ -1275,6 +1275,10 @@ A story `prepare_change` saved for the branch the working copy has checked out g
 So a takeover that brought its own branch to an existing pushed branch publishes the story it prepared when it opens that branch by name, outside a project that merges in batches of the person's own, where that branch is refused unless it is stacked or selected ("Batches of your own"); otherwise the answer names the fact that does not hold, and the story stays where it was prepared.
 The merge card still follows the branch the working copy has checked out: the answer, `show_merge_card`'s story stop and the card's refusal say to check out the named branch, or to detach at its commit where another working copy holds its name.
 `prepare_change`, `open_change` with no `branch` and the saved-story merge card act on the selected numbered contributor request while a fork review is current, except when `open_change` explicitly names a project or another branch.
+On an upstream contribution, a numbered fork selection identifies the pull request, not a maintainer role.
+With no project and either no branch or the selected branch, `open_change` requires that exact request on the configured fork and publishes in its description, never in a review comment.
+The author’s own fork keeps the branch’s description history, matched by source repository ID or, when absent, by the fork’s full name.
+The contribution note reads the story back from the description.
 For a selected contributor review, `show_merge_card` stops before setup, commit or host reads and directs the crewmate to `prepare_change`, `open_change` with `presentation` and `emit_card` with `presentation` and `asks_first` on its merge effect.
 For task-authored changes, those tools and `show_merge_card` act on the branch the working copy has checked out, and the task's own branch only when none is (INF-3717).
 `open_change` makes the change it opened or answered current only once it succeeds, so a refused call leaves the current change as it was; the merge card makes the change whose story it shows current, since its merge acts on the current change.

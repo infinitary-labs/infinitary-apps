@@ -152,8 +152,13 @@ export class MergeReviews {
       `Merge review ${review.id} for ${changeNumberLabel(forge.kind, number)} at ${pull.headSha} into ${pull.base} on ${where}.`,
       selectedChangeWords(),
       ...(isForkReview(review)
+        ? // i18n-exempt: this safety warning goes to the crewmate reading the pull request.
+          ["This change comes from a fork. Read its code before running it."]
+        : []),
+      ...(isForkReview(review) &&
+      (located.elsewhere || !taskContributesUpstream(record, located.repo))
         ? [
-            `This change comes from a contributor's fork. Read its code before running it. Check out the reviewed commit unchanged, then ${appTool("prepare_change")} and ${appTool("open_change")} with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.`,
+            `Check out the reviewed commit unchanged, then ${appTool("prepare_change")} and ${appTool("open_change")} with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.`,
             "Offer this contributor change with asks_first on its merge effect: the captain's click authorizes merging this version. A later push needs a new review and a new click.",
             batch
               ? // i18n-exempt: served to the reviewing crewmate, never shown to a person

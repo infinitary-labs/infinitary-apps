@@ -71,6 +71,7 @@ import {
   answerKeyReminders,
   answerLocalTailscale,
   answerWindowAsk,
+  asksLocalTailscale,
   isLocalTailscaleWindowChannel,
   type WindowKeyReminders,
 } from "@shared/windowAnswer";
@@ -80,7 +81,6 @@ import {
   WINDOW_ASK_WORDS,
   WINDOW_ONLY_CHANNELS,
   type WindowDictationChannel,
-  windowAskSchema,
 } from "@shared/windowAsks";
 import {
   type DeviceWorkSetup,
@@ -160,8 +160,8 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
  *   every window here: the other Mac sends this connection its pictures, and
  *   each goes to the windows that watch that task (docs/view.md, "A task's
  *   browser on a view").
- * - Everything else stays on the other Mac - a Secrets use's rehearsal,
- *   voice, panels and Observe - and is refused here without being sent.
+ * - The shell answers dictation here. A Secrets use's rehearsal, panels and
+ *   Observe are refused here without being sent.
  *
  * Only the pushes a view shows reach the window; the other Mac's own look
  * is never one of them. A change asked while that Mac is out of reach is
@@ -1350,9 +1350,4 @@ function readOnly(state: HomeLinkState): "newer-there" | "older-there" | null {
   if (!state.access || !state.homeVersion) return null;
   const side = sideToUpdate(state.access, PROTOCOL_VERSION, state.homeVersion);
   return side === "home" ? "older-there" : side === "this" ? "newer-there" : null;
-}
-
-function asksLocalTailscale(payload: unknown): boolean {
-  const asked = windowAskSchema.safeParse(payload);
-  return asked.success && isLocalTailscaleWindowChannel(asked.data.channel);
 }

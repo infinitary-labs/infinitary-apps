@@ -295,6 +295,7 @@ export async function startHomeDevices(options: {
   // Every order about a task names the stay it is about (docs/helper.md, "A task's stay").
   const workDevices = new WorkDevices({
     stayFor: (deviceId, task, landing) => stayOn(tasks, task, deviceId, landing),
+    door: (task) => tasks.stays.door(task, "working-copy-order"),
   });
   const loadOverridden = (taskId: string): boolean => {
     const delivery = tasks.get(taskId)?.delivery;

@@ -115897,6 +115897,13 @@
                                   },
                                   "failureAllowed": {
                                     "type": "boolean"
+                                  },
+                                  "queued": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "queuedAt": {
+                                    "type": "number"
                                   }
                                 },
                                 "required": [

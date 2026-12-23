@@ -30,6 +30,7 @@ import { CaptainPlaces } from "./devices/captainPlaces";
 import { ownComputerName } from "./devices/computerName";
 import { homeDeviceServices, startHomeDevices } from "./devices/homeDevices";
 import { homeSourceOf, starterBuild } from "./devices/sourceArchive";
+import { startHomeAsks } from "./orchestrator/homeAsks";
 import { createEventSeam } from "./eventSeam";
 import type { CoreEventSink } from "./events";
 import { startHomeFeedback } from "./feedback/feedbackHost";
@@ -1294,6 +1295,26 @@ export async function createServices(
     scheduler.start(ticker);
     projectFiles.start(ticker);
   }
+  // Your asks (docs/task-board.md, "Your asks"), with the tag waits' reader.
+  const asks = startHomeAsks({
+    tasks,
+    taskProtocol,
+    ending: supervisor.askEnding,
+    tags: supervisor.inPlaceWork.tagWaits.reader,
+    repos,
+    homeBuild: () => {
+      const identity = readSelfSourceIdentity(sourceLocation);
+      return {
+        version: identity.version,
+        commit: identity.commit,
+        ...(starter ? { build: starterBuild(starter) } : {}),
+      };
+    },
+    devices: () => devices.list(),
+    work: workDevices,
+    ticker,
+    broadcast: broadcastEvent,
+  });
   const savedOutsideData = startHomeSavedOutsideData({
     paths,
     outsideReads,
@@ -1547,6 +1568,8 @@ export async function createServices(
     supervisor,
     tasks,
     taskProtocol,
+    askBoard: asks.board,
+    stopAsks: asks.stop,
     firstmate,
     firstRun: firstLaunch.firstRun,
     localOrchestrator,

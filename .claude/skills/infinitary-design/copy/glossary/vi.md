@@ -52,7 +52,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | budget (an account's spending budget) | ngân sách, ngân sách chi tiêu | An amount in US dollars per day, week or month; kept apart from "hạn mức" (a plan's allowance) and "giới hạn chi phí". |
 | builder (the crewmate whose change a review reads) | người xây dựng | The crewmate whose change a review reads; "nhà cung cấp của người xây dựng". |
 | built in place | xây dựng tại chỗ | |
-| Calendar, Drive, Docs, Sheets (Google's products) | Lịch, Drive, Tài liệu, Trang tính | Google's own Vietnamese names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Lịch, Drive, Tài liệu, Trang tính | Google's own Vietnamese names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | cuộc gọi | Kept apart from "lệnh gọi", one request an integration sends. |
 | call (one request an integration action sends) | lệnh gọi | "{place} đã dừng lệnh gọi". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Có thể chạy thuyền phó của bạn; Chạy thuyền phó của bạn | Same verb as the runner's fixed reason. |

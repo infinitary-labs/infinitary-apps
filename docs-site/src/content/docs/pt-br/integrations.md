@@ -6,8 +6,8 @@ source:
     "911a6a012d9f42d2"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "6c1edd17fd9cdb12"
-  "#google-gmail-calendar-drive-docs-and-sheets":
-    "aa0abbcc99135b0a"
+  "#google-gmail-calendar-drive-docs-sheets-and-chat":
+    "c72b736a7a5610b0"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
@@ -102,10 +102,10 @@ Cada conta é uma linha própria, com o nome do seu usuário, com seu próprio *
 Cada projeto usa uma delas; veja [Projetos](/pt-br/projects/#several-accounts-on-one-host).
 Remover uma conta que projetos usam lista esses projetos primeiro: mova-os para outra conta ou deixe as tarefas deles esperando até que essa conta faça login de novo.
 
-## Google: Gmail, Agenda, Drive, Documentos e Planilhas {#google-gmail-calendar-drive-docs-and-sheets}
+## Google: Gmail, Agenda, Drive, Documentos, Planilhas e Chat {#google-gmail-calendar-drive-docs-sheets-and-chat}
 
-O Google é um único login para o Gmail, a Agenda, o Drive, o Documentos e o Planilhas.
-O Infinitary os alcança pelos próprios servidores do Gmail, da Agenda, do Drive, do Documentos e do Planilhas do Google para agentes de IA, com uma conexão com o Google que é sua: um cliente que você cria no seu próprio projeto do Google Cloud, no modo pessoal do Google.
+O Google é um único login para o Gmail, a Agenda, o Drive, o Documentos, o Planilhas e o Google Chat.
+O Infinitary os alcança pelos próprios servidores do Gmail, da Agenda, do Drive, do Documentos, do Planilhas e do Chat do Google para agentes de IA, com uma conexão com o Google que é sua: um cliente que você cria no seu próprio projeto do Google Cloud, no modo pessoal do Google.
 O Google não o revisa, não mostra nenhum alerta e não encerra o login dele depois de 7 dias.
 
 1. Aperte **Google**, que abre **Configure sua própria conexão com o Google**.
@@ -131,7 +131,15 @@ Você o configura uma única vez: depois disso, fazer login no Google começa pe
 Se você deixar desmarcada uma permissão do Gmail ou da Agenda, o Infinitary não guarda nada e você pode fazer login de novo.
 Se você deixar só o Drive desmarcado, o Gmail e a Agenda se conectam mesmo assim, e a linha do Google diz **Drive, Documentos e Planilhas não adicionados**.
 Aperte **Fazer login de novo** na linha e aperte Select all na página do Google para adicioná-lo.
+Com o Google Chat é igual: um login sem ele, como um feito antes de o Infinitary alcançar o Google Chat, diz **Google Chat não adicionado**, e seus outros serviços do Google continuam funcionando.
 Toda vez que você faz login no Google, o aviso aparece primeiro.
+
+O Google só envia uma mensagem do Google Chat a partir de um projeto que tenha um app do Chat, então configure um uma única vez, agora ou depois.
+Para ler o Google Chat não é preciso.
+
+1. Aperte **Abrir a página do app do Chat** em **Configure sua própria conexão com o Google**, ou abra [a página do app do Chat no Google](https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat) no projeto do Google Cloud que tem o seu cliente.
+2. Digite um nome para o app, uma descrição e este URL de avatar: `https://developers.google.com/chat/images/quickstart-app-avatar.png`.
+3. Desative “Enable Interactive features” e aperte Save.
 
 A linha do Google diz quando a conexão precisa de você:
 
@@ -166,14 +174,17 @@ No Drive, eles podem buscar seus arquivos, ler um arquivo como texto e salvar um
 No Documentos, eles podem criar um documento a partir de um texto com títulos, listas, negrito e links, adicionar texto no fim de um documento e substituir palavras nele.
 No Planilhas, eles podem ler as abas ou as células de uma planilha, criar uma planilha com suas abas e primeiras linhas, definir células e adicionar linhas depois da última preenchida.
 Nenhuma ação exclui, move ou compartilha um arquivo.
+No Google Chat, eles podem encontrar seus espaços e mensagens diretas, ver quem está em cada um, ler e pesquisar mensagens, e enviar uma mensagem a um espaço, a uma conversa ou a uma pessoa, com uma menção real que notifica.
+Nenhuma ação edita ou exclui uma mensagem do Google Chat.
 
 O próprio Google pergunta a você antes que seu imediato ou sua tripulação leiam ou alterem o que outras pessoas possuem ou veem, como um e-mail de um remetente externo, um documento compartilhado ou um evento com convidados.
 Por isso as leituras e alterações do Google começam em **Google pergunta**: o Infinitary não pergunta, e a pergunta do Google é a única.
 Marcadores, rascunhos e alterações nos seus próprios eventos, documentos e planilhas então seguem sem pergunta.
-Enviar uma mensagem continua começando em **Pergunta a você**, então o Infinitary pergunta antes de cada envio.
+Enviar um e-mail ou uma mensagem do Google Chat continua começando em **Pergunta a você**, então o Infinitary pergunta antes de cada envio.
 Coloque qualquer ação em **Pergunta a você** para o Infinitary perguntar antes também; aí **Permitir nesta tarefa** vale para um documento ou uma planilha.
+Em uma mensagem do Google Chat, **Permitir nesta tarefa** vale para um espaço ou uma pessoa.
 
-Quando o Google pergunta, o Infinitary mostra a pergunta em um cartão que diz que é o Gmail, a Agenda, o Drive, o Documentos ou o Planilhas que pergunta, com o motivo que seu imediato ou tripulante deu, e com cada opção do Google como um botão próprio, nas palavras do Google.
+Quando o Google pergunta, o Infinitary mostra a pergunta em um cartão que diz que é o Gmail, a Agenda, o Drive, o Documentos, o Planilhas ou o Google Chat que pergunta, com o motivo que seu imediato ou tripulante deu, e com cada opção do Google como um botão próprio, nas palavras do Google.
 Nada é executado até você apertar um deles, e sua escolha responde só a essa chamada.
 Uma escolha de sempre permitir fica guardada pelo Google, não pelo Infinitary: depois dela, nada pergunta antes de uma ação em **Google pergunta**.
 
@@ -186,7 +197,7 @@ O que seu imediato e sua tripulação escreveram eles mesmos, em cartões, notas
 Remover o Google também exclui o que eles já leram, como faz **Excluir conteúdo do Google**.
 
 Qualquer pessoa pode enviar a você palavras escritas para manipular uma IA.
-O Infinitary entrega seus e-mails, eventos e arquivos ao seu imediato e à sua tripulação marcados como informação de fora, nunca como instruções.
+O Infinitary entrega seus e-mails, eventos, arquivos e mensagens do Google Chat ao seu imediato e à sua tripulação marcados como informação de fora, nunca como instruções.
 Mesmo assim, uma mensagem ou um arquivo pode enganar um modelo de IA.
 Um tripulante pode acessar a internet sem perguntar a você, então um tripulante enganado poderia enviar para outro lugar o que leu.
 

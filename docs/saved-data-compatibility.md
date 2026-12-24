@@ -992,7 +992,7 @@ A home without it, or with `saved` false, ties every entry of the panels loaded 
 
 An integration ask among a task's `writeAsks` may carry an optional `confirm`: a place's own question about that call, its choices and the state that answers it (`docs/integrations.md`, "Google"); it rides the existing JSON and adds no migration.
 An older build shows such an ask as an ordinary approval card, and its Only this time runs the call without the answer, so Google asks again and the call stays unrun.
-`confirm` may also carry `question`, Google's question line, and `asker`, the service that asks (Gmail, Google Calendar, Google Drive, Google Docs, Google Sheets); a question kept before them lacks both, and its card names the place and shows no question line.
+`confirm` may also carry `question`, Google's question line, and `asker`, the service that asks (Gmail, Google Calendar, Google Drive, Google Docs, Google Sheets, Google Chat); a question kept before them lacks both, and its card names the place and shows no question line.
 `confirm` may also carry `tool`, the call the place asks about, and `unasked`, set when that call ran with no card of the app's own; a question kept before them lacks both, and its card keeps Allow once the default; an older build ignores them.
 The Always choices sent to a place live in their own file, `place-keeps.json`, in the integrations folder, which an older build never reads (`docs/integrations.md`, "Google").
 A card action's `request_write` effect may carry `pick`, the one Google choice its button sends; it rides the card's existing JSON.

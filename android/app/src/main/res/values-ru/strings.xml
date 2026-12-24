@@ -3065,7 +3065,7 @@
     <string name="integrationsGoogleAgentRefused">Отметьте клиент для агентов</string>
     <string name="integrationsGoogleAgentRefusedDetail">Серверы Gmail, Календаря и Диска от Google принимают только клиент, отмеченный для агента на базе ИИ. Откройте свой клиент в Google Cloud, поставьте флажок «Use this client for an AI-powered agent» и сохраните. Infinitary проверит снова, когда вы вернётесь.</string>
     <string name="integrationsGoogleBlocked">Политика вашей организации не разрешает ни один MCP-сервер Google, поэтому войти в Google нельзя.</string>
-    <string name="integrationsGoogleBlockedDetail">Политика вашей организации не разрешает ни один MCP-сервер Google, поэтому к Gmail, Календарю, Диску, Документам и Таблицам нет обращений. Ваш вход сохранён. Удалите его или попросите организацию их разрешить.</string>
+    <string name="integrationsGoogleBlockedDetail">Политика вашей организации не разрешает ни один MCP-сервер Google, поэтому к Gmail, Календарю, Диску, Документам, Таблицам и Google Chat нет обращений. Ваш вход сохранён. Удалите его или попросите организацию их разрешить.</string>
     <string name="integrationsGoogleChecking">Проверка…</string>
     <string name="integrationsGoogleClientFileIncomplete">В этом файле клиента нет идентификатора клиента или секрета. Скачайте его заново на странице Google.</string>
     <string name="integrationsGoogleClientFileNotJson">Это не файл клиента Google. На странице Google скачайте файл своего клиента кнопкой «Скачать JSON», затем перетащите его сюда.</string>
@@ -3087,6 +3087,7 @@
     <string name="integrationsGoogleRemoveCancel">Отмена</string>
     <string name="integrationsGoogleRemoveOthers">При удалении %1$s также удаляется содержимое Google, которое ваш старпом и команда прочитали через другие ваши аккаунты Google.</string>
     <string name="integrationsGoogleServiceCalendar">Календарь</string>
+    <string name="integrationsGoogleServiceChat">Google Chat</string>
     <string name="integrationsGoogleServiceDocs">Документы</string>
     <string name="integrationsGoogleServiceDrive">Диск</string>
     <string name="integrationsGoogleServiceGmail">Gmail</string>
@@ -3119,8 +3120,13 @@
     <string name="integrationsGoogleSetupKeep">Сохранить и войти</string>
     <string name="integrationsGoogleSetupKeeping">Сохранение…</string>
     <string name="integrationsGoogleSetupLead">Google просит каждого создать для приложений вроде Infinitary собственное подключение — оно называется клиентом. Это занимает около двух минут на одной странице Google, и пользоваться им может только ваш аккаунт Google.</string>
+    <string name="integrationsGoogleSetupOpenChat">Открыть страницу приложения Chat</string>
     <string name="integrationsGoogleSetupOpenPage">Открыть страницу Google</string>
     <string name="integrationsGoogleSetupStays">Infinitary хранит секрет клиента в Секретах на этом компьютере. Ваш старпом и экипаж никогда его не видят.</string>
+    <string name="integrationsGoogleSetupStepChat">Чтобы отправлять сообщения в Google Chat, добавьте в свой проект Google приложение Chat. Это можно сделать позже. На странице Google:</string>
+    <string name="integrationsGoogleSetupStepChatAvatar">Введите описание и этот URL аватара: %1$s</string>
+    <string name="integrationsGoogleSetupStepChatName">Введите название приложения.</string>
+    <string name="integrationsGoogleSetupStepChatSave">Выключите «Enable Interactive features» и нажмите «Сохранить».</string>
     <string name="integrationsGoogleSetupStepContinue">Нажмите «Продолжить», затем «Скачать JSON».</string>
     <string name="integrationsGoogleSetupStepFile">Перетащите сюда файл, скачанный со страницы Google, выберите его или вставьте его содержимое.</string>
     <string name="integrationsGoogleSetupStepLeave">Всё остальное оставьте как есть.</string>
@@ -3137,6 +3143,8 @@
     <string name="integrationsGoogleTurnOnAll">Включить службы Google</string>
     <string name="integrationsGoogleTurnOnCloud">Включить в Google Cloud</string>
     <string name="integrationsGoogleTurnOnSteps">Нажмите «Включить в Google Cloud», затем на странице Google — «Далее» и «Включить». Infinitary проверит снова, когда вы вернётесь.</string>
+    <string name="integrationsGoogleWithoutChat">Google Chat не добавлен</string>
+    <string name="integrationsGoogleWithoutChatDetail">Ваш вход в Google не включает Google Chat. Остальные сервисы Google продолжают работать. Чтобы добавить его, войдите снова и нажмите «Выбрать все» на странице Google.</string>
     <string name="integrationsGoogleWithoutDrive">Диск, Документы и Таблицы не добавлены</string>
     <string name="integrationsGoogleWithoutDriveDetail">Ваш вход в Google не включает Диск, Документы и Таблицы. Gmail и Календарь продолжают работать. Чтобы добавить их, войдите снова и нажмите «Выбрать все» на странице Google.</string>
     <string name="integrationsGroupNone">У %1$s в этой группе нет действий, которые задаёт одно нажатие.</string>
@@ -4443,7 +4451,7 @@
     <string name="phoneFormatNow">сейчас</string>
     <string name="phoneFormatUnderMinute">меньше 1 мин</string>
     <string name="phoneGoogleAddAccount">Добавить ещё один аккаунт Google</string>
-    <string name="phoneGoogleInvite">Разрешите старпому на компьютере %1$s читать Gmail, Календарь и Диск. Вход останется на компьютере %1$s.</string>
+    <string name="phoneGoogleInvite">Разрешите старпому на компьютере %1$s читать Gmail, Календарь, Диск и Google Chat. Вход останется на компьютере %1$s.</string>
     <string name="phoneGoogleSetupStays">Infinitary хранит секрет клиента в Секретах на компьютере %1$s. Ваш старпом и экипаж никогда его не видят.</string>
     <string name="phoneGoogleSetupStepFile">Выберите файл, скачанный из Google, или вставьте его содержимое.</string>
     <string name="phoneGoogleSignIn">Войти</string>
@@ -4451,9 +4459,10 @@
     <string name="phoneGoogleSignInAgainNeeded">Google просит вас войти снова.</string>
     <string name="phoneGoogleSignOut">Выйти</string>
     <string name="phoneGoogleSignOutAsk">Выйти из Google на компьютере %1$s?</string>
-    <string name="phoneGoogleSignOutWarning">Ваш старпом и экипаж больше не смогут обращаться к Gmail, Календарю и Диску.</string>
+    <string name="phoneGoogleSignOutWarning">Ваш старпом и экипаж больше не смогут обращаться к Gmail, Календарю, Диску и Google Chat.</string>
     <string name="phoneGoogleSignedIn">Вход выполнен на компьютере %1$s.</string>
     <string name="phoneGoogleSignedInAs">Вход выполнен как %1$s на компьютере %2$s.</string>
+    <string name="phoneGoogleWithoutChatDetail">Ваш вход в Google на компьютере %1$s не включает Google Chat. Остальные сервисы Google продолжают работать. Чтобы добавить его, войдите снова и нажмите «Выбрать все» на странице Google.</string>
     <string name="phoneGoogleWithoutDriveDetail">Ваш вход в Google на компьютере %1$s не включает Диск, Документы и Таблицы. Gmail и Календарь продолжают работать. Чтобы добавить их, войдите снова и нажмите «Выбрать все» на странице Google.</string>
     <string name="phoneHideKeyboard">Скрыть клавиатуру</string>
     <string name="phoneHomeUpdateAvailable">Доступна версия %1$s.</string>

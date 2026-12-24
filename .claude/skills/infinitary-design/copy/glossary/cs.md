@@ -66,7 +66,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | builder (the crewmate whose change a review reads) | autor změny | "poskytovatel autora změny". |
 | built in place | sestaveno přímo ve složce | Says where the work happened without "in place" jargon. |
 | cache | mezipaměť | |
-| Calendar, Drive, Docs, Sheets (Google's products) | Kalendář, Disk, Dokumenty, Tabulky | Google's own Czech names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Kalendář, Disk, Dokumenty, Tabulky | Google's own Czech names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | hovor | Masculine; kept apart from "volání", one request an integration sends. |
 | call (one request an integration action sends) | volání | Neuter; "{place} volání zastavil". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Může spouštět vašeho prvního důstojníka; Spouští vašeho prvního důstojníka | Same verb as the runner's fixed reason. |

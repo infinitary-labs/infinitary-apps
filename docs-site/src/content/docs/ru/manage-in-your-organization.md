@@ -17,7 +17,7 @@ source:
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
-    "4c5abda72eb12768"
+    "5cf702490103a0db"
   "#mcp-servers-on-this-computer":
     "eadece9f0b8894eb"
   "#turn-off-skills-and-the-persons-own-resources":
@@ -271,12 +271,13 @@ Slack, службы Google и варианты Notion, Linear и Atlassian в н
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-`https://*mcp.googleapis.com/*` охватывает все пять служб Google и никакой другой адрес Google.
-Вход Google без Drive обращается только к Gmail и Calendar, и его строка остаётся доступной, пока список разрешает хотя бы одну из них.
+`https://*mcp.googleapis.com/*` охватывает все шесть служб Google и никакой другой адрес Google.
+Вход Google без Drive и Google Chat обращается только к Gmail и Calendar, и его строка остаётся доступной, пока список разрешает хотя бы одну из них.
 
 ### MCP-серверы на этом компьютере {#mcp-servers-on-this-computer}
 

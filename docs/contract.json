@@ -62036,7 +62036,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -62045,7 +62045,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -62060,6 +62061,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -62287,7 +62292,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -62296,7 +62301,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -62311,6 +62317,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -62939,7 +62949,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -62948,7 +62958,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -62963,6 +62974,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -63190,7 +63205,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -63199,7 +63214,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -63214,6 +63230,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -63783,7 +63803,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -63792,7 +63812,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -63807,6 +63828,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -64034,7 +64059,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -64043,7 +64068,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -64058,6 +64084,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -64631,7 +64661,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -64640,7 +64670,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -64655,6 +64686,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -64882,7 +64917,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -64891,7 +64926,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -64906,6 +64942,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -65866,7 +65906,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -65875,7 +65915,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -65890,6 +65931,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -66117,7 +66162,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -66126,7 +66171,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -66141,6 +66187,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -66698,7 +66748,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -66707,7 +66757,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -66722,6 +66773,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -66949,7 +67004,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -66958,7 +67013,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -66973,6 +67029,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -67546,7 +67606,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -67555,7 +67615,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -67570,6 +67631,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -67797,7 +67862,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -67806,7 +67871,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -67821,6 +67887,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -68423,7 +68493,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -68432,7 +68502,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -68447,6 +68518,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -68674,7 +68749,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -68683,7 +68758,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -68698,6 +68774,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -69284,7 +69364,7 @@
                             },
                             "off": {
                               "minItems": 1,
-                              "maxItems": 5,
+                              "maxItems": 6,
                               "type": "array",
                               "items": {
                                 "type": "string",
@@ -69293,7 +69373,8 @@
                                   "calendar",
                                   "drive",
                                   "docs",
-                                  "sheets"
+                                  "sheets",
+                                  "chat"
                                 ]
                               }
                             },
@@ -69308,6 +69389,10 @@
                           ]
                         },
                         "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "withoutChat": {
                           "type": "boolean",
                           "const": true
                         }
@@ -69535,7 +69620,7 @@
                             },
                             "off": {
                               "minItems": 1,
-                              "maxItems": 5,
+                              "maxItems": 6,
                               "type": "array",
                               "items": {
                                 "type": "string",
@@ -69544,7 +69629,8 @@
                                   "calendar",
                                   "drive",
                                   "docs",
-                                  "sheets"
+                                  "sheets",
+                                  "chat"
                                 ]
                               }
                             },
@@ -69559,6 +69645,10 @@
                           ]
                         },
                         "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "withoutChat": {
                           "type": "boolean",
                           "const": true
                         }
@@ -70194,7 +70284,7 @@
                             },
                             "off": {
                               "minItems": 1,
-                              "maxItems": 5,
+                              "maxItems": 6,
                               "type": "array",
                               "items": {
                                 "type": "string",
@@ -70203,7 +70293,8 @@
                                   "calendar",
                                   "drive",
                                   "docs",
-                                  "sheets"
+                                  "sheets",
+                                  "chat"
                                 ]
                               }
                             },
@@ -70218,6 +70309,10 @@
                           ]
                         },
                         "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "withoutChat": {
                           "type": "boolean",
                           "const": true
                         }
@@ -70445,7 +70540,7 @@
                             },
                             "off": {
                               "minItems": 1,
-                              "maxItems": 5,
+                              "maxItems": 6,
                               "type": "array",
                               "items": {
                                 "type": "string",
@@ -70454,7 +70549,8 @@
                                   "calendar",
                                   "drive",
                                   "docs",
-                                  "sheets"
+                                  "sheets",
+                                  "chat"
                                 ]
                               }
                             },
@@ -70469,6 +70565,10 @@
                           ]
                         },
                         "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "withoutChat": {
                           "type": "boolean",
                           "const": true
                         }
@@ -71108,7 +71208,7 @@
                             },
                             "off": {
                               "minItems": 1,
-                              "maxItems": 5,
+                              "maxItems": 6,
                               "type": "array",
                               "items": {
                                 "type": "string",
@@ -71117,7 +71217,8 @@
                                   "calendar",
                                   "drive",
                                   "docs",
-                                  "sheets"
+                                  "sheets",
+                                  "chat"
                                 ]
                               }
                             },
@@ -71132,6 +71233,10 @@
                           ]
                         },
                         "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "withoutChat": {
                           "type": "boolean",
                           "const": true
                         }
@@ -71359,7 +71464,7 @@
                             },
                             "off": {
                               "minItems": 1,
-                              "maxItems": 5,
+                              "maxItems": 6,
                               "type": "array",
                               "items": {
                                 "type": "string",
@@ -71368,7 +71473,8 @@
                                   "calendar",
                                   "drive",
                                   "docs",
-                                  "sheets"
+                                  "sheets",
+                                  "chat"
                                 ]
                               }
                             },
@@ -71383,6 +71489,10 @@
                           ]
                         },
                         "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "withoutChat": {
                           "type": "boolean",
                           "const": true
                         }
@@ -71946,7 +72056,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -71955,7 +72065,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -71970,6 +72081,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -72197,7 +72312,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -72206,7 +72321,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -72221,6 +72337,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -72787,7 +72907,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -72796,7 +72916,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -72811,6 +72932,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -73038,7 +73163,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -73047,7 +73172,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -73062,6 +73188,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -73679,7 +73809,7 @@
                             },
                             "off": {
                               "minItems": 1,
-                              "maxItems": 5,
+                              "maxItems": 6,
                               "type": "array",
                               "items": {
                                 "type": "string",
@@ -73688,7 +73818,8 @@
                                   "calendar",
                                   "drive",
                                   "docs",
-                                  "sheets"
+                                  "sheets",
+                                  "chat"
                                 ]
                               }
                             },
@@ -73703,6 +73834,10 @@
                           ]
                         },
                         "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "withoutChat": {
                           "type": "boolean",
                           "const": true
                         }
@@ -73930,7 +74065,7 @@
                             },
                             "off": {
                               "minItems": 1,
-                              "maxItems": 5,
+                              "maxItems": 6,
                               "type": "array",
                               "items": {
                                 "type": "string",
@@ -73939,7 +74074,8 @@
                                   "calendar",
                                   "drive",
                                   "docs",
-                                  "sheets"
+                                  "sheets",
+                                  "chat"
                                 ]
                               }
                             },
@@ -73954,6 +74090,10 @@
                           ]
                         },
                         "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "withoutChat": {
                           "type": "boolean",
                           "const": true
                         }
@@ -74576,7 +74716,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -74585,7 +74725,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -74600,6 +74741,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -74827,7 +74972,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -74836,7 +74981,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -74851,6 +74997,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -75401,7 +75551,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -75410,7 +75560,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -75425,6 +75576,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -75652,7 +75807,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -75661,7 +75816,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -75676,6 +75832,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -196939,7 +197099,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -196948,7 +197108,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -196963,6 +197124,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }
@@ -197190,7 +197355,7 @@
                         },
                         "off": {
                           "minItems": 1,
-                          "maxItems": 5,
+                          "maxItems": 6,
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -197199,7 +197364,8 @@
                               "calendar",
                               "drive",
                               "docs",
-                              "sheets"
+                              "sheets",
+                              "chat"
                             ]
                           }
                         },
@@ -197214,6 +197380,10 @@
                       ]
                     },
                     "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "withoutChat": {
                       "type": "boolean",
                       "const": true
                     }

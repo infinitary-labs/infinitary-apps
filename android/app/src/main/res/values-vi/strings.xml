@@ -2780,7 +2780,7 @@
     <string name="integrationsGoogleAgentRefused">Đánh dấu ứng dụng khách cho tác nhân</string>
     <string name="integrationsGoogleAgentRefusedDetail">Các máy chủ Gmail, Lịch và Drive của Google chỉ chấp nhận ứng dụng khách được đánh dấu cho tác nhân dùng AI. Hãy mở ứng dụng khách của bạn trong Google Cloud, đánh dấu “Use this client for an AI-powered agent” rồi lưu. Infinitary sẽ kiểm tra lại khi bạn quay về.</string>
     <string name="integrationsGoogleBlocked">Chính sách của tổ chức bạn không cho phép máy chủ MCP nào của Google, nên không thể đăng nhập Google.</string>
-    <string name="integrationsGoogleBlockedDetail">Chính sách của tổ chức bạn không cho phép máy chủ MCP nào của Google, nên Gmail, Lịch, Drive, Tài liệu và Trang tính không được truy cập. Phiên đăng nhập của bạn vẫn được giữ. Hãy gỡ nó, hoặc nhờ tổ chức của bạn cho phép chúng.</string>
+    <string name="integrationsGoogleBlockedDetail">Chính sách của tổ chức bạn không cho phép máy chủ MCP nào của Google, nên Gmail, Lịch, Drive, Tài liệu, Trang tính và Google Chat không được truy cập. Phiên đăng nhập của bạn vẫn được giữ. Hãy gỡ nó, hoặc nhờ tổ chức của bạn cho phép chúng.</string>
     <string name="integrationsGoogleChecking">Đang kiểm tra…</string>
     <string name="integrationsGoogleClientFileIncomplete">Tệp ứng dụng khách đó không có mã hoặc bí mật ứng dụng khách. Hãy tải lại từ trang của Google.</string>
     <string name="integrationsGoogleClientFileNotJson">Đó không phải tệp ứng dụng khách của Google. Trên trang của Google, hãy tải tệp ứng dụng khách bằng Download JSON, rồi thả vào đây.</string>
@@ -2799,6 +2799,7 @@
     <string name="integrationsGoogleRemoveCancel">Hủy</string>
     <string name="integrationsGoogleRemoveOthers">Gỡ %1$s cũng xóa nội dung Google mà thuyền phó và thủy thủ đoàn của bạn đã đọc qua các tài khoản Google khác của bạn.</string>
     <string name="integrationsGoogleServiceCalendar">Lịch</string>
+    <string name="integrationsGoogleServiceChat">Google Chat</string>
     <string name="integrationsGoogleServiceDocs">Tài liệu</string>
     <string name="integrationsGoogleServiceDrive">Drive</string>
     <string name="integrationsGoogleServiceGmail">Gmail</string>
@@ -2822,8 +2823,13 @@
     <string name="integrationsGoogleSetupKeep">Lưu và đăng nhập</string>
     <string name="integrationsGoogleSetupKeeping">Đang lưu…</string>
     <string name="integrationsGoogleSetupLead">Google yêu cầu mỗi người tự tạo kết nối riêng, gọi là ứng dụng khách, cho những ứng dụng như Infinitary. Việc này mất khoảng hai phút trên một trang của Google, và chỉ tài khoản Google của bạn mới dùng được.</string>
+    <string name="integrationsGoogleSetupOpenChat">Mở trang ứng dụng Chat</string>
     <string name="integrationsGoogleSetupOpenPage">Mở trang của Google</string>
     <string name="integrationsGoogleSetupStays">Infinitary giữ bí mật của ứng dụng khách trong mục Bí mật trên máy tính này. Thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy được.</string>
+    <string name="integrationsGoogleSetupStepChat">Để gửi tin nhắn Google Chat, hãy tạo một ứng dụng Chat cho dự án Google của bạn. Bạn có thể làm việc này sau. Trên trang của Google:</string>
+    <string name="integrationsGoogleSetupStepChatAvatar">Nhập mô tả và URL ảnh đại diện này: %1$s</string>
+    <string name="integrationsGoogleSetupStepChatName">Nhập tên ứng dụng.</string>
+    <string name="integrationsGoogleSetupStepChatSave">Tắt “Enable Interactive features” rồi nhấn Save.</string>
     <string name="integrationsGoogleSetupStepContinue">Nhấn Continue, sau đó nhấn Download JSON.</string>
     <string name="integrationsGoogleSetupStepFile">Thả tệp Google vừa tải vào đây, chọn tệp hoặc dán nội dung bên trong.</string>
     <string name="integrationsGoogleSetupStepLeave">Giữ nguyên tất cả các mục khác.</string>
@@ -2840,6 +2846,8 @@
     <string name="integrationsGoogleTurnOnAll">Bật các dịch vụ của Google</string>
     <string name="integrationsGoogleTurnOnCloud">Bật trong Google Cloud</string>
     <string name="integrationsGoogleTurnOnSteps">Nhấn Bật trong Google Cloud, rồi nhấn Next và Enable trên trang của Google. Infinitary sẽ kiểm tra lại khi bạn quay về.</string>
+    <string name="integrationsGoogleWithoutChat">Chưa thêm Google Chat</string>
+    <string name="integrationsGoogleWithoutChatDetail">Đăng nhập Google của bạn không bao gồm Google Chat. Các dịch vụ Google khác của bạn vẫn hoạt động. Để thêm, hãy đăng nhập lại và nhấn Select all trên trang của Google.</string>
     <string name="integrationsGoogleWithoutDrive">Chưa thêm Drive, Tài liệu và Trang tính</string>
     <string name="integrationsGoogleWithoutDriveDetail">Đăng nhập Google của bạn không bao gồm Drive, Tài liệu và Trang tính. Gmail và Lịch vẫn hoạt động. Để thêm các dịch vụ đó, hãy đăng nhập lại và nhấn Select all trên trang của Google.</string>
     <string name="integrationsGroupNone">%1$s không có thao tác nào trong nhóm đó mà một lần nhấn đặt được.</string>
@@ -4035,7 +4043,7 @@
     <string name="phoneFormatNow">bây giờ</string>
     <string name="phoneFormatUnderMinute">dưới 1 ph</string>
     <string name="phoneGoogleAddAccount">Thêm tài khoản Google khác</string>
-    <string name="phoneGoogleInvite">Cho phép thuyền phó của bạn trên %1$s đọc Gmail, Lịch và Drive. Tài khoản đăng nhập vẫn ở trên %1$s.</string>
+    <string name="phoneGoogleInvite">Cho phép thuyền phó của bạn trên %1$s đọc Gmail, Lịch, Drive và Google Chat. Tài khoản đăng nhập vẫn ở trên %1$s.</string>
     <string name="phoneGoogleSetupStays">Infinitary lưu bí mật của ứng dụng khách trong Bí mật trên %1$s. Thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy bí mật này.</string>
     <string name="phoneGoogleSetupStepFile">Chọn tệp mà Google đã tải xuống, hoặc dán nội dung bên trong tệp.</string>
     <string name="phoneGoogleSignIn">Đăng nhập</string>
@@ -4043,9 +4051,10 @@
     <string name="phoneGoogleSignInAgainNeeded">Google yêu cầu bạn đăng nhập lại.</string>
     <string name="phoneGoogleSignOut">Đăng xuất</string>
     <string name="phoneGoogleSignOutAsk">Đăng xuất khỏi Google trên %1$s?</string>
-    <string name="phoneGoogleSignOutWarning">Thuyền phó và thủy thủ đoàn của bạn sẽ ngừng truy cập Gmail, Lịch và Drive.</string>
+    <string name="phoneGoogleSignOutWarning">Thuyền phó và thủy thủ đoàn của bạn sẽ ngừng truy cập Gmail, Lịch, Drive và Google Chat.</string>
     <string name="phoneGoogleSignedIn">Đã đăng nhập trên %1$s.</string>
     <string name="phoneGoogleSignedInAs">Đã đăng nhập bằng %1$s trên %2$s.</string>
+    <string name="phoneGoogleWithoutChatDetail">Đăng nhập Google của bạn trên %1$s chưa bao gồm Google Chat. Các dịch vụ Google khác của bạn vẫn hoạt động bình thường. Để thêm vào, hãy đăng nhập lại và nhấn Chọn tất cả trên trang của Google.</string>
     <string name="phoneGoogleWithoutDriveDetail">Đăng nhập Google của bạn trên %1$s chưa bao gồm Drive, Tài liệu và Trang tính. Gmail và Lịch vẫn hoạt động bình thường. Để thêm vào, hãy đăng nhập lại và nhấn Chọn tất cả trên trang của Google.</string>
     <string name="phoneHideKeyboard">Ẩn bàn phím</string>
     <string name="phoneHomeUpdateAvailable">Đã có phiên bản %1$s.</string>

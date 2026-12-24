@@ -57,7 +57,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | brief (a crewmate's) | opis zadania | What the crewmate was asked; kept apart from "plan". |
 | bring up to date | zaktualizować | Replaces rebase and conflict; "rozmija się z nowszą pracą" says what happened. |
 | built in place | zbudowane bezpośrednio w folderze | Says where the work happened without "in place" jargon. |
-| Calendar, Drive, Docs, Sheets (Google's products) | Kalendarz, Dysk, Dokumenty, Arkusze | Google's own Polish names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Kalendarz, Dysk, Dokumenty, Arkusze | Google's own Polish names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | połączenie | Neuter; kept apart from "wywołanie", one request an integration sends, and from "rozmowa", a conversation. |
 | call (one request an integration action sends) | wywołanie | Neuter; "{place} zatrzymało wywołanie" is avoided by putting the noun first: "wywołanie zatrzymane przez {place}". |
 | Can control your first mate (a computer's switch in Settings → Devices) | Może sterować twoim pierwszym oficerem | Quoted „Może sterować twoim pierwszym oficerem” mid-sentence; a computer it is off for "nie może sterować". |

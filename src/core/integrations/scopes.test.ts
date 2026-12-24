@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calendarScope,
+  chatScope,
   forgeScope,
   googleFileScope,
   newGoogleFileScope,
@@ -171,6 +172,22 @@ describe("Allow for this task's place off a forge (INF-2993)", () => {
     const sent = recipientsScope({ to: ["Ada <ada@example.com>"], cc: ["sam@example.com"] });
     expect(recipientsScope({ to: ["sam@example.com", "ada <ADA@example.com>"] })).toEqual(sent);
     expect(recipientsScope({ to: ["ada <ada@example.com>"] }).key).not.toBe(sent.key);
+  });
+
+  // Issue #1071: "Treat sending a message like a Slack post: ask first, with a yes covering one conversation".
+  it("names one Google Chat space with the name it was shown by, and one person by their address", () => {
+    const space = { id: "spaces/AAQAmoss7Qk", name: "Release crew" };
+    const told = chatScope({ space, text: "Ready to ship." });
+    expect(told.words).toBe("messages to the space Release crew");
+    expect(chatScope({ space, text: "Shipped.", thread: `${space.id}/threads/t1` }).key).toBe(
+      told.key,
+    );
+    expect(chatScope({ space: { ...space, id: "spaces/AAQAother00" } }).key).not.toBe(told.key);
+    expect(chatScope({ space: { ...space, name: "All staff" } }).key).not.toBe(told.key);
+    expect(chatScope({ person: "Bo.Lindqvist@gmail.com", text: "Hello" })).toEqual({
+      key: "bo.lindqvist@gmail.com",
+      words: "messages to bo.lindqvist@gmail.com",
+    });
   });
 
   // INF-6447 piece 2: one allowance covers one doc or one spreadsheet, as one covers one calendar.

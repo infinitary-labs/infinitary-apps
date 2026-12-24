@@ -2780,7 +2780,7 @@
     <string name="integrationsGoogleAgentRefused">クライアントをエージェント用に設定してください</string>
     <string name="integrationsGoogleAgentRefusedDetail">Google の Gmail、カレンダー、ドライブのサーバーは、AI エージェント用に設定されたクライアントしか受け付けません。Google Cloud でクライアントを開き、「Use this client for an AI-powered agent」にチェックを入れて保存してください。戻ってくると Infinitary がもう一度確認します。</string>
     <string name="integrationsGoogleBlocked">組織のポリシーが Google の MCP サーバーをどれも許可していないため、Google にサインインできません。</string>
-    <string name="integrationsGoogleBlockedDetail">組織のポリシーが Google の MCP サーバーをどれも許可していないため、Gmail、カレンダー、ドライブ、ドキュメント、スプレッドシートには接続しません。サインインは保持されます。削除するか、許可するよう組織に依頼してください。</string>
+    <string name="integrationsGoogleBlockedDetail">組織のポリシーが Google の MCP サーバーをどれも許可していないため、Gmail、カレンダー、ドライブ、ドキュメント、スプレッドシート、Google Chat には接続しません。サインインは保持されます。削除するか、許可するよう組織に依頼してください。</string>
     <string name="integrationsGoogleChecking">確認中…</string>
     <string name="integrationsGoogleClientFileIncomplete">このクライアント ファイルにはクライアント ID かシークレットがありません。Google のページからもう一度ダウンロードしてください。</string>
     <string name="integrationsGoogleClientFileNotJson">これは Google のクライアント ファイルではありません。Google のページで Download JSON からクライアントのファイルをダウンロードし、ここにドロップしてください。</string>
@@ -2799,6 +2799,7 @@
     <string name="integrationsGoogleRemoveCancel">キャンセル</string>
     <string name="integrationsGoogleRemoveOthers">%1$s を削除すると、一等航海士と乗組員がほかの Google アカウントを通して読んだ Google のコンテンツも削除されます。</string>
     <string name="integrationsGoogleServiceCalendar">カレンダー</string>
+    <string name="integrationsGoogleServiceChat">Google Chat</string>
     <string name="integrationsGoogleServiceDocs">ドキュメント</string>
     <string name="integrationsGoogleServiceDrive">ドライブ</string>
     <string name="integrationsGoogleServiceGmail">Gmail</string>
@@ -2822,8 +2823,13 @@
     <string name="integrationsGoogleSetupKeep">保管してサインイン</string>
     <string name="integrationsGoogleSetupKeeping">保管しています…</string>
     <string name="integrationsGoogleSetupLead">Google では、Infinitary のようなアプリ用に、一人ひとりがクライアントと呼ばれる自分専用の接続を作ります。Google のページ 1 つで 2 分ほどで済み、使えるのはあなたの Google アカウントだけです。</string>
+    <string name="integrationsGoogleSetupOpenChat">Chat アプリのページを開く</string>
     <string name="integrationsGoogleSetupOpenPage">Google のページを開く</string>
     <string name="integrationsGoogleSetupStays">Infinitary はクライアントのシークレットをこのコンピュータのシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。</string>
+    <string name="integrationsGoogleSetupStepChat">Google Chat のメッセージを送るには、Google プロジェクトに Chat アプリを用意します。後からでもできます。Google のページで次のようにします。</string>
+    <string name="integrationsGoogleSetupStepChatAvatar">説明と、次のアバター URL を入力します: %1$s</string>
+    <string name="integrationsGoogleSetupStepChatName">アプリ名を入力します。</string>
+    <string name="integrationsGoogleSetupStepChatSave">「Enable Interactive features」をオフにして、Save を押します。</string>
     <string name="integrationsGoogleSetupStepContinue">Continue を押してから、Download JSON を押します。</string>
     <string name="integrationsGoogleSetupStepFile">Google がダウンロードしたファイルをここにドロップするか、選択するか、中身を貼り付けてください。</string>
     <string name="integrationsGoogleSetupStepLeave">ほかはそのままにしてください。</string>
@@ -2840,6 +2846,8 @@
     <string name="integrationsGoogleTurnOnAll">Google のサービスをオンにする</string>
     <string name="integrationsGoogleTurnOnCloud">Google Cloud でオンにする</string>
     <string name="integrationsGoogleTurnOnSteps">「Google Cloud でオンにする」を押し、Google のページで Next、Enable の順に押してください。戻ってくると Infinitary がもう一度確認します。</string>
+    <string name="integrationsGoogleWithoutChat">Google Chat は未追加</string>
+    <string name="integrationsGoogleWithoutChatDetail">Google のサインインに Google Chat が含まれていません。ほかの Google サービスはそのまま使えます。追加するには、もう一度サインインし、Google のページで Select all を押してください。</string>
     <string name="integrationsGoogleWithoutDrive">ドライブ、ドキュメント、スプレッドシートは未追加</string>
     <string name="integrationsGoogleWithoutDriveDetail">Google のサインインにドライブ、ドキュメント、スプレッドシートが含まれていません。Gmail とカレンダーはそのまま使えます。追加するには、もう一度サインインし、Google のページで Select all を押してください。</string>
     <string name="integrationsGroupNone">%1$s のそのグループには、一括設定できる操作がありません。</string>
@@ -4035,7 +4043,7 @@
     <string name="phoneFormatNow">今</string>
     <string name="phoneFormatUnderMinute">1分未満</string>
     <string name="phoneGoogleAddAccount">別の Google アカウントを追加</string>
-    <string name="phoneGoogleInvite">%1$s の一等航海士が Gmail、カレンダー、ドライブを読めるようにします。サインイン情報は %1$s にとどまります。</string>
+    <string name="phoneGoogleInvite">%1$s の一等航海士が Gmail、カレンダー、ドライブ、Google Chat を読めるようにします。サインイン情報は %1$s にとどまります。</string>
     <string name="phoneGoogleSetupStays">Infinitary はクライアントのシークレットを %1$s のシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。</string>
     <string name="phoneGoogleSetupStepFile">Google がダウンロードしたファイルを選択するか、中身を貼り付けてください。</string>
     <string name="phoneGoogleSignIn">サインイン</string>
@@ -4043,9 +4051,10 @@
     <string name="phoneGoogleSignInAgainNeeded">Google から再度のサインインを求められています。</string>
     <string name="phoneGoogleSignOut">サインアウト</string>
     <string name="phoneGoogleSignOutAsk">%1$s で Google からサインアウトしますか？</string>
-    <string name="phoneGoogleSignOutWarning">一等航海士と乗組員は Gmail、カレンダー、ドライブを使えなくなります。</string>
+    <string name="phoneGoogleSignOutWarning">一等航海士と乗組員は Gmail、カレンダー、ドライブ、Google Chat を使えなくなります。</string>
     <string name="phoneGoogleSignedIn">%1$s でサインインしています。</string>
     <string name="phoneGoogleSignedInAs">%2$s で %1$s としてサインインしています。</string>
+    <string name="phoneGoogleWithoutChatDetail">%1$s の Google のサインインに Google Chat が含まれていません。ほかの Google サービスはそのまま使えます。追加するには、もう一度サインインし、Google のページで Select all を押してください。</string>
     <string name="phoneGoogleWithoutDriveDetail">%1$s の Google のサインインにドライブ、ドキュメント、スプレッドシートが含まれていません。Gmail とカレンダーはそのまま使えます。追加するには、もう一度サインインし、Google のページで Select all を押してください。</string>
     <string name="phoneHideKeyboard">キーボードを隠す</string>
     <string name="phoneHomeUpdateAvailable">バージョン %1$s を利用できます。</string>

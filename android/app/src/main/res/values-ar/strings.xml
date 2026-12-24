@@ -3255,7 +3255,7 @@
     <string name="integrationsGoogleAgentRefused">ميّز عميلك للوكلاء</string>
     <string name="integrationsGoogleAgentRefusedDetail">لا تقبل خوادم Gmail والتقويم وDrive من Google إلا عميلًا محددًا لوكيل مدعوم بالذكاء الاصطناعي. افتح عميلك في Google Cloud، وحدّد «Use this client for an AI-powered agent» واحفظ. يتحقق Infinitary مجددًا عند عودتك.</string>
     <string name="integrationsGoogleBlocked">لا تسمح سياسة مؤسستك بأي من خوادم MCP التابعة لـ Google، لذا لا يمكن تسجيل الدخول إلى Google.</string>
-    <string name="integrationsGoogleBlockedDetail">لا تسمح سياسة مؤسستك بأي من خوادم MCP التابعة لـ Google، لذا لا يُوصَل إلى Gmail وCalendar وDrive وDocs وSheets. يبقى تسجيل دخولك محفوظًا. أزِله، أو اطلب من مؤسستك السماح بها.</string>
+    <string name="integrationsGoogleBlockedDetail">لا تسمح سياسة مؤسستك بأي من خوادم MCP التابعة لـ Google، لذا لا يُوصَل إلى Gmail وCalendar وDrive وDocs وSheets وGoogle Chat. يبقى تسجيل دخولك محفوظًا. أزِله، أو اطلب من مؤسستك السماح بها.</string>
     <string name="integrationsGoogleChecking">جارٍ التحقق…</string>
     <string name="integrationsGoogleClientFileIncomplete">ملف العميل هذا لا يحتوي على معرّف العميل أو سرّه. نزّله من صفحة Google مجددًا.</string>
     <string name="integrationsGoogleClientFileNotJson">هذا ليس ملف عميل Google. نزّل ملف العميل من صفحة Google بزر Download JSON، ثم أفلته هنا.</string>
@@ -3279,6 +3279,7 @@
     <string name="integrationsGoogleRemoveCancel">إلغاء</string>
     <string name="integrationsGoogleRemoveOthers">إزالة %1$s تحذف أيضًا محتوى Google الذي قرأه نائب القبطان والطاقم عبر حسابات Google الأخرى لديك.</string>
     <string name="integrationsGoogleServiceCalendar">التقويم</string>
+    <string name="integrationsGoogleServiceChat">Google Chat</string>
     <string name="integrationsGoogleServiceDocs">المستندات</string>
     <string name="integrationsGoogleServiceDrive">Drive</string>
     <string name="integrationsGoogleServiceGmail">Gmail</string>
@@ -3317,8 +3318,13 @@
     <string name="integrationsGoogleSetupKeep">احفظ وسجّل الدخول</string>
     <string name="integrationsGoogleSetupKeeping">جارٍ الحفظ…</string>
     <string name="integrationsGoogleSetupLead">تطلب Google من كل شخص أن ينشئ اتصاله الخاص، ويُسمّى عميلًا، لتطبيق مثل Infinitary. يستغرق ذلك نحو دقيقتين في صفحة واحدة من Google، ولا يستطيع استخدامه إلا حسابك على Google.</string>
+    <string name="integrationsGoogleSetupOpenChat">فتح صفحة تطبيق Chat</string>
     <string name="integrationsGoogleSetupOpenPage">فتح صفحة Google</string>
     <string name="integrationsGoogleSetupStays">يحفظ Infinitary سرّ العميل في الأسرار على هذا الحاسوب. لا يراه نائب القبطان ولا الطاقم أبدًا.</string>
+    <string name="integrationsGoogleSetupStepChat">لإرسال رسائل Google Chat، أضِف تطبيق Chat إلى مشروعك على Google. يمكنك فعل ذلك لاحقًا. في صفحة Google:</string>
+    <string name="integrationsGoogleSetupStepChatAvatar">اكتب وصفًا وعنوان URL هذا للصورة الرمزية: %1$s</string>
+    <string name="integrationsGoogleSetupStepChatName">اكتب اسمًا للتطبيق.</string>
+    <string name="integrationsGoogleSetupStepChatSave">أوقف «Enable Interactive features» واضغط Save.</string>
     <string name="integrationsGoogleSetupStepContinue">اضغط Continue، ثم Download JSON.</string>
     <string name="integrationsGoogleSetupStepFile">أفلت هنا الملف الذي نزّلته Google، أو اختره، أو الصق محتواه.</string>
     <string name="integrationsGoogleSetupStepLeave">اترك كل ما عدا ذلك كما هو.</string>
@@ -3335,6 +3341,8 @@
     <string name="integrationsGoogleTurnOnAll">تفعيل خدمات Google</string>
     <string name="integrationsGoogleTurnOnCloud">التفعيل في Google Cloud</string>
     <string name="integrationsGoogleTurnOnSteps">اضغط «التفعيل في Google Cloud»، ثم Next وEnable في صفحة Google. يتحقق Infinitary مجددًا عند عودتك.</string>
+    <string name="integrationsGoogleWithoutChat">لم يُضَف Google Chat</string>
+    <string name="integrationsGoogleWithoutChatDetail">لا يشمل تسجيل دخولك إلى Google خدمة Google Chat. تواصل خدمات Google الأخرى لديك العمل. لإضافتها، سجّل الدخول مجددًا واضغط Select all في صفحة Google.</string>
     <string name="integrationsGoogleWithoutDrive">لم تُضَف Drive والمستندات وجداول البيانات</string>
     <string name="integrationsGoogleWithoutDriveDetail">لا يشمل تسجيل دخولك إلى Google كلًّا من Drive والمستندات وجداول البيانات. يواصل Gmail والتقويم العمل. لإضافتها، سجّل الدخول مجددًا واضغط Select all في صفحة Google.</string>
     <string name="integrationsGroupNone">ليس لدى %1$s في تلك المجموعة إجراءات يضبطها ضغط واحد.</string>
@@ -4715,7 +4723,7 @@
     <string name="phoneFormatNow">الآن</string>
     <string name="phoneFormatUnderMinute">أقل من 1 د</string>
     <string name="phoneGoogleAddAccount">إضافة حساب Google آخر</string>
-    <string name="phoneGoogleInvite">اسمح لنائب القبطان على %1$s بقراءة Gmail وCalendar وDrive. يبقى تسجيل الدخول على %1$s.</string>
+    <string name="phoneGoogleInvite">اسمح لنائب القبطان على %1$s بقراءة Gmail وCalendar وDrive وGoogle Chat. يبقى تسجيل الدخول على %1$s.</string>
     <string name="phoneGoogleSetupStays">يحفظ Infinitary سرّ العميل في الأسرار على %1$s. لا يراه نائب القبطان ولا الطاقم أبدًا.</string>
     <string name="phoneGoogleSetupStepFile">اختر الملف الذي نزّلته Google، أو الصق محتواه.</string>
     <string name="phoneGoogleSignIn">تسجيل الدخول</string>
@@ -4723,9 +4731,10 @@
     <string name="phoneGoogleSignInAgainNeeded">تطلب Google منك تسجيل الدخول مجددًا.</string>
     <string name="phoneGoogleSignOut">تسجيل الخروج</string>
     <string name="phoneGoogleSignOutAsk">تسجيل الخروج من Google على %1$s؟</string>
-    <string name="phoneGoogleSignOutWarning">يتوقف نائب القبطان والطاقم عن الوصول إلى Gmail وCalendar وDrive.</string>
+    <string name="phoneGoogleSignOutWarning">يتوقف نائب القبطان والطاقم عن الوصول إلى Gmail وCalendar وDrive وGoogle Chat.</string>
     <string name="phoneGoogleSignedIn">تم تسجيل الدخول على %1$s.</string>
     <string name="phoneGoogleSignedInAs">تم تسجيل الدخول باسم %1$s على %2$s.</string>
+    <string name="phoneGoogleWithoutChatDetail">لا يشمل تسجيل دخولك إلى Google على %1$s خدمة Google Chat. تواصل خدمات Google الأخرى لديك العمل. لإضافتها، سجّل الدخول مجددًا واضغط Select all في صفحة Google.</string>
     <string name="phoneGoogleWithoutDriveDetail">لا يشمل تسجيل دخولك إلى Google على %1$s كلًّا من Drive والمستندات وجداول البيانات. يواصل Gmail والتقويم العمل. لإضافتها، سجّل الدخول مجددًا واضغط Select all في صفحة Google.</string>
     <string name="phoneHideKeyboard">إخفاء لوحة المفاتيح</string>
     <string name="phoneHomeUpdateAvailable">الإصدار %1$s متاح.</string>

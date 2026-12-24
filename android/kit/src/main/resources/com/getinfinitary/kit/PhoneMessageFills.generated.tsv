@@ -2603,6 +2603,7 @@ integrationsGoogleOtherAccountNotNow
 integrationsGoogleRemoveCancel		
 integrationsGoogleRemoveOthers	account	
 integrationsGoogleServiceCalendar		
+integrationsGoogleServiceChat		
 integrationsGoogleServiceDocs		
 integrationsGoogleServiceDrive		
 integrationsGoogleServiceGmail		
@@ -2620,8 +2621,13 @@ integrationsGoogleSetupField
 integrationsGoogleSetupKeep		
 integrationsGoogleSetupKeeping		
 integrationsGoogleSetupLead		
+integrationsGoogleSetupOpenChat		
 integrationsGoogleSetupOpenPage		
 integrationsGoogleSetupStays		
+integrationsGoogleSetupStepChat		
+integrationsGoogleSetupStepChatAvatar	url	
+integrationsGoogleSetupStepChatName		
+integrationsGoogleSetupStepChatSave		
 integrationsGoogleSetupStepContinue		
 integrationsGoogleSetupStepFile		
 integrationsGoogleSetupStepLeave		
@@ -2638,6 +2644,8 @@ integrationsGoogleTurnOn	services
 integrationsGoogleTurnOnAll		
 integrationsGoogleTurnOnCloud		
 integrationsGoogleTurnOnSteps		
+integrationsGoogleWithoutChat		
+integrationsGoogleWithoutChatDetail		
 integrationsGoogleWithoutDrive		
 integrationsGoogleWithoutDriveDetail		
 integrationsGroupNone	name	
@@ -3770,6 +3778,7 @@ phoneGoogleSignOutAsk	computer
 phoneGoogleSignOutWarning		
 phoneGoogleSignedIn	computer	
 phoneGoogleSignedInAs	account,computer	
+phoneGoogleWithoutChatDetail	computer	
 phoneGoogleWithoutDriveDetail	computer	
 phoneHideKeyboard		
 phoneHomeUpdateAvailable	version	

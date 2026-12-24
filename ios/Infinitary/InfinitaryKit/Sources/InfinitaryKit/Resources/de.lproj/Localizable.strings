@@ -2492,7 +2492,7 @@
 "integrationsGoogleAgentRefused" = "Client für Agenten kennzeichnen";
 "integrationsGoogleAgentRefusedDetail" = "Die Gmail-, Kalender- und Drive-Server von Google nehmen nur einen Client an, der für einen KI-gestützten Agenten gekennzeichnet ist. Öffne deinen Client in Google Cloud, setz das Häkchen bei „Use this client for an AI-powered agent“ und speichere. Infinitary prüft erneut, wenn du zurückkommst.";
 "integrationsGoogleBlocked" = "Die Richtlinie deiner Organisation erlaubt keinen der MCP-Server von Google, deshalb ist keine Anmeldung bei Google möglich.";
-"integrationsGoogleBlockedDetail" = "Die Richtlinie deiner Organisation erlaubt keinen der MCP-Server von Google, deshalb werden Gmail, Kalender, Drive, Docs und Sheets nicht erreicht. Deine Anmeldung bleibt erhalten. Entferne sie oder bitte deine Organisation, sie zu erlauben.";
+"integrationsGoogleBlockedDetail" = "Die Richtlinie deiner Organisation erlaubt keinen der MCP-Server von Google, deshalb werden Gmail, Kalender, Drive, Docs, Tabellen und Google Chat nicht erreicht. Deine Anmeldung bleibt erhalten. Entferne sie oder bitte deine Organisation, sie zu erlauben.";
 "integrationsGoogleChecking" = "Wird geprüft …";
 "integrationsGoogleClientFileIncomplete" = "In dieser Client-Datei fehlen Client-ID oder Geheimnis. Lade sie auf Googles Seite erneut herunter.";
 "integrationsGoogleClientFileNotJson" = "Das ist keine Google-Client-Datei. Lade auf Googles Seite die Datei deines Clients mit Download JSON herunter und lege sie dann hier ab.";
@@ -2508,6 +2508,7 @@
 "integrationsGoogleRemoveCancel" = "Abbrechen";
 "integrationsGoogleRemoveOthers" = "Wenn du %1$@ entfernst, werden auch die Google-Inhalte gelöscht, die dein erster Offizier und deine Crew über deine anderen Google-Konten gelesen haben.";
 "integrationsGoogleServiceCalendar" = "Kalender";
+"integrationsGoogleServiceChat" = "Google Chat";
 "integrationsGoogleServiceDocs" = "Docs";
 "integrationsGoogleServiceDrive" = "Drive";
 "integrationsGoogleServiceGmail" = "Gmail";
@@ -2522,8 +2523,13 @@
 "integrationsGoogleSetupKeep" = "Aufbewahren und anmelden";
 "integrationsGoogleSetupKeeping" = "Wird aufbewahrt …";
 "integrationsGoogleSetupLead" = "Google lässt jede Person für eine App wie Infinitary eine eigene Verbindung erstellen, einen sogenannten Client. Das dauert etwa zwei Minuten auf einer Google-Seite, und nur dein Google-Konto kann ihn nutzen.";
+"integrationsGoogleSetupOpenChat" = "Seite der Chat-App öffnen";
 "integrationsGoogleSetupOpenPage" = "Googles Seite öffnen";
 "integrationsGoogleSetupStays" = "Infinitary bewahrt das Geheimnis des Clients in Geheimnisse auf diesem Computer auf. Dein erster Offizier und deine Crew sehen es nie.";
+"integrationsGoogleSetupStepChat" = "Um Nachrichten in Google Chat zu senden, gib deinem Google-Projekt eine Chat-App. Das geht auch später. Auf Googles Seite:";
+"integrationsGoogleSetupStepChatAvatar" = "Gib eine Beschreibung und diese Avatar-URL ein: %1$@";
+"integrationsGoogleSetupStepChatName" = "Gib einen App-Namen ein.";
+"integrationsGoogleSetupStepChatSave" = "Schalte „Enable Interactive features“ aus und drück Save.";
 "integrationsGoogleSetupStepContinue" = "Drück Continue und dann Download JSON.";
 "integrationsGoogleSetupStepFile" = "Leg die Datei, die Google heruntergeladen hat, hier ab, wähl sie aus oder füge ihren Inhalt ein.";
 "integrationsGoogleSetupStepLeave" = "Lass alles andere, wie es ist.";
@@ -2540,6 +2546,8 @@
 "integrationsGoogleTurnOnAll" = "Googles Dienste einschalten";
 "integrationsGoogleTurnOnCloud" = "In Google Cloud einschalten";
 "integrationsGoogleTurnOnSteps" = "Drück „In Google Cloud einschalten“ und dann auf Googles Seite Next und Enable. Infinitary prüft erneut, wenn du zurückkommst.";
+"integrationsGoogleWithoutChat" = "Google Chat nicht hinzugefügt";
+"integrationsGoogleWithoutChatDetail" = "Deine Google-Anmeldung lässt Google Chat aus. Deine anderen Google-Dienste funktionieren weiter. Um Google Chat hinzuzufügen, melde dich erneut an und drück auf Googles Seite Select all.";
 "integrationsGoogleWithoutDrive" = "Drive, Docs und Tabellen nicht hinzugefügt";
 "integrationsGoogleWithoutDriveDetail" = "Deine Google-Anmeldung lässt Drive, Docs und Tabellen aus. Gmail und Kalender funktionieren weiter. Um sie hinzuzufügen, melde dich erneut an und drück auf Googles Seite Select all.";
 "integrationsGroupNone" = "%1$@ hat in dieser Gruppe keine Aktionen, die ein Druck setzt.";
@@ -3624,7 +3632,7 @@
 "phoneFormatNow" = "jetzt";
 "phoneFormatUnderMinute" = "unter 1 Min.";
 "phoneGoogleAddAccount" = "Weiteres Google-Konto hinzufügen";
-"phoneGoogleInvite" = "Lass deinen ersten Offizier auf %1$@ Gmail, Kalender und Drive lesen. Die Anmeldung bleibt auf %1$@.";
+"phoneGoogleInvite" = "Lass deinen ersten Offizier auf %1$@ Gmail, Kalender, Drive und Google Chat lesen. Die Anmeldung bleibt auf %1$@.";
 "phoneGoogleSetupStays" = "Infinitary bewahrt das Geheimnis des Clients in Geheimnisse auf %1$@ auf. Dein erster Offizier und deine Crew sehen es nie.";
 "phoneGoogleSetupStepFile" = "Wähl die Datei, die Google heruntergeladen hat, oder füge ihren Inhalt ein.";
 "phoneGoogleSignIn" = "Anmelden";
@@ -3632,9 +3640,10 @@
 "phoneGoogleSignInAgainNeeded" = "Google bittet dich, dich erneut anzumelden.";
 "phoneGoogleSignOut" = "Abmelden";
 "phoneGoogleSignOutAsk" = "Auf %1$@ von Google abmelden?";
-"phoneGoogleSignOutWarning" = "Dein erster Offizier und die Crew erreichen Gmail, Kalender und Drive dann nicht mehr.";
+"phoneGoogleSignOutWarning" = "Dein erster Offizier und die Crew erreichen Gmail, Kalender, Drive und Google Chat dann nicht mehr.";
 "phoneGoogleSignedIn" = "Auf %1$@ angemeldet.";
 "phoneGoogleSignedInAs" = "Auf %2$@ angemeldet als %1$@.";
+"phoneGoogleWithoutChatDetail" = "Deine Google-Anmeldung auf %1$@ lässt Google Chat aus. Deine anderen Google-Dienste funktionieren weiter. Um Google Chat hinzuzufügen, melde dich erneut an und drück auf Googles Seite Select all.";
 "phoneGoogleWithoutDriveDetail" = "Deine Google-Anmeldung auf %1$@ lässt Drive, Docs und Tabellen aus. Gmail und Kalender funktionieren weiter. Um sie hinzuzufügen, melde dich erneut an und drück auf Googles Seite Select all.";
 "phoneHideKeyboard" = "Tastatur ausblenden";
 "phoneHomeUpdateAvailable" = "Version %1$@ ist verfügbar.";

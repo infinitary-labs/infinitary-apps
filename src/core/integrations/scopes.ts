@@ -203,6 +203,28 @@ export function recipientsScope(input: unknown): IntegrationScope {
 }
 
 /**
+ * A Google Chat message, by the one space or the one person it goes to. A
+ * space counts with the name the captain was shown, since a call may name an
+ * id falsely and is refused only as it sends: a yes to that name must not
+ * cover the same id under its own.
+ */
+export function chatScope(input: unknown): IntegrationScope {
+  const { space, person = "" } = input as {
+    space?: { id: string; name: string };
+    person?: string;
+  };
+  if (space)
+    return {
+      key: JSON.stringify([space.id, space.name]),
+      // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+      words: `messages to the space ${space.name}`,
+    };
+  const email = person.toLowerCase();
+  // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+  return { key: email, words: `messages to ${email}` };
+}
+
+/**
  * A change to one Google Doc or Sheet, by its Drive id: one allowance
  * covers one document or one spreadsheet (INF-6447, as a calendar's covers
  * one calendar).

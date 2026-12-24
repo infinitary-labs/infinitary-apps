@@ -2780,7 +2780,7 @@
     <string name="integrationsGoogleAgentRefused">请把你的客户端标记为供智能体使用</string>
     <string name="integrationsGoogleAgentRefusedDetail">Google 的 Gmail、日历和云端硬盘服务器只接受标记为 AI 代理使用的客户端。在 Google Cloud 中打开你的客户端，勾选“Use this client for an AI-powered agent”并保存。你回来时，Infinitary 会再次检查。</string>
     <string name="integrationsGoogleBlocked">你的组织的策略不允许 Google 的任何 MCP 服务器，所以无法登录 Google。</string>
-    <string name="integrationsGoogleBlockedDetail">你的组织的策略不允许 Google 的任何 MCP 服务器，所以不会访问 Gmail、日历、云端硬盘、文档和表格。你的登录会保留。移除它，或请你的组织允许它们。</string>
+    <string name="integrationsGoogleBlockedDetail">你的组织的策略不允许 Google 的任何 MCP 服务器，所以不会访问 Gmail、日历、云端硬盘、文档、表格和 Google Chat。你的登录会保留。移除它，或请你的组织允许它们。</string>
     <string name="integrationsGoogleChecking">正在检查…</string>
     <string name="integrationsGoogleClientFileIncomplete">这个客户端文件缺少客户端 ID 或密钥。请从 Google 的页面重新下载。</string>
     <string name="integrationsGoogleClientFileNotJson">这不是 Google 客户端文件。请在 Google 的页面上用 Download JSON 下载客户端文件，然后拖到这里。</string>
@@ -2799,6 +2799,7 @@
     <string name="integrationsGoogleRemoveCancel">取消</string>
     <string name="integrationsGoogleRemoveOthers">移除 %1$s 也会删除你的大副和船员通过你的其他 Google 账号读取的 Google 内容。</string>
     <string name="integrationsGoogleServiceCalendar">日历</string>
+    <string name="integrationsGoogleServiceChat">Google Chat</string>
     <string name="integrationsGoogleServiceDocs">文档</string>
     <string name="integrationsGoogleServiceDrive">云端硬盘</string>
     <string name="integrationsGoogleServiceGmail">Gmail</string>
@@ -2822,8 +2823,13 @@
     <string name="integrationsGoogleSetupKeep">保存并登录</string>
     <string name="integrationsGoogleSetupKeeping">正在保存…</string>
     <string name="integrationsGoogleSetupLead">Google 要求每个人为 Infinitary 这样的应用创建自己的连接，称为客户端。在一个 Google 页面上大约两分钟即可完成，而且只有你的 Google 账号能使用它。</string>
+    <string name="integrationsGoogleSetupOpenChat">打开 Chat 应用页面</string>
     <string name="integrationsGoogleSetupOpenPage">打开 Google 的页面</string>
     <string name="integrationsGoogleSetupStays">Infinitary 把客户端的密钥保存在这台电脑的机密中。你的大副和船员永远看不到它。</string>
+    <string name="integrationsGoogleSetupStepChat">要发送 Google Chat 消息，请为你的 Google 项目设置一个 Chat 应用。你也可以以后再做。在 Google 的页面上：</string>
+    <string name="integrationsGoogleSetupStepChatAvatar">输入说明和这个头像 URL：%1$s</string>
+    <string name="integrationsGoogleSetupStepChatName">输入应用名称。</string>
+    <string name="integrationsGoogleSetupStepChatSave">关闭“Enable Interactive features”，然后按 Save。</string>
     <string name="integrationsGoogleSetupStepContinue">按 Continue，然后按 Download JSON。</string>
     <string name="integrationsGoogleSetupStepFile">把 Google 下载的文件拖到这里、选择它，或粘贴它的内容。</string>
     <string name="integrationsGoogleSetupStepLeave">其他都保持原样。</string>
@@ -2840,6 +2846,8 @@
     <string name="integrationsGoogleTurnOnAll">开启 Google 的服务</string>
     <string name="integrationsGoogleTurnOnCloud">在 Google Cloud 中开启</string>
     <string name="integrationsGoogleTurnOnSteps">按“在 Google Cloud 中开启”，然后在 Google 的页面上按 Next 和 Enable。你回来时，Infinitary 会再次检查。</string>
+    <string name="integrationsGoogleWithoutChat">未添加 Google Chat</string>
+    <string name="integrationsGoogleWithoutChatDetail">你的 Google 登录未包含 Google Chat。你的其他 Google 服务照常可用。要添加它，请重新登录，并在 Google 的页面上按 Select all。</string>
     <string name="integrationsGoogleWithoutDrive">未添加云端硬盘、文档和表格</string>
     <string name="integrationsGoogleWithoutDriveDetail">你的 Google 登录未包含云端硬盘、文档和表格。Gmail 和日历照常可用。要添加它们，请重新登录，并在 Google 的页面上按 Select all。</string>
     <string name="integrationsGroupNone">%1$s 的这一组中没有可以一次设置的操作。</string>
@@ -4035,7 +4043,7 @@
     <string name="phoneFormatNow">刚刚</string>
     <string name="phoneFormatUnderMinute">不到 1 分钟</string>
     <string name="phoneGoogleAddAccount">添加另一个 Google 账号</string>
-    <string name="phoneGoogleInvite">让 %1$s 上的大副读取 Gmail、日历和云端硬盘。登录信息保留在 %1$s 上。</string>
+    <string name="phoneGoogleInvite">让 %1$s 上的大副读取 Gmail、日历、云端硬盘和 Google Chat。登录信息保留在 %1$s 上。</string>
     <string name="phoneGoogleSetupStays">Infinitary 把客户端的密钥保存在 %1$s 的机密中。你的大副和船员永远看不到它。</string>
     <string name="phoneGoogleSetupStepFile">选择 Google 下载的文件，或粘贴它的内容。</string>
     <string name="phoneGoogleSignIn">登录</string>
@@ -4043,9 +4051,10 @@
     <string name="phoneGoogleSignInAgainNeeded">Google 要求你重新登录。</string>
     <string name="phoneGoogleSignOut">退出登录</string>
     <string name="phoneGoogleSignOutAsk">要在 %1$s 上退出 Google 吗？</string>
-    <string name="phoneGoogleSignOutWarning">你的大副和船员们将无法再访问 Gmail、日历和云端硬盘。</string>
+    <string name="phoneGoogleSignOutWarning">你的大副和船员们将无法再访问 Gmail、日历、云端硬盘和 Google Chat。</string>
     <string name="phoneGoogleSignedIn">已在 %1$s 上登录。</string>
     <string name="phoneGoogleSignedInAs">已在 %2$s 上以 %1$s 登录。</string>
+    <string name="phoneGoogleWithoutChatDetail">你在 %1$s 上的 Google 登录未包含 Google Chat。你的其他 Google 服务照常可用。要添加它，请重新登录，并在 Google 的页面上按 Select all。</string>
     <string name="phoneGoogleWithoutDriveDetail">你在 %1$s 上的 Google 登录未包含云端硬盘、文档和表格。Gmail 和日历照常可用。要添加它们，请重新登录，并在 Google 的页面上按 Select all。</string>
     <string name="phoneHideKeyboard">隐藏键盘</string>
     <string name="phoneHomeUpdateAvailable">版本 %1$s 可用。</string>

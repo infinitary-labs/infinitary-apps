@@ -504,8 +504,16 @@ While the first mate is out of reach the window reads the command's own records 
 
 When a Mac runs out of memory and swap, macOS may pause or end programs that allow it, and nothing resumes a paused one but the person.
 An Electron app allows a pause from its start, before any of Infinitary's code runs, so a first mate short of memory and disk could stop answering every window, phone and crewmate at once.
-Once Electron is ready, `<app> run` and `<app> work run` withdraw that permission on a Mac (`keepServerUnpaused`, `src/main/host/macPauseMark.ts`): one call, `proc_setpcontrol(PROC_SETPC_NONE)`, for their own process.
-They read the mark back from the kernel and say it in one `[pause]` line, in the run's output and in a work run's `work.log`; a call that fails or changes nothing is said there too, and the server runs on as before.
+Once Electron is ready,
+`<app> run` and `<app> work run` withdraw that permission on a Mac (`keepServerUnpaused`,
+`src/main/host/macPauseMark.ts`):
+one call,
+`proc_setpcontrol(PROC_SETPC_NONE)`,
+for their own process.
+They read the mark back from the kernel and say it in one `[pause]` line,
+in the run's output and in a work run's `work.log`;
+a call that fails or changes nothing is said there too,
+and the server runs on as before.
 
 - **The window keeps the permission**, as other Mac apps do, also while it runs the first mate itself.
 - **macOS then picks another program that allows a pause**, such as a browser, since the memory still has to come from somewhere.
@@ -604,7 +612,11 @@ Its last test starts a crewmate whose step stays open, quits the window and open
 `tests/e2e/panels-every-window.spec.ts` holds the panels in that window and in one on another computer: a panel drawn from the first mate's built files, an action answered there, and a panel built again while the window is open.
 `tests/mac-app-launcher.test.ts` builds a stand-in app from Electron's own, named as a packaged app is, and puts both executables in it with the packaging step itself: each holds both Mac chips, Node.js runs where the fuse allows it, the background file arrives signed under the app's bundle id so the main executable signs beside it, a click while a frozen run is up starts a window from the main executable listed at the app, and each start with no window runs from the background file, listed there, while a window's runs from the main executable, whichever file started it.
 `src/main/appExecutable.test.ts` holds the background file read as the main executable beside it, and every other program left as it is.
-On a Mac, `run-command.spec.ts` and `run-work.spec.ts` read the started server's pause mark from the kernel, outside the server, and its log line; `src/main/host/macPauseMark.test.ts` holds what the line says when the mark stays or the call cannot be made.
+On a Mac,
+`run-command.spec.ts` and `run-work.spec.ts` read the started server's pause mark from the kernel,
+outside the server,
+and its log line;
+`src/main/host/macPauseMark.test.ts` holds what the line says when the mark stays or the call cannot be made.
 `src/main/runCommand.test.ts` holds the words after `run`, the window's reading of `run.json` and the lock, Windows' lock file among them, Stop's signal, and the program's identity.
 `src/main/besideRun.test.ts` holds how a command ended, which start entry starts it again, the notice for each ending and wait, and the note Start it here leaves.
 `src/main/shell.beside.test.ts` holds the window beside a command against a stand-in door and presence: it asks over the door with no core, follows the first mate's look and keys from its own copy, applies its Dock choice, answers Start at login and a file picker from its own program, posts its cards' notifications, reads everything once a late door opens, shows the notice and never starts a first mate by itself; and, beside a command it started, waits for it with no notice, answers Start at login from the command's starter, stops it on Stop, starts it again on Start it here, and joins another computer by stopping it, by its address too, asking the command's first mate for the link, and on Leave from there starts the app again rather than a first mate of its own.

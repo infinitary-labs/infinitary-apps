@@ -92,7 +92,10 @@ describe("the freeze recorder's memory reading", () => {
   // "When pressure first reads critical, memory.jsonl also keeps the ten
   // largest programs by name, size and task".
   describe("as memory pressure turns critical", () => {
-    afterEach(() => vi.restoreAllMocks());
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    });
 
     const programs = [
       { name: "com.apple.Virtua", footprintBytes: 17_179_869_184, task: "INF-17277" },
@@ -153,6 +156,26 @@ describe("the freeze recorder's memory reading", () => {
       ).toEqual([
         ["critical", undefined],
         ["critical", undefined],
+      ]);
+    });
+
+    // INF-17473, for this read too: "keep memory readings coming when one
+    // footprint read never answers".
+    it("keeps the line and the next reading when the programs never answer", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const recordPath = join(scratchDir("infinitary-memory-unanswering-"), "memory.jsonl");
+      const recorder = new MemoryRecorder({
+        recordPath,
+        system: () => at("critical"),
+        largestPrograms: () => new Promise(() => {}),
+      });
+      recorder.heardSystem(at("critical"));
+      const next = recorder.read();
+      await vi.advanceTimersByTimeAsync(FOOTPRINT_WAIT_MS);
+      await next;
+      expect(readMemoryRecord(recordPath).map((line) => line.largestPrograms)).toEqual([
+        undefined,
+        undefined,
       ]);
     });
   });

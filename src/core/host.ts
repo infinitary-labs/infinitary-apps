@@ -492,6 +492,14 @@ export type HostBrowserPage = {
   focus: (target: number, options?: { selectAll?: boolean }) => Promise<void>;
   /** Text typed into whatever has focus, as a person's typing would arrive. */
   insertText: (text: string) => Promise<void>;
+  /**
+   * Type at a field's own cursor, each character a key down and a key up,
+   * so a page that answers keys hears them. What the field holds stays, text
+   * the page selected too. It stops before the next key once the field has
+   * lost the focus or `withinMs` has passed, and answers how many characters
+   * went in. A password field gets none.
+   */
+  typeKeys: (target: number, text: string, withinMs: number) => Promise<HostTyped>;
   press: (key: BrowserKey) => Promise<void>;
   scroll: (direction: "up" | "down" | "top" | "bottom") => Promise<void>;
   /**
@@ -578,6 +586,9 @@ export type HostBrowserPage = {
    */
   engine?: HostBrowserEngine;
 };
+
+/** How many characters `HostBrowserPage.typeKeys` typed, and what stopped it short of all of them. */
+export type HostTyped = { typed: number; stopped?: "focus" | "password" | "time" };
 
 /**
  * Why an installed engine could not be used for a task browser:

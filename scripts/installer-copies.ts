@@ -1,6 +1,6 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { type MacSignConfiguration, sign as signRelease } from "./sign-release-mac.mjs";
@@ -152,36 +152,112 @@ export function copySignOptions(
   };
 }
 
+export type InstallerCopy = { version: string; app: string; installedFrom: "image" | "zip" };
+
+/**
+ * Signs every copy and finishes each as soon as it is signed. The copies
+ * installed from a disk image go first: each is sent to Apple twice, its image
+ * only after the app's own answer, so theirs is the longest way to the end and
+ * their uploads use the time the others take to sign. Rejects once every
+ * started copy has ended, naming those that failed.
+ */
+export async function signAndFinish(
+  copies: InstallerCopy[],
+  signCopy: (copy: InstallerCopy) => Promise<void>,
+  finishCopy: (copy: InstallerCopy) => Promise<void>,
+): Promise<void> {
+  const failed: string[] = [];
+  const attempt = async (copy: InstallerCopy, step: Promise<void>) => {
+    try {
+      await step;
+      return true;
+    } catch (error) {
+      console.error(`[${copy.version}]`, error);
+      failed.push(copy.version);
+      return false;
+    }
+  };
+  const finishing: Promise<boolean>[] = [];
+  for (const installedFrom of ["image", "zip"]) {
+    if (failed.length > 0) break;
+    await Promise.all(
+      copies
+        .filter((copy) => copy.installedFrom === installedFrom)
+        .map(async (copy) => {
+          if (await attempt(copy, signCopy(copy)))
+            finishing.push(attempt(copy, finishCopy(copy)));
+        }),
+    );
+  }
+  await Promise.all(finishing);
+  if (failed.length > 0) throw new Error(`Signed test copies failed: ${failed.join(", ")}`);
+}
+
+/** Runs the build script's finishing for one signed copy; each of its lines carries the version, since the copies' lines interleave. */
+function finish({ version, app, installedFrom }: InstallerCopy): Promise<void> {
+  const script = join(import.meta.dirname, "build-installer-fixtures.sh");
+  const child = spawn(
+    "/bin/bash",
+    [
+      "-o",
+      "pipefail",
+      "-c",
+      '"$0" --finish "$1" "$2" "$3" 2>&1 | sed -u "s/^/[$1] /"',
+      script,
+      version,
+      resolve(app, "../.."),
+      installedFrom,
+    ],
+    { cwd: join(import.meta.dirname, ".."), stdio: "inherit" },
+  );
+  return new Promise((done, fail) => {
+    child.once("error", fail);
+    child.once("close", (code, signal) =>
+      code === 0 ? done() : fail(new Error(`Finishing ended with ${code ?? signal}`)),
+    );
+  });
+}
+
 /**
  * electron-builder's `mac.sign` hook for the installer check
  * (scripts/build-installer-fixtures.sh): it packages the first version once, and
  * each other version is that app with its version changed. Every copy is then
- * signed whole by the release's own hook. The copies are signed at once, since
- * signing mostly waits for Apple's time server, one file after another.
+ * signed whole by the release's own hook.
  */
 export async function sign(configuration: MacSignConfiguration): Promise<void> {
   const packaged = resolve(configuration.app);
   const root = resolve(packaged, "../../..");
-  const versions = Object.values(
-    JSON.parse(readFileSync(FIXTURE_VERSIONS, "utf8")) as Record<string, string>,
+  const fixtures = JSON.parse(readFileSync(FIXTURE_VERSIONS, "utf8")) as Record<string, string>;
+  const copies = Object.values(fixtures).map(
+    (version): InstallerCopy => ({
+      version,
+      app: copyPath(root, version),
+      installedFrom:
+        version === fixtures.alphaBefore || version === fixtures.promotedStable ? "image" : "zip",
+    }),
   );
-  const copies = versions.map((version) => copyPath(root, version));
-  if (copies[0] !== packaged) throw new Error(`${packaged} is not the first version's app`);
-  for (const [index, version] of versions.entries()) {
-    const copy = copies[index];
-    if (!copy || index === 0) continue;
-    mkdirSync(dirname(copy), { recursive: true });
+  if (copies[0]?.app !== packaged) throw new Error(`${packaged} is not the first version's app`);
+  // Every copy is made before the first signing, which changes the packaged app.
+  for (const { version, app } of copies.slice(1)) {
+    mkdirSync(dirname(app), { recursive: true });
     // A copy-on-write copy where the disk makes them, with every link, mode and
     // extended attribute kept; the installation receipt is an extended attribute.
-    execFileSync("/bin/cp", ["-cRp", packaged, copy]);
-    stampVersion(copy, version);
-    console.log(`Made the ${version} copy from the ${versions[0]} build`);
+    execFileSync("/bin/cp", ["-cRp", packaged, app]);
+    stampVersion(app, version);
+    console.log(`Made the ${version} copy from the ${copies[0].version} build`);
   }
-  await Promise.all(
-    copies.map(async (copy, index) => {
-      await signRelease(copySignOptions(configuration, copy));
-      console.log(`Signed the ${versions[index]} copy`);
-    }),
+  await signAndFinish(
+    copies,
+    async ({ version, app }) => {
+      await signRelease(copySignOptions(configuration, app));
+      console.log(`Signed the ${version} copy`);
+    },
+    async (copy) => {
+      await finish(copy);
+      // electron-builder still holds the app it packaged; the build script removes that one.
+      if (copy.app !== packaged)
+        rmSync(resolve(copy.app, "../.."), { recursive: true, force: true });
+    },
   );
 }
 

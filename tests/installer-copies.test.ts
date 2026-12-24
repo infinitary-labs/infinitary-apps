@@ -2,8 +2,13 @@ import { createHash } from "node:crypto";
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { expect, it } from "vitest";
-import { copySignOptions, stampArchive, stampVersion } from "../scripts/installer-copies";
+import { expect, it, vi } from "vitest";
+import {
+  copySignOptions,
+  signAndFinish,
+  stampArchive,
+  stampVersion,
+} from "../scripts/installer-copies";
 import { releaseSignOptions } from "../scripts/sign-release-mac.mjs";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -138,4 +143,57 @@ it("signs a copy's files with the options electron-builder chose for the package
   const ignore = options.ignore as (file: string) => boolean;
   expect(ignore(`${copy}/Contents/PlugIns/one.kext`)).toBe(true);
   expect(ignore(`${copy}/Contents/MacOS/Infinitary`)).toBe(false);
+});
+
+// The captain's Dec 24 choice, "Start uploads sooner": the disk image copies go
+// to Apple while the others are still being signed.
+const installerCopies = [
+  { version: "0.5.0-alpha.9", app: "/build/a", installedFrom: "image" as const },
+  { version: "0.5.0-alpha.10", app: "/build/b", installedFrom: "zip" as const },
+  { version: "0.5.0", app: "/build/c", installedFrom: "image" as const },
+];
+
+it("starts finishing the disk image copies before it signs the rest, and waits for them", async () => {
+  const events: string[] = [];
+  const answers = new Map<string, () => void>();
+  let ended = false;
+  const run = signAndFinish(
+    installerCopies,
+    async ({ version }) => void events.push(`sign ${version}`),
+    ({ version }) => {
+      events.push(`finish ${version}`);
+      return new Promise((resolve) => answers.set(version, resolve));
+    },
+  ).then(() => {
+    ended = true;
+  });
+  await vi.waitFor(() => expect(answers.size).toBe(3));
+  expect(events.slice(0, 2)).toEqual(["sign 0.5.0-alpha.9", "sign 0.5.0"]);
+  expect(events.slice(2, 4).sort()).toEqual(["finish 0.5.0", "finish 0.5.0-alpha.9"]);
+  expect(events.slice(4)).toEqual(["sign 0.5.0-alpha.10", "finish 0.5.0-alpha.10"]);
+  answers.get("0.5.0-alpha.9")?.();
+  answers.get("0.5.0-alpha.10")?.();
+  await new Promise(setImmediate);
+  expect(ended).toBe(false);
+  answers.get("0.5.0")?.();
+  await run;
+});
+
+it("fails naming the version whose finishing failed, after the others have ended", async () => {
+  const finished: string[] = [];
+  const lastStarted = Promise.withResolvers<void>();
+  await expect(
+    signAndFinish(
+      installerCopies,
+      async () => {},
+      async ({ version }) => {
+        if (version === "0.5.0-alpha.10") lastStarted.resolve();
+        await lastStarted.promise;
+        if (version === "0.5.0") throw new Error("Apple refused it");
+        await new Promise(setImmediate);
+        finished.push(version);
+      },
+    ),
+  ).rejects.toThrow(/: 0\.5\.0$/);
+  expect(finished.sort()).toEqual(["0.5.0-alpha.10", "0.5.0-alpha.9"]);
 });

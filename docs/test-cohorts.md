@@ -86,6 +86,8 @@ To make a file a probe, add it to a group of `PROBES` (or a new group with the p
 
 Never relabel a test as `unit` just to run it sooner.
 Migration and backfill tests use `openInMemoryDatabase()` to run real migrations, never the cloned template.
+Every other test opens its database with `freshDatabase()` (`tests/helpers/database.ts`): the first file of a run that loads that helper migrates one image, outside any case's time limit, and every later file reads it, so no case spends its limit running the migrations again.
+The run's file for the image is named and removed by `tests/helpers/vitestGlobalSetup.ts`; watch mode shares none, since an edited migration would leave it stale.
 The database guard (`tests/helpers/database.test.ts`, isolated in `vitest.config.ts`) stays isolated: a warmed template breaks its fixed-clock comparison.
 
 A failed or interrupted run is never a timing sample (`compareWorkloads`).

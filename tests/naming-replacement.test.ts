@@ -7,7 +7,6 @@ import { appPathsFor } from "../src/core/paths";
 import { commitWorkspace } from "../src/core/personal/liveWorkspace";
 import { seedPersonalWorkspace } from "../src/core/personal/workspace";
 import { Runbooks } from "../src/core/runbooks/runbooks";
-import { openInMemoryDatabase } from "../src/core/storage/db";
 import { SettingsStore } from "../src/core/storage/settingsStore";
 import { git } from "../src/core/workspace/git";
 import { RepoRegistry } from "../src/core/workspace/repoRegistry";
@@ -46,7 +45,7 @@ const TEAM_GUIDE =
 function teamRunbooks(): Runbooks {
   const books = new Runbooks(
     BUNDLE,
-    new SettingsStore(openInMemoryDatabase()),
+    new SettingsStore(freshDatabase()),
     () => [],
     join(scratchDir("inf-team-naming-"), "runbooks"),
   );

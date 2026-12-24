@@ -1,6 +1,12 @@
-import type { BatchChange } from "@shared/batches";
+import { type BatchChange, repairTrialOf } from "@shared/batches";
 import { describe, expect, it } from "vitest";
-import { passed, REPO, type StandInPull, setup } from "../../../tests/helpers/batchesHarness";
+import {
+  failed,
+  passed,
+  REPO,
+  type StandInPull,
+  setup,
+} from "../../../tests/helpers/batchesHarness";
 import { endedBuiltOnVersions } from "./branchVersions";
 import { builtOnVersions } from "./line";
 
@@ -40,6 +46,15 @@ const AXIS: BatchChange = {
   title: "fix(chart): label the axis",
   body: "- The axis names its unit.",
   at: 3_000,
+};
+/** The held batch's declared fix, which its early run carries before it is approved. */
+const FIX: BatchChange = {
+  taskId: "t-fix",
+  branch: "inf/export-dates",
+  head: "3c2b1a0918f7e6d5c4b3a2918070f6e5d4c3b2a1",
+  title: "fix(export): read dates through the parser's new form",
+  body: "- The export reads dates as the parser now writes them.",
+  at: 4_000,
 };
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -127,4 +142,29 @@ describe("the versions of a batch that has ended", () => {
       expect(last).not.toContain(second);
     },
   );
+
+  it("name a held batch's early run as what a change was built on, never as where its repair may sit, once the batch is closed and the next one formed", async () => {
+    const home = setup();
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    home.host.report([passed("build"), failed("unit-tests")]);
+    await home.pass();
+    const held = home.open();
+    home.builtOn.set(FIX.head, held.head);
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    const { taskId, branch, head, title, body } = FIX;
+    await home.batches.revise(REPO, { taskId, branch, head, title, body });
+    await home.pass();
+    const run = repairTrialOf(home.record())?.head;
+    expect(run).toBeDefined();
+
+    (home.host.pulls.get(31) as StandInPull).state = "closed";
+    await home.pass();
+    await home.pass();
+
+    expect(home.open().branch).not.toBe(held.branch);
+    expect(endedBuiltOnVersions(home.record(), LEGEND)).toContain(run);
+    expect(builtOnVersions(home.record(), LEGEND)).not.toContain(run);
+  });
 });

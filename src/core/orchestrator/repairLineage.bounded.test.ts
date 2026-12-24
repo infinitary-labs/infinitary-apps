@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { keptBatchVersions, withBatchVersions } from "../batches/branchVersions";
-import { builtOnBatch, enqueue, merged, reopened } from "../batches/line";
+import { builtOnBatch, combined, enqueue, merged, release, reopened } from "../batches/line";
 import { openInMemoryDatabase } from "../storage/db";
 import type { MergeAuthorization } from "../storage/taskRecordTypes";
 import { seedTask } from "../tasks/seedTask";
@@ -457,21 +457,23 @@ function endedBatch(facts: Project, base: (typeof ENDED)[number]): BatchRecord {
     number: 31,
     members: [other],
   };
-  /** The next batch, on a branch of its own and with `own` still in line, saved over the record the end left. */
+  /**
+   * The next batch, on a branch of its own and with `own` still in line, through the app's own
+   * steps for a combine, saved over the record the end left.
+   */
   const next = (record: BatchRecord): BatchRecord =>
     withBatchVersions(
       record,
-      {
-        ...record,
-        line: record.line.filter((entry) => entry.taskId === "own"),
-        open: {
+      combined(
+        release(record),
+        {
           head: newBases.batch,
           base: facts.newMain,
-          branch: "infinitary/next",
-          since: 11,
           members: [other, member("other2", newBases.batch)],
+          leftOut: [],
         },
-      },
+        { branch: "infinitary/next", at: at + 1 },
+      ),
       at + 1,
     );
   const closed = (record: BatchRecord, stopped?: true) =>

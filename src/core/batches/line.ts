@@ -1166,7 +1166,9 @@ export function merged(
  * stopped by them, and new batches pause until they start or resume them.
  */
 export function reopened(record: BatchRecord, at?: number, stopped?: true): BatchRecord {
-  const { open, finished, ...rest } = record;
+  // Left on the record, a held batch's early run would be read as a version of the next batch's
+  // branch (`keptBatchVersions`), so a repair could sit on it.
+  const { open, finished, ...rest } = withoutTrial(record);
   if (!open) return record;
   const back: BatchRecord = {
     ...rest,

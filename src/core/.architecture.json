@@ -3197,7 +3197,7 @@
     },
     {
       "from": "browsers",
-      "to": "devices",
+      "to": "secrets",
       "why": "writes the certificate and the list privately"
     },
     {

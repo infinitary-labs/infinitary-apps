@@ -925,7 +925,7 @@ it("keeps personal resources off until explicitly enabled and persists the choic
 /**
  * INF-16688's plan keeps how calls sound in a row of its own, `live-voice-style`,
  * apart from `live-voice`, whose strict schema in older builds would read an
- * extra key as no pick (docs/saved-data-compatibility.md, "How calls sound").
+ * extra key as no pick (docs/saved-data/how-calls-sound.md).
  */
 describe("how calls sound, saved", () => {
   const write = (db: ReturnType<typeof openInMemoryDatabase>, key: string, value: unknown) =>

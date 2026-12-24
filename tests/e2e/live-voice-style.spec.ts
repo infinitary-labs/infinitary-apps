@@ -16,8 +16,9 @@ import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
  * sets a voice and a pace, the choice is saved apart from the pick, a call
  * opens with them in xAI's own fields, a change reaches a call under way at
  * its next pause, and a setup the provider refuses opens the call at
- * Standard with Settings naming the refused setting (docs/live-voice.md,
- * "How it sounds"). The voice is the stand-in for xAI's realtime address.
+ * Standard with Settings naming the refused setting
+ * (docs/live-voice/how-it-sounds.md). The voice is the stand-in for xAI's
+ * realtime address.
  */
 
 let launched: LaunchedApp | undefined;

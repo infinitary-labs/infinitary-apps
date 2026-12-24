@@ -346,7 +346,7 @@ export const MOVING_CALL_SETUP: VoiceSetup = {
 /**
  * The pace a person chose for a voice whose provider takes no speed field,
  * asked for in its instructions, as Google's and OpenAI's guides say to
- * (docs/live-voice.md, "How it sounds"). At Standard the instructions say
+ * (docs/live-voice/how-it-sounds.md). At Standard the instructions say
  * nothing of pace: the captain's ruling on the plan was "by default don't ask
  * anything. ask only if the user set a non-default preference".
  */

@@ -120,7 +120,7 @@ type Style = { pace: LiveVoicePace; wait: LiveVoiceWait; speaker: string | undef
 
 /**
  * The fields a voice opens with in a style, worked out from today's by the
- * provider's own field for each setting (docs/live-voice.md, "How it sounds").
+ * provider's own field for each setting (docs/live-voice/how-it-sounds.md).
  */
 function expected(pick: LiveVoicePick, style: Style): Record<string, unknown> {
   const today = structuredClone(TODAY[liveVoiceKey(pick)]) as Tree;

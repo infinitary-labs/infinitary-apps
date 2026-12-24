@@ -1,6 +1,6 @@
 A setting that several providers each take in their own way is one control the person sets once, never one control per provider.
 Each provider's adapter maps the setting to that provider's own field where one exists, and the view says plainly where one does not.
-Settings → Intelligence → Models → Live voice's **How it sounds** is the first built this way (`src/renderer/src/settings/LiveVoiceStyle.tsx`, `docs/live-voice.md`, "How it sounds").
+Settings → Intelligence → Models → Live voice's **How it sounds** is the first built this way (`src/renderer/src/settings/LiveVoiceStyle.tsx`, `docs/live-voice/how-it-sounds.md`).
 
 **What the controls are.**
 A few named steps, never a slider of a provider's raw number: Slower, Standard and Faster, not 0.85.

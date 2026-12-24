@@ -612,7 +612,7 @@ export class SettingsStore {
   }
 
   /**
-   * How a call sounds (docs/live-voice.md, "How it sounds"), a row apart from
+   * How a call sounds (docs/live-voice/how-it-sounds.md), a row apart from
    * `live-voice`, which an older build reads strictly. Absent, or a row this
    * build cannot read, is Standard on every setting, the session each voice
    * opened before the row existed.

@@ -425,7 +425,7 @@ export const VOICE_INPUT_RATE = 16_000;
 
 /**
  * What a session sets beyond the fields it always sent, from how the call
- * sounds (docs/live-voice.md, "How it sounds"): a speaker other than its
+ * sounds (docs/live-voice/how-it-sounds.md): a speaker other than its
  * standard one, a speed, and a longer wait before it answers. Each adapter
  * sets only the ones its provider takes; with none, every field is the
  * session's standard one.

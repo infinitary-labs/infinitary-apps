@@ -15,7 +15,7 @@ import { freshHome } from "./freshHome";
  * it talks and which voice it uses": How it sounds sits under the picked
  * voice with that model's own voices, a pace and a wait, and says where the
  * model takes a setting only in words, not at all, or refused it
- * (docs/live-voice.md, "How it sounds"). The home's view carries the model's
+ * (docs/live-voice/how-it-sounds.md). The home's view carries the model's
  * own speaker list, as `LiveVoiceModels.view` sends it.
  */
 

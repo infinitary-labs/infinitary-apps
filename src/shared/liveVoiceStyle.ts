@@ -14,7 +14,7 @@ import {
 } from "./liveVoice";
 
 /**
- * How a call sounds (docs/live-voice.md, "How it sounds"): the voice a live
+ * How a call sounds (docs/live-voice/how-it-sounds.md): the voice a live
  * voice model speaks in, how fast it talks and how long it waits before it
  * answers. In code a model's own voices are its speakers, since "voice"
  * already names a live voice model here. Standard on every setting sends

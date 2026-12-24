@@ -25,7 +25,7 @@ import { type StandInMessage, VoiceStandIn } from "./voiceStandIn";
  * Every listed voice, each against a stand-in for its provider's address,
  * and what each session of a call opened with: the setup message's fields
  * apart from its instructions and tools, and its instructions. Shared by the
- * tests of how a call sounds (docs/live-voice.md, "How it sounds").
+ * tests of how a call sounds (docs/live-voice/how-it-sounds.md).
  */
 
 // i18n-exempt: a product's own name, as Gemini's model list gives it

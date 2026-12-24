@@ -1183,15 +1183,7 @@ internal fun CardPage(
     // their place while the edges move.
     LaunchedEffect(scroll, tucked, chrome, showsBack) {
         if (!tucked || chrome == null || showsBack) return@LaunchedEffect
-        var seen = chrome.topMoved
-        snapshotFlow { chrome.topMoved }.collect { moved ->
-            val by = moved - seen
-            seen = moved
-            if (by != 0f) {
-                chrome.change { rebase() }
-                scroll.dispatchRawDelta(by * density)
-            }
-        }
+        chrome.holdWords(scroll, density)
     }
     val endZone = tucked && chrome?.overRow == true
     val rise = if (endZone) chrome!!.edgeRise * chrome.span * density else 0f

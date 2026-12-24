@@ -474,11 +474,17 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
   "inf:devices:local-tailscale:logout":
     "Only built-in Tailscale's row for this computer asks it, which a browser never draws.",
   "inf:devices:confirm-move": "The window's page never asks it; the desktop program does.",
+  "inf:devices:secret-recovery":
+    "The first mate asks it only of an approving computer's program, and a browser is on no devices list.",
   "inf:devices:reach": "The window's page never asks it; the desktop program does.",
   "inf:cards:view-piece":
     "Only the file viewer asks it, and inf:cards:view-file answers not-viewable here, so it never opens.",
   "inf:secrets:export":
     "The first mate refuses Secrets to a browser as to a phone, so its history and export never show.",
+  "inf:admin-step:read":
+    "An administrator step shows only where this computer says adminSteps, which a browser never says.",
+  "inf:admin-step:run":
+    "An administrator step shows only where this computer says adminSteps, which a browser never says.",
   "inf:app:open-runbook-folder":
     "Runbooks on a view open their folder in the window instead of asking.",
   "inf:app:open-kept-files": "Kept files on a view draws no Open button.",

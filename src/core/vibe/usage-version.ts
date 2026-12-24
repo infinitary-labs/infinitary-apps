@@ -53,7 +53,7 @@ export function usageVersionInfo(agentVersion: string | undefined): UsageVersion
   };
 }
 
-/** One `/vibe` status line naming the agent's usage format and verification state. */
+/** One status line naming the agent's usage format and verification state. */
 export function formatUsageVersionLine(agentVersion: string | undefined): string {
   const info = usageVersionInfo(agentVersion);
   if (info.verified) {

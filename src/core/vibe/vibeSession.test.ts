@@ -8,7 +8,7 @@ import { gatePiCalls } from "../pi/piGate";
 import { VIBE_COMPACTION_OVERFLOW_MESSAGE } from "./compaction";
 import type { DisclosureRecord } from "./disclosures";
 import { BRIDGE_TOKEN_HEADER, startPiMcpBridge } from "./mcp-bridge";
-import { applyBridgeOnlyEnv, bridgeOnlyEnabled, createVibeRuntime } from "./provider";
+import { applyBridgeOnlyEnv, createVibeRuntime } from "./provider";
 import { modelFromDiscovery } from "./provider-models";
 import { parsePersistedVibeSession, VibeSessionPool } from "./provider-session";
 import { buildStagedVibeEnv, stageVibeHome } from "./vibe-home";
@@ -84,7 +84,7 @@ describe("Mistral Vibe session lifecycle", () => {
         pool,
         env,
         getCwd: () => dir,
-        getSettings: () => ({ bridge: true, bridgeOnly: true }),
+        getSettings: () => ({}),
       });
       const model = modelFromDiscovery({
         id: "fake-one",
@@ -156,7 +156,7 @@ describe("Mistral Vibe session lifecycle", () => {
         env,
         args: [FAKE, "--behavior", "slow", "--report", report],
         getCwd: () => dir,
-        getSettings: () => ({ bridge: false }),
+        getSettings: () => ({}),
       });
       const model = modelFromDiscovery({
         id: "fake-one",
@@ -206,7 +206,6 @@ describe("Mistral Vibe session lifecycle", () => {
         cwd: dir,
         sessionId: "idle-1",
         model: "fake-one",
-        permission: "deny" as const,
         command: process.execPath,
         args: [FAKE, "--spawn-log", spawnLog, "--report", report, "--behavior", "provider-multi"],
         env,
@@ -240,7 +239,6 @@ describe("Mistral Vibe session lifecycle", () => {
         cwd: dir,
         sessionId: "s1",
         model: "fake-one",
-        permission: "deny" as const,
         command: process.execPath,
         args: [FAKE, "--behavior", "provider-multi", "--report", report],
         env,
@@ -296,7 +294,6 @@ describe("Mistral Vibe session lifecycle", () => {
         cwd: dir,
         sessionId: "s1",
         model: "fake-one",
-        permission: "deny" as const,
         command: process.execPath,
         args: [FAKE, "--behavior", "load-fails", "--report", report],
         env,
@@ -381,7 +378,6 @@ describe("Mistral Vibe session lifecycle", () => {
         cwd: dir,
         sessionId: "compact-1",
         model: "fake-one",
-        permission: "approve" as const,
         command: process.execPath,
         args: [
           FAKE,
@@ -448,7 +444,6 @@ describe("Mistral Vibe session lifecycle", () => {
           cwd: dir,
           sessionId: "compact-err",
           model: "fake-one",
-          permission: "deny",
           command: process.execPath,
           args: [FAKE, "--behavior", "compaction-failed"],
           env: { ...hostEnv(), VIBE_HOME: home },
@@ -490,6 +485,10 @@ describe("Mistral Vibe session lifecycle", () => {
         ...hostEnv(),
         VIBE_HOME: home,
         VIBE_ACP_BIN: process.execPath,
+        // Legacy switches must not reopen Vibe's native tools or approvals.
+        PI_VIBE_ACP_BRIDGE: "0",
+        PI_VIBE_ACP_BRIDGE_ONLY: "0",
+        PI_VIBE_ACP_PERMISSION: "approve",
       };
       const toolDefs = [
         {
@@ -504,7 +503,7 @@ describe("Mistral Vibe session lifecycle", () => {
         env,
         args: [FAKE, "--behavior", "mcp-tool-parked-permission", "--report", report],
         getCwd: () => dir,
-        getSettings: () => ({ permission: "ask", bridge: true }),
+        getSettings: () => ({}),
         getActiveTools: () => toolDefs,
       });
       const model = modelFromDiscovery({
@@ -584,7 +583,7 @@ describe("Mistral Vibe session lifecycle", () => {
         env,
         args: [FAKE, "--behavior", "mcp-tool", "--report", report],
         getCwd: () => dir,
-        getSettings: () => ({ bridge: true, bridgeOnly: true }),
+        getSettings: () => ({}),
         getActiveTools: () => toolDefs,
       });
       const model = modelFromDiscovery({
@@ -678,7 +677,7 @@ describe("Mistral Vibe session lifecycle", () => {
         env,
         args: [FAKE, "--behavior", "mcp-tool", "--report", report],
         getCwd: () => dir,
-        getSettings: () => ({ bridge: true, bridgeOnly: true }),
+        getSettings: () => ({}),
         getActiveTools: () => toolDefs,
         recordDisclosure: (entry) => records.push(entry),
       });
@@ -816,8 +815,6 @@ describe("Mistral Vibe session lifecycle", () => {
         baseEnv: env,
         stagedHome: home,
         mode: "provider",
-        bridge: true,
-        bridgeOnly: bridgeOnlyEnabled({}, env),
       });
       expect(staged.VIBE_INCLUDE_PROJECT_CONTEXT).toBe("false");
       expect(staged.VIBE_ENABLE_SUBAGENTS).toBe("false");

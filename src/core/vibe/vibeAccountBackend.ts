@@ -28,9 +28,9 @@ import {
 } from "./account";
 import { AcpAbortError, AcpClient } from "./acp-client";
 import { readEnvVar } from "./env";
-import { type AcpInitializeResult, supportsSessionClose } from "./protocol";
+import { type AcpIdentity, type AcpInitializeResult, supportsSessionClose } from "./protocol";
 import { createVibeRuntime } from "./provider";
-import { isVibeAcpAvailable } from "./provider-models";
+import { clearVibeModelsCache, discoverVibeModels, isVibeAcpAvailable } from "./provider-models";
 import {
   type PersistedVibeSession,
   type PersistedVibeSessionRecord,
@@ -171,6 +171,8 @@ export class VibeAccountBackend implements AccountBackend {
   private readonly pools = new Map<string, VibeSessionPool>();
   private readonly ready = new Map<string, ModelRuntime>();
   private readonly adopted = new Set<string>();
+  private readonly accountDirs = new Map<string, string>();
+  private readonly discoveredAt = new Map<string, number>();
 
   constructor(options: VibeAccountBackendOptions = {}) {
     this.options = options;
@@ -246,10 +248,13 @@ export class VibeAccountBackend implements AccountBackend {
     if (attestation?.supported && isSignedOut(attestation)) {
       throw new Error(signedOutMessage(attestation));
     }
-    // A fresh sign-in replaces whatever credential and warm workers the
-    // account had before; the next health read builds a runtime on the new one.
+    // A fresh sign-in replaces whatever credential, cached discovery and warm
+    // workers the account had before; build its runtime and start discovery.
+    clearVibeModelsCache();
     this.forget(request.accountId);
+    this.accountDirs.set(request.accountId, request.dir);
     if (attestation) this.noteAttestation(request, attestation);
+    await this.runtimeFor(request).catch(() => undefined);
   }
 
   async logout(account: AccountRef): Promise<LogoutOutcome | undefined> {
@@ -286,6 +291,7 @@ export class VibeAccountBackend implements AccountBackend {
    * `_account/read` using one ACP connection and a session with no prompt.
    */
   async attest(account: AccountRef, signal?: AbortSignal): Promise<VibeAttestation> {
+    this.accountDirs.set(account.accountId, account.dir);
     const env = this.envFor(account.dir);
     await ensureVibeHome(account.dir);
     const timeout = AbortSignal.timeout(this.probeTimeoutMs);
@@ -325,7 +331,7 @@ export class VibeAccountBackend implements AccountBackend {
           checkedAt: Date.now(),
         };
       }
-      let identity: VibeAttestation["identity"];
+      let identity: AcpIdentity | undefined;
       let acct: VibeAttestation["account"];
       try {
         const session = await client.newSession(account.dir, { signal: combined });
@@ -344,7 +350,6 @@ export class VibeAccountBackend implements AccountBackend {
       return {
         supported: Boolean(authStatus || identity || acct),
         ...(authStatus ? { authStatus } : {}),
-        ...(identity ? { identity } : {}),
         ...(acct ? { account: acct } : {}),
         scope,
         scopeKey: scopeFingerprint(scope),
@@ -367,6 +372,7 @@ export class VibeAccountBackend implements AccountBackend {
   }
 
   async health(account: AccountRef): Promise<CredentialHealth> {
+    this.accountDirs.set(account.accountId, account.dir);
     const env = this.envFor(account.dir);
     if (!this.installed(env)) {
       return { state: "degraded", reason: CLIENT_MISSING, detail: VIBE_MISSING_TEXT };
@@ -389,27 +395,12 @@ export class VibeAccountBackend implements AccountBackend {
         };
       }
       this.options.onAttestation?.(account, attestation);
-      const scope = attestation.scope;
-      const label = scope?.email ?? scope?.name ?? scope?.accountId;
-      const accountPlan = attestation.account?.plan;
-      const plan = accountPlan ? (accountPlan.title ?? accountPlan.name) : undefined;
-      const organization =
-        scope?.organizationName ??
-        scope?.organizationId ??
-        scope?.workspaceName ??
-        scope?.workspaceId;
+      const plan = attestation.account?.plan;
+      const planLabel = plan ? (plan.title ?? plan.name) : undefined;
       return {
         state: "healthy",
         authType: "oauth",
-        ...(label || plan || organization
-          ? {
-              identity: {
-                ...(label ? { label } : {}),
-                ...(plan ? { plan } : {}),
-                ...(organization ? { organization } : {}),
-              },
-            }
-          : {}),
+        ...(planLabel ? { identity: { plan: planLabel } } : {}),
       };
     } catch (error) {
       if (error instanceof AcpAbortError) return { state: "unsigned", detail: VIBE_SIGN_IN_TEXT };
@@ -435,16 +426,21 @@ export class VibeAccountBackend implements AccountBackend {
   }
 
   async runtimeFor(account: AccountRef): Promise<ModelRuntime> {
+    this.accountDirs.set(account.accountId, account.dir);
     const existing = this.runtimes.get(account.accountId);
     if (existing) return existing;
     const work = this.buildRuntime(account);
     this.runtimes.set(account.accountId, work);
     try {
       const runtime = await work;
-      this.ready.set(account.accountId, runtime);
+      if (this.runtimes.get(account.accountId) === work) {
+        this.ready.set(account.accountId, runtime);
+      }
       return runtime;
     } catch (error) {
-      this.runtimes.delete(account.accountId);
+      if (this.runtimes.get(account.accountId) === work) {
+        this.runtimes.delete(account.accountId);
+      }
       throw error;
     }
   }
@@ -465,6 +461,11 @@ export class VibeAccountBackend implements AccountBackend {
       getCwd: () => account.dir,
       getCwdForSession: (piSessionId) => vibeSessionCwd(piSessionId),
       getSettings: () => ({}),
+      discoverModels: async (options) => {
+        const models = await discoverVibeModels(options);
+        if (models.length > 0) this.discoveredAt.set(account.accountId, Date.now());
+        return models;
+      },
       onBeforeTurn: async (piSessionId, cwd) => {
         const key = `${account.accountId}:${piSessionId}`;
         if (this.adopted.has(key)) return;
@@ -478,7 +479,13 @@ export class VibeAccountBackend implements AccountBackend {
       modelsPath: join(account.dir, "runtime-models.json"),
       connectionProvider: MISTRAL_VIBE_PROVIDER_ID,
       nativeProviders: [provider],
+      ...(this.options.onCatalogRefreshed
+        ? { onCatalogRefreshed: this.options.onCatalogRefreshed }
+        : {}),
     });
+    // Registration discovered the live catalog; a refresh settles the catalog
+    // snapshot and tells the host's model lists (same callback as Pi's).
+    void refreshCatalogInBackground(runtime, this.options.onCatalogRefreshed);
     return runtime;
   }
 
@@ -487,18 +494,32 @@ export class VibeAccountBackend implements AccountBackend {
   }
 
   async refreshCatalog(
-    account: { accountId: string; providerId: string },
+    account: { accountId: string; providerId: string; dir?: string },
     options: { force?: boolean } = {},
   ): Promise<boolean> {
     if (account.providerId !== MISTRAL_VIBE_PROVIDER_ID) return false;
-    const runtime =
-      this.ready.get(account.accountId) ??
-      (options.force
-        ? await this.runtimes.get(account.accountId)?.catch(() => undefined)
-        : undefined);
+    const dir = account.dir ?? this.accountDirs.get(account.accountId);
+    if (dir) this.accountDirs.set(account.accountId, dir);
+    let runtime = this.ready.get(account.accountId);
+    if (!runtime && options.force) {
+      const pending = this.runtimes.get(account.accountId);
+      runtime = pending
+        ? await pending.catch(() => undefined)
+        : dir
+          ? await this.runtimeFor({
+              accountId: account.accountId,
+              providerId: account.providerId,
+              dir,
+            }).catch(() => undefined)
+          : undefined;
+    }
     return runtime
       ? refreshCatalogInBackground(runtime, this.options.onCatalogRefreshed, options)
       : false;
+  }
+
+  catalogDate(account: Pick<AccountRef, "accountId">): Promise<number | undefined> {
+    return Promise.resolve(this.discoveredAt.get(account.accountId));
   }
 
   forget(accountId: string): void {
@@ -507,6 +528,8 @@ export class VibeAccountBackend implements AccountBackend {
     this.pools.delete(accountId);
     this.runtimes.delete(accountId);
     this.ready.delete(accountId);
+    this.accountDirs.delete(accountId);
+    this.discoveredAt.delete(accountId);
     for (const key of [...this.adopted]) {
       if (key.startsWith(`${accountId}:`)) this.adopted.delete(key);
     }
@@ -520,7 +543,7 @@ export class VibeAccountBackend implements AccountBackend {
   }
 }
 
-/** The lines `/vibe status`-like reads would show for a live attestation (dev/CLI evidence). */
+/** The plan and budget status lines for a live attestation. */
 export function vibeStatusLines(attestation: VibeAttestation | undefined): string[] {
   return formatAccountStatusLines(attestation);
 }

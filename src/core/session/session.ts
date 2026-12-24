@@ -702,6 +702,8 @@ export class StoppedBeforeStartError extends Error {
 export type SessionFactory = {
   readonly backend: SessionBackend;
   readonly controlProfile: ControlProfile;
+  /** The profile of a model this backend serves, where it differs by provider (Mistral Vibe on Pi). */
+  controlProfileFor?(modelProvider: string | undefined): ControlProfile;
   open(spec: SessionSpec): Promise<ModelSession>;
 };
 

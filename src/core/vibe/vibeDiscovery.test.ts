@@ -143,7 +143,7 @@ describe("Mistral Vibe model and thinking discovery", () => {
         env,
         args: [FAKE, "--thinking-levels", "off,high", "--report", report],
         getCwd: () => dir,
-        getSettings: () => ({ bridge: false, permission: "approve" }),
+        getSettings: () => ({}),
         recordDisclosure: (entry) => records.push(entry),
       });
       const model = modelFromDiscovery({

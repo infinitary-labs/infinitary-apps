@@ -73,7 +73,7 @@ export class DisclosureLedger {
     else this.seen.delete(sessionId);
   }
 
-  /** Keys already shown or recorded for a session, for `/vibe` and tests. */
+  /** Keys already shown or recorded for a session, for diagnostics and tests. */
   shown(sessionId?: string): string[] {
     return [...(this.seen.get(sessionId ?? "") ?? [])];
   }

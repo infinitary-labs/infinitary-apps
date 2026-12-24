@@ -1,5 +1,5 @@
 import { MISTRAL_VIBE_PROVIDER_ID } from "@shared/providers";
-import type { ControlProfile } from "../session/session";
+import type { ControlProfile, SessionBackend } from "../session/session";
 
 /**
  * Pi's in-process SDK delivers the whole contract natively. One constant so
@@ -27,9 +27,35 @@ export const MISTRAL_VIBE_CONTROL_PROFILE: ControlProfile = {
   steer: "followup-queue",
 };
 
+/** A backend's static control profile, or a lookup by model provider when it differs (Mistral Vibe on Pi). */
+export type ControlProfileSource =
+  | ControlProfile
+  | ((modelProvider: string | undefined) => ControlProfile);
+
+/** The control profiles a computer runs each backend with, from the home's factories. */
+export type ControlProfiles = {
+  pi: ControlProfileSource;
+  claude?: ControlProfileSource;
+  antigravity?: ControlProfileSource;
+};
+
 /** The control profile of a session routed to this provider id. */
 export function controlProfileForModelProvider(providerId: string | undefined): ControlProfile {
   return providerId === MISTRAL_VIBE_PROVIDER_ID
     ? MISTRAL_VIBE_CONTROL_PROFILE
     : PI_CONTROL_PROFILE;
+}
+
+/** The control profile for a conversation on `backend` serving `providerId` (Mistral Vibe on Pi is followup-queue). */
+export function controlProfileForPlaced(
+  profiles: ControlProfiles,
+  backend: SessionBackend,
+  providerId: string | undefined,
+): ControlProfile | undefined {
+  const source = profiles[backend];
+  if (!source) return undefined;
+  const configured = typeof source === "function" ? source(providerId) : source;
+  return backend === "pi" && providerId === MISTRAL_VIBE_PROVIDER_ID
+    ? MISTRAL_VIBE_CONTROL_PROFILE
+    : configured;
 }

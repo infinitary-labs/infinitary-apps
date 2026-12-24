@@ -341,6 +341,7 @@ export class BoundsWatcher {
     return {
       backend: inner.backend,
       controlProfile: inner.controlProfile,
+      ...(inner.controlProfileFor ? { controlProfileFor: inner.controlProfileFor } : {}),
       open: async (spec) => {
         const session = await inner.open(spec);
         const bounds = spec.bounds?.watched;

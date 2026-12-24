@@ -41,22 +41,16 @@ const MONTHS = [
 
 export interface VibeAccountScope {
   accountId?: string;
-  email?: string;
-  name?: string;
   workspaceId?: string;
-  workspaceName?: string;
   organizationId?: string;
-  organizationName?: string;
   customDomain?: string;
   apiKeyPreview?: string;
-  apiKeyScope?: string;
 }
 
 export interface VibeAttestation {
   /** True when the agent answered at least one of `_auth/status`, `_identity/read`, or `_account/read`. */
   supported: boolean;
   authStatus?: AcpAuthStatus;
-  identity?: AcpIdentity;
   account?: AcpAccount;
   scope?: VibeAccountScope;
   /** Stable key identifying the signed-in account/workspace/endpoint, when available. */
@@ -69,19 +63,12 @@ export function buildAccountScope(
   identity?: AcpIdentity,
   account?: AcpAccount,
 ): VibeAccountScope | undefined {
-  const fullName =
-    [identity?.firstName, identity?.lastName].filter(Boolean).join(" ").trim() || undefined;
   const scope: VibeAccountScope = {
     ...(identity?.id ? { accountId: identity.id } : {}),
-    ...(identity?.email ? { email: identity.email } : {}),
-    ...(fullName ? { name: fullName } : {}),
     ...(identity?.workspace?.id ? { workspaceId: identity.workspace.id } : {}),
-    ...(identity?.workspace?.name ? { workspaceName: identity.workspace.name } : {}),
     ...(identity?.organization?.id ? { organizationId: identity.organization.id } : {}),
-    ...(identity?.organization?.name ? { organizationName: identity.organization.name } : {}),
     ...(authStatus?.customDomain ? { customDomain: authStatus.customDomain } : {}),
     ...(account?.apiKey?.preview ? { apiKeyPreview: account.apiKey.preview } : {}),
-    ...(account?.apiKey?.scope ? { apiKeyScope: account.apiKey.scope } : {}),
   };
   return Object.keys(scope).length > 0 ? scope : undefined;
 }
@@ -110,32 +97,6 @@ export function scopeFingerprint(scope: VibeAccountScope | undefined): string | 
     scope.customDomain ?? null,
     scope.apiKeyPreview ?? null,
   ]);
-}
-
-export function describeScope(scope: VibeAccountScope | undefined): string {
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  if (!scope) return "unverified account";
-  const parts: string[] = [];
-  const who = scope.email ?? scope.name ?? scope.accountId;
-  if (who) parts.push(who);
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  if (scope.workspaceName) parts.push(`workspace "${scope.workspaceName}"`);
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  else if (scope.workspaceId) parts.push(`workspace ${scope.workspaceId}`);
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  if (scope.organizationName) parts.push(`org "${scope.organizationName}"`);
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  else if (scope.organizationId) parts.push(`org ${scope.organizationId}`);
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  if (scope.customDomain) parts.push(`domain ${scope.customDomain}`);
-  if (!parts.length && scope.apiKeyPreview) {
-    parts.push(
-      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-      `API key ${scope.apiKeyPreview}${scope.apiKeyScope ? ` (${scope.apiKeyScope})` : ""}`,
-    );
-  }
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  return parts.join(" · ") || "unverified account";
 }
 
 export function scopesConflict(
@@ -180,7 +141,7 @@ export function signedOutMessage(attestation: VibeAttestation | undefined): stri
   ].filter(Boolean);
   const suffix = details.length ? ` (${details.join("; ")})` : "";
   // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  return `Mistral Vibe is not signed in${suffix}. Run /vibe login to sign in.`;
+  return `Mistral Vibe is not signed in${suffix}. Sign in to Mistral Vibe in Settings.`;
 }
 
 /**
@@ -217,7 +178,6 @@ export async function readSessionAttestation(
   return {
     supported,
     authStatus,
-    identity,
     account,
     scope,
     scopeKey,
@@ -232,20 +192,18 @@ function formatResetDate(resetAt: string | null | undefined): string | undefined
   return `${parsed.getUTCDate()} ${MONTHS[parsed.getUTCMonth()]} ${parsed.getUTCFullYear()}`;
 }
 
-/** Format human-readable account, workspace, plan, and budget lines for `/vibe status`. */
+/** Format human-readable plan and budget status lines. */
 export function formatAccountStatusLines(attestation: VibeAttestation | undefined): string[] {
   if (!attestation?.supported) return [];
   const lines: string[] = [];
 
   if (isSignedOut(attestation)) {
     lines.push(
-      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-      `account: signed out${attestation.authStatus?.authState ? ` (${attestation.authStatus.authState})` : ""} — run /vibe login`,
+      // i18n-exempt: ported pi-vibe-acp transport, model and budget status text; visible copy moves to the catalog with the Vibe surface
+      `account: signed out${attestation.authStatus?.authState ? ` (${attestation.authStatus.authState})` : ""} — sign in from Settings`,
     );
-  } else if (attestation.scope) {
-    lines.push(`account: ${describeScope(attestation.scope)}`);
-  } else if (attestation.authStatus?.authenticated) {
-    // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+  } else if (attestation.authStatus?.authenticated || attestation.account) {
+    // i18n-exempt: ported pi-vibe-acp transport, model and budget status text; visible copy moves to the catalog with the Vibe surface
     lines.push("account: signed in");
   }
 
@@ -275,13 +233,6 @@ export function formatAccountStatusLines(attestation: VibeAttestation | undefine
       lines.push(`plan: ${planLabel ? `${planLabel} · ` : ""}${budgetParts.join(" · ")}`);
     } else if (planLabel) {
       lines.push(`plan: ${planLabel}`);
-    }
-    if (account.apiKey) {
-      const scopeBits = [account.apiKey.scope, account.apiKey.accessScope]
-        .filter(Boolean)
-        .join(", ");
-      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-      lines.push(`api key: ${account.apiKey.preview}${scopeBits ? ` (${scopeBits})` : ""}`);
     }
   }
 

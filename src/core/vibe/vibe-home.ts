@@ -33,8 +33,6 @@ export interface BuildStagedVibeEnvOptions {
   baseEnv?: NodeJS.ProcessEnv;
   stagedHome: string;
   mode: "provider" | "probe" | "delegation";
-  bridge?: boolean;
-  bridgeOnly?: boolean;
 }
 
 export function resolveVibeHome(env: NodeJS.ProcessEnv = {}): string {
@@ -107,15 +105,11 @@ export function buildStagedVibeEnv(options: BuildStagedVibeEnvOptions): NodeJS.P
     merged.VIBE_ENABLE_MCP = "false";
     merged.VIBE_ENABLE_CONNECTORS = "false";
   } else if (options.mode === "provider") {
-    if (options.bridge !== false) {
-      merged.VIBE_INCLUDE_PROJECT_CONTEXT = "false";
-      merged.VIBE_INCLUDE_COMMIT_SIGNATURE = "false";
-    }
-    if (options.bridgeOnly) {
-      merged.VIBE_ENABLE_SUBAGENTS = "false";
-      merged.VIBE_ENABLE_BACKGROUND_PROCESSES = "false";
-      merged.VIBE_ENABLE_CONNECTORS = "false";
-    }
+    merged.VIBE_INCLUDE_PROJECT_CONTEXT = "false";
+    merged.VIBE_INCLUDE_COMMIT_SIGNATURE = "false";
+    merged.VIBE_ENABLE_SUBAGENTS = "false";
+    merged.VIBE_ENABLE_BACKGROUND_PROCESSES = "false";
+    merged.VIBE_ENABLE_CONNECTORS = "false";
   }
   return merged;
 }

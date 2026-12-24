@@ -183,7 +183,7 @@ export interface AccountBackend {
    * Answers whether the refresh landed (false when no runtime or it failed).
    */
   refreshCatalog?(
-    account: { accountId: string; providerId: string },
+    account: { accountId: string; providerId: string; dir?: string },
     options?: { force?: boolean },
   ): Promise<boolean>;
   /** When the provider's model catalog was published, when it knows. */

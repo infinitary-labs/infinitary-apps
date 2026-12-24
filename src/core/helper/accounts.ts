@@ -212,7 +212,14 @@ export async function startComputerAccounts(
     paths: { accountsDir },
     ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
     ...(options.antigravity ? { antigravity: options.antigravity } : {}),
-    ...(options.vibe ? { vibe: options.vibe } : {}),
+    ...(options.vibe || options.onModels
+      ? {
+          vibe: {
+            ...options.vibe,
+            ...(options.onModels ? { onCatalogRefreshed: options.onModels } : {}),
+          },
+        }
+      : {}),
     store: {
       pi,
       backends: [claude],

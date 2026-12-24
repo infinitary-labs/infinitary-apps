@@ -102,14 +102,18 @@ function fixtureFile(dir: string, signedIn: boolean, usage = 41.6): string {
 }
 
 describe("Mistral Vibe account backend", () => {
-  it("adds through delegated browser auth and reports health, plan and account identity", async () => {
+  it("adds through delegated browser auth and reports health and plan without exposing identity fields", async () => {
     const root = scratchDir("infinitary-vibe-account-");
     const accountsDir = join(root, "accounts");
     const accountFile = fixtureFile(root, true);
     const bin = fakeBin(root);
+    let catalogRefreshes = 0;
     const home = new VibeHome({
       env: () => ({ VIBE_ACP_BIN: bin }),
       args: ["--account-file", accountFile, "--report", join(root, "report-{pid}.json")],
+      onCatalogRefreshed: () => {
+        catalogRefreshes += 1;
+      },
     });
     const backend = home.backend;
     const vault = AccountVault.create(
@@ -135,7 +139,7 @@ describe("Mistral Vibe account backend", () => {
     const added = await vault.add(MISTRAL_VIBE_PROVIDER_ID, "oauth", b);
     expect(b.opened).toEqual(["https://console.mistral.ai/sign-in?attempt=fake-attempt-1"]);
     expect(b.notices.some((n) => n.kind === "auth_url" && n.url === b.opened[0])).toBe(true);
-    expect(added.label).toBe("crew@example.test");
+    expect(added.label).toBe("Personal");
     const loginReport = await waitForReport(root, (entry) =>
       (entry.methods ?? []).includes("authenticate"),
     );
@@ -144,11 +148,7 @@ describe("Mistral Vibe account backend", () => {
     const status = await vault.status(added.id, { refresh: true });
     expect(status.connected).toBe(true);
     expect(status.authType).toBe("oauth");
-    expect(status.identity).toEqual({
-      label: "crew@example.test",
-      plan: "Mistral Pro",
-      organization: "Crew",
-    });
+    expect(status.identity).toEqual({ plan: "Mistral Pro" });
     expect(
       statSync(vibeHomePath(join(accountsDir, MISTRAL_VIBE_PROVIDER_ID, added.id))).mode & 0o777,
     ).toBe(0o700);
@@ -161,7 +161,8 @@ describe("Mistral Vibe account backend", () => {
     expect(windows[0]?.resetsAt).toBe(Date.parse("2030-01-01T00:00:00.000Z"));
 
     // Health/usage and discovery never send a model prompt; the probe read
-    // status, identity and account without a prompt.
+    // status, identity and account without a prompt, using identity only to
+    // fingerprint scope and surfacing nothing from it.
     const readReport = await waitForReport(root, (entry) =>
       (entry.methods ?? []).includes("_account/read"),
     );
@@ -175,6 +176,8 @@ describe("Mistral Vibe account backend", () => {
         { force: true },
       ),
     ).toBe(true);
+    expect(await home.backend.catalogDate({ accountId: added.id })).toEqual(expect.any(Number));
+    expect(catalogRefreshes).toBeGreaterThan(0);
     expect(
       home.backend
         .settledRuntime(added.id)

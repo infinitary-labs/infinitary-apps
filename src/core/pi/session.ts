@@ -495,6 +495,7 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
   const factory: SessionFactory = {
     backend: "pi",
     controlProfile: PI_CONTROL_PROFILE,
+    controlProfileFor: controlProfileForModelProvider,
     open: async (spec) => {
       if (spec.machine !== LOCAL_MACHINE_ID) {
         throw new Error(`A Pi session cannot run on machine ${spec.machine}.`);

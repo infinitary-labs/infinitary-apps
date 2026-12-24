@@ -17,17 +17,19 @@ import { ContextDelivery, type ContextSection } from "./contextDelivery";
 
 const BOUND = 6;
 
-type Facts = { crew: Record<string, number>; quota?: number; quotaNamed: boolean };
+type Fields = { v: number; w?: number };
+type Facts = { crew: Record<string, Fields>; quota?: number; quotaNamed: boolean };
 
 const FACTS: Facts[] = [
   { crew: {}, quotaNamed: true },
-  { crew: { a: 0 }, quota: 0, quotaNamed: true },
-  { crew: { a: 1, b: 0 }, quota: 1, quotaNamed: true },
+  { crew: { a: { v: 0, w: 0 } }, quota: 0, quotaNamed: true },
+  // Row a keeps v and loses w, so its change carries w alone.
+  { crew: { a: { v: 0 }, b: { v: 0 } }, quota: 1, quotaNamed: true },
   // The quota section not named at all, as when a section leaves the context.
-  { crew: { b: 0 }, quotaNamed: false },
+  { crew: { b: { v: 0 } }, quotaNamed: false },
 ];
 
-type Knowledge = { crew: Record<string, number>; quota?: number };
+type Knowledge = { crew: Record<string, Record<string, unknown>>; quota?: number };
 
 const EVENTS = [
   "send",
@@ -44,7 +46,7 @@ type Event = (typeof EVENTS)[number];
 function sections(facts: Facts): Record<string, ContextSection> {
   const crew: ContextSection = {
     kind: "rows",
-    rows: Object.entries(facts.crew).map(([id, v]) => ({ id, value: { id, v } })),
+    rows: Object.entries(facts.crew).map(([id, fields]) => ({ id, value: { id, ...fields } })),
   };
   return facts.quotaNamed ? { crew, quota: { kind: "whole", value: facts.quota } } : { crew };
 }
@@ -53,11 +55,20 @@ function asKnowledge(facts: Facts): Knowledge {
   return { crew: { ...facts.crew }, ...(facts.quota === undefined ? {} : { quota: facts.quota }) };
 }
 
-type Row = { id: string; v: number };
+type Row = { id: string } & Record<string, unknown>;
+
+/** A row read over the one held: its fields replace, and an empty string empties one. */
+function readRow(held: Record<string, unknown> | undefined, { id: _id, ...fields }: Row) {
+  return Object.fromEntries(
+    Object.entries({ ...held, ...fields }).filter(([, value]) => value !== ""),
+  );
+}
 
 /** A complete context read alone: every section listed; one not listed is empty. */
 function readComplete(payload: Record<string, unknown>): Knowledge {
-  const crew = Object.fromEntries(((payload.crew ?? []) as Row[]).map((row) => [row.id, row.v]));
+  const crew = Object.fromEntries(
+    ((payload.crew ?? []) as Row[]).map((row) => [row.id, readRow(undefined, row)]),
+  );
   return { crew, ...(payload.quota === undefined ? {} : { quota: payload.quota as number }) };
 }
 
@@ -66,7 +77,7 @@ function readChanges(before: Knowledge, payload: Record<string, unknown>): Knowl
   const crew = { ...before.crew };
   const change = payload.crew as { changed?: Row[]; removed?: string[] } | undefined;
   for (const id of change?.removed ?? []) delete crew[id];
-  for (const row of change?.changed ?? []) crew[row.id] = row.v;
+  for (const row of change?.changed ?? []) crew[row.id] = readRow(crew[row.id], row);
   let quota = before.quota;
   if ("quota" in payload) quota = payload.quota as number;
   const gone = (payload.removed_sections ?? []) as string[];
@@ -75,9 +86,12 @@ function readChanges(before: Knowledge, payload: Record<string, unknown>): Knowl
   return { crew, ...(quota === undefined ? {} : { quota }) };
 }
 
-/** Row order is no fact: a reader keys rows by id. */
+/** Row and field order is no fact: a reader keys rows by id and fields by name. */
 function same(knowledge: Knowledge): string {
-  const crew = Object.entries(knowledge.crew).sort(([a], [b]) => a.localeCompare(b));
+  const byName = ([a]: [string, unknown], [b]: [string, unknown]) => a.localeCompare(b);
+  const crew = Object.entries(knowledge.crew)
+    .sort(byName)
+    .map(([id, fields]) => [id, Object.entries(fields).sort(byName)]);
   return JSON.stringify({ crew, quota: knowledge.quota ?? null });
 }
 

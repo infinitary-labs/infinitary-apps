@@ -13,7 +13,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
+    "ec71e4633fb95832"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#what-a-panel-can-read":
@@ -124,6 +124,7 @@ Ein Crewmitglied baut es aus den eigenen Bausteinen der App, sodass es aussieht 
 
 Nachdem deine Crew drei Aufgaben abgeschlossen hat, erscheint oben auf der linken Leiste ein leerer Kasten **Eigenes Panel erstellen**.
 Klick darauf, um die Bitte im Nachrichtenfeld zu beginnen.
+Sobald du ein eigenes Panel hast, wird aus dem Kasten eine einzeilige Zeile **Weiteres Panel erstellen**, die genauso funktioniert.
 Mit **Ausblenden** darin räumst du ihn für immer weg.
 
 Ein Panel, um das du gebeten hast, landet oben auf der linken Leiste, wenn du nichts anderes sagst.

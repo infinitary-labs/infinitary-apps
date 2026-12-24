@@ -3345,6 +3345,10 @@
 "panelCommandOffInProject" = "%2$@ 在 %1$@ 中已关闭";
 "panelCommandRecording" = "正在录音";
 "panelCouldNotOpen" = "无法打开这个面板。%1$@";
+"panelCreateAnother" = "再创建一个面板";
+"panelCreateDraft" = "给我做一个面板，显示";
+"panelCreateHint" = "告诉大副这里应该显示什么";
+"panelCreateTitle" = "创建你自己的面板";
 "panelExpand" = "展开 %1$@";
 "panelExpandFolded" = "展开 %1$@ · 已折叠以腾出空间";
 "panelFailingAsk" = "问大副";

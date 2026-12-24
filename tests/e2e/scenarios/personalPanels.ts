@@ -1,4 +1,4 @@
-import { CREATE_PANEL_DRAFT } from "../../../src/shared/createPanelSlot";
+import * as m from "../../../src/shared/i18n/messages.generated";
 import { MOCK_PANEL_REPORT, MOCK_PANEL_REVISED_REPORT } from "../crewScripts";
 import type { Scenario } from "../mockProvider";
 
@@ -53,7 +53,7 @@ export const personalPanels: Scenario =
     }
     // The marker, or the words the create-your-own-panel slot puts in
     // the message box, finished by the captain.
-    const slotAsk = latestUserTail.match(new RegExp(`${CREATE_PANEL_DRAFT}([^"\\\\]+)`));
+    const slotAsk = latestUserTail.match(new RegExp(`${m.panelCreateDraft()}([^"\\\\]+)`));
     if (latestUserTail.includes(PERSONAL_PANEL_PROMPT_MARKER) || slotAsk) {
       const title =
         (latestUserTail.match(/make me a panel: ([^"\\]+)/) ?? slotAsk)?.[1]?.trim() ?? "A panel";
@@ -64,7 +64,7 @@ export const personalPanels: Scenario =
             args: {
               title,
               goal: `Add a panel: ${title}`,
-              user_words: slotAsk ? `${CREATE_PANEL_DRAFT}${title}` : `make me a panel: ${title}`,
+              user_words: slotAsk ? `${m.panelCreateDraft()}${title}` : `make me a panel: ${title}`,
               personal_ui: true,
             },
           },

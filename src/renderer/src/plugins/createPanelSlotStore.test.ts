@@ -1,4 +1,5 @@
-import { CREATE_PANEL_DRAFT, CREATE_PANEL_SLOT_ID } from "@shared/createPanelSlot";
+import { CREATE_PANEL_SLOT_ID } from "@shared/createPanelSlot";
+import * as m from "@shared/i18n/messages.generated";
 import type { PersonalExtensionView } from "@shared/personal/manifest";
 import { DEFAULT_LAYOUT, type Layout } from "@shared/preferences";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,7 @@ import { createPanelSlot } from "./createPanelSlotStore";
 import { railStore } from "./railStore";
 
 const shell = () => useShellStore.getState();
+const CREATE_PANEL_DRAFT = m.panelCreateDraft();
 
 function snapshot(source: PersonalExtensionView["source"]) {
   return { extensions: [{ id: "clock", source } as PersonalExtensionView] };

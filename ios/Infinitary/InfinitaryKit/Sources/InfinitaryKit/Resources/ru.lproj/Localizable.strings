@@ -3345,6 +3345,10 @@
 "panelCommandOffInProject" = "Панель %2$@ скрыта в проекте %1$@";
 "panelCommandRecording" = "Идёт запись";
 "panelCouldNotOpen" = "Не удалось открыть эту панель. %1$@";
+"panelCreateAnother" = "Создать ещё одну панель";
+"panelCreateDraft" = "Сделай мне панель, которая показывает ";
+"panelCreateHint" = "Скажите старпому, что здесь должно быть";
+"panelCreateTitle" = "Создать свою панель";
 "panelExpand" = "Развернуть панель %1$@";
 "panelExpandFolded" = "Развернуть панель %1$@ · свёрнута, чтобы освободить место";
 "panelFailingAsk" = "Спросить старпома";

@@ -44,7 +44,7 @@ Consequences:
   A binding is a React component (Tier 1: General, Subscriptions) or a frame template (Tier 2: Observe, since phase 1); the registry never knows which.
 - The built-in manifest declares `capabilities.reads` for the three reads Observe's frame subscribes to, like any plugin would; a host serving no catalog refuses it, and `builtin/index.test.ts` pins that every read the frame script names is declared.
 - The left rail carries the activity feed as a Tier-2 side panel (phase 2, below; the crew strip that shipped beside it was removed on 2026-09-13); the right rail carries the now panel (task-system P4, below), the one panel the captain chose for it.
-  Once a task has finished and no panel of the captain's own exists, the left rail opens with the create-your-own-panel slot, the app's own chrome rather than a panel (`docs/first-launch.md`).
+  Once three of the captain's crewmates have finished their tasks, the left rail opens with the create-your-own-panel slot, the app's own chrome rather than a panel (`docs/first-launch.md`).
 
 ## D5: the two side rails
 
@@ -70,7 +70,7 @@ Hidden bottom panels do not consume the group's leading margin.
 The focused browser stylesheet contracts are `tests/renderer/railDocking.spec.ts` for docking and `tests/renderer/collapsedRailPanel.spec.ts` for collapsed headers beside overflowing content, and `tests/renderer/railExpandedPanels.spec.ts` for two expanded panels sharing an overflowing rail.
 A rail may also be drawn as headers only, whatever each panel's own state (`docs/renderer.md`, "The header-only fallback").
 A personal or added panel that names no placement lands at the top of the left rail (`DEFAULT_PERSONAL_PLACEMENT`).
-Above the left rail's top group, `Rail` draws the create-your-own-panel slot while it shows (`docs/first-launch.md`): it docks the rail as a panel does and counts toward no cap.
+Above the left rail's top group, `Rail` draws the create-your-own-panel slot while it shows (`docs/first-launch.md`): its full box docks the rail as an expanded panel does, its compact row docks it no more than a collapsed header, and neither counts toward a cap.
 
 ## D6: the capability posture
 

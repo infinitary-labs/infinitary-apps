@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 import { centeredRailsWidth } from "../cards/cardGeometry";
-import { useCreatePanelSlotShown } from "../plugins/createPanelSlotStore";
+import { useCreatePanelSlotForm } from "../plugins/createPanelSlotStore";
 import { useRailLayout } from "../plugins/railStore";
 
 /**
@@ -16,7 +16,7 @@ import { useRailLayout } from "../plugins/railStore";
  */
 export type ShellLayout = {
   windowWidth: number;
-  /** `--rail-docked-left`, in px; 0 with no expanded panel, held panel or create slot on that side (held: docs/renderer.md, "The header-only fallback"). */
+  /** `--rail-docked-left`, in px; 0 with no expanded panel, held panel or full create box on that side (held: docs/renderer.md, "The header-only fallback"). */
   left: number;
   right: number;
   /** Symmetric clearance: twice the larger rail ask. */
@@ -50,9 +50,10 @@ export function readShellLayout(): ShellLayout {
  */
 export function useShellLayout(): ShellLayout {
   useRailLayout();
-  // The create-your-own-panel slot reserves clearance as an expanded panel
-  // does, and comes and goes with no resize and no layout record of its own.
-  useCreatePanelSlotShown();
+  // The full create-your-own-panel slot reserves clearance as an expanded
+  // panel does, and comes, goes and changes form with no resize and no layout
+  // record of its own.
+  useCreatePanelSlotForm();
   const [layout, setLayout] = useState<ShellLayout>(readShellLayout);
   useLayoutEffect(() => {
     const measure = () => {

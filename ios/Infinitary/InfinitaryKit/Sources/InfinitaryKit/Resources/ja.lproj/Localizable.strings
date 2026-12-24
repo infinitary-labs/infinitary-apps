@@ -3345,6 +3345,10 @@
 "panelCommandOffInProject" = "%2$@ は %1$@ では非表示です";
 "panelCommandRecording" = "録音中です";
 "panelCouldNotOpen" = "このパネルを開けませんでした。%1$@";
+"panelCreateAnother" = "別のパネルを作る";
+"panelCreateDraft" = "次の内容を表示するパネルを作って：";
+"panelCreateHint" = "何を表示するかを一等航海士に伝えます";
+"panelCreateTitle" = "自分のパネルを作る";
 "panelExpand" = "%1$@ を展開";
 "panelExpandFolded" = "%1$@ を展開 · スペースが足りないため折りたたみ中";
 "panelFailingAsk" = "一等航海士に聞く";

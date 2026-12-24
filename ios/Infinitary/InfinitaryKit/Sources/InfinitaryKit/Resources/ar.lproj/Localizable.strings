@@ -3345,6 +3345,10 @@
 "panelCommandOffInProject" = "%2$@ متوقفة في %1$@";
 "panelCommandRecording" = "يجري تسجيل الآن";
 "panelCouldNotOpen" = "تعذّر فتح هذه اللوحة. %1$@";
+"panelCreateAnother" = "إنشاء لوحة أخرى";
+"panelCreateDraft" = "اصنع لي لوحة تعرض ";
+"panelCreateHint" = "أخبر نائب القبطان بما يجب أن تعرضه هذه اللوحة";
+"panelCreateTitle" = "إنشاء لوحتك الخاصة";
 "panelExpand" = "توسيع %1$@";
 "panelExpandFolded" = "توسيع %1$@ · مطوية لتوفير المساحة";
 "panelFailingAsk" = "اسأل نائب القبطان";

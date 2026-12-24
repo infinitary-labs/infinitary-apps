@@ -71,8 +71,8 @@ const TODAY: Record<string, Record<string, unknown>> = {
       output: { format: { type: "audio/pcm", rate: 24_000 }, voice: "marin" },
     },
   },
-  "gemini/gemini-3.1-flash-live": {
-    model: "models/gemini-3.1-flash-live",
+  "gemini/gemini-3.8-live": {
+    model: "models/gemini-3.8-live",
     generationConfig: { responseModalities: ["AUDIO"] },
     inputAudioTranscription: {},
     outputAudioTranscription: {},
@@ -144,7 +144,7 @@ function expected(pick: LiveVoicePick, style: Style): Record<string, unknown> {
       if (speed) set(["audio", "output", "speed"], speed);
       if (longer) set(["audio", "input", "turn_detection", "silence_duration_ms"], 1_000);
       return today;
-    case "gemini/gemini-3.1-flash-live":
+    case "gemini/gemini-3.8-live":
       if (style.speaker)
         set(["generationConfig", "speechConfig"], {
           voiceConfig: { prebuiltVoiceConfig: { voiceName: style.speaker } },
@@ -168,7 +168,7 @@ function expected(pick: LiveVoicePick, style: Style): Record<string, unknown> {
 /** The voices whose provider takes no speed field, whose pace goes in the instructions. */
 const PACE_IN_WORDS = new Set([
   "openai/gpt-live-1.2",
-  "gemini/gemini-3.1-flash-live",
+  "gemini/gemini-3.8-live",
   "bedrock/amazon.nova-2-5-sonic",
   "bedrock/amazon.nova-2-sonic-v1:0",
 ]);
@@ -244,14 +244,6 @@ describe.each(STYLE_VOICES)("how $source/$model sounds", (pick) => {
     }
   });
 
-  /** The pace words go after the call's instructions and before Gemini 3.1 Live's call-first words, which the adapter adds last. */
-  const pacedWords = (plain: string, words: string): string => {
-    const callFirst = `\n\n${CALL_SETUP.callFirst}`;
-    return plain.endsWith(callFirst)
-      ? `${plain.slice(0, -callFirst.length)}\n\n${words}${callFirst}`
-      : `${plain}\n\n${words}`;
-  };
-
   it.each(LIVE_VOICE_PACES.flatMap((pace) => LIVE_VOICE_WAITS.map((wait) => ({ pace, wait }))))(
     "opens at pace $pace and wait $wait with each setting where its provider takes it",
     async ({ pace, wait }) => {
@@ -263,7 +255,7 @@ describe.each(STYLE_VOICES)("how $source/$model sounds", (pick) => {
         expect(reading.fields).toEqual(expected(pick, { pace, wait, speaker }));
         expect(reading.instructions).toBe(
           PACE_IN_WORDS.has(key) && pace !== "standard"
-            ? pacedWords(plain.instructions, PACE_WORDS[pace])
+            ? `${plain.instructions}\n\n${PACE_WORDS[pace]}`
             : plain.instructions,
         );
         expect(reading.address).toBe(plain.address);

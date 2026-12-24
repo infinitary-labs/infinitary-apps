@@ -29,7 +29,7 @@ import { type StandInMessage, VoiceStandIn } from "./voiceStandIn";
  */
 
 // i18n-exempt: a product's own name, as Gemini's model list gives it
-const GEMINI_MODEL = { model: "gemini-3.1-flash-live", name: "Gemini 3.1 Flash Live" };
+const GEMINI_MODEL = { model: "gemini-3.8-live", name: "Gemini 3.8 Live" };
 
 /** Every voice the app lists, by its pick; Gemini's own list names the one Gemini model here. */
 export const STYLE_VOICES: readonly LiveVoicePick[] = [

@@ -83,12 +83,12 @@ export const CHAT_ACTIONS: readonly IntegrationActionSpec[] = [
     effect: "reads",
     // i18n-exempt: served to the crew, which stays English
     description:
-      "Find the captain's Google Chat conversations: name finds named spaces whose name contains the words, person finds the direct message with that email address, and neither lists the named spaces the captain is in. max is at most 100; page continues from an answer's next_page, given with the same input. Each conversation comes with its id, name, type (space, group or direct) and last activity.",
+      "Find the captain's Google Chat conversations: name finds named spaces whose name contains the words, person finds the direct message with that email address, and neither lists the named spaces the captain is in. max is at most 1000. Google gives named spaces no next page, so an answer as long as max may leave some out: ask with a greater max or a longer name. page continues a search by person from its answer's next_page, given with the same input. Each conversation comes with its id, name, type (space, group or direct) and last activity.",
     input: z
       .strictObject({
         name: z.string().trim().min(1).max(128).optional(),
         person: z.email().optional(),
-        max: z.number().int().min(1).max(100),
+        max: z.number().int().min(1).max(1000),
         page,
       })
       // i18n-exempt: served to the crew, which stays English
@@ -274,7 +274,11 @@ const read = (message: Message) => ({
 const messages = (body: Record<string, unknown>) =>
   answer({ messages: listOf<Message>(body.messages).map(read), ...more(body) });
 
-/** Refuse a space whose id Google does not list under the name the captain is shown. */
+/**
+ * Refuse a space whose id Google does not list under the name the captain is
+ * shown. The refusal leaves out the name Google gives it: others in the space
+ * can write that name, and a refusal reaches the crew as the app's own words.
+ */
 async function named(chat: GoogleTool, space: { id: string; name: string }): Promise<string> {
   const body = await chat("search_conversations", { spaceNameQuery: space.name, pageSize: 1000 });
   const found = listOf<Conversation>(body.conversations).find(
@@ -283,7 +287,7 @@ async function named(chat: GoogleTool, space: { id: string; name: string }): Pro
   if (found?.displayName?.trim() !== space.name)
     throw new GoogleToolRefused(
       // i18n-exempt: served to the crew, which stays English
-      `Nothing was sent: Google Chat lists no space ${space.id} named "${space.name}" that the captain is in${found?.displayName ? `; it is named "${found.displayName}"` : ""}. search_chat_conversations answers each space's id and name.`,
+      `Nothing was sent: Google Chat lists no space ${space.id} named "${space.name}" that the captain is in. search_chat_conversations answers each space's id and name.`,
     );
   return space.id;
 }

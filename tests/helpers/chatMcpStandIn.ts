@@ -9,7 +9,8 @@
  * Google's own server proves it:
  * - search_conversations finds named spaces by a part of their name in any
  *   case, a direct message by its one participant, and with neither lists
- *   the named spaces; only conversations the person is in.
+ *   the named spaces; only conversations the person is in. Only a search by
+ *   participant has a next page.
  * - create_conversation with one member answers the direct message there is,
  *   or starts it.
  * - send_message refuses more than 10 `chat-user` tags and a mention of
@@ -121,7 +122,7 @@ export function chatMcpServer(world: ChatWorld): McpServer {
             each.displayName.toLowerCase().includes((spaceNameQuery ?? "").toLowerCase()),
       );
       const { page, next } = paged(found, pageSize ?? 20, pageToken);
-      return text({ conversations: page.map(shown), ...next });
+      return text({ conversations: page.map(shown), ...(participants ? next : {}) });
     },
   );
   server.registerTool(

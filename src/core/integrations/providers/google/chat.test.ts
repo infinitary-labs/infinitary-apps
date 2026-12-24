@@ -104,9 +104,11 @@ describe("Google Chat on the Google row", () => {
     const ask = async (action: string, input: unknown) =>
       parsed((await call(world, action, input)).text);
 
-    expect(await ask("search_chat_conversations", { name: "shoot", max: 1 })).toEqual({
-      conversations: [{ ...SHOOT, type: "space", last_active: "2026-10-22T14:05:00.000Z" }],
-      next_page: "1",
+    expect(await ask("search_chat_conversations", { name: "shoot", max: 1000 })).toEqual({
+      conversations: [
+        { ...SHOOT, type: "space", last_active: "2026-10-22T14:05:00.000Z" },
+        expect.objectContaining({ ...BUDGET, type: "space" }),
+      ],
     });
     expect(await ask("list_chat_members", { space: SHOOT.id, max: 10 })).toEqual({
       members: [
@@ -131,6 +133,24 @@ describe("Google Chat on the Google row", () => {
     expect(
       await ask("search_chat_messages", { words: ["roof"], from: LENA.email, max: 5 }),
     ).toEqual(roof);
+  });
+
+  it("reads a conversation's messages page by page, newest first", async () => {
+    const world = await signedIn();
+    world.google.conversations.get(SHOOT.id)?.messages.push({
+      messageId: `${SHOOT.id}/messages/gear1.gear1`,
+      threadId: `${SHOOT.id}/threads/gear1`,
+      plaintextBody: "Who brings the tripod?",
+      sender: LENA,
+      createTime: "2026-10-22T15:00:00.000Z",
+    });
+    const read = async (page: object) =>
+      parsed((await call(world, "list_chat_messages", { space: SHOOT.id, max: 1, ...page })).text);
+    const newest = await read({});
+    expect(newest).toMatchObject({ messages: [{ text: "Who brings the tripod?" }] });
+    const older = await read({ page: newest.next_page });
+    expect(older).toMatchObject({ messages: [{ text: "When do we meet on the roof?" }] });
+    expect(older).not.toHaveProperty("next_page");
   });
 
   it("sends to a space and into a thread once the captain allows it, with a mention where the text has it", async () => {
@@ -201,10 +221,11 @@ describe("Google Chat on the Google row", () => {
   it("sends nothing when the space's id has another name than the captain was shown", async () => {
     const world = await signedIn();
     const sent = await send(world, { space: { id: BUDGET.id, name: SHOOT.name }, text: "6am" });
-    expect(sent.outcome).toMatchObject({
-      kind: "refused",
-      why: expect.stringContaining(`it is named "${BUDGET.name}"`),
-    });
+    const why = sent.outcome.kind === "refused" ? sent.outcome.why : "";
+    expect(why).toContain(`lists no space ${BUDGET.id} named "${SHOOT.name}"`);
+    expect(why).toContain("search_chat_conversations");
+    // Its own name is words others in the space can write, which a refusal would hand on unmarked.
+    expect(why).not.toContain(BUDGET.name);
     expect(chatCalls(world)).toEqual(["search_conversations"]);
     expect(messagesOf(world, BUDGET.id)).toEqual([]);
   });

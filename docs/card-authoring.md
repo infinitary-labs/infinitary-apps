@@ -815,13 +815,14 @@ Usual is the initial choice and preserves the content-based rule above.
 Wide and Full set a minimum opening width, without narrowing a card that needs more room; the window and thread still bound the space available.
 The captain's edge drag wins over either minimum, and resetting the drag returns to the saved opening size.
 Maximized opens every newly shown entry in the existing maximized view, including task records, past cards and panel cards.
-Restore, Escape and Go to the main message restore the current visit without changing the setting; revisions preserve that override, while paging, reopening Settings and restarting use the saved choice again.
+Restore, Escape and Go to the main message restore the current visit without changing the setting; revisions preserve that override, while answering or putting a card aside, reopening Settings and restarting use the saved choice again.
+The pager's arrows, Show the previous card, Show the next card and Show the next new card open the card they bring at the size of the card on screen instead, whatever the setting says: maximized from a maximized card, and at its opening width from a restored one.
 This is a presentation choice of the computer showing the cards, persisted through the existing appearance writer and kept local by `ViewLook` when controlling another first mate.
 
 Settings → Appearance → Keep cards maximized, a switch after Default card size, is off on a fresh install (`appearance.keepCardsMaximized`).
 With it on, a maximize or restore of any entry carries to every entry, including cards already in the stack and the prepared next card: after a maximize each one comes forward maximized until one is restored (`appearance.cardsMaximized`).
-Restore and Escape count; Go to the main message restores only the current visit, and an edge drag stays on its own card.
-After a restore, entries open at Default card size, which still decides the restored width; with Default card size at Maximized, every entry opens maximized whatever the switch says.
+Restore and Escape count; Go to the main message restores only the current visit and the card the pager brings from it, and an edge drag stays on its own card.
+After a restore, entries open at Default card size, which still decides the restored width; with Default card size at Maximized, every entry opens maximized whatever the switch says, except one the pager brings from a restored card.
 The state survives a restart, and turning the switch either way starts from restored.
 The host's stored width and the author's width hints do not change.
 

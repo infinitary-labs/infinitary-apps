@@ -25,7 +25,7 @@ source:
   "#putting-a-card-aside":
     "3f369a46eb6e767b"
   "#maximizing-a-card":
-    "85b900b8ab9b6012"
+    "60fb2ed5109c3ed1"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -229,6 +229,7 @@ Thẻ hiện bên trong thẻ của một tự động hóa sẽ di chuyển cù
 ## Phóng to một thẻ {#maximizing-a-card}
 
 **Phóng to thẻ**, mũi tên ngay trước dấu trừ ở góc thẻ, cho thẻ toàn bộ chiều cao của cửa sổ để đọc nội dung dài; **Khôi phục kích thước thẻ** hoặc Esc trả thẻ về kích thước thường.
+Các mũi tên dưới thẻ và phím của chúng giữ nguyên kích thước bạn đã chọn: từ một thẻ đang phóng to, thẻ tiếp theo mở ra ở dạng phóng to, còn từ một thẻ ở kích thước thường, thẻ tiếp theo mở ra ở kích thước thường.
 Ô tin nhắn lùi sang một bên khi một thẻ đang phóng to.
 Các bảng bên đang mở vẫn ở cạnh thẻ chừng nào khoảng trống giữa chúng còn vừa một thẻ cỡ Đầy đủ, và F6 vẫn tới được chúng.
 Trong cửa sổ hẹp hơn, các bảng lùi sang một bên và thẻ chiếm cả cửa sổ; hãy thu gọn các bảng để thẻ chiếm cả cửa sổ trên cửa sổ rộng.

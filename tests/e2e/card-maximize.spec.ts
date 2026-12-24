@@ -252,11 +252,14 @@ test("a card maximizes into the window and comes back with its page, answers, re
       await expect(sizeControl(page, MAXIMIZE_LABEL)).toBeVisible();
     });
 
-    await test.step("paging leaves maximize, and a thread stays beside a maximized card", async () => {
+    await test.step("paging keeps maximize, and a thread stays beside a maximized card", async () => {
       await sizeControl(page, MAXIMIZE_LABEL).click();
       await expect(promptInput(page)).toBeHidden();
       await page.getByRole("button", { name: "Next card" }).click();
       await expect(shownCard(page, THREADED)).toBeVisible();
+      await expect(promptInput(page)).toBeHidden();
+      await expect(sizeControl(page, RESTORE_LABEL)).toBeVisible();
+      await sizeControl(page, RESTORE_LABEL).click();
       await expect(promptInput(page)).toBeVisible();
       await sizeControl(page, MAXIMIZE_LABEL).click();
       await expect(promptInput(page)).toBeHidden();

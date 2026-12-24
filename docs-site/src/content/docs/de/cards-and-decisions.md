@@ -25,7 +25,7 @@ source:
   "#putting-a-card-aside":
     "3f369a46eb6e767b"
   "#maximizing-a-card":
-    "85b900b8ab9b6012"
+    "60fb2ed5109c3ed1"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -229,6 +229,7 @@ Eine Karte, die in der Karte einer Automatisierung gezeigt wird, bewegt sich mit
 ## Eine Karte maximieren {#maximizing-a-card}
 
 **Karte maximieren**, die Pfeile direkt vor dem Minus in der Ecke einer Karte, gibt der Karte die volle Höhe des Fensters für einen langen Text; **Karte wiederherstellen** oder Esc gibt ihr die gewohnte Größe zurück.
+Die Pfeile unter der Karte und ihre Tasten behalten die gewählte Größe bei: Von einer maximierten Karte aus öffnet sich die nächste Karte maximiert, von einer Karte in gewohnter Größe aus in ihrer gewohnten Größe.
 Das Nachrichtenfeld tritt zur Seite, solange eine Karte maximiert ist.
 Deine geöffneten Seitenpanels bleiben neben der Karte, solange der Platz zwischen ihnen noch für eine Karte in der Größe Voll reicht, und F6 erreicht sie weiterhin.
 In einem schmaleren Fenster treten sie zur Seite, und die Karte füllt das Fenster; klapp deine Panels ein, um ihr auch in einem breiten Fenster das ganze Fenster zu geben.

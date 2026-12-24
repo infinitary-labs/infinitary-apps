@@ -25,6 +25,8 @@ import {
   holdReadingAnchor,
   isMaximized,
   type MaximizedAt,
+  opensMaximizedNow,
+  type PagerCarry,
   type ReadingAnchor,
   readingAnchor,
 } from "../../cards/cardMaximize";
@@ -257,7 +259,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const cardsMaximized = useShellStore((s) => s.cardsMaximized);
   const setCardsMaximized = useShellStore((s) => s.setCardsMaximized);
   // Maximized as the default, or the last size change maximized a card
-  // while Keep cards maximized is on: every entry comes forward maximized.
+  // while Keep cards maximized is on: every entry comes forward maximized,
+  // but one the pager brings, which takes the size it carries (`carried`).
   const opensMaximized = defaultCardSize === "maximized" || (keepCardsMaximized && cardsMaximized);
   const dragCard = useShellStore((s) => s.dragCard);
   // The picture viewer (card pictures, phase 3) belongs to the card that
@@ -323,6 +326,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // How the pager's last move went, for the page number's slide; it counts
   // only for the entry that move brought up.
   const turned = useRef<PagerTurn | null>(null);
+  // The size the pager's last move carries to the entry it brought up; it
+  // counts only for that entry's opening (`opensMaximizedNow`).
+  const carried = useRef<PagerCarry | null>(null);
   // A past card (FI3-579) is read once when its entry comes to the front.
   const pastRead = usePastCard(card?.pastCardId);
   // The shown card's thread is read once, here, and so is the prepared
@@ -340,9 +346,12 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     if (replyable && cardId) loadThread(cardId);
   }, [replyable, cardId, loadThread]);
 
-  // Each newly shown entry starts from the saved size. Manual restore and
-  // Go to the main message override it for this visit, never the next card,
-  // unless Keep cards maximized carries the maximize or restore to every card.
+  // Each newly shown entry starts from the saved size, or, when the pager
+  // brought it, from the size of the entry it left (issue #436). A manual
+  // maximize or restore and Go to the main message override it for this
+  // visit; the pager carries that size to the entry it brings, and any other
+  // way forward starts from the saved size again, unless Keep cards maximized
+  // carries the maximize or restore to every card.
   // Only the main message's focus request ends a maximize: a request to focus
   // a card (a Now panel row pointing at the card already in front, or at a
   // put-aside card brought back) keeps it, and another column taking focus
@@ -350,28 +359,38 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const focusRequest = useShellStore((s) => s.focusRequest);
   const cardFocusRequest = useShellStore((s) => s.cardFocusRequest);
   const cardFocusTarget = useShellStore((s) => s.cardFocusTarget);
-  const openingSize = {
+  const openingSize = (carry: PagerCarry | null) => ({
     cardId,
     defaultCardSize,
     opensMaximized,
-    at: cardId && opensMaximized ? { entryId: cardId, focusRequest } : null,
-  };
+    at:
+      cardId && opensMaximizedNow(carry, cardId, opensMaximized)
+        ? { entryId: cardId, focusRequest }
+        : null,
+  });
   const [sizeChoice, setSizeChoice] = useState<{
     cardId: string | undefined;
     defaultCardSize: DefaultCardSize;
     opensMaximized: boolean;
     at: MaximizedAt | null;
-  }>(openingSize);
+  }>(() => openingSize(null));
   // Reset before the new entry paints, rather than flashing its usual size.
-  if (
-    sizeChoice.cardId !== cardId ||
+  // Only a new entry takes the pager's carried size: a change of the saved
+  // default, or Keep cards maximized following a maximize or restore of this
+  // entry, seeds it from the default, so a Restore after paging holds.
+  // This render already lays out and judges readiness at the reset size: the
+  // stage keeps what it decides here (a prepared drawing counted ready), so
+  // the stored choice's old size would reveal a drawing at the wrong width.
+  let choice = sizeChoice;
+  if (sizeChoice.cardId !== cardId) choice = openingSize(carried.current);
+  else if (
     sizeChoice.defaultCardSize !== defaultCardSize ||
     sizeChoice.opensMaximized !== opensMaximized
-  ) {
-    setSizeChoice(openingSize);
-  }
+  )
+    choice = openingSize(null);
+  if (choice !== sizeChoice) setSizeChoice(choice);
   // The resting list is never maximized; the card keeps its size for when it opens.
-  const maximized = !listing && isMaximized(sizeChoice.at, cardId, focusRequest);
+  const maximized = !listing && isMaximized(choice.at, cardId, focusRequest);
   // The views on screen side by side; a maximized card still covers them,
   // and Esc that restores it brings the columns back.
   const columnViews = columnsOnScreen({
@@ -476,6 +495,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
 
   // The successor a close would bring up - the stack's own rule, never the
   // next arrow - prepared at its own width once its thread history is read.
+  // It is drawn at the saved default, the size a close brings it at; an arrow
+  // that brings it at another size lays it out again as it comes forward.
   // Nothing is prepared behind a hidden window or one left at rest, and
   // preparing marks nothing read and changes no rail.
   const windowShown = useWindowShown();
@@ -546,6 +567,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const selection = cardId ?? null;
   // A selection the pager did not make lets the pager's last move go.
   if (turned.current && turned.current.to !== selection) turned.current = null;
+  if (carried.current && carried.current.to !== selection) carried.current = null;
   let frozen: Frozen | undefined;
   const last = lastShown.current;
   if (selection !== (slots.shown?.id ?? null) && last && last.entry.id === slots.shown?.id) {
@@ -1242,16 +1264,20 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   };
   // Paging remembers which way the arrow went, for the slide (../../cards/stageMoves),
   // and the page number slides the same way, going round included (INF-4541).
+  // It also carries the shown entry's size to the entry it brings (issue #436).
   const page = (dir: 1 | -1) => {
     // The resting list's arrows light the next row, and open nothing.
     if (listing) return lightListRow(pagedIndex(index, shown.length, dir));
     // From the conversation an arrow steps to the stack, at the entry it held.
     if (conversationOn) {
       turned.current = null;
+      const back = shown[index]?.id;
+      carried.current = back ? { to: back, maximized } : null;
       return dir === 1 ? nextCard() : prevCard();
     }
     const to = shown[pagedIndex(index, shown.length, dir)]?.id;
     turned.current = to ? { to, dir } : null;
+    carried.current = to ? { to, maximized } : null;
     if (dir === 1) nextCard();
     else prevCard();
   };
@@ -1262,6 +1288,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     if (!entry) return;
     if (listing) return lightListRow(to);
     turned.current = { to: entry.id, dir: 0 };
+    carried.current = { to: entry.id, maximized };
     showNewCard(unreadEntry?.id);
   };
   // The thread collapses into the card's foot or opens beside it again. A

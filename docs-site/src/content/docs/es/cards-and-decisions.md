@@ -25,7 +25,7 @@ source:
   "#putting-a-card-aside":
     "3f369a46eb6e767b"
   "#maximizing-a-card":
-    "85b900b8ab9b6012"
+    "60fb2ed5109c3ed1"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -229,6 +229,7 @@ Una tarjeta que se muestra dentro de la tarjeta de una automatización se mueve 
 ## Maximizar una tarjeta {#maximizing-a-card}
 
 **Maximizar la tarjeta**, las flechas justo antes del menos en la esquina de una tarjeta, le da a la tarjeta toda la altura de la ventana para una lectura larga; **Restaurar la tarjeta** o Esc le devuelve su tamaño habitual.
+Las flechas bajo la tarjeta y sus teclas mantienen el tamaño que elegiste: desde una tarjeta maximizada la siguiente se abre maximizada, y desde una tarjeta en su tamaño habitual la siguiente se abre en su tamaño habitual.
 El cuadro de mensaje se aparta mientras una tarjeta está maximizada.
 Tus paneles laterales abiertos se quedan junto a la tarjeta mientras entre ellos aún quepa una tarjeta de tamaño Completa, y F6 sigue llegando a ellos.
 En una ventana más estrecha se apartan y la tarjeta ocupa toda la ventana; pliega tus paneles para darle toda la ventana también en una ventana ancha.

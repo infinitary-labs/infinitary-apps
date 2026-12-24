@@ -1,7 +1,11 @@
 import type { Appearance } from "@shared/preferences";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { MAXIMIZE_LABEL, RESTORE_LABEL } from "../../src/renderer/src/design/cards/cardSizeWords";
+import {
+  MAXIMIZE_LABEL,
+  PUT_ASIDE_LABEL,
+  RESTORE_LABEL,
+} from "../../src/renderer/src/design/cards/cardSizeWords";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { answerStack, stageAtRest } from "./stack";
@@ -13,10 +17,16 @@ import { openSize, openWindow } from "./window";
  * (including cards already in the stack)", made a separate switch beside
  * Default card size): turned on in Settings → Appearance by Tab and Space,
  * a maximize carries to the next card already in the stack, and a restore
- * carries back, each saved with the look.
+ * carries back, each saved with the look. Putting a card aside shows the
+ * carry, since the pager carries the shown card's size with the switch on
+ * or off (issue #436).
  */
 
-const TITLES: [string, string] = ["Compare the two launch plans", "Pick the release window"];
+const TITLES: [string, string, string] = [
+  "Compare the two launch plans",
+  "Pick the release window",
+  "Choose the beta testers",
+];
 
 const control = (label: string) =>
   page.getByRole("button", { name: label, exact: true }).query() as HTMLElement | null;
@@ -71,20 +81,28 @@ test("Keep cards maximized carries a maximize and a restore to every card in the
   await expect.poll(maximized).toBe(true);
   await expect.poll(() => saved.cardsMaximized).toBe(true);
 
-  // Section: the next card, already in the stack, comes forward maximized.
-  await userEvent.click(page.getByRole("button", { name: "Next card", exact: true }));
+  // Section: putting the first card aside brings the next card, already in the stack, maximized.
+  await userEvent.click(control(PUT_ASIDE_LABEL) as HTMLElement);
   await expect.element(shownTitle(TITLES[1])).toBeVisible();
   await stageAtRest();
   expect(maximized()).toBe(true);
-  await expect.poll(() => control(RESTORE_LABEL)).not.toBeNull();
 
-  // Section: Escape restores it, and the first card comes back restored too.
+  // Section: Next keeps it maximized, and Escape restores that card and holds.
+  await userEvent.click(page.getByRole("button", { name: "Next card", exact: true }));
+  await expect.element(shownTitle(TITLES[2])).toBeVisible();
+  await stageAtRest();
+  expect(maximized()).toBe(true);
+  await expect.poll(() => control(RESTORE_LABEL)).not.toBeNull();
   (control(RESTORE_LABEL) as HTMLElement).focus();
   await userEvent.keyboard("{Escape}");
   await expect.poll(maximized).toBe(false);
   await expect.poll(() => saved.cardsMaximized).toBe(false);
-  await userEvent.click(page.getByRole("button", { name: "Previous card", exact: true }));
-  await expect.element(shownTitle(TITLES[0])).toBeVisible();
+  await stageAtRest();
+  expect(maximized()).toBe(false);
+
+  // Section: putting the restored card aside brings the other card back restored too.
+  await userEvent.click(control(PUT_ASIDE_LABEL) as HTMLElement);
+  await expect.element(shownTitle(TITLES[1])).toBeVisible();
   await stageAtRest();
   expect(maximized()).toBe(false);
   // Every save kept the rest of the look as it was.

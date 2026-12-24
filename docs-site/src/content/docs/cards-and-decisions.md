@@ -184,6 +184,7 @@ A card shown inside an automation's card moves with that card.
 ## Maximizing a card
 
 **Maximize card**, the arrows just before the minus in a card's corner, gives the card the window's full height for a long read; press **Restore card** or Esc to give it its usual size.
+The arrows under the card and their keys keep the size you chose: from a maximized card the next card opens maximized, and from a card at its usual size the next one opens at its usual size.
 The message box steps aside while a card is maximized.
 Your open side panels stay beside the card while the room between them still fits a Full card, and F6 still reaches them.
 In a narrower window they step aside and the card fills the window; collapse your panels to give it the whole window on a wide one too.

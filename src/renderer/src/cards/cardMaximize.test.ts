@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anchoredScrollTop, isMaximized, readingAnchor } from "./cardMaximize";
+import { anchoredScrollTop, isMaximized, opensMaximizedNow, readingAnchor } from "./cardMaximize";
 
 describe("which card is maximized", () => {
   const at = { entryId: "card-a", focusRequest: 3 };
@@ -9,13 +9,27 @@ describe("which card is maximized", () => {
     expect(isMaximized(null, "card-a", 3)).toBe(false);
   });
 
-  it("ends when another entry is shown: paging, a close, another card brought forward", () => {
+  it("belongs to its own entry: another entry shown starts a visit of its own", () => {
     expect(isMaximized(at, "card-b", 3)).toBe(false);
     expect(isMaximized(at, undefined, 3)).toBe(false);
   });
 
   it("ends when the main message is asked for", () => {
     expect(isMaximized(at, "card-a", 4)).toBe(false);
+  });
+});
+
+describe("the size an entry opens at", () => {
+  it("is the size the pager carried, for the entry it brought, whatever the default says", () => {
+    expect(opensMaximizedNow({ to: "card-b", maximized: true }, "card-b", false)).toBe(true);
+    expect(opensMaximizedNow({ to: "card-b", maximized: false }, "card-b", true)).toBe(false);
+  });
+
+  it("is the saved default for any other entry, or with nothing carried", () => {
+    expect(opensMaximizedNow({ to: "card-b", maximized: true }, "card-c", false)).toBe(false);
+    expect(opensMaximizedNow({ to: "card-b", maximized: false }, "card-c", true)).toBe(true);
+    expect(opensMaximizedNow(null, "card-b", true)).toBe(true);
+    expect(opensMaximizedNow(null, "card-b", false)).toBe(false);
   });
 });
 

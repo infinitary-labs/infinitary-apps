@@ -25,7 +25,7 @@ source:
   "#putting-a-card-aside":
     "3f369a46eb6e767b"
   "#maximizing-a-card":
-    "85b900b8ab9b6012"
+    "60fb2ed5109c3ed1"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -229,6 +229,7 @@ Une carte affichée dans la carte d’une automatisation se déplace avec cette 
 ## Agrandir une carte {#maximizing-a-card}
 
 **Agrandir la carte**, les flèches juste avant le moins dans le coin d’une carte, donne à la carte toute la hauteur de la fenêtre pour une longue lecture ; **Restaurer la carte** ou Échap lui rend sa taille habituelle.
+Les flèches sous la carte et leurs touches gardent la taille choisie : depuis une carte agrandie, la carte suivante s’ouvre agrandie, et depuis une carte à sa taille habituelle, la suivante s’ouvre à sa taille habituelle.
 La zone de message s’efface tant qu’une carte est agrandie.
 Vos panneaux latéraux ouverts restent à côté de la carte tant que l’espace entre eux contient encore une carte de taille Pleine, et F6 les atteint toujours.
 Dans une fenêtre plus étroite, ils s’effacent et la carte remplit la fenêtre ; repliez vos panneaux pour lui donner toute la fenêtre dans une fenêtre large aussi.

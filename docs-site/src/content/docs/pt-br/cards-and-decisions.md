@@ -25,7 +25,7 @@ source:
   "#putting-a-card-aside":
     "3f369a46eb6e767b"
   "#maximizing-a-card":
-    "85b900b8ab9b6012"
+    "60fb2ed5109c3ed1"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -229,6 +229,7 @@ Um cartão mostrado dentro do cartão de uma automação se move junto com esse 
 ## Maximizar um cartão {#maximizing-a-card}
 
 **Maximizar o cartão**, as setas logo antes do menos no canto de um cartão, dá ao cartão toda a altura da janela para uma leitura longa; **Restaurar o cartão** ou Esc devolve o tamanho habitual.
+As setas abaixo do cartão e suas teclas mantêm o tamanho que você escolheu: de um cartão maximizado o próximo abre maximizado, e de um cartão no tamanho habitual o próximo abre no tamanho habitual.
 A caixa de mensagem sai do caminho enquanto um cartão está maximizado.
 Seus painéis laterais abertos ficam ao lado do cartão enquanto o espaço entre eles ainda comporta um cartão Completo, e F6 continua chegando até eles.
 Numa janela mais estreita, eles saem do caminho e o cartão ocupa a janela; recolha seus painéis para dar a janela inteira a ele também numa janela larga.

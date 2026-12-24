@@ -167,7 +167,7 @@ export const validationRunSchema = z.object({
   /**
    * The check approvals, or the approved effect whose one run it observed
    * (INF-15072), that authorized this run's live observations, kept for the
-   * private audit.
+   * private audit. A failing check no approval covered is missing here.
    */
   checkApprovals: z.array(id).optional(),
 });

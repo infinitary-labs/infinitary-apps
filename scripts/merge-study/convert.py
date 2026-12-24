@@ -12,6 +12,12 @@ import torch
 from model import BASES, ENCODERS, Ranker, template
 
 
+def serving_template(name):
+    # llama.cpp's Jinja lexer drops a final literal newline. Keep the answer
+    # at the same token boundary as training by ending with an empty expression.
+    return template(name) + "{{ '' }}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("llama_cpp", type=Path)
@@ -46,7 +52,7 @@ def main():
             writer = export.gguf_writer
             writer.add_decision_type(gguf.DecisionType.PPLX_DECIDER)
             writer.add_decision_temperature("choice", 1.0)
-            writer.add_chat_template([{"name": "systemone", "template": template(name)}])
+            writer.add_chat_template([{"name": "systemone", "template": serving_template(name)}])
             export.write()
 
 

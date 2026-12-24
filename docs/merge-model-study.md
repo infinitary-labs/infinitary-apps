@@ -101,7 +101,9 @@ pnpm -s score:merge --study scores --predictions "$D/logits.json" \
 For a decoder, point `LLAMA_CPP` at llama.cpp revision `cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4`.
 Keep the neural model environment above and add `numpy==2.5.5`, `requests==2.34.2`, `sentencepiece==0.2.3` and `protobuf==4.25.9`.
 The script imports that checkout's `conversion` and `gguf-py` directly; its generic converter requirements pin older versions of PyTorch and Transformers that conflict with the training environment.
-The converter folds the adapter into the text backbone and writes Q8_0 weights with the same choice template and single-token option labels as training.
+The converter folds the adapter into the text backbone and writes Q8_0 weights with the same choice prompt and single-token option labels as training.
+The exported template ends with an empty Jinja expression so llama.cpp preserves the final newline before the answer.
+Check the rendered prompt, not just its token count: a tokenizer can encode one newline and two newlines as distinct single tokens.
 Use a distinct local name for each checkpoint and recalibrate the converted weights on development rather than borrowing the original adapter's confidence floor.
 
 ```sh

@@ -14,6 +14,7 @@ import {
 import { addOriginalCaptainText } from "./correctionMigrations";
 import { addCrewResponses } from "./inboxMigrations";
 import { migrateChanges } from "./migrateChanges";
+import { addCardAppNote } from "./migration-steps/card-app-note";
 import { addCardRowEndings } from "./migration-steps/card-row-endings";
 import {
   addHousekeepingIndexes,
@@ -92,6 +93,7 @@ export const CARD_AFTER_MERGE_MIGRATION_VERSION = MIGRATIONS.indexOf(addCardAfte
 export const CARD_FILES_MIGRATION_VERSION = MIGRATIONS.indexOf(addCardFiles) + 1;
 export const CARD_LIVE_READS_MIGRATION_VERSION = MIGRATIONS.indexOf(addCardLiveReads) + 1;
 export const CARD_ROW_ENDINGS_MIGRATION_VERSION = MIGRATIONS.indexOf(addCardRowEndings) + 1;
+export const CARD_APP_NOTE_MIGRATION_VERSION = MIGRATIONS.indexOf(addCardAppNote) + 1;
 export const PLUGIN_KIND_MIGRATION_VERSION = MIGRATIONS.indexOf(addPluginKind) + 1;
 
 /** Named boundaries keep upgrade fixtures tied to their migration, not the newest release. */

@@ -740,6 +740,14 @@ export const cardSchema = z.strictObject({
    */
   replies: z.literal(false).optional(),
   /**
+   * True on a note Infinitary wrote from its own copy rather than about the
+   * person's work (`cards.app_note`): the startup note and the first
+   * crewmate's note, which `CardService.addRecordedFirstmateNote` alone
+   * marks. It makes no notification on any surface (`CardNotifier`, #656);
+   * no emitted card can carry it, since `buildEmittedCard` names its fields.
+   */
+  appNote: z.literal(true).optional(),
+  /**
    * Who answers a reply under a card whose author cannot (`cards.answered_by`,
    * read through `cardAnswerer`): "crewmate" on the app's own card for a
    * crewmate's ask (a secret to keep or use, secrets to move in, an

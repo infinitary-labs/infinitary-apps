@@ -1,4 +1,5 @@
-import type { Card, CardMessage } from "@shared/cards";
+import { type Card, type CardMessage, cardSchema } from "@shared/cards";
+import { FIRST_CREWMATE_NOTE } from "@shared/firstCrewmateNote";
 import type { ChangePresentation } from "@shared/changePresentation";
 import * as m from "@shared/i18n/messages.generated";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
@@ -437,5 +438,104 @@ describe("CardNotifier", () => {
       expect(notice.body).toMatch(/ [a-z.]+…$/);
       expect(`${sentence.repeat(20)}`).toContain(notice.body.split("\n")[1]?.slice(0, -1).trim());
     });
+  });
+});
+
+// #656: the reporter's computer showed a notification for the update's
+// What's new note, and only turning every notification off stopped it. A
+// note Infinitary writes from its own copy asks nothing of the person, so it
+// makes no notification, while every card about their work still does.
+describe("CardNotifier and Infinitary's own notes (#656)", () => {
+  /** The first crewmate's note as `CardService.addRecordedFirstmateNote` puts it up. */
+  const appNote = (): Card =>
+    card({
+      id: "firstmate-card-8f2c41d0",
+      title: FIRST_CREWMATE_NOTE.title,
+      body: FIRST_CREWMATE_NOTE.body,
+      width: "regular",
+      appNote: true,
+    });
+  const decisionCard = (): Card =>
+    card({
+      id: "firstmate-card-3-a1b2c3",
+      priority: 30,
+      title: "Which account should the nightly backup use?",
+      body: "<p>The backup needs one account to sign in with.</p>",
+      actions: [
+        { id: "work", label: "Use the work account", variant: "primary", default: true },
+        { id: "home", label: "Use the home account", variant: "secondary" },
+      ],
+    });
+
+  it("#656 shows nothing for Infinitary's own note, then notifies for a decision arriving after it", () => {
+    const { instance, show } = notifier();
+    instance.observe([]);
+    instance.observe([appNote()]);
+    expect(show).not.toHaveBeenCalled();
+    instance.observe([appNote(), decisionCard()]);
+    expect(show).toHaveBeenCalledTimes(1);
+    expect(show.mock.calls[0]?.[0]).toMatchObject({
+      kind: "card",
+      cardId: "firstmate-card-3-a1b2c3",
+      title: m.uiCardKindDecision(),
+    });
+  });
+
+  it("#656 a view keeps the mark through the published card shape and shows nothing for the note", () => {
+    const { instance, show } = notifier();
+    const crossed = cardSchema.parse(JSON.parse(JSON.stringify(appNote())));
+    expect(crossed.appNote).toBe(true);
+    instance.observe([]);
+    instance.observe([crossed]);
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  // Bounded check of the rule: in every sequence of four broadcasts (the
+  // first seeds), with the note and a decision each absent, ready, waiting
+  // on the stage for its author's answer, waiting off the stage, or ended,
+  // the note never notifies and the decision notifies exactly as it does
+  // with no note on the stack at all.
+  it("#656 the note never notifies in any order of four broadcasts, and leaves the decision's notices as they are without it", () => {
+    type State = "absent" | "ready" | "waitingOnStage" | "away" | "ended";
+    const STATES: State[] = ["absent", "ready", "waitingOnStage", "away", "ended"];
+    const ENDED = { by: "firstmate" as const, at: 5, line: "The first mate ended this card." };
+    const inState = (base: Card, state: State): Card[] => {
+      if (state === "absent") return [];
+      if (state === "ready") return [base];
+      if (state === "waitingOnStage") return [{ ...base, awaiting: "answer", sentBackAt: 4 }];
+      if (state === "away") return [{ ...base, awaiting: "answer" }];
+      return [{ ...base, ended: ENDED }];
+    };
+    const snapshots: [State, State][] = STATES.flatMap((n) =>
+      STATES.map((d) => [n, d] as [State, State]),
+    );
+    const note = appNote();
+    const decision = decisionCard();
+    let sequences = 0;
+    const walk = (sequence: [State, State][]) => {
+      if (sequence.length < 4) {
+        for (const next of snapshots) walk([...sequence, next]);
+        return;
+      }
+      sequences += 1;
+      const shown: string[] = [];
+      const expected: string[] = [];
+      const recorder = (into: string[]) =>
+        new CardNotifier({
+          enabled: () => true,
+          focused: () => false,
+          show: (notice) => into.push(`${notice.cardId}:${notice.kind}`),
+        });
+      const both = recorder(shown);
+      const alone = recorder(expected);
+      for (const [n, d] of sequence) {
+        both.observe([...inState(note, n), ...inState(decision, d)]);
+        alone.observe(inState(decision, d));
+      }
+      if (shown.join() !== expected.join())
+        throw new Error(`Broadcasts ${JSON.stringify(sequence)} showed ${shown} not ${expected}`);
+    };
+    walk([]);
+    expect(sequences).toBe(25 ** 4);
   });
 });

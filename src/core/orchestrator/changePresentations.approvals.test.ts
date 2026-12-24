@@ -120,8 +120,11 @@ function approvedProof(approvedAt: string): LiveValidation {
   );
 }
 
-const rows = (evidence: string) => ids.map((id) => ({ id, scenario: action(id), evidence }));
+const evidence = "Both viewers matched the pricing response.";
+const rows = (words: string) => ids.map((id) => ({ id, scenario: action(id), evidence: words }));
 const occurrences = (text: string, part: string) => text.split(part).length - 1;
+// The description escapes Markdown punctuation, so a search reads it as the page shows it.
+const asShown = (markdown: string) => markdown.replace(/\\(.)/g, "$1");
 
 describe("a story whose validation record holds many check approvals", () => {
   it.each([
@@ -133,7 +136,7 @@ describe("a story whose validation record holds many check approvals", () => {
       const at = await arrange();
       seedDelivery(at.tasks, TASK, { liveValidation: approvedProof(approvedAt) });
       const staged = await stageChangePresentation(
-        { ...at.draft, validationRows: rows("Both viewers matched the pricing response.") },
+        { ...at.draft, validationRows: rows(evidence) },
         { taskId: TASK, worktree: at.worktree, dir: at.media },
       );
       const revision = await at.service.prepare(TASK, staged, at.forge);
@@ -141,7 +144,9 @@ describe("a story whose validation record holds many check approvals", () => {
       expect(saved?.liveValidation?.approvals).toHaveLength(ids.length);
       expect(JSON.stringify(saved).length).toBeGreaterThan(60_000);
       await at.publish(revision);
-      expect(at.open.mock.calls[0]?.[0].body).not.toContain(direction.words);
+      const description = asShown(at.open.mock.calls[0]?.[0].body ?? "");
+      expect(occurrences(description, evidence)).toBe(ids.length);
+      expect(description).not.toContain(direction.words);
       const card = (await at.service.completion(TASK, revision, HEAD)).body;
       expect(occurrences(card, direction.words)).toBe(ids.length);
     },
@@ -155,7 +160,7 @@ describe("a story whose validation record holds many check approvals", () => {
     const staged = await stageChangePresentation(
       {
         ...at.draft,
-        validationRows: rows("Both viewers matched the pricing response. ".repeat(16)),
+        validationRows: rows(`${evidence} `.repeat(16)),
       },
       { taskId: TASK, worktree: at.worktree, dir: at.media },
     );

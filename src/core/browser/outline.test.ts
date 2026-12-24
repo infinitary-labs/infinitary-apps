@@ -582,3 +582,189 @@ describe("the page outline", () => {
     expect(hidden).toEqual({ hidden: true });
   });
 });
+
+describe("a row the page makes clickable without a role", () => {
+  const row = (name: string, target: number): Spec => ({
+    role: "generic",
+    target,
+    properties: { clickable: true },
+    children: [text(name)],
+  });
+
+  it("reads as a clickable line with a ref and its own text", () => {
+    const outline = outlinePage(
+      tree({ role: "RootWebArea", children: [row("Inbox 3 new", 5), row("Sent", 6)] }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Inbox 3 new" [g1:e1]\nclickable "Sent" [g1:e2]');
+  });
+
+  it("gives a row that holds a button a line of its own and leaves the button its ref", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 5,
+            properties: { clickable: true },
+            children: [text("Order 7"), { role: "button", name: "Cancel", target: 6 }],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable [g1:e1]\n  text "Order 7"\n  button "Cancel" [g1:e2]');
+  });
+
+  it("keeps a marked link or checkbox in a row as its own line with its own ref", () => {
+    const marked = { clickable: true };
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 5,
+            properties: marked,
+            children: [
+              { role: "checkbox", name: "Select", target: 6, properties: marked },
+              text("Order 7"),
+              { role: "link", name: "Track", target: 7, properties: { ...marked, url: "/t" } },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe(
+      'clickable [g1:e1]\n  checkbox "Select" [g1:e2]\n  text "Order 7"\n  link "Track" [g1:e3] → /t',
+    );
+  });
+
+  it("leaves the page's own document, which Chrome marks when it listens, without a line", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        target: 4,
+        properties: { clickable: true },
+        children: [text("Whole page"), { role: "button", name: "Go", target: 6 }],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('text "Whole page"\nbutton "Go" [g1:e1]');
+  });
+
+  it("gives each marked row its ref when a marked container holds them", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 4,
+            properties: { clickable: true },
+            children: [row("Inbox", 5), row("Sent", 6)],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Inbox" [g1:e1]\nclickable "Sent" [g1:e2]');
+  });
+
+  it("holds back text someone typed beneath a marked element once the page was handed back", () => {
+    const editor: Spec = {
+      role: "generic",
+      target: 6,
+      properties: { editable: true },
+      children: [text("my private draft")],
+    };
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          { role: "generic", target: 5, properties: { clickable: true }, children: [editor] },
+        ],
+      }),
+      book(),
+      { typedOnly: true },
+    );
+    expect(outline.text).not.toContain("private draft");
+    expect(outline.words).not.toContain("private draft");
+    expect(outline.withheld).toEqual(["editable text"]);
+  });
+
+  // Real Chrome gives a label around a hidden file field the field as an ignored,
+  // marked child with no text.
+  it("gives a marked label a ref when its hidden field is an ignored marked child", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "LabelText",
+            target: 5,
+            properties: { clickable: true },
+            children: [
+              text("Upload A"),
+              { role: "none", ignored: true, target: 6, properties: { clickable: true } },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Upload A" [g1:e1]');
+  });
+
+  it("folds a label the page does not mark into its field's line", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "LabelText",
+            target: 5,
+            children: [text("Email")],
+          },
+          { role: "textbox", name: "Email", target: 6 },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('textbox "Email" [g1:e1]');
+  });
+
+  // A comment on issue 2065: a label around a display:none file field leaves no
+  // field line, so its mark (kept by clickableFromSnapshot) is the way to open it.
+  it("gives a marked label a ref even when a control follows it", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "LabelText",
+            target: 5,
+            properties: { clickable: true },
+            children: [text("Upload A")],
+          },
+          { role: "button", name: "Send", target: 8 },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Upload A" [g1:e1]\nbutton "Send" [g1:e2]');
+  });
+
+  it("gives no ref to a generic element the page does not mark", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [{ role: "generic", target: 5, children: [text("Plain")] }],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('text "Plain"');
+  });
+});

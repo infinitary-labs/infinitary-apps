@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { BrowserNode } from "./outline";
 import {
+  applyClickable,
   applyMarks,
   applyScreen,
+  clickableFromSnapshot,
   fullPageClip,
   isPageNoise,
   marksFromSnapshot,
@@ -184,5 +186,142 @@ describe("which elements the window shows", () => {
     );
     expect(shown?.box).toEqual({ x: 8, y: 200, width: 600, height: 40 });
     expect(above?.box).toBeUndefined();
+  });
+});
+
+describe("an element the page makes clickable without a role", () => {
+  // A hand-made snapshot in the shape Chromium's gives: a row Chrome reports as
+  // listening (isClickable), and a row whose pointer cursor its child inherits.
+  const strings = ["div", "span", "pointer", "auto"];
+  const snapshot = {
+    strings,
+    documents: [
+      {
+        nodes: {
+          backendNodeId: [10, 11, 12, 13, 14],
+          parentIndex: [-1, 0, 1, 0, 3],
+          isClickable: { index: [3] },
+        },
+        layout: {
+          nodeIndex: [0, 1, 2, 3, 4],
+          styles: [[3], [2], [2], [3], [3]],
+        },
+      },
+    ],
+  };
+
+  it("names the row with its own cursor or listener, not each child that inherits the cursor", () => {
+    expect([...clickableFromSnapshot(snapshot)].sort()).toEqual([11, 13]);
+  });
+
+  it("marks the accessibility node the row belongs to", () => {
+    const row: BrowserNode = {
+      id: "1",
+      role: "generic",
+      name: "",
+      ignored: false,
+      childIds: [],
+      target: 11,
+      properties: {},
+    };
+    const [marked] = applyClickable([row], clickableFromSnapshot(snapshot));
+    expect(marked?.properties.clickable).toBe(true);
+    expect(row.properties.clickable).toBeUndefined();
+  });
+});
+
+describe("a label the page marks clickable", () => {
+  // A comment on issue 2065. Chromium marks each label whose field is enabled.
+  // A field counts as drawn when its box has a size inside the page and its
+  // visibility is visible. Nodes (backend ids 20 to 35):
+  //   body 20
+  //   label 21 around a file field 22 the page does not lay out (display: none)
+  //   field 23 id=email, drawn; label 24 for=email, after it
+  //   label 25 around a drawn field 26
+  //   label 27 for=gone, naming a field 28 the page does not lay out
+  //   label 29 around field 30 with visibility: hidden
+  //   label 31 around field 32 with a box of no size
+  //   label 33 around field 34 moved off the page at left -9999px
+  //   label 35 around field 36 whose box is 0.1 px each way, as a file field is often hidden
+  const strings = [
+    "body",
+    "label",
+    "input",
+    "for",
+    "email",
+    "id",
+    "type",
+    "file",
+    "gone",
+    "visible",
+    "hidden",
+  ];
+  const names = [0, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2];
+  const parents = [-1, 0, 1, 0, 0, 0, 5, 0, 0, 0, 9, 0, 11, 0, 13, 0, 15];
+  const attributes: number[][] = [
+    [],
+    [],
+    [6, 7],
+    [5, 4],
+    [3, 4],
+    [],
+    [],
+    [3, 8],
+    [5, 8],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+  ];
+  const drawn = [0, 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16];
+  const box = (id: number) =>
+    id === 12
+      ? [10, 10, 0, 0]
+      : id === 16
+        ? [10, 10, 0.1, 0.1]
+        : id === 14
+          ? [-9999, 10, 100, 20]
+          : [10, 10, 100, 20];
+  const snapshot = {
+    strings,
+    documents: [
+      {
+        nodes: {
+          nodeName: names,
+          backendNodeId: names.map((_, at) => 20 + at),
+          parentIndex: parents,
+          attributes,
+          isClickable: { index: [1, 4, 5, 7, 9, 11, 13, 15] },
+        },
+        layout: {
+          nodeIndex: drawn,
+          bounds: drawn.map(box),
+          styles: drawn.map((at) => [0, at === 10 ? 10 : 9]),
+        },
+      },
+    ],
+  };
+
+  it("drops the mark of a label whose field the page draws, whether it wraps it or names it by for", () => {
+    const marked = clickableFromSnapshot(snapshot);
+    expect(marked.has(24)).toBe(false);
+    expect(marked.has(25)).toBe(false);
+  });
+
+  it("keeps the mark of a label around a file field the page does not lay out", () => {
+    expect(clickableFromSnapshot(snapshot).has(21)).toBe(true);
+  });
+
+  it("keeps the mark of a label whose for names a field the page does not lay out", () => {
+    expect(clickableFromSnapshot(snapshot).has(27)).toBe(true);
+  });
+
+  it("keeps the mark of a label whose field is visibility hidden, has no size, is a fraction of a pixel or sits off the page", () => {
+    const marked = clickableFromSnapshot(snapshot);
+    expect([29, 31, 33, 35].map((id) => marked.has(id))).toEqual([true, true, true, true]);
   });
 });

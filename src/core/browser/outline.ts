@@ -686,6 +686,50 @@ export function outlinePage(
     return text;
   };
 
+  const subtreeText = (id: string, held = new Set<string>()): string => {
+    const node = byId.get(id);
+    if (!node || held.has(id)) return "";
+    held.add(id);
+    if (node.role === "StaticText") return node.name;
+    return node.childIds.map((child) => subtreeText(child, held)).join(" ");
+  };
+
+  /**
+   * What sits beneath a clickable element: `own` for editable text or another
+   * marked element, which the normal walk must read itself (the first keeps what
+   * someone typed out of the line, the second keeps its own ref), except a marked
+   * element Chrome gives ignored and with no text, such as a hidden field, which
+   * has no line to keep; else `control`
+   * for a control with a ref of its own.
+   */
+  const beneath = (id: string, held = new Set<string>()): "own" | "control" | undefined => {
+    const node = byId.get(id);
+    if (!node || held.has(id)) return undefined;
+    held.add(id);
+    let found: "control" | undefined;
+    for (const child of node.childIds) {
+      const next = byId.get(child);
+      if (!next) continue;
+      // Chrome marks links, enabled inputs and any control with a listener: a
+      // control keeps its own line whether marked or not, and is not read inside.
+      if (CONTROLS.has(next.role)) {
+        found = "control";
+        continue;
+      }
+      // Chrome marks a field the page hides too, and it comes ignored with no text:
+      // it gets no line, so it is no row for the one around it.
+      const row =
+        next.properties.clickable === true && (!next.ignored || squash(subtreeText(child)));
+      if (typedInto(next) || row) {
+        return "own";
+      }
+      const deeper = beneath(child, held);
+      if (deeper === "own") return "own";
+      found = deeper ?? found;
+    }
+    return found;
+  };
+
   // `check` is the human check a node sits in, whose controls only the captain uses.
   const walk = (id: string, depth: number, shown?: boolean, check?: string): void => {
     const node = byId.get(id);
@@ -729,6 +773,34 @@ export function outlinePage(
         }
       }
       return;
+    }
+    // A row the page makes clickable with no role: a line with a ref. A label
+    // reaches here only when its field is not drawn (`clickableFromSnapshot`).
+    if (
+      node.properties.clickable === true &&
+      node.target !== undefined &&
+      node.role !== "RootWebArea" &&
+      !LEAVES.has(node.role)
+    ) {
+      const inside = beneath(node.id);
+      const text = inside ? "" : squash(subtreeText(node.id));
+      if (inside !== "own" && (inside || text)) {
+        const name = text ? `${quoted(text)} ` : "";
+        if (text) words.push(text);
+        emit(
+          depth,
+          `clickable ${name}[${refs.refFor(node.target, "clickable", text, check)}]${annotation(node, marks)}`,
+          "clickable",
+          onScreen,
+          text || undefined,
+        );
+        if (inside) {
+          for (const child of node.childIds) walk(child, depth + 1, onScreen, check);
+        } else {
+          fold(node.id);
+        }
+        return;
+      }
     }
     if (node.ignored) {
       for (const child of node.childIds) walk(child, depth, onScreen, check);

@@ -44,9 +44,14 @@ export type PageSnapshot = {
       attributes?: number[][];
       /** Index of each node's parent in this list, or -1 for a root. */
       parentIndex?: number[];
+      /** Nodes Chrome reports as having a click listener of their own. */
+      isClickable?: { index?: number[] };
     };
-    /** The laid-out nodes: each one's index in `nodes`, and its box on the page. */
-    layout?: { nodeIndex?: number[]; bounds?: number[][] };
+    /**
+     * The laid-out nodes: each one's index in `nodes`, its box on the page,
+     * and the computed styles asked for (`cursor`, `visibility`), as string indexes.
+     */
+    layout?: { nodeIndex?: number[]; bounds?: number[][]; styles?: number[][] };
     /** How far the document is scrolled, in the page's own pixels. */
     scrollOffsetX?: number;
     scrollOffsetY?: number;
@@ -111,6 +116,130 @@ export function applyScreen(nodes: readonly BrowserNode[], screen: PageScreen): 
     const box = screen.boxes?.get(node.target);
     return { ...node, onScreen: screen.onScreen.has(node.target), ...(box ? { box } : {}) };
   });
+}
+
+/** The computed styles the host asks the snapshot for: `clickableFromSnapshot` reads both, in this order. */
+export const SNAPSHOT_STYLES = ["cursor", "visibility"];
+
+/**
+ * The elements a page makes clickable without giving them a role: ones
+ * Chrome reports with a click listener, and ones whose pointer cursor is
+ * their own, not inherited from a parent that already shows it. A page
+ * that listens on `document` (as Bootstrap does) shows only the cursor.
+ * Chrome also marks each label with an enabled field; a label whose field the
+ * page draws is left out, since it folds into that field's line.
+ */
+export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
+  const clickable = new Set<number>();
+  const strings = snapshot.strings ?? [];
+  for (const document of snapshot.documents ?? []) {
+    const nodes = document.nodes;
+    if (!nodes) continue;
+    const ids = nodes.backendNodeId ?? [];
+    const parents = nodes.parentIndex ?? [];
+    const pointer = new Set<number>();
+    const { nodeIndex = [], styles = [] } = document.layout ?? {};
+    for (let at = 0; at < nodeIndex.length; at += 1) {
+      const node = nodeIndex[at];
+      if (node !== undefined && textAt(strings, styles[at]?.[0]) === "pointer") pointer.add(node);
+    }
+    const listening = new Set(nodes.isClickable?.index ?? []);
+    const fieldsShown = shownFields(document, strings);
+    for (let index = 0; index < ids.length; index += 1) {
+      const id = ids[index];
+      if (id === undefined) continue;
+      // Chrome marks every label whose field is enabled, and a click on one only
+      // reaches its field, which a visible field already has a ref for. A field
+      // the page does not draw has no line, so its label is the way to open it.
+      if (
+        textAt(strings, nodes.nodeName?.[index]).toUpperCase() === "LABEL" &&
+        fieldsShown.covers(index)
+      ) {
+        continue;
+      }
+      const parent = parents[index];
+      const inherited = parent !== undefined && pointer.has(parent);
+      if (listening.has(index) || (pointer.has(index) && !inherited)) clickable.add(id);
+    }
+  }
+  return clickable;
+}
+
+const FIELDS = new Set(["INPUT", "SELECT", "TEXTAREA"]);
+
+type SnapshotDocument = NonNullable<PageSnapshot["documents"]>[number];
+
+/**
+ * The labels whose field the page draws, built once per document so each label
+ * costs one lookup. A field counts as drawn when its box is at least 1 px each
+ * way (the least a click can land on, as `boxOf` judges) and reaches into the
+ * page, and its visibility is visible. A field that is not drawn keeps no
+ * usable ref: `display: none` and `visibility: hidden` leave it out of the
+ * accessibility tree, and a tiny or off-page one keeps a line no click reaches.
+ */
+function shownFields(
+  document: SnapshotDocument,
+  strings: string[],
+): { covers: (label: number) => boolean } {
+  const nodes = document.nodes;
+  const names = nodes?.nodeName ?? [];
+  const parents = nodes?.parentIndex ?? [];
+  const attributes = nodes?.attributes ?? [];
+  const { nodeIndex = [], bounds = [], styles = [] } = document.layout ?? {};
+  const drawn = new Set<number>();
+  for (let at = 0; at < nodeIndex.length; at += 1) {
+    const node = nodeIndex[at];
+    const [x = 0, y = 0, width = 0, height = 0] = bounds[at] ?? [];
+    if (node === undefined || width < 1 || height < 1 || x + width <= 0 || y + height <= 0) {
+      continue;
+    }
+    const visibility = textAt(strings, styles[at]?.[1]);
+    if (visibility === "visible") drawn.add(node);
+  }
+  const wrapped = new Set<number>();
+  const named = new Set<string>();
+  names.forEach((name, index) => {
+    if (!FIELDS.has(textAt(strings, name).toUpperCase()) || !drawn.has(index)) return;
+    let up = parents[index];
+    while (up !== undefined && up >= 0) {
+      if (textAt(strings, names[up]).toUpperCase() === "LABEL") {
+        wrapped.add(up);
+        break;
+      }
+      up = parents[up];
+    }
+    const pairs = attributes[index] ?? [];
+    for (let pair = 0; pair + 1 < pairs.length; pair += 2) {
+      if (textAt(strings, pairs[pair]).toLowerCase() === "id") {
+        named.add(textAt(strings, pairs[pair + 1]));
+      }
+    }
+  });
+  return {
+    covers: (label) => {
+      if (wrapped.has(label)) return true;
+      const pairs = attributes[label] ?? [];
+      for (let pair = 0; pair + 1 < pairs.length; pair += 2) {
+        if (textAt(strings, pairs[pair]).toLowerCase() === "for") {
+          return named.has(textAt(strings, pairs[pair + 1]));
+        }
+      }
+      return false;
+    },
+  };
+}
+
+/** Mark each node whose element the page makes clickable, so the outline can give it a ref. */
+export function applyClickable(
+  nodes: readonly BrowserNode[],
+  clickable: ReadonlySet<number>,
+): BrowserNode[] {
+  if (clickable.size === 0) return [...nodes];
+  return nodes.map((node) =>
+    node.target !== undefined && clickable.has(node.target)
+      ? { ...node, properties: { ...node.properties, clickable: true } }
+      : node,
+  );
 }
 
 function textAt(strings: string[], index: number | undefined): string {

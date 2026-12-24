@@ -75,8 +75,8 @@ export type CompileOptions = {
   extensionDir: string;
   kind: PersonalModuleKind;
   cacheRoot: string;
-  /** This panel's `KeptFiles`; without it every file is parsed. */
-  kept?: KeptFiles;
+  /** This panel's `ParsedFiles`; without it every file is parsed. */
+  parsed?: ParsedFiles;
 };
 
 /**
@@ -86,7 +86,7 @@ export type CompileOptions = {
  * on the files around it, so every compile looks that up again. A compile
  * that succeeds drops the files its graph no longer reaches.
  */
-export type KeptFiles = Map<string, ParsedFile>;
+export type ParsedFiles = Map<string, ParsedFile>;
 
 type ParsedFile = {
   source: string;
@@ -182,16 +182,15 @@ export async function compilePersonalModule(options: CompileOptions): Promise<Co
       continue;
     }
     const key = `${options.kind}:${rel}`;
-    const held = options.kept?.get(key);
-    const parsed =
-      held?.source === source ? held : parseFile(source, path, options.extensionId, rel);
-    options.kept?.set(key, parsed);
+    const held = options.parsed?.get(key);
+    const file = held?.source === source ? held : parseFile(source, path, options.extensionId, rel);
+    options.parsed?.set(key, file);
     const rewritten = await rewriteImports({
       ...options,
       extensionRoot,
       filePath: path,
       fileRelative: rel,
-      parsed,
+      file,
     });
     modules.set(path, { path, relative: rel, source, output: rewritten.output });
     for (const local of rewritten.locals) {
@@ -199,8 +198,8 @@ export async function compilePersonalModule(options: CompileOptions): Promise<Co
     }
   }
   const reached = new Set([...modules.values()].map((m) => `${options.kind}:${m.relative}`));
-  for (const key of options.kept?.keys() ?? []) {
-    if (key.startsWith(`${options.kind}:`) && !reached.has(key)) options.kept?.delete(key);
+  for (const key of options.parsed?.keys() ?? []) {
+    if (key.startsWith(`${options.kind}:`) && !reached.has(key)) options.parsed?.delete(key);
   }
   const ordered = [...modules.values()].sort((a, b) => a.relative.localeCompare(b.relative));
   const hash = contentHash(options.kind, ordered);
@@ -309,7 +308,7 @@ type RewriteInput = CompileOptions & {
   extensionRoot: string;
   filePath: string;
   fileRelative: string;
-  parsed: ParsedFile;
+  file: ParsedFile;
 };
 
 type Span = { start: number; end: number };
@@ -398,7 +397,7 @@ async function rewriteImports(input: RewriteInput): Promise<{ output: string; lo
   const replacements: Replacement[] = [];
   const locals: string[] = [];
   let hostImportIndex = 0;
-  for (const site of input.parsed.imports) {
+  for (const site of input.file.imports) {
     const { specifier } = site;
     if (isLocal(specifier) && extname(specifier) === STYLESHEET_EXTENSION) {
       if (input.kind === "server") {
@@ -452,7 +451,7 @@ async function rewriteImports(input: RewriteInput): Promise<{ output: string; lo
     replacements.push({ ...site.statementAt, text: lines.join("\n") });
   }
 
-  let output = input.parsed.output;
+  let output = input.file.output;
   for (const replacement of replacements.sort((a, b) => b.start - a.start)) {
     output = output.slice(0, replacement.start) + replacement.text + output.slice(replacement.end);
   }

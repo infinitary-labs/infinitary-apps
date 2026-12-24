@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } fro
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { compilePersonalModule, type KeptFiles } from "./compiler";
+import { compilePersonalModule, type ParsedFiles } from "./compiler";
 
 /**
  * The rule: a compile that uses the files kept from earlier compiles answers
@@ -49,7 +49,7 @@ const versions: Version[] = PANEL_TEXTS.flatMap((panel, p) =>
 let caches = 0;
 
 /** Every output file's text by its path, or the refusal; a cache of its own, so nothing already written hides an answer. */
-async function answer(version: Version, kept?: KeptFiles): Promise<string> {
+async function answer(version: Version, kept?: ParsedFiles): Promise<string> {
   const cacheRoot = join(root, "cache", String(caches++));
   try {
     const { hash, outputDir } = await compilePersonalModule({
@@ -57,7 +57,7 @@ async function answer(version: Version, kept?: KeptFiles): Promise<string> {
       extensionDir: version.dir,
       kind: "panel",
       cacheRoot,
-      kept,
+      parsed: kept,
     });
     const files = readdirSync(outputDir, { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".mjs"))
@@ -79,12 +79,12 @@ describe("a panel compiled with the files kept from earlier versions", () => {
     // Each working panel builds three ways; a missing `./lib` and a syntax error are the two refusals.
     expect(new Set(fromNothing.values()).size).toBe(8);
     // Orders that leave the same files kept answer the third version alike, so each such state runs once.
-    const states = new Map<string, { kept: KeptFiles; orders: string[] }>();
+    const states = new Map<string, { kept: ParsedFiles; orders: string[] }>();
     for (const first of versions) {
-      const afterFirst: KeptFiles = new Map();
+      const afterFirst: ParsedFiles = new Map();
       await answer(first, afterFirst);
       for (const second of versions) {
-        const kept: KeptFiles = new Map(afterFirst);
+        const kept: ParsedFiles = new Map(afterFirst);
         await answer(second, kept);
         const key = JSON.stringify([...kept].sort());
         const state = states.get(key) ?? { kept, orders: [] };

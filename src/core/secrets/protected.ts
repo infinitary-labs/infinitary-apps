@@ -1510,7 +1510,7 @@ export class ProtectedSecrets implements SecretsBackend {
           options.expectedRevision !== (previous?.revision ?? null))
       )
         return undefined;
-      // Invalidate already-prepared uses even if a remove/add would reuse a version number.
+      // The epoch voids an approval being saved; the count ends uses of this secret, even at a reused version.
       this.materialEpoch += 1;
       this.secretWrites.set(ref, (this.secretWrites.get(ref) ?? 0) + 1);
       this.endReadAccess();

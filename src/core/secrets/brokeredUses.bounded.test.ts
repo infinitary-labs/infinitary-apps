@@ -18,6 +18,7 @@ import { SecretVault } from "./vault";
 // just after each record or value it reads, and while it waits to start.
 const SECRETS = ["calendar-sign-in", "notes-sign-in", "studio-sign-in"] as const;
 const CHANGES = ["replaced", "removed", "added again"] as const;
+const BUDGET = { timeout: 15_000 };
 const keptValue = (ref: string) => `invented-lasting-key-${ref}`;
 
 afterEach(() => vi.restoreAllMocks());
@@ -121,8 +122,8 @@ async function world() {
 }
 
 describe("a service use is sent exactly when none of its own secrets changed", () => {
-  // Each half of the moments is a test of its own, within one test's time limit
-  // on a computer whose disk is slow to sync.
+  // Each half of the moments is a test of its own, so none nears BUDGET, which
+  // leaves room for a computer whose disk is slow to sync.
   const named = [1, 2].flatMap((secrets) =>
     SECRETS.flatMap((changed) =>
       CHANGES.flatMap((change) =>
@@ -132,6 +133,7 @@ describe("a service use is sent exactly when none of its own secrets changed", (
   );
   it.each(named)(
     "naming $secrets of them, with $changed $change just $side each read",
+    BUDGET,
     async ({ secrets, changed, change, side }) => {
       const w = await world();
       const refs: readonly string[] = SECRETS.slice(0, secrets);

@@ -155,7 +155,9 @@ describe("a task's stay holder (INF-15980)", () => {
     expect(cases).toBe(11111);
   }, 600_000);
 
-  it("lets what holds the stay pass every door of it while others still meet the hold", async () => {
+  // The move's own working copy orders and a close its steps start pass; a switch or a reopen a
+  // listener starts inside the move's steps still meets the hold (the let-go tests in placedMoveLetGo).
+  it("lets what holds the stay pass its working copy and close doors, and meet the hold at every other", async () => {
     const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => 1 });
     seedTask(tasks, { id: TASK, title: "Show the gauge's scale", status: "queued" });
     start(tasks, TASK);
@@ -163,7 +165,10 @@ describe("a task's stay holder (INF-15980)", () => {
     // A close while the move holds it: refused for anyone else, nothing taken.
     expect(tasks.stays.take(TASK, "close")).toBe(false);
     for (const actor of ACTORS) {
-      expect(tasks.stays.asHolder(TASK, () => tasks.stays.door(TASK, actor).kind)).toBe("pass");
+      const own = actor === "working-copy-order" || actor === "close";
+      expect(tasks.stays.asHolder(TASK, () => tasks.stays.door(TASK, actor).kind)).toBe(
+        own ? "pass" : met(tasks.stays.hold(TASK), actor),
+      );
       expect(tasks.stays.door(TASK, actor).kind).toBe(met(tasks.stays.hold(TASK), actor));
     }
     const answer = tasks.stays.door(TASK, "account-switch");

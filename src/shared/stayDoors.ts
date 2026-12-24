@@ -17,7 +17,11 @@ export type StayDoor =
  * `ending`: `queue` waits behind what took it and goes on once it is open
  * again, `drop` is refused and changes nothing. An `ended` stay refuses
  * every actor. A door's callers name their row by its key, so the type
- * checker refuses a caller with no row here (`StayActor`).
+ * checker refuses a caller with no row here (`StayActor`). `holder` marks
+ * the rows whose door also passes the steps of what holds the stay
+ * (`StayHolder.asHolder`): its working copy orders and a close its own steps
+ * start. Every other row is refused or waits even when something the holder
+ * runs, such as a listener its record write calls, asks it.
  */
 // i18n-exempt: reasons for the build and its readers, never shown to a person
 export const STAY_ACTORS = {
@@ -80,6 +84,7 @@ export const STAY_ACTORS = {
     ending: "drop",
     what: "an order to its working copy",
     why: "the copy is the move's to pack, carry and undo; an order from anything else waits for the stay it acts on",
+    holder: true,
   },
   "home-line-claim": {
     door: "line-claim",
@@ -92,10 +97,11 @@ export const STAY_ACTORS = {
     ending: "queue",
     what: "closing it",
     why: "a close waits for the move to land or stay, and then closes the task where it is",
+    holder: true,
   },
 } as const satisfies Record<
   string,
-  { door: StayDoor; ending: "queue" | "drop"; what: string; why: string }
+  { door: StayDoor; ending: "queue" | "drop"; what: string; why: string; holder?: true }
 >;
 
 /** An actor that passes a door: a row of `STAY_ACTORS`. */

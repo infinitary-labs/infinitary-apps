@@ -1872,7 +1872,7 @@ Only an open stay accepts work.
 - **What takes it.**
   A move takes the open stay at its safe pause, just before the conversation is let go, and gives a new open stay at its commit (`TaskPlacement.commitComputerMove`), or the same stay back when it ends before the commit (`giveStayBack`); a restart that finds a move that is not crossing or undoing gives a stay it took back.
   A close or a discard takes it as it begins, waiting first behind a move that holds it, and ends it once the task's record is closed, or gives it back when the close did not close (`TaskClose.closeTask`, `endStay`).
-  What holds the stay passes every door of it, so the move's own working copy orders and the close's pass (`StayHolder.asHolder`).
+  What holds the stay passes only the doors its row marks for it, so the move's own working copy orders and a close its steps start pass (`StayHolder.asHolder`, `holder`); a switch, a reopen or a turn its steps reach, such as through a listener, meets the door as any other caller does.
 - **An older computer.**
   The doors are the home's, so a computer on a build without them keeps its own guards: the move still refuses a line claim there while it waits on its work, and that computer's line confirmations stay as they are.
 

@@ -1,5 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { atDoor, StayRefused, type StayActor, type StayDoorAnswer } from "@shared/stayDoors";
+import {
+  atDoor,
+  STAY_ACTORS,
+  StayRefused,
+  type StayActor,
+  type StayDoorAnswer,
+} from "@shared/stayDoors";
 import type { StayHold, StayTaker } from "@shared/workStay";
 import { KeyedTurns } from "../keyedTurns";
 import type { TaskPlacement } from "./taskPlacement";
@@ -17,7 +23,7 @@ export class StayHolder {
   private readonly turns = new KeyedTurns();
   /** Each ending stay's release, which its queue's first slot waits on; settled by `settle`. */
   private readonly gates = new Map<string, () => void>();
-  /** The task whose stay's holder runs the code under way, so its own steps pass (`asHolder`). */
+  /** The task whose stay's holder runs the code under way, so its own steps pass their doors (`asHolder`). */
   private readonly holding = new AsyncLocalStorage<string>();
 
   constructor(private readonly placement: Pick<TaskPlacement, "stayHold" | "takeStay">) {}
@@ -28,13 +34,17 @@ export class StayHolder {
 
   /**
    * What `actor` meets at its door for the task now (`atDoor`). What holds
-   * the stay passes every door of its own ending stay: the working copy is
-   * the move's to pack, carry and undo and the close's to save, and a close
-   * a move's own steps start must not wait behind that move.
+   * the stay passes the doors of its own ending stay whose rows say
+   * `holder`: the working copy is the move's to pack, carry and undo and the
+   * close's to save, and a close a move's own steps start must not wait
+   * behind that move. Any other actor its steps reach, such as an account
+   * switch a listener starts, meets the door as any other caller does.
    */
   door(taskId: string, actor: StayActor): StayDoorAnswer {
     const hold = this.hold(taskId);
-    if (hold.state === "ending" && this.holding.getStore() === taskId) return { kind: "pass" };
+    const row: { holder?: true } = STAY_ACTORS[actor];
+    if (hold.state === "ending" && row.holder && this.holding.getStore() === taskId)
+      return { kind: "pass" };
     return atDoor(taskId, hold, actor);
   }
 

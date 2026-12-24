@@ -134,6 +134,7 @@ pnpm -s score:merge --study report "$D/jev-ten.json" "$D/model-test.json" \
 Pass additional public model reports after the finalist to include their precision, recall, F1, exact accuracy, answer rate and wrong merges on the page.
 The frozen gate requires a complete run with zero wrong merges, F1 and exact accuracy both strictly above the ten Jev runs' means, and every answer under one second locally.
 The maximum includes the request and response for a decoder, or tokenization through reading back the scores for an encoder.
+The JSON report also records the median, averaging the two middle durations for an even number of cases.
 Only a failed 4B decoder gate calls for a second experiment with its larger sibling: `clef` for Qwen or `gemma12` for Gemma.
 Report that conditional comparison separately; the same frozen cases no longer constitute an independent test of the decision to scale up.
 

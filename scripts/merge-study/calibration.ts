@@ -1,5 +1,6 @@
 import { mergeChoice } from "@core/decisions/mergeQuestion";
 import type { DecisionOutcome } from "@shared/decisions";
+import { median } from "../test-workload";
 import type { Example } from "./inputs";
 import { disposition, mergeMetrics, wrongMerge } from "./metrics";
 
@@ -87,10 +88,10 @@ export function apply(example: Example, prediction: Prediction, calibration: Cal
 }
 
 export function summarize(rows: ReturnType<typeof result>[]) {
-  const times = rows.map((r) => r.ms).sort((a, b) => a - b);
+  const times = rows.map((r) => r.ms);
   return {
     ...mergeMetrics(rows),
-    medianMs: times[Math.floor(times.length / 2)]!,
+    medianMs: median(times),
     maxMs: Math.max(...times),
   };
 }

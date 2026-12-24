@@ -27,7 +27,7 @@ type Step =
   | { kind: "give"; taker: StayTaker }
   /** The move that holds the stay commits where it lands, as `ComputerMoves` does. */
   | { kind: "commit" }
-  /** The close or discard that holds the stay closes the task's record, as `TaskClose` does. */
+  /** The close or discard that holds the stay closes the task's record, as `TaskClosing` does. */
   | { kind: "close" }
   /** The task starts again on the computer it is on. */
   | { kind: "start" }

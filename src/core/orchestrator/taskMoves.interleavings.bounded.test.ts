@@ -665,14 +665,27 @@ it("a turn that fails where the task landed closes it only once the copy it left
     await w.retiring.promise;
     const landed = w.latestClient();
     if (!landed?.isStreaming()) throw new Error("the crewmate did not go on where it landed");
+    // The close purges every wake queued about the task, so the first mate's notice comes after it.
+    const told: { kind: string; record: string }[] = [];
+    w.h.supervisor.setFirstmateHooks({
+      notifyOp: ({ facts }) => {
+        told.push({ kind: facts.kind, record: w.record().status });
+      },
+      retryConverse: () => {},
+    });
+    const finished = () => w.h.events.filter(({ type }) => type === "task_finished");
     landed.failPrompt("the model client stopped answering");
     await tick();
     expect(w.record().status).toBe("active");
+    expect(told).toEqual([]);
+    expect(finished()).toEqual([]);
     w.deliverRemoval.resolve();
     await w.drain();
     await tick();
     expect(w.removals).toEqual([{ computer: SOURCE, owner: DESTINATION, verified: true }]);
     expect(w.record()).toMatchObject({ status: "dropped", closedReason: "failed" });
+    expect(told).toEqual([{ kind: "task-failed", record: "dropped" }]);
+    expect(finished()).toHaveLength(1);
     expect(w.live()).toEqual([]);
   } finally {
     await w.close();

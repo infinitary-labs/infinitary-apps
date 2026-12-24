@@ -692,6 +692,11 @@ export class TaskClosing {
    * launch on the turn that hears the merge (#574), closes the record done as
    * that merge, since the merge is what the task delivered; the failure stays
    * on its timeline as a problem.
+   *
+   * `closed` runs once the record is closed, by this close or by one that came
+   * first: before this returns, or later when the close waits behind a move.
+   * What tells of the close belongs in it, since the close purges every wake
+   * queued about the task.
    */
   closeRecord(
     taskId: string,
@@ -699,6 +704,7 @@ export class TaskClosing {
     error: string | undefined,
     actor: "captain" | "firstmate" | "host",
     typed?: TypedFailure,
+    closed?: () => void,
   ): void {
     // The close door: a cancel or a failure asked while a move holds the
     // task's stay closes once the move landed or stayed, where the task is then.
@@ -707,10 +713,13 @@ export class TaskClosing {
       void stays
         .enter(taskId, "close")
         .then(async (door) => {
-          if (door.kind !== "pass") return;
+          if (door.kind !== "pass") {
+            closed?.();
+            return;
+          }
           // The move opened its conversation again meanwhile.
           await this.host.stopRuntime(taskId);
-          this.closeRecord(taskId, status, error, actor, typed);
+          this.closeRecord(taskId, status, error, actor, typed, closed);
         })
         .catch((caught: unknown) => console.warn(`[close] ${taskId}: ${String(caught)}`));
       return;
@@ -772,6 +781,7 @@ export class TaskClosing {
     this.host.asksMoved?.();
     void this.retireDeliveryChildren(taskId, this.host.tasks.get(taskId)?.title);
     void this.retireWorkspace(taskId);
+    closed?.();
   }
 
   /**

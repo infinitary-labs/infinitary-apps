@@ -104,17 +104,26 @@ export class CrewStops {
           note("cancelled-record");
           // A crewmate never cancels: its one interrupt is a review's stop.
           const actor = source.actor === "crewmate" ? "host" : source.actor;
-          this.core.settling.closing.closeRecord(record.id, "cancelled", undefined, actor);
-          this.core.options.broadcastEvent({
-            type: "task_finished",
-            taskId,
-            status: "cancelled",
-            title: record.title,
-          });
-          this.core.facts.broadcastCrewCounts();
-          // As `finish` does: the record may be what a queued row, or an
-          // active task's wait (FI3-250), is waiting on.
-          void this.core.watch.sweepGates(this.core.now());
+          const closed = () => {
+            this.core.options.broadcastEvent({
+              type: "task_finished",
+              taskId,
+              status: "cancelled",
+              title: record.title,
+            });
+            this.core.facts.broadcastCrewCounts();
+            // As `finish` does: the record may be what a queued row, or an
+            // active task's wait (FI3-250), is waiting on.
+            void this.core.watch.sweepGates(this.core.now());
+          };
+          this.core.settling.closing.closeRecord(
+            record.id,
+            "cancelled",
+            undefined,
+            actor,
+            undefined,
+            closed,
+          );
         } else {
           note("no-turn");
         }
@@ -279,10 +288,21 @@ export class CrewStops {
       // a sign-in or an allowance from its words (a client exit is a session
       // failure, docs/quota.md "Typed cut-offs").
       const typed = task.session?.controlProfile.failureSignals === "typed" ? {} : undefined;
-      this.core.settling.closing.closeRecord(task.id, status, error, "host", typed);
+      this.core.settling.closing.closeRecord(task.id, status, error, "host", typed, () =>
+        this.tellFinished(task, status, error),
+      );
     } else {
       this.core.options.inbox.purgeTask(task.id);
+      this.tellFinished(task, status, error);
     }
+  }
+
+  /** What follows a crewmate's cancelled or failed end, once its record is closed (`finish`). */
+  private tellFinished(
+    task: TaskRuntime,
+    status: "cancelled" | "failed",
+    error: string | undefined,
+  ): void {
     if (status === "failed") {
       // After the purge and straight to the Firstmate: the task is closed,
       // so a triage wake would be set aside unread (WI-2), and a terminal

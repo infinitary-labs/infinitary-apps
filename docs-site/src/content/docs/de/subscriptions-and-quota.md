@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "128b403c969dd821"
   "#your-google-ai-plan-through-antigravity":
-    "a07c13bd659ada50"
+    "a58013b0a19ab6ec"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -149,7 +149,7 @@ Infinitary fragt Antigravity direkt nach deiner Anmeldung, beim Start, alle paar
 Die Orchestrator-Modelle von Antigravity werden ausgelassen, weil Antigravitys eigene Einstellungen ihren Planer, ihren Ausführer und ihren Denkaufwand wählen und Infinitary diese weder wählen noch anzeigen kann.
 Die Claude-Modelle deines Tarifs starten unter **Nicht in Gebrauch** in **Modelle**, sodass deine Crew das Claude-Kontingent deines Tarifs erst verbraucht, wenn du selbst eines einer Stufe zuordnest.
 Auf der **Modelltafel** listet das Denkaufwand-Menü jedes Antigravity-Modells die Stufen auf, die Antigravity diesem Modell anbietet, einschließlich **Sehr hoch** und **Max.**; ein Modell ohne Stufen zeigt **Modellstandard**.
-Sein Kontingent wird alle fünf Minuten gelesen, solange deine Crew damit arbeitet, und wenn du **Intelligenz** öffnest oder auf **Aktualisieren** drückst.
+Sein Kontingent wird beim Start von Infinitary und danach alle fünf Minuten gelesen, wie bei Claude und Codex, und wenn du **Intelligenz** öffnest oder auf **Aktualisieren** drückst.
 Google gibt jeder Gruppe von Modellen ein eigenes Wochenkontingent, deshalb zeigt die Zeile eine Anzeige für die Gemini-Modelle und eine für die Claude- und GPT-Modelle.
 Ist eine Gruppe aufgebraucht, pausieren nur die Crewmitglieder auf den Modellen dieser Gruppe, bis ihr Kontingent zurückgesetzt wird, und die andere Gruppe arbeitet weiter.
 

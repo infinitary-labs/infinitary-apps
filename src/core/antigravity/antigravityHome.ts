@@ -123,6 +123,7 @@ export class AntigravityHome {
     quota: {
       latest: () => QuotaSnapshotView | undefined;
       refresh: Pick<QuotaService, "refresh">["refresh"];
+      onScheduled?: Pick<QuotaService, "onScheduled">["onScheduled"];
     },
     noteCutOff: (accountId: string, cutOff: CutOff) => void,
     offers: { served: Pick<ServedModels, "refresh">; accountsDir: string },
@@ -143,6 +144,7 @@ export class AntigravityHome {
         this.movedNow = { label: settled.label, removed: settled.removed, at: Date.now() };
     });
     this.quota = quota;
+    quota.onScheduled?.(() => this.scheduled());
     this.noteCutOff = noteCutOff;
     this.allowance = new AntigravityAllowance({
       accounts: antigravityAccounts(
@@ -262,6 +264,14 @@ export class AntigravityHome {
   async press(): Promise<boolean> {
     await this.settling;
     return (await this.allowance?.onPress()) ?? false;
+  }
+
+  /**
+   * The quota schedule asked for a reading, as it does of every provider the
+   * sensor reads: read the active account once, with no turn and no press.
+   */
+  scheduled(): void {
+    void this.settling?.then(() => this.allowance?.onSchedule());
   }
 
   /**

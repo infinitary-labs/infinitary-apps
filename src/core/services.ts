@@ -1090,6 +1090,7 @@ export async function createServices(
     ticker,
     settings,
     outsideReads,
+    working: (id) => supervisor.sessions.conversationBusy(id) || jobs.hasRunningJobs(id),
   });
   let firstmateForSeat: FirstmateAgent | undefined;
   const { flagship, localOrchestrator, localSeat } = await startHomeSeat({

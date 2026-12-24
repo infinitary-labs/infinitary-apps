@@ -1,7 +1,7 @@
 diff --git a/dist/api/bedrock-converse-stream.js b/dist/api/bedrock-converse-stream.js
-index 9834c67..fa749ec 100644
+index 9834c6797d1362f0d1fb36bfd1f7c78cc446f757..fa749ec3bd2633f21f0c687f6d31fbbea17df241 100644
 --- a/dist/api/bedrock-converse-stream.js
-+++ b/dist/api/bedrock-converse-stream.js
++++ b/dist/api/bedrock-converse-stream.js	
 @@ -51,9 +51,11 @@ export const stream = (model, context, options = {}) => {
          // over ambient AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY. The SDK default
          // chain already prefers a configured profile over env keys, but only when
@@ -173,9 +173,9 @@ index 9834c67..fa749ec 100644
      if (!options?.reasoning) {
          return stream(model, context, { ...base, reasoning: undefined });
 diff --git a/dist/api/openai-completions-reasoning.d.ts b/dist/api/openai-completions-reasoning.d.ts
-index f3a8b0a..3bc1529 100644
+index f3a8b0a33c4847b3f5da51236eae1433a2e70078..3bc1529bb8535c41ca08f8d741ec11d9ef467458 100644
 --- a/dist/api/openai-completions-reasoning.d.ts
-+++ b/dist/api/openai-completions-reasoning.d.ts
++++ b/dist/api/openai-completions-reasoning.d.ts	
 @@ -29,6 +29,8 @@ export type OpenAIReasoningDetail = OpenAIReasoningSummaryDetail | OpenAIEncrypt
   * - `details`: a JSON array of OpenRouter `reasoning_details`, replayed as is.
   * - `opaque`: a JSON object `{ field?, reasoning_opaque }` with GitHub Copilot's opaque reasoning state, replayed
@@ -214,9 +214,9 @@ index f3a8b0a..3bc1529 100644
  export declare function decodeThinkingSignature(signature: string | undefined): CompletionsThinkingSignature | undefined;
  /** Encodes replay data for `thinkingSignature`, in the format `decodeThinkingSignature` reads. */
 diff --git a/dist/api/openai-completions-reasoning.js b/dist/api/openai-completions-reasoning.js
-index 9892987..b946650 100644
+index 9892987cfbb88b6a7a94d3d13ee2bb372cee8d49..b94665033c205a7a7c8065e8dc645d824610a239 100644
 --- a/dist/api/openai-completions-reasoning.js
-+++ b/dist/api/openai-completions-reasoning.js
++++ b/dist/api/openai-completions-reasoning.js	
 @@ -26,6 +26,8 @@ export function encodeThinkingSignature(signature) {
              return JSON.stringify(signature.details);
          case "opaque":
@@ -285,9 +285,9 @@ index 9892987..b946650 100644
      try {
          return JSON.parse(text);
 diff --git a/dist/api/openai-completions.js b/dist/api/openai-completions.js
-index add2925..886e727 100644
+index add29251fd9bef7ff0b15d151328905548f24f40..97955918c2e6cba98ab540740ef637cdfad7f2ca 100644
 --- a/dist/api/openai-completions.js
-+++ b/dist/api/openai-completions.js
++++ b/dist/api/openai-completions.js	
 @@ -15,7 +15,7 @@ import { getSystemMessageText, renderSystemMessageUpdate } from "../utils/text.j
  import { getDeclaredTools, resolveTranscript, resolveTranscriptTools, } from "../utils/transcript.js";
  import { appendGrammarToolInputJsonDelta, closeGrammarToolInputJson, createGrammarToolInputProperties, getGrammarToolInput, getJsonSchemaToolParameters, resolveGrammarConstrainedSampling, resolveJsonSchemaStrictSampling, } from "./constrained-sampling.js";
@@ -366,3 +366,22 @@ index add2925..886e727 100644
  function convertTools(tools, compat) {
      return tools.map((tool) => {
          const grammar = resolveGrammarConstrainedSampling(tool, compat.supportsOpenAIGrammarTools);
+@@ -1125,8 +1155,8 @@ function parseChunkUsage(
+ // although the OpenAI SDK does not type those fields.
+ rawUsage, model) {
+     const promptTokens = rawUsage.prompt_tokens || 0;
+-    const cacheReadTokens = rawUsage.prompt_tokens_details?.cached_tokens ?? rawUsage.prompt_cache_hit_tokens ?? rawUsage.cached_tokens ?? 0;
+-    const cacheWriteTokens = rawUsage.prompt_tokens_details?.cache_write_tokens || 0;
++    const cacheReadTokens = rawUsage.prompt_tokens_details?.cached_tokens ?? rawUsage.input_tokens_details?.cached_tokens ?? rawUsage.prompt_cache_hit_tokens ?? rawUsage.cached_tokens ?? 0;
++    const cacheWriteTokens = rawUsage.prompt_tokens_details?.cache_write_tokens ?? rawUsage.input_tokens_details?.cache_write_tokens ?? 0;
+     // Follow documented OpenAI/OpenRouter semantics: cached_tokens is cache-read
+     // tokens (hits). Providers disagree on placement: OpenAI/OpenRouter use
+     // prompt_tokens_details.cached_tokens, DeepSeek uses prompt_cache_hit_tokens,
+@@ -1135,6 +1165,7 @@ rawUsage, model) {
+     // OpenRouter-compatible providers can include it as a separate write count.
+     // OpenRouter's own provider/tests affirm the separate mapping:
+     // https://github.com/OpenRouterTeam/ai-sdk-provider/pull/409
++    // A chat-completions hub may send the Responses names, `input_tokens_details`, on this path.
+     // Do not subtract writes from cached_tokens, otherwise spec-compliant
+     // providers are under-reported. DS4 mirrors this contract too:
+     // https://github.com/antirez/ds4/pull/29

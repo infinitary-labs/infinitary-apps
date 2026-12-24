@@ -69,13 +69,19 @@ const READERS: Record<string, (raw: Raw) => Read | undefined> = {
     const usage = record(raw.usage) ?? record(choice?.usage);
     if (!usage) return undefined;
     const details = record(usage.prompt_tokens_details);
+    // A chat-completions hub may send the Responses names on this path.
+    const inputDetails = record(usage.input_tokens_details);
     return {
       input: usage.prompt_tokens,
       promptTotal: usage.prompt_tokens,
       output: usage.completion_tokens,
       // Pi reads the first of these that is not null or undefined.
-      cacheRead: details?.cached_tokens ?? usage.prompt_cache_hit_tokens ?? usage.cached_tokens,
-      cacheWrite: details?.cache_write_tokens,
+      cacheRead:
+        details?.cached_tokens ??
+        inputDetails?.cached_tokens ??
+        usage.prompt_cache_hit_tokens ??
+        usage.cached_tokens,
+      cacheWrite: details?.cache_write_tokens ?? inputDetails?.cache_write_tokens,
       reasoning: record(usage.completion_tokens_details)?.reasoning_tokens,
       totalTokens: usage.total_tokens,
     };

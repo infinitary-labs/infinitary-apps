@@ -65,6 +65,20 @@ describe("the counts a provider's raw events reported", () => {
     ).toEqual({ present: ["cacheRead", "input", "output"], promptTotal: 150_000 });
   });
 
+  it("reads a chat-completions hub's cache counts from input_tokens_details too", () => {
+    const usage = {
+      prompt_tokens: 150_000,
+      completion_tokens: 600,
+      input_tokens_details: { cached_tokens: 0, cache_write_tokens: 0 },
+    };
+    expect(read("openai-completions", [{ choices: [], usage }]).present).toEqual([
+      "cacheRead",
+      "cacheWrite",
+      "input",
+      "output",
+    ]);
+  });
+
   it("replaces Bedrock's and Mistral's counts with each snapshot", () => {
     expect(
       read("bedrock-converse-stream", [

@@ -713,7 +713,7 @@ export function buildFirstmateTools(
         const target = supervisor.cards.targetOf({ actor: "firstmate" }, reply.cardId);
         const cardId = target.kind === "new" ? resolveFirstmateCardId(reply.cardId) : target.id;
         const others = target.kind !== "new" && target.kind !== "own";
-        // An id naming no card is refused by the thread writer below, which names the fix.
+        // An id naming no card is refused by the thread writer below.
         const card = supervisor.cards.get(cardId) ?? supervisor.cards.stored(cardId);
         const names = { taskId, relatedTaskIds, answering, answersMessage: reply.answersMessage };
         const refusal = card && lineNamesRefusal(host.options.tasks, card, !others, names);

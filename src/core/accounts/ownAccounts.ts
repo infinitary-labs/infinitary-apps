@@ -57,6 +57,8 @@ import {
   roomOf,
   type SensedRoom,
 } from "../quota/spentAllowance";
+import type { VibeAccountBackendOptions } from "../vibe/vibeAccountBackend";
+import { VibeHome } from "../vibe/vibeHome";
 import { CredentialHealthService } from "./credentialHealthService";
 
 /**
@@ -75,6 +77,8 @@ export type OwnAccountsOptions = {
   claude: Omit<OwnClaude, "configDir">;
   now?: () => number;
   antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
+  /** Stand-ins for Mistral Vibe's installed `vibe-acp` and its clock, used by tests. */
+  vibe?: VibeAccountBackendOptions;
   clientVersion?: string;
   /**
    * The served starter list's reader (docs/model-lists.md, "The served
@@ -111,6 +115,7 @@ export type OwnClaude = {
 
 export type OwnAccounts = AccountStore & {
   antigravity: AntigravityHome;
+  vibe: VibeHome;
   /** Refreshed on each computer's own clock: the home's ticker, a work computer's timers. */
   servedStarters: ServedStartersReader;
   health: CredentialHealthService;
@@ -237,9 +242,15 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
   const antigravity = new AntigravityHome(options.antigravity, {
     ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
   });
+  const vibe = new VibeHome({
+    ...(options.vibe ?? {}),
+    ...(options.clientVersion && !options.vibe?.clientVersion
+      ? { clientVersion: options.clientVersion }
+      : {}),
+  });
   const store = createAccountStore(options.paths, {
     ...options.store,
-    backends: [...(options.store.backends ?? []), antigravity.backend],
+    backends: [...(options.store.backends ?? []), antigravity.backend, vibe.backend],
     antigravityOffers: antigravity.offers,
     routeCheck: (accountId, read) => antigravity.checkModels(accountId, read),
     now,
@@ -266,6 +277,7 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
   return {
     ...store,
     antigravity,
+    vibe,
     servedStarters,
     health,
     allowance: ownAllowance(

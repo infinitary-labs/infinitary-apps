@@ -4,10 +4,11 @@ import { type CrewSpeed, SPEED_NAMES } from "./crewSpeed.ts";
 
 /**
  * The offered provider catalog: Codex, xAI, Claude, Kimi Code, GitHub
- * Copilot and OpenCode Go are subscriptions; OpenRouter connects with an API key. API-key
+ * Copilot, OpenCode Go, Antigravity and Mistral Vibe are subscriptions; OpenRouter connects with an API key. API-key
  * providers are allowed (D-6) with UI emphasis on subscriptions. A supported
  * subscription is one that runs through Pi; Claude and Antigravity are the
- * two exceptions (captain, 2026-09-24 and 2026-11-11). Cursor was removed; stored accounts for its id are
+ * two exceptions (captain, 2026-09-24 and 2026-11-11). Mistral Vibe also
+ * runs through Pi, as a native provider over its installed `vibe-acp`. Cursor was removed; stored accounts for its id are
  * ignored on load (`isRetiredProvider`), not deleted. Kimi Code and GitHub
  * Copilot came back through Pi on 2026-10-19 (INF-560): an account stored
  * under either id before then loads again, and a sign-in that lapsed
@@ -119,7 +120,8 @@ export type AuthNotice = z.infer<typeof authNoticeSchema>;
  * Which backend serves a provider's accounts. `pi` is the default; `claude`
  * and `antigravity` are the two subscriptions Pi cannot reach. Pi and Claude
  * each have a Firstmate seat of their own (`src/core/orchestrator/seat.ts`);
- * Antigravity runs crewmates only (docs/antigravity-client.md).
+ * Antigravity and Mistral Vibe run crewmates only. Mistral Vibe's account
+ * backend overrides `mistral-vibe` within `pi`, keeping Pi's session backend.
  */
 export const backendIdSchema = z.enum(["pi", "claude", "antigravity"]);
 export type BackendId = z.infer<typeof backendIdSchema>;
@@ -250,6 +252,8 @@ export const BEDROCK_SIGN_IN = {
  * Offered providers, in display order. Ids are Pi provider ids where Pi
  * serves them; names follow the design skill's product vocabulary.
  */
+export const MISTRAL_VIBE_PROVIDER_ID = "mistral-vibe";
+
 export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
   {
     id: "openai-codex",
@@ -363,6 +367,18 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     signInWarning: ANTIGRAVITY_SIGN_IN_WARNING,
     // The program's own search tool (INF-10079).
     crewSearch: { tool: "search_web" }, // i18n-exempt: a tool's own name
+  },
+  {
+    // Mistral Vibe's installed `vibe-acp` agent, reached as a Pi provider on
+    // the account's own VIBE_HOME: crewmates only, because Vibe cannot serve
+    // the native mid-turn steer the Firstmate seat requires.
+    id: MISTRAL_VIBE_PROVIDER_ID,
+    name: "Mistral Vibe", // i18n-exempt: a product's own name
+    tier: "subscription",
+    backend: "pi",
+    roles: ["crewmate"],
+    accountMode: "spread",
+    crewSearch: null,
   },
   {
     id: "openrouter",

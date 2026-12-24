@@ -46,7 +46,7 @@ export function startHomeComputerPort({
   saidPolicies,
   ownFiles,
 }: {
-  own: Pick<OwnAccounts, "vault" | "served" | "antigravity" | "allowance">;
+  own: Pick<OwnAccounts, "vault" | "served" | "antigravity" | "vibe" | "allowance">;
   auth: PiAuthService;
   claudeBackend: ClaudeAuthBackend;
   forgeSignIns: ForgeSignIns;
@@ -67,9 +67,10 @@ export function startHomeComputerPort({
   /** The home's own files reach, which reads and bundles its folders. */
   ownFiles: () => FileReach;
 }) {
-  const { vault, served, antigravity } = own;
+  const { vault, served, antigravity, vibe } = own;
   const { quota } = homeQuota;
-  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
+  const providerViews = () =>
+    providerViewsOf(vault, auth, [claudeBackend, antigravity.backend, vibe.backend]);
   const computerPort = computerPortOf(
     {
       providers: providerViews,

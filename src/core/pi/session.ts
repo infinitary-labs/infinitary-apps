@@ -41,6 +41,7 @@ import { modelTurnsErrorMessage, requestTimeoutErrorMessage } from "../session/b
 import { compactionNow } from "../session/compaction";
 import { personalPluginSource, personalResources } from "../session/personalResources";
 import { projectSkillFolders } from "../session/projectResources";
+import type { ControlProfile } from "../session/session";
 import {
   admits,
   type ContractStamp,
@@ -63,8 +64,9 @@ import {
 } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
 import { claimStagingFolder } from "../session/stagingFolders";
+import { rememberVibeSessionCwd } from "../vibe/sessionCwd";
 import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
-import { PI_CONTROL_PROFILE } from "./controlProfile";
+import { controlProfileForModelProvider, PI_CONTROL_PROFILE } from "./controlProfile";
 import { speedRuntime } from "./crewSpeed";
 import { withoutCompactedThinking } from "./customCompactedThinking";
 import { customCompaction } from "./customCompaction";
@@ -72,7 +74,11 @@ import { customPictureContext } from "./customPictureContext";
 import { piCardWriter, type WireEffort, wireEffort } from "./piCardWriter";
 import { typedWordsBlocks } from "./typedWordsBlocks";
 
-export { PI_CONTROL_PROFILE } from "./controlProfile";
+export {
+  controlProfileForModelProvider,
+  MISTRAL_VIBE_CONTROL_PROFILE,
+  PI_CONTROL_PROFILE,
+} from "./controlProfile";
 
 import { createEventBashTool, type EventBashInput } from "./bashTool";
 import {
@@ -292,7 +298,7 @@ export const PAST_WINDOW_TEXT =
   "This conversation and its next message do not fit the model's context window, even after shortening it, so the request was not sent.";
 
 class PiOneShotSession implements ModelSession {
-  readonly controlProfile = PI_CONTROL_PROFILE;
+  readonly controlProfile: ControlProfile;
   private asked = false;
   private disposed = false;
   /** The failure an `abort(failure)` asked the cut turn to report. */
@@ -305,7 +311,9 @@ class PiOneShotSession implements ModelSession {
   constructor(
     private readonly session: AgentSession,
     private readonly owner: string,
-  ) {}
+  ) {
+    this.controlProfile = controlProfileForModelProvider(session.model?.provider);
+  }
 
   get sessionId(): string {
     return this.session.sessionId;
@@ -410,7 +418,7 @@ class PiOneShotSession implements ModelSession {
  * compaction and terminal failures, empty answers included.
  */
 class PiRollingSession implements ModelSession {
-  readonly controlProfile = PI_CONTROL_PROFILE;
+  readonly controlProfile: ControlProfile;
   /** The failure an `abort(failure)` asked the cut turn to report. */
   private failure: string | undefined;
   /** The first request of the summary Pi is writing now, while it writes one. */
@@ -487,6 +495,7 @@ class PiRollingSession implements ModelSession {
       requestCut?: string;
     },
   ) {
+    this.controlProfile = controlProfileForModelProvider(session.model?.provider);
     if (options.stripFailed) this.servedPrefix.stripFailedThinking(session.messages);
     this.unsubscribeTracking = session.subscribe((event) => this.onPiEvent(event));
     // Pi polls for steers after preparing its next request (where it folds
@@ -1315,6 +1324,7 @@ async function openOneShot(
     noTools: "builtin",
     customTools: piToolsOf(spec.tools),
   });
+  rememberVibeSessionCwd(session.sessionId, spec.cwd);
   sentRequests.set(session, observed.requests);
   return new PiOneShotSession(session, spec.owner);
 }
@@ -1481,6 +1491,7 @@ async function openRolling(
     noTools: "builtin",
     customTools: piToolsOf(spec.tools),
   });
+  rememberVibeSessionCwd(session.sessionId, spec.cwd);
   sentRequests.set(session, observed.requests);
   // Resume can restore a previous medium/high from the JSONL; pin the
   // spec's level again so a grok-4.6 rebind cannot inherit an unbounded
@@ -1640,6 +1651,7 @@ async function openCoding(
     tools: [...builtins, ...customTools.map((tool) => tool.name)],
     customTools,
   });
+  rememberVibeSessionCwd(session.sessionId, spec.cwd);
   sentRequests.set(session, observed.requests);
   gatePiCalls(session, spec);
 
@@ -1716,8 +1728,13 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
       if (binding.backend !== "pi") {
         throw new Error(`A Pi session cannot serve a ${binding.backend} binding.`);
       }
-      if (!admits(PI_CONTROL_PROFILE, spec.needs)) {
-        throw new Error("A Pi session cannot steer the way this session needs.");
+      const controlProfile = controlProfileForModelProvider(spec.model?.provider);
+      if (!admits(controlProfile, spec.needs)) {
+        throw new Error(
+          controlProfile === PI_CONTROL_PROFILE
+            ? "A Pi session cannot steer the way this session needs."
+            : "Mistral Vibe cannot serve native steer; its control profile reports followup-queue only.",
+        );
       }
       if (spec.builtins === "coding") {
         if (spec.shape.turns !== "rolling") {

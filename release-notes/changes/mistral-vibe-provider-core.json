@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "mistral-vibe-provider-core",
+      "reason": "Internal: adds the Mistral Vibe provider, account backend, session pool and ACP bridge behind the existing subscription surfaces; the visible Subscriptions and account views and their documentation arrive in the follow-up surface change."
+    }
+  ]
+}

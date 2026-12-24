@@ -19,9 +19,9 @@ import { hostPlatform, hostPlatformProfile } from "./platform";
 /** A login shell can stall on a prompt; a lookup gets this and no more. */
 export const SHELL_LOOKUP_TIMEOUT_MS = 3_000;
 
-export function isExecutable(path: string): boolean {
+export function isExecutable(path: string, platform: string = hostPlatform()): boolean {
   try {
-    accessSync(path, constants.X_OK);
+    if (platform !== "win32") accessSync(path, constants.X_OK);
     return statSync(path).isFile();
   } catch {
     return false;
@@ -61,7 +61,7 @@ function searchPathFiles(name: string, env: NodeJS.ProcessEnv, platform: string)
 
 /** Whether program `name` is on the search path, as `programFiles` names its files. */
 export function onSearchPath(name: string, env: NodeJS.ProcessEnv, platform: string): boolean {
-  return searchPathFiles(name, env, platform).some(isExecutable);
+  return searchPathFiles(name, env, platform).some((file) => isExecutable(file, platform));
 }
 
 /** `onSearchPath` without holding the thread while each file is checked. */

@@ -27,9 +27,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/Fonts/JetBrainsMono.ttf",
     "ios/Infinitary/InfinitaryApp/Fonts/SpaceGrotesk.ttf",
     "ios/Infinitary/InfinitaryApp/InfinitaryApp.swift",
-    // The script calls of card, panel and share preview pages, whose WebKit method decides whether the app opens at all on iOS 18.4
-    // and later iOS 18 releases (outside issue #1904).
-    "ios/Infinitary/InfinitaryApp/PageScript.swift",
     "ios/Infinitary/InfinitaryApp/MessageComposer.swift",
     // What every part's message box, card field and steer box takes from the photo picker, and the photos waiting in it.
     "ios/Infinitary/InfinitaryApp/PhonePhotoPicking.swift",
@@ -268,6 +265,10 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   // INF-5531 piece 2: the reads a card's page and a panel's page run, and the test home's live card.
   { parts: [...family("cards"), ...family("panels")], files: ["ios/Infinitary/CardRuntime/phoneReads.ts"] },
+  // The script calls every card, panel and share preview page makes (CardWebView.swift, PanelWebView.swift and
+  // PhoneShareSheet.swift), so the parts that own those three. scripts/phone-bundle-loads.ts, not a part, catches the
+  // launch failure this file prevents, since no part launches on an iOS that lacks the library (docs/ios.md).
+  { parts: [...family("cards"), ...family("panels"), "project-filter", "languages"], files: ["ios/Infinitary/InfinitaryApp/PageScript.swift"] },
   // INF-6926: the reveal that keeps a typing text box in view, in a card's body (the body-field part) and in a panel's
   // card on Home.
   { parts: [...family("cards"), ...family("panels"), "body-field"], files: ["ios/Infinitary/InfinitaryApp/PhoneTypingWebView.swift"] },

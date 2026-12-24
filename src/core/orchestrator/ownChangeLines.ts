@@ -59,11 +59,13 @@ export async function ownChangeLines(
   const landings = new Map(
     approved.flatMap((each) => (each.landed ? [[each.head, each.landed]] : [])),
   );
-  const took = await workspace.heldIn(
-    there ? (repos.get(record.repoId ?? "")?.path ?? record.repoDir) : record.repoDir,
-    [...new Set(landings.values())],
-    there ? (there.reading.changeLines?.base ?? head) : head,
-  );
+  const took = landings.size
+    ? await workspace.heldIn(
+        there ? (repos.get(record.repoId ?? "")?.path ?? record.repoDir) : record.repoDir,
+        [...new Set(landings.values())],
+        there ? (there.reading.changeLines?.base ?? head) : head,
+      )
+    : new Set<string>();
   const versions = [
     ...new Set([
       // An older computer is asked again only about a version it listed itself.

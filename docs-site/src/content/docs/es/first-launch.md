@@ -52,8 +52,8 @@ Debajo, en lugar de la frase sobre mudar a tu primer oficial más tarde, la lín
 Si tu organización permite solo algunos tipos de conexión, el primer inicio ofrece las opciones que esos tipos permiten.
 **Esta computadora** se ofrece siempre.
 **Otra computadora** y **Una que ya funciona** se ofrecen solo cuando tu organización permite ventanas de otras computadoras.
-La frase sobre mudar a tu primer oficial más tarde aparece solo cuando permite trabajo en otras computadoras.
-Cuando falta una opción o esa frase, la línea de tu organización nombra los tipos que permite.
+La frase sobre mudar a tu primer oficial más tarde aparece solo cuando tu organización permite trabajo en otras computadoras.
+Cuando falta una opción o esa frase, la línea de tu organización nombra los tipos permitidos.
 
 ## Conectar una suscripción {#connect-a-subscription}
 

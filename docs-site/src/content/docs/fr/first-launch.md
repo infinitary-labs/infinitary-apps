@@ -52,8 +52,8 @@ En dessous, à la place de la ligne sur le déplacement de votre second plus tar
 Si votre organisation n’autorise que certains types de connexion, le premier lancement propose les choix que ces types permettent.
 **Cet ordinateur** est toujours proposé.
 **Un autre ordinateur** et **Un qui tourne déjà** ne sont proposés que si votre organisation autorise les fenêtres d’autres ordinateurs.
-La ligne sur le déplacement de votre second plus tard ne s’affiche que si elle autorise le travail sur d’autres ordinateurs.
-Quand un choix ou cette ligne manque, la ligne de votre organisation nomme les types qu’elle autorise.
+La ligne sur le déplacement de votre second plus tard ne s’affiche que si votre organisation autorise le travail sur d’autres ordinateurs.
+Quand un choix ou cette ligne manque, la ligne de votre organisation nomme les types autorisés.
 
 ## Connecter un abonnement {#connect-a-subscription}
 

@@ -52,8 +52,8 @@ Darunter steht statt der Zeile über den späteren Umzug deines ersten Offiziers
 Erlaubt deine Organisation nur einige Arten von Verbindungen, bietet der erste Start die Möglichkeiten an, die diese Arten zulassen.
 **Dieser Computer** wird immer angeboten.
 **Ein anderer Computer** und **Einer, der schon läuft** werden nur angeboten, wenn deine Organisation Fenster anderer Computer erlaubt.
-Die Zeile über den späteren Umzug deines ersten Offiziers erscheint nur, wenn sie Arbeit auf anderen Computern erlaubt.
-Fehlt eine Möglichkeit oder diese Zeile, nennt die Zeile deiner Organisation die Arten, die sie erlaubt.
+Die Zeile über den späteren Umzug deines ersten Offiziers erscheint nur, wenn deine Organisation Arbeit auf anderen Computern erlaubt.
+Fehlt eine Möglichkeit oder diese Zeile, nennt die Zeile deiner Organisation die erlaubten Arten.
 
 ## Ein Abo verbinden {#connect-a-subscription}
 

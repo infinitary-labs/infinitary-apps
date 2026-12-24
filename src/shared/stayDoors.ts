@@ -13,8 +13,8 @@ export type StayDoor = "conversation" | "turn" | "switch" | "working-copy" | "li
  * every actor but the rows marked `afterEnd`. A door's callers name their row by its key, so the type
  * checker refuses a caller with no row here (`StayActor`). `holder` marks
  * the rows whose door also passes the steps of what holds the stay
- * (`StayHolder.asHolder`): its working copy orders and a close its own steps
- * start. Every other row is refused or waits even when something the holder
+ * (`StayHolder.asHolder`) while it is `ending`: its working copy orders and
+ * a close's own steps. Every other row is refused or waits even when something the holder
  * runs, such as a listener its record write calls, asks it. `afterEnd`
  * marks the rows an ended stay still passes: once a task closed, the only
  * orders to its working copy are the close's own, which save its work home

@@ -184,4 +184,26 @@ describe("a task's stay holder (INF-15980)", () => {
       `Refused: task ${TASK}'s move to another computer holds its stay 1, so switching its account was not done. Ask again once the move to another computer ends.`,
     );
   });
+
+  // What a landed move starts, such as the crewmate's first turn there, keeps the move's async
+  // context: its failure closes the task only once the move retired the copy it left.
+  it("makes a close wait for a landed move's last step, asked from inside that move too", async () => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => 1 });
+    seedTask(tasks, { id: TASK, title: "Show the gauge's scale", status: "queued" });
+    start(tasks, TASK);
+    const passed: string[] = [];
+    let closing: Promise<unknown> = Promise.resolve();
+    await tasks.stays.asHolder(TASK, async () => {
+      expect(tasks.stays.take(TASK, "move")).toBe(true);
+      run(db, tasks, TASK, { kind: "commit" });
+      for (const actor of ACTORS)
+        expect(tasks.stays.door(TASK, actor).kind, actor).toBe(actor === "close" ? "wait" : "pass");
+      closing = tasks.stays.enter(TASK, "close").then((door) => passed.push(door.kind));
+      await drain();
+      expect(passed).toEqual([]);
+    });
+    await closing;
+    expect(passed).toEqual(["pass"]);
+  });
 });

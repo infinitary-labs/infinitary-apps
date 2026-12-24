@@ -35,9 +35,9 @@ export class StayHolder {
    * What `actor` meets at its door for the task now (`atDoor`). What holds
    * the stay passes the doors of its own ending stay whose rows say
    * `holder`: the working copy is the move's to pack, carry and undo and the
-   * close's to save, and a close a move's own steps start must not wait
-   * behind that move. Any other actor its steps reach, such as an account
-   * switch a listener starts, meets the door as any other caller does.
+   * close's to save. Any other actor its steps reach, such as an account
+   * switch a listener starts, meets the door as any other caller does, and
+   * so does a close once a move's stay is open again.
    */
   door(taskId: string, actor: StayActor): StayDoorAnswer {
     const hold = this.hold(taskId);
@@ -45,8 +45,11 @@ export class StayHolder {
     const own = "holder" in STAY_ACTORS[actor] && holder?.live && holder.taskId === taskId;
     if (hold.state === "ending" && own) return { kind: "pass" };
     // A landed move still reopens the task and retires the copy it left: a
-    // close before that would leave the copy there.
-    if (actor === "close" && hold.state === "open" && !own && this.runs.has(taskId))
+    // close before that would leave the copy there. The move's own context
+    // does not pass: the turn and the conversation it starts there keep that
+    // context, and their failure closes the task. So no step of a move may
+    // await a close of its task, which would wait for that step.
+    if (actor === "close" && hold.state === "open" && this.runs.has(taskId))
       return atDoor(taskId, { ...hold, state: "ending", taker: "move" }, actor);
     return atDoor(taskId, hold, actor);
   }

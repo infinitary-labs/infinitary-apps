@@ -145,7 +145,7 @@ async function localMedia(path: string, range: string | null, contentType: strin
   });
 }
 
-/** A recording's sizes, as the other Mac stated them, so a range is answered in one request. */
+/** Each recording's size, as the other Mac stated it, so only the first range asks for it. */
 const remoteSizes = new Map<string, number>();
 
 /**

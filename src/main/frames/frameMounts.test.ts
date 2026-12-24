@@ -490,17 +490,28 @@ describe("the frame scheme's demo recordings", () => {
     });
     expect(whole.status).toBe(206);
     expect(whole.headers.get("content-range")).toBe(`bytes 0-${kept.length - 1}/${kept.length}`);
-    // Nothing past the first piece is asked before the player takes it.
-    expect(asked).toEqual([
-      [0, 0],
-      [0, MEDIA_PIECE_BYTES],
-    ]);
-    expectBytesEqual(new Uint8Array(await whole.arrayBuffer()), kept);
     const tail = kept.length - 2 * MEDIA_PIECE_BYTES;
-    expect(asked.slice(2)).toEqual([
-      [MEDIA_PIECE_BYTES, MEDIA_PIECE_BYTES],
-      [2 * MEDIA_PIECE_BYTES, tail],
-    ]);
+    const first = [0, MEDIA_PIECE_BYTES];
+    const second = [MEDIA_PIECE_BYTES, MEDIA_PIECE_BYTES];
+    const third = [2 * MEDIA_PIECE_BYTES, tail];
+    // The answer holds at most one piece the player has not taken: each read asks for one more.
+    expect(asked).toEqual([[0, 0], first]);
+    const reader = (whole.body as ReadableStream<Uint8Array>).getReader();
+    const taken: Uint8Array[] = [];
+    for (const askedByThen of [
+      [[0, 0], first, second],
+      [[0, 0], first, second, third],
+      [[0, 0], first, second, third],
+    ]) {
+      const { value } = await reader.read();
+      if (!value) throw new Error("the answer ended before the recording did");
+      taken.push(value);
+      // A turn of the event loop, so any read already under way has asked.
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(asked).toEqual(askedByThen);
+    }
+    expect((await reader.read()).done).toBe(true);
+    expectBytesEqual(Buffer.concat(taken), kept);
 
     // A seek starts mid-file and still runs to the end, with the size already known.
     asked.length = 0;

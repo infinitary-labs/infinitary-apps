@@ -14,7 +14,7 @@ export const LEFTOVER_WAIT_MS = 15_000;
 const LOOK_MS = 1_000;
 
 export type LeftoverSeams = {
-  /** The programs holding the folder outside `kept`, never this app or anything it started. */
+  /** The programs holding the folder outside `kept`, never this app, anything it started or a shared virtual machine. */
   find: (folder: string, kept: readonly string[]) => Promise<HoldersReading>;
   end: (holder: FolderHolder) => Promise<ProgramOutcome>;
   wait: (ms: number) => Promise<void>;
@@ -29,15 +29,17 @@ export const LEFTOVER_SEAMS: LeftoverSeams = {
 };
 
 /**
- * Ends every program of this account still holding a file or working folder
- * in the data folder once the first mate stopped (docs/reset.md, "Before it
+ * Ends every program of this account still holding a file or working folder,
+ * but a shared virtual machine's, in the data folder once the first mate stopped (docs/reset.md, "Before it
  * quits"): a server a task started that outlived its close, or a terminal
  * the person opened in a task's working copy. Each gets the wait to end by itself, then
  * an end request and a kill. Left running, one holding a file would stop
  * Windows from renaming the folder at the next start. A program holding
  * only folders in `kept` stays: a window beside a run, which starts again
- * once the run ends. True once none is left; a system whose programs cannot
- * be read answers false.
+ * once the run ends. True once none it may end is left: a shared virtual
+ * machine may still hold the folder, and on Windows the next start then says
+ * the reset could not finish (docs/reset.md, "A folder another program
+ * holds"). A system whose programs cannot be read answers false.
  */
 export async function endLeftoverPrograms(
   dataDir: string,

@@ -3,8 +3,16 @@ import type { ProgramOutcome } from "@shared/leftoverPrograms";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import { cutText } from "@shared/textCut";
 import { hostPlatform } from "../platform";
-import { procOpenFiles, procPids, readLsof } from "./openFiles";
+import {
+  filesFromLsof,
+  type ProgramFiles,
+  procOpenFiles,
+  procPids,
+  procSockets,
+  readLsof,
+} from "./openFiles";
 import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
+import { sharedRuntimes } from "./vmRuntimes";
 import { programName, readWindowsPlaces } from "./windowsProcesses";
 import { prefixesOf, under } from "./workingFolders";
 
@@ -13,8 +21,9 @@ import { prefixesOf, under } from "./workingFolders";
  * (docs/leftover-programs.md, "Programs holding its folders"). A holder has a file
  * open under one of the folders or works in one; on Windows it works in one
  * or runs a program file from one. Only the names under those folders, and
- * a program file's own name, are kept from what the system lists; no other
- * path, argument or environment of any program is read into the app.
+ * a program file's own name, are kept from what the system lists; the paths
+ * that tell a shared virtual machine's programs apart (`sharedRuntimes`) are
+ * read and dropped, and no program's arguments or environment is read.
  */
 
 /** One program holding a folder: its number, its birth as the system lists it, and its name. */
@@ -22,8 +31,16 @@ export type FolderHolder = { pid: number; started: string; name: string };
 
 /** Why no holder list came back: a system the app cannot read them on, or a failed read. */
 export type HoldersReading =
-  | { status: "checked"; holders: FolderHolder[] }
+  | {
+      status: "checked";
+      holders: FolderHolder[];
+      /** Holders that belong to a virtual machine the whole computer shares: never to be ended. */
+      shared?: FolderHolder[];
+    }
   | { status: "unsupported" | "unreadable" };
+
+/** Who holds the folders, and what tells a shared virtual machine's programs apart. */
+type HolderListing = { named: Map<number, string>; files: () => Promise<ProgramFiles> };
 
 /** The grace period between the end request and the kill. */
 export const HOLDER_GRACE_MS = 5000;
@@ -35,7 +52,7 @@ const BIRTH_PRECISION_MS = 1000;
 
 /**
  * The open files of this user's programs as lsof lists them on a Mac
- * (`-F pcn`: process, command, name), kept only for names under the
+ * (`-F pcfn`: process, command, descriptor, name), kept only for names under the
  * folders. The working folder is one of the names.
  */
 export function holdersFromLsof(
@@ -62,19 +79,26 @@ export function holdersFromLsof(
 async function lsofHolders(
   prefixes: readonly string[],
   excluded: readonly string[],
-): Promise<Map<number, string> | null> {
-  const listed = await readLsof(["-F", "pcn"], {
+): Promise<HolderListing | null> {
+  const listed = await readLsof(["-F", "pcfn"], {
     timeoutMs: RESOURCE_READ_TIMEOUT_MS * 4,
     maxBuffer: 256 * 1024 * 1024,
   });
-  return listed === null ? null : holdersFromLsof(listed, prefixes, excluded);
+  if (listed === null) return null;
+  return {
+    named: holdersFromLsof(listed, prefixes, excluded),
+    files: async () => filesFromLsof(listed),
+  };
 }
+
+/** The system marks the name of a file removed since it was opened. */
+const REMOVED = / \(deleted\)$/;
 
 /** Each of this user's programs' working folder and open files, read from /proc on Linux. */
 async function procHolders(
   prefixes: readonly string[],
   excluded: readonly string[],
-): Promise<Map<number, string> | null> {
+): Promise<HolderListing | null> {
   const pids = await procPids();
   if (!pids) return null;
   const holders = new Map<number, string>();
@@ -83,12 +107,33 @@ async function procHolders(
     const cwd = await readlink(`/proc/${pid}/cwd`).catch(() => undefined);
     if (cwd) names.push(cwd);
     names.push(...(await procOpenFiles(pid)));
-    const held = names.map((name) => name.replace(/ \(deleted\)$/, ""));
+    const held = names.map((name) => name.replace(REMOVED, ""));
     if (!held.some((name) => under(name, prefixes) && !under(name, excluded))) continue;
     const comm = await readFile(`/proc/${pid}/comm`, "utf8").catch(() => "");
     holders.set(pid, comm.trim());
   }
-  return holders;
+  return { named: holders, files: () => procProgramFiles(pids) };
+}
+
+async function procProgramFiles(pids: readonly number[]): Promise<ProgramFiles> {
+  const programs = new Map<number, string>();
+  for (const pid of pids) {
+    const program = await readlink(`/proc/${pid}/exe`).catch(() => undefined);
+    if (program) programs.set(pid, program.replace(REMOVED, ""));
+  }
+  return {
+    programs,
+    filesOf: async (wanted) => {
+      const sockets = await procSockets();
+      const files = new Map<number, string[]>();
+      for (const pid of wanted)
+        files.set(
+          pid,
+          (await procOpenFiles(pid)).map((name) => sockets.get(name) ?? name.replace(REMOVED, "")),
+        );
+      return files;
+    },
+  };
 }
 
 /**
@@ -100,16 +145,19 @@ function windowsHolders(
   pids: readonly number[],
   prefixes: readonly string[],
   excluded: readonly string[],
-): Map<number, string> | null {
+): HolderListing | null {
   const places = readWindowsPlaces(pids, { image: true });
   if (!places) return null;
   const holders = new Map<number, string>();
+  const programs = new Map<number, string>();
   for (const [pid, { folder, image }] of places) {
+    if (image) programs.set(pid, image);
     const held = [folder, image].filter((name): name is string => name !== undefined);
     if (held.some((name) => under(name, prefixes) && !under(name, excluded)))
       holders.set(pid, image ? programName(image) : "");
   }
-  return holders;
+  // Windows does not list the files a program holds open.
+  return { named: holders, files: async () => ({ programs, filesOf: async () => new Map() }) };
 }
 
 /** The app's own process, its ancestors and every program it started: never a leftover. */
@@ -146,6 +194,8 @@ export type HolderOptions = {
 /**
  * The programs holding any of the folders that belong to no live task: not
  * the app or anything it started, and not a group another task declared.
+ * Those of a virtual machine the whole computer shares come back apart, as
+ * `shared`, so no caller ends them.
  */
 export async function findFolderHolders(
   folders: readonly string[],
@@ -160,7 +210,7 @@ export async function findFolderHolders(
   // Windows names a holder from the table it lists, so it reads the table first.
   const listed = platform === "win32" ? await readProcesses() : undefined;
   if (listed === null) return { status: "unreadable" };
-  const named =
+  const listing =
     platform === "darwin"
       ? await lsofHolders(prefixes, excluded)
       : platform === "win32"
@@ -170,7 +220,8 @@ export async function findFolderHolders(
             excluded,
           )
         : await procHolders(prefixes, excluded);
-  if (!named) return { status: "unreadable" };
+  if (!listing) return { status: "unreadable" };
+  const { named } = listing;
   if (named.size === 0) return { status: "checked", holders: [] };
   const rows = listed ?? (await readProcesses());
   if (!rows) return { status: "unreadable" };
@@ -188,7 +239,26 @@ export async function findFolderHolders(
       continue;
     holders.push({ pid: row.pid, started: row.started, name: cutText(name, 64) });
   }
-  return { status: "checked", holders };
+  if (holders.length === 0) return { status: "checked", holders };
+  const files = await listing.files();
+  const spared = await sharedRuntimes(
+    holders.map((holder) => holder.pid),
+    rows,
+    files,
+    prefixes,
+  );
+  if (spared.size === 0) return { status: "checked", holders };
+  return {
+    status: "checked",
+    holders: holders.filter((holder) => !spared.has(holder.pid)),
+    shared: holders
+      .filter((holder) => spared.has(holder.pid))
+      .map((holder) => {
+        // The system's own listing cuts the name of the VM process short.
+        const program = files.programs.get(holder.pid);
+        return program ? { ...holder, name: cutText(programName(program), 64) } : holder;
+      }),
+  };
 }
 
 /** The program's birth now, or undefined once it is gone or a zombie. */

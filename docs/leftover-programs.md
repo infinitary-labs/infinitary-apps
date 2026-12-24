@@ -3,6 +3,7 @@
 A crewmate sometimes starts something that outlives the command that started it: a virtual machine started with `qemu -daemonize`, a `tart run` sent to the background, a booted simulator, a container or a server.
 The system or one of its services adopts such a program, so ending the crewmate's session and its shell commands at the close does not end it.
 When a task closes, the app handles disk-paused writers, runs the stops its crewmate registered, then ends the programs that still hold the task's working copy or temporary folder and writes one line on the task's timeline (the captain's approved plan on INF-3447, direction A).
+A virtual machine or container runtime the whole computer shares is never ended, only named ("A shared virtual machine").
 
 
 On a Mac, close checks the birth of each recorded disk-paused writer, sends an end request, then checks its birth again and continues it so it can exit.
@@ -27,12 +28,34 @@ The working copy's retirement and the temporary folder's removal (`TaskTempFiles
 2. The app lists the programs that hold a file open under the working copy or the temporary folder, or work in one of them: through `lsof` on a Mac, `/proc` on Linux, and on Windows each program's working folder and program file as the system lists them (`src/core/placed/folderHolders.ts`).
    Only the names under those folders are kept from what the system lists.
    A reading cut short at its time limit counts as unreadable, never as a list with no holders.
-3. A holder is left alone when it is the app, one of its ancestors or anything the app started (a live task's shell commands among them), when it runs in a heavy-run group another live task declared (`docs/heavy-runs.md`), or when it was already running before the task started.
+3. A holder is left alone when it is the app, one of its ancestors or anything the app started (a live task's shell commands among them), when it runs in a heavy-run group another live task declared (`docs/heavy-runs.md`), when it was already running before the task started, or when it belongs to a shared virtual machine (below).
 4. Each other holder gets an end request, then a kill after five seconds; its birth is read before each signal, so a number the system gave a new program is never signalled.
    While the process table cannot be read, its birth is unconfirmed, so it gets no signal and counts as surviving (`endHolder`).
 5. One timeline line names each stop and program and how it went; its data carries the typed report (`leftoversReportSchema`, `src/shared/leftoverPrograms.ts`) under `leftoverPrograms`.
+   A shared virtual machine's programs are named on a line of their own (below).
    A stop that failed or did not finish, or a program that survived, makes the line news, and `leftoversKept` reads them back for later work.
    New reports also retain their computer (`leftoversComputerId`, null for this computer) and whether they left an unresolved outcome (`leftoversUnresolved`), so memory pressure can seek those reports without reading the closed history.
+
+## A shared virtual machine
+
+Docker Desktop, Colima and Lima run one virtual machine for every container on the computer, and it can hold a closing task's folder: on a Mac the machine's process keeps a file a container read from a mounted folder open after the container is gone, until the folder is unmounted, and Lima started from a shell in the folder keeps working there.
+A machine restarted while the task was open is younger than the task, so the task's start does not spare it.
+The close ends none of its programs, whether or not the task started the machine, and names them on a timeline line of their own ("left running, as part of a shared virtual machine: ...") and in the report's `leftRunning` (`sharedRuntimes`, `src/core/placed/vmRuntimes.ts`).
+That line is saved as a fact, so each reader sees it in their own language (`docs/i18n.md`, "Saved facts"); it carries the report when the close has nothing else to say.
+They are no unresolved leftover: the line is not news, nothing is kept in `leftovers.json`, and no notice offers to end them.
+`findFolderHolders` answers them apart from the holders, so nothing else that ends holders, such as a reset (`docs/reset.md`), ends them either.
+
+A program belongs to a shared virtual machine when it or a program above it is one of these, told by its own program file, since `lsof` cuts a long name short and a program can rewrite the name `ps` lists:
+
+- `com.apple.Virtualization.VirtualMachine`, the system's process for a machine on a Mac, whichever app asked for it: the system starts it, so nothing says which app or task did.
+- Docker Desktop's own programs (`com.docker.*`, `Docker Desktop`), but not the `docker` command, which is an ordinary leftover.
+- `limactl` and `colima`, also as Nix wraps them (`.limactl-wrapped`).
+- The ssh connection Lima detaches, which carries the machine's forwarded ports, told by the `ssh.sock` it holds in a running Lima machine's folder.
+
+A Lima machine kept inside the closing task's own folders is the task's: its disk goes with the folder, so its `limactl`, told by the `ha.sock` it holds there, and what that started are ended as any other holder.
+On a Mac the system's process for that machine is still named as left running, since nothing tells it from Docker's reading a file there; it stops with its `limactl`.
+A task that starts its own machine elsewhere registers a stop for it, which runs first and is the only thing here that ends it; one that registered none leaves it running and named.
+Other virtual machine programs, such as a `qemu` or `tart` the task started itself, are ordinary holders.
 
 ## What a close leaves
 
@@ -129,8 +152,8 @@ A close there of a task still open that ran a stop, ended a program or left a jo
 The report's kept jobs are recorded at the home under that computer, once per kept folder.
 The placed spec's `keeps` grants the command's `keep` there: the home sends true to a computer that lists the change, and false to one that runs as another user on the home's own computer, whose crewmate hears that refusal; a computer the home sent nothing refuses a keep too.
 Every close order the home sends goes through that one sender: the close of a closed task, the close before a task's working copy there is retired after it moved off that computer (`PlacedCopies.retireMoved`), and the close of a leftover a computer holds for a task the home no longer records there (`PlacedCopies.retireLeftover`).
-The same holders are left alone there: the computer's own run and what it started, a group another task still open there declared, and a program running before the task started.
-A leftover close after the task's record was purged carries no start time, so there every program holding the task's folders is ended.
+The same holders are left alone there: the computer's own run and what it started, a group another task still open there declared, a program running before the task started, and a shared virtual machine's programs.
+A leftover close after the task's record was purged carries no start time, so there every other program holding the task's folders is ended.
 A computer without the change gets neither, and its tasks keep today's close.
 
 ## A page's saved start
@@ -139,6 +162,6 @@ A program the host started from a page's saved start (`docs/task-browser.md`, "S
 
 ## What it leaves alone
 
-The programs of open tasks and their heavy-run bookings (`docs/heavy-runs.md`), programs that hold no closed task's folder and were never registered, programs already running before the task started, and tasks closed before this shipped.
+The programs of open tasks and their heavy-run bookings (`docs/heavy-runs.md`), programs that hold no closed task's folder and were never registered, programs already running before the task started, a shared virtual machine's programs, and tasks closed before this shipped.
 It never sweeps by age and never reaches other programs on the computer.
-A program holding the task's working copy or temporary folder is ended at close whoever started it, including a terminal or editor a person opened there after the task started (the captain's answer on the review of INF-3447's piece 1).
+Any other program holding the task's working copy or temporary folder is ended at close whoever started it, including a terminal or editor a person opened there after the task started (the captain's answer on the review of INF-3447's piece 1).

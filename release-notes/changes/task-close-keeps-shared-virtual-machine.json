@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "task-close-keeps-shared-virtual-machine",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Closing a task no longer stops Docker",
+      "body": "When a task closes, Infinitary ends the programs it left behind. Before, that could stop Docker Desktop, Colima or Lima for the whole computer when one of the task's containers had used its folder. Now they keep running, and the task's Activity names what was left running.",
+      "noPicture": "No view changes: the task's Activity gains words on a line it already had.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

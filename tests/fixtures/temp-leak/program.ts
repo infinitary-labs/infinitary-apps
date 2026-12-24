@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
-import { appendFileSync, mkdtempSync } from "node:fs";
+import { appendFileSync, constants, copyFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { hostEnv } from "../../../src/core/hostEnv";
 import { socketScratchDir } from "../../helpers/scratchDirs";
 
@@ -17,9 +17,12 @@ export async function leaveProgram(home: string): Promise<void> {
       : mode === "browser"
         ? mkdtempSync(join(tmpdir(), "playwright_chromiumdev_profile-"))
         : home;
+  // Beside the pid file, outside the run's root, so removing the root leaves the program its own file.
+  const program = mode === "shared" ? join(dirname(pidFile), "limactl") : process.execPath;
+  if (mode === "shared") copyFileSync(process.execPath, program, constants.COPYFILE_FICLONE);
   for (let i = 0; i < (mode === "multiple" ? 2 : 1); i++) {
     const child = spawn(
-      process.execPath,
+      program,
       [
         "-e",
         `

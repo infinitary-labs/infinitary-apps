@@ -78,7 +78,7 @@ The window's program runs the reset (`runReset`, `src/main/reset/running.ts`) on
    A home out of reach still lists this computer until it is removed there.
 4. It writes the mark again, naming only the outside kinds the next start still clears.
 5. It stops the first mate - beside a command, whichever run holds the folder, with its starter let go for good (`Shell.stopForReset`).
-6. It ends every program of this account still holding a file or working folder in the data folder, such as a server a task started or a terminal the person opened in a task's working copy (`endLeftoverPrograms`, `src/main/reset/leftovers.ts`): each gets 15 seconds to end by itself, then an end request and a kill; never this app or a program it started.
+6. It ends every program of this account still holding a file or working folder in the data folder, such as a server a task started or a terminal the person opened in a task's working copy (`endLeftoverPrograms`, `src/main/reset/leftovers.ts`): each gets 15 seconds to end by itself, then an end request and a kill; never this app, a program it started or a shared virtual machine (`docs/leftover-programs.md`, "A shared virtual machine").
 7. It starts the app again; a run with no window ends instead ("A first mate with no window").
    On Windows the new start waits for this program to end, through the same hand-over an update uses (`restartOnWindows`, `src/main/reset/windowsRestart.ts`), so it finds the folder free.
 
@@ -114,6 +114,7 @@ The removal record beside the folder is neither, and stays for the fresh first m
 Windows refuses to rename a folder another program holds open.
 The start tries again every two seconds for a minute, never opening the folder meanwhile, then shows one box on a throwaway profile outside it: Infinitary could not finish its reset, with Try again, which starts the app once more, and Quit (`showResetHeld`, `src/main/reset/held.ts`).
 A run with no window says so on its terminal and ends.
+The reset leaves a shared virtual machine's programs running, so a Docker Desktop started from a task's folder can hold it until the person closes Docker Desktop and tries again.
 
 ## Computers out of reach
 

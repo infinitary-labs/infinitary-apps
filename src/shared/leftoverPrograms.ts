@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { inLanguage } from "./i18n/current";
+import { SOURCE_LANGUAGE } from "./i18n/languages";
+import { taskLeftoversShared } from "./i18n/messages.generated";
 import { loadDemandSchema } from "./load";
 
 /**
@@ -102,6 +105,9 @@ export const programOutcomeSchema = z.object({
 });
 export type ProgramOutcome = z.infer<typeof programOutcomeSchema>;
 
+/** A program of a shared virtual machine that held the task's folders, as the system lists it. */
+export const leftRunningSchema = programOutcomeSchema.omit({ outcome: true });
+
 /**
  * What a close did about a task's leftovers. `handedTo` names the task that
  * carries the work on and took the stops instead of running them (by key); `holders` says
@@ -126,6 +132,12 @@ export const leftoversReportSchema = z.object({
   kept: z.array(taskKeepSchema.omit({ cwd: true, at: true })).optional(),
   /** How each keep's remove went at a discard, cancel or failure close, after the stops. */
   removed: z.array(stopOutcomeSchema).optional(),
+  /**
+   * The programs of a virtual machine or container runtime the whole
+   * computer shares that held the task's folders, which the close left
+   * running on purpose: named, never an unresolved leftover.
+   */
+  leftRunning: z.array(leftRunningSchema).optional(),
   /** How many keeps went to `handedTo` with the stops. */
   handedKeeps: z.number().int().nonnegative().optional(),
 });
@@ -142,13 +154,15 @@ export function reportsAnything(report: LeftoversReport): boolean {
     (report.handedKeeps ?? 0) > 0 ||
     (report.kept?.length ?? 0) > 0 ||
     (report.removed?.length ?? 0) > 0 ||
+    (report.leftRunning?.length ?? 0) > 0 ||
     report.holders === "unreadable"
   );
 }
 
 /**
  * What the close left behind: a stop or a keep's remove that did not run
- * cleanly, or a program that survived. A job kept on purpose is not a leftover.
+ * cleanly, or a program that survived. A job kept on purpose is not a
+ * leftover, nor is a shared virtual machine the close never tried to end.
  */
 export function leftoversKept(report: LeftoversReport): {
   stops: StopOutcome[];
@@ -190,15 +204,31 @@ function exitOf(stop: StopOutcome): string {
   return stop.outcome === "failed" && stop.exitCode !== undefined ? ` (exit ${stop.exitCode})` : "";
 }
 
-/** The one timeline line a close writes: each kept job, stop and program, and how it went. */
+function named(program: { name: string; pid: number }): string {
+  return `${program.name || "a program"} (${program.pid})`;
+}
+
+/** The programs of a shared virtual machine the close left running, or "" when none held the folders. */
+export function sharedLeftRunning(report: LeftoversReport): string {
+  return (report.leftRunning ?? []).map(named).join(", ");
+}
+
+/**
+ * The timeline line a close writes: each kept job, stop and program, and how
+ * it went. A shared virtual machine's programs have a line of their own,
+ * worded in the language of whoever reads it (`noteLeftovers`).
+ */
 export function leftoversLine(report: LeftoversReport): string {
-  const parts = leftoversParts(report);
+  const parts = leftoversParts({ ...report, leftRunning: [] });
   // A close that only kept jobs left nothing over: its line says what keeps running.
   const onlyKept = (report.kept?.length ?? 0) > 0 && parts.length === report.kept?.length;
   return `${onlyKept ? "At close" : "Leftovers at close"}: ${parts.join("; ")}.`;
 }
 
-/** Each kept job, handed stop, stop, remove and program a close names, and how it went. */
+/**
+ * Each kept job, handed stop, stop, remove and program a close names, and how
+ * it went, in English whatever the app speaks: a crewmate is served these.
+ */
 export function leftoversParts(report: LeftoversReport): string[] {
   const parts: string[] = [];
   const kept = report.kept ?? [];
@@ -215,9 +245,11 @@ export function leftoversParts(report: LeftoversReport): string[] {
     parts.push(`stop "${stop.label}" ${STOP_WORDS[stop.outcome]}${exitOf(stop)}`);
   for (const job of report.removed ?? [])
     parts.push(`job "${job.label}" ${REMOVE_WORDS[job.outcome]}${exitOf(job)}`);
-  for (const program of report.programs) {
-    parts.push(`${program.name || "a program"} (${program.pid}) ${PROGRAM_WORDS[program.outcome]}`);
-  }
+  for (const program of report.programs)
+    parts.push(`${named(program)} ${PROGRAM_WORDS[program.outcome]}`);
+  const shared = sharedLeftRunning(report);
+  if (shared)
+    parts.push(inLanguage(SOURCE_LANGUAGE, () => taskLeftoversShared({ programs: shared })));
   if (report.holders === "unreadable") parts.push("its folders could not be checked for programs");
   return parts;
 }

@@ -292,6 +292,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Use on (an account's setting) | 用於 | Which projects an account may serve; 所有專案 or 選定的專案. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | 「Use this client for an AI-powered agent」 | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 使用者 | "as {user}" is 以 {user} 身分, as in 以另一位使用者身分執行. |
+| virtual machine (such as Docker's) | 虛擬機器 | The standard word; the line names programs of one every container on the computer shares. |
 | vote (on a shared card's options) | 投票、票 | A count takes 票: 「{count} 票」. |
 | waiting on others (sub-line under Working) | 等待他人 | |
 | watch (on a crewmate's change while its checks run) | 關注 | 「結束關注」. |

@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { readdir, readlink } from "node:fs/promises";
+import { readdir, readFile, readlink } from "node:fs/promises";
 import { promisify } from "node:util";
 import { hostEnv } from "../hostEnv";
 
@@ -11,6 +11,14 @@ const exec = promisify(execFile);
  * (`folderHolders`) and of who asked over a loopback connection
  * (`loopbackCaller`) both read here.
  */
+
+/** What the open-files listing says of the programs this account may read. */
+export type ProgramFiles = {
+  /** Each program's own file, by number: the system's listed name may be cut or rewritten. */
+  programs: ReadonlyMap<number, string>;
+  /** The names each of `pids` holds open, sockets by the path they are bound to. */
+  filesOf: (pids: ReadonlySet<number>) => Promise<ReadonlyMap<number, readonly string[]>>;
+};
 
 /**
  * What lsof lists for `select`, in numbers rather than names, or null when
@@ -44,6 +52,39 @@ export async function readLsof(
   }
 }
 
+/**
+ * Each program's own file and open names from an lsof listing with `-F pfn`
+ * among its fields. A program's first `txt` file is the program itself; the
+ * libraries it loaded follow. `ps` lists the name a program gave itself
+ * instead, which it may rewrite, as ssh does.
+ */
+export function filesFromLsof(text: string): ProgramFiles {
+  const programs = new Map<number, string>();
+  let pid = 0;
+  let descriptor = "";
+  for (const line of text.split("\n")) {
+    if (line[0] === "p") pid = Number(line.slice(1));
+    else if (line[0] === "f") descriptor = line.slice(1);
+    else if (line[0] === "n" && descriptor === "txt" && !programs.has(pid))
+      programs.set(pid, line.slice(1));
+  }
+  return {
+    programs,
+    filesOf: async (wanted) => {
+      const files = new Map<number, string[]>();
+      let open: string[] | undefined;
+      for (const line of text.split("\n")) {
+        if (line[0] === "p") {
+          const at = Number(line.slice(1));
+          open = wanted.has(at) ? [] : undefined;
+          if (open) files.set(at, open);
+        } else if (line[0] === "n") open?.push(line.slice(1));
+      }
+      return files;
+    },
+  };
+}
+
 export async function procPids(): Promise<number[] | null> {
   try {
     return (await readdir("/proc")).filter((entry) => /^\d+$/.test(entry)).map(Number);
@@ -58,4 +99,16 @@ export async function procOpenFiles(pid: number): Promise<string[]> {
     fds.map((fd) => readlink(`/proc/${pid}/fd/${fd}`).catch(() => "")),
   );
   return targets.filter((target) => target !== "");
+}
+
+/** Each bound Unix socket's path, by the name `/proc/<pid>/fd` gives the socket (`socket:[inode]`). */
+export async function procSockets(): Promise<Map<string, string>> {
+  const table = await readFile("/proc/net/unix", "utf8").catch(() => "");
+  const sockets = new Map<string, string>();
+  for (const line of table.split("\n").slice(1)) {
+    // Num RefCount Protocol Flags Type St Inode Path; a path may hold spaces.
+    const row = /^\S+(?:\s+\S+){5}\s+(\d+)\s+(\/.*)$/.exec(line);
+    if (row?.[1] && row[2]) sockets.set(`socket:[${row[1]}]`, row[2]);
+  }
+  return sockets;
 }

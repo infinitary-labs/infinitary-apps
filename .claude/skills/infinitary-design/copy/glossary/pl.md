@@ -302,6 +302,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | „Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | użytkownik | "jako {user}"; "Działa jako {user}" for running as that user. |
 | version (replaces SHA, hash) | wersja | |
+| virtual machine (such as Docker's) | maszyna wirtualna | The standard word; the line names programs of one every container on the computer shares. |
 | vote (on a shared card's options) | głos, głosowanie | "głosy", "głosów"; to vote is "zagłosować". |
 | waiting on others (sub-line under Working) | czeka na innych | |
 | Waiting on you (board lane) | Czeka na ciebie | |

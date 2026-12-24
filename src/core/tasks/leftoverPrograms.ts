@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { said, saidLine } from "@shared/i18n/said";
 import {
   keepsAtClose,
   LEFTOVERS_DATA_KEY,
@@ -10,6 +11,7 @@ import {
   type ProgramOutcome,
   reportsAnything,
   type StopOutcome,
+  sharedLeftRunning,
   type TaskStop,
 } from "@shared/leftoverPrograms";
 import { hostEnv } from "../hostEnv";
@@ -31,7 +33,8 @@ import { endWindowsTree } from "./windowsTree";
  * that outlives the commands that started it. The close runs each stop the
  * crewmate registered, newest first, then ends the programs that still hold
  * the task's working copy or temporary folder and belong to no live task,
- * before either folder goes. A task carried on by a successor hands its
+ * before either folder goes; a virtual machine the whole computer shares
+ * stays running and is named. A task carried on by a successor hands its
  * stops to that task and stops nothing. The same sweep runs on a computer
  * that runs work, inside its close order, and answers its report home.
  */
@@ -230,6 +233,7 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
     stops,
     programs,
     holders: "checked",
+    ...(reading.shared ? { leftRunning: reading.shared } : {}),
     ...handedTo,
     ...keepsReport,
     ...(keptInFile ? { keptInFile } : {}),
@@ -356,14 +360,22 @@ export function noteLeftovers(
 ): void {
   if (!reportsAnything(report)) return;
   const kept = leftoversKept(report);
-  tasks.note(taskId, leftoversLine(report), {
-    news: kept.stops.length > 0 || kept.programs.length > 0,
-    data: {
-      [LEFTOVERS_DATA_KEY]: report,
-      leftoversComputerId: computerId,
-      leftoversUnresolved: kept.stops.length > 0 || kept.programs.length > 0,
-      ...(report.keptInFile ? { leftoversKeptInFile: true } : {}),
-    },
+  const unresolved = kept.stops.length > 0 || kept.programs.length > 0;
+  const data = {
+    [LEFTOVERS_DATA_KEY]: report,
+    leftoversComputerId: computerId,
+    leftoversUnresolved: unresolved,
+    ...(report.keptInFile ? { leftoversKeptInFile: true } : {}),
+  };
+  const others = reportsAnything({ ...report, leftRunning: [] });
+  if (others) tasks.note(taskId, leftoversLine(report), { news: unresolved, data });
+  const programs = sharedLeftRunning(report);
+  if (!programs) return;
+  const shared = saidLine(said("taskLeftoversShared", { programs }));
+  // One line carries the report, so no reader counts the close twice.
+  tasks.note(taskId, shared.text, {
+    news: false,
+    data: { said: shared.said, ...(others ? {} : data) },
   });
 }
 

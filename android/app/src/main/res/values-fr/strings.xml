@@ -9582,6 +9582,7 @@
         <item quantity="many">%1$s éléments laissés par son équipier, %2$s</item>
         <item quantity="other">%1$s éléments laissés par son équipier, %2$s</item>
     </plurals>
+    <string name="taskLeftoversShared">toujours en marche, dans le cadre d’une machine virtuelle partagée : %1$s</string>
     <string name="taskMoveCrashHeld">L\'app s\'est arrêtée de façon inattendue deux fois pendant son tour, donc votre second choisit comment elle continue.</string>
     <string name="taskMoveWithFirstmate">Elle est entre les mains de votre second.</string>
     <string name="taskNextMoveCrewStopped">Son équipier l’a arrêtée il y a %1$s et l’a déplacée dans Réserve : %3$s. Elle attend : %2$s, et rien ne retourne en revue avant qu’elle démarre.</string>

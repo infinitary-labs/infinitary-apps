@@ -274,6 +274,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | usuario | "as {user}" is "como {user}"; "Se ejecuta como {user}" for running as that user. |
 | version (replaces SHA, hash) | versión | Feminine: "la versión {version}", "una versión más nueva". |
+| virtual machine (such as Docker's) | máquina virtual | The standard word; the line names programs of one every container on the computer shares. |
 | vote (on a shared card's options) | voto, votar | Voting is "la votación". |
 | waiting on others (sub-line under Working) | esperando a otros | |
 | watch (on a crewmate's change while its checks run) | vigilancia, vigilar | "El cambio se vigila", "la vigilancia termina". |

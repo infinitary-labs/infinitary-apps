@@ -48,6 +48,8 @@
   "commandCardsGoToWords": "přepnout, otevřít, skočit, seznam",
   "commandCardsLinkInput": "Zobrazit, co přišlo přes odkaz",
   "commandCardsLinkInputWords": "hlasy, připomínky, návštěvníci, komentáře, odkaz, web",
+  "commandCardsListed": "Přejít na čekající kartu nebo rozdělaný úkol",
+  "commandCardsListedWords": "glance, přehled, čeká, pracuje, posádka, seznam",
   "commandCardsMaximize": "Maximalizovat nebo obnovit kartu",
   "commandCardsMaximizeWords": "celá, obrazovka, zvětšit, rozbalit, větší",
   "commandCardsMinimize": "Dát kartu stranou",

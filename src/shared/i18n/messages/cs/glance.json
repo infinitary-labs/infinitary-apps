@@ -1,0 +1,7 @@
+{
+  "glanceHeadingWaiting": "Čeká na vás",
+  "glanceHeadingWorking": "Právě pracuje",
+  "glanceLabelWaiting": "Karty čekající na vás",
+  "glanceLabelWorking": "Posádka pracuje",
+  "glanceMore": "Dalších čekajících: {count}"
+}

@@ -1070,9 +1070,10 @@ export async function createServices(
     changed: () => awakeComputers?.refresh(),
   });
   awakeBackgroundMoved = awake.backgroundMoved;
-  const { computers, setup: deviceSetup } = homeDevices.attachCrew({
+  const { computers, deviceSetup, settingPress } = homeDevices.attachCrew({
     supervisor,
     placed,
+    keptRunning,
     repos,
     ticker,
     awake,
@@ -1199,6 +1200,7 @@ export async function createServices(
     panelMounts,
     projectSetups,
     projectChanges,
+    settingPress,
   });
   firstmateForSeat = firstmate;
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
@@ -1568,6 +1570,7 @@ export async function createServices(
     projectSetups,
     projectContributions,
     projectChanges,
+    settingPress,
     teamQueueLeft,
     batches,
     workspace,

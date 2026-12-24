@@ -83,7 +83,6 @@ export const LEDGER: Ledger = {
   "inf:app:reset-prepare": windowOnly,
 
   "arrival:home-move": olderHandover,
-  "arrival:standby-keep": olderHandover,
   "arrival:keep-home": olderHandover,
   "arrival:secrets-page": [
     {

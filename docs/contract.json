@@ -36080,6 +36080,7 @@
                               "secrets-keep",
                               "turn-on-event-screen",
                               "secrets-bring",
+                              "change-setting",
                               "answer-run-card",
                               "run-terminal-step"
                             ]
@@ -38170,6 +38171,7 @@
                                 "secrets-keep",
                                 "turn-on-event-screen",
                                 "secrets-bring",
+                                "change-setting",
                                 "answer-run-card",
                                 "run-terminal-step"
                               ]
@@ -44999,6 +45001,7 @@
                                   "secrets-keep",
                                   "turn-on-event-screen",
                                   "secrets-bring",
+                                  "change-setting",
                                   "answer-run-card",
                                   "run-terminal-step"
                                 ]
@@ -162043,6 +162046,7 @@
                                     "secrets-keep",
                                     "turn-on-event-screen",
                                     "secrets-bring",
+                                    "change-setting",
                                     "answer-run-card",
                                     "run-terminal-step"
                                   ]
@@ -185830,6 +185834,7 @@
                               "secrets-keep",
                               "turn-on-event-screen",
                               "secrets-bring",
+                              "change-setting",
                               "answer-run-card",
                               "run-terminal-step"
                             ]

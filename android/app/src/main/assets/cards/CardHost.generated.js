@@ -179103,6 +179103,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `يجب أن يكون "port" عددًا صحيحًا من ${min} إلى ${max}، مثل 47633`;
+      case "cs":
+        return `"port" musí být celé číslo od ${min} do ${max}, například 47633`;
       case "de":
         return `"port" muss eine ganze Zahl von ${min} bis ${max} sein, etwa 47633`;
       case "es":

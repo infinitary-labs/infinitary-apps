@@ -1462,7 +1462,7 @@ export async function startApp(
         ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),
       });
       cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));
-      // The call's chip over other apps (docs/live-voice.md, "The chip over other apps").
+      // The call's chip over other apps (docs/live-voice/chip-over-other-apps.md).
       const callChip = startCallChip({
         mainDir,
         rendererSource,

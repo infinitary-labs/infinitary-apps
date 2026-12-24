@@ -169,9 +169,9 @@ test("guarded browser actions use real input and photograph one element", async 
 
     // Intent, INF-17519: a drag never waits for a frame at each of its moves,
     // on the page and in a frame from another site, and the page still draws
-    // where the drag went before the release. A Mac draws a hidden page at
-    // full pace, so there is no slow page to drag on there.
-    if (process.platform !== "darwin") {
+    // where the drag went before the release. Another
+    // desktop may draw a hidden page at full pace, with no slow page to wait for.
+    if (process.platform === "linux") {
       await call("navigate", { url: `http://localhost:${port}/frame-list` });
       await call("navigate", { url: `${url}list` });
       for (const name of ["Page", "Frame"]) {

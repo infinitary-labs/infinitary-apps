@@ -56,29 +56,33 @@ describe("the reads that skip a crash-held lane", () => {
   it("list the rows the rule names for every mix of a row's marks, one lane never holding another", () => {
     const db = freshDatabase();
     const inbox = new InboxStore(db, { now: () => NOW });
-    const lanes: string[] = [];
+    const lanes: { lane: string; alone: boolean }[] = [];
     let held = 0;
-    for (const delivered_at of MARKS)
-      for (const escalated_at of MARKS)
-        for (const stuck_at of MARKS)
-          for (const stuck_crashes of MARKS)
-            for (const attempts of [0, INBOX_ATTEMPT_MAX])
-              for (const next_attempt_at of [null, NOW + 1]) {
-                const lane = `task-${lanes.length}`;
-                lanes.push(lane);
-                put(db, inbox, lane, {});
-                put(db, inbox, lane, {
-                  delivered_at,
-                  escalated_at,
-                  stuck_at,
-                  stuck_crashes,
-                  attempts,
-                  next_attempt_at,
-                });
-              }
-    for (const lane of lanes) {
+    let listedAlone = 0;
+    // Each mix once beside a fresh row and once alone, where the lane lists a row only if the mix does.
+    for (const alone of [false, true])
+      for (const delivered_at of MARKS)
+        for (const escalated_at of MARKS)
+          for (const stuck_at of MARKS)
+            for (const stuck_crashes of MARKS)
+              for (const attempts of [0, INBOX_ATTEMPT_MAX])
+                for (const next_attempt_at of [null, NOW + 1]) {
+                  const lane = `task-${lanes.length}`;
+                  lanes.push({ lane, alone });
+                  if (!alone) put(db, inbox, lane, {});
+                  put(db, inbox, lane, {
+                    delivered_at,
+                    escalated_at,
+                    stuck_at,
+                    stuck_crashes,
+                    attempts,
+                    next_attempt_at,
+                  });
+                }
+    for (const { lane, alone } of lanes) {
       const rows = expected(db, lane);
-      if (rows.length === 0) held += 1;
+      if (!alone && rows.length === 0) held += 1;
+      if (alone && rows.length > 0) listedAlone += 1;
       const ids = rows.map((row) => row.id);
       const due = rows.filter((row) => (row.next_attempt_at ?? 0) <= NOW).map((row) => row.id);
       const since = (after: number) =>
@@ -93,6 +97,8 @@ describe("the reads that skip a crash-held lane", () => {
     }
     // Only an unanswered crash hold empties a lane that has a fresh row.
     expect(held).toBe(4);
+    // Alone, a row is listed only undelivered, not escalated, not stuck and with attempts left.
+    expect(listedAlone).toBe(4);
     db.close();
   });
 

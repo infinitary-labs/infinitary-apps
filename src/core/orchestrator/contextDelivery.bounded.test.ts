@@ -1,5 +1,10 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import {
+  type ContextShape,
+  type HeldContext,
+  readContext,
+} from "../../../tests/helpers/contextReader";
 import { ContextDelivery, type ContextSection } from "./contextDelivery";
 
 /**
@@ -10,9 +15,9 @@ import { ContextDelivery, type ContextSection } from "./contextDelivery";
  *
  * A bounded check: every order of up to BOUND events, run on the real
  * `ContextDelivery`. Each conversation's knowledge is what a reader holds
- * after reading each context it was sent, in order, as `DELIVERY_COMPLETE`
- * tells the model to read them; at every context sent, reading it on top of
- * that knowledge must give the facts as they stand.
+ * after reading each context it was sent, in order (`readContext`); at every
+ * context sent, reading it on top of that knowledge must give the facts as
+ * they stand.
  */
 
 const BOUND = 6;
@@ -29,7 +34,7 @@ const FACTS: Facts[] = [
   { crew: { b: { v: 0 } }, quotaNamed: false },
 ];
 
-type Knowledge = { crew: Record<string, Record<string, unknown>>; quota?: number };
+const SHAPE: ContextShape = { ids: { crew: "id" }, rolling: [], turnOnly: ["delivery"] };
 
 const EVENTS = [
   "send",
@@ -43,59 +48,29 @@ const EVENTS = [
 ] as const;
 type Event = (typeof EVENTS)[number];
 
+type Row = { id: string } & Record<string, unknown>;
+
+function crewRows(facts: Facts): Row[] {
+  return Object.entries(facts.crew).map(([id, fields]) => ({ id, ...fields }));
+}
+
 function sections(facts: Facts): Record<string, ContextSection> {
   const crew: ContextSection = {
     kind: "rows",
-    rows: Object.entries(facts.crew).map(([id, fields]) => ({ id, value: { id, ...fields } })),
+    rows: crewRows(facts).map((value) => ({ id: value.id, value })),
   };
   return facts.quotaNamed ? { crew, quota: { kind: "whole", value: facts.quota } } : { crew };
 }
 
-function asKnowledge(facts: Facts): Knowledge {
-  return { crew: { ...facts.crew }, ...(facts.quota === undefined ? {} : { quota: facts.quota }) };
+/** Row and field order is no fact, and a crew section not held is an empty one. */
+function same(held: HeldContext): string {
+  const crew = ((held.crew ?? []) as Row[])
+    .map((row) => Object.entries(row).sort(([a], [b]) => a.localeCompare(b)))
+    .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+  return JSON.stringify({ crew, quota: held.quota ?? null });
 }
 
-type Row = { id: string } & Record<string, unknown>;
-
-/** A row read over the one held: its fields replace, and an empty string empties one. */
-function readRow(held: Record<string, unknown> | undefined, { id: _id, ...fields }: Row) {
-  return Object.fromEntries(
-    Object.entries({ ...held, ...fields }).filter(([, value]) => value !== ""),
-  );
-}
-
-/** A complete context read alone: every section listed; one not listed is empty. */
-function readComplete(payload: Record<string, unknown>): Knowledge {
-  const crew = Object.fromEntries(
-    ((payload.crew ?? []) as Row[]).map((row) => [row.id, readRow(undefined, row)]),
-  );
-  return { crew, ...(payload.quota === undefined ? {} : { quota: payload.quota as number }) };
-}
-
-/** A changes context read on top of what was read before. */
-function readChanges(before: Knowledge, payload: Record<string, unknown>): Knowledge {
-  const crew = { ...before.crew };
-  const change = payload.crew as { changed?: Row[]; removed?: string[] } | undefined;
-  for (const id of change?.removed ?? []) delete crew[id];
-  for (const row of change?.changed ?? []) crew[row.id] = readRow(crew[row.id], row);
-  let quota = before.quota;
-  if ("quota" in payload) quota = payload.quota as number;
-  const gone = (payload.removed_sections ?? []) as string[];
-  if (gone.includes("quota")) quota = undefined;
-  if (gone.includes("crew")) for (const id of Object.keys(crew)) delete crew[id];
-  return { crew, ...(quota === undefined ? {} : { quota }) };
-}
-
-/** Row and field order is no fact: a reader keys rows by id and fields by name. */
-function same(knowledge: Knowledge): string {
-  const byName = ([a]: [string, unknown], [b]: [string, unknown]) => a.localeCompare(b);
-  const crew = Object.entries(knowledge.crew)
-    .sort(byName)
-    .map(([id, fields]) => [id, Object.entries(fields).sort(byName)]);
-  return JSON.stringify({ crew, quota: knowledge.quota ?? null });
-}
-
-type Sent = { text: string; complete: boolean; payload: Record<string, unknown> };
+type Sent = { text: string; complete: boolean; context: HeldContext };
 
 /** Runs one order of events; returns the first broken case, or undefined. */
 function run(order: readonly Event[]): string | undefined {
@@ -105,7 +80,7 @@ function run(order: readonly Event[]): string | undefined {
   let next = 1;
   let attached = "c1";
   // What each conversation's transcript holds, read in order; undefined: nothing to build on.
-  const knowledge = new Map<string, Knowledge | undefined>();
+  const knowledge = new Map<string, HeldContext | undefined>();
   let inFlight: Sent[] = [];
   let seq = 0;
   delivery.attach(attached);
@@ -116,29 +91,25 @@ function run(order: readonly Event[]): string | undefined {
         const { payload, complete, offer } = delivery.render(sections(facts));
         seq += 1;
         const text = `context ${seq} ${JSON.stringify(payload)}`;
+        const context = { delivery: complete ? "complete" : "changes", ...payload };
         delivery.offer(text, offer);
         delivery.expect(text);
         const base = knowledge.get(attached);
         if (!complete && base === undefined)
           return `${at}: a changes block went to ${attached}, which has read no context to build on`;
-        const after = complete ? readComplete(payload) : readChanges(base as Knowledge, payload);
-        if (same(after) !== same(asKnowledge(facts)))
-          return `${at}: reading the block gives ${same(after)}, not ${same(asKnowledge(facts))}`;
-        inFlight.push({ text, complete, payload });
+        const after = same(readContext(base ?? {}, context, SHAPE));
+        const now = same({ crew: crewRows(facts), quota: facts.quota });
+        if (after !== now) return `${at}: reading the block gives ${after}, not ${now}`;
+        inFlight.push({ text, complete, context });
         break;
       }
       case "read": {
         const sent = inFlight.shift();
         if (!sent) break;
         const base = knowledge.get(attached);
-        knowledge.set(
-          attached,
-          sent.complete
-            ? readComplete(sent.payload)
-            : base === undefined
-              ? undefined
-              : readChanges(base, sent.payload),
-        );
+        // A change with nothing under it leaves nothing whole to build on.
+        if (sent.complete || base !== undefined)
+          knowledge.set(attached, readContext(base ?? {}, sent.context, SHAPE));
         delivery.read(createHash("sha256").update(sent.text).digest("hex"));
         break;
       }

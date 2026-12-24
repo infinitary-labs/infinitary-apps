@@ -1761,7 +1761,7 @@
     {
       "from": "runbooks",
       "to": "storage",
-      "why": "reads which runbooks are on"
+      "why": "reads which runbooks are on and opens this computer’s dictation settings at startup"
     },
     {
       "from": "runbooks",

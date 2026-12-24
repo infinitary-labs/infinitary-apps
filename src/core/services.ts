@@ -243,9 +243,8 @@ export async function createServices(
     () => repos,
   );
   const {
-    settings,
+    settingsAndRunbooks,
     pluginRecords,
-    runbooks,
     projectRunbooks,
     projectPanels,
     repos,
@@ -259,7 +258,7 @@ export async function createServices(
     knownHosts,
     startTimings,
   });
-  const dictation = await settings.openDictation(paths.userData);
+  const { settings, runbooks } = settingsAndRunbooks;
   // The app's own sign-ins and forges where projects live (docs/forge.md).
   // The wait before an act that cannot be taken back, which the copies on
   // other computers follow while they run (docs/devices.md, "Before an act
@@ -1612,9 +1611,7 @@ export async function createServices(
       return antigravity.opened();
     },
     checkModels: checkAccount,
-    settings,
-    dictation,
-    runbooks,
+    ...settingsAndRunbooks,
     preferences,
     sharing,
     reports: new OutputReports(sharing, {

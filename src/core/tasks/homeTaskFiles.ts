@@ -75,11 +75,14 @@ export function homeLastWorked(tasks: Pick<TaskService, "archive">, id: string):
 /**
  * Home wiring for what a closed task leaves on disk (docs/task-retention.md);
  * each owner keeps its own passes. `devices` is the home's list of devices,
- * for the computers that run work and their names; `homeName` names this one.
+ * for the computers that run work and their names; `homeName` names this one;
+ * `supervisor` and `jobs` say which tasks work now.
  */
 export function startHomeTaskFiles(
   devices: { list(): readonly Pick<DeviceView, "id" | "kind" | "name">[]; readable(): boolean },
   homeName: () => string,
+  supervisor: { sessions: { conversationBusy(taskId: string): boolean } },
+  jobs: { hasRunningJobs(taskId: string): boolean },
   {
     paths,
     tasks,
@@ -90,7 +93,6 @@ export function startHomeTaskFiles(
     ticker,
     settings,
     outsideReads,
-    working,
   }: {
     paths: ClosedTaskFilesOptions["paths"] &
       KeptWorkingFilesOptions["paths"] &
@@ -113,8 +115,6 @@ export function startHomeTaskFiles(
       | "setKeptFilesThere"
     >;
     outsideReads: Pick<OutsideReads, "filesOf" | "removed">;
-    /** Whether a turn, a job or a client's background work runs for the task now. */
-    working: (taskId: string) => boolean;
   },
 ): KeptFilesControl {
   const removals = {
@@ -213,7 +213,7 @@ export function startHomeTaskFiles(
   const restingTaskFiles = new RestingTaskFiles({
     tasks: () => homeRestingTasks(tasks, paths),
     lastWorked: (id) => homeLastWorked(tasks, id),
-    working,
+    working: (id) => supervisor.sessions.conversationBusy(id) || jobs.hasRunningJobs(id),
     cleanCheckout: (work) => workspace.cleanCheckout(work),
     trashDir: paths.worktreeTrashDir,
     deleteInBackground: (dir) => workspace.deleteInBackground(dir),

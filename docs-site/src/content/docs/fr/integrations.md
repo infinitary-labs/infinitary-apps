@@ -452,7 +452,7 @@ Désactivez-la, et la commande répond par un refus tandis que les notes enregis
 
 ## Sites privés {#private-sites}
 
-Le cadre **Sites privés** liste les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir.
+Le cadre **Sites privés** liste les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches et les liens des cartes peuvent ouvrir.
 La liste s’applique sur tous vos ordinateurs.
 Appuyez sur **Site** pour en ajouter un, ou sur **Retirer** pour en enlever un.
 Votre second n’ajoute jamais un site lui-même : il vous le demande sur une carte, et seul votre **Autoriser** l’ajoute.

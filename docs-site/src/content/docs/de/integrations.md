@@ -452,7 +452,7 @@ Schalt ihn aus, und der Befehl antwortet mit einem Fehler, während die gespeich
 
 ## Private Websites {#private-sites}
 
-Das Feld **Private Websites** listet Seiten in deinem Büro-, Heim- oder VPN-Netzwerk auf, die Aufgabenbrowser öffnen dürfen.
+Das Feld **Private Websites** listet Seiten in deinem Büro-, Heim- oder VPN-Netzwerk auf, die Aufgabenbrowser und Links auf Karten öffnen dürfen.
 Die Liste gilt auf allen deinen Computern.
 Drück **Seite**, um eine hinzuzufügen, oder **Entfernen**, um eine zu entfernen.
 Dein erster Offizier fügt nie selbst eine Seite hinzu: Er fragt dich auf einer Karte, und nur dein **Erlauben** fügt sie hinzu.

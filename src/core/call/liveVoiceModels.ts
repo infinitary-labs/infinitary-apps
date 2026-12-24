@@ -199,11 +199,6 @@ export type LiveVoiceModelsOptions = {
   speech?: () => Promise<SpeechDetector | undefined>;
   /** Tests shorten a quiet call's stretches. */
   quietTimes?: QuietTimes;
-  /**
-   * Which settings each model takes, `liveVoiceStyleAbilities` when absent.
-   * The call replay widens it to try a provider field no document names.
-   */
-  abilities?: (pick: LiveVoicePick) => LiveVoiceStyleAbilities;
 };
 
 /** A session opened on the pick, and who pays for it. */
@@ -609,7 +604,7 @@ export class LiveVoiceModels {
   }
 
   private abilities(pick: LiveVoicePick): LiveVoiceStyleAbilities {
-    return this.options.abilities?.(pick) ?? liveVoiceStyleAbilities(pick);
+    return liveVoiceStyleAbilities(pick);
   }
 
   /** The call's session, told of a change in how it sounds until it closes. */

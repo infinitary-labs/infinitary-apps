@@ -436,9 +436,9 @@ export const REALTIME_LONGER_SILENCE_MS = 1_000;
 export const GEMINI_LONGER_SILENCE_MS = 1_200;
 
 /**
- * Grok Voice's session. xAI documents no wait field but honors
- * GPT-Realtime's `silence_duration_ms`, so a longer wait sends it; OpenRouter
- * gets it only where the call replay tries it.
+ * Grok Voice's session, at xAI and through OpenRouter. Neither documents a
+ * wait field but both honor GPT-Realtime's `silence_duration_ms`, so a longer
+ * wait sends it.
  */
 const grokSession = (tools: readonly Record<string, unknown>[], fields: SessionFields = {}) => ({
   voice: fields.speaker ?? "eve",

@@ -172,9 +172,6 @@ const { openOpenAiVoiceSocket } = await runner.import<
 const { connectNova } = await runner.import<typeof import("../src/core/pi/bedrockVoice.ts")>(
   "/src/core/pi/bedrockVoice.ts",
 );
-const { PACE_WORDS } = await runner.import<typeof import("../src/core/prompts/liveVoiceCall.ts")>(
-  "/src/core/prompts/liveVoiceCall.ts",
-);
 
 const { liveVoiceKeys: keysWith, GEMINI_API_URL } = await runner.import<{
   liveVoiceKeys: typeof liveVoiceKeys;
@@ -241,13 +238,16 @@ class ProtocolLog {
       /"(audio|delta|content)":\s*"([A-Za-z0-9+/=]{120,})"/g,
       (_all, field: string, audio: string) => `"${field}":"<audio, peak ${peak(audio)}>"`,
     );
+    // Long text such as instructions and tool descriptions keeps its start and
+    // its end, where pace and call-first words go, so the fields after it in a
+    // setup or its echo stay on the line.
+    const brief = short.replace(
+      /"((?:[^"\\]|\\.){600,})"/g,
+      (_all, value: string) =>
+        `"${value.slice(0, 80)}…<${value.length - 480} characters>…${value.slice(-400)}"`,
+    );
     const at = ((Date.now() - this.startedAt) / 1_000).toFixed(2);
-    this.lines.push(withoutKeys(`${at} ${way} ${short.slice(0, 1_500)}`));
-    // A setup's instructions run past the 1,500 characters a line keeps, and the
-    // pace words sit at their end, so a sent message names the ones it carries.
-    if (way === "sent")
-      for (const words of Object.values(PACE_WORDS))
-        if (text.includes(words)) this.lines.push(`${at} sent pace words: ${words}`);
+    this.lines.push(withoutKeys(`${at} ${way} ${brief.slice(0, 8_000)}`));
   }
 
   watch<S extends Socket>(socket: S, rewrite: (message: string) => string = (same) => same): S {

@@ -71,7 +71,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     // The stage pager's count menu and page chords on Home's first card (PhoneCards.swift).
     "ios/Infinitary/InfinitaryApp/PhonePagerControls.swift",
     // Whose pull request a card is about, on the head's first line under the bar, and the question before Review
-    // carefully on it (PhoneCards.swift, PhoneCardFoot.swift).
+    // carefully on it (PhoneCardParts.swift, PhoneCardFoot.swift).
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTheirs.swift",
     "ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardFoot.swift",

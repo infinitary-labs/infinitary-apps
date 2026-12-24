@@ -1,9 +1,11 @@
 #!/bin/bash
 # Real release binaries at ordered fixture versions, never tags or published releases.
-# Apple notarizes each copy while the next one builds: every version has its own
-# packaging folder and submission, and its finishing (notarization, Gatekeeper,
-# its kept zip and disk image) runs in the background. The step waits for every
-# finishing and fails when any one failed (docs/alpha.md, "Isolated signed verification").
+# electron-builder packages the app once, at the first version; its signing hook
+# (scripts/installer-copies.ts) makes the other versions from that app and signs
+# all five. Every version then has its own folder and submission, and their
+# finishings (the signed check, notarization, Gatekeeper, the kept zip and disk
+# image) run side by side. The step waits for every finishing and fails when any
+# one failed (docs/alpha.md, "Isolated signed verification").
 set -euo pipefail
 node scripts/installer-environment.ts
 : "${INSTALLER_FIXTURES:?}" "${CSC_KEYCHAIN:?}" "${APPLE_API_KEY:?}" "${APPLE_API_KEY_ID:?}" "${APPLE_API_ISSUER:?}" "${SIGN_IDENTITY:?}"
@@ -14,13 +16,15 @@ VERSIONS="$(node -p 'Object.values(require("./tests/fixtures/installed-updates/v
 FIRST_ALPHA="$(node -p 'require("./tests/fixtures/installed-updates/versions.json").alphaBefore')"
 FIRST_STABLE="$(node -p 'require("./tests/fixtures/installed-updates/versions.json").promotedStable')"
 
-# Everything one version needs once its signed app passed the signed check:
-# Apple's answer and ticket, the Gatekeeper check, the kept zip and, for the
+# Everything one version needs once its app is signed: the signed check, Apple's
+# answer and ticket, the Gatekeeper check, the kept zip and, for the
 # two versions installed from a disk image, that image signed and notarized.
 finish() {
   local VERSION="$1" OUTPUT="$2"
   local APP="$OUTPUT/mac-universal/Infinitary.app"
   local SUBMIT="$OUTPUT/notarize.zip"
+  scripts/verify-app.sh "$APP" --signed
+  ditto -c -k --sequesterRsrc --keepParent "$APP" "$SUBMIT"
   node scripts/installer-notarize.ts "$SUBMIT" "$APP" "$INSTALLER_EVIDENCE/notarization/$VERSION-app.json"
   rm "$SUBMIT"
   scripts/verify-app.sh "$APP" --signed --gatekeeper
@@ -42,19 +46,15 @@ FINISHING=()
 FINISHED_VERSIONS=()
 # Ends every finishing still running when the step stops early.
 trap 'for pid in ${FINISHING[@]+"${FINISHING[@]}"}; do kill "$pid" 2>/dev/null || true; done' EXIT
+PACKAGES="$RUNNER_TEMP/installer-packages"
+rm -rf "$PACKAGES"
+pnpm exec electron-builder --mac dir --universal --publish never -c.mac.notarize=false \
+  -c.mac.sign=./scripts/installer-copies.ts \
+  -c.extraMetadata.version="$FIRST_ALPHA" -c.mac.bundleShortVersion="${FIRST_ALPHA%%-*}" \
+  -c.mac.bundleVersion="${FIRST_ALPHA%%-*}" -c.directories.output="$PACKAGES/$FIRST_ALPHA"
 for VERSION in $VERSIONS; do
-  OUTPUT="$RUNNER_TEMP/installer-package-$VERSION"
-  rm -rf "$OUTPUT"
-  pnpm exec electron-builder --mac dir --universal --publish never -c.mac.notarize=false \
-    -c.extraMetadata.version="$VERSION" -c.mac.bundleShortVersion="${VERSION%%-*}" \
-    -c.mac.bundleVersion="${VERSION%%-*}" -c.directories.output="$OUTPUT"
-  # Only the universal app is kept: each chip's own build is gone once merged.
-  find "$OUTPUT" -mindepth 1 -maxdepth 1 ! -name mac-universal -exec rm -rf {} +
-  APP="$OUTPUT/mac-universal/Infinitary.app"
-  scripts/verify-app.sh "$APP" --signed
-  ditto -c -k --sequesterRsrc --keepParent "$APP" "$OUTPUT/notarize.zip"
-  # Each finishing's lines carry its version, since they interleave with the next build's.
-  (finish "$VERSION" "$OUTPUT" 2>&1 | sed -u "s/^/[$VERSION] /"; exit "${PIPESTATUS[0]}") &
+  # Each finishing's lines carry its version, since they interleave with the others'.
+  (finish "$VERSION" "$PACKAGES/$VERSION" 2>&1 | sed -u "s/^/[$VERSION] /"; exit "${PIPESTATUS[0]}") &
   FINISHING+=("$!")
   FINISHED_VERSIONS+=("$VERSION")
 done

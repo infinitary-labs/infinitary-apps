@@ -6,10 +6,8 @@ import { HANDOVER_FILE_NAME } from "@shared/work";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
 import {
-  type DueFile,
-  dueIn,
+  dueAmong,
   dueRule,
-  keptWrites,
   type OutsideDue,
   textFilesUnder,
   writeDueOutsideData,
@@ -74,13 +72,12 @@ export class SetAsideWords {
         await nextTurn();
         try {
           const done = await readFolder(task, due, last[task.at]);
-          read[task.at] = done.read;
           if (done.changed) changed.add(task.taskId);
+          if (done.unread.length > 0) throw new Error(done.unread.join("; "));
+          read[task.at] = done.read;
         } catch (error) {
           // One folder's fault, such as its removal meanwhile, never keeps another's words.
-          this.log(
-            `[outside-data] a set-aside folder of ${task.taskId}: ${error instanceof Error ? error.message : String(error)}`,
-          );
+          this.fault(task.taskId, error);
         }
       }
       this.keep({ kinds, folders: read });
@@ -91,10 +88,28 @@ export class SetAsideWords {
     return next;
   }
 
-  /** Removes files from outside, by kept name, from each set-aside copy of a task's hand-over folder. */
-  async deleteFiles(taskId: string, files: readonly string[]): Promise<void> {
+  /**
+   * Removes files from outside, by kept name, from each set-aside copy of a
+   * task's hand-over folder, and answers those a copy still holds, such as
+   * one open in another program on Windows.
+   */
+  async deleteFiles(taskId: string, files: readonly string[]): Promise<string[]> {
+    const stays = new Set<string>();
     for (const task of await setAsideTasks(this.homeData))
-      if (task.taskId === taskId) await removeHandedOver(task.dir, files);
+      for (const file of task.taskId === taskId ? files : [])
+        try {
+          await removeHandedOver(task.dir, [file]);
+        } catch (error) {
+          stays.add(file);
+          this.fault(taskId, error);
+        }
+    return [...stays];
+  }
+
+  private fault(taskId: string, error: unknown): void {
+    this.log(
+      `[outside-data] a set-aside folder of ${taskId}: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 
   private get file(): string {
@@ -147,7 +162,7 @@ async function readFolder(
   { dir }: SetAsideTask,
   due: OutsideDue,
   last: FolderRead | undefined,
-): Promise<{ read: FolderRead; changed: boolean }> {
+): Promise<{ read: FolderRead; changed: boolean; unread: string[] }> {
   const files = wordFiles(dir);
   const facts = await factsOf(files);
   const until = new Map(due.kinds.map((kind) => [kind.label, kind.until]));
@@ -157,8 +172,8 @@ async function readFolder(
     last.newest === facts.newest &&
     !Object.entries(last.left).some(([label, at]) => at <= (until.get(label) ?? -Infinity))
   )
-    return { read: last, changed: false };
-  const rule = dueRule(due.kinds);
+    return { read: last, changed: false, unread: [] };
+  const rule = { ...dueRule(due.kinds), noWriter: true };
   const left: Record<string, number> = {};
   const saved = new Set<string>();
   const noting: typeof rule = {
@@ -172,18 +187,13 @@ async function readFolder(
       return true;
     },
   };
-  const found: DueFile[] = [];
-  const kept = keptWrites();
-  for (const file of files) {
-    const each = await dueIn(file, noting, due.legacy, undefined, kept);
-    if (each) found.push(each);
-  }
+  const { due: found, unread } = await dueAmong(files, noting, due.legacy);
   // Before the words that name them go, so a file that could not be removed is named again by the next pass.
   await removeHandedOver(dir, saved);
-  if (found.length === 0) return { read: { ...facts, left }, changed: false };
+  if (found.length === 0) return { read: { ...facts, left }, changed: false, unread };
   const written = await writeDueOutsideData(found, rule, due.legacy);
   if (!written.finished) throw new Error("a file was written again each time its due words were");
-  return { read: { ...(await factsOf(files)), left }, changed: written.replaced > 0 };
+  return { read: { ...(await factsOf(files)), left }, changed: written.replaced > 0, unread };
 }
 
 /**

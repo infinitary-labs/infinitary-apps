@@ -1188,6 +1188,31 @@ describe("Google content on a computer that runs work", () => {
     expect(existsSync(outside)).toBe(false);
   });
 
+  // Windows holds a file with no permission bits to take away.
+  it.skipIf(process.platform === "win32")(
+    "waits for a file that could not be read there, and copies whole one that cannot be read in this Mac's copy",
+    async () => {
+      const { at, home, outsideData, there, here } = await readThere();
+      const lock = (root: string, mode: number, files = filesHolding(root, LENA.subject)) => {
+        expect(files).not.toEqual([]);
+        for (const file of files) chmodSync(join(root, file), mode);
+        return files;
+      };
+      const locked = lock(there, 0o000);
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+      lock(there, 0o600, locked);
+      expect(filesHolding(there, LENA.subject)).toEqual(locked);
+
+      const copies = lock(here, 0o000);
+      await expect.poll(() => home.placed.ready(at.deviceId, "t-lena")).toBe(true);
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+      expect(filesHolding(there, LENA.subject)).toEqual([]);
+      for (const file of copies)
+        expect(readFileSync(join(here, file), "utf8")).not.toContain(LENA.subject);
+      expect(filesHolding(here, NOTE)).not.toEqual([]);
+    },
+  );
+
   it("goes on its own 30 days after it was read, there too", async () => {
     const { outsideData, there, here } = await readThere();
     const kept = GOOGLE_DATA_KEPT.days * DAY;

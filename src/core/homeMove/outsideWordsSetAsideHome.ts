@@ -40,7 +40,7 @@ export class SetAsideEverywhere implements SetAsideOutside {
     },
   ) {}
 
-  deleteFiles(taskId: string, files: readonly string[]): Promise<void> {
+  deleteFiles(taskId: string, files: readonly string[]): Promise<readonly string[]> {
     return this.options.here.deleteFiles(taskId, files);
   }
 

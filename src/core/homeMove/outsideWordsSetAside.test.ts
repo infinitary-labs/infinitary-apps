@@ -1,4 +1,5 @@
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -247,6 +248,78 @@ describe("Google content in the task folders a move set aside on the first mate'
     at.clock.now = READ_AT + 30 * DAY;
     await at.tick();
     expect(holding([first ?? "", second], WORDS)).toEqual([false, false]);
+  });
+
+  // Windows holds a file with no permission bits to take away.
+  it.skipIf(process.platform === "win32")(
+    "goes later from a file that could not be read, whose folder is never taken for clean",
+    async () => {
+      const at = home();
+      const files = setAside(at.homeData);
+      const beside = files.map((file) =>
+        put(join(dirname(file), "s2.jsonl"), answer(WORDS, READ_AT)),
+      );
+      for (const file of files) chmodSync(file, 0o000);
+      await at.saved.deleteNow();
+      for (const file of files) chmodSync(file, 0o600);
+      expect(holding(files, WORDS)).toEqual(ALL);
+      expect(holding(beside, WORDS)).toEqual(NONE);
+
+      at.clock.now += HOUR;
+      await at.tick();
+      expect(holding(files, WORDS)).toEqual(NONE);
+      expect(holding(files, NOTE)).toEqual(ALL);
+    },
+  );
+
+  it("goes from a last line that was cut or never ended, which nothing writes on", async () => {
+    const at = home();
+    const whole = answer(LATER_WORDS, READ_AT);
+    const cut = whole.slice(0, whole.indexOf("by November"));
+    const files = [
+      ...setAside(at.homeData, REPLY + cut),
+      ...setAside(at.homeData, REPLY + whole.trimEnd(), "t-unknown"),
+    ];
+    expect(files.map((file) => readFileSync(file, "utf8").includes("Payment is due"))).toEqual([
+      ...ALL,
+      ...ALL,
+    ]);
+    expect(await at.saved.deleteNow()).toEqual({ conversations: 2, waiting: 0 });
+    expect(files.filter((file) => readFileSync(file, "utf8").includes("Payment is due"))).toEqual(
+      [],
+    );
+    expect(files.filter((file) => !readFileSync(file, "utf8").startsWith(REPLY))).toEqual([]);
+    expect(await at.saved.deleteNow()).toEqual({ conversations: 0, waiting: 0 });
+  });
+
+  it("goes from the live conversation while a saved file set aside cannot be removed, which goes once it can", async () => {
+    const at = home();
+    const kept = "0123456789abcdef-invoice-2214.pdf";
+    const other = "fedcba9876543210-shoot.pdf";
+    const live = join(at.homeData, "crewmates", TASK);
+    const conversation = put(join(live, "sessions/s1.jsonl"), answer(WORDS, READ_AT) + REPLY);
+    const aside = join(at.homeData, "moved-away/joined-1/crewmates", TASK, "temp/handover");
+    for (const file of [kept, other]) {
+      put(join(live, "temp/handover", file), "made-up bytes");
+      at.outsideReads.saved(TASK, file, GOOGLE_DATA_FENCE, READ_AT);
+    }
+    at.outsideReads.note(TASK, READ_AT);
+    put(join(aside, other), "made-up bytes");
+    // Stands in on every system for a file another program holds open: a folder with something in it is not removed.
+    put(join(aside, kept, "held"), "made-up bytes");
+
+    at.clock.now = READ_AT + 30 * DAY + HOUR;
+    await at.tick();
+    expect(holding([conversation], WORDS)).toEqual([false]);
+    expect(readdirSync(join(live, "temp/handover"))).toEqual([]);
+    expect(readdirSync(aside)).toEqual([kept]);
+
+    rmSync(join(aside, kept), { recursive: true });
+    put(join(aside, kept), "made-up bytes");
+    at.clock.now += 60_000;
+    await at.tick();
+    expect(readdirSync(aside)).toEqual([]);
+    expect(at.outsideReads.filesOf(TASK)).toEqual([]);
   });
 
   it("never brings back a folder that was removed", async () => {

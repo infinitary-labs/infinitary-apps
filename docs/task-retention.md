@@ -398,6 +398,8 @@ and `src/core/integrations/outsideDataFiles.test.ts` holds the memory a pass tak
 Only then does it ask whether a turn holds the conversation, and from that check to the last rename it reads only each file's size and change time and renames, so no turn opens a file between its check and its rename.
 A file written since its replacement was read keeps what was written: it is read and replaced again, up to three times in a pass, and otherwise the conversation is read again on a later sweep.
 A line the client is still writing is left as it is.
+Nothing finishes a last line that was cut in a copy no run writes, such as a set-aside folder's or that of a task whose computer is no longer on the list, so there that line loses its due words too, up to where it was cut (`ScrubRule.noWriter`).
+A file that could not be read keeps its words while the conversation's other files go, and the conversation waits for a later sweep to read it again (`dueAmong`).
 
 It reaches, on this computer:
 
@@ -426,9 +428,10 @@ A computer no longer on the list has nothing more to copy, so this Mac's copy is
 The task folders a move or a join set aside are read too, on this Mac and on each computer that runs work (`SetAsideEverywhere`, `src/core/homeMove/outsideWordsSetAsideHome.ts`).
 Under `moved-away/<move>/` those are the folders in `crewmates/`, `made-since/crewmates/`, `handed-over/crewmates/` and `work/tasks/`, and in each the conversations in `sessions/`, the answers kept in `placed/`, and the files from outside in its hand-over folder.
 The ledger names none of what was read in them, and some belong to tasks the record does not hold, so the first pass reads each folder whole and keeps, in `moved-away/outside-words.json`, its files' count, size and newest change and when the earliest words left in it were read (`SetAsideWords`, `src/core/homeMove/outsideWordsSetAside.ts`).
-A later pass reads only a folder that changed or holds words now due.
+A later pass reads only a folder that changed, holds words now due, or held something the last one could not finish, such as a file it could not read.
 That file holds none of the words, and it stays beside the moves' folders, never in one, so it neither changes a move's folder nor brings back one that was removed.
 A due answer that names a file saved from outside takes that file with it, since no ledger lists the files in a hand-over folder set aside.
+A due file the ledger does name goes from those folders too, and one that cannot be removed there, such as one open in another program on Windows, keeps its name in the ledger for the next sweep and holds up neither the live conversation nor its own saved file.
 The home reads its own folders, and asks each computer in reach, at most once an hour (`inf:computer:set-aside-words`; [Helper](helper.md#words-from-outside-in-what-a-move-set-aside)), and all of them at once on a delete, whose answer counts a conversation once however many copies of it changed.
 A computer out of reach at a delete is asked at the first sweep after it is back.
 A computer that does not list `set-aside-words` keeps those words until Infinitary there is updated, and one that only controls this Mac, or whose first mate ran by a command that ended for good, runs nothing that could remove them.

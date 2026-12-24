@@ -1045,7 +1045,7 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   Its `files` names the files from outside, such as a saved Gmail attachment, due in the task's hand-over folder here, which this computer removes first, whatever the conversation is doing.
   It reads the conversation's record and this Mac's own Claude client's files for it (`claudeConfigDir`), and answers `waiting` while a turn runs, the conversation opens or carries on by itself, or its client runs work of its own.
   A conversation open here is let go of first, so its files have no writer and nothing of them stays in memory, and its due files are written again through a temporary file and one rename, as the home's pass writes them: each replacement is written beside its file with this computer's other work let in between, and renamed into place while the file is still the size and change time it was read at (`writeDue`).
-  A file written again in each of the pass's three tries keeps its words, and the answer is `waiting`, so the home asks again on a later pass.
+  A file it could not read, or one written again in each of the pass's three tries, keeps its words while the others go, and the answer is `waiting`, so the home asks again on a later pass.
   It reads every file of the conversation,
   whatever its age,
   since only the home keeps when each was last read,
@@ -2367,7 +2367,8 @@ The order carries the same kinds, moments, notes and older calls as `inf:session
 The answer names the tasks whose set-aside copies changed, so a delete counts a conversation once.
 It touches nothing and answers none where a first mate lives in that data folder, whose own app cleans them, while one is arriving there, and where its work folder is not the app's own `work`.
 It removes the Antigravity sign-ins left in those folders as its run starts, under the same rule, and needs no home for that.
-No turn runs on a set-aside copy, so the order never waits for one.
+No turn runs on a set-aside copy, so the order never waits for one, and a last line that was cut is cleaned too.
+A folder with a file it could not read is read again on the next order.
 
 ### Kept validation proof
 

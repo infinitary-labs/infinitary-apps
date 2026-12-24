@@ -79,8 +79,8 @@ export type SetAsideOutside = {
   sweep: (due: OutsideDue) => Promise<void>;
   /** Replaces what is due everywhere now, and answers the tasks whose copies changed. */
   delete: (due: OutsideDue) => Promise<ReadonlySet<string>>;
-  /** Removes files from outside, by kept name, from a task's hand-over folders set aside here. */
-  deleteFiles: (taskId: string, files: readonly string[]) => Promise<void>;
+  /** Removes files from outside, by kept name, from a task's hand-over folders set aside here, and answers those one could not let go of. */
+  deleteFiles: (taskId: string, files: readonly string[]) => Promise<readonly string[]>;
 };
 
 export type SavedOutsideDataOptions = {
@@ -302,6 +302,7 @@ export class SavedOutsideData {
     const rule = dueRule(due.kinds);
     const legacy = due.legacy;
     let records = 0;
+    let noWriter = false;
     let filesOf: (claude: ClaudeFiles) => string[];
     if (reader === FIRSTMATE_READER) {
       // A rule's events reach the first mate: its runs, and its messages still waiting.
@@ -318,19 +319,26 @@ export class SavedOutsideData {
         .filesOf(reader)
         .filter((entry) => entry.at <= (cutoffs.get(entry.label) ?? cutoff))
         .map((entry) => entry.file);
-      // Its set-aside copies' too, before the ledger lets go of their names.
-      if (dueSaved.length > 0) await this.options.setAside?.deleteFiles(reader, dueSaved);
+      // Its set-aside copies' too. One that stays there, such as one another program holds open,
+      // keeps its name in the ledger for the next sweep and holds up nothing below.
+      const stays =
+        dueSaved.length > 0
+          ? await this.options.setAside?.deleteFiles(reader, dueSaved)
+          : undefined;
+      const removed = dueSaved.filter((file) => !stays?.includes(file));
       if (record.deviceId) {
         // Its conversation is on the computer that runs it: that computer replaces it there.
         const there = await this.options.placed(record, due, dueSaved);
         if (typeof there === "string" && there !== "gone")
-          this.options.reads.removed(reader, dueSaved);
+          this.options.reads.removed(reader, removed);
         if (there !== "gone") return there;
-        // That computer is no longer on the list, so this Mac's copy is all that is left.
+        // That computer is no longer on the list, so this Mac's copy is all that is left, and
+        // nothing finishes a line its copying was cut in.
+        noWriter = true;
       } else if (dueSaved.length > 0) {
         const dir = join(crewmateTempDir(this.options.paths, record.id), HANDOVER_IN_DIR_NAME);
         for (const file of dueSaved) await rm(join(dir, file), { force: true });
-        this.options.reads.removed(reader, dueSaved);
+        this.options.reads.removed(reader, removed);
       }
       filesOf = (listed) =>
         conversationFiles(
@@ -347,7 +355,7 @@ export class SavedOutsideData {
     const since = full ? undefined : this.options.reads.earliestDue(reader, cutoff);
     const cleared = this.unfinished.get(reader) ?? new ClearedFiles();
     this.unfinished.set(reader, cleared);
-    const dueFiles = await cleared.dueIn(files, due, since);
+    const { due: dueFiles, unread } = await cleared.dueIn(files, { ...due, noWriter }, since);
     let changed = records;
     if (dueFiles.length > 0) {
       // The first mate keeps every conversation it ever had, and words read
@@ -364,7 +372,7 @@ export class SavedOutsideData {
       }
       const written = await writeDue(
         dueFiles,
-        rule,
+        { ...rule, noWriter },
         legacy,
         // A file the live conversation opened since it was listed waits for a later sweep.
         () => dueFiles.some((due) => live(due.file)) && this.options.conversations.held(reader),
@@ -376,6 +384,7 @@ export class SavedOutsideData {
         );
       changed += written.replaced;
     }
+    if (unread.length > 0) throw new Error(unread.join("; "));
     return changed ? "changed" : "unchanged";
   }
 

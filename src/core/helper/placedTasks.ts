@@ -8,6 +8,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
   type CardMediaExtension,
@@ -228,9 +229,9 @@ export class PlacedTasks {
   }
 
   /** When the task last worked here, by the state each of its turns writes; null before its first. */
-  lastWorked(task: string): number | null {
-    const state = join(this.folders(task).root, "state.json");
-    return statSync(state, { throwIfNoEntry: false })?.mtimeMs ?? null;
+  async lastWorked(task: string): Promise<number | null> {
+    const state = await stat(join(this.folders(task).root, "state.json")).catch(() => null);
+    return state?.mtimeMs ?? null;
   }
 
   /**

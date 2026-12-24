@@ -37,12 +37,7 @@ import { checkoutOf, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangePresentations } from "./changePresentations";
-import {
-  carriedReview,
-  configuredKindAt,
-  type LineageFacts,
-  type LineageQuestion,
-} from "./mergeAuthorization";
+import { carriedReview, type LineageFacts, type LineageQuestion } from "./mergeAuthorization";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
 import type { TypedWake } from "./wakes";
@@ -244,11 +239,7 @@ export class ChangeContext {
 
   /** A reviewed pull request at the version its kept approval covers now (`carriedReview`). */
   carriedReview(taskId: string, review: MergeReview): MergeReview {
-    return carriedReview(
-      this.options.tasks.get(taskId)?.delivery,
-      review,
-      configuredKindAt(this.options.repos),
-    );
+    return carriedReview(this.options.tasks.get(taskId)?.delivery, review);
   }
 
   /**

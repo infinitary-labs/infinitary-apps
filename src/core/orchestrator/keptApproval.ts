@@ -22,7 +22,6 @@ import {
   approvableOffer,
   candidateHead,
   carryUnsettled,
-  configuredKindAt,
   endedAuthorization,
   FAILED_BATCH_NOTE,
   type GuidanceHold,
@@ -1081,7 +1080,8 @@ export class KeptApproval {
   }
 
   /** The forge kind a managed project configured for a host's address. */
-  private readonly hostKindAt: HostKindAt = (host) => configuredKindAt(this.host.repos)(host);
+  private readonly hostKindAt: HostKindAt = (host) =>
+    this.host.repos.list().find((repo) => forgeLocationOf(repo)?.host === host)?.host?.kind;
 
   /**
    * Whether a merge of this pull request (`samePullTarget`) was sent, from

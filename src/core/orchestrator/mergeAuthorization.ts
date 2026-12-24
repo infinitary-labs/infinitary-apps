@@ -31,7 +31,6 @@ import type {
 } from "../storage/taskRecords";
 import { type SettleRefusal, TaskGraph } from "../tasks/taskGraph";
 import type { TaskService } from "../tasks/taskService";
-import type { RepoRegistry } from "../workspace/repoRegistry";
 import {
   carefulRepairFrom,
   carefulRepairHistory,
@@ -218,12 +217,6 @@ export function putInFront(
  */
 export type HostKindAt = (host: string) => string | null | undefined;
 
-/** `HostKindAt` read from the managed projects. */
-export const configuredKindAt =
-  (repos: Pick<RepoRegistry, "list">): HostKindAt =>
-  (host) =>
-    repos.list().find((repo) => forgeLocationOf(repo)?.host === host)?.host?.kind;
-
 type PullTarget = Pick<MergeAuthorization["target"], "host" | "owner" | "name" | "prNumber">;
 
 /**
@@ -366,11 +359,10 @@ export function standingApprovals(delivery: TaskDelivery | null | undefined): Me
 export function carriedReview(
   delivery: TaskDelivery | null | undefined,
   review: MergeReview,
-  kindAt?: HostKindAt,
 ): MergeReview {
   const kept = standingApprovals(delivery).find(
     (approval) =>
-      samePullTarget(approval.target, { ...review, prNumber: review.number }, kindAt) &&
+      samePullTarget(approval.target, { ...review, prNumber: review.number }, () => review.kind) &&
       approvalCovers(approval, review.headSha),
   );
   return kept ? { ...review, headSha: candidateHead(kept) } : review;

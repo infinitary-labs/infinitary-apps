@@ -120,6 +120,7 @@ Sous la voix choisie, **Le son de la voix** règle le son des appels :
 En Standard, les appels sonnent comme avant.
 Une voix qui n’a pas de réglage pour sa vitesse reçoit dans ses instructions la consigne de garder le débit, et une voix sans réglage pour son temps d’attente l’indique sous sa ligne.
 Un changement atteint un appel déjà en cours à sa prochaine pause, et vous pouvez aussi le demander à votre second, par exemple « parle un peu plus lentement pendant les appels à partir de maintenant ».
+Quand vous le demandez pendant un appel, Gemini 4 Live répond parfois qu’il va le faire et ne change rien ; pour cette voix, réglez **Débit** dans les Réglages ou écrivez la demande à votre second.
 Si un fournisseur refuse un réglage, l’appel continue en Standard et la ligne sous la voix indique quel réglage il a refusé.
 
 Pour appeler, appuyez sur l’icône de téléphone au bout de la zone de message vide, ou appuyez sur ⌥⌘C (Ctrl+Alt+C sous Linux et Windows).

@@ -120,6 +120,7 @@ Bên dưới giọng bạn đã chọn, **Âm sắc giọng nói** đặt cách 
 Ở mức Chuẩn, cuộc gọi nghe như trước giờ vẫn vậy.
 Một giọng không có thiết lập cho tốc độ của nó sẽ được yêu cầu giữ tốc độ trong phần hướng dẫn của nó, còn một giọng không có thiết lập cho thời gian chờ sẽ cho biết điều đó bên dưới hàng của nó.
 Một thay đổi sẽ đến với cuộc gọi đang diễn ra ở lần ngừng tiếp theo, và bạn cũng có thể nhờ thuyền phó của bạn, ví dụ “từ giờ hãy nói chậm hơn một chút trong các cuộc gọi”.
+Khi bạn yêu cầu trong cuộc gọi, Gemini 4 Live đôi khi nói sẽ làm nhưng không thay đổi gì; với giọng đó, hãy đặt **Tốc độ nói** trong Cài đặt hoặc nhập yêu cầu cho thuyền phó của bạn.
 Nếu một nhà cung cấp từ chối một thiết lập, cuộc gọi vẫn tiếp tục ở mức Chuẩn và dòng bên dưới giọng sẽ cho biết thiết lập nào bị từ chối.
 
 Để gọi, hãy nhấn biểu tượng điện thoại ở cuối ô tin nhắn trống, hoặc nhấn ⌥⌘C (Ctrl+Alt+C trên Linux và Windows).

@@ -213,6 +213,8 @@ export type VoiceTool = {
   kind: "work" | "press";
   name: string;
   description: string;
+  /** What the Gemini voices read in place of `description`. */
+  geminiDescription?: string;
   parameters: Readonly<
     Record<
       string,
@@ -907,7 +909,7 @@ export async function openGeminiVoice(input: {
               {
                 functionDeclarations: input.setup.tools.map((tool) => ({
                   name: tool.name,
-                  description: tool.description,
+                  description: tool.geminiDescription ?? tool.description,
                   parameters: toolParameters(tool, true),
                   behavior: "NON_BLOCKING",
                 })),

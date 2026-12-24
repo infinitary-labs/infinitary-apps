@@ -1269,7 +1269,11 @@ export class AccountVault {
     const backend = this.providerBackends.get(account.providerId);
     if (backend?.refreshCatalog) {
       return backend.refreshCatalog(
-        { accountId: account.id, providerId: account.providerId },
+        {
+          accountId: account.id,
+          providerId: account.providerId,
+          dir: this.storeDir(account.providerId, account.id),
+        },
         options,
       );
     }

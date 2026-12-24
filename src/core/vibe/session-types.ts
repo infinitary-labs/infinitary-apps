@@ -8,15 +8,13 @@ import type { PiMcpBridgeHandle } from "./mcp-bridge";
 import type {
   AcpClientCapabilities,
   AcpConfigOption,
-  AcpPermissionOutcome,
-  AcpPermissionRequest,
   AcpPromptResult,
   AcpSessionMode,
   AcpSessionUpdate,
   AcpUsage,
 } from "./protocol";
 import type { BridgeToolDef } from "./provider-tools";
-import { VibeAcpError, type VibeDoctorResult, type VibePermission } from "./vibe";
+import { VibeAcpError, type VibeDoctorResult } from "./vibe";
 import type { StagedVibeHome } from "./vibe-home";
 
 export interface ConversationSyncState {
@@ -109,7 +107,6 @@ export interface VibeProviderTurnOptions {
   contextWindow?: number;
   thinking?: string;
   mode?: string;
-  permission: VibePermission;
   /**
    * Client tools to delegate to Pi. Derived from the Pi tools actually present,
    * so an agent never hands us work this session cannot execute.
@@ -125,7 +122,6 @@ export interface VibeProviderTurnOptions {
   clientVersion?: string;
   signal?: AbortSignal;
   abortGraceMs?: number;
-  confirm?: (request: { title: string; message: string }) => Promise<boolean>;
   onTextDelta?: (delta: string) => void;
   onThinkingDelta?: (delta: string) => void;
   onToolActivity?: (title: string) => void;
@@ -227,7 +223,7 @@ export interface SessionDecision {
   reason: SessionDecisionReason;
   /**
    * One line of fixed diagnostic text. Never a prompt, a transcript message, an
-   * environment value, an agent error, or a capability fingerprint: `/vibe`
+   * environment value, an agent error, or a capability fingerprint: status
    * output ends up in bug reports.
    */
   detail: string;
@@ -243,7 +239,6 @@ export interface SessionDecision {
 
 export interface ActiveTurnCallbacks {
   onUpdate: (update: AcpSessionUpdate) => void;
-  onPermission: (request: AcpPermissionRequest) => Promise<AcpPermissionOutcome>;
 }
 
 export interface WarmSession {
@@ -259,7 +254,7 @@ export interface WarmSession {
   configOptions: AcpConfigOption[];
   /** Live registry command and user-skill names from `available_commands_update`. */
   commandNames?: VibeCommandNames;
-  /** Identity and options captured at initialize/session-new for `/vibe`. */
+  /** Agent details and options captured at initialize/session-new for diagnostics. */
   doctor: VibeDoctorResult;
   /** Last attested account/workspace/budget state for this worker. */
   attestation?: VibeAttestation;

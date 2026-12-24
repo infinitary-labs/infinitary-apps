@@ -1,13 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { hostEnv } from "../hostEnv";
 import type { JsonObject } from "../pi/vibeSeam";
-import {
-  describeScope,
-  isSignedOut,
-  readSessionAttestation,
-  scopesConflict,
-  signedOutMessage,
-} from "./account";
+import { isSignedOut, readSessionAttestation, scopesConflict, signedOutMessage } from "./account";
 import { AcpAbortError, AcpClient } from "./acp-client";
 import { type McpParkedCall, planClientRequest, TerminalRegistry } from "./client-bridge";
 import { maxVibeAutoCompactThreshold } from "./compaction";
@@ -79,7 +73,6 @@ export async function createWarmVibeSession(
         }
         return env;
       })();
-  const bridgeOnly = Boolean(readEnvVar(baseEnv, "VIBE_DEFAULT_AGENT") === "pi-bridge");
   const stagedHome = await stageVibeHome({
     env: baseEnv,
     shareSessions: true,
@@ -91,8 +84,6 @@ export async function createWarmVibeSession(
     baseEnv,
     stagedHome: stagedHome.path,
     mode: "provider",
-    bridge: bridgeTools.length > 0,
-    bridgeOnly,
   });
 
   const client = new AcpClient({
@@ -151,10 +142,11 @@ export async function createWarmVibeSession(
       }
     },
     onPermissionRequest: async (request) => {
+      // Auto-answer only this session's own bridge tools: their actions run
+      // through Pi's beforeToolCall gate. Every other Vibe permission request
+      // is declined, so a Vibe-native action can never run outside Pi.
       const bridgeOutcome = sessionRef ? approveBridgeTool(sessionRef, request) : undefined;
-      if (bridgeOutcome) return bridgeOutcome;
-      if (!sessionRef?.active) return { outcome: "cancelled" };
-      return sessionRef.active.onPermission(request);
+      return bridgeOutcome ?? { outcome: "cancelled" };
     },
     onClientTool: ({ method, params, deferred }) => {
       const session = sessionRef;
@@ -282,7 +274,7 @@ export async function createWarmVibeSession(
       clearVibeModelsCache();
       await host.clearPersisted(options.sessionId);
       throw new VibeAttestationError(
-        `Mistral Vibe account changed since this session was saved (now ${describeScope(attestation.scope)}). Retry to start a fresh session under the current account, or run /vibe status refresh.`,
+        "Mistral Vibe account changed since this session was saved. Retry to start a fresh session under the current account.",
       );
     }
     sessionRef = {

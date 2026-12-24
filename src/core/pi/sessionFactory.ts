@@ -1,5 +1,5 @@
 import type { SessionFactory } from "../session/session";
-import { PI_CONTROL_PROFILE } from "./controlProfile";
+import { controlProfileForModelProvider, PI_CONTROL_PROFILE } from "./controlProfile";
 import type { PiSessionDeps } from "./session";
 
 /**
@@ -13,6 +13,7 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
   return {
     backend: "pi",
     controlProfile: PI_CONTROL_PROFILE,
+    controlProfileFor: controlProfileForModelProvider,
     open: async (spec) => {
       implementation ??= import("./session").then((module) => module.createPiSessionFactory(deps));
       return (await implementation).open(spec);

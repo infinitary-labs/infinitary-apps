@@ -131,7 +131,7 @@ export interface VibeModelRegistryView {
  *
  * Calling the provider's own discovery function only warms this extension's
  * cache; Pi's model picker reads its registry, so an explicit login or
- * `/vibe status refresh` must go through the registry to add or remove models.
+ * An explicit refresh (Check for new models) must go through the registry to add or remove models.
  */
 export async function refreshVibeModelsInRegistry(
   registry: VibeModelRegistryView,

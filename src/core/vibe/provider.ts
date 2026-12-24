@@ -45,7 +45,6 @@ import type { VibeProviderTurnResult, VibeSessionPool } from "./provider-session
 import { type BridgeToolDef, type ProviderToolSource, projectBridgeTools } from "./provider-tools";
 import { formatDuration, previewText } from "./render";
 import { buildVibeSystemPrompt, strippedPromptSections } from "./system-prompt";
-import { VIBE_PERMISSIONS, type VibePermission } from "./vibe";
 
 /** Coalesce rapid Vibe chunks before pushing to Pi so the TUI does not re-render per token. */
 const STREAM_COALESCE_MS = 40;
@@ -54,10 +53,7 @@ const PROVIDER_ENV_NAMES = [
   "VIBE_ACP_BIN",
   "PI_VIBE_ACP_CLIENT_NAME",
   "PI_VIBE_ACP_MODE",
-  "PI_VIBE_ACP_PERMISSION",
   "PI_VIBE_ACP_CLIENT_TOOLS",
-  "PI_VIBE_ACP_BRIDGE",
-  "PI_VIBE_ACP_BRIDGE_ONLY",
 ] as const;
 
 /** Vibe agent profile written for bridge-only mode in the account's folder. */
@@ -84,20 +80,9 @@ export async function ensureBridgeOnlyProfile(env: NodeJS.ProcessEnv): Promise<s
 
 export interface VibeProviderRuntimeSettings {
   mode?: string;
-  permission?: VibePermission;
-  /** Expose Pi tools to Vibe over the loopback MCP bridge (default on). */
-  bridge?: boolean;
-  /**
-   * Run Vibe with its native tools disabled so every action goes through the
-   * bridged Pi tools. On by default when the bridge is on; disable with
-   * `/vibe bridge-only off` or `PI_VIBE_ACP_BRIDGE_ONLY=0`.
-   */
-  bridgeOnly?: boolean;
 }
 
 export interface VibeProviderUiBridge {
-  hasUI: () => boolean;
-  confirm?: (title: string, message: string, opts?: { signal?: AbortSignal }) => Promise<boolean>;
   setStatus?: (key: string, text: string | undefined) => void;
   /** Show a disclosure notice (once per session per cause). */
   notify?: (message: string) => void;
@@ -143,34 +128,6 @@ async function readProviderEnv(ctx: AuthContext): Promise<ProviderEnv | undefine
     }),
   );
   return Object.keys(env).length ? env : undefined;
-}
-
-function parsePermissionEnv(raw: string | undefined): VibePermission | undefined {
-  if (!raw) return undefined;
-  const trimmed = raw.trim() as VibePermission;
-  return VIBE_PERMISSIONS.includes(trimmed) ? trimmed : undefined;
-}
-
-/** Whether the MCP bridge is on for this turn: explicit setting, then env, default on. */
-export function bridgeEnabled(
-  settings: VibeProviderRuntimeSettings,
-  env: NodeJS.ProcessEnv,
-): boolean {
-  if (typeof settings.bridge === "boolean") return settings.bridge;
-  const raw = readEnvVar(env, "PI_VIBE_ACP_BRIDGE")?.trim().toLowerCase();
-  if (!raw) return true;
-  return raw !== "0" && raw !== "false" && raw !== "off" && raw !== "no";
-}
-
-/** Whether bridge-only mode is requested: explicit setting, then env, default on. */
-export function bridgeOnlyEnabled(
-  settings: VibeProviderRuntimeSettings,
-  env: NodeJS.ProcessEnv,
-): boolean {
-  if (typeof settings.bridgeOnly === "boolean") return settings.bridgeOnly;
-  const raw = readEnvVar(env, "PI_VIBE_ACP_BRIDGE_ONLY")?.trim().toLowerCase();
-  if (!raw) return true;
-  return raw !== "0" && raw !== "false" && raw !== "off" && raw !== "no";
 }
 
 function setEnvValue(env: NodeJS.ProcessEnv, name: string, value: string): void {
@@ -380,34 +337,23 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
     options?: SimpleStreamOptions,
   ): Promise<{
     env: NodeJS.ProcessEnv;
-    hasUI: boolean;
-    permission: VibePermission;
     mode: string | undefined;
     thinking: string | undefined;
     thinkingClamped?: { requested: string; applied?: string };
-    bridge: boolean;
-    bridgeOnly: boolean;
   }> => {
     const env = mergedEnv();
     const settings = deps.getSettings();
-    const configuredPermission =
-      settings.permission ?? parsePermissionEnv(readEnvVar(env, "PI_VIBE_ACP_PERMISSION"));
-    const bridge = bridgeEnabled(settings, env);
-    const bridgeOnly = bridge && bridgeOnlyEnabled(settings, env);
-    if (bridgeOnly) await applyBridgeOnlyEnv(env);
+    // Every Vibe worker runs the bridge-only profile: Vibe's native tools are
+    // off, Pi's active tools travel over the per-session loopback bridge, and
+    // Pi's beforeToolCall gate decides every action. No env switch or setting
+    // may reopen Vibe-native tools around that gate.
+    await applyBridgeOnlyEnv(env);
     const resolvedThinking = resolveThinkingLevel(model, options);
     return {
       env,
-      hasUI: deps.ui?.hasUI() ?? false,
-      // Same posture as Pi's own tools: no dialog per action. Vibe's policy
-      // (`mode`) decides what needs approval, and `/vibe permission ask`
-      // restores a per-pattern review when you want one.
-      permission: configuredPermission ?? "approve",
       mode: settings.mode ?? (readEnvVar(env, "PI_VIBE_ACP_MODE")?.trim() || undefined),
       thinking: resolvedThinking.value,
       ...(resolvedThinking.clamped ? { thinkingClamped: resolvedThinking.clamped } : {}),
-      bridge,
-      bridgeOnly,
     };
   };
 
@@ -435,7 +381,7 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
     const bridgeSources =
       deps.getActiveTools?.() ??
       [...(activeTools ?? [])].map((name) => ({ name, description: name, parameters: {} }));
-    const bridgeTools = runtime.bridge ? projectBridgeTools(bridgeSources) : [];
+    const bridgeTools = projectBridgeTools(bridgeSources);
     return deps.pool.prewarm({
       cwd: cwdFor(deps.getSessionId?.()),
       sessionId: deps.getSessionId?.(),
@@ -444,7 +390,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
       model: model.id,
       thinking: runtime.thinking,
       mode: runtime.mode,
-      permission: runtime.permission,
       capabilities,
       bridgeTools,
       command: readEnvVar(runtime.env, "VIBE_ACP_BIN"),
@@ -476,11 +421,7 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
         timestamp: Date.now(),
       };
 
-      const dialogLifetime = new AbortController();
       const signal = options?.signal;
-      const dialogSignal = signal
-        ? AbortSignal.any([signal, dialogLifetime.signal])
-        : dialogLifetime.signal;
 
       let lastStatus: string | undefined;
       const setStatus = (label: string | undefined) => {
@@ -607,7 +548,7 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
 
         const runtime = await resolveRuntime(model, options);
         debugLog("turn.start", { model: model.id, thinking: runtime.thinking });
-        const { env, hasUI, permission, mode, thinking, bridgeOnly } = runtime;
+        const { env, mode, thinking } = runtime;
         const sessionId = options?.sessionId ?? deps.getSessionId?.();
         if (sessionId) await deps.onBeforeTurn?.(sessionId, cwdFor(sessionId));
         for (const control of unsupportedControls(options)) {
@@ -635,7 +576,7 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
           ...(capabilities?.fs?.writeTextFile ? ["write"] : []),
           ...(capabilities?.terminal ? ["bash"] : []),
         ];
-        const bridgeTools = runtime.bridge ? bridgeToolsForMessages(context.messages) : [];
+        const bridgeTools = bridgeToolsForMessages(context.messages);
         const bridged = bridgeTools.map((tool) => tool.name);
         const strippedSections = strippedPromptSections(context.messages, { bridged });
         if (strippedSections.length > 0) {
@@ -644,7 +585,7 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
         const systemPrompt = buildVibeSystemPrompt(context.messages, {
           delegated,
           bridged,
-          bridgeOnly,
+          bridgeOnly: true,
         });
 
         // Name the stage from the first moment: the run starts with a silent
@@ -653,9 +594,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
         // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
         setStatus("vibe · starting");
 
-        const ui = deps.ui;
-        const uiConfirm =
-          permission === "ask" && hasUI && ui?.confirm ? ui.confirm.bind(ui) : undefined;
         const result = await deps.pool.runTurn({
           cwd: cwdFor(sessionId),
           sessionId,
@@ -665,7 +603,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
           contextWindow: model.contextWindow,
           thinking,
           mode,
-          permission: permission === "ask" && !hasUI ? "deny" : permission,
           capabilities,
           bridgeTools,
           command: readEnvVar(env, "VIBE_ACP_BIN"),
@@ -674,9 +611,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
           clientName: readEnvVar(env, "PI_VIBE_ACP_CLIENT_NAME") ?? "pi",
           signal,
           abortGraceMs: deps.abortGraceMs,
-          confirm: uiConfirm
-            ? ({ title, message }) => uiConfirm(title, message, { signal: dialogSignal })
-            : undefined,
           onThinkingDelta: (delta) => {
             // The first reasoning chunk is the end of the dead air at turn start.
             // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
@@ -776,7 +710,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
       } finally {
         clearDeltaTimer();
         pendingDelta = undefined;
-        dialogLifetime.abort();
       }
     })();
 

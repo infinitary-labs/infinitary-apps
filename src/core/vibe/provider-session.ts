@@ -1,7 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import type { Message, ToolResultMessage } from "../pi/vibeSeam";
 import {
-  describeScope,
   isSignedOut,
   readSessionAttestation,
   retainKnownScope,
@@ -74,7 +73,6 @@ import { isVerifiedUsageVersion } from "./usage-version";
 import {
   applyConfig,
   assertDirectory,
-  decidePermission,
   explainTurnError,
   mergeUsage,
   reconcileTurnUsage,
@@ -206,7 +204,7 @@ export class VibeSessionPool {
     };
   }
 
-  /** Agent identity and options from the warm session, so `/vibe` need not spawn one. */
+  /** Agent details and options from the warm session, so diagnostics need not spawn one. */
   getDoctor(cwd: string, sessionId?: string): VibeDoctorResult | undefined {
     const session = this.sessions.get(sessionKey(cwd, sessionId));
     const doctor = session?.doctor;
@@ -925,13 +923,11 @@ export class VibeSessionPool {
         throw new VibeAttestationError(signedOutMessage(fresh));
       }
       if (scopesConflict(session.attestation?.scopeKey, fresh.scopeKey)) {
-        const previous = describeScope(session.attestation?.scope);
-        const current = describeScope(fresh.scope);
         await this.dropSession(key, session);
         clearVibeModelsCache();
         await this.clearPersisted(options.sessionId);
         throw new VibeAttestationError(
-          `Mistral Vibe account changed (${previous} -> ${current}). The warm session was reset; retry to start a fresh session under the new account, or run /vibe status refresh.`,
+          "Mistral Vibe account changed and the warm session was reset; retry to start a fresh session under the current account.",
         );
       }
       session.attestation = retainKnownScope(session.attestation, fresh);
@@ -955,11 +951,6 @@ export class VibeSessionPool {
     let dispatched = false;
     let compactionIntercepted = false;
     const toolTitles = new Map<string, string>();
-    // Client-tool requests are separate from Vibe's own tool-permission flow.
-    // Keep the configured policy for Vibe-native actions even when this session
-    // advertises Pi tools: an agent may ignore those capabilities and execute its
-    // own tools instead (as vibe-acp 3.1.5 does).
-
     session.active = {
       onUpdate: (update) => {
         if (isVibeCompactionUpdate(update)) {
@@ -1010,33 +1001,6 @@ export class VibeSessionPool {
           if (title && update.toolCallId) toolTitles.set(update.toolCallId, title);
           if (title) options.onToolActivity?.(title);
           return;
-        }
-      },
-      onPermission: async (request) => {
-        if (
-          !request?.sessionId ||
-          request.sessionId !== session.sessionId ||
-          options.signal?.aborted
-        ) {
-          return { outcome: "cancelled" };
-        }
-        const confirm = options.permission === "approve" ? undefined : options.confirm;
-        // A dialog waits on a person, not on the agent. Judging that wait by the
-        // prompt's activity clock would time out a turn whose approval is still
-        // on screen; the prompt's hard ceiling still bounds it.
-        const resume = confirm
-          ? session.client.pausePromptInactivity(session.sessionId)
-          : undefined;
-        try {
-          return await decidePermission(
-            request,
-            options.permission,
-            confirm,
-            (id) => toolTitles.get(id),
-            options.signal,
-          );
-        } finally {
-          resume?.();
         }
       },
     };
@@ -1236,7 +1200,7 @@ export class VibeSessionPool {
       }
       // A turn that failed or timed out took its session with it; naming which
       // one is what explains the rebuild the next turn has to pay for. The error
-      // text itself is not kept: `/vibe` reports fixed reasons only.
+      // text itself is not kept: diagnostics report fixed reasons only.
       dropNote =
         error instanceof AcpTimeoutError
           ? "timeout"

@@ -202,7 +202,7 @@ export async function claimSessionLock(
 /**
  * Whether a pid named in a claim is still running.
  *
- * `/vibe` quotes an owner pid from a refusal that may be turns old, so it asks
+ * A diagnostic quotes an owner pid from a refusal that may be turns old, so it asks
  * again before asserting that another process is live.
  */
 export async function isLockOwnerAlive(pid: number): Promise<boolean> {

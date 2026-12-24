@@ -250,7 +250,7 @@ export function describeSyncChange(
  *
  * This only reports the outcome of the selection above; it must never be used to
  * decide one. Inputs are fingerprints and flags, and its output is fixed text, so
- * nothing derived from the conversation or the environment can reach `/vibe`.
+ * nothing derived from the conversation or the environment can reach status output.
  */
 export function describeRebuild(input: {
   current: WarmSession | undefined;
@@ -330,11 +330,11 @@ const DECISION_LABELS: Record<SessionDecisionReason, string> = {
 };
 
 /**
- * One line for `/vibe`: why the last turn kept or rebuilt its warm session.
+ * One line for diagnostics: why the last turn kept or rebuilt its warm session.
  *
  * Everything it prints comes from the fixed reason vocabulary above — never a
  * prompt, a transcript message, an environment value, an agent error, or a
- * capability fingerprint, because `/vibe` output ends up in bug reports.
+ * capability fingerprint, because status output ends up in bug reports.
  */
 export function describeSessionDecision(decision: SessionDecision, now = Date.now()): string {
   const expired = decision.reason === "idle-expiry" || decision.reason === "parked-expiry";

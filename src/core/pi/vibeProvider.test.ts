@@ -12,8 +12,14 @@ import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { resolveModel } from "../orchestrator/firstmateModelPick";
 import { admits } from "../session/session";
-import { controlProfileForModelProvider, MISTRAL_VIBE_CONTROL_PROFILE } from "./controlProfile";
+import {
+  controlProfileForModelProvider,
+  controlProfileForPlaced,
+  MISTRAL_VIBE_CONTROL_PROFILE,
+  PI_CONTROL_PROFILE,
+} from "./controlProfile";
 import { createPiSessionFactory } from "./session";
+import { createPiSessionFactory as createLazyPiSessionFactory } from "./sessionFactory";
 
 /**
  * Intent: INA-6 registers Mistral Vibe as a crewmate-only Pi subscription
@@ -46,6 +52,12 @@ describe("Mistral Vibe provider registration", () => {
     const profile = controlProfileForModelProvider(MISTRAL_VIBE_PROVIDER_ID);
     expect(profile).toBe(MISTRAL_VIBE_CONTROL_PROFILE);
     expect(profile.steer).toBe("followup-queue");
+    expect(
+      controlProfileForPlaced({ pi: PI_CONTROL_PROFILE }, "pi", MISTRAL_VIBE_PROVIDER_ID),
+    ).toBe(MISTRAL_VIBE_CONTROL_PROFILE);
+    expect(controlProfileForPlaced({ pi: PI_CONTROL_PROFILE }, "pi", "anthropic")).toBe(
+      PI_CONTROL_PROFILE,
+    );
     expect(admits(profile, { steer: "native" })).toBe(false);
     expect(admits(profile, { steer: "followup-queue" })).toBe(true);
     const setFirstmateModel = vi.fn();
@@ -77,6 +89,15 @@ describe("Mistral Vibe provider registration", () => {
         needs: { steer: "native" as const },
       };
       const factory = createPiSessionFactory({ agentDir: join(root, "agent") });
+      expect(factory.controlProfileFor?.(MISTRAL_VIBE_PROVIDER_ID)).toBe(
+        MISTRAL_VIBE_CONTROL_PROFILE,
+      );
+      expect(factory.controlProfileFor?.("anthropic")).toBe(PI_CONTROL_PROFILE);
+      expect(
+        createLazyPiSessionFactory({ agentDir: join(root, "agent") }).controlProfileFor?.(
+          MISTRAL_VIBE_PROVIDER_ID,
+        ),
+      ).toBe(MISTRAL_VIBE_CONTROL_PROFILE);
       await expect(factory.open(spec)).rejects.toThrow(
         "Mistral Vibe cannot serve native steer; its control profile reports followup-queue only.",
       );

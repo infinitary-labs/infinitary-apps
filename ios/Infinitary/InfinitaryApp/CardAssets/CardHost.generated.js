@@ -120510,6 +120510,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `صوت للبطاقات الجديدة`;
+      case "cs":
+        return `Zvuk pro nové karty`;
       case "de":
         return `Ton für neue Karten`;
       case "es":
@@ -243993,6 +243995,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `نغمة, تنبيه, إشعار, بطاقة جديدة`;
+      case "cs":
+        return `zvonění, upozornění, oznámit, nová karta`;
       case "de":
         return `Klang, Hinweis, Benachrichtigung, neue Karte`;
       case "es":
@@ -268746,6 +268750,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `النغمة`;
+      case "cs":
+        return `Zvonění`;
       case "de":
         return `Klang`;
       case "es":
@@ -268779,6 +268785,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `جرس صغير`;
+      case "cs":
+        return `Malý zvonek`;
       case "de":
         return `Kleine Glocke`;
       case "es":
@@ -268812,6 +268820,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `جرس صغير يُقرع مرة واحدة.`;
+      case "cs":
+        return `Jeden krátce udeřený zvonek.`;
       case "de":
         return `Eine kleine, angeschlagene Glocke.`;
       case "es":
@@ -268845,6 +268855,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `دينغ دونغ`;
+      case "cs":
+        return `Ding-dong`;
       case "de":
         return `Ding-Dong`;
       case "es":
@@ -268878,6 +268890,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `نغمتان زجاجيتان هابطتان، مثل جرس باب هادئ.`;
+      case "cs":
+        return `Dva skleněné tóny klesající jako tichý zvonek u dveří.`;
       case "de":
         return `Zwei Glastöne, absteigend, wie eine leise Türklingel.`;
       case "es":
@@ -268911,6 +268925,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `قطرة ناعمة`;
+      case "cs":
+        return `Měkká kapka`;
       case "de":
         return `Sanfter Tropfen`;
       case "es":
@@ -268944,6 +268960,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `نغمة منخفضة مستديرة تنزلق إلى الأسفل.`;
+      case "cs":
+        return `Jeden nízký, kulatý tón klouzající dolů.`;
       case "de":
         return `Ein tiefer, runder Ton, der abwärts gleitet.`;
       case "es":
@@ -268977,6 +268995,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `خامسة زجاجية`;
+      case "cs":
+        return `Skleněná kvinta`;
       case "de":
         return `Glasquinte`;
       case "es":
@@ -269010,6 +269030,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `نغمتان زجاجيتان ناعمتان صاعدتان.`;
+      case "cs":
+        return `Dva měkké skleněné tóny stoupající.`;
       case "de":
         return `Zwei sanfte Glastöne, aufsteigend.`;
       case "es":
@@ -269043,6 +269065,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `ماريمبا`;
+      case "cs":
+        return `Marimba`;
       case "de":
         return `Marimba`;
       case "es":
@@ -269076,6 +269100,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `ثلاث نغمات خشبية سريعة صاعدة.`;
+      case "cs":
+        return `Tři rychlé dřevěné tóny stoupající.`;
       case "de":
         return `Drei schnelle Holztöne, aufsteigend.`;
       case "es":
@@ -269144,6 +269170,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `صوت للبطاقات الجديدة`;
+      case "cs":
+        return `Zvuk pro nové karty`;
       case "de":
         return `Ton für neue Karten`;
       case "es":
@@ -269177,6 +269205,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `يُشغّل نغمة قصيرة كلما وصلت بطاقة جديدة ما دامت نافذة التطبيق مفتوحة، حتى لو كانت مصغّرة أو خلف نوافذ أخرى.`;
+      case "cs":
+        return `Při každém novém hlášení přehraje krátké zvonění, pokud je okno aplikace otevřené, i když je minimalizované nebo za jinými okny.`;
       case "de":
         return `Spielt bei jeder neuen Karte einen kurzen Klang, solange das Fenster der App geöffnet ist, auch wenn es minimiert ist oder hinter anderen Fenstern liegt.`;
       case "es":

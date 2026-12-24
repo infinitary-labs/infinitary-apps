@@ -204,6 +204,7 @@ describe('a frame on the page (docs/task-browser.md, "Frames")', () => {
       { action: "click", ref: "g1:e4" },
       { action: "hover", ref: "g1:e4" },
       { action: "drag", ref: "g1:e1", to: "g1:e4" },
+      { action: "type", ref: "g1:e4", text: "yes", at: "cursor" },
     ] as const) {
       expect((await browser.act(input)).text).toBe(
         'checkbox "Verify you are human" [g1:e4] is in a human check from challenges.cloudflare.com, which only the captain answers. On a search engine\'s page, ask no one: find pages with your web search tool instead, or, with none, with another search engine or from addresses you know. On a page your task needs, ask the captain on a card with emit_card browser_handoff.',
@@ -212,6 +213,106 @@ describe('a frame on the page (docs/task-browser.md, "Frames")', () => {
     expect(page.effects).toEqual(before);
     await browser.act({ action: "click", ref: "g1:e3" });
     expect(page.effects.length).toBeGreaterThan(before.length);
+  });
+});
+
+// The source is issue #2335, part 1: a crewmate types at the cursor with real
+// keys, what the field holds stays, and no guard on the page gives way.
+describe("typing at a field's cursor", () => {
+  async function opened() {
+    const { browsers, pages } = harness();
+    const browser = browsers.forTask("t1");
+    await browser.navigate({ url: "http://localhost:5173" });
+    return { browsers, browser, page: pages[0] as FakePage };
+  }
+  const holding = (value: string): BrowserNode[] =>
+    formNodes().map((node) => (node.role === "textbox" ? { ...node, value } : node));
+
+  it("sends the characters as keys, selecting and replacing nothing, and keeps the text off the captain's line", async () => {
+    const { browsers, browser, page } = await opened();
+    const before = page.effects.length;
+    const answer = await browser.act({
+      action: "type",
+      ref: "g1:e1",
+      text: "Hi @Am",
+      at: "cursor",
+    });
+    expect(answer.text).toContain('Typed at the cursor of textbox "Name" [g1:e1].');
+    expect(page.effects.slice(before).filter((effect) => effect !== "settle")).toEqual([
+      "type 12 Hi @Am",
+    ]);
+    const fact = browsers.fact("t1");
+    expect(fact?.state === "open" ? fact.did : undefined).toBe('typed into "Name"');
+  });
+
+  it.for([
+    ["a line break", "g1:e1", "Hi\nthere", "would press Enter or Tab"],
+    ["a tab", "g1:e1", "Hi\tthere", "would press Enter or Tab"],
+    ["a button", "g1:e3", "Hi", "is not an editable text field"],
+    ["a list of options", "g1:e2", "Hi", "is not an editable text field"],
+  ] as const)("refuses %s before any key", async ([, ref, text, why]) => {
+    const { browser, page } = await opened();
+    const before = [...page.effects];
+    const answer = await browser.act({ action: "type", ref, text, at: "cursor" });
+    expect(answer.refused).toBeDefined();
+    expect(answer.text).toContain(why);
+    expect(page.effects).toEqual(before);
+  });
+
+  it("says a password field took nothing and what fills one", async () => {
+    const { browsers, browser, page } = await opened();
+    page.typingStops = { typed: 0, stopped: "password" };
+    const answer = await browser.act({ action: "type", ref: "g1:e1", text: "Hi", at: "cursor" });
+    expect(answer.refused).toBe("refused");
+    expect(answer.text).toContain("is a password field, so nothing was typed");
+    expect(answer.text).toContain("fill @ref <text>");
+    const fact = browsers.fact("t1");
+    expect(fact?.state === "open" ? fact.did : undefined).not.toContain("typed");
+  });
+
+  it.for([
+    ["focus", 3, "the page took the cursor out of it"],
+    ["time", 3, "the page is slow to answer each key"],
+    ["focus", 0, "the page took the cursor out of it"],
+  ] as const)("says how far it got when %s stops it after %i", async ([stopped, typed, why]) => {
+    const { browsers, browser, page } = await opened();
+    page.typingStops = { typed, stopped };
+    const answer = await browser.act({
+      action: "type",
+      ref: "g1:e1",
+      text: "Hé 🎉 yes",
+      at: "cursor",
+    });
+    expect(answer.text).toContain(`Stopped after ${typed} of 8 characters`);
+    expect(answer.text).toContain(why);
+    const fact = browsers.fact("t1");
+    expect(fact?.state === "open" && fact.did === 'typed into "Name"').toBe(typed > 0);
+  });
+
+  it("reads back a field after a handback only while the crewmate typed all of it", async () => {
+    const { browsers, browser, page } = await opened();
+    const handle = { session: browsers.session, generation: 1 };
+    await browsers.takeControl("t1", handle);
+    await browsers.returnControl("t1", handle);
+    const type = async (text: string, held: string, holds: string) => {
+      page.nodeList = holding(held);
+      await browser.inspect({});
+      const act = browser.act({ action: "type", ref: "g2:e1", text, at: "cursor" });
+      const typeKeys = page.typeKeys;
+      page.typeKeys = async (target, typed) => {
+        page.nodeList = holding(holds);
+        return typeKeys(target, typed);
+      };
+      const answer = await act;
+      page.typeKeys = typeKeys;
+      return answer.text;
+    };
+    expect(await type("Hi ", "", "Hi ")).toContain('"Name" [g2:e1]: "Hi"');
+    expect(await type("@Ada", "Hi ", "Hi @Ada")).toContain('"Name" [g2:e1]: "Hi @Ada"');
+    const added = await type(" bye", "my own card 4111", "my own card 4111 bye");
+    const read = (await browser.inspect({})).text;
+    expect(read).toContain('"Name" [g2:e1] (value hidden)');
+    expect(`${added}${read}`).not.toContain("4111");
   });
 });
 

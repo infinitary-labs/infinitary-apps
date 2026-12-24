@@ -26,6 +26,7 @@ import type {
   HostOriginStorage,
   HostPageStorage,
   HostTaskBrowser,
+  HostTyped,
 } from "../../src/core/host";
 import { MAC_16GB } from "./computerSizes";
 import { scratchDir } from "./scratchDirs";
@@ -277,6 +278,14 @@ export class FakePage implements HostBrowserPage {
   };
   insertText = async (text: string) => {
     this.effects.push(`insert ${text}`);
+  };
+  /** What stops the next typing at the cursor short, and after how many characters. */
+  typingStops: HostTyped | undefined;
+  typeKeys = async (target: number, text: string): Promise<HostTyped> => {
+    const stops = this.typingStops ?? { typed: Array.from(text).length };
+    const typed = Array.from(text).slice(0, stops.typed).join("");
+    if (typed) this.effects.push(`type ${target} ${typed}`);
+    return stops;
   };
   press = async (key: string) => {
     this.effects.push(`press ${key}`);

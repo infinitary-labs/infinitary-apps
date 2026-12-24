@@ -125,6 +125,7 @@ A ref is written as the outline shows it, with or without `@`: `@g1:e5`, `g1:e5`
 | `fill @ref <text>` | Put text in a field, replacing what it holds, or choose a list's option of that label; never sends a form. |
 | `fillform @ref=<text>...` | Fill up to 50 text fields in order without sending. |
 | `upload <path>...` | Give a page that asked for a file one from the task's working copy (`docs/task-browser.md`, "A page that asks for a file"). |
+| `typeat @ref <text>` | Type text at a field's cursor with real keys, keeping what it holds (`docs/task-browser.md`, "Typing at the cursor"). |
 | `press <key> [@ref]` | Press a key on a control or on what has focus. |
 | `scroll <up\|down\|top\|bottom> [@ref]` | Scroll the page, or bring an element into view. |
 | `screenshot [name] [--uid @ref] [--full-page] [--reason <why>]` | Photograph into the evidence folder; the crewmate opens the file with its read tool. |

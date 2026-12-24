@@ -2719,7 +2719,7 @@ and once a minute,
 so a batch leaves Last day a day after it ended;
 an answer the same as the last is not delivered.
 A change to a task record reads it again only when it may move the answer held (`taskMovesBatches`,
-`src/shared/batches.ts`):
+`src/shared/batchMoves.ts`):
 one to a left-out change's task,
 to the task repairing the open batch,
 or to the open review of either,

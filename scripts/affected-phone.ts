@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
 import { HOST_MODULES, hostCodeReach } from "./phone-card-modules.ts";
-import { phoneTree, writtenPhoneFiles } from "./phone-files.ts";
+import { phoneVersion, writtenPhoneFiles } from "./phone-files.ts";
 import { PACKAGE_TEST_FIXTURES, PART_OWNERS, phoneFileOwners, SHARED_FILE_OWNERS } from "./phone-part-owners.ts";
 import { commentOnly } from "./source-comments.ts";
 import { before, changedMessages, changedSides, diffHunks, hostCalls, hostLines, quietLine } from "./words-diff.ts";
@@ -1483,30 +1483,16 @@ function main(): void {
   const onBatch = batchBase(merged.base, values.head, git, earlier);
   const base = { base: onBatch.base, ignored: merged.ignored };
   if (onBatch.batch) console.error(`This branch is built on the batch or practice version ${onBatch.batch}; comparing with it.`);
-  // The phone's generated files are not committed (scripts/phone-files.ts), so a version is compared as the tree of
-  // its commit with them written.
-  const commit = (ref: string) => git(["rev-parse", `${ref}^{commit}`]).trim();
-  const checkedOut = commit(values.head) === commit("HEAD");
-  const tree = (ref: string) => phoneTree(root, ref, { inPlace: checkedOut && commit(ref) === commit("HEAD") });
-  const version = (from: string, head: string) => {
-    const point = git(["merge-base", from, head]).trim();
-    return { point: tree(point), head: tree(head) };
-  };
-  // A commit compared with itself differs in no file, so nothing is written: phone.yml's release call compares HEAD
-  // with HEAD. A comparison since a pass needs both versions written, since the pass's edits are merged onto this one.
-  const changeVersion = () => {
-    const point = git(["merge-base", base.base, values.head]).trim();
-    return !values.since && !values.failed && point === commit(values.head)
-      ? { point, head: point }
-      : version(base.base, values.head);
-  };
+  // The phone's generated files are not committed, so a version is compared as scripts/phone-files.ts builds it.
+  const sincePass = Boolean(values.since || values.failed);
+  const version = (from: string, head: string) => phoneVersion(root, from, head, { sincePass });
   // Chooses the parts the change reaches, comparing only the change's own edits since `sinceCommit` when it names one;
   // `wholeEdited` names the parts whose test code the whole change edits (requestedParts).
   const choose = (sinceCommit: string | undefined, wholeEdited: readonly string[] = []) => {
     let paths: string[] | undefined;
     let now: ReturnType<typeof version> | undefined;
     try {
-      now = changeVersion();
+      now = version(base.base, values.head);
       paths = git(["diff", "--name-only", "-z", now.point, now.head, "--"]).split("\0").filter(Boolean);
     } catch (error) {
       // An unreadable comparison must not silently omit the gate.

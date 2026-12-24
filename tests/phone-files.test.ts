@@ -2,10 +2,12 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { editsSince } from "../scripts/affected-phone";
 import {
   isPhoneFile,
   PHONE_FILE_RUNS,
   phoneChange,
+  phoneVersion,
   writtenPhoneFiles,
 } from "../scripts/phone-files";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
@@ -163,6 +165,25 @@ describe("the phone's generated files", () => {
     write(root, KOTLIN, "val send = 1\n");
     const base = change(root, () => rmSync(join(root, "android.txt")));
     expect(phoneChange(root, base).paths).toEqual([KOTLIN]);
+  });
+
+  it("count a word edited after a pass, in the phone file it is written into", {
+    timeout: 60_000,
+  }, () => {
+    const root = project();
+    const base = change(root, () => write(root, "notes.md", "Passed.\n"));
+    const passed = change(root, () => write(root, "words.txt", "send = Send it\n"));
+    const version = (head: string) => phoneVersion(root, base, head, { sincePass: true });
+    const since = editsSince((args) => git(root, ...args), version(passed), version("HEAD"));
+    expect(since.files).toEqual([STRINGS, "words.txt"]);
+  });
+
+  // phone.yml's release call compares HEAD with HEAD, beside tests that read the project's phone files.
+  it("are not written to compare a version with itself", () => {
+    const root = project();
+    const version = phoneVersion(root, "HEAD", "HEAD");
+    expect(version.head).toBe(version.point);
+    expect(writtenPhoneFiles(root)).toEqual([]);
   });
 
   it("are unchanged by a change no generator reads", { timeout: 60_000 }, () => {

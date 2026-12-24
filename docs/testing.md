@@ -1201,7 +1201,7 @@ After changing a source they are written from, run it again before building a ph
 A catalog problem does not stop the write: `node scripts/generate-messages.ts --check` names it.
 
 Every phone build writes them before it builds: `phone.yml`'s `request` job on Linux, which hands them to the phone Macs as the `phone-files` artifact, the jobs that run Gradle through `.github/actions/phone-files`, which installs without package install scripts and writes them, and the iPhone release and the Android emulator journeys by running the command themselves after an install that skips it.
-The phone and Android choosers compare two versions by what each version's own generators write (`phoneChange` and `phoneTree`): the checked-out version's in place, an earlier one's in a scratch checkout of it, and a version from before the files left git by the copies it holds.
+The phone and Android choosers compare two versions by what each version's own generators write (`phoneVersion` in `scripts/phone-files.ts`): the checked-out version's in place, an earlier one's in a scratch checkout of it, and a version from before the files left git by the copies it holds.
 One writing takes about a minute (56 seconds and 2.2 GB at its peak on an Apple silicon Mac), so an install on a job that only builds, packages or drives the desktop sets `INFINITARY_PHONE_FILES=skip`; the jobs that run the checks or the unit tests keep it on.
 
 ## The swept batch
@@ -1522,7 +1522,7 @@ What the launcher reads is an input too: the simulator pin `scripts/phone-pin.js
 The runner's diagnostic inputs also select it: `scripts/phone-guest-observer.ts` and `tests/helpers/phoneWebStacks.ts`, `phoneGuestLaunches.ts`, `phoneLauncherLog.ts`, `phoneLookupWait.ts` and `phoneProxyLaunches.ts`.
 Setup the device gates never run does not select it: the chooser itself, the local test home `scripts/phone-test-home.ts`, and the virtual Mac scripts `scripts/virtual-mac/phone.sh`, `phone-job.sh` and `vm.sh`.
 Changes to general shared modules, connection/device code, packages or the lockfile alone do not select the native gate.
-The chooser runs in the Linux `request` job before a phone Mac is reserved, after that job's install has written the version's phone files; it reads the comparison of the request's branch with its base, and an unreadable comparison selects the gate rather than silently skipping it.
+The chooser runs in the Linux `request` job before a phone Mac is reserved, after that job has installed what the phone generators run on, and writes the version's phone files itself; it reads the comparison of the request's branch with its base, and an unreadable comparison selects the gate rather than silently skipping it.
 That job publishes the selection, keeps `phone-placement` and deals the selection's passes into jobs, creating only jobs with passes to run.
 When the chooser selects no gate, as for a change only to the generated contract's version line, no phone Mac is taken.
 A manual request that chooses its parts runs one `native-phone` job for each job the chooser dealt, each on its own phone Mac at once (INF-5387's plan, piece 2, after the captain's "how can we make them last <30m at max").

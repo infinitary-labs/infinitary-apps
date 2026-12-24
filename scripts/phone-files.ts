@@ -168,7 +168,7 @@ function install(root: string, checkout: string, commit: string): void {
  * `inPlace`, the commit is the one checked out in `root`, whose files are
  * written there, for the chooser to read.
  */
-export function phoneTree(root: string, commit: string, { inPlace = false } = {}): string {
+function phoneTree(root: string, commit: string, { inPlace = false } = {}): string {
   const key = `${root}\0${git(root, ["rev-parse", `${commit}^{commit}`]).trim()}`;
   const known = TREES.get(key);
   if (known) return known;
@@ -206,14 +206,35 @@ function versionTree(root: string, commit: string, inPlace: boolean): string {
 }
 
 /**
+ * A change's version as the choosers compare it: the trees of the commit where
+ * `head` left `from`, and of `head`. One commit differs from itself in no file,
+ * so nothing is written for it: phone.yml's release call compares HEAD with
+ * HEAD. With `sincePass`, the version is merged with the pass's, so both sides
+ * need their files all the same. A checked-out `head` has its files left
+ * written in `root`.
+ */
+export function phoneVersion(
+  root: string,
+  from: string,
+  head: string,
+  { sincePass = false } = {},
+): { point: string; head: string } {
+  const commit = (ref: string) => git(root, ["rev-parse", `${ref}^{commit}`]).trim();
+  const point = git(root, ["merge-base", from, head]).trim();
+  if (!sincePass && point === commit(head)) return { point, head: point };
+  const checkedOut = commit(head) === commit("HEAD");
+  const tree = (ref: string) => phoneTree(root, ref, { inPlace: checkedOut && commit(ref) === commit("HEAD") });
+  return { point: tree(point), head: tree(head) };
+}
+
+/**
  * The phone files that differ between `from` and the checked-out HEAD, as the
  * choosers read them now that git holds none: `paths` names them, and `before`
  * and `after` are the trees `git diff` compares for one file's lines. HEAD's
  * files are left written in `root`.
  */
 export function phoneChange(root: string, from: string): { before: string; after: string; paths: string[] } {
-  const after = phoneTree(root, "HEAD", { inPlace: true });
-  const before = phoneTree(root, from);
+  const { point: before, head: after } = phoneVersion(root, from, "HEAD");
   const paths = git(root, ["diff", "--name-only", "--no-renames", "-z", before, after]).split("\0").filter(isPhoneFile);
   return { before, after, paths };
 }

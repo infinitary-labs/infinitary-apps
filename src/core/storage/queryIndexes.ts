@@ -517,7 +517,7 @@ export function createQueryIndexes(db: AppDatabase): void {
 export type SchedulePendingQueryIndexesOptions = {
   db: AppDatabase;
   pending?: PendingQueryIndexes;
-  /** Reads a table in chunks in a separate read-only process so pages are warm before `CREATE INDEX`. */
+  /** Reads a table in chunks in the record process so pages are warm before `CREATE INDEX`. */
   warmTable?: (table: WarmableTable, afterRowid: number, limit: number) => Promise<number | null>;
   log?: (line: string) => void;
   /** Every index that could be built is: a read that names one may run. Never called once cancelled. */
@@ -526,8 +526,8 @@ export type SchedulePendingQueryIndexesOptions = {
 
 /**
  * Builds new or changed query indexes after the core starts running, yielding
- * between steps and optionally warming each table's pages first from a
- * read-only process so `CREATE INDEX` does not stall the main thread on disk.
+ * between steps and optionally warming each table's pages first from the
+ * record process so `CREATE INDEX` does not stall the main thread on disk.
  * Returns a cancel function for core disposal.
  */
 export function schedulePendingQueryIndexes(

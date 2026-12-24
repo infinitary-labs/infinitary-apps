@@ -243,6 +243,14 @@ describe.each(STYLE_VOICES)("how $source/$model sounds", (pick) => {
     }
   });
 
+  /** The pace words go after the call's instructions and before Gemini 3.1 Live's call-first words, which the adapter adds last. */
+  const pacedWords = (plain: string, words: string): string => {
+    const callFirst = `\n\n${CALL_SETUP.callFirst}`;
+    return plain.endsWith(callFirst)
+      ? `${plain.slice(0, -callFirst.length)}\n\n${words}${callFirst}`
+      : `${plain}\n\n${words}`;
+  };
+
   it.each(LIVE_VOICE_PACES.flatMap((pace) => LIVE_VOICE_WAITS.map((wait) => ({ pace, wait }))))(
     "opens at pace $pace and wait $wait with each setting where its provider takes it",
     async ({ pace, wait }) => {
@@ -254,7 +262,7 @@ describe.each(STYLE_VOICES)("how $source/$model sounds", (pick) => {
         expect(reading.fields).toEqual(expected(pick, { pace, wait, speaker }));
         expect(reading.instructions).toBe(
           PACE_IN_WORDS.has(key) && pace !== "standard"
-            ? `${plain.instructions}\n\n${PACE_WORDS[pace]}`
+            ? pacedWords(plain.instructions, PACE_WORDS[pace])
             : plain.instructions,
         );
         expect(reading.address).toBe(plain.address);

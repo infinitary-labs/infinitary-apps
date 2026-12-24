@@ -44,6 +44,9 @@ function world() {
   const deliverCopy = deferred<void>();
   const packing = deferred<void>();
   const deliverPack = deferred<void>();
+  const retiring = deferred<void>();
+  const deliverRemoval = deferred<void>();
+  let holdRemoval = false;
   const ready = new Set([SOURCE, DESTINATION]);
   const conversations: { computer: string; client: ReturnType<typeof fakeCrewmate> }[] = [];
   const removals: { computer: string; owner: string; verified: boolean }[] = [];
@@ -121,6 +124,10 @@ function world() {
       return { cwd: join(h.paths.crewmatesDir, DESTINATION, TASK, "work"), branch: BRANCH };
     },
     retireMoved: async (computer) => {
+      if (holdRemoval) {
+        retiring.resolve();
+        await deliverRemoval.promise;
+      }
       removals.push({ computer, owner: owner(), verified });
     },
   };
@@ -177,6 +184,7 @@ function world() {
   async function close(supervisor = h.supervisor) {
     deliverPack.resolve();
     deliverCopy.resolve();
+    deliverRemoval.resolve();
     await drain(supervisor);
     for (const { client } of conversations) client.finishPrompt();
     local.finishPrompt();
@@ -196,6 +204,11 @@ function world() {
     phase,
     live,
     notices,
+    retiring,
+    deliverRemoval,
+    holdRemoval: () => {
+      holdRemoval = true;
+    },
     packExists: () => existsSync(packPath),
     failLanding: () => {
       failLanding = true;
@@ -332,6 +345,95 @@ it.each(schedules)("$actor during $step: the move $end once", async ({ actor, st
   }
 });
 
+// A close, a discard or a cancel of the task asked while its work crosses waits behind the move,
+// then closes the task where the move left it: the move still lands or stays once, and the task's
+// stay ends with its record (docs/helper.md, "A stay's holder").
+function askClose(w: ReturnType<typeof world>, ask: "close" | "discard" | "cancel task") {
+  if (ask === "cancel task") return w.h.supervisor.sessions.interruptCrewmate(TASK, "cancel");
+  return w.h.supervisor.settling.closing.closeTask(TASK, {
+    status: ask === "close" ? "done" : "dropped",
+    reason: ask === "close" ? "answered" : "discarded",
+    actor: "captain",
+  });
+}
+
+const closes = (["close", "discard", "cancel task"] as const).flatMap((ask) =>
+  (["pack", "landing"] as const).flatMap((step) =>
+    (["lands", "stays"] as const).map((end) => ({ ask, step, end })),
+  ),
+);
+
+it.each(closes)(
+  "$ask asked during $step: the move $end once, then the task closes",
+  async ({ ask, step, end }) => {
+    const w = world();
+    try {
+      await w.h.supervisor.adoptPlaced(TASK);
+      expect(
+        (await w.h.supervisor.moves.requestComputerMove(TASK, DESTINATION, "captain")).ok,
+      ).toBe(true);
+      await w.packing.promise;
+      if (step === "landing") {
+        w.deliverPack.resolve();
+        await w.copied.promise;
+      }
+      expect(w.phase()).toBe("moving");
+      const closing = askClose(w, ask);
+      await tick();
+      expect(w.record().status).toBe("active");
+      expect(w.owner()).toBe(SOURCE);
+      expect(w.live()).toEqual([]);
+      expect(w.removals).toEqual([]);
+      if (end === "stays") w.failLanding();
+      w.deliverPack.resolve();
+      w.deliverCopy.resolve();
+      await w.drain();
+      await closing;
+      await tick();
+      await w.drain();
+      expect(w.record().status).toBe(ask === "close" ? "done" : "dropped");
+      expect(w.h.tasks.stays.hold(TASK).state).toBe("ended");
+      expect(w.owner()).toBe(end === "lands" ? DESTINATION : SOURCE);
+      expect(w.live()).toEqual([]);
+      expect(w.removals).toEqual(
+        end === "lands"
+          ? [{ computer: SOURCE, owner: DESTINATION, verified: true }]
+          : [{ computer: DESTINATION, owner: SOURCE, verified: false }],
+      );
+    } finally {
+      await w.close();
+    }
+  },
+);
+
+it.each(["close", "discard", "cancel task"] as const)(
+  "%s asked while a landed move still retires the copy it left: the copy goes, then the task closes",
+  async (ask) => {
+    const w = world();
+    try {
+      w.holdRemoval();
+      w.deliverPack.resolve();
+      w.deliverCopy.resolve();
+      await w.h.supervisor.adoptPlaced(TASK);
+      await w.h.supervisor.moves.requestComputerMove(TASK, DESTINATION, "captain");
+      await w.retiring.promise;
+      const closing = askClose(w, ask);
+      await tick();
+      expect(w.record().status).toBe("active");
+      expect(w.phase()).toBe("retiring");
+      w.deliverRemoval.resolve();
+      await closing;
+      await w.drain();
+      expect(w.removals).toEqual([{ computer: SOURCE, owner: DESTINATION, verified: true }]);
+      expect(w.phase()).toBeUndefined();
+      expect(w.record().status).toBe(ask === "close" ? "done" : "dropped");
+      expect(w.live()).toEqual([]);
+    } finally {
+      await w.close();
+    }
+  },
+);
+
 it.each(["cancel", "review closes", "turn ends"] as const)(
   "a waiting move when %s",
   async (event) => {
@@ -467,3 +569,42 @@ it.each(["moving", "undoing", "retiring"] as const)(
     }
   },
 );
+
+// The move's one ending reaches the crewmate for a move an older build committed too, which
+// saved no ending with its commit (docs/helper.md, "A stay's holder").
+it("tells a landed move whose commit saved no ending, once", async () => {
+  const w = world();
+  w.h.tasks.placement.commitComputerMove(TASK, {
+    deviceId: DESTINATION,
+    repoDir: w.record().repoDir,
+    worktreeDir: "",
+    branch: BRANCH,
+    move: {
+      from: SOURCE,
+      to: DESTINATION,
+      by: "captain",
+      at: Date.now(),
+      phase: "retiring",
+      restartFrom: "source-before",
+    },
+    actor: "captain",
+    text: "The task moved to Destination Mac.",
+  });
+  expect(w.h.tasks.placement.moveEnding(TASK)).toBeUndefined();
+  const fresh = w.relaunch();
+  try {
+    await fresh.moves.driveComputerMoves();
+    await w.drain(fresh);
+    await fresh.moves.driveComputerMoves();
+    await tick();
+    expect(w.owner()).toBe(DESTINATION);
+    const { pending, turns } = w.notices();
+    const told = turns.filter((text) =>
+      text.includes("Your task moved to Destination Mac and runs there now."),
+    );
+    expect(told.length + pending.length).toBe(1);
+  } finally {
+    await w.close(fresh);
+    await w.close();
+  }
+});

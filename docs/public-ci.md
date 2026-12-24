@@ -186,11 +186,21 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   An item starts waiting at the later of the label's newest addition and its author's newest comment, reopening or push.
   After 14 days it gets one reminder; 14 days after that reminder it closes, issues as not planned, with a note inviting a new one that links it.
 - **Intake on GitHub.**
-  `intake-shadow.yml` runs outside intake's reading, drafting and checking on GitHub, and posts nothing while `GITHUB_SENDS` in `scripts/intake/sending.mjs` is false (`docs/outside-intake.md`, "On GitHub").
+  `intake-shadow.yml` runs outside intake's reading,
+  drafting and checking on GitHub,
+  and posts nothing while `GITHUB_SENDS` in `scripts/intake/sending.mjs` is false (`docs/outside-intake.md`,
+  "On GitHub").
   It starts on a new issue, a new comment, every 30 minutes and by hand, never on a pull request event, and checks out only the default branch.
   A list with no model reads metadata; a reader, a drafter and a checker run Claude Code with no shell, web or write tool, signed in by a dedicated Claude plan's token, which is a secret of the `intake-agents` environment that admits only `main`; a gate with no model stores each decision as a run artifact.
   Before a run starts a batch, its list checks with no token that Claude Code starts, and a batch whose read failed is neither drafted nor checked, and is read once more by a later run that day.
-  While `GITHUB_SENDS` is true, a job with no model on `main` posts each first reply the gate passed, as the workflow's bot, applies its mark itself, since a bot's comment starts no workflow, and labels the other issues `needs reproduce` or `needs maintainer`; another job then starts `intake-handoff.yml`, which lists the labeled issues in one artifact.
+  While `GITHUB_SENDS` is true,
+  a job with no model on `main` posts each first reply the gate passed,
+  as the workflow's bot,
+  applies its mark itself,
+  since a bot's comment starts no workflow,
+  and labels the other issues `needs reproduce` or `needs maintainer`;
+  another job then starts `intake-handoff.yml`,
+  which lists the labeled issues in one artifact.
   The posting job alone holds an issue write and the job that starts the hand-off alone an Actions write; neither holds the plan's token, and every other job's token only reads.
   Every job runs on GitHub's hosted Ubuntu with no cache, and a run starts at most 25 batches of 20, and a day 60 (`tests/intake-shadow-workflow.test.ts`).
 - **The pull request limit.**

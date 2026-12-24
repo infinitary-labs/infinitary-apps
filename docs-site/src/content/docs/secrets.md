@@ -28,6 +28,12 @@ Programs running as you can read them from then on.
 Encrypt the disk to protect them if someone takes the computer.
 systemd 250–255: Other members of the tss group can also open them.
 
+On Ubuntu 24.04, for example, the restart card can offer `sudo usermod -aG tss` followed by your account name.
+This gives your account access to the entire TPM.
+Choose **Run over SSH** from a computer that controls your first mate, or choose **Copy line**, run the command yourself and choose **I ran it myself**.
+Once it succeeds, restart the Linux computer and unlock the keyring once so the TPM can open Secrets on later restarts.
+If the card names missing packages instead, install them first.
+
 Secrets stay on the computer where your first mate lives.
 On a computer that controls your first mate from elsewhere, **Settings**, then **Secrets** shows the same secrets.
 There you can add, replace and forget a secret, end access, review or cancel a waiting request, and export or delete **Use history**.

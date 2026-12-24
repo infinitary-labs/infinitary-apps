@@ -6264,12 +6264,15 @@
         <item quantity="one">Geheimnisse an %1$s Programm geben?</item>
         <item quantity="other">Geheimnisse an %1$s Programme geben?</item>
     </plurals>
+    <string name="secretsSealAccess">Füge für die automatische Entsperrung auf %1$s das Konto %2$s der Gruppe tss hinzu. Damit erhält das Konto Zugriff auf das gesamte TPM. Andere Mitglieder von tss könnten die Geheimnisse öffnen, wenn sie an die versiegelten Dateien gelangen.</string>
     <string name="secretsSealAction">Geheimnisse wiederherstellen</string>
     <string name="secretsSealCopyLocked">Der Schlüsselbund ist gesperrt. Entsperre ihn, damit Infinitary die Wiederherstellungskopie aktualisieren kann, und versuche es erneut.</string>
     <string name="secretsSealGroup">Auch andere Mitglieder der Gruppe tss können sie öffnen.</string>
     <string name="secretsSealLibraries">Installiere die TPM-Bibliotheken (libtss2 oder tpm2-tss), damit die Geheimnisse automatisch geöffnet werden.</string>
     <string name="secretsSealNoCopy">Das TPM konnte die Geheimnisse nicht öffnen. Ohne nutzbare Kopie im Schlüsselbund kannst du unter Einstellungen → Geheimnisse ein Backup verwenden oder neu anfangen.</string>
+    <string name="secretsSealPackages">Damit das TPM die Geheimnisse öffnen kann, installiere auf %1$s diese Pakete: %2$s. Starte den Computer anschließend neu.</string>
     <string name="secretsSealRecover">Das TPM konnte die Geheimnisse nicht öffnen. Infinitary sperrt den Schlüsselbund, um dein Passwort zu prüfen. Bei einem falschen Passwort bleibt er gesperrt. Die Wiederherstellung behält die Werte bei, setzt aber gespeicherte Berechtigungen, „Immer erlaubt“ und bestätigende Geräte zurück.</string>
+    <string name="secretsSealRestart">Wenn der Befehl erfolgreich war, starte %1$s neu und entsperre den Schlüsselbund einmal. Bei weiteren Neustarts kann das TPM die Geheimnisse öffnen.</string>
     <string name="secretsSealRestored">Geheimnisse aus dem Backup wiederhergestellt. Berechtigungen und bestätigende Geräte wurden zurückgesetzt.</string>
     <string name="secretsSealStarted">Die Liste der Geheimnisse ist jetzt leer. Füge jedes Geheimnis erneut hinzu.</string>
     <string name="secretsSealStorage">Das TPM öffnet die Geheimnisse beim Start. Ab dann können Programme, die unter deinem Konto laufen, sie lesen. Verschlüssle die Festplatte, um sie bei einem Diebstahl des Computers zu schützen.</string>

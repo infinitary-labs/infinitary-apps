@@ -6485,12 +6485,15 @@
         <item quantity="many">Dar segredos a %1$s programas?</item>
         <item quantity="other">Dar segredos a %1$s programas?</item>
     </plurals>
+    <string name="secretsSealAccess">Para desbloquear automaticamente, adicione a conta %2$s ao grupo tss em %1$s. Isso dá à conta acesso a todo o TPM. Outros membros do grupo tss poderão abrir os segredos se obtiverem os arquivos selados.</string>
     <string name="secretsSealAction">Recuperar segredos</string>
     <string name="secretsSealCopyLocked">O chaveiro está bloqueado. Desbloqueie-o para que o Infinitary atualize a cópia de recuperação e tente novamente.</string>
     <string name="secretsSealGroup">Outros membros do grupo tss também podem abri-los.</string>
     <string name="secretsSealLibraries">Para abrir os segredos automaticamente, instale as bibliotecas do TPM (libtss2 ou tpm2-tss).</string>
     <string name="secretsSealNoCopy">O TPM não conseguiu abrir os segredos. Sem uma cópia utilizável no chaveiro, use um backup ou recomece em Ajustes → Segredos.</string>
+    <string name="secretsSealPackages">Para que o TPM possa abrir os segredos, instale estes pacotes em %1$s: %2$s. Depois, reinicie o computador.</string>
     <string name="secretsSealRecover">O TPM não conseguiu abrir os segredos. O Infinitary bloqueia o chaveiro para verificar sua senha. Se ela estiver errada, ele permanece bloqueado. A recuperação mantém os valores, mas redefine as permissões salvas, “Sempre permitida” e os dispositivos de aprovação.</string>
+    <string name="secretsSealRestart">Se o comando for concluído com sucesso, reinicie %1$s e desbloqueie o chaveiro uma vez. Nas próximas reinicializações, o TPM poderá abrir os segredos.</string>
     <string name="secretsSealRestored">Segredos restaurados do backup. As permissões e os dispositivos de aprovação foram redefinidos.</string>
     <string name="secretsSealStarted">A lista de segredos agora está vazia. Adicione cada segredo novamente.</string>
     <string name="secretsSealStorage">O TPM abre os segredos na inicialização. A partir daí, os programas executados na sua conta podem lê-los. Criptografe o disco para protegê-los em caso de roubo do computador.</string>

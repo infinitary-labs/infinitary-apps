@@ -5377,12 +5377,15 @@
 "secretsRowsOn" = "On %1$@";
 "secretsRowsOnce" = "Each ticked run, this once";
 "secretsRowsTicked" = " ticked";
+"secretsSealAccess" = "For automatic unlock, add %2$@ to the tss group on %1$@. This gives the account access to the entire TPM. Other tss members could open Secrets if they get the sealed files.";
 "secretsSealAction" = "Recover Secrets";
 "secretsSealCopyLocked" = "The keyring is locked. Unlock it so Infinitary can update the recovery copy, then try again.";
 "secretsSealGroup" = "Other members of the tss group can also open them.";
 "secretsSealLibraries" = "To open Secrets automatically, install the TPM libraries (libtss2 or tpm2-tss).";
 "secretsSealNoCopy" = "The TPM couldn’t open Secrets. Without a usable keyring copy, use a backup or start over in Settings, Secrets.";
+"secretsSealPackages" = "To let the TPM open Secrets, install these packages on %1$@: %2$@. Then restart the computer.";
 "secretsSealRecover" = "The TPM couldn’t open Secrets. Infinitary locks the keyring to check your password. A wrong password leaves it locked. Recovery keeps your values but resets saved permissions, Always allowed and approving devices.";
+"secretsSealRestart" = "After the command succeeds, restart %1$@ and unlock the keyring once. The TPM can then open Secrets on later restarts.";
 "secretsSealRestored" = "Secrets restored from backup. Permissions and approving devices were reset.";
 "secretsSealStarted" = "Secrets started over with an empty list. Add each secret again.";
 "secretsSealStorage" = "The TPM opens Secrets at startup. Programs running as you can read them from then on. Encrypt the disk to protect them if someone takes the computer.";

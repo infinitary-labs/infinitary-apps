@@ -3,7 +3,7 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "004ec17021ff1c10"
+    "c1bba2ccb1e35963"
   "#keep-a-secret":
     "8e559d5b98643e7a"
   "#when-a-crewmate-needs-one-you-have-not-kept":
@@ -62,6 +62,12 @@ Le TPM ouvre les secrets au démarrage.
 Les programmes lancés sous votre compte peuvent alors les lire.
 Chiffrez le disque pour les protéger en cas de vol de l’ordinateur.
 systemd 250–255: Les autres membres du groupe tss peuvent aussi les ouvrir.
+
+Sur Ubuntu 24.04, par exemple, la carte de redémarrage peut proposer `sudo usermod -aG tss` suivi du nom de votre compte.
+Votre compte aura alors accès à l’ensemble du TPM.
+Choisissez **Exécuter via SSH** depuis un ordinateur qui contrôle votre second, ou choisissez **Copier la ligne**, exécutez la commande puis choisissez **Je l’ai exécutée moi-même**.
+Si la commande réussit, redémarrez l’ordinateur Linux et déverrouillez le trousseau une fois pour que le TPM puisse ouvrir les secrets lors des prochains redémarrages.
+Si la carte indique plutôt des paquets manquants, installez-les d’abord.
 
 Les secrets restent sur l’ordinateur où vit votre second.
 Sur un ordinateur qui contrôle votre second depuis ailleurs, **Réglages**, puis **Secrets** affiche les mêmes secrets.

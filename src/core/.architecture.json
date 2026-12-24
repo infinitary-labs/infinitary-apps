@@ -3015,6 +3015,11 @@
     },
     {
       "from": "terminalStep",
+      "to": "secrets",
+      "why": "checks the current Linux restart lock and the account that still needs TPM access before granting the group command"
+    },
+    {
+      "from": "terminalStep",
       "to": "update",
       "why": "checks whether the Linux package needs permission"
     },

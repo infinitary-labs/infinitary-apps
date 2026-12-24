@@ -5377,12 +5377,15 @@
 "secretsRowsOn" = "Em %1$@";
 "secretsRowsOnce" = "Cada execução marcada, só desta vez";
 "secretsRowsTicked" = " marcadas";
+"secretsSealAccess" = "Para desbloquear automaticamente, adicione a conta %2$@ ao grupo tss em %1$@. Isso dá à conta acesso a todo o TPM. Outros membros do grupo tss poderão abrir os segredos se obtiverem os arquivos selados.";
 "secretsSealAction" = "Recuperar segredos";
 "secretsSealCopyLocked" = "O chaveiro está bloqueado. Desbloqueie-o para que o Infinitary atualize a cópia de recuperação e tente novamente.";
 "secretsSealGroup" = "Outros membros do grupo tss também podem abri-los.";
 "secretsSealLibraries" = "Para abrir os segredos automaticamente, instale as bibliotecas do TPM (libtss2 ou tpm2-tss).";
 "secretsSealNoCopy" = "O TPM não conseguiu abrir os segredos. Sem uma cópia utilizável no chaveiro, use um backup ou recomece em Ajustes → Segredos.";
+"secretsSealPackages" = "Para que o TPM possa abrir os segredos, instale estes pacotes em %1$@: %2$@. Depois, reinicie o computador.";
 "secretsSealRecover" = "O TPM não conseguiu abrir os segredos. O Infinitary bloqueia o chaveiro para verificar sua senha. Se ela estiver errada, ele permanece bloqueado. A recuperação mantém os valores, mas redefine as permissões salvas, “Sempre permitida” e os dispositivos de aprovação.";
+"secretsSealRestart" = "Se o comando for concluído com sucesso, reinicie %1$@ e desbloqueie o chaveiro uma vez. Nas próximas reinicializações, o TPM poderá abrir os segredos.";
 "secretsSealRestored" = "Segredos restaurados do backup. As permissões e os dispositivos de aprovação foram redefinidos.";
 "secretsSealStarted" = "A lista de segredos agora está vazia. Adicione cada segredo novamente.";
 "secretsSealStorage" = "O TPM abre os segredos na inicialização. A partir daí, os programas executados na sua conta podem lê-los. Criptografe o disco para protegê-los em caso de roubo do computador.";

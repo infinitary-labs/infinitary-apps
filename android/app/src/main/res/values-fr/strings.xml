@@ -6485,12 +6485,15 @@
         <item quantity="many">Donner des secrets à %1$s programmes ?</item>
         <item quantity="other">Donner des secrets à %1$s programmes ?</item>
     </plurals>
+    <string name="secretsSealAccess">Pour le déverrouillage automatique, ajoutez le compte %2$s au groupe tss sur %1$s. Le compte aura alors accès à l’ensemble du TPM. Les autres membres de tss pourraient ouvrir les secrets s’ils obtenaient les fichiers scellés.</string>
     <string name="secretsSealAction">Récupérer les secrets</string>
     <string name="secretsSealCopyLocked">Le trousseau est verrouillé. Déverrouillez-le pour qu’Infinitary puisse mettre à jour la copie de récupération, puis réessayez.</string>
     <string name="secretsSealGroup">Les autres membres du groupe tss peuvent aussi les ouvrir.</string>
     <string name="secretsSealLibraries">Pour ouvrir les secrets automatiquement, installez les bibliothèques TPM (libtss2 ou tpm2-tss).</string>
     <string name="secretsSealNoCopy">Le TPM n’a pas pu ouvrir les secrets. Sans copie utilisable dans le trousseau, utilisez une sauvegarde ou repartez de zéro dans Réglages → Secrets.</string>
+    <string name="secretsSealPackages">Pour que le TPM puisse ouvrir les secrets, installez ces paquets sur %1$s : %2$s. Redémarrez ensuite l’ordinateur.</string>
     <string name="secretsSealRecover">Le TPM n’a pas pu ouvrir les secrets. Infinitary verrouille le trousseau pour vérifier votre mot de passe. En cas d’erreur, il reste verrouillé. La récupération conserve les valeurs mais réinitialise les autorisations enregistrées, « Toujours autorisée » et les appareils d’approbation.</string>
+    <string name="secretsSealRestart">Si la commande réussit, redémarrez %1$s et déverrouillez le trousseau une fois. Le TPM pourra alors ouvrir les secrets lors des prochains redémarrages.</string>
     <string name="secretsSealRestored">Les secrets ont été restaurés à partir de la sauvegarde. Les autorisations et les appareils d’approbation ont été réinitialisés.</string>
     <string name="secretsSealStarted">La liste des secrets est maintenant vide. Ajoutez à nouveau chaque secret.</string>
     <string name="secretsSealStorage">Le TPM ouvre les secrets au démarrage. Les programmes lancés sous votre compte peuvent alors les lire. Chiffrez le disque pour les protéger en cas de vol de l’ordinateur.</string>

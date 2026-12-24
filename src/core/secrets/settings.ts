@@ -84,6 +84,7 @@ import {
   failedSeal,
   keyringPasswordHere,
   lockedCopy,
+  restartDetails,
   sealReading,
   unlockStorage,
 } from "./keyringFromAWindow";
@@ -574,27 +575,26 @@ export class SecretsSettings {
    * A window's startup and reconnect read needs neither the list nor history.
    * Like `resumeUses`, it opens silently through `ready`, which rereads a locked store.
    */
-  async windowStatus(): Promise<{ crewOff: boolean; restartLock?: RestartLock }> {
+  async windowStatus(verifyTpm = false): Promise<{ crewOff: boolean; restartLock?: RestartLock }> {
     const owner = await this.ready().catch(() => undefined);
     const availability = (await owner?.protected.status().catch(() => null)) ?? "unavailable";
     const crewOff = owner
       ? secretsCrewOff({ availability, allows: await secretAllowsWhere(owner.protected) })
       : false;
     if (this.lockedStart && (availability === "locked" || availability === "unavailable")) {
-      const { homeName } = this.options;
-      const seal = sealReading(this.options);
-      const takesPassword =
-        seal === "recover" || (await keyringPasswordHere(this.options, availability, undefined));
-      // Another window may have opened Secrets during the bus read.
-      if (this.lockedStart) {
-        const computer = homeName?.() ?? HOME.the;
-        return {
-          crewOff,
-          restartLock: { id: this.lockedStart, computer, takesPassword, ...(seal ? { seal } : {}) },
-        };
-      }
+      const details = await restartDetails(this.options, availability, verifyTpm);
+      // Another window may have opened Secrets during the bus or device read.
+      if (this.lockedStart) return { crewOff, restartLock: { id: this.lockedStart, ...details } };
     }
     return { crewOff };
+  }
+
+  tpmLockCurrent(id: string): boolean {
+    return (
+      this.lockedStart === id &&
+      this.owner?.protected.availability === "locked" &&
+      sealReading(this.options) === "access"
+    );
   }
 
   async view(): Promise<SecretsView> {

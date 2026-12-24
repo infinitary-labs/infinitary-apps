@@ -5597,12 +5597,15 @@ secretsRowsOn	computer
 secretsRowsOnce		
 secretsRowsTicked		
 secretsRowsTitle	count	count
+secretsSealAccess	computer,user	
 secretsSealAction		
 secretsSealCopyLocked		
 secretsSealGroup		
 secretsSealLibraries		
 secretsSealNoCopy		
+secretsSealPackages	computer,packages	
 secretsSealRecover		
+secretsSealRestart	computer	
 secretsSealRestored		
 secretsSealStarted		
 secretsSealStorage		

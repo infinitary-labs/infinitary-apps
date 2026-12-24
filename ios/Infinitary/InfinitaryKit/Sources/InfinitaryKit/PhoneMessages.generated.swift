@@ -5603,12 +5603,15 @@ public enum PhoneMessages {
     public static func `secretsRowsOnce`() -> String { PhoneWords.format("secretsRowsOnce", []) }
     public static func `secretsRowsTicked`() -> String { PhoneWords.format("secretsRowsTicked", []) }
     public static func `secretsRowsTitle`(`count`: Int) -> String { PhoneWords.format("secretsRowsTitle", [`count`]) }
+    public static func `secretsSealAccess`(`computer`: String, `user`: String) -> String { PhoneWords.format("secretsSealAccess", [`computer`, `user`]) }
     public static func `secretsSealAction`() -> String { PhoneWords.format("secretsSealAction", []) }
     public static func `secretsSealCopyLocked`() -> String { PhoneWords.format("secretsSealCopyLocked", []) }
     public static func `secretsSealGroup`() -> String { PhoneWords.format("secretsSealGroup", []) }
     public static func `secretsSealLibraries`() -> String { PhoneWords.format("secretsSealLibraries", []) }
     public static func `secretsSealNoCopy`() -> String { PhoneWords.format("secretsSealNoCopy", []) }
+    public static func `secretsSealPackages`(`computer`: String, `packages`: String) -> String { PhoneWords.format("secretsSealPackages", [`computer`, `packages`]) }
     public static func `secretsSealRecover`() -> String { PhoneWords.format("secretsSealRecover", []) }
+    public static func `secretsSealRestart`(`computer`: String) -> String { PhoneWords.format("secretsSealRestart", [`computer`]) }
     public static func `secretsSealRestored`() -> String { PhoneWords.format("secretsSealRestored", []) }
     public static func `secretsSealStarted`() -> String { PhoneWords.format("secretsSealStarted", []) }
     public static func `secretsSealStorage`() -> String { PhoneWords.format("secretsSealStorage", []) }
@@ -15009,12 +15012,15 @@ extension PhoneWords {
         "secretsRowsOnce": [],
         "secretsRowsTicked": [],
         "secretsRowsTitle": ["count"],
+        "secretsSealAccess": ["computer", "user"],
         "secretsSealAction": [],
         "secretsSealCopyLocked": [],
         "secretsSealGroup": [],
         "secretsSealLibraries": [],
         "secretsSealNoCopy": [],
+        "secretsSealPackages": ["computer", "packages"],
         "secretsSealRecover": [],
+        "secretsSealRestart": ["computer"],
         "secretsSealRestored": [],
         "secretsSealStarted": [],
         "secretsSealStorage": [],

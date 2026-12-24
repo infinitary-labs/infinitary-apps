@@ -208,7 +208,7 @@ Only the exit status comes back, never SSH output; zero completes a terminal ste
 A lost result never counts as success or starts another run.
 The outstanding and completed receipts mark an SSH run with `ssh: true`; a receipt without that marker is a local terminal run.
 The thread and completion record name SSH, and a nonzero exit tells the first mate that output is not returned, not that the command was silent.
-The one-time Mac file service restart, Linux boot permission and password-free update permission use the same review, each with its own current offer (`docs/fseventsd.md`, `docs/run.md`, `docs/linux-packages.md`).
+The one-time Mac file service restart, Linux boot permission, password-free update permission and Linux TPM group membership use the same review, each with its own current offer (`docs/fseventsd.md`, `docs/run.md`, `docs/linux-packages.md`, `docs/secrets.md`).
 
 ### Opening it
 

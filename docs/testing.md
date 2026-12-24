@@ -995,13 +995,29 @@ Local repo checks ask for at most 4 processors (INF-9271 part 1, the captain's `
   One file asks 6.5 GiB, 32 files on two workers 11.5 GiB, and 64 files or more 12.5 GiB.
   That follows what such runs measured on the Mac mini as the line counts it, leaning to the heavier runs: 4.2 to 8.6 GiB for one file on one worker, most runs 5.2 to 5.8 GiB and one in ten past 6.3, 6.5 and 7.5 GiB for 7 or 8 files on two, 7.2 to 9.3 GiB for 32 or 33 files on two and 7 to 12.6 GiB for 64 to 323 files on two, by which files ran, and browser files less; a fixed 3 GiB once let other runs start beside a run of 7.7 GiB.
   A test file that starts the whole core holds far more than its count says, so a worker running one counts 5 GiB, and a second such worker three quarters of that (`heavierWorkerShares`).
-  The sizing knows such a file by its import of the core's `startCore`, so a new one is counted as it is written, and keeps a short list of other files that measured past their count, `worktreeSeeds.integration.test.ts` at 2 GiB.
-  One such file asks 10.5 GiB on one worker and two or more ask 14.25 GiB on two, which a run whose filter names no file, such as a folder or a test name, asks too, since it can hold any; that is the most a 16 GiB computer gives one run.
-  That follows peaks on the Mac mini of 6 to 10.2 GiB for one such file alone, 9.5 GiB for `core.boot.test.ts` beside `worktreeSeeds.integration.test.ts` on one worker and 13.9 GiB for four such files among five on two.
+  The sizing knows such a file by its import of the core's `startCore`,
+  so a new one is counted as it is written,
+  and keeps a short list of other files that measured past their count,
+  `worktreeSeeds.integration.test.ts` at 2 GiB.
+  One such file asks 10.5 GiB on one worker and two or more ask 14.25 GiB on two,
+  which a run whose filter names no file,
+  such as a folder or a test name,
+  asks too,
+  since it can hold any;
+  that is the most a 16 GiB computer gives one run.
+  That follows peaks on the Mac mini of 6 to 10.2 GiB for one such file alone,
+  9.5 GiB for `core.boot.test.ts` beside `worktreeSeeds.integration.test.ts` on one worker and 13.9 GiB for four such files among five on two.
   On a computer whose line gives one run less, such as an 8 GiB one, it asks that most instead (`oneRunMostMib`, below), and `pnpm test` says so.
-  `unit-repeats --run` asks once for all rounds, sized to the round that asks the most, and passes its hold to each Vitest round (`unitRepeatsNeeds`): 4 GiB for Vitest's own process and the esbuild service its Vite servers share, and for each worker 1 GiB for one file and 1 GiB more for each doubling of the files it runs, at most 5.5 GiB, in whole 256 MiB steps.
+  `unit-repeats --run` asks once for all rounds,
+  sized to the round that asks the most,
+  and passes its hold to each Vitest round (`unitRepeatsNeeds`):
+  4 GiB for Vitest's own process and the esbuild service its Vite servers share,
+  and for each worker 1 GiB for one file and 1 GiB more for each doubling of the files it runs,
+  at most 5.5 GiB,
+  in whole 256 MiB steps.
   That follows what such runs measured on the Mac mini as the line counts it, leaning to the high end: 4.2 to 7.1 GiB for one file on one worker, 7.5 to 9.8 GiB for 7 to 19 files on two and 9.6 to 15.1 GiB for 30 to 323 files on two, one selection of 30 files 9.6 and 14 GiB on two runs; a fixed 3 GiB once let other runs start beside a run five times its declaration.
-  A round holding a file that starts the whole core asks at least what one Vitest run of those files asks; a run whose readers' round held `core.boot.test.ts` among six files measured 12.5 GiB where its count asked 9.25.
+  A round holding a file that starts the whole core asks at least what one Vitest run of those files asks;
+  a run whose readers' round held `core.boot.test.ts` among six files measured 12.5 GiB where its count asked 9.25.
   On a computer whose line gives one run less, such as a 16 GiB one, it asks that most instead and says so (`oneRunMostMib`): installed memory less the line's margin, and on Linux no more than the lowest `memory.max` on the control groups above it, where the crew's memory ceiling holds every task program; the line refuses a larger declaration as one that could never start.
 - In CI, with `BORROWED_PLACE`, or in a shell with no line, lane and worker counts are unchanged.
   The run prints the line's facts while it waits and says when it is admitted.

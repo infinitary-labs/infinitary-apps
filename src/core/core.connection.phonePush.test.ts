@@ -1249,11 +1249,12 @@ describe("Infinitary's own notes on an update launch (#656)", () => {
     await waitFor(() => shell.notified.length > 0, 10_000);
 
     expect(core.services.supervisor.cards.has(note?.id ?? "")).toBe(true);
-    expect(shell.notified).toEqual([
-      expect.objectContaining({ cardId: "card-venue", title: m.uiCardKindNote() }),
-    ]);
-    expect(posted.slice(before).map((raw) => openedPush(pushes.key, raw).cardId)).toEqual([
-      "card-venue",
-    ]);
+    expect({
+      notified: shell.notified,
+      pushed: posted.slice(before).map((raw) => openedPush(pushes.key, raw).cardId),
+    }).toEqual({
+      notified: [expect.objectContaining({ cardId: "card-venue", title: m.uiCardKindNote() })],
+      pushed: ["card-venue"],
+    });
   }, 120_000);
 });

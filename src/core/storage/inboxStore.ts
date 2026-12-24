@@ -1073,8 +1073,8 @@ export class InboxStore {
 
   /**
    * Whether the lane holds any guidance `deliverable` lists, without reading
-   * the rows: the idle-client look asks it of every waiting crewmate every
-   * few seconds, and a lane can hold thousands.
+   * the rows: the idle-client look asks it of every waiting crewmate at each
+   * look, and a lane can hold thousands.
    */
   hasDeliverable(recipient: string, maxAttempts: number): boolean {
     return (

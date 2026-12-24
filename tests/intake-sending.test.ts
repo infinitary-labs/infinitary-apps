@@ -881,6 +881,7 @@ describe("the hand-off", () => {
         { user: reporter, body: "It is back.", created_at: "2026-12-20T10:00:00Z" },
       ],
     };
+    const repositoryUrl = "https://api.github.com/repos/infinitary-labs/infinitary-apps";
     const asked = new Set<number>();
     const timelines: number[] = [];
     const numberIn = (path: string) => Number(path.match(/issues\/(\d+)/)![1]);
@@ -895,10 +896,18 @@ describe("the hand-off", () => {
         if (!path.includes("/timeline")) return comments[numberIn(path)]!;
         timelines.push(numberIn(path));
         if (numberIn(path) === 3) throw new Error("GitHub answered 502");
-        // Pull request 420 names issue 5; 421, now closed, named issue 2.
-        const pull =
-          numberIn(path) === 5 ? { number: 420, state: "open" } : { number: 421, state: "closed" };
-        return [{ event: "cross-referenced", source: { issue: { ...pull, pull_request: {} } } }];
+        // Pull request 420 names issue 5, as another project's 422 does; 421, now closed, named issue 2.
+        const pulls =
+          numberIn(path) === 5
+            ? [
+                { number: 420, state: "open", repository_url: repositoryUrl },
+                { number: 422, state: "open", repository_url: `${repositoryUrl}-fork` },
+              ]
+            : [{ number: 421, state: "closed", repository_url: repositoryUrl }];
+        return pulls.map((pull) => ({
+          event: "cross-referenced",
+          source: { issue: { ...pull, pull_request: {} } },
+        }));
       },
     };
     const actAt = "2026-12-20T10:00:00Z";
@@ -910,6 +919,7 @@ describe("the hand-off", () => {
       labels: [NEEDS_REPRODUCE],
       allLabels,
       comments: number === 5 ? 0 : 1,
+      repositoryUrl,
     }));
     // The previous hand-off found issue 6's reply time; GitHub's list says issue 5 has no comment.
     const known = "2026-12-20T12:00:00.000Z";
@@ -952,14 +962,17 @@ describe("the hand-off", () => {
   });
 
   it("reads the open issues of both labels once each, oldest first, and no pull request", async () => {
+    const repositoryUrl = "https://api.github.com/repos/infinitary-labs/infinitary-apps";
     const issue = (number: number, extra = {}) => ({
       number,
       created_at: iso(FILED + number * MINUTE),
       labels: [{ name: "bug" }],
       comments: 2,
+      repository_url: repositoryUrl,
       ...extra,
     });
-    const facts = { allLabels: ["bug"], comments: 2 };
+    // Without its repository, every pull request that names an issue would read as another project's.
+    const facts = { allLabels: ["bug"], comments: 2, repositoryUrl };
     const readAll = async (path: string) =>
       path.includes("reproduce")
         ? [issue(9), issue(3)]

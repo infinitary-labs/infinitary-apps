@@ -40,9 +40,8 @@ import {
   type CrewJob,
   checkBackBoundOnce,
   checkBackBoundWake,
+  checkBackOnce,
   checkBackPastBound,
-  checkBackUnderCardOnce,
-  checkBackUnderCardWake,
   jobBoundOnce,
   jobBoundWake,
   type RunningJob,
@@ -304,6 +303,13 @@ export class IdleLadder {
   private readonly askFact = Symbol("unanswered first-mate request");
 
   private readonly steers: DependencySteers;
+
+  /**
+   * The check-backs whose steer this process already tried, by name: one
+   * that could not go records no once-name, so this keeps the sweep from
+   * trying it again every tick (`DependencySteers.resumesTried`).
+   */
+  private readonly checkBacksTried = new Set<string>();
 
   /** Begun work's parts that wait for a start (INF-3846 piece 2). */
   private readonly nextMove: NextMove;
@@ -1591,14 +1597,15 @@ export class IdleLadder {
    * row to heal a crash between two writes. A change on an idle record is an
    * act on it - a card the captain answered or closed - so the idle clock restarts there:
    * the first rung acts ten minutes after the close, not on the next tick.
-   * Rung 3 stays terminal. A timed wait is left to the sweep.
+   * Rung 3 stays terminal. A timed wait is left to the sweep, and a gate
+   * leaving over a check-back still owed gives the slot back to its time.
    */
   syncCaptainGate(taskId: string, now: number): void {
     const record = this.host.tasks.get(taskId);
     if (record?.status !== "active" || record.kind !== "work") return;
     const want = this.captainGateFor(record);
     if (sameGate(want, liveGates(record).decision)) return;
-    this.host.tasks.placement.setGate(taskId, want);
+    this.host.tasks.placement.setGate(taskId, want ?? this.checkBackGate(record));
     this.restartClock(record, now);
   }
 
@@ -1613,6 +1620,22 @@ export class IdleLadder {
     if (wait)
       return { kind: "captain", ...(wait.cardId ? { ref: wait.cardId } : {}), reason: wait.reason };
     return null;
+  }
+
+  /**
+   * The timed wait of a check-back whose crewmate has not heard its time
+   * yet: a card held the one gate slot, and not every card's answer starts
+   * a turn on this task (the first mate's or its reviewer's starts none).
+   */
+  private checkBackGate(record: TaskRecord): TaskGate | null {
+    const back = record.delivery?.checkBack;
+    if (!back || this.checkBackTold(record.id, back)) return null;
+    return { kind: "at-time", until: back.until, reason: back.waitingFor };
+  }
+
+  private checkBackTold(taskId: string, back: { at: number }): boolean {
+    const once = checkBackOnce(taskId, back);
+    return this.checkBacksTried.has(once) || this.host.inbox.woken(taskId, once);
   }
 
   private restartClock(record: TaskRecord, now: number): void {
@@ -1744,36 +1767,56 @@ export class IdleLadder {
    */
   private endTimedWait(taskId: string, gate: TaskGate, now: number, event?: string): void {
     this.host.tasks.placement.setGate(taskId, null);
-    this.host.tasks.turns.endIdle(taskId);
-    const job = this.host.hasRunningJobs?.(taskId)
-      ? (this.host.crewJob?.(taskId, now) ?? this.host.oldestRunningJob?.(taskId))
-      : undefined;
-    void this.host.steer(taskId, timedWaitOver(gate, job, now, event)).catch((caught: unknown) => {
-      // No conversation to resume: the ladder reads the task on its own clock.
-      console.warn("[crew] timed wait's steer not delivered:", caught);
+    const back = this.host.tasks.get(taskId)?.delivery?.checkBack;
+    this.steerTimedWait(taskId, gate, now, {
+      event,
+      ...(back?.until === gate.until ? { back } : {}),
     });
   }
 
   /**
    * A check-back due while a captain gate holds the task (#1318): the gate
    * is one slot and the card's, so the check-back's time is read beside it
-   * from `delivery.checkBack`. Its crewmate hears one `timed-wait-over`
-   * steer naming the card that still waits, once per check-back even across
-   * a restart; the gate and the card stay as they are.
+   * from `delivery.checkBack`, and its steer names the card that still
+   * waits. The gate and the card stay as they are.
    */
   private endCheckBackUnderCard(taskId: string, gate: TaskGate, now: number): void {
     const back = this.host.tasks.get(taskId)?.delivery?.checkBack;
     if (!back || back.until > now) return;
-    if (this.host.inbox.woken(taskId, checkBackUnderCardOnce(taskId, back))) return;
     const card = this.decisionCardsFor(taskId).find((entry) => entry.id === gate.ref);
+    this.steerTimedWait(taskId, { kind: "at-time", reason: back.waitingFor }, now, {
+      back,
+      captainCard: card ? { title: card.title } : {},
+    });
+  }
+
+  /**
+   * The one steer a timed wait ends with. A check-back's carries its name,
+   * so it goes once whether its time came in the gate or beside a card's,
+   * even across a restart.
+   */
+  private steerTimedWait(
+    taskId: string,
+    gate: TaskGate,
+    now: number,
+    over: {
+      event?: string | undefined;
+      back?: { at: number };
+      captainCard?: { title?: string };
+    },
+  ): void {
+    if (over.back && this.checkBackTold(taskId, over.back)) return;
+    const once = over.back && checkBackOnce(taskId, over.back);
+    if (once) this.checkBacksTried.add(once);
     this.host.tasks.turns.endIdle(taskId);
     const job = this.host.hasRunningJobs?.(taskId)
-      ? this.host.oldestRunningJob?.(taskId)
+      ? (this.host.crewJob?.(taskId, now) ?? this.host.oldestRunningJob?.(taskId))
       : undefined;
-    const wake = checkBackUnderCardWake(taskId, back, card, job, now);
-    void this.host.steer(taskId, wake).catch((caught: unknown) => {
-      // No conversation to resume: the ladder reads the task on its own clock.
-      console.warn("[crew] check-back's steer under a card not delivered:", caught);
+    const wake = timedWaitOver(gate, job, now, over.event, over.captainCard);
+    void this.host.steer(taskId, once ? { ...wake, once } : wake).catch((caught: unknown) => {
+      // No conversation to resume. With no card up the ladder reads the task
+      // on its own clock; under one, the captain's answer moves it.
+      console.warn("[crew] timed wait's steer not delivered:", caught);
     });
   }
 

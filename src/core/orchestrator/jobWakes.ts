@@ -192,28 +192,9 @@ export function timedWaitOver(
   };
 }
 
-/** The name a check-back's wake under a captain gate goes out once for: the check-back. */
-export function checkBackUnderCardOnce(taskId: string, back: { at: number }): string {
-  return `check-back-under-card:${taskId}:${back.at}`;
-}
-
-/**
- * A crewmate's check-back came due while a card of its task waits on the
- * captain (#1318): its time steers it as a timed wait's end does, saying
- * the card still waits, so the turn it starts asks the captain nothing new.
- */
-export function checkBackUnderCardWake(
-  taskId: string,
-  back: { at: number; waitingFor: string },
-  card: { title: string } | undefined,
-  job: RunningJob | undefined,
-  now: number,
-): TypedWake {
-  const gate = { kind: "at-time" as const, reason: back.waitingFor };
-  return {
-    ...timedWaitOver(gate, job, now, undefined, card ? { title: card.title } : {}),
-    once: checkBackUnderCardOnce(taskId, back),
-  };
+/** The name a check-back's steer goes out once for, whatever gate stands at its time: the check-back. */
+export function checkBackOnce(taskId: string, back: { at: number }): string {
+  return `check-back:${taskId}:${back.at}`;
 }
 
 /** The name the job bound's wake goes out once for: the job. */
@@ -436,7 +417,7 @@ export const JOB_WORDS: KindWords<JobFacts> = {
 function captainCardWords(card: { title?: string }): string {
   // i18n-exempt: a wake served to the crewmate's model, never shown to a person
   const waits = card.title
-    ? `Your card "${card.title}" is still up and waits on the captain`
+    ? `The card "${card.title}" is still up and waits on the captain`
     : "The task still waits on the captain";
   // i18n-exempt: a wake served to the crewmate's model, never shown to a person
   return `${waits}: this wake is your own check-back, not their answer, and asks nothing of them, so put no new question to them about what still waits.`;

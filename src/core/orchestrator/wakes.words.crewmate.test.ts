@@ -1111,10 +1111,10 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        'The time this task was waiting for has come (the captain\'s see-it-later ask). Your card "Run the Windows check on your runner?" is still up and waits on the captain: this wake is your own check-back, not their answer, and asks nothing of them, so put no new question to them about what still waits. Carry on from where you stopped.',
+        'The time this task was waiting for has come (the captain\'s see-it-later ask). The card "Run the Windows check on your runner?" is still up and waits on the captain: this wake is your own check-back, not their answer, and asks nothing of them, so put no new question to them about what still waits. Carry on from where you stopped.',
     },
     {
-      name: "under a declared wait on the captain",
+      name: "under an answer note the captain has not read",
       wake: { facts: { kind: "timed-wait-over", captainCard: {} } },
       words:
         "The time this task was waiting for has come. The task still waits on the captain: this wake is your own check-back, not their answer, and asks nothing of them, so put no new question to them about what still waits. Carry on from where you stopped.",

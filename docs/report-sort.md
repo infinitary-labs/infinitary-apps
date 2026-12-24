@@ -491,7 +491,9 @@ The steer then says so, how long the run has waited in which computer's line and
 It names what the run starts once, its line's `reason` or the disk holding its work (`crewJob`, `jobWakes.ts`).
 It asks the crewmate to stop the job if it no longer needs it, rather than to judge its progress.
 A check-back reported while a card of the task waits on the captain still wakes its crewmate at its time (#1318): the gate is one slot and stays the card's, so the sweep reads the check-back's time beside it from `delivery.checkBack` and sends the same `timed-wait-over` steer, saying the card still waits on the captain and asks nothing of them (`IdleLadder.endCheckBackUnderCard`).
-It goes once per check-back, even across a restart (`check-back-under-card`, `docs/inbox.md`, "Once per fact"), and the card, its gate and the task's Waiting on you stay as they are: a check-back hides no card.
+The card, its gate and the task's Waiting on you stay as they are: a check-back hides no card.
+A card can also leave before that time without starting a turn on the task, as the first mate's own card about it does when answered; the slot then goes back to the check-back's `at-time` gate (`IdleLadder.syncCaptainGate`), so it is a timed wait like any other from then on.
+A check-back's steer goes once, whichever gate stands at its time and even across a restart (`checkBackOnce`, `docs/inbox.md`, "Once per fact"), and one that cannot be delivered is tried once per launch.
 A job that ends first, or any other turn, clears it with the rest of the report's declaration.
 A turn that ends with a job running, no `check_back` and no wait on the captain or finished work gets one steer asking for a time, once per job (`check-back-ask`, `CrewTurns.askForCheckBack`).
 It names a waiting run's wait in the same words, in place of how long the job has run.

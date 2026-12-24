@@ -1405,6 +1405,19 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(runbookGuidesRead(books)).not.toContain(guide);
     expect(books.crew(look).skills.map((entry) => entry.name)).not.toContain("from-firstmate");
   });
+  // Intent: a real-app move started 61 imported tasks at once because the first mate gave
+  // the rows their go. Imported rows now come over on the backlog and only the captain starts them.
+  it("files imported rows on-request and never lets the first mate start or restart one", () => {
+    const guide = readFileSync(join(root, "from-firstmate/guide.md"), "utf8");
+    expect(guide).toMatch(/`start_policy` `on-request`/);
+    expect(guide).toMatch(/never give a row that came from kunchenguid\/firstmate its go/);
+    expect(guide).toMatch(/or restart one/);
+    const skillDir = join(root, "from-firstmate/skills/from-firstmate");
+    expect(readFileSync(join(skillDir, "mapping.md"), "utf8")).toMatch(/`on-request`/);
+    const skill = readFileSync(join(skillDir, "SKILL.md"), "utf8");
+    expect(skill).toMatch(/none starts until the captain starts it by hand/);
+    expect(skill).not.toMatch(/when its turn comes/);
+  });
   // Intent: the approved plan for batches of your own puts the accounting of every failed test
   // against every change in the batch into the repair's guidance, with its three exits.
   // Exercise the real bundle-to-work-computer skill door, not a source-file presence check.

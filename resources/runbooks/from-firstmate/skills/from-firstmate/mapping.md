@@ -66,8 +66,7 @@ A row under `## Queued` that the captain keeps becomes one planned task: declare
 Clean each note as you carry it: drop kunchenguid/firstmate's own mechanics (window names, worktree paths, status lines, script names), keep the decisions, constraints and links.
 Never invent a goal the row does not support; a row too thin to file is listed on the card with a question mark, for the captain to word.
 
-A filed task is planned, not started.
-The first mate starts it when the captain says or in the ordinary course of the queue.
+A filed task is planned, not started, and it stays on the backlog (`on-request`): the first mate never starts or restarts it, and it starts only when the captain starts it by hand.
 
 ### Rows that wait
 

@@ -117,9 +117,9 @@ function engine(browser: InstalledBrowser, executable: string | undefined): Chro
  * Reads the browser's program and its version's folder once, about 550 MB
  * for Chrome and 1.2 GB for Edge. A hosted machine reads them slowly the
  * first time: Chrome's first start took 3.4 to 12.6 s on ten machines, and
- * past the engine's 20 s bound in an alpha's check, against about 0.4 s on
- * machines that had read them. The bound then times the browser's start,
- * not the machine's disk.
+ * past the engine's 20 s bound in an alpha's check, against 0.4 to 0.7 s on
+ * six that had read them. The bound then times the browser's start, not the
+ * machine's disk.
  */
 async function readProgram(executable: string): Promise<void> {
   const folder = dirname(executable);

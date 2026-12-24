@@ -40,6 +40,7 @@ import { startHomeForges } from "./forge/homeForges";
 import { startHomeSignIns } from "./forge/signInValues";
 import { startHomeFreezeRecorder } from "./freeze/homeRecorder";
 import { startHomeAccounts } from "./homeAccountStartup";
+import { homeSetAsideWords } from "./homeMove/setAsideWordsHome";
 import { startHomeNotifier } from "./homeNotifier";
 import { attachHomeProjectGit, homeProjectWorkspace, openHomeProjectGit } from "./homeProjectGit";
 import { startHomeProjects } from "./homeProjects";
@@ -1305,6 +1306,7 @@ export async function createServices(
     firstmate,
     supervisor,
     placed,
+    setAside: homeSetAsideWords(paths.userData, workDevices, devices, ticker.now),
     scheduleStore,
     inbox,
     ticker,

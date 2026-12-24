@@ -532,6 +532,41 @@ describe("a task that runs on a computer that runs work", () => {
     await expect.poll(() => home.tasks.get("t-wait")?.activity).toBe("idle");
   });
 
+  it("does not give a spent late report to the next turn after a home restart (#1852)", async () => {
+    const at = await world();
+    model([
+      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
+      { text: "Done." },
+      { text: "Checked it again." },
+    ]);
+    await at.start("t-spent");
+    await expect.poll(() => at.home().tasks.get("t-spent")?.outcome).toBe("Merge request open.");
+    await expect.poll(() => at.home().tasks.get("t-spent")?.activity).toBe("idle");
+    await at.home().placed.answer(at.deviceId, "inf:work:report", {
+      task: "t-spent",
+      callId: "report-spent",
+      text: "The check finished too.",
+    });
+    await at.home().supervisor.sessions.interruptCrewmate("t-spent", "interrupt");
+    await expect.poll(() => at.home().tasks.get("t-spent")?.activity).toBe("idle");
+
+    await at.restartHome();
+    await expect
+      .poll(() => at.home().placed.ready(at.deviceId, "t-spent"), { timeout: 2000 })
+      .toBe(true);
+    // A message opens the conversation again, which is when kept reports replay.
+    await at.home().supervisor.steer.steerCrewmate("t-spent", "Check once more.");
+    await expect
+      .poll(() => at.home().tasks.get("t-spent")?.outcome, { timeout: 2000 })
+      .toBe("Checked it again.");
+
+    const saved = at
+      .home()
+      .tasks.timeline("t-spent")
+      .filter((event) => event.kind === "note" && event.text.includes("The check finished too."));
+    expect(saved).toHaveLength(1);
+  });
+
   it("follows a turn a home restart left running there, with no second prompt, and keeps the report it already gave", async () => {
     const at = await world();
     const slow = gate();

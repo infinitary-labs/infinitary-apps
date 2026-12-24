@@ -62,7 +62,7 @@ async function broken(steps: readonly Step[]): Promise<string | undefined> {
       await session.take({ type: "turn_started", turn, orderId: `order:${turn}` });
     } else if (step === "turn ends" && running) {
       running = false;
-      await session.take({ type: "turn_ended", turn, outcome: "completed", undelivered: [] });
+      await session.take({ type: "turn_ended", turn, outcome: "done", undelivered: [] });
     } else if (step === "report arrives") {
       open = true;
       session.followLateReport();

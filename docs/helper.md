@@ -1160,9 +1160,10 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   Older homes ignore the added fields, and a queued event keeps them when the home updates before accepting it.
   An abort can ask the worker whether that exact prompt was unread without waiting for the numbered end.
   A home without the change gets ordinary prompts; an updated home holds Claude prompts for a connected worker without the change until it updates.
-  A report that reaches the home while it follows nothing there, such as one from a command that outlived its turn, is followed the same way (`PlacedSession.followLateReport`), since the crew opens a turn for it: the idle answer ends it clean, with no lost end to note, so an interrupt's or the twenty-minute check's question ends it.
-  An interrupt that finds the computer out of reach or updating answers that the turn still shows running and which computer it waits for (`stopWaitsWords`).
   That report-only boundary ends with the prompt's numbered terminal event or a caught-up idle answer, so the supervisor and its session follow the same turn and return unread guidance through the normal inbox path.
+  A report that reaches the home while it follows nothing there, such as one from a command that outlived its turn, is followed the same way (`PlacedSession.followLateReport`), since the crew opens a turn for it: the idle answer ends it clean, with no lost end to note, so an interrupt's or the twenty-minute check's question ends it.
+  A turn ended by the idle answer keeps its reports without their words (`PlacedLedger.spendReports`), so a home restart gives them to no later turn.
+  An interrupt that finds the computer out of reach or updating answers that the turn still shows running and which computer it waits for (`stopWaitsWords`).
   The supervisor ends an `unheard` continuation as interrupted, notes "its turn had already ended where it ran, but that end never arrived; ended here as interrupted" on the timeline (`UNHEARD_END_NOTE`), and the idle ladder takes the task from there (`docs/report-sort.md`).
   A crewmate on this Mac is checked the same way against its own session.
   Nothing that still runs is stopped.

@@ -5,7 +5,8 @@ import { hostPlatform } from "../platform";
  * One git process the host runs (`git.ts`), and its output: the whole of
  * stdout, at most `maxBuffer` bytes a stream. A failure carries `stdout`,
  * `stderr`, `cmd`, the exit `code`, the `signal` that ended it and
- * `killed` once the time limit stopped it, as `execFile`'s did; an abort
+ * `killed` once a time limit stopped it, as `execFile`'s did, whether on
+ * its whole run or (`stallMs`) on how long it may write nothing; an abort
  * rejects with an `AbortError`.
  *
  * A run that can be stopped - a time limit or an abort signal - leads a
@@ -28,15 +29,16 @@ export function runGitProcess(
     env: NodeJS.ProcessEnv;
     maxBuffer: number;
     timeoutMs?: number;
+    stallMs?: number;
     input?: string;
     signal?: AbortSignal;
     ownGroup?: boolean;
   },
 ): Promise<string> {
-  const { maxBuffer, timeoutMs, signal } = options;
+  const { maxBuffer, timeoutMs, stallMs, signal } = options;
   const cmd = [file, ...args].join(" ");
-  const ownGroup =
-    (options.ownGroup || Boolean(timeoutMs) || signal !== undefined) && hostPlatform() !== "win32";
+  const limited = Boolean(timeoutMs) || Boolean(stallMs) || signal !== undefined;
+  const ownGroup = (options.ownGroup || limited) && hostPlatform() !== "win32";
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
@@ -50,6 +52,11 @@ export function runGitProcess(
     }
     const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
     const bytes = { stdout: 0, stderr: 0 };
+    // A run watched for stalling asks git for progress, which redraws one
+    // line with `\r`. A redraw is dropped as it arrives: kept, a long
+    // download's would fill `maxBuffer` and bury git's own error past where
+    // a failure's message is cut.
+    const redraws = stallMs ? redrawDropper(maxBuffer) : undefined;
     let failure: Error | undefined;
     let killed = false;
     let settled = false;
@@ -68,15 +75,17 @@ export function runGitProcess(
       }
     };
     const timer = timeoutMs ? setTimeout(() => stop(), timeoutMs) : undefined;
+    const stallTimer = stallMs ? setTimeout(() => stop(), stallMs) : undefined;
     const onAbort = () => stop(signal ? abortError(signal) : undefined);
     signal?.addEventListener("abort", onAbort, { once: true });
     const settle = (code: number | null, ended: NodeJS.Signals | null): void => {
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
+      if (stallTimer) clearTimeout(stallTimer);
       signal?.removeEventListener("abort", onAbort);
       const stdout = Buffer.concat(output.stdout).toString("utf8");
-      const stderr = Buffer.concat(output.stderr).toString("utf8");
+      const stderr = (redraws?.end() ?? Buffer.concat(output.stderr)).toString("utf8");
       if (!failure && code === 0 && ended === null) {
         resolve(stdout);
         return;
@@ -92,9 +101,13 @@ export function runGitProcess(
     };
     for (const stream of ["stdout", "stderr"] as const) {
       child[stream].on("data", (chunk: Buffer) => {
-        const room = maxBuffer - bytes[stream];
-        bytes[stream] += chunk.length;
-        output[stream].push(chunk.length > room ? chunk.subarray(0, Math.max(room, 0)) : chunk);
+        stallTimer?.refresh();
+        if (stream === "stderr" && redraws) bytes.stderr = redraws.add(chunk);
+        else {
+          const room = maxBuffer - bytes[stream];
+          bytes[stream] += chunk.length;
+          output[stream].push(chunk.length > room ? chunk.subarray(0, Math.max(room, 0)) : chunk);
+        }
         if (bytes[stream] > maxBuffer) {
           const overflow = new RangeError(`${stream} maxBuffer length exceeded`);
           failure ??= Object.assign(overflow, { code: "ERR_CHILD_PROCESS_STDIO_MAXBUFFER" });
@@ -110,6 +123,60 @@ export function runGitProcess(
     });
     child.once("close", settle);
   });
+}
+
+/**
+ * Keeps what a terminal would still show of a stream: a `\r` with no `\n`
+ * after it starts the line over. Each byte is read once, and a `\r\n` split
+ * between two chunks still ends its line. Bytes are copied into one buffer of
+ * at most `max`, since a slice kept from a chunk holds the whole chunk in
+ * memory. `add` answers how long the finished lines and the open one are,
+ * which can pass `max`, and `end` answers what is held.
+ */
+function redrawDropper(max: number) {
+  let store = Buffer.alloc(0);
+  let length = 0;
+  /** Where the open line starts: a redraw cuts back to here. */
+  let lineStart = 0;
+  /** The open line ends in a `\r` whose next byte has not arrived. */
+  let returned = false;
+  const hold = (chunk: Buffer, from: number, to: number) => {
+    const fits = Math.min(to - from, max - length);
+    if (fits > 0) {
+      if (length + fits > store.length) {
+        const grown = Buffer.alloc(Math.min(max, Math.max(store.length * 2, length + fits)));
+        store.copy(grown, 0, 0, length);
+        store = grown;
+      }
+      chunk.copy(store, length, from, from + fits);
+    }
+    length += to - from;
+  };
+  return {
+    add(chunk: Buffer): number {
+      if (returned && chunk[0] !== 0x0a) length = lineStart;
+      returned = false;
+      let start = 0;
+      for (let at = 0; at < chunk.length; at += 1) {
+        if (chunk[at] === 0x0a) {
+          hold(chunk, start, at + 1);
+          lineStart = length;
+          start = at + 1;
+        } else if (chunk[at] === 0x0d) {
+          if (at + 1 === chunk.length) returned = true;
+          else if (chunk[at + 1] !== 0x0a) {
+            length = lineStart;
+            start = at + 1;
+          }
+        }
+      }
+      hold(chunk, start, chunk.length);
+      return length;
+    },
+    end(): Buffer {
+      return store.subarray(0, Math.min(returned ? lineStart : length, max));
+    },
+  };
 }
 
 function abortError(signal: AbortSignal): Error {

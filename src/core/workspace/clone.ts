@@ -1,5 +1,6 @@
 import { rm } from "node:fs/promises";
 import { dirname } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { git } from "./git";
 import { initRepository } from "./objectFormat";
 
@@ -26,6 +27,9 @@ export async function originAnswers(origin: string, cwd: string, timeoutMs: numb
  * (docs/helper.md, "Its working copies"): a repository made at `dir` that
  * knows `origin`, its default branch read as origin declares it and
  * fetched, every remote step bound by `timeoutMs` with no terminal prompt.
+ * With `stallMs`, a bare clone's fetch of the branch is bound by that
+ * instead: it may run as long as git goes on reporting progress. A step a
+ * limit stops fails saying it timed out.
  *
  * `bare` makes a repository with no checkout holding only the default
  * branch, as a computer that runs work keeps one; otherwise every branch
@@ -37,7 +41,7 @@ export async function originAnswers(origin: string, cwd: string, timeoutMs: numb
 export async function cloneProject(
   origin: string,
   dir: string,
-  options: { bare: boolean; timeoutMs: number },
+  options: { bare: boolean; timeoutMs: number; stallMs?: number },
 ): Promise<Cloned> {
   const remote = { timeoutMs: options.timeoutMs, env: NO_PROMPT };
   try {
@@ -62,13 +66,18 @@ export async function cloneProject(
     await git(
       dir,
       [
+        // Under 100 objects git unpacks them one by one and reports nothing
+        // while they arrive; kept as a pack, every download reports progress.
+        ...(options.stallMs ? ["-c", "fetch.unpackLimit=1"] : []),
         "fetch",
-        "--quiet",
+        // Progress is what a stall is read from: a quiet git writes nothing
+        // however fast the download goes.
+        options.stallMs ? "--progress" : "--quiet",
         "--no-tags",
         "origin",
         `+refs/heads/${name}:refs/remotes/origin/${name}`,
       ],
-      remote,
+      options.stallMs ? { stallMs: options.stallMs, env: NO_PROMPT } : remote,
     );
     await git(dir, ["symbolic-ref", "HEAD", `refs/heads/${name}`]);
     await git(dir, ["update-ref", `refs/heads/${name}`, `refs/remotes/origin/${name}`]);
@@ -76,6 +85,10 @@ export async function cloneProject(
     return { empty: false };
   } catch (caught) {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    // A git stopped by a time limit (`killed`) has written no error of its
+    // own, so its failure would read only as a failed command.
+    if ((caught as { killed?: boolean }).killed)
+      throw new Error(m.projectsCopyTimedOut(), { cause: caught });
     throw caught;
   }
 }

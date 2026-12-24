@@ -975,10 +975,18 @@ export class FirstmateContext {
                   ...(repo.rigor ? { rigor: repo.rigor } : {}),
                 }),
           },
-          // Its delivery and autonomy, which no read gives back; project_scopes names every
-          // project but a personal one, whose row goes whole.
+          // What decides how its work merges; project_scopes names every project but a
+          // personal one, whose row goes whole. A rigor the project does not set reads empty,
+          // so every line has the same fields and the encoder writes them as one table.
           ...(lines && repo.kind !== "personal"
-            ? { line: { repo_id: repo.id, delivery: repo.delivery, autonomy: repo.autonomy } }
+            ? {
+                line: {
+                  repo_id: repo.id,
+                  delivery: repo.delivery,
+                  autonomy: repo.autonomy,
+                  rigor: repo.rigor ?? "",
+                },
+              }
             : {}),
         })),
         { lines: "repo_lines" },
@@ -1244,6 +1252,7 @@ export class FirstmateContext {
       ...(running.length > 0 ? { running } : {}),
     });
     let open = 0;
+    let said: ReturnType<typeof askLines> | undefined;
     const rows: { id: string; value: Record<string, unknown> }[] = [];
     try {
       const unended = capture.openThreadAsks();
@@ -1282,12 +1291,12 @@ export class FirstmateContext {
           value: thread ? row(ask, ...this.threadWords(thread)) : row(ask, state ?? IN_TURN),
         });
       }
+      if (lines) said = askLines(this.openWork());
     } catch (caught) {
       console.warn("[firstmate] the open messages could not be read:", caught);
       return { rows: [] };
     }
     if (rows.length === 0) return { rows: [] };
-    const said = lines ? askLines(this.openWork()) : undefined;
     const more = open - rows.length;
     return {
       // i18n-exempt: the first mate's context note, served only to its model
@@ -1464,15 +1473,20 @@ export class FirstmateContext {
     answered: boolean,
   ): Record<string, unknown> {
     const holding = this.options.tasks.graph.waitsHolding(record.id);
+    const backlog = entry.status === "backlog";
     // i18n-exempt: served to the first mate model, not shown to a person
     const waitsOn = asking
-      ? "the captain, on its card"
+      ? // The card's own line or row says it is open: no card change moves the task's row, so
+        // `DELIVERY_COMPACT` ends this wait with the card.
+        "its open card"
       : answered
         ? "the captain's Done"
         : holding.length > 0
           ? holding.map((blocker) => blocker.key || blocker.id).join(" ")
           : (entry.hold ??
-            entry.gate ??
+            // A backlog gate's words lead with how long it stood, which a kept line outdates;
+            // the wait in them is what its crew's stop named.
+            (backlog ? this.options.tasks.starts.crewStopOf(record)?.until : entry.gate) ??
             (entry.times?.checkBackUntil !== undefined
               ? (entry.times.checkBackFor ?? "")
               : (entry.review ?? "")));
@@ -1483,7 +1497,10 @@ export class FirstmateContext {
         title: lineText(record.shortTitle || record.title, LINE_TITLE),
       }),
       // i18n-exempt: served to the first mate model, not shown to a person
-      waits_on: lineText(entry.status === "backlog" ? `backlog: ${waitsOn}` : waitsOn, LINE_WAIT),
+      waits_on: lineText(
+        backlog ? ["backlog", waitsOn].filter(Boolean).join(": ") : waitsOn,
+        LINE_WAIT,
+      ),
     };
   }
 

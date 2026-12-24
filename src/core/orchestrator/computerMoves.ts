@@ -973,7 +973,7 @@ export class ComputerMoves {
     const record = this.options.tasks.get(taskId);
     const ending = this.options.tasks.placement.moveEnding(taskId);
     if (!record || ending?.outcome !== expected) return;
-    if (ending.outcome === "stayed" && ending.reason !== undefined)
+    if (ending.outcome === "stayed" && ending.reason !== undefined && ending.by !== undefined)
       this.host.tellFirstmate(taskId, {
         facts: {
           kind: "computer-move-unfinished",

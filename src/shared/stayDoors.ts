@@ -116,6 +116,7 @@ export type StayDoorAnswer =
       words: string;
     };
 
+// i18n-exempt: words of the door answers below, read by a crewmate's or the first mate's command in English
 const TAKER_WORDS: Record<StayTaker, string> = {
   move: "move to another computer",
   close: "close",

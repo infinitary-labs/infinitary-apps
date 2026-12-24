@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { writePrivate } from "../devices/identity";
 import { windowsRunHolds } from "../placed/windowsProcesses";
@@ -142,7 +143,11 @@ function plistText(text: string): string {
  */
 function macAgentKept(file: string): { settings?: string; log?: string } {
   if (!existsSync(file)) return {};
-  const text = readFileSync(file, "utf8");
+  return macAgentText(readFileSync(file, "utf8"));
+}
+
+/** What an agent's plist text keeps, as `macAgentKept` reads it. */
+function macAgentText(text: string): { settings?: string; log?: string } {
   const settings = /<string>--settings<\/string>\s*<string>([^<]*)<\/string>/.exec(text)?.[1];
   const log = /<key>StandardOutPath<\/key>\s*<string>([^<]*)<\/string>/.exec(text)?.[1];
   return {
@@ -200,14 +205,20 @@ function registerWindowsTask(
  * `readRunTask`), if any: a window that runs its first mate itself reads the
  * same file's port as the run would (docs/run.md, "A settings file").
  */
-export function runAgentSettings(context: RunAgentContext): string | undefined {
+export async function runAgentSettings(context: RunAgentContext): Promise<string | undefined> {
   if ("schtasks" in context) return readRunTask(runTaskFile(context.dataDir))?.settings;
   if ("launchctl" in context) {
-    const login = loginAgentFile(context);
-    return macAgentKept(existsSync(login) ? login : sessionAgentFile(context)).settings;
+    const text =
+      (await textOf(loginAgentFile(context))) ?? (await textOf(sessionAgentFile(context)));
+    return text === undefined ? undefined : macAgentText(text).settings;
   }
-  const file = unitFile(context);
-  return existsSync(file) ? unitSettings(readFileSync(file, "utf8")) : undefined;
+  const text = await textOf(unitFile(context));
+  return text === undefined ? undefined : unitSettings(text);
+}
+
+/** A file's text, or undefined where there is none to read. */
+async function textOf(file: string): Promise<string | undefined> {
+  return readFile(file, "utf8").catch(() => undefined);
 }
 
 /** The `--settings` file a unit's command names, as `bootUnit` quotes it, if any. */

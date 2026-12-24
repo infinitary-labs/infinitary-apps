@@ -1233,7 +1233,7 @@ export async function startApp(
           // The port devices reach this computer at: a run's from its settings file, and a window
           // that runs its first mate itself from the file its run's agent names (docs/run.md,
           // "A settings file"), so the first mate listens where the home's devices dial either way.
-          const port = windowless ? life.port : windowSettingsPort(starterOptions);
+          const port = windowless ? life.port : await windowSettingsPort(starterOptions);
           const core = await coreCode.startCore(coreHost, {
             policy,
             startedByCommand: windowless,

@@ -187,22 +187,24 @@ describe("the port a window that runs its first mate itself listens at", () => {
     return file;
   }
 
-  it("is the port the settings file its run's agent names holds", () => {
+  it("is the port the settings file its run's agent names holds", async () => {
     vi.stubEnv("INFINITARY_WINDOW_STARTS_RUN", "1");
-    expect(windowSettingsPort(agentNaming(settingsFile('{ "port": 47633 }')))).toBe(47633);
+    expect(await windowSettingsPort(agentNaming(settingsFile('{ "port": 47633 }')))).toBe(47633);
   });
 
-  it("is none for a file the run would refuse, which the window's log says", () => {
+  it("is none for a file the run would refuse, which the window's log says", async () => {
     vi.stubEnv("INFINITARY_WINDOW_STARTS_RUN", "1");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const file = settingsFile('{ "port": 80 }');
-    expect(windowSettingsPort(agentNaming(file))).toBeUndefined();
+    expect(await windowSettingsPort(agentNaming(file))).toBeUndefined();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(file));
     warn.mockRestore();
   });
 
-  it("is none for a window with no starter", () => {
+  it("is none for a window with no starter", async () => {
     vi.stubEnv("INFINITARY_WINDOW_STARTS_RUN", "");
-    expect(windowSettingsPort(agentNaming(settingsFile('{ "port": 47633 }')))).toBeUndefined();
+    expect(
+      await windowSettingsPort(agentNaming(settingsFile('{ "port": 47633 }'))),
+    ).toBeUndefined();
   });
 });

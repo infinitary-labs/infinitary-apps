@@ -62,7 +62,7 @@ export type CommandStarter = {
   /** Whether its agent is in place, as a start entry that starts the run again. */
   inPlace: () => boolean;
   /** The settings file its agent names, if any (`runAgentSettings`). */
-  settings: () => string | undefined;
+  settings: () => Promise<string | undefined>;
   /**
    * Lets the agent go, which stops its run; with `forget` no login starts it
    * again, with `force` the run named, by its process and start, that does
@@ -224,10 +224,10 @@ export function commandStarter(options: {
  * Undefined, for `CONNECTION_PORT`, with no starter, no file or no port; a
  * file the run could not use is said in the window's log and read as none.
  */
-export function windowSettingsPort(
+export async function windowSettingsPort(
   options: Parameters<typeof commandStarter>[0],
-): number | undefined {
-  const file = commandStarter(options)?.settings();
+): Promise<number | undefined> {
+  const file = await commandStarter(options)?.settings();
   if (file === undefined) return undefined;
   const reading = readRunSettings(file);
   if (reading.ok) return reading.settings.port;

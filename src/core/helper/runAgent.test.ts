@@ -1183,9 +1183,9 @@ function forceStopsLeft(dataDir: string): string[] {
  * run's agent (docs/run.md, "A settings file").
  */
 describe("the settings file a run's agent names (issue #853)", () => {
-  it("is the one start-at-boot gave a Mac's agent, at login or moved into the data folder", () => {
+  it("is the one start-at-boot gave a Mac's agent, at login or moved into the data folder", async () => {
     const { context } = mac();
-    expect(runAgentSettings(context)).toBeUndefined();
+    expect(await runAgentSettings(context)).toBeUndefined();
     const settings = "/Users/Shared/Infinitary Dev/settings & port.json";
     const file = loginAgentFile(context);
     mkdirSync(dirname(file), { recursive: true });
@@ -1199,24 +1199,24 @@ describe("the settings file a run's agent names (issue #853)", () => {
         env: {},
       }),
     );
-    expect(runAgentSettings(context)).toBe(settings);
+    expect(await runAgentSettings(context)).toBe(settings);
     setRunAgentAtLogin(context, false);
     expect(existsSync(file)).toBe(false);
-    expect(runAgentSettings(context)).toBe(settings);
+    expect(await runAgentSettings(context)).toBe(settings);
   });
 
-  it("is the one a Linux unit names", () => {
+  it("is the one a Linux unit names", async () => {
     const { context, unit } = linux();
-    expect(runAgentSettings(context)).toBeUndefined();
+    expect(await runAgentSettings(context)).toBeUndefined();
     const settings = "/home/kai/second copy.json";
     mkdirSync(dirname(unit), { recursive: true });
     writeFileSync(unit, bootUnit({ launcher: context.launcher, settings, env: {} }));
-    expect(runAgentSettings(context)).toBe(settings);
+    expect(await runAgentSettings(context)).toBe(settings);
   });
 
   it("is the one a Windows task names", async () => {
     const { context } = windows();
-    expect(runAgentSettings(context)).toBeUndefined();
+    expect(await runAgentSettings(context)).toBeUndefined();
     const settings = "C:\\Users\\Ada Lovelace\\second copy.json";
     const xml = runTaskXml({
       launcher: context.launcher,
@@ -1229,6 +1229,6 @@ describe("the settings file a run's agent names (issue #853)", () => {
       file: runTaskFile(context.dataDir),
       xml,
     });
-    expect(runAgentSettings(context)).toBe(settings);
+    expect(await runAgentSettings(context)).toBe(settings);
   });
 });

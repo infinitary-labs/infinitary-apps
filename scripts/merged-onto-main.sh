@@ -39,7 +39,10 @@ merged_onto_main() {
     return 0
   fi
   merged=$(merge_commit "$tree" "$MERGED_BASE" HEAD)
-  MERGED=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/merged-onto-main.XXXXXX")
+  # The real path: a script that runs only when it is the program started, as
+  # release-notes.ts does, compares its own path with the one named, and under
+  # a linked temp folder, as macOS's is, it would run nothing and pass.
+  MERGED=$(cd "$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/merged-onto-main.XXXXXX")" && pwd -P)
   trap 'git worktree remove --force "$MERGED" >/dev/null 2>&1 || rm -rf "$MERGED"' EXIT
   git worktree add --quiet --detach "$MERGED" "$merged"
 }

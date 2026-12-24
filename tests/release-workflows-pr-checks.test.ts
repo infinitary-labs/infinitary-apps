@@ -5,6 +5,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -1078,11 +1079,15 @@ if (refused.length > 0) {
 `;
   const OLD_RULES = standIn("old rules", "() => false");
   const MAIN_RULES = standIn("main's rules", '(text) => !text.includes("pages")');
-  /** This repository's own scripts/release-notes.ts, reading the checkout it is run from. */
+  /**
+   * This repository's own scripts/release-notes.ts, reading the checkout it is
+   * run from, and like it running nothing unless it is the program started.
+   */
   const REAL_RULES = `
 import { spawnSync } from "node:child_process";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+if (resolve(process.argv[1]) !== fileURLToPath(import.meta.url)) process.exit(0);
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = [${JSON.stringify(join(root, "scripts/release-notes.ts"))}, ...process.argv.slice(2), "--repo", root];
 process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1);
@@ -1090,10 +1095,13 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
   function scratch(rules = OLD_RULES, firstNote = "pages\n") {
     const dir = scratchDir("infinitary-release-notes-step-");
+    // A linked temp folder, as macOS's own is.
+    const linked = join(dir, "linked-temp");
+    symlinkSync(dir, linked);
     const env = {
       PATH: process.env.PATH,
       HOME: dir,
-      TMPDIR: dir,
+      TMPDIR: linked,
       GIT_CONFIG_GLOBAL: "/dev/null",
       GIT_CONFIG_NOSYSTEM: "1",
       GIT_AUTHOR_NAME: "t",

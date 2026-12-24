@@ -1601,6 +1601,7 @@ export async function createServices(
     forgeProjects: forges.projects,
     forgeProjectsListed: forges.projectsListed,
     forgeAccountToAdd: forges.accountToAdd,
+    readStar: forges.readStar,
     broadcastEvent,
     activityRun: eventSeam.activityRun,
     quota,

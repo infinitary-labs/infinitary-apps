@@ -21,6 +21,7 @@ import {
   handoffFiles,
   isSourceRun,
   readDigests,
+  pullsNaming,
   readLabeled,
   replyTimes,
 } from "../scripts/intake/shadow/handoff.mjs";
@@ -853,7 +854,7 @@ describe("the hand-off", () => {
           { actAt: iso(FILED), digest: { number, problem: `Problem ${number}` } },
         ]),
     );
-    const files = handoffFiles(labeled, digests, new Map());
+    const files = handoffFiles(labeled, digests, new Map(), new Map());
     expect(Object.keys(files)).toEqual(["index.json", "digests-1.json", "digests-2.json"]);
     expect(files["index.json"].items[0]).toEqual({
       number: 500,
@@ -881,6 +882,7 @@ describe("the hand-off", () => {
       ],
     };
     const asked = new Set<number>();
+    const timelines: number[] = [];
     const numberIn = (path: string) => Number(path.match(/issues\/(\d+)/)![1]);
     const gh = {
       read: async (path: string) => {
@@ -889,7 +891,15 @@ describe("the hand-off", () => {
         if (numberIn(path) === 3) throw new Error("GitHub answered 502");
         return { state: "open", user: reporter, created_at: "2026-12-20T08:00:00Z", labels: [] };
       },
-      readAll: async (path: string) => comments[numberIn(path)]!,
+      readAll: async (path: string) => {
+        if (!path.includes("/timeline")) return comments[numberIn(path)]!;
+        timelines.push(numberIn(path));
+        if (numberIn(path) === 3) throw new Error("GitHub answered 502");
+        // Pull request 420 names issue 5; 421, now closed, named issue 2.
+        const pull =
+          numberIn(path) === 5 ? { number: 420, state: "open" } : { number: 421, state: "closed" };
+        return [{ event: "cross-referenced", source: { issue: { ...pull, pull_request: {} } } }];
+      },
     };
     const actAt = "2026-12-20T10:00:00Z";
     const since = "The crew has not replied yet.";
@@ -912,17 +922,19 @@ describe("the hand-off", () => {
             number,
             labels: ["needs triage"],
             sinceCrewReply: since,
+            ...(number === 2 ? { openPulls: [421] } : {}),
             ...(number === 6 ? { crewRepliedAt: known } : {}),
           },
         },
       ]),
     );
-    const files = handoffFiles(issues, digests, await replyTimes(gh, issues, digests));
+    const times = await replyTimes(gh, issues, digests);
+    const files = handoffFiles(issues, digests, times, await pullsNaming(gh, issues, times));
     const labels = allLabels;
     expect(files["digests-1.json"]!.items).toEqual([
       { actAt, number: 1, labels, crewRepliedAt: "2026-12-20T11:00:00.000Z" },
       { actAt, number: 2, labels, crewRepliedAt: null, sinceCrewReply: since },
-      { actAt, number: 3, labels, crewRepliedAt: "unknown" },
+      { actAt, number: 3, labels, crewRepliedAt: "unknown", openPulls: "unknown" },
       {
         actAt,
         number: 4,
@@ -930,11 +942,13 @@ describe("the hand-off", () => {
         crewRepliedAt: "2026-12-20T09:00:00.000Z",
         sinceCrewReply: since,
       },
-      { actAt, number: 5, labels, crewRepliedAt: null, sinceCrewReply: since },
+      { actAt, number: 5, labels, crewRepliedAt: null, sinceCrewReply: since, openPulls: [420] },
       { actAt, number: 6, labels, crewRepliedAt: known },
     ]);
     // Every workflow of the repository shares GitHub's hourly limit, so a fact already held is not asked again.
     expect([...asked]).toEqual([1, 2, 3, 4]);
+    // A round is owed the reason for a missing first reply alone.
+    expect(timelines).toEqual([2, 3, 5]);
   });
 
   it("reads the open issues of both labels once each, oldest first, and no pull request", async () => {

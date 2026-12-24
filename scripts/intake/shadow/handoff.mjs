@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { HANDOFF_LABELS } from "../../intake-labels.mjs";
-import { hasCrewReply, newestCrewReply, readMetas } from "./gate.mjs";
+import { hasCrewReply, newestCrewReply, openPullsNaming, readMetas } from "./gate.mjs";
 import { gitHubReader } from "./github.mjs";
 
 /** One proposer's batch, as a read's ("The list"). */
@@ -28,14 +28,14 @@ export function isSourceRun(run, repository) {
   );
 }
 
-/** The open issues that carry a hand-off label, oldest filed first: its hand-off labels, all its labels and its comment count. */
+/** The open issues that carry a hand-off label, oldest filed first: its hand-off labels, all its labels, its comment count and its repository. */
 export async function readLabeled(gh) {
   const found = new Map();
   for (const label of HANDOFF_LABELS) {
     const issues = await gh.readAll(`/{repo}/issues?state=open&labels=${encodeURIComponent(label)}&sort=created&direction=asc&per_page=100`);
     for (const issue of issues) {
       if (issue.pull_request) continue;
-      const entry = found.get(issue.number) ?? { number: issue.number, createdAt: issue.created_at, labels: [], allLabels: issue.labels.map((entry) => entry.name), comments: issue.comments };
+      const entry = found.get(issue.number) ?? { number: issue.number, createdAt: issue.created_at, labels: [], allLabels: issue.labels.map((entry) => entry.name), comments: issue.comments, repositoryUrl: issue.repository_url };
       entry.labels.push(label);
       found.set(issue.number, entry);
     }
@@ -70,22 +70,36 @@ export async function replyTimes(gh, labeled, digests) {
 }
 
 /**
- * A digest with the issue's current labels and reply time. It predates GitHub's own reply, so a
- * round going by its words would thank the reporter a second time: `sinceCrewReply` stays only
- * while no reply is newer than the act the reader saw.
+ * The open pull requests that name each issue `times` shows no reply on, or "unknown" when GitHub
+ * would not say. They are why GitHub's side may have held its reply, and a round that does not know
+ * it would send that reply. Read again each time, since a pull request closes or merges.
  */
-function factsNow({ actAt, digest }, labels, crewRepliedAt) {
-  const { sinceCrewReply, ...rest } = digest;
-  const still = crewRepliedAt === null || (isTime(crewRepliedAt) && Date.parse(crewRepliedAt) < Date.parse(actAt));
-  return { ...rest, ...(still && sinceCrewReply !== undefined ? { sinceCrewReply } : {}), labels, crewRepliedAt };
+export async function pullsNaming(gh, labeled, times) {
+  const pulls = new Map();
+  for (const issue of labeled) {
+    if (!times.has(issue.number) || isTime(times.get(issue.number))) continue;
+    pulls.set(issue.number, await openPullsNaming(gh, issue).catch(() => "unknown"));
+  }
+  return pulls;
 }
 
 /**
- * The artifact's files. `times` is what `replyTimes` found. `digests` maps a number to
+ * A digest with the issue's current labels, reply time and open pull requests naming it. It
+ * predates GitHub's own reply, so a round going by its words would thank the reporter a second
+ * time: `sinceCrewReply` stays only while no reply is newer than the act the reader saw.
+ */
+function factsNow({ actAt, digest }, labels, crewRepliedAt, openPulls = []) {
+  const { sinceCrewReply, openPulls: _before, ...rest } = digest;
+  const still = crewRepliedAt === null || (isTime(crewRepliedAt) && Date.parse(crewRepliedAt) < Date.parse(actAt));
+  return { ...rest, ...(still && sinceCrewReply !== undefined ? { sinceCrewReply } : {}), labels, crewRepliedAt, ...(openPulls.length ? { openPulls } : {}) };
+}
+
+/**
+ * The artifact's files. `times` is what `replyTimes` found and `pulls` what `pullsNaming` did. `digests` maps a number to
  * `{actAt, digest}`, the newest one known; an issue with none is listed with no file, so the local
  * round reads it itself.
  */
-export function handoffFiles(labeled, digests, times) {
+export function handoffFiles(labeled, digests, times, pulls) {
   const items = [];
   const chunks = [];
   for (const { number, labels, allLabels } of labeled) {
@@ -95,7 +109,7 @@ export function handoffFiles(labeled, digests, times) {
       continue;
     }
     if (!chunks.length || chunks.at(-1).items.length === DIGESTS_PER_FILE) chunks.push({ items: [] });
-    chunks.at(-1).items.push({ actAt: known.actAt, ...factsNow(known, allLabels, times.get(number)) });
+    chunks.at(-1).items.push({ actAt: known.actAt, ...factsNow(known, allLabels, times.get(number), pulls.get(number)) });
     items.push({ number, labels, actAt: known.actAt, file: `digests-${chunks.length}.json` });
   }
   return {
@@ -144,7 +158,8 @@ async function main() {
   }
   const labeled = await readLabeled(gh);
   const digests = readDigests(values);
-  const files = handoffFiles(labeled, digests, await replyTimes(gh, labeled, digests));
+  const times = await replyTimes(gh, labeled, digests);
+  const files = handoffFiles(labeled, digests, times, await pullsNaming(gh, labeled, times));
   mkdirSync(values.out, { recursive: true });
   for (const [name, content] of Object.entries(files)) writeFileSync(join(values.out, name), `${JSON.stringify(content, null, 2)}\n`);
   const { items } = files["index.json"];

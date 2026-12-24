@@ -176,10 +176,10 @@ export function gateBatch({ batch, digest, drafts, verdicts, metas, releases, st
  * The repository's open pull requests that name an issue. GitHub's own closing links are narrower:
  * "Closes #1, #2" links only #1. So any mention counts, and a round judges what the author meant.
  */
-async function openPullsNaming(gh, issue) {
-  const events = await gh.readAll(`/{repo}/issues/${issue.number}/timeline?per_page=100`, { maxPages: 10 });
+export async function openPullsNaming(gh, { number, repositoryUrl }) {
+  const events = await gh.readAll(`/{repo}/issues/${number}/timeline?per_page=100`, { maxPages: 10 });
   const sources = events.filter((event) => event.event === "cross-referenced").map((event) => event.source?.issue);
-  const open = sources.filter((source) => source?.pull_request && source.state === "open" && source.repository_url === issue.repository_url);
+  const open = sources.filter((source) => source?.pull_request && source.state === "open" && source.repository_url === repositoryUrl);
   return [...new Set(open.map((source) => source.number))];
 }
 
@@ -209,7 +209,7 @@ export async function readMetas(gh, numbers, { pulls = false } = {}) {
         facts.push({ bot, canWrite: bot ? false : await canWrite(comment.user?.login ?? ""), createdAt: comment.created_at, ...crewReply });
       }
       metas[number] = { kind: issue.pull_request ? "pull" : "issue", state: issue.state, author: issue.user?.login ?? "", labels: (issue.labels ?? []).map((label) => (typeof label === "string" ? label : label.name)), createdAt: issue.created_at, comments: facts };
-      if (pulls && !issue.pull_request) metas[number].openPulls = await openPullsNaming(gh, issue);
+      if (pulls && !issue.pull_request) metas[number].openPulls = await openPullsNaming(gh, { number, repositoryUrl: issue.repository_url });
     } catch {
       metas[number] = null;
     }

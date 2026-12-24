@@ -30,7 +30,8 @@
  * and the same fixture (docs/android-build.md, "Words").
  *
  *   node scripts/generate-messages.ts             lays out the catalogs and glossaries, writes the compiled files
- *   node scripts/generate-messages.ts --check     exits 1 naming each catalog problem, or a phone file out of step
+ *   node scripts/generate-messages.ts --check     exits 1 naming each catalog problem, or a phone file git holds
+ *                                                 out of step
  *   node scripts/generate-messages.ts --compiled  writes only the desktop's compiled modules
  *   node scripts/generate-messages.ts --phone     writes the compiled files as the bare run does, laying out no catalog or glossary
  *
@@ -38,7 +39,8 @@
  * its own commit may hold only files the project marks generated, and the
  * catalogs and glossaries are each change's own. It writes the phone's files
  * the bare run would write, and leaves them as they are when a catalog has a
- * problem, which `--check` names next.
+ * problem, which `--check` names next. A phone build adds `--build`
+ * (scripts/phone-files.ts) to write them anyway, having no earlier files.
  */
 import {
   existsSync,
@@ -60,7 +62,7 @@ import {
 } from "../src/shared/i18n/languages.ts";
 import { opensRightToLeft } from "../src/shared/i18n/direction.ts";
 import { printErrors } from "./github-errors.ts";
-import { ANDROID_APP_FIXTURES, ANDROID_KIT, ANDROID_KIT_RESOURCES, ANDROID_RES, ktName } from "./phone-android.ts";
+import { ANDROID_APP_FIXTURES, ANDROID_KIT, ANDROID_KIT_RESOURCES, ANDROID_RES, gitHeld, ktName } from "./phone-android.ts";
 
 export const CATALOG_DIR = "src/shared/i18n/messages";
 export const COMPILED_PATH = "src/shared/i18n/messages.generated.ts";
@@ -1340,6 +1342,8 @@ async function main(): Promise<void> {
   } else {
     const checking = process.argv.includes("--check");
     const phoneOnly = process.argv.includes("--phone");
+    // A phone build has no earlier files to keep, and must not fail an install that a catalog problem never failed.
+    const building = phoneOnly && process.argv.includes("--build");
     let { files, strays } = readCatalogFiles();
     let glossaries = readGlossaries();
     if (!checking) {
@@ -1365,18 +1369,22 @@ async function main(): Promise<void> {
     // The desktop's modules are built, never committed: written in every mode, before the fixture words facts with them.
     writeCompiled(".", compiled);
     const phone = await phoneFiles(compiled);
+    const held = checking ? gitHeld(".", Object.keys(phone)) : undefined;
     for (const [path, text] of Object.entries(phone)) {
-      if (checking) {
+      if (held) {
+        if (!held.has(path)) continue;
         let current = "";
         try {
           current = readFileSync(path, "utf8");
         } catch {}
         if (current !== text) problems.push(`${path} is out of step; run node scripts/generate-messages.ts`);
-      } else if (!problems.length) {
+      } else if (!problems.length || building) {
         writeIfChanged(path, text);
       }
     }
-    if (problems.length && phoneOnly) {
+    if (problems.length && building) {
+      console.log("The catalogs have a problem, which --check names; the phone's files were written from them as they are.");
+    } else if (problems.length && phoneOnly) {
       // A batch's next step, scripts/languages-check.sh, names them beside every other language check's.
       console.log("The catalogs have a problem, so the phone's files stay as they are; --check names it.");
     } else if (problems.length) {

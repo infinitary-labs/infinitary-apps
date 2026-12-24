@@ -1189,6 +1189,19 @@ The confirm covers the Linux test groups only: a failed code check, Mac lane or 
 `tests/release-workflows-main-check.test.ts` holds the trigger, the skipped paths against real merges, the queue, the calls, the outside merge's stop and the phone release's call of every part.
 Beside the wait, its `sort` job reads each push against the swept batch ("The swept batch"): a push whose files are exactly a passed batch's skips the full check once the wait ends, or reruns only the lanes that batch did not pass on its first try when it changed its own check, and only files no batch built get the full check (the captain's pick on INF-3052, "A: keep a fallback full check on main for versions no batch built").
 
+## The phone's generated files
+
+Git holds none of the files the phone generators write under `ios/` and `android/`: the string files and typed messages, the contract, theme and scene files, the card and panel hosts with their fonts, the Settings bundles and the package tests' fixtures (`PHONE_FILES` in `scripts/phone-files.ts`, which `.gitignore` lists).
+The Tailscale notice stays committed, since writing it needs Go and the helper's modules, and so does `scripts/phone-card-modules.generated.json`, the record of the hosts' modules the phone chooser reads.
+
+`node scripts/phone-files.ts` writes them all, first removing the ones already there, and `pnpm install` runs it after it compiles the desktop's messages; `INFINITARY_PHONE_FILES=skip` leaves them alone in an install whose files arrive another way.
+After changing a source they are written from, run it again before building a phone app.
+A catalog problem does not stop the write: `node scripts/generate-messages.ts --check` names it.
+
+Every phone build writes them before it builds: `phone.yml`'s `request` job on Linux, which hands them to the phone Macs as the `phone-files` artifact, and the jobs that run Gradle through `.github/actions/phone-files`, which installs without package install scripts and writes them.
+The phone and Android choosers compare two versions by what each version's own generators write (`phoneChange` and `phoneTree`): the checked-out version's in place, an earlier one's in a scratch checkout of it, and a version from before the files left git by the copies it holds.
+`node scripts/generate-messages.ts --check` and `node scripts/generate-phone-cards.ts --check` compare only the files git holds.
+
 ## The swept batch
 
 This project merges in batches of the person's own (`docs/forge.md`, "Batches of your own"), so each change passes its batch's checks together with every change approved beside it, and an alpha can reuse a desktop sweep that ran (INF-2430's plan, piece 3; INF-2952's plan, piece 3; INF-3759's plan, piece 3).
@@ -1202,9 +1215,10 @@ The line and its batch are the home's own record, so a batch waits while the app
 How the app forms, combines, holds and merges a batch is `docs/forge.md`'s.
 
 What this project adds is the batch's checks, `.github/workflows/batch-checks.yml`, which `batch-pull-request.yml` calls on the batch pull request's version.
-Its first job, `Merge batch · Regenerate the phone files`, runs the phone's generators on the batch's version (`scripts/batch-regenerate.ts`, the captain's pick in a daily velocity review: "Have each batch regenerate the phone's generated files itself, as its own commit, before its checks run"), since each change regenerated them from its own base and two changes together can leave one out of step.
-It runs the message compiler first, `node scripts/generate-messages.ts --phone`, which writes both phones' message files from the combined catalog and the desktop's compiled messages the other generators read, and lays out no catalog or glossary, since those are each change's own and not marked generated: a change built on an older compiler carries only the message files that compiler wrote, such as the iPhone's without the Android app's.
+Its first job, `Merge batch · Regenerate the phone files`, writes the committed generated files again on the batch's version (`scripts/batch-regenerate.ts`, the captain's pick in a daily velocity review, which also covered the phone's files while git held them), since each change regenerated them from its own base and two changes together can leave one out of step.
+It runs the message compiler first, `node scripts/generate-messages.ts --phone`, which writes the desktop's compiled messages the other generators read and lays out no catalog or glossary, since those are each change's own and not marked generated.
 It runs the app parts list's generator next, `scripts/generate-runbook-parts.ts`, since the phone's card bundle carries the app's parts (INF-6259's weekly audit, the captain's pick: "it would also rebuild the app parts list").
+After the contract's it runs the phone card generator, `scripts/generate-phone-cards.ts`, for its committed record of the hosts' modules.
 It then runs the published contract's generator, `scripts/generate-contract.ts`, so a batch no longer waits for a repair crewmate to regenerate `docs/contract.json` when two changes together left it stale (the captain's pick in the daily velocity review: "Have the batch's first job regenerate the published contract file too"); `pnpm check` and `src/shared/publishedContract.test.ts` still read the committed file against its source on the regenerated version.
 It runs the seats' call templates generator,
 `scripts/generate-seat-templates.ts`,
@@ -1222,8 +1236,7 @@ the Keyboard page check,
 the docs site's languages check and the review records check on the regenerated files (`scripts/languages-check.sh`,
 the captain's pick in the daily velocity review of 2026-12-08:
 "check languages and messages in the batch's first job"),
-so a batch whose changes together leave a word,
-a page or a phone message file out of step in some language fails a few minutes in and every other job skips,
+so a batch whose changes together leave a word or a page out of step in some language fails a few minutes in and every other job skips,
 rather than failing in the code checks while every lane runs on until the stop;
 `pnpm check` runs them again in the code checks.
 The release notes check counts that commit as no change of its own (`docs/release-notes.md`).
@@ -1249,7 +1262,7 @@ and the flag,
 which that check skips.
 The `windows` job builds the Windows installer and checks it on a fresh Windows 11 virtual machine, `windows.yml`, when `scripts/windows-paths.ts` finds the batch touches Windows-relevant files (the captain's pick on the Windows plan; `docs/windows.md`, "The checks").
 The `android-paths` job reads whether the batch changes `android/`, a phone generator or the Android check's own files (`node scripts/affected-android.ts --batch`), and when it does the `android` job runs `android.yml`'s build, JVM tests and pictures on the batch's version on hosted Ubuntu, with no emulator journey ("The Android check on request").
-For a change that edits only `android/`, the batch runs that Android job; for one that edits only `ios/`, it skips it unless regeneration or another change in the batch selects it.
+For a change that edits only `android/`, the batch runs that Android job; for one that edits only `ios/`, it skips it unless another change in the batch selects it.
 Neither starts simulator or emulator journeys in the batch.
 The branch requests the affected checks.
 When the batch runs the desktop sweep, it includes both native parity tests.
@@ -1499,7 +1512,7 @@ An outside contributor's pull request runs on GitHub's machines whatever the var
 A pull request no longer starts `phone.yml` (INF-2139, captain: "let's pull journeys and phone checks off PRs now"): a crewmate whose change selects the gate requests it on its branch ("The phone check on request").
 INF-2539 removed its pull request selection; an affected request chooses parts, and the phone release runs every part ("Main's desktop release check").
 An affected request selects the device gates for `ios/`, the phone-card generator, the phone-contract generator with its shape guard, and the gate's own setup (`scripts/affected-phone.ts`).
-A change to the generated phone contract that touches only its `public static let version` line, a first-number change included, does not select it; `pnpm check` still verifies the file is current on every pull request.
+A change to the generated phone contract that touches only its `public static let version` line, a first-number change included, does not select it.
 The setup inputs are `phone.yml`, the launcher `scripts/test-phone.ts` and every module it loads short of the app's own code and the test home `tests/helpers/phoneHome.ts`: among them `tests/helpers/phoneKeyboard.ts`, the Photos wait `tests/helpers/phonePhotos.ts`, the failure timers and load clock `tests/helpers/budgets.ts`, the scratch folders `tests/helpers/scratchDirs.ts`, the activity writer `scripts/phone-activity.ts`, the leftover sweep `scripts/phone-leftovers.ts`, the check runner `scripts/phone-checks.ts`, the command deadlines `scripts/phone-deadlines.ts`, the shared build `scripts/phone-build.ts`, the simulator selector `scripts/phone-simulator.ts`, the Duo's hinge helper `scripts/phone-hinge.ts` and the test plan helper `scripts/phone-test-plan.ts`.
 The test home is an input itself, and so are the helpers chosen for it one by one, such as the Google stand-in `tests/helpers/phoneGoogle.ts` and the journey stand-in `tests/e2e/mockProvider.ts`.
 `tests/phone-ci.test.ts` walks the launcher's imports, stopping at the app's code under `src/` and at the test home, and fails when a module it reaches is not an input (INF-1242).
@@ -1507,9 +1520,9 @@ What the launcher reads is an input too: the simulator pin `scripts/phone-pin.js
 The runner's diagnostic inputs also select it: `scripts/phone-guest-observer.ts` and `tests/helpers/phoneWebStacks.ts`, `phoneGuestLaunches.ts`, `phoneLauncherLog.ts`, `phoneLookupWait.ts` and `phoneProxyLaunches.ts`.
 Setup the device gates never run does not select it: the chooser itself, the local test home `scripts/phone-test-home.ts`, and the virtual Mac scripts `scripts/virtual-mac/phone.sh`, `phone-job.sh` and `vm.sh`.
 Changes to general shared modules, connection/device code, packages or the lockfile alone do not select the native gate.
-The chooser runs in the Linux `request` job before a phone Mac is reserved; it reads the comparison of the request's branch with its base, and an unreadable comparison selects the gate rather than silently skipping it.
+The chooser runs in the Linux `request` job before a phone Mac is reserved, after that job's install has written the version's phone files; it reads the comparison of the request's branch with its base, and an unreadable comparison selects the gate rather than silently skipping it.
 That job publishes the selection, keeps `phone-placement` and deals the selection's passes into jobs, creating only jobs with passes to run.
-When the chooser selects no gate, as for a change only to the generated contract's version line, the job ends before it installs anything.
+When the chooser selects no gate, as for a change only to the generated contract's version line, no phone Mac is taken.
 A manual request that chooses its parts runs one `native-phone` job for each job the chooser dealt, each on its own phone Mac at once (INF-5387's plan, piece 2, after the captain's "how can we make them last <30m at max").
 The chooser builds the passes the request's devices run (`requestPasses` in `scripts/affected-phone.ts`), each a device, a part, a round and any named tests, and deals them into jobs of at most 20 recorded minutes (`dealPhonePasses` in `scripts/phone-test-plan.ts`, `PHONE_JOB_BUDGET_MS` in `scripts/phone-deadlines.ts`).
 A job's minutes are its passes' recorded minutes and 3 for each device past its first (`PHONE_DEVICE_START_MS`, `phoneJobMs`), since a phone Mac with one simulator starts each device after the last one's parts end and waits for its wallpaper prewarm before its first part (INF-5546, INF-6058).
@@ -1700,7 +1713,7 @@ The emulator's network can drop under a control's ask, so an ask whose connectio
 The shell user is outside Doze's network block, as adbd's `adb reverse` was, so the `push-doze` part's idle phone still reaches its home.
 A part marked `secondHome`, such as `homes`, has that home start its second computer (`tests/helpers/phoneSecondHome.ts`) first, so its ports are carried too; a part marked `standby`, such as `take-over`, has the bridge read `standby-state` (`tests/helpers/phoneTakeOver.ts`) each half second and carry each port it lists, and a part marked `reach`, such as `move-reach`, does the same with `reach-listens`.
 A part marked `kit`, such as `weak-link`, is a JVM test of the phone's kit that drives no screen: the runner gives its class a test home's control address in `PHONE_TEST_HOME` and fails the part if a test skipped, and the `checks` job's own JVM tests, which have no home, skip it.
-The `request` job chooses the parts with `scripts/affected-android.ts`: every part by default, the named `parts`, or with `affected` the parts the change reaches since it left `base`.
+The `request` job chooses the parts with `scripts/affected-android.ts`, which writes the phone files of the version and of its base to compare them: every part by default, the named `parts`, or with `affected` the parts the change reaches since it left `base`.
 A part's own test file reaches that part, a path in a part's `owns` reaches its owners, any other JVM test reaches none, and any other change the check reads, an unreadable one included, reaches every part.
 The regenerated words files, the kit's `PhoneMessages.generated.kt` and `PhoneMessageFills.generated.tsv` and the card and panel hosts under `assets/cards/`, reach only what a change to each Kotlin or Java file calling a changed message would reach, as the iPhone's `wordsReach` does (`scripts/android-words.ts`): a call or a function reference (`PhoneMessages::name`) through `PhoneMessages` or an import's other name for it, or the message's name as a whole string.
 A host's change reaches its own reach only when its code calls a changed message, and a change the reader cannot place, such as a line naming no message or a file naming `PhoneMessages` another way, keeps the file's own reach.

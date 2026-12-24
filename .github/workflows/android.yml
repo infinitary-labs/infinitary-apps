@@ -153,6 +153,8 @@ jobs:
       # The hosted image carries the Android SDK and its licenses; the build adds the platform it compiles against.
       # :kit:build includes :kit:releaseBuildCheck, which reads saved facts through the kit as R8 renames it for release
       # (docs/android-build.md, "The release build check").
+      # Gradle reads the phone's generated files, which git does not hold.
+      - uses: ./.github/actions/phone-files
       - id: build
         name: Build, JVM tests and pictures
         working-directory: android
@@ -161,9 +163,6 @@ jobs:
         run: |
           if [ "$RERUN_TESTS" = true ]; then set -- --rerun; fi
           ./gradlew --stacktrace :kit:build :app:assembleDebug :app:testDebugUnitTest "$@"
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: 24
       # Play requires 16 KB pages of an app targeting Android 15 or later; this reads every native library in the APK.
       - name: Check every native library loads on 16 KB pages
         run: node scripts/android-alignment.ts android/app/build/outputs/apk/debug/app-debug.apk
@@ -222,7 +221,7 @@ jobs:
     if: ${{ inputs.journeys && inputs.parts != 'play-listing' }}
     name: ${{ format('{0} · Choose the Android journeys (Linux)', inputs.trigger || 'Manual request') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     # The repeat guard reads the branch's earlier runs and their jobs.
     permissions:
       actions: read
@@ -320,6 +319,10 @@ jobs:
           SELECTION: ${{ toJSON(inputs) }}
           RUNS_TOKEN: ${{ github.token }}
         run: node scripts/phone-repeat-request.ts
+      # The choice compares the phone files this version and its base write (scripts/affected-android.ts).
+      - uses: ./.github/actions/phone-files
+        with:
+          write: "false"
       - id: choose
         env:
           BASE: ${{ inputs.base || 'origin/main' }}

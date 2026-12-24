@@ -1417,7 +1417,14 @@ describe("the phone release's call", () => {
         .slice(1)
         .filter((step) => holds(condition(step), release))
         .map(label),
-    ).toEqual(["actions/checkout", "actions/setup-node", RELEASE_SELECT]);
+    ).toEqual([
+      "actions/checkout",
+      // INF-16797: phone files leave git, so a release call writes them here and hands them to its Macs.
+      "./.github/actions/phone-files",
+      RELEASE_SELECT,
+      "Pack the phone's generated files for the phone Macs",
+      "actions/upload-artifact",
+    ]);
     const deal = steps.find((step) => step.id === RELEASE_SELECT)!;
     // A manual request, and a call naming one device, deal nothing here.
     expect(holds(condition(deal), { github: BRANCH_REQUEST, inputs: { evidence_run: "" } })).toBe(

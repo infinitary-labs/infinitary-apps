@@ -38,10 +38,11 @@ name: Batch checks
 # so it keeps the passed watch and its outputs, and a rerun of a stopped
 # batch is judged by its own checks, unwatched.
 #
-# Before any of that, its first job regenerates the phone's generated files,
-# the app parts list, the published contract, the seats' call templates list
-# the order of new migrations and the review fingerprints on the batch's version,
-# and fails when a migration on main would move; when they changed, it pushes them as one commit,
+# Before any of that, its first job regenerates the app parts list, the
+# published contract, the seats' call templates list, the record of the phone
+# card bundles' modules, the order of new migrations and the review
+# fingerprints on the batch's version, and fails when a migration on main would
+# move; when they changed, it pushes them as one commit,
 # every check here skips, and the app's push of that commit starts this
 # check again on it (scripts/batch-regenerate.ts). The same job then runs the
 # language and review records checks (scripts/languages-check.sh), and when they fail every
@@ -69,8 +70,8 @@ permissions:
   actions: read
 
 jobs:
-  # The phone's generated files, the app parts list, the published contract
-  # (docs/contract.json), the seats' call templates list, the order of new
+  # The app parts list, the published contract (docs/contract.json), the seats'
+  # call templates list, the phone card bundles' module record, the order of new
   # migrations and the review fingerprints, regenerated on the batch's version
   # before any check runs (the captain's pick in the daily
   # velocity review, INF-6259's weekly audit for the parts list, the velocity review of
@@ -135,8 +136,8 @@ jobs:
       - name: Check that no migration on main moves
         run: node scripts/migration-order.ts
       # The catalog, Keyboard page, docs site language and review records
-      # checks, on the regenerated files, so a batch whose changes together leave a word,
-      # a page or a phone message file out of step in a language fails here
+      # checks, on the regenerated files, so a batch whose changes together leave
+      # a word or a page out of step in a language fails here
       # within minutes and no lane starts; in the code checks alone such a
       # failure came a few minutes in while every lane ran on until the stop.
       # `pnpm check` runs them again in the code checks.
@@ -425,7 +426,7 @@ jobs:
       android: ${{ steps.read.outputs.android }}
       desktop-skip: ${{ steps.desktop.outputs.desktop-skip }}
     steps:
-      # Every commit and tree but only the batch version's file contents, as
+      # Every commit and tree but only the file contents a read asks for, as
       # windows-paths fetches: every desktop lane waits on this job.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -433,9 +434,10 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      # The read writes both versions' phone files to compare them, which needs the generators' packages.
+      - uses: ./.github/actions/phone-files
         with:
-          node-version: 24
+          write: "false"
       - id: read
         env:
           BASE: ${{ needs.batch.outputs.base }}

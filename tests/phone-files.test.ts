@@ -1,0 +1,124 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { PHONE_FILE_RUNS, phoneChange, writtenPhoneFiles } from "../scripts/phone-files";
+import { scratchDir } from "./helpers/scratchDirs";
+
+/**
+ * The captain's approved plan for the phone's generated files ("Nowhere: every build writes them and git ignores
+ * them"): no version holds them, and a chooser still reads which of them a change alters.
+ */
+const REPO = join(__dirname, "..");
+const STRINGS = "ios/en.lproj/Localizable.strings";
+const KOTLIN = "android/kit/Words.generated.kt";
+
+const git = (cwd: string, ...args: string[]) =>
+  execFileSync("git", ["-C", cwd, "-c", "user.name=t", "-c", "user.email=t@t", ...args], {
+    encoding: "utf8",
+  });
+
+function write(root: string, path: string, text: string): void {
+  mkdirSync(dirname(join(root, path)), { recursive: true });
+  writeFileSync(join(root, path), text);
+}
+
+/**
+ * A project whose generators are small stand-ins for the project's own: the message compiler writes one iPhone and one
+ * Android file from `words.txt`, the second only while `android.txt` is there.
+ */
+function project(): string {
+  const root = scratchDir("phone-files-");
+  git(root, "init", "--quiet", "--initial-branch=main");
+  for (const script of ["scripts/phone-files.ts", "scripts/clone-or-copy.ts"]) {
+    mkdirSync(join(root, "scripts"), { recursive: true });
+    copyFileSync(join(REPO, script), join(root, script));
+  }
+  for (const [script] of PHONE_FILE_RUNS) write(root, script!, "");
+  write(
+    root,
+    "scripts/generate-messages.ts",
+    `import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+mkdirSync("ios/en.lproj", { recursive: true });
+mkdirSync("android/kit", { recursive: true });
+writeFileSync("${STRINGS}", readFileSync("words.txt"));
+if (existsSync("android.txt")) writeFileSync("${KOTLIN}", readFileSync("android.txt"));
+`,
+  );
+  write(root, "package.json", '{ "type": "module" }\n');
+  write(root, ".gitignore", "node_modules\n*.strings\n*.generated.kt\n");
+  write(root, "words.txt", "send = Send\n");
+  write(root, "android.txt", "val send = 1\n");
+  mkdirSync(join(root, "node_modules"));
+  git(root, "add", "-A");
+  git(root, "commit", "--quiet", "-m", "base");
+  return root;
+}
+
+function change(root: string, edit: () => void): string {
+  const base = git(root, "rev-parse", "HEAD").trim();
+  edit();
+  git(root, "add", "-A");
+  git(root, "commit", "--quiet", "--allow-empty", "-m", "change");
+  return base;
+}
+
+describe("the phone's generated files", () => {
+  it("are ignored and held by no version of this project, unlike the Tailscale notice", () => {
+    const notice = "android/app/src/main/assets/licenses/tailscale-NOTICE.txt";
+    const generated = [
+      "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneContract.generated.swift",
+      "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneWords.generated.json",
+      "ios/Infinitary/InfinitaryApp/de.lproj/Localizable.strings",
+      "ios/Infinitary/InfinitaryApp/CardAssets/CardHost.generated.js",
+      "android/app/src/main/res/values-night/colors.xml",
+      "android/app/src/main/assets/cards/spacegrotesk-latin.woff2",
+    ];
+    const ignored = spawnSync(
+      "git",
+      ["-C", REPO, "check-ignore", "--no-index", ...generated, notice],
+      { encoding: "utf8" },
+    );
+    expect(ignored.stdout.split("\n").filter(Boolean)).toEqual(generated);
+    expect(
+      git(REPO, "ls-files", "--", ...generated, notice)
+        .split("\n")
+        .filter(Boolean),
+    ).toEqual([notice]);
+    // What a phone build wrote here, such as at install, is all untracked and ignored.
+    const written = writtenPhoneFiles(REPO);
+    const shown = git(
+      REPO,
+      "ls-files",
+      "--others",
+      "--exclude-standard",
+      "--",
+      "ios",
+      "android",
+    ).split("\n");
+    expect(written.filter((path) => shown.includes(path))).toEqual([]);
+  });
+
+  it("are compared between two versions by what each version's generators write", {
+    timeout: 60_000,
+  }, () => {
+    const root = project();
+    const base = change(root, () => write(root, "words.txt", "send = Send it\n"));
+    expect(phoneChange(root, base).paths).toEqual([STRINGS]);
+  });
+
+  it("show one a version no longer writes, though an earlier build left it behind", {
+    timeout: 60_000,
+  }, () => {
+    const root = project();
+    write(root, KOTLIN, "val send = 1\n");
+    const base = change(root, () => rmSync(join(root, "android.txt")));
+    expect(phoneChange(root, base).paths).toEqual([KOTLIN]);
+  });
+
+  it("are unchanged by a change no generator reads", { timeout: 60_000 }, () => {
+    const root = project();
+    const base = change(root, () => write(root, "notes.md", "A note.\n"));
+    expect(phoneChange(root, base).paths).toEqual([]);
+  });
+});

@@ -121,14 +121,14 @@ const PHONE_CARD_FILES = [
   "tsconfig*.json",
   "src",
   "ios/Infinitary/CardRuntime",
+];
+/** The folders the card generator writes each phone's hosts and fonts into. */
+const PHONE_ASSET_FOLDERS = [
   "ios/Infinitary/InfinitaryApp/CardAssets",
   "android/app/src/main/assets/cards",
 ];
 /** The hosts the card generator writes for each phone, which bundle the whole compiled catalog. */
-const PHONE_HOSTS = [
-  "ios/Infinitary/InfinitaryApp/CardAssets",
-  "android/app/src/main/assets/cards",
-].flatMap((folder) =>
+const PHONE_HOSTS = PHONE_ASSET_FOLDERS.flatMap((folder) =>
   ["CardHost.generated.js", "PanelHost.generated.js"].map((name) => `${folder}/${name}`),
 );
 
@@ -159,9 +159,12 @@ function withMessage(host: string, id: string, beside: string): string {
 function project({ phoneCards = false } = {}): string {
   const root = scratchDir("catalog-merges-");
   if (phoneCards)
-    for (const path of git(REPO, "ls-files", "-z", "--", ...PHONE_CARD_FILES)
-      .split("\0")
-      .filter(Boolean)) {
+    for (const path of [
+      ...git(REPO, "ls-files", "-z", "--", ...PHONE_CARD_FILES).split("\0"),
+      // The hosts and fonts are written at install, never committed. Untracked files elsewhere stay behind: the
+      // scratch project would commit the desktop's compiled modules, which a rebuild then changes.
+      ...git(REPO, "ls-files", "-z", "--others", "--", ...PHONE_ASSET_FOLDERS).split("\0"),
+    ].filter(Boolean)) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
       copyFileSync(join(REPO, path), join(root, path));
     }

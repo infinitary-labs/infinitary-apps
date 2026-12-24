@@ -225,6 +225,12 @@ export const ANDROID_LANE_FILES = [
   ".github/workflows/android-release-launch.yml",
   "scripts/android-test-plan.ts",
   "scripts/affected-android.ts",
+  "scripts/phone-files.ts",
+  // Imported on the way to writing the app's generated files.
+  "scripts/clone-or-copy.ts",
+  "scripts/github-errors.ts",
+  "scripts/moduleRunner.ts",
+  ".github/actions/phone-files/action.yml",
   "scripts/android-words.ts",
   "scripts/source-comments.ts",
   "scripts/words-diff.ts",

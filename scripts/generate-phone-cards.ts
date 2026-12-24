@@ -5,7 +5,7 @@ import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
 import { inlineCatalogPlugin } from "./generate-messages.ts";
 import { HOST_MODULES } from "./phone-card-modules.ts";
-import { ANDROID_ASSETS, ANDROID_WEBVIEW_TARGET } from "./phone-android.ts";
+import { ANDROID_ASSETS, ANDROID_WEBVIEW_TARGET, gitHeld } from "./phone-android.ts";
 
 /**
  * INF-64 piece 4: bundle the actual desktop bridge/styles, not a second form implementation.
@@ -19,6 +19,7 @@ function keep(name: string, contents: string | Buffer, into = directory) {
   const path = join(into, name);
   const bytes = Buffer.from(contents);
   if (check) {
+    if (!gitHeld(REPO_ROOT, [relative(REPO_ROOT, path)]).size) return;
     if (!readFileSync(path).equals(bytes)) throw staleGeneratedFile(relative(REPO_ROOT, path), "node scripts/generate-phone-cards.ts");
   } else { mkdirSync(into, { recursive: true }); writeFileSync(path, bytes); }
 }
@@ -48,7 +49,8 @@ await bundle("cardHost.ts", "PhoneCardHost", "CardHost.generated.js");
 await bundle("panelHost.ts", "PhonePanelHost", "PanelHost.generated.js");
 await bundle("cardHost.ts", "PhoneCardHost", "CardHost.generated.js", ANDROID_WEBVIEW_TARGET, androidDirectory);
 await bundle("panelHost.ts", "PhonePanelHost", "PanelHost.generated.js", ANDROID_WEBVIEW_TARGET, androidDirectory);
-keep(HOST_MODULES, `${JSON.stringify(modules, null, 2)}\n`, REPO_ROOT);
+// --files-only is a build writing its files: the committed record is a change's own to write.
+if (!process.argv.includes("--files-only")) keep(HOST_MODULES, `${JSON.stringify(modules, null, 2)}\n`, REPO_ROOT);
 const runner = await openModuleRunner();
 try {
   const { frameFontFileNames } = await runner.import<{ frameFontFileNames(): string[] }>(join(REPO_ROOT, "src/renderer/src/plugins/frames/frameStylesheet.ts"));

@@ -55,6 +55,8 @@ jobs:
             "max.tentatives=$MAX_TENTATIVES" "initial.backoff=$INITIAL_BACKOFF_MS" >> "$home/gradle.properties"
       - uses: ./.github/actions/android-tailscale
       # No upload key is laid out here, so the bundle is unsigned; the launch signs the APKs it makes with the debug key.
+      # Gradle reads the phone's generated files, which git does not hold.
+      - uses: ./.github/actions/phone-files
       - name: Build the release bundle
         working-directory: android
         run: ./gradlew --stacktrace :app:bundleRelease

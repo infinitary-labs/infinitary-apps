@@ -22,8 +22,8 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// The slowest history chains real git for 5.5 s at its fastest (docs/test-cohorts/own-change-lines.md).
-vi.setConfig({ testTimeout: 30_000 });
+// The slowest history chains real git for 11.4 s at its fastest (docs/test-cohorts/own-change-lines.md).
+vi.setConfig({ testTimeout: 60_000 });
 
 // Intent (INF-17151, the captain on a stacked change's merge card that showed +46,749 lines
 // for its own 133: "so many lines??"; INF-17160, the same after the change took in newer main or
@@ -447,46 +447,48 @@ describe("a change's own lines, over every pair of states of the versions under 
     const tasks = new TaskService({ db, strict: true });
     const wrong: string[] = [];
     let cases = 0;
+    const check = async (states: { first: State; second: State }) => {
+      const { first, second } = states;
+      cases += 1;
+      const record = recorded(db, tasks, dir, history, states);
+      const lines =
+        settled +
+        (STATES[first]
+          ? expected[STATES[second] ? "both" : "first"]
+          : expected[STATES[second] ? "second" : "neither"]);
+      const read = { head: history.head, batchBases: history.batches };
+      const repos = { get: () => undefined };
+      const here = await ownChangeLines({ tasks, repos, workspace }, record, read);
+      const reading = await machines.revision(
+        "computer",
+        record.id,
+        history.head,
+        tasks.graph.startedOn(record)?.head,
+        history.batches,
+      );
+      const there = await ownChangeLines({ tasks, repos, workspace, machines }, record, {
+        ...read,
+        there: { machine: "computer", reading },
+      });
+      for (const [where, count] of [
+        ["here", here],
+        ["there", there],
+      ] as const)
+        if (count?.added !== lines || count.deleted !== settled)
+          wrong.push(
+            `first ${first}; second ${second}: +${count?.added} −${count?.deleted} ${where}, not +${lines} −${settled}`,
+          );
+      if (here?.base !== there?.base)
+        wrong.push(`first ${first}; second ${second}: the two computers count from two commits`);
+    };
+    // A record names one version it started on.
+    const started = "not approved, named by the change's record as where it started";
     for (const first of EVERY_STATE)
-      for (const second of EVERY_STATE) {
-        // A record names one version it started on.
-        if (
-          first === second &&
-          first === "not approved, named by the change's record as where it started"
-        )
-          continue;
-        cases += 1;
-        const record = recorded(db, tasks, dir, history, { first, second });
-        const lines =
-          settled +
-          (STATES[first]
-            ? expected[STATES[second] ? "both" : "first"]
-            : expected[STATES[second] ? "second" : "neither"]);
-        const read = { head: history.head, batchBases: history.batches };
-        const repos = { get: () => undefined };
-        const here = await ownChangeLines({ tasks, repos, workspace }, record, read);
-        const reading = await machines.revision(
-          "computer",
-          record.id,
-          history.head,
-          tasks.graph.startedOn(record)?.head,
-          history.batches,
-        );
-        const there = await ownChangeLines({ tasks, repos, workspace, machines }, record, {
-          ...read,
-          there: { machine: "computer", reading },
-        });
-        for (const [where, count] of [
-          ["here", here],
-          ["there", there],
-        ] as const)
-          if (count?.added !== lines || count.deleted !== settled)
-            wrong.push(
-              `first ${first}; second ${second}: +${count?.added} −${count?.deleted} ${where}, not +${lines} −${settled}`,
-            );
-        if (here?.base !== there?.base)
-          wrong.push(`first ${first}; second ${second}: the two computers count from two commits`);
-      }
+      await Promise.all(
+        EVERY_STATE.filter((second) => first !== second || first !== started).map((second) =>
+          check({ first, second }),
+        ),
+      );
     expect(cases).toBe(120);
     expect(wrong).toEqual([]);
   });

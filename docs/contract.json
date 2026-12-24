@@ -105312,6 +105312,9 @@
               "source"
             ]
           },
+          "parentKey": {
+            "type": "string"
+          },
           "parts": {
             "type": "array",
             "items": {

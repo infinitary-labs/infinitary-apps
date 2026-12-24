@@ -28,7 +28,6 @@ import {
 import {
   LIVE_VOICE_SPEEDS,
   type LiveVoiceSessionStyle,
-  type LiveVoiceStyleAbilities,
   type LiveVoiceStyleSet,
   type LiveVoiceStyleSettings,
   liveVoiceKey,
@@ -455,7 +454,7 @@ export class LiveVoiceModels {
   private styleView(pick: LiveVoicePick | null): LiveVoiceStyleView {
     const saved = this.options.settings.getLiveVoiceStyle();
     if (!pick) return { pace: saved.pace, wait: saved.wait };
-    const abilities = this.abilities(pick);
+    const abilities = liveVoiceStyleAbilities(pick);
     const style = liveVoiceSessionStyle(saved, pick, abilities);
     const refused = saved.refused?.[liveVoiceKey(pick)];
     const turnedDown = refused && sameSessionStyle(refused, style) ? nonStandard(refused) : [];
@@ -490,7 +489,7 @@ export class LiveVoiceModels {
     if (sent.speaker) {
       const { speaker, ...pick } = sent.speaker;
       const key = liveVoiceKey(pick);
-      const abilities = this.abilities(pick);
+      const abilities = liveVoiceStyleAbilities(pick);
       if (speaker !== null && !abilities.speakers.some((row) => row.id === speaker))
         // i18n-exempt: a refusal the first mate reads; Settings offers only listed speakers
         throw new Error(`${speaker} is not one of ${pick.model}'s voices`);
@@ -603,10 +602,6 @@ export class LiveVoiceModels {
     return { ...first, session: this.restyled(session) };
   }
 
-  private abilities(pick: LiveVoicePick): LiveVoiceStyleAbilities {
-    return liveVoiceStyleAbilities(pick);
-  }
-
   /** The call's session, told of a change in how it sounds until it closes. */
   private restyled(session: VoiceSession): VoiceSession {
     this.restylable.add(session);
@@ -635,7 +630,7 @@ export class LiveVoiceModels {
   ): Promise<OpenedVoice> {
     const saved = this.options.settings.getLiveVoiceStyle();
     const style = styled
-      ? liveVoiceSessionStyle(saved, pick, this.abilities(pick))
+      ? liveVoiceSessionStyle(saved, pick, liveVoiceStyleAbilities(pick))
       : STANDARD_SESSION_STYLE;
     const refused = saved.refused?.[liveVoiceKey(pick)];
     const asked = refused && sameSessionStyle(refused, style) ? STANDARD_SESSION_STYLE : style;
@@ -662,7 +657,7 @@ export class LiveVoiceModels {
     carry: Carry | undefined,
     style: LiveVoiceSessionStyle,
   ): Promise<OpenedVoice> {
-    const abilities = this.abilities(pick);
+    const abilities = liveVoiceStyleAbilities(pick);
     const setup = abilities.pace === "words" ? pacedSetup(plain, style.pace) : plain;
     const fields: SessionFields = {
       ...(style.speaker ? { speaker: style.speaker } : {}),

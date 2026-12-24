@@ -11,12 +11,7 @@ import type { TaskListRowKey } from "@shared/taskListRow";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
 import type { TaskTime, TaskTimeSpan } from "@shared/taskTime";
 import { attachmentPath } from "../attachments";
-import {
-  readerResolvedEvent,
-  readerSavedAnswer,
-  readerTimeline,
-  servedTaskTitle,
-} from "../orchestrator/readerData";
+import { readerSavedAnswer, readerTimeline, servedTaskTitle } from "../orchestrator/readerData";
 import type { CardResolution } from "../storage/cardStore";
 import { currentReceipt } from "../storage/changeProjection";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";

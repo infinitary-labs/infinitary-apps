@@ -58,12 +58,18 @@ Rules:
 /** The work tool's flag, as every voice with the tool declares and sends it. */
 export const FINISHES_LAST = "finishes_last";
 
-/** The voice's work tool: the request goes to the first mate's own turn, which writes its result. */
+/**
+ * The voice's work tool: the request goes to the first mate's own turn, which
+ * writes its result. Its description names a lasting wish as rule 1 does,
+ * because under rule 1 alone Gemini 3.8 Live answered "From now on, talk a bit
+ * slower on calls." itself in two of three replay calls; GPT-Live reads no
+ * tool description and has the wish in its delegation policy.
+ */
 export const WORK_TOOL: VoiceTool = {
   kind: "work",
   name: "work",
   description:
-    "How you act in the app and with the crew: do what the captain asked, or look up its current state. Its result, what you did or found, arrives later.",
+    "How you act in the app and with the crew: do what the captain asked, look up its current state, or keep a wish for how things go from now on, such as how you speak on calls, which saying yes alone never keeps. Its result, what you did or found, arrives later.",
   parameters: {
     request: {
       description:

@@ -155,10 +155,18 @@ A crewmate's call that no yes covers may still run once when the person turned o
 The task's timeline keeps one line naming the allowance, and `write-answered` tells the crewmate what it covers.
 The allowances carry to the same work (`sameWorkAllowances`, `src/core/tasks/alreadyAllowed.ts`): a task that takes over this one's work or retries it, along `sameWorkLineage`, runs inside them too, while a follow-up does not, and a task's own calls lose them once it closes; the record keeps them after the close so the work that carries it on still reads them.
 Turning the action off, changing its rule, replacing the connection or changing the action ends them.
-A `github_write` the app keeps asks through the same rules and joins the same card as the connection's `write` (`docs/forge.md`, "A write that asks"), so a write `github_write` holds gets the same answer from either tool.
-A shipping task's own-project write that no yes covers and `github_write` sends at once raises no card through the integrations command: it sends nothing and is answered with the exact `github_write` call to make (`insteadOfAsking` on the binding, `GithubGatewayService.ownProjectCall`, INF-17599).
+A `github_write` the app keeps asks through the same rules and joins the same card as the connection's `write` (`docs/forge.md`,
+"A write that asks"),
+so a write `github_write` holds gets the same answer from either tool.
+A shipping task's own-project write that no yes covers and `github_write` sends at once raises no card through the integrations command:
+it sends nothing and is answered with the exact `github_write` call to make (`insteadOfAsking` on the binding,
+`GithubGatewayService.ownProjectCall`,
+INF-17599).
 One whose path fills in only part of the project's name is answered with that refusal, since a click could only be refused too (`docs/forge.md`, "The gateway").
-A removal, a release or its file, any other write that is refused or kept there, one through another account than the project's (a run start or rerun aside) and every write under Ask first or Automatic review still ask as this section says.
+A removal,
+a release or its file,
+any other write that is refused or kept there,
+one through another account than the project's (a run start or rerun aside) and every write under Ask first or Automatic review still ask as this section says.
 The first mate's and a panel's asks belong to no task and offer no task yes; their Always allow keeps what a crewmate's would: Always allow here with one line naming its place, such as Any add or change in octo/meterlab, the whole action on a read or an action with no place, or, where no lasting yes is offered, nothing, leaving Only this time and Not now.
 A view older than major 15 that does not list the historical `integration-task-allow` change reads the choices strictly, so the home leaves this button out of the cards it sends that view.
 A crewmate's ask that arrives while an unanswered approval card of its task waits for the same connection joins that card instead of raising its own (INF-2993 piece 2): the ask names the card (`IntegrationAsk.card`), and the card is revised in place to list every waiting ask on it, in the order they arrived, marking the rows that joined in that revision.
@@ -737,7 +745,10 @@ The public GitLab row is named GitLab; self-hosted rows use their address, with 
 Both kinds are always addable and reserve no signed-out identity; the ordinary integration name repair keeps their names distinct from other connections.
 Ids are derived from the host with a hash so addresses that differ only in punctuation, or exceed the id shape, remain distinct.
 Each row has `read` and `write`, action switches, the Paused switch, Check now, and Sign out and remove, using the same gateway and captain approval as GitHub.
-A task reaches the named host through the gateway's account route with no project, so no write through the row is sent as its own project's: one `github_write` would send at once is answered with that call ("The rules") and any other asks; a kept ask records that host and is sent through it rather than the task's current project.
+A task reaches the named host through the gateway's account route with no project,
+so no write through the row is sent as its own project's:
+one `github_write` would send at once is answered with that call ("The rules") and any other asks;
+a kept ask records that host and is sent through it rather than the task's current project.
 The first mate reads and writes as its seat, under the same rules; the existing integration relay gives crewmates on other computers the same rows without transferring a sign-in.
 GitLab paths are relative to `/api/v4`; Enterprise paths are relative to its REST API.
 The GitLab chip opens the existing browser registration guide or key alternative; GitHub Enterprise opens its existing key form.
@@ -753,7 +764,10 @@ The signed-in bitbucket.org host is the `bitbucket` integration, one row named B
 The Bitbucket chip opens the key form for an Atlassian API token, naming the scopes to tick.
 The row shows its account and health, with `read` and `write`, action switches, the Paused switch, Check now, and Sign out and remove, using the same gateway and captain approval as GitLab's row.
 Its paths are relative to `/2.0`, its page size is `pagelen`, and Allow for this task covers adds and changes in one repository (`/repositories/{workspace}/{repo}`, without case), with removals and the repository itself asking apart.
-A task reaches bitbucket.org through the gateway's account route with no project, so a write to its own repository is answered or asks as on a GitLab row; its own project's calls go through `github_read` and `github_write` (`docs/forge.md`, "On Bitbucket").
+A task reaches bitbucket.org through the gateway's account route with no project,
+so a write to its own repository is answered or asks as on a GitLab row;
+its own project's calls go through `github_read` and `github_write` (`docs/forge.md`,
+"On Bitbucket").
 Bitbucket's runs are not events an Automation rule looks at; its row tells a watch, which looks every 5 minutes, since Bitbucket counts every read against 1,000 an hour ("A watch").
 The app's own pull requests, checks and merges on Bitbucket use the same sign-in (`docs/forge.md`, "Bitbucket pull requests").
 A typed `bitbucket:bitbucket.org` arrival opens its form like GitLab's.
@@ -962,7 +976,13 @@ The GitHub naming journey in `tests/e2e/older-profile.spec.ts` upgrades a real M
 The kept-request case in `mcpIntegration.test.ts` approves an ask saved before the repair and observes exactly one change on the original server, with no GitHub write; the event's id stays the same too.
 Its INF-947 cases remove a stand-in notes server and add another under the same name and id: the ask kept for the first is refused and neither server changes, an ask kept for the replacement runs after a rename and a restart, an ask kept by an older build is refused, and a rule on the removed server never looks at the replacement until it is pointed there with `reconnect`, nor does a rule saved by an older build.
 The Google case of the same number keeps an ask through a renewal and a sign-in as the same person, and refuses it once the row signs in as another account.
-`src/core/forge/providers/github/gateway.test.ts` holds GitHub through the integration against a stand-in GitHub: a crewmate's read runs, its own-project comment is answered with the `github_write` call and keeps no ask, its write to another project is kept as an ask and sent by the captain's click, the first mate's read runs and its write is kept, sent once through its seat when taken and refused when GitHub refuses it, and an action turned off reaches nothing.
+`src/core/forge/providers/github/gateway.test.ts` holds GitHub through the integration against a stand-in GitHub:
+a crewmate's read runs,
+its own-project comment is answered with the `github_write` call and keeps no ask,
+its write to another project is kept as an ask and sent by the captain's click,
+the first mate's read runs and its write is kept,
+sent once through its seat when taken and refused when GitHub refuses it,
+and an action turned off reaches nothing.
 `src/core/integrations/service.reader.test.ts` holds a reader's rules ("A reader's integrations"): an Always allowed read runs at once, marked under `integration-data` for a kind with no label of its own, while an ordinary task reads it unmarked; an MCP read waits even when allowed; a change waits whatever its rule and runs only on Only this time; the list shows each rule as it holds for the reader and leaves out where projects live; those and a file-saving action are refused before reaching anything; and the holds record is written when a call runs, never for a kept one.
 `src/core/orchestrator/integrationAsks.reader.test.ts` puts a reader's write and its integration calls on one card with Not now and Only this time, runs only the ticked rows once, and serves the typed tools to a reader alone; `src/core/tasks/readerHolds.test.ts` keeps the first holds mark across a reopen.
 `tests/e2e/reader-integrations.spec.ts`, on Pi and on Claude's own client, has a reader list the integrations and run a stand-in read set to Always allow with no card, marked, while an MCP read set to Always allow, an MCP note and an issue where its project lives wait on its one card; on the captain's keyboard it unticks both changes and chooses Only this time, and sees the MCP read reach the reader marked, the note never added and the issue never opened.

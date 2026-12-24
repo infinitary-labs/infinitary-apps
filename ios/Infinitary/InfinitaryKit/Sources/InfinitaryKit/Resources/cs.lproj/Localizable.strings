@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "obtížné: data přepsána, vydána nebo odeslána ven";
 "riskUndoLow" = "stačí vrátit a hotovo";
 "riskUndoMedium" = "vyžaduje krok: přesunutá uložená data nebo nastavení";
+"runSettingsPort" = "\"port\" musí být celé číslo od %2$@ do %1$@, například 47633";
 "secretsAllowAlways" = "Vždy povolit";
 "secretsAllowEachTask" = "Povolit pro každý úkol";
 "secretsAllowOnce" = "Jen tentokrát";

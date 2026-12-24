@@ -221,6 +221,7 @@ describe("the intake shadow's workflow", () => {
       newestArtifact(
         artifactReader(artifacts, { runs: { 51540246865: OWN_RUN } }),
         "intake-shadow-cursor",
+        "intake-shadow.yml",
       );
     const expired = row(17748559947, "2026-12-24T07:55:40Z", true);
     expect(await newest([expired])).toBeNull();

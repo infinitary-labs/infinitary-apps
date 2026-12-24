@@ -91,7 +91,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           for kind in ledger cursor; do
-            id="$(node scripts/intake/shadow/newest-artifact.mjs --name "intake-shadow-$kind")"
+            id="$(node scripts/intake/shadow/newest-artifact.mjs --name "intake-shadow-$kind" --workflow intake-shadow.yml)"
             if [ -n "$id" ]; then
               gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$kind.zip"
               unzip -q "$RUNNER_TEMP/$kind.zip" -d "$RUNNER_TEMP/$kind-in"

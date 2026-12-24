@@ -202,7 +202,8 @@ describe("Rule: the list takes its ledger and cursor only from this workflow's o
           order.map((id) => rows[id - 1]!),
           { runs },
         );
-        const picked = (await newestArtifact(gh, "intake-shadow-cursor"))?.id ?? null;
+        const picked =
+          (await newestArtifact(gh, "intake-shadow-cursor", "intake-shadow.yml"))?.id ?? null;
         if (picked !== due)
           broken.push(`${made.map((m) => m.by).join(", ")} listed ${order}: ${picked}, not ${due}`);
       }
@@ -245,7 +246,7 @@ describe("Rule: however GitHub orders its artifacts, one Pacific day starts at m
         kept.map((k) => k.row),
         { runs: Object.fromEntries(kept.map((k) => [k.row.id, OWN_RUN])), perPage: 2 },
       );
-      const newest = await newestArtifact(gh, "intake-shadow-ledger");
+      const newest = await newestArtifact(gh, "intake-shadow-ledger", "intake-shadow.yml");
       const ledger = kept.find((k) => k.row.id === newest?.id)?.ledger ?? null;
       for (const want of [0, 10, 40]) {
         const capped = capBatches(batches.slice(0, want), { ledger, now });

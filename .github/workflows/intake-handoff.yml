@@ -49,30 +49,23 @@ jobs:
           node-version: 24
       - name: Check that the run is an intake run on main
         run: node scripts/intake/shadow/handoff.mjs --check-run "$SOURCE_RUN"
-      # Found by this workflow's own runs on main, since any run may upload an
-      # artifact by the same name.
-      - name: Find the previous hand-off
-        id: previous
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # Any run may upload an artifact by this name, and GitHub's order is not
+      # by age, so newest-artifact.mjs takes the newest one that a run of this
+      # workflow on main made, and it is fetched by id.
+      - name: Fetch the previous hand-off
         run: |
-          run_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/intake-handoff.yml/runs?branch=main&event=workflow_dispatch&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')"
-          echo "run=$run_id" >> "$GITHUB_OUTPUT"
-      # Patterns, since a name that matches nothing fails the job.
+          id="$(node scripts/intake/shadow/newest-artifact.mjs --name intake-handoff --workflow intake-handoff.yml)"
+          if [ -n "$id" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/previous.zip"
+            unzip -q "$RUNNER_TEMP/previous.zip" -d "$RUNNER_TEMP/previous"
+          fi
+      # A pattern, since a name that matches nothing fails the job.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: intake-digest-*
           path: ${{ runner.temp }}/source
           merge-multiple: true
           run-id: ${{ inputs.run }}
-          github-token: ${{ github.token }}
-      - if: ${{ steps.previous.outputs.run != '' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          pattern: intake-handoff
-          path: ${{ runner.temp }}/previous
-          merge-multiple: true
-          run-id: ${{ steps.previous.outputs.run }}
           github-token: ${{ github.token }}
       - name: List the labeled issues, with no model
         run: node scripts/intake/shadow/handoff.mjs --source "$RUNNER_TEMP/source" --previous "$RUNNER_TEMP/previous" --out "$RUNNER_TEMP/out"

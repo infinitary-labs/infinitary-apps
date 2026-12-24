@@ -156,7 +156,7 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=%3E%3DSINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
 | `permission-LOGIN` | `/repos/{owner}/{repo}/collaborators/{login}/permission` for each login whose author association could hold write access, once every item and comment page is saved | `permission` |
 | `botcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for each comment of the workflow's bot on an open issue whose labels do not settle it; the script keeps only whether it opens with the crewmate line | `body` |
-| `handoff-run`, `handoff-artifact`, `handoff-index` | while GitHub's side posts, the newest successful run of `intake-handoff.yml` on `main`, its artifact and that artifact's `index.json`, which holds numbers, labels, times and file names alone ("The hand-off") | `workflow_runs.id`; `artifacts.id`, `artifacts.expired` |
+| `handoff-run`, `handoff-artifact`, `handoff-index` | while GitHub's side posts, the successful runs of `intake-handoff.yml` on `main`, the artifacts by its name, and the `index.json` of the newest one those runs made, by creation time, which holds numbers, labels, times and file names alone ("The hand-off") | `workflow_runs.id`; `artifacts.id`, `artifacts.expired`, `artifacts.created_at`, `artifacts.workflow_run.id` |
 
 SINCE is the brief's "Previous round started:" time; on "none today", the day's first round, it is the oldest open item's `created_at` for comments, so that round sees every open item's comments, and the hour a day before the round for pushes.
 While GitHub's side posts, SINCE is 6 hours earlier than the previous round's start, since a round then takes up what GitHub left for that long ("What a round lists").
@@ -885,7 +885,7 @@ and adds the batches the count it found leaves out,
 even after a rerun whose list never finished (`rerunBatches` and `recount` in `list.mjs`).
 A run made before yesterday starts nothing when started again, since a later list would not look back that far; it says to start a new run.
 Re-run failed jobs, or starting one job again, reuses the run's earlier list without counting, so `agent.mjs` starts an agent only in the attempt whose list counted its batch; in any other, a job that would start one fails with that advice and uses none of the plan.
-The gate runs no agent, so it can still run again on its own.
+The gate, post and hand-off jobs run no agent, so they can still run again on their own; the post job reads each issue afresh, so it never answers one twice.
 The cursor is kept only in the attempt whose list ran, since a newer run may have kept one meanwhile and an older one would replace it.
 
 `node scripts/intake/shadow/compare.mjs --shadow DIR --comments FILE --permissions FILE` compares downloaded artifacts with the replies the local rounds posted: how many items the local round answered too, and over its answers, one row for each item and outside act however often the shadow read it, whether the shadow would have sent the same disposition; how many tokens each item read cost; and how many items ran before a plan limit stopped runs.
@@ -920,7 +920,7 @@ When a run labeled anything, it starts `.github/workflows/intake-handoff.yml`, w
 A digest was written before GitHub replied, so the hand-off puts the issue's current labels and the time of the crew's or GitHub's newest reply (`crewRepliedAt`) in place of what the reader saw.
 On an issue with no reply yet it adds the open pull requests that name it (`openPulls`, "The proposals").
 Digests stay in artifacts and never go on an issue.
-The hand-off takes digests only from this repository's own intake runs on `main` and from its own newest list, so an issue keeps its digest while it waits; one with none is listed without a file and a round reads it itself.
+The hand-off takes digests only from this repository's own intake runs on `main` and from its own newest list, picked as the day's count is, so an issue keeps its digest while it waits; one with none is listed without a file and a round reads it itself.
 A successful run is the event the Outside intake hand-off rule waits for ("The rule"); a run that handed nothing over starts none.
 A round that is already open takes no new start, and the next one lists every labeled issue still waiting.
 

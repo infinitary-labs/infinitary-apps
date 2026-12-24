@@ -67,7 +67,7 @@ export async function rerunBatches(gh, { now, run, attempt }) {
       `Not started: GitHub's runs since ${since} do not show attempt ${attempt} of this one, so its batches could go uncounted. Start a new run instead, with Run workflow on this workflow's page: it lists and counts again.`,
     );
   const started = {};
-  for (const { id } of runs.filter((r) => r.run_attempt > 1 && isOwnRun(r))) {
+  for (const { id } of runs.filter((r) => r.run_attempt > 1 && isOwnRun(r, "intake-shadow.yml"))) {
     const jobs = await gh.readAll(`/{repo}/actions/runs/${id}/jobs?filter=all&per_page=100`, { key: "jobs" });
     const lists = jobs.filter((job) => job.name.endsWith("List owed items"));
     for (const list of lists) {

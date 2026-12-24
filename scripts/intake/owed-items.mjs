@@ -302,17 +302,30 @@ export function readSaved(dir, refused) {
       refused.push({ file, reason: error.message });
     }
   }
+  saved.handoff = newestHandoff(saved.handoff);
   saved.comments = saved.comments.map((c) => (crewReplies.has(String(c.id)) ? { ...c, crewReply: true } : c));
   return saved;
 }
 
-/** One saved answer on the way to GitHub's hand-off: its run, its artifact, or its unpacked index; null when it holds none. */
+/**
+ * The newest unexpired hand-off that a listed run of its workflow made, by creation time: GitHub
+ * lists artifacts by id, which does not follow creation, and a run started again makes a newer one
+ * than a later run's.
+ */
+function newestHandoff({ run: runs, artifact: artifacts, index }) {
+  const newest = (artifacts ?? [])
+    .filter((row) => (runs ?? []).includes(row.workflow_run?.id))
+    .sort((a, b) => at(b.created_at) - at(a.created_at))[0];
+  return { run: newest?.workflow_run.id ?? null, artifact: newest?.id ?? null, index: index ?? null };
+}
+
+/** One saved answer on the way to GitHub's hand-off: its workflow's run ids, the artifacts by its name, or its unpacked index; null when it holds none. */
 function readHandoff(step, path) {
   try {
     const value = parseSaved(readFileSync(path, "utf8"), step);
     const listed = (key) => (value[key] ?? value.body?.[key] ?? []).filter?.((row) => Number.isInteger(row.id) && !row.expired) ?? [];
-    if (step === "run") return listed("workflow_runs")[0]?.id ?? null;
-    if (step === "artifact") return listed("artifacts")[0]?.id ?? null;
+    if (step === "run") return listed("workflow_runs").map((row) => row.id);
+    if (step === "artifact") return listed("artifacts");
     if (step !== "index" || typeof value.path !== "string" || !existsSync(value.path)) return null;
     const { items } = JSON.parse(readFileSync(value.path, "utf8"));
     return items.filter((item) => Number.isInteger(item.number) && (item.file === null || /^digests-\d+\.json$/.test(item.file)));
@@ -331,9 +344,9 @@ const utc = (time) => new Date(time).toISOString().replace(/\.\d{3}Z$/, "Z");
  * comments, and pushes from the hour a day before `now`. A list's next page is owed while its last
  * saved page is full; comments wait for the first open page on the day's first round, and the
  * permission reads wait for every item and comment page, since those name the logins, as the
- * reads of the workflow account's comments do. With `handoff`, the newest hand-off artifact's run,
- * id and index follow, found by its workflow on `main`, since any run may upload an artifact by
- * the same name.
+ * reads of the workflow account's comments do. With `handoff`, the hand-off workflow's runs on
+ * `main` and the artifacts by its name are read too, then the index of the newest artifact one of
+ * those runs made, since any run may upload an artifact by the same name.
  */
 export function readsToSave(saved, { repo, since = null, now = Date.now(), pageSize = PAGE_SIZE, handoff = false }) {
   const pages = saved.pages ?? {};
@@ -392,8 +405,8 @@ export function readsToSave(saved, { repo, since = null, now = Date.now(), pageS
   }
   if (handoff) {
     const { run, artifact } = saved.handoff ?? {};
-    want("handoff-run", `${base}/actions/workflows/intake-handoff.yml/runs?branch=main&event=workflow_dispatch&status=success&per_page=1`, ["workflow_runs.id"]);
-    if (run) want("handoff-artifact", `${base}/actions/runs/${run}/artifacts?name=intake-handoff&per_page=1`, ["artifacts.id", "artifacts.expired"]);
+    want("handoff-run", `${base}/actions/workflows/intake-handoff.yml/runs?branch=main&event=workflow_dispatch&status=success&per_page=100`, ["workflow_runs.id"]);
+    want("handoff-artifact", `${base}/actions/artifacts?name=intake-handoff&per_page=100`, ["artifacts.id", "artifacts.expired", "artifacts.created_at", "artifacts.workflow_run.id"]);
     if (run && artifact && !("handoff-index" in pages))
       reads.push({ file: "handoff-index", command: `infinitary-forge-axi artifact --run-id ${run} --artifact-id ${artifact} --file index.json` });
   }

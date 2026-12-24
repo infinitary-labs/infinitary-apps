@@ -804,7 +804,7 @@ describe("what a local round lists beside GitHub's side", () => {
     expect(splitDigests(listing, null).batches).toEqual(listing.batches);
   });
 
-  it("finds the hand-off by its workflow's newest run on main, then reads its index, and drops one it cannot read", () => {
+  it("takes the newest hand-off its workflow's own runs made, wherever GitHub lists it, then reads its index, and drops one it cannot read", () => {
     const dir = mkdtempSync(join(tmpdir(), "intake-handoff-"));
     dirs.push(dir);
     const next = () =>
@@ -815,16 +815,37 @@ describe("what a local round lists beside GitHub's side", () => {
       }).filter((read) => read.file.startsWith("handoff-"));
     const run = next();
     expect(run.map((read) => ("path" in read ? read.path : read.command))).toEqual([
-      "/repos/example-org/infinitary/actions/workflows/intake-handoff.yml/runs?branch=main&event=workflow_dispatch&status=success&per_page=1",
+      "/repos/example-org/infinitary/actions/workflows/intake-handoff.yml/runs?branch=main&event=workflow_dispatch&status=success&per_page=100",
+      "/repos/example-org/infinitary/actions/artifacts?name=intake-handoff&per_page=100",
     ]);
     const save = (file: string, fields: string[], body: unknown) =>
       writeFileSync(join(dir, file), printedRead(`/${file}`, fields, body));
-    save("handoff-run", ["workflow_runs.id"], { total_count: 1, workflow_runs: [{ id: 51 }] });
-    expect(next().map((read) => read.file)).toEqual(["handoff-artifact"]);
-    save("handoff-artifact", ["artifacts.id", "artifacts.expired"], {
-      total_count: 1,
-      artifacts: [{ id: 72, expired: false }],
+    save("handoff-run", ["workflow_runs.id"], {
+      total_count: 2,
+      workflow_runs: [{ id: 52 }, { id: 51 }],
     });
+    expect(next().map((read) => read.file)).toEqual(["handoff-artifact"]);
+    // Run 51, started again after run 52, made the newest list, and its id sorts below. Run 60 is not
+    // the workflow's own, and 74 has expired.
+    const row = (id: number, created_at: string, run: number, expired = false) => ({
+      id,
+      expired,
+      created_at,
+      workflow_run: { id: run },
+    });
+    save(
+      "handoff-artifact",
+      ["artifacts.id", "artifacts.expired", "artifacts.created_at", "artifacts.workflow_run.id"],
+      {
+        total_count: 4,
+        artifacts: [
+          row(75, "2026-12-24T09:30:00Z", 60),
+          row(74, "2026-12-24T09:20:00Z", 52, true),
+          row(73, "2026-12-24T08:10:08Z", 52),
+          row(72, "2026-12-24T08:13:44Z", 51),
+        ],
+      },
+    );
     expect(next()).toEqual([
       {
         file: "handoff-index",

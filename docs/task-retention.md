@@ -398,7 +398,8 @@ and `src/core/integrations/outsideDataFiles.test.ts` holds the memory a pass tak
 Only then does it ask whether a turn holds the conversation, and from that check to the last rename it reads only each file's size and change time and renames, so no turn opens a file between its check and its rename.
 A file written since its replacement was read keeps what was written: it is read and replaced again, up to three times in a pass, and otherwise the conversation is read again on a later sweep.
 A line the client is still writing is left as it is.
-Nothing finishes a last line that was cut in a copy no run writes, such as a set-aside folder's or that of a task whose computer is no longer on the list, so there that line loses its due words too, up to where it was cut (`ScrubRule.noWriter`).
+A line cut inside its JSON that has more of the conversation after it, as Pi leaves one when it opens the conversation again, loses its due words by its text, up to where it was cut.
+A last line that was cut does too in a copy no run writes, such as a set-aside folder's or that of a task whose computer is no longer on the list, since nothing finishes it there (`ScrubRule.noWriter`).
 A file that could not be read keeps its words while the conversation's other files go, and the conversation waits for a later sweep to read it again (`dueAmong`).
 
 It reaches, on this computer:

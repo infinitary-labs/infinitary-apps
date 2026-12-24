@@ -472,6 +472,23 @@ describe("words from outside in saved conversations", () => {
     },
   );
 
+  it("go from a line cut short with more of the conversation written after it", async () => {
+    const w = await world();
+    const turn = w.piTurn("call-1", await w.crewReads("task-1"));
+    // Pi ends a cut last line with a newline when it opens the conversation again, and writes on after it.
+    w.append(w.piFile, turn.slice(0, turn.indexOf("by Nov 4")));
+    w.append(w.piFile, w.piTurn("call-2", "nothing new", "git status"));
+    const [call, cut, ...later] = readFileSync(w.piFile, "utf8").split("\n");
+    expect(cut).toContain("Payment is due");
+
+    w.clock.now += 31 * DAY;
+    await w.saved.sweep();
+    const [first, cleaned, ...rest] = readFileSync(w.piFile, "utf8").split("\n");
+    expect(cleaned).not.toContain("Lena Ortiz");
+    expect(cleaned).toContain(NOTE);
+    expect([first, ...rest]).toEqual([call, ...later]);
+  });
+
   it("go from a last line cut short in the copy of a computer no longer on the list, and stay in one still being written here", async () => {
     const w = await world();
     seedTask(w.tasks, {

@@ -632,6 +632,7 @@ export class SessionHost {
       claude ? await ClaudeFiles.list(claude) : undefined,
     );
     const { due, unread } = await dueAmong(files, rule, asked.legacy);
+    // i18n-exempt: a line in this computer's own log, read in English like its others
     if (unread.length > 0) this.log(`${held.task}'s words from outside: ${unread.join("; ")}`);
     if (due.length === 0) return { status: unread.length > 0 ? "waiting" : "unchanged", files: [] };
     // A turn may have started while the files were read.

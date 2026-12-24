@@ -1188,28 +1188,59 @@ describe("Google content on a computer that runs work", () => {
     expect(existsSync(outside)).toBe(false);
   });
 
+  const lock = (root: string, files: readonly string[], mode: number) => {
+    for (const file of files) chmodSync(join(root, file), mode);
+  };
+
   // Windows holds a file with no permission bits to take away.
   it.skipIf(process.platform === "win32")(
-    "waits for a file that could not be read there, and copies whole one that cannot be read in this Mac's copy",
+    "waits for a file that computer could not read, with nothing of it in this Mac's copy to tell by",
     async () => {
       const { at, home, outsideData, there, here } = await readThere();
-      const lock = (root: string, mode: number, files = filesHolding(root, LENA.subject)) => {
-        expect(files).not.toEqual([]);
-        for (const file of files) chmodSync(join(root, file), mode);
-        return files;
-      };
-      const locked = lock(there, 0o000);
+      const locked = filesHolding(there, LENA.subject);
+      lock(there, locked, 0o000);
+      for (const file of filesHolding(here, LENA.subject)) writeFileSync(join(here, file), "");
       expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
-      lock(there, 0o600, locked);
-      expect(filesHolding(there, LENA.subject)).toEqual(locked);
 
-      const copies = lock(here, 0o000);
+      lock(there, locked, 0o600);
+      expect(filesHolding(there, LENA.subject)).toEqual(locked);
       await expect.poll(() => home.placed.ready(at.deviceId, "t-lena")).toBe(true);
       expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
       expect(filesHolding(there, LENA.subject)).toEqual([]);
-      for (const file of copies)
-        expect(readFileSync(join(here, file), "utf8")).not.toContain(LENA.subject);
-      expect(filesHolding(here, NOTE)).not.toEqual([]);
+      expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
+    "copies home whole a file of this Mac's copy it cannot read, though that computer no longer names it",
+    async () => {
+      const { at, home, outsideData, there, here } = await readThere();
+      // The conversation itself is named on every pass, by its call; an output saved beside it
+      // only while it still holds the words.
+      const [conversation = ""] = filesHolding(there, LENA.subject);
+      const [words = ""] =
+        /\[\[google-data fence=.*\[\[\/google-data fence=[^\]]*\]\]/.exec(
+          readFileSync(join(there, conversation), "utf8"),
+        ) ?? [];
+      expect(words).toContain(LENA.subject);
+      for (const root of [there, here]) writeFileSync(join(root, "output.txt"), words);
+
+      const ask = home.devices.ask.bind(home.devices);
+      const asked = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+        if (args[1] === "inf:session:copy") throw new Error("The connection dropped.");
+        return ask(...args);
+      });
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+      asked.mockRestore();
+      expect(readFileSync(join(there, "output.txt"), "utf8")).toBe(NOTE);
+      expect(readFileSync(join(here, "output.txt"), "utf8")).toBe(words);
+
+      await expect.poll(() => home.placed.ready(at.deviceId, "t-lena")).toBe(true);
+      lock(here, ["output.txt"], 0o000);
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+      lock(here, ["output.txt"], 0o600);
+      expect(readFileSync(join(here, "output.txt"), "utf8")).toBe(NOTE);
+      expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
     },
   );
 

@@ -272,19 +272,21 @@ describe("Google content in the task folders a move set aside on the first mate'
     },
   );
 
-  it("goes from a last line that was cut or never ended, which nothing writes on", async () => {
+  it("goes from a line that was cut, as the last or with lines after it, and from a last one never ended", async () => {
     const at = home();
     const whole = answer(LATER_WORDS, READ_AT);
     const cut = whole.slice(0, whole.indexOf("by November"));
     const files = [
       ...setAside(at.homeData, REPLY + cut),
+      ...setAside(at.homeData, `${REPLY}${cut}\n${REPLY}`, "t-reopened"),
       ...setAside(at.homeData, REPLY + whole.trimEnd(), "t-unknown"),
     ];
     expect(files.map((file) => readFileSync(file, "utf8").includes("Payment is due"))).toEqual([
       ...ALL,
       ...ALL,
+      ...ALL,
     ]);
-    expect(await at.saved.deleteNow()).toEqual({ conversations: 2, waiting: 0 });
+    expect(await at.saved.deleteNow()).toEqual({ conversations: 3, waiting: 0 });
     expect(files.filter((file) => readFileSync(file, "utf8").includes("Payment is due"))).toEqual(
       [],
     );

@@ -1,0 +1,228 @@
+import { execFile } from "node:child_process";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import { decode } from "@toon-format/toon";
+import { BROWSER_COMMAND } from "../../src/core/browser/commandWords";
+import { hostEnv } from "../../src/core/hostEnv";
+import { SECRETS_COMMAND } from "../../src/core/secrets/requests";
+import { SECRET_BRING_CARD_WORDS } from "../../src/shared/secretBring";
+import { consoleKeys } from "../helpers/madeUpKeys";
+import { cardBody } from "./frames";
+import type { LaunchedApp } from "./launch";
+import { savedText } from "./savedText";
+import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
+import { shownCard } from "./stack";
+import { closeSite, onPage, stopTaskBrowsers } from "./taskBrowser";
+import { focusOn, pressKey } from "./windowKeys";
+
+/**
+ * Moving a key a website shows into Secrets (docs/secrets.md, "Bringing a
+ * key a website shows"; INF-17633). The captain's words: "the app should
+ * NEVER rely on the user to do manual steps like this ... the user should
+ * only need to grant permissions".
+ *
+ * The page is a made-up developer console this computer serves on loopback,
+ * laid out as such consoles are: a key in a code box beside its own Copy
+ * button, made only while the captain holds the page. The crewmate's side
+ * is its real commands in a real shell; the app, its page, card, press,
+ * journal and sealed files are the real ones over the disposable custody of
+ * `launchSecrets`. It needs no account, native store or network, and no Mac.
+ */
+
+const KEYS = consoleKeys(17_633);
+const AGAIN = consoleKeys(4_133);
+/** What the captain types while they hold the page: key-shaped, so only where it stands keeps it from moving. */
+const TYPED = consoleKeys(920).consumerSecret;
+const PAGE_TITLE = "Keys · Production app";
+const LABEL = "API key secret";
+const REASON = "The website's deployment reads this key";
+
+const CONSOLE = `<!doctype html><html><head><title>${PAGE_TITLE}</title><style>
+body{margin:0;padding:48px;font:16px/1.5 sans-serif;color:#1c2330;background:#f6f7f9}
+main{max-width:720px;padding:32px;background:white;border:1px solid #d9dde5;border-radius:8px}
+dt{margin-top:20px;font-weight:600}dd{margin:6px 0 0;display:flex;gap:8px;align-items:center}
+code{padding:8px 12px;font:13px monospace;background:#eef0f4;border-radius:4px}button,input{font:inherit;padding:6px 12px}
+</style></head><body><main>
+<h1>Production app</h1>
+<p>Copy your key now. It is shown only once.</p>
+<dl><dt>${LABEL}</dt><dd><code id="key">Not made yet</code><button>Copy</button></dd></dl>
+<p><label>Card number <input id="card"></label></p>
+<p><label>Password <input id="password" type="password"></label></p>
+<div id="note" contenteditable="true" aria-label="Note"></div>
+</main></body></html>`;
+
+async function signedInConsole(launched: LaunchedApp, id: string) {
+  const { app, page } = launched;
+  const site = createServer((_request, response) => {
+    response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    response.end(CONSOLE);
+  });
+  await new Promise<void>((resolve) => site.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${(site.address() as AddressInfo).port}/`;
+  const shell = await app.evaluate(
+    (_electron, task) => {
+      const { services } = (globalThis as SecretsJourneyGlobal).secretsJourney.core;
+      if (!services.taskCommands || !services.browsers) throw new Error("No task browser here.");
+      services.tasks.create({ ...task, prompt: task.title, repoId: null });
+      return services.taskCommands.grant(`proof-${task.id}`, {
+        browser: services.browsers.forTask(task.id),
+        secrets: {
+          ...services.secrets.commandFor({ task: task.id }),
+          ...services.secretBrings.commandFor(task.id),
+        },
+      });
+    },
+    { id, title: "Set up the production app's key" },
+  );
+  const said: string[] = [];
+  const run = async (command: string, ...args: string[]) => {
+    const { stdout } = await promisify(execFile)(join(shell.path[0] as string, command), args, {
+      env: { ...hostEnv(), ...shell.env, PATH: [...shell.path, hostEnv().PATH].join(":") },
+      encoding: "utf8",
+    });
+    said.push(stdout);
+    return stdout;
+  };
+  await run(BROWSER_COMMAND, "open", url);
+  // The captain signs in and makes the key while they hold the page.
+  const control = (press: "take" | "return") =>
+    page.evaluate(
+      async ([taskId, press]) => {
+        const { browser } = (await window.infinitary.tasks.detail(taskId)) ?? {};
+        if (!browser?.session || !browser.generation)
+          throw new Error("The task has no open browser.");
+        const { session, generation } = browser;
+        const answer = await window.infinitary.browser[press](taskId, { session, generation });
+        if (!answer.ok) throw new Error(answer.text);
+      },
+      [id, press] as const,
+    );
+  await control("take");
+  await showKey(app, url, KEYS.consumerSecret);
+  await onPage(
+    app,
+    url,
+    `(() => { const typed = ${JSON.stringify(TYPED)};
+    for (const id of ["card", "password"]) document.getElementById(id).value = typed;
+    document.getElementById("note").textContent = typed; })()`,
+  );
+  await control("return");
+  const bring = async (ref: string, bringId: string) =>
+    decode(
+      await run(
+        SECRETS_COMMAND,
+        "bring",
+        "--from",
+        JSON.stringify({ source: { page: ref }, secrets: [{ name: "Production app key" }] }),
+        "--reason",
+        REASON,
+        "--id",
+        bringId,
+      ),
+    );
+  return { site, url, run, bring, said };
+}
+
+/** Written into the text already there: a redrawn element would be refused for itself, before its key is compared. */
+const showKey = (app: ElectronApplication, url: string, key: string) =>
+  onPage(app, url, `document.getElementById("key").firstChild.data = ${JSON.stringify(key)}`);
+
+const keptLabels = (app: ElectronApplication) =>
+  app.evaluate(async () => {
+    const { services } = (globalThis as SecretsJourneyGlobal).secretsJourney.core;
+    const view = await services.secrets.view();
+    return { labels: view.entries.map((one) => one.label), brought: view.history[0]?.brought };
+  });
+
+/** Ticked already, so Enter on the row brings it, as the captain's keys do. */
+async function pressBring(page: Page, title: string) {
+  const row = shownCard(page, title).locator('[data-secret-bring-row="s1"]');
+  await expect(row).toBeChecked();
+  await focusOn(row);
+  await pressKey(row, "Enter");
+  await expect(shownCard(page, title)).toHaveCount(0);
+}
+
+/** No answer to the crewmate and no saved file holds a value, plain or in base64. */
+function expectNowhere(userDataDir: string, said: string[], values: string[]) {
+  for (const { file, text } of [
+    ...savedText(userDataDir),
+    { file: "the crewmate's answers", text: said.join("\n") },
+  ])
+    for (const value of values) {
+      expect(text.includes(value), file).toBe(false);
+      expect(text.includes(Buffer.from(value).toString("base64")), file).toBe(false);
+    }
+}
+
+const hiddenKeyRef = (text: string) => /\[key hidden\][^\n]*?\[(g\d+:e\d+)\]/.exec(text)?.[1];
+
+test("the captain's press moves the key a page shows into Secrets, and a typed field never moves", async () => {
+  const launched = await launchSecrets();
+  const { app, page, userDataDir } = launched;
+  const f = await signedInConsole(launched, "bring-page-kept");
+  try {
+    const look = await f.run(BROWSER_COMMAND, "snapshot");
+    const ref = hiddenKeyRef(look);
+    expect(ref, look).toBeDefined();
+    // The card number, the password and the note each read hidden, and no ref but the key's moves.
+    expect(look.match(/\(value hidden\)$/gm), look).toHaveLength(3);
+    const others = [...look.matchAll(/\[(g\d+:e\d+)\]/g)]
+      .map((found) => found[1] as string)
+      .filter((other) => other !== ref);
+    expect(others.length, look).toBeGreaterThanOrEqual(3);
+    for (const other of others)
+      expect(await f.bring(other, `not-a-key-${other.replace(":", "-")}`)).toMatchObject({
+        bring: { state: "unavailable" },
+      });
+    const cards = await page.evaluate(() => window.infinitary.cards.list());
+    expect(cards.filter((card) => card.taskId === "bring-page-kept")).toEqual([]);
+    expect(await f.bring(ref ?? "", "app-key")).toMatchObject({ bring: { state: "waiting" } });
+
+    const site = new URL(f.url).host;
+    const title = SECRET_BRING_CARD_WORDS.title(1, site);
+    await expect(shownCard(page, title)).toBeVisible();
+    const body = cardBody(page, title).locator("body");
+    await expect(body).toContainText(PAGE_TITLE);
+    await expect(body.locator("[data-secret-bring-beside]")).toContainText(LABEL);
+    await expect(body).toContainText(REASON);
+    await expect(body).not.toContainText(KEYS.consumerSecret);
+    await pressBring(page, title);
+
+    expect(decode(await f.run(SECRETS_COMMAND, "status", "app-key"))).toMatchObject({
+      bring: { state: "kept", secrets: [{ outcome: "kept", ref: "production-app-key" }] },
+    });
+    expect(await keptLabels(app)).toEqual({ labels: ["Production app key"], brought: site });
+    expectNowhere(userDataDir, f.said, [KEYS.consumerSecret, TYPED]);
+  } finally {
+    await stopTaskBrowsers(page);
+    await closeSite(f.site);
+    await launched.close();
+  }
+});
+
+test("a key the page changed after the card went up is not kept", async () => {
+  const launched = await launchSecrets();
+  const { app, page, userDataDir } = launched;
+  const f = await signedInConsole(launched, "bring-page-changed");
+  try {
+    const ref = hiddenKeyRef(await f.run(BROWSER_COMMAND, "snapshot"));
+    expect(await f.bring(ref ?? "", "app-key")).toMatchObject({ bring: { state: "waiting" } });
+    const title = SECRET_BRING_CARD_WORDS.title(1, new URL(f.url).host);
+    await expect(shownCard(page, title)).toBeVisible();
+    await showKey(app, f.url, AGAIN.consumerSecret);
+    await pressBring(page, title);
+    expect(decode(await f.run(SECRETS_COMMAND, "status", "app-key"))).toMatchObject({
+      bring: { state: "changed" },
+    });
+    expect((await keptLabels(app)).labels).toEqual([]);
+    expectNowhere(userDataDir, f.said, [KEYS.consumerSecret, AGAIN.consumerSecret]);
+  } finally {
+    await stopTaskBrowsers(page);
+    await closeSite(f.site);
+    await launched.close();
+  }
+});

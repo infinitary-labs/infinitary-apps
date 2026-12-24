@@ -5721,6 +5721,10 @@ secretsBringCannotEmpty
 secretsBringCannotNotText		
 secretsBringCannotTooLarge		
 secretsBringNote		
+secretsBringPageBeside		
+secretsBringPageFine		
+secretsBringPageFrame		
+secretsBringPageTitle		
 secretsBringPicks		
 secretsBringReplaces	version	
 secretsConfirmBackup	home	

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { consoleKeys, HEX_DIGITS, madeUpKeys } from "../../../tests/helpers/madeUpKeys";
 import { KEY_HIDDEN } from "../keyFormats";
-import { hidePageKeys, keyShaped, labelledNodes } from "./keyShapes";
+import { hidePageKeys, keyShaped, labelledNodes, soleKeyIn } from "./keyShapes";
 import type { BrowserNode } from "./outline";
 
 /**
@@ -124,5 +124,43 @@ describe("a key's label", () => {
       text("t2", KEYS.webhookSecret),
     ];
     expect([...labelledNodes(nodes)].sort()).toEqual(["c2", "t2"]);
+  });
+});
+
+// Intent: the approved plan's page source for a bring (INF-17633): "Only a
+// hidden key qualifies", and what moves is the whole key, never a part of one.
+describe("the one key a line hides", () => {
+  const key = KEYS.consumerSecret;
+
+  it("is the whole key, with the line as a person reads it", () => {
+    expect(soleKeyIn(key, false)).toEqual({ value: key, line: KEY_HIDDEN });
+    expect(soleKeyIn(`Secret key: ${key}`, false)).toEqual({
+      value: key,
+      line: `Secret key: ${KEY_HIDDEN}`,
+    });
+    expect(soleKeyIn(`Copy "${key}", then close`, false)).toEqual({
+      value: key,
+      line: `Copy "${KEY_HIDDEN}", then close`,
+    });
+    expect(soleKeyIn(`CONSOLE_SECRET=${key}`, false)).toEqual({
+      value: key,
+      line: `CONSOLE_SECRET=${KEY_HIDDEN}`,
+    });
+    expect(soleKeyIn(KEYS.webhookSecret, true)).toEqual({
+      value: KEYS.webhookSecret,
+      line: KEY_HIDDEN,
+    });
+  });
+
+  it("is refused where the page may show more or less than one whole key", () => {
+    expect(soleKeyIn("Production app", false)).toBe("none");
+    expect(soleKeyIn(KEYS.webhookSecret, false)).toBe("none");
+    expect(soleKeyIn(`${KEY_HIDDEN} ${key}`, false)).toBe("none");
+    expect(soleKeyIn(`${key} ${KEYS.consumerKey}`, false)).toBe("several");
+    expect(soleKeyIn(`https://hooks.example.com/in/${key}`, false)).toBe("address");
+    expect(soleKeyIn(`${key}…`, false)).toBe("masked");
+    expect(soleKeyIn(`${key}••••`, false)).toBe("masked");
+    expect(soleKeyIn(key, false, { after: "Q9z" })).toBe("joined");
+    expect(soleKeyIn(key, false, { before: "1234:" })).toBe("joined");
   });
 });

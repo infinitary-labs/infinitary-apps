@@ -884,12 +884,30 @@ The vocabulary beyond plain text:
 - Sizing: whatever units the body needs; relative ones follow the card.
 
 Links open through the app's safe external opener: https anywhere, plus http to loopback (`localhost`, `127.0.0.1`, `[::1]`) and to genuine `.localhost` subdomains, single-level or nested (`http://app.localhost:1355`, `http://task-1.soapbox.localhost:1355`).
-It also opens http to a name the captain's Private sites list covers (Settings › Integrations › Private sites, `docs/task-browser.md`, "Private sites"), such as `http://macbook:8300/` once `macbook` is listed; an address written out, such as `http://192.168.1.20:8300/`, stays refused even when the list names it, as in task browsers.
+It also opens http to a name the captain's Private sites list covers (Settings › Integrations › Private sites,
+`docs/task-browser.md`,
+"Private sites"),
+such as `http://macbook:8300/` once `macbook` is listed;
+an address written out,
+such as `http://192.168.1.20:8300/`,
+stays refused even when the list names it,
+as in task browsers.
 The windows and phones read the list from the home and hear its changes, the card frame's bridge is fed it as its host feeds task keys, and the main gate reads it again before opening such a link.
 Public http, lookalikes such as `localhost.example.com` or `evillocalhost`, other schemes and addresses without a scheme are ignored without feedback; a bare `name:port` stays words.
 An address written as words in a card's body is a link too (INF-7045): the card frame's bridge wraps each one the opener would take in `<a href data-inf-address>`, on the computer and the phone alike (`src/shared/plugins/frameLinkScript.ts`).
 It links nothing, and unwraps no address too long to open, until the browser has read the whole body, since a rewrite while the body is still being read can lose words or link part of an address; it then does so again whenever the body changes.
-The data behind which words count as an address, the trailing punctuation and unmatched closing bracket it leaves outside, and which addresses the opener takes has one owner, `src/shared/linkify.ts`, which the bridge's text splices in and the phone's contract carries; the bridge's own `addressIn`, `unmatched`, `opens`, `listed` and `writtenOut`, and the phone's `PhoneLinkedWords` for a thread's messages, mirror its trimming and opener logic, so a change to that logic changes all three.
+The data behind which words count as an address,
+the trailing punctuation and unmatched closing bracket it leaves outside,
+and which addresses the opener takes has one owner,
+`src/shared/linkify.ts`,
+which the bridge's text splices in and the phone's contract carries;
+the bridge's own `addressIn`,
+`unmatched`,
+`opens`,
+`listed` and `writtenOut`,
+and the phone's `PhoneLinkedWords` for a thread's messages,
+mirror its trimming and opener logic,
+so a change to that logic changes all three.
 A card's thread links the addresses in its messages the same way, on the computer and the phone (`docs/card-threads.md`, "The shell").
 An address stays words inside a link, button, summary, form field, option, `data-inf-action` or `data-inf-draft` element, `role=button` element, editable area, script, style or drawing; inside a choice's label it links, and a press on it opens it and leaves the choice as it was.
 A panel's words are not a card's: its frame links no address.

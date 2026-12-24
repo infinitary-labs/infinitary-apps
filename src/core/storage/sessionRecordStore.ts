@@ -51,7 +51,7 @@ export type SessionRecordEntry = { type: string; uuid?: string; [key: string]: u
  * What a held copy keeps of an entry: the fields that say what it is and
  * where it sits in its chain. Its words stay in the file (`json`), because a
  * seat's copy grows to hundreds of megabytes and every one of them held
- * parsed filled the main process's heap.
+ * parsed took more of the main process's heap than the file's own size.
  */
 const HELD_FIELDS = ["type", "subtype", "uuid", "parentUuid", "scope", "originalModel"] as const;
 

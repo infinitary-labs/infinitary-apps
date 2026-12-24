@@ -254,8 +254,8 @@ describe("the Claude seat's transcript copy", () => {
     });
   });
 
-  // Issue 2261: the copy was read as one string and every entry held parsed,
-  // so a first mate's long transcript ended the main process, at every start.
+  // Issue 2261: a turn's close could read the copy as one string, and past the
+  // longest a string may be the turn stayed open; every entry was held whole.
   describe("a copy longer than one read", () => {
     /** Past two 4 MB reads, in lines whose two-byte letters fall across where a read ends. */
     const long = (count: number) =>

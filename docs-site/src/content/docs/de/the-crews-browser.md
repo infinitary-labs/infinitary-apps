@@ -177,6 +177,7 @@ Die Liste steht unter **Private Websites** in den Einstellungen → **Integratio
 
 Eine eingetragene Website öffnet sich über https oder http, von jeder Seite aus, wie in einem gewöhnlichen Browser.
 Sie erreicht nie ein Programm, das nur innerhalb des Computers selbst lauscht.
+Ein Link zu einer eingetragenen Website in einer Karte oder ihrem Verlauf öffnet sich ebenfalls in deinem Standardbrowser, über https oder http ([Links in einer Karte](/de/cards-and-decisions/#links-in-a-card)).
 
 ## Käufe und Buchungen sind deine Sache {#purchases-and-bookings-are-yours}
 

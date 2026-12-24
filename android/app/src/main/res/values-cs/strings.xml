@@ -9467,7 +9467,7 @@
     <string name="settingsPolicyUsageConnection">Hlášení využití</string>
     <string name="settingsPolicyUsageConnectionOff">Vypnuto. Využití vaší posádky se neodesílá přes žádné připojení pro hlášení přidané v Nastavení.</string>
     <string name="settingsPrivateSitesEverywhere">Seznam platí na všech vašich počítačích.</string>
-    <string name="settingsPrivateSitesLead">Weby ve vaší kancelářské, domácí nebo VPN síti, které smějí otevírat prohlížeče úkolů.</string>
+    <string name="settingsPrivateSitesLead">Weby ve vaší kancelářské, domácí nebo VPN síti, které smějí otevírat prohlížeče úkolů a odkazy na kartách.</string>
     <string name="settingsPrivateSitesOpen">Web</string>
     <string name="settingsPrivateSitesTitle">Soukromé weby</string>
     <string name="settingsProjectsAccounts">Účty</string>

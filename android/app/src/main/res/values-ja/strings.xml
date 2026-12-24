@@ -8609,7 +8609,7 @@
     <string name="settingsPolicyUsageConnection">使用量の報告</string>
     <string name="settingsPolicyUsageConnectionOff">オフ。乗組員の使用量は、設定で追加した報告先の接続には送られません。</string>
     <string name="settingsPrivateSitesEverywhere">この一覧はすべてのコンピューターに適用されます。</string>
-    <string name="settingsPrivateSitesLead">タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。</string>
+    <string name="settingsPrivateSitesLead">タスクのブラウザーとカードのリンクが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。</string>
     <string name="settingsPrivateSitesOpen">サイト</string>
     <string name="settingsPrivateSitesTitle">プライベートサイト</string>
     <string name="settingsProjectsAccounts">アカウント</string>

@@ -7748,7 +7748,7 @@
 "settingsPolicyUsageConnection" = "Informes de uso";
 "settingsPolicyUsageConnectionOff" = "Desactivados. El uso de tu tripulación no va a ninguna conexión de informes añadida en Ajustes.";
 "settingsPrivateSitesEverywhere" = "La lista se aplica en todas tus computadoras.";
-"settingsPrivateSitesLead" = "Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir.";
+"settingsPrivateSitesLead" = "Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas y los enlaces de las tarjetas pueden abrir.";
 "settingsPrivateSitesOpen" = "Sitio";
 "settingsPrivateSitesTitle" = "Sitios privados";
 "settingsProjectsAccounts" = "Cuentas";

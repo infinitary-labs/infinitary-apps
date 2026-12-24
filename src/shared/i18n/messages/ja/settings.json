@@ -2052,7 +2052,7 @@
   "settingsPolicyUsageConnection": "使用量の報告",
   "settingsPolicyUsageConnectionOff": "オフ。乗組員の使用量は、設定で追加した報告先の接続には送られません。",
   "settingsPrivateSitesEverywhere": "この一覧はすべてのコンピューターに適用されます。",
-  "settingsPrivateSitesLead": "タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。",
+  "settingsPrivateSitesLead": "タスクのブラウザーとカードのリンクが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。",
   "settingsPrivateSitesOpen": "サイト",
   "settingsPrivateSitesTitle": "プライベートサイト",
   "settingsProjectsAccounts": "アカウント",

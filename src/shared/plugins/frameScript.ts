@@ -153,7 +153,8 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  * once the host names them (`tasks`, `entries`): `FRAME_LINK_SCRIPT`
  * (./frameLinkScript.ts) posts the one-way `task` and `entry` messages. Its
  * ADDRESSES written as words are linked once a card's host says so
- * (`addresses` on `keys`), and open as any link does.
+ * (`addresses` on `keys`), and open as any link does; the host's `sites`
+ * names the Private sites whose plain http addresses link too.
  *
  * A finger's PRESS held from 0.12 s up, and in Point at any press on a part,
  * acts on its own release: `FRAME_PRESS_SCRIPT` (./framePressScript.ts)
@@ -254,7 +255,7 @@ export const FRAME_BRIDGE_SCRIPT = `${CLASSIC_WEBRTC_GUARD}(function () {
   var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
-  var addresses = { on: false };
+  var addresses = { on: false, sites: [] };
   var caps = { pictures: false, escape: false, expand: false, sound: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
@@ -525,6 +526,14 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         if (typeof key === "string") { known[key] = true; any = true; }
       });
       keys.known = any ? known : null;
+      rewriteLinks();
+    } else if (data.type === "sites") {
+      addresses.sites = (Array.isArray(data.sites) ? data.sites : []).filter(function (site) { return typeof site === "string"; });
+      if (document.readyState === "loading") return;
+      if (unlinkClosed()) {
+        sizeWatch.takeRecords();
+        keyWatch.takeRecords();
+      }
       rewriteLinks();
     } else if (data.type === "lit") {
       keys.lit = typeof data.key === "string" ? data.key : null;

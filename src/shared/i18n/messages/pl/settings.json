@@ -2181,7 +2181,7 @@
   "settingsPolicyUsageConnection": "Raportowanie użycia",
   "settingsPolicyUsageConnectionOff": "Wyłączone. Użycie twojej załogi nie trafia do żadnego połączenia raportującego dodanego w Ustawieniach.",
   "settingsPrivateSitesEverywhere": "Lista obowiązuje na wszystkich twoich komputerach.",
-  "settingsPrivateSitesLead": "Strony w twojej sieci firmowej, domowej lub VPN, które mogą otwierać przeglądarki zadań.",
+  "settingsPrivateSitesLead": "Strony w twojej sieci firmowej, domowej lub VPN, które mogą otwierać przeglądarki zadań i linki na kartach.",
   "settingsPrivateSitesOpen": "Strona",
   "settingsPrivateSitesTitle": "Strony prywatne",
   "settingsProjectsAccounts": "Konta",

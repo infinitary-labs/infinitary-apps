@@ -397,6 +397,13 @@ export function useFrameController(
     );
   }, [taskKeys]);
 
+  const privateSites = spec.privateSites?.join(" ");
+  useEffect(() => {
+    controllerRef.current?.setPrivateSites(
+      privateSites === undefined ? undefined : privateSites.split(" ").filter(Boolean),
+    );
+  }, [privateSites]);
+
   const litKey = spec.litKey ?? null;
   useEffect(() => {
     controllerRef.current?.setLitKey(litKey);

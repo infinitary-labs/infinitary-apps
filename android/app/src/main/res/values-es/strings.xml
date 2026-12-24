@@ -9181,7 +9181,7 @@
     <string name="settingsPolicyUsageConnection">Informes de uso</string>
     <string name="settingsPolicyUsageConnectionOff">Desactivados. El uso de tu tripulación no va a ninguna conexión de informes añadida en Ajustes.</string>
     <string name="settingsPrivateSitesEverywhere">La lista se aplica en todas tus computadoras.</string>
-    <string name="settingsPrivateSitesLead">Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir.</string>
+    <string name="settingsPrivateSitesLead">Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas y los enlaces de las tarjetas pueden abrir.</string>
     <string name="settingsPrivateSitesOpen">Sitio</string>
     <string name="settingsPrivateSitesTitle">Sitios privados</string>
     <string name="settingsProjectsAccounts">Cuentas</string>

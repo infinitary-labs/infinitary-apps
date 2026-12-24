@@ -9467,7 +9467,7 @@
     <string name="settingsPolicyUsageConnection">Raportowanie użycia</string>
     <string name="settingsPolicyUsageConnectionOff">Wyłączone. Użycie twojej załogi nie trafia do żadnego połączenia raportującego dodanego w Ustawieniach.</string>
     <string name="settingsPrivateSitesEverywhere">Lista obowiązuje na wszystkich twoich komputerach.</string>
-    <string name="settingsPrivateSitesLead">Strony w twojej sieci firmowej, domowej lub VPN, które mogą otwierać przeglądarki zadań.</string>
+    <string name="settingsPrivateSitesLead">Strony w twojej sieci firmowej, domowej lub VPN, które mogą otwierać przeglądarki zadań i linki na kartach.</string>
     <string name="settingsPrivateSitesOpen">Strona</string>
     <string name="settingsPrivateSitesTitle">Strony prywatne</string>
     <string name="settingsProjectsAccounts">Konta</string>

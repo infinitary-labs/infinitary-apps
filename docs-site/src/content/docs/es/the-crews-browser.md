@@ -177,6 +177,7 @@ La lista está en **Sitios privados**, en Configuración → **Integraciones**, 
 
 Un sitio de la lista se abre por https o http, desde cualquier página, como en un navegador normal.
 Nunca alcanza un programa que solo escucha dentro de la propia computadora.
+Un enlace a un sitio de la lista en una tarjeta o en su hilo también se abre en tu navegador predeterminado, por https o http ([Enlaces en una tarjeta](/es/cards-and-decisions/#links-in-a-card)).
 
 ## Las compras y las reservas son tuyas {#purchases-and-bookings-are-yours}
 

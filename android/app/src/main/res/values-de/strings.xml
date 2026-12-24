@@ -8895,7 +8895,7 @@
     <string name="settingsPolicyUsageConnection">Nutzungsberichte</string>
     <string name="settingsPolicyUsageConnectionOff">Aus. Die Nutzung deiner Crew geht an keine Berichtsverbindung, die in den Einstellungen hinzugefügt wurde.</string>
     <string name="settingsPrivateSitesEverywhere">Die Liste gilt auf all deinen Computern.</string>
-    <string name="settingsPrivateSitesLead">Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen.</string>
+    <string name="settingsPrivateSitesLead">Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser und Links auf Karten öffnen dürfen.</string>
     <string name="settingsPrivateSitesOpen">Website</string>
     <string name="settingsPrivateSitesTitle">Private Websites</string>
     <string name="settingsProjectsAccounts">Konten</string>

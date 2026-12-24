@@ -691,3 +691,46 @@ it("a turn that fails where the task landed closes it only once the copy it left
     await w.close();
   }
 });
+
+// A close asked in the same window waits for the same step; whichever was asked first, the
+// close's own reason stands, as when a turn ends after its task closed.
+it.each(
+  (["close", "discard"] as const).flatMap((ask) =>
+    (["the turn fails first", "the close is asked first"] as const).map((order) => ({
+      ask,
+      order,
+    })),
+  ),
+)("a turn that fails beside a $ask, $order: the task keeps the $ask's reason", async (c) => {
+  const w = world();
+  try {
+    w.holdRemoval();
+    w.deliverPack.resolve();
+    w.deliverCopy.resolve();
+    await w.h.supervisor.adoptPlaced(TASK);
+    await w.h.supervisor.moves.requestComputerMove(TASK, DESTINATION, "captain");
+    await w.retiring.promise;
+    const landed = w.latestClient();
+    if (!landed?.isStreaming()) throw new Error("the crewmate did not go on where it landed");
+    const failFirst = c.order === "the turn fails first";
+    if (failFirst) landed.failPrompt("the model client stopped answering");
+    await tick();
+    const closing = askClose(w, c.ask);
+    await tick();
+    if (!failFirst) landed.failPrompt("the model client stopped answering");
+    await tick();
+    expect(w.record().status).toBe("active");
+    w.deliverRemoval.resolve();
+    await closing;
+    await w.drain();
+    await tick();
+    expect(w.record()).toMatchObject(
+      c.ask === "close"
+        ? { status: "done", closedReason: "answered" }
+        : { status: "dropped", closedReason: "discarded" },
+    );
+    expect(w.live()).toEqual([]);
+  } finally {
+    await w.close();
+  }
+});

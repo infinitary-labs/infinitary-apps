@@ -706,17 +706,20 @@ export class TaskClosing {
     typed?: TypedFailure,
     closed?: () => void,
   ): void {
+    // A record another close already ended keeps its own reason and the wakes
+    // that close queued: one can end it while this close waits below.
+    const record = this.host.tasks.get(taskId);
+    if (record && TaskService.isClosed(record)) {
+      closed?.();
+      return;
+    }
     // The close door: a cancel or a failure asked while a move holds the
     // task's stay closes once the move landed or stayed, where the task is then.
     const stays = this.host.tasks.stays;
     if (stays.door(taskId, "close").kind === "wait") {
       void stays
         .enter(taskId, "close")
-        .then(async (door) => {
-          if (door.kind !== "pass") {
-            closed?.();
-            return;
-          }
+        .then(async () => {
           // The move opened its conversation again meanwhile.
           await this.host.stopRuntime(taskId);
           this.closeRecord(taskId, status, error, actor, typed, closed);
@@ -724,11 +727,7 @@ export class TaskClosing {
         .catch((caught: unknown) => console.warn(`[close] ${taskId}: ${String(caught)}`));
       return;
     }
-    const record = this.host.tasks.get(taskId);
-    const merged =
-      status === "failed" && record && !TaskService.isClosed(record)
-        ? mergedClose(record)
-        : undefined;
+    const merged = status === "failed" && record ? mergedClose(record) : undefined;
     // A record closed with no crewmate running - its conversation let go
     // between turns - ends its build in the personal workspace here, or
     // later edits there keep naming a closed task (INF-3307 row 16).

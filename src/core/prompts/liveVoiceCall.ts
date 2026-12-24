@@ -62,14 +62,17 @@ export const FINISHES_LAST = "finishes_last";
  * The voice's work tool: the request goes to the first mate's own turn, which
  * writes its result. Its description names a lasting wish as rule 1 does,
  * because under rule 1 alone Gemini 3.8 Live answered "From now on, talk a bit
- * slower on calls." itself in two of three replay calls; GPT-Live reads no
- * tool description and has the wish in its delegation policy.
+ * slower on calls." itself in two of three replay calls. It sets asks about
+ * this call apart as rule 2 does, because with the wish alone Grok Voice
+ * started work for "Can you speak a bit slower?" in all four calls that asked
+ * it, and without the speaking example Gemini 3.8 Live missed the wish again.
+ * GPT-Live reads no tool description and has the wish in its delegation policy.
  */
 export const WORK_TOOL: VoiceTool = {
   kind: "work",
   name: "work",
   description:
-    "How you act in the app and with the crew: do what the captain asked, look up its current state, or keep a wish for how things go from now on, such as how you speak on calls, which saying yes alone never keeps. Its result, what you did or found, arrives later.",
+    "How you act in the app and with the crew: do what the captain asked, look up its current state, or keep a wish for how things go from now on, such as how you speak on calls, which saying yes alone never keeps. How you speak on this call alone is yours to change without it. Its result, what you did or found, arrives later.",
   parameters: {
     request: {
       description:

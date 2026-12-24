@@ -896,14 +896,20 @@ struct PhoneRecordMoreFacts: View {
         VStack(alignment: .leading, spacing: PhoneTaskRecord.rowGap) {
             ForEach(more.facts, id: \.id) { fact in
                 PhoneFactRow(label: fact.term, among: more.facts.map(\.term), share: Self.labelShare) {
-                    HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
-                        Text(fact.value).foregroundStyle(PhoneTheme.text)
-                        if let source = fact.source { Text(source).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
+                    // Side by side with no room, each breaks inside its words, so the source then goes under the value.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) { valueAndSource(fact) }
+                        VStack(alignment: .leading, spacing: 2) { valueAndSource(fact) }
                     }
                 }.accessibilityElement(children: .contain).accessibilityIdentifier("task-record-\(fact.term.lowercased())")
             }
             if !more.helper.isEmpty { Text(more.helper).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
         }.fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private func valueAndSource(_ fact: PhoneRecord.Fact) -> some View {
+        Text(fact.value).foregroundStyle(PhoneTheme.text)
+        if let source = fact.source { Text(source).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
     }
 }
 

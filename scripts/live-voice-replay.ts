@@ -238,16 +238,11 @@ class ProtocolLog {
       /"(audio|delta|content)":\s*"([A-Za-z0-9+/=]{120,})"/g,
       (_all, field: string, audio: string) => `"${field}":"<audio, peak ${peak(audio)}>"`,
     );
-    // Long text such as instructions and tool descriptions keeps its start and
-    // its end, where pace and call-first words go, so the fields after it in a
-    // setup or its echo stay on the line.
-    const brief = short.replace(
-      /"((?:[^"\\]|\\.){600,})"/g,
-      (_all, value: string) =>
-        `"${value.slice(0, 80)}…<${value.length - 480} characters>…${value.slice(-400)}"`,
+    this.lines.push(
+      withoutKeys(
+        `${((Date.now() - this.startedAt) / 1_000).toFixed(2)} ${way} ${short.slice(0, 1_500)}`,
+      ),
     );
-    const at = ((Date.now() - this.startedAt) / 1_000).toFixed(2);
-    this.lines.push(withoutKeys(`${at} ${way} ${brief.slice(0, 8_000)}`));
   }
 
   watch<S extends Socket>(socket: S, rewrite: (message: string) => string = (same) => same): S {

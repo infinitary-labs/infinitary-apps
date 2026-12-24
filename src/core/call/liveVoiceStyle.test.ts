@@ -133,6 +133,7 @@ function expected(pick: LiveVoicePick, style: Style): Record<string, unknown> {
       return today;
     case "openrouter/x-ai/grok-voice":
       if (style.speaker) set(["voice"], style.speaker);
+      if (speed) set(["audio", "output", "speed"], speed);
       return today;
     case "openai/gpt-live-1.2":
       if (style.speaker) set(["audio", "output", "voice"], style.speaker);
@@ -165,7 +166,6 @@ function expected(pick: LiveVoicePick, style: Style): Record<string, unknown> {
 
 /** The voices whose provider takes no speed field, whose pace goes in the instructions. */
 const PACE_IN_WORDS = new Set([
-  "openrouter/x-ai/grok-voice",
   "openai/gpt-live-1.2",
   "gemini/gemini-3.1-flash-live",
   "bedrock/amazon.nova-2-5-sonic",

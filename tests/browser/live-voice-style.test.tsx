@@ -122,16 +122,16 @@ test("sends each choice as it is made: a voice, a pace and a wait", async () => 
 });
 
 test("names the setting a provider refused, and says a pace without a field is only asked for", async () => {
-  const router = { source: "openrouter", model: "x-ai/grok-voice", name: "Grok Voice" } as const;
+  const router = { source: "openai", model: "gpt-live-1.2", name: "GPT-Live 1.2" } as const;
   const routed = liveVoiceStyleAbilities(router);
   render({
     ...PICKED,
     pick: { source: router.source, model: router.model },
     models: [router],
-    approvals: { openrouter: 1 },
+    approvals: { openai: 1 },
     sources: [
       {
-        source: "openrouter",
+        source: "openai",
         state: "ready",
         voices: [{ model: router.model, name: router.name, moves: "full" }],
       },
@@ -144,7 +144,7 @@ test("names the setting a provider refused, and says a pace without a field is o
         model: router.model,
         speakers: [...routed.speakers],
         standard: routed.standard,
-        speaker: "ara",
+        speaker: routed.speakers[1]?.id ?? null,
         pace: routed.pace,
         wait: routed.wait,
         refused: ["speaker"],
@@ -154,7 +154,7 @@ test("names the setting a provider refused, and says a pace without a field is o
   await shown("[data-live-voice-style]");
   expect(notes()).toEqual([
     m.settingsLiveVoiceStyleRefused({
-      provider: liveVoiceSourceName("openrouter"),
+      provider: liveVoiceSourceName("openai"),
       settings: m.settingsLiveVoiceStyleVoice(),
       model: router.name,
     }),

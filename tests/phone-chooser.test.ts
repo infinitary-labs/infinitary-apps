@@ -17,10 +17,10 @@ import {
   type PartReach,
   type PartTable,
   PHONE_BUDGET_MS,
+  PHONE_CATALOG,
   packageTestInputs,
   packageTestJob,
   packageTestsAlone,
-  PHONE_CATALOG,
   partFamily,
   partReach,
   partTimes,
@@ -44,7 +44,7 @@ import {
   PHONE_MESSAGES_PATH as GENERATED_WORDS,
   PHONE_WORDS_FIXTURE,
 } from "../scripts/generate-messages";
-import { hostCodeReach } from "../scripts/phone-card-modules";
+import { catalogHosts, hostCodeReach } from "../scripts/phone-card-modules";
 import { PHONE_JOB_BUDGET_MS } from "../scripts/phone-deadlines";
 import { phoneFileOwners, unownedPhoneFiles } from "../scripts/phone-part-owners";
 import {
@@ -1518,8 +1518,23 @@ describe("the phone's card catalog file", () => {
     expect(reach("bc8e70320cb")).toEqual([]);
   });
 
-  it("keeps every part when no host could be read", () => {
-    expect(reach("0cb81e42694", new Map())).toBeUndefined();
+  it("keeps every part when a host the record names could not be read", () => {
+    const record = {
+      "CardCatalog.generated.js": [],
+      "CardHost.generated.js": [],
+      "PanelHost.generated.js": [],
+    };
+    expect(catalogHosts(PHONE_CATALOG, record, (path) => hosts[path])).toEqual(read);
+    const unread = catalogHosts(PHONE_CATALOG, record, (path) =>
+      path === panel ? undefined : hosts[path],
+    );
+    expect(reach("0cb81e42694", unread)).toBeUndefined();
+    expect(
+      reach(
+        "0cb81e42694",
+        catalogHosts(PHONE_CATALOG, undefined, (path) => hosts[path]),
+      ),
+    ).toBeUndefined();
   });
 });
 

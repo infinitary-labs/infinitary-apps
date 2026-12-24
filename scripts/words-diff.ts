@@ -1,7 +1,8 @@
 /**
  * How the iPhone and Android choosers read which catalog messages a change to a generated words file changed
  * (docs/testing.md, "The phone check on request" and "The Android check on request"). Both apps bundle the same card
- * and panel hosts, so one reader serves both; each chooser then keeps the parts whose own code calls a changed message.
+ * and panel hosts and card catalog file, so one reader serves both; each chooser then keeps the parts whose own code
+ * calls a changed message.
  */
 
 export type Hunk = { oldStart: number; removed: string[]; newStart: number; added: number };

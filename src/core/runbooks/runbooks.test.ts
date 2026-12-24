@@ -6,6 +6,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -36,6 +37,7 @@ import { computerCleanupStaysOn } from "../storage/computerCleanupMigration";
 import { openDatabase, openInMemoryDatabase } from "../storage/db";
 import { MIGRATIONS } from "../storage/migrations";
 import { SettingsStore } from "../storage/settingsStore";
+import { checkRunbookFiles } from "./runbookFiles";
 import { BUILTIN_RUNBOOK_ORDER, crewServing, Runbooks, stageRunbookSkills } from "./runbooks";
 
 const root = join(__dirname, "../../../resources/runbooks");
@@ -1649,5 +1651,59 @@ describe("the first mate's explainer rules for a quick answer's replies", () => 
     const listed = books.list().find((entry) => entry.name === "bad-placeholder");
     expect(listed?.error).toContain("{{tool:not_a_real_tool}}");
     expect(() => books.crew(code)).not.toThrow();
+  });
+  // Intent: issue #751, the .DS_Store Finder writes into any folder it opens breaks no runbook.
+  it("ignores Finder's .DS_Store in the personal folder and in a runbook, and serves none of it", () => {
+    const personal = join(scratchDir("inf-finder-runbook-"), "runbooks");
+    const books = new Runbooks(root, fixture().settings, () => [], personal);
+    books.copy("formal-verification", "my-checks", "My checks");
+    const dir = join(personal, "my-checks");
+    for (const folder of [".", "messages", "skills/formal-verification"])
+      writeFileSync(join(dir, folder, ".DS_Store"), "Bud1");
+    writeFileSync(join(personal, ".DS_Store"), "Bud1");
+    const yours = books.list().filter((book) => book.source !== "builtin");
+    expect(yours.map((book) => [book.name, book.error])).toEqual([["My checks", undefined]]);
+    books.set("my-checks", true);
+    const skill = books.crew(code).skills.find((skill) => skill.name === "formal-verification");
+    expect(Object.keys(skill?.files ?? {})).toContain("SKILL.md");
+    expect(Object.keys(skill?.files ?? {})).not.toContain(".DS_Store");
+  });
+  // Intent: issue #751 asks that Finder's own file be ignored; anything else keeps its diagnosis.
+  it("still reports a link or folder named .DS_Store, and reads no declared content from the file", () => {
+    const personal = join(scratchDir("inf-finder-lookalike-"), "runbooks");
+    const books = new Runbooks(root, fixture().settings, () => [], personal);
+    books.copy("formal-verification", "my-checks", "My checks");
+    const dir = join(personal, "my-checks");
+    const error = () => books.list().find((book) => book.path === dir)?.error;
+    symlinkSync(dir, join(personal, ".DS_Store"), "dir");
+    expect(books.list().find((book) => book.name === ".DS_Store")?.error).toBe(
+      "A runbook must be a plain folder.",
+    );
+    mkdirSync(join(dir, "messages", ".DS_Store"));
+    expect(error()).toContain("messages/.DS_Store names no language");
+    rmSync(join(dir, "messages", ".DS_Store"), { recursive: true });
+    expect(error()).toBeUndefined();
+    const path = join(dir, "runbook.json");
+    const manifest = JSON.parse(readFileSync(path, "utf8"));
+    manifest.cardSections[0].partials.count = "sections/.DS_Store";
+    writeFileSync(path, JSON.stringify(manifest));
+    writeFileSync(join(dir, "sections", ".DS_Store"), "Bud1");
+    expect(error()).toContain("sections/.DS_Store is not a file in the runbook's folder");
+  });
+  // Intent: issue #751, rules brought by a runbook still load after Finder opens their folder.
+  it("loads the shipped Heartbeat rule beside Finder metadata, but refuses lookalikes", () => {
+    const dir = join(scratchDir("inf-finder-rules-"), "heartbeat");
+    cpSync(join(root, "heartbeat"), dir, { recursive: true });
+    const read = () =>
+      checkRunbookFiles(dir, { author: "Infinitary Labs", version: "1.0.0" }, { rulesZone: "UTC" });
+    const metadata = join(dir, "rules", ".DS_Store");
+    writeFileSync(metadata, "Bud1");
+    expect(read().rules?.map(({ key }) => key)).toEqual(["heartbeat"]);
+    rmSync(metadata);
+    symlinkSync(join(dir, "rules", "heartbeat.md"), metadata);
+    expect(read).toThrow("A runbook cannot hold symbolic links.");
+    rmSync(metadata);
+    mkdirSync(metadata);
+    expect(read).toThrow("rules/.DS_Store is not a rule's .json or .md file.");
   });
 });

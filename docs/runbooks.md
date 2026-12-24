@@ -93,6 +93,8 @@ Built-in runbooks and the person's own runbooks are never blocked by this key.
 An installed manifest uses the bundle's schema and additionally names `author` and `version`.
 An added runbook may hold no `rules` folder: one that does reads as unreadable, also when it was added before runbooks brought rules ("Rules a runbook brings").
 The admission reader, `checkRunbookFiles`, accepts Markdown, text, JSON, HTML, CSS and pictures as plain files, not symlinks or executable source.
+The `.DS_Store` file Finder leaves in a folder it opens is ignored in the personal runbooks folder and inside a runbook, including its `rules` folder.
+It never supplies a skill file, a template, a schema, a brief or an automation rule; a link or folder of that name is checked like any other (`src/shared/finderMetadata.ts`).
 Section paths stay inside the folder and name plain text; skills and parts name folders.
 Crew sections and Markdown files under `skills` may use `{{tool:<name>}}` placeholders to refer to any bridged crewmate app tool (`src/core/axi/appToolWords.ts`); the host expands them for the session's active mode when serving or staging, and `checkRunbookFiles` refuses an unknown tool name so a typo surfaces as an unreadable runbook instead of failing at crewmate start.
 The same check runs when the global runbook root reads an installed folder, so an added script or escaping path on disk withdraws that runbook from reach.

@@ -645,6 +645,14 @@ jobs:
       - name: Run a terminal step's wrapper in Windows PowerShell
         if: ${{ !inputs.tests }}
         run: pnpm exec vitest run src/core/terminalStep/wrapper.integration.test.ts
+      # A terminal step's opener on Windows (docs/required-actions.md, "A step
+      # that runs in your terminal"): the Windows PowerShell fallback writes
+      # the wrapper's pid file. It opens one terminal window and ends its
+      # wrapper, writing only a throwaway folder under the runner's temporary
+      # folder.
+      - name: Open a terminal step on Windows
+        if: ${{ !inputs.tests }}
+        run: pnpm exec vitest run src/core/terminalStep/opener.integration.test.ts
       # A hook's line under the real cmd.exe (docs/hooks.md, "Where it runs"):
       # one whose program is missing stops the call, as sh's exit 127 does,
       # though cmd.exe answers it with exit 1. It writes only throwaway files

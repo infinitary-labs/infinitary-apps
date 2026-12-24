@@ -8,7 +8,7 @@ import { claimFreeDisplay } from "./ownDisplay";
 // Xvfb came to take it. The rule, in one sentence: of the runs that start on one computer, no two
 // are ever given the same display, and each that is not killed gets one, whatever order their
 // steps fall in, whether or not an ended run left its lock, and wherever one of them is killed
-// (docs/helper.md, "A display no X server holds"). None leaves its turn behind either, which every
+// (docs/helper/a-display-for-each-start.md). None leaves its turn behind either, which every
 // later run would take for a start at work and skip that display.
 //
 // A bounded check: starts of the app's own claim, each with a process number of its own, over one

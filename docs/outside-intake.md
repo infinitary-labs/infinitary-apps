@@ -110,7 +110,8 @@ The app records it as heard from the maintainer (`docs/knowledge.md`, "Heard fro
 Whether a write is one the words allow is the send task's judgment, so tight words keep it narrow.
 No run approval plainly follows this method, so no direction sends one: every run on an outside pull request waits for the maintainer's click ("Check starts").
 With no such direction, or once it is revised without the maintainer's words or retired, every write a send task makes waits for the click; to stop a send task's writes going out on their own, the maintainer tells the first mate to retire it.
-The direction does not reach GitHub's side: setting `GITHUB_SENDS` in `scripts/intake/sending.mjs` to false on `main` stops its replies, or, at once, disabling the `intake-shadow` workflow on GitHub ("On GitHub").
+The direction does not reach GitHub's side: setting `GITHUB_SENDS` in `scripts/intake/sending.mjs` to false on `main`, or disabling the `intake-shadow` workflow on GitHub, keeps any later run from replying ("On GitHub").
+A run already going or waiting can still reply after either, so cancel those `intake-shadow` runs too.
 
 ### Standing answers
 
@@ -296,7 +297,7 @@ While GitHub's side posts, an issue with neither label belongs to it at first: a
 GitHub stops posting 15 minutes before that, so the two never answer one issue (`scripts/intake/sending.mjs`).
 Pull requests, closed items, handed-over issues and issues with news never wait for it.
 
-A round other than the day's first sees comments and pushes since the previous round started, which is every act that can have moved an item's clock since then; an item filed earlier whose comments show no crew reply in that window, and no new outside act, is left for the day's first round.
+A round other than the day's first sees comments and pushes since the previous round started, or since 6 hours before that while GitHub's side posts, which is every act that can have moved an item's clock since then; an item filed earlier whose comments show no crew reply in that window, and no new outside act, is left for the day's first round.
 The first round of each day, given "none today", sees every open item's comments, so an item an earlier round left, or one only its comments show is owed a reply, waits at most a day.
 An item already in flight, named on the first line of an open drafts or asks follow-up, picks task or send task, is left out until that task closes, so a reply waiting to go out or on the maintainer's card is never drafted twice.
 

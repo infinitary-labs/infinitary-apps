@@ -4643,6 +4643,7 @@
   {"said":{"m":"secretsSealAccess","a":{"computer":"‹computer›","user":"‹user›"}},"words":"For automatic unlock, add ‹user› to the tss group on ‹computer›. This gives the account access to the entire TPM. Other tss members could open Secrets if they get the sealed files."},
   {"said":{"m":"secretsSealAction"},"words":"Recover Secrets"},
   {"said":{"m":"secretsSealCopyLocked"},"words":"The keyring is locked. Unlock it so Infinitary can update the recovery copy, then try again."},
+  {"said":{"m":"secretsSealGranted","a":{"computer":"‹computer›"}},"words":"The account now has permission to use the TPM. Restart ‹computer› and unlock the keyring once for automatic unlock on later restarts."},
   {"said":{"m":"secretsSealGroup"},"words":"Other members of the tss group can also open them."},
   {"said":{"m":"secretsSealLibraries"},"words":"To open Secrets automatically, install the TPM libraries (libtss2 or tpm2-tss)."},
   {"said":{"m":"secretsSealNoCopy"},"words":"The TPM couldn’t open Secrets. Without a usable keyring copy, use a backup or start over in Settings, Secrets."},

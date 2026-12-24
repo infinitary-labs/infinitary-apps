@@ -5380,6 +5380,7 @@
 "secretsSealAccess" = "Pour le déverrouillage automatique, ajoutez le compte %2$@ au groupe tss sur %1$@. Le compte aura alors accès à l’ensemble du TPM. Les autres membres de tss pourraient ouvrir les secrets s’ils obtenaient les fichiers scellés.";
 "secretsSealAction" = "Récupérer les secrets";
 "secretsSealCopyLocked" = "Le trousseau est verrouillé. Déverrouillez-le pour qu’Infinitary puisse mettre à jour la copie de récupération, puis réessayez.";
+"secretsSealGranted" = "Le compte a maintenant l’autorisation d’utiliser le TPM. Redémarrez %1$@ et déverrouillez le trousseau une fois pour que les secrets se déverrouillent automatiquement aux prochains redémarrages.";
 "secretsSealGroup" = "Les autres membres du groupe tss peuvent aussi les ouvrir.";
 "secretsSealLibraries" = "Pour ouvrir les secrets automatiquement, installez les bibliothèques TPM (libtss2 ou tpm2-tss).";
 "secretsSealNoCopy" = "Le TPM n’a pas pu ouvrir les secrets. Sans copie utilisable dans le trousseau, utilisez une sauvegarde ou repartez de zéro dans Réglages → Secrets.";

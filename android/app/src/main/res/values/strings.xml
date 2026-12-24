@@ -6267,6 +6267,7 @@
     <string name="secretsSealAccess">For automatic unlock, add %2$s to the tss group on %1$s. This gives the account access to the entire TPM. Other tss members could open Secrets if they get the sealed files.</string>
     <string name="secretsSealAction">Recover Secrets</string>
     <string name="secretsSealCopyLocked">The keyring is locked. Unlock it so Infinitary can update the recovery copy, then try again.</string>
+    <string name="secretsSealGranted">The account now has permission to use the TPM. Restart %1$s and unlock the keyring once for automatic unlock on later restarts.</string>
     <string name="secretsSealGroup">Other members of the tss group can also open them.</string>
     <string name="secretsSealLibraries">To open Secrets automatically, install the TPM libraries (libtss2 or tpm2-tss).</string>
     <string name="secretsSealNoCopy">The TPM couldn’t open Secrets. Without a usable keyring copy, use a backup or start over in Settings, Secrets.</string>

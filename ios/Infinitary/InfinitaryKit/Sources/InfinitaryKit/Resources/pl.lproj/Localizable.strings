@@ -5380,6 +5380,7 @@
 "secretsSealAccess" = "Aby włączyć automatyczne odblokowywanie, dodaj konto %2$@ do grupy tss na komputerze %1$@. Konto uzyska dostęp do całego modułu TPM. Inni członkowie tss też mogą otworzyć sekrety, jeśli zdobędą zapieczętowane pliki.";
 "secretsSealAction" = "Odzyskaj sekrety";
 "secretsSealCopyLocked" = "Baza kluczy jest zablokowana. Odblokuj ją, aby Infinitary mogło zaktualizować kopię do odzyskiwania, i spróbuj ponownie.";
+"secretsSealGranted" = "Konto ma już uprawnienia do korzystania z modułu TPM. Uruchom komputer %1$@ ponownie i raz odblokuj bazę kluczy, aby przy kolejnych uruchomieniach sekrety odblokowywały się automatycznie.";
 "secretsSealGroup" = "Inni członkowie grupy tss też mogą je otworzyć.";
 "secretsSealLibraries" = "Aby otwierać sekrety automatycznie, zainstaluj biblioteki TPM (libtss2 lub tpm2-tss).";
 "secretsSealNoCopy" = "Moduł TPM nie mógł otworzyć sekretów. Jeśli nie można użyć kopii w bazie kluczy, skorzystaj z kopii zapasowej lub zacznij od nowa w Ustawieniach → Sekrety.";

@@ -6488,6 +6488,7 @@
     <string name="secretsSealAccess">Para el desbloqueo automático, añade la cuenta %2$s al grupo tss en %1$s. Así tendrá acceso a todo el TPM. Otros miembros de tss podrían abrir Secretos si consiguen los archivos sellados.</string>
     <string name="secretsSealAction">Recuperar secretos</string>
     <string name="secretsSealCopyLocked">El llavero está bloqueado. Desbloquéalo para que Infinitary pueda actualizar la copia de recuperación y vuelve a intentarlo.</string>
+    <string name="secretsSealGranted">La cuenta ya tiene permiso para usar el TPM. Reinicia %1$s y desbloquea el llavero una vez para que Secretos se desbloquee automáticamente en los siguientes reinicios.</string>
     <string name="secretsSealGroup">Los demás miembros del grupo tss también pueden abrirlos.</string>
     <string name="secretsSealLibraries">Para abrir Secretos automáticamente, instala las bibliotecas del TPM (libtss2 o tpm2-tss).</string>
     <string name="secretsSealNoCopy">El TPM no pudo abrir Secretos. Si no hay una copia utilizable en el llavero, usa una copia de seguridad o empieza de nuevo en Ajustes → Secretos.</string>

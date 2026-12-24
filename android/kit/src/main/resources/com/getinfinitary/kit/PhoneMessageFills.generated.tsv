@@ -5600,6 +5600,7 @@ secretsRowsTitle	count	count
 secretsSealAccess	computer,user	
 secretsSealAction		
 secretsSealCopyLocked		
+secretsSealGranted	computer	
 secretsSealGroup		
 secretsSealLibraries		
 secretsSealNoCopy		

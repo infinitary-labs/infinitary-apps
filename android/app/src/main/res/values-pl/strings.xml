@@ -6709,6 +6709,7 @@
     <string name="secretsSealAccess">Aby włączyć automatyczne odblokowywanie, dodaj konto %2$s do grupy tss na komputerze %1$s. Konto uzyska dostęp do całego modułu TPM. Inni członkowie tss też mogą otworzyć sekrety, jeśli zdobędą zapieczętowane pliki.</string>
     <string name="secretsSealAction">Odzyskaj sekrety</string>
     <string name="secretsSealCopyLocked">Baza kluczy jest zablokowana. Odblokuj ją, aby Infinitary mogło zaktualizować kopię do odzyskiwania, i spróbuj ponownie.</string>
+    <string name="secretsSealGranted">Konto ma już uprawnienia do korzystania z modułu TPM. Uruchom komputer %1$s ponownie i raz odblokuj bazę kluczy, aby przy kolejnych uruchomieniach sekrety odblokowywały się automatycznie.</string>
     <string name="secretsSealGroup">Inni członkowie grupy tss też mogą je otworzyć.</string>
     <string name="secretsSealLibraries">Aby otwierać sekrety automatycznie, zainstaluj biblioteki TPM (libtss2 lub tpm2-tss).</string>
     <string name="secretsSealNoCopy">Moduł TPM nie mógł otworzyć sekretów. Jeśli nie można użyć kopii w bazie kluczy, skorzystaj z kopii zapasowej lub zacznij od nowa w Ustawieniach → Sekrety.</string>

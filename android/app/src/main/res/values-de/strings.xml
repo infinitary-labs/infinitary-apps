@@ -6267,6 +6267,7 @@
     <string name="secretsSealAccess">Füge für die automatische Entsperrung auf %1$s das Konto %2$s der Gruppe tss hinzu. Damit erhält das Konto Zugriff auf das gesamte TPM. Andere Mitglieder von tss könnten die Geheimnisse öffnen, wenn sie an die versiegelten Dateien gelangen.</string>
     <string name="secretsSealAction">Geheimnisse wiederherstellen</string>
     <string name="secretsSealCopyLocked">Der Schlüsselbund ist gesperrt. Entsperre ihn, damit Infinitary die Wiederherstellungskopie aktualisieren kann, und versuche es erneut.</string>
+    <string name="secretsSealGranted">Das Konto darf jetzt das TPM verwenden. Starte %1$s neu und entsperre den Schlüsselbund einmal, damit die Geheimnisse bei weiteren Neustarts automatisch entsperrt werden.</string>
     <string name="secretsSealGroup">Auch andere Mitglieder der Gruppe tss können sie öffnen.</string>
     <string name="secretsSealLibraries">Installiere die TPM-Bibliotheken (libtss2 oder tpm2-tss), damit die Geheimnisse automatisch geöffnet werden.</string>
     <string name="secretsSealNoCopy">Das TPM konnte die Geheimnisse nicht öffnen. Ohne nutzbare Kopie im Schlüsselbund kannst du unter Einstellungen → Geheimnisse ein Backup verwenden oder neu anfangen.</string>

@@ -14,21 +14,24 @@ import { useShellStore } from "../store";
 import "../../settings/secrets.css";
 
 function TpmStep({ id, computer, user }: Pick<RestartLock, "id" | "computer"> & { user: string }) {
-  const [acknowledged, setAcknowledged] = useState(false);
-  const done = () => setAcknowledged(true);
+  const [result, setResult] = useState<"manual" | "granted" | null>(null);
+  if (result === "granted") return <div role="status">{m.secretsSealGranted({ computer })}</div>;
   return (
     <>
-      {!acknowledged && (
+      {!result && (
         <>
           <PasswordFreeLine
             lead={m.secretsSealAccess({ computer, user })}
             line={tssCommand(user)}
             control={
-              <AdminStep source={{ kind: "restart", card: id, tpmUser: user }} completed={done} />
+              <AdminStep
+                source={{ kind: "restart", card: id, tpmUser: user }}
+                completed={() => setResult("granted")}
+              />
             }
           />
           <div>
-            <Button type="button" size="sm" variant="secondary" onClick={done}>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setResult("manual")}>
               {m.cardRequiredActionTerminalIRanIt()}
             </Button>
           </div>
@@ -71,7 +74,7 @@ export function RestartLockCard({ lock, onDrawn }: { lock: RestartLock; onDrawn:
           sealNotice(lock.seal) && <div>{sealNotice(lock.seal)}</div>
         )}
         {lock.setup?.kind === "restart" && (
-          <div role="status">{m.secretsSealRestart({ computer })}</div>
+          <div role="status">{m.secretsSealGranted({ computer })}</div>
         )}
         {lock.setup?.kind === "tss" && !changesOff(mac) && !(isView(mac) && mac.controlOff) && (
           <TpmStep

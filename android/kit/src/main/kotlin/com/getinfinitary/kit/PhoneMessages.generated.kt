@@ -5606,6 +5606,7 @@ object PhoneMessages {
     fun `secretsSealAccess`(`computer`: String, `user`: String): String = PhoneWords.format("secretsSealAccess", listOf(`computer`, `user`))
     fun `secretsSealAction`(): String = PhoneWords.format("secretsSealAction", listOf())
     fun `secretsSealCopyLocked`(): String = PhoneWords.format("secretsSealCopyLocked", listOf())
+    fun `secretsSealGranted`(`computer`: String): String = PhoneWords.format("secretsSealGranted", listOf(`computer`))
     fun `secretsSealGroup`(): String = PhoneWords.format("secretsSealGroup", listOf())
     fun `secretsSealLibraries`(): String = PhoneWords.format("secretsSealLibraries", listOf())
     fun `secretsSealNoCopy`(): String = PhoneWords.format("secretsSealNoCopy", listOf())

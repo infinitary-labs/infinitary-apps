@@ -5606,6 +5606,7 @@ public enum PhoneMessages {
     public static func `secretsSealAccess`(`computer`: String, `user`: String) -> String { PhoneWords.format("secretsSealAccess", [`computer`, `user`]) }
     public static func `secretsSealAction`() -> String { PhoneWords.format("secretsSealAction", []) }
     public static func `secretsSealCopyLocked`() -> String { PhoneWords.format("secretsSealCopyLocked", []) }
+    public static func `secretsSealGranted`(`computer`: String) -> String { PhoneWords.format("secretsSealGranted", [`computer`]) }
     public static func `secretsSealGroup`() -> String { PhoneWords.format("secretsSealGroup", []) }
     public static func `secretsSealLibraries`() -> String { PhoneWords.format("secretsSealLibraries", []) }
     public static func `secretsSealNoCopy`() -> String { PhoneWords.format("secretsSealNoCopy", []) }
@@ -15015,6 +15016,7 @@ extension PhoneWords {
         "secretsSealAccess": ["computer", "user"],
         "secretsSealAction": [],
         "secretsSealCopyLocked": [],
+        "secretsSealGranted": ["computer"],
         "secretsSealGroup": [],
         "secretsSealLibraries": [],
         "secretsSealNoCopy": [],

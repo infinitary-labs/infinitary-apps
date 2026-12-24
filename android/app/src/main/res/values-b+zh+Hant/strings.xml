@@ -6046,6 +6046,7 @@
     <string name="secretsSealAccess">若要自動解鎖，請在 %1$s 上將 %2$s 加入 tss 群組。這個帳號將能存取整個 TPM。tss 群組的其他成員若取得封存的檔案，也可能開啟機密。</string>
     <string name="secretsSealAction">復原機密</string>
     <string name="secretsSealCopyLocked">金鑰圈已鎖定。請先解鎖，讓 Infinitary 更新復原副本，然後再試一次。</string>
+    <string name="secretsSealGranted">此帳號現已取得使用 TPM 的權限。請重新啟動 %1$s，再解鎖一次金鑰圈。之後每次重新啟動，機密都會自動解鎖。</string>
     <string name="secretsSealGroup">tss 群組的其他成員也能開啟機密。</string>
     <string name="secretsSealLibraries">若要自動開啟機密，請安裝 TPM 函式庫（libtss2 或 tpm2-tss）。</string>
     <string name="secretsSealNoCopy">TPM 無法開啟機密。如果金鑰圈中沒有可用的副本，請在「設定」→「機密」中使用備份或重新開始。</string>

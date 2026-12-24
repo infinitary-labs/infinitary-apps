@@ -6488,6 +6488,7 @@
     <string name="secretsSealAccess">Para desbloquear automaticamente, adicione a conta %2$s ao grupo tss em %1$s. Isso dá à conta acesso a todo o TPM. Outros membros do grupo tss poderão abrir os segredos se obtiverem os arquivos selados.</string>
     <string name="secretsSealAction">Recuperar segredos</string>
     <string name="secretsSealCopyLocked">O chaveiro está bloqueado. Desbloqueie-o para que o Infinitary atualize a cópia de recuperação e tente novamente.</string>
+    <string name="secretsSealGranted">A conta já tem permissão para usar o TPM. Reinicie %1$s e desbloqueie o chaveiro uma vez para que os segredos sejam desbloqueados automaticamente nas próximas reinicializações.</string>
     <string name="secretsSealGroup">Outros membros do grupo tss também podem abri-los.</string>
     <string name="secretsSealLibraries">Para abrir os segredos automaticamente, instale as bibliotecas do TPM (libtss2 ou tpm2-tss).</string>
     <string name="secretsSealNoCopy">O TPM não conseguiu abrir os segredos. Sem uma cópia utilizável no chaveiro, use um backup ou recomece em Ajustes → Segredos.</string>

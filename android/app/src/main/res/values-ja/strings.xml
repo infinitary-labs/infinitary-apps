@@ -6046,6 +6046,7 @@
     <string name="secretsSealAccess">自動でロックを解除するには、%1$s で %2$s を tss グループに追加します。このアカウントは TPM 全体にアクセスできるようになります。tss の他のメンバーも、封印されたファイルを入手すればシークレットを開ける可能性があります。</string>
     <string name="secretsSealAction">シークレットを復元</string>
     <string name="secretsSealCopyLocked">キーリングがロックされています。Infinitary が復元用のコピーを更新できるようにロックを解除し、もう一度お試しください。</string>
+    <string name="secretsSealGranted">このアカウントに TPM の使用権限が付与されました。%1$s を再起動し、キーリングのロックを一度解除してください。次回の再起動からはシークレットのロックが自動で解除されます。</string>
     <string name="secretsSealGroup">tss グループの他のメンバーも開けます。</string>
     <string name="secretsSealLibraries">シークレットを自動で開くには TPM ライブラリ（libtss2 または tpm2-tss）をインストールしてください。</string>
     <string name="secretsSealNoCopy">TPM でシークレットを開けませんでした。キーリングのコピーを使えない場合は、「設定」→「シークレット」でバックアップを使うか、最初からやり直してください。</string>

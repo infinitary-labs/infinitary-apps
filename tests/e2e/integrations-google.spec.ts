@@ -23,6 +23,7 @@ import {
   GOOGLE_DATA_FENCE,
   gmailNewMail,
 } from "../../src/core/integrations";
+import { GOOGLE_SIGN_IN_PROBE_WAIT_MS } from "../../src/core/integrations/providers/google/googleIntegration";
 import { NOTICE_WORDS } from "../../src/core/orchestrator/noticeWakes";
 import type { CustodySlot } from "../../src/core/secrets/custody";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -90,6 +91,12 @@ const NOTICE = (() => {
   if (!notice) throw new Error("Google shows a notice before its sign-in");
   return notice;
 })();
+
+/**
+ * A sign-in may hold its row for the app's whole wait on Google's first reads, so a wait of the
+ * same length fails on one slow read: the first wait after each sign-in outlasts it.
+ */
+const SIGNED_IN = { timeout: 2 * GOOGLE_SIGN_IN_PROBE_WAIT_MS };
 
 async function acceptGoogleNotice(tab: Locator): Promise<void> {
   const notice = tab.locator('[data-integration-notice="google"]');
@@ -302,7 +309,10 @@ test("the Google row moves a sign-in to the person's own client by keys", async 
     await acceptGoogleNotice(tab);
     await expect.poll(async () => (await opening(app)).length).toBe(1);
     await fetch((await opening(app))[0] ?? "");
-    await expect(tab.locator('[data-integration-row="google"]')).toContainText(STAND_IN_ACCOUNT);
+    await expect(tab.locator('[data-integration-row="google"]')).toContainText(
+      STAND_IN_ACCOUNT,
+      SIGNED_IN,
+    );
     // The computer's custody outlives the app, so the relaunch opens the same Secrets.
     const slots = await app.evaluate(() =>
       [...(globalThis as SecretsJourneyGlobal).secretsJourney.custody.slots].map(
@@ -367,7 +377,7 @@ test("the Google row moves a sign-in to the person's own client by keys", async 
     const consent = (await opening(app))[0] ?? "";
     expect(new URL(consent).searchParams.get("client_id") === OWN_CLIENT_ID).toBe(true);
     await fetch(consent);
-    await expect(tab.locator('[data-integration-signing-in="google"]')).toHaveCount(0);
+    await expect(tab.locator('[data-integration-signing-in="google"]')).toHaveCount(0, SIGNED_IN);
   });
 
   await test.step("a client Google ends after seven days says so", async () => {
@@ -538,7 +548,7 @@ test("one Google sign-in from Settings by keys, and a message arriving fires a r
     expect(await back.text()).toContain("Signed in to Google");
 
     const row = tab.locator('[data-integration-row="google"]');
-    await expect(row).toContainText(`as ${STAND_IN_ACCOUNT}`);
+    await expect(row).toContainText(`as ${STAND_IN_ACCOUNT}`, SIGNED_IN);
     await expect(tab.locator('[data-integration-signing-in="google"]')).toHaveCount(0);
     const actions = tab.locator('[data-integration-actions="google"]');
     // INF-10361, the captain's answer "Reads and changes: Infinitary asks only before sends":
@@ -779,7 +789,7 @@ test("a sign-in that leaves Drive out keeps the row, says so quietly, and Sign i
     await acceptGoogleNotice(tab);
     await expect.poll(async () => (await opening()).length).toBe(1);
     await fetch((await opening())[0] ?? "");
-    await expect(row).toContainText(STAND_IN_ACCOUNT);
+    await expect(row).toContainText(STAND_IN_ACCOUNT, SIGNED_IN);
     await expect(row).toHaveAttribute("data-integration-state", "ok");
     await expect(state).toHaveText(m.integrationsGoogleWithoutDrive());
     await expect(state).toHaveAttribute("data-tone", "quiet");
@@ -815,7 +825,7 @@ test("a sign-in that leaves Drive out keeps the row, says so quietly, and Sign i
     );
     await fetch(consent);
     // Issue #1071: "one Google sign-in covers Chat too"; one without Chat keeps the rest.
-    await expect(state).toHaveText(m.integrationsGoogleWithoutChat());
+    await expect(state).toHaveText(m.integrationsGoogleWithoutChat(), SIGNED_IN);
     await expect(state).toHaveAttribute("data-tone", "quiet");
     await expect(detail).toHaveText(m.integrationsGoogleWithoutChatDetail());
     await expect(row).toHaveAttribute("data-integration-state", "ok");
@@ -830,7 +840,7 @@ test("a sign-in that leaves Drive out keeps the row, says so quietly, and Sign i
     await acceptGoogleNotice(tab);
     await expect.poll(async () => (await opening()).length).toBe(3);
     await fetch((await opening())[2] ?? "");
-    await expect(state).toHaveCount(0);
+    await expect(state).toHaveCount(0, SIGNED_IN);
     await expect(detail).toHaveCount(0);
     await expect(row).toContainText(STAND_IN_ACCOUNT);
   });
@@ -875,7 +885,7 @@ test("Calendar shares the Google row and a calendar selected by keys fires Autom
   const connections = settingsSection(page, "integrations");
   await pressKey(connections.locator('[data-integration-add="google"] button'), "Enter");
   await acceptGoogleNotice(connections);
-  await expect(connections.locator('[data-integration-row="google"]')).toHaveCount(1);
+  await expect(connections.locator('[data-integration-row="google"]')).toHaveCount(1, SIGNED_IN);
   const actions = connections.locator('[data-integration-actions="google"]');
   for (const action of CALENDAR_ACTIONS) {
     await expect(

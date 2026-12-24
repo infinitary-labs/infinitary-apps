@@ -52,6 +52,7 @@ export async function withdrawPausePermission(
     const before = mark();
     const answered = withdraw();
     const after = mark();
+    // i18n-exempt: part of a log line
     const read = `mark ${shown(before)} before, ${shown(after)} after`;
     if (after === 0)
       return `[pause] macOS may not pause this server when memory runs out (${read})`;

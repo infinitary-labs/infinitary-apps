@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { basename, join } from "node:path";
 import type TypeScript from "typescript";
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
   commitAll,
   disposeRuntimes,
@@ -10,6 +10,10 @@ import {
 } from "../../../tests/helpers/personalExtensionsHarness";
 import { seedTask } from "../tasks/seedTask";
 import { PersonalExtensions } from "./personalExtensions";
+
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
 
 // The compiler requires TypeScript at its first compile, so it gets this
 // counting copy. TypeScript's own exports are getters nothing can redefine,
@@ -33,16 +37,13 @@ afterAll(() => {
 });
 afterEach(disposeRuntimes);
 
-/** The files TypeScript parsed while `run` ran, by name. */
 async function parsedDuring(run: () => Promise<unknown>): Promise<string[]> {
   parsed = [];
   await run();
   return parsed.sort();
 }
 
-// Intent: stop compiling custom panels whose source did not change. A rescan
-// follows any saved file and any project's moved branch, and each one parsed
-// every file of every panel on the main thread.
+// Intent: https://github.com/infinitary-labs/infinitary-apps/issues/2705
 describe("a rescan of the panels", () => {
   async function started() {
     const h = await harness();
@@ -74,12 +75,11 @@ describe("a rescan of the panels", () => {
     return { ...h, service };
   }
 
-  it("parses nothing when no panel changed, and only the saved file when one did", async () => {
+  it("parses nothing when no panel changed, and a saved file once for the panel and once for its server", async () => {
     const { service, write } = await started();
     try {
       expect(await parsedDuring(() => service.refresh())).toEqual([]);
       write("clock/word.ts", 'export const word = "two";');
-      // Once for the panel's graph and once for its server's.
       expect(await parsedDuring(() => service.refresh())).toEqual(["word.ts", "word.ts"]);
       expect(await service.invoke("clock", "word", null)).toEqual({ ok: true, result: "two" });
     } finally {

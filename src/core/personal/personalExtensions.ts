@@ -207,7 +207,6 @@ type Loaded = {
   views: string[];
   manifest: PersonalManifest;
   panel: CompiledModule | null;
-  /** Its files as last parsed, so a rescan parses only the changed ones. */
   parsed: ParsedFiles;
   server: PanelRuntime | null;
   serverHash: string | null;

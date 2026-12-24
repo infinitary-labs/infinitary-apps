@@ -99,9 +99,6 @@ const isolatedUnit = [
   // a shared worker may already hold through identity's other importers.
   "src/core/helper/workRecordHeld.test.ts",
   "src/main/view/viewRecordHeld.test.ts",
-  // Counts what TypeScript parses by standing in for the typescript package, which
-  // a shared worker may already hold through compiler.ts's other importers.
-  "src/core/personal/personalExtensions.recompile.test.ts",
   // The administrator handshake mocks runSsh, which other device tests use for real.
   "src/main/view/adminSteps.test.ts",
   // Writes half a step-log line and fails, as on a full disk, by mocking node:fs.

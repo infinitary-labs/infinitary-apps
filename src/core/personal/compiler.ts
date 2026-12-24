@@ -90,7 +90,6 @@ export type ParsedFiles = Map<string, ParsedFile>;
 
 type ParsedFile = {
   source: string;
-  /** Transpiled ES module text, its imports not yet rewritten. */
   output: string;
   imports: ImportSite[];
 };
@@ -314,7 +313,6 @@ type RewriteInput = CompileOptions & {
 type Span = { start: number; end: number };
 type Replacement = Span & { text: string };
 
-/** One static import or export-from of the emitted JS, as plain data. */
 type ImportSite = {
   specifier: string;
   statementAt: Span;
@@ -322,15 +320,9 @@ type ImportSite = {
   exports: boolean;
   defaultName?: string;
   namespaceName?: string;
-  /** Each named binding as a destructuring writes it, such as `a` or `a: b`. */
   names?: string[];
 };
 
-/**
- * Transpiles one file and lists the emitted JS's static imports and
- * export-froms. Works on the AST, not a regex, so a `from "x"` inside a
- * string or comment is never touched.
- */
 function parseFile(source: string, path: string, extensionId: string, rel: string): ParsedFile {
   const output = transpile(source, path, extensionId, rel);
   const file = ts.createSourceFile(path, output, ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS);
@@ -377,13 +369,6 @@ function parseFile(source: string, path: string, extensionId: string, rel: strin
   return { source, output, imports };
 }
 
-/**
- * Refuses, admits, or rewrites each import of one parsed file. A local
- * import is resolved on the SOURCE tree and rewritten to the resolved
- * file's output path (`./lib` reaching `lib/index.tsx` becomes
- * `./lib/index.mjs`), so the emitted graph mirrors the source tree one to
- * one.
- */
 async function rewriteImports(input: RewriteInput): Promise<{ output: string; locals: string[] }> {
   const where = `${input.extensionId}/${input.fileRelative}`;
   const refuse = (message: string): never => {

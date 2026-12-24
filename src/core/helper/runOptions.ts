@@ -114,6 +114,8 @@ export type StartHelperOptions = {
    * (`FileReachOptions.setAsideProcess`).
    */
   setAsideProcess?: HostChildSpawner;
+  /** Starts the process that runs this computer's gits, on Linux alone (`GitRunner`). */
+  gitRunProcess?: HostChildSpawner | undefined;
   diskDiscovery?: DiskDiscovery | undefined;
   interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>;
   /**

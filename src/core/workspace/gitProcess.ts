@@ -1,6 +1,16 @@
 import { spawn } from "node:child_process";
 import { hostPlatform } from "../platform";
 
+export type GitProcessOptions = {
+  env: NodeJS.ProcessEnv;
+  maxBuffer: number;
+  timeoutMs?: number;
+  input?: string;
+  signal?: AbortSignal;
+  ownGroup?: boolean;
+  onStart?: (pid: number) => void;
+};
+
 /**
  * One git process the host runs (`git.ts`), and its output: the whole of
  * stdout, at most `maxBuffer` bytes a stream. A failure carries `stdout`,
@@ -28,15 +38,7 @@ import { hostPlatform } from "../platform";
 export function runGitProcess(
   file: string,
   args: readonly string[],
-  options: {
-    env: NodeJS.ProcessEnv;
-    maxBuffer: number;
-    timeoutMs?: number;
-    input?: string;
-    signal?: AbortSignal;
-    ownGroup?: boolean;
-    onStart?: (pid: number) => void;
-  },
+  options: GitProcessOptions,
 ): Promise<string> {
   const { maxBuffer, timeoutMs, signal } = options;
   const cmd = [file, ...args].join(" ");

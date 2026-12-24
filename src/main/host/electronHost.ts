@@ -27,6 +27,7 @@ import { createAxiProcessSpawner } from "./axiProcess";
 import { createDarwinSecretClipboard } from "./darwinSecretClipboard";
 import { diskDiscovery } from "./diskDiscovery";
 import { createDesktopKeychain } from "./electronKeychain";
+import { createGitRunProcessSpawner } from "./gitRunProcess";
 import { hostProbes } from "./hostProbes";
 import { openExternalOnLinux } from "./linuxOpenExternal";
 import { createLinuxSecretClipboard } from "./linuxSecretClipboard";
@@ -104,6 +105,8 @@ export type ElectronHostOptions = {
   panelProcessPath?: string | undefined;
   /** The built `setAsideProcess` entry: the process one file the files command copies is set aside in. */
   setAsideProcessPath?: string | undefined;
+  /** The built `gitRunProcess` entry: the process that runs the app's gits on Linux. */
+  gitRunProcessPath?: string | undefined;
   /** The Linux autostart entry's name: this run's data folder's name (`startAtLoginFor`). */
   autostartName?: string | undefined;
   /** The flavor of this run's folders (../workContext.ts `ownRunFlavor`), when the window knows it. */
@@ -219,8 +222,12 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     programProcessPath,
     panelProcessPath,
     setAsideProcessPath,
+    gitRunProcessPath,
     openWindow,
   } = options;
+  const gitRunProcess = gitRunProcessPath
+    ? createGitRunProcessSpawner(gitRunProcessPath)
+    : undefined;
   const startAtLogin = startAtLoginFor(options.autostartName ?? ownAutostartName());
   // A development or test run may stand in the Notification Center (notificationCenterStandIn.ts).
   const notificationCenter = notificationCenterStandIn(process.env, app.isPackaged);
@@ -417,5 +424,6 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     ...(setAsideProcessPath
       ? { setAsideProcess: createSetAsideProcessSpawner(setAsideProcessPath) }
       : {}),
+    ...(gitRunProcess ? { gitRunProcess } : {}),
   };
 }

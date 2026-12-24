@@ -136,6 +136,7 @@ import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
 import { homeOrgTelemetry } from "./usageReport/homeUsageReport";
 import { adoptBundledGit } from "./workspace/bundledGit";
+import { adoptGitRunner } from "./workspace/gitRunner";
 import { sshHostName } from "./workspace/sshHostName";
 
 /**
@@ -201,6 +202,7 @@ async function buildServices(
   // The app's own git (git integration phase 2): every host git runs it and
   // a crewmate's shell finds it first, before anything below runs git.
   adoptBundledGit(host.app);
+  const releaseGitRunner = adoptGitRunner(host.gitRunProcess);
   const auth = await PiAuthService.create(paths);
   // Settled reads move the lists and the news; wired once the feed exists.
   let onCatalogSettled: () => void = () => {};
@@ -1589,6 +1591,7 @@ async function buildServices(
     stopWorkPresentation: () => workPresentation.dispose(),
     stopStartReads: startReads.stop,
     stopGitRoute: () => gitRoute.close(),
+    releaseGitRunner,
     supervisor,
     tasks,
     taskProtocol,

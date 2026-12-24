@@ -26,6 +26,7 @@ A local update, rejoin, restart, removal or home move already under way finishes
   On Linux it draws on a display of its own (below, "No screen needed").
 - **One process.**
   Nothing is drawn and the connection is Node's own, so hardware acceleration is off and Chromium's graphics and network services run as threads of the app's process (`in-process-gpu`, `NetworkServiceInProcess2`) rather than as processes beside it.
+  On Linux one more process beside it starts the app's gits (`docs/forge.md`, "On Linux a small process of its own starts them").
 - **The core's windowless composition** (`src/core/helper/`) does the work, on the Node.js already inside Electron; it imports no Electron, like the rest of `src/core/`.
   `src/main/work.ts` only gives it the app's version, where its data lives, and the Terminal it was started from.
 - **No new program ships.**

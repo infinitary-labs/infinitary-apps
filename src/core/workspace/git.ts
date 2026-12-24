@@ -17,7 +17,7 @@ import {
   WITHOUT_WORKTREE_PRUNING,
 } from "./gitCleanup";
 import { removeLeftOverLocks } from "./gitLeftOverLocks";
-import { runGitProcess } from "./gitProcess";
+import { runGitApart } from "./gitRunner";
 import { gitStarts } from "./gitStarts";
 
 /**
@@ -502,7 +502,7 @@ async function startGit(
     ...(options.noCleanup || cleanups.held ? ["'maintenance.auto=false'"] : []),
     ...gitRouteParameters(),
   ].join(" ");
-  const stdout = await runGitProcess(command.file, command.args, {
+  const stdout = await runGitApart(command.file, command.args, {
     maxBuffer: 16 * 1024 * 1024,
     ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
     ...(options.input === undefined ? {} : { input: options.input }),

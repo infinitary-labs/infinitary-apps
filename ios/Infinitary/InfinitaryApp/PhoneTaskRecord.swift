@@ -212,10 +212,7 @@ struct PhoneTaskRecord: View {
                 }
                 if let current = facts.now {
                     row(PhoneMessages.phoneRecordNow(), among: labels, id: "task-record-now") {
-                        HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
-                            Text(current.text).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("task-record-now")
-                            PhoneFactAge(words: PhoneTaskFacts.relativeAge(current.at, now: max(now, current.at)))
-                        }
+                        AgedWords(at: current.at, now: now) { Text(current.text).accessibilityIdentifier("task-record-now") }
                     }
                 }
                 if let plan = facts.plan, !plan.items.isEmpty { progress(plan, among: labels, now: now) }
@@ -342,11 +339,9 @@ struct PhoneTaskRecord: View {
                 ForEach(Array((fold?.rest ?? plan.items).enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
                         PhonePlanMark(state: item.state).alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
-                        (Text(item.label).foregroundStyle(item.state == "current" ? PhoneTheme.text : PhoneTheme.secondary)
-                         + Text(item.state == "skipped" ? " " + PhoneMessages.phoneRecordPlanSkipped() : "").foregroundStyle(PhoneTheme.muted))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        if item.state == "done", let since = item.since {
-                            PhoneFactAge(words: PhoneTaskFacts.relativeAge(since, now: max(now, since)))
+                        AgedWords(at: item.state == "done" ? item.since : nil, now: now) {
+                            Text(item.label).foregroundStyle(item.state == "current" ? PhoneTheme.text : PhoneTheme.secondary)
+                                + Text(item.state == "skipped" ? " " + PhoneMessages.phoneRecordPlanSkipped() : "").foregroundStyle(PhoneTheme.muted)
                         }
                     }
                 }
@@ -884,6 +879,24 @@ struct PhoneTaskRecord: View {
 
 private extension PhoneIntent.Kind {
     var isSteer: Bool { if case .steer = self { true } else { false } }
+}
+
+/// A row's words with how long ago at the row's end. Beside labels as wide as the accessibility text sizes make them, a
+/// long age such as German's `20 Min.` leaves the words less than one word's width, so there the age goes under them.
+private struct AgedWords<Words: View>: View {
+    let at: Double?
+    let now: Double
+    @ViewBuilder let words: Words
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: PhoneTheme.space2))
+        layout {
+            words.frame(maxWidth: .infinity, alignment: .leading)
+            if let at { PhoneFactAge(words: PhoneTaskFacts.relativeAge(at, now: max(now, at))) }
+        }
+    }
 }
 
 /// The rows of the record's open More. Its labels name choices, not one-word facts, and several languages need nearly

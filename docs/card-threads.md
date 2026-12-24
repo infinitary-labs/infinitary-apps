@@ -476,7 +476,7 @@ An empty list names nothing, and neither does `holds_place` false, which every c
 The tasks the card itself names stay its newest version's, so a line changes neither its place in the stack nor the projects its head shows.
 `answering` passes beside `answers_message`, or on the first mate's own card already marked as the answer, where it says what is already so; anywhere else it is refused naming both ways.
 A line is not refused for naming what the card already holds, since a model often repeats the card's own task or mark, and the refusal would hold up the captain's answer with nothing wrong.
-`src/core/orchestrator/firstmateLine.bounded.test.ts` checks it on the real host: eight cards, each state of the three fields, and `answers_message` given or left out (1,044 cases).
+`src/core/orchestrator/firstmateLine.bounded.test.ts` checks it on the real host: eight cards, each state of the three fields, and `answers_message` given or left out, each under a captain message nobody has answered, which only a written line naming it ends (1,044 cases).
 Its closing words land as prose (`recordFirstmateThreadAnswer`) only while the reply still waits and it wrote no line there since the captain's, and they leave the question open.
 A parked idle turn keeps the card on its inbox ref (`captain-turn:card:<id>`); a mid-turn reply rides the existing steer with the about line in context, and since v4.14 the turn's closing words land under it too, because the card now waits for an answer across restarts.
 Closing words written into a card's replies count as the action the answer-delivery check looks for (`docs/task-capture.md`); a reply the turn answered with nothing is retried once, under the same card.

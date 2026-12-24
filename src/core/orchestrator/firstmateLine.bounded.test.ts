@@ -22,11 +22,12 @@ fakeClockEachTest();
  * Carried out or already so: task_id naming the card's own task, by id or key; related, each task
  * it names linked from the card's record (INF-2714, the captain's "each record shows a related link
  * to my answer") and named in the receipt; answering true on a line that names the captain's
- * message, or on the first mate's own card already marked answering.
+ * message, which that line then answers, or on the first mate's own card already marked answering.
  *
  * A bounded check on the real host: eight cards, each state of the three fields below, and
- * answers_message given or left out. Two cards have no record of their own: a note of the app's,
- * and an automation's card the app took down once it listed nothing, whose thread still takes lines.
+ * answers_message given or left out, each under a fresh captain message nobody has answered. Two
+ * cards have no record of their own: a note of the app's, and an automation's card the app took
+ * down once it listed nothing, whose thread still takes lines.
  */
 
 const OTHER = { id: "a1000001", title: "Check the export on a second computer" };
@@ -94,8 +95,8 @@ async function fixture(): Promise<Fixture> {
   return f;
 }
 
-/** Puts the kind's card up, with one line of the captain's under it; returns the ids a call names. */
-async function cardOf(f: Fixture, kind: Kind): Promise<{ id: string; asked: number }> {
+/** Puts the kind's card up and returns its id. */
+async function cardOf(f: Fixture, kind: Kind): Promise<string> {
   const note = { title: `Where it stands: ${kind.name}`, body: "<p>Two of three are done.</p>" };
   const ids: Record<string, () => Promise<string>> = {
     "own answer": () => shown(f, { ...note, answering: true }),
@@ -110,26 +111,36 @@ async function cardOf(f: Fixture, kind: Kind): Promise<{ id: string; asked: numb
       f.supervisor.cards.hostCards.addSystemNoteCard(id, note.title, note.body);
       return id;
     },
-    "automation's closed card": async () => {
-      const id = "card-run-a1000006";
-      f.supervisor.cards.put({
-        id,
-        author: "host",
-        priority: 30,
-        title: "Outside intake",
-        meta: "Automation",
-        body: "<p>Three issues came in.</p>",
-        actions: [],
-        status: "ready",
-        createdAt: Date.now(),
-      });
-      return id;
-    },
+    "automation's closed card": async () => putAutomationCard(f),
   };
-  const id = (await ids[kind.name]?.()) ?? "";
+  return (await ids[kind.name]?.()) ?? "";
+}
+
+function putAutomationCard(f: Fixture): string {
+  const id = "card-run-a1000006";
+  f.supervisor.cards.put({
+    id,
+    author: "host",
+    priority: 30,
+    title: "Outside intake",
+    meta: "Automation",
+    body: "<p>Three issues came in.</p>",
+    actions: [],
+    status: "ready",
+    createdAt: Date.now(),
+  });
+  return id;
+}
+
+/**
+ * The captain writes under the card, and the message waits for its answer. A closed card takes an
+ * answer only to the newest message of its latest showing, so it goes up again for each one.
+ */
+function ask(f: Fixture, kind: Kind, id: string): number {
+  if (kind.closed) putAutomationCard(f);
   const asked = f.supervisor.cards.addMessage(id, "captain", "How do these relate?").id;
   if (kind.closed) f.supervisor.cards.takeDown(id, "no-rows-left");
-  return { id, asked };
+  return asked;
 }
 
 /** The card as the record keeps it, whether or not it is still up. */
@@ -137,6 +148,8 @@ const kept = (f: Fixture, id: string) => {
   const { title, body, taskId, answering, status } = f.supervisor.cards.stored(id) ?? {};
   return { title, body, taskId, answering, status, up: f.supervisor.cards.get(id) !== undefined };
 };
+/** Whether the captain's newest message under an open card still waits for its answer. */
+const waits = (f: Fixture, id: string) => f.supervisor.cards.get(id)?.awaiting === "answer";
 const lines = (f: Fixture, id: string) =>
   f.supervisor.cards.thread(id).messages.filter((message) => message.who === "firstmate");
 const relatedFrom = (f: Fixture, id: string) =>
@@ -151,7 +164,8 @@ describe("a first mate's line without a body that names a task or an answer", ()
     let cases = 0;
     for (const kind of KINDS) {
       const f = await fixture();
-      const { id, asked } = await cardOf(f, kind);
+      const id = await cardOf(f, kind);
+      ask(f, kind, id);
       const card = kept(f, id);
       expect(card, kind.name).toMatchObject({ title: expect.any(String), up: !kind.closed });
       const onTask = card.taskId ?? f.tasks.capture.taskForCard(id)?.id;
@@ -197,6 +211,7 @@ describe("a first mate's line without a body that names a task or an answer", ()
                   : []),
               ];
               const where = `${kind.name}: task_id ${taskId}, related ${related}, answering ${answering}, answers_message ${answers}`;
+              const asked = ask(f, kind, id);
               const written = lines(f, id).length;
               const call = emit(f, {
                 id,
@@ -211,6 +226,16 @@ describe("a first mate's line without a body that names a task or an answer", ()
               expect(said.startsWith("Card refused: "), where).toBe(reasons.length > 0);
               expect(said.endsWith("Nothing was written."), where).toBe(reasons.length > 0);
               expect(lines(f, id).length - written, where).toBe(reasons.length ? 0 : 1);
+              const ends = answers && reasons.length === 0;
+              if (ends) expect(lines(f, id).at(-1)?.answersMessage, where).toBe(asked);
+              expect(waits(f, id), where).toBe(!kind.closed && !ends);
+              expect(said.includes("ends that question"), where).toBe(!kind.closed && ends);
+              if (ends)
+                expect(said, where).toContain(
+                  kind.closed
+                    ? "a dated clarification on the closed card"
+                    : `it answers the captain's message ${asked} and ends that question.`,
+                );
               const links = reasons.length ? [] : linked;
               if (record) expect(relatedFrom(f, record.id), where).toEqual(links.toSorted());
               const receipt = `Linked to this card's record as related: ${links.map(keyOf).join(", ")}.`;
@@ -233,7 +258,8 @@ describe("a first mate's line without a body that names a task or an answer", ()
     it(`links related beside ${mark}, and a refused task_id leaves the card up with no line`, async () => {
       const f = await fixture();
       const kind = KINDS[mark === "signs_off" ? 0 : 2] as Kind;
-      const { id, asked } = await cardOf(f, kind);
+      const id = await cardOf(f, kind);
+      const asked = ask(f, kind, id);
       const record = f.tasks.capture.taskForCard(id)?.id ?? "";
       const call = {
         id,

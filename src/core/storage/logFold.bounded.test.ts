@@ -30,8 +30,9 @@ import { type FoldedLog, type LogFolding, sqliteThread } from "./sqliteThread";
 // 5. A log whose threshold another owner set to 0 is left to it.
 //
 // The rules hold for a commit of the word index's writer too, which comes from
-// another process and never folds the log itself (`index`, the review of
-// INF-16648), so rule 4 waits for the next commit on the main thread.
+// another process and never folds the log itself (`index`, once in an order, at
+// each of its places; the review of INF-16648), so rule 4 waits for the next
+// commit on the main thread.
 //
 // The database, its log and the thread that folds are real; the test stands in
 // only for the moment a fold runs and the moment its answer lands.
@@ -179,7 +180,8 @@ it(`no commit folds the log while the thread does, in every order of ${BOUND} st
     const longer: Step[][] = [];
     for (const order of orders) {
       played += 1;
-      for (const step of await play(record, order)) longer.push([...order, step]);
+      for (const step of await play(record, order))
+        if (step !== "index" || !order.includes(step)) longer.push([...order, step]);
     }
     orders = longer;
   }

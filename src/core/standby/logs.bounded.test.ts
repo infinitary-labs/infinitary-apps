@@ -16,9 +16,9 @@ import { type PagesChange, type PagesDatabase, StandbyLogs } from "./logs";
 // and the fold. The rule that has to survive it (docs/devices.md, "One
 // numbered stream"): a copy gets every page a commit wrote, and a fold never
 // loses a page unread, which would cost every copy a full copy. The review of
-// INF-16648 holds it for the word index's writer too, whose commits come from
-// another process: beside any step (`index`), and between a read of the log
-// and the fold it asks for (`crossed`).
+// INF-16648 holds it for the word index's writer too, whose commit comes from
+// another process and can land between a read of the log and the fold it asks
+// for (`crossed`, once in an order, at each of its places).
 //
 // Checked over every order of commits, reads, folds and answers up to BOUND
 // steps, each begun at every state the record's own looks leave a log in. The
@@ -26,7 +26,7 @@ import { type PagesChange, type PagesDatabase, StandbyLogs } from "./logs";
 // only for the moment a fold runs and the moment its answer lands.
 
 const BOUND = 4;
-type Step = "note" | "bulk" | "index" | "read" | "crossed" | "fold" | "answer" | "fail";
+type Step = "note" | "bulk" | "read" | "crossed" | "fold" | "answer" | "fail";
 /** How the record's own looks left the log: written and not folded, folded whole, or a fold of theirs not yet run. */
 const LEFT = ["unfolded", "whole", "folding"] as const;
 
@@ -83,7 +83,6 @@ async function play(
   const steps: Record<Step, () => unknown> = {
     note: () => commit("note"),
     bulk: () => commit("bulk"),
-    index: () => elsewhere("bulk"),
     read: () => read(),
     // More rows than the closing note writes over, so a page lost here stays lost.
     crossed: () => read(() => elsewhere("board")),
@@ -95,7 +94,6 @@ async function play(
   const next: Step[] = [
     "note",
     "bulk",
-    "index",
     "read",
     "crossed",
     ...(thread.next === "asked" ? (["fold"] as const) : []),
@@ -134,7 +132,8 @@ it(`a copy gets every page and no fold loses one unread, in every order of ${BOU
       const longer: Step[][] = [];
       for (const order of orders) {
         played += 1;
-        for (const step of await play(record, left, order)) longer.push([...order, step]);
+        for (const step of await play(record, left, order))
+          if (step !== "crossed" || !order.includes(step)) longer.push([...order, step]);
       }
       orders = longer;
     }

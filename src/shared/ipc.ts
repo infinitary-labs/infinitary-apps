@@ -36,6 +36,7 @@ import { dictationSettingsSchema } from "./dictation";
 import { fmEventSchema } from "./events";
 import { firstMatesViewSchema } from "./firstMates";
 import { forgesViewSchema } from "./forges";
+import { glanceSchema } from "./glance";
 import { homeMoveProgressSchema } from "./homeMove";
 import { integrationsViewSchema } from "./integrations";
 import {
@@ -447,10 +448,14 @@ export const pushContract = {
   // The window took a two-key shortcut's first key and waits for the second:
   // each pair that may follow, for the next-keys hint, or null once it stopped.
   "inf:keyboard:next": { payload: nextKeysSchema, surface: "host" },
+  // The glance's switch changed (docs/glance.md).
+  "inf:glance:settings": { payload: glanceSchema, surface: "host" },
   // The card overlay's switch and key changed (docs/card-overlay.md).
   "inf:overlay:settings": { payload: cardOverlaySchema, surface: "host" },
   // The overlay's panel is going: its page settles its unsent words, then asks to hide.
   "inf:overlay:leave": { payload: z.object({}), surface: "host" },
+  // A card was asked for while the overlay is up: its page shows that card (docs/glance.md, "A click").
+  "inf:overlay:target": { payload: z.object({ cardId: z.string() }), surface: "host" },
   // The overlay is opening: the window lends its unsent message by answering `inf:composer:lent`.
   "inf:composer:lend-ask": { payload: lendAskSchema, surface: "host" },
   // The overlay went: the message it was lent comes back, taken only while the window's box is as it lent it.

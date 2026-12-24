@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "b0a1fffc37c8f8a3"
+    "1913ccc2f10628f1"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -64,6 +64,9 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 - **Hiện trên Dock**, trên máy Mac, ẩn biểu tượng trên Dock khi tắt, còn cửa sổ vẫn giữ nguyên.
 - **Thông báo khi thuyền phó cần tôi** gửi một thông báo nhẹ nhàng cho các quyết định và báo cáo khi cửa sổ đang ở chế độ nền.
   Tùy chọn này chỉ áp dụng cho máy tính của bạn: điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.
+- **Hiện những việc cần tôi ở đầu màn hình**, trên Mac và Windows, hiện hai số ở giữa phía trên mỗi màn hình: thuỷ thủ đang làm việc và thẻ đang chờ bạn.
+  Để con trỏ lên đó để xem danh sách, bấm một dòng để mở nó, và thẻ mới hiện ở đó sáu giây thay cho thông báo của hệ thống.
+  Ban đầu tắt và được lưu riêng trên từng máy tính.
 - **Hiện thông tin cá nhân** tắt ngay từ đầu, nên email, địa chỉ mạng và khóa hiện thành thanh xám, và bạn có thể chia sẻ, ghi hoặc phát trực tiếp màn hình mà không để lộ chúng.
   Trỏ vào một thanh để xem nó ẩn gì, rồi bấm vào nó, hoặc nhấn Return trên nó, để hiện; Esc ẩn lại.
   ⌥⌘S (Ctrl+Alt+S trên Linux và Windows) bật hoặc tắt công tắc.

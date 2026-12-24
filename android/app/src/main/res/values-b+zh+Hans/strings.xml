@@ -1495,6 +1495,8 @@
     <string name="commandCardsGoToWords">切换, 打开, 跳转, 列表</string>
     <string name="commandCardsLinkInput">查看来自链接的内容</string>
     <string name="commandCardsLinkInputWords">投票, 笔记, 查看者, 评论, 链接, 网页</string>
+    <string name="commandCardsListed">前往等待中的卡片或进行中的任务</string>
+    <string name="commandCardsListedWords">概览、等待、进行中、船员、列表</string>
     <string name="commandCardsMaximize">最大化或还原卡片</string>
     <string name="commandCardsMaximizeWords">全屏, 屏幕, 放大, 展开, 更大</string>
     <string name="commandCardsMinimize">把卡片放到一边</string>
@@ -2565,6 +2567,11 @@
     <string name="fseventsdTurnedOffTitle">%1$s 的自动重新启动已关闭</string>
     <string name="fseventsdTurningOff">请在这台 Mac 上的 macOS 提示中批准关闭。</string>
     <string name="fseventsdUnconfirmed">我未能确认重新启动。重试前请检查最新读数。</string>
+    <string name="glanceHeadingWaiting">等你处理</string>
+    <string name="glanceHeadingWorking">正在工作</string>
+    <string name="glanceLabelWaiting">等待你的卡片</string>
+    <string name="glanceLabelWorking">船员工作中</string>
+    <string name="glanceMore">还有等待中：%1$s</string>
     <string name="handoverQuit">退出</string>
     <string name="handoverRunBothFolders">%2$s 在两个地方找到了保存的工作：它自己的文件夹和 %1$s 的文件夹。请用窗口打开一次 %2$s，选择它要打开的工作，然后再次运行此命令。</string>
     <string name="handoverRunBusy">%1$s 已在移动你保存的工作。等这次移动完成后，再次运行此命令。</string>
@@ -6539,6 +6546,8 @@
     <string name="settingsGeneralDictationRight">右侧</string>
     <string name="settingsGeneralFirstMateModel">大副模型</string>
     <string name="settingsGeneralFirstMateModelAccount">大副模型和账户</string>
+    <string name="settingsGeneralGlance">在屏幕顶部显示需要我的事项</string>
+    <string name="settingsGeneralGlanceDescription">在每块屏幕顶部居中显示两个数字：工作中的船员和等待你的卡片。将指针停在上面可查看列表。仅保存在这台电脑上。</string>
     <string name="settingsGeneralHeading">通用</string>
     <string name="settingsGeneralKeptFiles">保留已关闭任务的工作文件</string>
     <string name="settingsGeneralKeptFiles30Days">30 天</string>
@@ -7217,6 +7226,7 @@
     <string name="settingsPlaceWordsCrewLabels">模型名称, 任务编号, 简短标题, 船员动画</string>
     <string name="settingsPlaceWordsDiagnostics">崩溃报告, 日志, 隐私, 共享</string>
     <string name="settingsPlaceWordsDictation">语音, 说话, 麦克风, 听写</string>
+    <string name="settingsPlaceWordsGlance">概览, 刘海, 屏幕顶部, 菜单栏, 计数, 工作中, 等待中</string>
     <string name="settingsPlaceWordsInbox">收件箱, 笔记, 命令行, 终端</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, 快捷键, 按键</string>
     <string name="settingsPlaceWordsNotifications">通知, 提醒, 横幅</string>

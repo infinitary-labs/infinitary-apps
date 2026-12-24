@@ -21,13 +21,16 @@ import { showFirstMate } from "../devices/FirstMateSwitcher";
 import { sectionWaitsForUpdate, showsSection } from "../devices/viewWords";
 import { pluginHost } from "../plugins/host";
 import { beginPointing, settingsPlaceState } from "../plugins/point/settingsPlace";
+import { boardAsRead } from "../plugins/reads/appExecutor";
 import { bringForwardHeld } from "./bringForwardHeld";
 import { useCardPlaces } from "./cardPlacesRead";
 import {
   type CardSearchRow,
   cardSearchRefusal,
   cardSearchRows,
+  listedRows,
   searchableCard,
+  type TaskSearchRow,
 } from "./cardSearchRows";
 import { cardStageUnreadSnapshot, subscribeCardStage } from "./cardStage";
 import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from "./commandRows";
@@ -69,10 +72,11 @@ export function CommandSearch() {
 
 const NO_TRIGGER = { current: null };
 
-type SearchRow = CommandRow | FirstMateSearchRow | CardSearchRow | SettingSearchRow;
+type SearchRow = CommandRow | FirstMateSearchRow | CardSearchRow | SettingSearchRow | TaskSearchRow;
 
 function rowIdentity(row: SearchRow): string {
   if ("cardId" in row) return `card:${row.cardId}`;
+  if ("taskId" in row) return `task:${row.taskId}`;
   if ("setting" in row) return `setting:${row.setting.section}:${row.setting.item}`;
   if ("firstMateId" in row) return `first-mate:${row.firstMateId}`;
   return `command:${row.id}`;
@@ -118,8 +122,13 @@ function SearchPanel({
   const includeSettings = only === "settings" || (only === null && typed);
   const { projectNames } = useProjectFocus();
   const groupingShown = useCrewGroupingShown();
-  useEffect(() => (open && includeCards ? taskKeyIndex.hold() : undefined), [open, includeCards]);
+  useEffect(
+    () => (open && (includeCards || only === "glance") ? taskKeyIndex.hold() : undefined),
+    [open, includeCards, only],
+  );
   useSyncExternalStore(taskKeyIndex.subscribe, taskKeyIndex.version, taskKeyIndex.version);
+  // The glance's list is ranked from the board as read, before the window settles it: the hold above keeps it current.
+  const glanceTasks = useSyncExternalStore(taskKeyIndex.subscribe, boardAsRead)?.tasks ?? [];
   const placed = useCardPlaces(open && includeCards, shell.cards);
 
   const commands = only
@@ -185,13 +194,16 @@ function SearchPanel({
         },
       })
     : [];
-  const rows: SearchRow[] = [...commands, ...firstMates, ...cards, ...settings];
+  const listed = only === "glance" ? listedRows(shell, glanceTasks, query) : [];
+  const rows: SearchRow[] = [...commands, ...firstMates, ...cards, ...settings, ...listed];
   const label =
-    only === "cards"
-      ? m.shellCardSearchLabel()
-      : only === "settings"
-        ? m.shellSettingSearchLabel()
-        : m.shellCommandSearchLabel();
+    only === "glance"
+      ? m.commandCardsListed()
+      : only === "cards"
+        ? m.shellCardSearchLabel()
+        : only === "settings"
+          ? m.shellSettingSearchLabel()
+          : m.shellCommandSearchLabel();
   const first = rows[0] ? rowIdentity(rows[0]) : null;
   const at = selectedSearchIndex(rows.map(rowIdentity), selected);
   const chosen = at >= 0 ? rows[at] : undefined;
@@ -241,6 +253,11 @@ function SearchPanel({
       closeCommandSearch();
       beginPointing();
       useShellStore.setState(settingsPlaceState(row.setting));
+    } else if ("taskId" in row) {
+      closeCommandSearch();
+      const now = useShellStore.getState();
+      if (now.view !== "home") now.setView("home");
+      now.openRecord(row.taskId);
     } else if ("cardId" in row) {
       if (row.refusal !== null) return;
       const now = useShellStore.getState();
@@ -359,11 +376,13 @@ function SearchPanel({
         id={listId}
         role="listbox"
         aria-label={
-          only === "cards"
-            ? m.shellCardSearchGroup()
-            : only === "settings"
-              ? m.shellSettingSearchGroup()
-              : m.shellCommandSearchList()
+          only === "glance"
+            ? m.commandCardsListed()
+            : only === "cards"
+              ? m.shellCardSearchGroup()
+              : only === "settings"
+                ? m.shellSettingSearchGroup()
+                : m.shellCommandSearchList()
         }
         style={{
           display: "flex",
@@ -378,23 +397,34 @@ function SearchPanel({
           const setting = "setting" in row ? row : undefined;
           const firstMate = "firstMateId" in row ? row : undefined;
           const command = "id" in row ? row : undefined;
+          const task = "taskId" in row ? row : undefined;
           const previous = rows[index - 1];
           const previousPanel = previous && "panel" in previous ? previous.panel : undefined;
-          const heading = setting
-            ? index === commands.length + firstMates.length + cards.length
-              ? m.shellSettingSearchGroup()
-              : undefined
-            : card
-              ? index === commands.length + firstMates.length
-                ? m.shellCardSearchGroup()
-                : undefined
-              : firstMate
-                ? index === commands.length
-                  ? m.commandFirstMatesGroup()
+          // The glance's list wears the glance's own two headings.
+          const listedHeading =
+            only === "glance" && index === 0 && card
+              ? m.glanceHeadingWaiting()
+              : task && !(previous && "taskId" in previous)
+                ? m.glanceHeadingWorking()
+                : undefined;
+          const heading =
+            only === "glance"
+              ? listedHeading
+              : setting
+                ? index === commands.length + firstMates.length + cards.length
+                  ? m.shellSettingSearchGroup()
                   : undefined
-                : command?.panel !== previousPanel
-                  ? command?.panel
-                  : undefined;
+                : card
+                  ? index === commands.length + firstMates.length
+                    ? m.shellCardSearchGroup()
+                    : undefined
+                  : firstMate
+                    ? index === commands.length
+                      ? m.commandFirstMatesGroup()
+                      : undefined
+                    : command?.panel !== previousPanel
+                      ? command?.panel
+                      : undefined;
           return (
             <Fragment key={rowIdentity(row)}>
               {heading !== undefined && (
@@ -428,6 +458,7 @@ function SearchPanel({
                 }
                 data-command={command?.id}
                 data-command-card={card?.cardId}
+                data-command-task={task?.taskId}
                 data-command-setting={setting ? setting.setting.item : undefined}
                 data-command-setting-section={setting?.setting.section}
                 data-command-first-mate={firstMate?.firstMateId}
@@ -465,7 +496,7 @@ function SearchPanel({
                   >
                     {row.label}
                   </span>
-                  {(card ?? setting ?? firstMate) && (
+                  {(card ?? setting ?? firstMate ?? task) && (
                     <span
                       style={{
                         fontSize: "var(--text-sm)",
@@ -473,7 +504,7 @@ function SearchPanel({
                         overflowWrap: "anywhere",
                       }}
                     >
-                      {(card ?? setting ?? firstMate)?.context}
+                      {(card ?? setting ?? firstMate ?? task)?.context}
                     </span>
                   )}
                   {row.refusal !== null && (

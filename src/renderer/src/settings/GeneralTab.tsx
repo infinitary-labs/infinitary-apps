@@ -725,6 +725,7 @@ export function GeneralTab() {
             />
           }
         />
+        <GlanceRow />
         <PrivateDetailsRow />
         <CrewActionsRow />
         <HooksRow />
@@ -786,5 +787,36 @@ export function GeneralTab() {
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * This computer's glance at the top of each screen (docs/glance.md): one
+ * switch beside Notifications, off until turned on, kept per computer. A
+ * desktop that has none, every one but a Mac and a Windows PC, draws no row.
+ */
+function GlanceRow() {
+  const save = useSettingSave(() => window.infinitary.glance.settings());
+  useEffect(() => {
+    void save.refresh();
+    return window.infinitary.glance.onSettings((value) => save.apply(value));
+  }, [save.refresh, save.apply]);
+  const glance = save.value;
+  if (glance?.absent) return null;
+  return (
+    <SettingRow
+      id="glance"
+      error={save.error}
+      title={m.settingsGeneralGlance()}
+      description={m.settingsGeneralGlanceDescription()}
+      control={
+        <Switch
+          aria-label={m.settingsGeneralGlance()}
+          checked={glance?.on ?? false}
+          disabled={glance === null || save.saving}
+          onChange={(on) => void save.save(() => window.infinitary.glance.set({ on }))}
+        />
+      }
+    />
   );
 }

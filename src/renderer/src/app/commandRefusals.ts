@@ -379,6 +379,8 @@ const REFUSALS: Readonly<
   "project-focus.clear": (_s, facts) =>
     facts.projectFocus?.focus ? null : m.refuseEveryProjectIsShown(),
   "cards.go-to": (s) => (s.cards.some(searchableCard) ? null : m.refuseNoCardsAreOpen()),
+  // Its own list says when nothing is waiting or working.
+  "cards.listed": () => null,
   "settings.find": () => null,
   "cards.previous": pageRefusal,
   "cards.next": pageRefusal,

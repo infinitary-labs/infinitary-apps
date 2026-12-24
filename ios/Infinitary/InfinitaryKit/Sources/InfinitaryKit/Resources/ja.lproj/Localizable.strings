@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "切り替え, 開く, ジャンプ, 一覧";
 "commandCardsLinkInput" = "リンクから届いたものを表示";
 "commandCardsLinkInputWords" = "投票, メモ, 閲覧者, コメント, リンク, Web";
+"commandCardsListed" = "待っているカードや作業中のタスクへ移動";
+"commandCardsListedWords" = "グランス、待機中、作業中、クルー、一覧";
 "commandCardsMaximize" = "カードを最大化または元に戻す";
 "commandCardsMaximizeWords" = "全体, 画面, 拡大, 広げる, 大きく";
 "commandCardsMinimize" = "カードを脇に置く";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "%1$@ の自動再起動はオフです";
 "fseventsdTurningOff" = "この Mac に表示される macOS の確認画面でオフにすることを承認してください。";
 "fseventsdUnconfirmed" = "再起動を確認できませんでした。再試行する前に最新の測定値を確認してください。";
+"glanceHeadingWaiting" = "あなた待ち";
+"glanceHeadingWorking" = "作業中";
+"glanceLabelWaiting" = "あなたを待つカード";
+"glanceLabelWorking" = "クルーが作業中";
+"glanceMore" = "ほかに待機中: %1$@";
 "handoverQuit" = "終了";
 "handoverRunBothFolders" = "%2$@ は2か所で保存した作業を見つけました。自分のフォルダと %1$@ のフォルダです。%2$@ をウインドウで一度開いて開く作業を選んでから、このコマンドをもう一度実行してください。";
 "handoverRunBusy" = "%1$@ がすでに保存した作業を移動しています。その移動が終わってから、このコマンドをもう一度実行してください。";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "右";
 "settingsGeneralFirstMateModel" = "一等航海士のモデル";
 "settingsGeneralFirstMateModelAccount" = "一等航海士のモデルとアカウント";
+"settingsGeneralGlance" = "画面上部に、自分が必要なものを表示";
+"settingsGeneralGlanceDescription" = "各画面の上部中央に2つの数を表示します。作業中のクルーと、あなたを待つカードです。ポインタを置くと一覧が開きます。この Mac または PC だけの設定です。";
 "settingsGeneralHeading" = "一般";
 "settingsGeneralKeptFiles" = "終了したタスクの作業ファイルを残す期間";
 "settingsGeneralKeptFiles30Days" = "30日";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "モデル名, タスクキー, 短いタイトル, 乗組員のアニメーション";
 "settingsPlaceWordsDiagnostics" = "クラッシュレポート, ログ, プライバシー, 共有";
 "settingsPlaceWordsDictation" = "音声, 声, マイク, 話す";
+"settingsPlaceWordsGlance" = "ひと目, ノッチ, 画面上部, メニューバー, カウント, 作業中, 待機中";
 "settingsPlaceWordsInbox" = "受信箱, メモ, コマンドライン, ターミナル";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, ショートカット, キー";
 "settingsPlaceWordsNotifications" = "通知, アラート, バナー";

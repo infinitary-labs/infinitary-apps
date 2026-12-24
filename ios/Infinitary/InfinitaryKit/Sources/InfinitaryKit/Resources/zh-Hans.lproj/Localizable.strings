@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "切换, 打开, 跳转, 列表";
 "commandCardsLinkInput" = "查看来自链接的内容";
 "commandCardsLinkInputWords" = "投票, 笔记, 查看者, 评论, 链接, 网页";
+"commandCardsListed" = "前往等待中的卡片或进行中的任务";
+"commandCardsListedWords" = "概览、等待、进行中、船员、列表";
 "commandCardsMaximize" = "最大化或还原卡片";
 "commandCardsMaximizeWords" = "全屏, 屏幕, 放大, 展开, 更大";
 "commandCardsMinimize" = "把卡片放到一边";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "%1$@ 的自动重新启动已关闭";
 "fseventsdTurningOff" = "请在这台 Mac 上的 macOS 提示中批准关闭。";
 "fseventsdUnconfirmed" = "我未能确认重新启动。重试前请检查最新读数。";
+"glanceHeadingWaiting" = "等你处理";
+"glanceHeadingWorking" = "正在工作";
+"glanceLabelWaiting" = "等待你的卡片";
+"glanceLabelWorking" = "船员工作中";
+"glanceMore" = "还有等待中：%1$@";
 "handoverQuit" = "退出";
 "handoverRunBothFolders" = "%2$@ 在两个地方找到了保存的工作：它自己的文件夹和 %1$@ 的文件夹。请用窗口打开一次 %2$@，选择它要打开的工作，然后再次运行此命令。";
 "handoverRunBusy" = "%1$@ 已在移动你保存的工作。等这次移动完成后，再次运行此命令。";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "右侧";
 "settingsGeneralFirstMateModel" = "大副模型";
 "settingsGeneralFirstMateModelAccount" = "大副模型和账户";
+"settingsGeneralGlance" = "在屏幕顶部显示需要我的事项";
+"settingsGeneralGlanceDescription" = "在每块屏幕顶部居中显示两个数字：工作中的船员和等待你的卡片。将指针停在上面可查看列表。仅保存在这台电脑上。";
 "settingsGeneralHeading" = "通用";
 "settingsGeneralKeptFiles" = "保留已关闭任务的工作文件";
 "settingsGeneralKeptFiles30Days" = "30 天";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "模型名称, 任务编号, 简短标题, 船员动画";
 "settingsPlaceWordsDiagnostics" = "崩溃报告, 日志, 隐私, 共享";
 "settingsPlaceWordsDictation" = "语音, 说话, 麦克风, 听写";
+"settingsPlaceWordsGlance" = "概览, 刘海, 屏幕顶部, 菜单栏, 计数, 工作中, 等待中";
 "settingsPlaceWordsInbox" = "收件箱, 笔记, 命令行, 终端";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, 快捷键, 按键";
 "settingsPlaceWordsNotifications" = "通知, 提醒, 横幅";

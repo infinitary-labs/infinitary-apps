@@ -53402,6 +53402,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `votes, notes, viewers, comments, link, web`;
   }
+  function commandCardsListed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى بطاقة تنتظرك أو مهمة قيد التنفيذ`;
+      case "de":
+        return `Zu einer wartenden Karte oder laufenden Aufgabe gehen`;
+      case "es":
+        return `Ir a una tarjeta en espera o a una tarea en curso`;
+      case "fr":
+        return `Aller à une carte en attente ou à une tâche en cours`;
+      case "ja":
+        return `待っているカードや作業中のタスクへ移動`;
+      case "ko":
+        return `대기 중인 카드나 작업 중인 태스크로 이동`;
+      case "pl":
+        return `Przejdź do czekającej karty lub trwającego zadania`;
+      case "pt-BR":
+        return `Ir para um cartão em espera ou tarefa em andamento`;
+      case "ru":
+        return `Перейти к ожидающей карточке или задаче в работе`;
+      case "vi":
+        return `Đi đến thẻ đang chờ hoặc tác vụ đang làm`;
+      case "zh-Hans":
+        return `前往等待中的卡片或进行中的任务`;
+      case "zh-Hant":
+        return `前往等待中的卡片或進行中的任務`;
+      case "en-XA":
+        return `[Ĝö ţö á ŵáîţîñĝ çáŕð öŕ ŵöŕķîñĝ ţášķ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to a waiting card or working task‬`;
+    }
+    return `Go to a waiting card or working task`;
+  }
+  function commandCardsListedWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لمحة, انتظار, عمل, الطاقم, قائمة`;
+      case "de":
+        return `Glance, wartet, läuft, Crew, Liste`;
+      case "es":
+        return `vistazo, en espera, en curso, tripulación, lista`;
+      case "fr":
+        return `aperçu, en attente, en cours, équipage, liste`;
+      case "ja":
+        return `グランス、待機中、作業中、クルー、一覧`;
+      case "ko":
+        return `글랜스, 대기, 작업 중, 크루, 목록`;
+      case "pl":
+        return `podgląd, czeka, w toku, załoga, lista`;
+      case "pt-BR":
+        return `relance, aguardando, em andamento, tripulação, lista`;
+      case "ru":
+        return `обзор, ожидает, в работе, команда, список`;
+      case "vi":
+        return `liếc nhanh, đang chờ, đang làm, đội, danh sách`;
+      case "zh-Hans":
+        return `概览、等待、进行中、船员、列表`;
+      case "zh-Hant":
+        return `概覽、等待、進行中、船員、清單`;
+      case "en-XA":
+        return `[ĝļáñçé, ŵáîţîñĝ, ŵöŕķîñĝ, çŕéŵ, ļîšţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮glance, waiting, working, crew, list‬`;
+    }
+    return `glance, waiting, working, crew, list`;
+  }
   function commandCardsMaximize() {
     switch (currentLanguage()) {
       case "ar":
@@ -91990,6 +92056,172 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮I couldn’t confirm the restart. Check the latest reading before trying again.‬`;
     }
     return `I couldn’t confirm the restart. Check the latest reading before trying again.`;
+  }
+  function glanceHeadingWaiting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظارك`;
+      case "de":
+        return `Wartet auf dich`;
+      case "es":
+        return `Esperándote`;
+      case "fr":
+        return `En attente de vous`;
+      case "ja":
+        return `あなた待ち`;
+      case "ko":
+        return `내 응답 대기`;
+      case "pl":
+        return `Czeka na ciebie`;
+      case "pt-BR":
+        return `Esperando por você`;
+      case "ru":
+        return `Ждёт вас`;
+      case "vi":
+        return `Đang chờ bạn`;
+      case "zh-Hans":
+        return `等你处理`;
+      case "zh-Hant":
+        return `等你處理`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ öñ ýöû ~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting on you‬`;
+    }
+    return `Waiting on you`;
+  }
+  function glanceHeadingWorking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قيد العمل الآن`;
+      case "de":
+        return `Arbeitet gerade`;
+      case "es":
+        return `Trabajando ahora`;
+      case "fr":
+        return `En cours`;
+      case "ja":
+        return `作業中`;
+      case "ko":
+        return `지금 작업 중`;
+      case "pl":
+        return `Teraz pracuje`;
+      case "pt-BR":
+        return `Trabalhando agora`;
+      case "ru":
+        return `Сейчас в работе`;
+      case "vi":
+        return `Đang làm việc`;
+      case "zh-Hans":
+        return `正在工作`;
+      case "zh-Hant":
+        return `正在工作`;
+      case "en-XA":
+        return `[Ŵöŕķîñĝ ñöŵ ~~~~]`;
+      case "ar-XB":
+        return `‮Working now‬`;
+    }
+    return `Working now`;
+  }
+  function glanceLabelWaiting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقات تنتظرك`;
+      case "de":
+        return `Karten warten auf dich`;
+      case "es":
+        return `Tarjetas esperándote`;
+      case "fr":
+        return `Cartes en attente de vous`;
+      case "ja":
+        return `あなたを待つカード`;
+      case "ko":
+        return `내 응답을 기다리는 카드`;
+      case "pl":
+        return `Karty czekają na ciebie`;
+      case "pt-BR":
+        return `Cartões esperando por você`;
+      case "ru":
+        return `Карточки ждут вас`;
+      case "vi":
+        return `Thẻ đang chờ bạn`;
+      case "zh-Hans":
+        return `等待你的卡片`;
+      case "zh-Hant":
+        return `等待你的卡片`;
+      case "en-XA":
+        return `[Çáŕðš ŵáîţîñĝ öñ ýöû ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cards waiting on you‬`;
+    }
+    return `Cards waiting on you`;
+  }
+  function glanceLabelWorking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الطاقم يعمل`;
+      case "de":
+        return `Crew arbeitet`;
+      case "es":
+        return `Tripulación trabajando`;
+      case "fr":
+        return `Équipage au travail`;
+      case "ja":
+        return `クルーが作業中`;
+      case "ko":
+        return `크루 작업 중`;
+      case "pl":
+        return `Załoga pracuje`;
+      case "pt-BR":
+        return `Tripulação trabalhando`;
+      case "ru":
+        return `Команда работает`;
+      case "vi":
+        return `Thuỷ thủ đang làm việc`;
+      case "zh-Hans":
+        return `船员工作中`;
+      case "zh-Hant":
+        return `船員工作中`;
+      case "en-XA":
+        return `[Çŕéŵ ŵöŕķîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮Crew working‬`;
+    }
+    return `Crew working`;
+  }
+  function glanceMore(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المزيد بالانتظار: ${count}`;
+      case "de":
+        return `Weitere wartende: ${count}`;
+      case "es":
+        return `Más en espera: ${count}`;
+      case "fr":
+        return `Autres en attente : ${count}`;
+      case "ja":
+        return `ほかに待機中: ${count}`;
+      case "ko":
+        return `대기 중 추가: ${count}`;
+      case "pl":
+        return `Więcej oczekuje: ${count}`;
+      case "pt-BR":
+        return `Mais em espera: ${count}`;
+      case "ru":
+        return `Ещё ждут: ${count}`;
+      case "vi":
+        return `Còn chờ: ${count}`;
+      case "zh-Hans":
+        return `还有等待中：${count}`;
+      case "zh-Hant":
+        return `還有等待中：${count}`;
+      case "en-XA":
+        return `[Ṁöŕé ŵáîţîñĝ: ${count} ~~~~~]`;
+      case "ar-XB":
+        return `‮More waiting: ‬${count}`;
+    }
+    return `More waiting: ${count}`;
   }
   function handoverQuit() {
     switch (currentLanguage()) {
@@ -187169,6 +187401,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `First mate model and account`;
   }
+  function settingsGeneralGlance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض ما يحتاجني في أعلى الشاشة`;
+      case "de":
+        return `Zeigen, was mich braucht, am oberen Bildschirmrand`;
+      case "es":
+        return `Mostrar lo que me necesita en la parte superior de la pantalla`;
+      case "fr":
+        return `Afficher ce qui m'attend en haut de l'écran`;
+      case "ja":
+        return `画面上部に、自分が必要なものを表示`;
+      case "ko":
+        return `화면 상단에 내가 필요한 것 표시`;
+      case "pl":
+        return `Pokazuj u góry ekranu, co mnie potrzebuje`;
+      case "pt-BR":
+        return `Mostrar o que precisa de mim no alto da tela`;
+      case "ru":
+        return `Показывать вверху экрана, что требует меня`;
+      case "vi":
+        return `Hiện những việc cần tôi ở đầu màn hình`;
+      case "zh-Hans":
+        return `在屏幕顶部显示需要我的事项`;
+      case "zh-Hant":
+        return `在螢幕頂部顯示需要我的事項`;
+      case "en-XA":
+        return `[Šĥöŵ ŵĥáţ ñééðš ɱé áţ ţĥé ţöþ öƒ ţĥé šçŕééñ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show what needs me at the top of the screen‬`;
+    }
+    return `Show what needs me at the top of the screen`;
+  }
+  function settingsGeneralGlanceDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رقمان في منتصف أعلى كل شاشة: الطاقم الذي يعمل والبطاقات التي تنتظرك. أبقِ المؤشر عليهما لعرض القائمة. يُحفظ على هذا الكمبيوتر.`;
+      case "de":
+        return `Zwei Zahlen oben in der Mitte jedes Bildschirms: arbeitende Crew und auf dich wartende Karten. Zeiger darauf ruhen lassen für eine Liste. Gilt nur für diesen Computer.`;
+      case "es":
+        return `Dos contadores arriba en el centro de cada pantalla: la tripulación trabajando y las tarjetas que te esperan. Deja el puntero encima para ver la lista. Se guarda en este ordenador.`;
+      case "fr":
+        return `Deux compteurs en haut au centre de chaque écran : l'équipage au travail et les cartes qui vous attendent. Laissez le pointeur dessus pour voir la liste. Réglage propre à cet ordinateur.`;
+      case "ja":
+        return `各画面の上部中央に2つの数を表示します。作業中のクルーと、あなたを待つカードです。ポインタを置くと一覧が開きます。この Mac または PC だけの設定です。`;
+      case "ko":
+        return `각 화면 위쪽 가운데에 두 개의 숫자를 표시합니다. 작업 중인 크루와 내 응답을 기다리는 카드입니다. 포인터를 올리면 목록이 열립니다. 이 컴퓨터에만 저장됩니다.`;
+      case "pl":
+        return `Dwa liczniki na górze, pośrodku każdego ekranu: pracująca załoga i karty czekające na ciebie. Zatrzymaj na nich wskaźnik, aby zobaczyć listę. Ustawienie dotyczy tego komputera.`;
+      case "pt-BR":
+        return `Dois contadores no centro superior de cada tela: a tripulação trabalhando e os cartões esperando por você. Deixe o ponteiro sobre eles para ver a lista. Fica salvo neste computador.`;
+      case "ru":
+        return `Два счётчика вверху по центру каждого экрана: работающая команда и карточки, ждущие вас. Наведите указатель, чтобы увидеть список. Настройка действует на этом компьютере.`;
+      case "vi":
+        return `Hai số ở giữa phía trên mỗi màn hình: thuỷ thủ đang làm việc và thẻ đang chờ bạn. Để con trỏ lên đó để xem danh sách. Chỉ lưu trên máy tính này.`;
+      case "zh-Hans":
+        return `在每块屏幕顶部居中显示两个数字：工作中的船员和等待你的卡片。将指针停在上面可查看列表。仅保存在这台电脑上。`;
+      case "zh-Hant":
+        return `在每個螢幕頂部置中顯示兩個數字：工作中的船員與等待你的卡片。將游標停在上面可查看清單。僅儲存在這台電腦上。`;
+      case "en-XA":
+        return `[Ţŵö çöûñţš áţ ţĥé ţöþ çéñţŕé öƒ éáçĥ šçŕééñ: çŕéŵ ŵöŕķîñĝ áñð çáŕðš ŵáîţîñĝ öñ ýöû. Ŕéšţ ţĥé þöîñţéŕ öñ ţĥéɱ ƒöŕ á ļîšţ. Îţ îš ķéþţ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Two counts at the top centre of each screen: crew working and cards waiting on you. Rest the pointer on them for a list. It is kept on this computer.‬`;
+    }
+    return `Two counts at the top centre of each screen: crew working and cards waiting on you. Rest the pointer on them for a list. It is kept on this computer.`;
+  }
   function settingsGeneralHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -211709,6 +212007,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮voice, speech, microphone, talk‬`;
     }
     return `voice, speech, microphone, talk`;
+  }
+  function settingsPlaceWordsGlance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نظرة سريعة, النتوء, أعلى الشاشة, شريط القوائم, عدادات, يعمل, ينتظر`;
+      case "de":
+        return `Überblick, Notch, oberer Bildschirmrand, Menüleiste, Zahlen, arbeitet, wartet`;
+      case "es":
+        return `vistazo, notch, parte superior de la pantalla, barra de menús, contadores, trabajando, en espera`;
+      case "fr":
+        return `aperçu, encoche, haut de l'écran, barre des menus, compteurs, au travail, en attente`;
+      case "ja":
+        return `ひと目, ノッチ, 画面上部, メニューバー, カウント, 作業中, 待機中`;
+      case "ko":
+        return `한눈에, 노치, 화면 상단, 메뉴 막대, 개수, 작업 중, 대기 중`;
+      case "pl":
+        return `podgląd, notch, góra ekranu, pasek menu, liczniki, pracuje, oczekuje`;
+      case "pt-BR":
+        return `visão rápida, notch, topo da tela, barra de menus, contadores, trabalhando, esperando`;
+      case "ru":
+        return `обзор, вырез, верх экрана, строка меню, счётчики, в работе, ждёт`;
+      case "vi":
+        return `tổng quan, notch, đầu màn hình, thanh menu, số đếm, đang làm, đang chờ`;
+      case "zh-Hans":
+        return `概览, 刘海, 屏幕顶部, 菜单栏, 计数, 工作中, 等待中`;
+      case "zh-Hant":
+        return `概覽, 瀏海, 螢幕頂部, 選單列, 計數, 工作中, 等待中`;
+      case "en-XA":
+        return `[ĝļáñçé, ñöţçĥ, ţöþ öƒ šçŕééñ, ɱéñû ƀáŕ, çöûñţš, ŵöŕķîñĝ, ŵáîţîñĝ ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮glance, notch, top of screen, menu bar, counts, working, waiting‬`;
+    }
+    return `glance, notch, top of screen, menu bar, counts, working, waiting`;
   }
   function settingsPlaceWordsInbox() {
     switch (currentLanguage()) {
@@ -293436,6 +293767,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsGoToWords,
     commandCardsLinkInput,
     commandCardsLinkInputWords,
+    commandCardsListed,
+    commandCardsListedWords,
     commandCardsMaximize,
     commandCardsMaximizeWords,
     commandCardsMinimize,
@@ -294470,6 +294803,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     fseventsdTurnedOffTitle,
     fseventsdTurningOff,
     fseventsdUnconfirmed,
+    glanceHeadingWaiting,
+    glanceHeadingWorking,
+    glanceLabelWaiting,
+    glanceLabelWorking,
+    glanceMore,
     handoverQuit,
     handoverRunBothFolders,
     handoverRunBusy,
@@ -296953,6 +297291,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralDictationRight,
     settingsGeneralFirstMateModel,
     settingsGeneralFirstMateModelAccount,
+    settingsGeneralGlance,
+    settingsGeneralGlanceDescription,
     settingsGeneralHeading,
     settingsGeneralKeptFiles,
     settingsGeneralKeptFiles30Days,
@@ -297591,6 +297931,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceWordsCrewLabels,
     settingsPlaceWordsDiagnostics,
     settingsPlaceWordsDictation,
+    settingsPlaceWordsGlance,
     settingsPlaceWordsInbox,
     settingsPlaceWordsKeyboardPreset,
     settingsPlaceWordsNotifications,
@@ -300874,6 +301215,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsGoToWords": [],
     "commandCardsLinkInput": [],
     "commandCardsLinkInputWords": [],
+    "commandCardsListed": [],
+    "commandCardsListedWords": [],
     "commandCardsMaximize": [],
     "commandCardsMaximizeWords": [],
     "commandCardsMinimize": [],
@@ -301908,6 +302251,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "fseventsdTurnedOffTitle": ["computer"],
     "fseventsdTurningOff": [],
     "fseventsdUnconfirmed": [],
+    "glanceHeadingWaiting": [],
+    "glanceHeadingWorking": [],
+    "glanceLabelWaiting": [],
+    "glanceLabelWorking": [],
+    "glanceMore": ["count"],
     "handoverQuit": [],
     "handoverRunBothFolders": ["from", "to"],
     "handoverRunBusy": ["to"],
@@ -304391,6 +304739,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralDictationRight": [],
     "settingsGeneralFirstMateModel": [],
     "settingsGeneralFirstMateModelAccount": [],
+    "settingsGeneralGlance": [],
+    "settingsGeneralGlanceDescription": [],
     "settingsGeneralHeading": [],
     "settingsGeneralKeptFiles": [],
     "settingsGeneralKeptFiles30Days": [],
@@ -305029,6 +305379,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceWordsCrewLabels": [],
     "settingsPlaceWordsDiagnostics": [],
     "settingsPlaceWordsDictation": [],
+    "settingsPlaceWordsGlance": [],
     "settingsPlaceWordsInbox": [],
     "settingsPlaceWordsKeyboardPreset": [],
     "settingsPlaceWordsNotifications": [],
@@ -316441,6 +316792,20 @@ ${FRAME_KEYBOARD_SCRIPT}
       },
       get searchWords() {
         return searchWords(commandCardsGoToWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // The glance's own list from the keyboard (docs/glance.md, "A click"): chosen by name, with no default key.
+    "cards.listed": {
+      get label() {
+        return commandCardsListed();
+      },
+      get searchWords() {
+        return searchWords(commandCardsListedWords());
       },
       scope: "window",
       runs: "shell",

@@ -207,6 +207,10 @@ export function startCardOverlay(options: CardOverlayWindowOptions): CardOverlay
         handBack();
         win.destroy();
       },
+      retarget: (cardId) => {
+        if (!win.isDestroyed() && !win.webContents.isDestroyed())
+          win.webContents.send("inf:overlay:target", { cardId });
+      },
       askToLeave: () => {
         if (!win.isDestroyed() && !win.webContents.isDestroyed())
           win.webContents.send("inf:overlay:leave", {});

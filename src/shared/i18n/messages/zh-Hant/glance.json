@@ -1,0 +1,7 @@
+{
+  "glanceHeadingWaiting": "等你處理",
+  "glanceHeadingWorking": "正在工作",
+  "glanceLabelWaiting": "等待你的卡片",
+  "glanceLabelWorking": "船員工作中",
+  "glanceMore": "還有等待中：{count}"
+}

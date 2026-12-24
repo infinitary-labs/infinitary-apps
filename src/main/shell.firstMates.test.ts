@@ -26,6 +26,15 @@ import { keptCopy } from "../../tests/helpers/keptCopy";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest } from "../../tests/helpers/shellStandIns";
 import { viewShell as shell } from "../../tests/helpers/viewShell";
+import { CardOverlayController } from "./cardOverlay";
+import {
+  noteNotifiedCard,
+  noticedCard,
+  openedNotifiedCard,
+  openGlanceCard,
+  openNotified,
+  takeNotifiedCard,
+} from "./notifiedCard";
 import type { ShellOptions } from "./shell";
 import { VIEW_TAKE_OVER_WORDS } from "./view/viewTakeOver";
 
@@ -41,8 +50,8 @@ stopEachTest();
 
 describe("several first mates on one computer", () => {
   /** A first mate here that was used, so a join keeps it instead of starting over as a view. */
-  function used(work?: ShellOptions["work"]) {
-    const air = shell(undefined, work);
+  function used(work?: ShellOptions["work"], more: Partial<ShellOptions> = {}) {
+    const air = shell(undefined, work, more);
     // The stand-in core's own answers, but for a first mate that already did something.
     air.own.dispatch.mockImplementation(async (channel) =>
       channel === "inf:app:first-run"
@@ -700,6 +709,328 @@ describe("several first mates on one computer", () => {
     expect(air.shell.firstMatesView().shown).toBe(proId);
     expect(air.restartWindows.mock.calls.length).toBeGreaterThan(restarts);
     expect(air.view()).toMatchObject({ name: "MacBook Pro" });
+  });
+
+  // The glance's pop asks the card overlay to settle its unsent words before the windows start over
+  // for another first mate (docs/glance.md, "A click"): the wait is at the switch itself.
+  it("waits at the switch of first mate, before the window shows another, and not for the one already shown", async () => {
+    const pro = await otherMac();
+    pro.show([shown("old", { title: "Already there" })]);
+    const seen: string[] = [];
+    let air: ReturnType<typeof used> | undefined;
+    const settle = vi.fn(async () => {
+      seen.push(`settle:${air?.shell.firstMatesView().shown}`);
+      await new Promise<void>((resolve) => setTimeout(resolve, 20));
+      seen.push(`settled:${air?.shell.firstMatesView().shown}`);
+    });
+    air = used(undefined, { beforeSwitch: settle });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air?.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    settle.mockClear();
+    seen.length = 0;
+    // The first mate already shown: no switch happens, so nothing waits and nothing restarts.
+    const restarts = air.restartWindows.mock.calls.length;
+    await air.shell.show(proId);
+    expect(settle).not.toHaveBeenCalled();
+    expect(air.restartWindows.mock.calls.length).toBe(restarts);
+    // A switch waits first, with the old first mate still shown, then restarts the windows.
+    await air.shell.show(OWN_FIRST_MATE);
+    expect(settle).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([`settle:${proId}`, `settled:${proId}`]);
+    expect(air.shell.firstMatesView().shown).not.toBe(proId);
+    expect(air.restartWindows.mock.calls.length).toBeGreaterThan(restarts);
+  });
+
+  it("waits at the switch of first mate of a window that is only a view too, before the other first mate is shown", async () => {
+    const pro = await otherMac();
+    const studio = await otherMac();
+    const seen: string[] = [];
+    let air: ReturnType<typeof shell> | undefined;
+    const settle = vi.fn(async () => {
+      seen.push(`settle:${air?.shell.firstMatesView().shown}`);
+      await new Promise<void>((resolve) => setTimeout(resolve, 20));
+      seen.push(`settled:${air?.shell.firstMatesView().shown}`);
+    });
+    air = shell(undefined, undefined, { beforeSwitch: settle });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air?.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    await air.shell.join(await studio.link("mac"));
+    await air.until(() => air?.shell.firstMatesView().shown !== proId);
+    const studioId = air.shell.firstMatesView().shown;
+    settle.mockClear();
+    seen.length = 0;
+    await air.shell.show(proId);
+    expect(settle).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([`settle:${studioId}`, `settled:${studioId}`]);
+    expect(air.shell.firstMatesView().shown).toBe(proId);
+  });
+
+  // The overlay sends an in-flight reply to the first mate it was shown from: the link must still be open then.
+  it("lets the card overlay settle before the shown first mate is left, and not for one left in the background", async () => {
+    const pro = await otherMac();
+    const studio = await otherMac();
+    const grants: number[] = [];
+    const settle = vi.fn(async () => {
+      grants.push(studio.pairing.list().length);
+    });
+    // The overlay is held down from before the settle until the first mate is forgotten.
+    const holds: string[] = [];
+    const air = shell(undefined, undefined, {
+      beforeSwitch: settle,
+      holdOverlay: () => {
+        holds.push(`held:${studio.pairing.list().length}`);
+        return () => holds.push(`released:${studio.pairing.list().length}`);
+      },
+    });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    await air.shell.join(await studio.link("mac"));
+    await air.until(() => air.shell.firstMatesView().shown !== proId);
+    await air.until(() => air.view().contact === "in-reach");
+    settle.mockClear();
+    grants.length = 0;
+    // A first mate in the background is left with no wait.
+    await air.shell.leave(proId);
+    expect(settle).not.toHaveBeenCalled();
+    // The shown one settles while its grant still stands, then goes.
+    await air.shell.leave();
+    expect(settle).toHaveBeenCalled();
+    expect(grants[0]).toBe(1);
+    expect(studio.pairing.list()).toEqual([]);
+    expect(holds).toEqual(["held:1", "released:0"]);
+  });
+
+  // A second pop's click while a switch is under way: refused as busy it would open on the first mate being left.
+  it("waits for a switch under way before a notification's click shows its own first mate", async () => {
+    const pro = await otherMac();
+    let release: (() => void) | undefined;
+    let holding = false;
+    const air = used(undefined, {
+      beforeSwitch: () =>
+        holding
+          ? new Promise<void>((resolve) => {
+              holding = false;
+              release = resolve;
+            })
+          : Promise.resolve(),
+    });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    air.window.focused = false;
+    air.shell.ownNotifications.show({ title: "Decision", body: "Pick", open: () => {} } as never);
+    const posted = air.notified.at(-1) as { opening?: () => Promise<boolean> };
+    await air.shell.show(OWN_FIRST_MATE);
+    holding = true;
+    const proId = air.shell.firstMatesView().rows.find((row) => row.id !== OWN_FIRST_MATE)?.id;
+    const switching = air.shell.show(proId ?? "");
+    const opened = posted.opening?.();
+    release?.();
+    await switching;
+    await expect(opened).resolves.toBe(true);
+    expect(air.shell.thisMac()).toMatchObject({ role: "home" });
+    expect(air.shell.firstMatesView().shown).toBe(OWN_FIRST_MATE);
+  });
+
+  // Plan point 8: two pops' clicks take turns, so the second switch finds the first one's panel to settle.
+  it("shows one click's first mate and opens its card before the next click switches", async () => {
+    const pro = await otherMac();
+    const did: string[] = [];
+    let release: (() => void) | undefined;
+    let holding = false;
+    const air = used(undefined, {
+      beforeSwitch: () => {
+        did.push("settle");
+        if (!holding) return Promise.resolve();
+        holding = false;
+        return new Promise<void>((resolve) => {
+          release = resolve;
+        });
+      },
+    });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    await air.shell.show(OWN_FIRST_MATE);
+    pro.show([...pro.stage.cards, shown("report", { title: "Tests fixed" })]);
+    await air.until(() => air.notified.length === 1);
+    air.window.focused = false;
+    air.shell.ownNotifications.show({ title: "Decision", body: "Pick", cardId: "mine" });
+    type Posted = {
+      cardId: string;
+      opening: (
+        then: (restarted: boolean, stays: () => boolean) => void | Promise<void>,
+      ) => Promise<boolean>;
+    };
+    const [theirs, mine] = air.notified as unknown as Posted[];
+    const click = (posted: Posted | undefined) =>
+      openNotified(posted?.cardId, posted?.opening, () => {
+        did.push(`open on ${air.shell.firstMatesView().shown}`);
+      });
+    // A page starts, reads its cards and only then has its card in front, well after the click brought it up.
+    const pageStarts = () => new Promise((resolve) => setTimeout(resolve, 100));
+    const opens = (cardId: string) => {
+      const taken = takeNotifiedCard();
+      expect(taken.cardId).toBe(cardId);
+      openedNotifiedCard(taken.delivery ?? 0);
+    };
+    did.length = 0;
+    holding = true;
+    const first = click(theirs);
+    await air.until(() => release !== undefined);
+    release?.();
+    await air.until(() => did.includes(`open on ${proId}`));
+    // A row clicked while that card is on its way, then the other first mate's notification.
+    const row = air.shell.inTurn((stays) =>
+      openNotified(
+        "row",
+        (then) => Promise.resolve(then(false, stays)).then(() => false),
+        () => void did.push("row"),
+      ),
+    );
+    const second = click(mine);
+    // Taken early, and not yet opened: the card stays, and nothing behind it goes on.
+    await pageStarts();
+    expect(takeNotifiedCard().cardId).toBe("report");
+    await pageStarts();
+    expect(did).toEqual(["settle", `open on ${proId}`]);
+    opens("report");
+    await air.until(() => did.includes("row"));
+    await pageStarts();
+    opens("row");
+    await air.until(() => did.includes(`open on ${OWN_FIRST_MATE}`));
+    // A page of the other first mate, shown from the window meanwhile, neither takes nor retires it.
+    await air.shell.show(proId);
+    expect(takeNotifiedCard().cardId).toBeNull();
+    await air.shell.show(OWN_FIRST_MATE);
+    const early = takeNotifiedCard().delivery ?? 0;
+    await air.shell.show(proId);
+    openedNotifiedCard(early);
+    await air.shell.show(OWN_FIRST_MATE);
+    opens("mine");
+    await Promise.all([first, row, second]);
+    expect(did.filter((step) => step !== "settle")).toEqual([
+      `open on ${proId}`,
+      "row",
+      `open on ${OWN_FIRST_MATE}`,
+    ]);
+    expect(takeNotifiedCard().cardId).toBeNull();
+
+    // A word for an earlier delivery of the same card retires nothing of the newer one.
+    const old = noteNotifiedCard("mine");
+    const stale = takeNotifiedCard().delivery ?? 0;
+    const newer = noteNotifiedCard("mine");
+    openedNotifiedCard(stale);
+    opens("mine");
+    await Promise.all([old, newer]);
+
+    // A switch the window refuses brings it forward and asks it to open nothing.
+    vi.spyOn(air.shell, "show").mockResolvedValue(false);
+    did.length = 0;
+    await click(theirs);
+    expect(did).toEqual([`open on ${OWN_FIRST_MATE}`]);
+    expect(takeNotifiedCard().cardId).toBeNull();
+
+    // A Glance pop's click, the overlay there to take it: a refused switch opens neither.
+    const summoned: string[] = [];
+    const noticed = noticedCard();
+    did.length = 0;
+    await theirs?.opening?.((_restarted, stays) =>
+      openGlanceCard(
+        "report",
+        stays,
+        (cardId) => summoned.push(cardId),
+        () => void did.push("window"),
+      ),
+    );
+    expect(summoned).toEqual([]);
+    expect(noticedCard()).toBe(noticed);
+    expect(did).toEqual(["window"]);
+    expect(takeNotifiedCard().cardId).toBeNull();
+    // Its own first mate shown, the overlay takes it and the window is left alone.
+    await mine?.opening?.((_restarted, stays) =>
+      openGlanceCard(
+        "mine",
+        stays,
+        (cardId) => summoned.push(cardId),
+        () => void did.push("window"),
+      ),
+    );
+    expect(summoned).toEqual(["mine"]);
+    expect(noticedCard()).toBe("mine");
+    expect(did).toEqual(["window"]);
+  });
+
+  // Plan point 8: a first mate being left holds its own panel down, never another's click.
+  it("opens another first mate's card while the shown one's leave still waits for its computer", async () => {
+    const pro = await otherMac();
+    const studio = await otherMac();
+    const opened: string[] = [];
+    const panel = {
+      summoned() {},
+      showWithKeys() {},
+      showWithoutKeys() {},
+      hide() {},
+      destroy() {},
+      askToLeave() {},
+      retarget() {},
+    };
+    const overlay = new CardOverlayController(
+      {
+        absent: null,
+        register: () => true,
+        unregister: () => {},
+        systemShortcut: () => false,
+        openPanel: () => {
+          opened.push(air.shell.firstMatesView().shown);
+          return panel;
+        },
+        later: () => 0,
+        cancel: () => {},
+        now: () => 0,
+      },
+      { read: () => ({ on: false, key: { key: "o", ctrl: true, shift: true } }), write: () => {} },
+    );
+    const air = shell(undefined, undefined, {
+      holdOverlay: (active) => overlay.hold(active),
+    });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    await air.shell.join(await studio.link("mac"));
+    await air.until(() => air.shell.firstMatesView().shown !== proId);
+    await air.until(() => air.view().contact === "in-reach");
+    const studioId = air.shell.firstMatesView().shown;
+    // The computer being left is slow to acknowledge.
+    const link = (
+      air.shell as unknown as { shownView(): { view: { leave(): Promise<void> } } }
+    ).shownView().view;
+    const acknowledge = link.leave.bind(link);
+    let release: (() => void) | undefined;
+    vi.spyOn(link, "leave").mockImplementation(async () => {
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await acknowledge();
+    });
+    const leaving = air.shell.leave();
+    await air.until(() => release !== undefined);
+    overlay.summonOn("departing-card");
+    expect(opened).toEqual([]);
+    await air.shell.show(proId);
+    overlay.summonOn("their-card");
+    expect(opened).toEqual([proId]);
+    release?.();
+    await leaving;
+    expect(studioId).not.toBe(proId);
   });
 
   // The plan's piece 2: "A removal heard on a background link forgets that one alone."

@@ -1723,6 +1723,8 @@
     <string name="commandCardsGoToWords">přepnout, otevřít, skočit, seznam</string>
     <string name="commandCardsLinkInput">Zobrazit, co přišlo přes odkaz</string>
     <string name="commandCardsLinkInputWords">hlasy, připomínky, návštěvníci, komentáře, odkaz, web</string>
+    <string name="commandCardsListed">Přejít na čekající kartu nebo rozdělaný úkol</string>
+    <string name="commandCardsListedWords">glance, přehled, čeká, pracuje, posádka, seznam</string>
     <string name="commandCardsMaximize">Maximalizovat nebo obnovit kartu</string>
     <string name="commandCardsMaximizeWords">celá, obrazovka, zvětšit, rozbalit, větší</string>
     <string name="commandCardsMinimize">Dát kartu stranou</string>
@@ -2847,6 +2849,11 @@
     <string name="fseventsdTurnedOffTitle">Automatický restart je na počítači %1$s vypnutý</string>
     <string name="fseventsdTurningOff">Schvalte vypnutí v dialogu macOS na tomto počítači.</string>
     <string name="fseventsdUnconfirmed">Restart se mi nepodařilo potvrdit. Než to zkusíte znovu, podívejte se na nejnovější hodnotu.</string>
+    <string name="glanceHeadingWaiting">Čeká na vás</string>
+    <string name="glanceHeadingWorking">Právě pracuje</string>
+    <string name="glanceLabelWaiting">Karty čekající na vás</string>
+    <string name="glanceLabelWorking">Posádka pracuje</string>
+    <string name="glanceMore">Dalších čekajících: %1$s</string>
     <string name="handoverQuit">Ukončit</string>
     <string name="handoverRunBothFolders">Aplikace %2$s našla uloženou práci na dvou místech: ve své vlastní složce a ve složce aplikace %1$s. Jednou otevřete aplikaci %2$s s oknem, vyberte práci, kterou má otevřít, a pak tento příkaz spusťte znovu.</string>
     <string name="handoverRunBusy">Aplikace %1$s už vaši uloženou práci přesouvá. Až přesun skončí, spusťte tento příkaz znovu.</string>
@@ -7214,6 +7221,8 @@
     <string name="settingsGeneralDictationRight">pravý</string>
     <string name="settingsGeneralFirstMateModel">Model prvního důstojníka</string>
     <string name="settingsGeneralFirstMateModelAccount">Model a účet prvního důstojníka</string>
+    <string name="settingsGeneralGlance">Zobrazit, co mě potřebuje, nahoře na obrazovce</string>
+    <string name="settingsGeneralGlanceDescription">Dvě čísla nahoře uprostřed každé obrazovky: posádka, která pracuje, a karty, které čekají na vás. Najeďte na ně ukazatelem a zobrazí se seznam. Nastavení se uchovává na tomto počítači.</string>
     <string name="settingsGeneralHeading">Obecné</string>
     <string name="settingsGeneralKeptFiles">Uchovávat pracovní soubory uzavřených úkolů</string>
     <string name="settingsGeneralKeptFiles30Days">30 dní</string>
@@ -7952,6 +7961,7 @@
     <string name="settingsPlaceWordsCrewLabels">názvy modelů, zkratky úkolů, krátké názvy, animace posádky</string>
     <string name="settingsPlaceWordsDiagnostics">hlášení o pádech, logy, soukromí, sdílení</string>
     <string name="settingsPlaceWordsDictation">hlas, řeč, mikrofon, mluvit</string>
+    <string name="settingsPlaceWordsGlance">přehled, glance, výřez, horní okraj obrazovky, řádek nabídek, čísla, pracuje, čeká</string>
     <string name="settingsPlaceWordsInbox">doručená pošta, inbox, poznámky, příkazový řádek, terminál</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, zkratky, klávesy</string>
     <string name="settingsPlaceWordsNotifications">upozornění, oznámení, výstrahy, bannery</string>

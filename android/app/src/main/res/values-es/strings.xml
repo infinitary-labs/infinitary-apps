@@ -1647,6 +1647,8 @@
     <string name="commandCardsGoToWords">cambiar, abrir, saltar, listar</string>
     <string name="commandCardsLinkInput">Mostrar lo que llegó desde el enlace</string>
     <string name="commandCardsLinkInputWords">votos, notas, personas, comentarios, enlace, web</string>
+    <string name="commandCardsListed">Ir a una tarjeta en espera o a una tarea en curso</string>
+    <string name="commandCardsListedWords">vistazo, en espera, en curso, tripulación, lista</string>
     <string name="commandCardsMaximize">Maximizar o restaurar la tarjeta</string>
     <string name="commandCardsMaximizeWords">completa, pantalla, agrandar, expandir, más grande</string>
     <string name="commandCardsMinimize">Apartar la tarjeta</string>
@@ -2753,6 +2755,11 @@
     <string name="fseventsdTurnedOffTitle">El reinicio automático está desactivado en %1$s</string>
     <string name="fseventsdTurningOff">Aprueba desactivarlo en el aviso de macOS de este Mac.</string>
     <string name="fseventsdUnconfirmed">No pude confirmar el reinicio. Comprueba la última lectura antes de volver a intentarlo.</string>
+    <string name="glanceHeadingWaiting">Esperándote</string>
+    <string name="glanceHeadingWorking">Trabajando ahora</string>
+    <string name="glanceLabelWaiting">Tarjetas esperándote</string>
+    <string name="glanceLabelWorking">Tripulación trabajando</string>
+    <string name="glanceMore">Más en espera: %1$s</string>
     <string name="handoverQuit">Salir</string>
     <string name="handoverRunBothFolders">%2$s encontró trabajo guardado en dos lugares: en su propia carpeta y en la de %1$s. Abre %2$s con su ventana una vez para elegir el trabajo que abre y luego vuelve a ejecutar este comando.</string>
     <string name="handoverRunBusy">%1$s ya está moviendo tu trabajo guardado. Vuelve a ejecutar este comando cuando termine ese traslado.</string>
@@ -6989,6 +6996,8 @@
     <string name="settingsGeneralDictationRight">derecha</string>
     <string name="settingsGeneralFirstMateModel">Modelo del primer oficial</string>
     <string name="settingsGeneralFirstMateModelAccount">Modelo y cuenta del primer oficial</string>
+    <string name="settingsGeneralGlance">Mostrar lo que me necesita en la parte superior de la pantalla</string>
+    <string name="settingsGeneralGlanceDescription">Dos contadores arriba en el centro de cada pantalla: la tripulación trabajando y las tarjetas que te esperan. Deja el puntero encima para ver la lista. Se guarda en este ordenador.</string>
     <string name="settingsGeneralHeading">General</string>
     <string name="settingsGeneralKeptFiles">Conservar los archivos de trabajo de una tarea cerrada</string>
     <string name="settingsGeneralKeptFiles30Days">30 días</string>
@@ -7707,6 +7716,7 @@
     <string name="settingsPlaceWordsCrewLabels">nombres de modelo, claves de tarea, títulos cortos, animación de la tripulación</string>
     <string name="settingsPlaceWordsDiagnostics">informes de fallos, registros, privacidad, compartir</string>
     <string name="settingsPlaceWordsDictation">voz, habla, micrófono, hablar</string>
+    <string name="settingsPlaceWordsGlance">vistazo, notch, parte superior de la pantalla, barra de menús, contadores, trabajando, en espera</string>
     <string name="settingsPlaceWordsInbox">bandeja de entrada, notas, línea de comandos, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, atajos, teclas</string>
     <string name="settingsPlaceWordsNotifications">notificaciones, alertas, avisos</string>

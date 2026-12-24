@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "b0a1fffc37c8f8a3"
+    "1913ccc2f10628f1"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -64,6 +64,9 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 - **Im Dock anzeigen** blendet auf einem Mac das Dock-Symbol aus, wenn es aus ist, während das Fenster bleibt.
 - **Benachrichtigen, wenn mein erster Offizier mich braucht** sendet eine leise Benachrichtigung bei Entscheidungen und Berichten, solange das Fenster im Hintergrund ist.
   Er gilt nur für deine Computer: Telefone und Tablets folgen ihren eigenen Mitteilungseinstellungen.
+- **Zeigen, was mich braucht, am oberen Bildschirmrand** zeigt auf einem Mac und unter Windows zwei Zahlen oben in der Mitte jedes Bildschirms: arbeitende Crew und auf dich wartende Karten.
+  Lass den Zeiger darauf ruhen für eine Liste, klicke eine Zeile zum Öffnen, und eine neue Karte erscheint dort sechs Sekunden lang statt als Systembenachrichtigung.
+  Es ist zunächst aus und gilt für jeden Computer einzeln.
 - **Persönliche Angaben zeigen** ist von Anfang an aus, also erscheinen E-Mail-Adressen, Netzwerkadressen und Schlüssel als graue Balken, und du kannst deinen Bildschirm teilen, aufnehmen oder streamen, ohne sie zu zeigen.
   Zeig auf einen Balken, um zu sehen, was er verbirgt, und klick darauf oder drück darauf Return, um ihn zu zeigen; Esc verbirgt ihn wieder.
   ⌥⌘S (Ctrl+Alt+S unter Linux und Windows) schaltet den Schalter ein oder aus.

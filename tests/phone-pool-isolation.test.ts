@@ -100,7 +100,7 @@ function inspect(all: Record<string, Workflow>) {
               outputs: {
                 rounds: "[1]",
                 round_count: "1",
-                checks: '["card-overlay-windows","installed-windows"]',
+                checks: '["card-overlay-windows","glance-windows","installed-windows"]',
               },
             },
           },

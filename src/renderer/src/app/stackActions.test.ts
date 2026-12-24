@@ -940,17 +940,22 @@ describe("a click on a card's notification", () => {
     const { openNotifiedCard } = await import("./stackActions");
     const first = card({ id: "first", status: "ready" });
     const asked = card({ id: "asked", status: "ready" });
-    const takeNotified = vi.fn(async () => ({ cardId: "asked" as string | null }));
+    const takeNotified = vi.fn(async () => ({ cardId: "asked" as string | null, delivery: 7 }));
+    // What was in front each time the shell heard the card was opened.
+    const opened: (string | undefined)[] = [];
+    const openedNotified = vi.fn(async () => void opened.push(shownId()));
     vi.stubGlobal("window", {
-      infinitary: { cards: { takeNotified, list: async () => [first, asked] } },
+      infinitary: { cards: { takeNotified, openedNotified, list: async () => [first, asked] } },
     });
     state().applyCards([first]);
     expect(shownId()).toBe("first");
     await openNotifiedCard(useShellStore.getState);
     expect(shownId()).toBe("asked");
+    expect(opened).toEqual(["asked"]);
+    expect(openedNotified).toHaveBeenCalledWith(7);
 
-    // Taken once: nothing is asked for after.
-    takeNotified.mockResolvedValue({ cardId: null });
+    // Opened, it is retired: nothing is asked for after.
+    takeNotified.mockResolvedValue({ cardId: null, delivery: 7 });
     state().focusCard("first");
     await openNotifiedCard(useShellStore.getState);
     expect(shownId()).toBe("first");

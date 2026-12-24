@@ -117,6 +117,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   },
   {
     section: "general",
+    item: "glance",
+    title: m.settingsGeneralGlance,
+    words: m.settingsPlaceWordsGlance,
+  },
+  {
+    section: "general",
     item: "private-details",
     title: m.settingsGeneralPrivateDetails,
     words: m.settingsPlaceWordsPrivateDetails,

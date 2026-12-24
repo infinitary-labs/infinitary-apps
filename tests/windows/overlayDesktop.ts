@@ -23,6 +23,7 @@ const DESK = `
   using System.Threading;
   public class DeskWindow { public long hwnd; public int pid; public bool visible; public long exStyle; public int left, top, right, bottom; public string className; }
   public class DeskArea { public int left, top, right, bottom; }
+  public class DeskMonitor { public int left, top, right, bottom; public double scale; }
   public static class Desk {
     [StructLayout(LayoutKind.Sequential)] struct Point { public int x, y; }
     [StructLayout(LayoutKind.Sequential)] struct Rect { public int left, top, right, bottom; }
@@ -48,6 +49,7 @@ const DESK = `
     [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(Point point, uint flags);
     [DllImport("user32.dll")] static extern bool GetMonitorInfoW(IntPtr monitor, ref MonitorInfo info);
     [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
+    [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint x, out uint y);
 
     public static void Aware() { SetProcessDPIAware(); }
 
@@ -149,6 +151,15 @@ const DESK = `
       GetMonitorInfoW(MonitorFromPoint(new Point { x = x, y = y }, 2), ref info);
       return new DeskArea { left = info.work.left, top = info.work.top, right = info.work.right, bottom = info.work.bottom };
     }
+    /** The display holding the point: its whole rectangle, which the glance is placed from, and its own scale. */
+    public static DeskMonitor MonitorAt(int x, int y) {
+      var info = new MonitorInfo { size = Marshal.SizeOf(typeof(MonitorInfo)) };
+      var monitor = MonitorFromPoint(new Point { x = x, y = y }, 2);
+      GetMonitorInfoW(monitor, ref info);
+      uint dpiX = 96, dpiY = 96;
+      GetDpiForMonitor(monitor, 0, out dpiX, out dpiY);
+      return new DeskMonitor { left = info.monitor.left, top = info.monitor.top, right = info.monitor.right, bottom = info.monitor.bottom, scale = dpiX / 96.0 };
+    }
     public static int NotificationState() { int state; SHQueryUserNotificationState(out state); return state; }
   }
 '@
@@ -173,6 +184,8 @@ export type DeskWindow = {
   readonly className: string;
 };
 export type DeskArea = { left: number; top: number; right: number; bottom: number };
+/** A display's whole rectangle in pixels and its own scale (1 at 96 dpi). */
+export type DeskMonitor = DeskArea & { scale: number };
 
 /** `WS_EX_TOPMOST`, `WS_EX_TOOLWINDOW` and `WS_EX_APPWINDOW`, from WinUser.h. */
 export const EX_STYLE = { topmost: 0x8, toolWindow: 0x80, appWindow: 0x40000 } as const;
@@ -235,6 +248,12 @@ export function shownWindows(pids: readonly number[]): DeskWindow[] {
 }
 export function workAreaAt(x: number, y: number): DeskArea {
   return desk("[Desk]::WorkAt([int]$env:DESK_X, [int]$env:DESK_Y)", {
+    DESK_X: String(Math.round(x)),
+    DESK_Y: String(Math.round(y)),
+  });
+}
+export function monitorAt(x: number, y: number): DeskMonitor {
+  return desk("[Desk]::MonitorAt([int]$env:DESK_X, [int]$env:DESK_Y)", {
     DESK_X: String(Math.round(x)),
     DESK_Y: String(Math.round(y)),
   });

@@ -1495,6 +1495,8 @@
     <string name="commandCardsGoToWords">切り替え, 開く, ジャンプ, 一覧</string>
     <string name="commandCardsLinkInput">リンクから届いたものを表示</string>
     <string name="commandCardsLinkInputWords">投票, メモ, 閲覧者, コメント, リンク, Web</string>
+    <string name="commandCardsListed">待っているカードや作業中のタスクへ移動</string>
+    <string name="commandCardsListedWords">グランス、待機中、作業中、クルー、一覧</string>
     <string name="commandCardsMaximize">カードを最大化または元に戻す</string>
     <string name="commandCardsMaximizeWords">全体, 画面, 拡大, 広げる, 大きく</string>
     <string name="commandCardsMinimize">カードを脇に置く</string>
@@ -2565,6 +2567,11 @@
     <string name="fseventsdTurnedOffTitle">%1$s の自動再起動はオフです</string>
     <string name="fseventsdTurningOff">この Mac に表示される macOS の確認画面でオフにすることを承認してください。</string>
     <string name="fseventsdUnconfirmed">再起動を確認できませんでした。再試行する前に最新の測定値を確認してください。</string>
+    <string name="glanceHeadingWaiting">あなた待ち</string>
+    <string name="glanceHeadingWorking">作業中</string>
+    <string name="glanceLabelWaiting">あなたを待つカード</string>
+    <string name="glanceLabelWorking">クルーが作業中</string>
+    <string name="glanceMore">ほかに待機中: %1$s</string>
     <string name="handoverQuit">終了</string>
     <string name="handoverRunBothFolders">%2$s は2か所で保存した作業を見つけました。自分のフォルダと %1$s のフォルダです。%2$s をウインドウで一度開いて開く作業を選んでから、このコマンドをもう一度実行してください。</string>
     <string name="handoverRunBusy">%1$s がすでに保存した作業を移動しています。その移動が終わってから、このコマンドをもう一度実行してください。</string>
@@ -6539,6 +6546,8 @@
     <string name="settingsGeneralDictationRight">右</string>
     <string name="settingsGeneralFirstMateModel">一等航海士のモデル</string>
     <string name="settingsGeneralFirstMateModelAccount">一等航海士のモデルとアカウント</string>
+    <string name="settingsGeneralGlance">画面上部に、自分が必要なものを表示</string>
+    <string name="settingsGeneralGlanceDescription">各画面の上部中央に2つの数を表示します。作業中のクルーと、あなたを待つカードです。ポインタを置くと一覧が開きます。この Mac または PC だけの設定です。</string>
     <string name="settingsGeneralHeading">一般</string>
     <string name="settingsGeneralKeptFiles">終了したタスクの作業ファイルを残す期間</string>
     <string name="settingsGeneralKeptFiles30Days">30日</string>
@@ -7217,6 +7226,7 @@
     <string name="settingsPlaceWordsCrewLabels">モデル名, タスクキー, 短いタイトル, 乗組員のアニメーション</string>
     <string name="settingsPlaceWordsDiagnostics">クラッシュレポート, ログ, プライバシー, 共有</string>
     <string name="settingsPlaceWordsDictation">音声, 声, マイク, 話す</string>
+    <string name="settingsPlaceWordsGlance">ひと目, ノッチ, 画面上部, メニューバー, カウント, 作業中, 待機中</string>
     <string name="settingsPlaceWordsInbox">受信箱, メモ, コマンドライン, ターミナル</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, ショートカット, キー</string>
     <string name="settingsPlaceWordsNotifications">通知, アラート, バナー</string>

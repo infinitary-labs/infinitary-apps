@@ -7,6 +7,7 @@ import {
   openMainWindows,
   pushWindows,
   startWindowsOver,
+  stayingMainPage,
 } from "./windows";
 
 const all = vi.hoisted(() => ({ windows: [] as unknown[] }));
@@ -70,6 +71,21 @@ describe("a window starting over", () => {
     expect(pushWindows()).toEqual([joining]);
     expect(joining.webContents.listenerCount("did-navigate")).toBe(0);
     expect(joining.webContents.listenerCount("did-stop-loading")).toBe(0);
+  });
+
+  // Plan point 8: a notification's card is for the window brought forward, never the card overlay's
+  // page, which boots the same way, nor a page about to go.
+  it("counts only a main window's staying page as the one to open a clicked card", () => {
+    const main = pageWindow();
+    const overlay = pageWindow();
+    markMainWindow(main);
+    all.windows = [overlay, main];
+    const page = (win: ReturnType<typeof pageWindow>) => (win as BrowserWindow).webContents;
+    expect([stayingMainPage(page(overlay)), stayingMainPage(page(main))]).toEqual([false, true]);
+    startWindowsOver();
+    expect(stayingMainPage(page(main))).toBe(false);
+    main.webContents.emit("did-navigate");
+    expect(stayingMainPage(page(main))).toBe(true);
   });
 
   it("is in pushes again when its start-over ends without the app's new page", () => {

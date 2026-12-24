@@ -102,3 +102,81 @@ export function exclusiveFullScreen(): boolean {
     return false;
   }
 }
+
+const GWL_STYLE = -16;
+/** `WS_CAPTION`: a window with a title bar. A full-screen program has none; a maximized window does. */
+const WS_CAPTION = 0xc00000;
+/** Windows' own desktop windows, which fill a display but hold nothing of a program. */
+// i18n-exempt: Windows' own window class names
+const DESKTOP_CLASSES = new Set(["Progman", "WorkerW"]);
+
+type CoverApi = {
+  foreground: () => number;
+  rectOf: (
+    window: number,
+    rect: { left: number; top: number; right: number; bottom: number },
+  ) => number;
+  styleOf: (window: number, index: number) => number;
+  classOf: (window: number, name: Uint16Array, size: number) => number;
+};
+
+let cover: CoverApi | null | undefined;
+
+function coverApi(): CoverApi | null {
+  if (cover !== undefined) return cover;
+  try {
+    // i18n-exempt: a Windows library name
+    const user32 = koffi.load("user32.dll");
+    // i18n-exempt: a Windows structure's name
+    koffi.struct("GlanceWindowRect", {
+      left: "int32_t",
+      top: "int32_t",
+      right: "int32_t",
+      bottom: "int32_t",
+    });
+    cover = {
+      // i18n-exempt: a Windows function's signature
+      foreground: user32.func("uintptr_t __stdcall GetForegroundWindow()"),
+      // i18n-exempt: a Windows function's signature
+      rectOf: user32.func(
+        // i18n-exempt: a Windows function's signature
+        "int __stdcall GetWindowRect(uintptr_t hWnd, _Out_ GlanceWindowRect *rect)",
+      ),
+      // i18n-exempt: a Windows function's signature
+      styleOf: user32.func("int32_t __stdcall GetWindowLongW(uintptr_t hWnd, int nIndex)"),
+      classOf: user32.func(
+        // i18n-exempt: a Windows function's signature
+        "int __stdcall GetClassNameW(uintptr_t hWnd, _Out_ uint16_t *name, int size)",
+      ),
+    };
+  } catch {
+    cover = null;
+  }
+  return cover;
+}
+
+export type ScreenRect = { left: number; top: number; right: number; bottom: number };
+
+/**
+ * The window in front, when it is a full-screen program's: one with no title
+ * bar and not Windows' own desktop. Its rectangle in screen pixels, for each
+ * display to compare with its own (`coversDisplay`); null when the front
+ * window is an ordinary one or the calls did not load. A borderless game and
+ * an exclusive one both read this way, and only the display they fill counts.
+ */
+export function fullScreenWindow(): ScreenRect | null {
+  const calls = coverApi();
+  if (!calls) return null;
+  try {
+    const window = Number(calls.foreground());
+    if (!window) return null;
+    if ((calls.styleOf(window, GWL_STYLE) & WS_CAPTION) === WS_CAPTION) return null;
+    const name = new Uint16Array(64);
+    const length = calls.classOf(window, name, name.length);
+    if (DESKTOP_CLASSES.has(String.fromCharCode(...name.subarray(0, length)))) return null;
+    const rect = { left: 0, top: 0, right: 0, bottom: 0 };
+    return calls.rectOf(window, rect) ? rect : null;
+  } catch {
+    return null;
+  }
+}

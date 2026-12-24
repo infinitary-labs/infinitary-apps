@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "переключить, открыть, перейти, список";
 "commandCardsLinkInput" = "Показать, что пришло по ссылке";
 "commandCardsLinkInputWords" = "голоса, заметки, люди, комментарии, ссылка, веб";
+"commandCardsListed" = "Перейти к ожидающей карточке или задаче в работе";
+"commandCardsListedWords" = "обзор, ожидает, в работе, команда, список";
 "commandCardsMaximize" = "Развернуть или восстановить карточку";
 "commandCardsMaximizeWords" = "полный, экран, увеличить, развернуть, больше";
 "commandCardsMinimize" = "Свернуть карточку";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "Автоматический перезапуск выключен на компьютере %1$@";
 "fseventsdTurningOff" = "Подтвердите выключение в запросе macOS на этом компьютере.";
 "fseventsdUnconfirmed" = "Мне не удалось подтвердить перезапуск. Проверьте последние показания, прежде чем пробовать снова.";
+"glanceHeadingWaiting" = "Ждёт вас";
+"glanceHeadingWorking" = "Сейчас в работе";
+"glanceLabelWaiting" = "Карточки ждут вас";
+"glanceLabelWorking" = "Команда работает";
+"glanceMore" = "Ещё ждут: %1$@";
 "handoverQuit" = "Завершить";
 "handoverRunBothFolders" = "Приложение %2$@ нашло сохранённую работу в двух местах: в своей папке и в папке приложения %1$@. Один раз откройте окно приложения %2$@, чтобы выбрать, какую работу открыть, затем запустите эту команду снова.";
 "handoverRunBusy" = "Приложение %1$@ уже переносит вашу сохранённую работу. Запустите эту команду снова, когда перенос закончится.";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "правый";
 "settingsGeneralFirstMateModel" = "Модель старпома";
 "settingsGeneralFirstMateModelAccount" = "Модель и аккаунт старпома";
+"settingsGeneralGlance" = "Показывать вверху экрана, что требует меня";
+"settingsGeneralGlanceDescription" = "Два счётчика вверху по центру каждого экрана: работающая команда и карточки, ждущие вас. Наведите указатель, чтобы увидеть список. Настройка действует на этом компьютере.";
 "settingsGeneralHeading" = "Основные";
 "settingsGeneralKeptFiles" = "Хранить рабочие файлы закрытой задачи";
 "settingsGeneralKeptFiles30Days" = "30 дней";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "названия моделей, номера задач, краткие названия, анимация экипажа";
 "settingsPlaceWordsDiagnostics" = "отчёты о сбоях, журналы, конфиденциальность, отправка";
 "settingsPlaceWordsDictation" = "голос, речь, микрофон, говорить";
+"settingsPlaceWordsGlance" = "обзор, вырез, верх экрана, строка меню, счётчики, в работе, ждёт";
 "settingsPlaceWordsInbox" = "входящие, заметки, командная строка, терминал";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, сочетания, клавиши";
 "settingsPlaceWordsNotifications" = "уведомления, оповещения, баннеры";

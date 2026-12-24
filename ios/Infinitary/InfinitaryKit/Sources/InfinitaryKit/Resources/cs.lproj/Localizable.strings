@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "přepnout, otevřít, skočit, seznam";
 "commandCardsLinkInput" = "Zobrazit, co přišlo přes odkaz";
 "commandCardsLinkInputWords" = "hlasy, připomínky, návštěvníci, komentáře, odkaz, web";
+"commandCardsListed" = "Přejít na čekající kartu nebo rozdělaný úkol";
+"commandCardsListedWords" = "glance, přehled, čeká, pracuje, posádka, seznam";
 "commandCardsMaximize" = "Maximalizovat nebo obnovit kartu";
 "commandCardsMaximizeWords" = "celá, obrazovka, zvětšit, rozbalit, větší";
 "commandCardsMinimize" = "Dát kartu stranou";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "Automatický restart je na počítači %1$@ vypnutý";
 "fseventsdTurningOff" = "Schvalte vypnutí v dialogu macOS na tomto počítači.";
 "fseventsdUnconfirmed" = "Restart se mi nepodařilo potvrdit. Než to zkusíte znovu, podívejte se na nejnovější hodnotu.";
+"glanceHeadingWaiting" = "Čeká na vás";
+"glanceHeadingWorking" = "Právě pracuje";
+"glanceLabelWaiting" = "Karty čekající na vás";
+"glanceLabelWorking" = "Posádka pracuje";
+"glanceMore" = "Dalších čekajících: %1$@";
 "handoverQuit" = "Ukončit";
 "handoverRunBothFolders" = "Aplikace %2$@ našla uloženou práci na dvou místech: ve své vlastní složce a ve složce aplikace %1$@. Jednou otevřete aplikaci %2$@ s oknem, vyberte práci, kterou má otevřít, a pak tento příkaz spusťte znovu.";
 "handoverRunBusy" = "Aplikace %1$@ už vaši uloženou práci přesouvá. Až přesun skončí, spusťte tento příkaz znovu.";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "pravý";
 "settingsGeneralFirstMateModel" = "Model prvního důstojníka";
 "settingsGeneralFirstMateModelAccount" = "Model a účet prvního důstojníka";
+"settingsGeneralGlance" = "Zobrazit, co mě potřebuje, nahoře na obrazovce";
+"settingsGeneralGlanceDescription" = "Dvě čísla nahoře uprostřed každé obrazovky: posádka, která pracuje, a karty, které čekají na vás. Najeďte na ně ukazatelem a zobrazí se seznam. Nastavení se uchovává na tomto počítači.";
 "settingsGeneralHeading" = "Obecné";
 "settingsGeneralKeptFiles" = "Uchovávat pracovní soubory uzavřených úkolů";
 "settingsGeneralKeptFiles30Days" = "30 dní";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "názvy modelů, zkratky úkolů, krátké názvy, animace posádky";
 "settingsPlaceWordsDiagnostics" = "hlášení o pádech, logy, soukromí, sdílení";
 "settingsPlaceWordsDictation" = "hlas, řeč, mikrofon, mluvit";
+"settingsPlaceWordsGlance" = "přehled, glance, výřez, horní okraj obrazovky, řádek nabídek, čísla, pracuje, čeká";
 "settingsPlaceWordsInbox" = "doručená pošta, inbox, poznámky, příkazový řádek, terminál";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, zkratky, klávesy";
 "settingsPlaceWordsNotifications" = "upozornění, oznámení, výstrahy, bannery";

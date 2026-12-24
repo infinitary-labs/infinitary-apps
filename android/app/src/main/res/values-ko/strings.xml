@@ -1495,6 +1495,8 @@
     <string name="commandCardsGoToWords">전환, 열기, 이동, 목록</string>
     <string name="commandCardsLinkInput">링크에서 온 내용 보기</string>
     <string name="commandCardsLinkInputWords">투표, 메모, 사람, 댓글, 링크, 웹</string>
+    <string name="commandCardsListed">대기 중인 카드나 작업 중인 태스크로 이동</string>
+    <string name="commandCardsListedWords">글랜스, 대기, 작업 중, 크루, 목록</string>
     <string name="commandCardsMaximize">카드 최대화 또는 복원</string>
     <string name="commandCardsMaximizeWords">전체, 화면, 확대, 펼치기, 크게</string>
     <string name="commandCardsMinimize">카드 치워 두기</string>
@@ -2565,6 +2567,11 @@
     <string name="fseventsdTurnedOffTitle">%1$s의 자동 재시작이 꺼졌어요</string>
     <string name="fseventsdTurningOff">이 Mac에 뜬 macOS 확인 창에서 끄기를 승인해 주세요.</string>
     <string name="fseventsdUnconfirmed">재시작을 확인하지 못했어요. 다시 시도하기 전에 최신 측정값을 확인하세요.</string>
+    <string name="glanceHeadingWaiting">내 응답 대기</string>
+    <string name="glanceHeadingWorking">지금 작업 중</string>
+    <string name="glanceLabelWaiting">내 응답을 기다리는 카드</string>
+    <string name="glanceLabelWorking">크루 작업 중</string>
+    <string name="glanceMore">대기 중 추가: %1$s</string>
     <string name="handoverQuit">종료</string>
     <string name="handoverRunBothFolders">%2$s이(가) 두 곳에서 저장된 작업을 찾았어요. 자체 폴더와 %1$s의 폴더예요. %2$s을(를) 창으로 한 번 열어 열 작업을 선택한 다음, 이 명령을 다시 실행하세요.</string>
     <string name="handoverRunBusy">%1$s이(가) 이미 저장된 작업을 옮기고 있어요. 그 이동이 끝나면 이 명령을 다시 실행하세요.</string>
@@ -6539,6 +6546,8 @@
     <string name="settingsGeneralDictationRight">오른쪽</string>
     <string name="settingsGeneralFirstMateModel">일등항해사 모델</string>
     <string name="settingsGeneralFirstMateModelAccount">일등항해사 모델과 계정</string>
+    <string name="settingsGeneralGlance">화면 상단에 내가 필요한 것 표시</string>
+    <string name="settingsGeneralGlanceDescription">각 화면 위쪽 가운데에 두 개의 숫자를 표시합니다. 작업 중인 크루와 내 응답을 기다리는 카드입니다. 포인터를 올리면 목록이 열립니다. 이 컴퓨터에만 저장됩니다.</string>
     <string name="settingsGeneralHeading">일반</string>
     <string name="settingsGeneralKeptFiles">끝난 작업의 작업 파일 보관</string>
     <string name="settingsGeneralKeptFiles30Days">30일</string>
@@ -7217,6 +7226,7 @@
     <string name="settingsPlaceWordsCrewLabels">모델 이름, 작업 키, 짧은 제목, 선원 애니메이션</string>
     <string name="settingsPlaceWordsDiagnostics">충돌 보고서, 로그, 개인정보, 공유</string>
     <string name="settingsPlaceWordsDictation">음성, 말하기, 마이크, 받아쓰기</string>
+    <string name="settingsPlaceWordsGlance">한눈에, 노치, 화면 상단, 메뉴 막대, 개수, 작업 중, 대기 중</string>
     <string name="settingsPlaceWordsInbox">받은편지함, 메모, 명령줄, 터미널</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, 단축키, 키</string>
     <string name="settingsPlaceWordsNotifications">알림, 경고, 배너</string>

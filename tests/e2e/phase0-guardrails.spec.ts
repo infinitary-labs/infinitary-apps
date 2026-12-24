@@ -206,6 +206,7 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "feed",
     "files",
     "forges",
+    "glance",
     "integrations",
     "keyboard",
     "knowledge",

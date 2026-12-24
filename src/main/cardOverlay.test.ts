@@ -36,6 +36,7 @@ function panel() {
     hide: () => did.push("hide"),
     destroy: () => did.push("destroy"),
     askToLeave: () => did.push("ask-to-leave"),
+    retarget: (cardId) => did.push(`retarget:${cardId}`),
   };
   return { it, did, keys };
 }
@@ -249,6 +250,141 @@ describe("the card overlay's panel", () => {
     expect(first.did).toEqual(["show-inactive"]);
     h.advance(NOTHING_WAITS_MS);
     expect(first.did).toEqual(["show-inactive", "hide", "ask-to-leave"]);
+  });
+
+  // The glance's pop or row asks for a card (docs/glance.md, "A click"): the key would close an open panel.
+  it("shows the asked card in a panel already up, where the key would close it", () => {
+    const h = harness({ saved: ON });
+    h.press();
+    const first = h.opened(0);
+    h.controller.ready(first.it, true);
+    h.controller.summonOn("card-b");
+    expect(first.did).toEqual(["show", "retarget:card-b"]);
+    expect(h.panels).toHaveLength(1);
+  });
+
+  it("opens a closed panel on a card asked for, with the key off or on", () => {
+    const h = harness({ saved: ON });
+    h.controller.summonOn("card-a");
+    expect(h.panels).toHaveLength(1);
+    expect(h.opened(0).keys.pressed).toBe(1);
+  });
+
+  it("lets a panel that only said no card waits, or is leaving, settle its words before it opens again on the card", () => {
+    const h = harness({ saved: ON });
+    h.press();
+    const first = h.opened(0);
+    h.controller.ready(first.it, false);
+    h.controller.summonOn("card-a");
+    // The page is asked to settle its words first: nothing is destroyed under it.
+    expect(first.did).toEqual(["show-inactive", "hide", "ask-to-leave"]);
+    expect(h.panels).toHaveLength(1);
+    h.controller.hideAsked(first.it);
+    expect(first.did.at(-1)).toBe("destroy");
+    expect(h.panels).toHaveLength(2);
+    const second = h.opened(1);
+    h.controller.ready(second.it, true);
+    h.controller.leave();
+    h.controller.summonOn("card-b");
+    expect(second.did).not.toContain("destroy");
+    expect(h.panels).toHaveLength(2);
+    h.controller.hideAsked(second.it);
+    expect(second.did.at(-1)).toBe("destroy");
+    expect(h.panels).toHaveLength(3);
+  });
+
+  it("gives the card asked for to the panel that opens for it, and only that one", () => {
+    const h = harness({ saved: ON });
+    h.controller.summonOn("card-a");
+    const first = h.opened(0);
+    expect(h.controller.requestedFor(first.it)).toBe("card-a");
+    // Read by the page as it starts, and kept until it goes: a panel opened for the key later has none.
+    expect(h.controller.requestedFor(first.it)).toBe("card-a");
+    h.controller.ready(first.it, true);
+    h.controller.leave();
+    h.controller.hideAsked(first.it);
+    h.press();
+    expect(h.controller.requestedFor(h.opened(1).it)).toBeNull();
+    expect(h.controller.requestedFor(first.it)).toBeNull();
+  });
+
+  it("tells a panel still opening the card of a second click, and the page then starts on it", () => {
+    const h = harness({ saved: ON });
+    h.controller.summonOn("card-a");
+    const first = h.opened(0);
+    h.controller.summonOn("card-b");
+    expect(first.did).toContain("retarget:card-b");
+    expect(h.controller.requestedFor(first.it)).toBe("card-b");
+    expect(h.panels).toHaveLength(1);
+  });
+
+  it("keeps the open panel when the click is on the first mate already shown: no leaving, the card is told", () => {
+    const h = harness({ saved: ON });
+    h.press();
+    const first = h.opened(0);
+    h.controller.ready(first.it, true);
+    h.controller.summonOn("card-b");
+    expect(first.did).not.toContain("ask-to-leave");
+    expect(first.did).not.toContain("destroy");
+    expect(first.did).toContain("retarget:card-b");
+  });
+
+  it("drops a row's card queued behind a switch of first mate, so the destination's own click is the one shown", async () => {
+    const h = harness({ saved: ON });
+    h.press();
+    const first = h.opened(0);
+    h.controller.ready(first.it, true);
+    const order: string[] = [];
+    // The home switch waits for the panel to settle its words ...
+    void h.controller.leaveAndWait().then(() => order.push("switch"));
+    // ... and a click on a row of the home being left lands while it does.
+    h.controller.summonOn("card-old-home");
+    h.controller.hideAsked(first.it);
+    await Promise.resolve();
+    // The switch goes first; no new panel stands in its way.
+    expect(order).toEqual(["switch"]);
+    expect(h.panels).toHaveLength(1);
+    // After the switch, the pop of the destination asks for its own card: that one is shown.
+    h.controller.summonOn("card-destination");
+    expect(h.panels).toHaveLength(2);
+    expect(h.controller.requestedFor(h.opened(1).it)).toBe("card-destination");
+  });
+
+  it("opens no panel while held, for a click or the key, and opens again once released", () => {
+    const h = harness({ saved: ON });
+    let departing = true;
+    const release = h.controller.hold(() => departing);
+    h.controller.summonOn("card-a");
+    h.press();
+    expect(h.panels).toHaveLength(0);
+    // The window moved to another first mate meanwhile: its click opens a panel.
+    departing = false;
+    h.controller.summonOn("card-b");
+    expect(h.panels).toHaveLength(1);
+    h.controller.hideAsked(h.opened(0).it);
+    departing = true;
+    release();
+    h.press();
+    expect(h.panels).toHaveLength(2);
+    expect(h.controller.requestedFor(h.opened(1).it)).toBeNull();
+  });
+
+  it("leaves and waits for the page to settle its words before saying it has gone", async () => {
+    const h = harness({ saved: ON });
+    h.press();
+    const first = h.opened(0);
+    h.controller.ready(first.it, true);
+    let gone = false;
+    void h.controller.leaveAndWait().then(() => {
+      gone = true;
+    });
+    await Promise.resolve();
+    expect(first.did.at(-1)).toBe("ask-to-leave");
+    expect(gone).toBe(false);
+    h.controller.hideAsked(first.it);
+    await Promise.resolve();
+    expect(gone).toBe(true);
+    await h.controller.leaveAndWait();
   });
 
   it("spends a press made while its page starts on nothing", () => {

@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "switch, open, jump, list";
 "commandCardsLinkInput" = "Show what came in from the link";
 "commandCardsLinkInputWords" = "votes, notes, viewers, comments, link, web";
+"commandCardsListed" = "Go to a waiting card or working task";
+"commandCardsListedWords" = "glance, waiting, working, crew, list";
 "commandCardsMaximize" = "Maximize or restore card";
 "commandCardsMaximizeWords" = "full, screen, enlarge, expand, bigger";
 "commandCardsMinimize" = "Put card aside";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "Automatic restart is off for %1$@";
 "fseventsdTurningOff" = "Approve turning it off in the macOS prompt on this Mac.";
 "fseventsdUnconfirmed" = "I couldn’t confirm the restart. Check the latest reading before trying again.";
+"glanceHeadingWaiting" = "Waiting on you";
+"glanceHeadingWorking" = "Working now";
+"glanceLabelWaiting" = "Cards waiting on you";
+"glanceLabelWorking" = "Crew working";
+"glanceMore" = "More waiting: %1$@";
 "handoverQuit" = "Quit";
 "handoverRunBothFolders" = "%2$@ found saved work in two places, in its own folder and in %1$@'s. Open %2$@ with its window once to choose the work it opens, then run this again.";
 "handoverRunBusy" = "%1$@ is already moving your saved work. Run this again once that move has finished.";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "right";
 "settingsGeneralFirstMateModel" = "First mate model";
 "settingsGeneralFirstMateModelAccount" = "First mate model and account";
+"settingsGeneralGlance" = "Show what needs me at the top of the screen";
+"settingsGeneralGlanceDescription" = "Two counts at the top centre of each screen: crew working and cards waiting on you. Rest the pointer on them for a list. It is kept on this computer.";
 "settingsGeneralHeading" = "General";
 "settingsGeneralKeptFiles" = "Keep a closed task's working files";
 "settingsGeneralKeptFiles30Days" = "30 days";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "model names, task keys, short titles, crew animation";
 "settingsPlaceWordsDiagnostics" = "crash reports, logs, privacy, sharing";
 "settingsPlaceWordsDictation" = "voice, speech, microphone, talk";
+"settingsPlaceWordsGlance" = "glance, notch, top of screen, menu bar, counts, working, waiting";
 "settingsPlaceWordsInbox" = "inbox, notes, command line, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, shortcuts, keys";
 "settingsPlaceWordsNotifications" = "notifications, alerts, banners";

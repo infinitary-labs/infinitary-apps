@@ -1638,6 +1638,20 @@ export const KEYBOARD_COMMANDS = {
     risk: "navigate",
     keys: [],
   },
+  // The glance's own list from the keyboard (docs/glance.md, "A click"): chosen by name, with no default key.
+  "cards.listed": {
+    get label() {
+      return m.commandCardsListed();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsListedWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+  },
   // Chosen by name, with no default key, as Go to a card is.
   "settings.find": {
     get label() {

@@ -92,6 +92,8 @@ export class Shell {
   /** The times the window's link to its first mate came back after a drop, which the window follows. */
   private homeLinkBack = 0;
   private switching: Promise<void> | null = null;
+  /** The last notification click still showing its first mate or opening its card. */
+  private clicks: Promise<unknown> = Promise.resolve();
   /** This Mac's checks of its work half, for the window open now (`checkWork`). */
   private workChecks: {
     view: ViewBackend | null;
@@ -268,6 +270,11 @@ export class Shell {
     return this.mode?.kind === "home" ? this.mode.core : null;
   }
 
+  /** The id of the first mate the window shows now, this computer's own included. */
+  shownHome(): string {
+    return this.shownView()?.id ?? OWN;
+  }
+
   /** The kept first mate the window shows, with its id, or null while it shows this computer's own. */
   private shownView(): { id: string; view: ViewBackend } | null {
     const mode = this.mode;
@@ -324,17 +331,59 @@ export class Shell {
   /**
    * What a notification's click does first: shows its first mate, when the
    * window shows another then. It is read at the click, not when the card
-   * posted, since the window may have switched between the two; it answers
-   * whether the windows started over, false when nothing changed.
+   * posted, since the window may have switched between the two; `then`, which
+   * opens the card, hears whether the windows started over. Clicks take turns,
+   * each through its `then`, so a later one's switch finds the earlier one's
+   * panel up and lets it settle.
    */
-  private openerOf(id: string, link?: () => ViewBackend): () => Promise<boolean> {
-    return async () => {
+  private openerOf(
+    id: string,
+    link?: () => ViewBackend,
+  ): (
+    then?: (restarted: boolean, stays: () => boolean) => void | Promise<void>,
+  ) => Promise<boolean> {
+    const show = async (): Promise<boolean> => {
+      // A switch still under way is waited for: refused as busy, this click would open on the wrong first mate.
+      while (this.switching) await this.switching.catch(() => undefined);
       if (id === OWN) return this.showsAnother() ? this.show(OWN) : false;
       const open = this.links.get(id);
       return open !== undefined && open === link?.() && this.shownView()?.view !== open
         ? this.show(id)
         : false;
     };
+    return (then) =>
+      this.queued(async () => {
+        const restarted = await show().catch(() => false);
+        // The first mate the notification is from, not whichever a refused switch left shown.
+        await then?.(restarted, () =>
+          id === OWN ? !this.showsAnother() : this.shownView()?.view === link?.(),
+        );
+        return restarted;
+      });
+  }
+
+  /**
+   * A click in the window's own first mate that the main window is to open:
+   * it takes its turn after the notification clicks before it, and is dropped
+   * when one of them shows another first mate.
+   */
+  inTurn(then: (stays: () => boolean) => void | Promise<void>): Promise<void> {
+    const stays = this.staysShown();
+    return this.queued(async () => {
+      if (stays()) await then(stays);
+    });
+  }
+
+  private queued<T>(run: () => Promise<T>): Promise<T> {
+    const next = this.clicks.then(run);
+    this.clicks = next.catch(() => undefined);
+    return next;
+  }
+
+  /** Whether the window still shows the first mate it shows now. */
+  private staysShown(): () => boolean {
+    const at = this.shownView()?.id;
+    return () => this.shownView()?.id === at;
   }
 
   /** Which first mate a notification is from, named while this computer keeps more than one. */
@@ -513,8 +562,20 @@ export class Shell {
     if (!leaving || !this.firstMates.kept().some((entry) => entry.id === leaving)) return false;
     const link = shown?.id === leaving ? shown.view : this.links.get(leaving);
     const said = link?.thisMac() ?? null;
-    await link?.leave();
-    await this.forget(leaving, "left", said);
+    // Its open card overlay sends its unsent words over this link before it closes (a link taken away from
+    // outside, `removed`, is gone already and waits for nothing).
+    // It stays down until this one is forgotten: one opened while the link closes would have no link to send over.
+    const release =
+      shown?.id === leaving
+        ? this.options.holdOverlay?.(() => this.shownView()?.id === leaving)
+        : undefined;
+    try {
+      if (shown?.id === leaving) await this.options.beforeSwitch?.();
+      await link?.leave();
+      await this.forget(leaving, "left", said);
+    } finally {
+      release?.();
+    }
     return true;
   }
 
@@ -1293,6 +1354,8 @@ export class Shell {
   private switchTo(change: () => Promise<void>, keepWindows = false): Promise<void> {
     this.switching = (async () => {
       try {
+        // Starting the windows over reloads the card overlay too: it settles its unsent words first.
+        if (!keepWindows) await this.options.beforeSwitch?.();
         await change();
       } finally {
         this.switching = null;

@@ -1571,6 +1571,8 @@
     <string name="commandCardsGoToWords">wechseln, öffnen, springen, auflisten</string>
     <string name="commandCardsLinkInput">Zeigen, was über den Link kam</string>
     <string name="commandCardsLinkInputWords">Stimmen, Notizen, Personen, Kommentare, Link, Web</string>
+    <string name="commandCardsListed">Zu einer wartenden Karte oder laufenden Aufgabe gehen</string>
+    <string name="commandCardsListedWords">Glance, wartet, läuft, Crew, Liste</string>
     <string name="commandCardsMaximize">Karte maximieren oder wiederherstellen</string>
     <string name="commandCardsMaximizeWords">Vollbild, Bildschirm, vergrößern, erweitern, größer</string>
     <string name="commandCardsMinimize">Karte beiseitelegen</string>
@@ -2659,6 +2661,11 @@
     <string name="fseventsdTurnedOffTitle">Der automatische Neustart ist auf %1$s ausgeschaltet</string>
     <string name="fseventsdTurningOff">Bestätige das Ausschalten im macOS-Dialog auf diesem Mac.</string>
     <string name="fseventsdUnconfirmed">Ich konnte den Neustart nicht bestätigen. Prüfe vor einem neuen Versuch den aktuellen Messwert.</string>
+    <string name="glanceHeadingWaiting">Wartet auf dich</string>
+    <string name="glanceHeadingWorking">Arbeitet gerade</string>
+    <string name="glanceLabelWaiting">Karten warten auf dich</string>
+    <string name="glanceLabelWorking">Crew arbeitet</string>
+    <string name="glanceMore">Weitere wartende: %1$s</string>
     <string name="handoverQuit">Beenden</string>
     <string name="handoverRunBothFolders">%2$s hat an zwei Orten gespeicherte Arbeit gefunden: in seinem eigenen Ordner und in dem von %1$s. Öffne %2$s einmal mit seinem Fenster, um die Arbeit zu wählen, die es öffnet, und führ diesen Befehl dann erneut aus.</string>
     <string name="handoverRunBusy">%1$s verschiebt deine gespeicherte Arbeit bereits. Führ diesen Befehl erneut aus, sobald das Verschieben fertig ist.</string>
@@ -6764,6 +6771,8 @@
     <string name="settingsGeneralDictationRight">rechts</string>
     <string name="settingsGeneralFirstMateModel">Modell des ersten Offiziers</string>
     <string name="settingsGeneralFirstMateModelAccount">Modell und Konto des ersten Offiziers</string>
+    <string name="settingsGeneralGlance">Zeigen, was mich braucht, am oberen Bildschirmrand</string>
+    <string name="settingsGeneralGlanceDescription">Zwei Zahlen oben in der Mitte jedes Bildschirms: arbeitende Crew und auf dich wartende Karten. Zeiger darauf ruhen lassen für eine Liste. Gilt nur für diesen Computer.</string>
     <string name="settingsGeneralHeading">Allgemein</string>
     <string name="settingsGeneralKeptFiles">Arbeitsdateien abgeschlossener Aufgaben behalten</string>
     <string name="settingsGeneralKeptFiles30Days">30 Tage</string>
@@ -7462,6 +7471,7 @@
     <string name="settingsPlaceWordsCrewLabels">Modellnamen, Aufgabenkürzel, Kurztitel, Crew-Animation</string>
     <string name="settingsPlaceWordsDiagnostics">Absturzberichte, Protokolle, Datenschutz, Teilen</string>
     <string name="settingsPlaceWordsDictation">Stimme, Sprache, Mikrofon, sprechen</string>
+    <string name="settingsPlaceWordsGlance">Überblick, Notch, oberer Bildschirmrand, Menüleiste, Zahlen, arbeitet, wartet</string>
     <string name="settingsPlaceWordsInbox">Posteingang, Notizen, Befehlszeile, Terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, Tastenkürzel, Tasten</string>
     <string name="settingsPlaceWordsNotifications">Mitteilungen, Benachrichtigungen, Hinweise</string>

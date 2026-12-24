@@ -1345,6 +1345,8 @@ public enum PhoneMessages {
     public static func `commandCardsGoToWords`() -> String { PhoneWords.format("commandCardsGoToWords", []) }
     public static func `commandCardsLinkInput`() -> String { PhoneWords.format("commandCardsLinkInput", []) }
     public static func `commandCardsLinkInputWords`() -> String { PhoneWords.format("commandCardsLinkInputWords", []) }
+    public static func `commandCardsListed`() -> String { PhoneWords.format("commandCardsListed", []) }
+    public static func `commandCardsListedWords`() -> String { PhoneWords.format("commandCardsListedWords", []) }
     public static func `commandCardsMaximize`() -> String { PhoneWords.format("commandCardsMaximize", []) }
     public static func `commandCardsMaximizeWords`() -> String { PhoneWords.format("commandCardsMaximizeWords", []) }
     public static func `commandCardsMinimize`() -> String { PhoneWords.format("commandCardsMinimize", []) }
@@ -2379,6 +2381,11 @@ public enum PhoneMessages {
     public static func `fseventsdTurnedOffTitle`(`computer`: String) -> String { PhoneWords.format("fseventsdTurnedOffTitle", [`computer`]) }
     public static func `fseventsdTurningOff`() -> String { PhoneWords.format("fseventsdTurningOff", []) }
     public static func `fseventsdUnconfirmed`() -> String { PhoneWords.format("fseventsdUnconfirmed", []) }
+    public static func `glanceHeadingWaiting`() -> String { PhoneWords.format("glanceHeadingWaiting", []) }
+    public static func `glanceHeadingWorking`() -> String { PhoneWords.format("glanceHeadingWorking", []) }
+    public static func `glanceLabelWaiting`() -> String { PhoneWords.format("glanceLabelWaiting", []) }
+    public static func `glanceLabelWorking`() -> String { PhoneWords.format("glanceLabelWorking", []) }
+    public static func `glanceMore`(`count`: String) -> String { PhoneWords.format("glanceMore", [`count`]) }
     public static func `handoverQuit`() -> String { PhoneWords.format("handoverQuit", []) }
     public static func `handoverRunBothFolders`(`from`: String, `to`: String) -> String { PhoneWords.format("handoverRunBothFolders", [`from`, `to`]) }
     public static func `handoverRunBusy`(`to`: String) -> String { PhoneWords.format("handoverRunBusy", [`to`]) }
@@ -6091,6 +6098,8 @@ public enum PhoneMessages {
     public static func `settingsGeneralDictationRight`() -> String { PhoneWords.format("settingsGeneralDictationRight", []) }
     public static func `settingsGeneralFirstMateModel`() -> String { PhoneWords.format("settingsGeneralFirstMateModel", []) }
     public static func `settingsGeneralFirstMateModelAccount`() -> String { PhoneWords.format("settingsGeneralFirstMateModelAccount", []) }
+    public static func `settingsGeneralGlance`() -> String { PhoneWords.format("settingsGeneralGlance", []) }
+    public static func `settingsGeneralGlanceDescription`() -> String { PhoneWords.format("settingsGeneralGlanceDescription", []) }
     public static func `settingsGeneralHeading`() -> String { PhoneWords.format("settingsGeneralHeading", []) }
     public static func `settingsGeneralKeptFiles`() -> String { PhoneWords.format("settingsGeneralKeptFiles", []) }
     public static func `settingsGeneralKeptFiles30Days`() -> String { PhoneWords.format("settingsGeneralKeptFiles30Days", []) }
@@ -6729,6 +6738,7 @@ public enum PhoneMessages {
     public static func `settingsPlaceWordsCrewLabels`() -> String { PhoneWords.format("settingsPlaceWordsCrewLabels", []) }
     public static func `settingsPlaceWordsDiagnostics`() -> String { PhoneWords.format("settingsPlaceWordsDiagnostics", []) }
     public static func `settingsPlaceWordsDictation`() -> String { PhoneWords.format("settingsPlaceWordsDictation", []) }
+    public static func `settingsPlaceWordsGlance`() -> String { PhoneWords.format("settingsPlaceWordsGlance", []) }
     public static func `settingsPlaceWordsInbox`() -> String { PhoneWords.format("settingsPlaceWordsInbox", []) }
     public static func `settingsPlaceWordsKeyboardPreset`() -> String { PhoneWords.format("settingsPlaceWordsKeyboardPreset", []) }
     public static func `settingsPlaceWordsNotifications`() -> String { PhoneWords.format("settingsPlaceWordsNotifications", []) }
@@ -10185,6 +10195,8 @@ extension PhoneWords {
         "commandCardsGoToWords": [],
         "commandCardsLinkInput": [],
         "commandCardsLinkInputWords": [],
+        "commandCardsListed": [],
+        "commandCardsListedWords": [],
         "commandCardsMaximize": [],
         "commandCardsMaximizeWords": [],
         "commandCardsMinimize": [],
@@ -11219,6 +11231,11 @@ extension PhoneWords {
         "fseventsdTurnedOffTitle": ["computer"],
         "fseventsdTurningOff": [],
         "fseventsdUnconfirmed": [],
+        "glanceHeadingWaiting": [],
+        "glanceHeadingWorking": [],
+        "glanceLabelWaiting": [],
+        "glanceLabelWorking": [],
+        "glanceMore": ["count"],
         "handoverQuit": [],
         "handoverRunBothFolders": ["from", "to"],
         "handoverRunBusy": ["to"],
@@ -14931,6 +14948,8 @@ extension PhoneWords {
         "settingsGeneralDictationRight": [],
         "settingsGeneralFirstMateModel": [],
         "settingsGeneralFirstMateModelAccount": [],
+        "settingsGeneralGlance": [],
+        "settingsGeneralGlanceDescription": [],
         "settingsGeneralHeading": [],
         "settingsGeneralKeptFiles": [],
         "settingsGeneralKeptFiles30Days": [],
@@ -15569,6 +15588,7 @@ extension PhoneWords {
         "settingsPlaceWordsCrewLabels": [],
         "settingsPlaceWordsDiagnostics": [],
         "settingsPlaceWordsDictation": [],
+        "settingsPlaceWordsGlance": [],
         "settingsPlaceWordsInbox": [],
         "settingsPlaceWordsKeyboardPreset": [],
         "settingsPlaceWordsNotifications": [],

@@ -47,6 +47,9 @@ See [Your other computers](/your-other-computers/).
 - **Show in dock**, on a Mac, hides the dock icon when it is off, while the window stays.
 - **Notify me when my first mate needs me** sends a quiet notification for decisions and reports while the window is in the background.
   It covers only your computers: phones and tablets follow their own notification settings.
+- **Show what needs me at the top of the screen**, on a Mac and on Windows, shows two counts at the top centre of each screen: crew working and cards waiting on you.
+  Rest the pointer on them for a list, click a row to open it, and a new card shows there for six seconds instead of as a system notification.
+  It is off at first and kept on each computer.
 - **Show personal details** is off from the start, so emails, network addresses and keys show as gray bars, and you can share, record or stream your screen without showing them.
   Point at a bar to see what it hides, and click it, or press Return on it, to show it; Esc hides it again.
   ⌥⌘S (Ctrl+Alt+S on Linux and Windows) turns the switch on or off.

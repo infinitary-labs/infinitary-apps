@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "wechseln, öffnen, springen, auflisten";
 "commandCardsLinkInput" = "Zeigen, was über den Link kam";
 "commandCardsLinkInputWords" = "Stimmen, Notizen, Personen, Kommentare, Link, Web";
+"commandCardsListed" = "Zu einer wartenden Karte oder laufenden Aufgabe gehen";
+"commandCardsListedWords" = "Glance, wartet, läuft, Crew, Liste";
 "commandCardsMaximize" = "Karte maximieren oder wiederherstellen";
 "commandCardsMaximizeWords" = "Vollbild, Bildschirm, vergrößern, erweitern, größer";
 "commandCardsMinimize" = "Karte beiseitelegen";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "Der automatische Neustart ist auf %1$@ ausgeschaltet";
 "fseventsdTurningOff" = "Bestätige das Ausschalten im macOS-Dialog auf diesem Mac.";
 "fseventsdUnconfirmed" = "Ich konnte den Neustart nicht bestätigen. Prüfe vor einem neuen Versuch den aktuellen Messwert.";
+"glanceHeadingWaiting" = "Wartet auf dich";
+"glanceHeadingWorking" = "Arbeitet gerade";
+"glanceLabelWaiting" = "Karten warten auf dich";
+"glanceLabelWorking" = "Crew arbeitet";
+"glanceMore" = "Weitere wartende: %1$@";
 "handoverQuit" = "Beenden";
 "handoverRunBothFolders" = "%2$@ hat an zwei Orten gespeicherte Arbeit gefunden: in seinem eigenen Ordner und in dem von %1$@. Öffne %2$@ einmal mit seinem Fenster, um die Arbeit zu wählen, die es öffnet, und führ diesen Befehl dann erneut aus.";
 "handoverRunBusy" = "%1$@ verschiebt deine gespeicherte Arbeit bereits. Führ diesen Befehl erneut aus, sobald das Verschieben fertig ist.";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "rechts";
 "settingsGeneralFirstMateModel" = "Modell des ersten Offiziers";
 "settingsGeneralFirstMateModelAccount" = "Modell und Konto des ersten Offiziers";
+"settingsGeneralGlance" = "Zeigen, was mich braucht, am oberen Bildschirmrand";
+"settingsGeneralGlanceDescription" = "Zwei Zahlen oben in der Mitte jedes Bildschirms: arbeitende Crew und auf dich wartende Karten. Zeiger darauf ruhen lassen für eine Liste. Gilt nur für diesen Computer.";
 "settingsGeneralHeading" = "Allgemein";
 "settingsGeneralKeptFiles" = "Arbeitsdateien abgeschlossener Aufgaben behalten";
 "settingsGeneralKeptFiles30Days" = "30 Tage";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "Modellnamen, Aufgabenkürzel, Kurztitel, Crew-Animation";
 "settingsPlaceWordsDiagnostics" = "Absturzberichte, Protokolle, Datenschutz, Teilen";
 "settingsPlaceWordsDictation" = "Stimme, Sprache, Mikrofon, sprechen";
+"settingsPlaceWordsGlance" = "Überblick, Notch, oberer Bildschirmrand, Menüleiste, Zahlen, arbeitet, wartet";
 "settingsPlaceWordsInbox" = "Posteingang, Notizen, Befehlszeile, Terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, Tastenkürzel, Tasten";
 "settingsPlaceWordsNotifications" = "Mitteilungen, Benachrichtigungen, Hinweise";

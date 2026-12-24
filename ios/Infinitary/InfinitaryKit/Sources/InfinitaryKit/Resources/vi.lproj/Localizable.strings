@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "chuyển, mở, nhảy tới, danh sách";
 "commandCardsLinkInput" = "Xem những gì đến từ liên kết";
 "commandCardsLinkInputWords" = "phiếu bầu, ghi chú, người xem, bình luận, liên kết, web";
+"commandCardsListed" = "Đi đến thẻ đang chờ hoặc tác vụ đang làm";
+"commandCardsListedWords" = "liếc nhanh, đang chờ, đang làm, đội, danh sách";
 "commandCardsMaximize" = "Phóng to hoặc khôi phục thẻ";
 "commandCardsMaximizeWords" = "toàn màn hình, phóng to, mở rộng, lớn hơn";
 "commandCardsMinimize" = "Đặt thẻ sang một bên";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "Đã tắt tự động khởi động lại cho %1$@";
 "fseventsdTurningOff" = "Phê duyệt việc tắt trong hộp thoại macOS trên máy Mac này.";
 "fseventsdUnconfirmed" = "Tôi không thể xác nhận việc khởi động lại. Hãy kiểm tra số liệu mới nhất trước khi thử lại.";
+"glanceHeadingWaiting" = "Đang chờ bạn";
+"glanceHeadingWorking" = "Đang làm việc";
+"glanceLabelWaiting" = "Thẻ đang chờ bạn";
+"glanceLabelWorking" = "Thuỷ thủ đang làm việc";
+"glanceMore" = "Còn chờ: %1$@";
 "handoverQuit" = "Thoát";
 "handoverRunBothFolders" = "%2$@ tìm thấy công việc đã lưu ở hai nơi: trong thư mục riêng của nó và trong thư mục của %1$@. Hãy mở cửa sổ %2$@ một lần để chọn công việc cần mở, rồi chạy lại lệnh này.";
 "handoverRunBusy" = "%1$@ đang chuyển công việc đã lưu của bạn. Hãy chạy lại lệnh này sau khi quá trình chuyển hoàn tất.";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "bên phải";
 "settingsGeneralFirstMateModel" = "Mô hình của thuyền phó";
 "settingsGeneralFirstMateModelAccount" = "Mô hình và tài khoản của thuyền phó";
+"settingsGeneralGlance" = "Hiện những việc cần tôi ở đầu màn hình";
+"settingsGeneralGlanceDescription" = "Hai số ở giữa phía trên mỗi màn hình: thuỷ thủ đang làm việc và thẻ đang chờ bạn. Để con trỏ lên đó để xem danh sách. Chỉ lưu trên máy tính này.";
 "settingsGeneralHeading" = "Chung";
 "settingsGeneralKeptFiles" = "Giữ tệp làm việc của tác vụ đã đóng";
 "settingsGeneralKeptFiles30Days" = "30 ngày";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "tên mô hình, mã tác vụ, tiêu đề ngắn, hình động thủy thủ đoàn";
 "settingsPlaceWordsDiagnostics" = "báo cáo sự cố, nhật ký, quyền riêng tư, chia sẻ";
 "settingsPlaceWordsDictation" = "giọng nói, lời nói, micrô, nói";
+"settingsPlaceWordsGlance" = "tổng quan, notch, đầu màn hình, thanh menu, số đếm, đang làm, đang chờ";
 "settingsPlaceWordsInbox" = "hộp thư đến, ghi chú, dòng lệnh, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, phím tắt, phím";
 "settingsPlaceWordsNotifications" = "thông báo, cảnh báo, biểu ngữ";

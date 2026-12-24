@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "przełącz, otwórz, skocz, lista";
 "commandCardsLinkInput" = "Pokaż, co przyszło z linku";
 "commandCardsLinkInputWords" = "głosy, notatki, osoby, komentarze, link, sieć, web";
+"commandCardsListed" = "Przejdź do czekającej karty lub trwającego zadania";
+"commandCardsListedWords" = "podgląd, czeka, w toku, załoga, lista";
 "commandCardsMaximize" = "Zmaksymalizuj lub przywróć kartę";
 "commandCardsMaximizeWords" = "pełny, ekran, powiększ, rozwiń, większa";
 "commandCardsMinimize" = "Odłóż kartę na bok";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "Automatyczne ponowne uruchamianie jest wyłączone na komputerze %1$@";
 "fseventsdTurningOff" = "Zatwierdź wyłączenie w oknie systemu macOS na tym Macu.";
 "fseventsdUnconfirmed" = "Nie udało mi się potwierdzić ponownego uruchomienia. Sprawdź najnowszy odczyt, zanim spróbujesz ponownie.";
+"glanceHeadingWaiting" = "Czeka na ciebie";
+"glanceHeadingWorking" = "Teraz pracuje";
+"glanceLabelWaiting" = "Karty czekają na ciebie";
+"glanceLabelWorking" = "Załoga pracuje";
+"glanceMore" = "Więcej oczekuje: %1$@";
 "handoverQuit" = "Zakończ";
 "handoverRunBothFolders" = "Aplikacja %2$@ znalazła zapisaną pracę w dwóch miejscach: we własnym folderze i w folderze aplikacji %1$@. Otwórz raz aplikację %2$@ z oknem, aby wybrać pracę, którą ma otwierać, a potem uruchom to ponownie.";
 "handoverRunBusy" = "Aplikacja %1$@ już przenosi twoją zapisaną pracę. Uruchom to ponownie, gdy przenoszenie się zakończy.";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "prawy";
 "settingsGeneralFirstMateModel" = "Model pierwszego oficera";
 "settingsGeneralFirstMateModelAccount" = "Model i konto pierwszego oficera";
+"settingsGeneralGlance" = "Pokazuj u góry ekranu, co mnie potrzebuje";
+"settingsGeneralGlanceDescription" = "Dwa liczniki na górze, pośrodku każdego ekranu: pracująca załoga i karty czekające na ciebie. Zatrzymaj na nich wskaźnik, aby zobaczyć listę. Ustawienie dotyczy tego komputera.";
 "settingsGeneralHeading" = "Ogólne";
 "settingsGeneralKeptFiles" = "Zachowuj pliki robocze zamkniętego zadania";
 "settingsGeneralKeptFiles30Days" = "30 dni";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "nazwy modeli, numery zadań, krótkie tytuły, animacja załogi";
 "settingsPlaceWordsDiagnostics" = "raporty o awariach, logi, prywatność, udostępnianie";
 "settingsPlaceWordsDictation" = "głos, mowa, mikrofon, dyktowanie, mówienie";
+"settingsPlaceWordsGlance" = "podgląd, notch, góra ekranu, pasek menu, liczniki, pracuje, oczekuje";
 "settingsPlaceWordsInbox" = "skrzynka odbiorcza, notatki, wiersz poleceń, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, skróty, klawisze";
 "settingsPlaceWordsNotifications" = "powiadomienia, alerty, banery";

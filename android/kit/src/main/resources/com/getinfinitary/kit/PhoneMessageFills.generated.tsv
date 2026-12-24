@@ -1339,6 +1339,8 @@ commandCardsGoTo
 commandCardsGoToWords		
 commandCardsLinkInput		
 commandCardsLinkInputWords		
+commandCardsListed		
+commandCardsListedWords		
 commandCardsMaximize		
 commandCardsMaximizeWords		
 commandCardsMinimize		
@@ -2373,6 +2375,11 @@ fseventsdTurnedOff	computer
 fseventsdTurnedOffTitle	computer	
 fseventsdTurningOff		
 fseventsdUnconfirmed		
+glanceHeadingWaiting		
+glanceHeadingWorking		
+glanceLabelWaiting		
+glanceLabelWorking		
+glanceMore	count	
 handoverQuit		
 handoverRunBothFolders	from,to	
 handoverRunBusy	to	
@@ -6085,6 +6092,8 @@ settingsGeneralDictationPicking	choices,key
 settingsGeneralDictationRight		
 settingsGeneralFirstMateModel		
 settingsGeneralFirstMateModelAccount		
+settingsGeneralGlance		
+settingsGeneralGlanceDescription		
 settingsGeneralHeading		
 settingsGeneralKeptFiles		
 settingsGeneralKeptFiles30Days		
@@ -6723,6 +6732,7 @@ settingsPlaceWordsCostLimit
 settingsPlaceWordsCrewLabels		
 settingsPlaceWordsDiagnostics		
 settingsPlaceWordsDictation		
+settingsPlaceWordsGlance		
 settingsPlaceWordsInbox		
 settingsPlaceWordsKeyboardPreset		
 settingsPlaceWordsNotifications		

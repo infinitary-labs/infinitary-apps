@@ -1495,6 +1495,8 @@
     <string name="commandCardsGoToWords">切換, 開啟, 跳轉, 清單</string>
     <string name="commandCardsLinkInput">查看來自連結的內容</string>
     <string name="commandCardsLinkInputWords">投票, 筆記, 查看者, 留言, 連結, 網頁</string>
+    <string name="commandCardsListed">前往等待中的卡片或進行中的任務</string>
+    <string name="commandCardsListedWords">概覽、等待、進行中、船員、清單</string>
     <string name="commandCardsMaximize">放大或還原卡片</string>
     <string name="commandCardsMaximizeWords">全螢幕, 螢幕, 放大, 展開, 變大</string>
     <string name="commandCardsMinimize">把卡片放到一旁</string>
@@ -2565,6 +2567,11 @@
     <string name="fseventsdTurnedOffTitle">%1$s 的自動重新啟動已關閉</string>
     <string name="fseventsdTurningOff">請在這台 Mac 上的 macOS 提示中批准關閉。</string>
     <string name="fseventsdUnconfirmed">我無法確認重新啟動。重試前請查看最新讀數。</string>
+    <string name="glanceHeadingWaiting">等你處理</string>
+    <string name="glanceHeadingWorking">正在工作</string>
+    <string name="glanceLabelWaiting">等待你的卡片</string>
+    <string name="glanceLabelWorking">船員工作中</string>
+    <string name="glanceMore">還有等待中：%1$s</string>
     <string name="handoverQuit">結束</string>
     <string name="handoverRunBothFolders">%2$s 在兩個地方找到儲存的工作：它自己的資料夾和 %1$s 的資料夾。請用視窗開啟一次 %2$s，選擇它要開啟的工作，然後再次執行此指令。</string>
     <string name="handoverRunBusy">%1$s 已在移動你儲存的工作。等這次移動完成後，再次執行此指令。</string>
@@ -6539,6 +6546,8 @@
     <string name="settingsGeneralDictationRight">右側</string>
     <string name="settingsGeneralFirstMateModel">大副的模型</string>
     <string name="settingsGeneralFirstMateModelAccount">大副的模型和帳號</string>
+    <string name="settingsGeneralGlance">在螢幕頂部顯示需要我的事項</string>
+    <string name="settingsGeneralGlanceDescription">在每個螢幕頂部置中顯示兩個數字：工作中的船員與等待你的卡片。將游標停在上面可查看清單。僅儲存在這台電腦上。</string>
     <string name="settingsGeneralHeading">一般</string>
     <string name="settingsGeneralKeptFiles">保留已關閉任務的工作檔案</string>
     <string name="settingsGeneralKeptFiles30Days">30 天</string>
@@ -7217,6 +7226,7 @@
     <string name="settingsPlaceWordsCrewLabels">模型名稱, 任務編號, 簡短標題, 船員動畫</string>
     <string name="settingsPlaceWordsDiagnostics">當機報告, 記錄, 隱私, 分享</string>
     <string name="settingsPlaceWordsDictation">語音, 說話, 麥克風, 聽寫</string>
+    <string name="settingsPlaceWordsGlance">概覽, 瀏海, 螢幕頂部, 選單列, 計數, 工作中, 等待中</string>
     <string name="settingsPlaceWordsInbox">收件匣, 筆記, 命令列, 終端機</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, 快捷鍵, 按鍵</string>
     <string name="settingsPlaceWordsNotifications">通知, 提醒, 橫幅</string>

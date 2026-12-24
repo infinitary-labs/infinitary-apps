@@ -634,7 +634,10 @@ This Mac says to the first mate there whether its window is in front (`inf:windo
 It asks the second only of a first mate that lists the `someone-here` change, and hears `inf:window:captain-on-phone` when the captain acted on a phone.
 
 A click on a notification, a view's or the first mate's own computer's, brings the window forward with that card at the front (INF-4243's plan, piece 5: "Notifications appear and open their card").
-The click notes the card in the main process (`noteNotifiedCard`, `src/main/notifiedCard.ts`) and tells the window with `inf:cards:notified`; the window takes it with `inf:cards:take-notified`, which clears it, and reads the cards again first when it does not hold that card yet (`openNotifiedCard`, `src/renderer/src/app/stackActions.ts`).
+The click notes the card in the main process (`noteNotifiedCard`, `src/main/notifiedCard.ts`) and tells the window with `inf:cards:notified`; the window takes it with `inf:cards:take-notified`, reads the cards again and restores one put aside first when it has to, and says it has it in front with `inf:cards:opened-notified`, which retires it (`openNotifiedCard`, `src/renderer/src/app/stackActions.ts`).
+Only a main window's page that is staying, while it shows the first mate the card is from, takes or retires it (`stayingMainPage`), its word names that one delivery, and `NOTIFIED_OPEN_LIMIT_MS` retires one never opened.
+The window says so only once the card is its shown entry.
+Once the delivery is replaced or retired, the window asks for no restore and moves to no card.
 A window the click had to open takes it once it starts, so it never depends on a push reaching a page still loading.
 Each notification on screen is held until it goes, the newest for each card, since one the garbage collector took hears no click.
 A run from source started with `INFINITARY_NOTIFICATIONS_STAND_IN=1` posts to a stand-in instead (`src/main/host/notificationCenterStandIn.ts`), which a journey reads and clicks in the main process, since an isolated run posts nothing to the real Notification Center; a packaged build never does.

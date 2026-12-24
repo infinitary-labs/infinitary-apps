@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "b0a1fffc37c8f8a3"
+    "1913ccc2f10628f1"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -64,6 +64,9 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 - **Mostrar no Dock**, no Mac, esconde o ícone do Dock quando está desligado, e a janela continua.
 - **Avisar quando meu imediato precisar de mim** manda um aviso discreto para decisões e relatórios enquanto a janela está em segundo plano.
   Vale só para seus computadores: celulares e tablets seguem os próprios ajustes de notificação.
+- **Mostrar o que precisa de mim no alto da tela**, no Mac e no Windows, mostra dois contadores no centro superior de cada tela: a tripulação trabalhando e os cartões esperando por você.
+  Deixe o ponteiro sobre eles para ver uma lista, clique numa linha para abri-la, e um cartão novo aparece ali por seis segundos em vez de um aviso do sistema.
+  Começa desligado e fica salvo em cada computador.
 - **Mostrar dados pessoais** fica desligado desde o início, então e-mails, endereços de rede e chaves aparecem como barras cinza, e você pode compartilhar, gravar ou transmitir a tela sem mostrá-los.
   Aponte para uma barra para ver o que ela oculta e clique nela, ou pressione Return sobre ela, para mostrá-la; Esc a oculta de novo.
   ⌥⌘S (Ctrl+Alt+S no Linux e no Windows) liga ou desliga a chave.

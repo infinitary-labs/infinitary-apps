@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "전환, 열기, 이동, 목록";
 "commandCardsLinkInput" = "링크에서 온 내용 보기";
 "commandCardsLinkInputWords" = "투표, 메모, 사람, 댓글, 링크, 웹";
+"commandCardsListed" = "대기 중인 카드나 작업 중인 태스크로 이동";
+"commandCardsListedWords" = "글랜스, 대기, 작업 중, 크루, 목록";
 "commandCardsMaximize" = "카드 최대화 또는 복원";
 "commandCardsMaximizeWords" = "전체, 화면, 확대, 펼치기, 크게";
 "commandCardsMinimize" = "카드 치워 두기";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "%1$@의 자동 재시작이 꺼졌어요";
 "fseventsdTurningOff" = "이 Mac에 뜬 macOS 확인 창에서 끄기를 승인해 주세요.";
 "fseventsdUnconfirmed" = "재시작을 확인하지 못했어요. 다시 시도하기 전에 최신 측정값을 확인하세요.";
+"glanceHeadingWaiting" = "내 응답 대기";
+"glanceHeadingWorking" = "지금 작업 중";
+"glanceLabelWaiting" = "내 응답을 기다리는 카드";
+"glanceLabelWorking" = "크루 작업 중";
+"glanceMore" = "대기 중 추가: %1$@";
 "handoverQuit" = "종료";
 "handoverRunBothFolders" = "%2$@이(가) 두 곳에서 저장된 작업을 찾았어요. 자체 폴더와 %1$@의 폴더예요. %2$@을(를) 창으로 한 번 열어 열 작업을 선택한 다음, 이 명령을 다시 실행하세요.";
 "handoverRunBusy" = "%1$@이(가) 이미 저장된 작업을 옮기고 있어요. 그 이동이 끝나면 이 명령을 다시 실행하세요.";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "오른쪽";
 "settingsGeneralFirstMateModel" = "일등항해사 모델";
 "settingsGeneralFirstMateModelAccount" = "일등항해사 모델과 계정";
+"settingsGeneralGlance" = "화면 상단에 내가 필요한 것 표시";
+"settingsGeneralGlanceDescription" = "각 화면 위쪽 가운데에 두 개의 숫자를 표시합니다. 작업 중인 크루와 내 응답을 기다리는 카드입니다. 포인터를 올리면 목록이 열립니다. 이 컴퓨터에만 저장됩니다.";
 "settingsGeneralHeading" = "일반";
 "settingsGeneralKeptFiles" = "끝난 작업의 작업 파일 보관";
 "settingsGeneralKeptFiles30Days" = "30일";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "모델 이름, 작업 키, 짧은 제목, 선원 애니메이션";
 "settingsPlaceWordsDiagnostics" = "충돌 보고서, 로그, 개인정보, 공유";
 "settingsPlaceWordsDictation" = "음성, 말하기, 마이크, 받아쓰기";
+"settingsPlaceWordsGlance" = "한눈에, 노치, 화면 상단, 메뉴 막대, 개수, 작업 중, 대기 중";
 "settingsPlaceWordsInbox" = "받은편지함, 메모, 명령줄, 터미널";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, 단축키, 키";
 "settingsPlaceWordsNotifications" = "알림, 경고, 배너";

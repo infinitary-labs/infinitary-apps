@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "تبديل, فتح, انتقال, قائمة";
 "commandCardsLinkInput" = "عرض ما وصل من الرابط";
 "commandCardsLinkInputWords" = "أصوات, ملاحظات, أشخاص, تعليقات, رابط, ويب";
+"commandCardsListed" = "الانتقال إلى بطاقة تنتظرك أو مهمة قيد التنفيذ";
+"commandCardsListedWords" = "لمحة, انتظار, عمل, الطاقم, قائمة";
 "commandCardsMaximize" = "تكبير البطاقة أو استعادتها";
 "commandCardsMaximizeWords" = "كامل, شاشة, تكبير, توسيع, أكبر";
 "commandCardsMinimize" = "وضع البطاقة جانبًا";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "إعادة التشغيل التلقائي متوقفة على %1$@";
 "fseventsdTurningOff" = "وافق على الإيقاف في نافذة macOS على هذا الـ Mac.";
 "fseventsdUnconfirmed" = "لم أتمكن من تأكيد إعادة التشغيل. تحقق من أحدث قراءة قبل المحاولة مجددًا.";
+"glanceHeadingWaiting" = "بانتظارك";
+"glanceHeadingWorking" = "قيد العمل الآن";
+"glanceLabelWaiting" = "بطاقات تنتظرك";
+"glanceLabelWorking" = "الطاقم يعمل";
+"glanceMore" = "المزيد بالانتظار: %1$@";
 "handoverQuit" = "إنهاء";
 "handoverRunBothFolders" = "وجد %2$@ عملًا محفوظًا في مكانين: في مجلده الخاص وفي مجلد %1$@. افتح %2$@ بنافذته مرة واحدة لتختار العمل الذي يفتحه، ثم شغّل هذا الأمر مرة أخرى.";
 "handoverRunBusy" = "ينقل %1$@ عملك المحفوظ بالفعل. شغّل هذا الأمر مرة أخرى بعد انتهاء هذا النقل.";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "الأيمن";
 "settingsGeneralFirstMateModel" = "نموذج نائب القبطان";
 "settingsGeneralFirstMateModelAccount" = "نموذج نائب القبطان وحسابه";
+"settingsGeneralGlance" = "عرض ما يحتاجني في أعلى الشاشة";
+"settingsGeneralGlanceDescription" = "رقمان في منتصف أعلى كل شاشة: الطاقم الذي يعمل والبطاقات التي تنتظرك. أبقِ المؤشر عليهما لعرض القائمة. يُحفظ على هذا الكمبيوتر.";
 "settingsGeneralHeading" = "عام";
 "settingsGeneralKeptFiles" = "الاحتفاظ بملفات عمل المهمة المغلقة";
 "settingsGeneralKeptFiles30Days" = "30 يومًا";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "أسماء النماذج, رموز المهام, عناوين قصيرة, رسوم الطاقم المتحركة";
 "settingsPlaceWordsDiagnostics" = "تقارير الأعطال, سجلات, الخصوصية, مشاركة";
 "settingsPlaceWordsDictation" = "صوت, كلام, ميكروفون, تحدث";
+"settingsPlaceWordsGlance" = "نظرة سريعة, النتوء, أعلى الشاشة, شريط القوائم, عدادات, يعمل, ينتظر";
 "settingsPlaceWordsInbox" = "صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, اختصارات, مفاتيح";
 "settingsPlaceWordsNotifications" = "إشعارات, تنبيهات, لافتات";

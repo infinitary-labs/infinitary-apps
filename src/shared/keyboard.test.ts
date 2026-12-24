@@ -142,6 +142,7 @@ describe("the command catalog", () => {
       "models.check",
       "devices.try-again",
       "cards.go-to",
+      "cards.listed", // Kun Chen's plan: the glance's list from the keyboard, chosen by name.
       "settings.find", // #385's plan, part 3: Find a setting is chosen by name.
     ]);
   });
@@ -288,6 +289,7 @@ describe("the command catalog", () => {
       "models.check",
       "devices.try-again",
       "cards.go-to",
+      "cards.listed", // Kun Chen's plan: the glance's list from the keyboard, chosen by name.
       "settings.find", // #385's plan, part 3: Find a setting is chosen by name.
     ]);
     expect(MAIN_COMMAND_IDS).toEqual([

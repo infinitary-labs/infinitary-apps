@@ -345,6 +345,8 @@ describe("ipc contract", () => {
       "inf:app:stop-command",
       "inf:cards:open-saved-file",
       "inf:cards:open-task-folder",
+      // The window says it opened that card (below).
+      "inf:cards:opened-notified",
       // A card's file saved into the Downloads of the computer whose window
       // the captain clicked Save in (docs/card-authoring.md, "Files for the captain").
       "inf:cards:save-file",
@@ -406,6 +408,9 @@ describe("ipc contract", () => {
       "inf:frames:focused",
       "inf:frames:mount",
       "inf:frames:unmount",
+      // The glance's switch, this computer's own (docs/glance.md).
+      "inf:glance:settings",
+      "inf:glance:settings:set",
       "inf:keyboard:keymap",
       "inf:keyboard:letter-ran",
       "inf:keyboard:offer",
@@ -481,8 +486,10 @@ describe("ipc contract", () => {
       "inf:keyboard:reminders",
       "inf:keyboard:next",
       // INF-7063's approved plan: the card overlay's switch, and its panel told to let go.
+      "inf:glance:settings",
       "inf:overlay:settings",
       "inf:overlay:leave",
+      "inf:overlay:target",
       // INF-7222's accepted plan: the window asked for its unsent message, given it back,
       // and told words are kept (docs/card-overlay.md, "The message box").
       "inf:composer:lend-ask",

@@ -1,0 +1,7 @@
+{
+  "glanceHeadingWaiting": "Esperando por você",
+  "glanceHeadingWorking": "Trabalhando agora",
+  "glanceLabelWaiting": "Cartões esperando por você",
+  "glanceLabelWorking": "Tripulação trabalhando",
+  "glanceMore": "Mais em espera: {count}"
+}

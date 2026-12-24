@@ -1,7 +1,10 @@
 import type { CardPlaces, CardWait } from "@shared/cardPlace";
 import { type Card, firstmateOwnCard, onStage } from "@shared/cards";
+import { listedCards, listedTasks } from "@shared/glanceShortlist";
 import * as m from "@shared/i18n/messages.generated";
+import type { TaskView } from "@shared/tasks";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
+import { commandMatches } from "./commandRows";
 import { shownEntry, visibleCards } from "./stack";
 import type { ShellState } from "./store";
 
@@ -197,4 +200,39 @@ export function cardSearchRows(
   group(waiting, (card) => (facts(card).away === true ? "away" : "waiting"));
   // A stable sort keeps the untyped order among cards holding as many words.
   return listed.sort((a, b) => b.holds - a.holds).map(({ row }) => row);
+}
+
+export type TaskSearchRow = {
+  taskId: string;
+  label: string;
+  context: string;
+  refusal: null;
+};
+
+/**
+ * What the glance lists, as command search rows: its waiting cards, then its
+ * working tasks. `tasks` is the board as the core holds it, which the glance
+ * reads too: a waiting mark settled against this window's cards would rank
+ * another list.
+ */
+export function listedRows(
+  shell: Pick<ShellState, "cards" | "thisMac">,
+  tasks: readonly TaskView[],
+  query: string,
+): (CardSearchRow | TaskSearchRow)[] {
+  return [
+    ...listedCards(shell.cards)
+      .filter((card) => commandMatches(card.title, query))
+      .map((card) => ({
+        cardId: card.id,
+        label: card.title,
+        context: "",
+        refusal: cardSearchRefusal(card, shell.thisMac),
+        brings: card.id,
+        release: false,
+      })),
+    ...listedTasks(tasks)
+      .filter((task) => commandMatches(task.title, query, [task.key]))
+      .map((task) => ({ taskId: task.id, label: task.title, context: task.key, refusal: null })),
+  ];
 }

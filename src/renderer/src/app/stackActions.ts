@@ -254,6 +254,8 @@ export type StackSlice = {
    * by default, now.
    */
   focusCard: (cardId: string, since?: number) => boolean;
+  /** Brings a card put aside back without moving to it; a refusal shows on the card. */
+  bringBackCard: (cardId: string) => Promise<void>;
   /**
    * Applies a cards list: the owner's (the default), whose evidence settles
    * the window's seen intents, or the window's own drawn list again.
@@ -331,8 +333,13 @@ function pageTo(s: ShellState, dir: 1 | -1): Partial<ShellState> {
 }
 
 /** Brings a card put aside back, then `then`: the shared owner accepts the restore before this window shows it. */
-function restoreCard(get: ShellGet, set: ShellSet, cardId: string, then: () => void): void {
-  void window.infinitary.cards
+function restoreCard(
+  get: ShellGet,
+  set: ShellSet,
+  cardId: string,
+  then: () => void,
+): Promise<void> {
+  return window.infinitary.cards
     .minimize(cardId, false)
     .then(() => readCardsAgain(get))
     .then(then)
@@ -479,14 +486,27 @@ function freshPanelCardId(open: readonly { panelCard: PanelCardEntry }[]): strin
 
 /**
  * Brings the card a click on its notification asked for to the front, once
- * (docs/view.md, "Notifications"): taken from the shell, which clears it,
- * and read again first when this window does not hold it yet.
+ * (docs/view.md, "Notifications"): taken from the shell, read again and
+ * brought back from aside first when it has to be, and told to the shell as
+ * opened once it is the shown entry. Once the shell lets this delivery go, it
+ * asks for no restore and moves nothing, so an older click never undoes a
+ * newer one.
  */
 export async function openNotifiedCard(get: ShellGet): Promise<void> {
-  const { cardId } = await window.infinitary.cards.takeNotified();
-  if (!cardId || get().focusCard(cardId)) return;
-  await readCardsAgain(get);
-  get().focusCard(cardId);
+  const { cardId, delivery } = await window.infinitary.cards.takeNotified();
+  if (!cardId || delivery === undefined) return;
+  const since = pressesSoFar();
+  const card = () => get().cards.find((held) => held.id === cardId);
+  const current = async () => (await window.infinitary.cards.takeNotified()).delivery === delivery;
+  if (!card()) await readCardsAgain(get);
+  if (card()?.minimized && !changesOff(get().thisMac)) {
+    if (!(await current())) return;
+    await get().bringBackCard(cardId);
+  }
+  // One put aside since would be restored by `focusCard` itself, on no delivery's word.
+  if (!(await current()) || card()?.minimized) return;
+  if (!get().focusCard(cardId, since) || shownEntry(get())?.id !== cardId) return;
+  await window.infinitary.cards.openedNotified(delivery);
 }
 
 /**
@@ -889,6 +909,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       forgetReadingPlace(pastReadingPlaceId(cardId));
       set((s) => closeHeld(s, (record) => "pastCardId" in record && record.pastCardId === cardId));
     },
+    bringBackCard: (cardId) => restoreCard(get, set, cardId, () => {}),
     focusCard: (cardId, since = pressesSoFar()) => {
       const minimized = get().cards.find((card) => card.id === cardId)?.minimized;
       if (minimized) {

@@ -150,6 +150,7 @@ function confirmMatrixEnded(jobs) {
 const WINDOWS_CHECKS = [
   " · Install and run the Windows app (fresh Windows 11)",
   " · Show the card overlay over a game (fresh Windows 11)",
+  " · Show the glance at the top of the screen (fresh Windows 11)",
 ];
 
 function windowsEnded(jobs) {

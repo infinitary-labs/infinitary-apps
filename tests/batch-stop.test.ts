@@ -317,6 +317,14 @@ describe("releasing the batch watch runner", () => {
       " · Show the card overlay over a game (fresh Windows 11)",
     ),
   };
+  const glance = {
+    ...installer,
+    id: installer.id + 3,
+    name: installer.name.replace(
+      " · Install and run the Windows app (fresh Windows 11)",
+      " · Show the glance at the top of the screen (fresh Windows 11)",
+    ),
+  };
   const built = ended(" · Build the Windows installer");
   // INF-14129: the Windows-only tests' job beside the build, as GitHub lists
   // it under the same caller.
@@ -351,14 +359,15 @@ describe("releasing the batch watch runner", () => {
         rows: [installer, { ...overlay, status: "in_progress", conclusion: null }],
         settled: false,
       },
-      { rows: [installer, overlay], settled: true },
+      { rows: [installer, overlay], settled: false },
+      { rows: [installer, overlay, glance], settled: true },
       { rows: [{ ...built, conclusion: "failure" }], settled: true },
       // A stop can still need to cancel the Windows-only tests while they run.
       { rows: [built, testing], settled: false },
-      { rows: [installer, overlay, testing], settled: false },
+      { rows: [installer, overlay, glance, testing], settled: false },
       { rows: [{ ...built, conclusion: "failure" }, testing], settled: false },
-      { rows: [tested, installer, overlay], settled: true },
-      { rows: [{ ...tested, conclusion: "failure" }, installer, overlay], settled: true },
+      { rows: [tested, installer, overlay, glance], settled: true },
+      { rows: [{ ...tested, conclusion: "failure" }, installer, overlay, glance], settled: true },
       { rows: [{ ...built, conclusion: "failure" }, tested], settled: true },
       { rows: [{ ...skipped, name: skippedWindows }], settled: true },
     ];
@@ -384,7 +393,7 @@ describe("releasing the batch watch runner", () => {
     const subsets = 2 ** confirms.length;
     for (let mask = 0; mask < subsets; mask++) {
       const listed = confirms.filter((_job, i) => (mask & (1 << i)) !== 0);
-      const jobs = [code, installer, overlay, mac, ...listed];
+      const jobs = [code, installer, overlay, glance, mac, ...listed];
       expect(batch.state(jobs, filesRead)).toBe(mask === subsets - 1 ? "ended" : "running");
     }
     for (const unread of filesRead) {
@@ -525,7 +534,7 @@ describe("batch-checks.yml stops at a failed code check", () => {
       workflowString(windows.build!.concurrency!.group, { github, inputs, matrix: { round: 1 } }),
       // INF-14129: the Windows-only tests run beside the build, and stop with it.
       workflowString(windows.tests!.concurrency!.group, { github, inputs }),
-      ...["installed-windows", "card-overlay-windows"].map((journey) =>
+      ...["installed-windows", "card-overlay-windows", "glance-windows"].map((journey) =>
         workflowString(windows.check!.concurrency!.group, {
           github,
           inputs,
@@ -575,7 +584,7 @@ describe("batch-checks.yml stops at a failed code check", () => {
               outputs: {
                 rounds: "[1]",
                 round_count: "1",
-                checks: '["card-overlay-windows","installed-windows"]',
+                checks: '["card-overlay-windows","glance-windows","installed-windows"]',
               },
             },
           },

@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "b0a1fffc37c8f8a3"
+    "1913ccc2f10628f1"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -64,6 +64,9 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Afficher dans le Dock**, sur un Mac, masque l’icône du Dock quand il est désactivé, tandis que la fenêtre reste.
 - **M’avertir quand mon second a besoin de moi** envoie une notification discrète pour les décisions et les rapports pendant que la fenêtre est à l’arrière-plan.
   Il ne concerne que vos ordinateurs : les téléphones et les tablettes suivent leurs propres réglages de notifications.
+- **Afficher ce qui m’attend en haut de l’écran**, sur un Mac et sous Windows, affiche deux compteurs en haut au centre de chaque écran : l’équipage au travail et les cartes qui vous attendent.
+  Laissez le pointeur dessus pour voir une liste, cliquez sur une ligne pour l’ouvrir, et une nouvelle carte s’y affiche six secondes à la place d’une notification du système.
+  Il est désactivé au départ et propre à chaque ordinateur.
 - **Afficher les données personnelles** est désactivé dès le départ : les adresses e-mail, les adresses réseau et les clés s’affichent en barres grises, et tu peux partager, enregistrer ou diffuser ton écran sans les montrer.
   Pointe une barre pour voir ce qu’elle masque, puis clique dessus, ou appuie sur Retour dessus, pour l’afficher ; Échap la masque à nouveau.
   ⌥⌘S (Ctrl+Alt+S sous Linux et Windows) active ou désactive l’interrupteur.

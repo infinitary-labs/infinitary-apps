@@ -167,8 +167,9 @@ Each job takes those actions, and the Electron zip reader the build runs, from a
 
 A request names how many rounds it wants (`rounds`, default 1, a whole number of at least 1).
 The `build` job builds the installer once and lists the journeys and the rounds; `check` is a matrix of one job for each journey and round, so every one installs that one installer on its own fresh machine, side by side, and a failed one never cancels the others.
-The installed app's journey and the card overlay's therefore run at once on the PC's two Windows 11 places, so a batch waits for the longer of the two, not both one after the other.
+The journeys' jobs therefore run side by side on the PC's two Windows 11 places rather than one after the other.
 The card overlay's job is named `Show the card overlay over a game (fresh Windows 11)` and keeps its evidence as `windows-evidence-card-overlay-round-N`, with a batch-stop group of its own.
+The glance's job is named `Show the glance at the top of the screen (fresh Windows 11)`, keeps its evidence as `windows-evidence-glance-round-N` and has a batch-stop group of its own.
 With more than one round each job's name ends `; round N of M` and each round keeps its evidence as `windows-evidence-round-N`; a batch and an alpha run one round, whose installed app's job keeps its name and batch-stop group.
 
 `check` runs on a fresh Windows 11 virtual machine for each check, the captain's pick on the Windows plan.
@@ -220,7 +221,8 @@ The card overlay's own job installs the checked installer, silently and without 
 Its machine has no Git for Windows, so the app would offer it at the overlay's launch: the job closes the window the install opened and unpacks its own pinned portable Git, the same release, into `%LOCALAPPDATA%\Programs\Git`, where the app's offer installs it, before installing the app again.
 The packaged app listens for devices on the network, so on a computer with Windows Firewall's listen notifications on, Windows asks whether to let it, and while that question is up it takes no click in the app's window.
 The question takes no input a program sends and the runner's standard account cannot add a firewall rule, so the journey needs a runner whose image turns those notifications off (`Set-NetFirewallProfile -All -NotifyOnListen False`, as an administrator), and fails at once, saying so, where the question still comes.
-Launched with the mock provider and the `tests/windows/overlayCards.ts` scenario, it checks, through Windows' own input and user32's readings (`tests/windows/overlayDesktop.ts`):
+The glance's job takes the same set-up and runs `tests/windows/glance-windows.spec.ts` on the installed executable (`docs/glance.md`).
+Launched with the mock provider and the `tests/windows/overlayCards.ts` scenario, the card overlay's journey checks, through Windows' own input and user32's readings (`tests/windows/overlayDesktop.ts`):
 
 1. Settings → Keyboard shows the overlay's row off, with Ctrl+Shift+O and the Windows description.
 2. With a stand-in program holding Ctrl+Shift+O, turning the switch on is refused as a key Windows did not accept, and the switch stays off.

@@ -48,6 +48,8 @@
   "commandCardsGoToWords": "переключить, открыть, перейти, список",
   "commandCardsLinkInput": "Показать, что пришло по ссылке",
   "commandCardsLinkInputWords": "голоса, заметки, люди, комментарии, ссылка, веб",
+  "commandCardsListed": "Перейти к ожидающей карточке или задаче в работе",
+  "commandCardsListedWords": "обзор, ожидает, в работе, команда, список",
   "commandCardsMaximize": "Развернуть или восстановить карточку",
   "commandCardsMaximizeWords": "полный, экран, увеличить, развернуть, больше",
   "commandCardsMinimize": "Свернуть карточку",

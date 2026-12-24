@@ -308,6 +308,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       setReminders: (on) => invoke("inf:keyboard:reminders:set", on),
       onNext: (listener) => subscribe("inf:keyboard:next", ({ next }) => listener(next)),
     },
+    glance: {
+      settings: () => invoke("inf:glance:settings"),
+      onSettings: (listener) => subscribe("inf:glance:settings", listener),
+      set: (next) => invoke("inf:glance:settings:set", next),
+    },
     cardOverlay: {
       settings: () => invoke("inf:overlay:settings"),
       onSettings: (listener) => subscribe("inf:overlay:settings", listener),
@@ -319,6 +324,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       shape: (boxes) => invoke("inf:overlay:shape", boxes),
       wide: (wide) => invoke("inf:overlay:wide", wide),
       onLeave: (listener) => subscribe("inf:overlay:leave", () => listener()),
+      onTarget: (listener) => subscribe("inf:overlay:target", ({ cardId }) => listener(cardId)),
       handBack: (lent) => invoke("inf:overlay:hand-back", lent),
       onLendAsk: (listener) => subscribe("inf:composer:lend-ask", ({ ask }) => listener(ask)),
       lend: (lent) => invoke("inf:composer:lent", lent),
@@ -506,6 +512,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       onThread: (listener) => subscribe("inf:cards:thread", listener),
       onDraft: (listener) => subscribe("inf:cards:draft", listener),
       takeNotified: () => invoke("inf:cards:take-notified"),
+      openedNotified: (delivery) => invoke("inf:cards:opened-notified", delivery),
       onNotified: (listener) => subscribe("inf:cards:notified", () => listener()),
     },
     events: {

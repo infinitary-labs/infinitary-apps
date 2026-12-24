@@ -1495,6 +1495,8 @@
     <string name="commandCardsGoToWords">chuyển, mở, nhảy tới, danh sách</string>
     <string name="commandCardsLinkInput">Xem những gì đến từ liên kết</string>
     <string name="commandCardsLinkInputWords">phiếu bầu, ghi chú, người xem, bình luận, liên kết, web</string>
+    <string name="commandCardsListed">Đi đến thẻ đang chờ hoặc tác vụ đang làm</string>
+    <string name="commandCardsListedWords">liếc nhanh, đang chờ, đang làm, đội, danh sách</string>
     <string name="commandCardsMaximize">Phóng to hoặc khôi phục thẻ</string>
     <string name="commandCardsMaximizeWords">toàn màn hình, phóng to, mở rộng, lớn hơn</string>
     <string name="commandCardsMinimize">Đặt thẻ sang một bên</string>
@@ -2565,6 +2567,11 @@
     <string name="fseventsdTurnedOffTitle">Đã tắt tự động khởi động lại cho %1$s</string>
     <string name="fseventsdTurningOff">Phê duyệt việc tắt trong hộp thoại macOS trên máy Mac này.</string>
     <string name="fseventsdUnconfirmed">Tôi không thể xác nhận việc khởi động lại. Hãy kiểm tra số liệu mới nhất trước khi thử lại.</string>
+    <string name="glanceHeadingWaiting">Đang chờ bạn</string>
+    <string name="glanceHeadingWorking">Đang làm việc</string>
+    <string name="glanceLabelWaiting">Thẻ đang chờ bạn</string>
+    <string name="glanceLabelWorking">Thuỷ thủ đang làm việc</string>
+    <string name="glanceMore">Còn chờ: %1$s</string>
     <string name="handoverQuit">Thoát</string>
     <string name="handoverRunBothFolders">%2$s tìm thấy công việc đã lưu ở hai nơi: trong thư mục riêng của nó và trong thư mục của %1$s. Hãy mở cửa sổ %2$s một lần để chọn công việc cần mở, rồi chạy lại lệnh này.</string>
     <string name="handoverRunBusy">%1$s đang chuyển công việc đã lưu của bạn. Hãy chạy lại lệnh này sau khi quá trình chuyển hoàn tất.</string>
@@ -6539,6 +6546,8 @@
     <string name="settingsGeneralDictationRight">bên phải</string>
     <string name="settingsGeneralFirstMateModel">Mô hình của thuyền phó</string>
     <string name="settingsGeneralFirstMateModelAccount">Mô hình và tài khoản của thuyền phó</string>
+    <string name="settingsGeneralGlance">Hiện những việc cần tôi ở đầu màn hình</string>
+    <string name="settingsGeneralGlanceDescription">Hai số ở giữa phía trên mỗi màn hình: thuỷ thủ đang làm việc và thẻ đang chờ bạn. Để con trỏ lên đó để xem danh sách. Chỉ lưu trên máy tính này.</string>
     <string name="settingsGeneralHeading">Chung</string>
     <string name="settingsGeneralKeptFiles">Giữ tệp làm việc của tác vụ đã đóng</string>
     <string name="settingsGeneralKeptFiles30Days">30 ngày</string>
@@ -7217,6 +7226,7 @@
     <string name="settingsPlaceWordsCrewLabels">tên mô hình, mã tác vụ, tiêu đề ngắn, hình động thủy thủ đoàn</string>
     <string name="settingsPlaceWordsDiagnostics">báo cáo sự cố, nhật ký, quyền riêng tư, chia sẻ</string>
     <string name="settingsPlaceWordsDictation">giọng nói, lời nói, micrô, nói</string>
+    <string name="settingsPlaceWordsGlance">tổng quan, notch, đầu màn hình, thanh menu, số đếm, đang làm, đang chờ</string>
     <string name="settingsPlaceWordsInbox">hộp thư đến, ghi chú, dòng lệnh, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, phím tắt, phím</string>
     <string name="settingsPlaceWordsNotifications">thông báo, cảnh báo, biểu ngữ</string>

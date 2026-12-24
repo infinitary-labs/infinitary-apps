@@ -1264,6 +1264,8 @@
 "commandCardsGoToWords" = "alternar, abrir, ir, listar";
 "commandCardsLinkInput" = "Mostrar o que chegou pelo link";
 "commandCardsLinkInputWords" = "votos, notas, pessoas, comentários, link, web";
+"commandCardsListed" = "Ir para um cartão em espera ou tarefa em andamento";
+"commandCardsListedWords" = "relance, aguardando, em andamento, tripulação, lista";
 "commandCardsMaximize" = "Maximizar ou restaurar o cartão";
 "commandCardsMaximizeWords" = "cheia, tela, ampliar, expandir, maior";
 "commandCardsMinimize" = "Deixar o cartão de lado";
@@ -2280,6 +2282,11 @@
 "fseventsdTurnedOffTitle" = "O reinício automático está desativado em %1$@";
 "fseventsdTurningOff" = "Aprove a desativação no aviso do macOS neste Mac.";
 "fseventsdUnconfirmed" = "Não consegui confirmar o reinício. Confira a leitura mais recente antes de tentar de novo.";
+"glanceHeadingWaiting" = "Esperando por você";
+"glanceHeadingWorking" = "Trabalhando agora";
+"glanceLabelWaiting" = "Cartões esperando por você";
+"glanceLabelWorking" = "Tripulação trabalhando";
+"glanceMore" = "Mais em espera: %1$@";
 "handoverQuit" = "Encerrar";
 "handoverRunBothFolders" = "O %2$@ encontrou trabalho salvo em dois lugares: na própria pasta e na do %1$@. Abra o %2$@ com a janela uma vez para escolher o trabalho que ele abre e depois execute este comando de novo.";
 "handoverRunBusy" = "O %1$@ já está movendo seu trabalho salvo. Execute este comando de novo quando essa transferência terminar.";
@@ -5861,6 +5868,8 @@
 "settingsGeneralDictationRight" = "direita";
 "settingsGeneralFirstMateModel" = "Modelo do imediato";
 "settingsGeneralFirstMateModelAccount" = "Modelo e conta do imediato";
+"settingsGeneralGlance" = "Mostrar o que precisa de mim no alto da tela";
+"settingsGeneralGlanceDescription" = "Dois contadores no centro superior de cada tela: a tripulação trabalhando e os cartões esperando por você. Deixe o ponteiro sobre eles para ver a lista. Fica salvo neste computador.";
 "settingsGeneralHeading" = "Geral";
 "settingsGeneralKeptFiles" = "Manter os arquivos de trabalho de uma tarefa fechada";
 "settingsGeneralKeptFiles30Days" = "30 dias";
@@ -6479,6 +6488,7 @@
 "settingsPlaceWordsCrewLabels" = "nomes de modelo, chaves de tarefa, títulos curtos, animação da tripulação";
 "settingsPlaceWordsDiagnostics" = "relatórios de falhas, registros, privacidade, compartilhar";
 "settingsPlaceWordsDictation" = "voz, fala, microfone, falar";
+"settingsPlaceWordsGlance" = "visão rápida, notch, topo da tela, barra de menus, contadores, trabalhando, esperando";
 "settingsPlaceWordsInbox" = "caixa de entrada, notas, linha de comando, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, atalhos, teclas";
 "settingsPlaceWordsNotifications" = "notificações, alertas, avisos";

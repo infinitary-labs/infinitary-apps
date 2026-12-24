@@ -1571,6 +1571,8 @@
     <string name="commandCardsGoToWords">switch, open, jump, list</string>
     <string name="commandCardsLinkInput">Show what came in from the link</string>
     <string name="commandCardsLinkInputWords">votes, notes, viewers, comments, link, web</string>
+    <string name="commandCardsListed">Go to a waiting card or working task</string>
+    <string name="commandCardsListedWords">glance, waiting, working, crew, list</string>
     <string name="commandCardsMaximize">Maximize or restore card</string>
     <string name="commandCardsMaximizeWords">full, screen, enlarge, expand, bigger</string>
     <string name="commandCardsMinimize">Put card aside</string>
@@ -2659,6 +2661,11 @@
     <string name="fseventsdTurnedOffTitle">Automatic restart is off for %1$s</string>
     <string name="fseventsdTurningOff">Approve turning it off in the macOS prompt on this Mac.</string>
     <string name="fseventsdUnconfirmed">I couldn’t confirm the restart. Check the latest reading before trying again.</string>
+    <string name="glanceHeadingWaiting">Waiting on you</string>
+    <string name="glanceHeadingWorking">Working now</string>
+    <string name="glanceLabelWaiting">Cards waiting on you</string>
+    <string name="glanceLabelWorking">Crew working</string>
+    <string name="glanceMore">More waiting: %1$s</string>
     <string name="handoverQuit">Quit</string>
     <string name="handoverRunBothFolders">%2$s found saved work in two places, in its own folder and in %1$s\'s. Open %2$s with its window once to choose the work it opens, then run this again.</string>
     <string name="handoverRunBusy">%1$s is already moving your saved work. Run this again once that move has finished.</string>
@@ -6764,6 +6771,8 @@
     <string name="settingsGeneralDictationRight">right</string>
     <string name="settingsGeneralFirstMateModel">First mate model</string>
     <string name="settingsGeneralFirstMateModelAccount">First mate model and account</string>
+    <string name="settingsGeneralGlance">Show what needs me at the top of the screen</string>
+    <string name="settingsGeneralGlanceDescription">Two counts at the top centre of each screen: crew working and cards waiting on you. Rest the pointer on them for a list. It is kept on this computer.</string>
     <string name="settingsGeneralHeading">General</string>
     <string name="settingsGeneralKeptFiles">Keep a closed task\'s working files</string>
     <string name="settingsGeneralKeptFiles30Days">30 days</string>
@@ -7462,6 +7471,7 @@
     <string name="settingsPlaceWordsCrewLabels">model names, task keys, short titles, crew animation</string>
     <string name="settingsPlaceWordsDiagnostics">crash reports, logs, privacy, sharing</string>
     <string name="settingsPlaceWordsDictation">voice, speech, microphone, talk</string>
+    <string name="settingsPlaceWordsGlance">glance, notch, top of screen, menu bar, counts, working, waiting</string>
     <string name="settingsPlaceWordsInbox">inbox, notes, command line, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, shortcuts, keys</string>
     <string name="settingsPlaceWordsNotifications">notifications, alerts, banners</string>

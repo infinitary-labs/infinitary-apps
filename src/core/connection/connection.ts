@@ -82,6 +82,7 @@ import {
   FSEVENTSD_AUTO_RESTART,
   FSEVENTSD_RESOURCE_READING,
   MERGE_CARD_FILES,
+  PHONE_SECRET_APPROVALS,
   PLAN_STEPS_IN_BODY,
   SENT_FILES,
   SENT_PICTURES,
@@ -952,6 +953,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           ...(hello.system ? { system: hello.system } : {}),
           ...(hello.chip ? { chip: hello.chip } : {}),
           ...(hello.automaticStartup ? { automaticStartup: hello.automaticStartup } : {}),
+          ...(isPhoneSystem(hello.system)
+            ? { approvesSecrets: listsChange(hello.changes, PHONE_SECRET_APPROVALS) }
+            : {}),
         });
       if (role === "work" && !client.nameOnly)
         tellVersion(client.device.id, {

@@ -5,7 +5,7 @@ import {
   type BatchHoldRow,
   type BatchSendBack,
 } from "@shared/batches";
-import type { Said } from "@shared/i18n/said";
+import { type Said, saidPart } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import { Batches, type BatchesOptions } from "../batches/batches";
 import { StalledBatches } from "../batches/stalled";
@@ -352,7 +352,7 @@ export function createOwnBatches(owners: {
           .settling.approvals.endAuthorization(
             change.taskId,
             "invalidated",
-            `its change was sent back from its batch: ${reason}`,
+            saidPart("recordNoteMergeWhySentBack", { reason }),
             { feed: true },
           );
       }

@@ -563,12 +563,17 @@ it("moves off an unreachable computer from the home copy without retiring its on
   }
 });
 
+// A restart at any step of a move leaves its task's stay open and the move one written ending
+// (docs/helper.md, "A stay's holder"). Each phase is saved with the stay as the app saves it.
 it.each(["moving", "undoing", "retiring"] as const)(
   "a new home process recovers the saved %s phase",
   async (phase) => {
     const w = world();
     const { tasks } = w.h;
     const move = { from: SOURCE, to: DESTINATION, by: "captain", at: Date.now(), phase } as const;
+    const ending = { move: move.at, from: SOURCE, to: DESTINATION, by: "captain" } as const;
+    const { stay } = tasks.stays.hold(TASK);
+    expect(tasks.stays.take(TASK, "move")).toBe(true);
     if (phase === "retiring") {
       tasks.placement.commitComputerMove(TASK, {
         deviceId: DESTINATION,
@@ -576,15 +581,16 @@ it.each(["moving", "undoing", "retiring"] as const)(
         worktreeDir: "",
         branch: BRANCH,
         move,
+        ending: { ...ending, outcome: "landed" },
         actor: "captain",
         text: "The task moved to Destination Mac.",
       });
-    } else {
-      tasks.placement.setComputerMove(TASK, {
-        ...move,
-        ...(phase === "undoing" ? { problem: REFUSAL } : {}),
+    } else if (phase === "undoing") {
+      tasks.placement.endMoveStaying(TASK, {
+        next: { ...move, problem: REFUSAL },
+        ending: { ...ending, outcome: "stayed", reason: REFUSAL },
       });
-    }
+    } else tasks.placement.setComputerMove(TASK, move);
     const fresh = w.relaunch();
     try {
       const wakes: string[] = [];
@@ -601,6 +607,11 @@ it.each(["moving", "undoing", "retiring"] as const)(
       const landed = phase === "retiring";
       const owner = landed ? DESTINATION : SOURCE;
       expect(w.owner()).toBe(owner);
+      expect(tasks.stays.hold(TASK)).toEqual({ stay: landed ? stay + 1 : stay, state: "open" });
+      expect(tasks.placement.moveEnding(TASK)).toMatchObject({
+        move: move.at,
+        outcome: landed ? "landed" : "stayed",
+      });
       expect(w.removals.map(({ computer, owner }) => ({ computer, owner }))).toEqual([
         { computer: landed ? SOURCE : DESTINATION, owner },
       ]);
@@ -613,6 +624,40 @@ it.each(["moving", "undoing", "retiring"] as const)(
     }
   },
 );
+
+// A quit can come between a move taking the stay at its safe pause and its work crossing.
+it("a new home process opens again the stay a waiting move took, and the move still waits", async () => {
+  const w = world();
+  const { tasks } = w.h;
+  const { stay } = tasks.stays.hold(TASK);
+  seedTask(tasks, {
+    id: "review-meter",
+    title: "Review the meter unit change",
+    status: "completed",
+    parentId: TASK,
+    shape: { kind: "review" },
+  });
+  tasks.placement.setComputerMove(TASK, {
+    from: SOURCE,
+    to: DESTINATION,
+    by: "captain",
+    at: Date.now(),
+    phase: "waiting",
+  });
+  expect(tasks.stays.take(TASK, "move")).toBe(true);
+  const fresh = w.relaunch();
+  try {
+    await fresh.moves.driveComputerMoves();
+    await w.drain(fresh);
+    expect(tasks.stays.hold(TASK)).toEqual({ stay, state: "open" });
+    expect(w.phase()).toBe("waiting");
+    expect(w.owner()).toBe(SOURCE);
+    expect(tasks.placement.moveEnding(TASK)).toBeUndefined();
+  } finally {
+    await w.close(fresh);
+    await w.close();
+  }
+});
 
 // The move's one ending reaches the crewmate for a move an older build committed too, which
 // saved no ending with its commit (docs/helper.md, "A stay's holder").

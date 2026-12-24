@@ -2959,7 +2959,7 @@
     <string name="integrationsGoogleAgentRefused">Marca tu cliente para agentes</string>
     <string name="integrationsGoogleAgentRefusedDetail">Los servidores de Gmail, Calendar y Drive de Google solo aceptan un cliente marcado para un agente con IA. Abre tu cliente en Google Cloud, marca “Use this client for an AI-powered agent” y guarda. Infinitary vuelve a comprobarlo cuando regresas.</string>
     <string name="integrationsGoogleBlocked">La política de tu organización no permite ninguno de los servidores MCP de Google, así que no puedes iniciar sesión en Google.</string>
-    <string name="integrationsGoogleBlockedDetail">La política de tu organización no permite ninguno de los servidores MCP de Google, así que no se accede a Gmail, Calendar, Drive, Docs ni Sheets. Se conserva tu inicio de sesión. Quítalo o pide a tu organización que los permita.</string>
+    <string name="integrationsGoogleBlockedDetail">La política de tu organización no permite ninguno de los servidores MCP de Google, así que no se accede a Gmail, Calendar, Drive, Documentos, Hojas de cálculo ni Google Chat. Se conserva tu inicio de sesión. Quítalo o pide a tu organización que los permita.</string>
     <string name="integrationsGoogleChecking">Comprobando…</string>
     <string name="integrationsGoogleClientFileIncomplete">A ese archivo de cliente le falta el ID o el secreto del cliente. Vuelve a descargarlo desde la página de Google.</string>
     <string name="integrationsGoogleClientFileNotJson">Ese no es un archivo de cliente de Google. En la página de Google, descarga el archivo de tu cliente con Download JSON y suéltalo aquí.</string>
@@ -2980,6 +2980,7 @@
     <string name="integrationsGoogleRemoveCancel">Cancelar</string>
     <string name="integrationsGoogleRemoveOthers">Quitar %1$s también elimina el contenido de Google que tu primer oficial y tu tripulación leyeron a través de tus otras cuentas de Google.</string>
     <string name="integrationsGoogleServiceCalendar">Calendar</string>
+    <string name="integrationsGoogleServiceChat">Google Chat</string>
     <string name="integrationsGoogleServiceDocs">Documentos</string>
     <string name="integrationsGoogleServiceDrive">Drive</string>
     <string name="integrationsGoogleServiceGmail">Gmail</string>
@@ -3009,8 +3010,13 @@
     <string name="integrationsGoogleSetupKeep">Guardar e iniciar sesión</string>
     <string name="integrationsGoogleSetupKeeping">Guardando…</string>
     <string name="integrationsGoogleSetupLead">Google pide a cada persona que cree su propia conexión, llamada cliente, para una app como Infinitary. Se tarda unos dos minutos en una sola página de Google, y solo tu cuenta de Google puede usarlo.</string>
+    <string name="integrationsGoogleSetupOpenChat">Abrir la página de la app de Chat</string>
     <string name="integrationsGoogleSetupOpenPage">Abrir la página de Google</string>
     <string name="integrationsGoogleSetupStays">Infinitary guarda el secreto del cliente en Secretos en esta computadora. Tu primer oficial y tu tripulación nunca lo ven.</string>
+    <string name="integrationsGoogleSetupStepChat">Para enviar mensajes de Google Chat, dale a tu proyecto de Google una app de Chat. Puedes hacerlo más tarde. En la página de Google:</string>
+    <string name="integrationsGoogleSetupStepChatAvatar">Escribe una descripción y esta URL de avatar: %1$s</string>
+    <string name="integrationsGoogleSetupStepChatName">Escribe un nombre para la app. Google lo muestra en cada mensaje que envía Infinitary.</string>
+    <string name="integrationsGoogleSetupStepChatSave">Desactiva «Enable Interactive features» y pulsa Save.</string>
     <string name="integrationsGoogleSetupStepContinue">Pulsa Continue y luego Download JSON.</string>
     <string name="integrationsGoogleSetupStepFile">Suelta aquí el archivo que descargó Google, elígelo o pega su contenido.</string>
     <string name="integrationsGoogleSetupStepLeave">Deja todo lo demás como está.</string>
@@ -3027,6 +3033,8 @@
     <string name="integrationsGoogleTurnOnAll">Activar los servicios de Google</string>
     <string name="integrationsGoogleTurnOnCloud">Activar en Google Cloud</string>
     <string name="integrationsGoogleTurnOnSteps">Pulsa Activar en Google Cloud y luego Next y Enable en la página de Google. Infinitary vuelve a comprobarlo cuando regresas.</string>
+    <string name="integrationsGoogleWithoutChat">Google Chat sin añadir</string>
+    <string name="integrationsGoogleWithoutChatDetail">Tu inicio de sesión de Google deja fuera Google Chat. Tus otros servicios de Google siguen funcionando. Para añadirlo, vuelve a iniciar sesión y pulsa Select all en la página de Google.</string>
     <string name="integrationsGoogleWithoutDrive">Drive, Documentos y Hojas de cálculo sin añadir</string>
     <string name="integrationsGoogleWithoutDriveDetail">Tu inicio de sesión de Google deja fuera Drive, Documentos y Hojas de cálculo. Gmail y Calendar siguen funcionando. Para añadirlos, vuelve a iniciar sesión y pulsa Select all en la página de Google.</string>
     <string name="integrationsGroupNone">%1$s no tiene en ese grupo acciones que fije una sola pulsación.</string>
@@ -4295,7 +4303,7 @@
     <string name="phoneFormatNow">ahora</string>
     <string name="phoneFormatUnderMinute">menos de 1 min</string>
     <string name="phoneGoogleAddAccount">Añadir otra cuenta de Google</string>
-    <string name="phoneGoogleInvite">Deja que tu primer oficial en %1$s lea Gmail, Calendar y Drive. El inicio de sesión se queda en %1$s.</string>
+    <string name="phoneGoogleInvite">Deja que tu primer oficial en %1$s lea Gmail, Calendar, Drive y Google Chat. El inicio de sesión se queda en %1$s.</string>
     <string name="phoneGoogleSetupStays">Infinitary guarda el secreto del cliente en Secretos en %1$s. Tu primer oficial y tu tripulación nunca lo ven.</string>
     <string name="phoneGoogleSetupStepFile">Elige el archivo que descargó Google o pega su contenido.</string>
     <string name="phoneGoogleSignIn">Iniciar sesión</string>
@@ -4303,9 +4311,10 @@
     <string name="phoneGoogleSignInAgainNeeded">Google te pide que vuelvas a iniciar sesión.</string>
     <string name="phoneGoogleSignOut">Cerrar sesión</string>
     <string name="phoneGoogleSignOutAsk">¿Cerrar sesión de Google en %1$s?</string>
-    <string name="phoneGoogleSignOutWarning">Tu primer oficial y tu tripulación dejan de acceder a Gmail, Calendar y Drive.</string>
+    <string name="phoneGoogleSignOutWarning">Tu primer oficial y tu tripulación dejan de acceder a Gmail, Calendar, Drive y Google Chat.</string>
     <string name="phoneGoogleSignedIn">Sesión iniciada en %1$s.</string>
     <string name="phoneGoogleSignedInAs">Sesión iniciada como %1$s en %2$s.</string>
+    <string name="phoneGoogleWithoutChatDetail">Tu inicio de sesión de Google en %1$s deja fuera Google Chat. Tus otros servicios de Google siguen funcionando. Para añadirlo, vuelve a iniciar sesión y pulsa Select all en la página de Google.</string>
     <string name="phoneGoogleWithoutDriveDetail">Tu inicio de sesión de Google en %1$s deja fuera Drive, Documentos y Hojas de cálculo. Gmail y Calendar siguen funcionando. Para añadirlos, vuelve a iniciar sesión y pulsa Select all en la página de Google.</string>
     <string name="phoneHideKeyboard">Ocultar teclado</string>
     <string name="phoneHomeUpdateAvailable">La versión %1$s está disponible.</string>

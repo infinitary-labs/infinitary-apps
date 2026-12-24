@@ -46,7 +46,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | budget (an account's spending budget) | orçamento, orçamento de gastos | An amount in US dollars per day, week or month; kept apart from "franquia" (a plan's allowance) and "limite de custo". |
 | builder (the crewmate whose change a review reads) | quem construiu a mudança | The crewmate whose change a review reads; "o provedor de quem construiu a mudança". |
 | built in place | feito no local | |
-| Calendar, Drive, Docs, Sheets (Google's products) | Agenda, Drive, Documentos, Planilhas | Google's own Brazilian names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Agenda, Drive, Documentos, Planilhas | Google's own Brazilian names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | ligação | The Brazilian everyday word for a phone call, kept apart from "chamada", one request an integration sends. |
 | call (one request an integration action sends) | chamada | "O {place} parou a chamada". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Pode executar seu imediato; Executa seu imediato | Same verb as the runner's fixed reason. |

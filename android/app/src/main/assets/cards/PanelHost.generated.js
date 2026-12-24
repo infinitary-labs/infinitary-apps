@@ -99514,37 +99514,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsGoogleBlockedDetail() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا تسمح سياسة مؤسستك بأي من خوادم MCP التابعة لـ Google، لذا لا يُوصَل إلى Gmail وCalendar وDrive وDocs وSheets. يبقى تسجيل دخولك محفوظًا. أزِله، أو اطلب من مؤسستك السماح بها.`;
+        return `لا تسمح سياسة مؤسستك بأي من خوادم MCP التابعة لـ Google، لذا لا يُوصَل إلى Gmail وCalendar وDrive وDocs وSheets وGoogle Chat. يبقى تسجيل دخولك محفوظًا. أزِله، أو اطلب من مؤسستك السماح بها.`;
       case "cs":
-        return `Politika vaší organizace nepovoluje žádný server MCP Google, takže Gmail, Kalendář, Disk, Dokumenty a Tabulky nejsou dostupné. Vaše přihlášení zůstává uložené. Odeberte ho, nebo požádejte svou organizaci, aby je povolila.`;
+        return `Politika vaší organizace nepovoluje žádný server MCP Google, takže Gmail, Kalendář, Disk, Dokumenty, Tabulky a Google Chat nejsou dostupné. Vaše přihlášení zůstává uložené. Odeberte ho, nebo požádejte svou organizaci, aby je povolila.`;
       case "de":
-        return `Die Richtlinie deiner Organisation erlaubt keinen der MCP-Server von Google, deshalb werden Gmail, Kalender, Drive, Docs und Sheets nicht erreicht. Deine Anmeldung bleibt erhalten. Entferne sie oder bitte deine Organisation, sie zu erlauben.`;
+        return `Die Richtlinie deiner Organisation erlaubt keinen der MCP-Server von Google, deshalb werden Gmail, Kalender, Drive, Docs, Tabellen und Google Chat nicht erreicht. Deine Anmeldung bleibt erhalten. Entferne sie oder bitte deine Organisation, sie zu erlauben.`;
       case "es":
-        return `La política de tu organización no permite ninguno de los servidores MCP de Google, así que no se accede a Gmail, Calendar, Drive, Docs ni Sheets. Se conserva tu inicio de sesión. Quítalo o pide a tu organización que los permita.`;
+        return `La política de tu organización no permite ninguno de los servidores MCP de Google, así que no se accede a Gmail, Calendar, Drive, Documentos, Hojas de cálculo ni Google Chat. Se conserva tu inicio de sesión. Quítalo o pide a tu organización que los permita.`;
       case "fr":
-        return `La politique de votre organisation n’autorise aucun des serveurs MCP de Google, donc Gmail, Agenda, Drive, Docs et Sheets ne sont pas joints. Votre connexion est conservée. Supprimez-la, ou demandez à votre organisation de les autoriser.`;
+        return `La politique de votre organisation n’autorise aucun des serveurs MCP de Google, donc Gmail, Agenda, Drive, Docs, Sheets et Google Chat ne sont pas joints. Votre connexion est conservée. Supprimez-la, ou demandez à votre organisation de les autoriser.`;
       case "ja":
-        return `組織のポリシーが Google の MCP サーバーをどれも許可していないため、Gmail、カレンダー、ドライブ、ドキュメント、スプレッドシートには接続しません。サインインは保持されます。削除するか、許可するよう組織に依頼してください。`;
+        return `組織のポリシーが Google の MCP サーバーをどれも許可していないため、Gmail、カレンダー、ドライブ、ドキュメント、スプレッドシート、Google Chat には接続しません。サインインは保持されます。削除するか、許可するよう組織に依頼してください。`;
       case "ko":
-        return `조직의 정책이 Google의 MCP 서버를 하나도 허용하지 않아서 Gmail, Calendar, Drive, Docs, Sheets에 연결하지 않아요. 로그인은 그대로 남아 있어요. 제거하거나, 허용해 달라고 조직에 요청하세요.`;
+        return `조직의 정책이 Google의 MCP 서버를 하나도 허용하지 않아서 Gmail, Calendar, Drive, Docs, Sheets, Google Chat에 연결하지 않아요. 로그인은 그대로 남아 있어요. 제거하거나, 허용해 달라고 조직에 요청하세요.`;
       case "pl":
-        return `Zasady twojej organizacji nie zezwalają na żaden z serwerów MCP Google, więc nie ma dostępu do Gmaila, Kalendarza, Dysku, Dokumentów ani Arkuszy. Twoje logowanie zostaje zachowane. Usuń je albo poproś swoją organizację o zezwolenie na te serwery.`;
+        return `Zasady twojej organizacji nie zezwalają na żaden z serwerów MCP Google, więc nie ma dostępu do Gmaila, Kalendarza, Dysku, Dokumentów, Arkuszy ani Google Chat. Twoje logowanie zostaje zachowane. Usuń je albo poproś swoją organizację o zezwolenie na te serwery.`;
       case "pt-BR":
-        return `A política da sua organização não permite nenhum dos servidores MCP do Google, então Gmail, Agenda, Drive, Docs e Planilhas não são acessados. Seu login é mantido. Remova-o ou peça à sua organização que os permita.`;
+        return `A política da sua organização não permite nenhum dos servidores MCP do Google, então Gmail, Agenda, Drive, Documentos, Planilhas e Google Chat não são acessados. Seu login é mantido. Remova-o ou peça à sua organização que os permita.`;
       case "ru":
-        return `Политика вашей организации не разрешает ни один MCP-сервер Google, поэтому к Gmail, Календарю, Диску, Документам и Таблицам нет обращений. Ваш вход сохранён. Удалите его или попросите организацию их разрешить.`;
+        return `Политика вашей организации не разрешает ни один MCP-сервер Google, поэтому к Gmail, Календарю, Диску, Документам, Таблицам и Google Chat нет обращений. Ваш вход сохранён. Удалите его или попросите организацию их разрешить.`;
       case "vi":
-        return `Chính sách của tổ chức bạn không cho phép máy chủ MCP nào của Google, nên Gmail, Lịch, Drive, Tài liệu và Trang tính không được truy cập. Phiên đăng nhập của bạn vẫn được giữ. Hãy gỡ nó, hoặc nhờ tổ chức của bạn cho phép chúng.`;
+        return `Chính sách của tổ chức bạn không cho phép máy chủ MCP nào của Google, nên Gmail, Lịch, Drive, Tài liệu, Trang tính và Google Chat không được truy cập. Phiên đăng nhập của bạn vẫn được giữ. Hãy gỡ nó, hoặc nhờ tổ chức của bạn cho phép chúng.`;
       case "zh-Hans":
-        return `你的组织的策略不允许 Google 的任何 MCP 服务器，所以不会访问 Gmail、日历、云端硬盘、文档和表格。你的登录会保留。移除它，或请你的组织允许它们。`;
+        return `你的组织的策略不允许 Google 的任何 MCP 服务器，所以不会访问 Gmail、日历、云端硬盘、文档、表格和 Google Chat。你的登录会保留。移除它，或请你的组织允许它们。`;
       case "zh-Hant":
-        return `你的組織的政策不允許 Google 的任何 MCP 伺服器，所以不會存取 Gmail、日曆、雲端硬碟、文件和試算表。你的登入會保留。移除它，或請你的組織允許它們。`;
+        return `你的組織的政策不允許 Google 的任何 MCP 伺服器，所以不會存取 Gmail、日曆、雲端硬碟、文件、試算表和 Google Chat。你的登入會保留。移除它，或請你的組織允許它們。`;
       case "en-XA":
-        return `[Ýöûŕ öŕĝáñîžáţîöñ'š þöļîçý áļļöŵš ñöñé öƒ Ĝööĝļé'š ṀÇÞ šéŕṽéŕš, šö Ĝɱáîļ, Çáļéñðáŕ, Ðŕîṽé, Ðöçš áñð Šĥééţš áŕé ñöţ ŕéáçĥéð. Ýöûŕ šîĝñ-îñ îš ķéþţ. Ŕéɱöṽé îţ, öŕ ášķ ýöûŕ öŕĝáñîžáţîöñ ţö áļļöŵ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ öŕĝáñîžáţîöñ'š þöļîçý áļļöŵš ñöñé öƒ Ĝööĝļé'š ṀÇÞ šéŕṽéŕš, šö Ĝɱáîļ, Çáļéñðáŕ, Ðŕîṽé, Ðöçš, Šĥééţš áñð Ĝööĝļé Çĥáţ áŕé ñöţ ŕéáçĥéð. Ýöûŕ šîĝñ-îñ îš ķéþţ. Ŕéɱöṽé îţ, öŕ ášķ ýöûŕ öŕĝáñîžáţîöñ ţö áļļöŵ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your organization's policy allows none of Google's MCP servers, so Gmail, Calendar, Drive, Docs and Sheets are not reached. Your sign-in is kept. Remove it, or ask your organization to allow them.‬`;
+        return `‮Your organization's policy allows none of Google's MCP servers, so Gmail, Calendar, Drive, Docs, Sheets and Google Chat are not reached. Your sign-in is kept. Remove it, or ask your organization to allow them.‬`;
     }
-    return `Your organization's policy allows none of Google's MCP servers, so Gmail, Calendar, Drive, Docs and Sheets are not reached. Your sign-in is kept. Remove it, or ask your organization to allow them.`;
+    return `Your organization's policy allows none of Google's MCP servers, so Gmail, Calendar, Drive, Docs, Sheets and Google Chat are not reached. Your sign-in is kept. Remove it, or ask your organization to allow them.`;
   }
   function integrationsGoogleChecking() {
     switch (currentLanguage()) {
@@ -100206,6 +100206,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Calendar‬`;
     }
     return `Calendar`;
+  }
+  function integrationsGoogleServiceChat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Google Chat`;
+      case "cs":
+        return `Google Chat`;
+      case "de":
+        return `Google Chat`;
+      case "es":
+        return `Google Chat`;
+      case "fr":
+        return `Google Chat`;
+      case "ja":
+        return `Google Chat`;
+      case "ko":
+        return `Google Chat`;
+      case "pl":
+        return `Google Chat`;
+      case "pt-BR":
+        return `Google Chat`;
+      case "ru":
+        return `Google Chat`;
+      case "vi":
+        return `Google Chat`;
+      case "zh-Hans":
+        return `Google Chat`;
+      case "zh-Hant":
+        return `Google Chat`;
+      case "en-XA":
+        return `[Ĝööĝļé Çĥáţ ~~~~]`;
+      case "ar-XB":
+        return `‮Google Chat‬`;
+    }
+    return `Google Chat`;
   }
   function integrationsGoogleServiceDocs() {
     switch (currentLanguage()) {
@@ -101097,6 +101132,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Google has each person make their own connection, called a client, for an app like Infinitary. It takes about two minutes on one Google page, and only your Google account can use it.`;
   }
+  function integrationsGoogleSetupOpenChat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح صفحة تطبيق Chat`;
+      case "cs":
+        return `Otevřít stránku aplikace Chat`;
+      case "de":
+        return `Seite der Chat-App öffnen`;
+      case "es":
+        return `Abrir la página de la app de Chat`;
+      case "fr":
+        return `Ouvrir la page de l’application Chat`;
+      case "ja":
+        return `Chat アプリのページを開く`;
+      case "ko":
+        return `Chat 앱 페이지 열기`;
+      case "pl":
+        return `Otwórz stronę aplikacji Chat`;
+      case "pt-BR":
+        return `Abrir a página do app do Chat`;
+      case "ru":
+        return `Открыть страницу приложения Chat`;
+      case "vi":
+        return `Mở trang ứng dụng Chat`;
+      case "zh-Hans":
+        return `打开 Chat 应用页面`;
+      case "zh-Hant":
+        return `開啟 Chat 應用程式頁面`;
+      case "en-XA":
+        return `[Öþéñ ţĥé Çĥáţ áþþ þáĝé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open the Chat app page‬`;
+    }
+    return `Open the Chat app page`;
+  }
   function integrationsGoogleSetupOpenPage() {
     switch (currentLanguage()) {
       case "ar":
@@ -101166,6 +101236,147 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary keeps the client's secret in Secrets on this computer. Your first mate and your crew never see it.‬`;
     }
     return `Infinitary keeps the client's secret in Secrets on this computer. Your first mate and your crew never see it.`;
+  }
+  function integrationsGoogleSetupStepChat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لإرسال رسائل Google Chat، أضِف تطبيق Chat إلى مشروعك على Google. يمكنك فعل ذلك لاحقًا. في صفحة Google:`;
+      case "cs":
+        return `Abyste mohli posílat zprávy v Google Chatu, přidejte do svého projektu Google aplikaci Chat. Můžete to udělat i později. Na stránce Google:`;
+      case "de":
+        return `Um Nachrichten in Google Chat zu senden, gib deinem Google-Projekt eine Chat-App. Das geht auch später. Auf Googles Seite:`;
+      case "es":
+        return `Para enviar mensajes de Google Chat, dale a tu proyecto de Google una app de Chat. Puedes hacerlo más tarde. En la página de Google:`;
+      case "fr":
+        return `Pour envoyer des messages Google Chat, donnez une application Chat à votre projet Google. Vous pouvez le faire plus tard. Sur la page de Google :`;
+      case "ja":
+        return `Google Chat のメッセージを送るには、Google プロジェクトに Chat アプリを用意します。後からでもできます。Google のページで次のようにします。`;
+      case "ko":
+        return `Google Chat 메시지를 보내려면 Google 프로젝트에 Chat 앱을 만드세요. 나중에 해도 돼요. Google 페이지에서 이렇게 하세요.`;
+      case "pl":
+        return `Aby wysyłać wiadomości w Google Chat, dodaj do swojego projektu Google aplikację Chat. Możesz to zrobić później. Na stronie Google:`;
+      case "pt-BR":
+        return `Para enviar mensagens do Google Chat, dê ao seu projeto do Google um app do Chat. Você pode fazer isso depois. Na página do Google:`;
+      case "ru":
+        return `Чтобы отправлять сообщения в Google Chat, добавьте в свой проект Google приложение Chat. Это можно сделать позже. На странице Google:`;
+      case "vi":
+        return `Để gửi tin nhắn Google Chat, hãy tạo một ứng dụng Chat cho dự án Google của bạn. Bạn có thể làm việc này sau. Trên trang của Google:`;
+      case "zh-Hans":
+        return `要发送 Google Chat 消息，请为你的 Google 项目设置一个 Chat 应用。你也可以以后再做。在 Google 的页面上：`;
+      case "zh-Hant":
+        return `若要傳送 Google Chat 訊息，請為你的 Google 專案設定一個 Chat 應用程式。你也可以之後再做。在 Google 的頁面上：`;
+      case "en-XA":
+        return `[Ţö šéñð Ĝööĝļé Çĥáţ ɱéššáĝéš, ĝîṽé ýöûŕ Ĝööĝļé þŕöĵéçţ á Çĥáţ áþþ. Ýöû çáñ ðö ţĥîš ļáţéŕ. Öñ Ĝööĝļé'š þáĝé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To send Google Chat messages, give your Google project a Chat app. You can do this later. On Google's page:‬`;
+    }
+    return `To send Google Chat messages, give your Google project a Chat app. You can do this later. On Google's page:`;
+  }
+  function integrationsGoogleSetupStepChatAvatar(input2) {
+    const url = input2.url;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب وصفًا وعنوان URL هذا للصورة الرمزية: ${url}`;
+      case "cs":
+        return `Zadejte popis a tuto adresu URL avataru: ${url}`;
+      case "de":
+        return `Gib eine Beschreibung und diese Avatar-URL ein: ${url}`;
+      case "es":
+        return `Escribe una descripción y esta URL de avatar: ${url}`;
+      case "fr":
+        return `Saisissez une description et cette URL d’avatar : ${url}`;
+      case "ja":
+        return `説明と、次のアバター URL を入力します: ${url}`;
+      case "ko":
+        return `설명과 이 아바타 URL을 입력하세요: ${url}`;
+      case "pl":
+        return `Wpisz opis i ten adres URL awatara: ${url}`;
+      case "pt-BR":
+        return `Digite uma descrição e este URL de avatar: ${url}`;
+      case "ru":
+        return `Введите описание и этот URL аватара: ${url}`;
+      case "vi":
+        return `Nhập mô tả và URL ảnh đại diện này: ${url}`;
+      case "zh-Hans":
+        return `输入说明和这个头像 URL：${url}`;
+      case "zh-Hant":
+        return `輸入說明和這個頭像 URL：${url}`;
+      case "en-XA":
+        return `[Ţýþé á ðéšçŕîþţîöñ áñð ţĥîš áṽáţáŕ ÛŔĻ: ${url} ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type a description and this avatar URL: ‬${url}`;
+    }
+    return `Type a description and this avatar URL: ${url}`;
+  }
+  function integrationsGoogleSetupStepChatName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب اسمًا للتطبيق. تعرضه Google على كل رسالة يرسلها Infinitary.`;
+      case "cs":
+        return `Zadejte název aplikace. Google ho zobrazí u každé zprávy, kterou Infinitary odešle.`;
+      case "de":
+        return `Gib einen App-Namen ein. Google zeigt ihn bei jeder Nachricht, die Infinitary sendet.`;
+      case "es":
+        return `Escribe un nombre para la app. Google lo muestra en cada mensaje que envía Infinitary.`;
+      case "fr":
+        return `Saisissez un nom d’application. Google l’affiche sur chaque message envoyé par Infinitary.`;
+      case "ja":
+        return `アプリ名を入力します。Infinitary が送る各メッセージに Google がこの名前を表示します。`;
+      case "ko":
+        return `앱 이름을 입력하세요. Infinitary가 보내는 메시지마다 Google이 이 이름을 보여 줘요.`;
+      case "pl":
+        return `Wpisz nazwę aplikacji. Google pokazuje ją przy każdej wiadomości wysłanej przez Infinitary.`;
+      case "pt-BR":
+        return `Digite um nome para o app. O Google o mostra em cada mensagem que o Infinitary envia.`;
+      case "ru":
+        return `Введите название приложения. Google показывает его у каждого сообщения, которое отправляет Infinitary.`;
+      case "vi":
+        return `Nhập tên ứng dụng. Google hiển thị tên này trên mỗi tin nhắn Infinitary gửi.`;
+      case "zh-Hans":
+        return `输入应用名称。Google 会在 Infinitary 发送的每条消息上显示它。`;
+      case "zh-Hant":
+        return `輸入應用程式名稱。Google 會在 Infinitary 傳送的每則訊息上顯示它。`;
+      case "en-XA":
+        return `[Ţýþé áñ áþþ ñáɱé. Ĝööĝļé šĥöŵš îţ öñ éáçĥ ɱéššáĝé Îñƒîñîţáŕý šéñðš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type an app name. Google shows it on each message Infinitary sends.‬`;
+    }
+    return `Type an app name. Google shows it on each message Infinitary sends.`;
+  }
+  function integrationsGoogleSetupStepChatSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف «Enable Interactive features» واضغط Save.`;
+      case "cs":
+        return `Vypněte „Enable Interactive features“ a stiskněte „Save“.`;
+      case "de":
+        return `Schalte „Enable Interactive features“ aus und drück Save.`;
+      case "es":
+        return `Desactiva «Enable Interactive features» y pulsa Save.`;
+      case "fr":
+        return `Désactivez « Enable Interactive features » et appuyez sur Save.`;
+      case "ja":
+        return `「Enable Interactive features」をオフにして、Save を押します。`;
+      case "ko":
+        return `“Enable Interactive features”를 끄고 Save를 누르세요.`;
+      case "pl":
+        return `Wyłącz „Enable Interactive features” i kliknij „Save”.`;
+      case "pt-BR":
+        return `Desative “Enable Interactive features” e toque em Save.`;
+      case "ru":
+        return `Выключите «Enable Interactive features» и нажмите «Сохранить».`;
+      case "vi":
+        return `Tắt “Enable Interactive features” rồi nhấn Save.`;
+      case "zh-Hans":
+        return `关闭“Enable Interactive features”，然后按 Save。`;
+      case "zh-Hant":
+        return `關閉「Enable Interactive features」，然後按 Save。`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ “Éñáƀļé Îñţéŕáçţîṽé ƒéáţûŕéš” áñð þŕéšš Šáṽé. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn off “Enable Interactive features” and press Save.‬`;
+    }
+    return `Turn off “Enable Interactive features” and press Save.`;
   }
   function integrationsGoogleSetupStepContinue() {
     switch (currentLanguage()) {
@@ -101729,6 +101940,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Press Turn on in Google Cloud, then Next and Enable on Google's page. Infinitary checks again when you come back.‬`;
     }
     return `Press Turn on in Google Cloud, then Next and Enable on Google's page. Infinitary checks again when you come back.`;
+  }
+  function integrationsGoogleWithoutChat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُضَف Google Chat`;
+      case "cs":
+        return `Google Chat není přidaný`;
+      case "de":
+        return `Google Chat nicht hinzugefügt`;
+      case "es":
+        return `Google Chat sin añadir`;
+      case "fr":
+        return `Google Chat non ajouté`;
+      case "ja":
+        return `Google Chat は未追加`;
+      case "ko":
+        return `Google Chat 추가 안 됨`;
+      case "pl":
+        return `Nie dodano Google Chat`;
+      case "pt-BR":
+        return `Google Chat não adicionado`;
+      case "ru":
+        return `Google Chat не добавлен`;
+      case "vi":
+        return `Chưa thêm Google Chat`;
+      case "zh-Hans":
+        return `未添加 Google Chat`;
+      case "zh-Hant":
+        return `未新增 Google Chat`;
+      case "en-XA":
+        return `[Ĝööĝļé Çĥáţ ñöţ áððéð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google Chat not added‬`;
+    }
+    return `Google Chat not added`;
+  }
+  function integrationsGoogleWithoutChatDetail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يشمل تسجيل دخولك إلى Google خدمة Google Chat. تواصل خدمات Google الأخرى لديك العمل. لإضافتها، سجّل الدخول مجددًا واضغط Select all في صفحة Google.`;
+      case "cs":
+        return `Vaše přihlášení Google vynechává Google Chat. Ostatní služby Google fungují dál. Pokud ho chcete přidat, přihlaste se znovu a na stránce Google stiskněte „Select all“.`;
+      case "de":
+        return `Deine Google-Anmeldung lässt Google Chat aus. Deine anderen Google-Dienste funktionieren weiter. Um Google Chat hinzuzufügen, melde dich erneut an und drück auf Googles Seite Select all.`;
+      case "es":
+        return `Tu inicio de sesión de Google deja fuera Google Chat. Tus otros servicios de Google siguen funcionando. Para añadirlo, vuelve a iniciar sesión y pulsa Select all en la página de Google.`;
+      case "fr":
+        return `Votre connexion Google laisse de côté Google Chat. Vos autres services Google continuent de fonctionner. Pour l’ajouter, reconnectez-vous et appuyez sur Select all sur la page de Google.`;
+      case "ja":
+        return `Google のサインインに Google Chat が含まれていません。ほかの Google サービスはそのまま使えます。追加するには、もう一度サインインし、Google のページで Select all を押してください。`;
+      case "ko":
+        return `Google 로그인에 Google Chat이 빠져 있어요. 다른 Google 서비스는 계속 작동해요. 추가하려면 다시 로그인하고 Google 페이지에서 Select all을 누르세요.`;
+      case "pl":
+        return `Twoje logowanie do Google nie obejmuje Google Chat. Pozostałe usługi Google działają dalej. Aby dodać Google Chat, zaloguj się ponownie i kliknij „Select all” na stronie Google.`;
+      case "pt-BR":
+        return `Seu login do Google deixa de fora o Google Chat. Seus outros serviços do Google continuam funcionando. Para adicioná-lo, faça login de novo e toque em Select all na página do Google.`;
+      case "ru":
+        return `Ваш вход в Google не включает Google Chat. Остальные сервисы Google продолжают работать. Чтобы добавить его, войдите снова и нажмите «Выбрать все» на странице Google.`;
+      case "vi":
+        return `Đăng nhập Google của bạn không bao gồm Google Chat. Các dịch vụ Google khác của bạn vẫn hoạt động. Để thêm, hãy đăng nhập lại và nhấn Select all trên trang của Google.`;
+      case "zh-Hans":
+        return `你的 Google 登录未包含 Google Chat。你的其他 Google 服务照常可用。要添加它，请重新登录，并在 Google 的页面上按 Select all。`;
+      case "zh-Hant":
+        return `你的 Google 登入未包含 Google Chat。你的其他 Google 服務照常可用。若要新增，請重新登入，並在 Google 的頁面上按 Select all。`;
+      case "en-XA":
+        return `[Ýöûŕ Ĝööĝļé šîĝñ-îñ ļéáṽéš öûţ Ĝööĝļé Çĥáţ. Ýöûŕ öţĥéŕ Ĝööĝļé šéŕṽîçéš ķééþ ŵöŕķîñĝ. Ţö áðð îţ, šîĝñ îñ áĝáîñ áñð þŕéšš Šéļéçţ áļļ öñ Ĝööĝļé'š þáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Google sign-in leaves out Google Chat. Your other Google services keep working. To add it, sign in again and press Select all on Google's page.‬`;
+    }
+    return `Your Google sign-in leaves out Google Chat. Your other Google services keep working. To add it, sign in again and press Select all on Google's page.`;
   }
   function integrationsGoogleWithoutDrive() {
     switch (currentLanguage()) {
@@ -317098,6 +317379,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleRemoveCancel,
     integrationsGoogleRemoveOthers,
     integrationsGoogleServiceCalendar,
+    integrationsGoogleServiceChat,
     integrationsGoogleServiceDocs,
     integrationsGoogleServiceDrive,
     integrationsGoogleServiceGmail,
@@ -317115,8 +317397,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleSetupKeep,
     integrationsGoogleSetupKeeping,
     integrationsGoogleSetupLead,
+    integrationsGoogleSetupOpenChat,
     integrationsGoogleSetupOpenPage,
     integrationsGoogleSetupStays,
+    integrationsGoogleSetupStepChat,
+    integrationsGoogleSetupStepChatAvatar,
+    integrationsGoogleSetupStepChatName,
+    integrationsGoogleSetupStepChatSave,
     integrationsGoogleSetupStepContinue,
     integrationsGoogleSetupStepFile,
     integrationsGoogleSetupStepLeave,
@@ -317133,6 +317420,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleTurnOnAll,
     integrationsGoogleTurnOnCloud,
     integrationsGoogleTurnOnSteps,
+    integrationsGoogleWithoutChat,
+    integrationsGoogleWithoutChatDetail,
     integrationsGoogleWithoutDrive,
     integrationsGoogleWithoutDriveDetail,
     integrationsGroupNone,
@@ -325111,6 +325400,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleRemoveCancel": [],
     "integrationsGoogleRemoveOthers": ["account"],
     "integrationsGoogleServiceCalendar": [],
+    "integrationsGoogleServiceChat": [],
     "integrationsGoogleServiceDocs": [],
     "integrationsGoogleServiceDrive": [],
     "integrationsGoogleServiceGmail": [],
@@ -325128,8 +325418,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleSetupKeep": [],
     "integrationsGoogleSetupKeeping": [],
     "integrationsGoogleSetupLead": [],
+    "integrationsGoogleSetupOpenChat": [],
     "integrationsGoogleSetupOpenPage": [],
     "integrationsGoogleSetupStays": [],
+    "integrationsGoogleSetupStepChat": [],
+    "integrationsGoogleSetupStepChatAvatar": ["url"],
+    "integrationsGoogleSetupStepChatName": [],
+    "integrationsGoogleSetupStepChatSave": [],
     "integrationsGoogleSetupStepContinue": [],
     "integrationsGoogleSetupStepFile": [],
     "integrationsGoogleSetupStepLeave": [],
@@ -325146,6 +325441,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleTurnOnAll": [],
     "integrationsGoogleTurnOnCloud": [],
     "integrationsGoogleTurnOnSteps": [],
+    "integrationsGoogleWithoutChat": [],
+    "integrationsGoogleWithoutChatDetail": [],
     "integrationsGoogleWithoutDrive": [],
     "integrationsGoogleWithoutDriveDetail": [],
     "integrationsGroupNone": ["name"],

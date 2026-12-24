@@ -17,7 +17,7 @@ source:
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
-    "4c5abda72eb12768"
+    "5cf702490103a0db"
   "#mcp-servers-on-this-computer":
     "eadece9f0b8894eb"
   "#turn-off-skills-and-the-persons-own-resources":
@@ -270,12 +270,13 @@ Slack、Google 的服务，以及设置中可选的 Notion、Linear 和 Atlassia
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-`https://*mcp.googleapis.com/*` 涵盖 Google 的全部五项服务，不涵盖任何其他 Google 地址。
-不含 Drive 的 Google 登录只连接 Gmail 和 Calendar，只要列表允许其中任意一个，它的那一行就仍然可用。
+`https://*mcp.googleapis.com/*` 涵盖 Google 的全部六项服务，不涵盖任何其他 Google 地址。
+不含 Drive 和 Google Chat 的 Google 登录只连接 Gmail 和 Calendar，只要列表允许其中任意一个，它的那一行就仍然可用。
 
 ### 这台电脑上的 MCP 服务器 {#mcp-servers-on-this-computer}
 

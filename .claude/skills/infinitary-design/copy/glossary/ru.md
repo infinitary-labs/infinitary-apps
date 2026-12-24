@@ -58,7 +58,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | brief (a crewmate's) | постановка задачи | Kept apart from "задание", a job. |
 | bring up to date | обновить, привести в актуальное состояние | Replaces rebase and conflict; "расходится с более новой работой" says what happened. |
 | built in place | собрано прямо в папке | Says where the work happened without "in place" jargon. |
-| Calendar, Drive, Docs, Sheets (Google's products) | Календарь, Диск, Документы, Таблицы | Google's own Russian names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Календарь, Диск, Документы, Таблицы | Google's own Russian names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | звонок | Masculine; kept apart from "вызов", one request an integration sends. |
 | call (one request an integration action sends) | вызов | Masculine; "{place} остановил вызов". |
 | Can control your first mate (a computer's switch in Settings → Devices) | Может управлять вашим старпомом | Quoted «Может управлять вашим старпомом» mid-sentence; a computer it is off for "не может управлять". |

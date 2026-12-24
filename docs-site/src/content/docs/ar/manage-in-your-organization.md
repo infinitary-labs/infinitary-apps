@@ -17,7 +17,7 @@ source:
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
-    "4c5abda72eb12768"
+    "5cf702490103a0db"
   "#mcp-servers-on-this-computer":
     "eadece9f0b8894eb"
   "#turn-off-skills-and-the-persons-own-resources":
@@ -270,12 +270,13 @@ description: للمسؤولين. أوقف متصفح الطاقم والوصول
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-يغطي `https://*mcp.googleapis.com/*` خدمات Google الخمس كلها ولا يغطي أي عنوان آخر لـ Google.
-تسجيل الدخول إلى Google من دون Drive لا يصل إلا إلى Gmail وCalendar، ويبقى صفه صالحًا للاستخدام ما دامت القائمة تسمح بأي منهما.
+يغطي `https://*mcp.googleapis.com/*` خدمات Google الست كلها ولا يغطي أي عنوان آخر لـ Google.
+تسجيل الدخول إلى Google من دون Drive وGoogle Chat لا يصل إلا إلى Gmail وCalendar، ويبقى صفه صالحًا للاستخدام ما دامت القائمة تسمح بأي منهما.
 
 ### خوادم MCP على هذا الحاسوب {#mcp-servers-on-this-computer}
 

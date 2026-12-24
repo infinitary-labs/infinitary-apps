@@ -437,7 +437,7 @@ Only these keys apply: Claude Code's own managed `allowedMcpServers` and `denied
 - A saved server the lists do not allow keeps its keys and sign-in, never starts, and reads `blocked: true`: Settings → Integrations shows it as Blocked by your organization with Remove, and the crew's list says why (`HELD_ROSTER_WORDS`).
   Every start, call, look and sign-in again checks the lists as it happens, and a policy change stops each running server they no longer allow (`policyChanged`).
 - A tool an entry denies stays among its server's actions, marked `blocked` in the action's view and `denied` in the crew's list and `show`, and a call to it is refused at the integrations service, when a kept ask is sent and again at the binding, so nothing reaches the server.
-- Google's row reads `blocked: true` while the home's lists allow none of the services its sign-in reaches - all five, or Gmail and Calendar for a sign-in without Drive - and a new Google sign-in is refused before the browser opens; the sign-in already made is kept, and a list allowing any of them leaves the row as it is.
+- Google's row reads `blocked: true` while the home's lists allow none of the services its sign-in reaches - every one, or fewer for a sign-in without Drive or Chat - and a new Google sign-in is refused before the browser opens; the sign-in already made is kept, and a list allowing any of them leaves the row as it is.
 - Google's binding checks each request its actions make, the tool list it reads first included (`googleIntegration.ts`): an action that calls several tools stops at the first one refused, after the requests before it were sent, and Google's actions are not marked, since one action can call several tools.
 
 ## Install sources

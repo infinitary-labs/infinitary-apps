@@ -4,6 +4,7 @@ import { expect, type Locator, test } from "@playwright/test";
 import { eventsWords } from "@shared/automation";
 import { automationEventWords } from "@shared/automationWords";
 import {
+  GOOGLE_CHAT_APP_PAGE,
   GOOGLE_CLIENT_SETUP_PAGE,
   GOOGLE_CLIENTS_PAGE,
   GOOGLE_DATA_KEPT,
@@ -137,7 +138,7 @@ async function keepClientFile(setup: Locator, file: string): Promise<void> {
  * Cloud gives it, with the stand-in's own-client id.
  * Completion: development and packaged Settings offer Google's setup from its chip; keys
  * open the setup, whose Cancel opens nothing, then its first step opens
- * Google's Personal mode page, the file pasted by keys is kept, Google's
+ * Google's Personal mode page and its last the Chat app's (issue #1071), the file pasted by keys is kept, Google's
  * notice comes next, and its accept opens Google's real consent page for the
  * person's own client, cancelled without saving a connection; the chip then
  * signs in with the kept client. No external browser is opened.
@@ -194,6 +195,13 @@ test("development and released builds set up the person's own Google client by k
             "Enter",
           );
           await expect.poll(opening).toEqual([GOOGLE_CLIENT_SETUP_PAGE]);
+          // Google sends a Chat message only from a project with a Chat app, so the last step opens its page.
+          await pressKey(
+            setup.getByRole("button", { name: m.integrationsGoogleSetupOpenChat(), exact: true }),
+            "Enter",
+          );
+          const pages = [GOOGLE_CLIENT_SETUP_PAGE, GOOGLE_CHAT_APP_PAGE];
+          await expect.poll(opening).toEqual(pages);
           if (packaged) {
             // The packaged launcher has no disposable Secrets, so keeping the file stays with the development step.
             await expect(setup).toBeVisible();
@@ -207,14 +215,14 @@ test("development and released builds set up the person's own Google client by k
           await pressKey(notice.getByRole("button", { name: NOTICE.cancel, exact: true }), "Enter");
           await expect(chip).toHaveText(INTEGRATION_KIND_NAMES.google);
           await expect(chip).toBeFocused();
-          expect(await opening()).toEqual([GOOGLE_CLIENT_SETUP_PAGE]);
+          expect(await opening()).toEqual(pages);
           await pressKey(chip, "Enter");
           await expect(notice).toBeFocused();
           await acceptGoogleNotice(tab);
           const waiting = tab.locator('[data-integration-signing-in="google"]');
           await expect(waiting).toContainText(m.integrationsGoogleSignInHint());
-          await expect.poll(async () => (await opening()).length).toBe(2);
-          const consent = new URL((await opening())[1] ?? "");
+          await expect.poll(async () => (await opening()).length).toBe(3);
+          const consent = new URL((await opening())[2] ?? "");
           expect(consent.origin).toBe("https://accounts.google.com");
           // Google's page names the person's own client.
           expect(consent.searchParams.get("client_id") === OWN_CLIENT_ID).toBe(true);
@@ -406,7 +414,10 @@ test("the Google row moves a sign-in to the person's own client by keys", async 
     await expect(state).toHaveText(m.integrationsGoogleTurnOn({ services: "Calendar" }));
     await expect(detail).toHaveText(
       [
-        m.integrationsGoogleServiceWorks({ count: 4, services: "Gmail, Drive, Docs and Sheets" }),
+        m.integrationsGoogleServiceWorks({
+          count: 5,
+          services: "Gmail, Drive, Docs, Sheets and Google Chat",
+        }),
         m.integrationsGoogleServiceOffDetail({ count: 1, services: "Calendar" }),
         m.integrationsGoogleTurnOnSteps(),
       ].join(" "),
@@ -715,11 +726,12 @@ test("one Google sign-in from Settings by keys, and a message arriving fires a r
  *   kept; the row says quietly that Drive, Docs and Sheets were not added,
  *   with Sign in again, and lists Drive's, Docs' and Sheets' actions at
  *   Google asks; Sign in
- *   again by keys shows Google's notice, and a sign-in with every box
- *   ticked clears the line.
+ *   again by keys shows Google's notice, and a sign-in with Drive but not
+ *   Google Chat (issue #1071: "one Google sign-in covers Chat too") says the
+ *   same of Chat, whose send asks the person, until every box is ticked.
  * - Data: the stand-in Google, whose consent page grants what the test ticks.
  * - Completion signal: the row's line, then the second consent page's
- *   address, then the row without the line.
+ *   address, then Chat's line, then the row without a line.
  * - Platform prerequisites: none beyond the hermetic launcher with
  *   disposable Secrets; the system browser is a recorder.
  * - Shared resources: none; its own userData, HOME and stand-in Google.
@@ -792,8 +804,8 @@ test("a sign-in that leaves Drive out keeps the row, says so quietly, and Sign i
       ).toHaveText(m.settingsIntegrationsRuleAsker({ asker: "Google" }));
   });
 
-  await test.step("Sign in again by keys shows Google's notice, and every box ticked clears the line", async () => {
-    stand.knobs.consent.grant = everything;
+  await test.step("Sign in again by keys shows Google's notice, and adds Drive", async () => {
+    stand.knobs.consent.grant = everything.filter((scope) => !scope.includes("/auth/chat."));
     await pressKey(signInAgain, "Enter");
     await acceptGoogleNotice(tab);
     await expect.poll(async () => (await opening()).length).toBe(2);
@@ -802,6 +814,22 @@ test("a sign-in that leaves Drive out keeps the row, says so quietly, and Sign i
       "https://www.googleapis.com/auth/drive",
     );
     await fetch(consent);
+    // Issue #1071: "one Google sign-in covers Chat too"; one without Chat keeps the rest.
+    await expect(state).toHaveText(m.integrationsGoogleWithoutChat());
+    await expect(state).toHaveAttribute("data-tone", "quiet");
+    await expect(detail).toHaveText(m.integrationsGoogleWithoutChatDetail());
+    await expect(row).toHaveAttribute("data-integration-state", "ok");
+    await expect(
+      tab.locator('[data-integration-action="send_chat_message"] [data-integration-rule]'),
+    ).toHaveText(INTEGRATION_RULE_WORDS.ask);
+  });
+
+  await test.step("Sign in again by keys with every box ticked adds Google Chat and clears the line", async () => {
+    stand.knobs.consent.grant = everything;
+    await pressKey(signInAgain, "Enter");
+    await acceptGoogleNotice(tab);
+    await expect.poll(async () => (await opening()).length).toBe(3);
+    await fetch((await opening())[2] ?? "");
     await expect(state).toHaveCount(0);
     await expect(detail).toHaveCount(0);
     await expect(row).toContainText(STAND_IN_ACCOUNT);

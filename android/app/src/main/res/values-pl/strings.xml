@@ -3054,7 +3054,7 @@
     <string name="integrationsGoogleAgentRefused">Oznacz swojego klienta jako przeznaczonego dla agentów</string>
     <string name="integrationsGoogleAgentRefusedDetail">Serwery Gmaila, Kalendarza i Dysku Google przyjmują tylko klienta oznaczonego jako przeznaczony dla agenta opartego na AI. Otwórz swojego klienta w Google Cloud, zaznacz „Use this client for an AI-powered agent” i zapisz. Infinitary sprawdzi ponownie, gdy wrócisz.</string>
     <string name="integrationsGoogleBlocked">Zasady twojej organizacji nie zezwalają na żaden z serwerów MCP Google, więc nie można zalogować się do Google.</string>
-    <string name="integrationsGoogleBlockedDetail">Zasady twojej organizacji nie zezwalają na żaden z serwerów MCP Google, więc nie ma dostępu do Gmaila, Kalendarza, Dysku, Dokumentów ani Arkuszy. Twoje logowanie zostaje zachowane. Usuń je albo poproś swoją organizację o zezwolenie na te serwery.</string>
+    <string name="integrationsGoogleBlockedDetail">Zasady twojej organizacji nie zezwalają na żaden z serwerów MCP Google, więc nie ma dostępu do Gmaila, Kalendarza, Dysku, Dokumentów, Arkuszy ani Google Chat. Twoje logowanie zostaje zachowane. Usuń je albo poproś swoją organizację o zezwolenie na te serwery.</string>
     <string name="integrationsGoogleChecking">Sprawdzanie…</string>
     <string name="integrationsGoogleClientFileIncomplete">W tym pliku klienta nie ma identyfikatora ani sekretu klienta. Pobierz go ponownie ze strony Google.</string>
     <string name="integrationsGoogleClientFileNotJson">To nie jest plik klienta Google. Na stronie Google pobierz plik swojego klienta przyciskiem „Download JSON”, a potem upuść go tutaj.</string>
@@ -3076,6 +3076,7 @@
     <string name="integrationsGoogleRemoveCancel">Anuluj</string>
     <string name="integrationsGoogleRemoveOthers">Usunięcie %1$s usuwa też treści Google, które Twój pierwszy oficer i załoga przeczytali przez Twoje inne konta Google.</string>
     <string name="integrationsGoogleServiceCalendar">Kalendarz</string>
+    <string name="integrationsGoogleServiceChat">Google Chat</string>
     <string name="integrationsGoogleServiceDocs">Dokumenty</string>
     <string name="integrationsGoogleServiceDrive">Dysk</string>
     <string name="integrationsGoogleServiceGmail">Gmail</string>
@@ -3108,8 +3109,13 @@
     <string name="integrationsGoogleSetupKeep">Zachowaj i zaloguj się</string>
     <string name="integrationsGoogleSetupKeeping">Zachowywanie…</string>
     <string name="integrationsGoogleSetupLead">Google wymaga, aby każda osoba utworzyła własne połączenie, nazywane klientem, dla aplikacji takiej jak Infinitary. Zajmuje to około dwóch minut na jednej stronie Google, a korzystać z niego może tylko twoje konto Google.</string>
+    <string name="integrationsGoogleSetupOpenChat">Otwórz stronę aplikacji Chat</string>
     <string name="integrationsGoogleSetupOpenPage">Otwórz stronę Google</string>
     <string name="integrationsGoogleSetupStays">Infinitary przechowuje sekret klienta w Sekretach na tym komputerze. Twój pierwszy oficer i twoja załoga nigdy go nie widzą.</string>
+    <string name="integrationsGoogleSetupStepChat">Aby wysyłać wiadomości w Google Chat, dodaj do swojego projektu Google aplikację Chat. Możesz to zrobić później. Na stronie Google:</string>
+    <string name="integrationsGoogleSetupStepChatAvatar">Wpisz opis i ten adres URL awatara: %1$s</string>
+    <string name="integrationsGoogleSetupStepChatName">Wpisz nazwę aplikacji. Google pokazuje ją przy każdej wiadomości wysłanej przez Infinitary.</string>
+    <string name="integrationsGoogleSetupStepChatSave">Wyłącz „Enable Interactive features” i kliknij „Save”.</string>
     <string name="integrationsGoogleSetupStepContinue">Kliknij „Continue”, a potem „Download JSON”.</string>
     <string name="integrationsGoogleSetupStepFile">Upuść tutaj plik pobrany z Google, wybierz go albo wklej jego zawartość.</string>
     <string name="integrationsGoogleSetupStepLeave">Wszystko inne zostaw bez zmian.</string>
@@ -3126,6 +3132,8 @@
     <string name="integrationsGoogleTurnOnAll">Włącz usługi Google</string>
     <string name="integrationsGoogleTurnOnCloud">Włącz w Google Cloud</string>
     <string name="integrationsGoogleTurnOnSteps">Kliknij „Włącz w Google Cloud”, a potem „Next” i „Enable” na stronie Google. Infinitary sprawdzi ponownie, gdy wrócisz.</string>
+    <string name="integrationsGoogleWithoutChat">Nie dodano Google Chat</string>
+    <string name="integrationsGoogleWithoutChatDetail">Twoje logowanie do Google nie obejmuje Google Chat. Pozostałe usługi Google działają dalej. Aby dodać Google Chat, zaloguj się ponownie i kliknij „Select all” na stronie Google.</string>
     <string name="integrationsGoogleWithoutDrive">Nie dodano Dysku, Dokumentów ani Arkuszy</string>
     <string name="integrationsGoogleWithoutDriveDetail">Twoje logowanie do Google nie obejmuje Dysku, Dokumentów ani Arkuszy. Gmail i Kalendarz działają dalej. Aby je dodać, zaloguj się ponownie i kliknij „Select all” na stronie Google.</string>
     <string name="integrationsGroupNone">%1$s nie ma w tej grupie działań, które ustawia jedno naciśnięcie.</string>
@@ -4431,7 +4439,7 @@
     <string name="phoneFormatNow">teraz</string>
     <string name="phoneFormatUnderMinute">poniżej 1 min</string>
     <string name="phoneGoogleAddAccount">Dodaj kolejne konto Google</string>
-    <string name="phoneGoogleInvite">Pozwól swojemu pierwszemu oficerowi na komputerze %1$s czytać Gmail, Kalendarz i Dysk. Logowanie pozostaje na komputerze %1$s.</string>
+    <string name="phoneGoogleInvite">Pozwól swojemu pierwszemu oficerowi na komputerze %1$s czytać Gmail, Kalendarz, Dysk i Google Chat. Logowanie pozostaje na komputerze %1$s.</string>
     <string name="phoneGoogleSetupStays">Infinitary przechowuje sekret klienta w Sekretach na komputerze %1$s. Twój pierwszy oficer i twoja załoga nigdy go nie widzą.</string>
     <string name="phoneGoogleSetupStepFile">Wybierz plik pobrany z Google albo wklej jego zawartość.</string>
     <string name="phoneGoogleSignIn">Zaloguj się</string>
@@ -4439,9 +4447,10 @@
     <string name="phoneGoogleSignInAgainNeeded">Google prosi o ponowne zalogowanie.</string>
     <string name="phoneGoogleSignOut">Wyloguj się</string>
     <string name="phoneGoogleSignOutAsk">Wylogować się z Google na komputerze %1$s?</string>
-    <string name="phoneGoogleSignOutWarning">Twój pierwszy oficer i załoga stracą dostęp do Gmaila, Kalendarza i Dysku.</string>
+    <string name="phoneGoogleSignOutWarning">Twój pierwszy oficer i załoga stracą dostęp do Gmaila, Kalendarza, Dysku i Google Chat.</string>
     <string name="phoneGoogleSignedIn">Zalogowano na komputerze %1$s.</string>
     <string name="phoneGoogleSignedInAs">Zalogowano jako %1$s na komputerze %2$s.</string>
+    <string name="phoneGoogleWithoutChatDetail">Twoje logowanie Google na komputerze %1$s nie obejmuje Google Chat. Pozostałe usługi Google działają dalej. Aby dodać Google Chat, zaloguj się ponownie i na stronie Google naciśnij „Zaznacz wszystko”.</string>
     <string name="phoneGoogleWithoutDriveDetail">Twoje logowanie Google na komputerze %1$s nie obejmuje Dysku, Dokumentów ani Arkuszy. Gmail i Kalendarz działają dalej. Aby je dodać, zaloguj się ponownie i na stronie Google naciśnij „Zaznacz wszystko”.</string>
     <string name="phoneHideKeyboard">Ukryj klawiaturę</string>
     <string name="phoneHomeUpdateAvailable">Dostępna jest wersja %1$s.</string>

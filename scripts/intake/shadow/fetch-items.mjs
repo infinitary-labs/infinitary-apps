@@ -7,6 +7,8 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { readMethodTemplates } from "../draft-check.mjs";
+import { isBotCrewReply } from "../outside.mjs";
 import { gitHubReader } from "./github.mjs";
 
 export const REQUIRED_STATUSES = ["Contributor License Agreement", "PR raised with Infinitary's Careful review"];
@@ -34,6 +36,7 @@ export async function fetchItems(gh, numbers) {
     }
     return permissions.get(user.login);
   };
+  const { crewmateLine } = readMethodTemplates();
   const items = [];
   const unread = [];
   for (const number of numbers) {
@@ -46,6 +49,7 @@ export async function fetchItems(gh, numbers) {
           author: comment.user?.login ?? "",
           bot: isBot(comment.user),
           canWrite: await canWrite(comment.user),
+          ...(isBotCrewReply(comment, crewmateLine) ? { crewReply: true } : {}),
           createdAt: comment.created_at,
           body: clip(comment.body, COMMENT_CHARS),
         });

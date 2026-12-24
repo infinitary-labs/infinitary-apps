@@ -18,6 +18,12 @@ export const ACCEPTED = "accepted";
 export const RELEASED = "released";
 /** On an issue the maintainer's crew will not plan, whose change a pull request from anyone is welcome to make. */
 export const PR_WELCOME = "pr-welcome";
+/** On a bug GitHub's side of intake answered first; the local round files its reproduce step. */
+export const NEEDS_REPRODUCE = "needs reproduce";
+/** On an issue GitHub's side of intake left to the local round, for a decision or a reply it will not send. */
+export const NEEDS_MAINTAINER = "needs maintainer";
+/** The labels that hand an issue to the local round: GitHub's side posts nothing on an issue that carries one. */
+export const HANDOFF_LABELS = Object.freeze([NEEDS_REPRODUCE, NEEDS_MAINTAINER]);
 
 /**
  * A listing pull request targets this branch and carries REGISTRY_LISTING, and a report of a listing

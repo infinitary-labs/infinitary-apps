@@ -1,6 +1,6 @@
 /**
  * Replays the outside intake replay set's GitHub fixtures through GitHub's intake shadow
- * (docs/outside-intake.md, "On GitHub, in shadow"; "Before a method change merges"): the shadow's
+ * (docs/outside-intake.md, "On GitHub"; "Before a method change merges"): the shadow's
  * own scripts list, fetch, gate and read releases from a stand-in GitHub built from each case, and
  * its reader, drafter and checker run as `agent.mjs` runs them on GitHub, on the plan's token.
  *

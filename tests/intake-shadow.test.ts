@@ -1,8 +1,8 @@
 /**
- * GitHub's intake shadow, its scripts with no model (docs/outside-intake.md, "On GitHub, in
- * shadow"). The intent is the approved plan's shadow part (INF-15909): a list with caps per run and
- * per day, a digest held to "The read"'s schema, a gate that refuses token-shaped output and sends
- * nothing an agent certified alone, and a comparison with the local rounds.
+ * GitHub's intake shadow, its scripts with no model (docs/outside-intake.md, "On GitHub"). The
+ * intent is the approved plan's shadow part (INF-15909): a list with caps per run and per day, a
+ * digest held to "The read"'s schema, a gate that refuses token-shaped output and sends nothing an
+ * agent certified alone, and a comparison with the local rounds.
  */
 
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -21,6 +21,7 @@ import {
 import {
   compareItem,
   compareShadow,
+  heldButPosted,
   localReplies,
   usageReport,
 } from "../scripts/intake/shadow/compare.mjs";
@@ -1242,6 +1243,23 @@ describe("the comparison with the local rounds", () => {
       "418 not-comparable",
     ]);
     expect(report.agreement).toBe(0.5);
+  });
+
+  // INF-16041: sending turns on only if no draft the local round held as odd would have posted.
+  it("names each item the local round held whose draft any run would have posted, unless someone wrote since", () => {
+    const early = "2026-12-19T09:10:00Z";
+    const late = "2026-12-19T18:00:00Z";
+    const decisions = [
+      { number: 412, actAt: early, decision: "would-send" },
+      { number: 412, actAt: early, decision: "hold" },
+      { number: 415, actAt: early, decision: "hold" },
+      { number: 418, actAt: late, decision: "would-send" },
+      { number: 420, actAt: early, decision: "would-send", action: { post: false, label: null } },
+    ];
+    const at = "2026-12-19T15:30:00Z";
+    const held = [412, 415, 418, 420, 430].map((number) => ({ number, at }));
+    expect(heldButPosted(decisions, held)).toEqual([412]);
+    expect(heldButPosted(decisions, [{ number: 418 }])).toEqual([418]);
   });
 
   it("reports tokens per item and the items that ran before a plan limit stopped runs", () => {

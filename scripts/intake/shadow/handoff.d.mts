@@ -1,0 +1,10 @@
+import type { GitHubReader } from "./github.mjs";
+export const DIGESTS_PER_FILE: number;
+export type Labeled = { number: number; createdAt: string; labels: string[] };
+export type HandoffItem = { number: number; labels: string[]; actAt: string | null; file: string | null };
+// biome-ignore lint/suspicious/noExplicitAny: a digest is the reader's JSON, checked by digest.mjs.
+export type Digest = any;
+export function isSourceRun(run: { path?: string; head_branch?: string; event?: string; head_repository?: { full_name?: string } }, repository: string): boolean;
+export function readLabeled(gh: Pick<GitHubReader, "readAll">): Promise<Labeled[]>;
+export function handoffFiles(labeled: Labeled[], digests: Map<number, { actAt: string; digest: Digest }>): { "index.json": { items: HandoffItem[] }; [file: string]: { items: Digest[] } };
+export function readDigests(input: { source?: string; previous?: string }): Map<number, { actAt: string; digest: Digest }>;

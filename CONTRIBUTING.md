@@ -47,6 +47,7 @@ The answer says what happens next, with a label:
 - `released`: the release named in the answer holds the work, and the answer thanks you and closes the issue if it is still open.
 - `pr-welcome`: the maintainers will not plan the issue themselves, but a pull request for it is welcome; the issue stays open.
 - `waiting on author`: the answer asks you for something, such as more detail, the steps for a problem that did not happen when the maintainers' crew tried it, or a change. Your reply, or a new version of your pull request, puts it back in line.
+- `needs reproduce` or `needs maintainer`: the maintainers' crew takes the issue from here, to make the problem happen or to answer what the first reading could not; the next answer takes the label off.
 - `duplicate`, declined or answered: the issue or pull request is closed, and the answer says why.
 
 A pull request also waits on you while its "Contributor License Agreement" or "PR raised with Infinitary's Careful review" check fails; each check's comment says what it needs.

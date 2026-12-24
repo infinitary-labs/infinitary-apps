@@ -13,9 +13,14 @@ export function usageReport(usages: Json[]): {
   limitedAt: string | null;
   ranBeforeLimit: number;
 };
-export function compareShadow(input: { gates: Json[]; usages: Json[]; replies: LocalReply[] }): {
+export type HeldItem = { number: number; at?: string };
+export const COMPARED_BEFORE_SENDING: number;
+export function heldButPosted(decisions: Json[], held: HeldItem[]): number[];
+export function compareShadow(input: { gates: Json[]; usages: Json[]; replies: LocalReply[]; held?: HeldItem[] | null }): {
   rows: Comparison[];
   counts: Record<string, number>;
+  compared: number;
   agreement: number | null;
+  held: { items: number; posted: number[] } | null;
   usage: ReturnType<typeof usageReport>;
 };

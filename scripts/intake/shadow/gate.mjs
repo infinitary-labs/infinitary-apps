@@ -1,14 +1,18 @@
 /**
- * The intake shadow's gate, with no model (docs/outside-intake.md, "On GitHub, in shadow"): for each
+ * The gate of GitHub's side of intake, with no model (docs/outside-intake.md, "On GitHub"): for each
  * draft it decides whether the send task would send it or leave it for the maintainer, from
- * draft-check.mjs, the one-reply rule, "What is odd" and the checker's verdicts. No agent certifies
- * its own reply. In shadow nothing is sent: the decisions are stored and nothing else happens.
+ * draft-check.mjs, the one-reply rule, "What is odd" and the checker's verdicts, and what GitHub's
+ * side then does with the item. No agent certifies its own reply. It writes nothing to GitHub: it
+ * stores the decisions, and the posting job posts only a text whose hash this gate recorded.
  */
 
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { checkDraft } from "../draft-check.mjs";
+import { ACCEPTED, HANDOFF_LABELS, NEEDS_MAINTAINER, NEEDS_REPRODUCE, WAITING } from "../../intake-labels.mjs";
+import { checkDraft, readMethodTemplates } from "../draft-check.mjs";
+import { isBotCrewReply } from "../outside.mjs";
 import { gitHubReader } from "./github.mjs";
 import { tokenShapes } from "./token-shape.mjs";
 
@@ -35,8 +39,37 @@ export function newestOutsideAct(meta) {
   return times.reduce((newest, time) => (Date.parse(time) > Date.parse(newest) ? time : newest));
 }
 
-const newestCrewReply = (meta) =>
-  Math.max(-Infinity, ...meta.comments.filter((c) => !c.bot && c.canWrite).map((c) => Date.parse(c.createdAt)));
+const isCrewReply = (comment) => Boolean(comment.crewReply) || (!comment.bot && comment.canWrite);
+
+const newestCrewReply = (meta) => Math.max(-Infinity, ...meta.comments.filter(isCrewReply).map((c) => Date.parse(c.createdAt)));
+
+/** Whether anyone of the crew, or GitHub's side, ever replied on the item. */
+export const hasCrewReply = (meta) => meta.comments.some(isCrewReply);
+
+/** The hash that ties a stored reply to the text the gate passed. */
+export const hashOf = (body) => createHash("sha256").update(String(body), "utf8").digest("hex");
+
+/** The dispositions that rest on the crew's own record or the maintainer's choice, never on what GitHub's side can read. */
+const RECORD_DISPOSITIONS = new Set(["released", "pr-welcome"]);
+/** The readings whose first reply carries no mark ("What a round answers"). */
+const UNMARKED_READINGS = new Set(["bug", "idea-number"]);
+
+/**
+ * What GitHub's side does with an item once decided: post the passed reply or not, and the label
+ * that hands the item to the local round, or null for none. An item GitHub's side never answers
+ * (a pull request, a closed one, one that already waits on its author or the local round) and one
+ * whose facts are unknown get neither; so does one no agent finished, which a later run reads again.
+ */
+export function actionFor({ decision, digest, meta, finished }) {
+  const nothing = { post: false, label: null };
+  if (!meta || meta.kind !== "issue" || meta.state !== "open" || !finished || !digest || !owesReply(meta)) return nothing;
+  if ((meta.labels ?? []).some((name) => name === WAITING || HANDOFF_LABELS.includes(name))) return nothing;
+  if (decision.decision !== "would-send" || hasCrewReply(meta)) return { post: false, label: NEEDS_MAINTAINER };
+  if (decision.noMark && digest.reading === "bug") return { post: true, label: NEEDS_REPRODUCE };
+  // Its offer, or the plan its acceptance promises, waits for the maintainer's pick on the local side.
+  const owesOffer = decision.offer !== null || decision.noMark || decision.disposition === ACCEPTED;
+  return { post: true, label: owesOffer ? NEEDS_MAINTAINER : null };
+}
 
 /** One draft's decision: `would-send`, or `hold` with every reason found. */
 export function decide({ draft, digest, verdict, meta, releases, strategyFile, pagePath }) {
@@ -65,6 +98,11 @@ export function decide({ draft, digest, verdict, meta, releases, strategyFile, p
   for (const problem of check.problems) reasons.push(`draft-check ${problem.check}: ${problem.message}`);
   if (!draft.noMark && (draft.disposition ?? null) !== check.disposition) reasons.push("the drafted disposition differs from the reply's mark");
   if (check.disposition === "declined") reasons.push("a reply that says no waits for the maintainer");
+  if (RECORD_DISPOSITIONS.has(check.disposition)) reasons.push(`${check.disposition} rests on the crew's record`);
+  const unmarkedReading = UNMARKED_READINGS.has(digest?.reading);
+  if (check.disposition === ACCEPTED && unmarkedReading) reasons.push("a bug or an idea whose case is a number is never accepted from reading it");
+  if (draft.noMark && digest && !unmarkedReading) reasons.push("only a bug's or a measured idea's first reply carries no mark");
+  if (draft.noMark && digest?.reading === "bug" && !digest.steps?.length) reasons.push("the report gives no steps to reproduce");
   const claims = Array.isArray(draft.claims) ? draft.claims : [];
   if (!claims.length) reasons.push("the draft lists no claim and what it rests on");
   for (const claim of claims) if (!CLAIM_BASES.has(claim.restsOn)) reasons.push(`a claim rests on ${claim.restsOn ?? "nothing"}`);
@@ -101,18 +139,25 @@ export function gateBatch({ batch, digest, drafts, verdicts, metas, releases, st
   const verdictsBy = byNumber(verdicts?.verdicts);
   const draftsBy = byNumber(drafts?.drafts);
   const skipped = byNumber(drafts?.skipped);
+  const record = (number, decision) => {
+    // An agent a limit stopped leaves no file, so its items count as unfinished, never as held.
+    const finished = Boolean(drafts) && (decision.decision === "skip" || Boolean(verdicts));
+    const action = actionFor({ decision, digest: digests.get(number), meta: metas[number], finished });
+    decisions.push({ ...decision, action });
+  };
   for (const number of batch) {
     const draft = draftsBy.get(number);
     const actAt = metas[number] ? newestOutsideAct(metas[number]) : null;
     if (!digests.has(number)) {
       const reason = digest ? "not in the digest; it is read again after a new outside act or on the next Pacific day" : "the batch's read left no digest";
-      decisions.push({ number, actAt, decision: "unread", reasons: [reason] });
+      record(number, { number, actAt, decision: "unread", reasons: [reason] });
     } else if (draft) {
       const result = decide({ draft, digest: digests.get(number), verdict: verdictsBy.get(number), meta: metas[number], releases, strategyFile, pagePath });
-      decisions.push({ number, actAt, kind: draft.kind, noMark: Boolean(draft.noMark), offer: draft.offer ?? null, ...result, ...(result.decision === "refused" ? {} : { body: draft.body }) });
+      const passed = result.decision === "would-send" ? { passed: hashOf(draft.body) } : {};
+      record(number, { number, actAt, kind: draft.kind, noMark: Boolean(draft.noMark), offer: draft.offer ?? null, ...result, ...passed, ...(result.decision === "refused" ? {} : { body: draft.body }) });
     } else {
       const skip = skipped.get(number);
-      decisions.push({ number, actAt, decision: "skip", reasons: [skip ? `${skip.reason}: ${skip.note ?? ""}`.trim() : "the drafter returned nothing for it"] });
+      record(number, { number, actAt, decision: "skip", reasons: [skip ? `${skip.reason}: ${skip.note ?? ""}`.trim() : "the drafter returned nothing for it"] });
     }
   }
   return decisions;
@@ -120,6 +165,7 @@ export function gateBatch({ batch, digest, drafts, verdicts, metas, releases, st
 
 /** GitHub's facts the gate needs for each item: kind, state, author and each comment's author and time. */
 export async function readMetas(gh, numbers) {
+  const { crewmateLine } = readMethodTemplates();
   const permissions = new Map();
   const canWrite = async (login) => {
     if (!permissions.has(login)) {
@@ -136,9 +182,10 @@ export async function readMetas(gh, numbers) {
       const facts = [];
       for (const comment of comments) {
         const bot = comment.user?.type === "Bot" || /\[bot\]$/.test(comment.user?.login ?? "");
-        facts.push({ bot, canWrite: bot ? false : await canWrite(comment.user?.login ?? ""), createdAt: comment.created_at });
+        const crewReply = isBotCrewReply(comment, crewmateLine) ? { crewReply: true } : {};
+        facts.push({ bot, canWrite: bot ? false : await canWrite(comment.user?.login ?? ""), createdAt: comment.created_at, ...crewReply });
       }
-      metas[number] = { kind: issue.pull_request ? "pull" : "issue", state: issue.state, author: issue.user?.login ?? "", createdAt: issue.created_at, comments: facts };
+      metas[number] = { kind: issue.pull_request ? "pull" : "issue", state: issue.state, author: issue.user?.login ?? "", labels: (issue.labels ?? []).map((label) => (typeof label === "string" ? label : label.name)), createdAt: issue.created_at, comments: facts };
     } catch {
       metas[number] = null;
     }
@@ -186,7 +233,7 @@ async function main() {
   const finished = Boolean(digest && drafts && verdicts);
   writeFileSync(values.out, `${JSON.stringify({ batch, finished, decisions }, null, 2)}\n`);
   const count = (kind) => decisions.filter((d) => d.decision === kind).length;
-  console.log(`Gate: ${count("would-send")} would send, ${count("hold")} held, ${count("skip")} skipped, ${count("unread")} unread, ${count("refused")} refused. Nothing was posted.`);
+  console.log(`Gate: ${count("would-send")} would send, ${count("hold")} held, ${count("skip")} skipped, ${count("unread")} unread, ${count("refused")} refused. The gate posts nothing.`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

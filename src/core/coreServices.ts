@@ -55,7 +55,6 @@ import type { FirstRunService } from "./firstRun";
 import type { ForgeSignIns } from "./forge";
 import type { FreezeRecorder } from "./freeze/freezeRecorder";
 import type { StepRunner } from "./freeze/passSteps";
-import type { SetAsideControl } from "./homeMove/setAsideHome";
 import type { HomeImages } from "./image/homeImages";
 import type { Inbox, IntegrationsService, SavedOutsideData } from "./integrations";
 import type { DiscordBinding } from "./integrations/providers/discord/discordIntegration";
@@ -318,8 +317,6 @@ export type CoreServices = {
   savedOutsideData: SavedOutsideData;
   /** Keep a closed task's working files: its length, the kept folder and Remove (docs/task-retention.md). */
   keptFiles: KeptFilesControl;
-  /** What moves of the first mate set aside on each computer, and Remove (docs/devices.md, "What a move set aside"). */
-  setAside: SetAsideControl;
   /**
    * Pairing (docs/devices.md): the one writer over userData/devices, and the
    * connection's pairing seam. Nothing is on disk until the first link.

@@ -40,7 +40,6 @@ import { startHomeForges } from "./forge/homeForges";
 import { startHomeSignIns } from "./forge/signInValues";
 import { startHomeFreezeRecorder } from "./freeze/homeRecorder";
 import { startHomeAccounts } from "./homeAccountStartup";
-import { startHomeSetAside } from "./homeMove/setAsideHome";
 import { startHomeNotifier } from "./homeNotifier";
 import { attachHomeProjectGit, homeProjectWorkspace, openHomeProjectGit } from "./homeProjectGit";
 import { startHomeProjects } from "./homeProjects";
@@ -1131,7 +1130,6 @@ async function buildServices(
     settings,
     outsideReads,
   });
-  const setAside = startHomeSetAside({ paths, devices, homeName, workDevices, workspace });
   let firstmateForSeat: FirstmateAgent | undefined;
   const { flagship, localOrchestrator, localSeat } = await startHomeSeat({
     host,
@@ -1645,7 +1643,6 @@ async function buildServices(
     secretBrings,
     savedOutsideData,
     keptFiles,
-    setAside,
     ...homeDeviceServices(homeDevices),
     ownComputerName: sourceComputer,
     ownAwakeLine: () => awake.line(null),

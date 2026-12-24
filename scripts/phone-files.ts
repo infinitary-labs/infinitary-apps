@@ -11,7 +11,7 @@
  * INFINITARY_PHONE_FILES=skip for an install whose files arrive another way,
  * such as the phone check's Macs, which take the ones its Linux job wrote.
  * A generator that fails never fails an install, which the desktop needs; a
- * phone build runs this command itself, which does fail.
+ * phone build and the code checks run this command itself, which does fail.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -225,8 +225,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   else if (process.argv.includes("--install")) {
     try {
       writePhoneFiles();
-    } catch {
-      // The generator has said why above.
+    } catch (error) {
+      // A failed generator has said why above; a failed git command says it only here.
+      console.warn(error instanceof Error ? error.message : String(error));
       console.warn("The phone's generated files were not written. Run node scripts/phone-files.ts to write them before building a phone app.");
     }
   } else if (!process.argv.includes("--if-none") || !writtenPhoneFiles(ROOT).length) writePhoneFiles();

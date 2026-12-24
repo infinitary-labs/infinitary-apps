@@ -8,6 +8,7 @@ import {
   phoneChange,
   writtenPhoneFiles,
 } from "../scripts/phone-files";
+import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -112,7 +113,7 @@ describe("the phone's generated files", () => {
     ).toEqual([]);
   });
 
-  // The review of this change: a phone generator that fails stopped every desktop install.
+  // The desktop needs none of these files, so a generator that fails must not stop an install.
   it("are all left unwritten by a generator that fails, which fails the command and only warns an install", {
     timeout: 60_000,
   }, () => {
@@ -128,8 +129,24 @@ describe("the phone's generated files", () => {
     expect(install.status).toBe(0);
     expect(install.stderr).toContain("Run node scripts/phone-files.ts");
     expect(writtenPhoneFiles(root)).toEqual([]);
-    expect(run().status).not.toBe(0);
+    for (const args of [[], ["--if-none"]]) expect(run(...args).status).not.toBe(0);
     expect(writtenPhoneFiles(root)).toEqual([]);
+  });
+
+  // An install only warns, so the checks are what refuse a generator that fails (the generators' own guards, which
+  // `pnpm check` ran while git held the files).
+  it.each([
+    [".github/workflows/ci.yml", "code-checks"],
+    [".github/workflows/verify.yml", "lane"],
+  ])("are written after the install wherever %s runs the checks", (file, job) => {
+    const { jobs } = loadYamlFile(file) as {
+      jobs: Record<string, { steps: { run?: string; if?: string }[] }>;
+    };
+    const steps = jobs[job]?.steps ?? [];
+    const runs = steps.map((step) => step.run ?? "");
+    const write = runs.indexOf("node scripts/phone-files.ts --if-none");
+    expect(write).toBeGreaterThan(runs.indexOf("pnpm install --frozen-lockfile"));
+    expect(steps[write]?.if).toBe(steps[runs.indexOf("pnpm check")]?.if);
   });
 
   it("are compared between two versions by what each version's generators write", {

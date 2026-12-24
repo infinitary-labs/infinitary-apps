@@ -50,7 +50,10 @@ case "${1:-}" in
     mkdir -p "$WORKING_COPY"
     cd "$WORKING_COPY" || exit 1
     tar -xf "$2/source.tar" || exit 1
-    pnpm install --frozen-lockfile
+    # The archive holds no git, which tells the written phone files from the committed ones.
+    git init --quiet &&
+      INFINITARY_PHONE_FILES=skip pnpm install --frozen-lockfile &&
+      node scripts/phone-files.ts
     ;;
   gate)
     [ "$#" -gt 2 ] || exit 2

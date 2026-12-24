@@ -1373,7 +1373,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   {
     owns: (path) =>
       path === "src/core/orchestrator/firstmateLine.ts" ||
-      path === "src/core/orchestrator/firstmateTools.ts",
+      path === "src/core/orchestrator/firstmateTools.ts" ||
+      path === "src/core/orchestrator/cardMutationText.ts",
     readers: ["src/core/orchestrator/firstmateLine.bounded.test.ts"],
   },
   {

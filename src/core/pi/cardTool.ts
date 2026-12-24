@@ -442,7 +442,8 @@ export type ReplyAlone = {
   interim?: boolean;
   /**
    * What the call names beside its words (INF-17128), as it passed them. Only the host knows which
-   * task the card is on, so it carries each out or refuses it in words (`lineNamesRefusal`).
+   * task the card is on, so it carries each out or refuses it in words (`lineNamesRefusal`), or says
+   * in the receipt that answering did nothing on someone else's card (`answeringOnCommentWords`).
    */
   taskId?: string;
   relatedTaskIds?: string[];

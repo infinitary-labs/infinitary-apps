@@ -15,9 +15,10 @@ fakeClockEachTest();
 
 /**
  * The rule, from INF-17128 (filed by INF-17102's crewmate): a first mate emit_card with no body
- * that names task_id, related or answering either has each carried out or is refused in words with
- * nothing written, instead of writing only the thread line. review_task_id, refused before the
- * host, is `cardTool.replyAloneReach.bounded.test.ts`'s.
+ * that names task_id, related or answering has each carried out, is refused in words with nothing
+ * written, or reads in its receipt that the answer mark did nothing, instead of writing only the
+ * thread line. review_task_id, refused before the host, is
+ * `cardTool.replyAloneReach.bounded.test.ts`'s.
  *
  * Carried out or already so: task_id naming the card's own task, by id or key; related, each task
  * it names linked from the card's record (INF-2714, the captain's "each record shows a related link
@@ -162,7 +163,7 @@ const relatedFrom = (f: Fixture, id: string) =>
     .toSorted();
 
 describe("a first mate's line without a body that names a task or an answer", () => {
-  it("carries out each of task_id, related and answering, or refuses it in words and writes nothing", async () => {
+  it("carries out each of task_id, related and answering, refuses it in words and writes nothing, or says the mark did nothing", async () => {
     let cases = 0;
     for (const kind of KINDS) {
       const f = await fixture();

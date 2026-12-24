@@ -17,8 +17,9 @@ function recordOf(tasks: TaskService, card: Card): TaskRecord | undefined {
 }
 
 /**
- * Why a first mate's line may not name what it names, or undefined when each part is already so or
- * can be carried out. Every reason is given at once, so one more call fixes them all.
+ * Why a first mate's line may not name what it names, or undefined when each part is already so, can
+ * be carried out, or is an answer mark on someone else's card, which the receipt says did nothing.
+ * Every reason is given at once, so one more call fixes them all.
  *
  * Naming one of these is not refused outright: a model often repeats the card's own task or mark,
  * and refusing that would hold up the captain's answer with nothing wrong.

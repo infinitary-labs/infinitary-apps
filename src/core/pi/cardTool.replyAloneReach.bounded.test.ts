@@ -15,7 +15,7 @@ import { piToolOf } from "./toolSpec";
  * validation_request, holds_place, width, asks_again or review_task_id is refused in words naming
  * them and writes nothing, instead of writing only the thread line and dropping them with no word.
  * One that names none writes its line, and hands the host the task_id, related and answering it
- * names, which the host carries out or refuses (`firstmateLine.bounded.test.ts`).
+ * names, which the host carries out, refuses or says did nothing (`firstmateLine.bounded.test.ts`).
  *
  * A bounded check of four sets. Each of reads, sql, files, actions and required_actions left out,
  * given as an empty list or naming entries, and validation_request left out or given (486

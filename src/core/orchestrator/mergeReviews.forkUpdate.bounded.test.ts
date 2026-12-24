@@ -31,8 +31,8 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// Integration budget (docs/test-cohorts.md): the whole sweep runs in one test.
-vi.setConfig({ testTimeout: 120_000 });
+// docs/test-cohorts.md, "Budgets": five times the slowest test's fastest 8.5 s on Linux.
+vi.setConfig({ testTimeout: 45_000 });
 
 const APPROVED = HEAD;
 const UPDATE = "b".repeat(40);

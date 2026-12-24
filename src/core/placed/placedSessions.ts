@@ -669,6 +669,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     );
   }
 
+  findsReplays(machine: string): boolean {
+    return this.copies.findsReplays(machine);
+  }
+
   install(machine: string, taskId: string): Promise<DependencyInstall> {
     return this.copies.install(machine, taskId);
   }

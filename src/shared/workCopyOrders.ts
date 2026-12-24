@@ -224,10 +224,12 @@ export const workingCopyOrders = {
          */
         since: commitSchema.optional(),
         /**
-         * The approved versions among the last answer's `commitsUnder`,
-         * nearest first: the line count alone starts from the first the head
-         * builds on, before `builtOn` (`stacked-line-count.md`). Only a
-         * computer that answered `commitsUnder` receives it.
+         * Approved versions the head may be built on: the line count alone
+         * leaves out those under it (`stacked-line-count.md`). They are among
+         * the last answer's `commitsUnder`, and for a computer that lists
+         * `replayed-line-count.md` also others of the project, which a rebase
+         * may have replayed under the head. Only a computer that answered
+         * `commitsUnder` receives it.
          */
         countFrom: z.array(commitSchema).max(COMMITS_UNDER_READ).optional(),
         fileStats: z.literal(true).optional(),

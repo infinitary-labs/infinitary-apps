@@ -26,11 +26,12 @@ vi.mock("../utilityQos", async (importOriginal) =>
 vi.setConfig({ testTimeout: 30_000 });
 
 // Intent (INF-17151, the captain on a stacked change's merge card that showed +46,749 lines
-// for its own 133: "so many lines??"): a merge card counts a change's lines from the nearest
-// version under it that a merge approval of another task in its project covers, standing or
-// spent by its merge, or that the change's own record says it started on, while that version
-// holds all the change took from the default branch. With no such version it counts from the
-// batch the change was rebuilt on, or from where it left the default branch.
+// for its own 133: "so many lines??"; INF-17160, the same after the change took in newer main or
+// was rebased): a merge card leaves out of a change's lines every version under it that a merge
+// approval of another task in its project covers, standing or spent by its merge, or that the
+// change's own record says it started on, by its own commits or replayed whole by a rebase, and
+// the batch the change was rebuilt on. It counts the rest from the default branch as the change
+// took it, so newer commits from there never count, and lines written to settle a clash do.
 // Bounded check: every history below against every pair of states of the two versions under the
 // change, read on this computer and on another one through its own working copy.
 
@@ -54,19 +55,33 @@ const STATES = {
 type State = keyof typeof STATES;
 const EVERY_STATE = Object.keys(STATES) as State[];
 
-type History = { first: string; second: string; head: string; batches: string[] };
-type Commit = (name: keyof typeof LINES, on: string, merging?: string) => Promise<string>;
+type History = {
+  first: string;
+  second: string;
+  head: string;
+  batches: string[];
+  /** The change's head before a rebase gave its commits new ids, which the computer it is on held. */
+  before?: string;
+};
+type Make = (
+  /** Writes one part's lines on a commit, first merging another one in where named. */
+  commit: (name: keyof typeof LINES, on: string, merging?: string) => Promise<string>,
+  main: { old: string; now: string },
+  /** Replays the commits after `from` up to `to` onto another one, as a rebase does. */
+  rebase: (from: string, to: string, onto: string) => Promise<string>,
+) => Promise<History>;
 
-/** Each history's commits, and the lines counted when neither, one or both versions count. */
+/** Each history's commits, and the lines counted when neither, one or both versions are left out. */
 const HISTORIES: Record<
   string,
   {
-    make: (commit: Commit, main: { old: string; now: string }) => Promise<History>;
+    make: Make;
     neither: number;
     first: number;
     second: number;
-    /** Several where git may name either of two versions on separate lines first. */
-    both: number[];
+    both: number;
+    /** Newer main and the second version write the same line, settled as a third: one more line added, one deleted. */
+    clash?: true;
   }
 > = {
   "the change on the second version, on the first": {
@@ -78,7 +93,7 @@ const HISTORIES: Record<
     neither: 7,
     first: 6,
     second: 4,
-    both: [4],
+    both: 4,
   },
   "neither version under the change": {
     make: async (commit, main) => {
@@ -89,7 +104,7 @@ const HISTORIES: Record<
     neither: 4,
     first: 4,
     second: 4,
-    both: [4],
+    both: 4,
   },
   "newer main taken in after both versions": {
     make: async (commit, main) => {
@@ -98,9 +113,9 @@ const HISTORIES: Record<
       return { first, second, head: await commit("own", second, main.now), batches: [] };
     },
     neither: 7,
-    first: 7,
-    second: 7,
-    both: [7],
+    first: 6,
+    second: 4,
+    both: 4,
   },
   "newer main taken in between the versions": {
     make: async (commit, main) => {
@@ -109,9 +124,9 @@ const HISTORIES: Record<
       return { first, second, head: await commit("own", second), batches: [] };
     },
     neither: 7,
-    first: 7,
+    first: 6,
     second: 4,
-    both: [4],
+    both: 4,
   },
   "both versions on the batch the change was rebuilt on": {
     make: async (commit, main) => {
@@ -123,7 +138,7 @@ const HISTORIES: Record<
     neither: 7,
     first: 6,
     second: 4,
-    both: [4],
+    both: 4,
   },
   "the batch the change was rebuilt on above both versions": {
     make: async (commit, main) => {
@@ -135,7 +150,7 @@ const HISTORIES: Record<
     neither: 4,
     first: 4,
     second: 4,
-    both: [4],
+    both: 4,
   },
   "the versions on separate lines, joined under the change": {
     make: async (commit, main) => {
@@ -146,12 +161,90 @@ const HISTORIES: Record<
     neither: 7,
     first: 6,
     second: 5,
-    both: [5, 6],
+    both: 4,
+  },
+  "newer main taken in after both versions, clashing with the second": {
+    make: async (commit, main) => {
+      const first = await commit("first", main.old);
+      const second = await commit("second", first);
+      return { first, second, head: await commit("own", second, main.now), batches: [] };
+    },
+    clash: true,
+    neither: 7,
+    first: 6,
+    second: 4,
+    both: 4,
+  },
+  "newer main taken in after the batch and both versions": {
+    make: async (commit, main) => {
+      const batch = await commit("batch", main.old);
+      const first = await commit("first", batch);
+      const second = await commit("second", first);
+      return { first, second, head: await commit("own", second, main.now), batches: [batch] };
+    },
+    neither: 7,
+    first: 6,
+    second: 4,
+    both: 4,
+  },
+  "rebased onto newer main, both versions replayed": {
+    make: async (commit, main, rebase) => {
+      const first = await commit("first", main.old);
+      const second = await commit("second", first);
+      const before = await commit("own", second);
+      const head = await rebase(main.old, before, main.now);
+      return { first, second, head, batches: [], before };
+    },
+    neither: 7,
+    first: 6,
+    second: 4,
+    both: 4,
+  },
+  "rebased onto newer main, clashing with the second version": {
+    make: async (commit, main, rebase) => {
+      const first = await commit("first", main.old);
+      const second = await commit("second", first);
+      const before = await commit("own", second);
+      const head = await rebase(main.old, before, main.now);
+      return { first, second, head, batches: [], before };
+    },
+    clash: true,
+    neither: 7,
+    first: 6,
+    second: 4,
+    both: 4,
+  },
+  "rebased onto the first version rebuilt on newer main, the second replayed": {
+    make: async (commit, main, rebase) => {
+      const earlier = await commit("first", main.old);
+      const second = await commit("second", earlier);
+      const before = await commit("own", second);
+      const first = await rebase(main.old, earlier, main.now);
+      const head = await rebase(earlier, before, first);
+      return { first, second, head, batches: [], before };
+    },
+    neither: 7,
+    first: 6,
+    second: 4,
+    both: 4,
+  },
+  "only the last commit of the second version replayed": {
+    make: async (commit, main, rebase) => {
+      const first = await commit("first", main.old);
+      const second = await commit("second", first);
+      const before = await commit("own", second);
+      const head = await rebase(first, before, main.now);
+      return { first, second, head, batches: [], before };
+    },
+    neither: 6,
+    first: 6,
+    second: 6,
+    both: 6,
   },
 };
 
 /** The project where it lives with `make`'s history pushed, and this computer's clone of it. */
-async function project(make: (typeof HISTORIES)[string]["make"]) {
+async function project({ make, clash }: (typeof HISTORIES)[string]) {
   const root = scratchDir("infinitary-own-lines-");
   const origin = join(root, "origin.git");
   const dir = join(root, "clone");
@@ -159,12 +252,34 @@ async function project(make: (typeof HISTORIES)[string]["make"]) {
   await git(root, ["clone", "--quiet", origin, dir]);
   await git(dir, ["config", "user.name", "Crewmate"]);
   await git(dir, ["config", "user.email", "crew@localhost"]);
-  const commit: Commit = async (name, on, merging) => {
+  const title = (said: string) => writeFileSync(join(dir, "README.md"), `# totals${said}\n`);
+  /** Runs a git command that may stop at the clash, and settles it. */
+  const settling = async (args: string[], goOn?: string[]) => {
+    const stopped = await git(dir, args).then(
+      () => false,
+      () => true,
+    );
+    expect(stopped).toBe(Boolean(clash));
+    if (!stopped) return;
+    title(", main's and the second");
+    await git(dir, ["add", "--all"]);
+    if (goOn) await git(dir, goOn);
+  };
+  const commit: Parameters<Make>[0] = async (name, on, merging) => {
     await git(dir, ["checkout", "--quiet", "--detach", on]);
-    if (merging) await git(dir, ["merge", "--quiet", "--no-ff", "--no-commit", merging]);
+    if (merging) await settling(["merge", "--quiet", "--no-ff", "--no-commit", merging]);
     writeFileSync(join(dir, `${name}.csv`), `${name},total\n`.repeat(LINES[name]));
+    if (clash && (name === "main" || name === "second")) title(`, ${name}`);
     await git(dir, ["add", "--all"]);
     await git(dir, ["commit", "--quiet", "-m", `feat(${name}): add its totals`]);
+    return git(dir, ["rev-parse", "HEAD"]);
+  };
+  const rebase: Parameters<Make>[2] = async (from, to, onto) => {
+    await git(dir, ["checkout", "--quiet", "--detach", to]);
+    await settling(
+      ["rebase", "--quiet", "--onto", onto, from],
+      ["-c", "core.editor=true", "rebase", "--continue"],
+    );
     return git(dir, ["rev-parse", "HEAD"]);
   };
   writeFileSync(join(dir, "README.md"), "# totals\n");
@@ -172,11 +287,15 @@ async function project(make: (typeof HISTORIES)[string]["make"]) {
   await git(dir, ["commit", "--quiet", "-m", "chore: start the project"]);
   const old = await git(dir, ["rev-parse", "HEAD"]);
   const now = await commit("main", old);
-  const history = await make(commit, { old, now });
+  const history = await make(commit, { old, now }, rebase);
   await git(dir, ["push", "--quiet", "origin", `${now}:refs/heads/main`]);
-  await git(dir, ["push", "--quiet", "origin", `${history.head}:refs/heads/inf/own`]);
   await git(dir, ["fetch", "--quiet", "origin"]);
-  return { origin, dir, history };
+  /** Pushes a head of the change, as its own computer does, and answers the branch. */
+  const push = async (head: string) => {
+    await git(dir, ["push", "--quiet", "--force", "origin", `${head}:refs/heads/inf/own`]);
+    return "inf/own";
+  };
+  return { origin, dir, history, push };
 }
 
 /** The change's record in a project of its own, with the two versions under it in these states. */
@@ -200,6 +319,17 @@ function recorded(
     });
   addProject(repoId);
   addProject(elsewhere);
+  const change = `the change of ${repoId}`;
+  // First: the work under it is approved and merged while the change is under way.
+  seedTask(tasks, {
+    id: change,
+    title: "Add its own totals",
+    status: "idle",
+    repoId,
+    repoDir: dir,
+    branch: "inf/own",
+    worktreeDir: join(dir, change),
+  });
   const own: string[] = [];
   let builtOn: { task: string; branch: string; head: string } | undefined;
   for (const part of ["first", "second"] as const) {
@@ -247,26 +377,16 @@ function recorded(
       builtOn = { task: id, branch: `inf/${part}`, head: version };
     if (state === "approved as an earlier version of the change itself") own.push(version);
   }
-  const id = `the change of ${repoId}`;
-  seedTask(tasks, {
-    id,
-    title: "Add its own totals",
-    status: "idle",
-    repoId,
-    repoDir: dir,
-    branch: "inf/own",
-    worktreeDir: join(dir, id),
-  });
-  if (builtOn) tasks.placement.setBuiltOn(id, builtOn);
+  if (builtOn) tasks.placement.setBuiltOn(change, builtOn);
   // Its own versions are recorded one after the other, as each push records its head.
   for (const [index, version] of own.entries())
-    seedDelivery(tasks, id, {
+    seedDelivery(tasks, change, {
       mode: "queue-pr",
       headSha: version,
       mergeAuthorization: mergeApproval(repoId, own.slice(0, index + 1) as [string, ...string[]]),
     });
-  seedDelivery(tasks, id, { mode: "queue-pr", headSha: history.head });
-  return tasks.get(id) as TaskRecord;
+  seedDelivery(tasks, change, { mode: "queue-pr", headSha: history.head });
+  return tasks.get(change) as TaskRecord;
 }
 
 /** Asks git once per distinct question: the answers depend on nothing else here. */
@@ -281,17 +401,21 @@ function once<A extends unknown[], R>(ask: (...args: A) => Promise<R>): (...args
 }
 
 describe("a change's own lines, over every pair of states of the versions under it", () => {
-  it.each(Object.entries(HISTORIES))("%s", async (_name, { make, ...expected }) => {
-    const { origin, dir, history } = await project(make);
+  it.each(Object.entries(HISTORIES))("%s", async (_name, expected) => {
+    const { origin, dir, history, push } = await project(expected);
+    const settled = expected.clash ? 1 : 0;
     const real = new WorkspaceService(appPathsFor(scratchDir("infinitary-own-lines-home-")));
     const workspace = {
       commitsUnder: once(real.commitsUnder.bind(real)),
       changeLines: once(real.changeLines.bind(real)),
+      heldIn: once(real.heldIn.bind(real)),
     };
     const copies = new WorkingCopies(scratchDir("infinitary-own-lines-computer-"), { pool: false });
     const copy = await copies.prepare("t-own", { origin });
-    // A computer's copy starts with the default branch alone; the change is made there.
-    await git(copy.dir, ["fetch", "--quiet", "origin", "inf/own"]);
+    // A computer's copy starts with the default branch alone; the change is made there, and a
+    // rebase leaves the commits it replayed in the copy.
+    for (const head of [history.before, history.head])
+      if (head) await git(copy.dir, ["fetch", "--quiet", "origin", await push(head)]);
     const readThere = once(
       (head?: string, builtOn?: string, batches?: readonly string[], from?: readonly string[]) =>
         copies.revision(
@@ -307,6 +431,7 @@ describe("a change's own lines, over every pair of states of the versions under 
         ),
     );
     const machines = {
+      findsReplays: () => true,
       revision: (
         _machine: string,
         _task: string,
@@ -332,13 +457,14 @@ describe("a change's own lines, over every pair of states of the versions under 
           continue;
         cases += 1;
         const record = recorded(db, tasks, dir, history, { first, second });
-        const lines = STATES[first]
-          ? STATES[second]
-            ? expected.both
-            : [expected.first]
-          : [STATES[second] ? expected.second : expected.neither];
+        const lines =
+          settled +
+          (STATES[first]
+            ? expected[STATES[second] ? "both" : "first"]
+            : expected[STATES[second] ? "second" : "neither"]);
         const read = { head: history.head, batchBases: history.batches };
-        const here = await ownChangeLines({ tasks, workspace }, record, read);
+        const repos = { get: () => undefined };
+        const here = await ownChangeLines({ tasks, repos, workspace }, record, read);
         const reading = await machines.revision(
           "computer",
           record.id,
@@ -346,7 +472,7 @@ describe("a change's own lines, over every pair of states of the versions under 
           tasks.graph.startedOn(record)?.head,
           history.batches,
         );
-        const there = await ownChangeLines({ tasks, workspace, machines }, record, {
+        const there = await ownChangeLines({ tasks, repos, workspace, machines }, record, {
           ...read,
           there: { machine: "computer", reading },
         });
@@ -354,12 +480,12 @@ describe("a change's own lines, over every pair of states of the versions under 
           ["here", here],
           ["there", there],
         ] as const)
-          if (!count || !lines.includes(count.added) || count.deleted !== 0)
+          if (count?.added !== lines || count.deleted !== settled)
             wrong.push(
-              `first ${first}; second ${second}: ${count?.added} lines ${where}, not ${lines.join(" or ")}`,
+              `first ${first}; second ${second}: +${count?.added} −${count?.deleted} ${where}, not +${lines} −${settled}`,
             );
         if (here?.base !== there?.base)
-          wrong.push(`first ${first}; second ${second}: the two computers count from two versions`);
+          wrong.push(`first ${first}; second ${second}: the two computers count from two commits`);
       }
     expect(cases).toBe(120);
     expect(wrong).toEqual([]);

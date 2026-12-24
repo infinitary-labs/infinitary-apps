@@ -55,6 +55,7 @@ import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFor
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { ProjectFilesHeads } from "./projectFilesHeads";
 import { readBranchHead, readSince } from "./reviewRevision";
+import { heldIn, stackedBase } from "./stackedBase";
 import {
   branchForWorktree,
   leftoverBranchReading,
@@ -498,16 +499,23 @@ export class WorkspaceService {
     }
   }
 
+  /** Which of `commits` are part of `at`; none when `at` is not in this repository. */
+  heldIn(repoDir: string, commits: readonly string[], at: string): Promise<Set<string>> {
+    return heldIn(repoDir, commits, at);
+  }
+
   /**
-   * The offered change's net text edits. A batch it was rebuilt on is not
-   * part of the change, so prefer that verified ancestor to the fork point.
+   * The offered change's net text edits, from the default branch as it took
+   * it. The batch it was rebuilt on and the approved versions under it are
+   * not part of the change (`stackedBase`).
    */
   async changeLines(
     repoDir: string,
     headSha: string,
     /**
-     * The approved versions the change may be built on, nearest first: its own
-     * lines are counted from the first that `builtOnAt` accepts.
+     * The approved versions the change may be built on, by their own ids or
+     * replayed by a rebase: those under it are left out of the count
+     * (`stackedBase`), and any other changes nothing.
      */
     builtOn?: string | readonly string[],
     /** As `reviewChangedFiles`'s. */
@@ -516,21 +524,18 @@ export class WorkspaceService {
   ): Promise<ChangeLineCount | null> {
     if (!(await resolveCommit(repoDir, headSha))) return null;
     try {
-      const fork = await git(repoDir, [
-        "merge-base",
-        await reviewDiffBase(repoDir, defaultBranch, this.options.workingBranch?.(repoDir)),
-        headSha,
-      ]);
-      let startingPoint = fork;
-      for (const version of [builtOn ?? []].flat()) {
-        const held = await this.builtOnAt(repoDir, version, headSha, defaultBranch);
-        if (!held) continue;
-        startingPoint = held;
-        break;
-      }
-      const batch = await nearestAncestor(repoDir, headSha, batchBases);
-      const base =
-        batch && !(await isAncestor(repoDir, batch, startingPoint)) ? batch : startingPoint;
+      const main = await reviewDiffBase(
+        repoDir,
+        defaultBranch,
+        this.options.workingBranch?.(repoDir),
+      );
+      const base = await stackedBase(repoDir, {
+        head: headSha,
+        main,
+        fork: await git(repoDir, ["merge-base", main, headSha]),
+        batch: await nearestAncestor(repoDir, headSha, batchBases),
+        versions: [builtOn ?? []].flat(),
+      });
       const lines = await countChangeLines(repoDir, base, headSha);
       return { base, ...lines, ...(await projectFolderChanges(repoDir, base, headSha)) };
     } catch {

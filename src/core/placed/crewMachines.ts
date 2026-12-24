@@ -390,9 +390,16 @@ export type CrewMachines = {
     freshReading?: boolean,
     /** The version a reviewer conversation last read: the answer names the commits and paths since. */
     since?: string,
-    /** Approved versions among a last answer's `commitsUnder`, for the line count alone. */
+    /** Approved versions the change may be built on, for the line count alone (`findsReplays`). */
     countFrom?: readonly string[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">>;
+  /**
+   * Whether the computer finds approved versions a rebase replayed under a
+   * change (`replayed-line-count.md`), so `revision`'s `countFrom` may name
+   * versions beyond a last answer's `commitsUnder`; false while the home
+   * cannot tell.
+   */
+  findsReplays?(machine: string): boolean;
   /**
    * Whether the computer takes a task with no project (`speaksSeed`); absent
    * where the home cannot tell.

@@ -768,7 +768,7 @@ export class WorkingCopies {
     /** As the order's `since`: the version a reviewer conversation last read. */
     since?: string,
     fileStats?: true,
-    /** As the order's `countFrom`: approved versions the line count tries before `builtOn`. */
+    /** As the order's `countFrom`: approved versions the line count leaves out, beside `builtOn`. */
     countFrom: readonly string[] = [],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const workspace = await this.workspaceOf(task);

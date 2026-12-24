@@ -47,6 +47,7 @@ export function isolatedWorkspace(paths: AppPaths, allowReplayMerge = false): Wo
     reviewChangeReading: async () => null,
     filesTree: async () => null,
     commitsUnder: async () => [],
+    heldIn: async () => new Set(),
     changeLines: async () => null,
     sinceRead: async () => null,
     workingReviewBase: async () => "main",

@@ -41,6 +41,8 @@ class PhoneSocketTest {
                 if (text == "stall") reads.await()
                 heard.incrementAndGet()
             }
+            // The phone ends a socket with a close message. Left unanswered, it holds the server open past its own shutdown.
+            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { webSocket.close(code, null) }
         }).build())
         server.start()
         val socket = OkHttpPhoneSocket(PhoneContract.maxFrameBytes)

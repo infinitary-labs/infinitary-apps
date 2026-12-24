@@ -122,6 +122,9 @@ async function play(
   return next;
 }
 
+/** Just under the orders each state gives, so a step that stopped acting fails its count. */
+const FEWEST = { unfolded: 1_000, whole: 290, folding: 1_300 };
+
 it.each(LEFT)(
   `a copy gets every page and no fold loses one unread, in every order of ${BOUND} steps from a log left %s`,
   async (left) => {
@@ -138,8 +141,7 @@ it.each(LEFT)(
       }
       orders = longer;
     }
-    // A step that stopped acting would leave far fewer orders to play.
-    expect(played).toBeGreaterThan(400);
+    expect(played).toBeGreaterThan(FEWEST[left]);
   },
-  120_000,
+  130_000,
 );

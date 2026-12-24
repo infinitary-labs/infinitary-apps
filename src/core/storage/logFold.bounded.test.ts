@@ -185,9 +185,9 @@ it(`no commit folds the log while the thread does, in every order of ${BOUND} st
     }
     orders = longer;
   }
-  // A step that stopped acting would leave far fewer orders to play.
-  expect(played).toBeGreaterThan(1_700);
-}, 120_000);
+  // Just under the orders there are, so a step that stopped acting fails the count.
+  expect(played).toBeGreaterThan(2_900);
+}, 75_000);
 
 it("a log the thread never folds ends at the limit, where a commit folds it", async () => {
   const { db, commit } = logged();

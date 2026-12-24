@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "firstmate-steers-split",
-      "reason": "Internal: the first mate's steers into a running turn, and the shape of a message handed to it, move out of the agent's file into the steers' own module and the turn's types; nothing a person sees changes."
+      "reason": "Internal: the first mate's steers into a running turn, and the messages it parks for a later one, move out of the agent's file into a module of their own; nothing a person sees changes."
     }
   ]
 }

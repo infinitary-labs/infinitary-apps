@@ -3,9 +3,7 @@ import { type CutOff, isAuthFailureMessage } from "@shared/authFailure";
 import type { TurnFailureReason } from "@shared/diagnostics";
 import { isRunawayProviderError } from "@shared/plainProblem";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
-import type { MessageFile } from "../overflow";
 import type { TurnOrigin } from "./askCapture";
-import type { ProjectFilter } from "./projectFilter";
 import type { ReplyFacts } from "./replyLine";
 import type { TagSuggestionFacts } from "./tagSuggestionNote";
 import type { HeldRead } from "./turnSources";
@@ -130,50 +128,6 @@ export function turnFailureReason(
   if (isRunawayProviderError(message)) return "time_limit";
   return providerFailed ? "provider" : "error";
 }
-
-/** One message of the captain's, as a view, a call or a card's reply hands it to the agent. */
-export type TurnPayload =
-  | string
-  | {
-      text?: string;
-      /** Readable receipt when the model needs a more detailed card projection. */
-      receipt?: string;
-      /** Set only at the trusted new-input boundary, before decoration. */
-      captainText?: string | undefined;
-      messageFiles?: MessageFile[];
-      images?: Array<{ mimeType: string; data: string; name?: string }>;
-      visibleCardId?: string;
-      /** The task the open record card points at (P4); a hint like the card. */
-      taskId?: string;
-      /**
-       * A captain reply on the Firstmate's own card (cards-as-threads
-       * phase 2): this card IS the topic, not a maybe-hint.
-       */
-      aboutCardId?: string;
-      /** The number of the line that reply was saved as in the card's thread (INF-6115 piece 3). */
-      aboutLine?: number;
-      /**
-       * A past card shown on the stage (FI3-579): a closed card the captain is
-       * reading as history. Context like the visible card, never the topic.
-       */
-      pastCardId?: string;
-      /** The message this one sends again: Ask again on the answer-delivery notice. */
-      retryOf?: string;
-      /** The newest message, which this one replaces and takes back (docs/task-capture.md). */
-      replaces?: string;
-      /** The message's project filter; null says none, absent keeps the last (docs/project-focus.md). */
-      projectFilter?: ProjectFilter | null;
-      /** Set only by the home's Suggest tags press (docs/task-tags.md, "Suggesting tags"). */
-      tagSuggestion?: TagSuggestionFacts;
-      /** Where the captain wrote from (docs/devices.md, "Where the captain is"); absent with one computer. */
-      captainPlace?: CaptainInputPlace;
-      /** Spoken on a call (docs/live-voice.md); set only by the call's bridge. */
-      spoken?: true;
-      /** The call's turn it was spoken in (docs/live-voice.md, "Turns"); set only by the call. */
-      callTurn?: string;
-      /** Hears the message's id once it is saved, before anything else runs. */
-      onAsk?: (askId: string) => void;
-    };
 
 export type AcceptedSteer = {
   words: string;

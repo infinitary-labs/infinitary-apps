@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "6c1edd17fd9cdb12"
   "#google-gmail-calendar-drive-docs-sheets-and-chat":
-    "6b6316982b909bd5"
+    "c72b736a7a5610b0"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
@@ -139,7 +139,6 @@ Google Chat を読むだけなら必要ありません。
 
 1. **自分の Google 接続を設定** の **Chat アプリのページを開く** を押すか、クライアントのある Google Cloud プロジェクトで [Google の Chat アプリのページ](https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat) を開きます。
 2. アプリ名、説明、次のアバター URL を入力します：`https://developers.google.com/chat/images/quickstart-app-avatar.png`。
-   Infinitary が送る各メッセージに、Google がアプリ名を表示します。
 3. 「Enable Interactive features」をオフにして、Save を押します。
 
 接続にあなたの対応が必要になると、Google の行に次のように表示されます。

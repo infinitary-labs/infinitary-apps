@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "6c1edd17fd9cdb12"
   "#google-gmail-calendar-drive-docs-sheets-and-chat":
-    "6b6316982b909bd5"
+    "c72b736a7a5610b0"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
@@ -139,7 +139,6 @@ Google 只會從設定了 Chat 應用程式的專案傳送 Google Chat 訊息，
 
 1. 在 **設定你自己的 Google 連線** 中按 **開啟 Chat 應用程式頁面**，或在你的用戶端所在的 Google Cloud 專案中開啟 [Google 的 Chat 應用程式頁面](https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat)。
 2. 輸入應用程式名稱、說明和這個頭像 URL：`https://developers.google.com/chat/images/quickstart-app-avatar.png`。
-   Google 會在 Infinitary 傳送的每則訊息上顯示應用程式名稱。
 3. 關閉「Enable Interactive features」，然後按 Save。
 
 當這個連線需要你處理時，Google 那一列會告訴你：

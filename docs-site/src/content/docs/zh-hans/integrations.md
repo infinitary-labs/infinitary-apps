@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "6c1edd17fd9cdb12"
   "#google-gmail-calendar-drive-docs-sheets-and-chat":
-    "6b6316982b909bd5"
+    "c72b736a7a5610b0"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
@@ -139,7 +139,6 @@ Google 只从设置了 Chat 应用的项目发送 Google Chat 消息，所以请
 
 1. 在“**设置你自己的 Google 连接**”中点击“**打开 Chat 应用页面**”，或在你的客户端所在的 Google Cloud 项目中打开 [Google 的 Chat 应用页面](https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat)。
 2. 输入应用名称、说明和这个头像 URL：`https://developers.google.com/chat/images/quickstart-app-avatar.png`。
-   Google 会在 Infinitary 发送的每条消息上显示应用名称。
 3. 关闭“Enable Interactive features”，然后按 Save。
 
 连接需要你处理时，Google 这一行会说明：

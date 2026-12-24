@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "6c1edd17fd9cdb12"
   "#google-gmail-calendar-drive-docs-sheets-and-chat":
-    "6b6316982b909bd5"
+    "c72b736a7a5610b0"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
@@ -139,7 +139,6 @@ Google отправляет сообщение Google Chat только из п�
 
 1. Нажмите **Открыть страницу приложения Chat** в окне **Настройка собственного подключения к Google** или откройте [страницу приложения Chat в Google](https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat) в том проекте Google Cloud, где находится ваш клиент.
 2. Введите название приложения, описание и этот URL аватара: `https://developers.google.com/chat/images/quickstart-app-avatar.png`.
-   Google показывает название приложения у каждого сообщения, которое отправляет Infinitary.
 3. Выключите «Enable Interactive features» и нажмите «Сохранить».
 
 Строка Google сообщает, когда подключению нужно ваше участие:

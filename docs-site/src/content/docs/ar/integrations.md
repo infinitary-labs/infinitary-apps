@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "6c1edd17fd9cdb12"
   "#google-gmail-calendar-drive-docs-sheets-and-chat":
-    "6b6316982b909bd5"
+    "c72b736a7a5610b0"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
@@ -139,7 +139,6 @@ Google تسجيل دخول واحد لكل من Gmail وCalendar وDrive وDocs 
 
 1. اضغط **فتح صفحة تطبيق Chat** في **أعدّ اتصال Google الخاص بك**، أو افتح [صفحة تطبيق Chat لدى Google](https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat) في مشروع Google Cloud الذي يضم عميلك.
 2. اكتب اسمًا للتطبيق ووصفًا وعنوان URL هذا للصورة الرمزية: `https://developers.google.com/chat/images/quickstart-app-avatar.png`.
-   تعرض Google اسم التطبيق على كل رسالة يرسلها Infinitary.
 3. أوقف «Enable Interactive features» واضغط Save.
 
 يذكر صف Google متى يحتاج الاتصال إليك:

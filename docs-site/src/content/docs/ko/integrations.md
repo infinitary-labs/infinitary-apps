@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "6c1edd17fd9cdb12"
   "#google-gmail-calendar-drive-docs-sheets-and-chat":
-    "6b6316982b909bd5"
+    "c72b736a7a5610b0"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
@@ -139,7 +139,6 @@ Google Chat을 읽기만 할 때는 필요 없어요.
 
 1. **내 Google 연결 설정**에서 **Chat 앱 페이지 열기**를 누르거나, 클라이언트가 있는 Google Cloud 프로젝트에서 [Google의 Chat 앱 페이지](https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat)를 여세요.
 2. 앱 이름, 설명과 이 아바타 URL을 입력하세요: `https://developers.google.com/chat/images/quickstart-app-avatar.png`.
-   Infinitary가 보내는 메시지마다 Google이 앱 이름을 보여 줘요.
 3. “Enable Interactive features”를 끄고 Save를 누르세요.
 
 연결에 선장님의 조치가 필요하면 Google 줄이 알려 줘요:

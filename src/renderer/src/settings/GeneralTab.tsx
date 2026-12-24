@@ -744,6 +744,7 @@ export function GeneralTab() {
           <HooksRow />
           {(!remote || thisMac.homeSettings) && <YourPanelsRow />}
           <KeptFilesRow remote={remote} purges={purges} />
+          <SetAsideRow />
         </SettingGroup>
         <SettingRow
           id="purge-task-data"

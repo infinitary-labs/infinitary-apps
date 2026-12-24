@@ -99,6 +99,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "destructive",
     "Deletes every kept working file for good, on the captain's Remove in Settings → General",
   ],
+  "inf:retention:set-aside:remove": [
+    "destructive",
+    "Deletes for good what a move of the first mate set aside, on the captain's Remove in Settings → General",
+  ],
   "inf:settings:usage-connection:save": [
     "credential",
     // i18n-exempt: an inventory reason the channel parity test reads, never shown

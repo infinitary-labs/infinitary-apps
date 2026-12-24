@@ -64,6 +64,12 @@ export class TaskPlacement {
     return execution.stayHold(id);
   }
 
+  /** The tasks whose stay `taker` holds now, by id. */
+  staysTakenBy(taker: StayTaker): string[] {
+    const execution = this.writer.store.execution;
+    return execution.exists() ? execution.takenBy(taker) : [];
+  }
+
   /**
    * `taker` takes the task's stay, which then accepts no other work until it
    * is given back or ended; true when it was open and is taken now. A move

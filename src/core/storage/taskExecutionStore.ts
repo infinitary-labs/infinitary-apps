@@ -2,6 +2,7 @@ import type { CommittedPlacement } from "@shared/placement";
 import type { MoveEnding, StayHold, StayState, StayTaker } from "@shared/workStay";
 import type { ConversationLane } from "../orchestrator/repairLane";
 import type { AppDatabase } from "./db";
+import { KeptTaskRecords } from "./keptTaskRecords";
 import { prepared } from "./statements";
 import { conversationOf } from "./taskSessionStore";
 
@@ -398,6 +399,9 @@ export class TaskExecutionStore {
       // i18n-exempt: SQL, never shown to a person
       "UPDATE task_execution SET stay_state = ?, stay_taker = ? WHERE task_id = ?",
     ).run(state === "open" ? null : state, state === "ending" ? taker : null, taskId);
+    // A list kept until a task write (`TaskStore.keptUntilWrite`) may be drawn
+    // from stays, and taking or giving back a stay writes no task row.
+    KeptTaskRecords.of(this.db).forget([taskId]);
   }
 
   /** Writes the task's last move's one ending (`TaskPlacement.endMove` alone calls it). */

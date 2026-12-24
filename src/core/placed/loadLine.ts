@@ -76,6 +76,8 @@ export { KEPT_PLACE_MS, MOVED_PLACE_MS } from "./loadPlaces";
 
 // i18n-exempt: a journal line for reading later, never shown in the window
 const MOVING_WHY = "its task is moving to another computer";
+// i18n-exempt: a journal line for reading later, never shown in the window
+const CLOSED_WHY = "its task closed or is closing";
 /**
  * How long an admission no verified claim has collected counts as running.
  * Admission saves `running` before any wrapper hears it, and a wrapper that
@@ -330,6 +332,14 @@ export class LoadLine {
        * with a hundred claims held (INF-17248).
        */
       moving?: () => ReadonlySet<string>;
+      /**
+       * The tasks that closed or are closing: their waiting runs leave the line
+       * and keep no place, and their claims are refused. A running run stays.
+       * Read once a pass, as `moving` is, and asked only whether it holds a
+       * task, since every task that ever closed is in it. A work computer's
+       * order names none.
+       */
+      closing?: () => Pick<ReadonlySet<string>, "has">;
       changed?: () => void;
       now?: () => number;
       /** Wall-clock time for journal lines and join times; admission keeps its monotonic clock. */
@@ -426,7 +436,7 @@ export class LoadLine {
       keptPlace: (taskId, demand) => this.keptPlace(taskId, demand),
       priorityOf: (taskId) => this.priorityOf(taskId),
       aheadOf: (run) => this.aheadOf(run),
-      leaveForMoves: () => this.leaveForMoves(),
+      leaveForStays: () => this.leaveForStays(),
       listeners: this.listeners,
       left: this.left,
       used: this.used,
@@ -844,8 +854,18 @@ export class LoadLine {
     return (this.options.processes ?? readProcesses)();
   }
 
-  /** Takes every moving task's runs that no wrapper was told to start out of the line. */
-  private leaveForMoves(): void {
+  /** Takes every moving or closing task's runs that no wrapper was told to start out of the line. */
+  private leaveForStays(): void {
+    const closing = this.options.closing?.();
+    const closed = closing
+      ? this.held.filter((held) => !this.granted.has(held.id) && closing.has(held.taskId))
+      : [];
+    if (closed.length)
+      this.commit(
+        this.held.filter((held) => !closed.includes(held)),
+        CLOSED_WHY,
+        false,
+      );
     const moving = this.options.moving?.();
     if (!moving?.size) return;
     const leaving = this.held.filter(
@@ -994,7 +1014,7 @@ export class LoadLine {
           "refused",
         );
     }
-    this.leaveForMoves();
+    this.leaveForStays();
     // Read once for the whole pass: its commits only take runs out or start them.
     const priorities = this.priorities();
     this.front.mark(priorities);

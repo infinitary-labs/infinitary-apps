@@ -655,7 +655,7 @@ export class TaskService {
     return this.writer.store.listWithComputerMove();
   }
 
-  /** What `read` answers from task records, kept until a write (`TaskStore.keptUntilWrite`). */
+  /** What `read` answers from task records and stays, kept until a write (`TaskStore.keptUntilWrite`). */
   keptUntilWrite<T>(key: string, read: () => T): T {
     return this.writer.store.keptUntilWrite(key, read);
   }

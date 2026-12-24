@@ -1,5 +1,5 @@
-import { type StayDoorAnswer, StayRefused } from "@shared/stayDoors";
 import { takesWork } from "@shared/contractFeatures";
+import { type StayDoorAnswer, StayRefused } from "@shared/stayDoors";
 import type { WorkOrderRequest, WorkOrderResponse } from "@shared/work";
 import {
   DeviceOutOfReachError,

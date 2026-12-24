@@ -1,4 +1,3 @@
-import { moveHoldsLane } from "./computerMoveEligibility";
 import { type Said, said, saidLine } from "@shared/i18n/said";
 import { offeringKey, type Slot } from "@shared/modelSlots";
 import { isOneActiveProvider } from "@shared/providers";
@@ -6,6 +5,7 @@ import { accountKeyOn, parseAccountKey } from "../placed/placedAccounts";
 import type { ServedPool } from "../routing/computerPool";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
+import { moveHoldsLane } from "./computerMoveEligibility";
 import { briefCarriesPictures } from "./crewBrief";
 import type { MoveAsk, TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";

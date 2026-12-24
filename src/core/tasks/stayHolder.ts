@@ -2,9 +2,9 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import {
   atDoor,
   STAY_ACTORS,
-  StayRefused,
   type StayActor,
   type StayDoorAnswer,
+  StayRefused,
 } from "@shared/stayDoors";
 import type { StayHold, StayTaker } from "@shared/workStay";
 import { KeyedTurns } from "../keyedTurns";
@@ -42,8 +42,8 @@ export class StayHolder {
    */
   door(taskId: string, actor: StayActor): StayDoorAnswer {
     const hold = this.hold(taskId);
-    const row: { holder?: true } = STAY_ACTORS[actor];
-    if (hold.state === "ending" && row.holder && this.holding.getStore() === taskId)
+    const own = "holder" in STAY_ACTORS[actor];
+    if (hold.state === "ending" && own && this.holding.getStore() === taskId)
       return { kind: "pass" };
     return atDoor(taskId, hold, actor);
   }

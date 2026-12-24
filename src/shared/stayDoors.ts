@@ -4,13 +4,7 @@ import type { StayHold, StayTaker } from "./workStay";
  * The doors every actor on a task passes (docs/helper.md, "A stay's
  * holder"), each asked of the task's stay through `atDoor` alone.
  */
-export type StayDoor =
-  | "conversation"
-  | "turn"
-  | "switch"
-  | "working-copy"
-  | "line-claim"
-  | "close";
+export type StayDoor = "conversation" | "turn" | "switch" | "working-copy" | "line-claim" | "close";
 
 /**
  * Every actor that passes a door, with what it does while the stay is

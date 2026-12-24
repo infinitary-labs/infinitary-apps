@@ -1,7 +1,7 @@
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import type { LoadPlace } from "@shared/load";
-import type { MoveEnding } from "@shared/workStay";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
+import type { MoveEnding } from "@shared/workStay";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
 

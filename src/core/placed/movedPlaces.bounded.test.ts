@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ResourceObservation } from "@shared/resources";
+import type { MoveEnding } from "@shared/workStay";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openInMemoryDatabase } from "../storage/db";
@@ -11,7 +12,6 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { ComputerLoads } from "./computerLoads";
 import { LoadLine, workLoadLine } from "./loadLine";
-import type { MoveEnding } from "@shared/workStay";
 import { MovedPlaces, placesDueOn, placesHeld } from "./movedPlaces";
 import { type ProcessReading, processesFromPs } from "./processResources";
 

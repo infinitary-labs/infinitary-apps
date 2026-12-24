@@ -606,7 +606,9 @@ describe("programs (INF-799 piece 2)", () => {
       // Let go there, the ordinary resume, which may open a new conversation
       // when its transcript cannot be reopened, waits instead of opening.
       h.supervisor.placedLetGo(part.id);
-      const error = await h.supervisor.sessions.resumeTask(part.id, "lane-resume").catch((caught) => caught);
+      const error = await h.supervisor.sessions
+        .resumeTask(part.id, "lane-resume")
+        .catch((caught) => caught);
       expect(error).toBeInstanceOf(ModelWaitError);
       expect(error.said).toEqual({
         m: "placePremiumModelWait",

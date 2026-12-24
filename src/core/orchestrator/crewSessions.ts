@@ -1,4 +1,3 @@
-import { type StayActor, StayRefused } from "@shared/stayDoors";
 import { existsSync } from "node:fs";
 import { basename, isAbsolute, join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
@@ -15,6 +14,7 @@ import {
 } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { isFolderRepair } from "@shared/routingPolicy";
+import { type StayActor, StayRefused } from "@shared/stayDoors";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
 import { computerBehind, contractChange } from "../connection/contractChanges";

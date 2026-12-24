@@ -17,8 +17,8 @@ import {
   UNCOMPARED_WAIT,
 } from "@shared/placement";
 import type { Reasoning } from "@shared/reasoning";
-import type { MoveEnding, StayHold, StayTaker } from "@shared/workStay";
 import { type HostStamp, stampOnto, type WorkShape } from "@shared/routingPolicy";
+import type { MoveEnding, StayHold, StayTaker } from "@shared/workStay";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";

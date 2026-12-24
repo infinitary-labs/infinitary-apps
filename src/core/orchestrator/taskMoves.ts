@@ -5,8 +5,8 @@ import type { ModelSwitch, ModelSwitchView, SpentHold, SwitchOptions } from "@sh
 import { resetWhen } from "@shared/modelWhy";
 import { PROVIDER_CATALOG } from "@shared/providers";
 import { moveOutOfReach } from "@shared/recordBar";
-import type { StayActor } from "@shared/stayDoors";
 import { levelDefaultReasoning, type WorkShape } from "@shared/routingPolicy";
+import type { StayActor } from "@shared/stayDoors";
 import type { MoveOptions, TaskView } from "@shared/tasks";
 import { computerBehind } from "../connection/contractChanges";
 import { formatServedLocalTime } from "../prompts/timeZone";

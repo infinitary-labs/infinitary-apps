@@ -277,7 +277,10 @@ describe("reopening after a work computer restarts, when the task's model left e
     const from = home.tasks.get(taskId)?.sessionFile as string;
     home.supervisor.placedLetGo(taskId);
 
-    await home.supervisor.sessions.resumeTask(taskId, "lane-resume", undefined, { from, changed: "context" });
+    await home.supervisor.sessions.resumeTask(taskId, "lane-resume", undefined, {
+      from,
+      changed: "context",
+    });
     const now = home.tasks.get(taskId)?.sessionFile;
     expect(now).toBeTruthy();
     expect(now).not.toBe(from);

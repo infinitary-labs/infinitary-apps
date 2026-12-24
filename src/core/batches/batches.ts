@@ -417,6 +417,7 @@ export class Batches {
     this.turns = new BatchTurns({
       now: () => options.now(),
       name: (repoId) => options.repos.get(repoId)?.name ?? repoId,
+      record: (repoId) => this.record(repoId),
       ...(options.request ? { request: options.request } : {}),
       ...(options.schedule ? { schedule: options.schedule } : {}),
     });
@@ -638,7 +639,8 @@ export class Batches {
    * request that carries it is described again from the story as it reads
    * now; any other version of the task leaves the line and the batch. A change
    * the record names nowhere has nothing there to revise, so it takes no turn
-   * and answers while a pass runs, unless a write asked first may still add it.
+   * and answers while a pass runs, unless a write asked first may still add it
+   * or the turn running now may put it back (`BatchTurns.began`).
    */
   async revise(
     repoId: string,
@@ -648,8 +650,10 @@ export class Batches {
     replacedPassedTrial?: { head: string; cause: "words" | "version"; version: string };
   }> {
     let member = false;
-    const nothingToRevise =
-      !this.turns.writing(repoId, change.taskId) && !namesChange(this.record(repoId), change);
+    const named = [this.record(repoId), this.turns.began(repoId)].some(
+      (record) => record !== undefined && namesChange(record, change),
+    );
+    const nothingToRevise = !named && !this.turns.writing(repoId, change.taskId);
     const revised = (record: BatchRecord): BatchRecord => {
       const restored = [...record.line, ...(record.open?.members ?? [])].find(
         (entry) =>

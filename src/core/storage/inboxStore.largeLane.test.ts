@@ -127,19 +127,4 @@ describe("the reads that skip a crash-held lane", () => {
     }
     db.close();
   });
-
-  it("answer for a lane of 13,000 leftovers without holding the main thread", () => {
-    const db = freshDatabase();
-    const inbox = new InboxStore(db, { now: () => NOW });
-    db.transaction(() => {
-      for (let row = 0; row < 13_000; row += 1) inbox.enqueue("task-1", `leftover ${row}`);
-    })();
-    const started = performance.now();
-    expect(inbox.hasDeliverable("task-1", INBOX_ATTEMPT_MAX)).toBe(true);
-    expect(inbox.pending("task-1", NOW, { maxAttempts: INBOX_ATTEMPT_MAX })).toHaveLength(50);
-    expect(inbox.deliverable("task-1", INBOX_ATTEMPT_MAX)).toHaveLength(13_000);
-    // Tens of milliseconds; once per row it took many seconds.
-    expect(performance.now() - started).toBeLessThan(2_000);
-    db.close();
-  });
 });

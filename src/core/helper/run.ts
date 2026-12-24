@@ -1008,6 +1008,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       void conversations?.then((held) => held.host.reached());
       void signIns?.then((held) => held.host.reached());
       policyReport?.reached();
+      guard?.deliver();
       if (options.tailscale) sayTailscale(options.tailscale.status());
     },
     onInvoke: async (channel, args) => {
@@ -1185,7 +1186,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           );
       }
       if (state.contact === "in-reach") homeSlept = false;
-      if (state.contact === "in-reach") guard?.deliver();
       if (state.contact !== before?.contact) {
         try {
           writeHomeReach(dataDir, state.contact === "in-reach");

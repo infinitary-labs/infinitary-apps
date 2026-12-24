@@ -976,9 +976,10 @@ export type HostCapabilities = {
   readonly setAsideProcess?: HostChildSpawner;
   /**
    * Starts the process that runs the app's gits on Linux
-   * (src/core/workspace/gitRunProcess.ts, docs/forge.md "A burst never holds
-   * the window"). Electron spawns a utility process; a test forks the same
-   * entry with Node. Absent, each git starts from the core's own process.
+   * (src/core/workspace/gitRunProcess.ts, docs/forge.md "On Linux a small
+   * process of its own starts them"). Electron spawns a utility process; a
+   * test forks the same entry with Node. Absent, each git starts from the
+   * core's own process.
    */
   readonly gitRunProcess?: HostChildSpawner;
 };

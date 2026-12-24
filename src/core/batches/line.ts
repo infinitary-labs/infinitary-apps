@@ -30,6 +30,7 @@ import {
 } from "./crewTells";
 import { behindNoteWords, goesBehind, type LineBehind, lineBehind, waitingOn } from "./lineBehind";
 import { type LineLoop, lineLoops } from "./lineLoops";
+import { withoutPushing } from "./pushing";
 import {
   approvalRefused,
   awaitedJoins,
@@ -916,7 +917,7 @@ export function combined(
     ...result.leftOut.map((entry) => entry.change.taskId),
   ]);
   const cleanMembers: BatchMember[] = result.members.map(({ fix: _fix, ...member }) => member);
-  const { open: previous, ...rest } = record;
+  const { open: previous, ...rest } = withoutPushing(record);
   const open: OpenBatch | undefined = cleanMembers.length
     ? {
         branch: batch.branch,

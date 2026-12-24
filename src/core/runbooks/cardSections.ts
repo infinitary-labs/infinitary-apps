@@ -94,8 +94,9 @@ export function folderFiles(root: string): SectionFiles {
       const dir = join(root, "messages");
       if (!existsSync(dir)) return undefined;
       if (!lstatSync(dir).isDirectory()) throw new Error("A runbook's messages must be a folder.");
-      return readdirSync(dir)
-        .filter((name) => !(name === FINDER_METADATA && lstatSync(join(dir, name)).isFile()))
+      return readdirSync(dir, { withFileTypes: true })
+        .filter((entry) => entry.name !== FINDER_METADATA || !entry.isFile())
+        .map((entry) => entry.name)
         .sort();
     },
   };

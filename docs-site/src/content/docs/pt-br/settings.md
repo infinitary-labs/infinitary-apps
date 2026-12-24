@@ -6,6 +6,7 @@ source:
     "08a7ecd211af637e"
   "#general":
     "b8565bdcca1a2e79"
+    "b0a1fffc37c8f8a3"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -67,6 +68,10 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 - **Mostrar o que precisa de mim no alto da tela**, no Mac e no Windows, mostra dois contadores no centro superior de cada tela: a tripulação trabalhando e os cartões esperando por você.
   Deixe o ponteiro sobre eles para ver uma lista, clique numa linha para abri-la, e um cartão novo aparece ali por seis segundos em vez de um aviso do sistema.
   Começa desligado e fica salvo em cada computador.
+- **Mostrar dados pessoais** fica desligado desde o início, então e-mails, endereços de rede e chaves aparecem como barras cinza, e você pode compartilhar, gravar ou transmitir a tela sem mostrá-los.
+  Aponte para uma barra para ver o que ela oculta e clique nela, ou pressione Return sobre ela, para mostrá-la; Esc a oculta de novo.
+  ⌥⌘S (Ctrl+Alt+S no Linux e no Windows) liga ou desliga a chave.
+  As imagens ficam como foram desenhadas, e nada do que seu imediato e sua tripulação leem muda.
 - **Hooks** executa seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, da mesma forma em modelos Claude, Pi e Antigravity.
   Ele começa desativado; ativado, lista cada hook das suas configurações de usuário do Claude Code, das configurações `.claude` dos seus projetos e os que você adiciona ali, com o comando exato e os arquivos que ele executa.
   Nenhum é executado até você pressionar o **Ativar** dele, e um hook pode parar uma chamada ou marcar o resultado dela como falha.

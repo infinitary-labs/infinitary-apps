@@ -7,7 +7,7 @@ import {
   retoldInstructions,
   silentCardNote,
 } from "../prompts/liveVoiceCall";
-import type { ProviderEvent, Reopened } from "./callTrace";
+import type { ProviderError, ProviderEvent, Reopened } from "./callTrace";
 
 /**
  * One live voice model's realtime session (docs/live-voice.md): it hears the
@@ -60,8 +60,9 @@ export type VoiceEvents = {
   /** The provider took the captain's turn into the conversation, as a realtime commit says, naming the turn's `item` id. */
   taken?(item?: string): void;
   /**
-   * An event from the provider, by its type and the audio times it names, for
-   * the call trace; audio, transcript and argument deltas are left out.
+   * An event from the provider, by its type and the audio times it names, and
+   * an error event's error, for the call trace; audio, transcript and argument
+   * deltas are left out.
    */
   provider?(event: ProviderEvent): void;
   /** The speech detector's highest score in the next piece of the person's audio it read. */
@@ -109,6 +110,20 @@ export function failureOf(error: unknown): string {
     at = at.cause;
   }
   return words.join(": ");
+}
+
+/**
+ * The error a realtime or Live `error` event carries, as the call trace keeps
+ * it: OpenAI's and xAI's protocols name its kind, code and words.
+ */
+export function providerError(value: unknown): ProviderError {
+  const error = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  const kept: ProviderError = {};
+  for (const field of ["type", "code", "message"] as const) {
+    const text = error[field];
+    if (typeof text === "string" && text) kept[field] = text;
+  }
+  return kept;
 }
 
 /** One side's words on the call, as a new session is told them. */
@@ -262,6 +277,8 @@ export type VoiceSetup = {
   tools: readonly VoiceTool[];
   /** The instructions for a voice that calls no tool and marks when it needs work instead, as GPT-Live does. */
   marking: string;
+  /** What a voice whose tool calls hold its speech until their result is told after the instructions, as Gemini 3.1 Live is. */
+  callFirst: string;
   /**
    * Words typed before the session opened, which GPT-Live answers first.
    * Told of them while it runs, it speaks of doing the work and marks nothing.
@@ -554,6 +571,7 @@ export async function openRealtimeVoice(input: {
         ...(count(message.audio_end_ms) !== undefined
           ? { audioEndMs: count(message.audio_end_ms) }
           : {}),
+        ...(message.type === "error" ? { error: providerError(message.error) } : {}),
       });
     switch (message.type) {
       case "response.created":
@@ -701,6 +719,17 @@ function geminiEvents(message: Record<string, unknown>): string[] {
 export const GEMINI_REFUSED = 1007;
 
 /**
+ * Whether a Gemini Live model's tool calls hold its speech until their
+ * result. Google documents gemini-3.1-flash-live-preview as never running a
+ * call asynchronously, whatever behavior its declaration names, and its other
+ * Live models, 2.5 among them, as running NON_BLOCKING calls while they go on
+ * speaking; Google's model list has no field that says which.
+ */
+export function holdsSpeech(model: string): boolean {
+  return model.startsWith("gemini-3.1-flash-live");
+}
+
+/**
  * Gemini Live, over Google's bidirectional protocol, opened with a
  * one-session token minted from the person's key inside Secrets, so the key
  * never reaches the session or its address.
@@ -717,14 +746,15 @@ export async function openGeminiVoice(input: {
 }): Promise<VoiceSession> {
   const { carry } = input;
   const opening = openingCard(Boolean(carry));
+  const told = holdsSpeech(input.model)
+    ? `${input.setup.instructions}\n\n${input.setup.callFirst}`
+    : input.setup.instructions;
   const instructions = carry
     ? cardInstructions(
-        carry.resume
-          ? input.setup.instructions
-          : retoldInstructions(input.setup.instructions, recentTurns(carry.said, RETOLD_BYTES)),
+        carry.resume ? told : retoldInstructions(told, recentTurns(carry.said, RETOLD_BYTES)),
         carry.card,
       )
-    : input.setup.instructions;
+    : told;
   const socket = (input.open ?? openSocket)(
     `${input.url}?access_token=${encodeURIComponent(input.token)}`,
     {},

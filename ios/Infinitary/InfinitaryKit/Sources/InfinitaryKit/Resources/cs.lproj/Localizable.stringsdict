@@ -4283,6 +4283,26 @@
       <string>hodí se %1$ld štítků</string>
     </dict>
   </dict>
+  <key>settingsDecisionsModelCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld model pro rozhodování</string>
+      <key>few</key>
+      <string>%1$ld modely pro rozhodování</string>
+      <key>many</key>
+      <string>%1$ld modelu pro rozhodování</string>
+      <key>other</key>
+      <string>%1$ld modelů pro rozhodování</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryAsk</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4381,6 +4401,26 @@
       <string>Jeho %1$ld úkolu (%2$@) se zastaví. Aplikace Infinitary pak odstraní vše, co tam nastavila, včetně svých přihlášení.</string>
       <key>other</key>
       <string>Jeho %1$ld úkolů (%2$@) se zastaví. Aplikace Infinitary pak odstraní vše, co tam nastavila, včetně svých přihlášení.</string>
+    </dict>
+  </dict>
+  <key>settingsDevicesSchedulerOffWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld běh, který tam čeká, se spustí hned.</string>
+      <key>few</key>
+      <string>%1$ld běhy, které tam čekají, se spustí hned.</string>
+      <key>many</key>
+      <string>%1$ld běhu, které tam čekají, se spustí hned.</string>
+      <key>other</key>
+      <string>%1$ld běhů, které tam čekají, se spustí hned.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>
@@ -5781,6 +5821,26 @@
       <string>%1$ld s vypršeným časovým limitem</string>
       <key>other</key>
       <string>%1$ld s vypršeným časovým limitem</string>
+    </dict>
+  </dict>
+  <key>taskChecksWaitingInQueueCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld čeká ve frontě svého CI</string>
+      <key>few</key>
+      <string>%1$ld čekají ve frontě svého CI</string>
+      <key>many</key>
+      <string>%1$ld čeká ve frontě svého CI</string>
+      <key>other</key>
+      <string>%1$ld čeká ve frontě svého CI</string>
     </dict>
   </dict>
   <key>taskChecksWaitingToStartCount</key>

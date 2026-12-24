@@ -6,6 +6,7 @@ source:
     "08a7ecd211af637e"
   "#general":
     "b8565bdcca1a2e79"
+    "b0a1fffc37c8f8a3"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -67,6 +68,10 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Afficher ce qui m’attend en haut de l’écran**, sur un Mac et sous Windows, affiche deux compteurs en haut au centre de chaque écran : l’équipage au travail et les cartes qui vous attendent.
   Laissez le pointeur dessus pour voir une liste, cliquez sur une ligne pour l’ouvrir, et une nouvelle carte s’y affiche six secondes à la place d’une notification du système.
   Il est désactivé au départ et propre à chaque ordinateur.
+- **Afficher les données personnelles** est désactivé dès le départ : les adresses e-mail, les adresses réseau et les clés s’affichent en barres grises, et tu peux partager, enregistrer ou diffuser ton écran sans les montrer.
+  Pointe une barre pour voir ce qu’elle masque, puis clique dessus, ou appuie sur Retour dessus, pour l’afficher ; Échap la masque à nouveau.
+  ⌥⌘S (Ctrl+Alt+S sous Linux et Windows) active ou désactive l’interrupteur.
+  Les images restent telles qu’elles sont dessinées, et rien de ce que lisent ton second et ton équipage ne change.
 - **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur les modèles Claude, Pi et Antigravity sans distinction.
   Il est désactivé au départ ; une fois activé, il liste chaque hook de vos réglages utilisateur Claude Code, des réglages `.claude` de vos projets et ceux que vous y ajoutez, avec sa commande exacte et les fichiers qu’il exécute.
   Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel ou faire échouer son résultat.

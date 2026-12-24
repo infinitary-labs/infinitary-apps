@@ -1,5 +1,6 @@
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
 import { queuedNotesWords } from "@shared/cardNotes";
+import { openCardGrant } from "@shared/cardReads";
 import {
   CARD_FILES_FIRST,
   type Card,
@@ -22,7 +23,7 @@ import type { FrameAnswers } from "@shared/plugins/bridge";
 import type { Theme } from "@shared/preferences";
 import { secretBringRows } from "@shared/secretBring";
 import { secretKeepFields } from "@shared/secrets";
-import { isWelcomeFirstmateStarter, isWelcomeFolderStarter, wordedTitle } from "@shared/welcome";
+import { welcomeStarter, wordedTitle } from "@shared/welcome";
 import {
   type CSSProperties,
   useCallback,
@@ -569,7 +570,7 @@ export function StackedCard({
             >
               {action.confirmDiscard
                 ? m.cardMergeDiscard()
-                : wordedCardText(action.label, card.body)}
+                : wordedCardText(action.label, card.body, action.labelSaid)}
               <LinkButtonVotes cardId={card.id} actionId={action.id} />
             </Button>
           );
@@ -919,9 +920,7 @@ export function StackedCard({
             // never declared to the body's frame (`bridgeActionIds`): a card
             // script must not be able to merge its own PR at mount.
             declaredActionIds={bridgeActionIds(card.actions)}
-            // Live only while the card is open: one its author ended stays
-            // drawn as it last was and stops updating.
-            {...(card.ended ? {} : { reads: card.reads, sql: card.sql })}
+            {...openCardGrant(card)}
             width={size}
             maximized={maximized}
             marks={marks}
@@ -939,12 +938,12 @@ export function StackedCard({
             // A starter's words go to the main message box without sending;
             // the welcome's folder and kunchenguid/firstmate starters open
             // the system's folder picker instead on the first mate's own computer.
-            onDraft={(text) => {
+            onDraft={(text, starter) => {
+              const route = welcomeStarter(card.body, starter);
               const shell = useShellStore.getState();
               if (mainMessageRefusal(shell) !== null) return;
-              if (isWelcomeFolderStarter(card.body, text) && !isView(shell.thisMac))
-                void addPickedFolder(card.id);
-              else if (isWelcomeFirstmateStarter(card.body, text) && !isView(shell.thisMac))
+              if (route === "folder" && !isView(shell.thisMac)) void addPickedFolder(card.id);
+              else if (route === "firstmate" && !isView(shell.thisMac))
                 void draftPickedFirstmateFolder(card.id);
               else shell.beginDraft(text);
             }}

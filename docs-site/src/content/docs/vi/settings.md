@@ -6,6 +6,7 @@ source:
     "08a7ecd211af637e"
   "#general":
     "b8565bdcca1a2e79"
+    "b0a1fffc37c8f8a3"
   "#appearance":
     "639faa02c09bcb75"
   "#fonts":
@@ -67,6 +68,10 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 - **Hiện những việc cần tôi ở đầu màn hình**, trên Mac và Windows, hiện hai số ở giữa phía trên mỗi màn hình: thuỷ thủ đang làm việc và thẻ đang chờ bạn.
   Để con trỏ lên đó để xem danh sách, bấm một dòng để mở nó, và thẻ mới hiện ở đó sáu giây thay cho thông báo của hệ thống.
   Ban đầu tắt và được lưu riêng trên từng máy tính.
+- **Hiện thông tin cá nhân** tắt ngay từ đầu, nên email, địa chỉ mạng và khóa hiện thành thanh xám, và bạn có thể chia sẻ, ghi hoặc phát trực tiếp màn hình mà không để lộ chúng.
+  Trỏ vào một thanh để xem nó ẩn gì, rồi bấm vào nó, hoặc nhấn Return trên nó, để hiện; Esc ẩn lại.
+  ⌥⌘S (Ctrl+Alt+S trên Linux và Windows) bật hoặc tắt công tắc.
+  Hình ảnh giữ nguyên như đã vẽ, và những gì thuyền phó và thủy thủ đoàn của bạn đọc không thay đổi.
 - **Hook** chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, như nhau trên các mô hình Claude, Pi và Antigravity.
   Ban đầu mục này tắt; khi bật, nó liệt kê từng hook trong cài đặt người dùng Claude Code của bạn, trong cài đặt `.claude` của các dự án và những hook bạn thêm ở đó, kèm lệnh chính xác và các tệp mà hook chạy.
   Không hook nào chạy cho đến khi bạn nhấn **Bật** của nó, và một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại.

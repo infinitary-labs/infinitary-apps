@@ -100,6 +100,12 @@
   },
   "taskChecksUnreadable": "cannot read all checks: {problem}",
   "taskChecksWaitingForBatch": "waiting for its batch",
+  "taskChecksWaitingInQueue": "waiting in its CI's queue",
+  "taskChecksWaitingInQueueCount": {
+    "plural": "count",
+    "one": "{count} waiting in its CI's queue",
+    "other": "{count} waiting in its CI's queue"
+  },
   "taskChecksWaitingToStart": "waiting to be started",
   "taskChecksWaitingToStartCount": {
     "plural": "count",
@@ -166,6 +172,8 @@
   "taskPostureChangesRequested": "Changes requested by {who}",
   "taskPostureChangesRequestedUnnamed": "Changes requested",
   "taskPostureCrashHeld": "The app stopped unexpectedly twice during its turn",
+  "taskPostureCritique": "Critique running on {model}",
+  "taskPostureCritiqueStarting": "Critique starting",
   "taskPostureMaintainers": "Waiting for the maintainers",
   "taskPosturePutOffDate": "Put off until a set time",
   "taskPosturePutOffEvent": "Put off until an event from {source}",

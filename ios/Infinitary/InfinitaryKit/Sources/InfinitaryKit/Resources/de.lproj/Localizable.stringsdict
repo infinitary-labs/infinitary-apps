@@ -3427,6 +3427,22 @@
       <string>%1$ld Tags passen</string>
     </dict>
   </dict>
+  <key>settingsDecisionsModelCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Entscheidungsmodell</string>
+      <key>other</key>
+      <string>%1$ld Entscheidungsmodelle</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryAsk</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3505,6 +3521,22 @@
       <string>Seine Aufgabe an %2$@ stoppt. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen.</string>
       <key>other</key>
       <string>Seine %1$ld Aufgaben an %2$@ stoppen. Danach entfernt Infinitary, was es dort eingerichtet hat, samt seinen Anmeldungen.</string>
+    </dict>
+  </dict>
+  <key>settingsDevicesSchedulerOffWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Lauf, der dort wartet, startet sofort.</string>
+      <key>other</key>
+      <string>%1$ld Läufe, die dort warten, starten sofort.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>
@@ -4625,6 +4657,22 @@
       <string>%1$ld Zeit überschritten</string>
       <key>other</key>
       <string>%1$ld Zeit überschritten</string>
+    </dict>
+  </dict>
+  <key>taskChecksWaitingInQueueCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld wartet in der Warteschlange seiner CI</string>
+      <key>other</key>
+      <string>%1$ld warten in der Warteschlange seiner CI</string>
     </dict>
   </dict>
   <key>taskChecksWaitingToStartCount</key>

@@ -700,7 +700,7 @@
     {
       "from": "devices",
       "to": "placed",
-      "why": "reads each computer's loads and resources"
+      "why": "reads each computer's loads and resources, and turns its resource scheduler"
     },
     {
       "from": "devices",
@@ -736,11 +736,6 @@
       "from": "files",
       "to": "tasks",
       "why": "checks hand-over files"
-    },
-    {
-      "from": "files",
-      "to": "standby",
-      "why": "refuses the sign-ins and keys in a kept copy of the record"
     },
     {
       "from": "folderMove",
@@ -1015,7 +1010,7 @@
     {
       "from": "orchestrator",
       "to": "integrations",
-      "why": "carries integration outcomes"
+      "why": "carries integration outcomes and watches a read's answer"
     },
     {
       "from": "orchestrator",
@@ -2035,7 +2030,7 @@
     {
       "from": "integrations",
       "to": "forge",
-      "why": "reads a host's API dialect and moved repositories"
+      "why": "reads a host's API dialect, moved repositories and an answer's fields"
     },
     {
       "from": "integrations",
@@ -2935,7 +2930,7 @@
     {
       "from": "orchestrator",
       "to": "secrets",
-      "why": "names secret ask cards and answers older computers"
+      "why": "names secret ask cards, reports a locked Linux start and answers older computers"
     },
     {
       "from": "releaseNotes",
@@ -3205,7 +3200,13 @@
         {
           "from": "held",
           "to": "shown",
-          "why": "its author's turn closes out or is already over, or its new version's checks end",
+          "why": "its author's turn closes out or is already over, its new version's checks end, or its plan's critique is in",
+          "by": "orchestrator"
+        },
+        {
+          "from": "shown",
+          "to": "held",
+          "why": "the captain presses Critique on its plan",
           "by": "orchestrator"
         },
         {
@@ -3443,6 +3444,32 @@
           "to": "not run",
           "why": "no model takes it, its start fails, or it closes without a verdict",
           "by": "orchestrator"
+        }
+      ]
+    },
+    {
+      "name": "the Linux restart card",
+      "in": "secrets",
+      "about": "One startup lock shared by all controlling windows",
+      "states": ["checking", "locked", "finished"],
+      "moves": [
+        {
+          "from": "checking",
+          "to": "locked",
+          "why": "the first silent open finds the Linux store locked",
+          "by": "secrets"
+        },
+        {
+          "from": "checking",
+          "to": "finished",
+          "why": "there is no startup lock",
+          "by": "secrets"
+        },
+        {
+          "from": "locked",
+          "to": "finished",
+          "why": "Secrets opens successfully",
+          "by": "secrets"
         }
       ]
     },

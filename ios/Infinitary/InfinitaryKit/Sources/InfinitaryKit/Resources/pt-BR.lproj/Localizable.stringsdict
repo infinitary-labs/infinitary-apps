@@ -3855,6 +3855,24 @@
       <string>%1$ld etiquetas se encaixam</string>
     </dict>
   </dict>
+  <key>settingsDecisionsModelCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld modelo de decisão</string>
+      <key>many</key>
+      <string>%1$ld de modelos de decisão</string>
+      <key>other</key>
+      <string>%1$ld modelos de decisão</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryAsk</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3943,6 +3961,24 @@
       <string>As %1$ld tarefas dele em %2$@ param. Depois, o Infinitary remove o que configurou lá, junto com os logins.</string>
       <key>other</key>
       <string>As %1$ld tarefas dele em %2$@ param. Depois, o Infinitary remove o que configurou lá, junto com os logins.</string>
+    </dict>
+  </dict>
+  <key>settingsDevicesSchedulerOffWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld execução esperando lá começa na hora.</string>
+      <key>many</key>
+      <string>%1$ld execuções esperando lá começam na hora.</string>
+      <key>other</key>
+      <string>%1$ld execuções esperando lá começam na hora.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>
@@ -5203,6 +5239,24 @@
       <string>tempo esgotado: %1$ld</string>
       <key>other</key>
       <string>tempo esgotado: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksWaitingInQueueCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>aguardando na fila do seu CI: %1$ld</string>
+      <key>many</key>
+      <string>aguardando na fila do seu CI: %1$ld</string>
+      <key>other</key>
+      <string>aguardando na fila do seu CI: %1$ld</string>
     </dict>
   </dict>
   <key>taskChecksWaitingToStartCount</key>

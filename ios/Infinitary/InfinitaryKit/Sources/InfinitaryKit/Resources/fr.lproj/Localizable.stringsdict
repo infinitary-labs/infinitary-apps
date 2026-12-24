@@ -3855,6 +3855,24 @@
       <string>%1$ld étiquettes correspondent</string>
     </dict>
   </dict>
+  <key>settingsDecisionsModelCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld modèle de décision</string>
+      <key>many</key>
+      <string>%1$ld de modèles de décision</string>
+      <key>other</key>
+      <string>%1$ld modèles de décision</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryAsk</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3943,6 +3961,24 @@
       <string>Ses %1$ld tâches sur %2$@ s’arrêtent. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions.</string>
       <key>other</key>
       <string>Ses %1$ld tâches sur %2$@ s’arrêtent. Infinitary retire ensuite ce qu’il y a installé, avec ses connexions.</string>
+    </dict>
+  </dict>
+  <key>settingsDevicesSchedulerOffWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld exécution en attente là-bas démarre aussitôt.</string>
+      <key>many</key>
+      <string>%1$ld exécutions en attente là-bas démarrent aussitôt.</string>
+      <key>other</key>
+      <string>%1$ld exécutions en attente là-bas démarrent aussitôt.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>
@@ -5203,6 +5239,24 @@
       <string>délai dépassé : %1$ld</string>
       <key>other</key>
       <string>délai dépassé : %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksWaitingInQueueCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>en attente dans la file de sa CI : %1$ld</string>
+      <key>many</key>
+      <string>en attente dans la file de sa CI : %1$ld</string>
+      <key>other</key>
+      <string>en attente dans la file de sa CI : %1$ld</string>
     </dict>
   </dict>
   <key>taskChecksWaitingToStartCount</key>

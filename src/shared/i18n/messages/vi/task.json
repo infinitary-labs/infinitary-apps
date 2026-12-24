@@ -87,6 +87,11 @@
   },
   "taskChecksUnreadable": "không thể đọc hết các kiểm tra: {problem}",
   "taskChecksWaitingForBatch": "đang chờ lô gộp",
+  "taskChecksWaitingInQueue": "đang chờ trong hàng đợi CI",
+  "taskChecksWaitingInQueueCount": {
+    "plural": "count",
+    "other": "{count} đang chờ trong hàng đợi CI"
+  },
   "taskChecksWaitingToStart": "đang chờ khởi chạy",
   "taskChecksWaitingToStartCount": {
     "plural": "count",
@@ -150,6 +155,8 @@
   "taskPostureChangesRequested": "{who} đã yêu cầu chỉnh sửa",
   "taskPostureChangesRequestedUnnamed": "Đã có yêu cầu chỉnh sửa",
   "taskPostureCrashHeld": "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ",
+  "taskPostureCritique": "Phản biện đang chạy trên {model}",
+  "taskPostureCritiqueStarting": "Phản biện đang bắt đầu",
   "taskPostureMaintainers": "Đang chờ người bảo trì",
   "taskPosturePutOffDate": "Đã hoãn đến thời điểm định sẵn",
   "taskPosturePutOffEvent": "Đã hoãn cho đến khi có sự kiện từ {source}",

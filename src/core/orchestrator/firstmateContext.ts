@@ -51,6 +51,7 @@ import type { ScheduleRecord } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { standingDependencyWaits } from "../tasks/dependencyWaits";
 import { FIRSTMATE_TASK_CLOSE_WORDS, liveFirstmateTasks } from "../tasks/firstmateTasks";
+import { blockerCleared, liveGate, liveGates } from "../tasks/taskHolds";
 import { type TaskCardClick, TaskService } from "../tasks/taskService";
 import { waitedTaskWords } from "../tasks/taskWaits";
 import type { TurnOrigin } from "./askCapture";
@@ -888,6 +889,12 @@ export class FirstmateContext {
           : undefined,
       ),
       computer_versions: whole(computerVersions),
+      secrets_locked: whole(
+        this.options.secretAsks?.restartLocked?.()
+          ? // i18n-exempt: served to the first mate model, not shown to a person
+            "Secrets started locked on Linux. Point the captain to the unlock card in any computer’s window, or Settings → Secrets if hidden. Never write an unlock script or ask for the password."
+          : undefined,
+      ),
       backlog: whole(this.renderBacklog()),
       // Every task assigned to the first mate stays listed until it closes
       // it (part 1 of INF-8221's plan, and the captain's "build it" on it):
@@ -1285,7 +1292,7 @@ export class FirstmateContext {
       const origin = step ? tasks.get(step.origin) : undefined;
       const waits = tasks.graph
         .blockers(record.id)
-        .filter((blocker) => !TaskService.blockerCleared(blocker))
+        .filter((blocker) => !blockerCleared(blocker))
         .map((blocker) => blocker.key || blocker.id);
       return {
         id: record.id,
@@ -1456,7 +1463,7 @@ export class FirstmateContext {
         parts.push(
           `blocked by ${inLanguage(SOURCE_LANGUAGE, () => waiting.map(waitedTaskWords).join(", "))}`,
         );
-      } else if (!record.gate && record.startPolicy === "on-request" && !container) {
+      } else if (!liveGate(record) && record.startPolicy === "on-request" && !container) {
         parts.push("on request");
       }
     }
@@ -1475,7 +1482,7 @@ function indexStatus(record: TaskRecord): string {
   if (record.status === "active") return record.activity ?? "active";
   if (record.status === "open") {
     if (record.kind === "decision") return "waiting on you";
-    if (record.gate?.kind === "captain") return "waiting on you";
+    if (liveGates(record).decision !== null) return "waiting on you";
     return "open";
   }
   return record.closedReason ?? record.status;
@@ -1484,7 +1491,7 @@ function indexStatus(record: TaskRecord): string {
 /** Index order: needs-you first, then live before closed, then priority, then recency. */
 function indexRank(record: TaskRecord): number {
   const needsYou =
-    record.status === "open" && (record.kind === "decision" || record.gate?.kind === "captain");
+    record.status === "open" && (record.kind === "decision" || liveGates(record).decision !== null);
   if (needsYou) return 0;
   if (record.status === "active") return 1;
   if (record.status === "open") return 2;

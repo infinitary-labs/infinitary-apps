@@ -1,4 +1,7 @@
-// The types a keyboard command's catalog entry is written in; the catalog is keyboardCommands.ts.
+/**
+ * The shape of a keyboard command and its keys, apart from the catalog of
+ * commands (`KEYBOARD_COMMANDS` in `keyboardCommands.ts`, docs/keyboard.md).
+ */
 
 /**
  * A key and the modifiers held with it. `key` is a lowercase Latin letter,
@@ -63,6 +66,10 @@ export type CommandSections = Partial<Record<CommandSection, boolean>> & {
   browserDisabled?: boolean;
 };
 
+export function isBrowserCommand(id: string): boolean {
+  return id === "cards.show-browser" || id.startsWith("browser.");
+}
+
 export type KeyboardCommand = {
   /** What the command does, in the words a person reads in a list of commands. */
   label: string;
@@ -94,3 +101,14 @@ export type KeyboardCommand = {
   | { scope: "window"; runs: WindowCommandRunner }
   | { scope: "message-field" | "main-message"; runs?: never }
 );
+
+/**
+ * A command's other search words, from its catalog message: one string of
+ * words separated by commas, so a translation keeps them as one message.
+ */
+export function searchWords(words: string): readonly string[] {
+  return words
+    .split(/[,、，]/)
+    .map((word) => word.trim())
+    .filter(Boolean);
+}

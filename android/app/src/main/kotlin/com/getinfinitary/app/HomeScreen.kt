@@ -876,9 +876,11 @@ internal fun CardPage(
     DisposableEffect(card.id) { onDispose { CardSound.stop(card.id) } }
     // As on the iPhone, a card shown while out of reach reads its thread once the computer is back. A past card came
     // whole with its thread.
-    LaunchedEffect(shown, inReach) {
-        if (!shown || !inReach || card.isPast) return@LaunchedEffect
-        runCatching { session.readThread(card.id) }
+    LaunchedEffect(session, shown, card.id, card.isPast) {
+        session.follow {
+            if (!shown || card.isPast) return@follow
+            runCatching { session.readThread(card.id) }
+        }
     }
     // A card is read once its body drew while it was shown at rest in the app in front (INF-7399): a card a press or a
     // swipe passes before it draws was never read. A phone whose WebView cannot draw a body reads the card at rest.
@@ -1000,12 +1002,11 @@ internal fun CardPage(
         val words = replyNow()
         // The field's photos and queued notes go in the same press, beside its answers (`choice-attachments`).
         val args = listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("chrome"), held.value(answers()), submission())
-        val critique = PhoneCard.isCritique(action)
         val kind = PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId)
         return {
             CharacterReactions.pressed(card.id)
-            if (critique) session.pressInPlace(PhoneCardRequest.`act`, args, card.id, taps = true)
-            else session.change(kind, PhoneCardRequest.`act`, args, restore = { drafts.type(card.id, words) }, taps = true)
+            // A plan's Critique leaves the stage at once too: the computer sends the card away until its critique is in.
+            session.change(kind, PhoneCardRequest.`act`, args, restore = { drafts.type(card.id, words) }, taps = true)
             drafts.type(card.id, "")
             letGo(held)
         }

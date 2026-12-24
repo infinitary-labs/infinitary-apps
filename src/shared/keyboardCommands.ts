@@ -1,22 +1,30 @@
 import * as m from "./i18n/messages.generated.ts";
-import type { KeyboardCommand } from "./keyboardCommandShape.ts";
 
-export type * from "./keyboardCommandShape.ts";
+import {
+  type CommandRisk,
+  type CommandScope,
+  type CommandSection,
+  type CommandSections,
+  isBrowserCommand,
+  type KeyBinding,
+  type KeyboardCommand,
+  type KeyChord,
+  searchWords,
+  type WindowCommandRunner,
+} from "./keyboardCommandShape.ts";
 
-export function isBrowserCommand(id: string): boolean {
-  return id === "cards.show-browser" || id.startsWith("browser.");
-}
-
-/**
- * A command's other search words, from its catalog message: one string of
- * words separated by commas, so a translation keeps them as one message.
- */
-export function searchWords(words: string): readonly string[] {
-  return words
-    .split(/[,、，]/)
-    .map((word) => word.trim())
-    .filter(Boolean);
-}
+export {
+  type CommandRisk,
+  type CommandScope,
+  type CommandSection,
+  type CommandSections,
+  isBrowserCommand,
+  type KeyBinding,
+  type KeyboardCommand,
+  type KeyChord,
+  searchWords,
+  type WindowCommandRunner,
+};
 
 /**
  * Every command a key runs. An id is stable: it is how a changed key is
@@ -1405,6 +1413,22 @@ export const KEYBOARD_COMMANDS = {
     keys: [],
     get searchWords() {
       return searchWords(m.commandAmbientStyleWords());
+    },
+  },
+  // Shows or hides emails, network addresses and keys on screen
+  // (docs/private-details.md), like Settings → General's switch. ⌥⌘S, S for
+  // show.
+  "private.toggle": {
+    get label() {
+      return m.commandPrivateToggle();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "s", meta: true, alt: true }],
+    get searchWords() {
+      return searchWords(m.commandPrivateToggleWords());
     },
   },
   // Settings → Appearance's Group crew animation, one command for each of its

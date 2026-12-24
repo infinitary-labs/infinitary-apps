@@ -4283,6 +4283,26 @@
       <string>pasuje %1$ld etykiety</string>
     </dict>
   </dict>
+  <key>settingsDecisionsModelCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld model decyzji</string>
+      <key>few</key>
+      <string>%1$ld modele decyzji</string>
+      <key>many</key>
+      <string>%1$ld modeli decyzji</string>
+      <key>other</key>
+      <string>%1$ld modelu decyzji</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryAsk</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4381,6 +4401,26 @@
       <string>Jego %1$ld zadań (%2$@) zostanie zatrzymanych. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.</string>
       <key>other</key>
       <string>Jego %1$ld zadania (%2$@) zostanie zatrzymane. Infinitary usunie potem to, co tam skonfigurowano, razem z logowaniami.</string>
+    </dict>
+  </dict>
+  <key>settingsDevicesSchedulerOffWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld oczekujące tam uruchomienie zacznie się od razu.</string>
+      <key>few</key>
+      <string>%1$ld oczekujące tam uruchomienia zaczną się od razu.</string>
+      <key>many</key>
+      <string>%1$ld oczekujących tam uruchomień zacznie się od razu.</string>
+      <key>other</key>
+      <string>%1$ld oczekującego tam uruchomienia zacznie się od razu.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>
@@ -5781,6 +5821,26 @@
       <string>%1$ld przekroczyła limit czasu</string>
       <key>other</key>
       <string>%1$ld przekroczyła limit czasu</string>
+    </dict>
+  </dict>
+  <key>taskChecksWaitingInQueueCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld czeka w kolejce swojego CI</string>
+      <key>few</key>
+      <string>%1$ld czekają w kolejce swojego CI</string>
+      <key>many</key>
+      <string>%1$ld czeka w kolejce swojego CI</string>
+      <key>other</key>
+      <string>%1$ld czeka w kolejce swojego CI</string>
     </dict>
   </dict>
   <key>taskChecksWaitingToStartCount</key>

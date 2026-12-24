@@ -50,6 +50,10 @@ See [Your other computers](/your-other-computers/).
 - **Show what needs me at the top of the screen**, on a Mac and on Windows, shows two counts at the top centre of each screen: crew working and cards waiting on you.
   Rest the pointer on them for a list, click a row to open it, and a new card shows there for six seconds instead of as a system notification.
   It is off at first and kept on each computer.
+- **Show personal details** is off from the start, so emails, network addresses and keys show as gray bars, and you can share, record or stream your screen without showing them.
+  Point at a bar to see what it hides, and click it, or press Return on it, to show it; Esc hides it again.
+  ⌥⌘S (Ctrl+Alt+S on Linux and Windows) turns the switch on or off.
+  Pictures stay as drawn, and nothing your first mate and crew read changes.
 - **Hooks** runs your own Claude Code hooks before and after each crewmate call, on Claude, Pi and Antigravity models alike.
   It is off at first; turned on, it lists each hook from your Claude Code user settings, your projects' `.claude` settings and the ones you add there, with its exact command and the files it runs.
   None runs until you press its **Turn on**, and a hook can stop a call or fail its result.

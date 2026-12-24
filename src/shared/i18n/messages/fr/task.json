@@ -113,6 +113,13 @@
   },
   "taskChecksUnreadable": "impossible de lire toutes les vérifications : {problem}",
   "taskChecksWaitingForBatch": "en attente de son lot",
+  "taskChecksWaitingInQueue": "en attente dans la file de sa CI",
+  "taskChecksWaitingInQueueCount": {
+    "plural": "count",
+    "one": "en attente dans la file de sa CI : {count}",
+    "many": "en attente dans la file de sa CI : {count}",
+    "other": "en attente dans la file de sa CI : {count}"
+  },
   "taskChecksWaitingToStart": "en attente de lancement",
   "taskChecksWaitingToStartCount": {
     "plural": "count",
@@ -182,6 +189,8 @@
   "taskPostureChangesRequested": "Modifications demandées par {who}",
   "taskPostureChangesRequestedUnnamed": "Modifications demandées",
   "taskPostureCrashHeld": "L'app s'est arrêtée de façon inattendue deux fois pendant son tour",
+  "taskPostureCritique": "Critique en cours sur {model}",
+  "taskPostureCritiqueStarting": "Critique en démarrage",
   "taskPostureMaintainers": "Attend les mainteneurs",
   "taskPosturePutOffDate": "Reporté à une heure fixée",
   "taskPosturePutOffEvent": "Reporté jusqu'à un événement de {source}",

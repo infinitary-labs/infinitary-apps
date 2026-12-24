@@ -60,7 +60,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `worktrees/<task>/` | One task's working copy, on the task's branch (below, "Its working copies") |
 | `worktree-pool/`, `worktree-seeds/`, `worktree-trash/` | Warm working copies between tasks, the one clean checkout per project new copies are cloned from on a Mac, and retired ones being deleted, as the home keeps its own |
 | `default-workspace/` | This computer's own local workspace, for a task with no project |
-| `home-arriving/<move>/` | A first mate moving here: its files, which can hold a copy of its home's key, until it starts here, then only the answer to that move (`docs/devices.md`, "Moving the first mate"); a move that never reached the stop leaves its files for the next move, which takes what matches, and they go once a move arrives or is cancelled; a removal takes it; the files command refuses the sign-ins and keys among its files as it refuses them in the app data folder (`docs/files.md`, "What is refused") |
+| `home-arriving/<move>/` | A first mate moving here: its files, which can hold a copy of its home's key, until it starts here, then only the answer to that move (`docs/devices.md`, "Moving the first mate"); a move that never reached the stop leaves its files for the next move, which takes what matches, and they go once a move arrives or is cancelled; a removal takes it; the files command refuses the entire arriving copy (`docs/files.md`, "What is refused") |
 | `standby/` | The copy of its home's record the captain asked it to keep, in `copy/`, with where the copy is in the home's stream, a change half applied and the pieces of a full copy, written only by the home's orders and never opened here, and `peers.json`, which other copies it last reached; a removal takes it (`StandbyKeeper`, `StandbyPeers`, `docs/devices.md`, "Keeping a copy on another computer"); the lock it keeps the first mate's secrets sealed with is not here but in this computer's own store under a name of its own, made only once the person confirmed here (`StandbyLockKeeper`, `inf:standby:lock`, "Secrets on a computer that keeps a copy") |
 | `bundles/`, `artifacts/` | A task's branch or kept work waiting for the home to read it, and the pieces of an artifact the home is writing here |
 | `pi-agent/` | Pi's own folder for the conversations held here, never `~/.pi` |
@@ -76,7 +76,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `work.log` | Notes about the conversations held here, and every console note, which Terminal never shows |
 | `service.log` | What the run the background started says |
 | `logs/` | `claude-renewals.jsonl`, how each Claude sign-in renewal here ended, newest 200, never sent, written by `ClaudeRenewalRecord` (`docs/claude-renew-probe.md`, "The record"); a removal takes it |
-| `display.auth` | On Linux, the key to the work mode's own display (below, "No screen needed"), with `display.auth.<process>.part` beside it where a start ended between writing its key and removing that file; the files command refuses both (`docs/files.md`, "What is refused"), the one-time move leaves both behind, a first mate taking this computer's work over keeps both in place (`docs/devices.md`, "The work already there") and a removal takes both |
+| `display.auth` | On Linux, the key to the work mode's own display (below, "No screen needed"), with `display.auth.<process>.part` beside it where a start ended between writing its key and removing that file; the files command refuses both (`docs/files.md`, "What is refused"), the one-time move leaves both behind, a first mate taking over keeps the key in place and sets the part files aside (`docs/devices.md`, "The work already there") and a removal takes both |
 | `chromium/` | What Electron itself writes, even with no window, kept out of the app's own userData; the task browsers' kept profile lives there, the built-in engine's partition and Chrome's `task-browser-chrome-kept` folder, holding the sites the captain signed in to on this computer (`docs/task-browser.md`, "Signed-in sites") |
 | `home-browser-engine.json` | The home's last answer to whether the crew's browser opens only in an installed Chrome or Edge, and to its five browser keys (`inf:work:browser-policy`), keyed to the grant's device so another home's answer never counts, which stands while the home is out of reach and across a restart, written by `ComputerBrowsers` (`src/core/helper/browsers.ts`), its one writer (`docs/task-browser.md`, "Under the organization's policy") |
 | `web-sign-ins/` | The list of those signed-in sites and the captain's rule for each, with no cookie or page storage in it, written by `WebSignIns` (`src/core/browser/webSignIns.ts`), its one writer; the files command refuses it (`docs/files.md`, "What is refused") |
@@ -729,7 +729,7 @@ Pending pause notices go home without process numbers and remain on the helper u
 The home includes a receipt for qualifying disk evidence only after its warning observer sees it; an older peer continues to receive the empty request.
 These observations do not choose a computer, change Runs on, start a conversation or reserve capacity.
 They are kept in memory and never load accounts or sign-ins just to answer a reading.
-The shared feed samples every two seconds while crew work goes on - a crewmate's turn or background work, a local declared run, or a work computer's line that lists a run or owes a move its answer - even with no screen subscriber; screen demand retains its existing lease ("Shared live readings" below).
+The shared feed samples every two seconds while crew work goes on - a crewmate's turn or background work, a local declared run, or a work computer's line that lists a run or owes a move its answer - even with no screen subscriber; screen demand retains its existing lease, and a task record's Use cell alone, with no crew work, is sampled every four seconds ("Shared live readings" below).
 
 - `ResourceSampler` measures CPU time deltas across a window of at least 250 milliseconds, no longer than five seconds, and reports the idle fraction and logical processor count.
   A read within five seconds of the previous endpoint reuses that endpoint and measures the whole interval, finishing the minimum window if needed.
@@ -775,16 +775,30 @@ Its `computers` array contains the home (`computerId: null`) and each paired wor
 Each label is the computer's own name, the home's included, since every window and panel draws the same readings: a window on another computer would read this computer as itself (`startHomeDevices`, `src/core/devices/homeDevices.ts`).
 Control-only devices are absent; an unreachable or older work computer stays present with an explicit unknown reason.
 A fresh reading carries receiver-owned `ageMs`, the one memory-used figure when the reading has one, CPU idle fraction and logical CPU count, and the OS's separate memory observations.
-A panel is handed installed memory, that figure and Mac pressure, not the raw counts (`docs/personal-panels.md`).
+A fresh reading’s optional `disks` lists only named startup and working-copy volumes that answered in the current round, never the disk watch’s retained warning evidence.
+Each entry carries `name`, `freeBytes` and `totalBytes`; a missing list or disk means unknown.
+The published startup entry also carries `startup: true` and a name in the home’s language.
+Viewers use the marker to translate that name locally, leaving other disk names unchanged.
+The existing mount walk identifies the startup root (including the Mac’s data volume and Windows system drive) and recognizes disk names under `/Volumes` on a Mac and per-user media folders on Linux.
+It never adds a probe: an unwatched startup disk, any other Windows drive letter or an arbitrary mount folder supplies no entry.
+A panel is handed installed memory, that figure, Mac pressure and known disks, not the raw memory counts (`docs/personal-panels.md`).
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it.
 An expired refusal or observation reads stale; no raw history is kept.
 
 `ComputerResourceFeed` (`src/core/placed/computerResourceFeed.ts`) owns one demand-leased loop for all those consumers, over the existing `ComputerResources` receiver and sampler.
-It requests at most one sample per computer per two-second cadence, with the receiver's existing single-flight timeout boundary, and publishes completed readings as whole snapshots.
+Rounds come every two seconds, or every four while only Use cells ask (below); each round asks every computer not still answering its last ask and not sampled since the round was due, with the receiver's existing single-flight timeout boundary, and publishes completed readings as whole snapshots.
+Between rounds, a contact or task change asks only a computer no sample began on in the last two seconds; a round never tests those two seconds, since its timer counts from before the last round's samples began and can fire a hair short of its wait.
+A task record's Use cell reads with `"task-use"` (`readForUse`), which holds the same lease and cache as every other read but is told apart from them: while Use cells are all that ask and no crew work goes on (`crewAtWork`), each round waits four seconds (`RESOURCE_TASK_USE_REFRESH_MS`) instead of two, so an idle task's Use figure may be two seconds older and each minute starts half the process listings.
+Any other read - a panel, the catalog, an agent's read, `readCurrent` or `readNext` - and any crew work, including a line that still needs the rounds' orders, brings the waiting round back to two seconds after the round it follows, starting it at once when that has passed; the waiting round is replaced, never joined by another.
+Once that other demand ends, the next round waits four seconds again.
+A read with no waiting round starts one at once, as before, so a Use cell opened at rest reads at once.
+Four seconds stays inside the sampler's five-second reuse window, so each round still measures processor time on from the last round's endpoint; a round woken more than a second late takes a fresh quarter-second window instead.
+Every reading stays inside the ten-second freshness allowance, and each push carries its own receiver-owned age.
+A window sends the argument only to a home whose welcome lists `task-use-readings` (`taskUseReadArgsFor`, `src/main/view/taskUseReadings.ts`), both the window on the first mate's own computer and one controlling it from another computer, so an older home is read without it and keeps its two-second cadence, and an older window's plain read keeps two seconds on a newer home.
 Just before it asks for new readings it calls its `onSample` listeners, so what a listener notes there happened before every sample those readings carry; Automatic placement witnesses running tasks there (below, "Automatic starts").
 A contact change immediately publishes the invalidated state; old pending replies cannot fill a new connection's cache.
 A task change publishes only when it starts crew work or moves a computer's declared runs, so a run waiting in the line shows at once while other task writes send nothing (INF-2420).
-Each round sets the next one before it publishes and refreshes, so a task change heard inside it, such as the note that keeps an ended heavy run on its task, joins that round instead of starting a second loop; `src/core/placed/computerResourceFeed.rounds.test.ts` checks on the real feed, task record and loads that at most one round waits, and one while anything asks, in every order of its steps up to its bound.
+Each round sets the next one before it publishes and refreshes, so a task change heard inside it, such as the note that keeps an ended heavy run on its task, joins that round instead of starting a second loop; `src/core/placed/computerResourceFeed.rounds.test.ts` checks on the real feed, task record and loads that at most one round waits, one while anything asks, and every round asks every computer not sampled since it was due, in every order of its steps up to its bound.
 A slow computer cannot hold another computer's completed reading back.
 The renderer shares one upstream push subscription and freezes each pushed value before fanning it out to its local readers.
 Read-catalog subscribers renew demand every five seconds; those requests return the shared cache rather than starting their own loops.
@@ -792,7 +806,7 @@ The last screen demand expires after fifteen seconds.
 Without a screen asking, only crew work keeps samples going (`crewAtWork`): a crewmate's turn or background work on any computer, the same work staying awake follows (`crewWorkDevices`), a run this computer's heavy-run line holds or an ended run it holds that the home has not kept, or a work computer in reach that has had no order since it was last heard from, whose line's last answer lists a run or carried ended runs, or whose move order still waits for its answer (`ComputerLoads.keepsAsking`), since the rounds are that line's only orders and readings, the first order after a contact collects runs that ended while it was away, and the next order names the ended runs the home kept.
 A task that only waits on the captain, a review or a check keeps nothing going, so an app at rest with a card up starts no sampling programs every two seconds; a turn's start and end are task writes, so the feed hears both at once.
 Automatic placement asks with `readCurrent`, which renews demand and, when no round is running, as at rest, starts one and waits for it, so a start at rest still reads fresh numbers; while a round is already running it waits for that round instead.
-Memory warnings read every completed round, and on a Mac the host's one-minute clock also reads each Mac in reach for them, so a warning at rest arrives within a minute.
+Memory warnings read every completed round, every four seconds while only a Use cell asks, and on a Mac the host's one-minute clock also reads each Mac in reach for them, so a warning at rest arrives within a minute.
 That one-minute reading exists only for Macs, where it also watches the file change service, so a Linux or Windows home, and a work computer that is not a Mac, reads no memory at rest: a warning there, such as one for a finished task's leftover programs, waits for the next crew work or screen ask.
 A read already in flight stays bounded by its timeout.
 Closing the core stops the loop and invalidates the receiver.
@@ -1331,6 +1345,7 @@ The home's own working copies and each computer's that runs work go by the same 
   The read uses the project's folder as it stands, which can have moved again since the task started.
   Out of reach, this Mac reads what it brought last.
   Another branch the crewmate checked out there to deliver (INF-2490) comes home to the task's own ref for it, `refs/infinitary/checked-out/<task>`, so a branch of the same name here never moves; `open_change` reads and, on a plain Git host, sends it from there.
+  A contributor review's update the crewmate pushed to the contributor's repository is read from the host's own ref of the pull request's head instead, fetched here before a repair declaration's lineage read (docs/forge.md, "A requested merge").
   A story is prepared for the branch the working copy there has checked out, and at its commit, as one here is (`PlacedCopies.checkoutThere`).
   The home asks a computer for its checkout, or for another branch, only on the current work major; an older computer must update before sending another branch.
 - **Opening, checking and merging** stay this Mac's, with its own sign-in: a crewmate there calls `open_change`, `check_change`, `show_merge_card` and `download_artifact` as one here does, and the home does each (`inf:work:open-change`, `inf:work:check-change`, `inf:work:show-merge-card`, `inf:work:download-artifact`).
@@ -1603,6 +1618,7 @@ The signals' kept answers are read again against each computer's room on every p
 A start pick on a computer refused only for room or a better model elsewhere chooses it (`pickable`); a wait pick waits while that computer is busy or out of reach and starts there once it has room.
 Unsure, a failed or bounded-out answer, the use switched off, or a pick that no longer fits leaves the ordinary rules to choose, so an ordinary task can then still land on a computer a direction keeps for other work.
 A start the model chose records `picked` on the snapshot, with the answering model and the direction that decided when the answer named one, and Details and Activity say the decision model picked it, reading the standing directions, or quote the direction it followed; a wait quotes it in its words, a hold among them.
+The line that quotes the direction is a saved fact, worded in the reader's language in Activity and the record's Activity, and it names the first mate's own computer as this computer, which another computer's window names by its name (`placementReasonSaid`).
 A quote holds a long direction's opening, up to 160 characters (`directionQuote`).
 Settings -> Devices quotes it on each computer's row, from the newest answer that named a direction: that the direction sends work there, keeps work off it, or keeps new work off it for now (`inf:computers:directions`); the line goes once that direction is revised or retired, or, for an answer read from the clock or from someone's use, once its quarter hour ends.
 A native decision model keeps the two questions, which read no time and no presence, so with it, or with the use off, the hours in a direction reach only the first mate.
@@ -1693,6 +1709,7 @@ The first mate sets it only from the captain's words, never by judging, and only
   Removing that computer forgets each task's own Runs on that names it, as each project's moves home, so the task follows its parent's or its project's (`TaskService.placement.forgetRunsOn`, called from `stopTasksOn`).
 - **Where the captain sees it.**
   The task record's Details has a read-only Runs on row once a computer that runs work is on the list (for a task with no project, only once it or its parent has its own) (`TaskDetail.runsOn`, `TaskPlacement.runsOnFact`): where it started, or where it would start now, then its source, "This task", "Parent task" or "Project setting" (design skill `components/cards/TaskRecord`).
+  A window on another computer names the first mate's computer there, and in the Computer choice row, by its name (`docs/view.md`, "The first mate's own words").
   A card from the task names where it runs as before ("Fix the footer · on Mac mini").
 
 ## Moving a started task
@@ -1914,9 +1931,9 @@ The sign-ins a first mate kept on this same computer before it moved away become
   The safety rail protects the models the captain kept, which only the home's record holds, so the home judges a Codex or Grok account's own list there: this computer reports Pi's catalog for the account with the ids its own list named (`accountList`), and the home narrows that catalog by the same rail and protected ids as its own accounts (`narrowServedThere`, `src/core/models/piAccountLists.ts`), wherever it reads what this computer serves.
   A model the captain pins or places in a level stays listed there whenever the account's own list leaves it out, as it does here.
   Each account's own list is read when this computer first holds the account, after a sign-in, and once a day after its last try, whether that try succeeded or failed; the home also reads its own on each catalog pass and when Settings opens (`docs/model-lists.md`, "Where "served" comes from").
-  A Codex or Grok account's list is also read on each catalog pass, right after pi.dev is asked again, as at the home (`docs/model-lists.md`, "Where "served" comes from").
-  An allowance read starts a list read only when the account has never been tried or its last try is a day old, since Claude's read starts its client and holds the login's store.
-  A read that could not start while a session held that store is not a try, so the next allowance read starts it again.
+  Every account's list is also read on each catalog pass, as at the home: a Codex or Grok account's right after pi.dev is asked again, and a Claude account's client list beside any work on that account (`docs/model-lists.md`, "Where "served" comes from").
+  An allowance read starts a list read only when the account has never been tried or its last try is a day old, since Claude's read starts a client of its own.
+  A read that could not start, or that a sign-in or sign-out ended, while that login's store was being rewritten is not a try, so the next allowance read starts it again.
   An allowance reading that names a different plan than the account's previous reading did (Claude's saved `subscriptionType`, Codex's `plan_type`) starts that account's list read once, as at the home (`PlanWatch`).
   For a custom model, the home opens only the account-free control plane and names this computer's checked account; this computer builds the runtime on its own connection.
   After the home restarts, it adopts the conversation with this computer's account again, without requiring a matching custom connection at the home.
@@ -2146,11 +2163,16 @@ The ledger's `shapes` lists each such area's stores by name: the account vault's
 A line outside the four adapter folders that reads one of them fails the check, except a read the ledger holds with a listed reason, such as Settings drawing the home's own rows, or with the part that merges it.
 Like the baseline readings, a file's reads may fall but never rise, so a new rule reads the shape through the port instead.
 
+The `holds` area of `shapes` checks task gates in every folder, including adapters, outside `src/core/tasks/taskHolds.ts`.
+Use `taskHolds` for an action or `liveGate` and `liveGates` for live gate facts.
+`scripts/hold-reads.ts` counts lines that test a raw gate’s presence, read its kind or pass it to another helper, including through local aliases.
+The ledger allows a raw read only for `hold storage` (saving or reading a record), `hold writer` (setting or comparing a gate) or `hold wording` (describing a saved or proposed gate).
+
 Three more readings hold today's counts per file in the ledger's `flags`, `names` and `twins`, each slice with a listed reason or the part of INF-11366's plan that removes it, and refuse only a rise, so a change that removes one still passes; the refusal names the slice that would pass.
 `flags` counts the later lines of a file that read a flag derived from a place branch: after `const placed = machine !== LOCAL_MACHINE_ID;`, every line that names `placed`.
 `names` counts the other lines that name a place: `placed` and `elsewhere` in a file that handles a computer's id, and `computerId` compared with `null` or `undefined`; a file where those two words mean something else lists why in `wordsOnly`.
 `twins` counts the stems exported both as `<stem>Here` and as `<stem>There`, such as `noModelHere` and `noModelThere`, whose base names differ so the place-named copy rule above does not see them.
-A slice that stands names one of the seven reasons; the first change to carry the baselines sets them against a base that holds none, and later changes never raise what a part merges.
+A slice that stands names one of the seven reasons for a difference between computers or, for `holds` only, one of the three hold reasons; the first change to carry the baselines sets them against a base that holds none, and later changes never raise what a part merges.
 
 ## The checks
 

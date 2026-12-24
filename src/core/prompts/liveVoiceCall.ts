@@ -34,7 +34,8 @@ import type { Said, VoiceSetup, VoiceTool } from "../call/voiceSession";
  * reads the whole card.
  * Rule 1 names how the voice speaks on later calls, and rule 2 limits itself to
  * this call, because under rule 2 alone Gemini and GPT-Live answered "From now
- * on, talk a bit slower on calls." themselves, so the lasting Pace never changed.
+ * on, talk a bit slower on calls." themselves, so the lasting Pace never changed;
+ * GPT-Live's delegation policy names the same wish for the same reason.
  * Words that add to a request under way go to work again as the whole
  * request: a provider can end a turn at a pause mid-sentence, and a voice told
  * only to start each request once never sent "important card" of "show me the
@@ -307,9 +308,10 @@ Delegate to the backend when:
 - The captain asks for any of that, or for anything not already said on this call.
 - The captain's words finish, add to or correct a request, even one already under way or one that sounded whole: words that make sense joined to the end of it finish it, and work under way never hears words said after it started.
 - The captain asks for something more while earlier work runs, even as you tell them an earlier result. Delegate each request.
+- The captain states a wish or preference for how things go from now on, how you speak on later calls included.
 
 Do not delegate when:
-- It is small talk, a hearing check or "say that again".
+- It is small talk, a hearing check, "say that again" or an ask about how you speak on this call.
 - What was already said on this call or the card note's own words answer the question. A question about the card in front that its note does not answer is delegated.
 - The captain says a request already under way again, with nothing new. Say you're still on it.
 

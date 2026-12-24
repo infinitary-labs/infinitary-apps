@@ -3,6 +3,7 @@ import type { ClaudeAccessSource } from "@shared/claudeAccess";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import type { BackendId, ProviderUnavailable } from "@shared/providers";
 import type { AuthInteractionBridge } from "../pi/piAuth";
+import type { ModelRuntime } from "../pi/types";
 import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credentialHealth";
 
 /**
@@ -132,6 +133,13 @@ export type AccountLoginRequest = AccountRef & {
 export interface AccountBackend {
   readonly id: BackendId;
   /**
+   * Providers this backend overrides within its backend id. A provider whose
+   * id is listed here uses this backend instead of the id's default, so
+   * Mistral Vibe keeps Pi's session backend while owning its account login,
+   * health and runtime.
+   */
+  readonly providers?: readonly string[];
+  /**
    * Auth methods this backend offers for a provider, for the connect UI.
    * The renderer speaks only of subscriptions and keys - never of harnesses.
    */
@@ -166,6 +174,20 @@ export interface AccountBackend {
   status(account: AccountRef): Promise<AccountStatus>;
   /** Locations for direct injection at spawn. Never a secret. */
   binding(account: AccountRef): AccountBinding;
+  /** Build this account's own runtime, when the backend owns it (Mistral Vibe). */
+  runtimeFor?(account: AccountRef): Promise<ModelRuntime>;
+  /** The already-settled runtime for one account, when this backend owns it. */
+  settledRuntime?(accountId: string): ModelRuntime | undefined;
+  /**
+   * Refresh this account's served model catalog, when its provider has one.
+   * Answers whether the refresh landed (false when no runtime or it failed).
+   */
+  refreshCatalog?(
+    account: { accountId: string; providerId: string },
+    options?: { force?: boolean },
+  ): Promise<boolean>;
+  /** When the provider's model catalog was published, when it knows. */
+  catalogDate?(account: AccountRef): Promise<number | undefined>;
   /**
    * Drop any cached handle on an account's store, so a removed account
    * leaves nothing behind that could still reach it.

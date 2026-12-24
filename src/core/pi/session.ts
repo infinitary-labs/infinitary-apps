@@ -25,6 +25,7 @@ import { personalPluginSource, personalResources } from "../session/personalReso
 import { projectSkillFolders } from "../session/projectResources";
 import {
   admits,
+  type ControlProfile,
   LOCAL_MACHINE_ID,
   type ModelSession,
   type SessionFactory,
@@ -33,12 +34,17 @@ import {
 } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
 import { claimStagingFolder } from "../session/stagingFolders";
+import { rememberVibeSessionCwd } from "../vibe/sessionCwd";
 import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
-import { PI_CONTROL_PROFILE } from "./controlProfile";
+import { controlProfileForModelProvider, PI_CONTROL_PROFILE } from "./controlProfile";
 import { type PersistentState, persistentRuntime } from "./crewPersistent";
 import { speedRuntime } from "./crewSpeed";
 
-export { PI_CONTROL_PROFILE } from "./controlProfile";
+export {
+  controlProfileForModelProvider,
+  MISTRAL_VIBE_CONTROL_PROFILE,
+  PI_CONTROL_PROFILE,
+} from "./controlProfile";
 
 import { createEventBashTool, type EventBashInput } from "./bashTool";
 import { fencedPiReadTools } from "./fencedTools";
@@ -227,6 +233,7 @@ async function openOneShot(
     noTools: "builtin",
     customTools: piToolsOf(spec.tools),
   });
+  rememberVibeSessionCwd(session.sessionId, spec.cwd);
   sentRequests.set(session, observed.requests);
   return new PiOneShotSession(session, spec.owner);
 }
@@ -290,6 +297,7 @@ async function openRolling(
     noTools: "builtin",
     customTools: piToolsOf(spec.tools),
   });
+  rememberVibeSessionCwd(session.sessionId, spec.cwd);
   sentRequests.set(session, observed.requests);
   // Resume can restore a previous medium/high from the JSONL; pin the
   // spec's level again so a grok-4.6 rebind cannot inherit an unbounded
@@ -452,6 +460,7 @@ async function openCoding(
     tools: [...builtins, ...customTools.map((tool) => tool.name)],
     customTools,
   });
+  rememberVibeSessionCwd(session.sessionId, spec.cwd);
   sentRequests.set(session, observed.requests);
   gatePiCalls(session, spec);
 
@@ -536,8 +545,13 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
       if (binding.backend !== "pi") {
         throw new Error(`A Pi session cannot serve a ${binding.backend} binding.`);
       }
-      if (!admits(PI_CONTROL_PROFILE, spec.needs)) {
-        throw new Error("A Pi session cannot steer the way this session needs.");
+      const controlProfile = controlProfileForModelProvider(spec.model?.provider);
+      if (!admits(controlProfile, spec.needs)) {
+        throw new Error(
+          controlProfile === PI_CONTROL_PROFILE
+            ? "A Pi session cannot steer the way this session needs."
+            : "Mistral Vibe cannot serve native steer; its control profile reports followup-queue only.",
+        );
       }
       if (spec.builtins === "coding") {
         if (spec.shape.turns !== "rolling") {

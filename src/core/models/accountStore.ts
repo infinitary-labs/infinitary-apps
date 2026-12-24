@@ -311,10 +311,7 @@ export function createAccountStore(
     if (!account) return undefined;
     if (!isPi(account.providerId)) return ownLists.refresh(accountId);
     piTried.set(accountId, now());
-    const landed = await pi.refreshCatalog(
-      { accountId, providerId: account.providerId },
-      { force },
-    );
+    const landed = await vault.refreshPiCatalog(accountId, { force });
     if (force && !landed) return "failed";
     return ownLists.reads(account.providerId) ? ownLists.refresh(accountId) : "ok";
   };

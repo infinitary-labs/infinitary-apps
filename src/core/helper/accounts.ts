@@ -1,6 +1,5 @@
 import { join } from "node:path";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
-import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import type { ModelCheck } from "@shared/modelCheck";
@@ -28,6 +27,7 @@ import { createQuotaHttp, type QuotaHttp } from "../quota/http";
 import { PushedQuotaStore, pushedProviderViews } from "../quota/pushedQuota";
 import { mergeStaleProviders } from "../quota/quotaService";
 import { readStandIns } from "../standIns";
+import type { VibeAccountBackendOptions } from "../vibe/vibeAccountBackend";
 
 /**
  * A computer that runs work's own sign-ins (docs/helper.md, "Its own
@@ -138,6 +138,8 @@ export type ComputerAccountsOptions = {
   dataDir: string;
   clientVersion?: string;
   antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
+  /** Stand-ins for Mistral Vibe's `vibe-acp` and clock, used by tests. */
+  vibe?: VibeAccountBackendOptions;
   onAllowance: (snapshot: QuotaSnapshotView) => void;
   /** The allowance's requests; the providers' own endpoints unless a test stands in its own. */
   http?: QuotaHttp;
@@ -210,6 +212,7 @@ export async function startComputerAccounts(
     paths: { accountsDir },
     ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
     ...(options.antigravity ? { antigravity: options.antigravity } : {}),
+    ...(options.vibe ? { vibe: options.vibe } : {}),
     store: {
       pi,
       backends: [claude],
@@ -241,9 +244,10 @@ export async function startComputerAccounts(
     health,
     allowance: sensor,
     antigravity,
+    vibe,
     servedStarters,
   } = own;
-  const providers = () => providerViewsOf(vault, base, [claude, antigravity.backend]);
+  const providers = () => providerViewsOf(vault, base, [claude, antigravity.backend, vibe.backend]);
   const pushed = new PushedQuotaStore();
   // What sessions here said of each account's windows, laid over every
   // reading here as the home lays its own (`OwnAllowance.pushedWords`), so
@@ -266,18 +270,17 @@ export async function startComputerAccounts(
       refusalEnded: words.refusalEnded,
       pushed: (at) =>
         pushedProviderViews(
-          vault.list(ANTIGRAVITY_PROVIDER_ID).flatMap((account) => {
+          vault.list().flatMap((account) => {
             const entry = quotaEntryForPiProvider(account.providerId);
-            return entry
-              ? [
-                  {
-                    accountId: account.id,
-                    accountLabel: account.label,
-                    quotaId: entry.quotaId,
-                    providerLabel: entry.label,
-                  },
-                ]
-              : [];
+            if (!entry || entry.sensed) return [];
+            return [
+              {
+                accountId: account.id,
+                accountLabel: account.label,
+                quotaId: entry.quotaId,
+                providerLabel: entry.label,
+              },
+            ];
           }),
           (id) => pushed.windowsFor(id),
           at,
@@ -292,6 +295,9 @@ export async function startComputerAccounts(
     latest && stampSnapshot(latest, (accountId) => vault.servesOnCredits(accountId));
   let reading: Promise<QuotaSnapshotView | null> | undefined;
   const readAllowance = (reason: string): Promise<QuotaSnapshotView | null> => {
+    if (reason !== "pushed" && reason !== "account-changed") {
+      void vibe.checkUsage().catch(() => undefined);
+    }
     // Each account's own model list is read here when it is first seen and
     // once a day after its last try, whether that try succeeded or failed;
     // the home reads its own on its catalog pass (docs/model-lists.md,
@@ -350,6 +356,13 @@ export async function startComputerAccounts(
     },
     noteCutOff,
     { served, accountsDir },
+  );
+  vibe.connect(
+    vault,
+    pushed,
+    { refresh: async (reason) => (await readAllowance(reason)) ?? undefined },
+    noteCutOff,
+    accountsDir,
   );
   // A move is news to the home, which raises its one card about it.
   void antigravity.settled().then((settled) => {

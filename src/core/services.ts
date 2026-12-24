@@ -229,7 +229,7 @@ async function buildServices(
     onCatalogSettled: () => onCatalogSettled(),
     newModels: boardNewModels,
   });
-  const { vault, served, checkAccount, readStale, antigravity } = own;
+  const { vault, served, checkAccount, readStale, antigravity, vibe } = own;
   startTimings.mark("pi-accounts");
   await vault.warm();
   startTimings.mark("account-warm");
@@ -454,15 +454,14 @@ async function buildServices(
     copies: () => budgetCopies(),
     computers: () => workComputers(),
   });
-  const quota = homeQuota.quota;
+  const { quota, catalogModels: quotaCatalogModels, noteCutOff, recordClaudeRateLimit } = homeQuota;
   const laidBudgets = (signIns: ComputerSignIns | null) =>
     withBudgetRows(signIns, homeQuota.budgetRowOf, (id) => vault.cutOff(id), ticker.now());
   antigravity.connect(vault, homeQuota.pushed, quota, homeQuota.noteCutOff, {
     served,
     accountsDir: paths.accountsDir,
   });
-  const quotaCatalogModels = homeQuota.catalogModels;
-  const { recordClaudeRateLimit, noteCutOff } = homeQuota;
+  vibe.connect(vault, homeQuota.pushed, quota, homeQuota.noteCutOff, paths.accountsDir);
   const savedQuota = quota.latest();
   if (savedQuota) placedWork.observe("home", savedQuota);
   // The run-out cards and saved-reset use (docs/quota.md); attached once the

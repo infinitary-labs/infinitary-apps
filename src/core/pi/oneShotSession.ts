@@ -1,6 +1,6 @@
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
-import type { ModelSession, SessionEvent, SessionImage } from "../session/session";
-import { PI_CONTROL_PROFILE } from "./controlProfile";
+import type { ControlProfile, ModelSession, SessionEvent, SessionImage } from "../session/session";
+import { controlProfileForModelProvider, PI_CONTROL_PROFILE } from "./controlProfile";
 import { holdingRecoverableAttempt, rewriteTimedOutTurn } from "./failedTurns";
 import { replyEffort, type WireEffort } from "./piCardWriter";
 import { piSessionEvents } from "./piEvents";
@@ -12,7 +12,7 @@ import { keepSentEffort, withReportFacts } from "./sessionReportFacts";
 const ONE_QUESTION_TEXT = "A one-shot session answers one question.";
 
 export class PiOneShotSession implements ModelSession {
-  readonly controlProfile = PI_CONTROL_PROFILE;
+  readonly controlProfile: ControlProfile;
   private asked = false;
   private disposed = false;
   /** The failure an `abort(failure)` asked the cut turn to report. */
@@ -28,6 +28,7 @@ export class PiOneShotSession implements ModelSession {
     private readonly session: AgentSession,
     private readonly owner: string,
   ) {
+    this.controlProfile = controlProfileForModelProvider(session.model?.provider);
     if (session.agent) keepSentEffort(session.agent, (sent) => (this.sent = sent));
   }
 

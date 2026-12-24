@@ -50,12 +50,13 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
       });
       continue;
     }
-    if (entry.backend === "pi") {
+    const providerBackend = entry.backend === "pi" ? sources.backends.get(entry.id) : undefined;
+    if (entry.backend === "pi" && !providerBackend) {
       const view = piViews.get(entry.id);
       if (view) views.push(view);
       continue;
     }
-    const backend = sources.backends.get(entry.backend);
+    const backend = providerBackend ?? sources.backends.get(entry.backend);
     if (!backend) continue;
     const authTypes = backend.authTypes(entry.id);
     // A backend with no way to sign in is listed only when it can say why
@@ -90,7 +91,12 @@ export function providerViewsOf(
 ): ProviderView[] {
   return buildProviderViews({
     piProviders: () => pi.providers(),
-    backends: new Map(backends.map((backend) => [backend.id, backend] as const)),
+    backends: new Map(
+      backends.flatMap((backend) => [
+        [backend.id, backend] as const,
+        ...(backend.providers ?? []).map((providerId) => [providerId, backend] as const),
+      ]),
+    ),
     accounts: () =>
       vault.list().map((account) => ({
         providerId: account.providerId,

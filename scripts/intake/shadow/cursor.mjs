@@ -9,15 +9,16 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { GITHUB_SENDS, windowOf } from "../sending.mjs";
 import { dayOf } from "./day.mjs";
 
 /**
  * `since` for owed-items, from `cursor`, the newest one a run kept: its window start on the same
- * Pacific day, or null on the day's first run, which reads every open item's comments as the local
- * day's first round does.
+ * Pacific day, as `windowOf` widens it, or null on the day's first run, which reads every open item's
+ * comments as the local day's first round does.
  */
-export function sinceFrom(cursor, now) {
-  return cursor?.day === dayOf(now) ? (cursor.since ?? null) : null;
+export function sinceFrom(cursor, now, sends = GITHUB_SENDS) {
+  return windowOf(cursor?.day === dayOf(now) ? (cursor.since ?? null) : null, sends);
 }
 
 /** Whether `kept`, an item's act time in a cursor, is `act` or newer; false when either is missing. */

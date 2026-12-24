@@ -739,6 +739,18 @@ describe("what a local round lists beside GitHub's side", () => {
     ]);
   });
 
+  // The review of the sending part: a bug GitHub answered hears what its reproduce step found.
+  it("lists a handed-over issue a waiting task carries once a step on it finished after the crew's reply", () => {
+    const listed = (finished: string) =>
+      owedItems({
+        open: [item(1715, hoursAgo(20), { labels: ["bug", "needs reproduce"], comments: 1 })],
+        comments: [byBot(1715, hoursAgo(19), false)],
+        local: beside({ waiting: [1715], news: [{ number: 1715, at: finished }] }),
+      }).batches;
+    expect(listed(hoursAgo(2))).toEqual([[1715]]);
+    expect(listed(hoursAgo(19.5))).toEqual([]);
+  });
+
   it("counts the workflow account's crew reply as the crew's, and none of its other comments", () => {
     const listed = (crewReply: boolean) =>
       owedItems({

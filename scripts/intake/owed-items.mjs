@@ -16,7 +16,7 @@ import { HANDOFF_LABELS, LISTING_REPORT, REGISTRY_BRANCH, REGISTRY_LISTING } fro
 import { readMethodTemplates } from "./draft-check.mjs";
 import { inFlightFrom, readTaskAnswers } from "./in-flight.mjs";
 import { isAutomation, isBotCrewReply, loginOf, WORKFLOW_BOT, WRITES } from "./outside.mjs";
-import { GITHUB_SENDS, LOCAL_AFTER } from "./sending.mjs";
+import { GITHUB_SENDS, LOCAL_AFTER, windowOf } from "./sending.mjs";
 
 export const BATCH_SIZE = 20;
 /** GitHub's largest page; a saved page holding fewer items is a list's last. */
@@ -78,8 +78,8 @@ const issueOf = (comment) => Number(String(comment.issue_url ?? comment.issue ??
  * is given by a local round alone, which shares the open issues with GitHub's side: `now`; `sends`,
  * whether GitHub's side posts; `news`, items a finished step has something to say on, with when;
  * and `waiting`, items a live waiting task carries. Then an issue GitHub handed over is listed
- * until a waiting task carries it, and, while GitHub posts, an unlabeled one only once GitHub left
- * it for `LOCAL_AFTER`.
+ * until a waiting task carries it and again on news, and, while GitHub posts, an unlabeled one only
+ * once GitHub left it for `LOCAL_AFTER`.
  */
 export function owedItems({
   since = null,
@@ -131,8 +131,8 @@ export function owedItems({
     if (flying.has(item.number)) return skipped.inFlight++;
     const seen = byItem.get(item.number) ?? [];
     const handedOver = HANDOFF_LABELS.some((name) => labels.includes(name));
-    // An issue GitHub handed over holds the workflow account's reply and no check note, so there
-    // that account's comment is the crew's without a read of its words.
+    // On an open issue that account writes only replies and the timer's reminder, which comes only
+    // after a crew reply, so counting either as the crew's never hides that a first reply is owed.
     const fromGitHub = (c) => c.crewReply || (handedOver && loginOf(c) === WORKFLOW_BOT);
     // A bot's comment and the crew's own comments never move the item's clock.
     const crew = seen.filter((c) => fromGitHub(c) || (!isAutomation(c) && canWrite(c))).map((c) => at(c.created_at));
@@ -154,11 +154,12 @@ export function owedItems({
     const newAct = newestOutside !== null && (newestCrew === null || newestOutside > newestCrew);
     if (local && !item.pull_request) {
       const entry = { number: item.number, key: newestOutside ?? created, act: Math.max(created, newestOutside ?? -Infinity) };
+      const hasNews = news.has(item.number) && (newestCrew === null || news.get(item.number) > newestCrew);
       if (handedOver) {
-        if (waiting.has(item.number) && !newAct) return skipped.unchanged++;
+        if (waiting.has(item.number) && !newAct && !hasNews) return skipped.unchanged++;
         return newestCrew === null && wholeHistory ? fresh.push({ ...entry, key: created }) : follow.push(entry);
       }
-      if (news.has(item.number) && (newestCrew === null || news.get(item.number) > newestCrew)) return follow.push(entry);
+      if (hasNews) return follow.push(entry);
       const owedFrom =
         newestCrew === null && wholeHistory
           ? created
@@ -445,12 +446,6 @@ function sinceOf(value) {
   }
   return since;
 }
-
-/**
- * The start of a local round's window. While GitHub's side posts, a round takes up what GitHub left
- * for `LOCAL_AFTER`, so it looks that much further back than the previous round's start.
- */
-const windowOf = (since) => (since === null || !GITHUB_SENDS ? since : new Date(at(since) - LOCAL_AFTER).toISOString());
 
 /** What the task record is asked for: news since the previous round, and waiting tasks once an open issue was handed over. */
 const recordScope = (since, saved, now) => ({

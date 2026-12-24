@@ -39,7 +39,7 @@ A record written by another tool does not count (`docs/public-ci.md`, "The Caref
 
 Open an issue from one of its forms: a problem, an idea or a question.
 Inside the app, `/feedback` in the message box writes a problem or an idea for you, with the app's diagnostics and no personal details.
-An issue opened from a form or with `/feedback`, and a new pull request from your own copy of the project, is labeled `needs triage` until the maintainers' crew answers, usually within two working days. Each answer opens with a line saying an AI agent working for the project's maintainer wrote it; a plain answer goes out under the maintainer's standing direction, and anything unusual waits for the maintainer.
+An issue opened from a form or with `/feedback`, and a new pull request from your own copy of the project, is labeled `needs triage` until the maintainers' crew answers, usually within two working days. Each answer opens with a line saying an AI agent working for the project's maintainer wrote it; a plain answer goes out under the maintainer's standing direction or, for an issue's first answer while GitHub posts those (`docs/outside-intake.md`, "On GitHub"), once the project's scripted checks pass it, and anything unusual waits for the maintainer.
 
 The answer says what happens next, with a label:
 

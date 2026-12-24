@@ -136,23 +136,30 @@ export function gateBatch({ batch, digest, drafts, verdicts, metas, releases, st
   const decisions = [];
   const byNumber = (list) => new Map((list ?? []).map((entry) => [entry.number, entry]));
   const digests = byNumber(digest?.items);
+  const batchRead = Boolean(digest);
   const verdictsBy = byNumber(verdicts?.verdicts);
   const draftsBy = byNumber(drafts?.drafts);
   const skipped = byNumber(drafts?.skipped);
   const record = (number, decision) => {
     // An agent a limit stopped leaves no file, so its items count as unfinished, never as held.
     const finished = Boolean(drafts) && (decision.decision === "skip" || Boolean(verdicts));
-    const action = actionFor({ decision, digest: digests.get(number), meta: metas[number], finished });
+    const action = decision.decision === "unread" ? { post: false, label: null } : actionFor({ decision, digest: digests.get(number), meta: metas[number], finished });
     decisions.push({ ...decision, action });
   };
   for (const number of batch) {
     const draft = draftsBy.get(number);
-    const actAt = metas[number] ? newestOutsideAct(metas[number]) : null;
-    if (!digests.has(number)) {
-      const reason = digest ? "not in the digest; it is read again after a new outside act or on the next Pacific day" : "the batch's read left no digest";
+    const newest = metas[number] ? newestOutsideAct(metas[number]) : null;
+    const digest = digests.get(number);
+    // A decision is about the act the reader saw, so a comment written while the agents ran never
+    // counts as answered.
+    const actAt = digest ? (digest.actAt ?? null) : newest;
+    if (digest && newest !== null && Date.parse(actAt) !== Date.parse(newest)) {
+      record(number, { number, actAt, decision: "unread", reasons: ["someone wrote on it after the reader read it, so a later run reads it again"] });
+    } else if (!digest) {
+      const reason = batchRead ? "not in the digest; it is read again after a new outside act or on the next Pacific day" : "the batch's read left no digest";
       record(number, { number, actAt, decision: "unread", reasons: [reason] });
     } else if (draft) {
-      const result = decide({ draft, digest: digests.get(number), verdict: verdictsBy.get(number), meta: metas[number], releases, strategyFile, pagePath });
+      const result = decide({ draft, digest, verdict: verdictsBy.get(number), meta: metas[number], releases, strategyFile, pagePath });
       const passed = result.decision === "would-send" ? { passed: hashOf(draft.body) } : {};
       record(number, { number, actAt, kind: draft.kind, noMark: Boolean(draft.noMark), offer: draft.offer ?? null, ...result, ...passed, ...(result.decision === "refused" ? {} : { body: draft.body }) });
     } else {

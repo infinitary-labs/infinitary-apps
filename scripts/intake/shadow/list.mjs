@@ -12,9 +12,9 @@ import { HANDOFF_LABELS } from "../../intake-labels.mjs";
 import { readMethodTemplates } from "../draft-check.mjs";
 import { isBotCrewReply } from "../outside.mjs";
 import { loginsToRead, owedItems } from "../owed-items.mjs";
+import { GITHUB_SENDS, postsUntil } from "../sending.mjs";
 import { dropAlreadyRead, sinceFrom } from "./cursor.mjs";
 import { DAY_ZONE, dayOf } from "./day.mjs";
-import { GITHUB_SENDS, postsUntil } from "../sending.mjs";
 import { gitHubReader } from "./github.mjs";
 import { isOwnRun } from "./newest-artifact.mjs";
 

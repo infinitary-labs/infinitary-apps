@@ -73,8 +73,8 @@ const jsonUnder = (dir, pattern) => {
 };
 
 /**
- * The newest digest of each item from the source run's digests, dated by its gate's decisions, and
- * the previous hand-off's, so an item handed over days ago keeps its digest while it waits.
+ * The newest digest of each item, by the act its reader saw, from the source run's digests and the
+ * previous hand-off's, so an item handed over days ago keeps its digest while it waits.
  */
 export function readDigests({ source, previous }) {
   const digests = new Map();
@@ -82,9 +82,8 @@ export function readDigests({ source, previous }) {
     const before = digests.get(number);
     if (actAt && (!before || Date.parse(actAt) >= Date.parse(before.actAt))) digests.set(number, { actAt, digest });
   };
-  for (const file of jsonUnder(previous, /^digests-\d+\.json$/)) for (const { actAt, ...digest } of file.items) keep(digest.number, actAt, digest);
-  const acts = new Map(jsonUnder(source, /^gate-\d+\.json$/).flatMap((gate) => gate.decisions.map((d) => [d.number, d.actAt])));
-  for (const file of jsonUnder(source, /^digest-\d+\.json$/)) for (const digest of file.items) keep(digest.number, acts.get(digest.number), digest);
+  for (const file of [...jsonUnder(previous, /^digests-\d+\.json$/), ...jsonUnder(source, /^digest-\d+\.json$/)])
+    for (const { actAt, ...digest } of file.items) keep(digest.number, actAt, digest);
   return digests;
 }
 

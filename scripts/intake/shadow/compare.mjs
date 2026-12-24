@@ -51,7 +51,7 @@ export function compareItem(decision, replies) {
   const local = replies.find((reply) => reply.number === decision.number && decision.actAt && Date.parse(reply.createdAt) > Date.parse(decision.actAt));
   const shadowDisposition = decision.noMark ? "none" : (decision.disposition ?? null);
   const row = { number: decision.number, actAt: decision.actAt ?? null };
-  if (decision.decision === "skip" || decision.decision === "unread" || decision.decision === "refused") {
+  if (UNDECIDED.has(decision.decision)) {
     return { ...row, outcome: "not-comparable", shadow: decision.decision, local: local?.disposition ?? null };
   }
   const shadow = decision.decision === "would-send" ? shadowDisposition : "hold";
@@ -60,17 +60,19 @@ export function compareItem(decision, replies) {
   return { ...row, outcome: local.disposition === shadowDisposition ? "agree" : "differ", shadow, local: local.disposition };
 }
 
+/** What says nothing of whether GitHub's side would have answered the act. */
+const UNDECIDED = new Set(["unread", "skip", "refused"]);
+
 /**
  * One decision for each item and outside act: a later run that read the same act again adds no
  * row. A decided read wins over an unread, skipped or refused one of the same act.
  */
 export function oneDecisionPerAct(decisions) {
-  const undecided = new Set(["unread", "skip", "refused"]);
   const kept = new Map();
   for (const decision of decisions) {
     const key = `${decision.number}@${decision.actAt ?? ""}`;
     const before = kept.get(key);
-    if (!before || (undecided.has(before.decision) && !undecided.has(decision.decision))) kept.set(key, decision);
+    if (!before || (UNDECIDED.has(before.decision) && !UNDECIDED.has(decision.decision))) kept.set(key, decision);
   }
   return [...kept.values()];
 }
@@ -102,36 +104,37 @@ export function usageReport(usages) {
   return { items: items.size, reads, total, perItem, limitedAt: limited?.startedAt ?? null, ranBeforeLimit: ran.size };
 }
 
-/** How many acts the local round answered must be compared before GitHub's side may post. */
+/** How many distinct items the local round answered must be compared before GitHub's side may post. */
 export const COMPARED_BEFORE_SENDING = 100;
 
 const wouldPost = (decision) => (decision.action ? decision.action.post : decision.decision === "would-send");
 
+const distinct = (rows) => [...new Set(rows.map(({ number }) => number))].sort((a, b) => a - b);
+/** Every run's decisions on what a local round held; an act newer than the hold was not what it held. */
+const onHeld = (decisions, { number, at }) => decisions.filter((d) => d.number === number && !(at && d.actAt && Date.parse(d.actAt) > Date.parse(at)));
+
 /**
  * The held items GitHub's side would have answered: `held` names each item the local round held as
- * odd, with when it did. Every run's decision counts, never only the kept one, and an act newer
- * than the hold was not what the round held.
+ * odd, with when it did. Every run's decision counts, never only the kept one.
  */
-export function heldButPosted(decisions, held) {
-  const numbers = held
-    .filter(({ number, at }) => decisions.some((d) => d.number === number && wouldPost(d) && !(at && d.actAt && Date.parse(d.actAt) > Date.parse(at))))
-    .map(({ number }) => number);
-  return [...new Set(numbers)].sort((a, b) => a - b);
-}
+export const heldButPosted = (decisions, held) => distinct(held.filter((each) => onHeld(decisions, each).some(wouldPost)));
+
+/** The held items GitHub's side never decided, which show nothing of whether it would have answered them. */
+export const heldUndecided = (decisions, held) => distinct(held.filter((each) => onHeld(decisions, each).every((d) => UNDECIDED.has(d.decision))));
 
 /** The whole report: agreement over the acts the local round answered, per-act rows and usage. */
 export function compareShadow({ gates, usages, replies, held = null }) {
   const decisions = gates.flatMap((gate) => gate.decisions);
   const rows = oneDecisionPerAct(decisions).map((decision) => compareItem(decision, replies));
   const count = (outcome) => rows.filter((row) => row.outcome === outcome).length;
-  const comparable = rows.length - count("not-comparable");
+  const comparable = rows.filter((row) => row.outcome !== "not-comparable");
   const agreed = count("agree");
   return {
     rows,
     counts: Object.fromEntries(["agree", "differ", "local-only", "not-comparable"].map((o) => [o, count(o)])),
-    compared: comparable,
-    agreement: comparable ? agreed / comparable : null,
-    held: held && { items: new Set(held.map(({ number }) => number)).size, posted: heldButPosted(decisions, held) },
+    compared: distinct(comparable).length,
+    agreement: comparable.length ? agreed / comparable.length : null,
+    held: held && { items: distinct(held).length, posted: heldButPosted(decisions, held), undecided: heldUndecided(decisions, held) },
     usage: usageReport(usages),
   };
 }
@@ -150,15 +153,16 @@ function main() {
   }
   const c = report.counts;
   const share = report.agreement === null ? "none comparable" : `${Math.round(report.agreement * 100)}%`;
-  console.log(`Agreement with the local rounds, over the acts they answered: ${share} (${c.agree} same reply, ${c.differ} different disposition, ${c["local-only"]} held by the shadow but answered locally, ${c["not-comparable"]} not comparable).`);
+  console.log(`Agreement with the local rounds, over the acts they answered on ${report.compared} items: ${share} (${c.agree} same reply, ${c.differ} different disposition, ${c["local-only"]} held by the shadow but answered locally, ${c["not-comparable"]} not comparable).`);
   if (report.held) {
-    const { items, posted } = report.held;
+    const { items, posted, undecided } = report.held;
+    const named = (numbers) => (numbers.length ? `: ${numbers.map((n) => `#${n}`).join(", ")}` : "");
     const enough = report.compared >= COMPARED_BEFORE_SENDING;
-    console.log(`Of ${items} items the local round held as odd, GitHub would have answered ${posted.length}${posted.length ? `: ${posted.map((n) => `#${n}`).join(", ")}` : ""}.`);
+    console.log(`Of ${items} items the local round held as odd, GitHub would have answered ${posted.length}${named(posted)}; it never decided ${undecided.length}${named(undecided)}.`);
     console.log(
       posted.length || !enough
-        ? `Sending stays off: ${[...(enough ? [] : [`${report.compared} of ${COMPARED_BEFORE_SENDING} acts compared`]), ...(posted.length ? ["a held reply would have gone out"] : [])].join("; ")}.`
-        : `Sending may turn on: ${report.compared} acts compared and no held reply would have gone out.`,
+        ? `Sending stays off: ${[...(enough ? [] : [`${report.compared} of ${COMPARED_BEFORE_SENDING} items compared`]), ...(posted.length ? ["a held reply would have gone out"] : [])].join("; ")}.`
+        : `Sending may turn on: ${report.compared} items compared and no held reply would have gone out.`,
     );
   }
   const u = report.usage;

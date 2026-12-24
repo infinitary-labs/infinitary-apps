@@ -24,8 +24,8 @@ const LABEL_TRIES = 3;
 
 /**
  * What to do with one decided item from its facts read just now: `skip` with why, `label`, or
- * `post` with the label that goes on first. The gate judged earlier facts, so anything that moved
- * since then leaves the item alone: a new outside act starts a run of its own, and a crew reply or
+ * `post` with the label that goes on first. The agents and the gate saw earlier facts, so
+ * anything that moved since the read leaves the item alone: a new outside act starts a run of its own, and a crew reply or
  * a hand-off label means someone else has the item.
  */
 export function settle({ decision, meta, now }) {
@@ -35,7 +35,7 @@ export function settle({ decision, meta, now }) {
   if (meta.kind !== "issue" || meta.state !== "open") return { do: "skip", why: "not an open issue" };
   if ((meta.labels ?? []).some((name) => name === WAITING || HANDOFF_LABELS.includes(name))) return { do: "skip", why: "already labeled" };
   if (!owesReply(meta)) return { do: "skip", why: "a crew reply came first" };
-  if (Date.parse(newestOutsideAct(meta)) !== Date.parse(decision.actAt)) return { do: "skip", why: "someone wrote since the gate" };
+  if (Date.parse(newestOutsideAct(meta)) !== Date.parse(decision.actAt)) return { do: "skip", why: "someone wrote since it was read" };
   if (!action.post) return { do: "label", label: action.label };
   if (hasCrewReply(meta)) return { do: "skip", why: "the crew already replied" };
   if (!(now < postsUntil(meta.createdAt))) return { do: "skip", why: "the local round has it by now" };
@@ -68,7 +68,10 @@ export async function postReplies({ github, gh, owner, repo, decisions, now = Da
     }
   };
   const addLabel = (number, name) => again(() => github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: [name] }));
-  /** Hands an item whose reply went wrong to the local round, which reads what really landed. */
+  /**
+   * Hands an item whose reply went wrong to the local round, which reads what really landed. It is
+   * tried even after GitHub limited the reply, or a reply that landed would keep no label at all.
+   */
   const handBack = async (number, had) => {
     try {
       await addLabel(number, NEEDS_MAINTAINER);
@@ -132,8 +135,8 @@ export async function postReplies({ github, gh, owner, repo, decisions, now = Da
       }
       outcomes.push({ number, outcome: "posted", label: step.label, disposition: disposition ?? "none", failed: false });
     } catch {
-      await handBack(number, step.label);
-      outcomes.push({ number, outcome: "posted, its mark not applied", failed: true });
+      const handed = await handBack(number, step.label);
+      outcomes.push({ number, outcome: "posted, its mark not applied", failed: true, ...(handed ? {} : { why: "not labeled either" }) });
     }
     await pause(PAUSE_MS);
   }

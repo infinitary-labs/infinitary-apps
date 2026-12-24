@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { readMethodTemplates } from "../draft-check.mjs";
 import { isBotCrewReply } from "../outside.mjs";
+import { newestOutsideAct } from "./gate.mjs";
 import { gitHubReader } from "./github.mjs";
 
 export const REQUIRED_STATUSES = ["Contributor License Agreement", "PR raised with Infinitary's Careful review"];
@@ -25,7 +26,10 @@ const clip = (text, size) => {
 };
 const isBot = (user) => user?.type === "Bot" || /\[bot\]$/.test(user?.login ?? "");
 
-/** Reads every item of `numbers` as "What a round reads" says; an item it cannot read is named. */
+/**
+ * Reads every item of `numbers` as "What a round reads" says; an item it cannot read is named.
+ * `actAt` is the newest outside act among everything read, older comments than the reader gets too.
+ */
 export async function fetchItems(gh, numbers) {
   const permissions = new Map();
   const canWrite = async (user) => {
@@ -43,6 +47,8 @@ export async function fetchItems(gh, numbers) {
     try {
       const issue = await gh.read(`/{repo}/issues/${number}`);
       const all = await gh.readAll(`/{repo}/issues/${number}/comments?per_page=100`, { maxPages: 10 });
+      const facts = [];
+      for (const { user, created_at: createdAt } of all) facts.push({ bot: isBot(user), canWrite: await canWrite(user), createdAt });
       const comments = [];
       for (const comment of all.slice(-NEWEST_COMMENTS)) {
         comments.push({
@@ -63,6 +69,7 @@ export async function fetchItems(gh, numbers) {
         authorCanWrite: await canWrite(issue.user),
         labels: (issue.labels ?? []).map((label) => (typeof label === "string" ? label : label.name)),
         createdAt: issue.created_at,
+        actAt: newestOutsideAct({ createdAt: issue.created_at, comments: facts }),
         body: clip(issue.body, BODY_CHARS),
         commentCount: all.length,
         comments,

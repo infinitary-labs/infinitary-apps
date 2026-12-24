@@ -180,7 +180,7 @@ jobs:
             --claude "$RUNNER_TEMP/claude-code/node_modules/.bin/claude" \
             --out "$RUNNER_TEMP/reader.json" --usage "$RUNNER_TEMP/out/usage-reader-$INDEX.json"
       - name: Check the digest against its schema
-        run: node scripts/intake/shadow/digest.mjs --answer "$RUNNER_TEMP/reader.json" --batch "$ITEMS" --out "$RUNNER_TEMP/out/digest-$INDEX.json"
+        run: node scripts/intake/shadow/digest.mjs --answer "$RUNNER_TEMP/reader.json" --read "$RUNNER_TEMP/items.json" --batch "$ITEMS" --out "$RUNNER_TEMP/out/digest-$INDEX.json"
       - if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

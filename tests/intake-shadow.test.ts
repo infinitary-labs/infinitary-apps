@@ -22,11 +22,13 @@ import {
   compareItem,
   compareShadow,
   heldButPosted,
+  heldUndecided,
   localReplies,
   usageReport,
 } from "../scripts/intake/shadow/compare.mjs";
 import { dropAlreadyRead, nextCursor, sinceFrom } from "../scripts/intake/shadow/cursor.mjs";
-import { checkDigest } from "../scripts/intake/shadow/digest.mjs";
+import { checkDigest, dateDigest } from "../scripts/intake/shadow/digest.mjs";
+import { fetchItems } from "../scripts/intake/shadow/fetch-items.mjs";
 import { decide, gateBatch, owesReply } from "../scripts/intake/shadow/gate.mjs";
 import { gitHubReader } from "../scripts/intake/shadow/github.mjs";
 import {
@@ -634,6 +636,54 @@ describe("the digest's schema", () => {
   });
 });
 
+describe("the act a digest answers", () => {
+  // The review of the sending part: a reply never counts a comment its reader did not see as read.
+  it("is the newest outside one GitHub had when the item was read, never the reader's word", async () => {
+    const crewComments = Array.from({ length: 21 }, (_, i) => ({
+      user: { login: "maintainer-1", type: "User" },
+      created_at: `2026-12-19T10:${String(i).padStart(2, "0")}:00Z`,
+      body: "Looking at it.",
+    }));
+    const comments = [
+      {
+        user: { login: "octo-reporter", type: "User" },
+        created_at: "2026-12-19T09:10:00Z",
+        body: "Any news?",
+      },
+      ...crewComments,
+      {
+        user: { login: "github-actions[bot]", type: "Bot" },
+        created_at: "2026-12-19T11:00:00Z",
+        body: "A reminder.",
+      },
+    ];
+    const fetchImpl = async (url: string) => {
+      const { pathname } = new URL(url);
+      const body = pathname.endsWith("/comments")
+        ? comments
+        : pathname.endsWith("/permission")
+          ? { permission: pathname.includes("maintainer-1") ? "admin" : "read" }
+          : {
+              number: 412,
+              state: "open",
+              created_at: "2026-12-18T16:02:00Z",
+              user: { login: "octo-reporter", type: "User" },
+            };
+      return new Response(JSON.stringify(body), { status: 200 });
+    };
+    const gh = gitHubReader({
+      repository: "infinitary-labs/infinitary-apps",
+      token: "",
+      fetchImpl: fetchImpl as typeof fetch,
+    });
+    const read = await fetchItems(gh, [412]);
+    const answer = { items: [digestItem({ actAt: "2026-12-24T00:00:00Z" })] };
+    expect(dateDigest(checkDigest(answer, [412]), read).items[0].actAt).toBe(
+      "2026-12-19T09:10:00Z",
+    );
+  });
+});
+
 describe("token shapes", () => {
   it("finds each shape a planted report could carry, and none in an ordinary reply", () => {
     for (const shape of TOKEN_SHAPES)
@@ -898,7 +948,7 @@ describe("the gate", () => {
     const draft = { ...plainDraft(), body: `${answeredBody}\n${FAKE_TOKENS.anthropic}` };
     const [decision] = gateBatch({
       batch: [412],
-      digest: { items: [digestItem()] },
+      digest: { items: [digestItem({ actAt: "2026-12-19T09:10:00Z" })] },
       drafts: { drafts: [draft] },
       verdicts: { verdicts: [holdsVerdict()] },
       metas: { 412: openMeta() },
@@ -916,7 +966,7 @@ describe("the gate", () => {
   it("records a skipped item with the drafter's reason and an unread one as unread", () => {
     const decisions = gateBatch({
       batch: [412, 413],
-      digest: { items: [digestItem()] },
+      digest: { items: [digestItem({ actAt: "2026-12-19T09:10:00Z" })] },
       drafts: {
         drafts: [],
         skipped: [
@@ -1255,11 +1305,33 @@ describe("the comparison with the local rounds", () => {
       { number: 415, actAt: early, decision: "hold" },
       { number: 418, actAt: late, decision: "would-send" },
       { number: 420, actAt: early, decision: "would-send", action: { post: false, label: null } },
+      { number: 424, actAt: early, decision: "skip" },
     ];
     const at = "2026-12-19T15:30:00Z";
-    const held = [412, 415, 418, 420, 430].map((number) => ({ number, at }));
+    const held = [412, 415, 418, 420, 424, 430].map((number) => ({ number, at }));
     expect(heldButPosted(decisions, held)).toEqual([412]);
     expect(heldButPosted(decisions, [{ number: 418 }])).toEqual([418]);
+    // 418 was decided only on a later act, 424 only skipped and 430 never read.
+    expect(heldUndecided(decisions, held)).toEqual([418, 424, 430]);
+  });
+
+  // INF-16041: at least 100 items are compared before sending turns on.
+  it("counts an item once toward the comparison, however many of its acts were answered", () => {
+    const acts = ["2026-12-19T09:10:00Z", "2026-12-19T12:00:00Z"];
+    const report = compareShadow({
+      gates: [
+        {
+          decisions: [
+            { number: 412, actAt: acts[0], decision: "would-send", disposition: "answered" },
+            { number: 412, actAt: acts[1], decision: "hold" },
+          ],
+        },
+      ],
+      usages: [],
+      replies: localReplies(comments, permissions),
+    });
+    expect(report.compared).toBe(1);
+    expect(report.agreement).toBe(0.5);
   });
 
   it("reports tokens per item and the items that ran before a plan limit stopped runs", () => {

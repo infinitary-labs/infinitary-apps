@@ -13,14 +13,17 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { readMethodTemplates } from "../scripts/intake/draft-check.mjs";
 import { owedItems } from "../scripts/intake/owed-items.mjs";
+import { dateDigest } from "../scripts/intake/shadow/digest.mjs";
+import { fetchItems } from "../scripts/intake/shadow/fetch-items.mjs";
 import { gateBatch, hashOf, owesReply, readMetas } from "../scripts/intake/shadow/gate.mjs";
+import type { GitHubReader } from "../scripts/intake/shadow/github.mjs";
 import {
   handoffFiles,
   isSourceRun,
   readDigests,
   readLabeled,
 } from "../scripts/intake/shadow/handoff.mjs";
-import { githubTakes } from "../scripts/intake/shadow/list.mjs";
+import { githubTakes, sinceFrom } from "../scripts/intake/shadow/list.mjs";
 import { type Decided, postReplies, readDecisions } from "../scripts/intake/shadow/post.mjs";
 import {
   NEEDS_MAINTAINER,
@@ -166,12 +169,16 @@ const digestOf = (kind: Kind) => ({
   oneAccountSeveralItems: false,
 });
 
-async function gated(kind: Kind, gh: ReturnType<typeof fakeGitHub>["gh"]): Promise<Decided[]> {
+type Gh = ReturnType<typeof fakeGitHub>["gh"];
+const readItems = (gh: Gh) => fetchItems(gh as unknown as GitHubReader, [412]);
+
+/** The gate's decisions on what the agents answered to `read`, the issue as they saw it. */
+async function gated(kind: Kind, gh: Gh, read?: Awaited<ReturnType<typeof readItems>>) {
   const { text, disposition, offer, odd } = KINDS[kind];
   const claim = { text: "the list filters by project", restsOn: "file", ref: "docs/tasks.md" };
-  return gateBatch({
+  const decisions: Decided[] = gateBatch({
     batch: [412],
-    digest: { items: [digestOf(kind)] },
+    digest: dateDigest({ items: [digestOf(kind)] }, read ?? (await readItems(gh))),
     drafts: {
       drafts: [
         {
@@ -201,6 +208,7 @@ async function gated(kind: Kind, gh: ReturnType<typeof fakeGitHub>["gh"]): Promi
     releases: [],
     strategyFile: STRATEGY,
   });
+  return decisions;
 }
 
 const post = (api: ReturnType<typeof fakeGitHub>, decisions: Decided[], now = FILED + HOUR) =>
@@ -284,10 +292,51 @@ describe("what GitHub's side does with an issue the gate decided", () => {
     ]);
   });
 
+  // "On GitHub", step 6, and the review of the sending part: a limited reply still gets its label.
+  it("hands over the issue whose reply GitHub limited, and writes nothing on the next one", async () => {
+    const api = fakeGitHub(untouched(), {
+      before: async (write) => {
+        if (write === "comment")
+          throw Object.assign(new Error("secondary rate limit"), { status: 403 });
+      },
+    });
+    const [decision] = await gated("bug", api.gh);
+    const { outcomes, owed } = await post(api, [decision!, { ...decision!, number: 413 }]);
+    expect(api.writes).toEqual([
+      `+${NEEDS_REPRODUCE}`,
+      `+${NEEDS_MAINTAINER}`,
+      `-${NEEDS_REPRODUCE}`,
+    ]);
+    expect(owed).toBe(true);
+    expect(outcomes.map(({ number, outcome }) => `${number} ${outcome}`)).toEqual([
+      "412 post failed",
+      "413 left",
+    ]);
+  });
+
+  // The review of the sending part: each new outside act gets an answer of its own.
+  it("gives no reply and no label to an issue its author wrote on while the agents ran", async () => {
+    for (const kind of Object.keys(KINDS) as Kind[]) {
+      const issue = untouched();
+      const api = fakeGitHub(issue);
+      const read = await readItems(api.gh);
+      issue.comments.push({
+        login: "octo-reporter",
+        type: "User",
+        body: "It happens on 0.8.20 too.",
+        at: FILED + MINUTE,
+      });
+      const decisions = await gated(kind, api.gh, read);
+      expect(decisions[0]).toMatchObject({ decision: "unread", actAt: iso(FILED) });
+      await post(api, decisions);
+      expect(api.writes).toEqual([]);
+    }
+  });
+
   it("leaves alone what no agent finished, a pull request and an issue that waits on its author", async () => {
     const unfinished = gateBatch({
       batch: [412],
-      digest: { items: [digestOf("bug")] },
+      digest: { items: [{ ...digestOf("bug"), actAt: iso(FILED) }] },
       drafts: null,
       verdicts: null,
       metas: await readMetas(fakeGitHub(untouched()).gh, [412]),
@@ -324,7 +373,7 @@ describe("what GitHub's side does with an issue the gate decided", () => {
     const { text, disposition } = KINDS[kind];
     const [decision] = gateBatch({
       batch: [412],
-      digest: { items: [{ ...digestOf(kind), ...change }] },
+      digest: { items: [{ ...digestOf(kind), actAt: iso(FILED), ...change }] },
       drafts: {
         drafts: [
           {
@@ -425,6 +474,27 @@ describe("what GitHub's side takes of the list", () => {
     expect(taken.batches).toEqual([[2, 1]]);
     expect(taken.handOver).toEqual([{ number: 6, actAt: iso(FILED - HOUR) }]);
   });
+
+  // INF-16041: GitHub answers an issue with no crew reply yet, whatever its author adds to it.
+  it("still takes an unanswered issue whose author wrote on it after the kept window started", () => {
+    const now = FILED;
+    const open = [item(7, 2 * HOUR, { comments: 1 })];
+    const cursor = { day: "2026-12-20", since: iso(now - HOUR), read: {} };
+    const comments = [
+      {
+        issue_url: "https://api.github.com/issues/7",
+        created_at: iso(now - MINUTE),
+        user: { login: "reporter-7", type: "User" },
+        author_association: "NONE",
+      },
+    ];
+    const since = sinceFrom(cursor, now, true);
+    const taken = githubTakes(owedItems({ open, comments, since }), { open, now });
+    expect({ batches: taken.batches, handOver: taken.handOver }).toEqual({
+      batches: [[7]],
+      handOver: [],
+    });
+  });
 });
 
 /**
@@ -488,8 +558,8 @@ describe("Rule: no reply posts unless the gate passed that exact text", () => {
   });
 });
 
-describe("Rule: a labeled issue gets no bot reply, and two writers never answer one act", () => {
-  const GITHUB = ["list", "gate", "read", "label", "comment", "mark"] as const;
+describe("Rule: a labeled issue gets no bot reply, two writers never answer one act, and no reply hides a comment the agents never read", () => {
+  const GITHUB = ["list", "agents", "gate", "read", "label", "comment", "mark"] as const;
   const LOCAL = ["local list", "local send"] as const;
   type GitHubStep = (typeof GITHUB)[number];
   type Slot = GitHubStep | (typeof LOCAL)[number] | "event";
@@ -513,7 +583,11 @@ describe("Rule: a labeled issue gets no bot reply, and two writers never answer 
     ];
   }
 
-  /** Every non-decreasing age for the five moments that take time apart: two agents runs and a post, and two local steps. */
+  /**
+   * Every non-decreasing age for the five moments that take time apart: GitHub's list, gate and
+   * post, and two local steps. The agents' read decides nothing by the clock, so it shares the
+   * moment before it.
+   */
   function ages(count: number, from = 0): number[][] {
     if (count === 0) return [[]];
     return AGES.slice(from).flatMap((age, i) =>
@@ -531,18 +605,23 @@ describe("Rule: a labeled issue gets no bot reply, and two writers never answer 
     let handOff = false;
     let labeledBefore = false;
     let locallyListed = false;
+    let agentsRead = false;
+    let postRead = false;
+    let unreadWords = false;
     const pending = [...order];
     const moments = [...times];
 
     const outside: Record<string, () => Promise<void> | void> = {
       event: () => {
-        if (event === "author writes")
+        if (event === "author writes") {
+          unreadWords = agentsRead && !postRead;
           issue.comments.push({
             login: "octo-reporter",
             type: "User",
             body: "It happens on 0.8.20 too.",
             at: now(),
           });
+        }
         if (event === "labeled by hand") issue.labels.add(NEEDS_MAINTAINER);
         if (event === "maintainer answers") maintainer("I will look at this myself.");
         if (event === "closed") issue.state = "closed";
@@ -597,10 +676,13 @@ describe("Rule: a labeled issue gets no bot reply, and two writers never answer 
       owedItems({ open, comments, permissions: { "maintainer-1": "admin" } }),
       { open, now: now() },
     );
+    await upTo("agents");
+    const read = taken.batches.flat().length ? await readItems(api.gh) : undefined;
+    agentsRead = true;
     await upTo("gate");
     at = moments.shift()!;
     const decisions: Decided[] = taken.batches.flat().length
-      ? await gated(kind, api.gh)
+      ? await gated(kind, api.gh, read)
       : taken.handOver.map(({ number, actAt }) => ({
           number,
           actAt,
@@ -608,6 +690,7 @@ describe("Rule: a labeled issue gets no bot reply, and two writers never answer 
           action: { post: false, label: NEEDS_MAINTAINER },
         }));
     await upTo("read");
+    postRead = true;
     at = moments.shift()!;
     labeledBefore = [NEEDS_MAINTAINER, NEEDS_REPRODUCE].some((name) => issue.labels.has(name));
     const botBefore = issue.comments.filter((c) => c.type === "Bot").length;
@@ -629,7 +712,7 @@ describe("Rule: a labeled issue gets no bot reply, and two writers never answer 
       if (next !== "event" && moments.length) at = Math.max(at, moments.shift()!);
       await outside[next]!();
     }
-    return { issue, labeledBefore, botPosts };
+    return { issue, labeledBefore, botPosts, unreadWords };
   }
 
   const orders = merges(GITHUB, LOCAL);
@@ -648,6 +731,7 @@ describe("Rule: a labeled issue gets no bot reply, and two writers never answer 
       let cases = 0;
       let bot = 0;
       let local = 0;
+      let unread = 0;
       for (const order of orders) {
         if (roundInsideOnePost(order)) continue;
         for (const event of EVENTS)
@@ -655,9 +739,16 @@ describe("Rule: a labeled issue gets no bot reply, and two writers never answer 
             const whole: Slot[] =
               event === "none" ? order : [...order.slice(0, place), "event", ...order.slice(place)];
             for (const times of ages(5)) {
-              const { issue, labeledBefore, botPosts } = await run(kind, whole, event, times);
+              const { issue, labeledBefore, botPosts, unreadWords } = await run(
+                kind,
+                whole,
+                event,
+                times,
+              );
               const label = `${whole.join(" > ")} (${event}) at ${times.map((t) => t / HOUR).join(", ")}`;
               if (labeledBefore) expect(botPosts, `labeled: ${label}`).toBe(0);
+              if (unreadWords) expect(botPosts, `unread words: ${label}`).toBe(0);
+              unread += Number(unreadWords);
               // Two replies of ours with nobody else's words between them answer one act.
               const writers = issue.comments.map((c) =>
                 c.body.startsWith(CREWMATE) ? "ours" : "other",
@@ -671,9 +762,10 @@ describe("Rule: a labeled issue gets no bot reply, and two writers never answer 
             }
           }
       }
-      // 28 orders less the 3 the condition leaves out, 1 + 4 x 9 placed events, 21 rising ages.
-      expect(cases).toBe(25 * 37 * 21);
-      // The cases reach both writers.
+      // 36 orders less the 3 the condition leaves out, 1 + 4 x 10 placed events, 21 rising ages.
+      expect(cases).toBe(33 * 41 * 21);
+      // The cases reach both writers, and words the agents never read.
+      expect(unread).toBeGreaterThan(0);
       expect(bot > 0).toBe(kind !== "odd");
       expect(local).toBeGreaterThan(0);
     },
@@ -743,11 +835,10 @@ describe("the hand-off", () => {
     });
     save(source, "digest-1.json", {
       items: [
-        { number: 1, problem: "new" },
+        { number: 1, actAt: iso(FILED + HOUR), problem: "new" },
         { number: 3, problem: "undated" },
       ],
     });
-    save(source, "gate-1.json", { decisions: [{ number: 1, actAt: iso(FILED + HOUR) }] });
     expect(Object.fromEntries(readDigests({ source, previous }))).toEqual({
       1: { actAt: iso(FILED + HOUR), digest: { number: 1, problem: "new" } },
       2: { actAt: iso(FILED), digest: { number: 2, problem: "kept" } },

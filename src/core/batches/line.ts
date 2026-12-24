@@ -17,7 +17,12 @@ import {
   repairTrialOf,
 } from "@shared/batches";
 import { BATCH_WAITING_WORDS } from "../forge";
-import { carriedBy, carriedVersions, versionsCarryingOwn } from "./branchVersions";
+import {
+  carriedBy,
+  carriedVersions,
+  openBatchVersions,
+  versionsCarryingOwn,
+} from "./branchVersions";
 import { type Combined, LEFT_OUT_WORDS } from "./combine";
 import {
   mainTold,
@@ -740,10 +745,12 @@ export function carried(
     return [...members, ...inTurn(fixes, memberIds, closed)].map(based);
   }
   const behindOpen = (entry: BatchChange) =>
-    entry.onBatch?.members.every((carried) =>
-      open.members.some(
-        (member) => member.taskId === carried.taskId && member.head === carried.head,
-      ),
+    entry.onBatch?.members.every(
+      (carried) =>
+        carried.taskId === entry.taskId ||
+        open.members.some(
+          (member) => member.taskId === carried.taskId && member.head === carried.head,
+        ),
     );
   const fixes = line.filter(isFix);
   const joining =
@@ -1348,8 +1355,6 @@ export function builtOnVersions(record: BatchRecord, taskId: string): string[] {
   const entries = [...record.line, ...(record.open?.members ?? [])].filter(
     (entry) => entry.taskId === taskId,
   );
-  // An `onBatch` mark leaves the change itself out of its members (`builtOnBatch`) and a fix's
-  // held version names none, so neither says whether a marked version carried the change.
   const carryingIt = versionsCarryingOwn(record, taskId);
   return [
     ...new Set([
@@ -1410,9 +1415,13 @@ export function readingBatchBases(record: BatchRecord, taskId: string): string[]
 /**
  * The batch version a repair declared as its new base, as the line carries
  * it (`BatchChange.onBatch`): the version its crewmate was told to rebuild
- * on, or the open batch's version as it is now, with the changes that
- * version carries other than the task's own. Undefined for any other
- * version, such as a commit of the default branch.
+ * on, or one the open batch's branch carried, with every change that version
+ * carried when it was first saved, in commit order. The change's own earlier
+ * version is among them where the version carried one: its files are under
+ * the change there, so the combine puts them back into what the change
+ * carries (`ownWork`, `./ownEarlier`). Undefined for a version that carried
+ * no other change, and for any other version, such as a commit of the
+ * default branch.
  */
 export function builtOnBatch(
   record: BatchRecord,
@@ -1421,10 +1430,9 @@ export function builtOnBatch(
 ): BatchChange["onBatch"] | undefined {
   const told = record.rebuilds?.find((entry) => entry.taskId === taskId);
   const members =
-    (told?.on === on ? told.members : told?.earlier?.find((entry) => entry.on === on)?.members) ??
-    (record.open?.head === on ? carriedBy(record.open) : undefined);
-  const others = members?.filter((entry) => entry.taskId !== taskId);
-  return others?.length ? { head: on, members: others } : undefined;
+    openBatchVersions(record).find((version) => version.head === on)?.members ??
+    (told?.on === on ? told.members : told?.earlier?.find((entry) => entry.on === on)?.members);
+  return members?.some((entry) => entry.taskId !== taskId) ? { head: on, members } : undefined;
 }
 
 /**

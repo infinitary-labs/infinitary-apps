@@ -16,5 +16,13 @@ and only versions its branch leaves from then on are kept:
 a repair of a change approved on a version it left before reads the approved change from where it meets the default branch,
 as before.
 A change that had already left that batch's version when this build first saved it is not known to have been carried by it.
+A change approved again on the batch version that carried its earlier version is carried with that version's files,
+so its `onBatch` may name that earlier version among its members,
+and a held batch's fix may carry an `onBatch` once that batch ended.
+Both keep the saved shape.
+An earlier build carries such a change as the plain difference from that version,
+and lets it into the next batch rather than the open one combined again.
+A mark an earlier build saved names no version of the change's own,
+so that change is carried as the plain difference until it is approved again.
 An older build's schema strips the field on read, and its next save of the record drops it.
 No database migration or saved-data format revision is needed.

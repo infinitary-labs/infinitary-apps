@@ -1652,7 +1652,17 @@ It also refuses a production Swift file that declares an accessibility identifie
 Every part owns the generated contract and card words (`PhoneContract.generated.swift`, `PhoneCardWords.generated.swift`), but a change to either reaches only the owners of the Swift files that read a changed entry (`generatedReach`, INF-3379): a changed static member is read by a file naming both its type and its name, and a changed case, nested type or type by a file naming the type or one of its cases.
 A member of the generated file that reads a changed member changes with it, the UI tests never read either file, and a change to the header comment alone reaches nothing.
 An unreadable diff, a shape the reader does not know, a line outside every generated type or a reader nobody owns keeps every part.
-Every part also owns the phone's generated messages and their string files (`PhoneMessages.generated.swift`, `Resources/*.lproj/Localizable.strings` and `.stringsdict`), and the card parts own the card host (`CardHost.generated.js`) and the panels parts, `project-filter` and `languages` the panel host (`PanelHost.generated.js`), and both own the card catalog file both hosts read the whole catalog from (`CardCatalog.generated.js`); a change to these reaches only the parts whose code calls a changed message (`wordsReach`, INF-6223): the owners of each Swift file naming it through `PhoneMessages`, a host's owners when the host's own code names it outside its function and the catalog's tables, and for the catalog file, the owners of each host whose own code names it.
+Every part also owns the phone's generated messages and their string files (`PhoneMessages.generated.swift`,
+`Resources/*.lproj/Localizable.strings` and `.stringsdict`),
+and the card parts own the card host (`CardHost.generated.js`) and the panels parts,
+`project-filter` and `languages` the panel host (`PanelHost.generated.js`),
+and both own the card catalog file both hosts read the whole catalog from (`CardCatalog.generated.js`);
+a change to these reaches only the parts whose code calls a changed message (`wordsReach`,
+INF-6223):
+the owners of each Swift file naming it through `PhoneMessages`,
+a host's owners when the host's own code names it outside its function and the catalog's tables,
+and for the catalog file,
+the owners of each host whose own code names it.
 A message the phone words only from a saved fact, by its name at run time, reaches no part on a request; the phone release runs every part.
 A changed line that names no message, an unreadable diff or a reader nobody owns keeps every owner, except a host's own code (INF-16773): `scripts/generate-phone-cards.ts` records the repository files each host is built from in `scripts/phone-card-modules.generated.json`, and a host's changed code reaches no part when the change edits modules the host carries and none of them is card code (`hostCodeReach` in `scripts/phone-card-modules.ts`, which names card code), since a card break from other code shows at the phone release's run of every part.
 A host change that edits no module the host carries, such as one from a dependency, keeps every owner.
@@ -1805,8 +1815,18 @@ A part marked `secondHome`, such as `homes`, has that home start its second comp
 A part marked `kit`, such as `weak-link`, is a JVM test of the phone's kit that drives no screen: the runner gives its class a test home's control address in `PHONE_TEST_HOME` and fails the part if a test skipped, and the `checks` job's own JVM tests, which have no home, skip it.
 The `request` job chooses the parts with `scripts/affected-android.ts`: every part by default, the named `parts`, or with `affected` the parts the change reaches since it left `base`.
 A part's own test file reaches that part, a path in a part's `owns` reaches its owners, any other JVM test reaches none, and any other change the check reads, an unreadable one included, reaches every part.
-The regenerated words files, the kit's `PhoneMessages.generated.kt` and `PhoneMessageFills.generated.tsv`, the card and panel hosts under `assets/cards/` and the card catalog file beside them (`CardCatalog.generated.js`), reach only what a change to each Kotlin or Java file calling a changed message would reach, as the iPhone's `wordsReach` does (`scripts/android-words.ts`): a call or a function reference (`PhoneMessages::name`) through `PhoneMessages` or an import's other name for it, or the message's name as a whole string.
-The catalog file reaches what each host whose own code calls a changed message reaches, a host's change reaches its own reach only when its code calls one, and a change the reader cannot place, such as a line naming no message or a file naming `PhoneMessages` another way, keeps the file's own reach.
+The regenerated words files,
+the kit's `PhoneMessages.generated.kt` and `PhoneMessageFills.generated.tsv`,
+the card and panel hosts under `assets/cards/` and the card catalog file beside them (`CardCatalog.generated.js`),
+reach only what a change to each Kotlin or Java file calling a changed message would reach,
+as the iPhone's `wordsReach` does (`scripts/android-words.ts`):
+a call or a function reference (`PhoneMessages::name`) through `PhoneMessages` or an import's other name for it,
+or the message's name as a whole string.
+The catalog file reaches what each host whose own code calls a changed message reaches,
+a host's change reaches its own reach only when its code calls one,
+and a change the reader cannot place,
+such as a line naming no message or a file naming `PhoneMessages` another way,
+keeps the file's own reach.
 Both choosers read the hosts and the catalog file with `scripts/words-diff.ts`.
 `tests/android-lane-paths.test.ts` checks that a change to a script read by the Android workflow, its Tailscale action or its runner selects the batch check and affected emulator journeys.
 It follows literal inputs, including the runner's phone test-home entrypoint and live doze payload, but does not follow the shared desktop test home's own dependencies.

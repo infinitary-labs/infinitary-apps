@@ -1116,7 +1116,11 @@ The app can hear of that end only once it is back, so an end before the page has
 A panel that decides for itself whether it shows must run out of sight to say so, so it draws afresh there once per return, then waits like the others.
 
 Each panel is one nonpersistent web process (`PanelWebHost`, `PanelWebView.swift`).
-Its trusted parent page runs only the bundled catalog file `CardCatalog.generated.js` and `PanelHost.generated.js`, which `scripts/generate-phone-cards.ts` builds from `ios/Infinitary/CardRuntime/cardCatalog.ts` and `ios/Infinitary/CardRuntime/panelHost.ts`; the panel host builds the panel's document with the desktop's own owners (`buildPanelDocument`, `panelFrameCsp`, the panel stylesheet) and frames it in a sandboxed frame at the panel's own host.
+Its trusted parent page runs only the bundled catalog file `CardCatalog.generated.js` and `PanelHost.generated.js`,
+which `scripts/generate-phone-cards.ts` builds from `ios/Infinitary/CardRuntime/cardCatalog.ts` and `ios/Infinitary/CardRuntime/panelHost.ts`;
+the panel host builds the panel's document with the desktop's own owners (`buildPanelDocument`,
+`panelFrameCsp`,
+the panel stylesheet) and frames it in a sandboxed frame at the panel's own host.
 `PanelWebView` passes `PhoneWords.language` at mount so the frame opens with the app’s language, text direction and shared controls.
 It answers the panel with the desktop's own frame controller and read executor, presented as the desktop window presents them.
 Native code serves the frame only the panel's own files (`inf:plugins:files`) and the library they were built for (`inf:plugins:library`), pinned in its import map: the library is checked file by file against the pins the computer names, refused whole when one fails, kept on the device one copy per version and checked again when read back.

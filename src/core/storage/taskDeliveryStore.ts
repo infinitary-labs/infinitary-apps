@@ -138,10 +138,12 @@ export class TaskDeliveryStore {
       FROM tasks t CROSS JOIN task_permissions p ON p.task_id = t.id
       WHERE t.repo_id = ? AND p.merge_authorization_json IS NOT NULL`;
     type Row = { taskId: string; approval: string };
+    // i18n-exempt: SQL, never shown to a person
     const live = prepared(this.db, `${approvals} AND t.status IN ('open', 'active') LIMIT ?`).all(
       repoId,
       limit,
     ) as Row[];
+    // i18n-exempt: SQL, never shown to a person
     const closed = prepared(
       this.db,
       `${approvals} AND t.closed_at >= ? ORDER BY t.closed_at DESC LIMIT ?`,

@@ -185,6 +185,7 @@ async function joined(repoDir: string, ours: string, theirs: string): Promise<st
     merged = await mergeOf(repoDir, ours, theirs);
     if (!merged || merged.clashing.size) return ours;
   }
+  // i18n-exempt: the message of a commit no branch names, never shown to a person
   return git(
     repoDir,
     ["commit-tree", merged.tree, "-p", ours, "-p", theirs, "-m", "a stacked change's base"],

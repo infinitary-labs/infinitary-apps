@@ -355,6 +355,7 @@ The command still exposes no page script execution.
 `drag` names the source and then the destination; both refs must belong to the current page, and both elements must fit in the viewport together.
 The host scrolls the destination into view and refuses a drag whose source is then outside the viewport, rather than sending input at an old point.
 It re-measures the points after moving the pointer, since hover can close a menu and change the layout, then sends a left-button press, moves with the button held and releases it.
+The moves come one frame of an ordinary screen apart, as a hand's do, and before the release the document the drag began in draws, for up to a second: many drag libraries place what is dragged on the page's next frame and forget a place no frame has drawn.
 This is pointer input, not an uploaded file or synthetic page script.
 
 `fillform` lists between 1 and 50 text fields, each `@ref=<text>`, filled in order without pressing Enter or submitting a form (`action: "fill"`).
@@ -1004,6 +1005,9 @@ The host makes each page (`src/main/host/taskBrowser.ts`, behind `HostTaskBrowse
   A Mac's hidden window answers every screenshot, so a Mac takes it as before.
   A screenshot in either engine fails within its own bound, well inside the command's (`withinCapture`, `src/main/host/pageProtocol.ts`).
   So a picture the browser never answers never holds the page and is never saved late.
+- A pointer move is answered as it comes, not on the page's next frame.
+  Chromium keeps each move for that frame, and on Linux X11 and Windows it slows a window that is never shown to about one frame a second, so each move of a drag took a second there.
+  `Overlay.enable`, sent to each page and each frame from another site as it is prepared (`prepareDocument`), has Chromium hand over every move at once; it draws nothing on the page.
 - Its site data lives in a partition unique to that open, in memory only, cleared when it closes, its sign-ins with it, unless the task may use a signed-in site, when its pages open in the kept profile ("Signed-in sites"); its cookies are read and removed for the core alone (`HostBrowserCookies`), and so is its page's own storage (`HostPageStorage`).
 - It is sandboxed with context isolation and web security on, has no preload and so no app bridge, and refuses every permission and device permission but what the captain allowed once ("A site's asks"), and every new window but a second page the core lets in ("A second page"); a download goes only where the core says ("A download").
 - Navigation, redirects and frame navigation are checked against the same policy as requests; loopback is reached directly, and everything else through the browser's connection guard, its session's one proxy ("Where a page may go").
@@ -1171,6 +1175,7 @@ It walks one order of each pair of the engine's moves that commute, a run and a 
 `tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site: the frame reads under its site's line, the crewmate types into its field and sends it with Enter, the page believes it is in front, and a passkey request in the frame ends as not allowed before a second passes on the frame's own clock, with its notice.
 `wheelScroll.test.ts` holds that a wheel does not return until that scroller's scroll has ended, and that a page already at that edge does not wait.
 `tests/e2e/task-browser-actions.spec.ts` exercises the real core delegate and Electron host in the hermetic launcher: hover reveals a menu, two fields hold their values, real pointer input drops an item, edge scrolls reach their content, and a crop photographs one element.
+On Linux it also waits until the browser has slowed the hidden page, then drags in a list on the page and in one inside a frame from another site: the item lands, and the drag waits for no frame at each move.
 `offscreenInput.test.ts` holds the input on a page drawn offscreen, through the host's own routing against a stand-in protocol.
 Every list of up to three inputs reaches the page in the order given, each in the document under it and a drag in the one it began in, whatever order the browser answers in.
 A click in a frame lands at the same place inside it across 1,000 generated moved, turned, slanted, scaled and flipped frames.

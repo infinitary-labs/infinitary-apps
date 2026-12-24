@@ -364,6 +364,11 @@ async function prepareDocument(
     await sendTo("Runtime.enable", {}, sessionId);
     await sendTo("DOM.enable", {}, sessionId);
   }
+  // Chromium holds each pointer move for the page's next frame, and draws a
+  // window that is never shown about once a second on Linux X11 and Windows.
+  // With its overlay domain on it hands over each move as it comes; the
+  // domain needs `DOM.enable` first and draws nothing by itself.
+  await sendTo("Overlay.enable", {}, sessionId);
   await sendTo("Page.setInterceptFileChooserDialog", { enabled: true }, sessionId);
   await sendTo("Runtime.addBinding", { name: state.pickerBinding }, sessionId);
   await sendTo(
@@ -732,6 +737,9 @@ export async function restream(send: ProtocolSend, state: ProtocolState): Promis
 /** How long a wait for the page to draw lasts before it goes on anyway, since a page Chrome stopped drawing never answers. */
 const FRAME_WAIT_MS = 1_000;
 
+/** The time between a drag's moves, in milliseconds: one frame of an ordinary screen. Drag libraries lose an item moved in one burst. */
+const DRAG_STEP_MS = 16;
+
 /** How long the pointer is aimed again at a frame the browser does not send it to yet. */
 const AIM_WAIT_MS = 1_000;
 
@@ -985,15 +993,16 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
    * last put together, so for a moment after such a frame appears the pointer
    * goes to the document around it, and a press there is lost though the
    * browser answers it. The frame under the point says whether the pointer
-   * is over it, and the move goes again until it is.
+   * is over it, and the move goes again until it is. Answers that frame's
+   * session, or none when the page's own document is there.
    */
-  const aim = async (point: { x: number; y: number }): Promise<void> => {
+  const aim = async (point: { x: number; y: number }): Promise<string | undefined> => {
     const move = () => send("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
     await move();
-    if (frames.sessions().length === 0) return;
+    if (frames.sessions().length === 0) return undefined;
     // A frame that went away meanwhile has nothing to aim at.
     const under = await frames.under(point).catch(() => undefined);
-    if (!under) return;
+    if (!under) return undefined;
     const over = () =>
       sendTo<{ result?: { value?: unknown } }>(
         "Runtime.evaluate",
@@ -1011,6 +1020,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       await new Promise((resolve) => setTimeout(resolve, 20));
       await move();
     }
+    return under;
   };
 
   /**
@@ -1087,7 +1097,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       if (!from || !to) return false;
       a = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
       const b = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
-      await aim(a);
+      const under = await aim(a);
       const held = { button: "left", buttons: 1 };
       const moves = Array.from({ length: 12 }, (_, step) => ({
         type: "mouseMoved",
@@ -1100,7 +1110,14 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       ]);
       if (!page.alive()) return true;
       try {
-        await act("Input.dispatchMouseEvent", moves);
+        for (const move of moves) {
+          await act("Input.dispatchMouseEvent", [move]);
+          if (!page.alive()) return true;
+          await new Promise((resolve) => setTimeout(resolve, DRAG_STEP_MS));
+        }
+        // Many drag libraries place what is dragged on the next frame, and
+        // forget at the release a place no frame has drawn.
+        await pageDrawn((method, params) => sendTo(method, params, under));
       } finally {
         if (page.alive()) {
           await act("Input.dispatchMouseEvent", [

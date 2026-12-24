@@ -687,18 +687,49 @@ describe("a builder's report made before a finding reached it", () => {
   });
 
   // The report answers F1 at the version F1's own verdict read, so the queued
-  // handoff matches the last verdict's version: only a new verdict takes it back.
-  it("still reaches the reviewer when the turn it waited behind recorded no verdict", async () => {
+  // handoff matches the last verdict's version: only new findings take it back.
+  // A blocked verdict sends the builder none, so its report stays the
+  // reviewer's to read (INF-17542's finding R1).
+  it.each(["recorded no verdict", "recorded a blocked verdict"])(
+    "still reaches the reviewer when the turn it waited behind %s",
+    async (ending) => {
+      const env = await reviewedBuilder();
+      try {
+        const { supervisor, reviewer, reviewId, head } = env;
+        await supervisor.steer.steerCrewmate(reviewId, "Read the hand-over again.");
+        await tick();
+        await env.builderReports("call", "F1 is handed over.");
+        expect(env.rereads()).toHaveLength(0);
+        const words = "The builder's branch is still building.";
+        if (ending === "recorded no verdict") await reportTurn(reviewer, reviewId, words);
+        else await reviewTurn(env, reviewer, 1, reviewId, words, { code: "blocked" });
+        expect(env.rereads()).toHaveLength(1);
+        expect(env.rereads()[0]).toContain(`at ${head}: F1 is handed over.`);
+      } finally {
+        env.repo.dispose();
+      }
+    },
+  );
+
+  // INF-17542's finding R2: a handoff the lane gave up on, as a lost sign-in
+  // leaves it, stays there until the task closes, and the first mate passes
+  // its findings on instead.
+  it("returns the builder's answer to findings the first mate passed on once their handoff was set aside", async () => {
     const env = await reviewedBuilder();
     try {
-      const { supervisor, reviewer, reviewId, head } = env;
+      const { supervisor, reviewId, builder, taskId, head } = env;
       await supervisor.steer.steerCrewmate(reviewId, "Read the hand-over again.");
       await tick();
-      await env.builderReports("call", "F1 is handed over.");
-      expect(env.rereads()).toHaveLength(0);
-      await reportTurn(reviewer, reviewId, "The builder's branch is still building.");
+      vi.mocked(builder.steer).mockRejectedValueOnce(new Error("The sign-in ended."));
+      await env.reverdict([{ ...F1, id: "F3", text: "The hand-over names no owner." }]);
+      const fix = env.inbox.allFor(taskId).find((row) => row.facts?.kind === "review-handoff");
+      if (!fix) throw new Error("The refused handoff left the lane.");
+      env.inbox.markEscalated(fix.id);
+      await supervisor.steer.steerCrewmate(taskId, "The review found F3: name the owner.");
+      const answer = "F3's owner is the first mate's to name; nothing to commit here.";
+      await env.builderReports("call", answer);
       expect(env.rereads()).toHaveLength(1);
-      expect(env.rereads()[0]).toContain(`at ${head}: F1 is handed over.`);
+      expect(env.rereads()[0]).toContain(`at ${head}: ${answer}`);
     } finally {
       env.repo.dispose();
     }
@@ -725,13 +756,14 @@ describe("a builder's report made before a finding reached it", () => {
   // Rule: a builder's report goes to its reviewer as the answer to a
   // review's findings only when those findings had reached the builder
   // before it wrote the report, and the first report written after they did
-  // still goes, once. A report handing over a version no verdict read goes
-  // once per version, whatever it was written before. Bounded: every order
-  // of up to MOVES moves holding a new verdict, from a fresh findings
-  // verdict, over a commit (at most one), a report call, the reviewer
-  // starting a read, its verdict with a new finding, the builder's running
-  // turn reading that finding, and that turn's end (its closing words the
-  // report when it made no call). After each move the reviewer's handoffs
+  // still goes, once, unless a newer findings verdict reads the same version
+  // while it waits for the reviewer. A report handing over a version no
+  // verdict read goes once per version, whatever it was written before.
+  // Bounded: every order of up to MOVES moves holding a new verdict, from a
+  // fresh findings verdict, over a commit (at most one), a report call, the
+  // reviewer starting a read, its verdict with a new finding, the builder's
+  // running turn reading that finding, and that turn's end (its closing words
+  // the report when it made no call). After each move the reviewer's handoffs
   // are exactly the model's.
   type Move = "commit" | "report" | "read" | "verdict" | "hear" | "end";
   const MOVES = 5;

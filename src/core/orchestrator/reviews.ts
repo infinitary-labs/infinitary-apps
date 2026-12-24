@@ -972,7 +972,7 @@ export class Reviews {
       ...(riskNote ? { reviewRiskNote: riskNote } : {}),
       reviewedAt: at,
     };
-    this.takeBackRead(review, builder);
+    if (verdict === "findings") this.takeBackRead(review, builder);
     const needsFirstmate = this.options.tasks.lastReportEntries(task.id).at(-1)
       ?.declared.needsFirstmate;
     if (needsFirstmate) {
@@ -1196,10 +1196,11 @@ export class Reviews {
 
   /**
    * A version handed over while the reviewer's turn ran waits for that turn's
-   * end. A verdict that read the very version takes the handoff back: served
-   * after it, the report would read as the builder's answer to findings the
-   * builder had not seen. The builder's next report returns as usual, and a
-   * turn that ends with no verdict leaves the handoff to go next.
+   * end. A findings verdict that read the very version takes the handoff back:
+   * served after it, the report would read as the builder's answer to findings
+   * the builder had not seen. The builder's next report returns as usual. Any
+   * other end of that turn asks the builder for no answer, so it leaves the
+   * handoff to go next.
    */
   private takeBackRead(review: TaskRecord, builder: TaskRecord): void {
     const read = this.lastRead(review, builder);
@@ -1220,8 +1221,9 @@ export class Reviews {
 
   /**
    * The newest review verdict a builder knows, named by when it was recorded:
-   * none while a verdict's findings still wait for it to read them. A report
-   * answers only the verdict its builder knew when it wrote it.
+   * none while a verdict's findings still wait for it to read them. Findings
+   * the lane set aside are the first mate's to pass on and wait no longer. A
+   * report answers only the verdict its builder knew when it wrote it.
    */
   verdictHeard(builderId: string): number | undefined {
     const waits = this.host.unheardRows(builderId).some(({ facts }) => {

@@ -46,8 +46,8 @@ export type ReportFacts =
       /** The change's lines at `head`, when the host read them (`ReviewHandoffData.lines`). */
       lines?: RoundLines;
       /**
-       * The evidence and state revisions a `reread` hands over with `head`: a verdict that
-       * read all three takes the handoff back while it waits (`Reviews.takeBackRead`). Absent
+       * The evidence and state revisions a `reread` hands over with `head`: a findings verdict
+       * that read all three takes the handoff back while it waits (`Reviews.takeBackRead`). Absent
        * when it brings the captain's answer, which no verdict on the version has read.
        */
       at?: { revision: number; stateRevision: number };

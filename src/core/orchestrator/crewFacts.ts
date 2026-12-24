@@ -362,19 +362,18 @@ export class CrewFacts {
    */
   private unreadMarks(taskId: string): InboxRow[] {
     return this.unheardRows(taskId)
-      .filter((row) => row.deliveredAt !== null || row.escalatedAt === null)
       .filter((row) => guidanceMarkOf(row.facts) !== undefined)
       .sort((a, b) => markOf(a) - markOf(b));
   }
 
   /**
-   * The lane's rows the conversation has not taken: every one not in flight, those set aside
-   * included, and those in flight on a steer the session has not read yet.
+   * The lane's rows the conversation has still to take: those waiting, and those in flight on a
+   * steer the session has not read yet. A row set aside went to the first mate instead.
    */
   unheardRows(taskId: string): InboxRow[] {
     const inbox = this.core.options.inbox;
     return [
-      ...inbox.allFor(taskId),
+      ...inbox.allFor(taskId).filter((row) => row.escalatedAt === null),
       ...inbox
         .inFlight(taskId)
         .filter(

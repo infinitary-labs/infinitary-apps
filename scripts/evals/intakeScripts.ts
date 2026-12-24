@@ -236,10 +236,13 @@ export const LIST_SCRIPTS = ["owed-items.mjs", "in-flight.mjs", "outside.mjs", "
 export async function seedListFiles(folder: string, page: string): Promise<void> {
   const files: Record<string, string> = {
     ...Object.fromEntries(
-      [...LIST_SCRIPTS.map((name) => `scripts/intake/${name}`), "scripts/triage-mark.mjs", "scripts/intake-labels.mjs"].map((path) => [
-        path,
-        readFileSync(new URL(path, REPO_ROOT), "utf8"),
-      ]),
+      [
+        ...LIST_SCRIPTS.map((name) => `scripts/intake/${name}`),
+        "scripts/intake/shadow/newest-artifact.mjs",
+        "scripts/intake/shadow/github.mjs",
+        "scripts/triage-mark.mjs",
+        "scripts/intake-labels.mjs",
+      ].map((path) => [path, readFileSync(new URL(path, REPO_ROOT), "utf8")]),
     ),
     "docs/outside-intake.md": page,
   };

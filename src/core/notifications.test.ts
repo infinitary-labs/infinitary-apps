@@ -481,6 +481,17 @@ describe("CardNotifier and Infinitary's own notes (#656)", () => {
     });
   });
 
+  it("#656 still notifies for the first mate's answer to a reply under the note", () => {
+    const { instance, show } = notifier();
+    instance.observe([]);
+    instance.observe([appNote()]);
+    instance.observe([{ ...appNote(), awaiting: "answer", sentBackAt: 2 }]);
+    expect(show).not.toHaveBeenCalled();
+    instance.observe([appNote()]);
+    expect(show).toHaveBeenCalledTimes(1);
+    expect(show.mock.calls[0]?.[0]).toMatchObject({ kind: "reply", cardId: "firstmate-card-8f2c41d0" });
+  });
+
   it("#656 a view keeps the mark through the published card shape and shows nothing for the note", () => {
     const { instance, show } = notifier();
     const crossed = cardSchema.parse(JSON.parse(JSON.stringify(appNote())));
@@ -490,14 +501,59 @@ describe("CardNotifier and Infinitary's own notes (#656)", () => {
     expect(show).not.toHaveBeenCalled();
   });
 
-  // Bounded check of the rule: in every sequence of four broadcasts (the
-  // first seeds), with the note and a decision each absent, ready, waiting
-  // on the stage for its author's answer, waiting off the stage, or ended,
-  // the note never notifies and the decision notifies exactly as it does
-  // with no note on the stack at all.
-  it("#656 the note never notifies in any order of four broadcasts, and leaves the decision's notices as they are without it", () => {
+  // Bounded check of the rule, against a typed table rather than the
+  // notifier: in every sequence of four broadcasts (the first seeds), with
+  // the note and a decision each absent, ready, waiting on the stage for its
+  // author's answer, waiting off the stage, or ended, the decision makes the
+  // table's notices, and the note makes only the table's answered replies,
+  // never one for its arrival.
+  it("#656 the note never notifies its arrival in any order of four broadcasts, its answered replies and the decision's notices follow the table", () => {
     type State = "absent" | "ready" | "waitingOnStage" | "away" | "ended";
+    /** What a card was after a broadcast; off the stage, whether it had been on the stage just before it left. */
+    type Was = "absent" | "ready" | "waitingOnStage" | "awayAfterStage" | "awayNew" | "ended";
+    type Step = { now: Was; notice?: "card" | "reply" };
     const STATES: State[] = ["absent", "ready", "waitingOnStage", "away", "ended"];
+    const SEEDED: Record<State, Was> = {
+      absent: "absent",
+      ready: "ready",
+      waitingOnStage: "waitingOnStage",
+      away: "awayNew",
+      ended: "ended",
+    };
+    const fresh = (now: Was, notice?: "card" | "reply"): Step => ({ now, ...(notice ? { notice } : {}) });
+    const offStage = { absent: fresh("absent"), ended: fresh("ended") };
+    const neverOn = {
+      ...offStage,
+      ready: fresh("ready", "card"),
+      waitingOnStage: fresh("waitingOnStage", "card"),
+      away: fresh("awayNew"),
+    };
+    // Each card's state after a broadcast and the notice it makes: a card
+    // arriving on the stage is new, an answer ending its wait (on the stage,
+    // or back from off it) is a reply, and nothing else is news.
+    const TABLE: Record<Was, Record<State, Step>> = {
+      absent: neverOn,
+      awayNew: neverOn,
+      ended: neverOn,
+      ready: {
+        ...offStage,
+        ready: fresh("ready"),
+        waitingOnStage: fresh("waitingOnStage"),
+        away: fresh("awayAfterStage"),
+      },
+      waitingOnStage: {
+        ...offStage,
+        ready: fresh("ready", "reply"),
+        waitingOnStage: fresh("waitingOnStage"),
+        away: fresh("awayAfterStage"),
+      },
+      awayAfterStage: {
+        ...offStage,
+        ready: fresh("ready", "reply"),
+        waitingOnStage: fresh("waitingOnStage", "reply"),
+        away: fresh("awayAfterStage"),
+      },
+    };
     const ENDED = { by: "firstmate" as const, at: 5, line: "The first mate ended this card." };
     const inState = (base: Card, state: State): Card[] => {
       if (state === "absent") return [];
@@ -512,6 +568,7 @@ describe("CardNotifier and Infinitary's own notes (#656)", () => {
     const note = appNote();
     const decision = decisionCard();
     let sequences = 0;
+    let replies = 0;
     const walk = (sequence: [State, State][]) => {
       if (sequence.length < 4) {
         for (const next of snapshots) walk([...sequence, next]);
@@ -519,23 +576,29 @@ describe("CardNotifier and Infinitary's own notes (#656)", () => {
       }
       sequences += 1;
       const shown: string[] = [];
+      const instance = new CardNotifier({
+        enabled: () => true,
+        focused: () => false,
+        show: (notice) => shown.push(`${notice.cardId}:${notice.kind}`),
+      });
       const expected: string[] = [];
-      const recorder = (into: string[]) =>
-        new CardNotifier({
-          enabled: () => true,
-          focused: () => false,
-          show: (notice) => into.push(`${notice.cardId}:${notice.kind}`),
-        });
-      const both = recorder(shown);
-      const alone = recorder(expected);
-      for (const [n, d] of sequence) {
-        both.observe([...inState(note, n), ...inState(decision, d)]);
-        alone.observe(inState(decision, d));
+      const [seed, ...rest] = sequence;
+      if (!seed) return;
+      let [noteWas, decisionWas] = [SEEDED[seed[0]], SEEDED[seed[1]]];
+      instance.observe([...inState(note, seed[0]), ...inState(decision, seed[1])]);
+      for (const [n, d] of rest) {
+        const [noteStep, decisionStep] = [TABLE[noteWas][n], TABLE[decisionWas][d]];
+        if (noteStep.notice === "reply") expected.push(`${note.id}:reply`);
+        if (decisionStep.notice) expected.push(`${decision.id}:${decisionStep.notice}`);
+        [noteWas, decisionWas] = [noteStep.now, decisionStep.now];
+        instance.observe([...inState(note, n), ...inState(decision, d)]);
       }
+      if (expected.includes(`${note.id}:reply`)) replies += 1;
       if (shown.join() !== expected.join())
         throw new Error(`Broadcasts ${JSON.stringify(sequence)} showed ${shown} not ${expected}`);
     };
     walk([]);
     expect(sequences).toBe(25 ** 4);
-  });
+    expect(replies).toBeGreaterThan(0);
+  }, 60_000);
 });

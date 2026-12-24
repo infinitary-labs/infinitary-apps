@@ -192,8 +192,8 @@ export class CardEmits {
    * otherwise sorts behind every decision and every older note. The host
    * may also present it as taking no reply, or at the width its body was
    * drawn for (the welcome: its picture is the regular card's width).
-   * Every note made here is Infinitary's own (`Card.appNote`), so it makes
-   * no notification on any surface.
+   * Every note made here is Infinitary's own (`Card.appNote`), so its
+   * arrival makes no notification on any surface.
    */
   addRecordedFirstmateNote(
     input: Pick<EmittedCardInput, "title" | "body" | "pictures"> & {

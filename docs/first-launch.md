@@ -238,8 +238,8 @@ Its record keeps the note's sentences in English as its answer, without the pane
 
 It is a first-mate note committed with its completed answer through `CardService.addRecordedFirstmateNote`, the regular width, and one button, Got it, on Command-1.
 It takes a reply, which the first mate answers (docs/card-threads.md, "Who answers a card").
-Like the startup note, it is marked as Infinitary's own (`Card.appNote`), so it makes no notification on the computer, in a view or on a paired phone (#656; `docs/release-notes.md`, "The startup note").
-It promises no system notification, and follows the standing notification rule like any note.
+Like the startup note, it is marked as Infinitary's own (`Card.appNote`), so its arrival makes no notification on the computer, in a view or on a paired phone (#656; `docs/release-notes.md`, "The startup note").
+The first mate's answer to a reply under it notifies as under any card.
 
 - **When.**
   On the first `task_started` the app broadcasts, of any kind of work, after the event reached every window (`createEventSeam`'s `attachFirstLaunch`, `FirstRunService.noteCrewmateStarted`).

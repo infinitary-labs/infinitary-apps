@@ -1194,13 +1194,14 @@ Beside the wait, its `sort` job reads each push against the swept batch ("The sw
 Git holds none of the files the phone generators write under `ios/` and `android/`: the string files and typed messages, the contract, theme and scene files, the card and panel hosts with their fonts, the Settings bundles and the package tests' fixtures (`PHONE_FILES` in `scripts/phone-files.ts`, which `.gitignore` lists).
 The Tailscale notice stays committed, since writing it needs Go and the helper's modules, and so does `scripts/phone-card-modules.generated.json`, the record of the hosts' modules the phone chooser reads.
 
-`node scripts/phone-files.ts` writes them all, first removing the ones already there, and `pnpm install` runs it after it compiles the desktop's messages; `INFINITARY_PHONE_FILES=skip` leaves them alone in an install whose files arrive another way.
+`node scripts/phone-files.ts` writes them all, first removing the ones already there, and `pnpm install` runs it last; `INFINITARY_PHONE_FILES=skip` leaves them alone in an install that needs none or whose files arrive another way.
+A generator that fails leaves none written: an install warns and goes on, since the desktop needs none of them, and the command itself fails, which is what a phone build runs.
 After changing a source they are written from, run it again before building a phone app.
 A catalog problem does not stop the write: `node scripts/generate-messages.ts --check` names it.
 
 Every phone build writes them before it builds: `phone.yml`'s `request` job on Linux, which hands them to the phone Macs as the `phone-files` artifact, and the jobs that run Gradle through `.github/actions/phone-files`, which installs without package install scripts and writes them.
 The phone and Android choosers compare two versions by what each version's own generators write (`phoneChange` and `phoneTree`): the checked-out version's in place, an earlier one's in a scratch checkout of it, and a version from before the files left git by the copies it holds.
-`node scripts/generate-messages.ts --check` and `node scripts/generate-phone-cards.ts --check` compare only the files git holds.
+One writing takes about a minute (56 seconds and 2.2 GB at its peak on an Apple silicon Mac), so an install on a job that only builds, packages or drives the desktop sets `INFINITARY_PHONE_FILES=skip`; the jobs that run the checks or the unit tests keep it on.
 
 ## The swept batch
 
@@ -1240,7 +1241,7 @@ so a batch whose changes together leave a word or a page out of step in some lan
 rather than failing in the code checks while every lane runs on until the stop;
 `pnpm check` runs them again in the code checks.
 The release notes check counts that commit as no change of its own (`docs/release-notes.md`).
-The path reader skips the desktop sweep, the critical path, the Linux startup fixtures and their retries and confirms when the combined batch changes only Android or iPhone files and their release-note entries or exclusions.
+The path reader, the `desktop-paths` job with no install of its own, skips the desktop sweep, the critical path, the Linux startup fixtures and their retries and confirms when the combined batch changes only Android or iPhone files and their release-note entries or exclusions.
 It uses the phone exclusions from `main.yml`: the shared iPhone font notice still needs the desktop sweep, as does any non-phone file outside the release-note ledger.
 A batch with no phone changes or an unreadable diff keeps the desktop sweep.
 The sweep is `verify.yml` with every journey and without the phone check, the whole check an alpha reuses: an alpha from a merge it checked runs no lane itself (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them").

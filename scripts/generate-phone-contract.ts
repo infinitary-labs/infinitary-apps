@@ -1,11 +1,10 @@
 import "./phone-read-order.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import { type openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { isMarked, kotlinWords, openMarkingRunner, swiftWords } from "./phone-word-marks.ts";
 import { ANDROID_APP, ANDROID_KIT, keepGenerated, kt, ktChar, ktDouble, ktEnum, ktHeader, ktName, ktStrings, ktTable } from "./phone-android.ts";
 import { assertPhoneReaderShapes } from "./phone-contract-shapes.ts";
-import { staleGeneratedFile } from "./github-errors.ts";
 
 /** Wire constants come from their Mac owners, not native copies. */
 const contract = JSON.parse(readFileSync(join(REPO_ROOT, "docs/contract.json"), "utf8"));
@@ -532,9 +531,7 @@ public enum PhoneContract {
   const recordWordsEnum = `\npublic enum PhoneRecordWords {\n    public static let info = ${swiftWords(tabWords.INFO_TAB_LABEL)}\n    public static let cards = ${swiftWords(tabWords.CARDS_TAB_LABEL)}\n    public static let activity = ${swiftWords(tabWords.ACTIVITY_TAB_LABEL)}\n    public static let crewmate = ${swiftWords(crewWords.CREWMATE_TAB_LABEL)}\n    public static let next = ${swiftTable(bar.RECORD_NEXT_LABELS)}\n    public static let dropTask = ${swiftWords(drop.DROP_WORDS.task)}\n    public static let dropCancel = ${swiftWords(drop.DROP_CANCEL_LABEL)}\n    public static let dropReviewStale = ${swiftWords(drop.DROP_WORDS.stale)}\n${crewNames.map((name) => `    public static let crew${name.charAt(0).toUpperCase() + name.slice(1)} = ${swiftWords(crewWords.CREWMATE_WORDS[name])}`).join("\n")}\n    public static let care = ${swiftTable(RIGOR_LABELS)}\n    public static let policyDelivery = ${swiftTable(policyWords.POLICY_LABELS.delivery)}\n    public static let policyMergesOn = ${swiftWords(policyWords.POLICY_LABELS.merging.on)}\n    public static let policyMergesOff = ${swiftWords(policyWords.POLICY_LABELS.merging.off)}\n    public static let policySource = ${swiftTable(policyWords.POLICY_LABELS.source)}\n    public static let policyHelper = ${swiftWords(policyWords.POLICY_LABELS.helper)}\n    public static let policyCareBound = ${swiftWords(policyWords.POLICY_LABELS.careBound)}\n}\n`;
   const cardWords = await phoneCardWords(runner);
   const wordsPath = join(REPO_ROOT, "ios/Infinitary/InfinitaryApp/PhoneCardWords.generated.swift");
-  if (process.argv.includes("--check")) {
-    if (readFileSync(wordsPath, "utf8") !== cardWords) throw staleGeneratedFile(relative(REPO_ROOT, wordsPath), "node scripts/generate-phone-contract.ts");
-  } else writeFileSync(wordsPath, cardWords);
+  writeFileSync(wordsPath, cardWords);
   // The bytes a phone signs come from the verifier's own layout, so the order has one owner.
   const { DECISION_FORMAT, DECISION_BINDINGS, DECISION_ALLOW, DECISION_ALLOW_TASK, ROWS_DECISION_FORMAT, ROWS_DECISION_TASK, ROWS_DECISION_HEAD, ROWS_DECISION_USE } = await runner.import<typeof import("../src/core/secrets/approvals.ts")>(join(REPO_ROOT, "src/core/secrets/approvals.ts"));
   const decisionTypes: Record<(typeof DECISION_BINDINGS)[number], string> = {
@@ -653,9 +650,7 @@ public enum PhoneContract {
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${standbyPhone.STANDBY_PHONE_CHANGE}.md`))) throw new Error(`No contract change ${standbyPhone.STANDBY_PHONE_CHANGE}`);
   const standbyEnum = `\npublic enum PhoneStandbyContract {\n    public static let change = ${JSON.stringify(standbyPhone.STANDBY_PHONE_CHANGE)}\n    public static let path = ${JSON.stringify(standbyPhone.STANDBY_PHONE_PATH)}\n    public static let maxFrameBytes = ${standbyPhone.STANDBY_PHONE_FRAME_BYTES}\n    public static let offer = ${JSON.stringify(standbyPhone.STANDBY_PHONE_OFFER)}\n    public static let takeOver = ${JSON.stringify(standbyPhone.STANDBY_PHONE_TAKE_OVER)}\n    public static let routes = ${JSON.stringify(HOME_ROUTES_LIVE)}\n}\n`;
   const generated = text + cardEnum + requestEnum + swiftRefusals + limits + groupEnum + rowWordsEnum + rowMoveWordsEnum + recordWordsEnum + pastWords + sshCommands + addressRule + diagnosticsEnum + decision + googleWords + panelEnum + standbyEnum;
-  if (process.argv.includes("--check")) {
-    if (readFileSync(path, "utf8") !== generated) throw staleGeneratedFile(relative(REPO_ROOT, path), "node scripts/generate-phone-contract.ts");
-  } else writeFileSync(path, generated);
+  writeFileSync(path, generated);
 
   // The Android kit's twin of the same file (docs/android-build.md, "Generated files"). A word is a getter, never a
   // stored value: Android changes the app's language without a new process, and a getter words it again each read.
@@ -874,9 +869,8 @@ public enum PhoneContract {
   keepGenerated(
     `${ANDROID_KIT}/PhoneContract.generated.kt`,
     `${ktHeader("scripts/generate-phone-contract.ts", "docs/contract.json, the computer's word owners and the message catalog", "kit")}\n${ktContract}\n${ktCardRequests}${ktRequests}${ktRefusals}${ktLimits}${ktGroups}${ktRowWords}${ktRowMoves}${ktRecordWords}${ktPastWords}${ktSsh}${ktAddressRule}${ktDiagnostics}${ktDecision}${ktGoogle}${ktPanel}${ktStandby}`,
-    "node scripts/generate-phone-contract.ts",
   );
-  keepGenerated(`${ANDROID_APP}/PhoneCardWords.generated.kt`, await phoneCardWordsKotlin(runner), "node scripts/generate-phone-contract.ts");
+  keepGenerated(`${ANDROID_APP}/PhoneCardWords.generated.kt`, await phoneCardWordsKotlin(runner));
 } finally { await runner.close(); }
 
 /**

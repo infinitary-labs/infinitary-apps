@@ -307,6 +307,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       # The virtual display, desktop libraries, Electron's sandbox helper and
       # Playwright's FFmpeg, as ci.yml's critical path prepares them.

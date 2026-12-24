@@ -150,11 +150,11 @@ jobs:
       - uses: ./.github/actions/android-tailscale
         with:
           save: ${{ inputs.fill && github.ref == 'refs/heads/main' }}
+      # Gradle reads the phone's generated files, which git does not hold.
+      - uses: ./.github/actions/phone-files
       # The hosted image carries the Android SDK and its licenses; the build adds the platform it compiles against.
       # :kit:build includes :kit:releaseBuildCheck, which reads saved facts through the kit as R8 renames it for release
       # (docs/android-build.md, "The release build check").
-      # Gradle reads the phone's generated files, which git does not hold.
-      - uses: ./.github/actions/phone-files
       - id: build
         name: Build, JVM tests and pictures
         working-directory: android
@@ -427,7 +427,9 @@ jobs:
         run: |
           home="$RUNNER_TEMP/android-install-home"
           mkdir -p "$home"
-          HOME="$home" pnpm install --frozen-lockfile --store-dir "$(pnpm store path --silent)"
+          HOME="$home" INFINITARY_PHONE_FILES=skip pnpm install --frozen-lockfile --store-dir "$(pnpm store path --silent)"
+          # Run here, where a generator that fails stops the job; an install only warns.
+          HOME="$home" node scripts/phone-files.ts
       # The address part signs in to the test home's own OpenSSH server (tests/helpers/sshServer.ts).
       - name: Install the SSH server the address part signs in to
         if: ${{ contains(steps.remaining.outputs.classes, 'AddressJourney') }}

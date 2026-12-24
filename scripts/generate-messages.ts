@@ -30,8 +30,7 @@
  * and the same fixture (docs/android-build.md, "Words").
  *
  *   node scripts/generate-messages.ts             lays out the catalogs and glossaries, writes the compiled files
- *   node scripts/generate-messages.ts --check     exits 1 naming each catalog problem, or a phone file git holds
- *                                                 out of step
+ *   node scripts/generate-messages.ts --check     exits 1 naming each catalog problem
  *   node scripts/generate-messages.ts --compiled  writes only the desktop's compiled modules
  *   node scripts/generate-messages.ts --phone     writes the compiled files as the bare run does, laying out no catalog or glossary
  *
@@ -62,7 +61,7 @@ import {
 } from "../src/shared/i18n/languages.ts";
 import { opensRightToLeft } from "../src/shared/i18n/direction.ts";
 import { printErrors } from "./github-errors.ts";
-import { ANDROID_APP_FIXTURES, ANDROID_KIT, ANDROID_KIT_RESOURCES, ANDROID_RES, gitHeld, ktName } from "./phone-android.ts";
+import { ANDROID_APP_FIXTURES, ANDROID_KIT, ANDROID_KIT_RESOURCES, ANDROID_RES, ktName } from "./phone-android.ts";
 
 export const CATALOG_DIR = "src/shared/i18n/messages";
 export const COMPILED_PATH = "src/shared/i18n/messages.generated.ts";
@@ -1368,20 +1367,10 @@ async function main(): Promise<void> {
     const problems = [...layoutProblems(files, strays), ...glossaryProblems(glossaries), ...compiled.problems];
     // The desktop's modules are built, never committed: written in every mode, before the fixture words facts with them.
     writeCompiled(".", compiled);
+    // Git holds no phone file, so a check has none to compare; wording the fixture still proves the compiled modules.
     const phone = await phoneFiles(compiled);
-    const held = checking ? gitHeld(".", Object.keys(phone)) : undefined;
-    for (const [path, text] of Object.entries(phone)) {
-      if (held) {
-        if (!held.has(path)) continue;
-        let current = "";
-        try {
-          current = readFileSync(path, "utf8");
-        } catch {}
-        if (current !== text) problems.push(`${path} is out of step; run node scripts/generate-messages.ts`);
-      } else if (!problems.length || building) {
-        writeIfChanged(path, text);
-      }
-    }
+    if (!checking && (!problems.length || building))
+      for (const [path, text] of Object.entries(phone)) writeIfChanged(path, text);
     if (problems.length && building) {
       console.log("The catalogs have a problem, which --check names; the phone's files were written from them as they are.");
     } else if (problems.length && phoneOnly) {

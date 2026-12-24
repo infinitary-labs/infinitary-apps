@@ -1,9 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
+import { HOST_MODULES } from "./phone-card-modules.ts";
 import { CODE_FILE, VITEST_FILE } from "./unit-files.ts";
 
 export const PNPM_LOCKFILE = "pnpm-lock.yaml";
+const PHONE_PAGES = "src/renderer/src/settings/phonePages.ts";
 
 /** One explicit link: the tests that read a file the import walk does not reach them from. */
 export type ContractDependency = {
@@ -1589,6 +1591,30 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   {
     owns: (path) => path === "src/shared/showActions.ts",
     readers: ["src/core/pi/cardTool.test.ts"],
+  },
+  // The phone's generated files are built, never committed, so these tests read what the sources below write and no
+  // change to a committed file selects them.
+  {
+    owns: (path, root) =>
+      path === "scripts/generate-phone-cards.ts" ||
+      // The committed record of the modules each host bundles.
+      path === HOST_MODULES ||
+      Object.values<string[]>(JSON.parse(readFileSync(join(root, HOST_MODULES), "utf8"))).some((modules) => modules.includes(path)),
+    readers: ["tests/phone-card-bundles.test.ts"],
+  },
+  {
+    owns: (path, root) =>
+      path === "scripts/generate-phone-settings.ts" ||
+      path === "ios/Infinitary/SettingsRuntime/settingsWords.ts" ||
+      path === PHONE_PAGES ||
+      moduleImports(root, PHONE_PAGES).has(path),
+    readers: ["tests/phone-settings-pages.test.ts"],
+  },
+  // The project focus fixture, which the scene generator writes from these owners' answers.
+  {
+    owns: (path) =>
+      /^(scripts\/generate-phone-scene|src\/shared\/(projectFocus|nowPanel|panelArrangement|panelProjects)|src\/panels\/activity\/feedRows)\.ts$/.test(path),
+    readers: ["src/core/phoneGlance.test.ts"],
   },
 ];
 

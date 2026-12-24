@@ -574,6 +574,8 @@ jobs:
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+          # Only the lanes that run the checks and the unit tests read the phone's generated files.
+          INFINITARY_PHONE_FILES: ${{ matrix.lane != 'linux-checks' && matrix.lane != 'mac-unit' && 'skip' || '' }}
       - uses: ./Application Support/firstmate/.github/actions/prove-node-headers
         if: matrix.lane == 'linux-checks'
         with:

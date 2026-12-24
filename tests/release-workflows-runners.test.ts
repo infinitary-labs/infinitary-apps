@@ -751,6 +751,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "android-release-launch.yml:build",
     "android-release-launch.yml:launch",
     "batch-checks.yml:android-paths",
+    "batch-checks.yml:desktop-paths",
     // The deletion of the Gradle cache a failed Android cache fill, or its second try, saved, which holds an Actions
     // write token (docs/testing.md, "The Android check on request").
     "android-cache.yml:discard",

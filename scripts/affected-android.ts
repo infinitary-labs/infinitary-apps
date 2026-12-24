@@ -142,7 +142,7 @@ function main(): void {
   if (values.batch) {
     const from = leftAt(values.base);
     const held = changedSince(from);
-    // Writing both versions' phone files takes minutes, and can only add a reason to run.
+    // Writing both versions' phone files takes about two minutes, and can only add a reason to run.
     const paths = held === undefined || batchRunsAndroid(held.filter((path) => !isPhoneFile(path)))
       ? held?.filter((path) => !isPhoneFile(path))
       : withPhoneFiles(from!, held)?.paths;

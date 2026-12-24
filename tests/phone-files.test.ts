@@ -2,7 +2,12 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PHONE_FILE_RUNS, phoneChange, writtenPhoneFiles } from "../scripts/phone-files";
+import {
+  isPhoneFile,
+  PHONE_FILE_RUNS,
+  phoneChange,
+  writtenPhoneFiles,
+} from "../scripts/phone-files";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -97,6 +102,34 @@ describe("the phone's generated files", () => {
       "android",
     ).split("\n");
     expect(written.filter((path) => shown.includes(path))).toEqual([]);
+  });
+
+  it("leave git holding no file a build would take for one it wrote", () => {
+    // A tracked file under a generated name would pass for a version's own phone files, and the choosers would
+    // compare that one file in place of everything the version's generators write.
+    expect(
+      git(REPO, "ls-files", "-z", "--", "ios", "android").split("\0").filter(isPhoneFile),
+    ).toEqual([]);
+  });
+
+  // The review of this change: a phone generator that fails stopped every desktop install.
+  it("are all left unwritten by a generator that fails, which fails the command and only warns an install", {
+    timeout: 60_000,
+  }, () => {
+    const root = project();
+    write(root, "scripts/generate-phone-settings.ts", "process.exit(1);\n");
+    const run = (...args: string[]) =>
+      spawnSync(process.execPath, ["scripts/phone-files.ts", ...args], {
+        cwd: root,
+        encoding: "utf8",
+        env: { ...process.env, INFINITARY_PHONE_FILES: "" },
+      });
+    const install = run("--install");
+    expect(install.status).toBe(0);
+    expect(install.stderr).toContain("Run node scripts/phone-files.ts");
+    expect(writtenPhoneFiles(root)).toEqual([]);
+    expect(run().status).not.toBe(0);
+    expect(writtenPhoneFiles(root)).toEqual([]);
   });
 
   it("are compared between two versions by what each version's generators write", {

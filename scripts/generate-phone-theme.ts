@@ -1,7 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
-import { staleGeneratedFile } from "./github-errors.ts";
 import { ANDROID_APP, ANDROID_KIT, ANDROID_RES, kt, ktDouble, ktHeader, ktName } from "./phone-android.ts";
 
 /** SwiftUI reads the design skill's colors, spacing and radii, not a parallel theme. */
@@ -307,10 +306,6 @@ Object.assign(outputs, {
 });
 for (const [file, contents] of Object.entries(outputs)) {
   const path = join(REPO_ROOT, file);
-  if (process.argv.includes("--check")) {
-    if (!existsSync(path) || readFileSync(path, "utf8") !== contents) throw staleGeneratedFile(file, "node scripts/generate-phone-theme.ts");
-  } else {
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, contents);
-  }
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, contents);
 }

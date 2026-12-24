@@ -19,7 +19,7 @@ import { scratchDir } from "./helpers/scratchDirs";
 // as they travel, become the pages the plan describes.
 // Fixture: the phone check's own stand-in computer (tests/helpers/phoneSettings.ts), every answer read
 // as a paired phone reads it, over the published contract, so an answer a phone may not ask refuses
-// here. The script is the committed file the phone ships, run with nothing but the language itself,
+// here. The script is the written file the phone ships, run with nothing but the language itself,
 // as the phone runs it.
 // Budget: one local TLS home with two small git folders and a paired client, and the first mate's turn
 // on the reminder, which starts only after the inbox's fixed 3 s gathering window; the Mac's fastest

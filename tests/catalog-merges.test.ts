@@ -331,11 +331,14 @@ describe("two changes adding different messages", () => {
     expect(combined.stdout).not.toContain("CONFLICT");
     expect(combined.status).toBe(0);
 
-    // The combined hosts are what the generator builds from the combined catalog.
     expect(node(root, "scripts/generate-messages.ts", "--check").stderr).toBe("");
     const check = node(root, "scripts/generate-phone-cards.ts", "--check");
     expect(check.stderr).toBe("");
     expect(check.status).toBe(0);
+    // The combined hosts are what the generators build from the combined catalog: building again changes nothing.
+    expect(node(root, "scripts/generate-messages.ts", "--phone").stderr).toBe("");
+    expect(node(root, "scripts/generate-phone-cards.ts", "--files-only").stderr).toBe("");
+    expect(git(root, "status", "--porcelain")).toBe("");
     for (const host of PHONE_HOSTS) {
       const text = read(root, host);
       expect(text).toContain("function settingsAppearanceTextSize()");
@@ -392,10 +395,6 @@ describe("a change built before the Android message generator", () => {
       `${ANDROID_KIT_RESOURCES}/PhoneMessageFills.generated.tsv`,
       `${ANDROID_APP_FIXTURES}/PhoneWords.generated.json`,
     ];
-    const before = node(root, "scripts/generate-messages.ts", "--check");
-    expect(before.status).toBe(1);
-    for (const path of stale) expect(before.stderr).toContain(`${path} is out of step`);
-
     const regenerated = node(root, ...BATCH_MESSAGES);
     expect(regenerated.stderr).toBe("");
     expect(regenerated.status).toBe(0);
@@ -409,7 +408,6 @@ describe("a change built before the Android message generator", () => {
 
     // What the batch's check names now is the layout the change carried, which is its own to fix.
     const after = node(root, "scripts/generate-messages.ts", "--check");
-    expect(after.stderr).not.toContain("is out of step");
     expect(after.stderr).toContain(`${catalogFile("en", id)}: keep its messages in name order`);
     expect(after.stderr).toContain(`${glossary}: keep the Terms rows in name order`);
   });
@@ -560,6 +558,30 @@ describe("a change written before the move", () => {
     const check = node(root, "scripts/generate-phone-cards.ts", "--check");
     expect(check.stderr).toBe("");
     expect(check.status).toBe(0);
+    expect(node(root, "scripts/generate-phone-cards.ts", "--files-only").stderr).toBe("");
+    expect(git(root, "status", "--porcelain")).toBe("");
+  });
+
+  // The captain's approved plan: git holds no generated phone file, so a waiting change must not put one back.
+  it("drops a phone file main no longer holds, which the change edited", {
+    timeout: BUDGET_MS,
+  }, () => {
+    const root = project();
+    beforeTheMove(root);
+    waitingChange(root);
+    mainMoves(root, () => {
+      write(root, ".gitignore", `${read(root, ".gitignore")}/${STRINGS}\n`);
+      git(root, "rm", "--quiet", "--cached", STRINGS);
+    });
+    rebaseStops(root);
+    expect(unmerged(root)).toContain(STRINGS);
+
+    const resolved = node(root, "scripts/move-catalogs.ts", "resolve");
+    expect(resolved.stderr).toBe("");
+    expect(resolved.status).toBe(0);
+    continueRebase(root);
+
+    expect(git(root, "ls-files", "--", STRINGS)).toBe("");
     expect(git(root, "status", "--porcelain")).toBe("");
   });
 

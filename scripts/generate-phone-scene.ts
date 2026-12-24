@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ForgeCheckState } from "../src/shared/checkSnapshot.ts";
 import type { TaskFactsInput } from "../src/shared/taskFacts.ts";
@@ -8,7 +8,6 @@ import type { TaskDetail, TaskView } from "../src/shared/tasks.ts";
 import { BATCH_GATE } from "../src/shared/batchGate.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import type { PanelTaskBoard, PanelTaskRow } from "../src/shared/personal/contracts.ts";
-import { staleGeneratedFile } from "./github-errors.ts";
 import { ANDROID_APP_FIXTURES, ANDROID_ASSETS, ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
 
 /**
@@ -1363,9 +1362,7 @@ try {
   for (const [file, data] of Object.entries(outputs)) {
     const path = join(REPO_ROOT, file);
     const text = `${JSON.stringify(data, null, 2)}\n`;
-    if (process.argv.includes("--check")) {
-      if (readFileSync(path, "utf8") !== text) throw staleGeneratedFile(file, "node scripts/generate-phone-scene.ts");
-    } else writeFileSync(path, text);
-    keepGenerated(androidCopy(file), text, "node scripts/generate-phone-scene.ts");
+    writeFileSync(path, text);
+    keepGenerated(androidCopy(file), text);
   }
 } finally { await runner.close(); }

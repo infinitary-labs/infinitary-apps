@@ -2,12 +2,16 @@
  * The phone's generated files, which git never holds: every build writes them
  * (docs/testing.md, "The phone's generated files").
  *
- *   node scripts/phone-files.ts          writes them all
- *   node scripts/phone-files.ts --list   names the written ones, NUL-separated, to pack for another computer
+ *   node scripts/phone-files.ts             writes them all
+ *   node scripts/phone-files.ts --if-none   writes them only when none is written yet
+ *   node scripts/phone-files.ts --install   writes them for `pnpm install`, warning instead of failing
+ *   node scripts/phone-files.ts --list      names the written ones, NUL-separated, to pack for another computer
  *
  * `pnpm install` runs it, as it compiles the desktop's messages; set
  * INFINITARY_PHONE_FILES=skip for an install whose files arrive another way,
  * such as the phone check's Macs, which take the ones its Linux job wrote.
+ * A generator that fails never fails an install, which the desktop needs; a
+ * phone build runs this command itself, which does fail.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -85,17 +89,25 @@ export function writtenPhoneFiles(root: string): string[] {
 /**
  * Writes every phone file in `root`, first removing the ones already there:
  * git would not show a file whose source has gone, and a build would still
- * read it.
+ * read it. A generator that fails leaves none, so no build reads half a set.
  */
 export function writePhoneFiles(root: string = ROOT, stdio: "inherit" | "pipe" = "inherit"): void {
-  for (const path of writtenPhoneFiles(root)) rmSync(join(root, path));
-  for (const [script, ...args] of PHONE_FILE_RUNS)
-    execFileSync(process.execPath, [script!, ...args], {
-      cwd: root,
-      // The choosers print their own answers on stdout, which a generator's words would join.
-      stdio: stdio === "inherit" ? "inherit" : ["ignore", "pipe", "pipe"],
-      maxBuffer: 64 * 1024 * 1024,
-    });
+  const clear = () => {
+    for (const path of writtenPhoneFiles(root)) rmSync(join(root, path));
+  };
+  clear();
+  try {
+    for (const [script, ...args] of PHONE_FILE_RUNS)
+      execFileSync(process.execPath, [script!, ...args], {
+        cwd: root,
+        // The choosers print their own answers on stdout, which a generator's words would join.
+        stdio: stdio === "inherit" ? "inherit" : ["ignore", "pipe", "pipe"],
+        maxBuffer: 64 * 1024 * 1024,
+      });
+  } catch (error) {
+    clear();
+    throw error;
+  }
 }
 
 /** The tree of `commit` with the phone files now written in the checkout `from` added, in `root`'s objects. */
@@ -165,7 +177,7 @@ export function phoneTree(root: string, commit: string, { inPlace = false } = {}
   return tree;
 }
 
-/** A chooser asks for one version more than once, and each writing takes minutes. */
+/** A chooser asks for one version more than once, and each writing takes about a minute. */
 const TREES = new Map<string, string>();
 
 function versionTree(root: string, commit: string, inPlace: boolean): string {
@@ -210,5 +222,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (process.argv.includes("--list")) process.stdout.write(writtenPhoneFiles(ROOT).map((path) => `${path}\0`).join(""));
   else if (process.env.INFINITARY_PHONE_FILES === "skip")
     console.log("INFINITARY_PHONE_FILES=skip: the phone's generated files are left as they are.");
-  else writePhoneFiles();
+  else if (process.argv.includes("--install")) {
+    try {
+      writePhoneFiles();
+    } catch {
+      // The generator has said why above.
+      console.warn("The phone's generated files were not written. Run node scripts/phone-files.ts to write them before building a phone app.");
+    }
+  } else if (!process.argv.includes("--if-none") || !writtenPhoneFiles(ROOT).length) writePhoneFiles();
 }

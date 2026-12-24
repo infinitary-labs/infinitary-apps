@@ -1,14 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import {
-  atDoor,
-  STAY_ACTORS,
-  type StayActor,
-  type StayDoorAnswer,
-  StayRefused,
-} from "@shared/stayDoors";
+import { atDoor, STAY_ACTORS, type StayActor, type StayDoorAnswer } from "@shared/stayDoors";
 import type { StayHold, StayTaker } from "@shared/workStay";
 import { KeyedTurns } from "../keyedTurns";
 import type { TaskPlacement } from "./taskPlacement";
+
+/** One run of what holds a task's stay: `live` until it ends, which `over` waits for. */
+type Holder = { readonly taskId: string; live: boolean; readonly over: Promise<void> };
 
 /**
  * The home's holder of each task's stay (docs/helper.md, "A stay's
@@ -24,7 +21,9 @@ export class StayHolder {
   /** Each ending stay's release, which its queue's first slot waits on; settled by `settle`. */
   private readonly gates = new Map<string, () => void>();
   /** The task whose stay's holder runs the code under way, so its own steps pass their doors (`asHolder`). */
-  private readonly holding = new AsyncLocalStorage<string>();
+  private readonly holding = new AsyncLocalStorage<Holder>();
+  /** Each task's run that took its stay (`asHolder`), until its last step: those after a move's commit too. */
+  private readonly runs = new Map<string, Holder>();
 
   constructor(private readonly placement: Pick<TaskPlacement, "stayHold" | "takeStay">) {}
 
@@ -42,16 +41,14 @@ export class StayHolder {
    */
   door(taskId: string, actor: StayActor): StayDoorAnswer {
     const hold = this.hold(taskId);
-    const own = "holder" in STAY_ACTORS[actor];
-    if (hold.state === "ending" && own && this.holding.getStore() === taskId)
-      return { kind: "pass" };
+    const holder = this.holding.getStore();
+    const own = "holder" in STAY_ACTORS[actor] && holder?.live && holder.taskId === taskId;
+    if (hold.state === "ending" && own) return { kind: "pass" };
+    // A landed move still reopens the task and retires the copy it left: a
+    // close before that would leave the copy there.
+    if (actor === "close" && hold.state === "open" && !own && this.runs.has(taskId))
+      return atDoor(taskId, { ...hold, state: "ending", taker: "move" }, actor);
     return atDoor(taskId, hold, actor);
-  }
-
-  /** Throws the door's refusal (`StayRefused`) unless it passes; for a row that drops. */
-  pass(taskId: string, actor: StayActor): void {
-    const answer = this.door(taskId, actor);
-    if (answer.kind !== "pass") throw new StayRefused(answer);
   }
 
   /**
@@ -64,6 +61,10 @@ export class StayHolder {
     for (;;) {
       const answer = this.door(taskId, actor);
       if (answer.kind !== "wait") return answer;
+      if (this.hold(taskId).state === "open") {
+        await this.runs.get(taskId)?.over;
+        continue;
+      }
       // A stay saved ending, as a restart finds one, has no slot yet: its
       // release is whichever step gives it back or ends it.
       if (!this.gates.has(taskId)) this.gate(taskId);
@@ -75,6 +76,8 @@ export class StayHolder {
   take(taskId: string, taker: StayTaker): boolean {
     if (!this.placement.takeStay(taskId, taker)) return false;
     this.gate(taskId);
+    const holder = this.holding.getStore();
+    if (holder?.live && holder.taskId === taskId) this.runs.set(taskId, holder);
     return true;
   }
 
@@ -91,10 +94,23 @@ export class StayHolder {
 
   /**
    * Runs `run` as what takes or holds the task's stay - its move, its close
-   * - whose own steps pass every door of the stay it holds (`door`).
+   * - whose own steps pass the doors of the stay it holds whose rows say
+   * `holder` (`door`). That ends with `run`: a conversation it opened keeps
+   * its async context, and passes no later holder's doors by it.
    */
-  asHolder<T>(taskId: string, run: () => T): T {
-    return this.holding.run(taskId, run);
+  async asHolder<T>(taskId: string, run: () => Promise<T>): Promise<T> {
+    let ended: () => void = () => {};
+    const over = new Promise<void>((resolve) => {
+      ended = resolve;
+    });
+    const holder: Holder = { taskId, live: true, over };
+    try {
+      return await this.holding.run(holder, run);
+    } finally {
+      holder.live = false;
+      if (this.runs.get(taskId) === holder) this.runs.delete(taskId);
+      ended();
+    }
   }
 
   private gate(taskId: string): void {

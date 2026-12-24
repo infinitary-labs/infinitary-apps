@@ -383,6 +383,8 @@ export class TaskService {
     // resurrected; an open row keeps waiting. The starts then return a
     // dispatch claimed before its worktree existed to the ready query.
     this.writer.store.interruptLeftRunning(this.writer.now());
+    // A stay a close or a discard took when the process stopped ends or opens again.
+    this.placement.recoverInterruptedCloses();
     this.starts = new TaskStarts(this.writer, this);
     const missing = this.writer.store.countMissingInvariants();
     if (missing > 0) {

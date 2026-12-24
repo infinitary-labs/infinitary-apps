@@ -973,11 +973,19 @@ export class ComputerMoves {
    * read it, once each: the crewmate's notice and the line's places
    * (`MovedPlaces.moveEnded`, once by the move), and, for a move that
    * stayed with a reason, the first mate's wake. Only the step that wrote the
-   * ending tells the first mate, so it hears it at most once.
+   * ending tells the first mate, so it hears it at most once. A landed move
+   * with no ending of its own - one an older build committed, or one a
+   * first mate arriving here took over (`TaskPlacement.takeOverHere`) -
+   * writes it now from the move on record, so it is told all the same.
    */
   private tellEnding(taskId: string, expected: MoveEnding["outcome"]): void {
     const record = this.options.tasks.get(taskId);
-    const ending = this.options.tasks.placement.moveEnding(taskId);
+    let ending = this.options.tasks.placement.moveEnding(taskId);
+    const move = record?.shape?.computer_move;
+    if (expected === "landed" && move && ending?.move !== move.at) {
+      ending = endingOf(move, "landed");
+      this.options.tasks.placement.writeMoveEnding(taskId, ending);
+    }
     if (!record || ending?.outcome !== expected) return;
     if (ending.outcome === "stayed" && ending.reason !== undefined && ending.by !== undefined)
       this.host.tellFirstmate(taskId, {

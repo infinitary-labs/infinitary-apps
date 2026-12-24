@@ -1867,20 +1867,24 @@ Only an open stay accepts work.
 - **Every actor has a row.**
   One declared table names each actor that passes a door, its door, and what it does while the stay is ending (`STAY_ACTORS`): it queues behind what took the stay and goes on once the stay is open again, or it is refused and changes nothing.
   A door's callers name their row, so the typecheck refuses a caller with no row.
-  The refusal is typed (`StayRefused`) and its words say what holds the stay and when to ask again; an ended stay refuses every actor until a new start of the task opens it again.
+  The refusal is typed (`StayRefused`) and its words say what holds the stay and when to ask again; an ended stay refuses every actor until a new start of the task opens it again, except orders to its working copy (`afterEnd`), which are the close's own that save its work home and remove the copy, then or at that computer's next contact.
   A queued actor waits in the holder's queue for the task (`KeyedTurns`), and a turn or steer waits saved on the lane, which the lane hold reads from the same door.
 - **What takes it.**
   A move takes the open stay at its safe pause, just before the conversation is let go, and gives a new open stay at its commit (`TaskPlacement.commitComputerMove`), or the same stay back when it ends before the commit (`giveStayBack`); a restart that finds a move that is not crossing or undoing gives a stay it took back.
-  A close or a discard takes it as it begins, waiting first behind a move that holds it, and ends it once the task's record is closed, or gives it back when the close did not close (`TaskClose.closeTask`, `endStay`).
+  A close also waits for a landed move's steps after its commit, until the task reopened where it landed and the copy it left is retired; every other actor goes on at the commit.
+  A close or a discard takes it as it begins, waiting first behind a move that holds it, and gives it back when the close did not close (`TaskClose.closeTask`); a cancel or a failure that closes the record waits behind a move the same way (`CrewSessions.stopOrCancel`, `TaskClose.closeRecord`).
+  Every close of a task's record ends its stay in the same write (`RecordCloses.close`, `endStay`).
+  A close lives only in the process that runs it, so at launch a stay a close or a discard still holds ends when its task is closed and opens again otherwise (`TaskPlacement.recoverInterruptedCloses`).
   What holds the stay passes only the doors its row marks for it, so the move's own working copy orders and a close its steps start pass (`StayHolder.asHolder`, `holder`); a switch, a reopen or a turn its steps reach, such as through a listener, meets the door as any other caller does.
 - **An older computer.**
   The doors are the home's, so a computer on a build without them keeps its own guards: the move still refuses a line claim there while it waits on its work, and that computer's line confirmations stay as they are.
 
 ### A move's one ending
 
-The step that ends a move writes its one ending in the same write (`task_execution.move_ending_json`; `MoveEnding`, `src/shared/workStay.ts`): landed at the commit, stayed with its reason when it ended before the commit or was refused at its pause, or called off when a cancel counts.
+The step that ends a move writes its one ending (`task_execution.move_ending_json`; `MoveEnding`, `src/shared/workStay.ts`): landed in the commit's own write, stayed with its reason in the same write that gives the stay back, or called off right after the cancel's own record write, once the cancel counts.
+A landed move with no ending of its own, as one an older build committed or one a first mate arriving here took over, writes it from the move on record when it is told.
 An ending already written for the same move is never written again, so a second telling, as a restart's reopen gives, tells nobody.
-The crewmate's wake, the first mate's `computer-move-unfinished` fact, the heavy runs' places and the timeline all read that ending (`ComputerMoves.tellEnding`, `MovedPlaces.moveEnded`).
+The crewmate's wake, the first mate's `computer-move-unfinished` fact and the heavy runs' places all read that ending (`ComputerMoves.tellEnding`, `MovedPlaces.moveEnded`); the timeline's lines are written beside it.
 
 ### What a move does with each thing a task holds
 

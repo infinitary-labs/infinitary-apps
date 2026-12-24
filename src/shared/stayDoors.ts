@@ -10,12 +10,15 @@ export type StayDoor = "conversation" | "turn" | "switch" | "working-copy" | "li
  * Every actor that passes a door, with what it does while the stay is
  * `ending`: `queue` waits behind what took it and goes on once it is open
  * again, `drop` is refused and changes nothing. An `ended` stay refuses
- * every actor. A door's callers name their row by its key, so the type
+ * every actor but the rows marked `afterEnd`. A door's callers name their row by its key, so the type
  * checker refuses a caller with no row here (`StayActor`). `holder` marks
  * the rows whose door also passes the steps of what holds the stay
  * (`StayHolder.asHolder`): its working copy orders and a close its own steps
  * start. Every other row is refused or waits even when something the holder
- * runs, such as a listener its record write calls, asks it.
+ * runs, such as a listener its record write calls, asks it. `afterEnd`
+ * marks the rows an ended stay still passes: once a task closed, the only
+ * orders to its working copy are the close's own, which save its work home
+ * and remove the copy, now or at that computer's next contact.
  */
 // i18n-exempt: reasons for the build and its readers, never shown to a person
 export const STAY_ACTORS = {
@@ -79,6 +82,7 @@ export const STAY_ACTORS = {
     what: "an order to its working copy",
     why: "the copy is the move's to pack, carry and undo; an order from anything else waits for the stay it acts on",
     holder: true,
+    afterEnd: true,
   },
   "home-line-claim": {
     door: "line-claim",
@@ -95,7 +99,14 @@ export const STAY_ACTORS = {
   },
 } as const satisfies Record<
   string,
-  { door: StayDoor; ending: "queue" | "drop"; what: string; why: string; holder?: true }
+  {
+    door: StayDoor;
+    ending: "queue" | "drop";
+    what: string;
+    why: string;
+    holder?: true;
+    afterEnd?: true;
+  }
 >;
 
 /** An actor that passes a door: a row of `STAY_ACTORS`. */
@@ -103,7 +114,8 @@ export type StayActor = keyof typeof STAY_ACTORS;
 
 /**
  * A door's answer: `pass` for an open stay; for one `ending`, `wait` or
- * `refused` as the actor's row says; `refused` for one `ended`. The words
+ * `refused` as the actor's row says; for one `ended`, `pass` for a row
+ * marked `afterEnd` and `refused` for every other. The words
  * say what was asked and what passes.
  */
 export type StayDoorAnswer =
@@ -132,6 +144,7 @@ export function atDoor(task: string, hold: StayHold, actor: StayActor): StayDoor
   if (hold.state === "open") return { kind: "pass" };
   const row = STAY_ACTORS[actor];
   const base = { door: row.door, actor, hold } as const;
+  if (hold.state === "ended" && "afterEnd" in row) return { kind: "pass" };
   if (hold.state === "ended")
     return {
       kind: "refused",

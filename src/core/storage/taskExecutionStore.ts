@@ -371,6 +371,17 @@ export class TaskExecutionStore {
       : { stay, state: stayState };
   }
 
+  /** The tasks whose stay `taker` holds, by id. */
+  takenBy(taker: StayTaker): string[] {
+    if (!this.stated()) return [];
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT task_id FROM task_execution WHERE stay_state = 'ending' AND stay_taker = ?",
+    ).all(taker) as { task_id: string }[];
+    return rows.map((row) => row.task_id);
+  }
+
   /**
    * Writes where the task's stay stands (docs/helper.md, "A stay's holder").
    * `TaskPlacement` alone calls it, at the moments the stay is taken, given

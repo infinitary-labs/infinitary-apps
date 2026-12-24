@@ -99,11 +99,33 @@ export class TaskPlacement {
     return given;
   }
 
+  /**
+   * At boot: a close or a discard lives only in the process that ran it, so
+   * a stay one holds was left by a quit or a crash mid-close. Its task's
+   * record says how far the close got: a closed task's stay ends, any other
+   * opens again, the same stay. A move's stay is the move's own recovery's
+   * (`ComputerMoves.driveComputerMoves`).
+   */
+  recoverInterruptedCloses(): void {
+    const execution = this.writer.store.execution;
+    if (!execution.exists()) return;
+    for (const taker of ["close", "discard"] as const)
+      for (const id of execution.takenBy(taker)) {
+        const record = this.writer.store.get(id);
+        if (record && TaskService.isClosed(record)) this.endStay(id);
+        else this.giveStayBack(id, taker);
+      }
+  }
+
   /** The task closed: its stay ended, and nothing more is done in it until a start opens it again. */
   endStay(id: string): void {
     this.writer.write(() => {
       const execution = this.writer.store.execution;
-      if (execution.exists()) execution.setStayState(id, "ended", null);
+      if (!execution.exists()) return;
+      // A task that never started has no stay to end.
+      const hold = execution.stayHold(id);
+      if (hold.stay === 0 && hold.state === "open") return;
+      execution.setStayState(id, "ended", null);
     })();
     this.stayChanged(id);
   }

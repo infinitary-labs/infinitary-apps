@@ -700,6 +700,21 @@ export class TaskClosing {
     actor: "captain" | "firstmate" | "host",
     typed?: TypedFailure,
   ): void {
+    // The close door: a cancel or a failure asked while a move holds the
+    // task's stay closes once the move landed or stayed, where the task is then.
+    const stays = this.host.tasks.stays;
+    if (stays.door(taskId, "close").kind === "wait") {
+      void stays
+        .enter(taskId, "close")
+        .then(async (door) => {
+          if (door.kind !== "pass") return;
+          // The move opened its conversation again meanwhile.
+          await this.host.stopRuntime(taskId);
+          this.closeRecord(taskId, status, error, actor, typed);
+        })
+        .catch((caught: unknown) => console.warn(`[close] ${taskId}: ${String(caught)}`));
+      return;
+    }
     const record = this.host.tasks.get(taskId);
     const merged =
       status === "failed" && record && !TaskService.isClosed(record)

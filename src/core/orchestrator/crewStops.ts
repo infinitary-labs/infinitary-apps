@@ -83,6 +83,10 @@ export class CrewStops {
     this.core.facts.revokeSends(id);
     const behind = this.core.starts.startingBehind(id);
     if (behind && !this.core.tasks.get(taskId)) await behind.catch(() => undefined);
+    // The close door: a cancel asked while a move holds the task's stay waits
+    // for the move to land or stay, then reaches the crewmate where it runs.
+    if (mode === "cancel" && this.core.options.tasks.stays.door(id, "close").kind === "wait")
+      await this.core.options.tasks.stays.enter(id, "close");
     const task = this.core.tasks.get(taskId);
     // A stop or a cancel reaches the crewmate: its spark flies first.
     this.core.steer.announceReach(taskId);

@@ -96,7 +96,7 @@ export type StayHold = { stay: number; state: StayState; taker?: StayTaker };
  * `move` names the ending once: the move's `at` (`ComputerMove.at`), or
  * its cancel's when the line it leaves confirmed the cancel
  * (`MoveCancel.at`), so a second ending of the same move is never written. The crewmate's notice,
- * the first mate's wake, the line's places and the timeline read it.
+ * the first mate's wake and the line's places read it.
  */
 export type MoveEnding = {
   move: number;

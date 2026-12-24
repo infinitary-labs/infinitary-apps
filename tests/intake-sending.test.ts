@@ -788,7 +788,7 @@ describe("the hand-off", () => {
           { actAt: iso(FILED), digest: { number, problem: `Problem ${number}` } },
         ]),
     );
-    const files = handoffFiles(labeled, digests);
+    const files = handoffFiles(labeled, digests, {});
     expect(Object.keys(files)).toEqual(["index.json", "digests-1.json", "digests-2.json"]);
     expect(files["index.json"].items[0]).toEqual({
       number: 500,
@@ -800,6 +800,60 @@ describe("the hand-off", () => {
     expect(files["digests-2.json"]!.items.map((digest) => digest.number)).toEqual([521, 522]);
     // The list step reads the index, so it holds no word an item's reader wrote.
     expect(JSON.stringify(files["index.json"])).not.toContain("Problem");
+  });
+
+  // A bug a round on a real model showed: its proposer read "The crew has not replied yet" in a
+  // digest written before GitHub's reply, and drafted that reporter a second first reply.
+  it("tells the round how each issue stands now, not as its reader saw it before GitHub replied", async () => {
+    const bot = { login: "github-actions[bot]", type: "Bot" };
+    const reporter = { login: "octo-reporter", type: "User" };
+    const comments: Record<number, unknown[]> = {
+      1: [{ user: bot, body: `${CREWMATE}\n\nThanks.`, created_at: "2026-12-20T11:00:00Z" }],
+      2: [{ user: bot, body: "A check's own note.", created_at: "2026-12-20T11:00:00Z" }],
+      4: [
+        { user: bot, body: `${CREWMATE}\n\nThanks.`, created_at: "2026-12-20T09:00:00Z" },
+        { user: reporter, body: "It is back.", created_at: "2026-12-20T10:00:00Z" },
+      ],
+    };
+    const gh = {
+      read: async (path: string) => {
+        if (path.includes("/collaborators/")) return { permission: "read" };
+        const number = Number(path.split("/").at(-1));
+        if (number === 3) throw new Error("GitHub answered 502");
+        return {
+          state: "open",
+          user: reporter,
+          created_at: "2026-12-20T08:00:00Z",
+          labels: [{ name: "bug" }, { name: NEEDS_REPRODUCE }],
+        };
+      },
+      readAll: async (path: string) => comments[Number(path.match(/issues\/(\d+)\//)![1])]!,
+    };
+    const numbers = [1, 2, 3, 4];
+    const since = "The crew has not replied yet.";
+    const digest = (number: number) => ({
+      actAt: "2026-12-20T10:00:00Z",
+      digest: { number, labels: ["needs triage"], sinceCrewReply: since },
+    });
+    const files = handoffFiles(
+      numbers.map((number) => ({ number, createdAt: iso(FILED), labels: [NEEDS_REPRODUCE] })),
+      new Map(numbers.map((number) => [number, digest(number)])),
+      await readMetas(gh, numbers),
+    );
+    const actAt = "2026-12-20T10:00:00Z";
+    const labels = ["bug", NEEDS_REPRODUCE];
+    expect(files["digests-1.json"]!.items).toEqual([
+      { actAt, number: 1, labels, crewRepliedAt: "2026-12-20T11:00:00.000Z" },
+      { actAt, number: 2, labels, crewRepliedAt: null, sinceCrewReply: since },
+      { actAt, number: 3, labels: [NEEDS_REPRODUCE], crewRepliedAt: "unknown" },
+      {
+        actAt,
+        number: 4,
+        labels,
+        crewRepliedAt: "2026-12-20T09:00:00.000Z",
+        sinceCrewReply: since,
+      },
+    ]);
   });
 
   it("reads the open issues of both labels once each, oldest first, and no pull request", async () => {

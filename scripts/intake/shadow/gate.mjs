@@ -41,7 +41,8 @@ export function newestOutsideAct(meta) {
 
 const isCrewReply = (comment) => Boolean(comment.crewReply) || (!comment.bot && comment.canWrite);
 
-const newestCrewReply = (meta) => Math.max(-Infinity, ...meta.comments.filter(isCrewReply).map((c) => Date.parse(c.createdAt)));
+/** When the crew, or GitHub's side, last replied, in milliseconds; -Infinity when neither did. */
+export const newestCrewReply = (meta) => Math.max(-Infinity, ...meta.comments.filter(isCrewReply).map((c) => Date.parse(c.createdAt)));
 
 /** Whether anyone of the crew, or GitHub's side, ever replied on the item. */
 export const hasCrewReply = (meta) => meta.comments.some(isCrewReply);

@@ -3,6 +3,7 @@ type Json = any;
 export type Meta = { kind: "issue" | "pull"; state: string; author: string; labels?: string[]; createdAt: string; comments: { bot: boolean; canWrite: boolean; crewReply?: boolean; createdAt: string }[] };
 export type Action = { post: boolean; label: string | null };
 export function hasCrewReply(meta: Meta): boolean;
+export function newestCrewReply(meta: Meta): number;
 export function hashOf(body: string): string;
 export function actionFor(input: { decision: Json; digest?: Json; meta?: Meta | null; finished: boolean }): Action;
 export function owesReply(meta: Meta): boolean;

@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { HANDOFF_LABELS } from "../../intake-labels.mjs";
+import { hasCrewReply, newestCrewReply, readMetas } from "./gate.mjs";
 import { gitHubReader } from "./github.mjs";
 
 /** One proposer's batch, as a read's ("The list"). */
@@ -43,10 +44,29 @@ export async function readLabeled(gh) {
 }
 
 /**
- * The artifact's files. `digests` maps a number to `{actAt, digest}`, the newest one known; an
- * issue with none is listed with no file, so the local round reads it itself.
+ * What GitHub says of an issue now. Its digest predates GitHub's own reply and labels, so a round
+ * going by the digest's words would thank the reporter a second time. `sinceCrewReply` stays only
+ * while no reply is newer than the act the reader saw; facts GitHub would not give read "unknown".
  */
-export function handoffFiles(labeled, digests) {
+function factsNow({ actAt, digest }, labels, meta) {
+  const { sinceCrewReply, ...rest } = digest;
+  if (!meta) return { ...rest, labels, crewRepliedAt: "unknown" };
+  const replied = hasCrewReply(meta) ? newestCrewReply(meta) : null;
+  const still = replied === null || replied < Date.parse(actAt);
+  return {
+    ...rest,
+    ...(still && sinceCrewReply !== undefined ? { sinceCrewReply } : {}),
+    labels: meta.labels,
+    crewRepliedAt: replied === null ? null : new Date(replied).toISOString(),
+  };
+}
+
+/**
+ * The artifact's files. `metas` holds GitHub's current facts by number, as the gate reads them.
+ * `digests` maps a number to `{actAt, digest}`, the newest one known; an issue with none is listed
+ * with no file, so the local round reads it itself.
+ */
+export function handoffFiles(labeled, digests, metas) {
   const items = [];
   const chunks = [];
   for (const { number, labels } of labeled) {
@@ -56,7 +76,7 @@ export function handoffFiles(labeled, digests) {
       continue;
     }
     if (!chunks.length || chunks.at(-1).items.length === DIGESTS_PER_FILE) chunks.push({ items: [] });
-    chunks.at(-1).items.push({ actAt: known.actAt, ...known.digest });
+    chunks.at(-1).items.push({ actAt: known.actAt, ...factsNow(known, labels, metas[number]) });
     items.push({ number, labels, actAt: known.actAt, file: `digests-${chunks.length}.json` });
   }
   return {
@@ -100,7 +120,10 @@ async function main() {
     console.error("Usage: handoff.mjs --check-run ID\n       handoff.mjs --source DIR [--previous DIR] --out DIR");
     process.exit(2);
   }
-  const files = handoffFiles(await readLabeled(gh), readDigests(values));
+  const labeled = await readLabeled(gh);
+  const digests = readDigests(values);
+  const metas = await readMetas(gh, labeled.map(({ number }) => number).filter((number) => digests.has(number)));
+  const files = handoffFiles(labeled, digests, metas);
   mkdirSync(values.out, { recursive: true });
   for (const [name, content] of Object.entries(files)) writeFileSync(join(values.out, name), `${JSON.stringify(content, null, 2)}\n`);
   const { items } = files["index.json"];

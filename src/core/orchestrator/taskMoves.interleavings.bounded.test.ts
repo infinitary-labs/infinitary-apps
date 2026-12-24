@@ -443,6 +443,41 @@ it.each(asks)(
   },
 );
 
+// A retry that starts at once is ready as soon as it is recorded, and the minute sweep starts what
+// is ready, so nothing of it may be recorded while the attempt it replaces still crosses.
+it("a stronger-model retry that starts at once is not recorded until the crossing ends", async () => {
+  const w = world();
+  const { supervisor, tasks, opWakes } = w.h;
+  const retries = () => tasks.list().filter(({ id }) => id !== TASK);
+  try {
+    await supervisor.adoptPlaced(TASK);
+    await supervisor.moves.requestComputerMove(TASK, DESTINATION, "captain");
+    await w.packing.promise;
+    const retrying = supervisor.intake.commission({
+      title: "Correct the meter units again",
+      intent: { goal: "Correct the meter units", userWords: "try it again on a stronger model" },
+      shape: { escalate_from: TASK },
+    });
+    await tick();
+    await supervisor.watch.sweepGates(Date.now());
+    await tick();
+    expect(retries()).toEqual([]);
+    expect(opWakes).toEqual([]);
+    expect(w.record().status).toBe("active");
+    w.deliverPack.resolve();
+    w.deliverCopy.resolve();
+    await w.drain();
+    const { taskId, started } = await retrying;
+    await started;
+    expect(retries().map(({ id }) => id)).toEqual([taskId]);
+    expect(w.owner()).toBe(DESTINATION);
+    expect(w.record()).toMatchObject({ status: "dropped", closedReason: "superseded" });
+    expect(tasks.get(taskId)?.status).toBe("active");
+  } finally {
+    await w.close();
+  }
+});
+
 it.each(["cancel", "review closes", "turn ends"] as const)(
   "a waiting move when %s",
   async (event) => {

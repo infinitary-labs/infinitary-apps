@@ -48,6 +48,7 @@
   "panelChangeLanguage": "Jazyk",
   "panelChangeModelPins": "Který model používá každý druh úkolu",
   "panelChangeModelsCheck": "Vyhledat nové modely",
+  "panelChangeNewCardSound": "Zvuk pro nové karty",
   "panelChangeNoDelete": "Panel nikdy nic vašeho nemaže. Nic se nezměnilo.",
   "panelChangeNotAsked": "Nastavení mění jen vaše vlastní kliknutí nebo stisk klávesy v tomto panelu. Nic se nezměnilo.",
   "panelChangeNotGranted": "Tento panel nesmí měnit nastavení {setting}. Nic se nezměnilo.",

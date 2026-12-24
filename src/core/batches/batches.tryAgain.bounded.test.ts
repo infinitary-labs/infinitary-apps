@@ -4,16 +4,18 @@ import { passed, REPO, setup } from "../../../tests/helpers/batchesHarness";
 import { freshDatabase } from "../../../tests/helpers/database";
 
 // Intent: the defect INF-17296 found on main. Try again on a paused project whose merge still
-// runs takes the rest of the line out of the record while it combines and puts it back after
-// (docs/forge.md, "A project's record has one writer at a time"). A story confirmed in between
-// for a change of that line was skipped as one the record names nowhere, so the line came back
-// with the words, or the version, the story had replaced. The rules, one sentence each:
+// runs combines only its own batch's changes and leaves the rest of the line waiting
+// (docs/forge.md, "A project's record has one writer at a time"). With that line out of the saved
+// record meanwhile, a story confirmed for one of its changes is skipped as one the record names
+// nowhere, and the words, or the version, the story replaced stay in line. The rules, one
+// sentence each:
 //
 // 1. Once every turn has ended, the batch carries a change exactly as its events in the order
 //    they were asked say: at the version approved last, in the words confirmed last for that
 //    version, and not at all once a newer version was confirmed or its approval ended after that.
 // 2. A story confirmed for a change with no approval asked or ended yet is answered while Try
 //    again is still running.
+// 3. A change waiting in line when Try again began reads as waiting for as long as it runs.
 //
 // Bounded check: every sequence of `BOUND` events below from each start, run on the real
 // `Batches` over its stand-in host (`batchesHarness.ts`), whose slow answers keep Try again
@@ -122,15 +124,20 @@ async function begin(start: Start) {
     home.forge.openChange = openChange;
     return openChange(input);
   };
-  const asked: Promise<unknown>[] = [home.batches.answer(REPO, { action: "try-again", head })];
+  let trying = true;
+  const asked: Promise<unknown>[] = [
+    home.batches.answer(REPO, { action: "try-again", head }).then(() => {
+      trying = false;
+    }),
+  ];
   for (let hop = 0; hop < 5 && !host.waits(); hop++) await settle();
   if (!host.waits()) throw new Error(`${start}: Try again is not running`);
-  return { home, host, asked };
+  return { home, host, asked, trying: () => trying };
 }
 
 async function play(start: Start, sequence: readonly Event[]): Promise<string[]> {
   const broken: string[] = [];
-  const { home, host, asked } = await begin(start);
+  const { home, host, asked, trying } = await begin(start);
   let story = LEGEND;
   let revisions = 0;
   let untouched = start === "never approved";
@@ -151,6 +158,13 @@ async function play(start: Start, sequence: readonly Event[]): Promise<string[]>
     if (untouched && !answered) broken.push(`rule 2: ${sequence.join(" / ")}`);
   };
 
+  const listed = (when: string) => {
+    if (start !== "waiting in line" || !trying()) return;
+    if (home.batches.status(REPO, LEGEND.taskId, LEGEND.head)?.kind !== "waiting")
+      broken.push(`rule 3: ${sequence.join(" / ")}: ${when}`);
+  };
+
+  listed("at the start");
   for (const event of sequence) {
     if (event === "the captain approves it") {
       asked.push(home.approve({ ...story, at: LEGEND.at + revisions }));
@@ -174,6 +188,7 @@ async function play(start: Start, sequence: readonly Event[]): Promise<string[]>
     if (event === "a pass is asked for") asked.push(home.pass());
     if (event === "the host answers") host.answer();
     await settle();
+    listed(`after ${event}`);
   }
 
   await host.answerAll();

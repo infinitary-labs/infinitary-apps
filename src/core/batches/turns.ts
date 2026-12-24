@@ -1,5 +1,4 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { BatchRecord } from "@shared/batches";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { BATCH_TURN_WORDS, type TurnBehind } from "./words";
 
@@ -41,23 +40,14 @@ export type BatchTurnsOptions = {
   name: (repoId: string) => string;
   /** The crewmate request running now, if any. Absent, no turn is inside one. */
   request?: () => TurnRequest | undefined;
-  /** A project's record as saved now, which each turn keeps as it stood when it began (`began`). */
-  record?: (repoId: string) => BatchRecord;
   /** A cancellable timer for deterministic checks; absent, `setTimeout`. */
   schedule?: (ms: number, run: () => void) => () => void;
 };
 
 type Turn = { kind: TurnKind; taskId?: string | undefined; start: () => Promise<void> };
 
-type Running = {
-  kind: TurnKind;
-  taskId?: string | undefined;
-  since: number;
-  began?: BatchRecord | undefined;
-};
-
 type Line = {
-  running?: Running;
+  running?: { kind: TurnKind; taskId?: string | undefined; since: number };
   writes: Turn[];
   /** Passes and jobs, in the order they were asked; the waiting pass moves to the back when asked again. */
   others: Turn[];
@@ -212,15 +202,6 @@ export class BatchTurns {
     );
   }
 
-  /**
-   * The record as it stood when the turn running now began. The saved record can name less than
-   * that turn will leave: Try again on a paused project takes the rest of the line out while it
-   * combines and puts it back after (`BatchMerges.replaceWaited`).
-   */
-  began(repoId: string): BatchRecord | undefined {
-    return this.lines.get(repoId)?.running?.began;
-  }
-
   private line(repoId: string): Line {
     const known = this.lines.get(repoId);
     if (known) return known;
@@ -237,12 +218,7 @@ export class BatchTurns {
       this.lines.delete(repoId);
       return;
     }
-    line.running = {
-      kind: turn.kind,
-      taskId: turn.taskId,
-      since: this.options.now(),
-      began: this.options.record?.(repoId),
-    };
+    line.running = { kind: turn.kind, taskId: turn.taskId, since: this.options.now() };
     void turn.start().then(() => {
       line.running = undefined;
       this.next(repoId);

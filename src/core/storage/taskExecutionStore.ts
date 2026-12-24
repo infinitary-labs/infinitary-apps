@@ -404,7 +404,7 @@ export class TaskExecutionStore {
     KeptTaskRecords.of(this.db).forget([taskId]);
   }
 
-  /** Writes the task's last move's one ending (`TaskPlacement.endMove` alone calls it). */
+  /** Writes the task's last move's one ending (`TaskPlacement.writeMoveEnding` alone calls it). */
   setMoveEnding(taskId: string, ending: MoveEnding): void {
     if (!this.stated()) return;
     // i18n-exempt: SQL, never shown to a person

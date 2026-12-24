@@ -158,10 +158,13 @@ test("a card's recording over one piece plays to its end in a window on another 
       await expect
         .poll(() => playerState(page))
         .toMatchObject({ ended: false, error: null, time: 1 });
+      const resting = (await playerState(page)).pictures;
       await pressKey(page.getByRole("button", { name: "Play", exact: true }), "Enter");
       await expect
         .poll(() => playerState(page), { timeout: 15_000 })
         .toMatchObject({ ended: true, error: null, time: atEnd.time });
+      // The player can say it ended having drawn nothing: two thirds of the pictures lie after the seek.
+      expect((await playerState(page)).pictures - resting).toBeGreaterThan(MOVING_BOX.frames / 2);
       const ranges = requests
         .filter((request) => request.url() === cardMediaUrl(JUMPED_TO.demoId, "mp4"))
         .map((request) => request.headers().range);

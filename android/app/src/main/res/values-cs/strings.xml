@@ -9678,7 +9678,7 @@
     <string name="settingsSoundChimeMarimbaDescription">Tři rychlé dřevěné tóny stoupající.</string>
     <string name="settingsSoundHeading">Zvuk</string>
     <string name="settingsSoundNewCard">Zvuk pro nové karty</string>
-    <string name="settingsSoundNewCardDescription">Při každém novém hlášení přehraje krátké zvonění, pokud je okno aplikace otevřené, i když je minimalizované nebo za jinými okny.</string>
+    <string name="settingsSoundNewCardDescription">Pokaždé, když dorazí nová karta, přehraje krátké zvonění, pokud je okno aplikace otevřené, i když je minimalizované nebo za jinými okny.</string>
     <string name="settingsSoundOwn">Vlastní hudba</string>
     <string name="settingsSoundOwnDescribe">Popsat vlastní</string>
     <string name="settingsSoundOwnDescription">Popište hudbu, jakou chcete, a váš první důstojník ji zapíše jako styl pro vlastní nástroje aplikace, uvedený ve skupině „Vaše“.</string>

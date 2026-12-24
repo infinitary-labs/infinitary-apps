@@ -269476,7 +269476,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `يُشغّل نغمة قصيرة كلما وصلت بطاقة جديدة ما دامت نافذة التطبيق مفتوحة، حتى لو كانت مصغّرة أو خلف نوافذ أخرى.`;
       case "cs":
-        return `Při každém novém hlášení přehraje krátké zvonění, pokud je okno aplikace otevřené, i když je minimalizované nebo za jinými okny.`;
+        return `Pokaždé, když dorazí nová karta, přehraje krátké zvonění, pokud je okno aplikace otevřené, i když je minimalizované nebo za jinými okny.`;
       case "de":
         return `Spielt bei jeder neuen Karte einen kurzen Klang, solange das Fenster der App geöffnet ist, auch wenn es minimiert ist oder hinter anderen Fenstern liegt.`;
       case "es":

@@ -34,6 +34,8 @@ A crewmate's card is new when it reaches the stage at its author's close-out, no
 Not new: the cards listed when the window opens, a card revised in place, a reply its author answered, a card brought back from aside, a card the project focus held back and then lets through, and a card the window let go before its owner listed it again, as accepting an offer does.
 The signal decides by every card the window has held on its stage since it opened, in any state, by id and lifecycle (a reopen starts a new one, `docs/card-threads.md`), kept past a card's leaving for that last case.
 
+The chime starts with no press, as the window's own sounds do: the window's page is given one before its first script runs (`src/preload/index.ts`, and `docs/live-prototype-security.md`, "Sound").
+
 One list is one chime, however many cards it brings.
 After a chime, at least a second of quiet passes after it ends before another can play, and an arrival in that time plays nothing, so a burst of cards sounds once (`QUIET_AFTER_CHIME_SECONDS`, `src/renderer/src/cards/newCardSound.ts`).
 It plays nothing while voice input listens, since the microphone would hear it, during a call with the first mate, and while a card's sound clip or a demo recording with sound plays, by the same rule as the ambient music (`shouldHush`, `src/renderer/src/ambient/ambient.ts`).

@@ -7935,7 +7935,7 @@
 "settingsSoundChimeMarimbaDescription" = "Tři rychlé dřevěné tóny stoupající.";
 "settingsSoundHeading" = "Zvuk";
 "settingsSoundNewCard" = "Zvuk pro nové karty";
-"settingsSoundNewCardDescription" = "Při každém novém hlášení přehraje krátké zvonění, pokud je okno aplikace otevřené, i když je minimalizované nebo za jinými okny.";
+"settingsSoundNewCardDescription" = "Pokaždé, když dorazí nová karta, přehraje krátké zvonění, pokud je okno aplikace otevřené, i když je minimalizované nebo za jinými okny.";
 "settingsSoundOwn" = "Vlastní hudba";
 "settingsSoundOwnDescribe" = "Popsat vlastní";
 "settingsSoundOwnDescription" = "Popište hudbu, jakou chcete, a váš první důstojník ji zapíše jako styl pro vlastní nástroje aplikace, uvedený ve skupině „Vaše“.";

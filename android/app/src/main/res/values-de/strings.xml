@@ -5540,7 +5540,7 @@
         <item quantity="other">vor %1$s Minuten</item>
     </plurals>
     <string name="recordMoveNamedComputer">%1$s</string>
-    <string name="recordMoveOpen">Auf einen Computer verschieben</string>
+    <string name="recordMoveOpen">Auf Computer verschieben</string>
     <string name="recordMoveOutOfReach">%1$s ist außer Reichweite.</string>
     <string name="recordMoveRetiring">Sie ist zu %2$s umgezogen. Die Arbeitskopie, die sie auf %1$s zurückließ, wird entfernt.</string>
     <string name="recordMoveStarts">Sie zieht zu %1$s um.</string>

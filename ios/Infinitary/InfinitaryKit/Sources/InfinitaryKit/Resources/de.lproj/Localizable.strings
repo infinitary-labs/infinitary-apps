@@ -4753,7 +4753,7 @@
 "recordMoveLeavesBehindSince" = "Sie macht mit dem Commit %2$@ weiter, der %1$@ von %4$@ geholt wurde. Was nur %3$@ hat, bleibt dort: spätere Commits, nicht committete Änderungen, Dateien, die git nicht verfolgt, und die Dateien in ihren Aufgabenordnern dort.";
 "recordMoveMessagesWait" = "Nachrichten an sie warten, bis sie dort geöffnet ist.";
 "recordMoveNamedComputer" = "%1$@";
-"recordMoveOpen" = "Auf einen Computer verschieben";
+"recordMoveOpen" = "Auf Computer verschieben";
 "recordMoveOutOfReach" = "%1$@ ist außer Reichweite.";
 "recordMoveRetiring" = "Sie ist zu %2$@ umgezogen. Die Arbeitskopie, die sie auf %1$@ zurückließ, wird entfernt.";
 "recordMoveStarts" = "Sie zieht zu %1$@ um.";

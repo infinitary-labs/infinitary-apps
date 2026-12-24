@@ -301,7 +301,7 @@
     "other": "vor {count} Minuten"
   },
   "recordMoveNamedComputer": "{computer}",
-  "recordMoveOpen": "Auf einen Computer verschieben",
+  "recordMoveOpen": "Auf Computer verschieben",
   "recordMoveOutOfReach": "{computer} ist außer Reichweite.",
   "recordMoveRetiring": "Sie ist zu {to} umgezogen. Die Arbeitskopie, die sie auf {from} zurückließ, wird entfernt.",
   "recordMoveStarts": "Sie zieht zu {to} um.",

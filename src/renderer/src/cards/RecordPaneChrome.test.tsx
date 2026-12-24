@@ -366,7 +366,7 @@ describe("task record action bar", () => {
     const started = open({ end: "stop-task", next: null });
     expect(buttons(inLanguage("de", () => bar(started, { move: { movable: true } })))).toEqual([
       "Aufgabe aufgeben",
-      "Auf einen Computer verschieben",
+      "Auf Computer verschieben",
     ]);
     const waiting = inLanguage("de", () =>
       bar(started, {

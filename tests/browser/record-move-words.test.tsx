@@ -96,7 +96,7 @@ test("Move to a computer and its picker read in the window's language", async ()
 
   await expect
     .poll(() => inRecord("[data-record-move-open]")?.textContent)
-    .toContain("Auf einen Computer verschieben");
+    .toContain("Auf Computer verschieben");
   await userEvent.click(inRecord("[data-record-move-open]") as HTMLElement);
   await expect.poll(picker).toEqual({
     asks: "Verschieben auf",

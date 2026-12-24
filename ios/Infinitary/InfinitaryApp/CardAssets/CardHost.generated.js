@@ -144063,7 +144063,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "cs":
         return `Přesunout na počítač`;
       case "de":
-        return `Auf einen Computer verschieben`;
+        return `Auf Computer verschieben`;
       case "es":
         return `Mover a una computadora`;
       case "fr":

@@ -20,14 +20,7 @@ import Testing
             startCards.append(card); started.append("call-\(started.count + 1)")
             return try await withCheckedThrowingContinuation { owed.append(.start($0)) }
         }
-        /// The network takes nothing more until `writes`: each piece sent meanwhile waits to be written out.
-        var stalled = false
-        private var writing: [CheckedContinuation<Void, Never>] = []
-        func sendSpeech(_ callID: String, _ pcm: Data) async throws {
-            spoke.append(pcm)
-            if stalled { await withCheckedContinuation { writing.append($0) } }
-        }
-        func writes() { stalled = false; writing.forEach { $0.resume() }; writing = [] }
+        func sendSpeech(_ callID: String, _ pcm: Data) async throws { spoke.append(pcm) }
         func showOnCall(_ callID: String, card: String?) async throws { cards.append(card) }
         var moved: [String: PhoneVoiceMoved] = [:]
         func answerMove(_ callID: String, _ moveID: String, _ moved: PhoneVoiceMoved) async throws { self.moved[moveID] = moved }
@@ -111,9 +104,10 @@ import Testing
         private let build: Build, home = PhoneSampleHome(), socket: PhoneSampleSocket
         private let lock = NSLock()
         private let takesOutput: Bool, holdsCalls: Bool
-        private var greetings = 0, questions = 0, lists: [String] = [], outputs: [String] = [], speech = 0
+        private var greetings = 0, questions = 0, lists: [String] = [], outputs: [String] = [], speech: [String] = []
+        private var stalled = false, writing: [CheckedContinuation<Void, Never>] = []
         /// The pieces of speech the phone sent it, none of which it answers.
-        var heardPieces: Int { lock.withLock { speech } }
+        var heard: [String] { lock.withLock { speech } }
         /// The `inf:call:output` requests the phone sent it, by call and output.
         var toldOutputs: [String] { lock.withLock { outputs } }
         /// The contract changes the phone's greeting lists.
@@ -146,8 +140,21 @@ import Testing
             } else if holdsCalls, frame["channel"] as? String == PhoneRequest.callStart.rawValue {
                 try say(["t": "result", "id": frame["id"] ?? 0, "ok": true, "value": ["started": true, "callId": "call-1"]])
             } else if holdsCalls, frame["channel"] as? String == PhoneRequest.callAudio.rawValue {
-                lock.withLock { speech += 1 }
+                let piece = (frame["args"] as? [String])?.last ?? ""
+                await withCheckedContinuation { written in
+                    let waits = lock.withLock {
+                        speech.append(piece)
+                        if stalled { writing.append(written) }
+                        return stalled
+                    }
+                    if !waits { written.resume() }
+                }
             } else { try await socket.send(message) }
+        }
+        /// The network takes nothing more until `writes`: each piece sent meanwhile waits to be written out.
+        func stalls() { lock.withLock { stalled = true } }
+        func writes() {
+            lock.withLock { stalled = false; defer { writing = [] }; return writing }.forEach { $0.resume() }
         }
         private func say(_ frame: [String: Any]) throws {
             socket.deliver(String(decoding: try JSONSerialization.data(withJSONObject: frame), as: UTF8.self))
@@ -246,15 +253,26 @@ import Testing
         }
     }
 
-    // Two traced calls lost up to three seconds of speech right after the 20th piece: the home heard each piece at once,
-    // but its answers came late, behind a long board.
-    @Test func everyPieceOfSpeechLeavesWhileTheHomesAnswersAreLate() async throws {
-        let computer = Computer(.alpha, holdsCalls: true), sound = Sound()
-        let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
-                                      phone: nil, sampleHome: nil, dialer: { computer })
-        session.call.audio = sound
-        session.start()
-        defer { session.stop() }
+    /// A phone on a call with a computer that never answers its speech.
+    @MainActor final class Spoken {
+        let computer = Computer(.alpha, holdsCalls: true)
+        private let sound = Sound(), session: ReadOnlySession
+        private var said = 0
+
+        init() async throws {
+            session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
+                                      phone: nil, sampleHome: nil, dialer: { [computer] in computer })
+            session.call.audio = sound
+            session.start()
+            try await until("Not reached") { computer.greeted && session.contact == "in-reach" }
+            let started = Task { await session.call.start(card: nil) }
+            try await until("The call never asked for the microphone") { !sound.asked.isEmpty }
+            sound.asked.removeFirst().resume(returning: true)
+            try await until("The call never opened its sound") { !sound.opening.isEmpty }
+            sound.opening.removeFirst().resume()
+            await started.value
+        }
+
         func until(_ what: Comment, _ holds: () -> Bool) async throws {
             let deadline = ContinuousClock.now + .seconds(20)
             while !holds() {
@@ -262,31 +280,48 @@ import Testing
                 try await Task.sleep(for: .milliseconds(1))
             }
         }
-        try await until("Not reached") { computer.greeted && session.contact == "in-reach" }
-        let started = Task { await session.call.start(card: nil) }
-        try await until("The call never asked for the microphone") { !sound.asked.isEmpty }
-        sound.asked.removeFirst().resume(returning: true)
-        try await until("The call never opened its sound") { !sound.opening.isEmpty }
-        sound.opening.removeFirst().resume()
-        await started.value
-        for piece in 1...60 {
-            sound.hear?([Float](repeating: 0.5, count: 1600))
-            try await until("Piece \(piece) never left the phone") { computer.heardPieces == piece }
+        /// Says one more piece, unlike every other, and answers it as the computer would hear it.
+        @discardableResult func speak() -> String {
+            said += 1
+            let samples = [Float](repeating: Float(said) / 100, count: 1600)
+            sound.hear?(samples)
+            return PhoneSpeechGate.pcm16(samples).base64EncodedString()
         }
-        session.call.hangUp()
+        func end() { computer.writes(); session.call.hangUp(); session.stop() }
+    }
+
+    // Two traced calls lost up to three seconds of speech right after the 20th piece, as a lab call does while the home's
+    // answers wait behind a long board.
+    @Test func everyPieceOfSpeechLeavesWhileTheHomesAnswersAreLate() async throws {
+        let spoken = try await Spoken()
+        defer { spoken.end() }
+        for piece in 1...60 {
+            spoken.speak()
+            try await spoken.until("Piece \(piece) never left the phone") { spoken.computer.heard.count == piece }
+        }
     }
 
     // The other half of the same rule: speech the network does not take is still dropped past two seconds of it.
-    @Test func speechTheNetworkDoesNotTakeIsDroppedPastTwoSecondsUntilItDoes() async {
-        let bench = Bench()
-        await bench.connect()
-        bench.home.stalled = true
-        for _ in 0..<30 { await bench.speak() }
-        #expect(bench.home.spoke.count == 20)
-        bench.home.writes()
-        await bench.settle()
-        await bench.speak()
-        #expect(bench.home.spoke.count == 21)
+    @Test func speechTheNetworkDoesNotTakeIsDroppedPastTwoSecondsUntilItDoes() async throws {
+        let spoken = try await Spoken()
+        defer { spoken.end() }
+        spoken.computer.stalls()
+        var first: [String] = []
+        for piece in 1...20 {
+            first.append(spoken.speak())
+            try await spoken.until("Piece \(piece) never left the phone") { spoken.computer.heard.count == piece }
+        }
+        for _ in 1...10 {
+            spoken.speak()
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        spoken.computer.writes()
+        var later: [String] = []
+        try await spoken.until("No speech left once the network took it") {
+            later.append(spoken.speak())
+            return spoken.computer.heard.contains { later.contains($0) }
+        }
+        #expect(spoken.computer.heard.filter { !later.contains($0) } == first)
     }
 
     // INF-15533's plan, part voice-phone-calls: the phone holding the call runs the voice's moves on its own cards and

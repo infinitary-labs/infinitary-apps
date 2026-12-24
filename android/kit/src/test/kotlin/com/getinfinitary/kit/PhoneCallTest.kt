@@ -7,6 +7,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -42,9 +43,7 @@ class PhoneCallTest {
             startCards += card; started += "call-${started.size + 1}"
             return CompletableDeferred<PhoneCallStarted>().also(starts::add).await()
         }
-        /** While set, the network takes nothing: each piece sent waits on it to be written out. */
-        var stalled: CompletableDeferred<Unit>? = null
-        override suspend fun sendSpeech(callId: String, pcm: ByteArray) { spoke += pcm; stalled?.await() }
+        override suspend fun sendSpeech(callId: String, pcm: ByteArray) { spoke += pcm }
         override suspend fun showOnCall(callId: String, card: String?) { cards += card }
         val moved = mutableMapOf<String, PhoneVoiceMoved>()
         override suspend fun answerMove(callId: String, moveId: String, moved: PhoneVoiceMoved) { this.moved[moveId] = moved }
@@ -152,51 +151,62 @@ class PhoneCallTest {
         }
     }
 
-    // Two traced calls lost up to three seconds of speech right after the 20th piece: the home heard each piece at once,
-    // but its answers came late, behind a long board.
-    @Test fun everyPieceOfSpeechLeavesWhileTheHomesAnswersAreLate() = runTest {
+    /** A phone on a call with a computer that never answers its speech, as when the answers wait behind a long board. */
+    private class Spoken(private val test: TestScope) {
         val computer = StandInComputer(mapOf(
             PhoneRequest.`callShown`.raw to StandInComputer.json(mapOf("shown" to true)),
             PhoneRequest.`liveVoice`.raw to StandInComputer.json(mapOf("state" to "ready")),
             PhoneRequest.`callStart`.raw to StandInComputer.json(mapOf("started" to true, "callId" to "call-1")),
         ))
-        val session = PhoneSession(
+        private val sound = Sound()
+        private val session = PhoneSession(
             mac = JoinedMac(listOf("192.168.1.20:47623"), "a".repeat(43), "phone-1", "Studio"),
             dialer = { computer },
-            scope = backgroundScope, appVersion = "1.0.0",
-            now = { testScheduler.currentTime }, wall = { testScheduler.currentTime }, random = { 1.0 },
-            decoding = StandardTestDispatcher(testScheduler),
+            scope = test.backgroundScope, appVersion = "1.0.0",
+            now = { test.testScheduler.currentTime }, wall = { test.testScheduler.currentTime }, random = { 1.0 },
+            decoding = StandardTestDispatcher(test.testScheduler),
         )
-        val sound = Sound()
-        session.call.audio = sound
-        session.start(); runCurrent()
-        while (computer.sent.isEmpty()) { advanceTimeBy(1_000); runCurrent() }
-        computer.welcome(seq = 0, catchUp = "reload", changes = listOf(PhoneContract.callsOffered)); runCurrent()
-        repeat(3) { computer.answer(); runCurrent() }
-        session.call.start(null); runCurrent()
-        computer.answer(only = PhoneRequest.`liveVoice`.raw); runCurrent()
-        sound.asked.removeFirst().complete(true); runCurrent()
-        computer.answer(only = PhoneRequest.`callStart`.raw); runCurrent()
-        sound.opening.removeFirst().complete(Unit); runCurrent()
-        repeat(60) { sound.hear?.invoke(FloatArray(1600) { 0.5f }); runCurrent() }
-        assertEquals(60, computer.invokes.count { it["channel"].text == PhoneRequest.`callAudio`.raw })
-        computer.inbox.close(); runCurrent()
-        session.stop(); runCurrent()
+        /** The pieces of speech that left the phone's session. */
+        val pieces: Int get() = computer.invokes.count { it["channel"].text == PhoneRequest.`callAudio`.raw }
+
+        init {
+            session.call.audio = sound
+            session.start(); test.runCurrent()
+            while (computer.sent.isEmpty()) { test.advanceTimeBy(1_000); test.runCurrent() }
+            computer.welcome(seq = 0, catchUp = "reload", changes = listOf(PhoneContract.callsOffered)); test.runCurrent()
+            repeat(3) { computer.answer(); test.runCurrent() }
+            session.call.start(null); test.runCurrent()
+            computer.answer(only = PhoneRequest.`liveVoice`.raw); test.runCurrent()
+            sound.asked.removeFirst().complete(true); test.runCurrent()
+            computer.answer(only = PhoneRequest.`callStart`.raw); test.runCurrent()
+            sound.opening.removeFirst().complete(Unit); test.runCurrent()
+        }
+
+        fun speak(pieces: Int) = repeat(pieces) { sound.hear?.invoke(FloatArray(1600) { 0.5f }); test.runCurrent() }
+        fun close() { computer.inbox.close(); test.runCurrent(); session.stop(); test.runCurrent() }
+    }
+
+    // Two traced calls lost up to three seconds of speech right after the 20th piece, as a lab call does while the home's
+    // answers wait behind a long board.
+    @Test fun everyPieceOfSpeechLeavesWhileTheHomesAnswersAreLate() = runTest {
+        val spoken = Spoken(this)
+        spoken.speak(60)
+        assertEquals(60, spoken.pieces)
+        spoken.close()
     }
 
     // The other half of the same rule: speech the network does not take is still dropped past two seconds of it.
-    @Test fun speechTheNetworkDoesNotTakeIsDroppedPastTwoSecondsUntilItDoes() {
-        val bench = Bench()
-        bench.connect()
+    @Test fun speechTheNetworkDoesNotTakeIsDroppedPastTwoSecondsUntilItDoes() = runTest {
+        val spoken = Spoken(this)
         val stalled = CompletableDeferred<Unit>()
-        bench.home.stalled = stalled
-        repeat(30) { bench.speak() }
-        assertEquals(20, bench.home.spoke.size)
-        bench.home.stalled = null
-        stalled.complete(Unit); bench.settle()
-        bench.speak()
-        assertEquals(21, bench.home.spoke.size)
-        bench.close()
+        spoken.computer.stalled = stalled
+        spoken.speak(30)
+        assertEquals(20, spoken.pieces)
+        spoken.computer.stalled = null
+        stalled.complete(Unit); runCurrent()
+        spoken.speak(1)
+        assertEquals(21, spoken.pieces)
+        spoken.close()
     }
 
     private enum class Event { Press, Yes, No, Named, HangUp, Left, Drop, Mute, Speak }

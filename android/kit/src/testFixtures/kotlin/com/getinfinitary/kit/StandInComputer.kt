@@ -1,5 +1,6 @@
 package com.getinfinitary.kit
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -26,6 +27,11 @@ class StandInComputer(private val served: Map<String, JsonElement> = emptyMap())
         if (cancelled != null) throw PhoneSocketEnded(cancelled)
         synchronized(sent) { sent += PhoneJson.parse(text) as JsonObject }
     }
+
+    /** While set, the network takes nothing: what the phone sends waits on it to be written out. */
+    var stalled: CompletableDeferred<Unit>? = null
+
+    override suspend fun written() { stalled?.await() }
 
     override suspend fun receive(): String = inbox.receiveCatching().getOrNull() ?: throw PhoneSocketEnded(closeCode)
 

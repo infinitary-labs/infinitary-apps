@@ -46,8 +46,9 @@ export function lineNamesRefusal(
       "this card has no task record to link related to: drop related, and name those tasks in the reply's words.",
     );
   }
-  // The mark on someone else's card says its author's work is the answer, never the first mate's line.
-  if (line.answering && line.answersMessage === undefined && !(own && card.answering === true)) {
+  // Only on its own card: on someone else's the line is written, and its receipt says the mark did
+  // nothing and names the typed messages still open (`answeringOnCommentWords`, INF-16917).
+  if (line.answering && line.answersMessage === undefined && own && card.answering !== true) {
     // i18n-exempt: a refusal served only to the first mate's model
     reasons.push(
       "answering marks a card as the captain's answer, and a line leaves this card without your mark: name answers_message when the line answers their message in this thread, or send a card of your own with title, body and answering true when it answers one they typed elsewhere.",

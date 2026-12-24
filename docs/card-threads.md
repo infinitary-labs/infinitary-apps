@@ -474,7 +474,8 @@ An empty list names nothing, and neither does `holds_place` false, which every c
 `task_id` passes when it names the task the card is already on, and is refused otherwise, since a line never moves its card.
 `related` links the card's record to each task it names, as a card's own `related` does, and the receipt names what it linked; an unknown task is refused, and so is any task on a card with no record of its own, such as a note of the app's own.
 The tasks the card itself names stay its newest version's, so a line changes neither its place in the stack nor the projects its head shows.
-`answering` passes beside `answers_message`, or on the first mate's own card already marked as the answer, where it says what is already so; anywhere else it is refused naming both ways.
+`answering` passes beside `answers_message`, or on the first mate's own card already marked as the answer, where it says what is already so; on its own card without the mark it is refused naming both ways.
+On someone else's card the line is written and its receipt says the mark did nothing there ("Shared cards", INF-16917).
 A line is not refused for naming what the card already holds, since a model often repeats the card's own task or mark, and the refusal would hold up the captain's answer with nothing wrong.
 `src/core/orchestrator/firstmateLine.bounded.test.ts` checks it on the real host: eight cards, each state of the three fields, and `answers_message` given or left out, each under a captain message nobody has answered, which only a written line naming it ends (1,044 cases).
 Its closing words land as prose (`recordFirstmateThreadAnswer`) only while the reply still waits and it wrote no line there since the captain's, and they leave the question open.

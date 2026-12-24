@@ -23,6 +23,8 @@ fakeClockEachTest();
  * it names linked from the card's record (INF-2714, the captain's "each record shows a related link
  * to my answer") and named in the receipt; answering true on a line that names the captain's
  * message, which that line then answers, or on the first mate's own card already marked answering.
+ * On someone else's card, open or closed, answering true with no message named does nothing, and
+ * the receipt says so (INF-16917).
  *
  * A bounded check on the real host: eight cards, each state of the three fields below, and
  * answers_message given or left out, each under a fresh captain message nobody has answered. Two
@@ -206,7 +208,7 @@ describe("a first mate's line without a body that names a task or an answer", ()
                 ...(!kind.filed && linked.length
                   ? ["this card has no task record to link related to"]
                   : []),
-                ...(answering && !answers && !(kind.own && kind.marked)
+                ...(answering && !answers && kind.own && !kind.marked
                   ? ["answering marks a card as the captain's answer"]
                   : []),
               ];
@@ -236,6 +238,12 @@ describe("a first mate's line without a body that names a task or an answer", ()
                     ? "a dated clarification on the closed card"
                     : `it answers the captain's message ${asked} and ends that question.`,
                 );
+              expect(
+                said.includes(
+                  "Your answering true did nothing: a line on someone else's card marks no answer.",
+                ),
+                where,
+              ).toBe(answering === true && !answers && !kind.own && reasons.length === 0);
               const links = reasons.length ? [] : linked;
               if (record) expect(relatedFrom(f, record.id), where).toEqual(links.toSorted());
               const receipt = `Linked to this card's record as related: ${links.map(keyOf).join(", ")}.`;

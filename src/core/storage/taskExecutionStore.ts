@@ -156,12 +156,20 @@ function fromRow(row: Row): TaskExecution {
     conversations: parseObject<ConversationLane>(row.conversations_json ?? null),
     stay: row.stay ?? 0,
     stayOn: row.stay_on ?? null,
+    ...stayStateOf(row),
+    moveEnding: parseObject<MoveEnding>(row.move_ending_json ?? null),
+  };
+}
+
+function stayStateOf(
+  row: Pick<Row, "stay_state" | "stay_taker">,
+): Pick<TaskExecution, "stayState" | "stayTaker"> {
+  return {
     stayState: row.stay_state === "ending" || row.stay_state === "ended" ? row.stay_state : "open",
     stayTaker:
       row.stay_taker === "move" || row.stay_taker === "close" || row.stay_taker === "discard"
         ? row.stay_taker
         : null,
-    moveEnding: parseObject<MoveEnding>(row.move_ending_json ?? null),
   };
 }
 
@@ -364,9 +372,21 @@ export class TaskExecutionStore {
     return this.get(taskId).stay;
   }
 
-  /** The task's stay as its home holds it: number, state and taker. */
+  /**
+   * The task's stay as its home holds it: number, state and taker. Every
+   * door asks it, so it reads those columns alone: the whole row carries the
+   * placement, turn and conversations as JSON to parse.
+   */
   stayHold(taskId: string): StayHold {
-    const { stay, stayState, stayTaker } = this.get(taskId);
+    if (!this.stated()) return { stay: this.get(taskId).stay, state: "open" };
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT stay, stay_state, stay_taker FROM task_execution WHERE task_id = ?",
+    ).get(taskId) as Pick<Row, "stay" | "stay_state" | "stay_taker"> | undefined;
+    if (!row) return { stay: 0, state: "open" };
+    const stay = row.stay ?? 0;
+    const { stayState, stayTaker } = stayStateOf(row);
     return stayTaker && stayState === "ending"
       ? { stay, state: stayState, taker: stayTaker }
       : { stay, state: stayState };

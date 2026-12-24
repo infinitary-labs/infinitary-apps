@@ -393,6 +393,28 @@ describe("the crew rows, read before the turn that serves them (INF-17270)", () 
     expect([undisturbed, inTurn()]).toEqual([1, 1]);
   });
 
+  // INF-16820's plan, "one line per unclosed task" after a fold: the rows read ahead of that
+  // context carry their lines, and rows read before the fold are not served after it.
+  it("reads the lines of the context after a fold ahead too, and never serves it rows read before the fold", async () => {
+    holdReadingClock();
+    const turns = heldTurns();
+    const f = realShaped(turns);
+    const context = contextOf(f);
+    const readings = readingsOf(f);
+    const inTurn = () => {
+      readings.forget();
+      const text = context.forTurn();
+      return { text, read: readings.count() };
+    };
+    await turns.until(context.ahead.read(() => false));
+    context.noteFold();
+    const own = inTurn();
+    expect(own.read).toBe(1);
+    expect(own.text).toMatch(/^crew_lines\[/m);
+    await turns.until(context.ahead.read(() => false));
+    expect(inTurn()).toEqual({ text: own.text, read: 0 });
+  });
+
   it("reads them again once they are over a second old", async () => {
     const turns = heldTurns();
     const f = realShaped(turns);

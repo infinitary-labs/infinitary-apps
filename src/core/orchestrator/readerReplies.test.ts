@@ -1,9 +1,9 @@
 /**
  * Intent (INF-17057): every agent read of a captain's reply under an unsafe
  * data reader's card - the first mate's own turn, the card read, the
- * reader's own timeline, the open-work read and a brief built on the answer -
- * shows the notes' excerpts and places, and the labels in its settings,
- * marked as the reader's words, as the by-key read of another task does
+ * reader's own timeline, the open-work read, the lines after a fold and a
+ * brief built on the answer - shows the notes' excerpts and places, and the
+ * labels in its settings, marked as the reader's words, as the by-key read of another task does
  * (INF-17013), and the captain's own words as written (docs/agents-reach.md,
  * "An unsafe data reader").
  */
@@ -41,6 +41,7 @@ import { CardStore } from "../storage/cardStore";
 import { queryTasks } from "../tasks/taskQuery";
 import { TaskTimeline } from "../tasks/taskTimeline";
 import { renderBasisSection } from "./intentBrief";
+import { askLines, openWorkHost } from "./openWork";
 import { withoutReaderMarks } from "./readerData";
 import { rowAlias } from "./runRowForm";
 import { sourceFacts } from "./workShape";
@@ -312,8 +313,24 @@ async function everyReadMarked({ rule, kinds, own }: Home & { rule: string }) {
         checked(`open-work unanswered line: ${kind}`);
       }
       const overview = (await openWork(f, {})).asks as { ask_id: string; words?: string }[];
+      // The context after a fold says each open message as a line (INF-16820).
+      const lineOf = askLines(openWorkHost(f.tasks, f.supervisor));
       for (const each of sent) {
         const saidAsk = f.tasks.capture.getAsk(each.askId)?.text ?? "";
+        const line = String(lineOf.get(each.askId)?.words ?? "");
+        const starts = saidAsk.replace(/\s+/g, " ").trim().slice(0, 12);
+        expect(line, said(each)).toContain(starts);
+        // Cut too short to hold one of the reader's phrases whole, so a reply with any is all marked.
+        if (ordinary || (each.notes === 0 && each.shape === 0))
+          expect(fencedSpans(line), said(each)).toEqual([]);
+        else {
+          expect(
+            fencedSpans(line).map((span) => span.closed),
+            said(each),
+          ).toEqual([true]);
+          expect(outsideMarks(line), said(each)).not.toContain(starts);
+        }
+        checked("line after a fold");
         const words = (await openWork(f, { ask: each.askId })).words as string;
         if (ordinary) expect(words, said(each)).toBe(saidAsk);
         else expectMarked(words, saidAsk, each, said(each));
@@ -401,6 +418,7 @@ async function everyReadMarked({ rule, kinds, own }: Home & { rule: string }) {
     "open-work card read": replies,
     "open-work message read": replies,
     "open-work overview": replies,
+    "line after a fold": replies,
     ...own,
   });
 }

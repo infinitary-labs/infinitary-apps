@@ -133,8 +133,7 @@ describe("the phone's generated files", () => {
     expect(writtenPhoneFiles(root)).toEqual([]);
   });
 
-  // An install only warns, so the checks are what refuse a generator that fails (the generators' own guards, which
-  // `pnpm check` ran while git held the files).
+  // An install only warns, so the code checks are what refuse a generator that fails.
   it.each([
     [".github/workflows/ci.yml", "code-checks"],
     [".github/workflows/verify.yml", "lane"],

@@ -1,7 +1,7 @@
 #!/bin/bash
 # phone-job.sh - runs inside the phone check's virtual Mac from phone.sh.
-#   prepare <in folder>: unpack the committed version phone.sh shared there
-#     and install its packages.
+#   prepare <in folder>: unpack the committed version phone.sh shared there,
+#     install its packages and write the phone's generated files.
 #   gate <out folder> <device>...: run scripts/test-phone.ts for the device,
 #     or with --both for one build run on both at once when it names two
 #     (INF-662), copy each one's results to <out folder>/<device>, and fail

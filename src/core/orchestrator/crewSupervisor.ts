@@ -73,6 +73,7 @@ import {
   remindUnfiledPlans,
   startApprovedPlan,
 } from "./planStarts";
+import { repeatedNotices, tell } from "./policyNotices";
 import { publicationRepo } from "./publicationRepo";
 import { removePurgedFolders } from "./purgedFolders";
 import { ReportIntake } from "./reportIntake";
@@ -964,7 +965,9 @@ export class CrewSupervisor {
         });
         const changes = event?.data?.changes as { policies?: unknown } | undefined;
         const edits = taskPolicyEditsSchema.safeParse(changes?.policies);
-        if (edits.success) this.policiesChanged(record.id, edits.data);
+        // Earlier versions queued a notice again at every start (#2559).
+        this.options.inbox.withdraw(repeatedNotices(this.options.inbox.allFor(record.id)));
+        if (edits.success) this.policiesChanged(record.id, edits.data, undefined, "start");
       }
       // A stop between a click taking a card's asks and the next card coming
       // up leaves that card down: it comes up now, and a card up is redrawn.
@@ -1307,11 +1310,16 @@ export class CrewSupervisor {
     return this.options.tasks.get(taskId)?.shape?.kind === "review";
   }
 
-  /** Called after the atomic record edit; never dispatches or restarts work. */
+  /**
+   * Called after the atomic record edit; never dispatches or restarts work.
+   * `at` "start" recovers an edit a quit cut short: its notice is queued only
+   * when this revision's never was.
+   */
   policiesChanged(
     taskId: string,
     edits: TaskPolicyEdits,
     before?: EffectiveTaskPolicies | null,
+    at: "edit" | "start" = "edit",
   ): string {
     const record = this.options.tasks.get(taskId);
     const policies = this.options.tasks.policiesOf(record);
@@ -1330,10 +1338,9 @@ export class CrewSupervisor {
         ...(guidance.length > 0 ? { guidance } : {}),
       },
     };
-    this.options.inbox.enqueueSteerOnce(taskId, {
-      ...wake,
-      once: `task-policies:${policies.revision}`,
-    });
+    const once = `task-policies:${policies.revision}`;
+    const telling = this.options.inbox.woken(taskId, once) ? "told" : "untold";
+    if (tell(telling, at).queue) this.options.inbox.enqueueSteerOnce(taskId, { ...wake, once });
     // A change that cancels unsent merges ends a merge waiting for the
     // turn's end, whose intent the edit cleared, and the task's other kept
     // approvals too, and its crewmate hears which (INF-2746).

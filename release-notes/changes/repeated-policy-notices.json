@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "repeated-policy-notices",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Idle tasks hear new messages again after many restarts",
+      "body": "Infinitary no longer tells a task about the same settings change again each time it starts. Before, the repeated notices could pile up on an idle task until newer messages no longer reached it. Copies already waiting are cleared at the next start.",
+      "noPicture": "Nothing on screen changes; waiting messages now reach the task.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

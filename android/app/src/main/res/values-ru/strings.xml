@@ -3114,7 +3114,7 @@
     <string name="integrationsGoogleSetupStays">Infinitary хранит секрет клиента в Секретах на этом компьютере. Ваш старпом и экипаж никогда его не видят.</string>
     <string name="integrationsGoogleSetupStepChat">Чтобы отправлять сообщения в Google Chat, добавьте в свой проект Google приложение Chat. Это можно сделать позже. На странице Google:</string>
     <string name="integrationsGoogleSetupStepChatAvatar">Введите описание и этот URL аватара: %1$s</string>
-    <string name="integrationsGoogleSetupStepChatName">Введите название приложения. Google показывает его у каждого сообщения, которое отправляет Infinitary.</string>
+    <string name="integrationsGoogleSetupStepChatName">Введите название приложения.</string>
     <string name="integrationsGoogleSetupStepChatSave">Выключите «Enable Interactive features» и нажмите «Сохранить».</string>
     <string name="integrationsGoogleSetupStepContinue">Нажмите «Продолжить», затем «Скачать JSON».</string>
     <string name="integrationsGoogleSetupStepFile">Перетащите сюда файл, скачанный со страницы Google, выберите его или вставьте его содержимое.</string>

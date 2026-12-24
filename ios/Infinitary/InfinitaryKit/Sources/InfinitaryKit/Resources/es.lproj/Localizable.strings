@@ -2517,7 +2517,7 @@
 "integrationsGoogleSetupStays" = "Infinitary guarda el secreto del cliente en Secretos en esta computadora. Tu primer oficial y tu tripulación nunca lo ven.";
 "integrationsGoogleSetupStepChat" = "Para enviar mensajes de Google Chat, dale a tu proyecto de Google una app de Chat. Puedes hacerlo más tarde. En la página de Google:";
 "integrationsGoogleSetupStepChatAvatar" = "Escribe una descripción y esta URL de avatar: %1$@";
-"integrationsGoogleSetupStepChatName" = "Escribe un nombre para la app. Google lo muestra en cada mensaje que envía Infinitary.";
+"integrationsGoogleSetupStepChatName" = "Escribe un nombre para la app.";
 "integrationsGoogleSetupStepChatSave" = "Desactiva «Enable Interactive features» y pulsa Save.";
 "integrationsGoogleSetupStepContinue" = "Pulsa Continue y luego Download JSON.";
 "integrationsGoogleSetupStepFile" = "Suelta aquí el archivo que descargó Google, elígelo o pega su contenido.";

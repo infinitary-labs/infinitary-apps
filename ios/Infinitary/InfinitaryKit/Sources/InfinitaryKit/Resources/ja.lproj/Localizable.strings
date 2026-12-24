@@ -2517,7 +2517,7 @@
 "integrationsGoogleSetupStays" = "Infinitary はクライアントのシークレットをこのコンピュータのシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。";
 "integrationsGoogleSetupStepChat" = "Google Chat のメッセージを送るには、Google プロジェクトに Chat アプリを用意します。後からでもできます。Google のページで次のようにします。";
 "integrationsGoogleSetupStepChatAvatar" = "説明と、次のアバター URL を入力します: %1$@";
-"integrationsGoogleSetupStepChatName" = "アプリ名を入力します。Infinitary が送る各メッセージに Google がこの名前を表示します。";
+"integrationsGoogleSetupStepChatName" = "アプリ名を入力します。";
 "integrationsGoogleSetupStepChatSave" = "「Enable Interactive features」をオフにして、Save を押します。";
 "integrationsGoogleSetupStepContinue" = "Continue を押してから、Download JSON を押します。";
 "integrationsGoogleSetupStepFile" = "Google がダウンロードしたファイルをここにドロップするか、選択するか、中身を貼り付けてください。";

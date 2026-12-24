@@ -360,8 +360,8 @@ export const GOOGLE_CLIENTS_PAGE = "https://console.cloud.google.com/auth/client
 
 /**
  * Google Cloud's page where a project's one Google Chat app is set up. Google
- * sends a Chat message only from a project that has one, and shows the app's
- * name beside the message; reading Chat needs none.
+ * sends a Chat message only from a project that has one; reading Chat needs
+ * none.
  */
 export const GOOGLE_CHAT_APP_PAGE =
   "https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat";

@@ -2517,7 +2517,7 @@
 "integrationsGoogleSetupStays" = "Infinitary хранит секрет клиента в Секретах на этом компьютере. Ваш старпом и экипаж никогда его не видят.";
 "integrationsGoogleSetupStepChat" = "Чтобы отправлять сообщения в Google Chat, добавьте в свой проект Google приложение Chat. Это можно сделать позже. На странице Google:";
 "integrationsGoogleSetupStepChatAvatar" = "Введите описание и этот URL аватара: %1$@";
-"integrationsGoogleSetupStepChatName" = "Введите название приложения. Google показывает его у каждого сообщения, которое отправляет Infinitary.";
+"integrationsGoogleSetupStepChatName" = "Введите название приложения.";
 "integrationsGoogleSetupStepChatSave" = "Выключите «Enable Interactive features» и нажмите «Сохранить».";
 "integrationsGoogleSetupStepContinue" = "Нажмите «Продолжить», затем «Скачать JSON».";
 "integrationsGoogleSetupStepFile" = "Перетащите сюда файл, скачанный со страницы Google, выберите его или вставьте его содержимое.";

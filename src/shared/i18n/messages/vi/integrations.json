@@ -177,7 +177,7 @@
   "integrationsGoogleSetupStays": "Infinitary giữ bí mật của ứng dụng khách trong mục Bí mật trên máy tính này. Thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy được.",
   "integrationsGoogleSetupStepChat": "Để gửi tin nhắn Google Chat, hãy tạo một ứng dụng Chat cho dự án Google của bạn. Bạn có thể làm việc này sau. Trên trang của Google:",
   "integrationsGoogleSetupStepChatAvatar": "Nhập mô tả và URL ảnh đại diện này: {url}",
-  "integrationsGoogleSetupStepChatName": "Nhập tên ứng dụng. Google hiển thị tên này trên mỗi tin nhắn Infinitary gửi.",
+  "integrationsGoogleSetupStepChatName": "Nhập tên ứng dụng.",
   "integrationsGoogleSetupStepChatSave": "Tắt “Enable Interactive features” rồi nhấn Save.",
   "integrationsGoogleSetupStepContinue": "Nhấn Continue, sau đó nhấn Download JSON.",
   "integrationsGoogleSetupStepFile": "Thả tệp Google vừa tải vào đây, chọn tệp hoặc dán nội dung bên trong.",

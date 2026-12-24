@@ -2817,7 +2817,7 @@
     <string name="integrationsGoogleSetupStays">Infinitary giữ bí mật của ứng dụng khách trong mục Bí mật trên máy tính này. Thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy được.</string>
     <string name="integrationsGoogleSetupStepChat">Để gửi tin nhắn Google Chat, hãy tạo một ứng dụng Chat cho dự án Google của bạn. Bạn có thể làm việc này sau. Trên trang của Google:</string>
     <string name="integrationsGoogleSetupStepChatAvatar">Nhập mô tả và URL ảnh đại diện này: %1$s</string>
-    <string name="integrationsGoogleSetupStepChatName">Nhập tên ứng dụng. Google hiển thị tên này trên mỗi tin nhắn Infinitary gửi.</string>
+    <string name="integrationsGoogleSetupStepChatName">Nhập tên ứng dụng.</string>
     <string name="integrationsGoogleSetupStepChatSave">Tắt “Enable Interactive features” rồi nhấn Save.</string>
     <string name="integrationsGoogleSetupStepContinue">Nhấn Continue, sau đó nhấn Download JSON.</string>
     <string name="integrationsGoogleSetupStepFile">Thả tệp Google vừa tải vào đây, chọn tệp hoặc dán nội dung bên trong.</string>

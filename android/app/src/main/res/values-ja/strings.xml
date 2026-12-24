@@ -2817,7 +2817,7 @@
     <string name="integrationsGoogleSetupStays">Infinitary はクライアントのシークレットをこのコンピュータのシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。</string>
     <string name="integrationsGoogleSetupStepChat">Google Chat のメッセージを送るには、Google プロジェクトに Chat アプリを用意します。後からでもできます。Google のページで次のようにします。</string>
     <string name="integrationsGoogleSetupStepChatAvatar">説明と、次のアバター URL を入力します: %1$s</string>
-    <string name="integrationsGoogleSetupStepChatName">アプリ名を入力します。Infinitary が送る各メッセージに Google がこの名前を表示します。</string>
+    <string name="integrationsGoogleSetupStepChatName">アプリ名を入力します。</string>
     <string name="integrationsGoogleSetupStepChatSave">「Enable Interactive features」をオフにして、Save を押します。</string>
     <string name="integrationsGoogleSetupStepContinue">Continue を押してから、Download JSON を押します。</string>
     <string name="integrationsGoogleSetupStepFile">Google がダウンロードしたファイルをここにドロップするか、選択するか、中身を貼り付けてください。</string>

@@ -3114,7 +3114,7 @@
     <string name="integrationsGoogleSetupStays">Aplikace Infinitary uchovává tajný klíč klienta v Tajných údajích na tomto počítači. Váš první důstojník ani vaše posádka ho nikdy neuvidí.</string>
     <string name="integrationsGoogleSetupStepChat">Abyste mohli posílat zprávy v Google Chatu, přidejte do svého projektu Google aplikaci Chat. Můžete to udělat i později. Na stránce Google:</string>
     <string name="integrationsGoogleSetupStepChatAvatar">Zadejte popis a tuto adresu URL avataru: %1$s</string>
-    <string name="integrationsGoogleSetupStepChatName">Zadejte název aplikace. Google ho zobrazí u každé zprávy, kterou Infinitary odešle.</string>
+    <string name="integrationsGoogleSetupStepChatName">Zadejte název aplikace.</string>
     <string name="integrationsGoogleSetupStepChatSave">Vypněte „Enable Interactive features“ a stiskněte „Save“.</string>
     <string name="integrationsGoogleSetupStepContinue">Stiskněte „Continue“ a pak „Download JSON“.</string>
     <string name="integrationsGoogleSetupStepFile">Přetáhněte sem soubor, který Google stáhl, vyberte ho, nebo vložte jeho obsah.</string>

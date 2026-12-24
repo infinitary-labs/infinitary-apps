@@ -3312,7 +3312,7 @@
     <string name="integrationsGoogleSetupStays">يحفظ Infinitary سرّ العميل في الأسرار على هذا الحاسوب. لا يراه نائب القبطان ولا الطاقم أبدًا.</string>
     <string name="integrationsGoogleSetupStepChat">لإرسال رسائل Google Chat، أضِف تطبيق Chat إلى مشروعك على Google. يمكنك فعل ذلك لاحقًا. في صفحة Google:</string>
     <string name="integrationsGoogleSetupStepChatAvatar">اكتب وصفًا وعنوان URL هذا للصورة الرمزية: %1$s</string>
-    <string name="integrationsGoogleSetupStepChatName">اكتب اسمًا للتطبيق. تعرضه Google على كل رسالة يرسلها Infinitary.</string>
+    <string name="integrationsGoogleSetupStepChatName">اكتب اسمًا للتطبيق.</string>
     <string name="integrationsGoogleSetupStepChatSave">أوقف «Enable Interactive features» واضغط Save.</string>
     <string name="integrationsGoogleSetupStepContinue">اضغط Continue، ثم Download JSON.</string>
     <string name="integrationsGoogleSetupStepFile">أفلت هنا الملف الذي نزّلته Google، أو اختره، أو الصق محتواه.</string>

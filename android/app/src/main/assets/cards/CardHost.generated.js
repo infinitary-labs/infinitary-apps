@@ -101044,37 +101044,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsGoogleSetupStepChatName() {
     switch (currentLanguage()) {
       case "ar":
-        return `اكتب اسمًا للتطبيق. تعرضه Google على كل رسالة يرسلها Infinitary.`;
+        return `اكتب اسمًا للتطبيق.`;
       case "cs":
-        return `Zadejte název aplikace. Google ho zobrazí u každé zprávy, kterou Infinitary odešle.`;
+        return `Zadejte název aplikace.`;
       case "de":
-        return `Gib einen App-Namen ein. Google zeigt ihn bei jeder Nachricht, die Infinitary sendet.`;
+        return `Gib einen App-Namen ein.`;
       case "es":
-        return `Escribe un nombre para la app. Google lo muestra en cada mensaje que envía Infinitary.`;
+        return `Escribe un nombre para la app.`;
       case "fr":
-        return `Saisissez un nom d’application. Google l’affiche sur chaque message envoyé par Infinitary.`;
+        return `Saisissez un nom d’application.`;
       case "ja":
-        return `アプリ名を入力します。Infinitary が送る各メッセージに Google がこの名前を表示します。`;
+        return `アプリ名を入力します。`;
       case "ko":
-        return `앱 이름을 입력하세요. Infinitary가 보내는 메시지마다 Google이 이 이름을 보여 줘요.`;
+        return `앱 이름을 입력하세요.`;
       case "pl":
-        return `Wpisz nazwę aplikacji. Google pokazuje ją przy każdej wiadomości wysłanej przez Infinitary.`;
+        return `Wpisz nazwę aplikacji.`;
       case "pt-BR":
-        return `Digite um nome para o app. O Google o mostra em cada mensagem que o Infinitary envia.`;
+        return `Digite um nome para o app.`;
       case "ru":
-        return `Введите название приложения. Google показывает его у каждого сообщения, которое отправляет Infinitary.`;
+        return `Введите название приложения.`;
       case "vi":
-        return `Nhập tên ứng dụng. Google hiển thị tên này trên mỗi tin nhắn Infinitary gửi.`;
+        return `Nhập tên ứng dụng.`;
       case "zh-Hans":
-        return `输入应用名称。Google 会在 Infinitary 发送的每条消息上显示它。`;
+        return `输入应用名称。`;
       case "zh-Hant":
-        return `輸入應用程式名稱。Google 會在 Infinitary 傳送的每則訊息上顯示它。`;
+        return `輸入應用程式名稱。`;
       case "en-XA":
-        return `[Ţýþé áñ áþþ ñáɱé. Ĝööĝļé šĥöŵš îţ öñ éáçĥ ɱéššáĝé Îñƒîñîţáŕý šéñðš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţýþé áñ áþþ ñáɱé. ~~~~~~]`;
       case "ar-XB":
-        return `‮Type an app name. Google shows it on each message Infinitary sends.‬`;
+        return `‮Type an app name.‬`;
     }
-    return `Type an app name. Google shows it on each message Infinitary sends.`;
+    return `Type an app name.`;
   }
   function integrationsGoogleSetupStepChatSave() {
     switch (currentLanguage()) {

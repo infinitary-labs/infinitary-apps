@@ -2517,7 +2517,7 @@
 "integrationsGoogleSetupStays" = "يحفظ Infinitary سرّ العميل في الأسرار على هذا الحاسوب. لا يراه نائب القبطان ولا الطاقم أبدًا.";
 "integrationsGoogleSetupStepChat" = "لإرسال رسائل Google Chat، أضِف تطبيق Chat إلى مشروعك على Google. يمكنك فعل ذلك لاحقًا. في صفحة Google:";
 "integrationsGoogleSetupStepChatAvatar" = "اكتب وصفًا وعنوان URL هذا للصورة الرمزية: %1$@";
-"integrationsGoogleSetupStepChatName" = "اكتب اسمًا للتطبيق. تعرضه Google على كل رسالة يرسلها Infinitary.";
+"integrationsGoogleSetupStepChatName" = "اكتب اسمًا للتطبيق.";
 "integrationsGoogleSetupStepChatSave" = "أوقف «Enable Interactive features» واضغط Save.";
 "integrationsGoogleSetupStepContinue" = "اضغط Continue، ثم Download JSON.";
 "integrationsGoogleSetupStepFile" = "أفلت هنا الملف الذي نزّلته Google، أو اختره، أو الصق محتواه.";

@@ -696,7 +696,7 @@ Its input refuses, before any card or call, a thread of another space, more than
 The card shows the space's name as the crew gave it, so before the send the action looks that name up with `search_conversations` and sends nothing when the id is not listed under it.
 It starts at Asks you, and Allow for this task covers one space, by its id and that name, or one person (`chatScope`, `scopes.ts`).
 Google's tool for it is `send_message`, Gmail's action by name, so a question of Google's about it is kept as `send_chat_message` (`askedTool`), which is how the card and Settings know Google asks about the send itself.
-Google sends only from a Cloud project with a Chat app, whose name it shows on each message: the setup's last step opens the page that makes one (`GOOGLE_CHAT_APP_PAGE`), it can wait, and without it a send answers words naming that page while reads work.
+Google sends only from a Cloud project with a Chat app: the setup's last step opens the page that makes one (`GOOGLE_CHAT_APP_PAGE`), it can wait, and without it a send answers words naming that page while reads work.
 Every service shares one renewal, and each keeps its own wait: a Calendar rate limit holds Calendar alone.
 
 ### Several Google accounts

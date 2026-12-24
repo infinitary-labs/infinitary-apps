@@ -2517,7 +2517,7 @@
 "integrationsGoogleSetupStays" = "Infinitary 把用戶端的密鑰保存在這台電腦的機密中。你的大副和船員永遠看不到它。";
 "integrationsGoogleSetupStepChat" = "若要傳送 Google Chat 訊息，請為你的 Google 專案設定一個 Chat 應用程式。你也可以之後再做。在 Google 的頁面上：";
 "integrationsGoogleSetupStepChatAvatar" = "輸入說明和這個頭像 URL：%1$@";
-"integrationsGoogleSetupStepChatName" = "輸入應用程式名稱。Google 會在 Infinitary 傳送的每則訊息上顯示它。";
+"integrationsGoogleSetupStepChatName" = "輸入應用程式名稱。";
 "integrationsGoogleSetupStepChatSave" = "關閉「Enable Interactive features」，然後按 Save。";
 "integrationsGoogleSetupStepContinue" = "按 Continue，然後按 Download JSON。";
 "integrationsGoogleSetupStepFile" = "把 Google 下載的檔案拖到這裡、選擇它，或貼上它的內容。";

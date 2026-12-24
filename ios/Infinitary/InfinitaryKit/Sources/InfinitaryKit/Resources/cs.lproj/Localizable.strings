@@ -2517,7 +2517,7 @@
 "integrationsGoogleSetupStays" = "Aplikace Infinitary uchovává tajný klíč klienta v Tajných údajích na tomto počítači. Váš první důstojník ani vaše posádka ho nikdy neuvidí.";
 "integrationsGoogleSetupStepChat" = "Abyste mohli posílat zprávy v Google Chatu, přidejte do svého projektu Google aplikaci Chat. Můžete to udělat i později. Na stránce Google:";
 "integrationsGoogleSetupStepChatAvatar" = "Zadejte popis a tuto adresu URL avataru: %1$@";
-"integrationsGoogleSetupStepChatName" = "Zadejte název aplikace. Google ho zobrazí u každé zprávy, kterou Infinitary odešle.";
+"integrationsGoogleSetupStepChatName" = "Zadejte název aplikace.";
 "integrationsGoogleSetupStepChatSave" = "Vypněte „Enable Interactive features“ a stiskněte „Save“.";
 "integrationsGoogleSetupStepContinue" = "Stiskněte „Continue“ a pak „Download JSON“.";
 "integrationsGoogleSetupStepFile" = "Přetáhněte sem soubor, který Google stáhl, vyberte ho, nebo vložte jeho obsah.";

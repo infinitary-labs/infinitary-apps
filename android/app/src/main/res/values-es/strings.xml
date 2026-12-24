@@ -3015,7 +3015,7 @@
     <string name="integrationsGoogleSetupStays">Infinitary guarda el secreto del cliente en Secretos en esta computadora. Tu primer oficial y tu tripulación nunca lo ven.</string>
     <string name="integrationsGoogleSetupStepChat">Para enviar mensajes de Google Chat, dale a tu proyecto de Google una app de Chat. Puedes hacerlo más tarde. En la página de Google:</string>
     <string name="integrationsGoogleSetupStepChatAvatar">Escribe una descripción y esta URL de avatar: %1$s</string>
-    <string name="integrationsGoogleSetupStepChatName">Escribe un nombre para la app. Google lo muestra en cada mensaje que envía Infinitary.</string>
+    <string name="integrationsGoogleSetupStepChatName">Escribe un nombre para la app.</string>
     <string name="integrationsGoogleSetupStepChatSave">Desactiva «Enable Interactive features» y pulsa Save.</string>
     <string name="integrationsGoogleSetupStepContinue">Pulsa Continue y luego Download JSON.</string>
     <string name="integrationsGoogleSetupStepFile">Suelta aquí el archivo que descargó Google, elígelo o pega su contenido.</string>

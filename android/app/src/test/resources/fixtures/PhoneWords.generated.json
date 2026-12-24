@@ -2683,7 +2683,7 @@
   {"said":{"m":"integrationsGoogleSetupStays"},"words":"Infinitary keeps the client's secret in Secrets on this computer. Your first mate and your crew never see it."},
   {"said":{"m":"integrationsGoogleSetupStepChat"},"words":"To send Google Chat messages, give your Google project a Chat app. You can do this later. On Google's page:"},
   {"said":{"m":"integrationsGoogleSetupStepChatAvatar","a":{"url":"‹url›"}},"words":"Type a description and this avatar URL: ‹url›"},
-  {"said":{"m":"integrationsGoogleSetupStepChatName"},"words":"Type an app name. Google shows it on each message Infinitary sends."},
+  {"said":{"m":"integrationsGoogleSetupStepChatName"},"words":"Type an app name."},
   {"said":{"m":"integrationsGoogleSetupStepChatSave"},"words":"Turn off “Enable Interactive features” and press Save."},
   {"said":{"m":"integrationsGoogleSetupStepContinue"},"words":"Press Continue, then Download JSON."},
   {"said":{"m":"integrationsGoogleSetupStepFile"},"words":"Drop the file Google downloaded here, choose it, or paste what it holds."},

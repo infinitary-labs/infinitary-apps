@@ -19,13 +19,13 @@ import { gateBatch, hashOf, owesReply, readMetas } from "../scripts/intake/shado
 import type { GitHubReader } from "../scripts/intake/shadow/github.mjs";
 import {
   handoffFiles,
-  isSourceRun,
-  readDigests,
   pullsNaming,
+  readDigests,
   readLabeled,
   replyTimes,
 } from "../scripts/intake/shadow/handoff.mjs";
 import { githubTakes, sinceFrom } from "../scripts/intake/shadow/list.mjs";
+import { isOwnRun } from "../scripts/intake/shadow/newest-artifact.mjs";
 import { type Decided, postReplies, readDecisions } from "../scripts/intake/shadow/post.mjs";
 import {
   NEEDS_MAINTAINER,
@@ -33,6 +33,7 @@ import {
   NEEDS_TRIAGE,
   WAITING,
 } from "../scripts/intake-labels.mjs";
+import { OUTSIDE_RUN, OWN_RUN } from "./helpers/intakeArtifacts";
 
 const CREWMATE = readMethodTemplates().crewmateLine;
 const STRATEGY = join(process.cwd(), "STRATEGY.md");
@@ -1016,20 +1017,15 @@ describe("the hand-off", () => {
   });
 
   it("carries digests only from this repository's own intake run on main", () => {
-    const own = "infinitary-labs/infinitary-apps";
-    const run = {
-      path: ".github/workflows/intake-shadow.yml",
-      head_branch: "main",
-      event: "schedule",
-      head_repository: { full_name: own },
-    };
-    expect(isSourceRun(run, own)).toBe(true);
+    expect(isOwnRun(OWN_RUN, "intake-shadow.yml")).toBe(true);
     for (const change of [
       { path: ".github/workflows/ci.yml" },
       { head_branch: "someone/branch" },
       { event: "pull_request" },
-      { head_repository: { full_name: "someone/infinitary-apps" } },
+      { head_repository: OUTSIDE_RUN.head_repository },
     ])
-      expect(isSourceRun({ ...run, ...change }, own), JSON.stringify(change)).toBe(false);
+      expect(isOwnRun({ ...OWN_RUN, ...change }, "intake-shadow.yml"), JSON.stringify(change)).toBe(
+        false,
+      );
   });
 });

@@ -17,6 +17,7 @@ import { readMethodTemplates } from "./draft-check.mjs";
 import { inFlightFrom, readTaskAnswers } from "./in-flight.mjs";
 import { isAutomation, isBotCrewReply, loginOf, WORKFLOW_BOT, WRITES } from "./outside.mjs";
 import { GITHUB_SENDS, LOCAL_AFTER, windowOf } from "./sending.mjs";
+import { newestFirst } from "./shadow/newest-artifact.mjs";
 
 export const BATCH_SIZE = 20;
 /** GitHub's largest page; a saved page holding fewer items is a list's last. */
@@ -307,15 +308,9 @@ export function readSaved(dir, refused) {
   return saved;
 }
 
-/**
- * The newest unexpired hand-off that a listed run of its workflow made, by creation time: GitHub
- * lists artifacts by id, which does not follow creation, and a run started again makes a newer one
- * than a later run's.
- */
+/** The newest hand-off kept that a listed run of its workflow made: its run, its artifact and the saved index. */
 function newestHandoff({ run: runs, artifact: artifacts, index }) {
-  const newest = (artifacts ?? [])
-    .filter((row) => (runs ?? []).includes(row.workflow_run?.id))
-    .sort((a, b) => at(b.created_at) - at(a.created_at))[0];
+  const newest = newestFirst(artifacts ?? []).find((row) => (runs ?? []).includes(row.workflow_run.id));
   return { run: newest?.workflow_run.id ?? null, artifact: newest?.id ?? null, index: index ?? null };
 }
 

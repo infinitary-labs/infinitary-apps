@@ -12,21 +12,10 @@ import { parseArgs } from "node:util";
 import { HANDOFF_LABELS } from "../../intake-labels.mjs";
 import { hasCrewReply, newestCrewReply, openPullsNaming, readMetas } from "./gate.mjs";
 import { gitHubReader } from "./github.mjs";
+import { isOwnRun } from "./newest-artifact.mjs";
 
 /** One proposer's batch, as a read's ("The list"). */
 export const DIGESTS_PER_FILE = 20;
-
-const SOURCE = ".github/workflows/intake-shadow.yml";
-
-/** Whether a run is one whose digests the hand-off may carry: this repository's own, on main. */
-export function isSourceRun(run, repository) {
-  return (
-    String(run.path ?? "").split("@")[0] === SOURCE &&
-    run.head_branch === "main" &&
-    run.head_repository?.full_name === repository &&
-    run.event !== "pull_request"
-  );
-}
 
 /** The open issues that carry a hand-off label, oldest filed first: its hand-off labels, all its labels, its comment count and its repository. */
 export async function readLabeled(gh) {
@@ -145,11 +134,10 @@ export function readDigests({ source, previous }) {
 
 async function main() {
   const { values } = parseArgs({ options: { "check-run": { type: "string" }, source: { type: "string" }, previous: { type: "string" }, out: { type: "string" } } });
-  const repository = process.env.GITHUB_REPOSITORY;
-  const gh = gitHubReader({ repository, token: process.env.GITHUB_TOKEN });
+  const gh = gitHubReader({ repository: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });
   if (values["check-run"]) {
     if (!/^\d+$/.test(values["check-run"])) throw new Error("--check-run takes a run's id");
-    if (!isSourceRun(await gh.read(`/{repo}/actions/runs/${values["check-run"]}`), repository)) throw new Error("That run is not one of this repository's intake runs on main.");
+    if (!isOwnRun(await gh.read(`/{repo}/actions/runs/${values["check-run"]}`), "intake-shadow.yml")) throw new Error("That run is not one of this repository's intake runs on main.");
     return;
   }
   if (!values.out) {

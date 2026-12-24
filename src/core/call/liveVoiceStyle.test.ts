@@ -40,7 +40,10 @@ const TODAY: Record<string, Record<string, unknown>> = {
     voice: "eve",
     turn_detection: { type: "server_vad" },
     audio: {
-      input: { format: { type: "audio/pcm", rate: 16_000 } },
+      input: {
+        format: { type: "audio/pcm", rate: 16_000 },
+        transcription: { model: "grok-transcribe" },
+      },
       output: { format: { type: "audio/pcm", rate: 24_000 } },
     },
     resumption: { enabled: true },
@@ -49,7 +52,10 @@ const TODAY: Record<string, Record<string, unknown>> = {
     voice: "eve",
     turn_detection: { type: "server_vad" },
     audio: {
-      input: { format: { type: "audio/pcm", rate: 16_000 } },
+      input: {
+        format: { type: "audio/pcm", rate: 16_000 },
+        transcription: { model: "grok-transcribe" },
+      },
       output: { format: { type: "audio/pcm", rate: 24_000 } },
     },
   },

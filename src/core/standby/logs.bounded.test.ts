@@ -122,12 +122,13 @@ async function play(
   return next;
 }
 
-it(`a copy gets every page and no fold loses one unread, in every order of ${BOUND} steps`, async () => {
-  const record = loggedDatabase();
-  open.push(record.db, record.writer);
-  let played = 0;
-  for (const left of LEFT) {
+it.each(LEFT)(
+  `a copy gets every page and no fold loses one unread, in every order of ${BOUND} steps from a log left %s`,
+  async (left) => {
+    const record = loggedDatabase();
+    open.push(record.db, record.writer);
     let orders: Step[][] = [[]];
+    let played = 0;
     for (let length = 0; length <= BOUND; length++) {
       const longer: Step[][] = [];
       for (const order of orders) {
@@ -137,7 +138,8 @@ it(`a copy gets every page and no fold loses one unread, in every order of ${BOU
       }
       orders = longer;
     }
-  }
-  // A step that stopped acting would leave far fewer orders to play.
-  expect(played).toBeGreaterThan(1_400);
-}, 120_000);
+    // A step that stopped acting would leave far fewer orders to play.
+    expect(played).toBeGreaterThan(400);
+  },
+  120_000,
+);

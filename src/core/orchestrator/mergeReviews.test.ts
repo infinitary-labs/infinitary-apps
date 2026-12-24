@@ -1555,10 +1555,14 @@ describe("a kept merge GitHub refuses for its branch rules (INF-4360)", () => {
     rules: ["deletion", "non_fast_forward", "pull_request", "required_linear_history"],
   });
 
-  async function refused(bypass: ForgeRuleset["bypass"], headRepo = "x/y") {
+  async function refused(
+    bypass: ForgeRuleset["bypass"],
+    headRepo = "x/y",
+    beside: ForgeRuleset[] = [],
+  ) {
     const world = await onGitHub();
     const review = await world.prepare();
-    world.host.rules = [MAIN_RULES(bypass)];
+    world.host.rules = [MAIN_RULES(bypass), ...beside];
     // GitHub read the pull request as mergeable until the merge went out,
     // then refused it and reads it as blocked.
     world.forge.putIn = async () => {
@@ -1598,6 +1602,29 @@ describe("a kept merge GitHub refuses for its branch rules (INF-4360)", () => {
       skip: { may: false, why: "GitHub says your sign-in may not skip the rule set main." },
     });
     expect(answer.text).toContain(REFUSAL.trim());
+  });
+
+  it("records that it may, beside a rule set it may not skip whose required check passed", async () => {
+    const answer = await refused("always", "x/y", [
+      {
+        id: 5,
+        name: "main checks",
+        bypass: "never",
+        rules: ["required_status_checks"],
+        requiredChecks: { contexts: ["linux-checks"], strict: false },
+      },
+    ]);
+    expect(answer).toMatchObject({
+      ok: false,
+      stop: "protected",
+      skip: {
+        may: true,
+        rules: ["pull_request", "required_linear_history"].map((rule) => ({
+          ruleset: "main",
+          rule: mergeRuleWords(rule),
+        })),
+      },
+    });
   });
 
   // INF-4373's review: check_change skipRules refuses a fork's branch, so

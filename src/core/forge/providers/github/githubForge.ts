@@ -1192,7 +1192,14 @@ export class GitHubForge implements Forge {
    * A list longer than the app reads is refused, never read as complete.
    */
   async branchRules(branch: string): Promise<ForgeRuleset[]> {
-    const found = new Map<number, { rules: Set<string>; mergeMethods?: string[] }>();
+    const found = new Map<
+      number,
+      {
+        rules: Set<string>;
+        mergeMethods?: string[];
+        requiredChecks?: { contexts: string[]; strict: boolean } | "unread";
+      }
+    >();
     const path = `${this.repoPath()}/rules/branches/${branch.split("/").map(encodeURIComponent).join("/")}`;
     for (let page = 1; ; page++) {
       if (page > MAX_RULE_PAGES) {
@@ -1204,7 +1211,12 @@ export class GitHubForge implements Forge {
       const rules = (await this.request("GET", `${path}?per_page=100&page=${page}`)) as {
         type?: string;
         ruleset_id?: number;
-        parameters?: { allowed_merge_methods?: string[]; merge_method?: string };
+        parameters?: {
+          allowed_merge_methods?: string[];
+          merge_method?: string;
+          required_status_checks?: { context?: string }[];
+          strict_required_status_checks_policy?: boolean;
+        };
       }[];
       for (const rule of rules) {
         const id = typeof rule.ruleset_id === "number" ? rule.ruleset_id : 0;
@@ -1223,6 +1235,27 @@ export class GitHubForge implements Forge {
           entry.mergeMethods = entry.mergeMethods
             ? entry.mergeMethods.filter((method) => named.includes(method))
             : named;
+        if (rule.type === "required_status_checks" && entry.requiredChecks !== "unread") {
+          const required = rule.parameters?.required_status_checks;
+          const contexts = Array.isArray(required)
+            ? required.flatMap((check) =>
+                typeof check.context === "string" ? [check.context] : [],
+              )
+            : [];
+          // A required check GitHub did not name cannot be matched to one that ran,
+          // so the whole rule set reads as not known to be met.
+          if (!Array.isArray(required) || contexts.length !== required.length) {
+            entry.requiredChecks = "unread";
+          } else {
+            const strict = rule.parameters?.strict_required_status_checks_policy === true;
+            entry.requiredChecks = entry.requiredChecks
+              ? {
+                  contexts: [...new Set([...entry.requiredChecks.contexts, ...contexts])],
+                  strict: entry.requiredChecks.strict || strict,
+                }
+              : { contexts, strict };
+          }
+        }
         found.set(id, entry);
       }
       if (rules.length < 100) break;
@@ -1250,9 +1283,30 @@ export class GitHubForge implements Forge {
             : null,
         rules: [...entry.rules],
         ...(entry.mergeMethods ? { mergeMethods: entry.mergeMethods } : {}),
+        ...(entry.requiredChecks && entry.requiredChecks !== "unread"
+          ? { requiredChecks: entry.requiredChecks }
+          : {}),
       });
     }
     return sets;
+  }
+
+  /**
+   * How many commits `base` holds that `headSha` lacks: `behind_by` of
+   * `GET /compare/{base}...{head}`. GitHub gives a pull request one mergeable
+   * state, so `blocked` by a pending approval hides that it is also behind.
+   */
+  async behindBase(base: string, headSha: string): Promise<number> {
+    const path = `${this.repoPath()}/compare/${base.split("/").map(encodeURIComponent).join("/")}...${headSha}`;
+    // Only the counts are read; one commit a page keeps the answer small.
+    const compared = (await this.request("GET", `${path}?per_page=1`)) as { behind_by?: unknown };
+    if (typeof compared.behind_by !== "number") {
+      throw new ForgeError(
+        "refused",
+        `${this.place} did not say how far the branch is behind ${base}.`,
+      );
+    }
+    return compared.behind_by;
   }
 
   /**

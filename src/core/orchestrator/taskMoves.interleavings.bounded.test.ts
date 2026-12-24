@@ -348,7 +348,15 @@ it.each(schedules)("$actor during $step: the move $end once", async ({ actor, st
 // A close, a discard or a cancel of the task asked while its work crosses waits behind the move,
 // then closes the task where the move left it: the move still lands or stays once, and the task's
 // stay ends with its record (docs/helper.md, "A stay's holder").
-function askClose(w: ReturnType<typeof world>, ask: "close" | "discard" | "cancel task") {
+type Ask = "close" | "discard" | "cancel task" | "stronger-model retry";
+async function askClose(w: ReturnType<typeof world>, ask: Ask) {
+  if (ask === "stronger-model retry")
+    return w.h.supervisor.intake.commission({
+      title: "Correct the meter units again",
+      intent: { goal: "Correct the meter units", userWords: "try it again on a stronger model" },
+      shape: { escalate_from: TASK },
+      startAfter: { reason: "the captain starts it later" },
+    });
   if (ask === "cancel task") return w.h.supervisor.sessions.interruptCrewmate(TASK, "cancel");
   return w.h.supervisor.settling.closing.closeTask(TASK, {
     status: ask === "close" ? "done" : "dropped",
@@ -357,7 +365,8 @@ function askClose(w: ReturnType<typeof world>, ask: "close" | "discard" | "cance
   });
 }
 
-const closes = (["close", "discard", "cancel task"] as const).flatMap((ask) =>
+const asks = ["close", "discard", "cancel task", "stronger-model retry"] as const;
+const closes = asks.flatMap((ask) =>
   (["pack", "landing"] as const).flatMap((step) =>
     (["lands", "stays"] as const).map((end) => ({ ask, step, end })),
   ),
@@ -406,7 +415,7 @@ it.each(closes)(
   },
 );
 
-it.each(["close", "discard", "cancel task"] as const)(
+it.each(asks)(
   "%s asked while a landed move still retires the copy it left: the copy goes, then the task closes",
   async (ask) => {
     const w = world();
@@ -605,6 +614,32 @@ it("tells a landed move whose commit saved no ending, once", async () => {
     expect(told.length + pending.length).toBe(1);
   } finally {
     await w.close(fresh);
+    await w.close();
+  }
+});
+
+// A failure closes the record itself, with no close asked first (docs/helper.md, "A stay's holder").
+it("a turn that fails where the task landed closes it only once the copy it left is gone", async () => {
+  const w = world();
+  try {
+    w.holdRemoval();
+    w.deliverPack.resolve();
+    w.deliverCopy.resolve();
+    await w.h.supervisor.adoptPlaced(TASK);
+    await w.h.supervisor.moves.requestComputerMove(TASK, DESTINATION, "captain");
+    await w.retiring.promise;
+    const landed = w.latestClient();
+    if (!landed?.isStreaming()) throw new Error("the crewmate did not go on where it landed");
+    landed.failPrompt("the model client stopped answering");
+    await tick();
+    expect(w.record().status).toBe("active");
+    w.deliverRemoval.resolve();
+    await w.drain();
+    await tick();
+    expect(w.removals).toEqual([{ computer: SOURCE, owner: DESTINATION, verified: true }]);
+    expect(w.record()).toMatchObject({ status: "dropped", closedReason: "failed" });
+    expect(w.live()).toEqual([]);
+  } finally {
     await w.close();
   }
 });

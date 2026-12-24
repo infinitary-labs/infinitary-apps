@@ -967,6 +967,9 @@ export class TaskIntake {
    * says this row was replaced and names its successor.
    */
   private async supersedeAttempt(taskId: string, continuesAs: string): Promise<void> {
+    // The close door: an attempt whose move is still crossing closes once the
+    // move landed or stayed, with the conversation the move left open.
+    await this.options.tasks.stays.enter(taskId, "close");
     const record = this.options.tasks.get(taskId);
     if (!record) return;
     this.options.killJobs?.(taskId);

@@ -144,7 +144,8 @@ export class WorkDevices {
   ): Promise<unknown> {
     if (!this.link) return Promise.reject(new DeviceOutOfReachError());
     // An order to a task's working copy passes its stay's door: while a
-    // move, a close or a discard holds the stay, only the move's own go.
+    // move, a close or a discard holds the stay, only that holder's own go;
+    // once the stay ended, every one goes, as only the close's cleanup is left.
     const task = channel.startsWith(WORKING_COPY_ORDER) ? orderTask(args) : undefined;
     const door = task !== undefined ? this.options.door?.(task) : undefined;
     if (door && door.kind !== "pass") return Promise.reject(new StayRefused(door));

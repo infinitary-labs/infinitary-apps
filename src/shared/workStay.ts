@@ -76,7 +76,8 @@ export class StaleStay extends Error {
  * - `open`: the stay accepts work;
  * - `ending`: a move, a close or a discard has taken it (`StayTaker`), and
  *   every other actor waits behind it or is refused at its door;
- * - `ended`: its task closed; nothing more is done in it.
+ * - `ended`: its task closed; only the close's own working copy orders, which
+ *   save its work home and remove the copy, still go.
  *
  * A move gives back a new open stay at its commit, or the same one when it
  * ends without crossing; a close or a discard ends it.

@@ -117,7 +117,10 @@ export class TaskPlacement {
       }
   }
 
-  /** The task closed: its stay ended, and nothing more is done in it until a start opens it again. */
+  /**
+   * The task closed: its stay ended. Until a start opens it again only the
+   * close's own working copy orders go in it (`STAY_ACTORS`, `afterEnd`).
+   */
   endStay(id: string): void {
     this.writer.write(() => {
       const execution = this.writer.store.execution;

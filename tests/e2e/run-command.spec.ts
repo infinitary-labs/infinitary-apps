@@ -7,6 +7,7 @@ import { OWN_DISPLAY_SWITCH } from "../../src/core/helper/serviceLifecycle";
 import { RUN_STOP_FILE, RUN_STOP_FOR_FILE } from "../../src/core/helper/windowsTask";
 import { describeCapture } from "../../src/core/hostEnv";
 import { writeLoginShellStub } from "../../src/core/loginShellStub";
+import { appPathsFor } from "../../src/core/paths";
 import { openDatabase } from "../../src/core/storage/db";
 import {
   SAVED_DATA_REFUSAL_MESSAGE,
@@ -236,8 +237,19 @@ test("on Linux, the built app's gits start from a process of their own", async (
   writeFileSync(settings, JSON.stringify({ path: [toolsDir, "/usr/bin", "/bin"] }));
   const ran = run(await runEnv(userDataDir), ["--settings", settings]);
   await ran.started();
+  // A save in the personal workspace has the run ask git what changed there. Saved again until a
+  // git starts from the small process: one asked before that process is ready starts from the app.
+  const save = join(appPathsFor(userDataDir).personalWorkspaceDir, "save.txt");
+  let saves = 0;
   await expect
-    .poll(() => (existsSync(starters) ? readFileSync(starters, "utf8") : ""))
+    .poll(
+      () => {
+        // e2e-fixture: input -- a save in the personal workspace, as the person's own editor makes one
+        writeFileSync(save, `${++saves}\n`);
+        return existsSync(starters) ? readFileSync(starters, "utf8") : "";
+      },
+      { timeout: 30_000 },
+    )
     .toContain("--type=utility");
   ran.child.kill("SIGTERM");
   expect(await ran.exited, ran.error()).toBe(0);

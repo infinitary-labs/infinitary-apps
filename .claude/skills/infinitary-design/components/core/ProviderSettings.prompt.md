@@ -24,10 +24,10 @@ The whole fieldset is disabled while the pick is being changed.
 
 ```jsx
 <fieldset><legend>How it sounds</legend>
-  <div><span>Voice</span><select><option>Eve (standard)</option><option>Ara</option></select></div>
+  <div><span>Voice</span><select><option>Marin (standard)</option><option>Cinder</option></select></div>
   <div><span>Pace</span><GroupedPills htmlName="live-voice-pace" value="standard" options={[{value:"slower",label:"Slower"},{value:"standard",label:"Standard"},{value:"faster",label:"Faster"}]}/></div>
   <div><span>Wait before answering</span><GroupedPills htmlName="live-voice-wait" value="standard" options={[{value:"standard",label:"Standard"},{value:"longer",label:"Longer"}]}/></div>
-  <span>Grok Voice has no setting for how long it waits, so Wait before answering does not change it.</span>
+  <span>GPT-Live 1.2 has no setting for how long it waits, so Wait before answering does not change it.</span>
   <span>A change reaches a call at its next pause.</span>
 </fieldset>
 ```

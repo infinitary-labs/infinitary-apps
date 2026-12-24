@@ -37,6 +37,7 @@ import { computerCleanupStaysOn } from "../storage/computerCleanupMigration";
 import { openDatabase, openInMemoryDatabase } from "../storage/db";
 import { MIGRATIONS } from "../storage/migrations";
 import { SettingsStore } from "../storage/settingsStore";
+import { checkRunbookFiles } from "./runbookFiles";
 import { BUILTIN_RUNBOOK_ORDER, crewServing, Runbooks, stageRunbookSkills } from "./runbooks";
 
 const root = join(__dirname, "../../../resources/runbooks");
@@ -1688,5 +1689,21 @@ describe("the first mate's explainer rules for a quick answer's replies", () => 
     writeFileSync(path, JSON.stringify(manifest));
     writeFileSync(join(dir, "sections", ".DS_Store"), "Bud1");
     expect(error()).toContain("sections/.DS_Store is not a file in the runbook's folder");
+  });
+  // Intent: issue #751, rules brought by a runbook still load after Finder opens their folder.
+  it("loads the shipped Heartbeat rule beside Finder metadata, but refuses lookalikes", () => {
+    const dir = join(scratchDir("inf-finder-rules-"), "heartbeat");
+    cpSync(join(root, "heartbeat"), dir, { recursive: true });
+    const read = () =>
+      checkRunbookFiles(dir, { author: "Infinitary Labs", version: "1.0.0" }, { rulesZone: "UTC" });
+    const metadata = join(dir, "rules", ".DS_Store");
+    writeFileSync(metadata, "Bud1");
+    expect(read().rules?.map(({ key }) => key)).toEqual(["heartbeat"]);
+    rmSync(metadata);
+    symlinkSync(join(dir, "rules", "heartbeat.md"), metadata);
+    expect(read).toThrow("A runbook cannot hold symbolic links.");
+    rmSync(metadata);
+    mkdirSync(metadata);
+    expect(read).toThrow("rules/.DS_Store is not a rule's .json or .md file.");
   });
 });

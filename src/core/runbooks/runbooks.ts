@@ -415,13 +415,12 @@ export class Runbooks {
     ];
     for (const { dir, source } of folders) {
       try {
-        // Checked here, not in the listing, so an entry that cannot be read fails alone.
-        if (basename(dir) === FINDER_METADATA && lstatSync(dir).isFile()) continue;
-        const { rules, ...manifest } = checkRunbookFiles(
-          dir,
-          undefined,
-          source === "personal" ? { rulesZone: zone() } : {},
-        );
+        const checked = checkRunbookFiles(dir, undefined, {
+          listing: true,
+          ...(source === "personal" ? { rulesZone: zone() } : {}),
+        });
+        if (!checked) continue;
+        const { rules, ...manifest } = checked;
         // An added runbook is its record's, whose folder bears its id: files
         // changed to name another never borrow that one's grants or data.
         if (source === "installed" && manifest.id !== basename(dir))

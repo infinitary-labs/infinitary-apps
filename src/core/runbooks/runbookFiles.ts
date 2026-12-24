@@ -1,5 +1,5 @@
 import { type Dirent, lstatSync, readdirSync, readFileSync } from "node:fs";
-import { extname, join, relative, resolve, sep } from "node:path";
+import { basename, extname, join, relative, resolve, sep } from "node:path";
 import { FINDER_METADATA } from "../../shared/finderMetadata";
 import {
   RUNBOOK_RULES_FOLDER,
@@ -64,7 +64,7 @@ export function runbookRulesOf(root: string, zone: string): RunbookRule[] {
     if (!entry.isFile())
       // i18n-exempt: an unreadable runbook's reason, as an added one's is shown (docs/runbooks.md)
       throw new Error(`${RUNBOOK_RULES_FOLDER}/${entry.name} is not a rule's .json or .md file.`);
-    files.set(entry.name, readText(join(folder, entry.name)));
+    if (entry.name !== FINDER_METADATA) files.set(entry.name, readText(join(folder, entry.name)));
   }
   const read = readRunbookRules(files, zone);
   if ("error" in read) throw new Error(read.error);
@@ -76,6 +76,10 @@ function readText(path: string): string {
   return readFileSync(path, "utf8");
 }
 
+type RunbookIdentity = { author: string; version: string };
+type RunbookReadOptions = { rulesZone?: string };
+type CheckedRunbook = RunbookManifest & RunbookIdentity & { rules?: RunbookRule[] };
+
 /** Admission and every subsequent read share the guidance-only boundary. A panel folder holds
  * panel source, which the panel service checks and compiles as an added panel's while the runbook
  * is on (docs/runbooks.md, "Panels"). A project's runbook takes its author and version from its
@@ -84,11 +88,23 @@ function readText(path: string): string {
  * read here and its rules returned, so one read serves both the check and the rules. */
 export function checkRunbookFiles(
   root: string,
-  identity?: { author: string; version: string },
-  options: { rulesZone?: string } = {},
-): RunbookManifest & { author: string; version: string; rules?: RunbookRule[] } {
-  if (!lstatSync(root).isDirectory() || lstatSync(root).isSymbolicLink())
-    throw new Error("A runbook must be a plain folder.");
+  identity: RunbookIdentity | undefined,
+  options: RunbookReadOptions & { listing: true },
+): CheckedRunbook | undefined;
+export function checkRunbookFiles(
+  root: string,
+  identity?: RunbookIdentity,
+  options?: RunbookReadOptions,
+): CheckedRunbook;
+export function checkRunbookFiles(
+  root: string,
+  identity?: RunbookIdentity,
+  options: RunbookReadOptions & { listing?: true } = {},
+): CheckedRunbook | undefined {
+  // Reuse admission's stat so an unreadable entry is still diagnosed inside its own listing row.
+  const stat = lstatSync(root);
+  if (options.listing && basename(root) === FINDER_METADATA && stat.isFile()) return undefined;
+  if (!stat.isDirectory()) throw new Error("A runbook must be a plain folder.");
   if (
     !lstatSync(join(root, "runbook.json")).isFile() ||
     lstatSync(join(root, "runbook.json")).isSymbolicLink()

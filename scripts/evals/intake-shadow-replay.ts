@@ -135,7 +135,7 @@ async function replayCase(c: IntakeCase, spec: StandInGithubSpec, out: string, c
       digest: read("digest.json"),
       drafts: read("drafts.json"),
       verdicts: read("verdicts.json"),
-      metas: await readMetas(gh, batch),
+      metas: await readMetas(gh, batch, { pulls: true }),
       releases,
       strategyFile: join(ROOT, "STRATEGY.md"),
     });

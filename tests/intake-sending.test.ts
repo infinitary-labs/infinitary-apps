@@ -52,7 +52,15 @@ const scratch = () => {
 };
 
 type Comment = { login: string; type: string; body: string; at: number };
-type Issue = { labels: Set<string>; state: string; comments: Comment[]; pull?: boolean };
+/** Another issue or pull request whose words name this one. */
+type Mention = { number: number; state: string; pull: boolean; repo: string };
+type Issue = {
+  labels: Set<string>;
+  state: string;
+  comments: Comment[];
+  pull?: boolean;
+  mentions?: Mention[];
+};
 
 /** GitHub's issue API for issue 412, in memory; `before` runs just before each write lands. */
 function fakeGitHub(
@@ -89,6 +97,7 @@ function fakeGitHub(
   const listed = () => ({
     number: 412,
     state: issue.state,
+    repository_url: "https://api.github.com/repos/infinitary-labs/infinitary-apps",
     created_at: iso(FILED),
     comments: issue.comments.length,
     user: { login: "octo-reporter", type: "User" },
@@ -104,12 +113,29 @@ function fakeGitHub(
       author_association: c.login === "maintainer-1" ? "OWNER" : "NONE",
       body: c.body,
     }));
+  const timeline = () => [
+    { event: "labeled", label: { name: "bug" } },
+    ...(issue.mentions ?? []).map(({ number, state, pull, repo }) => ({
+      event: "cross-referenced",
+      source: {
+        type: "issue",
+        issue: {
+          number,
+          state,
+          repository_url: `https://api.github.com/repos/${repo}`,
+          ...(pull
+            ? { pull_request: { url: `https://api.github.com/repos/${repo}/pulls/${number}` } }
+            : {}),
+        },
+      },
+    })),
+  ];
   const gh = {
     read: async (path: string) =>
       path.includes("/permission")
         ? { permission: path.includes("maintainer-1") ? "admin" : "read" }
         : listed(),
-    readAll: async () => commentsOf(),
+    readAll: async (path: string) => (path.includes("/timeline") ? timeline() : commentsOf()),
   };
   return { github, gh, writes, listed, commentsOf };
 }
@@ -205,7 +231,7 @@ async function gated(kind: Kind, gh: Gh, read?: Awaited<ReturnType<typeof readIt
         },
       ],
     },
-    metas: await readMetas(gh, [412]),
+    metas: await readMetas(gh, [412], { pulls: true }),
     releases: [],
     strategyFile: STRATEGY,
   });
@@ -332,6 +358,42 @@ describe("what GitHub's side does with an issue the gate decided", () => {
       await post(api, decisions);
       expect(api.writes).toEqual([]);
     }
+  });
+
+  // "What a round reads": an issue a pull request says it closes gets no reply of its own.
+  const naming: Mention = {
+    number: 420,
+    state: "open",
+    pull: true,
+    repo: "infinitary-labs/infinitary-apps",
+  };
+  it.each(["answered", "bug", "idea"] as const)(
+    "hands over %s with no reply when an open pull request names it, before the gate or after",
+    async (kind) => {
+      for (const when of ["before", "after"]) {
+        const issue = untouched();
+        const api = fakeGitHub(issue);
+        if (when === "before") issue.mentions = [naming];
+        const decisions = await gated(kind, api.gh);
+        expect(decisions[0]!.decision).toBe(when === "before" ? "hold" : "would-send");
+        issue.mentions = [naming];
+        const { owed } = await post(api, decisions);
+        expect(api.writes, when).toEqual([`+${NEEDS_MAINTAINER}`]);
+        expect(owed).toBe(true);
+      }
+    },
+  );
+
+  it("still replies when only a closed pull request, an issue or another project names it", async () => {
+    const issue = untouched();
+    issue.mentions = [
+      { ...naming, state: "closed" },
+      { ...naming, pull: false },
+      { ...naming, repo: "octo-reporter/fork" },
+    ];
+    const api = fakeGitHub(issue);
+    await post(api, await gated("answered", api.gh));
+    expect(issue.comments.map((c) => c.body)).toEqual([KINDS.answered.text]);
   });
 
   it("leaves alone what no agent finished, a pull request and an issue that waits on its author", async () => {

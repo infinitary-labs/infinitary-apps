@@ -82,6 +82,7 @@ export function decide({ draft, digest, verdict, meta, releases, strategyFile, p
   else {
     if (meta.state !== "open") reasons.push("the item is closed");
     if (!owesReply(meta)) reasons.push("a crew reply already came after the newest outside act");
+    if (meta.openPulls?.length) reasons.push(`an open pull request names it: ${meta.openPulls.map((n) => `#${n}`).join(", ")}`);
     if (draft.author && meta.author && draft.author.toLowerCase() !== meta.author.toLowerCase()) reasons.push("the draft names another author");
     if (draft.kind !== meta.kind) reasons.push(`the draft calls ${meta.kind === "pull" ? "a pull request" : "an issue"} ${draft.kind === "pull" ? "a pull request" : "an issue"}`);
   }
@@ -171,8 +172,22 @@ export function gateBatch({ batch, digest, drafts, verdicts, metas, releases, st
   return decisions;
 }
 
-/** GitHub's facts the gate needs for each item: kind, state, author and each comment's author and time. */
-export async function readMetas(gh, numbers) {
+/**
+ * The repository's open pull requests that name an issue. GitHub's own closing links are narrower:
+ * "Closes #1, #2" links only #1. So any mention counts, and a round judges what the author meant.
+ */
+async function openPullsNaming(gh, issue) {
+  const events = await gh.readAll(`/{repo}/issues/${issue.number}/timeline?per_page=100`, { maxPages: 10 });
+  const sources = events.filter((event) => event.event === "cross-referenced").map((event) => event.source?.issue);
+  const open = sources.filter((source) => source?.pull_request && source.state === "open" && source.repository_url === issue.repository_url);
+  return [...new Set(open.map((source) => source.number))];
+}
+
+/**
+ * GitHub's facts the gate needs for each item: kind, state, author and each comment's author and
+ * time, and with `pulls`, which a reply needs, the open pull requests that name an issue.
+ */
+export async function readMetas(gh, numbers, { pulls = false } = {}) {
   const { crewmateLine } = readMethodTemplates();
   const permissions = new Map();
   const canWrite = async (login) => {
@@ -194,6 +209,7 @@ export async function readMetas(gh, numbers) {
         facts.push({ bot, canWrite: bot ? false : await canWrite(comment.user?.login ?? ""), createdAt: comment.created_at, ...crewReply });
       }
       metas[number] = { kind: issue.pull_request ? "pull" : "issue", state: issue.state, author: issue.user?.login ?? "", labels: (issue.labels ?? []).map((label) => (typeof label === "string" ? label : label.name)), createdAt: issue.created_at, comments: facts };
+      if (pulls && !issue.pull_request) metas[number].openPulls = await openPullsNaming(gh, issue);
     } catch {
       metas[number] = null;
     }
@@ -233,7 +249,7 @@ async function main() {
     digest,
     drafts,
     verdicts,
-    metas: await readMetas(gh, batch),
+    metas: await readMetas(gh, batch, { pulls: true }),
     releases: readJson(values.releases) ?? [],
     strategyFile: values.strategy,
   });

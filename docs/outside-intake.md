@@ -844,8 +844,10 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    Each claim the draft lists needs the checker's passing verdict: a claim resting on a file or a release holds only when reread, and one resting on the item passes as the reader's reading.
    Every odd sign an agent writes holds the draft; one account on several items is a field of the digest, which holds only beside another sign ("Standing answers").
    An issue someone wrote on after it was read gets no reply and no label: the next run reads it again.
+   An issue that one of this project's open pull requests names is held for a round, since an issue a pull request says it closes gets no reply of its own ("What a round reads"); GitHub links only the first number of "Closes #1, #2", so any mention holds it.
    Beside each decision it stores what happens to the issue, and for a reply it passed, the hash of that exact text.
 6. **Post**, with no model and only while GitHub posts, on `main` alone: `post.mjs` reads each issue again just before its writes and leaves it alone when it closed, gained a hand-off label, `waiting on author` or a crew reply, or had someone write on it since it was read.
+   It hands over, with no reply, an issue an open pull request came to name.
    It posts a reply only when its text still has the hash the gate stored, as the workflow's bot, with the crewmate line and the reply's mark, and sends each comment once, never again after an error.
    A bot's comment starts no workflow, so the job applies the mark itself through `scripts/triage-mark.mjs`.
    The hand-off label goes on before the comment, so a job that stops between the two leaves the issue with the local rounds; a reply GitHub refused or whose mark failed is handed over too.

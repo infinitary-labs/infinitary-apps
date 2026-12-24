@@ -38,6 +38,7 @@ export function settle({ decision, meta, now }) {
   if (Date.parse(newestOutsideAct(meta)) !== Date.parse(decision.actAt)) return { do: "skip", why: "someone wrote since it was read" };
   if (!action.post) return { do: "label", label: action.label };
   if (hasCrewReply(meta)) return { do: "skip", why: "the crew already replied" };
+  if (meta.openPulls?.length) return { do: "label", label: NEEDS_MAINTAINER };
   if (!(now < postsUntil(meta.createdAt))) return { do: "skip", why: "the local round has it by now" };
   if (decision.decision !== "would-send" || typeof decision.body !== "string" || decision.passed !== hashOf(decision.body))
     return { do: "label", label: NEEDS_MAINTAINER, why: "its text is not the one the gate passed" };
@@ -90,7 +91,7 @@ export async function postReplies({ github, gh, owner, repo, decisions, now = Da
       continue;
     }
     if (!decision.action?.post && !decision.action?.label) continue;
-    const meta = (await readMetas(gh, [number]))[number];
+    const meta = (await readMetas(gh, [number], { pulls: true }))[number];
     const step = settle({ decision, meta, now: now() });
     if (step.do === "skip") {
       outcomes.push({ number, outcome: "skipped", failed: !meta, why: step.why });

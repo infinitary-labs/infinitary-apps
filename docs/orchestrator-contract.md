@@ -311,6 +311,7 @@ Each input the first mate is served opens with one context, and a context carrie
   `as_of`, `captain_resolutions`, `thread_activity`, `visible_card_hint`, `about`, `captain_at` and `recovery` belong to the input they ride and are sent whenever they apply.
 - **Its crew rows are read first.**
   In the app, the `crew` rows are read on main-thread turns of their own just before the turn that builds and sends the input (`ContextReadAhead`, `src/core/orchestrator/contextReadAhead.ts`), so building a context and starting its turn never hold the thread together.
+  Rows read for the context after a fold carry their lines, and rows read before the fold are never served after it.
   An input is of one moment, so those rows are used only while nothing has been written to the saved record since they were read, and for a second at most; otherwise they are read again, up to three times, and then in the turn that builds the input.
   The first context after the app starts also makes its other long reads once ahead, each on a turn of its own, since each is slow the first time.
   The input that follows a fold inside a running turn is built whole at once, because the turn's next request must read it.
@@ -340,6 +341,7 @@ Each input the first mate is served opens with one context, and a context carrie
   A line says the task's review state beside whatever else it waits on, since no other wait holds back a review that only the first mate can start.
   A line stands until its row changes, so it carries no elapsed time, and a wait on the task's open card ends with that card, which no change to the task's row would say.
   `open_card_lines` and `open_ask_lines` hold one line per open card and open message, every message included.
+  A message typed under a reader's card is marked in its line as in every other read of it (`servedReplyStart`).
   `project_scopes` is one table that gives each project's delivery, autonomy and rigor beside its scope, in place of its row in `repos`; its whole settings `app_state` reads with action `project-settings`, and a personal workspace's row stays whole.
   `directions` is the same rules and directions as a new conversation's, every field and word kept, written as one table (`directionsTable`): `heard` is where it was heard or false, and `heard_card` and `heard_task` name the card or task.
   Both keep that form until the next whole context.

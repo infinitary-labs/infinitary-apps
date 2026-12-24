@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { delimiter, isAbsolute, resolve } from "node:path";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 
 /**
@@ -91,7 +92,11 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
       port > SETTINGS_PORT_MAX
     ) {
       return refuse(
-        m.runSettingsPort({ min: String(SETTINGS_PORT_MIN), max: String(SETTINGS_PORT_MAX) }),
+        // A port is an identifier, written whole without grouping (1024, never 1,024).
+        m.runSettingsPort({
+          min: formatNumber(SETTINGS_PORT_MIN, { useGrouping: false }),
+          max: formatNumber(SETTINGS_PORT_MAX, { useGrouping: false }),
+        }),
       );
     }
     settings.port = port;

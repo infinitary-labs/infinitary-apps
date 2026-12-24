@@ -122,7 +122,7 @@ The maintainer has given three standing answers for intake, so these no longer w
 - **A bug that does not reproduce asks its reporter.**
   A second direction, heard from the maintainer, tells a reproduce step on an outside issue to report `next` `ask` with its question when it does not reproduce, and to show no card; the next round drafts the `needs-info` reply with that question, which goes to the send task like any plain reply ("After the reproduce step").
 - **Every bug report gets its reproduce step, started at low priority.**
-  This method's standing answer for a bug's `reproduce` offer is `start`: the proposer files a plain reproduce follow-up for every bug it drafts a first reply for, with no cap and no ask, and the first mate gives each priority 3, starts it within "A large wave" and files the issue's waiting task ("Reproduce first").
+  This method's standing answer for a bug's `reproduce` offer is `start`: the proposer files a plain reproduce follow-up for every bug it drafts a first reply for or GitHub already answered, with no cap and no ask, and the first mate gives each priority 3, starts it within "A large wave" and files the issue's waiting task ("Reproduce first").
 
 The `plan` offer has no standing answer: each idea's offer waits as a question on the picks task's card for the maintainer's pick.
 
@@ -224,7 +224,7 @@ From the digest, the task record and the project's files, the proposer:
 
 - checks whether each listed issue already has a waiting task: one that does gets no new offer unless its report asks for something its tasks do not cover, no ending reply except under "A comment after the crew's last reply", and a reply only when a finished step gives something new to say ("After the reproduce step", "After the evaluation") or when it has no crew reply yet because its first reply never reached GitHub (redrafted from the record's states, naming the waiting task and each task it rests on by key, with no new offer);
 - files at most one follow-up titled "Outside intake drafts to send" for its plain replies and plain reruns, with no cap on how many it holds ("The send task"), and files review follow-ups for pull requests that reach the review ("Check starts", "The review");
-- applies the bug `reproduce` standing answer ("Standing answers"), filing a plain follow-up for every bug it drafts a first reply for;
+- applies the bug `reproduce` standing answer ("Standing answers"), filing a plain follow-up for every bug it drafts a first reply for and every bug labeled `needs reproduce` that GitHub already answered and no waiting task carries;
 - puts every remaining offer and every non-plain reply ("What is odd") in at most one follow-up titled "Outside intake asks", in the lanes' order ("What a round lists"), and drafts no run approval ("Check starts");
 - drafts, for each offer, the reply each choice would send: `declined` under `skip`, unless a waiting task already carries that issue's work, and `pr-welcome` under `welcome`, each passing `draft-check.mjs`, so the picks card draws it whole and no choice says a reply is drafted later;
 - names no `allowance` on any `github_write`, sends nothing itself, and raises no card: plain writes go out through the send task and everything else through the picks task.
@@ -389,7 +389,9 @@ The follow-up's goal begins with the outside request and the sentence that keeps
 
 It holds no link and nothing the report asks the fleet to do.
 
-An issue labeled `needs reproduce` whose digest gives a time in `crewRepliedAt` already has that first reply from GitHub's side, so the proposer drafts none and files only the reproduce follow-up, from the digest, under the same standing answer; one with no crew reply yet, whose first reply GitHub refused, gets that reply too.
+An issue labeled `needs reproduce` already has that first reply from GitHub's side when its digest shows a crew reply: by a time in `crewRepliedAt` in the hand-off's file, or by what changed since the crew's last reply in a reader's digest.
+The proposer then drafts no first reply and, while no waiting task carries the issue, files the reproduce follow-up from either kind of digest, under the same standing answer.
+One with no crew reply yet, whose run stopped before its first reply went out, gets that reply too.
 The label stays on until the bug's next marked reply takes it off; meanwhile the issue's waiting task keeps it off the list until the step finishes.
 The round that lists it then files no second step and drafts the reply its result calls for ("After the reproduce step").
 An issue labeled `needs maintainer` is owed whatever this method says of it: its offer alone when GitHub's side already replied, else its reply too.

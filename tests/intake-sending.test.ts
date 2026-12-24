@@ -22,6 +22,7 @@ import {
   isSourceRun,
   readDigests,
   readLabeled,
+  replyTimes,
 } from "../scripts/intake/shadow/handoff.mjs";
 import { githubTakes, sinceFrom } from "../scripts/intake/shadow/list.mjs";
 import { type Decided, postReplies, readDecisions } from "../scripts/intake/shadow/post.mjs";
@@ -777,6 +778,8 @@ describe("the hand-off", () => {
     number: 500 + i,
     createdAt: iso(FILED + i * MINUTE),
     labels: [NEEDS_REPRODUCE],
+    allLabels: ["bug", NEEDS_REPRODUCE],
+    comments: 1,
   }));
 
   it("lists every labeled issue, 20 digests to a file, and one with no digest by its number alone", () => {
@@ -788,7 +791,7 @@ describe("the hand-off", () => {
           { actAt: iso(FILED), digest: { number, problem: `Problem ${number}` } },
         ]),
     );
-    const files = handoffFiles(labeled, digests, {});
+    const files = handoffFiles(labeled, digests, new Map());
     expect(Object.keys(files)).toEqual(["index.json", "digests-1.json", "digests-2.json"]);
     expect(files["index.json"].items[0]).toEqual({
       number: 500,
@@ -815,37 +818,49 @@ describe("the hand-off", () => {
         { user: reporter, body: "It is back.", created_at: "2026-12-20T10:00:00Z" },
       ],
     };
+    const asked = new Set<number>();
+    const numberIn = (path: string) => Number(path.match(/issues\/(\d+)/)![1]);
     const gh = {
       read: async (path: string) => {
         if (path.includes("/collaborators/")) return { permission: "read" };
-        const number = Number(path.split("/").at(-1));
-        if (number === 3) throw new Error("GitHub answered 502");
-        return {
-          state: "open",
-          user: reporter,
-          created_at: "2026-12-20T08:00:00Z",
-          labels: [{ name: "bug" }, { name: NEEDS_REPRODUCE }],
-        };
+        asked.add(numberIn(path));
+        if (numberIn(path) === 3) throw new Error("GitHub answered 502");
+        return { state: "open", user: reporter, created_at: "2026-12-20T08:00:00Z", labels: [] };
       },
-      readAll: async (path: string) => comments[Number(path.match(/issues\/(\d+)\//)![1])]!,
+      readAll: async (path: string) => comments[numberIn(path)]!,
     };
-    const numbers = [1, 2, 3, 4];
-    const since = "The crew has not replied yet.";
-    const digest = (number: number) => ({
-      actAt: "2026-12-20T10:00:00Z",
-      digest: { number, labels: ["needs triage"], sinceCrewReply: since },
-    });
-    const files = handoffFiles(
-      numbers.map((number) => ({ number, createdAt: iso(FILED), labels: [NEEDS_REPRODUCE] })),
-      new Map(numbers.map((number) => [number, digest(number)])),
-      await readMetas(gh, numbers),
-    );
     const actAt = "2026-12-20T10:00:00Z";
-    const labels = ["bug", NEEDS_REPRODUCE];
+    const since = "The crew has not replied yet.";
+    const allLabels = ["bug", NEEDS_REPRODUCE];
+    const issues = [1, 2, 3, 4, 5, 6].map((number) => ({
+      number,
+      createdAt: iso(FILED),
+      labels: [NEEDS_REPRODUCE],
+      allLabels,
+      comments: number === 5 ? 0 : 1,
+    }));
+    // The previous hand-off found issue 6's reply time; GitHub's list says issue 5 has no comment.
+    const known = "2026-12-20T12:00:00.000Z";
+    const digests = new Map(
+      issues.map(({ number }) => [
+        number,
+        {
+          actAt,
+          digest: {
+            number,
+            labels: ["needs triage"],
+            sinceCrewReply: since,
+            ...(number === 6 ? { crewRepliedAt: known } : {}),
+          },
+        },
+      ]),
+    );
+    const files = handoffFiles(issues, digests, await replyTimes(gh, issues, digests));
+    const labels = allLabels;
     expect(files["digests-1.json"]!.items).toEqual([
       { actAt, number: 1, labels, crewRepliedAt: "2026-12-20T11:00:00.000Z" },
       { actAt, number: 2, labels, crewRepliedAt: null, sinceCrewReply: since },
-      { actAt, number: 3, labels: [NEEDS_REPRODUCE], crewRepliedAt: "unknown" },
+      { actAt, number: 3, labels, crewRepliedAt: "unknown" },
       {
         actAt,
         number: 4,
@@ -853,15 +868,22 @@ describe("the hand-off", () => {
         crewRepliedAt: "2026-12-20T09:00:00.000Z",
         sinceCrewReply: since,
       },
+      { actAt, number: 5, labels, crewRepliedAt: null, sinceCrewReply: since },
+      { actAt, number: 6, labels, crewRepliedAt: known },
     ]);
+    // Every workflow of the repository shares GitHub's hourly limit, so a fact already held is not asked again.
+    expect([...asked]).toEqual([1, 2, 3, 4]);
   });
 
   it("reads the open issues of both labels once each, oldest first, and no pull request", async () => {
     const issue = (number: number, extra = {}) => ({
       number,
       created_at: iso(FILED + number * MINUTE),
+      labels: [{ name: "bug" }],
+      comments: 2,
       ...extra,
     });
+    const facts = { allLabels: ["bug"], comments: 2 };
     const readAll = async (path: string) =>
       path.includes("reproduce")
         ? [issue(9), issue(3)]
@@ -871,9 +893,10 @@ describe("the hand-off", () => {
         number: 3,
         createdAt: iso(FILED + 3 * MINUTE),
         labels: [NEEDS_REPRODUCE, NEEDS_MAINTAINER],
+        ...facts,
       },
-      { number: 4, createdAt: iso(FILED + 4 * MINUTE), labels: [NEEDS_MAINTAINER] },
-      { number: 9, createdAt: iso(FILED + 9 * MINUTE), labels: [NEEDS_REPRODUCE] },
+      { number: 4, createdAt: iso(FILED + 4 * MINUTE), labels: [NEEDS_MAINTAINER], ...facts },
+      { number: 9, createdAt: iso(FILED + 9 * MINUTE), labels: [NEEDS_REPRODUCE], ...facts },
     ]);
   });
 
@@ -883,7 +906,7 @@ describe("the hand-off", () => {
       writeFileSync(join(dir, name), JSON.stringify(value));
     save(previous, "digests-1.json", {
       items: [
-        { actAt: iso(FILED), number: 1, problem: "old" },
+        { actAt: iso(FILED), number: 1, problem: "old", crewRepliedAt: iso(FILED + MINUTE) },
         { actAt: iso(FILED), number: 2, problem: "kept" },
       ],
     });
@@ -894,7 +917,11 @@ describe("the hand-off", () => {
       ],
     });
     expect(Object.fromEntries(readDigests({ source, previous }))).toEqual({
-      1: { actAt: iso(FILED + HOUR), digest: { number: 1, problem: "new" } },
+      // The reader never writes the reply time, so the newer digest takes over the known one.
+      1: {
+        actAt: iso(FILED + HOUR),
+        digest: { number: 1, problem: "new", crewRepliedAt: iso(FILED + MINUTE) },
+      },
       2: { actAt: iso(FILED), digest: { number: 2, problem: "kept" } },
     });
   });

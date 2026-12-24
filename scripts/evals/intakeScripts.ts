@@ -224,8 +224,9 @@ function runNode(
 }
 
 /**
- * The list step's scripts (docs/outside-intake.md, "The list"), with every module they import:
- * the seat's copy holds only these files, so a script whose import is missing here cannot start.
+ * The scripts the list seat's shell may run (docs/outside-intake.md, "The list"). seedListFiles
+ * copies these and every other module they import: a script whose import is missing there cannot
+ * start.
  */
 export const LIST_SCRIPTS = ["owed-items.mjs", "in-flight.mjs", "outside.mjs", "rule-text.mjs", "sending.mjs", "draft-check.mjs"] as const;
 

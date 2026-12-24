@@ -127,7 +127,6 @@ Sau đó nhấn **Lấy chứng chỉ**.
 Chứng chỉ của Tailscale đưa tên máy tính đó vào nhật ký chứng chỉ công khai, mà ai cũng đọc được.
 
 Trình duyệt không có đọc chính tả, phím hiện thẻ phía trên ứng dụng khác hay bản cập nhật riêng.
-Các thẻ có tập lệnh hoặc phông chữ riêng, và các bảng, chỉ hiển thị trong Infinitary.
 
 Để cắt một trình duyệt, nhấn **Gỡ bỏ** trên hàng của nó; mọi thẻ mục nó đang mở dừng ngay lập tức.
 

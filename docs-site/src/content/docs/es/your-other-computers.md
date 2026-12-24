@@ -127,7 +127,6 @@ Luego presiona **Obtener el certificado**.
 El certificado de Tailscale pone el nombre de esa computadora en registros públicos de certificados, que cualquiera puede leer.
 
 Un navegador no tiene dictado, tecla que muestre tarjetas sobre otras apps ni actualizaciones propias.
-Las tarjetas con un script o una fuente propia, y los paneles, solo se muestran en Infinitary.
 
 Para desconectar un navegador, presiona **Quitar** en su fila; cualquier pestaña que tenga abierta se detiene de inmediato.
 

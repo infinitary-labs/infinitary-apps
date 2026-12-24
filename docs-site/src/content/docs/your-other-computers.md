@@ -127,7 +127,6 @@ Then press **Get the certificate**.
 Tailscale's certificate puts that computer's name in public certificate logs, which anyone can read.
 
 A browser has no dictation, card overlay key or updates of its own.
-Cards with a script or their own typeface, and panels, show only in Infinitary.
 
 To cut a browser off, press **Remove** on its row; any tab it has open stops at once.
 

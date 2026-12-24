@@ -127,7 +127,6 @@ Drück dann **Zertifikat abrufen**.
 Das Zertifikat von Tailscale schreibt den Namen dieses Computers in öffentliche Zertifikatsprotokolle, die jeder lesen kann.
 
 Ein Browser hat kein Diktat, keine Taste, die Karten über anderen Apps zeigt, und keine eigenen Updates.
-Karten mit einem Skript oder einer eigenen Schrift sowie Panels erscheinen nur in Infinitary.
 
 Um einen Browser abzutrennen, drück **Entfernen** in seiner Zeile; jeder Tab, den er offen hat, hält sofort an.
 

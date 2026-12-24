@@ -127,7 +127,6 @@ Appuyez ensuite sur **Obtenir le certificat**.
 Le certificat de Tailscale inscrit le nom de cet ordinateur dans des journaux publics de certificats, que tout le monde peut lire.
 
 Un navigateur n’a ni dictée, ni raccourci qui affiche les cartes par-dessus les autres apps, ni mises à jour propres.
-Les cartes avec un script ou leur propre police, ainsi que les panneaux, ne s’affichent que dans Infinitary.
 
 Pour couper un navigateur, appuyez sur **Retirer** sur sa ligne ; tout onglet qu’il a ouvert s’arrête aussitôt.
 

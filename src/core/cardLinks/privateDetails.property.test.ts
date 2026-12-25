@@ -151,7 +151,7 @@ function generator(seed: number) {
   return { pick, piece, signedPiece, plain };
 }
 
-/** Reads `pieces` as one text: hidden whole, and shown again without any key, in the copy and in the panel's list. */
+/** Reads `pieces` as one text: the copy hides each detail whole, and shows it again without any key. */
 function check(finder: PrivateDetailFinder, pieces: readonly Words[]) {
   const text = pieces.map((each) => each.text).join("");
   expect(hideIn(finder, text, new Set(), []), JSON.stringify(text)).toBe(

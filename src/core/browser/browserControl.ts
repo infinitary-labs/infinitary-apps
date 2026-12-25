@@ -26,6 +26,7 @@ import { signInSite } from "./webSignIns";
 export const RETURNED_NOTICE =
   "The captain returned control of this browser: this is a fresh look at the page as it is now, and refs from before are gone.";
 /** The same opening when the captain hid the page, which `HIDDEN_PAGE_WORDS` then says. */
+// i18n-exempt: a command answer served to the crewmate, not shown to a person
 const RETURNED_HIDDEN_NOTICE =
   "The captain returned control of this browser, and refs from before are gone.";
 

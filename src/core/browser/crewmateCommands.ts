@@ -86,6 +86,7 @@ export const KEYS_HIDDEN_WORDS = `What reads ${KEY_HIDDEN} is a key the page sho
  * What the crewmate reads in place of a page the captain hid at Return
  * control (docs/task-browser.md, "Hiding the page").
  */
+// i18n-exempt: a command answer served to the crewmate, not shown to a person
 export const HIDDEN_PAGE_WORDS =
   "The captain kept this page from you when returning control. Open the page you need, go back, or reload it.";
 
@@ -403,6 +404,7 @@ export async function answer(
 function hiddenAnswer(browser: Browser, notice: string, lead: string): BrowserAnswer {
   const entry = browser.current;
   const head = pageHead(browser);
+  // i18n-exempt: a command answer served to the crewmate, not shown to a person
   const did = lead || "Did not read the page.";
   entry.moved = undefined;
   const errors = browser.notices.errors.length;

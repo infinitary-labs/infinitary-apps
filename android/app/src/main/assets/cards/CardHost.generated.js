@@ -29157,6 +29157,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${place} could not hand the browser over right now.`;
   }
+  function cardBrowserHidePage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إخفاء هذه الصفحة عن فرد الطاقم · لصفحة تعرض مفتاحًا أو رمزًا جديدًا`;
+      case "cs":
+        return `Skrýt tuto stránku před členem posádky · pro stránku, která ukazuje nový klíč nebo kód`;
+      case "de":
+        return `Diese Seite vor dem Crewmitglied verbergen · für eine Seite, die einen neuen Schlüssel oder Code zeigt`;
+      case "es":
+        return `Ocultar esta página al tripulante · para una página que muestra una clave o un código nuevos`;
+      case "fr":
+        return `Masquer cette page à l’équipier · pour une page qui affiche une nouvelle clé ou un nouveau code`;
+      case "ja":
+        return `このページを乗組員に見せない · 新しいキーやコードが表示されているページ向け`;
+      case "ko":
+        return `선원에게 이 페이지 숨기기 · 새 키나 코드가 표시된 페이지용`;
+      case "pl":
+        return `Ukryj tę stronę przed członkiem załogi · dla strony, która pokazuje nowy klucz lub kod`;
+      case "pt-BR":
+        return `Ocultar esta página do tripulante · para uma página que mostra uma chave ou um código novo`;
+      case "ru":
+        return `Скрыть эту страницу от члена экипажа · для страницы, где показан новый ключ или код`;
+      case "vi":
+        return `Ẩn trang này với thủy thủ · dành cho trang hiển thị khóa hoặc mã mới`;
+      case "zh-Hans":
+        return `对船员隐藏此网页 · 适用于显示新密钥或新代码的网页`;
+      case "zh-Hant":
+        return `對船員隱藏這個網頁 · 適用於顯示新金鑰或新代碼的網頁`;
+      case "en-XA":
+        return `[Ĥîðé ţĥîš þáĝé ƒŕöɱ ţĥé çŕéŵɱáţé · ƒöŕ á þáĝé ţĥáţ šĥöŵš á ñéŵ ķéý öŕ çöðé ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Hide this page from the crewmate · for a page that shows a new key or code‬`;
+    }
+    return `Hide this page from the crewmate · for a page that shows a new key or code`;
+  }
   function cardBrowserHttpUpdate() {
     switch (currentLanguage()) {
       case "ar":
@@ -328220,6 +328255,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserGoogleRefused,
     cardBrowserGoogleRefusedHeld,
     cardBrowserHandFailed,
+    cardBrowserHidePage,
     cardBrowserHttpUpdate,
     cardBrowserManage,
     cardBrowserMore,
@@ -336567,6 +336603,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserGoogleRefused": [],
     "cardBrowserGoogleRefusedHeld": [],
     "cardBrowserHandFailed": ["place"],
+    "cardBrowserHidePage": [],
     "cardBrowserHttpUpdate": [],
     "cardBrowserManage": [],
     "cardBrowserMore": [],
@@ -368535,6 +368572,13 @@ ${startersHtml()}`;
        */
       own: literal(true).optional(),
       /**
+       * While the captain holds it, the computer it runs on can hide the page
+       * from the crewmate at Return control (`return-hides-page`,
+       * docs/task-browser.md, "Hiding the page"); a view offers the tick only
+       * then, so an older computer is never asked for what it would drop.
+       */
+      canHide: literal(true).optional(),
+      /**
        * The signed-in sites this browser may use (docs/task-browser.md,
        * "Signed-in sites"): one the captain let it use on its request card,
        * one whose rule lets tasks use it without asking, or one the captain
@@ -368761,7 +368805,8 @@ ${startersHtml()}`;
     site: string().optional(),
     savedId: string().optional(),
     words: string().max(CARD_REPLY_MAX_CHARS).optional(),
-    automatic: boolean().optional()
+    automatic: boolean().optional(),
+    hidePage: literal(true).optional()
   });
   const savedSignInSchema = object({
     site: string(),

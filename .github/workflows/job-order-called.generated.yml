@@ -6,18 +6,12 @@ name: job-order-called
       trigger:
         required: true
         type: string
-      fail:
-        required: true
-        type: boolean
 permissions: {}
 jobs:
   called:
     name: ${{ format('{0} · Stand-in called workflow', inputs.trigger) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    continue-on-error: ${{ inputs.fail }}
     permissions: {}
     steps:
-      - env:
-          FAIL: ${{ inputs.fail }}
-        run: '[ "$FAIL" != true ]'
+      - run: 'true'

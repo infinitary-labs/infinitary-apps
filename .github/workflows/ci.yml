@@ -682,7 +682,9 @@ jobs:
         }
 
   # A called workflow that fails stops the release: nothing publishes, and
-  # the last job stays out of a run that is already red.
+  # the last job stays out of a run that is already red. The job told to fail
+  # skips, and the conditions behind it read `failure`, which keeps this run
+  # green.
   job-order-stopped:
     needs: code-checks
     if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
@@ -780,7 +782,6 @@ jobs:
           RESULTS: ${{ needs.job-order-stopped.outputs.results }}
           MUST_RUN: >-
             resolve notes verify live-catalog share-page windows phone release signed-installer watch
-          MUST_FAIL: linux
       - name: Batch Mac retry
         if: ${{ !cancelled() }}
         run: node scripts/check-job-order.ts
@@ -789,7 +790,6 @@ jobs:
           RESULTS: ${{ needs.job-order-retry.outputs.results }}
           MUST_RUN: >-
             regenerate batch android-paths read-mac-retry mac-retry critical-path startup notes windows-paths windows watch failures passed mac-retry-proof
-          MUST_FAIL: sweep
 
   # A request's `edited_rounds`: the three rounds of the test files one pushed
   # version edits, and one of the probes it reaches, for a branch whose own

@@ -170,7 +170,7 @@ jobs:
     name: ${{ format('{0} · Stand-in notes', inputs.trigger) }}
     needs:
       - resolve
-    if: ${{ needs.resolve.outputs.skip != 'true' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'notes') && (needs.resolve.outputs.skip != 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -182,18 +182,17 @@ jobs:
       - resolve
       - notes
       - phone
-    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.notes.result == 'success' && needs.phone.result == 'success' && needs.resolve.outputs.verify_required == 'true' && needs.resolve.outputs.main_journeys != 'true' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'verify') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && needs.resolve.outputs.verify_required == 'true' && needs.resolve.outputs.main_journeys != 'true') }}
     uses: ./.github/workflows/job-order-called.generated.yml
     permissions: {}
     with:
       trigger: ${{ inputs.trigger }}
-      fail: ${{ contains(fromJSON(inputs.stand_in_fail), 'verify') }}
   read-mac-retry:
     name: ${{ format('{0} · Stand-in read-mac-retry', inputs.trigger) }}
     needs:
       - resolve
       - verify
-    if: ${{ !cancelled() && needs.verify.result != 'success' && needs.verify.result != 'skipped' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'read-mac-retry') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) != 'success' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) != 'skipped') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -215,41 +214,38 @@ jobs:
     needs:
       - resolve
       - read-mac-retry
-    if: ${{ !cancelled() && needs.read-mac-retry.outputs.lanes != '' && needs.read-mac-retry.outputs.lanes != '[]' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && (!cancelled() && needs.read-mac-retry.outputs.lanes != '' && needs.read-mac-retry.outputs.lanes != '[]') }}
     uses: ./.github/workflows/job-order-called.generated.yml
     permissions: {}
     with:
       trigger: ${{ inputs.trigger }}
-      fail: ${{ contains(fromJSON(inputs.stand_in_fail), 'mac-retry') }}
   live-catalog:
     name: ${{ format('{0} · Stand-in live-catalog', inputs.trigger) }}
     needs:
       - resolve
       - notes
       - phone
-    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.notes.result == 'success' && needs.phone.result == 'success' && needs.resolve.outputs.verify_required == 'true' && needs.resolve.outputs.main_run != '' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'live-catalog') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && needs.resolve.outputs.verify_required == 'true' && needs.resolve.outputs.main_run != '') }}
     uses: ./.github/workflows/job-order-called.generated.yml
     permissions: {}
     with:
       trigger: ${{ inputs.trigger }}
-      fail: ${{ contains(fromJSON(inputs.stand_in_fail), 'live-catalog') }}
   linux:
     name: ${{ format('{0} · Stand-in linux', inputs.trigger) }}
     needs:
       - resolve
       - notes
       - phone
-    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.notes.result == 'success' && needs.phone.result == 'success' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'linux') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success') }}
     uses: ./.github/workflows/job-order-called.generated.yml
     permissions: {}
     with:
       trigger: ${{ inputs.trigger }}
-      fail: ${{ contains(fromJSON(inputs.stand_in_fail), 'linux') }}
   share-page:
     name: ${{ format('{0} · Stand-in share-page', inputs.trigger) }}
     needs:
       - resolve
-    if: ${{ needs.resolve.outputs.skip != 'true' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'share-page') && (needs.resolve.outputs.skip != 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -261,17 +257,16 @@ jobs:
       - resolve
       - notes
       - phone
-    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.notes.result == 'success' && needs.phone.result == 'success' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'windows') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success') }}
     uses: ./.github/workflows/job-order-called.generated.yml
     permissions: {}
     with:
       trigger: ${{ inputs.trigger }}
-      fail: ${{ contains(fromJSON(inputs.stand_in_fail), 'windows') }}
   play:
     name: ${{ format('{0} · Stand-in play', inputs.trigger) }}
     needs:
       - resolve
-    if: ${{ needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.channel == 'stable' && inputs.stand_in_ref == 'refs/heads/main' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'play') && (needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.channel == 'stable' && inputs.stand_in_ref == 'refs/heads/main') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -290,7 +285,7 @@ jobs:
     needs:
       - resolve
       - play
-    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.resolve.outputs.skip != 'true' && (needs.play.result == 'success' || needs.play.result == 'skipped') }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'phone') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && needs.resolve.outputs.skip != 'true' && ((contains(fromJSON(inputs.stand_in_fail), 'play') && 'failure' || needs.play.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'play') && 'failure' || needs.play.result) == 'skipped')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -302,7 +297,7 @@ jobs:
       - resolve
       - notes
       - phone
-    if: ${{ always() && !cancelled() && needs.resolve.result == 'success' && needs.notes.result == 'success' && needs.phone.result == 'success' && (needs.resolve.outputs.verify_required == 'true' || needs.resolve.outputs.verify_required == 'false') }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'release') && (always() && !cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && (needs.resolve.outputs.verify_required == 'true' || needs.resolve.outputs.verify_required == 'false')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -351,7 +346,7 @@ jobs:
       - live-catalog
       - linux
       - phone
-    if: ${{ always() && !cancelled() && needs.resolve.outputs.verify_required == 'true' && needs.resolve.result == 'success' && needs.notes.result == 'success' && (needs.verify.result == 'success' || needs.mac-retry.result == 'success' || (needs.resolve.outputs.main_journeys == 'true' && needs.verify.result == 'skipped')) && (needs.live-catalog.result == 'success' || (needs.resolve.outputs.main_run == '' && needs.live-catalog.result == 'skipped')) && needs.linux.result == 'success' && needs.phone.result == 'success' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'zip') && (always() && !cancelled() && needs.resolve.outputs.verify_required == 'true' && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && ((contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && 'failure' || needs.mac-retry.result) == 'success' || (needs.resolve.outputs.main_journeys == 'true' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'skipped')) && ((contains(fromJSON(inputs.stand_in_fail), 'live-catalog') && 'failure' || needs.live-catalog.result) == 'success' || (needs.resolve.outputs.main_run == '' && (contains(fromJSON(inputs.stand_in_fail), 'live-catalog') && 'failure' || needs.live-catalog.result) == 'skipped')) && (contains(fromJSON(inputs.stand_in_fail), 'linux') && 'failure' || needs.linux.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -370,29 +365,27 @@ jobs:
     needs:
       - resolve
       - zip
-    if: ${{ always() && !cancelled() && needs.resolve.outputs.verify_required == 'true' && needs.resolve.result == 'success' && needs.zip.result == 'success' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'update') && (always() && !cancelled() && needs.resolve.outputs.verify_required == 'true' && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'zip') && 'failure' || needs.zip.result) == 'success') }}
     uses: ./.github/workflows/job-order-called.generated.yml
     permissions: {}
     with:
       trigger: ${{ inputs.trigger }}
-      fail: ${{ contains(fromJSON(inputs.stand_in_fail), 'update') }}
   signed-installer:
     name: ${{ format('{0} · Stand-in signed-installer', inputs.trigger) }}
     needs:
       - resolve
       - notes
       - phone
-    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.notes.result == 'success' && needs.phone.result == 'success' && needs.resolve.outputs.installer_source != '' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'signed-installer') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && needs.resolve.outputs.installer_source != '') }}
     uses: ./.github/workflows/job-order-called.generated.yml
     permissions: {}
     with:
       trigger: ${{ inputs.trigger }}
-      fail: ${{ contains(fromJSON(inputs.stand_in_fail), 'signed-installer') }}
   watch:
     name: ${{ format('{0} · Stand-in watch', inputs.trigger) }}
     needs:
       - resolve
-    if: ${{ needs.resolve.outputs.skip != 'true' }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'watch') && (needs.resolve.outputs.skip != 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -423,7 +416,7 @@ jobs:
       - update
       - signed-installer
       - share-page
-    if: ${{ always() && !cancelled() && needs.resolve.result == 'success' && needs.share-page.result == 'success' && (needs.resolve.outputs.installer_source == '' || needs.signed-installer.result == 'success') && needs.notes.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.phone.result == 'success' && needs.release.result == 'success' && ((needs.resolve.outputs.verify_required == 'true' && (needs.verify.result == 'success' || needs.mac-retry.result == 'success' || (needs.resolve.outputs.main_journeys == 'true' && needs.verify.result == 'skipped')) && needs.update.result == 'success') || (needs.resolve.outputs.verify_required == 'false' && needs.verify.result == 'skipped' && needs.update.result == 'skipped')) }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'upload') && (always() && !cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'share-page') && 'failure' || needs.share-page.result) == 'success' && (needs.resolve.outputs.installer_source == '' || (contains(fromJSON(inputs.stand_in_fail), 'signed-installer') && 'failure' || needs.signed-installer.result) == 'success') && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'linux') && 'failure' || needs.linux.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'windows') && 'failure' || needs.windows.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'release') && 'failure' || needs.release.result) == 'success' && ((needs.resolve.outputs.verify_required == 'true' && ((contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && 'failure' || needs.mac-retry.result) == 'success' || (needs.resolve.outputs.main_journeys == 'true' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'skipped')) && (contains(fromJSON(inputs.stand_in_fail), 'update') && 'failure' || needs.update.result) == 'success') || (needs.resolve.outputs.verify_required == 'false' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'skipped' && (contains(fromJSON(inputs.stand_in_fail), 'update') && 'failure' || needs.update.result) == 'skipped'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -459,7 +452,7 @@ jobs:
       - update
       - signed-installer
       - upload
-    if: ${{ always() && !cancelled() && needs.upload.result == 'success' && needs.resolve.result == 'success' && (needs.resolve.outputs.installer_source == '' || needs.signed-installer.result == 'success') && needs.notes.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.phone.result == 'success' && needs.release.result == 'success' && ((needs.resolve.outputs.verify_required == 'true' && (needs.verify.result == 'success' || needs.mac-retry.result == 'success' || (needs.resolve.outputs.main_journeys == 'true' && needs.verify.result == 'skipped')) && needs.update.result == 'success') || (needs.resolve.outputs.verify_required == 'false' && needs.verify.result == 'skipped' && needs.update.result == 'skipped')) }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'publish') && (always() && !cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'upload') && 'failure' || needs.upload.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (needs.resolve.outputs.installer_source == '' || (contains(fromJSON(inputs.stand_in_fail), 'signed-installer') && 'failure' || needs.signed-installer.result) == 'success') && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'linux') && 'failure' || needs.linux.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'windows') && 'failure' || needs.windows.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'release') && 'failure' || needs.release.result) == 'success' && ((needs.resolve.outputs.verify_required == 'true' && ((contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && 'failure' || needs.mac-retry.result) == 'success' || (needs.resolve.outputs.main_journeys == 'true' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'skipped')) && (contains(fromJSON(inputs.stand_in_fail), 'update') && 'failure' || needs.update.result) == 'success') || (needs.resolve.outputs.verify_required == 'false' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'skipped' && (contains(fromJSON(inputs.stand_in_fail), 'update') && 'failure' || needs.update.result) == 'skipped'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -486,7 +479,7 @@ jobs:
       - watch
       - upload
       - publish
-    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.resolve.outputs.skip != 'true' && needs.publish.result != 'success' && !contains(needs.*.result, 'failure') }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'published') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && needs.resolve.outputs.skip != 'true' && (contains(fromJSON(inputs.stand_in_fail), 'publish') && 'failure' || needs.publish.result) != 'success' && !(contains(needs.*.result, 'failure') || contains(fromJSON(inputs.stand_in_fail), 'resolve') || contains(fromJSON(inputs.stand_in_fail), 'notes') || contains(fromJSON(inputs.stand_in_fail), 'verify') || contains(fromJSON(inputs.stand_in_fail), 'read-mac-retry') || contains(fromJSON(inputs.stand_in_fail), 'mac-retry') || contains(fromJSON(inputs.stand_in_fail), 'live-catalog') || contains(fromJSON(inputs.stand_in_fail), 'linux') || contains(fromJSON(inputs.stand_in_fail), 'share-page') || contains(fromJSON(inputs.stand_in_fail), 'windows') || contains(fromJSON(inputs.stand_in_fail), 'play') || contains(fromJSON(inputs.stand_in_fail), 'phone') || contains(fromJSON(inputs.stand_in_fail), 'release') || contains(fromJSON(inputs.stand_in_fail), 'zip') || contains(fromJSON(inputs.stand_in_fail), 'update') || contains(fromJSON(inputs.stand_in_fail), 'signed-installer') || contains(fromJSON(inputs.stand_in_fail), 'watch') || contains(fromJSON(inputs.stand_in_fail), 'upload') || contains(fromJSON(inputs.stand_in_fail), 'publish'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

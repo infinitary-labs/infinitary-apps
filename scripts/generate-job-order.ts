@@ -43,9 +43,39 @@ const yaml = createRequire(require.resolve("electron-builder/package.json"))("js
   dump: (value: unknown, options: Record<string, unknown>) => string;
 };
 
-/** A stand-in reads its caller's ref, so a task branch can run as main does. */
-const standInRef = (expression: string) =>
-  expression.replace(/\bgithub\.ref(?![\w])/g, "inputs.stand_in_ref");
+const told = (job: string) => `contains(fromJSON(inputs.stand_in_fail), '${job}')`;
+
+/**
+ * A job's condition as the stand-in reads it. A task branch's caller gives the
+ * ref, so it can run as main does. A job told to fail skips instead: a real
+ * failure would turn the change's own check red, and GitHub reads a failure it
+ * tolerates (`continue-on-error`) as `success` to every job behind it. A skip,
+ * like a failure, makes the implicit success() false behind it, so only the
+ * results the conditions name need to read `failure`. failure() alone would
+ * tell the two apart, so a condition using it is refused.
+ */
+function standInCondition(id: string, job: Job, needs: string[]): string | undefined {
+  if (job.if === undefined) return needs.length > 0 ? `\${{ !${told(id)} }}` : undefined;
+  const source = String(job.if)
+    .trim()
+    .replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
+  if (/\bfailure\(\)/.test(source))
+    throw new Error(`Job ${id} reads failure(), which the stand-in cannot give`);
+  const anyFailed = needs.map(told).join(" || ");
+  const read = source
+    .replace(/\bgithub\.ref(?![\w])/g, "inputs.stand_in_ref")
+    .replace(
+      /contains\(needs\.\*\.result,\s*'failure'\)/g,
+      `(contains(needs.*.result, 'failure') || ${anyFailed || "false"})`,
+    )
+    .replace(
+      /\bneeds\.([\w-]+)\.result\b/g,
+      (_match, need: string) => `(${told(need)} && 'failure' || needs.${need}.result)`,
+    );
+  if (/needs\.\*(?!\.result, 'failure'\))/.test(read))
+    throw new Error(`Job ${id} reads every need in a way the stand-in does not`);
+  return `\${{ !${told(id)} && (${read}) }}`;
+}
 
 /** What the caller gives for a job's outputs, the first of them it names. */
 const given = (job: string, outputs: string[]) =>
@@ -90,7 +120,7 @@ export function standIn(source: string, text: string): string {
   const read: string[] = [];
   for (const [id, job] of kept) {
     const needs = [job.needs ?? []].flat().filter((need) => !LEFT_OUT.has(need));
-    const condition = job.if === undefined ? undefined : standInRef(String(job.if));
+    const condition = standInCondition(id, job, needs);
     const outputs = job.outputs ?? {};
     read.push(condition ?? "", ...Object.values(outputs));
     for (const [, need = ""] of (condition ?? "").matchAll(/\bneeds\.([\w-]+)\.outputs\./g)) {
@@ -105,10 +135,7 @@ export function standIn(source: string, text: string): string {
         ? {
             uses: `./${WORKFLOWS}/${CALLED}`,
             permissions: {},
-            with: {
-              trigger: "${{ inputs.trigger }}",
-              fail: `\${{ contains(fromJSON(inputs.stand_in_fail), '${id}') }}`,
-            },
+            with: { trigger: "${{ inputs.trigger }}" },
           }
         : {
             "runs-on": "ubuntu-24.04",
@@ -163,30 +190,19 @@ export function standIn(source: string, text: string): string {
   });
 }
 
-/**
- * The one job every called workflow of a source becomes. `tolerate` lets a
- * requested failure end the job without failing the run.
- */
+/** The one job every called workflow of a source becomes. */
 export function calledStandIn(): string {
   return render("a called workflow", {
     name: "job-order-called",
-    on: {
-      workflow_call: {
-        inputs: {
-          trigger: { required: true, type: "string" },
-          fail: { required: true, type: "boolean" },
-        },
-      },
-    },
+    on: { workflow_call: { inputs: { trigger: { required: true, type: "string" } } } },
     permissions: {},
     jobs: {
       called: {
         name: "${{ format('{0} · Stand-in called workflow', inputs.trigger) }}",
         "runs-on": "ubuntu-24.04",
         "timeout-minutes": 5,
-        "continue-on-error": "${{ inputs.fail }}",
         permissions: {},
-        steps: [{ env: { FAIL: "${{ inputs.fail }}" }, run: '[ "$FAIL" != true ]' }],
+        steps: [{ run: "true" }],
       },
     },
   });

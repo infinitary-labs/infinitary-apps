@@ -118,7 +118,7 @@ describe.each(STAND_INS)("the stand-in of $source", ({ source }) => {
 
 describe("the stand-ins' steps", () => {
   // They run on every change that edits a job order, outside contributors'
-  // included, so they take no action, secret or permission.
+  // included, so they take no action or secret, and no job's steps hold a permission.
   it("hold no action, secret, environment or permission", () => {
     const files = [
       ...STAND_INS.map(({ source }) => standIn(source, read(`.github/workflows/${source}`))),
@@ -126,7 +126,7 @@ describe("the stand-ins' steps", () => {
     ];
     for (const file of files) {
       for (const job of Object.values(yaml.load(file).jobs) as Record<string, unknown>[]) {
-        expect(job.permissions).toEqual({});
+        expect(job.permissions).toEqual(job.uses ? { contents: "read" } : {});
         expect(job.environment).toBeUndefined();
         expect(job.secrets).toBeUndefined();
         for (const step of (job.steps ?? []) as Record<string, unknown>[])

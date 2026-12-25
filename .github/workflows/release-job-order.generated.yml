@@ -186,7 +186,8 @@ jobs:
       - phone
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'verify') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && needs.resolve.outputs.verify_required == 'true' && needs.resolve.outputs.main_journeys != 'true') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   read-mac-retry:
@@ -218,7 +219,8 @@ jobs:
       - read-mac-retry
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && (!cancelled() && needs.read-mac-retry.outputs.lanes != '' && needs.read-mac-retry.outputs.lanes != '[]') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   live-catalog:
@@ -229,7 +231,8 @@ jobs:
       - phone
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'live-catalog') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && needs.resolve.outputs.verify_required == 'true' && needs.resolve.outputs.main_run != '') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   linux:
@@ -240,7 +243,8 @@ jobs:
       - phone
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'linux') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   share-page:
@@ -261,7 +265,8 @@ jobs:
       - phone
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'windows') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   play:
@@ -369,7 +374,8 @@ jobs:
       - zip
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'update') && (always() && !cancelled() && needs.resolve.outputs.verify_required == 'true' && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'zip') && 'failure' || needs.zip.result) == 'success') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   signed-installer:
@@ -380,7 +386,8 @@ jobs:
       - phone
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'signed-installer') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && needs.resolve.outputs.installer_source != '') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   watch:

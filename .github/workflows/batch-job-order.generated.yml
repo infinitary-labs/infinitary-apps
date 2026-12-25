@@ -75,7 +75,8 @@ jobs:
       - android-paths
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'sweep') && (needs.android-paths.outputs.desktop-skip != 'true') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   read-mac-retry:
@@ -105,7 +106,8 @@ jobs:
       - read-mac-retry
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && (!cancelled() && needs.read-mac-retry.outputs.lanes != '' && needs.read-mac-retry.outputs.lanes != '[]') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   critical-path:
@@ -114,7 +116,8 @@ jobs:
       - android-paths
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'critical-path') && (needs.android-paths.outputs.desktop-skip != 'true') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   startup:
@@ -123,7 +126,8 @@ jobs:
       - android-paths
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'startup') && (needs.android-paths.outputs.desktop-skip != 'true') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   notes:
@@ -160,7 +164,8 @@ jobs:
       - windows-paths
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'windows') && (needs.windows-paths.outputs.windows == 'true') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   android-paths:
@@ -195,7 +200,8 @@ jobs:
       - android-paths
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'android') && (needs.android-paths.outputs.android == 'true') }}
     uses: ./.github/workflows/job-order-called.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ inputs.trigger }}
   watch:

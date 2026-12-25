@@ -141,7 +141,9 @@ export function standIn(source: string, text: string): string {
       ...(job.uses
         ? {
             uses: `./${WORKFLOWS}/${CALLED}`,
-            permissions: {},
+            // GitHub starts no run whose called workflow asks, even at its
+            // top, for more than the caller grants.
+            permissions: { contents: "read" },
             with: { trigger: "${{ inputs.trigger }}" },
           }
         : {

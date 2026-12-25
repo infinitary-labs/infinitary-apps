@@ -146,7 +146,7 @@ Full local journey suites remain prohibited.
 The unit test chooser (`scripts/unit-reach.ts`) selects tests by what each one read, not by rows written for each reader (INF-16544, part reach-from-reads).
 `tests/helpers/readRecorder.ts` wraps the `node:fs` readers, listers and stat calls when a run names a folder in `INFINITARY_READ_LEDGER_DIR`, which only `verify.yml`'s Linux Unit tests groups do, and each test file writes one report there when it ends.
 `scripts/read-ledger.ts` turns the reports into `tests/helpers/readLedger.json`: the project files each test file read, the folders it listed, the files a module read while it loaded, and every test file the project then had.
-A read made while a module loads is credited to that module and those loading it, never to a helper it calls, since a worker loads a module once, in the first file to need it; the chooser walks such a module like a changed file, so every test importing it is selected.
+A read made while a module loads is credited to it and the modules loading it, never to a helper it calls; the chooser walks such a module like a changed file, so every test importing it is selected.
 A read made by the chooser itself is credited to nobody, so a test that runs the chooser is not selected by every change.
 `.github/workflows/test-times.yml` rebuilds the ledger once a day from the newest passed merge batch, beside the measured test times, and keeps it as the `test-times` artifact when it drifts, which the same rule commits.
 A changed file selects every test that read it; a test file the ledger does not name, which is an added one, selects the tests that list every test file; a new file in a folder selects the tests that listed that folder.

@@ -204,10 +204,10 @@ mac:
   # this one.
   identity: "Infinitary Labs, Inc. (Y44V95NP6K)"
   # Signs as electron-builder would, but only code, never a data file, and
-  # gives the app bundle a designated
-  # requirement naming every team in packaging/release-identity.json, so an
-  # installed copy accepts the next team's update (docs/alpha.md, "Moving
-  # releases to another Apple team"). electron-builder.dev.yml replaces it.
+  # gives the app bundle a designated requirement naming every team in
+  # packaging/release-identity.json, so an installed copy accepts the next
+  # team's update (docs/alpha.md, "Moving releases to another Apple team").
+  # electron-builder.dev.yml replaces it.
   sign: ./scripts/sign-release-mac.mjs
   entitlements: packaging/entitlements.plist
   entitlementsInherit: packaging/entitlements.plist

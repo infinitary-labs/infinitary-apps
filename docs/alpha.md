@@ -353,7 +353,12 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   The signing job holds the real Mac while the release's Mac lanes run, so those lanes take a virtual place or wait for the real Mac (`docs/testing.md`, "The real Mac's place").
 - **Signing on the real Mac, uploads on a hosted machine, checks in a virtual Mac (INF-1716, INF-2498).**
   The signing job runs on the real Mac through the checked disk image, then hands off and frees it.
-  It signs only the app's code, its Mach-O files and bundles: a data file, such as a picture, is sealed by the bundle that holds it and asks Apple for no timestamp (`docs/architecture.md`, section 10).
+  It signs only the app's code,
+  its Mach-O files and bundles:
+  a data file,
+  such as a picture,
+  is sealed by the bundle that holds it and asks Apple for no timestamp (`docs/architecture.md`,
+  section 10).
   Its handoff is two uncompressed Actions artifacts per attempt: one holds the zip to record, the other the checked disk image, when one was built, and a manifest of the run, attempt, workflow revision, source, channel, version, download mode, and each file's size and checksum.
   It never carries the app, the workspace, a credential or the environment, nor the Linux files, which come from the linux job; both artifacts' ids, the zip's on its own and the manifest's checksum are the signing job's outputs, and every reader fetches the artifacts by id into one folder.
   The `upload` job starts only after the signing job, the update check and every check succeeded, on GitHub's hosted `ubuntu-24.04`, one run of a version at a time.

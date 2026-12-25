@@ -3,9 +3,9 @@
  * over, with the bodies a page sends left out as they arrive
  * (docs/task-browser.md, "Installed browser engines"). Chrome puts a request's
  * whole body, twice over, in every event that tells of the request, and a
- * WebSocket message's in its own. No command turns either off, and nothing
- * here reads them: decoding one froze the app for as long as its upload was
- * large, and one past the longest text Node can hold could not be read at all.
+ * WebSocket message's in its own. No command keeps them out of every event, and
+ * nothing here reads them: decoding one held the main thread the longer the
+ * larger it was, and one past the longest text Node can hold could not be read.
  * So a body is passed over byte by byte, and neither kept nor decoded.
  */
 
@@ -31,8 +31,8 @@ const LEFT_OUT = Buffer.from("null");
 const NAME_MOST = 32;
 /**
  * Bytes of a text read one by one before the next quote is searched for
- * natively. The search is about twenty times faster over a long run and ten
- * times slower between close quotes, so this holds for a body of either kind.
+ * natively. The search is over twenty times faster along a long run and up to
+ * twenty times slower between close quotes, so this holds for a body of either kind.
  */
 const SEARCH_AFTER = 64;
 

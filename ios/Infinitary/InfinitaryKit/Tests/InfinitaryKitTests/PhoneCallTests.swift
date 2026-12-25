@@ -128,8 +128,9 @@ import Testing
                          "protocolVersion": PhoneContract.version,
                          "changes": (build == .beforeCalls ? [] : [PhoneContract.callsOffered]) + (takesOutput ? [PhoneContract.callOutput] : [])])
             } else if frame["channel"] as? String == PhoneRequest.callShown.rawValue {
-                lock.withLock { questions += 1 }
+                // Counted last: a test that waits for the count then asks again reads its answer after this one.
                 try say(["t": "result", "id": frame["id"] ?? 0, "ok": true, "value": ["shown": build == .alpha]])
+                lock.withLock { questions += 1 }
             } else if frame["channel"] as? String == PhoneRequest.callOutput.rawValue {
                 let args = frame["args"] as? [String] ?? []
                 lock.withLock { outputs.append(args.joined(separator: " ")) }

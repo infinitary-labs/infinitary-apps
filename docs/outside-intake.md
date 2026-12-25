@@ -1149,22 +1149,25 @@ A round that is already open takes no new start, and the next one lists every la
 An issue two answers fit waits for the maintainer ("What is odd"), and its words rarely show the second one: the project's own files do.
 So on GitHub the drafter and the judge each name every answer that fits an issue, neither seeing the other's list, and a reply counts only when both name that reply's answer and no other.
 An answer is `bug-first` (a bug's first reply, which carries no mark), `measure-first` (the first reply to an idea whose author measured it, which carries no mark) or a disposition.
+It fits when the maintainer could send it as the whole first reply and a line, a release or the issue itself shows why; a mere possibility with nothing to show for it does not.
 
-Start from what the issue reports or asks, whatever its author or its labels call it, and look in the project's files and releases for each of these:
+Start from what the issue says, whatever its author or its labels call it:
 
-- **Recorded design**: a page under `docs/` or `docs-site/`, `STRATEGY.md`, or a comment or a test in the code says the app is meant to do what a report complains of.
-  The report is then a bug that is not one, so `declined` fits it, and `accepted` fits the problem behind it.
-  Code that does it with nothing saying it is meant records no design, so `bug-first` fits alone.
-- **Already met**: a release or `main` already does what an idea or a question asks, or fixed the bug, so `answered` fits.
-  Something near it that leaves the ask itself open does not count.
-- **Against a recorded line**: a line of `STRATEGY.md`, `docs/principles.md` or a decision a page records rules out the ask as written, or a part of it.
-  `declined` then fits, beside `accepted` for the problem behind the ask.
-- **A number**: the case rests on cost, tokens, time, memory or disk ("Measure first"), so `needs-info` fits one with only estimates and `measure-first` one its author measured.
-  When part of the ask stands without the number, `accepted` fits too.
-- **More than one thing**: an issue that holds a bug and an idea, or an idea and a question, draws the answer of each.
-- **Who builds it**: the author or a commenter offers to build it or asks whether a pull request would be welcome, so `pr-welcome` fits beside `accepted`.
+- **It reports that something goes wrong**: `bug-first`, with any fix or wish the reporter adds for that same problem.
+  Then look for a page, a comment in the code or a test that says the app works the way the report complains of.
+  When one does, the report is a bug that is not one: `declined` fits, and `accepted` fits the problem behind it.
+  When a release newer than the reporter's version fixed it, `answered` fits.
+- **It asks for a change**: `accepted`.
+  A page that says how the app works today is what the reply tells the author, not a second answer.
+  `declined` fits beside it only when a line of `STRATEGY.md` or `docs/principles.md` speaks against the ask or a part of it, or a page records that the maintainer turned that very ask down.
+  `answered` fits beside it when a release or `main` already gives what is asked, or one of the things asked, even behind a setting that is off.
+- **Its case is a number** ("Measure first"): `measure-first` alone once its author measured the gap, whatever they only estimate beside it.
+  With estimates alone, `needs-info`, and `accepted` beside it when a part of the ask stands without the number.
+- **It asks a question**: `answered`, and `accepted` beside it when it also asks for a change.
+- **It holds separate things**: the answer of each, such as a bug and an idea that has nothing to do with it.
+- **It leaves open who builds it**: its author or a commenter asks whether a pull request would be welcome, or builds only on `accepted` or `pr-welcome`, so `pr-welcome` fits beside `accepted`.
 
-An answer that only might fit is named too, with the line that makes it possible; an issue no answer fits gets none.
+An issue no answer fits gets none.
 
 ## What a round never does
 

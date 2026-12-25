@@ -17,7 +17,7 @@ GitHub's side of intake has no task record. So draft a reply only when every cla
 
 Leave an item out, under `skipped` with the reason `task-record`, when its reply would rest on the crew's tasks: a reproduce step's result, a fix under way, a plan, a waiting task, a thank-you, or anything the crew did. Leave it out with the reason `pull-review` when it is a pull request whose reply needs the review, and with `nothing-owed` when it needs no reply.
 
-Before you draft an issue's reply, name in `fits` every answer that fits the issue, by "Every answer that fits" below, and open the files that could hold a second answer first. Draft the reply for the one that fits best, and never leave a second one out because you drafted the first: an issue two answers fit waits for the maintainer. A pull request needs no `fits`.
+Before you draft an issue's reply, name in `fits` every answer that fits the issue, by "Every answer that fits" below, and open the files that could hold a second answer first. Then draft the reply for the one that fits best, however many you named: a script holds an issue two answers fit, so never skip it and never leave the second answer out. A pull request needs no `fits`.
 
 Each reply follows "What a round answers" below: the crewmate line first, alone on the first line and exactly as
 

@@ -511,7 +511,7 @@ as Hooks,
 Update channel,
 the runbooks and the project panels are,
 reads it as it is drawn and again through `followPolicyChanges` on each push and each return,
-never for the policy's opening read,
+never a second time for the policy it was drawn with,
 which would replace what a press answered meanwhile,
 such as a Check for updates that failed.
 

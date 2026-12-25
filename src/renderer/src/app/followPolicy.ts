@@ -9,10 +9,9 @@ import { ReadRound, windowReads } from "../plugins/reads/oneTime";
  * after the answer to a later ask (docs/connection.md, "Pacing and
  * liveness"), so nothing older than what was last heard is told. A read that
  * fails leaves what was last heard; `unread` runs only while nothing was.
- * `opening` marks the answer to the read asked as following begins.
  */
 export function followPolicy(
-  heard: (policy: ManagedPolicy, opening: boolean) => void,
+  heard: (policy: ManagedPolicy) => void,
   unread: () => void = () => {},
 ): () => void {
   let live = true;
@@ -22,7 +21,7 @@ export function followPolicy(
   const hear = (policy: ManagedPolicy, moment: number) => {
     if (!live || moment < newest) return;
     newest = moment;
-    heard(policy, moment === 1);
+    heard(policy);
   };
   const read = (round = new ReadRound()): Promise<void> => {
     const asked = ++moments;
@@ -37,7 +36,6 @@ export function followPolicy(
   };
   const offPushes = window.infinitary.policy.onChange((policy) => hear(policy, ++moments));
   const offReturns = windowReads.follow(read);
-  // Asked before any push or return can come, so the opening read is always moment 1.
   void read();
   return () => {
     live = false;
@@ -48,13 +46,16 @@ export function followPolicy(
 
 /**
  * For a row that reads for itself, as it is drawn, what the home answers by
- * the policy: `changed` runs on every push and each time the link comes back,
- * never for the opening read. A change since the row was drawn is pushed, and
- * a second read for that answer would replace what a press answered meanwhile,
- * such as a Check for updates that failed.
+ * the policy: `changed` runs on every push and each time the link comes back.
+ * It never runs for the policy the row was drawn with, since a second read
+ * then would replace what a press answered meanwhile, such as a Check for
+ * updates that failed.
  */
 export function followPolicyChanges(changed: () => void): () => void {
-  return followPolicy((_policy, opening) => {
-    if (!opening) changed();
-  });
+  const offPushes = window.infinitary.policy.onChange(changed);
+  const offReturns = windowReads.follow(changed);
+  return () => {
+    offPushes();
+    offReturns();
+  };
 }

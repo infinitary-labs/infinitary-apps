@@ -117,8 +117,8 @@ it("never goes back to an older policy, and holds the newest once a return's rea
   expect(cases).toBe(CASES);
 });
 
-// INF-17793's send-back from batch #2779: a refused Check for updates lost its words to the read
-// the policy's first answer asked for.
+// INF-17793; docs/managed-policy.md, "In Settings": a second read for the policy a row was drawn
+// with would replace what a press answered meanwhile.
 it("reads a row again for every change, pushed or missed, and never for the policy it was drawn with", async () => {
   let cases = 0;
   for (let length = 0; length <= LONGEST; length += 1)

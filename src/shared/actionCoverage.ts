@@ -471,6 +471,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The status mark's Allow on a project panel whose newer version asks for more: it puts up the add card, whose click alone grants the new reads",
   ],
+  "inf:settings:listings:add": [
+    "consent",
+    "The captain's own Add on a listed item in Community puts up its consent card, whose click alone adds it; the first mate starts the same add through install_plugin",
+  ],
   "inf:settings:runbooks:remove": [
     "destructive",
     "Deletes an added runbook's files and its panels' saved data on the captain's Remove in Settings → Runbooks; the first mate removes one through the runbook installer's remove action",

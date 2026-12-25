@@ -637,19 +637,8 @@ A retry would not do it: electron-builder already retries a server error three t
   The second saves the archives under a key naming their checksums, so a build that failed partway keeps what it fetched, and a set the cache already holds is not saved again.
   On a restored archive, electron-builder checks the checksum it pins and downloads again one that differs.
   An unpacked folder (`--dir`, `--mac dir`) needs no tool, and `release.yml`'s signing job keeps electron-builder's cache in its Mac's home.
-- **The final check's keyless fetch-backs,
-  on the publication job's Mac and the hosted machine beside it,**
-  must ask the release server for the taps' copies,
-  since the copy they check is the one Homebrew fetches,
-  so they wait out its outages instead:
-  each keyless download,
-  Cloudflare's too,
-  goes through the workflow's own `scripts/fetch-without-credential.sh`,
-  which tries a server error or a lost connection again for up to 30 minutes a file and fails on any other answer,
-  such as a 404,
-  after five more tries (`docs/alpha.md`,
-  "The signed channel workflow").
-  `tests/release-workflows-final-check.test.ts` runs each of those steps against a stand-in server that answers 504 first.
+- **The publication job's keyless fetch-backs** must ask the release server for the taps' copies, since the copy they check is the one Homebrew fetches, so they wait out its outages instead: each keyless download, Cloudflare's too, goes through the workflow's own `scripts/fetch-without-credential.sh`, which tries a server error or a lost connection again for up to 30 minutes a file and fails on any other answer, such as a 404, after five more tries (`docs/alpha.md`, "The signed channel workflow").
+  `tests/release-workflows-handoff.test.ts` runs each of those steps against a stand-in server that answers 504 first.
 - `tests/workflow-hygiene.test.ts` holds every install and every package step to these.
   `tests/ensure-electron-installed.test.ts` runs the download action's steps with Electron's own installer and the app's git script, and each zips reader step, against a stand-in server, runs its first step on a GitHub Mac's folders and a virtual Mac's, which must name the same cache paths, and `tests/electron-builder-tools.test.ts` runs the tools action's steps with electron-builder's own downloader.
 
@@ -1448,7 +1437,7 @@ That queue takes the next free PC place ahead of pull request checks; an unavail
 It is not faster: GitHub's hosted two-processor machine ran the whole Linux test suite in over an hour, where the PC's two-processor machine took 29 to 34 minutes, so `verify.yml` splits the tests across hosted machines ("Main's desktop release check").
 The cost is GitHub's per-minute bill for those jobs.
 
-`release.yml`'s own Linux jobs, `resolve`, `notes`, `phone`, `upload` and `other_copies`, name `ubuntu-24.04`, publishing or dry run.
+`release.yml`'s own Linux jobs, `resolve`, `notes`, `phone` and `upload`, name `ubuntu-24.04`, publishing or dry run.
 `release.yml` and `main.yml` pass `hosted: true` to the workflows they call:
 
 - `verify.yml`, whose `request` job, `linux-checks` lane, every Linux test group and every `linux-e2e` journey job (`source-journeys.yml`, through the same input) take it;
@@ -2743,13 +2732,7 @@ A virtual Mac's size bounds it but guarantees it nothing, because its cores are 
 A job that signs with the captain's Apple certificates asks for the real Mac: `release.yml`'s signing job, by the `sign` kind, and `ios-release.yml`'s TestFlight job, by the `testflight` kind.
 Where its kind has no queue, each reads `${{ vars.REAL_MAC_RUNNER || vars.MAC_RUNNER || <its fallback> }}`, so until the switch sets `REAL_MAC_RUNNER` it runs where it ran before.
 The signed installer's build and Apple-silicon checks, the release's Apple-silicon update check and `release.yml`'s publication job ask for a virtual Mac by the `build` and `light` kinds, or by the placement service's `mini-mac-virtual` label where those have no queue.
-The publication job holds no Apple signing material and uploads nothing:
-it fetches back and gates every Mac zip and disk image a hosted upload job put in place from the signing job's handoff,
-waits for the hosted check of every other copy,
-then switches the casks and feeds (`docs/alpha.md`,
-"Signing on the real Mac,
-uploads on a hosted machine,
-checks in a virtual Mac").
+The publication job holds no Apple signing material and uploads nothing: it fetches back and checks every copy a hosted upload job put in place from the signing job's handoff, then switches the casks and feeds (`docs/alpha.md`, "Signing on the real Mac, uploads on a hosted machine, checks in a virtual Mac").
 The signing job runs while the release's checks run (`docs/alpha.md`, "Signing while the checks run"), so it holds the real Mac during the release's Mac lanes, which then take a virtual place or wait.
 These checks require throwaway guests for their signing, trust changes or writes to `/Applications` (`docs/alpha.md`, "Isolated signed verification").
 The phone check reads its `phone` kind's queue alone (the repository variable `VIRTUAL_MAC_RUNNER` is read by no workflow), so it starts on the next free virtual place; the Mac mini has one, so there it starts after any other phone check (`docs/ios.md`, "A phone check the placement service puts in a virtual Mac").

@@ -215,8 +215,6 @@ describe("signed release workflow", () => {
         "upload:adopt",
         "upload:private",
         "upload:upload",
-        // The hosted check beside the Mac's holds this token alone, which only reads.
-        "other_copies:other-fetch-back",
         "publish:fetch-back",
       ],
       R2_ENDPOINT: ["release:visibility", "upload:adopt", "upload:upload", "publish:feeds"],
@@ -232,7 +230,6 @@ describe("signed release workflow", () => {
     expect(parsed.jobs.release?.permissions).toEqual({ contents: "read", actions: "read" });
     expect(parsed.jobs.upload?.permissions).toEqual({ contents: "write", actions: "read" });
     expect(parsed.jobs.publish?.permissions).toEqual({ contents: "read", actions: "read" });
-    expect(parsed.jobs.other_copies?.permissions).toEqual({ contents: "read" });
     // The uploads run on a machine GitHub hosts, whatever the Mac queues say;
     // the signing and the checks stay on the Mac kinds the queue test pins.
     const vars = { MAC_QUEUES: JSON.stringify({ sign: "q-sign", light: "q-light" }) };
@@ -242,7 +239,6 @@ describe("signed release workflow", () => {
         vars,
       });
     expect(runner("upload")).toBe("ubuntu-24.04");
-    expect(runner("other_copies")).toBe("ubuntu-24.04");
     expect(runner("release")).toBe("q-sign");
     expect(runner("publish")).toBe("q-light");
   });

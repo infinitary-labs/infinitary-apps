@@ -417,9 +417,9 @@ describe("the signed channel workflow", () => {
    * the signing job's, then the upload job's and the publication job's when
    * each starts after them.
    */
-  /** The places the hosted check reads, in a release with these choices; the Mac reads them too but the old tap. */
+  /** The places the publication job's fetch-back reads, in a release with these choices. */
   const fetchedPlaces = (oldCask: boolean, direct: boolean) =>
-    workflowString(step("other-fetch-back").env?.PLACES ?? "", {
+    workflowString(step("fetch-back").env?.PLACES ?? "", {
       needs: {
         resolve: { outputs: { old_cask: String(oldCask) } },
         release: { outputs: { direct: String(direct) } },
@@ -550,8 +550,7 @@ describe("the signed channel workflow", () => {
         // INF-2498's plan, piece 2: every place is read, the record takes
         // the zip first, then every place is uploaded to at once; the virtual
         // Mac fetches back and checks every copy before any switch, every
-        // place's at once (INF-4347's review), and waits for the hosted
-        // machine beside it to check the rest (INF-17887's plan).
+        // place's at once (INF-4347's review).
         const publication = [
           "adopt",
           "private",
@@ -559,8 +558,6 @@ describe("the signed channel workflow", () => {
           "files",
           "expected",
           "fetch-back",
-          "other-copies",
-          "every-copy",
           "tap",
           ...(direct ? ["feeds"] : []),
         ];
@@ -588,7 +585,7 @@ describe("the signed channel workflow", () => {
         expect(ran.indexOf("handoff-check")).toBeLessThan(ran.indexOf("private"));
       }
       // The fetch-back's one key is the record's read-only token; its
-      // keyless checks run without it (tests/release-workflows-final-check.test.ts).
+      // keyless checks run without it (tests/release-workflows-handoff.test.ts).
       expect(
         Object.entries(step("fetch-back").env ?? {}).filter(([, value]) =>
           value.includes("secrets."),
@@ -615,7 +612,6 @@ describe("the signed channel workflow", () => {
         "adopt",
         "private",
         "upload",
-        "other-fetch-back",
         "fetch-back",
         "tap",
         "old-tap",
@@ -643,10 +639,7 @@ describe("the signed channel workflow", () => {
       expect(step("fetch-back").env?.TAP_DOWNLOAD_URL).toBe(
         "${{ needs.resolve.outputs.download_url }}",
       );
-      expect(step("other-fetch-back").env?.TAP_DOWNLOAD_URL).toBe(
-        "${{ needs.resolve.outputs.download_url }}",
-      );
-      expect(step("other-fetch-back").env?.OLD_DOWNLOAD_URL).toBe(
+      expect(step("fetch-back").env?.OLD_DOWNLOAD_URL).toBe(
         "${{ needs.resolve.outputs.old_download_url }}",
       );
       expect(step("tap").env?.DOWNLOAD_URL).toBe("${{ needs.resolve.outputs.download_url }}");
@@ -710,16 +703,10 @@ describe("the signed channel workflow", () => {
     // server").
     const downloads = [".github/actions/electron-download/"];
     // Its keyless fetch-backs go through the workflow's own fetcher, which an
-    // older alpha's commit predates (INF-3224; tests/release-workflows-final-check.test.ts).
+    // older alpha's commit predates (INF-3224; tests/release-workflows-handoff.test.ts).
     // Its fetch-back's checks are the workflow's own too, with every place's
     // at once (INF-4347's review).
     const fetcher = ["scripts/fetch-without-credential.sh", "scripts/fetch-back-copies.sh"];
-    // What finds the hosted check's list of copies in the run (tests/release-zip.test.ts).
-    const finder = [
-      "scripts/release-zip.mjs",
-      "scripts/ci-job-names.mjs",
-      "scripts/github-patience.mjs",
-    ];
     // Its feeds are written by the workflow's own feed writer and what it
     // loads, so a release from an older commit names every file the workflow
     // published; the destination it names is the source's own, laid beside
@@ -737,11 +724,7 @@ describe("the signed channel workflow", () => {
     ];
     for (const [job, jobSteps, tooling] of [
       ["release", signingSteps, [...gate, notarizer, zipsReader]],
-      [
-        "publish",
-        publishSteps,
-        [...gate, ...packageCheck, ...downloads, ...fetcher, ...finder, ...feeds],
-      ],
+      ["publish", publishSteps, [...gate, ...packageCheck, ...downloads, ...fetcher, ...feeds]],
     ] as const) {
       const fetched = jobSteps.findIndex(
         (candidate) => candidate.with?.path === ".release-tooling",

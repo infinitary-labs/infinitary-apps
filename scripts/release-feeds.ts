@@ -16,7 +16,7 @@ function readOptional(path: string): unknown | undefined {
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
 }
 const { values } = parseArgs({ options: Object.fromEntries(
-  ["directory", "zip", "dmg", "windows", "windows-zip", "linux", "version", "source-commit", "channel", "checked"].map(name => [name, { type: "string" as const }]),
+  ["directory", "zip", "dmg", "windows", "windows-zip", "linux", "version", "source-commit", "channel"].map(name => [name, { type: "string" as const }]),
 ) });
 function required(name: string): string {
   const value = values[name];
@@ -34,27 +34,12 @@ const directory = resolve(required("directory"));
 const windows = typeof values.windows === "string" && values.windows ? resolve(values.windows) : undefined;
 const windowsZip = typeof values["windows-zip"] === "string" && values["windows-zip"] ? resolve(values["windows-zip"]) : undefined;
 if (Boolean(windows) !== Boolean(windowsZip)) throw new Error("A Windows release publishes the installer and the zip together");
-/**
- * Copies another job fetched back and checked, as scripts/fetch-back-copies.sh
- * lists them (`<place> <sha256> <size> <name>`): a Windows file named there
- * is read from the list, since its bytes are not on this machine.
- */
-const checked = new Map(
-  (typeof values.checked === "string" && values.checked ? readFileSync(values.checked, "utf8") : "")
-    .split("\n").filter(Boolean).map((line) => {
-      const match = /^\S+ ([0-9a-f]{64}) (\d+) (\S+)$/.exec(line);
-      if (!match) throw new Error(`Not a checked copy: ${line}`);
-      return [match[3], { sha256: match[1] as string, size: Number(match[2]) }];
-    }),
-);
-const described = async (file: string) =>
-  checked.get(basename(file)) ?? { size: statSync(file).size, sha256: await digest(file, "sha256", "hex") };
 const manifest: ReleaseManifest = {
   schemaVersion: 1, version, sourceCommit: required("source-commit"),
   zip: { asset: basename(zip), size: statSync(zip).size, sha256: await digest(zip, "sha256", "hex"), sha512: await digest(zip, "sha512", "base64") },
   dmg: { asset: basename(dmg), size: statSync(dmg).size, sha256: await digest(dmg, "sha256", "hex") },
   ...(windows && {
-    windows: { asset: basename(windows), ...(await described(windows)) },
+    windows: { asset: basename(windows), size: statSync(windows).size, sha256: await digest(windows, "sha256", "hex") },
   }),
 };
 const publication: Publication = {
@@ -66,7 +51,7 @@ try {
   const { releaseFeedFiles } = await runner.import<typeof import("../src/core/update/releaseFeeds.ts")>(join(REPO_ROOT, "src/core/update/releaseFeeds.ts"));
   const { PUBLIC_RELEASE_NAMES } = await runner.import<typeof import("../src/core/update/releaseSource.ts")>(join(REPO_ROOT, "src/core/update/releaseSource.ts"));
   const result = releaseFeedFiles({ publication, manifest,
-    ...(windowsZip && { windowsZip: { asset: basename(windowsZip), sha256: (await described(windowsZip)).sha256 } }),
+    ...(windowsZip && { windowsZip: { asset: basename(windowsZip), sha256: await digest(windowsZip, "sha256", "hex") } }),
     currentTargets: readOptional(join(directory, PUBLIC_RELEASE_NAMES.targetsFile)),
     currentBuilds: readOptional(join(directory, PUBLIC_RELEASE_NAMES.buildsFile)),
     previousManifest: readOptional(join(directory, `versions/${version}.json`)),

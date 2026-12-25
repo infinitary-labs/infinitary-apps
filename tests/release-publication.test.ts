@@ -11,7 +11,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseBuilds } from "../src/core/update/releaseBuilds";
@@ -979,19 +979,6 @@ describe("the Homebrew-free feed publication", () => {
         });
         if (upload.status !== 0) return { ...upload, work };
       }
-      // The hosted check read the Windows files and hands over only its list,
-      // so their bytes never reach the Mac that writes the feeds.
-      const checked = [windowsZip, installer].filter((path) => mode === "live" && existsSync(path));
-      writeFileSync(
-        join(temp, "linux-release", "checked.txt"),
-        checked
-          .map((path) => {
-            const copy = readFileSync(path);
-            return `cloudflare ${sha256Of(copy)} ${copy.length} ${basename(path)}\n`;
-          })
-          .join(""),
-      );
-      for (const path of checked) rmSync(path);
       const result =
         mode === "live"
           ? step(publishWorkspace, declaredRun("publish", "feeds"))
@@ -1086,11 +1073,6 @@ describe("the Homebrew-free feed publication", () => {
     const exe = f.read(PUBLIC_RELEASE_NAMES.buildsFile).channels.alpha.systems.windows.x64.exe;
     expect(exe).toEqual(rehearsed.channels.alpha.systems.windows.x64.exe);
     expect(exe.sha256).toBe(sha256Of(Buffer.from(f.object(key).bytes, "base64")));
-    expect(f.read("versions/0.5.0-alpha.9.json").windows).toEqual({
-      asset: name,
-      size: Buffer.from(f.object(key).bytes, "base64").length,
-      sha256: exe.sha256,
-    });
     const zip = f.read(PUBLIC_RELEASE_NAMES.buildsFile).channels.alpha.systems.windows.x64.zip;
     expect(zip.sha256).toBe(sha256Of(Buffer.from(f.object(zipKey).bytes, "base64")));
     expect(Buffer.from(f.object(`${key}.sha256`).bytes, "base64").toString()).toBe(

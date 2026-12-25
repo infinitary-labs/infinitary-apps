@@ -40,8 +40,7 @@ const summary = execFileSync(process.execPath, [fileURLToPath(new URL("release-f
   "--zip", required("DIST_ZIP"), "--dmg", required("DIST_DMG"), "--linux", required("LINUX_MANIFEST"),
   // The release's Windows installer and the zip of the same app, together (docs/windows.md).
   ...(environment.DIST_WINDOWS ? ["--windows", environment.DIST_WINDOWS] : []),
-  ...(environment.DIST_WINDOWS_ZIP ? ["--windows-zip", environment.DIST_WINDOWS_ZIP] : []),
-  ...(environment.CHECKED_COPIES ? ["--checked", environment.CHECKED_COPIES] : [])], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+  ...(environment.DIST_WINDOWS_ZIP ? ["--windows-zip", environment.DIST_WINDOWS_ZIP] : [])], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
 writeFileSync(join(work, "summary.json"), summary);
 process.stdout.write(summary);
 if (storage) {

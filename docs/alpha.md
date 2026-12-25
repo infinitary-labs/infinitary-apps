@@ -311,15 +311,12 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
 - **The Windows check in every release.**
   The `windows` job calls `windows.yml` at the release's version on its one source commit, for both channels, a stable promotion included: it builds the unsigned Windows installer and the zip of the same app, checks the zip unpacks and answers `work version`, and installs and runs the installer on a fresh Windows 11 virtual machine (`docs/windows.md`, "The checks").
   The upload and publication wait for it to succeed, so a failed Windows check holds an alpha or a stable.
-  The upload job checks its own copy of the `windows-installer` artifact against the windows job's `sums` output and uploads the installer and the zip beside the Mac zip to the record and Cloudflare,
-  never a tap;
-  the hosted check beside the publication job fetches both back from the record and Cloudflare before the builds file names them (`docs/windows.md`,
-  "Published on every release").
+  The upload job checks its own copy of the `windows-installer` artifact against the windows job's `sums` output and uploads the installer and the zip beside the Mac zip to the record and Cloudflare, never a tap; the publication job fetches both back from the record and Cloudflare before the builds file names them (`docs/windows.md`, "Published on every release").
 - **Linux in every release.**
   The `linux` job calls `linux-packages.yml` at the release's version on its one source commit, with the notes job's catalog, for both channels, a stable promotion included: it builds the Linux packages and installs and opens each on a clean copy of its system (`docs/linux-packages.md`) while verify runs.
   The upload job waits for it and checks its own copy of the artifact against the linux job's `SHA256SUMS` before anything renders or uploads (`docs/linux-packages.md`, "The checks").
   It then lays out the Linux files (`linux-files`) from that copy and uploads them beside the zip to every place, adopting any package a retry finds already published on one of them.
-  The hosted check fetches every Linux file back from each place - the public copies without a credential - and compares it and its sidecar with the upload job's list before the feed commit writes the builds file.
+  The publication job fetches every Linux file back from each place like the zip - the public copies without a credential - and compares it and its sidecar with the upload job's list before the feed commit writes the builds file.
 - **Full alpha checks, inherited stable checks (FI3-482).**
   Every alpha needs every Playwright journey passed on its exact files, on Linux in shards (`docs/testing.md`, "The Linux source desktop") and on the Mac, since main runs none of the old journey set (INF-2480, the captain: "old set at the release check only, from the first piece on").
   An automatic alpha whose files a green swept batch checked with every journey reuses that run and runs no lane itself (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them"; `docs/testing.md`, "The swept batch").
@@ -374,7 +371,6 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   each by the id its own job recorded,
   and each set is then held to its own job's list;
   a damaged Linux copy is fetched once more.
-  Two jobs then check the copies side by side: `other_copies` on GitHub's hosted `ubuntu-24.04`, and `publish`.
   The `publish` job starts only after the upload job succeeded,
   in one disposable virtual Mac from the placement service,
   on the `release_publish`,
@@ -385,38 +381,12 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   it waits for a free place,
   on `release_publish` one with the disk its copies need,
   and never falls back to the real Mac.
-  Neither uploads anything:
-  each checks that the upload job's list names the signed zip,
-  then downloads its share of the copies and checks each against its sidecar and that list,
-  the record's with a token that only reads and the public ones without a credential.
-  The Mac takes what its gates open,
-  the Mac zip and disk image on the record,
-  Cloudflare and the tap;
-  the hosted machine takes every other copy on every place,
-  the old tap's Mac zip included,
-  and renders the Linux recipes again from the record's packages.
-  Each reads its places at once in one step (`scripts/fetch-back-copies.sh`,
-  the workflow's own copy),
-  since no place's check waits on another's;
-  the step prints each place's log whole once all have ended,
-  records each place's outcome,
-  and fails naming each place whose check failed.
-  The hosted job keeps its list of checked copies,
-  with the Linux release's manifest,
-  only once every one passed;
-  the publication job reads the run for that list (`scripts/release-zip.mjs`),
-  stops when the hosted job ended without it,
-  and then requires the two lists together to name every copy every place holds (`docs/testing/release-publish-queue.md`).
+  It uploads nothing: it checks that the upload job's list names the signed zip, then downloads each copy from every place and checks it against its sidecar and that list, the record's with a token that only reads and the public ones without a credential.
+  It reads every place at once - the record, Cloudflare, the tap and the old tap - in one step (`scripts/fetch-back-copies.sh`, the workflow's own copy), since no place's check waits on another's; the step prints each place's log whole once all have ended, records each place's outcome for the summary, and fails naming each place whose check failed.
   A keyless download fails on any answer about the file, such as the 404 a private or missing asset gets, after the same five more tries 15 seconds apart; a server error or a lost connection says nothing about the file, so it waits that out for up to 30 minutes a file, since GitHub has answered most keyless downloads 504 for over twenty minutes during its own incidents (`scripts/fetch-without-credential.sh`, the workflow's own copy).
   Every Mac check there - signature, Gatekeeper, launch and version, the disk image against the zip - still runs on the fetched copies, never replaced by a checksum.
-  Only after every check on both machines passed does the publication job switch the Homebrew casks,
-  the old cask and the feeds;
-  a rehearsal runs its tap and feed rehearsals on the handoff's own copies instead.
-  The Apple signing material stays on the real Mac;
-  the upload job holds the upload keys - the workflow token that writes,
-  the storage keys and both tap tokens - the hosted check holds only a token that reads the record,
-  and the virtual Mac holds only the tap tokens and storage keys its switch steps write with (`tests/release-workflows-resolve.test.ts`,
-  "pins which machine holds which key").
+  Only after every check passed does it switch the Homebrew casks, the old cask and the feeds; a rehearsal runs its tap and feed rehearsals on the handoff's own copies instead.
+  The Apple signing material stays on the real Mac; the upload job holds the upload keys - the workflow token that writes, the storage keys and both tap tokens - and the virtual Mac holds only the tap tokens and storage keys its switch steps write with (`tests/release-workflows-resolve.test.ts`, "pins which machine holds which key").
   Rerunning only the upload or publication job reuses the signing job's handoff from whichever attempt produced it; rerunning the signing job hands off anew, and the record's immutable adoption still decides which bytes publish.
   The handoff and upload code lives in the workflow itself, though promoting an alpha cut before ARM64 Linux release publication is refused early in `resolve` with a message asking for a new alpha first.
 - **Signing steps that overlap (INF-3193, INF-17887).**

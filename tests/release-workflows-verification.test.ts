@@ -190,7 +190,6 @@ describe("the signed channel workflow", () => {
       "watch",
       "stop",
       "upload",
-      "other_copies",
       "publish",
       "published",
     ]);

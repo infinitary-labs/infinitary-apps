@@ -767,7 +767,7 @@ jobs:
           KIND: Rolling alpha
           RESULTS: ${{ needs.job-order-alpha.outputs.results }}
           MUST_RUN: >-
-            resolve notes verify live-catalog linux share-page windows phone release zip update signed-installer watch upload other_copies publish
+            resolve notes verify live-catalog linux share-page windows phone release zip update signed-installer watch upload publish
       - name: Stable
         if: ${{ !cancelled() }}
         run: node scripts/check-job-order.ts
@@ -775,7 +775,7 @@ jobs:
           KIND: Stable
           RESULTS: ${{ needs.job-order-stable.outputs.results }}
           MUST_RUN: >-
-            resolve notes play linux share-page windows phone release watch upload other_copies publish
+            resolve notes play linux share-page windows phone release watch upload publish
       - name: Stopped alpha
         if: ${{ !cancelled() }}
         run: node scripts/check-job-order.ts

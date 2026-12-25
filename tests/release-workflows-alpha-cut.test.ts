@@ -575,7 +575,6 @@ describe("an alpha with nothing new to build", () => {
     jobResults(
       {
         skip,
-        dry_run: "false",
         verify_required: skip === "true" ? "" : "true",
         main_run: skip === "true" ? "" : url(73),
       },
@@ -598,7 +597,6 @@ describe("an alpha with nothing new to build", () => {
       "release",
       "update",
       "upload",
-      "other_copies",
       "publish",
     ])
       expect(cut[id], id).toBe("success");
@@ -661,7 +659,6 @@ describe("a release the gate did not skip publishes, or fails", () => {
                 ref,
                 outputs: {
                   skip: "false",
-                  dry_run: "false",
                   channel,
                   verify_required,
                   main_journeys,
@@ -705,14 +702,7 @@ describe("a release the gate did not skip publishes, or fails", () => {
     for (const run of runs) {
       const result = jobResults(run.outputs, run.ref, ends);
       expect(result.publish, named(run)).toBe("success");
-      // The publication job waits for the hosted check beside it, so one never starts without the other.
-      expect(result.other_copies, named(run)).toBe("success");
       expect(result.published, named(run)).toBe("skipped");
-      const rehearsed = jobResults({ ...run.outputs, dry_run: "true" }, run.ref, ends);
-      expect([rehearsed.publish, rehearsed.other_copies], named(run)).toEqual([
-        "success",
-        "skipped",
-      ]);
     }
     // A stable from main reads Play's track before its phone check, and still publishes.
     const stable = runs.find(

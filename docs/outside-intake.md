@@ -1163,7 +1163,7 @@ Start from what the issue says, whatever its author or its labels call it:
 - **It asks for a change**: `accepted`.
   A page that only says how the app works today is what the reply tells the author, not a second answer.
   `declined` fits beside it when a line of `STRATEGY.md` or `docs/principles.md` speaks against the ask or a part of it.
-  It fits too when a page rules the ask out, whatever those two files say: the page names the maintainer's choice, says the app never does it, or gives to one thing alone what the author asks for another, as "only the maximized view resizes the page" does.
+  It fits too when a page rules the ask out, whatever those two files say: the page names the maintainer's choice, says the app never does it, or keeps what the author asks for to one person, part or place alone.
   `answered` fits beside it when a release or `main` already meets the need the author gives for the ask, even in another form or behind a setting that is off; what meets only a part of that need the reply tells the author.
 - **Its case is a number** ("Measure first"): `measure-first` alone once its author measured the gap, whatever they only estimate beside it.
   With estimates alone, `needs-info`, and `accepted` beside it when a part of the ask stands without the number.

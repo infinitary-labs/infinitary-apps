@@ -268,8 +268,8 @@ internal class PhoneSpeechOnItsWay {
         when {
             // Well under the two seconds, or an upload just slower than speech would earn the six again at every answer.
             heardOnTime || unanswered < PIECES / 2 -> more = PATIENCE
-            // As many more as left while no answer came, two seconds at most: a stall that ends catches up in them, and
-            // an upload that was only ever slow gets next to none.
+            // As many more as left while no answer came, two seconds at most and never past the six: a stall that ends
+            // catches up in them, and an upload that was only ever slow gets next to none.
             unanswered >= PIECES -> more = minOf(more, PIECES, PATIENCE - more)
         }
     }

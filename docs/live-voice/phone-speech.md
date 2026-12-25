@@ -6,7 +6,7 @@ It counts the pieces the home has not answered, and past a limit it drops new sp
 - Up to 20 pieces, two seconds of speech, every piece leaves.
 - Past those, up to 60 more leave while no answer comes.
 - An answer to a piece the home heard on time brings the 60 back, and so does having fewer than 10 pieces left to answer.
-- An answer to a piece the home heard late, with 20 or more still to answer, leaves only as many more as left past the 20 so far, at most 20, for a stall that ends to catch up in. After them a new piece leaves only when fewer than 20 wait.
+- An answer to a piece the home heard late, with 20 or more still to answer, leaves only as many more as left past the 20 so far, for a stall that ends to catch up in: at most 20, and never more than the 60 had left, so 10 after 70 pieces and none after 80. After them a new piece leaves only when fewer than 20 wait.
 
 The home's answers are the phone's only word of what arrived, and they come in order behind whatever the home is sending the phone.
 A task board of a few megabytes holds them back for seconds while the home hears each piece on time, so while no answer comes the phone cannot tell a stalled upload from a long board, and it keeps sending.

@@ -256,8 +256,8 @@ struct PhoneSpeechOnItsWay {
         let heardOnTime = took.map { $0 - quickest < 1000 } ?? false
         // Well under the two seconds, or an upload just slower than speech would earn the six again at every answer.
         if heardOnTime || unanswered < Self.pieces / 2 { more = Self.patience }
-        // As many more as left while no answer came, two seconds at most: a stall that ends catches up in them, and
-        // an upload that was only ever slow gets next to none.
+        // As many more as left while no answer came, two seconds at most and never past the six: a stall that ends
+        // catches up in them, and an upload that was only ever slow gets next to none.
         else if unanswered >= Self.pieces { more = min(more, Self.pieces, Self.patience - more) }
     }
 }

@@ -40,7 +40,12 @@ enum PhoneLayout {
     /// Whether the pill, `pill` points wide, and a box of at least its least width share one row across `width`, the
     /// room's width, with the 16-point gutters at both ends and 8 points between them.
     static func besideRowFits(width: CGFloat, pill: CGFloat, call: Bool) -> Bool {
-        pill + PhoneTheme.space2 + (call ? besideCallBoxLeast : besideBoxLeast) <= width - 2 * PhoneTheme.space4
+        pill <= pillRoom(width: width, call: call) + 2 * pillPadding
+    }
+
+    /// The widest pager a pill beside a box of its least width holds.
+    static func pillRoom(width: CGFloat, call: Bool) -> CGFloat {
+        max(0, width - 2 * PhoneTheme.space4 - PhoneTheme.space2 - (call ? besideCallBoxLeast : besideBoxLeast) - 2 * pillPadding)
     }
 
     /// The flat book layout uses the card's own reading width. A full-width card takes the room.

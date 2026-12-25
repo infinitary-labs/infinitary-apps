@@ -96,6 +96,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneChrome.swift",
     // What the workspace tells that rule (PhoneWorkspace.swift).
     "ios/Infinitary/InfinitaryApp/PhoneChromeSignals.swift",
+    // What the View menu's Report and Share reach on Home (PhoneWorkspace.swift).
+    "ios/Infinitary/InfinitaryApp/PhoneHomeMenus.swift",
     // The Apple Pencil watch and placement under every part's Home and message box (PhoneWorkspace.swift).
     "ios/Infinitary/InfinitaryApp/PhonePencilWatch.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhonePencil.swift",

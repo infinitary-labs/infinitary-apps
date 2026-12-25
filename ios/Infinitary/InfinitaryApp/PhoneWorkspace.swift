@@ -148,6 +148,9 @@ extension EnvironmentValues {
     /// Home's width and the stage pager's own width, which decide whether the pill and the box share one row.
     var homeWidth: CGFloat = 0 { didSet { fitRow() } }
     var pagerWidth: CGFloat = 0 { didSet { fitRow() } }
+    /// The pager's width before Undo took its place, and the most the pager may take beside the box (`PhoneCards.undoAlone`).
+    @ObservationIgnored var restingPagerWidth: CGFloat = 0
+    func pillRoom(call: Bool) -> CGFloat { PhoneLayout.pillRoom(width: homeWidth, call: call) }
     /// Whether they do, with no call and during one. The workspace reads only this answer: the pager's width changes as
     /// "N new" comes with a new card, and a workspace reading the width drew all of Home again for it (docs/ios.md,
     /// "What may run on the main thread").
@@ -632,7 +635,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         .sheet(item: Binding(get: { messageContext.linkInput }, set: { messageContext.linkInput = $0 })) { opening in
             PhoneLinkInputSheet(session: session, opening: opening).environment(messageContext)
         }
-        .modifier(PhoneCardMenus(session: session, messageContext: messageContext))
+        .modifier(PhoneCardMenus(home: PhoneHomeMenus(session: session, context: messageContext)))
         // The first reading is the layout the workspace opens in, so the bar starts there.
         .onChange(of: paged, initial: true) { old, paged in if old == paged { wideBar = paged } else { settle(paged) } }
         .onChange(of: shown == .home, initial: true) { _, visible in messageContext.cardsVisible = visible; panels.homeVisible = visible }
@@ -972,57 +975,6 @@ private struct PhoneNoticed: ViewModifier {
                 }
             }.animation(.snappy, value: session.notice).animation(.snappy, value: session.changeNotice)
         }
-    }
-}
-
-/// What the View menu's Report and Share reach on Home.
-private struct PhoneCardMenus: ViewModifier {
-    let session: ReadOnlySession
-    let messageContext: PhoneMessageContext
-
-    func body(content: Content) -> some View {
-        content
-            .focusedSceneValue(\.phoneReport, reportActions)
-            .focusedSceneValue(\.phoneShare, shareActions)
-    }
-
-    /// Report from the keyboard reaches what Home shows: the shown card when a model wrote it, and the newest reply on the
-    /// strip once it holds a model's words, as the flag and the long press do.
-    private var reportActions: PhoneReportActions? {
-        guard messageContext.cardsVisible else { return nil }
-        let card: PhoneCard? = switch messageContext.card {
-        case .current(let id): session.cards.first { $0.id == id }
-        case .past(let id): session.pastCards.first { $0.id == id }
-        case nil: nil
-        }
-        let context = messageContext
-        var onCard: (@MainActor () -> Void)?
-        if let card, let opening = PhoneReportOpening.card(card) { onCard = { context.report = opening } }
-        var onReply: (@MainActor () -> Void)?
-        if !session.messageSending, PhoneReportWriter.wrote(session.lastTurn?.reply.map(PhoneConversationRound.Reply.init)) {
-            onReply = { context.report = .reply }
-        }
-        return PhoneReportActions(card: onCard, reply: onReply)
-    }
-
-    /// Share and From the link from the keyboard reach the card Home shows, as its menu and count do: From the link
-    /// whenever the card has a count, Share while the computer shares cards. Share opens the Share sheet, which says why
-    /// when the card offers no Share or the share service takes no links, as the Mac's shortcut opens the menu that says why.
-    private var shareActions: PhoneShareActions? {
-        guard messageContext.cardsVisible else { return nil }
-        let card: PhoneCard? = switch messageContext.card {
-        case .current(let id): session.cards.first { $0.id == id }
-        case .past(let id): session.pastCards.first { $0.id == id }
-        case nil: nil
-        }
-        guard let card, card.panelEntryID == nil else { return nil }
-        let context = messageContext
-        var onShare: (@MainActor () -> Void)?
-        if session.offersCardShare { onShare = { context.share = PhoneShareOpening(card) } }
-        var onInput: (@MainActor () -> Void)?
-        if session.cardLinkCounts[card.id] != nil { onInput = { context.linkInput = PhoneShareOpening(card) } }
-        if onShare == nil && onInput == nil { return nil }
-        return PhoneShareActions(share: onShare, linkInput: onInput)
     }
 }
 

@@ -666,9 +666,12 @@ internal fun CardDeck(
                 pin(PhoneChrome.Pin.Menu, menu != null)
             }
         }
-        PagerPlace((showable.size > 1 || holding != null) && !pagerAside, PhoneMessages.`phoneCardsPagerPosition`(`position` = (showable.indexOfFirst { it.id == shownId } + 1).toString(), `total` = showable.size.toString()), pager = {
+        // Beside the message box Undo has the whole pill: with the chevrons and "N new" beside it the pill outgrew the row, so
+        // the pager moved under the card and the card shrank as each choice landed, and grew back four seconds later.
+        val undoAlone = holding != null && chrome?.overRow == true
+        PagerPlace((showable.size > 1 || holding != null) && !pagerAside, PhoneMessages.`phoneCardsPagerPosition`(`position` = (showable.indexOfFirst { it.id == shownId } + 1).toString(), `total` = showable.size.toString()), undoAlone = undoAlone, pager = {
             Row(Modifier.fillMaxHeight().testTag("card-pager"), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { turn(-1) }) {
+                if (!undoAlone) IconButton(onClick = { turn(-1) }) {
                     Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
                 }
                 if (holding != null) UndoCapsule(holding.label, heldAt, motion, level.rate(view.display?.refreshRate ?: 60f)) { undo() }
@@ -692,12 +695,12 @@ internal fun CardDeck(
                         }
                     }
                 }
-                IconButton(onClick = { turn(1) }) {
+                if (!undoAlone) IconButton(onClick = { turn(1) }) {
                     Icon(PhoneIcons.chevronRight, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
                 }
             }
         }) {
-            if (walk.unshown(showable, top, isNew).isNotEmpty()) NewCards(walk.fresh(showable, top, isNew).size, pressNew)
+            if (!undoAlone && walk.unshown(showable, top, isNew).isNotEmpty()) NewCards(walk.fresh(showable, top, isNew).size, pressNew)
         }
     }
 }

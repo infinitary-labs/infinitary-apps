@@ -529,7 +529,7 @@ struct PhoneCards<Content: View>: View {
         let newShift = messageContext.besideRow ? PhoneLayout.pillNewShift : 0
         return HStack(spacing: PhoneTheme.space2) {
             // INF-4541: each chevron carries the new-card dot while a new card lies that way before the stack's end.
-            Button { page(-1) } label: {
+            if !undoAlone { Button { page(-1) } label: {
                 Label(PhoneMessages.uiCardStackPrevious(), systemImage: "chevron.left").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                     .overlay(alignment: .topTrailing) {
                         if visibleStack.prefix(visibleIndex).contains(where: { !hasSeen($0) }) {
@@ -537,15 +537,17 @@ struct PhoneCards<Content: View>: View {
                         }
                     }
             }
-                .disabled(!canPagePrevious).accessibilityIdentifier("previous-card")
+                .disabled(!canPagePrevious).accessibilityIdentifier("previous-card") }
             Group {
                 if let held = deck.heldEntry {
                     PhoneSwipeUndoCapsule(label: held.label, startedAt: deck.holdStartedAt ?? Date(),
                                           duration: PhoneSwipeDecideMotion.undoHoldSeconds,
                                           reduceMotion: reduceMotion, undo: undoHeld)
+                        .frame(maxWidth: undoAlone ? messageContext.pillRoom(call: session.call.on) : nil)
                 } else if let words = deck.notSent {
                     // INF-11143: a held choice that was not sent says why, in the count's place, for the length of a hold.
                     Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted).lineLimit(1).minimumScaleFactor(0.8)
+                        .frame(maxWidth: undoAlone ? messageContext.pillRoom(call: session.call.on) : nil)
                         .frame(minHeight: 44).accessibilityIdentifier("swipe-not-sent")
                 } else {
                     PhoneCardPagerButton(items: visibleStack.map { .init(id: $0.id, title: $0.title) }, label: pagerLabel) { id in
@@ -562,7 +564,7 @@ struct PhoneCards<Content: View>: View {
                         .presentationCompactAdaptation(.popover)
                 }
             }
-            Button { page(1) } label: {
+            if !undoAlone { Button { page(1) } label: {
                 Label(PhoneMessages.uiCardStackNext(), systemImage: "chevron.right").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                     .overlay(alignment: .topTrailing) {
                         if visibleStack.dropFirst(visibleIndex + 1).contains(where: { !hasSeen($0) }) {
@@ -572,10 +574,10 @@ struct PhoneCards<Content: View>: View {
             }
                 .disabled(!canPageNext).accessibilityIdentifier("next-card")
                 // In the pill "N new" reaches 2 points into this touch area, which stays whole on top.
-                .zIndex(1)
+                .zIndex(1) }
             // INF-1524, the captain's pick: on Home a new card is counted here rather than in a pill over the stage.
             // INF-4541: in the desktop's badge look, a press showing the first new card in the stack's order.
-            if !unshown.isEmpty {
+            if !undoAlone, !unshown.isEmpty {
                 Button { showNew() } label: {
                     let words = PhoneMessages.uiCardStackNew(count: fresh.count)
                     Text(words).textCase(.uppercase).font(PhoneFont.micro).fontWeight(.medium).tracking(PhoneFont.labelTracking)
@@ -588,9 +590,12 @@ struct PhoneCards<Content: View>: View {
                     .padding(.leading, -newShift).padding(.trailing, newShift)
             }
         }
+        // The pill keeps the width it had before Undo, so neither the card nor the message box moves as a choice lands.
+        .frame(minWidth: undoAlone ? messageContext.restingPagerWidth : nil)
         // Measured as it stands, under the card or in the pill, for the bottom row's fit (`PhoneLayout.besideRowFits`).
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
             if messageContext.pagerWidth != width { messageContext.pagerWidth = width }
+            if !undoAlone { messageContext.restingPagerWidth = width }
         }
         .background {
             PhonePagerKeys(previous: canPagePrevious ? { page(-1) } : nil, next: canPageNext ? { page(1) } : nil,
@@ -603,6 +608,10 @@ struct PhoneCards<Content: View>: View {
     private var newDot: some View {
         Circle().fill(PhoneTheme.accent).frame(width: 6, height: 6).padding(10).accessibilityHidden(true)
     }
+    /// Undo, or why a choice was not sent, has the whole pill while the pager stands beside the message box: with the
+    /// chevrons and "N new" beside it the pill outgrew the row, so the pager moved under the card and the card shrank as
+    /// each choice landed, and grew back four seconds later. The page keys still page.
+    private var undoAlone: Bool { messageContext.besideRow && (deck.heldEntry != nil || deck.notSent != nil) }
     private var pagerLabel: String { past != nil ? PhoneMessages.phoneCardsPagerPast() : PhoneMessages.phoneCardsPagerPosition(position: String(visibleIndex + 1), total: String(visibleStack.count)) }
     private var fresh: [PhoneCard] {
         // Read once: finding the shown card goes over the whole stack while a sent choice hides its card.

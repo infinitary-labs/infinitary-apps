@@ -169,10 +169,11 @@ export function WaysSection({
             title={m.settingsDevicesAddressTitle()}
             description={here(WAYS_WORDS.noNetwork)}
             control={
-              <span className="fm-devices-address">
-                {firstMateName
-                  ? m.settingsDevicesAddressOnly({ place: firstMateName })
-                  : m.settingsDevicesAddressOnlyHere()}
+              <span className="fm-devices-address" style={{ fontFamily: "var(--font-ui)" }}>
+                {/* Named only from a view; here it is one worded phrase, never English glued in. */}
+                {here(HERE.this) === HERE.this
+                  ? m.settingsDevicesAddressOnlyHere()
+                  : m.settingsDevicesAddressOnly({ place: here(HERE.this) })}
               </span>
             }
           />

@@ -1,6 +1,7 @@
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import { useEffect, useState } from "react";
 
+/** The first mate's computer's policy, read once and followed on every push; null before the read. */
 export function useManagedPolicy(): ManagedPolicy | null {
   return useManagedPolicyRead().policy;
 }
@@ -13,6 +14,8 @@ export function useManagedPolicyRead() {
 
   useEffect(() => {
     let live = true;
+    // A push can overtake the read's answer, which is then the older of the
+    // two (docs/connection.md, "Pacing and liveness"), so it never replaces one.
     let pushed = false;
     void window.infinitary.policy
       .get()

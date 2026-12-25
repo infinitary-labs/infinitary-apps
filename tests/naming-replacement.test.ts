@@ -23,6 +23,10 @@ vi.mock("../src/core/utilityQos", async (importOriginal) =>
   (await import("./helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
+// Five times the slowest case's fastest run on the Linux check machine
+// (1.1 s), rounded up (docs/test-cohorts.md, "Budgets").
+vi.setConfig({ testTimeout: 10_000 });
+
 // Issue #755: a legacy custom manifest remains readable but its pattern is not a second authority over the writer.
 const BUNDLE = join(__dirname, "../resources/runbooks");
 const CODE: RunbookFacts = {

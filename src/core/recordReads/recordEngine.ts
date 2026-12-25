@@ -76,6 +76,8 @@ export class RecordReadEngine {
     const steps = new Map<number, RecordChild>();
     if (this.index && reads.some(({ request }) => readsWords(request)))
       this.index.catchUpForSearch();
+    else if (this.index && reads.some(({ request }) => request.kind === "closed"))
+      this.index.catchUpForClosedSearch();
     for (const { id, request } of reads) {
       if (request.kind !== "indexStep" || !this.index) continue;
       try {
@@ -198,7 +200,7 @@ export class RecordReadEngine {
   }
 }
 
-/** A read that searches the word index, which catches it up first. */
+/** A read that searches every task by its words, which catches the index up first. */
 function readsWords(request: RecordRead): boolean {
   return (
     (request.kind === "tasks" && Boolean(request.input.text?.trim())) ||

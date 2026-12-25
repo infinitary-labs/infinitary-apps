@@ -3608,7 +3608,7 @@
     <plurals name="nowPanelBoardDroppedToggle">
         <item quantity="other">Đã bỏ qua · %1$s</item>
     </plurals>
-    <string name="nowPanelBoardEarlierCapped">Tìm kiếm dừng ở các kết quả mới nhất. Nhập thêm mã hoặc tiêu đề để thu hẹp.</string>
+    <string name="nowPanelBoardEarlierCapped">Tìm kiếm dừng ở các kết quả đầu tiên. Nhập thêm một từ để thu hẹp.</string>
     <string name="nowPanelBoardEarlierReading">Đang tìm các tác vụ cũ hơn…</string>
     <string name="nowPanelBoardEarlierUnavailable">Hiện không thể xem kết quả cũ hơn. Xong · 7 ng vẫn liệt kê các tác vụ trong tuần này.</string>
     <string name="nowPanelBoardEmptyBacklog">Không có gì trong kho chờ</string>
@@ -9905,6 +9905,12 @@
     </plurals>
     <string name="taskMarkersAdded">Đã gắn mã đánh dấu cho tác vụ này: %1$s.</string>
     <string name="taskMarkersRemoved">Đã gỡ mã đánh dấu khỏi tác vụ này: %1$s.</string>
+    <string name="taskMatchAnswer">Trong câu trả lời của bạn</string>
+    <string name="taskMatchCard">Trong một thẻ</string>
+    <string name="taskMatchGoal">Trong mục tiêu</string>
+    <string name="taskMatchMessage">Trong tin nhắn của bạn</string>
+    <string name="taskMatchReply">Trong một lời đáp</string>
+    <string name="taskMatchReport">Trong một báo cáo</string>
     <string name="taskMoveCrashHeld">Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.</string>
     <string name="taskMoveWithFirstmate">Tác vụ đang ở chỗ thuyền phó của bạn.</string>
     <string name="taskNextMoveCrewStopped">Thủy thủ của tác vụ đã dừng nó %1$s trước và chuyển về Kho chờ: %3$s. Đang chờ: %2$s, và không có gì quay lại rà soát cho đến khi nó bắt đầu.</string>

@@ -173,6 +173,10 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// from an older Mac. The phone shows them and filters by them, and never changes them.
     public let tags: [Tag]?
     public struct Tag: Decodable, Sendable { public let id: String; public let name: String }
+    /// On a row a search of earlier work found, where the typed words matched (`foundTaskViewSchema.match`); absent on
+    /// every other row, and from an older Mac.
+    public let match: Match?
+    public struct Match: Decodable, Sendable { public let `in`: String; public let snippet: String? }
     /// INF-2935, piece 2: what the Mac's task record reads beyond the facts above (src/shared/tasks.ts
     /// `taskDetailSchema`), each optional so an older Mac's record still decodes. The board row carries the first four.
     public let blocks: [String]?

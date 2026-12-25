@@ -31,6 +31,16 @@ A task you asked to keep waiting behind another task comes back to your first ma
 Click a row to open the task.
 If a card on it waits for you, that card comes forward first.
 
+### Find earlier work
+
+Press **Search tasks** in the Tasks header and type a key or a few words.
+The groups narrow to the tasks whose key or title holds what you typed.
+Under **earlier**, you also find finished and dropped work by words anywhere in its record: its goal, a report, a card, your answers, your messages and the replies on its cards.
+A line under a title says where the words were, such as "In a report", with the words around them.
+It finds words, not meanings, so "login" does not find "sign-in".
+Put words in quotes to find them side by side.
+**Search tasks** on your phone finds the same work.
+
 ### The mark beside each task
 
 Each row in Tasks starts with a small mark.
@@ -84,7 +94,7 @@ The board shows Waiting on you at the top, then three columns: Backlog, Queued a
 <img class="picture-light" src="/pictures/task-board-light.webp" alt="The task board: a row of the project's tags, one task waiting on you at the top, then the Backlog, Queued and Working columns." width="876" height="493" />
 
 Its views also list the whole backlog, Done · 7d, and work dropped this week.
-Type a key or title in **Find a task** to narrow every lane, including older done work.
+Type words in **Find a task** to narrow every lane by key or title; **Earlier matches** lists older done work that holds the words anywhere in its record.
 When your project has tags, the board shows a row of them, and pressing one narrows the board to its tasks; see [Tags](#tags).
 
 To move a task, drag its tile to another column, or use its ⋯ menu:

@@ -5374,7 +5374,10 @@
           "createdAt": 1793444400000,
           "updatedAt": 1793984340000,
           "startedAt": 1793024400000,
-          "closedAt": 1793504400000
+          "closedAt": 1793504400000,
+          "match": {
+            "in": "title"
+          }
         },
         {
           "id": "t-2802",
@@ -5382,7 +5385,7 @@
           "projectId": "p-inf",
           "parentId": null,
           "kind": "work",
-          "title": "Rope the harbour bell",
+          "title": "Rope the bell",
           "goal": null,
           "priority": 2,
           "status": "dropped",
@@ -5411,7 +5414,136 @@
           "createdAt": 1793414400000,
           "updatedAt": 1793984340000,
           "startedAt": null,
-          "closedAt": 1793564400000
+          "closedAt": 1793564400000,
+          "match": {
+            "in": "goal",
+            "snippet": "Rope the harbour bell before winter."
+          }
+        },
+        {
+          "id": "t-2803",
+          "key": "INF-2803",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Order new fenders",
+          "goal": null,
+          "priority": 2,
+          "status": "done",
+          "activity": null,
+          "closedReason": "landed",
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": null,
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793390400000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1792880400000,
+          "closedAt": 1793432400000,
+          "match": {
+            "in": "report",
+            "ref": "41",
+            "snippet": "…along the harbour wall, one every four metres"
+          }
+        },
+        {
+          "id": "t-2804",
+          "key": "INF-2804",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Choose the paint",
+          "goal": null,
+          "priority": 2,
+          "status": "done",
+          "activity": null,
+          "closedReason": "landed",
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": null,
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793396400000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1793012400000,
+          "closedAt": 1793498400000,
+          "match": {
+            "in": "card answer",
+            "ref": "card-paint",
+            "snippet": "Harbour grey, two coats"
+          }
+        },
+        {
+          "id": "t-2805",
+          "key": "INF-2805",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Read the tide tables",
+          "goal": null,
+          "priority": 2,
+          "status": "done",
+          "activity": null,
+          "closedReason": "landed",
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": null,
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793402400000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1792988400000,
+          "closedAt": 1793486400000,
+          "match": {
+            "in": "somewhere new",
+            "snippet": "harbour"
+          }
         },
         {
           "id": "t-2911",
@@ -5601,8 +5733,20 @@
         {
           "section": "earlier",
           "folds": false,
-          "count": 2,
+          "count": 5,
           "rows": [
+            {
+              "key": "INF-2801",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "done",
+              "reason": ""
+            },
             {
               "key": "INF-2802",
               "depth": 0,
@@ -5613,10 +5757,46 @@
                 "reach": "out of reach"
               },
               "mark": "dropped",
-              "reason": ""
+              "reason": "",
+              "match": {
+                "place": "In its goal",
+                "snippet": "Rope the harbour bell before winter."
+              }
             },
             {
-              "key": "INF-2801",
+              "key": "INF-2803",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "done",
+              "reason": "",
+              "match": {
+                "place": "In a report",
+                "snippet": "…along the harbour wall, one every four metres"
+              }
+            },
+            {
+              "key": "INF-2804",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "done",
+              "reason": "",
+              "match": {
+                "place": "In your answer",
+                "snippet": "Harbour grey, two coats"
+              }
+            },
+            {
+              "key": "INF-2805",
               "depth": 0,
               "word": "",
               "trailing": {
@@ -11874,6 +12054,9 @@
           "updatedAt": 1793984340000,
           "startedAt": 1793024400000,
           "closedAt": 1793504400000,
+          "match": {
+            "in": "title"
+          },
           "tags": [
             {
               "id": "tag-bug",
@@ -11888,7 +12071,7 @@
           "projectId": "p-inf",
           "parentId": null,
           "kind": "work",
-          "title": "Rope the harbour bell",
+          "title": "Rope the bell",
           "goal": null,
           "priority": 2,
           "status": "dropped",
@@ -11917,7 +12100,136 @@
           "createdAt": 1793414400000,
           "updatedAt": 1793984340000,
           "startedAt": null,
-          "closedAt": 1793564400000
+          "closedAt": 1793564400000,
+          "match": {
+            "in": "goal",
+            "snippet": "Rope the harbour bell before winter."
+          }
+        },
+        {
+          "id": "t-2803",
+          "key": "INF-2803",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Order new fenders",
+          "goal": null,
+          "priority": 2,
+          "status": "done",
+          "activity": null,
+          "closedReason": "landed",
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": null,
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793390400000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1792880400000,
+          "closedAt": 1793432400000,
+          "match": {
+            "in": "report",
+            "ref": "41",
+            "snippet": "…along the harbour wall, one every four metres"
+          }
+        },
+        {
+          "id": "t-2804",
+          "key": "INF-2804",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Choose the paint",
+          "goal": null,
+          "priority": 2,
+          "status": "done",
+          "activity": null,
+          "closedReason": "landed",
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": null,
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793396400000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1793012400000,
+          "closedAt": 1793498400000,
+          "match": {
+            "in": "card answer",
+            "ref": "card-paint",
+            "snippet": "Harbour grey, two coats"
+          }
+        },
+        {
+          "id": "t-2805",
+          "key": "INF-2805",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Read the tide tables",
+          "goal": null,
+          "priority": 2,
+          "status": "done",
+          "activity": null,
+          "closedReason": "landed",
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": null,
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793402400000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1792988400000,
+          "closedAt": 1793486400000,
+          "match": {
+            "in": "somewhere new",
+            "snippet": "harbour"
+          }
         },
         {
           "id": "t-2911",
@@ -16418,7 +16730,10 @@
           "createdAt": 1793444400000,
           "updatedAt": 1793984340000,
           "startedAt": 1793024400000,
-          "closedAt": 1793504400000
+          "closedAt": 1793504400000,
+          "match": {
+            "in": "title"
+          }
         },
         {
           "id": "t-2802",
@@ -16426,7 +16741,7 @@
           "projectId": "p-inf",
           "parentId": null,
           "kind": "work",
-          "title": "Rope the harbour bell",
+          "title": "Rope the bell",
           "goal": null,
           "priority": 2,
           "status": "dropped",
@@ -16455,7 +16770,136 @@
           "createdAt": 1793414400000,
           "updatedAt": 1793984340000,
           "startedAt": null,
-          "closedAt": 1793564400000
+          "closedAt": 1793564400000,
+          "match": {
+            "in": "goal",
+            "snippet": "Rope the harbour bell before winter."
+          }
+        },
+        {
+          "id": "t-2803",
+          "key": "INF-2803",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Order new fenders",
+          "goal": null,
+          "priority": 2,
+          "status": "done",
+          "activity": null,
+          "closedReason": "landed",
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": null,
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793390400000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1792880400000,
+          "closedAt": 1793432400000,
+          "match": {
+            "in": "report",
+            "ref": "41",
+            "snippet": "…along the harbour wall, one every four metres"
+          }
+        },
+        {
+          "id": "t-2804",
+          "key": "INF-2804",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Choose the paint",
+          "goal": null,
+          "priority": 2,
+          "status": "done",
+          "activity": null,
+          "closedReason": "landed",
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": null,
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793396400000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1793012400000,
+          "closedAt": 1793498400000,
+          "match": {
+            "in": "card answer",
+            "ref": "card-paint",
+            "snippet": "Harbour grey, two coats"
+          }
+        },
+        {
+          "id": "t-2805",
+          "key": "INF-2805",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Read the tide tables",
+          "goal": null,
+          "priority": 2,
+          "status": "done",
+          "activity": null,
+          "closedReason": "landed",
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": null,
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793402400000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1792988400000,
+          "closedAt": 1793486400000,
+          "match": {
+            "in": "somewhere new",
+            "snippet": "harbour"
+          }
         },
         {
           "id": "t-2911",
@@ -16624,8 +17068,20 @@
         {
           "section": "earlier",
           "folds": false,
-          "count": 2,
+          "count": 5,
           "rows": [
+            {
+              "key": "INF-2801",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "done",
+              "reason": ""
+            },
             {
               "key": "INF-2802",
               "depth": 0,
@@ -16636,10 +17092,46 @@
                 "reach": "out of reach"
               },
               "mark": "dropped",
-              "reason": ""
+              "reason": "",
+              "match": {
+                "place": "In its goal",
+                "snippet": "Rope the harbour bell before winter."
+              }
             },
             {
-              "key": "INF-2801",
+              "key": "INF-2803",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "done",
+              "reason": "",
+              "match": {
+                "place": "In a report",
+                "snippet": "…along the harbour wall, one every four metres"
+              }
+            },
+            {
+              "key": "INF-2804",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "done",
+              "reason": "",
+              "match": {
+                "place": "In your answer",
+                "snippet": "Harbour grey, two coats"
+              }
+            },
+            {
+              "key": "INF-2805",
               "depth": 0,
               "word": "",
               "trailing": {

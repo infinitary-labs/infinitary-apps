@@ -29,7 +29,7 @@
     "many": "Abandonadas · {count}",
     "other": "Abandonadas · {count}"
   },
-  "nowPanelBoardEarlierCapped": "La búsqueda se detiene en sus coincidencias más recientes. Escribe más de una clave o un título para acotarlas.",
+  "nowPanelBoardEarlierCapped": "La búsqueda se detiene en sus primeras coincidencias. Escribe otra palabra para acotarlas.",
   "nowPanelBoardEarlierReading": "Buscando tareas anteriores…",
   "nowPanelBoardEarlierUnavailable": "Los resultados anteriores no están disponibles ahora. Terminadas · 7 d sigue listando las de esta semana.",
   "nowPanelBoardEmptyBacklog": "Nada en pendientes",

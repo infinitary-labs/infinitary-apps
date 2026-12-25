@@ -685,7 +685,14 @@ It lands on the task's record as the captain's, naming the panel: `inf:task:run`
 The app's own panels name none, as they carry no maker's name: their moves read as the record's own buttons' do (`panelTasks`'s `own`).
 The same grant gives `PanelProps.tasks.pin(taskId, pinned)` (INF-3127): it pins or unpins the task at the top of the Tasks panel through `inf:task:pin`, a fact on the task rather than a move, gated as a move is and naming the panel on the task's timeline line (`data.panel`) the same way.
 `tasks.detail` joins the panel reads with its `{ id }` argument (`reads.subscribe("tasks.detail", { id }, listener)`), so a never-started Drop task can send the `review` its `dropEffects` list.
-`tasks.search` joins them too, with its `{ query }` argument: the app's own search over every task, closed ones included, so a panel's Find lists done and dropped work the board no longer carries.
+`tasks.search` joins them too,
+with its `{ query }` argument:
+the app's own search over every task,
+closed ones included,
+so a panel's Find lists done and dropped work the board no longer carries,
+found by words anywhere in its record,
+each row with where they matched (`match`,
+which `taskMatchLine` in `@infinitary/ui` words).
 Each live or dropped work row of the board says which lifecycle moves it allows now, and why not (`TaskView.moves`, `taskMovesOf` in `src/shared/taskMoves.ts`, from `recordBarOf` and the task service's queue guard), and whether its waiting card settles with a merge (`waitingCardMerges`); `presentTask` recomputes both when the stack shows another card for the task, or none.
 
 ### Changing settings

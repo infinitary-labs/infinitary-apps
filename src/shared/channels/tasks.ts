@@ -25,6 +25,7 @@ import {
   taskBrowserSizeSchema,
 } from "../taskBrowser";
 import {
+  foundTaskViewSchema,
   TASK_KEYS_PER_READ,
   taskBoardReadSchema,
   taskBoardSchema,
@@ -121,15 +122,16 @@ export const taskChannels = {
     request: z.tuple([z.string().min(1).max(64), z.string().min(1).max(512)]),
     response: crewPictureSchema.nullable(),
   },
-  // Closed work the board no longer lists, found by typed text (FI3-579
-  // piece 3): the Tasks filter's "earlier" group. Empty text finds nothing.
+  // Closed work the board no longer lists, found by words anywhere in its
+  // record (FI3-579 piece 3, INF-8383 part 2), each row with where they
+  // matched: the Tasks filter's "earlier" group. Empty text finds nothing.
   // `{ board: true }` lists the board's rows whose goal holds it first.
   "inf:tasks:search": {
     effect: "read",
     surface: "core",
     reach: "views",
     request: z.tuple([z.string().max(200), taskSearchReadSchema.optional()]),
-    response: z.array(taskViewSchema),
+    response: z.array(foundTaskViewSchema),
   },
   // The recorded tasks with exactly these keys, live or closed at any age
   // (INF-3896): the window looks up every task key it draws that the board

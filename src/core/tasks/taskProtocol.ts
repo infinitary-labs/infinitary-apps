@@ -10,9 +10,11 @@ import {
 import type { FmEvent } from "@shared/events";
 import { onLanguageChange } from "@shared/i18n/current";
 import { foldForSearch } from "@shared/searchText";
+import type { TaskMatchView } from "@shared/taskMatch";
 import {
   BOARD_RECENT_MS,
   diffTaskBoards,
+  type FoundTaskView,
   type ProjectView,
   type TaskBoard,
   type TaskBoardRead,
@@ -24,6 +26,7 @@ import {
 import type { WorkPosture } from "@shared/workPosture";
 import type { TaskEvent } from "../storage/taskEventStore";
 import { oldestFirst, type TaskRecord } from "../storage/taskRecords";
+import type { TaskMatch } from "../storage/taskSearch";
 import {
   type BoardCache,
   type BoardReads,
@@ -179,6 +182,14 @@ export function onTurnAfterTimers(run: () => void): () => void {
     clearTimeout(timer);
     if (immediate) clearImmediate(immediate);
   };
+}
+
+/**
+ * A match as the captain's own views read it: an unsafe reader's words without
+ * the fence an agent's list keeps, as the record shows them, on one line.
+ */
+function matchView({ marked: _, snippet, ...match }: TaskMatch): TaskMatchView {
+  return snippet === undefined ? match : { ...match, snippet: snippet.replace(/\s+/g, " ") };
 }
 
 /** The tasks whose cards are minimized: the board shows them however old. */
@@ -510,23 +521,27 @@ export class TaskProtocol {
   /**
    * Closed work the panel does not list - dropped work of any age, any work
    * closed before the board's window, and a question, decision or operation
-   * closed within it (the panel lists only work as landed) - whose key, title or goal holds
-   * the typed text (FI3-579 piece 3). Empty text finds nothing, so nothing
-   * earlier is ever listed unasked. Newest closed first, at most
-   * `SEARCH_LIMIT`; card and report text is never searched. The record
+   * closed within it (the panel lists only work as landed) - that the typed
+   * words find anywhere in its record (FI3-579 piece 3, INF-8383 part 2),
+   * each with its `match`, in the search's own order (`selectClosedTasks`).
+   * Empty text finds nothing, so nothing earlier is ever listed unasked. At
+   * most `SEARCH_LIMIT`. The record
    * process finds the matches when the host has one (`searchClosed`), so a
    * burst of lookups never walks the closed history on the main thread.
    * With `{ board: true }`, the board's rows whose goal holds the text come
    * first, and the closed matches follow without any task already listed,
    * since a dropped task or a question closed this week is on both.
    */
-  async search(text: string, read?: TaskSearchRead): Promise<TaskView[]> {
+  async search(text: string, read?: TaskSearchRead): Promise<FoundTaskView[]> {
     if (!foldForSearch(text.trim())) return [];
     const input = { text, recentFrom: this.now() - BOARD_RECENT_MS, limit: SEARCH_LIMIT };
-    const { ids } = this.options.searchClosed
+    const { ids, matches } = this.options.searchClosed
       ? await this.options.searchClosed(input)
       : this.options.tasks.searchClosed(input);
-    const closed = this.foundViews(ids);
+    const closed = this.foundViews(ids).map((view): FoundTaskView => {
+      const match = matches[view.id];
+      return match ? { ...view, match: matchView(match) } : view;
+    });
     if (!read?.board) return closed;
     const onBoard = this.boardGoalMatches(text);
     const listed = new Set(onBoard.map((row) => row.id));

@@ -3608,7 +3608,7 @@
     <plurals name="nowPanelBoardDroppedToggle">
         <item quantity="other">已放棄 · %1$s</item>
     </plurals>
-    <string name="nowPanelBoardEarlierCapped">搜尋只會顯示最新的相符項目。多輸入一些編號或標題來縮小範圍。</string>
+    <string name="nowPanelBoardEarlierCapped">搜尋只會顯示最前面的相符項目。再輸入一個詞來縮小範圍。</string>
     <string name="nowPanelBoardEarlierReading">正在尋找較早的任務…</string>
     <string name="nowPanelBoardEarlierUnavailable">目前無法取得較早的結果。「已完成 · 7 天」仍會列出本週的任務。</string>
     <string name="nowPanelBoardEmptyBacklog">待辦清單是空的</string>
@@ -9905,6 +9905,12 @@
     </plurals>
     <string name="taskMarkersAdded">這項任務加上了標識：%1$s。</string>
     <string name="taskMarkersRemoved">這項任務拿掉了標識：%1$s。</string>
+    <string name="taskMatchAnswer">在你的回答中</string>
+    <string name="taskMatchCard">在卡片中</string>
+    <string name="taskMatchGoal">在目標中</string>
+    <string name="taskMatchMessage">在你的訊息中</string>
+    <string name="taskMatchReply">在討論串中</string>
+    <string name="taskMatchReport">在回報中</string>
     <string name="taskMoveCrashHeld">應用程式在它的回合中意外停止了兩次，所以由你的大副決定如何繼續。</string>
     <string name="taskMoveWithFirstmate">它在你的大副手上。</string>
     <string name="taskNextMoveCrewStopped">它的船員在 %1$s 前停止了它並移到待辦清單：%3$s。它在等待：%2$s。在它開始之前，不會有任何內容回到審查。</string>

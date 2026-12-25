@@ -88,6 +88,19 @@
           "home-first"
         ],
         "unknown": "installation"
+      },
+      {
+        "members": [
+          "key",
+          "title",
+          "goal",
+          "report",
+          "card",
+          "card answer",
+          "captain's message",
+          "thread reply"
+        ],
+        "unknown": "title"
       }
     ],
     "refusals": "The home checks more than these shapes can say, such as sizes in bytes and rules across fields. Its refusal comes back as the result's error."
@@ -116798,6 +116811,33 @@
                 {
                   "type": "null"
                 }
+              ]
+            },
+            "match": {
+              "type": "object",
+              "properties": {
+                "in": {
+                  "type": "string",
+                  "enum": [
+                    "key",
+                    "title",
+                    "goal",
+                    "report",
+                    "card",
+                    "card answer",
+                    "captain's message",
+                    "thread reply"
+                  ]
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "in"
               ]
             }
           },

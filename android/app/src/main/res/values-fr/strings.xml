@@ -3858,7 +3858,7 @@
         <item quantity="many">Écartées · %1$s</item>
         <item quantity="other">Écartées · %1$s</item>
     </plurals>
-    <string name="nowPanelBoardEarlierCapped">La recherche s’arrête à ses résultats les plus récents. Tapez davantage d’une clé ou d’un titre pour les affiner.</string>
+    <string name="nowPanelBoardEarlierCapped">La recherche s’arrête à ses premiers résultats. Tapez un autre mot pour les affiner.</string>
     <string name="nowPanelBoardEarlierReading">Recherche de tâches plus anciennes…</string>
     <string name="nowPanelBoardEarlierUnavailable">Les résultats plus anciens sont indisponibles pour l’instant. Terminées · 7 j liste toujours celles de cette semaine.</string>
     <string name="nowPanelBoardEmptyBacklog">Rien dans la réserve</string>
@@ -10559,6 +10559,12 @@
     </plurals>
     <string name="taskMarkersAdded">Marqueurs ajoutés à cette tâche : %1$s.</string>
     <string name="taskMarkersRemoved">Marqueurs retirés de cette tâche : %1$s.</string>
+    <string name="taskMatchAnswer">Dans votre réponse</string>
+    <string name="taskMatchCard">Dans une carte</string>
+    <string name="taskMatchGoal">Dans son objectif</string>
+    <string name="taskMatchMessage">Dans votre message</string>
+    <string name="taskMatchReply">Dans une réponse du fil</string>
+    <string name="taskMatchReport">Dans un rapport</string>
     <string name="taskMoveCrashHeld">L\'app s\'est arrêtée de façon inattendue deux fois pendant son tour, donc votre second choisit comment elle continue.</string>
     <string name="taskMoveWithFirstmate">Elle est entre les mains de votre second.</string>
     <string name="taskNextMoveCrewStopped">Son équipier l’a arrêtée il y a %1$s et l’a déplacée dans Réserve : %3$s. Elle attend : %2$s, et rien ne retourne en revue avant qu’elle démarre.</string>

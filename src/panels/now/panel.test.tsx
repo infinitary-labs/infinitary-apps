@@ -100,6 +100,23 @@ describe("the earlier group", () => {
     expect(html).toContain("data-now-dot");
     expect(html).toContain('data-now-status="done"');
   });
+
+  // INF-8383's approved plan, part 2: "Each found row shows one muted line
+  // saying where the words matched, with the snippet." The title's own match
+  // is on the row already.
+  it("says under the title where the words matched, and nothing for a match the title shows", () => {
+    const inReport = group("earlier", true, {
+      ...earlierTask,
+      match: { in: "report", ref: "7", snippet: "…idle rows close themselves" },
+    });
+    expect(inReport).toContain(
+      '<span data-now-match="">In a report · <bdi>…idle rows close themselves</bdi></span>',
+    );
+    expect(inReport).toContain('· Done · In a report: …idle rows close themselves"');
+    expect(group("earlier", true, { ...earlierTask, match: { in: "title" } })).not.toContain(
+      "data-now-match",
+    );
+  });
 });
 
 describe("a row lit by a rest elsewhere in the window (INF-237)", () => {

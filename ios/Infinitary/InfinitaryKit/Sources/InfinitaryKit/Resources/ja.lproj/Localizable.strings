@@ -3230,7 +3230,7 @@
 "nowPanelBoardDragStarted" = "列までドラッグしてください。各列に、ドロップしたときの動作が表示されます。";
 "nowPanelBoardDropAsks" = "「タスクを取りやめ」は一度だけ確認します。キャンセルしても何も書き込まれません。";
 "nowPanelBoardDropChanged" = "%1$@ が変更されました。ドロップする前にもう一度確認してください。";
-"nowPanelBoardEarlierCapped" = "検索は最新の一致で止まります。キーやタイトルをもっと入力して絞り込んでください。";
+"nowPanelBoardEarlierCapped" = "検索は最初の一致で止まります。単語を追加して絞り込んでください。";
 "nowPanelBoardEarlierReading" = "以前のタスクを探しています…";
 "nowPanelBoardEarlierUnavailable" = "以前の結果は現在利用できません。「完了 · 7日」には今週の分が引き続き表示されます。";
 "nowPanelBoardEmptyBacklog" = "バックログは空です";
@@ -8921,6 +8921,12 @@
 "taskLeftoversEvidence" = "証拠フォルダ、%1$@";
 "taskMarkersAdded" = "このタスクにマーカーを付けました: %1$@。";
 "taskMarkersRemoved" = "このタスクからマーカーを外しました: %1$@。";
+"taskMatchAnswer" = "あなたの回答";
+"taskMatchCard" = "カード";
+"taskMatchGoal" = "目標";
+"taskMatchMessage" = "あなたのメッセージ";
+"taskMatchReply" = "返信";
+"taskMatchReport" = "報告";
 "taskMoveCrashHeld" = "このタスクのターン中にアプリが予期せず2回停止したため、続け方は一等航海士が選びます。";
 "taskMoveWithFirstmate" = "一等航海士が担当しています。";
 "taskNextMoveCrewStopped" = "担当の乗組員が %1$@ 前に停止し、バックログに移動しました: %3$@。待っているもの: %2$@。開始されるまで、何もレビューに戻りません。";

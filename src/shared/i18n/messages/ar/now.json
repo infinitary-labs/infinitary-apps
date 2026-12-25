@@ -32,7 +32,7 @@
     "many": "أُسقطت · {count}",
     "other": "أُسقطت · {count}"
   },
-  "nowPanelBoardEarlierCapped": "يتوقف البحث عند أحدث نتائجه. اكتب المزيد من معرّف أو عنوان لتضييقها.",
+  "nowPanelBoardEarlierCapped": "يتوقف البحث عند أولى نتائجه. اكتب كلمة أخرى لتضييقها.",
   "nowPanelBoardEarlierReading": "جارٍ البحث عن مهام أقدم…",
   "nowPanelBoardEarlierUnavailable": "النتائج الأقدم غير متاحة الآن. لا تزال «تمّت · 7 أيام» تعرض مهام هذا الأسبوع.",
   "nowPanelBoardEmptyBacklog": "لا شيء في المهام المؤجلة",

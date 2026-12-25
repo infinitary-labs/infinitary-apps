@@ -698,9 +698,10 @@ export class TaskService {
 
   /**
    * The window's search of earlier work in this process, for a host with no
-   * record process (`TaskProtocol.search`); it returns only the matches' ids.
+   * record process (`TaskProtocol.search`), which also writes the index here.
    */
   searchClosed(input: ClosedTaskSearchInput): ClosedTaskSearch {
+    this.searchIndex?.catchUpForClosedSearch();
     return selectClosedTasks(this.options.db, input);
   }
 

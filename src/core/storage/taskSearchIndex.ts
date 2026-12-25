@@ -186,6 +186,19 @@ export const TASK_SEARCH_REFILL_SHARE = 0.5;
 type QueueRow = { kind: "task" | "event" | "card" | "ask" | "reply"; ref: string };
 type QueuedRow = QueueRow & { seq: number };
 
+/** A queued change whose task is closed or gone, or that names no row to tell by. */
+// i18n-exempt: SQL, never shown to a person
+const QUEUED_BEYOND_LIVE = `SELECT 1 FROM task_search_queue q
+  LEFT JOIN tasks t ON t.id = CASE q.kind
+    WHEN 'task' THEN q.ref
+    WHEN 'event' THEN (SELECT task_id FROM task_events WHERE id = CAST(q.ref AS INTEGER))
+    WHEN 'card' THEN (SELECT task_id FROM cards WHERE id = q.ref)
+    WHEN 'ask' THEN (SELECT task_id FROM captain_asks WHERE id = q.ref)
+    WHEN 'reply' THEN (SELECT c.task_id FROM card_messages m JOIN cards c ON c.id = m.card_id
+      WHERE m.id = CAST(q.ref AS INTEGER))
+  END
+  WHERE t.id IS NULL OR t.status NOT IN ('open', 'active') LIMIT 1`;
+
 /** The queued change that writes a part again: a part's ref is that change's. */
 const QUEUE_KIND: Record<Exclude<TaskSearchSource, "title" | "goal">, QueueRow["kind"]> = {
   report: "event",
@@ -423,6 +436,25 @@ export class TaskSearchIndex {
     } catch (caught) {
       this.failed(caught);
     }
+  }
+
+  /**
+   * The catch-up of the window's search of closed work, which reads no live
+   * task's words: it takes the queue in only while a change queued there is
+   * not known to be a live task's. The window asks again at each board push
+   * while its field holds words, and a catch-up's commit drops every task
+   * record the main process keeps, so taking in each running crewmate's
+   * report would have it build them all again at every push.
+   */
+  catchUpForClosedSearch(): void {
+    try {
+      const waits = prepared(this.db, QUEUED_BEYOND_LIVE).get() !== undefined;
+      if (!waits) return;
+    } catch (caught) {
+      this.failed(caught);
+      return;
+    }
+    this.catchUpForSearch();
   }
 
   /** Log a failure unless it is the one logged last. */

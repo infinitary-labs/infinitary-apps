@@ -31,6 +31,16 @@ Uma tarefa que você pediu para esperar atrás de outra volta ao seu imediato, q
 Clique em uma linha para abrir a tarefa.
 Se um cartão dela estiver esperando por você, esse cartão aparece primeiro.
 
+### Encontrar trabalhos anteriores {#find-earlier-work}
+
+Pressione **Buscar tarefas** no topo de Tarefas e digite uma chave ou algumas palavras.
+Os grupos passam a mostrar só as tarefas cuja chave ou título contém o que você digitou.
+Em **anteriores**, você também encontra trabalhos concluídos e abandonados por palavras em qualquer parte do registro: o objetivo, um relatório, um cartão, suas respostas, suas mensagens e as respostas nos cartões.
+Uma linha abaixo do título diz onde as palavras estavam, como “Em um relatório”, com as palavras ao redor.
+A busca encontra palavras, não significados, então “login” não encontra “entrada”.
+Coloque palavras entre aspas retas ("") para encontrá-las lado a lado.
+**Buscar tarefas** no seu celular encontra os mesmos trabalhos.
+
 ### A marca ao lado de cada tarefa {#the-mark-beside-each-task}
 
 Cada linha em Tarefas começa com uma pequena marca.
@@ -84,7 +94,7 @@ O quadro mostra Aguardando você no alto e depois três colunas: Backlog, Na fil
 <img class="picture-light" src="/pictures/task-board-light.webp" alt="O quadro de tarefas: uma fileira com as etiquetas do projeto, uma tarefa aguardando você no alto e depois as colunas Backlog, Na fila e Trabalhando." width="876" height="493" />
 
 As visualizações dele também listam o backlog inteiro, Concluídas · 7 d e o trabalho abandonado nesta semana.
-Digite uma chave ou um título em **Buscar uma tarefa** para filtrar todas as faixas, inclusive trabalhos concluídos mais antigos.
+Digite palavras em **Buscar uma tarefa** para filtrar todas as faixas por chave ou título; **Resultados anteriores** lista trabalhos concluídos mais antigos que contêm as palavras em qualquer parte do registro.
 Quando seu projeto tem etiquetas, o quadro mostra uma fileira com elas, e pressionar uma delas deixa no quadro só as tarefas que a levam; veja [Etiquetas](#tags).
 
 Para mover uma tarefa, arraste o bloco dela para outra coluna ou use o menu ⋯ dela:

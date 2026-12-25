@@ -3733,7 +3733,7 @@
         <item quantity="one">Aufgegeben · %1$s</item>
         <item quantity="other">Aufgegeben · %1$s</item>
     </plurals>
-    <string name="nowPanelBoardEarlierCapped">Die Suche endet bei ihren neuesten Treffern. Tipp mehr von einem Schlüssel oder Titel, um sie einzugrenzen.</string>
+    <string name="nowPanelBoardEarlierCapped">Die Suche endet bei ihren ersten Treffern. Tipp ein weiteres Wort, um sie einzugrenzen.</string>
     <string name="nowPanelBoardEarlierReading">Frühere Aufgaben werden gesucht …</string>
     <string name="nowPanelBoardEarlierUnavailable">Frühere Ergebnisse sind gerade nicht verfügbar. „Fertig · 7 T.“ listet weiterhin die dieser Woche.</string>
     <string name="nowPanelBoardEmptyBacklog">Nichts im Backlog</string>
@@ -10232,6 +10232,12 @@
     </plurals>
     <string name="taskMarkersAdded">Marker an dieser Aufgabe hinzugefügt: %1$s.</string>
     <string name="taskMarkersRemoved">Marker von dieser Aufgabe entfernt: %1$s.</string>
+    <string name="taskMatchAnswer">In deiner Antwort</string>
+    <string name="taskMatchCard">In einer Karte</string>
+    <string name="taskMatchGoal">Im Ziel</string>
+    <string name="taskMatchMessage">In deiner Nachricht</string>
+    <string name="taskMatchReply">In einer Antwort im Verlauf</string>
+    <string name="taskMatchReport">In einem Bericht</string>
     <string name="taskMoveCrashHeld">Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.</string>
     <string name="taskMoveWithFirstmate">Sie liegt bei deinem ersten Offizier.</string>
     <string name="taskNextMoveCrewStopped">Ihr Crewmitglied hat sie vor %1$s gestoppt und ins Backlog verschoben: %3$s. Sie wartet auf: %2$s, und nichts geht zurück ins Review, bis sie startet.</string>

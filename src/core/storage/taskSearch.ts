@@ -1,4 +1,5 @@
 import { foldForSearch } from "@shared/searchText";
+import type { TaskMatchPlace } from "@shared/taskMatch";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
 import {
@@ -8,17 +9,6 @@ import {
   type TaskSearchSource,
 } from "./taskSearchParts";
 import { rewriteWords, searchPhrases, TASK_SEARCH_TOKENIZER } from "./taskSearchWords";
-
-/** Where a found task's words matched, as a list row names it. */
-export type TaskMatchPlace =
-  | "key"
-  | "title"
-  | "goal"
-  | "report"
-  | "card"
-  | "card answer"
-  | "captain's message"
-  | "thread reply";
 
 /**
  * A found task's match on a list row: where the words matched, the reference
@@ -47,6 +37,11 @@ const PLACE: Record<TaskSearchSource, TaskMatchPlace> = {
 export const TASK_MATCH_SNIPPET_CHARS = 200;
 /** How much of a snippet comes before the first matched word. */
 const SNIPPET_LEAD = 60;
+/**
+ * The same on a row a person reads, which draws the snippet on one line cut
+ * at the row's end: that line must reach the matched word.
+ */
+const ROW_SNIPPET_LEAD = 16;
 
 /** A word match: the task, its best part and that part's weighted score, and how many words it holds. */
 export type RankedTask = {
@@ -130,11 +125,19 @@ export function wordTier<T>(read: () => T, fallback: T): T {
 /**
  * Runs of spaces as one space and line breaks kept, so the words of two
  * lines, such as two answers, never read as one; a cut longer than the
- * snippet's room ended short.
+ * snippet's room ended short. `forRow` cuts it for a person's row: close
+ * before the match, and never from an earlier line.
  */
-function snippetAround(words: string, at: number): string {
-  const start = Math.max(0, at - SNIPPET_LEAD);
-  const lead = start > 0 ? words.slice(start).replace(/^\S*\s+/, "") : words;
+function snippetAround(words: string, at: number, forRow: boolean): string {
+  let start = Math.max(0, at - (forRow ? ROW_SNIPPET_LEAD : SNIPPET_LEAD));
+  if (forRow) start = Math.max(start, words.lastIndexOf("\n", at - 1) + 1);
+  // The word the cut falls in is dropped only where a space ends it before
+  // the match: a Chinese or Japanese sentence has none, and a long path may not.
+  if (start > 0 && /\S/.test(words[start - 1] ?? ""))
+    start += /^\S*\s+/.exec(words.slice(start, at))?.[0].length ?? 0;
+  // A cut between a surrogate pair leaves half a character.
+  if (/^[\uDC00-\uDFFF]/.test(words.slice(start, start + 1))) start += 1;
+  const lead = words.slice(start);
   const room = TASK_MATCH_SNIPPET_CHARS - (start > 0 ? 1 : 0);
   const flat = lead
     .slice(0, room * 4)
@@ -202,6 +205,7 @@ export function wordMatch(
   db: AppDatabase,
   ranked: RankedTask,
   typed: string,
+  forRow = false,
 ): TaskMatch | undefined {
   const part = partWords(db, ranked.source, ranked.ref, ranked.id);
   if (!part) return undefined;
@@ -216,7 +220,7 @@ export function wordMatch(
     ...(ref ? { ref } : {}),
     ...(ranked.source === "title"
       ? {}
-      : { snippet: snippetAround(part.words, firstMatch(db, part.words, typed)) }),
+      : { snippet: snippetAround(part.words, firstMatch(db, part.words, typed), forRow) }),
     ...(part.marked ? { marked: true as const } : {}),
   };
 }
@@ -226,6 +230,7 @@ export function substringMatch(
   db: AppDatabase,
   taskId: string,
   needle: string,
+  forRow = false,
 ): TaskMatch | undefined {
   const title = partWords(db, "title", taskId, taskId);
   if (title && foldForSearch(title.words).includes(needle))
@@ -236,7 +241,7 @@ export function substringMatch(
   if (at < 0) return undefined;
   return {
     in: "goal",
-    snippet: snippetAround(goal.words, at),
+    snippet: snippetAround(goal.words, at, forRow),
     ...(goal.marked ? { marked: true as const } : {}),
   };
 }

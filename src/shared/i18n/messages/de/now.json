@@ -28,7 +28,7 @@
     "one": "Aufgegeben · {count}",
     "other": "Aufgegeben · {count}"
   },
-  "nowPanelBoardEarlierCapped": "Die Suche endet bei ihren neuesten Treffern. Tipp mehr von einem Schlüssel oder Titel, um sie einzugrenzen.",
+  "nowPanelBoardEarlierCapped": "Die Suche endet bei ihren ersten Treffern. Tipp ein weiteres Wort, um sie einzugrenzen.",
   "nowPanelBoardEarlierReading": "Frühere Aufgaben werden gesucht …",
   "nowPanelBoardEarlierUnavailable": "Frühere Ergebnisse sind gerade nicht verfügbar. „Fertig · 7 T.“ listet weiterhin die dieser Woche.",
   "nowPanelBoardEmptyBacklog": "Nichts im Backlog",

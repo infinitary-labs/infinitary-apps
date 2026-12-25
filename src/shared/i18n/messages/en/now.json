@@ -28,7 +28,7 @@
     "one": "Dropped · {count}",
     "other": "Dropped · {count}"
   },
-  "nowPanelBoardEarlierCapped": "The search stops at its newest matches. Type more of a key or title to narrow them.",
+  "nowPanelBoardEarlierCapped": "The search stops at its first matches. Type another word to narrow them.",
   "nowPanelBoardEarlierReading": "Looking for earlier tasks…",
   "nowPanelBoardEarlierUnavailable": "Earlier results are unavailable right now. Done · 7d still lists this week’s.",
   "nowPanelBoardEmptyBacklog": "Nothing in the backlog",

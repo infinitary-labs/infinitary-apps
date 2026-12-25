@@ -27,7 +27,7 @@
     "plural": "count",
     "other": "Đã bỏ qua · {count}"
   },
-  "nowPanelBoardEarlierCapped": "Tìm kiếm dừng ở các kết quả mới nhất. Nhập thêm mã hoặc tiêu đề để thu hẹp.",
+  "nowPanelBoardEarlierCapped": "Tìm kiếm dừng ở các kết quả đầu tiên. Nhập thêm một từ để thu hẹp.",
   "nowPanelBoardEarlierReading": "Đang tìm các tác vụ cũ hơn…",
   "nowPanelBoardEarlierUnavailable": "Hiện không thể xem kết quả cũ hơn. Xong · 7 ng vẫn liệt kê các tác vụ trong tuần này.",
   "nowPanelBoardEmptyBacklog": "Không có gì trong kho chờ",

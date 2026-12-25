@@ -3230,7 +3230,7 @@
 "nowPanelBoardDragStarted" = "Drag to a column. Each one says what the drop would do.";
 "nowPanelBoardDropAsks" = "Drop task asks once. Cancel writes nothing.";
 "nowPanelBoardDropChanged" = "%1$@ changed. Look at it again before dropping it.";
-"nowPanelBoardEarlierCapped" = "The search stops at its newest matches. Type more of a key or title to narrow them.";
+"nowPanelBoardEarlierCapped" = "The search stops at its first matches. Type another word to narrow them.";
 "nowPanelBoardEarlierReading" = "Looking for earlier tasks…";
 "nowPanelBoardEarlierUnavailable" = "Earlier results are unavailable right now. Done · 7d still lists this week’s.";
 "nowPanelBoardEmptyBacklog" = "Nothing in the backlog";
@@ -8921,6 +8921,12 @@
 "taskLeftoversEvidence" = "the evidence folder, %1$@";
 "taskMarkersAdded" = "Markers added to this task: %1$@.";
 "taskMarkersRemoved" = "Markers taken off this task: %1$@.";
+"taskMatchAnswer" = "In your answer";
+"taskMatchCard" = "In a card";
+"taskMatchGoal" = "In its goal";
+"taskMatchMessage" = "In your message";
+"taskMatchReply" = "In a reply";
+"taskMatchReport" = "In a report";
 "taskMoveCrashHeld" = "The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.";
 "taskMoveWithFirstmate" = "It is with your first mate.";
 "taskNextMoveCrewStopped" = "Its crewmate stopped it %1$@ ago and moved it to the backlog: %3$@. It waits until %2$@, and nothing returns to review until it starts.";

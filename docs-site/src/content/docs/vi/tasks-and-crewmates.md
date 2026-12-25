@@ -31,6 +31,16 @@ Một tác vụ bạn bảo chờ sau một tác vụ khác sẽ quay về với
 Nhấp vào một hàng để mở tác vụ.
 Nếu có thẻ trên đó đang chờ bạn, thẻ đó sẽ hiện lên trước.
 
+### Tìm công việc trước đây {#find-earlier-work}
+
+Nhấn **Tìm kiếm tác vụ** ở đầu mục Tác vụ rồi gõ một mã hoặc vài từ.
+Các nhóm thu hẹp còn những tác vụ có mã hoặc tiêu đề chứa nội dung bạn gõ.
+Trong **cũ hơn**, bạn còn tìm được công việc đã xong hoặc đã bỏ qua theo từ ở bất cứ đâu trong hồ sơ của nó: mục tiêu, báo cáo, thẻ, câu trả lời của bạn, tin nhắn của bạn và lời đáp trên các thẻ.
+Một dòng dưới tiêu đề cho biết các từ nằm ở đâu, chẳng hạn “Trong một báo cáo”, kèm những từ xung quanh.
+Tìm kiếm tìm từ chứ không tìm nghĩa, nên “login” không tìm ra “đăng nhập”.
+Đặt các từ trong dấu ngoặc kép thẳng ("") để tìm chúng đứng cạnh nhau.
+**Tìm kiếm tác vụ** trên điện thoại cũng tìm ra cùng công việc đó.
+
 ### Dấu bên cạnh mỗi tác vụ {#the-mark-beside-each-task}
 
 Mỗi hàng trong Tác vụ bắt đầu bằng một dấu nhỏ.
@@ -84,7 +94,7 @@ Bảng hiển thị Đang chờ bạn ở trên cùng, rồi ba cột: Kho chờ
 <img class="picture-light" src="/pictures/task-board-light.webp" alt="Bảng tác vụ: một hàng nhãn của dự án, một tác vụ đang chờ bạn ở trên cùng, rồi các cột Kho chờ, Đang xếp hàng và Đang làm." width="876" height="493" />
 
 Các chế độ xem của bảng còn liệt kê toàn bộ kho chờ, Xong · 7 ng, và công việc đã bỏ qua trong tuần này.
-Gõ một mã hoặc tiêu đề vào **Tìm một tác vụ** để thu hẹp mọi làn, kể cả công việc đã xong từ lâu hơn.
+Gõ từ vào **Tìm một tác vụ** để thu hẹp mọi làn theo mã hoặc tiêu đề; **Kết quả cũ hơn** liệt kê công việc đã xong từ lâu hơn có chứa các từ đó ở bất cứ đâu trong hồ sơ.
 Khi dự án của bạn có nhãn, bảng hiển thị một hàng nhãn, và nhấn vào một nhãn sẽ thu hẹp bảng về các tác vụ của nhãn đó; xem [Nhãn](#tags).
 
 Để di chuyển một tác vụ, hãy kéo ô của nó sang cột khác, hoặc dùng menu ⋯ của nó:

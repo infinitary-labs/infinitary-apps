@@ -9253,6 +9253,12 @@ public enum PhoneMessages {
     public static func `taskLeftoversOthers`(`count`: Int, `size`: String) -> String { PhoneWords.format("taskLeftoversOthers", [`count`, `size`]) }
     public static func `taskMarkersAdded`(`markers`: String) -> String { PhoneWords.format("taskMarkersAdded", [`markers`]) }
     public static func `taskMarkersRemoved`(`markers`: String) -> String { PhoneWords.format("taskMarkersRemoved", [`markers`]) }
+    public static func `taskMatchAnswer`() -> String { PhoneWords.format("taskMatchAnswer", []) }
+    public static func `taskMatchCard`() -> String { PhoneWords.format("taskMatchCard", []) }
+    public static func `taskMatchGoal`() -> String { PhoneWords.format("taskMatchGoal", []) }
+    public static func `taskMatchMessage`() -> String { PhoneWords.format("taskMatchMessage", []) }
+    public static func `taskMatchReply`() -> String { PhoneWords.format("taskMatchReply", []) }
+    public static func `taskMatchReport`() -> String { PhoneWords.format("taskMatchReport", []) }
     public static func `taskMoveCrashHeld`() -> String { PhoneWords.format("taskMoveCrashHeld", []) }
     public static func `taskMoveWithFirstmate`() -> String { PhoneWords.format("taskMoveWithFirstmate", []) }
     public static func `taskNextMoveCrewStopped`(`ago`: String, `until`: String, `why`: String) -> String { PhoneWords.format("taskNextMoveCrewStopped", [`ago`, `until`, `why`]) }
@@ -19003,6 +19009,12 @@ extension PhoneWords {
         "taskLeftoversOthers": ["count", "size"],
         "taskMarkersAdded": ["markers"],
         "taskMarkersRemoved": ["markers"],
+        "taskMatchAnswer": [],
+        "taskMatchCard": [],
+        "taskMatchGoal": [],
+        "taskMatchMessage": [],
+        "taskMatchReply": [],
+        "taskMatchReport": [],
         "taskMoveCrashHeld": [],
         "taskMoveWithFirstmate": [],
         "taskNextMoveCrewStopped": ["ago", "until", "why"],

@@ -3230,7 +3230,7 @@
 "nowPanelBoardDragStarted" = "Kéo sang một cột. Mỗi cột sẽ cho biết thao tác thả làm gì.";
 "nowPanelBoardDropAsks" = "Thao tác bỏ qua tác vụ sẽ hỏi lại một lần. Hủy sẽ không ghi gì.";
 "nowPanelBoardDropChanged" = "%1$@ đã thay đổi. Hãy xem lại trước khi bỏ qua.";
-"nowPanelBoardEarlierCapped" = "Tìm kiếm dừng ở các kết quả mới nhất. Nhập thêm mã hoặc tiêu đề để thu hẹp.";
+"nowPanelBoardEarlierCapped" = "Tìm kiếm dừng ở các kết quả đầu tiên. Nhập thêm một từ để thu hẹp.";
 "nowPanelBoardEarlierReading" = "Đang tìm các tác vụ cũ hơn…";
 "nowPanelBoardEarlierUnavailable" = "Hiện không thể xem kết quả cũ hơn. Xong · 7 ng vẫn liệt kê các tác vụ trong tuần này.";
 "nowPanelBoardEmptyBacklog" = "Không có gì trong kho chờ";
@@ -8921,6 +8921,12 @@
 "taskLeftoversEvidence" = "thư mục bằng chứng, %1$@";
 "taskMarkersAdded" = "Đã gắn mã đánh dấu cho tác vụ này: %1$@.";
 "taskMarkersRemoved" = "Đã gỡ mã đánh dấu khỏi tác vụ này: %1$@.";
+"taskMatchAnswer" = "Trong câu trả lời của bạn";
+"taskMatchCard" = "Trong một thẻ";
+"taskMatchGoal" = "Trong mục tiêu";
+"taskMatchMessage" = "Trong tin nhắn của bạn";
+"taskMatchReply" = "Trong một lời đáp";
+"taskMatchReport" = "Trong một báo cáo";
 "taskMoveCrashHeld" = "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.";
 "taskMoveWithFirstmate" = "Tác vụ đang ở chỗ thuyền phó của bạn.";
 "taskNextMoveCrewStopped" = "Thủy thủ của tác vụ đã dừng nó %1$@ trước và chuyển về Kho chờ: %3$@. Đang chờ: %2$@, và không có gì quay lại rà soát cho đến khi nó bắt đầu.";

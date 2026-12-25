@@ -23,6 +23,7 @@ import { deliverableSchema } from "./routingPolicy";
 import { projectTagViewSchema, taskTagViewSchema } from "./tags";
 import { taskBrowserFactSchema } from "./taskBrowser";
 import { taskCardHoldsShape } from "./taskFiles";
+import { taskMatchSchema } from "./taskMatch";
 import { taskPlanSchema } from "./taskPlan";
 import { effectiveTaskPoliciesSchema, taskRunsOnSchema } from "./taskPolicies";
 import { taskTimeSchema } from "./taskTime";
@@ -774,6 +775,10 @@ export const TASK_KEYS_PER_READ = 500;
 
 export const taskViewSchema: z.ZodObject<TaskViewShape> = z.object(taskViewShape);
 export type TaskView = z.infer<typeof taskViewSchema>;
+
+/** A row a search of earlier work found (`inf:tasks:search`), with why; an older home sends no `match`. */
+export const foundTaskViewSchema = taskViewSchema.extend({ match: taskMatchSchema.optional() });
+export type FoundTaskView = z.infer<typeof foundTaskViewSchema>;
 
 /**
  * Open work that has never started. The record's Drop task is offered only

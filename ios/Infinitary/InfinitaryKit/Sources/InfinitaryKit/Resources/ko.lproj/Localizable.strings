@@ -3230,7 +3230,7 @@
 "nowPanelBoardDragStarted" = "열로 끌어다 놓으세요. 각 열에 놓으면 어떻게 되는지 나와 있어요.";
 "nowPanelBoardDropAsks" = "작업 중단은 한 번 물어봐요. 취소하면 아무것도 기록하지 않아요.";
 "nowPanelBoardDropChanged" = "%1$@이(가) 바뀌었어요. 놓기 전에 다시 확인하세요.";
-"nowPanelBoardEarlierCapped" = "검색은 가장 최근 결과까지만 보여 줘요. 키나 제목을 더 입력해 범위를 좁히세요.";
+"nowPanelBoardEarlierCapped" = "검색은 처음 찾은 결과까지만 보여 줘요. 단어를 더 입력해 범위를 좁히세요.";
 "nowPanelBoardEarlierReading" = "이전 작업을 찾는 중…";
 "nowPanelBoardEarlierUnavailable" = "지금은 이전 결과를 볼 수 없어요. 완료 · 7일에는 이번 주 작업이 그대로 나와요.";
 "nowPanelBoardEmptyBacklog" = "백로그가 비어 있어요";
@@ -8923,6 +8923,12 @@
 "taskLeftoversEvidence" = "증거 폴더, %1$@";
 "taskMarkersAdded" = "이 작업에 마커를 붙였어요: %1$@.";
 "taskMarkersRemoved" = "이 작업에서 마커를 뗐어요: %1$@.";
+"taskMatchAnswer" = "내 답변";
+"taskMatchCard" = "카드";
+"taskMatchGoal" = "목표";
+"taskMatchMessage" = "내 메시지";
+"taskMatchReply" = "답장";
+"taskMatchReport" = "보고";
 "taskMoveCrashHeld" = "이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 어떻게 이어 갈지는 일등항해사가 정해요.";
 "taskMoveWithFirstmate" = "일등항해사가 맡고 있어요.";
 "taskNextMoveCrewStopped" = "담당 선원이 %1$@ 전에 중지하고 백로그로 옮겼어요: %3$@. 기다리는 것: %2$@. 시작하기 전까지는 아무것도 검토로 돌아가지 않아요.";

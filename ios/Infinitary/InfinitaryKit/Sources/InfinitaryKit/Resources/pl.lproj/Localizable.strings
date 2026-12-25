@@ -3230,7 +3230,7 @@
 "nowPanelBoardDragStarted" = "Przeciągnij do kolumny. Każda mówi, co się stanie po upuszczeniu.";
 "nowPanelBoardDropAsks" = "„Porzuć zadanie” pyta raz. „Anuluj” niczego nie zapisuje.";
 "nowPanelBoardDropChanged" = "Zadanie %1$@ się zmieniło. Przyjrzyj mu się jeszcze raz, zanim je porzucisz.";
-"nowPanelBoardEarlierCapped" = "Wyszukiwanie kończy się na najnowszych wynikach. Wpisz większą część klucza lub tytułu, aby je zawęzić.";
+"nowPanelBoardEarlierCapped" = "Wyszukiwanie kończy się na pierwszych wynikach. Wpisz kolejne słowo, aby je zawęzić.";
 "nowPanelBoardEarlierReading" = "Szukanie wcześniejszych zadań…";
 "nowPanelBoardEarlierUnavailable" = "Wcześniejsze wyniki są teraz niedostępne. „Gotowe · 7 dni” nadal pokazuje zadania z tego tygodnia.";
 "nowPanelBoardEmptyBacklog" = "Nic w backlogu";
@@ -8921,6 +8921,12 @@
 "taskLeftoversEvidence" = "folder dowodów, %1$@";
 "taskMarkersAdded" = "Znaczniki dodane do tego zadania: %1$@.";
 "taskMarkersRemoved" = "Znaczniki zdjęte z tego zadania: %1$@.";
+"taskMatchAnswer" = "W Twojej odpowiedzi";
+"taskMatchCard" = "Na karcie";
+"taskMatchGoal" = "W celu zadania";
+"taskMatchMessage" = "W Twojej wiadomości";
+"taskMatchReply" = "W odpowiedzi w wątku";
+"taskMatchReport" = "W raporcie";
 "taskMoveCrashHeld" = "Aplikacja dwukrotnie nieoczekiwanie przestała działać podczas jego tury, więc o dalszym ciągu decyduje twój pierwszy oficer.";
 "taskMoveWithFirstmate" = "Jest u twojego pierwszego oficera.";
 "taskNextMoveCrewStopped" = "Członek załogi zatrzymał je %1$@ temu i przeniósł do backlogu: %3$@. Czeka na: %2$@, a do recenzji nic nie wróci, dopóki się nie uruchomi.";

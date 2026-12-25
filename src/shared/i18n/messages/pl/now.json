@@ -30,7 +30,7 @@
     "many": "Porzucone · {count}",
     "other": "Porzucone · {count}"
   },
-  "nowPanelBoardEarlierCapped": "Wyszukiwanie kończy się na najnowszych wynikach. Wpisz większą część klucza lub tytułu, aby je zawęzić.",
+  "nowPanelBoardEarlierCapped": "Wyszukiwanie kończy się na pierwszych wynikach. Wpisz kolejne słowo, aby je zawęzić.",
   "nowPanelBoardEarlierReading": "Szukanie wcześniejszych zadań…",
   "nowPanelBoardEarlierUnavailable": "Wcześniejsze wyniki są teraz niedostępne. „Gotowe · 7 dni” nadal pokazuje zadania z tego tygodnia.",
   "nowPanelBoardEmptyBacklog": "Nic w backlogu",

@@ -30,7 +30,7 @@
     "many": "Снято · {count}",
     "other": "Снято · {count}"
   },
-  "nowPanelBoardEarlierCapped": "Поиск показывает только самые новые совпадения. Введите номер или название подробнее, чтобы сузить их.",
+  "nowPanelBoardEarlierCapped": "Поиск показывает только первые совпадения. Введите ещё одно слово, чтобы сузить их.",
   "nowPanelBoardEarlierReading": "Поиск более ранних задач…",
   "nowPanelBoardEarlierUnavailable": "Более ранние результаты сейчас недоступны. В «Готово · 7 д» по-прежнему есть задачи этой недели.",
   "nowPanelBoardEmptyBacklog": "В бэклоге пусто",

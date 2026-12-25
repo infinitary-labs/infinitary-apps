@@ -3983,7 +3983,7 @@
         <item quantity="many">Vzdáno · %1$s</item>
         <item quantity="other">Vzdáno · %1$s</item>
     </plurals>
-    <string name="nowPanelBoardEarlierCapped">Hledání končí u nejnovějších shod. Pro zúžení napište víc ze zkratky nebo názvu.</string>
+    <string name="nowPanelBoardEarlierCapped">Hledání končí u prvních shod. Pro zúžení napište další slovo.</string>
     <string name="nowPanelBoardEarlierReading">Hledají se starší úkoly…</string>
     <string name="nowPanelBoardEarlierUnavailable">Starší výsledky teď nejsou k dispozici. „Hotovo · 7 d“ dál ukazuje úkoly z tohoto týdne.</string>
     <string name="nowPanelBoardEmptyBacklog">V backlogu nic není</string>
@@ -10886,6 +10886,12 @@
     </plurals>
     <string name="taskMarkersAdded">Markery přidané k tomuto úkolu: %1$s.</string>
     <string name="taskMarkersRemoved">Markery odebrané z tohoto úkolu: %1$s.</string>
+    <string name="taskMatchAnswer">Ve vaší odpovědi</string>
+    <string name="taskMatchCard">Na kartě</string>
+    <string name="taskMatchGoal">V cíli úkolu</string>
+    <string name="taskMatchMessage">Ve vaší zprávě</string>
+    <string name="taskMatchReply">V odpovědi ve vlákně</string>
+    <string name="taskMatchReport">V hlášení</string>
     <string name="taskMoveCrashHeld">Aplikace se během jeho kola dvakrát nečekaně ukončila, takže jak bude pokračovat, rozhodne váš první důstojník.</string>
     <string name="taskMoveWithFirstmate">Je u vašeho prvního důstojníka.</string>
     <string name="taskNextMoveCrewStopped">Jeho člen posádky ho před %1$s zastavil a přesunul do backlogu: %3$s. Čeká na: %2$s. Dokud se nespustí, nic se k posouzení nevrátí.</string>

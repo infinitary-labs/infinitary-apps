@@ -15,7 +15,7 @@ import {
   type TaskSearchIndex,
 } from "./taskSearchIndex";
 import { TASK_SEARCH_PART_MAX_CHARS } from "./taskSearchParts";
-import { selectTasks } from "./taskSelection";
+import { selectClosedTasks, selectTasks, TASK_SEARCH_MIN_ROWS } from "./taskSelection";
 
 /**
  * INF-8383's approved plan, part 1: the rules its builder checks by machine
@@ -32,6 +32,11 @@ import { selectTasks } from "./taskSelection";
  *    lowers the totals bm25 reads, so the index fills again from nothing once
  *    the rows it wrote pass the rows it holds by TASK_SEARCH_REFILL_SHARE
  *    (the captain's choice on INF-16749's review).
+ *
+ * Part 2's rule, for the window's search of earlier work (docs/task-record.md):
+ * it answers every finished task its key, title and goal search answered
+ * before the index, in that order, before any other, after a task whose whole
+ * key was typed, up to its limit, and never a task the board lists.
  *
  * Rule 3, what a search may serve, is in taskSearch.integration.test.ts.
  */
@@ -686,5 +691,113 @@ describe("the ranked order of a text search (INF-8383 part 1)", () => {
         .map((task) => task.id);
       expect(searchOrder(w, "columnar parquet"), `round ${round}`).toEqual(expected);
     }
+  });
+});
+
+type ClosedRow = Row & { key: string | null; kind: string; closed_at: number | null };
+
+/** The finished work the board does not list, as docs/task-record.md describes it. */
+function beyondBoard(w: World, recentFrom: number): ClosedRow[] {
+  const rows = w.db.prepare("SELECT * FROM task_records").all() as ClosedRow[];
+  return rows.filter(
+    (row) =>
+      row.status === "dropped" ||
+      (row.status === "done" && (row.kind !== "work" || (row.closed_at ?? 0) < recentFrom)),
+  );
+}
+
+/** The window's search before the index: key, title or goal holds the folded text, newest closed first. */
+function earlierBefore(rows: readonly ClosedRow[], text: string): string[] {
+  const needle = foldForSearch(text.trim());
+  return rows
+    .filter((row) =>
+      [row.key, row.title, row.goal].some((part) => foldForSearch(part ?? "").includes(needle)),
+    )
+    .sort(
+      (a, b) =>
+        (b.closed_at ?? 0) - (a.closed_at ?? 0) || a.created_at - b.created_at || a.seq - b.seq,
+    )
+    .map((row) => row.id);
+}
+
+describe("the window's search of earlier work (INF-8383 part 2)", () => {
+  it("lists what it found before the index first, in the same order, then other finished work, and never a task the board lists", () => {
+    const rng = mulberry32(SEED + 7);
+    const reached = { before: 0, added: 0, cut: 0, keys: 0, keyMoved: 0 };
+    for (let round = 0; round < 30; round++) {
+      const w = world();
+      const ids: string[] = [];
+      for (let step = 0; step < 60; step++) {
+        write(w, rng, ids);
+        const id = pick(rng, ids);
+        const record = id ? w.tasks.get(id) : undefined;
+        if (record && !TaskService.isClosed(record) && rng() < 0.35)
+          w.tasks.close(record.id, { status: "done", reason: "finished", actor: "host" });
+      }
+      w.index.catchUpAll();
+      const closes = (
+        w.db
+          .prepare("SELECT closed_at FROM tasks WHERE closed_at IS NOT NULL ORDER BY closed_at")
+          .all() as { closed_at: number }[]
+      ).map((row) => row.closed_at);
+      // A week that starts among the closes, so the board lists some of the finished work.
+      const recentFrom = pick(rng, closes) ?? 0;
+      const rows = beyondBoard(w, recentFrom);
+      for (let query = 0; query < 10; query++) {
+        const kind = rng();
+        const text =
+          kind < 0.15 && rows.length > 0
+            ? (pick(rng, rows).key ?? "")
+            : kind < 0.3
+              ? pick(rng, WORDS).slice(0, 3)
+              : sentence(rng, 1 + Math.floor(rng() * 3));
+        const limit = rng() < 0.3 ? 1 + Math.floor(rng() * 4) : 50;
+        const typed = rows.find((row) => row.key === text)?.id;
+        const held = earlierBefore(rows, text);
+        const before = typed ? [typed, ...held.filter((id) => id !== typed)] : held;
+        const found = selectClosedTasks(w.db, { text, recentFrom, limit });
+        const label = `round ${round}: ${text} (${limit})`;
+        expect(found.ids.length, label).toBeLessThanOrEqual(limit);
+        expect(found.ids.slice(0, before.length), label).toEqual(before.slice(0, limit));
+        expect(new Set(found.ids).size, label).toBe(found.ids.length);
+        const allowed = new Set(rows.map((row) => row.id));
+        expect(
+          found.ids.filter((id) => !allowed.has(id)),
+          label,
+        ).toEqual([]);
+        // Every row says where it matched, and no other task does.
+        expect(new Set(Object.keys(found.matches)), label).toEqual(new Set(found.ids));
+        reached.before += before.length;
+        reached.added += Math.max(0, found.ids.length - before.length);
+        if (before.length > limit) reached.cut++;
+        if (typed) reached.keys++;
+        if (typed && held[0] !== typed) reached.keyMoved++;
+      }
+    }
+    for (const [what, count] of Object.entries(reached)) expect(count, what).toBeGreaterThan(0);
+  });
+
+  // docs/task-record.md: tasks holding only some of the words come only until
+  // the answer has TASK_SEARCH_MIN_ROWS; the ones holding every word all come.
+  it("lists every task holding all the words, and tasks holding some only up to the fewest rows", () => {
+    const w = world();
+    const finished = (id: string, text: string) => {
+      seedTask(w.tasks, { id, title: `Survey ${id}`, status: "running" });
+      w.tasks.turns.recordReport(id, { text, summary: "Done" });
+      w.tasks.close(id, { status: "done", reason: "finished", actor: "host" });
+    };
+    for (let at = 0; at < 30; at++) finished(`some-${at}`, "The quokka crossed the quay");
+    const ids = (text: string) =>
+      selectClosedTasks(w.db, { text, recentFrom: Number.MAX_SAFE_INTEGER, limit: 50 }).ids;
+    for (let at = 0; at < 3; at++) finished(`both-${at}`, "The quokka met the wombat");
+    w.index.catchUpAll();
+    const few = ids("quokka wombat");
+    expect(few).toHaveLength(TASK_SEARCH_MIN_ROWS);
+    expect(few.slice(0, 3).sort()).toEqual(["both-0", "both-1", "both-2"]);
+    for (let at = 3; at < 15; at++) finished(`both-${at}`, "The quokka met the wombat");
+    w.index.catchUpAll();
+    const many = ids("quokka wombat");
+    expect(many).toHaveLength(15);
+    expect(many.every((id) => id.startsWith("both-"))).toBe(true);
   });
 });

@@ -27,7 +27,7 @@
     "plural": "count",
     "other": "已放弃 · {count}"
   },
-  "nowPanelBoardEarlierCapped": "搜索只显示最新的匹配。多输入一些编号或标题来缩小范围。",
+  "nowPanelBoardEarlierCapped": "搜索只显示最前面的匹配。再输入一个词来缩小范围。",
   "nowPanelBoardEarlierReading": "正在查找更早的任务…",
   "nowPanelBoardEarlierUnavailable": "目前无法获取更早的结果。“已完成 · 7 天”仍会列出本周的任务。",
   "nowPanelBoardEmptyBacklog": "待办列表为空",

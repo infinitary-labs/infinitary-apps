@@ -4233,7 +4233,7 @@
         <item quantity="many">أُسقطت · %1$s</item>
         <item quantity="other">أُسقطت · %1$s</item>
     </plurals>
-    <string name="nowPanelBoardEarlierCapped">يتوقف البحث عند أحدث نتائجه. اكتب المزيد من معرّف أو عنوان لتضييقها.</string>
+    <string name="nowPanelBoardEarlierCapped">يتوقف البحث عند أولى نتائجه. اكتب كلمة أخرى لتضييقها.</string>
     <string name="nowPanelBoardEarlierReading">جارٍ البحث عن مهام أقدم…</string>
     <string name="nowPanelBoardEarlierUnavailable">النتائج الأقدم غير متاحة الآن. لا تزال «تمّت · 7 أيام» تعرض مهام هذا الأسبوع.</string>
     <string name="nowPanelBoardEmptyBacklog">لا شيء في المهام المؤجلة</string>
@@ -11540,6 +11540,12 @@
     </plurals>
     <string name="taskMarkersAdded">أُضيفت علامات إلى هذه المهمة: %1$s.</string>
     <string name="taskMarkersRemoved">أُزيلت علامات عن هذه المهمة: %1$s.</string>
+    <string name="taskMatchAnswer">في إجابتك</string>
+    <string name="taskMatchCard">في بطاقة</string>
+    <string name="taskMatchGoal">في هدفها</string>
+    <string name="taskMatchMessage">في رسالتك</string>
+    <string name="taskMatchReply">في رد</string>
+    <string name="taskMatchReport">في تقرير</string>
     <string name="taskMoveCrashHeld">توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.</string>
     <string name="taskMoveWithFirstmate">إنها مع نائب القبطان.</string>
     <string name="taskNextMoveCrewStopped">أوقفها فرد الطاقم قبل %1$s ونقلها إلى المهام المؤجلة: %3$s. تنتظر: %2$s، ولا يعود شيء إلى المراجعة حتى تبدأ.</string>

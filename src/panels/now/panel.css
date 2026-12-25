@@ -233,6 +233,18 @@
   line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
+/* Where the typed words matched a row found in earlier work: one line,
+   cut at the row's end. */
+[data-now-match] {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 [data-now-row]:hover,
 [data-now-row][data-now-lit] {
   background: var(--bg-3);

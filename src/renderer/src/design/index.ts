@@ -59,6 +59,8 @@ export {
 // question in the task record's own sentences.
 export { feedRelativeAge } from "@shared/relativeAge";
 export { foldForSearch } from "@shared/searchText";
+// The line under a row a search found: where its words matched.
+export { taskMatchLine } from "@shared/taskMatch";
 // A task's pin (INF-3127): Pin and Unpin in the record's own words.
 export {
   PIN_LABEL,

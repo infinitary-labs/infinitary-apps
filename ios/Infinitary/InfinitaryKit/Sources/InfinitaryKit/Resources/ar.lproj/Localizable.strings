@@ -3230,7 +3230,7 @@
 "nowPanelBoardDragStarted" = "اسحب إلى عمود. يوضح كل عمود ما سيفعله الإفلات.";
 "nowPanelBoardDropAsks" = "يسأل «إسقاط المهمة» مرة واحدة. الإلغاء لا يكتب شيئًا.";
 "nowPanelBoardDropChanged" = "تغيّرت %1$@. انظر إليها مجددًا قبل إفلاتها.";
-"nowPanelBoardEarlierCapped" = "يتوقف البحث عند أحدث نتائجه. اكتب المزيد من معرّف أو عنوان لتضييقها.";
+"nowPanelBoardEarlierCapped" = "يتوقف البحث عند أولى نتائجه. اكتب كلمة أخرى لتضييقها.";
 "nowPanelBoardEarlierReading" = "جارٍ البحث عن مهام أقدم…";
 "nowPanelBoardEarlierUnavailable" = "النتائج الأقدم غير متاحة الآن. لا تزال «تمّت · 7 أيام» تعرض مهام هذا الأسبوع.";
 "nowPanelBoardEmptyBacklog" = "لا شيء في المهام المؤجلة";
@@ -8921,6 +8921,12 @@
 "taskLeftoversEvidence" = "مجلد الأدلة، %1$@";
 "taskMarkersAdded" = "أُضيفت علامات إلى هذه المهمة: %1$@.";
 "taskMarkersRemoved" = "أُزيلت علامات عن هذه المهمة: %1$@.";
+"taskMatchAnswer" = "في إجابتك";
+"taskMatchCard" = "في بطاقة";
+"taskMatchGoal" = "في هدفها";
+"taskMatchMessage" = "في رسالتك";
+"taskMatchReply" = "في رد";
+"taskMatchReport" = "في تقرير";
 "taskMoveCrashHeld" = "توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.";
 "taskMoveWithFirstmate" = "إنها مع نائب القبطان.";
 "taskNextMoveCrewStopped" = "أوقفها فرد الطاقم قبل %1$@ ونقلها إلى المهام المؤجلة: %3$@. تنتظر: %2$@، ولا يعود شيء إلى المراجعة حتى تبدأ.";

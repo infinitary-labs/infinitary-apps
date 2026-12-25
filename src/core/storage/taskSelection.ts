@@ -6,6 +6,7 @@ import { prepared } from "./statements";
 import { everyTask } from "./taskInvariants";
 import { markerSelectionClause } from "./taskMarkerStore";
 import {
+  type RankedTask,
   rankTasks,
   substringMatch,
   type TaskMatch,
@@ -13,6 +14,7 @@ import {
   wordMatch,
   wordTier,
 } from "./taskSearch";
+import { searchPhrases } from "./taskSearchWords";
 
 /**
  * The compact selection for `tasks`; bodies are loaded only for its page.
@@ -40,8 +42,8 @@ export type TaskSelectionInput = Pick<
  * window and how many to answer.
  */
 export type ClosedTaskSearchInput = { text: string; recentFrom: number; limit: number };
-/** The ids it found, newest closed first; the views are composed from these alone. */
-export type ClosedTaskSearch = { ids: string[] };
+/** The ids it found, in the search's order, and where each matched; the views are composed from these alone. */
+export type ClosedTaskSearch = { ids: string[]; matches: Record<string, TaskMatch> };
 
 const registered = new WeakSet<AppDatabase>();
 export function registerTaskSearch(db: AppDatabase): void {
@@ -232,33 +234,115 @@ export function matchTasks(
   return found;
 }
 
-type ClosedMatch = { id: string; closed_at: number | null; created_at: number; seq: number };
+type ClosedMatch = {
+  id: string;
+  key: string | null;
+  closed_at: number | null;
+  created_at: number;
+  seq: number;
+};
+
+/** Closed work the board does not list, as SQL over rows aliased `alias`; its one parameter is `recentFrom`. */
+function closedSql(alias: string): string {
+  // i18n-exempt: SQL, never shown to a person
+  return `${alias}status IN ('done', 'dropped')
+    AND (${alias}status = 'dropped' OR ${alias}kind <> 'work' OR COALESCE(${alias}closed_at, 0) < ?)`;
+}
+
+/**
+ * For each found task whose best part is a title holding only some of the
+ * words, its best part outside the title: the row draws the title already,
+ * so its line says where the rest of the words are.
+ */
+function besideTitle(
+  db: AppDatabase,
+  typed: string,
+  found: readonly RankedTask[],
+  words: number,
+): Map<string, RankedTask> {
+  const titled = found.filter((task) => task.source === "title").map((task) => task.id);
+  if (titled.length === 0) return new Map();
+  const within = (parts: string) =>
+    rankTasks(
+      db,
+      typed,
+      {
+        // i18n-exempt: SQL, never shown to a person
+        where: ["t.id IN (SELECT value FROM json_each(?))", parts],
+        params: [JSON.stringify(titled)],
+      },
+      new Set(),
+    );
+  const whole = new Set(
+    // i18n-exempt: SQL, never shown to a person
+    within("p.source = 'title'").flatMap((task) => (task.held === words ? [task.id] : [])),
+  );
+  return new Map(
+    // i18n-exempt: SQL, never shown to a person
+    within("p.source <> 'title'").flatMap((task) =>
+      whole.has(task.id) ? [] : [[task.id, task] as const],
+    ),
+  );
+}
 
 /**
  * Closed work the board does not list - dropped work of any age, any work
  * closed before `recentFrom`, and a question, decision or operation closed
- * within the window - whose key, title or goal holds the folded text, newest
- * closed first, at most `limit`. SQLite seeks the closed rows and matches
- * them, so only the matches' ids leave this read: the record process answers
- * the window's searches with it, off the main thread (docs/task-record.md).
+ * within the window - at most `limit`, in `selectTasks`' order: a typed key,
+ * then every task whose key, title or goal holds the folded text, newest
+ * closed first, then the tasks the word index finds. A person reads the
+ * answer whole, with no next page, so tasks holding every word fill it up to
+ * the limit, and tasks holding only some of them come only until it has
+ * TASK_SEARCH_MIN_ROWS. Only ids and matches leave this read: the record
+ * process answers the window's searches with it, off the main thread
+ * (docs/task-record.md).
  */
 export function selectClosedTasks(db: AppDatabase, input: ClosedTaskSearchInput): ClosedTaskSearch {
-  const needle = foldForSearch(input.text.trim());
-  if (!needle) return { ids: [] };
+  const typed = input.text.trim();
+  const needle = foldForSearch(typed);
+  if (!needle) return { ids: [], matches: {} };
   registerTaskSearch(db);
-  const matches = prepared(
+  const held = prepared(
     db,
-    `SELECT id, closed_at, created_at, seq FROM task_records
-     WHERE status IN ('done', 'dropped')
-       AND (status = 'dropped' OR kind <> 'work' OR COALESCE(closed_at, 0) < ?)
+    // i18n-exempt: SQL, never shown to a person
+    `SELECT id, key, closed_at, created_at, seq FROM task_records
+     WHERE ${closedSql("")}
        AND (instr(task_search_fold(COALESCE(key, '')), ?) > 0
          OR instr(task_search_fold(title), ?) > 0
          OR instr(task_search_fold(COALESCE(goal, '')), ?) > 0)`,
   ).all(input.recentFrom, needle, needle, needle) as ClosedMatch[];
   // Sorting the compact matches here keeps SQLite from a temporary sort.
-  matches.sort(
+  held.sort(
     (a, b) =>
       (b.closed_at ?? 0) - (a.closed_at ?? 0) || a.created_at - b.created_at || a.seq - b.seq,
   );
-  return { ids: matches.slice(0, input.limit).map((row) => row.id) };
+  const filter = { where: [closedSql("t.")], params: [input.recentFrom] };
+  const key = typedKey(db, typed, filter);
+  const today = held.map((row) => row.id).filter((id) => id !== key);
+  const first = (key ? [key, ...today] : today).slice(0, input.limit);
+  const ranked =
+    first.length < input.limit
+      ? wordTier(() => rankTasks(db, typed, filter, new Set(first)), [])
+      : [];
+  const words = searchPhrases(typed).length;
+  const whole = ranked.filter((task) => task.held === words).length;
+  const room = Math.min(input.limit, Math.max(TASK_SEARCH_MIN_ROWS, first.length + whole));
+  const added = ranked.slice(0, Math.max(0, room - first.length));
+  const matches: Record<string, TaskMatch> = {};
+  const keyHolds = new Set(
+    held.filter((row) => foldForSearch(row.key ?? "").includes(needle)).map((row) => row.id),
+  );
+  for (const id of first) {
+    const match = keyHolds.has(id)
+      ? ({ in: "key" } as const)
+      : substringMatch(db, id, needle, true);
+    if (match) matches[id] = match;
+  }
+  const shown = wordTier(() => besideTitle(db, typed, added, words), new Map<string, RankedTask>());
+  for (const task of added) {
+    const part = shown.get(task.id) ?? task;
+    const match = wordTier(() => wordMatch(db, part, typed, true), undefined);
+    if (match) matches[task.id] = match;
+  }
+  return { ids: [...first, ...added.map((task) => task.id)], matches };
 }

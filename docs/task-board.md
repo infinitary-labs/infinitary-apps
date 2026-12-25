@@ -96,7 +96,18 @@ After a live change a lane's page is clamped to the pages it still has.
 ### Find and the earlier matches
 
 Find narrows every lane by a task's key or title.
-While it has words, it also asks the app for done work from before the board's seven days (`tasks.search`, the panel read), and Earlier matches lists what came back: work only, done only, in the chosen project, matching the key or title, each task once and never one the board already lists, newest first.
+While it has words,
+it also asks the app for done work from before the board's seven days (`tasks.search`,
+the panel read),
+and Earlier matches lists what came back:
+work only,
+done only,
+in the chosen project,
+each task once and never one the board already lists,
+in the search's own order,
+best first (`docs/task-record.md`,
+"The window's search of earlier work").
+A row found outside its key and title says where the words matched and shows them on a line under its title (`data-board-match`).
 These never count toward Done · 7d.
 The search answers at most 50; an answer that long may have been cut before the board narrowed it, so the count carries a plus ("12+") and the list asks for narrower words: these are partial results, never a total.
 With no answer in five seconds the list says earlier results are unavailable, never that nothing matches.

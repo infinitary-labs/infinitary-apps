@@ -3983,7 +3983,7 @@
         <item quantity="many">Снято · %1$s</item>
         <item quantity="other">Снято · %1$s</item>
     </plurals>
-    <string name="nowPanelBoardEarlierCapped">Поиск показывает только самые новые совпадения. Введите номер или название подробнее, чтобы сузить их.</string>
+    <string name="nowPanelBoardEarlierCapped">Поиск показывает только первые совпадения. Введите ещё одно слово, чтобы сузить их.</string>
     <string name="nowPanelBoardEarlierReading">Поиск более ранних задач…</string>
     <string name="nowPanelBoardEarlierUnavailable">Более ранние результаты сейчас недоступны. В «Готово · 7 д» по-прежнему есть задачи этой недели.</string>
     <string name="nowPanelBoardEmptyBacklog">В бэклоге пусто</string>
@@ -10886,6 +10886,12 @@
     </plurals>
     <string name="taskMarkersAdded">К этой задаче добавлены маркеры: %1$s.</string>
     <string name="taskMarkersRemoved">С этой задачи сняты маркеры: %1$s.</string>
+    <string name="taskMatchAnswer">В вашем ответе</string>
+    <string name="taskMatchCard">В карточке</string>
+    <string name="taskMatchGoal">В цели задачи</string>
+    <string name="taskMatchMessage">В вашем сообщении</string>
+    <string name="taskMatchReply">В переписке</string>
+    <string name="taskMatchReport">В отчёте</string>
     <string name="taskMoveCrashHeld">Приложение дважды неожиданно остановилось во время её хода, поэтому ваш старпом решает, как она продолжится.</string>
     <string name="taskMoveWithFirstmate">Задача у вашего старпома.</string>
     <string name="taskNextMoveCrewStopped">Член экипажа остановил её %1$s назад и перенёс в бэклог: %3$s. Она ждёт, пока %2$s, и ничего не вернётся на ревью, пока её не запустят.</string>

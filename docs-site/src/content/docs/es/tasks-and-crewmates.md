@@ -31,6 +31,16 @@ Una tarea que pediste dejar esperando detrás de otra vuelve a tu primer oficial
 Haz clic en una fila para abrir la tarea.
 Si una tarjeta de ella te espera, esa tarjeta pasa primero al frente.
 
+### Encontrar trabajo anterior {#find-earlier-work}
+
+Presiona **Buscar tareas** en el encabezado de Tareas y escribe una clave o unas palabras.
+Los grupos se reducen a las tareas cuya clave o título contiene lo que escribiste.
+En **anteriores** también encuentras trabajo terminado y abandonado por palabras de cualquier parte de su registro: su objetivo, un informe, una tarjeta, tus respuestas, tus mensajes y las respuestas en sus tarjetas.
+Una línea bajo el título dice dónde estaban las palabras, como «En un informe», junto con las palabras que las rodean.
+Encuentra palabras, no significados, así que «login» no encuentra «inicio de sesión».
+Pon las palabras entre comillas rectas ("") para encontrarlas juntas.
+**Buscar tareas** en tu teléfono encuentra el mismo trabajo.
+
 ### La marca junto a cada tarea {#the-mark-beside-each-task}
 
 Cada fila de Tareas empieza con una pequeña marca.
@@ -84,7 +94,7 @@ El tablero muestra Esperándote arriba, y luego tres columnas: Pendientes, En co
 <img class="picture-light" src="/pictures/task-board-light.webp" alt="El tablero de tareas: una fila con las etiquetas del proyecto, una tarea que te espera arriba, y luego las columnas Backlog, Queued y Working." width="876" height="493" />
 
 Sus vistas también enumeran todos los pendientes, Terminadas · 7 d y el trabajo abandonado esta semana.
-Escribe una clave o un título en **Buscar una tarea** para filtrar todas las columnas, incluido el trabajo terminado más antiguo.
+Escribe palabras en **Buscar una tarea** para filtrar todas las columnas por clave o título; **Coincidencias anteriores** muestra el trabajo terminado más antiguo que contiene las palabras en cualquier parte de su registro.
 Cuando tu proyecto tiene etiquetas, el tablero muestra una fila con ellas, y presionar una limita el tablero a sus tareas; consulta [Etiquetas](#tags).
 
 Para mover una tarea, arrastra su ficha a otra columna, o usa su menú ⋯:

@@ -3608,7 +3608,7 @@
     <plurals name="nowPanelBoardDroppedToggle">
         <item quantity="other">중단됨 · %1$s</item>
     </plurals>
-    <string name="nowPanelBoardEarlierCapped">검색은 가장 최근 결과까지만 보여 줘요. 키나 제목을 더 입력해 범위를 좁히세요.</string>
+    <string name="nowPanelBoardEarlierCapped">검색은 처음 찾은 결과까지만 보여 줘요. 단어를 더 입력해 범위를 좁히세요.</string>
     <string name="nowPanelBoardEarlierReading">이전 작업을 찾는 중…</string>
     <string name="nowPanelBoardEarlierUnavailable">지금은 이전 결과를 볼 수 없어요. 완료 · 7일에는 이번 주 작업이 그대로 나와요.</string>
     <string name="nowPanelBoardEmptyBacklog">백로그가 비어 있어요</string>
@@ -9905,6 +9905,12 @@
     </plurals>
     <string name="taskMarkersAdded">이 작업에 마커를 붙였어요: %1$s.</string>
     <string name="taskMarkersRemoved">이 작업에서 마커를 뗐어요: %1$s.</string>
+    <string name="taskMatchAnswer">내 답변</string>
+    <string name="taskMatchCard">카드</string>
+    <string name="taskMatchGoal">목표</string>
+    <string name="taskMatchMessage">내 메시지</string>
+    <string name="taskMatchReply">답장</string>
+    <string name="taskMatchReport">보고</string>
     <string name="taskMoveCrashHeld">이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 어떻게 이어 갈지는 일등항해사가 정해요.</string>
     <string name="taskMoveWithFirstmate">일등항해사가 맡고 있어요.</string>
     <string name="taskNextMoveCrewStopped">담당 선원이 %1$s 전에 중지하고 백로그로 옮겼어요: %3$s. 기다리는 것: %2$s. 시작하기 전까지는 아무것도 검토로 돌아가지 않아요.</string>

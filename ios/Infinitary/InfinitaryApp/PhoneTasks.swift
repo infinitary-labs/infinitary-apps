@@ -375,6 +375,8 @@ struct PhoneTasks: View {
             title = title + Text(" · \(word)").font(PhoneFont.body)
                 .foregroundStyle(word == PhoneTaskRowWords.couldNotStart ? PhoneTheme.warning : PhoneTheme.muted)
         }
+        // Where a search's words matched a row of Earlier, as the Mac's row says under its title.
+        let match = part.section == .earlier ? PhoneTaskList.matchLine(task) : nil
         // The spoken label still names the project and where the task runs; the row shows neither.
         let ends = [list.projectName(of: task), task.place?.wordedWhere ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
         // What the Mac's row shows at rest. INF-2928 piece 3: a Backlog row's Start, which a swipe shows, says why under the
@@ -409,13 +411,18 @@ struct PhoneTasks: View {
                         Text(wait).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if let match {
+                        // The snippet keeps its own direction beside words in another, as the Mac's `bdi` does.
+                        Text("\(match.place) · \u{2068}\(match.snippet)\u{2069}").font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
+                            .lineLimit(1).truncationMode(.tail)
+                    }
                 }
             }.padding(.leading, CGFloat(row.depth) * Self.markWidth)
                 .padding(.vertical, PhoneTheme.space3).frame(minHeight: 44)
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityIdentifier("task-\(task.id)")
             .accessibilityLabel([task.key, task.title, word.isEmpty ? nil : word, ends.isEmpty ? nil : ends,
-                                 trailing.outOfReach ? trailing.reach : nil, status.label, priority?.word].compactMap(\.self).joined(separator: ", "))
+                                 trailing.outOfReach ? trailing.reach : nil, status.label, priority?.word, match.map { "\($0.place): \($0.snippet)" }].compactMap(\.self).joined(separator: ", "))
             // A long press stands in for resting the pointer on the Mac's row: the crew summary, with the row's moves
             // under it.
             .contextMenu { moves(task, lane: lane, controls: controls) } preview: {

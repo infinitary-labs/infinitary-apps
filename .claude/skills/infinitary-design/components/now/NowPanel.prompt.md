@@ -186,9 +186,11 @@ The first mate pins and unpins a task on the captain's words (`update_task` `pin
 ## Earlier work in the filter (FI3-579, piece 3)
 
 Typing in the filter also searches work the panel does not list: closed work older than seven days, and dropped work of any age.
-Matches are by key, title and goal, never by card or report text.
+Matches are by key, title and goal first, then by words in its reports, cards, card answers, the captain's messages and thread replies.
 Nothing earlier is listed until text is typed; clearing the field removes the group at once, and the normal groups (and their seven-day window) are unchanged.
-Matches appear as one more group labelled `earlier` after `done · 7d`, open (it exists only while text is typed), with the same row, status mark and accessible label as any row, newest closed first, at most 50.
+Matches appear as one more group labelled `earlier` after `done · 7d`, open (it exists only while text is typed), with the same row, status mark and accessible label as any row, in the search's own order, best first, at most 50.
+A row found outside its key and title adds one line under the title: where the words matched, ` · `, then the words around them ("In a report · …Columnar parquet came out"), `--text-xs` `--fg-3`, cut with an ellipsis at the row's end, and said at the end of the row's accessible label.
+A match in the key or title adds no line, since the row shows it.
 A row follows the same card-first rule as any row, including an answer or decision record the first mate owns.
 The project chips narrow earlier matches like any others; a query matching nothing shows no group.
 The panel stays read-only: this is a pointing gesture, never a write.

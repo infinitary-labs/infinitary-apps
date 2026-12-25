@@ -614,6 +614,37 @@ describe("the tasks tool's word search (INF-8383 part 1)", () => {
     }
   });
 
+  // INF-8383's approved plan, part 2: the window's search reads the same index.
+  // It asks again at every board push while its field holds words, so taking in
+  // each live report would drop the main process's records at each push.
+  it("answers the window's search of finished work without taking in a live task's report, and takes in a finished one's", async () => {
+    const w = world();
+    const index = w.tasks.searchIndex;
+    if (!index) throw new Error("the record has no word index");
+    const queued = () =>
+      (w.db.prepare("SELECT COUNT(*) AS n FROM task_search_queue").get() as { n: number }).n;
+    const search = (text: string) =>
+      w.reader.closed({ text, recentFrom: Number.MAX_SAFE_INTEGER, limit: 50 });
+    try {
+      for (const id of ["quay", "bar"])
+        seedTask(w.tasks, { id, title: `Survey the ${id}`, status: "running" });
+      index.catchUpAll();
+      const kept = w.tasks.get("quay");
+      w.tasks.turns.recordReport("bar", { text: "The bar carries a wombat buoy", summary: "Done" });
+      expect((await search("wombat")).ids).toEqual([]);
+      expect(queued()).toBe(1);
+      expect(w.tasks.get("quay")).toBe(kept);
+
+      w.tasks.close("bar", { status: "done", reason: "finished", actor: "host" });
+      const found = await search("wombat");
+      expect(found.ids).toEqual(["bar"]);
+      expect(found.matches.bar).toMatchObject({ in: "report" });
+      expect(queued()).toBe(0);
+    } finally {
+      w.db.close();
+    }
+  });
+
   it("takes in the whole queue the background leaves before a search reads, and steps for a longer one", async () => {
     const w = world();
     const index = w.tasks.searchIndex;

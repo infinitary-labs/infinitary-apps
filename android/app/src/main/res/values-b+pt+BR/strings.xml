@@ -3858,7 +3858,7 @@
         <item quantity="many">Abandonadas · %1$s</item>
         <item quantity="other">Abandonadas · %1$s</item>
     </plurals>
-    <string name="nowPanelBoardEarlierCapped">A busca para nos resultados mais recentes. Digite mais de uma chave ou de um título para refinar.</string>
+    <string name="nowPanelBoardEarlierCapped">A busca para nos primeiros resultados. Digite outra palavra para refinar.</string>
     <string name="nowPanelBoardEarlierReading">Procurando tarefas anteriores…</string>
     <string name="nowPanelBoardEarlierUnavailable">Os resultados anteriores não estão disponíveis agora. Concluídas · 7 d ainda lista as desta semana.</string>
     <string name="nowPanelBoardEmptyBacklog">Nada no backlog</string>
@@ -10559,6 +10559,12 @@
     </plurals>
     <string name="taskMarkersAdded">Marcadores adicionados a esta tarefa: %1$s.</string>
     <string name="taskMarkersRemoved">Marcadores tirados desta tarefa: %1$s.</string>
+    <string name="taskMatchAnswer">Na sua resposta</string>
+    <string name="taskMatchCard">Em um cartão</string>
+    <string name="taskMatchGoal">No objetivo</string>
+    <string name="taskMatchMessage">Na sua mensagem</string>
+    <string name="taskMatchReply">Em uma resposta da conversa</string>
+    <string name="taskMatchReport">Em um relatório</string>
     <string name="taskMoveCrashHeld">O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.</string>
     <string name="taskMoveWithFirstmate">Está com seu imediato.</string>
     <string name="taskNextMoveCrewStopped">O tripulante dela a parou há %1$s e a moveu para o Backlog: %3$s. Ela aguarda: %2$s, e nada volta para revisão até ela começar.</string>

@@ -27,7 +27,7 @@
     "plural": "count",
     "other": "중단됨 · {count}"
   },
-  "nowPanelBoardEarlierCapped": "검색은 가장 최근 결과까지만 보여 줘요. 키나 제목을 더 입력해 범위를 좁히세요.",
+  "nowPanelBoardEarlierCapped": "검색은 처음 찾은 결과까지만 보여 줘요. 단어를 더 입력해 범위를 좁히세요.",
   "nowPanelBoardEarlierReading": "이전 작업을 찾는 중…",
   "nowPanelBoardEarlierUnavailable": "지금은 이전 결과를 볼 수 없어요. 완료 · 7일에는 이번 주 작업이 그대로 나와요.",
   "nowPanelBoardEmptyBacklog": "백로그가 비어 있어요",

@@ -199,6 +199,11 @@ data class PhoneTask(
      */
     val tags: List<Tag>? = null,
     /**
+     * On a row a search of earlier work found, where the typed words matched (`foundTaskViewSchema.match`); absent on
+     * every other row, and from an older Mac.
+     */
+    val match: Match? = null,
+    /**
      * INF-2935, piece 2: what the Mac's task record reads beyond the facts above (src/shared/tasks.ts
      * `taskDetailSchema`), each optional so an older Mac's record still decodes. The board row carries the first four.
      */
@@ -313,6 +318,7 @@ data class PhoneTask(
             }
         }
     }
+    data class Match(val place: String, val snippet: String?)
     data class Tag(val id: String, val name: String) {
         companion object {
             fun read(value: JsonElement): Tag { val f = PhoneFields.of(value); return Tag(f.string("id"), f.string("name")) }
@@ -668,6 +674,7 @@ data class PhoneTask(
                 firstmate = f.stringOr("firstmate"),
                 pinnedAt = f.doubleOr("pinnedAt"),
                 tags = f.listOr("tags", Tag::read),
+                match = f.objOr("match") { val m = PhoneFields.of(it); Match(m.string("in"), m.stringOr("snippet")) },
                 blocks = f.listOr("blocks", PhoneFields::readString),
                 replacedBy = f.stringOr("replacedBy"),
                 captainWait = f.boolOr("captainWait"),

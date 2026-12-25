@@ -30,7 +30,7 @@
     "many": "Vzdáno · {count}",
     "other": "Vzdáno · {count}"
   },
-  "nowPanelBoardEarlierCapped": "Hledání končí u nejnovějších shod. Pro zúžení napište víc ze zkratky nebo názvu.",
+  "nowPanelBoardEarlierCapped": "Hledání končí u prvních shod. Pro zúžení napište další slovo.",
   "nowPanelBoardEarlierReading": "Hledají se starší úkoly…",
   "nowPanelBoardEarlierUnavailable": "Starší výsledky teď nejsou k dispozici. „Hotovo · 7 d“ dál ukazuje úkoly z tohoto týdne.",
   "nowPanelBoardEmptyBacklog": "V backlogu nic není",

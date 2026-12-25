@@ -69,6 +69,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneAnswer
@@ -416,6 +417,8 @@ private fun TaskRow(
     val trailing = list.trailing(task)
     val wait = part.waitLine(task)
     val priority = PhoneTaskList.priority(task)
+    // Where a search's words matched a row of Earlier, as the Mac's row says under its title.
+    val match = if (part.section == PhoneTaskList.Section.earlier) PhoneTaskList.matchLine(task) else null
     var menu by remember { mutableStateOf(false) }
     val waiting = part.section == PhoneTaskList.Section.group(PhoneTaskGroup.waiting)
     val title = buildAnnotatedString {
@@ -428,6 +431,7 @@ private fun TaskRow(
     val spoken = listOfNotNull(
         task.key, task.title, word.ifEmpty { null }, list.projectName(task).ifEmpty { null },
         if (trailing.outOfReach) trailing.reach else null, status.label, priority?.word,
+        match?.let { "${it.place}: ${it.snippet}" },
     ).joinToString(", ")
     Box {
         Row(
@@ -461,6 +465,10 @@ private fun TaskRow(
                     }
                 }
                 wait?.let { Text(it, style = PhoneFonts.mono.ownDirectionFromLeading(), color = palette.secondary) }
+                match?.let {
+                    Text("${it.place} · ${PhoneWords.apart(it.snippet)}", style = PhoneFonts.caption, color = palette.muted,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("task-match-${task.id}"))
+                }
             }
             // One press starts the task with no ask, as on the Mac; a start it cannot make says why in the row's moves.
             controls.start?.takeIf { it.reason == null }?.let { rowStart ->

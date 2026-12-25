@@ -3230,7 +3230,7 @@
 "nowPanelBoardDragStarted" = "Faites glisser vers une colonne. Chacune indique ce que le dépôt ferait.";
 "nowPanelBoardDropAsks" = "Écarter la tâche demande une fois. Annuler n’écrit rien.";
 "nowPanelBoardDropChanged" = "%1$@ a changé. Regardez-la de nouveau avant de la déposer.";
-"nowPanelBoardEarlierCapped" = "La recherche s’arrête à ses résultats les plus récents. Tapez davantage d’une clé ou d’un titre pour les affiner.";
+"nowPanelBoardEarlierCapped" = "La recherche s’arrête à ses premiers résultats. Tapez un autre mot pour les affiner.";
 "nowPanelBoardEarlierReading" = "Recherche de tâches plus anciennes…";
 "nowPanelBoardEarlierUnavailable" = "Les résultats plus anciens sont indisponibles pour l’instant. Terminées · 7 j liste toujours celles de cette semaine.";
 "nowPanelBoardEmptyBacklog" = "Rien dans la réserve";
@@ -8921,6 +8921,12 @@
 "taskLeftoversEvidence" = "le dossier des preuves, %1$@";
 "taskMarkersAdded" = "Marqueurs ajoutés à cette tâche : %1$@.";
 "taskMarkersRemoved" = "Marqueurs retirés de cette tâche : %1$@.";
+"taskMatchAnswer" = "Dans votre réponse";
+"taskMatchCard" = "Dans une carte";
+"taskMatchGoal" = "Dans son objectif";
+"taskMatchMessage" = "Dans votre message";
+"taskMatchReply" = "Dans une réponse du fil";
+"taskMatchReport" = "Dans un rapport";
 "taskMoveCrashHeld" = "L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc votre second choisit comment elle continue.";
 "taskMoveWithFirstmate" = "Elle est entre les mains de votre second.";
 "taskNextMoveCrewStopped" = "Son équipier l’a arrêtée il y a %1$@ et l’a déplacée dans Réserve : %3$@. Elle attend : %2$@, et rien ne retourne en revue avant qu’elle démarre.";

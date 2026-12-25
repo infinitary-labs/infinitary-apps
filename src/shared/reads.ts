@@ -612,7 +612,8 @@ export const readCatalog = {
     args: z.strictObject({ query: z.string().max(200) }),
     toRequest: (args) => [args.query],
     invalidate: { pushes: ["inf:tasks", "inf:tasks:delta"] },
-    description: "Closed work older than the board's window, or dropped, matching typed text.",
+    description:
+      "Closed work older than the board's window, or dropped, that typed words find anywhere in its record, each with where they matched.",
   }),
   // The tasks the window's words name by exact key, live or closed at any
   // age (INF-3896): one request for every key the board does not list.

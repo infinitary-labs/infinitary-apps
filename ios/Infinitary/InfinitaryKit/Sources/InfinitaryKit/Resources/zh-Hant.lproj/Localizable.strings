@@ -3230,7 +3230,7 @@
 "nowPanelBoardDragStarted" = "拖曳到某一欄。每一欄都會說明放下後會發生什麼。";
 "nowPanelBoardDropAsks" = "「放棄任務」會詢問一次。取消不會寫入任何內容。";
 "nowPanelBoardDropChanged" = "%1$@ 已有變動。放下之前請再看一次。";
-"nowPanelBoardEarlierCapped" = "搜尋只會顯示最新的相符項目。多輸入一些編號或標題來縮小範圍。";
+"nowPanelBoardEarlierCapped" = "搜尋只會顯示最前面的相符項目。再輸入一個詞來縮小範圍。";
 "nowPanelBoardEarlierReading" = "正在尋找較早的任務…";
 "nowPanelBoardEarlierUnavailable" = "目前無法取得較早的結果。「已完成 · 7 天」仍會列出本週的任務。";
 "nowPanelBoardEmptyBacklog" = "待辦清單是空的";
@@ -8921,6 +8921,12 @@
 "taskLeftoversEvidence" = "證據資料夾，%1$@";
 "taskMarkersAdded" = "這項任務加上了標識：%1$@。";
 "taskMarkersRemoved" = "這項任務拿掉了標識：%1$@。";
+"taskMatchAnswer" = "在你的回答中";
+"taskMatchCard" = "在卡片中";
+"taskMatchGoal" = "在目標中";
+"taskMatchMessage" = "在你的訊息中";
+"taskMatchReply" = "在討論串中";
+"taskMatchReport" = "在回報中";
 "taskMoveCrashHeld" = "應用程式在它的回合中意外停止了兩次，所以由你的大副決定如何繼續。";
 "taskMoveWithFirstmate" = "它在你的大副手上。";
 "taskNextMoveCrewStopped" = "它的船員在 %1$@ 前停止了它並移到待辦清單：%3$@。它在等待：%2$@。在它開始之前，不會有任何內容回到審查。";

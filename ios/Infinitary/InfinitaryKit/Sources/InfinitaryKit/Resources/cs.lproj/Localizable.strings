@@ -3230,7 +3230,7 @@
 "nowPanelBoardDragStarted" = "Přetáhněte ho do sloupce. U každého je vidět, co by se po puštění stalo.";
 "nowPanelBoardDropAsks" = "„Vzdát úkol“ se jednou zeptá. „Zrušit“ nic nezapíše.";
 "nowPanelBoardDropChanged" = "Úkol %1$@ se změnil. Než ho vzdáte, podívejte se na něj znovu.";
-"nowPanelBoardEarlierCapped" = "Hledání končí u nejnovějších shod. Pro zúžení napište víc ze zkratky nebo názvu.";
+"nowPanelBoardEarlierCapped" = "Hledání končí u prvních shod. Pro zúžení napište další slovo.";
 "nowPanelBoardEarlierReading" = "Hledají se starší úkoly…";
 "nowPanelBoardEarlierUnavailable" = "Starší výsledky teď nejsou k dispozici. „Hotovo · 7 d“ dál ukazuje úkoly z tohoto týdne.";
 "nowPanelBoardEmptyBacklog" = "V backlogu nic není";
@@ -8921,6 +8921,12 @@
 "taskLeftoversEvidence" = "složka s důkazy, %1$@";
 "taskMarkersAdded" = "Markery přidané k tomuto úkolu: %1$@.";
 "taskMarkersRemoved" = "Markery odebrané z tohoto úkolu: %1$@.";
+"taskMatchAnswer" = "Ve vaší odpovědi";
+"taskMatchCard" = "Na kartě";
+"taskMatchGoal" = "V cíli úkolu";
+"taskMatchMessage" = "Ve vaší zprávě";
+"taskMatchReply" = "V odpovědi ve vlákně";
+"taskMatchReport" = "V hlášení";
 "taskMoveCrashHeld" = "Aplikace se během jeho kola dvakrát nečekaně ukončila, takže jak bude pokračovat, rozhodne váš první důstojník.";
 "taskMoveWithFirstmate" = "Je u vašeho prvního důstojníka.";
 "taskNextMoveCrewStopped" = "Jeho člen posádky ho před %1$@ zastavil a přesunul do backlogu: %3$@. Čeká na: %2$@. Dokud se nespustí, nic se k posouzení nevrátí.";

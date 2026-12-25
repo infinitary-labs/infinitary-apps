@@ -31,7 +31,7 @@ import { openWindow } from "./window";
  * needs to have an easy toggle between this new mode vs the side by side
  * view"): each changed view's pair opens as one picture split by a line, at
  * one scale, and flips to side by side on its own. How the line moves is
- * owned by story-slider.test.tsx.
+ * owned by card-compare-pair.test.ts.
  */
 
 test("a saved story pairs the states of each view and preserves the old drawing", async () => {

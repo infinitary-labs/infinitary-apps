@@ -295,19 +295,19 @@ const clickInFrame: BrowserCommand<
 
 /**
  * Where each point, given as shares of the box of the element `selector`
- * finds in the frame whose element carries `title`, sits on the test's page;
+ * finds in the frame named `frame`, sits on the test's page;
  * a share outside 0 to 1 lies beside the element.
  */
 async function pointsOnPage(
   page: Page,
-  title: string,
+  frame: string,
   selector: string,
   points: { x: number; y: number }[],
 ) {
-  const target = (await frameOf(page, { title })).locator(selector).first();
+  const target = (await frameOf(page, frame)).locator(selector).first();
   await target.scrollIntoViewIfNeeded();
   const box = await target.boundingBox();
-  if (!box) throw new Error(`${selector} in ${title} is not drawn`);
+  if (!box) throw new Error(`${selector} in ${frame} is not drawn`);
   return points.map((at) => ({ x: box.x + box.width * at.x, y: box.y + box.height * at.y }));
 }
 
@@ -318,9 +318,9 @@ async function pointsOnPage(
  * pair is (INF-16998).
  */
 const mousePathInFrame: BrowserCommand<
-  [title: string, selector: string, points: { x: number; y: number }[], pressed?: boolean]
-> = async ({ page }, title, selector, points, pressed) => {
-  const path = await pointsOnPage(page, title, selector, points);
+  [frame: string, selector: string, points: { x: number; y: number }[], pressed?: boolean]
+> = async ({ page }, frame, selector, points, pressed) => {
+  const path = await pointsOnPage(page, frame, selector, points);
   for (const [index, point] of path.entries()) {
     await page.mouse.move(point.x, point.y);
     if (pressed && index === 0) await page.mouse.down();
@@ -335,9 +335,9 @@ const mousePathInFrame: BrowserCommand<
  * make), as a phone's drag across a Before and After pair is (INF-16998).
  */
 const touchPathInFrame: BrowserCommand<
-  [title: string, selector: string, points: { x: number; y: number }[]]
-> = async ({ page }, title, selector, points) => {
-  const path = await pointsOnPage(page, title, selector, points);
+  [frame: string, selector: string, points: { x: number; y: number }[]]
+> = async ({ page }, frame, selector, points) => {
+  const path = await pointsOnPage(page, frame, selector, points);
   const session = await page.context().newCDPSession(page);
   try {
     for (const [index, point] of path.entries()) {

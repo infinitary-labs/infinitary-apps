@@ -3,13 +3,15 @@ import { frameCsp } from "@shared/plugins/containment";
 import { buildFrameDocument } from "@shared/plugins/frameDocument";
 import { WEBKIT_HIGHLIGHT_DELAY_MS } from "@shared/plugins/framePressScript";
 import { expect, test } from "vitest";
-import { commands } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import { cardStylesheet } from "../../src/renderer/src/cards/prototypeSrcdoc";
 
 /**
  * INF-16998's approved plan: every marked Before and After pair opens as one
  * picture split by a line, a still tap opens the viewer on After, and a
- * shorter picture's "ends here" words show only where they fit. Through the
+ * shorter picture's "ends here" words show only where they fit. The line
+ * follows a hover and stays where the pointer left it, and moves by the keys
+ * and a sideways finger. Through the
  * real bridge script and card stylesheet in a sandboxed frame, with the
  * browser's own touch input; the test plays the host as FrameController does
  * and records every `image` message the frame posts.
@@ -57,7 +59,8 @@ function inFrame<T, A>(read: (argument: A) => T, argument: A): Promise<Awaited<T
   return commands.evaluateInFrame(FRAME, read.toString(), argument) as Promise<Awaited<T>>;
 }
 
-async function mounted(): Promise<Heard[]> {
+/** Draws the card, with its own click-swallowing script unless the test needs the browser's clicks. */
+async function mounted(script = SCRIPT): Promise<Heard[]> {
   const heard: Heard[] = [];
   const frame = document.createElement("iframe");
   frame.name = FRAME;
@@ -75,11 +78,11 @@ async function mounted(): Promise<Heard[]> {
     }
   });
   frame.srcdoc = buildFrameDocument({
-    csp: frameCsp([await scriptHash(PAUSE), await scriptHash(SCRIPT)]),
+    csp: frameCsp([await scriptHash(PAUSE), await scriptHash(script)]),
     theme: "dark",
     style: cardStylesheet(),
     html: BODY,
-    script: SCRIPT,
+    script,
   });
   document.body.replaceChildren(frame);
   await expect
@@ -87,6 +90,29 @@ async function mounted(): Promise<Heard[]> {
     .toBe(5);
   return heard;
 }
+
+const SPLIT = "#split .inf-compare-stage";
+const WIDE = "#wide .inf-compare-stage";
+
+/** Where the line of the pair `stage` finds stands, as a screen reader hears it. */
+const lineAt = (stage: string) =>
+  inFrame((selector) => {
+    const element = document.querySelector(selector);
+    return {
+      now: element?.getAttribute("aria-valuenow"),
+      text: element?.getAttribute("aria-valuetext"),
+    };
+  }, stage);
+const line = (before: number) => ({
+  now: String(before),
+  text: `Before ${before}%, After ${100 - before}%`,
+});
+
+/** The After or Before picture each `image` message asked the viewer to open. */
+const viewed = (heard: Heard[]) =>
+  heard
+    .filter((message) => message.type === "image")
+    .map((message) => message.pictures?.[message.index ?? -1]?.alt);
 
 test("a pair the parser stopped inside still opens as one picture, and its table loses its header only once every row is drawn", async () => {
   await mounted();
@@ -132,11 +158,74 @@ test("a finger held still on a pair past WebKit's press moment opens the viewer 
     "#split .inf-compare-stage",
     WEBKIT_HIGHLIGHT_DELAY_MS + 180,
   );
-  await expect
-    .poll(() =>
-      heard
-        .filter((message) => message.type === "image")
-        .map((message) => message.pictures?.[message.index ?? -1]?.alt),
-    )
-    .toEqual(["Split after"]);
+  await expect.poll(() => viewed(heard)).toEqual(["Split after"]);
+});
+
+test("a hover moves the line with no press and leaves it there, a press that moves it is no click, and a still click opens After", async () => {
+  const heard = await mounted("");
+  await commands.mousePathInFrame(FRAME, SPLIT, [
+    { x: 0.5, y: 0.5 },
+    { x: 0.3, y: 0.5 },
+    { x: 0.2, y: 0.5 },
+  ]);
+  await expect.poll(() => lineAt(SPLIT)).toEqual(line(20));
+  await commands.mousePathInFrame(FRAME, SPLIT, [
+    { x: 0.2, y: -0.4 },
+    { x: 0.9, y: -0.4 },
+  ]);
+  await new Promise((done) => setTimeout(done, 300));
+  expect(await lineAt(SPLIT)).toEqual(line(20));
+  expect(await lineAt(WIDE)).toEqual(line(50));
+  await commands.mousePathInFrame(
+    FRAME,
+    SPLIT,
+    [
+      { x: 0.5, y: 0.5 },
+      { x: 0.6, y: 0.5 },
+      { x: 0.8, y: 0.5 },
+    ],
+    true,
+  );
+  await expect.poll(() => lineAt(SPLIT)).toEqual(line(80));
+  await new Promise((done) => setTimeout(done, 300));
+  expect(viewed(heard)).toEqual([]);
+  await commands.mousePathInFrame(FRAME, SPLIT, [{ x: 0.5, y: 0.5 }], true);
+  await expect.poll(() => viewed(heard)).toEqual(["Split after"]);
+});
+
+test("arrows move the line 10%, Shift and an arrow 2%, Home shows all After and End all Before", async () => {
+  await mounted("");
+  await inFrame((selector) => document.querySelector<HTMLElement>(selector)?.focus(), SPLIT);
+  for (const [keys, before] of [
+    ["{Home}", 0],
+    ["{ArrowRight}", 10],
+    ["{Shift>}{ArrowRight}{/Shift}", 12],
+    ["{End}", 100],
+    ["{ArrowLeft}", 90],
+  ] as const) {
+    await userEvent.keyboard(keys);
+    await expect.poll(() => lineAt(SPLIT)).toEqual(line(before));
+  }
+});
+
+test("a sideways finger moves the line, an up-down one leaves it, and a still tap opens After", async () => {
+  const heard = await mounted("");
+  await commands.touchPathInFrame(FRAME, WIDE, [
+    { x: 0.5, y: 0.5 },
+    { x: 0.55, y: 0.5 },
+    { x: 0.65, y: 0.5 },
+    { x: 0.75, y: 0.5 },
+  ]);
+  await expect.poll(() => lineAt(WIDE)).toEqual(line(75));
+  await commands.touchPathInFrame(FRAME, WIDE, [
+    { x: 0.3, y: 0.7 },
+    { x: 0.3, y: 0.5 },
+    { x: 0.3, y: 0.3 },
+  ]);
+  await new Promise((done) => setTimeout(done, 300));
+  expect(await lineAt(WIDE)).toEqual(line(75));
+  expect(viewed(heard)).toEqual([]);
+  await commands.touchPathInFrame(FRAME, WIDE, [{ x: 0.4, y: 0.5 }]);
+  await expect.poll(() => viewed(heard)).toEqual(["Wide after"]);
+  expect(await lineAt(WIDE)).toEqual(line(75));
 });

@@ -325,7 +325,8 @@ export function recordClosedLineOf(task: TaskDetail): RecordClosedLine | null {
     .split(new RegExp(`([${AGE_MARK}${CHANGE_MARK}])`))
     .flatMap((part): RecordClosedLine => {
       if (part === AGE_MARK) return at === null ? [] : [{ at }];
-      if (part === CHANGE_MARK) return change ? [{ change }] : [];
+      if (part === CHANGE_MARK)
+        return change ? [{ change: { words: change.words, url: change.url } }] : [];
       return part ? [{ text: part }] : [];
     });
 }

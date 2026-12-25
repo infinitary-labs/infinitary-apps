@@ -147,12 +147,13 @@ import XCTest
         XCTAssertTrue(try Self.head(of: window) != head, "The card on screen still shows the old card")
     }
 
-    /// The shown card's head as drawn, point by point: the 120 points above its body, where the bar and the title are.
+    /// The shown card's head as drawn, point by point: the 180 points above its body, where the bar and a title of up to
+    /// four lines are.
     private static func head(of window: UIWindow) throws -> [Double] {
         let body = try XCTUnwrap(shownBody(in: window))
         let frame = body.convert(body.bounds, to: window)
         let picture = window.picture()
-        return try stride(from: frame.minY - 120, to: frame.minY, by: 1).flatMap { y in
+        return try stride(from: frame.minY - 180, to: frame.minY, by: 1).flatMap { y in
             try stride(from: frame.minX, to: frame.maxX, by: 1).map { x in try picture.brightness(x: x, y: y) }
         }
     }

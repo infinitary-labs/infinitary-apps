@@ -115,8 +115,8 @@ struct PhoneGlanceSavesTests {
         func make(_ index: Int) { saver.add(Self.changes[index]) { done.withLock { $0 += 1 } }; kept.step() }
         make(0)
         kept.refuses.withLock { $0 = true }
-        make(2)
         make(3)
+        make(2)
         #expect(done.withLock { $0 } == 3)
         #expect(kept.redraws.withLock { $0 } == 1)
         #expect(kept.slots.withLock { $0.app } == Self.record("a", at: 1, waiting: 1))

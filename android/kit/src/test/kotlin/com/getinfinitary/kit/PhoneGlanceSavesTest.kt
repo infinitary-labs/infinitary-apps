@@ -102,8 +102,8 @@ class PhoneGlanceSavesTest {
         fun make(index: Int) { kept.saver.add(changes[index]) { done += 1 }; kept.step() }
         make(0)
         kept.refuses = true
-        make(2)
         make(3)
+        make(2)
         assertEquals(3, done)
         assertEquals(1, kept.redraws)
         assertEquals(record("a", at = 1.0, waiting = 1), kept.app)

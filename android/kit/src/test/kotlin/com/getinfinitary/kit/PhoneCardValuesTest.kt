@@ -160,7 +160,6 @@ class PhoneCardValuesTest {
         val back = card.minimizing(true).minimizing(false)
         assertFalse(back.minimized)
         assertEquals("Move shop-kit?", back.title)
-        assertEquals("Apply move", back.label(back.actions[0]))
-        assertEquals("the title and the one button, once", 2, back.worded.worked)
+        assertSame("the words worked out for the card", card.worded, back.worded)
     }
 }

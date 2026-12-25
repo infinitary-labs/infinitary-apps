@@ -282,7 +282,8 @@ Nothing else asks: it is never a card, toast or reminder, and it offers no rewar
   Opening that address from any window,
   from a note or from the Community tab,
   stamps `starAsk.openedAt` on the first mate's computer (`src/main/ipc/index.ts`,
-  `inf:star:opened`);
+  `inf:star:opened`;
+  `src/web/standIns.ts` in a paired browser);
   the phone,
   and a window whose first mate's computer is out of reach or too old to take it,
   record nothing.

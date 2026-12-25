@@ -25,6 +25,7 @@ import { DEFAULT_KEY_REMINDERS } from "@shared/keyReminders";
 import { isSafeCardHref } from "@shared/linkify";
 import { MESSAGE_FILES_MAX_BYTES } from "@shared/pictureSets";
 import type { KeySystem } from "@shared/platform";
+import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import { pickFiles } from "./filePicks";
 
 /**
@@ -291,9 +292,12 @@ const ANSWERS: Record<string, Answer> = {
   ),
   "inf:update:open-release": () => ok,
 
-  "inf:app:open-external": ([url]) => {
+  "inf:app:open-external": ([url], context) => {
     if (typeof url !== "string" || !isSafeCardHref(url)) return { ok: false, refused: true };
     window.open(url, "_blank", "noopener,noreferrer");
+    // The first mate keeps that the project's page was opened, so later notes leave their star ask
+    // out (docs/release-notes.md, "The star ask"); one out of reach records nothing.
+    if (url === STAR_PAGE_URL) context.ask("inf:star:opened", []).catch(() => {});
     return ok;
   },
   "inf:app:start-here": () => false,

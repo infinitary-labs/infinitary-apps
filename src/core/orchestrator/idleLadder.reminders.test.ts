@@ -306,6 +306,35 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       expect(tasks.get(taskId)?.delivery?.needsFirstmate?.request).toBe(NEWER);
     });
 
+    for (const [second, act] of [
+      ["leaves out a relayed request the first mate acted on in the same turn", true],
+      ["wakes no second time when a joined request is reported again", false],
+    ] as const) {
+      it(second, async () => {
+        const harness = await askedThenMovedOn();
+        const { supervisor, specs, ops, tasks, taskId } = harness;
+        await supervisor.steer.steerInternal(taskId, "Look again.", SUPERVISOR_STEER);
+        await settle();
+        if (!act) {
+          specs.at(-1)?.onReport?.("Route this.", undefined, { needsFirstmate: NEWER });
+          const wakes = () => ops.filter((line) => line.includes(NEWER)).length;
+          const before = wakes();
+          // The older of the two, said again, is no news.
+          specs.at(-1)?.onReport?.("Route this.", undefined, { needsFirstmate: ASK });
+          expect(wakes()).toBe(before);
+          return;
+        }
+        specs.at(-1)?.onReport?.("Route this.", undefined, { needsFirstmate: NEWER });
+        clock.now += 1000;
+        await supervisor.steer.steerCrewmate(taskId, "On it.");
+        await settle();
+        clock.now += 1000;
+        const third = "The logo is also stale. Route that.";
+        specs.at(-1)?.onReport?.("One more.", undefined, { needsFirstmate: third });
+        expect(tasks.get(taskId)?.delivery?.needsFirstmate?.request).toBe(third);
+      });
+    }
+
     it("names both of two requests one turn reports before either is sent", async () => {
       const harness = await stopped();
       const { supervisor, crewmate, specs, ops, tasks, taskId } = harness;

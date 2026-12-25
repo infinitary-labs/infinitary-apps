@@ -104,11 +104,11 @@ export type ReportIntakeHost = {
 
 const ALSO_UNANSWERED = "\nAlso still unanswered from before: ";
 
+const asksIn = (request: string | undefined) => request?.split(ALSO_UNANSWERED) ?? [];
+
 /** One request naming each of these once, the first one first. */
 function joinAsks(...asks: (string | undefined)[]): string {
-  return [...new Set(asks.flatMap((ask) => ask?.split(ALSO_UNANSWERED) ?? []))].join(
-    ALSO_UNANSWERED,
-  );
+  return [...new Set(asks.flatMap(asksIn))].join(ALSO_UNANSWERED);
 }
 
 /**
@@ -567,7 +567,14 @@ export class ReportIntake {
     const sameTurn = earlier?.needsFirstmate;
     const own = declaration?.needsFirstmate;
     const unsent = task.relayWoken?.request === sameTurn ? undefined : sameTurn;
-    const prior = own ? (sameTurn ?? this.options.tasks.turns.unansweredWords(task.id)) : unsent;
+    // A relayed request only repeated keeps its words, so the first mate is not woken twice.
+    const repeated = !unsent && own && asksIn(own).every((ask) => asksIn(sameTurn).includes(ask));
+    // One the first mate already heard is read back from the record, which knows of an act on it.
+    const prior = repeated
+      ? sameTurn
+      : own
+        ? (unsent ?? this.options.tasks.turns.unansweredWords(task.id))
+        : unsent;
     if (prior) {
       // What vouches for the request and holds its full words goes with it.
       const { captainWords, captainWordsFrom } = declaration?.captainWords
@@ -578,7 +585,7 @@ export class ReportIntake {
       const full = ownFull || priorFull ? joinAsks(ownFull ?? own, priorFull ?? prior) : undefined;
       declaration = {
         ...declaration,
-        needsFirstmate: joinAsks(own, prior),
+        needsFirstmate: repeated ? prior : joinAsks(own, prior),
         ...(captainWords ? { captainWords, captainWordsFrom } : {}),
         ...(full ? { whole: { ...declaration?.whole, needsFirstmate: full } } : {}),
       };

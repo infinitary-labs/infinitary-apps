@@ -788,6 +788,9 @@ test("a call's turn is one round from its first sound to its answer, a request f
 
   let cutAt = "";
   await test.step("the voice's words show as they are heard, and stop at the last one heard when cut", async () => {
+    // A provider says the captain began to speak before it writes their words; that ends the reply
+    // still sounding, which the next one would otherwise go on.
+    voice.talkOver();
     voice.hears(SMALL_TALK, "turn-3");
     await expect(bubbleWords(yourBubble(page))).toHaveText(SMALL_TALK);
     voice.say(LONG_REPLY, 8);

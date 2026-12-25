@@ -1048,7 +1048,7 @@
   function anchor(source) {
     return new RegExp(`^${source}$`);
   }
-  const date$1 = /* @__PURE__ */ anchor(dateSource);
+  const date = /* @__PURE__ */ anchor(dateSource);
   function timeSource(args) {
     const hhmm = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
     const regex = typeof args.precision === "number" ? args.precision === -1 ? `${hhmm}` : args.precision === 0 ? `${hhmm}:[0-5]\\d` : `${hhmm}:[0-5]\\d\\.\\d{${args.precision}}` : args.seconds ? `${hhmm}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm}(?::[0-5]\\d(?:\\.\\d+)?)?`;
@@ -1796,7 +1796,7 @@ ${content.join("\n")}
     $ZodStringFormat.init(inst, def);
   });
   const $ZodISODate = /* @__PURE__ */ $constructor("$ZodISODate", (inst, def) => {
-    def.pattern ?? (def.pattern = date$1);
+    def.pattern ?? (def.pattern = date);
     $ZodStringFormat.init(inst, def);
   });
   const $ZodISOTime = /* @__PURE__ */ $constructor("$ZodISOTime", (inst, def) => {
@@ -6476,9 +6476,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function datetime(params) {
     return /* @__PURE__ */ _isoDateTime(ZodISODateTime, params);
-  }
-  function date(params) {
-    return /* @__PURE__ */ _isoDate(ZodISODate, params);
   }
   const PANEL_CHANGES = {
     "project-setup": [
@@ -376350,12 +376347,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     more: number().int().nonnegative()
   });
   const crewSenderSchema = _enum(["captain", "firstmate", "app"]);
-  const line$1 = { id: string(), at: number() };
+  const line = { id: string(), at: number() };
   const crewLineSchema = discriminatedUnion("kind", [
     /** The brief the crewmate ran from, folded to one line. */
-    object({ kind: literal("brief"), ...line$1, text: string() }),
+    object({ kind: literal("brief"), ...line, text: string() }),
     /** The crewmate's own words. */
-    object({ kind: literal("said"), ...line$1, text: string() }),
+    object({ kind: literal("said"), ...line, text: string() }),
     /**
      * A call to a tool, in two lines: the tool, its target and the line the
      * crewmate wrote to say what it does; then its result, folded. Null
@@ -376363,7 +376360,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     object({
       kind: literal("tool"),
-      ...line$1,
+      ...line,
       name: string(),
       /** The call's main argument in one line: a path in the working copy, a command, a page. */
       target: string(),
@@ -376375,7 +376372,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** A line the crewmate was told, and by whom; queued until its session holds it. */
     object({
       kind: literal("sent"),
-      ...line$1,
+      ...line,
       from: crewSenderSchema,
       text: string(),
       queued: boolean(),
@@ -376395,24 +376392,24 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The plan it reported with a progress note. */
     object({
       kind: literal("plan"),
-      ...line$1,
+      ...line,
       text: string(),
       items: array(object({ label: string(), state: planItemStateSchema }))
     }),
-    object({ kind: literal("report"), ...line$1, summary: string(), text: string() }),
+    object({ kind: literal("report"), ...line, summary: string(), text: string() }),
     /** A card it put up; its id when the call named one. */
     object({
       kind: literal("card"),
-      ...line$1,
+      ...line,
       title: string(),
       cardId: string().nullable()
     }),
     /** The pull request it opened. */
-    object({ kind: literal("change"), ...line$1, title: string() }),
-    object({ kind: literal("stopped"), ...line$1, by: crewSenderSchema }),
-    object({ kind: literal("compacted"), ...line$1 }),
+    object({ kind: literal("change"), ...line, title: string() }),
+    object({ kind: literal("stopped"), ...line, by: crewSenderSchema }),
+    object({ kind: literal("compacted"), ...line }),
     /** A turn the model could not finish, in its error's words. */
-    object({ kind: literal("failed"), ...line$1, text: string() })
+    object({ kind: literal("failed"), ...line, text: string() })
   ]);
   const crewTranscriptSchema = object({
     taskId: string(),
@@ -381697,6 +381694,40 @@ ${FRAME_KEYBOARD_SCRIPT}
     }).optional(),
     told: literal(true).optional()
   });
+  const LISTING_WITHDRAWN_REASONS = ["harmful", "author", "gone"];
+  object({
+    id: string(),
+    version: string(),
+    author: string(),
+    /** GitHub's number for the repository, which a rename keeps. */
+    repositoryId: number(),
+    folder: string().optional()
+  });
+  const addedItemSchema = object({
+    /** Its record's id, which Update, Remove and Turn back on name; an unreadable runbook's row has another. */
+    id: string(),
+    author: string(),
+    /** Where it came from: a repository's address with its folder, a package or a folder. */
+    source: string(),
+    version: string(),
+    /** The newer version listed, which Update asks for. */
+    update: string().optional(),
+    /** A newer version's card waits for its answer. */
+    asking: literal(true).optional(),
+    withdrawn: _enum(LISTING_WITHDRAWN_REASONS).optional(),
+    /** Withdrawn as harmful: it serves nothing until its owner turns it back on. */
+    stopped: literal(true).optional()
+  });
+  object({
+    title: string(),
+    added: addedItemSchema,
+    /** The organization's policy no longer allows the place it came from (`allowedInstallSources`). */
+    policyBlocked: literal(true).optional()
+  });
+  discriminatedUnion("went", [
+    object({ went: literal("asking"), card: string() }),
+    object({ went: _enum(["in", "refused"]) })
+  ]);
   const CARD_SECTION_PLACES = [
     "why",
     "what-changed",
@@ -381834,92 +381865,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     // i18n-exempt: a runbook author's reason, which the listing check prints
     "Name files by patterns such as *.css or res/**/*.xml, with no leading or doubled slash."
   );
-  const HIDDEN_CHARACTERS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
-  const line = (max) => string().min(1).max(max).refine((text) => text === text.trim() && !HIDDEN_CHARACTERS.test(text), {
-    message: "must be one line of plain words with no space at either end"
-  });
-  const listingCommitSchema = string().regex(/^[0-9a-f]{40}$/, "must be a commit's whole 40 characters, in lowercase");
-  const listingFolderSchema = string().max(200).refine(
-    (folder) => !HIDDEN_CHARACTERS.test(folder) && !folder.includes("\\") && folder.split("/").every((part) => part && ![".", "..", ".git", "node_modules"].includes(part)),
-    { message: "must be a folder inside the repository, such as panels/clock" }
-  );
-  const LOGIN = "[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}";
-  const listingVersionSchema = strictObject({
-    /** The author's number: a panel's has three parts, a runbook's may be as short as "1". */
-    version: string().max(40).regex(/^\d+(?:\.\d+){0,2}(?:-[0-9A-Za-z.-]+)?$/, 'must be a version number, such as "1.0.0"'),
-    commit: listingCommitSchema,
-    /** The day it was listed, as `2026-12-23`. */
-    listedOn: date()
-  });
-  const LISTING_WITHDRAWN_REASONS = ["harmful", "author", "gone"];
-  const listingSchema = strictObject({
-    id: string().max(PERSONAL_ID_MAX_LENGTH).regex(PERSONAL_ID_PATTERN, 'must be lowercase words joined by hyphens, such as "tokyo-clock"'),
-    kind: _enum(["panel", "runbook"]),
-    name: line(60),
-    description: line(200),
-    /** The author's GitHub login. */
-    author: string().regex(new RegExp(`^${LOGIN}$`), "must be a GitHub login"),
-    repository: string().regex(
-      new RegExp(`^https://github\\.com/${LOGIN}/(?!\\.{1,2}$)(?!.*\\.git$)[A-Za-z0-9._-]{1,100}$`),
-      "must be a GitHub repository's address, such as https://github.com/octocat/clock"
-    ),
-    /** GitHub's number for the repository, which a new repository under the same address does not share. */
-    repositoryId: int().positive(),
-    /** The folder that holds it, when it is not at the repository's top. */
-    folder: listingFolderSchema.optional(),
-    /** Its licence's SPDX name, such as `MIT`. */
-    license: string().max(100).regex(/^[A-Za-z0-9][A-Za-z0-9.+-]*(?: (?:OR|AND|WITH) [A-Za-z0-9][A-Za-z0-9.+-]*)*$/, {
-      message: `must be a licence's SPDX name, such as "MIT"`
-    }),
-    versions: array(listingVersionSchema).min(1).refine((versions) => new Set(versions.map((one) => one.version)).size === versions.length, {
-      message: "must list each version number once"
-    }),
-    withdrawn: strictObject({ reason: _enum(LISTING_WITHDRAWN_REASONS) }).optional()
-  });
-  strictObject({
-    version: literal(1),
-    listings: array(listingSchema)
-  });
-  const LISTINGS_STATES = ["ready", "out-of-reach", "unreadable"];
-  object({
-    state: _enum(LISTINGS_STATES),
-    /** When the listings here were read, or null when none ever were. */
-    readAt: number().nullable(),
-    listings: array(listingSchema)
-  });
-  object({
-    id: string(),
-    version: string(),
-    author: string(),
-    /** GitHub's number for the repository, which a rename keeps. */
-    repositoryId: number(),
-    folder: string().optional()
-  });
-  const addedItemSchema = object({
-    /** Its record's id, which Update, Remove and Turn back on name; an unreadable runbook's row has another. */
-    id: string(),
-    author: string(),
-    /** Where it came from: a repository's address with its folder, a package or a folder. */
-    source: string(),
-    version: string(),
-    /** The newer version listed, which Update asks for. */
-    update: string().optional(),
-    /** A newer version's card waits for its answer. */
-    asking: literal(true).optional(),
-    withdrawn: _enum(LISTING_WITHDRAWN_REASONS).optional(),
-    /** Withdrawn as harmful: it serves nothing until its owner turns it back on. */
-    stopped: literal(true).optional()
-  });
-  object({
-    title: string(),
-    added: addedItemSchema,
-    /** The organization's policy no longer allows the place it came from (`allowedInstallSources`). */
-    policyBlocked: literal(true).optional()
-  });
-  discriminatedUnion("went", [
-    object({ went: literal("asking"), card: string() }),
-    object({ went: _enum(["in", "refused"]) })
-  ]);
   const HEARTBEAT_WAKE = "heartbeat";
   const PULL_REQUEST_COMMENTS_WAKE = "pull-request-comments";
   const RUNBOOK_WAKES = [PULL_REQUEST_COMMENTS_WAKE, HEARTBEAT_WAKE];

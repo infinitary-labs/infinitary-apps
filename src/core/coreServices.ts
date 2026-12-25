@@ -1,3 +1,4 @@
+import type { AddedPanelView, AddedUpdateAnswer } from "@shared/addedItems";
 import type { AwakeLine } from "@shared/awake";
 import type { AccountBudget } from "@shared/budget";
 import type { ClaudeCrewMode } from "@shared/claudeCrewMode";
@@ -5,7 +6,6 @@ import type { AppCostLimitView, CostLimit } from "@shared/costLimit";
 import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { ForgeChangesView } from "@shared/forges";
-import type { AddedPanelView, AddedUpdateAnswer } from "@shared/addedItems";
 import type { ModelCheck } from "@shared/modelCheck";
 import type { OffPanel, PanelRemoveAnswer } from "@shared/personal/panelRemoval";
 import type { ComputerDirected } from "@shared/placement";

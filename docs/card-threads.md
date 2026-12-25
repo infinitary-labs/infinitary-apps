@@ -333,8 +333,14 @@ Every return to the stage, early or not, ends the send-away for good (`endCritiq
 
 ## A finding card away for its advice
 
-The captain's Advise press on a reviewer's Review finding card sends it away and brings it back by the same rules as a critiqued plan (`secondReadHolds`), read from the builder's record (`docs/delivery-rigor.md`, "Advising on review findings").
-The builder's task view names the card as away, and the reviewer's too while the review is open, so either task brings it forward early; command search lists it as Away for its advice, and a tap on a phone finds it through whichever task names it.
+The captain's Advise press on a reviewer's Review finding card sends it away and brings it back by the same rules as a critiqued plan (`secondReadHolds`),
+read from the builder's record (`docs/delivery-rigor.md`,
+"Advising on review findings").
+The builder's task view names the card as away,
+and the reviewer's too while the review is open,
+so either task brings it forward early;
+command search lists it as Away for its advice,
+and a tap on a phone finds it through whichever task names it.
 
 ## The waiting line
 
@@ -453,7 +459,14 @@ A line saved before revisions kept their links says its links are unavailable (`
 
 **A quiet revision** updates a decision without bringing it back or counting it as new.
 What a decision asks is its title, the fields its body asks in (`cardFormKey` in `src/shared/cardQuestions.ts`: inputs, selects, text areas, their labels and legends, and the body's scripts), its buttons, and, when its body has no field or is a playable preview, the body itself, as a plan the buttons agree to is (`askedChange` in `src/shared/quietRevision.ts`).
-A plan card's Critique button and Critique line, and a Review finding card's Advise button, Advice line and unanswered advice, are the app's own, redrawn as a second read starts, runs and ends, so none is part of what the card asks (`docs/delivery-rigor.md`, "Critiquing a plan" and "Advising on review findings").
+A plan card's Critique button and Critique line,
+and a Review finding card's Advise button,
+Advice line and unanswered advice,
+are the app's own,
+redrawn as a second read starts,
+runs and ends,
+so none is part of what the card asks (`docs/delivery-rigor.md`,
+"Critiquing a plan" and "Advising on review findings").
 A note asks nothing, and a card whose button merges or discards work acts on the version it shows, so neither has a quiet revision.
 An update released on the stage is quiet when what it asks is what the update released before it on the lifecycle asked, and nobody but the app wrote in the thread between the two (`QuietUpdates` in `src/core/storage/quietUpdates.ts`, a reader of the observations `CardStore` writes).
 The captain read a quiet update when they read any update of the quiet run it ends, back to the last update that was not quiet (`QuietUpdates.read`), so `currentUpdateSeen` holds for it on every view, the phone's push included (`docs/card-evidence.md`, "What the captain saw"), and a sighting of an earlier update in that run still counts as seeing the card when a message's work ends (`seenCards`).

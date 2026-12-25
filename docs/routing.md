@@ -19,7 +19,11 @@ The exception is allowance (INF-9161, the captain's near-floor answer): while a 
 It then goes to another provider's model above the floor or with no reading, and stays on the builder's provider only when every other provider's model there is at or below the floor or on credits, ranking only the builder's models above the floor.
 With the builder's side at or below the floor too, the review goes to another provider as before.
 A model with no reading counts as unknown, never as nearly spent; a review never drops a level for any of this, premium stays out of automatic picks, and pins, a named model and a review's preferred model still come first.
-Advice on a review's findings (`docs/delivery-rigor.md`, "Advising on review findings") prefers a provider other than both the reviewer's and the builder's (`avoidAlso`), then one other than the reviewer's; every start, reopen and move asks `reviewAvoids` for what to avoid.
+Advice on a review's findings (`docs/delivery-rigor.md`,
+"Advising on review findings") prefers a provider other than both the reviewer's and the builder's (`avoidAlso`),
+then one other than the reviewer's;
+every start,
+reopen and move asks `reviewAvoids` for what to avoid.
 A review started on a named model is recorded under that model's rule R0, never R9, so Why this model says the person asked for it; when nothing serves the named model, the ladder that takes over still prefers another provider than the builder's.
 The same rule serves this Mac's pool, a computer's own pool, a reopen's route, an account switch that routes again, the repair assessment and every move of a started review (`TaskMoves.planMove` and the record's model menu, `TaskMoves.switchOptions`): the sign-in card's Move, `update_task unstick move`, a switch to a named level and a carry-on move all prepare the review's route away from the provider its builder's newest routing row chose, so a review moved off its own provider lands on its builder's only by this rule's exception; a switch to a named model keeps rule R0, as a start on one does.
 When the placement changed which model the review got, the routing row saves it as `selection.reviewer` (`kept` on the builder's provider, or `away` from it while a builder-provider model ranked ahead), with the model it passed over, and Why this model names that model.

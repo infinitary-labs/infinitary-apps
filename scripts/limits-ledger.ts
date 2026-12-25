@@ -25,6 +25,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a longer command is listed as Not run, shown cut; the person moves it into a script the command names",
     ),
   },
+  "src/shared/reviewAdvice.ts": {
+    // The approved plan for Advise on review findings: up to two new options a question.
+    NEW_OPTIONS_MAX: {
+      rests: "consent",
+      way: "an advisor that sees more than two better options offers its best two; the person still writes any other answer in on the card",
+    },
+  },
   // A folder read macOS holds for a person's answer on a Mac nobody sits at may
   // never answer (docs/macos-privacy.md, "A folder the first mate asks about").
   "src/core/workspace/heldReads.ts": {

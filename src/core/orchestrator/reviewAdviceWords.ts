@@ -81,6 +81,7 @@ function askedLines(asked: readonly AskedQuestion[]): string[] {
       .join("; ");
     // i18n-exempt: served to the advisor crewmate, stays English
     const name = question.name === CARD_CHOICE_QUESTION ? "the card's own buttons" : "its control";
+    // i18n-exempt: served to the advisor crewmate, stays English
     return `- ${question.name} (${name}): ${JSON.stringify(question.label)}. Options: ${options}.`;
   });
 }
@@ -104,6 +105,7 @@ export function renderReviewAdviceBrief(facts: ReviewAdviceFacts): string {
           "The Review finding card as the captain sees it, whole:",
           facts.card.body,
         ];
+  // i18n-exempt: served to the advisor crewmate, stays English
   const against = facts.base ?? "the default branch";
   // i18n-exempt: served to the advisor crewmate in its brief, stays English
   return [

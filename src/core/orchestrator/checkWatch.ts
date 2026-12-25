@@ -16,6 +16,7 @@ import {
 import type { ReadingTurns } from "./readingTurns";
 import type { TypedWake, WakeFacts } from "./wakes";
 import { queueAfter, WATCH_LIMIT_MS, waitsOutRefusal, watchTimedOut } from "./watchQueue";
+import type { VersionAsk } from "./watchRound";
 
 /**
  * The check watch (docs/forge.md, "The check watch"): the host reads a
@@ -197,13 +198,13 @@ export type CheckWatcherHost = {
   tasks: TaskService;
   inbox: Pick<InboxStore, "woken">;
   /** Read the watched change's checks where the project lives. */
-  read(taskId: string, afterTurn?: boolean): Promise<WatchedReading>;
+  read(taskId: string, afterTurn?: boolean, asked?: VersionAsk): Promise<WatchedReading>;
   /**
    * The standing watches this pass reads, asked together before their reads
-   * go out, which take their own version's answer (`WatchRound.askVersions`).
+   * go out, each handed its own version's answer (`WatchRound.askVersions`).
    * Absent = each reads its own.
    */
-  ask?(due: { taskId: string; version: string }[], now: number): void;
+  ask?(due: { taskId: string; version: string }[]): Map<string, VersionAsk>;
   /** Whether a rate limit refusal holds the task's change reads now (`WatchRound.changeHeld`). */
   held?(taskId: string, now: number): boolean;
   /**
@@ -327,15 +328,14 @@ export class CheckWatcher {
         this.due(record, now) &&
         (this.turnSince(record) || this.host.held?.(record.id, now) !== true),
     );
-    this.host.ask?.(
+    const asked = this.host.ask?.(
       due.flatMap((record) =>
         record.delivery?.ciWatch && !this.turnSince(record)
           ? [{ taskId: record.id, version: record.delivery.ciWatch.head }]
           : [],
       ),
-      now,
     );
-    await Promise.all(due.map((record) => this.pollGuarded(record, now)));
+    await Promise.all(due.map((record) => this.pollGuarded(record, now, asked?.get(record.id))));
   }
 
   /**
@@ -423,8 +423,8 @@ export class CheckWatcher {
     return this.readWhileWorking.has(record.id) && this.host.working?.(record) !== true;
   }
 
-  private pollGuarded(record: TaskRecord, now: number): Promise<void> {
-    return this.pollRecord(record, now).catch((caught: unknown) => {
+  private pollGuarded(record: TaskRecord, now: number, asked?: VersionAsk): Promise<void> {
+    return this.pollRecord(record, now, asked).catch((caught: unknown) => {
       // One task's bookkeeping failing never stops the others' reads.
       console.warn("[crew] check watch could not read a task:", caught);
     });
@@ -445,7 +445,7 @@ export class CheckWatcher {
    * waiting for that read until a restart. Its fetches that join the
    * request signal are aborted then, so a stuck read does not pile up.
    */
-  private async pollRecord(record: TaskRecord, now: number): Promise<void> {
+  private async pollRecord(record: TaskRecord, now: number, asked?: VersionAsk): Promise<void> {
     const mark = {};
     this.reading.set(record.id, mark);
     const afterTurn = this.turnSince(record);
@@ -465,7 +465,7 @@ export class CheckWatcher {
     });
     try {
       await Promise.race([
-        underSignal(abort.signal, () => this.readRecord(record, now, afterTurn)),
+        underSignal(abort.signal, () => this.readRecord(record, now, afterTurn, asked)),
         limit,
       ]);
     } finally {
@@ -475,7 +475,12 @@ export class CheckWatcher {
   }
 
   /** Merge facts outlive check watches, captain choices, dependencies and app restarts. */
-  private async readRecord(record: TaskRecord, now: number, afterTurn: boolean): Promise<void> {
+  private async readRecord(
+    record: TaskRecord,
+    now: number,
+    afterTurn: boolean,
+    asked: VersionAsk | undefined,
+  ): Promise<void> {
     if (record.delivery?.prNumber !== undefined && this.host.reconcileMerged) {
       try {
         if (await this.host.reconcileMerged(record.id)) return;
@@ -502,7 +507,7 @@ export class CheckWatcher {
       await this.host.readComments?.(record.id).catch((caught: unknown) => {
         console.warn("[crew] could not read a pull request's comments:", caught);
       });
-    if (after.delivery?.ciWatch) await this.pollTask(record.id, now, afterTurn);
+    if (after.delivery?.ciWatch) await this.pollTask(record.id, now, afterTurn, asked);
     else if (this.refreshesChecks(after)) await this.refreshTask(record.id, now);
     await this.host.readUnpushed?.(record.id).catch((caught: unknown) => {
       console.warn("[crew] could not read a task's unpushed commits:", caught);
@@ -727,7 +732,12 @@ export class CheckWatcher {
     return this.host.turns?.after({}, answer) ?? answer;
   }
 
-  private async pollTask(taskId: string, now: number, afterTurn: boolean): Promise<void> {
+  private async pollTask(
+    taskId: string,
+    now: number,
+    afterTurn: boolean,
+    asked: VersionAsk | undefined,
+  ): Promise<void> {
     const watch = this.watchOf(taskId);
     if (!watch) return;
     // Its wake already went out - the app stopped between the wake and the
@@ -741,7 +751,7 @@ export class CheckWatcher {
     }
     let read: WatchedReading;
     try {
-      read = await this.host.read(taskId, afterTurn);
+      read = await this.host.read(taskId, afterTurn, asked);
       this.readRecorded(taskId, read);
     } catch (caught) {
       const retryAt = allowanceResetOf(caught);

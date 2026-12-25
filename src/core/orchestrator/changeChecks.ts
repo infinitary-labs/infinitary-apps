@@ -70,11 +70,12 @@ import { closingApprovalOn } from "./mergeAuthorization";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
 import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
 import { ProjectRuns } from "./projectRuns";
+import { publicationRepo } from "./publicationRepo";
 import { told as toldOfComments } from "./pullComments";
 import { observePullReview } from "./pullReviews";
 import { ReadingTurns } from "./readingTurns";
 import { watchTimedOut } from "./watchQueue";
-import type { WatchedPlace, WatchRound } from "./watchRound";
+import type { VersionAsk, WatchedPlace, WatchRound } from "./watchRound";
 
 /**
  * `merged`: no open change for the branch, and the pull request the task
@@ -195,7 +196,11 @@ export class ChangeChecks {
   changePlace(taskId: string): WatchedPlace | undefined {
     const located = this.context.locate(taskId);
     if ("said" in located) return undefined;
-    return { project: located.repo?.id ?? located.dir, forge: located.forge };
+    const { record, repo, dir, forge } = located;
+    // Tasks of one contribution project publish to its fork or to the project
+    // it came from, so the project alone does not say which one is read.
+    const project = repo ? `${repo.id} ${publicationRepo(record, repo).origin ?? ""}` : dir;
+    return { project, forge };
   }
 
   /** `CheckWatcherHost.othersRunning`, shared by the check watch and the run watch. */
@@ -217,8 +222,8 @@ export class ChangeChecks {
     taskId: string,
     afterTurn = false,
     round?: WatchRound,
+    asked?: VersionAsk,
   ): Promise<WatchedReading> {
-    const asked = round?.takeVersion(taskId);
     const located = this.context.locate(taskId);
     if ("said" in located) return { kind: "failed", transient: false, problem: located.said };
     const { record, forge } = located;
@@ -436,7 +441,7 @@ export class ChangeChecks {
    */
   private async roundChecks(
     round: WatchRound,
-    asked: NonNullable<ReturnType<WatchRound["takeVersion"]>>,
+    asked: VersionAsk,
     watch: CiWatch | undefined,
     forge: Forge,
     change: ForgeChange,

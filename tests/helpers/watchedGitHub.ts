@@ -37,6 +37,8 @@ export type WatchedRunFixture = {
   started: string;
   updated: string;
   jobs: WatchedJob[];
+  /** The open pull request GitHub links the run to; none for a pushed branch's own run. */
+  pull?: number;
   /** GraphQL answers null for it, as for an item it left out. */
   leftOut?: true;
   /** GraphQL says it holds this many checks, past the page it answered. */
@@ -45,8 +47,6 @@ export type WatchedRunFixture = {
 
 export const OWNER = "acme";
 export const PROJECT = "meter";
-const REPO = `/repos/${OWNER}/${PROJECT}`;
-const PAGE = `https://github.com/${OWNER}/${PROJECT}`;
 /** The start of every fixture run: when run 51849533596 of the project was created. */
 export const CREATED = "2026-12-25T21:00:47Z";
 
@@ -74,13 +74,40 @@ export function watchedRun(
 
 type Refuse = (method: string, path: string, body: string) => Response | undefined;
 
-export function watchedGitHub(runs: () => readonly WatchedRunFixture[]) {
+/** One project's GitHub; `owner` names another's, such as the project a fork came from. */
+export function watchedGitHub(runs: () => readonly WatchedRunFixture[], owner = OWNER) {
+  const REPO = `/repos/${owner}/${PROJECT}`;
+  const PAGE = `https://github.com/${owner}/${PROJECT}`;
   /** Every request, and whether GitHub counts it: a 304 is free, and GraphQL has its own limit. */
   const requests: { method: string; path: string; counted: boolean; body: string }[] = [];
   const control: { refuse: Refuse; statuses: Record<string, object[]> } = {
     refuse: () => undefined,
     statuses: {},
   };
+  const repository = { id: 1, full_name: `${owner}/${PROJECT}` };
+  /** The links GitHub gives a run or check: the pull request's number, branch and version. */
+  const links = (run: WatchedRunFixture) =>
+    run.pull
+      ? [
+          {
+            number: run.pull,
+            head: { ref: run.branch, sha: run.head, repo: { id: 1, name: PROJECT } },
+            base: { ref: "main", repo: { id: 1, name: PROJECT } },
+          },
+        ]
+      : [];
+  const pull = (run: WatchedRunFixture) => ({
+    number: run.pull,
+    html_url: `${PAGE}/pull/${run.pull}`,
+    title: "Keep the round together",
+    body: null,
+    state: "open",
+    merged: false,
+    head: { ref: run.branch, sha: run.head, repo: repository },
+    base: { ref: "main" },
+    mergeable: true,
+    mergeable_state: "clean",
+  });
 
   const restJob = (run: WatchedRunFixture, job: WatchedJob) => ({
     id: job.id,
@@ -107,8 +134,8 @@ export function watchedGitHub(runs: () => readonly WatchedRunFixture[]) {
     conclusion: run.conclusion,
     head_sha: run.head,
     head_branch: run.branch,
-    head_repository: { id: 1, full_name: `${OWNER}/${PROJECT}` },
-    pull_requests: [],
+    head_repository: repository,
+    pull_requests: links(run),
     html_url: `${PAGE}/actions/runs/${run.id}`,
     created_at: run.created,
     run_started_at: run.started,
@@ -147,7 +174,7 @@ export function watchedGitHub(runs: () => readonly WatchedRunFixture[]) {
             completed_at: job.completed,
             check_suite: { id: run.suite },
             app: { slug: "github-actions" },
-            pull_requests: [],
+            pull_requests: links(run),
           })),
         )
         .sort((a, b) => b.id - a.id);
@@ -159,7 +186,17 @@ export function watchedGitHub(runs: () => readonly WatchedRunFixture[]) {
       const run = runs().findLast((item) => item.branch === name);
       return run && { ref: `refs/heads/${name}`, object: { type: "commit", sha: run.head } };
     }
-    if (at === "/pulls" || at.endsWith("/annotations")) return [];
+    if (at === "/pulls") {
+      const named = url.searchParams.get("head");
+      const run = runs().findLast((item) => item.pull && `${owner}:${item.branch}` === named);
+      return run ? [pull(run)] : [];
+    }
+    const numbered = /^\/pulls\/(\d+)$/.exec(at);
+    if (numbered) {
+      const run = runs().findLast((item) => item.pull === Number(numbered[1]));
+      return run && pull(run);
+    }
+    if (at.startsWith("/rules/branches/") || at.endsWith("/annotations")) return [];
     return undefined;
   }
 
@@ -216,7 +253,10 @@ export function watchedGitHub(runs: () => readonly WatchedRunFixture[]) {
                 nodes: at.map((run) => ({
                   databaseId: run.suite,
                   app: { slug: "github-actions" },
-                  matchingPullRequests: { totalCount: 0, nodes: [] },
+                  matchingPullRequests: {
+                    totalCount: links(run).length,
+                    nodes: links(run).map(({ number }) => ({ number })),
+                  },
                   workflowRun: { databaseId: run.id, runAttempt: run.attempt },
                   ...state(run),
                 })),
@@ -248,12 +288,12 @@ export function watchedGitHub(runs: () => readonly WatchedRunFixture[]) {
   };
 
   const forge = new GitHubForge(
-    { kind: "github", host: "github.com", owner: OWNER, name: PROJECT, dir: "/r" },
+    { kind: "github", host: "github.com", owner, name: PROJECT, dir: "/r" },
     {
       token: async () => "gho_fixture_owned_by_app",
       apiBaseUrl: "https://api.github.com",
       fetch: conditionalGets(answer as typeof fetch),
     },
   );
-  return { forge, requests, control };
+  return { forge, requests, control, answer };
 }

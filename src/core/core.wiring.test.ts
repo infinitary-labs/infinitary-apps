@@ -15,6 +15,14 @@ import { latestContext } from "../../tests/e2e/providerRequest";
 import { fakeHost, quotaFixture, waitFor } from "../../tests/helpers/bootedCore";
 import { followCrewWatches } from "../../tests/helpers/crewWatches";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../tests/helpers/taskDelivery";
+import {
+  CREATED,
+  OWNER,
+  PROJECT,
+  watchedGitHub,
+  watchedRun,
+} from "../../tests/helpers/watchedGitHub";
 import { interruptedJobNote } from "./bootRecovery";
 import { createKeyIdentity } from "./devices/identity";
 import { DevicePairing } from "./devices/pairing";
@@ -31,6 +39,7 @@ import { seedTask } from "./tasks/seedTask";
 import { BOARD_PUSH_COALESCE_MS } from "./tasks/taskProtocol";
 import { TaskService } from "./tasks/taskService";
 import { PRESENTATION_WAIT_MS } from "./tasks/workPresentation";
+import { seedProject } from "./workspace/seedProject";
 
 // The core boots real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -45,20 +54,59 @@ vi.mock("./utilityQos", async (importOriginal) =>
  * run left, the open changes and projects read from every signed-in forge,
  * the names Usage gives what it counts, the first mate's quota line, the
  * board push a minute sweep holds, the ledger its seat's decisions go on, the
- * heavy run a task's time counts, and the core's stop taking the presentation
- * pass with it.
+ * heavy run a task's time counts, the minute's watches asking GitHub together,
+ * and the core's stop taking the presentation pass with it.
  * Each is read the way the window or the first mate reads it, so the same
  * cases hold whichever module the logic moves to.
  */
 
-function forgeStandIn(): Promise<{ server: Server; url: string; gitlabFails: { now: boolean } }> {
+const WATCHED = [1, 2, 3].map((n) =>
+  watchedRun(51_849_000_000 + n, {
+    head: `${n}`.padStart(40, "c"),
+    branch: `inf/watched-${n}`,
+    jobs: [
+      {
+        id: 160_298_000_000 + n,
+        name: "unit-tests",
+        status: "in_progress",
+        conclusion: null,
+        started: CREATED,
+        completed: null,
+      },
+    ],
+  }),
+);
+
+function forgeStandIn(): Promise<{
+  server: Server;
+  url: string;
+  gitlabFails: { now: boolean };
+  watched: ReturnType<typeof watchedGitHub>["requests"];
+}> {
   const gitlabFails = { now: false };
+  const watched = watchedGitHub(() => WATCHED);
+  const answerWatched = async (
+    request: IncomingMessage,
+    response: ServerResponse,
+    body: string,
+  ) => {
+    const answer = await watched.answer(
+      `https://api.github.com${(request.url ?? "").slice("/github".length)}`,
+      { method: request.method, headers: request.headers as HeadersInit, body },
+    );
+    response.writeHead(answer.status, Object.fromEntries(answer.headers));
+    response.end(await answer.text());
+  };
   const json = (response: ServerResponse, status: number, body: unknown) => {
     response.writeHead(status, { "content-type": "application/json" });
     response.end(JSON.stringify(body));
   };
-  const server = createServer((request: IncomingMessage, response: ServerResponse) => {
+  const server = createServer(async (request: IncomingMessage, response: ServerResponse) => {
     const path = request.url ?? "";
+    let body = "";
+    for await (const chunk of request) body += chunk;
+    if (path.startsWith(`/github/repos/${OWNER}/${PROJECT}/`) || /resource\(|object\(/.test(body))
+      return answerWatched(request, response, body);
     if (request.method === "POST" && path === "/github/graphql") {
       json(response, 200, {
         data: {
@@ -128,7 +176,12 @@ function forgeStandIn(): Promise<{ server: Server; url: string; gitlabFails: { n
   return new Promise((resolve) => {
     server.listen(0, "127.0.0.1", () => {
       const { port } = server.address() as AddressInfo;
-      resolve({ server, url: `http://127.0.0.1:${port}`, gitlabFails });
+      resolve({
+        server,
+        url: `http://127.0.0.1:${port}`,
+        gitlabFails,
+        watched: watched.requests,
+      });
     });
   });
 }
@@ -486,6 +539,65 @@ describe("the app wiring's own answers, through the booted core", () => {
     },
     120_000,
   );
+
+  // INF-18500's approved plan, part 1: "One question for every watched run". The watches fall
+  // back to their own reads when nothing hands them the round, so only the load would show it.
+  it("asks GitHub about every watched run and version in one request each on a watch tick", async () => {
+    forgeStore.write("github.com", {
+      token: "disposable-forge-sign-in",
+      scopes: [],
+      login: "fixture",
+      createdAt: 1,
+    });
+    const { recordDatabase, supervisor, tasks } = core.services;
+    const path = scratchDir("infinitary-core-watched-");
+    seedProject(recordDatabase, {
+      id: "watched-project",
+      name: PROJECT,
+      path,
+      origin: `https://github.com/${OWNER}/${PROJECT}.git`,
+      delivery: "queue-pr",
+    });
+    const now = Date.now();
+    const ids = WATCHED.map((run, at) => {
+      const id = `watched-${at}`;
+      seedTask(tasks, {
+        id,
+        title: `Watch run ${at}`,
+        status: "idle",
+        repoId: "watched-project",
+        branch: run.branch,
+        worktreeDir: path,
+      });
+      const since = now - 60_000;
+      tasks.turns.markIdle(id, { at: since });
+      seedDelivery(tasks, id, {
+        headSha: run.head,
+        changeLabel: run.branch,
+        prUrl: `https://github.com/${OWNER}/${PROJECT}/compare/${run.branch}`,
+        ci: "pending",
+        ciAt: since,
+        ciWatch: { head: run.head, since, nextAt: now, tries: 0 },
+        runWatches: [
+          { runId: run.id, name: "ci", attempt: 1, since, nextAt: now, failureSeen: false },
+        ],
+      });
+      return id;
+    });
+    await supervisor.watch.pollCheckWatches(now);
+    const asked = (item: RegExp) =>
+      forge.watched
+        .filter((request) => request.path === "/graphql")
+        .map((request) => [...request.body.matchAll(item)].map(([, id]) => id))
+        .filter((items) => items.length > 0);
+    expect(asked(/\/actions\/runs\/(\d+)/g)).toEqual([WATCHED.map((run) => `${run.id}`)]);
+    expect(asked(/object\(oid: \\"([0-9a-f]+)/g)).toEqual([WATCHED.map((run) => run.head)]);
+    expect(forge.watched.filter((request) => request.path.includes("/check-runs"))).toEqual([]);
+    for (const id of ids) {
+      expect(tasks.get(id)?.delivery?.ciWatch?.tries).toBe(1);
+      expect(tasks.get(id)?.delivery?.runWatches?.[0]?.reading?.state).toBe("running");
+    }
+  });
 });
 
 describe("the core's stop", () => {

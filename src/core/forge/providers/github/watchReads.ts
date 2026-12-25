@@ -1,6 +1,5 @@
 import {
   allowanceResetOf,
-  type ForgeAllowanceSpent,
   type ForgeChange,
   type ForgeChecks,
   type WatchedChecks,
@@ -166,17 +165,10 @@ export class GitHubWatchReads {
 
   /**
    * One request's answer, or nothing when GitHub did not give one: each item
-   * it asked about then takes the REST reads. A rate limit is thrown, since
-   * those reads would meet it too.
+   * it asked about then takes the REST reads.
    */
-  private async ask<T>(query: string): Promise<T | undefined> {
-    try {
-      return (await this.options.graphql(query)) as T;
-    } catch (caught) {
-      if (allowanceResetOf(caught) !== undefined) throw caught as ForgeAllowanceSpent;
-      console.warn("[forge] a batched watch read was not answered:", caught);
-      return undefined;
-    }
+  private ask<T>(query: string): Promise<T | undefined> {
+    return unlessRefused(() => this.options.graphql(query) as Promise<T>);
   }
 
   private async runOf(id: number, node: RunNode): Promise<WatchedRun | undefined> {
@@ -185,16 +177,12 @@ export class GitHubWatchReads {
     const status = suite?.status?.toLowerCase();
     const checks = wholeChecks(suite?.checkRuns);
     if (node?.databaseId !== id || !suite || !attempt || !status || !checks) return undefined;
-    let facts: Omit<WorkflowRun, "finishedAt"> | undefined;
-    try {
-      facts = await this.options.facts.of(`run:${this.options.page}:${id}:${attempt}`, async () => {
+    const facts = await unlessRefused(() =>
+      this.options.facts.of(`run:${this.options.page}:${id}:${attempt}`, async () => {
         const { finishedAt: _, ...run } = await this.options.run(id);
         return run.attempt === attempt ? run : undefined;
-      });
-    } catch (caught) {
-      if (allowanceResetOf(caught) !== undefined) throw caught;
-      return undefined;
-    }
+      }),
+    );
     if (!facts) return undefined;
     const jobs = checks
       .map(
@@ -218,15 +206,17 @@ export class GitHubWatchReads {
     const { page, facts, runsAt } = this.options;
     const runs = new Map(version.runs.map((run) => [run.id, run]));
     const marks = version.runs.map((run) => `${run.id}:${run.attempt}:${run.linked}`).sort();
-    const listed = await facts.of(`version:${page}:${sha}:${marks.join()}`, async () => {
-      const list = await runsAt(sha);
-      const items = list?.workflow_runs ?? [];
-      const same =
-        (list?.total_count ?? items.length) === runs.size &&
-        items.length === runs.size &&
-        items.every((run) => run.id && runs.get(run.id)?.attempt === run.run_attempt);
-      return same ? items : undefined;
-    });
+    const listed = await unlessRefused(() =>
+      facts.of(`version:${page}:${sha}:${marks.join()}`, async () => {
+        const list = await runsAt(sha);
+        const items = list?.workflow_runs ?? [];
+        const same =
+          (list?.total_count ?? items.length) === runs.size &&
+          items.length === runs.size &&
+          items.every((run) => run.id && runs.get(run.id)?.attempt === run.run_attempt);
+        return same ? items : undefined;
+      }),
+    );
     if (!listed) return undefined;
     return {
       checkRuns: version.checkRuns,
@@ -238,6 +228,21 @@ export class GitHubWatchReads {
           : run;
       }),
     };
+  }
+}
+
+/**
+ * A read's answer, or nothing when GitHub refused or failed it, which leaves
+ * what was asked to the REST reads. A rate limit is thrown, since those reads
+ * would meet it too.
+ */
+async function unlessRefused<T>(read: () => Promise<T>): Promise<T | undefined> {
+  try {
+    return await read();
+  } catch (caught) {
+    if (allowanceResetOf(caught) !== undefined) throw caught;
+    console.warn("[forge] a batched watch read was not answered:", caught);
+    return undefined;
   }
 }
 

@@ -580,8 +580,8 @@ export function startHomeCrew({
     webRead: (taskId, input, signal) => readerWeb.read(taskId, input, signal),
     readerOpenIssue: (taskId, issue) => githubGateway.readerOpenIssue(taskId, issue),
     watchRound,
-    readCheckWatch: (taskId, afterTurn) =>
-      changeDelivery.checks.readWatched(taskId, afterTurn, watchRound),
+    readCheckWatch: (taskId, afterTurn, asked) =>
+      changeDelivery.checks.readWatched(taskId, afterTurn, watchRound, asked),
     othersRunning: (taskId, own, now) => changeDelivery.checks.othersRunning(taskId, own, now),
     readingTurns: changeDelivery.checks.turns,
     readComments: (taskId) => changeDelivery.comments.readTask(taskId),

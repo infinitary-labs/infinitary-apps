@@ -9,6 +9,9 @@ import {
 /** Where a watched run or version lives: its project, by an id one tick's asks share, and its forge. */
 export type WatchedPlace = { project: string; forge: Forge };
 
+/** One watched version's part of a tick's batched read; undefined when the host left it out. */
+export type VersionAsk = { version: string; read: Promise<WatchedChecks | undefined> };
+
 /** One tick's run reads: a run several tasks watch is asked about once, batched or not. */
 export type RunRound = {
   /** The batched reading; undefined when the host left the run out or does not batch. */
@@ -31,11 +34,6 @@ export type RunRound = {
  */
 export class WatchRound {
   private readonly holds = new Map<string, { until: number; why: string }>();
-  /** This tick's version asks, by task, until the task's reading takes its own. */
-  private versionAsks = new Map<
-    string,
-    { version: string; read: Promise<WatchedChecks | undefined> }
-  >();
 
   constructor(
     private readonly host: {
@@ -78,13 +76,14 @@ export class WatchRound {
     };
   }
 
-  askVersions(due: readonly { taskId: string; version: string }[], now: number): void {
+  /** The tick's version asks, by task: each task's reading is handed its own. */
+  askVersions(due: readonly { taskId: string; version: string }[]): Map<string, VersionAsk> {
     const places = new Map(due.map(({ taskId }) => [taskId, this.host.changePlace(taskId)]));
     const batches = this.ask(
       due.map(({ taskId, version }) => ({ place: places.get(taskId), item: version })),
       (forge) => forge.watchedChecks?.bind(forge),
     );
-    this.versionAsks = new Map(
+    return new Map(
       due.flatMap(({ taskId, version }) => {
         const batch = batches.get(places.get(taskId)?.project ?? "");
         if (!batch) return [];
@@ -94,15 +93,6 @@ export class WatchRound {
         return [[taskId, { version, read }] as const];
       }),
     );
-  }
-
-  /** The task's version ask of this tick, taken once: a later read outside the tick makes its own reads. */
-  takeVersion(
-    taskId: string,
-  ): { version: string; read: Promise<WatchedChecks | undefined> } | undefined {
-    const ask = this.versionAsks.get(taskId);
-    this.versionAsks.delete(taskId);
-    return ask;
   }
 
   /** Makes one of the round's reads unless its sign-in is held, and holds it when the host refuses. */

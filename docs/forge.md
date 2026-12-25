@@ -3299,9 +3299,10 @@ The app builds a new client for each call, so the store lives in the home's forg
 ## Batched watch reads
 
 Each minute the watches due on the tick ask GitHub about everything they watch together, in place of two or three REST reads each (`WatchRound` in `src/core/orchestrator/watchRound.ts`, INF-18500).
-One GraphQL request a project names every watched run (`Forge.watchedRuns`) and another every watched pushed version (`Forge.watchedChecks`),
+One GraphQL request a repository names every watched run (`Forge.watchedRuns`) and another every watched pushed version (`Forge.watchedChecks`),
 up to 50 runs and 30 versions a request (`src/core/forge/providers/github/watchReads.ts`);
 a run or version several tasks watch is asked about once.
+Tasks of one contribution project can publish to its fork or to the project it came from, and each version is asked where its own task publishes.
 GraphQL has an hourly limit of its own, so a minute with nothing to say spends almost nothing of the REST limit.
 
 - **A batched reading only says that nothing needs a wake.**
@@ -3317,12 +3318,17 @@ GraphQL has an hourly limit of its own, so a minute with nothing to say spends a
   an item GitHub leaves out or cuts short (over 100 checks in one run,
   over 20 check suites at one version),
   a query it refuses,
+  a version whose list of workflow runs it refuses,
   and a host with no batched read (GitLab,
   Bitbucket) leave each watch to its REST reads on the same tick.
 - **A rate limit refusal holds the round**:
   when any of these reads is refused for GitHub's rate limit,
-  over GraphQL (a 200 with a `RATE_LIMITED` error included) or REST,
+  over GraphQL or REST,
   no watch through the same sign-in reads before the time GitHub named.
+  GraphQL refuses with a 200 too: one with no data counts when no calls are left,
+  when it carries a retry-after or when it names the secondary limit,
+  as a 403 does ("Failures are typed" below),
+  and one with a `RATE_LIMITED` error always does (`graphqlDataOf`).
   The hold is in memory; each refused watch also saves its own next read.
   The read after a crewmate's turn still goes, by REST, since a merge card may wait on it.
 - **Not in the round**: finding a branch's newest version and its open pull request, the quiet refresh, comments, and whether another run of the project runs stay conditional REST reads.

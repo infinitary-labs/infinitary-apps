@@ -494,11 +494,11 @@ export class GitHubForge implements Forge {
     });
   }
 
-  watchedRuns(ids: readonly number[]) {
+  async watchedRuns(ids: readonly number[]) {
     return this.watchReads.runs(ids);
   }
 
-  watchedChecks(versions: readonly string[]) {
+  async watchedChecks(versions: readonly string[]) {
     return this.watchReads.versions(versions);
   }
 

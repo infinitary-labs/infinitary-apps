@@ -6,6 +6,7 @@ import {
   watchedGitHub,
   watchedRun,
 } from "../../../../../tests/helpers/watchedGitHub";
+import { GitHubForge } from "./githubForge";
 
 /**
  * INF-18500's approved plan, part 1: the minute's watches ask GitHub about
@@ -137,5 +138,25 @@ describe("GitHub's batched watch reads", () => {
       expect((await forge.watchedRuns([51_849_533_596])).size).toBe(0);
       expect((await forge.watchedChecks([HEAD])).size).toBe(0);
     }
+  });
+
+  it("leaves a version to its REST reads when GitHub refuses the list of its workflow runs", async () => {
+    const { forge, control } = watchedGitHub(runs);
+    control.refuse = (_method, path) =>
+      path.includes("/actions/runs?head_sha=")
+        ? Response.json({ message: "Resource not accessible by integration" }, { status: 403 })
+        : undefined;
+    const read = (await forge.watchedChecks([HEAD])).get(HEAD);
+    expect(await read?.(change)).toBeUndefined();
+    expect((await forge.checks(change)).problem).toContain("Resource not accessible");
+  });
+
+  it("fails only its own answer for a project whose address names no owner and name", async () => {
+    const forge = new GitHubForge(
+      { kind: "github", host: "github.com", owner: null, name: null, dir: "/r" },
+      { token: async () => "gho_fixture_owned_by_app" },
+    );
+    const asks = [forge.watchedRuns([51_849_533_596]), forge.watchedChecks([HEAD])];
+    for (const ask of asks) await expect(ask).rejects.toThrow("names no owner and name");
   });
 });

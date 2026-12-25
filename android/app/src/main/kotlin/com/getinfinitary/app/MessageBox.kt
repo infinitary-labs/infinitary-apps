@@ -75,8 +75,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -565,7 +563,7 @@ private sealed interface MateLine {
 }
 
 private fun mateLine(shown: PhoneShownRound, busy: Boolean, sending: Boolean): MateLine? {
-    shown.round?.reply?.let { return MateLine.Reply(it) }
+    shown.round?.reply?.takeIf { shown.sentAsMessage }?.let { return MateLine.Reply(it) }
     shown.live?.let { live ->
         return when (val line = PhoneCallTurns.line(live)) {
             is PhoneTurnLine.Answer -> MateLine.Words(line.text, arriving = false)

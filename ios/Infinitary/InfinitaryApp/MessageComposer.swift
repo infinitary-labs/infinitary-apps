@@ -304,7 +304,7 @@ struct MessageComposer: View {
     }
 
     private func mateLine(_ shown: PhoneShownRound, busy: Bool, newest: Bool) -> MateLine? {
-        if let reply = shown.round?.reply { return .reply(reply) }
+        if shown.sentAsMessage, let reply = shown.round?.reply { return .reply(reply) }
         if let live = shown.live {
             switch PhoneCallTurns.line(live) {
             case .answer(let text): return .words(text, arriving: false)

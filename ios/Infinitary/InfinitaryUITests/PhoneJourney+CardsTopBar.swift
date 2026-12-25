@@ -223,8 +223,13 @@ extension PhoneJourney {
         }
         let countBefore = app.staticTexts["card-head-count"].label
         tapOnPhone(app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: scroll.frame.midX, dy: gap)), steady: scroll)
-        if !scroll.exists || app.staticTexts["card-head-count"].label != countBefore || app.sheets.count > 0 || app.alerts.count > 0
-            || app.buttons["thread-return"].exists {
+        // A press there would turn the card over a moment after the tap; the card is turned back so the later steps still run.
+        let turned = app.buttons["thread-return"]
+        if turned.waitForPresence(timeout: 2) {
+            say("a tap under the card's edge turned the card over")
+            tapOnPhone(turned)
+            _ = turned.waitForAbsence(timeout: 5)
+        } else if !scroll.exists || app.staticTexts["card-head-count"].label != countBefore || app.sheets.count > 0 || app.alerts.count > 0 {
             say("a tap under the card's edge pressed the hidden foot")
         }
 

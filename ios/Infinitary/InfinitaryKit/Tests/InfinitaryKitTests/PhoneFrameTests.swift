@@ -142,5 +142,7 @@ struct PhoneFrameTests {
         #expect(next.map(\.title) == ["Move shop-kit?", "Move the pier now?", "New"])
         #expect(next[0].worded === held[0].worded)
         #expect(next[1].worded !== held[1].worded)
+        // A card read for itself, as a closed one is on the main thread, searches nothing until a view asks for its words.
+        #expect(try PhoneCard(held[0].value).worded.worked == 0)
     }
 }

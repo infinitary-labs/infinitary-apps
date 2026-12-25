@@ -88,6 +88,18 @@ export function phoneFullList(core: Core) {
         case "POST full-list-clear":
           await clear();
           return { ok: true };
+        case "POST full-list-sort": {
+          // The oldest card's task is sorted as a quick answer, which its card shows with no new offer.
+          const first = raised[0];
+          if (!first) throw new Error("The full list is not raised yet");
+          core.services.tasks.placement.recordShape(
+            first.task,
+            { kind: "retrieval", kind_source: "classifier:test" },
+            null,
+          );
+          cards.scheduleBroadcast();
+          return { card: first.card };
+        }
         case "POST full-list-card":
           return { card: raise(front()) };
         case "POST full-list-line":

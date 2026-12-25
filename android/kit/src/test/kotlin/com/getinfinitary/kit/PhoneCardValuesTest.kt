@@ -153,4 +153,14 @@ class PhoneCardValuesTest {
         assertSame(held[0], next[0])
         assertFalse(held[1] === next[1])
     }
+
+    /** The plan's same words: a card put aside and brought back is the card as it was, so its page searches no body. */
+    @Test fun aCardBroughtBackKeepsItsWords() {
+        val card = PhoneFrame.read(pushed(mapOf("a" to "Move shop-kit?")), emptyMap()).cards().single()
+        val back = card.minimizing(true).minimizing(false)
+        assertFalse(back.minimized)
+        assertEquals("Move shop-kit?", back.title)
+        assertEquals("Apply move", back.label(back.actions[0]))
+        assertEquals("the title and the one button, once", 2, back.worded.worked)
+    }
 }

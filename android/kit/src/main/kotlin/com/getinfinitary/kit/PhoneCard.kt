@@ -132,6 +132,9 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
     fun with(key: String, field: JsonElement): PhoneCard =
         PhoneCard(JsonObject(value + (key to field)), if (key == "body") PhoneCardWorded() else worded)
 
+    /** A copy without one field the intent layer folded away. */
+    internal fun without(key: String): PhoneCard = PhoneCard(JsonObject(value - key), worded)
+
     /**
      * Whether the card's steps wait for a merge, as the Mac's `stepsWaitForMerge` and the iPhone read it: a merge button,
      * or the risk only a merge card carries, which it keeps once its buttons go (the app merging on its own, a past card).

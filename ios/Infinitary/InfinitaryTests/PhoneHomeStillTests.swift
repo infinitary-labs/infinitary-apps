@@ -132,6 +132,29 @@ import XCTest
         let shown = try XCTUnwrap(session.stack.first?.id)
         let mine = try await draws("full-list-thread:\(shown)") { _ in session.threads[shown] != nil }
         XCTAssertGreaterThan(mine.card, 0, "A message on the card on screen never drew it")
+
+        // And so does a change of the card itself. Its task is sorted as a quick answer, which adds a mark to the card's
+        // head and keeps its offer: a new offer makes a new pane, which draws whatever the panes' comparison says.
+        let offer = try XCTUnwrap(session.stack.first?.offerID)
+        try await still()
+        let head = try Self.head(of: window)
+        XCTAssertTrue(try Self.head(of: window) == head, "The card's head at rest reads the same twice")
+        let sorted = try await draws("full-list-sort") { reply in
+            reply["card"] as? String == shown && session.stack.first?.value["quick"].flag == true
+        }
+        XCTAssertEqual(session.stack.first?.offerID, offer)
+        XCTAssertGreaterThan(sorted.card, 0, "A change to the card on screen never drew it")
+        XCTAssertTrue(try Self.head(of: window) != head, "The card on screen still shows the old card")
+    }
+
+    /// The shown card's head as drawn, point by point: the 120 points above its body, where the bar and the title are.
+    private static func head(of window: UIWindow) throws -> [Double] {
+        let body = try XCTUnwrap(shownBody(in: window))
+        let frame = body.convert(body.bounds, to: window)
+        let picture = window.picture()
+        return try stride(from: frame.minY - 120, to: frame.minY, by: 1).flatMap { y in
+            try stride(from: frame.minX, to: frame.maxX, by: 1).map { x in try picture.brightness(x: x, y: y) }
+        }
     }
 
     private static func shownBody(in view: UIView) -> WKWebView? {

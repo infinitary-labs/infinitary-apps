@@ -255,11 +255,10 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
               case .array = read["actions"] else { throw PhoneError.invalidReply }
         value = (decoder.userInfo[.phoneHome] as? String).map { Self.named(read, home: $0) } ?? read
         worded = PhoneCardWorded()
-        wordAhead()
     }
-    /// Words the card where it is read, off the main thread for a card the computer pushed, so no view that draws it
-    /// searches its body.
-    private func wordAhead() {
+    /// Words a card the computer pushed where its frame is decoded, off the main thread, so no view that draws it searches
+    /// its body.
+    func wordAhead() {
         _ = title; _ = noteDone; _ = endedLine
         for action in actions { _ = label(of: action) }
         if isPast { _ = endingForWords }

@@ -78,7 +78,13 @@ struct PhoneFrame: Sendable {
         switch (channel, pushed) {
         case ("inf:cards", true), (PhoneContract.cards, false):
             let known = Dictionary(held.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            return decoded([PhoneCard].self) { cards in .cards(cards.map { card in known[card.id].flatMap { $0 == card ? $0 : nil } ?? card }) }
+            return decoded([PhoneCard].self) { cards in
+                .cards(cards.map { card in
+                    if let same = known[card.id], same == card { return same }
+                    card.wordAhead()
+                    return card
+                })
+            }
         case ("inf:tasks", true), (PhoneRequest.board.rawValue, false): return decoded(PhoneBoard.self, Payload.board)
         case ("inf:tasks:delta", true): return decoded(PhoneBoardDelta.self, Payload.delta)
         case ("inf:computers:presence", true), (PhoneRequest.computers.rawValue, false):

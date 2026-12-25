@@ -368,7 +368,7 @@ val PhoneCrew.Line.sending: Boolean get() = id.startsWith(PhoneIntentFold.SENDIN
 
 /** The same card, put aside or brought back, as the home writes `minimized`. */
 internal fun PhoneCard.minimizing(minimized: Boolean): PhoneCard =
-    if (minimized) with("minimized", JsonPrimitive(true)) else PhoneCard.read(JsonObject(value - "minimized"))
+    if (minimized) with("minimized", JsonPrimitive(true)) else without("minimized")
 
 /** Why a change shown at the tap was taken back, said once where the person is. */
 data class PhoneChangeNotice(val words: String, val place: String? = null, val id: Long = System.nanoTime())

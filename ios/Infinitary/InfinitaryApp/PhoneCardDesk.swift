@@ -55,8 +55,8 @@ extension PhoneCardPane: @MainActor Equatable {
     }
 }
 
-/// Hears each time the card stage (`cards`), the shown card's pane (`card`) or another card's (`next`) draws again, which
-/// the timed run and a test count.
+/// Hears each time the app's root (`app`), the workspace (`workspace`), the card stage (`cards`), the shown card's pane
+/// (`card`) or another card's (`next`) draws again, which the timed run and a test count.
 @MainActor enum PhoneDraws {
     static var heard: ((String) -> Void)?
     static func drew(_ view: String) { heard?(view) }

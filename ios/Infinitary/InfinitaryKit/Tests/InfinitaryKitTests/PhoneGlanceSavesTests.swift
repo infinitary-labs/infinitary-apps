@@ -40,16 +40,22 @@ struct PhoneGlanceSavesTests {
         let slots = OSAllocatedUnfairLock(initialState: Slots())
         let line = OSAllocatedUnfairLock(initialState: [@Sendable () -> Void]())
         let saves = OSAllocatedUnfairLock(initialState: 0)
+        let redraws = OSAllocatedUnfairLock(initialState: 0)
+        /// The Keychain refuses each write, as it does before the phone's first unlock.
+        let refuses = OSAllocatedUnfairLock(initialState: false)
+        private struct Refused: Error {}
+        private func asked() throws { if refuses.withLock({ $0 }) { throw Refused() } }
 
         func saver() -> PhoneGlanceSaves {
             PhoneGlanceSaves(slots: .init(
                 read: { slot in self.slots.withLock { slot == .app ? $0.app : $0.push } },
                 save: { glance, slot in
+                    try self.asked()
                     self.saves.withLock { $0 += 1 }
                     self.slots.withLock { if slot == .app { $0.app = glance } else { $0.push = glance } }
                 },
-                forget: { slot in self.slots.withLock { if slot == .app { $0.app = nil } else { $0.push = nil } } }
-            ), run: { work in self.line.withLock { $0.append(work) } }, redraw: {})
+                forget: { slot in try self.asked(); self.slots.withLock { if slot == .app { $0.app = nil } else { $0.push = nil } } }
+            ), run: { work in self.line.withLock { $0.append(work) } }, redraw: { self.redraws.withLock { $0 += 1 } })
         }
 
         /// The queue makes the change at its front.
@@ -99,5 +105,25 @@ struct PhoneGlanceSavesTests {
         #expect(kept.slots.withLock { $0.app } == Self.record("b", at: 1, waiting: 3))
         #expect(kept.saves.withLock { $0 } == 1)
         #expect(done.withLock { $0 } == 3)
+    }
+
+    /// Live scenario `widget-record-order` of INF-17771, "a save the store refuses": the asker still hears that its change
+    /// is over, nothing is drawn for it, the changes behind it are made, and the refused facts are written when asked again.
+    @Test func aRefusedSaveEndsAndTheNextOneIsMade() {
+        let kept = Kept(), saver = kept.saver()
+        let done = OSAllocatedUnfairLock(initialState: 0)
+        func make(_ index: Int) { saver.add(Self.changes[index]) { done.withLock { $0 += 1 } }; kept.step() }
+        make(0)
+        kept.refuses.withLock { $0 = true }
+        make(2)
+        make(3)
+        #expect(done.withLock { $0 } == 3)
+        #expect(kept.redraws.withLock { $0 } == 1)
+        #expect(kept.slots.withLock { $0.app } == Self.record("a", at: 1, waiting: 1))
+        kept.refuses.withLock { $0 = false }
+        make(2)
+        #expect(kept.slots.withLock { $0.app } == Self.record("b", at: 1, waiting: 3))
+        #expect(kept.redraws.withLock { $0 } == 2)
+        #expect(done.withLock { $0 } == 4)
     }
 }

@@ -236,12 +236,10 @@ object PhoneWords {
     }
 
     /**
-     * A card's saved title or button label in the app's language, when its body carries the fact it was saved from, as
-     * the Mac's `wordedCardText` words it; otherwise, or when the phone cannot word that fact, the words as saved.
+     * A card's saved title or button label in the app's language, when its body carried the fact it was saved from
+     * (`cardWords`), as the Mac's `wordedCardText` words it; otherwise, or when the phone cannot word that fact, the words
+     * as saved.
      */
-    fun cardText(text: String, body: String?): String = if (body == null) text else cardText(text, cardWords(body))
-
-    /** `cardText` from the facts `cardWords` read from the card's body. */
     internal fun cardText(text: String, words: List<Pair<String, PhoneSaid>>): String =
         words.firstOrNull { it.first == text }?.let { word(it.second) } ?: text
 

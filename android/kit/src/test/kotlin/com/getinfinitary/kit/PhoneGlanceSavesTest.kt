@@ -41,11 +41,13 @@ class PhoneGlanceSavesTest {
         var push: PhoneGlance? = null
         var saves = 0
         var redraws = 0
+        /** Each write fails, as when the disk is full. */
+        var refuses = false
         private val line = ArrayDeque<() -> Unit>()
         val saver = PhoneGlanceSaves(this, run = { line.addLast(it) }, redraw = { redraws += 1 })
         override fun read(slot: PhoneGlance.Slot) = if (slot == PhoneGlance.Slot.App) app else push
-        override fun save(glance: PhoneGlance, slot: PhoneGlance.Slot) { saves += 1; if (slot == PhoneGlance.Slot.App) app = glance else push = glance }
-        override fun forget(slot: PhoneGlance.Slot) { if (slot == PhoneGlance.Slot.App) app = null else push = null }
+        override fun save(glance: PhoneGlance, slot: PhoneGlance.Slot) { check(!refuses); saves += 1; if (slot == PhoneGlance.Slot.App) app = glance else push = glance }
+        override fun forget(slot: PhoneGlance.Slot) { check(!refuses); if (slot == PhoneGlance.Slot.App) app = null else push = null }
 
         /** The queue makes the change at its front. */
         fun step() { line.removeFirstOrNull()?.invoke() }
@@ -90,5 +92,25 @@ class PhoneGlanceSavesTest {
         assertEquals(1, kept.saves)
         assertEquals(1, kept.redraws)
         assertEquals(3, done)
+    }
+
+    // Live scenario `widget-record-order` of INF-17771, "a save the store refuses": the asker still hears that its change is
+    // over, nothing is drawn for it, the changes behind it are made, and the refused facts are written when asked again.
+    @Test fun aRefusedSaveEndsAndTheNextOneIsMade() {
+        val kept = Kept()
+        var done = 0
+        fun make(index: Int) { kept.saver.add(changes[index]) { done += 1 }; kept.step() }
+        make(0)
+        kept.refuses = true
+        make(2)
+        make(3)
+        assertEquals(3, done)
+        assertEquals(1, kept.redraws)
+        assertEquals(record("a", at = 1.0, waiting = 1), kept.app)
+        kept.refuses = false
+        make(2)
+        assertEquals(record("b", at = 1.0, waiting = 3), kept.app)
+        assertEquals(4, done)
+        assertEquals(2, kept.redraws)
     }
 }

@@ -269,11 +269,11 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
 a message on another card,
 an activity line and a task update draw neither the stage nor the shown card,
 a new card draws the stage and not the shown card,
-and a message on the shown card draws it.
+and a message on the shown card or a change to it draws it, with what changed on screen.
 `PhoneFrameTests` checks that parts are joined off the main thread,
 that a pushed card's words are worked out once and none on the main thread,
 and that an unchanged card stays the one held;
-`PhoneGlanceSavesTests` checks the widget's queue.
+`PhoneGlanceSavesTests` checks the widget's queue, a save the Keychain refuses included.
 No check fails on a time: a runner's speed says nothing about a phone's.
 
 For a change that may touch these rules, take the timed run on request on the build before it and the build after it, back to back on the same quiet simulator:

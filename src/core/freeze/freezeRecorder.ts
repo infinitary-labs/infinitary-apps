@@ -372,10 +372,19 @@ export const TALLY_WRITE_MS = 60_000;
  */
 const WRITERS_END_WAIT_MS = 2_000;
 
-/** koffi's entry for the ready thread: a thread cannot load a native module from inside app.asar, so it takes the unpacked copy. */
-function koffiEntry(): string {
-  const resolved = createRequire(import.meta.url).resolve("koffi");
-  return unpackedAsarPath(resolved) ?? resolved;
+/**
+ * koffi's entry for the ready thread: a thread cannot load a native module
+ * from inside app.asar, so it takes the unpacked copy. None where the recorder
+ * runs without its packages: that costs a Mac's lines their ready time, which
+ * then reads as `failed`, and never the recorder.
+ */
+function koffiEntry(): string | undefined {
+  try {
+    const resolved = createRequire(import.meta.url).resolve("koffi");
+    return unpackedAsarPath(resolved) ?? resolved;
+  } catch {
+    return undefined;
+  }
 }
 
 /**

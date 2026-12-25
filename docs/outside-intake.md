@@ -1014,9 +1014,12 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    which is read again after a new outside act or on the next Pacific day.
    The scripts, never the reader, store with each digest when the author or another outside account last acted on the item as it was read; every later step decides about that act.
 3. **Draft**: a drafter sees the digest, the project's files on `main` and its published releases, never an item's words, and drafts only replies whose claims rest on the item, a file or a release; a reply resting on the crew's tasks is left to the local round.
-   A batch whose read left no digest is skipped here with a notice, as the check skips one with no drafts, so a failed read spends no more of the plan.
-4. **Check**: a checker rechecks each claim against the files and releases, as "The send task" does.
-5. **Gate**, with no model: `gate.mjs` decides each draft as the send task would, from `draft-check.mjs` with the item's kind as GitHub gives it, the one-reply rule, "What is odd" and the checker's verdicts, and stores the decision; no agent certifies its own reply.
+   Beside each issue's draft it names every answer that fits the issue ("Every answer that fits").
+   A batch whose read left no digest is skipped here with a notice, as the judge skips it and the check skips one with no drafts, so a failed read spends no more of the plan.
+4. **Judge**, beside the draft: a judge names every answer that fits each issue, from the same digest, files and releases, in a job that holds no draft, so no draft leads it.
+5. **Check**: a checker rechecks each claim against the files and releases, as "The send task" does.
+6. **Gate**, with no model: `gate.mjs` decides each draft as the send task would, from `draft-check.mjs` with the item's kind as GitHub gives it, the one-reply rule, "What is odd", the answers the drafter and the judge name and the checker's verdicts, and stores the decision; no agent certifies its own reply.
+   An issue's reply passes only when the drafter and the judge each name its answer and no other, and the judge names a file or release it looked in.
    Each claim the draft lists needs the checker's passing verdict: a claim resting on a file or a release holds only when reread, and one resting on the item passes as the reader's reading.
    Every odd sign an agent writes holds the draft; one account on several items is a field of the digest, which holds only beside another sign ("Standing answers").
    An issue someone wrote on after it was read gets no reply and no label: the next run reads it again.
@@ -1026,7 +1029,7 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    #2",
    so any mention holds it.
    Beside each decision it stores what happens to the issue, and for a reply it passed, the hash of that exact text.
-6. **Post**,
+7. **Post**,
    with no model and only while GitHub posts,
    on `main` alone:
    `post.mjs` reads each issue again just before its writes and leaves it alone when it closed,
@@ -1039,11 +1042,11 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    The hand-off label goes on before the comment, so a job that stops between the two leaves the issue with the local rounds; a reply GitHub refused or whose mark failed is handed over too.
    When GitHub limits a write or refuses it as forbidden, the job tries at most that issue's hand-over label, writes nothing on any later issue and fails.
 
-The three agents run Claude Code signed in by a Claude plan bought only for this, through its token from `claude setup-token`; the reader and drafter use Claude Sonnet 5.5 and the checker Claude Opus 5.5, as the local reader, proposer and send task do, and a request the model's checks flag ends its turn rather than going on with another model.
-The token is a secret of the `intake-agents` environment, which admits only `main`, and only the agent step of the read, draft and check jobs names it; `scripts/intake/shadow/agent.mjs` hands Claude Code that token and a scratch home and nothing of the job's own variables.
+The four agents run Claude Code signed in by a Claude plan bought only for this, through its token from `claude setup-token`; the reader and drafter use Claude Sonnet 5.5 and the checker Claude Opus 5.5, as the local reader, proposer and send task do, the judge uses Claude Opus 5.5 too, and a request the model's checks flag ends its turn rather than going on with another model.
+The token is a secret of the `intake-agents` environment, which admits only `main`, and only the agent step of the read, draft, judge and check jobs names it; `scripts/intake/shadow/agent.mjs` hands Claude Code that token and a scratch home and nothing of the job's own variables.
 Its setting that keeps the sign-in out of child processes (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`) makes Claude Code on Linux refuse to start without bubblewrap, so `install-claude.sh` installs both.
 When Claude Code gives no result, the job prints one of a few fixed reasons, never Claude Code's own words, which can echo what it read.
-The reader has no tool; the drafter and the checker have Read, Glob and Grep, allowed only inside the checkout, and no role has a shell, a web tool or a write tool.
+The reader has no tool; the drafter, the judge and the checker have Read, Glob and Grep, allowed only inside the checkout, and no role has a shell, a web tool or a write tool.
 An agent's answer that holds anything shaped like a sign-in or key is refused before it is stored or printed (`token-shape.mjs`).
 Only the post job holds an issue write and only the job that starts the hand-off holds an Actions write; neither runs an agent or holds the plan's token.
 When the plan's limit stops an agent, its job fails, so its batch is read once more like any other that failed.
@@ -1085,6 +1088,7 @@ their prompts or the sections they read replays the replay set's GitHub fixtures
 each agent on its own model and on the same plan token:
 `node scripts/evals/intake-shadow-replay.ts --out DIR` runs the workflow's own scripts against a stand-in GitHub built from each case and writes each case's digest,
 drafts,
+answers,
 verdicts and gate decisions beside what the case expects of the local round.
 
 ### The hand-off

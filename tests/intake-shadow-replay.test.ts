@@ -144,7 +144,13 @@ const ANSWERS = {
 };
 
 /** What the stand-in saw of one judge, drafter or checker run. */
-type Seen = { role: string; sawDrafts: boolean; cwd: string; settingsBytes: number; denied: string[] };
+type Seen = {
+  role: string;
+  sawDrafts: boolean;
+  cwd: string;
+  settingsBytes: number;
+  denied: string[];
+};
 
 /**
  * A stand-in for Claude Code: it answers each role from `ANSWERS` by the item it was handed, and

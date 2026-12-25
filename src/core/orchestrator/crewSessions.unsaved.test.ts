@@ -26,6 +26,7 @@ import { PlacedAccounts } from "../placed/placedAccounts";
 import { PlacedSession } from "../placed/placedSession";
 import type { SessionBackend, SessionSpec } from "../session/session";
 import { type LegacyTaskStatus, seedTask } from "../tasks/seedTask";
+import { SUPERVISOR_STEER } from "./crewRuntime";
 
 fakeCrewTimersEachTest();
 
@@ -212,6 +213,33 @@ describe("a started task with no saved conversation", () => {
     // Its crewmate is open now, so a second Start opens nothing more.
     expect(await h.supervisor.starts.startQueuedNow("t1")).toContain("not queued work");
     expect(opened).toHaveLength(1);
+    await h.supervisor.disposeAll();
+  });
+
+  // The app's own news is no request to go on: a task resting on its merge approval opened a
+  // crewmate, and asked for a sign-in, when the app told it of its pull request.
+  it("opens nothing for the app's own notice, and opens for a person's words waiting beside it", async () => {
+    const { h, opened, crewmates } = windowsPc(undefined);
+    seedThere(h, "t1", "idle");
+    const notice = { facts: { kind: "task-priority-changed" as const, from: 2, to: 1 } };
+    await expect(h.supervisor.steer.steerInternal("t1", notice, SUPERVISOR_STEER)).rejects.toThrow(
+      "no session to resume",
+    );
+    h.inbox.enqueue("t1", { facts: { kind: "turn-resumed", stopped: "quit" } });
+    await h.supervisor.watch.sweepInbox(Date.now() + 600_000);
+    expect(opened).toHaveLength(0);
+    const words = h.inbox.enqueue("t1", "Please check the footer too.");
+    h.tasks.turns.recordSteer("t1", {
+      text: "Please check the footer too.",
+      actor: "captain",
+      via: "tool",
+      outcome: "recorded-retrying",
+      inboxId: words,
+    } as never);
+    await h.supervisor.watch.sweepInbox(Date.now() + 600_000);
+    await tick();
+    expect(opened).toHaveLength(1);
+    expect(crewmates[0]?.promptCalls[0]).toContain("Please check the footer too.");
     await h.supervisor.disposeAll();
   });
 

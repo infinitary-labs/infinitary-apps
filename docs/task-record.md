@@ -177,7 +177,12 @@ opens a new one (`TaskService.opensUnsaved`):
 for a message,
 a Start,
 what waits on its lane or a move to another model.
-That conversation is told it continues the task, with the brief, as an unopenable one is; a task still starting, waiting to start or closed opens none.
+That conversation is told it continues the task,
+with the brief,
+as an unopenable one is;
+a task still starting,
+waiting to start or closed opens none,
+and a notice of the app's own opens none either (`CrewFacts.asksForCrewmate`).
 The current resume pointer is the task's resume binding on its execution record, and `current` is derived from that binding rather than stored on the conversation row.
 A by-key `tasks` read includes `sessions`; list reads stay compact.
 Each row names its transcript file and computer, model and provider, account, opening reason, timestamps and whether it is current.

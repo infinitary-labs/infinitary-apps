@@ -593,7 +593,8 @@ export class CrewSteer {
       return undefined;
     if (!TaskService.isResumable(record))
       return `Task ${taskId} is ${describeStatus(record)} and no longer steerable. ${record.status === "dropped" ? `On the captain’s request, use ${seatTool("update_task")} start_again to create a replacement.` : "Spawn a follow-up crewmate instead."}`;
-    if (!TaskService.canOpen(record))
+    // The host's own notice opens no new conversation: only a person's words, a Start or a move does.
+    if (actor === "supervisor" ? !record.sessionFile : !TaskService.canOpen(record))
       return `Task ${taskId} has no session to resume. Spawn a follow-up instead.`;
     const retired = this.core.sessions.retiredProviderOf(taskId);
     if (retired) return retiredResumeText(taskId, retired);

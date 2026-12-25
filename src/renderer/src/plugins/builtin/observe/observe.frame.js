@@ -352,7 +352,7 @@
           // The model is its chip on the top row (the captain's 1C), never
           // a word in the identity line below.
           session.model ? modelChip(`Session model: ${session.model}`) : null,
-          session.authFailure ? badge("danger", "auth", { mono: true }) : null,
+          session.authFailure ? badge("danger", "auth") : null,
         ]),
         el("div", { class: "row-title" }, [session.title]),
         kindRoleShort[session.kind]
@@ -404,7 +404,7 @@
         badge(state.tone, state.label),
         mount.running ? badge("accent", "building", { dot: true }) : null,
         mount.source === "installed" ? badge("neutral", `added\u2003${mount.by}`) : null,
-        mount.server ? badge("neutral", "server", { mono: true }) : null,
+        mount.server ? badge("neutral", "server") : null,
       ]),
       el("div", { class: "row-title" }, [mount.title]),
       el("div", { class: "row-identity" }, [`${mount.id}\u2003${facts.join("\u2003")}`]),
@@ -635,13 +635,12 @@
         badge(kindTone[session.kind], kindLabel[session.kind]),
         badge(statusTone[session.status], statusLabel[session.status], {
           dot: session.status === "streaming",
-          mono: true,
         }),
         session.kind === "crewmate"
           ? badge("outline", session.backend || "backend unknown", { mono: true })
           : null,
         session.model ? modelChip(`Session model: ${session.model}`) : null,
-        session.authFailure ? badge("danger", "auth", { mono: true }) : null,
+        session.authFailure ? badge("danger", "auth") : null,
       ]),
       kindRole[session.kind]
         ? el("div", { "data-observe-role": "" }, [kindRole[session.kind]])

@@ -501,7 +501,9 @@ test.describe("the real quota sensor, end to end", () => {
     const row = accountRow(app, CLAUDE_PERSONAL);
 
     // A real reading, parsed from the vendor's own `limits` shape.
-    await expect(row.getByText(claudeWindowLabel("five_hour"), { exact: true })).toBeVisible({
+    await expect(
+      row.getByText(sentenceCase(claudeWindowLabel("five_hour")), { exact: true }),
+    ).toBeVisible({
       timeout: 20_000,
     });
     await expect(row.getByText(EMPTY_QUOTA_TEXT.notYet)).toHaveCount(0);
@@ -654,7 +656,9 @@ test.describe("the real quota sensor, end to end", () => {
     await openSubscriptions(app);
     const row = accountRow(app, CLAUDE_PERSONAL);
 
-    await expect(row.getByText(claudeWindowLabel("five_hour"), { exact: true })).toBeVisible();
+    await expect(
+      row.getByText(sentenceCase(claudeWindowLabel("five_hour")), { exact: true }),
+    ).toBeVisible();
     await untilClaudeCatalogSettles(app);
     const beforeRejection = stub.seen.length;
     stub.accept.delete("expired-token");
@@ -677,7 +681,9 @@ test.describe("the real quota sensor, end to end", () => {
           status: "ok",
           reason: "renewal_succeeded",
         });
-      await expect(row.getByText(claudeWindowLabel("five_hour"), { exact: true })).toBeVisible();
+      await expect(
+        row.getByText(sentenceCase(claudeWindowLabel("five_hour")), { exact: true }),
+      ).toBeVisible();
       expect(stub.seen).toContain("expired-token");
       expect(stub.seen).toContain("renewed-token");
       await expect(row.getByText(EMPTY_QUOTA_TEXT.signInAgain)).toHaveCount(0);
@@ -718,7 +724,9 @@ test.describe("the real quota sensor, end to end", () => {
     });
     await openSubscriptions(app);
     const row = accountRow(app, CLAUDE_PERSONAL);
-    await expect(row.getByText(claudeWindowLabel("five_hour"), { exact: true })).toBeVisible({
+    await expect(
+      row.getByText(sentenceCase(claudeWindowLabel("five_hour")), { exact: true }),
+    ).toBeVisible({
       timeout: 20_000,
     });
     await expect(row.getByText(EMPTY_QUOTA_TEXT.signInAgain)).toHaveCount(0);
@@ -760,7 +768,9 @@ test.describe("the real quota sensor, end to end", () => {
     });
     await openSubscriptions(app);
     const row = accountRow(app, CLAUDE_PERSONAL);
-    await expect(row.getByText(claudeWindowLabel("five_hour"), { exact: true })).toBeVisible();
+    await expect(
+      row.getByText(sentenceCase(claudeWindowLabel("five_hour")), { exact: true }),
+    ).toBeVisible();
     await untilClaudeCatalogSettles(app);
     stub.accept.delete("refused-token");
     const refresh = app.page.getByRole("button", { name: "Refresh", exact: true });
@@ -781,7 +791,9 @@ test.describe("the real quota sensor, end to end", () => {
     await focusOn(signIn);
     await pressKey(signIn, "Enter");
 
-    await expect(row.getByText(claudeWindowLabel("five_hour"), { exact: true })).toBeVisible({
+    await expect(
+      row.getByText(sentenceCase(claudeWindowLabel("five_hour")), { exact: true }),
+    ).toBeVisible({
       timeout: 20_000,
     });
     await expect(signIn).toHaveCount(0);

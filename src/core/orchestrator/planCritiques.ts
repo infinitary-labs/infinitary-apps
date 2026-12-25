@@ -355,6 +355,7 @@ export class PlanCritiques {
     if (!planner || !shown) return {};
     const open = planCritiqueOf(planner)?.run;
     if (open?.state === "running") return {};
+    if (this.core.costLimits.reask(planner.id)) return {};
     const trimmed = words?.trim() || undefined;
     const now = this.core.now();
     recordCritiqueRun(this.tasks, planner.id, {

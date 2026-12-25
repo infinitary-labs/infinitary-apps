@@ -6,10 +6,13 @@
  * captain's words. Each case drives a real CrewSupervisor through the crew
  * harness (tests/helpers/crewHarness.ts) over a real usage ledger.
  */
+import { onStage } from "@shared/cards";
 import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
+import { isPlanCritique, PLAN_CRITIQUE_ACTION } from "@shared/planCritique";
 import { threadWait } from "@shared/threadWait";
 import { describe, expect, it, vi } from "vitest";
 import {
+  endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -23,6 +26,7 @@ import { CostLimitStore } from "../storage/costLimitStore";
 import { UsageStore } from "../storage/usageStore";
 import { seedTask } from "../tasks/seedTask";
 import { costCardId } from "./costLimits";
+import { deriveWorkPosture } from "./workPosture";
 
 fakeCrewTimersEachTest();
 
@@ -652,6 +656,87 @@ describe("CostLimits", () => {
     expect(() => h.supervisor.cards.close(costCardId(h.taskId), { kind: "firstmate" })).not.toThrow(
       /Decline/,
     );
+    await h.supervisor.disposeAll();
+  });
+
+  it("keeps the plan card on the stack and re-asks on the cost card when Critique is pressed after Stop here", async () => {
+    const critic = fakeCrewmate();
+    const h = costSetup([critic]);
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Plan the importer",
+      intent: {
+        ...intentOf("plan the importer"),
+        constraints: [{ kind: "read-only" }],
+      },
+      shape: { kind: "plan" },
+    });
+    await tick();
+    await h.specs[0]?.onCard?.({
+      id: "importer-plan",
+      title: "Plan: build the importer",
+      body: "<p>Build the importer.</p>",
+      actions: [
+        { id: "build", label: "Build it", default: true },
+        { id: "later", label: "Save and defer" },
+      ],
+    } as never);
+    await endTurn(h.crewmate, taskId, "The plan is up.");
+    await tick();
+    h.respond(51.42);
+    await tick();
+    h.crewmate.stops[0]?.();
+    await tick();
+    h.supervisor.cardActions.act(costCardId(taskId), "stop-here");
+    await tick();
+
+    const planCard = h
+      .cards()
+      .find((card) => card.taskId === taskId && card.id !== costCardId(taskId));
+    if (!planCard) throw new Error("expected plan card on stack");
+    expect(onStage(planCard)).toBe(true);
+
+    h.supervisor.cardActions.act(planCard.id, PLAN_CRITIQUE_ACTION, "chrome");
+    await tick();
+
+    const afterPlan = h.supervisor.cards.snapshot().find((card) => card.id === planCard.id);
+    if (!afterPlan) throw new Error("expected plan card after Critique press");
+    expect(onStage(afterPlan)).toBe(true);
+    expect(h.tasks.get(taskId)?.delivery?.planCritique?.run).toBeUndefined();
+    expect(h.cards().filter((card) => card.id === costCardId(taskId))).toHaveLength(1);
+    expect(
+      h.tasks.graph.children(taskId).filter((child) => isPlanCritique(child.shape)),
+    ).toHaveLength(0);
+    expect(critic.promptCalls).toHaveLength(0);
+    const planner = h.tasks.get(taskId);
+    if (!planner) throw new Error("expected planner task");
+    expect(
+      deriveWorkPosture(
+        {
+          ...planner,
+          delivery: {
+            ...planner.delivery,
+            planCritique: {
+              run: {
+                cardId: planCard.id,
+                version: "v1",
+                state: "running",
+                at: Date.now(),
+              },
+            },
+          },
+        },
+        () => ({
+          turnRunning: false,
+          liveJobs: false,
+          pendingSettle: false,
+          costWait: "answer",
+          accountHeld: false,
+          checksWatched: false,
+          deliverable: false,
+          hasCard: true,
+        }),
+      ),
+    ).toEqual({ state: "paused", reason: "captain", costWait: "answer" });
     await h.supervisor.disposeAll();
   });
 });

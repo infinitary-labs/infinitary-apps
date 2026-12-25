@@ -56,6 +56,8 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
   const costWait = facts.costWait === undefined ? {} : { costWait: facts.costWait };
   if (facts.liveJobs || (facts.clientJobs ?? 0) > 0)
     return { state: "active", reason: "job", ...costWait };
+  if (facts.pendingSettle) return { state: "active", reason: "settlement" };
+  if (facts.costWait) return { state: "paused", reason: "captain", ...costWait };
   // A plan's critique moves the work while its card waits for it.
   const critique = record.delivery?.planCritique?.run;
   if (critique?.state === "running")
@@ -63,10 +65,7 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
       state: "active",
       reason: "job",
       critique: critique.model ? { model: critique.model } : {},
-      ...costWait,
     };
-  if (facts.pendingSettle) return { state: "active", reason: "settlement" };
-  if (facts.costWait) return { state: "paused", reason: "captain", ...costWait };
   // A held lane is not evidence that its queued delivery can proceed.
   if (facts.accountHeld)
     return {

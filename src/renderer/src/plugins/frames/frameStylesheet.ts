@@ -389,7 +389,8 @@ export const FRAME_BASE_STYLE = `
      takes the row under the states without widening them, so the reference stays put. */
   .inf-foot-rest { display: none; order: 1; flex: none; width: 0; min-width: 100%; font-size: var(--text-xs); color: var(--fg-3); overflow-wrap: anywhere; }
   .inf-foot-state:focus-visible + .inf-foot-rest, .inf-foot-state:has(:focus-visible) + .inf-foot-rest { display: block; }
-  .inf-foot-ref { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; }
+  .inf-foot-ref { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; }
+  .inf-foot-ref a, .inf-foot-ref [data-fact="lines"] { font-family: var(--font-mono); }
   .inf-foot-ref > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .inf-facts > .inf-foot-needs { flex-basis: 100%; min-width: 0; display: grid; gap: 6px; padding-inline-start: var(--space-4); }
   /* Why a state needs the captain, such as the batch's own words, wrapped whole (INF-3208). */

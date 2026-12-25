@@ -15,7 +15,7 @@ It is there while a collection holds an entry or the collection cannot be read; 
 - Its body lists up to four directions in their own words, directly under the Knowledge title with no inner heading.
   Captain-origin instructions come before agent advice, each group newest first.
   Each line is `--text-sm` `--fg-2`, ellipsized; cut words appear whole in the app's rest label for pointer and keyboard alike.
-  A project direction ends with its project name as a quiet mono `--text-xs` `--fg-3` tag, cut at 88px; a First mate only direction ends with First mate only in the same tag, in the window's language and whole; an Everywhere direction carries no tag.
+  A project direction ends with its project name as a quiet `--text-xs` `--fg-3` tag, cut at 88px; a First mate only direction ends with First mate only in the same tag, in the window's language and whole; an Everywhere direction carries no tag.
   A click or Enter opens that direction in the browser's inspector.
 - Under a `--line-1` hairline, two quiet links say All N directions and Graph N concepts, each only while it holds something.
   They open the Directions list across all projects or the Graph tab respectively.
@@ -55,7 +55,7 @@ One accent per card: `--accent` marks the selected thing - a concept, a connecti
 
 Concepts only, never findings or sources: a finding's evidence stays beside it in the inspector, not as hundreds of extra points.
 
-- **Its head**: the count in mono `--text-xs` `--fg-3` ("9 concepts 12 connections 3D", or "75 of 140 concepts shown 65 not shown" when the collection is larger than a view), then Focus nearby with its hops select (1 or 2 hops) and Reset view, small quiet buttons, at the right.
+- **Its head**: the count in `--text-xs` `--fg-3` ("9 concepts 12 connections 3D", or "75 of 140 concepts shown 65 not shown" when the collection is larger than a view), then Focus nearby with its hops select (1 or 2 hops) and Reset view, small quiet buttons, at the right.
   Focus nearby shows the selected concept and its neighborhood; pressed again it shows the collection.
 - **The drawing**: an SVG at the pane's width and 360px tall on `--bg-1`, a `--line-1` border and `--radius-m`; it is one Tab stop (`role="listbox"`, each concept an option) and draws the focus ring while it has focus.
   Each concept is a dot at its real 3D place, drawn back to front under perspective: a nearer dot is larger and stronger (`--fg-3` at 80% near, down to 40% far), a farther one smaller and fainter.
@@ -107,7 +107,7 @@ The rows are one Tab stop: ↑ ↓ Home End move and select, Enter opens the ins
 ## Findings
 
 A list of the collection's findings, twenty a page: on the left the finding and its context - the statement in `--text-base` `--fg-1`, and under it in `--text-sm` `--fg-3` the conditions where it holds; on the right its evidence and attention - a status chip and, under it in `--text-xs` `--fg-3`, its evidence ("2 sources checked").
-The status chip is mono `--text-xs` on `--bg-2` with `--radius-s`: Checked (`--ok`), Not yet checked (`--fg-3`), Needs rechecking (`--warn`, a cited source changed or is gone since it was kept), Differing evidence (`--warn`, a check with evidence or another finding contradicts it), Superseded and Retired (`--fg-3`).
+The status chip is `--text-xs` on `--bg-2` with `--radius-s`: Checked (`--ok`), Not yet checked (`--fg-3`), Needs rechecking (`--warn`, a cited source changed or is gone since it was kept), Differing evidence (`--warn`, a check with evidence or another finding contradicts it), Superseded and Retired (`--fg-3`).
 Show, a select at the head's right, filters the list: All findings, Needs rechecking, Differing evidence.
 Keys as Concepts.
 

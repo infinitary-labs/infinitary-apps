@@ -161,10 +161,15 @@
 }
 
 .fm-kb-count {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--fg-3);
   white-space: nowrap;
+}
+
+.fm-kb-id {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
 }
 
 .fm-kb-quiet,
@@ -455,7 +460,6 @@
 .fm-kb-chip {
   display: inline-block;
   align-self: flex-start;
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--fg-3);
   background: var(--bg-2);

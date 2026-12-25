@@ -22,7 +22,7 @@ The first mate's input stays under it.
 The surface is the card stack's own, as tall as a card may be, under the panel card's one row of chrome, Tasks and Hide (`PanelCard.prompt.md`); the board's own rows stay while its body scrolls inside.
 
 - **Its row**, over a `--line-1` hairline: the count of every task in Waiting on you and the four lanes of work in mono `--text-xs` `--fg-3`, the project chips, and Find at the right.
-  Chips are pills in mono `--text-xs`: All projects, then each project's key, shown only when two or more projects have tiles; the pressed one is `--accent-dim` with an `--accent` border.
+  Chips are pills in `--text-xs`: All projects, then each project's key in mono, shown only when two or more projects have tiles; the pressed one is `--accent-dim` with an `--accent` border.
   Find is a small input ("Find a task") that narrows this board alone by key or title, never the panel; the chip and Find narrow every lane before it is paged.
   While Find on task board has a key, the key sits at the empty field's far end in mono `--text-sm` `--fg-3`, as the placeholder's partner, and goes once the field has focus or words.
 - **Its tags**, under the project chips and Find, inside the same hairline, only while one project's tags apply (the pressed project, or the only project with tags): All tags, each tag alphabetically with its count, then No tag, in the project chips' look; every tag shows, even at 0.
@@ -42,7 +42,7 @@ The surface is the card stack's own, as tall as a card may be, under the panel c
   Done, last 7 days is not a column; its view button opens it as a list, newest first.
   A child sits under its parent, indented `--space-3` per level, only when both are in the same lane.
 - **By tag**: a table of each tag of the project, then No tag, against Waiting on you, Backlog, Queued, Working and Done, last 7 days, named "Tasks by tag".
-  Its head row is the five micro labels, right-aligned over their numbers; each row starts with the tag in mono `--text-xs` `--fg-2`, then its counts in `--text-base` tabular figures, a 0 in `--fg-3`.
+  Its head row is the five micro labels, right-aligned over their numbers; each row starts with the tag in `--text-xs` `--fg-2`, then its counts in `--text-base` tabular figures, a 0 in `--fg-3`.
   Its counts are whole, never paged: a task with two tags counts in both rows, and the project chip and Find narrow it.
   Its rows are one list: ↑ and ↓ move, Home and End go to its ends, and Enter or a click opens the Board view with that tag pressed; a row is `--bg-3` on hover and draws the focus ring inset.
   Opening By tag lets go of the board's tag, and the tag row steps aside while the table shows.

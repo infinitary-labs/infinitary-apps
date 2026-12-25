@@ -102,8 +102,11 @@
   flex-wrap: wrap;
   gap: 4px;
 }
-.chip {
+/* A project's chip is its key; a tag's name is a word. */
+.chip:not([data-now-tag]) {
   font-family: var(--font-mono);
+}
+.chip {
   font-size: var(--text-xs);
   color: var(--fg-3);
   background: transparent;
@@ -171,9 +174,8 @@
   font-weight: 500;
   color: var(--fg-3);
 }
-/* A tag group names its tag as its chip does, in mono. */
+/* A tag group names its tag as its chip does. */
 .label.tag {
-  font-family: var(--font-mono);
   font-weight: 400;
   color: var(--fg-2);
 }

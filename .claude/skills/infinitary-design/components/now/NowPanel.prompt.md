@@ -103,7 +103,7 @@ The captain's words: "then we should also think about good UX to help people gro
 A project's tags are its own (`docs/task-tags.md`); Tasks reads them from the board and lists them alphabetically.
 
 **The tag row.**
-In the filter, under the project row, a row of tag chips in the project chips' look (mono `--text-xs`, a `--line-1` pill, `--bg-3` and `--fg-1` while pressed) narrows the list to one tag.
+In the filter, under the project row, a row of tag chips in the project chips' look (`--text-xs`, a `--line-1` pill, a tag's name in the reading font, `--bg-3` and `--fg-1` while pressed) narrows the list to one tag.
 It starts with All tags, which lets go of the tag as All projects lets go of the project, then each tag of the project alphabetically, then No tag; every tag shows, even at 0.
 Each chip but All tags ends with its count: how many open tasks pressing it would list, following the project and the typed words.
 The row shows only while one project's tags apply: the project in focus, or, with none in focus, the only project with tags; there other projects' tasks count and list under No tag.
@@ -125,7 +125,7 @@ With By tag picked, the order is Pinned, one group per tag alphabetically, No ta
 A tag group lists the tasks waiting on you, working, queued and in the backlog carrying it, by priority first, then in that order, oldest first (INF-11097's plan, the captain's words: "even in other grouping, we should use priority to rank within each group"), each as a flat row reading exactly as in its own group (no indentation, no parts count button), a waiting row's title in `--fg-1` as in Waiting on you; a task with two tags lists under both.
 An untagged task waiting on you, or a put-away card with no task, lists under No tag, and a pinned task stays in Pinned.
 The captain's words: "fold "waiting on you" into the tag groups as well. color of the segments in the preview line can already differentiate them".
-A tag group's header names its tag in the chip's mono type, `--fg-2`, as the captain wrote it; No tag is a tag group's header too.
+A tag group's header names its tag in the reading font, `--fg-2`, as the captain wrote it; No tag is a tag group's header too.
 Tag groups start folded, and each fold is kept in the panel's store; a folded group's header ends with its count and the chevron, as Backlog's does.
 A folded tag group shows a bar under its name, in the look of a collapsed task's parts bar (Parts, above): one segment per task in the group's order, priority first, waiting on you in `--accent`, working in `--warn`, queued and backlog as a `--line-2` outline.
 Under the bar it still lists its rows waiting on you, as a collapsed task never hides a part waiting on you, so no decision hides behind a fold; the count includes them.
@@ -144,7 +144,7 @@ A folded level ends its header with its count and the chevron, shows the tag gro
 By priority is never dim: every task has a priority.
 
 **Elsewhere.**
-A task's summary (Row hover, below) adds a Tags line under Project while it carries any, its names in mono, comma-separated.
+A task's summary (Row hover, below) adds a Tags line under Project while it carries any, its names comma-separated.
 Command search offers Filter tasks by tag, which opens the filter with focus on the tag row, and Group tasks, which presses the header button so its menu opens; neither has a default key.
 While no tag row shows, Filter tasks by tag stays listed and says why it cannot run.
 The phone's Tasks search draws the same tag row under the same rules while one project has tags, and has no Group tasks (`devices/PhoneView.prompt.md`, Tasks).

@@ -170,13 +170,13 @@ test("a browser on this computer pairs with a one-use link, answers a card, and 
 
     // The main window offers no dictation in a browser: the page says no recognizer runs here, so
     // the message box's hint never names the dictation key. The window decides from two reads it
-    // makes as it opens, the recognizer's place and the dictation choice, which the page refuses
-    // as the desktop program's alone. The same reads asked again come back after the window's own,
-    // and a frame after that the hint is drawn from both. The box is focused first: while it is
-    // not, the Vim keys' hint names the key that returns to it instead, whatever dictation does.
+    // makes as it opens, the recognizer's place and the dictation choice, which the page answers
+    // as off. The same reads asked again come back after the window's own, and a frame after that
+    // the hint is drawn from both. The box is focused first: while it is not, the Vim keys' hint
+    // names the key that returns to it instead, whatever dictation does.
     await tab.evaluate(async () => {
       await window.infinitary.voice.recognizer();
-      await window.infinitary.settings.getDictation().catch(() => null);
+      await window.infinitary.settings.getDictation();
     });
     await focusOn(promptInput(tab));
     await tab.evaluate(

@@ -914,6 +914,7 @@ Prefix outside tmux,
 Group crew animation with one project of the person's own,
 no second computer that runs work and By computer chosen,
 Pause when you’re away where presence is not watched,
+Dictation in a paired web browser (`docs/browser-door.md`),
 Show in dock on a computer that controls another,
 and Start at login and Your panels on a view of a first mate without `home-settings` (`drawnOn`),
 nor a row of a section the window does not show or that waits for an update on the first mate's computer.

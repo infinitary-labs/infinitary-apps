@@ -135,7 +135,7 @@ and the yes there names the browser by its name in the list.
 
 A request the desktop app's own program answers is answered in the page (`answerHere`, `src/web/standIns.ts`), in the way that hides what a browser cannot do:
 
-- no dictation (`voice:recognizer` says none), no card overlay key, no Dock, Start at login or updates of its own;
+- no dictation (`voice:recognizer` says none and its switch reads off, so Settings and settings search draw no Dictation row), no card overlay key, no Dock, Start at login or updates of its own;
 - the window's look kept in the origin's storage, as a desktop view keeps its own;
 - the browser's own file picker and downloads in place of the desktop's dialogs and Downloads folder;
 - the browser's own file picker for a page the captain holds that asks for a file (`FilePicks`,

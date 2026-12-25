@@ -13,6 +13,7 @@ import { taskFileKey } from "@shared/cardFiles";
 import { DEFAULT_CARD_OVERLAY } from "@shared/cardOverlay";
 import { CARD_MEDIA_PIECE_BYTES } from "@shared/cardPictures";
 import { HOME } from "@shared/deviceNames";
+import { DEFAULT_DICTATION, type DictationSettings } from "@shared/dictation";
 import { type CoreInvokeChannel, invokeContract, isViewInvokeChannel } from "@shared/ipc";
 import {
   type KeymapSnapshot,
@@ -259,6 +260,7 @@ export function installedKeymap(system: KeySystem): KeymapSnapshot {
 }
 
 const ok = { ok: true } as const;
+const DICTATION_OFF: DictationSettings = { ...DEFAULT_DICTATION, enabled: false };
 
 const NOT_HERE = {
   "inf:update:status": true,
@@ -333,6 +335,12 @@ const ANSWERS: Record<string, Answer> = {
   "inf:composer:take-kept": () => null,
   "inf:composer:lent": () => ok,
 
+  // One page is this browser's whole program (docs/live-voice/one-call-in-every-page.md): a call
+  // it holds is drawn by no other page, and none asks it to mute, as no panel or mute key is here.
+  "inf:call:shared": () => null,
+  "inf:call:share": () => ok,
+  "inf:call:ask": () => ok,
+
   "inf:window:control": () => {
     window.focus();
     return { maximized: false };
@@ -385,7 +393,13 @@ const ANSWERS: Record<string, Answer> = {
   "inf:plugins:save-kept-file": ([panelId, fileId], context) =>
     savePieces(context, "inf:plugins:kept-file", [panelId, fileId]),
 
-  // Dictation stays with the app: no recognizer here, so the microphone never shows.
+  // Dictation stays with the app: no recognizer here, so the microphone never shows. Its choice
+  // and model belong to the window's own computer (docs/view.md, "Settings on a view"), and the
+  // first mate refuses them to every device, so a browser answers them itself: off.
+  "inf:settings:dictation:get": () => DICTATION_OFF,
+  "inf:settings:dictation:set": () => DICTATION_OFF,
+  "inf:voice:status": () => ({ modelReady: false, firstUse: false }),
+  "inf:voice:primed": () => ok,
   "inf:voice:mic-access": () => ({ access: "unknown" }),
   "inf:voice:open-mic-settings": () => ok,
   "inf:voice:recognizer": () => ({ where: "none" }),

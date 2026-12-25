@@ -179,6 +179,7 @@ function SearchPanel({
         grouping: groupingShown,
         presence: presenceWatched,
         severalProjects,
+        dictation: !thisDesktop().inBrowser,
         sectionLabel: (id) => {
           const section = pluginHost.settingsSections.get(id);
           // A section behind a gate (Secrets, Devices) is known only once read; none holds a listed row.

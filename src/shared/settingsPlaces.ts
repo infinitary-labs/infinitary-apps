@@ -33,7 +33,8 @@ export type SettingsPlace = {
    * `tmux` only under the tmux preset; `grouping` only where Group crew
    * animation shows (two projects, a second computer that runs work, or a
    * choice other than By computer); `presence` only where this computer
-   * watches whether you are away; `state` only while something Settings
+   * watches whether you are away; `dictation` in the app's own windows, never
+   * in a paired web browser, which has no recognizer; `state` only while something Settings
    * reads holds, such as the inbox being on, which no window knows before
    * Settings draws. Command search lists a row only where its window draws
    * it, so never a `state` row.
@@ -47,6 +48,7 @@ export type SettingsPlace = {
     | "tmux"
     | "grouping"
     | "presence"
+    | "dictation"
     | "state";
 };
 
@@ -127,6 +129,7 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     item: "dictation",
     title: m.settingsGeneralDictation,
     words: m.settingsPlaceWordsDictation,
+    drawnOn: "dictation",
   },
   {
     section: "general",

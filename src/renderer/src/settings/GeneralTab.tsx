@@ -738,7 +738,7 @@ export function GeneralTab() {
           }
         />
         <PrivateDetailsRow />
-        <DictationRow remote={remote} />
+        {!thisDesktop().inBrowser && <DictationRow remote={remote} />}
         <SettingGroup>
           <CrewActionsRow />
           <HooksRow />

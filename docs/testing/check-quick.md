@@ -14,7 +14,6 @@ Then, side by side, it rewrites the generated phone files whose generator reads 
 the release note check (`release-notes-change.sh`,
 once the branch has a commit),
 the size headroom,
-docs lines,
 the pages that grow by files,
 words typed into the code instead of the catalog on the computer and the phone,
 and phone files with no owning part.

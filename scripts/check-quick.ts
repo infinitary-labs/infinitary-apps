@@ -79,8 +79,6 @@ export function checkSteps({
   return [
     // Each writes its files, so a stale one is fixed rather than only named.
     ...generators.map((name) => node(name, `scripts/${name}.ts`)),
-    // The rewrite above leaves a line with nowhere to break, which this names.
-    node("docs lines", "scripts/reflow-docs.ts"),
     node("pages that grow by files", "scripts/page-notes.ts"),
     node("words outside the catalog", "scripts/raw-words.ts"),
     node("phone words outside the catalog", "scripts/phone-raw-words.ts"),

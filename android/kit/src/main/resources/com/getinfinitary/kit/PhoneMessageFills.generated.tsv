@@ -1062,6 +1062,7 @@ cardPicturesUnreadWaits	model
 cardPlanCritique		
 cardPlanCritiqueAgain		
 cardPlanCritiqueBlocked	reason	
+cardPlanCritiqueCostLimit		
 cardPlanCritiqueDone	model,serious,worthRaising	
 cardPlanCritiqueEarlier	model	
 cardPlanCritiqueFailed		

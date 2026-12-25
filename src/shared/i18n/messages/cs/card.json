@@ -566,6 +566,7 @@
   "cardPlanCritique": "Kritizovat",
   "cardPlanCritiqueAgain": "Znovu kritizovat",
   "cardPlanCritiqueBlocked": "Kritika: neproběhla, protože kritik nemohl plán přečíst: {reason}",
+  "cardPlanCritiqueCostLimit": "Tato práce je zastavena na limitu nákladů. Povolte vyšší výdaje na kartě limitu nákladů a pak znovu stiskněte „Kritizovat“.",
   "cardPlanCritiqueDone": "Kritika: dokončena modelem {model}. Závažné: {serious}. Stojí za zmínku: {worthRaising}.",
   "cardPlanCritiqueEarlier": "Kritika: dokončena modelem {model} u dřívější verze tohoto plánu.",
   "cardPlanCritiqueFailed": "Kritika: neproběhla, protože ji aplikace nemohla spustit.",

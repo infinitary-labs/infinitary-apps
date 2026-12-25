@@ -8,6 +8,7 @@
  */
 import { onStage } from "@shared/cards";
 import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
+import * as m from "@shared/i18n/messages.generated";
 import { isPlanCritique, PLAN_CRITIQUE_ACTION } from "@shared/planCritique";
 import { threadWait } from "@shared/threadWait";
 import { describe, expect, it, vi } from "vitest";
@@ -26,7 +27,6 @@ import { CostLimitStore } from "../storage/costLimitStore";
 import { UsageStore } from "../storage/usageStore";
 import { seedTask } from "../tasks/seedTask";
 import { costCardId } from "./costLimits";
-import { deriveWorkPosture } from "./workPosture";
 
 fakeCrewTimersEachTest();
 
@@ -695,7 +695,13 @@ describe("CostLimits", () => {
     if (!planCard) throw new Error("expected plan card on stack");
     expect(onStage(planCard)).toBe(true);
 
-    h.supervisor.cardActions.act(planCard.id, PLAN_CRITIQUE_ACTION, "chrome");
+    expect(() =>
+      h.supervisor.cardActions.act(planCard.id, PLAN_CRITIQUE_ACTION, "chrome", {
+        answers: [
+          { name: "anything_else", values: [], changed: true, written: "Check edge cases" },
+        ],
+      }),
+    ).toThrow(m.cardPlanCritiqueCostLimit());
     await tick();
 
     const afterPlan = h.supervisor.cards.snapshot().find((card) => card.id === planCard.id);
@@ -707,45 +713,6 @@ describe("CostLimits", () => {
       h.tasks.graph.children(taskId).filter((child) => isPlanCritique(child.shape)),
     ).toHaveLength(0);
     expect(critic.promptCalls).toHaveLength(0);
-    const planner = h.tasks.get(taskId);
-    if (!planner) throw new Error("expected planner task");
-    expect(
-      deriveWorkPosture(
-        {
-          ...planner,
-          delivery: {
-            ...planner.delivery,
-            mode: planner.delivery?.mode ?? "local-only",
-            planCritique: {
-              run: {
-                cardId: planCard.id,
-                version: "v1",
-                state: "running",
-                at: Date.now(),
-              },
-            },
-          },
-        },
-        () => ({
-          threadAwaitingAuthor: false,
-          decisionCardOpen: true,
-          captainGateOwed: false,
-          deliverable: false,
-          jobsRunning: false,
-          pendingSettle: false,
-          timedWait: false,
-          checksWatched: false,
-          accountHeld: false,
-          waitsOnUnstarted: false,
-          turnRunning: false,
-          liveJobs: false,
-          clientJobs: undefined,
-          observable: true,
-          blocked: false,
-          costWait: "answer",
-        }),
-      ),
-    ).toEqual({ state: "paused", reason: "captain", costWait: "answer" });
     await h.supervisor.disposeAll();
   });
 });

@@ -624,6 +624,7 @@
   "cardPlanCritique": "انتقاد",
   "cardPlanCritiqueAgain": "انتقاد مرة أخرى",
   "cardPlanCritiqueBlocked": "الانتقاد: لم يجرِ، لأن الناقد لم يستطع قراءة الخطة: {reason}",
+  "cardPlanCritiqueCostLimit": "هذا العمل متوقف عند حدّ التكلفة. اسمح بمزيد من الإنفاق من بطاقة حدّ التكلفة، ثم اضغط على «انتقاد» مجدداً.",
   "cardPlanCritiqueDone": "الانتقاد: انتهى على {model}. جدية: {serious}. تستحق الطرح: {worthRaising}.",
   "cardPlanCritiqueEarlier": "الانتقاد: انتهى على {model}، على إصدار سابق من هذه الخطة.",
   "cardPlanCritiqueFailed": "الانتقاد: لم يجرِ، لأن التطبيق لم يستطع بدءه.",

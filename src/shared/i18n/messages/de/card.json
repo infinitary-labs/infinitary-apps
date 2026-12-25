@@ -508,6 +508,7 @@
   "cardPlanCritique": "Kritik",
   "cardPlanCritiqueAgain": "Erneut kritisieren",
   "cardPlanCritiqueBlocked": "Kritik: nicht gelaufen, weil der Kritiker den Plan nicht lesen konnte: {reason}",
+  "cardPlanCritiqueCostLimit": "Diese Arbeit wurde am Kostenlimit angehalten. Erlaube auf der Karte zum Kostenlimit weitere Ausgaben und drücke dann erneut auf „Kritik“.",
   "cardPlanCritiqueDone": "Kritik: fertig auf {model}. Ernst: {serious}. Erwähnenswert: {worthRaising}.",
   "cardPlanCritiqueEarlier": "Kritik: fertig auf {model}, für eine frühere Fassung dieses Plans.",
   "cardPlanCritiqueFailed": "Kritik: nicht gelaufen, weil die App sie nicht starten konnte.",

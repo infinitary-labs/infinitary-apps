@@ -1003,6 +1003,7 @@
   {"said":{"m":"cardPlanCritique"},"words":"Critique"},
   {"said":{"m":"cardPlanCritiqueAgain"},"words":"Critique again"},
   {"said":{"m":"cardPlanCritiqueBlocked","a":{"reason":"‹reason›"}},"words":"Critique: not run, because the critic could not read the plan: ‹reason›"},
+  {"said":{"m":"cardPlanCritiqueCostLimit"},"words":"This work is stopped at its cost limit. Allow more spending on the cost limit card, then press Critique again."},
   {"said":{"m":"cardPlanCritiqueDone","a":{"model":"‹model›","serious":"‹serious›","worthRaising":"‹worthRaising›"}},"words":"Critique: done on ‹model›. Serious: ‹serious›. Worth raising: ‹worthRaising›."},
   {"said":{"m":"cardPlanCritiqueEarlier","a":{"model":"‹model›"}},"words":"Critique: done on ‹model›, on an earlier version of this plan."},
   {"said":{"m":"cardPlanCritiqueFailed"},"words":"Critique: not run, because the app could not start it."},

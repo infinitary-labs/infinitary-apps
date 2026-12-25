@@ -1376,6 +1376,7 @@
     <string name="cardPlanCritique">Kritizovat</string>
     <string name="cardPlanCritiqueAgain">Znovu kritizovat</string>
     <string name="cardPlanCritiqueBlocked">Kritika: neproběhla, protože kritik nemohl plán přečíst: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">Tato práce je zastavena na limitu nákladů. Povolte vyšší výdaje na kartě limitu nákladů a pak znovu stiskněte „Kritizovat“.</string>
     <string name="cardPlanCritiqueDone">Kritika: dokončena modelem %1$s. Závažné: %2$s. Stojí za zmínku: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Kritika: dokončena modelem %1$s u dřívější verze tohoto plánu.</string>
     <string name="cardPlanCritiqueFailed">Kritika: neproběhla, protože ji aplikace nemohla spustit.</string>

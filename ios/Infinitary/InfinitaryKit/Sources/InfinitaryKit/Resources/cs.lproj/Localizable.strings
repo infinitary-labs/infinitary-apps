@@ -1001,6 +1001,7 @@
 "cardPlanCritique" = "Kritizovat";
 "cardPlanCritiqueAgain" = "Znovu kritizovat";
 "cardPlanCritiqueBlocked" = "Kritika: neproběhla, protože kritik nemohl plán přečíst: %1$@";
+"cardPlanCritiqueCostLimit" = "Tato práce je zastavena na limitu nákladů. Povolte vyšší výdaje na kartě limitu nákladů a pak znovu stiskněte „Kritizovat“.";
 "cardPlanCritiqueDone" = "Kritika: dokončena modelem %1$@. Závažné: %2$@. Stojí za zmínku: %3$@.";
 "cardPlanCritiqueEarlier" = "Kritika: dokončena modelem %1$@ u dřívější verze tohoto plánu.";
 "cardPlanCritiqueFailed" = "Kritika: neproběhla, protože ji aplikace nemohla spustit.";

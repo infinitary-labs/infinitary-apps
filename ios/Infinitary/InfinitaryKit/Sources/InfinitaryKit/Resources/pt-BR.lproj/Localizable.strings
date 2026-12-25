@@ -1001,6 +1001,7 @@
 "cardPlanCritique" = "Criticar";
 "cardPlanCritiqueAgain" = "Criticar de novo";
 "cardPlanCritiqueBlocked" = "Crítica: não feita, porque o crítico não conseguiu ler o plano: %1$@";
+"cardPlanCritiqueCostLimit" = "Este trabalho está parado no limite de gastos. Permita mais gastos no cartão do limite de gastos e pressione \"Criticar\" novamente.";
 "cardPlanCritiqueDone" = "Crítica: feita no %1$@. Graves: %2$@. A considerar: %3$@.";
 "cardPlanCritiqueEarlier" = "Crítica: feita no %1$@, sobre uma versão anterior deste plano.";
 "cardPlanCritiqueFailed" = "Crítica: não feita, porque o app não conseguiu iniciá-la.";

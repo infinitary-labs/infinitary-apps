@@ -537,6 +537,7 @@
   "cardPlanCritique": "Criticar",
   "cardPlanCritiqueAgain": "Criticar de nuevo",
   "cardPlanCritiqueBlocked": "Crítica: no se hizo, porque el crítico no pudo leer el plan: {reason}",
+  "cardPlanCritiqueCostLimit": "Este trabajo está detenido por su límite de gasto. Permite gastar más en la tarjeta del límite de gasto y vuelve a pulsar «Criticar».",
   "cardPlanCritiqueDone": "Crítica: hecha con {model}. Graves: {serious}. Para considerar: {worthRaising}.",
   "cardPlanCritiqueEarlier": "Crítica: hecha con {model}, sobre una versión anterior de este plan.",
   "cardPlanCritiqueFailed": "Crítica: no se hizo, porque la app no pudo iniciarla.",

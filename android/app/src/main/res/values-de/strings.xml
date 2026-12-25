@@ -1252,6 +1252,7 @@
     <string name="cardPlanCritique">Kritik</string>
     <string name="cardPlanCritiqueAgain">Erneut kritisieren</string>
     <string name="cardPlanCritiqueBlocked">Kritik: nicht gelaufen, weil der Kritiker den Plan nicht lesen konnte: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">Diese Arbeit wurde am Kostenlimit angehalten. Erlaube auf der Karte zum Kostenlimit weitere Ausgaben und drücke dann erneut auf „Kritik“.</string>
     <string name="cardPlanCritiqueDone">Kritik: fertig auf %1$s. Ernst: %2$s. Erwähnenswert: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Kritik: fertig auf %1$s, für eine frühere Fassung dieses Plans.</string>
     <string name="cardPlanCritiqueFailed">Kritik: nicht gelaufen, weil die App sie nicht starten konnte.</string>

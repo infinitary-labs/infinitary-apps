@@ -1190,6 +1190,7 @@
     <string name="cardPlanCritique">Phản biện</string>
     <string name="cardPlanCritiqueAgain">Phản biện lại</string>
     <string name="cardPlanCritiqueBlocked">Phản biện: chưa chạy, vì người phản biện không đọc được kế hoạch: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">Công việc này đang dừng ở giới hạn chi phí. Hãy cho phép chi thêm trên thẻ giới hạn chi phí rồi nhấn lại \"Phản biện\".</string>
     <string name="cardPlanCritiqueDone">Phản biện: xong trên %1$s. Nghiêm trọng: %2$s. Nên cân nhắc: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Phản biện: xong trên %1$s, cho một phiên bản trước của kế hoạch này.</string>
     <string name="cardPlanCritiqueFailed">Phản biện: chưa chạy, vì ứng dụng không khởi động được.</string>

@@ -1001,6 +1001,7 @@
 "cardPlanCritique" = "Critique";
 "cardPlanCritiqueAgain" = "Critique again";
 "cardPlanCritiqueBlocked" = "Critique: not run, because the critic could not read the plan: %1$@";
+"cardPlanCritiqueCostLimit" = "This work is stopped at its cost limit. Allow more spending on the cost limit card, then press Critique again.";
 "cardPlanCritiqueDone" = "Critique: done on %1$@. Serious: %2$@. Worth raising: %3$@.";
 "cardPlanCritiqueEarlier" = "Critique: done on %1$@, on an earlier version of this plan.";
 "cardPlanCritiqueFailed" = "Critique: not run, because the app could not start it.";

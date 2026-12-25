@@ -479,6 +479,7 @@
   "cardPlanCritique": "Phản biện",
   "cardPlanCritiqueAgain": "Phản biện lại",
   "cardPlanCritiqueBlocked": "Phản biện: chưa chạy, vì người phản biện không đọc được kế hoạch: {reason}",
+  "cardPlanCritiqueCostLimit": "Công việc này đang dừng ở giới hạn chi phí. Hãy cho phép chi thêm trên thẻ giới hạn chi phí rồi nhấn lại \"Phản biện\".",
   "cardPlanCritiqueDone": "Phản biện: xong trên {model}. Nghiêm trọng: {serious}. Nên cân nhắc: {worthRaising}.",
   "cardPlanCritiqueEarlier": "Phản biện: xong trên {model}, cho một phiên bản trước của kế hoạch này.",
   "cardPlanCritiqueFailed": "Phản biện: chưa chạy, vì ứng dụng không khởi động được.",

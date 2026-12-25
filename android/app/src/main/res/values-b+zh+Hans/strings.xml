@@ -1190,6 +1190,7 @@
     <string name="cardPlanCritique">评审</string>
     <string name="cardPlanCritiqueAgain">再次评审</string>
     <string name="cardPlanCritiqueBlocked">评审：未进行，因为评审者无法读取计划：%1$s</string>
+    <string name="cardPlanCritiqueCostLimit">这项工作已因费用上限暂停。请在费用上限卡片上允许增加支出，然后再次点击“评审”。</string>
     <string name="cardPlanCritiqueDone">评审：已在 %1$s 上完成。严重：%2$s。值得提出：%3$s。</string>
     <string name="cardPlanCritiqueEarlier">评审：已在 %1$s 上完成，针对此计划的较早版本。</string>
     <string name="cardPlanCritiqueFailed">评审：未进行，因为应用无法启动它。</string>

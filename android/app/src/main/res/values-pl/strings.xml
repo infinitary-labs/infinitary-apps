@@ -1376,6 +1376,7 @@
     <string name="cardPlanCritique">Krytyka</string>
     <string name="cardPlanCritiqueAgain">Skrytykuj ponownie</string>
     <string name="cardPlanCritiqueBlocked">Krytyka: nie uruchomiono, bo krytyk nie mógł odczytać planu: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">Ta praca jest zatrzymana na limicie kosztów. Zezwól na dalsze wydatki na karcie limitu kosztów, a potem ponownie naciśnij „Krytyka”.</string>
     <string name="cardPlanCritiqueDone">Krytyka: gotowa, model %1$s. Poważne: %2$s. Warte poruszenia: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Krytyka: gotowa, model %1$s, dla wcześniejszej wersji tego planu.</string>
     <string name="cardPlanCritiqueFailed">Krytyka: nie uruchomiono, bo aplikacja nie mogła jej rozpocząć.</string>

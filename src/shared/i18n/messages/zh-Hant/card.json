@@ -479,6 +479,7 @@
   "cardPlanCritique": "評審",
   "cardPlanCritiqueAgain": "再次評審",
   "cardPlanCritiqueBlocked": "評審：未進行，因為評審者無法讀取計畫：{reason}",
+  "cardPlanCritiqueCostLimit": "這項工作已因費用上限暫停。請在費用上限卡片上允許增加支出，然後再次點擊「評審」。",
   "cardPlanCritiqueDone": "評審：已在 {model} 上完成。嚴重：{serious}。值得提出：{worthRaising}。",
   "cardPlanCritiqueEarlier": "評審：已在 {model} 上完成，針對此計畫的較早版本。",
   "cardPlanCritiqueFailed": "評審：未進行，因為應用程式無法啟動它。",

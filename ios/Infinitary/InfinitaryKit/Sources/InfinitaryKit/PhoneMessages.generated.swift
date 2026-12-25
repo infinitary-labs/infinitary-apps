@@ -1068,6 +1068,7 @@ public enum PhoneMessages {
     public static func `cardPlanCritique`() -> String { PhoneWords.format("cardPlanCritique", []) }
     public static func `cardPlanCritiqueAgain`() -> String { PhoneWords.format("cardPlanCritiqueAgain", []) }
     public static func `cardPlanCritiqueBlocked`(`reason`: String) -> String { PhoneWords.format("cardPlanCritiqueBlocked", [`reason`]) }
+    public static func `cardPlanCritiqueCostLimit`() -> String { PhoneWords.format("cardPlanCritiqueCostLimit", []) }
     public static func `cardPlanCritiqueDone`(`model`: String, `serious`: String, `worthRaising`: String) -> String { PhoneWords.format("cardPlanCritiqueDone", [`model`, `serious`, `worthRaising`]) }
     public static func `cardPlanCritiqueEarlier`(`model`: String) -> String { PhoneWords.format("cardPlanCritiqueEarlier", [`model`]) }
     public static func `cardPlanCritiqueFailed`() -> String { PhoneWords.format("cardPlanCritiqueFailed", []) }
@@ -10833,6 +10834,7 @@ extension PhoneWords {
         "cardPlanCritique": [],
         "cardPlanCritiqueAgain": [],
         "cardPlanCritiqueBlocked": ["reason"],
+        "cardPlanCritiqueCostLimit": [],
         "cardPlanCritiqueDone": ["model", "serious", "worthRaising"],
         "cardPlanCritiqueEarlier": ["model"],
         "cardPlanCritiqueFailed": [],

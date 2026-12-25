@@ -1001,6 +1001,7 @@
 "cardPlanCritique" = "Krytyka";
 "cardPlanCritiqueAgain" = "Skrytykuj ponownie";
 "cardPlanCritiqueBlocked" = "Krytyka: nie uruchomiono, bo krytyk nie mógł odczytać planu: %1$@";
+"cardPlanCritiqueCostLimit" = "Ta praca jest zatrzymana na limicie kosztów. Zezwól na dalsze wydatki na karcie limitu kosztów, a potem ponownie naciśnij „Krytyka”.";
 "cardPlanCritiqueDone" = "Krytyka: gotowa, model %1$@. Poważne: %2$@. Warte poruszenia: %3$@.";
 "cardPlanCritiqueEarlier" = "Krytyka: gotowa, model %1$@, dla wcześniejszej wersji tego planu.";
 "cardPlanCritiqueFailed" = "Krytyka: nie uruchomiono, bo aplikacja nie mogła jej rozpocząć.";

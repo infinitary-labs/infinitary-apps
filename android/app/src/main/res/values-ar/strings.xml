@@ -1500,6 +1500,7 @@
     <string name="cardPlanCritique">انتقاد</string>
     <string name="cardPlanCritiqueAgain">انتقاد مرة أخرى</string>
     <string name="cardPlanCritiqueBlocked">الانتقاد: لم يجرِ، لأن الناقد لم يستطع قراءة الخطة: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">هذا العمل متوقف عند حدّ التكلفة. اسمح بمزيد من الإنفاق من بطاقة حدّ التكلفة، ثم اضغط على «انتقاد» مجدداً.</string>
     <string name="cardPlanCritiqueDone">الانتقاد: انتهى على %1$s. جدية: %2$s. تستحق الطرح: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">الانتقاد: انتهى على %1$s، على إصدار سابق من هذه الخطة.</string>
     <string name="cardPlanCritiqueFailed">الانتقاد: لم يجرِ، لأن التطبيق لم يستطع بدءه.</string>

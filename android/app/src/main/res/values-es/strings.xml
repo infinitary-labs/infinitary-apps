@@ -1314,6 +1314,7 @@
     <string name="cardPlanCritique">Criticar</string>
     <string name="cardPlanCritiqueAgain">Criticar de nuevo</string>
     <string name="cardPlanCritiqueBlocked">Crítica: no se hizo, porque el crítico no pudo leer el plan: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">Este trabajo está detenido por su límite de gasto. Permite gastar más en la tarjeta del límite de gasto y vuelve a pulsar «Criticar».</string>
     <string name="cardPlanCritiqueDone">Crítica: hecha con %1$s. Graves: %2$s. Para considerar: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Crítica: hecha con %1$s, sobre una versión anterior de este plan.</string>
     <string name="cardPlanCritiqueFailed">Crítica: no se hizo, porque la app no pudo iniciarla.</string>

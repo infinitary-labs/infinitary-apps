@@ -1001,6 +1001,7 @@
 "cardPlanCritique" = "Phản biện";
 "cardPlanCritiqueAgain" = "Phản biện lại";
 "cardPlanCritiqueBlocked" = "Phản biện: chưa chạy, vì người phản biện không đọc được kế hoạch: %1$@";
+"cardPlanCritiqueCostLimit" = "Công việc này đang dừng ở giới hạn chi phí. Hãy cho phép chi thêm trên thẻ giới hạn chi phí rồi nhấn lại \"Phản biện\".";
 "cardPlanCritiqueDone" = "Phản biện: xong trên %1$@. Nghiêm trọng: %2$@. Nên cân nhắc: %3$@.";
 "cardPlanCritiqueEarlier" = "Phản biện: xong trên %1$@, cho một phiên bản trước của kế hoạch này.";
 "cardPlanCritiqueFailed" = "Phản biện: chưa chạy, vì ứng dụng không khởi động được.";

@@ -1252,6 +1252,7 @@
     <string name="cardPlanCritique">Critique</string>
     <string name="cardPlanCritiqueAgain">Critique again</string>
     <string name="cardPlanCritiqueBlocked">Critique: not run, because the critic could not read the plan: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">This work is stopped at its cost limit. Allow more spending on the cost limit card, then press Critique again.</string>
     <string name="cardPlanCritiqueDone">Critique: done on %1$s. Serious: %2$s. Worth raising: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Critique: done on %1$s, on an earlier version of this plan.</string>
     <string name="cardPlanCritiqueFailed">Critique: not run, because the app could not start it.</string>

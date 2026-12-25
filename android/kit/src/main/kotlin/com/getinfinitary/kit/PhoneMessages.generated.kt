@@ -1068,6 +1068,7 @@ object PhoneMessages {
     fun `cardPlanCritique`(): String = PhoneWords.format("cardPlanCritique", listOf())
     fun `cardPlanCritiqueAgain`(): String = PhoneWords.format("cardPlanCritiqueAgain", listOf())
     fun `cardPlanCritiqueBlocked`(`reason`: String): String = PhoneWords.format("cardPlanCritiqueBlocked", listOf(`reason`))
+    fun `cardPlanCritiqueCostLimit`(): String = PhoneWords.format("cardPlanCritiqueCostLimit", listOf())
     fun `cardPlanCritiqueDone`(`model`: String, `serious`: String, `worthRaising`: String): String = PhoneWords.format("cardPlanCritiqueDone", listOf(`model`, `serious`, `worthRaising`))
     fun `cardPlanCritiqueEarlier`(`model`: String): String = PhoneWords.format("cardPlanCritiqueEarlier", listOf(`model`))
     fun `cardPlanCritiqueFailed`(): String = PhoneWords.format("cardPlanCritiqueFailed", listOf())

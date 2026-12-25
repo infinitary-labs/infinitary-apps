@@ -566,6 +566,7 @@
   "cardPlanCritique": "Krytyka",
   "cardPlanCritiqueAgain": "Skrytykuj ponownie",
   "cardPlanCritiqueBlocked": "Krytyka: nie uruchomiono, bo krytyk nie mógł odczytać planu: {reason}",
+  "cardPlanCritiqueCostLimit": "Ta praca jest zatrzymana na limicie kosztów. Zezwól na dalsze wydatki na karcie limitu kosztów, a potem ponownie naciśnij „Krytyka”.",
   "cardPlanCritiqueDone": "Krytyka: gotowa, model {model}. Poważne: {serious}. Warte poruszenia: {worthRaising}.",
   "cardPlanCritiqueEarlier": "Krytyka: gotowa, model {model}, dla wcześniejszej wersji tego planu.",
   "cardPlanCritiqueFailed": "Krytyka: nie uruchomiono, bo aplikacja nie mogła jej rozpocząć.",

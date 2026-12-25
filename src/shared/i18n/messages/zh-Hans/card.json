@@ -479,6 +479,7 @@
   "cardPlanCritique": "评审",
   "cardPlanCritiqueAgain": "再次评审",
   "cardPlanCritiqueBlocked": "评审：未进行，因为评审者无法读取计划：{reason}",
+  "cardPlanCritiqueCostLimit": "这项工作已因费用上限暂停。请在费用上限卡片上允许增加支出，然后再次点击“评审”。",
   "cardPlanCritiqueDone": "评审：已在 {model} 上完成。严重：{serious}。值得提出：{worthRaising}。",
   "cardPlanCritiqueEarlier": "评审：已在 {model} 上完成，针对此计划的较早版本。",
   "cardPlanCritiqueFailed": "评审：未进行，因为应用无法启动它。",

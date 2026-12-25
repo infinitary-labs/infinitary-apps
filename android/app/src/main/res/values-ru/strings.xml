@@ -1376,6 +1376,7 @@
     <string name="cardPlanCritique">Критика</string>
     <string name="cardPlanCritiqueAgain">Критиковать снова</string>
     <string name="cardPlanCritiqueBlocked">Критика: не выполнена, потому что критик не смог прочитать план: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">Эта работа остановлена из-за лимита расходов. Разрешите дальнейшие расходы на карточке лимита расходов, затем снова нажмите «Критика».</string>
     <string name="cardPlanCritiqueDone">Критика: готова на %1$s. Серьёзных: %2$s. Стоит обсудить: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Критика: готова на %1$s, для более ранней версии этого плана.</string>
     <string name="cardPlanCritiqueFailed">Критика: не выполнена, потому что приложение не смогло её запустить.</string>

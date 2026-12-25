@@ -479,6 +479,7 @@
   "cardPlanCritique": "批評",
   "cardPlanCritiqueAgain": "もう一度批評",
   "cardPlanCritiqueBlocked": "批評：未実行。批評役がプランを読めませんでした：{reason}",
+  "cardPlanCritiqueCostLimit": "この作業は費用上限で停止しています。費用上限のカードで追加の費用を許可してから、もう一度「批評」を押してください。",
   "cardPlanCritiqueDone": "批評：{model}で完了。重大：{serious}。検討の価値あり：{worthRaising}。",
   "cardPlanCritiqueEarlier": "批評：{model}で完了（このプランの以前の版に対して）。",
   "cardPlanCritiqueFailed": "批評：未実行。アプリが開始できませんでした。",

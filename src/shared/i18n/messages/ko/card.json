@@ -479,6 +479,7 @@
   "cardPlanCritique": "비평",
   "cardPlanCritiqueAgain": "다시 비평",
   "cardPlanCritiqueBlocked": "비평: 실행 안 됨. 비평자가 계획을 읽지 못했습니다: {reason}",
+  "cardPlanCritiqueCostLimit": "이 작업은 비용 한도에 도달해 멈춰 있습니다. 비용 한도 카드에서 추가 지출을 허용한 뒤 다시 「비평」을 누르세요.",
   "cardPlanCritiqueDone": "비평: {model}에서 완료. 심각: {serious}. 검토할 만함: {worthRaising}.",
   "cardPlanCritiqueEarlier": "비평: {model}에서 완료, 이 계획의 이전 버전에 대해.",
   "cardPlanCritiqueFailed": "비평: 실행 안 됨. 앱이 시작하지 못했습니다.",

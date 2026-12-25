@@ -537,6 +537,7 @@
   "cardPlanCritique": "Critiquer",
   "cardPlanCritiqueAgain": "Critiquer à nouveau",
   "cardPlanCritiqueBlocked": "Critique : pas faite, car le critique n’a pas pu lire le plan : {reason}",
+  "cardPlanCritiqueCostLimit": "Ce travail est arrêté à sa limite de dépense. Autorisez une dépense supplémentaire sur la carte de limite de dépense, puis appuyez de nouveau sur « Critiquer ».",
   "cardPlanCritiqueDone": "Critique : faite sur {model}. Graves : {serious}. À considérer : {worthRaising}.",
   "cardPlanCritiqueEarlier": "Critique : faite sur {model}, sur une version antérieure de ce plan.",
   "cardPlanCritiqueFailed": "Critique : pas faite, car l’app n’a pas pu la démarrer.",

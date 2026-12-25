@@ -9972,6 +9972,7 @@ public enum PhoneMessages {
     public static func `uiTaskPriorityLow`() -> String { PhoneWords.format("uiTaskPriorityLow", []) }
     public static func `uiTaskPriorityNormal`() -> String { PhoneWords.format("uiTaskPriorityNormal", []) }
     public static func `uiTaskPriorityUrgent`() -> String { PhoneWords.format("uiTaskPriorityUrgent", []) }
+    public static func `uiTaskResourceGraphics`(`percent`: String) -> String { PhoneWords.format("uiTaskResourceGraphics", [`percent`]) }
     public static func `uiTaskResourceMemoryGb`(`size`: String) -> String { PhoneWords.format("uiTaskResourceMemoryGb", [`size`]) }
     public static func `uiTaskResourceMemoryMb`(`size`: String) -> String { PhoneWords.format("uiTaskResourceMemoryMb", [`size`]) }
     public static func `uiTaskResourceRun`() -> String { PhoneWords.format("uiTaskResourceRun", []) }
@@ -20220,6 +20221,7 @@ extension PhoneWords {
         "uiTaskPriorityLow": [],
         "uiTaskPriorityNormal": [],
         "uiTaskPriorityUrgent": [],
+        "uiTaskResourceGraphics": ["percent"],
         "uiTaskResourceMemoryGb": ["size"],
         "uiTaskResourceMemoryMb": ["size"],
         "uiTaskResourceRun": [],

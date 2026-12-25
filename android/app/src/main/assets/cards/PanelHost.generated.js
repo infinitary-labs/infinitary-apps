@@ -336363,6 +336363,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Urgent`;
   }
+  function uiTaskResourceGraphics(input2) {
+    const percent = input2.percent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `شريحة الرسومات: ${percent}%`;
+      case "cs":
+        return `${percent} % grafického čipu`;
+      case "de":
+        return `${percent} % des Grafikchips`;
+      case "es":
+        return `${percent} % del chip gráfico`;
+      case "fr":
+        return `${percent} % de la puce graphique`;
+      case "ja":
+        return `グラフィックチップ ${percent}%`;
+      case "ko":
+        return `그래픽 칩 ${percent}%`;
+      case "pl":
+        return `${percent}% układu graficznego`;
+      case "pt-BR":
+        return `${percent}% do chip gráfico`;
+      case "ru":
+        return `${percent} % графического процессора`;
+      case "vi":
+        return `${percent}% chip đồ họa`;
+      case "zh-Hans":
+        return `图形芯片 ${percent}%`;
+      case "zh-Hant":
+        return `圖形晶片 ${percent}%`;
+      case "en-XA":
+        return `[${percent}% öƒ ţĥé ĝŕáþĥîçš çĥîþ ~~~~~~~~]`;
+      case "ar-XB":
+        return `${percent}‮% of the graphics chip‬`;
+    }
+    return `${percent}% of the graphics chip`;
+  }
   function uiTaskResourceMemoryGb(input2) {
     const size = input2.size;
     switch (currentLanguage()) {
@@ -355726,6 +355762,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskPriorityLow,
     uiTaskPriorityNormal,
     uiTaskPriorityUrgent,
+    uiTaskResourceGraphics,
     uiTaskResourceMemoryGb,
     uiTaskResourceMemoryMb,
     uiTaskResourceRun,
@@ -364559,6 +364596,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskPriorityLow": [],
     "uiTaskPriorityNormal": [],
     "uiTaskPriorityUrgent": [],
+    "uiTaskResourceGraphics": ["percent"],
     "uiTaskResourceMemoryGb": ["size"],
     "uiTaskResourceMemoryMb": ["size"],
     "uiTaskResourceRun": [],
@@ -378185,6 +378223,14 @@ ${FRAME_KEYBOARD_SCRIPT}
       overMs: wholeSchema
     }).optional()
   });
+  const shareSchema$1 = number().min(0).max(1);
+  const loadFillsGraphicsSchema = object({
+    /** The share of the chip in use, whoever used it. */
+    busyFraction: shareSchema$1,
+    /** The part of that use its own programs made up. */
+    runPart: shareSchema$1,
+    overMs: wholeSchema
+  });
   const loadRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
@@ -378227,7 +378273,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     processesLeft: number().int().positive().optional(),
     /** Absent while the run is inside its ask, and from an older computer (`heavy-run-over-ask.md`). */
-    overAsk: loadOverAskSchema.optional()
+    overAsk: loadOverAskSchema.optional(),
+    /**
+     * Absent while it does not, on a computer that cannot read its graphics chip
+     * or whether someone is there, and from an older computer (`graphics-use.md`).
+     */
+    fillsGraphics: loadFillsGraphicsSchema.optional()
   });
   const crewBytesSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const crewMemoryEventSchema = object({
@@ -378756,12 +378807,19 @@ ${FRAME_KEYBOARD_SCRIPT}
   const FSEVENTSD_AUTO_OFF_ORDER = "inf:computer:fseventsd-auto-off";
   _enum(["off", "cancelled", "failed"]);
   const heldBytesSchema = bytes.optional();
+  const shareSchema = number().min(0).max(1);
   const processShareSchema = object({
     processCount: number().int().nonnegative(),
     residentBytes: bytes,
     heldBytes: heldBytesSchema,
     /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
-    cpuCores: number().nonnegative().optional()
+    cpuCores: number().nonnegative().optional(),
+    /**
+     * The share of the graphics chip its programs used. Only a Mac with an Apple
+     * chip reads it: absent elsewhere, for new or unreadable processes, and from
+     * an older computer (`graphics-use.md`).
+     */
+    graphicsFraction: shareSchema.optional()
   });
   const machineShareSchema = object({
     /** Its runtime, such as `ios-simulator`, `android-avd` or `lima`; `machine` when no runtime's folder names it. */
@@ -378799,6 +378857,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       idleFraction: number().min(0).max(1)
     }),
     memory: resourceMemorySchema,
+    /**
+     * The share of the graphics chip in use, by its driver. Only a Mac with an
+     * Apple chip reads it: absent elsewhere, when the chip does not answer, and
+     * from an older computer, never 0 (`graphics-use.md`).
+     */
+    graphics: object({ busyFraction: shareSchema }).optional(),
     /** Absent on older computers. Task process identifiers do not cross the connection. */
     processes: processResourcesSchema.optional(),
     disk: diskResourcesSchema.optional(),
@@ -378902,7 +378966,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   function panelReading(reading) {
     if (reading.status !== "fresh") return reading;
-    const { memoryPressure } = reading.observation.memory;
+    const { graphics, memory } = reading.observation;
+    const { memoryPressure } = memory;
     return {
       status: "fresh",
       ageMs: reading.ageMs,
@@ -378924,9 +378989,10 @@ ${FRAME_KEYBOARD_SCRIPT}
           idleFraction: reading.observation.cpu.idleFraction
         },
         memory: {
-          totalBytes: reading.observation.memory.totalBytes,
+          totalBytes: memory.totalBytes,
           ...memoryPressure === void 0 ? {} : { memoryPressure }
-        }
+        },
+        ...graphics ? { graphics: { busyFraction: graphics.busyFraction } } : {}
       }
     };
   }

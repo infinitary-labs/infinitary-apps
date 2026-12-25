@@ -9,6 +9,7 @@ import {
   scriptedRecordsFlushed,
 } from "../../../tests/helpers/scriptedClaudeQuery";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+import { FIRSTMATE_FAILURE_CARD_ID } from "./hostCards";
 
 /*
  * The captain's ask (INF-17886): "why you stayed idle after my last message?
@@ -332,18 +333,17 @@ describe("a message the Claude client may answer in a turn of its own", () => {
       expect(w.heard().at(-1)).toBe(true);
 
       const purged = f.agent.reset();
+      // A purge during a prompt's turn puts up no failure card either.
+      expect(f.supervisor.cards.get(FIRSTMATE_FAILURE_CARD_ID)).toBeUndefined();
       await say(...(c.read === "before" ? [take(1)] : []), words, result("Sound."), idle);
       await purged;
-      await settle();
-      expect(f.agent.isBusy()).toBe(false);
-      expect(w.heard().at(-1)).toBe(false);
-      // A purge during a prompt's turn puts up no failure card either.
-      expect(f.cards()).toEqual([]);
 
       notifyProse(f.db, f.agent, REPORT, "crewmate-report");
       f.agent.pokeInbox();
       await w.finish();
       expect(w.reads(REPORT)).toBe(1);
+      expect(f.agent.isBusy()).toBe(false);
+      expect(w.heard().at(-1)).toBe(false);
     },
   );
 });

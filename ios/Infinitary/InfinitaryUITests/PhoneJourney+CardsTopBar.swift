@@ -251,7 +251,7 @@ extension PhoneJourney {
         settleCardScroll(scroll, body: body, up: false)
 
         // On its side the phone keeps the same row: the pill at the left, the box after it.
-        XCUIDevice.shared.orientation = .landscapeLeft
+        turnPhone(to: .landscapeLeft, in: app, moving: pager)
         if pager.waitForPresence(timeout: 10), box.waitForPresence(timeout: 5) {
             if box.frame.minX <= pager.frame.maxX || abs(box.frame.midY - pager.frame.midY) > 8 {
                 say("on its side the pill and the box do not share the row")
@@ -260,8 +260,7 @@ extension PhoneJourney {
         } else {
             say("on its side the pager or the box went missing")
         }
-        XCUIDevice.shared.orientation = .portrait
-        _ = pager.waitForPresence(timeout: 10)
+        turnPhone(to: .portrait, in: app, moving: pager)
 
         // Focused, the box takes the whole row: the pill steps aside, the full placeholder and the photo glyph come back,
         // and a draft stays as the keyboard goes.

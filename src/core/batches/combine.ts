@@ -30,6 +30,7 @@ import {
   unread,
   verifiedStackReplay,
 } from "./stackReplay";
+import { departedBeside, versionsUnder } from "./versionsUnder";
 
 /**
  * The combine of batches of your own (docs/forge.md, "Batches of your
@@ -109,10 +110,13 @@ export type CombineInput = {
    */
   held?: readonly string[];
   /**
-   * The batch versions the record can name the changes of, in commit order
-   * (`recordedVersions`): whether the held version a fix is built on carried an
-   * earlier version of the fix's own change (`ownWork`). A fix built on a held
-   * version not among them is left out, since nobody can say what it would lose,
+   * The batch and practice versions the record can name, with each one's
+   * changes in commit order (`recordedVersions`). A change no mark says was
+   * built on one is read from the nearest its branch holds (`versionsUnder`),
+   * so the work of a change that left that batch never goes in with it; and
+   * they say whether the held version a fix is built on carried an earlier
+   * version of the fix's own change (`ownWork`). A fix built on a held version
+   * not among them is left out, since nobody can say what it would lose,
    * unless the default branch already holds that version.
    */
   versions?: readonly BatchBranchVersion[];
@@ -226,6 +230,9 @@ export const LEFT_OUT_WORDS = {
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   earlierWork: (head: string) =>
     `it was rebuilt on ${head}, and what an earlier version of this same change already had there cannot be told apart, so the batch would leave files of this change out; rebuild your branch, with all of its own work, on the batch's version as it is now and show a new version`,
+  // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
+  departedWork: (head: string) =>
+    `its branch also holds ${head}, a version of a batch that carried a change no longer approved as it was there, so the batch would carry work that was not approved with it; rebuild your branch with only its own work, without that version, and show a new version`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   batchChanged: (head: string) =>
     `it was rebuilt on ${head}, the changes it was built on are no longer all ahead of it at their versions, and what it changes since that version no longer combines with the batch as it is now; rebuild your branch on the batch's version as it is now and show a new version`,
@@ -399,6 +406,29 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // Every clash entry of a stacked change whose base merged says so, rebuilt or not, so practice
     // tells it as an ordinary change.
     const landed = stackLanded ? { stackLanded: true as const } : {};
+    const standsAhead = (carried: { taskId: string; head: string }) =>
+      preceding().some(
+        (member) => member.taskId === carried.taskId && member.head === carried.head,
+      ) || input.mergedWith?.(carried.taskId) === carried.head;
+    const isFix = change.heldBase !== undefined || !!input.fixTasks?.has(change.taskId);
+    const under =
+      based === "behind" || based === "unread"
+        ? []
+        : await versionsUnder({
+            repoDir: input.repoDir,
+            taskId: change.taskId,
+            head: change.head,
+            versions: input.versions ?? [],
+            without: [
+              defaultTip ?? base,
+              based === "own" ? builtOn : undefined,
+              stackFrom,
+              stackedOn,
+            ],
+          });
+    // Built on a batch version no pass offered it, such as one its batch has left or an ended
+    // batch's: carried whole, it would bring back the work of every change that left since.
+    if (!change.onBatch && !isFix && under[0]) change = { ...change, onBatch: under[0] };
     // Rebuilt on an open batch's version: it goes right behind the changes that version
     // carries, as its own difference from it, and never with work that is not approved.
     const onBatch = change.onBatch;
@@ -413,10 +443,6 @@ export async function combine(input: CombineInput): Promise<Combined> {
         leftOut.push({ change, reason: behindWords(based, builtOn as string), behind: true });
         continue;
       }
-      const standsAhead = (carried: { taskId: string; head: string }) =>
-        preceding().some(
-          (member) => member.taskId === carried.taskId && member.head === carried.head,
-        ) || input.mergedWith?.(carried.taskId) === carried.head;
       // A change that version carried left or moved: only this change's own difference from that
       // version goes, a three-way merge that leaves out what the batch no longer carries, so its
       // crewmate rebuilds only when that difference clashes (INF-10199).
@@ -429,6 +455,21 @@ export async function combine(input: CombineInput): Promise<Combined> {
           change,
           ...landed,
           reason: LEFT_OUT_WORDS.batchLost(onBatch.head),
+          clash: true,
+        });
+        continue;
+      }
+      const beside = departedBeside({
+        taskId: change.taskId,
+        under,
+        on: onBatch,
+        stands: standsAhead,
+      });
+      if (beside) {
+        leftOut.push({
+          change,
+          ...landed,
+          reason: LEFT_OUT_WORDS.departedWork(beside.head),
           clash: true,
         });
         continue;
@@ -554,10 +595,9 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // A fix built on a version of the held batch carries only its own difference from it,
     // and once verified that version goes with it: a branch that lost it, or a version that
     // can no longer be read, is never carried whole.
-    const found =
-      change.heldBase || input.fixTasks?.has(change.taskId)
-        ? await fixBase(input.repoDir, change.head, change.heldBase, input.held)
-        : undefined;
+    const found = isFix
+      ? await fixBase(input.repoDir, change.head, change.heldBase, input.held)
+      : undefined;
     if (found && "lost" in found) {
       const words = found.unread ? LEFT_OUT_WORDS.fixBaseUnread : LEFT_OUT_WORDS.fixBaseLost;
       leftOut.push({ change, reason: words(found.lost) });
@@ -567,24 +607,34 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // The version is verified now, whether its difference applies or not: it goes with the
     // fix, left out or joined, so its repair keeps it (`repairSet.fixes[].base`).
     if (heldOn) change = { ...change, heldBase: heldOn };
-    const work = heldOn
+    // A fix may sit on a batch version that never held, as one whose change was rebuilt on a batch
+    // before: it is read from there the same way, and is not bound to it as its verified base.
+    const on = heldOn
+      ? {
+          head: heldOn,
+          members: input.versions?.find((version) => version.head === heldOn)?.members ?? [],
+        }
+      : under[0];
+    const beside = on && departedBeside({ taskId: change.taskId, under, on, stands: standsAhead });
+    if (beside) {
+      leftOut.push({ change, reason: LEFT_OUT_WORDS.departedWork(beside.head) });
+      continue;
+    }
+    const work = on
       ? await ownWork({
           repoDir: input.repoDir,
           taskId: change.taskId,
-          version: heldOn,
-          members: input.versions?.find((version) => version.head === heldOn)?.members ?? [],
-          stands: (version) =>
-            preceding().some(
-              (member) => member.taskId === change.taskId && member.head === version,
-            ) || input.mergedWith?.(change.taskId) === version,
-          from: heldOn,
+          version: on.head,
+          members: on.members,
+          stands: (version) => standsAhead({ taskId: change.taskId, head: version }),
+          from: on.head,
           theirs: change.head,
           tip: defaultTip ?? base,
           regenerates,
         })
       : undefined;
-    if (work === null) {
-      leftOut.push({ change, reason: LEFT_OUT_WORDS.fixEarlierWork(heldOn as string) });
+    if (on && work === null) {
+      leftOut.push({ change, reason: LEFT_OUT_WORDS.fixEarlierWork(on.head) });
       continue;
     }
     const from = work?.from ?? stackFrom ?? (based === "own" ? builtOn : undefined);
@@ -599,7 +649,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
       continue;
     }
     if (settled === null) {
-      const clash = await clashAhead(input.repoDir, base, members, change.head, from, regenerates);
+      const theirs = work?.theirs ?? change.head;
+      const clash = await clashAhead(input.repoDir, base, members, theirs, from, regenerates);
       const ownFrom = stackFrom ?? (based === "own" && ahead && builtOn ? builtOn : undefined);
       const own = { ...(ownFrom ? { stackFrom: ownFrom } : {}), ...landed };
       leftOut.push(
@@ -623,7 +674,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
       input.repoDir,
       base,
       change.head,
-      [stackFrom ?? builtOn, heldOn, stackedOn],
+      [stackFrom ?? builtOn, on?.head, stackedOn],
       work?.earlier,
     );
     head = await commit(input.repoDir, settled.tree, head, change, input.at, credit);

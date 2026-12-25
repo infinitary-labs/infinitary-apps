@@ -3,6 +3,7 @@ import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import type { Forge } from "../forge";
 import type { BatchesOptions } from "./batches";
+import { recordedVersions } from "./branchVersions";
 import {
   batchVersionIn,
   clashesWithBatch,
@@ -414,6 +415,7 @@ export class BatchRebuilds {
             mergedBase: () => before.mergedBase,
             unmergedBase: () => before.unmergedBase,
             mergedWith: (taskId) => mergedWith(record, taskId, options.merged),
+            versions: recordedVersions(record),
             ...(record.regenerated !== undefined ? { regenerates: true } : {}),
           }).catch(() => undefined)
         : undefined;

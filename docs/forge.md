@@ -2044,6 +2044,23 @@ Another change that version carried that is neither ahead of it at the same vers
 the three-way merge from that version leaves out what the batch no longer carries,
 so the change's own difference goes alone when it still combines.
 It is left out again, with its reason, when its branch no longer holds that version, or when its own difference no longer combines (`LEFT_OUT_WORDS.batchChanged` once a change that version carried left or moved).
+A version no pass offers a change goes the same way:
+one the open batch has left,
+an ended batch's,
+and any practice version a crewmate was told of.
+The combine reads each change's branch against every such version the record can name (`recordedVersions`,
+`src/core/batches/branchVersions.ts`) and carries a change no mark covers from the nearest one,
+marked as built on it (`versionsUnder`,
+`src/core/batches/versionsUnder.ts`),
+so the work of a change whose approval ended never comes back with another change built on that version.
+A held batch's fix that builds on no held version is read from there too,
+without being bound to it.
+A branch that also holds another such version,
+as after a merge of a newer batch version into a branch built on an older one,
+is left out when that other version carried a change that no longer stands,
+and its crewmate is told to rebuild it without that version (`LEFT_OUT_WORDS.departedWork`).
+The record names an ended batch's versions for 14 days ("A held batch");
+a change approved later on one of them is carried whole.
 While the batch stays open, a version waiting behind it whose batch version carried a change that left the batch is tried once against each new version of the open batch as its own difference from its batch version (`clashesWithBatch` with `onBatch`), and only one whose difference no longer combines is told once to rebuild on the open batch as it is now (`LEFT_OUT_WORDS.batchChanged`); one that combines waits in line and goes in the next batch with no wake.
 While practice runs, a version rebuilt on a practice version that also carried a change still waiting in line is left to practice rather than tried against the open batch alone, whose version leaves that change out: practice tries it behind the changes ahead of it and, only when its own difference clashes there, tells it to rebuild on the practice version, so its crewmate is not sent back and forth between the two (`BatchRebuilds.practiceJudges`, INF-10344).
 A stacked change told to rebuild and rebuilt on a practice version goes the same way: practice tells it as an ordinary change once its stacked branch merged, and one whose stacked branch has not merged keeps its own place until a batch forms, as an unrebuilt stacked change does.
@@ -2056,6 +2073,13 @@ Once the batch ends otherwise, closed unmerged, with every change withdrawn, or 
 Closing the task drops what it was told.
 
 Evidence:
+`src/core/batches/combine.oldVersion.bounded.test.ts` (real git:
+every way a batch leaves a version behind,
+against each set of its other changes leaving,
+for a change that version carried or not,
+a fix among them;
+a branch holding two versions;
+and a version saved without its changes),
 `src/core/batches/combine.ownEarlier.bounded.test.ts` (real git:
 every route a change approved again on the batch version that carried its earlier version takes to a combine,
 a held batch's fix approved after that batch ended included,
@@ -2362,8 +2386,10 @@ is stopped,
 loses its last change or moves to a new branch,
 the record keeps every version its branch carried for 14 days (`BatchRecord.endedVersions`,
 `keptEndedVersions`),
-so a repair declared after that end reads the approved change the same way;
-the record's one writer keeps both lists (`withBatchVersions` in `Batches.save`).
+so a repair declared after that end reads the approved change the same way,
+and for as long keeps what each of them carried where a change left it unmerged (`BatchRecord.heldCarried`),
+so a change approved on one goes without that work ("A change rebuilt on an open batch");
+the record's one writer keeps every list (`withBatchVersions` in `Batches.save`).
 A change that leaves the batch stays among the changes its version carried,
 while the batch is open and once it has ended,
 so that version is never read as that change's own base,

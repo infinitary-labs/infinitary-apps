@@ -25,6 +25,36 @@ A sandboxed frame runs isolated in a process of its own, and Chromium leaves a s
 A standalone Electron probe broke 12 of 35 such swaps made 0-50 ms after insertion, none on a frame without `sandbox` and none on a frame already loaded; waiting for the first `load` broke none.
 It is reached when a card's body changes just after its frame mounts, as when opening the thread beside a lone card remounts the body and an instant revision follows (`tests/e2e/card-threads.spec.ts`, the first-mate-card reply).
 
+## The one scroll bar
+
+Every scroller in the window,
+a card's page and a panel's page draws the bar of `src/renderer/src/design/tokens/scrollbars.css` (the design skill's readme,
+"Scroll bars";
+its copy of the sheet is the same text).
+Any `::-webkit-scrollbar` rule turns a Mac's hiding bars into ones that take room, so the sheet applies only under `data-bars-take-room` on a document's root.
+`followScrollBars` (`src/shared/scrollBars.ts`) sets the mark in the window and in the file viewer's frame,
+and the frame bridge (`src/shared/plugins/frameScrollBarScript.ts`) in every card and panel page,
+before the first paint:
+each reads a bar in a closed shadow root,
+which no rule of the page reaches,
+and a resize observer hears it change when a mouse is plugged in or the system's setting changes.
+The offline refusal pages run no script, so `standaloneDocument` writes the mark for every system but a Mac.
+The phones' bars take no room, so their card and panel pages carry the sheet and never the mark.
+
+The bar is drawn as its thumb's outer border, so the whole 12 px strip takes the press while 3 px show, and `border-inline-end` keeps it at the outer side in a right-to-left scroller.
+The rules have no specificity, so a bar a person's own panel or card draws for itself wins.
+`scrollbar-width` or `scrollbar-color` other than `auto` turns the sheet off where it is set; `scripts/scroll-bars.ts` refuses both, and any second `::-webkit-scrollbar` rule, in the app's own code.
+
+`--bar-room` is the strip's width, 12px, or 0px while the system draws its own bars.
+A card's body and a side panel take the strip out of padding they already have, so their content keeps its place and width either way.
+A panel clips past its own edge,
+so the rail hands its outer `--space-3` to the panel (`design/styles.css`),
+and the panel's body runs toward its rail's edge,
+which puts the bar on the window's own edge while its content keeps the language's direction.
+A panel that reads newest last, as Activity does, scrolls its own list; with less room than that list its body scrolls too and hides its own bar, so one shows (#807).
+A list short enough not to scroll itself then shows none, though the wheel and the keys still scroll the body.
+`tests/e2e/scroll-bars.spec.ts` reads every bar in the window and its pages, drags each from 9 px inside its edge, and on a Mac switches the bars while the app runs.
+
 ## Task record and content-panel sizing
 
 `tests/e2e/frame-scrollbar-threshold.spec.ts` independently probes the other auto-height `FrameMount` surfaces with width-consuming 15px scrollbars in isolated Electron windows.

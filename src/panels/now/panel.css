@@ -39,7 +39,6 @@
   box-shadow: var(--focus-ring);
 }
 [data-now] {
-  --now-thumb: 3px;
   --now-dot: 6px;
   font-size: var(--text-base);
   display: flex;
@@ -123,21 +122,6 @@
   gap: var(--space-1);
   min-height: 0;
   position: relative;
-}
-[data-now-groups]::-webkit-scrollbar {
-  width: var(--now-thumb);
-  height: var(--now-thumb);
-}
-[data-now-groups]::-webkit-scrollbar-track {
-  background: transparent;
-}
-[data-now-groups]::-webkit-scrollbar-thumb {
-  background: var(--fg-3);
-}
-[data-now-groups]::-webkit-scrollbar-button {
-  display: none;
-  width: 0;
-  height: 0;
 }
 [data-now-group] {
   display: flex;

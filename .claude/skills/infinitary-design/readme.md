@@ -275,6 +275,10 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   Draw them as ordinary text and the window's pass covers them with a bar; a new surface that draws outside the DOM's text, such as a canvas, a native list's option or a system notification, hides them itself, with a stand-in (Email 1, Email 2) where two must be told apart (`PrivateText`, `withStandIns`).
   Names, computer names, user names and folder paths stay drawn, and pictures stay as drawn.
 - **Transparency/blur:** overlays use `--blur-overlay` over `--bg-0` at ~80% opacity — used only for modal-level surfaces.
+- **Scroll bars:** one bar everywhere, from `tokens/scrollbars.css`: a square-ended `--fg-3` bar 3px wide at its scroller's outer edge, 8px in `--fg-2` under the pointer or while dragged, inside a clear 12px strip a mouse can take, with no track and no arrow buttons; a sideways bar is the same along the foot.
+  It draws only where the system's bars take room (Windows, Linux, and a Mac with a mouse or set to always show them); a Mac whose bars hide, the phones and high contrast keep the system's.
+  A side panel's bar stands on the window's own edge, left or right, in every language; Activity's stands on its rail line.
+  Never style a scroll bar anywhere else (`scripts/scroll-bars.ts` refuses it), and give the strip room inside padding that is already there with `--bar-room`, so nothing moves whether or not bars take room.
 - **Data viz:** thin 2–3px bars, mono numerals, semantic pace colors; no chart junk.
 
 ### Long developer lists
@@ -350,7 +354,7 @@ The artwork source is `packaging/build/dmg-background.svg`, with literal colors 
   Wordmark = "Infinitary" in Space Grotesk 500.
 
 ## Index
-- `styles.css` → `tokens/` (colors, typography, spacing, effects, fonts)
+- `styles.css` → `tokens/` (colors, typography, spacing, effects, scrollbars, fonts)
 - `components/core/` — Button, IconButton, Input, Switch, GroupedPills, Badge, KeyCap, StatusDot, InfoMark (what a setting's few words leave out, on rest), RowMenu, and CommandSearch, ConsentDialog (the one dialog that asks before something is shared or charged), KeyboardSettings, NextKeysHint (the next keys after a two-key shortcut's first), KeyReminder (an action's key after a mouse click on it), PanelsSettings, ProjectsPicker (which projects a setting applies to), SettingsTabs, TabStrip (a hairline row of tabs over the panel it switches), ProjectFocus (the top bar's project pill), TaskKey, the rule for every task key the app shows, TaskPriorityMark, the chevron beside it on urgent, high and low work, SupportedChoices, the rule that a picker lists every supported choice with what it needs, and ProviderSettings, one control for a setting each provider takes its own way, with a note where one does not (prompt pages only)
 - `components/mate/` — Firstmate (4D character), Crewmate (3D mini), CrewStrip
 - `components/voice/` — VoiceInput (idle ↔ recording states, and the call with the first mate: the Call button, its row and the top bar's chip)

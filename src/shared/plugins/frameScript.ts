@@ -25,6 +25,7 @@ import { FRAME_LINK_SCRIPT } from "./frameLinkScript";
 import { FRAME_PICTURE_SCRIPT } from "./framePictureScript";
 import { FRAME_PRESS_SCRIPT } from "./framePressScript";
 import { FRAME_PRIVATE_SCRIPT } from "./framePrivateScript";
+import { FRAME_SCROLL_BAR_SCRIPT } from "./frameScrollBarScript";
 import { FRAME_SOUND_SCRIPT } from "./frameSoundScript";
 import { FRAME_VISUAL_SCRIPT } from "./frameVisualScript";
 import { CLASSIC_WEBRTC_GUARD } from "./frameWebRtc";
@@ -228,6 +229,7 @@ export const FRAME_BRIDGE_SCRIPT = `${CLASSIC_WEBRTC_GUARD}(function () {
   ${FRAME_FIND_SCRIPT}
   ${FRAME_VISUAL_SCRIPT}
   ${FRAME_PRIVATE_SCRIPT}
+${FRAME_SCROLL_BAR_SCRIPT}
   var nextId = 1;
   var pending = {};
   var subscriptions = {};

@@ -11,9 +11,9 @@ While the window is focused on a project (`components/core/ProjectFocus`), lines
 Lines about no task (the captain's own turns, the first mate's, the app's) stay; letting focus go brings the hidden lines back in their places.
 The list is one stop for the keyboard (Tab, or F6 to the panel): the arrows and the page keys scroll it, the focus ring draws inside its edge (`--focus-ring-inset`), since the list fills the frame that would cut it, and while it has the keyboard's focus every line wraps to read in full, as resting the pointer on one shows it.
 
-Overflow does not use the default right-side OS scrollbar.
-The 1px `border-left` rail stays; a thin (~3px) `--fg-3` thumb sits on that left edge (the overflow container is mirrored with `scaleX(-1)`, and the inner content is mirrored back).
-Track is transparent.
+The app's one scroll bar (readme, "Scroll bars") stands on the 1px rail at the lines' start, not at the right: the overflow container is mirrored with `scaleX(-1)`, and the inner content is mirrored back.
+The strip it takes comes out of the space between the rail and the dots, so the lines keep their place.
+In a panel with less room than the list, the panel's body scrolls too and shows no bar of its own beside it.
 Older lines dissolve at the clip with a ~40px overlay from the surface the feed sits on (`--bg-1` inside a rail panel; `--bg-0` when it sits on the stage) → transparent.
 Per-row age opacity rises quadratically from 0.1 (90% transparent) to 1.0, newest at the bottom.
 The top dissolve appears only when history overflows; short feeds have no overlay.

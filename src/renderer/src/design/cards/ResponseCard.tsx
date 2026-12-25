@@ -617,7 +617,10 @@ export function ResponseCard({
             // that same scrollbar and start an endless resize feedback loop.
             overflowY: "auto",
             scrollbarGutter: "stable",
-            padding: "0 20px 12px",
+            paddingBlock: "0 12px",
+            // The bar's strip stands inside the padding, so the words keep their
+            // place and width whether or not bars take room.
+            paddingInline: "20px calc(20px - var(--bar-room))",
             fontSize: "var(--text-base)",
             color: "var(--fg-2)",
             lineHeight: "var(--leading-body)",

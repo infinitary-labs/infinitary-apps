@@ -32,8 +32,8 @@ import styles from "./panel.css";
  * (./feedRows.ts), so a push that appends lines builds only those rows and
  * one that slides the full window forward drops the oldest and appends the
  * new - every row in between is the node it was. The list stays pinned to
- * its bottom until the reader scrolls away; overflow keeps the thin
- * left-edge thumb (the scroller is mirrored, its content mirrored back) and
+ * its bottom until the reader scrolls away; overflow keeps its
+ * bar on the rail (the scroller is mirrored, its content mirrored back) and
  * dissolves clipped edges through an alpha mask. A host that gives the panel
  * less room than its page asks shows the page's top, so while pinned the
  * newest line is brought into the host's view too.

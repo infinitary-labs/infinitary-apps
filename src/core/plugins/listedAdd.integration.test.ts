@@ -146,7 +146,6 @@ describe("adding by a listing", () => {
     const commit = desk.commit("tokyo-clock", itemFiles("panel", "tokyo-clock", "1.0.0", "x"));
     const h = await listedHarness(desk.dir);
     try {
-      h.state.answers = (at) => at;
       h.list(listed("panel", "tokyo-clock", [["1.0.0", commit]]));
       await h.installer.install({ source: "listed", spec: "tokyo-clock" });
       h.supervisor.cardActions.act(consentCardId("tokyo-clock"), "add");

@@ -346791,7 +346791,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     said: object({ label: saidSchema, restWords: saidSchema }).optional()
   });
   function answerWaitWords(since, now) {
-    return taskStatusAnswerReadyWaiting({ duration: formatDurationShort(Math.max(0, now - since)) });
+    return taskStatusAnswerReadyWaiting({
+      duration: formatDurationShort(Math.max(0, now - since))
+    });
   }
   const NOTE_LINE_POINTS_MAX = 256;
   const NOTE_PLACE_LINES_MAX = 8;

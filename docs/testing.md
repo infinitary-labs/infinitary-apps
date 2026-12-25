@@ -1504,34 +1504,8 @@ Each placed guest runs simulators of only the devices its job holds.
 
 ### The phone parts a request runs
 
-An affected request runs the parts near its change, by the chooser's distances below; a default request and the phone release run every part.
-It keeps (`requestedParts` in `scripts/affected-phone.ts`; DOP-535, the captain's "Nearby parts, plus every part once a day on main"):
-
-- every part whose test code the change edits, on each device its row names and with its repeat rounds, always;
-- every part that an edited file fewer than 50 parts own (`SHARED_FILE_OWNERS` in `scripts/phone-part-owners.ts`) reaches,
-  on the iPhone,
-  and on the iPad and the Duo its row names when the change edits the phone app's screens;
-- for a file 50 or more parts own,
-  one iPhone pass of the core set,
-  `PHONE_CORE_PARTS` in `scripts/phone-test-plan.ts`:
-  `join-read`,
-  `talk-compose`,
-  `cards-form`,
-  `cards-swipe`,
-  `cards-merge`,
-  `panels`,
-  `task-files` and `settings-pages`.
-
-Every other part a shared file reaches waits for the next full run; the summary and `phone-placement` (`waiting`) name them.
-A generated file read by its changed entries counts the parts those entries reach, not its owners.
-A change the chooser cannot read or place keeps every part it could reach,
-on the devices below,
-core set or not:
-an unreadable comparison or test change,
-an unowned production file,
-or a generated change no reader can place.
-A request that reads only the edits since a pass also keeps each part whose test the whole change edits when those edits reach it through a shared file.
-Which earlier passes still stand after a failed request is judged by every part the edits since reach (`reachedParts`), never by the parts the request keeps.
+An affected request runs the parts near its change (`docs/testing/nearby-phone-parts.md`), by the chooser's distances below;
+a default request and the phone release run every part.
 The chooser (`scripts/affected-phone.ts`) gives each part a distance: 0 when the change edits UI test code the part runs, 1 when it edits a file in the part's owner table (`PART_OWNERS`), and 2 for any other phone input.
 `scripts/phone-part-owners.ts` explicitly assigns production files to their consuming parts, including shared files with multiple owners.
 Only the launch path is owned by every part: what every part builds, signs, starts and draws from launch through joining to Home's first card, and the session it reads through.
@@ -1567,7 +1541,6 @@ Any other phone input keeps its parts, or the smoke part, and that request's fir
 The six-minute placement of a pull request's gate, `placeParts` in the chooser with the `--times` reading of a full gate's `part-times.json`, has no workflow caller since INF-2539; `tests/phone-chooser.test.ts` still holds it.
 The job summary names each kept part with its distance and reason, and the `phone-placement` artifact keeps the same as JSON.
 `tests/phone-chooser.test.ts` replays real changes merged to `main` through the chooser.
-`tests/phone-nearby-parts.test.ts` holds what a request keeps and leaves, and checks for every part that a change to its test never leaves it out.
 Unlike the desktop journey workflow, a device gate that already started finishes and deletes the simulator it started for each device.
 Each native phone job uses a group unique to its run and attempt, with `queue: max` and `cancel-in-progress: false`; how a newer same-selection request on a task branch cancels the run is in "What a task branch requests".
 The phone queue and the small phone queue are served from every phone place the placement service runs, one on each compute Mac, and each of those places also takes other kinds of Mac work, the merge batch's Mac lanes included, so a phone check waits for any free place and holds one that a batch lane could take (`docs/ios.md`, "A phone check the placement service puts in a virtual Mac").
@@ -1642,8 +1615,8 @@ A change that edits the phone app's screens,
 a hand-written Swift file under `ios/Infinitary/InfinitaryApp/` (`appScreenEdits` in `scripts/affected-phone.ts`),
 also runs each nearby part once on the iPad and the Duo its row names (`nearbyParts`);
 this replaces INF-4241's rule that any screen edit runs every part those devices' rows name,
-and a core part only a shared file reaches stays on the iPhone.
-A regenerated file (`.generated.swift`, or any file not in Swift) and translated words do not count, and named `parts` never add them.
+and a core part only a shared file reaches stays on the iPhone;
+a regenerated file (`.generated.swift`, or any file not in Swift) and translated words do not count, and named `parts` never add them.
 Otherwise a part about the iPad or the Duo that the change only reaches waits for the next full run on those devices.
 Its selection runs once, then only parts whose test's own code changed run twice more on the iPhone alone (the iPad runs each once, INF-2732), each further pass dealt into the request's jobs like any other (`phonePasses` in `scripts/phone-test-plan.ts`).
 This holds for a proper subset as for a complete selection (INF-2811), so a branch that edits one part's test code gets all three of that part's iPhone runs from its one affected request.

@@ -14,7 +14,7 @@ import { REGISTRY } from "../helpers/shareGitHub";
 import { cardBody } from "./frames";
 import { STUB_LOGIN, seedGitHubSignIn } from "./githubStub";
 import { contributionHome } from "./homeFixtures";
-import { type LaunchedApp, launchApp } from "./launch";
+import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { resizeWindow } from "./layout";
 import { seedPersonalWorkspace } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
@@ -80,7 +80,8 @@ async function open(options: { signedIn?: boolean; clock?: Record<string, string
     withMockProvider: true,
     scenarios: [shareItem],
     userDataDir,
-    env: started.env,
+    // The crewmate looks at its listing again after a minute, which the app's own minute tick may bring a minute late.
+    env: { ...started.env, ...SHORT_TICK },
     prepareHome: contributionHome(started.owners),
   });
   await resizeWindow(launched.app, launched.page, { width: 1280, height: 900 });

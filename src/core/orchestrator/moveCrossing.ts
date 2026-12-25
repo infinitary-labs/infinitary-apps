@@ -197,7 +197,7 @@ export const MOVE_CROSSING = {
     home: {
       staysBehind:
         "its files, its card and what its click sends stay with the first mate's computer (docs/listing-share.md)",
-      told: "the files of a share you drafted, which stay on the first mate's computer, where its card's click still publishes them; following or drafting one needs this task there",
+      told: "the files of a share you drafted, which stay on the first mate's computer, where its card's click still publishes them, though following or drafting one needs this task there",
     },
     away: {
       madeAgain: "only the first mate's computer drafts one, so a computer out of reach holds none",

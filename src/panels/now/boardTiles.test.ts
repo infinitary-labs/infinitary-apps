@@ -1,4 +1,9 @@
-import type { PanelProject, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
+import type {
+  PanelProject,
+  PanelTaskBoard,
+  PanelTaskRow,
+  PanelTaskWait,
+} from "@infinitary/contracts";
 import { taskStatusOf } from "@shared/taskPresentation";
 import { BOARD_RECENT_MS } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
@@ -376,7 +381,7 @@ describe("a tile's one dim word", () => {
 // The captain's pick of the board that opens on its tasks (candidate 9 of the
 // practice audit): "Show each fact once per page".
 describe("a tile's status under its lane's name", () => {
-  const go = { kind: "backlog", label: "the first mate’s go", next: null } as const;
+  const go: PanelTaskWait = { id: "backlog", kind: "backlog", label: "Waiting for Start" };
   const said = (overrides: Partial<PanelTaskRow>, lane: BoardLane) => {
     const row = task(overrides);
     const { word, reason, plain } = tileStatusOf(row, lane, taskStatusOf(row));
@@ -390,13 +395,13 @@ describe("a tile's status under its lane's name", () => {
   });
 
   it("keeps why on backlog work that something else holds", () => {
-    const blocker = {
+    const blocker: PanelTaskWait = {
+      id: "dependency:FI3-2",
       kind: "dependency",
       label: "FI3-2",
       taskKeys: ["FI3-2"],
-      next: null,
-    } as const;
-    const held: Partial<PanelTaskRow>[] = [
+    };
+    const held: (Partial<PanelTaskRow> & { startNotice?: { reason: string } })[] = [
       { waits: [blocker] },
       { waits: [go, blocker] },
       { waits: [go], firstmate: "assigned" },

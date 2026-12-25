@@ -108,7 +108,7 @@ export { MenuPanel, stepMenuFocus } from "./core/MenuPanel";
 export { textIsHidden, useOverflowTitle } from "./core/overflowTitle";
 export { PinGlyph } from "./core/PinGlyph";
 export { RowMenu, type RowMenuItem, type RowMenuProps } from "./core/RowMenu";
-export { useRestLabel } from "./core/restLabel";
+export { useRestLabel, useRestLabelWith } from "./core/restLabel";
 export { SecretField, type SecretFieldHandle, type SecretFieldProps } from "./core/SecretField";
 export { StatusDot, type StatusDotProps, type StatusDotTone } from "./core/StatusDot";
 export { Switch, type SwitchProps } from "./core/Switch";

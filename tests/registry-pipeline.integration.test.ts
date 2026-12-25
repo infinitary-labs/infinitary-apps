@@ -175,6 +175,19 @@ describe("a sample listing", () => {
     expect(await run(hub, 1, { ask })).toBe("merged");
   });
 
+  it("writes nothing when GitHub answers no listings for a branch that holds them", async () => {
+    const hub = registry();
+    hub.open(1, octocat, file(listing()));
+    await run(hub, 1);
+    hub.open(2, octocat, file(listing({ id: "other" })));
+    hub.listingsUnanswered = true;
+    const before = hub.refs.registry;
+    await expect(markGone({ gh: hub.client(), served: async () => true })).rejects.toThrow(
+      "answered no listings",
+    );
+    expect(hub.refs.registry).toBe(before);
+  });
+
   it("keeps a listing another pull request merged first", async () => {
     const hub = registry();
     hub.open(1, octocat, file(listing()));
@@ -336,8 +349,31 @@ describe("an item that is answered", () => {
       async (hub: FakeRegistry) => {
         hub.open(1, octocat, file(listing()));
         hub.open(2, octocat, file(listing({ name: "Tokyo time" })));
+        // The second passes its check and review before the first merges, so only the merge refuses it.
+        const gh = hub.client();
+        const checked = await checkPull({ gh, number: 2, tools: tools(panelFolder()) });
+        if (checked.action !== "review")
+          throw new Error(`the second was ${checked.action} before the merge`);
+        await reserve({ gh, kind: "pull", number: 2, checked, day: DAY });
+        const verdict = await review(checked.input, answering(SAFE));
         await run(hub, 1);
-        await run(hub, 2);
+        const settled = { ...checked, listing: checked.input.listing };
+        expect(await settlePull({ gh, number: 2, checked: settled, review: verdict })).toBe(
+          "refused",
+        );
+      },
+    ],
+    [
+      "a passed pull request a later check refuses",
+      async (hub: FakeRegistry) => {
+        const pull = hub.open(1, octocat, file(listing()));
+        hub.statuses.set(pull.head.sha, []);
+        expect(await run(hub, 1)).toBe("wait");
+        hub.repositories.clear();
+        expect(await run(hub, 1)).toBe("refused");
+        hub.statuses.set(pull.head.sha, [
+          { context: "Contributor License Agreement", state: "success" },
+        ]);
       },
     ],
     [

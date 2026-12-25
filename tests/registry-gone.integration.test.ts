@@ -23,6 +23,9 @@ describe("a listed commit", () => {
   it("is served while a branch holds it, gone once a force push drops it, and unknown when git cannot clone", async () => {
     const repo = scratchDir("registry-gone");
     git(repo, "init", "-q", "-b", "main");
+    // As GitHub serves a clone: partial, and any commit by its id to one that asks.
+    git(repo, "config", "uploadpack.allowFilter", "true");
+    git(repo, "config", "uploadpack.allowAnySHA1InWant", "true");
     const commit = (text: string) => {
       writeFileSync(join(repo, "panel.tsx"), text);
       git(repo, "add", ".");

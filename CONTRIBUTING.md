@@ -25,7 +25,7 @@ A pull request adds a release note under `release-notes/changes/` when people us
 ## Sharing a panel or runbook
 
 Listing a panel or runbook for others is a pull request into the `registry` branch, not `main`: [that branch's page](https://github.com/infinitary-labs/infinitary-apps/tree/registry) says how.
-Of what follows, only the Contributor License Agreement applies to it: it needs no issue first, no release note and no Careful review.
+Of the rules on this page only the Contributor License Agreement above applies to it: it needs no issue first, no release note and no Careful review.
 
 ## Infinitary's Careful review
 

@@ -82,7 +82,7 @@ export async function reserve({ gh, kind, number, checked, day }) {
   return "review";
 }
 
-/** Pauses between attempts when another listing merged first; a count, never a wait for time. */
+/** How many times a commit is tried when the branch moved under it, such as another listing merging first. */
 const ATTEMPTS = 5;
 
 /**
@@ -124,7 +124,13 @@ export async function listingsAt(gh, ref) {
   const variables = { owner, name, expression: `${ref}:listings` };
   const { data, errors } = await gh.send("POST", "/graphql", { query: LISTINGS_QUERY, variables });
   if (errors) throw new Error(`GitHub could not read the listings: ${errors[0]?.message}`);
-  const entries = data.repository.object?.entries ?? [];
+  const entries = data.repository.object?.entries;
+  if (!entries) {
+    // GraphQL answers "nothing there" with no error: only the branch's own tree says there are no listings yet.
+    const { tree } = await gh.get(`/{repo}/git/trees/${ref}`);
+    if (tree.some((entry) => entry.path === "listings")) throw new Error(`GitHub answered no listings at ${ref}`);
+    return [];
+  }
   return entries.filter((entry) => entry.name.endsWith(".json")).map((entry) => JSON.parse(entry.object.text));
 }
 

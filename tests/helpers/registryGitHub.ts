@@ -44,6 +44,8 @@ export class FakeRegistry {
   writes: { method: string; path: string; body: unknown }[] = [];
   dispatches: Record<string, string>[] = [];
   private next = 0;
+  /** Stands for GraphQL finding nothing at a version that does hold listings. */
+  listingsUnanswered = false;
 
   constructor() {
     this.refs.main = this.commit([], { "README.md": { content: "app\n", mode: "100644" } });
@@ -195,14 +197,20 @@ export class FakeRegistry {
     ],
     [
       /^\/git\/trees\/(\w+)$/,
-      (id) => ({
-        tree: Object.entries(this.trees.get(id) ?? {}).map(([path, { content, mode }]) => ({
-          path,
-          mode,
-          size: Buffer.byteLength(content),
-          sha: sha(content),
-        })),
-      }),
+      (id, query) => {
+        const files = Object.entries(this.trees.get(id) ?? this.at(id)?.files ?? {});
+        // Without `recursive`, GitHub names the top folder's entries alone.
+        const top = () =>
+          [...new Set(files.map(([path]) => path.split("/")[0]))].map((path) => ({ path }));
+        const all = () =>
+          files.map(([path, { content, mode }]) => ({
+            path,
+            mode,
+            size: Buffer.byteLength(content),
+            sha: sha(content),
+          }));
+        return { tree: query.get("recursive") ? all() : top() };
+      },
     ],
     [
       /^\/compare\/(\w+\.\.\.\w+)$/,
@@ -254,7 +262,8 @@ export class FakeRegistry {
       const entries = Object.entries(this.files(ref))
         .filter(([file]) => file.startsWith(`${folder}/`))
         .map(([file, text]) => ({ name: file.slice(folder.length + 1), object: { text } }));
-      return { data: { repository: { object: entries.length > 0 ? { entries } : null } } };
+      const answered = entries.length > 0 && !this.listingsUnanswered;
+      return { data: { repository: { object: answered ? { entries } : null } } };
     }
     const [, kind, part] = path.match(/^\/(issues\/comments|issues)\/(\d+)/) ?? [];
     const number = Number(part);

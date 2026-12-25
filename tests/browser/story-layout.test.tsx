@@ -202,4 +202,6 @@ test("a saved story pairs the states of each view and preserves the old drawing"
     captionAfter: "figcaption",
   });
   expect([...new Set(bridge.unanswered)]).toEqual([]);
-});
+  // Five times its fastest run on the Linux check, 14.2 s, rounded up to a whole 5 s
+  // (docs/test-cohorts.md, "Budgets").
+}, 75_000);

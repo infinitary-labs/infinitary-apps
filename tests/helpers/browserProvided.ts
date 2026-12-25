@@ -250,13 +250,13 @@ declare module "vitest/browser" {
     wordGesturesInFrame(title: string, gestures: WordGesture[]): Promise<void>;
     clickInFrame(title: string, selector: string, at: { x: number; y: number }): Promise<void>;
     mousePathInFrame(
-      title: string,
+      frame: string,
       selector: string,
       points: { x: number; y: number }[],
       pressed?: boolean,
     ): Promise<void>;
     touchPathInFrame(
-      title: string,
+      frame: string,
       selector: string,
       points: { x: number; y: number }[],
     ): Promise<void>;

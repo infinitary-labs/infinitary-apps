@@ -74,7 +74,12 @@ Each computer refreshes it on its own clock.
 | OpenRouter | Pi's catalog | - |
 
 Claude ships Haiku 5.5 (`claude-haiku-5-5`) as its low starter; Sonnet 5.5 remains medium, Opus 5.5 high and Fable 5.2 premium.
-Claude's Opus 5.5 and Sonnet 5.5 are in `HELD_BACK`: Claude Code 2.1.354 and newer serve Opus 5.6 and Sonnet 5.6, which `CLAUDE_MODELS` names and which list in no level, and moving the high and medium starters to them is a captain call; `CLAUDE_MODELS` keeps naming both starters, since seeding runs only over the models served.
+Claude's Opus 5.5 and Sonnet 5.5 are in `HELD_BACK`:
+Claude Code 2.1.354 and newer serve Opus 5.6 and Sonnet 5.6,
+which `CLAUDE_MODELS` names and which list in no level,
+and moving the high and medium starters to them is a captain call;
+`CLAUDE_MODELS` keeps naming both starters,
+since seeding runs only over the models served.
 Copilot's starters are the same Claude rows as Copilot serves them - Fable 5.1 premium, Opus 5.5 high, Sonnet 5.5 medium - with no low row: the captain left out Haiku 4.5 (INF-560).
 Copilot's Fable 5.1 is in `HELD_BACK`: Pi 1.10.0 bundles Fable 5.2 there, which lists in no level, and moving the premium starter to it is a captain call.
 Copilot's Opus 5.5 and Sonnet 5.5 are in `HELD_BACK` too: pi.dev's overlay serves Opus 5.6 and Sonnet 5.6 there, which list in no level, and moving the high and medium starters to them is a captain call.
@@ -154,7 +159,11 @@ The answer is one of a closed set (`ModelCheckOutcome`, `src/shared/modelCheck.t
 It checks again on its own later.", signed out, too slow, the provider's program missing, or any other failure.
 Every checked answer also says what the read found (`ModelCheck.list`, INF-12506's finding 1 and INF-16348's approved plan, part 2), and the row says each on a line of its own, in this order:
 - on the main line, the program whose version decides the list, where one does: "Checked just now as Codex 0.178.0" for the Codex client version Codex's list was asked as, and "Checked just now as Claude Code 2.1.330" for the installed Claude Code that answered a Claude read (`CatalogReadResult.clientVersion`); every other provider says "Checked just now";
-- for a Claude account, each shipped model the read lacks because the installed Claude Code is older than the first one that lists it (`needsNewerClient`, the "An older Claude Code" section below): "Claude Opus 5.6 needs Claude Code 2.1.354 or newer. This computer has 2.1.352.", one line per model;
+- for a Claude account,
+  each shipped model the read lacks because the installed Claude Code is older than the first one that lists it (`needsNewerClient`,
+  the "An older Claude Code" section below):
+  "Claude Opus 5.6 needs Claude Code 2.1.354 or newer.
+  This computer has 2.1.352.", one line per model;
 - each model of the account's provider that carries the Models board's "new" mark, by its board name, and where it sits, in the board's words: "New: Claude Opus 5.6 - not in use until you give it a level." or "New: Claude Sonnet 5.6 - it takes normal tasks."; with none, "No new models.";
 - for a Pi account, when the catalog Infinitary runs from was published: the pi.dev overlay's Last-Modified where it is newer than the data Pi ships, else that data's date (`PiAccountBackend.catalogDate`, which reads Pi's catalog store for the account);
 - for a Codex account, each model its list offers that the catalog does not define, by its name; a row whose `visibility` is not `list`, such as an internal review model, is never named (`ServedModel.hidden`);
@@ -174,21 +183,44 @@ A computer that runs work's rows share this computer's row menu (`AccountRow`) b
 Command search's `models.check`, Check for new models, checks every row that offers the item and opens Subscriptions on the first row, so each row says how its check ended (`docs/keyboard.md`).
 A window controlling a home without the `model-check` change sends nothing and says that home needs an update.
 It is the asked catalog line `models-check` (`src/shared/settingsActs.ts`), an act like Recheck allowance, so the first mate checks an account when the captain asks, and each check that found an account to read leaves one Activity line.
-`accountStore.test.ts` and `antigravityOffers.integration.test.ts` own the outcomes and what a check found (`claudeCodeLists.ts` holds the two real Claude Code readings behind the older-client cases), `modelChecks.test.ts` each provider's lines and which rows offer it, and `tests/e2e/model-lists.spec.ts` drives it by keys and from command search.
+`accountStore.test.ts` and `antigravityOffers.integration.test.ts` own the outcomes and what a check found (`claudeCodeLists.ts` holds the two real Claude Code readings behind the older-client cases),
+`modelChecks.test.ts` each provider's lines and which rows offer it,
+and `tests/e2e/model-lists.spec.ts` drives it by keys and from command search.
 
 ## An older Claude Code
 
 A `CLAUDE_MODELS` row may carry `since`, the first Claude Code that lists the model (Anthropic's changelog: Opus 5.6 and Sonnet 5.6 came in 2.1.354; 2.1.355 and 2.1.356 only fixed bugs).
-`claudeModelsNeedingNewerClient` (`src/core/claude/claudeModelCatalog.ts`) names the shipped models a successful read lacks while the installed Claude Code is older than their `since`; with no version, or a Claude Code at or past `since`, it names none, so an account that lacks a model on a new enough client keeps the wording above, as it did before.
+`claudeModelsNeedingNewerClient` (`src/core/claude/claudeModelCatalog.ts`) names the shipped models a successful read lacks while the installed Claude Code is older than their `since`;
+with no version,
+or a Claude Code at or past `since`,
+it names none,
+so an account that lacks a model on a new enough client keeps the wording above,
+as it did before.
 Only a successful read counts: the built-in picker answer and a failed read are not reads (`claudeCatalogIsBuiltInPicker`), so they name nothing.
 
 It leaves three marks, each saying the Claude Code version and what it hides, and none of them touches the listing rule, the starters, `HELD_BACK` or routing:
-- the check line, as above, from `ModelCheckList.needsNewerClient` (`inf:models:check`'s checked answer; the contract change `models-check-needs-newer-client`), where the row also offers Update Claude Code;
+- the check line,
+  as above,
+  from `ModelCheckList.needsNewerClient` (`inf:models:check`'s checked answer;
+  the contract change `models-check-needs-newer-client`),
+  where the row also offers Update Claude Code;
 - one feed line per model on this computer, said once and kept across restarts (`ModelSlots.tellOnce`, the `older-client-told` setting, `reconcileModelNews`), in the same words;
-- the first mate's `models-check` answer and its served line, which tell it the model needs that Claude Code or newer, that the account is not at fault, and that the row's Update Claude Code updates it.
+- the first mate's `models-check` answer and its served line,
+  which tell it the model needs that Claude Code or newer,
+  that the account is not at fault,
+  and that the row's Update Claude Code updates it.
 
-Update Claude Code is an Install Claude Code order for Claude on this computer (`inf:auth:install-client`, `docs/subscriptions-tab.md`): where the installed Claude Code is older than a `since`, `installClient` runs the vendor's own installer, as this computer's user with no administrator rights, and names the vendor's `latest` release, since the release channel the person follows may not have reached the model yet.
-Pressing the button is the person's approval to move to that release, and the vendor then keeps Claude Code on its latest channel for later updates; nothing updates without it, and the setup task keeps its Install Claude Code title.
+Update Claude Code is an Install Claude Code order for Claude on this computer (`inf:auth:install-client`,
+`docs/subscriptions-tab.md`):
+where the installed Claude Code is older than a `since`,
+`installClient` runs the vendor's own installer,
+as this computer's user with no administrator rights,
+and names the vendor's `latest` release,
+since the release channel the person follows may not have reached the model yet.
+Pressing the button is the person's approval to move to that release,
+and the vendor then keeps Claude Code on its latest channel for later updates;
+nothing updates without it,
+and the setup task keeps its Install Claude Code title.
 After an install `installClient` forgets the remembered Claude Code path, so a new client added beside an older Homebrew or npm one is read at once.
 The button sits only on this computer's own check lines.
 The window then reads the account again, so the line says what the update changed; it makes no request of its own beyond the installer the click starts.

@@ -599,7 +599,7 @@ test("Update Claude Code keeps saying what is missing when the installer leaves 
   test.setTimeout(2 * 60_000);
   const { app, line, update, needsNewer, asked } = await launchWithStandInInstaller(false);
   try {
-    await pressKey(update, "Enter");
+    await update.click();
     await expect.poll(asked, { timeout: 40_000 }).toBe("latest");
     await expect(update).toHaveText(m.accountsUpdateClaude(), { timeout: 40_000 });
     for (const model of ["Claude Opus 5.6", "Claude Sonnet 5.6"]) {

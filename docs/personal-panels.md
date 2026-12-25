@@ -592,9 +592,11 @@ each held to `listingSchema`'s length.
 A listed version never changes, so an index that names other files for the version a person already added is refused too.
 The record keeps the listing's id, version, author and folder (`plugins.listing_json`, `docs/saved-data/plugin-listing.md`).
 
-`src/core/plugins/listedAdd.property.test.ts` checks two rules across cases against the real installer:
-an add never keeps files from a commit other than the one the index lists for that version,
-and no index text changes what a card says an item reaches.
+Two rules are checked across cases against the real installer.
+`src/core/plugins/listedAdd.bounded.test.ts` runs every order of the index and the repository changing:
+an add never keeps files from a commit other than the one the index lists for that version.
+`src/core/plugins/listedAdd.property.test.ts` tries generated listing words:
+no index text changes what a card says an item reaches.
 `tests/e2e/listed-adds.spec.ts` drives the whole path, from another computer's window too.
 
 ## Notes moved from AGENTS.md

@@ -1,5 +1,10 @@
 import { EventEmitter } from "node:events";
-import { RECOGNIZER_IDLE_MS, RecognizerError, recognizerPlaceFor } from "@shared/voiceRecognizer";
+import {
+  RECOGNIZER_IDLE_MS,
+  RECOGNIZER_LIMITS_MS,
+  RecognizerError,
+  recognizerPlaceFor,
+} from "@shared/voiceRecognizer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 class FakeChild extends EventEmitter {
@@ -107,6 +112,60 @@ describe("the voice helper process", () => {
     void helper.warmUp().catch(() => {});
     helper.release();
     expect(forked(0).ended).toHaveBeenCalledOnce();
+  });
+
+  // #1686: one voice pass that never ended - on Microsoft's software adapter it ran over 20
+  // minutes - held every later request behind it, so each hold showed "transcribing what you
+  // said" until the app quit. #1517 met the same wait. Past its limit the helper is ended, what
+  // waited fails (the window then says it could not transcribe), and the next press answers.
+  it("#1686: ends a helper whose warm-up never ends, fails what waited behind it, and answers the next press in a fresh helper", async () => {
+    const log = vi.fn();
+    const helper = createVoiceHelper({ ...options, log });
+    const warm = helper.warmUp();
+    const words = helper.transcribe(new Float32Array(8));
+    const stuck = forked(0);
+    expect(stuck.sent.map((request) => request.type)).toEqual(["init", "transcribe"]);
+    vi.advanceTimersByTime(RECOGNIZER_LIMITS_MS.load - 1);
+    expect(stuck.ended).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(stuck.ended).toHaveBeenCalledOnce();
+    await expect(warm).rejects.toThrow("The voice recognizer took longer than 240 s");
+    await expect(words).rejects.toThrow("The voice recognizer took longer than 240 s");
+    // The app ended it on purpose: no line says it exited by itself.
+    expect(log).not.toHaveBeenCalled();
+
+    const next = helper.transcribe(new Float32Array(8));
+    const fresh = forked(1);
+    fresh.reply(0, { type: "result", text: "Please fix the login page." });
+    await expect(next).resolves.toBe("Please fix the login page.");
+  });
+
+  it("#1686: gives a transcription on a loaded model its own limit, started once the warm-up answered", async () => {
+    const helper = createVoiceHelper(options);
+    const warm = helper.warmUp();
+    const words = helper.transcribe(new Float32Array(8));
+    const child = forked(0);
+    vi.advanceTimersByTime(RECOGNIZER_LIMITS_MS.load - 1);
+    child.reply(0, { type: "ready" });
+    await warm;
+    vi.advanceTimersByTime(RECOGNIZER_LIMITS_MS.transcribe - 1);
+    expect(child.ended).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(child.ended).toHaveBeenCalledOnce();
+    await expect(words).rejects.toThrow("The voice recognizer took longer than 120 s");
+  });
+
+  it("keeps the speech library's load failure and an unexpected exit in the voice log", () => {
+    const log = vi.fn();
+    const helper = createVoiceHelper({ ...options, log });
+    void helper.warmUp().catch(() => {});
+    const child = forked(0);
+    child.emit("message", { type: "log", line: "The speech library did not load: boom" });
+    child.emit("exit", 3);
+    expect(log.mock.calls).toEqual([
+      ["The speech library did not load: boom"],
+      ["The voice helper exited with code 3."],
+    ]);
   });
 });
 

@@ -51,3 +51,12 @@ export async function transcribeAudio(audio: Float32Array): Promise<string> {
   }
   return inWindow.transcribe(audio);
 }
+
+/**
+ * Ends the in-window recognizer now, as Dictation off does, so a pass still
+ * running stops using the graphics card (#1686). The voice helper is the
+ * main process's to end, which Dictation off also does.
+ */
+export function releaseWhisper(): void {
+  inWindow.release();
+}

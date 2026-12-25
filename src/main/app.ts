@@ -20,6 +20,7 @@ import { JoinHeldError } from "@core/homeMove/joinHeld";
 import { hostEnv, hostPath } from "@core/hostEnv";
 import type { Core } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
+import { PanelLog } from "@core/panels/panelLog";
 import { appPathsFor } from "@core/paths";
 import { createManagedPolicy } from "@core/policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "@core/policy/policyAddress";
@@ -980,12 +981,14 @@ export async function startApp(
       // process of its own, started on the first recording. A development
       // run may name another entry that speaks its messages, as the
       // end-to-end suite does in place of the 1.6 GB model.
+      const voiceLog = new PanelLog(appPathsFor(dataDir).voiceLogPath);
       const voiceHelperOptions = {
         entryPath:
           (isDev && settingFrom(process.env, "VOICE_HELPER_ENTRY")) ||
           join(mainDir, "voiceHelper.js"),
         modelsDir: join(dataDir, "models"),
         otherCard: () => otherCardEnv(),
+        log: (line: string) => voiceLog.write(line),
       };
       const voiceHelper = createVoiceHelper(voiceHelperOptions);
       app.once("will-quit", () => voiceHelper.release());
@@ -1511,7 +1514,7 @@ export async function startApp(
         host,
         frameMounts,
         fileViews,
-        voice: { place: voicePlace, helper: voiceHelper },
+        voice: { place: voicePlace, helper: voiceHelper, log: voiceHelperOptions.log },
         reset: resets.inApp(shell, secrets?.authentication),
       });
       handleVoiceModelProtocol(voiceModel);

@@ -73,6 +73,17 @@ describe("where a recording is transcribed", () => {
     expect(voice.transcribe).not.toHaveBeenCalled();
   });
 
+  // #1686: Dictation off ends the model wherever it runs, so a pass still running stops.
+  it("#1686: ends the window's worker when Dictation goes off, failing the pass it was running", async () => {
+    stubVoiceApi(Promise.resolve({ where: "window" }));
+    const { releaseWhisper, transcribeAudio } = await import("./whisperClient");
+    const words = transcribeAudio(new Float32Array([0.1]));
+    await vi.waitFor(() => expect(FakeWorker.all).toHaveLength(1));
+    releaseWhisper();
+    expect(FakeWorker.all[0]?.terminate).toHaveBeenCalledOnce();
+    await expect(words).rejects.toThrow("Voice was turned off.");
+  });
+
   it("falls back to the window when the question cannot be answered", async () => {
     stubVoiceApi(Promise.reject(new Error("no answer")));
     const { recognizerPlace } = await import("./whisperClient");

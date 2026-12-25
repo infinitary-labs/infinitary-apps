@@ -6,7 +6,11 @@
       "area": "subscriptions",
       "title": "Infinitary says when an older Claude Code is hiding a new Claude model, and offers to update it",
       "body": "When Claude Code on your computer is too old to list a Claude model Infinitary knows, such as Claude Opus 5.6 or Sonnet 5.6, an account's check now says which model needs which version, for example \"Claude Opus 5.6 needs Claude Code 2.1.354 or newer. This computer has 2.1.352.\" Press Update Claude Code in that line to install Anthropic's latest release on this computer, without administrator rights; Claude Code then follows the latest channel for updates, and the account is checked again. Your feed says it once per model, and your first mate can explain it.",
-      "noPicture": "The change is one sentence and a text button in an existing check line, and the app could not be built on the computer where it was written, so no picture pair was taken.",
+      "picture": {
+        "dark": "older-claude-code-says-why-dark.webp",
+        "light": "older-claude-code-says-why-light.webp",
+        "alt": "A Claude account row in Settings with Claude Code 2.1.352: two lines say Claude Opus 5.6 and Claude Sonnet 5.6 need Claude Code 2.1.354 or newer, then No new models and an Update Claude Code link."
+      },
       "docsSite": ["subscriptions-and-quota"],
       "provenance": { "origin": "change" }
     }

@@ -25,8 +25,8 @@ const ROUND: ConversationRound = {
   card: {
     id: "card-backup-report",
     title: "I'd test better examples of a slow backup before changing the schedule",
-    author: "crewmate",
-    ended: false,
+    presentation: "decision",
+    taskKey: "INF-12",
   },
   you: "did we know how long last week's backup took without our new cache folder, and was the disk already this full?",
   answer: null,

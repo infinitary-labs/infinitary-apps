@@ -20,7 +20,9 @@ import { PlacedTasks } from "./placedTasks";
  * 1. no event is lost, repeated, moved or brought back, and nothing in it
  *    changes but the due words;
  * 2. once a replacement answers that it finished, no event kept before it was
- *    asked holds a due word on disk.
+ *    asked holds a due word on disk;
+ * 3. one whose write failed is written once the disk takes writes again, so
+ *    no event on disk when it was asked holds a due word then.
  *
  * Every order of `BOUND` steps runs on the real PlacedTasks and writer code
  * over real files. A step keeps an event, lets go of what the home kept,
@@ -104,6 +106,8 @@ async function run(steps: readonly Step[]): Promise<boolean> {
   let kept = 0;
   /** The newest event number asked for before a replacement that finished. */
   let clean = 0;
+  /** The newest event number on disk when a replacement was asked, finished or not. */
+  let owed = 0;
   const onDisk = () =>
     (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "")
       .split("\n")
@@ -117,7 +121,7 @@ async function run(steps: readonly Step[]): Promise<boolean> {
     for (const event of events)
       expect([
         steer(event.seq, NOTE),
-        ...(event.seq > clean ? [steer(event.seq, MAIL)] : []),
+        ...(event.seq > (ended ? Math.max(clean, owed) : clean) ? [steer(event.seq, MAIL)] : []),
       ]).toContainEqual(event);
     if (!ended) return;
     // The newest event stays even once the home has it, until a later one is let go of, so its number is never given again.
@@ -128,6 +132,7 @@ async function run(steps: readonly Step[]): Promise<boolean> {
   };
   const replace = async () => {
     const before = newest;
+    owed = Math.max(owed, ...onDisk().map(({ seq }) => seq));
     const { finished } = await tasks.replaceInEvents(TASK, (value, at) =>
       scrubValue(value, RULE, at),
     );

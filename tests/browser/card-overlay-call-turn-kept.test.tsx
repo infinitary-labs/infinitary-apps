@@ -35,7 +35,8 @@ test("a call's turn stays on the overlay past a card answered by hand, with the 
   const turn = turnOf({ words: [words("Ship it, please.")] });
   bridge.push("inf:call:shared", sharedTurns(drawnTurn(turn, "", 1)));
   await expect.poll(reads).toBeGreaterThan(before);
-  const bubble = () => find('[data-overlay-turn] [data-last-turn-bubble="you"]')?.textContent;
+  const bubble = () =>
+    find('[data-overlay-turn] [data-last-turn-bubble="you"] [data-last-turn-words]')?.textContent;
   await expect.poll(bubble).toBe("Ship it, please.");
 
   // Section: the voice presses; its row stands under the turn, which stays.

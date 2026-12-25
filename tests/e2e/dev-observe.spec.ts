@@ -162,10 +162,10 @@ test("tells the main session and every crewmate apart, then opens the settled ta
     await expect(crew.getByText(question, { exact: true })).toBeVisible();
     const row = crew.locator(`[data-observe-session="${crewSessionId}"]`);
     await expect(row).toContainText(TITLE);
-    await expect(row).toContainText("done");
+    await expect(row).toContainText("Done");
     await row.dispatchEvent("click");
     const detail = frame.locator("[data-observe-detail]");
-    await expect(detail.locator("[data-observe-detail-header]")).toContainText("done");
+    await expect(detail.locator("[data-observe-detail-header]")).toContainText("Done");
     await expect(detail.locator('[data-observe-turn="assistant"]').first()).toContainText(
       MOCK_COMPLETION_TEXT,
     );

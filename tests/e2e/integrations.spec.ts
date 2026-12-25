@@ -90,7 +90,7 @@ test("Open Integrations reaches the GitHub row, its actions and its menu by keys
   });
   await expect(paused).toHaveAttribute("aria-checked", "false");
   await pressKey(paused, "Enter");
-  await expect(row).toContainText("paused");
+  await expect(row).toContainText("Paused");
   await expect(paused).toHaveAttribute("aria-checked", "true");
   await expect.poll(async () => (await view()).integrations[0]?.paused).toBe(true);
 });

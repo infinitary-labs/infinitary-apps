@@ -1,0 +1,12 @@
+# The merge reviews' harness
+
+`tests/helpers/mergeReviewsHarness.ts` sets up each task's project with `RepoRegistry.setup`, a real `git init`, in its `onGitHub`.
+So the unit cohort fence (`tests/lint/unit-cohort.grit`) refuses an import of it, and every file that imports it is on the integration list:
+`mergeReviews.test.ts`,
+`mergeReviews.forkUpdate.test.ts`,
+`mergeReviews.forkUpdate.bounded.test.ts`
+and `mergeReviews.outside.test.ts` under `src/core/orchestrator/`.
+
+| File | Depends on | Budget |
+| --- | --- | --- |
+| `src/core/orchestrator/mergeReviews.outside.test.ts` | a real `git init` per project through the harness, with a stand-in forge | 5 s default (Linux test groups whole file 3.8 s for 14 cases) |

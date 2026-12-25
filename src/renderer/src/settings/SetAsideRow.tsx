@@ -5,6 +5,7 @@ import type { SetAsidePlace } from "@shared/setAside";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
+import { InfoMark } from "./InfoMark";
 import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
 
@@ -29,7 +30,6 @@ export function SetAsideRow() {
   const folders = save.value ?? [];
 
   // A size still being measured is read again: the read itself waits for it a while, so this never spins.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each new view decides whether to read once more
   useEffect(() => {
     if (save.value === null || save.value.some((folder) => folder.bytes === null))
       void save.refresh();
@@ -75,7 +75,8 @@ export function SetAsideRow() {
       id="set-aside"
       error={save.error}
       title={m.settingsGeneralSetAside()}
-      description={m.settingsGeneralSetAsideDescription()}
+      titleTag={<InfoMark words={m.settingsGeneralSetAsideDescription()} />}
+      description={null}
       control={null}
       detail={
         <>

@@ -31,11 +31,11 @@ const wake: TypedWake & { facts: OverAskFacts } = {
 async function working(backgroundCommands?: () => Promise<boolean>) {
   const crewmate = fakeCrewmate();
   const did: string[] = [];
-  const steer = crewmate.steer.bind(crewmate);
-  crewmate.steer = async (text, images, order) => {
+  const steer = crewmate.steer.getMockImplementation();
+  crewmate.steer.mockImplementation(async (text, images, order) => {
     did.push(text);
-    await steer(text, images, order);
-  };
+    await steer?.(text, images, order);
+  });
   if (backgroundCommands)
     crewmate.backgroundCommands = () => {
       did.push("moved");

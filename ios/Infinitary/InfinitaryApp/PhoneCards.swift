@@ -594,7 +594,9 @@ struct PhoneCards<Content: View>: View {
     }
     private var pagerLabel: String { past != nil ? PhoneMessages.phoneCardsPagerPast() : PhoneMessages.phoneCardsPagerPosition(position: String(visibleIndex + 1), total: String(visibleStack.count)) }
     private var fresh: [PhoneCard] {
-        visibleStack.filter { $0.id != card?.id && !hasSeen($0) }
+        // Read once: finding the shown card goes over the whole stack while a sent choice hides its card.
+        let shown = card?.id
+        return visibleStack.filter { $0.id != shown && !hasSeen($0) }
     }
     /// The new cards "N new" has not yet left or shown; the press shows only these. Once it has shown them all, the ones
     /// it passed before they drew at rest, each once more.

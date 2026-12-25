@@ -53,6 +53,19 @@ export type BrowserNode = {
    * document's address, which its line names the site of.
    */
   frameUrl?: string;
+  /**
+   * The elements whose words the browser put together into `name`, in
+   * order: the control's label, or what `aria-labelledby` names. Empty when
+   * the page wrote the name out itself, such as in `aria-label`; absent when
+   * the node's own content names it, or the host could not tell.
+   */
+  namedBy?: readonly number[];
+  /**
+   * Whether an element the tree leaves out (`ignored`), such as one the page
+   * does not draw, holds text someone typed: the tree gives no value for it,
+   * though the browser still puts the value in the names it builds from it.
+   */
+  typed?: boolean;
 };
 
 /**
@@ -214,6 +227,132 @@ const TYPED = new Set(["textbox", "searchbox", "spinbutton"]);
  */
 function typedInto(node: BrowserNode): boolean {
   return TYPED.has(node.role) || Boolean(node.properties.editable);
+}
+
+/** Nodes what they hold never names: a document, a frame, a field. */
+const NOT_NAMED_BY_CONTENT = new Set(["RootWebArea", "Iframe", "IframePresentational", ...FIELDS]);
+
+/** What `typedHidden` answers: the page's nodes, and which of them hold the text it kept back. */
+export type TypedHidden = {
+  nodes: BrowserNode[];
+  /** Nodes with such text somewhere in their content, that the tree reads and a picture would show. */
+  around: ReadonlySet<string>;
+};
+
+/**
+ * A page's nodes with the text someone typed kept out of every name
+ * (`OutlineOptions.typedOnly`). Text the crewmate typed itself (`refs`)
+ * still reads.
+ *
+ * The browser builds a name from a label or from content, and a field in
+ * there gives its value: a radio labelled `Other: [box]` is named by what was
+ * typed in the box. Each such name is put together again from the same parts,
+ * `(value hidden)` in the field's place. It goes by the parts a name came
+ * from, never by finding the typed text in it: a single typed digit is in
+ * many names that hold nothing typed, and the browser spaces the text its own
+ * way.
+ */
+export function typedHidden(nodes: readonly BrowserNode[], refs?: RefBook): TypedHidden {
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const parents = new Map(nodes.flatMap((node) => node.childIds.map((id) => [id, node.id])));
+  const childrenOf = (node: BrowserNode): BrowserNode[] =>
+    node.childIds.flatMap((id) => byId.get(id) ?? []);
+  const showsText = (node: BrowserNode): boolean =>
+    flat(String(node.value ?? "")) !== "" ||
+    (node.role === "StaticText" ? flat(node.name) !== "" : childrenOf(node).some(showsText));
+
+  const kept = new Set<string>();
+  const around = new Set<string>();
+  const keep = (node: BrowserNode): void => {
+    kept.add(node.id);
+    for (const child of childrenOf(node)) keep(child);
+  };
+  const find = (node: BrowserNode): void => {
+    const value = String(node.value ?? "");
+    const holds =
+      node.typed === true ||
+      (typedInto(node) && (FIELDS.has(node.role) ? flat(value) !== "" : showsText(node)));
+    if (!holds) {
+      for (const child of childrenOf(node)) find(child);
+      return;
+    }
+    if (value && node.target !== undefined && refs?.holdsTyped(node.target, value)) return;
+    keep(node);
+    if (node.ignored) return;
+    for (let up = parents.get(node.id); up && !around.has(up); up = parents.get(up)) around.add(up);
+  };
+  for (const node of nodes) if (!parents.has(node.id)) find(node);
+  if (kept.size === 0) return { nodes: [...nodes], around };
+
+  const byTarget = new Map<number, BrowserNode>();
+  for (const node of nodes) {
+    if (node.target !== undefined && !byTarget.has(node.target)) byTarget.set(node.target, node);
+  }
+  const sourcesOf = (node: BrowserNode): BrowserNode[] =>
+    (node.namedBy ?? []).flatMap((target) => byTarget.get(target) ?? []);
+
+  // Every node whose words may take kept text in: what it sits in, and what either one names.
+  const takers = new Map<string, string[]>();
+  for (const node of nodes) {
+    for (const part of [...childrenOf(node), ...sourcesOf(node)]) {
+      const known = takers.get(part.id);
+      if (known) known.push(node.id);
+      else takers.set(part.id, [node.id]);
+    }
+  }
+  const holding = new Set(kept);
+  // A set's own loop reaches what is added to it on the way.
+  for (const id of holding) for (const taker of takers.get(id) ?? []) holding.add(taker);
+
+  /** A node's name, or its content alone, put together again; nothing when no part gave it kept text. */
+  const composed = (named: BrowserNode, content = false): string | undefined => {
+    const read = new Set<string>();
+    let hid = false;
+    const hide = (): string[] => {
+      hid = true;
+      return [HIDDEN_VALUE_WORDS];
+    };
+    const partsOf = (node: BrowserNode, unseen: boolean): string[] =>
+      node.namedBy?.length
+        ? sourcesOf(node).flatMap((part) =>
+            // A field that names itself outright gives its value.
+            part === named && kept.has(part.id) ? hide() : wordsOf(part, part.ignored),
+          )
+        : childrenOf(node).flatMap((part) => wordsOf(part, unseen));
+    // `unseen` when the label itself is left out of the page: only then does what the page hides name anything.
+    const wordsOf = (node: BrowserNode, unseen: boolean): string[] => {
+      if (read.has(node.id) || SILENT.has(node.role)) return [];
+      read.add(node.id);
+      if (kept.has(node.id)) {
+        // The browser leaves a field's own value out of the label it sits in.
+        return node === named || (node.ignored && !unseen) ? [] : hide();
+      }
+      if (node === named) return childrenOf(node).flatMap((part) => wordsOf(part, unseen));
+      const clear = !holding.has(node.id);
+      const own = (clear && flat(String(node.value ?? ""))) || flat(node.name);
+      if (own && (clear || node.namedBy?.length === 0)) return [own];
+      return partsOf(node, unseen);
+    };
+    const words = content
+      ? childrenOf(named).flatMap((part) => wordsOf(part, false))
+      : partsOf(named, false);
+    if (!hid) return undefined;
+    return words
+      .filter((word, at) => word !== HIDDEN_VALUE_WORDS || word !== words[at - 1])
+      .join(" ");
+  };
+
+  return {
+    around,
+    nodes: nodes.map((node) => {
+      if (!holding.has(node.id)) return node;
+      const built = node.namedBy ? node.namedBy.length > 0 : !NOT_NAMED_BY_CONTENT.has(node.role);
+      const name = (node.name && built ? composed(node) : undefined) ?? node.name;
+      // A list the page draws itself takes its value from its content, as a name may.
+      const repeats = FIELDS.has(node.role) && composed(node, true) !== undefined;
+      return { ...node, name, ...(repeats ? { value: "•" } : {}) };
+    }),
+  };
 }
 
 /** One line each, children folded into the line: a heading's or a button's text is its name. */
@@ -440,7 +579,8 @@ export type OutlineOptions = {
   withholdQueries?: boolean;
   /**
    * Text typed into the page - a typed field's value, an editable part's
-   * text - read out only where it is just what the crewmate typed itself
+   * text, either one in the name of what holds it (`typedHidden`) - read out
+   * only where it is just what the crewmate typed itself
    * (`RefBook.noteTyped`): once the captain has held the page, any other
    * may be what he typed - a card number, a code - whether or not he sent it.
    */
@@ -581,9 +721,11 @@ export function outlinePage(
   refs: RefBook,
   options: OutlineOptions = {},
 ): Outline {
-  const hiding = options.hideKeys ? keysHidden(page) : { nodes: page, hidden: false };
+  const typing = options.typedOnly ? typedHidden(page, refs) : undefined;
+  const read = typing?.nodes ?? page;
+  const hiding = options.hideKeys ? keysHidden(read) : { nodes: read, hidden: false };
   const nodes = hiding.nodes;
-  const onPage = new Map(page.map((node) => [node.id, node]));
+  const onPage = new Map(read.map((node) => [node.id, node]));
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const children = new Set(nodes.flatMap((node) => node.childIds));
   const roots = nodes.filter((node) => !children.has(node.id));
@@ -637,6 +779,9 @@ export function outlinePage(
     }
     const value = node.value === undefined ? "" : String(node.value);
     let line = parts.join(" ");
+    // A field inside this one reads as part of its line, so this line answers for it.
+    const holds = typing?.around.has(node.id) === true;
+    if (holds) withheld.push(line);
     if (FIELDS.has(node.role) && value) {
       // What the crewmate typed is matched before a key in it is hidden: hidden, it never matches.
       const typed = onPage.get(node.id)?.value;
@@ -644,7 +789,7 @@ export function outlinePage(
         node.target !== undefined &&
         refs.holdsTyped(node.target, typed === undefined ? "" : String(typed));
       if (options.typedOnly && typedInto(node) && !own) {
-        withheld.push(line);
+        if (!holds) withheld.push(line);
         line += ` ${HIDDEN_VALUE_WORDS}`;
       } else {
         line += HIDDEN_VALUE.test(value) ? ` ${HIDDEN_VALUE_WORDS}` : `: ${quoted(value)}`;

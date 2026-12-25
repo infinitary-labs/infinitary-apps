@@ -42,6 +42,9 @@ export type PageSnapshot = {
       nodeName?: number[];
       backendNodeId?: number[];
       attributes?: number[][];
+      /** What each `input` or `textarea` holds now, by its index in this list; -1 for an empty one. */
+      inputValue?: { index: number[]; value: number[] };
+      textValue?: { index: number[]; value: number[] };
       /** Index of each node's parent in this list, or -1 for a root. */
       parentIndex?: number[];
     };
@@ -116,6 +119,78 @@ export function applyScreen(nodes: readonly BrowserNode[], screen: PageScreen): 
 function textAt(strings: string[], index: number | undefined): string {
   if (index === undefined || index < 0) return "";
   return strings[index] ?? "";
+}
+
+/** Inputs that hold no typed text: their value is the page's own word for them, or a pick. */
+const UNTYPED_INPUTS = new Set([
+  "button",
+  "checkbox",
+  "color",
+  "file",
+  "hidden",
+  "image",
+  "radio",
+  "range",
+  "reset",
+  "submit",
+]);
+
+/**
+ * The elements that hold text someone typed, from a page snapshot: a field
+ * with a value, and every element of an editable part. The snapshot holds the
+ * parts of a page it does not draw, whose fields the accessibility tree
+ * names no value for.
+ */
+export function typedFromSnapshot(snapshot: PageSnapshot): Set<number> {
+  const typed = new Set<number>();
+  const strings = snapshot.strings ?? [];
+  for (const { nodes } of snapshot.documents ?? []) {
+    if (!nodes) continue;
+    const ids = nodes.backendNodeId ?? [];
+    const attribute = (at: number, name: string): string | undefined => {
+      const pairs = nodes.attributes?.[at] ?? [];
+      for (let pair = 0; pair + 1 < pairs.length; pair += 2) {
+        if (textAt(strings, pairs[pair]).toLowerCase() === name)
+          return textAt(strings, pairs[pair + 1])
+            .trim()
+            .toLowerCase();
+      }
+      return undefined;
+    };
+    for (const held of [nodes.inputValue, nodes.textValue]) {
+      held?.index.forEach((at, place) => {
+        const id = ids[at];
+        if (id === undefined || !textAt(strings, held.value[place])) return;
+        if (!UNTYPED_INPUTS.has(attribute(at, "type") ?? "")) typed.add(id);
+      });
+    }
+    const editable: boolean[] = [];
+    ids.forEach((id, at) => {
+      // The list holds each element after its parent.
+      const own = attribute(at, "contenteditable");
+      editable[at] =
+        own === undefined || own === "inherit"
+          ? (editable[nodes.parentIndex?.[at] ?? -1] ?? false)
+          : own !== "false";
+      if (editable[at]) typed.add(id);
+    });
+  }
+  return typed;
+}
+
+/**
+ * Mark what holds typed text among the elements the accessibility tree
+ * leaves out (`BrowserNode.typed`); each that it reads says so itself.
+ * With no snapshot nothing tells, so each such element with nothing inside
+ * it may; one that wraps parts the tree does read is only a wrapper.
+ */
+export function applyTyped(
+  nodes: readonly BrowserNode[],
+  typed: ReadonlySet<number> | undefined,
+): BrowserNode[] {
+  const holds = (node: BrowserNode): boolean =>
+    typed ? node.target !== undefined && typed.has(node.target) : node.childIds.length === 0;
+  return nodes.map((node) => (node.ignored && holds(node) ? { ...node, typed: true } : node));
 }
 
 /**

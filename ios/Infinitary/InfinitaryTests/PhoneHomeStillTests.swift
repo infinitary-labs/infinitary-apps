@@ -111,7 +111,9 @@ import XCTest
             return (drawn["card"] ?? 0, drawn["cards"] ?? 0, drawn["workspace"] ?? 0)
         }
 
-        try await until("the shown card's first draw") { drawn["card"] != nil }
+        // The shown card draws as its body loads, and is seen once the body has drawn: the first web page after a
+        // simulator starts can take longer than Home's second of rest.
+        try await until("the shown card's body drawn") { drawn["card"] != nil && session.stack.contains(where: session.hasSeen) }
         // The message goes to a card put aside, which Home does not show.
         let aside = try XCTUnwrap(session.cards.first { $0.minimized }?.id)
         let elsewhere = try await draws("full-list-thread:\(aside)") { _ in session.threads[aside] != nil }

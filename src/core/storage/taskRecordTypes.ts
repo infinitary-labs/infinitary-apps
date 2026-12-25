@@ -955,8 +955,8 @@ export type TaskDelivery = {
   finishedAt?: number;
   /**
    * Beside either, what that report asked the Firstmate to do (FI3-710,
-   * `needs_firstmate`), kept until the Firstmate acts on the task or a newer
-   * request replaces it, so the idle ladder can raise it again (FI3-714).
+   * `needs_firstmate`), kept until the Firstmate acts on the task; a newer
+   * request takes its place and carries its words, so the idle ladder can raise it again (FI3-714).
    */
   needsFirstmate?: FirstmateAsk;
   /**

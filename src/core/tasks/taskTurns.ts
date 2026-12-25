@@ -51,8 +51,8 @@ export type KeptReport = {
  * work finished - at most one; the report tool refuses both. Beside either,
  * a request that the Firstmate act on this report, with its reason
  * (FI3-710): kept on that report's event, and on the record's delivery
- * facts, past later turns, until the Firstmate acts or a newer request
- * replaces it, so the idle ladder can raise it again (FI3-714).
+ * facts, past later turns, until the Firstmate acts; a newer request takes
+ * its place and carries its words, so the idle ladder can raise it again (FI3-714).
  */
 /**
  * The captain's words a report passes on, where and when they were typed
@@ -474,6 +474,12 @@ export class TaskTurns {
     const ask = record.delivery?.needsFirstmate;
     if (!ask || this.tasks.firstmateActedSince(record, ask.at) !== undefined) return undefined;
     return { ...ask, carried: true };
+  }
+
+  /** The words of the request still unanswered on this task, if any. */
+  unansweredWords(id: string): string | undefined {
+    const record = this.writer.store.get(id);
+    return record && this.carriedAsk(record)?.request;
   }
 
   /**

@@ -92,7 +92,7 @@ The request stands on the record from the relay's wake (`delivery.needsFirstmate
 A captain reply still waiting for the crewmate's answer holds the relay to the turn's end (row 0), and a reviewer's or a repair assessment's report, which settles through its own owner at the turn's end, keeps its request for that owner.
 It sits below row 0: the captain's reply is answered first (`HANDOFF`: one thread line naming who is next), and the report tool's receipt says so when that reply is still open.
 The wake carries the request beside the report's own words (`needsFirstmate` on the facts) and says it authorizes nothing by itself: the first mate checks the captain's words and starts the existing successor once (`HANDOFF`).
-The `report` event keeps the request, and so do the record's delivery facts (`delivery.needsFirstmate`) until the first mate acts on the task or a newer request replaces it ("A request the first mate leaves unanswered is raised again"); the durable inbox's content dedupe keeps a repeated relay to one wake.
+The `report` event keeps the request, and so do the record's delivery facts (`delivery.needsFirstmate`) until the first mate acts on the task, a newer request taking its place with the older words in it ("A request the first mate leaves unanswered is raised again"); the durable inbox's content dedupe keeps a repeated relay to one wake.
 While it stands and the first mate has not acted on the task since, the idle ladder raises it again ("The idle ladder" below).
 It may ride beside `finished` or `waiting_on_captain`; an empty one is refused.
 A report without it sorts exactly as before, and the receipt no longer promises a wake: it says whether the first mate is woken depends on the task's state.
@@ -504,7 +504,8 @@ Each thirty minutes without an act bring a reminder, `idle-asked`, which says th
 The report's wake and each reminder name the work already built on the task, open or closed, with its status, closing reason and change (`TaskService.graph.builtOn`), so the first mate reconciles them before it files or starts more (INF-976).
 Nothing nudges the crewmate, and no card goes up: the captain chose on 2026-10-10 that the app reminds the first mate itself rather than ask the captain to send what it can send.
 After the last reminder nothing more is sent, and the task's crew line carries its `stalled` fact, as it does from the first reminder on.
-A later turn, one the app itself started included, does not drop the request: it stays on the record until the first mate acts or a newer request replaces it.
+A later turn, one the app itself started included, does not drop the request: it stays on the record until the first mate acts.
+A newer request takes its place and names the older unanswered ones after its own words, so its wake, its reminders and the close notice carry them all (`ReportIntake`).
 From that turn on it no longer says whose turn the task is, so the crewmate is nudged and watched as any other, and the reminders go beside the ladder, whether or not a turn is running.
 The two are counted across turns, on the request itself, at least thirty minutes apart; no crew line says the task is stalled for them, and a task waiting in the backlog gets none.
 A task that closes with its request unanswered tells the first mate once, naming the request, since the close takes its queued wakes and reminders with it (`IdleLadder.tellClosedAsk`); a close by the first mate is itself the act.

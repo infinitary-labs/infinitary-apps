@@ -278,7 +278,8 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       expect(tasks.get(taskId)?.delivery?.needsFirstmate).toBeUndefined();
     });
 
-    it("gives way to a newer request", async () => {
+    // The captain's choice: an older unanswered request goes out with a newer one.
+    it("sends the older request's words along with a newer one", async () => {
       const harness = await askedThenMovedOn();
       const { ops, at } = harness;
       await turn(harness, { needsFirstmate: NEWER });
@@ -286,8 +287,40 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       expect(askedWakes(ops)).toHaveLength(2);
       for (const wake of askedWakes(ops)) {
         expect(wake).toContain(NEWER);
-        expect(wake).not.toContain(ASK);
+        expect(wake).toContain(ASK);
       }
+    });
+
+    it("leaves a request the first mate acted on out of a newer one", async () => {
+      const harness = await askedThenMovedOn();
+      const { tasks, taskId } = harness;
+      clock.now += 1000;
+      tasks.create({
+        id: "export-button",
+        title: "Add the export button",
+        prompt: "p",
+        repoId: null,
+        shape: { kind: "implement", basis: taskId },
+      });
+      await turn(harness, { needsFirstmate: NEWER });
+      expect(tasks.get(taskId)?.delivery?.needsFirstmate?.request).toBe(NEWER);
+    });
+
+    it("names both of two requests one turn reports before either is sent", async () => {
+      const harness = await stopped();
+      const { supervisor, crewmate, specs, ops, tasks, taskId } = harness;
+      tasks.placement.recordShape(taskId, { kind: "review", kind_source: "host:review" }, null);
+      await supervisor.steer.steerInternal(taskId, "Look again.", SUPERVISOR_STEER);
+      await settle();
+      specs.at(-1)?.onReport?.("Two findings.", undefined, { needsFirstmate: ASK });
+      specs.at(-1)?.onReport?.("One more.", undefined, { needsFirstmate: NEWER });
+      await endTurn(crewmate, taskId);
+      const askedAt = tasks.get(taskId)?.delivery?.needsFirstmate?.at ?? clock.now;
+      clock.now = askedAt + minutes(31);
+      supervisor.watch.reconcileIdle(clock.now);
+      await settle();
+      expect(askedWakes(ops)[0]).toContain(ASK);
+      expect(askedWakes(ops)[0]).toContain(NEWER);
     });
 
     it("tells the first mate once when the task closes with it unanswered", async () => {

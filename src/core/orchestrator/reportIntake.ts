@@ -102,6 +102,15 @@ export type ReportIntakeHost = {
   ): { ok: true; words: string; at: number; line?: number } | { ok: false; text: string };
 };
 
+const ALSO_UNANSWERED = "\nAlso still unanswered from before: ";
+
+/** One request naming each of these once, the first one first. */
+function joinAsks(...asks: (string | undefined)[]): string {
+  return [...new Set(asks.flatMap((ask) => ask?.split(ALSO_UNANSWERED) ?? []))].join(
+    ALSO_UNANSWERED,
+  );
+}
+
 /**
  * What a crewmate reports, as the crew takes it in (docs/report-sort.md,
  * docs/card-threads.md "Shared cards", docs/delivery-rigor.md): its
@@ -552,16 +561,24 @@ export class ReportIntake {
     const report = reportWords(text);
     let declaration = this.checkDeclaration(task, declared);
     // The turn's end sends only its last report's declaration, so a request
-    // no relay has sent rides on into the next report.
+    // no relay has sent rides on into the next report, and an older one still
+    // unanswered goes out with a newer one.
     const earlier = task.explicitDeclared;
-    const unsent = earlier?.needsFirstmate;
-    if (unsent && !declaration?.needsFirstmate && task.relayWoken?.request !== unsent) {
+    const sameTurn = earlier?.needsFirstmate;
+    const own = declaration?.needsFirstmate;
+    const unsent = task.relayWoken?.request === sameTurn ? undefined : sameTurn;
+    const prior = own ? (sameTurn ?? this.options.tasks.turns.unansweredWords(task.id)) : unsent;
+    if (prior) {
       // What vouches for the request and holds its full words goes with it.
-      const { captainWords, captainWordsFrom } = declaration?.captainWords ? declaration : earlier;
-      const full = earlier.whole?.needsFirstmate;
+      const { captainWords, captainWordsFrom } = declaration?.captainWords
+        ? declaration
+        : (earlier ?? {});
+      const ownFull = declaration?.whole?.needsFirstmate;
+      const priorFull = earlier?.whole?.needsFirstmate;
+      const full = ownFull || priorFull ? joinAsks(ownFull ?? own, priorFull ?? prior) : undefined;
       declaration = {
         ...declaration,
-        needsFirstmate: unsent,
+        needsFirstmate: joinAsks(own, prior),
         ...(captainWords ? { captainWords, captainWordsFrom } : {}),
         ...(full ? { whole: { ...declaration?.whole, needsFirstmate: full } } : {}),
       };

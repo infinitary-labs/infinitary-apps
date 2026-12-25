@@ -38,9 +38,15 @@ export function diffHunks(diff: string): Map<string, Hunk[]> {
 /** The file as it stood before the change, from the file after it and its zero-context hunks. */
 export function before(after: string | undefined, hunks: Hunk[]): string {
   const lines = after === undefined || after === "" ? [] : after.split("\n");
-  for (const hunk of [...hunks].sort((a, b) => b.newStart - a.newStart))
-    lines.splice(hunk.newStart - 1, hunk.added, ...hunk.removed);
-  return lines.join("\n");
+  // Whole blocks are joined, never spread into a call: a rewritten bundle's hunk can hold over a hundred thousand
+  // lines, more arguments than a call takes.
+  const blocks: string[][] = [];
+  let next = 0;
+  for (const hunk of [...hunks].sort((a, b) => a.newStart - b.newStart)) {
+    blocks.push(lines.slice(next, hunk.newStart - 1), hunk.removed);
+    next = hunk.newStart - 1 + hunk.added;
+  }
+  return [...blocks, lines.slice(next)].flat().join("\n");
 }
 
 /** A side of a file's change: its text, and the 1-based lines the change added to it or removed from it. */

@@ -8,6 +8,7 @@ import {
   androidWordsFile,
   androidWordsReach,
 } from "../scripts/android-words.ts";
+import { before } from "../scripts/words-diff.ts";
 
 // Fix 4 of the Dec 22 phone check waste review (the captain's "Android gets the words reach iPhone has"): a regenerated
 // Android words file reaches only what each file calling a changed message reaches, as INF-6223's answer has the iPhone
@@ -185,4 +186,16 @@ describe("a regenerated Android card catalog file", () => {
   it("keeps the file's own reach when no host could be read", () => {
     expect(reach("0cb81e42694", new Map())).toBeUndefined();
   });
+});
+
+// INF-16798: the change that took the whole catalog out of the hosts in one hunk crashed the iPhone chooser with
+// "Maximum call stack size exceeded", which would have failed its phone request. Both choosers read this undo.
+it("reads back a host that lost the whole catalog in one hunk", () => {
+  const cards = "android/app/src/main/assets/cards/";
+  const host = readFileSync(`${cards}CardHost.generated.js`, "utf8");
+  const catalog = readFileSync(`${cards}CardCatalog.generated.js`, "utf8");
+  const end = host.indexOf("\n");
+  const hunk = { oldStart: 2, removed: catalog.split("\n"), newStart: 2, added: 0 };
+  // Compared as a boolean, since a failure would otherwise print 17 MB.
+  expect(before(host, [hunk]) === `${host.slice(0, end)}\n${catalog}${host.slice(end)}`).toBe(true);
 });

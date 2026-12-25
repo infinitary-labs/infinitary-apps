@@ -1101,7 +1101,7 @@ function prepareEngineCopy(): void {
   if (!installed) return;
   const profiles = [keptBrowserProfile("chrome"), emptyBrowserProfile("chrome")];
   void Promise.any(profiles.map((profile) => access(profile))).then(
-    () => startEngineFrom?.(installed),
+    () => copy.executableFor(installed),
     () => undefined,
   );
 }

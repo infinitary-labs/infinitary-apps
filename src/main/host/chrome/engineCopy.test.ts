@@ -9,7 +9,7 @@ import { createEngineCopy } from "./engineCopy";
 // person's own Chrome while a task browser runs, so the task browser's runs
 // from an app macOS does not take for theirs (docs/task-browser.md, "The
 // person's own browser on a Mac"). A Mac-only case in
-// chromeEngine.integration.test.ts clones and starts the real Chrome.
+// chromeEngine.profiles.integration.test.ts clones and starts the real Chrome.
 
 /** Chrome's app as installed, with the version its Info.plist names. */
 function installed(version: string): { bundle: string; executable: string } {

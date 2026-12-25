@@ -290,7 +290,13 @@ async function taken(world: World, again: BatchChange, route: Route, leaves: boo
   step(held());
   if (route === "sent back beside its own fix")
     step(
-      sendBack(record, again.taskId, { head: "the earlier version" }, "its test fails", AT).record,
+      sendBack(
+        record,
+        again.taskId,
+        { ...again, head: "the earlier version" },
+        "its test fails",
+        AT,
+      ).record,
     );
   step(declared(record, again.taskId, again.head));
   step(enqueue(record, again));

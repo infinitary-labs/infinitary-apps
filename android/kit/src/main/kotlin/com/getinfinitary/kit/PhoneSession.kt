@@ -1539,7 +1539,10 @@ class PhoneSession(
         // The strip reads the folded turn, so a message taken back shows struck there at the tap too.
         strip.folded(_lastTurn.value)
         if (held != null) return
-        _cards.value = PhoneIntentFold.cards(syncedCards, ledger.intents)
+        // A fold makes its card anew each time, and a page draws again for a new object, so a card equal to the one shown
+        // stays that one.
+        val shown = _cards.value.associateBy { it.id }
+        _cards.value = PhoneIntentFold.cards(syncedCards, ledger.intents).map { card -> shown[card.id]?.takeIf { it == card } ?: card }
         _threads.value = PhoneIntentFold.threads(syncedThreads, ledger.intents)
         _taskBoard.value = PhoneIntentFold.board(syncedBoard, ledger.intents)
     }

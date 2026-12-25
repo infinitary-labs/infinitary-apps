@@ -134,7 +134,7 @@ describe("the catalogs' layout", () => {
     expect(glossaryProblems(readGlossaries())).toEqual([]);
   });
 
-  // INF-17766: an em space looks like an ordinary one in an editor, so a
+  // An em space looks like an ordinary one in an editor, so a
   // translator sees the space between two facts as its escape.
   it("writes the space between two facts as an escape, in a catalog and in Android's strings", () => {
     const laid = Object.values(catalogLayout(catalog)).join("");

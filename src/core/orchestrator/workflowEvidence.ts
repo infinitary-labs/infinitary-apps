@@ -126,6 +126,11 @@ export class WorkflowEvidenceService {
     return { run: await workflows.run(runId), list: await workflows.jobs(runId) };
   }
 
+  /** The newer run that took a cancelled run's place, through the same project and sign-in. */
+  async newerRun(taskId: string, runId: number): Promise<WorkflowRun | undefined> {
+    return this.context(taskId).workflows.newerRun(runId);
+  }
+
   /** An accepted start has an exact run number; arm before the host queues its new attempt. */
   watchStarted(taskId: string, runId: number): string {
     integer(runId, "runId");

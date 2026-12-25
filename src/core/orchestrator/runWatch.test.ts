@@ -346,3 +346,91 @@ describe("RunWatcher while its run waits in its CI's queue", () => {
     });
   });
 });
+
+/**
+ * The captain's pick on INF-18127: a run a newer one replaced wakes nobody.
+ * `runWatch.replaced.bounded.test.ts` holds which wakes go; these hold what
+ * the newer run's wake says and when following ends.
+ */
+describe("RunWatcher once a newer run replaced its run", () => {
+  const start = Date.parse("2026-12-25T22:51:36Z");
+  const reading = (id: number, conclusion: string | null): RunReading => ({
+    run: {
+      id,
+      name: "ci",
+      headSha: "d749195a2d8f3e8b1c6e4f0a9b7d5e3c1a2b4d6f",
+      branch: "main",
+      attempt: 1,
+      status: conclusion ? "completed" : "in_progress",
+      conclusion,
+      url: `https://github.com/octo/app/actions/runs/${id}`,
+    },
+    list: { jobs: [], total: 0, complete: true },
+  });
+  function setup() {
+    let now = start;
+    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => now });
+    seedTask(tasks, { id: "t1", title: "Wait for main's checks", status: "running" });
+    seedDelivery(tasks, "t1", {
+      runWatches: [
+        { runId: 1, name: "ci", attempt: 1, since: start, nextAt: start, failureSeen: false },
+      ],
+    });
+    const steers: TypedWake[] = [];
+    /** The newest run there is: every run before it reads cancelled. */
+    let newest = 1;
+    let conclusion: string | null = null;
+    const watcher = new RunWatcher({
+      tasks,
+      inbox: { woken: () => false },
+      read: async (_taskId, id) => reading(id, id < newest ? "cancelled" : conclusion),
+      newerRun: async (_taskId, id) => (id < newest ? reading(newest, conclusion).run : undefined),
+      steer: async (_taskId, wake) => {
+        steers.push(wake);
+      },
+    });
+    return {
+      steers,
+      watches: () => tasks.get("t1")?.delivery?.runWatches,
+      replace: () => {
+        newest++;
+      },
+      end: (as: string) => {
+        conclusion = as;
+      },
+      at: async (ms: number) => {
+        now = start + ms;
+        await watcher.poll(now);
+      },
+    };
+  }
+
+  it("names the run the crewmate asked about, through every run between them", async () => {
+    const { steers, watches, replace, end, at } = setup();
+    await at(0);
+    replace();
+    await at(RUN_WATCH_TICK_MS);
+    replace();
+    await at(2 * RUN_WATCH_TICK_MS);
+    expect(steers).toEqual([]);
+    // Each run gets its own three hours.
+    expect(watches()).toMatchObject([{ runId: 3, since: start + 2 * RUN_WATCH_TICK_MS }]);
+    end("success");
+    await at(3 * RUN_WATCH_TICK_MS);
+    expect(steers).toHaveLength(1);
+    expect(steers[0]).toMatchObject({ facts: { outcome: "passed", runId: 3, replaced: 1 } });
+  });
+
+  it("tells the next cancel once runs replaced each other for three hours", async () => {
+    const { steers, watches, replace, at } = setup();
+    const HOUR = 60 * 60_000;
+    for (const hours of [0, 1, 2, 3]) {
+      replace();
+      await at(hours * HOUR);
+    }
+    // Replaced first at hour 0, so hour 3 reaches the bound.
+    expect(steers).toHaveLength(1);
+    expect(steers[0]).toMatchObject({ facts: { outcome: "cancelled", runId: 4, replaced: 1 } });
+    expect(watches()).toEqual([]);
+  });
+});

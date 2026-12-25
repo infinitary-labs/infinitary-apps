@@ -195,6 +195,12 @@ export class RunWatcher {
       read(taskId: string, runId: number): Promise<RunReading>;
       steer(taskId: string, wake: TypedWake): Promise<unknown>;
       /**
+       * The newer run of the same workflow and branch that took a cancelled
+       * run's place (`ForgeWorkflows.newerRun`), asked only once a watched
+       * run reads cancelled. Absent, or a failed read, tells the cancel.
+       */
+      newerRun?: (taskId: string, runId: number) => Promise<WorkflowRun | undefined>;
+      /**
        * The batch of the captain's approved changes a run checks, when the
        * task is not one of its changes (INF-4574): absent where no batch is read.
        */
@@ -302,12 +308,12 @@ export class RunWatcher {
       // any failed jobs for the repair ledger. An ordinary read saves them
       // with its next read in one write (INF-2220); a read that wakes the
       // crewmate saves them before the wake goes out.
-      const delivery = this.host.tasks.get(taskId)?.delivery;
-      const runChecks = runChecksOf(delivery, read.run, now);
-      const ciRepair = runFailuresOf(delivery, read);
-      const observed: ChangeEvidenceUpdate = {
-        ...(runChecks ? { runChecks } : {}),
-        ...(ciRepair ? { ciRepair } : {}),
+      // Worked out as it is saved: another run's reading may land during a wait below.
+      const observed = (): ChangeEvidenceUpdate => {
+        const delivery = this.host.tasks.get(taskId)?.delivery;
+        const runChecks = runChecksOf(delivery, read.run, now);
+        const ciRepair = runFailuresOf(delivery, read);
+        return { ...(runChecks ? { runChecks } : {}), ...(ciRepair ? { ciRepair } : {}) };
       };
       const reading = watchReadingOf(watch, read, now);
       // A run waiting in its CI's queue asks whether another run of the
@@ -317,7 +323,10 @@ export class RunWatcher {
         waiting && this.host.othersRunning
           ? await inTurn(this.host.othersRunning(taskId, { run: read.run.id }, now))
           : false;
+      const cancelled = runChecksState(read.run) === "cancelled";
+      const newer = cancelled ? await this.newerRun(inTurn, taskId, watch, now) : undefined;
       if (!this.current(taskId, watch)) return;
+      const replaced = this.saved(taskId, watch.runId)?.replaced;
       const queue = queueAfter(watch.queue, watch.since, now, waiting, held);
       const current: RunWatch = {
         ...watch,
@@ -347,18 +356,30 @@ export class RunWatcher {
         jobs: failed,
         complete: read.list.complete,
         ...(batch ? { batch } : {}),
+        ...(replaced ? { replaced: replaced.runId } : {}),
       };
-      if (finished || timedOut || firstFailure) this.record(taskId, observed);
+      if (finished || timedOut || firstFailure) this.record(taskId, observed());
+      if (newer) {
+        const once = runWatchOnce(watch, "failure");
+        if (firstFailure && !this.host.inbox.woken(taskId, once))
+          await inTurn(
+            this.host.steer(taskId, {
+              facts: {
+                ...facts,
+                outcome: "first-failure",
+                newer: { id: newer.id, name: newer.name },
+              },
+              once,
+            }),
+          );
+        this.moveOn(taskId, watch, newer, now);
+        return;
+      }
       if (finished) {
         const conclusion = read.run.conclusion;
         await this.end(inTurn, taskId, current, {
           ...facts,
-          outcome:
-            conclusion === "success"
-              ? "passed"
-              : conclusion === "cancelled" || conclusion === "canceled"
-                ? "cancelled"
-                : "failed",
+          outcome: conclusion === "success" ? "passed" : cancelled ? "cancelled" : "failed",
           state: conclusion ?? read.run.status,
         });
         return;
@@ -394,11 +415,83 @@ export class RunWatcher {
         taskId,
         watch,
         { ...current, nextAt: now + RUN_WATCH_TICK_MS },
-        firstFailure ? {} : observed,
+        firstFailure ? {} : observed(),
       );
     } finally {
       this.reading.delete(key);
     }
+  }
+
+  /**
+   * The run to watch in a cancelled run's place. On a branch whose runs keep
+   * replacing each other, such as a busy default branch, no run would ever
+   * end: once replacements went on for the watch's bound, the next cancel is told.
+   */
+  private async newerRun(
+    inTurn: <T>(answer: Promise<T>) => Promise<T>,
+    taskId: string,
+    watch: RunWatch,
+    now: number,
+  ): Promise<WorkflowRun | undefined> {
+    const first = this.saved(taskId, watch.runId)?.replaced;
+    if (!this.host.newerRun || (first && now - first.at >= RUN_WATCH_BOUND_MS)) return undefined;
+    try {
+      return await inTurn(this.host.newerRun(taskId, watch.runId));
+    } catch (caught) {
+      console.warn("[crew] could not read whether a newer run replaced a cancelled one:", caught);
+      return undefined;
+    }
+  }
+
+  /**
+   * Moves a cancelled run's watch to the newer run in one write, so a restart
+   * finds one watch or the other. A newer run that is watched already keeps
+   * its own watch, and one whose end the crewmate already heard starts none.
+   */
+  private moveOn(taskId: string, watch: RunWatch, newer: WorkflowRun, now: number): void {
+    if (!this.current(taskId, watch)) return;
+    const delivery = this.host.tasks.get(taskId)?.delivery;
+    const watches = delivery?.runWatches ?? [];
+    const replaced = this.saved(taskId, watch.runId)?.replaced ?? { runId: watch.runId, at: now };
+    const standing = watches.some((w) => w.runId === newer.id);
+    const shown = delivery?.runChecks;
+    const heard =
+      !standing && runFinished(newer) && shown?.runId === newer.id && shown.state !== "running";
+    const next: RunWatch = {
+      runId: newer.id,
+      name: newer.name,
+      attempt: newer.attempt,
+      since: now,
+      nextAt: now,
+      failureSeen: false,
+      replaced,
+    };
+    const others = watches
+      .filter((w) => w.runId !== watch.runId)
+      .map((w) => (w.runId === newer.id ? { replaced, ...w } : w));
+    this.host.tasks.delivery.recordChangeEvidence(taskId, {
+      runWatches: standing || heard ? others : [...others, next],
+    });
+    this.noteStopped(taskId, watch);
+    if (!standing && !heard)
+      this.host.tasks.note(
+        taskId,
+        said("recordNoteCrewRunWatchStarted", { name: newer.name, run: String(newer.id) }),
+        { news: false },
+      );
+  }
+
+  private noteStopped(taskId: string, watch: RunWatch): void {
+    this.host.tasks.note(
+      taskId,
+      said("recordNoteCrewRunWatchStopped", { name: watch.name, run: String(watch.runId) }),
+      { news: false },
+    );
+  }
+
+  /** The run's watch as it is saved now: another run's hand-over may have marked it since it was read. */
+  private saved(taskId: string, runId: number): RunWatch | undefined {
+    return this.host.tasks.get(taskId)?.delivery?.runWatches?.find((w) => w.runId === runId);
   }
 
   private current(taskId: string, watch: RunWatch): boolean {
@@ -428,7 +521,9 @@ export class RunWatcher {
     const watches = this.host.tasks.get(taskId)?.delivery?.runWatches ?? [];
     this.host.tasks.delivery.recordChangeEvidence(taskId, {
       ...observed,
-      runWatches: watches.map((w) => (w.runId === watch.runId ? next : w)),
+      runWatches: watches.map((w) =>
+        w.runId === watch.runId ? { ...next, ...(w.replaced ? { replaced: w.replaced } : {}) } : w,
+      ),
     });
   }
 
@@ -438,11 +533,7 @@ export class RunWatcher {
     this.host.tasks.delivery.recordChangeEvidence(taskId, {
       runWatches: watches.filter((w) => w.runId !== watch.runId),
     });
-    this.host.tasks.note(
-      taskId,
-      said("recordNoteCrewRunWatchStopped", { name: watch.name, run: String(watch.runId) }),
-      { news: false },
-    );
+    this.noteStopped(taskId, watch);
   }
 
   private async end(

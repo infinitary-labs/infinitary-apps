@@ -362,6 +362,39 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
       words:
         "journeys (run 19022431877) was cancelled. The app stopped watching it; read the run and report what stopped your work.",
     },
+    // The captain's pick on INF-18127: the app moves on from a run a newer one
+    // replaced without a word, so the newer run's wake names the run it was asked about.
+    {
+      name: "passed in place of a cancelled run",
+      wake: {
+        facts: {
+          kind: "run-watch",
+          outcome: "passed",
+          runId: 51_861_163_027,
+          name: "ci",
+          attempt: 1,
+          replaced: 51_860_129_237,
+        },
+      },
+      words:
+        "ci (run 51861163027, attempt 1, watched in place of run 51860129237, which was cancelled after a newer run of its workflow started on its branch) passed. Carry on from where you stopped. This is a run outcome, not a pull request check reading or merge approval.",
+    },
+    {
+      name: "a failed job first seen once a newer run took the run's place",
+      wake: {
+        facts: {
+          kind: "run-watch",
+          outcome: "first-failure",
+          runId: 51_860_129_237,
+          name: "ci",
+          attempt: 1,
+          jobs: [{ id: 160_301_122, name: "Code checks (Linux)", failedAt: "Run checks" }],
+          newer: { id: 51_861_163_027, name: "ci" },
+        },
+      },
+      words:
+        'ci (run 51860129237, attempt 1) had a failed job before it was cancelled: 160301122 Code checks (Linux) — failed at "Run checks". A newer run of its workflow on its branch, ci (run 51861163027), took its place, and the app watches that one: it wakes you on its first failed job and when it ends. If the failure is one your work still has, read its log with read_workflow and fix it now; otherwise end your turn.',
+    },
     // INF-4574 change 3, from INF-4558: a task watching a batch's run was
     // told to diagnose a failure the app holds and the batch's repair owns.
     {

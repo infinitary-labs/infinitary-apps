@@ -30,7 +30,7 @@ function served(h: Harness, id: string): string[] {
   const panel = h
     .installed()
     .find((one) => one.id === id || (one.runbook && one.id.startsWith(id)));
-  return [...(panel?.capabilities?.reads ?? [])].sort();
+  return [...(panel?.reads ?? [])].sort();
 }
 
 function reachFiles(kind: "panel" | "runbook", id: string, version: string, reads: string[]) {

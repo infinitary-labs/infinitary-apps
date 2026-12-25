@@ -371,7 +371,7 @@ function seedAddedRunbook(userData: string, now: number): void {
     name: listing.author,
     version: "1.0.0",
     title: listing.name,
-    capabilities: { tools: false, events: false, ui: false },
+    capabilities: {},
     listing: {
       id,
       version: "1.0.0",

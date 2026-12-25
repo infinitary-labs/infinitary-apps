@@ -73,7 +73,10 @@ describe("a listing pull request", () => {
     });
     expect(listed.batches).toEqual([[3]]);
     // Before its label lands, its base already says which it is.
-    const unlabeled = { ...item(4, "idea"), pull_request: { url: "https://api.github.com/repos/octo-org/apps/pulls/4" } };
+    const unlabeled = {
+      ...item(4, "idea"),
+      pull_request: { url: "https://api.github.com/repos/octo-org/apps/pulls/4" },
+    };
     const pulls = [{ number: 4, base: { ref: "registry" }, head: { sha: "a".repeat(40) } }];
     expect(owedItems({ open: [unlabeled], pulls }).batches).toEqual([]);
   });

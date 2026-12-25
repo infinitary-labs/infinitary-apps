@@ -20,6 +20,7 @@ import { forgetKey, keepKey, keptKey, newKeys, publicKeyText } from "./browserKe
 import { type DoorContact, DoorLink, type DoorWelcome } from "./doorLink";
 import { answerDoorAsk, FilePicks } from "./filePicks";
 import { answerHere, installedKeymap, type StandInContext } from "./standIns";
+import { browserThisMac } from "./thisMac";
 
 /**
  * The page the browser door serves (docs/browser-door.md, "The page"): it
@@ -174,25 +175,18 @@ async function start(): Promise<void> {
   let linkBack = 0;
   let welcomes = 0;
   let controlOff = false;
-  const thisMac = () => ({
-    role: "view" as const,
-    deviceId: key.browserId,
-    name: welcome?.name ?? location.hostname,
-    address: location.host,
-    joinedAt: 0,
-    contact,
-    ...(controlOff ? { controlOff: true as const } : {}),
-    readOnly: welcome && welcome.access === "read" ? ("newer-there" as const) : null,
-    // The first mate's computer leads its own updates and settings, as it does for a desktop view.
-    homeUpdates: true as const,
-    homeUpdateChecks: true as const,
-    homeSettings: true as const,
-    anyFiles: true as const,
-    panelSettings: true as const,
-    heardAt,
-    caughtUp,
-    ...(linkBack > 0 ? { linkBack } : {}),
-  });
+  const thisMac = () =>
+    browserThisMac({
+      browserId: key.browserId,
+      host: location.host,
+      hostname: location.hostname,
+      contact,
+      welcome,
+      controlOff,
+      heardAt,
+      caughtUp,
+      linkBack,
+    });
   const picks = new FilePicks();
   // One page is one window: it goes only with its connection, whose end the first mate hears itself.
   const thisWindow = {

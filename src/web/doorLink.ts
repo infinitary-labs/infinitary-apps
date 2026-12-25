@@ -52,6 +52,8 @@ export type DoorLinkOptions = {
 export type DoorWelcome = {
   name: string | null;
   access: "full" | "read";
+  /** The contract version the home speaks, which folds in older changes by name. */
+  version: string | null;
   changes: readonly string[];
   catchUp: "replay" | "reload";
   /** The key this browser's frame paths carry (docs/browser-door.md, "Frames"), or null where the home serves none. */
@@ -259,6 +261,7 @@ export class DoorLink {
         this.options.onContact("in-reach", {
           name: typeof frame.name === "string" ? frame.name : null,
           access: frame.access === "full" ? "full" : "read",
+          version: typeof frame.protocolVersion === "string" ? frame.protocolVersion : null,
           changes,
           catchUp: frame.catchUp === "replay" ? "replay" : "reload",
           frameKey: browserFrameKeySchema.safeParse(frame.frameKey).data ?? null,

@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Browser, chromium, expect, test } from "@playwright/test";
 import { BROWSER_CHALLENGE_PATH, BROWSER_UPGRADE_QUERY, browserProofText } from "@shared/browsers";
+import { NOTE_COMMENT_LABEL, POINT_AT, queuedNotesWords } from "@shared/cardNotes";
 import { CONNECTION_PATH } from "@shared/connection";
 import * as m from "@shared/i18n/messages.generated";
 import WebSocket from "ws";
@@ -16,16 +17,17 @@ import { dictationCap } from "./dictation";
 import { cardBody, cardBodyElement } from "./frames";
 import { launchApp } from "./launch";
 import { encodePng } from "./pictureFixtures";
-import { promptInput } from "./prompt";
+import { pastePictures, promptInput } from "./prompt";
 import { readSavedData } from "./savedData";
-import { shownCard } from "./stack";
+import { cardReply, shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
  * The browser door (docs/browser-door.md), from the approved plan for
  * opening the first mate in a browser: + A browser in Settings -> Devices
  * makes a one-use link; a Chromium that opens it on this computer pairs,
- * shows the first mate's window, answers a card and runs a card's own
+ * shows the first mate's window, answers a card with a note pointed at in it
+ * and a picture, as the app does, and runs a card's own
  * script and loads its picture from a frame the door serves it, and it
  * offers no dictation and its Settings leaves out what only the desktop
  * program does; Remove cuts it off at
@@ -36,6 +38,7 @@ import { focusOn, pressKey } from "./windowKeys";
 
 const TITLE = "Choose the harbour for Friday";
 const SCRIPTED = "Read the tide table";
+const NOTE = "Only if the crane is free";
 const PICTURE_TASK = "tide-task";
 const PICTURE = `${PICTURE_TASK}-${"d".repeat(32)}.png`;
 
@@ -138,6 +141,17 @@ test("a browser on this computer pairs with a one-use link, answers a card, and 
     await expect(row).toHaveCount(1);
     await expect(row).toContainText(m.devicesBrowserConnected());
 
+    // The approved plan gives a browser the desktop window itself: a card there offers Point at, and
+    // a choice carries the note and a picture (the review's browser-page-reads-as-older-first-mate).
+    await tab.getByRole("button", { name: new RegExp(`^${POINT_AT}`) }).click();
+    // e2e-frame-actions: native -- the tab is a browser's own page, never the hidden test window, and a real press in a card it draws is what this proves
+    await cardBody(tab, TITLE).getByText("The east harbour has room on Friday").click();
+    const comment = tab.getByRole("textbox", { name: NOTE_COMMENT_LABEL });
+    await comment.fill(NOTE);
+    await comment.press("Enter");
+    await expect(tab.getByText(queuedNotesWords(1), { exact: true })).toBeVisible();
+    await pastePictures(cardReply(tab).field, [{ name: "harbour.png" }]);
+    await expect(cardReply(tab).pictures).toHaveCount(1);
     await shownCard(tab, TITLE)
       .getByRole("button", { name: "Take the east harbour", exact: true })
       .click();
@@ -148,6 +162,11 @@ test("a browser on this computer pairs with a one-use link, answers a card, and 
         ),
       )
       .toEqual({ chosen_action: "east" });
+    const carried = await tab.evaluate(
+      async () => (await window.infinitary.cards.past("harbour-choice"))?.carried,
+    );
+    expect(carried?.notes?.map((note) => note.comment)).toEqual([NOTE]);
+    expect(carried?.pictures).toHaveLength(1);
 
     // The next card carries its own script: mounted at the door under this browser's key, it runs.
     await expect(shownCard(tab, SCRIPTED)).toBeVisible();

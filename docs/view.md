@@ -580,7 +580,7 @@ A first mate with its own window refuses that read quietly; one started by a com
 
 A card shown, seen or answered on a view asks the first mate there nothing to learn what it takes.
 This app reads it from each welcome into `ThisMac` (`homeCardReads`,
-`src/main/view/homeCardReads.ts`),
+`src/shared/homeTakes.ts`),
 since a first mate that comes back may be another version:
 notes on a card (`cardAnnotations`),
 a note's place (`notePlaces`),

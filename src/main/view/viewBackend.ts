@@ -1,11 +1,6 @@
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { previewArgsFor } from "@core/connection/automationCompatibility";
-import {
-  HOME_ADDED_ADDRESSES,
-  MCP_OWN_APPS,
-  SIGN_IN_ATTEMPTS,
-  X_INTEGRATION,
-} from "@core/connection/cardCompatibility";
+import { HOME_ADDED_ADDRESSES } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import {
   BROWSER_FROM_ANY_VIEW,
@@ -28,7 +23,6 @@ import {
 } from "@core/tailscale/privateNetwork";
 import { AppFollowsHome } from "@core/update/appFollowsHome";
 import type { UpdateChecker } from "@core/update/updateChecker";
-import { WINDOW_DICTATION } from "@core/viewWindows";
 import {
   APP_FOLLOW_HOME_FIRST,
   APP_FOLLOWS_HOME,
@@ -45,7 +39,8 @@ import {
 import { HOME } from "@shared/deviceNames";
 import { type DeviceFold, splitDialAddress, type ThisMac } from "@shared/devices";
 import { replayedPointing } from "@shared/events";
-import { HOME_UPDATE_CHECKS, HOME_UPDATE_STATUS, homeUpdateSchema } from "@shared/homeUpdate";
+import { homeTakes } from "@shared/homeTakes";
+import { HOME_UPDATE_STATUS, homeUpdateSchema } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
 import {
   type CoreInvokeChannel,
@@ -99,7 +94,6 @@ import { skippedAnswersFor } from "./cardAnswerSkipped";
 import { pressInputFor } from "./cardPressInput";
 import { crewTranscriptArgsFor } from "./crewTranscriptHeld";
 import { HeardCards } from "./heardCards";
-import { homeCardReads } from "./homeCardReads";
 import { HomePages } from "./homePages";
 import { HomePictures } from "./homePictures";
 import { signInRequestForHome } from "./legacySignInChannels";
@@ -118,18 +112,6 @@ import { ViewNotices } from "./viewNotices";
 import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTakeOver";
 import { OWN_LOOK, settingsNowWithLook } from "./windowLook";
 
-/** A reset of the first mate's computer asked from here (`home-reset.md`, docs/reset.md). */
-const HOME_RESET = contractChange("home-reset");
-const HOME_SETTINGS = contractChange("home-settings");
-const ADMIN_STEPS = contractChange("admin-steps");
-/** The first mate takes a whole set of pictures in one message (docs/composer.md, "Paste and limits"). */
-const PICTURE_SETS = contractChange("message-picture-sets");
-/** The first mate takes any attached file up to 25 MB together in one message (docs/composer.md, "Files"). */
-const ANY_FILES = contractChange("message-any-files");
-/** A panel's setting change from a view (`panel-settings-from-a-view.md`). */
-const PANEL_SETTINGS = contractChange("panel-settings-from-a-view");
-/** The first mate takes >25 MB file references up to 1 GB (`message-file-references.md`). */
-const FILE_REFERENCES = contractChange("message-file-references");
 const MOVE_FROM_A_VIEW = contractChange("move-from-a-view");
 /** Settings -> Secrets from a view (`secrets-from-a-view.md`). */
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
@@ -184,7 +166,6 @@ function withoutDrafts(payload: unknown): unknown {
 
 /** The home folds a Mac's two entries into one (`devices-fold.md`). */
 const DEVICES_FOLD = contractChange("devices-fold");
-const USAGE_TASK_SORT = contractChange("usage-task-sort");
 
 type Link = Pick<HomeLink, "start" | "invoke" | "state" | "leave" | "close"> &
   Partial<Pick<HomeLink, "reachAt" | "reachedAddress">>;
@@ -798,32 +779,7 @@ export class ViewBackend {
       homeHearsWhileReading(state.homeVersion ?? undefined, state.homeChanges)
         ? { messagesWhileReading: true as const }
         : {}),
-      ...(homeAnswersUpdate(state.homeVersion, state.homeChanges)
-        ? { homeUpdates: true as const }
-        : {}),
-      ...(homeAnswersUpdate(state.homeVersion, state.homeChanges, HOME_UPDATE_CHECKS)
-        ? { homeUpdateChecks: true as const }
-        : {}),
-      ...(listsChange(state.homeChanges, MOVE_FROM_A_VIEW) ? { moveFromView: true as const } : {}),
-      ...(listsChange(state.homeChanges, HOME_RESET) ? { homeResets: true as const } : {}),
-      ...(listsChange(state.homeChanges, HOME_SETTINGS) ? { homeSettings: true as const } : {}),
-      ...(listsChange(state.homeChanges, ADMIN_STEPS) ? { adminSteps: true as const } : {}),
-      ...(listsChange(state.homeChanges, PICTURE_SETS) ? { pictureSets: true as const } : {}),
-      ...(listsChange(state.homeChanges, ANY_FILES) ? { anyFiles: true as const } : {}),
-      ...(listsChange(state.homeChanges, PANEL_SETTINGS) ? { panelSettings: true as const } : {}),
-      ...(listsChange(state.homeChanges, WINDOW_DICTATION)
-        ? { windowDictation: true as const }
-        : {}),
-      ...(listsChange(state.homeChanges, FILE_REFERENCES) ? { fileReferences: true as const } : {}),
-      ...(listsChange(state.homeChanges, SIGN_IN_ATTEMPTS)
-        ? { signInAttempts: true as const }
-        : {}),
-      ...(listsChange(state.homeChanges, MCP_OWN_APPS) ? { mcpOwnApps: true as const } : {}),
-      ...(listsChange(state.homeChanges, X_INTEGRATION) ? { xIntegration: true as const } : {}),
-      ...(listsChange(state.homeChanges, USAGE_TASK_SORT)
-        ? { homeUsageTaskSort: true as const }
-        : {}),
-      ...homeCardReads(state.homeVersion, state.homeChanges),
+      ...homeTakes(state.homeVersion, state.homeChanges),
       heardAt: state.heardAt,
       caughtUp: this.caughtUp,
       ...(this.linkBack > 0 ? { linkBack: this.linkBack } : {}),

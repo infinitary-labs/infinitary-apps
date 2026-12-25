@@ -192,6 +192,7 @@ const FACTS: Fact[] = [
   },
   {
     name: "that the first mate set the internal step mark after the host did",
+    status: "queued",
     write: ({ tasks }) => {
       tasks.capture.saveOrigin(TASK, { kind: "automation", ruleId: "nightly-sweep" }, true);
       tasks.updateFields(TASK, { internalStep: true }, "firstmate");

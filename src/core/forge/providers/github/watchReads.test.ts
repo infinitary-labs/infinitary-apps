@@ -163,7 +163,7 @@ describe("GitHub's batched watch reads", () => {
 
   it("fails only its own answer for a project whose address names no owner and name", async () => {
     const forge = new GitHubForge(
-      { kind: "github", host: "github.com", owner: null, name: null, dir: "/r" },
+      { kind: "github", host: "github.com", dir: "/r" },
       { token: async () => "gho_fixture_owned_by_app" },
     );
     const asks = [forge.watchedRuns([51_849_533_596]), forge.watchedChecks([HEAD])];

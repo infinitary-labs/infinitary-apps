@@ -7,7 +7,7 @@ import type { PresentationDestination } from "@shared/presentationDestination";
 import type { ForgeApi } from "./api";
 import type { ForgeAttachments } from "./attachments";
 import type { ForgeContributions } from "./contributions";
-import type { ForgeWorkflows } from "./workflows";
+import type { ForgeWorkflows, WorkflowJobList, WorkflowRun } from "./workflows";
 
 /**
  * The forge seam (git integration PR 1.1, `docs/forge.md`): what the app

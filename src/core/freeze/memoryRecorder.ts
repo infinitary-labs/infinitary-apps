@@ -24,8 +24,9 @@ import { type SystemMemory, systemMemorySchema } from "./systemMemory";
 export const MEMORY_READING_MS = 5 * 60_000;
 /**
  * How long a reading waits for the footprint, which the system answers in
- * milliseconds, and again for the largest programs when it names them. One that never answered stopped every later reading, and a
- * run that crashed out of memory had none for its last 26 minutes (INF-17458).
+ * milliseconds, and again for the largest programs when it names them. One
+ * that never answered stopped every later reading, and a run that crashed out
+ * of memory had none for its last 26 minutes (INF-17458).
  */
 export const FOOTPRINT_WAIT_MS = 10_000;
 /** The record keeps the newest week of readings; older ones drop, so it never grows past this. */

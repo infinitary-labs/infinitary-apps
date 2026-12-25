@@ -958,6 +958,8 @@
   },
   "cardThreadSettingsNote": "Odesláno autorovi jako kontext. Odpověď nikdy neschvaluje realizaci.",
   "cardThreadSettingsSent": "Nastavení odesláno s vaší odpovědí v {time}",
+  "cardThreadWaitCostAnswer": "Uloženo, zatím neodesláno. Chcete-li pokračovat, povolte vyšší výdaje na kartě limitu nákladů.",
+  "cardThreadWaitCostStart": "Uloženo, zatím neodesláno. Spusťte zastavený úkol z backlogu, aby se karta limitu nákladů znovu zobrazila.",
   "cardThreadWaitModelCredits": "Uloženo, zatím neodesláno: model tohoto úkolu potřebuje využití navíc ve vašem tarifu {provider} a to je vyčerpané. Jakmile bude využití navíc znovu k dispozici nebo se tarif obnoví, dostane zprávu automaticky {who}.",
   "cardThreadWaitReworkAuthor": "Zodpovězeno. {who} ještě tuto kartu upravuje pro novou verzi; až bude hotovo, karta se vám vrátí.",
   "cardThreadWaitReworkChecks": "Zodpovězeno. Na nové verzi běží kontroly a tato karta se vám vrátí, až doběhnou.",

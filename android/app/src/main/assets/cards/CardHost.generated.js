@@ -53287,6 +53287,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `تم الحفظ ولم يُرسَل بعد. للمتابعة، اسمح بمزيد من الإنفاق من بطاقة حدّ التكلفة.`;
+      case "cs":
+        return `Uloženo, zatím neodesláno. Chcete-li pokračovat, povolte vyšší výdaje na kartě limitu nákladů.`;
       case "de":
         return `Gespeichert, noch nicht gesendet. Erlaube auf der Karte zum Kostenlimit weitere Ausgaben, um fortzufahren.`;
       case "es":
@@ -53320,6 +53322,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `تم الحفظ ولم يُرسَل بعد. ابدأ المهمة المتوقفة من المهام المؤجلة لتظهر بطاقة حدّ التكلفة مجددًا.`;
+      case "cs":
+        return `Uloženo, zatím neodesláno. Spusťte zastavený úkol z backlogu, aby se karta limitu nákladů znovu zobrazila.`;
       case "de":
         return `Gespeichert, noch nicht gesendet. Starte die angehaltene Aufgabe aus dem Backlog, um die Karte zum Kostenlimit wieder anzuzeigen.`;
       case "es":

@@ -577,12 +577,7 @@
       "name": "the first mate's character",
       "in": "character",
       "about": "Which pose the first mate's character holds, each move one clip",
-      "states": [
-        "idle",
-        "listening",
-        "working",
-        "an emote"
-      ],
+      "states": ["idle", "listening", "working", "an emote"],
       "moves": [
         {
           "from": "idle",
@@ -682,12 +677,7 @@
       "name": "a card's capture",
       "in": "capture",
       "about": "One card's use of the camera and microphone, in this window",
-      "states": [
-        "off",
-        "asking",
-        "on",
-        "microphone taken"
-      ],
+      "states": ["off", "asking", "on", "microphone taken"],
       "moves": [
         {
           "from": "off",

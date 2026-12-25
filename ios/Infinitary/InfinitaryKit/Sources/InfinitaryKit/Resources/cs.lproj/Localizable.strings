@@ -2364,6 +2364,8 @@
 "feedSignedOff" = "Člen posádky odpověď potvrdil pod vaší odpovědí";
 "feedStarted" = "Spuštěno";
 "feedStopped" = "Zastaveno";
+"feedThemeFile" = "%1$@zapnuto sledování místního souboru motivu";
+"feedThemeFileThere" = "%2$@zapnuto sledování místního souboru motivu na počítači %1$@";
 "feedUndelivered" = "Zpráva nedoručena: %1$@";
 "feedUnsafeDataReaderReported" = "Čtenář nebezpečných dat podal hlášení; jeho znění je v záznamu úkolu.";
 "feedUpdated" = "Aktualizováno: %1$@";
@@ -5672,6 +5674,9 @@
 "settingsAppearanceTheme" = "Motiv";
 "settingsAppearanceThemeDark" = "Tmavý";
 "settingsAppearanceThemeFewer" = "Zobrazit méně motivů";
+"settingsAppearanceThemeFile" = "Sledovat soubor motivu";
+"settingsAppearanceThemeFileInvalid" = "Zkontrolujte šest barev v souboru.";
+"settingsAppearanceThemeFileMissing" = "Čeká se na soubor.";
 "settingsAppearanceThemeLight" = "Světlý";
 "settingsAppearanceThemeOwnDescribe" = "Popsat vlastní";
 "settingsAppearanceThemeOwnDraft" = "Chci vlastní barevný motiv: ";

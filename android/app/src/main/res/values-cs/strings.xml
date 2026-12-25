@@ -2967,6 +2967,8 @@
         <item quantity="many">%3$s: zkontrolovány štítky u %1$s úkolu; nezkontrolováno kvůli chybějící odpovědi: %2$s.</item>
         <item quantity="other">%3$s: zkontrolovány štítky u %1$s úkolů; nezkontrolováno kvůli chybějící odpovědi: %2$s.</item>
     </plurals>
+    <string name="feedThemeFile">%1$szapnuto sledování místního souboru motivu</string>
+    <string name="feedThemeFileThere">%2$szapnuto sledování místního souboru motivu na počítači %1$s</string>
     <string name="feedUndelivered">Zpráva nedoručena: %1$s</string>
     <string name="feedUnsafeDataReaderReported">Čtenář nebezpečných dat podal hlášení; jeho znění je v záznamu úkolu.</string>
     <string name="feedUpdated">Aktualizováno: %1$s</string>
@@ -7097,6 +7099,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">Tmavý</string>
     <string name="settingsAppearanceThemeFewer">Zobrazit méně motivů</string>
+    <string name="settingsAppearanceThemeFile">Sledovat soubor motivu</string>
+    <string name="settingsAppearanceThemeFileInvalid">Zkontrolujte šest barev v souboru.</string>
+    <string name="settingsAppearanceThemeFileMissing">Čeká se na soubor.</string>
     <string name="settingsAppearanceThemeLight">Světlý</string>
     <string name="settingsAppearanceThemeOwnDescribe">Popsat vlastní</string>
     <string name="settingsAppearanceThemeOwnDraft">Chci vlastní barevný motiv:\u0020</string>

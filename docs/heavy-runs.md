@@ -403,7 +403,9 @@ Every 2 seconds the line checks that each run's group still exists, without send
 On a Mac and Linux that check is a signal too, signal zero, so the line sends it only to a group shown to be its task's ("Whose group it is") and never to group 1:
 `kill(-1, 0)` goes through every process on the computer, and froze the app for up to 15 seconds on a busy Mac.
 A saved run without that proof leaves with the first process table that lists no living program in its group.
-A run takes one from the app only through its task's own `cancel` ("Cancelling a run") or, once the task has closed, the sweep of programs that still hold its folders ([Leftover programs](leftover-programs.md)).
+The app sends a run a terminating signal only through its task's own `cancel` ("Cancelling a run") or,
+once the task has closed,
+through the sweep of programs that still hold its folders ([Leftover programs](leftover-programs.md)).
 A completed process-table reading also detects an ended group or a reused group identifier with a different birth stamp.
 A reading that began before a hold's wrapper last asked proves nothing about that group, since the wrapper was alive when it asked: the sampler hands the line its table only after reading working folders and memory, so a wrapper can start, ask and be admitted in between, and such a table neither ends that hold nor marks its program exited (INF-12524).
 The line releases a declaration only after the registered group ends.

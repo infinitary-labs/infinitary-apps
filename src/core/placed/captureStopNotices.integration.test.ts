@@ -1,4 +1,4 @@
-import { type CaptureStop, loadSnapshotSchema } from "@shared/load";
+import { type CaptureStop, computerLoadReadingSchema } from "@shared/load";
 import type { ComputerResourcesView, ResourceObservation } from "@shared/resources";
 import { expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
@@ -70,7 +70,7 @@ function attach(tasks: TaskService, inbox: InboxStore) {
             computerId: "studio-mac",
             label: "Studio Mac",
             reading: { status: "fresh", observation, ageMs: 0 },
-            load: loadSnapshotSchema.parse({ status: "fresh", runs: [], captureStops }),
+            load: computerLoadReadingSchema.parse({ status: "fresh", runs: [], captureStops }),
           },
         ],
       }),

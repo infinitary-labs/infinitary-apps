@@ -9,8 +9,9 @@ import { fileURLToPath } from "node:url";
  * what the runner has: SSH and Remote Login stand-ins, dns-sd, release
  * rehearsals, the connection listener, real Playwright runs and whole-core
  * command-line runs. They run as vitest's `probe` project, never in the
- * integration shards. This local chooser runs only affected probes; CI runs
- * every probe on main and on request, never on pull requests. The
+ * integration shards. This local chooser runs only affected probes; the
+ * branch check runs the ones a change edits or that read a changed file
+ * (scripts/unit-repeats.ts), and CI every probe on main and on request. The
  * verify.yml probe groups run them all before every alpha and on demand.
  *
  *   node scripts/affected-probes.ts [--base <ref>] [--head <ref>] [--run]

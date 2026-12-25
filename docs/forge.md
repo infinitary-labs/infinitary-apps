@@ -2079,7 +2079,8 @@ While the batch stays open,
 a version waiting behind it whose batch version carried a change that left the batch,
 whether a pass marked it as built there or only the combine would read it from there,
 is tried once against each new version of the open batch as its own difference from its batch version (`clashesWithBatch`),
-and only one whose difference no longer combines is told once to rebuild on the open batch as it is now (`LEFT_OUT_WORDS.batchChanged`);
+and only one whose difference no longer combines is told once to rebuild on the open batch as it is now (`LEFT_OUT_WORDS.batchChanged` where a pass marked it,
+`LEFT_OUT_WORDS.clashesBatch` where none did);
 one that combines waits in line and goes in the next batch with no wake.
 While practice runs, a version rebuilt on a practice version that also carried a change still waiting in line is left to practice rather than tried against the open batch alone, whose version leaves that change out: practice tries it behind the changes ahead of it and, only when its own difference clashes there, tells it to rebuild on the practice version, so its crewmate is not sent back and forth between the two (`BatchRebuilds.practiceJudges`, INF-10344).
 A stacked change told to rebuild and rebuilt on a practice version goes the same way: practice tells it as an ordinary change once its stacked branch merged, and one whose stacked branch has not merged keeps its own place until a batch forms, as an unrebuilt stacked change does.

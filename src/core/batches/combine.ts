@@ -112,7 +112,7 @@ export type CombineInput = {
   /**
    * The batch and practice versions the record can name, with each one's
    * changes in commit order (`recordedVersions`). A change no mark says was
-   * built on one is read from the nearest its branch holds (`versionsUnder`),
+   * built on one is read from the nearest its branch holds (`readFrom`),
    * so the work of a change that left that batch never goes in with it; and
    * they say whether the held version a fix is built on carried an earlier
    * version of the fix's own change (`ownWork`). A fix built on a held version
@@ -862,14 +862,15 @@ export async function clashesWithBatch(input: {
       ...unmarked,
       ...(parent ? { parent } : {}),
     };
-    const { on } = await readFrom(reading);
-    if (on && practiceJudges(on)) return undefined;
-    start = on?.head ?? start;
-    if (start && (await departedBeyond(reading, start, on?.members))) return undefined;
-    if (on) {
+    const read = await readFrom(reading);
+    if (read.on && practiceJudges(read.on)) return undefined;
+    start = read.on?.head ?? start;
+    if (start && (await departedBeyond(reading, start, read.on?.members))) return undefined;
+    const under = read.on ?? read.own;
+    if (under) {
       const { taskId, stands } = unmarked;
-      version = on.head;
-      own = { taskId, members: on.members, stands: (at) => stands({ taskId, head: at }) };
+      version = under.head;
+      own = { taskId, members: under.members, stands: (at) => stands({ taskId, head: at }) };
     }
   }
   if (!version || !start)

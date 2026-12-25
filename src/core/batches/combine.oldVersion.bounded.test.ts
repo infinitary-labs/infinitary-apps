@@ -70,6 +70,8 @@ class World {
   private pushed: string | null = null;
   /** What the approvals prove of a parent's earlier version, where the change is built on one. */
   replay: StackReplay | undefined;
+  /** The approved version each task merged at, which closed it. */
+  private readonly mergedAt = new Map<string, string>();
   /** Each combine writes its commits at a time of its own, so no two batch versions share one. */
   private clock = AT;
 
@@ -174,6 +176,7 @@ class World {
         settle: () => {},
         taskNote: () => {},
         forgeFor,
+        merged: this.merged,
         ...(practice ? { practice: true } : {}),
         rebuild: ({ change, reason }) => {
           if (change.taskId === "task-legend") told.push(reason);
@@ -201,7 +204,7 @@ class World {
     });
     await rebuilds.markRebuilt(this.repo, this.record);
     this.clock += 60_000;
-    const changes = carried(this.record, join);
+    const changes = carried(this.record, join, (taskId) => this.mergedAt.has(taskId));
     const fixTasks = new Set(
       changes
         .filter((entry) => declarationsOf(this.record, entry).length > 0)
@@ -209,7 +212,11 @@ class World {
     );
     const stackReplay = () => this.replay;
     const result = await combine({
-      ...(await batchCombineInput({ forgeFor, stackReplay }, this.repo, this.record)),
+      ...(await batchCombineInput(
+        { forgeFor, stackReplay, merged: this.merged },
+        this.repo,
+        this.record,
+      )),
       changes,
       ...(fixTasks.size ? { fixTasks } : {}),
       at: this.clock,
@@ -224,6 +231,8 @@ class World {
     return result;
   }
 
+  private readonly merged = (taskId: string) => this.mergedAt.get(taskId);
+
   leave(names: readonly Name[]): void {
     for (const name of names) this.save(withdraw(this.record, `task-${name}`));
   }
@@ -235,6 +244,7 @@ class World {
     this.onMain(this.files(open.head), "feat: land the batch");
     this.save({ ...this.record, open: { ...open, number: 7 } });
     this.save(merged(this.record, new Map(), this.clock));
+    for (const member of open.members) this.mergedAt.set(member.taskId, member.head);
   }
 
   /** Every file of `version` with its text. */
@@ -635,6 +645,48 @@ describe("a change built on another task's version, and on a version its batch h
             coAuthors: [],
           });
       }
+    },
+  );
+
+  // That task's version holds the change's own earlier file, from the batch version it was built
+  // on, and the open batch does not.
+  it.each([
+    { told: "waits in line with nothing told", exported: { [file("export")]: "export\n" } },
+    {
+      told: "is told of a clash",
+      exported: { [file("key")]: "key, by the export\n" },
+      clash: true,
+    },
+  ])(
+    "edits its own earlier file once that task merged, and $told",
+    async ({ exported, clash = false }) => {
+      const { at, version } = await world(["axis", "legend"]);
+      at.leave(["legend"]);
+      const axis = at.axisOn(version);
+      await at.pass("line", BRANCH);
+      at.mergeBatch();
+      const title = "feat(chart): export the chart";
+      at.save(
+        enqueue(
+          at.record,
+          change(at.at, { taskId: "task-export", title, files: exported, approvedAt: 9 }),
+        ),
+      );
+      await at.pass("line", NEXT);
+      const files = { [file("legend")]: "legend, again\n" };
+      at.approvedOn(axis.head, { stack: { after: "task-axis" }, files });
+      expect(await at.tried()).toEqual(clash ? [LEFT_OUT_WORDS.clashesBatch] : []);
+      const result = await at.pass("line", NEXT);
+      expect(names(result)).toEqual(["task-export", ...(clash ? [] : ["task-legend"])]);
+      expect(at.files(result.head)).toEqual({
+        ...holding(at, [], !clash),
+        ...exported,
+        ...(clash ? {} : files),
+        [LABELS]: labels({
+          axis: "// axis, added",
+          ...(clash ? {} : { legend: "// legend, again" }),
+        }),
+      });
     },
   );
 

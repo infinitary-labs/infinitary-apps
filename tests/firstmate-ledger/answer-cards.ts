@@ -124,7 +124,7 @@ export default [
   {
     rule: "where an added panel may come from",
     home: { tool: "install_plugin" },
-    says: "from npm (a package, optionally @version), a git address (optionally #tag, branch or commit), a folder on this computer (a full path), or listed (one people shared, by its listing id)",
+    says: "from npm (a package, optionally @version), a git address (optionally #tag, branch or commit), a folder on this computer, or listed (one people shared, by its listing id)",
   },
   {
     rule: "a filing left for the captain's Start carries one line on its Backlog row (#690's plan, part 2)",

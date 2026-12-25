@@ -18,6 +18,7 @@ import {
   parseWithZodRefusal,
   stringEnum,
 } from "../session/tools";
+import { FILING_PRIORITIES } from "../tasks/filingPriority";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
 import { DELIVERED_ASK_LIMIT } from "../tasks/reportEntry";
 import { cardPictureRoot } from "./cardImages";
@@ -164,6 +165,21 @@ export const REPORT_TOOL_DESCRIPTION = reportToolDescription("tools");
 export const FOLLOWUP_AFTER_MERGE_RULE =
   "Work needing your merge first goes in your story's afterMerge instead.";
 
+/**
+ * How a crewmate chooses a filing's priority. The words were tested as a
+ * whole on past filings before they were served, so a new wording needs
+ * testing again.
+ */
+export const FOLLOWUP_PRIORITY_RULE = [
+  "A follow-up is normal unless one of these is true on main or in a release today; then it is high.",
+  "1. The person is stopped: they cannot finish what they were doing and have no reasonable way around it. A crash counts, and so does losing their work, or the app merging, sending or deleting something without their yes.",
+  "2. It is a security, privacy or compliance problem. This is high even when it stops nobody, because it can damage users and customers.",
+  "3. It is holding up a release or approved work now.",
+  "Slow, untidy, hard to read, wrongly worded, or a test that sometimes fails stays normal.",
+  "When unsure about 1 or 3, choose normal. When unsure about 2, choose high.",
+  "In why, say what the person cannot finish, loses or exposes.",
+].join(" ");
+
 export function fileFollowupToolDescription(mode?: AppToolWordsMode): string {
   return [
     "Record a defect or safety risk you discovered outside your task, instead of doing it:",
@@ -172,10 +188,10 @@ export function fileFollowupToolDescription(mode?: AppToolWordsMode): string {
     "Not for an optional improvement (a refactor, extra assurance, a nicer wording): that is one line in your report, and the first mate decides whether the captain sees it.",
     "Not for work your own change needs to be finished, or documents it makes stale: those are yours.",
     `Search ${appTool("tasks", mode)} first (text, project); if matched, report its key instead.`,
-    "Filing starts nothing and does not hold up your work; the first mate triages it.",
+    "Filing starts nothing and does not hold up your work: a high one wakes the first mate with your report, a normal one waits in the backlog.",
     FOLLOWUP_AFTER_MERGE_RULE,
     "For a host-record takeover, file Take over: my branch in a fresh task, then needs_firstmate to start it now; no merge prerequisite, never to bypass consent or repeat an unknown effect.",
-    "Set blocks_me only for a dependency your task cannot merge without (stops closing).",
+    "Set blocks_me only for a dependency your task cannot merge without (stops closing; files at high, or urgent when your task is).",
     "For a test failure, pass test_failure true and test_path (missing path refused; duplicates return existing key).",
     "Never file progress, captain questions (emit a card), or work you will do yourself.",
   ].join(" ");
@@ -211,6 +227,10 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
         description:
           "What you found, in plain words: the evidence on the current main line, what it breaks and for whom, and what you are unsure of",
       }),
+      priority: Type.Optional(
+        // The test sits on the field, since the tool's description is near the Claude cap.
+        stringEnum(FILING_PRIORITIES, { description: FOLLOWUP_PRIORITY_RULE }),
+      ),
       blocks_me: Type.Optional(Type.Boolean()),
       test_failure: Type.Optional(Type.Boolean()),
       test_path: Type.Optional(Type.String()),
@@ -243,6 +263,7 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
               ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
               goal: params.goal,
               why: params.why,
+              ...(params.priority ? { priority: params.priority } : {}),
               ...(params.blocks_me ? { blocksMe: true } : {}),
               ...(params.test_failure ? { testFailure: true } : {}),
               ...(params.test_path ? { testPath: params.test_path } : {}),

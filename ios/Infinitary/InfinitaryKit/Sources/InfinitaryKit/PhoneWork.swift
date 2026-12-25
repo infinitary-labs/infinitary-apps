@@ -163,6 +163,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let closedAt: Double?
     public let foundOn: String?
     public let filingNew: Bool?
+    /// A crew filing waiting in the backlog: "unread" while the first mate owes it a reading, "yours" when it waits for
+    /// the person's Start; nil on every other task and from an older Mac.
+    public let crewFiling: CrewFiling?
     public let backlogSince: Double?
     /// INF-8452: "assigned" for a task assigned to the first mate, "handed" once its start handed it over
     /// (`taskViewSchema.firstmate`); nil on every other task and from an older Mac.
@@ -252,6 +255,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public struct Closing: Decodable, Sendable { public let at: Double; public let note: String? }
     public struct Hold: Decodable, Sendable { public let title: String; public let text: String }
     public struct Filing: Decodable, Sendable { public let why: String; public let originKey: String; public let verdict: String? }
+    public struct CrewFiling: Decodable, Sendable { public let state: String }
     public struct Ask: Decodable, Identifiable, Sendable { public let id: String; public let at: Double; public let text: String }
     /// The task's own browser on its Mac; the record reads only whether the captain holds it.
     public struct Browser: Decodable, Sendable { public let state: String; public let control: String? }

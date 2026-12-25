@@ -11,6 +11,7 @@ import type { ProofAwaitingReader } from "@shared/liveValidation";
 import type { ReviewHandoffData, RoundLines } from "@shared/provenance";
 import type { recoveryWay, StallFact, WorkWait } from "@shared/recovery";
 import type { ReviewVerdict } from "@shared/rigor";
+import { taskPriorityGroupOf } from "@shared/taskPriority";
 import { roundLinesWords } from "@shared/vocabulary";
 import { type AppToolWordsMode, appTool, seatTool, seatWords } from "../axi/appToolWords";
 import type { CardRefusal } from "../storage/taskRecords";
@@ -207,7 +208,14 @@ export type WakeCard = { id: string; word: string; title: string };
 export type WakeWithdrawn = { id: string; title: string };
 
 /** A task a crewmate filed during its turn (cards/tasks/agents P0, WI-4). */
-export type WakeFiled = { key: string; title: string; blocks: boolean; program?: boolean };
+export type WakeFiled = {
+  key: string;
+  title: string;
+  blocks: boolean;
+  /** Absent on a wake saved before a filing carried one, which was normal. */
+  priority?: number;
+  program?: boolean;
+};
 
 /**
  * A task built on the woken one - its basis names it - open or closed, with
@@ -442,7 +450,7 @@ function filedText(filed: WakeFiled[]): string {
   const named = followups
     .map(
       (entry) =>
-        `${entry.key} "${entry.title}" (${entry.blocks ? "blocks this task" : "not blocking"})`,
+        `${entry.key} "${entry.title}" (${entry.priority === undefined ? "normal" : taskPriorityGroupOf(entry.priority)} priority, ${entry.blocks ? "blocks this task" : "not blocking"})`,
     )
     .join(", ");
   const started = programs.map((entry) => `${entry.key} "${entry.title}"`).join(", ");

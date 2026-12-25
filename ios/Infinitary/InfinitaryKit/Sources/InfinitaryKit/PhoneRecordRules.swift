@@ -406,6 +406,14 @@ public enum PhoneRecord {
         }
     }
 
+    /// The line under why a waiting filing was filed (`RecordAttention` in src/renderer/src/cards/RecordHead.tsx): the
+    /// first mate's verdict, or that they have not said yet; nil when they owe none, as for a normal filing.
+    public static func filingVerdict(_ task: PhoneTask) -> String? {
+        guard let filing = task.filing else { return nil }
+        if let verdict = filing.verdict { return PhoneMessages.phoneRecordFirstMateVerdict(verdict: verdict) }
+        return task.crewFiling?.state == "yours" ? nil : PhoneMessages.phoneRecordFirstMatePending()
+    }
+
     public static func closedLine(_ task: PhoneTask) -> ClosedLine? {
         guard task.status == "done" || task.status == "dropped" else { return nil }
         let at = task.closing?.at ?? task.closedAt

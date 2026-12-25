@@ -174676,6 +174676,13 @@
                   "blocksMe": {
                     "type": "boolean"
                   },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "high",
+                      "normal"
+                    ]
+                  },
                   "testFailure": {
                     "type": "boolean"
                   },

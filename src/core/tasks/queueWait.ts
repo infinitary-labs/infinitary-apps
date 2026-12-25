@@ -7,6 +7,7 @@ import { providerLabel } from "@shared/modelSlots";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { TaskView } from "@shared/tasks";
 import type { TaskRecord } from "../storage/taskRecords";
+import { firstmateReadsFiling } from "./filingPriority";
 import { failedStartOf, type SavedStartNotice } from "./roomRetry";
 import type { ProjectShares } from "./tagProjects";
 import { blockerCleared, gateFacts, liveGate, liveGates } from "./taskHolds";
@@ -56,14 +57,15 @@ export function gateAfterEventWait(
  * own fields qualify.
  */
 export function crewFilingStateOf(
-  record: Pick<TaskRecord, "status" | "kind" | "startPolicy" | "shape" | "verdict">,
-  crewFiled: boolean,
+  record: Pick<TaskRecord, "status" | "kind" | "startPolicy" | "shape" | "verdict" | "priority">,
+  origin: Pick<TaskRecord, "shape"> | undefined,
   stoppedByCaptain: () => boolean,
 ): CrewFilingState | undefined {
-  if (!crewFiled || record.status !== "open" || record.kind !== "work") return undefined;
+  if (!origin || record.status !== "open" || record.kind !== "work") return undefined;
   if (record.startPolicy !== "on-request" || assignedToFirstmate(record)) return undefined;
   if (record.shape?.side_effect || stoppedByCaptain()) return undefined;
-  return record.verdict?.trim() ? "yours" : "unread";
+  if (record.verdict?.trim()) return "yours";
+  return firstmateReadsFiling(record.priority, origin) ? "unread" : "yours";
 }
 
 /** Only unstarted work reads a start wait; callers can avoid fetching its unused inputs. */

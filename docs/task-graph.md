@@ -397,7 +397,11 @@ Migration 26 detaches the redundant parent edge from every live row whose parent
 
 A detached follow-up must stay findable, so its origin is shown wherever the parent used to place it: `found on SCR-1` in the context-block index (`indexGraphNote`), `discovered_from` and `follow_ups` on a by-key `tasks` read, and rows under the settle card's strip, labelled "Filed while working on this", one per open follow-up with its key, title and one word (must close first, starts once this merges, “after this merges, waits for your Start”, working, queued, backlog) chosen from the links, status and start policy, never the title (`followupNotice`) - the one moment those follow-ups bear on the decision to land.
 A follow-up waiting for this merge reads its start policy first: on request it reads “after this merges, waits for your Start”, since the merge frees it for the captain's Start and never starts it; when ready it reads starts once this merges.
-Each row's hover sentence adds a crew filing's standing with the first mate, as its Backlog wait reads it (`crewFilingStateOf`): the first mate's verdict, or that the first mate has not looked at it yet.
+Each row's hover sentence adds a crew filing's standing with the first mate,
+as its Backlog wait reads it (`crewFilingStateOf`):
+the first mate's verdict,
+or that the first mate has not looked at it yet;
+a normal filing with no verdict adds nothing.
 The word must close first marks a follow-up whose wait holds this merge until it closes, read as the close gate reads it (`holdingClose`); a wait the captain's words passed reads free and takes one of the other words.
 
 ## The close rules
@@ -517,12 +521,12 @@ the same pair over Claude's tool server in `src/core/claude/claudeTaskTools.ts`)
 `short_title`,
 goal,
 why,
+`priority`,
 `blocks_me`,
 `markers`,
 and for a test failure `test_failure` plus `test_path`) files an on-request task of its own - never a child - joined to the crewmate's task by a `discovered-from` edge and placed in its project and repo,
-and the first mate hears one `[fm-op]` that names the key,
-whether it holds the origin up,
-and the choices.
+and any wake of the crewmate's report names the key,
+its priority and whether it holds the origin up.
 An unsafe data reader's `file_followup` that also names an open `issue` and an `offer` a runbook declares, such as `reproduce` or `plan`, files nothing: the host keeps it as an offer row on the reader's approval card, and the captain's pick files it as that offer's step, which keeps no link to the issue, or files nothing (`docs/agents-reach.md`, "A reader's offer rows").
 The host stores `test_path` and answers with the existing key instead of filing a second open or active row for the same path; a test failure with no path is refused.
 A test that fails outside the crewmate's change is a follow-up only when it also fails on the untouched main line, otherwise one line in the report.
@@ -535,8 +539,15 @@ The quiet ledger (FI3-152, direction A) is how the captain hears about those fil
 Charted's header counts crew-filed rows not yet opened (`captain_opened_at`; opening the record clears it).
 The row's word is `found on <origin key>`.
 The record card shows the filing's why and the first mate's `verdict` (one line, `update_task verdict` when leaving it for the captain's Start: why it waits for their Start and what waiting costs).
-A crew filing - open, unstarted work on request with a crewmate's `discovered-from` edge, which the captain did not stop, the first mate was not assigned and no merge waits on as a side-effect task - carries a filing state worked out at every read and never stored (`crewFilingStateOf`, `src/core/tasks/queueWait.ts`): `unread` while it has no verdict, `yours` once it has one.
+A crew filing - open,
+unstarted work on request with a crewmate's `discovered-from` edge,
+which the captain did not stop,
+the first mate was not assigned and no merge waits on as a side-effect task - carries a filing state worked out at every read and never stored (`crewFilingStateOf`,
+`src/core/tasks/queueWait.ts`):
+`unread` while the first mate reads it unasked (`firstmateReadsFiling`) and has left no verdict,
+`yours` once it has one or when it is a normal filing.
 Its wait, on hover, on the board tile, in the record's header and in the first mate's `tasks` reader, reads "Your first mate has not looked at it yet" or "Waits for your Start" instead of the first mate's go, and the view's `crewFiling` carries the state and the verdict, which the hover summary and the board tile show.
+A normal filing's record leaves out the line saying the first mate has not said yet, on the desktop, the iPhone, the iPad and Android.
 Every other on-request row keeps its wait.
 Hide removes the shown record entry from the stack, without dropping the task.
 Drop task on never-started work drops that one record as cancelled ("No longer wanted", captain-attributed), and its open parts stay planned, which its question names; on started work the same button is the captain's drop of started work, `stop-task`; both run the one drop (`docs/task-record.md`, "One drop").
@@ -559,10 +570,36 @@ What counts is a judgment, so it lives in the crewmate's and the first mate's in
 - A finding that matches an existing task is not filed: the report names that key and what the finding adds to it.
 - A change that meets another open task's whole goal names that key and the evidence in its report.
 
-On the report the first mate triages each filing.
+### A filing's priority
+
+A crewmate sets `priority` to `high` or `normal` as it files, and leaving it out files at normal; urgent and low stay with the captain and the first mate.
+`FOLLOWUP_PRIORITY_RULE` (`src/core/pi/crewmateTaskTools.ts`) is the one place that says how to choose,
+served on the tool's `priority` field and in the followup command's help:
+high when the person is stopped with no reasonable way around it,
+when it is a security,
+privacy or compliance problem,
+or when it holds up a release or approved work now.
+The host keeps typed facts only and reads none of the crewmate's words; `filedPriority` (`src/core/tasks/filingPriority.ts`) decides what is saved:
+
+- a `blocks_me` filing is high whatever was asked, or urgent when its origin is urgent, since it holds the origin up;
+- an unsafe data reader's filing is always normal, a `blocks_me` one included, and one that asks for high is refused with nothing filed, because a stranger's words must not raise a task;
+- any other filing takes what its crewmate asked for; and
+- an offer row the captain files is normal.
+
+A second filing of the same failing test answers with the existing key; when it asked for high and the existing one is lower, the answer says to ask with `needs_firstmate` to raise it.
+
+A high filing,
+and every filing an unsafe data reader makes,
+wakes the first mate with its report;
+a normal one waits in the backlog for a Start (`docs/report-sort.md`,
+"A filing the first mate reads").
+
+### What the first mate does with it
+
+On the report the first mate triages each filing they read unasked, and leaves normal ones alone.
 A repeat is dropped as covered (`update_task drop`, its reason naming the covering key) once anything it adds is in the kept task's goal.
 The rest get one of four outcomes: one the first mate would start itself starts now or is queued when-ready behind the work it waits on; one only the captain's call starts stays planned at the priority it deserves, with a verdict saying why it waits for their Start and what waiting costs; or it is dropped.
-A filing that gets none of them after its report was handled brings the first mate back once (`docs/report-sort.md`, "A crew filing nobody judged").
+A high filing, or a reader's, that gets none of them after its report was handled brings the first mate back once (`docs/report-sort.md`, "A crew filing nobody judged").
 Optional ideas reach the captain only when they merit the captain's choice: together, in one decision card after the report that names them, and only the ones the captain picks become tasks.
 
 When a report says its change covers open tasks nobody started, the first mate links each to wait on the reporting task (`link_tasks blocks`) and leaves it on request.
@@ -612,7 +649,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A dropped blocker is a dead wait: one deduped `[fm-op]` wake to the first mate (`wakeDeadGate`), no card and no hold; `link_tasks remove` on the dead edge lets the sweep start it, `update_task drop` drops it too, and `update_task start_now` refuses while the edge stands.
   That refusal marks a dropped blocker and names its dead edge to remove with `link_tasks remove`; it never suggests dropping a blocker, because a dropped blocker's edge still blocks (`startWaitRefusal`).
   The parent close rule (`closeRefusal`) guards settle/land/merge and `update_task drop` (confirm cascades open children as superseded); host closes stay unguarded.
-  Crewmate follow-ups (`file_followup`) are on-request rows with a `discovered-from` edge and a feed line, and the filing itself sends no wake: the report names what the turn filed (`filedThisTurn`); a reader's offer row is the exception, filed only on the captain's pick on its card.
+  Crewmate follow-ups (`file_followup`) are on-request rows with a `discovered-from` edge and a feed line,
+  and the filing itself sends no wake:
+  a report's wake names what the turn filed with its priority (`filedThisTurn`),
+  and a normal filing alone causes none (`docs/report-sort.md`,
+  "A filing the first mate reads");
+  a reader's offer row is the exception,
+  filed only on the captain's pick on its card.
   While nobody has started a follow-up that holds the origin, a later report from the origin wakes the first mate and names it (`docs/report-sort.md`, row 2a).
   Every crewmate (Pi and Claude) holds the read-only `tasks` query to search first (cards/tasks/agents P0, WI-4); `note_progress` is a `feed=0` timeline event.
   A first mate decision row (`kind=decision`, gate ref = card id) lives exactly as long as its card is on the stack, and the sweep closes one whose card is gone.

@@ -236,7 +236,7 @@ describe("renderWake", () => {
           task: { id: "t1", title: "Fix the meter" },
           crewmate: "crewmate 1",
           excerpt: "Blocked by a baseline failure.",
-          filed: [{ key: "SCR-3", title: "Unblock", blocks: true }],
+          filed: [{ key: "SCR-3", title: "Unblock", blocks: true, priority: 1 }],
           ...(waits ? { waits } : {}),
           cards: [],
         },
@@ -246,7 +246,7 @@ describe("renderWake", () => {
       { key: "SCR-3", title: "Unblock", state: "not-started" },
       { key: "SCR-2", title: "Fix main", state: "dropped" },
     ]);
-    expect(waited).toContain('Filed this turn: SCR-3 "Unblock" (blocks this task).');
+    expect(waited).toContain('Filed this turn: SCR-3 "Unblock" (high priority, blocks this task).');
     expect(waited).toContain(
       'It waits on SCR-3 "Unblock" (not started), SCR-2 "Fix main" (dropped); nothing starts that work by itself.',
     );

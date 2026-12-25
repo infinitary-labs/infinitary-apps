@@ -153,7 +153,7 @@ describe("every guide the first mate is told of, its read answers whole", () => 
     );
     expect(JSON.parse(await read("follow-ups")).value.text).toBe(FOLLOW_UPS_GUIDE);
     expect(FOLLOW_UPS_GUIDE).toMatch(
-      /^Search tasks first;.*Partial or unsure tasks stay with a verdict\.$/,
+      /^Crewmates file follow-ups at high or normal\..*Partial or unsure tasks stay with a verdict\.$/,
     );
   });
 

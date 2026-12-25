@@ -48,6 +48,7 @@ import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { SecretsCatalog, UseComputer } from "../secrets/requests";
 import type { AgentSqlInput } from "../sql/agentSql";
 import type { CardRefusal, CardRefusalReason } from "../storage/taskRecords";
+import type { FilingPriority } from "../tasks/filingPriority";
 import type { TaskQueryInput, TaskQueryProject, TaskQueryRow } from "../tasks/taskQuery";
 import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { TaskWindowSummary } from "../tasks/taskWindow";
@@ -317,6 +318,8 @@ export type FollowupInput = {
   why: string;
   /** The crewmate's own task cannot finish until this lands. */
   blocksMe?: boolean;
+  /** How serious its crewmate judged it; normal when left out (`filedPriority`). */
+  priority?: FilingPriority;
   /** The follow-up is a test failure, so testPath is required. */
   testFailure?: boolean;
   /** The failing test's path. The host dedupes open rows on it. */

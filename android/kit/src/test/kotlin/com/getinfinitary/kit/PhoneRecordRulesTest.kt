@@ -219,4 +219,23 @@ class PhoneRecordRulesTest {
         assertNotEquals(PhoneRecord.browserLineRead(taken), PhoneRecord.browserLineRead(answering))
         assertEquals(PhoneRecord.browserLineRead(taken), PhoneRecord.browserLineRead(task(mapOf("updatedAt" to JsonPrimitive(updated + 60_000)))))
     }
+
+    /**
+     * INF-17646's plan, part followup-priority: nobody asks the first mate to judge a normal filing, so its record does
+     * not say they have yet to, as the Mac's does not (`RecordAttention`).
+     */
+    @Test fun aFilingTheFirstMateOwesNoReadingSaysNothingOfTheirVerdict() {
+        val row = recorded["cases"].list.first { it["name"].text == "a filing not yet started" }["row"] as JsonObject
+        fun task(patch: Map<String, Any?>): PhoneTask = PhoneTask.read(JsonObject(row + (json(patch) as JsonObject)))
+        assertNull(PhoneRecord.filingVerdict(task(mapOf("crewFiling" to mapOf("state" to "yours")))))
+        val pending = PhoneMessages.phoneRecordFirstMatePending()
+        assertEquals(pending, PhoneRecord.filingVerdict(task(mapOf("crewFiling" to mapOf("state" to "unread")))))
+        // An older computer sends no state, so its filings keep the line they had.
+        assertEquals(pending, PhoneRecord.filingVerdict(task(emptyMap())))
+        val judged = task(mapOf(
+            "crewFiling" to mapOf("state" to "yours", "verdict" to "Worth a look"),
+            "filing" to mapOf("why" to "The reef moved.", "originKey" to "INF-2990", "verdict" to "Worth a look"),
+        ))
+        assertEquals(PhoneMessages.phoneRecordFirstMateVerdict(verdict = "Worth a look"), PhoneRecord.filingVerdict(judged))
+    }
 }

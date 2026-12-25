@@ -75,7 +75,7 @@ import type { CrewmateSpec } from "./crewSession";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
 import { holdsGithubPair } from "./githubPair";
 import { persistentAskFor, persistentNote, startPersistentBudget } from "./persistentAsk";
-import { readerReport, readerReportRefusal } from "./readerData";
+import { READER_HIGH_REFUSED, readerReport, readerReportRefusal } from "./readerData";
 import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./readerResolution";
 import { deliverableOf } from "./workShape";
 
@@ -332,6 +332,7 @@ export class CrewToolHooks {
           throw new Error(
             "Nothing was filed. An unsafe data reader files follow-ups without markers; file it again without them.",
           );
+        if (reader && input.priority === "high") throw new Error(READER_HIGH_REFUSED);
         return input.issue !== undefined || input.offer !== undefined || input.startAs !== undefined
           ? this.core.buildRows.keep(task.id, input)
           : this.core.reportIntake.fileFollowup(task, input);

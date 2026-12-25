@@ -249,4 +249,22 @@ struct PhoneRecordRulesTests {
         #expect(PhoneRecord.browserLineRead(taken) != PhoneRecord.browserLineRead(answering))
         #expect(PhoneRecord.browserLineRead(taken) == PhoneRecord.browserLineRead(try task(["updatedAt": updated + 60_000])))
     }
+
+    /// INF-17646's plan, part followup-priority: nobody asks the first mate to judge a normal filing, so its record
+    /// does not say they have yet to, as the Mac's does not (`RecordAttention`).
+    @Test func aFilingTheFirstMateOwesNoReadingSaysNothingOfTheirVerdict() throws {
+        let url = try #require(Bundle.module.url(forResource: "PhoneTaskRecord.generated", withExtension: "json", subdirectory: "Fixtures"))
+        let recorded = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let cases = try #require(recorded["cases"] as? [[String: Any]])
+        let row = try #require(cases.first { $0["name"] as? String == "a filing not yet started" }?["row"] as? [String: Any])
+        let task = { (patch: [String: Any]) throws -> PhoneTask in
+            try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: row.merging(patch) { $1 }))
+        }
+        #expect(PhoneRecord.filingVerdict(try task(["crewFiling": ["state": "yours"]])) == nil)
+        #expect(PhoneRecord.filingVerdict(try task(["crewFiling": ["state": "unread"]])) == PhoneMessages.phoneRecordFirstMatePending())
+        // An older computer sends no state, so its filings keep the line they had.
+        #expect(PhoneRecord.filingVerdict(try task([:])) == PhoneMessages.phoneRecordFirstMatePending())
+        let judged = try task(["crewFiling": ["state": "yours", "verdict": "Worth a look"], "filing": ["why": "The reef moved.", "originKey": "INF-2990", "verdict": "Worth a look"]])
+        #expect(PhoneRecord.filingVerdict(judged) == PhoneMessages.phoneRecordFirstMateVerdict(verdict: "Worth a look"))
+    }
 }

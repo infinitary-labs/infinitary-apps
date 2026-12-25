@@ -369,10 +369,13 @@ describe("queued task wait facts (nightly audit finding 4)", () => {
   describe("a crew filing's wait (#690)", () => {
     const VERDICT =
       "Leave planned: it changes the settings page, so it waits for your call on the old layout.";
-    const file = (f: ReturnType<typeof fixture>, id: string) => {
+    const HIGH = 1;
+    const NORMAL = 2;
+    const file = (f: ReturnType<typeof fixture>, id: string, priority = HIGH) => {
       f.create("origin", "when-ready");
       f.create(id);
       f.tasks.graph.link(id, "origin", "discovered-from", "crewmate");
+      f.tasks.updateFields(id, { priority }, "firstmate");
     };
     const words = (id: string, f: ReturnType<typeof fixture>) => {
       const shown = f.view(id);
@@ -407,6 +410,29 @@ describe("queued task wait facts (nightly audit finding 4)", () => {
         expect(f.line("filed")?.since).toBe(unread?.since);
         f.tasks.updateFields("filed", { verdict: "" }, "firstmate");
         expect(words("filed", f).filing).toEqual({ state: "unread" });
+      } finally {
+        f.protocol.dispose();
+        f.db.close();
+      }
+    });
+
+    // INF-17646's plan, part followup-priority: a normal filing's words no
+    // longer say the first mate has not looked at it, since nobody asks them to.
+    it("waits for the captain's Start from the first when it is normal, and again once a high one is lowered", () => {
+      const f = fixture();
+      try {
+        file(f, "filed", NORMAL);
+        const waitsForStart = {
+          line: "Waits for your Start",
+          said: { m: "taskQueueWaitFilingYours" },
+          tile: "Waits for your Start",
+          filing: { state: "yours" },
+        };
+        expect(words("filed", f)).toEqual(waitsForStart);
+        f.tasks.updateFields("filed", { priority: HIGH }, "firstmate");
+        expect(words("filed", f).filing).toEqual({ state: "unread" });
+        f.tasks.updateFields("filed", { priority: NORMAL }, "firstmate");
+        expect(words("filed", f)).toEqual(waitsForStart);
       } finally {
         f.protocol.dispose();
         f.db.close();

@@ -176,6 +176,25 @@ describe("the head above the goal", () => {
     expect(textOf(find(html, "data-record-verdict"))).toBe("Your first mate has not said yet.");
   });
 
+  // INF-17646's plan, part followup-priority: nobody asks the first mate to
+  // judge a normal filing, so its record does not say they have yet to.
+  it("leaves the first mate's line out of a filing that waits for the captain's Start with no verdict", () => {
+    const filing = { why: "The names repeat the date", originKey: "FI3-1", verdict: null };
+    const html = renderToStaticMarkup(
+      <RecordAttention
+        detail={task({
+          status: "open",
+          activity: null,
+          filing,
+          crewFiling: { state: "yours" },
+        })}
+        onOpenChange={() => {}}
+      />,
+    );
+    expect(textOf(find(html, "data-record-why"))).toBe(filing.why);
+    expect(find(html, "data-record-verdict")).toBeUndefined();
+  });
+
   it("puts a failure's sentence first and says nothing when nothing needs saying", () => {
     const failed = renderToStaticMarkup(
       <RecordAttention

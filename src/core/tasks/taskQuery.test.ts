@@ -631,6 +631,7 @@ describe("a crew filing's wait in the tasks reader (#690)", () => {
       prompt: "p",
       repoId: null,
       startPolicy: "on-request",
+      priority: 1,
     });
     tasks.graph.link("filed", "origin", "discovered-from", "crewmate");
     const waiting = () => query({ text: "Keep the search" }).rows[0]?.waiting?.split(" · ")[0];

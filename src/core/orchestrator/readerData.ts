@@ -319,6 +319,11 @@ function shownValue(value: unknown): unknown {
   return shown ?? value;
 }
 
+/** An unsafe data reader's filing at high: a stranger's words must not raise a task (`filedPriority`). */
+export const READER_HIGH_REFUSED =
+  // i18n-exempt: a refusal served to the crewmate, never shown to a person
+  "Nothing was filed. An unsafe data reader sets no priority: file it again without priority. The first mate reads each of your filings with your report and sets its priority.";
+
 /**
  * Why an unsafe data reader's report is refused when it declares free text
  * the host would pass on unmarked: its recovery ways, work wait, typed

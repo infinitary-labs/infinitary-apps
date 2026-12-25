@@ -463,8 +463,7 @@ internal fun InfoContent(session: PhoneSession, task: PhoneTask, now: Double, op
         task.filing?.takeIf { task.status == "open" }?.let { filing ->
             Fact(PhoneMessages.`phoneRecordWhy`(), "task-record-why") {
                 Text(filing.why.ifEmpty { PhoneMessages.`phoneRecordNoReason`() }, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.text)
-                Text(filing.verdict?.let { PhoneMessages.`phoneRecordFirstMateVerdict`(`verdict` = it) } ?: PhoneMessages.`phoneRecordFirstMatePending`(),
-                    style = PhoneFonts.callout, color = palette.muted)
+                PhoneRecord.filingVerdict(task)?.let { Text(it, style = PhoneFonts.callout, color = palette.muted) }
             }
         }
         if (attention == null) PhoneRecord.closedLine(task)?.let {

@@ -111,6 +111,30 @@ describe("a crewmate tool on a computer that runs work", () => {
     expect(heard).toEqual([followup, program]);
   });
 
+  // INF-17646's plan, part followup-priority: a crewmate on a computer that
+  // runs work sets its filing's priority as one at home does.
+  it("brings a follow-up's priority to the home", async () => {
+    const heard: unknown[] = [];
+    const { computer } = crossing(
+      {
+        onFollowup: (input) => {
+          heard.push(input);
+          return "Filed INF-9123.";
+        },
+      },
+      EVERY_CHANGE,
+    );
+    const followup = {
+      title: "Keep the export when the disk fills",
+      goal: "A full disk stops the export with its pages kept.",
+      why: "The person loses the whole export.",
+      priority: "high" as const,
+    };
+
+    expect(await computer.onFollowup?.(followup)).toBe("Filed INF-9123.");
+    expect(heard).toEqual([followup]);
+  });
+
   // The coverage check (`PlacedToolFieldCoverage`) found report's waits_on
   // dropped the same way: the home took the report with no wait recorded.
   it("brings a report's waits_on to the home's report", async () => {

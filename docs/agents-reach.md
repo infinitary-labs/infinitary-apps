@@ -189,6 +189,12 @@ What it says reaches the first mate between `reader-data` marks (`src/core/orche
   A message that no longer reads as written from its thread line, or whose card or line the record no longer holds, is marked whole, and so is its summary when it names a note rather than the captain's first line; a start cut from such a reply, in the first mate's thread activity or the open-work list, is marked whole after the cut, so no cut splits a mark.
 - A card's saved words are marked the same way on every read: the fence is a keyed digest under a secret the process draws once (`readerSavedAnswer`), so the context, which sends only what changed, leaves an unchanged reader card out, and the by-key read still shows a body its newest card and closing choice share once.
 - Its report refuses `recovery_ways`, `work_wait`, `result` and `check_back`, and a reader takes no `result_schema`: each is free text the host would pass on unmarked, so what it would say goes in the report's own words.
+- Its `file_followup` refuses `priority` high,
+  and the host keeps each of its follow-ups at normal,
+  `blocks_me` included,
+  since a stranger's words may be behind it;
+  the first mate reads each one with its report instead (`docs/task-graph.md`,
+  "A filing's priority").
 
 The marks and their reminders speak to agents, so the captain's screens show the reader's words alone.
 Every read the home serves them - the board and its pushes, a key lookup, a search and the record with its Activity and timeline, which the Mac, both phones, other computers and the captain's `infinitary-axi` draw - takes the `reader-data` marks and reminders out (`withoutReaderMarksIn`, `withoutFences` in `src/shared/outsideData.ts`), while the saved record and every agent read keep them.

@@ -934,7 +934,7 @@ function toRow(
             children,
             tasks.graph.awaitsFirstmateGo(record),
             tasks.graph.awaitingTag(record),
-            crewFilingStateOf(record, tasks.crewFilingOrigin(record.id) !== undefined, () =>
+            crewFilingStateOf(record, tasks.crewFilingOrigin(record.id), () =>
               tasks.starts.stoppedByCaptain(record),
             ),
           ),

@@ -58,11 +58,13 @@ export function RecordAttention({
           <p className="goal" data-record-why="">
             {filing.why || m.cardRecordNoReason()}
           </p>
-          <p className="verdict" data-record-verdict="">
-            {filing.verdict
-              ? m.cardRecordVerdict({ verdict: filing.verdict })
-              : m.cardRecordNoVerdict()}
-          </p>
+          {(filing.verdict || detail.crewFiling?.state !== "yours") && (
+            <p className="verdict" data-record-verdict="">
+              {filing.verdict
+                ? m.cardRecordVerdict({ verdict: filing.verdict })
+                : m.cardRecordNoVerdict()}
+            </p>
+          )}
         </section>
       )}
       {!attention?.urgent && box}

@@ -381,6 +381,7 @@ export class CrewPlayback {
             goal: text("goal"),
             why: text("why"),
             blocksMe: args.blocks_me === true,
+            ...(args.priority === "high" ? { priority: "high" as const } : {}),
           });
           break;
         default:

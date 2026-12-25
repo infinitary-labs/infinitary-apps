@@ -311,10 +311,9 @@ export type TaskRuntime = {
   /**
    * The follow-ups this turn filed (cards/tasks/agents P0, WI-4): a filing
    * is a row, a link and a feed line, never a wake of its own; the report
-   * wake that ends the turn names them, and the list clears with it. A
-   * program the turn started is named as one (`program`).
+   * wake that ends the turn names them, and the list clears with it.
    */
-  filedThisTurn: { key: string; title: string; blocks: boolean; program?: boolean }[];
+  filedThisTurn: FiledThisTurn[];
   /**
    * The decisions its crewmate withdrew itself this turn (INF-2828): the
    * captain chose none of their actions, and the report wake that ends
@@ -541,6 +540,17 @@ export type HandedInput = {
 };
 
 export type QueuedSteer = { inboxId: number; since: number; woken?: true };
+
+/** One task a turn filed, or a program it started (`program`), as its report's wake names it. */
+export type FiledThisTurn = {
+  key: string;
+  title: string;
+  blocks: boolean;
+  priority: number;
+  /** The first mate reads it unasked (`firstmateReadsFiling`). */
+  read: boolean;
+  program?: boolean;
+};
 
 export type RelayWoken = {
   request: string;

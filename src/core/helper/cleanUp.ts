@@ -18,7 +18,13 @@ import {
 } from "./background";
 import { HomeRoute, ROUTE_FILE } from "./route";
 import { cancelTrialForRemoval, packageRoutePath, trialPathOf } from "./updateTrial";
-import { isWindowsCopy, removeCopyAfterExit, sweepWindowsCopies } from "./windowsCopy";
+import {
+  DIRECT_START_ERROR_LOG,
+  DIRECT_START_LOG,
+  isWindowsCopy,
+  removeCopyAfterExit,
+  sweepWindowsCopies,
+} from "./windowsCopy";
 import { WorkingCopies } from "./workingCopies";
 
 /**
@@ -213,6 +219,10 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
   }
   for (const name of [...LEFTOVERS, ...namesIn(dataDir).filter(isDisplayKeyPart)])
     remove(join(dataDir, name));
+  // Windows keeps a file its program still writes to, and the run removing
+  // this folder can be the one started directly: counted as unfinished, its
+  // own logs would keep the removal from ever ending.
+  for (const name of [DIRECT_START_LOG, DIRECT_START_ERROR_LOG]) removeAll(join(dataDir, name));
   // The agent, and the copy it starts, go only once the rest is gone: until
   // then its next run is what finishes the removal. Its file goes first, in
   // one step, so one that stays still has the copy it starts.

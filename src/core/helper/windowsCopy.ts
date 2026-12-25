@@ -12,6 +12,7 @@ import {
   windowsPowerShell,
   windowsPowerShellEnv,
 } from "../storage/ownerOnly";
+import { readTaskAction } from "./windowsTask";
 
 /**
  * A Windows PC's own copy (docs/helper.md, "A Windows PC's own copy"): the
@@ -207,6 +208,34 @@ const START_OUTSIDE_TASK = [
   '$started = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = "`"$shell`" -NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $encoded"; ProcessStartupInformation = $hidden }',
   "if ($started.ReturnValue -ne 0) { exit 1 }",
 ].join("\n");
+
+/** What a direct start's program says, beside the task's file: the last such start's only. */
+export const DIRECT_START_LOG = "work-task.log";
+export const DIRECT_START_ERROR_LOG = "work-task-error.log";
+
+/**
+ * Starts the program a task's file names with no Task Scheduler, hidden and
+ * outside whatever asked (`startOutsideTask`), so it outlives a window that
+ * closes and a task that ends. What it says is kept beside the file; the
+ * task's own start keeps none, since the `cmd.exe` that would write it shows
+ * a console window for as long as the program runs. False where the file names
+ * no program or Windows did not take the start.
+ */
+export async function startTaskDirectly(powerShell: string, file: string): Promise<boolean> {
+  const action = readTaskAction(file);
+  if (!action) return false;
+  const q = powerShellWord;
+  const folder = dirname(file);
+  // i18n-exempt: a PowerShell script Windows runs, never shown to a person
+  const script = [
+    `$start = @{ FilePath = ${q(action.program)}; WorkingDirectory = ${q(action.folder)} }`,
+    ...(action.args ? [`$start.ArgumentList = ${q(action.args)}`] : []),
+    `$start.RedirectStandardOutput = ${q(join(folder, DIRECT_START_LOG))}`,
+    `$start.RedirectStandardError = ${q(join(folder, DIRECT_START_ERROR_LOG))}`,
+    "Start-Process @start",
+  ].join("\n");
+  return startOutsideTask(powerShell, script);
+}
 
 /**
  * A removal's last step for a copy the run removing it runs from (`cleanUp`):

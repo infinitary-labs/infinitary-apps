@@ -173,7 +173,15 @@ async function computer() {
     STANDBY_DIR,
   ])
     mkdirSync(join(dataDir, folder, "inside"), { recursive: true });
-  for (const file of ["home.json", "left.json", "work.log", "service.log", "route.json"])
+  for (const file of [
+    "home.json",
+    "left.json",
+    "work.log",
+    "service.log",
+    "work-task.log",
+    "work-task-error.log",
+    "route.json",
+  ])
     writeFileSync(join(dataDir, file), "{}\n");
   mkdirSync(join(dataDir, "chromium"));
   writeFileSync(join(dataDir, "chromium", "Local State"), "{}");

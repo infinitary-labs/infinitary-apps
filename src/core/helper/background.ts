@@ -37,6 +37,7 @@ import { trialPathOf } from "./updateTrial";
 import type { WindowsCopies } from "./windowsCopy";
 import {
   createTask,
+  endRunTask,
   requestRunStop,
   type Schtasks,
   startRunTask,
@@ -431,7 +432,7 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
       const { schtasks } = schedulerOf(context);
       if (!(await createTask(schtasks, service))) return "failed";
       // Started now, not at the next minute: a run going already is left alone.
-      return (await startRunTask(schtasks, service.label)) ? "running" : "failed";
+      return (await startWorkTask(context, service)) ? "running" : "failed";
     },
     unload: async (context, service) => {
       await schedulerOf(context).schtasks(["/Delete", "/TN", service.label, "/F"]);
@@ -449,7 +450,10 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
     resume: async (context, service) => {
       const { schtasks } = schedulerOf(context);
       await schtasks(["/Change", "/TN", service.label, "/ENABLE"]);
-      await startRunTask(schtasks, service.label);
+      if (!(await startWorkTask(context, service)))
+        console.warn(
+          `[background] ${service.label} was not started again: Windows refused the start`,
+        );
     },
     // The run is asked to stop itself; the task's repeat starts it again within a minute.
     restart: async (context, service) => {
@@ -464,6 +468,48 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
         : "failed",
   },
 };
+
+/** How long a start Task Scheduler took may leave the work folder free before its state is read, and how often the folder is. */
+const TASK_START_WAIT_MS = 5_000;
+const TASK_START_LOOK_MS = 250;
+
+/**
+ * Starts the work's task, and gets a start Task Scheduler only queued going:
+ * it answers success for one it never makes, and with that one waiting each
+ * later minute's start only queues too. A queued start is ended and asked for
+ * once more, and one queued again is replaced by starting the task's program
+ * directly. Only Task Scheduler's own Queued counts, so a slow start, a task a
+ * pause turned off and one taken away are left alone; a queued start made
+ * later finds the folder held and ends. False where Task Scheduler or Windows
+ * refused the last start asked for.
+ */
+async function startWorkTask(context: BackgroundContext, service: Service): Promise<boolean> {
+  const { schtasks } = schedulerOf(context);
+  if (!(await startRunTask(schtasks, service.label))) return false;
+  if (!(await leftQueued(context, schtasks, service))) return true;
+  await endRunTask(schtasks, service.label);
+  const again = await startRunTask(schtasks, service.label);
+  if (!(await leftQueued(context, schtasks, service))) return again;
+  return (await schtasks.startDirectly?.(service.file)) ?? false;
+}
+
+/** Whether no run came of the start Task Scheduler took, and it still holds that start Queued. */
+async function leftQueued(
+  context: BackgroundContext,
+  schtasks: Schtasks,
+  service: Service,
+): Promise<boolean> {
+  if (!schtasks.queued) return false;
+  // A run moves an older data folder before it takes the folder.
+  const started = () =>
+    folderHolder(context.dataDir) !== null ||
+    moveLockRunning(moveLockPathFor(dirname(context.dataDir)), Date.now);
+  for (let waited = 0; waited < TASK_START_WAIT_MS; waited += TASK_START_LOOK_MS) {
+    if (started()) return false;
+    await new Promise((resolve) => setTimeout(resolve, TASK_START_LOOK_MS));
+  }
+  return !started() && (await schtasks.queued(service.label)) && !started();
+}
 
 /**
  * A pause's stop, whose check the caller does not throw on: the run it

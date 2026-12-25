@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "windows-queued-work-starts",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A Windows PC's work starts even when Windows only queues it",
+      "body": "Windows could take the start of a PC's work for another computer and never make it, so the PC stayed not ready and setting its work up again did not help. Infinitary now ends a start Windows left waiting and asks once more, and starts the work itself if that one is left waiting too.",
+      "noPicture": "No screen changes: the PC's work starts where it did not.",
+      "noDocsSite": "The docs site already says a PC's work runs while its user is signed in; this fix makes it hold where Windows queues the start.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

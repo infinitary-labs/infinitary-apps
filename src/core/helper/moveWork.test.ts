@@ -73,6 +73,8 @@ function computer(
   // What live writers keep beside the work, which the move leaves behind.
   writeFileSync(join(work, "service.log"), "said by the run\n");
   writeFileSync(join(work, "work.log"), "a note\n");
+  writeFileSync(join(work, "work-task.log"), "said by a direct start\n");
+  writeFileSync(join(work, "work-task-error.log"), "said by a direct start\n");
   writeFileSync(join(work, "route.json"), "{}\n");
   writeFileSync(join(work, "chromium", "Local State"), "{}\n");
 
@@ -142,7 +144,14 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
     expect(isProfileRetired(at.older)).toBe(true);
     // The older folder stays as it was, the recovery copy.
     expect(existsSync(join(at.work, "home.json"))).toBe(true);
-    for (const left of ["service.log", "work.log", "route.json", "chromium"]) {
+    for (const left of [
+      "service.log",
+      "work.log",
+      "work-task.log",
+      "work-task-error.log",
+      "route.json",
+      "chromium",
+    ]) {
       expect(existsSync(join(work, left))).toBe(false);
       expect(existsSync(join(at.work, left))).toBe(true);
     }

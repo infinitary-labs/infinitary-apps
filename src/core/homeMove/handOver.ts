@@ -59,6 +59,8 @@ const KEPT_IN_WORK = new Set([
   "run-note.json",
   "work.log",
   "service.log",
+  "work-task.log",
+  "work-task-error.log",
   "chromium",
   // On Linux, its display's key: that display reads it, and the service's
   // later children find the display by it (`XAUTHORITY`).

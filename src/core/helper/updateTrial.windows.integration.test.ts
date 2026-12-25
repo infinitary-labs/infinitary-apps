@@ -1,11 +1,18 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { checkOrder, everyOrder } from "../../../tests/helpers/trialOrders";
 import { windowsWatcherScript } from "./updateTrial";
-import { startOutsideTask, unpackWindowsCopy, windowsCopiesOf } from "./windowsCopy";
+import {
+  DIRECT_START_LOG,
+  startOutsideTask,
+  startTaskDirectly,
+  unpackWindowsCopy,
+  windowsCopiesOf,
+} from "./windowsCopy";
+import { workTaskXml, writeTaskFile } from "./windowsTask";
 
 /**
  * A Windows PC's own copy under the real Windows (INF-12171's plan, "Give the
@@ -13,7 +20,7 @@ import { startOutsideTask, unpackWindowsCopy, windowsCopiesOf } from "./windowsC
  * own copy"), run by windows.yml's tests job: the PowerShell watcher in
  * every order of the trial's actors (`tests/helpers/trialOrders.ts`, the rule
  * `updateTrialOrders.test.ts` states), a copy unpacked by Windows' own
- * tar.exe into an owner-only folder, and a script started outside the
+ * tar.exe into an owner-only folder, and a script and a task's program started outside the
  * starting program. It writes only throwaway folders under the runner
  * account's temporary folder.
  */
@@ -142,7 +149,40 @@ describe.runIf(process.platform === "win32")("a Windows PC's own copy under Wind
       `Set-Content -LiteralPath '${mark}' -Value outside`,
     );
     expect(started).toBe(true);
-    await expect.poll(() => existsSync(mark), { timeout: 30_000 }).toBe(true);
-    expect(readFileSync(mark, "utf8").trim()).toBe("outside");
+    // The file is there, and held, before PowerShell has written it.
+    await expect.poll(() => readFileSync(mark, "utf8").trim(), { timeout: 30_000 }).toBe("outside");
+  }, 60_000);
+
+  // infinitary-labs/infinitary-apps#2404: the start for a task Task Scheduler only queues.
+  it("starts the program a work task's file names in its own folder, and keeps what it says", async () => {
+    const home = join(scratchDir("direct-start-"), "Ada's app");
+    mkdirSync(home);
+    const program = join(home, "program.exe");
+    copyFileSync(process.execPath, program);
+    const dataDir = scratchDir("direct-start-work-");
+    const file = join(dataDir, "work.xml");
+    const say = "console.log(JSON.stringify([process.cwd(), ...process.argv.slice(1)]))";
+    writeTaskFile(
+      file,
+      workTaskXml({ launcher: { executable: program, args: ["-e", say, "--"] }, account: "ada" }),
+    );
+
+    expect(await startTaskDirectly(POWERSHELL, file)).toBe(true);
+
+    const log = join(dataDir, DIRECT_START_LOG);
+    const said = () => (existsSync(log) ? readFileSync(log, "utf8").trim() : "");
+    await expect.poll(said, { timeout: 30_000 }).not.toBe("");
+    expect(JSON.parse(said())).toEqual([home, "work", "run", "--background"]);
+    // Windows holds a running program's file and folder, and the scratch clean-up passes over what it holds.
+    const gone = (folder: string) => {
+      try {
+        rmSync(folder, { recursive: true, force: true });
+      } catch {
+        return false;
+      }
+      return !existsSync(folder);
+    };
+    await expect.poll(() => gone(dirname(home)), { timeout: 20_000 }).toBe(true);
+    await expect.poll(() => gone(dataDir), { timeout: 20_000 }).toBe(true);
   }, 60_000);
 });

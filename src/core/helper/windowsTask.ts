@@ -9,7 +9,7 @@ import {
   rmSync,
   watch,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, win32 } from "node:path";
 import { writePrivate } from "../devices/identity";
 import { hostEnv } from "../hostEnv";
 import { ownInterval, type Repeat } from "../restClock";
@@ -45,7 +45,17 @@ import type { Launchctl, Launcher } from "./serviceLifecycle";
  * `schtasks.exe` cannot give, since it fails alike for a task it does not
  * hold and one it will not show, in words that follow the system's language.
  */
-export type Schtasks = Launchctl & { lookup?: TaskLookup };
+export type Schtasks = Launchctl & {
+  lookup?: TaskLookup;
+  /**
+   * Whether Task Scheduler holds the task Queued: a start it took and has not
+   * made. False for a task that runs, waits, is turned off or is gone, and
+   * where it gave no answer. Left out, a start it took counts as made.
+   */
+  queued?: (label: string) => Promise<boolean>;
+  /** Starts the program a task's file names, without Task Scheduler (`startTaskDirectly`, ./windowsCopy.ts). */
+  startDirectly?: (file: string) => Promise<boolean>;
+};
 
 /**
  * One task in Task Scheduler's root folder, as Task Scheduler itself answers
@@ -168,6 +178,7 @@ export function workTaskXml(options: { launcher: Launcher; account: string }): s
     words: ["work", "run", "--background"],
     description: "Runs Infinitary's work for its home (docs/helper.md).",
     again: true,
+    inOwnFolder: true,
   });
 }
 
@@ -178,12 +189,18 @@ function taskXml(options: {
   words: readonly string[];
   description: string;
   again: boolean;
+  /** Starts the program in its own folder; Task Scheduler's own choice is System32. */
+  inOwnFolder?: boolean;
 }): string {
   const [executable, ...rest] = [
     options.launcher.executable,
     ...options.launcher.args,
     ...options.words,
   ];
+  const folder =
+    options.inOwnFolder && executable && win32.isAbsolute(executable)
+      ? win32.dirname(executable)
+      : null;
   const account = xmlText(options.account);
   return [
     '<?xml version="1.0" encoding="UTF-16"?>',
@@ -241,6 +258,7 @@ function taskXml(options: {
     "    <Exec>",
     `      <Command>${xmlText(executable ?? "")}</Command>`,
     `      <Arguments>${xmlText(rest.map(windowsWord).join(" "))}</Arguments>`,
+    ...(folder ? [`      <WorkingDirectory>${xmlText(folder)}</WorkingDirectory>`] : []),
     "    </Exec>",
     "  </Actions>",
     "</Task>",
@@ -371,6 +389,34 @@ export async function startRunTask(schtasks: Schtasks, label: string): Promise<b
   return (await schtasks(["/Run", "/TN", label])).ok;
 }
 
+/** Asks Task Scheduler to let go of the task's current start, one it only queued included. */
+export async function endRunTask(schtasks: Schtasks, label: string): Promise<boolean> {
+  return (await schtasks(["/End", "/TN", label])).ok;
+}
+
+/** The program, its command line and its folder, as a task's file names them; null where it names none. */
+export function readTaskAction(
+  file: string,
+): { program: string; args: string; folder: string } | null {
+  let xml: string;
+  try {
+    xml = readFileSync(file).toString("utf16le");
+  } catch {
+    return null;
+  }
+  const read = (name: string) =>
+    fromXml(new RegExp(`<${name}>([^<]*)</${name}>`).exec(xml)?.[1] ?? "");
+  // i18n-exempt: an element name in the XML of a Task Scheduler task
+  const program = read("Command");
+  if (!program) return null;
+  return {
+    program,
+    // i18n-exempt: an element name in the XML of a Task Scheduler task
+    args: read("Arguments"),
+    folder: read("WorkingDirectory") || win32.dirname(program),
+  };
+}
+
 /**
  * Takes the task away and its file with it. A run it started keeps going
  * until it stops: Task Scheduler's own end of a task ends its program at
@@ -410,30 +456,52 @@ export async function removeRunTask(
  * (0x80070002) for that exact task is gone, and any other error, a PowerShell that cannot start
  * included, is unknown (`TaskLookup`).
  */
-export function powerShellTaskLookup(
+export async function powerShellTaskLookup(
   env: NodeJS.ProcessEnv,
   label: string,
 ): Promise<"gone" | "there" | "unknown"> {
+  const answer = await askTaskScheduler(env, label, TASK_LOOKUP_SCRIPT);
+  return answer === "gone" || answer === "there" ? answer : "unknown";
+}
+
+/**
+ * Whether Task Scheduler holds the task Queued (`Schtasks.queued`): its own
+ * state number, since `schtasks /Query` says it in the system's language.
+ */
+export async function powerShellTaskQueued(
+  env: NodeJS.ProcessEnv,
+  label: string,
+): Promise<boolean> {
+  return (await askTaskScheduler(env, label, TASK_STATE_SCRIPT)) === TASK_STATE_QUEUED;
+}
+
+/** `TASK_STATE_QUEUED` of Task Scheduler's scripting interface. */
+const TASK_STATE_QUEUED = "2";
+
+const TASK_STATE_SCRIPT = String.raw`
+$ErrorActionPreference = 'Stop'
+$service = New-Object -ComObject Schedule.Service
+$service.Connect()
+[int]$service.GetFolder('\').GetTask($env:INFINITARY_TASK_LABEL).State
+`;
+
+/** What a script asking Task Scheduler about one task printed; null where it could not be asked. */
+function askTaskScheduler(
+  env: NodeJS.ProcessEnv,
+  label: string,
+  script: string,
+): Promise<string | null> {
   const powershell = windowsPowerShell(env);
   return new Promise((resolve) => {
     execFile(
       powershell,
-      [
-        "-NoLogo",
-        "-NoProfile",
-        "-NonInteractive",
-        "-EncodedCommand",
-        encodedCommand(TASK_LOOKUP_SCRIPT),
-      ],
+      ["-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", encodedCommand(script)],
       {
         env: { ...windowsPowerShellEnv(hostEnv(), powershell), INFINITARY_TASK_LABEL: label },
         timeout: 15_000,
         windowsHide: true,
       },
-      (error, stdout) => {
-        const answer = String(stdout).trim();
-        resolve(!error && (answer === "gone" || answer === "there") ? answer : "unknown");
-      },
+      (error, stdout) => resolve(error ? null : String(stdout).trim()),
     );
   });
 }

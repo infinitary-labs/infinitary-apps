@@ -52,6 +52,8 @@ export const WORK_LEFT_BEHIND: ReadonlySet<string> = new Set([
   "chromium",
   "service.log",
   "work.log",
+  "work-task.log",
+  "work-task-error.log",
   "route.json",
   "route.lock",
   "running.lock",

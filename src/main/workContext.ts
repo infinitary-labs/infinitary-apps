@@ -11,10 +11,11 @@ import {
 import { appLauncher } from "@core/helper/launcher";
 import { type HelperPlace, helperPlace } from "@core/helper/place";
 import { type Launchctl, type Launcher, userConfigHome } from "@core/helper/serviceLifecycle";
-import { isWindowsCopy, windowsCopiesOf } from "@core/helper/windowsCopy";
-import { windowsAccount } from "@core/helper/windowsTask";
+import { isWindowsCopy, startTaskDirectly, windowsCopiesOf } from "@core/helper/windowsCopy";
+import { powerShellTaskQueued, windowsAccount } from "@core/helper/windowsTask";
 import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
+import { windowsPowerShell } from "@core/storage/ownerOnly";
 import { findOnPath } from "@core/userBin";
 import { SETTING_PREFIXES, settingFrom } from "@shared/envSettings";
 import type { BuildFlavor } from "@shared/userDataFolders";
@@ -197,7 +198,13 @@ function systemServiceManager(
   if (platform === "win32")
     return serviceManagerAt(
       platform,
-      systemSystemctl(join(env.SystemRoot?.trim() || "C:\\Windows", "System32", "schtasks.exe")),
+      Object.assign(
+        systemSystemctl(join(env.SystemRoot?.trim() || "C:\\Windows", "System32", "schtasks.exe")),
+        {
+          queued: (label: string) => powerShellTaskQueued(env, label),
+          startDirectly: (file: string) => startTaskDirectly(windowsPowerShell(env), file),
+        },
+      ),
       env,
       packaged,
     );

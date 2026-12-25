@@ -717,9 +717,9 @@ The host reads that from typed facts - the captain returned control, the browser
   Nor is a page that shows a hidden key or recovery code, element pictures included.
   That includes a key the page draws as text and the accessibility tree leaves out,
   in the same places as such a field.
-  Where a page draws any words its tree does not read,
-  the host keeps all the words it draws, in reading order, on the page's first node (`drawnText`, `BrowserNode.drawnText`),
-  since the label that tells a key may be one the tree does read;
+  The host keeps every word a page draws, in reading order, on the page's first node (`drawnText`, `BrowserNode.drawnText`),
+  and whether the tree leaves any of them out: only then are they judged,
+  all of them, since the label that tells a key may be one the tree does read;
   each frame's words go where the frame stands (`drawInPlace` for another site's), so a label before a frame reaches the key in it.
   They include what the browser draws from a value or an attribute:
   a button's text, a field's hint, a list's chosen option, or each of an open list's, by its label when it has one,

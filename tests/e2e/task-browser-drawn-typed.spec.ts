@@ -83,8 +83,14 @@ test("no picture shows what was typed, or a key, on a page the captain handed ba
           const returned = await browsers.returnControl("drawn", handle);
           if (!held.ok || !returned.ok) throw new Error("the page was not held and handed back");
           const read = [];
-          for (let at = 0; at < input.count; at += 1) {
+          for (const [at, types] of input.types.entries()) {
             await crewmate.navigate({ url: `http://127.0.0.1:${input.port}/${at}` });
+            if (types) {
+              const { text } = await crewmate.inspect({ full: true });
+              const ref = /textbox "Name" \[(g\d+:e\d+)\]/.exec(text)?.[1];
+              if (!ref) throw new Error(`the page lists no Name field: ${text}`);
+              await crewmate.act({ action: "type", ref, text: types });
+            }
             const shot = await crewmate.capture({ reason: "the task needs the page" });
             read.push({ photographed: shot.image !== undefined, text: shot.text });
           }
@@ -93,7 +99,7 @@ test("no picture shows what was typed, or a key, on a page the captain handed ba
           browsers.closeAll();
         }
       },
-      { bundle, dir, port, count: cases.length },
+      { bundle, dir, port, types: cases.map((each) => each.types ?? "") },
     );
   } finally {
     await launched.close();

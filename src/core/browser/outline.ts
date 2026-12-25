@@ -92,9 +92,9 @@ export type BrowserNode = {
 export type DrawnText = { pieces: readonly DrawnPiece[]; unread: boolean };
 
 /**
- * A piece of text; what a field, a list or an image draws, which is `aside`
- * as it is no text of the page's own in the tree either; or the element of a
- * frame from another site, where that frame's own words go.
+ * A piece of text, a field's own included; a field's hint, a list's option or
+ * an image's words, which are `aside`, since they name no key after them; or
+ * the element of a frame from another site, where that frame's own words go.
  */
 export type DrawnPiece = { text: string; aside?: boolean } | { frame: number };
 

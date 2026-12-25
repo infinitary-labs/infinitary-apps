@@ -344,9 +344,6 @@ const WORDLESS_INPUTS = new Set([
   "range",
 ]);
 
-/** Inputs whose value is a button's own text. */
-const BUTTON_INPUTS = new Set(["button", "reset", "submit"]);
-
 type PlacedWords = {
   text: string;
   /** The place that draws them, by which they are in sight or not. */
@@ -377,7 +374,7 @@ function wordsIn(document: SnapshotDocument, strings: string[]): Map<number, Pla
       const value = textAt(strings, held.value[place]);
       if (type === "image") put(at, attribute(at, "alt"));
       else if (!value) put(at, attribute(at, "placeholder"));
-      else if (!WORDLESS_INPUTS.has(type)) put(at, value, at, !BUTTON_INPUTS.has(type));
+      else if (!WORDLESS_INPUTS.has(type)) put(at, value, at, false);
     });
   }
   const chosen = new Set(nodes?.optionSelected?.index);
@@ -522,7 +519,7 @@ function aroundTyped(snapshot: PageSnapshot, typed: ReadonlySet<number>): Set<nu
   return around;
 }
 
-/** Say on the document's first node what only a picture would show; nothing found says nothing. */
+/** Keep on the document's first node the typed text its tree does not read, if any, and every word a picture shows. */
 export function applyDrawn(
   nodes: readonly BrowserNode[],
   { drawnTyped = [], drawnText }: Pick<BrowserNode, "drawnTyped" | "drawnText">,

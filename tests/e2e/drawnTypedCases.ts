@@ -15,6 +15,8 @@ export type DrawnCase = {
   /** Whether a picture of the page shows that text, or may. */
   drawn: boolean;
   html: string;
+  /** What the crewmate types itself into the page's Name field before it asks for the picture. */
+  types?: string;
 };
 
 export const TYPED_WORDS = "Typed4111";
@@ -185,6 +187,26 @@ export function drawnCases(): DrawnCase[] {
     drawn: true,
     html: `<p>API key</p>${framed("", elsewhere(HIDDEN, `<p>${LABELLED_KEY}</p>`))}<p>Keep it</p><p>safe</p>`,
   });
+  // Text the crewmate typed itself is no reason to refuse, but it may be the label that tells a key.
+  const hiddenKey = `<p>${LABELLED_KEY}</p>`;
+  const named = '<input aria-label="Name">';
+  for (const [field, html, types] of [
+    ["a key named in a field", named + inside(HIDDEN, hiddenKey), "Deploy token"],
+    [
+      "a key named in a text area",
+      `<textarea aria-label="Name"></textarea>${inside(HIDDEN, hiddenKey)}`,
+      "Deploy token",
+    ],
+    ["a key in a frame, named in a field", named + framed(HIDDEN, hiddenKey), "Deploy token"],
+    ["an id beside a field that names no key", named + inside(HIDDEN, hiddenKey), "Ada"],
+  ] as const)
+    cases.push({
+      way: "hidden from readers",
+      field,
+      drawn: types === "Deploy token",
+      html,
+      types,
+    });
   for (const [field, html] of Object.entries(UNTYPED))
     cases.push({ way: "hidden from readers", field, drawn: false, html: inside(HIDDEN, html) });
   // Only a field clips its text to its own box, so an editable part this small may still show it.

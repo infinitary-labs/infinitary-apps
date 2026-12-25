@@ -16,9 +16,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The full-screen cards' bottom row on a 320 dp phone, the journeys' emulator (`docs/android.md`, "The message box and
- * the Conversation"): the box beside the pill keeps at least [BOX_LEAST], and where the pill would leave it less the
- * pager stays under the card above a whole-width box. A defect this guards: on that phone the box was squeezed to a few
+ * The full-screen cards' bottom row on a 320 dp phone, the journeys' emulator
+ * (`docs/android/reading-nearly-full-screen.md`): the box beside the pill keeps at least [BOX_LEAST], and
+ * where the pill would leave it less the pager stays under the card above a whole-width box. A defect this guards: on that phone the box was squeezed to a few
  * pixels, and the pager then flipped between the row and its place under the card on every frame, so a press on it
  * found nothing.
  */

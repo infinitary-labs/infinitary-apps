@@ -68,9 +68,9 @@ on narrower phones,
 or beside Call,
 the hint ends in an ellipsis and the row keeps the reading room.
 During a call the box keeps 200 dp, room for End, the time, the call's words and Mute (`CALL_BOX_LEAST`).
-A turn of the phone moves no words,
-and a wide window,
-an open foldable,
-the stylus's box at the top and a maximized card keep the layout above;
+A turn of the phone moves no words.
+A wide window, an open foldable, the stylus's box at the top and a maximized card take none of this on Home:
+the pager stays under the card,
+the message box keeps the whole width of its column and nothing steps aside as the card is read.
 Panels' column steps the top bar aside by the same rule,
 and Tasks and Activity keep it.

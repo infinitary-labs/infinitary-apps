@@ -115,7 +115,9 @@ test("a project recorded by keys as running no checks shows its merge card at on
       row.getByRole("img", { name: PROJECT_POLICY_WORDS.checksOn, exact: true }),
     ).toBeVisible();
     await focusOn(pullRequests);
+    // The row's info mark is the Tab stop between them.
     await pressKey(pullRequests, "Tab");
+    await page.keyboard.press("Tab");
     await expect(require).toBeFocused();
     await pressKey(require, "Space");
     await expect(require).toHaveAttribute("aria-checked", "false");

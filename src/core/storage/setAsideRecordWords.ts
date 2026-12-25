@@ -73,7 +73,7 @@ export async function rewriteSetAsideRecord(
     )) as { id: number; payload: string; origin: string | null; created_at: number }[];
     for (const row of messages) {
       const message = scrubbedWake(row, (payload) => scrubValue(payload, rule, row.created_at));
-      if (message.replaced === 0) continue;
+      if (!message) continue;
       replaced += message.replaced;
       statements.push([
         // i18n-exempt: SQL, never shown to a person

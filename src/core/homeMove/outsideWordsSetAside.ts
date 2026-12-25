@@ -103,7 +103,7 @@ export class SetAsideWords {
       const client = new LeftClaudeFiles(this.homeData, this.client);
       for (const folder of folders) {
         await nextTurn();
-        const reader = "taskId" in folder ? folder.taskId : FIRSTMATE_READER;
+        const reader = folder.taskId ?? FIRSTMATE_READER;
         try {
           const done = await readFolder(folder, due, last[folder.at], client);
           if (done.changed) changed.add(reader);
@@ -233,8 +233,7 @@ async function readFolder(
   last: FolderRead | undefined,
   client: LeftClaudeFiles,
 ): Promise<{ read: FolderRead; changed: boolean; unread: string[] }> {
-  const { dir } = folder;
-  const taskId = "taskId" in folder ? folder.taskId : undefined;
+  const { dir, taskId } = folder;
   const database = taskId === undefined ? join(dir, DATABASE_FILE) : undefined;
   const kept = taskId === undefined ? await recordFiles(dir) : await wordFiles(dir);
   // The log beside a database holds its newest rows until the database is next closed.

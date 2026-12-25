@@ -8,6 +8,8 @@ import { foldersIn } from "./setAsideTasks";
 
 /** A first mate's own record a move, join or takeover set aside, which no first mate opens where it is. */
 export type SetAsideRecord = {
+  /** Tells it from a task's folder (`SetAsideTask`). */
+  taskId?: undefined;
   dir: string;
   /** Its place under `moved-away/`, by `/`, apart from every task's (`SetAsideTask.at`). */
   at: string;

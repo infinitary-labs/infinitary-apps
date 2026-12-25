@@ -311,19 +311,19 @@ function originOf(value: string | null): ServedOrigin | null {
 /** A message's envelope with what is due in it replaced. */
 export type WakeScrub = (payload: unknown) => { value: unknown; replaced: number };
 
-/** A row's payload written again through `scrub`, and the identity `revise` gives its body: its facts, or its prose. */
+/** A row's payload written again through `scrub`, and the identity `revise` gives its body: its facts, or its prose; undefined when nothing in it was due. */
 export function scrubbedWake(
   row: Pick<Row, "payload" | "origin">,
   scrub: WakeScrub,
-): { payload: string; hash: string; replaced: number } | { replaced: 0 } {
+): { payload: string; hash: string; replaced: number } | undefined {
   let parsed: unknown;
   try {
     parsed = JSON.parse(row.payload);
   } catch {
-    return { replaced: 0 };
+    return undefined;
   }
   const done = scrub(parsed);
-  if (done.replaced === 0) return { replaced: 0 };
+  if (done.replaced === 0) return undefined;
   const payload = JSON.stringify(done.value);
   const read = decodeWake(payload);
   const body =
@@ -1382,7 +1382,7 @@ export class InboxStore {
       let replaced = 0;
       for (const row of rows) {
         const done = scrubbedWake(row, scrub);
-        if (done.replaced === 0) continue;
+        if (!done) continue;
         update.run(done.payload, done.hash, row.id);
         replaced += done.replaced;
       }

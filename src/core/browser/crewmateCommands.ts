@@ -764,9 +764,9 @@ export class CrewmateCommands {
           );
         }
         if (unreadKeyOn(nodes)) {
-          browser.did = "did not photograph the page";
-          return refused(
-            `${browser.notices.take()}Did not photograph the page: it shows a key your outline does not list, since the page hides it from screen readers or shows a dialog over it, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, or ask the captain on a card.`,
+          // i18n-exempt: only a crewmate reads it
+          return notTaken(
+            `it shows a key your outline does not list, since the page hides it from screen readers or shows a dialog over it, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, or ask the captain on a card.`,
           );
         }
       }

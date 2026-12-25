@@ -1,109 +1,100 @@
 /**
- * A start recovers a policy edit whose notice a quit kept from the lane, and
- * queues nothing for one already told (#2559): copies queued at every start
- * filled the rows one delivery reads, and an idle task heard nothing again.
+ * A start clears the copies of a policy notice that earlier versions queued at
+ * every start (#2559): they fill the rows one delivery reads, and an idle task
+ * hears nothing queued after them.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
-  intentOf,
+  reboot,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
-import { INBOX_PENDING_LIMIT } from "../storage/inboxStore";
+import { INBOX_PENDING_LIMIT, InboxStore } from "../storage/inboxStore";
+import { seedTask } from "../tasks/seedTask";
 
 fakeCrewTimersEachTest();
 
-describe("policy notices at start", () => {
+const TASK = "gauge";
+
+describe("repeated policy notices at start", () => {
   async function editedIdleTask() {
-    const crewmate = fakeCrewmate();
-    const h = setup(crewmate);
-    const { taskId } = await h.supervisor.intake.commission({
-      title: "Careful change",
-      intent: intentOf("Build the change"),
+    const { db, paths, workspace, tasks, supervisor, inbox } = setup(fakeCrewmate());
+    await tick(); // The first start's own recovery is over before the task exists.
+    seedTask(tasks, {
+      id: TASK,
+      title: "Build the gauge",
+      status: "idle",
+      worktreeDir: "/work/gauge",
     });
-    await tick();
-    crewmate.emit({ type: "turn_end", taskId });
-    crewmate.finishPrompt();
-    await tick();
-    h.tasks.updateFields(taskId, { policies: { rigor: "reviewed" } }, "captain");
-    /** The start's recovery, as a fresh process runs it. */
-    const start = async () => {
-      const hooks = Reflect.get(h.supervisor, "hooks");
-      Reflect.set(h.supervisor, "recoveredPendingSettles", false);
-      h.supervisor.setFirstmateHooks(hooks);
-      await Promise.resolve();
-    };
+    tasks.updateFields(TASK, { policies: { rigor: "reviewed" } }, "captain");
+    /** The edit's notice, and each copy an earlier version's start queued the same way. */
+    const queueNotice = () => supervisor.policiesChanged(TASK, { rigor: "reviewed" });
     const notices = () =>
-      h.inbox.allFor(taskId).filter((row) => row.facts?.kind === "task-policies-changed");
-    return { ...h, taskId, start, notices };
+      inbox.allFor(TASK).filter((row) => row.facts?.kind === "task-policies-changed");
+    /** The next launch over the same saved data; answers what its delivery would carry. */
+    const start = async () => {
+      supervisor.disposeAll();
+      const next = reboot(
+        { db, paths, workspace },
+        vi.fn(async () => fakeCrewmate()),
+      );
+      next.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
+      await tick();
+      return next.facts.deliverableRows(TASK, Date.now()).map((row) => row.id);
+    };
+    return { supervisor, inbox, queueNotice, notices, start };
   }
 
-  it("recovers a notice a quit kept from the lane, once however often the app starts", async () => {
-    const { start, notices } = await editedIdleTask();
-    expect(notices()).toHaveLength(0);
-    for (let n = 0; n < 5; n++) await start();
+  it("leaves the newest copy, so a message behind them is delivered", async () => {
+    const { supervisor, inbox, queueNotice, notices, start } = await editedIdleTask();
+    for (let n = 0; n <= INBOX_PENDING_LIMIT; n++) queueNotice();
+    const newest = notices().at(-1)?.id;
+    const message = inbox.enqueue(TASK, "Use the new icons");
+    expect(supervisor.facts.deliverableRows(TASK, Date.now())).toEqual([]);
+    expect(await start()).toEqual([newest, message]);
+    expect(notices().map((row) => row.id)).toEqual([newest]);
+  });
+
+  it("leaves one notice when a quit came between the notice and its saved name", async () => {
+    const { queueNotice, notices, start } = await editedIdleTask();
+    const saved = vi.spyOn(InboxStore.prototype, "recordOnce").mockImplementationOnce(() => {
+      throw new Error("the app stopped here");
+    });
+    expect(queueNotice).toThrow("the app stopped here");
+    saved.mockRestore();
+    expect(notices()).toHaveLength(1);
+    await start();
     expect(notices()).toHaveLength(1);
   });
 
-  it("does not tell a crewmate again what it already read", async () => {
-    const { supervisor, inbox, taskId, start, notices } = await editedIdleTask();
-    supervisor.policiesChanged(taskId, { rigor: "reviewed" });
-    inbox.ack(notices().map((row) => row.id));
-    await start();
-    expect(notices()).toHaveLength(0);
-  });
-
-  it("still tells a later edit", async () => {
-    const { supervisor, tasks, taskId, start, notices } = await editedIdleTask();
-    supervisor.policiesChanged(taskId, { rigor: "reviewed" });
-    tasks.updateFields(taskId, { policies: { rigor: "quick" } }, "captain");
-    await start();
-    expect(notices()).toHaveLength(2);
-  });
-
-  it("clears the copies earlier versions left, so a message behind them is delivered", async () => {
-    const { supervisor, inbox, taskId, start, notices } = await editedIdleTask();
-    for (let n = 0; n <= INBOX_PENDING_LIMIT; n++)
-      supervisor.policiesChanged(taskId, { rigor: "reviewed" });
-    const newest = notices().at(-1)?.id;
-    const message = inbox.enqueue(taskId, "Use the new icons");
-    const delivered = () =>
-      supervisor.facts.deliverableRows(taskId, Date.now()).map((row) => row.id);
-    expect(delivered()).toEqual([]);
-    await start();
-    expect(notices().map((row) => row.id)).toEqual([newest]);
-    expect(delivered()).toContain(message);
-  });
-
   it("keeps the copies that hold a lane after crashes, so nothing behind them starts a turn", async () => {
-    const { supervisor, inbox, taskId, start, notices } = await editedIdleTask();
-    supervisor.policiesChanged(taskId, { rigor: "reviewed" });
-    inbox.holdStuck(taskId, 2);
+    const { inbox, queueNotice, notices, start } = await editedIdleTask();
+    queueNotice();
+    inbox.holdStuck(TASK, 2);
     const held = notices().map((row) => row.id);
-    for (let n = 0; n < 3; n++) supervisor.policiesChanged(taskId, { rigor: "reviewed" });
+    for (let n = 0; n < 3; n++) queueNotice();
     const newest = notices().at(-1)?.id;
-    inbox.enqueue(taskId, "Use the new icons");
-    await start();
+    inbox.enqueue(TASK, "Use the new icons");
+    expect(await start()).toEqual([]);
     expect(notices().map((row) => row.id)).toEqual([...held, newest]);
-    expect(inbox.stuck(taskId)?.crashes).toBe(2);
-    expect(supervisor.facts.deliverableRows(taskId, Date.now())).toEqual([]);
+    expect(inbox.stuck(TASK)?.crashes).toBe(2);
   });
 
   it("keeps the copy that counts a provider's refusals after the task moved to another", async () => {
-    const { supervisor, inbox, taskId, start, notices } = await editedIdleTask();
-    supervisor.policiesChanged(taskId, { rigor: "reviewed" });
+    const { inbox, queueNotice, notices, start } = await editedIdleTask();
+    queueNotice();
     const [counted] = notices();
     if (!counted) throw new Error("The edit queued no notice");
     for (let n = 0; n < 2; n++) {
       inbox.markDelivered([counted.id]);
       inbox.releaseAfterProviderFailure([counted.id], { refusal: "refused" });
     }
-    inbox.movedProvider(taskId);
+    inbox.movedProvider(TASK);
     expect(inbox.get(counted.id)?.refusals).toBe(2);
-    supervisor.policiesChanged(taskId, { rigor: "reviewed" });
+    queueNotice();
     await start();
     expect(inbox.get(counted.id)?.refusals).toBe(2);
   });

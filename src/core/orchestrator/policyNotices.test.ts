@@ -1,11 +1,11 @@
 /**
- * The policy notices' two state machines, every short input (#2559): what a
- * start tells, and which waiting copies it clears.
+ * Which waiting copies of a policy notice a start clears (#2559), over every
+ * short lane.
  */
 
 import { describe, expect, it } from "vitest";
 import type { InboxRow } from "../storage/inboxStore";
-import { repeatedNotices, sweepRow, sweepStart, type Telling, tell } from "./policyNotices";
+import { repeatedNotices, sweepRow, sweepStart } from "./policyNotices";
 
 /** Every list of up to `length` entries drawn from `from`. */
 function lists<T>(from: readonly T[], length: number): T[][] {
@@ -18,22 +18,6 @@ function lists<T>(from: readonly T[], length: number): T[][] {
       .flatMap((list) => from.map((entry) => [...list, entry])),
   ];
 }
-
-describe("telling a policy revision", () => {
-  it("queues one notice per edit, and one in all when only starts happen", () => {
-    for (const events of lists(["edit", "start"] as const, 7)) {
-      let state: Telling = "untold";
-      let queued = 0;
-      for (const event of events) {
-        const step = tell(state, event);
-        if (step.queue) queued++;
-        state = step.next;
-      }
-      const edits = events.filter((event) => event === "edit").length;
-      expect(queued).toBe(edits + (events[0] === "start" ? 1 : 0));
-    }
-  });
-});
 
 describe("sweeping a lane's repeated notices", () => {
   it("keeps every other row and the newest of each notice, in order", () => {

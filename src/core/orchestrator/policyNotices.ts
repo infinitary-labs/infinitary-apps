@@ -2,18 +2,11 @@ import type { InboxRow } from "../storage/inboxStore";
 import type { WakeEnvelope } from "./wakes";
 
 /**
- * The two state machines behind a task's policy notices (#2559). An idle task
- * takes no turn for a notice alone, so copies queued at every start filled
- * the rows one delivery reads and kept every later message from it.
+ * Clears the copies of a task's policy notice that earlier versions queued at
+ * every start (#2559). An idle task takes no turn for a notice alone, so
+ * copies that fill the rows one delivery reads (`INBOX_PENDING_LIMIT`) keep
+ * every later message from it.
  */
-
-/** Whether a policy revision's notice was ever queued. It never goes back to "untold". */
-export type Telling = "untold" | "told";
-
-/** An edit always tells; a start tells only what a quit kept from being told. */
-export function tell(state: Telling, event: "edit" | "start"): { queue: boolean; next: Telling } {
-  return { queue: event === "edit" || state === "untold", next: "told" };
-}
 
 /** The notices kept so far, by content, reading a lane newest first. */
 export type NoticeSweep = ReadonlySet<string>;

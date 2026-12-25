@@ -41,7 +41,7 @@ object CardSpeech {
     private val main = Handler(Looper.getMainLooper())
     private var engine: TextToSpeech? = null
     private var ready = false
-    /** What waits for the engine to start; each hears null when it cannot. */
+    /** What waits for an engine to start, kept while the app is away so the next start answers it; each hears null when it cannot. */
     private val waiting = mutableListOf<(TextToSpeech?) -> Unit>()
     private var current: Utterance? = null
     private var count = 0
@@ -80,7 +80,8 @@ object CardSpeech {
             if (engine == null) return@withEngine fail(utterance, "synthesis-unavailable")
             if (text.length > TextToSpeech.getMaxSpeechInputLength()) return@withEngine fail(utterance, "text-too-long")
             val chosen = choose(engine, voice, language) ?: return@withEngine fail(utterance, "voice-unavailable")
-            engine.voice = chosen
+            // A refused voice leaves the engine on whatever it had, which may send the words away.
+            if (engine.setVoice(chosen) != TextToSpeech.SUCCESS) return@withEngine fail(utterance, "voice-unavailable")
             engine.setSpeechRate(if (rate.isFinite()) rate.toFloat().coerceIn(0.1f, 4f) else 1f)
             // Never the text: a card's words stay out of the log.
             log(utterance, "voice ${chosen.name}, rate $rate")
@@ -119,7 +120,6 @@ object CardSpeech {
     /** The app left the screen: the reading stops and the engine is let go until the next ask. */
     fun shutdown() {
         interrupt()
-        waiting.clear()
         drop()
     }
 
@@ -169,7 +169,13 @@ object CardSpeech {
     }
 
     private fun withEngine(context: Context, work: (TextToSpeech?) -> Unit) {
-        engine?.let { if (ready) return work(it) }
+        engine?.let {
+            if (ready) {
+                // An engine that was updated or ended lists no voices and takes nothing more.
+                if (runCatching { it.voices }.getOrNull() != null) return work(it)
+                drop()
+            }
+        }
         waiting.add(work)
         if (engine != null) return
         var made: TextToSpeech? = null

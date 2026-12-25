@@ -12,6 +12,7 @@ import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
 import kotlinx.serialization.json.JsonElement
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,16 +21,19 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowTextToSpeech
 import java.util.Locale
 
 /**
  * The voice a card's reader borrows from the phone (`CardSpeech`), as the approved plan for reading cards aloud on
  * Android set it: only installed voices that need no network, so a card's words stay on the phone, and the reading
- * stops when a call takes the sound or the card leaves the front, with the screen kept on only while it reads.
+ * stops when a call takes the sound or the card leaves the front, with the screen kept on only while it reads. The
+ * independent review of that change added what a lost engine, a refused voice and a trip away from the app must do.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = Application::class, sdk = [35])
+@Config(application = Application::class, sdk = [35], shadows = [FaultyTextToSpeech::class])
 class CardSpeechTest {
     private val context = ApplicationProvider.getApplicationContext<Application>()
 
@@ -39,6 +43,8 @@ class CardSpeechTest {
         val errors get() = heard.mapNotNull { it["error"].text }
         override fun said(event: JsonElement) { heard += event }
     }
+
+    @Before fun sound() { FaultyTextToSpeech.refusesVoices = false }
 
     @After fun letGo() = CardSpeech.shutdown()
 
@@ -92,5 +98,48 @@ class CardSpeechTest {
         CardSpeech.interrupt("card")
         assertEquals(listOf("audio-busy"), reader.errors)
         assertFalse(reader.screen.keepScreenOn)
+    }
+
+    @Test fun anEngineThatEndedIsReplacedAtTheNextPress() {
+        voice("on-phone", Locale.US)
+        val reader = Reader("card")
+        CardSpeech.speak(context, reader, 1, "The boat can leave.", null, "en", 1.0)
+        (engineStarts() as FaultyTextToSpeech).ended = true
+        CardSpeech.speak(context, reader, 2, "The tide is in.", null, "en", 1.0)
+        assertEquals(listOf("The tide is in."), engineStarts().spokenTextList)
+        assertEquals(emptyList<String>(), reader.errors)
+    }
+
+    @Test fun nothingIsReadInAVoiceTheEngineRefused() {
+        voice("on-phone", Locale.US)
+        FaultyTextToSpeech.refusesVoices = true
+        val reader = Reader("card")
+        CardSpeech.speak(context, reader, 1, "The boat can leave.", null, "en", 1.0)
+        assertEquals(emptyList<String>(), engineStarts().spokenTextList)
+        assertEquals(listOf("voice-unavailable"), reader.errors)
+    }
+
+    @Test fun aCardStillWaitingForVoicesHearsThemAfterTheAppWasAway() {
+        voice("on-phone", Locale.US)
+        val waiting = Reader("card")
+        CardSpeech.voices(context, waiting)
+        CardSpeech.shutdown()
+        CardSpeech.voices(context, Reader("another-card"))
+        engineStarts()
+        assertEquals(listOf("on-phone"), waiting.heard.single()["voices"].list.map { it["voiceURI"].text })
+    }
+}
+
+/** An engine that can end while the app holds it, as after an update, or refuse the voice it is given. */
+@Implements(TextToSpeech::class)
+class FaultyTextToSpeech : ShadowTextToSpeech() {
+    var ended = false
+
+    @Implementation public override fun getVoices(): Set<Voice>? = if (ended) null else super.getVoices()
+
+    @Implementation public override fun setVoice(voice: Voice): Int = if (refusesVoices) TextToSpeech.ERROR else super.setVoice(voice)
+
+    companion object {
+        var refusesVoices = false
     }
 }

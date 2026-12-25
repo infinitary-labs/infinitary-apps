@@ -6,6 +6,7 @@
       "area": "tasks",
       "title": "Find earlier work by any words in its record",
       "body": "Search tasks, the task board's Find a task and the phone's Tasks search now find finished work by words in its reports, cards, your answers, your messages and thread replies, not only its key, title and goal. Each row says where the words were and shows them, such as \"In a report\". Tasks whose key, title or goal holds the words still come first.",
+      "noPicture": "The picture is being taken from the built app and takes this line's place.",
       "docsSite": ["tasks-and-crewmates"],
       "provenance": { "origin": "change" }
     }

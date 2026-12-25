@@ -3,7 +3,9 @@ import type { Core } from "@core/index";
 /**
  * INF-16998's approved plan: a finger dragged sideways on a Before and After pair moves its line, and one dragged
  * up or down scrolls the card. The pair has words under it so the card is taller than the screen, and the card's
- * own script writes where the line stands as words, which each phone reads from the page.
+ * own script writes where the line stands as words, which each phone reads from the page. It writes only a changed
+ * value: WebKit records a mutation for a write of the same words, so an unguarded write calls its own observer forever
+ * and the card never draws on the iPhone.
  */
 export async function raiseCompareCard(
   core: Core,
@@ -26,7 +28,9 @@ export async function raiseCompareCard(
       <p id="line-at">Line at 50</p>${words}<script>
       new MutationObserver(function () {
         const stage = document.querySelector("[role=slider]");
-        if (stage) document.getElementById("line-at").textContent = "Line at " + stage.getAttribute("aria-valuenow");
+        const line = document.getElementById("line-at");
+        const words = stage && "Line at " + stage.getAttribute("aria-valuenow");
+        if (words && line.textContent !== words) line.textContent = words;
       }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-valuenow"] });
       </script>`,
     actions: [{ id: "seen", label: "Got it", default: true }],

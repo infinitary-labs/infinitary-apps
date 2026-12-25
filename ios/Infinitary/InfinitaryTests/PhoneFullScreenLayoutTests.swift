@@ -130,7 +130,9 @@ import XCTest
     private final class CallHome: PhoneCallLink {
         func liveVoiceState() async throws -> String { "ready" }
         func startCall(card: String?) async throws -> PhoneCallStarted { .init(started: false) }
+        // Both results `PhoneCallLink` may ask for: a waiting change to it has the home answer when it heard the speech.
         func sendSpeech(_ callID: String, _ pcm: Data) async throws {}
+        func sendSpeech(_ callID: String, _ pcm: Data) async throws -> Double? { nil }
         func showOnCall(_ callID: String, card: String?) async throws {}
         func tellOutput(_ callID: String, _ output: PhoneCallOutput) async throws {}
         func answerMove(_ callID: String, _ moveID: String, _ moved: PhoneVoiceMoved) async throws {}

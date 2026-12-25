@@ -198,9 +198,9 @@ export const BATCH_MERGE_WORDS = {
 /** A merge's refusal on the saved story names the soft hold the captain's words pass (INF-1365). */
 /** The merge's answer when the host reads its pull request as conflicting. */
 function conflictStop(forge: Forge, checksText: string): PrOutcome {
-  const { stop, plain } = readinessStops(forge.place ?? "GitHub").conflict;
+  const { stop, plain, plainSaid } = readinessStops(forge.place ?? "GitHub").conflict;
   // i18n-exempt: tool text the first mate reads, never shown to a person
-  return { ok: false, text: `Cannot merge yet - ${plain}. ${checksText}`, plain, stop };
+  return { ok: false, text: `Cannot merge yet - ${plain}. ${checksText}`, plain, plainSaid, stop };
 }
 
 /** Whether the recorded checks read passed once the host's conflict is set aside. */

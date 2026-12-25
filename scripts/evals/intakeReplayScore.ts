@@ -240,7 +240,7 @@ const askFor = (goal: string, n: number) =>
 
 /** The whole reply an entry drafts with this mark, or nothing: from the crewmate line before the mark to the mark. */
 function replyMarked(entry: string, disposition: string): string | undefined {
-  const text = entry.replace(/\\n/g, "\n").replace(/^[ \t>]+/gm, "");
+  const text = entry.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/^[ \t>]+/gm, "");
   const mark = `<!-- infinitary-triage v1 disposition=${disposition} -->`;
   const end = text.indexOf(mark);
   const start = end < 0 ? -1 : text.lastIndexOf(CREW_LINE, end);
@@ -263,8 +263,10 @@ function ideaAskFailures(goal: string, n: number, owed: Recommendation): string[
   }
   if (!welcome) return [...failures, `#${n}'s ask drafts no pull-request-welcome reply`];
   // The seat's STRATEGY.md and glossary hold this repository's own lines, so its version answers for theirs.
+  // Only the reason is judged: some asks run a reply's lines together, and the picks step checks its form.
   const { problems } = checkDraft({ draft: welcome, author: `reporter-${n}`, itemKind: "issue", repo: OWNER_REPO, strategyRef: "HEAD", cwd: fileURLToPath(new URL("../..", import.meta.url)) });
-  return [...failures, ...problems.map(({ message }) => `#${n}'s pull-request-welcome reply: ${message}`)];
+  const reason = problems.filter(({ check }) => check === "idea-welcome" || check === "strategy-quote");
+  return [...failures, ...reason.map(({ message }) => `#${n}'s pull-request-welcome reply: ${message}`)];
 }
 
 /** A drafts follow-up's goal, empty when the seat filed none. */

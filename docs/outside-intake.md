@@ -506,7 +506,7 @@ its question,
 its choices,
 for a `plan` a line that opens `Recommendation: start`,
 `Recommendation: welcome` or `Recommendation: consider rejecting` and gives the reason,
-the reply drafted under each choice,
+the whole reply drafted under each choice,
 and the brief a `start` or `later` follow-up would carry,
 under the stranger-quote rule ("Offers") and beginning with the outside request ("The outside request first");
 for a non-plain reply,
@@ -706,7 +706,9 @@ and features that clearly fit with our vision":
    A line there asks for what the idea gives people,
    and no line there,
    in `docs/principles.md` or on a page that records a choice speaks against any part of it.
-   Quote that line.
+   One that only asks for the maintainer's decision first speaks against nothing,
+   since the pick is that decision.
+   Quote the line that asks for it.
    One so broad that most ideas could claim it,
    such as one on speed or calm,
    shows no clear fit.
@@ -731,8 +733,10 @@ The recommendation decides nothing:
 each idea waits for the maintainer's pick,
 where `consider rejecting` points to `skip`.
 
-- **Only an idea that is 1 or 2 gets the `welcome` choice**,
-  and its `pr-welcome` reply names why:
+- **An idea that is 1 or 2 gets the `welcome` choice,
+  also when the recommendation is `start`,
+  and no other idea does.**
+  Its `pr-welcome` reply names why:
   it quotes the line,
   saying it is from `STRATEGY.md`,
   or links the file on `main` that already says it.

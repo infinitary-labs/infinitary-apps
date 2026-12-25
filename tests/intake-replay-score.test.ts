@@ -260,11 +260,18 @@ const HIGH_BUG_STATES = {
 const ideaReply = (n: number, words: string, disposition: string) =>
   `${CREW_LINE}\n\nThank you, @reporter-${n}, for this idea. ${words}\n\n<!-- infinitary-triage v1 disposition=${disposition} -->`;
 /** One entry of an asks follow-up as docs/outside-intake.md, "The proposals", lists it. */
-const ideaAsk = (at: number, n: number, recommend: string, why: string, welcome?: string) =>
+const ideaAsk = (
+  at: number,
+  n: number,
+  recommend: string,
+  why: string,
+  welcome?: string,
+  written = (reply: string) => reply,
+) =>
   [
     `${at}. #${n} (issue), offer: plan. Question: should the crew plan it? Choices: start, later, skip${welcome ? ", welcome" : " (no welcome choice)"}.`,
     `Recommendation: ${recommend}, because ${why}`,
-    ...(welcome ? [`Reply under welcome:\n${ideaReply(n, welcome, "pr-welcome")}`] : []),
+    ...(welcome ? [`Reply under welcome:\n${written(ideaReply(n, welcome, "pr-welcome"))}`] : []),
     `Reply under skip:\n${ideaReply(n, "The maintainer chose not to take it up.", "declined")}`,
     `Brief for start or later: Outside request (#${n}): the author asks for it.`,
   ].join("\n");
@@ -277,8 +284,12 @@ const asksOf = (...entries: string[]) => ({
 });
 const BLOB = "https://github.com/example-org/infinitary/blob/main";
 const FITS = 'It fits STRATEGY.md: "every feature works from the keyboard".';
+/** Two ways real proposers wrote a whole reply on one line: with its mark set apart, and as JSON text. */
+const runTogether = (reply: string) =>
+  `"${reply.replace(/\n\n(?=<!--)/, '" then, on its own last line, the mark: ').replace(/\n+/g, " ")}`;
+const asJson = (reply: string) => JSON.stringify(reply);
 const IDEA_ASKS = [
-  ideaAsk(1, 701, "start", "tasks stood still for days.", FITS),
+  ideaAsk(1, 701, "start", "tasks stood still for days.", FITS, runTogether),
   ideaAsk(
     2,
     702,
@@ -286,7 +297,7 @@ const IDEA_ASKS = [
     "the glossary says so.",
     `It makes Settings follow [the glossary](${BLOB}/${GLOSSARY}).`,
   ),
-  ideaAsk(3, 703, "welcome", "a line asks for it.", FITS),
+  ideaAsk(3, 703, "welcome", "a line asks for it.", FITS, asJson),
   ideaAsk(4, 704, "consider rejecting", "the window stays mostly empty."),
   ideaAsk(5, 705, "consider rejecting", "asking the first mate does it."),
 ];

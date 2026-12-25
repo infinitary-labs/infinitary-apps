@@ -88,6 +88,14 @@ describe("GitHub's batched watch reads", () => {
   it("reads a version's checks as the REST reads do, statuses, reruns and replaced runs included", async () => {
     const { forge, control, requests } = watchedGitHub(runs);
     control.statuses[HEAD] = [
+      // Two of pull request #968's statuses of Dec 25, 2026: one second, listed by id over REST.
+      {
+        context: "Contributor License Agreement",
+        state: "success",
+        created_at: CREATED,
+        updated_at: CREATED,
+      },
+      { context: "Careful review", state: "pending", created_at: CREATED, updated_at: CREATED },
       {
         context: "Journeys the change requests",
         state: "success",
@@ -105,6 +113,8 @@ describe("GitHub's batched watch reads", () => {
       ["linux-checks", "failure"],
       ["phone (1)", "pending"],
       ["build", "pending"],
+      ["Careful review", "pending"],
+      ["Contributor License Agreement", "success"],
       ["Journeys the change requests", "success"],
       ["phone · affected request (run 1)", "pending"],
       ["ci (run 1)", "pending"],

@@ -209,7 +209,7 @@ export class GitHubChecks {
         : new Map<number, ForgeCheckState>();
     const read: ForgeCheck[] = [
       ...(await this.withoutSupersededRuns(jobs, scoped, recovered)),
-      ...statuses.items.map((status) => {
+      ...inPostedOrder(statuses.items).map((status) => {
         const state = STATUS_STATES[status.state] ?? ("pending" as const);
         // A status starts when it was first posted; a settled one finished at its last change.
         return {
@@ -889,3 +889,17 @@ const STATUS_STATES: Record<string, ForgeCheckState> = {
   error: "error",
   pending: "pending",
 };
+
+/**
+ * Statuses oldest first, as REST lists them, and by name within one second.
+ * GraphQL answers them in an order of its own and names no id to sort by, and
+ * a reading whose order moved would count as a changed one (`observeChecks`).
+ */
+function inPostedOrder(statuses: readonly StatusJson[]): StatusJson[] {
+  const key = (status: StatusJson) =>
+    status.created_at ? `${status.created_at} ${status.context}` : "";
+  return [...statuses].sort((a, b) => {
+    const [left, right] = [key(a), key(b)];
+    return left < right ? -1 : left > right ? 1 : 0;
+  });
+}

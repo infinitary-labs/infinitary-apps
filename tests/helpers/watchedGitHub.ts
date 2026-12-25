@@ -236,16 +236,17 @@ export function watchedGitHub(runs: () => readonly WatchedRunFixture[], owner = 
               oid: sha,
               status: control.statuses[sha as string]
                 ? {
-                    contexts: (control.statuses[sha as string] as Record<string, string>[]).map(
-                      (status) => ({
+                    // Its order is not REST's oldest first: live answers gave the later of two first.
+                    contexts: (control.statuses[sha as string] as Record<string, string>[])
+                      .toReversed()
+                      .map((status) => ({
                         context: status.context,
                         state: upper(status.state ?? null),
                         description: status.description ?? null,
                         targetUrl: status.target_url ?? null,
                         createdAt: status.created_at,
                         updatedAt: status.updated_at,
-                      }),
-                    ),
+                      })),
                   }
                 : null,
               checkSuites: {

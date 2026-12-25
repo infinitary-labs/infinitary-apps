@@ -148,8 +148,12 @@ struct PhoneAskListTests {
         let computer = Computer(changes: [PhoneContract.taskAsksRead])
         let session = session(computer)
         session.start()
+        defer { session.stop() }
+        // Contact and the first board each ask for the list again, so both are in before it is followed: the computer's
+        // word is then all that can bring a second answer.
+        try await until("contact, with the board read") { session.contact == "in-reach" && session.board != nil }
         let following = Task { await session.followAsks() }
-        defer { following.cancel(); session.stop() }
+        defer { following.cancel() }
         try await until("the first answer") { session.taskAsks?.seq == 1 }
         #expect(session.homeListsAsks)
         computer.say(["t": "push", "seq": 1, "channel": "inf:event", "payload": ["type": "task_asks"]])

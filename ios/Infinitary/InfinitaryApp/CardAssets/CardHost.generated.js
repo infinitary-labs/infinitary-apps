@@ -382422,8 +382422,6 @@ ${startersHtml()}`;
     strictObject({
       role: literal("view"),
       deviceId: string().min(1).max(128).optional(),
-      /** This window is a page in a paired browser, which opens nothing of its computer's (docs/browser-door.md). */
-      inBrowser: literal(true).optional(),
       name: string().min(1).max(128),
       address: string().min(1).max(256),
       joinedAt: number().int().nonnegative(),

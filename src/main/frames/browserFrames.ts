@@ -18,8 +18,8 @@ import { answerFrameRequest, type FrameHosts, type FrameRequestDetails } from ".
  *
  * Documents, policies and import maps are the desktop's own, with each
  * `app-frame:` address moved to the browser's base. Module bytes are never
- * changed, so their integrity pins hold: an import map maps the scheme's
- * addresses the modules name to the base instead.
+ * changed, so their integrity pins hold: an import map maps each scheme
+ * address the modules name, one by one, to the base instead.
  */
 export class BrowserFrames implements BrowserFrameServer {
   private readonly keys = new Map<string, string>();
@@ -120,8 +120,7 @@ function scriptHash(script: string): string {
  * inline script that named the scheme in place of its old one, in its own
  * policy here and, through `hashes`, in the policy it is served with. Its
  * import map keeps the scheme's addresses as keys, which the modules import,
- * with every value and integrity address at the base, and maps the rest of
- * the scheme to the base.
+ * with every value and integrity address at the base.
  */
 export function documentInBrowser(
   html: string,
@@ -134,12 +133,17 @@ export function documentInBrowser(
     } catch {
       return whole;
     }
-    const imports: Record<string, string> = { [`${APP_FRAME_SCHEME}://`]: base };
+    // One entry for each module: a browser applies a prefix entry (`app-frame://`) only to
+    // schemes of its own, such as http, and the integrity pins name every module a frame may load.
+    const imports: Record<string, string> = {};
+    const integrity: Record<string, string> = {};
+    for (const [at, pin] of Object.entries(map.integrity ?? {})) {
+      const here = inBrowserFrames(at, base);
+      imports[at] = here;
+      integrity[here] = pin;
+    }
     for (const [from, to] of Object.entries(map.imports ?? {}))
       imports[from] = inBrowserFrames(to, base);
-    const integrity: Record<string, string> = {};
-    for (const [at, pin] of Object.entries(map.integrity ?? {}))
-      integrity[inBrowserFrames(at, base)] = pin;
     // Written between markers, so the text rewrite below leaves its keys as they are.
     return whole.replace(
       json,

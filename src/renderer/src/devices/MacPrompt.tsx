@@ -8,8 +8,8 @@ import { thisDesktop } from "../design/core/desktop";
 /** Only a live read can offer Stop. A task's older timeline lines outlive its command. */
 export function MacPrompt({ task }: { task?: { id: string } }) {
   const taskId = task?.id;
-  const mac = thisDesktop().mac;
-  const share = useShellStore((s) => screenSharingHost(s.thisMac, mac));
+  const { mac, inBrowser } = thisDesktop();
+  const share = useShellStore((s) => screenSharingHost(s.thisMac, mac && !inBrowser));
   const [prompt, setPrompt] = useState<{ computer: string; token?: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const latest = useRef(0);

@@ -62,6 +62,36 @@ describe("BrowserFrames", () => {
     expect(answer?.headers.get("access-control-allow-origin")).toBe("*");
   });
 
+  // From the held page journey's first run: Tasks and Activity never drew in a paired browser.
+  it("names each module of a panel by its own address, which a browser maps only entry by entry", async () => {
+    const lib = { "boot.mjs": "sha256-Ym9vdA==", "react.mjs": "sha256-cmVhY3Q=" };
+    const mounts = new FrameMountRegistry({
+      panels: { libPins: lib, version: "0.7.0", panelFiles: async () => null },
+    });
+    const served = new BrowserFrames(() => ({ mounts, fonts: {} }));
+    const key = served.keyOf("browser-a");
+    const mount = await served.mount("browser-a", {
+      kind: "panel",
+      title: "Tasks",
+      theme: "dark",
+      style: "",
+      panel: { source: "builtin", id: "now" },
+      config: { id: "now", reads: [], sql: [] },
+    });
+    if (!("mountId" in mount)) throw new Error(`refused: ${mount.refused}`);
+    const answer = await served.answer(`/frame/${key}/panel-${mount.mountId}/`, ORIGIN);
+    const html = (await answer?.text()) ?? "";
+    const map = JSON.parse(/<script type="importmap">(.*?)<\/script>/.exec(html)?.[1] ?? "null");
+    const at = `${ORIGIN}/frame/${key}/lib/`;
+    expect(map).toEqual({
+      imports: {
+        "app-frame://lib/boot.mjs": `${at}boot.mjs`,
+        "app-frame://lib/react.mjs": `${at}react.mjs`,
+      },
+      integrity: { [`${at}boot.mjs`]: lib["boot.mjs"], [`${at}react.mjs`]: lib["react.mjs"] },
+    });
+  });
+
   it("serves a card's picture unchanged under the key", async () => {
     const { served } = frames();
     const key = served.keyOf("browser-a");

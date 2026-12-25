@@ -8,7 +8,15 @@ import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
-import { expandDock, expectRecordBody, pressRow, recordCard, taskFact } from "./rails";
+import {
+  expandDock,
+  expectRecordBody,
+  nowRow,
+  pressRow,
+  recordCard,
+  startedLine,
+  taskFact,
+} from "./rails";
 import { RETURN_KEPT_MARKER, returnAfterKept } from "./scenarios/returnAfterKept";
 import { browserView, clickOnPage, closeSite, pageSays } from "./taskBrowser";
 import { pressKey } from "./windowKeys";
@@ -19,6 +27,8 @@ import { pressKey } from "./windowKeys";
  * review's held-page-file-scenario-missing finding on the approved plan for
  * opening the first mate in a browser: the press opens that browser's own
  * picker, and the page on the first mate's computer gets the picked file.
+ * On the way it reads a row in Tasks and in Activity, which a browser draws
+ * from the door's frames (docs/browser-door.md, "Frames").
  */
 
 const SITE = `<!doctype html><title>Sign in</title><h1>Sign in</h1>
@@ -68,7 +78,14 @@ test("a page held from a paired browser gets the file picked in that browser", a
       );
       return row ? window.infinitary.tasks.detail(row.id) : null;
     }, title)) as TaskDetail;
+    // The captain's choice on the review (2026-12-22): panels show in a browser too. Both draw
+    // their own rows, read inside each panel's frame.
     await expandDock(tab, "now");
+    await expect(nowRow(tab, task.key)).toBeVisible();
+    await expect(startedLine(tab, task.key)).toBeVisible();
+    // The tab has its own window's buttons, so the page draws none of the app's.
+    await expect(tab.locator("[data-window-controls]")).toHaveCount(0);
+
     await pressRow(tab, task.key);
     await expect(recordCard(tab)).toHaveAttribute("data-task-record", task.id);
     await expectRecordBody(tab);

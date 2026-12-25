@@ -11,7 +11,7 @@ import { textDirection } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
 import { computerLanguage, defaultLanguage, startLanguage } from "@shared/i18n/start";
 import { boundCommand, isShellCommand, type KeyPress } from "@shared/keyboard";
-import { desktopConventions, PLATFORM_ATTRIBUTE } from "@shared/platform";
+import { desktopConventions, IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@shared/platform";
 import { WINDOW_ASK_LIVE } from "@shared/windowAsks";
 import { createApi } from "../preload/api";
 import { forgetKey, keepKey, keptKey, newKeys, publicKeyText } from "./browserKey";
@@ -134,6 +134,7 @@ async function start(): Promise<void> {
   const language = defaultLanguage(computer);
   const root = document.documentElement;
   root.setAttribute(PLATFORM_ATTRIBUTE, platform);
+  root.setAttribute(IN_BROWSER_ATTRIBUTE, "");
   root.setAttribute("lang", language);
   root.setAttribute("dir", textDirection(language));
 
@@ -162,7 +163,6 @@ async function start(): Promise<void> {
   let controlOff = false;
   const thisMac = () => ({
     role: "view" as const,
-    inBrowser: true as const,
     deviceId: key.browserId,
     name: welcome?.name ?? location.hostname,
     address: location.host,

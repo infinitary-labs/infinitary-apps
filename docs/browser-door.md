@@ -141,7 +141,7 @@ A request the desktop app's own program answers is answered in the page (`answer
   in the newest tab of that browser,
   and none when that tab was not just pressed,
   since a browser opens its picker only after a press (`tests/e2e/browser-door-page-file.spec.ts`);
-- no Open Screen Sharing beside a Mac's permission question (`inBrowser`, `src/shared/thisMac.ts`);
+- no Minimize, Maximize or Close window buttons, and no Open Screen Sharing beside a Mac's permission question (`inBrowser`, `src/renderer/src/design/core/desktop.ts`);
 - the keys the window takes anywhere, matched in the page.
 
 ## Frames
@@ -164,7 +164,11 @@ Removing the browser forgets its key and ends its mounts; the app's next start m
   its inline scripts' hashes made again for the addresses they now name,
   and `sandbox allow-scripts` in its policy,
   so it has no origin even opened outside its frame.
-  Its import map keeps the scheme's addresses its modules import, which map to the base; module bytes are never changed, so their integrity pins hold.
+  Its import map names each pinned module at the scheme's address its modules import,
+  mapped to the base,
+  since a browser maps a whole prefix only for schemes of its own;
+  module bytes are never changed,
+  so their integrity pins hold.
 - A `srcdoc` card body the window writes itself (`windowFrameDocument`,
   `src/shared/browserFrames.ts`) loads its pictures,
   typefaces and policy from the base,

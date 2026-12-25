@@ -464,7 +464,7 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
   "inf:devices:browser-files":
     "The first mate asks it over the connection, and the bridge answers it with this browser's own picker.",
   "inf:devices:screen-sharing":
-    "Open Screen Sharing shows only in the app's own window: screenSharingHost answers none for a browser.",
+    "Open Screen Sharing shows only in the app's own window, never where thisDesktop says inBrowser.",
   "inf:devices:confirm-move": "The window's page never asks it; the desktop program does.",
   "inf:devices:secret-recovery":
     "The first mate asks it only of an approving computer's program, and a browser is on no devices list.",

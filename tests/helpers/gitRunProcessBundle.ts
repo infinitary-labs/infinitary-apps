@@ -2,8 +2,12 @@ import { join, resolve } from "node:path";
 import { build } from "vite";
 import { scratchDir } from "./scratchDirs";
 
-/** The process that runs the app's gits (src/core/workspace/gitRunProcess.ts), bundled as the app builds it. */
-export async function bundleGitRunProcess(): Promise<string> {
+/**
+ * The process that runs the app's gits, bundled as the app builds it. The test names its `entry`:
+ * scripts/unit-reach.ts reads the paths a test names itself, not a helper's, to choose what a
+ * change to that file runs.
+ */
+export async function bundleGitRunProcess(entry: string): Promise<string> {
   const root = resolve(__dirname, "../..");
   const outDir = scratchDir("infinitary-git-run-process-");
   await build({
@@ -15,7 +19,7 @@ export async function bundleGitRunProcess(): Promise<string> {
     },
     ssr: { noExternal: true, target: "node" },
     build: {
-      ssr: resolve(root, "src/core/workspace/gitRunProcess.ts"),
+      ssr: resolve(root, entry),
       outDir,
       emptyOutDir: false,
       minify: false,

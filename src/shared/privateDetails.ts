@@ -72,8 +72,9 @@ function pathNames(separator: string, afterBackslash: string): { folder: string;
 
 /** A sign or space a shell reads as part of a name after a backslash: `Application\ Support`. */
 const SHELL_ESCAPE = `\\\\(?:[^${LETTER}\\s\\\\/"'\`]| |'(?=[${LETTER}]))`;
-const NAMES = pathNames("/", SHELL_ESCAPE);
-const WINDOWS_NAMES = pathNames(String.raw`\\`, "(?!)");
+// Marked pure so that the phones' pages, which read this module and find no path, leave the path patterns out.
+const NAMES = /* @__PURE__ */ pathNames("/", SHELL_ESCAPE);
+const WINDOWS_NAMES = /* @__PURE__ */ pathNames("\\\\", "(?!)");
 const PATHS = [
   new RegExp(`${PATH_START}~${NAMES.rest}`, "gu"),
   // From the root, two names at least, the first in plain letters: `f(x)/g(x)` and `/[a-z]+/g` are no paths.

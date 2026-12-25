@@ -208,9 +208,9 @@ X11 takes the same path so the Linux journeys check it, and a Windows-only test 
 The Mac draws the hidden copy as a hidden capturer.
 The offscreen copy waits for its framed panels' fonts and two animation frames before the screenshot, since a picture taken as soon as its own fonts were ready could miss a framed panel's content.
 A picture's steps - the reads of the live window, the copy's load, its fonts and the screenshot - share one 20-second bound (`CaptureDeadline`, `src/main/host/panelCaptureWait.ts`), and a step that outlasts it ends the capture with words naming the step that never finished.
-A Pi crewmate's stop waits for its running tool, so Pi hands its tools the turn's stop (`piToolOf`), and a capture ends on it at once.
+A Pi crewmate's stop waits for its running tool, so the home's stop order ends a capture at once: an interrupt, Cancel or settle aborts the turn's stop order (`CrewTurn.stopOf`) before the session hears it.
 The first mate withdraws its ask of the window, a capture taken in the same program ends its waiting step, and the tool answers that the turn was stopped (`CAPTURE_STOPPED_REASON`).
-A Claude crewmate's stop never waits for a tool (`docs/claude-client.md`).
+Pi's own turn cancellation still reaches no tool (`piToolOf`), and a Claude crewmate's stop never waits for a tool (`docs/claude-client.md`).
 
 **Built apart.**
 The build runs apart from the captain's rails, and the captain's panel takes the new version only when the build is ready (the captain, 2026-10-07: "it should work in isolation and flip it into my live panel only when it's ready").

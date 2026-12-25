@@ -75,6 +75,8 @@ describe.runIf(process.platform === "win32")("a docked panel's pictures on Windo
     app = await _electron.launch({
       executablePath: ELECTRON,
       args: [main, `--user-data-dir=${join(dir, "data")}`],
+      // Playwright deletes NODE_OPTIONS from the env it is given, which defaults to this worker's own.
+      env: { ...process.env },
     });
     await app.evaluate(
       async ({ app: electronApp, BrowserWindow }, input) => {

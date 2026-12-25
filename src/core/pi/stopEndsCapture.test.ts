@@ -7,7 +7,10 @@
  * no request. The reporter expected interrupts that take effect and a
  * message that is not lost. A real Pi session on a loopback stand-in for the
  * Codex service runs the real capture_panel through the real PanelBuildTools
- * and OwnWindow, whose window never answers.
+ * and OwnWindow, whose window never answers, under the turn's stop order as
+ * the crewmate's hooks pass it (`CrewToolHooks`), and is stopped as an
+ * interrupt stops it (`CrewStops`): the stop asked of the turn, then the
+ * session told.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -23,6 +26,7 @@ import {
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { BrowserViewer } from "../browser/browserViews";
+import { CrewTurn } from "../orchestrator/crewTurn";
 import { OwnWindow } from "../ownWindow";
 import { CAPTURE_STOPPED_REASON, PanelBuildTools } from "../personal/panelBuildTools";
 import { PanelMountsHolder } from "../personal/panelMounts";
@@ -133,10 +137,12 @@ it("a stop ends a capture its window never answers at once, and hands back the m
     changes: ["window-panel-capture"],
   } as unknown as BrowserViewer);
   const tools = buildTools(ownWindow);
+  const turn = new CrewTurn("idle");
+  turn.begin([1]);
   const results: string[] = [];
   const capture = capturePanelToolFor().bind({
     onCapturePanel: async (input: { id: string }, signal?: AbortSignal) => {
-      const result = await tools.capture(input.id, "task-1507", signal);
+      const result = await tools.capture(input.id, "task-1507", turn.stopOf(signal));
       results.push(renderCaptureText(result));
       return result;
     },
@@ -156,6 +162,7 @@ it("a stop ends a capture its window never answers at once, and hands back the m
   const prompt = session.prompt("Photograph the Tokyo clock panel with capture_panel.");
   await windowAsked;
   await session.steer(STEER);
+  turn.request("stop");
   await session.abort();
   await prompt;
 

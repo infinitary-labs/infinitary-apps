@@ -21,12 +21,12 @@ import {
   type RemoteLoginConfirmQuestion,
   type RemoteLoginCopy,
   type RemoteLoginDoing,
+  type RemoteLoginLine,
   type RemoteLoginPasswordQuestion,
   type RemoteLoginReach,
   type RemoteLoginRefusal,
   type RemoteLoginStage,
   type RemoteLoginUpdateOptions,
-  type RemoteLoginLine,
   readWorkOutcome,
   remoteLoginEnglish,
   remoteLoginLineFacts,
@@ -849,8 +849,7 @@ export class RemoteLogin {
       });
     if (outcome === "unremoved")
       for (const line of remoteLoginSaid.notAllRemovedThere(named, 0)) say(line, "warn");
-    else if (typeof outcome === "number")
-      say(remoteLoginSaid.removedThere(named, outcome), "info");
+    else if (typeof outcome === "number") say(remoteLoginSaid.removedThere(named, outcome), "info");
     return "done";
   }
 

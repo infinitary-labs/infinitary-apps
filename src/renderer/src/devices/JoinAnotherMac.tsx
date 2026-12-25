@@ -522,9 +522,7 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
       <div className="fm-join-group" data-join-another-mac="closed">
         <div className="fm-join-row" data-join-chips-alone={setUp ? "" : undefined}>
           <MicroLabel>
-            {props.another
-              ? m.devicesFirstMatesAdd()
-              : m.devicesJoinElsewhere()}
+            {props.another ? m.devicesFirstMatesAdd() : m.devicesJoinElsewhere()}
           </MicroLabel>
           <div className="fm-connect-chips" data-connect-chips="stage">
             {setUp && (
@@ -642,10 +640,7 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
       {step.step === "confirm" && step.workOnly && (
         <div data-join-work-only="">
           <p className="fm-join-head">
-            {withAddress(
-              m.devicesJoinWorkOnly({ address: step.address }),
-              step.address,
-            )}
+            {withAddress(m.devicesJoinWorkOnly({ address: step.address }), step.address)}
           </p>
           <p className="fm-join-sub">{m.devicesJoinWorkOnlySay()}</p>
           <div className="fm-join-buttons">
@@ -668,14 +663,10 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
           <p className="fm-join-head">
             {withAddress(joinConfirmWords(step.address, step.alsoPrivate === true), step.address)}
           </p>
-          <p className="fm-join-sub">
-            {m.devicesJoinShows()}
-          </p>
+          <p className="fm-join-sub">{m.devicesJoinShows()}</p>
           {step.runsWork && <p className="fm-join-sub">{joinRunsWorkWords()}</p>}
           <p className="fm-join-sub">
-            {(step.keeps ?? props.another)
-              ? m.devicesJoinKeepsOthers()
-              : m.devicesJoinKeepHere()}
+            {(step.keeps ?? props.another) ? m.devicesJoinKeepsOthers() : m.devicesJoinKeepHere()}
           </p>
           <div className="fm-join-buttons">
             <Button
@@ -695,10 +686,7 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
       {step.step === "reaching" && (
         <div role="status">
           <p className="fm-join-head">
-            {withAddress(
-              m.devicesJoinReaching({ address: step.address }),
-              step.address,
-            )}
+            {withAddress(m.devicesJoinReaching({ address: step.address }), step.address)}
           </p>
           <p className="fm-join-sub">{m.devicesJoinMoment()}</p>
         </div>

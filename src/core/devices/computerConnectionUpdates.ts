@@ -126,7 +126,11 @@ export class ComputerConnectionUpdates {
       lines: readonly [RemoteLoginLine, RemoteLoginLine],
     ): never => {
       this.host.sayRefusal(device, lines);
-      throw new RemoteLoginRefusedError(refusal, lines, lines.map(englishRemoteLoginLine).join(" "));
+      throw new RemoteLoginRefusedError(
+        refusal,
+        lines,
+        lines.map(englishRemoteLoginLine).join(" "),
+      );
     };
     const packageMissing = (retry = false): never =>
       refused("failed", remoteLoginSaid.packageCopyMissing(label, retry));
@@ -353,7 +357,11 @@ export class ComputerConnectionUpdates {
       lines: readonly [RemoteLoginLine, RemoteLoginLine],
     ): never => {
       this.host.sayRefusal(device, lines);
-      throw new RemoteLoginRefusedError(refusal, lines, lines.map(englishRemoteLoginLine).join(" "));
+      throw new RemoteLoginRefusedError(
+        refusal,
+        lines,
+        lines.map(englishRemoteLoginLine).join(" "),
+      );
     };
     const version = work.version(device.id);
     if (!version)

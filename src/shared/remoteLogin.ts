@@ -7,13 +7,7 @@ import { currentLanguage, inLanguage } from "./i18n/current.ts";
 import { formatList } from "./i18n/format.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
-import {
-  SAID_WORDS,
-  type Said,
-  type SaidPart,
-  said,
-  saidPart,
-} from "./i18n/said";
+import { SAID_WORDS, type Said, type SaidPart, said, saidPart } from "./i18n/said";
 
 /**
  * Adding a Mac or a Linux computer by its address over SSH (docs/devices.md,
@@ -656,7 +650,10 @@ export function linuxNeedNames(missing: readonly string[], installs: LinuxInstal
  */
 function listed(names: readonly string[]): SaidPart {
   const english = inLanguage(SOURCE_LANGUAGE, () => formatList(names));
-  return { m: SAID_WORDS, a: { [currentLanguage()]: formatList(names), [SOURCE_LANGUAGE]: english } };
+  return {
+    m: SAID_WORDS,
+    a: { [currentLanguage()]: formatList(names), [SOURCE_LANGUAGE]: english },
+  };
 }
 
 /** A computer named for the words: its label, or the address it was added at before it has one. */
@@ -886,12 +883,16 @@ export function wordedRemoteLoginLine(line: RemoteLoginLine): string {
 
 /** A line's English, for what a model reads and the feed keeps beside the fact. */
 export function englishRemoteLoginLine(line: RemoteLoginLine): string {
-  return typeof line === "string" ? line : (inLanguage(SOURCE_LANGUAGE, () => wordFact(line)) ?? "");
+  return typeof line === "string"
+    ? line
+    : (inLanguage(SOURCE_LANGUAGE, () => wordFact(line)) ?? "");
 }
 
 /** A line as an event carries it: its English, and its fact for each reader to word. */
 export function remoteLoginLineFacts(line: RemoteLoginLine): { text: string; said?: Said } {
-  return typeof line === "string" ? { text: line } : { text: englishRemoteLoginLine(line), said: line };
+  return typeof line === "string"
+    ? { text: line }
+    : { text: englishRemoteLoginLine(line), said: line };
 }
 
 const computer = PLACE_SAID.this;
@@ -1261,7 +1262,10 @@ export const remoteLoginSaid = {
           said("remoteLoginOtherFirstMateNext"),
         ];
       case "still-answers":
-        return [said("remoteLoginStillAnswers", { address }), said("remoteLoginOtherFirstMateNext")];
+        return [
+          said("remoteLoginStillAnswers", { address }),
+          said("remoteLoginOtherFirstMateNext"),
+        ];
       case "in-reach":
         return [said("remoteLoginInReach", { name }), said("remoteLoginNothingChangedThere")];
       case "same-user":
@@ -1289,11 +1293,17 @@ export const remoteLoginSaid = {
           said("remoteLoginNothingChanged"),
         ];
       case "out-of-reach":
-        return [said("remoteLoginOutOfReach", { name, computer }), said("remoteLoginOutOfReachNext")];
+        return [
+          said("remoteLoginOutOfReach", { name, computer }),
+          said("remoteLoginOutOfReachNext"),
+        ];
       case "not-updatable":
         return [said("remoteLoginNotUpdatable", { name }), said("remoteLoginNotUpdatableNext")];
       case "current":
-        return [said("remoteLoginCurrent", { name, computer }), said("remoteLoginNothingChangedThere")];
+        return [
+          said("remoteLoginCurrent", { name, computer }),
+          said("remoteLoginNothingChangedThere"),
+        ];
       case "failed":
         if (at.doing === "address")
           return [
@@ -1337,4 +1347,7 @@ function wordedWith<T extends Record<string, (...args: never[]) => unknown>>(
 export const remoteLoginWords = /* @__PURE__ */ wordedWith(remoteLoginSaid, wordedRemoteLoginLine);
 
 /** `remoteLoginSaid` in English, for what a model reads and the feed's English beside each fact. */
-export const remoteLoginEnglish = /* @__PURE__ */ wordedWith(remoteLoginSaid, englishRemoteLoginLine);
+export const remoteLoginEnglish = /* @__PURE__ */ wordedWith(
+  remoteLoginSaid,
+  englishRemoteLoginLine,
+);

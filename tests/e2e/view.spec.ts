@@ -25,6 +25,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import {
   backWords,
   changesOffWords,
+  joinConfirmWords,
   joinRefusalWords,
   joinRunsWorkWords,
   leftLine,
@@ -339,7 +340,8 @@ test("a second Mac joins at its first launch, controls this Firstmate, rides out
       await field.fill(invite.link);
       await page.getByRole("button", { name: "Continue" }).click();
       await expect(page.locator('[data-join-another-mac="confirm"]')).toContainText(
-        "Your first mate stays on the computer at",
+        // The question's words before the address the link names.
+        joinConfirmWords("\n", false).split("\n")[0] ?? "",
       );
       await page.getByRole("button", { name: "Control it from here" }).click();
       // The window starts over as the other Mac's.
@@ -689,7 +691,9 @@ test("a Mac joined at its first launch also runs that Mac's work, and one a comm
       await page.locator("[data-join-chip]").click();
       await page.getByLabel(`The link from your other ${COMPUTER.one}`).fill(invite.link);
       await page.getByRole("button", { name: "Continue" }).click();
-      await expect(page.locator('[data-join-another-mac="confirm"]')).toContainText(joinRunsWorkWords());
+      await expect(page.locator('[data-join-another-mac="confirm"]')).toContainText(
+        joinRunsWorkWords(),
+      );
       await page.getByRole("button", { name: "Control it from here" }).click();
       await expect(topLine(page)).toHaveAttribute("data-remote-control", "in-reach");
       await expect

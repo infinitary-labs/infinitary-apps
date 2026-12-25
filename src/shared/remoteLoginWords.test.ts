@@ -201,10 +201,10 @@ describe("the Remote Login lines in every language", () => {
     };
     const feed = feedLineFrom(event);
     expect(feed?.text).toBe("Reaching sam@mini.local with your SSH key.");
-    expect(inLanguage("ja", () => wordedLine(feed!))).toBe(
+    expect(inLanguage("ja", () => wordedLine(feed ?? { text: "" }))).toBe(
       inLanguage("ja", () => wordedRemoteLoginLine(remoteLoginSaid.reaching("sam@mini.local"))),
     );
-    expect(inLanguage("ja", () => wordedLine(feed!))).not.toBe(feed?.text);
+    expect(inLanguage("ja", () => wordedLine(feed ?? { text: "" }))).not.toBe(feed?.text);
   });
 });
 

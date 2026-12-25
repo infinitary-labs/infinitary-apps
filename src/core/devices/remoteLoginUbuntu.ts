@@ -10,12 +10,12 @@ import {
   REMOTE_LOGIN_TIME_LIMIT_MS,
   type RemoteLoginAddAnswer,
   type RemoteLoginCopy,
+  type RemoteLoginLine,
   type RemoteLoginPasswordQuestion,
   type RemoteLoginReach,
   type RemoteLoginRefusal,
   type RemoteLoginStage,
   readWorkOutcome,
-  type RemoteLoginLine,
   remoteLoginSaid,
 } from "@shared/remoteLogin";
 import { copyCount } from "./appArchive";

@@ -28,12 +28,12 @@ import * as m from "@shared/i18n/messages.generated";
 import { englishOf, said } from "@shared/i18n/said";
 import { parseInvokeRequest } from "@shared/ipc";
 import {
+  englishRemoteLoginLine,
   type PackageUpdateAddressQuestion,
   parseRemoteLoginAddress,
   type RemoteLoginConfirmQuestion,
-  type RemoteLoginPasswordQuestion,
-  englishRemoteLoginLine,
   type RemoteLoginLine,
+  type RemoteLoginPasswordQuestion,
   type RemoteLoginUpdateOptions,
   remoteLoginLineFacts,
   remoteLoginSaid,
@@ -608,7 +608,12 @@ export class Computers {
         sayUpdate: (event) => this.sayUpdate(event),
         refused: (refusal, lines, uncertain = false) => {
           this.sayRefusal(device, lines);
-          throw new RemoteLoginRefusedError(refusal, lines, lines.map(englishRemoteLoginLine).join(" "), uncertain);
+          throw new RemoteLoginRefusedError(
+            refusal,
+            lines,
+            lines.map(englishRemoteLoginLine).join(" "),
+            uncertain,
+          );
         },
         current,
         ranThisVersion: () => this.updates.ranThisVersion(device),

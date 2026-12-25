@@ -2008,7 +2008,15 @@ Linux keeps its current delivery path, and a Mac a command added downloads over 
    Still on another version after three minutes, the feed says which version it sees rather than claiming the update installed.
    If it is not in reach, the feed says that it has not come back after the update, and one with no background to start it again says it runs the new copy once it is started there again.
 
-Each step is a `device_update` feed line, a count with its `copy` and its `run`, and each refusal two `warn` lines that `inf:devices:update` answers as typed data too (`remoteLoginSaid.refused`): `out-of-reach`, `current` (it runs this Mac's version already), `not-updatable`, `cannot-send` (another Mac, from a copy of Infinitary with no bundle to send), and `failed` (the computer could not get or keep the copy).
+Each step is a `device_update` feed line,
+a count with its `copy` and its `run`,
+and each refusal two `warn` lines that `inf:devices:update` answers as typed data too (`remoteLoginSaid.refused`):
+`out-of-reach`,
+`current` (it runs this Mac's version already),
+`not-updatable`,
+`cannot-send` (another Mac,
+from a copy of Infinitary with no bundle to send),
+and `failed` (the computer could not get or keep the copy).
 A turn running there is cut off, as when that computer restarts.
 
 ### Keeping a copy on a Linux package computer

@@ -1,10 +1,5 @@
 import { randomUUID } from "node:crypto";
-import {
-  type DeviceChip,
-  type DeviceView,
-  deviceLabel,
-  deviceLabelSaid,
-} from "@shared/devices";
+import { type DeviceChip, type DeviceView, deviceLabel, deviceLabelSaid } from "@shared/devices";
 import { said } from "@shared/i18n/said";
 import {
   type RemoteLoginLine,

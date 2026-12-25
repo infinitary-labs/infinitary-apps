@@ -65,9 +65,7 @@ test("Japanese first launch joins another computer and reports its connection", 
     const join = page.locator('[data-join-another-mac="paste"]');
     await expect(join).toBeVisible();
     await atRest(join);
-    await expect(join).toContainText(
-      inLanguage("ja", () => m.devicesJoinPasteHead()),
-    );
+    await expect(join).toContainText(inLanguage("ja", () => m.devicesJoinPasteHead()));
     await windowShot(page, test.info().outputPath("evidence", "join.png"));
     await join.locator("input").fill(invite.link);
     await join.locator('button[type="submit"]').click();

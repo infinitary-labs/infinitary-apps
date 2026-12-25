@@ -100,14 +100,15 @@ import XCTest
                 return Double(calm) * PhoneWaitDeadline.tick >= 1
             }
         }
-        /// How often the shown card, and the stage around it, drew for what `command` had the computer send.
-        func draws(_ command: String, _ landed: ([String: Any]) -> Bool) async throws -> (card: Int, stage: Int) {
+        /// How often the shown card, the stage around it and the workspace around that drew for what `command` had the
+        /// computer send.
+        func draws(_ command: String, _ landed: ([String: Any]) -> Bool) async throws -> (card: Int, stage: Int, all: Int) {
             try await still()
             drawn = [:]
             let reply = try await home(command)
             try await until("\(command) landing") { landed(reply) }
             try await still()
-            return (drawn["card"] ?? 0, drawn["cards"] ?? 0)
+            return (drawn["card"] ?? 0, drawn["cards"] ?? 0, drawn["workspace"] ?? 0)
         }
 
         try await until("the shown card's first draw") { drawn["card"] != nil }
@@ -120,7 +121,8 @@ import XCTest
         let task = try await draws("board-task") { reply in session.board?.tasks.contains { $0.id == reply["id"] as? String } == true }
         XCTAssertEqual([task.card, task.stage], [0, 0], "A task update drew Home's stage again")
         let new = try await draws("full-list-card") { reply in session.cards.contains { $0.id == reply["card"] as? String } }
-        XCTAssertGreaterThan(new.stage, 0, "The stage counts the new card")
+        XCTAssertEqual(new.stage, 1, "The stage draws once, to count the new card")
+        XCTAssertEqual(new.all, 0, "A new card drew the whole workspace again")
         XCTAssertEqual(new.card, 0, "A new card drew the card on screen again")
 
         // The other side of the rule: a message on the shown card draws it.

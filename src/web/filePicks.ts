@@ -37,14 +37,15 @@ function base64Of(part: Blob): Promise<string> {
  * a time, as `BrowserPicks` answers it on a desktop view.
  */
 export class FilePicks {
-  private held: { id: string; files: File[]; offset: number } | null = null;
+  /** Each pick by its id: the captain can hold two pages, each reading its own pick at once. */
+  private readonly held = new Map<string, { files: File[]; offset: number }>();
 
   constructor(private readonly choose: (multiple: boolean) => Promise<File[]> = pickFiles) {}
 
   async answer(args: readonly unknown[]): Promise<BrowserFileAnswer> {
     const [request] = parseInvokeRequest("inf:devices:browser-files", args);
     if (request.kind === "release") {
-      if (this.held?.id === request.id) this.held = null;
+      this.held.delete(request.id);
       return null;
     }
     if (request.kind === "next") return this.next(request.id);
@@ -54,31 +55,31 @@ export class FilePicks {
     const files = await this.choose(request.multiple);
     if (files.length === 0) return null;
     const id = crypto.randomUUID();
-    this.held = { id, files, offset: 0 };
+    this.held.set(id, { files, offset: 0 });
     return this.next(id);
   }
 
   private async next(id: string): Promise<BrowserFileAnswer> {
-    const pick = this.held;
+    const pick = this.held.get(id);
     const file = pick?.files[0];
-    if (pick?.id !== id || !file) return null;
+    if (!pick || !file) return null;
     const { offset } = pick;
     const end = Math.min(offset + FILE_PIECE_BYTES, file.size);
     let data: string;
     try {
       data = await base64Of(file.slice(offset, end));
     } catch {
-      this.held = null;
+      this.held.delete(id);
       return null;
     }
-    if (this.held !== pick) return null;
+    if (!this.held.has(id)) return null;
     pick.offset = end;
     if (end === file.size) {
       pick.files.shift();
       pick.offset = 0;
     }
     const last = pick.files.length === 0;
-    if (last) this.held = null;
+    if (last) this.held.delete(id);
     return { id, name: plainName(file.name), size: file.size, offset, data, last };
   }
 }

@@ -76,6 +76,27 @@ test("two picked files arrive whole, a piece at a time, under names with no path
   expect(await asked(picks, { kind: "next", id: first.id })).toEqual({ ok: true, result: null });
 });
 
+// From the careful review's second-pick-drops-first finding.
+test("two held pages each get their own pick while both are still sending", async () => {
+  const picked = [
+    [new File(["plan"], "plan.txt"), new File(["map"], "map.txt")],
+    [new File(["bill"], "bill.txt"), new File(["note"], "note.txt")],
+  ];
+  const picks = new FilePicks(async () => picked.shift() ?? []);
+  await press();
+  const one = pieceOf(await asked(picks, { kind: "choose", multiple: true }));
+  await press();
+  const two = pieceOf(await asked(picks, { kind: "choose", multiple: true }));
+  const oneNext = pieceOf(await asked(picks, { kind: "next", id: one.id }));
+  const twoNext = pieceOf(await asked(picks, { kind: "next", id: two.id }));
+  expect([one, two, oneNext, twoNext].map(({ name, data }) => [name, atob(data)])).toEqual([
+    ["plan.txt", "plan"],
+    ["bill.txt", "bill"],
+    ["map.txt", "map"],
+    ["note.txt", "note"],
+  ]);
+});
+
 test("a cancelled or released pick, or one with no press before it, gives the page nothing", async () => {
   const nothing = { ok: true, result: null };
   const cancelled = new FilePicks(async () => []);

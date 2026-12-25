@@ -140,7 +140,7 @@ A request the desktop app's own program answers is answered in the page (`answer
   "A page that asks for a file"),
   in the newest tab of that browser,
   and none when that tab was not just pressed,
-  since a browser opens its picker only after a press;
+  since a browser opens its picker only after a press (`tests/e2e/browser-door-page-file.spec.ts`);
 - no Open Screen Sharing beside a Mac's permission question (`inBrowser`, `src/shared/thisMac.ts`);
 - the keys the window takes anywhere, matched in the page.
 

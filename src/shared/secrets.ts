@@ -1376,6 +1376,13 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   get unconfirmed() {
     return m.secretsApprovalUnconfirmed();
   },
+  /**
+   * While an allow pressed on a use card waits for the system's prompt, its
+   * own or one already open: on the card and in the status line.
+   */
+  get promptOpen() {
+    return m.secretsApprovalPromptOpen();
+  },
   get changed() {
     return m.secretsApprovalChanged();
   },

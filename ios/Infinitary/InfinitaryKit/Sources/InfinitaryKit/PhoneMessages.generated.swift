@@ -5655,6 +5655,7 @@ public enum PhoneMessages {
     public static func `secretsApprovalNotKeptUnavailable`() -> String { PhoneWords.format("secretsApprovalNotKeptUnavailable", []) }
     public static func `secretsApprovalNotKeptUnconfirmed`() -> String { PhoneWords.format("secretsApprovalNotKeptUnconfirmed", []) }
     public static func `secretsApprovalOnce`() -> String { PhoneWords.format("secretsApprovalOnce", []) }
+    public static func `secretsApprovalPromptOpen`() -> String { PhoneWords.format("secretsApprovalPromptOpen", []) }
     public static func `secretsApprovalRead`(`uses`: Int) -> String { PhoneWords.format("secretsApprovalRead", [`uses`]) }
     public static func `secretsApprovalReason`() -> String { PhoneWords.format("secretsApprovalReason", []) }
     public static func `secretsApprovalReasonCrewmate`() -> String { PhoneWords.format("secretsApprovalReasonCrewmate", []) }
@@ -15405,6 +15406,7 @@ extension PhoneWords {
         "secretsApprovalNotKeptUnavailable": [],
         "secretsApprovalNotKeptUnconfirmed": [],
         "secretsApprovalOnce": [],
+        "secretsApprovalPromptOpen": [],
         "secretsApprovalRead": ["uses"],
         "secretsApprovalReason": [],
         "secretsApprovalReasonCrewmate": [],

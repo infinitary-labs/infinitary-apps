@@ -246,6 +246,8 @@
   "taskOverrideDirectionVersion": "يتجاوز توجيهك d:{direction} {holds} في هذه النسخة، إلى أن يُعدَّل أو يُستبعَد: «{words}»",
   "taskPinPin": "تثبيت",
   "taskPinUnpin": "إلغاء التثبيت",
+  "taskPostureAdvice": "المشورة تجري على {model}",
+  "taskPostureAdviceStarting": "المشورة تبدأ",
   "taskPostureChangesRequested": "طلب {who} تغييرات",
   "taskPostureChangesRequestedUnnamed": "طُلبت تغييرات",
   "taskPostureCrashHeld": "توقّف التطبيق فجأة مرتين أثناء دورها",

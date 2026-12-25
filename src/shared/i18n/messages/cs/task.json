@@ -212,6 +212,8 @@
   "taskOverrideDirectionVersion": "Díky vaší zásadě d:{direction} už tuto verzi nezadržují: {holds}. Platí to, dokud zásada nedostane novou revizi nebo nebude vyřazena: „{words}“",
   "taskPinPin": "Připnout",
   "taskPinUnpin": "Odepnout",
+  "taskPostureAdvice": "Rada běží na modelu {model}",
+  "taskPostureAdviceStarting": "Rada se spouští",
   "taskPostureChangesRequested": "Změny požaduje {who}",
   "taskPostureChangesRequestedUnnamed": "Požadovány změny",
   "taskPostureCrashHeld": "Aplikace se během jeho kola dvakrát nečekaně ukončila",

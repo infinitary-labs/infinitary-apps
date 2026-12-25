@@ -309,20 +309,30 @@ export function refreshPlanCard(
     );
   if (sameActions && body === card.body) return;
   cards.put({ ...card, actions, body }, { revise: true });
-  // What was kept with the offer the card showed - the plan's parts and a
-  // marked yes - stays the card's at the new one.
-  const delivery = tasks.get(plannerId)?.delivery;
-  const offerId = cards.get(shown.cardId)?.offerId;
+  carryOffer(tasks, plannerId, shown.cardId, cards.get(shown.cardId)?.offerId);
+}
+
+/**
+ * What was kept with the offer a card showed - a plan's parts and a marked
+ * yes - stays the card's at the offer a host redraw gave it.
+ */
+export function carryOffer(
+  tasks: Tasks,
+  taskId: string,
+  cardId: string,
+  offerId: string | undefined,
+): void {
   if (!offerId) return;
+  const delivery = tasks.get(taskId)?.delivery;
   const offer = delivery?.requiredActionOffer;
-  if (offer?.cardId === shown.cardId && offer.offerId !== offerId)
-    tasks.delivery.recordPermissionRecords(plannerId, {
+  if (offer?.cardId === cardId && offer.offerId !== offerId)
+    tasks.delivery.recordPermissionRecords(taskId, {
       requiredActionOffer: { ...offer, offerId },
     });
-  const allowance = delivery?.allowanceOffers?.find((entry) => entry.card === shown.cardId);
+  const allowance = delivery?.allowanceOffers?.find((entry) => entry.card === cardId);
   if (allowance && allowance.offer !== offerId) {
     const { card: _card, ...kept } = allowance;
-    tasks.delivery.offerAllowance(plannerId, shown.cardId, { ...kept, offer: offerId });
+    tasks.delivery.offerAllowance(taskId, cardId, { ...kept, offer: offerId });
   }
 }
 

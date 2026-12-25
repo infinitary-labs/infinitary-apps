@@ -195,6 +195,8 @@
   "taskOverrideDirectionVersion": "Sua diretriz d:{direction} libera {holds} para a mudança como está agora, até ganhar uma nova versão ou ser desativada: “{words}”",
   "taskPinPin": "Fixar",
   "taskPinUnpin": "Desafixar",
+  "taskPostureAdvice": "Conselho em andamento no {model}",
+  "taskPostureAdviceStarting": "Conselho iniciando",
   "taskPostureChangesRequested": "Mudanças pedidas por {who}",
   "taskPostureChangesRequestedUnnamed": "Mudanças solicitadas",
   "taskPostureCrashHeld": "O app parou de forma inesperada duas vezes durante a vez dela",

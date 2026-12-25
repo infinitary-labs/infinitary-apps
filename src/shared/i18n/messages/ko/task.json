@@ -161,6 +161,8 @@
   "taskOverrideDirectionVersion": "지침 d:{direction} 덕분에 이 버전은 다음 보류를 넘어가요: {holds}. 지침이 수정되거나 폐기될 때까지 유효해요: “{words}”",
   "taskPinPin": "고정",
   "taskPinUnpin": "고정 해제",
+  "taskPostureAdvice": "{model}에서 조언 진행 중",
+  "taskPostureAdviceStarting": "조언 시작하는 중",
   "taskPostureChangesRequested": "{who}님이 변경 요청",
   "taskPostureChangesRequestedUnnamed": "변경 요청됨",
   "taskPostureCrashHeld": "이 작업의 턴 중에 앱이 예기치 않게 두 번 멈췄어요",

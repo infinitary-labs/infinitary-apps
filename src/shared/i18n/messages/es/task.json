@@ -195,6 +195,8 @@
   "taskOverrideDirectionVersion": "Tu directriz d:{direction} supera {holds} para el cambio tal como está ahora, hasta que tenga una nueva versión o se retire: «{words}»",
   "taskPinPin": "Fijar",
   "taskPinUnpin": "Desfijar",
+  "taskPostureAdvice": "Consejo en curso con {model}",
+  "taskPostureAdviceStarting": "Consejo iniciando",
   "taskPostureChangesRequested": "{who} pidió cambios",
   "taskPostureChangesRequestedUnnamed": "Cambios solicitados",
   "taskPostureCrashHeld": "La app se cerró de forma inesperada dos veces durante su turno",

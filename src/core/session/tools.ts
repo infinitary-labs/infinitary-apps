@@ -98,6 +98,8 @@ export type EmittedAction = {
   confirmDiscard?: true;
   /** Critique on a ready plan card; the host's own, never declared. */
   critique?: true;
+  /** Advise on a reviewer's own Review finding card; the host's own, never declared. */
+  advise?: true;
   /** A put-off choice ("Not until…"): the host keeps the card and raises it again then. */
   until?: PutOffUntil;
 };
@@ -246,7 +248,7 @@ export type EmittedCardInput = {
  */
 export type DeclaredAction = Omit<
   EmittedAction,
-  "label" | "care" | "critique" | "confirmDiscard"
+  "label" | "care" | "critique" | "advise" | "confirmDiscard"
 > & {
   label?: string;
 };

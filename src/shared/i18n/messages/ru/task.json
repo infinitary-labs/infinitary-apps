@@ -212,6 +212,8 @@
   "taskOverrideDirectionVersion": "Ваше указание d:{direction} снимает задержки ({holds}) для этой версии, пока его не изменят или не отзовут: «{words}»",
   "taskPinPin": "Закрепить",
   "taskPinUnpin": "Открепить",
+  "taskPostureAdvice": "Совет идёт на {model}",
+  "taskPostureAdviceStarting": "Совет запускается",
   "taskPostureChangesRequested": "Изменения запросил {who}",
   "taskPostureChangesRequestedUnnamed": "Запрошены изменения",
   "taskPostureCrashHeld": "Приложение дважды неожиданно остановилось во время её хода",

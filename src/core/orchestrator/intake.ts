@@ -237,6 +237,12 @@ export class TaskIntake {
     return this.reviews.commissionCritique(plannerRef, input);
   }
 
+  commissionAdvice(
+    ...args: Parameters<IntakeAdvice["commissionAdvice"]>
+  ): ReturnType<IntakeAdvice["commissionAdvice"]> {
+    return new IntakeAdvice(this.options, this.host).commissionAdvice(...args);
+  }
+
   /**
    * Commission a crewmate (the spawn_crewmate tool). Fail-loud: an unknown
    * repoId rejects rather than silently landing in the default workspace.

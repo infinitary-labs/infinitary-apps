@@ -974,10 +974,11 @@ export class CardService {
   }
 
   /**
-   * The captain's Critique press sends its plan card off the stack
-   * (docs/delivery-rigor.md, "Critiquing a plan"): the card waits in its
-   * close-out wait, held for the critique (`StageHold.forCritique`), which
-   * `critiqueHold` reads from the planner's record. A reply's wait it stood
+   * The captain's Critique press sends its plan card off the stack, and
+   * their Advise press a Review finding card (docs/delivery-rigor.md,
+   * "Critiquing a plan" and "Advising on review findings"): the card waits
+   * in its close-out wait, held for the read (`StageHold.forCritique`), which
+   * `critiqueHold` reads from the planner's or builder's record. A reply's wait it stood
    * in ends with it, so the card is off the stage on every view.
    */
   sendAwayForCritique(cardId: string): void {
@@ -991,7 +992,7 @@ export class CardService {
     this.releases.applyHold(cardId, held);
   }
 
-  /** Return each held card nothing holds any longer: a reworked merge card or a critiqued plan (`CardRelease`). */
+  /** Return each held card nothing holds any longer: a reworked merge card, or one back from its critique or advice (`CardRelease`). */
   recheckHeld(reason: CloseOut = "idle"): void {
     this.releases.recheckHeld(reason);
   }

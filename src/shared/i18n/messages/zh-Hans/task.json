@@ -161,6 +161,8 @@
   "taskOverrideDirectionVersion": "你的指引 d:{direction} 让这个版本越过{holds}的暂缓，直到它被修订或停用：“{words}”",
   "taskPinPin": "固定",
   "taskPinUnpin": "取消固定",
+  "taskPostureAdvice": "正在 {model} 上征求意见",
+  "taskPostureAdviceStarting": "正在开始征求意见",
   "taskPostureChangesRequested": "{who} 要求修改",
   "taskPostureChangesRequestedUnnamed": "已要求修改",
   "taskPostureCrashHeld": "应用在它的回合中意外停止了两次",

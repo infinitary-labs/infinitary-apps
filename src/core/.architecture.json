@@ -3414,13 +3414,13 @@
         {
           "from": "held",
           "to": "shown",
-          "why": "its author's turn closes out or is already over, its new version's checks end, or its plan's critique is in",
+          "why": "its author's turn closes out or is already over, its new version's checks end, or its critique or advice is in",
           "by": "orchestrator"
         },
         {
           "from": "shown",
           "to": "held",
-          "why": "the captain presses Critique on its plan",
+          "why": "the captain presses Critique on its plan or Advise on its review findings",
           "by": "orchestrator"
         },
         {
@@ -3651,6 +3651,26 @@
           "from": "running",
           "to": "done",
           "why": "its verdict arrives and goes to the planner once",
+          "by": "orchestrator"
+        },
+        {
+          "from": "running",
+          "to": "not run",
+          "why": "no model takes it, its start fails, or it closes without a verdict",
+          "by": "orchestrator"
+        }
+      ]
+    },
+    {
+      "name": "advice on a review's findings",
+      "in": "orchestrator",
+      "about": "Another model's read of a Review finding card, started by the captain's Advise press and kept on the builder",
+      "states": ["running", "done", "not run"],
+      "moves": [
+        {
+          "from": "running",
+          "to": "done",
+          "why": "its verdict arrives and goes to the reviewer once, or onto the card when the review closed",
           "by": "orchestrator"
         },
         {

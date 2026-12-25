@@ -526,6 +526,26 @@ export type PlanCritiqueRun = {
   toldAt?: number;
 };
 
+/**
+ * One Review finding card's advice (docs/delivery-rigor.md, "Advising on
+ * review findings"), kept on the builder its question is about, since the
+ * card outlives its review's passing close. `version` is the digest of what
+ * the reviewer wrote on the card up now; `run` is the newest advice on it.
+ */
+export type ReviewAdvice = { cardId: string; version: string; run?: ReviewAdviceRun };
+
+export type ReviewAdviceRun = Omit<PlanCritiqueRun, "cardId" | "reviewId" | "counts"> & {
+  /** The reviewer whose card this is, which answers the advice. */
+  reviewerId: string;
+  /** The advice task, a review child of the reviewer; absent when none started. */
+  adviceId?: string;
+  counts?: import("@shared/reviewAdvice").ReviewAdviceCounts;
+  /** The option each question recommended when the advice was asked for, by control name. */
+  recommended: Record<string, string>;
+  /** What it said, whole, so the card can show it once no reviewer is left to answer it. */
+  questions?: import("@shared/reviewAdvice").AdvisedQuestion[];
+};
+
 /** Delivery facts, as they become known (check_pr_ci, land, merge-pr, review). */
 export type TaskDelivery = {
   /** A delivery write carries the result to ChangeStore in the same transaction. */
@@ -642,6 +662,8 @@ export type TaskDelivery = {
    * no migration adds it.
    */
   planCritique?: PlanCritique;
+  /** The advice on each open Review finding card about this change; saved with the change evidence, as `planCritique` is. */
+  reviewAdvice?: ReviewAdvice[];
   /** This row is a first-mate step a merge filed; saved with the change evidence, so no migration adds it. */
   firstmateStep?: import("@shared/afterMerge").FirstmateStepRow;
   /** Policies frozen with the closed outcome, never a routing/dispatch stamp. */

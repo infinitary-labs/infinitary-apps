@@ -195,6 +195,8 @@
   "taskOverrideDirectionVersion": "Votre consigne d:{direction} lève {holds} pour cette version, jusqu’à ce qu’elle soit révisée ou retirée : « {words} »",
   "taskPinPin": "Épingler",
   "taskPinUnpin": "Désépingler",
+  "taskPostureAdvice": "Conseil en cours sur {model}",
+  "taskPostureAdviceStarting": "Conseil au démarrage",
   "taskPostureChangesRequested": "Modifications demandées par {who}",
   "taskPostureChangesRequestedUnnamed": "Modifications demandées",
   "taskPostureCrashHeld": "L'app s'est arrêtée de façon inattendue deux fois pendant son tour",

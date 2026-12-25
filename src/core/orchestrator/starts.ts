@@ -59,6 +59,7 @@ import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHol
 import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
 import { RequestedStarts } from "./requestedStarts";
+import { readsVersion } from "./reviewCopy";
 import { RoomRetries } from "./roomRetries";
 import { heldForSourceHome, SourceNotHome, stopForSourceHome } from "./sourceHomeHold";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
@@ -443,6 +444,7 @@ export class CrewStarts {
     const record = this.core.options.tasks.get(taskId);
     if (record && TaskService.isClosed(record))
       throw new Error("The task closed before it could start.");
+    const reads = readsVersion(record, this.core.options.tasks);
     const task: TaskRuntime = {
       id: taskId,
       title,
@@ -528,7 +530,7 @@ export class CrewStarts {
       // and nothing is made there for it.
       if (placed && spec.routed && !spec.routed.choice)
         throw noModelThere(spec.routed, machine, this.core.options.machines?.placeOf(machine).who);
-      if (record && !live && !inPlace && !readerFolder && !this.core.reviewBuilderOf(record)) {
+      if (record && !live && !inPlace && !readerFolder && !reads) {
         const work = restartWork(this.core.options.tasks, record);
         if (work?.ref) restart = { id: work.task.id, ref: work.ref };
         else if (work) stopForSourceHome(this.core, record);
@@ -552,17 +554,15 @@ export class CrewStarts {
           throw new Error(
             `${this.core.options.machines?.placeOf(machine).who ?? "That computer"} must be updated before it runs a task whose report carries a typed result.`,
           );
-        const builder = this.core.reviewBuilderOf(record);
-        const headSha = builder ? record?.delivery?.headSha : undefined;
         // A part starting at an earlier part's approval begins on the approved
         // commit in that part's own working copy, so both run on one computer.
         const approved =
-          record && !builder && !restart ? this.placedApprovedBase(record, machine) : undefined;
+          record && !reads && !restart ? this.placedApprovedBase(record, machine) : undefined;
         // A task that branches from work kept here starts there all the
         // same: its brief carries that work across (INF-5142 part 5). One
         // whose source has nothing to branch from is refused as here. A
         // review's version or an approved base wins, as it does here.
-        fromSource = !restart && !!record?.shape?.branch_from && !(builder && headSha) && !approved;
+        fromSource = !restart && !!record?.shape?.branch_from && !reads && !approved;
         if (fromSource && record?.shape?.branch_from) {
           stopForSourceHome(this.core, record);
           const source = branchFromSource(
@@ -579,7 +579,7 @@ export class CrewStarts {
         }
         // A part that combines others starts there at the branch work goes
         // into, and its brief carries each listed part's work across.
-        if (!restart && record?.shape?.merge_from?.length && !(builder && headSha) && !approved) {
+        if (!restart && record?.shape?.merge_from?.length && !reads && !approved) {
           this.checkMergeSources(record);
           if (!machines.sourceRef)
             throw new Error(
@@ -598,13 +598,7 @@ export class CrewStarts {
           ));
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
-        elsewhere = await machines.prepare(
-          machine,
-          taskId,
-          spec.repoId,
-          builder && headSha ? { task: builder.id, headSha } : approved,
-          branch,
-        );
+        elsewhere = await machines.prepare(machine, taskId, spec.repoId, reads ?? approved, branch);
         cwd = elsewhere.cwd;
       } else if ((live || inPlace) && repoDir) {
         // The personal workspace (Step 4), or a folder repair: the crewmate
@@ -647,7 +641,7 @@ export class CrewStarts {
             ),
           );
         }
-        const headSha = this.core.reviewBuilderOf(record) ? record?.delivery?.headSha : undefined;
+        const headSha = reads?.headSha;
         // A task that branches from another starts at that task's last commit (INF-799).
         const branchFrom = headSha
           ? { fromSource: false }
@@ -1149,8 +1143,9 @@ export class CrewStarts {
    * delivery tools and so must not be told to ship.
    */
   private queuedBrief(record: TaskRecord, shape: WorkShape): string {
-    // A review keeps the host's brief at its assigned head, through a retry.
-    if (shape.escalation || this.core.reviewBuilderOf(record)) return record.prompt;
+    // A review, or the advice on its findings, keeps the host's brief at its
+    // assigned head, through a retry.
+    if (shape.escalation || readsVersion(record, this.core.options.tasks)) return record.prompt;
     // A folder repair is rendered again from its facts as they stand now: a
     // later refusal may have moved the version the folder must reach.
     const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;

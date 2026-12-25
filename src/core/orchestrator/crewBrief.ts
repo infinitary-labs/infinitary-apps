@@ -9,6 +9,7 @@ import { NO_POLICY } from "@shared/managedPolicy";
 import { ridingAndMore } from "@shared/pictureSets";
 import { isHostAssessment } from "@shared/planCritique";
 import { deliveryForRecord, opensPullRequest } from "@shared/repos";
+import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { Rigor } from "@shared/rigor";
 import type { RunbookFacts } from "@shared/runbooks";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
@@ -628,7 +629,7 @@ export class CrewBrief {
             withWords === base ? facts : { ...facts, carried: undefined },
             "basis",
             builder,
-            !builder && !isHostAssessment(record?.shape),
+            !builder && (!isHostAssessment(record?.shape) || isReviewAdvice(record?.shape)),
           ),
         );
         base = withWords;

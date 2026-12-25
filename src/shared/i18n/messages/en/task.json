@@ -178,6 +178,8 @@
   "taskOverrideDirectionVersion": "Your direction d:{direction} passes {holds} for this version, until it is revised or retired: “{words}”",
   "taskPinPin": "Pin",
   "taskPinUnpin": "Unpin",
+  "taskPostureAdvice": "Advice running on {model}",
+  "taskPostureAdviceStarting": "Advice starting",
   "taskPostureChangesRequested": "Changes requested by {who}",
   "taskPostureChangesRequestedUnnamed": "Changes requested",
   "taskPostureCrashHeld": "The app stopped unexpectedly twice during its turn",

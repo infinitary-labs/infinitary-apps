@@ -12,6 +12,7 @@ import { type QuestionForm, type QuestionOption, questionForms } from "@shared/c
 import { opensSettings, takesTaskBrowser } from "@shared/cardShellClicks";
 import type { Card, CardAction, ShellEffect } from "@shared/cards";
 import type { FrameAnswer } from "@shared/plugins/bridge";
+import { asksSecondRead } from "@shared/reviewAdvice";
 import type { VoiceCardAct } from "@shared/voiceMoves";
 import type { CardClickHolds } from "../orchestrator/automaticChoice";
 import { clickOnlyForVoice } from "../orchestrator/voiceClickOnly";
@@ -76,7 +77,7 @@ const CHOICE_KINDS = new Set(["radio", "checkbox", "select"]);
 
 /**
  * A button only the captain's own click presses: one with an effect the host
- * runs, a care, a soft hold it passes, a critique, a put-off or a draft-bound
+ * runs, a care, a soft hold it passes, a critique, an advice, a put-off or a draft-bound
  * send. Each is the host's own, so no author or script makes one pressable.
  */
 export function heldForClick(action: CardAction): boolean {
@@ -84,7 +85,7 @@ export function heldForClick(action: CardAction): boolean {
     action.effect ||
       action.care ||
       action.passes ||
-      action.critique ||
+      asksSecondRead(action) ||
       action.until ||
       action.sendDraft,
   );

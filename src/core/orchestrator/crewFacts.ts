@@ -20,6 +20,7 @@ import {
   type RepoDelivery,
   RUNS_ON_THIS_MAC,
 } from "@shared/repos";
+import { isReviewAdvice } from "@shared/reviewAdvice";
 import { SESSION_ORDER_ROOM } from "@shared/sessionOrders";
 import { cutText } from "@shared/textCut";
 import { roundLinesWords } from "@shared/vocabulary";
@@ -800,6 +801,9 @@ export class CrewFacts {
       const builder = this.core.options.tasks.get(record.parentId);
       // i18n-exempt: served to the first mate in the crew facts, like the lines beside it
       if (isPlanCritique(shape)) return `critiques ${builder?.key || record.parentId}'s plan card`;
+      // i18n-exempt: served to the first mate in the crew facts, like the lines beside it
+      if (isReviewAdvice(shape))
+        return `advises on the findings of ${builder?.key || record.parentId}`;
       return isRepairAssessment(shape)
         ? `assesses ${builder?.key || record.parentId}'s repair`
         : `reviews ${builder?.key || record.parentId}${sizeAt(record.delivery?.headSha, record.delivery?.reviewLines)}`;

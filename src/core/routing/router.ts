@@ -170,6 +170,8 @@ export type RouteOptions = {
    * the tier still comes from the shape's own row.
    */
   avoidProvider?: string;
+  /** A second provider to prefer away from, after `avoidProvider` (`RoutingInput.avoidAlso`). */
+  avoidAlso?: string;
   /**
    * A provider left out entirely, with no fallback to it: a started task
    * moved off the provider that failed it (INF-849) routes only among the
@@ -534,6 +536,7 @@ export class Router {
       ...(bucket ? { bucket } : {}),
       ...(this.options.capabilityFor ? { capabilityFor: this.options.capabilityFor } : {}),
       ...(options.avoidProvider ? { avoidProvider: options.avoidProvider } : {}),
+      ...(options.avoidAlso ? { avoidAlso: options.avoidAlso } : {}),
       ...(turnTakers.length >= 2
         ? { turns: { lastPicked: this.options.decisions.lastChosenIds(turnTakers) } }
         : {}),

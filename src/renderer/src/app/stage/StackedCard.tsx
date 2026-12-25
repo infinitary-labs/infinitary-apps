@@ -590,7 +590,7 @@ export function StackedCard({
               <LinkButtonVotes cardId={card.id} actionId={action.id} />
             </Button>
           );
-          // Critique and Review carefully carry their model menu where the
+          // Critique, Advise and Review carefully carry their model menu where the
           // first mate's computer offers it (docs/delivery-rigor.md,
           // "Choosing the model that reviews").
           if (hasModelMenu(action) && homeTakesReviewModels(thisMac))

@@ -678,7 +678,7 @@ export function CrewmateView({
   const awayCardId = detail?.awayCardId;
   const showCard = useCallback(
     (cardId: string, open: boolean) => {
-      // A plan card away for its critique is open but off the stack: it comes forward now.
+      // A card away for its critique or advice is open but off the stack: it comes forward now.
       if (open && cardId === awayCardId) void bringForwardHeld(cardId);
       else if (open) useShellStore.getState().focusCard(cardId);
       else void window.infinitary.cards.showPast(cardId).catch(() => {});

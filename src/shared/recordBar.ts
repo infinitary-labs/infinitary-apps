@@ -125,7 +125,7 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
       ? task.waitingCardId || (task.requiredAction && task.requiredAction.state !== "blocked")
         ? "show-card"
         : null
-      : // A plan card away for its critique comes forward early from its record
+      : // A card away for its critique or advice comes forward early from its record
         // (docs/delivery-rigor.md, "Critiquing a plan").
         task.awayCardId
         ? "show-card"

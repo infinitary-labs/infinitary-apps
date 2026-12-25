@@ -8,6 +8,7 @@ import { englishOf, type Said, type SaidPart, said } from "@shared/i18n/said";
 import { plainProblemSaid, type TypedFailure } from "@shared/plainProblem";
 import { isPlanCritique } from "@shared/planCritique";
 import { opensPullRequest } from "@shared/repos";
+import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { TaskDeliveryMode } from "@shared/tasks";
 import { retireClosedCopy } from "../computers/copyClose";
 import { recordsCopy } from "../computers/recordsCopy";
@@ -21,10 +22,12 @@ import { clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
 import type { AnswerTaskClosedPayload } from "./captainWakes";
 import { escapeCardText } from "./cardText";
 import type { PrOutcome } from "./changeMerge";
+import { liveAdviceUnder } from "./intakeAdvice";
 import { PULL_REPAIR_TITLE } from "./intentBrief";
 import type { KeptApproval } from "./keptApproval";
 import { endedAuthorization, standingAuthorization } from "./mergeAuthorization";
 import { refreshPlanCard } from "./planCritiques";
+import { adviceAfterClose } from "./reviewAdvices";
 import type { SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
 import {
@@ -554,6 +557,9 @@ export class TaskClosing {
     const planner = record && isPlanCritique(record.shape) ? record.parentId : undefined;
     if (planner)
       step("close-critique", () => refreshPlanCard(this.host.tasks, this.host.cards, planner));
+    // So does advice on a review's findings, and a closed reviewer leaves its advice to the card.
+    if (record?.shape?.kind === "review")
+      step("close-advice", () => adviceAfterClose(this.host.tasks, this.host.cards, record));
     step("close-asks", () => this.host.asksMoved?.());
     step("close-broadcast", () => {
       this.host.cards.scheduleBroadcast();
@@ -663,9 +669,20 @@ export class TaskClosing {
    * idling against a closed builder was the bug this exists to end.
    */
   async retireDeliveryChildren(parentId: string, parentTitle?: string): Promise<void> {
-    const live = this.host.tasks.graph
+    const { graph } = this.host.tasks;
+    // Advice on a reviewer's findings outlives its review's passing close, as
+    // the card it reads does, and goes when the builder that card asks about does.
+    const passed = this.host.tasks.get(parentId);
+    const keepsAdvice = passed?.shape?.kind === "review" && passed.status === "done";
+    const live = graph
       .children(parentId)
-      .filter((child) => !TaskService.isClosed(child) && TaskService.isDeliveryChild(child));
+      .flatMap((child) =>
+        child.shape?.kind === "review" && TaskService.isClosed(child)
+          ? liveAdviceUnder(this.host.tasks, child.id)
+          : [child],
+      )
+      .filter((child) => !TaskService.isClosed(child) && TaskService.isDeliveryChild(child))
+      .filter((child) => !keepsAdvice || !isReviewAdvice(child.shape));
     for (const child of live) {
       await this.closeTask(child.id, {
         status: "dropped",

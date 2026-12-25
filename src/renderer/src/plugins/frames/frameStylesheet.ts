@@ -470,8 +470,13 @@ export const FRAME_BASE_STYLE = `
   .inf-plan-parts .inf-plan-careful { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--fg-2); }
   .inf-plan-parts .inf-plan-careful-why { padding-inline-start: calc(13px + var(--space-2)); color: var(--fg-3); }
   .inf-fact-dot { vertical-align: -1px; margin-inline-end: var(--space-1); }
-  /* A plan card's Critique line (critiqueLine), the body's last line, just above its reply field and buttons. */
-  .inf-plan-critique { max-width: none; margin: var(--space-4) 0 0; padding-block-start: var(--space-2); border-block-start: 1px solid var(--line-1); font-size: var(--text-sm); color: var(--fg-2); }
+  /* A plan card's Critique line (critiqueLine) or a Review finding card's Advice line (adviceLine), the body's last line, just above its reply field and buttons. */
+  .inf-plan-critique, .inf-review-advice { max-width: none; margin: var(--space-4) 0 0; padding-block-start: var(--space-2); border-block-start: 1px solid var(--line-1); font-size: var(--text-sm); color: var(--fg-2); }
+  /* The advice a closed review left unanswered (adviceBlock), as the advisor gave it, above its line. */
+  .inf-review-advice-block { margin: var(--space-4) 0 0; padding: var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
+  .inf-review-advice-block h3 { margin: 0; font-size: var(--text-md); }
+  .inf-review-advice-block p, .inf-review-advice-block ul { margin: var(--space-2) 0 0; }
+  .inf-review-advice-block ul { padding-inline-start: var(--space-4); }
   /* The rounds a cap counts, after a cell's words (factRoundsSvg), and the word held once the cap stands. */
   .inf-fact-rounds { vertical-align: -1px; margin-inline-start: var(--space-2); }
   .inf-fact-held { color: var(--danger); margin-inline-start: var(--space-1); }

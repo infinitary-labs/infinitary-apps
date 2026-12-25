@@ -150,13 +150,15 @@ function SearchPanel({
         shell,
         query,
         (card) => {
-          const task = cardTaskOf(card);
+          const away = taskKeyIndex.awayFrom(card.id);
+          // A closed reviewer's finding card finds its task through the builder it is away from.
+          const task = cardTaskOf(card) ?? away;
           return task
             ? {
                 project: projectNames.get(task.projectId),
                 key: task.key,
                 taskTitle: task.title,
-                away: task.awayCardId === card.id,
+                away: away !== undefined,
               }
             : {};
         },

@@ -69,7 +69,7 @@
   "commandCardsPreviousTabWords": "task, tab",
   "commandCardsQuestionWords": "decision, pick, option, answer, jump",
   "commandCardsReviewModel": "Choose a model for this card's review",
-  "commandCardsReviewModelWords": "model, critique, review, carefully, choose, pick, level, dropdown",
+  "commandCardsReviewModelWords": "model, critique, advise, review, carefully, choose, pick, level, dropdown",
   "commandCardsSelectWords": "Select words in the card",
   "commandCardsSelectWordsWords": "visual, vim, select, highlight, copy, annotate",
   "commandCardsShare": "Share card as a link",

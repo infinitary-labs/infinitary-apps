@@ -24,7 +24,7 @@ import {
 } from "./carefulReview";
 import { ComputerOutages } from "./computerOutages";
 import type { TaskRuntime } from "./crewRuntime";
-import { critiqueHolds } from "./critiqueHold";
+import { awayCardOf } from "./critiqueHold";
 import type { HeldMergeFact } from "./heldMergeWake";
 import { crewHoldWays, idleStallWays } from "./holds";
 import { AccountHolds, type AccountServeability, type TaskAccount } from "./idleAccountHolds";
@@ -289,14 +289,6 @@ export type IdleLadderHost = Pick<
   putOffsOnTasks?: () => (KeptPutOff & { task: string })[];
 };
 
-/** The plan card that waits off the stack for its critique (`critiqueHolds`), if any. */
-function critiqueAway(record: TaskRecord | undefined, now: number): string | undefined {
-  const run = record?.delivery?.planCritique?.run;
-  return run && critiqueHolds(record, { id: run.cardId, taskId: record?.id }, false, now)
-    ? run.cardId
-    : undefined;
-}
-
 export class IdleLadder {
   private readonly dependencyFact = Symbol("idle dependency waits");
   private readonly liveWaitFact = Symbol("idle live dependency waits");
@@ -359,7 +351,7 @@ export class IdleLadder {
       decision?.ref,
       waitingOnCaptain,
       finished,
-      critiqueAway(record, now),
+      awayCardOf(this.host.tasks, record, now),
     );
     const answerReady = this.host.answerNoteForTask?.(taskId) !== undefined;
     const putOff = this.host.putOff?.(taskId);

@@ -1120,7 +1120,8 @@ export function basisSectionParts(
   // assignment carries: the brief names where the rest are, so a conversation
   // that starts over never reads them all again (INF-11899's plan, part b). A
   // repair assessment or a plan critique (`isHostAssessment`) has no review
-  // assignment to carry the builder's report, so it keeps them.
+  // assignment to carry the builder's report, so it keeps them; the advice
+  // on a review's findings carries the newest in its own brief, as a review does.
   const reviewBasis = source === "basis" && reviewer;
   const latest = facts.reports?.at(-1);
   if (reviewBasis && facts.reports?.length) {

@@ -14,6 +14,7 @@ import {
   turnRefusalWords,
 } from "@shared/plainProblem";
 import { isPlanCritique } from "@shared/planCritique";
+import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { HandoverFile } from "@shared/work";
 import { seatTool } from "../axi/appToolWords";
 import { computerBehind } from "../connection/contractChanges";
@@ -60,6 +61,7 @@ import {
 import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
 import { ReportSorting } from "./reportSorting";
+import { ReviewAdvices } from "./reviewAdvices";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import {
   batchWakeKind,
@@ -1365,6 +1367,9 @@ export class CrewTurns {
     } else if (report && isPlanCritique(this.core.options.tasks.get(task.id)?.shape)) {
       // A plan critique's one typed verdict goes to its planner once (#426).
       void new PlanCritiques(this.core).settle(task, declared?.result);
+    } else if (report && isReviewAdvice(this.core.options.tasks.get(task.id)?.shape)) {
+      // The advice's one typed verdict goes to its reviewer once, or onto the card.
+      void new ReviewAdvices(this.core).settle(task, declared?.result);
     } else if (report && isRepairAssessment(this.core.options.tasks.get(task.id)?.shape)) {
       // An independent repair assessment's one report decides the kept
       // merge's undecided repair (FI3-663).

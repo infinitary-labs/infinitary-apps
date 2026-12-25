@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import type { SummaryPoint } from "../../src/shared/summaryPoint";
+import { claudeOrganizationClient } from "../helpers/claudeSeatHarness";
 import { launchClaudeSeat } from "./claudeSeat";
 import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -66,10 +67,14 @@ async function seat(backend: "claude" | "pi"): Promise<Seat> {
       return summaries > summariesBefore ? afterSummary : size;
     },
   });
+  // The client gives a model its million-token window only on Anthropic's own
+  // address, which this one takes the stand-in for; on another it stops at 200,000.
+  const longWindowClient = claudeOrganizationClient();
   const open = (userDataDir?: string, homeDir?: string) =>
     backend === "claude"
       ? launchClaudeSeat({
           mockProvider: provider,
+          client: longWindowClient,
           ...(userDataDir ? { userDataDir, homeDir } : {}),
         })
       : launchApp({

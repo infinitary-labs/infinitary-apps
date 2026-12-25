@@ -76,3 +76,4 @@ The disclosures cover unsupported control overrides, clamped thinking levels, st
 
 Unit and integration tests use the fake ACP agent at `src/core/vibe/fixtures/fakeAgent.mjs` with no real sign-in or network: `vibeAccount.test.ts`, `vibeDiscovery.test.ts`, `vibeSession.test.ts` and `src/core/quota/vibeQuota.test.ts` cover sign-in, health, model discovery, bridge-only sessions and allowance windows.
 A live check against an installed `vibe-acp 3.2.9` is opt-in, never runs in CI, uses the person's own sign-in and allowance, and asks before spending a turn, including two parallel sessions on one account.
+Run it from `src/core/vibe/vibe.live.test.ts` with `INFINITARY_VIBE_LIVE=1` and `INFINITARY_VIBE_LIVE_ACCOUNT_DIR` naming the signed-in account folder; `INFINITARY_VIBE_LIVE_SIGN_IN=1` signs in to that folder and writes the browser URL to `INFINITARY_VIBE_LIVE_URL_FILE`.

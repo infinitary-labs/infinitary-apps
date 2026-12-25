@@ -302,28 +302,44 @@ describe("a change approved on a version its batch has left", () => {
     },
   );
 
-  // A crewmate may merge the batch's newer version into a branch built on its older one.
+  it("goes as a change of its own, built on no batch, where that version carried only its earlier one", async () => {
+    const { at, version } = await world(["legend"]);
+    const branch = await ROUTES["the batch lost its last change"](at);
+    at.approvedOn(version);
+    const result = await at.pass("line", branch);
+    expect(reasons(result)).toEqual([]);
+    expect(at.record.open?.members.map((member) => member.onBatch)).toEqual([undefined]);
+    expect(at.files(result.head)).toEqual(holding(at, [], true));
+  });
+
+  // A crewmate may merge the batch's newer version into a branch built on its older one. `left` is
+  // when a change leaves the batch, against the two versions being made: the export one, or the
+  // change's own earlier version.
   it.each([
-    { left: ["export"], back: false, leaves: "a change that left" },
-    { left: ["export"], back: true, leaves: "a change that left and was approved there again" },
-    { left: [], back: false, leaves: "only changes that stay" },
-  ] satisfies { left: Other[]; back: boolean; leaves: string }[])(
-    "that also holds another version, with $leaves, is left out or goes with its own work",
-    async ({ left, back }) => {
-      const { at, version } = await world(OTHERS);
+    { left: "between them", goes: false, others: ["axis"] },
+    { left: "between them, and was approved there again", goes: true, others: OTHERS },
+    { left: "after both", goes: true, others: ["axis"] },
+    { left: "never", goes: true, others: OTHERS },
+    { left: "between them, its own earlier version", goes: true, others: OTHERS },
+  ] satisfies { left: string; goes: boolean; others: readonly Other[] }[])(
+    "that also holds a newer version is read against both, where a change left $left",
+    async ({ left, goes, others }) => {
+      const own = left.endsWith("its own earlier version");
+      const { at, version } = await world(own ? NAMES : OTHERS);
       const exported = at.record.open?.members.find((member) => member.taskId === "task-export");
-      at.leave(left);
+      if (!exported) throw new Error("The batch holds no export");
+      if (left.startsWith("between")) at.leave([own ? "legend" : "export"]);
       at.onMain({ "src/clock.ts": "clock\n" }, "feat: add a clock");
-      const now = (await at.pass("none", BRANCH)).head;
-      expect(now).not.toBe(version);
-      if (back && exported) at.save(enqueue(at.record, asChange(exported)));
-      at.approvedOn(version, { merging: now });
+      const newer = (await at.pass("none", BRANCH)).head;
+      expect(newer).not.toBe(version);
+      if (left.endsWith("again")) at.save(enqueue(at.record, asChange(exported)));
+      if (left === "after both") at.leave(["export"]);
+      at.approvedOn(version, { merging: newer });
       const result = await at.pass("line", BRANCH);
-      const goes = back || left.length === 0;
       expect(reasons(result)).toEqual(
         goes ? [] : [["task-legend", LEFT_OUT_WORDS.departedWork(version)]],
       );
-      expect(at.files(result.head)).toEqual(holding(at, goes ? OTHERS : ["axis"], goes));
+      expect(at.files(result.head)).toEqual(holding(at, others, goes));
     },
   );
 

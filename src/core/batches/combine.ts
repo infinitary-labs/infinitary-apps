@@ -633,8 +633,9 @@ export async function combine(input: CombineInput): Promise<Combined> {
           regenerates,
         })
       : undefined;
-    if (on && work === null) {
-      leftOut.push({ change, reason: LEFT_OUT_WORDS.fixEarlierWork(on.head) });
+    if (work === null) {
+      const { head: version } = on as BatchBranchVersion;
+      leftOut.push({ change, reason: LEFT_OUT_WORDS.fixEarlierWork(version) });
       continue;
     }
     const from = work?.from ?? stackFrom ?? (based === "own" ? builtOn : undefined);

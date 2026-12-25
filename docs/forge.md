@@ -1889,6 +1889,9 @@ whose last batch goes through Bitbucket's merge queue.
 ### Line counts on merge cards
 
 The merge card measures a change rebuilt on a batch from the batch version it builds on, using the same recorded rebuild versions and Git ancestry as the batch.
+One built on a version no pass offers it is counted from where it meets the default branch until a batch carries it,
+so its count includes that version's other changes,
+which the batch leaves out ("A change rebuilt on an open batch").
 The count is the net diff from that version, not a sum of each commit's edits or of the batch's changes.
 
 A repair of a captain-approved Careful change goes through builder validation and lineage, without a routine reread of code or proof.

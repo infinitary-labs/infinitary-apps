@@ -550,7 +550,12 @@ export class ReportIntake {
     responseText = text,
   ): string {
     const report = reportWords(text);
-    const declaration = this.checkDeclaration(task, declared);
+    let declaration = this.checkDeclaration(task, declared);
+    // The turn's end sends only its last report's declaration, so a request
+    // no relay has sent rides on into the next report.
+    const unsent = task.explicitDeclared?.needsFirstmate;
+    if (unsent && !declaration?.needsFirstmate && task.relayWoken?.request !== unsent)
+      declaration = { ...declaration, needsFirstmate: unsent };
     // The crewmate step (INF-1610): the last running work of a captain's
     // message reports finished with no card answering it, so its crewmate
     // is asked once for that card; a second finished report is its reason.

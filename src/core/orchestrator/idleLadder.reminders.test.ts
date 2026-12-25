@@ -396,7 +396,60 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
         if (min === 31) await endTurn(crewmate, taskId);
       }
       expect(askedWakes(ops)).toHaveLength(2);
+      expect(crewmate.promptCalls.join("\n")).not.toContain(IDLE_NUDGE_TEXT);
     });
+
+    it("nudges nobody when the relay's wake waited on a busy first mate", async () => {
+      const harness = await stopped();
+      const { supervisor, crewmate, specs, tasks, taskId } = harness;
+      wakesThroughInbox(harness, "paused");
+      await supervisor.steer.steerInternal(taskId, "Look again.", SUPERVISOR_STEER);
+      await settle();
+      specs.at(-1)?.onReport?.("Route this.", undefined, { needsFirstmate: ASK });
+      const askedAt = tasks.get(taskId)?.delivery?.needsFirstmate?.at ?? clock.now;
+      const at = async (min: number) => {
+        clock.now = askedAt + minutes(min);
+        supervisor.watch.reconcileIdle(clock.now);
+        await settle();
+      };
+      await at(1);
+      await endTurn(crewmate, taskId);
+      for (const min of [2, 13, 25]) await at(min);
+      expect(crewmate.promptCalls.join("\n")).not.toContain(IDLE_NUDGE_TEXT);
+    });
+
+    // A review's report is never relayed: it is sent when its turn ends.
+    for (const [ending, end] of [
+      [
+        "a second report that says nothing of it",
+        async (harness: Awaited<ReturnType<typeof stopped>>) => {
+          harness.specs.at(-1)?.onReport?.("Read it again.");
+          await endTurn(harness.crewmate, harness.taskId);
+        },
+      ],
+      [
+        "a failure at the provider",
+        async (harness: Awaited<ReturnType<typeof stopped>>) => {
+          await failTurn(harness.crewmate, harness.taskId);
+        },
+      ],
+    ] as const) {
+      it(`keeps a reviewer's request through ${ending} in the same turn`, async () => {
+        const harness = await stopped();
+        const { supervisor, specs, ops, tasks, taskId } = harness;
+        tasks.placement.recordShape(taskId, { kind: "review", kind_source: "host:review" }, null);
+        await supervisor.steer.steerInternal(taskId, "Look again.", SUPERVISOR_STEER);
+        await settle();
+        specs.at(-1)?.onReport?.("Two findings.", undefined, { needsFirstmate: ASK });
+        await end(harness);
+        const askedAt = tasks.get(taskId)?.delivery?.needsFirstmate?.at ?? clock.now;
+        expect(tasks.get(taskId)?.delivery?.needsFirstmate?.request).toBe(ASK);
+        clock.now = askedAt + minutes(31);
+        supervisor.watch.reconcileIdle(clock.now);
+        await settle();
+        expect(askedWakes(ops)).toHaveLength(1);
+      });
+    }
   });
 
   // INF-1428, built as INF-1670's piece 2: work declared finished with no

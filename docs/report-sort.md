@@ -509,6 +509,8 @@ From that turn on it no longer says whose turn the task is, so the crewmate is n
 The two are counted across turns, on the request itself, at least thirty minutes apart; no crew line says the task is stalled for them, and a task waiting in the backlog gets none.
 A task that closes with its request unanswered tells the first mate once, naming the request, since the close takes its queued wakes and reminders with it (`IdleLadder.tellClosedAsk`); a close by the first mate is itself the act.
 A request relayed mid-turn is saved when it wakes the first mate, so a later report of that turn that says nothing of it, a failed turn or a quit does not lose it.
+A request no relay sent, such as a reviewer's, rides on into the turn's later reports, and a failed turn saves it.
+When the turn that relayed a request ends still asking it, the request is the first mate's turn again, so nothing nudges the crewmate, and the reminders already sent count.
 A review never climbs the ladder, so both of its request's reminders go beside it from the report that asked, and its close tells the same way; only an act on the review task itself answers it, never one on its builder.
 An act of the first mate's ends all of it: the next reconcile restarts the clock, once, read off the record - the ladder's last act fell after the request and before the act (`endAnsweredAsk`).
 

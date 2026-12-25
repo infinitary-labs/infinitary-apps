@@ -384,7 +384,7 @@ export class ReportSorting {
       withdrawn: task.withdrawnThisTurn.length,
       recovery: relayRecovery(declared),
     };
-    this.core.options.tasks.turns.keepRelayedAsk(task.id, request, task.relayWoken.at);
+    this.core.options.tasks.turns.keepAsk(task.id, request, task.relayWoken.at);
     const turn = { filed: [...task.filedThisTurn], withdrawn: [...task.withdrawnThisTurn] };
     this.core.options.tasks.readProjection(() => {
       const { wake, stall, recoveryWays } = this.reportWake(task, report, turn, declared, true);

@@ -1271,9 +1271,11 @@ export class IdleLadder {
     // The ladder's own acts on this request, never an earlier rung's.
     const ours =
       (record.recoveryRung ?? 0) >= 2 && record.recoveryAt != null && record.recoveryAt >= ask.at;
-    const count = ours ? (record.recoveryCount ?? 1) : 1;
+    // Reminders sent beside the ladder while the relaying turn ran count too.
+    const beside = "request" in ask ? ask.reminded : undefined;
+    const count = ours ? (record.recoveryCount ?? 1) : (beside?.wakes ?? 1);
     if (count >= ASKED_WAKES) return;
-    const since = ours ? (record.recoveryAt ?? ask.at) : ask.at;
+    const since = ours ? (record.recoveryAt ?? ask.at) : (beside?.at ?? ask.at);
     if (this.host.inbox.holdsUndelivered(FIRSTMATE_RECIPIENT, record.id)) {
       this.host.tasks.turns.recordRecovery(record.id, { rung: 2, count, at: now });
       return;

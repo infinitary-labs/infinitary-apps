@@ -1166,6 +1166,10 @@ export class CrewTurns {
           retry,
           providerError !== undefined ? serverReason : undefined,
         );
+        // A failed turn records no report, so a request no relay sent would end with it.
+        const unsent = declared?.needsFirstmate;
+        if (unsent && unsent !== relayed?.request)
+          tasks.turns.keepAsk(task.id, unsent, this.core.now());
         return undefined;
       }
       if (!report) return undefined;

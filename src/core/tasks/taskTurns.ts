@@ -199,10 +199,14 @@ function hasDeclaration(record: TaskRecord): boolean {
   );
 }
 
-/** A request already reminded of since its relay keeps that count when its turn ends. */
+/**
+ * The report that ends a relaying turn makes the request the task's turn
+ * again, keeping the reminders already counted since that relay.
+ */
 function askAfterReport(record: TaskRecord, request: string, at: number): FirstmateAsk {
   const saved = record.delivery?.needsFirstmate;
-  return saved?.reminded && saved.at === at && saved.request === request ? saved : { at, request };
+  const reminded = saved?.at === at && saved.request === request ? saved.reminded : undefined;
+  return { at, request, ...(reminded ? { reminded } : {}) };
 }
 
 /**
@@ -473,10 +477,11 @@ export class TaskTurns {
   }
 
   /**
-   * Saved as soon as its relay woke the first mate: the turn's last report may
-   * not repeat it, and the turn may fail or never end.
+   * Saves a request outside a report's own record: at its relay, since the
+   * turn's last report may not repeat it and the turn may never end, and when
+   * the turn that made it fails.
    */
-  keepRelayedAsk(id: string, request: string, at: number): void {
+  keepAsk(id: string, request: string, at: number): void {
     const run = this.writer.write(() => {
       const record = this.writer.mustGet(id);
       this.writer.patch(id, {

@@ -171,6 +171,17 @@ it.each(["panel", "runbook"] as const)(
     };
     const serves = () =>
       kind === "panel" ? h.installed().some((panel) => panel.id === id) : h.books.isOn(id);
+    /** Which of the first mate's two reads of a runbook's text answer. */
+    const reads = () =>
+      [() => h.books.firstmateGuide(id).text, () => h.books.crewPart(id).sections[0]?.text].map(
+        (read) => {
+          try {
+            return read();
+          } catch {
+            return "refused";
+          }
+        },
+      );
     const fresh = async () => {
       if (h.records.get(id)?.version !== "1.0.0") {
         if (h.records.get(id)) await h.installer.uninstall(id);
@@ -229,6 +240,12 @@ it.each(["panel", "runbook"] as const)(
           if (paused) pauses++;
           expect(filesOf(h, id), `${label}: files`).toBe(files);
           expect(serves(), `${label}: serves`).toBe(!paused);
+          if (kind === "runbook")
+            expect(reads(), `${label}: read by the first mate`).toEqual(
+              paused
+                ? ["refused", "refused"]
+                : ["Gather yesterday.", "End each report with a line for the notes."],
+            );
           expect(h.records.view(id)?.stopped === true, `${label}: row`).toBe(paused);
           expect(
             h.cards().some((card) => card.id === withdrawnCardId(id)),

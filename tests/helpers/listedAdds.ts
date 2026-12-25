@@ -34,13 +34,15 @@ export function itemFiles(
           author: "Ana",
           version,
           firstmate: "guide.md",
+          crew: { file: "crew.md" },
         }),
         "guide.md": "Gather yesterday.\n",
+        "crew.md": "End each report with a line for the notes.\n",
         "mark.txt": mark,
       };
 }
 
-/** An author's repository on disk, each `commit` replacing one item's whole folder. */
+/** An author's repository on disk, each `commit` replacing one item's whole folder; `""` is the repository's own top. */
 export function authorDesk() {
   const dir = scratchDir("infinitary-listed-desk-");
   const git = (...args: string[]) =>
@@ -63,7 +65,7 @@ export function authorDesk() {
   return {
     dir,
     commit(folder: string, files: Record<string, string>): string {
-      rmSync(join(dir, folder), { recursive: true, force: true });
+      if (folder) rmSync(join(dir, folder), { recursive: true, force: true });
       mkdirSync(join(dir, folder), { recursive: true });
       for (const [name, text] of Object.entries(files)) {
         const file = join(dir, folder, name);

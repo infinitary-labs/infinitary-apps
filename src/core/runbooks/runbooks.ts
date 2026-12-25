@@ -13,10 +13,10 @@ import {
 } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import type { AddedItem } from "@shared/addedItems";
 import { projectHoldsFile } from "@shared/fileNamePatterns";
 import { HEARTBEAT_RULE_ID, HEARTBEAT_WAKE } from "@shared/heartbeat";
 import * as m from "@shared/i18n/messages.generated";
-import type { AddedItem } from "@shared/addedItems";
 import {
   type EffectivePolicy,
   type ManagedPolicy,
@@ -1031,6 +1031,8 @@ export class Runbooks {
    * (docs/runbooks.md, "Reading a runbook's crew part"): its served
    * first-mate section is only half of what the runbook says. Read by id or
    * name whether it is on or off, since a question may be about turning it on.
+   * One stopped as harmful answers none of its text: it serves nothing until
+   * its owner turns it back on.
    */
   crewPart(name: string): RunbookCrewPart {
     const fromProject = this.projects?.folderOf(name.trim());
@@ -1066,6 +1068,11 @@ export class Runbooks {
         `No runbook "${name}". Runbooks: ${entries.map(({ manifest }) => `${manifest.name} (${manifest.id})`).join(", ")}.`,
       );
     const { manifest } = entry;
+    if (entry.source === "installed" && this.added.stopped().has(manifest.id))
+      throw new Error(
+        // i18n-exempt: answered to the first mate's read, a model, never shown
+        `${manifest.name} is stopped: it was withdrawn from Community as harmful, so none of its text is read until its owner turns it back on in Settings, Runbooks.`,
+      );
     const states = this.servedStates(entries);
     return {
       id: manifest.id,

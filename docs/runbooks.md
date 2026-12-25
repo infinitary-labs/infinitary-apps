@@ -72,6 +72,7 @@ through `Runbooks.crewPart`:
 each crew section's text with the selector that serves it,
 its projects list and its `files` patterns when it has them,
 and its skills' names.
+A runbook stopped as harmful (docs/personal-panels.md, "Updates and withdrawals") answers one sentence saying it is stopped and none of its text, until its owner turns it back on.
 The `app_state` description says the reads include it; the read changes nothing and joins no context a turn builds.
 `src/core/runbooks/crewPart.test.ts` holds it.
 

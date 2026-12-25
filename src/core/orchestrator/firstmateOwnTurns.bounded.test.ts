@@ -1,3 +1,5 @@
+import { stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { parseServedInput } from "@shared/servedFrame";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { notifyProse, setup } from "../../../tests/helpers/firstmateHarness";
@@ -8,6 +10,7 @@ import {
   scriptedClaudeQuery,
   scriptedRecordsFlushed,
 } from "../../../tests/helpers/scriptedClaudeQuery";
+import type { ModelSession } from "../session/session";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { FIRSTMATE_FAILURE_CARD_ID } from "./hostCards";
 
@@ -135,10 +138,17 @@ function world() {
     query: script.factory,
   });
   let later = 0;
+  const opened: ModelSession[] = [];
   const f = setup({
     now: () => Date.now() + later,
-    piSeat: (spec) =>
-      claude.open({ ...spec, binding: { backend: "claude", accountId: "claude" } as never }),
+    piSeat: async (spec) => {
+      const session = await claude.open({
+        ...spec,
+        binding: { backend: "claude", accountId: "claude" } as never,
+      });
+      opened.push(session);
+      return session;
+    },
   });
   const heard = () =>
     f.events.flatMap((event) => (event.type === "firstmate_state" ? [event.busy] : []));
@@ -194,7 +204,7 @@ function world() {
   const waitOut = () => {
     later += 60 * 60_000;
   };
-  return { f, script, handed, heard, lane, until, settle, take, reads, finish, waitOut };
+  return { f, script, opened, handed, heard, lane, until, settle, take, reads, finish, waitOut };
 }
 
 async function run(c: Case) {
@@ -336,10 +346,24 @@ describe("a message the Claude client may answer in a turn of its own", () => {
       await say(idle, running, ...(c.read === "after" ? [take(1)] : []));
       expect(w.heard().at(-1)).toBe(true);
 
+      const [conversation] = w.opened;
+      if (!conversation) throw new Error("no conversation was opened");
+      const letGo = Promise.withResolvers<void>();
+      const closed = conversation.closed.bind(conversation);
+      vi.spyOn(conversation, "closed").mockImplementation(async () => {
+        await closed();
+        await letGo.promise;
+      });
       const purged = f.agent.reset();
       // A purge during a prompt's turn puts up no failure card either.
       expect(f.supervisor.cards.get(FIRSTMATE_FAILURE_CARD_ID)).toBeUndefined();
       await say(...(c.read === "before" ? [take(1)] : []), words, result("Sound."), idle);
+      // An attach makes its folders over real files, each of these after one of its own.
+      for (let look = 0; look < 20; look += 1) await stat(tmpdir());
+      await settle();
+      // One opened now would write into the folders the purge removes.
+      expect(w.opened).toHaveLength(1);
+      letGo.resolve();
       await purged;
 
       notifyProse(f.db, f.agent, REPORT, "crewmate-report");

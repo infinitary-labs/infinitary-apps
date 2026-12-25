@@ -140,6 +140,8 @@ export class FirstmateSeat {
   session: ModelSession | undefined;
   /** The attach in flight, so a second asker shares it. */
   creating: Promise<ModelSession> | undefined;
+  /** The purge under way, which every attach waits out (`forget`). */
+  private purging: Promise<void> | undefined;
   private unsubscribe: (() => void) | undefined;
   /** Set by the quit: no attach goes on after it (`dispose`). */
   private disposed = false;
@@ -295,8 +297,24 @@ export class FirstmateSeat {
   /**
    * The purge (captain decision Q4): let go of the rolling session, forget
    * every backend's pointer and the digest, and remove the transcripts.
+   * `cleared` empties what else the purge deletes, before anything attaches.
    */
-  async forget(): Promise<void> {
+  async forget(cleared: () => void): Promise<void> {
+    const purge = Promise.withResolvers<void>();
+    // Before the detach, which hands back a message the client still held and
+    // so drains the lane at once: an attach there would write its session into
+    // the folders being removed, and the removal would fail.
+    this.purging = purge.promise;
+    try {
+      await this.removeConversation();
+      cleared();
+    } finally {
+      if (this.purging === purge.promise) this.purging = undefined;
+      purge.resolve();
+    }
+  }
+
+  private async removeConversation(): Promise<void> {
     const session = this.session;
     this.detach();
     this.creating = undefined;
@@ -353,6 +371,7 @@ export class FirstmateSeat {
   }
 
   async ensureSession(): Promise<ModelSession | undefined> {
+    while (this.purging) await this.purging;
     if (this.disposed) return undefined;
     if (this.session) return this.session;
     if (this.creating) return this.creating.catch(() => undefined);

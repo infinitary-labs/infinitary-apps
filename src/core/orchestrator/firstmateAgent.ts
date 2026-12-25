@@ -978,9 +978,10 @@ export class FirstmateAgent {
   /** The purge control resets the rolling session (captain decision Q4). */
   async reset(): Promise<void> {
     this.lane.clearCoalesceTimer();
-    await this.seat.forget();
-    this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
-    this.delivery.lanePurged();
+    await this.seat.forget(() => {
+      this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
+      this.delivery.lanePurged();
+    });
   }
 
   /**

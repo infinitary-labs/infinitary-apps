@@ -226,6 +226,7 @@ Otherwise Pi reads its queue once more after a running tool returns and writes t
   or its conversation is let go then,
   as at the context limit.
   A purge lets it go too, and then deletes what still waits on the lane.
+  No client attaches until that purge is done (`FirstmateSeat.forget`), so nothing writes into the folders it removes.
 
 ## A quiet look's row
 

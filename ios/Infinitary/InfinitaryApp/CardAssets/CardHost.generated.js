@@ -357606,10 +357606,12 @@ ${startersHtml()}`;
      */
     repairSet: batchRepairSetSchema.optional(),
     /**
-     * What each held version the record still names carried, in commit order: one
-     * in `repairSet.held` or verified for a fix (`heldBase`, `fixes[].base`). A fix
-     * built on it takes its own earlier version's files from there, also once that
-     * batch ended (docs/forge.md, "A held batch"). `Batches.save` alone writes it;
+     * What each version the record still names outside the open batch carried, in
+     * commit order: one that held, in `repairSet.held` or verified for a fix
+     * (`heldBase`, `fixes[].base`), and one of an ended batch that a change left
+     * unmerged (`endedVersions[].tasks`), whether it held or not. A change built
+     * on it takes its own earlier version's files from there and none of a change
+     * that left (docs/forge.md, "A held batch"). `Batches.save` alone writes it;
      * an older app drops it on its next save.
      */
     heldCarried: array(

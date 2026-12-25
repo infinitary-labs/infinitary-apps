@@ -6971,6 +6971,9 @@
     <string name="settingsDevicesExpiredLink">Liên kết đã hết hạn trước khi máy tính nào kịp dùng.</string>
     <string name="settingsDevicesExpiredPhone">Liên kết đã hết hạn trước khi điện thoại nào kịp dùng.</string>
     <string name="settingsDevicesExpiredPhoneReady">Hãy tạo một liên kết mới khi điện thoại đã sẵn sàng.</string>
+    <string name="settingsDevicesFirewallHere">Tường lửa trên máy tính này có thể chặn các máy tính khác của bạn.</string>
+    <string name="settingsDevicesFirewallNixos">Để cho phép chúng vào, hãy thêm dòng này vào cấu hình NixOS của bạn và dựng lại:</string>
+    <string name="settingsDevicesFirewallRunOnce">Để cho phép chúng vào, hãy chạy lệnh này một lần trong terminal:</string>
     <string name="settingsDevicesFixIt">Sửa lại</string>
     <string name="settingsDevicesFixItNamed">Thiết lập lại công việc trên %1$s</string>
     <string name="settingsDevicesHeldLine">Máy này chưa liên lạc lại với máy tính này kể từ khi tham gia. macOS chỉ cho phép Infinitary trên %1$s dùng mạng cục bộ sau khi có người ở đó đồng ý. Nếu thêm bằng địa chỉ, máy tính này sẽ liên lạc với nó bằng khóa SSH của bạn.</string>
@@ -6987,6 +6990,12 @@
     <string name="settingsDevicesLabel">Thiết bị của bạn</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s sẽ không còn việc gì để làm. Gỡ bỏ?</string>
     <string name="settingsDevicesLeaveAndAdd">Rời khỏi và thêm</string>
+    <string name="settingsDevicesLinkPaste">Dán liên kết này vào Infinitary trên máy tính khác của bạn, trong lần khởi chạy đầu tiên.</string>
+    <string name="settingsDevicesLinkRouteLocal">Chỉ có địa chỉ cục bộ. Điện thoại của bạn cần ở cùng mạng với máy tính này.</string>
+    <string name="settingsDevicesLinkRoutePrivate">Liên kết này ưu tiên mạng riêng của bạn, với các địa chỉ cục bộ làm dự phòng. Cả hai thiết bị đều cần truy cập được mạng đó.</string>
+    <string name="settingsDevicesLinkScan">Quét mã trong Infinitary trên điện thoại của bạn, hoặc dán liên kết này ở đó.</string>
+    <string name="settingsDevicesLinkStays">Thuyền phó của bạn vẫn ở trên máy tính này. Máy tính khác của bạn sẽ hiển thị thuyền phó và có thể chạy công việc cho thuyền phó.</string>
+    <string name="settingsDevicesLinkStaysPhone">Thuyền phó của bạn vẫn ở trên máy tính này. Điện thoại của bạn hiển thị các thẻ và Hoạt động của thuyền phó.</string>
     <string name="settingsDevicesListMode">Danh sách</string>
     <string name="settingsDevicesLivesHere">Thuyền phó của bạn chạy ở đây</string>
     <string name="settingsDevicesLivesThere">Thuyền phó của bạn chạy ở đó</string>
@@ -7247,7 +7256,23 @@
     <string name="settingsDevicesUserReadsMac">Như mọi người dùng ở đây, người dùng đó có thể đọc tệp trong thư mục chính của bạn.</string>
     <string name="settingsDevicesUserReadsThere">Như mọi người dùng trên máy tính này, người dùng đó có thể đọc những tệp mà thư mục chính của bạn cho người dùng khác đọc.</string>
     <string name="settingsDevicesUserReadsWindows">Windows không cho người dùng đó mở thư mục người dùng của bạn, trừ khi đó là quản trị viên.</string>
+    <string name="settingsDevicesVersionApp">Ứng dụng trên máy đó có Infinitary %1$s.</string>
+    <string name="settingsDevicesVersionAppNewer">Ứng dụng trên máy đó có Infinitary %1$s, mới hơn máy tính này.</string>
+    <string name="settingsDevicesVersionAppOlder">Ứng dụng trên máy đó có Infinitary %1$s, cũ hơn máy tính này.</string>
+    <string name="settingsDevicesVersionAppPhone">Ứng dụng trên máy đó có phiên bản %1$s.</string>
+    <string name="settingsDevicesVersionAppPhoneUnsaid">Ứng dụng trên máy đó không cho biết phiên bản.</string>
+    <string name="settingsDevicesVersionAppSame">Ứng dụng trên máy đó có Infinitary %1$s, giống máy tính này.</string>
+    <string name="settingsDevicesVersionAppTooOld">Ứng dụng trên máy đó có Infinitary cũ hơn, quá cũ để cho biết phiên bản.</string>
+    <string name="settingsDevicesVersionHasNewer">Có Infinitary %1$s, mới hơn máy tính này.</string>
+    <string name="settingsDevicesVersionHasOlder">Có Infinitary %1$s, cũ hơn máy tính này.</string>
+    <string name="settingsDevicesVersionHasOther">Có Infinitary %1$s, khác phiên bản với máy tính này.</string>
+    <string name="settingsDevicesVersionInstallThere">Hãy cài Infinitary mới hơn trên máy tính đó.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
+    <string name="settingsDevicesVersionNewer">Có Infinitary mới hơn máy tính này.</string>
+    <string name="settingsDevicesVersionNoWork">Máy không nhận công việc mới cho đến khi được cập nhật.</string>
+    <string name="settingsDevicesVersionOlder">Có Infinitary cũ hơn máy tính này.</string>
+    <string name="settingsDevicesVersionOther">Có phiên bản Infinitary khác với máy tính này.</string>
+    <string name="settingsDevicesVersionWorkSame">Công việc của máy đó chạy Infinitary %1$s, giống máy tính này.</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="other">%1$s máy tính</item>
     </plurals>

@@ -1,4 +1,4 @@
-import type { DeviceView } from "@shared/devices";
+import type { DeviceAddresses, DeviceView } from "@shared/devices";
 import { inLanguage } from "@shared/i18n/current";
 import { isPseudoLanguage } from "@shared/i18n/languages";
 import { TRANSLATIONS } from "@shared/i18n/messages.generated";
@@ -29,6 +29,13 @@ const MINI: DeviceView = {
   carriesOn: 2,
   runs: ["website"],
 };
+const LINK = `infinitary://join?as=view&at=192.168.1.20%3A47623&key=${"K".repeat(43)}&code=${"C".repeat(43)}`;
+const ADDRESSES: DeviceAddresses = {
+  addresses: [{ address: "192.168.1.20", network: "local" }],
+  chosen: null,
+  current: "192.168.1.20",
+  added: [{ address: "home.example.com:47623", by: "air", byName: "Air", at: NOW }],
+};
 const noop = () => {};
 
 function drawn(language: string, overrides: Partial<DevicesTabViewProps> = {}): string {
@@ -37,12 +44,7 @@ function drawn(language: string, overrides: Partial<DevicesTabViewProps> = {}): 
       <DevicesTabView
         selection={null}
         devices={[MINI]}
-        addresses={{
-          addresses: [{ address: "192.168.1.20", network: "local" }],
-          chosen: null,
-          current: "192.168.1.20",
-          added: [{ address: "home.example.com:47623", by: "air", byName: "Air", at: NOW }],
-        }}
+        addresses={ADDRESSES}
         signIns={[]}
         panel={null}
         now={NOW}
@@ -91,39 +93,95 @@ function drawn(language: string, overrides: Partial<DevicesTabViewProps> = {}): 
   );
 }
 
-/** The tab at rest, asking where a computer's tasks continue, asked to continue them here, and moving them here. */
-function everyState(language: string): string[] {
-  return [
-    drawn(language),
-    drawn(language, { carrying: { row: "mini", from: "mini" } }),
-    drawn(language, { carrying: { row: "mini", from: "mini", to: RUNS_ON_THIS_MAC } }),
-    drawn(language, {
-      selection: "mini",
-      devices: [{ ...MINI, carrying: RUNS_ON_THIS_MAC }],
+const onMini = (over: Partial<DeviceView>): Partial<DevicesTabViewProps> => ({
+  selection: "mini",
+  devices: [{ ...MINI, inReach: true, ...over }],
+});
+const opened = (make: "link" | "phone"): Partial<DevicesTabViewProps> => ({
+  addresses: { ...ADDRESSES, firewall: { name: "ufw", port: 47623 } },
+  panel: {
+    state: "open",
+    make,
+    invite: { id: make, link: LINK, kind: "view", expiresAt: NOW + 581_000 },
+  },
+});
+
+/** Each state of the tab, by a sentence only it shows that names this computer. */
+const STATES: [string, Partial<DevicesTabViewProps>][] = [
+  ["This computer can take work", {}],
+  [">This computer<", { carrying: { row: "mini", from: "mini" } }],
+  [
+    "Its 2 tasks continue on this computer",
+    { carrying: { row: "mini", from: "mini", to: RUNS_ON_THIS_MAC } },
+  ],
+  ["Moving its tasks to this computer", onMini({ carrying: RUNS_ON_THIS_MAC })],
+  [
+    "Has Infinitary 0.8.3, older than this computer",
+    onMini({
+      otherVersion: { app: "0.8.3", than: "older", takesWork: true, updateBy: "connection" },
     }),
-  ];
-}
+  ],
+  [
+    "Has Infinitary 0.8.9, newer than this computer",
+    onMini({
+      otherVersion: { app: "0.8.9", than: "newer", takesWork: false, updateBy: "connection" },
+    }),
+  ],
+  [
+    "Has Infinitary 0.8.9, another version than this computer",
+    onMini({ otherVersion: { app: "0.8.9", takesWork: true, updateBy: "connection" } }),
+  ],
+  [
+    "Has an older Infinitary than this computer",
+    onMini({ otherVersion: { than: "older", takesWork: true, updateBy: "command" } }),
+  ],
+  [
+    "Has a newer Infinitary than this computer",
+    onMini({ otherVersion: { than: "newer", takesWork: true, updateBy: "command" } }),
+  ],
+  [
+    "Has another version of Infinitary than this computer",
+    onMini({ otherVersion: { takesWork: true, updateBy: "command" } }),
+  ],
+  [
+    "Its app has Infinitary 0.8.3, older than this computer",
+    onMini({ appVersion: { app: "0.8.3", than: "older" } }),
+  ],
+  [
+    "Its app has Infinitary 0.8.9, newer than this computer",
+    onMini({ appVersion: { app: "0.8.9", than: "newer" } }),
+  ],
+  [
+    "Its work runs Infinitary 0.8.5, as this computer does",
+    onMini({ appVersion: { app: "0.8.4", same: true }, workVersion: "0.8.5" }),
+  ],
+  ["Your first mate stays on this computer. Your other computer", opened("link")],
+  ["Your phone needs to share this computer’s network", opened("phone")],
+  ["The firewall on this computer", opened("phone")],
+];
 
 it("says this computer in French on the tile, the row and each sentence that names it", () => {
-  const [home, choosing, asked, moving] = everyState("fr");
+  const home = drawn("fr");
   expect(home).toMatch(/class="fm-topology-name"[^>]*>Cet ordinateur</);
   expect(home).toMatch(/class="fm-devices-name"[^>]*>Cet ordinateur</);
   expect(home).toContain('aria-label="Cet ordinateur peut prendre du travail"');
   expect(home).toContain("après les adresses de cet ordinateur, qui n’écoute pas");
-  expect(choosing).toContain("Cet ordinateur");
+  const asked = drawn("fr", { carrying: { row: "mini", from: "mini", to: RUNS_ON_THIS_MAC } });
   expect(asked).toContain("Ses 2 tâches continuent sur cet ordinateur,");
   expect(asked).toContain("ses projets tournent sur cet ordinateur.");
-  expect(moving).toContain("Déplacement de ses tâches vers cet ordinateur…");
+  expect(drawn("fr", onMini({ carrying: RUNS_ON_THIS_MAC }))).toContain(
+    "Déplacement de ses tâches vers cet ordinateur…",
+  );
+  expect(drawn("fr", opened("link"))).toContain("Votre second reste sur cet ordinateur.");
 });
 
-it("leaves no English this computer on the tab in any other language", () => {
-  const english = /[^<>]*this computer[^<>]*/gi;
-  expect(everyState("en").every((markup) => markup.match(english))).toBe(true);
+it.each(STATES)("says it in every shipped language where English says %s", (english, props) => {
+  expect(drawn("en", props)).toContain(english);
   // A pseudo-language is English on purpose, turned right to left or marked.
   const shipped = Object.keys(TRANSLATIONS).filter((language) => !isPseudoLanguage(language));
   const left = shipped.flatMap((language) =>
-    everyState(language).flatMap((markup) =>
-      [...markup.matchAll(english)].map((found) => `${language}: ${found[0]}`),
+    [...drawn(language, props).matchAll(/[^<>]*this computer[^<>]*/gi)].map(
+      (found) => `${language}: ${found[0]}`,
     ),
   );
   expect(left).toEqual([]);

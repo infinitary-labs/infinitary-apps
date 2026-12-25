@@ -203483,6 +203483,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Make a new one when the phone is ready.`;
   }
+  function settingsDevicesFirewallHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قد يمنع جدار الحماية على هذا الحاسوب حواسيبك الأخرى من الوصول.`;
+      case "cs":
+        return `Firewall na tomto počítači může vaše ostatní počítače blokovat.`;
+      case "de":
+        return `Die Firewall auf diesem Computer kann deine anderen Computer aussperren.`;
+      case "es":
+        return `El firewall de esta computadora puede bloquear el acceso de tus otras computadoras.`;
+      case "fr":
+        return `Le pare-feu de cet ordinateur peut bloquer vos autres ordinateurs.`;
+      case "ja":
+        return `このコンピューターのファイアウォールが、ほかのコンピューターからの接続を拒む可能性があります。`;
+      case "ko":
+        return `이 컴퓨터의 방화벽이 다른 컴퓨터의 접근을 막을 수 있어요.`;
+      case "pl":
+        return `Zapora na tym komputerze może nie wpuszczać twoich innych komputerów.`;
+      case "pt-BR":
+        return `O firewall deste computador pode barrar seus outros computadores.`;
+      case "ru":
+        return `Брандмауэр на этом компьютере может не пропускать другие ваши компьютеры.`;
+      case "vi":
+        return `Tường lửa trên máy tính này có thể chặn các máy tính khác của bạn.`;
+      case "zh-Hans":
+        return `这台电脑上的防火墙可能会把你的其他电脑挡在外面。`;
+      case "zh-Hant":
+        return `這台電腦上的防火牆可能會把你的其他電腦擋在外面。`;
+      case "en-XA":
+        return `[Ţĥé ƒîŕéŵáļļ öñ ţĥîš çöɱþûţéŕ ɱáý ķééþ ýöûŕ öţĥéŕ çöɱþûţéŕš öûţ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The firewall on this computer may keep your other computers out.‬`;
+    }
+    return `The firewall on this computer may keep your other computers out.`;
+  }
+  function settingsDevicesFirewallNixos() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `للسماح لها بالدخول، أضف هذا إلى إعدادات NixOS لديك وأعد بناءها:`;
+      case "cs":
+        return `Chcete-li je povolit, přidejte toto do své konfigurace NixOS a znovu ji sestavte:`;
+      case "de":
+        return `Um sie hereinzulassen, füge dies deiner NixOS-Konfiguration hinzu und baue sie neu:`;
+      case "es":
+        return `Para dejarlas entrar, agrega esto a tu configuración de NixOS y recompílala:`;
+      case "fr":
+        return `Pour les laisser entrer, ajoutez ceci à votre configuration NixOS et reconstruisez-la :`;
+      case "ja":
+        return `許可するには、これを NixOS の設定に追加して再ビルドしてください:`;
+      case "ko":
+        return `들어오게 하려면 이것을 NixOS 구성에 추가하고 다시 빌드하세요:`;
+      case "pl":
+        return `Aby je wpuścić, dodaj to do konfiguracji NixOS i przebuduj ją:`;
+      case "pt-BR":
+        return `Para deixá-los entrar, adicione isto à sua configuração do NixOS e a recompile:`;
+      case "ru":
+        return `Чтобы пропустить их, добавьте это в конфигурацию NixOS и пересоберите её:`;
+      case "vi":
+        return `Để cho phép chúng vào, hãy thêm dòng này vào cấu hình NixOS của bạn và dựng lại:`;
+      case "zh-Hans":
+        return `要让它们进来，请把这一行加入你的 NixOS 配置并重新构建：`;
+      case "zh-Hant":
+        return `要讓它們進來，請把這一行加入你的 NixOS 設定並重新建置：`;
+      case "en-XA":
+        return `[Ţö ļéţ ţĥéɱ îñ, áðð ţĥîš ţö ýöûŕ ÑîẋÖŠ çöñƒîĝûŕáţîöñ áñð ŕéƀûîļð îţ: ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To let them in, add this to your NixOS configuration and rebuild it:‬`;
+    }
+    return `To let them in, add this to your NixOS configuration and rebuild it:`;
+  }
+  function settingsDevicesFirewallRunOnce() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `للسماح لها بالدخول، شغّل هذا مرة واحدة في الطرفية:`;
+      case "cs":
+        return `Chcete-li je povolit, spusťte jednou v terminálu:`;
+      case "de":
+        return `Um sie hereinzulassen, führe dies einmal in einem Terminal aus:`;
+      case "es":
+        return `Para dejarlas entrar, ejecuta esto una vez en una terminal:`;
+      case "fr":
+        return `Pour les laisser entrer, exécutez ceci une fois dans un terminal :`;
+      case "ja":
+        return `許可するには、ターミナルでこれを一度実行してください:`;
+      case "ko":
+        return `들어오게 하려면 터미널에서 이것을 한 번 실행하세요:`;
+      case "pl":
+        return `Aby je wpuścić, uruchom to raz w terminalu:`;
+      case "pt-BR":
+        return `Para deixá-los entrar, execute isto uma vez em um terminal:`;
+      case "ru":
+        return `Чтобы пропустить их, один раз выполните это в терминале:`;
+      case "vi":
+        return `Để cho phép chúng vào, hãy chạy lệnh này một lần trong terminal:`;
+      case "zh-Hans":
+        return `要让它们进来，请在终端中运行一次：`;
+      case "zh-Hant":
+        return `要讓它們進來，請在終端機中執行一次：`;
+      case "en-XA":
+        return `[Ţö ļéţ ţĥéɱ îñ, ŕûñ ţĥîš öñçé îñ á ţéŕɱîñáļ: ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To let them in, run this once in a terminal:‬`;
+    }
+    return `To let them in, run this once in a terminal:`;
+  }
   function settingsDevicesFixIt() {
     switch (currentLanguage()) {
       case "ar":
@@ -204050,6 +204155,216 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Leave it and add‬`;
     }
     return `Leave it and add`;
+  }
+  function settingsDevicesLinkPaste() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق هذا الرابط في Infinitary على حاسوبك الآخر، عند تشغيله لأول مرة.`;
+      case "cs":
+        return `Vložte tento odkaz do Infinitary na svém druhém počítači při jeho prvním spuštění.`;
+      case "de":
+        return `Füge diesen Link beim ersten Start in Infinitary auf deinem anderen Computer ein.`;
+      case "es":
+        return `Pega este enlace en Infinitary en tu otra computadora, la primera vez que se abra.`;
+      case "fr":
+        return `Collez ce lien dans Infinitary sur votre autre ordinateur, à son premier lancement.`;
+      case "ja":
+        return `もう1台のコンピューターで Infinitary を初めて起動したときに、このリンクを貼り付けてください。`;
+      case "ko":
+        return `다른 컴퓨터에서 Infinitary를 처음 실행할 때 이 링크를 붙여 넣으세요.`;
+      case "pl":
+        return `Wklej ten link w Infinitary na drugim komputerze przy jego pierwszym uruchomieniu.`;
+      case "pt-BR":
+        return `Cole este link no Infinitary do seu outro computador, na primeira vez que ele abrir.`;
+      case "ru":
+        return `Вставьте эту ссылку в Infinitary на другом своём компьютере при первом запуске.`;
+      case "vi":
+        return `Dán liên kết này vào Infinitary trên máy tính khác của bạn, trong lần khởi chạy đầu tiên.`;
+      case "zh-Hans":
+        return `在你的另一台电脑上首次启动 Infinitary 时，把这个链接粘贴进去。`;
+      case "zh-Hant":
+        return `在你的另一台電腦上首次啟動 Infinitary 時，把這個連結貼進去。`;
+      case "en-XA":
+        return `[Þášţé ţĥîš ļîñķ îñţö Îñƒîñîţáŕý öñ ýöûŕ öţĥéŕ çöɱþûţéŕ, áţ îţš ƒîŕšţ ļáûñçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste this link into Infinitary on your other computer, at its first launch.‬`;
+    }
+    return `Paste this link into Infinitary on your other computer, at its first launch.`;
+  }
+  function settingsDevicesLinkRouteLocal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العناوين المحلية وحدها متاحة. يجب أن يكون هاتفك على شبكة هذا الحاسوب نفسها.`;
+      case "cs":
+        return `K dispozici jsou jen místní adresy. Váš telefon musí být ve stejné síti jako tento počítač.`;
+      case "de":
+        return `Es sind nur lokale Adressen verfügbar. Dein Telefon muss im selben Netzwerk sein wie dieser Computer.`;
+      case "es":
+        return `Solo hay direcciones locales disponibles. Tu teléfono debe estar en la misma red que esta computadora.`;
+      case "fr":
+        return `Seules des adresses locales sont disponibles. Votre téléphone doit être sur le même réseau que cet ordinateur.`;
+      case "ja":
+        return `使えるのはローカルアドレスだけです。スマートフォンをこのコンピューターと同じネットワークに接続してください。`;
+      case "ko":
+        return `로컬 주소만 쓸 수 있어요. 휴대폰이 이 컴퓨터와 같은 네트워크에 있어야 해요.`;
+      case "pl":
+        return `Dostępne są tylko adresy lokalne. Twój telefon musi być w tej samej sieci co ten komputer.`;
+      case "pt-BR":
+        return `Só há endereços locais disponíveis. Seu celular precisa estar na mesma rede que este computador.`;
+      case "ru":
+        return `Доступны только локальные адреса. Телефон должен быть в той же сети, что и этот компьютер.`;
+      case "vi":
+        return `Chỉ có địa chỉ cục bộ. Điện thoại của bạn cần ở cùng mạng với máy tính này.`;
+      case "zh-Hans":
+        return `只有本地地址可用。你的手机需要与这台电脑在同一网络中。`;
+      case "zh-Hant":
+        return `只有本機位址可用。你的手機需要與這台電腦在同一個網路中。`;
+      case "en-XA":
+        return `[Öñļý ļöçáļ áððŕéššéš áŕé áṽáîļáƀļé. Ýöûŕ þĥöñé ñééðš ţö šĥáŕé ţĥîš çöɱþûţéŕ’š ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only local addresses are available. Your phone needs to share this computer’s network.‬`;
+    }
+    return `Only local addresses are available. Your phone needs to share this computer’s network.`;
+  }
+  function settingsDevicesLinkRoutePrivate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يفضّل هذا الرابط شبكتك الخاصة، مع العناوين المحلية كبديل. يحتاج كلا الجهازين إلى الوصول إلى تلك الشبكة.`;
+      case "cs":
+        return `Tento odkaz dává přednost vaší soukromé síti a místní adresy používá jako zálohu. Obě zařízení potřebují k té síti přístup.`;
+      case "de":
+        return `Dieser Link bevorzugt dein privates Netzwerk und nutzt lokale Adressen als Ausweichweg. Beide Geräte brauchen Zugang zu diesem Netzwerk.`;
+      case "es":
+        return `Este enlace prefiere tu red privada, con las direcciones locales como respaldo. Ambos dispositivos necesitan acceso a esa red.`;
+      case "fr":
+        return `Ce lien préfère votre réseau privé, avec les adresses locales en secours. Les deux appareils doivent avoir accès à ce réseau.`;
+      case "ja":
+        return `このリンクはプライベートネットワークを優先し、ローカルアドレスを予備として使います。両方のデバイスがそのネットワークに接続できる必要があります。`;
+      case "ko":
+        return `이 링크는 사설 네트워크를 먼저 쓰고, 로컬 주소를 예비로 써요. 두 기기 모두 그 네트워크에 접근할 수 있어야 해요.`;
+      case "pl":
+        return `Ten link woli twoją sieć prywatną, a adresy lokalne ma w zapasie. Oba urządzenia muszą mieć dostęp do tej sieci.`;
+      case "pt-BR":
+        return `Este link prefere sua rede privada, com os endereços locais como reserva. Os dois dispositivos precisam ter acesso a essa rede.`;
+      case "ru":
+        return `Эта ссылка сначала использует вашу частную сеть, а локальные адреса держит про запас. Обоим устройствам нужен доступ к этой сети.`;
+      case "vi":
+        return `Liên kết này ưu tiên mạng riêng của bạn, với các địa chỉ cục bộ làm dự phòng. Cả hai thiết bị đều cần truy cập được mạng đó.`;
+      case "zh-Hans":
+        return `这个链接优先使用你的专用网络，以本地地址作为备用。两台设备都需要能访问该网络。`;
+      case "zh-Hant":
+        return `這個連結優先使用你的私人網路，以本機位址作為備用。兩部裝置都需要能存取該網路。`;
+      case "en-XA":
+        return `[Ţĥîš ļîñķ þŕéƒéŕš ýöûŕ þŕîṽáţé ñéţŵöŕķ, ŵîţĥ ļöçáļ áððŕéššéš áš ƒáļļƀáçķš. Ɓöţĥ ðéṽîçéš ñééð áççéšš ţö ţĥáţ ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This link prefers your private network, with local addresses as fallbacks. Both devices need access to that network.‬`;
+    }
+    return `This link prefers your private network, with local addresses as fallbacks. Both devices need access to that network.`;
+  }
+  function settingsDevicesLinkScan() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `امسح الرمز داخل Infinitary على هاتفك، أو الصق هذا الرابط هناك.`;
+      case "cs":
+        return `Naskenujte kód v Infinitary na telefonu, nebo tam vložte tento odkaz.`;
+      case "de":
+        return `Scanne den Code in Infinitary auf deinem Telefon oder füge diesen Link dort ein.`;
+      case "es":
+        return `Escanea el código dentro de Infinitary en tu teléfono, o pega este enlace allí.`;
+      case "fr":
+        return `Scannez le code dans Infinitary sur votre téléphone, ou collez-y ce lien.`;
+      case "ja":
+        return `スマートフォンの Infinitary でコードをスキャンするか、そこにこのリンクを貼り付けてください。`;
+      case "ko":
+        return `휴대폰의 Infinitary에서 코드를 스캔하거나 그곳에 이 링크를 붙여 넣으세요.`;
+      case "pl":
+        return `Zeskanuj kod w Infinitary na telefonie albo wklej tam ten link.`;
+      case "pt-BR":
+        return `Escaneie o código dentro do Infinitary no seu celular ou cole este link lá.`;
+      case "ru":
+        return `Отсканируйте код в Infinitary на телефоне или вставьте туда эту ссылку.`;
+      case "vi":
+        return `Quét mã trong Infinitary trên điện thoại của bạn, hoặc dán liên kết này ở đó.`;
+      case "zh-Hans":
+        return `在手机上的 Infinitary 里扫描这个二维码，或者把这个链接粘贴到那里。`;
+      case "zh-Hant":
+        return `在手機上的 Infinitary 裡掃描這個 QR Code，或把這個連結貼到那裡。`;
+      case "en-XA":
+        return `[Šçáñ ţĥé çöðé îñšîðé Îñƒîñîţáŕý öñ ýöûŕ þĥöñé, öŕ þášţé ţĥîš ļîñķ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Scan the code inside Infinitary on your phone, or paste this link there.‬`;
+    }
+    return `Scan the code inside Infinitary on your phone, or paste this link there.`;
+  }
+  function settingsDevicesLinkStays() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى نائب القبطان على هذا الحاسوب. سيعرضه حاسوبك الآخر ويمكنه تشغيل العمل له.`;
+      case "cs":
+        return `Váš první důstojník zůstává na tomto počítači. Váš druhý počítač ho bude zobrazovat a může pro něj spouštět práci.`;
+      case "de":
+        return `Dein erster Offizier bleibt auf diesem Computer. Dein anderer Computer zeigt ihn an und kann Arbeit für ihn ausführen.`;
+      case "es":
+        return `Tu primer oficial se queda en esta computadora. Tu otra computadora lo mostrará y puede ejecutar trabajo para él.`;
+      case "fr":
+        return `Votre second reste sur cet ordinateur. Votre autre ordinateur l’affichera et pourra exécuter du travail pour lui.`;
+      case "ja":
+        return `一等航海士はこのコンピューターにとどまります。もう1台のコンピューターは一等航海士を表示し、その作業を実行できます。`;
+      case "ko":
+        return `일등항해사는 이 컴퓨터에 머물러요. 다른 컴퓨터는 일등항해사를 표시하고 그 작업을 실행할 수 있어요.`;
+      case "pl":
+        return `Twój pierwszy oficer zostaje na tym komputerze. Twój drugi komputer będzie go pokazywać i może wykonywać dla niego pracę.`;
+      case "pt-BR":
+        return `Seu imediato fica neste computador. Seu outro computador vai mostrá-lo e pode executar trabalho para ele.`;
+      case "ru":
+        return `Ваш старпом остаётся на этом компьютере. Другой ваш компьютер будет показывать его и сможет выполнять для него работу.`;
+      case "vi":
+        return `Thuyền phó của bạn vẫn ở trên máy tính này. Máy tính khác của bạn sẽ hiển thị thuyền phó và có thể chạy công việc cho thuyền phó.`;
+      case "zh-Hans":
+        return `你的大副留在这台电脑上。你的另一台电脑会显示它，并可以为它运行工作。`;
+      case "zh-Hant":
+        return `你的大副會留在這台電腦上。你的另一台電腦會顯示它，並可以為它執行工作。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáýš öñ ţĥîš çöɱþûţéŕ. Ýöûŕ öţĥéŕ çöɱþûţéŕ ŵîļļ šĥöŵ îţ áñð çáñ ŕûñ ŵöŕķ ƒöŕ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate stays on this computer. Your other computer will show it and can run work for it.‬`;
+    }
+    return `Your first mate stays on this computer. Your other computer will show it and can run work for it.`;
+  }
+  function settingsDevicesLinkStaysPhone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى نائب القبطان على هذا الحاسوب. يعرض هاتفك بطاقاته ونشاطه.`;
+      case "cs":
+        return `Váš první důstojník zůstává na tomto počítači. Váš telefon zobrazuje jeho karty a Aktivitu.`;
+      case "de":
+        return `Dein erster Offizier bleibt auf diesem Computer. Dein Telefon zeigt seine Karten und Aktivität.`;
+      case "es":
+        return `Tu primer oficial se queda en esta computadora. Tu teléfono muestra sus tarjetas y su Actividad.`;
+      case "fr":
+        return `Votre second reste sur cet ordinateur. Votre téléphone affiche ses cartes et son Activité.`;
+      case "ja":
+        return `一等航海士はこのコンピューターにとどまります。スマートフォンにはそのカードとアクティビティが表示されます。`;
+      case "ko":
+        return `일등항해사는 이 컴퓨터에 머물러요. 휴대폰에는 그 카드와 활동이 표시돼요.`;
+      case "pl":
+        return `Twój pierwszy oficer zostaje na tym komputerze. Twój telefon pokazuje jego karty i Aktywność.`;
+      case "pt-BR":
+        return `Seu imediato fica neste computador. Seu celular mostra os cartões e a Atividade dele.`;
+      case "ru":
+        return `Ваш старпом остаётся на этом компьютере. Ваш телефон показывает его карточки и Активность.`;
+      case "vi":
+        return `Thuyền phó của bạn vẫn ở trên máy tính này. Điện thoại của bạn hiển thị các thẻ và Hoạt động của thuyền phó.`;
+      case "zh-Hans":
+        return `你的大副留在这台电脑上。你的手机会显示它的卡片和动态。`;
+      case "zh-Hant":
+        return `你的大副會留在這台電腦上。你的手機會顯示它的卡片和動態。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáýš öñ ţĥîš çöɱþûţéŕ. Ýöûŕ þĥöñé šĥöŵš îţš çáŕðš áñð Åçţîṽîţý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate stays on this computer. Your phone shows its cards and Activity.‬`;
+    }
+    return `Your first mate stays on this computer. Your phone shows its cards and Activity.`;
   }
   function settingsDevicesListMode() {
     switch (currentLanguage()) {
@@ -213457,6 +213772,399 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Windows keeps your user folder from it, unless it is an administrator.`;
   }
+  function settingsDevicesVersionApp(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى تطبيقه Infinitary ${version2}.`;
+      case "cs":
+        return `Jeho aplikace má Infinitary ${version2}.`;
+      case "de":
+        return `Seine App hat Infinitary ${version2}.`;
+      case "es":
+        return `Su app tiene Infinitary ${version2}.`;
+      case "fr":
+        return `Son app a Infinitary ${version2}.`;
+      case "ja":
+        return `そのアプリの Infinitary は ${version2} です。`;
+      case "ko":
+        return `그 앱의 Infinitary는 ${version2}이에요.`;
+      case "pl":
+        return `Aplikacja na nim ma Infinitary ${version2}.`;
+      case "pt-BR":
+        return `O app dele tem o Infinitary ${version2}.`;
+      case "ru":
+        return `В его приложении Infinitary ${version2}.`;
+      case "vi":
+        return `Ứng dụng trên máy đó có Infinitary ${version2}.`;
+      case "zh-Hans":
+        return `它的应用是 Infinitary ${version2}。`;
+      case "zh-Hant":
+        return `它的應用程式是 Infinitary ${version2}。`;
+      case "en-XA":
+        return `[Îţš áþþ ĥáš Îñƒîñîţáŕý ${version2}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its app has Infinitary ‬${version2}‮.‬`;
+    }
+    return `Its app has Infinitary ${version2}.`;
+  }
+  function settingsDevicesVersionAppNewer(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى تطبيقه Infinitary ${version2}، وهو أحدث مما لدى هذا الحاسوب.`;
+      case "cs":
+        return `Jeho aplikace má Infinitary ${version2}, novější verzi než tento počítač.`;
+      case "de":
+        return `Seine App hat Infinitary ${version2}, eine neuere Version als dieser Computer.`;
+      case "es":
+        return `Su app tiene Infinitary ${version2}, una versión más nueva que la de esta computadora.`;
+      case "fr":
+        return `Son app a Infinitary ${version2}, une version plus récente que cet ordinateur.`;
+      case "ja":
+        return `そのアプリの Infinitary は ${version2} で、このコンピューターより新しいバージョンです。`;
+      case "ko":
+        return `그 앱의 Infinitary는 ${version2}이고, 이 컴퓨터보다 새 버전이에요.`;
+      case "pl":
+        return `Aplikacja na nim ma Infinitary ${version2}, nowszą wersję niż ten komputer.`;
+      case "pt-BR":
+        return `O app dele tem o Infinitary ${version2}, uma versão mais nova que a deste computador.`;
+      case "ru":
+        return `В его приложении Infinitary ${version2}: эта версия новее, чем у этого компьютера.`;
+      case "vi":
+        return `Ứng dụng trên máy đó có Infinitary ${version2}, mới hơn máy tính này.`;
+      case "zh-Hans":
+        return `它的应用是 Infinitary ${version2}，版本比这台电脑新。`;
+      case "zh-Hant":
+        return `它的應用程式是 Infinitary ${version2}，版本比這台電腦新。`;
+      case "en-XA":
+        return `[Îţš áþþ ĥáš Îñƒîñîţáŕý ${version2}, ñéŵéŕ ţĥáñ ţĥîš çöɱþûţéŕ'š. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its app has Infinitary ‬${version2}‮, newer than this computer's.‬`;
+    }
+    return `Its app has Infinitary ${version2}, newer than this computer's.`;
+  }
+  function settingsDevicesVersionAppOlder(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى تطبيقه Infinitary ${version2}، وهو أقدم مما لدى هذا الحاسوب.`;
+      case "cs":
+        return `Jeho aplikace má Infinitary ${version2}, starší verzi než tento počítač.`;
+      case "de":
+        return `Seine App hat Infinitary ${version2}, eine ältere Version als dieser Computer.`;
+      case "es":
+        return `Su app tiene Infinitary ${version2}, una versión más antigua que la de esta computadora.`;
+      case "fr":
+        return `Son app a Infinitary ${version2}, une version plus ancienne que cet ordinateur.`;
+      case "ja":
+        return `そのアプリの Infinitary は ${version2} で、このコンピューターより古いバージョンです。`;
+      case "ko":
+        return `그 앱의 Infinitary는 ${version2}이고, 이 컴퓨터보다 오래된 버전이에요.`;
+      case "pl":
+        return `Aplikacja na nim ma Infinitary ${version2}, starszą wersję niż ten komputer.`;
+      case "pt-BR":
+        return `O app dele tem o Infinitary ${version2}, uma versão mais antiga que a deste computador.`;
+      case "ru":
+        return `В его приложении Infinitary ${version2}: эта версия старее, чем у этого компьютера.`;
+      case "vi":
+        return `Ứng dụng trên máy đó có Infinitary ${version2}, cũ hơn máy tính này.`;
+      case "zh-Hans":
+        return `它的应用是 Infinitary ${version2}，版本比这台电脑旧。`;
+      case "zh-Hant":
+        return `它的應用程式是 Infinitary ${version2}，版本比這台電腦舊。`;
+      case "en-XA":
+        return `[Îţš áþþ ĥáš Îñƒîñîţáŕý ${version2}, öļðéŕ ţĥáñ ţĥîš çöɱþûţéŕ'š. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its app has Infinitary ‬${version2}‮, older than this computer's.‬`;
+    }
+    return `Its app has Infinitary ${version2}, older than this computer's.`;
+  }
+  function settingsDevicesVersionAppPhone(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى تطبيقه الإصدار ${version2}.`;
+      case "cs":
+        return `Jeho aplikace má verzi ${version2}.`;
+      case "de":
+        return `Seine App hat Version ${version2}.`;
+      case "es":
+        return `Su app tiene la versión ${version2}.`;
+      case "fr":
+        return `Son app a la version ${version2}.`;
+      case "ja":
+        return `そのアプリのバージョンは ${version2} です。`;
+      case "ko":
+        return `그 앱의 버전은 ${version2}이에요.`;
+      case "pl":
+        return `Aplikacja na nim ma wersję ${version2}.`;
+      case "pt-BR":
+        return `O app dele tem a versão ${version2}.`;
+      case "ru":
+        return `Версия его приложения — ${version2}.`;
+      case "vi":
+        return `Ứng dụng trên máy đó có phiên bản ${version2}.`;
+      case "zh-Hans":
+        return `它的应用版本是 ${version2}。`;
+      case "zh-Hant":
+        return `它的應用程式版本是 ${version2}。`;
+      case "en-XA":
+        return `[Îţš áþþ ĥáš ṽéŕšîöñ ${version2}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its app has version ‬${version2}‮.‬`;
+    }
+    return `Its app has version ${version2}.`;
+  }
+  function settingsDevicesVersionAppPhoneUnsaid() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يذكر تطبيقه إصداره.`;
+      case "cs":
+        return `Jeho aplikace neuvedla svou verzi.`;
+      case "de":
+        return `Seine App hat ihre Version nicht genannt.`;
+      case "es":
+        return `Su app no dijo su versión.`;
+      case "fr":
+        return `Son app n’a pas indiqué sa version.`;
+      case "ja":
+        return `そのアプリはバージョンを知らせていません。`;
+      case "ko":
+        return `그 앱이 버전을 알려 주지 않았어요.`;
+      case "pl":
+        return `Aplikacja na nim nie podała swojej wersji.`;
+      case "pt-BR":
+        return `O app dele não informou a versão.`;
+      case "ru":
+        return `Его приложение не сообщило свою версию.`;
+      case "vi":
+        return `Ứng dụng trên máy đó không cho biết phiên bản.`;
+      case "zh-Hans":
+        return `它的应用没有说明自己的版本。`;
+      case "zh-Hant":
+        return `它的應用程式沒有說明自己的版本。`;
+      case "en-XA":
+        return `[Îţš áþþ ðîð ñöţ šáý îţš ṽéŕšîöñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its app did not say its version.‬`;
+    }
+    return `Its app did not say its version.`;
+  }
+  function settingsDevicesVersionAppSame(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى تطبيقه Infinitary ${version2}، مثل هذا الحاسوب.`;
+      case "cs":
+        return `Jeho aplikace má Infinitary ${version2}, stejně jako tento počítač.`;
+      case "de":
+        return `Seine App hat Infinitary ${version2}, wie dieser Computer.`;
+      case "es":
+        return `Su app tiene Infinitary ${version2}, igual que esta computadora.`;
+      case "fr":
+        return `Son app a Infinitary ${version2}, comme cet ordinateur.`;
+      case "ja":
+        return `そのアプリの Infinitary は ${version2} で、このコンピューターと同じです。`;
+      case "ko":
+        return `그 앱의 Infinitary는 ${version2}이고, 이 컴퓨터와 같아요.`;
+      case "pl":
+        return `Aplikacja na nim ma Infinitary ${version2}, tak jak ten komputer.`;
+      case "pt-BR":
+        return `O app dele tem o Infinitary ${version2}, como este computador.`;
+      case "ru":
+        return `В его приложении Infinitary ${version2}, как и этот компьютер.`;
+      case "vi":
+        return `Ứng dụng trên máy đó có Infinitary ${version2}, giống máy tính này.`;
+      case "zh-Hans":
+        return `它的应用是 Infinitary ${version2}，与这台电脑相同。`;
+      case "zh-Hant":
+        return `它的應用程式是 Infinitary ${version2}，與這台電腦相同。`;
+      case "en-XA":
+        return `[Îţš áþþ ĥáš Îñƒîñîţáŕý ${version2}, áš ţĥîš çöɱþûţéŕ ðöéš. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its app has Infinitary ‬${version2}‮, as this computer does.‬`;
+    }
+    return `Its app has Infinitary ${version2}, as this computer does.`;
+  }
+  function settingsDevicesVersionAppTooOld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى تطبيقه نسخة أقدم من Infinitary، أقدم من أن تذكر إصدارها.`;
+      case "cs":
+        return `Jeho aplikace má starší Infinitary, příliš staré na to, aby uvedlo svou verzi.`;
+      case "de":
+        return `Seine App hat ein älteres Infinitary, das zu alt ist, um seine Version zu nennen.`;
+      case "es":
+        return `Su app tiene un Infinitary más antiguo, demasiado antiguo para decir su versión.`;
+      case "fr":
+        return `Son app a un Infinitary plus ancien, trop ancien pour indiquer sa version.`;
+      case "ja":
+        return `そのアプリの Infinitary は古く、バージョンを知らせることができません。`;
+      case "ko":
+        return `그 앱의 Infinitary는 버전을 알려 줄 수 없을 만큼 오래됐어요.`;
+      case "pl":
+        return `Aplikacja na nim ma starsze Infinitary, zbyt stare, aby podać swoją wersję.`;
+      case "pt-BR":
+        return `O app dele tem um Infinitary mais antigo, antigo demais para informar a versão.`;
+      case "ru":
+        return `В его приложении более старая версия Infinitary, которая ещё не умеет сообщать свой номер.`;
+      case "vi":
+        return `Ứng dụng trên máy đó có Infinitary cũ hơn, quá cũ để cho biết phiên bản.`;
+      case "zh-Hans":
+        return `它的应用中的 Infinitary 较旧，旧到无法说明自己的版本。`;
+      case "zh-Hant":
+        return `它的應用程式中的 Infinitary 較舊，舊到無法說明自己的版本。`;
+      case "en-XA":
+        return `[Îţš áþþ ĥáš áñ öļðéŕ Îñƒîñîţáŕý, ţöö öļð ţö šáý îţš ṽéŕšîöñ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its app has an older Infinitary, too old to say its version.‬`;
+    }
+    return `Its app has an older Infinitary, too old to say its version.`;
+  }
+  function settingsDevicesVersionHasNewer(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لديه Infinitary ${version2}، وهو أحدث مما لدى هذا الحاسوب.`;
+      case "cs":
+        return `Má Infinitary ${version2}, novější verzi než tento počítač.`;
+      case "de":
+        return `Hat Infinitary ${version2}, eine neuere Version als dieser Computer.`;
+      case "es":
+        return `Tiene Infinitary ${version2}, una versión más nueva que la de esta computadora.`;
+      case "fr":
+        return `A Infinitary ${version2}, une version plus récente que cet ordinateur.`;
+      case "ja":
+        return `Infinitary は ${version2} で、このコンピューターより新しいバージョンです。`;
+      case "ko":
+        return `Infinitary ${version2}이고, 이 컴퓨터보다 새 버전이에요.`;
+      case "pl":
+        return `Ma Infinitary ${version2}, nowszą wersję niż ten komputer.`;
+      case "pt-BR":
+        return `Tem o Infinitary ${version2}, uma versão mais nova que a deste computador.`;
+      case "ru":
+        return `Там Infinitary ${version2}: эта версия новее, чем у этого компьютера.`;
+      case "vi":
+        return `Có Infinitary ${version2}, mới hơn máy tính này.`;
+      case "zh-Hans":
+        return `安装的是 Infinitary ${version2}，版本比这台电脑新。`;
+      case "zh-Hant":
+        return `安裝的是 Infinitary ${version2}，版本比這台電腦新。`;
+      case "en-XA":
+        return `[Ĥáš Îñƒîñîţáŕý ${version2}, ñéŵéŕ ţĥáñ ţĥîš çöɱþûţéŕ'š. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Has Infinitary ‬${version2}‮, newer than this computer's.‬`;
+    }
+    return `Has Infinitary ${version2}, newer than this computer's.`;
+  }
+  function settingsDevicesVersionHasOlder(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لديه Infinitary ${version2}، وهو أقدم مما لدى هذا الحاسوب.`;
+      case "cs":
+        return `Má Infinitary ${version2}, starší verzi než tento počítač.`;
+      case "de":
+        return `Hat Infinitary ${version2}, eine ältere Version als dieser Computer.`;
+      case "es":
+        return `Tiene Infinitary ${version2}, una versión más antigua que la de esta computadora.`;
+      case "fr":
+        return `A Infinitary ${version2}, une version plus ancienne que cet ordinateur.`;
+      case "ja":
+        return `Infinitary は ${version2} で、このコンピューターより古いバージョンです。`;
+      case "ko":
+        return `Infinitary ${version2}이고, 이 컴퓨터보다 오래된 버전이에요.`;
+      case "pl":
+        return `Ma Infinitary ${version2}, starszą wersję niż ten komputer.`;
+      case "pt-BR":
+        return `Tem o Infinitary ${version2}, uma versão mais antiga que a deste computador.`;
+      case "ru":
+        return `Там Infinitary ${version2}: эта версия старее, чем у этого компьютера.`;
+      case "vi":
+        return `Có Infinitary ${version2}, cũ hơn máy tính này.`;
+      case "zh-Hans":
+        return `安装的是 Infinitary ${version2}，版本比这台电脑旧。`;
+      case "zh-Hant":
+        return `安裝的是 Infinitary ${version2}，版本比這台電腦舊。`;
+      case "en-XA":
+        return `[Ĥáš Îñƒîñîţáŕý ${version2}, öļðéŕ ţĥáñ ţĥîš çöɱþûţéŕ'š. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Has Infinitary ‬${version2}‮, older than this computer's.‬`;
+    }
+    return `Has Infinitary ${version2}, older than this computer's.`;
+  }
+  function settingsDevicesVersionHasOther(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لديه Infinitary ${version2}، وهو إصدار مختلف عما لدى هذا الحاسوب.`;
+      case "cs":
+        return `Má Infinitary ${version2}, jinou verzi než tento počítač.`;
+      case "de":
+        return `Hat Infinitary ${version2}, eine andere Version als dieser Computer.`;
+      case "es":
+        return `Tiene Infinitary ${version2}, una versión distinta de la de esta computadora.`;
+      case "fr":
+        return `A Infinitary ${version2}, une autre version que cet ordinateur.`;
+      case "ja":
+        return `Infinitary は ${version2} で、このコンピューターとは別のバージョンです。`;
+      case "ko":
+        return `Infinitary ${version2}이고, 이 컴퓨터와 다른 버전이에요.`;
+      case "pl":
+        return `Ma Infinitary ${version2}, inną wersję niż ten komputer.`;
+      case "pt-BR":
+        return `Tem o Infinitary ${version2}, uma versão diferente da deste computador.`;
+      case "ru":
+        return `Там Infinitary ${version2}: это не та версия, что у этого компьютера.`;
+      case "vi":
+        return `Có Infinitary ${version2}, khác phiên bản với máy tính này.`;
+      case "zh-Hans":
+        return `安装的是 Infinitary ${version2}，版本与这台电脑不同。`;
+      case "zh-Hant":
+        return `安裝的是 Infinitary ${version2}，版本與這台電腦不同。`;
+      case "en-XA":
+        return `[Ĥáš Îñƒîñîţáŕý ${version2}, áñöţĥéŕ ṽéŕšîöñ ţĥáñ ţĥîš çöɱþûţéŕ'š. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Has Infinitary ‬${version2}‮, another version than this computer's.‬`;
+    }
+    return `Has Infinitary ${version2}, another version than this computer's.`;
+  }
+  function settingsDevicesVersionInstallThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثبّت إصدار Infinitary الأحدث على ذلك الحاسوب.`;
+      case "cs":
+        return `Nainstalujte na tom počítači novější Infinitary.`;
+      case "de":
+        return `Installiere das neuere Infinitary auf dem anderen Computer.`;
+      case "es":
+        return `Instala el Infinitary más nuevo en esa computadora.`;
+      case "fr":
+        return `Installez la version plus récente d’Infinitary sur l’autre ordinateur.`;
+      case "ja":
+        return `そのコンピューターに新しい Infinitary をインストールしてください。`;
+      case "ko":
+        return `그 컴퓨터에 새 버전의 Infinitary를 설치하세요.`;
+      case "pl":
+        return `Zainstaluj nowsze Infinitary na tamtym komputerze.`;
+      case "pt-BR":
+        return `Instale o Infinitary mais novo naquele computador.`;
+      case "ru":
+        return `Установите более новую версию Infinitary на том компьютере.`;
+      case "vi":
+        return `Hãy cài Infinitary mới hơn trên máy tính đó.`;
+      case "zh-Hans":
+        return `请在那台电脑上安装较新的 Infinitary。`;
+      case "zh-Hant":
+        return `請在那台電腦上安裝較新的 Infinitary。`;
+      case "en-XA":
+        return `[Îñšţáļļ ţĥé ñéŵéŕ Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Install the newer Infinitary on that computer.‬`;
+    }
+    return `Install the newer Infinitary on that computer.`;
+  }
   function settingsDevicesVersionMark(input2) {
     const version2 = input2.version;
     switch (currentLanguage()) {
@@ -213492,6 +214200,182 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary ‬${version2}`;
     }
     return `Infinitary ${version2}`;
+  }
+  function settingsDevicesVersionNewer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لديه Infinitary أحدث مما لدى هذا الحاسوب.`;
+      case "cs":
+        return `Má novější Infinitary než tento počítač.`;
+      case "de":
+        return `Hat ein neueres Infinitary als dieser Computer.`;
+      case "es":
+        return `Tiene un Infinitary más nuevo que esta computadora.`;
+      case "fr":
+        return `A un Infinitary plus récent que cet ordinateur.`;
+      case "ja":
+        return `Infinitary がこのコンピューターより新しいバージョンです。`;
+      case "ko":
+        return `Infinitary가 이 컴퓨터보다 새 버전이에요.`;
+      case "pl":
+        return `Ma nowsze Infinitary niż ten komputer.`;
+      case "pt-BR":
+        return `Tem um Infinitary mais novo que este computador.`;
+      case "ru":
+        return `Там более новая версия Infinitary, чем у этого компьютера.`;
+      case "vi":
+        return `Có Infinitary mới hơn máy tính này.`;
+      case "zh-Hans":
+        return `安装的 Infinitary 比这台电脑新。`;
+      case "zh-Hant":
+        return `安裝的 Infinitary 比這台電腦新。`;
+      case "en-XA":
+        return `[Ĥáš á ñéŵéŕ Îñƒîñîţáŕý ţĥáñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Has a newer Infinitary than this computer.‬`;
+    }
+    return `Has a newer Infinitary than this computer.`;
+  }
+  function settingsDevicesVersionNoWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقبل عملًا جديدًا حتى يتم تحديثه.`;
+      case "cs":
+        return `Dokud nebude aktualizován, nepřijímá novou práci.`;
+      case "de":
+        return `Er nimmt keine neue Arbeit an, bis er aktualisiert ist.`;
+      case "es":
+        return `No acepta trabajo nuevo hasta que se actualice.`;
+      case "fr":
+        return `Il ne prend aucun nouveau travail tant qu’il n’est pas mis à jour.`;
+      case "ja":
+        return `アップデートするまで新しい作業を受け付けません。`;
+      case "ko":
+        return `업데이트할 때까지 새 작업을 받지 않아요.`;
+      case "pl":
+        return `Nie przyjmuje nowej pracy do czasu aktualizacji.`;
+      case "pt-BR":
+        return `Ele não aceita trabalho novo até ser atualizado.`;
+      case "ru":
+        return `Он не берёт новую работу, пока не будет обновлён.`;
+      case "vi":
+        return `Máy không nhận công việc mới cho đến khi được cập nhật.`;
+      case "zh-Hans":
+        return `在更新之前，它不接受新工作。`;
+      case "zh-Hant":
+        return `在更新之前，它不接受新工作。`;
+      case "en-XA":
+        return `[Îţ ţáķéš ñö ñéŵ ŵöŕķ ûñţîļ îţ îš ûþðáţéð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It takes no new work until it is updated.‬`;
+    }
+    return `It takes no new work until it is updated.`;
+  }
+  function settingsDevicesVersionOlder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لديه Infinitary أقدم مما لدى هذا الحاسوب.`;
+      case "cs":
+        return `Má starší Infinitary než tento počítač.`;
+      case "de":
+        return `Hat ein älteres Infinitary als dieser Computer.`;
+      case "es":
+        return `Tiene un Infinitary más antiguo que esta computadora.`;
+      case "fr":
+        return `A un Infinitary plus ancien que cet ordinateur.`;
+      case "ja":
+        return `Infinitary がこのコンピューターより古いバージョンです。`;
+      case "ko":
+        return `Infinitary가 이 컴퓨터보다 오래된 버전이에요.`;
+      case "pl":
+        return `Ma starsze Infinitary niż ten komputer.`;
+      case "pt-BR":
+        return `Tem um Infinitary mais antigo que este computador.`;
+      case "ru":
+        return `Там более старая версия Infinitary, чем у этого компьютера.`;
+      case "vi":
+        return `Có Infinitary cũ hơn máy tính này.`;
+      case "zh-Hans":
+        return `安装的 Infinitary 比这台电脑旧。`;
+      case "zh-Hant":
+        return `安裝的 Infinitary 比這台電腦舊。`;
+      case "en-XA":
+        return `[Ĥáš áñ öļðéŕ Îñƒîñîţáŕý ţĥáñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Has an older Infinitary than this computer.‬`;
+    }
+    return `Has an older Infinitary than this computer.`;
+  }
+  function settingsDevicesVersionOther() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لديه إصدار من Infinitary مختلف عما لدى هذا الحاسوب.`;
+      case "cs":
+        return `Má jinou verzi Infinitary než tento počítač.`;
+      case "de":
+        return `Hat eine andere Version von Infinitary als dieser Computer.`;
+      case "es":
+        return `Tiene una versión de Infinitary distinta de la de esta computadora.`;
+      case "fr":
+        return `A une autre version d’Infinitary que cet ordinateur.`;
+      case "ja":
+        return `Infinitary がこのコンピューターとは別のバージョンです。`;
+      case "ko":
+        return `Infinitary가 이 컴퓨터와 다른 버전이에요.`;
+      case "pl":
+        return `Ma inną wersję Infinitary niż ten komputer.`;
+      case "pt-BR":
+        return `Tem uma versão do Infinitary diferente da deste computador.`;
+      case "ru":
+        return `Там не та версия Infinitary, что у этого компьютера.`;
+      case "vi":
+        return `Có phiên bản Infinitary khác với máy tính này.`;
+      case "zh-Hans":
+        return `安装的 Infinitary 版本与这台电脑不同。`;
+      case "zh-Hant":
+        return `安裝的 Infinitary 版本與這台電腦不同。`;
+      case "en-XA":
+        return `[Ĥáš áñöţĥéŕ ṽéŕšîöñ öƒ Îñƒîñîţáŕý ţĥáñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Has another version of Infinitary than this computer.‬`;
+    }
+    return `Has another version of Infinitary than this computer.`;
+  }
+  function settingsDevicesVersionWorkSame(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل عمله على Infinitary ${version2}، مثل هذا الحاسوب.`;
+      case "cs":
+        return `Jeho práce běží na Infinitary ${version2}, stejně jako tento počítač.`;
+      case "de":
+        return `Seine Arbeit läuft mit Infinitary ${version2}, wie dieser Computer.`;
+      case "es":
+        return `Su trabajo usa Infinitary ${version2}, igual que esta computadora.`;
+      case "fr":
+        return `Son travail tourne avec Infinitary ${version2}, comme cet ordinateur.`;
+      case "ja":
+        return `その作業は Infinitary ${version2} で動いていて、このコンピューターと同じです。`;
+      case "ko":
+        return `그 작업은 Infinitary ${version2}로 실행되고, 이 컴퓨터와 같아요.`;
+      case "pl":
+        return `Jego praca działa na Infinitary ${version2}, tak jak ten komputer.`;
+      case "pt-BR":
+        return `O trabalho dele roda no Infinitary ${version2}, como este computador.`;
+      case "ru":
+        return `Его работа идёт на Infinitary ${version2}, как и этот компьютер.`;
+      case "vi":
+        return `Công việc của máy đó chạy Infinitary ${version2}, giống máy tính này.`;
+      case "zh-Hans":
+        return `它的工作运行 Infinitary ${version2}，与这台电脑相同。`;
+      case "zh-Hant":
+        return `它的工作執行 Infinitary ${version2}，與這台電腦相同。`;
+      case "en-XA":
+        return `[Îţš ŵöŕķ ŕûñš Îñƒîñîţáŕý ${version2}, áš ţĥîš çöɱþûţéŕ ðöéš. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its work runs Infinitary ‬${version2}‮, as this computer does.‬`;
+    }
+    return `Its work runs Infinitary ${version2}, as this computer does.`;
   }
   function settingsDevicesWayCount(input2) {
     const count = formatNumber(input2.count);
@@ -332563,6 +333447,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesExpiredLink,
     settingsDevicesExpiredPhone,
     settingsDevicesExpiredPhoneReady,
+    settingsDevicesFirewallHere,
+    settingsDevicesFirewallNixos,
+    settingsDevicesFirewallRunOnce,
     settingsDevicesFixIt,
     settingsDevicesFixItNamed,
     settingsDevicesHeldLine,
@@ -332579,6 +333466,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesLabel,
     settingsDevicesLastAbilityAsk,
     settingsDevicesLeaveAndAdd,
+    settingsDevicesLinkPaste,
+    settingsDevicesLinkRouteLocal,
+    settingsDevicesLinkRoutePrivate,
+    settingsDevicesLinkScan,
+    settingsDevicesLinkStays,
+    settingsDevicesLinkStaysPhone,
     settingsDevicesListMode,
     settingsDevicesLivesHere,
     settingsDevicesLivesThere,
@@ -332825,7 +333718,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesUserReadsMac,
     settingsDevicesUserReadsThere,
     settingsDevicesUserReadsWindows,
+    settingsDevicesVersionApp,
+    settingsDevicesVersionAppNewer,
+    settingsDevicesVersionAppOlder,
+    settingsDevicesVersionAppPhone,
+    settingsDevicesVersionAppPhoneUnsaid,
+    settingsDevicesVersionAppSame,
+    settingsDevicesVersionAppTooOld,
+    settingsDevicesVersionHasNewer,
+    settingsDevicesVersionHasOlder,
+    settingsDevicesVersionHasOther,
+    settingsDevicesVersionInstallThere,
     settingsDevicesVersionMark,
+    settingsDevicesVersionNewer,
+    settingsDevicesVersionNoWork,
+    settingsDevicesVersionOlder,
+    settingsDevicesVersionOther,
+    settingsDevicesVersionWorkSame,
     settingsDevicesWayCount,
     settingsDevicesWaysCopyCommand,
     settingsDevicesWaysCopyLink,
@@ -340901,6 +341810,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesExpiredLink": [],
     "settingsDevicesExpiredPhone": [],
     "settingsDevicesExpiredPhoneReady": [],
+    "settingsDevicesFirewallHere": [],
+    "settingsDevicesFirewallNixos": [],
+    "settingsDevicesFirewallRunOnce": [],
     "settingsDevicesFixIt": [],
     "settingsDevicesFixItNamed": ["device"],
     "settingsDevicesHeldLine": ["device"],
@@ -340917,6 +341829,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesLabel": [],
     "settingsDevicesLastAbilityAsk": ["device"],
     "settingsDevicesLeaveAndAdd": [],
+    "settingsDevicesLinkPaste": [],
+    "settingsDevicesLinkRouteLocal": [],
+    "settingsDevicesLinkRoutePrivate": [],
+    "settingsDevicesLinkScan": [],
+    "settingsDevicesLinkStays": [],
+    "settingsDevicesLinkStaysPhone": [],
     "settingsDevicesListMode": [],
     "settingsDevicesLivesHere": [],
     "settingsDevicesLivesThere": [],
@@ -341163,7 +342081,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesUserReadsMac": [],
     "settingsDevicesUserReadsThere": [],
     "settingsDevicesUserReadsWindows": [],
+    "settingsDevicesVersionApp": ["version"],
+    "settingsDevicesVersionAppNewer": ["version"],
+    "settingsDevicesVersionAppOlder": ["version"],
+    "settingsDevicesVersionAppPhone": ["version"],
+    "settingsDevicesVersionAppPhoneUnsaid": [],
+    "settingsDevicesVersionAppSame": ["version"],
+    "settingsDevicesVersionAppTooOld": [],
+    "settingsDevicesVersionHasNewer": ["version"],
+    "settingsDevicesVersionHasOlder": ["version"],
+    "settingsDevicesVersionHasOther": ["version"],
+    "settingsDevicesVersionInstallThere": [],
     "settingsDevicesVersionMark": ["version"],
+    "settingsDevicesVersionNewer": [],
+    "settingsDevicesVersionNoWork": [],
+    "settingsDevicesVersionOlder": [],
+    "settingsDevicesVersionOther": [],
+    "settingsDevicesVersionWorkSame": ["version"],
     "settingsDevicesWayCount": ["count"],
     "settingsDevicesWaysCopyCommand": [],
     "settingsDevicesWaysCopyLink": [],

@@ -6971,6 +6971,9 @@
     <string name="settingsDevicesExpiredLink">链接在任何电脑使用前就已过期。</string>
     <string name="settingsDevicesExpiredPhone">链接在任何手机使用前就已过期。</string>
     <string name="settingsDevicesExpiredPhoneReady">手机准备好后再生成一个新的。</string>
+    <string name="settingsDevicesFirewallHere">这台电脑上的防火墙可能会把你的其他电脑挡在外面。</string>
+    <string name="settingsDevicesFirewallNixos">要让它们进来，请把这一行加入你的 NixOS 配置并重新构建：</string>
+    <string name="settingsDevicesFirewallRunOnce">要让它们进来，请在终端中运行一次：</string>
     <string name="settingsDevicesFixIt">修复</string>
     <string name="settingsDevicesFixItNamed">重新设置工作：%1$s</string>
     <string name="settingsDevicesHeldLine">它加入后还没有连上过这台电脑。只有当 %1$s 那边有人允许后，macOS 才会让那里的 Infinitary 使用你的本地网络。如果按地址添加，这台电脑会改用你的 SSH 密钥连接它。</string>
@@ -6987,6 +6990,12 @@
     <string name="settingsDevicesLabel">你的设备</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s 将无事可做。要移除它吗？</string>
     <string name="settingsDevicesLeaveAndAdd">离开它并添加</string>
+    <string name="settingsDevicesLinkPaste">在你的另一台电脑上首次启动 Infinitary 时，把这个链接粘贴进去。</string>
+    <string name="settingsDevicesLinkRouteLocal">只有本地地址可用。你的手机需要与这台电脑在同一网络中。</string>
+    <string name="settingsDevicesLinkRoutePrivate">这个链接优先使用你的专用网络，以本地地址作为备用。两台设备都需要能访问该网络。</string>
+    <string name="settingsDevicesLinkScan">在手机上的 Infinitary 里扫描这个二维码，或者把这个链接粘贴到那里。</string>
+    <string name="settingsDevicesLinkStays">你的大副留在这台电脑上。你的另一台电脑会显示它，并可以为它运行工作。</string>
+    <string name="settingsDevicesLinkStaysPhone">你的大副留在这台电脑上。你的手机会显示它的卡片和动态。</string>
     <string name="settingsDevicesListMode">列表</string>
     <string name="settingsDevicesLivesHere">你的大副在这里</string>
     <string name="settingsDevicesLivesThere">你的大副在那里</string>
@@ -7247,7 +7256,23 @@
     <string name="settingsDevicesUserReadsMac">和这里的每个用户一样，该用户可以读取你个人文件夹中的文件。</string>
     <string name="settingsDevicesUserReadsThere">和这台电脑上的每个用户一样，该用户可以读取你的个人文件夹允许其他用户读取的文件。</string>
     <string name="settingsDevicesUserReadsWindows">除非该用户是管理员，否则 Windows 不会让该用户访问你的用户文件夹。</string>
+    <string name="settingsDevicesVersionApp">它的应用是 Infinitary %1$s。</string>
+    <string name="settingsDevicesVersionAppNewer">它的应用是 Infinitary %1$s，版本比这台电脑新。</string>
+    <string name="settingsDevicesVersionAppOlder">它的应用是 Infinitary %1$s，版本比这台电脑旧。</string>
+    <string name="settingsDevicesVersionAppPhone">它的应用版本是 %1$s。</string>
+    <string name="settingsDevicesVersionAppPhoneUnsaid">它的应用没有说明自己的版本。</string>
+    <string name="settingsDevicesVersionAppSame">它的应用是 Infinitary %1$s，与这台电脑相同。</string>
+    <string name="settingsDevicesVersionAppTooOld">它的应用中的 Infinitary 较旧，旧到无法说明自己的版本。</string>
+    <string name="settingsDevicesVersionHasNewer">安装的是 Infinitary %1$s，版本比这台电脑新。</string>
+    <string name="settingsDevicesVersionHasOlder">安装的是 Infinitary %1$s，版本比这台电脑旧。</string>
+    <string name="settingsDevicesVersionHasOther">安装的是 Infinitary %1$s，版本与这台电脑不同。</string>
+    <string name="settingsDevicesVersionInstallThere">请在那台电脑上安装较新的 Infinitary。</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
+    <string name="settingsDevicesVersionNewer">安装的 Infinitary 比这台电脑新。</string>
+    <string name="settingsDevicesVersionNoWork">在更新之前，它不接受新工作。</string>
+    <string name="settingsDevicesVersionOlder">安装的 Infinitary 比这台电脑旧。</string>
+    <string name="settingsDevicesVersionOther">安装的 Infinitary 版本与这台电脑不同。</string>
+    <string name="settingsDevicesVersionWorkSame">它的工作运行 Infinitary %1$s，与这台电脑相同。</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="other">%1$s 台电脑</item>
     </plurals>

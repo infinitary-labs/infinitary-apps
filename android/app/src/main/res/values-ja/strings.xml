@@ -6971,6 +6971,9 @@
     <string name="settingsDevicesExpiredLink">どのコンピューターにも使われないまま、リンクの期限が切れました。</string>
     <string name="settingsDevicesExpiredPhone">どのスマートフォンにも使われないまま、リンクの期限が切れました。</string>
     <string name="settingsDevicesExpiredPhoneReady">スマートフォンの準備ができたら、新しく作成してください。</string>
+    <string name="settingsDevicesFirewallHere">このコンピューターのファイアウォールが、ほかのコンピューターからの接続を拒む可能性があります。</string>
+    <string name="settingsDevicesFirewallNixos">許可するには、これを NixOS の設定に追加して再ビルドしてください:</string>
+    <string name="settingsDevicesFirewallRunOnce">許可するには、ターミナルでこれを一度実行してください:</string>
     <string name="settingsDevicesFixIt">修正</string>
     <string name="settingsDevicesFixItNamed">作業をもう一度設定：%1$s</string>
     <string name="settingsDevicesHeldLine">参加してから一度もこのコンピューターに接続していません。macOS では、%1$s 側で誰かが許可するまで、そちらの Infinitary はローカルネットワークを使えません。アドレスで追加すると、このコンピューターが代わりに SSH キーで接続します。</string>
@@ -6987,6 +6990,12 @@
     <string name="settingsDevicesLabel">あなたのデバイス</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s にはできることがなくなります。削除しますか？</string>
     <string name="settingsDevicesLeaveAndAdd">離脱して追加</string>
+    <string name="settingsDevicesLinkPaste">もう1台のコンピューターで Infinitary を初めて起動したときに、このリンクを貼り付けてください。</string>
+    <string name="settingsDevicesLinkRouteLocal">使えるのはローカルアドレスだけです。スマートフォンをこのコンピューターと同じネットワークに接続してください。</string>
+    <string name="settingsDevicesLinkRoutePrivate">このリンクはプライベートネットワークを優先し、ローカルアドレスを予備として使います。両方のデバイスがそのネットワークに接続できる必要があります。</string>
+    <string name="settingsDevicesLinkScan">スマートフォンの Infinitary でコードをスキャンするか、そこにこのリンクを貼り付けてください。</string>
+    <string name="settingsDevicesLinkStays">一等航海士はこのコンピューターにとどまります。もう1台のコンピューターは一等航海士を表示し、その作業を実行できます。</string>
+    <string name="settingsDevicesLinkStaysPhone">一等航海士はこのコンピューターにとどまります。スマートフォンにはそのカードとアクティビティが表示されます。</string>
     <string name="settingsDevicesListMode">リスト</string>
     <string name="settingsDevicesLivesHere">一等航海士はここにいます</string>
     <string name="settingsDevicesLivesThere">一等航海士はそちらにいます</string>
@@ -7247,7 +7256,23 @@
     <string name="settingsDevicesUserReadsMac">ここのすべてのユーザーと同じように、そのユーザーはあなたのホームフォルダ内のファイルを読めます。</string>
     <string name="settingsDevicesUserReadsThere">このコンピューターのすべてのユーザーと同じように、そのユーザーはあなたのホームフォルダがほかのユーザーに読み取りを許可しているファイルを読めます。</string>
     <string name="settingsDevicesUserReadsWindows">そのユーザーが管理者でない限り、Windows はあなたのユーザーフォルダへのアクセスを許可しません。</string>
+    <string name="settingsDevicesVersionApp">そのアプリの Infinitary は %1$s です。</string>
+    <string name="settingsDevicesVersionAppNewer">そのアプリの Infinitary は %1$s で、このコンピューターより新しいバージョンです。</string>
+    <string name="settingsDevicesVersionAppOlder">そのアプリの Infinitary は %1$s で、このコンピューターより古いバージョンです。</string>
+    <string name="settingsDevicesVersionAppPhone">そのアプリのバージョンは %1$s です。</string>
+    <string name="settingsDevicesVersionAppPhoneUnsaid">そのアプリはバージョンを知らせていません。</string>
+    <string name="settingsDevicesVersionAppSame">そのアプリの Infinitary は %1$s で、このコンピューターと同じです。</string>
+    <string name="settingsDevicesVersionAppTooOld">そのアプリの Infinitary は古く、バージョンを知らせることができません。</string>
+    <string name="settingsDevicesVersionHasNewer">Infinitary は %1$s で、このコンピューターより新しいバージョンです。</string>
+    <string name="settingsDevicesVersionHasOlder">Infinitary は %1$s で、このコンピューターより古いバージョンです。</string>
+    <string name="settingsDevicesVersionHasOther">Infinitary は %1$s で、このコンピューターとは別のバージョンです。</string>
+    <string name="settingsDevicesVersionInstallThere">そのコンピューターに新しい Infinitary をインストールしてください。</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
+    <string name="settingsDevicesVersionNewer">Infinitary がこのコンピューターより新しいバージョンです。</string>
+    <string name="settingsDevicesVersionNoWork">アップデートするまで新しい作業を受け付けません。</string>
+    <string name="settingsDevicesVersionOlder">Infinitary がこのコンピューターより古いバージョンです。</string>
+    <string name="settingsDevicesVersionOther">Infinitary がこのコンピューターとは別のバージョンです。</string>
+    <string name="settingsDevicesVersionWorkSame">その作業は Infinitary %1$s で動いていて、このコンピューターと同じです。</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="other">%1$s台のコンピューター</item>
     </plurals>

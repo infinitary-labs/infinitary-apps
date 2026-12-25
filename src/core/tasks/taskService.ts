@@ -40,6 +40,7 @@ import type {
   TaskEventActor,
   TranscriptMarks,
 } from "../storage/taskEventStore";
+import { pointTasksAtFolder } from "../storage/taskFolders";
 import type { MarkerMatch, MarkerSetter } from "../storage/taskMarkerStore";
 import type {
   PartCounts,
@@ -1374,6 +1375,22 @@ export class TaskService {
   /** The tasks a move of repositories would take along (INF-5005), oldest first; nothing is written. */
   tasksJoining(move: Parameters<typeof tasksJoining>[1]): TaskRecord[] {
     return [...tasksJoining(this.writer.store, move).values()];
+  }
+
+  /**
+   * A project's folder moved: every task of it that names `from` names `to`
+   * from the write that saves the project's own row (`save`), so a refusal or
+   * a stop between the two leaves both as they were.
+   */
+  followFolder<T>(repoId: string, from: string, to: string, save: () => T): T {
+    let moved: string[] = [];
+    const saved = this.writer.write(() => {
+      moved = pointTasksAtFolder(this.writer.db, repoId, from, to);
+      return save();
+    })();
+    // No row the board shows names the folder, so its readers hear nothing; only kept records do.
+    this.writer.store.forget(moved);
+    return saved;
   }
 
   /**

@@ -302,12 +302,12 @@ describe("appCommandLines", () => {
     expect(rules(appCommandLines([plain]))).toEqual([decision]);
   });
 
-  // INF-13683's baseline: 58 of Claude's 81 failed commands lines were `tasks --key <key> --full`,
-  // under a line saying to "add `--full`" with no verb beside it; it now names --full with --help.
   // Intent: outside issue #1521's fix: crewmates learned these from refusals, 18 short titles past
   // their room and 61 task searches by a guessed flag in one week.
   it("shows the short title's room and the task search", () => {
-    const lines = appCommandLines(holding("file_followup", "tasks"));
+    const lines = appCommandLines(
+      crewmateToolsFor("commands").filter((tool) => ["file_followup", "tasks"].includes(tool.name)),
+    );
     const template = (verb: string) =>
       lines.find((line) => line.includes(`infinitary-task-axi ${verb} `)) ?? "";
     expect(template("followup")).toContain(
@@ -316,6 +316,8 @@ describe("appCommandLines", () => {
     expect(template("tasks")).toContain('[--text "<Substring over title and goal>"]');
   });
 
+  // INF-13683's baseline: 58 of Claude's 81 failed commands lines were `tasks --key <key> --full`,
+  // under a line saying to "add `--full`" with no verb beside it; it now names --full with --help.
   it("orders no help read and says when to read a verb's help", () => {
     const note = appCommandsNote(holding("report")) ?? "";
     expect(note).not.toContain("before first use");

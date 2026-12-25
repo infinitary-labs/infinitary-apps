@@ -732,7 +732,7 @@ describe("the phone's Runbooks page for a runbook added from Community", () => {
           name: "Standup notes",
           description: "",
           enabled: true,
-          source: "personal",
+          source: "installed",
           added: {
             id: "standup-notes",
             author: "ana-r",

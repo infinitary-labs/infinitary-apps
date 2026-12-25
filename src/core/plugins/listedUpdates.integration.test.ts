@@ -152,6 +152,28 @@ describe("a newer listed version", () => {
     expect(h.feed().at(-1)).toBe('Updated "Standup notes", a runbook by ana-r, to 1.1.0');
   });
 
+  // Review finding: long files with one changed line each were left unshown, as if their unchanged lines were shown too.
+  it("shows a small edit in every one of many long files", async () => {
+    const { desk, h } = await start();
+    const names = Array.from({ length: 8 }, (_, at) => `part-${at}.md`);
+    const long = (first: string) => `${first}\n${"Read the board first.\n".repeat(600)}`;
+    const files = (version: string) => ({
+      ...itemFiles("runbook", NOTES, version, "one"),
+      ...Object.fromEntries(names.map((name) => [name, long(`${name} in ${version}`)])),
+    });
+    const listing = listed("runbook", NOTES, [["1.0.0", desk.commit(NOTES, files("1.0.0"))]]);
+    h.list(listing);
+    await h.installer.install({ source: "listed", spec: NOTES });
+    await press(h, consentCardId(NOTES), "add");
+    h.list(newer(listing, "1.1.0", desk.commit(NOTES, files("1.1.0"))));
+    await h.read();
+    await h.installer.update(NOTES);
+    const body = h.cards()[0]?.body ?? "";
+    for (const name of names) expect(body).toContain(`<blockquote data-inf-after>${name} in 1.1.0`);
+    expect(body).toContain(m.cardUpdateFileCut());
+    expect(body).not.toContain(m.cardUpdateFileUnshown());
+  });
+
   it("says a refused update changed nothing, and that no answer from the list is one", async () => {
     const { desk, h } = await start();
     const listing = await addClock(h, desk);
@@ -187,6 +209,7 @@ describe("a withdrawn listing", () => {
         .sort(),
     ).toEqual([withdrawnCardId(CLOCK), withdrawnCardId(NOTES)].sort());
     expect(() => h.books.firstmateGuide(NOTES)).toThrow();
+    expect(() => h.books.crewPart(NOTES)).toThrow("Standup notes is stopped");
     // Neither its switch nor another add serves it: only its owner's Turn back on.
     expect(() => h.books.set(NOTES, true)).toThrow(m.settingsAddedStopped());
     expect(await h.installer.install({ source: "listed", spec: CLOCK })).toContain("Not added");
@@ -222,24 +245,30 @@ describe("a withdrawn listing", () => {
 
 it("leaves an item added by its address as it was, whatever the list says of its repository", async () => {
   const { desk, h } = await start();
-  const folder = h.plugin(CLOCK, { "manifest.json": manifest(), "panel.tsx": PANEL });
-  await h.installer.install({ source: "path", spec: folder });
-  await press(h, consentCardId(CLOCK), "add");
-  const row = h.records.view(CLOCK);
-  const two = desk.commit(CLOCK, itemFiles("panel", CLOCK, "1.1.0", "two"));
+  const one = desk.commit("", itemFiles("runbook", NOTES, "1.0.0", "one"));
+  await h.installer.install({ source: "git", spec: DESK });
+  await press(h, consentCardId(NOTES), "add");
+  const row = h.records.view(NOTES);
+  const two = desk.commit("", itemFiles("runbook", NOTES, "1.1.0", "two"));
   for (const withdrawn of [undefined, { reason: "harmful" as const }]) {
     h.list({
-      ...listed("panel", CLOCK, [
-        ["1.0.0", "1".repeat(40)],
-        ["1.1.0", two],
-      ]),
+      ...listed(
+        "runbook",
+        NOTES,
+        [
+          ["1.0.0", one],
+          ["1.1.0", two],
+        ],
+        { folder: undefined },
+      ),
       ...(withdrawn ? { withdrawn } : {}),
     });
     await h.read();
   }
-  expect(h.records.view(CLOCK)).toEqual(row);
-  expect(row).toEqual({ id: CLOCK, author: "Acme", source: folder, version: "1.0.0" });
-  expect(h.installed().map((panel) => panel.id)).toEqual([CLOCK]);
+  expect(h.records.view(NOTES)).toEqual(row);
+  expect(row).toEqual({ id: NOTES, author: "Ana", source: DESK, version: "1.0.0" });
+  expect(h.books.isOn(NOTES)).toBe(true);
+  expect(h.books.firstmateGuide(NOTES).text).toContain("Gather yesterday.");
   expect(h.cards()).toEqual([]);
   expect(notes(h)).toEqual([]);
 });

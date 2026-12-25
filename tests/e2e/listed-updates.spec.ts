@@ -1,9 +1,17 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { panelAddedLine, panelRemovedLine } from "../../src/core/personal/panelLines";
+import {
+  panelAddedLine,
+  panelRemovedLine,
+  panelUpdatedLine,
+} from "../../src/core/personal/panelLines";
 import { panelConsentTitle } from "../../src/core/plugins/consentWords";
-import { runbookAddedLine, runbookConsentTitle } from "../../src/core/runbooks/words";
+import {
+  runbookAddedLine,
+  runbookConsentTitle,
+  runbookRemovedLine,
+} from "../../src/core/runbooks/words";
 import * as m from "../../src/shared/i18n/messages.generated";
 import type { Listing } from "../../src/shared/listings";
 import { READ_WORDS } from "../../src/shared/vocabulary";
@@ -113,9 +121,14 @@ async function desk() {
 /** The first mate's computer reads the list again, as an open Community tab asks it to. */
 const readList = (page: Page) => page.evaluate(() => window.infinitary.listings.get(true));
 
-async function add(page: Page, id: string, title: string, line: string) {
+/** Asks the first mate for a listed item, which adds it or, once added, updates it. */
+async function askFor(page: Page, id: string) {
   await promptInput(page).fill(ADD_LISTED_MARKER + id);
   await promptInput(page).press("Enter");
+}
+
+async function add(page: Page, id: string, title: string, line: string) {
+  await askFor(page, id);
   await showCard(page, title);
   await waitForFirstmateIdle(page);
   await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
@@ -176,7 +189,7 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       expect(keptVersion(userDataDir, PANEL_ID, "manifest.json")).toBe("1.0.0");
     });
 
-    await test.step("a runbook's Update shows every changed file before and after, and Update it takes it", async () => {
+    await test.step("a runbook's Update shows every changed file before and after, and Keep the old one changes nothing", async () => {
       await pressKey(
         notesRow(page).getByRole("button", {
           name: m.settingsAddedUpdateNamed({ name: NOTES, version: "1.1.0" }),
@@ -192,6 +205,23 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       await expect(guide.locator("[data-inf-after]")).toContainText(NEW_GUIDANCE);
       await expect(body.locator('[data-inf-changed-file="tone.md"]')).toContainText(EXTRA);
       await regionShot(shownCard(page, title), testInfo.outputPath("runbook-update-card.png"));
+      await pressKey(page.getByRole("button", { name: m.cardUpdateKeep(), exact: true }), "Enter");
+      await expectNoCard(page, title);
+      expect(keptVersion(userDataDir, NOTES_ID, "runbook.json")).toBe("1.0.0");
+      expect(existsSync(join(userDataDir, "plugins", NOTES_ID, "tone.md"))).toBe(false);
+      await openSection(page, m.panelSettingsRunbooks());
+      await expect(notesRow(page).locator("[data-added-state]")).toHaveText(
+        m.settingsAddedUpdateListed({ version: "1.1.0" }),
+      );
+      await closeSettings(page);
+    });
+
+    await test.step("asking the first mate raises the same card, and Update it takes it", async () => {
+      await askFor(page, NOTES_ID);
+      const title = m.cardUpdateTitle({ name: NOTES });
+      await showCard(page, title);
+      await waitForFirstmateIdle(page);
+      await expect(cardBody(page, title).locator("[data-inf-changed-file]")).toHaveCount(3);
       expect(keptVersion(userDataDir, NOTES_ID, "runbook.json")).toBe("1.0.0");
       await pressKey(page.getByRole("button", { name: m.cardUpdateIt(), exact: true }), "Enter");
       await expect(
@@ -218,11 +248,15 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       });
       await expect(clockRow(page).locator("[data-added-update]")).toHaveCount(0);
       expect(keptVersion(userDataDir, PANEL_ID, "manifest.json")).toBe("1.1.0");
+      await closeSettings(page);
+      await expect(feedLine(page, panelUpdatedLine(CLOCK, AUTHOR, "1.1.0"))).toBeVisible();
+      await expect(page.locator("[data-card-layer] [data-stage-entry]")).toHaveCount(0);
     });
 
     await test.step("a panel's Update that reaches more asks on a card naming it", async () => {
       index.serve(lists.third);
       await readList(page);
+      await openSection(page, m.panelSettingsPanels());
       await pressKey(clockRow(page).locator("[data-added-update]"), "Enter");
       const title = panelConsentTitle(CLOCK, AUTHOR, true);
       await expect(shownCard(page, title)).toBeVisible({ timeout: 30_000 });
@@ -236,15 +270,21 @@ test("an added panel and runbook are marked, updated on a click and removed", as
         .toBe("1.2.0");
     });
 
-    await test.step("a listing its author took back is a quiet line and nothing more", async () => {
-      index.serve(withdrawn("author"));
-      await readList(page);
-      await openSection(page, m.panelSettingsPanels());
-      await expect(clockRow(page).locator("[data-added-state]")).toHaveText(
-        m.settingsAddedWithdrawnAuthor(),
-      );
-      await regionShot(clockRow(page), testInfo.outputPath("panel-withdrawn-author.png"));
-      await closeSettings(page);
+    await test.step("a listing its author took back, or one gone, is a quiet line and nothing more", async () => {
+      for (const [reason, line] of [
+        ["author", m.settingsAddedWithdrawnAuthor()],
+        ["gone", m.settingsAddedWithdrawnGone()],
+      ] as const) {
+        index.serve(withdrawn(reason));
+        await readList(page);
+        await openSection(page, m.panelSettingsPanels());
+        await expect(clockRow(page).locator("[data-added-state]")).toHaveText(line);
+        await regionShot(clockRow(page), testInfo.outputPath(`panel-withdrawn-${reason}.png`));
+        await page.getByRole("tab", { name: m.panelSettingsRunbooks(), exact: true }).click();
+        await expect(notesRow(page).locator("[data-added-state]")).toHaveText(line);
+        await expect(notesRow(page).getByRole("switch")).toBeChecked();
+        await closeSettings(page);
+      }
       await expect(page.locator("[data-card-layer] [data-stage-entry]")).toHaveCount(0);
       await expect(panelBody(page, PANEL_ID).locator("body")).toContainText(/\d{2}:\d{2}/);
     });
@@ -268,6 +308,7 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       expect(existsSync(join(userDataDir, "plugins", NOTES_ID))).toBe(false);
       await closeSettings(page);
       await expect(feedLine(page, panelRemovedLine(CLOCK, AUTHOR))).toBeVisible();
+      await expect(feedLine(page, runbookRemovedLine(NOTES, AUTHOR))).toBeVisible();
       await expect(panelElement(page, PANEL_ID)).toHaveCount(0);
     });
   } finally {

@@ -1135,6 +1135,7 @@ export class TaskEventStore {
   compactableNewest(taskId: string): TaskEvent[] {
     const rows = prepared(
       this.db,
+      // i18n-exempt: SQL, never shown to a person
       `SELECT * FROM task_events WHERE task_id = ? AND ${COMPACTABLE} AND (${NEWEST_LINE}) ORDER BY at, id`,
     ).all(taskId) as Row[];
     return rows.map(fromRow);

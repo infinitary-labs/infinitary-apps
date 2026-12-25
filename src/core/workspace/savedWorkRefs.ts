@@ -1,5 +1,5 @@
 import { existsSync, statSync } from "node:fs";
-import { readdir } from "node:fs/promises";
+import { access, readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import type { LostSave, SavedWorkPage } from "../storage/savedWork";
 import { git, gitFailure } from "./git";
@@ -109,12 +109,18 @@ export async function findLostSaves(options: {
   for (const repoId of new Set(lost.map((task) => task.repoId))) {
     if (signal.aborted) return;
     const folder = folderOf(repoId);
-    if (!folder || !existsSync(join(folder, ".git"))) continue;
+    if (!folder) continue;
+    const here = await access(join(folder, ".git")).then(
+      () => true,
+      () => false,
+    );
+    if (!here) continue;
     try {
       const listed = await git(
         folder,
         [
           "for-each-ref",
+          // i18n-exempt: git's own format, never shown to a person
           "--format=%(refname) %(objectname) %(committerdate:unix)",
           KEPT_REF_PREFIX,
           OLDER_KEPT_REF_PREFIX,

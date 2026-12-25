@@ -32,7 +32,7 @@ export type LastingKind = Exclude<TaskEventKind, FoldingKind>;
 
 /** Keys whose every line stays, by the folding kind that carries them. */
 export const KEPT_KEYS = {
-  // Why a crewmate filed it (`buildTaskDetail`).
+  // Why a crewmate filed it (`taskDetailOf`).
   created: ["why"],
   note: [
     // A reworked merge card held for its new version's checks (`CardRelease`).

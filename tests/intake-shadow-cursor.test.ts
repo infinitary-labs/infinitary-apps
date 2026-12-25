@@ -67,74 +67,70 @@ const unknown = (): Known =>
  * cursor.
  */
 describe("Rule: on one Pacific day an item is read again only after a new outside act, or once more after its batch did not finish, and no other item is left out", () => {
-  it("holds for 3 one-item batches over every order of 4 runs, with none to two of them before midnight, any set of batches failing, room for one batch or all, and a comment on either of two items or none during a run", async () => {
-    const RUNS = 4;
-    const broken: string[] = [];
-    let cases = 0;
+  it.each([0, 1, 2])(
+    "holds for 3 one-item batches over every order of 4 runs, %i of them before midnight, any set of batches failing, room for one batch or all, and a comment on either of two items or none during a run",
+    async (before) => {
+      const RUNS = 4;
+      const broken: string[] = [];
+      let cases = 0;
 
-    const step = async (
-      run: number,
-      before: number,
-      state: { cursor: Cursor | null; comments: Comment[]; known: Known },
-      path: string,
-    ) => {
-      if (run === RUNS) return;
-      const now = FIRST + (run - before) * 30 * MINUTE;
-      const known = run === before ? unknown() : state.known;
-      const since = sinceFrom(state.cursor, now);
-      const saved = await readListMetadata(github(state.comments), { since, now });
-      const listing = dropAlreadyRead(owedItems({ ...saved, since }), state.cursor, {
-        now,
-        batchSize: 1,
-      });
-      const due = ITEMS.map((item) => item.number).filter(
-        (n) => !known[n]!.read && known[n]!.failed < 2,
-      );
-      const listed = listing.batches.flat().sort();
-      cases++;
-      if (`${listed}` !== `${due}`) broken.push(`${path}: listed ${listed}, due ${due}`);
+      const step = async (
+        run: number,
+        state: { cursor: Cursor | null; comments: Comment[]; known: Known },
+        path: string,
+      ) => {
+        if (run === RUNS) return;
+        const now = FIRST + (run - before) * 30 * MINUTE;
+        const known = run === before ? unknown() : state.known;
+        const since = sinceFrom(state.cursor, now);
+        const saved = await readListMetadata(github(state.comments), { since, now });
+        const listing = dropAlreadyRead(owedItems({ ...saved, since }), state.cursor, {
+          now,
+          batchSize: 1,
+        });
+        const due = ITEMS.map((item) => item.number).filter(
+          (n) => !known[n]!.read && known[n]!.failed < 2,
+        );
+        const listed = listing.batches.flat().sort();
+        cases++;
+        if (`${listed}` !== `${due}`) broken.push(`${path}: listed ${listed}, due ${due}`);
 
-      for (const room of [1, 60]) {
-        const day = now < FIRST - 5 * MINUTE ? "2026-12-23" : "2026-12-24";
-        const capped = capBatches(listing.batches, { ledger: { day, batches: 60 - room }, now });
-        const started = capped.start.flat();
-        // With one batch or none to start, both rooms start the same.
-        if (room === 60 && listing.batches.length < 2) continue;
-        for (let mask = 0; mask < 2 ** started.length; mask++) {
-          const finished = started.filter((_, i) => !(mask & (1 << i)));
-          const cursor = nextCursor(state.cursor, {
-            now,
-            listedMetadata: true,
-            waiting: capped.waiting,
-            started,
-            acts: listing.acts,
-            finished,
-          });
-          const after = structuredClone(known);
-          for (const n of started)
-            if (finished.includes(n)) after[n]!.read = true;
-            else after[n]!.failed++;
-          for (const commented of [null, 412, 414]) {
-            const next = { cursor, comments: state.comments, known: after };
-            if (commented) {
-              // While the run's agents work, after its list read GitHub.
-              next.comments = [...state.comments, { number: commented, at: now + MINUTE }];
-              next.known = { ...after, [commented]: { read: false, failed: 0 } };
+        for (const room of [1, 60]) {
+          const day = now < FIRST - 5 * MINUTE ? "2026-12-23" : "2026-12-24";
+          const capped = capBatches(listing.batches, { ledger: { day, batches: 60 - room }, now });
+          const started = capped.start.flat();
+          // With one batch or none to start, both rooms start the same.
+          if (room === 60 && listing.batches.length < 2) continue;
+          for (let mask = 0; mask < 2 ** started.length; mask++) {
+            const finished = started.filter((_, i) => !(mask & (1 << i)));
+            const cursor = nextCursor(state.cursor, {
+              now,
+              listedMetadata: true,
+              waiting: capped.waiting,
+              started,
+              acts: listing.acts,
+              finished,
+            });
+            const after = structuredClone(known);
+            for (const n of started)
+              if (finished.includes(n)) after[n]!.read = true;
+              else after[n]!.failed++;
+            for (const commented of [null, 412, 414]) {
+              const next = { cursor, comments: state.comments, known: after };
+              if (commented) {
+                // While the run's agents work, after its list read GitHub.
+                next.comments = [...state.comments, { number: commented, at: now + MINUTE }];
+                next.known = { ...after, [commented]: { read: false, failed: 0 } };
+              }
+              const at = `${path} [started ${started}, read ${finished}, comment ${commented}]`;
+              await step(run + 1, next, at);
             }
-            const at = `${path} [started ${started}, read ${finished}, comment ${commented}]`;
-            await step(run + 1, before, next, at);
           }
         }
-      }
-    };
-    for (const before of [0, 1, 2])
-      await step(
-        0,
-        before,
-        { cursor: null, comments: EARLIER, known: unknown() },
-        `${before} before midnight:`,
-      );
-    expect(broken.slice(0, 5)).toEqual([]);
-    expect(cases).toBeGreaterThan(39_000);
-  });
+      };
+      await step(0, { cursor: null, comments: EARLIER, known: unknown() }, "");
+      expect(broken.slice(0, 5)).toEqual([]);
+      expect(cases).toBeGreaterThan(6_000);
+    },
+  );
 });

@@ -214,8 +214,9 @@ test("with a settings file, a run searches the file's folders and asks no login 
  * #2086: a git the app starts from its own process on Linux holds that process while it is copied,
  * so a small process starts them (docs/forge.md). A built app that cannot open that process starts
  * them itself and says so only in its log, so this reads who started each git. Data: a project on
- * a real git folder, and a `git` first on the run's path that notes its parent's command line and
- * runs the real one. Completion: a git whose parent is one of Electron's utility processes.
+ * a real git folder, and a `git` first on the run's path that notes its parent's process id and
+ * command line and runs the real one. Completion: a git whose parent is one of Electron's utility
+ * processes, and that process gone once the run has stopped.
  */
 test("on Linux, the built app's gits start from a process of their own", async () => {
   test.skip(process.platform !== "linux", "only Linux starts the app's gits from another process");
@@ -230,7 +231,7 @@ test("on Linux, the built app's gits start from a process of their own", async (
   // e2e-fixture: input -- a git that notes who started it, then is the real one
   writeFileSync(
     join(toolsDir, "git"),
-    `#!/bin/sh\n{ tr '\\0' ' ' < "/proc/$PPID/cmdline"; echo; } >> '${starters}'\nexec '${realGit}' "$@"\n`,
+    `#!/bin/sh\nprintf '%s %s\\n' "$PPID" "$(tr '\\0' ' ' < "/proc/$PPID/cmdline")" >> '${starters}'\nexec '${realGit}' "$@"\n`,
     { mode: 0o755 },
   );
   const settings = join(toolsDir, "infinitary.json");
@@ -251,9 +252,23 @@ test("on Linux, the built app's gits start from a process of their own", async (
       { timeout: 30_000 },
     )
     .toContain("--type=utility");
+  /** The processes of its own that started a git and still run. */
+  const running = () =>
+    [...new Set(readFileSync(starters, "utf8").match(/^\d+(?= .*--type=utility)/gm))].filter(
+      (pid) => {
+        try {
+          // Empty for one that has ended and that nothing has collected yet.
+          return readFileSync(`/proc/${pid}/cmdline`, "utf8").includes("--type=utility");
+        } catch {
+          return false;
+        }
+      },
+    );
+  expect(running()).toHaveLength(1);
   ran.child.kill("SIGTERM");
   expect(await ran.exited, ran.error()).toBe(0);
   expect(ran.lines()).toEqual([RUN_WORDS.started, RUN_WORDS.stopped]);
+  await expect.poll(running).toEqual([]);
 });
 
 test("a settings file a run cannot use ends it with 78 and why, kept as its last stop", async () => {

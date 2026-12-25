@@ -177,8 +177,10 @@ import SwiftUI
         turn += 1
         clock?.cancel()
         if !failed { time = length }
+        // The clock may read the stopped player before this end arrives, and it already paused the strip and let go.
+        let letGone = state == .paused
         state = failed ? .failed : .ended
-        letGo()
+        if !letGone { letGo() }
     }
 
     private func letGo() {

@@ -239,9 +239,10 @@ describe("handing a kept secret to a connection", () => {
         h.service.setRule(h.id, "list_notes", true, h.row()?.runsRevision),
     ],
     [
-      "every action that only reads was set to Always allow",
+      "the whole group its card's action belongs to was set to Always allow",
+      // The group's one action is allowed on the card already, so the press adds only later actions.
       (h: Awaited<ReturnType<typeof keyless>>) =>
-        h.service.setGroupRule(h.id, "reads", true, h.row()?.runsRevision),
+        h.service.setGroupRule(h.id, "changes", true, h.row()?.runsRevision),
     ],
     [
       "an event rule began to listen",

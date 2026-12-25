@@ -658,7 +658,8 @@ It reads the home's resource feed, looks the lines over at most every 15 seconds
   At most once in 15 minutes for one task (`WAIT_MOVE_GAP_MS`), written on its record before the ask (`WorkShape.wait_move`), so a refused or lost ask counts too.
   A run that kept its place through a move carries the wait it brought,
   so on the computer it landed on its wait counts from when it was first seen in that line:
-  the task moves again only after a new 30 minutes there.
+  the task moves again only after a new 30 minutes there,
+  which begin again when its run is back from a second move that was refused.
   After a restart of the home that count starts again, which only makes it wait longer.
 - **How.**
   The ask goes through the move path with `ComputerMove.waited`,

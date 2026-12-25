@@ -25,7 +25,7 @@ describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
     const h = await startedHere();
     // Start now named no computer, so the hours where the app moves it hold again.
     h.tasks.placement.setHoursWatch(h.taskId, { watched: true, startNow: true });
-    let standing: Awaited<ReturnType<AppMoveCheck>> = "unread";
+    let standing: Awaited<ReturnType<AppMoveCheck>> = undefined;
     h.supervisor.moves.checksAppMoves(async () => standing);
     h.tasks.placement.waitMoveAsked(h.taskId, { cpu: 4, memoryBytes: 8 * 1024 ** 3 });
     const asked = await h.supervisor.moves.requestComputerMove(
@@ -39,13 +39,15 @@ describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
     );
     expect(asked.ok).toBe(true);
     await h.supervisor.moves.driveComputerMoves();
-    // Its turn still runs, so nothing of it has crossed.
+    await Promise.all(h.supervisor.moves.operations());
+    // The other computer would take it now, so only its running turn keeps it here.
     expect(h.tasks.get(h.taskId)?.deviceId ?? null).toBeNull();
     expect(h.tasks.get(h.taskId)?.shape?.computer_move).toMatchObject({
       phase: "waiting",
       waited: 47,
     });
 
+    standing = "unread";
     h.crewmate.finishPrompt();
     // With no current reading of that computer it waits, and says so.
     await vi.waitFor(async () => {

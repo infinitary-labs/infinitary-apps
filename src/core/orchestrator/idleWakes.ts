@@ -559,7 +559,7 @@ export function askClosedWake(
       request: ask.request,
       askedMs: now - ask.at,
     },
-    once: `asked-closed:${ask.at}`,
+    once: `asked-closed:${task.id}:${ask.at}`,
   };
 }
 

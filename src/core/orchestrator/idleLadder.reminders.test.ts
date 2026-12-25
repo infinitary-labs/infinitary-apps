@@ -193,8 +193,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     async function askedThenMovedOn() {
       const harness = await stopped();
       await turn(harness, { needsFirstmate: ASK });
-      const askedAt =
-        harness.tasks.get(harness.taskId)?.delivery?.needsFirstmate?.at ?? clock.now;
+      const askedAt = harness.tasks.get(harness.taskId)?.delivery?.needsFirstmate?.at ?? clock.now;
       const at = async (min: number) => {
         clock.now = askedAt + minutes(min);
         harness.supervisor.watch.reconcileIdle(clock.now);
@@ -236,6 +235,17 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
         supervisor.watch.reconcileIdle(clock.now);
         await settle();
       }
+      expect(askedWakes(ops)).toHaveLength(2);
+    });
+
+    it("keeps its two when a later report says the work is finished", async () => {
+      const harness = await askedThenMovedOn();
+      const { ops, supervisor, crewmate, specs, taskId, at } = harness;
+      await supervisor.steer.steerCrewmate(taskId, "Anything left?");
+      await settle();
+      specs.at(-1)?.onReport?.("Nothing left.", undefined, { finished: true });
+      await endTurn(crewmate, taskId);
+      for (const min of [33, 66, 99, 132, 200]) await at(min);
       expect(askedWakes(ops)).toHaveLength(2);
     });
 

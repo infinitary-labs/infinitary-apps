@@ -11,9 +11,9 @@ import { capWithOverflow } from "../overflow";
 import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
 import type { FirstmateAsk, TaskGate, TaskRecord } from "../storage/taskRecords";
 import { standingDependencyWaits } from "../tasks/dependencyWaits";
+import { closedIn } from "../tasks/taskCloses";
 import { gateFacts, liveGate, liveGates } from "../tasks/taskHolds";
 import { builtOnRows } from "../tasks/taskQuery";
-import { closedIn } from "../tasks/taskCloses";
 import { TaskService } from "../tasks/taskService";
 import { cardEmitter } from "./cardEmit";
 import { routineRepairReviewDeferred } from "./carefulRepair";
@@ -1311,6 +1311,8 @@ export class IdleLadder {
     const record = this.host.tasks.get(taskId);
     const ask = record?.delivery?.needsFirstmate;
     if (!record || !ask || this.firstmateActedSince(record, ask.at) !== undefined) return;
+    // No task ref: discarding the closed task's kept copy later purges every
+    // wake under it, which would drop this one unread.
     this.host.notifyOp(
       askClosedWake(
         { id: record.id, title: record.title, key: record.key || record.id },
@@ -1318,7 +1320,6 @@ export class IdleLadder {
         this.host.now(),
       ),
       "agent",
-      record.id,
     );
   }
 
@@ -1430,7 +1431,9 @@ export class IdleLadder {
               yours,
             );
     this.host.tasks.turns.recordRecovery(record.id, { rung: 2, count, at: now });
-    if (turn === "asked") this.host.tasks.turns.recordAskReminder(record.id, count, now);
+    // Only a request's own reminders count against it, never a finished report's.
+    const asked = turn === "asked" ? this.askOf(record) : undefined;
+    if (asked && "request" in asked) this.host.tasks.turns.recordAskReminder(record.id, count, now);
     this.host.recordSort(
       record.id,
       record.title,

@@ -51,8 +51,8 @@ export type KeptReport = {
  * work finished - at most one; the report tool refuses both. Beside either,
  * a request that the Firstmate act on this report, with its reason
  * (FI3-710): kept on that report's event, and on the record's delivery
- * facts until the next turn starts, like the others, so the idle ladder
- * can raise it again while the Firstmate leaves it unanswered (FI3-714).
+ * facts, past later turns, until the Firstmate acts or a newer request
+ * replaces it, so the idle ladder can raise it again (FI3-714).
  */
 /**
  * The captain's words a report passes on, where and when they were typed
@@ -483,7 +483,8 @@ export class TaskTurns {
 
   /**
    * A new turn started on the task: whatever its last report declared about
-   * whose turn followed it no longer stands (FI3-435). Returns whether there
+   * whose turn followed it no longer stands (FI3-435), save a request the
+   * first mate has not acted on. Returns whether there
    * was a declaration to clear, so the caller re-reads the captain gate.
    */
   clearDeclaration(id: string): boolean {

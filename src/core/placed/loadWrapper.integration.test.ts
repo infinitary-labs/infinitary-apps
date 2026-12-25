@@ -191,6 +191,13 @@ describe("the load wrapper's started signal", () => {
  * the signal and exits with its own status is reported as ended by the signal.
  */
 describe("the load wrapper's status after an outside signal", () => {
+  // Every signal the outer wrapper passes on, with a shell's status for a program it ends.
+  const SIGNALS = [
+    { name: "HUP", status: 129 },
+    { name: "INT", status: 130 },
+    { name: "TERM", status: 143 },
+  ] as const;
+
   function signalled(program: string) {
     const dir = scratchDir("infinitary-load-signalled-");
     const wrapper = standInWrapper(dir, "printf 'state: running\\nhold: stand-in\\n'");
@@ -229,9 +236,9 @@ describe("the load wrapper's status after an outside signal", () => {
 
   // Linux alone collects the ended run in a wait its signal then interrupts, and alone has these
   // scheduling commands.
-  it.runIf(process.platform === "linux")(
-    "ends 143 and says so when the signal and the run's end reach the wrapper together",
-    async () => {
+  it.runIf(process.platform === "linux").each(SIGNALS)(
+    "ends with $name's own status and says so when it and the run's end reach the wrapper together",
+    async ({ name, status }) => {
       const exec = promisify(execFile);
       const cpu = /^Cpus_allowed_list:\s*(\d+)/m.exec(
         readFileSync("/proc/self/status", "utf8"),
@@ -260,7 +267,7 @@ describe("the load wrapper's status after an outside signal", () => {
             if (program.stdout) await once(program.stdout, "data");
           }
           const before = switches();
-          await exec("pkill", ["-TERM", "-f", run.mark]);
+          await exec("pkill", [`-${name}`, "-f", run.mark]);
           // An ended leader stays listed as exited until the wrapper collects it.
           let held = false;
           await expect
@@ -285,19 +292,18 @@ describe("the load wrapper's status after an outside signal", () => {
       }
       expect(judged).toEqual(
         Array.from({ length: 3 }, () => ({
-          code: 143,
-          errors:
-            "ended: signal TERM from outside the program ended this run after its program started\n",
+          code: status,
+          errors: `ended: signal ${name} from outside the program ended this run after its program started\n`,
         })),
       );
     },
   );
 
-  it("keeps the program's own status when it catches the signal the wrapper passes on", async () => {
-    const run = signalled("process.on('SIGTERM',()=>process.exit(7))");
+  it.each(SIGNALS)("keeps the program's own status when it catches $name", async ({ name }) => {
+    const run = signalled(`process.on('SIG${name}',()=>process.exit(7))`);
     try {
       await run.leader();
-      run.child.kill("SIGTERM");
+      run.child.kill(`SIG${name}`);
       expect(await run.ended).toBe(7);
       expect(run.errors()).toBe("");
     } finally {

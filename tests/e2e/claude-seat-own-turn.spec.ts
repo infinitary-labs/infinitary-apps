@@ -1,4 +1,5 @@
 import { test as base, type ElectronApplication, expect, type Page } from "@playwright/test";
+import { parseServedInput } from "../../src/shared/servedFrame";
 import { claudeQueued, launchClaudeSeat, say } from "./claudeSeat";
 import { waitForFirstmateIdle } from "./crew";
 import { mateBubble } from "./lastTurn";
@@ -88,8 +89,21 @@ const firstmateState = (page: Page) => page.evaluate(() => window.infinitary.con
 
 const lastTurn = (page: Page) => page.evaluate(() => window.infinitary.conversation.lastTurn());
 
+/**
+ * How often the first mate was handed the captain's words. A small question
+ * the app asks another model quotes them too, on the same client program.
+ */
 const times = (client: TailClient, words: string) =>
-  client.handed().filter((line) => line.includes(words)).length;
+  client.handed().filter((line) => {
+    const { content } = (
+      JSON.parse(line) as { message: { content: string | { type: string; text?: string }[] } }
+    ).message;
+    const text =
+      typeof content === "string" ? content : content.map((block) => block.text ?? "").join("");
+    return (parseServedInput(text) ?? []).some(
+      (segment) => segment.kind === "user" && segment.body.includes(words),
+    );
+  }).length;
 
 test("a message sent as a turn closes shows the first mate working until it is answered, handed over once", async ({
   seat,

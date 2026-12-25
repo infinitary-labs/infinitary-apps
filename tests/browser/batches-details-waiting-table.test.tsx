@@ -107,7 +107,7 @@ afterEach(() => {
   mounted = null;
 });
 
-function draw(width: number): HTMLElement {
+function draw(width: number, shown: PanelBatchRepo = repo): HTMLElement {
   const style = document.createElement("style");
   style.textContent = `${panelStylesheet(true)}\n${panelCss}`;
   document.head.append(style);
@@ -134,7 +134,7 @@ function draw(width: number): HTMLElement {
     view: { focusedProjectId: null, openTaskIds: [], shownTaskId: null },
   } as unknown as PanelProps;
   flushSync(() => root.render(<BatchesDetails {...props} />));
-  flushSync(() => send?.({ repos: [repo] }));
+  flushSync(() => send?.({ repos: [shown] }));
   return host;
 }
 
@@ -183,43 +183,69 @@ test("at the narrowest a card is dragged, no column of the changes waiting or le
     );
 });
 
-/** Each space-separated word of a cell's own text, with the number of lines it is drawn on. */
-function wordLines(cell: Element): { word: string; lines: number }[] {
-  const found: { word: string; lines: number }[] = [];
+/**
+ * Each place a cell's text is drawn onto a new line inside one of its space-separated words, with
+ * whether a word of the language ends there: `Intl.Segmenter` finds the words of a language
+ * written without spaces, such as 入る and タイミング in 入るタイミング.
+ */
+function breaksInsideWords(
+  cell: Element,
+  language: string,
+): { word: string; at: number; between: boolean }[] {
+  const segmenter = new Intl.Segmenter(language, { granularity: "word" });
+  const found: { word: string; at: number; between: boolean }[] = [];
   const walker = cell.ownerDocument.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const text = node.textContent ?? "";
     for (const match of text.matchAll(/\S+/gu)) {
-      const range = cell.ownerDocument.createRange();
-      range.setStart(node, match.index);
-      range.setEnd(node, match.index + match[0].length);
-      const tops = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
-      found.push({ word: match[0], lines: tops.size });
+      const ends = new Set([...segmenter.segment(match[0])].map((part) => part.index));
+      let previous: number | null = null;
+      for (let at = 0; at < match[0].length; at++) {
+        const range = cell.ownerDocument.createRange();
+        range.setStart(node, match.index + at);
+        range.setEnd(node, match.index + at + 1);
+        const top = Math.round(range.getBoundingClientRect().top);
+        if (previous !== null && top !== previous)
+          found.push({ word: match[0], at, between: ends.has(at) });
+        previous = top;
+      }
     }
   }
   return found;
 }
 
+/** A phone's card, as narrow as a compact Android phone draws it, with one change waiting. */
+const phoneRepo: PanelBatchRepo = {
+  ...repo,
+  leftOut: [],
+  line: [change(1, "METE-1", "fix(parser): read dates with a time zone", {})],
+};
+
 // INF-16984: on a phone set to Japanese the card's State column read one character per line
 // (状/態, 未/確/認), as Chinese or Japanese text may break between any two characters once the
-// narrow card lets the state and joins wrap.
+// narrow card lets the headings, states and join times wrap.
 for (const language of ["ja", "zh-Hans"]) {
-  for (const width of [CARD_DRAG_MIN, 360]) {
-    test(`in ${language} at ${width}px the state and joins break only between words`, () => {
+  for (const [width, shown] of [
+    [CARD_DRAG_MIN, repo],
+    [270, phoneRepo],
+  ] as const) {
+    test(`in ${language} at ${width}px the headings, states and join times break only between words`, () => {
       const before = document.documentElement.lang;
       document.documentElement.lang = language;
       try {
-        const host = draw(width);
+        const host = draw(width, shown);
         const table = host.querySelector<HTMLTableElement>("[data-batches-details-line] table");
         const heads = [...(table?.tHead?.rows[0]?.cells ?? [])].slice(1);
         const cells = [...(table?.tBodies[0]?.rows ?? [])].flatMap((row) => [
           row.cells[2],
           row.cells[3],
         ]);
-        const broken = [...heads, ...cells]
-          .flatMap((cell) => (cell ? wordLines(cell) : []))
-          .filter((each) => each.lines !== 1);
-        expect(broken).toEqual([]);
+        expect(heads.length + cells.length).toBeGreaterThan(2);
+        const breaks = [...heads, ...cells].flatMap((cell) =>
+          cell ? breaksInsideWords(cell, language) : [],
+        );
+        // Chinese keeps every word whole; Japanese may start a new line between two of its words.
+        expect(breaks.filter((each) => language !== "ja" || !each.between)).toEqual([]);
         expect(table?.getBoundingClientRect().right).toBeLessThanOrEqual(
           host.getBoundingClientRect().right,
         );

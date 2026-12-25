@@ -599,6 +599,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     if (method === "Page.frameNavigated") {
       const frame = params.frame as {
         id: string;
+        loaderId: string;
         parentId?: string;
         url: string;
         urlFragment?: string;
@@ -618,7 +619,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       // A full load is a new document even at the same address, so refs from
       // before a reload are gone.
       lastNav = url;
-      events.onNavigated(url);
+      events.onNavigated(url, { document: frame.loaderId });
       watchAgain();
       return;
     }
@@ -630,7 +631,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       readTitle();
       if (next === lastNav) return;
       lastNav = next;
-      events.onNavigated(next, true);
+      events.onNavigated(next, { sameDocument: true });
       return;
     }
     if (method === "Page.domContentEventFired") {

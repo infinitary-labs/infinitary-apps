@@ -734,6 +734,7 @@
 "cardBrowserManage" = "إدارة";
 "cardBrowserMore" = "المزيد";
 "cardBrowserNone" = "ليس لهذه المهمة متصفح على %1$@.";
+"cardBrowserNotRead" = "لم يقرأ الصفحة";
 "cardBrowserNotSecure" = "غير آمن";
 "cardBrowserNumber1" = "واحد";
 "cardBrowserNumber10" = "عشرة";

@@ -124,6 +124,7 @@
   "cardBrowserManage": "管理",
   "cardBrowserMore": "更多",
   "cardBrowserNone": "此任务在 {place} 上没有浏览器。",
+  "cardBrowserNotRead": "没有读取网页",
   "cardBrowserNotSecure": "不安全",
   "cardBrowserNumber1": "1",
   "cardBrowserNumber10": "10",

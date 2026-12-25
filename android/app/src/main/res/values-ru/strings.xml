@@ -977,6 +977,7 @@
     <string name="cardBrowserManage">Управлять</string>
     <string name="cardBrowserMore">Ещё</string>
     <string name="cardBrowserNone">У этой задачи нет браузера на %1$s.</string>
+    <string name="cardBrowserNotRead">страница не прочитана</string>
     <string name="cardBrowserNotSecure">Не защищено</string>
     <string name="cardBrowserNumber1">Один</string>
     <string name="cardBrowserNumber10">Десять</string>

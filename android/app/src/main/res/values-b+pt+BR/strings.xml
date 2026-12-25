@@ -937,6 +937,7 @@
     <string name="cardBrowserManage">Gerenciar</string>
     <string name="cardBrowserMore">Mais</string>
     <string name="cardBrowserNone">Esta tarefa não tem navegador em %1$s.</string>
+    <string name="cardBrowserNotRead">não leu a página</string>
     <string name="cardBrowserNotSecure">Não seguro</string>
     <string name="cardBrowserNumber1">um</string>
     <string name="cardBrowserNumber10">dez</string>

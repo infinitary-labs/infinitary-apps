@@ -1057,6 +1057,7 @@
     <string name="cardBrowserManage">إدارة</string>
     <string name="cardBrowserMore">المزيد</string>
     <string name="cardBrowserNone">ليس لهذه المهمة متصفح على %1$s.</string>
+    <string name="cardBrowserNotRead">لم يقرأ الصفحة</string>
     <string name="cardBrowserNotSecure">غير آمن</string>
     <string name="cardBrowserNumber1">واحد</string>
     <string name="cardBrowserNumber10">عشرة</string>

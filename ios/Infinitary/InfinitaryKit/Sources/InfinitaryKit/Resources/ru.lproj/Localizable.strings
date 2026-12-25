@@ -734,6 +734,7 @@
 "cardBrowserManage" = "Управлять";
 "cardBrowserMore" = "Ещё";
 "cardBrowserNone" = "У этой задачи нет браузера на %1$@.";
+"cardBrowserNotRead" = "страница не прочитана";
 "cardBrowserNotSecure" = "Не защищено";
 "cardBrowserNumber1" = "Один";
 "cardBrowserNumber10" = "Десять";

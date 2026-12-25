@@ -29333,6 +29333,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This task has no browser on ${place}.`;
   }
+  function cardBrowserNotRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقرأ الصفحة`;
+      case "cs":
+        return `stránka nebyla přečtena`;
+      case "de":
+        return `hat die Seite nicht gelesen`;
+      case "es":
+        return `no leyó la página`;
+      case "fr":
+        return `n’a pas lu la page`;
+      case "ja":
+        return `ページを読んでいません`;
+      case "ko":
+        return `페이지를 읽지 않음`;
+      case "pl":
+        return `strona nie została odczytana`;
+      case "pt-BR":
+        return `não leu a página`;
+      case "ru":
+        return `страница не прочитана`;
+      case "vi":
+        return `không đọc trang`;
+      case "zh-Hans":
+        return `没有读取网页`;
+      case "zh-Hant":
+        return `沒有讀取網頁`;
+      case "en-XA":
+        return `[ðîð ñöţ ŕéáð ţĥé þáĝé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮did not read the page‬`;
+    }
+    return `did not read the page`;
+  }
   function cardBrowserNotSecure() {
     switch (currentLanguage()) {
       case "ar":
@@ -328260,6 +328295,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserManage,
     cardBrowserMore,
     cardBrowserNone,
+    cardBrowserNotRead,
     cardBrowserNotSecure,
     cardBrowserNumber1,
     cardBrowserNumber10,
@@ -336608,6 +336644,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserManage": [],
     "cardBrowserMore": [],
     "cardBrowserNone": ["place"],
+    "cardBrowserNotRead": [],
     "cardBrowserNotSecure": [],
     "cardBrowserNumber1": [],
     "cardBrowserNumber10": [],

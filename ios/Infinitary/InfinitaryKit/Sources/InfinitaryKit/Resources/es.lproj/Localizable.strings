@@ -734,6 +734,7 @@
 "cardBrowserManage" = "Administrar";
 "cardBrowserMore" = "Más";
 "cardBrowserNone" = "Esta tarea no tiene navegador en %1$@.";
+"cardBrowserNotRead" = "no leyó la página";
 "cardBrowserNotSecure" = "No seguro";
 "cardBrowserNumber1" = "uno";
 "cardBrowserNumber10" = "diez";

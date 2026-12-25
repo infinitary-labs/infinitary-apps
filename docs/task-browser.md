@@ -936,7 +936,13 @@ such as to a fragment or by the site's own history,
 keeps the page hidden,
 since the key may still be on it (`sameDocument` on `HostPageEvents.onNavigated`);
 a reload always loads a new one.
-Once a new document loads the page reads as any page of a handed-back browser does, and going back to the page that was hidden reads whatever the site shows there then.
+Once a new document loads the page reads as any page of a handed-back browser does.
+Going back to the hidden page loads it anew and reads what it shows then,
+which may be the site's earlier answer from the browser's own cache, except where the engine brings that same document back whole, which stays hidden until a reload.
+Chrome can do that (its back/forward cache), so its page names each document (`document` on `HostPageEvents.onNavigated`) and the core keeps the names it hid (`PageEntry.hiddenDocuments`).
+Today Chrome keeps no task page so, only because the engine hears certificate errors (`Security.enable`), which Chrome says may change; the built-in engine never does.
+
+With the tick on, the view's foot line leaves out `returning control shares this page`, and after the return the row reads `did not read the page` until the crewmate does something else.
 
 A view offers the tick only while the fact says `canHide`, which the core of the computer the browser runs on sets while the captain holds it, so a computer without the change is offered none.
 
@@ -1016,7 +1022,7 @@ While the captain holds a browser in the kept profile, the caption reads `what y
 The crewmate is woken once through its task's durable lane: `CardActions.browserReturned` steers the typed `browser-returned` wake (`docs/inbox.md`), named by the run, the browser and its count of returns, so the inbox queues each return once.
 The wake names the site, says the old refs are gone and to take a fresh look with `infinitary-browser-axi`, the command's home view, repeats what the crewmate said it would do next, says returning gives the task the signed-in site, never permission to buy, pay or submit anything that matters, and says a browser outside the kept profile keeps nothing past its stop, so the crewmate tells the captain a sign-in stays only when its browser said it opened the site in the kept profile.
 It carries none of the page itself, so nothing the captain signed in to is written to the inbox or the timeline; the crewmate reads the page in its own turn.
-Until its first command after the return, and through its first read, the view's row reads `fresh look at the page`.
+Until its first command after the return, and through its first read, the view's row reads `fresh look at the page`, or `did not read the page` on a page the captain hid.
 
 A browser in the captain's hands - paused for the captain's help, being taken, or the captain's - is the captain's turn: the idle ladder reads it as a witness (`browserWithCaptain`, `docs/report-sort.md`), so the crewmate is never nudged while the captain signs in, and its work posture reads as waiting for the captain.
 
@@ -1592,8 +1598,10 @@ Its restart journey has a crewmate leave its task's browser open at a local page
 `cardTool.test.ts` holds that only a crewmate with a browser is offered `browser_button`, `cardActions.browser.test.ts` the attachment it writes and its refusals, `cardStore.test.ts` and `cardColumnMigrations.test.ts` the column, and `CardAttachment.test.tsx` and `stackActions.test.ts` the door's line and the view's return to its card; `browserRequest.test.ts` holds which card docks beside the page, and `stackActions.test.ts` a card arriving in the column and none while a request stands.
 `taskBrowsers.hidePage.test.ts` holds a page hidden at Return control:
 a bounded check runs every sequence of up to three crewmate commands and page events on the real core,
-and no answer holds a word of the page until it loads a new document.
-It also holds that a new document ends the hiding on that page alone, that a return without the tick hides nothing, and that open, back, reload and the second page still work.
+back to the hidden document included, and no answer holds a word of the page until it loads a new document.
+It also holds that a new document ends the hiding on that page alone, that a return without the tick hides nothing, and that open, back, reload and the second page still work,
+and that the captain's row never says the crewmate read the hidden page.
+`chromeEngine.integration.test.ts` holds a hidden page through a move within it, going back to it and a reload in real Chrome.
 `tests/browser/task-browser-hide-page.test.tsx` holds the tick in the row: absent without `canHide`, unticked at first, ticked and sent by keys, and cleared by another page and by a new take.
 `taskBrowsers.handoff.test.ts` holds taking and returning control against the stand-in page: a take while a command runs lets it finish and refuses the one queued behind it, the captain's input reaches the page and nothing records it, what the page said in the captain's time never reaches the crewmate, a return during a reload waits for it and refuses every older ref, each return is one named wake, a stale handle is refused, a crash or a quit in the captain's hands wakes not the browser's own crewmate, and a request pauses the browser only on the site it names.
 `taskBrowsers.dialogs.test.ts` holds a page's dialog against the stand-in page: the captain's OK and a prompt's answer reaching the page, a press refused while one waits and an answer to one gone, Cancel for a window that does not draw it and while the crewmate drives, which the crewmate is told, and a paired view of the home with and without the change; its bounded check runs every sequence of up to four takes, returns, dialogs, answers, closes and presses on the real core and checks each dialog's answer and the fact against the rule.

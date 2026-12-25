@@ -734,6 +734,7 @@
 "cardBrowserManage" = "관리";
 "cardBrowserMore" = "더 보기";
 "cardBrowserNone" = "이 작업은 %1$@에 브라우저가 없어요.";
+"cardBrowserNotRead" = "페이지를 읽지 않음";
 "cardBrowserNotSecure" = "안전하지 않음";
 "cardBrowserNumber1" = "1";
 "cardBrowserNumber10" = "10";

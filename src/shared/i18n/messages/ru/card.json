@@ -145,6 +145,7 @@
   "cardBrowserManage": "Управлять",
   "cardBrowserMore": "Ещё",
   "cardBrowserNone": "У этой задачи нет браузера на {place}.",
+  "cardBrowserNotRead": "страница не прочитана",
   "cardBrowserNotSecure": "Не защищено",
   "cardBrowserNumber1": "Один",
   "cardBrowserNumber10": "Десять",

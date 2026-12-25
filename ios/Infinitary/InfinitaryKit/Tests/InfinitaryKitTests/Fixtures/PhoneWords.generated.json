@@ -648,6 +648,7 @@
   {"said":{"m":"cardBrowserManage"},"words":"Manage"},
   {"said":{"m":"cardBrowserMore"},"words":"More"},
   {"said":{"m":"cardBrowserNone","a":{"place":"‹place›"}},"words":"This task has no browser on ‹place›."},
+  {"said":{"m":"cardBrowserNotRead"},"words":"did not read the page"},
   {"said":{"m":"cardBrowserNotSecure"},"words":"Not secure"},
   {"said":{"m":"cardBrowserNumber1"},"words":"One"},
   {"said":{"m":"cardBrowserNumber10"},"words":"Ten"},

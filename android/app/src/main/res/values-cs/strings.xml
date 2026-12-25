@@ -977,6 +977,7 @@
     <string name="cardBrowserManage">Spravovat</string>
     <string name="cardBrowserMore">Další</string>
     <string name="cardBrowserNone">Pro tento úkol nemá %1$s žádný prohlížeč.</string>
+    <string name="cardBrowserNotRead">stránka nebyla přečtena</string>
     <string name="cardBrowserNotSecure">Nezabezpečeno</string>
     <string name="cardBrowserNumber1">Jeden</string>
     <string name="cardBrowserNumber10">Deset</string>

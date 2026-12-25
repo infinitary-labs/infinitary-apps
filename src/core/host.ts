@@ -222,9 +222,11 @@ export type HostPageEvents = {
   /**
    * The top frame committed a new document (a link, a redirect, a script),
    * or with `sameDocument` only its address changed (a fragment, the site's
-   * own history), so what the page showed may still be there.
+   * own history), so what the page showed may still be there. `document`
+   * names the document in an engine that keeps pages whole behind back and
+   * forward, as Chrome does: one brought back comes with the name it had.
    */
-  onNavigated: (url: string, sameDocument?: true) => void;
+  onNavigated: (url: string, move?: { sameDocument?: true; document?: string }) => void;
   /**
    * The top frame's load of `url` failed, and the page now shows the
    * browser's own error page at that address, such as its refusal of an

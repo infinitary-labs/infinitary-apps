@@ -16,8 +16,11 @@ import { type BrowserAnswer, HIDDEN_PAGE_WORDS } from "./crewmateCommands";
  */
 
 const PAGE = "http://localhost:5173/tokens";
+const OTHER = "http://localhost:5173/list";
 /** In the page's title, its text, its button, its dialog and its error, and nowhere else. */
 const SHOWN = "violet";
+/** What a page itself says in a dialog or an error: the other page has a word of its own. */
+const wordOf = (page: FakePage) => (page.current === OTHER ? "amber" : SHOWN);
 
 /** The page the captain ticked, returned to its crewmate; without `hidePage`, returned as ever. */
 async function returned(hidePage = true) {
@@ -31,10 +34,28 @@ async function returned(hidePage = true) {
       ? { ...node, name: `Use ${SHOWN} harbor` }
       : node,
   );
-  // The real page reports its new document as a reload commits one.
+  // Its documents as Chrome names them: back brings one back whole, with the name it had.
+  const documents = [{ url: PAGE, document: "first" }];
+  let made = 0;
+  const shows = () => {
+    const { url, document } = documents.at(-1) as (typeof documents)[number];
+    page.current = url;
+    page.opened.onNavigated(url, { document });
+    return { ok: true as const };
+  };
+  shows();
+  page.load = async (url) => {
+    documents.push({ url, document: `new ${++made}` });
+    return shows();
+  };
   page.reload = async () => {
-    page.opened.onNavigated(page.current);
-    return { ok: true };
+    documents.splice(-1, 1, { url: page.current, document: `new ${++made}` });
+    return shows();
+  };
+  page.history = async () => {
+    if (documents.length < 2) return { ok: false, code: "no-history" };
+    documents.pop();
+    return shows();
   };
   const handle = { session: h.browsers.session, generation: 1 };
   const giveBack = async (hide: boolean) => {
@@ -49,12 +70,12 @@ async function returned(hidePage = true) {
 
 type Held = Awaited<ReturnType<typeof returned>>;
 
-/** A step: `says` when a hidden page's answer must say it is hidden, `loads` when it loads a new document. */
+/** A step: `says` when a hidden page's answer must say it is hidden, `goes` when it moves to a document. */
 type Step = {
   name: string;
   run: (held: Held) => Promise<unknown> | unknown;
   says?: true;
-  loads?: true;
+  goes?: "opens" | "back" | "reloads";
 };
 
 const STEPS: readonly Step[] = [
@@ -77,12 +98,19 @@ const STEPS: readonly Step[] = [
     name: "moves within the document",
     run: ({ page }) => {
       page.current = `${PAGE}#${page.effects.length}`;
-      page.opened.onNavigated(page.current, true);
+      page.opened.onNavigated(page.current, { sameDocument: true });
     },
   },
-  { name: "dialog", run: ({ page }) => page.dialog("alert", `Save ${SHOWN} now`).answer },
-  { name: "error", run: ({ page }) => page.opened.onPageError(`Lost ${SHOWN}`) },
-  { name: "reload", run: ({ browser }) => browser.navigate({ go: "reload" }), loads: true },
+  { name: "dialog", run: ({ page }) => page.dialog("alert", `Save ${wordOf(page)} now`).answer },
+  { name: "error", run: ({ page }) => page.opened.onPageError(`Lost ${wordOf(page)}`) },
+  { name: "reload", run: ({ browser }) => browser.navigate({ go: "reload" }), goes: "reloads" },
+  { name: "open", run: ({ browser }) => browser.navigate({ url: OTHER }), goes: "opens" },
+  {
+    name: "back",
+    run: ({ browser }) => browser.navigate({ go: "back" }),
+    says: true,
+    goes: "back",
+  },
 ];
 const BOUND = 3;
 
@@ -98,14 +126,20 @@ function* sequences(length: number): Generator<Step[]> {
  * Formal verification, bounded check. The rule: once the captain returns
  * control with the page hidden, nothing the page says reaches the crewmate
  * until the page loads a new document, whatever the crewmate runs and
- * whatever the page does meanwhile.
+ * whatever the page does meanwhile; going back to the document the captain
+ * hid loads no new one.
  */
 async function check(steps: readonly Step[]): Promise<void> {
   const held = await returned();
+  // Whether each document of the page's history is the one the captain hid.
+  const history = [true];
   let hidden = true;
   for (const [at, step] of steps.entries()) {
     const told = await step.run(held);
-    if (step.loads) hidden = false;
+    if (step.goes === "opens") history.push(false);
+    if (step.goes === "reloads") history[history.length - 1] = false;
+    if (step.goes === "back" && history.length > 1) history.pop();
+    hidden = history.at(-1) === true;
     if (!hidden) continue;
     const where = steps.slice(0, at + 1).map((each) => each.name);
     expect(JSON.stringify(told ?? ""), where.join(", ")).not.toContain(SHOWN);
@@ -124,8 +158,8 @@ describe("a page the captain hid at Return control", () => {
       await check(steps);
       checked += 1;
     }
-    // Every sequence of 1 to 3 of the 14 steps: 14 + 196 + 2,744.
-    expect(checked).toBe(2_954);
+    // Every sequence of 1 to 3 of the 16 steps: 16 + 256 + 4,096.
+    expect(checked).toBe(4_368);
   }, 120_000);
 
   it("opens the crewmate's fresh look with the captain's choice, never as a look at the page", async () => {
@@ -143,6 +177,39 @@ describe("a page the captain hid at Return control", () => {
     // Nothing was pressed on a page the crewmate cannot see.
     await browser.act({ action: "press", key: "Enter" });
     expect(page.effects.slice(effects)).toEqual([]);
+  });
+
+  // The independent review's finding: the captain's row said "fresh look at
+  // the page" though the crewmate was shown nothing.
+  it("tells the captain the crewmate did not read it, until it reads the page loaded again", async () => {
+    const { browser, browsers } = await returned();
+    expect(browsers.fact("t1")).toMatchObject({ did: "did not read the page" });
+    await browser.inspect({ find: "harbor" });
+    expect(browsers.fact("t1")).toMatchObject({ did: "did not read the page" });
+    await browser.navigate({ go: "reload" });
+    await browser.inspect({});
+    expect(browsers.fact("t1")).toMatchObject({ did: "read the page" });
+  });
+
+  // The independent review's finding, seen in an installed Chrome: back
+  // brings the hidden document itself back, and Chrome says the load stopped
+  // before it says which document that is.
+  it("stays hidden when back brings it back whole, heard only once the page is being read", async () => {
+    const { browser, page } = await returned();
+    expect((await browser.navigate({ url: OTHER })).text).toContain(`Use ${SHOWN} harbor`);
+    const nodes = page.nodes;
+    page.history = async () => {
+      page.nodes = async () => {
+        page.current = PAGE;
+        page.opened.onNavigated(PAGE, { document: "first" });
+        page.nodes = nodes;
+        return nodes();
+      };
+      return { ok: true };
+    };
+    const back = (await browser.navigate({ go: "back" })).text;
+    expect(back).toContain(HIDDEN_PAGE_WORDS);
+    expect(back).not.toContain(SHOWN);
   });
 
   it("reads another page the crewmate opens, and one it goes back to", async () => {

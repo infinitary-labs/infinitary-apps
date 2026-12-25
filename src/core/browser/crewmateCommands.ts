@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import { said } from "@shared/i18n/said";
 import { FRESH_LOOK_WORDS } from "@shared/taskBrowser";
 import { FORM_RESEND, type HostLoadOutcome } from "../host";
@@ -344,12 +345,13 @@ export async function answer(
 ): Promise<BrowserAnswer> {
   const notice = browser.notices.take().trim();
   const entry = browser.current;
-  const hidden = entry.hidden === true;
-  const nodes = hidden ? [] : await entry.page.nodes();
+  const nodes = entry.hidden ? [] : await entry.page.nodes();
   await browser.notices.settled();
   // A load's words are read once the page is, so a download it became has started by then.
   const lead = typeof leadWords === "function" ? leadWords() : leadWords;
-  if (hidden) return hiddenAnswer(browser, notice, lead);
+  // Read after the page: Chrome says a load stopped before it says that load
+  // brought a hidden document back.
+  if (entry.hidden) return hiddenAnswer(browser, notice, lead);
   const outline = outlinePage(nodes, entry.refs, outlineOptions(browser));
   const window = windowOf(outline.lines, ask);
   const samePage = action?.entry === entry && action.refs === entry.refs;
@@ -642,17 +644,19 @@ export class CrewmateCommands {
       );
     }
     // Its first read after the captain handed the page back is its fresh look.
-    browser.did = browser.freshLook
-      ? FRESH_LOOK_WORDS
-      : waitFor
-        ? `waited for ${quoted(clip(waitFor, DID_NAME_MAX))}`
-        : ref
-          ? "read a passage"
-          : find
-            ? `looked for ${quoted(clip(find, DID_NAME_MAX))}`
-            : from
-              ? `read from line ${from}`
-              : "read the page";
+    browser.did = browser.current.hidden
+      ? m.cardBrowserNotRead()
+      : browser.freshLook
+        ? FRESH_LOOK_WORDS
+        : waitFor
+          ? `waited for ${quoted(clip(waitFor, DID_NAME_MAX))}`
+          : ref
+            ? "read a passage"
+            : find
+              ? `looked for ${quoted(clip(find, DID_NAME_MAX))}`
+              : from
+                ? `read from line ${from}`
+                : "read the page";
     const full = input.full === true ? { full: true as const } : {};
     const asked: WindowAsk = find
       ? { kind: "find", words: find, ...(from ? { from } : {}) }

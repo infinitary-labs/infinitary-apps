@@ -734,6 +734,7 @@
 "cardBrowserManage" = "Quản lý";
 "cardBrowserMore" = "Thêm";
 "cardBrowserNone" = "Tác vụ này không có trình duyệt trên %1$@.";
+"cardBrowserNotRead" = "không đọc trang";
 "cardBrowserNotSecure" = "Không bảo mật";
 "cardBrowserNumber1" = "một";
 "cardBrowserNumber10" = "mười";

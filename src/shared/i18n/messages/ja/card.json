@@ -124,6 +124,7 @@
   "cardBrowserManage": "管理",
   "cardBrowserMore": "その他",
   "cardBrowserNone": "このタスクには {place} 上のブラウザがありません。",
+  "cardBrowserNotRead": "ページを読んでいません",
   "cardBrowserNotSecure": "保護されていない通信",
   "cardBrowserNumber1": "1",
   "cardBrowserNumber10": "10",

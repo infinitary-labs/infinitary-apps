@@ -138,6 +138,7 @@
   "cardBrowserManage": "Administrar",
   "cardBrowserMore": "Más",
   "cardBrowserNone": "Esta tarea no tiene navegador en {place}.",
+  "cardBrowserNotRead": "no leyó la página",
   "cardBrowserNotSecure": "No seguro",
   "cardBrowserNumber1": "uno",
   "cardBrowserNumber10": "diez",

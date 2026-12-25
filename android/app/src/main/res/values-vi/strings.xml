@@ -857,6 +857,7 @@
     <string name="cardBrowserManage">Quản lý</string>
     <string name="cardBrowserMore">Thêm</string>
     <string name="cardBrowserNone">Tác vụ này không có trình duyệt trên %1$s.</string>
+    <string name="cardBrowserNotRead">không đọc trang</string>
     <string name="cardBrowserNotSecure">Không bảo mật</string>
     <string name="cardBrowserNumber1">một</string>
     <string name="cardBrowserNumber10">mười</string>

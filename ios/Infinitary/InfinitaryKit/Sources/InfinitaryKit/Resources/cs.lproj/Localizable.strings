@@ -734,6 +734,7 @@
 "cardBrowserManage" = "Spravovat";
 "cardBrowserMore" = "Další";
 "cardBrowserNone" = "Pro tento úkol nemá %1$@ žádný prohlížeč.";
+"cardBrowserNotRead" = "stránka nebyla přečtena";
 "cardBrowserNotSecure" = "Nezabezpečeno";
 "cardBrowserNumber1" = "Jeden";
 "cardBrowserNumber10" = "Deset";

@@ -131,6 +131,7 @@
   "cardBrowserManage": "Manage",
   "cardBrowserMore": "More",
   "cardBrowserNone": "This task has no browser on {place}.",
+  "cardBrowserNotRead": "did not read the page",
   "cardBrowserNotSecure": "Not secure",
   "cardBrowserNumber1": "One",
   "cardBrowserNumber10": "Ten",

@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import { said } from "@shared/i18n/said";
 import {
   FRESH_LOOK_WORDS,
@@ -223,7 +224,13 @@ export class BrowserControl {
       browser.request = undefined;
       browser.returns += 1;
       // The newest return decides, after any move of its own to another profile.
-      for (const entry of browser.pages) entry.hidden = options.hidePage || undefined;
+      for (const entry of browser.pages) {
+        entry.hidden = options.hidePage || undefined;
+        if (entry.document === undefined) continue;
+        entry.hiddenDocuments ??= new Set();
+        if (options.hidePage) entry.hiddenDocuments.add(entry.document);
+        else entry.hiddenDocuments.delete(entry.document);
+      }
       this.handBack(taskId, browser, {
         notice: `${options.hidePage ? RETURNED_HIDDEN_NOTICE : RETURNED_NOTICE}${askedApp ? `\n${askedAppWords(askedApp)}` : ""}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${google ? `\n${googleRefusalPageWords()}` : ""}${moved ? `\n${moved}` : ""}`,
         note: said("recordNoteHostBrowserControlReturned"),
@@ -274,7 +281,7 @@ export class BrowserControl {
     const pending = browser.notices.notice;
     this.core.handBackBooks(taskId, browser);
     this.forget(browser);
-    browser.did = FRESH_LOOK_WORDS;
+    browser.did = browser.current.hidden ? m.cardBrowserNotRead() : FRESH_LOOK_WORDS;
     browser.freshLook = true;
     browser.notices.notice = pending ? `${pending}\n${back.notice}` : back.notice;
     this.core.touch(taskId, browser);

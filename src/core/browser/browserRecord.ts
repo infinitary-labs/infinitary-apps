@@ -61,6 +61,10 @@ export type PageEntry = {
    * is read out until it loads a new document.
    */
   hidden?: true;
+  /** The document it shows, where its engine names them (`HostPageEvents.onNavigated`). */
+  document?: string;
+  /** The documents hidden so: back or forward can bring one back whole, still hidden. */
+  hiddenDocuments?: Set<string>;
 };
 
 /**

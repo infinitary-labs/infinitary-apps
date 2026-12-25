@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { RETURN_CONTROL_LABEL, type TaskBrowserFact } from "@shared/taskBrowser";
+import { CAPTAIN_CAPTION, RETURN_CONTROL_LABEL, type TaskBrowserFact } from "@shared/taskBrowser";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CREWMATE_FILES_TASK as TASK_ID } from "../fixtures/crewmateTabFiles";
@@ -62,7 +62,11 @@ test("the tick starts empty, is ticked and sent by keys, and clears on another p
     await userEvent.keyboard(" ");
     await expect.element(tick).toBeChecked();
   };
+  const foot = () => document.querySelector("[data-browser-sign-ins]")?.textContent ?? "";
+  expect(foot()).toContain(CAPTAIN_CAPTION);
   await byKeys();
+  // The foot line stops saying the page is shared, which the tick now denies.
+  expect(foot().trim()).toBe("· temporary");
   // The page's own move to a fragment is the same page; another address is not.
   becomes({ ...held, canHide: true, url: `${TOKENS}#created` });
   await expect

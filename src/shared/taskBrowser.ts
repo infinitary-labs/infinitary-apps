@@ -975,6 +975,8 @@ export function canOpenAgain(fact: TaskBrowserFact): boolean {
 export const SIGN_IN_CAPTION = "temporary · none of your sign-ins";
 /** The caption while the captain drives: what returning control shares. */
 export const CAPTAIN_CAPTION = "temporary · returning control shares this page";
+/** The same with the page ticked to be hidden, which returning control then does not share. */
+const CAPTAIN_HIDES_CAPTION = "temporary";
 /** The caption on a browser his own click opened: no crewmate ever reads it. */
 export const OWN_CAPTION = "temporary · the crewmate never sees this page";
 /** The caption once he handed it back: what it holds of his, and for how long. */
@@ -1009,16 +1011,19 @@ export function signInPlace(
  * The foot line's caption for an open browser (docs/task-browser.md, "The
  * view"): what it holds of the captain's own. The captain's control comes
  * first, then a saved sign-in in use, then the kept profile, where what the
- * captain signed in to stays, then a page the captain handed back.
+ * captain signed in to stays, then a page the captain handed back. `hides`:
+ * the captain's tick to hide the page at Return control is on.
  */
 export function signInCaption(
   fact: Extract<TaskBrowserFact, { state: "open" }>,
   captain: boolean,
   place: FirstMatePlace = HERE,
+  hides = false,
 ): string {
   if (captain) {
     if (fact.own) return OWN_CAPTION;
-    return fact.kept ? keptCaptainCaption(place) : CAPTAIN_CAPTION;
+    if (fact.kept) return keptCaptainCaption(place);
+    return hides ? CAPTAIN_HIDES_CAPTION : CAPTAIN_CAPTION;
   }
   if (fact.saved?.length) return savedCaption(fact.saved, place);
   if (fact.kept) return keptReturnedCaption(place);

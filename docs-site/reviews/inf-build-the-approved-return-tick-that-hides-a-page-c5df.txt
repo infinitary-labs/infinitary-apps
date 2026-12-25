@@ -1,0 +1,11 @@
+reviewed ar/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef
+reviewed de/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef
+reviewed es/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef
+reviewed fr/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef
+reviewed ja/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef
+reviewed ko/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef
+reviewed pt-br/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef
+reviewed ru/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef
+reviewed vi/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef
+reviewed zh-hans/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef
+reviewed zh-hant/the-crews-browser.md #take-control read=b271c86419d2499a lines=aaf31cbd,3110bad1,b4b989ef

@@ -82,7 +82,9 @@ export class PageEvents {
     const live = (): boolean => this.core.browsers.get(taskId) === browser;
     const notices = browser.notices;
     return {
-      onNavigated: (url) => {
+      onNavigated: (url, sameDocument) => {
+        // A same-document move may leave the hidden key on the page, so only a new document ends it.
+        if (!sameDocument) entry.hidden = undefined;
         entry.refs = this.core.newBook(taskId);
         entry.answered = undefined;
         // A new document has none of the old one's file fields.

@@ -1052,6 +1052,7 @@
     <string name="cardBrowserGoogleRefused">ترفض Google تسجيل الدخول في المتصفحات المدمجة في التطبيقات. حين يكون Google Chrome على حاسوب المتصفح، تستخدمه متصفحات المهام.</string>
     <string name="cardBrowserGoogleRefusedHeld">ترفض Google تسجيل الدخول في المتصفحات المدمجة في التطبيقات. ثبّت Google Chrome على حاسوب المتصفح، ثم أعد التحكم.</string>
     <string name="cardBrowserHandFailed">تعذّر على %1$s تسليم المتصفح الآن.</string>
+    <string name="cardBrowserHidePage">إخفاء هذه الصفحة عن فرد الطاقم · لصفحة تعرض مفتاحًا أو رمزًا جديدًا</string>
     <string name="cardBrowserHttpUpdate">يحتاج Infinitary على الكمبيوتر الذي يعمل عليه هذا المتصفح إلى تحديث قبل أن يتمكن من فتح موقع عبر http.</string>
     <string name="cardBrowserManage">إدارة</string>
     <string name="cardBrowserMore">المزيد</string>

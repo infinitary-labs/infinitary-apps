@@ -55,6 +55,12 @@ export type PageEntry = {
   /** The page's request for a file that its crewmate has not answered yet. */
   chooser?: HostFileChooser;
   captainChooser?: HostFileChooser;
+  /**
+   * The captain hid it from the crewmate at Return control
+   * (docs/task-browser.md, "Hiding the page"): nothing of it but its address
+   * is read out until it loads a new document.
+   */
+  hidden?: true;
 };
 
 /**
@@ -571,9 +577,11 @@ export function pageWords(browser: Browser, text: string, held = false): string 
  * A page's title as the crewmate reads it (`pageWords`). A page with no
  * title of its own, such as the browser's refusal of an address, takes its
  * address as its title, so that title reads as the address does (`shown`):
- * once signed in, without the query that may carry a sign-in's code.
+ * once signed in, without the query that may carry a sign-in's code. A page
+ * the captain hid has none.
  */
 export function titleOf(browser: Browser, entry: PageEntry, held = false): string {
+  if (entry.hidden) return "";
   const title = entry.page.title().trim();
   const address = entry.page.url();
   const bare = address.replace(/^https?:\/\//i, "");

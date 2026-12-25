@@ -297,6 +297,13 @@ export const taskBrowserFactSchema = z.discriminatedUnion("state", [
      */
     own: z.literal(true).optional(),
     /**
+     * While the captain holds it, the computer it runs on can hide the page
+     * from the crewmate at Return control (`return-hides-page`,
+     * docs/task-browser.md, "Hiding the page"); a view offers the tick only
+     * then, so an older computer is never asked for what it would drop.
+     */
+    canHide: z.literal(true).optional(),
+    /**
      * The signed-in sites this browser may use (docs/task-browser.md,
      * "Signed-in sites"): one the captain let it use on its request card,
      * one whose rule lets tasks use it without asking, or one the captain
@@ -575,7 +582,9 @@ export type TaskBrowserPlaces = z.infer<typeof taskBrowserPlacesSchema>;
  * signed in to - true lets later tasks use it without asking, false asks
  * the captain each time - and `site` binds it to the displayed site. `words`
  * are what they left in the reply field of the request docked beside the page
- * ("Asking for help"), which ride the crewmate's one wake. `remember` and
+ * ("Asking for help"), which ride the crewmate's one wake. `hidePage` keeps
+ * every page the browser holds from the crewmate until it loads a new
+ * document ("Hiding the page"). `remember` and
  * `savedId` were the retired copies' choices and are no longer read.
  */
 export const taskBrowserReturnSchema = z.object({
@@ -584,6 +593,7 @@ export const taskBrowserReturnSchema = z.object({
   savedId: z.string().optional(),
   words: z.string().max(CARD_REPLY_MAX_CHARS).optional(),
   automatic: z.boolean().optional(),
+  hidePage: z.literal(true).optional(),
 });
 export type TaskBrowserReturn = z.infer<typeof taskBrowserReturnSchema>;
 

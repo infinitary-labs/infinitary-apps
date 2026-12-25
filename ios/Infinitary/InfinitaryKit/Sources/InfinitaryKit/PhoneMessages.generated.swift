@@ -774,6 +774,7 @@ public enum PhoneMessages {
     public static func `cardBrowserGoogleRefused`() -> String { PhoneWords.format("cardBrowserGoogleRefused", []) }
     public static func `cardBrowserGoogleRefusedHeld`() -> String { PhoneWords.format("cardBrowserGoogleRefusedHeld", []) }
     public static func `cardBrowserHandFailed`(`place`: String) -> String { PhoneWords.format("cardBrowserHandFailed", [`place`]) }
+    public static func `cardBrowserHidePage`() -> String { PhoneWords.format("cardBrowserHidePage", []) }
     public static func `cardBrowserHttpUpdate`() -> String { PhoneWords.format("cardBrowserHttpUpdate", []) }
     public static func `cardBrowserManage`() -> String { PhoneWords.format("cardBrowserManage", []) }
     public static func `cardBrowserMore`() -> String { PhoneWords.format("cardBrowserMore", []) }
@@ -10524,6 +10525,7 @@ extension PhoneWords {
         "cardBrowserGoogleRefused": [],
         "cardBrowserGoogleRefusedHeld": [],
         "cardBrowserHandFailed": ["place"],
+        "cardBrowserHidePage": [],
         "cardBrowserHttpUpdate": [],
         "cardBrowserManage": [],
         "cardBrowserMore": [],

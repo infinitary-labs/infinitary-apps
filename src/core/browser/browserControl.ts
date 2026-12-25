@@ -25,6 +25,9 @@ import { signInSite } from "./webSignIns";
 /** How the crewmate's first look after the captain returned its browser opens. */
 export const RETURNED_NOTICE =
   "The captain returned control of this browser: this is a fresh look at the page as it is now, and refs from before are gone.";
+/** The same opening when the captain hid the page, which `HIDDEN_PAGE_WORDS` then says. */
+const RETURNED_HIDDEN_NOTICE =
+  "The captain returned control of this browser, and refs from before are gone.";
 
 /**
  * Who holds a task's browser (docs/task-browser.md, "Taking control" and
@@ -218,8 +221,10 @@ export class BrowserControl {
       );
       browser.request = undefined;
       browser.returns += 1;
+      // The newest return decides, after any move of its own to another profile.
+      for (const entry of browser.pages) entry.hidden = options.hidePage || undefined;
       this.handBack(taskId, browser, {
-        notice: `${RETURNED_NOTICE}${askedApp ? `\n${askedAppWords(askedApp)}` : ""}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${google ? `\n${googleRefusalPageWords()}` : ""}${moved ? `\n${moved}` : ""}`,
+        notice: `${options.hidePage ? RETURNED_HIDDEN_NOTICE : RETURNED_NOTICE}${askedApp ? `\n${askedAppWords(askedApp)}` : ""}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${google ? `\n${googleRefusalPageWords()}` : ""}${moved ? `\n${moved}` : ""}`,
         note: said("recordNoteHostBrowserControlReturned"),
         returned: {
           site: siteOf(addressOf(browser, browser.current)),

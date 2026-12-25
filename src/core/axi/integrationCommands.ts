@@ -50,7 +50,7 @@ export function renderIntegrationReply(
   reply: IntegrationReply,
   help: string[],
 ): string {
-  return renderReply({ name: INTEGRATIONS_COMMAND }, command, reply, help);
+  return renderReply({ name: INTEGRATIONS_COMMAND, reader: "integrations" }, command, reply, help);
 }
 
 function inputArg(raw: string | undefined): unknown {

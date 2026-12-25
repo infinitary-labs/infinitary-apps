@@ -54,7 +54,12 @@ function invalid(message: string, help: string[]): never {
 /** What one command prints for the app's reply; an earlier copy keeps its own help. */
 export function renderFilesReply(command: string, reply: FilesReply, help: string[]): string {
   const copied = reply.kind === "earlier" && reply.command === "get";
-  return renderReply({ name: FILES_COMMAND }, command, reply, copied ? COPY_HELP : help);
+  return renderReply(
+    { name: FILES_COMMAND, reader: "files" },
+    command,
+    reply,
+    copied ? COPY_HELP : help,
+  );
 }
 
 function targetOf(args: AxiArguments, usage: string): string {

@@ -8,8 +8,8 @@ type Answer = {
   refused?: "refused" | "invalid";
 };
 
-/** The command a reply is for: its own name, and the one that reads a kept answer where the bare command asks the app nothing. */
-export type ReplyTool = { name: string; reads?: string };
+/** The command a reply is for: its name, and which of its commands reads a kept answer, as `command` names it and as the shell runs it. */
+export type ReplyTool = { name: string; reader: string; runs?: string };
 
 function refusal(answer: Answer, lead = ""): never {
   throw new AxiError(
@@ -30,7 +30,7 @@ function answerOutput(answer: Answer, help: string[]): string {
  * command: a second draft that read the first one's answer never ran.
  */
 export function renderReply(
-  { name, reads = name }: ReplyTool,
+  { name, reader, runs = name }: ReplyTool,
   command: string,
   reply: ChannelReply<Answer>,
   help: string[],
@@ -45,8 +45,10 @@ export function renderReply(
         running: command,
         note: `The ${command} is still running past this shell's time limit; its answer is kept for your next \`${name}\` command.`,
         help: [
-          `Run \`${reads}\` to read its answer once it finishes`,
-          `Never run ${command} again for it: that would do it twice`,
+          `Run \`${runs}\` to read its answer once it finishes`,
+          ...(command === reader
+            ? []
+            : [`Never run ${command} again for it: that would do it twice`]),
         ],
       })}\n`;
     case "earlier": {
@@ -59,7 +61,7 @@ export function renderReply(
       throw new AxiError(
         `Your earlier ${reply.command} is still running, so this command was not run`,
         "BUSY",
-        [`Run \`${reads}\` to read the earlier answer once it finishes, then run this again`],
+        [`Run \`${runs}\` to read the earlier answer once it finishes, then run this again`],
       );
   }
 }

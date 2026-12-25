@@ -61,7 +61,7 @@ const HELP = [
 
 /** The bare command asks the app nothing, so status reads a kept answer. */
 // i18n-exempt: a command line
-const TOOL = { name: SHARE_COMMAND, reads: `${SHARE_COMMAND} status` };
+const TOOL = { name: SHARE_COMMAND, reader: "status", runs: `${SHARE_COMMAND} status` };
 
 function output(command: string, reply: ShareReply): string {
   return renderReply(TOOL, command, reply, HELP);

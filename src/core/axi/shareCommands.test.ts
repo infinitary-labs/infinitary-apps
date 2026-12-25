@@ -47,3 +47,17 @@ it("hands a slow draft's answer to the next share command once, and says that co
   expect(decode((await again()).stdout)).toMatchObject({ ask: "wa6b5a4c3d2e1f" });
   expect(draft).toHaveBeenCalledTimes(2);
 });
+
+it("tells a task whose status is slow to run status, and never not to", async () => {
+  const kept = deferred<ShareAnswer>();
+  const share = { status: () => kept.promise } as unknown as TaskShare;
+  const granted = (await openChannel()).grant("task-a", { share });
+  const status = () => shell(granted, ["status"], LIMIT, "infinitary-share-axi");
+
+  expect(decode((await status()).stdout)).toMatchObject({
+    running: "status",
+    help: ["Run `infinitary-share-axi status` to read its answer once it finishes"],
+  });
+  kept.resolve({ data: { state: "listed" } });
+  expect(decode((await status()).stdout)).toMatchObject({ state: "listed" });
+});

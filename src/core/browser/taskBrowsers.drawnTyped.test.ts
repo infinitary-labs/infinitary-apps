@@ -96,6 +96,20 @@ describe('a picture of typed text the outline cannot read (docs/task-browser.md,
     expect(shot.text).toContain("the browser did not say whether a field on it holds text");
     expect(page.effects).not.toContain("capture");
   });
+
+  // INF-17834, the review of INF-17774: a frame whose read failed was skipped, and the picture taken.
+  it("is not taken while a frame on the page could not be read, unless the frame went away", async () => {
+    const unread = await handedBack(
+      await hostNodes(reading.dialog, { framed: true, frameFails: "still there" }),
+    );
+    const refused = await unread.browser.capture({ reason: REASON });
+    expect(refused.text).toContain("the browser did not say whether a field on it holds text");
+    expect(unread.page.effects).not.toContain("capture");
+    const gone = await handedBack(
+      await hostNodes(reading.dialog, { framed: true, frameFails: "gone" }),
+    );
+    expect((await gone.browser.capture({ reason: REASON })).image).toBeDefined();
+  });
 });
 
 function isNote(each: unknown): boolean {

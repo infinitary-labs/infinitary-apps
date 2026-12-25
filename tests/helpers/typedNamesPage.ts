@@ -48,12 +48,17 @@ export function typedNamesNodes(options: ReadingOptions = {}): Promise<BrowserNo
 
 /** What an engine answered for one page: its accessibility tree and page snapshot. */
 type Reading = { tree: unknown[]; snapshot: unknown };
-type ReadingOptions = { framed?: boolean; snapshot?: boolean };
+type ReadingOptions = {
+  framed?: boolean;
+  snapshot?: boolean;
+  /** The engine refuses the other site's frame's tree: the frame is still there, or went away. */
+  frameFails?: "still there" | "gone";
+};
 
 /** The host's own reading of a page an engine's answers were recorded from. */
 export async function hostNodes(
   recorded: Reading,
-  { framed = false, snapshot = true }: ReadingOptions = {},
+  { framed = false, snapshot = true, frameFails }: ReadingOptions = {},
 ): Promise<BrowserNode[]> {
   const outer = {
     tree: [
@@ -77,6 +82,16 @@ export async function hostNodes(
   const page: ProtocolPage = {
     sendTo: async <T>(method: string, _params?: Record<string, unknown>, session?: string) => {
       if (method === "DOMSnapshot.captureSnapshot" && !snapshot) throw new Error("no snapshot");
+      if (method === "Accessibility.getFullAXTree" && session && frameFails) {
+        if (frameFails === "gone") {
+          await state.frames.onEvent(
+            "Target.detachedFromTarget",
+            { sessionId: SHOP.session },
+            undefined,
+          );
+        }
+        throw new Error("no tree");
+      }
       const shown = framed && !session ? outer : recorded;
       const answers: Record<string, unknown> = {
         "Accessibility.getFullAXTree": { nodes: shown.tree },

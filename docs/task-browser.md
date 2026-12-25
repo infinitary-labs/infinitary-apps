@@ -688,6 +688,8 @@ The host reads that from typed facts - the captain returned control, the browser
   and keeps it on the document's first node (`unreadTyped`, `BrowserNode.drawnTyped`).
   The refusal says there is a field the outline does not list, never its text,
   and what the crewmate typed there itself refuses nothing (`unreadTypedOn`).
+  A part one writes in counts as a field, whether an attribute, a style or a script (`designMode`) made it editable;
+  the last two are read from its computed `-webkit-user-modify` style.
   A field the page keeps from people's sight refuses nothing,
   since scripts fill many of those:
   one not laid out, invisible, fully transparent,
@@ -696,7 +698,7 @@ The host reads that from typed facts - the captain returned control, the browser
   so one the outline does not list refuses the picture even when it is empty (`PARTLY_TYPED_INPUTS`).
   One covered by another element, scrolled away or inside a frame that is itself transparent still counts as drawn,
   and so does one a script filled.
-  When the browser gives no page snapshot, nothing tells,
+  When the browser gives no page snapshot, or another site's frame that is still on the page could not be read, nothing tells,
   so the picture is refused with words to try once more.
   Nor is a page that shows a hidden key or recovery code, element pictures included.
   The host judges a page by its accessibility tree, so a key drawn in a picture or a canvas is not found, and its picture is still taken.

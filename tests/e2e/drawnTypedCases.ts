@@ -18,6 +18,9 @@ export const TYPED_WORDS = "Typed4111";
 
 type Field = (attributes?: string) => string;
 
+/** What older message editors do: a frame whose document a script makes editable. */
+const SCRIPTED = "frame editable by script";
+
 const FIELDS: Record<string, Field> = {
   text: (a = "") => `<input ${a} value="${TYPED_WORDS}">`,
   password: (a = "") => `<input type="password" ${a} value="${TYPED_WORDS}">`,
@@ -31,6 +34,10 @@ const FIELDS: Record<string, Field> = {
   "editable blocks": (a = "") =>
     `<div contenteditable ${a}><p><b>${TYPED_WORDS}</b></p><p>more</p></div>`,
   "drawn text box": (a = "") => `<div role="textbox" contenteditable ${a}>${TYPED_WORDS}</div>`,
+  "editable by style": (a = "") =>
+    `<section style="-webkit-user-modify:read-write-plaintext-only" ${a}>${TYPED_WORDS}</section>`,
+  [SCRIPTED]: (a = "") =>
+    `<iframe ${a} srcdoc="<p>${TYPED_WORDS}" onload="contentDocument.designMode=\`on\`"></iframe>`,
 };
 
 const HIDDEN = 'aria-hidden="true"';
@@ -60,6 +67,7 @@ const DRAWN: Record<string, (field: Field) => string> = {
   "in a frame hidden from readers": (f) => framed(HIDDEN, f()),
   "in another site's frame": (f) => elsewhere("", inside(HIDDEN, f())),
   "in another site's frame hidden from readers": (f) => elsewhere(HIDDEN, f()),
+  "behind an open dialog in another site's frame": (f) => elsewhere("", f() + modal("Sure?")),
   // The dialog focuses its button: the browser lists a field that has the focus, hidden or not.
   "in a dialog opened from a transparent part": (f) =>
     inside('style="opacity:0"', modal(`<button>Back</button>${inside(HIDDEN, f())}`)),
@@ -73,7 +81,11 @@ const NOT_DRAWN: Record<string, (field: Field) => string> = {
   "not laid out": (f) => inside(`${HIDDEN} style="display:none"`, f()),
   invisible: (f) => inside(`${HIDDEN} style="visibility:hidden"`, f()),
   transparent: (f) => inside(`${HIDDEN} style="opacity:0"`, f()),
+  "in another site's frame that is not laid out": (f) => elsewhere('style="display:none"', f()),
 };
+
+/** A frame's own document does not say that the frame is out of sight, so these refuse as if drawn. */
+const TAKEN_AS_DRAWN = new Set(["invisible", "transparent"]);
 
 /** Drawn, hidden from readers and never typed: a picture of these is the crewmate's to take. */
 const UNTYPED: Record<string, string> = {
@@ -90,8 +102,10 @@ export function drawnCases(): DrawnCase[] {
     [NOT_DRAWN, false],
   ] as const) {
     for (const [way, place] of Object.entries(ways)) {
-      for (const [field, markup] of Object.entries(FIELDS))
-        cases.push({ way, field, drawn, html: place(markup) });
+      for (const [field, markup] of Object.entries(FIELDS)) {
+        const may = drawn || (field === SCRIPTED && TAKEN_AS_DRAWN.has(way));
+        cases.push({ way, field, drawn: may, html: place(markup) });
+      }
     }
   }
   for (const type of ["number", "date", "datetime-local", "month", "time", "week"]) {

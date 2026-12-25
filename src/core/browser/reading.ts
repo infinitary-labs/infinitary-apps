@@ -32,7 +32,7 @@ export function applyMarks(
 }
 
 /** The computed styles the host asks a snapshot for, in the order it gives them. */
-export const SNAPSHOT_STYLES = ["visibility", "opacity", "overlay"] as const;
+export const SNAPSHOT_STYLES = ["visibility", "opacity", "overlay", "-webkit-user-modify"] as const;
 
 /**
  * The snapshot the host reads (`DOMSnapshot.captureSnapshot`): string
@@ -166,22 +166,41 @@ function typedFields({ nodes }: SnapshotDocument, strings: string[]): Map<number
   return fields;
 }
 
+type SnapshotStyle = (typeof SNAPSHOT_STYLES)[number];
+
+/** The computed styles of one document's nodes, by their place in it: "" for one that is not laid out. */
+function stylesIn(
+  { layout }: SnapshotDocument,
+  strings: string[],
+): (at: number, name: SnapshotStyle) => string {
+  const placed = new Map((layout?.nodeIndex ?? []).map((at, place) => [at, place]));
+  return (at, name) =>
+    textAt(strings, layout?.styles?.[placed.get(at) ?? -1]?.[SNAPSHOT_STYLES.indexOf(name)]);
+}
+
 /**
  * The editable part each node of one document sits in, by the place of the
- * part's outermost element. What a field holds inside itself, such as its
- * hint, is the field's and never the part's.
+ * part's outermost element. A script makes a whole document editable with
+ * `designMode`, which no attribute tells and only the style does; a part that
+ * is not laid out has no style, so the attribute counts beside it. What a
+ * field holds inside itself, such as its hint, is the field's and never the
+ * part's.
  */
-function editableParts({ nodes }: SnapshotDocument, strings: string[]): (number | undefined)[] {
+function editableParts(document: SnapshotDocument, strings: string[]): (number | undefined)[] {
+  const { nodes } = document;
+  const style = stylesIn(document, strings);
   const parts: (number | undefined)[] = [];
   const field = (at: number): boolean =>
     /^(input|textarea)$/i.test(textAt(strings, nodes?.nodeName?.[at]));
   // The list holds each element after its parent.
   (nodes?.backendNodeId ?? []).forEach((_, at) => {
-    const own = attributeAt(nodes?.attributes?.[at], strings, "contenteditable");
     const parent = nodes?.parentIndex?.[at] ?? -1;
+    const own = attributeAt(nodes?.attributes?.[at], strings, "contenteditable");
     const around = field(parent) ? undefined : parts[parent];
     const inherits = own === undefined || own === "inherit";
-    parts[at] = inherits ? around : own === "false" ? undefined : (around ?? at);
+    const styled = style(at, "-webkit-user-modify").startsWith("read-write");
+    if (styled || (!inherits && own !== "false")) parts[at] = around ?? at;
+    else if (inherits) parts[at] = around;
   });
   return parts;
 }
@@ -226,10 +245,10 @@ export function typedFromSnapshot(snapshot: PageSnapshot): Set<number> {
  * as drawn, one another element covers or the page scrolled away included:
  * a whole-page or an element's picture may move either into view.
  */
-function drawnIn({ nodes, layout }: SnapshotDocument, strings: string[]): (at: number) => boolean {
+function drawnIn(document: SnapshotDocument, strings: string[]): (at: number) => boolean {
+  const { nodes, layout } = document;
   const placed = new Map((layout?.nodeIndex ?? []).map((at, place) => [at, place]));
-  const style = (at: number, name: (typeof SNAPSHOT_STYLES)[number]): string =>
-    textAt(strings, layout?.styles?.[placed.get(at) ?? -1]?.[SNAPSHOT_STYLES.indexOf(name)]);
+  const style = stylesIn(document, strings);
   return (at) => {
     const place = placed.get(at);
     if (place === undefined || style(at, "visibility") === "hidden") return false;
@@ -267,7 +286,9 @@ export function unreadTyped(snapshot: PageSnapshot, nodes: readonly BrowserNode[
       const text = textAt(strings, document.nodes?.nodeValue?.[at]).trim();
       if (part === undefined || !text || !drawn(at)) return;
       const known = written.get(part) ?? { text: [], missed: false };
-      written.set(part, { text: [...known.text, text], missed: known.missed || missed(at) });
+      known.text.push(text);
+      known.missed ||= missed(at);
+      written.set(part, known);
     });
     for (const [part, { text, missed }] of written) {
       const target = ids[part];

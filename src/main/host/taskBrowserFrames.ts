@@ -118,12 +118,11 @@ function rootOf(nodes: readonly BrowserNode[]): BrowserNode | undefined {
   return nodes.find((node) => !children.has(node.id));
 }
 
-/** Keep what a document a frame shows draws, when the tree holds no node to read it under. */
-function keepDrawn(nodes: BrowserNode[], document: readonly BrowserNode[]): void {
+/** Keep on a document what a frame in it draws, when no node of the frame's own can say it. */
+function keepDrawn(nodes: BrowserNode[], drawnTyped: NonNullable<BrowserNode["drawnTyped"]>): void {
   const root = rootOf(nodes);
-  if (!root) return;
-  const all = [root, ...document].flatMap((node) => node.drawnTyped ?? []);
-  if (all.length > 0) root.drawnTyped = all;
+  if (!root || drawnTyped.length === 0) return;
+  root.drawnTyped = [...(root.drawnTyped ?? []), ...drawnTyped];
 }
 
 function frameNode(nodes: readonly BrowserNode[], owner: number): BrowserNode | undefined {
@@ -371,7 +370,7 @@ export class PageFrames {
           { frameId: frame.frameId },
           sessionId,
         );
-        if (owner.backendNodeId === undefined) continue;
+        if (owner.backendNodeId === undefined) throw new Error("the browser named no owner");
         const url = await this.send<{ frameTree?: FrameTree }>(
           "Page.getFrameTree",
           {},
@@ -380,9 +379,15 @@ export class PageFrames {
         const target = this.targetOf(owner.backendNodeId, sessionId);
         const inPlace = placed && frameNode(nodes, target) !== undefined;
         const document = await this.session(frame.sessionId, marked, inPlace);
-        if (!graft(nodes, target, url, document)) keepDrawn(nodes, document);
+        if (!graft(nodes, target, url, document)) {
+          keepDrawn(
+            nodes,
+            document.flatMap((node) => node.drawnTyped ?? []),
+          );
+        }
       } catch {
-        // A frame that went away mid-read is not read.
+        // One that went away mid-read shows nothing; one still there may show what was typed in it.
+        if (this.bySession.has(frame.sessionId)) keepDrawn(nodes, ["unknown"]);
       }
     }
     return nodes;

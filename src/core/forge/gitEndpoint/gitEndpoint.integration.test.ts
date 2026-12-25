@@ -395,8 +395,7 @@ beforeAll(async () => {
     upstream: () => ({ origin: host.origin }),
   });
   route.attach({
-    ownedBranches: () => owned,
-    workingBranches: () => ["release"],
+    taskPushBranches: () => ({ owned, working: ["release"] }),
     accountFor: (_owner, _host, repository) =>
       repository.startsWith("o/held") ? { account: SIGNED_OUT } : {},
   });
@@ -625,8 +624,7 @@ describe("a task that moved to another computer", () => {
       createdFile: join(run.dir, "landed", "created.json"),
       hosts: () => [HOST],
       signInFor: async () => ({ user: PERSON, token: SIGN_IN }),
-      ownedBranches: () => [],
-      workingBranches: () => ["release"],
+      taskPushBranches: () => ({ owned: [], working: ["release"] }),
       log: (line) => logs.push(line),
       upstream: () => ({ origin: host.origin }),
     });

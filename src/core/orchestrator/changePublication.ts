@@ -44,11 +44,11 @@ import {
   changeWords,
   crewSignInText,
   numberLabel,
-  reviewOf,
 } from "./changeContext";
 import type { StartingCommit } from "./changePresentations";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
+import { openedChangeReview } from "./openedChangeReview";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
@@ -1512,26 +1512,18 @@ export class ChangePublication {
     elsewhere?: RepoView,
   ): Promise<void> {
     const repo = elsewhere ?? (record.repoId ? this.options.repos.get(record.repoId) : undefined);
-    const origin = forgeOf(repo?.origin);
-    if (
-      change.number === undefined ||
-      !hasChangeRequests(forge.kind) ||
-      !origin.host ||
-      !origin.owner ||
-      !origin.name
-    )
-      return;
-    const base = change.base ?? asked ?? (await this.context.workBranch(repo, forge, record));
-    this.context.select(
-      this.options.tasks.get(record.id) ?? record,
-      reviewOf(
-        forge,
-        { host: origin.host, owner: origin.owner, name: origin.name },
-        { ...change, number: change.number, base },
-        this.context.now(),
-        { opened: true, ...(elsewhere ? { repoId: elsewhere.id } : {}) },
-      ),
-    );
+    const review = await openedChangeReview(this.context, {
+      record,
+      forge,
+      change,
+      asked,
+      repo,
+      elsewhere,
+    });
+    if (review)
+      this.context.select(this.options.tasks.get(record.id) ?? record, review, {
+        pushRepository: change.headPushRepo ?? change.headRepo,
+      });
   }
 
   /**

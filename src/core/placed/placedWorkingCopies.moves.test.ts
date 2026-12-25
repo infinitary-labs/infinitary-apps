@@ -142,7 +142,7 @@ describe("a task that moves between computers that run work", () => {
         createdFile: join(scratchDir(`infinitary-${name}-endpoint-`), "created.json"),
         hosts: () => [],
         signInFor: async () => undefined,
-        ownedBranches: () => [],
+        taskPushBranches: () => ({ owned: [], working: [] }),
         log: () => {},
       });
     const atHome = await endpoint("home");

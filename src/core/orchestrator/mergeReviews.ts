@@ -141,7 +141,7 @@ export class MergeReviews {
         ...(batch ? { batch: true as const } : {}),
       },
     );
-    this.context.select(record, review, pull.url ?? null);
+    this.context.select(record, review, { url: pull.url ?? null });
     const checks = await this.checks.run(taskId, "crewmate");
     const where = forge.place ?? "where the project lives";
     return [
@@ -254,7 +254,7 @@ export class MergeReviews {
       this.context.now(),
       { skips: { rules, failedChecks, ...(exempt.length ? { exempt } : {}) } },
     );
-    this.context.select(record, review, pull.url ?? null);
+    this.context.select(record, review, { url: pull.url ?? null });
     const checks = await this.checks.run(taskId, "crewmate");
     const where = forge.place ?? "GitHub";
     // With no rule to skip, skipState has refused a pull request held

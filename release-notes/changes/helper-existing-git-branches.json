@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "helper-existing-git-branches",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmates can update their existing branches from another computer",
+      "body": "A crewmate on another computer can push its assigned branch even when that computer lost its branch record. It can also update branches it opened or attached through the app, in the repositories those pull requests come from. Git still rejects stale leases, and the task cannot move protected branches.",
+      "noPicture": "This changes which Git pushes succeed, without changing a view or control.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -42,6 +42,7 @@ import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
 import { claudeFoldersHere } from "./claudeFolders";
 import { computerForgesDir, computerKnownHosts } from "./forges";
+import { helperGitPushBranches } from "./gitPushBranches";
 import type { OwnAccounts } from "./ownAccounts";
 import { PersonalCopy } from "./personalCopy";
 import type { PlacedTasks } from "./placedTasks";
@@ -254,6 +255,22 @@ export type ComputerBrowserParts = Pick<
   "host" | "spawner" | "binDir" | "version" | "lookup" | "installedOnly" | "homeDevice"
 >;
 
+function attachHelperGitRoute(
+  gitRoute: import("../forge/gitEndpoint/openGitRoute").GitRouteHandle | undefined,
+  copies: WorkingCopies,
+  options: Pick<Parameters<typeof startConversations>[0], "ask" | "homeChanges" | "tasks">,
+): void {
+  gitRoute?.attach({
+    taskPushBranches: helperGitPushBranches({
+      copies,
+      ask: options.ask,
+      homeChanges: () => options.homeChanges?.(),
+      taskStay: (task) => options.tasks.state(task).stay,
+    }),
+    accountFor: (owner, forgeHost, repository) => copies.accountFor(owner, forgeHost, repository),
+  });
+}
+
 export async function startConversations(options: {
   source?: import("../selfSource/resolve").SelfSourceReader;
   dataDir: string;
@@ -283,7 +300,7 @@ export async function startConversations(options: {
   accounts?: () => Promise<ComputerAccounts>;
   /**
    * This computer's git endpoint (`openGitRoute`), awaited before any work
-   * starts so no git runs outside it; it reads each task's branch here.
+   * starts so no git runs outside it; the home answers what a task owns.
    */
   gitRoute?: Promise<import("../forge/gitEndpoint/openGitRoute").GitRouteHandle>;
   /**
@@ -345,18 +362,7 @@ export async function startConversations(options: {
         .some((held) => held.user === account),
     knownHosts: () => computerKnownHosts(options.dataDir),
   });
-  // Here a task owns the branch the home named for its working copy, and a
-  // project's working branch is the one the home named with it, both kept
-  // in this computer's own data: the repository's branch mark is the crew's
-  // to write.
-  gitRoute?.attach({
-    ownedBranches: async (task) => {
-      const branch = await copies.branchOf(task).catch(() => null);
-      return branch ? [branch] : [];
-    },
-    workingBranches: (forgeHost, repository) => copies.workingBranchesOf(forgeHost, repository),
-    accountFor: (owner, forgeHost, repository) => copies.accountFor(owner, forgeHost, repository),
-  });
+  attachHelperGitRoute(gitRoute, copies, options);
   copies.sweep();
   const tasks = options.tasks;
   let host: SessionHost | undefined;

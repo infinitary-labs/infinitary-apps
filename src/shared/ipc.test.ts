@@ -981,6 +981,7 @@ describe("ipc contract", () => {
       "inf:work:events",
       "inf:work:files",
       "inf:work:followup",
+      "inf:work:git-push-branches",
       "inf:work:github-read",
       "inf:work:github-write",
       "inf:work:handover-file",
@@ -1028,8 +1029,7 @@ describe("ipc contract", () => {
       "inf:work:web-search-service",
       "inf:work:web-search-usage",
     ]);
-    for (const channel of WORK_INVOKE_CHANNELS)
-      expect(VIEW_INVOKE_CHANNELS as readonly string[]).not.toContain(channel);
+    for (const channel of WORK_INVOKE_CHANNELS) expect(VIEW_INVOKE_CHANNELS).not.toContain(channel);
   });
 
   // INF-1352's plan, the captain's answer one_rule=every-view: a view asks everything but

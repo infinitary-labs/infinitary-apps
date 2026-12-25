@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, test } from "vitest";
 import type { ForgeChange, ForgeChecks } from "../src/core/forge/forge";
 import { GITLAB_PRIVATE_MEDIA_REFUSAL } from "../src/core/forge/providers/gitlab/attachments";
 import { readGitLabOpenChanges } from "../src/core/forge/providers/gitlab/changes";
@@ -169,20 +169,20 @@ describe.each(["gitlab.com", "gitlab.example.com"])(
       });
     });
 
-    it("opens one merge request for a pushed branch, finds it by its branch, and closes it", async () => {
+    test("opens one merge request for a pushed branch, finds it by its branch, and closes it", async () => {
       const head = sha("meter head");
       const { gitlab, forge } = await forgeOver(host, { [BRANCH]: head });
-      await expect(
-        forge.openChange({ branch: "fm/never-pushed", title: TITLE, body: BODY }),
-      ).rejects.toMatchObject({ failure: "refused" });
-      const opened = await forge.openChange({ branch: BRANCH, title: TITLE, body: BODY });
+      const draft = { branch: BRANCH, title: TITLE, body: BODY };
+      const unopened = forge.openChange({ ...draft, branch: "fm/never-pushed" });
+      await expect(unopened).rejects.toMatchObject({ failure: "refused" });
+      const opened = await forge.openChange(draft);
       expect(opened).toEqual({
+        ...draft,
         number: 1,
         url: `https://${host}/${GITLAB_STUB_PROJECT}/-/merge_requests/1`,
-        branch: BRANCH,
         headSha: head,
-        title: TITLE,
-        body: BODY,
+        // Helper branch pushes bind to the verified source clone path, not the merge target.
+        headPushRepo: GITLAB_STUB_PROJECT,
         // The forge carries the branch a merge request targets (INF-1873).
         base: "main",
       });

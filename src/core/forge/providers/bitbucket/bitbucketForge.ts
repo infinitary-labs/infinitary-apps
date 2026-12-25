@@ -37,6 +37,7 @@ import {
   parseBitbucketApiRequest,
 } from "./api";
 import { BitbucketClient, type BitbucketOptions, BitbucketRefusal, sentNothing } from "./client";
+import { cloudPushSource, type PullRequestJson } from "./cloudPullRequest";
 import { readBitbucketPullComments } from "./comments";
 import {
   BitbucketContributions,
@@ -84,30 +85,7 @@ import { BitbucketWorkflows } from "./workflows";
 
 export type BitbucketForgeOptions = BitbucketOptions;
 
-type Endpoint = {
-  branch?: { name?: string };
-  commit?: { hash?: string } | null;
-  repository?: { full_name?: string; uuid?: string } | null;
-};
-
 const PULL_REQUEST_STATES = new Set(["OPEN", "MERGED", "DECLINED", "SUPERSEDED"]);
-
-type PullRequestJson = {
-  id: number;
-  title?: string;
-  description?: string | null;
-  summary?: { raw?: string | null } | null;
-  /** `OPEN`, `MERGED`, `DECLINED` or `SUPERSEDED`. */
-  state?: string;
-  draft?: boolean;
-  queued?: boolean;
-  source?: Endpoint;
-  destination?: Endpoint;
-  merge_commit?: { hash?: string } | null;
-  links?: { html?: { href?: string } };
-  participants?: CloudParticipantJson[];
-  author?: { nickname?: string; username?: string } | null;
-};
 
 type StatusJson = {
   key?: string;
@@ -955,6 +933,7 @@ export class BitbucketForge implements Forge {
       throw unreadableError(this.place, "the pull request");
     return {
       number: request.id,
+      ...cloudPushSource(request),
       ...(request.draft === true ? { draft: true } : {}),
       url: request.links?.html?.href ?? null,
       branch: request.source?.branch?.name ?? "",

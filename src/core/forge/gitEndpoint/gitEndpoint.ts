@@ -20,6 +20,7 @@ import {
   gunzipSync,
   inflateSync,
 } from "node:zlib";
+import type { ReadTaskPushBranches } from "@shared/gitPush";
 import { GIT_KEY_USER, GitKeys, type KeyOwner } from "./keys";
 import { holdsSignIn, type IssuedLink, rewriteBatchReply, signInForms } from "./lfs";
 import {
@@ -31,7 +32,8 @@ import {
   refusalReport,
   reportedUpdates,
 } from "./pktLine";
-import { type PushRights, pushVerdicts, type RepositoryFacts } from "./refRule";
+import { pushAuthorityOf } from "./pushAuthority";
+import { pushVerdicts, type RepositoryFacts } from "./refRule";
 
 /**
  * The app's git endpoint (`docs/forge.md`, "Crew git through the app"): a
@@ -72,18 +74,8 @@ export type GitEndpointOptions = {
    * this host; never "the host's only sign-in" (INF-14553 gives a task one
    * of several).
    */
-  /**
-   * The sign-in that serves this owner's request for this repository
-   * (`signInServing`): its project's account alone, or none.
-   */
   signInFor: (owner: KeyOwner, host: string, repository: string) => Promise<GitSignIn | undefined>;
-  /** The branches a task owns anywhere on a host: its recorded branch and the ones it declared through the app. */
-  ownedBranches: (taskId: string) => readonly string[] | Promise<readonly string[]>;
-  /** The working branches of the app's projects in this repository, which only a merge moves. */
-  workingBranches?: (
-    host: string,
-    repository: string,
-  ) => readonly string[] | Promise<readonly string[]>;
+  taskPushBranches: ReadTaskPushBranches;
   /** A refusal or failure, for the code-host health log; never holds the sign-in. */
   log: (line: string) => void;
   /** The host turned the sign-in away: its key, else the host's own sign-in. */
@@ -849,16 +841,6 @@ export class GitEndpoint {
     await pipeline(answer, response);
   }
 
-  private async rightsOf(owner: KeyOwner, host: string, repository: string): Promise<PushRights> {
-    if (owner.kind === "fetch") return { kind: "fetch" };
-    if (owner.kind === "app") return { kind: "app", refs: owner.refs };
-    return {
-      kind: "task",
-      owned: new Set(await this.options.ownedBranches(owner.taskId)),
-      createdHere: new Set(this.created[owner.taskId]?.[repositoryKey(host, repository)] ?? []),
-    };
-  }
-
   /** The repository's default branch, read from the host's fetch advertisement. */
   private async defaultBranch(
     host: string,
@@ -970,19 +952,18 @@ export class GitEndpoint {
       return;
     }
     const { opening, raw, rest } = read;
-    // Rights or working branches that cannot be read push nothing.
-    const working = await Promise.resolve(this.options.workingBranches?.(host, repository) ?? [])
-      .then((names) => new Set(names))
-      .catch(() => undefined);
-    const rights: PushRights = working
-      ? await this.rightsOf(owner, host, repository).catch((): PushRights => ({ kind: "fetch" }))
-      : { kind: "fetch" };
+    const { rights, workingBranches } = await pushAuthorityOf(owner, {
+      destination: { host, repository },
+      taskPushBranches: this.options.taskPushBranches,
+      createdAt: (taskId) => this.created[taskId]?.[repositoryKey(host, repository)],
+      log: this.options.log,
+    });
     const facts: RepositoryFacts = {
       defaultBranch:
         rights.kind === "task" && opening.commands.length > 0
           ? await this.defaultBranch(host, signIn, repository)
           : "",
-      workingBranches: working ?? new Set(),
+      workingBranches,
     };
     const verdicts = pushVerdicts(opening.commands, rights, facts);
     if (verdicts.some((verdict) => !verdict.allowed)) {

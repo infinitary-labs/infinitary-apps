@@ -13,8 +13,8 @@ import { type PushRights, pushVerdicts, type RepositoryFacts } from "./refRule";
  * 2. It never moves the default branch, a working branch, a tag or a ref
  *    outside `refs/heads/`, and moves nothing when the default branch could
  *    not be read.
- * 3. A key that only fetches pushes nothing; the app's own git pushes only
- *    the refs its one operation names.
+ * 3. A fetch-only key or an unconfirmed task moves nothing. The app's own
+ *    git pushes only the refs its one operation names.
  * 4. A push moves nothing unless every ref it names may move, multi-ref and
  *    atomic pushes alike, and each refused ref carries words.
  */
@@ -51,6 +51,7 @@ const TASK: PushRights = {
 const RIGHTS: { name: string; rights: PushRights }[] = [
   { name: "a task", rights: TASK },
   { name: "a fetch-only key", rights: { kind: "fetch" } },
+  { name: "a task without confirmed branches", rights: { kind: "unconfirmed-task" } },
   {
     name: "the app's push of main",
     rights: { kind: "app", refs: new Set(["refs/heads/main"]) },
@@ -68,7 +69,7 @@ const REPOS: { name: string; facts: RepositoryFacts }[] = [
 
 /** Sentences 1 to 3 for one ref alone, worked out from the sentences, not the module. */
 function mayMoveAlone(command: RefCommand, rights: PushRights, repo: RepositoryFacts): boolean {
-  if (rights.kind === "fetch") return false;
+  if (rights.kind === "fetch" || rights.kind === "unconfirmed-task") return false;
   if (rights.kind === "app") return rights.refs === "any" || rights.refs.has(command.ref);
   if (!command.ref.startsWith("refs/heads/")) return false;
   if (repo.defaultBranch === null) return false;
@@ -103,7 +104,9 @@ describe("the endpoint's push rule, every push of up to three refs", () => {
       expect(verdicts.map((v) => v.ref)).toEqual(push.map((c) => c.ref));
       for (const [index, verdict] of verdicts.entries()) {
         expect(verdict.allowed, `${push.map((c) => c.ref).join(", ")} at ${index}`).toBe(every);
-        if (!every) expect(verdict.reason.length).toBeGreaterThan(0);
+        if (rights.kind === "unconfirmed-task")
+          expect(verdict.reason).toContain("the home could not confirm this task's branches");
+        else if (!every) expect(verdict.reason.length).toBeGreaterThan(0);
       }
       checked += 1;
     }

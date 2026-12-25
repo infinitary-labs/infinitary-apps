@@ -619,6 +619,26 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
     expect(refused(plain, { labels: ["bug", "pr-welcome"] })).toEqual(["bug-welcome"]);
     expect(refused(plain, { labels: ["bug", "accepted"] })).toEqual(["bug-welcome"]);
     expect(refused(plain, { labels: undefined })).toEqual(["bug-welcome"]);
+    // docs/outside-intake.md, "Which bugs the crew takes": a shipped fix a comment says did not
+    // work gets the same words plus one paragraph that answers it.
+    const mark = "<!-- infinitary-triage v1 disposition=pr-welcome -->";
+    const said =
+      "v0.8.19 clears the card when its task closes. A comment reports that the card still stays.";
+    const withAnswer = plain.replace(mark, `${said}\n\n${mark}`);
+    expect(check(withAnswer, { allowAnswerParagraph: true })).toEqual({
+      ok: true,
+      disposition: "pr-welcome",
+      problems: [],
+    });
+    expect(refused(withAnswer)).toEqual(["bug-welcome"]);
+    expect(
+      refused(withAnswer.replace(mark, `One more.\n\n${mark}`), { allowAnswerParagraph: true }),
+    ).toEqual(["bug-welcome"]);
+    expect(
+      refused(withAnswer.replace("will not fix it", "may fix it later"), {
+        allowAnswerParagraph: true,
+      }),
+    ).toEqual(["bug-welcome"]);
     // An idea's welcome, which the maintainer picked, keeps its own words.
     const idea = `${templates.crewmateLine}\n\nThank you, @reporter-3. A pull request for this idea is welcome.\n\n<!-- infinitary-triage v1 disposition=pr-welcome -->`;
     expect(check(idea, { bug: false, labels: undefined }).ok).toBe(true);

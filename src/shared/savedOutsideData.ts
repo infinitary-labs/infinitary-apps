@@ -23,8 +23,9 @@ export const keptOutsideDataSchema = z.strictObject({
 export type KeptOutsideData = z.infer<typeof keptOutsideDataSchema>;
 
 /**
- * What one delete did: the conversations it changed, those still working
- * that follow, and those on a computer that runs work that follow once it
+ * What one delete did: the conversations it finished with a change, those
+ * that follow, still working or with a saved file that could not be removed
+ * yet though their words are gone (`waiting`), and those on a computer that runs work that follow once it
  * is back in reach, or once Infinitary there is updated (`outside-data-there.md`).
  */
 export const outsideDataDeletedSchema = z.strictObject({

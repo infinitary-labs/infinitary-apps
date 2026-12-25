@@ -43,6 +43,7 @@ import { renderFilesReply } from "../axi/fileCommands";
 import { renderIntegrationReply } from "../axi/integrationCommands";
 import type { ChannelReply } from "../axi/protocol";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
+import { ABILITIES_FILE, LIST_FILE } from "../devices/pairingRecords";
 import { CardFileReads } from "../files/cardFileReads";
 import { saveIntoDownloads } from "../files/downloadsSave";
 import * as hostEnvironment from "../hostEnv";
@@ -1163,6 +1164,58 @@ describe("Google content on a computer that runs work", () => {
       [{ files: [file], filesOnly: true }],
     ]);
   });
+
+  // INF-18496's review of INF-17555: an unreadable list "holds no device, yet loses none", so a
+  // saved attachment due then "is tried again later" too, once the list reads again.
+  it.each([LIST_FILE, ABILITIES_FILE])(
+    "keeps a saved attachment there to remove later while %s cannot be read",
+    async (unreadable) => {
+      const { google, at } = await withGoogle();
+      const id = google.deliver({
+        ...LENA,
+        attachment: {
+          name: "invoice-2214.pdf",
+          type: "application/pdf",
+          size: 9,
+          bytes: Buffer.from("made-up 1"),
+        },
+      });
+      await runThere(
+        at,
+        "t-lena",
+        `${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
+      );
+      const { sessions: there, temp } = at.folders("t-lena");
+      const handover = join(temp, "handover");
+      expect(readdirSync(handover)).toHaveLength(1);
+      const devices = join(at.home().paths.userData, "devices");
+      // A computer that controls too, with Can take work off, is listed by its narrower kind.
+      await at.restartHome(() => {
+        const list = join(devices, LIST_FILE);
+        writeFileSync(list, readFileSync(list, "utf8").replace(/"kind": "work"/, '"kind": "mac"'));
+      });
+      expect(at.pairing().setAbility(at.deviceId, "work", false)).toEqual({ ok: true });
+      const file = join(devices, unreadable);
+      const saved = readFileSync(file, "utf8");
+
+      await at.restartHome(() => writeFileSync(file, saved.slice(0, saved.length >> 1)));
+      expect(await at.home().outsideData?.deleteNow()).toMatchObject({
+        conversations: 0,
+        elsewhere: [{ conversations: 1, until: "reach" }],
+      });
+      expect(readdirSync(handover)).toHaveLength(1);
+
+      await at.restartHome(() => writeFileSync(file, saved));
+      await expect.poll(() => at.home().devices.inReach(at.deviceId)).toBe(true);
+      await expect
+        .poll(async () => {
+          await at.home().outsideData?.sweep();
+          return readdirSync(handover);
+        })
+        .toEqual([]);
+      expect(filesHolding(there, LENA.subject)).toEqual([]);
+    },
+  );
 
   it("replaces what it read there and in this Mac's copy on the captain's delete, counts it, and its next turn reads the note", async () => {
     // The current work major includes deletion without the retired minor name.

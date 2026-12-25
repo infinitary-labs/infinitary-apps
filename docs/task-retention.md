@@ -385,6 +385,9 @@ A computer that does not list `outside-files-stay` fails the whole order at such
 so the words there wait with it until Infinitary there is updated.
 Files saved on a computer no longer on the list leave the ledger,
 since nothing here can reach them.
+While the list, or what each computer on it may do, cannot be read (`DevicePairing.knowsComputers`),
+no computer counts as gone:
+the files and the words there stay listed for a later sweep.
 The task's close removes the folder sooner.
 Words a crewmate read inside such a file are not fenced, so no pass finds them; Google's notice says so.
 
@@ -430,12 +433,16 @@ A crewmate's conversation on a computer that runs work is replaced there, by tha
 That computer reads its record under `tasks/<taskId>/sessions/` and its own Claude client's files for it, only between turns and with nothing of its client's own running, and answers `waiting` otherwise.
 A conversation open there is let go of before its files are written, so none of the words stays in its memory either.
 This Mac then opens it again, routed first, on a computer that can be asked to hold that open (`reattach-only-open.md`); an older one opens it again by itself from its files, so this Mac lets go of its own session for it before asking, and the next words open it through an ordinary open, checked as new.
-While an open of that conversation there is still unanswered, or answered but not yet accepted here, this Mac asks nothing and lets nothing go, and the conversation is cleaned on a later sweep.
+While an open of that conversation there is still unanswered,
+or answered but not yet accepted here,
+this Mac asks for none of its words and lets nothing go,
+and the conversation is cleaned on a later sweep;
+an order for saved files alone (`filesOnly`) goes even then.
 From its ask until the reopen it asks settles, this Mac sends that computer no open and no words for the conversation; if the answer is lost, this Mac opens it again routed, as if it had been let go.
 An open this Mac asks meanwhile, after that computer restarted, waits for the answer and is then the one reopen.
 This Mac never reattaches to what an older computer opened again by itself, so the next words route as for a new conversation.
 It marks that conversation so before letting go of its own session, and words already waiting for that computer's update go then.
-While this Mac's own turn on it has not ended, the cleanup asks nothing, marks nothing and leaves no release for that turn's end; a later pass cleans it.
+While this Mac's own turn on it has not ended, the cleanup asks for none of its words, marks nothing and leaves no release for that turn's end; a later pass cleans it.
 This Mac then copies each file that computer changed whole into its own copy of the record, written beside it and renamed into place once whole, and with them any file of its copy that still holds due words, so a pass a drop cut short is finished on the next.
 The answers this Mac kept for that conversation's callbacks (`crewmates/<taskId>/placed/calls.jsonl`) are replaced here first, whatever that computer can do.
 A computer out of reach or on another contract major is asked again on a later sweep: its own record, and this Mac's copy of it, keep the words until then, since this Mac's copy follows that record by where each file ends and can only take it whole once that computer has replaced them; the answers kept for its callbacks go at once.

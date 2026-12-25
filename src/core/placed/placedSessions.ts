@@ -160,6 +160,8 @@ export type PlacedSessionsOptions = {
   deviceView?: (deviceId: string) => ListedDevice | undefined;
   /** The computers that run work on the list, by device id; absent, none. */
   computers?: () => readonly string[];
+  /** Whether `computers` leaves out only what is off the list (`DevicePairing.knowsComputers`); absent, it does. */
+  knowsComputers?: () => boolean;
   /** How the home's words place a paired computer (`devicePlace`); absent, by its name alone. */
   devicePlace?: (deviceId: string) => ReturnType<typeof signInPlace>;
   projectName: (repoId: string) => string | undefined;
@@ -332,6 +334,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       devices: options.devices,
       now: () => this.options.now(),
       computers: () => this.computers(),
+      knowsComputers: () => this.options.knowsComputers?.() ?? true,
       nameOf: (deviceId) => this.nameOf(deviceId),
       takesOutsideFiles: (deviceId) => this.takesOutsideFiles(deviceId),
       listsChange: (deviceId, change) => this.listsChange(deviceId, change),

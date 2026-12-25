@@ -9,10 +9,9 @@ so the home keeps it listed and asks again at its next sweep (`SavedOutsideData`
 "Words from outside").
 Once only files are due, the home asks with `filesOnly`:
 the computer tries the files and neither reads the conversation nor lets go of it,
-so the home asks even while a turn runs there.
-Where the home waits without asking,
-as while an open there is unanswered,
-every file it would have named stays listed too.
+so the home sends that order even while a turn runs there or an open there is unanswered.
+An order for the conversation's words still waits for both,
+and while it waits unsent every file it would have named stays listed.
 Both sides need the `outside-files-stay` change.
 A home without it takes any answer for a removal,
 so for one this computer fails the order at the first file that stays, as a computer without the change does.

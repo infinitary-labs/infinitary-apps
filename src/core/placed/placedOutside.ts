@@ -29,6 +29,8 @@ export type OutsideReach = {
   now(): number;
   /** The computers that run work on the list, by device id. */
   computers(): readonly string[];
+  /** Whether a computer `computers` leaves out is off the list, rather than in a list that could not be read. */
+  knowsComputers(): boolean;
   nameOf(deviceId: string): string;
   takesOutsideFiles(deviceId: string): boolean;
   listsChange(deviceId: string, change: ContractChangeName): boolean;
@@ -50,8 +52,8 @@ export type OutsideReach = {
  * computer's files, and this Mac's copy of each it changed, whole. `files`
  * are files from outside due in its hand-over folder there. A computer out
  * of reach or without the change, or an open there unanswered, waits for
- * a later pass; one no longer on the list leaves this Mac's copy to the
- * caller (`gone`). This Mac opens the conversation again, routed, or, on
+ * a later pass, as one does while the list cannot be read; one no longer
+ * on the list leaves this Mac's copy to the caller (`gone`). This Mac opens the conversation again, routed, or, on
  * an older computer that opens it by itself, lets its own go first. A file
  * that computer could not remove, or was not asked to, is in the answer's
  * `stays`. With `filesOnly` it is asked for the files alone, whatever the
@@ -65,7 +67,10 @@ export async function deleteOutside(
   filesOnly = false,
 ): Promise<PlacedOutsideVisit> {
   const deviceId = record.deviceId;
-  if (!deviceId || !reach.computers().includes(deviceId)) return "gone";
+  if (!deviceId) return "gone";
+  // An unreadable list shows no computer yet loses none: its files and words stay to be asked for.
+  if (!reach.computers().includes(deviceId))
+    return reach.knowsComputers() ? "gone" : { computer: reach.nameOf(deviceId), until: "reach" };
   const alone = filesOnly && reach.listsChange(deviceId, OUTSIDE_FILES_STAY);
   const rule = dueRule(due.kinds);
   const placed = reach.load(record.id, deviceId);

@@ -355,6 +355,12 @@ jobs:
       # Playwright's window recorder is not part of an install; a journey
       # that records would otherwise fetch it in the middle of its test.
       - run: pnpm exec playwright install ffmpeg
+      # The browser door's journeys open the app in a plain headless Chromium
+      # beside the Electron window (docs/browser-door.md), and each edited
+      # journey runs once here.
+      - uses: ./Application Support/firstmate/.github/actions/browser-chromium
+        with:
+          working-directory: Application Support/firstmate
       # The pinned encoder a demo journey records with, from the Actions cache.
       - uses: ./Application Support/firstmate/.github/actions/demo-encoder
         with:

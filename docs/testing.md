@@ -294,8 +294,10 @@ a job of every swept batch's check and of main's,
 runs every browser file,
 and `ci.yml`'s requested `unit-tests` sweep runs them in a browser group of its own beside the three in-memory groups;
 all three install Chromium through `.github/actions/browser-chromium`,
-as `source-journeys.yml`'s Linux journey jobs do for the browser door's journey,
-which opens the app in a plain Chromium (`docs/browser-door.md`).
+as the jobs that run journeys do for the browser door's,
+which open the app in a plain Chromium (`docs/browser-door.md`):
+`source-journeys.yml`'s Linux jobs,
+`journeys.yml`'s Mac job and `verify.yml`'s Mac desktop lane.
 A journey that only draws the window and reads it moves here, and its original is deleted as its twin lands, so the swept batch checks the window through its twin.
 A journey stays when it needs what the browser layer cannot give the page: main or the core at work, a frame served over the app's own scheme, whose body a page cannot load, or a change of display density, which Chromium tells only a top-level page and the test page is a frame.
 A seeded home holds no signed-in account: its core would check one against its provider, so a story about accounts writes their answers in the test, or stays a journey when it proves the core's own handling of them.
@@ -1287,7 +1289,13 @@ A group cancelled by the stop after failed code checks takes its confirm with it
 GitHub's Re-run failed jobs runs a failed group again without its confirm when that confirm passed, so a confirm takes a failed group only from the group's own run attempt or a later one, and the later confirm runs a newer failure's files.
 Each one reads its own group's failed job's log for the test files it names as failed (`scripts/batch-failures.mjs`) and runs each of those files three rounds with no retries on the same version on hosted Linux (`.github/actions/batch-confirm`, `scripts/batch-confirm.ts`; the captain's pick on INF-3012, "A only: the confirm step"); a group that did not fail passes it, and a failed group whose log names no test file fails it.
 Each one's reads of GitHub, the run's jobs and the failed job's log, wait out a server error or a lost connection, 30 seconds apart for up to 30 minutes, naming each wait in the job's log, and so do the `failures` job's reads below (`scripts/github-patience.mjs`): GitHub sometimes answers the run's jobs with a 502 after ten seconds, and a read sent once would then fail the confirm, and hold the batch, for something no test did.
-When a failed file is a browser test file, under `tests/browser/`, the confirm first installs the headless Chromium the Browser tests job installs (`.github/actions/browser-chromium`; "The browser layer"), so the file's rounds run its tests; a confirm with no browser test file installs none (`tests/batch-confirm-action.test.ts`).
+When a failed file is a browser test file,
+under `tests/browser/`,
+or a journey of the browser door,
+the confirm first installs the headless Chromium the Browser tests job installs (`.github/actions/browser-chromium`;
+"The browser layer"),
+so the file's rounds run its tests;
+a confirm with neither installs none (`tests/batch-confirm-action.test.ts`).
 It cancels nothing itself, and the watch stops the batch when it fails again (above); a Mac confirm waits in the Mac line behind the sweep's Mac lanes queued before it.
 Once every check ended, the `failures` job reads every other failed job - the code checks, the journeys, the Mac lanes, the critical path and the startup fixtures, and a test group whose own confirm did not run - and the `confirm-later` job, `Confirm failed tests (Linux, later failures)` or `(Mac, later failures)`, runs their files the same way, on hosted Linux when a Linux job failed and on GitHub's `macos-15` when a Mac job did, the machines the sweep took, or on the project's Mac when the tenth desktop group, which runs there, failed.
 It reads no job of the Windows installer check or the release notes check, which pass on their own: a failed one holds the batch whatever a confirm says, and the other failures' files are still confirmed for the repair.

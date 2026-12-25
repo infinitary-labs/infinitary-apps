@@ -414,6 +414,28 @@ describe("every workflow", () => {
     expect(recorders).toContain("source-journeys.yml:source-desktop");
   });
 
+  // Full check run 51749572544: the Mac journeys job had no Chromium, so the
+  // browser door's journeys, which open the app in one, failed as they
+  // launched it, as each would in the swept batch's Mac desktop lane.
+  it("installs Chromium wherever a job runs the desktop lane's journeys", () => {
+    const jobs = [
+      ["source-journeys.yml", "source-desktop"],
+      ["journeys.yml", "affected-journeys"],
+      ["verify.yml", "lane"],
+    ] as const;
+    for (const [file, id] of jobs) {
+      const steps = (load(file).jobs[id]?.steps ?? []).filter(
+        (step) => !step.if?.includes("matrix.lane") || step.if.includes("'desktop-'"),
+      );
+      const chromium = steps.findIndex((step) =>
+        step.uses?.endsWith("/.github/actions/browser-chromium"),
+      );
+      const journeys = steps.findIndex((step) => step.run?.includes("scripts/journey-"));
+      expect(chromium, `${file}:${id} installs Chromium`).toBeGreaterThanOrEqual(0);
+      expect(journeys, `${file}:${id} runs journeys after it`).toBeGreaterThan(chromium);
+    }
+  });
+
   // Alpha run 42477283672, sent by the same watch, missed that cache in every
   // Linux journey group, and its demo journeys took the 504 or hung until
   // their test timed out: actions/cache saved the encoder only after a job

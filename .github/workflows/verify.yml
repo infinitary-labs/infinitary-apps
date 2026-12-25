@@ -653,6 +653,12 @@ jobs:
       - id: recorder
         if: ${{ !cancelled() && (matrix.lane == 'mac' || startsWith(matrix.lane, 'parallel') || startsWith(matrix.lane, 'desktop-')) && steps.install.outcome == 'success' }}
         run: pnpm exec playwright install ffmpeg
+      # The browser door's journeys, in the desktop lane, open the app in a
+      # plain headless Chromium beside the Electron window (docs/browser-door.md).
+      - uses: ./Application Support/firstmate/.github/actions/browser-chromium
+        if: ${{ !cancelled() && startsWith(matrix.lane, 'desktop-') && steps.install.outcome == 'success' }}
+        with:
+          working-directory: Application Support/firstmate
       # The pinned encoder a demo journey records with, from the Actions cache.
       - if: ${{ !cancelled() && (matrix.lane == 'mac' || startsWith(matrix.lane, 'parallel') || startsWith(matrix.lane, 'desktop-')) && steps.install.outcome == 'success' }}
         uses: ./Application Support/firstmate/.github/actions/demo-encoder

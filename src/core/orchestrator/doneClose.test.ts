@@ -588,6 +588,23 @@ describe("why the work is done", () => {
     expect(world.tasks.get(TASK)?.status).toBe("active");
   });
 
+  // INF-17311's goal: "the Close as done button with its question and refusals,
+  // read in the window's language".
+  it("refuses a second press while the first still closes the task, worded in the window's language", async () => {
+    const world = settleWorld();
+    const key = world.tasks.get(TASK)?.key;
+    const first = world.done.close(TASK, { fromRecord: true });
+    const second = await world.done.close(TASK, { fromRecord: true });
+    expect(second).toMatchObject({
+      ok: false,
+      text: `Cannot close ${key} "Correct the meter" as done: another settle of it is already in progress. Wait for its outcome.`,
+    });
+    expect(inLanguage("de", () => wordedLine(second))).toBe(
+      `${key} „Correct the meter“ kann nicht als fertig geschlossen werden: Sie wird bereits auf anderem Weg abgeschlossen. Warte auf das Ergebnis.`,
+    );
+    await expect(first).resolves.toMatchObject({ ok: true });
+  });
+
   it("carried_on by a part of its own closes it, keeps the part planned and closes its own pull request", async () => {
     const world = settleWorld();
     seedTask(world.tasks, {

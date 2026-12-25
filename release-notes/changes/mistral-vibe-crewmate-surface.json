@@ -6,7 +6,11 @@
       "title": "Use your Mistral Vibe plan for crewmates",
       "body": "Settings → Intelligence now offers Mistral Vibe under crew only when the Mistral Vibe program is installed, with a link to install it when it is missing. Sign in through your browser to add an account; its row shows your plan and a Vibe plan meter from your monthly budget, which waits for its reset when spent and signs you out when the sign-in ends. Vibe's models and the thinking levels each offers appear in Models under Not in use until you place one, with no starter levels picked for you. Vibe runs crewmates only, never your first mate, and its idle workers close after fifteen minutes.",
       "area": "subscriptions",
-      "noPicture": "No app screenshot could be taken here because this task asked not to build the desktop app; unit and renderer tests cover the Settings and Models states shown here.",
+      "picture": {
+        "dark": "mistral-vibe-crewmates-dark.webp",
+        "light": "mistral-vibe-crewmates-light.webp",
+        "alt": "The Add account chips in Settings, with Mistral Vibe greyed out under a Crew only label while the Mistral Vibe program is missing"
+      },
       "docsSite": ["subscriptions-and-quota"],
       "provenance": {
         "origin": "change"

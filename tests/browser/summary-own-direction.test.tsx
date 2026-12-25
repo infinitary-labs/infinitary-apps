@@ -68,7 +68,10 @@ function drawn<T>(className: string, width: number, read: (host: HTMLElement) =>
     flushSync(() =>
       root.render(
         <TaskFactRows
-          facts={taskFactsOf(detail(PLAN, className === "fm-crew-summary" ? NOW : RECORD_NOW), (model) => model)}
+          facts={taskFactsOf(
+            detail(PLAN, className === "fm-crew-summary" ? NOW : RECORD_NOW),
+            (model) => model,
+          )}
           withTask
           planView="dots"
         />,
@@ -129,16 +132,22 @@ test("in Arabic and English, a cut English line on the summary keeps its start",
         ...cutFaults(SHORT, at('.plan-dots .dot[data-plan-item="current"] .short')),
       ];
       faults.push(...own.map((fault) => `${tag}: ${fault}`));
-      // The dot between the count and the step stays between them in either direction.
-      const countWords = at("[data-task-fact-count]");
-      const range = document.createRange();
-      if (countWords) range.selectNodeContents(countWords);
-      const count = countWords ? range.getBoundingClientRect() : undefined;
-      const current = at("[data-task-plan-current]")?.getBoundingClientRect();
-      if (!count || !current) throw new Error("The Progress line is not drawn");
+      // The dot between the count and the step stays between their words in either direction.
+      const words = (el: HTMLElement | null) => {
+        if (!el) throw new Error("The Progress line is not drawn");
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const drawn = range.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        // Words cut by their box show only up to its edge.
+        return { left: Math.max(drawn.left, box.left), right: Math.min(drawn.right, box.right) };
+      };
+      const count = words(at("[data-task-fact-count]"));
+      const current = words(at("[data-task-plan-current]"));
       const room = tag === "ar" ? count.left - current.right : current.left - count.right;
       // Each side's 8px gap around the dot, and the dot.
-      expect(room, `${tag}: room for the dot between the count and the step`).toBeGreaterThan(16);
+      if (room <= 16)
+        faults.push(`${tag}: ${room.toFixed(1)}px for the dot between the count and the step`);
     });
   }
   expect(faults).toEqual([]);
@@ -158,7 +167,9 @@ function rowFaults(name: string, el: HTMLElement | null): string[] {
   if (rows.length < 2) return [`${name} has ${rows.length} row, not two or more`];
   const faults = rows.flatMap((row, at) => {
     const room = box.right - Math.max(...row.map((letter) => letter.right));
-    return Math.abs(room) > ROUNDING ? [`${name}'s row ${at + 1} ends ${room.toFixed(1)}px from the right`] : [];
+    return Math.abs(room) > ROUNDING
+      ? [`${name}'s row ${at + 1} ends ${room.toFixed(1)}px from the right`]
+      : [];
   });
   const last = rows.at(-1) as DOMRect[];
   if ((last.at(-1) as DOMRect).right < Math.max(...last.map((letter) => letter.right)))

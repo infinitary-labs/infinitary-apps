@@ -346,13 +346,7 @@ function PlanDots({ plan }: { plan: TaskPlan }) {
 function PlanCurrent({ words }: { words: string }) {
   const fit = useOverflowTitle(words);
   return (
-    <span
-      className="current"
-      data-task-plan-current=""
-      dir="auto"
-      ref={fit.ref}
-      title={fit.title}
-    >
+    <span className="current" data-task-plan-current="" dir="auto" ref={fit.ref} title={fit.title}>
       {words}
     </span>
   );

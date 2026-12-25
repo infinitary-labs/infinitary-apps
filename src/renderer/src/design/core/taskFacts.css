@@ -227,10 +227,10 @@
    on the phones. Each line still begins at the side the app's language reads
    from (Chromium has no unprefixed match-parent). */
 .fm-task-facts:dir(ltr) [dir="auto"] {
-  text-align: left;
+  text-align: left; /* physical: the panel's own side, which start would read from the words' direction */
 }
 .fm-task-facts:dir(rtl) [dir="auto"] {
-  text-align: right;
+  text-align: right; /* physical: the panel's own side, which start would read from the words' direction */
 }
 .fm-task-facts :is(.title, .note, .reason) {
   min-width: 0;

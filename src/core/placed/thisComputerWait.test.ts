@@ -28,7 +28,7 @@ describe("a wait for this computer", () => {
       allowed: () => true,
       pick: async () => ({
         pick: { computerId: null, mode: "hold" },
-        depends: { clock: true, someone: false },
+        depends: { notNow: true, someone: false },
         direction: DIRECTION,
       }),
     });

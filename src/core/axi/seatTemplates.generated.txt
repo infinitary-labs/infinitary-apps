@@ -7,11 +7,11 @@
   - `infinitary-task-axi report --text "<The report: outcome first, then what you verified; plain prose>" --summary "<summary>" [--check-back-minutes <minutes> --check-back-waiting-for "<What you wait for.>"] [--needs-firstmate "<needs_firstmate>"]`
   - `infinitary-task-axi progress --text "<One line, sentence case, factual>" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`
     Put one line on your task's timeline (milestone, decision, next step); never a card or feed line. Call at real milestones, as soon as a plan item finishes or the work moves on, mid-turn, never held to the end or instead of a report. Pass plan for the whole task list (<8 items, one current; shown as dots with short labels): send with your brief and the whole list with every later note, unchanged if nothing moved, folding finished items to make room; the final report leaves every item done or skipped.
-  - `infinitary-task-axi followup --title "<Short sentence-case title (max 64 chars)>" --short-title "<At most 3 words and 24 characters>" --goal "<goal>" --why "<why>"`
+  - `infinitary-task-axi followup --title "<Short sentence-case title (max 64 chars)>" --short-title "<Max 3 words, 24 chars>" --goal "<goal>" --why "<why>"`
   - `infinitary-task-axi program`
   - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--text "<Substring over title and goal>"] [--limit <1-100 list rows (default 30) or history entries>]`
   - `infinitary-task-axi conversation --since "<since>"`
-  - `infinitary-task-axi sql --query "<One SELECT, such as from v_tasks_v1; --help names the views>"`
+  - `infinitary-task-axi sql --query "<query>"`
 - `infinitary-card-axi`: Show cards to the captain, close your own cards, reply in card threads, and revise required actions.
   - `infinitary-card-axi emit --title "<Short sentence-case title>" --id "<Stable kebab-case id>" --body-file "<body_file>" [--actions <json|@file>] [--asking]`
     A decision gives 2 or 3 actions and marks exactly one default, the step you would take; every action closes the card, and changes come by reply, never a revise button.
@@ -49,11 +49,11 @@
   - `infinitary-task-axi report --text "<The report: outcome first, then what you verified; plain prose>" --summary "<summary>" [--check-back-minutes <minutes> --check-back-waiting-for "<What you wait for.>"] [--needs-firstmate "<needs_firstmate>"]`
   - `infinitary-task-axi progress --text "<One line, sentence case, factual>" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`
     Put one line on your task's timeline (milestone, decision, next step); never a card or feed line. Call at real milestones, as soon as a plan item finishes or the work moves on, mid-turn, never held to the end or instead of a report. Pass plan for the whole task list (<8 items, one current; shown as dots with short labels): send with your brief and the whole list with every later note, unchanged if nothing moved, folding finished items to make room; the final report leaves every item done or skipped.
-  - `infinitary-task-axi followup --title "<Short sentence-case title (max 64 chars)>" --short-title "<At most 3 words and 24 characters>" --goal "<goal>" --why "<why>"`
+  - `infinitary-task-axi followup --title "<Short sentence-case title (max 64 chars)>" --short-title "<Max 3 words, 24 chars>" --goal "<goal>" --why "<why>"`
   - `infinitary-task-axi program`
   - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--text "<Substring over title and goal>"] [--limit <1-100 list rows (default 30) or history entries>]`
   - `infinitary-task-axi conversation --since "<since>"`
-  - `infinitary-task-axi sql --query "<One SELECT, such as from v_tasks_v1; --help names the views>"`
+  - `infinitary-task-axi sql --query "<query>"`
 - `infinitary-card-axi`: Show cards to the captain, close your own cards, reply in card threads, and revise required actions.
   - `infinitary-card-axi emit --title "<Short sentence-case title>" --id "<Stable kebab-case id>" --body-file "<body_file>" [--actions <json>] [--asking]`
     A decision gives 2 or 3 actions and marks exactly one default, the step you would take; every action closes the card, and changes come by reply, never a revise button.
@@ -162,6 +162,7 @@ infinitary-task-axi followup why: description 126 characters
 infinitary-task-axi report needs_firstmate: description 305 characters
 infinitary-task-axi report summary: description 129 characters
 infinitary-task-axi settle closing_sentence: description 247 characters
+infinitary-task-axi sql query: description 2044 characters
 infinitary-task-axi tasks field: description 74 characters
 infinitary-task-axi update project: description 76 characters
 infinitary-task-axi update repository: description 67 characters

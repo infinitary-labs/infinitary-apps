@@ -197,7 +197,11 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
     parameters: Type.Object({
       title: Type.String({ description: "Short sentence-case title (max 64 chars)" }),
       short_title: Type.Optional(
-        Type.String({ title: SHORT_TITLE_ROOM, description: SHORT_TITLE_DESCRIPTION }),
+        Type.String({
+          // Only a call template reads a title, so typed tools carry none.
+          ...((mode ?? appToolWordsMode()) === "commands" ? { title: SHORT_TITLE_ROOM } : {}),
+          description: SHORT_TITLE_DESCRIPTION,
+        }),
       ),
       goal: Type.String({
         description:

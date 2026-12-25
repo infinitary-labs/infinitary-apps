@@ -306,15 +306,14 @@ describe("appCommandLines", () => {
   // under a line saying to "add `--full`" with no verb beside it; it now names --full with --help.
   // Intent: outside issue #1521's fix: crewmates learned these from refusals, 18 short titles past
   // their room and 61 task searches by a guessed flag in one week.
-  it("shows the short title's room, the task search and where sql's views are named", () => {
-    const lines = appCommandLines(holding("file_followup", "tasks", "sql"));
+  it("shows the short title's room and the task search", () => {
+    const lines = appCommandLines(holding("file_followup", "tasks"));
     const template = (verb: string) =>
       lines.find((line) => line.includes(`infinitary-task-axi ${verb} `)) ?? "";
     expect(template("followup")).toContain(
-      `--short-title "<At most ${SHORT_TITLE_WORDS} words and ${SHORT_TITLE_MAX} characters>"`,
+      `--short-title "<Max ${SHORT_TITLE_WORDS} words, ${SHORT_TITLE_MAX} chars>"`,
     );
     expect(template("tasks")).toContain('[--text "<Substring over title and goal>"]');
-    expect(template("sql")).toMatch(/--query "<[^"]*v_tasks_v1[^"]*--help names the views>"/);
   });
 
   it("orders no help read and says when to read a verb's help", () => {

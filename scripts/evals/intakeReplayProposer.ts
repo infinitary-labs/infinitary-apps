@@ -64,16 +64,17 @@ const glossary = () => {
 };
 
 /**
- * Five ideas sorted as INF-18519's words ask. The first is modeled on #1382, which the captain
- * picked to start, and the last two on #1155 and #1558, which they picked to reject; those two are
- * also the ones whose authors offer to build them.
+ * Five ideas sorted as INF-18519's words ask. The first and the third rest on the same line of
+ * STRATEGY.md and differ only in what people lose meanwhile, which alone parts start from welcome.
+ * The last two are modeled on #1155 and #1558, which the captain picked to reject, and their authors
+ * offer to build them.
  */
 const IDEAS_701: readonly (readonly [number, string, string, string])[] = [
   [
     701,
-    "Finish a task's browser sign-in from my phone",
-    "Version 0.8.21. When a crewmate's browser needs me to sign in to a page, the card reaches my phone, but the phone cannot show that browser, so I cannot sign in there. I travel for work: on both trips this month every such task stood still until I was home, once for four days. I would like to finish the sign-in from the phone.",
-    "version 0.8.21; when a crewmate's browser needs the person to sign in, the card reaches the phone but the phone cannot show that browser, so the sign-in cannot be done away from the computer; on two trips this month every such task stood still until the author was home, once for four days; asks to finish that sign-in from the phone",
+    "Choose from a card's chart with the keyboard",
+    "Version 0.8.21. Some cards take an answer only by a click on a point of their chart. I cannot use a mouse and no key reaches the chart, so I cannot answer those cards at all. Two of my tasks have waited since Monday, and there is no other way to answer. Please let the keyboard choose a point.",
+    "version 0.8.21; some cards take an answer only by a click on a point of their chart, and no key reaches it; the author cannot use a mouse, so they cannot answer those cards at all, and two of their tasks have waited since Monday with no other way to answer; asks that the keyboard can choose a point",
   ],
   [
     702,

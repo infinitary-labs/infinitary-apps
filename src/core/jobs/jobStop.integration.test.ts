@@ -1,6 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { randomInt } from "node:crypto";
 import { once } from "node:events";
+import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { ResourceObservation } from "@shared/resources";
@@ -9,13 +10,16 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AxiChannel, type TaskShell } from "../axi/channel";
+import { withCrewShell } from "../claude/claudeCrewShell";
 import { ComputerBrowsers } from "../helper/browsers";
 import { hostEnv } from "../hostEnv";
 import { createEventBashTool } from "../pi/bashTool";
 import { windowsBash } from "../pi/windowsBash";
 import { NOT_THE_TASKS } from "../placed/groupOwners";
 import { LoadLine } from "../placed/loadLine";
+import { readProcesses } from "../placed/processResources";
 import { ShellGroups } from "../placed/shellGroups";
+import { windowsJobs } from "../placed/windowsProcesses";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { type JobExit, JobManager, type JobStop, withJobStop } from "./jobManager";
 
@@ -62,7 +66,12 @@ afterEach(async () => {
 });
 
 /** A job manager and the load line that knows a task's own runs by its shells, as each app wires them. */
-function crewShell(dir: string): { line: LoadLine; jobs: JobManager; exits: JobExit[] } {
+function crewShell(dir: string): {
+  line: LoadLine;
+  jobs: JobManager;
+  exits: JobExit[];
+  shellGroups: ShellGroups;
+} {
   const shellGroups = new ShellGroups();
   const line = new LoadLine({
     stateFile: join(dir, "load.json"),
@@ -75,7 +84,7 @@ function crewShell(dir: string): { line: LoadLine; jobs: JobManager; exits: JobE
   const exits: JobExit[] = [];
   const jobs = new JobManager({ onExit: (exit) => exits.push(exit), belowUi: false, shellGroups });
   managers.push(jobs);
-  return { line, jobs, exits };
+  return { line, jobs, exits, shellGroups };
 }
 
 /** One load command in the task's shell, as a crewmate runs it: on Windows, in Git Bash. */
@@ -406,6 +415,75 @@ describe.runIf(process.platform === "win32")(
 
       await expect.poll(() => marked(mark), { timeout: 15_000, interval: 1_000 }).toEqual([]);
       await expect.poll(() => line.forTask("owner").groups(), { timeout: 10_000 }).toEqual([]);
+    }, 180_000);
+
+    // The ask on the line's false hold, as above. Git Bash leaves no parents to go up through, so
+    // a Claude crewmate's run is its task's here only by the job its shell claimed.
+    it("takes a Claude crewmate's run as its task's, and makes no job for a program the task did not start", async () => {
+      const dir = scratchDir("infinitary-job-owner-windows-");
+      const { line, shellGroups } = crewShell(dir);
+      const channel = await AxiChannel.open({
+        spawner: forkChildProcess(entry),
+        binDir: bin,
+        version: "9.9.9-test",
+        keysDir: join(dir, "keys"),
+        shellGroups,
+      });
+      channels.push(channel);
+      const owner = channel.grant("owner", { load: line.forTask("owner") });
+      const env = withCrewShell(hostEnv(owner.env), { path: [bin] });
+      const slashed = (path: string) => path.replace(/\\/g, "/");
+      const program = join(dir, "payload.js");
+      writeFileSync(program, "process.stdin.resume().on('end', () => process.exit(0));");
+      const run = `"${slashed(launcher)}" run --processors 1 --memory-mib 64 -- "${slashed(process.execPath)}" "${slashed(program)}"`;
+      const shell = spawn(
+        windowsBash() ?? "bash",
+        ["-c", `'${env.CLAUDE_CODE_SHELL_PREFIX ?? ""}' '${run}'`],
+        { cwd: dir, env, stdio: ["pipe", "ignore", "pipe"], windowsHide: true },
+      );
+      let errors = "";
+      shell.stderr.on("data", (chunk) => {
+        errors += chunk.toString();
+      });
+      const ended = once(shell, "exit");
+      const foreign = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+        stdio: "ignore",
+        windowsHide: true,
+      });
+      const foreignEnded = once(foreign, "exit");
+      const running = [["owner", "running"]];
+      const runs = () => line.snapshot().runs.map((each) => [each.taskId, each.state]);
+      try {
+        await expect
+          .poll(runs, { timeout: 30_000 })
+          .toEqual(running)
+          .catch((error: unknown) => {
+            throw new Error(`the line did not take the run; it said: ${errors}`, { cause: error });
+          });
+        const pid = foreign.pid ?? 0;
+        await expect(
+          line.forTask("owner").claim({ pid, demand: { cpu: 1, memoryBytes: 64 * 1024 ** 2 } }),
+        ).rejects.toThrow(NOT_THE_TASKS);
+        expect(runs()).toEqual(running);
+        expect(windowsJobs.exists(pid)).toBe(false);
+        expect(foreign.exitCode ?? foreign.signalCode).toBeNull();
+
+        shell.stdin.end();
+        expect((await ended)[0], errors).toBe(0);
+        await expect
+          .poll(
+            async () => {
+              line.observe(busy, await readProcesses());
+              return runs();
+            },
+            { timeout: 30_000 },
+          )
+          .toEqual([]);
+      } finally {
+        shell.stdin.end();
+        foreign.kill();
+        await Promise.all([ended, foreignEnded]);
+      }
     }, 180_000);
   },
 );

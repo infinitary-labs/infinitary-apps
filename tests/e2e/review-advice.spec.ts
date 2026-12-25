@@ -10,7 +10,7 @@ import { type GitHubStub, seedGitHubSignIn, seedRepo, startGitHubStub } from "./
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { REVIEWED_TIER_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { heroShot, regionShot } from "./pictures";
+import { heroShot, regionShot, windowShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import {
@@ -48,11 +48,10 @@ import { commandSearch, pressWindowKey, untilWindowCommands } from "./windowKeys
  * a real advisor judges findings is scored under `tests/review-advice-eval/`;
  * and GitHub (`./githubStub.ts`).
  *
- * Pictures land in SHOT_DIR when it is set, and the release note's hero
- * pair in HERO_DIR.
+ * Each test keeps pictures of its views, and the first the release note's
+ * hero pair, in its `evidence/` folder (docs/testing.md, "Per-run e2e evidence").
  */
 
-const SHOTS = process.env.SHOT_DIR;
 const BUILDER_TITLE = `meterlab ${REVIEWED_TIER_PROMPT_MARKER}`;
 const PRESS_WORDS = "Is there a smaller way?";
 
@@ -92,6 +91,8 @@ test.afterEach(async () => {
   await launched?.close();
   await github?.close();
 });
+
+const evidence = (name: string): string => test.info().outputPath("evidence", name);
 
 const board = async (page: Page): Promise<TaskView[]> =>
   (await page.evaluate(() => window.infinitary.tasks.board())).tasks;
@@ -137,7 +138,7 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
   await expect(button).toBeVisible();
   const [adviseBox, mainBox] = [await button.boundingBox(), await main.boundingBox()];
   expect(adviseBox && mainBox && adviseBox.x < mainBox.x).toBe(true);
-  if (SHOTS) await regionShot(shownEntry(page), `${SHOTS}/after-finding-card.png`);
+  await regionShot(shownEntry(page), evidence("after-finding-card.png"));
 
   // The menu on its arrow is the review model menu, Auto checked; opening it starts nothing.
   await card.locator("[data-review-model-menu]").click();
@@ -145,7 +146,7 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
     m.cardReviewModelHead({ button: m.cardReviewAdvice() }),
   );
   await expect(page.locator('[data-menu-item="auto"]')).toHaveAttribute("aria-checked", "true");
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/after-advise-menu.png` });
+  await windowShot(page, evidence("after-advise-menu.png"));
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
 
@@ -162,13 +163,12 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
   await expect(
     shownEntry(page).getByText(m.cardReviewAdviceStartedWords({ words: PRESS_WORDS })),
   ).toBeVisible();
-  if (SHOTS) await regionShot(shownEntry(page), `${SHOTS}/after-finding-card-revised.png`);
-  if (process.env.HERO_DIR)
-    await heroShot(app, page, {
-      region: shownEntry(page),
-      name: "review-advice",
-      dir: process.env.HERO_DIR,
-    });
+  await regionShot(shownEntry(page), evidence("after-finding-card-revised.png"));
+  await heroShot(app, page, {
+    region: shownEntry(page),
+    name: "review-advice",
+    dir: evidence("hero"),
+  });
 
   for (const id of [builderId, reviewId]) {
     const { status, events } = await detail(page, id);
@@ -196,7 +196,7 @@ test("A finding card away for its advice names it on the builder's row and opens
       return row?.workPosture && workPostureLabel(row.workPosture);
     })
     .toMatch(running);
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/after-advice-running-row.png` });
+  await windowShot(page, evidence("after-advice-running-row.png"));
 
   const search = commandSearch(page);
   await pressWindowKey(app, "k", ["meta"]);
@@ -209,7 +209,7 @@ test("A finding card away for its advice names it on the builder's row and opens
   await row.click();
   await expect(shownCard(page, MOCK_REVIEW_ASK_CARD_TITLE)).toBeVisible();
   await expect(adviceLine(page)).toHaveAttribute("data-state", "running");
-  if (SHOTS) await regionShot(shownEntry(page), `${SHOTS}/after-finding-card-early.png`);
+  await regionShot(shownEntry(page), evidence("after-finding-card-early.png"));
 });
 
 test("A finding card whose advice did not run comes back at once with Advise and the reason", async () => {
@@ -222,7 +222,7 @@ test("A finding card whose advice did not run comes back at once with Advise and
   await expect(
     shownEntry(page).getByRole("button", { name: m.cardReviewAdvice(), exact: true }),
   ).toBeVisible();
-  if (SHOTS) await regionShot(shownEntry(page), `${SHOTS}/after-finding-card-not-run.png`);
+  await regionShot(shownEntry(page), evidence("after-finding-card-not-run.png"));
 });
 
 test("Advice pressed after the review closed comes back on the card as it was given", async () => {
@@ -245,8 +245,6 @@ test("Advice pressed after the review closed comes back on the card as it was gi
   await expect(block).toContainText(
     m.cardReviewAdviceNewOption({ option: REVIEW_ADVICE_NEW_OPTION }),
   );
-  if (SHOTS) {
-    await block.scrollIntoViewIfNeeded();
-    await regionShot(shownEntry(page), `${SHOTS}/after-finding-card-closed-review.png`);
-  }
+  await block.scrollIntoViewIfNeeded();
+  await regionShot(shownEntry(page), evidence("after-finding-card-closed-review.png"));
 });

@@ -343,7 +343,7 @@ describe("joining another Mac at first launch", () => {
     expect(confirm).toContain("Control it from here");
     expect(confirm).not.toContain(joinRunsWorkWords());
     expect(render({ step: "confirm", address: "192.168.1.20", runsWork: true })).toContain(
-      joinRunsWorkWords,
+      joinRunsWorkWords(),
     );
     expect(
       render({ step: "confirm", address: "192.168.1.20", runsWork: false, alsoPrivate: true }),

@@ -1532,7 +1532,7 @@ export class RemoteLogin {
       uncertain: (name: string): never => {
         const said = remoteLoginSaid.uncertain(name);
         for (const line of said) emit("refused", line, "warn", { name });
-        throw new RemoteLoginRefusedError("failed", said, said.join("\n"), true);
+        throw new RemoteLoginRefusedError("failed", said, undefined, true);
       },
       stopped: (name: string, why: NonNullable<SshResult["stopped"]>): never => {
         unneeded();

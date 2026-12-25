@@ -25,7 +25,7 @@ import {
   wordedDeviceLabel,
 } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
-import { englishOf, type Said, said } from "@shared/i18n/said";
+import { englishOf, said } from "@shared/i18n/said";
 import { parseInvokeRequest } from "@shared/ipc";
 import {
   type PackageUpdateAddressQuestion,

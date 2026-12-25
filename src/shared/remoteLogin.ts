@@ -6,14 +6,13 @@ import { type DeviceView, deviceLabelSaid, deviceViewSchema, userDisplayName } f
 import { currentLanguage, inLanguage } from "./i18n/current.ts";
 import { formatList } from "./i18n/format.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
+import * as m from "./i18n/messages.generated.ts";
 import {
-  englishOf,
   SAID_WORDS,
   type Said,
   type SaidPart,
   said,
   saidPart,
-  wordSaid,
 } from "./i18n/said";
 
 /**
@@ -680,19 +679,219 @@ function nextLogin(device: Named): SaidPart {
  */
 export type RemoteLoginLine = Said | string;
 
+/**
+ * The messages these lines are worded from, called by name: wording them
+ * with `wordSaid` would reach the whole catalog, in every language, from each
+ * bundle that shows one, such as the phone's Settings pages.
+ * `remoteLogin.test.ts` words every fact both ways.
+ */
+const WORDS: Readonly<Record<string, (input: never) => string>> = {
+  devicesMountLimit: m.devicesMountLimit,
+  devicesMountLimitNext: m.devicesMountLimitNext,
+  devicesPackageAdminLine: m.devicesPackageAdminLine,
+  devicesPackageAdminUpdate: m.devicesPackageAdminUpdate,
+  devicesPackageCannotInstall: m.devicesPackageCannotInstall,
+  devicesPackageOnly: m.devicesPackageOnly,
+  devicesPackageOnlyRetry: m.devicesPackageOnlyRetry,
+  devicesPackageOnlyUpdate: m.devicesPackageOnlyUpdate,
+  devicesPolicyStable: m.devicesPolicyStable,
+  devicesPolicyStableNext: m.devicesPolicyStableNext,
+  devicesReachAskAgain: m.devicesReachAskAgain,
+  devicesReachCheck: m.devicesReachCheck,
+  devicesReachCheckNoKey: m.devicesReachCheckNoKey,
+  devicesReachCheckPort: m.devicesReachCheckPort,
+  devicesReachCheckSilent: m.devicesReachCheckSilent,
+  devicesReachCheckStay: m.devicesReachCheckStay,
+  devicesReachKeyNoKey: m.devicesReachKeyNoKey,
+  devicesReachKeySilent: m.devicesReachKeySilent,
+  devicesReachKeyUnread: m.devicesReachKeyUnread,
+  devicesReachNone: m.devicesReachNone,
+  devicesReachOrCommand: m.devicesReachOrCommand,
+  devicesReachSend: m.devicesReachSend,
+  devicesReachSignIn: m.devicesReachSignIn,
+  devicesReachSignInPort: m.devicesReachSignInPort,
+  localYesNoRunOn: m.localYesNoRunOn,
+  localYesRefusedOn: m.localYesRefusedOn,
+  localYesUpdateThere: m.localYesUpdateThere,
+  localYesWaitingOn: m.localYesWaitingOn,
+  placeRunningAs: m.placeRunningAs,
+  placeThisComputer: m.placeThisComputer,
+  remoteLoginAfterLogout: m.remoteLoginAfterLogout,
+  remoteLoginAgentDeclined: m.remoteLoginAgentDeclined,
+  remoteLoginAgentDeclinedNext: m.remoteLoginAgentDeclinedNext,
+  remoteLoginAgentNotRunning: m.remoteLoginAgentNotRunning,
+  remoteLoginAgentNotRunningNext: m.remoteLoginAgentNotRunningNext,
+  remoteLoginAlreadyJoined: m.remoteLoginAlreadyJoined,
+  remoteLoginAnotherComputer: m.remoteLoginAnotherComputer,
+  remoteLoginAskAgainAdd: m.remoteLoginAskAgainAdd,
+  remoteLoginAskAgainUpdate: m.remoteLoginAskAgainUpdate,
+  remoteLoginAtLogin: m.remoteLoginAtLogin,
+  remoteLoginBackOnOtherVersion: m.remoteLoginBackOnOtherVersion,
+  remoteLoginBuildUnverified: m.remoteLoginBuildUnverified,
+  remoteLoginBuildUnverifiedNext: m.remoteLoginBuildUnverifiedNext,
+  remoteLoginBusy: m.remoteLoginBusy,
+  remoteLoginBusyNext: m.remoteLoginBusyNext,
+  remoteLoginCannotInstall: m.remoteLoginCannotInstall,
+  remoteLoginCannotInstallNext: m.remoteLoginCannotInstallNext,
+  remoteLoginCannotSend: m.remoteLoginCannotSend,
+  remoteLoginCannotSendAdd: m.remoteLoginCannotSendAdd,
+  remoteLoginCannotSendUpdate: m.remoteLoginCannotSendUpdate,
+  remoteLoginConfirm: m.remoteLoginConfirm,
+  remoteLoginConfirmCompare: m.remoteLoginConfirmCompare,
+  remoteLoginCurrent: m.remoteLoginCurrent,
+  remoteLoginDownloadFailed: m.remoteLoginDownloadFailed,
+  remoteLoginDownloadMismatch: m.remoteLoginDownloadMismatch,
+  remoteLoginDownloading: m.remoteLoginDownloading,
+  remoteLoginDownloadingOf: m.remoteLoginDownloadingOf,
+  remoteLoginFailedAddress: m.remoteLoginFailedAddress,
+  remoteLoginFailedBefore: m.remoteLoginFailedBefore,
+  remoteLoginFailedBeforeNext: m.remoteLoginFailedBeforeNext,
+  remoteLoginFailedRemove: m.remoteLoginFailedRemove,
+  remoteLoginFailedRemoveNext: m.remoteLoginFailedRemoveNext,
+  remoteLoginFailedSetUp: m.remoteLoginFailedSetUp,
+  remoteLoginFailedUpdate: m.remoteLoginFailedUpdate,
+  remoteLoginFinding: m.remoteLoginFinding,
+  remoteLoginFindingRow: m.remoteLoginFindingRow,
+  remoteLoginForwardingRefused: m.remoteLoginForwardingRefused,
+  remoteLoginForwardingRefusedNext: m.remoteLoginForwardingRefusedNext,
+  remoteLoginGettingBuild: m.remoteLoginGettingBuild,
+  remoteLoginHostChanged: m.remoteLoginHostChanged,
+  remoteLoginHostChangedNext: m.remoteLoginHostChangedNext,
+  remoteLoginHostUnknown: m.remoteLoginHostUnknown,
+  remoteLoginHostUnknownNext: m.remoteLoginHostUnknownNext,
+  remoteLoginInReach: m.remoteLoginInReach,
+  remoteLoginInstalling: m.remoteLoginInstalling,
+  remoteLoginKeyLocked: m.remoteLoginKeyLocked,
+  remoteLoginKeyLockedNext: m.remoteLoginKeyLockedNext,
+  remoteLoginKeyNotTaken: m.remoteLoginKeyNotTaken,
+  remoteLoginKeyNotTakenNext: m.remoteLoginKeyNotTakenNext,
+  remoteLoginKeyRefused: m.remoteLoginKeyRefused,
+  remoteLoginKeyRefusedNext: m.remoteLoginKeyRefusedNext,
+  remoteLoginLeaveFound: m.remoteLoginLeaveFound,
+  remoteLoginLeaveIt: m.remoteLoginLeaveIt,
+  remoteLoginLeaveNamed: m.remoteLoginLeaveNamed,
+  remoteLoginLeaveStays: m.remoteLoginLeaveStays,
+  remoteLoginLeftOther: m.remoteLoginLeftOther,
+  remoteLoginLeftOtherKept: m.remoteLoginLeftOtherKept,
+  remoteLoginLeftOtherUnremoved: m.remoteLoginLeftOtherUnremoved,
+  remoteLoginLettingIn: m.remoteLoginLettingIn,
+  remoteLoginLettingInRow: m.remoteLoginLettingInRow,
+  remoteLoginNeedsTools: m.remoteLoginNeedsTools,
+  remoteLoginNeedsToolsNext: m.remoteLoginNeedsToolsNext,
+  remoteLoginNextLogin: m.remoteLoginNextLogin,
+  remoteLoginNextLoginHere: m.remoteLoginNextLoginHere,
+  remoteLoginNextLoginThere: m.remoteLoginNextLoginThere,
+  remoteLoginNoBuild: m.remoteLoginNoBuild,
+  remoteLoginNoBuildNext: m.remoteLoginNoBuildNext,
+  remoteLoginNotAllRemoved: m.remoteLoginNotAllRemoved,
+  remoteLoginNotAllRemovedKept: m.remoteLoginNotAllRemovedKept,
+  remoteLoginNotBack: m.remoteLoginNotBack,
+  remoteLoginNotBackNext: m.remoteLoginNotBackNext,
+  remoteLoginNotInBackground: m.remoteLoginNotInBackground,
+  remoteLoginNotSetUp: m.remoteLoginNotSetUp,
+  remoteLoginNotUpdatable: m.remoteLoginNotUpdatable,
+  remoteLoginNotUpdatableNext: m.remoteLoginNotUpdatableNext,
+  remoteLoginNothingChanged: m.remoteLoginNothingChanged,
+  remoteLoginNothingChangedAskAgain: m.remoteLoginNothingChangedAskAgain,
+  remoteLoginNothingChangedThere: m.remoteLoginNothingChangedThere,
+  remoteLoginNothingChangedThereAskAgain: m.remoteLoginNothingChangedThereAskAgain,
+  remoteLoginNothingThere: m.remoteLoginNothingThere,
+  remoteLoginOtherFirstMateNext: m.remoteLoginOtherFirstMateNext,
+  remoteLoginOtherSystem: m.remoteLoginOtherSystem,
+  remoteLoginOtherSystemNext: m.remoteLoginOtherSystemNext,
+  remoteLoginOutOfReach: m.remoteLoginOutOfReach,
+  remoteLoginOutOfReachNext: m.remoteLoginOutOfReachNext,
+  remoteLoginPackageAddressRefused: m.remoteLoginPackageAddressRefused,
+  remoteLoginPackageAddressRefusedNext: m.remoteLoginPackageAddressRefusedNext,
+  remoteLoginPackageUpdateAddress: m.remoteLoginPackageUpdateAddress,
+  remoteLoginPackageUpdateThere: m.remoteLoginPackageUpdateThere,
+  remoteLoginPasswordField: m.remoteLoginPasswordField,
+  remoteLoginPasswordFieldUser: m.remoteLoginPasswordFieldUser,
+  remoteLoginPasswordInstall: m.remoteLoginPasswordInstall,
+  remoteLoginPasswordKeyRefused: m.remoteLoginPasswordKeyRefused,
+  remoteLoginPasswordOff: m.remoteLoginPasswordOff,
+  remoteLoginPasswordOffNext: m.remoteLoginPasswordOffNext,
+  remoteLoginPasswordOnce: m.remoteLoginPasswordOnce,
+  remoteLoginPasswordOwnKey: m.remoteLoginPasswordOwnKey,
+  remoteLoginPasswordUpdate: m.remoteLoginPasswordUpdate,
+  remoteLoginPasswordWrong: m.remoteLoginPasswordWrong,
+  remoteLoginPasswordWrongNext: m.remoteLoginPasswordWrongNext,
+  remoteLoginReaching: m.remoteLoginReaching,
+  remoteLoginReachingRow: m.remoteLoginReachingRow,
+  remoteLoginRemoteLoginOff: m.remoteLoginRemoteLoginOff,
+  remoteLoginRemoteLoginOffNext: m.remoteLoginRemoteLoginOffNext,
+  remoteLoginRemovedThere: m.remoteLoginRemovedThere,
+  remoteLoginRemovedThereKept: m.remoteLoginRemovedThereKept,
+  remoteLoginRemoving: m.remoteLoginRemoving,
+  remoteLoginRemovingSsh: m.remoteLoginRemovingSsh,
+  remoteLoginSameUser: m.remoteLoginSameUser,
+  remoteLoginSameUserNext: m.remoteLoginSameUserNext,
+  remoteLoginSandboxOff: m.remoteLoginSandboxOff,
+  remoteLoginSandboxOffNext: m.remoteLoginSandboxOffNext,
+  remoteLoginSending: m.remoteLoginSending,
+  remoteLoginSendingRow: m.remoteLoginSendingRow,
+  remoteLoginSettingUp: m.remoteLoginSettingUp,
+  remoteLoginSettingUpRow: m.remoteLoginSettingUpRow,
+  remoteLoginStarting: m.remoteLoginStarting,
+  remoteLoginStartingRow: m.remoteLoginStartingRow,
+  remoteLoginStartupUnavailable: m.remoteLoginStartupUnavailable,
+  remoteLoginStartupUnknown: m.remoteLoginStartupUnknown,
+  remoteLoginStillAnswers: m.remoteLoginStillAnswers,
+  remoteLoginStillOnVersion: m.remoteLoginStillOnVersion,
+  remoteLoginStoppedAddIdle: m.remoteLoginStoppedAddIdle,
+  remoteLoginStoppedAddLimit: m.remoteLoginStoppedAddLimit,
+  remoteLoginStoppedUpdateIdle: m.remoteLoginStoppedUpdateIdle,
+  remoteLoginStoppedUpdateLimit: m.remoteLoginStoppedUpdateLimit,
+  remoteLoginTriesAgain: m.remoteLoginTriesAgain,
+  remoteLoginTwoSentences: m.remoteLoginTwoSentences,
+  remoteLoginUncertain: m.remoteLoginUncertain,
+  remoteLoginUncertainNext: m.remoteLoginUncertainNext,
+  remoteLoginUpdateConnectionOffer: m.remoteLoginUpdateConnectionOffer,
+  remoteLoginUpdateCopyOffer: m.remoteLoginUpdateCopyOffer,
+  remoteLoginUpdateDownloadOffer: m.remoteLoginUpdateDownloadOffer,
+  remoteLoginUpdatedAtLogin: m.remoteLoginUpdatedAtLogin,
+  remoteLoginUpdatedByHand: m.remoteLoginUpdatedByHand,
+  remoteLoginUpdatedHas: m.remoteLoginUpdatedHas,
+  remoteLoginUpdatedRuns: m.remoteLoginUpdatedRuns,
+  remoteLoginUpdating: m.remoteLoginUpdating,
+  remoteLoginUpdatingRow: m.remoteLoginUpdatingRow,
+  remoteLoginWentBack: m.remoteLoginWentBack,
+  remoteLoginWentBackNext: m.remoteLoginWentBackNext,
+};
+
+/** A fact or a fill in the language the process speaks, or undefined for a message not listed. */
+function wordFact(fact: Said | SaidPart): string | undefined {
+  if (fact.m === SAID_WORDS) {
+    const words = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
+    return typeof words === "string" ? words : undefined;
+  }
+  const word = Object.hasOwn(WORDS, fact.m) ? WORDS[fact.m] : undefined;
+  if (!word) return undefined;
+  const input: Record<string, string | number> = {};
+  for (const [blank, fill] of Object.entries(fact.a ?? {})) {
+    if (typeof fill === "string" || typeof fill === "number") input[blank] = fill;
+    else if ("m" in fill) {
+      const part = wordFact(fill);
+      if (part === undefined) return undefined;
+      input[blank] = part;
+    } else return undefined;
+  }
+  return (word as (input: Record<string, string | number>) => string)(input);
+}
+
 /** A line in the language the process speaks. */
 export function wordedRemoteLoginLine(line: RemoteLoginLine): string {
-  return typeof line === "string" ? line : (wordSaid(line) ?? englishOf(line));
+  return typeof line === "string" ? line : (wordFact(line) ?? englishRemoteLoginLine(line));
 }
 
 /** A line's English, for what a model reads and the feed keeps beside the fact. */
 export function englishRemoteLoginLine(line: RemoteLoginLine): string {
-  return typeof line === "string" ? line : englishOf(line);
+  return typeof line === "string" ? line : (inLanguage(SOURCE_LANGUAGE, () => wordFact(line)) ?? "");
 }
 
 /** A line as an event carries it: its English, and its fact for each reader to word. */
 export function remoteLoginLineFacts(line: RemoteLoginLine): { text: string; said?: Said } {
-  return typeof line === "string" ? { text: line } : { text: englishOf(line), said: line };
+  return typeof line === "string" ? { text: line } : { text: englishRemoteLoginLine(line), said: line };
 }
 
 const computer = PLACE_SAID.this;
@@ -1135,7 +1334,7 @@ function wordedWith<T extends Record<string, (...args: never[]) => unknown>>(
 }
 
 /** `remoteLoginSaid` in the language the process speaks, for a window and a line shown at once. */
-export const remoteLoginWords = wordedWith(remoteLoginSaid, wordedRemoteLoginLine);
+export const remoteLoginWords = /* @__PURE__ */ wordedWith(remoteLoginSaid, wordedRemoteLoginLine);
 
 /** `remoteLoginSaid` in English, for what a model reads and the feed's English beside each fact. */
-export const remoteLoginEnglish = wordedWith(remoteLoginSaid, englishRemoteLoginLine);
+export const remoteLoginEnglish = /* @__PURE__ */ wordedWith(remoteLoginSaid, englishRemoteLoginLine);

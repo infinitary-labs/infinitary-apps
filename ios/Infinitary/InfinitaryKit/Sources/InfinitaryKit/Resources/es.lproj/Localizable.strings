@@ -2246,6 +2246,7 @@
 "feedAddRefusedNowhere" = "No se pudo agregar «%1$@»: la política de tu organización no permite agregar manuales ni paneles desde ningún lugar.";
 "feedAddRefusedSources" = "No se pudo agregar «%2$@»: la política de tu organización solo permite agregar manuales y paneles desde %1$@.";
 "feedAddRefusedUnreadable" = "No se pudo agregar «%1$@»: no se pudo leer un origen de la política de tu organización, así que no se puede agregar ningún manual ni panel desde ningún lugar.";
+"feedAddedChangeFailed" = "No se pudo cambiar «%1$@»: %2$@";
 "feedAddedUpdateListed" = "«%1$@» tiene una versión más nueva en Comunidad, %2$@. Actualízalo en Configuración.";
 "feedAmbientMusicOff" = "%3$@música ambiental desactivada, volumen %2$@ %%, estilo %1$@";
 "feedAmbientMusicOffThere" = "%4$@música ambiental desactivada, volumen %3$@ %%, estilo %2$@ en %1$@";
@@ -2455,6 +2456,7 @@
 "feedReviewUpdated" = "Revisión actualizada";
 "feedRunProjectHereInstead" = "Para ejecutarla %2$@ en su lugar, configura %3$@ para que se ejecute en %1$@.";
 "feedRunTaskHereInstead" = "Para ejecutarla %2$@ en su lugar, pide a tu primer oficial que ejecute %3$@ en %1$@.";
+"feedRunbookUpdated" = "Se actualizó «%2$@», un manual de %1$@, a %3$@";
 "feedRunsOnAutomatic" = "Infinitary elige una computadora para cada tarea nueva de %1$@. Las tareas iniciadas se quedan donde empezaron.";
 "feedRunsOnFromHere" = "%2$@ ahora se ejecuta %3$@. Su próxima tarea empieza allí; la que se ejecuta %1$@ termina %1$@.";
 "feedRunsOnHere" = "%3$@ ahora se ejecuta en %1$@. Su próxima tarea empieza %2$@.";

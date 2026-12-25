@@ -148,6 +148,7 @@ export class PluginRecords {
   /** Writes what the public list said of an added item, and nothing else of its record. */
   setListingState(id: string, state: ListingState): void {
     this.db
+      // i18n-exempt: a database statement, which no person reads.
       .prepare("UPDATE plugins SET listing_state_json = ? WHERE id = ?")
       .run(JSON.stringify(state), id);
     this.addedChanged();

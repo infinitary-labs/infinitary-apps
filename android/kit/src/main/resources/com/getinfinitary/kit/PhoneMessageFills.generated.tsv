@@ -2339,6 +2339,7 @@ feedAddListingWithdrawn	title
 feedAddRefusedNowhere	title	
 feedAddRefusedSources	entries,title	
 feedAddRefusedUnreadable	title	
+feedAddedChangeFailed	title,why	
 feedAddedUpdateListed	title,version	
 feedAmbientMusicOff	style,volume,who	
 feedAmbientMusicOffThere	computer,style,volume,who	
@@ -2553,6 +2554,7 @@ feedReviewSettlesRepair	head
 feedReviewUpdated		
 feedRunProjectHereInstead	computer,here,project	
 feedRunTaskHereInstead	computer,here,task	
+feedRunbookUpdated	author,title,version	
 feedRunsOnAutomatic	name	
 feedRunsOnFromHere	here,name,where	
 feedRunsOnHere	computer,here,name	

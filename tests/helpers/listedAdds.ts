@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { AddedListings } from "@core/plugins/addedListings";
 import { ListingIndex } from "@core/plugins/listingIndex";
 import { readTitle } from "@core/plugins/pluginInstaller";
@@ -65,8 +65,11 @@ export function authorDesk() {
     commit(folder: string, files: Record<string, string>): string {
       rmSync(join(dir, folder), { recursive: true, force: true });
       mkdirSync(join(dir, folder), { recursive: true });
-      for (const [name, text] of Object.entries(files))
-        writeFileSync(join(dir, folder, name), text);
+      for (const [name, text] of Object.entries(files)) {
+        const file = join(dir, folder, name);
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, text);
+      }
       git("add", "-A");
       git("commit", "-q", "--allow-empty", "-m", "next");
       return git("rev-parse", "HEAD");

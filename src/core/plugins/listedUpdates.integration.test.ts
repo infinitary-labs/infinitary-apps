@@ -149,7 +149,7 @@ describe("a newer listed version", () => {
     expect(h.records.view(NOTES)).toMatchObject({ version: "1.1.0" });
     expect(h.records.view(NOTES)?.update).toBeUndefined();
     expect(h.books.isOn(NOTES)).toBe(false);
-    expect(h.feed().at(-1)).toBe('updated "Standup notes", a runbook by ana-r, to 1.1.0');
+    expect(h.feed().at(-1)).toBe('Updated "Standup notes", a runbook by ana-r, to 1.1.0');
   });
 
   it("says a refused update changed nothing, and that no answer from the list is one", async () => {

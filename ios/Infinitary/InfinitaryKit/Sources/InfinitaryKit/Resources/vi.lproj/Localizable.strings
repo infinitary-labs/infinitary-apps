@@ -2246,6 +2246,7 @@
 "feedAddRefusedNowhere" = "Không thể thêm \"%1$@\": chính sách của tổ chức bạn không cho phép thêm quy trình và bảng từ bất kỳ đâu.";
 "feedAddRefusedSources" = "Không thể thêm \"%2$@\": chính sách của tổ chức bạn chỉ cho phép thêm quy trình và bảng từ %1$@.";
 "feedAddRefusedUnreadable" = "Không thể thêm \"%1$@\": không đọc được một nguồn trong chính sách của tổ chức bạn, nên không thể thêm quy trình hay bảng nào từ bất kỳ đâu.";
+"feedAddedChangeFailed" = "Không thể thay đổi \"%1$@\": %2$@";
 "feedAddedUpdateListed" = "\"%1$@\" có phiên bản mới hơn trong Cộng đồng, %2$@. Hãy cập nhật trong Cài đặt.";
 "feedAmbientMusicOff" = "%3$@nhạc nền tắt, âm lượng %2$@%%, phong cách %1$@";
 "feedAmbientMusicOffThere" = "%4$@nhạc nền tắt, âm lượng %3$@%%, phong cách %2$@ trên %1$@";
@@ -2455,6 +2456,7 @@
 "feedReviewUpdated" = "Đã cập nhật rà soát";
 "feedRunProjectHereInstead" = "Để chạy %2$@ thay vì đó, hãy đặt %3$@ chạy trên %1$@.";
 "feedRunTaskHereInstead" = "Để chạy %2$@ thay vì đó, hãy nhờ thuyền phó của bạn chạy %3$@ trên %1$@.";
+"feedRunbookUpdated" = "Đã cập nhật \"%2$@\", một quy trình của %1$@, lên %3$@";
 "feedRunsOnAutomatic" = "Infinitary chọn một máy tính cho mỗi tác vụ mới trong %1$@. Các tác vụ đã khởi chạy sẽ ở lại nơi chúng bắt đầu.";
 "feedRunsOnFromHere" = "%2$@ hiện chạy %3$@. Tác vụ tiếp theo sẽ bắt đầu ở đó; tác vụ đang chạy %1$@ sẽ hoàn tất %1$@.";
 "feedRunsOnHere" = "%3$@ hiện chạy trên %1$@. Tác vụ tiếp theo sẽ bắt đầu %2$@.";

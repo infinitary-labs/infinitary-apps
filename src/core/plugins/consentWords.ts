@@ -163,23 +163,31 @@ function changedFile(file: ChangedFile, source: ConsentSource): string {
         ? said("settingsRunbooksProjectFileRemoved", { path })
         : said("settingsRunbooksProjectFileChanged", { path }),
     "p",
-    `class="inf-mono" data-inf-changed-file="${escapeHtml(path)}"`,
+    'class="inf-mono"',
   );
+  return `<section data-inf-changed-file="${escapeHtml(path)}">${name}${changedText(file, source)}</section>`;
+}
+
+function changedText(file: ChangedFile, source: ConsentSource): string {
+  const { path } = file;
+  const quiet = 'class="inf-grants-note"';
   if (file.unshown) {
+    const unshown = saidMark(said("cardUpdateFileUnshown"), "p", quiet);
     // A removed file has no page at the new version.
-    const page =
-      source.page && file.change !== "remove"
-        ? ` <a href="${escapeHtml([source.page.replace("/tree/", "/blob/"), ...path.split("/").map(encodeURIComponent)].join("/"))}">${escapeHtml(path)}</a>`
-        : "";
-    return `${name}<p class="inf-grants-note">${saidMark(said("cardUpdateFileUnshown"))}${page}</p>`;
+    if (!source.page || file.change === "remove") return unshown;
+    const page = [
+      source.page.replace("/tree/", "/blob/"),
+      ...path.split("/").map(encodeURIComponent),
+    ].join("/");
+    // i18n-exempt: only markup around the file's own path.
+    return `${unshown}<p><a href="${escapeHtml(page)}">${escapeHtml(path)}</a></p>`;
   }
   if (file.before === undefined || file.after === undefined)
-    return `${name}<pre>${escapeHtml(file.after ?? file.before ?? "")}</pre>`;
+    return `<pre>${escapeHtml(file.after ?? file.before ?? "")}</pre>`;
   const part = editedPart(file.before, file.after);
   return (
-    name +
     `<figure data-inf-wording><blockquote data-inf-before>${escapeHtml(part.before)}</blockquote><blockquote data-inf-after>${escapeHtml(part.after)}</blockquote></figure>` +
-    (part.cut ? saidMark(said("cardUpdateFileCut"), "p", 'class="inf-grants-note"') : "")
+    (part.cut ? saidMark(said("cardUpdateFileCut"), "p", quiet) : "")
   );
 }
 

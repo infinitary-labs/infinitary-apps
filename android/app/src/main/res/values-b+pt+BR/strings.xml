@@ -2719,6 +2719,7 @@
     <string name="feedAddRefusedNowhere">Não foi possível adicionar \"%1$s\": a política da sua organização não permite adicionar manuais e painéis de lugar nenhum.</string>
     <string name="feedAddRefusedSources">Não foi possível adicionar \"%2$s\": a política da sua organização só permite adicionar manuais e painéis de %1$s.</string>
     <string name="feedAddRefusedUnreadable">Não foi possível adicionar \"%1$s\": não foi possível ler uma origem da política da sua organização, então nenhum manual ou painel pode ser adicionado de lugar nenhum.</string>
+    <string name="feedAddedChangeFailed">Não foi possível alterar \"%1$s\": %2$s</string>
     <string name="feedAddedUpdateListed">\"%1$s\" tem uma versão mais nova em Comunidade, %2$s. Atualize em Ajustes.</string>
     <string name="feedAmbientMusicOff">%3$smúsica ambiente desligada, volume %2$s%%, estilo %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$smúsica ambiente desligada, volume %3$s%%, estilo %2$s em %1$s</string>
@@ -2953,6 +2954,7 @@
     <string name="feedReviewUpdated">Revisão atualizada</string>
     <string name="feedRunProjectHereInstead">Para rodá-la %2$s, defina %1$s como o computador de %3$s.</string>
     <string name="feedRunTaskHereInstead">Para rodá-la %2$s, peça ao seu imediato para rodar %3$s usando %1$s.</string>
+    <string name="feedRunbookUpdated">\"%2$s\", um manual de %1$s, atualizado para %3$s</string>
     <string name="feedRunsOnAutomatic">O Infinitary escolhe um computador para cada nova tarefa em %1$s. Tarefas iniciadas ficam onde começaram.</string>
     <string name="feedRunsOnFromHere">%2$s agora roda %3$s. A próxima tarefa começa lá; a que está rodando %1$s termina %1$s.</string>
     <string name="feedRunsOnHere">O computador de %3$s agora é %1$s. A próxima tarefa começa %2$s.</string>

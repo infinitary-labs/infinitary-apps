@@ -2813,6 +2813,7 @@
     <string name="feedAddRefusedNowhere">Nie udało się dodać „%1$s”: zasady twojej organizacji nie pozwalają dodawać procedur ani paneli z żadnego miejsca.</string>
     <string name="feedAddRefusedSources">Nie udało się dodać „%2$s”: zasady twojej organizacji pozwalają dodawać procedury i panele tylko z tych miejsc: %1$s.</string>
     <string name="feedAddRefusedUnreadable">Nie udało się dodać „%1$s”: jedno ze źródeł zasad twojej organizacji jest nieczytelne, więc żadnej procedury ani panelu nie można dodać z żadnego miejsca.</string>
+    <string name="feedAddedChangeFailed">Nie udało się zmienić „%1$s”: %2$s</string>
     <string name="feedAddedUpdateListed">„%1$s” ma nowszą wersję w sekcji Społeczność: %2$s. Zaktualizuj ją w Ustawieniach.</string>
     <string name="feedAmbientMusicOff">%3$smuzyka w tle wyłączona, głośność %2$s%%, styl %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$smuzyka w tle wyłączona, głośność %3$s%%, styl %2$s na komputerze %1$s</string>
@@ -3052,6 +3053,7 @@
     <string name="feedReviewUpdated">Recenzja zaktualizowana</string>
     <string name="feedRunProjectHereInstead">Aby zamiast tego uruchomić je %2$s, ustaw projekt %3$s tak, by działał na komputerze %1$s.</string>
     <string name="feedRunTaskHereInstead">Aby zamiast tego uruchomić je %2$s, poproś swojego pierwszego oficera o uruchomienie zadania %3$s na komputerze %1$s.</string>
+    <string name="feedRunbookUpdated">Zaktualizowano „%2$s”, procedurę od %1$s, do %3$s</string>
     <string name="feedRunsOnAutomatic">Infinitary wybiera komputer dla każdego nowego zadania w projekcie %1$s. Uruchomione zadania zostają tam, gdzie je uruchomiono.</string>
     <string name="feedRunsOnFromHere">Projekt %2$s działa teraz %3$s. Jego następne zadanie uruchomi się tam; to, które działa %1$s, zakończy się %1$s.</string>
     <string name="feedRunsOnHere">Projekt %3$s działa teraz na komputerze %1$s. Jego następne zadanie uruchomi się %2$s.</string>

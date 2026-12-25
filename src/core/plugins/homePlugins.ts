@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { FmEvent } from "@shared/events";
+import { said, saidLine } from "@shared/i18n/said";
 import type { PanelRemoveAnswer } from "@shared/personal/panelRemoval";
 import { BUILTIN_SURFACES } from "@shared/surfaces";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
@@ -68,6 +69,8 @@ export async function startHomePlugins({
   /** The stand-in public list an unpackaged run names (`StandIns.listingsUrl`). */
   listingsUrl?: string;
 }) {
+  const titleOf = (id: string) =>
+    readTitle(join(paths.pluginsDir, id), id, pluginRecords.get(id)?.kind);
   const added = new AddedListings({
     records: pluginRecords,
     runbooks: {
@@ -77,7 +80,7 @@ export async function startHomePlugins({
         if (!runbooks.locked(id) && !pluginRecords.blocked().has(id)) runbooks.set(id, true);
       },
     },
-    titleOf: (id) => readTitle(join(paths.pluginsDir, id), id, pluginRecords.get(id)?.kind),
+    titleOf,
     refresh: () => personal.refresh(),
     cards: {
       raise: (card) => supervisor.cards.hostCards.raiseHostCard(card),
@@ -159,10 +162,12 @@ export async function startHomePlugins({
     broadcastEvent({ type: "personalized", text: panelRemovedLine(title, by) });
     return { removed: true, title, committed: false };
   };
-  const failed = (id: string) => (error: unknown) => {
+  const failed = (id: string) => async (error: unknown) => {
+    const why = error instanceof Error ? error.message : String(error);
+    const title = await titleOf(id);
     broadcastEvent({
       type: "firstmate_note",
-      text: `Could not change "${id}": ${error instanceof Error ? error.message : String(error)}`,
+      ...saidLine(said("feedAddedChangeFailed", { title, why })),
     });
   };
   supervisor.hostOps.setPluginConsent({

@@ -2246,6 +2246,7 @@
 "feedAddRefusedNowhere" = "Nie udało się dodać „%1$@”: zasady twojej organizacji nie pozwalają dodawać procedur ani paneli z żadnego miejsca.";
 "feedAddRefusedSources" = "Nie udało się dodać „%2$@”: zasady twojej organizacji pozwalają dodawać procedury i panele tylko z tych miejsc: %1$@.";
 "feedAddRefusedUnreadable" = "Nie udało się dodać „%1$@”: jedno ze źródeł zasad twojej organizacji jest nieczytelne, więc żadnej procedury ani panelu nie można dodać z żadnego miejsca.";
+"feedAddedChangeFailed" = "Nie udało się zmienić „%1$@”: %2$@";
 "feedAddedUpdateListed" = "„%1$@” ma nowszą wersję w sekcji Społeczność: %2$@. Zaktualizuj ją w Ustawieniach.";
 "feedAmbientMusicOff" = "%3$@muzyka w tle wyłączona, głośność %2$@%%, styl %1$@";
 "feedAmbientMusicOffThere" = "%4$@muzyka w tle wyłączona, głośność %3$@%%, styl %2$@ na komputerze %1$@";
@@ -2455,6 +2456,7 @@
 "feedReviewUpdated" = "Recenzja zaktualizowana";
 "feedRunProjectHereInstead" = "Aby zamiast tego uruchomić je %2$@, ustaw projekt %3$@ tak, by działał na komputerze %1$@.";
 "feedRunTaskHereInstead" = "Aby zamiast tego uruchomić je %2$@, poproś swojego pierwszego oficera o uruchomienie zadania %3$@ na komputerze %1$@.";
+"feedRunbookUpdated" = "Zaktualizowano „%2$@”, procedurę od %1$@, do %3$@";
 "feedRunsOnAutomatic" = "Infinitary wybiera komputer dla każdego nowego zadania w projekcie %1$@. Uruchomione zadania zostają tam, gdzie je uruchomiono.";
 "feedRunsOnFromHere" = "Projekt %2$@ działa teraz %3$@. Jego następne zadanie uruchomi się tam; to, które działa %1$@, zakończy się %1$@.";
 "feedRunsOnHere" = "Projekt %3$@ działa teraz na komputerze %1$@. Jego następne zadanie uruchomi się %2$@.";

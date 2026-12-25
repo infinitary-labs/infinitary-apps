@@ -2531,6 +2531,7 @@
     <string name="feedAddRefusedNowhere">無法新增「%1$s」：你所在組織的政策不允許從任何位置新增作業手冊和面板。</string>
     <string name="feedAddRefusedSources">無法新增「%2$s」：你所在組織的政策只允許從 %1$s 新增作業手冊和面板。</string>
     <string name="feedAddRefusedUnreadable">無法新增「%1$s」：無法讀取你所在組織政策的某個來源，因此無法從任何位置新增作業手冊或面板。</string>
+    <string name="feedAddedChangeFailed">無法變更「%1$s」：%2$s</string>
     <string name="feedAddedUpdateListed">「%1$s」在社群有新版本 %2$s。請在設定中更新。</string>
     <string name="feedAmbientMusicOff">%3$s環境音樂已關閉，音量 %2$s%%，風格 %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$s%1$s 上的環境音樂已關閉，音量 %3$s%%，風格 %2$s</string>
@@ -2755,6 +2756,7 @@
     <string name="feedReviewUpdated">審查已更新</string>
     <string name="feedRunProjectHereInstead">若要改為%2$s執行，請將 %3$s 設為在 %1$s 上執行。</string>
     <string name="feedRunTaskHereInstead">若要改為%2$s執行，請讓你的大副在 %1$s 上執行 %3$s。</string>
+    <string name="feedRunbookUpdated">已將 %1$s 的作業手冊「%2$s」更新到 %3$s</string>
     <string name="feedRunsOnAutomatic">Infinitary 會為 %1$s 的每項新任務選擇一台電腦。已開始的任務會留在開始的地方。</string>
     <string name="feedRunsOnFromHere">%2$s 現在改為%3$s執行。它的下一項任務會在那裡開始；%1$s執行中的任務會%1$s完成。</string>
     <string name="feedRunsOnHere">%3$s 現在改在 %1$s 上執行。它的下一項任務會%2$s開始。</string>

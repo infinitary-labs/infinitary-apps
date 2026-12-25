@@ -2246,6 +2246,7 @@
 "feedAddRefusedNowhere" = "„%1$@“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels von nirgendwo.";
 "feedAddRefusedSources" = "„%2$@“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels nur von %1$@.";
 "feedAddRefusedUnreadable" = "„%1$@“ konnte nicht hinzugefügt werden: Eine Quelle der Richtlinie deiner Organisation ließ sich nicht lesen, daher lässt sich kein Leitfaden und kein Panel von irgendwo hinzufügen.";
+"feedAddedChangeFailed" = "„%1$@“ konnte nicht geändert werden: %2$@";
 "feedAddedUpdateListed" = "„%1$@“ hat in Community eine neuere Version, %2$@. Aktualisiere in den Einstellungen.";
 "feedAmbientMusicOff" = "%3$@Ambient-Musik aus, Lautstärke %2$@ %%, Stil %1$@";
 "feedAmbientMusicOffThere" = "%4$@Ambient-Musik aus, Lautstärke %3$@ %%, Stil %2$@ auf %1$@";
@@ -2455,6 +2456,7 @@
 "feedReviewUpdated" = "Review aktualisiert";
 "feedRunProjectHereInstead" = "Um sie stattdessen %2$@ auszuführen, stell %3$@ so ein, dass es auf %1$@ läuft.";
 "feedRunTaskHereInstead" = "Um sie stattdessen %2$@ auszuführen, bitte deinen ersten Offizier, %3$@ auf %1$@ auszuführen.";
+"feedRunbookUpdated" = "„%2$@“, ein Leitfaden von %1$@, auf %3$@ aktualisiert";
 "feedRunsOnAutomatic" = "Infinitary wählt für jede neue Aufgabe in %1$@ einen Computer. Begonnene Aufgaben bleiben, wo sie begonnen haben.";
 "feedRunsOnFromHere" = "%2$@ läuft jetzt %3$@. Seine nächste Aufgabe startet dort; die %1$@ laufende endet %1$@.";
 "feedRunsOnHere" = "%3$@ läuft jetzt auf %1$@. Seine nächste Aufgabe startet %2$@.";

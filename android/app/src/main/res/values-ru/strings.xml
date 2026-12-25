@@ -2813,6 +2813,7 @@
     <string name="feedAddRefusedNowhere">Не удалось добавить «%1$s»: политика вашей организации не разрешает добавлять руководства и панели ниоткуда.</string>
     <string name="feedAddRefusedSources">Не удалось добавить «%2$s»: политика вашей организации разрешает добавлять руководства и панели только из %1$s.</string>
     <string name="feedAddRefusedUnreadable">Не удалось добавить «%1$s»: один из источников политики вашей организации не читается, поэтому ни руководство, ни панель нельзя добавить ниоткуда.</string>
+    <string name="feedAddedChangeFailed">Не удалось изменить «%1$s»: %2$s</string>
     <string name="feedAddedUpdateListed">У «%1$s» есть новая версия в разделе «Сообщество»: %2$s. Обновите в настройках.</string>
     <string name="feedAmbientMusicOff">%3$sфоновая музыка выключена, громкость %2$s %%, стиль %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$sфоновая музыка выключена, громкость %3$s %%, стиль %2$s на компьютере %1$s</string>
@@ -3052,6 +3053,7 @@
     <string name="feedReviewUpdated">Ревью обновлено</string>
     <string name="feedRunProjectHereInstead">Чтобы вместо этого запустить её %2$s, переведите проект %3$s на %1$s.</string>
     <string name="feedRunTaskHereInstead">Чтобы вместо этого запустить её %2$s, попросите старпома перенести задачу %3$s на %1$s.</string>
+    <string name="feedRunbookUpdated">Руководство «%2$s» (автор: %1$s) обновлено до %3$s</string>
     <string name="feedRunsOnAutomatic">Infinitary выбирает компьютер для каждой новой задачи в проекте %1$s. Начатые задачи остаются там, где начались.</string>
     <string name="feedRunsOnFromHere">Проект %2$s теперь работает %3$s. Его следующая задача запустится там; та, что выполняется %1$s, завершится %1$s.</string>
     <string name="feedRunsOnHere">Проект %3$s теперь переведён на %1$s. Его следующая задача запустится %2$s.</string>

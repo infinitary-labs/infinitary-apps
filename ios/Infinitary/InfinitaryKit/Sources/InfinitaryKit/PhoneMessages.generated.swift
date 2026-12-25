@@ -2345,6 +2345,7 @@ public enum PhoneMessages {
     public static func `feedAddRefusedNowhere`(`title`: String) -> String { PhoneWords.format("feedAddRefusedNowhere", [`title`]) }
     public static func `feedAddRefusedSources`(`entries`: String, `title`: String) -> String { PhoneWords.format("feedAddRefusedSources", [`entries`, `title`]) }
     public static func `feedAddRefusedUnreadable`(`title`: String) -> String { PhoneWords.format("feedAddRefusedUnreadable", [`title`]) }
+    public static func `feedAddedChangeFailed`(`title`: String, `why`: String) -> String { PhoneWords.format("feedAddedChangeFailed", [`title`, `why`]) }
     public static func `feedAddedUpdateListed`(`title`: String, `version`: String) -> String { PhoneWords.format("feedAddedUpdateListed", [`title`, `version`]) }
     public static func `feedAmbientMusicOff`(`style`: String, `volume`: String, `who`: String) -> String { PhoneWords.format("feedAmbientMusicOff", [`style`, `volume`, `who`]) }
     public static func `feedAmbientMusicOffThere`(`computer`: String, `style`: String, `volume`: String, `who`: String) -> String { PhoneWords.format("feedAmbientMusicOffThere", [`computer`, `style`, `volume`, `who`]) }
@@ -2559,6 +2560,7 @@ public enum PhoneMessages {
     public static func `feedReviewUpdated`() -> String { PhoneWords.format("feedReviewUpdated", []) }
     public static func `feedRunProjectHereInstead`(`computer`: String, `here`: String, `project`: String) -> String { PhoneWords.format("feedRunProjectHereInstead", [`computer`, `here`, `project`]) }
     public static func `feedRunTaskHereInstead`(`computer`: String, `here`: String, `task`: String) -> String { PhoneWords.format("feedRunTaskHereInstead", [`computer`, `here`, `task`]) }
+    public static func `feedRunbookUpdated`(`author`: String, `title`: String, `version`: String) -> String { PhoneWords.format("feedRunbookUpdated", [`author`, `title`, `version`]) }
     public static func `feedRunsOnAutomatic`(`name`: String) -> String { PhoneWords.format("feedRunsOnAutomatic", [`name`]) }
     public static func `feedRunsOnFromHere`(`here`: String, `name`: String, `where`: String) -> String { PhoneWords.format("feedRunsOnFromHere", [`here`, `name`, `where`]) }
     public static func `feedRunsOnHere`(`computer`: String, `here`: String, `name`: String) -> String { PhoneWords.format("feedRunsOnHere", [`computer`, `here`, `name`]) }
@@ -12620,6 +12622,7 @@ extension PhoneWords {
         "feedAddRefusedNowhere": ["title"],
         "feedAddRefusedSources": ["entries", "title"],
         "feedAddRefusedUnreadable": ["title"],
+        "feedAddedChangeFailed": ["title", "why"],
         "feedAddedUpdateListed": ["title", "version"],
         "feedAmbientMusicOff": ["style", "volume", "who"],
         "feedAmbientMusicOffThere": ["computer", "style", "volume", "who"],
@@ -12834,6 +12837,7 @@ extension PhoneWords {
         "feedReviewUpdated": [],
         "feedRunProjectHereInstead": ["computer", "here", "project"],
         "feedRunTaskHereInstead": ["computer", "here", "task"],
+        "feedRunbookUpdated": ["author", "title", "version"],
         "feedRunsOnAutomatic": ["name"],
         "feedRunsOnFromHere": ["here", "name", "where"],
         "feedRunsOnHere": ["computer", "here", "name"],

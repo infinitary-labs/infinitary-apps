@@ -2813,6 +2813,7 @@
     <string name="feedAddRefusedNowhere">„%1$s“ se nepodařilo přidat: politika vaší organizace nepovoluje přidávat postupy a panely z žádného zdroje.</string>
     <string name="feedAddRefusedSources">„%2$s“ se nepodařilo přidat: politika vaší organizace povoluje přidávat postupy a panely jen z těchto zdrojů: %1$s.</string>
     <string name="feedAddRefusedUnreadable">„%1$s“ se nepodařilo přidat: zdroj politiky vaší organizace nebylo možné přečíst, takže nelze přidat žádný postup ani panel z žádného zdroje.</string>
+    <string name="feedAddedChangeFailed">„%1$s“ se nepodařilo změnit: %2$s</string>
     <string name="feedAddedUpdateListed">„%1$s“ má v Komunitě novější verzi %2$s. Aktualizujte ji v Nastavení.</string>
     <string name="feedAmbientMusicOff">%3$sambientní hudba vypnuta, hlasitost %2$s %%, styl %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$sambientní hudba na počítači %1$s vypnuta, hlasitost %3$s %%, styl %2$s</string>
@@ -3052,6 +3053,7 @@
     <string name="feedReviewUpdated">Posouzení aktualizováno</string>
     <string name="feedRunProjectHereInstead">Chcete-li úkol spouštět raději %2$s, nastavte u projektu %3$s volbu „Běží na“ na %1$s.</string>
     <string name="feedRunTaskHereInstead">Chcete-li úkol spustit raději %2$s, požádejte svého prvního důstojníka, aby úkol %3$s přesunul na %1$s.</string>
+    <string name="feedRunbookUpdated">„%2$s“, postup od autora %1$s, aktualizován na %3$s</string>
     <string name="feedRunsOnAutomatic">Aplikace Infinitary vybírá počítač pro každý nový úkol v projektu %1$s. Spuštěné úkoly zůstanou tam, kde začaly.</string>
     <string name="feedRunsOnFromHere">Projekt %2$s teď běží %3$s. Jeho další úkol se spustí tam; ten, který běží %1$s, se dokončí %1$s.</string>
     <string name="feedRunsOnHere">Projekt %3$s teď běží na počítači %1$s. Jeho další úkol se spustí %2$s.</string>

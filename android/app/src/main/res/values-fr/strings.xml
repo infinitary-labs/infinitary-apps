@@ -2719,6 +2719,7 @@
     <string name="feedAddRefusedNowhere">Impossible d’ajouter « %1$s » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux depuis aucun emplacement.</string>
     <string name="feedAddRefusedSources">Impossible d’ajouter « %2$s » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux que depuis %1$s.</string>
     <string name="feedAddRefusedUnreadable">Impossible d’ajouter « %1$s » : une source de la politique de votre organisation est illisible, donc aucune procédure ni aucun panneau ne peut être ajouté depuis où que ce soit.</string>
+    <string name="feedAddedChangeFailed">Impossible de modifier « %1$s » : %2$s</string>
     <string name="feedAddedUpdateListed">« %1$s » a une version plus récente dans Communauté, %2$s. Mettez à jour dans les Réglages.</string>
     <string name="feedAmbientMusicOff">%3$smusique d’ambiance désactivée, volume %2$s %%, style %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$smusique d’ambiance désactivée, volume %3$s %%, style %2$s sur %1$s</string>
@@ -2953,6 +2954,7 @@
     <string name="feedReviewUpdated">Revue mise à jour</string>
     <string name="feedRunProjectHereInstead">Pour l’exécuter %2$s à la place, réglez %3$s pour qu’il s’exécute sur %1$s.</string>
     <string name="feedRunTaskHereInstead">Pour l’exécuter %2$s à la place, demandez à votre second d’exécuter %3$s sur %1$s.</string>
+    <string name="feedRunbookUpdated">« %2$s », une procédure de %1$s, mise à jour vers %3$s</string>
     <string name="feedRunsOnAutomatic">Infinitary choisit un ordinateur pour chaque nouvelle tâche de %1$s. Les tâches commencées restent là où elles ont commencé.</string>
     <string name="feedRunsOnFromHere">%2$s s’exécute désormais %3$s. Sa prochaine tâche y démarre ; celle en cours %1$s se termine %1$s.</string>
     <string name="feedRunsOnHere">%3$s s’exécute désormais sur %1$s. Sa prochaine tâche démarre %2$s.</string>

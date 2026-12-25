@@ -2625,6 +2625,7 @@
     <string name="feedAddRefusedNowhere">„%1$s“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels von nirgendwo.</string>
     <string name="feedAddRefusedSources">„%2$s“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels nur von %1$s.</string>
     <string name="feedAddRefusedUnreadable">„%1$s“ konnte nicht hinzugefügt werden: Eine Quelle der Richtlinie deiner Organisation ließ sich nicht lesen, daher lässt sich kein Leitfaden und kein Panel von irgendwo hinzufügen.</string>
+    <string name="feedAddedChangeFailed">„%1$s“ konnte nicht geändert werden: %2$s</string>
     <string name="feedAddedUpdateListed">„%1$s“ hat in Community eine neuere Version, %2$s. Aktualisiere in den Einstellungen.</string>
     <string name="feedAmbientMusicOff">%3$sAmbient-Musik aus, Lautstärke %2$s %%, Stil %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$sAmbient-Musik aus, Lautstärke %3$s %%, Stil %2$s auf %1$s</string>
@@ -2854,6 +2855,7 @@
     <string name="feedReviewUpdated">Review aktualisiert</string>
     <string name="feedRunProjectHereInstead">Um sie stattdessen %2$s auszuführen, stell %3$s so ein, dass es auf %1$s läuft.</string>
     <string name="feedRunTaskHereInstead">Um sie stattdessen %2$s auszuführen, bitte deinen ersten Offizier, %3$s auf %1$s auszuführen.</string>
+    <string name="feedRunbookUpdated">„%2$s“, ein Leitfaden von %1$s, auf %3$s aktualisiert</string>
     <string name="feedRunsOnAutomatic">Infinitary wählt für jede neue Aufgabe in %1$s einen Computer. Begonnene Aufgaben bleiben, wo sie begonnen haben.</string>
     <string name="feedRunsOnFromHere">%2$s läuft jetzt %3$s. Seine nächste Aufgabe startet dort; die %1$s laufende endet %1$s.</string>
     <string name="feedRunsOnHere">%3$s läuft jetzt auf %1$s. Seine nächste Aufgabe startet %2$s.</string>

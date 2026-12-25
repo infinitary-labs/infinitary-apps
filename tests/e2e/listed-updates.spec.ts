@@ -3,13 +3,10 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { panelAddedLine, panelRemovedLine } from "../../src/core/personal/panelLines";
 import { panelConsentTitle } from "../../src/core/plugins/consentWords";
-import {
-  runbookAddedLine,
-  runbookConsentTitle,
-  runbookUpdatedLine,
-} from "../../src/core/runbooks/words";
+import { runbookAddedLine, runbookConsentTitle } from "../../src/core/runbooks/words";
 import * as m from "../../src/shared/i18n/messages.generated";
 import type { Listing } from "../../src/shared/listings";
+import { READ_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { cardBody, panelBody, panelElement } from "./frames";
@@ -163,7 +160,11 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       await expect(page.locator("[data-card-layer] [data-stage-entry]")).toHaveCount(0);
       await openSection(page, m.panelSettingsRunbooks());
       await expect(notesRow(page).locator("[data-added-from]")).toContainText(
-        `By ${AUTHOR} · https://github.com/${AUTHOR}/desk/${NOTES_ID} · version 1.0.0`,
+        m.settingsAddedFrom({
+          author: AUTHOR,
+          source: `https://github.com/${AUTHOR}/desk/${NOTES_ID}`,
+          version: "1.0.0",
+        }),
       );
       await expect(notesRow(page).locator("[data-added-state]")).toHaveText(
         m.settingsAddedUpdateListed({ version: "1.1.0" }),
@@ -191,7 +192,9 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       await regionShot(shownCard(page, title), testInfo.outputPath("runbook-update-card.png"));
       expect(keptVersion(userDataDir, NOTES_ID, "runbook.json")).toBe("1.0.0");
       await pressKey(page.getByRole("button", { name: m.cardUpdateIt(), exact: true }), "Enter");
-      await expect(feedLine(page, runbookUpdatedLine(NOTES, AUTHOR, "1.1.0"))).toBeVisible({
+      await expect(
+        feedLine(page, m.feedRunbookUpdated({ title: NOTES, author: AUTHOR, version: "1.1.0" })),
+      ).toBeVisible({
         timeout: 30_000,
       });
       expect(readFileSync(join(userDataDir, "plugins", NOTES_ID, "guide.md"), "utf8")).toContain(
@@ -221,7 +224,9 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       await pressKey(clockRow(page).locator("[data-added-update]"), "Enter");
       const title = panelConsentTitle(CLOCK, AUTHOR);
       await expect(shownCard(page, title)).toBeVisible({ timeout: 30_000 });
-      await expect(cardBody(page, title).locator("dl").first()).toContainText("the activity feed");
+      await expect(cardBody(page, title).locator("dl").first()).toContainText(
+        READ_WORDS["feed.recent"] as string,
+      );
       expect(keptVersion(userDataDir, PANEL_ID, "manifest.json")).toBe("1.1.0");
       await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
       await expect
@@ -301,7 +306,7 @@ test("a listing withdrawn as harmful stops the copy until its owner turns it bac
       await expect(panelElement(at.page, PANEL_ID)).toHaveCount(0);
       await showCard(at.page, clockCard);
       await expect(cardBody(at.page, clockCard).locator("body")).toContainText(
-        "a review found it harmful",
+        m.cardWithdrawnPanel({ title: CLOCK, author: AUTHOR }),
       );
       await regionShot(
         shownCard(at.page, clockCard),

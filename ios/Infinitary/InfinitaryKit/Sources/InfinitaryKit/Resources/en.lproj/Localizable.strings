@@ -2246,6 +2246,7 @@
 "feedAddRefusedNowhere" = "Could not add \"%1$@\": your organization's policy allows adding runbooks and panels from nowhere.";
 "feedAddRefusedSources" = "Could not add \"%2$@\": your organization's policy allows adding runbooks and panels only from %1$@.";
 "feedAddRefusedUnreadable" = "Could not add \"%1$@\": a source of your organization's policy could not be read, so no runbook or panel can be added from anywhere.";
+"feedAddedChangeFailed" = "Could not change \"%1$@\": %2$@";
 "feedAddedUpdateListed" = "\"%1$@\" has a newer version in Community, %2$@. Update it in Settings.";
 "feedAmbientMusicOff" = "%3$@ambient music off, volume %2$@%%, style %1$@";
 "feedAmbientMusicOffThere" = "%4$@ambient music off, volume %3$@%%, style %2$@ on %1$@";
@@ -2455,6 +2456,7 @@
 "feedReviewUpdated" = "Review updated";
 "feedRunProjectHereInstead" = "To run it %2$@ instead, set %3$@ to run on %1$@.";
 "feedRunTaskHereInstead" = "To run it %2$@ instead, ask your first mate to run %3$@ on %1$@.";
+"feedRunbookUpdated" = "Updated \"%2$@\", a runbook by %1$@, to %3$@";
 "feedRunsOnAutomatic" = "Infinitary chooses a computer for each new task in %1$@. Started tasks stay where they started.";
 "feedRunsOnFromHere" = "%2$@ runs %3$@ now. Its next task starts there; the one running %1$@ finishes %1$@.";
 "feedRunsOnHere" = "%3$@ runs on %1$@ now. Its next task starts %2$@.";

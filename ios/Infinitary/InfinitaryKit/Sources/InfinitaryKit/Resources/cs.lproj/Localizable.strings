@@ -2246,6 +2246,7 @@
 "feedAddRefusedNowhere" = "„%1$@“ se nepodařilo přidat: politika vaší organizace nepovoluje přidávat postupy a panely z žádného zdroje.";
 "feedAddRefusedSources" = "„%2$@“ se nepodařilo přidat: politika vaší organizace povoluje přidávat postupy a panely jen z těchto zdrojů: %1$@.";
 "feedAddRefusedUnreadable" = "„%1$@“ se nepodařilo přidat: zdroj politiky vaší organizace nebylo možné přečíst, takže nelze přidat žádný postup ani panel z žádného zdroje.";
+"feedAddedChangeFailed" = "„%1$@“ se nepodařilo změnit: %2$@";
 "feedAddedUpdateListed" = "„%1$@“ má v Komunitě novější verzi %2$@. Aktualizujte ji v Nastavení.";
 "feedAmbientMusicOff" = "%3$@ambientní hudba vypnuta, hlasitost %2$@ %%, styl %1$@";
 "feedAmbientMusicOffThere" = "%4$@ambientní hudba na počítači %1$@ vypnuta, hlasitost %3$@ %%, styl %2$@";
@@ -2455,6 +2456,7 @@
 "feedReviewUpdated" = "Posouzení aktualizováno";
 "feedRunProjectHereInstead" = "Chcete-li úkol spouštět raději %2$@, nastavte u projektu %3$@ volbu „Běží na“ na %1$@.";
 "feedRunTaskHereInstead" = "Chcete-li úkol spustit raději %2$@, požádejte svého prvního důstojníka, aby úkol %3$@ přesunul na %1$@.";
+"feedRunbookUpdated" = "„%2$@“, postup od autora %1$@, aktualizován na %3$@";
 "feedRunsOnAutomatic" = "Aplikace Infinitary vybírá počítač pro každý nový úkol v projektu %1$@. Spuštěné úkoly zůstanou tam, kde začaly.";
 "feedRunsOnFromHere" = "Projekt %2$@ teď běží %3$@. Jeho další úkol se spustí tam; ten, který běží %1$@, se dokončí %1$@.";
 "feedRunsOnHere" = "Projekt %3$@ teď běží na počítači %1$@. Jeho další úkol se spustí %2$@.";

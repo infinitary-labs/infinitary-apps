@@ -3001,6 +3001,7 @@
     <string name="feedAddRefusedNowhere">تعذّرت إضافة \"%1$s\": لا تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من أي مكان.</string>
     <string name="feedAddRefusedSources">تعذّرت إضافة \"%2$s\": تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من %1$s فقط.</string>
     <string name="feedAddRefusedUnreadable">تعذّرت إضافة \"%1$s\": تعذّرت قراءة أحد مصادر سياسة مؤسستك، لذا لا يمكن إضافة أي دليل تشغيل أو لوحة من أي مكان.</string>
+    <string name="feedAddedChangeFailed">تعذّر تغيير \"%1$s\": %2$s</string>
     <string name="feedAddedUpdateListed">لـ\"%1$s\" نسخة أحدث في المجتمع، %2$s. حدّثه من الإعدادات.</string>
     <string name="feedAmbientMusicOff">%3$sالموسيقى الهادئة متوقفة، مستوى الصوت %2$s%%، النمط %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$sالموسيقى الهادئة متوقفة، مستوى الصوت %3$s%%، النمط %2$s على %1$s</string>
@@ -3250,6 +3251,7 @@
     <string name="feedReviewUpdated">تحديث المراجعة</string>
     <string name="feedRunProjectHereInstead">لتشغيلها %2$s بدلًا من ذلك، اضبط %3$s ليعمل على %1$s.</string>
     <string name="feedRunTaskHereInstead">لتشغيلها %2$s بدلًا من ذلك، اطلب من نائب القبطان تشغيل %3$s على %1$s.</string>
+    <string name="feedRunbookUpdated">حُدّث \"%2$s\"، وهو دليل تشغيل من %1$s، إلى %3$s</string>
     <string name="feedRunsOnAutomatic">يختار Infinitary حاسوبًا لكل مهمة جديدة في %1$s. تبقى المهام التي بدأت حيث بدأت.</string>
     <string name="feedRunsOnFromHere">يعمل %2$s الآن %3$s. تبدأ مهمته التالية هناك؛ والمهمة التي تعمل %1$s تنتهي %1$s.</string>
     <string name="feedRunsOnHere">يعمل %3$s الآن على %1$s. تبدأ مهمته التالية %2$s.</string>

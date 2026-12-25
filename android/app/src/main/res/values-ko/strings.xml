@@ -2531,6 +2531,7 @@
     <string name="feedAddRefusedNowhere">\"%1$s\"을(를) 추가하지 못했어요: 조직 정책상 런북과 패널은 어디에서도 추가할 수 없어요.</string>
     <string name="feedAddRefusedSources">\"%2$s\"을(를) 추가하지 못했어요: 조직 정책상 런북과 패널은 %1$s에서만 추가할 수 있어요.</string>
     <string name="feedAddRefusedUnreadable">\"%1$s\"을(를) 추가하지 못했어요: 조직 정책의 소스 하나를 읽을 수 없어서 어디에서도 런북이나 패널을 추가할 수 없어요.</string>
+    <string name="feedAddedChangeFailed">\"%1$s\"을(를) 변경하지 못했어요: %2$s</string>
     <string name="feedAddedUpdateListed">\"%1$s\"의 새 버전 %2$s이(가) 커뮤니티에 있어요. 설정에서 업데이트하세요.</string>
     <string name="feedAmbientMusicOff">%3$s앰비언트 음악 끔, 음량 %2$s%%, 스타일 %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$s%1$s에서 앰비언트 음악 끔, 음량 %3$s%%, 스타일 %2$s</string>
@@ -2755,6 +2756,7 @@
     <string name="feedReviewUpdated">검토 업데이트됨</string>
     <string name="feedRunProjectHereInstead">대신 %2$s 실행하려면 %3$s의 실행 위치를 %1$s(으)로 설정하세요.</string>
     <string name="feedRunTaskHereInstead">대신 %2$s 실행하려면 일등항해사에게 %3$s을(를) %1$s에서 실행해 달라고 하세요.</string>
+    <string name="feedRunbookUpdated">%1$s의 런북 \"%2$s\"을(를) %3$s(으)로 업데이트했어요</string>
     <string name="feedRunsOnAutomatic">Infinitary가 %1$s의 새 작업마다 컴퓨터를 골라요. 시작된 작업은 시작한 곳에 그대로 있어요.</string>
     <string name="feedRunsOnFromHere">%2$s은(는) 이제 %3$s 실행돼요. 다음 작업은 그곳에서 시작하고, %1$s 실행 중인 작업은 %1$s 끝나요.</string>
     <string name="feedRunsOnHere">%3$s은(는) 이제 %1$s에서 실행돼요. 다음 작업은 %2$s 시작해요.</string>

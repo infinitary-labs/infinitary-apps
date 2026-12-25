@@ -2246,6 +2246,7 @@
 "feedAddRefusedNowhere" = "無法新增「%1$@」：你所在組織的政策不允許從任何位置新增作業手冊和面板。";
 "feedAddRefusedSources" = "無法新增「%2$@」：你所在組織的政策只允許從 %1$@ 新增作業手冊和面板。";
 "feedAddRefusedUnreadable" = "無法新增「%1$@」：無法讀取你所在組織政策的某個來源，因此無法從任何位置新增作業手冊或面板。";
+"feedAddedChangeFailed" = "無法變更「%1$@」：%2$@";
 "feedAddedUpdateListed" = "「%1$@」在社群有新版本 %2$@。請在設定中更新。";
 "feedAmbientMusicOff" = "%3$@環境音樂已關閉，音量 %2$@%%，風格 %1$@";
 "feedAmbientMusicOffThere" = "%4$@%1$@ 上的環境音樂已關閉，音量 %3$@%%，風格 %2$@";
@@ -2455,6 +2456,7 @@
 "feedReviewUpdated" = "審查已更新";
 "feedRunProjectHereInstead" = "若要改為%2$@執行，請將 %3$@ 設為在 %1$@ 上執行。";
 "feedRunTaskHereInstead" = "若要改為%2$@執行，請讓你的大副在 %1$@ 上執行 %3$@。";
+"feedRunbookUpdated" = "已將 %1$@ 的作業手冊「%2$@」更新到 %3$@";
 "feedRunsOnAutomatic" = "Infinitary 會為 %1$@ 的每項新任務選擇一台電腦。已開始的任務會留在開始的地方。";
 "feedRunsOnFromHere" = "%2$@ 現在改為%3$@執行。它的下一項任務會在那裡開始；%1$@執行中的任務會%1$@完成。";
 "feedRunsOnHere" = "%3$@ 現在改在 %1$@ 上執行。它的下一項任務會%2$@開始。";

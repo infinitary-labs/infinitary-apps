@@ -2531,6 +2531,7 @@
     <string name="feedAddRefusedNowhere">Không thể thêm \"%1$s\": chính sách của tổ chức bạn không cho phép thêm quy trình và bảng từ bất kỳ đâu.</string>
     <string name="feedAddRefusedSources">Không thể thêm \"%2$s\": chính sách của tổ chức bạn chỉ cho phép thêm quy trình và bảng từ %1$s.</string>
     <string name="feedAddRefusedUnreadable">Không thể thêm \"%1$s\": không đọc được một nguồn trong chính sách của tổ chức bạn, nên không thể thêm quy trình hay bảng nào từ bất kỳ đâu.</string>
+    <string name="feedAddedChangeFailed">Không thể thay đổi \"%1$s\": %2$s</string>
     <string name="feedAddedUpdateListed">\"%1$s\" có phiên bản mới hơn trong Cộng đồng, %2$s. Hãy cập nhật trong Cài đặt.</string>
     <string name="feedAmbientMusicOff">%3$snhạc nền tắt, âm lượng %2$s%%, phong cách %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$snhạc nền tắt, âm lượng %3$s%%, phong cách %2$s trên %1$s</string>
@@ -2755,6 +2756,7 @@
     <string name="feedReviewUpdated">Đã cập nhật rà soát</string>
     <string name="feedRunProjectHereInstead">Để chạy %2$s thay vì đó, hãy đặt %3$s chạy trên %1$s.</string>
     <string name="feedRunTaskHereInstead">Để chạy %2$s thay vì đó, hãy nhờ thuyền phó của bạn chạy %3$s trên %1$s.</string>
+    <string name="feedRunbookUpdated">Đã cập nhật \"%2$s\", một quy trình của %1$s, lên %3$s</string>
     <string name="feedRunsOnAutomatic">Infinitary chọn một máy tính cho mỗi tác vụ mới trong %1$s. Các tác vụ đã khởi chạy sẽ ở lại nơi chúng bắt đầu.</string>
     <string name="feedRunsOnFromHere">%2$s hiện chạy %3$s. Tác vụ tiếp theo sẽ bắt đầu ở đó; tác vụ đang chạy %1$s sẽ hoàn tất %1$s.</string>
     <string name="feedRunsOnHere">%3$s hiện chạy trên %1$s. Tác vụ tiếp theo sẽ bắt đầu %2$s.</string>

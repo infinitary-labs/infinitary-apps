@@ -2625,6 +2625,7 @@
     <string name="feedAddRefusedNowhere">Could not add \"%1$s\": your organization\'s policy allows adding runbooks and panels from nowhere.</string>
     <string name="feedAddRefusedSources">Could not add \"%2$s\": your organization\'s policy allows adding runbooks and panels only from %1$s.</string>
     <string name="feedAddRefusedUnreadable">Could not add \"%1$s\": a source of your organization\'s policy could not be read, so no runbook or panel can be added from anywhere.</string>
+    <string name="feedAddedChangeFailed">Could not change \"%1$s\": %2$s</string>
     <string name="feedAddedUpdateListed">\"%1$s\" has a newer version in Community, %2$s. Update it in Settings.</string>
     <string name="feedAmbientMusicOff">%3$sambient music off, volume %2$s%%, style %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$sambient music off, volume %3$s%%, style %2$s on %1$s</string>
@@ -2854,6 +2855,7 @@
     <string name="feedReviewUpdated">Review updated</string>
     <string name="feedRunProjectHereInstead">To run it %2$s instead, set %3$s to run on %1$s.</string>
     <string name="feedRunTaskHereInstead">To run it %2$s instead, ask your first mate to run %3$s on %1$s.</string>
+    <string name="feedRunbookUpdated">Updated \"%2$s\", a runbook by %1$s, to %3$s</string>
     <string name="feedRunsOnAutomatic">Infinitary chooses a computer for each new task in %1$s. Started tasks stay where they started.</string>
     <string name="feedRunsOnFromHere">%2$s runs %3$s now. Its next task starts there; the one running %1$s finishes %1$s.</string>
     <string name="feedRunsOnHere">%3$s runs on %1$s now. Its next task starts %2$s.</string>

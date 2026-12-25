@@ -2246,6 +2246,7 @@
 "feedAddRefusedNowhere" = "Impossible d’ajouter « %1$@ » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux depuis aucun emplacement.";
 "feedAddRefusedSources" = "Impossible d’ajouter « %2$@ » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux que depuis %1$@.";
 "feedAddRefusedUnreadable" = "Impossible d’ajouter « %1$@ » : une source de la politique de votre organisation est illisible, donc aucune procédure ni aucun panneau ne peut être ajouté depuis où que ce soit.";
+"feedAddedChangeFailed" = "Impossible de modifier « %1$@ » : %2$@";
 "feedAddedUpdateListed" = "« %1$@ » a une version plus récente dans Communauté, %2$@. Mettez à jour dans les Réglages.";
 "feedAmbientMusicOff" = "%3$@musique d’ambiance désactivée, volume %2$@ %%, style %1$@";
 "feedAmbientMusicOffThere" = "%4$@musique d’ambiance désactivée, volume %3$@ %%, style %2$@ sur %1$@";
@@ -2455,6 +2456,7 @@
 "feedReviewUpdated" = "Revue mise à jour";
 "feedRunProjectHereInstead" = "Pour l’exécuter %2$@ à la place, réglez %3$@ pour qu’il s’exécute sur %1$@.";
 "feedRunTaskHereInstead" = "Pour l’exécuter %2$@ à la place, demandez à votre second d’exécuter %3$@ sur %1$@.";
+"feedRunbookUpdated" = "« %2$@ », une procédure de %1$@, mise à jour vers %3$@";
 "feedRunsOnAutomatic" = "Infinitary choisit un ordinateur pour chaque nouvelle tâche de %1$@. Les tâches commencées restent là où elles ont commencé.";
 "feedRunsOnFromHere" = "%2$@ s’exécute désormais %3$@. Sa prochaine tâche y démarre ; celle en cours %1$@ se termine %1$@.";
 "feedRunsOnHere" = "%3$@ s’exécute désormais sur %1$@. Sa prochaine tâche démarre %2$@.";

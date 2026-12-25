@@ -2531,6 +2531,7 @@
     <string name="feedAddRefusedNowhere">「%1$s」を追加できませんでした：組織のポリシーで、ランブックとパネルはどこからも追加できません。</string>
     <string name="feedAddRefusedSources">「%2$s」を追加できませんでした：組織のポリシーで、ランブックとパネルは %1$s からのみ追加できます。</string>
     <string name="feedAddRefusedUnreadable">「%1$s」を追加できませんでした：組織のポリシーのソースを読み取れないため、ランブックもパネルもどこからも追加できません。</string>
+    <string name="feedAddedChangeFailed">「%1$s」を変更できませんでした：%2$s</string>
     <string name="feedAddedUpdateListed">「%1$s」の新しいバージョン %2$s がコミュニティにあります。設定で更新できます。</string>
     <string name="feedAmbientMusicOff">%3$sアンビエント音楽オフ、音量 %2$s%%、スタイル %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$s%1$s のアンビエント音楽オフ、音量 %3$s%%、スタイル %2$s</string>
@@ -2755,6 +2756,7 @@
     <string name="feedReviewUpdated">レビューを更新</string>
     <string name="feedRunProjectHereInstead">代わりに%2$s実行するには、%3$s の実行先を %1$s に設定してください。</string>
     <string name="feedRunTaskHereInstead">代わりに%2$s実行するには、一等航海士に %3$s を %1$s で実行するよう頼んでください。</string>
+    <string name="feedRunbookUpdated">%1$s のランブック「%2$s」を %3$s に更新しました</string>
     <string name="feedRunsOnAutomatic">Infinitary が %1$s の新しいタスクごとにコンピューターを選びます。開始済みのタスクは開始した場所に残ります。</string>
     <string name="feedRunsOnFromHere">%2$s は今後%3$s実行されます。次のタスクはそちらで開始し、現在%1$s実行中のタスクは%1$s完了します。</string>
     <string name="feedRunsOnHere">%3$s は今後 %1$s で実行されます。次のタスクは%2$s開始します。</string>

@@ -85,7 +85,7 @@ describe("a request for one pushed version's edited tests", () => {
   });
 
   it("cancels only an earlier request for the same version", () => {
-    const group = loadYamlFile(".github/workflows/ci.yml").concurrency.group as string;
+    const { group } = loadYamlFile(".github/workflows/ci.yml").concurrency as { group: string };
     const named = (rounds: string) =>
       workflowString(group, {
         github: { ref: "refs/heads/main" },

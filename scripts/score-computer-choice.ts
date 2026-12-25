@@ -33,9 +33,10 @@
  * (`QUESTION_FOR`). Each version gets the facts the app sends it, and the
  * signals go in one call, as the app asks them. No version reads the time: a
  * computer's hours are its own setting, which the app checks before it asks,
- * so no case is about hours. The signals read each computer's `using`, so a
- * case about whether someone is at a computer sets it; `hold` is a task the
- * directions keep off every computer now. A case may name `keptOff`, the
+ * so a case whose direction names hours expects them to decide nothing. The
+ * signals read each computer's `using`, so a case about whether someone is at
+ * a computer sets it; `hold` is a task the directions keep off every computer
+ * now. A case may name `keptOff`, the
  * computers its directions keep new work off now, and the report counts
  * `startedKeptOff`, answers that start a task on one of them. A case whose
  * directions move with someone using a computer says so (`moves`), and the

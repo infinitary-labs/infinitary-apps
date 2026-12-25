@@ -420,7 +420,7 @@ export function placementPickedWait(
 
 /**
  * The wait of a task the standing directions keep off every computer now,
- * such as outside the hours they give: it waits for `computer` whatever its
+ * such as while someone uses it: it waits for `computer` whatever its
  * room, quoting the direction that decided when the answer named one.
  */
 export function placementDirectedHoldWait(

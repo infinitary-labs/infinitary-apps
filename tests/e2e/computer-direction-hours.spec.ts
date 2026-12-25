@@ -3,11 +3,7 @@ import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { KnowledgeStore } from "../../src/core/storage/knowledgeStore";
 import * as m from "../../src/shared/i18n/messages.generated";
-import {
-  AUTOMATIC_COMPUTER,
-  directionQuote,
-  placementDirectedHoldWait,
-} from "../../src/shared/placement";
+import { AUTOMATIC_COMPUTER, placementDirectedHoldWait } from "../../src/shared/placement";
 import type { TaskDetail } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { openDevices } from "./deviceFixtures";
@@ -124,11 +120,12 @@ test("a task the directions keep off the only computer for now waits, quoting th
   // Activity says the wait in the same words.
   expect(waiting.events.map((event) => event.text)).toContainEqual(expect.stringContaining(held));
 
-  // What the model received: the direction and who uses the computer, and no fact that tells the time.
+  // What the model received: the direction, the line on who uses the computer, which an isolated
+  // run cannot read, and no fact that tells the time.
   expect(heldQuestions.length).toBeGreaterThan(0);
   for (const question of heldQuestions) {
     expect(question).toContain(QUOTED);
-    expect(question).toContain("someone is using it now");
+    expect(question).toContain("whether someone is using it now is unknown");
     expect(question).not.toMatch(/local_time|local_clock|time_zone/);
   }
 

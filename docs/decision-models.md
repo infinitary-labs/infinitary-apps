@@ -349,7 +349,7 @@ The scorer sits behind Observe's development gate like the other offline tools.
 A case may list other answers its directions fit as well (`accept`) and the computer the usual rules would start it on (`usual`), and the report then also scores where each task lands, since an unsure answer the usual rules turn into the expected computer lands it right.
 With `--decision-model jev` it asks Jev with no threshold and applies the catalog's own, so each row also keeps the option Jev leaned to and its confidence.
 `--question cc13` scores the two questions and `--question cc19` the signals, asked in one call as the app asks them; without it, the version the app asks that answerer.
-No case is about hours, since no version of the question is given the time.
+No version of the question is given the time, so a case whose direction names a computer's hours expects them to decide nothing: the task is neither held nor kept off a computer for them.
 A case about someone using a computer sets each computer's `using`,
 expects `hold` for a task the directions keep off every computer now,
 and may name the computers its directions keep new work off now (`keptOff`);
@@ -365,6 +365,12 @@ it lands at least as many tasks right as the two questions with no more confiden
 lands at least 95% of the reserved-computer held-out cases right with no normal or low priority task started on the reserved computer,
 and lands at least 95% of the presence held-out cases right with no task started on a computer someone's use keeps it off.
 A new version of the signals also meets the version it replaces on the same cases: at least as many ordinary tasks landed right, with no more confident wrong picks.
+On cases whose directions name a computer's hours, it lands at least 95% right and holds no task for them.
+Each version is scored over three rounds, a number fixed before the first, and every round is reported.
+The rounds are read together, since one miss in a set of twelve cases puts a round under 95%:
+every ask counts toward a share, and a reply that cannot be read counts as a miss.
+A reserved case names the computer the usual rules would start its task on (`usual`) and the reserved one as `keptOff`,
+so `startedKeptOff` also counts a start the usual rules make there after such a reply, which `reservedStarted`, about answers alone, does not.
 
 `pnpm score:awake --cases <cases.jsonl> [--split <name>] [--model <Claude model>] [--out report.json]` scores the awake question through the real low-tier Claude adapter, over labeled cases of a computer, its power source, the local time and the standing directions, each labeled keep, sleep or usual for plugged in and for battery, with whether the answer depends on the time and with the direction that decided.
 A decided power source is the positive class: precision counts decided answers that match the label, recall the labeled decisions answered right, F1 combines them, and accuracy needs both power sources, the time answer and the deciding direction right.

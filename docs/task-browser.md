@@ -488,7 +488,11 @@ A field's new text is marked as the crewmate's own in its current ref book, as o
 ### A list's option
 
 A native `<select>` takes the option in the page, with the `input` and `change` events a person's pick sends.
-A list the page draws itself, a `listbox` or `combobox` with `option` roles, is picked with real input, since it may listen for nothing but the pointer (`CHOOSE_OPTION`, `src/main/host/pageChoose.ts`):
+A list the page draws itself,
+a `listbox` or `combobox` with `option` roles,
+is picked with real input,
+since it may listen for nothing but the pointer (`CHOOSE_OPTION`,
+`src/main/host/pageChoose.ts`):
 
 - The options are the element's own and those of each list it reaches: what it, or an element inside it or inside a list already reached, names in `aria-controls` or `aria-owns`.
   A list drawn elsewhere in the page is found this way, and only the options the page shows count.

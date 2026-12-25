@@ -186,7 +186,8 @@ describe("the load wrapper's started signal", () => {
  * interrupt that wait and lose nothing. The scheduler may still run it between the signal and the
  * run's end, so only rounds where its switch count stood still from before the signal until the
  * run had ended are judged; on hosted Linux runners main's wrapper ended 255 in all 100 rounds
- * held off its processor by a real-time program.
+ * held off its processor by a real-time program. The second case holds the wrapper at the line
+ * after its interrupted wait, where a run that ends still has its status.
  * Failure: a signalled run whose status bash lost ends 255 or unsaid, or a program that catches
  * the signal and exits with its own status is reported as ended by the signal.
  */
@@ -198,7 +199,7 @@ describe("the load wrapper's status after an outside signal", () => {
     { name: "TERM", status: 143 },
   ] as const;
 
-  function signalled(program: string) {
+  function signalled(program: string, env: Record<string, string> = {}) {
     const dir = scratchDir("infinitary-load-signalled-");
     const wrapper = standInWrapper(dir, "printf 'state: running\\nhold: stand-in\\n'");
     const mark = `signalled-mark-${process.pid}-${Date.now()}`;
@@ -210,7 +211,7 @@ describe("the load wrapper's status after an outside signal", () => {
         `${program};console.log(process.ppid);process.stdin.resume();process.stdin.on('end',()=>process.exit(0))`,
         mark,
       ],
-      { cwd: dir, env: hostEnv({ INFINITARY_LOAD_HOLD: "" }), stdio: "pipe" },
+      { cwd: dir, env: hostEnv({ INFINITARY_LOAD_HOLD: "", ...env }), stdio: "pipe" },
     );
     let output = "";
     let errors = "";
@@ -237,7 +238,7 @@ describe("the load wrapper's status after an outside signal", () => {
   // Linux alone collects the ended run in a wait its signal then interrupts, and alone has these
   // scheduling commands.
   it.runIf(process.platform === "linux").each(SIGNALS)(
-    "ends with $name's own status and says so when it and the run's end reach the wrapper together",
+    "ends with the signal's status and says so when $name and the run's end reach the wrapper together",
     async ({ name, status }) => {
       const exec = promisify(execFile);
       const cpu = /^Cpus_allowed_list:\s*(\d+)/m.exec(
@@ -300,7 +301,14 @@ describe("the load wrapper's status after an outside signal", () => {
   );
 
   it.each(SIGNALS)("keeps the program's own status when it catches $name", async ({ name }) => {
-    const run = signalled(`process.on('SIG${name}',()=>process.exit(7))`);
+    // Bash runs this file first, so the outer wrapper pauses between its interrupted wait and
+    // its look at whether the run still lives: the run ends there with its status still kept.
+    const hook = join(scratchDir("infinitary-load-gap-"), "hook");
+    writeFileSync(
+      hook,
+      `trap 'case $stopped:$BASH_COMMAND in ?*:"kill -0 \\"\\$child\\""*) sleep 1 ;; esac' DEBUG\n`,
+    );
+    const run = signalled(`process.on('SIG${name}',()=>process.exit(7))`, { BASH_ENV: hook });
     try {
       await run.leader();
       run.child.kill(`SIG${name}`);

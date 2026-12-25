@@ -28,7 +28,8 @@ import XCTest
     /// touches the sound session at a moment when a call is on.
     func testARecordingLetsTheSoundGoAtEachStopAndNeverTouchesACalls() async throws {
         let window = try await shownWindow()
-        defer { window.isHidden = true; window.rootViewController = nil }
+        // Out of the scene as well as hidden, or the next window test fails (PhoneCardDeckPlaceTests).
+        defer { window.isHidden = true; window.rootViewController = nil; window.windowScene = nil }
         for sounding in [true, false] {
             let bytes = try bytes(sounding: sounding)
             for calls in 0..<16 {
@@ -38,8 +39,6 @@ import XCTest
                     bytes: bytes, onCall: { phone.onCall },
                     ready: { phone.asked.append($0 ? "ready" : "ready mixing") }, end: { phone.asked.append("let go") })
                 let player = try XCTUnwrap(recording).player
-                // The recording is a tone, which a simulator would play on its Mac.
-                player.isMuted = true
                 let started = "sounding: \(sounding), a call on at each moment: \(onCall)"
                 func asked(_ moment: Int, _ expected: String?) {
                     XCTAssertEqual(phone.asked, onCall[moment] ? [] : expected.map { [$0] } ?? [], "moment \(moment), \(started)")
@@ -51,6 +50,10 @@ import XCTest
                 await recording?.readySound()
                 asked(0, sounding ? "ready" : "ready mixing")
 
+                // The check's simulators have no sound output, where a sound track starts and never plays on, so once the
+                // recording is read as one with sound only its pictures play.
+                try await wait("The recording never loaded, \(started)") { player.currentItem?.tracks.isEmpty == false }
+                for track in player.currentItem?.tracks ?? [] where track.assetTrack?.mediaType == .audio { track.isEnabled = false }
                 window.rootViewController = UIHostingController(
                     rootView: CardRecordingPlayer(recording: try XCTUnwrap(recording), play: true))
                 // From here only the viewer keeps the recording, as in the app.

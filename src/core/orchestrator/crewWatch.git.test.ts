@@ -48,6 +48,7 @@ import { ciFactOf } from "./ciFact";
 import type { CrewmateSpec } from "./crewSession";
 import { QUIET_CARD_MS } from "./crewWatch";
 import { CHECK_OBSERVATIONS_LEAD } from "./deliveryWakes";
+import { quietLookWait } from "./quietLook";
 import { renderWake } from "./wakes";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -848,6 +849,55 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
       ciRepair: { failures: [{ headSha: forge.headSha, checks: ["lint"] }] },
     });
     expect(tasks.get(taskId)?.delivery?.ciWatch).toBeUndefined();
+  });
+
+  // Outside request #1748's plan: told once at the two-hour bound, a crewmate waiting on checks
+  // that only run on is moving, so the idle ladder nudges nobody, wakes no first mate and shows
+  // no stall card, and its report wakes nobody; a run that never ends is quiet for 24 hours.
+  it("leaves everyone quiet while checks only run on past the bound, then wakes at their end", async () => {
+    const { crewmate, forge, taskId, tasks, specs, sorts, ops, supervisor, at } = await waiting();
+    const record = () => tasks.get(taskId) as TaskRecord;
+    const prompts = crewmate.promptCalls.length;
+    const endTurn = async () => {
+      crewmate.emit({ type: "assistant_delta", taskId, text: "I wait for the checks." });
+      crewmate.emit({ type: "turn_end", taskId });
+      crewmate.finishPrompt();
+      await tick();
+    };
+    await at(minutes(120));
+    expect(crewmate.promptCalls).toHaveLength(prompts + 1);
+    expect(crewmate.promptCalls.at(-1)).toContain("say so with report needs_firstmate");
+    expect(await specs[0]?.onCheckChange?.()).toContain("past the app's two-hour watch");
+    await endTurn();
+    expect(sorts.at(-1)).toEqual({ taskId, verdict: "routine", rule: "still-moving" });
+
+    for (let minute = 121; minute <= 220; minute++) await at(minutes(minute));
+    expect(crewmate.promptCalls).toHaveLength(prompts + 1);
+    expect(crewmate.steer).not.toHaveBeenCalled();
+    expect(ops).toEqual([]);
+    expect(supervisor.cards.snapshot()).toEqual([]);
+    expect(record().delivery?.ciWatch).toBeUndefined();
+    expect(supervisor.postures.workPosture(record()).reason).toBe("checks");
+    expect(quietLookWait(record())).toEqual({ kind: "checks" });
+
+    forge.states = ["success", "success"];
+    for (let minute = 221; minute <= 230; minute++) await at(minutes(minute));
+    expect(crewmate.promptCalls).toHaveLength(prompts + 2);
+    await endTurn();
+    expect(supervisor.postures.workPosture(record()).reason).not.toBe("checks");
+  });
+
+  it("speaks again about checks that still run a day after their watch began", async () => {
+    const { crewmate, taskId, tasks, supervisor, at } = await waiting();
+    await at(minutes(120));
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.finishPrompt();
+    await tick();
+    await at(minutes(23 * 60));
+    const reason = () => supervisor.postures.workPosture(tasks.get(taskId) as TaskRecord).reason;
+    expect(reason()).toBe("checks");
+    await at(minutes(24 * 60 + 5));
+    expect(reason()).not.toBe("checks");
   });
 
   it("a new push re-arms the watch for the new head, and only the new head is woken about", async () => {

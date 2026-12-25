@@ -2856,6 +2856,15 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   on a pushed branch it arms a watch,
   and a crewmate that reads it itself gets a watch either way.
   A new version, a finished run or an accepted rerun drops the record.
+  While a good reading since then says they run on,
+  the task still waits on its checks (`checksFollowed`,
+  `src/core/tasks/checksFollowed.ts`):
+  every reader of a watched check asks there,
+  so the idle ladder nudges nobody and shows no stall card,
+  the task reads Waiting for checks,
+  a reworked merge card stays aside and the quiet look goes on.
+  That ends 24 hours after the watch began, as every watch does, so a run that never ends is heard of again.
+  A plain report wakes nobody meanwhile, so the bound's wake and `check_change` ask for `needs_firstmate` when the checks will never finish, and both say what the app still sends (`stillReadWords`).
 - **A branch-only change** (INF-6241),
   the pushed branch of a project that merges in batches of its own,
   once a reading has named its version (`readsBranch`),
@@ -2887,7 +2896,12 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   A wake recorded before the early wake existed, named `check-watch:<head>:<since>`, still counts as the end wake.
   The watch relays failure states without deciding readiness; the fact reader retains any explicit allowed-to-fail metadata.
   The early wake spends no repair round and does not change how a pull request goes green.
-- **The idle ladder** reads a standing watch as the task moving (`Witnesses.checksWatched`, `docs/report-sort.md`): the crewmate that ends its turn to wait is neither nudged nor reported stuck, and its report wakes nobody until the checks finish.
+- **The idle ladder** reads a standing watch,
+  or checks running on past its bound,
+  as the task moving (`Witnesses.checksWatched`,
+  `docs/report-sort.md`):
+  the crewmate that ends its turn to wait is neither nudged nor reported stuck,
+  and its report wakes nobody until the checks finish.
   The early wake does not clear the watch, so the task still reads Waiting for checks.
 
 ## Comments on a pull request

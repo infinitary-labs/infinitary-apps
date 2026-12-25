@@ -61,7 +61,7 @@ import {
   type WatchedCheck,
   type WatchedReading,
 } from "./checkWatch";
-import { manualHoldWords } from "./deliveryWakes";
+import { manualHoldWords, neverFinishWords, stillReadWords } from "./deliveryWakes";
 import { atPublishedHead, observeHandoff } from "./draftHandoff";
 import type { DraftReadiness } from "./draftReadiness";
 import type { MainBranchReading } from "./mainCheckWake";
@@ -238,7 +238,7 @@ export class ChangeChecks {
         if (change) this.missingOnce.delete(taskId);
         else if (
           current.number === undefined &&
-          record.delivery?.ciWatch &&
+          (record.delivery?.ciWatch || record.delivery?.ciToldRunning) &&
           !this.missingOnce.has(taskId)
         ) {
           this.missingOnce.add(taskId);
@@ -793,7 +793,7 @@ export class ChangeChecks {
           ...(empty
             ? emptyWords(audience, change.number === undefined)
             : stillRunning && !watched && after?.ciToldRunning?.head === change.headSha
-              ? [pastWatchWords(audience)]
+              ? [pastWatchWords(audience, change.number === undefined)]
               : watchWords(forge, audience, watched, earlyOwed)),
           ...(audience === "crewmate" && !stillRunning && checksWaitingToStart(checks.items).length
             ? [manualHoldWords(checks.items.filter(waitsToStart))]
@@ -1453,12 +1453,12 @@ function watchWords(
 }
 
 /** A reading whose checks only run on past the two-hour watch the crewmate was told ended. */
-function pastWatchWords(audience: Audience): string {
+function pastWatchWords(audience: Audience, branch: boolean): string {
   return audience === "crewmate"
     ? // i18n-exempt: served to the crewmate in check_change's answer
-      "These checks still run past the app's watch of this version, which it told you of, so their running on sends no more messages. The app still reads them every few minutes and wakes you when a check is new, a result changes or they finish. Report that you wait for them, or a blocker if they will never finish."
+      `These checks still run past the app's two-hour watch of this version, which it told you of. ${stillReadWords(branch, "you")} Report that you wait for them and end your turn. ${neverFinishWords()}`
     : // i18n-exempt: served to the first mate in a check reading
-      "These checks still run past the host's watch of this version, and the crewmate was told once. The host still reads them every few minutes and wakes the crewmate when a check is new, a result changes or they finish.";
+      `These checks still run past the app's two-hour watch of this version, and the crewmate was told once. ${stillReadWords(branch, "the crewmate")}`;
 }
 
 const MERGED_FOR_FIRSTMATE =

@@ -512,7 +512,7 @@ export class CheckWatcher {
         arms = !onPull;
         if (onPull && checks)
           this.host.tasks.delivery.recordChangeEvidence(taskId, {
-            ciToldRunning: toldRunningAt(checks),
+            ciToldRunning: toldRunningAt(checks, told),
           });
       } else {
         // A conflicting pull request would end the watch at its first read,
@@ -739,13 +739,13 @@ export class CheckWatcher {
       );
     // Before the wake, so a restart between the two never tells it twice.
     const last = after.delivery?.checks;
-    if (
+    const runsOn =
       !inBound &&
       last?.headSha === current.head &&
-      (read.kind === "failed" || (read.kind === "pending" && ownPending(read).length > 0))
-    )
+      (read.kind === "failed" || (read.kind === "pending" && ownPending(read).length > 0));
+    if (runsOn)
       this.host.tasks.delivery.recordChangeEvidence(taskId, {
-        ciToldRunning: toldRunningAt(last),
+        ciToldRunning: toldRunningAt(last, { since: current.since, at: now }),
       });
     switch (read.kind) {
       case "pending": {
@@ -766,6 +766,7 @@ export class CheckWatcher {
                   }
                 : {}),
               ...(read.noneStarted ? { noneStarted: true } : {}),
+              ...(runsOn ? { stillRead: true } : {}),
               ...(read.branch ? { branch: true } : {}),
               ...(read.batch ? { batch: read.batch } : {}),
             },

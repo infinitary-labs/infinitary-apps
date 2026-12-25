@@ -936,7 +936,12 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
   it("lets an accepted rerun be watched again after the notice that its checks still ran", async () => {
     const { write, tasks } = await fixture();
     seedDelivery(tasks, "task-1", {
-      ciToldRunning: { head: "a".repeat(40), checks: [{ name: "linux", state: "pending" }] },
+      ciToldRunning: {
+        head: "a".repeat(40),
+        since: 0,
+        at: 1,
+        checks: [{ name: "linux", state: "pending" }],
+      },
     });
     await write.run({
       method: "POST",

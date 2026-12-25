@@ -194,7 +194,7 @@ it.each(KINDS.flatMap((kind) => EVENTS.map((first) => [kind, first] as const)))(
             expect(await run.reads(), why).toContain(
               news > 0 && kind === "pushed branch"
                 ? "The app is watching these checks"
-                : "still run past the app's watch",
+                : "still run past the app's two-hour watch",
             );
             run.answer();
           }

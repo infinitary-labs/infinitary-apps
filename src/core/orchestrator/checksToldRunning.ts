@@ -14,8 +14,13 @@ function facts(items: Checked["items"]): Checked["items"] {
 }
 
 /** What the crewmate knows once told that the checks of `reading` still run. */
-export function toldRunningAt(reading: Checked): ChecksToldRunning {
+export function toldRunningAt(
+  reading: Checked,
+  watch: Pick<ChecksToldRunning, "since" | "at">,
+): ChecksToldRunning {
   return {
+    since: watch.since,
+    at: watch.at,
     head: reading.headSha,
     checks: facts(reading.items).map(({ name, state, manual }) => ({
       name,

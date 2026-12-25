@@ -218,9 +218,6 @@ describe("CheckWatcher", () => {
     expect(reads).toHaveLength(2);
   });
 
-  // The merge batch's check-refresh journey (tests/e2e/check-refresh.spec.ts)
-  // aged a reading the turn-end read had just recorded, and the quiet refresh
-  // waited five more minutes: that pass's own mark outlived the reading.
   // Outside request #1748's plan: a watch on a conflicting pull request ends at its first read, so
   // one armed at a recorded version would wake the crewmate again after each of its answers.
   it("arms no watch on checks running at a recorded version that conflicts with its base", async () => {
@@ -244,6 +241,9 @@ describe("CheckWatcher", () => {
     expect(steers).toEqual([]);
   });
 
+  // The merge batch's check-refresh journey (tests/e2e/check-refresh.spec.ts)
+  // aged a reading the turn-end read had just recorded, and the quiet refresh
+  // waited five more minutes: that pass's own mark outlived the reading.
   it("counts the quiet refresh from a recorded reading's own time, whichever pass read it", async () => {
     const { tasks, reads, at, start, answer } = setup();
     seedDelivery(tasks, "t1", { ciWatch: undefined, ci: "green", ciAt: start, prNumber: 7 });

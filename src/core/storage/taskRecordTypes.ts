@@ -1050,6 +1050,10 @@ export type CiWatch = {
 /** The version whose checks still ran at the watch's bound, and each check as the crewmate last heard it. */
 export type ChecksToldRunning = {
   head: string;
+  /** When the watch that ended began. */
+  since: number;
+  /** When it ended: a reading from then on says the checks can still be read. */
+  at: number;
   checks: { name: string; state: string; manual?: boolean }[];
 };
 

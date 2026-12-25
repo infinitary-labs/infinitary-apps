@@ -31,11 +31,11 @@ vi.setConfig({ testTimeout: 10_000 });
 // restart, a merged batch and a change that moves during a check, and gives a reason to a change
 // a finished check left out.
 
-const title = (at: Host, approvedAt = 3_000) =>
+const title = (at: Host, approvedAt = 3_000, text = "Report") =>
   change(at, {
     taskId: "task-title",
     title: "feat(report): title",
-    files: { "src/title.ts": "export const title = 'Report';\n" },
+    files: { "src/title.ts": `export const title = '${text}';\n` },
     approvedAt,
   });
 
@@ -153,7 +153,8 @@ describe("the last finished check of the waiting line", () => {
       undefined,
       undefined,
       undefined,
-      () => reads.length === 1 && home.set({ line: [first, second, title(at)] }),
+      // Another text: git gives the same edit committed twice within a second one commit id.
+      () => reads.length === 1 && home.set({ line: [first, second, title(at, 3_000, "Totals")] }),
     );
     await home.run();
     expect(panel(home.record(), home).line).toEqual([

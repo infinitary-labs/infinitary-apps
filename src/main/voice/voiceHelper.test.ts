@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import {
   RECOGNIZER_IDLE_MS,
-  RECOGNIZER_LIMITS_MS,
+  RECOGNIZER_LIMIT_MS,
   RecognizerError,
   recognizerPlaceFor,
 } from "@shared/voiceRecognizer";
@@ -27,7 +27,12 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock("electron", () => ({ utilityProcess: { fork: fixture.fork } }));
 
-import { createVoiceHelper, type VoiceHelperOptions } from "./voiceHelper";
+import {
+  createVoiceHelper,
+  endsOnDictationOff,
+  type VoiceHelperOptions,
+  withFailuresLogged,
+} from "./voiceHelper";
 
 function forked(index: number): FakeChild {
   const child = fixture.children[index];
@@ -125,7 +130,7 @@ describe("the voice helper process", () => {
     const words = helper.transcribe(new Float32Array(8));
     const stuck = forked(0);
     expect(stuck.sent.map((request) => request.type)).toEqual(["init", "transcribe"]);
-    vi.advanceTimersByTime(RECOGNIZER_LIMITS_MS.load - 1);
+    vi.advanceTimersByTime(RECOGNIZER_LIMIT_MS - 1);
     expect(stuck.ended).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(stuck.ended).toHaveBeenCalledOnce();
@@ -140,19 +145,19 @@ describe("the voice helper process", () => {
     await expect(next).resolves.toBe("Please fix the login page.");
   });
 
-  it("#1686: gives a transcription on a loaded model its own limit, started once the warm-up answered", async () => {
+  it("#1686: starts a waiting transcription's limit only once the warm-up ahead of it answered", async () => {
     const helper = createVoiceHelper(options);
     const warm = helper.warmUp();
     const words = helper.transcribe(new Float32Array(8));
     const child = forked(0);
-    vi.advanceTimersByTime(RECOGNIZER_LIMITS_MS.load - 1);
+    vi.advanceTimersByTime(RECOGNIZER_LIMIT_MS - 1);
     child.reply(0, { type: "ready" });
     await warm;
-    vi.advanceTimersByTime(RECOGNIZER_LIMITS_MS.transcribe - 1);
+    vi.advanceTimersByTime(RECOGNIZER_LIMIT_MS - 1);
     expect(child.ended).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(child.ended).toHaveBeenCalledOnce();
-    await expect(words).rejects.toThrow("The voice recognizer took longer than 120 s");
+    await expect(words).rejects.toThrow("The voice recognizer took longer than 240 s");
   });
 
   it("keeps the speech library's load failure and an unexpected exit in the voice log", () => {
@@ -282,5 +287,41 @@ describe("a graphics card too small for the model", () => {
     forked(0).reply(0, { type: "error", message: "no adapter" });
     await expect(words).rejects.toThrow("no adapter");
     expect(fixture.fork).toHaveBeenCalledOnce();
+  });
+});
+
+// #1686: Dictation off left a stuck helper using the processor until the app quit, whichever
+// way it was turned off; the shell broadcasts every dictation change this way.
+describe("the voice helper and Dictation off", () => {
+  it("ends the helper when a broadcast turns Dictation off, and leaves it for Dictation on", () => {
+    const release = vi.fn();
+    const follow = endsOnDictationOff({ release });
+    follow("inf:settings:dictation", { enabled: true, key: "ControlRight" });
+    follow("inf:voice:progress", { fraction: 1 });
+    expect(release).not.toHaveBeenCalled();
+    follow("inf:settings:dictation", { enabled: false, key: "ControlRight" });
+    expect(release).toHaveBeenCalledOnce();
+  });
+});
+
+// The goal asks for the helper's load and inference errors in the voice log.
+describe("the voice log of the helper's requests", () => {
+  it("keeps a failed warm-up and a failed transcription with their errors, and fails them as before", async () => {
+    const log = vi.fn();
+    const logged = withFailuresLogged(
+      {
+        warmUp: () => Promise.reject(new Error("no adapter")),
+        transcribe: () => Promise.reject(new Error("The voice helper stopped working.")),
+      },
+      log,
+    );
+    await expect(logged.warmUp()).rejects.toThrow("no adapter");
+    await expect(logged.transcribe(new Float32Array(8))).rejects.toThrow(
+      "The voice helper stopped working.",
+    );
+    expect(log.mock.calls).toEqual([
+      ["The warm-up failed: no adapter"],
+      ["The transcription failed: The voice helper stopped working."],
+    ]);
   });
 });

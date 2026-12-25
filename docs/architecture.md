@@ -541,9 +541,9 @@ Persistence:
   The recognizer answers one request at a time,
   so only the oldest pending one runs,
   and it alone has a time limit,
-  started when it becomes the oldest (`RECOGNIZER_LIMITS_MS`):
-  four minutes for one that loads the model (the warm-up,
-  or a fresh recognizer's first transcription) and two for a transcription of one piece on a loaded model.
+  started when it becomes the oldest:
+  four minutes for every request (`RECOGNIZER_LIMIT_MS`),
+  so a slow card keeps a whole 120 s piece's words.
   Past it the recognizer is ended as Dictation off ends it, so every pending request fails, the window says it could not transcribe, and the next press starts a fresh one (#1517, #1686).
 - **Quality guards**: RMS silence gate (0.006), 0.4 s minimum clip for holds (not toggled or explicitly accepted recordings), whole-transcript stock-hallucination filter (letters of every script count, so a transcript in another script is never read as empty), warm-up inference, capture-before-warm-up ordering.
 - **Graphics gate**: no graphics card or WebGPU where the model runs → the voice affordance hides entirely (the captain's answer for Linux too).

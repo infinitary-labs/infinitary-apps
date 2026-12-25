@@ -318,15 +318,13 @@ export const RECOGNIZER_IDLE_MS = 3 * 60_000;
 
 /**
  * How long one request may take once it is the recognizer's current one
- * (#1517, #1686). A request that loads the model - the warm-up, or a
- * transcription a fresh recognizer gets first - reads 1.6 GB from disk and
- * compiles the graphics card's shaders, so it gets `load`; a transcription
- * of one piece (at most 120 s of audio, `recordingPieces.ts`) on a loaded
- * model takes seconds on a graphics card, so it gets `transcribe`. A pass
- * on a software adapter, which runs on the processor, or a pass that never
- * ends, outlasts both.
+ * (#1517, #1686): the same for every request, so a slow graphics card that
+ * loads the model or works through a whole 120 s piece (`recordingPieces.ts`)
+ * keeps its words, while a pass on a software adapter, which runs on the
+ * processor, or one that never ends, is ended (the captain's choice of one
+ * 4-minute limit on INF-13616's review).
  */
-export const RECOGNIZER_LIMITS_MS = { load: 4 * 60_000, transcribe: 2 * 60_000 } as const;
+export const RECOGNIZER_LIMIT_MS = 4 * 60_000;
 
 /** The error what was pending gets when the current request outlasted its limit. */
 export function recognizerTimedOut(limitMs: number): Error {
@@ -336,7 +334,6 @@ export function recognizerTimedOut(limitMs: number): Error {
 }
 
 type Pending = {
-  kind: RecognizerRequest["type"];
   resolve: (text: string) => void;
   reject: (error: Error) => void;
 };
@@ -350,15 +347,13 @@ type Pending = {
  * The recognizer answers its requests one at a time, in the order they were
  * sent (`createRecognizerHandler`), so only the oldest pending request is
  * running; the rest wait behind it. That one alone has a limit
- * (`RECOGNIZER_LIMITS_MS`), started when it becomes the oldest. Past it the
+ * (`RECOGNIZER_LIMIT_MS`), started when it becomes the oldest. Past it the
  * recognizer is ended as `release` ends it, so everything pending fails, the
  * window shows its could-not-transcribe line, the processor or graphics card
  * it held is freed, and the next request starts a fresh recognizer.
  */
 export class RecognizerClient {
   private connection: RecognizerConnection | null = null;
-  /** Whether the current recognizer has answered a request, so its model is loaded. */
-  private loaded = false;
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
   private limitTimer: ReturnType<typeof setTimeout> | null = null;
   /** The request the running limit is for. */
@@ -370,7 +365,7 @@ export class RecognizerClient {
   constructor(
     private readonly start: StartRecognizer,
     private readonly idleMs = RECOGNIZER_IDLE_MS,
-    private readonly limits: { load: number; transcribe: number } = RECOGNIZER_LIMITS_MS,
+    private readonly limitMs = RECOGNIZER_LIMIT_MS,
   ) {}
 
   /** Loads the model and primes WebGPU once per recognizer. Safe to call repeatedly. */
@@ -389,7 +384,6 @@ export class RecognizerClient {
     this.cancelLimit();
     const connection = this.connection;
     this.connection = null;
-    this.loaded = false;
     connection?.stop();
     for (const pending of this.pending.values()) pending.reject(error);
     this.pending.clear();
@@ -413,13 +407,14 @@ export class RecognizerClient {
       this.cancelLimit();
       return;
     }
-    const [id, { kind }] = oldest.value;
+    const [id] = oldest.value;
     if (this.limitFor === id) return;
     this.cancelLimit();
-    const limitMs =
-      kind === "transcribe" && this.loaded ? this.limits.transcribe : this.limits.load;
     this.limitFor = id;
-    this.limitTimer = setTimeout(() => this.release(recognizerTimedOut(limitMs)), limitMs);
+    this.limitTimer = setTimeout(
+      () => this.release(recognizerTimedOut(this.limitMs)),
+      this.limitMs,
+    );
   }
 
   private releaseWhenIdle(): void {
@@ -429,7 +424,6 @@ export class RecognizerClient {
       this.idleTimer = null;
       const connection = this.connection;
       this.connection = null;
-      this.loaded = false;
       connection?.stop();
     }, this.idleMs);
   }
@@ -444,10 +438,8 @@ export class RecognizerClient {
         if (!pending) return;
         this.pending.delete(response.id);
         if (response.type === "error") pending.reject(new RecognizerError(response.message));
-        else {
-          this.loaded = true;
-          pending.resolve(response.type === "result" ? response.text : "");
-        }
+        else if (response.type === "result") pending.resolve(response.text);
+        else pending.resolve("");
         this.limitOldest();
         this.releaseWhenIdle();
       },
@@ -466,7 +458,7 @@ export class RecognizerClient {
     this.cancelIdle();
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { kind: request.type, resolve, reject });
+      this.pending.set(id, { resolve, reject });
       try {
         this.ensure().post({ ...request, id });
         this.limitOldest();

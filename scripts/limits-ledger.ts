@@ -36,7 +36,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // adapter outlasted 20 minutes, and one that never ended held every later
   // request behind it (#1517, #1686).
   "src/shared/voiceRecognizer.ts": {
-    RECOGNIZER_LIMITS_MS: outside(
+    RECOGNIZER_LIMIT_MS: outside(
       "the recognizer is ended, the window says it could not transcribe, and the next press starts a fresh one; the person can still type",
     ),
   },

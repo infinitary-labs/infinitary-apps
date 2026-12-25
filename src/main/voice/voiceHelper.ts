@@ -1,3 +1,4 @@
+import type { DictationSettings } from "@shared/dictation";
 import {
   RecognizerClient,
   RecognizerError,
@@ -149,6 +150,41 @@ export class VoiceHelper {
       return this.run(call);
     }
   }
+}
+
+/**
+ * What the shell's broadcast of every dictation change does to the voice
+ * helper: Dictation off ends it, however it was turned off - this window,
+ * the first mate, a panel or another computer - so a pass still running
+ * stops using the graphics card or processor (#1686); the next press with
+ * Dictation on starts a fresh one.
+ */
+export function endsOnDictationOff(
+  helper: Pick<VoiceHelper, "release">,
+): (channel: string, payload: unknown) => void {
+  return (channel, payload) => {
+    if (channel === "inf:settings:dictation" && !(payload as DictationSettings).enabled)
+      helper.release();
+  };
+}
+
+/**
+ * The helper's requests with each failure kept in the voice log, where its
+ * error is still whole; the window only says it could not transcribe.
+ */
+export function withFailuresLogged(
+  helper: Pick<VoiceHelper, "warmUp" | "transcribe">,
+  log: (line: string) => void,
+): Pick<VoiceHelper, "warmUp" | "transcribe"> {
+  const logged = (request: string) => (error: unknown) => {
+    // i18n-exempt: a voice log line, never shown to a person
+    log(`The ${request} failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw error;
+  };
+  return {
+    warmUp: () => helper.warmUp().catch(logged("warm-up")),
+    transcribe: (audio) => helper.transcribe(audio).catch(logged("transcription")),
+  };
 }
 
 export function createVoiceHelper(options: VoiceHelperOptions): VoiceHelper {

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 /**
@@ -34,8 +34,8 @@ const ARCH_X64 = 1;
 /**
  * The newest Visual Studio installation's x64 runtime folder,
  * VC\Redist\MSVC\<version>\x64\Microsoft.VC14x.CRT: the redist folder
- * Visual Studio's Distributable Code list names, whose files ship unmodified. The version is the one the
- * installation names as its default, else the newest that has the folder.
+ * Visual Studio's Distributable Code list names, whose files ship unmodified.
+ * The version is the newest that has the folder.
  */
 function vcRuntimeFolder() {
   const programFiles = process.env["ProgramFiles(x86)"] ?? "C:\\Program Files (x86)";
@@ -66,9 +66,6 @@ function vcRuntimeFolder() {
     const crt = readdirSync(arch).find((name) => /^Microsoft\.VC14\d\.CRT$/.test(name));
     return crt ? join(arch, crt) : null;
   };
-  const defaultFile = join(install, "VC", "Auxiliary", "Build", "Microsoft.VCRedistVersion.default.txt");
-  const named = existsSync(defaultFile) ? crtIn(readFileSync(defaultFile, "utf8").trim()) : null;
-  if (named) return named;
   const versions = readdirSync(redist)
     .filter((name) => /^\d+(\.\d+)+$/.test(name))
     .sort((a, b) => b.localeCompare(a, "en", { numeric: true }));

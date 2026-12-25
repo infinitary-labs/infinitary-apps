@@ -170,6 +170,8 @@ export function startHomeTaskProtocol({
     browserDisabled: (taskId) => late.browserDisabled?.(taskId) === true,
     sessionsAhead: async (record, turns) => {
       await inTurns(crewActions.ahead(record), turns);
+      // Never `ahead`, which leaves the followers unread: a live session that grew before the
+      // page's `of` would then be parsed whole on one turn.
       await crewTurns.readAhead(record);
     },
     // What a crewmate did, from its kept session.

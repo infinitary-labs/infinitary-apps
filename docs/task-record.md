@@ -338,7 +338,11 @@ reads the turns on its main thread instead,
 4 MB at a time with other work between the steps,
 and a failed read of the rows costs only that wait.
 The row reads the task's history once for all its fields.
-The record's Timeline tab and the totals kept at a close still read the sessions on the main thread, and find a file kept when either way read it as it stands.
+A record a window or a phone opens,
+and the totals kept at a close,
+still read the sessions on the main thread,
+a slice per turn (`CrewTurnSpans.readAhead`),
+and find a file kept when either way read it as it stands.
 
 ### A finished task's time, kept
 

@@ -287,7 +287,7 @@ extension PhoneJourney {
             // In the column's margin, beside the pages.
             let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 8, dy: app.frame.midY))
             start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: travel)),
-                        withVelocity: XCUIGestureVelocity(rawValue: 150), thenHoldForDuration: 0.6)
+                        withVelocity: XCUIGestureVelocity(rawValue: phoneNoGlideSpeed), thenHoldForDuration: 0.6)
             waitForSteadyTarget(column)
             XCTAssertTrue(barShows ? tabs.waitForPresence(timeout: 5) : tabs.waitForAbsence(timeout: 5),
                           "The top bar is \(barShows ? "back" : "aside") after a \(travel) point drag")

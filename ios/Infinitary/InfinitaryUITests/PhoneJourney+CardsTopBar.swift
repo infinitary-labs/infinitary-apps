@@ -110,8 +110,8 @@ extension PhoneJourney {
             return ["full screen: the top bar was \(up ? "away" : "there") before \(step)"]
         }
         let travel = (scroll.frame.height * (up ? 1.0 / 3 : 1.0 / 6)).rounded()
-        // The finger goes down on the line it measures, one of the words standing whole in the half the drag leaves from,
-        // so the line has the travel's room ahead of it and stays in view to be read again.
+        // The finger goes down level with the line it measures, one of the words standing whole in the half the drag leaves
+        // from, so the line has the travel's room ahead of it and stays in view to be read again.
         let line = body.staticTexts.allElementsBoundByIndex.first { element in
             let frame = element.frame
             return frame.height > 0 && frame.minY > scroll.frame.minY + 8 && frame.maxY < scroll.frame.maxY - 8
@@ -119,10 +119,7 @@ extension PhoneJourney {
         }
         guard let line else { return ["full screen: no line of the words stood in view before \(step)"] }
         let before = line.frame.minY
-        let start = line.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: up ? -travel : travel)),
-                    withVelocity: XCUIGestureVelocity(rawValue: 300), thenHoldForDuration: 0.6)
-        waitForSteadyTarget(scroll)
+        dragInCardMargin(scroll, from: line.frame.midY, by: up ? -travel : travel, speed: phoneNoGlideSpeed)
         var problems: [String] = []
         if up ? !tabs.waitForAbsence(timeout: 5) : !tabs.waitForPresence(timeout: 5) {
             problems.append("full screen: \(step) left the top bar as it was")
@@ -131,6 +128,43 @@ extension PhoneJourney {
         let moved = line.frame.minY - before
         if abs(abs(moved) - travel) > 16 || (moved < 0) != up {
             problems.append("full screen: under \(step) a line moved \(moved) points for the finger's \(up ? -travel : travel)")
+        }
+        return problems
+    }
+
+    /// Drags the card's scroller by `travel` points from the height `y`, in the margin beside the words, where a slow
+    /// finger's first moments never count as a long press on a word.
+    private func dragInCardMargin(_ scroll: XCUIElement, from y: CGFloat, by travel: CGFloat, speed: CGFloat) {
+        let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: scroll.frame.minX + 8, dy: y))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: travel)),
+                    withVelocity: XCUIGestureVelocity(rawValue: speed), thenHoldForDuration: 0.6)
+        waitForSteadyTarget(scroll)
+    }
+
+    /// Reads down to the end of the words and says whether the top bar was away until then and back there. The last
+    /// stretch goes in short drags: a longer one pulls the words far enough past their end that their bounce back counts
+    /// as the upward travel that shows the bar, which would hide a broken end rule.
+    private func endOfTheWordsProblems(scroll: XCUIElement, body: XCUIElement, tabs: XCUIElement, box: XCUIElement) -> [String] {
+        for _ in 0..<20 {
+            let left = body.frame.maxY - scroll.frame.maxY
+            if left <= 0 { break }
+            let most = scroll.frame.height * 0.6
+            // A glide of the faster speed is up to 150 points, which near the end could carry the words to it.
+            dragInCardMargin(scroll, from: scroll.frame.minY + scroll.frame.height * 0.8, by: -max(40, min(left, most)),
+                             speed: left > most + 150 ? 300 : 60)
+        }
+        guard body.frame.maxY <= scroll.frame.maxY else { return ["full screen: the drags never reached the end of the words"] }
+        var problems: [String] = []
+        if tabs.exists { problems.append("full screen: the top bar was back before the end of the words") }
+        var still = false
+        for _ in 0..<20 where !still {
+            let before = body.frame.minY
+            dragInCardMargin(scroll, from: scroll.frame.midY, by: -36, speed: 60)
+            still = abs(body.frame.minY - before) < 1
+        }
+        if !still { problems.append("full screen: the words never came to rest at their end") }
+        if !tabs.waitForPresence(timeout: 5) || !box.waitForPresence(timeout: 5) || !box.isHittable {
+            problems.append("full screen: the end of the words did not bring the top bar and the row back")
         }
         return problems
     }
@@ -200,12 +234,10 @@ extension PhoneJourney {
         }
         // The plan's "the words do not move on screen while the edges move": a line under the finger travels as far as
         // the finger, as the drag steps the top bar aside and as a drag back brings it again, rather than the bar's
-        // height further. Each drag holds before it lifts, so no coast moves the words after it.
+        // height further.
         problems += fingerHoldsTheLine(scroll: scroll, body: body, tabs: tabs, up: true)
         problems += fingerHoldsTheLine(scroll: scroll, body: body, tabs: tabs, up: false)
-        // At the end of the words everything is back: the top bar, the row and the foot.
-        for _ in 0..<12 where !(tabs.exists && box.isHittable) { scroll.swipeUp(velocity: .fast); waitForSteadyTarget(scroll) }
-        if !tabs.exists || !box.isHittable { say("the end of the words did not bring the top bar and the row back") }
+        problems += endOfTheWordsProblems(scroll: scroll, body: body, tabs: tabs, box: box)
         picture("full-screen 5 at the end")
         settleCardScroll(scroll, body: body, up: false)
 

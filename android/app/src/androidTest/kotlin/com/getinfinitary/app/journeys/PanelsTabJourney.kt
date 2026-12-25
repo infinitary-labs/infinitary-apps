@@ -31,13 +31,14 @@ import kotlin.math.abs
  * on Hide; its taps open the seeded task's record and start a message; the self-deciding panel opens the tab only once it
  * says it shows, and its frame reaches neither the message bridge, the network, the parent page's origin nor a socket;
  * the runbook and Automation panels draw with Tasks and Activity left out; the desk's unasked change writes
- * nothing and its tap queues the task naming the panel; Batches' Pause and Resume change the computer's record; on a
- * phone, reading the column steps the top bar aside and back while the panels' titles move with the finger alone.
+ * nothing and its tap queues the task naming the panel; Batches' Pause and Resume change the computer's record.
  *
  * Where Android departs from the iPhone (docs/android.md, "Panels"): a tablet opens in the wide layout and stays there,
  * so on it every step reads the sidebar's Panels choice (`tabRes`), where the iPad turns to its side for two sidebar
  * steps; and the typing probe of a panel card's text box stays with the keyboard
  * parts, which own where a field sits against the keyboard.
+ *
+ * On a phone, reading the column steps the top bar aside and back while the panels' titles move with the finger alone.
  */
 @RunWith(AndroidJUnit4::class)
 class PanelsTabJourney : TalkJourney() {

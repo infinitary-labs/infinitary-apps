@@ -104,6 +104,7 @@ const ENDED_TEXT = "This Claude session has ended.";
 const STOPPED_TEXT = "Claude stopped before the turn finished.";
 
 /** The client's own shells: PowerShell stands in for Bash on a Windows computer without Git Bash. */
+// i18n-exempt: the client's tool names.
 const SHELL_TOOLS: ReadonlySet<string> = new Set(["Bash", "PowerShell"]);
 
 type Connection = {
@@ -532,6 +533,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
           try {
             return await connection.query.backgroundTasks(call.callId);
           } catch (caught) {
+            // i18n-exempt: a line in the client's log.
             this.note(`a waiting command was not moved to the background: ${String(caught)}`);
             return false;
           }

@@ -351,7 +351,15 @@ A task whose crewmate runs on another computer keeps its files there, which the 
 
 ## The picture check
 
-For a crewmate card whose action merges, `lintCrewmateCard` reads only what the body declares, under the Before and After headings (`COMPLETION_PICTURES_REFUSAL`, `src/core/pi/cardLint.ts`): a `data-inf-no-picture` element with words in it passes; otherwise After holds at least one picture, and when any After picture is not inside a `data-inf-new` element Before holds at least one too, or After holds a `<figure data-inf-compare>` pair, which shows its view's Before picture ("Before and After pictures").
+For a crewmate card whose action merges,
+`lintCrewmateCard` reads only what the body declares,
+under the Before and After headings (`COMPLETION_PICTURES_REFUSAL`,
+`src/core/pi/cardLint.ts`):
+a `data-inf-no-picture` element with words in it passes;
+otherwise After holds at least one picture,
+and when any After picture is not inside a `data-inf-new` element Before holds at least one too,
+or After holds a `<figure data-inf-compare>` pair,
+which shows its view's Before picture ("Before and After pictures").
 It never counts above one, never matches pictures to views and never reads the change.
 A demo counts by its poster, the one `<img>` in its figure, and only once the host verified the recording beside it ("What contains a body", "Demo recordings"), which happens before the check reads the card.
 A task at the Quick rigor level (the stamped tier on the task record) is exempt.
@@ -708,11 +716,32 @@ A past card's Copy keeps working, since copying answers nothing.
 ### Before and After pictures
 
 A view's Before and After pictures open as one picture split by a line, Before on the left and After on the right (INF-16998's approved plan; the captain: "the new mode should be the default").
-The card frame's bridge draws it (`FRAME_COMPARE_SCRIPT`, `src/shared/plugins/frameCompareScript.ts`), so every reader draws the same one: the window, a window on another computer, the iPhone, iPad and Android apps, a shared card and a past card.
+The card frame's bridge draws it (`FRAME_COMPARE_SCRIPT`,
+`src/shared/plugins/frameCompareScript.ts`),
+so every reader draws the same one:
+the window,
+a window on another computer,
+the iPhone,
+iPad and Android apps,
+a shared card and a past card.
 It reads two marks and nothing else:
 
-- a saved story's changed view whose pictures are all still pictures: the host marks its table `data-inf-compare` (`picturesOnly`, `src/core/forge/presentationTiers.ts`), and each row of two lone pictures becomes a pair; a recording, a new view, a map view and the pull request's description keep their tables;
-- `<figure data-inf-compare>` around exactly two `<img>`, Before first, with an optional `<figcaption>`, which any author may write; on a hand-written merge card the pair sits under After and the merge card's picture check counts it as that view's Before picture (`readPictureDeclaration`); the shape lint refuses a marked figure of another shape and names the repair (`unpairedCompareRefusal`, `src/core/pi/cardLint.ts`), and the crewmate's card rules and the first mate's composition guide say how (`CARD_AUTHORING`, `src/core/prompts/cardContract.ts`).
+- a saved story's changed view whose pictures are all still pictures:
+  the host marks its table `data-inf-compare` (`picturesOnly`,
+  `src/core/forge/presentationTiers.ts`),
+  and each row of two lone pictures becomes a pair;
+  a recording,
+  a new view,
+  a map view and the pull request's description keep their tables;
+- `<figure data-inf-compare>` around exactly two `<img>`,
+  Before first,
+  with an optional `<figcaption>`,
+  which any author may write;
+  on a hand-written merge card the pair sits under After and the merge card's picture check counts it as that view's Before picture (`readPictureDeclaration`);
+  the shape lint refuses a marked figure of another shape and names the repair (`unpairedCompareRefusal`,
+  `src/core/pi/cardLint.ts`),
+  and the crewmate's card rules and the first mate's composition guide say how (`CARD_AUTHORING`,
+  `src/core/prompts/cardContract.ts`).
 
 The bridge waits until both pictures decode; a pair whose picture fails to load stays as it was written.
 The same picture elements move into the pair, so the viewer's order and a note's place on a picture stay theirs, and the viewer names each by its side (`whereOf`).
@@ -732,7 +761,10 @@ The same picture elements move into the pair, so the viewer's order and a note's
   Each pair's header holds Before, a Slider and Side by side switch in its middle, and After.
   The switch flips only its own pair and stays in place; every pair opens on Slider, and Side by side draws the two pictures in two columns, each opening the viewer as any picture does.
 - **Words.**
-  The words come from the catalog in the frame's language (`cardCompare*`), carried on the document's `<html>` (`FRAME_COMPARE_WORDS_ATTRIBUTE`) and drawn from attributes, so the body's text holds none of them; a right-to-left language mirrors the pair.
+  The words come from the catalog in the frame's language (`cardCompare*`),
+  carried on the document's `<html>` (`FRAME_COMPARE_WORDS_ATTRIBUTE`) and drawn from attributes,
+  so the body's text holds none of them;
+  a right-to-left language mirrors the pair.
 
 ### Style
 

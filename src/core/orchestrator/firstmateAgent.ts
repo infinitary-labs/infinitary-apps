@@ -335,13 +335,21 @@ export class FirstmateAgent {
     );
     this.sourceRead = new SourceFactsRead(options.selfSourceFactsAsync, options.selfSourceStamp);
     this.seat = new FirstmateSeat(options, {
+      now: () => this.now(),
       running: () => this.engaged(),
       tools: (answerWhole, writingModel, commands) =>
         buildFirstmateTools(this.toolHost(), answerWhole, writingModel, commands),
       waitingOn: () => this.commandWaits.waitingOn(),
       sequences: () => this.inWords(() => this.context.servedSequences()),
       contextChanged: () => this.context.delivery.reset(),
-      sessionOpened: (conversation) => this.context.delivery.attach(conversation),
+      sessionOpened: (conversation) => this.context.sessionOpened(conversation),
+      conversationCut: async (conversation) => {
+        this.context.noteCut(conversation);
+        // The rows read ahead were for the context this complete one replaces.
+        if (options.mainThreadTurn)
+          await this.context.ahead.read(() => this.disposed || this.running);
+      },
+      conversationWhole: (conversation) => this.context.noteWhole(conversation),
       onSessionEvent: (event) => this.inWords(() => this.sessionEvent(event)),
       sessionReleased: () => this.inWords(() => this.ownTurns.released()),
       drain: () => this.drainInbox(),
@@ -437,6 +445,7 @@ export class FirstmateAgent {
       drain: () => this.drainInbox(),
     });
     this.events = new FirstmateSessionEvents({
+      now: () => this.now(),
       options,
       turn: this.turn,
       seat: this.seat,
@@ -1016,6 +1025,7 @@ export class FirstmateAgent {
     return (
       this.engaged() ||
       this.seat.creating !== undefined ||
+      this.seat.cutting !== undefined ||
       Boolean(this.seat.session?.isStreaming())
     );
   }

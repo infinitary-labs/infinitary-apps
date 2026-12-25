@@ -38,6 +38,7 @@ import type { DecisionStore } from "../storage/decisionStore";
 import type { HomeUsage } from "../storage/homeUsage";
 import type { InboxStore } from "../storage/inboxStore";
 import type { SettingsStore } from "../storage/settingsStore";
+import { FIRSTMATE_USAGE_TASK_ID, type UsageStore } from "../storage/usageStore";
 import type { KeptJobs } from "../tasks/keptJobs";
 import type { TaskService } from "../tasks/taskService";
 import type { ProjectChanges } from "../workspace/projectChanges";
@@ -110,6 +111,7 @@ export function startHomeFirstmate({
   sourceLocation,
   noteCutOff,
   recordUsage,
+  usageStore,
   ledger,
   preferences,
   personal,
@@ -177,6 +179,7 @@ export function startHomeFirstmate({
   sourceLocation: Parameters<typeof readSelfSourceAsync>[0];
   noteCutOff: HomeQuota["noteCutOff"];
   recordUsage: HomeUsage["recordUsage"];
+  usageStore: Pick<UsageStore, "cacheReadings">;
   ledger: Pick<DecisionStore, "recent" | "flagMissedEscalation">;
   preferences: ShellPreferencesService;
   personal: Pick<PersonalExtensions, "snapshot" | "remove" | "forgetPressed">;
@@ -289,7 +292,7 @@ export function startHomeFirstmate({
     mainThreadTurn: afterDueTimers,
     noteCutOff,
     // The orchestrator's own burn is tracked under the conversation surface.
-    recordUsage: ({ accountId, model, usage, wokenBy, observed, sessionId }) =>
+    recordUsage: ({ accountId, model, usage, wokenBy, observed, sessionId, requestStartedAt }) =>
       recordUsage({
         taskId: "firstmate",
         ...(accountId ? { accountId } : {}),
@@ -298,7 +301,12 @@ export function startHomeFirstmate({
         ...(wokenBy !== undefined ? { wokenBy } : {}),
         ...(observed ? { observed } : {}),
         ...(sessionId ? { sessionId } : {}),
+        ...(requestStartedAt !== undefined ? { requestStartedAt } : {}),
       }),
+    lastRequestAt: () => {
+      const last = usageStore.cacheReadings(FIRSTMATE_USAGE_TASK_ID, 1)[0];
+      return last && (last.requestStartedAt ?? last.at);
+    },
     supervisionLog: (limit) => ledger.recent(limit),
     flagMissedEscalation: (input) => ledger.flagMissedEscalation(input),
     flagDuplicate: (input) => supervisor.flagDuplicate(input),

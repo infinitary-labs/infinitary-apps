@@ -14,7 +14,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import { isCustomApiProvider } from "@shared/customApi";
-import { isMessageTooBig } from "@shared/plainProblem";
+import { isMessageTooBig, isProviderRefusal } from "@shared/plainProblem";
 import type { Reasoning } from "@shared/reasoning";
 import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import type { ServedInstructions, ServedMessage, ServedState } from "../orchestrator/seat";
@@ -51,6 +51,7 @@ import {
 import { inputTokens, LOCAL_CONTEXT_RESERVE, localInputFits } from "./ollamaStream";
 import { piCardWriter, replyEffort, type WireEffort } from "./piCardWriter";
 import { piSessionEvents } from "./piEvents";
+import { cutPiConversation } from "./piLateTurnCut";
 import { type PromptParts, refuseUnreadablePictures, toImageContents } from "./promptImages";
 import { requestClock, sentRequests } from "./requestClock";
 import type { ServedPrefix } from "./servedPrefix";
@@ -125,6 +126,8 @@ export class PiRollingSession implements ModelSession {
   private writer: WritingModel | undefined;
   /** What the newest request's payload sent as its level (`wireEffort`). */
   private sent: WireEffort | undefined;
+  /** The late turn's cut (`cutForLateTurn`), until the model answers in it. */
+  private cut: { undo: () => void } | undefined;
   private disposed = false;
   /** Includes host-side prompt preparation before Pi itself becomes busy. */
   private readonly promptFinishes = new Set<Promise<void>>();
@@ -417,12 +420,41 @@ export class PiRollingSession implements ModelSession {
         }
       }
     } finally {
+      this.settleRefusedCut();
       this.promptOpen = false;
       this.executing.clear();
       this.inToolBatch = false;
       this.promptFinishes.delete(promptFinished);
       finished();
     }
+  }
+
+  /** Pi's own edits to what the model reads (`piLateTurnCut.ts`): the same session and file go on. */
+  async cutForLateTurn(): Promise<boolean> {
+    if (this.disposed || this.promptOpen || this.session.isStreaming || this.cut) return false;
+    this.cut = cutPiConversation(this.session);
+    // A digest of the messages before the edits says nothing of the ones after.
+    if (this.cut) this.servedPrefix.release();
+    return this.cut !== undefined;
+  }
+
+  /**
+   * A cut the provider refused before any answer in it is taken back. The
+   * refused prompt stays on the branch the edits were made on, so its owner
+   * sends it again to the whole conversation. Any other failure, such as an
+   * outage, says nothing about the cut.
+   */
+  private settleRefusedCut(): void {
+    const cut = this.cut;
+    if (!cut || !isProviderRefusal(this.lastAssistant?.errorMessage)) return;
+    this.cut = undefined;
+    cut.undo();
+    this.servedPrefix.release();
+    this.tell({ type: "late_cut", outcome: "refused", inputLost: true });
+  }
+
+  private tell(event: SessionEvent): void {
+    for (const listener of [...this.readListeners]) listener(event);
   }
 
   /** The request the next prompt would send, as Pi's compactor counts it. */
@@ -768,7 +800,13 @@ export class PiRollingSession implements ModelSession {
     if (this.promptOpen && type === "message_end") {
       this.noteServed(event);
       const message = (event as { message?: AssistantMessage }).message;
-      if (message?.role === "assistant") this.lastAssistant = message;
+      if (message?.role === "assistant") {
+        this.lastAssistant = message;
+        if (this.cut && message.stopReason !== "error" && message.stopReason !== "aborted") {
+          this.cut = undefined;
+          this.tell({ type: "late_cut", outcome: "answered" });
+        }
+      }
     }
     if (this.promptOpen && this.failure === undefined && type === "turn_end") {
       this.countModelTurn(event);

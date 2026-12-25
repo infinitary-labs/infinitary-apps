@@ -193,7 +193,7 @@ test("an MCP server added from Settings by keys alone shows its own tools, and a
       actions.locator(`[data-integration-action="${NOTES_ADD_TOOL}"] [data-integration-rule]`),
     ).toHaveText(INTEGRATION_RULE_WORDS.ask);
     await expect(actions.locator('[data-integration-event="resource_changed"]')).toContainText(
-      INTEGRATIONS_MCP_WORDS.events,
+      sentenceCase(INTEGRATIONS_MCP_WORDS.events),
     );
     // The row's line never draws the command; the open row draws it whole under its actions.
     await expect(row).not.toContainText(runs);

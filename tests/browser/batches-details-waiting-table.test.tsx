@@ -182,3 +182,50 @@ test("at the narrowest a card is dragged, no column of the changes waiting or le
       host.getBoundingClientRect().right,
     );
 });
+
+/** Each space-separated word of a cell's own text, with the number of lines it is drawn on. */
+function wordLines(cell: Element): { word: string; lines: number }[] {
+  const found: { word: string; lines: number }[] = [];
+  const walker = cell.ownerDocument.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent ?? "";
+    for (const match of text.matchAll(/\S+/gu)) {
+      const range = cell.ownerDocument.createRange();
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      const tops = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+      found.push({ word: match[0], lines: tops.size });
+    }
+  }
+  return found;
+}
+
+// INF-16984: on a phone set to Japanese the card's State column read one character per line
+// (状/態, 未/確/認), as Chinese or Japanese text may break between any two characters once the
+// narrow card lets the state and joins wrap.
+for (const language of ["ja", "zh-Hans"]) {
+  for (const width of [CARD_DRAG_MIN, 360]) {
+    test(`in ${language} at ${width}px the state and joins break only between words`, () => {
+      const before = document.documentElement.lang;
+      document.documentElement.lang = language;
+      try {
+        const host = draw(width);
+        const table = host.querySelector<HTMLTableElement>("[data-batches-details-line] table");
+        const heads = [...(table?.tHead?.rows[0]?.cells ?? [])].slice(1);
+        const cells = [...(table?.tBodies[0]?.rows ?? [])].flatMap((row) => [
+          row.cells[2],
+          row.cells[3],
+        ]);
+        const broken = [...heads, ...cells]
+          .flatMap((cell) => (cell ? wordLines(cell) : []))
+          .filter((each) => each.lines !== 1);
+        expect(broken).toEqual([]);
+        expect(table?.getBoundingClientRect().right).toBeLessThanOrEqual(
+          host.getBoundingClientRect().right,
+        );
+      } finally {
+        document.documentElement.lang = before;
+      }
+    });
+  }
+}

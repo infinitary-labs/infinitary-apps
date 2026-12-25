@@ -4,7 +4,7 @@ reviewed ar/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d,27c9
 reviewed ar/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed ar/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed ar/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed ar/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed ar/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed ar/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed ar/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed de/projects.md #add-a-project read=184597076fa8c8a3 lines=248a86fa,e81a5778,45f1db04,108cfd65
@@ -13,7 +13,7 @@ reviewed de/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d,27c9
 reviewed de/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed de/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed de/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed de/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed de/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed de/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed de/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed es/projects.md #add-a-project read=184597076fa8c8a3 lines=248a86fa,e81a5778,45f1db04,108cfd65
@@ -22,7 +22,7 @@ reviewed es/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d,27c9
 reviewed es/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed es/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed es/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed es/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed es/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed es/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed es/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed fr/projects.md #add-a-project read=184597076fa8c8a3 lines=248a86fa,e81a5778,45f1db04,108cfd65
@@ -31,7 +31,7 @@ reviewed fr/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d,27c9
 reviewed fr/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed fr/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed fr/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed fr/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed fr/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed fr/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed fr/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed ja/projects.md #add-a-project read=184597076fa8c8a3 lines=248a86fa,e81a5778,45f1db04,108cfd65
@@ -40,7 +40,7 @@ reviewed ja/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d,27c9
 reviewed ja/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed ja/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed ja/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed ja/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed ja/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed ja/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed ja/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed ko/projects.md #add-a-project read=184597076fa8c8a3 lines=248a86fa,e81a5778,45f1db04,108cfd65
@@ -49,7 +49,7 @@ reviewed ko/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d,27c9
 reviewed ko/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed ko/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed ko/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed ko/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed ko/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed ko/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed ko/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed pt-br/projects.md #add-a-project read=184597076fa8c8a3 lines=248a86fa,e81a5778,45f1db04,108cfd65
@@ -58,7 +58,7 @@ reviewed pt-br/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d,2
 reviewed pt-br/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed pt-br/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed pt-br/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed pt-br/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed pt-br/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed pt-br/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed pt-br/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed ru/projects.md #add-a-project read=184597076fa8c8a3 lines=248a86fa,e81a5778,45f1db04,108cfd65
@@ -67,7 +67,7 @@ reviewed ru/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d,27c9
 reviewed ru/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed ru/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed ru/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed ru/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed ru/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed ru/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed ru/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed vi/projects.md #add-a-project read=184597076fa8c8a3 lines=248a86fa,e81a5778,45f1db04,108cfd65
@@ -76,7 +76,7 @@ reviewed vi/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d,27c9
 reviewed vi/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed vi/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed vi/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed vi/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed vi/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed vi/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed vi/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed zh-hans/projects.md #add-a-project read=184597076fa8c8a3 lines=248a86fa,e81a5778,45f1db04,108cfd65
@@ -85,7 +85,7 @@ reviewed zh-hans/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d
 reviewed zh-hans/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed zh-hans/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed zh-hans/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed zh-hans/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed zh-hans/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed zh-hans/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed zh-hans/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed zh-hant/projects.md #add-a-project read=184597076fa8c8a3 lines=248a86fa,e81a5778,45f1db04,108cfd65
@@ -94,7 +94,7 @@ reviewed zh-hant/settings.md start read=f3352afdb771429f lines=33f0c0cf,54175b2d
 reviewed zh-hant/settings.md #appearance read=2996cb6728a0bda1 lines=880aeb0a
 reviewed zh-hant/subscriptions-and-quota.md #decision-models read=77bcd9327292c7cf lines=528159a0,c786fffc
 reviewed zh-hant/subscriptions-and-quota.md #usage read=28d5a40f3902cedb lines=efaa9869,d1a39ddf
-reviewed zh-hant/the-first-mate.md #call-your-first-mate read=f6cb53019b04db7a lines=7ca04741,93997d9f
+reviewed zh-hant/the-first-mate.md #call-your-first-mate read=e9003fa9f912fb06 lines=7ca04741,93997d9f
 reviewed zh-hant/what-leaves-your-computer.md #decision-models-you-turn-on read=417132ff6de842bc lines=0161d11f,e9981531
 reviewed zh-hant/what-leaves-your-computer.md #calls-with-your-first-mate read=d0506f02cc30dbe6 lines=aa321528,5d6c4b3b
 reviewed ar/settings.md start read=a1ccd577d595e5b2 lines=101b67a2,4a5f2584,27c949eb,cbc3ccf2

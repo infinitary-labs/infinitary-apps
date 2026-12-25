@@ -344,7 +344,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       side_effect: Type.Optional(
         Type.Boolean({
-          description: "True for a task whose only job is an outside action waiting on work.",
+          description: "True if its only job is an outside action waiting on work.",
         }),
       ),
       moment: Type.Optional(

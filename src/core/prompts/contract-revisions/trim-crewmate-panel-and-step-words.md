@@ -50,7 +50,7 @@ Served sentences removed or altered:
     Mark: dropped: it described the app; the answer that records the part says "the app raises no card of its own about it while that card is up."
 20. `update_task`, `unstick`, "Provider-stuck or crash-held tasks, move for one a spent allowance holds, or restart for one whose conversation is full: the way its wake names."
     Mark: shortened: "For a provider-stuck, crash-held, spent-allowance or full-conversation task: the way its wake names."
-21. `flag_duplicate`, "It tells a crewmate card's author."; `install_plugin`, "(a full path)" and "The host fetches, pins and checks it".
+21. `flag_duplicate`, "It tells a crewmate card's author."; `install_plugin`, "(a full path)".
     Mark: dropped: they described what the app does; `spec` still says "full folder path".
 22. `app_state`, "a runbook's crew part among them, which your runbook text leaves out"; the emote note, "so the captain never reads it".
     Mark: shortened.

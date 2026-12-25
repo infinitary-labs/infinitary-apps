@@ -39,6 +39,8 @@ import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /** Standard web code, served as a website and carried as a card's body, byte for byte. */
 const PAGE = readFileSync(new URL("./scenarios/capture-page.html", import.meta.url), "utf8");
+/** The same page asking as it loads, as some sites do. */
+const ASKS_AT_ONCE = `${PAGE}<script>start({ video: true, audio: true });</script>`;
 const GAME = "Play the face and hum game";
 const OTHER = "Pick a name for the game";
 
@@ -193,7 +195,10 @@ const holdDevices = (page: Page) =>
 const letDevicesGo = (page: Page) =>
   page.evaluate(() => (window as { letDevicesGo?: () => void }).letDevicesGo?.());
 
-/** A window hidden, or shown again, as its page hears it. */
+/**
+ * A window hidden, or shown again, as its page hears it. The notice is a stand-in: Playwright and
+ * `launchApp` hold every page and frame in sight, so a window really hidden tells its page nothing.
+ */
 const setHidden = (page: Page, hidden: boolean) =>
   page.evaluate((now) => {
     Object.defineProperty(document, "hidden", { configurable: true, get: () => now });
@@ -220,6 +225,11 @@ const allow = (page: Page) => row(page).locator("[data-capture-allow]");
 async function start(page: Page, button = "#both", alreadyOn: string[] = []): Promise<void> {
   await clickInBody(cardBody(page, GAME).locator(button));
   await expect(row(page)).toHaveAttribute("data-card-capture", "asking");
+  await allowIt(page, alreadyOn);
+}
+
+/** Allows the ask in front by key, with only `alreadyOn` on until then. */
+async function allowIt(page: Page, alreadyOn: string[] = []): Promise<void> {
   expect(await devicesOn(page)).toEqual(alreadyOn);
   // The row takes no press in its first half second (`ALLOW_AFTER_MS`).
   await expect(async () => {
@@ -300,12 +310,12 @@ test("one unchanged file of standard web code says the same as a website and in 
 });
 
 test("nothing opens until Allow, and Not now refuses the card until it is opened again", async () => {
-  const { app, page } = await open([
-    card("card-game", GAME, PAGE, 30),
-    card("card-other", OTHER, "<p>Later is fine.</p>", 20),
-  ]);
+  test.setTimeout(90_000);
+  const game = card("card-game", GAME, ASKS_AT_ONCE, 30);
+  const other = card("card-other", OTHER, "<p>Later is fine.</p>", 20);
+  const { app, page } = await open([game, other]);
   await saysOf(page, "camera permission").toBe("prompt");
-  await clickInBody(cardBody(page, GAME).locator("#both"));
+  // Asked as the card loaded, with no press in it.
   await expect(row(page)).toContainText(m.captureAsksBoth());
   // The card's own code plays the window's part, and says it was allowed.
   await cardBody(page, GAME)
@@ -345,9 +355,18 @@ test("nothing opens until Allow, and Not now refuses the card until it is opened
   await expect(shownCard(page, OTHER)).toBeVisible();
   await runFromSearch(app, page, "cards.next");
   await expect(shownCard(page, GAME)).toBeVisible();
-  await start(page, "#sound");
-  await saysOf(page, "start").toBe("audio live");
-  expect(await devicesOn(page)).toEqual(["audio"]);
+  // Opened again, it asks again as it loads, and nothing is on until this Allow.
+  await expect(row(page)).toHaveAttribute("data-card-capture", "asking");
+  await allowIt(page);
+  await saysOf(page, "start").toBe("audio live, video live");
+  expect(await devicesOn(page)).toEqual(["audio", "video"]);
+
+  // Drawn again, it asks again: the Allow before it was for that opening alone.
+  await pushCards(app, [{ ...game, body: `<p>Revised.</p>${ASKS_AT_ONCE}` }, other]);
+  await expect(cardBody(page, GAME).getByText("Revised.")).toBeVisible();
+  await expect(row(page)).toHaveAttribute("data-card-capture", "asking");
+  await frameGesturesDecided(page);
+  expect(await devicesOn(page)).toEqual([]);
 });
 
 test("Stop, another card, putting aside, a revision, closing, a hidden window, a lock and sleep each end the capture, and nothing turns it back on", async () => {

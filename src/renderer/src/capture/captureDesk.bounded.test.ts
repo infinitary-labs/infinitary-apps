@@ -258,6 +258,17 @@ class World {
     }
   }
 
+  /** Each track a card still has, with the last word it was told; an ended one decides nothing more. */
+  handed(): [string, string][] {
+    return this.answers
+      .flatMap(({ answer }) => (answer.ok && "tracks" in answer ? answer.tracks : []))
+      .map(({ id, kind, muted }): [string, string] => [
+        kind,
+        this.stage.told.get(id)?.at(-1) ?? (muted ? "mute" : "unmute"),
+      ])
+      .filter(([, word]) => word !== "end");
+  }
+
   /** Everything that decides what can happen from here on. */
   standing(): string {
     const { stage } = this;
@@ -279,6 +290,8 @@ class World {
       stage.asked.map(({ wanted }) => wanted()),
       stage.opening.map(({ kind, wanted }) => [kind, wanted()]),
       stage.tracks.filter(({ live }) => live).map(({ kind }) => kind),
+      [this.doors.one.permissions(), this.doors.two.permissions()],
+      this.handed(),
       this.answers.filter(({ answer }) => answer.ok).at(-1)?.card,
     ]);
   }
@@ -319,4 +332,4 @@ it(`keeps the rules in every order of up to ${BOUND} events`, async () => {
   // The orders do reach a card with both devices open, so the rules above had something to hold.
   expect(opened).toBeGreaterThan(0);
   expect(ran).toBeGreaterThan(1_000);
-}, 60_000);
+}, 240_000);

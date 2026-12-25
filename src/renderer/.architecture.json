@@ -563,6 +563,11 @@
     },
     {
       "from": "capture",
+      "to": "app",
+      "why": "asks whether a command's own key presses Allow"
+    },
+    {
+      "from": "capture",
       "to": "shared",
       "why": "reads what a card may ask and get"
     },

@@ -686,8 +686,9 @@ fun PhoneWorkspace(
                     LocalCardSize provides sizeControl,
                     LocalCardRowWidth provides if (maximized) contentWidth.coerceAtLeast(0f).dp else LocalCardRowWidth.current,
                 ) {
-                    // The stage sits above the message box so the card pager keeps its whole 48dp touch area: Compose widens a
-                    // shorter round's touch area up into the pager, and the node drawn on top keeps the overlap.
+                    // With the pager in its row under the card, the stage sits above the message box so the pager keeps its whole
+                    // 48dp touch area: Compose widens a shorter round's touch area up into the pager, and the node drawn on top
+                    // keeps the overlap.
                     Box(Modifier.layoutId(PagePart.Stage).zIndex(1f).waits(homeWaits)) {
                         HomeStage(session, homeStage, bodies, scene, focus.focus, Modifier.fillMaxSize(), panels, pagerKeys, frosted, ::openFromScene, keeper, { pastId = null }, typing, fieldPhotos, pagerAside = cardTyping || (imeUp && onItsSide) || (beside && chrome.composerFocused), snug = imeUp && onItsSide,
                             greetingDraft = { words -> draft.put(words) }, swipe = swipe) { card ->
@@ -696,7 +697,10 @@ fun PhoneWorkspace(
                         }
                     }
                     if (!maximized) Box(
-                        Modifier.layoutId(PagePart.Composer).waits(homeWaits).stepAside(cardTyping)
+                        // Beside the pill the box stands over the stage, as the pill does, or the card's shadow would grey it. Faded
+                        // out where animations are off, it keeps its place, so it goes under the card, which takes the taps there.
+                        Modifier.layoutId(PagePart.Composer).zIndex(if (beside && (barMoves || !chrome.hidden)) 2f else 0f)
+                            .waits(homeWaits).stepAside(cardTyping)
                             // The bottom row's height, which the card's end zone rides over, read while the row stands.
                             .onSizeChanged { if (!chrome.hidden && !chrome.composerFocused && it.height > 0) chrome.rowHeight = it.height / density.density }
                             .offset { IntOffset(0, if (chrome.inRow && barMoves) (rowAside * (1f - chrome.ride) * chrome.span.dp.toPx()).roundToInt() else 0) }

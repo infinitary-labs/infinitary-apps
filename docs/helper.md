@@ -1078,30 +1078,12 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   whatever the conversation is doing;
   one that stays is named in the answer (`docs/helper/outside-files-that-stay.md`).
   It reads the conversation's record,
-  this Mac's own Claude client's files for it (`claudeConfigDir`) and the outputs saved apart from it,
-  a command's,
-  a long tool answer's and the client's background commands',
-  those in kept working files included,
+  this Mac's own Claude client's files for it (`claudeConfigDir`) and the outputs saved apart from it (`docs/helper/words-from-outside-saved-outputs.md`),
   and answers `waiting` while a turn runs,
   the conversation opens or carries on by itself,
   or its client runs work of its own.
   A conversation open here is let go of first, so its files have no writer and nothing of them stays in memory, and its due files are written again through a temporary file and one rename, as the home's pass writes them: each replacement is written beside its file with this computer's other work let in between, and renamed into place while the file is still the size and change time it was read at (`writeDue`).
-  Due words in an output alone let go of no conversation.
-  `outbox.jsonl` and `jobs.json` can hold due words the home has not answered yet, a steer no turn read and the end of a finished background command's output.
-  Each is replaced by its one writer,
-  `outbox.jsonl` on the outbox's own thread after every write asked before,
-  and in what this computer holds in memory to send,
-  so no event is lost,
-  repeated or sent with those words (`SessionHostOutside`;
-  `src/core/helper/outboxWriter.bounded.test.ts` runs every order of a few steps,
-  a failed write among them).
-  A file it could not read,
-  one written again in each of the pass's three tries,
-  or one a command still running writes,
-  keeps its words while the others go,
-  and the answer is `waiting`,
-  so the home asks again on a later pass,
-  which reads again only what changed since.
+  A file it could not read, or one written again in each of the pass's three tries, keeps its words while the others go, and the answer is `waiting`, so the home asks again on a later pass.
   It reads every file of the conversation,
   whatever its age,
   since only the home keeps when each was last read,

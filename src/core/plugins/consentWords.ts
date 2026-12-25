@@ -1,5 +1,5 @@
 import { PLACE_SAID } from "@shared/deviceNames";
-import { type SaidPart, said, saidMark } from "@shared/i18n/said";
+import { type SaidPart, said, saidMark, saidSentence } from "@shared/i18n/said";
 import { isPanelChange, type PanelChangeName, panelChangeLabel } from "@shared/panelChanges";
 import {
   type ConsentSummary,
@@ -14,7 +14,7 @@ import { readsSaid } from "@shared/vocabulary";
  * (`dl.inf-grants`), one quiet line of what holds for every panel, and the
  * exact names, each integration's rule and reason, the moves and settings
  * fine print and what a panel keeps under Full details. Every word is a catalog message
- * placed with `saidMark`, so each reader words it in its own language.
+ * saved as a fact (`saidMark`, `saidSentence`), so each reader words it in its own language.
  */
 
 /** The consent card's title: adding a panel, or a newer version that asks for something different. */
@@ -132,7 +132,7 @@ export function panelConsentBody(input: {
   const rows = [
     fromRow(input.source),
     reads
-      ? row(said("cardConsentReads"), saidMark(reads, "dd"))
+      ? row(said("cardConsentReads"), saidSentence([reads], "dd"))
       : row(said("cardConsentReads"), saidMark(said("cardConsentNothingOfYours"), "dd")),
     ...(through
       ? [

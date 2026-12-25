@@ -15,9 +15,8 @@ import { MESSAGE_FILLS, MESSAGES, type MessageName } from "./messages.generated.
  * captain or the crew wrote), a count, a time of day worded where it is
  * shown, or another message with its own fills: one level deep, so the
  * shape stays plain data any reader can check. A list of the app's own names
- * fills a blank as such a message too, or is a line of its own (`saidList`),
- * and a tally of messages that each fill their own blanks fills one
- * (`saidTally`).
+ * fills a blank as such a message too (`saidList`), and so does a tally of
+ * messages that each fill their own blanks (`saidTally`).
  */
 
 /** A time of day, worded where it is shown ("3:12 PM"). */
@@ -75,8 +74,7 @@ export type BareMessage = {
  * message fills under its place and its blank's name ("1.name"), as a tally
  * keeps them, so it keeps the shape every reader already checks: a reader
  * from before has no message by that name and shows the English saved beside
- * the fact. A list that is a fact of its own, filling no blank, opens with a
- * capital, as the line it stands as.
+ * the fact.
  */
 export function saidList(
   items: readonly [BareMessage | SaidPart, ...(BareMessage | SaidPart)[]],
@@ -197,10 +195,6 @@ export function wordSaid(fact: Said | SaidPart): string | undefined {
     const words = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
     return typeof words === "string" ? words : undefined;
   }
-  if (fact.m === SAID_LIST) {
-    const words = wordList((fact as SaidPart).a);
-    return words && words.charAt(0).toUpperCase() + words.slice(1);
-  }
   if (!isMessage(fact.m)) return undefined;
   const given = fact.a ?? {};
   const input: Record<string, string | number> = {};
@@ -295,7 +289,7 @@ export const SAID_TITLE_MARK = "data-inf-said-title";
  * cannot word one of its facts, so the reader shows the English saved
  * beside it whole, never half in one language.
  */
-function wordSentence(parts: readonly SentencePart[]): string | undefined {
+export function wordSentence(parts: readonly SentencePart[]): string | undefined {
   const words: string[] = [];
   for (const part of parts) {
     const worded = typeof part === "string" ? part : wordSaid(part);

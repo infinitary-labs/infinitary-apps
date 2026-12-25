@@ -2,7 +2,7 @@ import { fileSizeWords } from "@shared/attachments";
 import { currentLanguage } from "@shared/i18n/current";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { said, wordSaid } from "@shared/i18n/said";
+import { said, wordSaid, wordSentence } from "@shared/i18n/said";
 import {
   type ListedLook,
   type ListedRefusal,
@@ -616,7 +616,9 @@ function Reach({ reach }: { reach: Extract<ListedLook, { state: "panel" }>["reac
   return (
     <>
       <dt>{m.cardConsentReads()}</dt>
-      <dd data-shared-reads="">{(reads && wordSaid(reads)) ?? m.cardConsentNothingOfYours()}</dd>
+      <dd data-shared-reads="">
+        {(reads && wordSentence([reads])) ?? m.cardConsentNothingOfYours()}
+      </dd>
       {reach.integrations.length > 0 && (
         <>
           <dt>{m.cardConsentUses()}</dt>

@@ -85,10 +85,11 @@ const get = name => args[args.indexOf(name) + 1];
 // A setting the command passes, or else the app target's own: its configurations come first in the project.
 const setting = name => args.find(arg => arg.startsWith(name + '='))?.slice(name.length + 1) ??
   fs.readFileSync('ios/project.pbxproj', 'utf8').match(new RegExp(name + ' = ([^;]+);'))?.[1];
-// Outside issue #1308: the archive's load commands are the Release iPhone build's own, read with otool -l.
+// Outside issues #1308 and #1904: the archive's load commands are the Release iPhone build's own, read with otool -l,
+// the app's without WebKit's Swift library (tests/phone-bundle-loads.test.ts).
 if (tool === 'otool') {
-  const part = {Infinitary: 'app', InfinitaryWidget: 'widget', InfinitaryNotifications: 'notifications'}[path.basename(args.at(-1))];
-  process.stdout.write(fs.readFileSync(path.join(${JSON.stringify(resolve("tests/fixtures/phone-bundle-loads"))}, 'fixed-' + part + '.txt'), 'utf8'));
+  const reading = {Infinitary: 'webkit-fixed-app', InfinitaryWidget: 'fixed-widget', InfinitaryNotifications: 'fixed-notifications'}[path.basename(args.at(-1))];
+  process.stdout.write(fs.readFileSync(path.join(${JSON.stringify(resolve("tests/fixtures/phone-bundle-loads"))}, reading + '.txt'), 'utf8'));
   process.exit(0);
 }
 const entry = {tool, args};

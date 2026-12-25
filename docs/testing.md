@@ -679,7 +679,8 @@ It reads only the folders the install uses, those the importers' links and pnpm'
 It reads `patchedDependencies` only as `name@version: path`, the form `pnpm patch-commit` writes, and fails on any other.
 `.gitattributes` keeps every file under `patches/` as committed on a Windows checkout too: written with CRLF line endings, a patch neither applies to nor comes off the LF files pnpm installs, and the Windows installer check's install failed on every patch.
 A working copy already left without a patch gets it at its next install that changes anything, since pnpm runs no `postinstall` when it finds nothing to install.
-`scripts/build.ts` runs the same step before electron-vite starts, so such a copy still builds with every patch.
+`scripts/build.ts` runs the same step before electron-vite starts, so a working copy left without a patch for any reason, such as an install that did not finish, still builds with every patch.
+A patch that fits neither way stops the build and asks for `pnpm install`.
 `tests/apply-skipped-patches.test.ts` runs the project's own pnpm, with the step as its `postinstall`, against a stand-in registry publishing packages shaped as Playwright's are, and installs from a lockfile carrying a changed patch over an earlier install, with and without a package that names the patched one as a peer.
 
 ## One cache path on every runner

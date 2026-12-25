@@ -13,7 +13,7 @@
 //
 // This runs in the project's own postinstall, after every install that links
 // anything, and again before each build (scripts/build.ts), since a working
-// copy whose install linked nothing ran no postinstall. It checks each
+// copy can reach a build without a finished install. It checks each
 // package pnpm-workspace.yaml patches in each folder the install links it
 // from: a folder already patched passes, a folder pnpm left as published gets
 // its patch now, and a patch that fits neither fails the install or the

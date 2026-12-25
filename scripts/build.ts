@@ -8,14 +8,18 @@ import { passHold, takeHeavyRunPlace, thisRun } from "./heavy-run-place.ts";
  * `pnpm build` after its `prebuild` steps: electron-vite's build, started in this
  * computer's load line like the other local heavy runs (docs/heavy-runs.md).
  * Why its heap bound is 6 GiB: docs/architecture.md section 10, "Bundling".
- * It first applies any patch an earlier install left out: a working copy
- * whose install linked nothing ran no postinstall, and without electron-vite's
- * patch the main build put its CommonJS shim inside a string and failed.
+ * It first applies any patch the installed packages lack: a working copy can
+ * reach a build without a finished install, whose postinstall never ran, and
+ * without electron-vite's patch the main build put its CommonJS shim inside a
+ * string and failed.
  */
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // The build runs inside this run's own hold, where the line measures it.
 const place = await takeHeavyRunPlace("build", { rerun: thisRun() });
-if (sayAppliedSkippedPatches(root) > 0) process.exit(1);
+if (sayAppliedSkippedPatches(root) > 0) {
+  console.error("Run pnpm install, then build again.");
+  process.exit(1);
+}
 const child = spawn(
   process.execPath,
   [

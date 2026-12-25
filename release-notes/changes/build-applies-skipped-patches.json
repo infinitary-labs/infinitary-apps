@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "build-applies-skipped-patches",
-      "reason": "The build applies any dependency patch an earlier install left out before it bundles, so a reused working copy builds as a fresh install does; only how the project is built changes."
+      "reason": "The build applies any dependency patch the installed packages lack before it bundles, so a working copy whose install did not finish still builds; only how the project is built changes."
     }
   ]
 }

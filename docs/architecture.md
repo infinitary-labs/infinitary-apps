@@ -540,7 +540,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
   `patches/electron-vite@5.0.0.patch` carries electron-vite 6.0.0-beta.4's fix: the shim goes after the chunk's last import declaration, found by parsing the chunk.
   Unpatched, 5.0.0 finds it with a pattern that also matches an import line inside a string or a comment, which puts the shim inside text the app writes out, such as the personal workspace's `infinitary-env.d.ts`, or inside a comment where it never runs.
   `tests/e2e/personal-panels.spec.ts` holds every file the built app seeds into the personal workspace equal to its source text.
-  A working copy whose install skipped the patch failed its build: the shim landed inside the bundled jiti loader's `Directory import '%s'` message.
+  A working copy left without the patch after an install that did not finish failed its build: the shim landed inside the bundled jiti loader's `Directory import '%s'` message.
   So the build applies a skipped patch before it bundles (`docs/testing.md`, "pnpm's own download").
   The upgrade to electron-vite 6 removes the patch.
   Node gives a process a heap of a quarter of the computer's memory, at most 4 GB, and the main build alone keeps about 2.8 GB live while Rollup links and renders it, so it fails at 2.5 GB and has little room to grow at 4 GB.

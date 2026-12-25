@@ -286,7 +286,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     The client writes its transcript on its own schedule (at `idle` its file can still be empty; the rest lands a moment later, and on exit).
     The session copies it into the app's store (`SessionRecordStore`, `src/core/storage/sessionRecordStore.ts`; the seat's is `userData/firstmate/claude/<id>.jsonl`, byte for byte, never spliced when the client's file stops extending the copy) at every boundary where it can grow: idle, reattach, exit, each host tick while its client is attached, and a copy order's refresh from the home (`docs/helper.md`, "The record's copy").
     A pass reads only what the copy gained (the tail it compares is read in place), and the copy's entries are kept and extended rather than re-read at each turn.
-    It is read 4 MB at a time, and each entry is held as its ids and its place in the file, never its words: the chain's hash reads each line back once, so a copy of any length opens and holds little memory.
+    It is read 4 MB at a time,
+    and each entry is held as its ids and its place in the file,
+    never its words:
+    the chain's hash reads each line back once,
+    so a copy of any length opens and holds little memory.
     Passes run on the copy thread (`src/core/storage/sessionCopyThread.ts`), one at a time, so no copy holds the main thread: an ask while a pass of the same copy waits to start joins it, each ask is answered by a pass that started after it, and a copy written again whole or removed since it was measured is measured again.
     The seat's turn close is the one pass the main thread waits for, at most `COPY_WAIT_MS` (`servedState`), since it reads where its prompt landed at once.
     The thread is handed the passes nobody waits for one at a time, in the order asked, so that pass runs behind one other at most, never behind every crewmate's copy asked before it.

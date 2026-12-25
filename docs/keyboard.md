@@ -275,7 +275,13 @@ A scope says where a command works, and the listener that hears a key says where
 - `main-message`: in the main message only.
 
 App-wide means the focused Infinitary window and nothing else: the app watches no keys while another app is active.
-Its system-wide shortcuts are the card overlay's, on a Mac and on Windows, registered with the system only while a person has turned it on in Settings → Keyboard (`docs/card-overlay.md`), and, under the same switch, the call's mute key, registered only while a call is on (`docs/live-voice/mute-key.md`).
+Its system-wide shortcuts are the card overlay's,
+on a Mac and on Windows,
+registered with the system only while a person has turned it on in Settings → Keyboard (`docs/card-overlay.md`),
+and,
+under the same switch,
+the call's mute key,
+registered only while a call is on (`docs/live-voice/mute-key.md`).
 
 ## Resolving a press
 
@@ -1018,7 +1024,11 @@ The first mate switches it when asked through the catalog's `key-reminders` line
 
 On a Mac and on Windows, Settings → Keyboard has a row under the key reminder, "Show cards over other apps": a switch, off for a new profile, the key (Control+Shift+O until changed) and Change key, which records one press through the window's recording (`inf:keyboard:record`) and saves the first that may summon.
 What it does, which keys it takes and how a refused key reads are in `docs/card-overlay.md`.
-Under it, "Mute a call from any app" shows the call's mute key (Control+Shift+M until changed) and Change, which records one press the same way; it is held with the system only during a call, and its rules are in `docs/live-voice/mute-key.md`.
+Under it,
+"Mute a call from any app" shows the call's mute key (Control+Shift+M until changed) and Change,
+which records one press the same way;
+it is held with the system only during a call,
+and its rules are in `docs/live-voice/mute-key.md`.
 
 ## Tests
 

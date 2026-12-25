@@ -3,6 +3,12 @@ import { useShellStore } from "../app/store";
 import { resetShell, settle } from "../app/storeTestKit";
 import { startOverlayStore } from "./overlayStart";
 
+// The project focus reads the task board, which this page's mark never shows.
+vi.mock("../app/projectFocus", async (original) => {
+  const real = await original<typeof import("../app/projectFocus")>();
+  return { ...real, projectFocus: { ...real.projectFocus, subscribe: () => () => {} } };
+});
+
 afterEach(() => {
   vi.unstubAllGlobals();
   resetShell();

@@ -265,6 +265,7 @@ const isolatedUnit = [
   "src/renderer/src/cards/taskLinks.test.ts",
   // Its useCrewBoard mock must reach CrewSummary, which other files load unmocked.
   "src/renderer/src/design/core/TaskFacts.test.tsx",
+  // Its projectFocus mock must reach overlayStart.ts and the store, which other files load unmocked.
   "src/renderer/src/overlay/overlayStart.test.ts",
   // Its frameFocus mock must reach panelActions, which the built-in panels load unmocked.
   "src/renderer/src/plugins/panelActions.test.ts",

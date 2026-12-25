@@ -173,10 +173,8 @@ object PhoneWords {
      * message it does not have, or a blank the fact never filled - so the caller shows the English saved beside it.
      */
     fun word(said: PhoneSaid): String? {
-        if (said.m == PhoneContract.saidNoted) {
-            val note = numbered(said, 0) ?: return null
-            return word(PhoneSaid("feedNoted", mapOf("text" to PhoneSaid.Fill.words(note))))
-        }
+        // A note is the app's own wording, so it stays bare, as a part does below.
+        if (said.m == PhoneContract.saidNoted) return numbered(said, 0)?.let { worded("feedNoted", listOf(it), null) }
         val blanks = fills(said.m) ?: return null
         val count = count(said.m)
         val filled = mutableListOf<Any>()

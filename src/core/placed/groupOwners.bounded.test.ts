@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RESOURCE_REFRESH_MS, type ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { NEVER_A_TASKS_WHY, NOT_SIGNALLED, NOT_THE_TASKS } from "./groupOwners";
 import { type LoadJobs, loadGroupExists, stopLoadGroup } from "./loadGroup";
@@ -140,7 +141,7 @@ function open(saved: Held[] = [], rows = table(), jobs?: LoadJobs) {
     rows,
     holds: (): number[] => line.snapshot().runs.map((run) => heldPid(line, run.taskId, run.id)),
     saved: (): Held[] => JSON.parse(readFileSync(stateFile, "utf8")),
-    journal: () => readFileSync(join(dir, "journal.jsonl"), "utf8"),
+    journal: () => readLoadJournal(dir),
   };
 }
 
@@ -450,12 +451,14 @@ describe("a saved hold on the system's first process", () => {
     admitted: 1798157876075,
   };
 
-  it("leaves as the app opens with no signal, and the run beside it stays", () => {
+  it("leaves as the app opens with no signal, and the run beside it stays", async () => {
     const { line, holds, signals, saved, journal } = open([FALSE_HOLD, RUN]);
     expect(holds()).toEqual([66000]);
     expect(saved().map((held) => held.pid)).toEqual([66000]);
     expect(signals).toEqual([]);
-    expect(JSON.parse(journal().trim())).toMatchObject({
+    const [entry, ...more] = await journal();
+    expect(more).toEqual([]);
+    expect(entry).toMatchObject({
       event: "release",
       hold: FALSE_HOLD.id,
       why: NEVER_A_TASKS_WHY,

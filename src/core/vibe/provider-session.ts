@@ -81,7 +81,6 @@ import {
 
 /** How long a turn waits for sibling parks before handing them to Pi together. */
 const PARK_COLLECT_MS = 120;
-/** Silence longer than this is reported as silence rather than as activity. */
 
 const DEFAULT_PROVIDER_TIMEOUT_MS = 900_000;
 
@@ -879,9 +878,8 @@ export class VibeSessionPool {
       // dispatched by the turn before this one.
       dispatched = session.pending !== undefined;
       // Silence is measured from the moment this turn starts waiting. Without
-      // this reset, the first check of any turn that follows a pause reports the
-      // pause as agent silence — a silent-for error half a second into a turn
-      // the agent has not even started thinking about.
+      // this reset, a turn that fails right after a long pause would report the
+      // preceding pause as part of its own silence.
       session.lastUpdateAt = Date.now();
       session.lastStage = undefined;
       const boundary = await this.awaitBoundary(session, options);

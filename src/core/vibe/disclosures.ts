@@ -19,7 +19,7 @@ export interface Disclosure {
   key: string;
   message: string;
   surface: DisclosureSurface;
-  /** Screen notices dedupe once per session by default; `false` notifies every time. */
+  /** Dedupes once per session by default; `false` warns every occurrence. */
   dedupe?: boolean;
   detail?: Record<string, unknown>;
 }
@@ -48,9 +48,10 @@ export class DisclosureLedger {
   emit(disclosure: Disclosure, options: DisclosureSinkOptions = {}): void {
     const scope = options.sessionId ?? "";
     const dedupe = disclosure.dedupe !== false;
-    // Log-only standing facts (unknown usage version, etc.) are deduped once
-    // per session; per-event screen disclosures fire every occurrence and
-    // only notify once per session and cause.
+    // Both surfaces warn to the console only. Each dedupes once per session
+    // by its key (a key encodes the cause); `dedupe: false` warns every
+    // occurrence. A duplicate log disclosure skips strict mode's throw; a
+    // duplicate screen disclosure still throws.
     if (disclosure.surface === "log") {
       if (dedupe && !this.markSeen(scope, disclosure.key)) {
         if (options.strict) throw new Error(disclosure.message);

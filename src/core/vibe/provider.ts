@@ -516,11 +516,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
           bridgeOnly: true,
         });
 
-        // Name the stage from the first moment: the run starts with a silent
-        // handshake that costs seconds, and an empty status bar over a still
-        // screen is what "it hangs" looks like.
-        // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-
         const result = await deps.pool.runTurn({
           cwd: cwdFor(sessionId),
           sessionId,
@@ -540,14 +535,12 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
           abortGraceMs: deps.abortGraceMs,
           onThinkingDelta: (delta) => {
             // The first reasoning chunk is the end of the dead air at turn start.
-            // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
             const idx = ensureThinking();
             const block = output.content[idx] as { type: "thinking"; thinking: string };
             block.thinking += delta;
             queueDelta("thinking", idx, delta);
           },
           onTextDelta: (delta) => {
-            // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
             const idx = ensureText();
             const block = output.content[idx] as { type: "text"; text: string };
             block.text += delta;

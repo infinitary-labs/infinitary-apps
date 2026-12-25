@@ -3,11 +3,13 @@ import {
   cardDataNames,
   cardSoundNames,
   parseCardDataFileName,
+  parseCardLibraryFileName,
   parseCardMediaFileName,
 } from "@shared/cardPictures";
 import type { CardPicture } from "@shared/cards";
 import type { StagedChangePresentation } from "@shared/changePresentation";
 import type { WorkInvokeChannel } from "@shared/ipc";
+import { cardLibraryNames } from "@shared/plugins/frameBodyGuard";
 import type { PlacedTasks } from "./placedTasks";
 
 /** What a placed conversation sends a card's media and a story with. */
@@ -106,6 +108,44 @@ export async function sendCardData(
         {
           id,
           extension: "json",
+          offset,
+          size: bytes.length,
+          data: bytes.subarray(offset, offset + CARD_MEDIA_PIECE_BYTES).toString("base64"),
+        },
+        signal,
+      );
+    }
+  }
+}
+
+/** The kept code libraries and binary files of this task's own that a card body names. */
+export function ownCardLibraries(task: string, body: string) {
+  const { code, binary } = cardLibraryNames(body);
+  return [...code, ...binary].flatMap((name) => {
+    const library = parseCardLibraryFileName(name);
+    return library?.taskId === task ? [library] : [];
+  });
+}
+
+/**
+ * Each code library and binary file of this task's own that a card body
+ * names (docs/card-authoring.md, "Code and binary files by reference"), sent
+ * before the card as its data files are. Only a home that lists
+ * `card-libraries` keeps one.
+ */
+export async function sendCardLibraries(
+  media: PlacedMedia,
+  body: string,
+  signal: AbortSignal,
+): Promise<void> {
+  for (const { id, kind, fileName } of ownCardLibraries(media.task, body)) {
+    const bytes = media.tasks.data(media.task, fileName);
+    for (let offset = 0; offset < bytes.length; offset += CARD_MEDIA_PIECE_BYTES) {
+      await media.call(
+        "inf:work:media",
+        {
+          id,
+          extension: kind,
           offset,
           size: bytes.length,
           data: bytes.subarray(offset, offset + CARD_MEDIA_PIECE_BYTES).toString("base64"),

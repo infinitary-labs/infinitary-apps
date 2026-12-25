@@ -25,6 +25,7 @@ import type {
   FrameSound,
 } from "@shared/plugins/bridge";
 import { FRAME_ALLOW, FRAME_SANDBOX } from "@shared/plugins/containment";
+import { cardLibraryNames } from "@shared/plugins/frameBodyGuard";
 import { type FrameMount, type FrameTheme, frameTitle } from "@shared/plugins/frameDocument";
 import { frameVoteMessageSchema } from "@shared/plugins/frameVoteScript";
 import { frameReads } from "@shared/reads";
@@ -624,6 +625,7 @@ function cardFrameSpec(
     actions: props.declaredActionIds,
     // Only the data files this body names, as the host kept them.
     data: new Set(cardDataNames(props.body)),
+    binary: new Set(cardLibraryNames(props.body).binary),
     ...(props.width ? { width: props.width } : {}),
     ...(props.maximized
       ? { maximized: isPreviewBody(props.body) ? ("preview" as const) : ("reading" as const) }

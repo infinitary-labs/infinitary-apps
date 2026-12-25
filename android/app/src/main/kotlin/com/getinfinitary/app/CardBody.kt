@@ -553,6 +553,19 @@ class CardBody(
                     }
                 }
             }
+            "library" -> {
+                // A piece of a code library or binary file; the page checked the body names it, and `assets` checks its name.
+                val name = payload["name"].text ?: return answer(null, PhoneMessages.`phoneCardWebNoDataFile`())
+                val offset = payload["offset"].numeric ?: return answer(null, PhoneMessages.`phoneCardWebNoDataFile`())
+                reads.launch {
+                    try { answer(assets.library(name, offset.toInt())) } catch (error: Exception) {
+                        if (error is CancellationException) throw error
+                        answer(null, error.message ?: PhoneMessages.`phoneCardWebDataUnreadable`())
+                    }
+                }
+            }
+            // A code library the body runs could not be read, so the page drew nothing: the card offers Retry, as for a stall.
+            "unread" -> { answer(null); clearFocus(); events.stopped() }
             "ask" -> {
                 // One of the live reads the open card declared, asked as a panel's page asks it, on a read's channel alone:
                 // never a change, a panel's store, files or background work. The page holds the grant per read and view.
@@ -769,7 +782,7 @@ class CardBody(
          */
         internal val PAGE = """
             <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' $ORIGIN/assets/cards/; style-src 'unsafe-inline'; frame-src about: http: https:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' $ORIGIN/assets/cards/; style-src 'unsafe-inline'; frame-src about: http: https:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
             <style>html,body{margin:0;padding:0;background:transparent}iframe{width:100%;border:0}</style>
             <script>(function(){var port=window.$BRIDGE;var asks=new Map();var next=0;
             port.onmessage=function(event){var answer=JSON.parse(event.data);var ask=asks.get(answer.id);if(!ask)return;asks.delete(answer.id);

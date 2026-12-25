@@ -32,8 +32,10 @@ import { HANDOVER_OUT_DIR_NAME } from "../tasks/handoverFiles";
 import { integrationsAskedOfHome } from "./integrationsThere";
 import {
   carryStory,
+  ownCardLibraries,
   type PlacedMedia,
   sendCardData,
+  sendCardLibraries,
   sendCardSounds,
   sendPictures,
 } from "./placedStoryMedia";
@@ -101,6 +103,7 @@ const GITHUB_READ_FIELDS = contractChange("github-read-fields");
 
 /** A story's files for its merge card (`merge-card-files.md`). */
 const MERGE_CARD_FILES = contractChange("merge-card-files");
+const CARD_LIBRARIES = contractChange("card-libraries");
 
 /** What a card file's bytes said it is (`card-file-kind.md`). */
 const CARD_FILE_KIND = contractChange("card-file-kind");
@@ -252,6 +255,15 @@ export function toolCallbacks(
               `Card sound refused: ${HOME.the} runs an older Infinitary that cannot play a card's sound clips; say it in words until it is updated.`,
             );
           }
+          // The same for a code library or binary file: an older home would show a card whose code never runs.
+          if (
+            ownCardLibraries(asks.task, card.body).length > 0 &&
+            !listsChange(options.homeChanges?.() ?? null, CARD_LIBRARIES)
+          ) {
+            throw new Error(
+              `Card code refused: ${HOME.the} runs an older Infinitary that cannot keep a card's code library or binary file; write the card's own code in the body until it is updated.`,
+            );
+          }
           if (
             (card.planParts?.length ?? 0) > OLDER_HOME_PLAN_PARTS_MAX &&
             !listsChange(options.homeChanges?.() ?? null, PLAN_PARTS_UNCAPPED)
@@ -283,6 +295,7 @@ export function toolCallbacks(
           // the app's own parts by reference and hands a card its data files.
           // Each data file its script reads goes first.
           await sendCardData(media, card.body, signal);
+          await sendCardLibraries(media, card.body, signal);
           // Each picture's bytes first, so the home holds them when it shows the card.
           await sendPictures(media, card.pictures ?? [], signal);
           // Each project font its preview names, before the card too.

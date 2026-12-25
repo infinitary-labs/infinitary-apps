@@ -1,4 +1,4 @@
-import { cardDataName } from "@shared/cardPictures";
+import { cardDataName, cardLibraryName } from "@shared/cardPictures";
 import {
   CARD_QUESTIONS_MAX_BYTES,
   type CardAnswer,
@@ -311,6 +311,12 @@ export type FrameMountSpec = {
    */
   data?: ReadonlySet<string>;
   /**
+   * The binary files the mount's own body names (docs/card-authoring.md,
+   * "Code and binary files by reference"), by minted name. The `bytes` verb
+   * answers only these; absent, it is refused.
+   */
+  binary?: ReadonlySet<string>;
+  /**
    * Arms the frame watchdog (WI-16): from `expectDocument` or `ready` on, the
    * controller ticks every FRAME_WATCHDOG_INTERVAL_MS, and a frame that is
    * not born or leaves FRAME_WATCHDOG_MISSES pings in a row unanswered - its
@@ -400,6 +406,8 @@ export type FrameControllerDeps = {
   store?: FrameStoreDeps;
   /** A card's kept data file's text by its minted name; absent, every data request is refused. */
   data?: (name: string) => Promise<string>;
+  /** A card's kept binary file by its minted name, a buffer the frame may take; absent, every bytes request is refused. */
+  bytes?: (name: string) => Promise<ArrayBuffer>;
   /** The watchdog's clock; tests drive a fake one. */
   timers?: WatchdogTimers;
   /**
@@ -1618,6 +1626,9 @@ export class FrameController {
       case "data":
         void this.dataRequest(asker, request);
         return;
+      case "bytes":
+        void this.bytesRequest(asker, request);
+        return;
     }
   }
 
@@ -1635,6 +1646,27 @@ export class FrameController {
     if (!this.admit(asker)) return;
     try {
       this.respond(asker, await this.deps.data(name));
+    } catch (caught) {
+      this.refuse(asker, "data_failed", caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      this.inFlight -= 1;
+    }
+  }
+
+  private async bytesRequest(asker: Asker, request: Extract<FrameRequest, { verb: "bytes" }>) {
+    const name = cardLibraryName(request.src, "bin");
+    if (!name || !this.spec.binary?.has(name) || !this.deps.bytes) {
+      this.refuse(
+        asker,
+        "capability_not_granted",
+        // i18n-exempt: not shown (a console line, or an error for the card's code)
+        `this frame's body names no binary file at "${request.src}"`,
+      );
+      return;
+    }
+    if (!this.admit(asker)) return;
+    try {
+      this.respond(asker, await this.deps.bytes(name));
     } catch (caught) {
       this.refuse(asker, "data_failed", caught instanceof Error ? caught.message : String(caught));
     } finally {

@@ -125345,7 +125345,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `ستنتقل من ${from} إلى ${to} عند نهاية دورها، كما يقول توجيهك الدائم: «${direction}».`;
       case "cs":
-        return `Na konci svého kola se přesune z počítače ${from} na počítač ${to}, jak říká vaše trvalá zásada: „${direction}“.`;
+        return `Na konci svého kola opustí ${from} a přesune se na ${to}, jak říká vaše trvalá zásada: „${direction}“.`;
       case "de":
         return `Zieht am Ende ihres Zugs von ${from} auf ${to} um, wie deine dauerhafte Vorgabe sagt: „${direction}“.`;
       case "es":
@@ -125382,7 +125382,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `ستنتقل من ${from} إلى ${to} عند نهاية دورها: لم تعد توجيهاتك الدائمة تسمح بـ ${from} الآن.`;
       case "cs":
-        return `Na konci svého kola se přesune z počítače ${from} na počítač ${to}: vaše trvalé zásady teď už počítač ${from} nepovolují.`;
+        return `Na konci svého kola opustí ${from} a přesune se na ${to}: vaše trvalé zásady teď už ${from} nepovolují.`;
       case "de":
         return `Zieht am Ende ihres Zugs von ${from} auf ${to} um: deine dauerhaften Vorgaben erlauben ${from} jetzt nicht mehr.`;
       case "es":
@@ -125420,7 +125420,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `انتقلت من ${from} إلى ${to}، كما يقول توجيهك الدائم: «${direction}».`;
       case "cs":
-        return `Přesunut z počítače ${from} na počítač ${to}, jak říká vaše trvalá zásada: „${direction}“.`;
+        return `Opustil ${from} a přesunul se na ${to}, jak říká vaše trvalá zásada: „${direction}“.`;
       case "de":
         return `Von ${from} auf ${to} umgezogen, wie deine dauerhafte Vorgabe sagt: „${direction}“.`;
       case "es":
@@ -125457,7 +125457,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `انتقلت من ${from} إلى ${to}: لم تعد توجيهاتك الدائمة تسمح بـ ${from} الآن.`;
       case "cs":
-        return `Přesunut z počítače ${from} na počítač ${to}: vaše trvalé zásady teď už počítač ${from} nepovolují.`;
+        return `Opustil ${from} a přesunul se na ${to}: vaše trvalé zásady teď už ${from} nepovolují.`;
       case "de":
         return `Von ${from} auf ${to} umgezogen: deine dauerhaften Vorgaben erlauben ${from} jetzt nicht mehr.`;
       case "es":
@@ -125494,7 +125494,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `متوقفة مؤقتًا على ${computer} حتى يسمح توجيهك الدائم لحاسوب بتولّيها: «${direction}». تنتظر الرسائل إليها.`;
       case "cs":
-        return `Pozastaven na počítači ${computer}, dokud vaše trvalá zásada nedovolí, aby ho převzal některý počítač: „${direction}“. Zprávy pro něj čekají.`;
+        return `Pozastaven – drží ho ${computer}, dokud vaše trvalá zásada nedovolí, aby ho převzal některý počítač: „${direction}“. Zprávy pro něj čekají.`;
       case "de":
         return `Auf ${computer} pausiert, bis deine dauerhafte Vorgabe einen Computer die Aufgabe übernehmen lässt: „${direction}“. Nachrichten an sie warten.`;
       case "es":
@@ -125530,7 +125530,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `متوقفة مؤقتًا على ${computer} حتى تسمح توجيهاتك الدائمة لحاسوب بتولّيها. تنتظر الرسائل إليها.`;
       case "cs":
-        return `Pozastaven na počítači ${computer}, dokud vaše trvalé zásady nedovolí, aby ho převzal některý počítač. Zprávy pro něj čekají.`;
+        return `Pozastaven – drží ho ${computer}, dokud vaše trvalé zásady nedovolí, aby ho převzal některý počítač. Zprávy pro něj čekají.`;
       case "de":
         return `Auf ${computer} pausiert, bis deine dauerhaften Vorgaben einen Computer die Aufgabe übernehmen lassen. Nachrichten an sie warten.`;
       case "es":
@@ -125566,7 +125566,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تستمر على ${computer}: تسمح توجيهاتك الدائمة بها هناك مجددًا.`;
       case "cs":
-        return `Pokračuje na počítači ${computer}: vaše trvalé zásady ho tam znovu povolují.`;
+        return `V úkolu pokračuje ${computer}: vaše trvalé zásady mu to znovu povolují.`;
       case "de":
         return `Läuft auf ${computer} weiter: deine dauerhaften Vorgaben erlauben sie dort wieder.`;
       case "es":
@@ -127113,7 +127113,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `ستنتقل من ${from} إلى ${to} عند نهاية دورها: انتهت الساعات التي يأخذ فيها ${from} العمل الذي يرسله التطبيق إليه.`;
       case "cs":
-        return `Na konci svého kola se přesune z počítače ${from} na počítač ${to}: doba, kdy počítač ${from} přijímá práci, kterou mu aplikace posílá, skončila.`;
+        return `Na konci svého kola opustí ${from} a přesune se na ${to}: doba, kdy ${from} přijímá práci, kterou mu aplikace posílá, skončila.`;
       case "de":
         return `Zieht am Ende ihres Zugs von ${from} auf ${to} um: die Zeiten, zu denen die App ${from} Arbeit schickt, sind vorbei.`;
       case "es":
@@ -127150,7 +127150,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `انتقلت من ${from} إلى ${to}: كانت الساعات التي يأخذ فيها ${from} العمل الذي يرسله التطبيق إليه قد انتهت.`;
       case "cs":
-        return `Přesunut z počítače ${from} na počítač ${to}: doba, kdy počítač ${from} přijímá práci, kterou mu aplikace posílá, skončila.`;
+        return `Opustil ${from} a přesunul se na ${to}: doba, kdy ${from} přijímá práci, kterou mu aplikace posílá, skončila.`;
       case "de":
         return `Von ${from} auf ${to} umgezogen: die Zeiten, zu denen die App ${from} Arbeit schickt, waren vorbei.`;
       case "es":
@@ -127186,7 +127186,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `متوقفة مؤقتًا على ${computer} حتى تبدأ ساعات حاسوب للعمل الذي يرسله التطبيق إليه. تنتظر الرسائل إليها.`;
       case "cs":
-        return `Pozastaven na počítači ${computer}, dokud některému počítači nezačne doba, kdy přijímá práci, kterou mu aplikace posílá. Zprávy pro něj čekají.`;
+        return `Pozastaven – drží ho ${computer}, dokud některému počítači nezačne doba, kdy přijímá práci, kterou mu aplikace posílá. Zprávy pro něj čekají.`;
       case "de":
         return `Auf ${computer} pausiert, bis die Zeiten beginnen, zu denen die App einem Computer Arbeit schickt. Nachrichten an sie warten.`;
       case "es":
@@ -127222,7 +127222,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تستمر على ${computer}: بدأت ساعاته للعمل الذي يرسله التطبيق إليه مجددًا.`;
       case "cs":
-        return `Pokračuje na počítači ${computer}: znovu začala doba, kdy přijímá práci, kterou mu aplikace posílá.`;
+        return `V úkolu pokračuje ${computer}: znovu začala doba, kdy přijímá práci, kterou mu aplikace posílá.`;
       case "de":
         return `Läuft auf ${computer} weiter: die Zeiten, zu denen die App ihm Arbeit schickt, haben wieder begonnen.`;
       case "es":

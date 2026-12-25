@@ -11,11 +11,13 @@ import type { FrameMessage, FrameRequest } from "@shared/plugins/bridge";
  * as it was sent; `none` carries nothing out of this window.
  *
  * Both tables name every message, so a new one does not compile until someone
- * decides here.
+ * decides here. Neither may be called `MESSAGES`: the phone's bundle holds this
+ * module beside the word catalog, whose own `MESSAGES` the bundler would then
+ * rename, and the catalog's merge check finds the list by that name.
  */
 export type SendNeeds = "press" | "held" | "address" | "none";
 
-const REQUESTS: Record<FrameRequest["verb"], SendNeeds> = {
+const REQUEST_NEEDS: Record<FrameRequest["verb"], SendNeeds> = {
   action: "press",
   // A read's words and the store's keys go to the first mate's computer.
   subscribe: "press",
@@ -27,7 +29,7 @@ const REQUESTS: Record<FrameRequest["verb"], SendNeeds> = {
   capture: "none",
 };
 
-const MESSAGES: Record<Exclude<FrameMessage["type"], "request">, SendNeeds> = {
+const MESSAGE_NEEDS: Record<Exclude<FrameMessage["type"], "request">, SendNeeds> = {
   // The card's unsent answers are kept on the first mate's computer and shown on the person's others.
   answers: "held",
   draft: "press",
@@ -70,9 +72,9 @@ const MESSAGES: Record<Exclude<FrameMessage["type"], "request">, SendNeeds> = {
   "find-text": "none",
 };
 
-export const requestNeeds = (verb: FrameRequest["verb"]): SendNeeds => REQUESTS[verb];
+export const requestNeeds = (verb: FrameRequest["verb"]): SendNeeds => REQUEST_NEEDS[verb];
 export const messageNeeds = (type: Exclude<FrameMessage["type"], "request">): SendNeeds =>
-  MESSAGES[type];
+  MESSAGE_NEEDS[type];
 
 function addressOf(value: string): string | null {
   try {

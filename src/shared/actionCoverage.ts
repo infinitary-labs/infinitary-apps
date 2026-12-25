@@ -1010,7 +1010,6 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "The system's picker for one file on the computer the person is at",
   ],
   "inf:files:choose": ["window", "The system's file picker on the computer the person is at"],
-  "inf:capture:camera": ["window", "Whether this computer offers a card its camera"],
   "inf:capture:begin": [
     "window",
     "Opens this computer's camera or microphone for the card whose Allow the person pressed here",

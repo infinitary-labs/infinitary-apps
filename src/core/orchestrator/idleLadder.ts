@@ -32,6 +32,7 @@ import { idleCardFacts } from "./idleCardFacts";
 import { DependencySteers, type TaskWait } from "./idleDependencySteers";
 import { raiseStallCard } from "./idleStallCard";
 import { stallCardId, stallCardTitle } from "./idleStallCardNames";
+import { TimedWaits } from "./idleTimedWaits";
 import { finishedOpenOnce, finishedOpenWake, idleNudge, type WakeNote } from "./idleWakes";
 import { JOB_BOUND_MS } from "./jobBound";
 import {
@@ -40,12 +41,10 @@ import {
   type CrewJob,
   checkBackBoundOnce,
   checkBackBoundWake,
-  checkBackOnce,
   checkBackPastBound,
   jobBoundOnce,
   jobBoundWake,
   type RunningJob,
-  timedWaitOver,
 } from "./jobWakes";
 import { stoppedKeptMerge } from "./keptMergeStop";
 import { keptMergeRestsNow } from "./mergeAuthorization";
@@ -304,12 +303,7 @@ export class IdleLadder {
 
   private readonly steers: DependencySteers;
 
-  /**
-   * The check-backs whose steer this process already tried, by name: one
-   * that could not go records no once-name, so this keeps the sweep from
-   * trying it again every tick (`DependencySteers.resumesTried`).
-   */
-  private readonly checkBacksTried = new Set<string>();
+  private readonly timedWaits: TimedWaits;
 
   /** Begun work's parts that wait for a start (INF-3846 piece 2). */
   private readonly nextMove: NextMove;
@@ -332,6 +326,7 @@ export class IdleLadder {
     );
     this.nextMove = new NextMove(host, this.owners, STALL_WAKE_MS, IDLE_IGNORED_MS);
     this.steers = new DependencySteers(host, (record) => this.liveWaits(record));
+    this.timedWaits = new TimedWaits(host, (taskId) => this.decisionCardsFor(taskId));
     this.accountHolds = new AccountHolds(host);
   }
 
@@ -1605,7 +1600,7 @@ export class IdleLadder {
     if (record?.status !== "active" || record.kind !== "work") return;
     const want = this.captainGateFor(record);
     if (sameGate(want, liveGates(record).decision)) return;
-    this.host.tasks.placement.setGate(taskId, want ?? this.checkBackGate(record));
+    this.host.tasks.placement.setGate(taskId, want ?? this.timedWaits.checkBackGate(record));
     this.restartClock(record, now);
   }
 
@@ -1620,22 +1615,6 @@ export class IdleLadder {
     if (wait)
       return { kind: "captain", ...(wait.cardId ? { ref: wait.cardId } : {}), reason: wait.reason };
     return null;
-  }
-
-  /**
-   * The timed wait of a check-back whose crewmate has not heard its time
-   * yet: a card held the one gate slot, and not every card's answer starts
-   * a turn on this task (the first mate's or its reviewer's starts none).
-   */
-  private checkBackGate(record: TaskRecord): TaskGate | null {
-    const back = record.delivery?.checkBack;
-    if (!back || this.checkBackTold(record.id, back)) return null;
-    return { kind: "at-time", until: back.until, reason: back.waitingFor };
-  }
-
-  private checkBackTold(taskId: string, back: { at: number }): boolean {
-    const once = checkBackOnce(taskId, back);
-    return this.checkBacksTried.has(once) || this.host.inbox.woken(taskId, once);
   }
 
   private restartClock(record: TaskRecord, now: number): void {
@@ -1707,9 +1686,9 @@ export class IdleLadder {
       this.syncCaptainGate(record.id, now);
       const { continuation: gate, decision } = liveGates(tasks.get(record.id));
       if (gate && gate.until !== undefined && gate.until <= now) {
-        this.endTimedWait(record.id, gate, now);
+        this.timedWaits.end(record.id, gate, now);
       } else if (decision) {
-        this.endCheckBackUnderCard(record.id, decision, now);
+        this.timedWaits.endCheckBackUnderCard(record.id, decision, now);
       }
       // The part under a part built on it says more than its wait's close does.
       const told = this.steers.followBase(record);
@@ -1760,67 +1739,6 @@ export class IdleLadder {
   }
 
   /**
-   * A timed wait on an active task is over: the gate clears and the task
-   * hears it as one steer on its own lane, a bare check-back's too (INF-7775
-   * part B). The wait's end opens a new idle episode, so the turn it starts
-   * is the task's own, not a ladder turn.
-   */
-  private endTimedWait(taskId: string, gate: TaskGate, now: number, event?: string): void {
-    this.host.tasks.placement.setGate(taskId, null);
-    const back = this.host.tasks.get(taskId)?.delivery?.checkBack;
-    this.steerTimedWait(taskId, gate, now, {
-      event,
-      ...(back?.until === gate.until ? { back } : {}),
-    });
-  }
-
-  /**
-   * A check-back due while a captain gate holds the task (#1318): the gate
-   * is one slot and the card's, so the check-back's time is read beside it
-   * from `delivery.checkBack`, and its steer names the card that still
-   * waits. The gate and the card stay as they are.
-   */
-  private endCheckBackUnderCard(taskId: string, gate: TaskGate, now: number): void {
-    const back = this.host.tasks.get(taskId)?.delivery?.checkBack;
-    if (!back || back.until > now) return;
-    const card = this.decisionCardsFor(taskId).find((entry) => entry.id === gate.ref);
-    this.steerTimedWait(taskId, { kind: "at-time", reason: back.waitingFor }, now, {
-      back,
-      captainCard: card ? { title: card.title } : {},
-    });
-  }
-
-  /**
-   * The one steer a timed wait ends with. A check-back's carries its name,
-   * so it goes once whether its time came in the gate or beside a card's,
-   * even across a restart.
-   */
-  private steerTimedWait(
-    taskId: string,
-    gate: TaskGate,
-    now: number,
-    over: {
-      event?: string | undefined;
-      back?: { at: number };
-      captainCard?: { title?: string };
-    },
-  ): void {
-    if (over.back && this.checkBackTold(taskId, over.back)) return;
-    const once = over.back && checkBackOnce(taskId, over.back);
-    if (once) this.checkBacksTried.add(once);
-    this.host.tasks.turns.endIdle(taskId);
-    const job = this.host.hasRunningJobs?.(taskId)
-      ? (this.host.crewJob?.(taskId, now) ?? this.host.oldestRunningJob?.(taskId))
-      : undefined;
-    const wake = timedWaitOver(gate, job, now, over.event, over.captainCard);
-    void this.host.steer(taskId, once ? { ...wake, once } : wake).catch((caught: unknown) => {
-      // No conversation to resume. With no card up the ladder reads the task
-      // on its own clock; under one, the captain's answer moves it.
-      console.warn("[crew] timed wait's steer not delivered:", caught);
-    });
-  }
-
-  /**
    * The event a started task's hold waited for came (INF-5145 part 2): its
    * rule's run ends the hold it names, as its time would, with the events
    * in the steer; with no `ref`, the app update the hold names was
@@ -1832,7 +1750,7 @@ export class IdleLadder {
     const gate = liveGates(record).continuation;
     const named = ref === undefined ? gate?.update !== undefined : gate?.ref === ref;
     if (record?.status !== "active" || !gate || !named) return false;
-    this.endTimedWait(taskId, gate, this.host.now(), events);
+    this.timedWaits.end(taskId, gate, this.host.now(), events);
     return true;
   }
 }

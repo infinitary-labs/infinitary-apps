@@ -75,6 +75,8 @@ export class GitRunner {
     if (!child || signal?.aborted) return this.options.here(file, args, options);
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
+      // Sent before it is held: `retire` would wait for ever for one held and never sent.
+      post(child, { type: "run", id, file, args, options: sent, stoppable: signal !== undefined });
       const stop = () => post(child, { type: "stop", id });
       this.pending.set(id, {
         cmd: [file, ...args].join(" "),
@@ -84,7 +86,6 @@ export class GitRunner {
         unwatch: () => signal?.removeEventListener("abort", stop),
       });
       signal?.addEventListener("abort", stop, { once: true });
-      post(child, { type: "run", id, file, args, options: sent, stoppable: signal !== undefined });
     });
   }
 

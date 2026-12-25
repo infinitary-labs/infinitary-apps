@@ -7,10 +7,11 @@
  * Its rules, checked over every order of up to five events:
  * - a git asked for starts at most once, and always starts unless the process
  *   given it had already ended or its caller had already stopped it;
- * - it ends once: in git's own answer, or in a failure when the process ended
- *   under it;
- * - its caller's stop reaches the process that holds it, and the failure
- *   carries that caller's reason;
+ * - it ends once, in whatever order the process answers: in git's own answer,
+ *   or in a failure when the process ended under it;
+ * - its caller's stop reaches the process that holds it, for that git alone,
+ *   and the failure carries that caller's reason, unless the process ends
+ *   before it answers the stop: the git then fails as any the process held;
  * - gits one process is given are given in the order asked, from when it has
  *   said it is ready until `retire`;
  * - a process is ended after `retire`, and only once it holds no git;
@@ -42,9 +43,13 @@ type Asked = {
   ends: string[];
   /** Given to a process that had ended without the app knowing. */
   lost: boolean;
+  /** Which caller asked for it, where that caller can stop it. */
+  caller: number | undefined;
   /** Its caller's stop came before it was asked for, or while a live process held it. */
   stopped: "before" | "held" | undefined;
 };
+
+const reasonOf = (caller: number | undefined) => `caller ${caller} left`;
 
 function play(events: readonly Event[]) {
   let clock = 0;
@@ -52,8 +57,11 @@ function play(events: readonly Event[]) {
   const asked: Asked[] = [];
   const startedHere: string[] = [];
   const faults: string[] = [];
-  // One caller's signal, which every stoppable git of it shares.
-  const caller = new AbortController();
+  // A caller of its own for each stoppable git, in the order asked. They leave in that order too, a
+  // caller's stop coming before its git is asked for when more have left than have asked.
+  const callers = events.map(() => new AbortController());
+  let asking = 0;
+  let leaving = 0;
   let retired = false;
 
   const spawn = (): HostChildProcess => {
@@ -74,7 +82,7 @@ function play(events: readonly Event[]) {
         const message = sent as GitRunParent;
         if (message.type === "stop") {
           const held = own.holds.find(({ id }) => id === message.id);
-          if (held && !own.ended) held.stopped = true;
+          if (held && !own.ended) held.stopped = held.stoppable;
           return;
         }
         const name = message.args.join(" ");
@@ -115,32 +123,29 @@ function play(events: readonly Event[]) {
     },
   );
 
-  const ask = (stoppable: boolean) => {
+  const ask = (caller?: number) => {
+    const signal = caller === undefined ? undefined : callers[caller]?.signal;
     const git: Asked = {
       name: `git ${asked.length}`,
       ends: [],
       lost: false,
-      stopped: stoppable && caller.signal.aborted ? "before" : undefined,
+      caller,
+      stopped: signal?.aborted ? "before" : undefined,
     };
     asked.push(git);
-    runner
-      .run("git", [git.name], {
-        env: {},
-        maxBuffer: 1,
-        ...(stoppable ? { signal: caller.signal } : {}),
-      })
-      .then(
-        (stdout) => git.ends.push(stdout),
-        (error: Error) =>
-          git.ends.push(error.cause === undefined ? error.message : `stopped: ${error.cause}`),
-      );
+    runner.run("git", [git.name], { env: {}, maxBuffer: 1, ...(signal ? { signal } : {}) }).then(
+      (stdout) => git.ends.push(stdout),
+      (error: Error) =>
+        git.ends.push(error.cause === undefined ? error.message : `stopped: ${error.cause}`),
+    );
   };
   const current = () => processes.at(-1);
-  const answer = () => {
+  const answer = (which: "oldest" | "newest") => {
     const own = current();
-    const held = own?.ended ? undefined : own?.holds.shift();
+    if (!own || own.ended) return;
+    const held = which === "oldest" ? own.holds.shift() : own.holds.pop();
     if (!held) return;
-    own?.tell(
+    own.tell(
       held.stopped
         ? {
             type: "failed",
@@ -157,15 +162,15 @@ function play(events: readonly Event[]) {
     own.tellEnd();
   };
   const happen: Record<Event, () => void> = {
-    ask: () => ask(false),
-    askStoppable: () => ask(true),
+    ask: () => ask(),
+    askStoppable: () => ask(asking++),
     stop: () => {
+      const caller = leaving++;
       const own = current();
-      const held = own?.ended ? [] : (own?.holds ?? []);
-      for (const git of asked)
-        if (held.some(({ name, stoppable }) => stoppable && name === git.name))
-          git.stopped ??= "held";
-      caller.abort("the caller left");
+      const git = asked.find((one) => one.caller === caller);
+      if (git && !own?.ended && own?.holds.some(({ name }) => name === git.name))
+        git.stopped = "held";
+      callers[caller]?.abort(reasonOf(caller));
     },
     ready: () => {
       const own = current();
@@ -173,7 +178,8 @@ function play(events: readonly Event[]) {
       own.saidReady = true;
       own.tell({ type: "ready" });
     },
-    answer,
+    answer: () => answer("oldest"),
+    answerNewest: () => answer("newest"),
     die: () => {
       const own = current();
       if (own) own.ended = true;
@@ -188,7 +194,7 @@ function play(events: readonly Event[]) {
     },
   };
   for (const event of events) happen[event]();
-  while (current()?.holds.length && !current()?.ended) answer();
+  while (current()?.holds.length && !current()?.ended) answer("oldest");
   hearEnd();
   return { processes, asked, startedHere, faults };
 }
@@ -199,6 +205,7 @@ const EVENTS = [
   "stop",
   "ready",
   "answer",
+  "answerNewest",
   "die",
   "hearEnd",
   "wait",
@@ -218,13 +225,13 @@ function broken(events: readonly Event[], played: ReturnType<typeof play>): stri
   const { processes, asked, startedHere, faults } = played;
   const found = [...faults];
   const givenTo = processes.flatMap(({ given }) => given);
-  for (const { name, ends, lost, stopped } of asked) {
+  for (const { name, ends, lost, caller, stopped } of asked) {
     const starts = [...givenTo, ...startedHere].filter((started) => started === name).length;
     if (starts !== (lost || stopped === "before" ? 0 : 1))
       found.push(`${name} started ${starts} times`);
     const here = startedHere.includes(name);
     const allowed = [
-      stopped ? "stopped: the caller left" : here ? `${name} ran here` : `${name} ran apart`,
+      stopped ? `stopped: ${reasonOf(caller)}` : here ? `${name} ran here` : `${name} ran apart`,
     ];
     const cut = `Command failed: git ${name}\nthe process that runs git ended`;
     if (lost || processes.some(({ holds }) => holds.some((held) => held.name === name)))
@@ -261,7 +268,34 @@ describe("the process that starts the app's gits", () => {
       if (++plays % 2_000 === 0) await check();
     }
     await check();
-    expect(plays).toBe(1 + 9 + 9 ** 2 + 9 ** 3 + 9 ** 4 + 9 ** 5);
+    expect(plays).toBe(1 + 10 + 10 ** 2 + 10 ** 3 + 10 ** 4 + 10 ** 5);
+  });
+
+  it("fails a git that cannot be sent to the process, which still ends after retire", async () => {
+    let tell: (message: GitRunChild) => void = () => {};
+    let ended = false;
+    const runner = new GitRunner({
+      spawn: () => ({
+        pid: 1,
+        // What Electron throws for a message it cannot copy to the other process.
+        postMessage: () => {
+          throw new Error("An object could not be cloned.");
+        },
+        onMessage: (listener) => {
+          tell = listener;
+        },
+        onExit: () => {},
+        kill: () => {
+          ended = true;
+        },
+      }),
+    });
+    tell({ type: "ready" });
+    await expect(runner.run("git", ["status"], { env: {}, maxBuffer: 1 })).rejects.toThrow(
+      "An object could not be cloned.",
+    );
+    runner.retire();
+    expect(ended).toBe(true);
   });
 
   it("starts each git here when no process can be started", async () => {

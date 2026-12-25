@@ -12,9 +12,11 @@ import { BATCH_STATUS_WORDS } from "@shared/batches";
 import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import { type Card, MERGE_HELD_MARK, mergeEffectOf } from "@shared/cards";
 import type { ChangePresentation, MergeCardRequest } from "@shared/changePresentation";
+import type { MergeReview } from "@shared/mergeReview";
 import { describe, expect, it, vi } from "vitest";
 import {
   askedOn,
+  completionBody,
   endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -60,7 +62,10 @@ const PUSHED = "732a709e5b1c48d2a9f03e6c7d1b84a2f5e90c13";
 async function ready(
   checks: "green" | "pending" | "red" = "green",
   onGitHub = false,
-  extras: Pick<SetupExtras, "mergeDecision" | "copiesOf" | "mergePullRequest"> = {},
+  extras: Pick<
+    SetupExtras,
+    "mergeDecision" | "copiesOf" | "mergePullRequest" | "mergeReview"
+  > = {},
 ) {
   const crewmate = fakeCrewmate();
   let story: ChangePresentation | undefined;
@@ -1195,7 +1200,7 @@ describe("a merge the app took under a direction when the directions change", ()
   const offerUnderDirection = async (
     later: string[],
     sentThenPushed = false,
-    more: { use?: () => boolean; mergePullRequest?: SetupExtras["mergePullRequest"] } = {},
+    more: { use?: () => boolean } & Pick<SetupExtras, "mergePullRequest" | "mergeReview"> = {},
   ) => {
     const directions: MergeDirection[] = [tests];
     const answers = ["merge:d:d-meter-tests", ...later];
@@ -1220,6 +1225,7 @@ describe("a merge the app took under a direction when the directions change", ()
     });
     const at = await ready("green", true, {
       ...(more.mergePullRequest ? { mergePullRequest: more.mergePullRequest } : {}),
+      ...(more.mergeReview ? { mergeReview: more.mergeReview } : {}),
       mergeDecision,
       copiesOf: () =>
         ({
@@ -1310,9 +1316,33 @@ describe("a merge the app took under a direction when the directions change", ()
   // version, so the captain closed a note whose merge was still to come.
   describe("its story note while a newer version waits for the direction's approval (INF-17450)", () => {
     const FOR_MERGE = { place: "waiting", wait: { for: "merge" } };
+    const LABEL = "0c1d2e3f405162738495a6b7c8d9eaf0b1c2d3e4";
+    const LABEL_REVIEW: MergeReview = {
+      id: "review-label",
+      kind: "github",
+      host: "github.com",
+      owner: "octo",
+      name: "meter",
+      number: 8,
+      headSha: LABEL,
+      base: "main",
+      branch: "fm/task-label",
+      method: "squash",
+      title: "fix: label the meter",
+    };
     /** The approved change's note, held for its merge, and the turn that pushes a newer version. */
     const approvedThenPushed = async (later: string[], use?: () => boolean) => {
       let green = false;
+      let labelGreen = false;
+      const mergeReview: NonNullable<SetupExtras["mergeReview"]> = async () =>
+        labelGreen
+          ? { ok: true, text: "Merged #8 on GitHub.", receipt: { head: LABEL } }
+          : {
+              ok: false,
+              text: "Cannot merge yet - a check is still running.",
+              notGreen: true,
+              stop: "checks",
+            };
       const mergePullRequest = vi.fn<NonNullable<SetupExtras["mergePullRequest"]>>(
         async (_taskId, _guard, boundary) => {
           const head = at.tasks.get(at.taskId)?.delivery?.headSha ?? "";
@@ -1331,6 +1361,7 @@ describe("a merge the app took under a direction when the directions change", ()
       );
       const offered = await offerUnderDirection(later, false, {
         mergePullRequest,
+        mergeReview,
         ...(use ? { use } : {}),
       });
       const { at, approval } = offered;
@@ -1379,6 +1410,36 @@ describe("a merge the app took under a direction when the directions change", ()
           green = true;
           await run();
         },
+        /** The captain's own click on the merge card of the task's other pull request, #8. */
+        approveLabel: async () => {
+          const own = at.tasks.get(at.taskId)?.delivery;
+          seedDelivery(at.tasks, at.taskId, { mergeReviews: [LABEL_REVIEW] });
+          await at.supervisor.steer.steerCrewmate(at.taskId, "Offer the label's merge too.");
+          await tick();
+          await at.specs[0]?.onCard?.({
+            requiredActions: [],
+            title: "Ready to merge the label",
+            body: completionBody("<p>The label is ready.</p><p>CI is green on its head.</p>"),
+            actions: [
+              {
+                id: "merge",
+                default: true,
+                effect: { kind: "merge", review: LABEL_REVIEW.id, after: "continue" },
+              },
+              { id: "not-now", label: "Not now" },
+            ],
+          });
+          await tick();
+          await endTurn(at.crewmate, at.taskId);
+          const card = at.cards().find((entry) => entry.title === "Ready to merge the label");
+          at.supervisor.cardActions.act(card?.id ?? "", "merge");
+          await tick();
+          expect(own?.mergeAuthorization?.card.id).toBe(noteId);
+        },
+        mergeLabel: async () => {
+          labelGreen = true;
+          await run();
+        },
         /** Each time the captain's stack first showed one of the change's cards. */
         raised: () =>
           at.tasks
@@ -1420,6 +1481,31 @@ describe("a merge the app took under a direction when the directions change", ()
       expect(h.place()).toEqual(FOR_MERGE);
       await h.mergeNow();
       expect(h.raised()).toEqual([h.noteId]);
+    });
+
+    // INF-17474: the approval of the task's other pull request takes the place of the ended one.
+    it.each([
+      { when: "waited behind it", first: true },
+      { when: "came after it ended", first: false },
+    ])("stays off the stack when another approval $when", async ({ first }) => {
+      const h = await approvedThenPushed(["none", "merge:d:d-meter-tests"]);
+      if (first) await h.approveLabel();
+      h.push();
+      await h.run();
+      if (!first) await h.approveLabel();
+      expect(h.approval()).toMatchObject({ status: "standing", target: { prNumber: 8 } });
+      await h.turn();
+      expect(h.place()).toEqual(FOR_MERGE);
+      await h.mergeLabel();
+      expect(h.place()).toEqual(FOR_MERGE);
+
+      await h.turn(() => h.offerPushed("merge-meter-2"));
+      expect(h.approval()).toMatchObject({ status: "standing", approvedHead: PUSHED });
+      expect(h.place()).toEqual(FOR_MERGE);
+      await h.mergeNow();
+      expect(h.at.tasks.get(h.at.taskId)).toMatchObject({ status: "done", closedReason: "merged" });
+      expect(h.raised().filter((ref) => ref === h.noteId)).toHaveLength(1);
+      expect(h.raised().filter((ref) => ref?.includes("merge-meter"))).toEqual([h.noteId]);
     });
 
     it("stays off the stack when the app starts again before the newer version is offered", async () => {
@@ -1528,6 +1614,61 @@ describe("a merge the app took under a direction when the directions change", ()
       expect(h.place()).toEqual(held ? FOR_MERGE : { place: "on_stack" });
       expect(merges(h.at.supervisor.cards.get(h.noteId))).toHaveLength(held ? 0 : 1);
     });
+  });
+});
+
+// INF-14006 merged on its own by its task's setting: a merge card under a
+// new id left its first note held, and the captain got two notes for one merge.
+describe("the story note of a task set to merge on its own (INF-17474)", () => {
+  it("is revised in place when the crewmate offers a newer version under another id", async () => {
+    let green = false;
+    const at = await ready("green", true, {
+      mergePullRequest: async () =>
+        green
+          ? { ok: true, text: "Merged #7 on GitHub.", receipt: { head: PUSHED } }
+          : {
+              ok: false,
+              text: "Cannot merge yet - a check is still running.",
+              notGreen: true,
+              stop: "checks",
+            },
+    });
+    vi.mocked(at.supervisor.facts.taskAutonomy).mockReturnValue(true);
+    await at.call({ id: "merge-meter" });
+    await tick();
+    const approval = () => at.tasks.get(at.taskId)?.delivery?.mergeAuthorization;
+    expect(approval()).toMatchObject({ status: "standing", issuer: "autonomy" });
+    const noteId = approval()?.card.id ?? "";
+    await endTurn(at.crewmate, at.taskId);
+    const held = { place: "waiting", wait: { for: "merge" } };
+    expect(at.supervisor.cards.place(noteId)).toEqual(held);
+
+    await at.supervisor.steer.steerCrewmate(at.taskId, "Bring the meter fix up to date.");
+    await tick();
+    at.publish(2, PUSHED);
+    seedDelivery(at.tasks, at.taskId, { headSha: PUSHED, prNumber: 7, ci: "green" });
+    const answer = await at.call(
+      { id: "merge-meter-2" },
+      {
+        did: ["Published the story on #7 and read it back."],
+        ready: { revision: 2, title: "The meter reads true", head: PUSHED },
+      },
+    );
+    await tick();
+    expect(answer).toContain("so this revises it instead of putting up merge-meter-2.");
+    expect(approval()).toMatchObject({ status: "standing", approvedHead: PUSHED });
+    await endTurn(at.crewmate, at.taskId);
+    expect(at.supervisor.cards.place(noteId)).toEqual(held);
+
+    green = true;
+    await at.supervisor.settling.kept.runMergeAuthorization(at.taskId);
+    await tick();
+    expect(at.tasks.get(at.taskId)).toMatchObject({ status: "done", closedReason: "merged" });
+    const raised = at.tasks
+      .timeline(at.taskId)
+      .filter((event) => event.kind === "card_raised")
+      .map((event) => event.ref);
+    expect(raised).toEqual([noteId]);
   });
 });
 

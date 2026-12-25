@@ -20,16 +20,19 @@
 // and `codesign --verify --strict`. electron-builder's `mac.requirements` would
 // apply one requirement to every file it signs, which is why this is a hook.
 //
-// Second, it signs only code: osx-sign asks codesign for a signature on every
-// binary file it finds, pictures and fonts included, each with its own Apple
-// timestamp and kept in the file's extended attributes. The app's bundled
-// source made that thousands of requests, minutes of each release. The bundle
-// that holds a data file seals its bytes, so the file needs no signature of
-// its own (docs/architecture.md section 10).
+// Second, it signs only code, and each file once: osx-sign asks codesign for a
+// signature on every binary file it finds, pictures and fonts included, and
+// again through every link to it, each with its own Apple timestamp. The app's
+// bundled source and git's linked commands made that thousands of requests,
+// minutes of each release. A data file in a Resources folder needs no signature
+// of its own, since the bundle seals its bytes. That does not hold in the
+// folders macOS keeps for code, such as Contents/MacOS and Frameworks: codesign
+// refuses to sign a bundle with an unsigned file there, so none may hold a data
+// file (docs/architecture.md section 10).
 
-import { closeSync, openSync, readSync, statSync } from "node:fs";
+import { closeSync, existsSync, openSync, readSync, realpathSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { RELEASE_DESIGNATED_REQUIREMENT } from "../src/shared/releaseRequirement.ts";
 import { MAC_BACKGROUND_SUFFIX } from "./place-mac-app-launcher.mjs";
 
@@ -58,12 +61,11 @@ const FIRST_JAVA_CLASS_VERSION = 45;
 
 /**
  * Whether the signer's walk listed a file that is not code. It follows links,
- * as the walk does. A folder, such as an app or a framework, is not one, and
- * neither is a path with nothing at it, which codesign then refuses by name. A
- * file that cannot be read throws, so signing fails rather than skip code.
+ * as the walk does. A folder, such as an app or a framework, is not one. A file
+ * that cannot be read throws, so signing fails rather than skip code.
  */
 function isDataFile(filePath) {
-  if (!statSync(filePath, { throwIfNoEntry: false })?.isFile()) return false;
+  if (!statSync(filePath).isFile()) return false;
   const header = Buffer.alloc(8);
   const file = openSync(filePath, "r");
   try {
@@ -77,10 +79,22 @@ function isDataFile(filePath) {
 }
 
 /**
+ * Whether a path leads through a link to something else inside the app, which
+ * the walk lists under its own path too. A link that leaves the app does not
+ * count: what it leads to is listed nowhere else.
+ */
+function isListedElsewhere(filePath, app) {
+  const realApp = realpathSync(app);
+  const real = realpathSync(filePath);
+  return real.startsWith(join(realApp, "Contents") + sep) && real !== join(realApp, relative(app, filePath));
+}
+
+/**
  * The signer's options: electron-builder's, with the requirement on the app
- * bundle and its background file, and every data file left out. The signer
- * names the bundle as it was given and each file inside it by its resolved
- * path. `ignore` stays one function: osx-sign 1.3.3 drops a list of them.
+ * bundle and its background file, and every data file and every further path
+ * to a file already listed left out. The signer names the bundle as it was
+ * given and each file inside it by its resolved path. `ignore` stays one
+ * function: osx-sign 1.3.3 drops a list of them.
  */
 export function releaseSignOptions(configuration) {
   const inheritedOptionsForFile = configuration.optionsForFile;
@@ -89,9 +103,15 @@ export function releaseSignOptions(configuration) {
   const signedAsApp = (filePath) =>
     filePath === configuration.app ||
     (dirname(filePath) === executables && filePath.endsWith(MAC_BACKGROUND_SUFFIX));
+  const ignore = (filePath) => {
+    if (inheritedIgnore?.(filePath)) return true;
+    // Nothing is there to read: codesign refuses the path by name.
+    if (!existsSync(filePath)) return false;
+    return isDataFile(filePath) || isListedElsewhere(filePath, configuration.app);
+  };
   return {
     ...configuration,
-    ignore: (filePath) => Boolean(inheritedIgnore?.(filePath)) || isDataFile(filePath),
+    ignore,
     optionsForFile: (filePath) => {
       const inherited = inheritedOptionsForFile ? inheritedOptionsForFile(filePath) : {};
       return signedAsApp(filePath)

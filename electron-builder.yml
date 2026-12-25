@@ -203,7 +203,7 @@ mac:
   # self-signed certificate (docs/local-code-signing.md) and never with
   # this one.
   identity: "Infinitary Labs, Inc. (Y44V95NP6K)"
-  # Signs as electron-builder would, but only code, never a data file, and
+  # Signs as electron-builder would, but only code, each file once, and
   # gives the app bundle a designated requirement naming every team in
   # packaging/release-identity.json, so an installed copy accepts the next
   # team's update (docs/alpha.md, "Moving releases to another Apple team").

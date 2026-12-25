@@ -7,7 +7,7 @@ export type MacSignConfiguration = Record<string, unknown> & {
   ignore?: (filePath: string) => boolean;
   optionsForFile?: (filePath: string) => FileSignOptions;
 };
-/** The signer's options: electron-builder's, with the release's designated requirement on the app bundle and its background file, and every data file left out. */
+/** The signer's options: electron-builder's, with the release's designated requirement on the app bundle and its background file, and every data file and further path to a listed file left out. */
 export function releaseSignOptions<Configuration extends MacSignConfiguration>(
   configuration: Configuration,
 ): Configuration & {

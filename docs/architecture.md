@@ -609,17 +609,15 @@ The app's own release workflows and Homebrew cask distribution carry the release
   Both the release and the local signing hook sign through `@electron/osx-sign`, whose walk of the bundle checks each file for a binary before signing inside-out.
   `patches/@electron__osx-sign@1.3.3.patch` lets at most 64 of those checks hold a file open at once: the unpatched walk opens every file of the bundle together, about 10,000 at once for the bundled source, and failed with EMFILE on a Mac whose open-file limit sat below that.
   `tests/osx-sign-walk.test.ts` holds the walk's list, in signing order, to a one-file-at-a-time walk's under a 256-file limit across seeded generated bundles.
-  The walk lists every binary file,
-  pictures and fonts included,
-  so the release's hook (`scripts/sign-release-mac.mjs`) has the signer leave out each file that is not Mach-O,
-  read from the file's first bytes and never its name;
-  bundles,
-  frameworks and the background file sign as listed.
-  A data file needs no signature of its own:
-  the bundle that holds it seals its bytes,
-  so a changed one fails `codesign --verify --deep --strict`,
-  and a signature on it would sit in the file's extended attributes after its own request to Apple's timestamp service.
-  `tests/release-sign-files.test.ts` holds that every Mach-O file and bundle is signed and no data file is, across a seeded generated app.
+  The walk lists every binary file, pictures and fonts included, and follows links, so it lists a program again for each link to it.
+  The release's hook (`scripts/sign-release-mac.mjs`) has the signer leave out each file that is not Mach-O,
+  read from the file's first bytes and never its name,
+  and each path that leads through a link to something else inside the app.
+  Bundles, frameworks and the background file sign once each.
+  A data file in a `Resources` folder needs no signature of its own: the bundle that holds it seals its bytes.
+  In the folders macOS keeps for code (`Contents/MacOS`, `Frameworks`, `Helpers`, `PlugIns`) `codesign` refuses to sign a bundle over an unsigned file,
+  so a data file never goes there.
+  `tests/release-sign-files.test.ts` holds that every Mach-O file and bundle is signed once and no data file is, across a seeded generated app.
   The local hook signs every file the walk lists.
   **Local signing (2026-09-14)**: the dev overlay and `pnpm dev` no longer sign ad-hoc.
   Ad-hoc code has no designated requirement beyond `cdhash H"..."`, and macOS pins a Keychain "Always Allow" grant to that requirement, so every rebuild, `node_modules` wipe, or Electron bump cost the captain a fresh credential prompt.

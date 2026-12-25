@@ -134,6 +134,14 @@ A request the desktop app's own program answers is answered in the page (`answer
 - no dictation (`voice:recognizer` says none), no card overlay key, no Dock, Start at login or updates of its own;
 - the window's look kept in the origin's storage, as a desktop view keeps its own;
 - the browser's own file picker and downloads in place of the desktop's dialogs and Downloads folder;
+- the browser's own file picker for a page the captain holds that asks for a file (`FilePicks`,
+  `src/web/filePicks.ts`;
+  `docs/task-browser.md`,
+  "A page that asks for a file"),
+  in the newest tab of that browser,
+  and none when that tab was not just pressed,
+  since a browser opens its picker only after a press;
+- no Open Screen Sharing beside a Mac's permission question (`inBrowser`, `src/shared/thisMac.ts`);
 - the keys the window takes anywhere, matched in the page.
 
 ## Frames

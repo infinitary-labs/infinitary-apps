@@ -24,6 +24,7 @@ import { DEFAULT_KEY_REMINDERS } from "@shared/keyReminders";
 import { isSafeCardHref } from "@shared/linkify";
 import { MESSAGE_FILES_MAX_BYTES } from "@shared/pictureSets";
 import type { KeySystem } from "@shared/platform";
+import { pickFiles } from "./filePicks";
 
 /**
  * What a browser answers itself (docs/browser-door.md, "What stays with the
@@ -228,23 +229,9 @@ async function chosenFile(file: File): Promise<ChosenFile> {
 }
 
 /** The browser's file picker in place of the desktop's: null when the person cancels. */
-function chooseFiles(): Promise<ChosenFile[] | null> {
-  return new Promise((resolve) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.multiple = true;
-    input.addEventListener(
-      "change",
-      () => {
-        const files = [...(input.files ?? [])].slice(0, CHOSEN_FILES_MAX);
-        if (files.length === 0) resolve(null);
-        else void Promise.all(files.map(chosenFile)).then(resolve);
-      },
-      { once: true },
-    );
-    input.addEventListener("cancel", () => resolve(null), { once: true });
-    input.click();
-  });
+async function chooseFiles(): Promise<ChosenFile[] | null> {
+  const files = (await pickFiles(true)).slice(0, CHOSEN_FILES_MAX);
+  return files.length === 0 ? null : Promise.all(files.map(chosenFile));
 }
 
 const KEYMAP_KEY = "infinitary-keymap";
@@ -308,6 +295,7 @@ const ANSWERS: Record<string, Answer> = {
     return ok;
   },
   "inf:app:start-here": () => false,
+  "inf:app:start-details": () => false,
   "inf:app:restart-command": () => false,
   "inf:app:stop-command": () => false,
   "inf:app:quit": () => ok,
@@ -473,6 +461,10 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
     "Only built-in Tailscale's row for this computer asks it, which a browser never draws.",
   "inf:devices:local-tailscale:logout":
     "Only built-in Tailscale's row for this computer asks it, which a browser never draws.",
+  "inf:devices:browser-files":
+    "The first mate asks it over the connection, and the bridge answers it with this browser's own picker.",
+  "inf:devices:screen-sharing":
+    "Open Screen Sharing shows only in the app's own window: screenSharingHost answers none for a browser.",
   "inf:devices:confirm-move": "The window's page never asks it; the desktop program does.",
   "inf:devices:secret-recovery":
     "The first mate asks it only of an approving computer's program, and a browser is on no devices list.",

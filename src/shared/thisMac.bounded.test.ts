@@ -18,5 +18,7 @@ it("only another Mac can reach the first mate through Screen Sharing", () => {
     expect(screenSharingHost(null, mac)).toBeNull();
     expect(screenSharingHost(home, mac)).toBeNull();
     expect(screenSharingHost(paired, mac)).toBe(mac ? "mac-mini.local" : null);
+    // docs/browser-door.md, "What stays with the app": a browser opens no Screen Sharing.
+    expect(screenSharingHost({ ...paired, inBrowser: true }, mac)).toBeNull();
   }
 });

@@ -12,9 +12,11 @@ import * as m from "@shared/i18n/messages.generated";
 import { computerLanguage, defaultLanguage, startLanguage } from "@shared/i18n/start";
 import { boundCommand, isShellCommand, type KeyPress } from "@shared/keyboard";
 import { desktopConventions, PLATFORM_ATTRIBUTE } from "@shared/platform";
+import { WINDOW_ASK_LIVE } from "@shared/windowAsks";
 import { createApi } from "../preload/api";
 import { forgetKey, keepKey, keptKey, newKeys, publicKeyText } from "./browserKey";
 import { type DoorContact, DoorLink, type DoorWelcome } from "./doorLink";
+import { answerDoorAsk, FilePicks } from "./filePicks";
 import { answerHere, installedKeymap, type StandInContext } from "./standIns";
 
 /**
@@ -160,6 +162,7 @@ async function start(): Promise<void> {
   let controlOff = false;
   const thisMac = () => ({
     role: "view" as const,
+    inBrowser: true as const,
     deviceId: key.browserId,
     name: welcome?.name ?? location.hostname,
     address: location.host,
@@ -177,10 +180,16 @@ async function start(): Promise<void> {
     caughtUp,
     ...(linkBack > 0 ? { linkBack } : {}),
   });
-  const link = new DoorLink({
+  const picks = new FilePicks();
+  const link: DoorLink = new DoorLink({
     facts: page,
     key,
-    onPush: push,
+    onPush: (channel, payload) => {
+      if (channel !== WINDOW_ASK_LIVE) return push(channel, payload);
+      void answerDoorAsk(payload, key.browserId, picks, (id, answer) =>
+        link.invoke("inf:view:answer", [id, answer]),
+      );
+    },
     onContact: (now, said) => {
       contact = now;
       if (said) {

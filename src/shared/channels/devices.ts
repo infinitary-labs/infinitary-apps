@@ -58,13 +58,13 @@ import { managedPolicySchema } from "../managedPolicy";
 import { nearbyMacsViewSchema } from "../nearbyMacs";
 import { phonePushAnswerSchema, phonePushRegistrationSchema } from "../phonePush";
 import { computerDirectedSchema } from "../placement";
-import { recoveryAnswerSchema, recoveryAskSchema } from "../recoveryWindow";
 import {
   cardFrameMountRequestSchema,
   frameMountAnswerSchema,
   panelFrameMountRequestSchema,
   pluginFrameMountRequestSchema,
 } from "../plugins/frameDocument";
+import { recoveryAnswerSchema, recoveryAskSchema } from "../recoveryWindow";
 import {
   packageUpdateAddressQuestionSchema,
   remoteLoginAddAnswerSchema,

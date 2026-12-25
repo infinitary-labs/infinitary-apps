@@ -128,6 +128,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
   z.strictObject({
     role: z.literal("view"),
     deviceId: z.string().min(1).max(128).optional(),
+    /** This window is a page in a paired browser, which opens nothing of its computer's (docs/browser-door.md). */
+    inBrowser: z.literal(true).optional(),
     name: z.string().min(1).max(128),
     address: z.string().min(1).max(256),
     joinedAt: z.number().int().nonnegative(),
@@ -334,7 +336,7 @@ export const thisMacSchema = z.discriminatedUnion("role", [
 export type ThisMac = z.infer<typeof thisMacSchema>;
 
 export function screenSharingHost(window: ThisMac | null, mac: boolean): string | null {
-  return mac && window?.role === "view" ? window.address : null;
+  return mac && window?.role === "view" && !window.inBrowser ? window.address : null;
 }
 
 /**

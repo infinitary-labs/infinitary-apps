@@ -16,6 +16,7 @@ import {
 } from "@shared/connection";
 import { VIEW_FLOOR } from "@shared/protocolVersion";
 import { VIEW_PUSHES } from "@shared/viewPushes";
+import { WINDOW_ASK_LIVE } from "@shared/windowAsks";
 import { type KeptKey, signed } from "./browserKey";
 
 /**
@@ -55,8 +56,13 @@ export type DoorWelcome = {
   frameKey: string | null;
 };
 
-/** The live frames a window draws, outside the numbered pushes, as a desktop view broadcasts them. */
-const LIVE_SHOWN = new Set(["inf:event", "inf:computers:resources", "inf:cards:draft"]);
+/** The live frames a window draws, outside the numbered pushes, as a desktop view broadcasts them, and the one the page answers. */
+const LIVE_SHOWN = new Set([
+  "inf:event",
+  "inf:computers:resources",
+  "inf:cards:draft",
+  WINDOW_ASK_LIVE,
+]);
 
 const BACKOFF = [0, 1_000, 2_000, 5_000, 10_000, 30_000] as const;
 

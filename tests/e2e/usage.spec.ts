@@ -5,6 +5,8 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
 import {
+  COST_MIN_TASKS,
+  COST_WINDOW_DAYS,
   type CostSelection,
   costDayEnds,
   costSeries,
@@ -85,7 +87,12 @@ test("Usage shows the recorded model usage and keeps the chosen unit, all from t
           .evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
       expect(await size("usage")).toBeGreaterThan(2 * (await size("finished")));
       expect(await size("usage")).toBeGreaterThan(2 * (await size("models")));
-      await expect(usage.costEmpty).toHaveText("Shows once 5 tasks finish within 7 days.");
+      await expect(usage.costEmpty).toHaveText(
+        m.settingsUsageCostWaits({
+          tasks: String(COST_MIN_TASKS),
+          days: String(COST_WINDOW_DAYS),
+        }),
+      );
       await expect(usage.costReadout("now")).toHaveCount(0);
       const top = async (part: Locator) => (await part.boundingBox())?.y ?? Number.NaN;
       expect(await top(usage.models.first())).toBeLessThan(await top(usage.cost));

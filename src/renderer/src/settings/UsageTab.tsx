@@ -213,31 +213,33 @@ export function UsageTab() {
               </select>
             </label>
             {shown && <span className="fm-usage-muted">{periodLabel(summary)}</span>}
-            <div data-usage-unit="" style={{ marginInlineStart: "auto" }}>
-              <GroupedPills<UsageUnit>
-                name={m.settingsUsageShowAs()}
-                htmlName="usage-unit"
-                value={unit}
-                options={(["tokens", "usd"] as const).map((value) => ({
-                  value,
-                  label: UNIT_WORDS[value],
-                }))}
-                onChange={setUnit}
-                {...unitKeys}
-              />
+            <div className="fm-usage-filters-end">
+              <div data-usage-unit="">
+                <GroupedPills<UsageUnit>
+                  name={m.settingsUsageShowAs()}
+                  htmlName="usage-unit"
+                  value={unit}
+                  options={(["tokens", "usd"] as const).map((value) => ({
+                    value,
+                    label: UNIT_WORDS[value],
+                  }))}
+                  onChange={setUnit}
+                  {...unitKeys}
+                />
+              </div>
+              {/* From the first finished task, as the plan has it: before that there is nothing to draw. */}
+              {summary && summary.finishedEver > 0 && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  data-usage-wrapped-open=""
+                  onClick={() => askWrapped()}
+                >
+                  <WrappedMark />
+                  {m.settingsUsageWrappedOpen()}
+                </Button>
+              )}
             </div>
-            {/* From the first finished task, as the plan has it: before that there is nothing to draw. */}
-            {summary && summary.finishedEver > 0 && (
-              <Button
-                variant="secondary"
-                size="sm"
-                data-usage-wrapped-open=""
-                onClick={() => askWrapped()}
-              >
-                <WrappedMark />
-                {m.settingsUsageWrappedOpen()}
-              </Button>
-            )}
           </div>
           {failed && <SettingError error={m.settingsUsageReadFailed()} surface="usage" />}
           {shown ? (

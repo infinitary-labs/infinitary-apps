@@ -68,6 +68,7 @@ async function pickerOpenedAt(app: ElectronApplication): Promise<(string | undef
 async function openProjectsSettings(page: Page) {
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("tab", { name: "Projects", exact: true }).click();
+  await openAddProject(page);
   return settingRow(page, "projects-folder");
 }
 

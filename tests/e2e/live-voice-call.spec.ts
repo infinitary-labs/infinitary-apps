@@ -57,6 +57,7 @@ import {
   pressKey,
   pressWindowKey,
   runFromSearch,
+  showKeyless,
   typeInto,
 } from "./windowKeys";
 
@@ -872,8 +873,8 @@ for (const version of ["0.1.30", "0.1.31-alpha.4"])
 
     await test.step("Settings: Keyboard and Intelligence", async () => {
       await runFromSearch(app, page, "settings.keyboard");
-      await expect(page.locator('[data-keyboard-command="firstmate.reply"]')).toBeVisible();
-      await expect(page.locator('[data-keyboard-command="call.toggle"]')).toHaveCount(1);
+      await showKeyless(page, "firstmate.reply");
+      await showKeyless(page, "call.toggle");
       const tab = page.locator('[role="tab"][id$="-tab-subscriptions"]');
       await focusOn(tab);
       await pressKey(tab, "Enter");

@@ -484,9 +484,12 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       });
     },
     /** The round's list task, open while it runs or closed with its report. */
-    list(alias: string, state: { status: "idle" | "done"; outcome?: string }) {
+    list(
+      alias: string,
+      state: { status: "idle" | "done"; outcome?: string; title?: "Outside intake list" | "Outside intake round" },
+    ) {
       const id = add(alias, {
-        title: "Outside intake list",
+        title: state.title ?? "Outside intake list",
         // Crew work, as spawn_crewmate records it, so the wake may close it as answered.
         status: "idle",
         ...(state.outcome ? { outcome: state.outcome } : {}),

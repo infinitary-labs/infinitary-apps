@@ -126,7 +126,7 @@ export const wakeCases: IntakeCase[] = [
     },
     [],
     (records) => {
-      records.openRound("ROUND", "Outside intake round");
+      records.list("ROUND", { status: "idle", title: "Outside intake round" });
       // As a round files it: normal priority until the first mate sets it.
       records.reproduceWaiting("R640", 640, "on version 0.8.14, the app closes at every start once a task has ended, where the author expected it to open.", 2);
       // Filed for every bug before the crew took only high priority ones; nobody judged it.

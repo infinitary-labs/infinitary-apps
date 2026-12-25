@@ -30,7 +30,7 @@ export function startHomeSavedOutsideData({
   paths: SavedOutsideDataOptions["paths"];
   outsideReads: SavedOutsideDataOptions["reads"];
   panelOutside: PanelOutsideData;
-  tasks: Pick<TaskService, "get" | "list" | "withLeftCopies">;
+  tasks: Pick<TaskService, "get" | "list" | "withLeftCopies" | "liveOrClosedSinceIds">;
   integrations: Pick<IntegrationsService, "kept" | "legacyCalls">;
   claudeLoginFolders: SavedOutsideDataOptions["claudeConfigDirs"];
   settings: Pick<SettingsStore, "getFirstmateClaudeSession" | "getFirstmateSessionFile">;
@@ -51,6 +51,7 @@ export function startHomeSavedOutsideData({
     task: (id) => tasks.get(id),
     tasksWithLeftCopies: () => tasks.withLeftCopies(),
     tasks: () => tasks.list(),
+    openTasks: () => tasks.liveOrClosedSinceIds(Number.POSITIVE_INFINITY),
     kept: () => integrations.kept(),
     legacy: () => integrations.legacyCalls(),
     claudeConfigDirs: claudeLoginFolders,

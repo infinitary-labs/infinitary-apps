@@ -74,6 +74,7 @@ function world() {
       reads,
       task: (id) => tasks.get(id),
       tasks: () => tasks.list(),
+      openTasks: () => tasks.liveOrClosedSinceIds(Number.POSITIVE_INFINITY),
       kept: () => [
         { label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT },
         { label: X_DATA_FENCE, days: X_DATA_KEPT_DAYS, what: X_CONTENT },

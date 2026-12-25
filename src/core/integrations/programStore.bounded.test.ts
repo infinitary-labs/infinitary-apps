@@ -63,6 +63,7 @@ it(`keeps no due word in a store, and no store lost without one, over every orde
         reads,
         task: (id) => tasks.get(id),
         tasks: () => tasks.list(),
+        openTasks: () => tasks.liveOrClosedSinceIds(Number.POSITIVE_INFINITY),
         kept: () => [{ label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT }],
         legacy: () => [],
         claudeConfigDirs: () => [],

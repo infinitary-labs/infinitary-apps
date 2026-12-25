@@ -216,6 +216,7 @@ async function world(options: { logins?: number } = {}) {
     reads,
     task: (id) => tasks.get(id),
     tasks: () => tasks.list(),
+    openTasks: () => tasks.liveOrClosedSinceIds(Number.POSITIVE_INFINITY),
     // X's kind beside Google's, as the MCP binding declares it, so one kind's delete can be told from another's.
     kept: () => [
       ...service.kept(),

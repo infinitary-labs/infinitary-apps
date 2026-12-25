@@ -37,7 +37,7 @@ import { type BrowserNode, frameHost, keysHidden, typedHidden, typedInto } from 
 const PLACES_KEPT = 20;
 /** How long a page may take to be read before the press or the ask gives up. */
 const READ_MS = 30_000;
-/** How many pieces of text before a key its card shows beside it. */
+/** How many pieces of text before a key its card shows beside it, and one further back when none of these says anything. */
 const BESIDE_PIECES = 2;
 const PIECE_SHOWN = 80;
 const BESIDE_SHOWN = 240;
@@ -75,7 +75,7 @@ const LOOK = `Run ${browserCommand("snapshot")} for the page's refs now`;
 // i18n-exempt: served to the asking crewmate, which reads English
 const REFUSED: Record<Refusal, string> = {
   none: `Nothing in that line reads ${KEY_HIDDEN}, so nothing was asked. Point at the line whose own words read ${KEY_HIDDEN}: a key only in a link's address, a tooltip or a field's value cannot be moved this way.`,
-  several: `That line hides more than one key, so nothing was asked: point at a line that shows one key alone, such as after opening that key's own page.`,
+  several: `That line hides more than one key, so nothing was asked: point at a line that shows one key alone, such as after opening that key's own page. One recovery code written with a space inside reads this way too: when no line shows it alone, ask the captain on a card to keep it.`,
   joined:
     "The hidden words there run on into other characters, or into more hidden words on the line before or after, so where the key starts or ends cannot be told, and nothing was asked. If the page can show the key alone, such as in its own dialog, open that and point there; otherwise ask the captain on a card to keep it.",
   address:
@@ -184,6 +184,13 @@ class PageReading {
       (STARTS_HIDDEN.test(line) && ENDS_HIDDEN.test(before)) ||
       (ENDS_HIDDEN.test(line) && STARTS_HIDDEN.test(after))
     );
+  }
+
+  /** Whether a piece's words, read with its keys hidden, say what stands near them: a button's say what it does. */
+  says(piece: BrowserNode, words: string): boolean {
+    if (!/\p{L}/u.test(words.replaceAll(KEY_HIDDEN, ""))) return false;
+    for (const one of this.around(piece)) if (one.role === "button") return false;
+    return true;
   }
 
   /** The nearest thing the page names that holds a node, passing over the wrappers given. */
@@ -303,13 +310,15 @@ export class HiddenKeys {
     const hidden = new Map(keysHidden(nodes).nodes.map((one) => [one.id, one.name]));
     if (page.goesOn(piece.text, piece.key.line, hidden)) return "joined";
     const pieces: string[] = [];
-    for (
-      let i = page.text.indexOf(piece.text) - 1;
-      i >= 0 && pieces.length < BESIDE_PIECES;
-      i -= 1
-    ) {
-      const words = flat(hidden.get(page.text[i]?.id ?? "") ?? "");
-      if (words) pieces.unshift(clipped(words, PIECE_SHOWN));
+    // In a list of codes the pieces just before one are other codes, bullets and Copy buttons.
+    let told = false;
+    for (const one of page.text.slice(0, page.text.indexOf(piece.text)).reverse()) {
+      const words = flat(hidden.get(one.id) ?? "");
+      const says = page.says(one, words);
+      if (words && (says || pieces.length < BESIDE_PIECES))
+        pieces.unshift(clipped(words, PIECE_SHOWN));
+      told ||= says;
+      if (told && pieces.length >= BESIDE_PIECES) break;
     }
     // Only a web host is named: a frame's own `data:` address holds its whole content.
     const frame = [...page.around(node)].map((one) => frameHost(one.frameUrl)).find(Boolean);

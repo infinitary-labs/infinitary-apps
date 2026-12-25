@@ -607,6 +607,7 @@ It names the site,
 the site of the frame that shows the key when it is another website,
 the page's title,
 the words beside the key with dots in the key's place,
+reaching back past other hidden codes, bullets and buttons to the nearest words that say something, such as a list's heading,
 the name to keep,
 and the asker's reason in quotes.
 A frame with no web address of its own, such as one the page wrote itself, has no row, since such an address can hold the frame's whole content;
@@ -645,6 +646,7 @@ These are refused or never read as a hidden key, and the crewmate asks the capta
 - a key the page masks, until its own control shows it whole;
 - a key with spaces or line breaks inside, such as a private key's block;
 - a key in a tooltip or a link's address alone, and several keys in one line;
+- recovery codes with a space inside, such as `1234 5678`, or stacked on plain lines, where two codes and one broken code read the same;
 - a key that reads as it is, because it is in no known format and has no key's shape.
 
 A style that draws letters in another case than the page holds, such as small letters shown as capitals, may give the key as drawn; no check tells the two apart.

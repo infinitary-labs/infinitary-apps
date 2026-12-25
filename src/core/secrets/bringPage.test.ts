@@ -34,6 +34,9 @@ const KEY = KEYS.consumerSecret;
 const OTHER = consoleKeys(4_133).consumerSecret;
 /** A site's recovery code: far shorter than a key, and hidden only by the words that name it. */
 const CODE = ((draw) => `${draw(5, HEX_DIGITS)}-${draw(5, HEX_DIGITS)}`)(madeUpKeys(17_633));
+const SPACED_CODE = ((draw) => `${draw(4, "0123456789")} ${draw(4, "0123456789")}`)(
+  madeUpKeys(17_633),
+);
 const LABEL = "API key secret";
 const TASK = "t1";
 const PAGE = "https://console.example/apps/7/keys?tab=api#new";
@@ -296,6 +299,13 @@ const PLACES: {
     key: CODE,
     label: "Your recovery codes",
     spot: (key) => alone(`${key} ${key.split("-").reverse().join("-")}`),
+  },
+  {
+    where: "as a recovery code with a space inside",
+    moves: false,
+    key: SPACED_CODE,
+    label: "Your recovery codes",
+    spot: alone,
   },
   {
     where: "as a recovery code typed in a field",
@@ -619,10 +629,11 @@ describe("bringing a key a website shows", () => {
             expect(carried.length, name).toBe(elsewhere && may && change.same ? 1 : 0);
             f.browsers.stopByCaptain(TASK);
           }
-      // 9 places that move under 16 changes, 19 that never do, and all 28 with no sign-in.
-      expect(cases).toBe(9 * 16 + 19 + 28);
+      // 9 places that move under 16 changes, 20 that never do, and all 29 with no sign-in.
+      expect(cases).toBe(9 * 16 + 20 + 29);
       expect(moved).toBe(9 * 2);
-      for (const key of [KEY, OTHER, CODE]) expect(leaks(kept.saved(), key)).toBe(false);
+      for (const key of [KEY, OTHER, CODE, SPACED_CODE])
+        expect(leaks(kept.saved(), key)).toBe(false);
     }, 60_000);
 
   it("names a frame's web site on the card, and never an address that may hold the page's content", async () => {
@@ -645,6 +656,47 @@ describe("bringing a key a website shows", () => {
       expect(row, frameUrl).toBe(named);
       expect(leaks(body ?? ""), frameUrl).toBe(false);
     }
+  });
+
+  // Intent: the approved plan's "the card names the site, the page, the words beside the key".
+  it("names a list's heading for a code far down it, past the codes, bullets and buttons between", async () => {
+    const draw = madeUpKeys(4_133);
+    const codes = [1, 2, 3, 4].map(() => `${draw(5, HEX_DIGITS)}-${draw(5, HEX_DIGITS)}`);
+    const kept = await store();
+    const f = await crewmate(
+      kept,
+      consolePage(
+        [
+          node("p", "list", "", { childIds: codes.map((_, at) => `i${at}`) }),
+          ...codes.flatMap((code, at) => [
+            node(`i${at}`, "listitem", "", { childIds: [`m${at}`, `k${at}`, `b${at}`] }),
+            node(`m${at}`, "ListMarker", "", { childIds: [`mt${at}`] }),
+            node(`mt${at}`, "StaticText", "• "),
+            node(`k${at}`, "StaticText", code, { target: 41 + at }),
+            node(`b${at}`, "button", "Copy", { target: 61 + at, childIds: [`bt${at}`] }),
+            node(`bt${at}`, "StaticText", "Copy"),
+          ]),
+        ],
+        "Your recovery codes",
+      ),
+    );
+    const refs = [...(await f.look()).matchAll(/\[key hidden\]"? \[(g\d+:e\d+)\]/g)];
+    expect(refs).toHaveLength(4);
+    expect((await f.ask(refs[3]?.[1] as string)).state).toBe("waiting");
+    expect(f.cards.at(-1)?.body).toContain("Your recovery codes · ");
+    await f.press();
+    expect(kept.sealed).toEqual([codes[3]]);
+    for (const code of codes) expect(f.said()).not.toContain(code);
+  });
+
+  it("sends a crewmate to the captain for a code with a space inside", async () => {
+    const f = await crewmate(await store(), consolePage(alone(SPACED_CODE), "Your recovery codes"));
+    const answer = await f.ask(refBy(await f.look(), keyLine));
+    expect(answer).toMatchObject({
+      state: "unavailable",
+      help: expect.stringContaining("ask the captain on a card"),
+    });
+    expect(f.cards).toEqual([]);
   });
 
   it("tells two keys in cells of their own apart, and moves the one it was pointed at", async () => {

@@ -2044,9 +2044,7 @@
           "en-XA settings/devices"
         ],
         "issues": [
-          "fm-devices-name text: Sam's Mac mini",
-          "fm-devices-name text: This computer",
-          "fm-topology-name text: This computer"
+          "fm-devices-name text: Sam's Mac mini"
         ]
       },
       {

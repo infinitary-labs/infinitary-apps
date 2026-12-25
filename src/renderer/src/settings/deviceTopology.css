@@ -191,10 +191,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* This computer in Spanish and Russian is a few pixels wider than the tile's text
-   column, so it may run 5px into the tile's 8px padding on each side. */
-.fm-topology-stage[data-layout="map"] [data-device-select="this-mac"] .fm-topology-name {
+/* This computer in the reader's language is never cut, unlike a computer's own name: it may run
+   5px into the tile's 8px padding on each side, which Spanish and Russian need, then wrap. */
+.fm-topology-stage[data-layout="map"] [data-says-this-computer] .fm-topology-name {
   max-inline-size: calc(100% + 10px);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .fm-topology-state {
   text-align: center;

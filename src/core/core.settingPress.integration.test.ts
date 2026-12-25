@@ -42,9 +42,13 @@ it("turns the scheduler on by the captain's press, and by neither a card's scrip
   expect(isOn()).toBe(false);
 
   cardActions.act(card.id, button.id);
-  await expect.poll(isOn).toBe(true);
-  const feed = await core.dispatch("inf:feed:recent", []);
-  expect(feed.filter((line) => line.text.includes("System resource scheduler"))).toHaveLength(1);
+  const lines = async () =>
+    (await core.dispatch("inf:feed:recent", [])).filter((line) =>
+      line.text.includes("System resource scheduler"),
+    );
+  // The switch reads on before its file is saved, and the line comes only after that.
+  await expect.poll(async () => (await lines()).length).toBe(1);
+  expect(isOn()).toBe(true);
 });
 
 it("changes nothing when an earlier change in line made the press's facts untrue", async () => {

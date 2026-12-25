@@ -270,6 +270,7 @@ export class PluginInstaller {
           source: request.source,
           spec: request.spec,
           workDir,
+          ...(listed ? { asCommitted: true } : {}),
           ...(listed?.added.folder === undefined ? {} : { folder: listed.added.folder }),
           ...(registry ? { registry } : {}),
         });
@@ -300,7 +301,7 @@ export class PluginInstaller {
         source: request.source,
         spec: request.spec.trim(),
         pinned: fetched.pinned,
-        name: checked.manifest.name,
+        name: listed?.added.author ?? checked.manifest.name,
         version: checked.manifest.version,
         title: checked.manifest.title ?? id,
         capabilities: checked.capabilities,
@@ -368,10 +369,11 @@ export class PluginInstaller {
     // i18n-exempt: a tool answer the first mate words for the person.
     if (listed && listedElsewhere(existing, listed))
       return `Not added: ${notListedWords("moved", id)}`;
+    const sameListing = Boolean(listed && isOfListing(existing, listed));
     const identity = `${request.source}:${fetched.identity}`;
     if (kind === "runbook") {
       return (existing?.installedAt &&
-        (existing.kind !== "runbook" || identityOf(existing) !== identity)) ||
+        (existing.kind !== "runbook" || (!sameListing && identityOf(existing) !== identity))) ||
         (existing?.pending && existing.pending.kind !== "runbook")
         ? "Not added: that name was already added from somewhere else; remove it first."
         : undefined;
@@ -379,7 +381,7 @@ export class PluginInstaller {
     if (existing?.kind === "runbook" || existing?.pending?.kind === "runbook")
       return "Not added: that name belongs to a runbook.";
     const existingIdentity = existing?.installedAt ? identityOf(existing) : null;
-    if (existingIdentity && existingIdentity !== identity) {
+    if (existingIdentity && !sameListing && existingIdentity !== identity) {
       return `Not added: a panel called "${id}" was already added from ${existing?.spec}; remove it first.`;
     }
     // The same version packed from another registry goes on, so the registry
@@ -389,7 +391,7 @@ export class PluginInstaller {
       existing?.installedAt &&
       existing.pinned === fetched.pinned &&
       existing.registry === (registry ?? null) &&
-      (!listed || existing.listing?.id === listed.added.id)
+      (!listed || sameListing)
     ) {
       return `"${id}" is already added at that version (${existing.version}); nothing changed.`;
     }
@@ -414,7 +416,7 @@ export class PluginInstaller {
         source: request.source,
         spec: request.spec.trim(),
         pinned: fetched.pinned,
-        name: manifest.author,
+        name: listed?.added.author ?? manifest.author,
         version: manifest.version,
         title: manifest.name,
         capabilities: {},
@@ -433,7 +435,7 @@ export class PluginInstaller {
       this.options.cards.raise({
         id: consentCardId(id),
         title: runbookConsentTitle(manifest.name),
-        meta: `${makerOf(staged)} ${manifest.version}`,
+        meta: `${staged.name} ${manifest.version}`,
         body: runbookConsentBody({
           description: manifest.description,
           source: consentSource(staged),
@@ -628,6 +630,14 @@ function identityOf(record: PluginRecord): string | null {
 }
 
 /**
+ * Whether an item was added by this listing: the same id over the same
+ * repository, by GitHub's number for it, since its address may change.
+ */
+function isOfListing(existing: PluginRecord | undefined, { added }: ListedAdd): boolean {
+  return existing?.listing?.id === added.id && existing.listing.repositoryId === added.repositoryId;
+}
+
+/**
  * Whether an item added by this listing holds other files under the version
  * the index lists now: a listed version never changes, so the index is wrong.
  */
@@ -642,17 +652,12 @@ function listedElsewhere(
   );
 }
 
-/** Who a card names as the maker: a listed item's GitHub account, which the public list checked owns its repository, else what its files say. */
-function makerOf(staged: StagedPlugin): string {
-  return staged.listing?.author ?? staged.name;
-}
-
 function consentSource(staged: StagedPlugin): ConsentSource {
   const { listing } = staged;
   if (!listing) return { author: staged.name, spec: staged.spec, folder: staged.source === "path" };
   const address = staged.spec.slice(0, staged.spec.lastIndexOf("#"));
   return {
-    author: listing.author,
+    author: staged.name,
     spec: listing.folder ? `${address}/${listing.folder}` : address,
     folder: false,
     listing: { id: listing.id, version: listing.version },
@@ -673,8 +678,8 @@ function consentCard(
   });
   return {
     id: consentCardId(id),
-    title: panelConsentTitle(staged.title, makerOf(staged), update),
-    meta: `${makerOf(staged)} ${staged.version}`,
+    title: panelConsentTitle(staged.title, staged.name, update),
+    meta: `${staged.name} ${staged.version}`,
     body,
     actions: [
       {

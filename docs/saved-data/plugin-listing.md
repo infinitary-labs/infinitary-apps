@@ -6,7 +6,8 @@ for a runbook or panel added by its public listing (`docs/personal-panels.md`,
 "Adding a listed one"),
 the listing's id,
 the version added,
-the author's GitHub login and the folder inside the repository.
+the author's GitHub login,
+GitHub's number for the repository and the folder inside it.
 Null on every existing row and on one added by its address or folder.
 `PluginRecords` is its only writer; no published view reads it.
 Dropping the column reverses it: the item stays, added by its address alone.

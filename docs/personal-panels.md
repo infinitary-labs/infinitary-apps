@@ -582,6 +582,11 @@ each held to `listingSchema`'s length.
    An id not listed or a listing withdrawn for any reason is refused.
 2. An organization's `allowedInstallSources` judges that GitHub repository, as it judges any git address (`docs/managed-policy.md`, "Install sources").
 3. The commit is fetched as any git add is, and refused when what came is another commit.
+   Its files are kept byte for byte as committed:
+   the line-ending settings,
+   filters and encodings that change a checkout do not apply (`asCommitted`,
+   `src/core/plugins/pluginSource.ts`),
+   here and in the registry's own check.
 4. The installer's own checks run, and the files must be the kind, id and version the listing names.
 5. The consent card is the one every add raises.
    What it says the item reaches is read from the files, never from the index; from the listing it takes only the id, the version and the author's GitHub login, in its From row.
@@ -590,10 +595,12 @@ each held to `listingSchema`'s length.
    When it no longer lists that version at that commit, or withdrew the listing, nothing is added and a note says why.
 
 A listed version never changes, so an index that names other files for the version a person already added is refused too.
-The record keeps the listing's id, version, author and folder (`plugins.listing_json`, `docs/saved-data/plugin-listing.md`).
+The feed, the card and Settings name the author's GitHub login, never the name the files claim.
+An item added by its listing takes a newer version after its repository is renamed, since GitHub's number for the repository stays; the same id over another repository is refused.
+The record keeps the listing's id, version, author, repository number and folder (`plugins.listing_json`, `docs/saved-data/plugin-listing.md`).
 
 Two rules are checked across cases against the real installer.
-`src/core/plugins/listedAdd.bounded.test.ts` runs every order of the index and the repository changing:
+`src/core/plugins/listedAdd.bounded.test.ts` runs every mix of what the index and the repository say at the ask and at the click:
 an add never keeps files from a commit other than the one the index lists for that version.
 `src/core/plugins/listedAdd.property.test.ts` tries generated listing words:
 no index text changes what a card says an item reaches.

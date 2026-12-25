@@ -18,12 +18,18 @@ export type ListedAdd = {
 };
 
 export function listedAdd({ listing, version }: ListedVersion) {
-  const { id, kind, author, repository, folder } = listing;
+  const { id, kind, author, repository, repositoryId, folder } = listing;
   return {
     source: "git" as const,
     spec: `${repository}#${version.commit}`,
     listed: {
-      added: { id, version: version.version, author, ...(folder === undefined ? {} : { folder }) },
+      added: {
+        id,
+        version: version.version,
+        author,
+        repositoryId,
+        ...(folder === undefined ? {} : { folder }),
+      },
       kind,
       commit: version.commit,
     } satisfies ListedAdd,

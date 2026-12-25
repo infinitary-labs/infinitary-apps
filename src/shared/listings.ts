@@ -151,6 +151,8 @@ export const addedListingSchema = z.object({
   id: z.string(),
   version: z.string(),
   author: z.string(),
+  /** GitHub's number for the repository, which a rename keeps. */
+  repositoryId: z.number(),
   folder: z.string().optional(),
 });
 

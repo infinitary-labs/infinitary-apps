@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
@@ -10,6 +10,7 @@ import {
   listedHarness,
 } from "../../../tests/helpers/listedAdds";
 import { installSources } from "../../../tests/helpers/pluginInstallerHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { consentCardId } from "./pluginInstaller";
 
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -48,15 +49,21 @@ describe("adding by a listing", () => {
       const runbook = await card("standup-notes");
       expect(runbook?.body).toContain("Listed in Community as standup-notes, version 2.0.0");
       expect(runbook?.body).toContain("Your first mate and crew will follow its guidance.");
+      expect(h.feed()).toEqual([
+        'added "Token watch", a panel by ana-r',
+        'added "Standup notes", a runbook by ana-r',
+      ]);
       expect(h.records.installed()).toMatchObject([
         {
           id: "standup-notes",
           kind: "runbook",
           spec: `${DESK}#${notes}`,
+          name: "ana-r",
           listing: {
             id: "standup-notes",
             version: "2.0.0",
             author: "ana-r",
+            repositoryId: 123_456_789,
             folder: "standup-notes",
           },
         },
@@ -64,7 +71,14 @@ describe("adding by a listing", () => {
           id: "tokyo-clock",
           kind: "panel",
           spec: `${DESK}#${clock}`,
-          listing: { id: "tokyo-clock", version: "1.0.0", author: "ana-r", folder: "tokyo-clock" },
+          name: "ana-r",
+          listing: {
+            id: "tokyo-clock",
+            version: "1.0.0",
+            author: "ana-r",
+            repositoryId: 123_456_789,
+            folder: "tokyo-clock",
+          },
         },
       ]);
     } finally {
@@ -157,6 +171,77 @@ describe("adding by a listing", () => {
       expect(h.records.get("tokyo-clock")?.listing?.version).toBe("1.0.0");
       expect(await again()).toContain("nothing changed");
     } finally {
+      h.personal.dispose();
+    }
+  });
+
+  it.each(["panel", "runbook"] as const)(
+    "takes a %s's next version from a renamed repository, and none from another with its id",
+    async (kind) => {
+      const desk = authorDesk();
+      const id = `moved-${kind}`;
+      const first = desk.commit(id, itemFiles(kind, id, "1.0.0", "x"));
+      const next = desk.commit(id, itemFiles(kind, id, "2.0.0", "x"));
+      const h = await listedHarness(desk.dir);
+      const add = async () => {
+        const said = await h.installer.install({ source: "listed", spec: id });
+        h.supervisor.cardActions.act(consentCardId(id), "add");
+        await h.settled();
+        return said;
+      };
+      try {
+        h.list(listed(kind, id, [["1.0.0", first]]));
+        await add();
+        const versions: [string, string][] = [
+          ["1.0.0", first],
+          ["2.0.0", next],
+        ];
+        const repository = "https://github.com/ana-renamed/desk";
+        // The plan: "The listing keeps GitHub's numeric repository id, which survives a rename."
+        h.list(listed(kind, id, versions, { repository, repositoryId: 987_654_321 }));
+        expect(await add()).toContain("was already added from");
+        expect(h.records.get(id)?.version).toBe("1.0.0");
+        h.list(listed(kind, id, versions, { repository, author: "ana-renamed" }));
+        await add();
+        expect(h.records.get(id)).toMatchObject({
+          version: "2.0.0",
+          name: "ana-renamed",
+          spec: `${repository}#${next}`,
+        });
+      } finally {
+        h.personal.dispose();
+      }
+    },
+  );
+
+  // The plan's spec: "The copy added is byte for byte the listed commit's files."
+  it("keeps the committed bytes whatever this computer's git settings do to a checkout", async () => {
+    const desk = authorDesk();
+    const settings = join(scratchDir("infinitary-listed-git-"), "gitconfig");
+    // Git for Windows' own default, and a filter as Git LFS adds one.
+    writeFileSync(
+      settings,
+      '[core]\n\tautocrlf = true\n[filter "shout"]\n\tsmudge = tr a-z A-Z\n\tclean = cat\n',
+    );
+    writeFileSync(
+      join(desk.dir, ".gitattributes"),
+      "mark.txt ident filter=shout\nguide.md text eol=crlf\n",
+    );
+    const files = itemFiles("runbook", "standup-notes", "1.0.0", "one\ntwo $Id$\n");
+    const commit = desk.commit("standup-notes", files);
+    const h = await listedHarness(desk.dir);
+    vi.stubEnv("GIT_CONFIG_GLOBAL", settings);
+    try {
+      h.list(listed("runbook", "standup-notes", [["1.0.0", commit]]));
+      await h.installer.install({ source: "listed", spec: "standup-notes" });
+      h.supervisor.cardActions.act(consentCardId("standup-notes"), "add");
+      await h.settled();
+      for (const [name, text] of Object.entries(files))
+        expect(readFileSync(join(h.paths.pluginsDir, "standup-notes", name), "utf8"), name).toBe(
+          text,
+        );
+    } finally {
+      vi.unstubAllEnvs();
       h.personal.dispose();
     }
   });

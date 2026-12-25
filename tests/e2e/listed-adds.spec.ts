@@ -169,7 +169,9 @@ test("asking for a shared panel and runbook raises the consent card, and only wh
       expect(existsSync(join(userDataDir, "plugins", PANEL_ID))).toBe(false);
       await waitForFirstmateIdle(page);
       await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
-      await expect(feedLine(page, panelAddedLine("Tokyo", "Ana"))).toBeVisible({ timeout: 30_000 });
+      await expect(feedLine(page, panelAddedLine("Tokyo", AUTHOR))).toBeVisible({
+        timeout: 30_000,
+      });
       await expect(panelBody(page, PANEL_ID).locator("body")).toContainText(/\d{2}:\d{2}/);
       expectListedFiles(userDataDir, PANEL_ID, repo.local, repo.listed);
     });
@@ -190,7 +192,9 @@ test("asking for a shared panel and runbook raises the consent card, and only wh
       await expect(shownCard(page, title)).toBeVisible({ timeout: 30_000 });
       await waitForFirstmateIdle(page);
       await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
-      await expect(feedLine(page, runbookAddedLine(NOTES, "Ana"))).toBeVisible({ timeout: 30_000 });
+      await expect(feedLine(page, runbookAddedLine(NOTES, AUTHOR))).toBeVisible({
+        timeout: 30_000,
+      });
       expectListedFiles(userDataDir, NOTES_ID, repo.local, repo.listed);
       await say(page, "thanks");
       await expect
@@ -204,11 +208,23 @@ test("asking for a shared panel and runbook raises the consent card, and only wh
       expect(added(userDataDir)).toEqual([
         {
           id: NOTES_ID,
-          listing: { id: NOTES_ID, version: "1.0.0", author: AUTHOR, folder: NOTES_ID },
+          listing: {
+            id: NOTES_ID,
+            version: "1.0.0",
+            author: AUTHOR,
+            repositoryId: 123_456_789,
+            folder: NOTES_ID,
+          },
         },
         {
           id: PANEL_ID,
-          listing: { id: PANEL_ID, version: "1.0.0", author: AUTHOR, folder: PANEL_ID },
+          listing: {
+            id: PANEL_ID,
+            version: "1.0.0",
+            author: AUTHOR,
+            repositoryId: 123_456_789,
+            folder: PANEL_ID,
+          },
         },
       ]);
     });

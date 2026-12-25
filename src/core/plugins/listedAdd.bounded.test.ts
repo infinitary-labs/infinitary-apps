@@ -10,8 +10,11 @@ vi.mock("../utilityQos", async (importOriginal) =>
 
 /**
  * The approved registry plan's rule for this part: "a registry add never keeps files from a commit
- * other than the one the index lists for that version". Every mix below runs on the real installer,
- * list reader and git; each commit's files carry its own mark, so what was kept says which it was.
+ * other than the one the index lists for that version". The index and the
+ * repository are looked at only twice, at the ask and at the click, and each has few answers, so every
+ * mix of them runs on the real installer, list reader and git, which a written spec of them would only
+ * copy. Each commit's files carry its own mark, so what was kept says which it was. A second ask while
+ * the card waits and a restart before the click are not among the mixes.
  */
 
 type Commit = "listed" | "other" | "nowhere";
@@ -42,7 +45,7 @@ const STILL_LISTED: readonly string[] = [
   "a later kind of index",
 ];
 
-describe("an add by a listing, over every order of the index and the repository changing", () => {
+describe("an add by a listing, over every mix of what the index and the repository say at the ask and at the click", () => {
   it.each(["panel", "runbook"] as const)(
     "keeps a %s only at the commit listed for its version",
     { timeout: 120_000 },

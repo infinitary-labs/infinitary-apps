@@ -96,7 +96,7 @@ export function listed(
 /**
  * The real installer over the real list reader and real git: GitHub's two
  * answers are this computer's, the index `state.index` holds (null: no answer)
- * and the repository `dir`, which `state.answers` can make answer another commit.
+ * and the repository `dir` at any GitHub address, which `state.answers` can make answer another commit.
  */
 export async function listedHarness(dir: string, options: { policy?: () => ManagedPolicy } = {}) {
   const state: {
@@ -111,7 +111,9 @@ export async function listedHarness(dir: string, options: { policy?: () => Manag
     fetch: async (request) => {
       state.fetched.push(request);
       const [address = "", commit = ""] = request.spec.split("#");
-      const local = address === DESK ? `${dir}#${state.answers(commit)}` : request.spec;
+      const local = address.startsWith("https://github.com/")
+        ? `${dir}#${state.answers(commit)}`
+        : request.spec;
       const got = await fetchPluginSource({ ...request, spec: local });
       return { ...got, identity: address };
     },

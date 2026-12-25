@@ -285,7 +285,8 @@ function contributionRefusalWords(): string[] {
   const other = { actor: "crewmate", taskId: "t2" } as const;
   const words = { title: "Pins", body: "<p>Pins.</p>", actions: [] };
   const refusal = (mutation: ReturnType<typeof cards.contribute>) => {
-    if (mutation.effect !== "refused") throw new Error(`not refused: ${mutation.effect}`);
+    if (mutation.effect !== "refused" || !mutation.refusal)
+      throw new Error(`not refused: ${mutation.effect}`);
     return mutation.refusal;
   };
   try {

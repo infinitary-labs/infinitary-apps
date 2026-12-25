@@ -82,8 +82,8 @@ on:
         default: false
       # A branch pushed before the branch check ran three rounds needs no new
       # push: this runs them on its version, from this run's own scripts, and
-      # marks that version with the result (docs/testing.md, "Edited tests of
-      # a version already pushed").
+      # marks that version with the result (docs/testing/edited-tests.md,
+      # "Edited tests of a version already pushed").
       edited_rounds:
         description: Run only the edited tests' three rounds, and the probes reached, of this full commit, and mark that commit
         required: false

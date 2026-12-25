@@ -673,7 +673,7 @@ The host reads that from typed facts - the captain returned control, the browser
   Dates and short numbers read; on such a page a longer number standing alone, such as an order's, or a lone name with a digit in it, may read hidden too.
   A dialog's message and the page's title are read alone, so a code there reads hidden only when their own words name it.
   Recovery codes that nothing on the page names in English still read, so this is a floor too.
-- A page the captain ticked to hide at Return control reads as nothing at all until it loads a new document ("Hiding the page").
+- A page the captain ticked to hide at Return control reads as nothing at all until the crewmate reloads it ("Hiding the page").
 - A picture is taken only for a reason the crewmate gives: `infinitary-browser-axi screenshot` without `--reason` is refused in words, and with one the task's timeline gets one line naming the site and the reason.
   A page that holds hidden typed text is not photographed at all,
   since the picture would show it:
@@ -923,7 +923,7 @@ the captain's pick "Both").
 It starts unticked at each take, Tab reaches it, and it clears when the captain moves to another page, or an address that differs before its `#`.
 Return control then sends `hidePage` (`inf:browser:return`), and a later return without it shows the page again.
 
-`BrowserControl.returnControl` marks every page the browser holds then (`PageEntry.hidden`), and until a page loads a new document the crewmate reads only its address and `HIDDEN_PAGE_WORDS`:
+`BrowserControl.returnControl` marks every page the browser holds then (`PageEntry.hidden`), and until it reloads such a page the crewmate reads only its address and `HIDDEN_PAGE_WORDS`:
 
 - no outline, ref, title, search hit or full passage, and a wait for words answers at once rather than say they are not there;
 - no picture, and no action on the page, since the crewmate cannot see what it would press;
@@ -931,16 +931,15 @@ Return control then sends `hidePage` (`inf:browser:return`), and a later return 
 - no names for a mark the captain makes on it with Point at.
 
 Open, back, forward, reload, `selectpage`, `closepage`, stop and the console and network lists work as before.
-A move within the same document,
-such as to a fragment or by the site's own history,
-keeps the page hidden,
-since the key may still be on it (`sameDocument` on `HostPageEvents.onNavigated`);
-a reload always loads a new one.
-Once a new document loads the page reads as any page of a handed-back browser does.
-Going back to the hidden page loads it anew and reads what it shows then,
-which may be the site's earlier answer from the browser's own cache, except where the engine brings that same document back whole, which stays hidden until a reload.
-Chrome can do that (its back/forward cache), so its page names each document (`document` on `HostPageEvents.onNavigated`) and the core keeps the names it hid (`PageEntry.hiddenDocuments`).
-Today Chrome keeps no task page so, only because the engine hears certificate errors (`Security.enable`), which Chrome says may change; the built-in engine never does.
+Any other page reads as pages of a handed-back browser do.
+The hidden one stays hidden, by its address up to any `#` (`PageEntry.hiddenAddresses`), until the crewmate's own `reload` of it, which asks the site again.
+Coming back to it does not end it:
+back can show the browser's saved copy,
+key included,
+without asking the site,
+and Chrome can bring the very page back whole (the captain's pick "Keep it hidden until the crewmate reloads the page").
+A move within the same document, such as to a fragment or by the site's own history, hides its new address too, since the key may still be on it (`sameDocument` on `HostPageEvents.onNavigated`).
+A page that answers a sent form is never reloaded, so it stays hidden.
 
 With the tick on, the view's foot line leaves out `returning control shares this page`, and after the return the row reads `did not read the page` until the crewmate does something else.
 
@@ -1598,8 +1597,8 @@ Its restart journey has a crewmate leave its task's browser open at a local page
 `cardTool.test.ts` holds that only a crewmate with a browser is offered `browser_button`, `cardActions.browser.test.ts` the attachment it writes and its refusals, `cardStore.test.ts` and `cardColumnMigrations.test.ts` the column, and `CardAttachment.test.tsx` and `stackActions.test.ts` the door's line and the view's return to its card; `browserRequest.test.ts` holds which card docks beside the page, and `stackActions.test.ts` a card arriving in the column and none while a request stands.
 `taskBrowsers.hidePage.test.ts` holds a page hidden at Return control:
 a bounded check runs every sequence of up to three crewmate commands and page events on the real core,
-back to the hidden document included, and no answer holds a word of the page until it loads a new document.
-It also holds that a new document ends the hiding on that page alone, that a return without the tick hides nothing, and that open, back, reload and the second page still work,
+leaving the hidden page and coming back to it included, and no answer holds a word of it until the crewmate reloads it.
+It also holds that a reload ends the hiding on that page alone, that a return without the tick hides nothing, and that open, back, reload and the second page still work,
 and that the captain's row never says the crewmate read the hidden page.
 `chromeEngine.integration.test.ts` holds a hidden page through a move within it, going back to it and a reload in real Chrome.
 `tests/browser/task-browser-hide-page.test.tsx` holds the tick in the row: absent without `canHide`, unticked at first, ticked and sent by keys, and cleared by another page and by a new take.

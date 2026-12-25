@@ -350,7 +350,7 @@ export async function answer(
   // A load's words are read once the page is, so a download it became has started by then.
   const lead = typeof leadWords === "function" ? leadWords() : leadWords;
   // Read after the page: Chrome says a load stopped before it says that load
-  // brought a hidden document back.
+  // brought the hidden page back.
   if (entry.hidden) return hiddenAnswer(browser, notice, lead);
   const outline = outlinePage(nodes, entry.refs, outlineOptions(browser));
   const window = windowOf(outline.lines, ask);
@@ -516,10 +516,13 @@ export class CrewmateCommands {
       const entry = browser.current;
       browser.did = go === "reload" ? "reloaded the page" : `went ${go}`;
       return this.guarded(taskId, browser, "move the page", async () => {
+        entry.reloading = go === "reload" || undefined;
         const outcome = await loadOwn(
           entry,
           go === "reload" ? entry.page.reload() : entry.page.history(go),
-        );
+        ).finally(() => {
+          entry.reloading = undefined;
+        });
         if (!outcome.ok && outcome.code === FORM_RESEND) browser.did = "did not resend a form";
         const done = go === "reload" ? "Reloaded the page." : `Went ${go}.`;
         return answer(browser, () =>

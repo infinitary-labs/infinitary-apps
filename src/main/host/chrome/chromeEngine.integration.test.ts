@@ -822,9 +822,10 @@ describe.skipIf(!chrome)("the organization's rules in Chrome", () => {
 // Hiding the page at Return control (docs/task-browser.md, "Hiding the
 // page") through Chrome. Intent: INF-4121's approved plan, piece 2: the
 // crewmate reads nothing of the page until it reloads it or goes to another
-// page. Chrome can bring a page it left back whole, which is that same page.
+// page; the captain's answer on its review: coming back to it keeps it hidden
+// "until the crewmate reloads the page".
 describe.skipIf(!chrome)("a page hidden at Return control in Google Chrome", () => {
-  it("stays hidden through a move within it, is never read by going back to it, and reads once reloaded", async () => {
+  it("stays hidden through a move within it and on going back to it, and reads once reloaded", async () => {
     const chromeEngine = engine();
     const browsers = new TaskBrowsers({
       host: { open: (input) => chromeEngine.open(input) },
@@ -839,12 +840,14 @@ describe.skipIf(!chrome)("a page hidden at Return control in Google Chrome", () 
       const page = chromeEngine.pages()[0];
       await page?.evaluate("location.hash = 'key'");
       await until(async () => (await page?.evaluate("location.hash")) === "#key" || undefined);
-      const moved = (await browser.inspect({})).text;
-      expect(moved).toContain(HIDDEN_PAGE_WORDS);
-      expect(moved).not.toContain("load 1");
+      const hidden = (text: string) => {
+        expect(text).toContain(HIDDEN_PAGE_WORDS);
+        expect(text).not.toMatch(/load \d/);
+      };
+      hidden((await browser.inspect({})).text);
       expect((await browser.navigate({ url: local("/dialog") })).text).toContain("Ask");
-      expect((await browser.navigate({ go: "back" })).text).not.toContain("load 1");
-      expect((await browser.inspect({})).text).not.toContain("load 1");
+      hidden((await browser.navigate({ go: "back" })).text);
+      hidden((await browser.inspect({})).text);
       expect((await browser.navigate({ go: "reload" })).text).toMatch(/load [23]/);
     } finally {
       browsers.closeAll();

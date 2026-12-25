@@ -58,13 +58,17 @@ export type PageEntry = {
   /**
    * The captain hid it from the crewmate at Return control
    * (docs/task-browser.md, "Hiding the page"): nothing of it but its address
-   * is read out until it loads a new document.
+   * is read out until the crewmate reloads it.
    */
   hidden?: true;
-  /** The document it shows, where its engine names them (`HostPageEvents.onNavigated`). */
-  document?: string;
-  /** The documents hidden so: back or forward can bring one back whole, still hidden. */
-  hiddenDocuments?: Set<string>;
+  /**
+   * The addresses hidden so, without their fragments. Coming back to one is
+   * still hidden: back can show the browser's saved copy, which the site is
+   * never asked for, so only the crewmate's own reload ends it.
+   */
+  hiddenAddresses?: Set<string>;
+  /** The crewmate's own reload is on its way. */
+  reloading?: true;
 };
 
 /**
@@ -570,6 +574,11 @@ export function signedIn(browser: Browser): boolean {
  */
 export function shown(browser: Browser, url: string, held = false): string {
   return held || signedIn(browser) ? hideKeys(bareAddress(url)) : url;
+}
+
+/** An address up to its fragment: a move that changes only the fragment stays on the page. */
+export function withoutFragment(url: string): string {
+  return url.split("#", 1)[0] ?? "";
 }
 
 /** Words the page shows, as the crewmate reads them: with a key, in a known format or shaped like one, hidden once signed in (`held`: see `shown`). */

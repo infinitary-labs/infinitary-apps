@@ -16,6 +16,7 @@ import {
   onAllowedHttp,
   siteNamed,
   siteOf,
+  withoutFragment,
 } from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import { type BrowserAnswer, heldRefusal, refused } from "./crewmateCommands";
@@ -226,10 +227,10 @@ export class BrowserControl {
       // The newest return decides, after any move of its own to another profile.
       for (const entry of browser.pages) {
         entry.hidden = options.hidePage || undefined;
-        if (entry.document === undefined) continue;
-        entry.hiddenDocuments ??= new Set();
-        if (options.hidePage) entry.hiddenDocuments.add(entry.document);
-        else entry.hiddenDocuments.delete(entry.document);
+        entry.hiddenAddresses ??= new Set();
+        const address = withoutFragment(entry.page.url());
+        if (options.hidePage) entry.hiddenAddresses.add(address);
+        else entry.hiddenAddresses.delete(address);
       }
       this.handBack(taskId, browser, {
         notice: `${options.hidePage ? RETURNED_HIDDEN_NOTICE : RETURNED_NOTICE}${askedApp ? `\n${askedAppWords(askedApp)}` : ""}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${google ? `\n${googleRefusalPageWords()}` : ""}${moved ? `\n${moved}` : ""}`,

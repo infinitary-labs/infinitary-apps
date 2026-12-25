@@ -119,7 +119,7 @@ export const browserOrders = {
    * site he signed in to in that computer's kept profile, which it keeps
    * there. `remember` was the retired copies' tick: a computer with
    * `kept-sign-ins` takes none. With `hidePage` (`return-hides-page`), the
-   * page is kept from the crewmate until it loads a new document.
+   * page is kept from the crewmate until it reloads it.
    */
   "inf:task-browser:return": {
     effect: "change",

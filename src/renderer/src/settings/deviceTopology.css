@@ -26,7 +26,7 @@
 .fm-topology-legend {
   color: var(--fg-2);
   font-family: var(--font-ui);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 .fm-topology-switch,
 .fm-topology-pager,
@@ -120,7 +120,7 @@
   background: var(--bg-0);
   color: var(--fg-2);
   font-family: var(--font-ui);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   line-height: 1.3;
   white-space: nowrap;
   pointer-events: none;

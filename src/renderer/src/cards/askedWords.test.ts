@@ -25,9 +25,11 @@ describe("askedWords", () => {
   // without a bubble - and how many tasks away, or the nearest task by key.
   it("labels each kind of origin, with the tasks it sits behind", () => {
     const later = at + 60 * 60_000;
-    expect(askedLabel({ at, through: 4 }, later)).toBe(`You asked\u2003${time} through 4 tasks`);
+    expect(askedLabel({ at, through: 4 }, later)).toBe(
+      `You asked\u2003${time}\u2003through 4 tasks`,
+    );
     expect(askedLabel({ at, kind: "said", through: 1 }, later)).toBe(
-      `You said\u2003${time} through 1 task`,
+      `You said\u2003${time}\u2003through 1 task`,
     );
     expect(askedLabel({ at, kind: "chose" }, later)).toBe(`You chose\u2003${time}`);
     // INF-2744: a click names the card it was on.

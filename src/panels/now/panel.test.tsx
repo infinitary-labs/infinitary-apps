@@ -84,7 +84,7 @@ describe("the earlier group", () => {
   it("is labelled earlier, has no expand control, and is open", () => {
     const html = group("earlier", true, earlierTask);
     expect(html).toContain('data-now-group="earlier"');
-    expect(html).toContain(">earlier<");
+    expect(html).toContain(">Earlier<");
     expect(html).not.toContain("aria-expanded");
     expect(html).not.toContain("data-now-caret");
     expect(html).toContain('data-now-row="t9"');
@@ -95,7 +95,7 @@ describe("the earlier group", () => {
     // The status is in the name too: the keyboard and a screen reader get
     // what the pointer reads in the row's tooltip.
     expect(html).toContain(
-      'aria-label="FI3-81\u2003Investigate idle answer-task cleanup\u2003firstmate-3000\u2003Done"',
+      'aria-label="FI3-81, Investigate idle answer-task cleanup, firstmate-3000, Done"',
     );
     expect(html).toContain("data-now-dot");
     expect(html).toContain('data-now-status="done"');

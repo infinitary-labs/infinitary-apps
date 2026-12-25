@@ -72,7 +72,7 @@ async function packed(block: string): Promise<string> {
 function install() {
   const svg = document.querySelector("#map svg") as SVGSVGElement;
   const words = (element: Element | null) =>
-    (element?.textContent ?? "").replace(/\s+/g, " ").trim();
+    (element?.textContent ?? "").replace(/[^\S\u2003]+/g, " ").trim();
   // a box or state carries s0, s1 or s2, a link add, rem or chg, and both carry same when unchanged
   const tagOf = (element: Element) => {
     const has = (...names: string[]) => names.some((name) => element.classList.contains(name));

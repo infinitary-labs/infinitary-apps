@@ -42,13 +42,13 @@ describe("a first mate card's project parts", () => {
     expect(words(at)).toBe("APP");
   });
 
-  it("draws two projects as two links with a dot between", () => {
+  it("draws two projects as two links and no mark between them", () => {
     const at = head([APP, WEB]);
     expect(parts(at)).toEqual([
       ["APP", "Project APP", "0"],
       ["WEB", "Project WEB", "0"],
     ]);
-    expect(words(at)).toBe("APP·WEB");
+    expect(words(at)).toBe("APPWEB");
   });
 
   it("draws the first two of three or more, then how many more", () => {

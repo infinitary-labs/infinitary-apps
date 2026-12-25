@@ -29,17 +29,17 @@ export const ASKED_LABELS = {
   },
 };
 
-/** The label's tail when the source sits on another task: "· through 3 tasks". */
+/** The label's tail when the source sits on another task: "through 3 tasks", set apart. */
 export function throughWords(through: number | undefined): string {
   if (!through) return "";
   return `${FACT_GAP}${m.cardAskedThrough({ count: through })}`;
 }
 
 /**
- * The label: "You asked · 9:10 AM", "Run by an automation · 3:00 AM", a
+ * The label: "You asked 9:10 AM", "Run by an automation 3:00 AM", a
  * click's naming the card it was on (INF-2744): "You chose on “Ship the
- * fix” · 9:10 AM", with
- * "· through N tasks" when the source is on another task, or "From INF-2081"
+ * fix” 9:10 AM", with
+ * "through N tasks" when the source is on another task, or "From INF-2081"
  * for the nearest task the work came from.
  */
 export function askedLabel(
@@ -87,9 +87,10 @@ export const ASKED_PICTURE_WORDS = m.cardAskedPicture();
 /**
  * The captain's words in the bubble, without added quotation marks, or
  * "A picture" for a message with no words. Folded, the lines of a long
- * message run together so the start of every paragraph has room.
+ * message run together so the start of every paragraph has room; the space
+ * between a click's button words and what was written with it stays.
  */
 export function askedWords(text: string, open: boolean): string {
-  const words = open ? text.trim() : text.replace(/\s+/g, " ").trim();
+  const words = open ? text.trim() : text.replace(/[^\S\u2003]+/g, " ").trim();
   return words || m.cardAskedPicture();
 }

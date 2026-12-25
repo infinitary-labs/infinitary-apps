@@ -20,7 +20,8 @@ export function ModelChip({ label, maxWidth = "100%" }: { label: string; maxWidt
         tone="outline"
         style={{ maxWidth: "100%", whiteSpace: "normal", overflowWrap: "anywhere" }}
       >
-        {label}
+        {/* An element, never a bare string, which Badge would lead with a capital: a model's id is shown as written. */}
+        <>{label}</>
       </Badge>
     </span>
   );

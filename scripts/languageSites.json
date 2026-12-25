@@ -496,8 +496,26 @@
       },
       {
         "on": [
-          "ar-XB home/card-body-room-thread",
           "pl home/card-body-room-thread"
+        ],
+        "issues": [
+          "data-card-envelope vertical overflow",
+          "data-card-files-count-line horizontal overflow",
+          "data-card-layer vertical overflow",
+          "data-card-title vertical overflow",
+          "data-last-turn horizontal overflow",
+          "data-last-turn vertical overflow",
+          "data-last-turn-pair horizontal overflow",
+          "data-last-turn-pair vertical overflow",
+          "data-last-turn-words horizontal overflow",
+          "data-round horizontal overflow",
+          "data-round vertical overflow",
+          "textarea vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "ar-XB home/card-body-room-thread"
         ],
         "issues": [
           "data-card-envelope vertical overflow",
@@ -606,8 +624,22 @@
       },
       {
         "on": [
+          "pl home/card-head-narrow"
+        ],
+        "issues": [
+          "data-card-envelope horizontal overflow",
+          "data-card-envelope vertical overflow",
+          "data-card-layer horizontal overflow",
+          "data-card-layer vertical overflow",
+          "data-card-slot horizontal overflow",
+          "data-card-title vertical overflow",
+          "div horizontal overflow",
+          "textarea vertical overflow"
+        ]
+      },
+      {
+        "on": [
           "ar-XB home/card-place",
-          "pl home/card-head-narrow",
           "pl home/card-place"
         ],
         "issues": [
@@ -1265,7 +1297,7 @@
           "data-card-title vertical overflow",
           "div horizontal overflow",
           "span text: new line",
-          "span text: send ·",
+          "span text: send",
           "span text: ⇧⌘L",
           "textarea vertical overflow"
         ]
@@ -1343,7 +1375,7 @@
           "data-card-layer horizontal overflow",
           "data-card-layer vertical overflow",
           "data-card-meta horizontal overflow",
-          "data-card-place text: · on Mac mini",
+          "data-card-place text: on Mac mini",
           "data-card-slot horizontal overflow",
           "data-card-title vertical overflow",
           "data-task-key-part text: SCR",
@@ -1547,7 +1579,7 @@
           "data-round vertical overflow",
           "div horizontal overflow",
           "span text: new line",
-          "span text: send ·",
+          "span text: send",
           "span text: ⇧⌘L",
           "textarea vertical overflow"
         ]
@@ -1752,15 +1784,6 @@
       {
         "platform": "linux",
         "on": [
-          "ar-XB home/card-head-narrow"
-        ],
-        "issues": [
-          "data-card-meta horizontal overflow"
-        ]
-      },
-      {
-        "platform": "linux",
-        "on": [
           "ar-XB home/crew-under-rail",
           "pl home/crew-under-rail"
         ],
@@ -1908,9 +1931,9 @@
           "en-XA cards frame"
         ],
         "issues": [
-          "data-record-age text: Closed without choosing ·",
-          "data-record-age text: Closed without choosing ·",
-          "data-record-age text: You chose Approve and build ·"
+          "data-record-age text: Closed without choosing",
+          "data-record-age text: Closed without choosing",
+          "data-record-age text: You chose Approve and build"
         ]
       },
       {
@@ -1930,7 +1953,7 @@
           "en-XA info"
         ],
         "issues": [
-          "data-record-attention-title text: Waiting for Start · wait recorded <local time>",
+          "data-record-attention-title text: Waiting for Start\u2003wait recorded <local time>",
           "data-record-card horizontal overflow",
           "data-record-title vertical overflow",
           "data-task-fact-label vertical overflow",

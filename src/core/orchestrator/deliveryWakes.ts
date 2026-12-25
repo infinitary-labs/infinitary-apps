@@ -947,6 +947,7 @@ function renderChecksSettled(facts: ChecksSettledFacts): string {
       if (facts.notStarted)
         // i18n-exempt: a wake served to the crewmate, never shown to a person
         return `The checks on ${change}${head} have not started after ${formatDurationShort(facts.waitedMs ?? 0)}: ${queueWords(facts.waitedMs ?? 0, facts.queuedMs ?? 0)}${named ? `; ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} ${facts.stillRead ? `${stillReadWords(facts.branch === true, "you")} Read the project's runs and runners with ${appTool("read_workflow")}. ${neverFinishWords()}` : `The app stopped watching them: read the project's runs and runners with ${appTool("read_workflow")}, and report a blocker if no machine takes them.`}`;
+      // i18n-exempt: a wake served to the crewmate, never shown to a person
       return `The checks on ${change}${head} are still running after ${formatDurationShort(facts.waitedMs ?? 0)}${facts.queuedMs ? ` (${queueWords(facts.waitedMs ?? 0, facts.queuedMs)})` : ""}${named ? `: ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} ${facts.stillRead ? `${stillReadWords(facts.branch === true, "you")} ${neverFinishWords()}` : `The app stopped watching them: read them with ${appTool("check_change")}, and report a blocker if they never finish.`}`;
     case "conflict":
       // i18n-exempt: a wake served to the crewmate, never shown to a person

@@ -211,6 +211,8 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:computers:resources",
   // Settings -> Secrets follows the first mate's Secrets (`secrets-from-a-view`); the push carries no secret.
   "inf:secrets:changed",
+  // Settings' rows of added panels and runbooks follow what the first mate's computer read of the public list.
+  "inf:settings:added:changed",
   // The captain's panels, drawn here from the first mate's own files.
   "inf:plugins:personal",
   "inf:plugins:db",

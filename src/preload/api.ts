@@ -680,6 +680,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:runbooks:remove", () =>
           invoke("inf:settings:runbooks:remove", id),
         ),
+      onAddedChange: (listener) => subscribe("inf:settings:added:changed", listener),
       getAddedPanels: () => invoke("inf:settings:added-panels:get"),
       removeAddedPanel: (id) =>
         readableRequest("inf:settings:added-panels:remove", () =>

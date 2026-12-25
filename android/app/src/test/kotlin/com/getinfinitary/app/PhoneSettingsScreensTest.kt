@@ -388,7 +388,6 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("runbook-turn-on-release-notes").assertIsDisplayed()
         picture("settings-runbooks-added-$look")
         compose.onNodeWithTag("runbook-remove-standup-notes").performClick()
-        picture("settings-runbooks-remove-$look")
         compose.onNodeWithTag("runbook-remove-keep").performClick()
         assertEquals(emptyList<String>(), asked)
         compose.onNodeWithTag("runbook-remove-standup-notes").performClick()

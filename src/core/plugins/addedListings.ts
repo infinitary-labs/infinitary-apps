@@ -37,6 +37,8 @@ export type AddedListingsOptions = {
     withdraw: (id: string, reason: string) => void;
   };
   broadcast: (event: FmEvent) => void;
+  /** A row in Settings would read differently now. */
+  changed: () => void;
 };
 
 export class AddedListings {
@@ -47,15 +49,18 @@ export class AddedListings {
     const { records } = this.options;
     const byId = new Map(listings.map((one) => [one.id, one]));
     let stopped = false;
+    let changed = false;
     // Written for every item before anything waits, so nothing serves while another's card is drawn.
     for (const { id, listing, listingState } of records.installed()) {
       if (!listing) continue;
       const next = afterRead(listing, listingState, byId.get(listing.id));
       if (JSON.stringify(next) === JSON.stringify(listingState)) continue;
       records.setListingState(id, next);
+      changed = true;
       if (next.halt === "stopped" && listingState.halt !== "stopped") stopped = true;
     }
     if (stopped) await this.servingChanged();
+    if (changed) this.options.changed();
     for (const { id } of records.installed()) await this.tell(id);
   }
 
@@ -68,6 +73,7 @@ export class AddedListings {
     cards.withdraw(withdrawnCardId(id), "superseded");
     if (record.kind === "runbook") runbooks.turnBackOn(id);
     await this.servingChanged();
+    this.options.changed();
   }
 
   /** The added panels as Settings, Panels lists them. */

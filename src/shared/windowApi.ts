@@ -1148,6 +1148,8 @@ export type FirstmateApi = {
     /** Applies a project panel's waiting change at the commit shown, or puts its add card up when it asks for more. */
     applyProjectPanel: (id: string, commit: string) => Promise<ProjectPanelView[]>;
     removeRunbook: (id: string) => Promise<RunbookView[]>;
+    /** What the public list says of an added panel or runbook changed. */
+    onAddedChange: (listener: () => void) => () => void;
     /** The panels added from elsewhere, with what the public list last said of each. */
     getAddedPanels: () => Promise<AddedPanelView[]>;
     removeAddedPanel: (id: string) => Promise<AddedPanelView[]>;

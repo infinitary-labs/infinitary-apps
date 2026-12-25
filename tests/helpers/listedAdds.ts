@@ -147,6 +147,7 @@ export async function listedHarness(dir: string, options: { policy?: () => Manag
       withdraw: (id, reason) => h.supervisor.cards.hostCards.withdrawHostCard(id, reason),
     },
     broadcast: (event) => h.events.push(event),
+    changed: () => {},
   });
   heard.by = added;
   /** The index is asked for and answered, as the daily read or an open window does. */

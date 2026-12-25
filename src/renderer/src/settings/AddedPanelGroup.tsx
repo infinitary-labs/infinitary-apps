@@ -26,6 +26,10 @@ export function AddedPanelGroup() {
     [saved.refresh],
   );
   useEffect(() => followPolicyChanges(() => void saved.refresh()), [saved.refresh]);
+  useEffect(
+    () => window.infinitary.settings.onAddedChange(() => void saved.refresh()),
+    [saved.refresh],
+  );
   // The question takes focus as it opens and gives it back to the row's Remove when the panel is kept.
   useEffect(() => {
     if (asking !== null) {

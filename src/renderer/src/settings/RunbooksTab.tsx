@@ -73,6 +73,10 @@ export function RunbooksTab() {
   // A policy that locks a runbook, or lets one go, changes what each row
   // serves, so the list is read again whenever the policy changes.
   useEffect(() => followPolicyChanges(() => void saved.refresh()), [saved.refresh]);
+  useEffect(
+    () => window.infinitary.settings.onAddedChange(() => void saved.refresh()),
+    [saved.refresh],
+  );
   const open = async (id?: string) => {
     if (remote) {
       setFolder(expanded(id) ? null : { id });

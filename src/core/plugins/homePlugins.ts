@@ -42,6 +42,7 @@ export async function startHomePlugins({
   tasks,
   ticker,
   listingsUrl,
+  addedChanged,
 }: {
   pluginRecords: PluginRecords;
   runbooks: Runbooks;
@@ -68,6 +69,8 @@ export async function startHomePlugins({
   ticker: Pick<Ticker, "register" | "now">;
   /** The stand-in public list an unpackaged run names (`StandIns.listingsUrl`). */
   listingsUrl?: string;
+  /** Tells every window its rows of added items read differently now. */
+  addedChanged: () => void;
 }) {
   const titleOf = (id: string) =>
     readTitle(join(paths.pluginsDir, id), id, pluginRecords.get(id)?.kind);
@@ -87,6 +90,7 @@ export async function startHomePlugins({
       withdraw: (id, reason) => supervisor.cards.hostCards.withdrawHostCard(id, reason),
     },
     broadcast: broadcastEvent,
+    changed: addedChanged,
   });
   const listings = new ListingIndex({
     file: paths.listingsFile,

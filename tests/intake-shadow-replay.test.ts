@@ -240,6 +240,7 @@ it("ends with an error naming the case whose agent was refused its files, and gi
     ["drafter", false],
     ["checker", true],
     ["judge", false],
+    ["judge", false],
   ]);
   for (const { cwd, settingsBytes, denied } of seen) {
     expect(settingsBytes).toBeLessThan(SETTINGS_LIMIT_BYTES);

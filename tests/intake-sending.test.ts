@@ -16,7 +16,7 @@ import { owedItems } from "../scripts/intake/owed-items.mjs";
 import { sinceFrom } from "../scripts/intake/shadow/cursor.mjs";
 import { dateDigest } from "../scripts/intake/shadow/digest.mjs";
 import { fetchItems } from "../scripts/intake/shadow/fetch-items.mjs";
-import { gateBatch, hashOf, owesReply, readMetas } from "../scripts/intake/shadow/gate.mjs";
+import { gateBatch, hashOf, JUDGES, owesReply, readMetas } from "../scripts/intake/shadow/gate.mjs";
 import type { GitHubReader } from "../scripts/intake/shadow/github.mjs";
 import {
   handoffFiles,
@@ -190,11 +190,16 @@ const KINDS = {
 } as const;
 type Kind = keyof typeof KINDS;
 
-/** The one answer a reply of each kind gives, as the drafter and the judge both name it. */
+/** The one answer a reply of each kind gives, as the drafter and both judges name it. */
 const FITS = { answered: "answered", bug: "bug-first", idea: "accepted", odd: "answered" } as const;
 const fitsOf = (kind: Kind) => [{ answer: FITS[kind], why: "it fits", where: "docs/tasks.md:12" }];
 const judgedAs = (kind: Kind) => ({
-  items: [{ number: 412, answers: fitsOf(kind), looked: ["docs/tasks.md"], odd: [] }],
+  items: Array.from({ length: JUDGES }, () => ({
+    number: 412,
+    answers: fitsOf(kind),
+    looked: ["docs/tasks.md"],
+    odd: [],
+  })),
 });
 
 const digestOf = (kind: Kind) => ({

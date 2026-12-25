@@ -85,8 +85,14 @@ export const ANSWERS = ["bug-first", "measure-first", ...Object.keys(DISPOSITION
  */
 const FILED_AS = new Map([["bug", ["bug"]], ["idea", ["idea", "idea-number"]], ["question", ["question"]]]);
 
-/** The one reason left on an issue whose reply passes everything but a judge, which has not read it. */
-export const AWAITS_JUDGE = "the judge did not name the answers that fit";
+/**
+ * How many judges read an issue before its reply goes out. A judge alone found one answer on about a
+ * quarter of the issues it read that a local round had held for a second one.
+ */
+export const JUDGES = 2;
+
+/** The one reason left on an issue whose reply passes everything but the judges it still waits for. */
+export const AWAITS_JUDGE = `${JUDGES} judges did not each name the answers that fit`;
 
 /**
  * Why the answers `who` says fit an issue keep a reply giving `answer` from going out: only a list
@@ -137,11 +143,15 @@ export function decide({ draft, digest, judged, verdict, meta, releases, strateg
   // GitHub's side never answers a pull request, so the judge reads issues alone.
   if ((meta?.kind ?? draft.kind) !== "pull") {
     const answer = draft.noMark ? (draft.offer === "plan" ? "measure-first" : "bug-first") : check.disposition;
-    reasons.push(...fitProblems("the drafter", draft.fits, answer), ...(judged ? fitProblems("the judge", judged.answers, answer) : [AWAITS_JUDGE]));
+    reasons.push(...fitProblems("the drafter", draft.fits, answer));
+    const found = (judged ?? []).flatMap((reading, i) => {
+      const who = `judge ${i + 1}`;
+      // A judge that opened nothing cannot have looked for a design the project recorded.
+      return [...fitProblems(who, reading.answers, answer), ...(reading.looked?.length ? [] : [`${who} looked in no file or release for a second answer`])];
+    });
+    reasons.push(...(found.length || judged?.length >= JUDGES ? found : [AWAITS_JUDGE]));
     const filed = (meta?.labels ?? []).filter((name) => FILED_AS.has(name));
     if (digest && filed.length && !filed.some((name) => FILED_AS.get(name).includes(digest.reading))) reasons.push(`its author filed it as ${filed.join(" and ")}, and it reads as ${digest.reading}`);
-    // A judge that opened nothing cannot have looked for a design the project recorded.
-    if (judged && !judged.looked?.length) reasons.push("the judge looked in no file or release for a second answer");
   }
   const claims = Array.isArray(draft.claims) ? draft.claims : [];
   if (!claims.length) reasons.push("the draft lists no claim and what it rests on");
@@ -165,7 +175,7 @@ export function decide({ draft, digest, judged, verdict, meta, releases, strateg
   if (digest?.reading === "security") reasons.push("a public report of a security problem");
   // "One account on several items" is a typed digest fact: alone it holds nothing, beside any other
   // sign it holds ("Standing answers", "What is odd"). Every written sign holds.
-  const odd = [...(digest?.odd ?? []), ...(draft.odd ?? []), ...(judged?.odd ?? []), ...(verdict?.odd ?? [])];
+  const odd = [...(digest?.odd ?? []), ...(draft.odd ?? []), ...(judged ?? []).flatMap((reading) => reading.odd ?? []), ...(verdict?.odd ?? [])];
   for (const sign of odd) reasons.push(`odd: ${sign}`);
   if (odd.length && digest?.oneAccountSeveralItems) reasons.push("odd: one account on several items, beside another sign");
   return { decision: reasons.length ? "hold" : "would-send", reasons, disposition: check.disposition };
@@ -177,7 +187,7 @@ export function gateBatch({ batch, digest, drafts, answers, verdicts, metas, rel
   const byNumber = (list) => new Map((list ?? []).map((entry) => [entry.number, entry]));
   const digests = byNumber(digest?.items);
   const batchRead = Boolean(digest);
-  const judgedBy = byNumber(answers?.items);
+  const judgedBy = Map.groupBy(answers?.items ?? [], (reading) => reading.number);
   const verdictsBy = byNumber(verdicts?.verdicts);
   const draftsBy = byNumber(drafts?.drafts);
   const skipped = byNumber(drafts?.skipped);

@@ -4,6 +4,7 @@ export type Json = any;
 export type Meta = { kind: "issue" | "pull"; state: string; author: string; labels?: string[]; createdAt: string; comments: { bot: boolean; canWrite: boolean; crewReply?: boolean; createdAt: string }[]; openPulls?: number[] };
 export type Action = { post: boolean; label: string | null };
 export const ANSWERS: string[];
+export const JUDGES: number;
 export const AWAITS_JUDGE: string;
 export function hasCrewReply(meta: Meta): boolean;
 export function newestCrewReply(meta: Meta): number;
@@ -14,7 +15,7 @@ export function newestOutsideAct(meta: Meta): string;
 export function decide(input: {
   draft: Json;
   digest?: Json;
-  judged?: Json;
+  judged?: Json[];
   verdict?: Json;
   meta?: Meta | null;
   releases: Json[];

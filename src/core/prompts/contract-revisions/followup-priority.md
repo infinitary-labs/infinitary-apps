@@ -8,7 +8,7 @@ The captain found that judging every filing put too much on the first mate, and 
 - The next-move wake for a filing nobody judged reads only those same filings.
 - The follow-ups guide now says to start or queue each high one or drop it as a repeat, and to leave normal ones alone. It replaces the words that asked for a decision on every filing.
 
-The first mate's fixed context does not grow: the guide is read only when its moment comes. The crewmate's gains about 250 tokens (characters / 4) for the test and the field, and items 5 to 11 below take as much out, so its largest case stays within the budget once `trim-crewmate-panel-and-step-words.md` is in too.
+The first mate's fixed context does not grow: the guide is read only when its moment comes. The crewmate's gains about 250 tokens (characters / 4) for the test and the field, and items 5 to 9 below take as much out, so its largest case stays within the budget once `trim-crewmate-panel-and-step-words.md` is in too.
 
 Served sentences removed or altered:
 
@@ -26,11 +26,7 @@ Served sentences removed or altered:
    `markers` is served to every other crewmate and no longer to a reader, whose markers the app refuses.
 7. `start_program`, `short_title`, ", where a label holds only a few words, such as "Bridge alpha". Write one with every title.": removed.
    Mark: dropped; nothing now asks for a short name with a program's title or gives that example. The field and its length limit stay.
-8. `lint_panel` and `place_panel`, `id`, "; omit to lint everything you changed" and "; omit to place everything you changed": removed.
-   Mark: kept; each tool's description says "omit it to lint every one you changed this turn" or "omit it to place every extension you changed".
-9. `github_write`, "Your project: /repos/{owner}/{repo}/... on GitHub, ..." and "(GitHub, GitLab or Bitbucket)": removed; the next sentence now opens "On your project, a shipping task sends writes at once".
+8. `github_write`, "Your project: /repos/{owner}/{repo}/... on GitHub, ...": removed; the next sentence now opens "On your project, a shipping task sends writes at once".
    Mark: moved; `github_read` names each host's paths, and `github_write` says that tool's "path, format and limit rules apply here".
-10. `github_write`, "with POST, PATCH, PUT or DELETE": removed.
-    Mark: kept; the `method` field lists those four.
-11. `github_read`, ", with page size pagelen": removed.
+9. `github_read`, ", with page size pagelen": removed.
     Mark: kept; the same description says "per_page (pagelen on Bitbucket, limit on Bitbucket Data Center) at 100".

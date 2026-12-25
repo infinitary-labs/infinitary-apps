@@ -19,7 +19,7 @@ import type { Ticker } from "./ticker";
  */
 export function startHomeAsks(options: {
   tasks: TaskService;
-  taskProtocol: Pick<TaskProtocol, "board" | "viewsOf">;
+  taskProtocol: Pick<TaskProtocol, "boardRead" | "viewsOf">;
   ending: Pick<AskEnding, "ownWorkOf">;
   tags: Pick<TagReader, "firstTag" | "firstHoldingAt">;
   repos: { get(id: string): { path: string } | undefined };
@@ -65,7 +65,7 @@ export function startHomeAsks(options: {
   const board: AskBoard = new AskBoard({
     tasks: options.tasks,
     ending: options.ending,
-    board: () => options.taskProtocol.board(),
+    board: () => options.taskProtocol.boardRead(),
     views: (ids) => options.taskProtocol.viewsOf(ids),
     facts,
     // A folder that is gone answers no facts: git cannot read it (`ReleaseFacts`).

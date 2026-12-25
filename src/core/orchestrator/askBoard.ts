@@ -35,7 +35,8 @@ export const ASK_RELEASE_LOOKBACK_MS = 30 * 24 * 60 * 60 * 1000;
 export type AskBoardHost = {
   tasks: TaskService;
   ending: Pick<AskEnding, "ownWorkOf">;
-  board: () => TaskBoard;
+  /** The board, built a page a turn when none is (`TaskProtocol.boardRead`). */
+  board: () => Promise<TaskBoard>;
   /** The board's views of rows it no longer lists (`TaskProtocol.viewsOf`). */
   views: (ids: readonly string[]) => TaskView[];
   facts: Pick<ReleaseFacts, "read">;
@@ -147,6 +148,17 @@ export class AskBoard {
     return this.building;
   }
 
+  /** The board; a home that stops while the read waits may close the record under it. */
+  private async boardRead(): Promise<TaskBoard> {
+    try {
+      const board = await this.host.board();
+      if (!this.disposed) return board;
+    } catch (error) {
+      if (!this.disposed) throw error;
+    }
+    throw new BuildStopped();
+  }
+
   /**
    * Walks the followed messages newest first, `ASK_SLICE` a turn: on a long
    * record the whole walk held the core thread 0.3 s, and over a second
@@ -159,7 +171,7 @@ export class AskBoard {
       if (this.disposed) throw new BuildStopped();
     };
     const now = this.host.now();
-    const board = this.host.board();
+    const board = await this.boardRead();
     const listed = new Set(
       board.tasks
         .filter(

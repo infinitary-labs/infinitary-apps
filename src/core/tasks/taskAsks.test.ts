@@ -5,6 +5,7 @@ import { statementsDuring } from "../../../tests/helpers/statementRuns";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { AskBoard } from "../orchestrator/askBoard";
 import { AskEnding } from "../orchestrator/askEnding";
+import { startHomeAsks } from "../orchestrator/homeAsks";
 import { seedProject } from "../workspace/seedProject";
 import type { ReadFact, ReleaseWant } from "./releaseFacts";
 import { seedTask } from "./seedTask";
@@ -56,7 +57,7 @@ function fixture() {
   const asks = new AskBoard({
     tasks,
     ending,
-    board: () => protocol.board(),
+    board: () => protocol.boardRead(),
     views: (ids) => protocol.viewsOf(ids),
     facts: {
       read: (wants) => {
@@ -114,6 +115,7 @@ function fixture() {
     wanted,
     read,
     protocol,
+    ending,
     asks,
     atTurns,
     laters,
@@ -300,6 +302,64 @@ describe("Your asks' read (tasks.asks)", () => {
     h.message("a-dark", "Add a dark theme to settings", "t-dark");
     h.atTurns.push(() => h.asks.dispose());
     await expect(h.read()).rejects.toThrow();
+    expect(h.moved).toEqual([]);
+  });
+
+  // Review INF-17736: a home that had just started built its whole board in
+  // one turn for this read, 1.4 to 2.2 s on a long record, where the goal
+  // holds every turn under 50 ms.
+  it("waits for a home's first board a page a turn", async () => {
+    const h = open();
+    for (const name of ["dark", "print", "search", "export", "footer"]) {
+      h.work(`t-${name}`, `Fix the ${name}`);
+      h.message(`a-${name}`, `Please fix the ${name}`, `t-${name}`);
+    }
+    let boardTurns = 0;
+    const protocol = new TaskProtocol({
+      tasks: h.tasks,
+      repos: { get: () => undefined },
+      cards: { listOpen: () => [], snapshot: () => [] },
+      broadcastEvent: () => {},
+      emit: () => {},
+      now: () => h.clock.t,
+      boardPage: 2,
+      nextTurn: (run) => {
+        const turn = setImmediate(() => {
+          boardTurns += 1;
+          run();
+        });
+        return () => clearImmediate(turn);
+      },
+    });
+    const home = startHomeAsks({
+      tasks: h.tasks,
+      taskProtocol: protocol,
+      ending: h.ending,
+      tags: { firstTag: async () => ({ tag: null }), firstHoldingAt: async () => undefined },
+      repos: { get: () => undefined },
+      homeBuild: () => ({ version: "0.8.21", commit: null }),
+      devices: () => [],
+      work: { version: () => undefined },
+      ticker: { register: () => () => {}, now: () => h.clock.t },
+      broadcast: () => {},
+    });
+    const answer = await home.board.read();
+    home.stop();
+    protocol.dispose();
+    expect(answer.asks).toHaveLength(5);
+    // Five rows, two a page: three turns read them and three more view them.
+    expect(boardTurns).toBeGreaterThanOrEqual(6);
+  });
+
+  it("ends quietly when the home closes its record while the board is awaited", async () => {
+    const h = open();
+    h.work("t-dark", "Add a dark theme");
+    const refreshed = h.asks.refresh();
+    h.asks.dispose();
+    h.protocol.dispose();
+    h.db.close();
+    opened = undefined;
+    await expect(refreshed).resolves.toBeUndefined();
     expect(h.moved).toEqual([]);
   });
 

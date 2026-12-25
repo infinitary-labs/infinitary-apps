@@ -118,7 +118,8 @@ at most 200 messages,
 each with when you sent it,
 its words cut at 280 characters and its tasks;
 the read builds again at most every two seconds while the board moves.
-A build reads the board in one turn of the core thread,
+A build waits for the board as a window's own read does (`TaskProtocol.boardRead`),
+so a home that has just started builds it a page a turn,
 then walks your followed messages newest first,
 a page of 20 a turn (`ASK_SLICE`) through an index that holds only their ids and times,
 until 200 hold listed work;

@@ -77,7 +77,6 @@ const SELECT_ALL = `function () {
   selection.addRange(range);
 }`;
 
-
 /** The engine's own permissions a yes to each ask grants: none for a passkey, which the page's call itself asks. */
 const ASK_PERMISSIONS: Record<HostAskKind, readonly AskPermission[]> = {
   passkey: [],

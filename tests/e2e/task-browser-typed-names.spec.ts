@@ -114,12 +114,15 @@ test("no name reads back what was typed on a page the captain handed back, howev
         .map((line) => line.replace(/\]: ".*$/, "]"))
         .join("\n");
       const [named, read] = [typedIn(names), typedIn([after, ...pointed].join("\n"))];
-      const leads = new Set(after.match(/Lead\d+/g));
+      // A label's words read on a line of their own too, so only a name that hides the text counts.
+      const leads = new Set(
+        [...after.matchAll(/Lead(\d+)\b[^"\n]*\(value hidden\)/g)].map((match) => Number(match[1])),
+      );
       for (const { way, field, typed, at: place } of pageOf(at)) {
         if (named.has(typed)) repeated.add(way);
         if (read.has(typed)) leaked.push(`${way}: ${field}`);
         const drawn = REPEATED.includes(way) && !way.endsWith("not drawn");
-        if (drawn && !leads.has(`Lead${place}`)) unnamed.push(`${way}: ${field}`);
+        if (drawn && named.has(typed) && !leads.has(place)) unnamed.push(`${way}: ${field}`);
       }
     }
   } finally {

@@ -181,7 +181,11 @@ describe("a listing change", () => {
       for (let i = 0; i < added; i++) versions.push(version(7 + i));
       const mark = (["none", "keep", "author", "gone"] as const)[next(4)] as string;
       const withdrawn =
-        mark === "keep" ? before.withdrawn : mark === "none" ? undefined : { reason: mark };
+        mark === "keep"
+          ? before.withdrawn
+          : mark === "none"
+            ? undefined
+            : { reason: mark as "author" | "gone" };
       const after = { ...before, versions, withdrawn };
       if (!withdrawn) delete after.withdrawn;
       const refused =

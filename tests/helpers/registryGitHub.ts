@@ -112,7 +112,12 @@ export class FakeRegistry {
     number: number,
     user: { id: number; login: string },
     changes: Record<string, string>,
-    { base = "registry", from = base, mode = "100644", commits = 1 } = {},
+    {
+      base = "registry",
+      from = base,
+      mode = "100644",
+      commits = 1,
+    }: { base?: string; from?: string; mode?: string; commits?: number } = {},
   ) {
     const parent = this.refs[from] as string;
     const files = { ...this.commits.get(parent)?.files };

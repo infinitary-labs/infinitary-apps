@@ -237,7 +237,7 @@ export const offerUnderDirection = async (
     models: { allowsUse: more.use ?? (() => true), switchMark: () => 0, decide },
     ledger: new DecisionStore(db),
     words: () => "Share the meter fix",
-    directions: () => directions,
+    directions: (repo) => (repo === "meter" ? directions : []),
   });
   const at = await ready("green", true, {
     ...(more.mergePullRequest ? { mergePullRequest: more.mergePullRequest } : {}),
@@ -279,7 +279,7 @@ export const offerUnderDirection = async (
 
 export const FOR_MERGE = { place: "waiting", wait: { for: "merge" } };
 const LABEL = "0c1d2e3f405162738495a6b7c8d9eaf0b1c2d3e4";
-const LABEL_REVIEW: MergeReview = {
+export const LABEL_REVIEW: MergeReview = {
   id: "review-label",
   kind: "github",
   host: "github.com",
@@ -291,6 +291,7 @@ const LABEL_REVIEW: MergeReview = {
   branch: "fm/task-label",
   method: "squash",
   title: "fix: label the meter",
+  at: Date.UTC(2026, 11, 24),
 };
 /** The approved change's note, held for its merge, and the turn that pushes a newer version. */
 export const approvedThenPushed = async (later: string[], use?: () => boolean) => {
@@ -356,6 +357,8 @@ export const approvedThenPushed = async (later: string[], use?: () => boolean) =
     /** The crewmate's merge card for the pushed version, once its checks pass. */
     offerPushed: async (id = "merge-meter") => {
       at.setChecks("green");
+      // Publishing the task's own story makes its own change the current one again, as open_change does.
+      at.tasks.delivery.selectOwnChange(at.taskId, { number: 7, headSha: PUSHED });
       at.publish(2, PUSHED);
       seedDelivery(at.tasks, at.taskId, { ci: "green" });
       const answer = await at.call(

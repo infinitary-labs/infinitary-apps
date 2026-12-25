@@ -11,6 +11,7 @@ import {
   approvedThenPushed,
   changeAfter,
   FOR_MERGE,
+  LABEL_REVIEW,
   PUSHED,
   ready,
 } from "../../../tests/helpers/mergeCardHarness";
@@ -83,6 +84,15 @@ describe("a held story note while another approval stands in the ended one's pla
       expect(h.place()).toEqual(given.held ? FOR_MERGE : { place: "on_stack" });
     },
   );
+
+  it("stays off the stack while a pull request of another project is the task's current change", async () => {
+    const h = await approvedThenPushed([]);
+    h.push();
+    await h.run();
+    seedDelivery(h.at.tasks, h.at.taskId, { checkTarget: { ...LABEL_REVIEW, repoId: "labels" } });
+    await h.turn();
+    expect(h.place()).toEqual(FOR_MERGE);
+  });
 });
 
 // INF-14006 merged on its own by its task's setting: a merge card under a

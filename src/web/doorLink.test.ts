@@ -26,6 +26,7 @@ class Socket {
   readonly sent: string[] = [];
   onopen?: () => void;
   onmessage?: (message: { data: string }) => void;
+  onclose?: (closed: { code: number }) => void;
   constructor() {
     Socket.newest = this;
   }
@@ -34,6 +35,17 @@ class Socket {
   }
   tell(frame: unknown): void {
     this.onmessage?.({ data: JSON.stringify(frame) });
+  }
+  welcome(seq: number, catchUp: "replay" | "reload", changes: string[] = []): void {
+    this.tell({ t: "welcome", epoch: "epoch-1", seq, access: "full", catchUp, changes });
+  }
+  /** Drops the connection, and answers the next one with the place its hello names. */
+  async dropped(): Promise<{ socket: Socket; cursor: unknown }> {
+    this.onclose?.({ code: 1006 });
+    await vi.waitFor(() => expect(Socket.newest).not.toBe(this));
+    const socket = Socket.newest;
+    socket.onopen?.();
+    return { socket, cursor: JSON.parse(socket.sent[0] ?? "{}").cursor };
   }
 }
 
@@ -90,14 +102,7 @@ async function connected(changes: string[] = ["message-picture-sets"]) {
   link.start();
   await vi.waitFor(() => expect(Socket.newest).not.toBe(before));
   const socket = Socket.newest;
-  socket.tell({
-    t: "welcome",
-    epoch: "epoch-1",
-    seq: 7,
-    access: "full",
-    catchUp: "replay",
-    changes,
-  });
+  socket.welcome(7, "reload", changes);
   return { link, socket, pages, blocked };
 }
 
@@ -119,15 +124,17 @@ describe("a page the first mate opens, in a paired browser", () => {
   });
 
   it("opens none a welcome sent again, nor one another tab or computer asked for", async () => {
-    const { socket, blocked } = await connected();
+    const { socket: first, blocked } = await connected();
+    const { socket } = await first.dropped();
     const page = { url: "https://example.com/consent" };
-    socket.tell({ t: "push", seq: 7, channel: "inf:app:open-page", payload: page });
-    pressed = false;
+    socket.welcome(8, "replay");
     socket.tell({ t: "push", seq: 8, channel: "inf:app:open-page", payload: page });
+    pressed = false;
+    socket.tell({ t: "push", seq: 9, channel: "inf:app:open-page", payload: page });
     expect(opened).toEqual([]);
     expect(blocked).toEqual([]);
     pressed = true;
-    socket.tell({ t: "push", seq: 9, channel: "inf:app:open-page", payload: page });
+    socket.tell({ t: "push", seq: 10, channel: "inf:app:open-page", payload: page });
     expect(opened).toEqual([page.url]);
   });
 
@@ -136,6 +143,24 @@ describe("a page the first mate opens, in a paired browser", () => {
     blocks = true;
     socket.tell({ t: "push", seq: 8, channel: "inf:app:sign-in-page", payload: SIGN_IN });
     expect(blocked).toEqual([SIGN_IN.url]);
+  });
+});
+
+// From the same review (its browser-replay-place-jumps-ahead finding) and docs/connection.md, "Catching up".
+describe("a paired browser's place in the first mate's updates", () => {
+  it("moves with each update sent again, so a second drop loses none", async () => {
+    const { socket: first } = await connected();
+    const second = await first.dropped();
+    expect(second.cursor).toEqual({ epoch: "epoch-1", seq: 7 });
+    second.socket.welcome(9, "replay");
+    const third = await second.socket.dropped();
+    expect(third.cursor).toEqual({ epoch: "epoch-1", seq: 7 });
+    third.socket.welcome(9, "replay");
+    third.socket.tell({ t: "push", seq: 8, channel: "inf:replaced", payload: null });
+    const fourth = await third.socket.dropped();
+    expect(fourth.cursor).toEqual({ epoch: "epoch-1", seq: 8 });
+    fourth.socket.welcome(30, "reload");
+    expect((await fourth.socket.dropped()).cursor).toEqual({ epoch: "epoch-1", seq: 30 });
   });
 });
 

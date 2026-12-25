@@ -266,8 +266,12 @@ export class DoorLink {
     switch (frame.t) {
       case "welcome": {
         this.welcomed = true;
-        this.cursor = { epoch: String(frame.epoch), seq: Number(frame.seq) };
-        this.welcomedAt = this.cursor.seq;
+        const epoch = String(frame.epoch);
+        this.welcomedAt = Number(frame.seq);
+        // A replay goes on from this page's place, which moves with each replayed push, so a drop
+        // partway through replays the rest (docs/connection.md, "Catching up").
+        if (frame.catchUp !== "replay" || this.cursor?.epoch !== epoch)
+          this.cursor = { epoch, seq: this.welcomedAt };
         const changes = [
           ...((frame.changes as string[] | undefined) ?? []),
           ...((frame.laterChanges as string[] | undefined) ?? []),

@@ -995,7 +995,13 @@ The scroll view corrects a viewport beyond the remaining content after a size re
 Pull-to-search independently observes threshold crossings, so unrelated geometry changes do not reopen a search the person closed.
 Pinned comes first, never folds, and holds every task the captain pinned, whatever its state or age, by priority, then in the order it was pinned, newest last, as on the Mac (INF-3127, INF-11097); a pinned task's parts list under it there and nowhere else, each still unpinned (INF-3512), except a finished part not pinned itself, which stays in Done.
 Waiting on you, Working and Queued always show their rows, under a micro uppercase label with no count; Backlog and Done fold, start folded and show their count, and Backlog adds "· N could not start" and "· N new".
-On a home on major 16 or later, or one that lists `board-without-closed`, the phone's first board read leaves out the week's closed rows (`docs/task-retention.md`, "A view's first board read"); Done counts the rows left out, and opening Done or Your asks, a search or a task the light board lacks reads the whole board once (`ReadOnlySession.readClosedRows`).
+On a home on major 16 or later,
+or one that lists `board-without-closed`,
+the phone's first board read leaves out the week's closed rows (`docs/task-retention.md`,
+"A view's first board read");
+Done counts the rows left out,
+and opening Done or Your asks,
+a search or a task the light board lacks reads the whole board once (`ReadOnlySession.readClosedRows`).
 Rows follow the Mac's order: priority, then oldest first, with Done newest closed first and a part indented under its parent in the same group, up to three levels.
 Each row shows the Mac's status mark (`PhoneTaskMark`), the key, the title and the Mac's one dim word: starting, could not start, checks, waiting, blocked, held, first mate or found on another task.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`PhoneTaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.

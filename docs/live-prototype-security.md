@@ -494,7 +494,7 @@ Like any frame, a card can post a message to another frame in the window; no oth
 A development or test run on Chromium's stand-in devices (`--use-fake-device-for-media-stream`) offers a Mac's stand-in camera with `INFINITARY_CAPTURE_CAMERA=stand-in`; a packaged app ignores it.
 `src/renderer/src/capture/captureDesk.bounded.test.ts` checks the first three rules - a device open only for the card in front after its Allow,
 every ending closing it,
-and one user of the microphone - in every order of up to 8 events,
+and one user of the microphone - in every order of up to 12 events,
 and `tests/e2e/card-capture.spec.ts` compares one file as a website and as a card and tries what may leave.
 
 ## Cards shared as links

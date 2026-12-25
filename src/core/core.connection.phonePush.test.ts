@@ -1147,7 +1147,11 @@ function lastOpened(userDataDir: string): void {
 function openedPush(key: string, raw: string) {
   const request = phonePushRelayRequestSchema.parse(JSON.parse(raw));
   const bytes = Buffer.from(request.sealed, "base64url");
-  const decipher = createDecipheriv("aes-256-gcm", Buffer.from(key, "base64url"), bytes.subarray(0, 12));
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    Buffer.from(key, "base64url"),
+    bytes.subarray(0, 12),
+  );
   decipher.setAuthTag(bytes.subarray(bytes.length - 16));
   const text = Buffer.concat([
     decipher.update(bytes.subarray(12, bytes.length - 16)),
@@ -1209,9 +1213,12 @@ describe("Infinitary's own notes on an update launch (#656)", () => {
       const { connection, at } = await serveConnection(core);
       const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
       await connection.settled();
-      const phone = await connectClient(await claimLink(link, { ...AT_FIRST_LAUNCH, name: "iPhone" }), {
-        system: { system: "ios" },
-      });
+      const phone = await connectClient(
+        await claimLink(link, { ...AT_FIRST_LAUNCH, name: "iPhone" }),
+        {
+          system: { system: "ios" },
+        },
+      );
       expect(await phone.invoke("inf:devices:push", [pushes])).toEqual({ kept: true });
       await phone.close();
       await connection.close();

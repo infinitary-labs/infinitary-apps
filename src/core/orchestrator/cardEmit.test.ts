@@ -432,7 +432,9 @@ describe("CardService", () => {
   it("#656 marks the first crewmate's note as Infinitary's own across a restart, and never an author's card", () => {
     const { make } = setup();
     const cards = make();
-    const note = cards.addRecordedFirstmateNote(FIRST_CREWMATE_NOTE, () => {}, { width: "regular" });
+    const note = cards.addRecordedFirstmateNote(FIRST_CREWMATE_NOTE, () => {}, {
+      width: "regular",
+    });
     const claimed = { ...decision, title: "A decision", appNote: true };
     const authored = cards.addFirstmateCard(claimed);
     expect(cards.get(note)?.appNote).toBe(true);

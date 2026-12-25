@@ -1,6 +1,6 @@
 import { type Card, type CardMessage, cardSchema } from "@shared/cards";
-import { FIRST_CREWMATE_NOTE } from "@shared/firstCrewmateNote";
 import type { ChangePresentation } from "@shared/changePresentation";
+import { FIRST_CREWMATE_NOTE } from "@shared/firstCrewmateNote";
 import * as m from "@shared/i18n/messages.generated";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
 import { describe, expect, it, vi } from "vitest";
@@ -489,7 +489,10 @@ describe("CardNotifier and Infinitary's own notes (#656)", () => {
     expect(show).not.toHaveBeenCalled();
     instance.observe([appNote()]);
     expect(show).toHaveBeenCalledTimes(1);
-    expect(show.mock.calls[0]?.[0]).toMatchObject({ kind: "reply", cardId: "firstmate-card-8f2c41d0" });
+    expect(show.mock.calls[0]?.[0]).toMatchObject({
+      kind: "reply",
+      cardId: "firstmate-card-8f2c41d0",
+    });
   });
 
   it("#656 a view keeps the mark through the published card shape and shows nothing for the note", () => {
@@ -520,7 +523,10 @@ describe("CardNotifier and Infinitary's own notes (#656)", () => {
       away: "awayNew",
       ended: "ended",
     };
-    const fresh = (now: Was, notice?: "card" | "reply"): Step => ({ now, ...(notice ? { notice } : {}) });
+    const fresh = (now: Was, notice?: "card" | "reply"): Step => ({
+      now,
+      ...(notice ? { notice } : {}),
+    });
     const offStage = { absent: fresh("absent"), ended: fresh("ended") };
     const neverOn = {
       ...offStage,

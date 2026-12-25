@@ -867,6 +867,11 @@ function validIssuedName(name: unknown): boolean {
   );
 }
 
+/** A slot name carries no colon: placeholders separate slot from field at the first colon, on every route alike. */
+function validSlotName(name: unknown): boolean {
+  return validIssuedName(name) && !(name as string).includes(":");
+}
+
 /** A capture or spend naming: closed lists and bounds, never values (docs/secrets.md, "An issued credential for the next write"). */
 function validIssued(input: Injection): boolean {
   const capture = input.capture;
@@ -875,7 +880,7 @@ function validIssued(input: Injection): boolean {
       !capture ||
       typeof capture !== "object" ||
       Object.keys(capture).some((key) => !["slot", "fields", "successor"].includes(key)) ||
-      !validIssuedName(capture.slot) ||
+      !validSlotName(capture.slot) ||
       !validIssuedName(capture.successor) ||
       capture.successor === input.id ||
       !Array.isArray(capture.fields) ||
@@ -892,7 +897,7 @@ function validIssued(input: Injection): boolean {
       !fromSlot ||
       typeof fromSlot !== "object" ||
       Object.keys(fromSlot).some((key) => !["slot", "as"].includes(key)) ||
-      !validIssuedName(fromSlot.slot) ||
+      !validSlotName(fromSlot.slot) ||
       fromSlot.as === null ||
       typeof fromSlot.as !== "object" ||
       Array.isArray(fromSlot.as) ||

@@ -23,13 +23,18 @@ import type { BrokeredUse, SecretBroker } from "./brokers";
 import type { MoveSeal, StandbyFiles } from "./carriedApprovers";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
 import {
-  applySlotSpend,
+  boundValue,
+  claimInto,
   elsewhereSlot,
-  fillCaptured,
+  elsewhereSlotAnswer,
+  fillLaunched,
   IssuedSlots,
   boundEnv as issuedBoundEnv,
+  openKeptValues,
   runSlotSpend,
   type SlotSpend,
+  slotDecision,
+  slotProblem,
 } from "./issuedSlots";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
 import type { DecisionEntries } from "./keptDecisions";
@@ -776,22 +781,13 @@ export class ProtectedSecrets implements SecretsBackend {
         }
         const values: Record<string, Buffer> = {};
         try {
-          for (const [name, ref] of Object.entries(input.env)) {
-            const opened = await ready.vault.open(ref);
-            const bound = versions.find((one) => one.ref === ref);
-            if (
-              !opened ||
-              !bound ||
-              opened.entry.version !== bound.version ||
-              opened.entry.revision !== bound.revision
-            ) {
-              opened?.value.fill(0);
-              await end("invalidated");
-              return { state: "invalidated" };
-            }
-            values[name] = opened.value;
-          }
-          if (issuedSpend && !applySlotSpend(values, issuedSpend)) {
+          const openedKept = await openKeptValues(values, input.env, new Set(refs), async (ref) =>
+            boundValue(
+              await ready.vault.open(ref),
+              versions.find((one) => one.ref === ref),
+            ),
+          );
+          if (!openedKept) {
             await end("invalidated");
             return { state: "invalidated" };
           }
@@ -807,7 +803,10 @@ export class ProtectedSecrets implements SecretsBackend {
             await end("invalidated");
             return { state: "invalidated" };
           }
-          if (issuedSpend) this.issued.spend(issuedSpend.slot);
+          if (issuedSpend && !claimInto(this.issued, issuedSpend, asker, input.id, values)) {
+            await end("invalidated");
+            return { state: "invalidated" };
+          }
           const launched = await running
             .launch(values, base, authorized, began)
             .catch(() => "failed" as const);
@@ -834,13 +833,7 @@ export class ProtectedSecrets implements SecretsBackend {
             ...(launched.filesRemoved !== undefined ? { filesRemoved: launched.filesRemoved } : {}),
             ...(launched.failure ? { failure: launched.failure } : {}),
           };
-          const capturedNames = fillCaptured(
-            this.issued,
-            captureSpec,
-            asker,
-            "captured" in launched ? launched.captured : undefined,
-            "exitCode" in launched && launched.exitCode === 0,
-          );
+          const capturedNames = fillLaunched(this.issued, captureSpec, asker, launched);
           if ("signal" in launched) {
             await end("unknown", removed);
             return { state: "unknown", ...removed };

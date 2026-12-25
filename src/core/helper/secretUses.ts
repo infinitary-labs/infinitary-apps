@@ -18,6 +18,7 @@ import type { SecretBringCommand } from "../secrets/bring";
 import type { TaskPageKeys } from "../secrets/bringSource";
 import { SECRET_BRING_WORDS, SECRET_GIVE_COMMAND_WORDS } from "../secrets/commandWords";
 import { canonical } from "../secrets/custody";
+import { boundEnv } from "../secrets/issuedSlots";
 import {
   type SecretGiveAnswer,
   type SecretGiveCommand,
@@ -418,7 +419,7 @@ export class SecretUsesThere implements SecretsCommand {
       {
         argv: input.argv,
         cwd: input.cwd ?? "",
-        env: this.boundEnv(input),
+        env: boundEnv(input),
         commands: this.options.commandFolders ?? [],
       },
       runDir,
@@ -505,27 +506,12 @@ export class SecretUsesThere implements SecretsCommand {
     await this.options.home.use({ op: "ended", request, result });
   }
 
-  /** The bound environment: kept references, plus a successor's slot fields by placeholder name. */
-  private boundEnv(input: UseCheckInput): Record<string, string> {
-    return {
-      ...input.env,
-      ...(input.fromSlot
-        ? Object.fromEntries(
-            Object.entries(input.fromSlot.as).map(([name, field]) => [
-              name,
-              `slot:${input.fromSlot?.slot}:${field}`,
-            ]),
-          )
-        : {}),
-    };
-  }
-
   private bind(input: UseCheckInput, runDir: string) {
     return prepareRecipient(
       {
         argv: input.argv,
         cwd: input.cwd ?? "",
-        env: this.boundEnv(input),
+        env: boundEnv(input),
         commands: this.options.commandFolders ?? [],
       },
       runDir,

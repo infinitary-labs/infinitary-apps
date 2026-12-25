@@ -7,7 +7,14 @@ import { hostEnv } from "../hostEnv";
 import type { FreshAuthentication } from "./approvals";
 import { IssuedSlots } from "./issuedSlots";
 import { ProtectedSecrets, type ProtectedSecretsOptions } from "./protected";
-import { type Injection, ISSUED_SLOT_MS, SecretRequests, validInjection } from "./requests";
+import type { RecipientFacts } from "./recipient";
+import {
+  type ElsewhereUse,
+  type Injection,
+  ISSUED_SLOT_MS,
+  SecretRequests,
+  validInjection,
+} from "./requests";
 
 // Intent: INA-7's smallest app change - a producing run captures named JSON
 // fields of its private output into an expiring one-use host slot, and only
@@ -99,6 +106,17 @@ function successor(cwd: string, id = "upload-files"): Injection {
     argv: ["/bin/sh", "scripts/use.sh"],
     cwd,
     fromSlot: { slot: "upload", as: { UPLOAD_CRED: "uploadCredential" } },
+  };
+}
+
+function elsewhereFacts(cwd: string, env: Record<string, string>): RecipientFacts {
+  return {
+    executable: { path: "/bin/sh", sha256: "0".repeat(64), copied: false },
+    argv: ["/bin/sh", "scripts/use.sh"],
+    inputs: [],
+    cwd,
+    env,
+    delivery: "environment",
   };
 }
 
@@ -291,5 +309,108 @@ describe("an issued credential slot", () => {
         fromSlot: { slot: "s", as: { SOME_TOKEN: "field" } },
       }),
     ).toBe(false);
+    // Slot names carry no colon, so placeholders parse the same on both routes.
+    expect(
+      validInjection({
+        ...producer("/tmp"),
+        capture: { slot: "a:b", fields: ["f"], successor: "next" },
+      }),
+    ).toBe(false);
+  });
+
+  it("delivers a slot to a successor on a computer that runs work, once", async () => {
+    const cwd = project();
+    const { backend, requests } = await owner();
+    const produced = await requests.inject(producer(cwd));
+    await approve(backend, requests, produced.request);
+
+    const handed: Record<string, string> = {};
+    const use = (id: string): ElsewhereUse => ({
+      id,
+      reason: "Upload the files",
+      facts: elsewhereFacts(cwd, {
+        STAGING_DEPLOY_TOKEN: "staging-deploy",
+        UPLOAD_CRED: "slot:upload:uploadCredential",
+      }),
+      computer: { id: "work-1", label: "Work" },
+      hand: async (_request, values) => {
+        for (const [name, value] of Object.entries(values)) handed[name] = value.toString();
+        return { exitCode: 0 };
+      },
+    });
+    const spent = await requests.injectElsewhere("upload-files", use("upload-files"));
+    expect(spent.state).toBe("waiting");
+    await approve(backend, requests, spent.request);
+    expect(requests.status(spent.request)).toMatchObject({ state: "completed", exitCode: 0 });
+    expect(handed.UPLOAD_CRED).toBe(CANARY);
+    expect(handed.STAGING_DEPLOY_TOKEN).toBe(TOKEN);
+
+    const again = await requests.injectElsewhere("upload-again", use("upload-again"));
+    expect(again.state).toBe("unavailable");
+  });
+
+  it("burns a prepared successor whose slot expires before its card", async () => {
+    const cwd = project();
+    let now = 1_700_000_000_000;
+    const { backend, requests } = await owner({ now: () => now });
+    const produced = await requests.inject(producer(cwd));
+    await approve(backend, requests, produced.request);
+    const spent = await requests.inject(successor(cwd));
+    expect(spent.state).toBe("waiting");
+    now += ISSUED_SLOT_MS + 1;
+    await approve(backend, requests, spent.request);
+    expect(requests.status(spent.request)?.state).toBe("invalidated");
+    expect(existsSync(join(cwd, "runs.log"))).toBe(false);
+  });
+
+  it("answers the slot pre-checks from the slot, here and elsewhere", async () => {
+    const cwd = project();
+    const { backend, requests } = await owner();
+    const computer = { id: "work-1", label: "Work" };
+    const slotEnv = {
+      STAGING_DEPLOY_TOKEN: "staging-deploy",
+      UPLOAD_CRED: "slot:upload:uploadCredential",
+    };
+    // No slot yet: both checks refuse, never ask.
+    expect(await backend.check(successor(cwd))).toEqual({ problem: "secret" });
+    expect(await backend.checkElsewhere(computer, elsewhereFacts(cwd, slotEnv))).toEqual({
+      problem: "secret",
+    });
+
+    const produced = await requests.inject(producer(cwd));
+    await approve(backend, requests, produced.request);
+    // Live slot: ask, with no in-place first run offered.
+    const local = await backend.check(successor(cwd));
+    expect(local).toMatchObject({ decision: "ask" });
+    expect("firstInPlace" in local ? local.firstInPlace : undefined).toBeUndefined();
+    expect(await backend.checkElsewhere(computer, elsewhereFacts(cwd, slotEnv))).toEqual({
+      decision: "ask",
+    });
+    // Two distinct slots in one facts env refuse instead of overwriting.
+    expect(
+      await backend.checkElsewhere(
+        computer,
+        elsewhereFacts(cwd, { ...slotEnv, OTHER_CRED: "slot:complete:completionCredential" }),
+      ),
+    ).toEqual({ problem: "unavailable" });
+
+    const spent = await requests.inject(successor(cwd));
+    await approve(backend, requests, spent.request);
+    // Spent: both checks refuse again.
+    expect(await backend.check(successor(cwd))).toEqual({ problem: "secret" });
+    expect(await backend.checkElsewhere(computer, elsewhereFacts(cwd, slotEnv))).toEqual({
+      problem: "secret",
+    });
+  });
+
+  it("bounds live slots, burning the soonest to expire", () => {
+    const slots = new IssuedSlots();
+    for (let i = 0; i < 17; i++)
+      slots.fill(`s${i}`, "task-a", "next", new Map([["f", Buffer.from("v")]]));
+    expect(slots.holds("s0", "task-a", "next")).toBe(false);
+    expect(slots.holds("s16", "task-a", "next")).toBe(true);
+    let live = 0;
+    for (let i = 0; i < 17; i++) if (slots.holds(`s${i}`, "task-a", "next")) live += 1;
+    expect(live).toBeLessThanOrEqual(16);
   });
 });

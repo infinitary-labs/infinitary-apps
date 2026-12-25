@@ -1,6 +1,6 @@
 A setting that several providers each take in their own way is one control the person sets once, never one control per provider.
 Each provider's adapter maps the setting to that provider's own field where one exists, and the view says plainly where one does not.
-Settings → Intelligence → Models → Live voice's **How it sounds** is the first built this way (`src/renderer/src/settings/LiveVoiceStyle.tsx`, `docs/live-voice/how-it-sounds.md`).
+Settings → Intelligence → Live voice's **How it sounds** is the first built this way (`src/renderer/src/settings/LiveVoiceStyle.tsx`, `docs/live-voice/how-it-sounds.md`).
 
 **What the controls are.**
 A few named steps, never a slider of a provider's raw number: Slower, Standard and Faster, not 0.85.
@@ -9,7 +9,7 @@ A choice that differs per model, such as a voice, sits in one `<select>` listing
 Each option says what tells it apart in a few words after " · ": a style word or the languages it speaks, in the person's language (`Intl.DisplayNames` for a language tag).
 
 **The rows.**
-A `fieldset` indented under the picked row, its `legend` at `--text-xs`, weight 500, `--fg-2`.
+A `fieldset` that starts under the picked row's name, its `legend` at `--text-xs`, weight 500, `--fg-2`.
 Each setting is one row: its label at `--text-xs` / `--fg-2`, then the control, `GroupedPills` for the steps and the Settings select style for a list.
 A change is written as soon as it is picked, with no Save.
 

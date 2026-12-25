@@ -170,7 +170,8 @@ export function LiveVoiceStyle({
         border: 0,
         margin: 0,
         padding: "4px 0 6px",
-        paddingInlineStart: 30,
+        // The picked row's 10 px ring and the 10 px after it, so this starts under the voice's name.
+        paddingInlineStart: 20,
         display: "flex",
         flexDirection: "column",
         gap: 6,

@@ -436,7 +436,8 @@ The names are open strings: a client ignores one it does not know, and a newer h
   over every sequence of up to five pushes,
   missed changes,
   returns and answers,
-  the window never goes back to an older organization's policy and ends on the newest once a return's read answers.
+  the window never goes back to an older organization's policy and ends on the newest once a return's read answers,
+  and a row that reads its own list reads it again for every change and never for the policy it was drawn with.
 - `src/renderer/src/app/askThread.bounded.test.ts`: in every order of one open, one reply, one author's line and one gap, no answer takes a line away from a card's thread, and the window ends with every line the home accepted.
 - `src/core/connection/outbox.test.ts`, "what a phone hears once its link slowed": after a fast spell, each part of a long push heard inside the phone's 20 s patience on a link that slowed to 1 KB/s; and in its check over every sequence of up to four steps, no message a phone is sent longer than its part.
 - `src/core/core.connection.test.ts`, "the connection serves the core to paired devices": the real core, two devices, a dropped one caught up exactly, and every no-argument read a view may ask parsed against its own schema after the wire.

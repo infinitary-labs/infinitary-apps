@@ -506,6 +506,14 @@ such as Global instructions and skills,
 reads it again at every policy that arrives,
 never only when the row's own lock changes:
 a policy that lifts as the tab opens may never be drawn there (`tests/browser/settings-policy-lift.test.tsx`).
+A row whose list or status the home answers by the policy,
+as Hooks,
+Update channel,
+the runbooks and the project panels are,
+reads it as it is drawn and again through `followPolicyChanges` on each push and each return,
+never for the policy's opening read,
+which would replace what a press answered meanwhile,
+such as a Check for updates that failed.
 
 A setting a key locks also changes where it lives: its row shows its value, such as Off, in place of its control, with a line under it naming the sources that set it, as a value a repository's own settings file sets does (`docs/project-files.md`, "In Settings and on the phone").
 The pieces are `useManagedPolicy`, `PolicyLockedValue` and `PolicyLockedLine` (`src/renderer/src/settings/policyLock.tsx`), so every locked row reads alike.

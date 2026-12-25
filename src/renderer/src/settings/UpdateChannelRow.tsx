@@ -2,7 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel } from "@shared/update";
 import { UPDATE_CHANNEL_NAMES, UPDATE_WORDS } from "@shared/updateWords";
 import { useEffect } from "react";
-import { followPolicy } from "../app/followPolicy";
+import { followPolicyChanges } from "../app/followPolicy";
 import { chooseHomeChannel, useHomeUpdateState } from "../app/homeUpdateState";
 import {
   channelLocked,
@@ -43,7 +43,7 @@ export function UpdateChannelRow() {
   const followedHere = useFollowedHere();
   const { status, channelProblem } = state;
   // A policy that locks or lets go of the channel shows here at once.
-  useEffect(() => followPolicy(() => void refreshUpdateStatus()), []);
+  useEffect(() => followPolicyChanges(() => void refreshUpdateStatus()), []);
   const lock = status?.channelLock;
   // A channel the organization locks shows on every kind of copy, a
   // Homebrew or Linux one too, with what that copy follows.

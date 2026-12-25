@@ -10,7 +10,7 @@ import {
   runbookPanelTitles,
 } from "@shared/runbookWords";
 import { useEffect, useRef, useState } from "react";
-import { followPolicy } from "../app/followPolicy";
+import { followPolicyChanges } from "../app/followPolicy";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
@@ -71,7 +71,7 @@ export function RunbooksTab() {
   }, [saved.refresh]);
   // A policy that locks a runbook, or lets one go, changes what each row
   // serves, so the list is read again whenever the policy changes.
-  useEffect(() => followPolicy(() => void saved.refresh()), [saved.refresh]);
+  useEffect(() => followPolicyChanges(() => void saved.refresh()), [saved.refresh]);
   const open = async (id?: string) => {
     if (remote) {
       setFolder(expanded(id) ? null : { id });

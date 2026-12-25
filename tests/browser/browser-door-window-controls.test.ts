@@ -31,7 +31,7 @@ test("a paired browser on Linux draws no Minimize, Maximize or Close window", as
   bridge.answer("inf:devices:this-mac", PAIRED);
   await openSize();
   await openWindow(bridge);
-  const settings = page.getByRole("button", { name: m.appSettings(), exact: true });
+  const settings = page.getByRole("button", { name: m.shellTopBarSettings(), exact: true });
   await expect.element(settings).toBeVisible();
   expect(document.querySelector("[data-window-controls]")).toBeNull();
   // Nothing holds the buttons' room at the bar's end either.

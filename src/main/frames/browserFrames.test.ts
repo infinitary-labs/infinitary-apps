@@ -68,7 +68,7 @@ describe("BrowserFrames", () => {
     const mounts = new FrameMountRegistry({
       panels: { libPins: lib, version: "0.7.0", panelFiles: async () => null },
     });
-    const served = new BrowserFrames(() => ({ mounts, fonts: {} }));
+    const served = new BrowserFrames(() => ({ mounts, pictures: undefined, fonts: {} }));
     const key = served.keyOf("browser-a");
     const mount = await served.mount("browser-a", {
       kind: "panel",

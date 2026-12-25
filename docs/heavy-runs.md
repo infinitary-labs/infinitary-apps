@@ -526,7 +526,11 @@ so for this wake alone the app first moves each shell command its turn waits on 
 where it goes on and is announced when it ends (`backgroundCommands`,
 [Claude client](claude-client.md)).
 It never moves a subagent, and a subagent's own command stays with it.
-When a command moved, the wake says so; when the client refuses, has nothing to move or does not answer within five seconds, the wake goes as any other.
+The client has three seconds to answer (`MOVE_ANSWER_MS`),
+so on a computer that runs work a silent one never holds the task's later orders,
+and the home waits five for that answer,
+the way there and back included (`MOVE_COMMANDS_MS`).
+When a command moved, the wake says so; when the client refuses, has nothing to move or does not answer in time, the wake goes as any other.
 On a computer that runs work the home asks with the order `inf:session:background` first, only where that computer lists `background-commands`.
 
 ## A whole group's lifetime

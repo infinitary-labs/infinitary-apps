@@ -1,6 +1,6 @@
 import type { CrewCore } from "./crewCore";
 
-/** How long a client may take to move its commands before the wake goes without it. */
+/** How long the home waits to hear whether a command moved: the client's own three seconds and a work computer's link. */
 const MOVE_COMMANDS_MS = 5_000;
 
 /**

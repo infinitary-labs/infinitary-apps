@@ -67,7 +67,7 @@ describe("a run past its ask reaches its crewmate", () => {
     expect(did.at(-1)).toBe(renderWake({ facts }));
   });
 
-  it("steers after five seconds when its client never answers", async () => {
+  it("steers after five seconds when no answer comes back", async () => {
     const { h, taskId, did } = await working(() => new Promise(() => {}));
     const sent = h.supervisor.steer.heavyRunOverAsk(taskId, wake);
     await vi.advanceTimersByTimeAsync(4_900);

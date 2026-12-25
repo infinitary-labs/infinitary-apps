@@ -579,6 +579,7 @@ The browser hides keys,
 since the captain handed it back or it uses a kept sign-in,
 and the line hides exactly one whole key by the same reading that hides it,
 so there is no second rule for what a key is.
+A recovery code the page shows reads `[key hidden]` by that reading, so one alone on its line qualifies too.
 A setting's line, such as `API_KEY=...`, keeps what follows the equals sign.
 A field, an editable part of the page and anything inside one never qualify, whatever they hold, because they read `(value hidden)` and may be a card number, a code or a password someone typed.
 The browser writes what a field holds into the name of whatever the field sits in or labels,

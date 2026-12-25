@@ -206,20 +206,20 @@ function startsKey(before: string): boolean {
 }
 
 /**
- * The one whole key `hidePageKeys` hides in a line, read off its own
- * answer, so what moves is exactly what reads `[key hidden]` and there is
- * no second rule for what a key is. `before` and `after` are what the page
- * shows touching the line, with no space between: a key split across two
- * pieces of text is refused, never kept in part.
+ * The one whole key a line hides, read off `read`, the line as the page's
+ * own rule answers it (`PageKeyRule`), so what moves is exactly what reads
+ * `[key hidden]` and there is no second rule for what a key is. `before` and
+ * `after` are what the page shows touching the line, with no space between:
+ * a key split across two pieces of text is refused, never kept in part.
  */
 export function soleKeyIn(
   text: string,
-  labelled: boolean,
+  read: string,
   touching: { before?: string; after?: string } = {},
 ): SoleKey | KeyRefusal {
   // The page wrote those words itself: which of them hides a key cannot be told.
   if (text.includes(KEY_HIDDEN)) return "none";
-  const [before = "", after, more] = hidePageKeys(text, labelled).split(KEY_HIDDEN);
+  const [before = "", after, more] = read.split(KEY_HIDDEN);
   if (after === undefined) return "none";
   if (more !== undefined) return "several";
   let value = text.slice(before.length, text.length - after.length);

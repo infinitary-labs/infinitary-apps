@@ -1098,10 +1098,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             applyTyped(nodes, snapshot),
             unreadTyped(snapshot, placed ? nodes : []),
           );
-          const marked = applyMarks(
-            applyTextLayout(typed, snapshot),
-            marksFromSnapshot(snapshot),
-          );
+          const marked = applyMarks(applyTextLayout(typed, snapshot), marksFromSnapshot(snapshot));
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
         } catch {
           return applyDrawnTyped(applyTyped(nodes, undefined), ["unknown"]);

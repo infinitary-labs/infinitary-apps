@@ -10,7 +10,7 @@ import {
 } from "@shared/workSecrets";
 import { describe, expect, it } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
-import { consoleKeys } from "../../../tests/helpers/madeUpKeys";
+import { consoleKeys, HEX_DIGITS, madeUpKeys } from "../../../tests/helpers/madeUpKeys";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type FakePage, harness } from "../../../tests/helpers/taskBrowserStandIn";
 import type { BrowserNode } from "../browser/outline";
@@ -524,6 +524,20 @@ describe("bringing a key a website shows", () => {
     expect(kept.sealed).toEqual([KEY]);
     expect(leaks(f.said())).toBe(false);
     expect(leaks(kept.saved())).toBe(false);
+  });
+
+  // Intent: the approved plan's "the crewmate points at a place its own task
+  // browser shows as [key hidden]", for a code hidden only by words elsewhere on the page.
+  it("keeps a recovery code the page's other words hide, and never says it", async () => {
+    const draw = madeUpKeys(17_633);
+    const code = `${draw(5, HEX_DIGITS)}-${draw(5, HEX_DIGITS)}`;
+    const kept = await store();
+    const f = await crewmate(kept, consolePage(alone(code), "Your recovery code"));
+    expect(await f.ask(refBy(await f.look(), keyLine))).toMatchObject({ state: "waiting" });
+    expect(await f.press()).toEqual({ brought: true });
+    expect(kept.sealed).toEqual([code]);
+    expect(f.said()).not.toContain(code);
+    expect(kept.saved()).not.toContain(code);
   });
 
   // Bounded check (the rule in docs/secrets.md): every kind of place, every

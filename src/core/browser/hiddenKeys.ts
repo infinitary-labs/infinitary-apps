@@ -11,7 +11,13 @@ import {
   titleOf,
 } from "./browserRecord";
 import { browserCommand } from "./commandWords";
-import { type KeyRefusal, labelledNodes, type SoleKey, soleKeyIn } from "./keyShapes";
+import {
+  type KeyRefusal,
+  type PageKeyRule,
+  pageKeyRule,
+  type SoleKey,
+  soleKeyIn,
+} from "./keyShapes";
 import { type BrowserNode, frameHost, keysHidden, typedHidden, typedInto } from "./outline";
 
 /**
@@ -288,11 +294,11 @@ export class HiddenKeys {
     const page = new PageReading(nodes);
     const site = frameHost(addressOf(browser, entry));
     if (!site) return "no-site";
-    const labelled = labelledNodes(nodes);
-    const key = soleKeyIn(node.name, labelled.has(node.id), page.touching(node));
+    const rule = pageKeyRule(nodes);
+    const key = soleKeyIn(node.name, rule(node, node.name), page.touching(node));
     if (key === "none" && node.name !== raw[at]?.name) return "typed";
     if (typeof key === "string") return key;
-    const piece = pieceShowing(page, node, labelled, key.value);
+    const piece = pieceShowing(page, node, rule, key.value);
     if (typeof piece === "string") return piece;
     const hidden = new Map(keysHidden(nodes).nodes.map((one) => [one.id, one.name]));
     if (page.goesOn(piece.text, piece.key.line, hidden)) return "joined";
@@ -340,13 +346,13 @@ export class HiddenKeys {
 function pieceShowing(
   page: PageReading,
   node: BrowserNode,
-  labelled: ReadonlySet<string>,
+  rule: PageKeyRule,
   value: string,
 ): { text: BrowserNode; key: SoleKey } | KeyRefusal | "typed" {
   let refused: KeyRefusal | undefined;
   for (const text of page.text) {
     if (![...page.around(text)].includes(node)) continue;
-    const key = soleKeyIn(text.name, labelled.has(text.id), page.touching(text));
+    const key = soleKeyIn(text.name, rule(text, text.name), page.touching(text));
     if (typeof key !== "string") {
       if (key.value === value) return { text, key };
     } else if (key !== "none") refused ??= key;

@@ -93,8 +93,8 @@ export function usageReport(usages) {
   }
   const perItem = Object.fromEntries(Object.entries(total).map(([key, value]) => [key, reads ? Math.round(value / reads) : 0]));
   const limited = usages.filter((u) => u.limited).sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt))[0] ?? null;
-  // An item ran when its checker, the last agent of its batch, finished after starting before the
-  // first stop; a checker started later shows the plan's window opened again, not how far it went.
+  // An item ran when its checker, the last agent to start on its batch, finished after starting
+  // before the first stop; a checker started later shows the plan's window opened again, not how far it went.
   const ran = new Set();
   for (const usage of usages) {
     if (usage.role !== "checker" || usage.error || usage.refused) continue;

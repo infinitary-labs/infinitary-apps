@@ -1142,11 +1142,11 @@ A round that is already open takes no new start, and the next one lists every la
 
 ### Every answer that fits
 
-An item two answers fit waits for the maintainer ("What is odd"), and the item's words rarely show the second one: the project's own files do.
-So on GitHub the drafter and the judge each name every answer that fits an item, neither seeing the other's list, and a reply counts only when both name that reply's answer and no other.
+An issue two answers fit waits for the maintainer ("What is odd"), and its words rarely show the second one: the project's own files do.
+So on GitHub the drafter and the judge each name every answer that fits an issue, neither seeing the other's list, and a reply counts only when both name that reply's answer and no other.
 An answer is `bug-first` (a bug's first reply, which carries no mark), `measure-first` (the first reply to an idea whose author measured it, which carries no mark) or a disposition.
 
-Start from what the item reports or asks, whatever its author or its labels call it, and look in the project's files and releases for each of these:
+Start from what the issue reports or asks, whatever its author or its labels call it, and look in the project's files and releases for each of these:
 
 - **Recorded design**: a page under `docs/` or `docs-site/`, `STRATEGY.md`, or a comment or a test in the code says the app is meant to do what a report complains of.
   The report is then a bug that is not one, so `declined` fits it, and `accepted` fits the problem behind it.
@@ -1160,7 +1160,7 @@ Start from what the item reports or asks, whatever its author or its labels call
 - **More than one thing**: an issue that holds a bug and an idea, or an idea and a question, draws the answer of each.
 - **Who builds it**: the author or a commenter offers to build it or asks whether a pull request would be welcome, so `pr-welcome` fits beside `accepted`.
 
-An answer that only might fit is named too, with the line that makes it possible; an item no answer fits gets none.
+An answer that only might fit is named too, with the line that makes it possible; an issue no answer fits gets none.
 
 ## What a round never does
 

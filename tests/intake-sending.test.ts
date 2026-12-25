@@ -190,6 +190,13 @@ const KINDS = {
 } as const;
 type Kind = keyof typeof KINDS;
 
+/** The one answer a reply of each kind gives, as the drafter and the judge both name it. */
+const FITS = { answered: "answered", bug: "bug-first", idea: "accepted", odd: "answered" } as const;
+const fitsOf = (kind: Kind) => [{ answer: FITS[kind], why: "it fits", where: "docs/tasks.md:12" }];
+const judgedAs = (kind: Kind) => ({
+  items: [{ number: 412, answers: fitsOf(kind), looked: ["docs/tasks.md"], odd: [] }],
+});
+
 const digestOf = (kind: Kind) => ({
   number: 412,
   kind: "issue",
@@ -221,11 +228,13 @@ async function gated(kind: Kind, gh: Gh, read?: Awaited<ReturnType<typeof readIt
           disposition,
           offer,
           odd,
+          fits: fitsOf(kind),
           claims: [claim],
           release: null,
         },
       ],
     },
+    answers: judgedAs(kind),
     verdicts: {
       verdicts: [
         {
@@ -405,6 +414,7 @@ describe("what GitHub's side does with an issue the gate decided", () => {
       batch: [412],
       digest: { items: [{ ...digestOf("bug"), actAt: iso(FILED) }] },
       drafts: null,
+      answers: null,
       verdicts: null,
       metas: await readMetas(fakeGitHub(untouched()).gh, [412]),
       releases: [],
@@ -465,11 +475,13 @@ describe("what GitHub's side does with an issue the gate decided", () => {
             disposition,
             offer: null,
             odd: [],
+            fits: fitsOf(kind),
             claims: [{ text: "x", restsOn: "item", ref: "#412" }],
             release: null,
           },
         ],
       },
+      answers: judgedAs(kind),
       verdicts: {
         verdicts: [
           {

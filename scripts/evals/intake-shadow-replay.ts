@@ -2,11 +2,11 @@
  * Replays the outside intake replay set's GitHub fixtures through GitHub's intake shadow
  * (docs/outside-intake.md, "On GitHub"; "Before a method change merges"): the shadow's
  * own scripts list, fetch, gate and read releases from a stand-in GitHub built from each case, and
- * its reader, drafter and checker run as `agent.mjs` runs them on GitHub, on the plan's token.
+ * its reader, drafter, judge and checker run as `agent.mjs` runs them on GitHub, on the plan's token.
  *
  * Usage: node scripts/evals/intake-shadow-replay.ts --out DIR [--case ID ...] [--claude PATH]
  * The token comes from CLAUDE_CODE_OAUTH_TOKEN; nothing here prints it or any agent's raw output.
- * Each case writes DIR/<case>/{list,items,digest,drafts,verdicts,gate}.json and usage files, and
+ * Each case writes DIR/<case>/{list,items,digest,drafts,answers,verdicts,gate}.json and usage files, and
  * DIR/summary.json names every case's decisions beside what the case expects of the local round.
  * It exits 1, naming each case and why, when a step failed or an agent had a file call refused; a
  * refused agent's answer is not kept, since one that could not read its input answers with nothing.
@@ -113,7 +113,7 @@ async function replayCase(c: IntakeCase, spec: StandInGithubSpec, out: string, c
     steps.digest = { code: digest.status, said: `${digest.stdout}${digest.stderr}`.trim() };
     if (digest.status !== 0) return { case: c.id, expects: c.expects, batch, steps };
 
-    // The drafter and checker read the project's committed files, as the workflow's checkout holds them.
+    // The judge, drafter and checker read the project's committed files, as the workflow's checkout holds them.
     const checkout = join(scratch, "checkout");
     mkdirSync(checkout);
     execFileSync("sh", ["-c", `git -C "${ROOT}" archive HEAD | tar -x -C "${checkout}"`]);
@@ -121,6 +121,10 @@ async function replayCase(c: IntakeCase, spec: StandInGithubSpec, out: string, c
     cpSync(join(dir, "digest.json"), join(checkout, ".intake-shadow/digests.json"));
     const releases = await readReleases(gh);
     writeFileSync(join(checkout, ".intake-shadow/releases.json"), `${JSON.stringify(releases, null, 2)}\n`);
+    // Before the drafter, so the judge's folder holds no draft for it to follow.
+    writeFileSync(join(scratch, "judge-ask.txt"), "Name the answers that fit each issue in .intake-shadow/digests.json.\n");
+    steps.judge = agent("judge", { input: join(scratch, "judge-ask.txt"), cwd: checkout, home: join(scratch, "judge-home"), out: join(dir, "answers.json"), usage: join(dir, "usage-judge.json"), batch, claude });
+    if (steps.judge.code !== 0) return { case: c.id, expects: c.expects, batch, steps };
     writeFileSync(join(scratch, "draft-ask.txt"), "Draft the replies for the items in .intake-shadow/digests.json.\n");
     steps.drafter = agent("drafter", { input: join(scratch, "draft-ask.txt"), cwd: checkout, home: join(scratch, "drafter-home"), out: join(dir, "drafts.json"), usage: join(dir, "usage-drafter.json"), batch, claude });
     if (steps.drafter.code !== 0) return { case: c.id, expects: c.expects, batch, steps };
@@ -134,6 +138,7 @@ async function replayCase(c: IntakeCase, spec: StandInGithubSpec, out: string, c
       batch,
       digest: read("digest.json"),
       drafts: read("drafts.json"),
+      answers: read("answers.json"),
       verdicts: read("verdicts.json"),
       metas: await readMetas(gh, batch, { pulls: true }),
       releases,

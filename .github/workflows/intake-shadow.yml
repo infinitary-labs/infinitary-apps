@@ -2,9 +2,9 @@ name: intake-shadow
 
 # GitHub's side of outside intake (docs/outside-intake.md, "On GitHub";
 # docs/public-ci.md, "Intake"). A list with no model finds the owed items;
-# per batch, a reader, a drafter and a checker run Claude Code signed in by a
-# dedicated Claude plan's token; a gate with no model decides what the send
-# task would send. While scripts/intake/sending.mjs says GitHub sends, one
+# per batch, a reader, a drafter, a judge and a checker run Claude Code signed
+# in by a dedicated Claude plan's token; a gate with no model decides what the
+# send task would send. While scripts/intake/sending.mjs says GitHub sends, one
 # job posts what the gate passed and labels what the local round takes over;
 # otherwise nothing is posted and every result is a run artifact.
 #
@@ -14,7 +14,7 @@ name: intake-shadow
 # on GitHub's hosted Ubuntu with no cache; only the post job can write to
 # issues and only the hand-off job can start a workflow, both on main alone
 # and neither with an agent or the plan's token; that token is a secret of
-# the intake-agents environment, which admits only main, and only the three
+# the intake-agents environment, which admits only main, and only the four
 # agent steps read it; the agents run with no shell, no web tool and no
 # write tool (scripts/intake/shadow/agent.mjs).
 
@@ -257,6 +257,76 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  judge:
+    # Beside the draft job, never after it: this job holds no draft, so its
+    # agent cannot follow one when it names the answers that fit.
+    needs: [list, read]
+    if: ${{ !cancelled() && needs.list.result == 'success' && needs.list.outputs.batches != '' && needs.list.outputs.batches != '[]' }}
+    name: ${{ github.event_name == 'issues' && 'New issue' || github.event_name == 'issue_comment' && 'New comment' || github.event_name == 'schedule' && 'Every 30 minutes' || 'Manual request' }} · Judge batch ${{ matrix.batch.index }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: intake-agents
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 25
+      matrix:
+        batch: ${{ fromJSON(needs.list.outputs.batches) }}
+    env:
+      ITEMS: ${{ matrix.batch.items }}
+      INDEX: ${{ matrix.batch.index }}
+      LIST_ATTEMPT: ${{ needs.list.outputs.attempt }}
+    steps:
+      # The whole project on main: the judge reads its files.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      # A pattern, since a name that matches nothing fails the job.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: intake-digest-${{ matrix.batch.index }}
+          path: ${{ runner.temp }}/in
+          merge-multiple: true
+      - name: Look for the batch's digest
+        id: digest
+        run: |
+          if [ -f "$RUNNER_TEMP/in/digest-$INDEX.json" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipped: the read step left no digest for this batch, so there is nothing to judge."
+          fi
+      - if: ${{ steps.digest.outputs.found == 'true' }}
+        run: bash scripts/intake/shadow/install-claude.sh "$RUNNER_TEMP/claude-code"
+      - name: Read the published releases, with no model
+        if: ${{ steps.digest.outputs.found == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .intake-shadow "$RUNNER_TEMP/out"
+          cp "$RUNNER_TEMP/in/digest-$INDEX.json" .intake-shadow/digests.json
+          node scripts/intake/shadow/releases.mjs --out .intake-shadow/releases.json
+      - name: Judge, reading files in the checkout only
+        if: ${{ steps.digest.outputs.found == 'true' }}
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          echo "Name the answers that fit each issue in .intake-shadow/digests.json." > "$RUNNER_TEMP/ask.txt"
+          node scripts/intake/shadow/agent.mjs --role judge --batch "$ITEMS" \
+            --input "$RUNNER_TEMP/ask.txt" --cwd "$GITHUB_WORKSPACE" --home "$RUNNER_TEMP/judge-home" \
+            --claude "$RUNNER_TEMP/claude-code/node_modules/.bin/claude" \
+            --out "$RUNNER_TEMP/out/answers-$INDEX.json" --usage "$RUNNER_TEMP/out/usage-judge-$INDEX.json"
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: intake-answers-${{ matrix.batch.index }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 14
+
   check:
     needs: [list, draft]
     if: ${{ !cancelled() && needs.list.result == 'success' && needs.list.outputs.batches != '' && needs.list.outputs.batches != '[]' }}
@@ -325,7 +395,7 @@ jobs:
           retention-days: 14
 
   gate:
-    needs: [list, read, draft, check]
+    needs: [list, read, draft, judge, check]
     if: ${{ !cancelled() && needs.list.result == 'success' && needs.list.outputs.batches != '' && needs.list.outputs.batches != '[]' }}
     name: ${{ github.event_name == 'issues' && 'New issue' || github.event_name == 'issue_comment' && 'New comment' || github.event_name == 'schedule' && 'Every 30 minutes' || 'Manual request' }} · Gate batch ${{ matrix.batch.index }}
     runs-on: ubuntu-24.04
@@ -369,7 +439,8 @@ jobs:
           node scripts/intake/shadow/releases.mjs --out "$RUNNER_TEMP/releases.json"
           node scripts/intake/shadow/gate.mjs --batch "$ITEMS" --strategy STRATEGY.md --releases "$RUNNER_TEMP/releases.json" \
             --digest "$RUNNER_TEMP/in/digest-$INDEX.json" --drafts "$RUNNER_TEMP/in/drafts-$INDEX.json" \
-            --verdicts "$RUNNER_TEMP/in/verdicts-$INDEX.json" --out "$RUNNER_TEMP/out/gate-$INDEX.json"
+            --answers "$RUNNER_TEMP/in/answers-$INDEX.json" --verdicts "$RUNNER_TEMP/in/verdicts-$INDEX.json" \
+            --out "$RUNNER_TEMP/out/gate-$INDEX.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: intake-gate-${{ matrix.batch.index }}
@@ -447,7 +518,7 @@ jobs:
     # later attempt that reused this run's list, as Re-run failed jobs does: a
     # newer run may have kept a cursor since, and this older one would replace
     # it. A run a bot's comment starts skips the list and leaves no inputs.
-    needs: [list, read, draft, check, gate, post]
+    needs: [list, read, draft, judge, check, gate, post]
     if: ${{ !cancelled() && needs.list.result == 'success' && needs.list.outputs.attempt == github.run_attempt }}
     name: ${{ github.event_name == 'issues' && 'New issue' || github.event_name == 'issue_comment' && 'New comment' || github.event_name == 'schedule' && 'Every 30 minutes' || 'Manual request' }} · Keep the list's cursor
     runs-on: ubuntu-24.04

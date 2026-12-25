@@ -509,7 +509,8 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
           await expect(choice).toHaveAttribute("aria-disabled", "true");
           await expect(choice).toHaveAttribute("aria-description", there);
         }
-        await focusOn(crewUse(rowOf(CALENDAR), "allow"));
+        await pressKey(summary, "Tab");
+        await expect(crewUse(rowOf(CALENDAR), "allow")).toBeFocused();
         await expect(page.locator("[data-icon-label]")).toHaveText(there);
         await page.keyboard.press("ArrowLeft");
         await expect(crewUse(rowOf(CALENDAR), "allow")).toBeChecked();

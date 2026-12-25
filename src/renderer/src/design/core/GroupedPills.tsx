@@ -14,8 +14,8 @@ export type GroupedPillsProps<T extends string = string> = {
   onChange?: (value: T) => void;
   disabled?: boolean;
   /**
-   * Marked off for the reason `note` gives, as a Button is: dimmed, still a
-   * Tab stop, and a press changes nothing. Unlike `disabled`, it keeps the
+   * Marked off for the reason `note` gives, as a Button is: dimmed, still
+   * reached by Tab and the arrows, and a press changes nothing. Unlike `disabled`, it keeps the
    * focus a press or an arrow just moved.
    */
   off?: boolean;

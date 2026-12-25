@@ -7,8 +7,8 @@ description: 保存船員需要的密碼和金鑰，在卡片上允許每一次�
 船員會依名稱使用機密，而且只有在你允許那次使用之後。
 每個值都會直接放進你電腦上的「機密」：大副和船員都拿不到它，而且除非你自己複製，否則它會一直保持隱藏。
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="設定的機密部分：三項受保護的機密，分別是 Production 的電子報郵件金鑰、Staging 的商店資料庫密碼和 Personal 的天氣服務金鑰，都還沒被使用過，商店資料庫密碼那一列已打開，顯示複製值、更換和忘記；旁邊有搜尋機密、新增機密、從其他工具移入，以及存取、歷史紀錄與復原，下方是空白的已登入的網站清單。" width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="設定的機密部分：三項受保護的機密，分別是 Production 的電子報郵件金鑰、Staging 的商店資料庫密碼和 Personal 的天氣服務金鑰，都還沒被使用過，商店資料庫密碼那一列已打開，顯示複製值、更換和忘記；旁邊有搜尋機密、新增機密、從其他工具移入，以及存取、歷史紀錄與復原，下方是空白的已登入的網站清單。" width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="設定的機密部分：三項受保護的機密，分別是 Production 的電子報郵件金鑰、Staging 的商店資料庫密碼和 Personal 的天氣服務金鑰，都還沒被使用過，商店資料庫密碼那一列已打開，顯示船員使用（詢問你與一律允許並排，已選詢問你），以及複製值、更換和忘記；旁邊有搜尋機密、新增機密、從其他工具移入，以及存取、歷史紀錄與復原，下方是空白的已登入的網站清單。" width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="設定的機密部分：三項受保護的機密，分別是 Production 的電子報郵件金鑰、Staging 的商店資料庫密碼和 Personal 的天氣服務金鑰，都還沒被使用過，商店資料庫密碼那一列已打開，顯示船員使用（詢問你與一律允許並排，已選詢問你），以及複製值、更換和忘記；旁邊有搜尋機密、新增機密、從其他工具移入，以及存取、歷史紀錄與復原，下方是空白的已登入的網站清單。" width="1186" height="667" />
 
 ## 機密在哪裡 {#where-your-secrets-live}
 

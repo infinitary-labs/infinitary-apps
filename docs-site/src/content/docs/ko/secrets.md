@@ -7,8 +7,8 @@ description: 선원들에게 필요한 암호와 키를 보관하고, 카드에�
 선원은 비밀 정보를 이름으로 쓰고, 선장님이 그 사용을 허용한 뒤에만 써요.
 각 값은 곧장 컴퓨터의 비밀 정보로 들어가요: 일등항해사도 선원들도 그 값을 받지 않고, 선장님이 직접 복사하지 않는 한 숨겨져 있어요.
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 항상 허용 옆의 매번 물어봄이 선택된 선원들의 사용과 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 항상 허용 옆의 매번 물어봄이 선택된 선원들의 사용과 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1186" height="667" />
 
 ## 비밀 정보가 있는 곳 {#where-your-secrets-live}
 

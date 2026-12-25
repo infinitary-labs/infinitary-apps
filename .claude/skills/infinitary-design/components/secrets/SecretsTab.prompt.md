@@ -34,6 +34,7 @@ Choose this only for a key with a spending cap at its provider.", shows under th
 Pressing Always allowed turns Crew use into the question, "Set Map tiles to Always allowed, so any program the crew runs can use it without asking you.", with that warning and "Your computer asks you to confirm.", then a small secondary Not now, which has focus, and a small danger Always allow.
 Pressing Asks you asks the same way, with "Ask before Map tiles is used?", Keep Always allowed and Ask each time.
 Where the choice cannot change, both pills stay, `off`, and their note says why.
+While an administrator's policy turns Always allowed off, a secret saved at it keeps that pill lit and shows no warning, since each use asks.
 Copy value asks for fresh system confirmation on each press, then puts the value on this computer's clipboard; it never shows the value on the page.
 In a paired window it is off unless the window is an enrolled Mac with Touch ID and its home supports signed copy; Use history then names the Mac.
 Where this computer cannot confirm, it is off, with a note saying so.

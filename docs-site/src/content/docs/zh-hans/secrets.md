@@ -7,8 +7,8 @@ description: 保存船员需要的密码和密钥，在卡片上逐次允许每�
 船员按名称使用机密，而且只有在你允许那一次使用之后才能用。
 每个值都直接存入你电脑上的机密：大副和船员都拿不到它，而且它会一直隐藏，除非你自己复制它。
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="设置中的机密部分：三个受保护的机密，分别是用于 Production 的 Newsletter 邮件密钥、用于 Staging 的商店数据库密码和用于 Personal 的天气服务密钥，都还没有被使用，其中商店数据库密码一行已打开，显示复制值、替换和忘记；下方有搜索机密、添加机密、从其他工具迁入和访问、历史记录与恢复，以及一个空的已登录的网站列表。" width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="设置中的机密部分：三个受保护的机密，分别是用于 Production 的 Newsletter 邮件密钥、用于 Staging 的商店数据库密码和用于 Personal 的天气服务密钥，都还没有被使用，其中商店数据库密码一行已打开，显示复制值、替换和忘记；下方有搜索机密、添加机密、从其他工具迁入和访问、历史记录与恢复，以及一个空的已登录的网站列表。" width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="设置中的机密部分：三个受保护的机密，分别是用于 Production 的 Newsletter 邮件密钥、用于 Staging 的商店数据库密码和用于 Personal 的天气服务密钥，都还没有被使用，其中商店数据库密码一行已打开，显示船员使用（询问你与始终允许并排，已选询问你），以及复制值、替换和忘记；下方有搜索机密、添加机密、从其他工具迁入和访问、历史记录与恢复，以及一个空的已登录的网站列表。" width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="设置中的机密部分：三个受保护的机密，分别是用于 Production 的 Newsletter 邮件密钥、用于 Staging 的商店数据库密码和用于 Personal 的天气服务密钥，都还没有被使用，其中商店数据库密码一行已打开，显示船员使用（询问你与始终允许并排，已选询问你），以及复制值、替换和忘记；下方有搜索机密、添加机密、从其他工具迁入和访问、历史记录与恢复，以及一个空的已登录的网站列表。" width="1186" height="667" />
 
 ## 你的机密存放在哪里 {#where-your-secrets-live}
 

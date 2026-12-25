@@ -621,7 +621,7 @@ choosing Always allowed saves the secret first and then sets it under its own co
 and a confirmation refused or cancelled leaves it saved at Asks you,
 saying so (`settingsSecretsSavedStillAsks`).
 Turning it off asks on the row first, then saves without the secret under fresh confirmation, as Remove does ("Asking in place").
-In a view that cannot sign or whose home lacks `signed-secret-settings`, both choices stay in sight, dimmed and still Tab stops, and say why.
+In a view that cannot sign or whose home lacks `signed-secret-settings`, both choices stay in sight, dimmed, and say why; Tab still reaches the chosen one and the arrows the other.
 
 A run whose every secret is Always allowed starts where it is, as a task's allowance does (`prepareRecipient`'s `inPlace`), so a script finds the files beside it; its program, or a script's interpreter, is still bound and hashed again right before it starts ("The recipient").
 On a computer that runs work, the home's inject answer then carries `inPlace: true` and that computer binds the run again in place, as for an allowance ("On a computer that runs work").
@@ -633,6 +633,7 @@ The journal's requested line for such a use carries `bySetting: true`, and Use h
 The administrator's `disableSecretsWithoutAsking` policy (`docs/managed-policy.md`) turns the choice off in Settings,
 where both choices say why and the policy's line names its sources,
 drops "Always allowed" from each row's status,
+hides the warning while the saved choice stays lit,
 takes Always allow off the Secrets card,
 and stops every saved Always allowed from applying (`ProtectedSecrets`' `standing`),
 so each such use asks;

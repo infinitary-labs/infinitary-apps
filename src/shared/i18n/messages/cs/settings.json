@@ -2862,6 +2862,7 @@
   "settingsSubscriptionsModelCheckDoneClaude": "Zkontrolováno právě teď jako Claude Code {version}",
   "settingsSubscriptionsModelCheckFailed": "Kontrola selhala. Později proběhne znovu sama.",
   "settingsSubscriptionsModelCheckMissing": "Nezkontrolováno: {provider} není na tomto počítači nainstalovaný.",
+  "settingsSubscriptionsModelCheckNeedsNewer": "{model} vyžaduje Claude Code {needs} nebo novější. Tento počítač má {have}.",
   "settingsSubscriptionsModelCheckNewNotInUse": "Nový: {model} – nepoužívá se, dokud mu nepřiřadíte úroveň.",
   "settingsSubscriptionsModelCheckNewUsedAt": "Nový: {model} – zpracovává {levels}.",
   "settingsSubscriptionsModelCheckNoNew": "Žádné nové modely.",

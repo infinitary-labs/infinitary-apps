@@ -401,6 +401,9 @@
 "accountsSavedResetUsedChecking" = "%1$@의 저장된 재설정을 사용했어요. Infinitary가 사용량을 다시 확인하고 있어요.";
 "accountsSignInNoAnswer" = "%1$@이(가) 1분 안에 응답하지 않아 로그인이 시작되지 않았어요. 다시 시도해 주세요.";
 "accountsStopCommand" = "명령 중단";
+"accountsUpdateClaude" = "Claude Code 업데이트";
+"accountsUpdateFailed" = "Infinitary에서 업데이트를 확인하지 못했습니다. 다시 시도하세요.";
+"accountsUpdating" = "업데이트 중…";
 "accountsUseSavedResetsSignInFirst" = "Codex가 아직 %1$@에 로그인하지 않아 ‘저장된 재설정 자동 사용’은 꺼져 있어요. 설정에서 계정 행에서 켜면 Codex에 로그인해요.";
 "activityMadeAPicture" = "그림을 만듦";
 "activityMadePicture" = "그림을 만듦: %1$@";
@@ -8036,6 +8039,7 @@
 "settingsSubscriptionsModelCheckDoneClaude" = "방금 Claude Code %1$@(으)로 확인함";
 "settingsSubscriptionsModelCheckFailed" = "확인에 실패했습니다. 나중에 자동으로 다시 확인합니다.";
 "settingsSubscriptionsModelCheckMissing" = "확인하지 못함: 이 컴퓨터에 %1$@이(가) 설치되어 있지 않습니다.";
+"settingsSubscriptionsModelCheckNeedsNewer" = "%2$@에는 Claude Code %3$@ 이상이 필요합니다. 이 컴퓨터의 버전은 %1$@입니다.";
 "settingsSubscriptionsModelCheckNewNotInUse" = "새 모델: %1$@ - 수준을 정해 주기 전까지는 사용되지 않아요.";
 "settingsSubscriptionsModelCheckNewUsedAt" = "새 모델: %2$@ - %1$@을 담당합니다.";
 "settingsSubscriptionsModelCheckNoNew" = "새 모델이 없습니다.";

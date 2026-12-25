@@ -401,6 +401,9 @@
 "accountsSavedResetUsedChecking" = "Đã dùng một lượt đặt lại đã lưu trên %1$@. Infinitary đang kiểm tra lại hạn mức.";
 "accountsSignInNoAnswer" = "%1$@ không phản hồi trong một phút, nên việc đăng nhập chưa bắt đầu. Hãy thử lại.";
 "accountsStopCommand" = "Dừng lệnh";
+"accountsUpdateClaude" = "Cập nhật Claude Code";
+"accountsUpdateFailed" = "Infinitary không thể xác nhận bản cập nhật. Hãy thử lại.";
+"accountsUpdating" = "Đang cập nhật…";
 "accountsUseSavedResetsSignInFirst" = "Codex chưa đăng nhập vào %1$@, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.";
 "activityMadeAPicture" = "Đã tạo hình ảnh";
 "activityMadePicture" = "Đã tạo hình ảnh: %1$@";
@@ -8034,6 +8037,7 @@
 "settingsSubscriptionsModelCheckDoneClaude" = "Vừa kiểm tra xong với tư cách Claude Code %1$@";
 "settingsSubscriptionsModelCheckFailed" = "Kiểm tra không thành công. Ứng dụng sẽ tự thử lại sau.";
 "settingsSubscriptionsModelCheckMissing" = "Chưa kiểm tra: %1$@ chưa được cài trên máy tính này.";
+"settingsSubscriptionsModelCheckNeedsNewer" = "%2$@ cần Claude Code %3$@ trở lên. Máy tính này đang dùng %1$@.";
 "settingsSubscriptionsModelCheckNewNotInUse" = "Mới: %1$@ — chưa được dùng cho đến khi bạn xếp vào một mức.";
 "settingsSubscriptionsModelCheckNewUsedAt" = "Mới: %2$@ — đang dùng cho %1$@.";
 "settingsSubscriptionsModelCheckNoNew" = "Không có mô hình mới.";

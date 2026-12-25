@@ -468,6 +468,9 @@
     <string name="accountsSavedResetUsedChecking">استُخدمت إعادة تعيين محفوظة لـ %1$s. يعيد Infinitary التحقق من رصيده.</string>
     <string name="accountsSignInNoAnswer">لم يستجب %1$s خلال دقيقة، لذا لم يبدأ تسجيل الدخول. حاول مرة أخرى.</string>
     <string name="accountsStopCommand">إيقاف الأمر</string>
+    <string name="accountsUpdateClaude">تحديث Claude Code</string>
+    <string name="accountsUpdateFailed">تعذر على Infinitary تأكيد التحديث. حاول مجددًا.</string>
+    <string name="accountsUpdating">جارٍ التحديث…</string>
     <string name="accountsUseSavedResetsSignInFirst">لم يسجّل Codex الدخول إلى %1$s بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.</string>
     <string name="activityMadeAPicture">صنع صورة</string>
     <string name="activityMadePicture">صنع صورة: %1$s</string>
@@ -10365,6 +10368,7 @@
     <string name="settingsSubscriptionsModelCheckDoneClaude">تم التحقق الآن بصفته Claude Code %1$s</string>
     <string name="settingsSubscriptionsModelCheckFailed">فشل التحقق. سيُعاد تلقائيًا لاحقًا.</string>
     <string name="settingsSubscriptionsModelCheckMissing">لم يتم التحقق: %1$s غير مثبّت على هذا الكمبيوتر.</string>
+    <string name="settingsSubscriptionsModelCheckNeedsNewer">يتطلب %2$s إصدار Claude Code %3$s أو أحدث. هذا الحاسوب لديه %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNewNotInUse">جديد: %1$s - لا يُستخدم حتى تمنحه مستوى.</string>
     <string name="settingsSubscriptionsModelCheckNewUsedAt">جديد: %2$s - يتولى %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNoNew">لا توجد نماذج جديدة.</string>

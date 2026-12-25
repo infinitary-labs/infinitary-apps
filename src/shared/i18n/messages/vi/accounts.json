@@ -433,5 +433,8 @@
   "accountsSavedResetUsedChecking": "Đã dùng một lượt đặt lại đã lưu trên {account}. Infinitary đang kiểm tra lại hạn mức.",
   "accountsSignInNoAnswer": "{name} không phản hồi trong một phút, nên việc đăng nhập chưa bắt đầu. Hãy thử lại.",
   "accountsStopCommand": "Dừng lệnh",
+  "accountsUpdateClaude": "Cập nhật Claude Code",
+  "accountsUpdateFailed": "Infinitary không thể xác nhận bản cập nhật. Hãy thử lại.",
+  "accountsUpdating": "Đang cập nhật…",
   "accountsUseSavedResetsSignInFirst": "Codex chưa đăng nhập vào {account}, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex."
 }

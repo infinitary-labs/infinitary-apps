@@ -457,5 +457,8 @@
   "accountsSavedResetUsedChecking": "U účtu {account} byl uplatněn uložený reset. Aplikace Infinitary znovu ověřuje jeho limit.",
   "accountsSignInNoAnswer": "Poskytovatel {name} do minuty neodpověděl, a proto se jeho přihlášení vůbec nespustilo. Zkuste to znovu.",
   "accountsStopCommand": "Zastavit příkaz",
+  "accountsUpdateClaude": "Aktualizovat Claude Code",
+  "accountsUpdateFailed": "Aplikaci Infinitary se nepodařilo ověřit aktualizaci. Zkuste to znovu.",
+  "accountsUpdating": "Probíhá aktualizace…",
   "accountsUseSavedResetsSignInFirst": "Codex ještě není přihlášen k účtu {account}, takže volba „Uplatňovat uložené resety automaticky“ zůstává vypnutá. Zapnutím na řádku účtu v Nastavení Codex přihlásíte."
 }

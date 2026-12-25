@@ -401,6 +401,9 @@
 "accountsSavedResetUsedChecking" = "U účtu %1$@ byl uplatněn uložený reset. Aplikace Infinitary znovu ověřuje jeho limit.";
 "accountsSignInNoAnswer" = "Poskytovatel %1$@ do minuty neodpověděl, a proto se jeho přihlášení vůbec nespustilo. Zkuste to znovu.";
 "accountsStopCommand" = "Zastavit příkaz";
+"accountsUpdateClaude" = "Aktualizovat Claude Code";
+"accountsUpdateFailed" = "Aplikaci Infinitary se nepodařilo ověřit aktualizaci. Zkuste to znovu.";
+"accountsUpdating" = "Probíhá aktualizace…";
 "accountsUseSavedResetsSignInFirst" = "Codex ještě není přihlášen k účtu %1$@, takže volba „Uplatňovat uložené resety automaticky“ zůstává vypnutá. Zapnutím na řádku účtu v Nastavení Codex přihlásíte.";
 "activityMadeAPicture" = "Vytvořil obrázek";
 "activityMadePicture" = "Vytvořil obrázek: %1$@";
@@ -8034,6 +8037,7 @@
 "settingsSubscriptionsModelCheckDoneClaude" = "Zkontrolováno právě teď jako Claude Code %1$@";
 "settingsSubscriptionsModelCheckFailed" = "Kontrola selhala. Později proběhne znovu sama.";
 "settingsSubscriptionsModelCheckMissing" = "Nezkontrolováno: %1$@ není na tomto počítači nainstalovaný.";
+"settingsSubscriptionsModelCheckNeedsNewer" = "%2$@ vyžaduje Claude Code %3$@ nebo novější. Tento počítač má %1$@.";
 "settingsSubscriptionsModelCheckNewNotInUse" = "Nový: %1$@ – nepoužívá se, dokud mu nepřiřadíte úroveň.";
 "settingsSubscriptionsModelCheckNewUsedAt" = "Nový: %2$@ – zpracovává %1$@.";
 "settingsSubscriptionsModelCheckNoNew" = "Žádné nové modely.";

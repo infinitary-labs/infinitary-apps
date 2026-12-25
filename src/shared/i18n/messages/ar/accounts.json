@@ -473,5 +473,8 @@
   "accountsSavedResetUsedChecking": "استُخدمت إعادة تعيين محفوظة لـ {account}. يعيد Infinitary التحقق من رصيده.",
   "accountsSignInNoAnswer": "لم يستجب {name} خلال دقيقة، لذا لم يبدأ تسجيل الدخول. حاول مرة أخرى.",
   "accountsStopCommand": "إيقاف الأمر",
+  "accountsUpdateClaude": "تحديث Claude Code",
+  "accountsUpdateFailed": "تعذر على Infinitary تأكيد التحديث. حاول مجددًا.",
+  "accountsUpdating": "جارٍ التحديث…",
   "accountsUseSavedResetsSignInFirst": "لم يسجّل Codex الدخول إلى {account} بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول."
 }

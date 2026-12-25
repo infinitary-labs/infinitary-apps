@@ -401,6 +401,9 @@
 "accountsSavedResetUsedChecking" = "Wykorzystano zapisany reset na koncie %1$@. Infinitary ponownie sprawdza jego limit.";
 "accountsSignInNoAnswer" = "Dostawca %1$@ nie odpowiedział w ciągu minuty, więc jego logowanie w ogóle się nie rozpoczęło. Spróbuj ponownie.";
 "accountsStopCommand" = "Zatrzymaj polecenie";
+"accountsUpdateClaude" = "Zaktualizuj Claude Code";
+"accountsUpdateFailed" = "Infinitary nie może potwierdzić aktualizacji. Spróbuj ponownie.";
+"accountsUpdating" = "Aktualizowanie…";
 "accountsUseSavedResetsSignInFirst" = "Codex nie jest jeszcze zalogowany na konto %1$@, więc przełącznik „Samodzielnie używaj zapisanych resetów” pozostaje wyłączony. Włącz go w wierszu konta w Ustawieniach, aby zalogować Codex.";
 "activityMadeAPicture" = "Utworzono obraz";
 "activityMadePicture" = "Utworzono obraz: %1$@";
@@ -8034,6 +8037,7 @@
 "settingsSubscriptionsModelCheckDoneClaude" = "Sprawdzono przed chwilą jako Claude Code %1$@";
 "settingsSubscriptionsModelCheckFailed" = "Sprawdzanie się nie powiodło. Ponowi się samo, później.";
 "settingsSubscriptionsModelCheckMissing" = "Nie sprawdzono: %1$@ nie jest zainstalowany na tym komputerze.";
+"settingsSubscriptionsModelCheckNeedsNewer" = "%2$@ wymaga Claude Code %3$@ lub nowszego. Ten komputer ma %1$@.";
 "settingsSubscriptionsModelCheckNewNotInUse" = "Nowy: %1$@ – nie jest używany, dopóki nie przydzielisz mu poziomu.";
 "settingsSubscriptionsModelCheckNewUsedAt" = "Nowy: %2$@ – obsługuje: %1$@.";
 "settingsSubscriptionsModelCheckNoNew" = "Brak nowych modeli.";

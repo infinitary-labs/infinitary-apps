@@ -188,6 +188,9 @@ A verificação acontece mesmo enquanto seu imediato ou sua tripulação trabalh
 Em uma conta do Codex ou do Grok, a linha também dá a data da lista de modelos que o Infinitary pode usar.
 Em uma conta do Codex, ela diz a versão do Codex com que o Infinitary perguntou, qualquer modelo que sua conta oferece e que o Infinitary ainda não pode usar, e qualquer um que nunca funciona com uma conta do ChatGPT, como o GPT-5.5.
 Em uma conta do Claude, ela diz a versão do Claude Code que respondeu.
+Quando o Claude Code neste computador é mais antigo que a primeira versão que lista um modelo que o Infinitary traz, a linha também diz isso, por exemplo “Claude Opus 5.6 precisa do Claude Code 2.1.354 ou mais recente. Este computador tem a versão 2.1.352.”, e oferece **Atualizar Claude Code**.
+Ao tocar nele, o atualizador da própria Anthropic roda neste computador sem direitos de administrador, e depois a conta é verificada de novo.
+Seu feed avisa uma vez por modelo.
 Em qualquer conta, ela nomeia cada modelo novo no quadro de modelos e onde ele está, ou diz que não há modelos novos.
 
 ## Velocidade da tripulação {#crew-speed}

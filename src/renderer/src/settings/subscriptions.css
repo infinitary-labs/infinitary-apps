@@ -225,6 +225,24 @@
   color: var(--warn);
 }
 
+/* Update Claude Code, on the check line that found the client too old for a shipped model. */
+.fm-subs-model-check-update {
+  margin-inline-end: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.fm-subs-model-check-update:disabled {
+  color: var(--fg-3);
+  text-decoration: none;
+  cursor: default;
+}
+
 .fm-subs-verdict {
   font-family: var(--font-mono);
   font-size: var(--text-xs);

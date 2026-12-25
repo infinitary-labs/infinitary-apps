@@ -449,5 +449,8 @@
   "accountsSavedResetUsedChecking": "Une réinitialisation enregistrée de {account} a été utilisée. Infinitary revérifie son allocation.",
   "accountsSignInNoAnswer": "{name} n’a pas répondu en moins d’une minute, sa connexion n’a donc jamais commencé. Réessayez.",
   "accountsStopCommand": "Arrêter la commande",
+  "accountsUpdateClaude": "Mettre à jour Claude Code",
+  "accountsUpdateFailed": "Infinitary n’a pas pu confirmer la mise à jour. Réessayez.",
+  "accountsUpdating": "Mise à jour…",
   "accountsUseSavedResetsSignInFirst": "Codex n’est pas encore connecté à {account}, donc « Utiliser les réinitialisations enregistrées d’office » reste désactivé. Activez-le sur la ligne du compte dans les réglages pour connecter Codex."
 }

@@ -8,6 +8,7 @@ import type { SetupClient } from "@shared/clientSetup";
 import * as m from "@shared/i18n/messages.generated";
 import { said } from "@shared/i18n/said";
 import { checkClaudeClient } from "../claude/claudeCli";
+import { claudeModelsNeedingNewerClient } from "../claude/claudeModelCatalog";
 import { checkCodexCli } from "../codex/codexCli";
 import type { Computer, ComputerSignInsSide } from "../computers/computers";
 import { contractChange } from "../connection/contractChanges";
@@ -83,17 +84,36 @@ export async function runClientInstaller(
 }
 
 const installing = new Map<SetupClient, Promise<boolean>>();
-type ClientCheck = (client: SetupClient) => Promise<{ state: string }>;
+type ClientCheck = (client: SetupClient) => Promise<{ state: string; version?: string }>;
+type ClientBehind = (client: SetupClient) => Promise<boolean>;
+
+/**
+ * Whether the installed Claude Code is older than the first one that lists a
+ * model Infinitary ships, so the vendor's installer is also its updater: it
+ * fetches the newest client and installs it for the person's own user.
+ */
+export const clientIsBehind: ClientBehind = async (client) => {
+  if (client !== "claude") return false;
+  const check = await checkClaudeClient();
+  return (
+    check.state !== "missing" &&
+    check.version !== undefined &&
+    claudeModelsNeedingNewerClient([], check.version).length > 0
+  );
+};
+
+/** An install order for a client that is present runs the installer only to update one that is behind. */
 export function installClient(
   client: SetupClient,
   install: (client: SetupClient) => Promise<void> = runClientInstaller,
   check: ClientCheck = async (which) =>
     which === "claude" ? checkClaudeClient() : checkCodexCli(),
+  behind: ClientBehind = async () => false,
 ): Promise<boolean> {
   const busy = installing.get(client);
   if (busy) return busy;
   const done = (async () => {
-    if ((await check(client)).state === "missing") await install(client);
+    if ((await check(client)).state === "missing" || (await behind(client))) await install(client);
     return (await check(client)).state === "ready";
   })()
     .catch(() => false)
@@ -140,14 +160,19 @@ export function clientSetup(services: {
     missing: async (device?: string): Promise<SetupClient[]> => {
       return clientsAt(device)?.missing() ?? [];
     },
-    install: (client: SetupClient, device?: string): Promise<boolean> => {
+    install: async (client: SetupClient, device?: string): Promise<boolean> => {
       const clients = clientsAt(device);
-      if (!clients) return Promise.resolve(false);
+      if (!clients) return false;
+      const updating = (await clients.behind?.(client).catch(() => false)) === true;
       const key = JSON.stringify([client, device]);
       const existing = running.get(key);
       if (existing) return existing;
       const id = SETUP_PREFIX + randomUUID();
-      const title = client === "claude" ? m.accountsInstallClaude() : m.accountsInstallCodex();
+      const title = updating
+        ? m.accountsUpdateClaude()
+        : client === "claude"
+          ? m.accountsInstallClaude()
+          : m.accountsInstallCodex();
       tasks.create({
         id,
         kind: "operation",

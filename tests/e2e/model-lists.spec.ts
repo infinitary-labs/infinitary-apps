@@ -464,6 +464,45 @@ test("Check for new models reads an account's list now, from its row's menu or c
   }
 });
 
+// INA-2's part say-why-update: a Claude Code too old to list Opus 5.6 and
+// Sonnet 5.6 (first listed by 2.1.354) is named on the check line, with an
+// Update Claude Code button a keyboard reaches. The click itself runs the
+// vendor's installer over the network, so it is covered by
+// modelChecks.test.ts and clientSetup.bounded.test.ts, not here.
+test("Check for new models says an older Claude Code lacks Opus 5.6 and Sonnet 5.6, and offers the update", async () => {
+  test.setTimeout(2 * 60_000);
+  const userDataDir = scratchDir("infinitary-e2e-");
+  seedClaudeAccount(userDataDir);
+  const listing = join(userDataDir, "claude-listing.json");
+  writeClaudeModelListing(
+    listing,
+    CLAUDE_CURRENT.filter((row) => !/-5-6$/.test(row.value)),
+  );
+  const app = await claudeLaunch(userDataDir, { listModelsFile: listing, version: "2.1.352" });
+  try {
+    await expectClaudeConnected(app.page, CLAUDE_ACCOUNT);
+    await openModels(app.page);
+    await runFromSearch(app.app, app.page, "models.check");
+    const line = app.page.locator(`[data-model-check="${CLAUDE_ACCOUNT}"]`);
+    for (const model of ["Claude Opus 5.6", "Claude Sonnet 5.6"]) {
+      await expect(line).toContainText(
+        m.settingsSubscriptionsModelCheckNeedsNewer({ model, needs: "2.1.354", have: "2.1.352" }),
+        { timeout: 25_000 },
+      );
+    }
+    const update = line.locator('[data-update-client="claude"]');
+    await expect(update).toHaveText(m.accountsUpdateClaude());
+    await focusOn(update);
+    await expect(update).toBeFocused();
+    await regionShot(
+      app.page.locator(`[data-account-block="${CLAUDE_ACCOUNT}"]`),
+      test.info().outputPath("evidence", "old-claude-code-says-why.png"),
+    );
+  } finally {
+    await app.close();
+  }
+});
+
 // INF-16348's approved plan, part 1: "allow model catalog update to happen
 // even if the account is being used". The first mate runs on the only
 // Claude account, so its client holds that account's store for as long as

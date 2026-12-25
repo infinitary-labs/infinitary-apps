@@ -105,6 +105,26 @@ export function claudeCatalogIsOutdated(
 }
 
 /**
+ * The shipped models a successful read leaves out only because the installed
+ * client is older than the first one that lists them (`since` on a
+ * `CLAUDE_MODELS` row). A model the read lists is never named, nor is one on
+ * a client new enough to list it: that omission is the account's, and keeps
+ * its own wording. Without a version nothing is named.
+ */
+export function claudeModelsNeedingNewerClient(
+  listedIds: readonly string[],
+  version: string | undefined,
+): { id: string; name: string; needs: string }[] {
+  if (!version) return [];
+  const listed = new Set(listedIds);
+  return CLAUDE_MODELS.flatMap((model) =>
+    model.since && !listed.has(model.id) && compareVersions(version, model.since) < 0
+      ? [{ id: model.id, name: model.name, needs: model.since }]
+      : [],
+  );
+}
+
+/**
  * Whether the answer has the shape of the client's built-in picker: rows
  * that are all aliases, none naming a model by its own id. Claude Code
  * answers a session from that picker when the account's own list is not

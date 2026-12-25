@@ -401,6 +401,9 @@
 "accountsSavedResetUsedChecking" = "已使用 %1$@ 的一次已保存的重置。Infinitary 正在重新检查它的额度。";
 "accountsSignInNoAnswer" = "%1$@ 在一分钟内没有响应，因此登录没有开始。请再试一次。";
 "accountsStopCommand" = "停止命令";
+"accountsUpdateClaude" = "更新 Claude Code";
+"accountsUpdateFailed" = "Infinitary 无法确认是否更新成功。请重试。";
+"accountsUpdating" = "正在更新…";
 "accountsUseSavedResetsSignInFirst" = "Codex 尚未登录 %1$@，因此“自动使用已保存的重置”保持关闭。请在设置中该账户那一行打开它，让 Codex 登录。";
 "activityMadeAPicture" = "生成了图片";
 "activityMadePicture" = "生成了图片：%1$@";
@@ -8034,6 +8037,7 @@
 "settingsSubscriptionsModelCheckDoneClaude" = "刚刚以 Claude Code %1$@ 检查";
 "settingsSubscriptionsModelCheckFailed" = "检查失败。稍后会自动重试。";
 "settingsSubscriptionsModelCheckMissing" = "未检查：此电脑上未安装 %1$@。";
+"settingsSubscriptionsModelCheckNeedsNewer" = "%2$@ 需要 Claude Code %3$@ 或更高版本。这台电脑的版本是 %1$@。";
 "settingsSubscriptionsModelCheckNewNotInUse" = "新加入：%1$@ - 在你为它指定级别之前不会使用。";
 "settingsSubscriptionsModelCheckNewUsedAt" = "新加入：%2$@ - 处理%1$@。";
 "settingsSubscriptionsModelCheckNoNew" = "没有新模型。";

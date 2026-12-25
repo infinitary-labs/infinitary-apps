@@ -2691,6 +2691,7 @@
   "settingsSubscriptionsModelCheckDoneClaude": "たった今 Claude Code {version} として確認しました",
   "settingsSubscriptionsModelCheckFailed": "確認に失敗しました。後で自動的にもう一度確認します。",
   "settingsSubscriptionsModelCheckMissing": "確認できませんでした: このコンピュータに {provider} がインストールされていません。",
+  "settingsSubscriptionsModelCheckNeedsNewer": "{model} には Claude Code {needs} 以降が必要です。このコンピューターのバージョンは {have} です。",
   "settingsSubscriptionsModelCheckNewNotInUse": "新規: {model} - レベルを割り当てるまで使われません。",
   "settingsSubscriptionsModelCheckNewUsedAt": "新規: {model} - {levels}を担当します。",
   "settingsSubscriptionsModelCheckNoNew": "新しいモデルはありません。",

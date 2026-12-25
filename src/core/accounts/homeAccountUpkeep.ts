@@ -1,4 +1,5 @@
 import type { FmEvent } from "@shared/events";
+import { saidLine } from "@shared/i18n/said";
 import type { computerPortOf } from "../computers/computers";
 import { computerReported } from "../devices/computerReported";
 import type { DeviceSetup } from "../devices/deviceSetup";
@@ -79,6 +80,10 @@ export function startHomeAccountUpkeep({
       slots,
       providerName: (providerId) => flagship.providerNameOf(providerId),
       note: (text) => broadcastEvent({ type: "firstmate_note", text }),
+      olderClient: {
+        tellOnce: (keys) => slots.tellOnce(keys),
+        say: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line) }),
+      },
     });
   homeDevices.attachSignIns(
     computerReported({

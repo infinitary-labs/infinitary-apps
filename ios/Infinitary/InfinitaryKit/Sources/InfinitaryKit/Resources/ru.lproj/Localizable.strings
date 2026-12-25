@@ -401,6 +401,9 @@
 "accountsSavedResetUsedChecking" = "Использован сохранённый сброс аккаунта %1$@. Infinitary снова проверяет его лимит.";
 "accountsSignInNoAnswer" = "%1$@ не ответил за минуту, поэтому вход так и не начался. Попробуйте снова.";
 "accountsStopCommand" = "Остановить команду";
+"accountsUpdateClaude" = "Обновить Claude Code";
+"accountsUpdateFailed" = "Infinitary не удалось подтвердить обновление. Повторите попытку.";
+"accountsUpdating" = "Обновление…";
 "accountsUseSavedResetsSignInFirst" = "Codex ещё не вошёл в аккаунт %1$@, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.";
 "activityMadeAPicture" = "Создал изображение";
 "activityMadePicture" = "Создал изображение: %1$@";
@@ -8034,6 +8037,7 @@
 "settingsSubscriptionsModelCheckDoneClaude" = "Проверено только что как Claude Code %1$@";
 "settingsSubscriptionsModelCheckFailed" = "Проверка не удалась. Позже она повторится сама.";
 "settingsSubscriptionsModelCheckMissing" = "Не проверено: провайдер %1$@ не установлен на этом компьютере.";
+"settingsSubscriptionsModelCheckNeedsNewer" = "Для %2$@ нужен Claude Code %3$@ или новее. На этом компьютере установлена версия %1$@.";
 "settingsSubscriptionsModelCheckNewNotInUse" = "Новая: %1$@ — не используется, пока вы не дадите ей уровень.";
 "settingsSubscriptionsModelCheckNewUsedAt" = "Новая: %2$@ — берёт %1$@.";
 "settingsSubscriptionsModelCheckNoNew" = "Новых моделей нет.";

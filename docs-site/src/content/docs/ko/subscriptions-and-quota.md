@@ -189,6 +189,9 @@ Amazon Bedrock과 사용자 지정 API 연결은 이렇게 확인하지 않아�
 Codex나 Grok 계정이라면 Infinitary가 실행할 수 있는 모델 목록의 날짜도 행에 표시돼요.
 Codex 계정이라면 Infinitary가 어떤 Codex 버전으로 물었는지, 계정이 제공하지만 Infinitary가 아직 실행할 수 없는 모델, 그리고 GPT-5.5처럼 ChatGPT 계정으로는 실행되지 않는 모델도 표시돼요.
 Claude 계정이라면 응답한 Claude Code 버전이 표시돼요.
+이 컴퓨터의 Claude Code가 Infinitary가 포함한 모델을 목록에 올리는 첫 버전보다 오래되었다면, 그 줄에도 “Claude Opus 5.6에는 Claude Code 2.1.354 이상이 필요합니다. 이 컴퓨터의 버전은 2.1.352입니다.”처럼 표시되고 **Claude Code 업데이트**가 나타나요.
+누르면 Anthropic의 자체 업데이터가 이 컴퓨터에서 관리자 권한 없이 실행되고, 이어서 계정을 다시 확인해요.
+피드에는 모델마다 한 번만 알려 줘요.
 어떤 계정이든 모델 보드에 새로 들어온 모델과 그 위치를 알려 주고, 없으면 새 모델이 없다고 알려 줘요.
 
 ## 선원 속도 {#crew-speed}

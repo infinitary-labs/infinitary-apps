@@ -188,6 +188,9 @@ It checks even while your first mate or crew work on that account; only while th
 For a Codex or Grok account, it also gives the date of Infinitary's list of models it can run.
 For a Codex account, it names the Codex version Infinitary asked as, any model your account offers that Infinitary can't run yet, and any that never runs with a ChatGPT account, such as GPT-5.5.
 For a Claude account, it names the Claude Code version that answered.
+When Claude Code on this computer is older than the first version that lists a model Infinitary ships, the line also says so, for example "Claude Opus 5.6 needs Claude Code 2.1.354 or newer. This computer has 2.1.352.", and offers **Update Claude Code**.
+Pressing it runs Anthropic's own updater on this computer without administrator rights, then checks the account again.
+Your feed says it once for each model.
 For every account, it names each model that is new on the **Models** board and where it sits, or says there are no new models.
 
 ## Crew speed

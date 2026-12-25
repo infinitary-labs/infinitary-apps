@@ -433,5 +433,8 @@
   "accountsSavedResetUsedChecking": "已使用 {account} 的一次已儲存的重設。Infinitary 正在重新檢查它的額度。",
   "accountsSignInNoAnswer": "{name} 在一分鐘內沒有回應，因此登入沒有開始。請再試一次。",
   "accountsStopCommand": "停止指令",
+  "accountsUpdateClaude": "更新 Claude Code",
+  "accountsUpdateFailed": "Infinitary 無法確認是否更新成功。請再試一次。",
+  "accountsUpdating": "正在更新…",
   "accountsUseSavedResetsSignInFirst": "Codex 尚未登入 {account}，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。"
 }

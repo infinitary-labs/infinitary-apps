@@ -1,5 +1,11 @@
+import { type Said, wordSaid } from "@shared/i18n/said";
 import { type ComputerSignIns, computerSignInsSchema } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
+import {
+  CLAUDE_CODE_2_1_352_LIST,
+  CLAUDE_CODE_2_1_358_LIST,
+} from "../../../tests/helpers/claudeCodeLists";
+import { canonicalClaudeModelIds } from "../claude/claudeModelCatalog";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import {
@@ -113,5 +119,62 @@ describe("model news over every computer's accounts", () => {
       pass([{ deviceId: MAC_MINI, said: said(["claude-opus-4-8", "claude-haiku-4-5"], read) }]);
       expect(gone(notes)).toEqual([]);
     }
+  });
+});
+
+// INA-2's part say-why-update, item 5: "One feed line per model and computer,
+// once", for a shipped model the home's Claude Code is too old to list.
+describe("model news for an older Claude Code", () => {
+  const CLAUDE = "anthropic-claude";
+  const world = (reading: { version: string; ids: string[] }) => {
+    const settings = new SettingsStore(openInMemoryDatabase());
+    const slots = new ModelSlots({ settings, accounts: () => [], quotaModels: () => undefined });
+    const said: Said[] = [];
+    const pass = (now = reading) =>
+      reconcileModelNews({
+        vault: {
+          availableModelsByAccount: () => [
+            {
+              accountId: "acct-claude-here",
+              accountLabel: "here",
+              providerId: CLAUDE,
+              models: now.ids.map((id) => ({ provider: CLAUDE, id, name: id })),
+            },
+          ],
+        },
+        served: {
+          reads: () => true,
+          read: () => ({
+            models: now.ids.map((id) => ({ provider: CLAUDE, id, name: id })),
+            at: 0,
+            clientVersion: now.version,
+          }),
+        },
+        slots,
+        providerName: () => "Claude",
+        note: () => {},
+        olderClient: { tellOnce: (keys) => slots.tellOnce(keys), say: (line) => said.push(line) },
+      });
+    return { pass, said };
+  };
+  const reading = (version: string, rows: typeof CLAUDE_CODE_2_1_352_LIST) => ({
+    version,
+    ids: canonicalClaudeModelIds(rows),
+  });
+
+  it("says each model once, in the check line's words, however many passes read it", () => {
+    const { pass, said } = world(reading("2.1.352", CLAUDE_CODE_2_1_352_LIST));
+    pass();
+    pass();
+    expect(said.map((line) => wordSaid(line))).toEqual([
+      "Claude Opus 5.6 needs Claude Code 2.1.354 or newer. This computer has 2.1.352.",
+      "Claude Sonnet 5.6 needs Claude Code 2.1.354 or newer. This computer has 2.1.352.",
+    ]);
+  });
+
+  it("says nothing on a Claude Code that lists the models", () => {
+    const { pass, said } = world(reading("2.1.358", CLAUDE_CODE_2_1_358_LIST));
+    pass();
+    expect(said).toEqual([]);
   });
 });

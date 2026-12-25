@@ -401,6 +401,9 @@
 "accountsSavedResetUsedChecking" = "استُخدمت إعادة تعيين محفوظة لـ %1$@. يعيد Infinitary التحقق من رصيده.";
 "accountsSignInNoAnswer" = "لم يستجب %1$@ خلال دقيقة، لذا لم يبدأ تسجيل الدخول. حاول مرة أخرى.";
 "accountsStopCommand" = "إيقاف الأمر";
+"accountsUpdateClaude" = "تحديث Claude Code";
+"accountsUpdateFailed" = "تعذر على Infinitary تأكيد التحديث. حاول مجددًا.";
+"accountsUpdating" = "جارٍ التحديث…";
 "accountsUseSavedResetsSignInFirst" = "لم يسجّل Codex الدخول إلى %1$@ بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.";
 "activityMadeAPicture" = "صنع صورة";
 "activityMadePicture" = "صنع صورة: %1$@";
@@ -8034,6 +8037,7 @@
 "settingsSubscriptionsModelCheckDoneClaude" = "تم التحقق الآن بصفته Claude Code %1$@";
 "settingsSubscriptionsModelCheckFailed" = "فشل التحقق. سيُعاد تلقائيًا لاحقًا.";
 "settingsSubscriptionsModelCheckMissing" = "لم يتم التحقق: %1$@ غير مثبّت على هذا الكمبيوتر.";
+"settingsSubscriptionsModelCheckNeedsNewer" = "يتطلب %2$@ إصدار Claude Code %3$@ أو أحدث. هذا الحاسوب لديه %1$@.";
 "settingsSubscriptionsModelCheckNewNotInUse" = "جديد: %1$@ - لا يُستخدم حتى تمنحه مستوى.";
 "settingsSubscriptionsModelCheckNewUsedAt" = "جديد: %2$@ - يتولى %1$@.";
 "settingsSubscriptionsModelCheckNoNew" = "لا توجد نماذج جديدة.";

@@ -457,5 +457,8 @@
   "accountsSavedResetUsedChecking": "Использован сохранённый сброс аккаунта {account}. Infinitary снова проверяет его лимит.",
   "accountsSignInNoAnswer": "{name} не ответил за минуту, поэтому вход так и не начался. Попробуйте снова.",
   "accountsStopCommand": "Остановить команду",
+  "accountsUpdateClaude": "Обновить Claude Code",
+  "accountsUpdateFailed": "Infinitary не удалось подтвердить обновление. Повторите попытку.",
+  "accountsUpdating": "Обновление…",
   "accountsUseSavedResetsSignInFirst": "Codex ещё не вошёл в аккаунт {account}, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex."
 }

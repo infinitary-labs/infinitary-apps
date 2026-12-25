@@ -440,6 +440,16 @@ export class SettingsStore {
     this.set("served-baselines", baselines);
   }
 
+  /** The older-client notes already told, one `<model>@<computer>` each (docs/model-lists.md, "The news"). */
+  getOlderClientTold(): string[] {
+    const parsed = z.array(z.string()).safeParse(this.get("older-client-told"));
+    return parsed.success ? parsed.data : [];
+  }
+
+  setOlderClientTold(told: readonly string[]): void {
+    this.set("older-client-told", [...told]);
+  }
+
   /** The served starter list as last read (docs/model-lists.md), or none. */
   getServedStarters(): SavedServedStarters | null {
     const parsed = savedServedStartersSchema.safeParse(this.get("served-starters"));

@@ -441,5 +441,8 @@
   "accountsSavedResetUsedChecking": "Einen gespeicherten Reset von {account} eingelöst. Infinitary prüft sein Kontingent erneut.",
   "accountsSignInNoAnswer": "{name} hat nicht innerhalb einer Minute geantwortet, daher hat die Anmeldung nie begonnen. Versuch es noch einmal.",
   "accountsStopCommand": "Befehl stoppen",
+  "accountsUpdateClaude": "Claude Code aktualisieren",
+  "accountsUpdateFailed": "Infinitary konnte die Aktualisierung nicht bestätigen. Versuche es erneut.",
+  "accountsUpdating": "Aktualisierung läuft…",
   "accountsUseSavedResetsSignInFirst": "Codex ist noch nicht bei {account} angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden."
 }

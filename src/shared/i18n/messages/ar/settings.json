@@ -2976,6 +2976,7 @@
   "settingsSubscriptionsModelCheckDoneClaude": "تم التحقق الآن بصفته Claude Code {version}",
   "settingsSubscriptionsModelCheckFailed": "فشل التحقق. سيُعاد تلقائيًا لاحقًا.",
   "settingsSubscriptionsModelCheckMissing": "لم يتم التحقق: {provider} غير مثبّت على هذا الكمبيوتر.",
+  "settingsSubscriptionsModelCheckNeedsNewer": "يتطلب {model} إصدار Claude Code {needs} أو أحدث. هذا الحاسوب لديه {have}.",
   "settingsSubscriptionsModelCheckNewNotInUse": "جديد: {model} - لا يُستخدم حتى تمنحه مستوى.",
   "settingsSubscriptionsModelCheckNewUsedAt": "جديد: {model} - يتولى {levels}.",
   "settingsSubscriptionsModelCheckNoNew": "لا توجد نماذج جديدة.",

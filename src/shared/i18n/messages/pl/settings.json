@@ -2862,6 +2862,7 @@
   "settingsSubscriptionsModelCheckDoneClaude": "Sprawdzono przed chwilą jako Claude Code {version}",
   "settingsSubscriptionsModelCheckFailed": "Sprawdzanie się nie powiodło. Ponowi się samo, później.",
   "settingsSubscriptionsModelCheckMissing": "Nie sprawdzono: {provider} nie jest zainstalowany na tym komputerze.",
+  "settingsSubscriptionsModelCheckNeedsNewer": "{model} wymaga Claude Code {needs} lub nowszego. Ten komputer ma {have}.",
   "settingsSubscriptionsModelCheckNewNotInUse": "Nowy: {model} – nie jest używany, dopóki nie przydzielisz mu poziomu.",
   "settingsSubscriptionsModelCheckNewUsedAt": "Nowy: {model} – obsługuje: {levels}.",
   "settingsSubscriptionsModelCheckNoNew": "Brak nowych modeli.",

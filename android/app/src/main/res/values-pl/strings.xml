@@ -452,6 +452,9 @@
     <string name="accountsSavedResetUsedChecking">Wykorzystano zapisany reset na koncie %1$s. Infinitary ponownie sprawdza jego limit.</string>
     <string name="accountsSignInNoAnswer">Dostawca %1$s nie odpowiedział w ciągu minuty, więc jego logowanie w ogóle się nie rozpoczęło. Spróbuj ponownie.</string>
     <string name="accountsStopCommand">Zatrzymaj polecenie</string>
+    <string name="accountsUpdateClaude">Zaktualizuj Claude Code</string>
+    <string name="accountsUpdateFailed">Infinitary nie może potwierdzić aktualizacji. Spróbuj ponownie.</string>
+    <string name="accountsUpdating">Aktualizowanie…</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex nie jest jeszcze zalogowany na konto %1$s, więc przełącznik „Samodzielnie używaj zapisanych resetów” pozostaje wyłączony. Włącz go w wierszu konta w Ustawieniach, aby zalogować Codex.</string>
     <string name="activityMadeAPicture">Utworzono obraz</string>
     <string name="activityMadePicture">Utworzono obraz: %1$s</string>
@@ -9783,6 +9786,7 @@
     <string name="settingsSubscriptionsModelCheckDoneClaude">Sprawdzono przed chwilą jako Claude Code %1$s</string>
     <string name="settingsSubscriptionsModelCheckFailed">Sprawdzanie się nie powiodło. Ponowi się samo, później.</string>
     <string name="settingsSubscriptionsModelCheckMissing">Nie sprawdzono: %1$s nie jest zainstalowany na tym komputerze.</string>
+    <string name="settingsSubscriptionsModelCheckNeedsNewer">%2$s wymaga Claude Code %3$s lub nowszego. Ten komputer ma %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNewNotInUse">Nowy: %1$s – nie jest używany, dopóki nie przydzielisz mu poziomu.</string>
     <string name="settingsSubscriptionsModelCheckNewUsedAt">Nowy: %2$s – obsługuje: %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNoNew">Brak nowych modeli.</string>

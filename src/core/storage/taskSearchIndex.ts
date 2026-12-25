@@ -163,6 +163,13 @@ export const TASK_SEARCH_FILL_TASKS = 25;
 /** Queued changes one catch-up step reads. */
 export const TASK_SEARCH_DRAIN_ROWS = 200;
 /**
+ * Queued changes a full index leaves for the next search to take in. A step
+ * commits on a connection of its own, and any other connection's commit makes
+ * the main process drop every task record it keeps (`KeptTaskRecords.current`),
+ * so a step for each report would have it build them all again.
+ */
+export const TASK_SEARCH_WAITING_ROWS = 50;
+/**
  * Characters of words one step writes before it stops at the end of a part,
  * so a long task never makes one step long: each step's write holds the
  * record's write lock, which the main process's writes wait on.
@@ -253,12 +260,13 @@ export class TaskSearchIndex {
   }
 
   /**
-   * Whether a step has anything to do: queued changes, tasks the fill has not
-   * reached, or totals drifted past the refill share. Small reads only, so the
-   * main process can ask before it wakes the record process.
+   * Whether the background has a step to take: tasks the fill has not
+   * reached, totals drifted past the refill share, or more queued changes
+   * than a search takes in by itself (TASK_SEARCH_WAITING_ROWS). Small reads
+   * only, so the main process can ask before it wakes the record process.
    */
   hasWork(): boolean {
-    return this.queued() || !this.filled() || this.drifted();
+    return !this.filled() || this.drifted() || this.queued(TASK_SEARCH_WAITING_ROWS);
   }
 
   /**
@@ -401,12 +409,16 @@ export class TaskSearchIndex {
   }
 
   /**
-   * A search's catch-up: a failure is logged, once until a catch-up passes,
-   * and the search goes on with the index as it stands.
+   * A search's catch-up: the whole of a queue the background leaves alone,
+   * since each catch-up takes in at least one change, and one catch-up while
+   * the index fills, whose queue may hold thousands. A failure is logged,
+   * once until a catch-up passes, and the search goes on with the index as it
+   * stands.
    */
   catchUpForSearch(): void {
     try {
-      this.catchUp();
+      let left = this.filled() ? TASK_SEARCH_WAITING_ROWS : 1;
+      while (this.catchUp() && --left > 0) {}
       this.lastFailure = undefined;
     } catch (caught) {
       this.failed(caught);
@@ -586,9 +598,13 @@ export class TaskSearchIndex {
     return this.charsWritten - this.stepStart >= TASK_SEARCH_STEP_MAX_CHARS;
   }
 
-  private queued(): boolean {
-    // i18n-exempt: SQL, never shown to a person
-    return prepared(this.db, "SELECT 1 FROM task_search_queue LIMIT 1").get() !== undefined;
+  /** Whether more than `beyond` changes are queued. */
+  private queued(beyond = 0): boolean {
+    return (
+      // i18n-exempt: SQL, never shown to a person
+      prepared(this.db, "SELECT 1 FROM task_search_queue LIMIT 1 OFFSET ?").get(beyond) !==
+      undefined
+    );
   }
 
   private removeTask(taskId: string): void {
@@ -685,8 +701,9 @@ type TaskSearchStepper = {
  * the start (`RecordReader.indexStep`), this process on a host without one. The reader
  * is required so that a caller cannot leave the writer on the main process by
  * leaving it out. Each turn first asks `hasWork` here, so an index with
- * nothing to do never starts the record process, and an idle index looks
- * again every `idleMs`. Answers its cancel.
+ * nothing to do, or a few changes a search can take in, never starts the
+ * record process, and an idle index looks again every `idleMs`. Answers its
+ * cancel.
  *
  * While more is left, the index rests after each step for as long as the step
  * took, at most `idleMs`. A write of the main process that finds the record's

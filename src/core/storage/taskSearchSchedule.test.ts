@@ -20,6 +20,7 @@ it("rests after each step as long as the step took, at most the idle wait, so th
   const index = tasks.searchIndex;
   if (!index) throw new Error("the record has no word index");
   seedTask(tasks, { id: "harbour", title: "Chart the harbour", status: "running" });
+  index.empty();
   // An ordinary step, a long one, and one a busy computer held for 4 s.
   const lengths = [10, 300, 4_000, 10];
   const steps: { from: number; to: number }[] = [];
@@ -27,7 +28,7 @@ it("rests after each step as long as the step took, at most the idle wait, so th
     idleMs: 1_000,
     reader: {
       available: true,
-      // The queue is never drained here, so the index always has more to do.
+      // The fill never moves here, so the index always has more to do.
       indexStep: async () => {
         const from = performance.now();
         await new Promise((resolve) => setTimeout(resolve, lengths[steps.length] ?? 10));

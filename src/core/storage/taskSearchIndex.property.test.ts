@@ -475,7 +475,7 @@ describe("the record's word index (INF-8383 part 1)", () => {
   it("stops a fill step after the part that passes the step bound and a catch-up after the change that does", () => {
     const w = world();
     const log = "The release check ran on the Mac and the batch held at the journey step. ";
-    const report = log.repeat(Math.ceil(40_000 / log.length));
+    const report = log.repeat(Math.ceil(10_000 / log.length));
     const perTask = 3;
     expect(report.length).toBeLessThan(TASK_SEARCH_PART_MAX_CHARS);
     expect(perTask * report.length).toBeGreaterThanOrEqual(TASK_SEARCH_STEP_MAX_CHARS);
@@ -512,7 +512,7 @@ describe("the record's word index (INF-8383 part 1)", () => {
   it("fills a task whose words pass the step bound over several steps", () => {
     const w = world();
     const log = "The release check ran on the Mac and the batch held at the journey step. ";
-    const report = log.repeat(Math.ceil(40_000 / log.length));
+    const report = log.repeat(Math.ceil(10_000 / log.length));
     const reports = 5;
     seedTask(w.tasks, { id: "long", title: "Run the checks again", status: "running" });
     for (let n = 0; n < reports; n++)

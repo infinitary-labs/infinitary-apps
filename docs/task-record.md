@@ -66,6 +66,8 @@ There is one copy per database connection, shared by every `TaskStore` and `Task
 - A reset drops everything; a presentation republish alone wrote no row and drops nothing.
 - `interruptLeftRunning`, which writes past the writer when `TaskService` is built, drops everything, so a service starts with an empty copy.
 - Another connection's commit drops everything: the copy compares SQLite's `PRAGMA data_version` before it serves, once per synchronous projection.
+  The word index's writer is such a connection,
+  so once the index is full it commits only for a search or a longer queue ("Searching the record by its words").
 
 The copy is never read or filled inside a transaction, so every read inside a write is fresh and nothing a rollback takes back is kept.
 Only the task writer's store serves from it; a `TaskStore` built on its own keeps nothing and reads afresh.
@@ -1164,7 +1166,15 @@ so a change that moved after the step's read stays queued for the next catch-up,
 and a fill step whose cursor moved,
 as a purge moves it,
 writes nothing.
-A search first takes in up to 200 queued changes in the record process, before that batch's read (`catchUpForSearch`); the background steps take in the rest within a second.
+A search first takes in the queued changes in the record process, before that batch's read (`catchUpForSearch`):
+all of them up to 50 (`TASK_SEARCH_WAITING_ROWS`),
+and one step's worth while the index still fills.
+Once the index is full,
+the background leaves a queue of 50 or fewer for that search:
+each step commits on another connection than the main process's,
+and any such commit drops every task record the main process keeps ("The kept copy"),
+so a step for each report or card would have it build them all again.
+A longer queue is taken in within a second.
 Once a second the main process looks at the queue,
 the fill's cursor and the drift (`TaskSearchIndex.hasWork`),
 and only when one has work does it ask the record process for a step (`RecordReader.indexStep`),

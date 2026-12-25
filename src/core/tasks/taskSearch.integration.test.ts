@@ -26,7 +26,7 @@ import { StandbyLogs } from "../standby/logs";
 import { CardStore } from "../storage/cardStore";
 import { openDatabase } from "../storage/db";
 import { LOG_FOLD_FRAMES } from "../storage/logFold";
-import { scheduleTaskSearchIndex } from "../storage/taskSearchIndex";
+import { scheduleTaskSearchIndex, TASK_SEARCH_WAITING_ROWS } from "../storage/taskSearchIndex";
 import { seedTask } from "./seedTask";
 import { queryTasks, queryTasksAsync, type TaskQueryReach } from "./taskQuery";
 import { TaskService } from "./taskService";
@@ -565,6 +565,77 @@ describe("the tasks tool's word search (INF-8383 part 1)", () => {
       expect(rows.map((row) => row.match?.in)).toEqual(["report"]);
       expect(reportParts()).toBe(4);
       expect(mainWrites()).toBe(queued);
+    } finally {
+      w.db.close();
+    }
+  });
+
+  // The review of INF-16648: the index's writer commits on a connection of
+  // its own, and another connection's commit makes the main process drop
+  // every task record it keeps, so a step after each report had the next read
+  // of the live tasks build them all again.
+  it("keeps the main process's task records after a report, and a search still finds its words", async () => {
+    const w = world();
+    const index = w.tasks.searchIndex;
+    if (!index) throw new Error("the record has no word index");
+    seedTask(w.tasks, { id: "quay", title: "Survey the quay", status: "running" });
+    seedTask(w.tasks, { id: "bar", title: "Survey the bar", status: "running" });
+    let filled = () => {};
+    const full = new Promise<void>((resolve) => {
+      filled = resolve;
+    });
+    index.empty();
+    const looks = vi.spyOn(index, "hasWork");
+    const cancel = scheduleTaskSearchIndex(index, {
+      idleMs: 20,
+      reader: w.reader,
+      log: (line) => (line.includes("took in every task") ? filled() : undefined),
+    });
+    try {
+      await full;
+      const queued = () =>
+        (w.db.prepare("SELECT COUNT(*) AS n FROM task_search_queue").get() as { n: number }).n;
+      expect(queued()).toBe(0);
+      const kept = w.tasks.get("quay");
+      expect(kept).toBeDefined();
+
+      w.tasks.turns.recordReport("bar", { text: "The bar carries a wombat buoy", summary: "Done" });
+      const seen = looks.mock.calls.length;
+      await vi.waitFor(() => expect(looks.mock.calls.length).toBeGreaterThan(seen + 5), 10_000);
+      expect(w.tasks.get("quay")).toBe(kept);
+      expect(queued()).toBe(1);
+
+      const rows = rowsOf((await w.tool.run({ text: "wombat" })).text);
+      expect(rows.map((row) => row.match?.in)).toEqual(["report"]);
+      expect(queued()).toBe(0);
+    } finally {
+      cancel();
+      w.db.close();
+    }
+  });
+
+  it("takes in the whole queue the background leaves before a search reads, and steps for a longer one", async () => {
+    const w = world();
+    const index = w.tasks.searchIndex;
+    if (!index) throw new Error("the record has no word index");
+    try {
+      seedTask(w.tasks, { id: "quay", title: "Survey the quay", status: "running" });
+      index.catchUpAll();
+      // Together these hold about 100,000 characters, past what one step writes.
+      const log = "The survey held at the quay step. ".repeat(60);
+      for (let at = 0; at < TASK_SEARCH_WAITING_ROWS; at++)
+        w.tasks.turns.recordReport("quay", { text: `${log} sounding${at}x`, summary: "Held" });
+      expect(index.hasWork()).toBe(false);
+      for (const word of ["sounding0x", `sounding${TASK_SEARCH_WAITING_ROWS - 1}x`]) {
+        const rows = rowsOf((await w.tool.run({ text: word })).text);
+        expect(
+          rows.map((row) => row.match?.in),
+          word,
+        ).toEqual(["report"]);
+      }
+      for (let at = 0; at <= TASK_SEARCH_WAITING_ROWS; at++)
+        w.tasks.turns.recordReport("quay", { text: `Sounding ${at} again`, summary: "Held" });
+      expect(index.hasWork()).toBe(true);
     } finally {
       w.db.close();
     }

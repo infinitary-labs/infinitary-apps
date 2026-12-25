@@ -470,7 +470,7 @@ describe("protected brokered delivery", () => {
       "renewal-request",
       f.options.now() + SECRET_REQUEST_LIFETIME_MS,
     );
-    if (!renewal) throw new Error("No prepared renewal.");
+    if (!renewal || "gone" in renewal) throw new Error("No prepared renewal.");
     expect(await renewal.current()).toBe(true);
     const write = vi.spyOn(f.custody, "write").mockResolvedValue("unavailable");
     expect(await f.backend.restoreRecovery(files, async () => () => {})).toBe("unavailable");

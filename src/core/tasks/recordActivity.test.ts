@@ -826,9 +826,9 @@ describe("the record's own event lines in the window's language", () => {
     );
     expect(rows.map((row) => row.text)).toEqual([
       "Opened pull request #612.",
-      "Checks: 3 passed 1 failed 2 skipped on pull request #612.",
+      "Checks: 3 passed\u20031 failed\u20032 skipped on pull request #612.",
       "The checks failed on pull request #612, recorded round 1.",
-      "Checks: waiting for its batch 4 passed 2 skipped on pull request #612.",
+      "Checks: waiting for its batch\u20034 passed\u20032 skipped on pull request #612.",
       "The checks passed on pull request #612.",
       "The pull request #612 was merged outside the app.",
     ]);
@@ -880,7 +880,7 @@ describe("the record's own event lines in the window's language", () => {
     );
     expect(branch.map((row) => row.text)).toEqual([
       "Pushed the branch fm/task-ab12.",
-      "Checks: 1 passed\u20031 failed\u20031 error\u20031 cancelled\u20031 timed out\u20032 needs a decision\u20031 did not start 1 out of date 1 skipped\u20031 neutral\u20031 running\u20031 required, not reported\u20032 waiting to be started\u20031 allowed to fail\u2003cannot read all checks: rate limited on branch fm/task-ab12.",
+      "Checks: 1 passed\u20031 failed\u20031 error\u20031 cancelled\u20031 timed out\u20032 needs a decision\u20031 did not start\u20031 out of date\u20031 skipped\u20031 neutral\u20031 running\u20031 required, not reported\u20032 waiting to be started\u20031 allowed to fail\u2003cannot read all checks: rate limited on branch fm/task-ab12.",
     ]);
     expect(branch.map((row) => inLanguage("de", () => wordedLine(row)))).toEqual([
       "Branch fm/task-ab12 gepusht.",
@@ -1011,8 +1011,8 @@ describe("the record's own event lines in the window's language", () => {
       named,
     );
     expect(rows.map((row) => row.text)).toEqual([
-      "Checks: 1 passed\u20031 running\u20035 did not start\u20035 needs a decision 2 failed 22 skipped.",
-      "Checks: 21 passed\u20033 running 5 waiting in its CI's queue 12 skipped\u20032 error\u20035 cancelled\u20031 timed out\u20033 out of date\u20035 neutral\u20032 waiting to be started\u20031 allowed to fail\u20035 required, not reported.",
+      "Checks: 1 passed\u20031 running\u20035 did not start\u20035 needs a decision\u20032 failed\u200322 skipped.",
+      "Checks: 21 passed\u20033 running\u20035 waiting in its CI's queue\u200312 skipped\u20032 error\u20035 cancelled\u20031 timed out\u20033 out of date\u20035 neutral\u20032 waiting to be started\u20031 allowed to fail\u20035 required, not reported.",
       "Checks: passed.",
     ]);
     const worded = (tag: string) =>

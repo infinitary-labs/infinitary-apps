@@ -443,9 +443,7 @@ A window that works as a view of another computer (`docs/view.md`) starts the sa
 The window's speech, the voice's speech and the card in front travel over the paired connection, encrypted end to end, as the rest of the window's work does (`docs/connection.md`).
 Straight to the provider would save the hop, but it would hand each device a session secret, reach a server the devices otherwise never meet, and build every provider's protocol again on each phone.
 
-The microphone and loudspeaker are the window's own.
-With dictation off, its program allows the microphone only while a call is on there.
-With dictation on and no call, the window turns speech into text locally and sends no sound to the first mate (`docs/composer.md`, "Voice").
+The window uses its own microphone and loudspeaker, and a call grants microphone access independently of dictation (`docs/live-voice/dictation.md`).
 A call ends when its connection ends, and the first mate's word of that end has no connection left to come by, so the window's side ends it there too with the reason `listener-gone` and the microphone closes (`CallsOverLink`, `src/main/callsHere.ts`).
 A window that goes while the connection stays ends its call there as on the first mate's own computer ("A call").
 The window offers a call only where that computer's build does ("Where calls are offered"), and a first mate from before calls refuses the start as any call it does not know.

@@ -14,7 +14,11 @@ An `allowRemoteAccess` list without `computer-windows` does the same for windows
 
 - **The Mac where the first mate lives**: its own core, served to its window and to paired devices.
 - **A view**: no core at all.
-  The window asks the other Mac through `ViewBackend` (`src/main/view/viewBackend.ts`) and its link to that Mac, `HomeLink` (`src/core/devices/homeLink.ts`), except for what belongs to the window's own computer, such as its look, keys and dictation.
+  The window asks the other Mac through `ViewBackend` (`src/main/view/viewBackend.ts`) and its link to that Mac,
+  `HomeLink` (`src/core/devices/homeLink.ts`),
+  except for what belongs to the window's own computer,
+  such as its look,
+  keys and dictation.
 
 The window's calls, its pushes, its look, its frames' card pictures, its permissions and its focus and wake hooks all go through the shell, so nothing else in the main process reads a core directly.
 The window asks `inf:devices:this-mac`, a host channel, for what this app is, and follows its push of the same name: `home`, with the Mac it last left, or `view`, with that Mac's name, its address, when this Mac joined, whether it is in reach and since when it was last heard, whether the two copies of Infinitary are too far apart to make changes, how many times it had to read everything again, and whether the pushes a welcome replays are still arriving (`replaying`).
@@ -383,11 +387,21 @@ The `ambient.own-style` and `theme.own-theme` reads take none: they answer the o
 On a captain turn while another computer or phone is paired, `captain_at` names which computer or phone the captain wrote or clicked from (`docs/devices.md`, "Where the captain is"), and `app_change`'s `computer` points at it.
 The core sends one live frame (`inf:view:ask`, `ViewWindows`, `src/core/viewWindows.ts`) to one connection of that Mac, the newest that lists the `window-asks` contract change, so the ask's id reaches no other connection and the change runs once.
 For `card-view` the first mate asks a connection listing `card-view-follows`, since older windows can save the view without showing it over the open conversation or a focused card.
-The window answers as its own Settings would, through `ViewBackend.dispatch`, its own key reminder store or the shell's local dictation handler (`answerWindowAsk`, `src/shared/windowAnswer.ts`), by `inf:view:answer`.
+The window answers as its own Settings would,
+through `ViewBackend.dispatch`,
+its own key reminder store or the shell's local dictation handler (`answerWindowAsk`,
+`src/shared/windowAnswer.ts`),
+by `inf:view:answer`.
 A dictation or speech model request needs the window's `window-dictation` change; without it the first mate refuses rather than acting on its own computer.
 The first mate can ask for the key, switch, model status and download, not microphone access, audio or transcription.
 A download may take longer than the thirty-second answer wait, so the window acknowledges the request when it starts; `app_state` reads readiness separately.
-The first mate builds a change to the look, layout or dictation choice from one reading of the window's value, and the ask carries every field this request sets, each with its value in that reading (`changes`), one it sets to the value read included; a line that owns several fields names those a value sets (`ActionLine.sets`), so music played with no volume named leaves the window's volume alone.
+The first mate builds a change to the look,
+layout or dictation choice from one reading of the window's value,
+and the ask carries every field this request sets,
+each with its value in that reading (`changes`),
+one it sets to the value read included;
+a line that owns several fields names those a value sets (`ActionLine.sets`),
+so music played with no volume named leaves the window's volume alone.
 The window reads its own value again: a field that reads as the first mate read it, or already as the change asks, is fine; one its own Settings moved to another value since makes it change nothing and say so (`changedThere`); otherwise it sets only those fields over its value as it is then, so its own edit to any other field stays.
 It answers its value after the change and its value just before (`before`).
 The core hears the answer only from the window it asked, as the captain at that computer, and uses it only once both values match the contract.

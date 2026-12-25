@@ -864,7 +864,7 @@ export type ComputerMove = z.infer<typeof computerMoveSchema>;
  */
 export const hoursWatchSchema = z.object({
   watched: z.literal(true).optional(),
-  /** The captain's Start now placed it: no computer's own hours keep it off its computer until it closes. */
+  /** The captain's Start now placed it: its computer's own hours never keep it off until it closes or the app moves it. */
   startNow: z.literal(true).optional(),
   moved: z.number().optional(),
   paused: z

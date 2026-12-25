@@ -1728,7 +1728,9 @@
 "crewmateMoveRefusedBranchTaken" = "Gałąź %1$@ jest zajęta w tym projekcie na komputerze %2$@, więc przeniesienie zostawiło ją bez zmian. Zadanie przeniesie się tam, gdy tej gałęzi nie będzie lub będzie należeć do tego zadania.";
 "crewmateMoveRefusedClosed" = "Wcześniejsza rozmowa tego zadania tam, dokąd się przenosi, została zamknięta i nie jest jeszcze usunięta, więc nie przyjmuje przeniesionej pracy. Zadanie przeniesie się tam, gdy ta rozmowa zostanie usunięta.";
 "crewmateMoveRefusedFolder" = "Folder, do którego trafia kopia robocza tego zadania, zawiera inną pracę, więc przeniesienie zostawiło go bez zmian. Zadanie przeniesie się tam, gdy tego folderu nie będzie.";
+"crewmateMoveRefusedKept" = "Zadanie zostało zatrzymane na %1$@, zanim się przeniosło.";
 "crewmateMoveRefusedNoAccount" = "Komputer %1$@ nie ma zalogowanego konta, które udostępnia model %2$@ z pozostałym limitem. Zadanie przeniesie się tam, gdy jakieś konto to zapewni.";
+"crewmateMoveRefusedNoLonger" = "Pod koniec tury %1$@ nie mógł już go przyjąć: był poza swoimi godzinami, zajęty albo bez wolnego miejsca.";
 "crewmateMoveRefusedNoRepository" = "Komputer %1$@ nie ma repozytorium dla pracy tego zadania, więc nie mogło się przenieść.";
 "crewmateMoveRefusedOtherOrigin" = "Komputer, na który się przenosi, ma klon projektu z innego adresu. Zadanie przeniesie się tam, gdy ten klon zostanie usunięty.";
 "crewmateMoveRefusedSpace" = "Komputer, na który się przenosi, ma %1$@ wolnego miejsca tam, gdzie trafia kopia robocza zadania, a praca zadania potrzebuje około %2$@. Zadanie przeniesie się tam, gdy tyle miejsca będzie wolne.";
@@ -7997,7 +7999,7 @@
 "settingsRunbooksYours" = "Twoje";
 "settingsRunbooksYoursEmpty" = "Tu pojawią się procedury, które dodasz lub utworzysz z pierwszym oficerem.";
 "settingsRunsOnAnotherUser" = "Jako inny użytkownik";
-"settingsRunsOnAutomaticDescription" = "Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje.";
+"settingsRunsOnAutomaticDescription" = "Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje, chyba że skończą się godziny tego komputera albo jego ciężkie uruchomienie zbyt długo czeka w kolejce.";
 "settingsRunsOnAutomatically" = "automatycznie";
 "settingsRunsOnDescription" = "Gdzie działają jego zadania. Gdy ten komputer jest poza zasięgiem, zadania czekają i nigdy nie są zamiast tego uruchamiane na tym komputerze.";
 "settingsRunsOnLabel" = "Działa na";

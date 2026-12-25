@@ -569,7 +569,8 @@ export class TaskPlacement {
       // moves it on.
       const byApp = input.move.hours !== undefined || input.move.waited !== undefined;
       const watch = record.shape?.hours_watch;
-      const { paused: _left, ...unpaused } = watch ?? {};
+      // Start now named no computer, so where the app moves the task its hours hold again.
+      const { paused: _left, startNow: _began, ...unpaused } = watch ?? {};
       shape = withShapeKey(shape, "hours_watch", byApp && watch ? unpaused : undefined);
       const { stays: _stays, ...waits } = record.shape?.wait_move ?? {};
       shape = withShapeKey(shape, "wait_move", {

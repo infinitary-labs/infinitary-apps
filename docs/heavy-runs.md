@@ -294,13 +294,22 @@ The app moves an Automatic task's waiting work by itself ("Waiting work that mov
 so the first mate keeps one whose crewmate reported that its next steps need the computer it is on,
 with `stay_from` `report`;
 the keep names that report's event and its feed line says why.
-A keep is the captain's answer that a task stays where its run waits: their choice on the line's card, or a standing direction the first mate judged to cover the work.
+A keep says that a task stays where its run waits:
+the captain's choice on the line's card,
+a standing direction the first mate judged to cover the work,
+or a crewmate's report that its next steps need that computer.
 The first mate records each such task with `move_task`'s `stay_from`,
 naming that card or the direction's `d:` id (or a start of it),
 which must apply to the task's project,
 First mate only directions included,
 as the computer question reads them (`directions.applying`).
-The app writes the task's computer, the card or direction and the time on the task's record (`line_kept`, `lineKeepSchema`) with one feed line, which quotes the direction only when the task's crew reads it, since crew read task timelines (`keepInLine`, `src/core/orchestrator/lineKeep.ts`).
+The app writes the task's computer,
+the card,
+direction or report's event and the time on the task's record (`line_kept`,
+`lineKeepSchema`) with one feed line,
+which quotes the direction only when the task's crew reads it,
+since crew read task timelines (`keepInLine`,
+`src/core/orchestrator/lineKeep.ts`).
 A later wait on that computer leaves a kept task off `movable` (`keptOn`); when every task that could move was kept, the line wakes nobody.
 A keep holds until the task closes, and only on the computer it was made on, so a task that moved since is offered again where it waits next.
 It never blocks a move: `move_task` with a computer still moves a kept task on the captain's ask, by a reply or another card.
@@ -657,10 +666,22 @@ It reads the home's resource feed, looks the lines over at most every 15 seconds
   so everything under "A task that moves" holds:
   the run leaves the line keeping its place,
   and the task moves only once its crewmate's turn ends.
+  Before it lands the same rule is read again (`WaitingMoves.landing`):
+  a computer whose hours closed,
+  whose line another run took or whose room went,
+  or a task named or kept meanwhile,
+  ends the move there and gives the run its place back;
+  while that computer has no fresh reading the move waits.
+  Runs the app moved there before it do not count as another run,
+  only by the room they take.
   Activity says it when the move is asked and when it is done, naming the wait and both computers, in every catalog language; the phone apps word the same saved facts.
   A move that does not finish wakes the first mate with `computer-move-unfinished`, which says the app may ask again, and a cancelled one leaves the task on that computer for every later wait.
 
-The line's notice leaves these tasks to the app (`WaitingMoves.movesItself`): its card offers only tasks the app does not move by itself.
+The line's notice leaves these tasks to the app (`WaitingMoves.movesItself`), and reads where they may go by the same reach (`LineReach`).
+Its card offers the rest, and a task the app tried and could not move:
+no move check passed,
+the answer was unsure or failed,
+or the ask was refused, which the log says.
 
 ## On Windows
 

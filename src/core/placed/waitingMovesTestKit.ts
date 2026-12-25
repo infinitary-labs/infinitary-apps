@@ -58,7 +58,9 @@ export function waitingWorld(options: {
   const asked: Asked[] = [];
   const named = new Set<string>();
   const kept = new Set<string>();
+  const unread = new Set<string | null>();
   let runs = 0;
+  let onSnapshot = () => {};
   const ids = new Map<WaitingRow, string>();
   const idOf = (row: WaitingRow) => {
     const id = ids.get(row) ?? `9fd82a8b-7d71-4f44-a0e1-${String(++runs).padStart(12, "0")}`;
@@ -66,7 +68,7 @@ export function waitingWorld(options: {
     return id;
   };
   const load = (computerId: string | null) => ({
-    status: "fresh" as const,
+    status: unread.has(computerId) ? ("unknown" as const) : ("fresh" as const),
     runs: (lines.get(computerId) ?? []).map(
       (row, ahead): LoadRun => ({
         id: idOf(row),
@@ -88,7 +90,10 @@ export function waitingWorld(options: {
   });
   const host: WaitingMovesHost = {
     now: () => clock.now,
-    snapshot: view,
+    snapshot: () => {
+      onSnapshot();
+      return view();
+    },
     takesWork: () => true,
     inHours: (computerId) => hoursOpen(options.hoursOf?.(computerId), clock.now),
     task: (id) => tasks.get(id),
@@ -97,8 +102,8 @@ export function waitingWorld(options: {
     kept: (record) => kept.has(record.id),
     movable: (record) => record.shape?.computer_move === undefined,
     clear: () => true,
-    able: async (_record, to) => [...to],
-    choose: async (_record, to) => to[0],
+    moveDestinations: async (_taskId, to) => to,
+    choose: async (_record, to) => to[0] ?? "stays",
     asked: (id, demand) => tasks.placement.waitMoveAsked(id, demand),
     move: async (taskId, to, minutes) => {
       asked.push({ taskId, to, minutes, at: clock.now });
@@ -116,6 +121,7 @@ export function waitingWorld(options: {
           on,
           rows.filter((row) => row.taskId !== taskId),
         );
+      return { ok: true, text: "" };
     },
     ...options.overrides,
   };
@@ -127,8 +133,13 @@ export function waitingWorld(options: {
     asked,
     named,
     kept,
+    unread,
     view,
     sweep,
+    /** Called at each time the sweep reads the lines. */
+    onSnapshot(read: () => void) {
+      onSnapshot = read;
+    },
     look: () => sweep.observe(view()),
     /** A started task whose run waits in a computer's line. */
     waits(row: WaitingRow, on: string | null = null) {
@@ -171,7 +182,8 @@ export function waitingWorld(options: {
  * looked at every 15 seconds from half an hour before. A move asked lands
  * after four minutes and its run joins the other line two minutes later, runs
  * there for 40 minutes and ends. `mostHeld` is the most the moved runs ever
- * declared together on the other computer, on their way there included.
+ * declared together on the other computer, on their way there included;
+ * `stopped` is each landing the sweep would not let through.
  */
 export async function replayNight(input: {
   openAt: number;
@@ -181,8 +193,6 @@ export async function replayNight(input: {
     memoryMib: number;
     waitedMinutes: number;
     priority: number;
-    /** Minutes after `openAt` it started where it waited, had nothing moved. */
-    startsAfter?: number;
   }[];
   named: readonly number[];
   kept: readonly number[];
@@ -209,23 +219,23 @@ export async function replayNight(input: {
     if (input.kept.includes(index)) w.kept.add(idOf(index));
   });
   const mostHeld = { cpu: 0, memoryBytes: 0 };
+  const stopped: ReturnType<WaitingMoves["landing"]>[] = [];
   const leave = (on: string | null, taskId: string) =>
     w.lines.set(
       on,
       (w.lines.get(on) ?? []).filter((row) => row.taskId !== taskId),
     );
   for (; w.clock.now <= input.until; w.clock.now += 15_000) {
-    input.runs.forEach((run, index) => {
-      if (
-        run.startsAfter !== undefined &&
-        w.clock.now >= input.openAt + run.startsAfter * MINUTE &&
-        !w.asked.some((move) => move.taskId === idOf(index))
-      )
-        leave(null, idOf(index));
-    });
     for (const move of w.asked) {
       const since = w.clock.now - move.at;
-      if (since === 4 * MINUTE) w.lands(move.taskId);
+      if (since === 4 * MINUTE) {
+        const record = w.tasks.get(move.taskId);
+        if (record)
+          stopped.push(
+            w.sweep.landing(record, { to: move.to ?? RUNS_ON_THIS_MAC, waited: move.minutes }),
+          );
+        w.lands(move.taskId);
+      }
       if (since === 6 * MINUTE) {
         const index = Number(move.taskId.replace("night-", ""));
         w.waits(
@@ -252,5 +262,6 @@ export async function replayNight(input: {
   return {
     moves: w.asked.map((move) => ({ ...move, run: Number(move.taskId.replace("night-", "")) })),
     mostHeld,
+    stopped: stopped.filter((why) => why !== undefined),
   };
 }

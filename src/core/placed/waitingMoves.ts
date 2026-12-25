@@ -1,10 +1,16 @@
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import type { LoadDemand, LoadRun } from "@shared/load";
+import type { ComputerMove } from "@shared/placement";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { ComputerSaid } from "./hoursEnd";
-import { LINE_WAIT_BOUND_MS, type LineDestination, lineDestinations } from "./lineWait";
+import {
+  LINE_WAIT_BOUND_MS,
+  type LineDestination,
+  type LineReach,
+  lineDestinations,
+} from "./lineWait";
 import { MOVED_PLACE_MS } from "./loadLine";
 
 /**
@@ -61,12 +67,8 @@ export function waitMoveDue(facts: WaitMoveFacts): boolean {
 }
 
 /** What the sweep reaches outside this module. */
-export type WaitingMovesHost = {
+export type WaitingMovesHost = LineReach & {
   now(): number;
-  snapshot(): ComputerResourcesView;
-  takesWork(computerId: string): boolean;
-  /** Whether a computer's own work hours are open now (docs/devices.md, "Work hours"). */
-  inHours(computerId: string | null): boolean;
   task(taskId: string): TaskRecord | undefined;
   /** Every active task, whose moves under way hold room where they go. */
   active(): readonly TaskRecord[];
@@ -75,19 +77,21 @@ export type WaitingMovesHost = {
   movable(record: TaskRecord): boolean;
   /** Nothing but its turn and its waiting run would hold a move of it (`ComputerMoveEligibility.moveWouldWaitFor`). */
   clear(record: TaskRecord): boolean;
-  /** The destinations whose move checks pass for the task now. */
-  able(record: TaskRecord, to: readonly LineDestination[]): Promise<LineDestination[]>;
   /**
    * Where Automatic sends it among `to`, reading the standing directions as a
-   * start does; undefined keeps it where it is.
+   * start does: `stays` keeps it where it is, `unsure` settles nothing.
    */
   choose(
     record: TaskRecord,
     to: readonly (LineDestination & { roomFor: number })[],
-  ): Promise<{ computerId: string | null } | undefined>;
+  ): Promise<{ computerId: string | null } | "stays" | "unsure">;
   /** Writes when, and with what declaration, a move was asked, before it is asked. */
   asked(taskId: string, demand: LoadDemand): void;
-  move(taskId: string, to: string | null, waitedMinutes: number): Promise<unknown>;
+  move(
+    taskId: string,
+    to: string | null,
+    waitedMinutes: number,
+  ): Promise<{ ok: boolean; text: string }>;
 };
 
 /** A task due to move, with the largest processors and memory any of its waiting runs declares. */
@@ -103,10 +107,16 @@ const lineId = (computerId: string | null) => computerId ?? RUNS_ON_THIS_MAC;
 /** The sweep as the resource notices drive it, and what the line's own card then leaves to it. */
 export type WaitingMovesFeed = {
   observe(view: ComputerResourcesView): Promise<void>;
-  /** The app moves this task for a wait by itself, so no card offers it. */
+  /**
+   * The app moves this task for a wait by itself, has yet to try, or was
+   * plainly told to leave it, so no card offers it. One it tried and could
+   * not move is offered.
+   */
   movesItself(taskId: string): boolean;
 };
 
+const lineIds = (to: readonly LineDestination[]) =>
+  to.map(({ computerId }) => lineId(computerId)).join("\n");
 const placeKey = (computerId: string | null, id: string) => `${computerId ?? ""}\n${id}`;
 
 /**
@@ -120,6 +130,8 @@ export class WaitingMoves implements WaitingMovesFeed {
   /** When each task last had a run in a computer's line, by computer and task. */
   private readonly lastIn = new Map<string, number>();
   private readonly checked = new Map<string, { to: string; at: number }>();
+  /** Tasks whose last try settled nothing: no move check passed, the answer was unsure, or the ask was refused. */
+  private readonly unmoved = new Set<string>();
   private looked: number | undefined;
   private looking: Promise<void> | undefined;
 
@@ -141,7 +153,48 @@ export class WaitingMoves implements WaitingMovesFeed {
 
   movesItself(taskId: string): boolean {
     const record = this.host.task(taskId);
-    return record !== undefined && this.host.automatic(record) && !staysPut(record);
+    return (
+      record !== undefined &&
+      !this.unmoved.has(taskId) &&
+      this.host.automatic(record) &&
+      !staysPut(record)
+    );
+  }
+
+  /**
+   * Whether a move the app asked itself may still land, by the rule that
+   * asked it, once its crewmate's turn is over: hours may have closed, a keep
+   * been recorded or the room gone since. One asked for the hours ignores
+   * that computer's line and room, as its ask did. For a wait, its own held
+   * room is not counted against it, nor do runs the app moved there before
+   * it fill the line.
+   */
+  landing(
+    record: TaskRecord,
+    move: Pick<ComputerMove, "to" | "waited">,
+  ): "kept" | "destination" | "unread" | undefined {
+    if (!this.host.automatic(record) || this.host.kept(record)) return "kept";
+    const { computers } = this.host.snapshot();
+    const there = computers.find(({ computerId }) => lineId(computerId) === move.to);
+    if (!there) return "unread";
+    const to = there.computerId;
+    if (this.host.inHours?.(to) === false) return "destination";
+    if (move.waited === undefined) return undefined;
+    if (there.load?.status !== "fresh" || there.reading.status !== "fresh") return "unread";
+    const runs = there.load.runs;
+    const sent = runs.filter((run) => sentForWait(this.host.task(run.taskId), to));
+    const line = { ...there.load, runs: runs.filter((run) => !sent.includes(run)) };
+    const ready = lineDestinations({ computers: [{ ...there, load: line }] }, this.host);
+    const [left] = this.unheld(ready, new Set([record.id, ...sent.map((run) => run.taskId)]));
+    if (!left) return "destination";
+    const demand = record.shape?.wait_move?.demand ?? { cpu: 0, memoryBytes: 0 };
+    // A running one already shows in the reading; one still waiting does not.
+    const queued = sent.filter((run) => run.state === "waiting");
+    const free = (key: keyof LoadDemand) =>
+      left.room[key] - queued.reduce((sum, run) => sum + run.demand[key], 0);
+    return free("cpu") >= demand.cpu && free("memoryBytes") >= demand.memoryBytes
+      ? undefined
+      : "destination";
   }
 
   private note(view: ComputerResourcesView, now: number): void {
@@ -157,7 +210,13 @@ export class WaitingMoves implements WaitingMovesFeed {
         this.lastIn.set(placeKey(computerId, run.taskId), now);
       }
     }
-    for (const [key, at] of this.lastIn) if (now - at > MOVED_PLACE_MS) this.lastIn.delete(key);
+    for (const [key, at] of this.lastIn)
+      if (now - at > MOVED_PLACE_MS) {
+        const taskId = key.slice(key.indexOf("\n") + 1);
+        this.lastIn.delete(key);
+        this.checked.delete(taskId);
+        this.unmoved.delete(taskId);
+      }
   }
 
   private async look(): Promise<void> {
@@ -170,7 +229,11 @@ export class WaitingMoves implements WaitingMovesFeed {
     }
   }
 
-  /** The most urgent task due to move that some computer has room for, longest waiting first. */
+  /**
+   * The most urgent task due to move that some computer has room for, longest
+   * waiting first. One still held by its last check is passed over here, so a
+   * line of tasks that stay put is read once a look, never once per task.
+   */
   private next(tried: ReadonlySet<string>): { due: Due; to: LineDestination[] } | undefined {
     const view = this.host.snapshot();
     const ready = lineDestinations(view, this.host);
@@ -180,9 +243,14 @@ export class WaitingMoves implements WaitingMovesFeed {
     const room = this.unheld(ready);
     for (const each of due) {
       const to = roomFor(room, each);
-      if (to.length > 0) return { due: each, to };
+      if (to.length > 0 && !this.held(each, to)) return { due: each, to };
     }
     return undefined;
+  }
+
+  private held({ record }: Due, to: readonly LineDestination[]): boolean {
+    const last = this.checked.get(record.id);
+    return last?.to === lineIds(to) && this.host.now() - last.at < RECHECK_MS;
   }
 
   private due(view: ComputerResourcesView): Due[] {
@@ -250,13 +318,17 @@ export class WaitingMoves implements WaitingMovesFeed {
    * The room left on each destination once every task the app already sent
    * there for a wait has its own: one still moving, and one that landed whose
    * run has not joined the line yet, for as long as that line keeps its place.
+   * `besides` names tasks a landing counts itself.
    */
-  private unheld(ready: readonly LineDestination[]): LineDestination[] {
+  private unheld(
+    ready: readonly LineDestination[],
+    besides: ReadonlySet<string> = new Set(),
+  ): LineDestination[] {
     const now = this.host.now();
     const room = ready.map((each) => ({ ...each, room: { ...each.room } }));
     for (const record of this.host.active()) {
       const memory = record.shape?.wait_move;
-      if (!memory?.demand) continue;
+      if (!memory?.demand || besides.has(record.id)) continue;
       const move = record.shape?.computer_move;
       const on = record.deviceId ?? null;
       const going =
@@ -279,18 +351,26 @@ export class WaitingMoves implements WaitingMovesFeed {
 
   private async consider(due: Due, to: LineDestination[]): Promise<void> {
     const { record, on } = due;
-    const now = this.host.now();
-    const ids = to.map(({ computerId }) => lineId(computerId)).join("\n");
-    const last = this.checked.get(record.id);
-    if (last?.to === ids && now - last.at < RECHECK_MS) return;
-    this.checked.set(record.id, { to: ids, at: now });
-    const able = await this.host.able(record, to);
-    if (able.length === 0) return;
+    this.checked.set(record.id, { to: lineIds(to), at: this.host.now() });
+    const passed = await this.host.moveDestinations(
+      record.id,
+      to.map(({ computerId, label }) => ({ computerId, label })),
+    );
+    const able = to.filter((each) => passed.some((one) => one.computerId === each.computerId));
+    if (able.length === 0) {
+      this.unmoved.add(record.id);
+      return;
+    }
     const chosen = await this.host.choose(
       record,
       able.map((each) => ({ ...each, roomFor: tasksLike(each.room, due.demand) })),
     );
-    if (!chosen) return;
+    if (chosen === "unsure") {
+      this.unmoved.add(record.id);
+      return;
+    }
+    this.unmoved.delete(record.id);
+    if (chosen === "stays") return;
     // Those reads took time: the run may have started, or the room gone.
     const view = this.host.snapshot();
     const still = this.due(view).find((each) => each.record.id === record.id && each.on === on);
@@ -299,7 +379,11 @@ export class WaitingMoves implements WaitingMovesFeed {
     if (!room.some(({ computerId }) => computerId === chosen.computerId)) return;
     this.host.asked(record.id, still.demand);
     this.checked.delete(record.id);
-    await this.host.move(record.id, chosen.computerId, Math.floor(still.waitedMs / 60_000));
+    const minutes = Math.floor(still.waitedMs / 60_000);
+    const answer = await this.host.move(record.id, chosen.computerId, minutes);
+    if (answer.ok) return;
+    this.unmoved.add(record.id);
+    console.warn(`[load] ${record.key || record.id} was not moved for its wait: ${answer.text}`);
   }
 }
 
@@ -307,6 +391,19 @@ export class WaitingMoves implements WaitingMovesFeed {
 function staysPut(record: TaskRecord): boolean {
   const stays = record.shape?.wait_move?.stays;
   return stays !== undefined && stays === (record.deviceId ?? null);
+}
+
+/** Whether the app moved the task to this computer for a wait. */
+function sentForWait(record: TaskRecord | undefined, on: string | null): boolean {
+  const memory = record?.shape?.wait_move;
+  return (
+    record !== undefined &&
+    (record.deviceId ?? null) === on &&
+    memory?.asked !== undefined &&
+    memory.landed !== undefined &&
+    memory.landed >= memory.asked &&
+    memory.stays === undefined
+  );
 }
 
 /** The destinations with room for a task's waiting runs, never the computer it waits on. */

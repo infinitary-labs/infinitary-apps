@@ -2253,7 +2253,9 @@
     <string name="crewmateMoveRefusedBranchTaken">Větev %1$s je v tomto projektu na počítači %2$s už obsazená, a přesun ji proto nechal beze změny. Úkol se tam přesune, jakmile ta větev zmizí nebo bude patřit tomuto úkolu.</string>
     <string name="crewmateMoveRefusedClosed">Dřívější konverzace tohoto úkolu tam, kam se přesouvá, byla uzavřena a ještě nebyla odstraněna, takže nepřijímá žádnou přesunutou práci. Úkol se tam přesune, jakmile bude ta konverzace odstraněna.</string>
     <string name="crewmateMoveRefusedFolder">Složka, do které má jít pracovní kopie tohoto úkolu, obsahuje jinou práci, a přesun ji proto nechal beze změny. Úkol se tam přesune, jakmile ta složka zmizí.</string>
+    <string name="crewmateMoveRefusedKept">Úkol byl před přesunem ponechán na počítači %1$s.</string>
     <string name="crewmateMoveRefusedNoAccount">Počítač %1$s nemá žádný přihlášený účet, který by poskytoval model %2$s se zbývajícím limitem. Úkol se tam přesune, jakmile takový účet bude mít.</string>
+    <string name="crewmateMoveRefusedNoLonger">Na konci jeho kola ho už %1$s nemohl převzít: byl mimo své hodiny, zaneprázdněný nebo bez volné kapacity.</string>
     <string name="crewmateMoveRefusedNoRepository">Počítač %1$s nemá žádný repozitář pro práci tohoto úkolu, takže se úkol nemohl přesunout.</string>
     <string name="crewmateMoveRefusedOtherOrigin">Počítač, na který se úkol přesouvá, má klon projektu z jiné adresy. Úkol se tam přesune, jakmile bude tento klon odstraněn.</string>
     <string name="crewmateMoveRefusedSpace">Na počítači, na který se úkol přesouvá, je tam, kam má jít pracovní kopie úkolu, volných %1$s, ale práce úkolu potřebuje asi %2$s. Úkol se tam přesune, jakmile se tolik místa uvolní.</string>
@@ -9776,7 +9778,7 @@
     <string name="settingsRunbooksYours">Vaše</string>
     <string name="settingsRunbooksYoursEmpty">Tady se zobrazí postupy, které přidáte nebo vytvoříte s prvním důstojníkem.</string>
     <string name="settingsRunsOnAnotherUser">Jako jiný uživatel</string>
-    <string name="settingsRunsOnAutomaticDescription">Pro každý nový úkol vybere kompatibilní počítač s volnou kapacitou. Spuštěný úkol tam už zůstane.</string>
+    <string name="settingsRunsOnAutomaticDescription">Pro každý nový úkol vybere kompatibilní počítač s volnou kapacitou. Spuštěný úkol tam zůstane, pokud neskončí hodiny toho počítače nebo jeho náročný běh nečeká ve frontě příliš dlouho.</string>
     <string name="settingsRunsOnAutomatically">automaticky</string>
     <string name="settingsRunsOnDescription">Kde běží jeho úkoly. Když je ten počítač mimo dosah, úkoly čekají a nikdy se místo toho nespustí na tomto počítači.</string>
     <string name="settingsRunsOnLabel">Běží na</string>

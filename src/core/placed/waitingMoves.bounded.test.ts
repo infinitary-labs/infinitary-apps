@@ -176,11 +176,12 @@ async function movesOf(look: Look): Promise<(string | null)[]> {
     kept: () => look.kept,
     movable: () => look.movable,
     clear: () => look.holds !== "review",
-    able: async (_record, to) => (look.able ? [...to] : []),
-    choose: async (_record, to) => (look.choice === "go" ? to[0] : undefined),
+    moveDestinations: async (_taskId, to) => (look.able ? to : []),
+    choose: async (_record, to) => (look.choice === "go" && to[0] ? to[0] : "stays"),
     asked: () => {},
     move: async (_id, to) => {
       moves.push(to);
+      return { ok: true, text: "" };
     },
   }).observe(view);
   return moves;
@@ -254,4 +255,96 @@ describe("four looks at one task", () => {
     expect(runs).toBe(9 ** 3);
     expect(again).toBeGreaterThan(0);
   }, 120_000);
+});
+
+/** What a move asked before still meets when its crewmate's turn ends, each value with the answer it alone gives. */
+const LANDINGS = {
+  hours: [
+    ["open", undefined],
+    ["closed", "destination"],
+  ],
+  takesWork: [
+    [true, undefined],
+    [false, "destination"],
+  ],
+  kept: [
+    [false, undefined],
+    [true, "kept"],
+  ],
+  named: [
+    [false, undefined],
+    [true, "kept"],
+  ],
+  // Another run fills the line; one the app moved there only takes its room, 2 of 8.96 processors.
+  line: [
+    ["empty", undefined],
+    ["busy", "destination"],
+    ["ours", undefined],
+    ["unread", "unread"],
+  ],
+  demand: [
+    [6.9, undefined],
+    [7, undefined],
+    [9, "destination"],
+  ],
+} as const;
+
+describe("a move asked for a wait, once the turn ends", () => {
+  it("lands exactly where it could still be asked, over every combination", () => {
+    let landings = 0;
+    for (const [hours, whenHours] of LANDINGS.hours)
+      for (const [takesWork, whenTaken] of LANDINGS.takesWork)
+        for (const [kept, whenKept] of LANDINGS.kept)
+          for (const [named, whenNamed] of LANDINGS.named)
+            for (const [line, whenLine] of LANDINGS.line)
+              for (const [cpu, whenDemand] of LANDINGS.demand) {
+                const w = waitingWorld({
+                  start: NOW,
+                  overrides: {
+                    takesWork: () => takesWork,
+                    inHours: (id) => id === null || hours === "open",
+                  },
+                });
+                const demand = { cpu, memoryBytes: GIB };
+                w.waits({ taskId: "ledger", demand, joined: NOW - 45 * MINUTE });
+                w.tasks.placement.waitMoveAsked("ledger", demand);
+                if (line === "busy" || line === "ours") {
+                  const meter = { cpu: 2, memoryBytes: GIB };
+                  w.waits({ taskId: "meter", demand: meter, joined: NOW }, OTHER);
+                  if (line === "ours") {
+                    w.tasks.placement.waitMoveAsked("meter", meter);
+                    const back = {
+                      from: OTHER,
+                      by: "firstmate",
+                      at: NOW,
+                      phase: "moving",
+                    } as const;
+                    w.lands("meter", { ...back, to: "this-mac", waited: 40 });
+                    w.lands("meter", { ...back, from: "this-mac", to: OTHER, waited: 40 });
+                  }
+                }
+                if (line === "unread") w.unread.add(OTHER);
+                if (kept) w.kept.add("ledger");
+                if (named) w.named.add("ledger");
+                const record = w.tasks.get("ledger");
+                if (!record) throw new Error("The task is gone");
+                const full = line === "ours" && cpu === 7 ? "destination" : undefined;
+                const expected =
+                  whenKept ??
+                  whenNamed ??
+                  whenHours ??
+                  (whenLine === "unread" ? "unread" : undefined) ??
+                  whenTaken ??
+                  whenLine ??
+                  whenDemand ??
+                  full;
+                expect(w.sweep.landing(record, { to: OTHER, waited: 45 })).toBe(expected);
+                // One asked for the hours reads neither the line nor the room.
+                expect(w.sweep.landing(record, { to: OTHER })).toBe(
+                  whenKept ?? whenNamed ?? whenHours,
+                );
+                landings += 1;
+              }
+    expect(landings).toBe(2 ** 4 * 4 * 3);
+  }, 60_000);
 });

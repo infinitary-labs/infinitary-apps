@@ -35,7 +35,7 @@ import { seedQuotaFixture } from "./quotaFixtures";
 import { openRecord, recordCard, recordFrame, showRecordTab } from "./rails";
 import { homeSchedulerOn, LOAD_RUN_READY, LOAD_RUN_RELEASE } from "./scenarios/loadRun";
 import { MOVED_RUN_MARKER, movedLoadRun } from "./scenarios/movedLoadRun";
-import { WAITING_RUN_MARKER, waitingRun } from "./scenarios/waitingRun";
+import { WAITING_RUN_GOES_ON, WAITING_RUN_MARKER, waitingRun } from "./scenarios/waitingRun";
 import { starterFor } from "./starters";
 import { pressWindowKey, typeInto } from "./windowKeys";
 
@@ -396,4 +396,55 @@ test("a heavy run that waited half an hour in a full line moves its task to the 
     if (existsSync(namedCopy)) writeFileSync(join(namedCopy, LOAD_RUN_RELEASE), "done");
   }
   await expect.poll(() => lineHere(page, named.id), { timeout: 60_000 }).toEqual([]);
+});
+
+test("a move asked for a wait ends where its task is when the other computer's hours close before the turn does", async () => {
+  test.setTimeout(420_000);
+  const { app, page, deviceId } = await homeAndMini();
+  const mock = app.mockProvider;
+  if (!mock) throw new Error("The stand-in provider did not start.");
+  const closed = closedNow(new Date());
+  const hours = (at: WorkHours | null) =>
+    page.evaluate(([id, value]) => window.infinitary.devices.setHours(id, value), [
+      deviceId,
+      at,
+    ] as const);
+  await hours(closed);
+  const task = await start(app, {
+    project: "website",
+    runsOn: AUTOMATIC_COMPUTER,
+    title: "Build the site for the spring page",
+    words: `Spring page: ${WAITING_RUN_MARKER} ${WAITING_RUN_GOES_ON}.`,
+  });
+  await expect.poll(() => mock.heldRequests(), { timeout: 90_000 }).toBe(1);
+  const restore = await failHomeReading(app);
+  const here = join(app.userDataDir, "worktrees", task.id);
+  try {
+    mock.releaseHeldCrew();
+    await expect.poll(() => lineHere(page, task.id), { timeout: 60_000 }).toEqual(["waiting"]);
+    await expect.poll(() => mock.heldRequests(), { timeout: 60_000 }).toBe(1);
+    await hours(null);
+    await clockAhead(app, 31 * MINUTE);
+    await expect
+      .poll(async () => (await view(page, task.id))?.computerMove, { timeout: 60_000 })
+      .toBeDefined();
+
+    await hours(closed);
+    mock.releaseHeldCrew();
+    await expect
+      .poll(async () => (await view(page, task.id))?.computerMove, { timeout: 90_000 })
+      .toBeUndefined();
+    expect((await view(page, task.id))?.executionDeviceId ?? null).toBeNull();
+    const entry = (await page.evaluate(() => window.infinitary.devices.list())).find(
+      (each) => each.id === deviceId,
+    );
+    const reason = m.crewmateMoveRefusedNoLonger({ computer: entry?.name ?? "" });
+    expect((await activity(page, task.id)).some((line) => line.includes(reason))).toBe(true);
+    // Its run has its place back in this computer's line.
+    await expect.poll(() => lineHere(page, task.id), { timeout: 60_000 }).toEqual(["waiting"]);
+  } finally {
+    await restore();
+    if (existsSync(here)) writeFileSync(join(here, LOAD_RUN_RELEASE), "done");
+  }
+  await expect.poll(() => lineHere(page, task.id), { timeout: 60_000 }).toEqual([]);
 });

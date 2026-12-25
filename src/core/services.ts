@@ -1303,13 +1303,7 @@ async function buildServices(
     workPosture: (record) => supervisor.postures.workPosture(record),
     onHomeMac: (id) => homeDevices.pairing.onThisMac(id),
     broadcast: broadcastEvent,
-    waitingMoves: waitingMovesOf({
-      tasks,
-      crew: supervisor,
-      automatic: automaticPlacement,
-      work: workDevices,
-      snapshot: () => homeDevices.computerResourceFeed.snapshot(),
-    }),
+    waitingMoves: waitingMovesOf({ tasks, crew: supervisor, automatic: automaticPlacement }),
   });
   // The freeze recorder, in alpha builds only (docs/freeze-recorder.md).
   const freezeRecorder = startHomeFreezeRecorder({

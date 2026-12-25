@@ -2,6 +2,7 @@ import { HERE } from "@shared/deviceNames";
 import { describe, expect, it, vi } from "vitest";
 import { computerMoveHome, MINI, REAL_GIT_WAIT } from "../../../tests/helpers/computerMoveHome";
 import { fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
+import type { AppMoveCheck } from "./computerMoves";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -22,7 +23,10 @@ describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
 
   it("waits for the turn's end, then moves, saying how long the run waited and where", async () => {
     const h = await startedHere();
-    h.tasks.placement.setHoursWatch(h.taskId, { watched: true });
+    // Start now named no computer, so the hours where the app moves it hold again.
+    h.tasks.placement.setHoursWatch(h.taskId, { watched: true, startNow: true });
+    let standing: ReturnType<AppMoveCheck> = "unread";
+    h.supervisor.moves.checksAppMoves(() => standing);
     h.tasks.placement.waitMoveAsked(h.taskId, { cpu: 4, memoryBytes: 8 * 1024 ** 3 });
     const asked = await h.supervisor.moves.requestComputerMove(
       h.taskId,
@@ -43,7 +47,12 @@ describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
     });
 
     h.crewmate.finishPrompt();
-    await vi.waitFor(() => {
+    // With no fresh reading of that computer it waits.
+    await h.supervisor.moves.driveComputerMoves();
+    expect(h.tasks.get(h.taskId)?.deviceId ?? null).toBeNull();
+    standing = undefined;
+    await vi.waitFor(async () => {
+      await h.supervisor.moves.driveComputerMoves();
       expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
       expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined();
     }, REAL_GIT_WAIT);
@@ -63,6 +72,48 @@ describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
     expect(shape?.hours_watch).toEqual({ watched: true });
     await h.supervisor.disposeAll();
   });
+
+  // "this machine's automatic routing only takes work during those hours" and
+  // "unless you named or kept its computer": both hold when the turn ends too.
+  it.each([
+    [
+      "that computer's hours closed",
+      "destination",
+      { waited: 47 },
+      "Kun's Mac mini could no longer take it",
+    ],
+    ["the task was kept", "kept", { waited: 47 }, "The task was kept on"],
+    [
+      "a move for the hours meets closed hours",
+      "destination",
+      { workHours: true },
+      "Kun's Mac mini could no longer take it",
+    ],
+  ] as const)(
+    "stays where it is when, before its turn ended, %s",
+    async (_what, stopped, own, words) => {
+      const h = await startedHere();
+      h.supervisor.moves.checksAppMoves(() => stopped);
+      const asked = await h.supervisor.moves.requestComputerMove(
+        h.taskId,
+        MINI,
+        "firstmate",
+        [],
+        false,
+        undefined,
+        own,
+      );
+      expect(asked.ok).toBe(true);
+      h.crewmate.finishPrompt();
+      await vi.waitFor(async () => {
+        await h.supervisor.moves.driveComputerMoves();
+        expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined();
+      }, REAL_GIT_WAIT);
+      expect(h.tasks.get(h.taskId)?.deviceId ?? null).toBeNull();
+      expect(h.tasks.timeline(h.taskId).some((event) => event.text.includes(words))).toBe(true);
+      await h.supervisor.disposeAll();
+    },
+  );
 
   it("keeps the task where it is, for later waits too, once the captain cancels it", async () => {
     const h = await startedHere();

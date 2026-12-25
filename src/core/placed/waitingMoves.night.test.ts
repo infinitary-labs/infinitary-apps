@@ -49,6 +49,8 @@ describe("a night with 26 runs waiting while another computer opens at 2:00 AM",
       expect(night.moves.map((move) => move.run)).not.toContain(untouched);
     expect(night.mostHeld.cpu).toBeLessThanOrEqual(14 * 0.8 * 0.8);
     expect(night.mostHeld.memoryBytes).toBeLessThanOrEqual(13.6 * 1024 ** 3);
+    // Moves asked together land together: one never fills the line against the next.
+    expect(night.stopped).toEqual([]);
     // More than the first round: the other computer takes work again once its line empties.
     expect(new Set(night.moves.map((move) => move.at)).size).toBeGreaterThan(1);
   });

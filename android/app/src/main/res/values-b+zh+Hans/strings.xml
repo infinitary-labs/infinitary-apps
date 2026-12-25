@@ -1992,7 +1992,9 @@
     <string name="crewmateMoveRefusedBranchTaken">分支 %1$s 在 %2$s 上的这个项目里已被占用，所以移动保持原样。等这个分支不在了或属于这个任务后，任务就会移过去。</string>
     <string name="crewmateMoveRefusedClosed">这个任务在要移到的地方的上一个对话已关闭但尚未移除，所以不接收移来的工作。等那个对话移除后，任务就会移过去。</string>
     <string name="crewmateMoveRefusedFolder">这个任务的工作副本要放的文件夹里有其他工作，所以移动保持原样。等这个文件夹不在了，任务就会移过去。</string>
+    <string name="crewmateMoveRefusedKept">任务在移动前已被留在 %1$s。</string>
     <string name="crewmateMoveRefusedNoAccount">%1$s 上没有已登录、提供 %2$s 且还有额度的账户。等有这样的账户后，任务就会移过去。</string>
+    <string name="crewmateMoveRefusedNoLonger">本轮结束时，%1$s 已无法接手：它不在时段内、正忙或余量不足。</string>
     <string name="crewmateMoveRefusedNoRepository">%1$s 上没有这个任务工作所用的仓库，所以无法移动。</string>
     <string name="crewmateMoveRefusedOtherOrigin">要移到的电脑保存着一个来自其他地址的项目克隆。等那个克隆移除后，任务就会移过去。</string>
     <string name="crewmateMoveRefusedSpace">要移到的电脑在放任务工作副本的地方还有 %1$s 可用空间，而任务的工作大约需要 %2$s。等空出这么多空间后，任务就会移过去。</string>
@@ -8888,7 +8890,7 @@
     <string name="settingsRunbooksYours">你的</string>
     <string name="settingsRunbooksYoursEmpty">你添加的或与大副一起制作的操作手册会显示在这里。</string>
     <string name="settingsRunsOnAnotherUser">以另一个用户身份</string>
-    <string name="settingsRunsOnAutomaticDescription">为每个新任务选择一台兼容且有余量的电脑。已开始的任务会留在那里。</string>
+    <string name="settingsRunsOnAutomaticDescription">为每个新任务选择一台兼容且有余量的电脑。已开始的任务会留在那里，除非那台电脑的时段结束，或任务的繁重运行排队等得太久。</string>
     <string name="settingsRunsOnAutomatically">自动</string>
     <string name="settingsRunsOnDescription">它的任务运行的地方。那台电脑无法联系时，任务会等待，绝不会改在这台电脑上运行。</string>
     <string name="settingsRunsOnLabel">运行于</string>

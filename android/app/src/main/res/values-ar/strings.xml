@@ -2427,7 +2427,9 @@
     <string name="crewmateMoveRefusedBranchTaken">الفرع %1$s مستخدم في هذا المشروع على %2$s، لذلك تركه النقل كما كان. تنتقل المهمة إلى هناك حين يزول هذا الفرع أو يصبح لهذه المهمة.</string>
     <string name="crewmateMoveRefusedClosed">أُغلقت المحادثة السابقة لهذه المهمة حيث تنتقل ولم تُحذف بعد، لذلك لا تستلم عملًا منقولًا. تنتقل المهمة إلى هناك حين تُحذف تلك المحادثة.</string>
     <string name="crewmateMoveRefusedFolder">المجلد الذي تذهب إليه نسخة عمل هذه المهمة يحوي عملًا آخر، لذلك تركه النقل كما كان. تنتقل المهمة إلى هناك حين يزول هذا المجلد.</string>
+    <string name="crewmateMoveRefusedKept">أُبقيت المهمة على %1$s قبل أن تنتقل.</string>
     <string name="crewmateMoveRefusedNoAccount">لا يوجد على %1$s حساب مسجّل الدخول يقدّم %2$s وبقيت له حصة. تنتقل المهمة إلى هناك حين يتوفر حساب كهذا.</string>
+    <string name="crewmateMoveRefusedNoLonger">عند نهاية دورها لم يعد بإمكان %1$s أخذها: كان خارج ساعاته أو مشغولًا أو لا متسع فيه.</string>
     <string name="crewmateMoveRefusedNoRepository">لا يوجد على %1$s مستودع لعمل هذه المهمة، لذلك تعذّر نقلها.</string>
     <string name="crewmateMoveRefusedOtherOrigin">يحتفظ الحاسوب الذي تنتقل إليه باستنساخ للمشروع من عنوان آخر. تنتقل المهمة إلى هناك حين يُحذف هذا الاستنساخ.</string>
     <string name="crewmateMoveRefusedSpace">لدى الحاسوب الذي تنتقل إليه %1$s فارغة حيث تذهب نسخة عمل المهمة، ويحتاج عمل المهمة إلى نحو %2$s. تنتقل المهمة إلى هناك حين تتوفر هذه المساحة.</string>
@@ -10368,7 +10370,7 @@
     <string name="settingsRunbooksYours">أدلتك</string>
     <string name="settingsRunbooksYoursEmpty">تظهر هنا أدلة التشغيل التي تضيفها أو تصنعها مع نائب القبطان.</string>
     <string name="settingsRunsOnAnotherUser">باسم مستخدم آخر</string>
-    <string name="settingsRunsOnAutomaticDescription">اختيار حاسوب متوافق فيه متسع لكل مهمة جديدة. المهمة التي بدأت تبقى هناك.</string>
+    <string name="settingsRunsOnAutomaticDescription">اختيار حاسوب متوافق فيه متسع لكل مهمة جديدة. المهمة التي بدأت تبقى هناك ما لم تنتهِ ساعات ذلك الحاسوب أو يطل انتظار تشغيلها الثقيل في الطابور.</string>
     <string name="settingsRunsOnAutomatically">تلقائيًا</string>
     <string name="settingsRunsOnDescription">حيث تعمل مهامه. ما دام ذلك الحاسوب خارج المتناول تنتظر، ولا تعمل على هذا الحاسوب بدلًا منه أبدًا.</string>
     <string name="settingsRunsOnLabel">تعمل على</string>

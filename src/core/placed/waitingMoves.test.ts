@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { HERE_IN, PLACE_SAID } from "@shared/deviceNames";
 import { inLanguage } from "@shared/i18n/current";
 import { wordSaid } from "@shared/i18n/said";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { waitMoveLine } from "./waitingMoves";
 import { GIB, MINUTE, OTHER, waitingWorld } from "./waitingMovesTestKit";
 
@@ -78,6 +78,54 @@ describe("a task the captain placed", () => {
     await w.look();
     expect(w.asked).toHaveLength(1);
   });
+});
+
+/**
+ * The plan replaced the line's move card only for the moves the app makes, so
+ * a task it could not settle is still offered there; the review of that change
+ * found such tasks left out.
+ */
+describe("what the line's card then offers", () => {
+  const row = { taskId: "ledger", demand: { cpu: 2, memoryBytes: GIB }, joined: waited(40) };
+
+  it.each([
+    ["the answer was unsure", { choose: async () => "unsure" as const }, false],
+    ["no move check passed", { moveDestinations: async () => [] }, false],
+    [
+      "the ask was refused",
+      { move: async () => ({ ok: false, text: "Its disk is full." }) },
+      false,
+    ],
+    ["the answer kept it", { choose: async () => "stays" as const }, true],
+  ])("leaves a task to the app only when that settles it: %s", async (_why, overrides, itself) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const w = waitingWorld({ start: NOW, overrides });
+    w.waits(row);
+    expect(w.sweep.movesItself("ledger")).toBe(true);
+    await w.look();
+    expect(w.sweep.movesItself("ledger")).toBe(itself);
+    warn.mockRestore();
+  });
+});
+
+// docs/heavy-runs.md: what the line reads costs in proportion to the tasks in it (INF-17248).
+it("reads the lines once a look while every waiting task was already answered", async () => {
+  let reads = 0;
+  const w = waitingWorld({ start: NOW, overrides: { choose: async () => "stays" } });
+  for (let index = 0; index < 20; index++)
+    w.waits({
+      taskId: `meter-${index}`,
+      demand: { cpu: 2, memoryBytes: GIB },
+      joined: waited(40),
+    });
+  w.onSnapshot(() => {
+    reads += 1;
+  });
+  await w.look();
+  reads = 0;
+  w.clock.now += MINUTE;
+  await w.look();
+  expect(reads).toBe(1);
 });
 
 describe("the line in Activity", () => {

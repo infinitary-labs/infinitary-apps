@@ -79,6 +79,8 @@ export class ComputerMoves {
   private readonly computerMoveOperations = new Set<Promise<void>>();
   private readonly moveFact = Symbol("computer move facts");
   readonly eligibility: ComputerMoveEligibility;
+  /** Set once the resource readings it needs are attached (`waitingMovesOf`); until then a move for a wait waits. */
+  appMoveCheck: AppMoveCheck | undefined;
   /** Where heavy runs that left a line for a move go when it ends, and the crewmate's word of it. */
   private readonly movedPlaces: MovedPlaces;
 
@@ -632,6 +634,15 @@ export class ComputerMoves {
       this.host.broadcastCrewCounts();
       return false;
     }
+    // Read last: hours may have closed, or a keep been recorded, since it was asked.
+    const stands = refusal ? undefined : this.appMoveStands(taskId, move);
+    if (stands === "unread") {
+      this.computerMoving.delete(taskId);
+      this.giveBackTaken(taskId);
+      this.host.broadcastCrewCounts();
+      return false;
+    }
+    refusal ??= stands;
     if (refusal) {
       this.computerMoving.delete(taskId);
       this.refuseMove(taskId, move, refusal);
@@ -956,6 +967,23 @@ export class ComputerMoves {
    * typed fact a move that did not finish sends, with the refusal's words
    * as its reason.
    */
+  /** Whether a move the app asked itself may still land, by the rule it was asked by; the captain's always may. */
+  private appMoveStands(taskId: string, move: ComputerMove): LandingRefusal | "unread" | undefined {
+    if (!move.hours && move.waited === undefined) return undefined;
+    const record = this.options.tasks.get(taskId);
+    if (!record || (!this.appMoveCheck && move.waited !== undefined)) return "unread";
+    const stopped = this.appMoveCheck?.(record, move);
+    if (stopped === undefined || stopped === "unread") return stopped;
+    return {
+      kind: "placement",
+      text: englishOf(
+        stopped === "kept"
+          ? said("crewmateMoveRefusedKept", { computer: this.computerName(move.from) })
+          : said("crewmateMoveRefusedNoLonger", { computer: this.computerName(move.to) }),
+      ),
+    };
+  }
+
   private refuseMove(taskId: string, move: ComputerMove, refusal: LandingRefusal): void {
     const record = this.options.tasks.get(taskId);
     if (!record || !this.sameMove(taskId, move)) return;
@@ -1176,6 +1204,16 @@ function computerSaid(id: string, name: string): ComputerSaid {
 
 /** Why the app asks a move itself: the hours ended there, or a heavy run waited there, in minutes. */
 export type AppMoveCause = { direction?: string; workHours?: true } | { waited: number };
+
+/**
+ * Whether a move the app asked itself may still land: `kept` once its computer
+ * was named or kept meanwhile, `destination` once the computer it goes to may
+ * not take it, `unread` while that computer has no fresh reading.
+ */
+export type AppMoveCheck = (
+  record: TaskRecord,
+  move: ComputerMove,
+) => "kept" | "destination" | "unread" | undefined;
 
 /** A move the app asked itself, as Activity and the feed say it. */
 function appMoveLine(

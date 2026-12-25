@@ -59,7 +59,7 @@ async function target(
     const first = await w.placement.moveTarget(record, to);
     const again = await w.placement.moveTarget(record, to);
     expect(again).toEqual(first);
-    return { to: first?.computerId, asks };
+    return { to: typeof first === "string" ? first : first.computerId, asks };
   } finally {
     w.dispose();
   }
@@ -76,12 +76,12 @@ describe("where a waiting task may move, by a native decision model such as Jev"
       question === "computer"
         ? answered(/"(on[a-z]*)":"This task belongs on Kun's MacBook Pro/.exec(about)?.[1] ?? "")
         : answered("wait");
-    expect((await target(true, answer)).to).toBeUndefined();
+    expect((await target(true, answer)).to).toBe("stays");
   });
 
   it("stays on an unsure or failed answer", async () => {
-    expect((await target(true, () => UNSURE)).to).toBeUndefined();
-    expect((await target(true, () => undefined)).to).toBeUndefined();
+    expect((await target(true, () => UNSURE)).to).toBe("unsure");
+    expect((await target(true, () => undefined)).to).toBe("unsure");
   });
 });
 
@@ -100,11 +100,11 @@ describe("where a waiting task may move, by a chat model", () => {
   });
 
   it.each([
-    ["never allow it there", answered("avoid")],
-    ["do not allow it there now", answered("notnow")],
-    ["are unclear about it", UNSURE],
-  ])("stays when the directions %s", async (_what, mini) => {
-    expect((await target(false, signals(mini))).to).toBeUndefined();
+    ["never allow it there", answered("avoid"), "stays"],
+    ["do not allow it there now", answered("notnow"), "stays"],
+    ["are unclear about it", UNSURE, "unsure"],
+  ])("does not move when the directions %s", async (_what, mini, to) => {
+    expect((await target(false, signals(mini))).to).toBe(to);
   });
 });
 

@@ -489,20 +489,35 @@ export const MOVE_CROSSING = {
     },
   },
   computerChoice: {
-    store:
-      "The captain's keep in line, the hours a direction gives the computer, and what the app's moves for a wait remember",
-    where: { record: ["line_kept", "hours_watch", "wait_move"] },
+    store: "The captain's keep in line, and the hours a direction gives the computer",
+    where: { record: ["line_kept", "hours_watch"] },
     computer: {
       staysBehind:
-        "each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch",
+        "each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold",
     },
     home: {
       staysBehind:
-        "each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch",
+        "each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold",
     },
     away: {
       staysBehind:
-        "each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch",
+        "each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold",
+    },
+  },
+  waitMoves: {
+    store: "What the app's moves for a wait in line remember",
+    where: { record: ["wait_move"] },
+    computer: {
+      crosses:
+        "when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer",
+    },
+    home: {
+      crosses:
+        "when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer",
+    },
+    away: {
+      crosses:
+        "when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer",
     },
   },
 } as const satisfies Record<string, CrossingRow>;

@@ -2079,7 +2079,9 @@
     <string name="crewmateMoveRefusedBranchTaken">Der Branch %1$s ist in diesem Projekt auf %2$s vergeben, deshalb hat der Umzug ihn so gelassen, wie er war. Die Aufgabe zieht dorthin um, sobald dieser Branch weg ist oder dieser Aufgabe gehört.</string>
     <string name="crewmateMoveRefusedClosed">Die frühere Unterhaltung dieser Aufgabe dort, wohin sie umzieht, wurde geschlossen und ist noch nicht entfernt, deshalb nimmt sie keine umgezogene Arbeit an. Die Aufgabe zieht dorthin um, sobald diese Unterhaltung entfernt ist.</string>
     <string name="crewmateMoveRefusedFolder">Der Ordner, in den die Arbeitskopie dieser Aufgabe kommt, enthält andere Arbeit, deshalb hat der Umzug ihn so gelassen, wie er war. Die Aufgabe zieht dorthin um, sobald dieser Ordner weg ist.</string>
+    <string name="crewmateMoveRefusedKept">Die Aufgabe wurde vor dem Umzug auf %1$s behalten.</string>
     <string name="crewmateMoveRefusedNoAccount">%1$s hat kein angemeldetes Konto, das %2$s mit verbleibendem Kontingent bereitstellt. Die Aufgabe zieht dorthin um, sobald eines das tut.</string>
+    <string name="crewmateMoveRefusedNoLonger">Am Ende ihres Zugs konnte %1$s sie nicht mehr übernehmen: Der Computer war außerhalb seiner Zeiten, schon beschäftigt oder ohne genug Platz.</string>
     <string name="crewmateMoveRefusedNoRepository">%1$s hat kein Repository für die Arbeit dieser Aufgabe, deshalb konnte sie nicht umziehen.</string>
     <string name="crewmateMoveRefusedOtherOrigin">Der Computer, auf den sie umzieht, hat einen Klon des Projekts von einer anderen Adresse. Die Aufgabe zieht dorthin um, sobald dieser Klon entfernt ist.</string>
     <string name="crewmateMoveRefusedSpace">Der Computer, auf den sie umzieht, hat %1$s frei, wo die Arbeitskopie der Aufgabe hinkommt, und die Arbeit der Aufgabe braucht etwa %2$s. Die Aufgabe zieht dorthin um, sobald so viel frei ist.</string>
@@ -9184,7 +9186,7 @@
     <string name="settingsRunbooksYours">Deine</string>
     <string name="settingsRunbooksYoursEmpty">Leitfäden, die du hinzufügst oder mit deinem ersten Offizier erstellst, erscheinen hier.</string>
     <string name="settingsRunsOnAnotherUser">Als anderer Benutzer</string>
-    <string name="settingsRunsOnAutomaticDescription">Wähl für jede neue Aufgabe einen passenden Computer mit freiem Platz. Eine gestartete Aufgabe bleibt dort.</string>
+    <string name="settingsRunsOnAutomaticDescription">Wähl für jede neue Aufgabe einen passenden Computer mit freiem Platz. Eine gestartete Aufgabe bleibt dort, außer die Zeiten dieses Computers enden oder ihr aufwendiger Lauf wartet zu lange in der Warteschlange.</string>
     <string name="settingsRunsOnAutomatically">automatisch</string>
     <string name="settingsRunsOnDescription">Wo seine Aufgaben laufen. Solange dieser Computer außer Reichweite ist, warten sie und laufen nie stattdessen auf diesem Computer.</string>
     <string name="settingsRunsOnLabel">Läuft auf</string>

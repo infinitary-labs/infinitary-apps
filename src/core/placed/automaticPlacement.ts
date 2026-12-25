@@ -1198,20 +1198,21 @@ export class AutomaticPlacement {
    * the question a start asks, with that computer busy and each of `to` with
    * room, so the standing directions and the task's own words hold for a move
    * as they do for a start. With the use off the one with the most room takes
-   * it. Undefined keeps it where it is: the answer says so, or is unsure while
-   * some direction applies that might.
+   * it. `stays` is an answer that keeps it where it is; `unsure` one that
+   * settles nothing while some direction applies that might.
    */
   async moveTarget(
     record: TaskRecord,
     to: readonly { computerId: string | null; roomFor: number }[],
-  ): Promise<{ computerId: string | null } | undefined> {
+  ): Promise<{ computerId: string | null } | "stays" | "unsure"> {
     const most = to.reduce<(typeof to)[number] | undefined>(
       (best, each) => (best && best.roomFor >= each.roomFor ? best : each),
       undefined,
     );
     const repo = record.repoId ? this.options.repo(record.repoId) : undefined;
     const chooser = this.options.chooser;
-    if (!most || !repo || !chooser?.allowed()) return most;
+    if (!most) return "stays";
+    if (!repo || !chooser?.allowed()) return most;
     const on = record.deviceId ?? null;
     const asked = [on, ...to.map((each) => each.computerId)]
       .map((id) => id ?? "")
@@ -1250,12 +1251,14 @@ export class AutomaticPlacement {
         answer,
       });
     }
-    if (!answer?.sure && chooser.alone?.(repo) !== false) return undefined;
+    if (!answer?.sure && chooser.alone?.(repo) !== false) return "unsure";
     if (!answer?.pick) return most;
     const picked = answer.pick;
-    return picked.mode === "start"
-      ? to.find((each) => each.computerId === picked.computerId)
-      : undefined;
+    const picks =
+      picked.mode === "start"
+        ? to.find((each) => each.computerId === picked.computerId)
+        : undefined;
+    return picks ?? "stays";
   }
 
   /** "GitHub" for github.com, else the host's own address (`forgePlace`). */

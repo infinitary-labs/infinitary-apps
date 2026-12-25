@@ -1728,7 +1728,9 @@
 "crewmateMoveRefusedBranchTaken" = "The branch %1$@ is taken in this project on %2$@, so the move left it as it was. The task moves there once that branch is gone or is this task's.";
 "crewmateMoveRefusedClosed" = "This task's earlier conversation where it moves was closed and is not removed yet, so it takes no moved work. The task moves there once that conversation is removed.";
 "crewmateMoveRefusedFolder" = "The folder where this task's working copy goes holds other work, so the move left it as it was. The task moves there once that folder is gone.";
+"crewmateMoveRefusedKept" = "The task was kept on %1$@ before it moved.";
 "crewmateMoveRefusedNoAccount" = "%1$@ has no signed-in account that serves %2$@ with allowance left. The task moves there once one does.";
+"crewmateMoveRefusedNoLonger" = "By the end of its turn, %1$@ could no longer take it: it was outside its hours, already busy or short of room.";
 "crewmateMoveRefusedNoRepository" = "%1$@ has no repository for this task's work, so it could not move.";
 "crewmateMoveRefusedOtherOrigin" = "The computer it moves to keeps a clone of the project from another address. The task moves there once that clone is removed.";
 "crewmateMoveRefusedSpace" = "The computer it moves to has %1$@ free where the task's working copy goes, and the task's work needs about %2$@. The task moves there once that much is free.";
@@ -7997,7 +7999,7 @@
 "settingsRunbooksYours" = "Yours";
 "settingsRunbooksYoursEmpty" = "Runbooks you add or make with the first mate appear here.";
 "settingsRunsOnAnotherUser" = "As another user";
-"settingsRunsOnAutomaticDescription" = "Choose a compatible computer with room for each new task. A started task stays there.";
+"settingsRunsOnAutomaticDescription" = "Choose a compatible computer with room for each new task. A started task stays there unless that computer's hours end or its heavy run waits too long in line.";
 "settingsRunsOnAutomatically" = "automatically";
 "settingsRunsOnDescription" = "Where its tasks run. While that computer is out of reach they wait, and never run on this computer instead.";
 "settingsRunsOnLabel" = "Runs on";

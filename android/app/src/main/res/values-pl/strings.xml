@@ -2253,7 +2253,9 @@
     <string name="crewmateMoveRefusedBranchTaken">Gałąź %1$s jest zajęta w tym projekcie na komputerze %2$s, więc przeniesienie zostawiło ją bez zmian. Zadanie przeniesie się tam, gdy tej gałęzi nie będzie lub będzie należeć do tego zadania.</string>
     <string name="crewmateMoveRefusedClosed">Wcześniejsza rozmowa tego zadania tam, dokąd się przenosi, została zamknięta i nie jest jeszcze usunięta, więc nie przyjmuje przeniesionej pracy. Zadanie przeniesie się tam, gdy ta rozmowa zostanie usunięta.</string>
     <string name="crewmateMoveRefusedFolder">Folder, do którego trafia kopia robocza tego zadania, zawiera inną pracę, więc przeniesienie zostawiło go bez zmian. Zadanie przeniesie się tam, gdy tego folderu nie będzie.</string>
+    <string name="crewmateMoveRefusedKept">Zadanie zostało zatrzymane na %1$s, zanim się przeniosło.</string>
     <string name="crewmateMoveRefusedNoAccount">Komputer %1$s nie ma zalogowanego konta, które udostępnia model %2$s z pozostałym limitem. Zadanie przeniesie się tam, gdy jakieś konto to zapewni.</string>
+    <string name="crewmateMoveRefusedNoLonger">Pod koniec tury %1$s nie mógł już go przyjąć: był poza swoimi godzinami, zajęty albo bez wolnego miejsca.</string>
     <string name="crewmateMoveRefusedNoRepository">Komputer %1$s nie ma repozytorium dla pracy tego zadania, więc nie mogło się przenieść.</string>
     <string name="crewmateMoveRefusedOtherOrigin">Komputer, na który się przenosi, ma klon projektu z innego adresu. Zadanie przeniesie się tam, gdy ten klon zostanie usunięty.</string>
     <string name="crewmateMoveRefusedSpace">Komputer, na który się przenosi, ma %1$s wolnego miejsca tam, gdzie trafia kopia robocza zadania, a praca zadania potrzebuje około %2$s. Zadanie przeniesie się tam, gdy tyle miejsca będzie wolne.</string>
@@ -9776,7 +9778,7 @@
     <string name="settingsRunbooksYours">Twoje</string>
     <string name="settingsRunbooksYoursEmpty">Tu pojawią się procedury, które dodasz lub utworzysz z pierwszym oficerem.</string>
     <string name="settingsRunsOnAnotherUser">Jako inny użytkownik</string>
-    <string name="settingsRunsOnAutomaticDescription">Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje.</string>
+    <string name="settingsRunsOnAutomaticDescription">Dla każdego nowego zadania wybieraj zgodny komputer, na którym jest miejsce. Uruchomione zadanie tam zostaje, chyba że skończą się godziny tego komputera albo jego ciężkie uruchomienie zbyt długo czeka w kolejce.</string>
     <string name="settingsRunsOnAutomatically">automatycznie</string>
     <string name="settingsRunsOnDescription">Gdzie działają jego zadania. Gdy ten komputer jest poza zasięgiem, zadania czekają i nigdy nie są zamiast tego uruchamiane na tym komputerze.</string>
     <string name="settingsRunsOnLabel">Działa na</string>

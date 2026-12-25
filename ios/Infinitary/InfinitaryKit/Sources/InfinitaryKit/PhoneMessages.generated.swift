@@ -1820,7 +1820,9 @@ public enum PhoneMessages {
     public static func `crewmateMoveRefusedBranchTaken`(`branch`: String, `computer`: String) -> String { PhoneWords.format("crewmateMoveRefusedBranchTaken", [`branch`, `computer`]) }
     public static func `crewmateMoveRefusedClosed`() -> String { PhoneWords.format("crewmateMoveRefusedClosed", []) }
     public static func `crewmateMoveRefusedFolder`() -> String { PhoneWords.format("crewmateMoveRefusedFolder", []) }
+    public static func `crewmateMoveRefusedKept`(`computer`: String) -> String { PhoneWords.format("crewmateMoveRefusedKept", [`computer`]) }
     public static func `crewmateMoveRefusedNoAccount`(`computer`: String, `model`: String) -> String { PhoneWords.format("crewmateMoveRefusedNoAccount", [`computer`, `model`]) }
+    public static func `crewmateMoveRefusedNoLonger`(`computer`: String) -> String { PhoneWords.format("crewmateMoveRefusedNoLonger", [`computer`]) }
     public static func `crewmateMoveRefusedNoRepository`(`computer`: String) -> String { PhoneWords.format("crewmateMoveRefusedNoRepository", [`computer`]) }
     public static func `crewmateMoveRefusedOtherOrigin`() -> String { PhoneWords.format("crewmateMoveRefusedOtherOrigin", []) }
     public static func `crewmateMoveRefusedSpace`(`free`: String, `need`: String) -> String { PhoneWords.format("crewmateMoveRefusedSpace", [`free`, `need`]) }
@@ -11931,7 +11933,9 @@ extension PhoneWords {
         "crewmateMoveRefusedBranchTaken": ["branch", "computer"],
         "crewmateMoveRefusedClosed": [],
         "crewmateMoveRefusedFolder": [],
+        "crewmateMoveRefusedKept": ["computer"],
         "crewmateMoveRefusedNoAccount": ["computer", "model"],
+        "crewmateMoveRefusedNoLonger": ["computer"],
         "crewmateMoveRefusedNoRepository": ["computer"],
         "crewmateMoveRefusedOtherOrigin": [],
         "crewmateMoveRefusedSpace": ["free", "need"],

@@ -2079,7 +2079,9 @@
     <string name="crewmateMoveRefusedBranchTaken">The branch %1$s is taken in this project on %2$s, so the move left it as it was. The task moves there once that branch is gone or is this task\'s.</string>
     <string name="crewmateMoveRefusedClosed">This task\'s earlier conversation where it moves was closed and is not removed yet, so it takes no moved work. The task moves there once that conversation is removed.</string>
     <string name="crewmateMoveRefusedFolder">The folder where this task\'s working copy goes holds other work, so the move left it as it was. The task moves there once that folder is gone.</string>
+    <string name="crewmateMoveRefusedKept">The task was kept on %1$s before it moved.</string>
     <string name="crewmateMoveRefusedNoAccount">%1$s has no signed-in account that serves %2$s with allowance left. The task moves there once one does.</string>
+    <string name="crewmateMoveRefusedNoLonger">By the end of its turn, %1$s could no longer take it: it was outside its hours, already busy or short of room.</string>
     <string name="crewmateMoveRefusedNoRepository">%1$s has no repository for this task\'s work, so it could not move.</string>
     <string name="crewmateMoveRefusedOtherOrigin">The computer it moves to keeps a clone of the project from another address. The task moves there once that clone is removed.</string>
     <string name="crewmateMoveRefusedSpace">The computer it moves to has %1$s free where the task\'s working copy goes, and the task\'s work needs about %2$s. The task moves there once that much is free.</string>
@@ -9184,7 +9186,7 @@
     <string name="settingsRunbooksYours">Yours</string>
     <string name="settingsRunbooksYoursEmpty">Runbooks you add or make with the first mate appear here.</string>
     <string name="settingsRunsOnAnotherUser">As another user</string>
-    <string name="settingsRunsOnAutomaticDescription">Choose a compatible computer with room for each new task. A started task stays there.</string>
+    <string name="settingsRunsOnAutomaticDescription">Choose a compatible computer with room for each new task. A started task stays there unless that computer\'s hours end or its heavy run waits too long in line.</string>
     <string name="settingsRunsOnAutomatically">automatically</string>
     <string name="settingsRunsOnDescription">Where its tasks run. While that computer is out of reach they wait, and never run on this computer instead.</string>
     <string name="settingsRunsOnLabel">Runs on</string>

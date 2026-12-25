@@ -1992,7 +1992,9 @@
     <string name="crewmateMoveRefusedBranchTaken">ブランチ %1$s は %2$s のこのプロジェクトで使われているため、移動はそのままにしました。そのブランチがなくなるか、このタスクのものになったら、タスクはそこへ移動します。</string>
     <string name="crewmateMoveRefusedClosed">移動先にあるこのタスクの以前の会話は閉じられていて、まだ削除されていないため、移動した作業を受け取りません。その会話が削除されたら、タスクはそこへ移動します。</string>
     <string name="crewmateMoveRefusedFolder">このタスクの作業コピーを置くフォルダーに別の作業があるため、移動はそのままにしました。そのフォルダーがなくなったら、タスクはそこへ移動します。</string>
+    <string name="crewmateMoveRefusedKept">移動する前に、タスクは %1$s にとどめられました。</string>
     <string name="crewmateMoveRefusedNoAccount">%1$s には、利用枠が残っていて %2$s を提供するサインイン済みのアカウントがありません。そのようなアカウントができたら、タスクはそこへ移動します。</string>
+    <string name="crewmateMoveRefusedNoLonger">ターンの終わりには、%1$s はもう引き受けられませんでした。時間帯の外か、使用中か、余裕がありませんでした。</string>
     <string name="crewmateMoveRefusedNoRepository">%1$s にはこのタスクの作業用のリポジトリがないため、移動できませんでした。</string>
     <string name="crewmateMoveRefusedOtherOrigin">移動先のコンピューターには、別のアドレスから取得したプロジェクトのクローンがあります。そのクローンが削除されたら、タスクはそこへ移動します。</string>
     <string name="crewmateMoveRefusedSpace">移動先のコンピューターでは、タスクの作業コピーを置く場所の空きが %1$s で、タスクの作業には約 %2$s 必要です。それだけ空いたら、タスクはそこへ移動します。</string>
@@ -8888,7 +8890,7 @@
     <string name="settingsRunbooksYours">あなたのランブック</string>
     <string name="settingsRunbooksYoursEmpty">追加したランブックや、一等航海士と作ったランブックがここに表示されます。</string>
     <string name="settingsRunsOnAnotherUser">別のユーザーとして</string>
-    <string name="settingsRunsOnAutomaticDescription">新しいタスクごとに、互換性があり余裕のあるコンピューターを選びます。開始したタスクはそこにとどまります。</string>
+    <string name="settingsRunsOnAutomaticDescription">新しいタスクごとに、互換性があり余裕のあるコンピューターを選びます。開始したタスクは、そのコンピューターの時間帯が終わるか、重い実行が順番待ちで長く待ちすぎない限り、そこにとどまります。</string>
     <string name="settingsRunsOnAutomatically">自動</string>
     <string name="settingsRunsOnDescription">タスクを実行する場所です。そのコンピューターと連絡がつかない間、タスクは待機し、代わりにこのコンピューターで実行されることはありません。</string>
     <string name="settingsRunsOnLabel">実行先</string>

@@ -21,7 +21,7 @@ import { type CrewMemoryFacts, CrewMemoryNotices } from "./crewMemoryNotices";
 import { type DiskComputerSample, DiskWarning } from "./diskWarning";
 import { finishedTask, LineBlocked, leftBehindReader } from "./leftBehindNotices";
 import { LineStoppedNotice } from "./lineStoppedNotice";
-import { LineWait } from "./lineWait";
+import { type LineReach, LineWait } from "./lineWait";
 import { recordedPressureLeftovers, resolveClearedLeftovers } from "./pressureLeftovers";
 import { QuietRun } from "./quietRun";
 import { ResourcePressure } from "./resourcePressure";
@@ -67,8 +67,8 @@ export function attachComputerNotices(
     /** A task's work posture, so a memory warning reads a background job as working. */
     workPosture?: (record: TaskRecord) => WorkPosture;
     onHomeMac?: (computerId: string) => boolean;
-    /** The app's own moves of Automatic work waiting in a line (`WaitingMoves`). */
-    waitingMoves?: WaitingMovesFeed;
+    /** The app's own moves of Automatic work waiting in a line (`WaitingMoves`), by the reach the line's card reads. */
+    waitingMoves?: (reach: LineReach) => WaitingMovesFeed;
   },
 ): void {
   const { tasks, inbox } = options;
@@ -155,20 +155,7 @@ export function attachComputerNotices(
     });
   };
   const kept = keptOn(tasks);
-  const lineBlocked = new LineBlocked({ finished, leftBehind, notify: options.notify });
-  const lineWait = new LineWait({
-    task: (id) => {
-      const task = tasks.get(id);
-      return (
-        task && {
-          key: task.key || task.id,
-          taskState: task.status === "done" || task.status === "dropped" ? "finished" : "open",
-        }
-      );
-    },
-    ...(options.cards
-      ? { cardId: (stable: string) => options.cards?.offerCardId(stable) ?? stable }
-      : {}),
+  const reach: LineReach = {
     snapshot: () => feed.computerResourceFeed.snapshot(),
     takesWork: (id) => options.work.inReach(id) && options.work.takesCurrentWork(id),
     inHours: (id) => hoursOpen(feed.pairing?.hours.of(id), Date.now()),
@@ -186,9 +173,26 @@ export function attachComputerNotices(
         eligible.has(idOf(computerId)) ? [{ computerId, label }] : [],
       );
     },
+  };
+  const waitingMoves = options.waitingMoves?.(reach);
+  const lineBlocked = new LineBlocked({ finished, leftBehind, notify: options.notify });
+  const lineWait = new LineWait({
+    task: (id) => {
+      const task = tasks.get(id);
+      return (
+        task && {
+          key: task.key || task.id,
+          taskState: task.status === "done" || task.status === "dropped" ? "finished" : "open",
+        }
+      );
+    },
+    ...(options.cards
+      ? { cardId: (stable: string) => options.cards?.offerCardId(stable) ?? stable }
+      : {}),
+    ...reach,
     // The app moves Automatic work itself, so the line's card offers only the rest.
     kept: (taskId, computerId) =>
-      kept(taskId, computerId) || options.waitingMoves?.movesItself(taskId) === true,
+      kept(taskId, computerId) || waitingMoves?.movesItself(taskId) === true,
     waitsFor: (taskId) => options.moves.eligibility.moveWouldWaitFor(taskId),
     notify: options.notify,
     heard,
@@ -260,7 +264,7 @@ export function attachComputerNotices(
     resourcePressure.observe(view);
     lineBlocked.observe(view);
     lineWait.observe(view);
-    void options.waitingMoves?.observe(view).catch((caught: unknown) => {
+    void waitingMoves?.observe(view).catch((caught: unknown) => {
       console.warn("[load] waiting work could not be moved yet:", caught);
     });
     quietRun.observe(view);

@@ -2166,7 +2166,9 @@
     <string name="crewmateMoveRefusedBranchTaken">La branche %1$s est prise dans ce projet sur %2$s, donc le déplacement l’a laissée telle quelle. La tâche s’y déplace dès que cette branche a disparu ou appartient à cette tâche.</string>
     <string name="crewmateMoveRefusedClosed">L’ancienne conversation de cette tâche là où elle se déplace a été fermée et n’est pas encore supprimée, donc elle ne prend aucun travail déplacé. La tâche s’y déplace dès que cette conversation est supprimée.</string>
     <string name="crewmateMoveRefusedFolder">Le dossier où va la copie de travail de cette tâche contient un autre travail, donc le déplacement l’a laissé tel quel. La tâche s’y déplace dès que ce dossier a disparu.</string>
+    <string name="crewmateMoveRefusedKept">La tâche a été gardée sur %1$s avant de se déplacer.</string>
     <string name="crewmateMoveRefusedNoAccount">%1$s n’a aucun compte connecté qui fournit %2$s avec de l’allocation restante. La tâche s’y déplace dès qu’un compte le fait.</string>
+    <string name="crewmateMoveRefusedNoLonger">À la fin de son tour, %1$s ne pouvait plus la prendre : il était hors de ses heures, déjà occupé ou sans assez de place.</string>
     <string name="crewmateMoveRefusedNoRepository">%1$s n’a aucun dépôt pour le travail de cette tâche, donc elle n’a pas pu se déplacer.</string>
     <string name="crewmateMoveRefusedOtherOrigin">L’ordinateur vers lequel elle se déplace garde un clone du projet venant d’une autre adresse. La tâche s’y déplace dès que ce clone est supprimé.</string>
     <string name="crewmateMoveRefusedSpace">L’ordinateur vers lequel elle se déplace a %1$s libres là où va la copie de travail de la tâche, et le travail de la tâche demande environ %2$s. La tâche s’y déplace dès que cet espace est libre.</string>
@@ -9480,7 +9482,7 @@
     <string name="settingsRunbooksYours">Les vôtres</string>
     <string name="settingsRunbooksYoursEmpty">Les procédures que vous ajoutez ou créez avec le second apparaissent ici.</string>
     <string name="settingsRunsOnAnotherUser">Sous un autre utilisateur</string>
-    <string name="settingsRunsOnAutomaticDescription">Choisit un ordinateur compatible qui a de la place pour chaque nouvelle tâche. Une tâche démarrée y reste.</string>
+    <string name="settingsRunsOnAutomaticDescription">Choisit un ordinateur compatible qui a de la place pour chaque nouvelle tâche. Une tâche démarrée y reste, sauf si les heures de cet ordinateur se terminent ou si son exécution lourde attend trop longtemps dans la file.</string>
     <string name="settingsRunsOnAutomatically">automatiquement</string>
     <string name="settingsRunsOnDescription">Où ses tâches s’exécutent. Tant que cet ordinateur est hors de portée, elles attendent, et ne s’exécutent jamais sur cet ordinateur-ci à la place.</string>
     <string name="settingsRunsOnLabel">S’exécute sur</string>

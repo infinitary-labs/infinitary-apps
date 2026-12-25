@@ -1728,7 +1728,9 @@
 "crewmateMoveRefusedBranchTaken" = "Der Branch %1$@ ist in diesem Projekt auf %2$@ vergeben, deshalb hat der Umzug ihn so gelassen, wie er war. Die Aufgabe zieht dorthin um, sobald dieser Branch weg ist oder dieser Aufgabe gehört.";
 "crewmateMoveRefusedClosed" = "Die frühere Unterhaltung dieser Aufgabe dort, wohin sie umzieht, wurde geschlossen und ist noch nicht entfernt, deshalb nimmt sie keine umgezogene Arbeit an. Die Aufgabe zieht dorthin um, sobald diese Unterhaltung entfernt ist.";
 "crewmateMoveRefusedFolder" = "Der Ordner, in den die Arbeitskopie dieser Aufgabe kommt, enthält andere Arbeit, deshalb hat der Umzug ihn so gelassen, wie er war. Die Aufgabe zieht dorthin um, sobald dieser Ordner weg ist.";
+"crewmateMoveRefusedKept" = "Die Aufgabe wurde vor dem Umzug auf %1$@ behalten.";
 "crewmateMoveRefusedNoAccount" = "%1$@ hat kein angemeldetes Konto, das %2$@ mit verbleibendem Kontingent bereitstellt. Die Aufgabe zieht dorthin um, sobald eines das tut.";
+"crewmateMoveRefusedNoLonger" = "Am Ende ihres Zugs konnte %1$@ sie nicht mehr übernehmen: Der Computer war außerhalb seiner Zeiten, schon beschäftigt oder ohne genug Platz.";
 "crewmateMoveRefusedNoRepository" = "%1$@ hat kein Repository für die Arbeit dieser Aufgabe, deshalb konnte sie nicht umziehen.";
 "crewmateMoveRefusedOtherOrigin" = "Der Computer, auf den sie umzieht, hat einen Klon des Projekts von einer anderen Adresse. Die Aufgabe zieht dorthin um, sobald dieser Klon entfernt ist.";
 "crewmateMoveRefusedSpace" = "Der Computer, auf den sie umzieht, hat %1$@ frei, wo die Arbeitskopie der Aufgabe hinkommt, und die Arbeit der Aufgabe braucht etwa %2$@. Die Aufgabe zieht dorthin um, sobald so viel frei ist.";
@@ -7997,7 +7999,7 @@
 "settingsRunbooksYours" = "Deine";
 "settingsRunbooksYoursEmpty" = "Leitfäden, die du hinzufügst oder mit deinem ersten Offizier erstellst, erscheinen hier.";
 "settingsRunsOnAnotherUser" = "Als anderer Benutzer";
-"settingsRunsOnAutomaticDescription" = "Wähl für jede neue Aufgabe einen passenden Computer mit freiem Platz. Eine gestartete Aufgabe bleibt dort.";
+"settingsRunsOnAutomaticDescription" = "Wähl für jede neue Aufgabe einen passenden Computer mit freiem Platz. Eine gestartete Aufgabe bleibt dort, außer die Zeiten dieses Computers enden oder ihr aufwendiger Lauf wartet zu lange in der Warteschlange.";
 "settingsRunsOnAutomatically" = "automatisch";
 "settingsRunsOnDescription" = "Wo seine Aufgaben laufen. Solange dieser Computer außer Reichweite ist, warten sie und laufen nie stattdessen auf diesem Computer.";
 "settingsRunsOnLabel" = "Läuft auf";

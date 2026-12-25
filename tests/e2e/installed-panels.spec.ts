@@ -5,7 +5,6 @@ import { panelAddedLine, panelRemovedLine } from "../../src/core/personal/panelL
 import { panelConsentTitle } from "../../src/core/plugins/consentWords";
 import { YOUR_PANELS_WORDS } from "../../src/renderer/src/settings/generalWords";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { viewWords } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { cardBody, frameIn, panelBody } from "./frames";
@@ -97,7 +96,7 @@ test.describe
         const rows = body.locator("dl").first();
         await expect(rows.locator("dd > b").first()).toHaveText(MAKER);
         await expect(rows.locator("dt", { hasText: m.cardConsentReads() })).toBeVisible();
-        await expect(rows).toContainText(viewWords("v_usage_v1"), { ignoreCase: true });
+        await expect(rows).toContainText(m.panelViewUsage(), { ignoreCase: true });
         await expect(body.locator("body")).toContainText(
           m.cardConsentPanelNote({ here: m.placeThisComputer() }),
         );

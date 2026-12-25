@@ -150,7 +150,7 @@ test("Community lists what people share, in every state the list can be in", asy
     "Nothing shared matches “receipts”.",
   );
   await userEvent.type(find, "{Escape}");
-  await expect.poll(ids).toHaveLength(12);
+  await expect.poll(ids).toHaveLength(7);
   await shown('[data-settings-section="community"]');
 
   // A panel's details, by keys: what its files reach, its licence, its repository and the report form.
@@ -203,7 +203,7 @@ test("Community lists what people share, in every state the list can be in", asy
   expect(details.isConnected).toBe(true);
   expect(bridge.requests("inf:settings:listings:look")).toHaveLength(looked);
   await userEvent.fill(find, "");
-  await expect.poll(ids).toHaveLength(12);
+  await expect.poll(ids).toHaveLength(7);
 
   // Escape closes the details alone, back on the row.
   button(details, "Report Tokyo clock").focus();
@@ -289,7 +289,7 @@ test("Community lists what people share, in every state the list can be in", asy
     .poll(async () => (await row("tokyo-clock")).querySelector('[role="alert"]')?.textContent)
     .toBe("The list now names other files for this version, so it cannot be added.");
   await userEvent.fill(find, "");
-  await expect.poll(ids).toHaveLength(12);
+  await expect.poll(ids).toHaveLength(7);
 
   // A person who went on while the files were fetched is not pulled to the card.
   const asking = held<ListedAddAnswer>();

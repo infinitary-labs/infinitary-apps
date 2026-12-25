@@ -135,10 +135,10 @@ Veja [Atualizar e remover o Infinitary](/pt-br/update-and-remove/).
 
 ## Painéis e manuais compartilhados {#shared-panels-and-runbooks}
 
-O Infinitary lê uma vez por dia a lista pública de painéis e manuais que as pessoas compartilham, um único arquivo no GitHub, e lê de novo quando você pede para adicionar um.
+O Infinitary lê uma vez por dia a lista pública de painéis e manuais que as pessoas compartilham, um único arquivo no GitHub, e lê de novo quando você abre **Comunidade** em Ajustes ou pede para adicionar um.
 A solicitação é igual em todos os computadores: não leva conta, ID nem contagem, nem nada sobre você ou seu trabalho.
 O GitHub vê o endereço de internet de onde ela vem, como qualquer site.
-Quando você pede para adicionar um da lista, os arquivos vêm do repositório público do autor no GitHub.
+Quando você abre um item da lista ou pede para adicioná-lo, os arquivos vêm do repositório público do autor no GitHub.
 
 ## Ditado {#dictation}
 

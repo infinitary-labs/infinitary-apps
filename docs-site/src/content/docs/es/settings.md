@@ -37,7 +37,7 @@ Palabras como bandeja, tema o gasto encuentran el ajuste aunque su nombre no las
 | **Integraciones** | Tus inicios de sesión de GitHub, GitLab y Bitbucket, los servicios que conectas, como Google, y lo que cada uno puede hacer sin preguntarte | [Integraciones](/es/integrations/) |
 | **Secretos** | Valores que tu tripulación usa pero nunca ve, y los sitios en los que iniciaste sesión en el navegador de una tarea | [Secretos](/es/secrets/) |
 | **Dispositivos** | Tus otras computadoras y teléfonos, y cómo encuentran la computadora donde vive tu primer oficial | [Tus otras computadoras](/es/your-other-computers/), [iPhone y iPad](/es/iphone-and-ipad/) |
-| **Comunidad** | El proyecto en GitHub, Discord y X | [Abajo](#community) |
+| **Comunidad** | Manuales y paneles que comparte la gente, y el proyecto en GitHub, Discord y X | [Abajo](#community) |
 
 En una computadora que controla a tu primer oficial desde otro lugar, Apariencia, Teclado y Paneles pertenecen a esa computadora, y las demás secciones a la computadora donde vive tu primer oficial.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
@@ -171,8 +171,13 @@ Consulta [Manuales](/es/runbooks/).
 
 ## Comunidad {#community}
 
-Comunidad reúne los lugares donde se encuentran quienes usan Infinitary.
-Cada botón abre una página en tu navegador.
+Comunidad muestra los manuales y paneles que comparte la gente, y reúne los lugares donde se encuentran quienes usan Infinitary.
+
+Escribe en **Buscar un manual o panel** para buscar en las dos listas.
+Pulsa uno para leer los archivos de un manual o ver lo que lee un panel, con su licencia, su repositorio y **Denunciar**.
+**Agregar** abre la misma tarjeta que pedírselo a tu primer oficial, y no se agrega nada hasta que pulsas **Agregar** en ella.
+
+Cada botón debajo de las listas abre una página en tu navegador.
 
 - **Infinitary en GitHub** abre la página del proyecto, donde puedes darle la estrella tú.
   Infinitary nunca da estrellas por ti.

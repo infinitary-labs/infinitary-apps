@@ -174,6 +174,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Leave (a device) | Покинуть | A line says what happened without a past-tense gender: "{name} больше нет среди ваших устройств". |
 | let go (an update given up) | прервано | "Обновление прервано", "обновление прервётся". |
 | level (premium / high / medium / low) | уровень | Settings → Models places; "model slots" is "уровни моделей", never "слоты". |
+| license (a shared runbook's or panel's) | Лицензия | |
 | link (a shared card's web link) | ссылка | |
 | live validation | проверка вживую | Trying the change for real; kept apart from "проверки". |
 | live voice / live voice model | живой голос / модель живого голоса | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

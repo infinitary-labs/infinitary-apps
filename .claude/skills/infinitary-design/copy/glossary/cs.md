@@ -184,6 +184,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Leave (a device) | Opustit | "{name} opustil vaše zařízení." |
 | let go (an update that waited too long) | odložit | "Aktualizace byla odložena". |
 | level (premium / high / medium / low) | úroveň | Settings → Models places; "model slots" is "úrovně modelů", never sloty. |
+| license (a shared runbook's or panel's) | Licence | |
 | link (a shared card's web link) | odkaz | Masculine. |
 | live validation | ověření naživo | Trying the change for real; kept apart from "kontroly". |
 | live voice / live voice model | živý hlas / model živého hlasu | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

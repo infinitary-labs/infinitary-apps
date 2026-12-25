@@ -555,11 +555,11 @@ The answer names the file and line and never the key or path, since it is printe
 
 ## Adding a listed one
 
-A person adds a listed panel or runbook by asking the first mate.
+A person adds a listed panel or runbook by asking the first mate, or from Settings, Community ("In Community").
 The app says shared and listed, and names Community, never plugin, extension or registry.
 
 `ListingIndex` (`src/core/plugins/listingIndex.ts`) reads the public `index.json` at the first mate's computer once a day,
-and again for each add, each Add it click and each window that asks for it fresh (`docs/sharing.md`, "The shared list").
+and again for each add, each Add it click, each look at an item's files and each window that asks for it fresh (`docs/sharing.md`, "The shared list").
 The last answer stays in `cache/listings.json` in the data folder.
 An index of a version this app does not know is ignored and the last answer stays;
 a listing it cannot read,
@@ -599,12 +599,40 @@ The feed, the card and Settings name the author's GitHub login, never the name t
 An item added by its listing takes a newer version after its repository is renamed, since GitHub's number for the repository stays; the same id over another repository is refused.
 The record keeps the listing's id, version, author, repository number and folder (`plugins.listing_json`, `docs/saved-data/plugin-listing.md`).
 
+### In Community
+
+Settings, Community lists what is shared above its GitHub, Discord and X rows (`src/renderer/src/settings/CommunityLists.tsx`):
+one search field over a list of runbooks and a list of panels.
+A row says the item's name, author, version and one line, with Add.
+Settings, Runbooks and Settings, Panels each hold one row that opens Community at its list (`CommunityDoor.tsx`);
+what a person added stays on those two tabs.
+
+`communityLists` (`src/core/plugins/communityLists.ts`) answers the window over three channels, at the first mate's computer whichever window asks:
+
+- `inf:settings:listings:get` gives the list,
+  with the ids this home added (`added`) and the ids its organization's `allowedInstallSources` blocks (`blocked`).
+  Opening the tab asks for the newest list.
+- `inf:settings:listings:look` gives an item's details, read from the files at the listed commit, never from the index:
+  a runbook's files as text, or what a panel reaches, in the words of its consent card.
+  The files are fetched into a folder of their own that goes once they are read, so looking adds, stages and asks nothing.
+- `inf:settings:listings:add` is the install the first mate's `install_plugin` runs,
+  so it raises the same consent card, which comes forward in the window that asked.
+  When nothing can be added it answers why (`LISTED_REFUSALS`), and the row says it.
+
+A place the organization blocks is never fetched, to look or to add: its row reads Blocked by your organization, with no Add.
+Out of reach, the rows of the last answer stay, with how long ago it was read.
+A window whose first mate's computer runs a version without these answers says to update it there, and draws no list.
+A listing's licence and repository are the index's, the repository link opens the listed commit's folder, and Report opens the issue form with the item and version filled in (`listingReportPage`, `src/shared/releaseTracking.ts`).
+
+### What is checked across cases
+
 Two rules are checked across cases against the real installer.
 `src/core/plugins/listedAdd.bounded.test.ts` runs every mix of what the index and the repository say at the ask and at the click:
-an add never keeps files from a commit other than the one the index lists for that version.
+an add never keeps files from a commit other than the one the index lists for that version,
+and a look shows only that commit's files and changes nothing.
 `src/core/plugins/listedAdd.property.test.ts` tries generated listing words:
 no index text changes what a card says an item reaches.
-`tests/e2e/listed-adds.spec.ts` drives the whole path, from another computer's window too.
+`tests/e2e/listed-adds.spec.ts` drives the whole path through the first mate and `tests/e2e/community-lists.spec.ts` through Community, each from another computer's window too.
 
 ## Notes moved from AGENTS.md
 

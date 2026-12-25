@@ -163,6 +163,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | land, ship (never said) | دمج | |
 | Leave (a device) | مغادرة | "غادر {name}." in the feed. |
 | level (premium / high / medium / low) | مستوى | Plural "مستويات"; "model slots" is "مستويات النماذج", never a word for slot. |
+| license (a shared runbook's or panel's) | الترخيص | |
 | link (a shared card's web link) | رابط | |
 | live validation | التحقق المباشر | Trying the change for real; kept apart from the checks. |
 | live voice / live voice model | الصوت المباشر / نموذج صوت مباشر | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

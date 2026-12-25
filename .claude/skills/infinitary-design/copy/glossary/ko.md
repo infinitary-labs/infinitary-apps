@@ -151,6 +151,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | land, ship | (not used) | 병합 instead |
 | Leave (a device) | 나가기 | "{name} left." is {name} 컴퓨터가 나갔어요. |
 | level (premium / high / medium / low) | 수준 | Settings → Models places; "Reset model slots" is 모델 수준 재설정, never 슬롯 |
+| license (a shared runbook's or panel's) | 라이선스 | |
 | link (a shared card's web link) | 링크 | |
 | live validation | 실제 검증 | Trying the change for real; kept apart from the checks |
 | live voice / live voice model | 실시간 음성 / 실시간 음성 모델 | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

@@ -431,10 +431,11 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses past one minute after the message was sent, once it is taken back, and on a view of another Mac whose changes are off.
 - `settings.community`,
   Open Community,
-  opens Settings at its Community tab with focus on its first button;
+  opens Settings at its Community tab with focus on its search field;
   it works from Settings too,
   and from a window controlling another computer (`docs/release-notes.md`,
   "The star ask").
+  Escape empties the search field first; in an item's open details it closes them, back on the item's row (`docs/personal-panels.md`, "In Community").
 - `settings.usage`, Open Usage, opens Settings at its Usage tab with focus on the unit switch; it works from Settings too (`docs/usage.md`).
 - `settings.panels`, Arrange panels, opens Settings at its Panels tab with focus on its rows' stop ("Lists and Settings"); it works from Settings too, and on a Mac that controls another it arranges that Mac's own layout (`docs/view.md`, "Settings on a view").
 - `settings.automation`, Open Automation, opens Settings at its Automation tab with focus on New automation; it works from Settings too (`docs/automation.md`).

@@ -37,7 +37,7 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 | **Intégrations** | Vos connexions à GitHub, GitLab et Bitbucket, les services que vous connectez comme Google, et ce que chacun peut faire sans vous demander | [Intégrations](/fr/integrations/) |
 | **Secrets** | Des valeurs qu’utilise votre équipage sans jamais les voir, et les sites auxquels vous vous êtes connecté dans le navigateur d’une tâche | [Secrets](/fr/secrets/) |
 | **Appareils** | Vos autres ordinateurs et téléphones, et la façon dont ils trouvent l’ordinateur où vit votre second | [Vos autres ordinateurs](/fr/your-other-computers/), [iPhone et iPad](/fr/iphone-and-ipad/) |
-| **Communauté** | Le projet sur GitHub, Discord et X | [Ci-dessous](#community) |
+| **Communauté** | Les procédures et panneaux que les gens partagent, et le projet sur GitHub, Discord et X | [Ci-dessous](#community) |
 
 Sur un ordinateur qui pilote votre second depuis ailleurs, Apparence, Clavier et Panneaux appartiennent à cet ordinateur, et les autres sections à l’ordinateur où vit votre second.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
@@ -171,8 +171,13 @@ Voir [Procédures](/fr/runbooks/).
 
 ## Communauté {#community}
 
-Communauté réunit les lieux où se retrouvent les personnes qui utilisent Infinitary.
-Chaque bouton ouvre une page dans votre navigateur.
+Communauté liste les procédures et panneaux que les gens partagent, et réunit les lieux où se retrouvent les personnes qui utilisent Infinitary.
+
+Écrivez dans **Rechercher une procédure ou un panneau** pour chercher dans les deux listes.
+Appuyez sur un élément pour lire les fichiers d’une procédure ou voir ce que lit un panneau, avec sa licence, son dépôt et **Signaler**.
+**Ajouter** ouvre la même carte qu’une demande à votre second, et rien n’est ajouté tant que vous n’y avez pas appuyé sur **L’ajouter**.
+
+Chaque bouton sous les listes ouvre une page dans votre navigateur.
 
 - **Infinitary sur GitHub** ouvre la page du projet, où vous pouvez ajouter l’étoile vous-même.
   Infinitary n’ajoute jamais d’étoile à votre place.

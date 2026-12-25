@@ -37,7 +37,7 @@ Words such as inbox, theme or spending find the setting even where its name lack
 | **Integrations** | Your GitHub, GitLab and Bitbucket sign-ins, services you connect such as Google, and what each may do without asking you | [Integrations](/integrations/) |
 | **Secrets** | Values your crew uses but never sees, and the sites you signed in to in a task's browser | [Secrets](/secrets/) |
 | **Devices** | Your other computers and phones, and how they find the computer where your first mate lives | [Your other computers](/your-other-computers/), [iPhone and iPad](/iphone-and-ipad/) |
-| **Community** | The project on GitHub, Discord and X | [Below](#community) |
+| **Community** | Runbooks and panels people share, and the project on GitHub, Discord and X | [Below](#community) |
 
 On a computer that controls your first mate from elsewhere, Appearance, Keyboard and Panels belong to that computer, and the other sections to the computer where your first mate lives.
 See [Your other computers](/your-other-computers/).
@@ -169,8 +169,13 @@ See [Runbooks](/runbooks/).
 
 ## Community
 
-Community has the places where people who use Infinitary meet.
-Each button opens a page in your browser.
+Community lists the runbooks and panels people share, and has the places where people who use Infinitary meet.
+
+Type in **Find a runbook or panel** to search both lists.
+Press one to read a runbook's files or see what a panel reads, with its license, its repository and **Report**.
+**Add** opens the same card as asking your first mate, and nothing is added until you press **Add it** there.
+
+Each button under the lists opens a page in your browser.
 
 - **Infinitary on GitHub** opens the project's page, where you can star it yourself.
   Infinitary never stars anything for you.

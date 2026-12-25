@@ -99,7 +99,7 @@ Puedes pedir un panel propio.
 Dile a tu primer oficial lo que debe mostrar, como «Hazme un panel que muestre el tiempo en Tokio».
 Un tripulante lo construye con las propias piezas de la app, así que se ve como el resto de Infinitary.
 
-Puede que alguien ya lo haya hecho: pide a tu primer oficial que busque entre los paneles que la gente comparte.
+Puede que alguien ya lo haya hecho: mira los paneles que la gente comparte en Configuración → **Comunidad**, o pide a tu primer oficial que busque por ti.
 La tarjeta de uno de ellos nombra la cuenta de GitHub de su autor y lo que lee el panel, y no se agrega nada hasta que pulsas **Agregar**.
 
 Cuando tu tripulación ha terminado tres tareas, aparece un recuadro vacío **Crea tu propio panel** en la parte superior de la barra izquierda.

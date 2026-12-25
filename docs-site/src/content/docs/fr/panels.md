@@ -99,7 +99,7 @@ Vous pouvez demander un panneau à vous.
 Dites à votre second ce qu’il doit afficher, par exemple « Fais-moi un panneau qui affiche la météo à Tokyo ».
 Un équipier le construit à partir des éléments de l’app elle-même, si bien qu’il ressemble au reste d’Infinitary.
 
-Quelqu’un l’a peut-être déjà créé : demandez à votre second de chercher parmi les panneaux que les gens partagent.
+Quelqu’un l’a peut-être déjà créé : parcourez les panneaux que les gens partagent dans Réglages → **Communauté**, ou demandez à votre second de chercher pour vous.
 La carte d’un tel panneau indique le compte GitHub de son auteur et ce que le panneau lit, et rien n’est ajouté tant que vous n’avez pas appuyé sur **L’ajouter**.
 
 Une fois que votre équipage a terminé trois tâches, un cadre vide **Créez votre propre panneau** apparaît en haut de la colonne de gauche.

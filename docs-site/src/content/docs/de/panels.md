@@ -99,7 +99,7 @@ Du kannst ein eigenes Panel bestellen.
 Sag deinem ersten Offizier, was es zeigen soll, zum Beispiel „Bau mir ein Panel, das das Wetter in Tokio zeigt“.
 Ein Crewmitglied baut es aus den eigenen Bausteinen der App, sodass es aussieht wie der Rest von Infinitary.
 
-Vielleicht hat es schon jemand gebaut: Bitte deinen ersten Offizier, die Panels durchzusehen, die andere teilen.
+Vielleicht hat es schon jemand gebaut: Sieh die Panels, die andere teilen, unter Einstellungen → **Community** durch oder bitte deinen ersten Offizier, für dich zu suchen.
 Die Karte für ein solches Panel nennt das GitHub-Konto des Autors und was das Panel liest, und nichts wird hinzugefügt, bevor du **Hinzufügen** drückst.
 
 Nachdem deine Crew drei Aufgaben abgeschlossen hat, erscheint oben auf der linken Leiste ein leerer Kasten **Eigenes Panel erstellen**.

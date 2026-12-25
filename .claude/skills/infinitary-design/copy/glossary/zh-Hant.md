@@ -155,6 +155,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | land, ship (never said) | 合併 | Never 落地 or 上線. |
 | Leave (a device) | 退出 | As in {name} 已退出. |
 | level (a model's level; also "slot") | 等級 | The Models board's On demand / Hard / Normal / Simple; "slot" and "slotted model" say the same thing. |
+| license (a shared runbook's or panel's) | 授權條款 | |
 | link (to add a device) | 連結 | The one-time link that adds a computer or phone. |
 | live validation | 實際驗證 | Trying the change for real; kept apart from the checks. |
 | live voice / live voice model | 即時語音 / 即時語音模型 | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

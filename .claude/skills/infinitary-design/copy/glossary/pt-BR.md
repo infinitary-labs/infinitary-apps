@@ -148,6 +148,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Knowledge (the panel) | Conhecimento | The panel's name: "Abrir Conhecimento", "o Conhecimento". |
 | land, ship (avoided) | mesclar | |
 | level (a model's slot) | nível | "slot" is never said: "Níveis dos modelos", "seu modelo mais barato com nível". |
+| license (a shared runbook's or panel's) | Licença | |
 | link (a shared card's web link) | link | |
 | live validation | validação ao vivo | Trying the change for real; kept apart from the checks. |
 | live voice / live voice model | voz ao vivo / modelo de voz ao vivo | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

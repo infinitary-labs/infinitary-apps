@@ -135,10 +135,10 @@ Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 
 ## Les panneaux et procédures partagés {#shared-panels-and-runbooks}
 
-Infinitary lit une fois par jour la liste publique des panneaux et procédures que les gens partagent, un seul fichier sur GitHub, et la relit quand vous demandez d’en ajouter un.
+Infinitary lit une fois par jour la liste publique des panneaux et procédures que les gens partagent, un seul fichier sur GitHub, et la relit quand vous ouvrez **Communauté** dans les Réglages ou demandez d’en ajouter un.
 La requête est la même depuis chaque ordinateur : elle ne contient ni compte, ni identifiant, ni décompte, et rien sur vous ou votre travail.
 GitHub voit l’adresse internet d’où elle vient, comme n’importe quel site web.
-Quand vous demandez d’ajouter un élément de la liste, ses fichiers viennent du dépôt public de son auteur sur GitHub.
+Quand vous ouvrez un élément de la liste ou demandez de l’ajouter, ses fichiers viennent du dépôt public de son auteur sur GitHub.
 
 ## La dictée {#dictation}
 

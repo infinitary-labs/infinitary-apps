@@ -37,7 +37,7 @@ Wörter wie Posteingang, Design oder Ausgaben finden die Einstellung, auch wenn 
 | **Integrationen** | Deine Anmeldungen bei GitHub, GitLab und Bitbucket, Dienste, die du verbindest, etwa Google, und was jeder ohne Rückfrage darf | [Integrationen](/de/integrations/) |
 | **Geheimnisse** | Werte, die deine Crew nutzt, aber nie sieht, und die Websites, bei denen du dich im Browser einer Aufgabe angemeldet hast | [Geheimnisse](/de/secrets/) |
 | **Geräte** | Deine anderen Computer und Telefone und wie sie den Computer finden, auf dem dein erster Offizier lebt | [Deine anderen Computer](/de/your-other-computers/), [iPhone und iPad](/de/iphone-and-ipad/) |
-| **Community** | Das Projekt auf GitHub, Discord und X | [Unten](#community) |
+| **Community** | Leitfäden und Panels, die andere teilen, und das Projekt auf GitHub, Discord und X | [Unten](#community) |
 
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, gehören Erscheinungsbild, Tastatur und Panels zu diesem Computer, die anderen Bereiche zu dem Computer, auf dem dein erster Offizier lebt.
 Siehe [Deine anderen Computer](/de/your-other-computers/).
@@ -171,8 +171,13 @@ Siehe [Leitfäden](/de/runbooks/).
 
 ## Community {#community}
 
-Community enthält die Orte, an denen sich Menschen treffen, die Infinitary nutzen.
-Jede Schaltfläche öffnet eine Seite in deinem Browser.
+Community listet die Leitfäden und Panels auf, die andere teilen, und enthält die Orte, an denen sich Menschen treffen, die Infinitary nutzen.
+
+Gib etwas in **Leitfaden oder Panel suchen** ein, um beide Listen zu durchsuchen.
+Drück auf einen Eintrag, um die Dateien eines Leitfadens zu lesen oder zu sehen, was ein Panel liest, mit Lizenz, Repository und **Melden**.
+**Hinzufügen** öffnet dieselbe Karte wie eine Bitte an deinen ersten Offizier, und nichts wird hinzugefügt, bevor du dort **Hinzufügen** drückst.
+
+Jede Schaltfläche unter den Listen öffnet eine Seite in deinem Browser.
 
 - **Infinitary auf GitHub** öffnet die Seite des Projekts, wo du den Stern selbst vergibst.
   Infinitary vergibt nie einen Stern für dich.

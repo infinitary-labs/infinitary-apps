@@ -170,6 +170,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Leave (a device) | Opuść | A line says what happened without a past-tense gender: "{name} nie ma już wśród twoich urządzeń". |
 | let go (an update given up) | przerwano | "Aktualizację przerwano", "aktualizacja zostanie przerwana". |
 | level (premium / high / medium / low) | poziom | Settings → Models places; "model slots" is "poziomy modeli", never "sloty". |
+| license (a shared runbook's or panel's) | Licencja | |
 | link (a shared card's web link) | link | |
 | live validation | sprawdzenie na żywo | Trying the change for real; kept apart from "kontrole". |
 | live voice / live voice model | głos na żywo / model głosu na żywo | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

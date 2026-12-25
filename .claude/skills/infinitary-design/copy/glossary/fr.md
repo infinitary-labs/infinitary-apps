@@ -155,6 +155,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | land, ship (never said) | fusionner | |
 | Leave (a device) | Quitter | |
 | level (a model's slot) | niveau | "slot" is never said: "Niveaux des modèles", "en {level}". |
+| license (a shared runbook's or panel's) | Licence | |
 | link (a shared card's web link) | lien | |
 | live validation | validation en direct | Trying the change for real; kept apart from the checks. |
 | live voice / live voice model | voix en direct / modèle de voix en direct | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

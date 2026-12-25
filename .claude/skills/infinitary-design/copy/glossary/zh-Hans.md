@@ -155,6 +155,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Knowledge (the panel) | 知识 | The panel's name. |
 | Leave (a device) | 离开 | |
 | level (a model's level; also "slot") | 级别 | The Models board's On demand / Hard / Normal / Simple; "slot" and "slotted model" say the same thing. |
+| license (a shared runbook's or panel's) | 许可证 | |
 | link (to add a device) | 链接 | The one-time link that adds a computer or phone. |
 | live validation | 实测验证 | Trying the change for real; kept apart from the checks. |
 | live voice / live voice model | 实时语音 / 实时语音模型 | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

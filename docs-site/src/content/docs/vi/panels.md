@@ -99,7 +99,7 @@ Bạn có thể yêu cầu một bảng của riêng mình.
 Hãy nói với thuyền phó bảng đó nên hiển thị gì, chẳng hạn “Hãy làm cho tôi một bảng hiển thị thời tiết ở Tokyo”.
 Một thủy thủ xây dựng nó từ chính các thành phần của ứng dụng, nên nó trông giống phần còn lại của Infinitary.
 
-Có thể ai đó đã làm sẵn: hãy nhờ thuyền phó tìm trong các bảng mà mọi người chia sẻ.
+Có thể ai đó đã làm sẵn: hãy xem các bảng mà mọi người chia sẻ trong Cài đặt → **Cộng đồng**, hoặc nhờ thuyền phó tìm giúp bạn.
 Thẻ của một bảng như vậy nêu tài khoản GitHub của tác giả và những gì bảng đọc, và không có gì được thêm cho đến khi bạn nhấn **Thêm**.
 
 Sau khi thủy thủ đoàn của bạn đã hoàn thành ba tác vụ, một ô trống **Tạo bảng của riêng bạn** xuất hiện ở đầu thanh bên trái.

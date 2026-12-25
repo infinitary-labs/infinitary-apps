@@ -135,10 +135,10 @@ See [Update and remove Infinitary](/update-and-remove/).
 
 ## Shared panels and runbooks
 
-Infinitary reads the public list of panels and runbooks people share, one file on GitHub, once a day, and again when you ask to add one.
+Infinitary reads the public list of panels and runbooks people share, one file on GitHub, once a day, and again when you open **Community** in Settings or ask to add one.
 The request is the same from every computer: it carries no account, no ID and no count, and nothing about you or your work.
 GitHub sees the internet address it comes from, as any website does.
-When you ask to add one from the list, its files come from its author's public repository on GitHub.
+When you open one in the list or ask to add it, its files come from its author's public repository on GitHub.
 
 ## Dictation
 

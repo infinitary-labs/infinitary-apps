@@ -161,6 +161,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | land, ship (never said) | gộp | |
 | Leave (a device) | Rời khỏi | |
 | level (a model's slot) | mức | "slot" is never said: "Mức mô hình", "ở mức {level}". |
+| license (a shared runbook's or panel's) | Giấy phép | |
 | link (a shared card's web link) | liên kết | |
 | live validation | kiểm chứng trực tiếp | Trying the change for real; kept apart from các kiểm tra. |
 | live voice / live voice model | giọng nói trực tiếp / mô hình giọng nói trực tiếp | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

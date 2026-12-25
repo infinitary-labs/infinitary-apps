@@ -37,7 +37,7 @@ Palavras como caixa de entrada, tema ou gastos encontram o ajuste mesmo quando o
 | **Integrações** | Seus logins do GitHub, do GitLab e do Bitbucket, serviços que você conecta, como o Google, e o que cada um pode fazer sem perguntar a você | [Integrações](/pt-br/integrations/) |
 | **Segredos** | Valores que sua tripulação usa mas nunca vê, e os sites em que você fez login no navegador de uma tarefa | [Segredos](/pt-br/secrets/) |
 | **Dispositivos** | Seus outros computadores e celulares, e como eles encontram o computador onde seu imediato mora | [Seus outros computadores](/pt-br/your-other-computers/), [iPhone e iPad](/pt-br/iphone-and-ipad/) |
-| **Comunidade** | O projeto no GitHub, no Discord e no X | [Abaixo](#community) |
+| **Comunidade** | Manuais e painéis que as pessoas compartilham, e o projeto no GitHub, no Discord e no X | [Abaixo](#community) |
 
 Em um computador que controla seu imediato de outro lugar, Aparência, Teclado e Painéis pertencem a esse computador, e as outras seções ao computador em que seu imediato vive.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
@@ -171,8 +171,13 @@ Veja [Manuais](/pt-br/runbooks/).
 
 ## Comunidade {#community}
 
-Comunidade reúne os lugares onde se encontra quem usa o Infinitary.
-Cada botão abre uma página no seu navegador.
+Comunidade lista os manuais e painéis que as pessoas compartilham, e reúne os lugares onde se encontra quem usa o Infinitary.
+
+Digite em **Buscar um manual ou painel** para buscar nas duas listas.
+Pressione um item para ler os arquivos de um manual ou ver o que um painel lê, com a licença, o repositório e **Denunciar**.
+**Adicionar** abre o mesmo cartão que um pedido ao seu imediato, e nada é adicionado até você pressionar **Adicionar** nele.
+
+Cada botão abaixo das listas abre uma página no seu navegador.
 
 - **Infinitary no GitHub** abre a página do projeto, onde você mesmo pode dar a estrela.
   O Infinitary nunca dá estrelas por você.

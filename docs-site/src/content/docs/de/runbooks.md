@@ -144,6 +144,7 @@ Bitte deinen ersten Offizier, einen Leitfaden von einer Webadresse oder aus eine
 
 Du kannst auch um einen aus der öffentlichen Liste geteilter Leitfäden bitten, etwa „Such einen Leitfaden für Standup-Notizen.“
 Dein erster Offizier bietet an, was er findet, und die Karte nennt dann das GitHub-Konto des Autors und die gelistete Version.
+Einstellungen → **Community** zeigt dieselbe Liste, mit **Hinzufügen** neben jedem Eintrag.
 
 Nichts wird hinzugefügt, bevor du die Karte beantwortest, die den Namen des Leitfadens im Titel trägt, etwa „Release-Notes hinzufügen?“.
 Die Karte nennt, woher der Leitfaden kommt, wer ihn erstellt hat, worauf er zugreift und welchen mitgelieferten Leitfaden er ausschaltet.

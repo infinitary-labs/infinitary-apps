@@ -154,6 +154,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | land, ship (never said) | fusionar | |
 | Leave (a device) | Salir | "{name} salió." |
 | level (a model's slot) | nivel | "slot" is never said: "Niveles de modelos", "tu modelo más barato con nivel asignado". |
+| license (a shared runbook's or panel's) | Licencia | |
 | link (a shared card's web link) | enlace | |
 | live validation | validación en vivo | Trying the change for real; kept apart from the checks. |
 | live voice / live voice model | voz en vivo / modelo de voz en vivo | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

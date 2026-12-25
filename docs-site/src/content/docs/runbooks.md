@@ -144,6 +144,7 @@ Ask your first mate to add a runbook from a web address or a folder, such as "Ad
 
 You can also ask for one from the public list of runbooks people share, such as "Find a runbook for standup notes."
 Your first mate offers what it finds, and the card then names the author's GitHub account and the version listed.
+Settings → **Community** shows the same list, with **Add** beside each one.
 
 Nothing is added until you answer its card, titled with the runbook's name, such as "Add Release notes?".
 The card names where the runbook comes from, who made it, what it reaches, and any built-in runbook it turns off.

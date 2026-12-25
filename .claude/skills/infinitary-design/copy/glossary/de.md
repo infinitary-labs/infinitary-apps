@@ -159,6 +159,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Knowledge (panel) | Wissen | "Wissen öffnen" |
 | Leave (a device) | Verlassen | "{name} hat deine Geräte verlassen." |
 | level (premium / high / medium / low) | Stufe | Settings → Models places; "model slots" is Modellstufen, never Slots. |
+| license (a shared runbook's or panel's) | Lizenz | |
 | link (a shared card's web link) | Link | Masculine: "der Link". |
 | live validation | Live-Prüfung | Trying the change for real; kept apart from "Überprüfungen". |
 | live voice / live voice model | Live-Sprache / Live-Sprachmodell | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |

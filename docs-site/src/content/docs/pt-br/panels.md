@@ -99,7 +99,7 @@ Você pode pedir um painel só seu.
 Diga ao seu imediato o que ele deve mostrar, como “Crie um painel que mostre o tempo em Tóquio”.
 Um tripulante o cria com as próprias peças do app, então ele fica com a mesma cara do resto do Infinitary.
 
-Talvez alguém já tenha feito: peça ao seu imediato para procurar entre os painéis que as pessoas compartilham.
+Talvez alguém já tenha feito: veja os painéis que as pessoas compartilham em Ajustes → **Comunidade**, ou peça ao seu imediato para procurar por você.
 O cartão de um deles diz a conta do GitHub do autor e o que o painel lê, e nada é adicionado até você pressionar **Adicionar**.
 
 Depois que sua tripulação termina três tarefas, uma caixa vazia **Crie seu próprio painel** aparece no alto da barra lateral esquerda.

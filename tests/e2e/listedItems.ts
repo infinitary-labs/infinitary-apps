@@ -127,11 +127,13 @@ export async function standInIndex(listings: Listing[]) {
     },
     /** Answers nothing until the returned call. */
     hold: () => {
-      const { promise, resolve } = Promise.withResolvers<void>();
-      held = promise;
+      let release = () => {};
+      held = new Promise((resolve) => {
+        release = resolve;
+      });
       return () => {
         held = undefined;
-        resolve();
+        release();
       };
     },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),

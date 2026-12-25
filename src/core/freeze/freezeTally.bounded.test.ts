@@ -1,13 +1,15 @@
+import { once } from "node:events";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { WorkerOptions } from "node:worker_threads";
-import { describe, expect, it, vi } from "vitest";
+import { Worker } from "node:worker_threads";
+import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { freezeWake } from "./freezeRecorder";
 import {
   type FreezeLocation,
   FreezeTally,
   SUMMARY_LOCATIONS_MAX,
+  TALLY_SOURCE,
   type VersionSummary,
   type VersionTally,
 } from "./freezeTally";
@@ -21,39 +23,28 @@ import {
 // 2. A summary's listed locations and the totals of the ones it leaves out add up to the
 //    version's stalls, and no location left out has more time than a listed one.
 
-/** The length of the longest text the tally's thread made whole or handed to a file. */
-const watched = vi.hoisted(() => ({ longest: new Int32Array(new SharedArrayBuffer(4)) }));
-
-vi.mock("node:worker_threads", async (importOriginal) => {
-  const real = await importOriginal<typeof import("node:worker_threads")>();
-  const watchTexts = `{
-    const fs = require("node:fs");
-    const { longest } = require("node:worker_threads").workerData;
-    const saw = (text) => {
-      if (text?.length > longest[0]) longest[0] = text.length;
-      return text;
-    };
-    const { join } = Array.prototype;
-    const { stringify } = JSON;
-    Array.prototype.join = function (by) { return saw(join.call(this, by)); };
-    JSON.stringify = (...given) => saw(stringify(...given));
-    for (const name of ["writeFileSync", "writeSync", "appendFileSync"]) {
-      const write = fs[name];
-      fs[name] = (file, text, ...rest) => write(file, saw(text), ...rest);
-    }
-    const { writevSync } = fs;
-    fs.writevSync = (file, texts, ...rest) => { texts.forEach(saw); return writevSync(file, texts, ...rest); };
-  }\n`;
-  class Worker extends real.Worker {
-    constructor(source: string, options: WorkerOptions) {
-      super(watchTexts + source, {
-        ...options,
-        workerData: { ...options.workerData, longest: watched.longest },
-      });
-    }
+/**
+ * Put before the tally thread's own code: keeps the length of the longest
+ * text the thread makes whole or hands to a file.
+ */
+const WATCH_TEXTS = `{
+  const fs = require("node:fs");
+  const { longest } = require("node:worker_threads").workerData;
+  const saw = (text) => {
+    if (text?.length > longest[0]) longest[0] = text.length;
+    return text;
+  };
+  const { join } = Array.prototype;
+  const { stringify } = JSON;
+  Array.prototype.join = function (by) { return saw(join.call(this, by)); };
+  JSON.stringify = (...given) => saw(stringify(...given));
+  for (const name of ["writeFileSync", "writeSync", "appendFileSync"]) {
+    const write = fs[name];
+    fs[name] = (file, text, ...rest) => write(file, saw(text), ...rest);
   }
-  return { ...real, Worker };
-});
+  const { writevSync } = fs;
+  fs.writevSync = (file, texts, ...rest) => { texts.forEach(saw); return writevSync(file, texts, ...rest); };
+}\n`;
 
 const AT = "2026-12-24T09:30:00.000Z";
 const NEXT = "0.8.21-alpha.258";
@@ -130,16 +121,26 @@ describe("a tally with thousands of locations", () => {
   it("is written with no text longer than one location", async () => {
     const locations = manyLocations();
     const path = savedTally([versionOf(NEXT, locations)]);
-    watched.longest[0] = 0;
-    const tally = new FreezeTally(path, NEXT);
-    tally.ran(60_000);
-    await tally.stop();
+    const longestSeen = new Int32Array(new SharedArrayBuffer(4));
+    const thread = new Worker(WATCH_TEXTS + TALLY_SOURCE, {
+      eval: true,
+      workerData: {
+        path,
+        current: NEXT,
+        stopped: new Int32Array(new SharedArrayBuffer(4)),
+        longest: longestSeen,
+      },
+    });
+    const ended = once(thread, "exit");
+    thread.postMessage({ ran: 60_000 });
+    thread.postMessage({ stop: true });
+    await ended;
     const saved = JSON.parse(readFileSync(path, "utf8"));
     expect(saved.versions[0].runningMs).toBe(120_000);
     const longest = Math.max(...locations.map((location) => JSON.stringify(location).length));
-    expect(watched.longest[0]).toBeGreaterThan(0);
+    expect(longestSeen[0]).toBeGreaterThan(0);
     // The location, the comma before it and its newline.
-    expect(watched.longest[0]).toBeLessThanOrEqual(longest + 2);
+    expect(longestSeen[0]).toBeLessThanOrEqual(longest + 2);
   });
 });
 

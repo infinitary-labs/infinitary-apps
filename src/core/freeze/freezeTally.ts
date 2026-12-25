@@ -131,7 +131,7 @@ const STOP_WAIT_MS = 2_000;
  * app while memory was short (INF-17426).
  */
 // i18n-exempt: code the tally's thread runs
-const TALLY_SOURCE = String.raw`
+export const TALLY_SOURCE = String.raw`
 const { parentPort, workerData } = require("node:worker_threads");
 const fs = require("node:fs");
 const { path, current, build, stopped, sampledMax, locationsMax } = workerData;

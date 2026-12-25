@@ -168,7 +168,7 @@ type ParsedCall = {
 /** The calls one tool call made, and the app commands it ran when it carried a line of them. */
 type AnsweredBy = {
   calls: ParsedCall[];
-  line?: { commands: AppCommandOnLine[]; lastDecidesExit: boolean; othersRefuse: boolean };
+  line?: { commands: AppCommandOnLine[]; lastDecidesExit: boolean; others: string[] };
   /**
    * What a Pi shell's background job printed before its receipt: its exit wake's tail goes on
    * from here, or holds it again.
@@ -355,19 +355,20 @@ export function commandWordsOf(line: string): { commands: string[][]; sequential
  * The app's bridged commands a shell line or a command tool's line runs, in order, each with the
  * tool its verb calls. The browser's, the integrations' and the other task commands call no app
  * tool, so they are left out. `lastDecidesExit` says the line's exit status is its last app
- * command's: every command runs, and that call is the line's last command. `othersRefuse` says
- * the line also runs another `-axi` program, such as `infinitary-browser-axi`, which prints its
- * refusals in the same `error`/`code` shape (`docs/axi-commands.md`, "The runtime").
+ * command's: every command runs, and that call is the line's last command. `others` names the
+ * line's other `-axi` programs run with a verb, such as `infinitary-browser-axi screenshot`, which
+ * print their refusals in the same `error`/`code` shape (`docs/axi-commands.md`, "The runtime");
+ * a bare or help read of one is left out, like the app's own, which take no refusal.
  */
 export function appCommandsOfLine(line: string): {
   commands: AppCommandOnLine[];
   lastDecidesExit: boolean;
-  othersRefuse: boolean;
+  others: string[];
 } {
   const found: AppCommandOnLine[] = [];
   const read = commandWordsOf(line);
   let lastIsCall = false;
-  let othersRefuse = false;
+  const others = new Set<string>();
   for (const words of read.commands) {
     lastIsCall = false;
     const start = words.findIndex((item) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(item));
@@ -377,15 +378,15 @@ export function appCommandsOfLine(line: string): {
     const base = first.slice(Math.max(first.lastIndexOf("/"), first.lastIndexOf("\\")) + 1);
     const name = base.toLowerCase().endsWith(".cmd") ? base.slice(0, -4) : base;
     const spec = appToolCommandSpec(name);
-    if (!spec) {
-      if (name.endsWith("-axi")) othersRefuse = true;
-      continue;
-    }
     const verbWord = rest[1];
     const flags = rest.slice(1, rest.includes("--") ? rest.indexOf("--") : undefined);
-    const verb = spec.verbs.find((entry) => entry.verb === verbWord);
     const help = verbWord === "-v" || flags.includes("--help") || flags.includes("-h");
     const helpRead = verbWord === undefined || help;
+    if (!spec) {
+      if (name.endsWith("-axi") && !helpRead) others.add(name);
+      continue;
+    }
+    const verb = spec.verbs.find((entry) => entry.verb === verbWord);
     found.push({
       command: spec.command,
       ...(verb ? { verb: verb.verb } : {}),
@@ -396,7 +397,7 @@ export function appCommandsOfLine(line: string): {
     });
     lastIsCall = !helpRead;
   }
-  return { commands: found, lastDecidesExit: read.sequential && lastIsCall, othersRefuse };
+  return { commands: found, lastDecidesExit: read.sequential && lastIsCall, others: [...others] };
 }
 
 /** A TOON value as text: a quoted one takes JSON's escapes, which TOON's quoting shares. */
@@ -565,9 +566,9 @@ type KeptAnswers = {
  * last refusal to that call when the status is its code's and nothing failed after it; and the
  * rest one each when calls and refusals match in number. Any other refusal stays unplaced on the
  * line's first call, since a shell's output does not say which command printed what. On a line
- * that also runs another program printing refusals in the same shape, only a head naming an app
- * command or the exit status places one; the line's one call and matching numbers prove nothing
- * there, and a refusal left over is left out rather than blamed on an app command.
+ * that also runs another program printing refusals in the same shape, a refusal under that
+ * program's head, or one the exit status shows no app command printed, is left out; any other
+ * is counted under the line's app tools and that program together, never as one call's.
  *
  * A verb that printed `running:` is the one its program keeps an answer for, unless a later line
  * of that program was already answered, which took the answer. A command that printed an earlier
@@ -672,6 +673,8 @@ function placeCommandRefusals(
 
   const callable = calls.filter((call) => !call.read);
   const unplaced: CommandRefusal[] = [];
+  /** Refusals an app call or another program on the line may have printed, under both names. */
+  const doubtful: { tool: string; response: string }[] = [];
   if (refusals.some((refusal) => refusal.under !== undefined)) {
     const open = [...callable];
     for (const refusal of refusals) {
@@ -685,32 +688,48 @@ function placeCommandRefusals(
     const left = [...refusals];
     const lastRefusal = left.at(-1);
     const lastCall = open.at(-1);
-    if (open.length === 1 && lastCall && left[0] && !line.othersRefuse) {
-      own(lastCall, left[0]);
-      open.length = 0;
-      left.shift();
-    } else if (
-      line.lastDecidesExit &&
-      lastCall &&
-      lastCall === calls.at(-1) &&
-      lastRefusal?.last &&
-      exitStatus === EXIT_OF_CODE[lastRefusal.code]
-    ) {
-      own(lastCall, lastRefusal);
-      open.pop();
-      left.pop();
-    }
-    if (!line.othersRefuse && open.length === left.length) {
-      open.forEach((call, index) => {
-        const refusal = left[index];
-        if (refusal) own(call, refusal);
-      });
-    } else if (!line.othersRefuse) {
-      unplaced.push(...left);
+    const lastDecides = line.lastDecidesExit && lastCall !== undefined && lastCall === calls.at(-1);
+    const decided =
+      lastDecides && lastRefusal?.last === true && exitStatus === EXIT_OF_CODE[lastRefusal.code];
+    if (line.others.length > 0) {
+      // Another program prints refusals in the same shape, so neither the line's one call nor
+      // matching numbers say who printed one; only the exit status of a last app command does,
+      // and a refusing app command exits 1 or 2.
+      if (decided && lastCall && lastRefusal) {
+        own(lastCall, lastRefusal);
+        open.pop();
+        left.pop();
+      } else if (lastDecides && exitStatus !== undefined && exitStatus !== 1 && exitStatus !== 2) {
+        open.pop();
+      }
+      const names = [...new Set([...open.map((call) => call.tool), ...line.others])].join(" or ");
+      if (open.length > 0) {
+        doubtful.push(...left.map((refusal) => ({ tool: names, response: refusal.words })));
+      }
+    } else {
+      if (open.length === 1 && lastCall && left[0]) {
+        own(lastCall, left[0]);
+        open.length = 0;
+        left.shift();
+      } else if (decided && lastCall && lastRefusal) {
+        own(lastCall, lastRefusal);
+        open.pop();
+        left.pop();
+      }
+      if (open.length === left.length) {
+        open.forEach((call, index) => {
+          const refusal = left[index];
+          if (refusal) own(call, refusal);
+        });
+      } else {
+        unplaced.push(...left);
+      }
     }
   }
   const first = calls[0];
-  if ((unplaced.length === 0 && unplacedTools.length === 0) || !first) return;
+  if ((unplaced.length === 0 && unplacedTools.length === 0 && doubtful.length === 0) || !first) {
+    return;
+  }
   const tools = [...new Set(callable.map((call) => call.tool))];
   change(first, {
     unplaced: [
@@ -719,6 +738,7 @@ function placeCommandRefusals(
         tool: tools.length > 0 ? tools.join(" or ") : (line.commands[0]?.command ?? "app command"),
         response: refusal.words,
       })),
+      ...doubtful,
     ],
   });
 }

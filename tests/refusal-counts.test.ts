@@ -487,9 +487,10 @@ describe("refusal-counts on the app's commands", () => {
   });
 
   // Intent: INF-16915 - the browser's and the other task commands print refusals in the app's
-  // commands' shape, so a line that runs one beside a single app command counts a refusal on that
-  // call only where its output shows the app command printed it. The first line and its
-  // refusal's opening words are a real crewmate's Pi session's, with its paths and run left out.
+  // commands' shape, so a line that runs one beside a single app command leaves out a refusal its
+  // output shows that app command did not print, and counts one it cannot tell under both. The
+  // first two lines and the refusal's opening words follow a real crewmate's Pi session, with its
+  // paths and run left out.
   it("leaves out a refusal the browser printed on a line with one app command", () => {
     const screenshot = `infinitary-browser-axi screenshot "$E/run.png"`;
     const workflow = "infinitary-forge-axi workflow --run-id 4242";
@@ -503,14 +504,13 @@ describe("refusal-counts on the app's commands", () => {
         false,
         "2026-12-16T18:15:51Z",
       ),
-      // A shell's output does not say which command printed it, and a browser command may have.
-      piShellCall("b2", `${workflow}; ${screenshot}`, "2026-12-16T18:16:00Z"),
-      piToolResult(
+      // A pipe's last program decided the exit status, so the output does not say who printed it.
+      piShellCall(
         "b2",
-        `exit 1\n${workflowAnswer}\n${SCREENSHOT_ANSWER}`,
-        false,
-        "2026-12-16T18:16:01Z",
+        `${screenshot}; ${workflow} | grep -iE 'exempt|bypass'`,
+        "2026-12-16T18:16:00Z",
       ),
+      piToolResult("b2", `exit 1\n${SCREENSHOT_ANSWER}`, false, "2026-12-16T18:16:01Z"),
       // The app's command tool heads each answer with the command that printed it.
       claudeShellCall(
         "b3",
@@ -543,23 +543,25 @@ describe("refusal-counts on the app's commands", () => {
 
     const events = scanSessionText(lines, { task: "task-b", file: "b.jsonl" });
 
-    expect(events.map(({ tool, response }) => ({ tool, response }))).toEqual([
-      { tool: "close_card", response: CLOSE_UNKNOWN_WORDS },
-      { tool: "close_card", response: CLOSE_UNKNOWN_WORDS },
+    expect(events.map(({ tool, response, retried }) => ({ tool, response, retried }))).toEqual([
+      {
+        tool: "read_workflow or infinitary-browser-axi",
+        response: SCREENSHOT_WORDS,
+        retried: false,
+      },
+      { tool: "close_card", response: CLOSE_UNKNOWN_WORDS, retried: true },
+      { tool: "close_card", response: CLOSE_UNKNOWN_WORDS, retried: false },
     ]);
-    expect(appCommandsOfLine(`${screenshot}; ${workflow}`)).toMatchObject({
-      othersRefuse: true,
-    });
-    expect(appCommandsOfLine(`git status; ${workflow}`)).toMatchObject({
-      othersRefuse: false,
-    });
+    expect(appCommandsOfLine(`${screenshot}; ${workflow}`).others).toEqual([
+      "infinitary-browser-axi",
+    ]);
+    expect(appCommandsOfLine(`git status; ${workflow}`).others).toEqual([]);
   });
 });
 
-const SCREENSHOT_ANSWER = [
-  'error: "This browser uses a sign-in the captain saved, so its pages may show the captain\'s account: a picture of a page is not taken. Read the page with infinitary-browser-axi instead."',
-  "code: REFUSED",
-].join("\n");
+const SCREENSHOT_WORDS =
+  "This browser uses a sign-in the captain saved, so its pages may show the captain's account: a picture of a page is not taken. Read the page with infinitary-browser-axi instead.";
+const SCREENSHOT_ANSWER = [`error: "${SCREENSHOT_WORDS}"`, "code: REFUSED"].join("\n");
 
 // Intent: INF-16124 - a refusal that reaches a Pi session only in a background job's later exit
 // wake counts on the call whose line became the job, and an earlier verb's refusal that its

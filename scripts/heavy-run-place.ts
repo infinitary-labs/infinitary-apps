@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { accessSync, constants, readFileSync } from "node:fs";
 import type { Socket } from "node:net";
 import { availableParallelism, totalmem } from "node:os";
-import { delimiter, join, relative, resolve } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { emptyCapacity } from "../src/core/placed/resourceCapacity.ts";
@@ -60,49 +60,58 @@ const VITEST_WORKER_DOUBLING_MIB = 512;
 const VITEST_WORKER_MOST_MIB = 3584;
 
 /**
- * A worker's share while it runs a test file that starts the whole core. `core.boot.test.ts` kept its worker growing
- * to 3.3 GiB, beside 0.8 GiB of esbuild for the core's record process, 1.8 GiB of Vitest's own and up to 3.6 GiB of its
- * shared esbuild service (INF-17598). Runs of one such file on one worker measured 4.3 to 10.2 GiB, half of them past
- * 6.4, and a run of four among five files on two workers 13.9 GiB.
+ * What a worker holds while it runs a test file that starts the whole core: the core, and the esbuild service of the
+ * record process it starts, together 3.5 to 4.4 GiB at the peak of a run. On the Mac mini one such file alone measured
+ * 2.7 to 6.2 GiB, and runs with two at once up to 9.8 and 10.5 GiB, so each worker's is counted in full (INF-17598).
  */
-const WHOLE_CORE_WORKER_MIB = 5120;
-/** Other files that measured past what their count asks, by their path in the repository, and their worker's share. */
-const MEASURED_WORKER_MIB: ReadonlyMap<string, number> = new Map([
-  // 5.1 and 7.2 GiB alone on one worker, most of it esbuild's (INF-17598).
-  ["src/core/workspace/worktreeSeeds.integration.test.ts", 2048],
-]);
-/** What a further worker's own heavier file adds of its share, since two workers' peaks rarely meet. */
-const FURTHER_WORKER_SHARE = 0.75;
+const WHOLE_CORE_WORKER_MIB = 4096;
 
 const repoRoot = resolve(import.meta.dirname, "..");
 /** A value import of the core's own start; `import type`, `type startCore` and a shell's stand-in start none. */
 const STARTS_WHOLE_CORE = /^import\s*\{(?:[^}]*,)?\s*startCore\s*(?:[,}]|as\s)/m;
+/** A value import from a test helper, such as `tests/helpers/phoneHome.ts`, which starts the core for its tests. */
+const FROM_HELPER = /^import\s+(?!type\s)[^;"]*?\sfrom\s+"(\.[^"]*\/helpers\/[^"]+)"/gm;
 
 /**
- * The worker shares of the test files that hold more than their count says, most first: each that imports the core's
- * `startCore`, so a new one is counted as it is written, and each `MEASURED_WORKER_MIB` lists. Paths are absolute or in
- * the repository; one that cannot be read counts as any other file. Every worker a run can have holding a whole core
- * is the most there is, so the reading stops there: all 3,600 test files take most of a second.
+ * How many of the test files start the whole core, known by their own import of its `startCore` or that of a helper
+ * they import, so a new one is counted as it is written. Paths are absolute or in the repository; one that cannot be
+ * read starts none. The count ends at the workers a run can have, which more files cannot raise: reading all 3,700 test
+ * files takes most of a second.
  */
-export function heavierWorkerShares(paths: Iterable<string>): number[] {
-  const cores: number[] = [];
-  const others: number[] = [];
+export function wholeCoreFiles(paths: Iterable<string>): number {
+  let count = 0;
   for (const path of paths) {
-    const file = resolve(repoRoot, path);
-    const measured = MEASURED_WORKER_MIB.get(relative(repoRoot, file).replaceAll("\\", "/"));
-    if (measured !== undefined) others.push(measured);
-    else if (startsWholeCore(file)) cores.push(WHOLE_CORE_WORKER_MIB);
-    if (cores.length === VITEST_RUN_MAX_PROCESSORS) return cores;
+    if (startsWholeCore(resolve(repoRoot, path))) count++;
+    if (count === VITEST_RUN_MAX_PROCESSORS) break;
   }
-  return [...cores, ...others].sort((a, b) => b - a).slice(0, VITEST_RUN_MAX_PROCESSORS);
+  return count;
 }
 
 function startsWholeCore(file: string): boolean {
+  const source = sourceOf(file);
+  if (STARTS_WHOLE_CORE.test(source)) return true;
+  return [...source.matchAll(FROM_HELPER)].some(([, helper = ""]) =>
+    STARTS_WHOLE_CORE.test(sourceOf(`${resolve(dirname(file), helper)}.ts`)),
+  );
+}
+
+function sourceOf(file: string): string {
   try {
-    return STARTS_WHOLE_CORE.test(readFileSync(file, "utf8"));
+    return readFileSync(file, "utf8");
   } catch {
-    return false;
+    return "";
   }
+}
+
+/**
+ * The memory of a run of `files` test files: `runner`, and for each worker `worker`, or a whole core's where that is
+ * more and one of the `wholeCores` files can run in it. A run whose files are not known, `files` infinite, can hold any.
+ */
+function runMemoryMib(files: number, workers: number, runner: number, worker: number, wholeCores: number): number {
+  const cores = Number.isFinite(files) ? Math.min(workers, wholeCores) : workers;
+  const held = runner + cores * Math.max(worker, WHOLE_CORE_WORKER_MIB) + (workers - cores) * worker;
+  // Whole 256 MiB steps, so the line's words name a round figure.
+  return Math.ceil(held / 256) * 256;
 }
 
 /**
@@ -155,17 +164,16 @@ export function checkChangedLanes(needs: HeavyRunNeeds): number {
 
 /**
  * Worker count and load-line needs for a local Vitest run of `files` test files: its workers bounded to the file
- * count, any caller limit and `VITEST_RUN_MAX_PROCESSORS`, and memory close to what such a run measured, a worker each
- * for the `heavier` files' shares (`heavierWorkerShares`), but never more than `mostMib`, the most this computer's line
- * gives one run (`oneRunMostMib`), since the line refuses a run that asks more as one that could never start.
- * `measuredMib` names what such a run asks where it fits. A run whose files are not known, `files` infinite, can hold
- * any, so it asks as one with a whole core on each worker.
+ * count, any caller limit and `VITEST_RUN_MAX_PROCESSORS`, and memory close to what such a run measured, by its files
+ * and how many of them start the whole core (`wholeCoreFiles`), but never more than `mostMib`, the most this computer's
+ * line gives one run (`oneRunMostMib`), since the line refuses a run that asks more as one that could never start.
+ * `measuredMib` names what such a run asks where it fits.
  */
 export function vitestRunNeeds(
   files: number,
   maxWorkers?: number,
   mostMib = Number.POSITIVE_INFINITY,
-  heavier: readonly number[] = [],
+  wholeCores = 0,
 ): { workers: number; needs: HeavyRunNeeds; measuredMib?: number } {
   const limit =
     maxWorkers !== undefined && maxWorkers > 0
@@ -173,13 +181,8 @@ export function vitestRunNeeds(
       : VITEST_RUN_MAX_PROCESSORS;
   const workers = Math.max(1, Math.min(Math.max(1, files), limit));
   const doublings = Math.log2(Math.max(1, files / workers));
-  const plain = Math.min(VITEST_WORKER_MOST_MIB, VITEST_WORKER_MIB + VITEST_WORKER_DOUBLING_MIB * doublings);
-  const heavierShare = (worker: number) => (Number.isFinite(files) ? (heavier[worker] ?? 0) : WHOLE_CORE_WORKER_MIB);
-  let held = VITEST_RUNNER_MIB;
-  for (let worker = 0; worker < workers; worker++)
-    held += Math.max(plain, heavierShare(worker) * (worker === 0 ? 1 : FURTHER_WORKER_SHARE));
-  // Whole 256 MiB steps, so the line's words name a round figure.
-  const memoryMib = Math.ceil(held / 256) * 256;
+  const worker = Math.min(VITEST_WORKER_MOST_MIB, VITEST_WORKER_MIB + VITEST_WORKER_DOUBLING_MIB * doublings);
+  const memoryMib = runMemoryMib(files, workers, VITEST_RUNNER_MIB, worker, wholeCores);
   if (memoryMib <= mostMib) return { workers, needs: { processors: workers, memoryMib } };
   return { workers, needs: { processors: workers, memoryMib: mostMib }, measuredMib: memoryMib };
 }
@@ -206,7 +209,7 @@ const REPEATS_WORKER_MOST_MIB = 5632;
 /**
  * Worker count and load-line needs for a `pnpm test:repeats` round of `files` test files (`localRunNeeds` gives its one
  * place the most any round asks): its workers as `vitestRunNeeds` counts them, and memory close to what such a round
- * measured, at least what one Vitest run holding its `heavier` files asks, but never more than `mostMib`, the most this
+ * measured, by its files and how many of them start the whole core, but never more than `mostMib`, the most this
  * computer's line gives one run (`oneRunMostMib`), since the line refuses a run that asks more as one that could never
  * start. `measuredMib` names what such a round asks where it fits.
  */
@@ -214,15 +217,12 @@ export function unitRepeatsNeeds(
   files: number,
   maxWorkers?: number,
   mostMib = Number.POSITIVE_INFINITY,
-  heavier: readonly number[] = [],
+  wholeCores = 0,
 ): { workers: number; needs: HeavyRunNeeds; measuredMib?: number } {
-  const run = vitestRunNeeds(files, maxWorkers, undefined, heavier);
-  const { workers } = run;
+  const { workers } = vitestRunNeeds(files, maxWorkers);
   const doublings = Math.log2(Math.max(1, files / workers));
   const worker = Math.min(REPEATS_WORKER_MOST_MIB, REPEATS_WORKER_MIB + REPEATS_WORKER_DOUBLING_MIB * doublings);
-  const round = REPEATS_RUNNER_MIB + workers * worker;
-  // Whole 256 MiB steps, so the line's words name a round figure.
-  const memoryMib = Math.ceil(Math.max(round, heavier.length > 0 ? run.needs.memoryMib : 0) / 256) * 256;
+  const memoryMib = runMemoryMib(files, workers, REPEATS_RUNNER_MIB, worker, wholeCores);
   if (memoryMib <= mostMib) return { workers, needs: { processors: workers, memoryMib } };
   return { workers, needs: { processors: workers, memoryMib: mostMib }, measuredMib: memoryMib };
 }

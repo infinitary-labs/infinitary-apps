@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { changedPaths, PROBE_FILES } from "./affected-probes.ts";
 import { choosingTurnFolder, takeChoosingTurn } from "./choosing-turn.ts";
 import {
-  heavierWorkerShares,
   mayAskLine,
   oneRunMostMib,
   ownHoldPayload,
@@ -14,6 +13,7 @@ import {
   takeHeavyRunPlace,
   thisRun,
   unitRepeatsNeeds,
+  wholeCoreFiles,
 } from "./heavy-run-place.ts";
 import { MAC_UNIT_FILES } from "./mac-unit-tests.ts";
 import { prRuns } from "./pr-paths.ts";
@@ -587,7 +587,7 @@ export function localRunNeeds(
   mostMib?: number,
 ): ReturnType<typeof unitRepeatsNeeds> {
   const rounds = [selection.repeat, selection.once].map((files) =>
-    unitRepeatsNeeds(files.length, workers, mostMib, heavierWorkerShares(files)),
+    unitRepeatsNeeds(files.length, workers, mostMib, wholeCoreFiles(files)),
   );
   const asks = (round: ReturnType<typeof unitRepeatsNeeds>) => round.measuredMib ?? round.needs.memoryMib;
   const most = rounds.reduce((held, round) => (asks(round) > asks(held) ? round : held));

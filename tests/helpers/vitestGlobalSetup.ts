@@ -3,13 +3,13 @@ import { basename, dirname, join } from "node:path";
 import type { TestProject } from "vitest/node";
 import {
   type HeavyRunPlace,
-  heavierWorkerShares,
   oneRunMostMib,
   PASSED_HOLD_ENV,
   passHold,
   takeHeavyRunPlace,
   thisRun,
   vitestRunNeeds,
+  wholeCoreFiles,
 } from "../../scripts/heavy-run-place";
 import { FOCUSED_RUN_ENV } from "../../scripts/vitest-run";
 import { AXI_PROCESS_RUN_DIR } from "./axiProcessRunBundle";
@@ -66,12 +66,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
     );
     const configured =
       typeof rootMax === "number" && rootMax > 0 ? Math.min(rootMax, projectMax) : projectMax;
-    const sized = vitestRunNeeds(
-      paths.size,
-      configured,
-      oneRunMostMib(),
-      heavierWorkerShares(paths),
-    );
+    const sized = vitestRunNeeds(paths.size, configured, oneRunMostMib(), wholeCoreFiles(paths));
     // A direct `vitest run` waits as its own hold's program, started again once admitted, so the
     // runner and esbuild service it loaded its config with go while it waits (scripts/heavy-run-place.ts).
     // Without `process.execve` (Windows) they would stay beside the second run, so it keeps its place here.

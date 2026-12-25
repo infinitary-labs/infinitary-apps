@@ -294,7 +294,7 @@ export const SIGNALS_VERSION = "cc19";
  */
 // i18n-exempt: served only to the decision model, never shown to a person
 export const SIGNALS_WORKING =
-  "name each standing direction that says which computer runs work, say whether each computer it names is in use, and what that means for each computer now.";
+  "name each standing direction that says which computer runs work, say whether each computer it names is in use, and for each computer listed, whether they send this task there, keep it off, or neither: one that sends this kind of work to a single computer keeps it off every other.";
 
 const CAN = { yes: "yes", only: "only", no: "no" } as const;
 const DIRECTS = { use: "use", avoid: "avoid", notNow: "notnow", none: "none" } as const;
@@ -362,7 +362,7 @@ export function signalQuestions(
         [DIRECTS.use]: `Standing directions suggest this task should be sent to ${name}.`,
         [DIRECTS.avoid]: `Standing directions keep this task off ${name} whether or not someone is using it, or send this kind of work to another computer and let no other computer take it.`,
         [DIRECTS.notNow]: `Standing directions keep this task off ${name} now because someone is using it, but allow it while nobody is.`,
-        [DIRECTS.none]: `Standing directions do not specify whether this task should run on ${name} or not, or allow ${name} only when another computer is busy or cannot run it.`,
+        [DIRECTS.none]: `Standing directions do not specify whether this task should run on ${name} or not, or allow ${name} only when another computer is busy or cannot run it. When a direction sends this kind of work to another computer and lets no other take it, the answer is avoid, not this.`,
         [UNSURE]: "The facts given do not make the answer clear.",
       },
       abstain: UNSURE,

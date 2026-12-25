@@ -135,6 +135,7 @@ The app keeps each group a crewmate's shell led for its task (`ShellGroups`; `do
 When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A waiting client lets go"), once the client has exited:
 
 1. Every program still in one of the task's groups ends as a holder does at the close: an end request, then a kill after five seconds, each only while its birth reads as recorded (`endShellLeftovers`, `src/core/placed/folderHolders.ts`).
+   A group whose command registered a stop is left for the close (`letGoShellsOf`), which runs the stop, then ends what is still in it.
    A group number the system gave a new group meanwhile is told apart by its leader's birth while that leader lives (`inCrewShell`).
    An emptied group never refills, so while any group is kept the app checks each one every 5 seconds with signal 0 to the group, and forgets one that is gone (`ShellGroups`).
    A Mac and Linux give a number out again only after cycling through the others, so a new group under it almost never comes first; on Windows the job's own birth tells the two apart.
@@ -148,9 +149,12 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
 On a computer that runs work, every detach order does the same there once the client has exited: the idle let-go's, and the plain one the home sends whenever it lets go of the conversation there, such as when it quits, switches the task's account or renews the conversation.
 Its answer carries the report (`leftovers`, `let-go-leftovers.md`), which the home writes on the task's timeline.
 
-A program the crewmate keeps for rework past a wait, such as a scratch machine, starts outside its command's group with a registered stop: through its own daemon mode, or in a session of its own (the `setsid` command on Linux; on a Mac, which has no such command, perl's or python's `setsid` call).
-The line names it while it holds the task's folders, and the close ends it.
-On Windows the job the app makes for a command holds every program that command starts, so the let-go ends each of them.
+A program the crewmate keeps for rework past a wait, such as a dev server, lasts through it when the command that started it also registered its stop with `infinitary-stops-axi add`.
+The stops launcher sends its own process number with the request, and the app marks the task's group that program is in (`keepStoppedGroup`, `src/core/placed/shellGroups.ts`), so a stop registered by a later command marks that command's group alone.
+A Claude crewmate is told so in its backend note (`src/core/pi/piResources.ts`).
+On Windows the group is the job the app makes for a command, which every program that command starts is in, the stops launcher among them.
+The line names a kept program while it holds the task's folders, and the close runs its stop, then ends what is left in its group.
+A program in a group of its own, started through its own daemon mode or `setsid`, is in no command's group, so the let-go leaves it too, and the close ends it only while it holds the task's folders.
 A Claude client's own background command keeps the client, so nothing ends while it runs.
 A Pi crewmate's commands run in groups the app keeps too (`JobManager`), but a Pi conversation has no client that lets go while it waits: what they leave running ends at the close wherever it works, and on a computer that runs work also at each plain detach order there.
 

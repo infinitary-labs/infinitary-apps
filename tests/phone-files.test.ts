@@ -136,10 +136,12 @@ describe("the phone's generated files", () => {
   });
 
   // An install only warns, so the code checks are what refuse a generator that fails.
+  // A batch's version runs pnpm check alone, and its batch's run writes them (the
+  // captain's ask on a held batch's repair, INF-16542).
   it.each([
-    [".github/workflows/ci.yml", "code-checks"],
-    [".github/workflows/verify.yml", "lane"],
-  ])("are written after the install wherever %s runs the checks", (file, job) => {
+    [".github/workflows/ci.yml", "code-checks", "${{ steps.base.outputs.batch == '' }}"],
+    [".github/workflows/verify.yml", "lane", undefined],
+  ])("are written after the install wherever %s runs the checks", (file, job, only) => {
     const { jobs } = loadYamlFile(file) as {
       jobs: Record<string, { steps: { run?: string; if?: string }[] }>;
     };
@@ -147,7 +149,7 @@ describe("the phone's generated files", () => {
     const runs = steps.map((step) => step.run ?? "");
     const write = runs.indexOf("node scripts/phone-files.ts --if-none");
     expect(write).toBeGreaterThan(runs.indexOf("pnpm install --frozen-lockfile"));
-    expect(steps[write]?.if).toBe(steps[runs.indexOf("pnpm check")]?.if);
+    expect(steps[write]?.if).toBe(only ?? steps[runs.indexOf("pnpm check")]?.if);
   });
 
   it("are compared between two versions by what each version's generators write", {

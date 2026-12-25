@@ -305,7 +305,9 @@ jobs:
       - run: pnpm check
       # An install only warns when a phone generator refuses its sources; this
       # fails with the generator's words, and writes nothing when it succeeded.
+      # A batch's version runs pnpm check alone: its batch's run takes this step.
       - run: node scripts/phone-files.ts --if-none
+        if: ${{ steps.base.outputs.batch == '' }}
       # The catalog, Keyboard page, docs site languages and review records
       # checks again, on
       # the branch merged onto main's current version, as the batch will

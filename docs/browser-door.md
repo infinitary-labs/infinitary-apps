@@ -52,8 +52,8 @@ Settings -> Devices says where that leaves a browser on another device:
 Only the captain's press on Get the certificate asks the Tailscale app for one (`tailscale cert`), since Let's Encrypt writes every name it certifies into public certificate logs.
 The certificate and its key are kept 0600 in `userData/browsers/`, and renewed by the same command once they are within 30 days of expiring.
 An unpackaged run reads `INFINITARY_TAILSCALE_APP_BIN` in place of the installed app,
-and every test run sets it to `none` unless a test names its own stand-in (`tests/e2e/launch.ts`,
-`tests/helpers/vitestGlobalSetup.ts`).
+and every test run sets it to `none` unless a test names its own stand-in (`CLOSED_OWNER_READS`,
+`tests/helpers/closedRun.ts`).
 
 ## Pairing
 

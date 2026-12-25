@@ -124,7 +124,9 @@ export const CLOSED_STAND_INS: { [K in keyof StandIns]-?: Closed } = {
   claudePolicy: { open: "a fixture file a journey names" },
   managedClaudeSettings: { open: "a fixture file a journey names" },
   loopbackPort: { open: "the port a launch keeps its own connection to; the launcher names it" },
-  browserDoorPort: { open: "the port a launch keeps its browser door on; the launcher names it" },
+  browserDoorPort: {
+    open: "the loopback port a journey's own browser door answers on; the journey names it",
+  },
   addresses: { open: "addresses a picture shows; no connection is made to them" },
   joinsFromAnotherMac: { open: "a flag whose unset value, false, is the closed one" },
   comingSoonRuns: { open: "a switch on dormant code; reaches nothing" },

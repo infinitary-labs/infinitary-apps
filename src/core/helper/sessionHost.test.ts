@@ -519,10 +519,13 @@ describe("a conversation held on a computer that runs work", () => {
     await expect
       .poll(() => at.home.events.some(({ event }) => event.type === "tool_start"))
       .toBe(true);
-    const asked = Promise.withResolvers<void>();
+    let reached = () => {};
+    const asked = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
     Object.assign(query.harness().query, {
       backgroundTasks: () => {
-        asked.resolve();
+        reached();
         return new Promise<boolean>(() => {});
       },
     });
@@ -531,7 +534,7 @@ describe("a conversation held on a computer that runs work", () => {
       const moved = at.order("inf:session:background", [
         { orderId: "background:held", task: TASK },
       ]);
-      await asked.promise;
+      await asked;
       const steered = at.order("inf:session:steer", [
         { orderId: "steer:held", task: TASK, text: "Your heavy run is past its ask." },
       ]);

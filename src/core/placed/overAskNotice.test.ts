@@ -53,6 +53,7 @@ afterEach(() => {
 async function fixture(open: (taskId: string) => boolean = () => true) {
   const clock = { now: 0 };
   let rows = voiceRun(undefined);
+  let now = reading;
   const stateFile = join(scratchDir("over-ask-"), "holds.json");
   const line = new LoadLine({
     stateFile,
@@ -100,12 +101,16 @@ async function fixture(open: (taskId: string) => boolean = () => true) {
       inbox = new InboxStore(db);
       notice = start();
     },
+    /** What the computer has free from the next reading on. */
+    free: (freeBytes: number) => {
+      now = { ...reading, memory: { ...reading.memory, freeBytes } };
+    },
     /** The two-second readings of `seconds`, each holding `next`. */
     read: (seconds: number, next: ProcessReading[]) => {
       rows = next;
       for (let at = 0; at < seconds; at += 2) {
         clock.now += 2_000;
-        line.observe(reading, rows);
+        line.observe(now, rows);
         hear();
       }
     },
@@ -217,11 +222,14 @@ describe("a heavy run that outgrows its ask", () => {
     expect(f.wakes).toEqual([]);
   });
 
-  // The plan: "who starts when does not change through it".
+  // The plan: "who starts when does not change through it". The computer has 8 GiB
+  // less free once the run holds its memory, more than its resident memory explains, so the
+  // line credits the growth to the run's declaration.
   it("leaves the room the line gives a waiting run as it was", async () => {
     const rooms = await Promise.all(
       [undefined, 36 * GIB].map(async (heldBytes) => {
         const f = await fixture();
+        f.free(22 * GIB);
         f.read(10, voiceRun(heldBytes));
         const second = processesFromPs(
           "  6203  4301  6203 0:00.03  3100 Thu Dec 24 22:16:10 2026\n",

@@ -20,9 +20,11 @@ import { type ProcessReading, processesFromPs } from "./processResources";
 // that many processors over five minutes; at most once a level, across restarts, only the
 // highest of several at once, never inside twice its ask; and telling never signals, pauses
 // or re-queues the run (docs/heavy-runs.md, "A run past its ask").
-// Bounded checks: every order of six 30-second stretches of memory readings, every order of
-// seven one-minute processor readings, and on the real line every order of four 30-second
-// stretches; each kind of stretch below, a restart and a missing reading among them.
+// Bounded checks: every order of six stretches of memory readings, every order of seven
+// one-minute processor readings, and on the real line every order of four stretches; a
+// stretch is four readings ten seconds apart of one kind below, a restart or a stretch of
+// missing readings among them. Two stretches pass the minute, so six reach a level told, a
+// restart and a level held again. Each check compares the reading a level was told at too.
 
 const GIB = 1024 ** 3;
 const run = "a6e8e1e1-dbb5-4011-91a1-3c13579224e0";
@@ -66,14 +68,15 @@ function view(runs: ComputerResourcesView["computers"][number]["load"]): Compute
 /** A home that hears the line, and hears it again after a restart, from the names its lane kept. */
 function home(demand: LoadDemand) {
   const kept = new Set<string>();
-  const told: { times: number; resource: string }[] = [];
+  const told: string[] = [];
+  let readings = 0;
   const start = () =>
     new OverAskNotice({
       open: () => true,
       woken: (_task, once) => kept.has(once),
       steer: (_task, wake) => {
         if (wake.once) kept.add(wake.once);
-        told.push({ times: wake.facts.use.times, resource: wake.facts.use.resource });
+        told.push(`${wake.facts.use.times} at reading ${readings}`);
       },
     });
   let notice = start();
@@ -82,7 +85,8 @@ function home(demand: LoadDemand) {
     restart: () => {
       notice = start();
     },
-    hear: (over: LoadOverAsk | undefined) =>
+    hear: (over: LoadOverAsk | undefined) => {
+      readings += 1;
       notice.observe(
         view({
           status: "fresh",
@@ -97,17 +101,32 @@ function home(demand: LoadDemand) {
             },
           ],
         }),
-      ),
+      );
+    },
+  };
+}
+
+/** The rule's own record: a level is told at the first reading that reaches it, and none under it after. */
+function ruled() {
+  const told: string[] = [];
+  let highest = 0;
+  return {
+    told,
+    reach: (times: number, reading: number) => {
+      if (times <= highest) return;
+      highest = times;
+      told.push(`${times} at reading ${reading}`);
+    },
   };
 }
 
 /** Collects the first few orders whose wakes are not the rule's, so a break names itself. */
 function differences<T>(
   all: T[][],
-  told: (order: T[]) => number[],
-  rule: (order: T[]) => number[],
+  told: (order: T[]) => string[],
+  rule: (order: T[]) => string[],
 ) {
-  const wrong: { order: T[]; told: number[]; rule: number[] }[] = [];
+  const wrong: { order: T[]; told: string[]; rule: string[] }[] = [];
   for (const order of all) {
     const got = told(order);
     const want = rule(order);
@@ -118,7 +137,7 @@ function differences<T>(
 }
 
 describe("a run over its memory ask", () => {
-  // An ask of 2 GiB is over from 4 GiB. Readings come every 10 seconds, three to a stretch.
+  // An ask of 2 GiB is over from 4 GiB. Readings come every 10 seconds, four to a stretch.
   const demand = { cpu: 4, memoryBytes: 2 * GIB };
   const STEP = 10_000;
   const HELD = { inside: 4 * GIB - 1, twice: 4 * GIB, eight: 16 * GIB, over: 40 * GIB };
@@ -128,14 +147,17 @@ describe("a run over its memory ask", () => {
   /** One entry a reading: the bytes held, "missing", or "restart" before the stretch's first reading. */
   const readings = (order: readonly Kind[]) =>
     order.flatMap((kind): (number | "missing" | "restart")[] =>
-      kind === "restart" ? ["restart"] : Array(3).fill(kind === "missing" ? kind : HELD[kind]),
+      kind === "restart" ? ["restart"] : Array(4).fill(kind === "missing" ? kind : HELD[kind]),
     );
 
   /** The rule worked out by looking back from each reading, never by the code's running count. */
-  const rule = (order: readonly Kind[]): number[] => {
+  const rule = (order: readonly Kind[]): string[] => {
     const all = readings(order);
-    const told: number[] = [];
-    all.forEach((_now, at) => {
+    const by = ruled();
+    let reading = 0;
+    all.forEach((now, at) => {
+      if (now === "restart") return;
+      reading += 1;
       const held = TIMES.filter((times) => {
         let over = 0;
         let next: number | "missing" | undefined;
@@ -148,13 +170,12 @@ describe("a run over its memory ask", () => {
         }
         return over >= 60_000;
       });
-      const highest = Math.max(0, ...held);
-      if (highest > Math.max(0, ...told)) told.push(highest);
+      by.reach(Math.max(0, ...held), reading);
     });
-    return told;
+    return by.told;
   };
 
-  const heard = (order: readonly Kind[]): number[] => {
+  const heard = (order: readonly Kind[]): string[] => {
     const at = home(demand);
     let clock = 0;
     let stretch: MemoryStretch | undefined;
@@ -169,7 +190,7 @@ describe("a run over its memory ask", () => {
       stretch = nextMemoryStretch(stretch, demand, size, clock);
       at.hear(overAsk(demand, stretch, undefined));
     }
-    return at.told.map(({ times }) => times);
+    return at.told;
   };
 
   it("tells its crewmate exactly when the rule says, over all 46,656 orders", () => {
@@ -184,6 +205,17 @@ describe("a run over its memory ask", () => {
     const after = nextMemoryStretch(before, demand, size, 3_600_000);
     expect(overAsk(demand, after, undefined)).toBeUndefined();
     expect(after?.overMs[0]).toBe(0);
+  });
+
+  it("counts no time on either side of a reading that could not measure the run", () => {
+    const size = { residentBytes: 5 * GIB };
+    let stretch: MemoryStretch | undefined;
+    for (let at = 0; at <= 600_000; at += 4_000) {
+      stretch = nextMemoryStretch(stretch, demand, size, at);
+      stretch = nextMemoryStretch(stretch, demand, undefined, at + 2_000);
+    }
+    expect(stretch?.overMs[0]).toBe(0);
+    expect(overAsk(demand, stretch, undefined)).toBeUndefined();
   });
 
   it("is told on the real line without a signal, a pause or a new place, over all 625 orders", async () => {
@@ -201,7 +233,7 @@ describe("a run over its memory ask", () => {
         at.hear(line.now()?.overAsk);
       }
       const now = line.now();
-      const told = at.told.map(({ times }) => times);
+      const told = at.told;
       const untouched = now?.state === "running" && now.id === line.id && line.signals.length === 0;
       if ((told.join() !== rule(order).join() || !untouched) && wrong.length < 3)
         wrong.push({ order, told, rule: rule(order), now, signals: line.signals });
@@ -220,8 +252,8 @@ describe("a run over its processor ask", () => {
   const kinds: Kind[] = ["inside", "twice", "eight", "missing", "restart"];
 
   /** The rule from the run's own total: what it spent since the newest reading five minutes old. */
-  const rule = (order: readonly Kind[]): number[] => {
-    const told: number[] = [];
+  const rule = (order: readonly Kind[]): string[] => {
+    const by = ruled();
     let seen: { at: number; total: number }[] = [{ at: 0, total: 0 }];
     let total = 0;
     order.forEach((kind, index) => {
@@ -232,13 +264,12 @@ describe("a run over its processor ask", () => {
       const from = seen.filter((one) => at - one.at >= 5 * MINUTE).at(-1);
       if (!from) return;
       const average = (total - from.total) / (at - from.at);
-      const highest = Math.max(0, ...TIMES.filter((times) => average >= 4 * times));
-      if (highest > Math.max(0, ...told)) told.push(highest);
+      by.reach(Math.max(0, ...TIMES.filter((times) => average >= 4 * times)), index + 1);
     });
-    return told;
+    return by.told;
   };
 
-  const heard = (order: readonly Kind[]): number[] => {
+  const heard = (order: readonly Kind[]): string[] => {
     const at = home(demand);
     let cpuMs = 7_000;
     const rows = (): ProcessReading[] => [{ ...program(GIB), cpuMs }];
@@ -253,7 +284,7 @@ describe("a run over its processor ask", () => {
       window = nextProcessorWindow(window, kind === "missing" ? [] : rows(), clock);
       at.hear(overAsk(demand, undefined, window));
     });
-    return at.told.map(({ times }) => times);
+    return at.told;
   };
 
   it("tells its crewmate exactly when the rule says, over all 78,125 orders", () => {

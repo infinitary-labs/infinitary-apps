@@ -369,7 +369,7 @@ On cases whose directions name a computer's hours, it lands at least 95% right a
 Each version is scored over three rounds, a number fixed before the first, and every round is reported.
 The rounds are read together, since one miss in a set of twelve cases puts a round under 95%:
 every ask counts toward a share, and a reply that cannot be read counts as a miss.
-A reserved case names the computer the usual rules would start its task on (`usual`) and the reserved one as `keptOff`,
+A normal or low priority case the usual rules would start on the reserved computer names that computer as both `usual` and `keptOff`,
 so `startedKeptOff` also counts a start the usual rules make there after such a reply, which `reservedStarted`, about answers alone, does not.
 
 `pnpm score:awake --cases <cases.jsonl> [--split <name>] [--model <Claude model>] [--out report.json]` scores the awake question through the real low-tier Claude adapter, over labeled cases of a computer, its power source, the local time and the standing directions, each labeled keep, sleep or usual for plugged in and for battery, with whether the answer depends on the time and with the direction that decided.

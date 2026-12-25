@@ -26,6 +26,7 @@ import {
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import { seedTask } from "../tasks/seedTask";
+import { SUPERVISOR_STEER } from "./crewRuntime";
 import { JOB_BOUND_MS, STALL_WAKE_MS, STILL_DOWN_MS } from "./idleLadder";
 import { IDLE_NUDGE_TEXT } from "./idleWakes";
 import { Ticker } from "./ticker";
@@ -308,7 +309,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       clock.now += 1000;
       await supervisor.settling.closing.closeTask(taskId, {
         status: "done",
-        reason: "settled",
+        reason: "finished",
         actor: "firstmate",
       });
       await settle();

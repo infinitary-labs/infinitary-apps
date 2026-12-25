@@ -59,6 +59,7 @@ export type FirstmateWakeKind =
   | "backlog-news"
   | "next-move"
   | "idle-asked"
+  | "asked-closed"
   | "idle-owed"
   | "outage-failed"
   | "outage-still-down"

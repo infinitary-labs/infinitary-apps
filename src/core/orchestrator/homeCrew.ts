@@ -332,7 +332,10 @@ export function startHomeCrew({
           record,
           crewRecords.crewTranscripts.captainSent(
             record,
-            tasks.eventsOfKinds(record.id, TRANSCRIPT_EVENT_KINDS),
+            {
+              marks: tasks.transcriptMarks(record.id),
+              events: () => tasks.eventsOfKinds(record.id, TRANSCRIPT_EVENT_KINDS),
+            },
             false,
           ),
         ),

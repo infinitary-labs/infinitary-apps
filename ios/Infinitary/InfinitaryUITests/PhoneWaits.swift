@@ -132,9 +132,9 @@ struct PhoneSteadyTarget {
     waitForTarget(element, timeout: timeout) { _ in true }
 }
 
-/// Points a second for a drag whose travel a check measures. Holding still before the lift does not stop a glide: an app
-/// that stalls mid-drag reads the last moves and the lift together. In phone run 51725918896 a 125 point drag at 300
-/// points a second glided 148 points on. A glide runs about half its speed in points, so at this one it stays within 15.
+/// Points a second for a drag whose travel a check measures. Holding still before the lift does not always stop a glide:
+/// in phone run 51725918896 the app stalled for 0.27 s mid-drag, and a 125 point drag at 300 points a second glided
+/// 148 points on after a 0.6 s hold. A glide runs about half its speed in points, so at this one it stays within 15.
 let phoneNoGlideSpeed: CGFloat = 30
 
 /// INF-1477 / INF-1541 piece 1: XCTest no longer waits out a view's entrance either, and a control that has just appeared

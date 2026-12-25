@@ -141,10 +141,12 @@ extension PhoneJourney {
         waitForSteadyTarget(scroll)
     }
 
-    /// Reads down to the end of the words and says whether the top bar was away until then and back there. The last
+    /// Reads from the top down to the end of the words and says whether the top bar was away until then and back there.
+    /// It starts at the top so enough words are always left to step the bar aside, wherever a glide left the card. The last
     /// stretch goes in short drags: a longer one pulls the words far enough past their end that their bounce back counts
     /// as the upward travel that shows the bar, which would hide a broken end rule.
     private func endOfTheWordsProblems(scroll: XCUIElement, body: XCUIElement, tabs: XCUIElement, box: XCUIElement) -> [String] {
+        settleCardScroll(scroll, body: body, up: false)
         for _ in 0..<20 {
             let left = body.frame.maxY - scroll.frame.maxY
             if left <= 0 { break }

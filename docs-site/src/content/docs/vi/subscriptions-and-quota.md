@@ -1,57 +1,4 @@
 ---
-source:
-  start:
-    "5ffdeffef38e862c"
-  "#add-a-subscription":
-    "94df10e72b4de4bf"
-  "#name-your-accounts":
-    "891f52ee74c926b6"
-  "#more-than-one-claude-subscription":
-    "128b403c969dd821"
-  "#your-google-ai-plan-through-antigravity":
-    "a07c13bd659ada50"
-  "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
-  "#claude-code-access-through-a-hub":
-    "d07234a332419e52"
-  "#amazon-bedrock-through-your-organization":
-    "8464fa1f5f52c2cd"
-  "#choose-which-account-does-what":
-    "1a1ef5874691e74d"
-  "#new-models":
-    "95d9ac45c6582d55"
-  "#crew-speed":
-    "5ecb43eed8fed359"
-  "#decision-models":
-    "f0c02abbf290a3f1"
-  "#when-an-allowance-runs-out":
-    "16dffff33b0481de"
-  "#saved-codex-resets":
-    "3df18a1eafaf612a"
-  "#sign-in-again":
-    "8db1c0aa66b73938"
-  "#custom-api":
-    "2e1518e1d11daa32"
-  "#your-organizations-certificates":
-    "59b035e615342af2"
-  "#reasoning-on-your-own-server":
-    "84555c2cd7666ab4"
-  "#a-custom-apis-allowance":
-    "cb66cde74bd78cbc"
-  "#a-spending-budget":
-    "1394d738e506ba7f"
-  "#connections-from-a-file":
-    "a9227c279d801e6a"
-  "#on-your-other-computers":
-    "f3ad5a719e688fde"
-  "#usage":
-    "b5ee4ecde9b11381"
-  "#web-search":
-    "10c7499e6c2c21a0"
-  "#image-generation":
-    "64ceed9b489525de"
-  "#long-conversations":
-    "f756a03c1df3f4c5"
 title: Gói đăng ký và hạn mức
 description: Cách thêm các gói đăng ký AI của bạn, xem hạn mức gói của bạn còn lại bao nhiêu, và thủy thủ đoàn làm gì khi hết hạn mức.
 ---
@@ -65,6 +12,7 @@ Dấu chấm sau tên một máy tính nghĩa là một tài khoản ở đó c�
 
 1. Mở Cài đặt và chọn **Trí tuệ**.
 2. Ở cuối **Gói đăng ký AI**, dưới **Thêm tài khoản**, chọn nhà cung cấp của bạn: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter hoặc Amazon Bedrock.
+   Nếu thiếu Claude Code hoặc Codex CLI, hãy chọn **Cài** cạnh nhà cung cấp để bắt đầu tác vụ chạy trình cài đặt của họ trên máy tính được chỉ định mà không cần quyền quản trị.
 3. Đăng nhập theo cách nhà cung cấp yêu cầu.
    Một số nhà cung cấp mở trình duyệt của bạn, một số hiển thị một mã để nhập trên trang của họ, và một số nhận một khóa bạn dán vào.
 4. Khi đăng nhập xong, tài khoản mới xuất hiện trong danh sách.
@@ -254,6 +202,19 @@ Công việc của thủy thủ đoàn và phần tóm tắt cuộc trò chuyệ
 
 Mỗi câu trả lời của Grok cho biết tốc độ đã phục vụ, và bảng của mô hình cho biết tốc độ Grok phục vụ gần nhất trong một ngày qua.
 Khi tốc độ đã chọn không có sẵn, nhiệm vụ dùng **Standard** trên cùng mô hình và tài khoản, và giải thích lý do trong Hoạt động của nó.
+
+## Suy luận Persistent {#persistent-reasoning}
+
+Một số mô hình GPT dùng đăng nhập ChatGPT có **Persistent**, mức suy luận của OpenAI cao hơn **Tối đa** dành cho công việc kéo dài, chẳng hạn GPT-6.3 Astra.
+Trong **Mô hình**, mở menu suy luận của mô hình đó ở một mức và chọn **Persistent**, ngay sau **Tối đa**, hoặc nhờ thuyền phó cho một nhiệm vụ dùng suy luận Persistent.
+Chỉ bạn chọn nó: thuyền phó không bao giờ tự chọn Persistent.
+
+Một nhiệm vụ ở Persistent làm việc tối đa 24 giờ kể từ lượt Persistent đầu tiên, và mỗi lượt cho thủy thủ biết hạn chót và giờ hiện tại.
+Sau hạn chót, nhiệm vụ tiếp tục ở **Tối đa**.
+Mức cẩn thận Nhanh chạy lựa chọn Persistent trong **Mô hình** ở **Tối đa**, còn nhiệm vụ mà bạn đã chỉ định Persistent thì vẫn giữ nó.
+Phần tóm tắt cuộc trò chuyện, thuyền phó và Quyết định vẫn ở mức chúng đang dùng.
+Khi OpenAI từ chối Persistent, hoặc danh sách của tài khoản bạn không còn cung cấp nó, nhiệm vụ dùng **Tối đa** trên cùng mô hình và tài khoản, và giải thích lý do trong Hoạt động của nó.
+Một phiên bản Infinitary cũ hơn, hoặc một máy tính khác chưa cập nhật, chạy lựa chọn này như **Tối đa**.
 
 ## Mô hình quyết định {#decision-models}
 

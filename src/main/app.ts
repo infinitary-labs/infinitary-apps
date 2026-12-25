@@ -77,6 +77,7 @@ import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./ca
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
+import { keepCrashFile } from "./crashFile";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
@@ -628,6 +629,8 @@ export async function startApp(
       app.quit();
     }
   } else {
+    // A folder move's profile is thrown away, its crash files with it.
+    if (!move) keepCrashFile();
     // On a Windows PC, whose lock names no holder, a command holds a pipe of its own from once it
     // holds the lock until it ends, so a window launch refused the lock tells it from a window
     // (`commandPipe`); a command refused the lock holds none, so it is never taken for the holder.
@@ -895,6 +898,7 @@ export async function startApp(
           platform: hostPlatform(),
           flavor: userDataChoice.kind === "flavor" ? userDataChoice.flavor : undefined,
           window: confirmationWindow,
+          screen: desktopScreen,
         });
       // This Mac's own approval key, which a move carries to the new home
       // so this computer approves there once it is its window
@@ -1078,6 +1082,7 @@ export async function startApp(
       let coreCode: typeof import("./coreCode") | undefined;
       const shell: Shell = new Shell({
         keyReminders: () => keyReminders,
+        chooseBrowserFiles: host.browser?.chooseFiles,
         keySystem: desktop.keys,
         policy,
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
@@ -1110,6 +1115,7 @@ export async function startApp(
                 chooseFiles: async (choice) => (await host.browser?.chooseFiles?.(choice)) ?? [],
                 chooseRecoveryPaths: chooseSecretRecoveryPaths,
                 ...(host.capture ? { capturePanel: host.capture.capturePanel } : {}),
+                ...(host.secrets?.clipboard ? { secretClipboard: host.secrets.clipboard } : {}),
                 // Only a window installs an update on a Mac that updates itself.
                 installsUpdates: Boolean(host.macUpdates),
                 programReplaced,
@@ -1198,6 +1204,7 @@ export async function startApp(
             // mate starts; one a stop already reached starts nothing.
             ...(windowless
               ? {
+                  ...(life.progress ? { progress: life.progress } : {}),
                   accepted: () => {
                     // A stop the first reader found sets nothing more up, a force watch included.
                     for (const read of readers.splice(0)) {
@@ -1234,7 +1241,9 @@ export async function startApp(
           // The shell opens the connection only on a core startCore returned, so the code is loaded.
           if (!coreCode) throw new Error("The connection opened before its core started.");
           return coreCode.openHomeConnection(core, () => nameNow, {
-            ...(life.ownRun ? { localDoorRun: life.ownRun } : {}),
+            ...(life.ownRun
+              ? { localDoorRun: life.ownRun, localDoorOpened: () => life.progress?.("connected") }
+              : {}),
             ...(standInContract ? { protocolVersion: standInContract } : {}),
             ...(Number.isInteger(standInViewFloor) ? { viewFloor: standInViewFloor } : {}),
             ...(changes ? { changes } : {}),

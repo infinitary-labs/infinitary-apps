@@ -323,6 +323,10 @@
   "cardEndedLineCrewmateReason": "Su tripulante terminó esta tarjeta: {reason}. Nada en ella te espera.",
   "cardEndedLineFirstmate": "Tu primer oficial terminó esta tarjeta. Nada en ella te espera.",
   "cardEndedLineFirstmateReason": "Tu primer oficial terminó esta tarjeta: {reason}. Nada en ella te espera.",
+  "cardEndedPutOffCloseLine": "Pospuesta por tu respuesta hasta que se cierre {task}. Volverá entonces.",
+  "cardEndedPutOffEventLine": "Pospuesta por tu respuesta hasta un evento de {source}. Volverá entonces.",
+  "cardEndedPutOffTimeLine": "Pospuesta por tu respuesta hasta las {time}. Volverá entonces.",
+  "cardEndedPutOffWordLine": "Pospuesta por tu respuesta hasta que tú lo digas. Tu primer oficial la trae de vuelta cuando lo pidas.",
   "cardEndedSettledLine": "Resuelta por tu respuesta: {reason}. Nada en ella te espera.",
   "cardFileInChange": "en el cambio",
   "cardFileInFolder": "guardado en la carpeta {folder}",
@@ -639,11 +643,35 @@
     "other": "{count} secciones más"
   },
   "cardRevisionLineNamed": "«{name}»",
+  "cardRevisionLineNamedNumbered": {
+    "plural": "number",
+    "one": "«{name} {number}»",
+    "many": "«{name} {number}»",
+    "other": "«{name} {number}»"
+  },
   "cardRevisionLinePreview": "la vista previa",
   "cardRevisionLineQuestion": "la pregunta",
   "cardRevisionLineQuiet": "Cambios en {parts}; la pregunta y sus opciones no cambiaron",
+  "cardRevisionLineSaved": "revisada: {title}",
   "cardRevisionLineText": "el texto",
   "cardRevisionLineTitle": "el título",
+  "cardRevisionLinkBlankHeading": "Cambio",
+  "cardRevisionLinkButtons": "Botones",
+  "cardRevisionLinkChange": {
+    "plural": "number",
+    "one": "Cambio {number}",
+    "many": "Cambio {number}",
+    "other": "Cambio {number}"
+  },
+  "cardRevisionLinkNumbered": {
+    "plural": "number",
+    "one": "{name} {number}",
+    "many": "{name} {number}",
+    "other": "{name} {number}"
+  },
+  "cardRevisionLinkPreview": "Vista previa actualizada",
+  "cardRevisionLinkTitle": "Título",
+  "cardRevisionLinkWhole": "Toda la tarjeta",
   "cardRevisionLinksUnavailable": "Enlaces de cambios no disponibles",
   "cardRevisionMore": "{count} más",
   "cardRevisionShowFewer": "Mostrar menos",
@@ -687,6 +715,12 @@
   },
   "cardSavedResetsOpenPage": "Abrir la página de uso en {site}",
   "cardShareAllowance": "{inUse} de {links} enlaces gratuitos en uso.",
+  "cardShareAllowanceUnlimited": {
+    "plural": "count",
+    "one": "{count} enlace gratuito en uso, sin límite.",
+    "many": "{count} de enlaces gratuitos en uso, sin límite.",
+    "other": "{count} enlaces gratuitos en uso, sin límite."
+  },
   "cardShareChanged": "La tarjeta cambió desde que la compartiste, y «Actualizar enlace» envía esta versión.",
   "cardShareClose": "Cerrar",
   "cardShareClosed": "Compartir enlaces está cerrado por ahora",
@@ -772,6 +806,7 @@
   "cardSinceSeenApproved": "Aprobaste una versión anterior · {when}",
   "cardSinceSeenChose": "Elegiste «{button}» · {when}",
   "cardSinceSeenSaw": "Desde la tarjeta que viste · {when}",
+  "cardSkipStripCallLine": "{change} en {version} · squash · omitiendo",
   "cardSkipStripExempt": {
     "plural": "count",
     "one": "{place} indica que tu inicio de sesión está exento del conjunto de reglas {names}, así que no aplica ninguna de sus reglas a esta fusión.",

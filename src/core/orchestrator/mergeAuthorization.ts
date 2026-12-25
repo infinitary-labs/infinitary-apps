@@ -10,7 +10,7 @@ import {
 import { failsAllowed, isRedCheckState, waitsToStart } from "@shared/checkSnapshot";
 import { hasChangeRequests } from "@shared/forge";
 import { changeHostOf, changeRequestHost, changeRequestHostAt } from "@shared/forgeKinds";
-import { englishOf, type Said, said, saidLine, saidPart } from "@shared/i18n/said";
+import { englishOf, type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import type { MergeReview } from "@shared/mergeReview";
 import { isHostAssessment } from "@shared/planCritique";
 import { type KeptPullReview, reviewHolds, reviewWho } from "@shared/pullReview";
@@ -822,7 +822,10 @@ export function declareMergeGuidance(
     });
     tasks.note(
       taskId,
-      `${approvalOwner(authorization.issuer, true)} kept merge approval ended: ${reason}.`,
+      keptApprovalEndedSaid(
+        authorization.issuer,
+        saidPart("recordNoteMergeWhyGuidanceChangedWork"),
+      ),
       {
         news: true,
         feed: true,
@@ -847,11 +850,10 @@ export function declareMergeGuidance(
           : {}),
       },
     });
-    tasks.note(
-      taskId,
-      `Its crewmate declared that the captain's guidance through mark ${input.mark} leaves the approved work as it was.`,
-      { news: true, data: { mergeGuidance: declared } },
-    );
+    tasks.note(taskId, said("recordNoteMergeGuidanceLeavesWork", { mark: String(input.mark) }), {
+      news: true,
+      data: { mergeGuidance: declared },
+    });
   }
   const still = pendingGuidance({ ...authorization, guidance: after });
   const stranded = strandedGuidance({ ...authorization, guidance: after });
@@ -902,6 +904,8 @@ export type LineageQuestion = {
    * (`approvedChangeBase`); absent, it is read from where it leaves `newBase`.
    */
   builtOn?: string[];
+  /** Other tasks' versions under the approved head, which its record need not name (`stackedOnVersions`). */
+  stackedOn?: string[];
   /**
    * Reads both versions' change readings as every carry gate does
    * (`taskChangeReader`); absent, they are read in the folder as last fetched.
@@ -999,6 +1003,54 @@ function changedWorkNote(
         ? "keptEndedChangedSelf"
         : "keptEndedChangedDirections";
   return saidLine(said(key, { approval, reason }));
+}
+
+/**
+ * A kept approval's end on its task's record, by whose approval it was:
+ * "The captain's kept merge approval ended: {why}." `why` is the end's
+ * reason, as the approval records it.
+ */
+export function keptApprovalEndedSaid(
+  issuer: MergeAuthorization["issuer"],
+  why: string | SaidPart,
+): Said {
+  switch (issuer) {
+    case "direction":
+      return said("recordNoteMergeKeptEndedDirection", { why });
+    case "autonomy":
+      return said("recordNoteMergeKeptEndedApp", { why });
+    case "captain":
+      return said("recordNoteMergeKeptEndedCaptain", { why });
+  }
+}
+
+/**
+ * A kept approval carried to a repaired head on its task's record: its
+ * crewmate declared the repair and the host checked its lineage, or an
+ * independent assessment found the work as it was.
+ */
+function keptApprovalCoversSaid(
+  issuer: MergeAuthorization["issuer"],
+  head: string,
+  how: "declared" | "assessed",
+): Said {
+  if (how === "declared")
+    switch (issuer) {
+      case "direction":
+        return said("recordNoteMergeKeptCoversDeclaredDirection", { head });
+      case "autonomy":
+        return said("recordNoteMergeKeptCoversDeclaredApp", { head });
+      case "captain":
+        return said("recordNoteMergeKeptCoversDeclaredCaptain", { head });
+    }
+  switch (issuer) {
+    case "direction":
+      return said("recordNoteMergeKeptCoversAssessedDirection", { head });
+    case "autonomy":
+      return said("recordNoteMergeKeptCoversAssessedApp", { head });
+    case "captain":
+      return said("recordNoteMergeKeptCoversAssessedCaptain", { head });
+  }
 }
 
 /**
@@ -1113,11 +1165,7 @@ export function declareMergeRepair(
     : approval && step.impact === "changed-work"
       ? endedCarefulHistory(task, approval.offerId)
       : {};
-  const patch = (
-    next: Partial<MergeAuthorization>,
-    note: string | { text: string; said: Said },
-    feed = false,
-  ) => {
+  const patch = (next: Partial<MergeAuthorization>, note: Said, feed = false) => {
     const latest = tasks.get(taskId)?.delivery;
     const versionReadings = { ...latest?.versionReadings };
     if (approvedReading) versionReadings[authorization.approvedHead] = approvedReading;
@@ -1133,12 +1181,7 @@ export function declareMergeRepair(
       ...(approvedReading || repairedReading ? { versionReadings } : {}),
       ...history,
     });
-    const line = typeof note === "string" ? { text: note } : note;
-    tasks.note(taskId, line.text, {
-      news: true,
-      feed,
-      data: { mergeRepair: step, ...("said" in line ? { said: line.said } : {}) },
-    });
+    tasks.note(taskId, note, { news: true, feed, data: { mergeRepair: step } });
   };
   // The work changed: the approval no longer covers it, whatever the lineage.
   if (step.impact === "changed-work") {
@@ -1156,7 +1199,7 @@ export function declareMergeRepair(
         waiting: undefined,
         retryAt: undefined,
       },
-      changedWorkNote(authorization, "declared", decider),
+      changedWorkNote(authorization, "declared", decider).said,
       true,
     );
     return {
@@ -1239,7 +1282,7 @@ export function declareMergeRepair(
         },
         waiting: { on: "evidence", head: step.toHead, at: now },
       },
-      `The kept merge waits: the repair to ${step.toHead} was declared with an unknown impact, so an independent assessment decides it.`,
+      said("recordNoteMergeRepairUnknownWaits", { head: step.toHead }),
     );
     return { read: true, text: unknownRecorded(step.toHead, authorization.issuer) };
   }
@@ -1258,7 +1301,7 @@ export function declareMergeRepair(
       retryAt: undefined,
       retries: undefined,
     },
-    `${approvalOwner(authorization.issuer, true)} kept merge approval now covers ${step.toHead}: its crewmate declared that the repair leaves the approved work as it was, and the host checked its lineage.`,
+    keptApprovalCoversSaid(authorization.issuer, step.toHead, "declared"),
   );
   return {
     read: true,
@@ -1389,11 +1432,10 @@ export function decideMergeRepair(
         retries: undefined,
       },
     });
-    tasks.note(
-      builderId,
-      `${approvalOwner(authorization.issuer, true)} kept merge approval now covers ${step.toHead}: an independent assessment found that the repair left the approved work as it was.`,
-      { news: true, data: { mergeRepair: step } },
-    );
+    tasks.note(builderId, keptApprovalCoversSaid(authorization.issuer, step.toHead, "assessed"), {
+      news: true,
+      data: { mergeRepair: step },
+    });
     return { decided: "accepted", head: step.toHead };
   }
   const reason = assessmentEndReason(verdict);
@@ -1414,11 +1456,10 @@ export function decideMergeRepair(
       retryAt: undefined,
     },
   });
-  const line = changedWorkNote(authorization, verdict, decider);
-  tasks.note(builderId, line.text, {
+  tasks.note(builderId, changedWorkNote(authorization, verdict, decider).said, {
     news: true,
     feed: true,
-    data: { mergeRepair: assessed, said: line.said },
+    data: { mergeRepair: assessed },
   });
   return {
     decided: "ended",

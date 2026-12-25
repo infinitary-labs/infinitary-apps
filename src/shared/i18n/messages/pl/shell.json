@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "Styl: {name}",
   "shellCallAgain": "Zadzwoń ponownie",
   "shellCallBusy": "W innym oknie trwa już połączenie.",
+  "shellCallDismiss": "Zamknij",
   "shellCallDropped": "Połączenie zostało przerwane.",
   "shellCallNotStarted": "Nie udało się rozpocząć połączenia.",
   "shellCallOpenSettings": "Otwórz ustawienia",
@@ -128,6 +129,13 @@
   "shellProjectMoreMenu": "Więcej projektów",
   "shellProjectPillWords": "{name} · czeka na ciebie: {waiting} · pracuje: {working} · bezczynne: {idle}",
   "shellProjectShowAll": "Pokaż wszystkie projekty",
+  "shellProjectWaitingElsewhere": {
+    "plural": "count",
+    "one": "{count} czeka gdzie indziej",
+    "few": "{count} czekają gdzie indziej",
+    "many": "{count} czeka gdzie indziej",
+    "other": "{count} czeka gdzie indziej"
+  },
   "shellPromptCheckConnection": "najpierw sprawdź połączenie",
   "shellPromptConnectFirst": "najpierw połącz subskrypcję",
   "shellPromptFirstTask": "daj zadanie swojemu pierwszemu oficerowi",

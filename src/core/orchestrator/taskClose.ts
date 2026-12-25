@@ -4,8 +4,8 @@ import {
   TIERED_STORY_HEADINGS,
 } from "@shared/cardHeadings";
 import type { Card, ChoiceCarriedRecord } from "@shared/cards";
-import { type Said, said } from "@shared/i18n/said";
-import { plainProblem, type TypedFailure } from "@shared/plainProblem";
+import { englishOf, type Said, type SaidPart, said } from "@shared/i18n/said";
+import { plainProblemSaid, type TypedFailure } from "@shared/plainProblem";
 import { isPlanCritique } from "@shared/planCritique";
 import { opensPullRequest } from "@shared/repos";
 import type { TaskDeliveryMode } from "@shared/tasks";
@@ -20,6 +20,7 @@ import { clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
 import type { AnswerTaskClosedPayload } from "./captainWakes";
 import { escapeCardText } from "./cardText";
 import type { PrOutcome } from "./changeMerge";
+import { PULL_REPAIR_TITLE } from "./intentBrief";
 import type { KeptApproval } from "./keptApproval";
 import { endedAuthorization, standingAuthorization } from "./mergeAuthorization";
 import { refreshPlanCard } from "./planCritiques";
@@ -351,7 +352,8 @@ export class TaskClosing {
     }
     const result = await this.host.closePullRequest(taskId).catch((caught): PrOutcome => {
       const message = caught instanceof Error ? caught.message : String(caught);
-      return { ok: false, text: `Could not close its PR: ${message}`, problem: message };
+      const textSaid = said("recordNoteMergeCloseItsPrFailed", { error: message });
+      return { ok: false, text: englishOf(textSaid), textSaid, problem: message };
     });
     const record = this.host.tasks.get(taskId);
     let repair: { record: TaskRecord; filed: boolean } | undefined;
@@ -362,15 +364,16 @@ export class TaskClosing {
         console.warn("[settle] the pull request repair could not be filed:", caught);
       }
     }
-    const said = repair
-      ? pullLeftOpenText({ key: repair.record.key || repair.record.id, filed: repair.filed })
-      : undefined;
-    const text = said ? `${result.text} ${said}` : result.text;
+    const filed = repair && { key: repair.record.key || repair.record.id, filed: repair.filed };
+    const repairWords = filed ? pullLeftOpenText(filed) : undefined;
+    const text = repairWords ? `${result.text} ${repairWords}` : result.text;
     // The record's line says what it means; the raw words ride its data
-    // and the tool's answer, as every settle failure's do.
-    const line = said
-      ? `Its pull request is still open where the project lives: ${plainProblem(result.problem ?? result.text)}. ${said}`
-      : text;
+    // and the tool's answer, as every settle failure's do. It saves the
+    // fact of its words where they are the app's own.
+    const lineSaid = filed
+      ? pullLeftOpenSaid(filed, plainProblemSaid(result.problem ?? result.text))
+      : result.textSaid;
+    const line = lineSaid ?? text;
     if (line && record) {
       this.host.tasks.note(taskId, line, {
         news: true,
@@ -386,7 +389,9 @@ export class TaskClosing {
         ...(repair ? { about: [repair.record.id] } : {}),
       });
     }
-    return { ...result, text, ...(said ? { repair: said } : {}) };
+    if (!repairWords) return result;
+    const { textSaid: _words, ...outcome } = result;
+    return { ...outcome, text, repair: repairWords };
   }
 
   /**
@@ -401,12 +406,20 @@ export class TaskClosing {
    * Each synchronous part runs as a named step (`host.step`), so the freeze
    * recorder tags a stall with the part running and times each part
    * (docs/freeze-recorder.md, "A task's close").
+   *
+   * A close waits for its read ahead (`readAhead`) before it changes
+   * anything, as if it had been called a moment later. One that must record
+   * before anything yields (`recordBeforeStop`) does not: its caller awaits
+   * the read ahead before its own last checks.
    */
   async closeTask(
     taskId: string,
     close: TaskClose,
     options: { recordBeforeStop?: boolean } = {},
   ): Promise<void> {
+    const ahead = options.recordBeforeStop ? undefined : this.host.tasks.readAheadOfClose(taskId);
+    // Nothing left to read costs no turn of the event loop.
+    if (ahead) await ahead;
     const step = this.host.step ?? (<T>(_name: string, run: () => T): T => run());
     // A promise this close awaits comes back wrapped, so its step times only
     // the synchronous start and leaves a rejection to this close.
@@ -542,8 +555,20 @@ export class TaskClosing {
       await children;
     }
     // Any close may release a row waiting on this task, or leave one
-    // waiting forever (the ready query and the dead-blocker card, P2).
+    // waiting forever (the ready query and the dead-blocker card, P2). The
+    // board update this close set off is often due by now, and in one turn
+    // with the sweep it holds the main thread for both.
+    if (this.host.ownTurn) await this.host.ownTurn();
     void step("close-gates", () => this.host.sweepGates(this.host.now()));
+  }
+
+  /**
+   * Reads the task's sessions ahead of its close, a slice at a time, so the
+   * close's own write, which keeps where the time went, parses only what was
+   * written since (docs/task-record.md, "A finished task's time, kept").
+   */
+  async readAhead(taskId: string): Promise<void> {
+    await this.host.tasks.readAheadOfClose(taskId);
   }
 
   /**
@@ -817,4 +842,26 @@ export class TaskClosing {
     for (const id of taskIds) this.host.leftovers?.begin(id, stopping);
     return closed;
   }
+}
+
+/**
+ * The record's line for a pull request a closed task left open, as the fact
+ * its English is: what the host's answer means (`plainProblemSaid`) and the
+ * task that closes it, filed now or already standing (`pullLeftOpenText`).
+ */
+function pullLeftOpenSaid(
+  repair: { key: string; filed: boolean },
+  problem: string | SaidPart,
+): Said {
+  return repair.filed
+    ? said("recordNoteMergePullLeftOpenFiled", {
+        problem,
+        key: repair.key,
+        title: PULL_REPAIR_TITLE,
+      })
+    : said("recordNoteMergePullLeftOpenStanding", {
+        problem,
+        key: repair.key,
+        title: PULL_REPAIR_TITLE,
+      });
 }

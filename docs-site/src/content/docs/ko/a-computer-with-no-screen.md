@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "989446edf4bba757"
-  "#what-you-need":
-    "d78ccea7d31cbdb1"
-  "#1-install-infinitary":
-    "a8986359157edc55"
-  "#2-start-it":
-    "d6ffbe816713fc8e"
-  "#3-let-your-other-computer-in":
-    "c72bf6daf023e320"
-  "#4-make-a-link":
-    "fc29f647be5f206e"
-  "#5-join-from-your-other-computer":
-    "f6f020334a5a6d56"
-  "#6-connect-a-subscription":
-    "303332e2e33e7a8c"
-  "#if-your-other-computer-already-has-a-first-mate":
-    "41015fc5fef7876c"
-  "#update-it":
-    "41575f59aa644820"
-  "#stop-it":
-    "410b23e22dddaa67"
-  "#when-something-goes-wrong":
-    "9db394d22bbb29b6"
 title: 화면이 없는 컴퓨터
 description: Linux 서버나 아무도 앞에 앉지 않는 다른 컴퓨터에서 명령으로 Infinitary를 시작해 일등항해사가 그곳에 있게 하고, Mac, Linux 컴퓨터, Windows PC에서 제어하세요.
 ---
@@ -54,7 +29,7 @@ description: Linux 서버나 아무도 앞에 앉지 않는 다른 컴퓨터에�
   그곳에 이미 일등항해사를 설정했다면 [다른 컴퓨터에 이미 일등항해사가 있다면](#if-your-other-computer-already-has-a-first-mate)을 보세요.
 - **AI 구독.**
   마지막에 다른 컴퓨터에서 구독에 로그인해요.
-  Claude를 쓴다면 먼저 화면이 없는 컴퓨터에 Claude Code를 설치하세요.
+  다른 컴퓨터의 설정 → 지능에서 Claude Code를 설치할 수 있습니다.
 
 ## 1. Infinitary 설치하기 {#1-install-infinitary}
 

@@ -1,49 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "82d05670c5b68780"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "6996f6c16f6be832"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "27659f570cb7b6b8"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
-  "#pointing-at-part-of-a-card":
-    "17ae29046cff3be6"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "3f369a46eb6e767b"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "7933ab3dbe226270"
-  "#finding-words-in-a-card":
-    "e60b2c150ee7b36d"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#copying-text-from-a-card":
-    "5d35743894a1d425"
-  "#sharing-a-card":
-    "763d878c61598082"
-  "#merge-cards":
-    "ca9b40f4c0f82ef9"
-  "#critique-a-plan":
-    "077a735317ee534d"
-  "#things-only-you-can-do":
-    "257cc73a6f13b1cc"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: Karten und Entscheidungen
 description: Wie dein erster Offizier und deine Crew dir Antworten und Entscheidungen als Karten bringen und wie du sie beantwortest.
 ---
@@ -169,6 +124,11 @@ Wenn deine Worte im Verlauf entscheiden, was eine Entscheidungskarte fragt, kann
 Die Wahlmöglichkeiten der Karte verschwinden, und sie bleibt vor dir, markiert mit „Durch deine Antwort entschieden“, dem Entschiedenen und einem **Schließen**.
 Deine Worte bleiben als Antwort der Karte erhalten, sodass dieselbe Frage nicht noch einmal gestellt wird.
 
+Wenn deine Worte im Verlauf darum bitten, eine Karte später wiederzusehen, etwa in zwei Stunden, morgen früh oder sobald andere Arbeit erledigt ist, kann ihr Verfasser die Karte bis dahin verschieben.
+Die Karte verlässt „Wartet auf dich“, und dieselbe Karte kommt zu diesem Zeitpunkt von selbst mit ihren Wahlmöglichkeiten zurück.
+Deine Auswahl und alles, was du getippt hast, kommen mit ihr zurück.
+Hattest du sie gesehen, bleibt sie vor dir, markiert mit „Durch deine Antwort verschoben bis 16:30“ oder dem, was sie zurückbringt, und einem **Schließen**.
+
 ## Auf einen Teil einer Karte zeigen {#pointing-at-part-of-a-card}
 
 Um zu sagen, um welchen Teil einer Karte es dir geht, zeig darauf.
@@ -241,6 +201,7 @@ Für jeden Grund, aus dem eine Karte weg soll, gibt es einen Weg:
 - **Anderswo geklärt**: Tippe ein, wo es geklärt wurde, und drücke **Ablehnen**. Die Karte schließt sich, und ihr Verfasser liest diese Arbeit und macht von dort weiter, ohne sie zu wiederholen oder rückgängig zu machen.
 - **Gilt nicht mehr**: Tippe warum und drücke **Ablehnen**. Die Karte schließt sich, und ihr Verfasser lässt die Frage fallen.
 - **Noch nicht**: Drücke **Beiseitelegen**. Die Karte wird ausgeblendet, und ihre Arbeit wartet weiter auf dich.
+- **Später**: Sag im Verlauf, wann du sie wiedersehen willst. Ihr Verfasser verschiebt sie, und sie kommt dann von selbst zurück.
 - **Darüber sprechen**: Tippe deine Worte und drücke **Chat**. Die Karte bleibt offen, während ihr Verfasser antwortet, sie überarbeitet oder zurückzieht.
 - **Gesehen und erledigt**: Drücke **Schließen** auf einer beendeten Karte oder **Verstanden** auf einer Notiz. Die Karte verschwindet vom Bildschirm, und das Protokoll bleibt unverändert.
 

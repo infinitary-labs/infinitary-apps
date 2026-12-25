@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "c5bba8ab6df7d818"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "bb876d3cdfb6c2ce"
-  "#several-accounts-on-one-host":
-    "84ac770fc26786cb"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "6049a8fd02f8feb8"
-  "#settings-from-a-projects-files":
-    "082a97436fcc7e45"
-  "#the-accounts-a-project-uses":
-    "6b0171e915a198d4"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: 프로젝트
 description: Infinitary에 프로젝트를 추가하고, 한 프로젝트에 저장소를 여러 개 두고, 태그를 만들고, 창을 한 프로젝트에 집중시키고, 변경을 병합하는 방식을 고르고, 프로젝트를 제거하는 방법이에요.
 ---
@@ -53,6 +24,9 @@ description: Infinitary에 프로젝트를 추가하고, 한 프로젝트에 저
 1. **이 컴퓨터의 폴더**는 일등항해사가 있는 컴퓨터에 이미 가지고 있는 폴더를 추가해요.
    일등항해사를 제어하는 컴퓨터에서는 **Mac mini의 폴더**처럼 그 컴퓨터의 이름이 붙고, 그곳의 폴더 경로를 받아요.
    폴더가 아직 git을 쓰지 않으면, Infinitary가 그곳에서 빈 첫 커밋과 함께 git을 시작해요.
+   일등항해사를 위해 일을 실행하는 다른 컴퓨터마다, 이 줄에는 **Studio Mac의 폴더** 같은 버튼도 있어요. 그곳의 폴더 경로를 입력하면, Infinitary가 모든 브랜치와 태그, 아직 커밋하지 않은 변경까지 함께 폴더를 프로젝트 폴더로 복사해요.
+   `.env`처럼 git이 무시하는 파일은 그대로 남고, 그 컴퓨터의 폴더는 그대로 유지되며 크루의 작업을 하나도 받지 않아요. 그 컴퓨터의 창에서는 **이 컴퓨터의 폴더**가 폴더 선택기로 같은 복사본을 만들어요.
+   git을 쓰지 않는 폴더는 그 파일이 복사본의 첫 커밋이 되고, 그 폴더의 `.gitignore`가 지정한 파일만 그대로 남아요.
 2. **GitHub 저장소**, **GitLab 저장소**, **Bitbucket 저장소**는 프로젝트가 있는 곳에서 프로젝트를 복제해요.
    **내 GitHub 저장소**에서 고르거나, **프로젝트 찾기**로 검색하거나, 링크를 붙여 넣으세요.
    저장소가 많으면 일부는 확인되지 않을 수 있고, 목록에 그렇다고 표시돼요. 빠진 저장소는 링크를 붙여 넣어 추가하세요.
@@ -180,7 +154,7 @@ GitHub Enterprise Server에서는 이 주소가 계정과 연결되지 않을 �
 - 다른 프로젝트에 관한 카드는 집중이 바뀔 때까지 기다려요.
   닫히는 것은 없고, 모든 프로젝트가 계속 알림을 보내요.
 - 메시지 상자 위의 줄과 [전체 대화](/ko/the-first-mate/#the-whole-conversation)는 그 프로젝트의 메시지와 카드, 그리고 어느 프로젝트에도 속하지 않는 것만 보여 줘요.
-- 알약 옆의 짧은 줄이 "다른 곳에서 2개 기다리는 중"처럼 다른 곳에서 선장님을 기다리는 작업 수를 알려 줘요.
+- 알약 옆의 짧은 줄이 "다른 곳에서 내 응답 대기 2"처럼 다른 곳에서 선장님을 기다리는 작업 수를 알려 줘요.
 - 일등항해사는 보내는 메시지마다 집중한 프로젝트를 알아요.
   다른 프로젝트를 말하지 않으면, 새 일을 그 프로젝트에 넣고, 답과 여러 작업에 대한 동작도 그 프로젝트만 다루며 빠뜨린 것을 알려 줘요.
 

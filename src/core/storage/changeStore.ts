@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type {
   ChangeChecks,
   ChangeConsent,
+  ChangeHandle,
   ChangeReceipt,
   ChangeRecord,
   ChangeStory,
@@ -163,21 +164,24 @@ function version(row: VersionRow): ChangeVersion {
   };
 }
 
+function handleOf(row: ChangeRow): ChangeHandle | null {
+  return row.handle_kind && row.handle_number !== null
+    ? {
+        kind: row.handle_kind,
+        number: row.handle_number,
+        ...(row.handle_url ? { url: row.handle_url } : {}),
+        ...(row.handle_label ? { label: row.handle_label } : {}),
+      }
+    : null;
+}
+
 function record(row: ChangeRow, versions: VersionRow[]): ChangeRecord {
   return {
     id: row.id,
     repoId: row.repo_id,
     base: row.base,
     head: { branch: row.head_branch },
-    handle:
-      row.handle_kind && row.handle_number !== null
-        ? {
-            kind: row.handle_kind,
-            number: row.handle_number,
-            ...(row.handle_url ? { url: row.handle_url } : {}),
-            ...(row.handle_label ? { label: row.handle_label } : {}),
-          }
-        : null,
+    handle: handleOf(row),
     raisedBy: JSON.parse(row.raised_by_json),
     taskId: row.task_id,
     override: parsed(row.override_json),
@@ -244,6 +248,17 @@ export class ChangeStore {
   }
 
   /**
+   * `forTask`'s handle alone, read without the change's versions: every
+   * version keeps its checks reading, so the whole change of a task that
+   * pushed often runs to many rows, and the check watch asks for the handle
+   * of each change it reads every minute.
+   */
+  handleForTask(taskId: string): ChangeHandle | null | undefined {
+    const row = this.rowForTask(taskId);
+    return row ? handleOf(row) : undefined;
+  }
+
+  /**
    * Every change a task names, oldest first: its own and each other pull
    * request. Changes made at one time come in the order they were written,
    * so the own change, written first, leads every other on its branch.
@@ -255,6 +270,18 @@ export class ChangeStore {
       "SELECT * FROM changes WHERE task_id = ? ORDER BY created_at, rowid",
     ).all(taskId) as ChangeRow[];
     return rows.map((row) => record(row, this.versionsOf(row.id)));
+  }
+
+  /** The tasks whose change in a project recorded any of these commits as a version, each with that commit. */
+  recordedAt(repoId: string, commits: readonly string[]): { taskId: string; head: string }[] {
+    if (!commits.length || !this.exists()) return [];
+    return prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT DISTINCT c.task_id AS taskId, v.head AS head
+       FROM change_versions v JOIN changes c ON c.id = v.change_id
+       WHERE v.head IN (SELECT value FROM json_each(?)) AND c.repo_id = ? AND c.task_id IS NOT NULL`,
+    ).all(JSON.stringify(commits), repoId) as { taskId: string; head: string }[];
   }
 
   list(): ChangeRecord[] {

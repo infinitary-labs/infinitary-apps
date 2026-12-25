@@ -35,8 +35,12 @@ const PULL_FIELDS = ["number", "head.sha"];
 const PUSH_FIELDS = ["workflow_runs.head_sha", "workflow_runs.created_at"];
 const HOUR = 3_600_000;
 
-/** GitHub's author associations that may hold write access; any other cannot write. */
-const MAY_WRITE = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+/**
+ * GitHub's author associations that may hold write access; any other cannot write. A workflow's own
+ * token cannot see a private organization membership, so there a member who has committed reads as
+ * CONTRIBUTOR; the collaborator permission then decides, as for the others.
+ */
+const MAY_WRITE = new Set(["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"]);
 
 const NEVER_LABEL = "waiting on author";
 const FEEDBACK_LABEL = "from-app";
@@ -285,12 +289,40 @@ const USAGE = [
   "       owed-items.mjs logins --dir DIR",
 ].join("\n");
 
-/** The brief's "Previous round started:" value: null for "none today", else a time. */
+/**
+ * An ISO day and clock, then its zone, or no zone before a parenthesis or the end. `UTC+8` names
+ * another zone, so it is no match for `UTC`.
+ */
+const ISO_TIME =
+  /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d(?::\d\d(?:\.\d+)?)?)(?: ?(Z|UTC|GMT|[+-]\d\d:?\d\d)(?![\w+-])|(?=\s*(?:\(|$)))/i;
+/**
+ * A date that opens the value and names its year. `Date.parse` alone skips words it does not know
+ * and supplies a missing year, so it reads a task key such as INF-12 as December 2001.
+ */
+const DATED =
+  /^(?=.*\d{4})(?:\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|sun|mon|tue|wed|thu|fri|sat)[a-z]*\b)/i;
+
+/**
+ * The value of a list brief's "Previous round started:" line: null for "none today", else the time
+ * in UTC, or undefined when it holds neither. Words after "none today" or after an ISO time are a
+ * note, such as the earlier list's key, and an ISO time with no zone is in UTC, as the rule asks
+ * for it. The intake replay scorer reads the line with this too, so a replay passes exactly the
+ * values the list step can use.
+ */
+export function previousRound(value) {
+  const text = value.trim();
+  if (/^none today\b/i.test(text)) return null;
+  const [, day, clock, zone = "Z"] = text.match(ISO_TIME) ?? [];
+  const time = day ? at(`${day} ${clock} ${zone}`) : DATED.test(text) ? at(text) : Number.NaN;
+  return Number.isNaN(time) ? undefined : utc(time);
+}
+
 function sinceOf(value) {
   if (!value) throw new Error("--since takes the brief's Previous round started time, or none today");
-  if (/^none today$/i.test(value.trim())) return null;
-  const since = value.trim();
-  if (Number.isNaN(at(since))) throw new Error(`--since ${since} is not a time`);
+  const since = previousRound(value);
+  if (since === undefined) {
+    throw new Error(`--since ${value.trim()} is not a time with its date, such as 2026-12-24T09:56Z, or none today`);
+  }
   return since;
 }
 

@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "989446edf4bba757"
-  "#what-you-need":
-    "d78ccea7d31cbdb1"
-  "#1-install-infinitary":
-    "a8986359157edc55"
-  "#2-start-it":
-    "d6ffbe816713fc8e"
-  "#3-let-your-other-computer-in":
-    "c72bf6daf023e320"
-  "#4-make-a-link":
-    "fc29f647be5f206e"
-  "#5-join-from-your-other-computer":
-    "f6f020334a5a6d56"
-  "#6-connect-a-subscription":
-    "303332e2e33e7a8c"
-  "#if-your-other-computer-already-has-a-first-mate":
-    "41015fc5fef7876c"
-  "#update-it":
-    "41575f59aa644820"
-  "#stop-it":
-    "410b23e22dddaa67"
-  "#when-something-goes-wrong":
-    "9db394d22bbb29b6"
 title: Un ordinateur sans écran
 description: Démarrez Infinitary par une commande sur un serveur Linux ou un autre ordinateur devant lequel personne ne s’assoit, pour que votre second y vive, et pilotez-le depuis votre Mac, votre ordinateur Linux ou votre PC Windows.
 ---
@@ -54,7 +29,7 @@ Il faut quatre étapes sur l’ordinateur sans écran, puis deux sur votre autre
   Si vous y avez déjà configuré un second, voir [Si votre autre ordinateur a déjà un second](#if-your-other-computer-already-has-a-first-mate).
 - **Un abonnement d’IA.**
   Vous vous y connectez depuis votre autre ordinateur, à la fin.
-  Si vous utilisez Claude, installez d’abord Claude Code sur l’ordinateur sans écran.
+  Vous pouvez installer Claude Code depuis votre autre ordinateur dans Réglages → Intelligence.
 
 ## 1. Installer Infinitary {#1-install-infinitary}
 

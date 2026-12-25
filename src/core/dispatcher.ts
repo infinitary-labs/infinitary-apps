@@ -28,7 +28,13 @@ import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
 import { resolveTakingWork } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
-import { asAView, askedFromAView, askingViewLists } from "./askedFromAView";
+import {
+  asAView,
+  askedFromAView,
+  askingView,
+  askingViewActor,
+  askingViewLists,
+} from "./askedFromAView";
 import { seatTool } from "./axi/appToolWords";
 import { batchesViewOf } from "./batches/viewSources";
 import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
@@ -51,6 +57,7 @@ import {
   createCatalogDispatch,
 } from "./dispatcher/catalogDispatch";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
+import { deviceReachHandlers } from "./dispatcher/deviceReachHandlers";
 import { deviceSwitchHandlers } from "./dispatcher/deviceSwitchHandlers";
 import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
@@ -90,7 +97,7 @@ import { recentFeed } from "./tasks/taskFeed";
 import { taskRowChannels } from "./tasks/taskRowChannels";
 import { dispatcherHomeUpdates } from "./update/homeUpdateWiring";
 import { createUpdateHold } from "./update/updateHold";
-import { homeViewWindows, type ViewWindows } from "./viewWindows";
+import { homeViewWindows, pickerAt, type ViewWindows } from "./viewWindows";
 import { projectPageFile } from "./workspace/projectPage";
 
 /**
@@ -161,6 +168,8 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   // open, and holds the crew's saved work while it installs an update.
   "inf:own-window:here",
   "inf:update:hold",
+  // A Copy value's value goes to the window that was asked to write it, alone.
+  "inf:own-window:secret-copy",
   // A window in a program of its own, named by its connection, says whether it is in front
   // and whether someone is at its computer.
   "inf:window:front",
@@ -229,6 +238,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   };
   /** The windows the first mate asks their own Settings (`./viewWindows.ts`). */
   const viewWindows = options.viewWindows ?? homeViewWindows(services.workDevices);
+  if (services.browserData) services.browserData.filePicker = pickerAt(viewWindows);
   /** Built-in Tailscale controls across the home and every connected desktop computer. */
   const deviceTailscale = new DeviceTailscaleHub({
     devices: () => services.devices.list(),
@@ -656,17 +666,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         },
         options?.address !== undefined || options?.packageFallback === true,
       ),
-    // Macs nearby while "By its address" is open (docs/devices.md, "Macs nearby").
-    "inf:devices:nearby": (watching) => services.nearbyMacs.ask(watching),
-    // Devices reads where devices find this computer: a Linux home looks at
-    // its firewall again first (docs/devices.md, "A home's firewall").
-    "inf:devices:addresses": () => services.devices.addressesAfterLook(),
-    "inf:devices:address:set": (address) => services.devices.setAddress(address),
-    "inf:devices:added-address:remove": (address) => services.devices.removeAddedAddress(address),
-    // Answered below, where the window that gave it is known.
-    "inf:devices:added-address:add": () => {
-      throw new Error("Only a paired window gives an address.");
-    },
+    ...deviceReachHandlers(services),
     "inf:devices:tailscale:get": () => services.tailscale.status(),
     "inf:devices:tailscale:devices": () => deviceTailscale.list(),
     "inf:devices:tailscale:set": ({ enabled, deviceId }) => {
@@ -972,6 +972,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // Both name the window that asks, which only its own connection does (`answerViewer`).
     "inf:own-window:here": refuse(OWN_WINDOW_ONLY),
     "inf:update:hold": refuse(OWN_WINDOW_ONLY),
+    "inf:own-window:secret-copy": refuse(OWN_WINDOW_ONLY),
     "inf:window:front": refuse(WINDOW_ONLY),
     "inf:window:someone-here": refuse(WINDOW_ONLY),
     "inf:call:start": refuse(CALL_WINDOW_ONLY),
@@ -1298,6 +1299,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       emit("inf:models:changed", { ok: true });
       return services.slots.view();
     },
+    "inf:models:reasoning:persistent:set": (key, slot) => {
+      services.slots.setReasoning(key, slot, "persistent");
+      emit("inf:models:changed", { ok: true });
+      return services.slots.view();
+    },
 
     "inf:models:slots:reset": (...args) => {
       services.slots.reset(args[0]);
@@ -1504,6 +1510,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         );
       }
       return { ok: true };
+    }
+    if (channel === "inf:own-window:secret-copy") {
+      const [token] = parseInvokeRequest("inf:own-window:secret-copy", rawArgs);
+      if (!ownWindow) throw new Error(OWN_WINDOW_ONLY);
+      return ownWindow.takeSecretCopy(viewer, token);
     }
     if (channel === "inf:update:hold") {
       // An Update now from an older window, its second argument, waits as Update does.

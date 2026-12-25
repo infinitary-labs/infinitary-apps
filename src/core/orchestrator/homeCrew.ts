@@ -28,6 +28,7 @@ import type { HomeIntegrations } from "../integrations/homeIntegrations";
 import type { IntegrationsService } from "../integrations/service";
 import { type JobManager, withJobStop } from "../jobs/jobManager";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
+import { takeOwnTurn } from "../ownTurns";
 import type { AppPaths } from "../paths";
 import type { HomePersonal } from "../personal/homePersonal";
 import type { cardNotifiers } from "../phonePush";
@@ -57,6 +58,7 @@ import type { SessionBinder } from "../session/binding";
 import type { JobEnds } from "../session/conversationRules";
 import type { HomePersonalSet } from "../session/homePersonalSet";
 import { LOCAL_MACHINE_ID, type SessionFactories } from "../session/session";
+import type { AgentSql } from "../sql/agentSql";
 import type { CardStore } from "../storage/cardStore";
 import type { CostLimitStore } from "../storage/costLimitStore";
 import type { DecisionStore } from "../storage/decisionStore";
@@ -65,6 +67,7 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { UsageStore } from "../storage/usageStore";
+import { TRANSCRIPT_EVENT_KINDS } from "../tasks/crewTranscript";
 import type { startHomeCrewRecords } from "../tasks/homeCrewRecords";
 import type { LeftoverPrograms } from "../tasks/leftoverPrograms";
 import type { TaskService } from "../tasks/taskService";
@@ -128,6 +131,7 @@ export function startHomeCrew({
   selectors,
   recordReader,
   noteCutOff,
+  agentSql,
   costLimitStore,
   recordUsage,
   usageStore,
@@ -181,7 +185,7 @@ export function startHomeCrew({
   automaticPlacement: AutomaticPlacement;
   host: HostCapabilities;
   programQuestions: Pick<ProgramQuestions, "answerJson">;
-  slots: Pick<ModelSlots, "speed" | "nameOf" | "slotsOf">;
+  slots: Pick<ModelSlots, "speed" | "nameOf" | "slotsOf" | "offersPersistent">;
   settings: SettingsStore;
   homePersonalSet: Pick<HomePersonalSet, "current">;
   homeHooks: Pick<import("../hooks/homeHooks").HomeHooks, "runsFor" | "copies">;
@@ -201,12 +205,13 @@ export function startHomeCrew({
   taskTime: (record: TaskRecord) => TaskTime;
   cardStore: CardStore;
   knowledge: KnowledgeService;
+  agentSql: AgentSql;
   inbox: InboxStore;
   router: HomeRouting["router"];
   auth: Pick<PiAuthService, "accountless">;
   /** Every computer's account selector (`HomeRouting.selectors`). */
   selectors: HomeRouting["selectors"];
-  recordReader: Pick<RecordReader, "tasks" | "windowUsage">;
+  recordReader: Pick<RecordReader, "tasks" | "windowUsage" | "cards">;
   noteCutOff: HomeQuota["noteCutOff"];
   costLimitStore: CostLimitStore;
   recordUsage: HomeUsage["recordUsage"];
@@ -250,7 +255,7 @@ export function startHomeCrew({
   /** Late-bound like it: a crew change, whose counts the presentation's pass announces. */
   crewCountsPass: () => void;
   notifier: Pick<ReturnType<typeof cardNotifiers>, "observe">;
-  cardDrafts: Pick<CardDrafts, "prefill" | "replied">;
+  cardDrafts: Pick<CardDrafts, "prefill" | "replied" | "kept" | "giveBack">;
   emit: CoreEventSink;
   /** Late-bound: the first launch is built after the crew. */
   onCardsChanged: () => void;
@@ -324,7 +329,11 @@ export function startHomeCrew({
       words: (record) =>
         captainWords(
           record,
-          crewRecords.crewTranscripts.captainSent(record, tasks.timeline(record.id), false),
+          crewRecords.crewTranscripts.captainSent(
+            record,
+            tasks.eventsOfKinds(record.id, TRANSCRIPT_EVENT_KINDS),
+            false,
+          ),
         ),
       directions: (repo) => knowledge.directions.applying(repo),
       onUnreadable: (direction) =>
@@ -355,6 +364,7 @@ export function startHomeCrew({
     answerJson: (caller, instruction, text, signal) =>
       programQuestions.answerJson(caller, instruction, text, signal),
     crewSpeed: (model) => slots.speed(model),
+    persistentOffered: (accountId, model) => slots.offersPersistent(accountId, model),
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     policyOf: (taskId) => taskPolicy(later.port(), tasks.get(taskId)?.deviceId ?? null),
@@ -406,6 +416,7 @@ export function startHomeCrew({
     taskTime,
     cardStore,
     knowledge,
+    agentSql,
     inbox,
     router,
     ...auth.accountless(),
@@ -430,6 +441,7 @@ export function startHomeCrew({
         }),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
+    cardSlices: host.recordProcess ? (slice) => recordReader.cards(slice) : undefined,
     windowUsage: host.recordProcess
       ? (input) => recordReader.windowUsage(input)
       : async (input) => usageStore.windowUsage(input),
@@ -555,6 +567,7 @@ export function startHomeCrew({
     readerOpenIssue: (taskId, issue) => githubGateway.readerOpenIssue(taskId, issue),
     readCheckWatch: (taskId, afterTurn) => changeDelivery.checks.readWatched(taskId, afterTurn),
     othersRunning: (taskId, own, now) => changeDelivery.checks.othersRunning(taskId, own, now),
+    readingTurns: changeDelivery.checks.turns,
     readComments: (taskId) => changeDelivery.comments.readTask(taskId),
     readMainChecks: (repoId) => changeDelivery.checks.readDefaultBranchChecks(repoId),
     readRunWatch: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
@@ -565,6 +578,7 @@ export function startHomeCrew({
     purgedFolders,
     leftovers: leftoverPrograms,
     step,
+    ownTurn: takeOwnTurn,
     personal: homePersonal.live,
     ...(host.mediaProbe ? { mediaProbe: host.mediaProbe } : {}),
     ...(host.typefaceProbe ? { typefaceProbe: host.typefaceProbe } : {}),
@@ -650,6 +664,9 @@ export function startHomeCrew({
     onCardPlaced,
     prefillCard: (cardId, lifecycle, answers) => cardDrafts.prefill(cardId, lifecycle, answers),
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
+    keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    giveBackCardDraft: (cardId, lifecycle, draft) =>
+      void cardDrafts.giveBack(cardId, lifecycle, draft),
     // One card's thread, whole, after any message lands on it (cards-as-
     // threads phase 1). A thread never notifies natively and never pings:
     // the captain is looking at the card he typed under.

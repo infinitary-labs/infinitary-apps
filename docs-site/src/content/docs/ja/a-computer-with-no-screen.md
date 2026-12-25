@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "989446edf4bba757"
-  "#what-you-need":
-    "d78ccea7d31cbdb1"
-  "#1-install-infinitary":
-    "a8986359157edc55"
-  "#2-start-it":
-    "d6ffbe816713fc8e"
-  "#3-let-your-other-computer-in":
-    "c72bf6daf023e320"
-  "#4-make-a-link":
-    "fc29f647be5f206e"
-  "#5-join-from-your-other-computer":
-    "f6f020334a5a6d56"
-  "#6-connect-a-subscription":
-    "303332e2e33e7a8c"
-  "#if-your-other-computer-already-has-a-first-mate":
-    "41015fc5fef7876c"
-  "#update-it":
-    "41575f59aa644820"
-  "#stop-it":
-    "410b23e22dddaa67"
-  "#when-something-goes-wrong":
-    "9db394d22bbb29b6"
 title: 画面のないコンピューター
 description: 誰も前に座らない Linux サーバーなどのコンピューターでコマンドから Infinitary を起動して一等航海士をそこに置き、Mac、Linux コンピューター、Windows PC から操作します。
 ---
@@ -54,7 +29,7 @@ description: 誰も前に座らない Linux サーバーなどのコンピュー
   そこですでに一等航海士を設定している場合は、[もう一方のコンピューターにすでに一等航海士がいる場合](#if-your-other-computer-already-has-a-first-mate)を参照してください。
 - **AI のサブスクリプション。**
   最後に、もう一方のコンピューターからサインインします。
-  Claude を使う場合は、先に画面のないコンピューターに Claude Code をインストールしてください。
+  別のコンピューターの「設定」→「インテリジェンス」から Claude Code をインストールできます。
 
 ## 1. Infinitary をインストールする {#1-install-infinitary}
 

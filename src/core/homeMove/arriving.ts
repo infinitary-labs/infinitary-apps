@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { mkdir, open, rm, writeFile } from "node:fs/promises";
 import { connect } from "node:net";
-import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
+import { dirname, join } from "node:path";
 import { LOCAL_DOOR_FOLDER } from "@shared/connection";
 import { PAIRING_LINK_ALSO_MAX } from "@shared/devices";
 import {
@@ -45,12 +45,12 @@ import { HOME_NUMBER_FILE, readHomeNumber, writeHomeNumber } from "../devices/ho
 import { writePrivate } from "../devices/identity";
 import { PairingAdded } from "../devices/pairingAdded";
 import { ADDED_ADDRESSES_FILE } from "../devices/pairingRecords";
+import { pathRulesOf } from "../folderMove/pathRules";
 import { rewriteDatabases } from "../folderMove/rewrite";
 import { hostEnv } from "../hostEnv";
 import { findProgram } from "../integrations/providers/mcp/program";
 import type { SecretCustody } from "../secrets/custody";
-import { keepHalf, readStandbyLock } from "../standby/lock";
-import { makeLock } from "../standby/sealedSecrets";
+import { keepHalf, keepStandbyLock, readStandbyLock } from "../standby/lock";
 import { git, placeMovedPushes } from "../workspace/git";
 import { initRepository } from "../workspace/objectFormat";
 import {
@@ -358,20 +358,12 @@ export class IncomingHomeMove {
     const custody = this.options.lock;
     const dir = this.dirOf(move);
     if (!custody || existsSync(join(dir, ARRIVED_FILE))) return { key: null };
-    const held = await readStandbyLock(custody);
+    const held = await keepStandbyLock(custody);
     if (held === "unavailable") return { key: null };
-    let key = held?.publicKey;
-    if (!key) {
-      const made = makeLock();
-      const bytes = Buffer.from(JSON.stringify(made));
-      try {
-        if ((await custody.write("root", bytes)) !== "stored") return { key: null };
-      } finally {
-        bytes.fill(0);
-      }
+    const { key } = held;
+    if (held.made) {
       mkdirSync(dir, { recursive: true, mode: 0o700 });
-      writePrivate(join(dir, LOCK_MADE_FILE), `${JSON.stringify({ key: made.publicKey })}\n`);
-      key = made.publicKey;
+      writePrivate(join(dir, LOCK_MADE_FILE), `${JSON.stringify({ key })}\n`);
     }
     const half = hybrid ? await keepHalf(custody) : undefined;
     return { key, ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}) };
@@ -1232,7 +1224,9 @@ export class IncomingHomeMove {
         place(join(files, ...file.path.split("/")), landing);
         await turn();
       }
-      rewriteDatabases(homeData, [manifest.from.userData], homeData);
+      // The old home's paths in its own form: a Windows home's on Linux or a Mac, or back (#1550).
+      const fromSep = pathRulesOf(manifest.from.userData).sep;
+      rewriteDatabases(homeData, [manifest.from.userData], homeData, fromSep);
       // The new home asks for each sign-in the old one had: none crossed.
       if (manifest.signIns) keepSignInsToAsk(homeData, manifest.name, manifest.signIns);
       for (const [index, project] of manifest.projects.entries()) {
@@ -1251,7 +1245,7 @@ export class IncomingHomeMove {
           },
           this.fromCopy.has(order.move),
         );
-        if (to !== project.path) rewriteDatabases(homeData, [project.path], to);
+        if (to !== project.path) rewriteDatabases(homeData, [project.path], to, fromSep);
       }
       const devices = join(homeData, "devices");
       writeHomeNumber(devices, order.homeNumber);
@@ -1327,15 +1321,17 @@ export class IncomingHomeMove {
   /** Where a project lands here: the same place under this home folder or data folder, else beside the others. */
   private landingOfProject(path: string, manifest: HomeMoveManifestHead): string {
     const { homeData, homeDir } = this.options;
+    // The old home's paths read with its own rules, which may not be this computer's (#1550).
+    const from = pathRulesOf(manifest.from.userData);
     const inside = (root: string) => {
-      const rel = relative(root, path);
-      return rel && !rel.startsWith("..") && !isAbsolute(rel) ? rel : null;
+      const rel = from.relative(root, path);
+      return rel && !rel.startsWith("..") && !from.isAbsolute(rel) ? rel : null;
     };
     const underData = inside(manifest.from.userData);
-    if (underData) return join(homeData, ...underData.split(sep));
+    if (underData) return join(homeData, ...underData.split(from.sep));
     const underHome = inside(manifest.from.homeDir);
-    if (underHome) return join(homeDir, ...underHome.split(sep));
-    return join(homeData, "fleet", basename(path));
+    if (underHome) return join(homeDir, ...underHome.split(from.sep));
+    return join(homeData, "fleet", from.basename(path));
   }
 
   private async cloneProject(
@@ -1357,9 +1353,13 @@ export class IncomingHomeMove {
       // Remove the clone's synthetic origin before restoring refs/remotes/origin/*.
       // Otherwise remote removal deletes the very tracking refs we just fetched.
       await git(to, ["remote", "remove", "origin"]);
-      await git(to, ["fetch", "--update-head-ok", bundle, "+refs/*:refs/*"], {
-        timeoutMs: 30 * 60_000,
-      });
+      // No cleanup: nothing waits for one, and it could still be writing in this folder when a later
+      // step fails and the undo removes it. The project's next fetch asks for it.
+      await git(
+        to,
+        ["fetch", "--no-auto-maintenance", "--update-head-ok", bundle, "+refs/*:refs/*"],
+        { timeoutMs: 30 * 60_000 },
+      );
     } else if (fromRemotes && project.remotes[0] && (await cloned(project.remotes[0], to))) {
       // Taking over: cloned again from where it lives, with this computer's own sign-in.
     } else {

@@ -1,49 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "82d05670c5b68780"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "6996f6c16f6be832"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "27659f570cb7b6b8"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
-  "#pointing-at-part-of-a-card":
-    "17ae29046cff3be6"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "3f369a46eb6e767b"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "7933ab3dbe226270"
-  "#finding-words-in-a-card":
-    "e60b2c150ee7b36d"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#copying-text-from-a-card":
-    "5d35743894a1d425"
-  "#sharing-a-card":
-    "763d878c61598082"
-  "#merge-cards":
-    "ca9b40f4c0f82ef9"
-  "#critique-a-plan":
-    "077a735317ee534d"
-  "#things-only-you-can-do":
-    "257cc73a6f13b1cc"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: Cartões e decisões
 description: Como o seu imediato e a sua tripulação trazem respostas e decisões para você em cartões, e como respondê-los.
 ---
@@ -169,6 +124,11 @@ Quando suas palavras na conversa decidem o que um cartão de decisão pergunta, 
 As opções do cartão somem, e ele fica na sua frente marcado como "Resolvido pela sua resposta", com o que foi decidido e um único **Fechar**.
 Suas palavras ficam como a resposta do cartão, então a mesma pergunta não é feita de novo.
 
+Quando suas palavras na conversa pedem para ver um cartão de novo mais tarde, como daqui a duas horas, amanhã de manhã ou quando outro trabalho terminar, o autor pode adiar o cartão até lá.
+O cartão sai de Aguardando você, e o mesmo cartão volta sozinho nesse momento com as opções dele.
+Suas escolhas e o que você digitou voltam com ele.
+Se você já o tinha visto, ele fica na sua frente marcado como "Adiado pela sua resposta até 16:30", ou o que o traz de volta, com um único **Fechar**.
+
 ## Apontar para uma parte de um cartão {#pointing-at-part-of-a-card}
 
 Para dizer de qual parte de um cartão as suas palavras falam, aponte para ela.
@@ -241,6 +201,7 @@ Cada motivo pelo qual você quer encerrar ou tirar um cartão da frente tem um c
 - **Resolvido em outro lugar**: escreva onde foi resolvido e pressione **Recusar**. O cartão fecha e o autor lê esse trabalho e segue a partir dele sem refazê-lo nem desfazê-lo.
 - **Não se aplica mais**: escreva o motivo e pressione **Recusar**. O cartão fecha e o autor descarta a pergunta.
 - **Ainda não**: pressione **Deixar de lado**. O cartão se esconde e o trabalho continua esperando por você.
+- **Mais tarde**: na conversa, diga quando quer ver o cartão de novo. O autor o adia, e ele volta sozinho nesse momento.
 - **Conversar sobre isso**: escreva sua mensagem e pressione **Chat**. O cartão continua aberto enquanto o autor responde, revisa ou retira.
 - **Visto e resolvido**: pressione **Fechar** em um cartão encerrado ou **Entendi** em uma nota. O cartão sai da tela e o registro não muda.
 

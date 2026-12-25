@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "92b4fe206b063c18"
-  "#what-your-first-mate-does":
-    "445bb8c333154838"
-  "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
-  "#talking-to-your-first-mate":
-    "112ae9108f936249"
-  "#take-back-a-message":
-    "582900af3a0f234f"
-  "#add-pictures-and-files":
-    "87bff9dba19626ee"
-  "#talk-instead-of-typing":
-    "3adc744187b46873"
-  "#call-your-first-mate":
-    "35e85bba896dfa0b"
-  "#answer-it-on-a-card":
-    "677d2fa50dbf1d37"
-  "#the-whole-conversation":
-    "4b139bdd46dd4da0"
-  "#choosing-its-model":
-    "1c170c380fa1cb10"
-  "#keep-its-computer-on":
-    "08c683de7b7b2fe4"
 title: 大副
 description: 你的大副是谁，它做什么、不做什么，如何与它交谈，以及如何选择它用来作答的模型。
 ---
@@ -106,6 +81,7 @@ description: 你的大副是谁，它做什么、不做什么，如何与它交�
 
 通话时，你出声和大副交谈，它也出声回答。
 它知道你面前是哪张卡片，并会像对待打字发送的消息一样，照你说的去做。
+问起那张卡片，它会根据卡片上写的内容回答；如果它听到的部分没有说明，比如长卡片上的某个按钮会做什么，它会先查看卡片，几秒内回答，而不是说它不知道。
 通话中，你一开口它就会立刻在卡片间移动：下一张、上一张或下一张新卡片，按标题找到的卡片，滚动面前的卡片、把它最大化、它的讨论和任务卡片的标签页，以及把面前的卡片放到一边或把所有卡片拿回来。
 它还会替你回答面前的卡片：选择选项，在输入框和回复框里输入，在卡片的对话里回复，按按钮时会说出按钮上的字。
 只有当你要的正是某个按钮或选项所做的事时，它才会按下那个按钮或选中那个选项。
@@ -145,6 +121,7 @@ Gemini 的实时模型和 Nova Sonic 不会标出你每次发言从哪里开始�
 
 点击“**结束通话**”或再按一次 ⌥⌘C 即可挂断；按 Esc 永远不会结束通话。
 如果通话中断或无法开始，消息框下方会有一行说明原因，并附带下一步操作的按钮。
+按“**关闭**”即可移除这一行。
 iPhone、iPad 和 Android 应用也以同样的方式经由你的电脑呼叫你的大副（[iPhone 和 iPad](/zh-hans/iphone-and-ipad/#talk-to-your-first-mate)）。
 通话会发送什么、发给谁，请参阅[哪些内容会离开你的电脑](/zh-hans/what-leaves-your-computer/#calls-with-your-first-mate)。
 

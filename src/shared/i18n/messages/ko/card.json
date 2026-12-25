@@ -287,6 +287,10 @@
   "cardEndedLineCrewmateReason": "선원이 이 카드를 끝냈어요: {reason}. 이 카드에서 선장님을 기다리는 것이 없어요.",
   "cardEndedLineFirstmate": "일등항해사가 이 카드를 끝냈어요. 이 카드에서 선장님을 기다리는 것이 없어요.",
   "cardEndedLineFirstmateReason": "일등항해사가 이 카드를 끝냈어요: {reason}. 이 카드에서 선장님을 기다리는 것이 없어요.",
+  "cardEndedPutOffCloseLine": "선장님의 답장으로 {task}이(가) 닫힐 때까지 미뤘어요. 그때 다시 돌아와요.",
+  "cardEndedPutOffEventLine": "선장님의 답장으로 {source}의 이벤트까지 미뤘어요. 그때 다시 돌아와요.",
+  "cardEndedPutOffTimeLine": "선장님의 답장으로 {time}까지 미뤘어요. 그때 다시 돌아와요.",
+  "cardEndedPutOffWordLine": "선장님의 답장으로 선장님 말씀이 있을 때까지 미뤘어요. 요청하시면 일등항해사가 다시 올려요.",
   "cardEndedSettledLine": "선장님의 답장으로 정해졌어요: {reason}. 이 카드에서 선장님을 기다리는 것이 없어요.",
   "cardFileInChange": "변경에 포함됨",
   "cardFileInFolder": "{folder} 폴더에 저장됨",
@@ -573,11 +577,29 @@
     "other": "그 밖의 섹션 {count}개"
   },
   "cardRevisionLineNamed": "‘{name}’",
+  "cardRevisionLineNamedNumbered": {
+    "plural": "number",
+    "other": "‘{name} {number}’"
+  },
   "cardRevisionLinePreview": "미리 보기",
   "cardRevisionLineQuestion": "질문",
   "cardRevisionLineQuiet": "변경: {parts}; 질문과 선택지는 그대로임",
+  "cardRevisionLineSaved": "수정함: {title}",
   "cardRevisionLineText": "본문",
   "cardRevisionLineTitle": "제목",
+  "cardRevisionLinkBlankHeading": "변경",
+  "cardRevisionLinkButtons": "버튼",
+  "cardRevisionLinkChange": {
+    "plural": "number",
+    "other": "변경 {number}"
+  },
+  "cardRevisionLinkNumbered": {
+    "plural": "number",
+    "other": "{name} {number}"
+  },
+  "cardRevisionLinkPreview": "미리 보기 업데이트됨",
+  "cardRevisionLinkTitle": "제목",
+  "cardRevisionLinkWhole": "카드 전체",
   "cardRevisionLinksUnavailable": "변경 링크를 쓸 수 없음",
   "cardRevisionMore": "{count}개 더",
   "cardRevisionShowFewer": "적게 보기",
@@ -613,6 +635,10 @@
   },
   "cardSavedResetsOpenPage": "{site}에서 사용량 페이지 열기",
   "cardShareAllowance": "무료 링크 {links}개 중 {inUse}개 사용 중이에요.",
+  "cardShareAllowanceUnlimited": {
+    "plural": "count",
+    "other": "무료 링크 {count}개 사용 중이에요. 개수 제한은 없어요."
+  },
   "cardShareChanged": "공유한 뒤 카드가 바뀌었어요. “링크 업데이트”를 누르면 이 버전을 보내요.",
   "cardShareClose": "닫기",
   "cardShareClosed": "지금은 링크 공유가 닫혀 있어요",
@@ -690,6 +716,7 @@
   "cardSinceSeenApproved": "이전 버전을 승인함 · {when}",
   "cardSinceSeenChose": "“{button}”을(를) 고름 · {when}",
   "cardSinceSeenSaw": "확인한 카드 이후 · {when}",
+  "cardSkipStripCallLine": "{change}({version}) · 스쿼시 · 건너뜀",
   "cardSkipStripExempt": {
     "plural": "count",
     "other": "{place}에 따르면 이 로그인은 규칙 세트 {names}에서 면제되어 있어서, 이 병합에는 그 규칙이 하나도 적용되지 않아요."

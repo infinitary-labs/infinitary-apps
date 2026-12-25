@@ -1,57 +1,4 @@
 ---
-source:
-  start:
-    "5ffdeffef38e862c"
-  "#add-a-subscription":
-    "94df10e72b4de4bf"
-  "#name-your-accounts":
-    "891f52ee74c926b6"
-  "#more-than-one-claude-subscription":
-    "128b403c969dd821"
-  "#your-google-ai-plan-through-antigravity":
-    "a07c13bd659ada50"
-  "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
-  "#claude-code-access-through-a-hub":
-    "d07234a332419e52"
-  "#amazon-bedrock-through-your-organization":
-    "8464fa1f5f52c2cd"
-  "#choose-which-account-does-what":
-    "1a1ef5874691e74d"
-  "#new-models":
-    "95d9ac45c6582d55"
-  "#crew-speed":
-    "5ecb43eed8fed359"
-  "#decision-models":
-    "f0c02abbf290a3f1"
-  "#when-an-allowance-runs-out":
-    "16dffff33b0481de"
-  "#saved-codex-resets":
-    "3df18a1eafaf612a"
-  "#sign-in-again":
-    "8db1c0aa66b73938"
-  "#custom-api":
-    "2e1518e1d11daa32"
-  "#your-organizations-certificates":
-    "59b035e615342af2"
-  "#reasoning-on-your-own-server":
-    "84555c2cd7666ab4"
-  "#a-custom-apis-allowance":
-    "cb66cde74bd78cbc"
-  "#a-spending-budget":
-    "1394d738e506ba7f"
-  "#connections-from-a-file":
-    "a9227c279d801e6a"
-  "#on-your-other-computers":
-    "f3ad5a719e688fde"
-  "#usage":
-    "b5ee4ecde9b11381"
-  "#web-search":
-    "10c7499e6c2c21a0"
-  "#image-generation":
-    "64ceed9b489525de"
-  "#long-conversations":
-    "f756a03c1df3f4c5"
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -65,6 +12,7 @@ Un punto tras el nombre de una computadora significa que una cuenta allí necesi
 
 1. Abre Configuración y elige **Inteligencia**.
 2. Al pie de **Suscripciones de IA**, en **Agregar cuenta**, elige tu proveedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter o Amazon Bedrock.
+   Si falta Claude Code o la CLI de Codex, pulsa **Instalar** junto al proveedor para iniciar una tarea que ejecuta su instalador en la computadora indicada sin permisos de administrador.
 3. Inicia sesión como te lo pida el proveedor.
    Algunos abren tu navegador, algunos muestran un código para escribir en su sitio, y algunos reciben una clave que pegas.
 4. Cuando termina el inicio de sesión, la nueva cuenta aparece en la lista.
@@ -254,6 +202,19 @@ El trabajo de la tripulación y los resúmenes de sus conversaciones usan esa el
 
 Cada respuesta de Grok indica la velocidad con la que se sirvió, y el panel del modelo dice qué velocidad sirvió Grok por última vez en el último día.
 Si la velocidad elegida no está disponible, la tarea usa **Standard** en el mismo modelo y cuenta, y explica el motivo en su Actividad.
+
+## Razonamiento Persistent {#persistent-reasoning}
+
+Algunos modelos GPT ofrecen **Persistent** con un inicio de sesión de ChatGPT, el nivel de razonamiento de OpenAI por encima de **Máximo** para trabajo de larga duración, como GPT-6.3 Astra.
+En **Modelos**, abre el menú de razonamiento de ese modelo en un nivel y elige **Persistent**, después de **Máximo**, o pídele a tu primer oficial que dé razonamiento Persistent a una tarea.
+Solo tú lo eliges: tu primer oficial nunca elige Persistent por su cuenta.
+
+Una tarea en Persistent trabaja hasta 24 horas desde su primer turno en Persistent, y cada turno le dice a su tripulante el plazo y la hora actual.
+Pasado el plazo, la tarea sigue en **Máximo**.
+El cuidado Rápido ejecuta en **Máximo** una elección de Persistent hecha en **Modelos**, mientras que una tarea para la que nombraste Persistent lo conserva.
+Los resúmenes de conversación, tu primer oficial y Decisiones siguen en el nivel que usan ahora.
+Si OpenAI rechaza Persistent, o la lista de tu cuenta deja de ofrecerlo, la tarea usa **Máximo** en el mismo modelo y cuenta, y explica el motivo en su Actividad.
+Una versión anterior de Infinitary, u otra computadora que aún no se actualizó, ejecuta la elección como **Máximo**.
 
 ## Modelos de decisión {#decision-models}
 

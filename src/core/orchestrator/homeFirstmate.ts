@@ -2,6 +2,7 @@ import type { FmEvent } from "@shared/events";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
 import { appToolCommandsOn } from "../axi/appToolSwitch";
 import type { Batches } from "../batches/batches";
+import { afterDueTimers } from "../bootRecovery";
 import type { CoreServices } from "../coreServices";
 import type { DecisionModels } from "../decisions/decisionModel";
 import type { startCorrections } from "../decisions/startCorrections";
@@ -11,6 +12,7 @@ import type { StepRunner } from "../freeze/passSteps";
 import type { HostCapabilities } from "../host";
 import type { IntegrationsService } from "../integrations/service";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
+import { runOnOwnTurn } from "../ownTurns";
 import type { AppPaths } from "../paths";
 import { appPanelGates } from "../personal/appPanelsServed";
 import type { HomePersonal } from "../personal/homePersonal";
@@ -31,6 +33,7 @@ import type { SecretsSettings } from "../secrets/settings";
 import { readSelfSourceAsync, type SelfSourceFacts, selfSourceStamp } from "../selfSource/resolve";
 import type { SessionFactories } from "../session/session";
 import type { SharingService } from "../sharing/sharingService";
+import type { AgentSql } from "../sql/agentSql";
 import type { DecisionStore } from "../storage/decisionStore";
 import type { HomeUsage } from "../storage/homeUsage";
 import type { InboxStore } from "../storage/inboxStore";
@@ -98,6 +101,7 @@ export function startHomeFirstmate({
   tasks,
   batches,
   knowledge,
+  agentSql,
   scheduler,
   keptJobs,
   selfSourceDir,
@@ -162,6 +166,7 @@ export function startHomeFirstmate({
   /** The batch record's one writer, which records a held batch's repair. */
   batches: Pick<Batches, "markRepair">;
   knowledge: KnowledgeService;
+  agentSql: AgentSql;
   scheduler: Scheduler;
   /** The jobs kept running past their task's close, which keep the Automation panel shown. */
   keptJobs: Pick<KeptJobs, "list">;
@@ -182,6 +187,7 @@ export function startHomeFirstmate({
 }): FirstmateAgent {
   const firstmate = new FirstmateAgent({
     step,
+    ownTurn: runOnOwnTurn,
     captainThinking: readFirstmateEffort(paths.userData),
     correctionCase: (request) => corrections.cases.handle(request),
     computerVersions: () =>
@@ -271,12 +277,14 @@ export function startHomeFirstmate({
     supervisor,
     tasks,
     knowledge,
+    agentSql,
     scheduler,
     broadcastEvent,
     selfSourceDir,
     selfSourceFacts: source,
     selfSourceFactsAsync: () => readSelfSourceAsync(sourceLocation),
     selfSourceStamp: () => selfSourceStamp(sourceLocation),
+    mainThreadTurn: afterDueTimers,
     noteCutOff,
     // The orchestrator's own burn is tracked under the conversation surface.
     recordUsage: ({ accountId, model, usage, wokenBy, observed }) =>

@@ -431,7 +431,7 @@ The parent checks source identity, document identity, shared message schemas and
 A body's `inf.data(src)` reaches native code only for a data file the body names; native code checks the minted name again and reads the Mac's copy as text (`inf:cards:data`, `docs/card-authoring.md`, "Data by reference").
 An open card, the crewmate's or the first mate's, reads live app data as on the Mac (`docs/ui-plugins.md`, "A card's reads"; INF-5531, INF-16652): the card page answers its body's `inf.subscribe` through the same read catalog and `ReadExecutor` a panel's page runs (`phoneReads.ts`), and the same subscription owner as the Mac's frame controller (`FrameSubscriptions`), granted the reads and views the card declared.
 `CardWebHost.liveReads` grants them only to the body of a card that is neither past nor ended, never to a fact strip or a cover, and when the card ends, whether its body is shown or kept loaded beside the shown card, the page ends each subscription and its script hears `read_not_declared`, keeping what it drew.
-Each read's ask crosses to native code on a read's channel alone (`PhonePanelRequest.cardReads`, generated from the panels' reads and the record's `sql` read) and goes through `ReadOnlySession.panelAsk`, and the session hands the page the computer's pushes and reloads while it grants any read (`hearReads`).
+Each read's ask crosses to native code on a read's channel alone (`PhonePanelRequest.cardReads`, generated from the panels' reads and the record's `sql` read) and goes through `ReadOnlySession.panelAsk`, and the session hands the page the pushes a panel's page hears (`PhonePanelRequest.pagePushes`) and reloads while it grants any read (`hearReads`).
 An app part the body names by reference takes the phone's own copy of the part's code when the parent page builds the body's markup, before it asks native code for the scripts' hashes (`docs/card-authoring.md`, "Parts by reference").
 The native footer is the only path to an effect-bearing action.
 A native watchdog removes a body that stops answering without removing its native controls, and offers Retry.
@@ -838,7 +838,8 @@ One of the app's own panels takes its files from `inf:plugins:app-panel-files` i
 The parent page's asks reach the computer only on the channels `PhonePanelRequest` lists, which `scripts/generate-phone-contract.ts` derives from the panel reads and the panel channels a view may ask; an ask that names a panel names this one.
 A read waits for the computer to be in reach and asks again after a reconnect, so a panel out of reach keeps what it last drew; a press, a store write, a fetch or an integration call is sent once and never repeated.
 Neither realm reaches the network or the app.
-The pushes a panel hears (`PhonePanelRequest.pushes`) reach every drawn panel as they land, and a reload of what the phone held runs every panel read again.
+The pushes a page hears (`PhonePanelRequest.pagePushes`: what the reads a panel or card may declare re-read on, and its store's, cards' and feed's) reach every drawn panel as they land, and a reload of what the phone held runs every panel read again.
+The panel list's own pushes, `inf:plugins:personal` and `inf:plugins:app-panels`, reach only native code: script the app runs in a page ends the activation of a tap made just before it (WebKit bug 324512), so the list a panel's first press brings back would refuse that tap's own `files.show`.
 A reload also catches each drawn panel and shown panel card up on its store, whose changes come only as pushes the reload did not replay.
 The pages hear the reload once the phone is back in reach (`resyncOnReach` in `ReadOnlySession`), since the store channel is sent once and never waits for reach.
 Each page's frame controller then lists the panel's slice (`phonePanelStore`) and tells the frame each key whose value differs from what the frame last read and each key it knew of that is gone, once each, so a panel already current reads nothing and one that missed its server's writes draws the computer's data at once.
@@ -856,6 +857,9 @@ A panel granted settings (`actions`) changes the ones that live with the first m
 Native code hands its page only those (`PhonePanel.grantedChanges`, against the generated `PhonePanelRequest.sharedChanges`), and only while the computer's welcome lists `panel-settings-from-a-view` and the phone may do more than read (`ReadOnlySession.panelChangesOn`, read at each welcome and kept through a drop); a window's own look and a setting that stays with the computer are left out, so a panel granted none that live with the first mate gets no `settings` and draws no control, while one granted some of each still has `settings`, and a press of a left-out setting answers the computer's refusal.
 The page answers `settings.change` with the desktop's own check (`pageSettings`, `src/renderer/src/plugins/panelSettingChange.ts`) from the captain's own tap and sends it once as `inf:plugins:settings:change`, which native code passes only when it names this panel and the panel was handed a setting; the computer reads the grant again and the feed names the panel.
 A grant that changes at a welcome draws each granted panel afresh, so its controls come and go with it.
+A panel the captain has tapped in once may start sound on its later pages with no tap, as on the desktop (`docs/live-prototype-security.md`, "Sound").
+Native code hears the tap itself, a finger lifted on the panel's page without moving farther than a press may (`PressMoveWatch`), and sends the panel's first tap once a page as `inf:plugins:pressed`, only while the computer's welcome lists `panel-pressed-once` (`ReadOnlySession.keepsPanelPresses`); the page may not ask it, and a phone that only reads sends none.
+A panel the computer serves as `pressed` gets a web view that holds no media type for a tap (`PhonePanel.playsUntapped`), which WebKit reads only as the view is made, so the press counts from the panel's next page on; the app's own panels and a panel's cards on Home wait for a tap on every load.
 
 ### Files a panel shows
 
@@ -1300,6 +1304,15 @@ Without it, iOS 18 to 25 end the app at launch with dyld's "Library missing" (ou
 No phone check launches on an iOS before 26, so `scripts/phone-bundle-loads.ts` reads the built bundle instead: every required, not weak, `@rpath/` load of the app and of each extension must resolve through that binary's own runpaths to a file in the bundle, and a runpath outside it does not count.
 Every phone check's build (`scripts/phone-build.ts`, `scripts/test-phone.ts`) and the TestFlight archive (`scripts/release-phone.sh`, before export) run it and fail naming each load that reaches nothing.
 
+## The main thread's stack
+
+A phone or iPad gives the app's main thread 1,008 KB of stack, and a simulator gives it 8 MB, so a view that needs more than a phone has closes the app on every device and passes on every simulator.
+SwiftUI writes a view's whole content into its type, `some View` properties included, and Swift builds that type by recursion on the main thread as the view first draws.
+0.33.0 closed at launch this way: the card pane's face, back and foot had folded into one type about 50 levels deep, and drawing Home's first card took 1,088 KB (INF-17193).
+So each section of the pane is a view with a name of its own (`PhoneCardSections.swift`), which ends the recursion at that name; a new section of a large view gets a named `View` struct too, never one more `some View` property or a generic wrapper around it.
+`SimulatorTests.xcconfig` links the app every phone journey tests with a phone's stack (`PHONE_TEST_STACK`), so a view that outgrows it ends the app in the first journey that draws it, with Swift's type decoding at the top of the crash log and the view's own name under it.
+The journeys' Debug build needs about 80 KB more for Home's first card than the Release build people run, so they reach the limit first; `PhoneMainStackTests` holds the app under test to a phone's size.
+
 ## TestFlight releases
 
 `.github/workflows/ios-release.yml` is dispatched from merged `main` with a numeric phone `version`, such as `0.1.0`.
@@ -1338,10 +1351,14 @@ The captain's one-time Apple setup is:
    Xcode's automatic signing registers these with the team key during the archive when the key may; otherwise register the two part identifiers and turn on Push Notifications for the first in the same Identifiers page.
 
 After preflight, `ios-release.yml` calls the same-source reusable `phone.yml` once, with the resolved `source_commit`, `release: true` and no device.
+A commit's phone checks run once: when an earlier release run from `main` built the same commit and every job its check was dealt passed, the newest attempt of each, the call deals no job, its summary names that run and the upload goes ahead (`scripts/phone-release-passed.ts`).
+Passes are never added up across runs, a branch's or a hand-started phone check does not count, and a record GitHub does not answer for runs every check.
+So a release that fails at signing or upload is requested again from the same `main` commit, after `check_build` for an upload whose outcome is unknown.
+A failed phone job can be rerun in its own run, which proves the commit's checks although that run can no longer upload, and the next request skips them.
 That unsigned call runs every device's parts without affected-part filtering or edited-part repeats: its `request` job deals them into jobs of at most 20 recorded minutes, and each job takes its own phone Mac from the `release_phone` queue, side by side (INF-7079's fixes 4 and 5; "A phone check the placement service puts in a virtual Mac").
 "Which parts run on which device" says which parts each device runs.
 The call grants contents-read and actions-write permissions, because GitHub starts no job of a called workflow that asks for more than its caller grants, even one its condition skips: the `request` and Export phone pictures jobs ask for actions-read, and `replace-older-request`, which a call skips, for actions-write; no signing secrets or release environment pass to the guest.
-Every part and every dealt job runs to its end even when another fails; any failure, cancellation or skipped phone job prevents the host signing job from starting.
+Every part and every dealt job runs to its end even when another fails; any failed, cancelled or skipped phone check call prevents the host signing job from starting.
 The host signing job then uses the `testflight` kind's queue (`docs/testing.md`, "Each Mac job's kind and size"), otherwise `REAL_MAC_RUNNER`, then `MAC_RUNNER`, falling back only to `mini-mac`.
 Xcode signs the upload with the Infinitary Labs team's certificates, so that job asks for the real Mac, never a virtual one.
 It waits in its own `ios-testflight` line, apart from phone checks, and retains its 225-minute job allowance.
@@ -1468,7 +1485,7 @@ The Apple key reaches neither the evidence nor verify, which `tests/app-store.te
 
 Every mode but create-version needs fresh evidence, which `node scripts/app-store.ts evidence` gathers in the same job and the tool refuses after six hours:
 
-- **phone-check**: Apple confirmed the record's build on TestFlight, read as the desktop's phone order reads it (`testFlightBuilds` in `scripts/phone-order.ts`: the release run's availability job or a later status check passed, whatever the run's end); Beta App Review did not reject it, which the external testing job of that run or a later status check would end a log line with ("External testing" above), so a build still waiting for that review passes; and the first attempt of the `ios-release.yml` run that built it uploaded it and passed every dealt phone check job, whose logs show the sample part's pass on the iPhone and the iPad ended with 0.
+- **phone-check**: Apple confirmed the record's build on TestFlight, read as the desktop's phone order reads it (`testFlightBuilds` in `scripts/phone-order.ts`: the release run's availability job or a later status check passed, whatever the run's end); Beta App Review did not reject it, which the external testing job of that run or a later status check would end a log line with ("External testing" above), so a build still waiting for that review passes; the first attempt of the `ios-release.yml` run that built it uploaded it; and every dealt phone check job passed, in that first attempt or, where it dealt none, in the earlier run of the same commit ("TestFlight releases"), whose logs show the sample part's pass on the iPhone and the iPad ended with 0.
   GitHub keeps job logs for the project's log retention, so an older build needs a new TestFlight build.
 - **listing-pages**: every page each listing names answers.
 - **pairing-video**: the help site's iPhone and iPad page embeds the video the review notes send reviewers to, `docs-site/public/videos/join-your-computer.mp4` (`docs/docs-site.md`, "Videos").
@@ -1586,6 +1603,8 @@ A boot, the first or a boot again, has `PHONE_BOOT_BUDGET_MS` on the load clock 
 After every boot, the first or a boot again, no part starts on the simulator until its wallpaper prewarm has finished (`phonePrewarmFinished` in `scripts/phone-simulator.ts`, INF-6058).
 Minutes after each boot of the iPhone, the iPad and the Duo, the simulator's background-task scheduler runs SpringBoard's one-time task `com.apple.springboard.posterboardupdate.prewarm`, which starts some thirty wallpaper extensions at once; run inside the take-over part, it kept the Face ID prompt from starting within its five seconds, and the part waited on an alert that never came.
 The wait reads SpringBoard's own line for the task's end from the simulator's log since the boot began, and has `PHONE_PREWARM_BUDGET_MS` on the load clock once the boot finished.
+A busy Mac can keep SpringBoard from acknowledging the scheduler's launch within its 61 seconds; the scheduler then cancels the task and SpringBoard's own resubmission is refused, so the prewarm never runs in that boot.
+The wait ends at SpringBoard's line saying it failed to submit the task again, since no prewarm can then run during a part (INF-16913).
 A prewarm not finished by then fails the lane or the part, naming the simulator, and keeps SpringBoard's wallpaper lines and the scheduler's lines about the task since boot with the command logs.
 No part starts on a simulator until iOS's Face ID interface, `com.apple.LocalAuthenticationUIService`, runs there (`phoneFaceIdStarted` in `scripts/phone-simulator.ts`, INF-7013).
 A Face ID or passcode request has five seconds to show its prompt, and a request that finds the interface not running starts it inside those five seconds; on a busy phone Mac that start took up to ten, and the Secrets approval journey failed with LocalAuthentication's error -1000.
@@ -1651,6 +1670,7 @@ XCTest timeouts are enabled in both modes: an ordinary test's default and maximu
 `PhoneWaitsTests` observes a real delayed file across a stalled reader, fails a missing file, expires a stalled clock at its wall cap, checks direct short-window observation and places the cards-share part's dismissing tap inside the card's Share sheet on the iPad (`phoneShareDismissPoint`).
 Its delayed file is written by a thread of its own, never a Swift task, and the reader's stall ends only after that write, so busy shared task threads cannot hold the write past the wall cap (INF-1396).
 Message-box, card-reply and address-sheet typing share `focusForPhoneTyping`: one tap, dismissal of iOS's first-use typing guide if shown, then observation of the field's actual keyboard focus before typing.
+The guide replaces the keys only as the keyboard finishes rising, so the helper looks for it until it shows or the keys hold still (INF-17139).
 The address journey dismisses the iPad number-pad popover on the sheet's title and observes the keyboard leaving before focusing the address; it never retries the field tap or types a priming character.
 A choice after paging waits for the restored native form reading as well as its enabled action.
 The gate starts `simulator-live.log` before XCTest starts, so a failed test that tears down the simulator domain cannot erase the earlier app, WebKit and system log.
@@ -1812,6 +1832,7 @@ The talk-tasks part therefore opens a task row's actions with a slow drag that r
 A list's pull counts only from SpringBoard's decision, so even a handed-over swipe can leave Tasks too little of its 200 points to pass the 48 that open search; the talk-tasks and fold parts pull Tasks down to its search with `pullDownOnPhone`, a slow drag across 40% of the list that rests before the lift (INF-6231).
 The card row's pan gets no action until SpringBoard has decided, so the cards parts swipe the row with `swipeRowLeft`, a fast drag across 55% of the card's title held 1.2 seconds before the lift; the row slides on by the distance it reads from the finger's own samples (INF-12059).
 A switch sends no action for a touch whose touch-down and lift both reach a busy app before SpringBoard has decided, as Tailscale in this app's switch did in the tailscale part, so a journey turns a switch with `toggleOnPhone`, a press held 0.4 seconds, still touching when SpringBoard decides.
+On the iPad SpringBoard hands a still touch outside a popover to the app only as it handles the lift, however long the touch is held, so a lift it handles late leaves the popover open; the cards-swipe part closes Swipe to decide's menu with `dragOutsidePopoverOnPhone`, a 20-point drag that rests 0.3 seconds before the lift, which SpringBoard hands over as it moves, on the empty stage below the cards, since a drag on the tab strip would also open a tab.
 On the open Duo the fold part's Tab, Return and Escape go through the test home instead ("The Duo's hinge"), and each must come back with backboardd naming Infinitary's process as its keyboard-focus destination before the journey reads what the app did with it.
 A key-command registration, typed text or a key with no destination does not prove delivery.
 As for crew browsing's unmodified keys, BackBoard publishes no registration to wait for, so the journey reads Show panels' own selection before each press that expects a command and its result on screen after.
@@ -2013,14 +2034,16 @@ A rerun of an old workflow still uses its old routing, so use the current workfl
 ### A phone check the placement service puts in a virtual Mac
 
 The `phone` kind in `MAC_QUEUES` keeps the exact label `mini-mac-phone` (INF-2202, DOP-246), and the `phone_small` kind names `mini-mac-phone-small`, where a request the chooser dealt into one or two jobs waits; the placement service starts it before a bigger check's phone jobs (INF-7079's fix 1; `docs/testing.md`, "Each Mac job's kind and size").
-The fleet serves both labels from every phone place the placement service runs, one on each compute Mac, never the captain's Mac mini VM; which places serve it is the fleet's setup, not this project's.
-The one native job, `native-phone`, requires the `phone` mapping, reading `phone_small` first for a small check, with no per-run override, fixed-clone switch or generic-Mac fallback.
+Each also has an urgent, a high and a low twin, such as `phone_urgent` and `phone_small_urgent`, for a request that names that priority (`docs/testing.md`, "A check's place in line").
+The fleet serves all of these labels from every phone place the placement service runs, one on each compute Mac, never the captain's Mac mini VM; which places serve it is the fleet's setup, not this project's.
+The one native job, `native-phone`, requires the `phone` mapping, reading the request's priority's kind first and `phone_small` for a small check, with no per-run override, fixed-clone switch or generic-Mac fallback.
 An absent, empty or malformed `phone` mapping supplies no runnable destination instead of redirecting to the mini, and an absent `phone_small` mapping leaves a small check on `phone`.
 The unsigned TestFlight call passes `release: true`, so each of its jobs asks for the `release_phone` kind, `mini-mac-release-phone`, ahead of `phone_small` even when it was dealt into one or two jobs; the same places serve it and the placement service starts it ahead of every other phone check; until `MAC_QUEUES` names it, the call asks for `phone` (INF-7079's fix 4; `docs/testing.md`, "Each Mac job's kind and size").
 The other queue mappings and the generic Mac labels remain unchanged for non-phone jobs.
 Each guest runs `scripts/test-phone.ts` directly, with as many simulators as the guest holds, two on a compute Mac VM of 10 cores and 9 GiB, where an iPhone Duo runs alone, and one on a rented VM of 5 cores (INF-4241 piece 3).
 A request runs each dealt job's passes with `--plan`, and only its first job runs the phone's Swift package tests (INF-5387's plan, piece 2).
-The unsigned TestFlight call names no device, and the `request` job deals every part on every device into jobs of at most 20 recorded minutes, each on its own guest side by side, as a request of every part is dealt (INF-7079's fix 5, replacing INF-4241 piece 8's one job of every device from one build); its first failed job stops no other.
+A request whose phone inputs are only the words fixture and generated files that reach no part runs one job of `--package-test` suites instead, with no build or simulator (`docs/testing.md`, "The phone parts a request runs").
+The unsigned TestFlight call names no device, and the `request` job deals every part on every device into jobs of at most 20 recorded minutes, each on its own guest side by side, as a request of every part is dealt, or none for a commit that already passed ("TestFlight releases") (INF-7079's fix 5, replacing INF-4241 piece 8's one job of every device from one build); its first failed job stops no other.
 The ordinary request and the unsigned TestFlight call use the same gate and failure behavior.
 Those places also take other kinds of Mac work, such as `main`'s and crew requests' desktop journeys and the merge batch's last desktop journeys group, the one batch Mac lane GitHub's Macs do not run (`docs/testing.md`, "Each Mac job's kind and size"), so a phone check and those lanes wait for the same free places (INF-3726); a phone retry after a failure therefore runs only what failed: a rerun of the failed jobs runs only the parts that did not pass, a retry at a repaired version names only the failing part and device, and the whole selection after a failed one leaves out the passes of parts the change's edits since then reach none of (`docs/testing.md`, "A retry after a failed phone request").
 `tests/phone-pool-isolation.test.ts` evaluates the workflows with configured queues and both release modes, allowing only the native phone job there and refusing secret reads.

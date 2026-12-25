@@ -1,49 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "82d05670c5b68780"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "6996f6c16f6be832"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "27659f570cb7b6b8"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
-  "#pointing-at-part-of-a-card":
-    "17ae29046cff3be6"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "3f369a46eb6e767b"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "7933ab3dbe226270"
-  "#finding-words-in-a-card":
-    "e60b2c150ee7b36d"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#copying-text-from-a-card":
-    "5d35743894a1d425"
-  "#sharing-a-card":
-    "763d878c61598082"
-  "#merge-cards":
-    "ca9b40f4c0f82ef9"
-  "#critique-a-plan":
-    "077a735317ee534d"
-  "#things-only-you-can-do":
-    "257cc73a6f13b1cc"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: Thẻ và quyết định
 description: Cách thuyền phó và thủy thủ đoàn của bạn mang đến cho bạn câu trả lời và quyết định dưới dạng thẻ, và cách trả lời chúng.
 ---
@@ -169,6 +124,11 @@ Khi lời bạn viết trong chuỗi trao đổi quyết định điều một t
 Các lựa chọn của thẻ biến mất, và thẻ vẫn ở trước mặt bạn với dòng "Đã chốt theo trả lời của bạn", điều đã quyết định và một nút **Đóng**.
 Lời bạn được giữ làm câu trả lời của thẻ, nên cùng câu hỏi đó sẽ không bị hỏi lại.
 
+Khi lời bạn viết trong chuỗi trao đổi muốn xem lại một thẻ sau, chẳng hạn hai giờ nữa, sáng mai hoặc khi việc khác xong, tác giả của thẻ có thể hoãn thẻ đến lúc đó.
+Thẻ rời khỏi Đang chờ bạn, và đúng lúc đó chính thẻ ấy tự quay lại cùng các lựa chọn của nó.
+Các lựa chọn của bạn và mọi thứ bạn đã gõ quay lại cùng thẻ.
+Nếu bạn đã xem thẻ, nó vẫn ở trước mặt bạn với dòng "Đã hoãn theo trả lời của bạn đến 16:30", hoặc điều sẽ đưa nó trở lại, và một nút **Đóng**.
+
 ## Chỉ vào một phần của thẻ {#pointing-at-part-of-a-card}
 
 Để nói lời của bạn nhắm tới phần nào của thẻ, hãy chỉ vào phần đó.
@@ -241,6 +201,7 @@ Mỗi lý do khiến bạn muốn một thẻ biến mất có một cách riên
 - **Đã giải quyết ở nơi khác**: gõ nơi việc đó đã được giải quyết rồi nhấn **Từ chối**. Thẻ đóng lại, và người viết đọc công việc đó rồi tiếp tục từ đó mà không làm lại hay hoàn tác nó.
 - **Không còn áp dụng**: gõ lý do rồi nhấn **Từ chối**. Thẻ đóng lại, và người viết bỏ câu hỏi đó.
 - **Chưa phải lúc**: nhấn **Đặt sang một bên**. Thẻ được ẩn đi, và công việc của nó vẫn chờ bạn.
+- **Lúc khác**: trong chuỗi trao đổi, nói khi nào bạn muốn xem lại thẻ. Tác giả hoãn thẻ, và thẻ tự quay lại lúc đó.
 - **Muốn trao đổi thêm**: gõ lời của bạn rồi nhấn **TrÃ² chuyá»n**. Thẻ vẫn mở trong khi người viết trả lời, sửa lại hoặc rút lại thẻ.
 - **Đã xem và xong**: nhấn **Đóng** trên một thẻ đã kết thúc, hoặc **Đã hiểu** trên một ghi chú. Thẻ rời khỏi màn hình của bạn và hồ sơ vẫn giữ nguyên.
 

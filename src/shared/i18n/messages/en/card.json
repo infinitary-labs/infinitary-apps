@@ -305,6 +305,10 @@
   "cardEndedLineCrewmateReason": "Its crewmate ended this card: {reason}. Nothing on it waits on you.",
   "cardEndedLineFirstmate": "Your first mate ended this card. Nothing on it waits on you.",
   "cardEndedLineFirstmateReason": "Your first mate ended this card: {reason}. Nothing on it waits on you.",
+  "cardEndedPutOffCloseLine": "Put off until {task} closes by your reply. It comes back then.",
+  "cardEndedPutOffEventLine": "Put off until an event from {source} by your reply. It comes back then.",
+  "cardEndedPutOffTimeLine": "Put off until {time} by your reply. It comes back then.",
+  "cardEndedPutOffWordLine": "Put off until your word, by your reply. Your first mate brings it back when you ask.",
   "cardEndedSettledLine": "Settled by your reply: {reason}. Nothing on it waits on you.",
   "cardFileInChange": "in the change",
   "cardFileInFolder": "saved in the folder {folder}",
@@ -606,11 +610,32 @@
     "other": "{count} more sections"
   },
   "cardRevisionLineNamed": "“{name}”",
+  "cardRevisionLineNamedNumbered": {
+    "plural": "number",
+    "one": "“{name} {number}”",
+    "other": "“{name} {number}”"
+  },
   "cardRevisionLinePreview": "the preview",
   "cardRevisionLineQuestion": "the question",
   "cardRevisionLineQuiet": "Changed {parts}; the question and its choices are unchanged",
+  "cardRevisionLineSaved": "revised: {title}",
   "cardRevisionLineText": "the text",
   "cardRevisionLineTitle": "the title",
+  "cardRevisionLinkBlankHeading": "Change",
+  "cardRevisionLinkButtons": "Buttons",
+  "cardRevisionLinkChange": {
+    "plural": "number",
+    "one": "Change {number}",
+    "other": "Change {number}"
+  },
+  "cardRevisionLinkNumbered": {
+    "plural": "number",
+    "one": "{name} {number}",
+    "other": "{name} {number}"
+  },
+  "cardRevisionLinkPreview": "Preview updated",
+  "cardRevisionLinkTitle": "Title",
+  "cardRevisionLinkWhole": "Whole card",
   "cardRevisionLinksUnavailable": "Change links unavailable",
   "cardRevisionMore": "{count} more",
   "cardRevisionShowFewer": "Show fewer",
@@ -650,6 +675,11 @@
   },
   "cardSavedResetsOpenPage": "Open the usage page on {site}",
   "cardShareAllowance": "{inUse} of {links} free links in use.",
+  "cardShareAllowanceUnlimited": {
+    "plural": "count",
+    "one": "{count} free link in use, without a limit.",
+    "other": "{count} free links in use, without a limit."
+  },
   "cardShareChanged": "The card changed since you shared it, and Update link sends this version.",
   "cardShareClose": "Close",
   "cardShareClosed": "Sharing links is closed for now",
@@ -731,6 +761,7 @@
   "cardSinceSeenApproved": "You approved an earlier version · {when}",
   "cardSinceSeenChose": "You chose “{button}” · {when}",
   "cardSinceSeenSaw": "Since the card you saw · {when}",
+  "cardSkipStripCallLine": "{change} at {version} · squash · skipping",
   "cardSkipStripExempt": {
     "plural": "count",
     "one": "{place} says your sign-in is exempt from the rule set {names}, so it applies none of its rules to this merge.",

@@ -29,6 +29,8 @@ export const modelSwitchSchema = z.object({
   from: z.string().min(1).optional(),
   offered: z.string().min(1).optional(),
   keepCrashHold: z.literal(true).optional(),
+  /** A carry-on move (`MoveAsk.carryOn`), which runs at its turn's end by the same rule. */
+  carryOn: z.literal(true).optional(),
 });
 export type ModelSwitch = z.infer<typeof modelSwitchSchema>;
 
@@ -72,6 +74,8 @@ export const effortSwitchSchema = z.object({
   by: z.enum(["captain", "firstmate"]),
   running: reasoningSchema.shape.level.optional(),
   before: reasoningChoiceSchema.optional(),
+  /** `before` was Persistent (Max with its mark), with its time budget's start when one began. */
+  beforePersistent: z.object({ since: z.number().int().nonnegative().optional() }).optional(),
   /** Asked while a reopen opened the conversation, after that open read the record. */
   opening: z.literal(true).optional(),
 });

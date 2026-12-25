@@ -1,6 +1,7 @@
 import { repairTrialOf } from "@shared/batches";
 import type { CheckChangeInput, MergeRepairDeclaration } from "@shared/checkRepair";
 import { checksThatRan } from "@shared/checkSnapshot";
+import { said } from "@shared/i18n/said";
 import { deliveryForRecord, opensPullRequest } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
@@ -11,7 +12,12 @@ import { readChangeReading } from "../workspace/changeReading";
 import { git } from "../workspace/git";
 import { landingBranch } from "../workspace/localLand";
 import { fileManages } from "../workspace/repoFileSettings";
-import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
+import {
+  approvedBaseCandidates,
+  approvedChangeBase,
+  followBase,
+  stackedOnVersions,
+} from "./baseFollow";
 import {
   carefulRepairFrom,
   currentCarefulApproval,
@@ -342,6 +348,13 @@ export class CheckChangeTool {
           approvedHead: approval.head,
           ...conflictRepair,
           builtOn,
+          stackedOn: await stackedOnVersions(
+            this.options.tasks,
+            record,
+            repo.path,
+            approval.head,
+            conflictRepair.newBase,
+          ),
         }).catch(() => undefined);
         if (
           (!builtOn.includes(conflictRepair.newBase.trim()) &&
@@ -388,6 +401,16 @@ export class CheckChangeTool {
       const careful = currentCarefulApproval(record);
       const approvedHead = keptBefore?.approvedHead ?? careful?.head;
       const builtOn = approvedBaseCandidates(this.options.tasks, record, this.options.repos);
+      const stackedOn =
+        approvedHead && dir
+          ? await stackedOnVersions(
+              this.options.tasks,
+              record,
+              dir,
+              approvedHead,
+              conflictRepair.newBase,
+            )
+          : [];
       const facts: LineageFacts =
         !approvedHead || !dir
           ? { known: false, why: "no approved head or project folder" }
@@ -397,6 +420,7 @@ export class CheckChangeTool {
               toHead: conflictRepair.toHead,
               newBase: conflictRepair.newBase,
               ...(builtOn.length ? { builtOn } : {}),
+              ...(stackedOn.length ? { stackedOn } : {}),
               read: taskChangeReader(this.options, record),
             }).catch(
               (caught: unknown): LineageFacts => ({
@@ -653,8 +677,7 @@ export class CheckChangeTool {
       if (refused) return `Batch declaration refused: ${refused}`;
       this.options.tasks.note(
         record.id,
-        // i18n-exempt: internal task timeline note for crewmate tool action
-        `Withdrew this task's fix declaration from the held batch: ${batch.evidence.trim()}`,
+        said("recordNoteMergeBatchFixWithdrawn", { evidence: batch.evidence.trim() }),
         { news: true },
       );
       return BATCH_DECLARATION_WORDS.fixWithdrawn;
@@ -709,7 +732,7 @@ export class CheckChangeTool {
       if (refused) return `Batch declaration refused: ${refused}`;
       this.options.tasks.note(
         record.id,
-        `Declared this task's change the fix of the held batch: ${batch.evidence.trim()}`,
+        said("recordNoteMergeBatchFixDeclared", { evidence: batch.evidence.trim() }),
         { news: true },
       );
       const waits = batches.record(repoId);
@@ -738,12 +761,12 @@ export class CheckChangeTool {
       at,
     );
     if (refused) return `Batch declaration refused: ${refused}`;
-    const sent = changes.length === 1 ? "one change" : `${changes.length} changes`;
+    const evidence = batch.evidence.trim();
     this.options.tasks.note(
       record.id,
       batch.fix === true
-        ? `Sent ${sent} back from the held batch and declared this task's change its fix: ${batch.evidence.trim()}`
-        : `Sent ${sent} back from the held batch: ${batch.evidence.trim()}`,
+        ? said("recordNoteMergeBatchSentBackFix", { count: changes.length, evidence })
+        : said("recordNoteMergeBatchSentBack", { count: changes.length, evidence }),
       { news: true },
     );
     return batch.fix === true
@@ -939,8 +962,14 @@ export async function lineageFacts(dir: string, question: LineageQuestion): Prom
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
-  // Read from the version the approved head was built on, so a batch or a part under it is never counted.
-  const approvedBase = await approvedChangeBase(dir, approvedHead, newBase, question.builtOn);
+  // Read from the version the approved head was built on, so no other change's work under it is counted.
+  const approvedBase = await approvedChangeBase(
+    dir,
+    approvedHead,
+    newBase,
+    question.builtOn,
+    question.stackedOn,
+  );
   // The branch is already home. Store both versions' readings with the
   // repair so a kept merge compares stored facts and does not read again.
   const read = question.read ?? readChangeReading;

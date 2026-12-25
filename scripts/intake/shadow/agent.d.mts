@@ -12,6 +12,7 @@ export function settingsFor(role: string, cwd: string): {
   disableAllHooks: boolean;
 };
 export function claudeArgs(role: string, files: { settingsFile: string; promptFile: string }): string[];
+export function uncountedAttempt(attempts: { listAttempt?: string; runAttempt?: string }): string | null;
 export function claudeEnv(options: { token?: string; home: string; path?: string }): Record<string, string>;
 export type AgentResult = {
   refused?: string[];
@@ -23,4 +24,13 @@ export type AgentResult = {
   costUsd?: number | null;
   denials?: { count: number; tools: string[] };
 };
-export function readResult(stdout: string): AgentResult;
+export function noResultReason(stderr: string): string;
+export function readResult(stdout: string, stderr?: string): AgentResult;
+export function prepareRun(role: string, folders: { cwd: string; home: string }): string[];
+export function runClaude(run: {
+  claude: string;
+  args: string[];
+  env: Record<string, string>;
+  cwd: string;
+  input: string;
+}): Promise<{ stdout: string; stderr: string; code: number | null }>;

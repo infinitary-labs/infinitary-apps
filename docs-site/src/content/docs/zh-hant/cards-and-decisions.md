@@ -1,49 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "82d05670c5b68780"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "6996f6c16f6be832"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "27659f570cb7b6b8"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
-  "#pointing-at-part-of-a-card":
-    "17ae29046cff3be6"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "3f369a46eb6e767b"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "7933ab3dbe226270"
-  "#finding-words-in-a-card":
-    "e60b2c150ee7b36d"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#copying-text-from-a-card":
-    "5d35743894a1d425"
-  "#sharing-a-card":
-    "763d878c61598082"
-  "#merge-cards":
-    "ca9b40f4c0f82ef9"
-  "#critique-a-plan":
-    "077a735317ee534d"
-  "#things-only-you-can-do":
-    "257cc73a6f13b1cc"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: 卡片與決定
 description: 你的大副和船員如何用卡片帶給你答案和決定，以及你要怎麼回覆。
 ---
@@ -169,6 +124,11 @@ Esc 會回到你來自的那一欄；只有兩欄時，在對話中按 Esc 會�
 卡片的選項隨之消失，卡片仍留在你面前，標著「已按你的回覆定下」、所定的內容和一個 **關閉**。
 你的話會作為這張卡片的答案保留，同一個問題不會再被問一次。
 
+當你在討論串裡的話要求稍後再看一張卡片，例如兩小時後、明天早上或另一項工作完成後，卡片的作者可以把它延後到那時。
+卡片離開「等你處理」，到那時同一張卡片會帶著它的選項自行回來。
+你選的答案和輸入的文字會跟著卡片一起回來。
+如果你已經看過它，它會留在你面前，標著「已按你的回覆延後到 16:30」或帶它回來的事，和一個 **關閉**。
+
 ## 指向卡片的某個部分 {#pointing-at-part-of-a-card}
 
 想說明你的話是針對卡片的哪個部分，就指向它。
@@ -242,6 +202,7 @@ Esc 會回到你來自的那一欄；只有兩欄時，在對話中按 Esc 會�
 - **已在別處解決**：寫下在何處解決，再按下 **拒絕**。卡片關閉，作者會閱讀那項工作並從那裡接續，不會重做或撤銷它。
 - **不再適用**：寫下原因，再按下 **拒絕**。卡片關閉，作者會放棄這個問題。
 - **暫不處理**：按下 **放到一旁**。卡片隱藏，但它對應的工作仍在等你回覆。
+- **稍後**：在討論串裡說你想什麼時候再看。作者會延後這張卡片，屆時它會自行回來。
 - **再討論一下**：輸入你的想法並按下 **聊天**。卡片保持開啟，由作者回覆、修改或撤回。
 - **看過且處理完了**：對已結束的卡片按下 **關閉**，或對提示按下 **知道了**。卡片離開畫面，紀錄維持不變。
 

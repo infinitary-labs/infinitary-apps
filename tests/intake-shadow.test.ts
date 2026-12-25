@@ -8,9 +8,16 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { inspect } from "node:util";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readMethodTemplates } from "../scripts/intake/draft-check.mjs";
-import { ROLES, readFence, readResult, systemPrompt } from "../scripts/intake/shadow/agent.mjs";
+import {
+  ROLES,
+  readFence,
+  readResult,
+  systemPrompt,
+  uncountedAttempt,
+} from "../scripts/intake/shadow/agent.mjs";
 import {
   compareItem,
   compareShadow,
@@ -29,8 +36,10 @@ import {
   nextCursor,
   sinceFrom,
 } from "../scripts/intake/shadow/list.mjs";
+import { type Artifact, newestArtifact } from "../scripts/intake/shadow/newest-artifact.mjs";
 import { TOKEN_SHAPES, tokenShapes } from "../scripts/intake/shadow/token-shape.mjs";
 import { DISPOSITIONS } from "../scripts/triage-mark.mjs";
+import { artifactReader, type ListedRun, OUTSIDE_RUN, OWN_RUN } from "./helpers/intakeArtifacts";
 
 const STRATEGY = join(process.cwd(), "STRATEGY.md");
 const CREWMATE = readMethodTemplates().crewmateLine;
@@ -144,6 +153,176 @@ describe("the list's caps", () => {
   });
 });
 
+/**
+ * Intent: INF-17319. Any run of the repository can upload an artifact by the ledger's or the
+ * cursor's name, an outside pull request's included. The expected pick comes from how each run was
+ * made up here: the last one made by this workflow, on main, of this repository.
+ */
+describe("Rule: the list takes its ledger and cursor only from this workflow's own runs on main, and the newest of those", () => {
+  it("holds for up to 3 artifacts in every order GitHub can list them, each from any mix of workflow, branch and repository, or of no known run", async () => {
+    type Made = { by: string; run: ListedRun | null; own: boolean };
+    const makers: Made[] = [
+      { by: "no known run", run: null, own: false },
+      { by: "own failed run", run: { ...OWN_RUN, conclusion: "failure" }, own: true },
+    ];
+    for (const path of [OWN_RUN.path, OUTSIDE_RUN.path])
+      for (const head_branch of [OWN_RUN.head_branch, OUTSIDE_RUN.head_branch])
+        for (const head of [OWN_RUN.head_repository, OUTSIDE_RUN.head_repository, null])
+          makers.push({
+            by: `${path} on ${head_branch} of ${head?.id ?? "a deleted fork"}`,
+            run: { ...OWN_RUN, path, head_branch, head_repository: head },
+            own:
+              path === OWN_RUN.path && head_branch === "main" && head === OWN_RUN.head_repository,
+          });
+    const ordersOf = (ids: number[]): number[][] =>
+      ids.length < 2
+        ? [ids]
+        : ids.flatMap((id) => ordersOf(ids.filter((other) => other !== id)).map((o) => [id, ...o]));
+
+    const broken: string[] = [];
+    let cases = 0;
+    /** Checks every listing order of `made`, oldest first, then the same with one more artifact. */
+    const step = async (made: Made[]) => {
+      const rows = made.map(({ run }, i) => ({
+        id: i + 1,
+        created_at: `2026-12-24T08:0${i}:00Z`,
+        expired: false,
+        workflow_run: run && { id: i + 1 },
+      }));
+      const runs = Object.fromEntries(made.flatMap(({ run }, i) => (run ? [[i + 1, run]] : [])));
+      const due = made.findLastIndex((m) => m.own) + 1 || null;
+      for (const order of ordersOf(rows.map((row) => row.id))) {
+        cases++;
+        const gh = artifactReader(
+          order.map((id) => rows[id - 1]!),
+          { runs },
+        );
+        const picked = (await newestArtifact(gh, "intake-shadow-cursor"))?.id ?? null;
+        if (picked !== due)
+          broken.push(`${made.map((m) => m.by).join(", ")} listed ${order}: ${picked}, not ${due}`);
+      }
+      if (made.length < 3) for (const maker of makers) await step([...made, maker]);
+    };
+    await step([]);
+    expect(broken.slice(0, 5)).toEqual([]);
+    expect(cases).toBe(1 + 14 + 14 ** 2 * 2 + 14 ** 3 * 6);
+  });
+});
+
+/**
+ * Intent: INF-17291. GitHub lists artifacts by id, which does not follow creation, and on
+ * 2026-12-24 four runs that read an older ledger started 100 batches. The expected count comes from
+ * the rule alone: each run starts what it wants up to 25, and the day stops at 60.
+ */
+describe("Rule: however GitHub orders its artifacts, one Pacific day starts at most 60 batches", () => {
+  it("holds for every order of up to 5 runs' ledgers, each run wanting 0, 10 or 40 batches, with none or two of them before midnight", async () => {
+    const RUNS = 5;
+    // Midnight in Los Angeles is 08:00 UTC; runs are 10 minutes apart.
+    const MIDNIGHT = Date.parse("2026-12-24T08:00:00Z");
+    const batches = Array.from({ length: 40 }, (_, i) => [i + 1]);
+    const broken: string[] = [];
+    let cases = 0;
+    type Kept = { row: Artifact; ledger: { day: string; batches: number } };
+
+    /** Runs `run`, then every later one, once for each place its ledger can take in the list. */
+    const step = async (
+      run: number,
+      before: number,
+      kept: Kept[],
+      days: number[],
+      path: string,
+    ) => {
+      if (run === RUNS) return;
+      const now = MIDNIGHT + (run - before) * 600_000 + 60_000;
+      const today = run < before ? 0 : 1;
+      // 2 rows a page, so a day's ledgers span pages.
+      const gh = artifactReader(
+        kept.map((k) => k.row),
+        { runs: Object.fromEntries(kept.map((k) => [k.row.id, OWN_RUN])), perPage: 2 },
+      );
+      const newest = await newestArtifact(gh, "intake-shadow-ledger");
+      const ledger = kept.find((k) => k.row.id === newest?.id)?.ledger ?? null;
+      for (const want of [0, 10, 40]) {
+        const capped = capBatches(batches.slice(0, want), { ledger, now });
+        const due = Math.min(want, 25, 60 - days[today]!);
+        const at = `${path} ${want}`;
+        cases++;
+        if (capped.start.length !== due) broken.push(`${at}: started ${capped.start.length}`);
+        const after = days.map((n, i) => (i === today ? n + capped.start.length : n));
+        const row = {
+          id: run + 1,
+          created_at: new Date(now).toISOString(),
+          expired: false,
+          workflow_run: { id: run + 1 },
+        };
+        for (let place = 0; place <= kept.length; place++)
+          await step(
+            run + 1,
+            before,
+            kept.toSpliced(place, 0, { row, ledger: capped.ledger }),
+            after,
+            `${at}@${place}`,
+          );
+      }
+    };
+    for (const before of [0, 2]) await step(0, before, [], [0, 0], `${before} before midnight:`);
+    expect(broken.slice(0, 5)).toEqual([]);
+    expect(cases).toBe(2 * (3 + 9 + 27 * 2 + 81 * 6 + 243 * 24));
+  });
+});
+
+/**
+ * Intent: INF-17301. On GitHub a person can start only a finished run's failed jobs again, which
+ * reuses the earlier attempt's list and leaves the ledger as it was. The expected count comes from
+ * the rule alone: a list starts what it wants up to 25 and the day's 60, and nothing else starts a
+ * batch. Re-run all jobs is left out: GitHub deletes the run's own ledger first.
+ */
+describe("Rule: however often the failed jobs of a day's runs are started again, every batch an agent reads is counted and the day stops at 60", () => {
+  it("holds for every order of up to 6 starts, each a new run wanting 10 or 40 batches or the failed jobs of any earlier run", () => {
+    const STARTS = 6;
+    const now = Date.parse("2026-12-24T20:00:00Z");
+    const batches = Array.from({ length: 40 }, (_, i) => [i + 1]);
+    type Run = { attempt: number; listAttempt: number; listed: number };
+    type Day = { runs: Run[]; ledger: { day: string; batches: number } | null; read: number };
+    const broken: string[] = [];
+    let cases = 0;
+
+    /** What one attempt's agents read: the run's listed batches, unless agent.mjs refuses them. */
+    const reads = ({ attempt, listAttempt, listed }: Run) =>
+      uncountedAttempt({ listAttempt: String(listAttempt), runAttempt: String(attempt) }) === null
+        ? listed
+        : 0;
+    const check = (day: Day, due: number, starts: string[]) => {
+      cases++;
+      if (day.read !== due || day.ledger?.batches !== due)
+        broken.push(`${starts}: read ${day.read}, counted ${day.ledger?.batches}, due ${due}`);
+      step(day, starts);
+    };
+    const step = ({ runs, ledger, read }: Day, starts: string[]) => {
+      if (starts.length === STARTS) return;
+      for (const want of [10, 40]) {
+        const capped = capBatches(batches.slice(0, want), { ledger, now });
+        const run = { attempt: 1, listAttempt: 1, listed: capped.start.length };
+        check(
+          { runs: [...runs, run], ledger: capped.ledger, read: read + reads(run) },
+          read + Math.min(want, 25, 60 - read),
+          [...starts, `new run of ${want}`],
+        );
+      }
+      runs.forEach((run, at) => {
+        const again = { ...run, attempt: run.attempt + 1 };
+        check({ runs: runs.with(at, again), ledger, read: read + reads(again) }, read, [
+          ...starts,
+          `failed jobs of run ${at + 1}`,
+        ]);
+      });
+    };
+    step({ runs: [], ledger: null, read: 0 }, []);
+    expect(broken.slice(0, 5)).toEqual([]);
+    expect(cases).toBe(2 + 6 + 22 + 94 + 454 + 2430);
+  });
+});
+
 describe("GitHub reads", () => {
   it("sends only GET, to GitHub's API alone", async () => {
     const calls: { url: string; method: string }[] = [];
@@ -163,6 +342,104 @@ describe("GitHub reads", () => {
         method: "GET",
       },
     ]);
+  });
+});
+
+/**
+ * The goal of INF-17496: a brief failure no longer ends a run, and one that lasts names its request
+ * and network code. Run 51594637424 ended on Node's bare "fetch failed".
+ */
+describe("Rule: a read is sent at most three times, again only after a network failure or a 5xx, and its error never holds the token", () => {
+  const PATH = "/repos/infinitary-labs/infinitary-apps/issues/12";
+  const thrown = (cause: Error) => () => {
+    throw new TypeError("fetch failed", { cause });
+  };
+  const ANSWERS: Record<string, { answer: () => Response; again: boolean; error?: string }> = {
+    ok: { answer: () => Response.json({ number: 12 }), again: false },
+    "a dropped connection": {
+      answer: thrown(Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" })),
+      again: true,
+      error: `The network failed GET ${PATH}: ECONNRESET`,
+    },
+    "a body cut off": {
+      answer: () =>
+        new Response(
+          new ReadableStream({
+            start: (body) =>
+              body.error(
+                new TypeError("terminated", {
+                  cause: Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }),
+                }),
+              ),
+          }),
+        ),
+      again: true,
+      error: `The network failed GET ${PATH}: UND_ERR_SOCKET`,
+    },
+    // Node quotes a header it refuses, token and all.
+    "an error quoting the token": {
+      answer: () => {
+        throw new TypeError(
+          `Headers.append: "Bearer ${FAKE_TOKENS.github}" is an invalid header value.`,
+        );
+      },
+      again: true,
+      error: `The network failed GET ${PATH}: TypeError`,
+    },
+    "502": {
+      answer: () => new Response("", { status: 502 }),
+      again: true,
+      error: `GitHub answered 502 to GET ${PATH}`,
+    },
+    "404": {
+      answer: () => new Response("", { status: 404 }),
+      again: false,
+      error: `GitHub answered 404 to GET ${PATH}`,
+    },
+    "403": {
+      answer: () => new Response("", { status: 403 }),
+      again: false,
+      error: `GitHub answered 403 to GET ${PATH}`,
+    },
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("holds for every order of three answers", async () => {
+    vi.useFakeTimers();
+    const names = Object.keys(ANSWERS);
+    const orders = names.flatMap((a) => names.flatMap((b) => names.map((c) => [a, b, c])));
+    expect(orders).toHaveLength(343);
+    for (const order of orders) {
+      let sent = 0;
+      const gh = gitHubReader({
+        repository: "infinitary-labs/infinitary-apps",
+        token: FAKE_TOKENS.github,
+        // A fourth request finds no answer here, and the count below refuses it.
+        fetchImpl: (async () => ANSWERS[order[sent++]!]!.answer()) as unknown as typeof fetch,
+      });
+      const outcome = gh.read("/{repo}/issues/12").then(
+        (body) => ({ body }),
+        (error: Error) => ({ error }),
+      );
+      await vi.runAllTimersAsync();
+      const settled = order.findIndex((name) => !ANSWERS[name]!.again);
+      const last = settled === -1 ? 2 : settled;
+      const { error } = ANSWERS[order[last]!]!;
+      const result = await outcome;
+      const label = order.join(", then ");
+      expect(sent, label).toBe(last + 1);
+      expect(gh.calls, label).toBe(last + 1);
+      if ("error" in result) {
+        expect(result.error.message, label).toBe(error);
+        expect(inspect(result.error, { depth: null }), label).not.toContain(FAKE_TOKENS.github);
+      } else {
+        expect(error, label).toBeUndefined();
+        expect(result.body, label).toEqual({ number: 12 });
+      }
+    }
   });
 });
 
@@ -281,6 +558,22 @@ describe("an agent's result", () => {
     );
     expect(read).toMatchObject({ limited: true, error: "a plan limit stopped the run" });
     expect(read.answer).toBeUndefined();
+  });
+
+  // Intent: no reader of run 51522606652 said why Claude Code could not start; the reason is named,
+  // and none of Claude Code's own words, which can echo what it read.
+  it("names why Claude Code gave no result in fixed words, never its own", () => {
+    const missing =
+      "Claude Code could not start: bubblewrap is required for subprocess env scrubbing and isolation. Install with: sudo apt-get install -y bubblewrap";
+    expect(readResult("", missing).error).toBe(
+      "Claude Code could not start: bubblewrap is not installed",
+    );
+    expect(readResult("", "Claude Code could not start: planted words").error).toBe(
+      "Claude Code could not start",
+    );
+    expect(readResult("", "planted words from an issue").error).toBe(
+      "Claude Code printed no JSON result",
+    );
   });
 
   it("keeps the agent's read fence to the checkout's own path", () => {

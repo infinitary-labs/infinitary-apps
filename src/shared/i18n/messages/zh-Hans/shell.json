@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "风格：{name}",
   "shellCallAgain": "再次呼叫",
   "shellCallBusy": "另一个窗口中已有通话在进行。",
+  "shellCallDismiss": "关闭",
   "shellCallDropped": "通话已断开。",
   "shellCallNotStarted": "通话无法开始。",
   "shellCallOpenSettings": "打开设置",
@@ -122,6 +123,10 @@
   "shellProjectMoreMenu": "更多项目",
   "shellProjectPillWords": "{name} · {waiting} 个等你处理 · {working} 个进行中 · {idle} 个空闲",
   "shellProjectShowAll": "显示所有项目",
+  "shellProjectWaitingElsewhere": {
+    "plural": "count",
+    "other": "其他项目有 {count} 个等你处理"
+  },
   "shellPromptCheckConnection": "请先检查你的连接",
   "shellPromptConnectFirst": "请先连接一个订阅",
   "shellPromptFirstTask": "给你的大副一个任务",

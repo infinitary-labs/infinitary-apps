@@ -4,7 +4,9 @@ import { join, relative, resolve } from "node:path";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { afterAll, describe, expect, it } from "vitest";
+import { selectProbes } from "../scripts/affected-probes.ts";
 import { CONTRACTS_PATH } from "../scripts/generate-personal-env.ts";
+import { MAC_UNIT_FILES } from "../scripts/mac-unit-tests.ts";
 import {
   type FileReport,
   ledgerFromReports,
@@ -301,6 +303,23 @@ describe("local direct unit reach", () => {
     expect(directUnitReach([...seat, ...contracts], contracts, root)).toEqual([]);
   });
 
+  // INF-17300's approved part: one file per entry, with no test losing a case,
+  // so a change to one entry still selects the tests that load its folder.
+  it.each([
+    ["tests/firstmate-ledger/quit-rule.ts", ["tests/firstmate-fixed-context.test.ts"]],
+    [
+      "scripts/live-voice/calls/08-card-moves.ts",
+      ["tests/live-voice-score.test.ts", "tests/live-voice-words.test.ts"],
+    ],
+    [
+      "scripts/live-voice/cards/dark.ts",
+      ["tests/live-voice-score.test.ts", "tests/live-voice-words.test.ts"],
+    ],
+  ])("routes a change to the listed entry %s to the tests that load it", (entry, readers) => {
+    expect(directUnitReach([entry], readers, root)).toEqual(readers);
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // INF-6259's weekly audit, the captain's pick "Twelve reach links": twelve
   // changes passed their branch checks and failed the merge batch on a test
   // that reaches the changed file only through a helper or an import chain.
@@ -373,6 +392,8 @@ describe("local direct unit reach", () => {
     [".github/workflows/ci.yml", workflowReaders],
     [".github/workflows/release.yml", workflowReaders],
     ["src/core/storage/migrations.ts", migrationReaders],
+    // INF-17172: a new migration is a file of its own, further from the same readers.
+    ["src/core/storage/migration-steps/watch-read-yes.ts", migrationReaders],
     ["src/core/storage/queryIndexes.ts", migrationReaders],
     ["src/core/prompts/cardContract.ts", ["src/core/orchestrator/firstmateAgent.turns.test.ts"]],
     ["src/core/orchestrator/cardActions.ts", cardReplyReaders],
@@ -884,6 +905,35 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "The size check's warning line": the split of chromeEngine.integration.test.ts
+  // moved its cases on the person's own browser and on Chrome's starts and profiles into files of
+  // their own, and the site they all open into a test helper. No run loses a case: each file is
+  // still chosen for the code its cases run, and is in the Mac lane, the only unit lane of the
+  // full check whose computers have a display for Chrome's windows.
+  it("keeps the three Chrome engine probes chosen for the code they run, and in the Mac lane", () => {
+    const readers = [
+      "src/main/host/chrome/chromeEngine.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+    ];
+    for (const owner of [
+      "src/main/host/chrome/chromePage.ts",
+      "src/main/host/pageProtocol.ts",
+      "src/core/browser/connectionGuard.ts",
+      "src/core/browser/addresses.ts",
+      "src/shared/envSettings.ts",
+      "tests/helpers/chromeEngineSite.ts",
+    ])
+      expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    for (const owner of [
+      "src/main/host/chrome/chromeEngine.ts",
+      "tests/helpers/chromeEngineSite.ts",
+    ])
+      expect([...selectProbes([owner]).keys()]).toEqual(expect.arrayContaining(readers));
+    expect(MAC_UNIT_FILES).toEqual(expect.arrayContaining(readers));
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // docs/testing.md, "What a task branch requests": the owners the protected Secrets owner keeps
   // behind its own methods select the tests that drive them, which reach them only through that hub.
   it("keeps the protected Secrets owner's readers selected for the owners behind its methods", () => {
@@ -1051,6 +1101,28 @@ describe("local direct unit reach", () => {
   // These paths are selector inputs, not files this test reads. Keeping the directory
   // separate avoids putting this whole suite in the reader round for each audit trigger.
   const inFolder = (folder: string, ...names: string[]) => names.map((name) => `${folder}/${name}`);
+
+  // INF-16917 reworded the refusal of a first mate's card beside a crewmate's card: its branch
+  // check passed, and merge batch #2659 failed the delivery card test. The actions and delivery
+  // tests pin the same refusal. INF-17170 found the other three by their quoted words, and each
+  // failed on a rewording.
+  it("routes a card lint change to the harness tests that pin its refusals", () => {
+    const [lint = ""] = inFolder("src/core/pi", "cardLint.ts");
+    const pins = [
+      "src/core/orchestrator/cardActions.merge.test.ts",
+      "src/core/orchestrator/crewmateCards.completion.test.ts",
+      "src/core/orchestrator/firstmateAgent.actions.test.ts",
+      "src/core/orchestrator/firstmateAgent.capture.test.ts",
+      "src/core/orchestrator/firstmateAgent.delivery.test.ts",
+      "src/core/orchestrator/firstmateAgent.deliveryCards.test.ts",
+    ];
+    const unrelated = "src/core/storage/cardStore.test.ts";
+    expect(directUnitReach([lint], [...pins, unrelated], root)).toEqual(pins);
+    expect(selectLinuxReach([lint], root).run).toEqual(expect.arrayContaining(pins));
+    expect(directUnitReach(["src/shared/voice.ts"], pins, root)).toEqual([]);
+    // An edited reader keeps its own three rounds.
+    expect(directUnitReach([lint, ...pins], pins, root)).toEqual([]);
+  });
 
   // The Dec 14 audit (INF-13327) uses each missed source path on its own, so another
   // file in the original change cannot hide a missing link.

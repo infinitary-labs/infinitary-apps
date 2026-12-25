@@ -124,12 +124,13 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     expect(phoneFlag?.["continue-on-error"]).toBeFalsy();
     // INF-6259's weekly audit, the captain's pick "Size headroom: refuse a
     // change that grows a code file past, or further past, 1,800 lines": the
-    // code checks measure the change from its base and fail on a refusal.
+    // code checks measure the change and fail on a refusal. INF-17455: from
+    // the base the base step names for it, a stacked change's own.
     const headroom = gate.filter((step) =>
       step.run?.startsWith("node scripts/file-sizes.ts --headroom"),
     );
     expect(headroom.map((step) => step.run)).toEqual([
-      'node scripts/file-sizes.ts --headroom --base "$CHANGE_BASE"',
+      'node scripts/file-sizes.ts --headroom --base "$SIZE_BASE"',
     ]);
     expect(ci.jobs["code-checks"]?.steps).toContain(headroom[0]);
     expect(headroom[0]?.["continue-on-error"]).toBeFalsy();
@@ -184,9 +185,14 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       expect(workflowValue(pullRequestCheckout?.if ?? "", contexts), event).toBe(pulled);
       expect(workflowValue(branchCheckout?.if ?? "", contexts), event).toBe(!pulled);
     }
-    for (const other of bases) {
+    // INF-17455: only the code checks, whose size headroom reads it, also ask
+    // for the size's base. That input leaves the batch and the base alone.
+    const { "size-headroom": sized, ...shared }: Record<string, unknown> = { ...base?.with };
+    expect(sized).toBe(true);
+    expect(ci.jobs["code-checks"]?.steps).toContain(base);
+    for (const other of bases.slice(1)) {
       expect(other.uses).toBe(base?.uses);
-      expect(other.with).toEqual(base?.with);
+      expect(other.with).toEqual(shared);
     }
     // INF-2441 (captain's choice: "Run the tests that read each changed file
     // inside the pull request's build check"): the pull request's round of
@@ -1159,7 +1165,7 @@ if (refused.length > 0) {
  * pages against main's current version": Vietnamese reached main while
  * changes that left main before it were in flight; each passed its own check
  * and held the batch three times on its missing words and pages. The real
- * step script runs in a scratch clone whose three language checks are
+ * step script runs in a scratch clone whose checks are
  * stand-ins: the catalog check refuses a word some language in
  * `languages.txt` lacks, and every check prints what it read.
  */
@@ -1187,6 +1193,7 @@ import { existsSync } from "node:fs";
 console.log("keyboard read " + (existsSync("node_modules/borrowed") ? "the working copy's packages" : "no packages"));
 `;
   const PAGES_CHECK = `console.log("pages read " + process.argv.slice(2).join(" "));\n`;
+  const RECORDS_CHECK = `console.log("records read " + process.argv.slice(2).join(" "));\n`;
 
   function scratch() {
     const dir = scratchDir("infinitary-languages-step-");
@@ -1221,6 +1228,7 @@ console.log("keyboard read " + (existsSync("node_modules/borrowed") ? "the worki
       "scripts/generate-messages.ts": CATALOG_CHECK,
       "scripts/docs-site-keyboard.ts": KEYBOARD_CHECK,
       "scripts/docs-site-languages.ts": PAGES_CHECK,
+      "scripts/generate-review-fingerprints.ts": RECORDS_CHECK,
       "languages.txt": "es\n",
       "words/en.txt": "Accounts\n",
       "words/es.txt": "Accounts (es)\n",
@@ -1262,6 +1270,7 @@ console.log("keyboard read " + (existsSync("node_modules/borrowed") ? "the worki
       // Every check runs past a failed one, so one run names everything to add.
       "keyboard read the working copy's packages",
       "pages read --check",
+      "records read --check",
     ]);
     // The merge was checked out beside the working copy and removed after.
     expect(git("status", "--porcelain")).toBe("");

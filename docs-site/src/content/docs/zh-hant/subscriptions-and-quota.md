@@ -1,57 +1,4 @@
 ---
-source:
-  start:
-    "5ffdeffef38e862c"
-  "#add-a-subscription":
-    "94df10e72b4de4bf"
-  "#name-your-accounts":
-    "891f52ee74c926b6"
-  "#more-than-one-claude-subscription":
-    "128b403c969dd821"
-  "#your-google-ai-plan-through-antigravity":
-    "a07c13bd659ada50"
-  "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
-  "#claude-code-access-through-a-hub":
-    "d07234a332419e52"
-  "#amazon-bedrock-through-your-organization":
-    "8464fa1f5f52c2cd"
-  "#choose-which-account-does-what":
-    "1a1ef5874691e74d"
-  "#new-models":
-    "95d9ac45c6582d55"
-  "#crew-speed":
-    "5ecb43eed8fed359"
-  "#decision-models":
-    "f0c02abbf290a3f1"
-  "#when-an-allowance-runs-out":
-    "16dffff33b0481de"
-  "#saved-codex-resets":
-    "3df18a1eafaf612a"
-  "#sign-in-again":
-    "8db1c0aa66b73938"
-  "#custom-api":
-    "2e1518e1d11daa32"
-  "#your-organizations-certificates":
-    "59b035e615342af2"
-  "#reasoning-on-your-own-server":
-    "84555c2cd7666ab4"
-  "#a-custom-apis-allowance":
-    "cb66cde74bd78cbc"
-  "#a-spending-budget":
-    "1394d738e506ba7f"
-  "#connections-from-a-file":
-    "a9227c279d801e6a"
-  "#on-your-other-computers":
-    "f3ad5a719e688fde"
-  "#usage":
-    "b5ee4ecde9b11381"
-  "#web-search":
-    "10c7499e6c2c21a0"
-  "#image-generation":
-    "64ceed9b489525de"
-  "#long-conversations":
-    "f756a03c1df3f4c5"
 title: 訂閱方案與額度
 description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少，以及額度用完時船員會怎麼做。
 ---
@@ -65,6 +12,7 @@ description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少
 
 1. 打開設定，選擇 **智慧等級**。
 2. 在 **AI 訂閱方案** 底部的 **新增帳號** 底下，選擇你的供應商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter 或 Amazon Bedrock。
+   如果缺少 Claude Code 或 Codex CLI，請選擇供應商旁的**安裝**，啟動任務，在指定電腦上執行供應商的安裝程式，無需管理員權限。
 3. 依照供應商的要求登入。
    有些會打開你的瀏覽器，有些會顯示一組要在它們網站上輸入的代碼，有些則要你貼上一組金鑰。
 4. 登入完成後，新的帳號會出現在清單裡。
@@ -254,6 +202,19 @@ Codex 和 Grok 模型可以讓船員以較高的花費更快地工作。
 
 Grok 的每則回覆都會說明處理時使用的速度，模型面板會顯示過去一天內 Grok 最近一次處理的速度。
 所選速度無法使用時，任務會在同一模型和帳號上使用 **Standard**，並在活動中說明原因。
+
+## Persistent 推理 {#persistent-reasoning}
+
+部分使用 ChatGPT 登入的 GPT 模型提供 **Persistent**，這是 OpenAI 高於 **最大** 的推理等級，用於長時間的工作，例如 GPT-6.3 Astra。
+在 **模型** 中，打開該模型在某個等級中的推理選單，選擇 **最大** 之後的 **Persistent**，或請大副為某一個任務使用 Persistent 推理。
+只有你能選擇它：大副從不自行選擇 Persistent。
+
+使用 Persistent 的任務從第一次 Persistent 回合起最多工作 24 小時，每個回合都會告訴船員截止時間和目前時間。
+過了截止時間，任務以 **最大** 繼續。
+快速的謹慎程度會以 **最大** 執行在 **模型** 中選擇的 Persistent，而你為任務指定的 Persistent 會保留。
+對話摘要、大副和決策維持它們目前使用的等級。
+當 OpenAI 拒絕 Persistent，或你帳號的清單不再提供它時，任務會在同一模型和帳號上使用 **最大**，並在活動中說明原因。
+較舊版本的 Infinitary，或尚未更新的另一台電腦，會把這個選擇當作 **最大** 執行。
 
 ## 決定模型 {#decision-models}
 

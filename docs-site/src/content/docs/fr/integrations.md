@@ -1,41 +1,4 @@
 ---
-source:
-  start:
-    "3d136546609fb933"
-  "#where-integrations-live":
-    "911a6a012d9f42d2"
-  "#github-gitlab-github-enterprise-and-bitbucket":
-    "6c1edd17fd9cdb12"
-  "#google-gmail-calendar-drive-docs-and-sheets":
-    "aa0abbcc99135b0a"
-  "#mcp-servers":
-    "85b4183bd4e027f3"
-  "#several-accounts-of-one-service":
-    "b3affd772cd8322a"
-  "#use-on":
-    "36eb2dec03f1f83f"
-  "#on-a-computer-your-organization-manages":
-    "42b4d37d4e547cc9"
-  "#a-server-that-asks-you-to-sign-in":
-    "d9e9e48f6b18ccb1"
-  "#slack":
-    "ac4e0d07820e5b76"
-  "#x":
-    "54d206328fd43375"
-  "#a-server-that-needs-an-app-of-your-own":
-    "91b5c7e04d4e1cba"
-  "#what-each-action-may-do-without-asking-you":
-    "a2c47461469ea377"
-  "#a-crewmate-that-reads-words-anyone-can-write":
-    "0e9db82c221cf93e"
-  "#what-an-integration-can-tell":
-    "7e7f8e3dd18c5cf2"
-  "#the-infinitary-command":
-    "74fcf724a8802167"
-  "#private-sites":
-    "2b9ff9c62d57a5ba"
-  "#next":
-    "505f7c24335e55d4"
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -310,6 +273,37 @@ Ce que votre second et votre équipage lisent sur X reste 30 jours dans leurs co
 Pour connecter un autre compte X, appuyez de nouveau sur **X**, gardez **L’app utilisée par X** choisie et donnez un autre nom à sa ligne.
 Retirer une ligne X oublie sa connexion ; X garde l’accès de votre app jusqu’à ce que vous le retiriez dans les apps connectées de X, que l’onglet propose d’ouvrir.
 Votre second peut aussi vous proposer X sur une carte : son **Ouvrir Intégrations** ouvre cette configuration, et rien ne démarre avant que vous appuyiez sur **Connecter**.
+
+#### Discord {#discord}
+
+**Discord**, à côté de **X**, connecte Discord par un bot que vous créez dans le Developer Portal de Discord, car Discord ne laisse entrer une app comme Infinitary d’aucune autre façon.
+Une seule ligne Discord couvre chaque serveur où se trouve le bot.
+
+1. Appuyez sur **Discord**, qui ouvre **Connecter Discord par votre propre bot**.
+2. Appuyez sur **Ouvrir le Developer Portal**, connectez-vous à Discord, appuyez sur **New Application** et donnez-lui un nom.
+3. Sur la page **Bot** de l’application, activez **Message Content Intent**, désactivez **Public Bot** et enregistrez les modifications.
+4. Sur la même page, appuyez sur **Reset Token**, puis copiez le jeton dans la configuration.
+5. Appuyez sur **Connecter**. Infinitary vérifie le jeton auprès de Discord.
+6. Appuyez sur **Ajouter à un serveur**, choisissez un serveur et appuyez sur **Authorize**. Ajouter un bot demande l’autorisation **Manage Server** dans ce serveur.
+7. Appuyez sur **Vérifier maintenant** pour lister les serveurs du bot, puis sur **Terminé**.
+
+Infinitary garde le jeton dans [Secrets](/fr/secrets/) et ne l’envoie qu’à Discord ; votre second et votre équipage ne le voient jamais.
+Tant que **Message Content Intent** est désactivé, le bot lit les messages sans leur texte, et la configuration et la ligne l’indiquent avec **Ouvrir la page du bot**.
+Le bot publie sous son propre nom, jamais sous le vôtre, et ne lit que les salons dans lesquels un serveur le laisse entrer.
+Son invitation ne demande aucun réglage de modération, de rôles, de salons ou de serveur, donc votre second et votre équipage ne peuvent rien faire de tout cela.
+
+Votre second et votre équipage atteignent ces actions de Discord : lister les serveurs et les salons que le bot voit, lire des messages, un message par son lien, des fils, des épingles et un membre, chercher dans les messages d’un serveur, et enregistrer une pièce jointe comme fichier, qui lisent ; publier un message, une réponse ou un message dans vos propres messages privés, et ouvrir un fil, qui envoient ; et ajouter une réaction, modifier un message du bot lui-même et le supprimer, qui modifient.
+**Autoriser pour cette tâche** et **Toujours autoriser ici** sur une publication couvrent ce seul salon : publier dans un autre salon vous demande encore.
+Supprimer un message vous demande à chaque fois.
+Une publication ne notifie que les membres qu’elle nomme, et jamais @everyone, @here ou un rôle.
+Vos messages privés sont ceux du propriétaire de l’application ; quand une équipe Discord possède l’application, la ligne demande quel membre vous êtes.
+Le bot ne peut vous écrire en message privé que si vous partagez un serveur avec lui et autorisez les messages privés des membres de ce serveur, dans les **Paramètres de confidentialité** du serveur dans Discord.
+Discord interdit d’utiliser le texte des messages pour entraîner un modèle d’IA sans son autorisation ; ce sur quoi votre fournisseur d’IA s’entraîne dépend de ses propres conditions.
+Quand Discord demande à Infinitary de ralentir, cette action attend le temps que Discord indique avant de repartir.
+Quand Discord n’accepte plus le jeton, la ligne indique **doit se reconnecter** ; collez sur la ligne un nouveau jeton obtenu avec **Reset Token**.
+Pour connecter un autre bot, appuyez de nouveau sur **Discord**.
+Retirer une ligne Discord oublie son jeton ; le jeton fonctionne encore jusqu’à ce que vous le réinitialisiez ou supprimiez l’application dans le Developer Portal, que l’onglet propose d’ouvrir.
+Votre second peut aussi vous proposer Discord sur une carte : son **Ouvrir Intégrations** ouvre cette configuration, et rien ne démarre avant que vous appuyiez sur **Connecter**.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}
 

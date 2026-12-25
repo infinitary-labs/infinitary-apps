@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "989446edf4bba757"
-  "#what-you-need":
-    "d78ccea7d31cbdb1"
-  "#1-install-infinitary":
-    "a8986359157edc55"
-  "#2-start-it":
-    "d6ffbe816713fc8e"
-  "#3-let-your-other-computer-in":
-    "c72bf6daf023e320"
-  "#4-make-a-link":
-    "fc29f647be5f206e"
-  "#5-join-from-your-other-computer":
-    "f6f020334a5a6d56"
-  "#6-connect-a-subscription":
-    "303332e2e33e7a8c"
-  "#if-your-other-computer-already-has-a-first-mate":
-    "41015fc5fef7876c"
-  "#update-it":
-    "41575f59aa644820"
-  "#stop-it":
-    "410b23e22dddaa67"
-  "#when-something-goes-wrong":
-    "9db394d22bbb29b6"
 title: Um computador sem tela
 description: Inicie o Infinitary por um comando em um servidor Linux ou outro computador em que ninguém se senta, para que seu imediato more lá, e controle-o do seu Mac, computador Linux ou PC com Windows.
 ---
@@ -54,7 +29,7 @@ São quatro passos no computador sem tela e depois dois no seu outro computador:
   Se você já configurou um imediato lá, veja [Se seu outro computador já tem um imediato](#if-your-other-computer-already-has-a-first-mate).
 - **Uma assinatura de IA.**
   Você faz login nela a partir do seu outro computador, no final.
-  Se você usa o Claude, instale primeiro o Claude Code no computador sem tela.
+  Você pode instalar o Claude Code pelo outro computador em Ajustes → Inteligência.
 
 ## 1. Instalar o Infinitary {#1-install-infinitary}
 

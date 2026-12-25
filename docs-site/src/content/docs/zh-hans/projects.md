@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "c5bba8ab6df7d818"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "bb876d3cdfb6c2ce"
-  "#several-accounts-on-one-host":
-    "84ac770fc26786cb"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "6049a8fd02f8feb8"
-  "#settings-from-a-projects-files":
-    "082a97436fcc7e45"
-  "#the-accounts-a-project-uses":
-    "6b0171e915a198d4"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: 项目
 description: 如何把项目添加到 Infinitary、在一个项目中放入多个仓库、为它设置标签、让窗口聚焦于一个项目、选择它的改动如何合并，以及如何移除它。
 ---
@@ -53,6 +24,9 @@ description: 如何把项目添加到 Infinitary、在一个项目中放入多�
 1. **这台电脑上的文件夹** 添加一个你在大副所在的电脑上已有的文件夹。
    在控制大副的电脑上，它会写出那台电脑的名称，例如 **Mac mini 上的文件夹**，并取用那台电脑上的文件夹路径。
    如果这个文件夹还没有使用 git，Infinitary 会在那里初始化 git，并创建一个空的首次提交。
+   对每一台为大副运行工作的其他电脑，这一行还有一个按钮，例如 **Studio Mac 上的文件夹**：输入那台电脑上的文件夹路径，Infinitary 会把这个文件夹连同每个分支、每个标签和每处尚未提交的更改复制到你的项目文件夹。
+   git 忽略的文件，例如 `.env`，会留在原处；那台电脑上的文件夹保持原样，也不会收到船员的任何工作。在那台电脑的窗口中，**这台电脑上的文件夹** 会从它的文件夹选择器做出同样的副本。
+   对于不使用 git 的文件夹，其文件成为副本的第一次提交，只有它的 `.gitignore` 列出的文件会留在原处。
 2. **GitHub 仓库**、**GitLab 仓库** 或 **Bitbucket 仓库** 从项目托管处克隆一个项目。
    从 **你的 GitHub 仓库** 中选择它，用 **查找仓库** 搜索，或粘贴它的链接。
    仓库很多时，可能有一些没有被检查到，列表会说明这一点；粘贴链接即可添加缺少的仓库。
@@ -180,7 +154,7 @@ Bitbucket 项目也可以选择批量拉取请求，它的合并遵循它的主�
 - 关于其他项目的卡片会等到聚焦改变后再出现。
   不会关闭任何内容，每个项目仍会发送通知。
 - 消息框上方的几行和[完整对话](/zh-hans/the-first-mate/#the-whole-conversation)只显示这个项目的消息和卡片，以及不属于任何项目的内容。
-- 项目按钮旁边有一行短字，说明其他地方有多少个任务在等你，例如“其他地方有 2 个在等你”。
+- 项目按钮旁边有一行短字，说明其他地方有多少个任务在等你，例如“其他项目有 2 个等你处理”。
 - 你发的每条消息都会让大副知道当前聚焦的项目。
   除非你指明另一个项目，新工作会放进这个项目，大副的回答和对多个任务的操作也只涉及这个项目，并说明略过了什么。
 

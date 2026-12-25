@@ -1,57 +1,4 @@
 ---
-source:
-  start:
-    "5ffdeffef38e862c"
-  "#add-a-subscription":
-    "94df10e72b4de4bf"
-  "#name-your-accounts":
-    "891f52ee74c926b6"
-  "#more-than-one-claude-subscription":
-    "128b403c969dd821"
-  "#your-google-ai-plan-through-antigravity":
-    "a07c13bd659ada50"
-  "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
-  "#claude-code-access-through-a-hub":
-    "d07234a332419e52"
-  "#amazon-bedrock-through-your-organization":
-    "8464fa1f5f52c2cd"
-  "#choose-which-account-does-what":
-    "1a1ef5874691e74d"
-  "#new-models":
-    "95d9ac45c6582d55"
-  "#crew-speed":
-    "5ecb43eed8fed359"
-  "#decision-models":
-    "f0c02abbf290a3f1"
-  "#when-an-allowance-runs-out":
-    "16dffff33b0481de"
-  "#saved-codex-resets":
-    "3df18a1eafaf612a"
-  "#sign-in-again":
-    "8db1c0aa66b73938"
-  "#custom-api":
-    "2e1518e1d11daa32"
-  "#your-organizations-certificates":
-    "59b035e615342af2"
-  "#reasoning-on-your-own-server":
-    "84555c2cd7666ab4"
-  "#a-custom-apis-allowance":
-    "cb66cde74bd78cbc"
-  "#a-spending-budget":
-    "1394d738e506ba7f"
-  "#connections-from-a-file":
-    "a9227c279d801e6a"
-  "#on-your-other-computers":
-    "f3ad5a719e688fde"
-  "#usage":
-    "b5ee4ecde9b11381"
-  "#web-search":
-    "10c7499e6c2c21a0"
-  "#image-generation":
-    "64ceed9b489525de"
-  "#long-conversations":
-    "f756a03c1df3f4c5"
 title: الاشتراكات والرصيد
 description: كيف تضيف اشتراكاتك في الذكاء الاصطناعي، وتعرف كم بقي من رصيد باقتك، وماذا يفعل طاقمك حين ينفد.
 ---
@@ -65,6 +12,7 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 
 1. افتح الإعدادات واختر **الذكاء**.
 2. في أسفل **اشتراكات الذكاء الاصطناعي**، تحت **إضافة حساب**، اختر مزوّدك: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter أو Amazon Bedrock.
+   إذا لم يكن Claude Code أو Codex CLI مثبتًا، فاختر **تثبيت** بجوار الموفر لبدء مهمة تشغّل برنامج التثبيت الخاص به على الحاسوب المحدد من دون صلاحيات المسؤول.
 3. سجّل الدخول بالطريقة التي يطلبها المزوّد.
    بعضهم يفتح متصفحك، وبعضهم يعرض رمزًا تُدخله على موقعه، وبعضهم يأخذ مفتاحًا تلصقه.
 4. حين ينتهي تسجيل الدخول، يظهر الحساب الجديد في القائمة.
@@ -254,6 +202,19 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 
 يذكر كل رد من Grok السرعة التي خُدم بها، وتعرض لوحة النموذج السرعة التي خدم بها Grok آخر مرة خلال اليوم الماضي.
 حين لا تتوفر السرعة المختارة، تستخدم المهمة **Standard** على النموذج والحساب نفسيهما وتشرح السبب في نشاطها.
+
+## استدلال Persistent {#persistent-reasoning}
+
+تقدّم بعض نماذج GPT عند تسجيل الدخول عبر ChatGPT مستوى **Persistent**، وهو مستوى الاستدلال من OpenAI فوق **أقصى** للعمل الطويل، مثل GPT-6.3 Astra.
+في **النماذج**، افتح قائمة الاستدلال لذلك النموذج في أحد المستويات واختر **Persistent** بعد **أقصى**، أو اطلب من نائب القبطان أن يعطي مهمة واحدة استدلال Persistent.
+أنت وحدك تختاره: لا يختار نائب القبطان Persistent من تلقاء نفسه أبدًا.
+
+تعمل المهمة على Persistent حتى 24 ساعة من أول دور لها على Persistent، ويخبر كل دور فرد الطاقم بالموعد النهائي والوقت الآن.
+بعد الموعد النهائي تواصل المهمة على **أقصى**.
+تشغّل العناية سريع اختيار Persistent من **النماذج** على **أقصى**، بينما تحتفظ به المهمة التي سمّيت لها Persistent.
+تبقى ملخصات المحادثات ونائب القبطان والقرارات على المستوى الذي تستخدمه الآن.
+حين ترفض OpenAI مستوى Persistent، أو تتوقف قائمة حسابك عن تقديمه، تستخدم المهمة **أقصى** على النموذج والحساب نفسيهما وتشرح السبب في نشاطها.
+يشغّل إصدار أقدم من Infinitary، أو حاسوب آخر لم يُحدَّث بعد، هذا الاختيار على أنه **أقصى**.
 
 ## نماذج القرارات {#decision-models}
 

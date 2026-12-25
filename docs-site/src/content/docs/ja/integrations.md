@@ -1,41 +1,4 @@
 ---
-source:
-  start:
-    "3d136546609fb933"
-  "#where-integrations-live":
-    "911a6a012d9f42d2"
-  "#github-gitlab-github-enterprise-and-bitbucket":
-    "6c1edd17fd9cdb12"
-  "#google-gmail-calendar-drive-docs-and-sheets":
-    "aa0abbcc99135b0a"
-  "#mcp-servers":
-    "85b4183bd4e027f3"
-  "#several-accounts-of-one-service":
-    "b3affd772cd8322a"
-  "#use-on":
-    "36eb2dec03f1f83f"
-  "#on-a-computer-your-organization-manages":
-    "42b4d37d4e547cc9"
-  "#a-server-that-asks-you-to-sign-in":
-    "d9e9e48f6b18ccb1"
-  "#slack":
-    "ac4e0d07820e5b76"
-  "#x":
-    "54d206328fd43375"
-  "#a-server-that-needs-an-app-of-your-own":
-    "91b5c7e04d4e1cba"
-  "#what-each-action-may-do-without-asking-you":
-    "a2c47461469ea377"
-  "#a-crewmate-that-reads-words-anyone-can-write":
-    "0e9db82c221cf93e"
-  "#what-an-integration-can-tell":
-    "7e7f8e3dd18c5cf2"
-  "#the-infinitary-command":
-    "74fcf724a8802167"
-  "#private-sites":
-    "2b9ff9c62d57a5ba"
-  "#next":
-    "505f7c24335e55d4"
 title: 連携
 description: GitHub、GitLab、Bitbucket、Google、MCP サーバーを接続して一等航海士と乗組員がアクセスできるようにし、それぞれがあなたに確認せずにできることを選びます。
 ---
@@ -312,6 +275,37 @@ X が Infinitary に速度を落とすよう求めた場合、その操作は X 
 別の X アカウントを接続するには、もう一度 **X** を押し、**X が使うアプリ** を選んだままにして、その行に別の名前を付けます。
 X の行を削除するとそのサインインは忘れられます。X は、X の接続済みアプリで削除するまでアプリのアクセスを保持します。タブからそのページを開けます。
 一等航海士もカードで X を提案できます。カードの **連携を開く** でこの設定が開き、**接続** を押すまで何も始まりません。
+
+#### Discord {#discord}
+
+**X** の横の **Discord** は、Discord の Developer Portal で自分で作るボットを通して Discord を接続します。Discord は、それ以外の方法で Infinitary のようなアプリを受け入れないためです。
+Discord の行 1 つで、ボットが入っているすべてのサーバーを扱えます。
+
+1. **Discord** を押すと、**自分のボットで Discord を接続** が開きます。
+2. **Developer Portal を開く** を押して Discord にサインインし、**New Application** を押して名前を付けます。
+3. アプリケーションの **Bot** ページで **Message Content Intent** をオンにし、**Public Bot** をオフにして、変更を保存します。
+4. 同じページで **Reset Token** を押し、トークンを設定にコピーします。
+5. **接続** を押します。Infinitary が Discord でトークンを確認します。
+6. **サーバーに追加** を押し、サーバーを選んで **Authorize** を押します。ボットを追加するには、そのサーバーでの **Manage Server** 権限が必要です。
+7. **今すぐ確認** を押してボットのサーバーを一覧表示し、**完了** を押します。
+
+Infinitary はトークンを[シークレット](/ja/secrets/)に保管し、Discord にだけ送ります。一等航海士と乗組員がそれを見ることはありません。
+**Message Content Intent** がオフの間、ボットはメッセージを本文なしで読み、設定と行には **ボットのページを開く** とともにそう表示されます。
+ボットは自分の名前で投稿し、あなたの名前で投稿することはありません。また、サーバーが入ることを許可したチャンネルだけを読みます。
+ボットの招待はモデレーション、ロール、チャンネル、サーバーの設定を一切求めないため、一等航海士と乗組員はそのどれも行えません。
+
+一等航海士と乗組員が使える Discord の操作は次のとおりです。サーバーとボットが見られるチャンネルの一覧、メッセージ、リンクで指定したメッセージ、スレッド、ピン留め、メンバーの読み取り、サーバーのメッセージの検索、添付ファイルをファイルとして保存することは読み取り、メッセージ、返信、自分のダイレクトメッセージへのメッセージの投稿と、スレッドの開始は送信、リアクションの追加、ボット自身のメッセージの編集と削除は変更です。
+投稿への **このタスクで許可** と **ここでは常に許可** はその 1 つのチャンネルだけを対象にするため、別のチャンネルへの投稿では再び確認されます。
+メッセージの削除は毎回確認されます。
+投稿が通知するのは投稿内で名前を挙げたメンバーだけで、@everyone、@here、ロールに通知することはありません。
+ダイレクトメッセージはアプリケーションの所有者のものです。Discord のチームがアプリケーションを所有している場合は、どのメンバーがあなたかを行が尋ねます。
+ボットがあなたにダイレクトメッセージを送れるのは、ボットとサーバーを共有し、Discord でそのサーバーの **プライバシー設定** からサーバーメンバーのダイレクトメッセージを許可している間だけです。
+Discord は、許可なくメッセージの本文を AI モデルの学習に使うことを禁じています。AI プロバイダーが何を学習に使うかは、そのプロバイダー自身の規約で決まります。
+Discord が Infinitary に速度を落とすよう求めた場合、その操作は Discord が示す時間だけ待ってから再び実行されます。
+Discord がトークンを受け付けなくなると、行に **もう一度サインインが必要** と表示されます。**Reset Token** で得た新しいトークンを行に貼り付けます。
+別のボットを接続するには、もう一度 **Discord** を押します。
+Discord の行を削除するとそのトークンは破棄されます。トークン自体は、Developer Portal でリセットするかアプリケーションを削除するまで有効です。タブからそのページを開けます。
+一等航海士もカードで Discord を提案できます。カードの **連携を開く** でこの設定が開き、**接続** を押すまで何も始まりません。
 
 #### 自分のアプリが必要なサーバー {#a-server-that-needs-an-app-of-your-own}
 

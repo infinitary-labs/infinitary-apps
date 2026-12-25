@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "c5bba8ab6df7d818"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "bb876d3cdfb6c2ce"
-  "#several-accounts-on-one-host":
-    "84ac770fc26786cb"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "6049a8fd02f8feb8"
-  "#settings-from-a-projects-files":
-    "082a97436fcc7e45"
-  "#the-accounts-a-project-uses":
-    "6b0171e915a198d4"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: 專案
 description: 如何把專案加入 Infinitary、在一個專案裡放進多個存放庫、為專案建立標籤、讓視窗聚焦在一個專案、選擇變更的合併方式，以及移除專案。
 ---
@@ -53,6 +24,9 @@ description: 如何把專案加入 Infinitary、在一個專案裡放進多個�
 1. **這台電腦上的資料夾** 會加入你在大副所在的電腦上已經有的資料夾。
    在控制大副的電腦上，它會寫出那台電腦的名稱，例如 **Mac mini 上的資料夾**，並取用資料夾在那台電腦上的路徑。
    如果這個資料夾還沒有使用 git，Infinitary 會在裡面啟用 git，並建立一個空白的第一次提交。
+   對每一台為大副執行工作的其他電腦，這一行還有一個按鈕，例如 **Studio Mac 上的資料夾**：輸入那台電腦上的資料夾路徑，Infinitary 會把這個資料夾連同每個分支、每個標籤和每處尚未提交的變更複製到你的專案資料夾。
+   git 忽略的檔案，例如 `.env`，會留在原處；那台電腦上的資料夾保持原樣，也不會收到船員的任何工作。在那台電腦的視窗中，**這台電腦上的資料夾** 會從它的資料夾選擇器做出同樣的副本。
+   對於不使用 git 的資料夾，其檔案成為副本的第一次提交，只有它的 `.gitignore` 列出的檔案會留在原處。
 2. **GitHub 存放庫**、**GitLab 存放庫** 或 **Bitbucket 存放庫** 會從專案所在處複製專案。
    從 **你的 GitHub 存放庫** 裡挑選、用 **尋找存放庫** 搜尋，或貼上它的連結。
    存放庫很多時，可能有些沒有被讀到，清單會註明這一點；要加入缺少的存放庫，貼上它的連結即可。
@@ -180,7 +154,7 @@ Bitbucket 專案也可以選擇批次 pull request，它的合併會遵循它在
 - 其他專案的卡片會等到聚焦改變後再出現。
   不會有任何東西被關閉，每個專案也照樣會傳送通知。
 - 訊息框上方的幾行和[完整對話](/zh-hant/the-first-mate/#the-whole-conversation)只顯示這個專案的訊息和卡片，以及不屬於任何專案的內容。
-- 按鈕旁的一行短字會告訴你其他地方有幾項任務在等你，例如「其他地方有 2 項等你處理」。
+- 按鈕旁的一行短字會告訴你其他地方有幾項任務在等你，例如「其他專案有 2 項等你處理」。
 - 你傳的每則訊息都會讓大副知道目前聚焦的專案。
   除非你指定別的專案，新工作會放進這個專案，大副的回答和對多項任務的操作也只涵蓋這個專案，並說明略過了什麼。
 

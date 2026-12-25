@@ -5,6 +5,7 @@
   "shellAmbientStyleNamed": "Phong cách: {name}",
   "shellCallAgain": "Gọi lại",
   "shellCallBusy": "Đã có một cuộc gọi đang diễn ra ở cửa sổ khác.",
+  "shellCallDismiss": "Bỏ qua",
   "shellCallDropped": "Cuộc gọi bị ngắt.",
   "shellCallNotStarted": "Không thể bắt đầu cuộc gọi.",
   "shellCallOpenSettings": "Mở cài đặt",
@@ -122,6 +123,10 @@
   "shellProjectMoreMenu": "Thêm dự án",
   "shellProjectPillWords": "{name} · {waiting} đang chờ bạn · {working} đang làm · {idle} đang nghỉ",
   "shellProjectShowAll": "Hiện tất cả dự án",
+  "shellProjectWaitingElsewhere": {
+    "plural": "count",
+    "other": "{count} đang chờ nơi khác"
+  },
   "shellPromptCheckConnection": "hãy kiểm tra kết nối trước",
   "shellPromptConnectFirst": "hãy kết nối gói đăng ký trước",
   "shellPromptFirstTask": "giao tác vụ cho thuyền phó của bạn",

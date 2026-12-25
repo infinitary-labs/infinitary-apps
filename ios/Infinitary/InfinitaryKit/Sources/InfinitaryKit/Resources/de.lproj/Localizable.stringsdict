@@ -1027,6 +1027,54 @@
       <string>%1$ld weitere Abschnitte</string>
     </dict>
   </dict>
+  <key>cardRevisionLineNamedNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>„%1$@ %2$ld“</string>
+      <key>other</key>
+      <string>„%1$@ %2$ld“</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLinkChange</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Änderung %1$ld</string>
+      <key>other</key>
+      <string>Änderung %1$ld</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLinkNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$@ %2$ld</string>
+      <key>other</key>
+      <string>%1$@ %2$ld</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1089,6 +1137,22 @@
       <string>%1$@ hat einen gespeicherten Reset, mit dem du sein Kontingent jetzt wieder auffüllen kannst.</string>
       <key>other</key>
       <string>%1$@ hat %2$ld gespeicherte Resets, mit denen du sein Kontingent jetzt wieder auffüllen kannst.</string>
+    </dict>
+  </dict>
+  <key>cardShareAllowanceUnlimited</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld kostenloser Link in Gebrauch, ohne Begrenzung.</string>
+      <key>other</key>
+      <string>%1$ld kostenlose Links in Gebrauch, ohne Begrenzung.</string>
     </dict>
   </dict>
   <key>cardShareDayCount</key>
@@ -1393,6 +1457,22 @@
       <string>%1$ld Projekt</string>
       <key>other</key>
       <string>%1$ld Projekte</string>
+    </dict>
+  </dict>
+  <key>feedBatchAnswerSendBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Änderung des angehaltenen Bündels zurückgeschickt</string>
+      <key>other</key>
+      <string>%1$ld Änderungen des angehaltenen Bündels zurückgeschickt</string>
     </dict>
   </dict>
   <key>feedBatchFormedMany</key>
@@ -2563,6 +2643,22 @@
       <string>%1$ld arbeiten</string>
     </dict>
   </dict>
+  <key>projectFilesFaultLongKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@limit@</string>
+    <key>limit</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Der Name von %2$@ ist länger als %1$ld Zeichen; ein kürzerer Name funktioniert.</string>
+      <key>other</key>
+      <string>Der Name von %2$@ ist länger als %1$ld Zeichen; ein kürzerer Name funktioniert.</string>
+    </dict>
+  </dict>
   <key>projectSummaryIdle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2899,6 +2995,22 @@
       <string>vor %1$ld Min.</string>
     </dict>
   </dict>
+  <key>recordCompacted</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld früheres Ereignis zusammengefasst</string>
+      <key>other</key>
+      <string>%1$ld frühere Ereignisse zusammengefasst</string>
+    </dict>
+  </dict>
   <key>recordFoldedMore</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2961,6 +3073,182 @@
       <string>Wissen %1$ld</string>
       <key>other</key>
       <string>Wissen %1$ld</string>
+    </dict>
+  </dict>
+  <key>recordNoteCrewAnsweringAgain</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Antwortet erneut nach %1$ld fehlgeschlagenem Versuch bei seinem Anbieter</string>
+      <key>other</key>
+      <string>Antwortet erneut nach %1$ld fehlgeschlagenen Versuchen bei seinem Anbieter</string>
+    </dict>
+  </dict>
+  <key>recordNoteCrewLintAtCommit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Lint beim Commit: %1$ld Befund – %2$@</string>
+      <key>other</key>
+      <string>Lint beim Commit: %1$ld Befunde – %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteCrewQuietSteersUnread</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Lenkhinweis ungelesen</string>
+      <key>other</key>
+      <string>%1$ld Lenkhinweise ungelesen</string>
+    </dict>
+  </dict>
+  <key>recordNoteHostKeptCommits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>ihr %1$ld noch nicht zusammengeführter Commit</string>
+      <key>other</key>
+      <string>ihre %1$ld noch nicht zusammengeführten Commits</string>
+    </dict>
+  </dict>
+  <key>recordNoteHostKeptCommitsAndEdits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>ihr %1$ld noch nicht zusammengeführter Commit und nicht übernommene Änderungen</string>
+      <key>other</key>
+      <string>ihre %1$ld noch nicht zusammengeführten Commits und nicht übernommenen Änderungen</string>
+    </dict>
+  </dict>
+  <key>recordNoteMergeBatchSentBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Eine Änderung aus dem angehaltenen Bündel zurückgeschickt: %2$@</string>
+      <key>other</key>
+      <string>%1$ld Änderungen aus dem angehaltenen Bündel zurückgeschickt: %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteMergeBatchSentBackFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Eine Änderung aus dem angehaltenen Bündel zurückgeschickt und die Änderung dieser Aufgabe als seine Korrektur erklärt: %2$@</string>
+      <key>other</key>
+      <string>%1$ld Änderungen aus dem angehaltenen Bündel zurückgeschickt und die Änderung dieser Aufgabe als seine Korrektur erklärt: %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoverKeepsHanded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>ihr weiterlaufender Job ging an %2$@</string>
+      <key>other</key>
+      <string>ihre %1$ld weiterlaufenden Jobs gingen an %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoverStopsHanded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>ihr Stoppbefehl ging an %2$@</string>
+      <key>other</key>
+      <string>ihre %1$ld Stoppbefehle gingen an %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoversRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>übrig gebliebene Dateien entfernt: %1$ld Element, das ihr Crewmitglied hinterlassen hat, %2$@</string>
+      <key>other</key>
+      <string>übrig gebliebene Dateien entfernt: %1$ld Elemente, die ihr Crewmitglied hinterlassen hat, %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoversRemovedEvidenceAnd</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>übrig gebliebene Dateien entfernt: der Belegordner und %1$ld weiteres Element, das ihr Crewmitglied hinterlassen hat, %2$@</string>
+      <key>other</key>
+      <string>übrig gebliebene Dateien entfernt: der Belegordner und %1$ld weitere Elemente, die ihr Crewmitglied hinterlassen hat, %2$@</string>
     </dict>
   </dict>
   <key>recordPartsClosedFold</key>
@@ -4499,6 +4787,22 @@
       <string>%1$ld weitere Projekte</string>
     </dict>
   </dict>
+  <key>shellProjectWaitingElsewhere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld wartet anderswo</string>
+      <key>other</key>
+      <string>%1$ld warten anderswo</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4830,9 +5134,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld erledigt</string>
+      <string>%1$ld fertig</string>
       <key>other</key>
-      <string>%1$ld erledigt</string>
+      <string>%1$ld fertig</string>
     </dict>
   </dict>
   <key>uiTaskFactsFoldedMore</key>
@@ -4846,9 +5150,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld weiterer</string>
+      <string>noch %1$ld</string>
       <key>other</key>
-      <string>%1$ld weitere</string>
+      <string>noch %1$ld</string>
     </dict>
   </dict>
   <key>uiTaskFactsPlanSkipped</key>

@@ -11,6 +11,7 @@ import {
   keptApprovalLine,
   waitsOnRulesAt,
 } from "./mergeAuthorization";
+import type { ReadingTurns } from "./readingTurns";
 import type { TypedWake, WakeFacts } from "./wakes";
 import { queueAfter, watchTimedOut } from "./watchQueue";
 
@@ -109,6 +110,16 @@ export type WatchedCheck = {
   queuedAt?: number;
 };
 
+/** Set where the change never had a pull request: its words, and that it is a pushed branch. */
+type BranchOnly = { change?: string; branch?: true };
+
+function branchOnlyOf(read: BranchOnly): BranchOnly {
+  return {
+    ...(read.change ? { change: read.change } : {}),
+    ...(read.branch ? { branch: true } : {}),
+  };
+}
+
 /**
  * What one read of a watched change found (`ChangeChecks.readWatched`).
  * Every reading but a failed read is already recorded on the task; a
@@ -151,8 +162,8 @@ export type WatchedReading =
        */
       readiness?: ForgeReadiness;
     }
-  | { kind: "gone" }
-  | {
+  | ({ kind: "gone" } & BranchOnly)
+  | ({
       kind: "failed";
       transient: boolean;
       problem: string;
@@ -165,7 +176,7 @@ export type WatchedReading =
       observationId?: string;
       /** The reading was recorded on the task before its checks proved unreadable. */
       recorded?: boolean;
-    };
+    } & BranchOnly);
 
 export type CheckWatcherHost = {
   tasks: TaskService;
@@ -198,6 +209,13 @@ export type CheckWatcherHost = {
     own: { head?: string; run?: number },
     now: number,
   ): Promise<boolean>;
+  /**
+   * The line the minute's readings take (`ChangeChecks.turns`). `read` hands
+   * its own answer on in a turn; the watches waiting on one read of the
+   * project's runs take theirs here, or they would all write at once.
+   * Absent = a reading goes on as soon as its answer lands.
+   */
+  turns?: Pick<ReadingTurns, "after">;
   /**
    * Run the task's kept merge approval (INF-4018): the passed checks at a
    * version it covers send the crewmate no wake, so no turn's end runs it;
@@ -315,14 +333,16 @@ export class CheckWatcher {
     if (delivery?.prNumber === undefined) {
       // A branch-only change has no merge to confirm and no quiet refresh:
       // it is read when a turn ends, when a run starts on it, and each tick
-      // while its merge card waits on the version.
-      if (!this.watchesChange(record) || !this.refreshesChecks(record)) return false;
+      // while its merge card waits on the version. Those moments are asked
+      // first: whether the app reads the change at all reads its project and
+      // its work posture, and most live tasks with a pushed branch have none
+      // of them on a given tick (INF-17121).
       const lastRead = this.lastRead(record);
-      return (
+      const asked =
         this.turnSince(record) ||
         (delivery?.runWatches ?? []).some((watch) => watch.since > lastRead) ||
-        (this.host.versionAwaited?.(record) === true && now >= lastRead + CHECK_WATCH_FAST_MS)
-      );
+        (this.host.versionAwaited?.(record) === true && now >= lastRead + CHECK_WATCH_FAST_MS);
+      return asked && this.watchesChange(record) && this.refreshesChecks(record);
     }
     // A named pull request stays monitored until the task closes. Only
     // its checks skip refresh behind another task (INF-721 friction 6);
@@ -477,7 +497,12 @@ export class CheckWatcher {
         {
           facts:
             read.kind === "failed"
-              ? { kind: "checks-settled", outcome: "unreadable", problem: read.problem }
+              ? {
+                  kind: "checks-settled",
+                  outcome: "unreadable",
+                  problem: read.problem,
+                  ...branchOnlyOf(read),
+                }
               : {
                   kind: "checks-settled",
                   outcome: "observed",
@@ -592,6 +617,10 @@ export class CheckWatcher {
       .catch((caught: unknown) => console.warn("[crew] check observation not forwarded:", caught));
   }
 
+  private inTurn<T>(answer: Promise<T>): Promise<T> {
+    return this.host.turns?.after({}, answer) ?? answer;
+  }
+
   private async pollTask(taskId: string, now: number, afterTurn: boolean): Promise<void> {
     const watch = this.watchOf(taskId);
     if (!watch) return;
@@ -621,8 +650,8 @@ export class CheckWatcher {
     // project runs meanwhile: only then is the wait not the watch's to count.
     const waiting = read.kind === "pending" && waitsInItsQueue(read);
     const held =
-      waiting && read.kind === "pending"
-        ? ((await this.host.othersRunning?.(taskId, { head: read.head }, now)) ?? false)
+      waiting && read.kind === "pending" && this.host.othersRunning
+        ? await this.inTurn(this.host.othersRunning(taskId, { head: read.head }, now))
         : false;
     // The task closed while the read was out: nothing wakes a closed task.
     const after = this.host.tasks.get(taskId);
@@ -686,7 +715,7 @@ export class CheckWatcher {
           read.observationId,
         );
       case "gone":
-        return this.end(taskId, current, { outcome: "gone" });
+        return this.end(taskId, current, { outcome: "gone", ...branchOnlyOf(read) });
       case "failed":
         // A host hiccup is not a verdict: read again, inside the bound.
         if (read.transient && inBound)
@@ -698,6 +727,7 @@ export class CheckWatcher {
             outcome: "unreadable",
             problem: read.problem,
             ...(read.signIn ? { signIn: true } : {}),
+            ...branchOnlyOf(read),
           },
           read.observationId,
         );

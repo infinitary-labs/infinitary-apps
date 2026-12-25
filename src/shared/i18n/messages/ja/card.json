@@ -287,6 +287,10 @@
   "cardEndedLineCrewmateReason": "担当の乗組員がこのカードを終了しました: {reason}。このカードであなたを待っているものはありません。",
   "cardEndedLineFirstmate": "一等航海士がこのカードを終了しました。このカードであなたを待っているものはありません。",
   "cardEndedLineFirstmateReason": "一等航海士がこのカードを終了しました: {reason}。このカードであなたを待っているものはありません。",
+  "cardEndedPutOffCloseLine": "あなたの返信で {task} が閉じるまで後回しにしました。そのときに戻ってきます。",
+  "cardEndedPutOffEventLine": "あなたの返信で {source} からのイベントまで後回しにしました。そのときに戻ってきます。",
+  "cardEndedPutOffTimeLine": "あなたの返信で {time} まで後回しにしました。そのときに戻ってきます。",
+  "cardEndedPutOffWordLine": "あなたの返信で、あなたの指示まで後回しにしました。頼めば一等航海士が戻します。",
   "cardEndedSettledLine": "あなたの返信で決まりました: {reason}。このカードであなたを待っているものはありません。",
   "cardFileInChange": "変更に含まれる",
   "cardFileInFolder": "フォルダ {folder} に保存しました",
@@ -573,11 +577,29 @@
     "other": "ほか{count}セクション"
   },
   "cardRevisionLineNamed": "「{name}」",
+  "cardRevisionLineNamedNumbered": {
+    "plural": "number",
+    "other": "「{name} {number}」"
+  },
   "cardRevisionLinePreview": "プレビュー",
   "cardRevisionLineQuestion": "質問",
   "cardRevisionLineQuiet": "{parts}を変更。質問と選択肢は変わっていません",
+  "cardRevisionLineSaved": "改訂：{title}",
   "cardRevisionLineText": "本文",
   "cardRevisionLineTitle": "タイトル",
+  "cardRevisionLinkBlankHeading": "変更",
+  "cardRevisionLinkButtons": "ボタン",
+  "cardRevisionLinkChange": {
+    "plural": "number",
+    "other": "変更 {number}"
+  },
+  "cardRevisionLinkNumbered": {
+    "plural": "number",
+    "other": "{name} {number}"
+  },
+  "cardRevisionLinkPreview": "プレビューを更新",
+  "cardRevisionLinkTitle": "タイトル",
+  "cardRevisionLinkWhole": "カード全体",
   "cardRevisionLinksUnavailable": "変更箇所へのリンクは利用できません",
   "cardRevisionMore": "ほか{count}件",
   "cardRevisionShowFewer": "表示を減らす",
@@ -613,6 +635,10 @@
   },
   "cardSavedResetsOpenPage": "{site} の使用量ページを開く",
   "cardShareAllowance": "無料リンク：{links}件中{inUse}件を使用中。",
+  "cardShareAllowanceUnlimited": {
+    "plural": "count",
+    "other": "無料リンク：{count}件を使用中。件数に上限はありません。"
+  },
   "cardShareChanged": "共有した後にカードが変わりました。「リンクを更新」を押すと、このバージョンが送信されます。",
   "cardShareClose": "閉じる",
   "cardShareClosed": "リンクでの共有は現在受け付けていません",
@@ -690,6 +716,7 @@
   "cardSinceSeenApproved": "以前のバージョンを承認しました · {when}",
   "cardSinceSeenChose": "「{button}」を選択しました · {when}",
   "cardSinceSeenSaw": "前に見たカードから · {when}",
+  "cardSkipStripCallLine": "{version} の {change} · スカッシュ · スキップ",
   "cardSkipStripExempt": {
     "plural": "count",
     "other": "{place} によると、あなたのサインインはルールセット {names} の適用を免除されているため、そのルールはこのマージに一切適用されません。"

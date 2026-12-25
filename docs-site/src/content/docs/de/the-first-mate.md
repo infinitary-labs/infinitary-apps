@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "92b4fe206b063c18"
-  "#what-your-first-mate-does":
-    "445bb8c333154838"
-  "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
-  "#talking-to-your-first-mate":
-    "112ae9108f936249"
-  "#take-back-a-message":
-    "582900af3a0f234f"
-  "#add-pictures-and-files":
-    "87bff9dba19626ee"
-  "#talk-instead-of-typing":
-    "3adc744187b46873"
-  "#call-your-first-mate":
-    "35e85bba896dfa0b"
-  "#answer-it-on-a-card":
-    "677d2fa50dbf1d37"
-  "#the-whole-conversation":
-    "4b139bdd46dd4da0"
-  "#choosing-its-model":
-    "1c170c380fa1cb10"
-  "#keep-its-computer-on":
-    "08c683de7b7b2fe4"
 title: Der erste Offizier
 description: Wer dein erster Offizier ist, was er tut und was nicht, wie du mit ihm sprichst und wie du das Modell wählst, mit dem er antwortet.
 ---
@@ -106,6 +81,7 @@ Um die Taste zu ändern oder das Diktat auszuschalten, nutz **Diktat** unter [Ei
 
 Bei einem Anruf sprichst du laut mit deinem ersten Offizier, und er antwortet laut.
 Er weiß, welche Karte vor dir liegt, und tut, worum du ihn bittest, wie bei einer getippten Nachricht.
+Fragst du nach dieser Karte, antwortet er aus dem, was auf der Karte steht; sagt der Teil, den er hört, es nicht, etwa was ein Knopf einer langen Karte tun wird, schaut er zuerst auf der Karte nach und antwortet in wenigen Sekunden, statt zu sagen, dass er es nicht weiß.
 Bei einem Anruf blättert er außerdem sofort durch deine Karten, sobald du darum bittest: die nächste, vorherige oder nächste neue Karte, eine Karte nach ihrem Titel, die Karte vor dir scrollen, sie maximieren, ihren Verlauf und die Tabs einer Aufgabenkarte, und die Karte vor dir beiseitelegen oder alle Karten zurückholen.
 Es beantwortet auch die Karte vorne für dich: Es wählt Optionen, tippt in ihre Felder und ihr Antwortfeld, antwortet in ihrem Verlauf und drückt eine Schaltfläche, deren Worte es dabei sagt.
 Es drückt eine Schaltfläche oder wählt eine Option nur, wenn du genau um das bittest, was sie tut.
@@ -145,6 +121,7 @@ Während der Anruf läuft:
 
 Drück **Anruf beenden** oder noch einmal ⌥⌘C, um aufzulegen; Esc beendet nie einen Anruf.
 Wenn ein Anruf abbricht oder nicht starten kann, sagt eine Zeile unter dem Nachrichtenfeld, warum, mit einer Schaltfläche für den nächsten Schritt.
+Mit **Ausblenden** verschwindet die Zeile.
 Die Apps für iPhone, iPad und Android rufen deinen ersten Offizier genauso an, über deinen Computer ([iPhone und iPad](/de/iphone-and-ipad/#talk-to-your-first-mate)).
 Was ein Anruf sendet und an wen, steht unter [Was deinen Computer verlässt](/de/what-leaves-your-computer/#calls-with-your-first-mate).
 

@@ -1,57 +1,4 @@
 ---
-source:
-  start:
-    "5ffdeffef38e862c"
-  "#add-a-subscription":
-    "94df10e72b4de4bf"
-  "#name-your-accounts":
-    "891f52ee74c926b6"
-  "#more-than-one-claude-subscription":
-    "128b403c969dd821"
-  "#your-google-ai-plan-through-antigravity":
-    "a07c13bd659ada50"
-  "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
-  "#claude-code-access-through-a-hub":
-    "d07234a332419e52"
-  "#amazon-bedrock-through-your-organization":
-    "8464fa1f5f52c2cd"
-  "#choose-which-account-does-what":
-    "1a1ef5874691e74d"
-  "#new-models":
-    "95d9ac45c6582d55"
-  "#crew-speed":
-    "5ecb43eed8fed359"
-  "#decision-models":
-    "f0c02abbf290a3f1"
-  "#when-an-allowance-runs-out":
-    "16dffff33b0481de"
-  "#saved-codex-resets":
-    "3df18a1eafaf612a"
-  "#sign-in-again":
-    "8db1c0aa66b73938"
-  "#custom-api":
-    "2e1518e1d11daa32"
-  "#your-organizations-certificates":
-    "59b035e615342af2"
-  "#reasoning-on-your-own-server":
-    "84555c2cd7666ab4"
-  "#a-custom-apis-allowance":
-    "cb66cde74bd78cbc"
-  "#a-spending-budget":
-    "1394d738e506ba7f"
-  "#connections-from-a-file":
-    "a9227c279d801e6a"
-  "#on-your-other-computers":
-    "f3ad5a719e688fde"
-  "#usage":
-    "b5ee4ecde9b11381"
-  "#web-search":
-    "10c7499e6c2c21a0"
-  "#image-generation":
-    "64ceed9b489525de"
-  "#long-conversations":
-    "f756a03c1df3f4c5"
 title: サブスクリプションと利用枠
 description: AI サブスクリプションの追加方法、プランの利用枠の残りの見方、そして利用枠がなくなったときに乗組員がどうするかを説明します。
 ---
@@ -65,6 +12,7 @@ description: AI サブスクリプションの追加方法、プランの利用�
 
 1. 設定を開き、**インテリジェンス** を選びます。
 2. **AI サブスクリプション** のいちばん下の **アカウントを追加** で、プロバイダーを選びます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock のいずれかです。
+   Claude Code または Codex CLI がない場合は、プロバイダーの横の**インストール**を選ぶと、指定したコンピューターで管理者権限を使わずに提供元のインストーラーを実行するタスクが始まります。
 3. プロバイダーの求める方法でサインインします。
    ブラウザが開くもの、サイトで入力するコードが表示されるもの、キーを貼り付けるものがあります。
 4. サインインが終わると、新しいアカウントが一覧に表示されます。
@@ -255,6 +203,19 @@ Codex と Grok のモデルでは、費用を上げて乗組員をより速く�
 
 Grok の各返答は処理した速度を伝え、モデルのパネルには過去 1 日に Grok が最後に処理した速度が表示されます。
 選んだ速度を使えないときは、タスクは同じモデルとアカウントで **Standard** を使い、その理由をアクティビティで伝えます。
+
+## Persistent 推論 {#persistent-reasoning}
+
+ChatGPT でサインインした一部の GPT モデルは、長時間の作業向けに **最大** より上の OpenAI の推論レベル **Persistent** を提供します。GPT-6.3 Astra などです。
+**モデル** で、あるレベルにあるそのモデルの推論メニューを開いて **最大** の次にある **Persistent** を選ぶか、一等航海士に頼んで 1 つのタスクに Persistent 推論を使わせます。
+選べるのはあなただけです。一等航海士が自分から Persistent を選ぶことはありません。
+
+Persistent のタスクは最初の Persistent のターンから最大 24 時間作業し、各ターンで乗組員に期限と現在の時刻を伝えます。
+期限を過ぎると、タスクは **最大** で作業を続けます。
+クイックの慎重さでは **モデル** で選んだ Persistent を **最大** で実行しますが、あなたが Persistent を指定したタスクはそのまま使います。
+会話の要約、一等航海士、意思決定は今使っているレベルのままです。
+OpenAI が Persistent を拒否したり、アカウントの一覧に Persistent がなくなったりしたときは、タスクは同じモデルとアカウントで **最大** を使い、その理由をアクティビティで伝えます。
+古いバージョンの Infinitary や、まだ更新していない別のコンピューターでは、この選択は **最大** として実行されます。
 
 ## 判断モデル {#decision-models}
 

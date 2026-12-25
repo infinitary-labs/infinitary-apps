@@ -34,7 +34,7 @@ export const HEARTBEAT_MS = 10;
 export const FREEZE_THRESHOLD_MS = 50;
 /** The record keeps the newest lines; older ones drop, so it never grows past this. */
 export const RECORD_MAX_LINES = 500;
-/** The minute pass record keeps a day of passes, one a minute; older ones drop. */
+/** The minute pass record keeps the newest day of passes, one a minute; older ones drop once it is a tenth over. */
 export const PASS_RECORD_MAX_LINES = 1_440;
 
 /**
@@ -564,6 +564,9 @@ export class FreezeRecorder {
     next.start();
     this.collections = next;
     const statistics = read?.statistics ?? [];
+    this.memory?.heapReached(
+      Math.max(0, ...statistics.map((each) => each.beforeGC.heapStatistics.totalHeapSize)),
+    );
     if (!statistics.length) return undefined;
     let micros = 0;
     let fullMicros = 0;

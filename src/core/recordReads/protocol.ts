@@ -8,6 +8,7 @@ import type {
 } from "@shared/usage";
 import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
 import type { PlacedWorkAnswer, PlacedWorkRead } from "../routing/placedWork";
+import type { CardSearchSlice, CardSearchSliceAnswer } from "../storage/cardSearch";
 import type { RecentFamilies } from "../storage/costLimitStore";
 import type { WarmableTable } from "../storage/queryIndexes";
 import type { SavedWorkPage } from "../storage/savedWork";
@@ -17,7 +18,7 @@ import type {
   TaskSelection,
   TaskSelectionInput,
 } from "../storage/taskSelection";
-import type { WindowUsageRow } from "../storage/usageStore";
+import type { WindowUsage, WindowUsageInput } from "../storage/windowUsage";
 
 export type WarmTableInput = {
   table: WarmableTable;
@@ -32,12 +33,10 @@ export type WarmTableAnswer = {
 /** The cost limit row's count (`CostLimitStore.recent`): the limit in dollars, or null for none. */
 export type CostLimitRecentInput = { limitUsd: number | null; since: number };
 
-/** A review window's ledger read (`UsageStore.windowUsage`). */
-export type WindowUsageInput = { since: number; until: number; taskIds?: string[] };
-
 export type RecordRead =
   | { kind: "tasks"; input: TaskSelectionInput }
   | { kind: "closed"; input: ClosedTaskSearchInput }
+  | { kind: "cards"; input: CardSearchSlice }
   | { kind: "placed"; input: PlacedWorkRead }
   | { kind: "usageSummary"; input: { query: UsageQuery; now: number } }
   | { kind: "usageTasks"; input: { query: UsageTasksQuery; now: number } }
@@ -50,13 +49,14 @@ export type RecordRead =
 export type RecordAnswer =
   | TaskSelection
   | ClosedTaskSearch
+  | CardSearchSliceAnswer
   | PlacedWorkAnswer
   | UsageSummary
   | UsageTasks
   | UsageTaskCosts
   | UsageWrapped
   | RecentFamilies
-  | WindowUsageRow[]
+  | WindowUsage
   | SavedWorkPage
   | WarmTableAnswer;
 export type RecordParent =

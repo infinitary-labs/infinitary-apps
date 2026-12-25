@@ -58,7 +58,7 @@ describe("FirstmateAgent answer delivery", () => {
     };
     // Without the declaration the refusal names the value that passes.
     await expect(tools.get("emit_card")?.execute("c1", answer)).rejects.toThrow(
-      /emit_card with id card-t58-1.*send it again with answering true instead\./,
+      /send it again with answering true: .*emit_card with id card-t58-1/,
     );
     const shown = await tools.get("emit_card")?.execute("c2", { ...answer, answering: true });
     expect(shown?.content[0]?.text).toContain("Card shown");
@@ -316,6 +316,30 @@ describe("FirstmateAgent answer delivery", () => {
     expect(closed?.content[0]?.text).toContain(left);
     expect(closed?.content[0]?.text).toContain("shows the captain a notice that it has no answer");
     await finish(f);
+  });
+
+  // The weekly reach audit to Dec 14 counted 35 refused closes of cards
+  // already closed, and every retry was refused again: the answer now says
+  // nothing more is needed, and a close that withdrew nothing answers no
+  // message the turn read.
+  it("answers a close of a card already closed with nothing more needed, and counts it as no answer", async () => {
+    const f = setup({ silent: true });
+    await f.agent.converse("what is two plus two?");
+    const tools = toolsOf(f.specs);
+    const shown = await tools.get("emit_card")?.execute("c1", note("four", "Four"));
+    const id = shown?.content[0]?.text?.match(/\((card-fm-[^)]+)\)/)?.[1] ?? "";
+    await tools.get("close_card")?.execute("x1", { card_id: id });
+    await finish(f);
+
+    await f.agent.converse("and three plus three?");
+    const again = await tools.get("close_card")?.execute("x2", { card_id: id });
+    expect(again?.content[0]?.text).toBe(
+      `Card "${id}" is already closed, so nothing more is needed to close it.`,
+    );
+    await finish(f);
+    const newer = f.tasks.capture.listAsks().at(-1);
+    expect(newer?.text).toBe("and three plus three?");
+    expect(newer?.delivery).not.toBe("covered");
   });
 
   // INF-6317 part 1, the captain's "figure out why it didn't count the

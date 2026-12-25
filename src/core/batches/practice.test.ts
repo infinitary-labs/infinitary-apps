@@ -17,6 +17,7 @@ import {
   run,
   write,
 } from "../../../tests/helpers/combineHost";
+import { practiceAt, report, SHARED, type Told } from "../../../tests/helpers/practiceAt";
 import type { Forge } from "../forge/forge";
 import {
   type CombineInput,
@@ -51,18 +52,6 @@ vi.setConfig({ testTimeout: 10_000 });
 // branch, and tells each clashing change's crewmate once to rebuild now; a change that also
 // clashes with an earlier one still being rebuilt waits for that rebuild first.
 
-const SHARED = "src/report.ts";
-
-/** An approved change that writes the shared report file its own way. */
-const report = (at: Host, taskId: string, rows: string, approvedAt: number, from?: string) =>
-  change(at, {
-    taskId,
-    title: `feat(report): ${taskId}`,
-    files: { [SHARED]: `export const rows = [${rows}];\n` },
-    approvedAt,
-    ...(from ? { from } : {}),
-  });
-
 /** A crewmate's rebuild: its own work again on `on`, fetched from `ref`, with the clash resolved. */
 function rebuild(
   at: Host,
@@ -80,72 +69,6 @@ function rebuild(
   run(at.work, "commit", "-qam", `wip: ${old.taskId} rebuilt`);
   run(at.work, "push", "--quiet", "--force", "origin", `HEAD:refs/heads/${old.branch}`);
   return { ...old, head: run(at.work, "rev-parse", "HEAD"), at: old.at + 10_000 };
-}
-
-type Told = { taskId: string; reason: string; told: BatchRebuild; carries: string[] };
-
-function practiceAt(
-  at: Host,
-  start: Partial<BatchRecord> = {},
-  combined: CombineInput[] = [],
-  /** The approved version each task's work merged at, where it merged. */
-  merged?: (taskId: string) => string | undefined,
-  approved?: (taskId: string, head: string) => boolean,
-  /** The open task whose own branch each branch is, where one is. */
-  branchTask?: (branch: string) => string | undefined,
-) {
-  let record: BatchRecord = { ...EMPTY_BATCH_RECORD, ...start };
-  const told: Told[] = [];
-  const notes: { taskId: string; text: string }[] = [];
-  const toldOpen: string[] = [];
-  const forge = { defaultBranch: async () => "main" } as unknown as Forge;
-  const repo = { id: "repo-meter", path: at.home, origin: null } as unknown as RepoView;
-  const practice = new BatchPractice({
-    options: {
-      combine: (input) => {
-        combined.push(input);
-        return combine(input);
-      },
-      forgeFor: () => forge,
-      // A task closes once its work merged.
-      live: (taskId) => merged?.(taskId) === undefined,
-      ...(merged ? { merged } : {}),
-      ...(branchTask ? { branchTask: (_repo, branch) => branchTask(branch) } : {}),
-      now: () => AT,
-      rebuild: ({ change: c, reason, told: t, carries }) =>
-        told.push({ taskId: c.taskId, reason, told: t, carries: carries.map((x) => x.title) }),
-      taskNote: (taskId, text) => notes.push({ taskId, text }),
-    },
-    ...(approved ? { approved: (taskId, head) => approved(taskId, head) } : {}),
-    record: () => record,
-    save: (_id, next) => {
-      record = next;
-      return next;
-    },
-    stillAt: () => true,
-    tellOpen: (_id, c) => toldOpen.push(c.taskId),
-  });
-  return {
-    told,
-    notes,
-    toldOpen,
-    run: () => practice.run(repo),
-    snapshot: () => practice.snapshot(repo.id, record),
-    record: () => record,
-    set: (next: Partial<BatchRecord>) => {
-      record = { ...record, ...next };
-    },
-    /** The refs where the project lives that a practice published. */
-    published: () =>
-      run(at.bare, "for-each-ref", "--format=%(refname)", PRACTICE_REF_PREFIX)
-        .split("\n")
-        .filter(Boolean),
-    /** The project's branches where it lives. */
-    branches: () =>
-      run(at.bare, "for-each-ref", "--format=%(refname:short)", "refs/heads/")
-        .split("\n")
-        .filter(Boolean),
-  };
 }
 
 describe("a practice combine of the changes waiting in line", () => {
@@ -167,7 +90,7 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(reads).toHaveLength(1);
   });
 
-  it("tells the later of two waiting changes that clash to rebuild on the practice version just ahead, once, and carries its rebuilt version right behind", async () => {
+  it("tells the later of two waiting changes that clash to rebuild on the practice version, once, and carries its rebuilt version behind", async () => {
     const at = host();
     const first = report(at, "task-first", "'date', 'total', 'tax'", 1_000);
     const second = report(at, "task-second", "'date', 'total', 'fee'", 2_000);
@@ -202,7 +125,7 @@ describe("a practice combine of the changes waiting in line", () => {
     await home.run();
     expect(home.told).toHaveLength(1);
 
-    // The rebuilt version, carried right behind the first change, combines as its own
+    // The rebuilt version, carried behind the first change, combines as its own
     // difference from the practice version in the batch that forms next.
     const rebuilt = rebuild(at, second, told.branch, told.on, "'date', 'total', 'tax', 'fee'");
     const result = await combine({
@@ -1138,7 +1061,7 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(told.taskId).toBe("task-json");
     expect(told.practice).toBe(true);
     expect(told.branch.startsWith(PRACTICE_REF_PREFIX)).toBe(true);
-    expect(carries).toEqual([button.title, csv.title]);
+    expect(carries).toEqual([button.title, csv.title, title.title]);
     expect(run(at.bare, "rev-parse", "refs/heads/infinitary-batch/521")).toBe(heldBatch.head);
     expect(home.snapshot()).toEqual({
       onto: heldBatch.head,

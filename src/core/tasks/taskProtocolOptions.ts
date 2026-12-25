@@ -160,14 +160,22 @@ export type TaskProtocolOptions = {
   now?: () => number;
   coalesceMs?: number;
   /**
+   * Rewords and pushes the board when the process's language changes. The
+   * language is the process's own, so only a protocol whose owner disposes
+   * it with its record listens: one left undisposed over a closed record
+   * would throw inside every later language change.
+   */
+  followLanguage?: boolean;
+  /**
    * Runs a part of a board pushed from nothing on the main thread's next
    * turn (`setImmediate` by default) and answers how to call it off.
    */
   nextTurn?: (run: () => void) => () => void;
   /**
-   * Sends a board a push built on a later turn of the main thread, one
-   * past the next due timers (`onTurnAfterTimers` by default), and answers
-   * how to call it off (`TaskProtocol.push`).
+   * Sends a board a push built, or answers a read of a built board, on a
+   * later turn of the main thread, one past the next due timers
+   * (`onTurnAfterTimers` by default), and answers how to call it off
+   * (`TaskProtocol.push`, `TaskProtocol.boardRead`).
    */
   sendTurn?: (run: () => void) => () => void;
   /** How many rows a board from nothing reads or views on one turn (`BOARD_PAGE_ROWS` by default). */

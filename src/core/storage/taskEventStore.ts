@@ -514,20 +514,25 @@ export class TaskEventStore {
       .run(requestId, eventId);
   }
 
-  /** The messages whose tie to a task asked it this response request. */
+  /**
+   * The messages whose tie to a task asked it this response request. It
+   * names the task's kinds index: left to choose, SQLite seeks every
+   * message in the record by kind (`task_events_ref`) and tests each one's
+   * task, a disk read apiece when they are not in memory (INF-17271).
+   */
   requestAsks(taskId: string, requestId: string): string[] {
     return (
-      this.db
-        .prepare(
-          // i18n-exempt: SQL, never shown to a person
-          `SELECT events.ref AS ref FROM task_events AS events
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT events.ref AS ref FROM task_events AS events
+         ${indexedBy(this.db, "task_events_task_kind_at")}
          CROSS JOIN json_each(CASE WHEN json_valid(events.data_json)
            THEN COALESCE(json_extract(events.data_json, '$.requests'), '[]') ELSE '[]' END) AS asked
          WHERE events.task_id = ? AND events.kind = 'ask' AND events.ref IS NOT NULL
            AND asked.value = ?
          ORDER BY events.id`,
-        )
-        .all(taskId, requestId) as { ref: string }[]
+      ).all(taskId, requestId) as { ref: string }[]
     ).map((row) => row.ref);
   }
 
@@ -675,6 +680,23 @@ export class TaskEventStore {
        ORDER BY at, id LIMIT 1`,
     ).get(taskId, kind, key, textKey ?? null, textKey ?? null) as Row | undefined;
     return row ? fromRow(row) : undefined;
+  }
+
+  /**
+   * Every event of the task of `kind` holding an object under `key`, newest first, for a reader
+   * that takes the newest one whose object it accepts. SQLite tests the data by the task's kind
+   * index, so none of the task's other history is decoded.
+   */
+  newestWithObject(taskId: string, kind: TaskEventKind, key: string): TaskEvent[] {
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: a SQL statement, read by the database and never by a person
+      `SELECT * FROM task_events ${indexedBy(this.db, "task_events_task_kind_at")}
+       WHERE task_id = ? AND kind = ?
+       AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.' || ?) END = 'object'
+       ORDER BY at DESC, id DESC`,
+    ).all(taskId, kind, key) as Row[];
+    return rows.map(fromRow);
   }
 
   latestWithObject(taskId: string, kind: TaskEventKind, key: string): TaskEvent | undefined {
@@ -1082,6 +1104,18 @@ export class TaskEventStore {
   /** The tasks run `run` of rule `ruleId` started, as each one's first run note and program parent say (`runTaskIds`). */
   runTaskIds(ruleId: string, run: number, partsInProgramTable: boolean): string[] {
     return runTaskIds(this.db, ruleId, run, partsInProgramTable);
+  }
+
+  /** A task's events of these kinds, in timeline order, by its kind index: none of its other history is decoded. */
+  listOfKinds(taskId: string, kinds: readonly TaskEventKind[]): TaskEvent[] {
+    if (kinds.length === 0) return [];
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT * FROM task_events ${indexedBy(this.db, "task_events_task_kind_at")}
+       WHERE task_id = ? AND kind IN (SELECT value FROM json_each(?)) ORDER BY at, id`,
+    ).all(taskId, JSON.stringify(kinds)) as Row[];
+    return rows.map(fromRow);
   }
 
   /** A task's events of `kind` dated inside [since, until], oldest first, by its kind and time index. */

@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PHONE_WORDS_FIXTURE } from "./generate-messages.ts";
 import { PHONE_PARTS } from "./phone-test-plan.ts";
 
 // The approved phone-check cuts: explicit ownership for production files; new files
@@ -69,6 +70,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCardSignals.swift",
     "ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardFoot.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneCardSections.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardActions.swift",
     // A bring card's tick rows sit on every card's face beside its buttons (PhoneCardFoot.swift).
     "ios/Infinitary/InfinitaryApp/PhoneCardBring.swift",
@@ -450,6 +452,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCallViews.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCall.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCallSoundKeeper.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCallVoice.swift",
     "tests/helpers/phoneCall.ts",
     "tests/helpers/liveVoiceHome.ts",
     "src/core/call/voiceStandIn.ts",
@@ -486,7 +489,15 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
 export const PART_OWNERS: Record<string, readonly string[]> = Object.fromEntries(
   ALL.map((part) => [part, GROUPS.filter((group) => group.parts.includes(part)).flatMap((group) => group.files)]),
 );
+// INF-16773's fix 2 (the captain's "a change to the words fixture runs the Swift word test alone, with no app build or
+// simulator part"): a package test fixture no part reads, with the package tests (target/suite) that read it. A change to
+// one reaches no part; with only generated files that reach no part beside it, a request runs only those tests, on a
+// phone Mac (affected-phone's `packageTestsAlone`). Every other request's first job runs every package test.
+export const PACKAGE_TEST_FIXTURES: Readonly<Record<string, readonly string[]>> = {
+  [PHONE_WORDS_FIXTURE]: ["InfinitaryKitTests/PhoneWordsTests"],
+};
 export function phoneFileOwners(path: string): string[] {
+  if (Object.hasOwn(PACKAGE_TEST_FIXTURES, path)) return [];
   return ALL.filter((part) => PART_OWNERS[part]!.some((owned) => owned.endsWith("/") ? path.startsWith(owned) : path === owned));
 }
 /** Test files are owned by their declaration consumers in affected-phone, never a broad app exemption. */

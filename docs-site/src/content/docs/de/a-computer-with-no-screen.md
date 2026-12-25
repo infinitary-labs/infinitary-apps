@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "989446edf4bba757"
-  "#what-you-need":
-    "d78ccea7d31cbdb1"
-  "#1-install-infinitary":
-    "a8986359157edc55"
-  "#2-start-it":
-    "d6ffbe816713fc8e"
-  "#3-let-your-other-computer-in":
-    "c72bf6daf023e320"
-  "#4-make-a-link":
-    "fc29f647be5f206e"
-  "#5-join-from-your-other-computer":
-    "f6f020334a5a6d56"
-  "#6-connect-a-subscription":
-    "303332e2e33e7a8c"
-  "#if-your-other-computer-already-has-a-first-mate":
-    "41015fc5fef7876c"
-  "#update-it":
-    "41575f59aa644820"
-  "#stop-it":
-    "410b23e22dddaa67"
-  "#when-something-goes-wrong":
-    "9db394d22bbb29b6"
 title: Ein Computer ohne Bildschirm
 description: Starte Infinitary per Befehl auf einem Linux-Server oder einem anderen Computer, an dem niemand sitzt, damit dein erster Offizier dort lebt, und steuere ihn von deinem Mac, Linux-Computer oder Windows-PC aus.
 ---
@@ -54,7 +29,7 @@ Es braucht vier Schritte auf dem Computer ohne Bildschirm, dann zwei auf deinem 
   Wenn du dort schon einen ersten Offizier eingerichtet hast, siehe [Wenn dein anderer Computer schon einen ersten Offizier hat](#if-your-other-computer-already-has-a-first-mate).
 - **Ein KI-Abo.**
   Du meldest dich am Ende von deinem anderen Computer aus dabei an.
-  Wenn du Claude nutzt, installier zuerst Claude Code auf dem Computer ohne Bildschirm.
+  Du kannst Claude Code auf deinem anderen Computer unter Einstellungen → Intelligenz installieren lassen.
 
 ## 1. Infinitary installieren {#1-install-infinitary}
 

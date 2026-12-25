@@ -161,7 +161,7 @@ The panel shows, top to bottom:
 4. Pictures, each of which can be left out; text inside a picture is not found, and the panel says so.
 5. The name people see, optional and never checked.
 6. What is never sent: the thread, earlier versions, the task, project and model, the author's answer, attached files, which the page names only, and recordings and sounds, whose still picture the page shows.
-7. How long the link lasts, and the free links in use; in the first week, the smaller allowance and when it grows.
+7. How long the link lasts, and the free links in use, without a limit when the service counts none ("The allowance"); in the first week, the smaller allowance and when it grows.
    The Link lasts list keeps the lengths past the first week's allowance, unavailable and naming the day the week ends, or saying they open after the first week before the first link has started it (`ShareDaysSelect`).
 
 Each choice builds the preview again; none sends.
@@ -191,6 +191,13 @@ The saved one wins; a missing one is derived again, so losing either the key or 
 
 Free sharing allows 10 open links of up to 30 days; in the first week after the first link, 3 links of up to 7 days (`CARD_LINK_ALLOWANCE`, `CARD_LINK_FIRST_WEEK`).
 The service holds the limits and offers no read of a sharer's allowance, so the app keeps a copy: it shows it, and Create link refuses on the app's own count of open links before asking the service, which refuses past its own limits too.
+
+The service may count no open links for one sharer, and only its answer to a new link says so: `openLinks`, the open links that sharer may have, or null for no count.
+The app keeps the newest answer's word beside its share fingerprint (`CardLinkStore.countLifted`).
+While that word is null and the first week is over, Create link holds no count, and the Share panel and the phones' Share sheets say the links in use without a limit (`CardLinkAllowance.unlimited`).
+A number, an answer without the field or a refusal for too many open links puts the app's own 10 back; any other refusal, or a service that cannot be reached, says nothing about the count and changes nothing.
+The days a link may last and the first week stay the same either way.
+Because only a new link's answer lifts the count, a first mate already at 10 open links ends one before it learns that it has none.
 
 ### Update, decide and end
 
@@ -256,6 +263,9 @@ The release workflow builds both at the release's version, and its upload job pu
 
 `pnpm exec playwright test --config playwright.share-page.config.ts` runs the page in Chromium, Firefox and WebKit at 390 and 1280 px.
 `share-page.yml` runs them on GitHub's hosted Linux for each pushed task branch and pull request that touches the page, its sealing, its frame or its words; Firefox starts only there.
+The browsers there come from Playwright's own published image for the version the project locks (`mcr.microsoft.com/playwright:v<version>-noble`), which holds every system library they load, so the check downloads no Ubuntu package, a slow package mirror cannot use up its 30 minutes, and a Playwright upgrade moves the image with it.
+The dependencies install on the runner as in every other check, and only the tests run in the container, as the runner's own user with its home, Node and network.
+A pull of the image that takes seven minutes ends and starts once more, and the check then fails saying the browsers did not arrive.
 Its setup serves the page, the frame and a collector at three local addresses on ports the system picks for each run, so two working copies can run the tests at once (`tests/share-page/server.ts`), builds the page for those addresses, and makes each card in `tests/share-page/cards/`, left out of the linter, into an envelope as the app does: `decision.html` is kept as the app saved it, and `plan.html` and `plan-without-preview.html` are written for the tests in a plan card's shape, with and without a playable preview.
 It hands the ports to the test processes in `SHARE_TEST_PORTS`; `--list` loads the tests without the setup, so a test reads its addresses only while it runs.
 The tests run against a stand-in of the share service (`tests/share-page/standIn.ts`), which follows the service's rules for what a viewer sees, its keep-alive and its close after ten refused messages; with `SHARE_SERVICE=http://localhost:8787` they run against the service itself under `wrangler dev` (docs/share-service.md there), set up as that page says with `SHARE_OPERATOR_TOKEN` naming its operator token, so the Report test reads the operators' list; the pause test sends three reports, each naming a different network in `CF-Connecting-IP`.

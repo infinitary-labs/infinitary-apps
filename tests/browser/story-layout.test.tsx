@@ -1,8 +1,21 @@
 import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
+import {
+  BODY,
+  CAPTION,
+  comparePairs,
+  FIGURE,
+  LEGACY,
+  NEW_CAPTION,
+  picturesDecoded,
+  STORY,
+  SWITCH,
+  showDrawnCard,
+  TABLE,
+} from "./comparePairs";
 import { seededHome } from "./freshHome";
-import { bodyDrawn, inCardBody, showCard, stageAtRest } from "./stack";
+import { inCardBody } from "./stack";
 import { openWindow } from "./window";
 
 /**
@@ -14,57 +27,16 @@ import { openWindow } from "./window";
  * before the table keeps its old drawing. Publication itself is owned by
  * forge-signin.spec.ts; this owns the layout.
  *
- * INF-16998's approved plan (the captain: "the new mode should be the
- * default, ... a split view where we only show like one image, ... the left
- * half is before, the right half is after", and "each before/after comparison
+ * INF-16998's approved plan (the captain: "each before/after comparison
  * needs to have an easy toggle between this new mode vs the side by side
- * view"): each changed view's pair opens as one picture split by a line that
- * follows a hover and stays where the pointer left it, moves by keys and a
- * sideways finger, opens the viewer on After at a still press, and flips to
- * side by side on its own.
+ * view"): each changed view's pair opens as one picture split by a line, at
+ * one scale, and flips to side by side on its own. How the line moves is
+ * owned by story-slider.test.tsx.
  */
 
-const TABLE = "fix(cards): compare each view in one place";
-const LEGACY = "fix(cards): compare each view in one place, as saved before the table";
-const CAPTION = "The reply view in two themes";
-const NEW_CAPTION = "The choice keys in two themes";
-const FIGURE = "The reply view, marked as one pair";
-const VIEWS = [
-  {
-    caption: CAPTION,
-    before: ["action-reply-line-dark", "action-reply-line-light"],
-    after: ["anything-else-box-dark", "anything-else-box-light"],
-  },
-  {
-    caption: NEW_CAPTION,
-    before: [],
-    after: ["card-choice-keys-dark", "card-choice-keys-light"],
-    fresh: true,
-  },
-];
-
-async function showDrawnCard(title: string): Promise<void> {
-  await showCard(title);
-  await bodyDrawn(title);
-  await stageAtRest();
-}
-
-/** Returns once every picture in the card's body has decoded, so each holds its whole size. */
-async function picturesDecoded(title: string): Promise<number> {
-  return inCardBody(title, async () => {
-    const images = [...document.images];
-    await Promise.all(images.map((image) => image.decode()));
-    if (!images.every((image) => image.naturalWidth > 0)) throw new Error("A picture is empty");
-    return images.length;
-  });
-}
-
 test("a saved story pairs the states of each view and preserves the old drawing", async () => {
-  const bridge = fakeBridge(
-    await seededHome({ legacy: LEGACY, table: TABLE, figure: FIGURE, views: VIEWS }),
-  );
+  const bridge = fakeBridge(await seededHome(STORY));
   bridge.answer("inf:cards:seen-update", { ok: true });
-  bridge.answer("inf:keyboard:offer", { ok: true });
   await page.viewport(1280, 1800);
   await openWindow(bridge);
 
@@ -87,57 +59,7 @@ test("a saved story pairs the states of each view and preserves the old drawing"
   // header would only repeat them. The new view keeps its table.
   await showDrawnCard(TABLE);
   expect(await picturesDecoded(TABLE)).toBe(6);
-  const BODY = `${TABLE} body`;
-  const STAGE = (pair: number) => `.inf-compare-stage >> nth=${pair}`;
-  const SWITCH = (pair: number, to: "slider" | "side") =>
-    `.inf-compare >> nth=${pair} >> [data-inf-compare-to="${to}"]`;
-  const pairs = () =>
-    inCardBody(TABLE, () =>
-      [...document.querySelectorAll<HTMLElement>(".inf-compare")].map((block) => {
-        const stage = block.querySelector<HTMLElement>(".inf-compare-stage");
-        const box = (element: Element | null | undefined) => {
-          const rect = element?.getBoundingClientRect();
-          return rect && rect.width > 0
-            ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
-            : null;
-        };
-        const switcher = block.querySelector(".inf-compare-switch");
-        const head = block.querySelector(".inf-compare-head");
-        return {
-          mode: block.getAttribute("data-inf-compare-mode"),
-          labels: [...block.querySelectorAll("[data-inf-compare-label]")].map((label) => ({
-            word: label.getAttribute("data-inf-word"),
-            box: box(label),
-          })),
-          switch: [...block.querySelectorAll("[data-inf-compare-to]")].map((button) => ({
-            word: button.getAttribute("data-inf-word"),
-            checked: button.getAttribute("aria-checked"),
-            focused: document.activeElement === button,
-          })),
-          switchBox: box(switcher),
-          headBox: box(head),
-          stage: stage && {
-            role: stage.getAttribute("role"),
-            now: Number(stage.getAttribute("aria-valuenow")),
-            text: stage.getAttribute("aria-valuetext"),
-            box: box(stage),
-            touch: getComputedStyle(stage).touchAction,
-          },
-          pictures: [...block.querySelectorAll("img")].map((image) => ({
-            alt: image.alt,
-            natural: { w: image.naturalWidth, h: image.naturalHeight },
-            box: box(image),
-          })),
-          ends: [...block.querySelectorAll<HTMLElement>(".inf-compare-ends")].map((note) =>
-            note.hidden ? null : { word: note.getAttribute("data-inf-word"), box: box(note) },
-          ),
-        };
-      }),
-    );
-  const viewerCount = () =>
-    document.querySelector("[data-picture-viewer] [data-picture-count]")?.textContent ?? null;
-  const lineAt = async (pair: number) => (await pairs())[pair]?.stage?.now;
-
+  const pairs = () => comparePairs(TABLE);
   const opened = await pairs();
   expect(opened.map((pair) => pair.mode)).toEqual(["slider", "slider"]);
   for (const pair of opened) {
@@ -187,90 +109,6 @@ test("a saved story pairs the states of each view and preserves the old drawing"
   const beforeBottom = beforeShown?.box?.bottom ?? 0;
   expect(endsTop).toBeGreaterThanOrEqual(beforeBottom);
   expect(endsTop - beforeBottom).toBeLessThan(8);
-
-  // Section: a hover moves the line with no press, and it stays where the
-  // pointer leaves it.
-  await commands.mousePathInFrame(BODY, STAGE(0), [
-    { x: 0.5, y: 0.5 },
-    { x: 0.3, y: 0.5 },
-    { x: 0.2, y: 0.5 },
-  ]);
-  await expect.poll(() => lineAt(0)).toBe(20);
-  await commands.mousePathInFrame(BODY, STAGE(0), [
-    { x: 0.2, y: -0.4 },
-    { x: 0.9, y: -0.4 },
-  ]);
-  await new Promise((done) => setTimeout(done, 300));
-  expect((await pairs())[0]?.stage).toMatchObject({ now: 20, text: "Before 20%, After 80%" });
-  expect(await lineAt(1)).toBe(50);
-
-  // Section: a press that moves the line is no click; a still click opens
-  // the viewer on After, with Before one arrow away.
-  await commands.mousePathInFrame(
-    BODY,
-    STAGE(0),
-    [
-      { x: 0.5, y: 0.5 },
-      { x: 0.6, y: 0.5 },
-      { x: 0.8, y: 0.5 },
-    ],
-    true,
-  );
-  await expect.poll(() => lineAt(0)).toBe(80);
-  await new Promise((done) => setTimeout(done, 300));
-  expect(viewerCount()).toBeNull();
-  await commands.clickInFrame(BODY, STAGE(0), { x: 0.5, y: 0.5 });
-  await expect.poll(viewerCount).toBe("2 / 6 · After");
-  await userEvent.keyboard("{ArrowLeft}");
-  await expect.poll(viewerCount).toBe("1 / 6 · Before");
-  await userEvent.keyboard("{Escape}");
-  await expect.poll(viewerCount).toBeNull();
-
-  // Section: keys. The stage is one Tab stop: arrows move 10%, Shift and an
-  // arrow 2%, Home shows all After, End all Before, Enter opens After.
-  await inCardBody(TABLE, () =>
-    document.querySelectorAll<HTMLElement>(".inf-compare-stage")[0]?.focus(),
-  );
-  await userEvent.keyboard("{Home}");
-  await expect.poll(async () => (await pairs())[0]?.stage?.text).toBe("Before 0%, After 100%");
-  await userEvent.keyboard("{ArrowRight}");
-  await expect.poll(() => lineAt(0)).toBe(10);
-  await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
-  await expect.poll(() => lineAt(0)).toBe(12);
-  await userEvent.keyboard("{End}");
-  await expect.poll(() => lineAt(0)).toBe(100);
-  await userEvent.keyboard("{ArrowLeft}");
-  await expect.poll(() => lineAt(0)).toBe(90);
-  await userEvent.keyboard("{Enter}");
-  await expect.poll(viewerCount).toBe("2 / 6 · After");
-  await userEvent.keyboard("{Escape}");
-  await expect.poll(viewerCount).toBeNull();
-
-  // Section: a sideways finger moves the line; an up-down one leaves it.
-  // The mouse rests beside the card first: once the page scrolls, the browser moves a hover to
-  // whatever comes under a mouse resting on the card, so a resting mouse there would move the line.
-  await commands.mousePathInFrame(BODY, STAGE(1), [{ x: -0.2, y: 0.5 }]);
-  await commands.touchPathInFrame(BODY, STAGE(1), [
-    { x: 0.5, y: 0.5 },
-    { x: 0.55, y: 0.5 },
-    { x: 0.65, y: 0.5 },
-    { x: 0.75, y: 0.5 },
-  ]);
-  await expect.poll(() => lineAt(1)).toBe(75);
-  await commands.touchPathInFrame(BODY, STAGE(1), [
-    { x: 0.3, y: 0.7 },
-    { x: 0.3, y: 0.5 },
-    { x: 0.3, y: 0.3 },
-  ]);
-  await new Promise((done) => setTimeout(done, 300));
-  expect(await lineAt(1)).toBe(75);
-  expect(viewerCount()).toBeNull();
-  // A still tap opens the viewer on After, as a still click does.
-  await commands.touchPathInFrame(BODY, STAGE(1), [{ x: 0.4, y: 0.5 }]);
-  await expect.poll(viewerCount).toBe("4 / 6 · After");
-  expect(await lineAt(1)).toBe(75);
-  await userEvent.keyboard("{Escape}");
-  await expect.poll(viewerCount).toBeNull();
 
   // Section: each pair's own switch. Side by side flips only that pair and
   // stays where it was; the arrows flip it back with focus on the new mode.
@@ -363,7 +201,5 @@ test("a saved story pairs the states of each view and preserves the old drawing"
     name: `${CAPTION}: Before and After`,
     captionAfter: "figcaption",
   });
-  // The line's own keys stay in the card; only the lone Shift reached the window's keys.
-  expect(bridge.requests("inf:keyboard:offer").map((request) => request[0].key)).toEqual(["Shift"]);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

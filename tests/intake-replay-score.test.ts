@@ -284,7 +284,7 @@ const IDEA_ASKS = [
     702,
     "welcome",
     "the glossary says so.",
-    `It puts right [the glossary](${BLOB}/${GLOSSARY}).`,
+    `It makes Settings follow [the glossary](${BLOB}/${GLOSSARY}).`,
   ),
   ideaAsk(3, 703, "welcome", "a line asks for it.", FITS),
   ideaAsk(4, 704, "consider rejecting", "the window stays mostly empty."),
@@ -1370,7 +1370,7 @@ describe("outside intake replay typed outcome scorer", () => {
       namesNothing(701),
       namesNothing(702),
       namesNothing(703),
-      "#702's pull-request-welcome reply does not link the glossary it puts right",
+      "#702's pull-request-welcome reply does not link the glossary, which already says it",
       ...[704, 705].flatMap((n) => [
         `#${n}'s ask recommends welcome, not consider rejecting`,
         `#${n}'s ask drafts a pull-request-welcome reply`,

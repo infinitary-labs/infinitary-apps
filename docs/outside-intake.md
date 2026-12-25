@@ -671,7 +671,7 @@ every disposition also takes `needs reproduce` and `needs maintainer` off.
 | `declined` | an idea or a pull request that goes against `STRATEGY.md`, a bug that is not one, a bug its reproduce step did not reproduce and the maintainer chose to close, an issue whose offer was skipped with no waiting task carrying its work ("After the click"), or an issue whose promised work stopped ("When the work ends") | the reason, naming the line of `STRATEGY.md` it rests on, the version and steps the reproduce step tried, or that the maintainer stopped the work without shipping it |
 | `answered` | a question answered, a bug already fixed in a release, or an idea a release already meets | the answer, or the release that fixed it |
 | `changes-requested` | a pull request that needs changes first, such as a missing release note or catalog language | each change, plainly |
-| `pr-welcome` | a bug the crew does not take ("Which bugs the crew takes"), or an issue whose offer drew `welcome`, or `skip` with the maintainer's words naming it for a pull request ("After the click"); issues only | for a bug, that section's reply word for word; else thanks to the author, that the maintainer's crew will not plan it, that a pull request for it is welcome, pointing to `CONTRIBUTING.md`, and what makes it welcome: the line of `STRATEGY.md` it fits, quoted, or the file on `main` it puts right, linked ("Which ideas to start, welcome or reject"); the issue stays open |
+| `pr-welcome` | a bug the crew does not take ("Which bugs the crew takes"), or an issue whose offer drew `welcome`, or `skip` with the maintainer's words naming it for a pull request ("After the click"); issues only | for a bug, that section's reply word for word; else thanks to the author, that the maintainer's crew will not plan it, that a pull request for it is welcome, pointing to `CONTRIBUTING.md`, and what makes it welcome: the line of `STRATEGY.md` it fits, quoted, or the file on `main` that already says it, linked ("Which ideas to start, welcome or reject"); the issue stays open |
 | `released` | an `accepted` issue whose work shipped in a release | thanks to its reporter by name, and the first published release that holds all of the work, saying when it is an alpha and, then, that an alpha is usually promoted to stable within a day; it closes the issue if it is still open |
 
 An idea is read as a symptom of a problem: the reply names the problem it found, what a release already does about it, and whether the project already plans for it.
@@ -700,7 +700,8 @@ and features that clearly fit with our vision":
    It makes the app or its words do what a file of this project on `main` already says they do,
    and adds no feature,
    setting or step.
-   Name that file.
+   Name the file that says it,
+   not the one to change.
 2. **A feature that clearly fits `STRATEGY.md`.**
    A line there asks for what the idea gives people,
    and no line there,
@@ -734,7 +735,7 @@ where `consider rejecting` points to `skip`.
   and its `pr-welcome` reply names why:
   it quotes the line,
   saying it is from `STRATEGY.md`,
-  or links the file on `main`.
+  or links the file on `main` that already says it.
   `draft-check.mjs` refuses one that does neither.
 - **An idea to consider rejecting gets no reply before the pick.**
   `accepted` lets a pull request into the review as `pr-welcome` does ("Which pull requests reach the review"),

@@ -702,7 +702,7 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
    * cases, runs on the real check. The expected answer is typed from the rule: which of the seven are
    * reasons, and that a line STRATEGY.md does not hold spoils any reply.
    */
-  it("passes an idea's pull-request-welcome reply only when it names the line it fits or the file it puts right", () => {
+  it("passes an idea's pull-request-welcome reply only when it names the line it fits or the file that already says it", () => {
     const repo = makeTempDir("intake-idea-welcome-");
     initRepo(repo);
     const fits = "every feature works from the keyboard";
@@ -714,9 +714,9 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
     const pointers = [
       { says: `It fits STRATEGY.md: "${fits}".`, reason: true },
       { says: 'It fits STRATEGY.md: "every idea is welcome here".', reason: false, spoils: true },
-      { says: `It puts right [the keyboard page](${blob}/docs/keyboard.md#tab).`, reason: true },
-      { says: `It puts right [a page](${blob}/docs/gone.md).`, reason: false },
-      { says: `It puts right [the docs](${blob}/docs).`, reason: false },
+      { says: `It is what [the keyboard page](${blob}/docs/keyboard.md#tab) says.`, reason: true },
+      { says: `It is what [a page](${blob}/docs/gone.md) says.`, reason: false },
+      { says: `It is what [the docs](${blob}/docs) says.`, reason: false },
       { says: `[CONTRIBUTING.md](${blob}/CONTRIBUTING.md) says how to send it.`, reason: false },
       { says: `[STRATEGY.md](${blob}/STRATEGY.md) says what fits.`, reason: false },
     ];

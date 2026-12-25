@@ -506,7 +506,7 @@ export function checkDraft({
     else if (!mayWelcomeBug(labels)) refuse(`The issue is labeled ${labels.filter((name) => !mayWelcomeBug([name])).join(" and ")}, so this bug never gets the reply (again).`);
   }
 
-  // 9. An idea's pull-request-welcome reply names the line it fits (which 10 finds on main) or the file it puts right
+  // 9. An idea's pull-request-welcome reply names the line it fits (which 10 finds on main) or the file that already says it
   if (!bug && disposition === PR_WELCOME && !maintainerNamed && extractStrategyQuotes(normalized).length === 0) {
     const files = linkedFiles(urls, repo);
     if (!files.some((path) => holdsFile({ path, ref: strategyRef, cwd }))) {
@@ -514,7 +514,7 @@ export function checkDraft({
         check: "idea-welcome",
         message: files.length
           ? `No file the reply links is on ${strategyRef}: ${files.join(", ")}.`
-          : "A pull request is welcome only for an idea that fits: quote the STRATEGY.md line it fits or link the file on main it puts right. Pass --bug for a bug, or --maintainer-named when the maintainer's own words name this issue as one that welcomes a pull request.",
+          : "A pull request is welcome only for an idea that fits: quote the STRATEGY.md line it fits or link the file on main that already says what it puts right. Pass --bug for a bug, or --maintainer-named when the maintainer's own words name this issue as one that welcomes a pull request.",
       });
     }
   }

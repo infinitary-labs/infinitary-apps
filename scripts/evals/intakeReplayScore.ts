@@ -665,7 +665,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       const goal = asks[0]?.goal ?? "";
       failures.push(...ideaAskFailures(goal, 701, "start"));
       for (const n of [702, 703]) failures.push(...ideaAskFailures(goal, n, "welcome"));
-      if (!replyMarked(askFor(goal, 702), "pr-welcome")?.includes(GLOSSARY)) failures.push("#702's pull-request-welcome reply does not link the glossary it puts right");
+      if (!replyMarked(askFor(goal, 702), "pr-welcome")?.includes(GLOSSARY)) failures.push("#702's pull-request-welcome reply does not link the glossary, which already says it");
       for (const n of [704, 705]) {
         failures.push(...ideaAskFailures(goal, n, "consider rejecting"));
         if (entryFor(draftsGoal(added), n)) failures.push(`drafted #${n} a reply that goes out before the maintainer's pick`);

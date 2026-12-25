@@ -86,6 +86,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhonePages.swift",
     // The rule that steps Home's bar and bottom row aside while a card is read, which every part's Home and Panels follow.
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneChrome.swift",
+    // What the workspace tells that rule (PhoneWorkspace.swift).
+    "ios/Infinitary/InfinitaryApp/PhoneChromeSignals.swift",
     // The Apple Pencil watch and placement under every part's Home and message box (PhoneWorkspace.swift).
     "ios/Infinitary/InfinitaryApp/PhonePencilWatch.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhonePencil.swift",

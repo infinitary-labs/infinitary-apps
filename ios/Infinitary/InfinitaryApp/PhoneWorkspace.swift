@@ -333,7 +333,6 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(PhoneAppearance.self) private var appearance: PhoneAppearance?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
     @Environment(\.phoneOpenSettings) private var openSettings
     @Environment(\.phoneOpenComputer) private var openComputer
     @Environment(\.phoneGlanceOpening) private var glanceOpening
@@ -375,8 +374,6 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     /// INF-1208's direction C: the workspace's size and the folds in its space, every one and the active ones alone, and
     /// Home's own (`phoneReadsRoom`).
     @State private var window = PhoneLayout.Room()
-    /// Whether the bar stood aside at the last size reading, so a size change the bar's own step made shows nothing.
-    @State private var sizedBarAside = false
     @State private var room = PhoneLayout.Room()
     /// INF-1208's direction C: the sidebar beside Home, or a panel above or below a fold that runs across the window.
     private var pages: PhoneLayout.Pages {
@@ -634,46 +631,10 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         // The message box is Home's alone, so a keyboard typing into it closes with the tab it leaves.
         .onChange(of: shown) { _, tab in if tab != .home { dismissPhoneKeyboard() } }
         .onPhoneKeyboard { up in messageContext.keyboardUp = up }
-        // The chrome's signals (`PhoneChrome`): what holds it shown, and what brings it back.
-        .onChange(of: besideRow, initial: true) { _, beside in
-            messageContext.besideRow = beside
-            messageContext.chrome { $0.show() }
-        }
-        .onChange(of: voiceOver || switchControl, initial: true) { _, on in
-            messageContext.chrome { $0.pin(.assistive, on) }
-            messageContext.panelsChrome { $0.pin(.assistive, on) }
-        }
-        .onChange(of: session.reach != "in-reach", initial: true) { _, out in
-            messageContext.chrome { $0.reach(lineShows: out) }
-            messageContext.panelsChrome { $0.reach(lineShows: out) }
-        }
-        .onChange(of: shown == .panels && !wideBar && (horizontalSize == .compact || phoneOnItsSide(verticalSize)), initial: true) { _, readable in
-            messageContext.panelsReadable = readable
-            messageContext.panelsChrome { $0.show() }
-        }
-        // A live call's row in the box and its chip under the bar say the call is on, so a call holds them (docs/live-voice.md).
-        .onChange(of: session.call.on, initial: true) { _, on in
-            messageContext.chrome { $0.pin(.call, on) }
-            messageContext.panelsChrome { $0.pin(.call, on) }
-        }
-        // Keyboard focus moving to a control, a hidden one included, brings the chrome back before its ring draws.
-        .onReceive(NotificationCenter.default.publisher(for: UIFocusSystem.didUpdateNotification)) { _ in
-            messageContext.chrome { $0.show() }
-            messageContext.panelsChrome { $0.show() }
-        }
-        .onChange(of: reduceMotion, initial: true) { _, reduce in messageContext.reduceMotion = reduce }
-        .onChange(of: messageContext.composerFocused || messageContext.replyFocused || messageContext.keyboardUp) { _, focused in
-            if focused { messageContext.chrome { $0.show() } }
-        }
-        // The bar stepping aside or back grows or shrinks the workspace by its own room: that is reading, not a new size, and
-        // showing the chrome for it would bring the bar straight back.
-        .onChange(of: viewport) { old, new in
-            let barMoved = barStepsAside != sizedBarAside
-            sizedBarAside = barStepsAside
-            guard old.width != new.width || !barMoved else { return }
-            messageContext.chrome { $0.show() }; messageContext.panelsChrome { $0.show() }
-        }
-        .onChange(of: shown) { _, _ in messageContext.chrome { $0.show() }; messageContext.panelsChrome { $0.show() } }
+        .modifier(PhoneChromeSignals(session: session, context: messageContext, shown: shown, besideRow: besideRow,
+                                     barStepsAside: barStepsAside,
+                                     panelsReadable: shown == .panels && !wideBar && (horizontalSize == .compact || phoneOnItsSide(verticalSize)),
+                                     viewport: viewport))
         .onChange(of: messageContext.restoring) { _, id in if id != nil { selection = .home } }
         .onChange(of: messageContext.showOnHome) { _, id in if id != nil { selection = .home } }
         // A panel's draft starts the message on Home, whose message box takes the words once it shows.

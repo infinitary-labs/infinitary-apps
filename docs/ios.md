@@ -1363,6 +1363,7 @@ A phone or iPad gives the app's main thread 1,008 KB of stack, and a simulator g
 SwiftUI writes a view's whole content into its type, `some View` properties included, and Swift builds that type by recursion on the main thread as the view first draws.
 0.33.0 closed at launch this way: the card pane's face, back and foot had folded into one type about 50 levels deep, and drawing Home's first card took 1,088 KB (INF-17193).
 So each section of the pane is a view with a name of its own (`PhoneCardSections.swift`), which ends the recursion at that name; a new section of a large view gets a named `View` struct too, never one more `some View` property or a generic wrapper around it.
+A chain of modifiers costs stack as well: each one adds a layer to the value a body builds, and `PhoneWorkspace.body` stands under everything Home first draws, so a group of signals it needs goes into one named `ViewModifier`, as `PhoneChromeSignals` and `PhoneCallInWorkspace` do.
 `SimulatorTests.xcconfig` links the app every phone journey tests with a phone's stack (`PHONE_TEST_STACK`), so a view that outgrows it ends the app in the first journey that draws it, with Swift's type decoding at the top of the crash log and the view's own name under it.
 The journeys' Debug build needs about 80 KB more for Home's first card than the Release build people run, so they reach the limit first; `PhoneMainStackTests` holds the app under test to a phone's size.
 

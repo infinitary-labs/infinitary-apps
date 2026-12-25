@@ -199,8 +199,13 @@ export function applySkippedPatches(root: string): PatchOutcome[] {
   return outcomes;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const root = process.cwd();
+/**
+ * Applies each skipped patch, saying which it applied and which fit neither
+ * way, and returns how many fit neither way. The build runs this too, since
+ * pnpm runs no postinstall when an install finds nothing to link, and a
+ * working copy left without a patch builds without it.
+ */
+export function sayAppliedSkippedPatches(root: string): number {
   let unfit = 0;
   for (const outcome of applySkippedPatches(root)) {
     const { name, version, patch } = outcome.dependency;
@@ -216,5 +221,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       );
     }
   }
-  if (unfit > 0) process.exit(1);
+  return unfit;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (sayAppliedSkippedPatches(process.cwd()) > 0) process.exit(1);
 }

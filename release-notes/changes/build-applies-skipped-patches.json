@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "build-applies-skipped-patches",
+      "reason": "The build applies any dependency patch an earlier install left out before it bundles, so a reused working copy builds as a fresh install does; only how the project is built changes."
+    }
+  ]
+}

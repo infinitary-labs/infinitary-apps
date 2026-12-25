@@ -175,6 +175,7 @@ async function world(options: { changes?: readonly string[] } = {}) {
       versions: { version: () => (reach.inReach ? version : undefined) },
       copies: { copiesOn: () => ({}) as never },
       policies: { of: () => undefined } as never,
+      orders: {} as never,
       newModels: async (providerId) => {
         modelNews();
         return slots.newModels(providerId);

@@ -443,8 +443,10 @@ and the files from outside in its hand-over folder.
 Those outputs are a command's in `command-output/`,
 a long tool answer's in `temp/answers/`,
 and those of the Claude client's background commands in its scratch (`temp/claude-<uid>/<project>/<session>/tasks/`).
-A steer no turn read stays in the `outbox.jsonl` of a task that ran on another computer,
-so that file is read too.
+A task that ran on another computer can also hold what its home never answered:
+a steer no turn read, in `outbox.jsonl`,
+and the end of a finished background command's output, in `jobs.json`.
+Both files are read too.
 The ledger names none of what was read in them,
 and some belong to tasks the record does not hold,
 so the first pass reads each folder whole and keeps,

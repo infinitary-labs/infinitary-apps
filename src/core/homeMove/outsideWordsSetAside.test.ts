@@ -216,21 +216,32 @@ describe("Google content in the task folders a move set aside on the first mate'
     expect(holding([calls], NOTE)).toEqual([true]);
   });
 
-  it("goes from the outputs and unread steers kept beside the conversation, and leaves a file the crewmate made", async () => {
+  it("goes from the outputs and steers kept beside the conversation, and leaves a file the crewmate made", async () => {
     const at = home();
     const text = `Reading the mail.\n${fenced(WORDS, READ_AT)}`;
     const unread = { type: "turn_ended", turn: 1, outcome: "interrupted", undelivered: [text] };
+    // Only the end of a finished command's output is kept, so the words' opening mark can be cut off.
+    const tail = `${text.slice(text.indexOf(WORDS))}\nReading the mail.`;
+    const ended = {
+      id: "0a1b2c3d",
+      command: "mail",
+      startedAt: READ_AT,
+      exit: { exitCode: 0, tail },
+    };
     const saved = {
       // A command's file takes only what its live output dropped, so its end, the closing mark too, is not there.
       "command-output/job-output-0a1b2c3d.txt": text.slice(0, text.indexOf(WORDS) + WORDS.length),
       "temp/answers/use_integration-0a1b2c3d.txt": text,
       "temp/claude-501/-work-shoot/5f0c1f0e/tasks/b1xcagmzo.output": text,
       "outbox.jsonl": `${JSON.stringify({ seq: 1, at: READ_AT, event: unread })}\n`,
+      "jobs.json": `${JSON.stringify([ended])}\n`,
     };
     const folders = PLACES.map((place) => join(at.homeData, "moved-away/joined-1", place, TASK));
     const files = folders.flatMap((folder) =>
       Object.entries(saved).map(([name, held]) => put(join(folder, name), held)),
     );
+    // Words cut before their opening mark are dated by when their file was written.
+    for (const file of files) utimesSync(file, new Date(READ_AT), new Date(READ_AT));
     const made = folders.map((folder) => put(join(folder, "temp/draft.txt"), text));
 
     at.clock.now = READ_AT + 30 * DAY - HOUR;

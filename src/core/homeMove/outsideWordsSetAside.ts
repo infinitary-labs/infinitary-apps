@@ -148,10 +148,17 @@ async function removeHandedOver(taskDir: string, files: Iterable<string>): Promi
 }
 
 /**
+ * What a computer that runs work keeps for its home beside a conversation,
+ * until the home answers: a steer no turn read (`turn_ended`), and the end
+ * of a finished background command's output (`PlacedJob.exit`).
+ */
+const UNANSWERED_FILES = ["outbox.jsonl", "jobs.json"];
+
+/**
  * The text files a set-aside task's words are in: its conversations, the
- * callbacks' answers and unread steers of one that ran on another computer,
- * and the outputs saved apart from a conversation. A file its crewmate made
- * is none of them.
+ * callbacks' answers of one that ran on another computer, the outputs saved
+ * apart from a conversation, and what its home never answered. A file its
+ * crewmate made is none of them.
  */
 async function wordFiles(dir: string): Promise<string[]> {
   const temp = join(dir, TEMP_DIR_NAME);
@@ -162,11 +169,12 @@ async function wordFiles(dir: string): Promise<string[]> {
     answersDir(temp),
     ...(await clientOutputs(temp)),
   ];
-  const outbox = join(dir, "outbox.jsonl");
-  return [
-    ...folders.flatMap((folder) => textFilesUnder(folder)),
-    ...((await kindAt(outbox)) === "file" ? [outbox] : []),
-  ];
+  const files = folders.flatMap((folder) => textFilesUnder(folder));
+  for (const name of UNANSWERED_FILES) {
+    const file = join(dir, name);
+    if ((await kindAt(file)) === "file") files.push(file);
+  }
+  return files;
 }
 
 /**

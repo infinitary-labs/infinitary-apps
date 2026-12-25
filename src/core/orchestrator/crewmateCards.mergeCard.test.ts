@@ -62,10 +62,7 @@ const PUSHED = "732a709e5b1c48d2a9f03e6c7d1b84a2f5e90c13";
 async function ready(
   checks: "green" | "pending" | "red" = "green",
   onGitHub = false,
-  extras: Pick<
-    SetupExtras,
-    "mergeDecision" | "copiesOf" | "mergePullRequest" | "mergeReview"
-  > = {},
+  extras: Pick<SetupExtras, "mergeDecision" | "copiesOf" | "mergePullRequest" | "mergeReview"> = {},
 ) {
   const crewmate = fakeCrewmate();
   let story: ChangePresentation | undefined;
@@ -1483,6 +1480,33 @@ describe("a merge the app took under a direction when the directions change", ()
       expect(h.raised()).toEqual([h.noteId]);
     });
 
+    /** One thing that may change while the note waits. */
+    const changeAfter = (
+      h: Awaited<ReturnType<typeof approvedThenPushed>>,
+      change: (typeof changes)[number],
+      turnOff: () => void,
+    ) => {
+      const { supervisor, tasks: record, taskId } = h.at;
+      ({
+        nothing: () => {},
+        "the direction revised in the captain's words": () => {
+          h.directions[0] = { ...tests, revision: 6 };
+        },
+        "the direction revised without the captain's words": () => {
+          h.directions[0] = { ...tests, revision: 6, heard: undefined };
+        },
+        "the direction retired": () => {
+          h.directions.shift();
+        },
+        "the merge question turned off": turnOff,
+        "the task set to ask first": () => {
+          const before = record.policiesOf(record.get(taskId));
+          record.updateFields(taskId, { policies: { autonomy: false } }, "firstmate");
+          supervisor.policiesChanged(taskId, { autonomy: false }, before);
+        },
+      })[change]();
+    };
+
     // INF-17474: the approval of the task's other pull request takes the place of the ended one.
     it.each([
       { when: "waited behind it", first: true },
@@ -1507,6 +1531,46 @@ describe("a merge the app took under a direction when the directions change", ()
       expect(h.raised().filter((ref) => ref === h.noteId)).toHaveLength(1);
       expect(h.raised().filter((ref) => ref?.includes("merge-meter"))).toEqual([h.noteId]);
     });
+
+    /**
+     * Formal verification, bounded: the same rule while another approval stands in the ended
+     * one's place, for both orders the two may come in and each thing that may then change.
+     */
+    const besideAnother = [true, false].flatMap((first) =>
+      (
+        [
+          ["nothing", true],
+          ["the direction revised in the captain's words", true],
+          ["the direction revised without the captain's words", false],
+          ["the direction retired", false],
+          ["the merge question turned off", false],
+          ["the task set to ask first", false],
+          ["the captain withdrawing the other approval", false],
+        ] as const
+      ).map(([change, held]) => ({ first, change, held })),
+    );
+
+    it.each(besideAnother)(
+      "beside another approval (waiting first: $first), $change - held $held",
+      async (given) => {
+        let use = true;
+        const h = await approvedThenPushed(["none"], () => use);
+        const { supervisor, taskId } = h.at;
+        if (given.first) await h.approveLabel();
+        h.push();
+        await h.run();
+        if (!given.first) await h.approveLabel();
+        expect(h.approval()).toMatchObject({ status: "standing", target: { prNumber: 8 } });
+        if (given.change === "the captain withdrawing the other approval")
+          supervisor.settling.approvals.revokeMergeAuthorization(taskId, "the captain withdrew it");
+        else
+          changeAfter(h, given.change, () => {
+            use = false;
+          });
+        await h.turn();
+        expect(h.place()).toEqual(given.held ? FOR_MERGE : { place: "on_stack" });
+      },
+    );
 
     it("stays off the stack when the app starts again before the newer version is offered", async () => {
       const h = await approvedThenPushed([]);
@@ -1567,27 +1631,11 @@ describe("a merge the app took under a direction when the directions change", ()
     it.each(unanswered)("ended by $end, $change $when it - held $held", async (given) => {
       let use = true;
       const h = await approvedThenPushed(["unsure"], () => use);
-      const { supervisor, tasks: record, taskId } = h.at;
-      const change = {
-        nothing: () => {},
-        "the direction revised in the captain's words": () => {
-          h.directions[0] = { ...tests, revision: 6 };
-        },
-        "the direction revised without the captain's words": () => {
-          h.directions[0] = { ...tests, revision: 6, heard: undefined };
-        },
-        "the direction retired": () => {
-          h.directions.shift();
-        },
-        "the merge question turned off": () => {
+      const { supervisor, taskId } = h.at;
+      const change = () =>
+        changeAfter(h, given.change, () => {
           use = false;
-        },
-        "the task set to ask first": () => {
-          const before = record.policiesOf(record.get(taskId));
-          record.updateFields(taskId, { policies: { autonomy: false } }, "firstmate");
-          supervisor.policiesChanged(taskId, { autonomy: false }, before);
-        },
-      }[given.change];
+        });
       if (given.when === "before") change();
       if (given.end === "a newer version") h.push();
       if (given.end === "another answer at its version") h.directions.push(sweep);
@@ -1669,6 +1717,38 @@ describe("the story note of a task set to merge on its own (INF-17474)", () => {
       .filter((event) => event.kind === "card_raised")
       .map((event) => event.ref);
     expect(raised).toEqual([noteId]);
+  });
+
+  it("keeps its own note when the crewmate offers another change of the task", async () => {
+    const at = await ready("green", true, {
+      mergePullRequest: async () => ({
+        ok: false,
+        text: "Cannot merge yet - a check is still running.",
+        notGreen: true,
+        stop: "checks",
+      }),
+    });
+    vi.mocked(at.supervisor.facts.taskAutonomy).mockReturnValue(true);
+    await at.call({ id: "merge-meter" });
+    await tick();
+    const noteId = at.tasks.get(at.taskId)?.delivery?.mergeAuthorization?.card.id ?? "";
+    await endTurn(at.crewmate, at.taskId);
+
+    await at.supervisor.steer.steerCrewmate(at.taskId, "Open the label's change too.");
+    await tick();
+    at.publish(2, PUSHED);
+    seedDelivery(at.tasks, at.taskId, { headSha: PUSHED, prNumber: 9, ci: "green" });
+    const answer = await at.call(
+      { id: "merge-label" },
+      {
+        did: ["Published the story on #9 and read it back."],
+        ready: { revision: 2, title: "The label reads true", head: PUSHED },
+      },
+    );
+    await tick();
+    expect(answer).not.toContain("so this revises it");
+    expect(at.cards().filter((card) => /merge-(meter|label)$/.test(card.id))).toHaveLength(2);
+    expect(at.supervisor.cards.get(noteId)?.title).toBe("The meter reads true");
   });
 });
 

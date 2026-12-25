@@ -7,7 +7,12 @@ import { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { HeldMergeFact } from "./heldMergeWake";
-import { candidateHead, standingApprovals, standingAuthorization } from "./mergeAuthorization";
+import {
+  candidateHead,
+  endedByNewWork,
+  standingApprovals,
+  standingAuthorization,
+} from "./mergeAuthorization";
 import { storyNoteMergeReceipt } from "./settleCardFacts";
 import { contributionStatusLine, hasMergeLine, receiptMergedLine } from "./settleWords";
 import { taskContributesUpstream } from "./workShape";
@@ -90,8 +95,8 @@ export class StoryNoteReads {
     )
       return false;
     const approvals = standingApprovals(record.delivery);
-    const front = record.delivery?.mergeAuthorization;
-    if (front && this.host.mayApproveAgain(record, front)) approvals.push(front);
+    for (const ended of endedByNewWork(record.delivery?.mergeAuthorization))
+      if (this.host.mayApproveAgain(record, ended)) approvals.push(ended);
     // Removing the merge button makes a new offer in the same card lifecycle. The approval still belongs to that card, including on a quick task with no published story.
     const directed =
       record.pendingSettle?.direction?.cardId === card.id ||

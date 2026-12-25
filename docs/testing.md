@@ -91,8 +91,6 @@ Record the version, selection reasons, files or parts, required platforms or dev
   The installed-update fixture test also runs when the branch's lockfile diff changes an `@electron/asar` entry or resolution, not for unrelated dependency updates.
   These links add no readers for unrelated changes and leave edited tests to their three rounds.
   `src/core/pi/cardLint.ts` selects the tests that pin its refusals and reach it only through a harness: the first mate's refusal of a card beside a crewmate's card (`firstmateAgent.actions.test.ts`, `firstmateAgent.delivery.test.ts` and `firstmateAgent.deliveryCards.test.ts`), its note and unknown task refusals (`firstmateAgent.capture.test.ts`), and the crew's merge-looking action and action count refusals (`cardActions.merge.test.ts` and `crewmateCards.completion.test.ts`).
-  `src/core/axi/appToolSwitch.ts` selects `src/core/core.lineWait.test.ts`, which pins a command name the started core serves the first mate.
-  `src/shared/showActions.ts` selects `src/core/pi/cardTool.test.ts`, which pins the refusal that lists its Settings section names.
   `src/core/orchestrator/cardDecisionActions.ts` selects the automatic decision tests, which drive it through the crew harness.
   So is the reply side split out of `CardActions`, `src/core/orchestrator/cardReplies.ts`, which only `cardActions.ts` imports, to the tests an edit to that code selected while it lived in `cardActions.ts`.
   The owners `TaskService` keeps behind its own methods, `src/core/tasks/recordCloses.ts`, `src/core/tasks/crewFilings.ts` and `src/core/tasks/taskCardClicks.ts`, are linked too, to the tests that drive their close and drop, filings and task card clicks through it.

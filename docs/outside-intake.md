@@ -614,6 +614,10 @@ hard to read or wrongly worded,
 or a step that fails while another way to the same end works.
 Unsure about 1 or 3 means not high;
 unsure about 2 means high.
+A report seldom says that no way around exists,
+so its silence on that is no doubt about 1:
+when the facts say the person could not finish,
+the bug is not high only if you can name the way around that works.
 
 Judge from the digest's facts alone:
 what happened,

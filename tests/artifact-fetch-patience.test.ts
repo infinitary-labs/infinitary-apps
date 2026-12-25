@@ -28,12 +28,14 @@ const wait = linuxPackages.jobs["build-arm64"].steps.find(
  * The job's results service: each answer of `answers` in turn, then the last
  * one again. "drop" ends the connection with no answer, as a runner that
  * lost GitHub sees it; a number is that HTTP status. Once the runner reached
- * GitHub again, the service's own address answers 404.
+ * GitHub again, the service's own address answers 404. `beforeAnswer` runs as
+ * each request arrives, for a case that says how long an answer takes.
  */
-async function standIn(answers: Array<number | "drop">) {
+async function standIn(answers: Array<number | "drop">, beforeAnswer?: () => void) {
   const asked: string[] = [];
   const server: Server = createServer((request, response) => {
     asked.push(`${request.method} ${request.url}`);
+    beforeAnswer?.();
     const answer = answers[Math.min(asked.length, answers.length) - 1];
     if (answer === "drop") request.socket.destroy();
     else response.writeHead(answer ?? 404).end();
@@ -91,9 +93,9 @@ describe("the wait after a failed catalog fetch", () => {
 
   it("lets the fetch try once more, with a warning, once its patience is spent", async () => {
     // The wait rounds what it waited to whole seconds, and a busy machine takes half a second to
-    // lose one connection, so the clock it reads stands still.
+    // lose one connection, so only the stand-in moves the clock it reads.
     vi.useFakeTimers({ toFake: ["Date"] });
-    service = await standIn(["drop"]);
+    service = await standIn(["drop"], () => vi.setSystemTime(Date.now() + 2_000));
     const { warnings } = await runWait({
       ACTIONS_RESULTS_URL: service.url,
       // Ten minutes on a runner.
@@ -103,7 +105,7 @@ describe("the wait after a failed catalog fetch", () => {
     expect(service.asked).toEqual(["GET /"]);
     expect(warnings).toEqual([
       {
-        message: expect.stringMatching(/^It answered \S+ after 0s; the fetch tries once more\.$/),
+        message: expect.stringMatching(/^It answered \S+ after 2s; the fetch tries once more\.$/),
         title: "GitHub's artifact service still does not answer",
       },
     ]);

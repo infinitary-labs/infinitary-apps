@@ -39,14 +39,11 @@ export function placePanelToolDescription(mode?: AppToolWordsMode): string {
   ].join(" ");
 }
 
-export function capturePanelToolDescription(mode?: AppToolWordsMode): string {
-  return [
-    "Screenshot a personal panel at rail width, in the dark theme and the light theme; returns both images and their files.",
-    `It photographs your version drawn out of sight until ${appTool("place_panel", mode)} puts it on the captain's rail, then the panel docked.`,
-    "The panel must be drawable: compiled, and its presence rule satisfied.",
-    "Pass id: the extension's directory name.",
-  ].join(" ");
-}
+export const CAPTURE_PANEL_TOOL_DESCRIPTION = [
+  "Screenshot a personal panel at rail width, in the dark theme and the light theme; returns both images and their files.",
+  "The panel must be drawable: compiled, and its presence rule satisfied.",
+  "Pass id: the extension's directory name.",
+].join(" ");
 
 export function renderCaptureText(result: PanelCaptureResult): string {
   if (!result.ok) return `Could not capture "${result.id}": ${result.reason}.`;
@@ -126,11 +123,11 @@ export function placePanelToolFor(mode?: AppToolWordsMode) {
 }
 
 /** A capture's images ride beside its text, on either runtime. */
-export function capturePanelToolFor(mode?: AppToolWordsMode) {
+export function capturePanelToolFor() {
   return crewmateTool({
     name: CAPTURE_PANEL_TOOL_NAME,
     label: "Capture panel",
-    description: capturePanelToolDescription(mode),
+    description: CAPTURE_PANEL_TOOL_DESCRIPTION,
     parameters: Type.Object({
       id: Type.String({ description: "The extension's directory name" }),
     }),

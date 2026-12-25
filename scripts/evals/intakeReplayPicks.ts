@@ -44,8 +44,8 @@ const DIGEST_23 = [
 
 /**
  * One plan offer as a proposer's asks entry lists it ("The proposals"), with the whole reply under
- * each choice as the proposer drafted and checked it. An entry that only described its replies left
- * the picks seat writing and checking them itself, which took requests the real step never spends.
+ * each choice as the proposer drafted and checked it. An entry that only describes its replies leaves
+ * the picks seat to write and check them all, requests the real step never spends.
  */
 const offer = (n: number, what: string) =>
   [
@@ -168,6 +168,8 @@ export const evaluation = {
   cases: picksCases,
   host: intakeHost,
   toolResultBytes: 8_192,
+  // A card with all 8 places takes 8,000 to 9,500 tokens, written in one answer.
+  builderOutputTokens: 16_384,
   builderCalls: 16,
   runCalls: 48,
   runInputTokens: 20_000_000,

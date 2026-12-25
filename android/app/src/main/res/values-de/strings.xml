@@ -3937,6 +3937,7 @@
     <string name="panelChangeIntegrationSettings">Einstellungen einer Integration</string>
     <string name="panelChangeKeptJobCheck">Behaltenen Auftrag prüfen</string>
     <string name="panelChangeLanguage">Sprache</string>
+    <string name="panelChangeLiveVoiceStyle">Wie Anrufe klingen</string>
     <string name="panelChangeModelPins">Welches Modell jede Art von Aufgabe nutzt</string>
     <string name="panelChangeModelsCheck">Nach neuen Modellen suchen</string>
     <string name="panelChangeNoDelete">Ein Panel löscht nie etwas von dir. Nichts wurde geändert.</string>

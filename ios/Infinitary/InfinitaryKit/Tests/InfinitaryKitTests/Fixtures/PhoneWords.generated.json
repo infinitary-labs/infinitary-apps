@@ -3221,6 +3221,7 @@
   {"said":{"m":"panelChangeIntegrationSettings"},"words":"An integration's settings"},
   {"said":{"m":"panelChangeKeptJobCheck"},"words":"Check a kept job"},
   {"said":{"m":"panelChangeLanguage"},"words":"Language"},
+  {"said":{"m":"panelChangeLiveVoiceStyle"},"words":"How calls sound"},
   {"said":{"m":"panelChangeModelPins"},"words":"Which model each kind of task uses"},
   {"said":{"m":"panelChangeModelsCheck"},"words":"Check for new models"},
   {"said":{"m":"panelChangeNoDelete"},"words":"A panel never deletes anything of yours. Nothing was changed."},

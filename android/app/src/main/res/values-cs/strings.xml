@@ -4207,6 +4207,7 @@
     <string name="panelChangeIntegrationSettings">Nastavení integrace</string>
     <string name="panelChangeKeptJobCheck">Zkontrolovat uloženou úlohu</string>
     <string name="panelChangeLanguage">Jazyk</string>
+    <string name="panelChangeLiveVoiceStyle">Jak zní hovory</string>
     <string name="panelChangeModelPins">Který model používá každý druh úkolu</string>
     <string name="panelChangeModelsCheck">Vyhledat nové modely</string>
     <string name="panelChangeNoDelete">Panel nikdy nic vašeho nemaže. Nic se nezměnilo.</string>

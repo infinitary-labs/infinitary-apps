@@ -4207,6 +4207,7 @@
     <string name="panelChangeIntegrationSettings">Настройки интеграции</string>
     <string name="panelChangeKeptJobCheck">Проверить оставленное задание</string>
     <string name="panelChangeLanguage">Язык</string>
+    <string name="panelChangeLiveVoiceStyle">Как звучат звонки</string>
     <string name="panelChangeModelPins">Какую модель использует каждый вид задач</string>
     <string name="panelChangeModelsCheck">Проверить наличие новых моделей</string>
     <string name="panelChangeNoDelete">Панель никогда не удаляет ваши данные. Ничего не изменено.</string>

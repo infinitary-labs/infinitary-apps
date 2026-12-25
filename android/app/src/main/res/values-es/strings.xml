@@ -4072,6 +4072,7 @@
     <string name="panelChangeIntegrationSettings">Los ajustes de una integración</string>
     <string name="panelChangeKeptJobCheck">Comprobar un trabajo conservado</string>
     <string name="panelChangeLanguage">Idioma</string>
+    <string name="panelChangeLiveVoiceStyle">Cómo suenan las llamadas</string>
     <string name="panelChangeModelPins">Qué modelo usa cada tipo de tarea</string>
     <string name="panelChangeModelsCheck">Buscar modelos nuevos</string>
     <string name="panelChangeNoDelete">Un panel nunca borra nada tuyo. No se cambió nada.</string>

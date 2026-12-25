@@ -3802,6 +3802,7 @@
     <string name="panelChangeIntegrationSettings">連携の設定</string>
     <string name="panelChangeKeptJobCheck">保持中のジョブを確認</string>
     <string name="panelChangeLanguage">言語</string>
+    <string name="panelChangeLiveVoiceStyle">通話の声と話し方</string>
     <string name="panelChangeModelPins">タスクの種類ごとのモデル</string>
     <string name="panelChangeModelsCheck">新しいモデルを確認</string>
     <string name="panelChangeNoDelete">パネルがあなたのものを削除することはありません。何も変更されていません。</string>

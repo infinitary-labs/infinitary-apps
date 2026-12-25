@@ -71,3 +71,8 @@ The Gemini voices read a description of the `work` tool that names a lasting wis
 `src/core/prompts/liveVoiceCall.ts`),
 since Gemini 3.8 Live kept it to itself under the instructions alone.
 The other voices read one without it: with it, Grok Voice started work for "Can you speak a bit slower?", which is about this call alone.
+Activity names only what a change changed, a speaker by its model and id,
+since the value read back holds the speaker inside the picked model (`trailOf`,
+`src/shared/liveVoiceStyleActions.ts`);
+a setting put back within its settled run leaves no line.
+A panel from elsewhere that may change these settings names them "How calls sound" on its consent card.

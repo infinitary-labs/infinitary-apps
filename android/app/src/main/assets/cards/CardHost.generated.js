@@ -120047,6 +120047,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Language`;
   }
+  function panelChangeLiveVoiceStyle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كيف يبدو الصوت في المكالمات`;
+      case "cs":
+        return `Jak zní hovory`;
+      case "de":
+        return `Wie Anrufe klingen`;
+      case "es":
+        return `Cómo suenan las llamadas`;
+      case "fr":
+        return `Le son de la voix pendant les appels`;
+      case "ja":
+        return `通話の声と話し方`;
+      case "ko":
+        return `통화가 들리는 방식`;
+      case "pl":
+        return `Jak brzmią połączenia`;
+      case "pt-BR":
+        return `Como as ligações soam`;
+      case "ru":
+        return `Как звучат звонки`;
+      case "vi":
+        return `Âm sắc giọng nói trong cuộc gọi`;
+      case "zh-Hans":
+        return `通话的声音效果`;
+      case "zh-Hant":
+        return `通話的聲音效果`;
+      case "en-XA":
+        return `[Ĥöŵ çáļļš šöûñð ~~~~~]`;
+      case "ar-XB":
+        return `‮How calls sound‬`;
+    }
+    return `How calls sound`;
+  }
   function panelChangeModelPins() {
     switch (currentLanguage()) {
       case "ar":
@@ -331933,6 +331968,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeIntegrationSettings,
     panelChangeKeptJobCheck,
     panelChangeLanguage,
+    panelChangeLiveVoiceStyle,
     panelChangeModelPins,
     panelChangeModelsCheck,
     panelChangeNoDelete,
@@ -340318,6 +340354,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeIntegrationSettings": [],
     "panelChangeKeptJobCheck": [],
     "panelChangeLanguage": [],
+    "panelChangeLiveVoiceStyle": [],
     "panelChangeModelPins": [],
     "panelChangeModelsCheck": [],
     "panelChangeNoDelete": [],

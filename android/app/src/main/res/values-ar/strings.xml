@@ -4477,6 +4477,7 @@
     <string name="panelChangeIntegrationSettings">إعدادات تكامل</string>
     <string name="panelChangeKeptJobCheck">فحص مهمة محفوظة</string>
     <string name="panelChangeLanguage">اللغة</string>
+    <string name="panelChangeLiveVoiceStyle">كيف يبدو الصوت في المكالمات</string>
     <string name="panelChangeModelPins">النموذج لكل نوع من المهام</string>
     <string name="panelChangeModelsCheck">التحقق من نماذج جديدة</string>
     <string name="panelChangeNoDelete">لا تحذف اللوحة أي شيء يخصك أبدًا. لم يتغير شيء.</string>

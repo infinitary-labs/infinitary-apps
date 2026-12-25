@@ -1,6 +1,6 @@
 import type { ActionLine } from "./actions";
 import type { LiveVoiceView } from "./liveVoice";
-import { liveVoiceStyleSetSchema } from "./liveVoiceStyle";
+import { type LiveVoiceStyleSet, liveVoiceStyleSetSchema } from "./liveVoiceStyle";
 
 /** The settings a request changed, in the words of its saved title. */
 function doneParts(v: Record<string, unknown>): string[] {
@@ -13,6 +13,39 @@ function doneParts(v: Record<string, unknown>): string[] {
     // i18n-exempt: an operation's saved title, written in English like every catalog line's done
     ...(speaker ? [`${speaker.model} voice ${speaker.speaker ?? "standard"}`] : []),
   ];
+}
+
+/** Which of a request's settings changed, each with what it was; null when none did. */
+function changedOf(
+  sent: LiveVoiceStyleSet,
+  before: LiveVoiceView,
+): { now: LiveVoiceStyleSet; was: Record<string, unknown> } | null {
+  const now: LiveVoiceStyleSet = {};
+  const was: Record<string, unknown> = {};
+  const style = before.style;
+  if (sent.pace !== undefined && sent.pace !== style?.pace) {
+    now.pace = sent.pace;
+    was.pace = style?.pace;
+  }
+  if (sent.wait !== undefined && sent.wait !== style?.wait) {
+    now.wait = sent.wait;
+    was.wait = style?.wait;
+  }
+  if (sent.speaker) {
+    const { source, model } = sent.speaker;
+    // The view holds only the picked model's speaker, so a change to another model's always counts.
+    const pick =
+      style?.pick?.source === source && style.pick.model === model ? style.pick : undefined;
+    // A model's standard speaker is saved, and read back, as none.
+    const chosen = (id: string | null) => (id === pick?.standard ? null : id);
+    const speaker = chosen(sent.speaker.speaker);
+    const earlier = pick && chosen(pick.speaker);
+    if (speaker !== earlier) {
+      now.speaker = { source, model, speaker };
+      was.speaker = pick && { source, model, speaker: earlier };
+    }
+  }
+  return Object.keys(now).length ? { now, was } : null;
 }
 
 /**
@@ -60,6 +93,19 @@ export const liveVoiceStyleLines = {
           : {}),
       };
     },
+    // The value read back holds the voice inside the picked model, so its line would never name one.
+    trailOf: ([sent], _result, before) => {
+      const changed = changedOf(sent as LiveVoiceStyleSet, before as LiveVoiceView);
+      return changed && { ...changed.now, was: changed.was };
+    },
+    settlesAs: ({ was, ...now }) => ({
+      target: [
+        ...Object.keys(now),
+        (now.speaker as { model: string } | undefined)?.model ?? "",
+      ].join("/"),
+      from: was,
+      to: now,
+    }),
     // i18n-exempt: an operation's saved title, written in English like every catalog line's done
     done: (v) => `set calls to ${doneParts(v).join(", ")}`,
   },

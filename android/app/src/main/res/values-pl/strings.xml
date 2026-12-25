@@ -4207,6 +4207,7 @@
     <string name="panelChangeIntegrationSettings">Ustawienia integracji</string>
     <string name="panelChangeKeptJobCheck">Sprawdzenie zachowanego procesu</string>
     <string name="panelChangeLanguage">Język</string>
+    <string name="panelChangeLiveVoiceStyle">Jak brzmią połączenia</string>
     <string name="panelChangeModelPins">Którego modelu używa każdy rodzaj zadania</string>
     <string name="panelChangeModelsCheck">Sprawdzenie nowych modeli</string>
     <string name="panelChangeNoDelete">Panel nigdy nie usuwa niczego, co należy do ciebie. Niczego nie zmieniono.</string>

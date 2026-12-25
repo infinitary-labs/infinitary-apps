@@ -3802,6 +3802,7 @@
     <string name="panelChangeIntegrationSettings">整合的設定</string>
     <string name="panelChangeKeptJobCheck">檢查保留的作業</string>
     <string name="panelChangeLanguage">語言</string>
+    <string name="panelChangeLiveVoiceStyle">通話的聲音效果</string>
     <string name="panelChangeModelPins">每類任務使用的模型</string>
     <string name="panelChangeModelsCheck">檢查新模型</string>
     <string name="panelChangeNoDelete">面板從不刪除你的任何內容。沒有任何更改。</string>

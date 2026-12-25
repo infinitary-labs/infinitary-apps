@@ -3802,6 +3802,7 @@
     <string name="panelChangeIntegrationSettings">연동 설정</string>
     <string name="panelChangeKeptJobCheck">유지 중인 작업 확인</string>
     <string name="panelChangeLanguage">언어</string>
+    <string name="panelChangeLiveVoiceStyle">통화가 들리는 방식</string>
     <string name="panelChangeModelPins">작업 종류별 모델</string>
     <string name="panelChangeModelsCheck">새 모델 확인</string>
     <string name="panelChangeNoDelete">패널은 내 것을 절대 삭제하지 않아요. 아무것도 바뀌지 않았어요.</string>

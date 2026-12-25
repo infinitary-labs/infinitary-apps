@@ -4072,6 +4072,7 @@
     <string name="panelChangeIntegrationSettings">Les réglages d’une intégration</string>
     <string name="panelChangeKeptJobCheck">Vérifier une tâche conservée</string>
     <string name="panelChangeLanguage">Langue</string>
+    <string name="panelChangeLiveVoiceStyle">Le son de la voix pendant les appels</string>
     <string name="panelChangeModelPins">Le modèle de chaque type de tâche</string>
     <string name="panelChangeModelsCheck">Rechercher de nouveaux modèles</string>
     <string name="panelChangeNoDelete">Un panneau ne supprime jamais rien qui vous appartient. Rien n’a été modifié.</string>

@@ -4072,6 +4072,7 @@
     <string name="panelChangeIntegrationSettings">As configurações de uma integração</string>
     <string name="panelChangeKeptJobCheck">Verificar um trabalho mantido</string>
     <string name="panelChangeLanguage">Idioma</string>
+    <string name="panelChangeLiveVoiceStyle">Como as ligações soam</string>
     <string name="panelChangeModelPins">Qual modelo cada tipo de tarefa usa</string>
     <string name="panelChangeModelsCheck">Verificar novos modelos</string>
     <string name="panelChangeNoDelete">Um painel nunca apaga nada seu. Nada foi alterado.</string>

@@ -3802,6 +3802,7 @@
     <string name="panelChangeIntegrationSettings">Cài đặt của một tích hợp</string>
     <string name="panelChangeKeptJobCheck">Kiểm tra một công việc đã lưu</string>
     <string name="panelChangeLanguage">Ngôn ngữ</string>
+    <string name="panelChangeLiveVoiceStyle">Âm sắc giọng nói trong cuộc gọi</string>
     <string name="panelChangeModelPins">Mô hình mà từng loại tác vụ sử dụng</string>
     <string name="panelChangeModelsCheck">Kiểm tra mô hình mới</string>
     <string name="panelChangeNoDelete">Bảng không bao giờ xóa bất kỳ dữ liệu nào của bạn. Không có gì thay đổi.</string>

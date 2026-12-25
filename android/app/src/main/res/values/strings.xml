@@ -3937,6 +3937,7 @@
     <string name="panelChangeIntegrationSettings">An integration\'s settings</string>
     <string name="panelChangeKeptJobCheck">Check a kept job</string>
     <string name="panelChangeLanguage">Language</string>
+    <string name="panelChangeLiveVoiceStyle">How calls sound</string>
     <string name="panelChangeModelPins">Which model each kind of task uses</string>
     <string name="panelChangeModelsCheck">Check for new models</string>
     <string name="panelChangeNoDelete">A panel never deletes anything of yours. Nothing was changed.</string>

@@ -2,9 +2,9 @@ import Foundation
 import os
 
 /// One card's words in the phone's language, each worked out once (docs/ios.md, "What may run on the main thread"):
-/// finding the facts they were saved from searches the card's whole body, which every redraw of Home did for every open
-/// card's title. Every copy of a card shares one, and so does the same card in the next push (`PhoneFrame`). The body
-/// never changes under it, since a card with another body is another value.
+/// finding the facts they were saved from searches the card's whole body. Every copy of a card shares one, and so does the
+/// same card in the next push (`PhoneFrame`). The body never changes under it, since a card with another body is another
+/// value.
 final class PhoneCardWorded: Sendable {
     private struct Word { let text: String, said: PhoneJSON, inBody: Bool, words: String }
     private struct Kept {

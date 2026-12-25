@@ -90,7 +90,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `cards.choice-2`, Press the second choice | window, run by the shell page | ⌘2 |
 | `cards.choice-3`, Press the third choice | window, run by the shell page | ⌘3 |
 | `cards.choice-4`, Press the fourth choice | window, run by the shell page | ⌘4 |
-| `cards.review-model`, Choose a model for this card's review | window, run by the shell page | ⌥⌘2 (Ctrl+Alt+2 on Linux; critique, review and level find it too); opens the model menu of the shown card's Critique or Review carefully, the ⌘2 button on a ready plan card and a merge card, and is refused on a card with neither (docs/delivery-rigor.md, "Choosing the model that reviews") |
+| `cards.review-model`, Choose a model for this card's review | window, run by the shell page | ⌥⌘2 (Ctrl+Alt+2 on Linux; critique, advise, review and level find it too); opens the model menu of the shown card's Critique, Advise or Review carefully, the ⌘2 button on a ready plan card, a Review finding card and a merge card, and is refused on a card with none (docs/delivery-rigor.md, "Choosing the model that reviews") |
 | `regions.next`, Go to the next part of the window | window, run by the shell page | F6 |
 | `regions.previous`, Go to the previous part of the window | window, run by the shell page | ⇧F6 |
 | `regions.left`, `regions.down`, `regions.up`, `regions.right`, Go to the part of the window on the left, below, above or on the right | window, run by the shell page | none: chosen by name or given a key |
@@ -352,7 +352,7 @@ The main process's own commands, the size keys, are never refused by the page.
   On Linux Ctrl takes ⌘'s place.
   A fifth button has no key.
   On a merge card, the key for Discard opens the same inline question as a click, with focus on Cancel.
-  Critique and Review carefully carry a chevron of their own beside their words:
+  Critique, Advise and Review carefully carry a chevron of their own beside their words:
   a Tab stop after the button,
   where ↓ opens the model menu,
   Delete or Backspace clears a pick and Esc in the menu returns to the chevron (`cards.review-model` opens it from anywhere in the window).

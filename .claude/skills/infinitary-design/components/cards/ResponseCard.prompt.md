@@ -94,7 +94,7 @@ A fifth choice has no key.
 Notes, past cards and buttons inside the body show none.
 The drawn key is hidden from assistive technology; the button names it in `aria-keyshortcuts`.
 Hints follow the installed keys and this computer's key words.
-Critique on a ready plan card and Review carefully on a merge card are split buttons with a model menu (`Button.prompt.md`, "A split button"): the words half is the footer choice and keeps its key, and the chevron is a Tab stop after it.
+Critique on a ready plan card, Advise on a Review finding card and Review carefully on a merge card are split buttons with a model menu (`Button.prompt.md`, "A split button"): the words half is the footer choice and keeps its key, and the chevron is a Tab stop after it.
 A pick reads in the button, "Critique with" and the model's name in `--accent`; the button keeps its words whole, so a long name moves the footer to another row rather than splitting a word.
 Migration 73 removes saved non-closing actions from open cards and returns cards left streaming to ready.
 Every remaining footer action closes its card; changes come by reply.

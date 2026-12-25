@@ -1579,7 +1579,7 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
   `cardParts` (`src/core/orchestrator/cardChanges.ts`) reads a body through htmlparser2, the shape lint's parser: a part is the outermost paragraph (`p`, `pre`, `blockquote`), list item (`li`, `dt`, `dd`), table row, figure (`figure`, or a lone `img`, `svg`, `canvas`, `picture`) or question (`fieldset`, `label`, a `role="group"` or `radiogroup` container).
   Headings, containers and bare text only hold parts.
   Two parts match when their markup does - tag names, attributes in any order, text with whitespace collapsed - as a multiset, so a part that only moved is not new.
-  The name of a host picture copy (a fresh random name on every call), the host's fact strip and follow-up rows, and a plan card's Critique line and button (`docs/delivery-rigor.md`, "Critiquing a plan") are ignored.
+  The name of a host picture copy (a fresh random name on every call), the host's fact strip and follow-up rows, a plan card's Critique line and button, and a Review finding card's Advice line, advice block and Advise button (`docs/delivery-rigor.md`, "Critiquing a plan" and "Advising on review findings") are ignored.
 - **What the captain sees.**
   The snapshot carries `Card.changes`: when the shown version was written, how many parts are new and how many of the seen version's parts are gone, and where each new part starts in the body.
   The card's head draws "Revised 14:02 · 2 parts new · 1 removed" under the title; the body's frame draws a 2 px accent bar beside each new part, in a gutter it borrows from the card's padding so the text does not move (`cardBodyMarkup`, `CARD_CHANGES_STYLE`).
@@ -1743,6 +1743,7 @@ Its head names the review task, as every crewmate card's does, and the card's st
 The checks, their causes and the review's own verdict bear on the merge, so they stay on the builder's merge card and never pull the eye from the card's question.
 The captain's choice goes to the builder the review reads, and a reply under the card goes to the reviewer.
 The question is the builder's: it outlives the review's passing close, keeps the builder's merge from closing the task while it stands, and leaves with the builder.
+The host adds Advise beside its default, which asks another model whether each finding is right and which option to pick; the reviewer then revises this same card, moving `data-inf-recommended`, adding an option with its tradeoff row or withdrawing a finding, and folds the advice under Advice (`docs/delivery-rigor.md`, "Advising on review findings").
 The first mate may still pass `review_task_id` with its builder's `task_id` when it puts a blocked review to the captain (INF-63, accepted direction B); the host refuses a missing or unrelated review, and the card is the first mate's own, headed first mate with no task key (INF-2714).
 The native phone reader shows the same label without running the body or offering buttons.
 

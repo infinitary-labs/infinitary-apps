@@ -366,14 +366,44 @@ The host redraws it with the button through `refreshPlanCard` on the press, the 
 The host sends the findings to an idle planner as a steer that starts its turn, and to a running one into that turn.
 The critic's words and its answer shape are scored by the evaluation kept in `tests/plan-critique-eval/`, so a later wording is scored the same way.
 
+### Advising on review findings
+
+A reviewer's own Review finding card with a choice open carries an Advise button left of its default choice, keyed ⌘2, in every catalog language.
+Such a card is an independent review's (`host:review`) decision with exactly one default and no host effect or care (`advisedBuilder` in `src/core/orchestrator/reviewAdvices.ts`), so the first mate's card about a blocked review and a merge card carry none.
+The host adds the button as the card goes up (`withReviewAdvice`), as an action with `advise: true`; no agent declares it, a body's script cannot press it, and Decide automatically and a phone's swipe never press it (`asksSecondRead` in `src/shared/reviewAdvice.ts`, which Critique shares).
+The button is away while advice runs and once advice read the version shown, and reads Advise again once finished advice read an earlier one.
+The advice is kept on the builder the card asks about, not on its review, because the card outlives the review (`delivery.reviewAdvice`, one entry for each finding card still up, with the version its reviewer declared).
+
+The press closes, approves and files nothing.
+It sends the card away and brings it back once, by the same hold as Critique's (`secondReadHolds` in `critiqueHold.ts`): after the reviewer's turn that answers the advice; at once when the advice did not run, when it cannot reach the reviewer or when the review has closed; at the background-job bound after the press at the latest; and when a person opens it early.
+The press writes Advice started in the card's thread and on the feed, and the builder's row says the advice runs, with its model (`WorkPosture.advice`).
+Answering the card while its advice runs stops the advice.
+
+The advice is a read-only review child of the reviewer, `kind_source: host:review-advice` (`IntakeAdvice.commissionAdvice`, `src/core/orchestrator/intakeAdvice.ts`), whose basis is the builder, in a fresh copy of the builder's change at the version the findings read.
+Its brief carries the captain's words, the builder's goal, approved plan and report, the finding card whole as a file, its thread, the findings as the review recorded them and the words sent with the press, and never the builder's or the reviewer's session.
+Its model is the one picked on the button's menu, otherwise the reviewer question's, then the usual review route, which prefers a provider other than both the reviewer's and the builder's, then one other than the reviewer's (`reviewAvoids`).
+With no model to take it, nothing starts and the card's line says so.
+
+Its one report carries a typed verdict (`REVIEW_ADVICE_VERDICT_SCHEMA`): advised or blocked and, for each question by its control name, whether the finding is correct (yes, partly or no) with evidence, the option it would pick, up to two new options with their size, and one sentence why.
+A card whose body asks no question of its own is one question, `choice`, whose options are the card's buttons.
+The host records the counts, sends the advice to the reviewer once in a `review-advice` notice and closes the advice.
+The reviewer revises the same card: where it agrees it moves Recommended, adds the option with its tradeoff row, or withdraws a wrong finding into what it settled without asking; where it disagrees it says why under the question; and a folded Advice section holds each point with what it did about it.
+A review's passing close keeps its running advice, as it keeps its card; with no reviewer left to answer, the card shows the advice unchanged in a block at the body's end, where a new option is chosen by writing it in.
+The builder's close ends the advice with the card.
+
+The card carries one Advice line once the captain pressed Advise, in the app's words: running with the model, done with the model and its counts (findings, correct ones, picks that differ from the recommended option, new options), done on an earlier version, or not run and why.
+The host redraws the line, the button and the unanswered advice through `refreshFindingCard`.
+The code-review machinery leaves the advice out, as it does a critique (`isHostAssessment`).
+The advisor's words and its answer shape are scored by the evaluation kept in `tests/review-advice-eval/`.
+
 ### Choosing the model that reviews
 
-Critique on a ready plan card and Review carefully on a merge card are split buttons:
+Critique on a ready plan card, Advise on a Review finding card and Review carefully on a merge card are split buttons:
 one pill whose border wraps the words and a chevron segment,
 parted by a hairline (design skill Button,
 "A split button";
 `ReviewModelSplit` in `src/renderer/src/cards/ReviewModelSplit.tsx`).
-The host marks no action for it: the two host-only buttons, `critique` and `care: reviewed`, carry the menu (`hasModelMenu` in `src/shared/reviewModels.ts`), so no agent can add one.
+The host marks no action for it: the three host-only buttons, `critique`, `advise` and `care: reviewed`, carry the menu (`hasModelMenu` in `src/shared/reviewModels.ts`), so no agent can add one.
 The words half presses as it always has; the chevron is its own Tab stop that opens the menu, as ↓ on it and `cards.review-model` (⌥⌘2) do.
 The menu reuses the record's model menu (docs/task-record.md,
 "The model menu"):
@@ -387,11 +417,11 @@ The host reads it where the run would go,
 with the start's own provider avoidance (`inf:cards:review-models`,
 `ReviewModelMenu` in `src/core/orchestrator/reviewModelMenu.ts`):
 a level's Auto adds "by your standing direction" when a direction picked it,
-the planner's model is tagged Planned this and the builder's Built this,
+the planner's model is tagged Planned this, the builder's Built this and, on Advise, the reviewer's Reviewed this,
 and a model that cannot take the run is dim with the record menu's reason.
 The answer a direction gives is kept two minutes per card, so reopening the menu asks no model again.
 
-A pick starts nothing: the button reads "Critique with" or "Review carefully with" and the model's name in the accent color, or "at" a level for a level's Auto, and the menu checks it.
+A pick starts nothing: the button reads "Critique with", "Advise with" or "Review carefully with" and the model's name in the accent color, or "at" a level for a level's Auto, and the menu checks it.
 Choosing Auto, or Delete or Backspace on the chevron, clears it.
 The pick is part of the card's unsent draft,
 so it shows in every window that shows the card a moment later,
@@ -403,7 +433,7 @@ It holds on that card only.
 The press sends it as `reviewModel` on the action's value (`review-model-menu` contract change).
 A named model runs as named, with no reviewer question; a level routes at that level, where a standing direction may still prefer a model.
 A picked model the menu no longer lists as able to take the run starts nothing:
-the Critique line says it did not run on that model and why,
+the Critique or Advice line says it did not run on that model and why,
 and Review carefully undoes the press as any start it cannot carry out.
 A phone, and a window controlling a first mate's computer on an older version, draw no chevron and press as Auto.
 

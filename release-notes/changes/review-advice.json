@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "review-advice",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Ask another model for advice on a review's findings",
+      "body": "When an independent review asks you what to do about something it found, its card now has an Advise button beside its main choice. Press it and another model reads the change and says, for each question, whether the finding is correct, which option it would pick and whether a better one is missing. Nothing is answered: the card leaves your stack and comes back once the reviewer has weighed the advice, with its recommendation changed where it agrees and the advice folded in. The arrow beside Advise chooses the model. It works on the iPhone, iPad and Android apps too, where the app chooses the model.",
+      "picture": {
+        "dark": "review-advice-dark.webp",
+        "light": "review-advice-light.webp",
+        "alt": ""
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

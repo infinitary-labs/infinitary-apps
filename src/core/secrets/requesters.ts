@@ -27,6 +27,11 @@ export class UseRequesters {
     return true;
   }
 
+  /** A task asked for this use and hears its end its own way (`SecretGives`), so it is named and never awaited. */
+  asks(request: string, task: string): void {
+    add(this.named, request, task);
+  }
+
   /** The first task that named the use, which its card and history name. */
   first(request: string): string | undefined {
     return this.named.get(request)?.values().next().value;
@@ -92,6 +97,24 @@ export function intentTask(intent: string): string | undefined {
       typeof parsed[1] === "string"
       ? parsed[0]
       : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** A give's intent: its asker, a task or the first mate (null), and its own id, which no use's intent can spell. */
+export function giveIntent(task: string | null, id: string): string {
+  return JSON.stringify([task, "give", id]);
+}
+
+/** The give an intent names (`giveIntent`), or undefined for any other intent. */
+export function intentGive(intent: string): { task: string | null; id: string } | undefined {
+  try {
+    const parsed: unknown = JSON.parse(intent);
+    if (!Array.isArray(parsed) || parsed.length !== 3 || parsed[1] !== "give") return undefined;
+    const [task, , id] = parsed;
+    if ((task !== null && typeof task !== "string") || typeof id !== "string") return undefined;
+    return { task, id };
   } catch {
     return undefined;
   }

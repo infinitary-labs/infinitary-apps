@@ -17,6 +17,7 @@ import { NotOpenThere } from "../placed/crewMachines";
 import type { OverAskFacts } from "../placed/overAskNotice";
 import type { SecretAskEnded } from "../secrets/asks";
 import type { SecretBringEnded } from "../secrets/bring";
+import type { SecretGiveEnded } from "../secrets/give";
 import type { SecretUseConsent } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { LOCAL_MACHINE_ID, type ModelSession, type SessionEvent } from "../session/session";
@@ -202,16 +203,29 @@ export class CrewSteer {
    * its lane, the first mate (no task) as a wake on its next turn.
    */
   secretsAskEnded(taskId: string | null, ended: SecretAskEnded): void {
-    const once = `secrets-ask-ended:${taskId ?? "firstmate"}:${ended.ask}:${this.core.now()}`;
-    const wake = { facts: { kind: "secrets-ask-ended" as const, ended }, once };
+    this.tellAsker(taskId, {
+      facts: { kind: "secrets-ask-ended", ended },
+      once: `secrets-ask-ended:${taskId ?? "firstmate"}:${ended.ask}:${this.core.now()}`,
+    });
+  }
+
+  /** A give to a connection ended (docs/secrets.md, "Handing a kept secret to a connection"): its asker hears once. */
+  secretsGiveEnded(taskId: string | null, ended: SecretGiveEnded): void {
+    this.tellAsker(taskId, {
+      facts: { kind: "secrets-give-ended", ended },
+      once: `secrets-give-ended:${taskId ?? "firstmate"}:${ended.give}:${this.core.now()}`,
+    });
+  }
+
+  private tellAsker(taskId: string | null, wake: TypedWake & { once: string }): void {
     if (!taskId) {
       this.core.hooks().notifyOp(wake, "agent");
       return;
     }
-    if (this.core.options.inbox.woken(taskId, once)) return;
+    if (this.core.options.inbox.woken(taskId, wake.once)) return;
     this.core.options.tasks.turns.endIdle(taskId);
     void this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
-      console.warn("[crew] Secrets ask's steer not delivered.");
+      console.warn("[crew] Secrets answer's steer not delivered.");
     });
   }
 

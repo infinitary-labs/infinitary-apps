@@ -322,6 +322,43 @@ export const SECRET_ASK_WORDS = {
   closed: "The task that asked has closed.",
 } as const;
 
+/** What a give answers beside its state (docs/secrets.md, "Handing a kept secret to a connection"): host words, never a program's output. */
+export const SECRET_GIVE_COMMAND_WORDS = {
+  // i18n-exempt: served to the asking agent, which reads English
+  waiting:
+    "Infinitary's own card asks the captain to allow it. End the turn: whether the connection got it reaches this task once through its inbox. You never receive the value.",
+  // i18n-exempt: served to the asking agent, which reads English
+  waitingFirstMate:
+    "Infinitary's own card asks the captain to allow it; emit none. You hear once whether the connection got it, never the value.",
+  // i18n-exempt: served to the asking agent, which reads English
+  nothingAsked: "Nothing was asked: fix that, then ask with a new id.",
+  /** A computer that runs work whose app or home carries no give (no `secret-gives-elsewhere`). */
+  // i18n-exempt: served to the asking agent, which reads English
+  notHere:
+    "Giving a kept secret to a connection is not offered from this computer: an Infinitary here or on the computer that keeps Secrets is on an older version. Nothing was asked. Name the secret, the connection and the variable in your report so the first mate can ask.",
+  // i18n-exempt: served to the asking agent, which reads English
+  refused: {
+    secret: `That reference names no secret the captain added. Run \`${SECRETS_COMMAND}\` to list them, then ask with a new id.`,
+    connection:
+      "No connection by that name can be used here. Read the integrations' names, then ask with a new id.",
+    "not-a-program":
+      "That connection runs no program on this computer, so no variable can hold a key. Name one that runs a program, then ask with a new id.",
+    variable:
+      "That variable cannot hold a key: name one the program reads, in letters, digits and underscores, not starting with a digit, and none that steers the system or the program's start, such as PATH, HOME or NODE_OPTIONS.",
+    policy: "The organization's policy does not allow that program. Nothing was asked.",
+    name: "That connection name cannot be taken. Choose another, then ask with a new id.",
+    runs: "runs is the new connection's program and its arguments on one line, with no NAME=value word but PATH.",
+    never:
+      "A saved decision never gives this secret, so nothing was asked. Say so in your report when the work needs it.",
+    id: "This id was already used for another give. Ask with a new id.",
+    "cannot-confirm": `Nothing was asked: ${CANNOT_CONFIRM}. ${REPORT_IT}`,
+    "not-offered":
+      "Giving a kept secret to a connection is not offered on this computer, so nothing was asked. Say so in your report.",
+    unavailable:
+      "Secrets cannot be read now, or the connection just changed, so nothing was asked. Ask again later with a new id.",
+  },
+} as const;
+
 /**
  * What `status <id>` answers when it finds no use, ask or bring by that id
  * (docs/secrets.md, "Current command seam"): host words, so an unknown id
@@ -330,7 +367,7 @@ export const SECRET_ASK_WORDS = {
 export const SECRETS_STATUS_WORDS = {
   // i18n-exempt: served to the asking agent, which reads English
   unknown:
-    "This task made no use, ask or bring with that id, so there is nothing to read. Check the id it was made with. An ask or bring that ended before the app last restarted is not remembered: its outcome reached this task's inbox once.",
+    "This task made no use, ask, bring or give with that id, so there is nothing to read. Check the id it was made with. An ask, bring or give that ended before the app last restarted is not remembered: its outcome reached this task's inbox once.",
   /** A computer whose home answers asks but no status read of one (no `secret-ask-status`). */
   // i18n-exempt: served to the asking agent, which reads English
   askNotRead:

@@ -883,10 +883,8 @@ async function buildServices(
     catalog: () => quota.latestModels()?.models ?? [],
     recordUsage,
   });
-  // The crew's restore draws each open merge card's project-files line, which
-  // names rules the scheduler keeps, but startHomeAutomation makes the
-  // scheduler only once the supervisor exists: until then the line names each
-  // rule by its file, and reading the scheduler itself would fail the start.
+  // The crew's restore names a merge card's rules before startHomeAutomation makes
+  // the scheduler: until then by file, since reading the scheduler would fail the start.
   let automationScheduler: ReturnType<typeof startHomeAutomation>["scheduler"] | undefined;
   actionGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
   const supervisor: CrewSupervisor = startHomeCrew({
@@ -998,6 +996,8 @@ async function buildServices(
     broadcastEvent,
     alwaysOff: () => policy.current().effective.disableSecretsWithoutAsking === true,
     pageKeys: () => readBrowsers()?.pageKeys,
+    integrations,
+    rules: () => automationScheduler?.rules(),
   });
   secretKeys.attach(secrets);
   // A Google sign-in an earlier version kept in its own file, the keys an

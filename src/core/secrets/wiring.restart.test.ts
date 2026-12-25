@@ -73,6 +73,7 @@ function home() {
           secretsUseEnded: () => {},
           secretsAskEnded: () => {},
           secretsBringEnded: () => {},
+          secretsGiveEnded: () => {},
         },
         hostOps: {
           setSecretsDecision: (decision) => {

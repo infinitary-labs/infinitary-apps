@@ -403,6 +403,21 @@ export type IntegrationOneConnection = {
 /** Which account a sign-in or a client file is for, on a kind that takes several (Google's). */
 export type { IntegrationSignInTarget };
 
+/** One key a program gets: its variable, and what keeps a copy for it, answering the copy's reference. */
+export type IntegrationKeyGiven = {
+  variable: string;
+  keep: (label: string) => Promise<string | undefined>;
+};
+
+export type IntegrationKeyPlace =
+  | {
+      /** The program and its arguments as written, without the words before them. */
+      program: string;
+      /** Each variable a kept key goes in already, by its reference in Secrets. */
+      keys: Record<string, string>;
+    }
+  | { refused: "not-a-program" | "policy" | "runs"; help: string };
+
 export type IntegrationBinding = {
   kind: IntegrationKind;
   /**
@@ -476,6 +491,7 @@ export type IntegrationBinding = {
     input: unknown,
     claim?: (id: string) => boolean,
     signIn?: IntegrationSignInHandle,
+    key?: IntegrationKeyGiven,
   ) => Promise<string>;
   /**
    * Sign one connection in again in the person's browser (an MCP server's
@@ -527,6 +543,22 @@ export type IntegrationBinding = {
   check: (id: string) => Promise<void>;
   /** Discover the replacement before handing its synchronous publish to the service. */
   editRuns?: (id: string, runs: string, commit: (save: () => void) => void) => Promise<void>;
+  /**
+   * Where a kept secret can go (docs/secrets.md, "Handing a kept secret to a
+   * connection"): a saved connection's program, or one a line being added
+   * names, or why it can go nowhere there.
+   */
+  keyPlace?: (at: { id: string } | { runs: string }) => IntegrationKeyPlace;
+  /**
+   * Start the connection's program with one more key beside the live one, then
+   * hand `commit` the save, as `editRuns` does; throws words and leaves the
+   * saved line, its keys and the live program as they were when it cannot.
+   */
+  giveKey?: (
+    id: string,
+    key: IntegrationKeyGiven,
+    commit: (save: () => void) => void,
+  ) => Promise<void>;
   /** Forget the connection's sign-in, and tell the place to forget it where it can. */
   remove: (id: string) => void | Promise<void>;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */

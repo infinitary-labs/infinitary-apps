@@ -133,6 +133,27 @@ export function runsWithKeys(
   return [...written, rest].join(" ");
 }
 
+/**
+ * The line with one variable naming a kept key, in place of what it named
+ * before: the program, its arguments and every other word stay as written.
+ */
+export function runsWithKey(
+  line: string,
+  variable: string,
+  ref: string,
+  platform: string = hostPlatform(),
+): string {
+  const runs = line.trim();
+  const parsed = parseRuns(runs, platform);
+  if (parsed.kind !== "program") return runs;
+  const named = [
+    runs.slice(0, parsed.assignmentsEnd),
+    `${variable}={secret:${ref}}`,
+    runs.slice(parsed.assignmentsEnd).trim(),
+  ];
+  return runsWithKeys(named.filter(Boolean).join(" "), {}, platform);
+}
+
 type Word = { text: string; start: number; end: number };
 
 /**

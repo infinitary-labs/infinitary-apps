@@ -21,6 +21,7 @@ import { INTEGRATIONS_COMMAND } from "../integrations/commandWords";
 import type { SecretAskEnded } from "../secrets/asks";
 import type { SecretBringEnded } from "../secrets/bring";
 import { failureWords, SECRETS_FILES_WORDS } from "../secrets/commandWords";
+import type { SecretGiveEnded } from "../secrets/give";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -61,6 +62,8 @@ export type DeliveryFacts =
   | { kind: "secrets-ask-ended"; ended: SecretAskEnded }
   /** A bring from another tool ended (docs/secrets.md, "Bringing secrets from another tool"): names, references and outcomes, never a value. */
   | { kind: "secrets-bring-ended"; ended: SecretBringEnded }
+  /** A give to a connection ended (docs/secrets.md, "Handing a kept secret to a connection"): names, never a value or a program's output. */
+  | { kind: "secrets-give-ended"; ended: SecretGiveEnded }
   | {
       /** A settle the captain chose on a card, run by the host, and its outcome. */
       kind: "settled";
@@ -1507,6 +1510,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
     `[fm-op] ${SECRETS_USE_ENDED_LEAD} ${facts.receipt.request}: ${facts.receipt.state}.${facts.restarted ? ` ${SECRETS_USE_RESTARTED}` : ""}${facts.receipt.exitCode === undefined ? "" : ` The recipient exited with status ${facts.receipt.exitCode}.`}${failureNotice(facts.receipt)}${facts.receipt.filesRemoved ? ` ${SECRETS_FILES_WORDS.removed(facts.receipt.filesRemoved)}` : ""} This is a receipt, not permission for another use or an external action.${facts.receipt.state === "unknown" ? " Do not repeat this request; reconcile what happened before depending on it." : ""}`,
   "secrets-ask-ended": (facts) => secretsAskEndedWords(facts.ended),
   "secrets-bring-ended": (facts) => secretsBringEndedWords(facts.ended),
+  "secrets-give-ended": (facts) => secretsGiveEndedWords(facts.ended),
   // i18n-exempt: the settlement wake served to the first mate
   settled: (facts) =>
     `[fm-op] ${facts.issuer ? `${mergeApprover(facts.issuer)} chose` : "the host processed"} ${facts.chose} for task ${facts.task.id} "${facts.task.title}"; the host settled it and the outcome was: ${facts.outcome}${facts.unseen ? ` ${UNSEEN_STOP_WORDS}` : ""}${facts.afterMerge?.length || facts.firstmateSteps?.length || facts.raisedActions?.length ? ` ${afterMergeWords(facts.afterMerge ?? [], facts.firstmateSteps, facts.raisedActions)}` : ""}${facts.unfiledSteps?.length ? ` ${unfiledStepsWords(facts.unfiledSteps)}` : ""}${facts.refusal ? `\n\`\`\`json\n${JSON.stringify(facts.refusal, null, 2)}\n\`\`\`` : ""}`,
@@ -1585,6 +1589,35 @@ function secretsAskEndedWords(ended: SecretAskEnded): string {
     )
     .join("; ");
   return `${lead}: kept in Secrets: ${kept}. Use a secret by its reference; each use still asks the captain unless a saved decision allows it. You never receive a value.`;
+}
+
+// i18n-exempt: served to the asking agent, which reads English
+export const SECRETS_GIVE_ENDED_LEAD = "Your give of a secret to a connection";
+
+/** How a give ended, in its asker's words, never a value nor what the program printed. */
+function secretsGiveEndedWords(ended: SecretGiveEnded): string {
+  const lead = `[fm-op] ${SECRETS_GIVE_ENDED_LEAD} ${ended.give}`;
+  // i18n-exempt: served to the asking agent, which reads English
+  const where = ended.connection ?? "the connection";
+  // i18n-exempt: served to the asking agent, which reads English
+  const named = ended.secret ? `reference ${ended.secret}` : "the secret";
+  // i18n-exempt: served to the asking agent, which reads English
+  const kept = "Nothing was given, and the connection is as it was.";
+  // i18n-exempt: served to the asking agent, which reads English
+  switch (ended.state) {
+    case "given":
+      return `${lead}: ${where} started with ${named} in ${ended.variable} and uses it at every start. Use the connection's actions as usual; you never receive the value.`;
+    case "not-given":
+      return `${lead}: the captain chose Not now. ${kept} Do not ask again unless the captain says to; say in your answer or report that the work still needs it.`;
+    case "failed":
+      return `${lead}: the captain allowed it, but ${where} did not start and answer with ${named}, or it changed first. ${kept} Check the variable's name, the program and which secret it needs before asking again with a new id.`;
+    case "changed":
+      return `${lead}: the secret, the connection or what is allowed on it changed while the card waited. ${kept} If the work still needs it, ask again with a new id.`;
+    case "withdrawn":
+      return `${lead} ended before the captain answered. ${kept} If the work still needs it, ask again with a new id.`;
+    case "unknown":
+      return `${lead}: the app closed while ${where} was starting with it, so the outcome is unknown. Read the connection's state before asking again.`;
+  }
 }
 
 export const SECRETS_BRING_ENDED_LEAD = "Your bring of secrets from another tool";

@@ -19,7 +19,7 @@ import {
 } from "./authority";
 import type { SourceOutput } from "./bringOutput";
 import { BrokeredUses, type BrokerUseDescription } from "./brokeredUses";
-import type { BrokeredUse, SecretBroker } from "./brokers";
+import type { SecretBroker } from "./brokers";
 import type { MoveSeal, StandbyFiles } from "./carriedApprovers";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
@@ -51,7 +51,6 @@ import {
   type Injection,
   inputDigest,
   type Prepared,
-  type PreparedUse,
   type SecretReference,
   type SecretsBackend,
   type UseAsker,
@@ -333,6 +332,7 @@ export class ProtectedSecrets implements SecretsBackend {
   restored(): { intent: string; inputDigest: string; receipt: UseReceipt }[] {
     return this.ready?.journal.restored() ?? [];
   }
+  takeCounted = () => this.ready?.journal.takeCounted() ?? [];
 
   /** The uses this opening ended because Infinitary stopped while they waited or ran (`UseJournal.cutOff`). */
   cutOff(): { intent: string; receipt: EndedUseReceipt }[] {
@@ -863,13 +863,8 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.firstInPlace.has(request);
   }
 
-  prepareBrokered(
-    input: BrokeredUse,
-    request: string,
-    expires: number,
-  ): Promise<PreparedUse | undefined> {
-    return this.brokered.prepareBrokered(input, request, expires);
-  }
+  prepareBrokered = (...use: Parameters<BrokeredUses["prepareBrokered"]>) =>
+    this.brokered.prepareBrokered(...use);
 
   async authenticate(
     request: string,
@@ -1386,6 +1381,11 @@ export class ProtectedSecrets implements SecretsBackend {
       return false;
     }
   }
+
+  /** `canConfirm` for what only draws, never for a press (`FreshAuthentication.availableLately`). */
+  couldConfirm = async (): Promise<boolean> =>
+    (await this.options.authentication?.availableLately?.().catch(() => false)) ??
+    this.canConfirm();
 
   /** Whether it cannot because this person's account has no password (`FreshAuthentication.lacksPassword`). */
   async lacksPassword(): Promise<boolean> {

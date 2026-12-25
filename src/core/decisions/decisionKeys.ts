@@ -121,7 +121,10 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
     async decide(caller, state, questions, signal) {
       const { fail } = nativeServing(questions, `${row.id}/${row.model}`);
       if (deps.files.has(row.id)) {
-        await moveFile(row.id);
+        // The move goes on by itself once the caller's time ends: one held by a
+        // busy Secrets would hold the decision past its caller's time.
+        await Promise.race([moveFile(row.id), stopped(signal)]);
+        if (signal.aborted) return fail(endedBy(signal));
         // A key Secrets cannot take yet, as while it starts, keeps answering
         // from its file as before, so a move never turns a working model off.
         const left = deps.files.read(row.id);
@@ -133,12 +136,15 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
       pending.set(call, { row, create, caller, state, questions, signal });
       try {
         const used = await Promise.race([
-          deps.secrets.use({
-            id: call,
-            reason: m.settingsDecisionsUseReason({ model: row.name }),
-            broker: DECISION_MODELS_BROKER,
-            input: { model: row.id, call },
-          }),
+          deps.secrets.use(
+            {
+              id: call,
+              reason: m.settingsDecisionsUseReason({ model: row.name }),
+              broker: DECISION_MODELS_BROKER,
+              input: { model: row.id, call },
+            },
+            signal,
+          ),
           stopped(signal),
         ]);
         if (!used) return fail(endedBy(signal));

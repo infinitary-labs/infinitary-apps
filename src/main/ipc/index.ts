@@ -778,6 +778,7 @@ export function registerIpc(options: IpcOptions): void {
   // A failed request is logged here, where its error is still whole; the
   // window only says it could not transcribe.
   const loggedFailure = (request: string) => (error: unknown) => {
+    // i18n-exempt: a voice log line, never shown to a person
     voice.log(`The ${request} failed: ${error instanceof Error ? error.message : String(error)}`);
     throw error;
   };

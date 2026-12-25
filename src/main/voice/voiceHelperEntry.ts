@@ -60,6 +60,7 @@ async function libraryProviders(): Promise<string[] | null> {
     return listSupportedBackends().map((backend) => backend.name);
   } catch (error) {
     log(
+      // i18n-exempt: a voice log line, never shown to a person
       `The speech library did not load: ${error instanceof Error ? error.message : String(error)}`,
     );
     return null;

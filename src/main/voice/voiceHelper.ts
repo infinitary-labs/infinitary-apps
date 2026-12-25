@@ -77,6 +77,7 @@ export function voiceHelperStarter(
     });
     child.once("exit", (code) => {
       exited = true;
+      // i18n-exempt: a voice log line, never shown to a person
       if (!stopping) log(`The voice helper exited with code ${code}.`);
       events.failed(new Error("The voice helper stopped working."));
     });
@@ -212,6 +213,7 @@ export function speechPlace(options: VoiceHelperOptions): () => Promise<Recogniz
       const providers = graphicsCard.present ? await askSpeechAbility(options) : null;
       const where = recognizerPlaceFor({ providers, graphicsCard: graphicsCard.present });
       options.log?.(
+        // i18n-exempt: a voice log line, never shown to a person
         `Speech runs in: ${where} (graphics card ${graphicsCard.present ? "present" : "absent"}: ${graphicsCard.seen}; speech library providers: ${graphicsCard.present ? (providers?.join(", ") ?? "none") : "not asked"}).`,
       );
       return where;

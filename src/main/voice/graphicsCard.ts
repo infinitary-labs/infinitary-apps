@@ -132,18 +132,22 @@ export async function graphicsCardReading(
   }
   if (platform === "linux") {
     const present = linuxGraphicsCard();
+    // i18n-exempt: a voice log line, never shown to a person
     return { present, seen: present ? "a render node" : "no render node" };
   }
   if (platform === "win32") {
     const adapters = await windowsAdapters();
     if (typeof adapters === "string")
+      // i18n-exempt: a voice log line, never shown to a person
       return { present: true, seen: `adapters unread (${adapters})` };
     const seen = adapters.map((adapter) => `${hex(adapter.vendorId)}:${hex(adapter.deviceId)}`);
     return {
       present: windowsGraphicsCard(adapters),
+      // i18n-exempt: a voice log line, never shown to a person
       seen: `adapters ${seen.join(", ") || "none"}`,
     };
   }
+  // i18n-exempt: a voice log line, never shown to a person
   return { present: true, seen: "Metal" };
 }
 

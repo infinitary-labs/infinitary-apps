@@ -84,7 +84,7 @@ One JSONL object per orchestrator turn, shaped to stay comparable with PoC-1's d
 - **G4 restraint** counts: tool calls, consults, spawns, steers, cards, decision cards, note cards.
 - **G5 contract**: `doneClose` (a brief non-empty close; empty output is not a close), `turnFailed`, and the raw `emit_card` arguments so an eval can run the real `src/core/pi/cardLint.ts` rather than a copy of it.
 - **`outcome`**: the joined `tasks` and `cards` rows.
-  A card join carries the work it is about (`task_id` + `task_via`), how the row was reached (`joined_via`), the card's **declared actions** verbatim, the `chosen_effect` those actions give the captain's click, `effect_source` (`declared`, or `legacy-id` when a pre-P1 reserved id had to be interpreted), `captain_contact`, `resolved_how` from the row (`null` before its typed ending), `resolved_by` from the row or else the timeline's actor label, `revisions`, `actions_version` (`revision`, `current`, or explicit `unknown`), and a `resolution` of `open` / `acted` / `dismissed` / `retired` / `unknown`.
+  A card join carries the work it is about (`task_id` + `task_via`), how the row was reached (`joined_via`), the card's **declared actions** verbatim, the `chosen_effect` those actions give the captain's click, `effect_source` (`declared`, or `legacy-id` when a pre-P1 reserved id had to be interpreted), `captain_contact`, `resolved_by` from the timeline's actor label, `revisions`, `actions_version` (`revision`, `current`, or explicit `unknown`), and a `resolution` of `open` / `acted` / `dismissed` / `retired` / `unknown`.
   Revision title/body/actions are selected at the matched `emit_card` tool-result timestamp, after the store write the result observed; revision titles also participate in the last-resort title join, but only when that title's version actually covers the emit instant; a future card with the same title is never a candidate.
   A task join carries the routing shape beside the task's own columns: `shape` (the `WorkShape` the host routed from - the kind and how it was established, the basis and whether it was verified, the captain's premium ask or model override), `tier` (the slot asked for, `tasks.difficulty`) and `rule` (the policy row that read the shape, from `routing_decisions.rule`) and `served` (the slot the ladder actually answered with, from `routing_decisions.served`, S5 - equal to `tier` when nothing fell back, so a downgrade is a join rather than a regex over the reasons prose).
   That group is the label a kind classification can be scored against; every field is `null` on a task routed before the column that carries it, never a guessed kind or an assumed serving.
@@ -102,8 +102,13 @@ So the record reads the card's own `actions_json`, and a reserved-id table would
 - an unmatched `close` is the current card's captain dismissal (the X control); pre-P1 `keep` / `later` / `dismiss` controls are interpreted as dismissals before historical declared-action matching;
 - only an unmatched value is eligible for the withdrawal fallback; an emitter's `close_card`, `duplicate`, `recovered`, or a settled task retiring its cards is **retired**, while a current declared action with one of those free-form ids is still **acted** by its own effect.
 
-A row saved with its typed ending (`cards.resolved_how`, `cards.resolved_by`, `docs/saved-data/card-row-endings.md`) reads by it alone, before any spelling or event: the captain's `chose` or a reply that `settled` the card is **acted**, `note-read` or `answer-done` is **dismissed**, and every other ending, a choice by the host, the first mate or a crewmate included, is **retired**.
-The supervision export and the miss candidates read endings through the same `resolutionOf`; the human supervision view counts a reconstructed choice only when `rowEnding` names the captain's pick of a declared action; the duplicate candidates carry both columns beside `chosen_action`.
+A row saved with its typed ending (`cards.resolved_how`, `cards.resolved_by`, `docs/saved-data/card-row-endings.md`) reads by it alone, before any spelling or event.
+The captain's `chose`, or a reply that `settled` the card, is **acted**; `note-read` or `answer-done` is **dismissed**.
+Every other ending is **retired**, a choice by the host, the first mate or a crewmate included.
+A card join carries both columns as `resolved_how` and `resolved_by`, `null` before them, where `resolved_by` falls back to the timeline's actor label.
+The supervision export and the miss candidates read endings through the same `resolutionOf`.
+The human supervision view counts a reconstructed choice only when `rowEnding` names the captain's pick of a declared action.
+The duplicate candidates carry both columns beside `chosen_action`.
 The rest of this section reads a row saved before those columns, or any row of a profile exported before them.
 
 The record's own `card_resolved` event is the authority on *who* closed a card and how.

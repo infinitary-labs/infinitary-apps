@@ -34,7 +34,7 @@ const SEEDED: Seeded[] = [
     id: "card-declared-close",
     actions: [
       { id: "close", label: "Close the issue" },
-      { id: "keep", label: "Keep it open" },
+      { id: "leave-open", label: "Leave it open" },
     ],
     chosen: "close",
     ended: { how: "chose", by: "captain" },
@@ -244,9 +244,19 @@ describe("corpus scripts - a card row's typed ending", () => {
   it("carries the typed ending beside chosen_action on a duplicate candidate", () => {
     const dir = profile();
     const db = new Database(join(dir, "firstmate.db"));
-    db.prepare("UPDATE cards SET title = 'Same question', body = '<p>Same question</p>'").run();
+    db.prepare(
+      "UPDATE cards SET title = 'Same question', body = '<p>Same question</p>' WHERE id IN ('card-declared-close', 'card-withdrawn-yes')",
+    ).run();
+    db.prepare(
+      "UPDATE cards SET title = 'Deploy the north greenhouse sensors', body = '<p>Deploy the north greenhouse sensors</p>' WHERE id = 'card-flagged-duplicate'",
+    ).run();
+    db.prepare(
+      "UPDATE cards SET title = 'Rotate the ledger signing keys', body = '<p>Rotate the ledger signing keys</p>' WHERE id = 'card-host-go'",
+    ).run();
     db.close();
-    const [pair] = deriveFromTables(readRecordedTables(join(dir, "firstmate.db")));
+    const candidates = deriveFromTables(readRecordedTables(join(dir, "firstmate.db")));
+    expect(candidates).toHaveLength(1);
+    const [pair] = candidates;
     expect(pair?.first).toMatchObject({
       card_id: "card-declared-close",
       chosen_action: "close",

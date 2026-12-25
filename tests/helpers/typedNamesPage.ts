@@ -13,8 +13,9 @@ import reading from "../fixtures/typed-names/reading.json";
  * it. `tests/fixtures/typed-names/reading.json` holds the page's source and
  * what the built-in engine answered once each field was typed into: its
  * accessibility tree and page snapshot, less what the host does not read,
- * answered here to the host's own commands. Recorded, since the browser builds these names and
- * a hand-written tree would only say what we think it does.
+ * answered here to the host's own commands. Recorded, since the browser
+ * builds these names and a hand-written tree would only say what we think it
+ * does.
  */
 
 /** What each field of the page holds, by its id. */

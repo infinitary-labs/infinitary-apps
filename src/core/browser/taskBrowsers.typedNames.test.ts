@@ -111,7 +111,8 @@ describe('typed text in the name of what holds it (docs/task-browser.md, "A sign
       const hovered = await said(browser.act({ action: "hover", ref }));
       expect(hovered).toContain("Hovered over");
       expect(typedIn(hovered)).toEqual([]);
-      did.push(browsers.fact("t1")?.did ?? "");
+      const fact = browsers.fact("t1");
+      did.push((fact?.state === "open" && fact.did) || "");
     }
     expect(did).toContain('hovered over "Use my password: (value hidden)"');
     expect(typedIn(did.join("\n"))).toEqual([]);

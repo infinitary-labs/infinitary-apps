@@ -28,9 +28,11 @@ export async function startPhoneCall(userData: string) {
   seedGrokVoicePicked(userData);
   const voice = new VoiceStandIn();
   process.env.INFINITARY_LIVE_VOICE_GROK_URL = await voice.start();
+  // Each request gets controls of its own, so the voice's newest go-to is kept here for a later one to read its result.
+  const goTo = { press: "" };
   return {
     command: (core: Core, command: string, body: () => Promise<string>) =>
-      phoneCallControls(core, voice)(command, body),
+      phoneCallControls(core, voice, goTo)(command, body),
     stop: () => {
       delete process.env.INFINITARY_LIVE_VOICE_GROK_URL;
       return voice.stop();
@@ -45,8 +47,7 @@ const loud = (pcm: Buffer) => {
   return false;
 };
 
-function phoneCallControls(core: Core, voice: VoiceStandIn) {
-  let press = "";
+function phoneCallControls(core: Core, voice: VoiceStandIn, goTo: { press: string }) {
   const pick = (picked: boolean) => {
     core.services.settings.setLiveVoice({
       ...DEFAULT_LIVE_VOICE,
@@ -65,7 +66,7 @@ function phoneCallControls(core: Core, voice: VoiceStandIn) {
       instructions: voice.instructions() ?? "",
       pieces: speech.length,
       loud: speech.filter(loud).length,
-      pressed: resultOf(voice, press) ?? "",
+      pressed: resultOf(voice, goTo.press) ?? "",
     };
   };
   /** Answers one of this part's commands; undefined for any other. */
@@ -91,7 +92,7 @@ function phoneCallControls(core: Core, voice: VoiceStandIn) {
         const title = await body();
         const handle = cardHandle(voice, title);
         if (!handle) throw new Error(`The cards list names no card titled "${title}"`);
-        press = voice.press("cards.go-to", handle);
+        goTo.press = voice.press("cards.go-to", handle);
         return state();
       }
       case "POST call-hang-up":

@@ -977,13 +977,38 @@ describe("a change rebuilt on an open batch", () => {
     const { open: _open, ...ended } = marked;
     expect(builtOnVersions(ended, EXPORT.taskId)).toEqual([]);
 
-    // So does the held version of its own fix, which takes that version's changes along.
-    const fix = keptBatchVersions(open, {
-      ...ended,
-      line: [{ ...next, heldBase: BATCH_HEAD }],
-    });
-    expect(fix.line).toEqual([{ ...next, heldBase: BATCH_HEAD, onBatch }]);
+    // So does what the held version of its own fix carried, for as long as the fix names it: the
+    // fix itself is never marked as a change rebuilt on that batch.
+    const line = [{ ...next, heldBase: BATCH_HEAD }];
+    const fix = keptBatchVersions(open, { ...ended, line });
+    expect(fix).toMatchObject({ line, heldCarried: [onBatch] });
+    expect(fix.line[0]?.onBatch).toBeUndefined();
     expect(builtOnVersions(fix, EXPORT.taskId)).toEqual([]);
+    expect(keptBatchVersions(fix, { ...fix, line: [] }).heldCarried).toBeUndefined();
+  });
+
+  // Intent: a bug a review found in the fix above: marked as rebuilt on its batch once that batch
+  // ended, a held batch's fix waited for a part built on it, which waited for the fix.
+  it("carries a held batch's fix and the part built on it in the next batch once that batch is stopped", () => {
+    const part = { ...LEGEND, after: EXPORT.taskId, base: EXPORT.branch };
+    const start = openBatch();
+    const open = start.open as NonNullable<BatchRecord["open"]>;
+    const with3 = {
+      ...start,
+      open: { ...open, members: [...open.members, member(part, "3".repeat(40))] },
+    };
+    const held = keptBatchVersions(
+      with3,
+      hold(with3, { at: 6_000, head: open.head, reason: "checks", checks: ["unit"] }).record,
+    );
+    const fix = { ...EXPORT, head: REBUILT.head, heldBase: open.head };
+    const approved = keptBatchVersions(held, enqueue(declared(held, EXPORT.taskId), fix));
+    const stopped = keptBatchVersions(approved, reopened(approved, 7_000, true));
+    expect(carried(stopped).map((entry) => entry.taskId)).toEqual([
+      PARSER.taskId,
+      EXPORT.taskId,
+      LEGEND.taskId,
+    ]);
   });
 
   it("joins right behind the batch's changes when the open batch is combined again, and only while they are in it", () => {

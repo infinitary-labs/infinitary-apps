@@ -20,17 +20,18 @@ export type OwnWork = {
  * those earlier versions that stands neither ahead in the batch nor merged
  * (`stands`) is first taken out of `from`, newest first, as a revert of the
  * version's own commit of it, and the difference is read from there. Null
- * when that commit cannot be told among the version's, or its work cannot be
- * taken out because a later change of that version changed the same lines:
- * the files the plain difference would leave out are then known to exist and
- * not known to be carried, so the change must not go.
+ * when the plain difference may leave files of the change out and nothing
+ * says how to carry them, so the change must not go: its own commit cannot be
+ * told among the version's, a later change of that version changed the same
+ * lines, or the version holds a commit `members` does not name, as with a mark
+ * saved by a build that left the change's own earlier version off it.
  */
 export async function ownWork(input: {
   repoDir: string;
   taskId: string;
   /** The batch version the change is built on. */
   version: string;
-  /** The changes that version carried, in commit order, the change's own among them. */
+  /** The changes that version is known to have carried, in commit order. */
   members: BatchRebuild["members"];
   /** Whether the change's own earlier version at `head` is ahead in the batch or merged. */
   stands: (head: string) => boolean;
@@ -46,7 +47,6 @@ export async function ownWork(input: {
   const places = members.flatMap((member, place) =>
     member.taskId === taskId && !input.stands(member.head) ? [place] : [],
   );
-  if (places.length === 0) return plain;
   const listed = await git(repoDir, [
     "rev-list",
     "--first-parent",
@@ -57,8 +57,11 @@ export async function ownWork(input: {
   const commits = listed.split("\n").filter(Boolean);
   // The default branch holds the whole version, so the change's earlier work is under it already.
   if (commits.length === 0) return plain;
+  // It may hold only the version's first changes, where a batch it was made on merged since.
+  if (places.length === 0 && commits.length <= members.length) return plain;
   const earlier = await commitsAt(repoDir, commits, members.length, places);
   if (!earlier) return null;
+  if (earlier.length === 0) return plain;
   let without = from;
   const kept = new Set<string>();
   for (const commit of [...earlier].reverse()) {

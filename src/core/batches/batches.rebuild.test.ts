@@ -597,6 +597,42 @@ describe("a change rebuilt while it waits", () => {
     ]);
   });
 
+  // Intent: a bug being fixed: a change marked by the build before this one kept a mark that named
+  // no version of its own, so its batch went on without its earlier files once the app updated.
+  it("names a change's own earlier version on a mark an earlier build saved, and combines the batch that carries it again", async () => {
+    const home = setup(EVERY_WAY, { rebuilding: true });
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    const on = home.open().head;
+    const again = { ...EXPORT, head: "c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7", at: 6_000 };
+    home.builtOn.set(again.head, on);
+    await home.approve(again);
+    await home.pass();
+    const whole = [
+      { taskId: PARSER.taskId, head: PARSER.head },
+      { taskId: EXPORT.taskId, head: EXPORT.head },
+    ];
+    const mark = () => home.open().members.find((entry) => entry.head === again.head)?.onBatch;
+    expect(mark()).toEqual({ head: on, members: whole });
+
+    const open = home.open();
+    const lost = open.members.map((entry) =>
+      entry.head === again.head
+        ? { ...entry, onBatch: { head: on, members: whole.slice(0, 1) } }
+        : entry,
+    );
+    home.repos.recordBatch(REPO, { ...home.record(), open: { ...open, members: lost } });
+    await home.restart();
+    await home.pass();
+    expect(mark()).toEqual({ head: on, members: whole });
+    expect(home.members()).toEqual([PARSER.taskId, EXPORT.taskId]);
+    expect(home.open().head).not.toBe(open.head);
+    const settled = home.open().head;
+    await home.pass();
+    expect(home.open().head).toBe(settled);
+  });
+
   // Intent: INF-10344: while practice runs, a version rebuilt on a practice version that carries a
   // change still waiting in line is practice's to judge behind that change, even once another
   // change it carries left the open batch; the open batch's recheck alone would name a version

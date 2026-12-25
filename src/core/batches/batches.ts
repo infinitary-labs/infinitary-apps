@@ -99,6 +99,7 @@ import {
   placeOf,
   pruned,
   release,
+  remarked,
   reopened,
   resumed,
   reworded,
@@ -1066,8 +1067,7 @@ export class Batches {
     record = pruned(record, this.options.live);
     if (record.open?.hold && record.repairSet?.awaits === "" && before.repairSet?.awaits)
       this.options.note(BATCH_WORDS.fixClosed(repo.name, this.label(repo, record.open)));
-    record = this.withCurrentApprovals(repo, record);
-    this.save(repoId, record);
+    record = this.save(repoId, remarked(this.withCurrentApprovals(repo, record)));
     lap("read");
     // Only a line with an ordinary change and a batch version to build on waits on git here.
     if (

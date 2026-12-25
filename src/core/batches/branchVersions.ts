@@ -1,4 +1,5 @@
-import type { BatchChange, BatchRebuild, BatchRecord, OpenBatch } from "@shared/batches";
+import type { BatchRebuild, BatchRecord, OpenBatch } from "@shared/batches";
+import { heldVersions } from "./repairSet";
 
 /** The changes, by task and approved version, the open batch's version carries. */
 export function carriedBy(open: OpenBatch): BatchRebuild["members"] {
@@ -50,13 +51,14 @@ export function openBatchVersions(
  * crewmate may build its change on any version the branch showed, and the
  * record is all that later says which one its approved head sat on and
  * whether that one carried the change itself (`builtOnVersions`, `./line`).
- * A batch on another branch is another batch and starts with none, so a
- * change that still needs one of the versions takes it along
- * (`takenAlong`). The same record when nothing is to be kept.
+ * A batch on another branch is another batch and starts with none; what a
+ * version that held carried stays with the record (`withHeldCarried`). The
+ * same record when nothing is to be kept.
  */
-export function keptBatchVersions(previous: BatchRecord, next: BatchRecord): BatchRecord {
+export function keptBatchVersions(previous: BatchRecord, saved: BatchRecord): BatchRecord {
+  const next = withHeldCarried(previous, saved);
   const open = next.open;
-  if (!open || previous.open?.branch !== open.branch) return takenAlong(previous, next);
+  if (!open || previous.open?.branch !== open.branch) return next;
   // The first entry for a version wins, so the changes it was first saved with stand.
   const first = new Map<string, BatchBranchVersion>();
   for (const version of [
@@ -154,7 +156,7 @@ export function versionsCarryingOwn(record: BatchRecord, taskId: string): Set<st
     entry.taskId === taskId && entry.onBatch ? [entry.onBatch] : [],
   );
   return new Set([
-    ...[...carriedVersions(record, taskId), ...marked]
+    ...[...carriedVersions(record, taskId), ...marked, ...(record.heldCarried ?? [])]
       .filter((version) => version.members.some((member) => member.taskId === taskId))
       .map((version) => version.head),
     ...(record.endedVersions ?? [])
@@ -177,30 +179,36 @@ export function endedBuiltOnVersions(record: BatchRecord, taskId: string): strin
 }
 
 /**
- * `next`, as the open batch of `previous` ends or moves to another branch and
- * the record stops naming its branch's versions: a fix carried from a held
- * version (`heldBase`) that carried an earlier version of the fix's own
- * change keeps that version with its changes on itself (`onBatch`), so a
- * later batch still carries it with that earlier version's files
- * (`ownWork`, `./ownEarlier`). Any other change stays as it is.
+ * Every batch version whose changes the record can name: those that held,
+ * for as long as it names them (`BatchRecord.heldCarried`), and those the
+ * open batch's branch carried (`openBatchVersions`).
  */
-function takenAlong(previous: BatchRecord, next: BatchRecord): BatchRecord {
-  const versions = openBatchVersions(previous);
-  if (versions.length === 0) return next;
-  let taken = false;
-  const along = <Entry extends BatchChange>(entry: Entry): Entry => {
-    if (!entry.heldBase || entry.onBatch) return entry;
-    const held = versions.find((version) => version.head === entry.heldBase);
-    if (!held?.members.some((member) => member.taskId === entry.taskId)) return entry;
-    taken = true;
-    return { ...entry, onBatch: held };
-  };
-  const line = next.line.map(along);
-  const members = next.open?.members.map(along);
-  if (!taken) return next;
-  return {
-    ...next,
-    line,
-    ...(next.open && members ? { open: { ...next.open, members } } : {}),
-  };
+export function recordedVersions(record: BatchRecord): BatchBranchVersion[] {
+  const held = record.heldCarried ?? [];
+  const heads = new Set(held.map((version) => version.head));
+  return [...held, ...openBatchVersions(record).filter((version) => !heads.has(version.head))];
+}
+
+/**
+ * `next` with what each held version it names carried. A declared fix, its
+ * held versions and the base verified for it outlive the batch
+ * (`repairSet`), while `openBatchVersions` ends with it, and only these
+ * lists say whether a held version carried an earlier version of the fix's
+ * own change. A version neither record can name is left without an entry.
+ */
+function withHeldCarried(previous: BatchRecord, next: BatchRecord): BatchRecord {
+  const known = [...recordedVersions(previous), ...recordedVersions(next)];
+  const named = new Set([
+    ...heldVersions(next),
+    ...(next.repairSet?.fixes ?? []).flatMap((fix) => (fix.base ? [fix.base] : [])),
+    ...[...next.line, ...(next.open?.members ?? [])].flatMap((entry) =>
+      entry.heldBase ? [entry.heldBase] : [],
+    ),
+  ]);
+  const heldCarried = [...named].flatMap(
+    (head) => known.find((version) => version.head === head) ?? [],
+  );
+  if (JSON.stringify(heldCarried) === JSON.stringify(next.heldCarried ?? [])) return next;
+  const { heldCarried: _was, ...rest } = next;
+  return heldCarried.length ? { ...rest, heldCarried } : rest;
 }

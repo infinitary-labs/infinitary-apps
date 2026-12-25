@@ -2034,6 +2034,12 @@ all of the change's own work and no other change's (`ownWork`,
 Where that work cannot be told apart,
 because a later change of that version edited the same lines or the version's commits are not its changes',
 the change is left out with that reason and its crewmate is told to rebuild it (`LEFT_OUT_WORDS.earlierWork`).
+A mark an earlier build saved without the change's own earlier version is made again on the next pass,
+in line and in the open batch,
+while the record still names that version,
+and a batch that already carries such a change is combined again (`remarked`, `src/core/batches/line.ts`).
+Once the record no longer names it,
+a version that holds a commit the mark does not name leaves the change out for the same reason (`ownWork`).
 Another change that version carried that is neither ahead of it at the same version nor merged at it is not carried with it:
 the three-way merge from that version leaves out what the batch no longer carries,
 so the change's own difference goes alone when it still combines.
@@ -2052,6 +2058,7 @@ Closing the task drops what it was told.
 Evidence:
 `src/core/batches/combine.ownEarlier.bounded.test.ts` (real git:
 every route a change approved again on the batch version that carried its earlier version takes to a combine,
+a held batch's fix approved after that batch ended included,
 against what it does with that version's files,
 with all of its own work or left out with a reason),
 `src/core/batches/combine.test.ts` ("a change rebuilt on an open batch's version",
@@ -2061,6 +2068,7 @@ and a part on a merged part naming the change ahead it clashes with),
 `line.test.ts` ("a change rebuilt on an open batch",
 and a tell to bring a change up to date never covered),
 `batches.rebuild.test.ts` (a change left out for a clash with the open batch,
+a mark an earlier build saved made again,
 the line tried against it,
 a rebuilt version told again when a change of its batch left only once its own difference clashes,
 a version rebuilt on a practice version,
@@ -2294,11 +2302,18 @@ A fix can change lines a change in the batch added or changed: the repair builds
 The record keeps every version that held, the one a declaration answered included, for as long as a declared fix is outstanding, and otherwise until a batch merges or ends (`repairSet.held`, `declared`).
 The combine applies only the fix's own difference from the newest held version its branch builds on, as a cherry-pick does (`combine`'s `held`, `src/core/batches/combine.ts`).
 A fix that is the next version of a change the held version carried goes with its earlier version's files too,
-read from the changes each version of the batch's branch carried (`CombineInput.versions`,
-`openBatchVersions`),
-as a change approved again on an open batch's version does ("A change rebuilt on an open batch");
-where they cannot be told apart it is left out with that reason (`LEFT_OUT_WORDS.fixEarlierWork`).
-When the batch ends or moves to another branch, such a fix keeps the held version and its changes on itself (`onBatch`, `keptBatchVersions`), so the next batch carries it the same way.
+read from the changes each batch version the record can name carried (`CombineInput.versions`,
+`recordedVersions`),
+as a change approved again on an open batch's version does ("A change rebuilt on an open batch").
+The record keeps what each held version carried for as long as it names that version,
+in `repairSet.held`,
+as a fix's base (`repairSet.fixes[].base`) or on a change (`heldBase`),
+so every version of a fix goes the same way,
+also one approved after its batch merged without it, closed or was replaced (`BatchRecord.heldCarried`,
+`keptBatchVersions`).
+Where the fix's earlier work cannot be told apart,
+or the record does not say what its held version carried,
+the fix is left out with that reason (`LEFT_OUT_WORDS.fixEarlierWork`).
 Once an approval or a combine verified that version for the fix (`heldBase`), whether the fix then joined or was left out because its difference did not apply, the record keeps it with the repair, so a version of the fix approved in its place is carried from it too, until a batch merges with the fix or its task closes (`repairSet.fixes[].base`).
 It is saved as soon as the combine verified it, before the batch is pushed, with the hold and the batch's version unchanged, so a push that never comes back still leaves the repair its base (`withBases`).
 The record saved once the push came back keeps that base as it was saved then: by then the batch no longer says which fix it waited for, so the base `combined` works out again there is not the one saved (`Batches.recombine`).
@@ -2346,7 +2361,7 @@ the record's one writer keeps both lists (`withBatchVersions` in `Batches.save`)
 A change that leaves the batch stays among the changes its version carried,
 while the batch is open and once it has ended,
 so that version is never read as that change's own base,
-even for a change marked as built on it (`onBatch`,
+even for a change marked as built on it (`onBatch`) or a held batch's fix built on it (`heldCarried`,
 `versionsCarryingOwn`).
 It starts only while the batch is held for its checks at its version, with no rerun declared passed and nothing queued or unconfirmed, the fix declared and its task open, the awaited fix after a send-back, and that version not approved yet; otherwise nothing is pushed.
 When its combine leaves nothing out yet cannot be the run, because the fix does not build on the newest held version or a held member would wait for the change it was built on, nothing is pushed and no refusal is recorded, so the fix's approval still combines it with the held changes; its task gets one line saying why (`BATCH_WORDS.trialNotStartedTask`), and the fix's crewmate and the batch's repair, where another task, each hear it in the `batch-trial-not-started` wake, once for each version and reason (`Batches.trialsNotStarted`, kept in memory, so after the app restarts a confirmation tells it once more).

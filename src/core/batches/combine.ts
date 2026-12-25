@@ -109,10 +109,10 @@ export type CombineInput = {
    */
   held?: readonly string[];
   /**
-   * The versions the open batch's branch carried, with the changes of each in
-   * commit order (`openBatchVersions`): whether the held version a fix is
-   * built on carried an earlier version of the fix's own change (`ownWork`).
-   * A held version not among them is read as one that carried none.
+   * The batch versions the record can name the changes of, in commit order
+   * (`recordedVersions`): whether the held version a fix is built on carried an
+   * earlier version of the fix's own change (`ownWork`). A fix built on a held
+   * version not among them is left out, since nobody can say what it would lose.
    */
   versions?: readonly BatchBranchVersion[];
   /** Tasks carrying a declared fix from `repairSet`, so `combine` resolves their held base without `change.fix`. */
@@ -221,10 +221,10 @@ export const LEFT_OUT_WORDS = {
     `it builds on ${head}, the approved version of a change that closed without merging, so the batch would carry that change's work that never merged; rebuild your branch on the branch work goes into without that work`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   fixEarlierWork: (held: string) =>
-    `it is the held batch's fix, built on its version ${held}, which carried an earlier version of this same change, and that earlier version's work cannot be told apart there from the changes after it, so the batch would leave files of this change out; leave the batch to a new repair built on its current version`,
+    `it is a held batch's fix, built on that batch's version ${held}, and what an earlier version of this same change already had there cannot be told apart, so the batch would leave files of this change out; bring the whole change again from a new task, built on the held batch's current version or, once no batch is held, on the branch work goes into`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   earlierWork: (head: string) =>
-    `it was rebuilt on ${head}, which carried an earlier version of this same change, and that earlier version's work cannot be told apart there from the changes after it, so the batch would leave files of this change out; rebuild your branch, with all of its own work, on the batch's version as it is now and show a new version`,
+    `it was rebuilt on ${head}, and what an earlier version of this same change already had there cannot be told apart, so the batch would leave files of this change out; rebuild your branch, with all of its own work, on the batch's version as it is now and show a new version`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   batchChanged: (head: string) =>
     `it was rebuilt on ${head}, the changes it was built on are no longer all ahead of it at their versions, and what it changes since that version no longer combines with the batch as it is now; rebuild your branch on the batch's version as it is now and show a new version`,
@@ -566,28 +566,29 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // The version is verified now, whether its difference applies or not: it goes with the
     // fix, left out or joined, so its repair keeps it (`repairSet.fixes[].base`).
     if (heldOn) change = { ...change, heldBase: heldOn };
-    const heldVersion = heldOn && input.versions?.find((version) => version.head === heldOn);
-    const work = heldVersion
-      ? await ownWork({
+    const carriedThere = input.versions?.find((version) => version.head === heldOn)?.members;
+    const work = heldOn
+      ? carriedThere &&
+        (await ownWork({
           repoDir: input.repoDir,
           taskId: change.taskId,
-          version: heldVersion.head,
-          members: heldVersion.members,
+          version: heldOn,
+          members: carriedThere,
           stands: (version) =>
             preceding().some(
               (member) => member.taskId === change.taskId && member.head === version,
             ) || input.mergedWith?.(change.taskId) === version,
-          from: heldVersion.head,
+          from: heldOn,
           theirs: change.head,
           tip: defaultTip ?? base,
           regenerates,
-        })
+        }))
       : undefined;
-    if (work === null) {
-      leftOut.push({ change, reason: LEFT_OUT_WORDS.fixEarlierWork(heldOn as string) });
+    if (heldOn && !work) {
+      leftOut.push({ change, reason: LEFT_OUT_WORDS.fixEarlierWork(heldOn) });
       continue;
     }
-    const from = work?.from ?? heldOn ?? stackFrom ?? (based === "own" ? builtOn : undefined);
+    const from = work?.from ?? stackFrom ?? (based === "own" ? builtOn : undefined);
     const settled = await settledTree(
       input.repoDir,
       from ? await rebased(input.repoDir, head, from) : head,

@@ -14,6 +14,7 @@ import {
   run,
   write,
 } from "../../../tests/helpers/combineHost";
+import { type BatchBranchVersion, keptBatchVersions, recordedVersions } from "./branchVersions";
 import { combine, LEFT_OUT_WORDS, pushBatch } from "./combine";
 import {
   carried,
@@ -56,10 +57,14 @@ describe("a held batch's fix built on the version that held", () => {
   };
   const BATCH = "infinitary-batch/5e1d";
 
-  /** The two changes combined and pushed as a batch, as it holds: answers its version. */
-  async function heldBatch(
-    at: Host,
-  ): Promise<{ column: BatchChange; page: BatchChange; held: string; record: BatchRecord }> {
+  /** The two changes combined and pushed as a batch, as it holds: answers its version and what that carries. */
+  async function heldBatch(at: Host): Promise<{
+    column: BatchChange;
+    page: BatchChange;
+    held: string;
+    versions: BatchBranchVersion[];
+    record: BatchRecord;
+  }> {
     const column = change(at, COLUMN);
     const page = change(at, PAGE);
     const result = await combine({
@@ -69,8 +74,9 @@ describe("a held batch's fix built on the version that held", () => {
       at: AT,
     });
     await pushBatch({ repoDir: at.home, branch: BATCH, head: result.head, expected: null });
-    // The record as a batch saved before it kept the versions that held: its hold alone names it.
-    const record: BatchRecord = {
+    // The record of a batch saved before it kept the versions that held, as the app's one save
+    // writes it: its hold alone names that version.
+    const record = keptBatchVersions(EMPTY_BATCH_RECORD, {
       ...EMPTY_BATCH_RECORD,
       open: {
         branch: BATCH,
@@ -80,8 +86,8 @@ describe("a held batch's fix built on the version that held", () => {
         since: AT,
         hold: { at: AT, head: result.head, reason: "checks", checks: ["unit-tests"] },
       },
-    };
-    return { column, page, held: result.head, record };
+    });
+    return { column, page, held: result.head, versions: recordedVersions(record), record };
   }
 
   /** The default branch moves where the project lives, so the next combine re-makes every commit. */
@@ -96,7 +102,7 @@ describe("a held batch's fix built on the version that held", () => {
 
   it("joins with only its own difference when it rewrites a file a member added", async () => {
     const at = host();
-    const { column, page, held } = await heldBatch(at);
+    const { column, page, held, versions } = await heldBatch(at);
     const fix: BatchChange = {
       ...change(at, {
         taskId: "task-fix",
@@ -125,6 +131,7 @@ describe("a held batch's fix built on the version that held", () => {
       fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
+      versions,
     });
 
     expect(result.leftOut).toEqual([]);
@@ -147,7 +154,7 @@ describe("a held batch's fix built on the version that held", () => {
 
   it("carries no work of a change sent back beside it, and changes a member's own line", async () => {
     const at = host();
-    const { column, held } = await heldBatch(at);
+    const { column, held, versions } = await heldBatch(at);
     const fix: BatchChange = {
       ...change(at, {
         taskId: "task-fix",
@@ -167,6 +174,7 @@ describe("a held batch's fix built on the version that held", () => {
       fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
+      versions,
     });
 
     expect(result.leftOut).toEqual([]);
@@ -179,9 +187,41 @@ describe("a held batch's fix built on the version that held", () => {
     );
   });
 
+  // Intent: a bug being fixed: a change never merges with files of its own silently missing. Only
+  // what a held version carried says whether a fix built on it has an earlier version there.
+  it("is left out with a reason when nothing says what its held version carried", async () => {
+    const at = host();
+    const { column, page, held } = await heldBatch(at);
+    const next: BatchChange = {
+      ...change(at, {
+        taskId: "task-page",
+        title: "docs(report): list the time zone column",
+        files: { "docs/zones.md": "| zone |\n" },
+        from: `origin/${BATCH}`,
+        approvedAt: 3_000,
+      }),
+      fix: true,
+    };
+
+    const result = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [column, next],
+      fixTasks: new Set([page.taskId]),
+      at: AT + 60_000,
+      held: [held],
+      versions: [],
+    });
+
+    expect(result.members.map((member) => member.taskId)).toEqual(["task-column"]);
+    expect(result.leftOut).toEqual([
+      { change: { ...next, heldBase: held }, reason: LEFT_OUT_WORDS.fixEarlierWork(held) },
+    ]);
+  });
+
   it("is left out with its reason when its difference touches what a change sent back wrote", async () => {
     const at = host();
-    const { column, held } = await heldBatch(at);
+    const { column, held, versions } = await heldBatch(at);
     const fix: BatchChange = {
       ...change(at, {
         taskId: "task-fix",
@@ -200,6 +240,7 @@ describe("a held batch's fix built on the version that held", () => {
       fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
+      versions,
     });
 
     expect(result.members.map((member) => member.taskId)).toEqual(["task-column"]);
@@ -211,7 +252,7 @@ describe("a held batch's fix built on the version that held", () => {
 
   it("keeps the version it was verified on, so a combine that no longer knows it carries the fix the same way", async () => {
     const at = host();
-    const { column, held } = await heldBatch(at);
+    const { column, held, versions } = await heldBatch(at);
     const fix: BatchChange = {
       ...change(at, {
         taskId: "task-fix",
@@ -230,6 +271,7 @@ describe("a held batch's fix built on the version that held", () => {
       fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
+      versions,
     });
     const joined = first.members.find((member) => member.taskId === "task-fix");
     expect(joined?.heldBase).toBe(held);
@@ -242,6 +284,7 @@ describe("a held batch's fix built on the version that held", () => {
       defaultBranch: "main",
       changes: [column, requeued],
       at: AT + 120_000,
+      versions,
     });
     expect(again.leftOut).toEqual([]);
     expect(run(at.home, "ls-tree", "-r", "--name-only", again.head)).not.toContain(
@@ -272,7 +315,7 @@ describe("a held batch's fix built on the version that held", () => {
   // new version of a fix that had joined was carried whole, with the members' work.
   it("carries a new version of a joined fix, approved in its place, from the same held version", async () => {
     const at = host();
-    const { column, held } = await heldBatch(at);
+    const { column, held, versions } = await heldBatch(at);
     const fix: BatchChange = {
       ...change(at, {
         taskId: "task-fix",
@@ -291,6 +334,7 @@ describe("a held batch's fix built on the version that held", () => {
       fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
+      versions,
     });
 
     // The repair pushes a new version on its own branch: in line, it carries no verified base.
@@ -312,6 +356,7 @@ describe("a held batch's fix built on the version that held", () => {
       fixTasks: new Set(["task-fix"]),
       at: AT + 120_000,
       held: [held],
+      versions,
     });
 
     expect(again.leftOut).toEqual([]);
@@ -372,8 +417,9 @@ describe("a held batch's fix built on the version that held", () => {
       ...(fixTasks.size ? { fixTasks } : {}),
       at: when,
       held: heldVersions(record),
+      versions: recordedVersions(record),
     });
-    return {
+    return keptBatchVersions(record, {
       ...combined(release(record), result, { branch: BATCH, at: when }),
       leftOut: result.leftOut.map((entry) => ({
         taskId: entry.change.taskId,
@@ -381,7 +427,7 @@ describe("a held batch's fix built on the version that held", () => {
         reason: entry.reason,
         at: when,
       })),
-    };
+    });
   }
 
   // Intent: the same piece, the independent review's third finding, a bug being fixed: a
@@ -564,7 +610,7 @@ describe("a held batch's fix built on the version that held", () => {
   // unreadable version in the batch's history left out every fix, even one it never touched.
   it("passes over a version it cannot read, and leaves out only a fix whose own verified version is unreadable", async () => {
     const at = host();
-    const { column, held } = await heldBatch(at);
+    const { column, held, versions } = await heldBatch(at);
     const fix: BatchChange = {
       ...change(at, {
         taskId: "task-fix",
@@ -581,6 +627,7 @@ describe("a held batch's fix built on the version that held", () => {
       changes: [column, fix],
       at: AT + 60_000,
       held: [unread, held],
+      versions,
     });
     expect(result.leftOut).toEqual([]);
     expect(result.members.map((member) => member.taskId)).toEqual(["task-column", "task-fix"]);
@@ -592,6 +639,7 @@ describe("a held batch's fix built on the version that held", () => {
       changes: [column, pinned],
       at: AT + 120_000,
       held: [held],
+      versions,
     });
     expect(refused.leftOut).toEqual([
       { change: pinned, reason: LEFT_OUT_WORDS.fixBaseUnread(unread) },
@@ -600,7 +648,7 @@ describe("a held batch's fix built on the version that held", () => {
 
   it("combines the ordinary way when it is built on the default branch", async () => {
     const at = host();
-    const { column, page, held } = await heldBatch(at);
+    const { column, page, held, versions } = await heldBatch(at);
     const fix: BatchChange = {
       ...change(at, {
         taskId: "task-fix",
@@ -618,6 +666,7 @@ describe("a held batch's fix built on the version that held", () => {
       fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
+      versions,
     });
 
     expect(result.leftOut).toEqual([]);

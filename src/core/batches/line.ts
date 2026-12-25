@@ -1433,6 +1433,31 @@ export function builtOnBatch(
 }
 
 /**
+ * The record with each mark an earlier build saved without the change's own
+ * earlier version (`BatchChange.onBatch`) made again, while the record still
+ * names what that version carried. A change the open batch already carries
+ * went in without that version's files, so the batch is combined again.
+ */
+export function remarked(record: BatchRecord): BatchRecord {
+  const again = <Entry extends BatchChange>(entry: Entry): Entry => {
+    const own = (carried: { taskId: string }) => carried.taskId === entry.taskId;
+    if (!entry.onBatch || entry.onBatch.members.some(own)) return entry;
+    const onBatch = builtOnBatch(record, entry.taskId, entry.onBatch.head);
+    return onBatch?.members.some(own) ? { ...entry, onBatch } : entry;
+  };
+  const line = record.line.map(again);
+  const open = record.open;
+  const members = open?.members.map(again);
+  const joined = members?.some((entry, at) => entry !== open?.members[at]);
+  if (!joined && line.every((entry, at) => entry === record.line[at])) return record;
+  return {
+    ...record,
+    line,
+    ...(open && members && joined ? { open: { ...open, members, stale: true } } : {}),
+  };
+}
+
+/**
  * Whether `taskId`'s change reaches `carried` through a batch now: its
  * crewmate's current tell, still standing, names a batch version that
  * carries `carried` at its version, or its version waiting in line or in the

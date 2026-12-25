@@ -260,16 +260,17 @@ describe("the credit on a batch's commit", () => {
     // The batch's own commits, written under Alice's and Carol's names, sit under both branches.
     run(at.work, "checkout", "--quiet", "-B", "fm/task-count", `origin/${BATCH}`);
     commitAs(at, BOB, "feat(report): a count row", { "src/count.ts": "// count\n" });
+    const onBatch = {
+      head: first.head,
+      members: [
+        { taskId: column.taskId, head: column.head },
+        { taskId: page.taskId, head: page.head },
+      ],
+    };
     const rebuilt = approved(at, "task-count", {
       title: "feat(report): add a count row",
       at: 3_000,
-      onBatch: {
-        head: first.head,
-        members: [
-          { taskId: column.taskId, head: column.head },
-          { taskId: page.taskId, head: page.head },
-        ],
-      },
+      onBatch,
     });
     run(at.work, "checkout", "--quiet", "-B", "fm/task-fix", `origin/${BATCH}`);
     commitAs(at, DAN, "fix(report): name the zone", { "src/zone-name.ts": "// name\n" });
@@ -285,6 +286,7 @@ describe("the credit on a batch's commit", () => {
       fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [first.head],
+      versions: [onBatch],
     });
 
     expect(result.leftOut).toEqual([]);

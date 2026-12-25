@@ -2,6 +2,8 @@ package com.getinfinitary.app
 
 import android.app.Application
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -72,8 +74,10 @@ class CrewSummaryPlanDotsTest(textScale: Float) : PhoneScreenFixture() {
         repeat(5) { computer.answer(); compose.waitForIdle() }
     }
 
-    // The unmerged tree keeps the labels, whose semantics the dots clear.
-    private fun labels() = compose.onAllNodes(hasAnyAncestor(hasTestTag("crew-summary-plan-dots")), useUnmergedTree = true).fetchSemanticsNodes()
+    // The unmerged tree keeps the labels, whose semantics the dots clear, and the dots' canvas, which has no words.
+    private fun labels() = compose.onAllNodes(
+        hasAnyAncestor(hasTestTag("crew-summary-plan-dots")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true,
+    ).fetchSemanticsNodes()
 
     private fun lineTop() = compose.onNodeWithTag("crew-summary-line", useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
 

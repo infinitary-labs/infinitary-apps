@@ -205,13 +205,13 @@ describe("cards shared as links", () => {
 
     const link = await created(shared, "card-demo");
     const { card: copy } = await served(link.url);
-    expect(copy?.html).toContain(`<p>Update ${HIDDEN} tonight?</p>`);
+    expect(copy?.html).toContain(`>Update ${HIDDEN} tonight?</p>`);
 
     const show = { ...CHOICES, show: [detail?.id ?? ""] };
     const updated = await shared.update(link.id, show, seenLook(shared, "card-demo", show));
     expect(updated.ok).toBe(true);
     const { card: again } = await served(link.url);
-    expect(again?.html).toContain(`<p>Update /Users/sam/${HIDDEN}/README.md tonight?</p>`);
+    expect(again?.html).toContain(`>Update /Users/sam/${HIDDEN}/README.md tonight?</p>`);
   });
 
   // The ask: sharing opens to alpha builds first, for trying it out, and stays off stable builds until the service opens

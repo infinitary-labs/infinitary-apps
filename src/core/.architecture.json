@@ -917,7 +917,7 @@
     {
       "from": "integrations",
       "to": "session",
-      "why": "bounds a reader's answers to what a session reads whole"
+      "why": "bounds a reader's answers to what a session reads whole, and finds the long tool answers it saved"
     },
     {
       "from": "integrations",
@@ -927,7 +927,17 @@
     {
       "from": "integrations",
       "to": "tasks",
-      "why": "delivers files to a task's hand-over folder"
+      "why": "delivers files to a task's hand-over folder, and finds closed tasks' kept working files"
+    },
+    {
+      "from": "integrations",
+      "to": "files",
+      "why": "finds the outputs saved in a task's folder without following links"
+    },
+    {
+      "from": "integrations",
+      "to": "jobs",
+      "why": "leaves an output alone while its command still writes it"
     },
     {
       "from": "jobs",
@@ -2833,11 +2843,6 @@
       "from": "homeMove",
       "to": "antigravity",
       "why": "removes the sign-ins left in set-aside task folders"
-    },
-    {
-      "from": "homeMove",
-      "to": "session",
-      "why": "finds the long tool answers saved in set-aside task folders"
     },
     {
       "from": "homeMove",

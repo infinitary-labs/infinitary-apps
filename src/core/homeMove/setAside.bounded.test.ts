@@ -362,8 +362,13 @@ describe("what a move set aside is removed only once nothing needs it", () => {
   );
 });
 
-/** Whether a set-aside work folder holds what a person asked to keep, and how. */
-const KEPT_STATES = ["none", "empty", "held", "held, unreadable"] as const;
+/**
+ * Whether a set-aside work folder holds what a person asked to keep, and how.
+ * A file in the folder's place stands in for one that cannot be read: a folder
+ * without read permission that a failing test left would stop every later
+ * run's sweep of the shared temp folder (`sweepAbandonedRoots`).
+ */
+const KEPT_STATES = ["none", "empty", "held", "unreadable"] as const;
 /** The kept folder of a background job the captain asked to keep, named by its task and keep. */
 const KEPT_JOB = "t1-s1";
 const TOOK_OVER = [null, MOVE, OTHER];
@@ -385,11 +390,12 @@ describe("a removal leaves what a person asked to keep and what this home still 
             const stays: string[] = [];
             const keep = (state: (typeof KEPT_STATES)[number], dir: string, file: string) => {
               if (state === "none") return;
-              mkdirSync(dir, { recursive: true });
-              if (state === "empty") return;
-              put(join(dir, file), "kept");
-              if (state === "held, unreadable") chmodSync(dir, 0o000);
-              stays.push(join(dir, file));
+              const at = state === "unreadable" ? dir : join(dir, file);
+              if (state === "empty") mkdirSync(dir, { recursive: true });
+              else {
+                put(at, "kept");
+                stays.push(at);
+              }
             };
             const keptFiles = join(aside, "work", "kept-files");
             const keptJobs = keptRoot(join(aside, "work", "tasks"));
@@ -405,7 +411,6 @@ describe("a removal leaves what a person asked to keep and what this home still 
 
             // Nothing in it can go any more, so it is no longer offered.
             expect([says, await folders.list()]).toEqual([says, []]);
-            for (const dir of [keptFiles, keptJobs]) if (existsSync(dir)) chmodSync(dir, 0o700);
             const left = placesIn(aside).filter((at) => !at.endsWith("/"));
             expect([says, left.map((at) => join(aside, at)).sort()]).toEqual([says, stays.sort()]);
             rmSync(dirname(homeData), { recursive: true, force: true });

@@ -330,6 +330,33 @@ const PLACES: { where: string; moves: boolean; spot: (key: string) => BrowserNod
     spot: () => boxed([PARTS[0], 20], [PARTS[1], 20]),
   },
   {
+    where: "broken by a line break after its label",
+    moves: false,
+    spot: () => [
+      node("p", "paragraph", "", { childIds: ["k", "br", "k2"] }),
+      node("k", "StaticText", `Secret: ${PARTS[0]}`, { target: 41 }),
+      node("br", "LineBreak", "\n"),
+      node("k2", "StaticText", PARTS[1], { target: 42 }),
+    ],
+  },
+  {
+    where: "broken over plain boxes, one a line",
+    moves: false,
+    spot: () => boxed([PARTS[0], 20], [PARTS[1], 38]),
+  },
+  {
+    where: "broken over code boxes, one a line",
+    moves: false,
+    spot: () => [
+      node("p", "generic", "", { childIds: ["c", "br", "c2"] }),
+      node("c", "code", "", { childIds: ["k"] }),
+      node("k", "StaticText", PARTS[0], { target: 41 }),
+      node("br", "LineBreak", "\n"),
+      node("c2", "code", "", { childIds: ["k2"] }),
+      node("k2", "StaticText", PARTS[1], { target: 42 }),
+    ],
+  },
+  {
     where: "typed in a field a radio button's label wraps",
     moves: false,
     spot: (key) => [
@@ -532,8 +559,8 @@ describe("bringing a key a website shows", () => {
             expect(carried.length, name).toBe(elsewhere && may && change.same ? 1 : 0);
             f.browsers.stopByCaptain(TASK);
           }
-      // 6 places that move under 16 changes, 14 that never do, and all 20 with no sign-in.
-      expect(cases).toBe(6 * 16 + 14 + 20);
+      // 6 places that move under 16 changes, 17 that never do, and all 23 with no sign-in.
+      expect(cases).toBe(6 * 16 + 17 + 23);
       expect(moved).toBe(6 * 2);
       expect(leaks(kept.saved()) || leaks(kept.saved(), OTHER)).toBe(false);
     }, 60_000);
@@ -558,6 +585,25 @@ describe("bringing a key a website shows", () => {
       expect(row, frameUrl).toBe(named);
       expect(leaks(body ?? ""), frameUrl).toBe(false);
     }
+  });
+
+  it("tells two keys in cells of their own apart, and moves the one it was pointed at", async () => {
+    const kept = await store();
+    const f = await crewmate(
+      kept,
+      consolePage([
+        node("p", "row", "", { childIds: ["c", "c2"] }),
+        node("c", "cell", "", { childIds: ["k"] }),
+        node("k", "StaticText", OTHER, { target: 42 }),
+        node("c2", "cell", "", { childIds: ["k2"] }),
+        node("k2", "StaticText", KEY, { target: 41 }),
+      ]),
+    );
+    const refs = [...(await f.look()).matchAll(/\[key hidden\]"? \[(g\d+:e\d+)\]/g)];
+    expect(refs).toHaveLength(2);
+    expect((await f.ask(refs[1]?.[1] as string)).state).toBe("waiting");
+    await f.press();
+    expect(kept.sealed).toEqual([KEY]);
   });
 
   it("asks nothing for a page with no web address, whose site no card could name", async () => {

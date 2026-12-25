@@ -590,6 +590,13 @@ which no field or editable part holds.
 A key split across pieces that touch on the page is refused, and one alone in its own box is not,
 by where the page lays its text out (`applyTextLayout`, `src/core/browser/reading.ts`),
 below the window and in a frame too.
+A key a page breaks over lines is refused,
+by a line break or by a box a line,
+since nothing but the break stands between two hidden pieces there:
+two keys stacked with no words between are refused alike,
+and keys in cells or list items of their own are not.
+A last piece too short to read as a key reads as plain words,
+so nothing tells that the longer piece before it is not whole.
 Each other place is refused in words saying why, and nothing is asked.
 The ask is refused too while the captain has the browser or was asked to take it.
 

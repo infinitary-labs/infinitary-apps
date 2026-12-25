@@ -36,6 +36,8 @@ const KEYS = consoleKeys(17_633);
 const AGAIN = consoleKeys(4_133);
 /** What the captain types while they hold the page: key-shaped, so only where it stands keeps it from moving. */
 const TYPED = consoleKeys(920).consumerSecret;
+/** One key the page breaks over two lines, each long enough to read as a key. */
+const BROKEN = [AGAIN.consumerSecret.slice(0, 26), AGAIN.consumerSecret.slice(26)];
 const PAGE_TITLE = "Keys · Production app";
 const LABEL = "API key secret";
 const REASON = "The website's deployment reads this key";
@@ -50,6 +52,7 @@ code{padding:8px 12px;font:13px monospace;background:#eef0f4;border-radius:4px}b
 <h1>Production app</h1>
 <p>Copy your key now. It is shown only once.</p>
 ${key}
+<p id="broken"></p>
 <p><label><input type="radio"> Use my own key: <input id="own"></label></p>
 <p><label>Card number <input id="card"></label></p>
 <p><label>Password <input id="password" type="password"></label></p>
@@ -115,7 +118,8 @@ async function signedInConsole(launched: LaunchedApp, id: string, html = CONSOLE
     url,
     `(() => { const typed = ${JSON.stringify(TYPED)};
     for (const id of ["own", "card", "password"]) document.getElementById(id).value = typed;
-    document.getElementById("note").textContent = typed; })()`,
+    document.getElementById("note").textContent = typed;
+    document.getElementById("broken").innerHTML = ${JSON.stringify(BROKEN.join("<br>"))}; })()`,
   );
   await control("return");
   const bring = async (ref: string, bringId: string, name = "Production app key") =>
@@ -185,10 +189,12 @@ test("the captain's press moves the key a page shows into Secrets, and a typed f
     // hidden, the button's name repeats that key, and no ref but the page's own key's moves.
     expect(look).toMatch(/radio "Use my own key: \[key hidden\]"/);
     expect(look.match(/\(value hidden\)$/gm), look).toHaveLength(4);
+    // Neither half of the key broken over lines may move alone.
+    expect(look.match(/^\s*text "\[key hidden\]" \[g\d+:e\d+\]$/gm), look).toHaveLength(3);
     const others = [...look.matchAll(/\[(g\d+:e\d+)\]/g)]
       .map((found) => found[1] as string)
       .filter((other) => other !== ref);
-    expect(others.length, look).toBeGreaterThanOrEqual(4);
+    expect(others.length, look).toBeGreaterThanOrEqual(6);
     for (const other of others)
       expect(await f.bring(other, `not-a-key-${other.replace(":", "-")}`)).toMatchObject({
         bring: { state: "unavailable" },
@@ -211,7 +217,7 @@ test("the captain's press moves the key a page shows into Secrets, and a typed f
       bring: { state: "kept", secrets: [{ outcome: "kept", ref: "production-app-key" }] },
     });
     expect(await keptLabels(app)).toEqual({ labels: ["Production app key"], brought: site });
-    expectNowhere(userDataDir, f.said, [KEYS.consumerSecret, TYPED]);
+    expectNowhere(userDataDir, f.said, [KEYS.consumerSecret, TYPED, ...BROKEN]);
   } finally {
     await stopTaskBrowsers(page);
     await closeSite(f.site);

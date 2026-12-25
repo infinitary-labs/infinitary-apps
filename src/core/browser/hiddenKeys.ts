@@ -40,6 +40,15 @@ const TITLE_SHOWN = 160;
 /** Two boxes nearer than this many page pixels show their text with no space between. */
 const TOUCHING_PX = 2;
 
+/** What only wraps or styles words, so a page may use one for each line of one key. */
+const PLAIN = new Set(["generic", "none"]);
+const WRAPS_LINES = new Set([...PLAIN, "paragraph", "code", "strong", "emphasis", "mark"]);
+
+/** Hidden words with no letter or digit between them and the end, or the start, of their text. */
+const HIDDEN = KEY_HIDDEN.replace(/[[\]]/g, "\\$&");
+const ENDS_HIDDEN = new RegExp(`${HIDDEN}[^\\p{L}\\p{N}]*$`, "u");
+const STARTS_HIDDEN = new RegExp(`^[^\\p{L}\\p{N}]*${HIDDEN}`, "u");
+
 type KeyPlace = {
   browser: Browser;
   entry: PageEntry;
@@ -62,7 +71,7 @@ const REFUSED: Record<Refusal, string> = {
   none: `Nothing in that line reads ${KEY_HIDDEN}, so nothing was asked. Point at the line whose own words read ${KEY_HIDDEN}: a key only in a link's address, a tooltip or a field's value cannot be moved this way.`,
   several: `That line hides more than one key, so nothing was asked: point at a line that shows one key alone, such as after opening that key's own page.`,
   joined:
-    "The hidden words there run on into other characters, so where the key starts or ends cannot be told, and nothing was asked. If the page can show the key alone, such as in its own dialog, open that and point there; otherwise ask the captain on a card to keep it.",
+    "The hidden words there run on into other characters, or into more hidden words on the line before or after, so where the key starts or ends cannot be told, and nothing was asked. If the page can show the key alone, such as in its own dialog, open that and point there; otherwise ask the captain on a card to keep it.",
   address:
     "The key there is part of an address, not shown alone, so nothing was asked. Point at a place that shows the key by itself, or ask the captain on a card to keep it.",
   masked:
@@ -152,10 +161,29 @@ class PageReading {
     return undefined;
   }
 
-  /** The nearest thing the page names that holds a node; a plain wrapper is none. */
-  private part(node: BrowserNode): BrowserNode | undefined {
+  /**
+   * Whether the text just before or after a key goes on hiding with no word
+   * between, as when a page breaks one key over lines: each line may be
+   * shaped like a whole key, and two keys stacked so read the same.
+   */
+  goesOn(node: BrowserNode, line: string, hidden: ReadonlyMap<string, string>): boolean {
+    const words = (one: BrowserNode) => hidden.get(one.id) ?? "";
+    const beside = this.text.filter((one) => one === node || words(one).trim() !== "");
+    const at = beside.indexOf(node);
+    const here = this.part(node, WRAPS_LINES);
+    const [before, after] = [beside[at - 1], beside[at + 1]].map((one) =>
+      one && this.part(one, WRAPS_LINES) === here ? words(one) : "",
+    ) as [string, string];
+    return (
+      (STARTS_HIDDEN.test(line) && ENDS_HIDDEN.test(before)) ||
+      (ENDS_HIDDEN.test(line) && STARTS_HIDDEN.test(after))
+    );
+  }
+
+  /** The nearest thing the page names that holds a node, passing over the wrappers given. */
+  private part(node: BrowserNode, wrappers: ReadonlySet<string> = PLAIN): BrowserNode | undefined {
     for (const one of this.around(node))
-      if (one !== node && !one.ignored && one.role !== "generic" && one.role !== "none") return one;
+      if (one !== node && !one.ignored && !wrappers.has(one.role)) return one;
     return undefined;
   }
 }
@@ -264,6 +292,7 @@ export class HiddenKeys {
     const piece = pieceShowing(page, node, labelled, key.value);
     if (typeof piece === "string") return piece;
     const hidden = new Map(keysHidden(raw).nodes.map((one) => [one.id, one.name]));
+    if (page.goesOn(piece.text, piece.key.line, hidden)) return "joined";
     const pieces: string[] = [];
     for (
       let i = page.text.indexOf(piece.text) - 1;

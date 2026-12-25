@@ -305,8 +305,8 @@ const fileFollowup =
   });
 
 /**
- * An unsafe data reader is bound the tool with the offer fields and no
- * priority; the host refuses each seat the other's.
+ * An unsafe data reader is bound the tool with the offer fields and neither
+ * priority nor markers; the host refuses each seat the other's.
  */
 export function fileFollowupToolFor(mode?: AppToolWordsMode): CrewmateTool<
   typeof FILE_FOLLOWUP_TOOL_NAME,

@@ -756,5 +756,7 @@ it.each([{ commands: true }, { commands: false }])(
     expect(shown(true)).not.toContain(search);
     expect(shown(true)).not.toContain("priority <high");
     expect(shown(true)).not.toContain('"priority"');
+    // It files no markers either (docs/agents-reach.md): one that gives them is refused.
+    expect(shown(true)).not.toContain('"markers"');
   },
 );

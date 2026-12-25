@@ -23,6 +23,7 @@ Served sentences removed or altered:
    An unsafe data reader, whose search of the tasks the app refuses, is no longer served it.
 6. `file_followup`, the `issue`, `offer` and `start_as` fields: served only to an unsafe data reader, so `issue` no longer opens "Unsafe data reader only:".
    Mark: kept for a reader; dropped for any other crewmate, whose offer the app refuses.
+   `markers` is served to every other crewmate and no longer to a reader, whose markers the app refuses.
 7. `start_program`, `short_title`, ", where a label holds only a few words, such as "Bridge alpha". Write one with every title.": removed.
    Mark: dropped; nothing now asks for a short name with a program's title or gives that example. The field and its length limit stay.
 8. `lint_panel` and `place_panel`, `id`, "; omit to lint everything you changed" and "; omit to place everything you changed": removed.

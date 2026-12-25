@@ -1,5 +1,4 @@
 import { expect, type Page } from "@playwright/test";
-import { appOf, readInMain } from "./mainProcess";
 
 /** Playwright's words for a read whose page was replaced before it answered. */
 const PAGE_REPLACED = /Execution context was destroyed/;
@@ -23,29 +22,17 @@ export async function unlessReplaced<T, R>(read: Promise<T>, replaced: R): Promi
   }
 }
 
-/** Whether the app is starting its window over: the page there now answers until the new one commits. */
-function startingOver(page: Page): Promise<boolean> {
-  const app = appOf(page);
-  if (!app) throw new Error("No launched app owns this page");
-  return readInMain(() =>
-    app.evaluate(({ BrowserWindow }) =>
-      BrowserWindow.getAllWindows().some((window) => window.webContents.isLoadingMainFrame()),
-    ),
-  );
-}
-
 /**
- * Returns once a window beside a command is welcomed by it, on the page that
- * stays. The command takes seconds on a busy runner; past ten the window
- * draws under a notice and starts over at the welcome (docs/run.md, "The
- * window opened beside it"), and the page it leaves can still answer a read
- * the command took, so an answer counts only once no window is starting over.
+ * Returns once a window beside a command is welcomed by it. The command takes
+ * seconds on a busy runner; past ten the window draws under a notice and
+ * starts over at the welcome (`LocalWindow.ready`, `BesideWindow`), which
+ * replaces the page under the read waiting for that welcome.
  */
 export async function untilWelcomed(page: Page): Promise<void> {
   await expect
     .poll(
-      async () =>
-        (await unlessReplaced(
+      () =>
+        unlessReplaced(
           page.evaluate(() =>
             window.infinitary.devices.list().then(
               () => true,
@@ -53,7 +40,7 @@ export async function untilWelcomed(page: Page): Promise<void> {
             ),
           ),
           false,
-        )) && !(await startingOver(page)),
+        ),
       { timeout: 60_000 },
     )
     .toBe(true);

@@ -79,7 +79,7 @@ describe("the update ladder", () => {
       "Nach Updates suchen",
       "Aktualisieren und neu starten",
     ]);
-    expect(reads(OFFERED, { later: UPDATE_LATER })[0]).toContain(
+    expect(step(OFFERED, { later: UPDATE_LATER })?.line).toContain(
       "Das Update wartet, bis du es wieder wählst.",
     );
     expect(reads({ ...STATUS, phase: "error", problem: UPDATE_PROBLEMS.checkFailed })).toEqual([

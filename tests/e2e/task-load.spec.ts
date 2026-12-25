@@ -103,7 +103,9 @@ test("a declared run waits visibly, starts after readings recover, and releases 
     const running = await ownRun();
     if (!running) throw new Error("Missing running declaration");
     await expect(row).toHaveText(loadRunWords(running, HERE.this));
-    await expect(recordCard(page).locator("[data-task-resource-use]")).toContainText("resident");
+    await expect(recordCard(page).locator("[data-task-resource-use]")).toContainText(
+      process.platform === "darwin" ? "MB memory" : "MB resident",
+    );
     writeFileSync(join(work, LOAD_RUN_RELEASE), "done");
     work = undefined;
     await expect.poll(ownRun).toBeUndefined();

@@ -239,6 +239,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // waiting for the rest of code-checks.
     const journeyStatus = gate.find((step) => step.name === "Journeys the change requests");
     expect(ci.jobs["journeys-list"]?.steps).toContain(journeyStatus);
+    const packageStatus = gate.find((step) => step.name === "Linux packages the change requests");
+    expect(ci.jobs["journeys-list"]?.steps).toContain(packageStatus);
     // INF-16338: each reading part hides origin/main, as the swept batch's checkout holds none.
     const hides = gate.filter((step) => step.name === "Hide main's ref from the tests");
     expect(hides.map((step) => step.run)).toEqual(
@@ -474,8 +476,10 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           ? [
               count?.run,
               `bash scripts/languages-on-main.sh ${from}`,
-              // A pushed task branch posts the status its journeys pass and lists its Windows-only tests; a pull request has neither.
-              ...(eventName === "push" ? [journeyStatus?.run, windowsTests?.run] : []),
+              // A pushed task branch posts the statuses its journeys and Linux packages hold and lists its Windows-only tests; a pull request has none.
+              ...(eventName === "push"
+                ? [journeyStatus?.run, packageStatus?.run, windowsTests?.run]
+                : []),
               // Each part that starts at once counts the parts, and a change
               // of one part runs nothing more there.
               ...AT_ONCE.map((part) => partCount?.run?.replace('"$PART"', String(part))),

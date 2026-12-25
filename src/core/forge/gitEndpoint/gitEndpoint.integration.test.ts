@@ -606,7 +606,11 @@ describe("a task that moved to another computer", () => {
   it("still updates and deletes a branch it created through the endpoint it left, which the move carried", async () => {
     const run = prepare("moved", "endpoint");
     owned = [];
-    const made = await inClient(run, ["push", "origin", `${OWNED}:refs/heads/tmp/made-before-move`]);
+    const made = await inClient(run, [
+      "push",
+      "origin",
+      `${OWNED}:refs/heads/tmp/made-before-move`,
+    ]);
     expect(made.code).toBe(0);
     // The move: the computer it leaves packs its work with what its endpoint
     // holds, and the one it lands on unpacks it into a copy of its own.
@@ -632,14 +636,22 @@ describe("a task that moved to another computer", () => {
       const remoteRefs = () =>
         gitSync(["for-each-ref", "--format=%(refname)"], join(run.dir, "host", "o", "r.git"));
       // As the defect stood: the endpoint where it lands knows nothing of the branch.
-      const before = await git(["push", "origin", "--delete", "tmp/made-before-move"], run.client, env);
+      const before = await git(
+        ["push", "origin", "--delete", "tmp/made-before-move"],
+        run.client,
+        env,
+      );
       expect(before.stderr).toContain(
         "refused: this task did not create or declare tmp/made-before-move",
       );
       expect(arrived.created).toEqual({ [`${HOST}/o/r`]: ["tmp/made-before-move"] });
       landed.carryCreated(TASK, arrived.created ?? {});
       await git(["commit", "-q", "--allow-empty", "-m", "after the move"], run.client, env);
-      const update = await git(["push", "origin", "HEAD:refs/heads/tmp/made-before-move"], run.client, env);
+      const update = await git(
+        ["push", "origin", "HEAD:refs/heads/tmp/made-before-move"],
+        run.client,
+        env,
+      );
       expect(update.code).toBe(0);
       expect(remoteRefs()).toContain("refs/heads/tmp/made-before-move");
       const other = await git(["push", "origin", "--delete", "tmp/made-before-move"], run.client, {
@@ -647,7 +659,11 @@ describe("a task that moved to another computer", () => {
         INFINITARY_GIT_KEY: landed.taskKey("task-2"),
       });
       expect(other.stderr).toContain("refused: this task did not create or declare");
-      const deleted = await git(["push", "origin", "--delete", "tmp/made-before-move"], run.client, env);
+      const deleted = await git(
+        ["push", "origin", "--delete", "tmp/made-before-move"],
+        run.client,
+        env,
+      );
       expect(deleted.code).toBe(0);
       expect(remoteRefs()).not.toContain("refs/heads/tmp/made-before-move");
       // Kept across a restart of the endpoint where it landed.

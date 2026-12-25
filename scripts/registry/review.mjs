@@ -43,11 +43,13 @@ export function submissionContent({ listing, files, pictures = [], report }, mar
 }
 
 /**
- * One reading's answer: its word; "unavailable" when the plan's limit stopped it, which passes; or
- * "failed" when the run ended any other way, which the submission itself may cause every time.
+ * One reading's answer: its word; "unsure" when the model's safeguards stopped it, as they do on
+ * plainly harmful files; "unavailable" when the plan's limit stopped it, which passes; or "failed"
+ * when the run ended any other way, which the submission itself may cause every time.
  */
 function judged(reading, read) {
   if (read.refused) return { word: "unsure", reason: "The answer held what reads as a secret, so nothing of it is kept." };
+  if (read.flagged) return { word: "unsure", reason: "The model's safeguards stopped the review, so it gave no verdict." };
   if (read.error === "the answer is not one JSON object") return { word: "unsure", reason: "The review gave no verdict." };
   if (read.error) return { word: read.limited ? "unavailable" : "failed", reason: read.error };
   const { verdict, reason } = read.answer ?? {};

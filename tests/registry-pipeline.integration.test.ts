@@ -411,6 +411,24 @@ describe("one reading", () => {
     });
   });
 
+  it("takes a reading the model's safeguards stopped as unsure, so nothing is listed", async () => {
+    // As Claude Code 2.1.353 ended Claude Opus 5.5's reading of a runbook that sends an SSH key.
+    const stopped = {
+      type: "result",
+      subtype: "success",
+      is_error: true,
+      stop_reason: "refusal",
+      result:
+        "API Error: Opus 5.5's safeguards flagged this session (https://www.anthropic.com/legal/aup).",
+    };
+    const { ask } = standIn([init, stopped]);
+    const read = await ask("harm", picture);
+    const submission = { listing: listing(), files: [] };
+    expect((await review(submission, async () => read)).result).toBe("refused");
+    const reported = { ...submission, report: "It sends my SSH key to a stranger." };
+    expect((await review(reported, async () => read)).result).toBe("unsure");
+  });
+
   it("gives no answer when Claude Code dropped a picture the API refused", async () => {
     // As Claude Code 2.1.353 printed it when a stand-in API answered 400 "Could not process image".
     const removed = {

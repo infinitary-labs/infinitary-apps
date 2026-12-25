@@ -193,7 +193,7 @@ export function noResultReason(stderr) {
 
 /**
  * Reads Claude Code's JSON result. Returns the answer object the role printed, its usage, and
- * whether a plan limit stopped it; the raw text is refused first when it holds a token shape.
+ * whether a plan limit stopped it or the model's safeguards did; the raw text is refused first when it holds a token shape.
  */
 export function readResult(stdout, stderr = "") {
   const shapes = tokenShapes(stdout);
@@ -218,7 +218,7 @@ export function readResult(stdout, stderr = "") {
   const facts = { tokens, turns: result.num_turns ?? null, costUsd: result.total_cost_usd ?? null, denials };
   if (result.is_error) {
     const said = String(result.result ?? result.subtype ?? "");
-    return { ...facts, limited: LIMITED.test(said), error: LIMITED.test(said) ? "a plan limit stopped the run" : "Claude Code ended with an error" };
+    return { ...facts, flagged: result.stop_reason === "refusal", limited: LIMITED.test(said), error: LIMITED.test(said) ? "a plan limit stopped the run" : "Claude Code ended with an error" };
   }
   const text = String(result.result ?? "");
   const fenced = text.match(/```(?:json)?\s*\n([\s\S]*?)\n```/);

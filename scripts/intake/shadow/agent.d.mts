@@ -18,6 +18,7 @@ export type AgentResult = {
   refused?: string[];
   error?: string;
   limited?: boolean;
+  flagged?: boolean;
   answer?: unknown;
   tokens?: { input: number; output: number; cacheRead: number; cacheWrite: number };
   turns?: number | null;

@@ -358,16 +358,45 @@ extension PhoneJourney {
     }
 
     /// INF-17153's approved plan, part "updates-and-withdrawals": a runbook added from Community names its author and
-    /// version, says a newer one is listed beside Update, and Remove asks once before the computer removes it.
+    /// version and says a newer one is listed. Update puts the update's card up on the phone, Update it brings the new
+    /// version in, and Remove asks once before the computer removes it.
     private func settingsAddedRunbook() async throws {
         let book = app.switches["runbook-standup-notes"], remove = app.buttons["runbook-remove-standup-notes"]
-        for _ in 0..<12 where !remove.exists || remove.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(remove.waitForPresence(timeout: 10), app.debugDescription)
+        let update = app.buttons["runbook-update-standup-notes"]
+        settingsScroll(to: remove)
         settingsShows(settingsPart("runbook-from-standup-notes"), "By ana-r")
         settingsShows(settingsPart("runbook-from-standup-notes"), "version 1.0.0")
-        XCTAssertTrue(app.buttons["runbook-update-standup-notes"].exists, app.debugDescription)
+        XCTAssertTrue(update.exists, app.debugDescription)
         waitForSteadyTarget(remove)
         picture("settings-runbooks-added")
+        tapOnPhone(update, repeatDiscarded: false)
+        XCTAssertTrue(app.staticTexts["Its card is waiting for your answer."].waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(app.buttons["close-phone-settings"])
+        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10))
+        let card = "Update Standup notes?", take = app.buttons["card-action-add"]
+        XCTAssertTrue(app.staticTexts["card-title"].waitForPresence(timeout: 20), app.debugDescription)
+        showCard(card)
+        waitForShownBodyRevealed()
+        picture("settings-runbook-update-card")
+        try await settingsKeeps("runbookVersions.standup-notes", "1.0.0")
+        reveal(take)
+        waitUntilEnabled(take)
+        tapOnPhone(take, repeatDiscarded: false)
+        XCTAssertTrue(cardHeading(card).waitForAbsence(timeout: 20), app.debugDescription)
+        let version = try await readPhoneUntil(20, read: {
+            (try await home("settings-state", method: "GET")["runbookVersions"] as? [String: String])?["standup-notes"]
+        }) { $0 == "1.1.0" }
+        XCTAssertEqual(version, "1.1.0")
+
+        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        let books = app.buttons["phone-settings-runbooks"]
+        XCTAssertTrue(books.waitForPresence(timeout: 20), app.debugDescription)
+        waitForSteadyTarget(books)
+        tapOnPhone(books, repeatDiscarded: false)
+        settingsScroll(to: remove)
+        settingsShows(settingsPart("runbook-from-standup-notes"), "version 1.1.0")
+        XCTAssertTrue(update.waitForAbsence(timeout: 10), app.debugDescription)
+        waitForSteadyTarget(remove)
         tapOnPhone(remove, repeatDiscarded: false)
         let question = app.alerts.firstMatch
         XCTAssertTrue(question.waitForPresence(timeout: 10), app.debugDescription)
@@ -382,13 +411,17 @@ extension PhoneJourney {
         try await settingsKeeps("runbooks.standup-notes", "nil")
     }
 
+    private func settingsScroll(to element: XCUIElement) {
+        for _ in 0..<12 where !element.exists || element.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(element.waitForPresence(timeout: 10), app.debugDescription)
+    }
+
     /// INF-14675's approved plan, part 1, done-when 7: From your projects lists the runbooks the website's own files
     /// bring, one only offered, off, and one whose change waits for Apply.
     private func settingsProjectRunbooks() async throws {
         let release = "release@phone-website", review = "review@phone-website"
         let apply = app.buttons["runbook-apply-\(release)"], offered = app.switches["runbook-\(review)"]
-        for _ in 0..<12 where !offered.exists || offered.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(offered.waitForPresence(timeout: 10), app.debugDescription)
+        settingsScroll(to: offered)
         XCTAssertEqual(offered.value as? String, "0")
         XCTAssertEqual(app.switches["runbook-\(release)"].value as? String, "1")
         settingsShows(settingsPart("runbook-from-\(release)"), "From Website at")

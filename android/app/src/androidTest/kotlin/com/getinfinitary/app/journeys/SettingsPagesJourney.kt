@@ -431,7 +431,8 @@ class SettingsPagesJourney : TalkJourney() {
 
     /**
      * INF-17153's approved plan, part "updates-and-withdrawals": a runbook added from Community names its author and
-     * version, says a newer one is listed beside Update, and Remove asks once before the computer removes it.
+     * version and says a newer one is listed. Update puts the update's card up on the phone, Update it brings the new
+     * version in, and Remove asks once before the computer removes it.
      */
     private fun addedRunbook() {
         val book = By.res("runbook-standup-notes")
@@ -441,6 +442,28 @@ class SettingsPagesJourney : TalkJourney() {
         requireWordsIn(By.res("runbook-from-standup-notes"), "version 1.0.0", whole = false)
         requireSoon("The added runbook's Update never showed", 20_000) { device.findObject(By.res("runbook-update-standup-notes")) != null }
         appearances("settings-runbooks-added", remove, "the added runbook's Remove")
+        pressWhenOn(By.res("runbook-update-standup-notes"))
+        requireVisible(By.text("Its card is waiting for your answer."), "the row saying its card waits", 20_000)
+        backToList()
+        back()
+        requireThat(waitForGone(By.res("settings-sheet")), "Settings closes on the update's card")
+        val card = "Update Standup notes?"
+        val take = By.res("card-action-add")
+        showCard(card)
+        waitForShownBodyRevealed()
+        picture("settings-runbook-update-card")
+        keeps("runbookVersions.standup-notes", "1.0.0")
+        reveal(take, "Update it")
+        waitUntilEnabled(take, "Update it")
+        reveal(take, "Update it").tapWhenStill()
+        requireThat(waitForGone(By.res("card-title").text(card), 20_000), "The answered card leaves the phone")
+        keeps("runbookVersions.standup-notes", "1.1.0")
+
+        tap(By.res("settings-button"))
+        pressRow("runbooks")
+        settingsReveal(remove, "the added runbook's Remove")
+        requireWordsIn(By.res("runbook-from-standup-notes"), "version 1.1.0", whole = false)
+        requireThat(waitForGone(By.res("runbook-update-standup-notes"), 10_000), "Update goes once the newest version is in")
         pressWhenOn(remove)
         requireVisible(By.res("runbook-remove-keep"), "the question's Keep", 20_000).tapWhenStill()
         keeps("runbooks.standup-notes", "true")

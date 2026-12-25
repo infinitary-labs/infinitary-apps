@@ -205,6 +205,40 @@ import XCTest
         XCTAssertEqual(quiet.field.midY, quiet.pager.midY, accuracy: 1)
     }
 
+    /// The plan: the end of the words shows everything again, and "the end zone rides the foot and row in with the scroll".
+    /// Both read how far the words still scroll, so at the furthest UIKit lets them go none is left, with the end zone's
+    /// 90-point margin under them and a page's 113-point one over them.
+    func testNoneOfTheWordsIsLeftToReadAtTheirEnd() async throws {
+        final class Left { var points: Double? }
+        let left = Left()
+        let words = ScrollView { Color.gray.frame(height: 1500) }
+            .contentMargins(.top, 113, for: .automatic).contentMargins(.bottom, 90, for: .scrollContent)
+            .onScrollGeometryChange(for: Double.self) { $0.travel - $0.fromTop } action: { _, points in left.points = points }
+            .frame(width: width, height: 600).ignoresSafeArea()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: width, height: 600)
+        window.rootViewController = UIHostingController(rootView: words)
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        func scroller(_ view: UIView) -> UIScrollView? {
+            view as? UIScrollView ?? view.subviews.lazy.compactMap(scroller).first
+        }
+        func leaves(_ points: Double, atEndLess up: CGFloat) async throws {
+            var deadline = PhoneWaitDeadline(10)
+            while true {
+                if let page = scroller(window), page.contentSize.height >= 1500 {
+                    page.contentOffset.y = page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height - up
+                    if let read = left.points, abs(read - points) <= 0.5 { return }
+                }
+                if deadline.expired() { return XCTFail("\(up) points from their end the words read \(String(describing: left.points)) left") }
+                try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick))
+            }
+        }
+        try await leaves(45, atEndLess: 45)
+        try await leaves(0, atEndLess: 0)
+    }
+
     /// Panels on an iPhone 16 Pro, 393 by 852 points: a 59-point window top, the 54-point bar that leaves with reading and
     /// a 39-point foot, which leave the column 700 points.
     private func panelsTop(line: CGFloat = 0) -> PhonePanelsTop {

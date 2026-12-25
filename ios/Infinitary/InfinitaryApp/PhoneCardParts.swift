@@ -390,11 +390,8 @@ struct PhoneThreadScroller: View {
             .scrollDismissesKeyboard(.interactively)
             .scrollPosition(position)
             .onScrollGeometryChange(for: [Double].self) { geometry in
-                [geometry.contentOffset.y + geometry.contentInsets.top,
-                 geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom - geometry.containerSize.height,
-                 geometry.contentOffset.y, -geometry.contentInsets.top,
-                 max(geometry.contentSize.height + geometry.contentInsets.bottom - geometry.containerSize.height, -geometry.contentInsets.top),
-                 geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom]
+                let at = geometry.voiceScroll
+                return [geometry.fromTop, geometry.travel, at.offset, at.top, at.end, at.room]
             } action: { _, r in
                 onReading?(r[0], r[1], PhoneVoiceScroll(offset: r[2], top: r[3], end: r[4], room: r[5]))
             }

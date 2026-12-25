@@ -390,9 +390,7 @@ struct PhonePanelsColumn: View {
         .contentMargins(.top, top.margin, for: .automatic)
         // The captain's full-screen reading: the column's scroll steps the top bar aside (`PhoneMessageContext.panelsScrolled`).
         .onScrollGeometryChange(for: [Double].self) { geometry in
-            [geometry.contentOffset.y + geometry.contentInsets.top,
-             geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom - geometry.containerSize.height,
-             geometry.contentInsets.top]
+            [geometry.fromTop, geometry.travel, geometry.contentInsets.top]
         } action: { _, reading in messageContext?.panelsScrolled(offset: reading[0], travel: reading[1], inset: reading[2]) }
         .onScrollPhaseChange { _, phase in if phase == .interacting, messageContext?.panelsBarHidden != true { top.dragBegan() } }
         .accessibilityIdentifier("panels-list")

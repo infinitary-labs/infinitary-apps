@@ -662,6 +662,19 @@ struct PhoneVoiceScroll: Equatable {
     var room: CGFloat = 0
 }
 
+/// `ScrollGeometry.containerSize` leaves out the content insets, the end zone's bottom margin included, so none of these
+/// takes an inset off it again: counted twice, the end of the words read as a whole end zone away and never came.
+extension ScrollGeometry {
+    /// How far the words are scrolled from their top.
+    var fromTop: Double { contentOffset.y + contentInsets.top }
+    /// The furthest they scroll.
+    var travel: Double { contentSize.height - containerSize.height }
+    var voiceScroll: PhoneVoiceScroll {
+        PhoneVoiceScroll(offset: contentOffset.y, top: -contentInsets.top, end: max(travel, 0) - contentInsets.top,
+                         room: containerSize.height)
+    }
+}
+
 struct PhoneCardSide: Equatable {
     var turned = false
     var readCount: Int?
@@ -1273,17 +1286,11 @@ struct PhoneCardPane: View {
                 }
                 // The captain's full-screen cards: each reading of the shown card's words feeds the chrome's rule.
                 .onScrollGeometryChange(for: [Double].self) { geometry in
-                    [geometry.contentOffset.y + geometry.contentInsets.top,
-                     geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom - geometry.containerSize.height]
+                    [geometry.fromTop, geometry.travel]
                 } action: { _, reading in
                     if tucked && !showsBack { messageContext.chromeScrolled(offset: reading[0], travel: reading[1], zone: endZone) }
                 }
-                .onScrollGeometryChange(for: PhoneVoiceScroll.self) { geometry in
-                    PhoneVoiceScroll(offset: geometry.contentOffset.y, top: -geometry.contentInsets.top,
-                                     end: max(geometry.contentSize.height + geometry.contentInsets.bottom - geometry.containerSize.height,
-                                              -geometry.contentInsets.top),
-                                     room: geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom)
-                } action: { _, at in voiceScroll = at }
+                .onScrollGeometryChange(for: PhoneVoiceScroll.self) { $0.voiceScroll } action: { _, at in voiceScroll = at }
                 .scrollBounceBehavior(bounce)
                 // A body that fits and is pulled down past its top, as it bounces, still has nothing below the choices.
                 .onScrollGeometryChange(for: Bool.self) { geometry in

@@ -48,6 +48,7 @@ Each generator's `--check`, which `pnpm check` runs, refuses an Android file out
 - `scripts/generate-phone-cards.ts` writes the card and panel hosts into `android/app/src/main/assets/cards/` with the card fonts.
 - `scripts/generate-phone-settings.ts` writes the Settings words bundle, `assets/SettingsWords.generated.js`.
 - `scripts/generate-phone-scene.ts` and `scripts/generate-phone-conversation.ts` write the scene's data into the app's assets and the shared fixtures into the kit's and the app's test resources.
+- `scripts/generate-phone-call-turns.ts` writes the turns of a call and how the window draws them, once, into the iPhone kit's fixtures, which this kit's tests read too.
 
 The web bundles are built for Chromium 120 (`ANDROID_WEBVIEW_TARGET`), the System WebView a phone has after missing two years of updates.
 Where that build matches the iPhone's Safari 18 one byte for byte, git keeps it once.

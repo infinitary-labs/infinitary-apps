@@ -809,7 +809,7 @@ the box takes the whole row,
 and the glyph,
 the full placeholder and the last turn come back while the card's pinned foot tucks away,
 the draft kept.
-A send keeps the box focused there, so the message stands as the last turn above it; during a live call the call's words stay above the box at rest too.
+A send keeps the box focused there, so the message stands as the last turn above it; during a live call its newest exchange stays above the box at rest too.
 Reading steps the chrome aside (`PhoneChrome`,
 one pure rule the Android app keeps too):
 40 points of unbroken downward scroll in the shown card hides the top bar with the focus row and the sample's line,
@@ -1071,18 +1071,22 @@ The copy waits, is shown, shared and removed exactly as a card's file's is: in i
 
 ## Talk and tasks
 
-The message box keeps the conversation's last two rounds above its native multiline field,
-by the Mac's rules and in its Chat layout (`docs/composer.md`,
-"The last turn" and "The conversation";
-INF-1517,
-INF-1771,
-INF-6337):
-the captain's words in a grey bubble on the right,
-each reply beside the first mate's mark on the left,
-the older round at half strength and only the newest while a card is up or the box stands at the top for Apple Pencil;
-on Home's bottom row the box shows its rounds only while focused.
-A round is a message to the first mate, the captain's press of a card's own button, or a line typed under a card; the strip reads the newest two from the computer's paged conversation (`inf:conversation:thread`, limit 2) on reach, after each message or reply, when the cards or a card's thread change, and when the phone's project focus moves, and takes each message's reply line from the last turn, which a live reply reaches first (`PhoneConversation.strip` in the kit, its test `PhoneConversationTests`).
+The message box keeps the conversation's last two rounds above its native multiline field, by the Mac's rules and in its Chat layout (`docs/composer.md`, "The last turn" and "The conversation"; INF-1517, INF-1771, INF-6337): the captain's words in a grey bubble on the right, each reply beside the first mate's mark on the left, the older round at half strength and only the newest while a card is up or the box stands at the top for Apple Pencil; on Home's bottom row the box shows its rounds only while focused, a live call's newest exchange aside (`PhoneConversation.besideCard`).
+A round is a message to the first mate,
+the captain's press of a card's own button,
+or a line typed under a card;
+the strip reads the newest twelve from the computer's paged conversation (`inf:conversation:thread`,
+`PhoneConversation.roundsRead`),
+since one turn of a call can hold several of them,
+on reach,
+after each message or reply,
+when the cards or a card's thread change,
+and when the phone's project focus moves,
+and takes each message's reply line from the last turn,
+which a live reply reaches first (`PhoneConversation.strip` in the kit,
+its test `PhoneConversationTests`).
 A computer from before the conversation refuses that read, and the strip then shows the last turn's two messages as before.
+A turn of a call is one round here and in the Conversation, during the call and later (`docs/live-voice/the-words.md`, "On the phones"; `PhoneCallTurns.swift`, `PhoneCallTurnViews.swift`).
 A card round is one row drawn as the Mac's (INF-8555's plan): at the row's trailing edge the Mac's card mark with two lines, 14 points at the default text size and growing with the text, in the title's secondary colour and silent to VoiceOver, 6 points, the card's title, 8 points, then Chose “…” for a pressed button or the typed words, both in the filled bubble (INF-9586's plan) (`CardRoundRow`, `CardMark`).
 The row's first 24 points are the first mate's logo column and hold only its mark, so the card mark never stands where the logo does; the bubble keeps its words up to 55% of the row, the name takes the room left after the logo column and the gap, and each cuts on a whole word.
 A line typed under the first mate's own card was also a message and keeps its reply line under the row.

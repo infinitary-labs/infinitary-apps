@@ -60,7 +60,7 @@ import { claimedPort } from "./claimedPort";
 import { disposableCustody } from "./disposableCustody";
 import { raiseAskedCard, raiseAskedOriginCards } from "./phoneAskedCards";
 import { phoneBackgroundWaits } from "./phoneBackgroundWaits";
-import { BEFORE_CALLS, startPhoneCall } from "./phoneCall";
+import { BEFORE_CALLS, PHONE_CALL_SCENARIOS, startPhoneCall } from "./phoneCall";
 import { keepHarbourCardFiles } from "./phoneCardFiles";
 import { phoneCardReadControls } from "./phoneCardReads";
 import { carriedHeard, raiseCarriedCard, showCarriedPast } from "./phoneCarried";
@@ -176,7 +176,9 @@ export async function startPhoneHome(
   // The move-reach part opens the connection again at another port (`reach-another-start`).
   let port = await claimedPort();
   setPhoneHomeEnv(port);
-  const provider = await startMockProvider({ scenarios: [phoneRunCardCrew] });
+  const provider = await startMockProvider({
+    scenarios: [phoneRunCardCrew, ...(options.call ? PHONE_CALL_SCENARIOS : [])],
+  });
   const googleStandIn = await startPhoneGoogle();
   // INF-4794: the home's phone sender posts to a stand-in relay, which pushes to the part's simulator.
   const pushRelay = await startPhonePushRelay(controls?.push?.bind(controls));
@@ -209,7 +211,7 @@ export async function startPhoneHome(
     JSON.stringify(options.launch ? prepareLaunchHome(models) : models),
   );
   if (options.settings) seedPhoneSettings(root, userData);
-  const call = options.call ? await startPhoneCall(userData) : undefined;
+  const call = options.call ? await startPhoneCall(userData, provider) : undefined;
   let secretConfirms = 0;
   /** INF-5265: the cards `homes-card` made on this home. */
   let homesCards = 0;

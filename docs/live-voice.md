@@ -215,7 +215,7 @@ and names the reply of each audio push,
 only to a window or phone whose connection lists `call-turns`;
 any other keeps hearing exactly today's pushes,
 `words` included.
-Every window draws the turns ("The words" above); the phones draw captions from the `words` pushes.
+Every window and phone app draws the turns ("The words" above); one from before them draws captions from the `words` pushes.
 A spoken request's message keeps its turn's key (`callTurn` on `captain_asks.call_turn`, the `user_turn` event, the last round and the conversation round), so the record can show one turn's spoken messages together; a message saved before reads with none.
 The turns stay in the first mate's computer's memory for the call and go with it.
 
@@ -521,7 +521,13 @@ Neither app holds a call in the background or behind the lock screen; while a ca
 Showing another computer ends the call too.
 A call that ended without End, or could not start, leaves one line under the message box with what to do: Call again, Try again or Open Settings, and an × named Dismiss that takes the line away.
 
-**The look** is the window's own in the message box ("The look" above): Call stands where Send does while the box is empty, the box takes the accent's edge and grows by a row with End, who speaks, the time and Mute, and the words of the call stand in the last round's place.
+**The look** is the window's own in the message box ("The look" above):
+Call stands where Send does while the box is empty,
+the box takes the accent's edge and grows by a row with End,
+who speaks,
+the time and Mute,
+and each turn of the call stands as one round among the last two (`docs/live-voice/the-words.md`,
+"On the phones").
 While the message box is out of sight a small chip stands for the row.
 A message said on a call wears a voice mark before its bubble.
 
@@ -536,16 +542,20 @@ The button the voice got ready shows the chosen accent edge and says it waits fo
 Picks and words the voice made show through the card's draft, as another screen's do.
 
 `PhoneCallTests` (iOS) and `PhoneCallTest` (Android) also try every order of up to three computers a phone reaches, one that offers calls, one that answers it offers none and one from before calls, and check that a call is offered only while the one in reach offers calls.
-`PhoneCallTests` and `PhoneCallTest` check that the voice's moves run in order and each is answered in the shape the home reads, that a move on a call that ended is not answered, that the lit button goes out with the call, and that Go to a card picks the title holding most of the spoken words; `CallScreensTest` (Android) runs a move on the phone's stack and pictures the lit button.
+`PhoneCallTests` and `PhoneCallTest` check that the voice's moves run in order and each is answered in the shape the home reads,
+that a move on a call that ended is not answered,
+that the lit button goes out with the call,
+and that Go to a card picks the title holding most of the spoken words;
+`CallScreensTest` (Android) runs a move on the phone's stack and pictures the lit button and a turn's states.
 `PhoneCallTests` (iOS, orders of up to three events from eight starting points) and `PhoneCallTest` (Android, up to four from seven) try every order of a call's nine events, and check that speech leaves only while the call is live and not muted, and that the microphone is on only while a call is, one that ends while its sound opens included.
 
 ## The record and usage
 
 The person's spoken words reach the record as the messages the first mate answers, marked spoken; the first mate's replies are its own replies.
 The provider's transcript of the call stays in memory for the call's turns,
-the first mate's computer's and the window's,
+the first mate's computer's and the window's or phone's,
 and goes with the call;
-the window's last turns go once they dissolve ("The words").
+the last turns drawn go once they dissolve ("The words").
 A call's tokens land in usage with the task id `live-voice-call`, and a test call's with `live-voice-check`, on the account the call used or as Google's model, so both count as other work (`docs/usage.md`).
 Usage holds only what the provider reports: a call's minutes are not recorded, and a provider that reports no tokens, as Grok Voice does, leaves nothing in usage.
 

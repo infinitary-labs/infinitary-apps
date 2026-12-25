@@ -210,6 +210,7 @@ export const PHONE_GENERATORS = [
   "scripts/generate-phone-contract.ts",
   "scripts/generate-phone-theme.ts",
   "scripts/generate-phone-scene.ts",
+  "scripts/generate-phone-call-turns.ts",
   "scripts/generate-phone-conversation.ts",
   "scripts/generate-phone-cards.ts",
   "scripts/generate-phone-settings.ts",

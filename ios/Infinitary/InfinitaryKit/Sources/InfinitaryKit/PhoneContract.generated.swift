@@ -44,6 +44,9 @@ public enum PhoneContract {
     public static let callVoiceMoves = "call-voice-moves"
     public static let callVoiceHeldPresses = "call-voice-held-presses"
     public static let callOutput = "call-output"
+    public static let callTurns = "call-turns"
+    public static let callTurnsKept = 6
+    public static let voiceCardActs: Set<String> = ["card.pick","card.type","card.press","card.confirm","card.reply"]
     public static let callLive = "inf:call:live"
     public static let callAudioInRate = 16000
     public static let callAudioOutRate = 24000

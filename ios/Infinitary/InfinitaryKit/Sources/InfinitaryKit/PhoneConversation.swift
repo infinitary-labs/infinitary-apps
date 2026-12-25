@@ -46,7 +46,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
     public let at: Double
     public let kind: Kind
     /// The captain's words, or for a choice the button's words.
-    public let you: String
+    public private(set) var you: String
     public let card: Card?
     /// The first mate's reply line: a message's, or a line typed under its own card's.
     public internal(set) var reply: Reply?
@@ -70,6 +70,8 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
     public let words: String?
     /// Said on a call with the first mate, not typed (docs/live-voice.md).
     public let spoken: Bool
+    /// The call's turn it was said in (docs/live-voice.md, "Turns"); nil from an older computer.
+    public let callTurn: String?
 
     /// The captain's words as the phone shows them: what they typed, never a file's preview the first mate read.
     public var shown: String { words ?? you }
@@ -79,7 +81,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         return files.first?.shownName ?? PhoneMessages.phoneComposerPictureOnly()
     }
 
-    private enum Keys: String, CodingKey { case id, at, kind, you, label, card, reply, answer, through, takenBack, replaces, sent, files, words, spoken }
+    private enum Keys: String, CodingKey { case id, at, kind, you, label, card, reply, answer, through, takenBack, replaces, sent, files, words, spoken, callTurn }
 
     public init(from decoder: Decoder) throws {
         let keys = try decoder.container(keyedBy: Keys.self)
@@ -101,6 +103,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         files = (try? keys.decodeIfPresent([PhoneSentFile].self, forKey: .files)).flatMap { $0 } ?? []
         words = try keys.decodeIfPresent(String.self, forKey: .words)
         spoken = keys.contains(.spoken)
+        callTurn = try keys.decodeIfPresent(String.self, forKey: .callTurn)
     }
 
     /// A message the phone holds before the computer read it: the last turn's.
@@ -109,6 +112,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         reply = round.reply.map(Reply.init); answer = nil; through = false; typedAsMessage = false
         takenBack = round.takenBack == true; replaces = nil; askId = round.askId; sentAt = round.sentAt
         sent = nil; files = round.files ?? []; words = round.words; spoken = round.spoken == true
+        callTurn = round.callTurn
     }
 
     /// The same round with what the last turn holds of it: the reply line, which a live reply reaches first, the id and
@@ -118,6 +122,13 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         round.reply = held.reply.map(Reply.init)
         round.askId = held.askId; round.sentAt = held.sentAt
         if held.takenBack == true { round.takenBack = true }
+        return round
+    }
+
+    /// The same round saying `you` and answered by `reply`: one turn's messages as one.
+    func saying(_ you: String, reply: Reply?) -> PhoneConversationRound {
+        var round = self
+        round.you = you; round.reply = reply
         return round
     }
 

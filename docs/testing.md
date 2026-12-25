@@ -2812,6 +2812,7 @@ The running agent keeps its old signature until it restarts, so the grant holds 
 ### Drawing in software
 
 In a virtual Mac every app a journey starts draws in software (`--disable-gpu`, `virtualMacSwitches` in `tests/e2e/virtualMac.ts`).
+The stand-in camera's frames then take ordinary memory (`--disable-video-capture-use-gpu-memory-buffer`), since without a graphics process it opens and never shows one.
 Linux journeys draw in software too, for a reason of their own ("The Linux source desktop").
 Its paravirtualized Metal now and then never signals that a frame finished, and Chromium's GPU process waits for that signal with no limit (`CALayerTreeCoordinator::ApplyBackpressure`).
 The app then draws nothing, `requestAnimationFrame` stops, and a screenshot waits until the GPU watchdog ends the process 25 to 50 s later, past Playwright's 30 s (INF-747).

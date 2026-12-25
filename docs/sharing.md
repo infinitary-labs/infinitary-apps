@@ -147,6 +147,7 @@ The voice log,
 `logs/voice.log` in the app's data folder on the computer that dictates,
 keeps where speech runs and the adapters and speech library providers that decided it,
 and each failure of the speech library,
+the voice helper's move to another graphics card,
 the voice helper or a transcription with its error's own words,
 never audio or words heard,
 and is never sent;

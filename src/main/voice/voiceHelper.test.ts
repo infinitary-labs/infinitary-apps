@@ -190,13 +190,30 @@ describe("a graphics card too small for the model", () => {
     "WebGPU validation failed. [Invalid Buffer (unlabeled)] is invalid. - While encoding [CommandEncoder (unlabeled)].CopyBufferToBuffer([Buffer (unlabeled)], 0, [Invalid Buffer (unlabeled)], 0, 1536000). - While finishing [CommandEncoder (unlabeled)].";
   const HIDE_NVIDIA = { VK_LOADER_DRIVERS_DISABLE: "*nvidia*,*nouveau*" };
 
-  function helperWith(otherCard: VoiceHelperOptions["otherCard"]) {
+  function helperWith(otherCard: VoiceHelperOptions["otherCard"], log?: (line: string) => void) {
     return createVoiceHelper({
       entryPath: "/app/out/main/voiceHelper.js",
       modelsDir: "/data/models",
       otherCard,
+      log,
     });
   }
+
+  // The voice log keeps the move and the card's own error, which no answer to the window carries.
+  it("keeps the move to the other card in the voice log, with the card's error", async () => {
+    const log = vi.fn();
+    const helper = helperWith(() => HIDE_NVIDIA, log);
+    const warm = helper.warmUp();
+    forked(0).reply(0, { type: "error", message: OUT_OF_MEMORY });
+    await settle();
+    expect(log.mock.calls).toEqual([
+      [
+        `The graphics card could not hold the speech model, so the voice helper moves to another card: ${OUT_OF_MEMORY}`,
+      ],
+    ]);
+    forked(1).reply(0, { type: "ready" });
+    await warm;
+  });
 
   it("starts the helper again on the other card, runs the request there, and keeps that card for the run", async () => {
     const helper = helperWith(() => HIDE_NVIDIA);

@@ -497,6 +497,7 @@ Persistence:
   what it read to decide,
   a library that failed to load,
   the helper's unexpected exit,
+  its move to another graphics card with the error that moved it,
   a failed warm-up pass and each failed request in the voice log (`logs/voice.log` in the app's data folder,
   `AppPaths.voiceLogPath`),
   never audio or words.

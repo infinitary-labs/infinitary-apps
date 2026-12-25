@@ -114,7 +114,7 @@ Any new line - the author's, the app's, or the captain's own reply sent from the
 The collapse is this window's view of this card while it is up, like a dragged width: nothing is saved or sent to the author.
 
 **Working before a thread**: a crewmate's card nobody wrote under has no thread, so while that crewmate's turn runs the card draws a **working row** where the latest line would sit - between the hairline and the field, or above the buttons on a card with no field (INF-16612, the captain: "because I haven't replied to the card, so there's no thread where we show that spinner").
-It is the latest line's shape: the list's still ember dot (`StatusDot` busy, 6px), `working` in mono `--text-xs` `--fg-3`, then the crewmate's Now line once it is no older than the running turn's start, sans `--text-xs` `--fg-3`, one line cut with an ellipsis, and a 14px chevron pointing toward the trailing edge.
+It is the latest line's shape: the list's still ember dot (`StatusDot` busy, 6px), `working` in the reading font at `--text-xs` `--fg-3`, then the crewmate's Now line once it is no older than the running turn's start, sans `--text-xs` `--fg-3`, one line cut with an ellipsis, and a 14px chevron pointing toward the trailing edge.
 It is a button named "Crewmate working, show its conversation"; a click, Enter or Space opens the task's Crewmate tab in front of the card, which Hide returns to.
 Unlike the status line it holds no room: when the turn ends the row goes and the field moves back up under the hairline.
 One place at a time says the answerer works: the thread's row while it is open, the latest line while it is collapsed, this row before any message; a first mate card with no thread shows none, since the composer's mark says the first mate works.

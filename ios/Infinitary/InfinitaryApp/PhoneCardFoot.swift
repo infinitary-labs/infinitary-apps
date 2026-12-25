@@ -37,7 +37,7 @@ extension PhoneCardPane {
         if workingBeforeThread, let task, let id = PhoneCardTask.taskID(card) {
             Button { onCrewmate(id, task.key) } label: {
                 HStack(spacing: PhoneTheme.space2) {
-                    Text(PhoneCardWords.threadWorking).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+                    Text(PhoneCardWords.threadWorking).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                     ProgressView().controlSize(.mini)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)

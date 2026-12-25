@@ -408,7 +408,7 @@ private val TWO_COMPUTERS = """
       "rows": [
         {
           "id": "acct_phone_personal", "provider": "Codex", "name": "Personal", "sub": "Plus\u2003ada@example.com",
-          "dot": "ok", "dotLabel": "ready", "marks": ["firstmate"],
+          "dot": "ok", "dotLabel": "ready", "marks": ["First mate"],
           "meters": [
             {"id": "session", "label": "session", "text": "74%", "fill": 74, "bar": "accent", "figure": "fg-1", "clock": 33, "stale": false, "reset": "resets in 2h"},
             {"id": "weekly", "label": "weekly", "text": "62%", "fill": 62, "bar": "accent", "figure": "fg-1", "clock": 43, "stale": false, "reset": "resets in 3d"}
@@ -433,7 +433,7 @@ private val TWO_COMPUTERS = """
       "rows": []
     }
   ],
-  "marks": [{"mark": "firstmate", "words": "Your first mate runs on this account"}],
+  "marks": [{"mark": "First mate", "words": "Your first mate runs on this account"}],
   "foot": "Sign-ins stay on Test Mac mini. Add, pause or remove an account there."
 }
 """

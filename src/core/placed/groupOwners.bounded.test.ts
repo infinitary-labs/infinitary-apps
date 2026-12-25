@@ -142,17 +142,22 @@ function heldPid(line: LoadLine, taskId: string, hold: string): number {
   );
 }
 
-/** Every program a claim could name, with the task it runs for, worked out by hand from `TABLE`. */
+/** Every program leading a process group in `TABLE`, with the task it runs for, worked out by hand. */
 const PROGRAMS: { what: string; pid: number; task?: string }[] = [
   { what: "the system's first process", pid: 1 },
   { what: "the person's editor", pid: 880 },
   { what: "the terminal the app was started from", pid: 39000 },
   { what: "the app", pid: APP },
+  { what: "a Claude crewmate's shell", pid: 61200, task: "task-a" },
   { what: "a run from a Claude crewmate's shell", pid: 61208, task: "task-a" },
   { what: "a run whose shell ended", pid: 61308, task: "task-a" },
+  { what: "a Pi crewmate's shell", pid: 52100, task: "task-b" },
   { what: "a run from a Pi crewmate's shell", pid: 52102, task: "task-b" },
+  { what: "an Antigravity crewmate's shell", pid: 63000, task: "task-b" },
   { what: "a run from an Antigravity crewmate", pid: 63002, task: "task-b" },
+  { what: "a run already declared", pid: 66000, task: "task-a" },
   { what: "a run a run's own program started", pid: 66002, task: "task-a" },
+  { what: "a tmux server", pid: 64000 },
   { what: "a run in a tmux session", pid: 64001 },
   { what: "a program that took an ended shell's number", pid: 65000 },
   { what: "a program of the terminal that took it", pid: 65001 },
@@ -160,6 +165,8 @@ const PROGRAMS: { what: string; pid: number; task?: string }[] = [
 
 describe("whose process group a run is", () => {
   it("gives a place only to the task a group runs for, and signals only a group it gave one", async () => {
+    const leaders = table().filter((each) => each.pid === each.group);
+    expect(PROGRAMS.map(({ pid }) => pid).sort()).toEqual(leaders.map(({ pid }) => pid).sort());
     let cases = 0;
     for (const { what, pid, task } of PROGRAMS)
       for (const asking of ["task-a", "task-b", "task-c"])
@@ -183,7 +190,7 @@ describe("whose process group a run is", () => {
           }
           for (const cleanup of cleanups.splice(0).reverse()) cleanup();
         }
-    expect(cases).toBe(72);
+    expect(cases).toBe(102);
   });
 
   // The shapes a hold can have on the disk as the app opens: from this app, which saves that its

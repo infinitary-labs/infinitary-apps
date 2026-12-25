@@ -699,7 +699,7 @@ and that a claim is answered while the disk holds the journal's write.
 `src/core/placed/loadRestart.integration.test.ts` runs real native wrappers through the task channel on a saved line: three runs wait, the channel and line close as at an app quit so the wrappers end, and after the line reopens and 3 minutes pass, the runs asking again in reverse order wait in their first order with their first join times; and a started run killed with the app rejoins ahead of a run that joined after it, while one that had finished before joins at the back.
 `src/core/placed/groupOwners.bounded.test.ts` checks on the real line,
 with stand-in signals,
-that every program of a recorded process table takes a place only for the task it runs for,
+that every program leading a process group in a recorded process table takes a place only for the task it runs for,
 whichever task asks,
 that a saved hold takes a signal only where its group was shown to be its task's,
 in each state and before and after the first reading,

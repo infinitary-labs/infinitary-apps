@@ -188,7 +188,8 @@ const KINDS = {
   welcome: {
     reading: "bug",
     steps: ["Open the task list", "Drop a task"],
-    offer: null,
+    // An offer the drafter leaves in never becomes a question to the maintainer.
+    offer: "reproduce",
     odd: [],
     text: renderBugWelcome({ author: "octo-reporter" }),
     disposition: "pr-welcome",

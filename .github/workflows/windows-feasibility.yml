@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [batch, before, nooverlay]
+        variant: [before]
         load: [idle, busy]
         copy: [1, 2]
     defaults:
@@ -31,8 +31,6 @@ jobs:
           LOAD: ${{ matrix.load }}
           LAB_ROUNDS: "50"
         run: |
-          if [ "$VARIANT" = before ]; then cp lab/pageProtocol.before.txt src/main/host/pageProtocol.ts; fi
-          if [ "$VARIANT" = nooverlay ]; then sed -i '' '/"Overlay.enable"/d' src/main/host/pageProtocol.ts; fi
           echo "overlay lines: $(grep -c '"Overlay.enable"' src/main/host/pageProtocol.ts || true); aimPress lines: $(grep -c aimPress src/main/host/pageProtocol.ts || true)"
           if [ "$LOAD" = busy ]; then for i in 1 2 3; do yes > /dev/null & done; fi
           node scripts/vitest-run.ts src/main/host/chrome/chromeEngine.integration.test.ts -t "LAB dialog"

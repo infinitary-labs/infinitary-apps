@@ -506,7 +506,6 @@ export async function createServices(
     shellGroups,
     emit,
     broadcastEvent,
-    // A computer's Codex and Grok lists are judged by this Mac's rail.
     protectedIds: (providerId) => slots.protectedIds(providerId),
     laid: laidBudgets,
     // Late-bound: the board's presentation refresh is set up with the crew below.

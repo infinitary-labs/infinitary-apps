@@ -2,6 +2,7 @@ import type { LoadDemand, LoadEnding } from "@shared/load";
 import { loadDemandSchema } from "@shared/load";
 import { z } from "zod";
 import { hostPlatform } from "../platform";
+import { appGroupsOf, type GroupOwners, NOT_SIGNALLED, neverATasks } from "./groupOwners";
 import type { ProcessReading } from "./processResources";
 import { readReceiptProcess } from "./processResources";
 
@@ -26,8 +27,23 @@ export const heldSchema = z.object({
    * its group may outlive the app, and an app restart that ends it keeps no place for the run.
    */
   over: z.literal(true).optional(),
+  /**
+   * The process table showed its group to be its task's when it joined (`taskOfProgram`).
+   * Saved, since after a restart nothing the app keeps leads to a group that lived through it.
+   */
+  owned: z.literal(true).optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
+
+/**
+ * Whether a hold's group was shown to be its task's: as it joined, or, for one an app before
+ * `owned` saved, by its verified launch, which only a run's own wrapper sends. Without
+ * `owners` nothing is judged. A hold not shown so keeps its reservation, but the app never
+ * signals its group, advises its task to, or counts the group's programs as the task's.
+ */
+export function shownTheTasks(held: Held, owners: GroupOwners | undefined): boolean {
+  return !owners || held.owned === true || held.launch !== undefined;
+}
 
 // i18n-exempt: refusals the crewmate's command reads, served to a model in English
 export const CANCELLED_GONE = {
@@ -124,6 +140,7 @@ export type LoadRunHost = {
   processes: () => Promise<ProcessReading[] | null>;
   rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
   groupExists: (group: number) => boolean;
+  owners: GroupOwners | undefined;
   stopGroup: () => (group: number, signal: "SIGTERM" | "SIGKILL") => void;
   /** Holds their task is cancelling, each with whether its program still ran when the cancel read the table. */
   cancelling: Map<string, boolean>;
@@ -145,7 +162,8 @@ export class LoadRunCalls {
    * a termination signal, then a kill if it is still there after
    * `CANCEL_GRACE_MS`, and it leaves the line keeping no place. A hold of
    * another task reads exactly as one that does not exist, so a task learns
-   * nothing about other tasks' runs and can never stop one.
+   * nothing about other tasks' runs and can never stop one. A group not shown
+   * to be the task's takes no signal, and the hold stays as it was.
    */
   async cancel(taskId: string, hold: string): Promise<LoadCancel> {
     this.host.check();
@@ -163,6 +181,11 @@ export class LoadRunCalls {
       throw new Error(
         "This computer's process list could not be read, so the run's group could not be checked; nothing was stopped. Try again.",
       );
+    if (
+      neverATasks(held.pid, appGroupsOf(rows, this.host.owners)) ||
+      !shownTheTasks(held, this.host.owners)
+    )
+      throw new Error(NOT_SIGNALLED);
     const exists = this.host.groupExists;
     const leader = rows.find((row) => row.pid === held.pid);
     const members = rows.filter((row) => row.group === held.pid);

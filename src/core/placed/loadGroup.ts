@@ -1,4 +1,5 @@
 import { hostPlatform } from "../platform";
+import { neverATasks } from "./groupOwners";
 import type { Held } from "./loadRunCalls";
 import type { ProcessReading } from "./processResources";
 import { windowsJobs } from "./windowsProcesses";
@@ -37,17 +38,23 @@ export type LoadJobs = {
  * program outside the job, which reports a wrapper ended from outside as
  * exiting 0, so ending it at once would leave the outer wrapper reading a
  * waiting run's end as a success. A kill ends the whole job, wrapper included.
+ * It refuses group 1 and below whoever asks: that signal reaches every program
+ * of this user, or the app's own group (`neverATasks`).
  */
 export function stopLoadGroup(
   jobs: LoadJobs | undefined,
+  kill: (pid: number, signal: "SIGTERM" | "SIGKILL") => unknown = (pid, signal) =>
+    process.kill(pid, signal),
 ): (group: number, signal: "SIGTERM" | "SIGKILL") => void {
   return (group, signal) => {
+    if (neverATasks(group))
+      throw new Error(`Process group ${group} is no run's, so it takes no signal.`);
     if (hostPlatform() === "win32") {
       jobs?.stop?.(group, signal === "SIGKILL");
       return;
     }
     try {
-      process.kill(-group, signal);
+      kill(-group, signal);
     } catch (error) {
       // The group ended between the identity check and the signal.
       if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;

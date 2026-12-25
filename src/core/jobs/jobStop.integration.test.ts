@@ -1,5 +1,6 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { randomInt } from "node:crypto";
+import { once } from "node:events";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { ResourceObservation } from "@shared/resources";
@@ -12,7 +13,9 @@ import { ComputerBrowsers } from "../helper/browsers";
 import { hostEnv } from "../hostEnv";
 import { createEventBashTool } from "../pi/bashTool";
 import { windowsBash } from "../pi/windowsBash";
+import { NOT_THE_TASKS } from "../placed/groupOwners";
 import { LoadLine } from "../placed/loadLine";
+import { ShellGroups } from "../placed/shellGroups";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { type JobExit, JobManager, type JobStop, withJobStop } from "./jobManager";
 
@@ -58,6 +61,23 @@ afterEach(async () => {
       await exec("taskkill.exe", ["/F", "/PID", String(program.pid)]).catch(() => undefined);
 });
 
+/** A job manager and the load line that knows a task's own runs by its shells, as each app wires them. */
+function crewShell(dir: string): { line: LoadLine; jobs: JobManager; exits: JobExit[] } {
+  const shellGroups = new ShellGroups();
+  const line = new LoadLine({
+    stateFile: join(dir, "load.json"),
+    now: stillClock,
+    wallClock: stillClock,
+    owners: { shells: (group) => shellGroups.of(group) },
+  });
+  lines.push(line);
+  line.observe(busy, null);
+  const exits: JobExit[] = [];
+  const jobs = new JobManager({ onExit: (exit) => exits.push(exit), belowUi: false, shellGroups });
+  managers.push(jobs);
+  return { line, jobs, exits };
+}
+
 /** One load command in the task's shell, as a crewmate runs it: on Windows, in Git Bash. */
 async function command(
   shell: TaskShell,
@@ -96,16 +116,7 @@ async function command(
 describe.skipIf(process.platform === "win32")("stopping a task's own background job", () => {
   it("stops the owner's job and the heavy run it placed, refuses another task, and tells the end once", async () => {
     const dir = scratchDir("infinitary-job-stop-");
-    const line = new LoadLine({
-      stateFile: join(dir, "load.json"),
-      now: stillClock,
-      wallClock: stillClock,
-    });
-    lines.push(line);
-    line.observe(busy, null);
-    const exits: JobExit[] = [];
-    const jobs = new JobManager({ onExit: (exit) => exits.push(exit), belowUi: false });
-    managers.push(jobs);
+    const { line, jobs, exits } = crewShell(dir);
     const channel = await AxiChannel.open({
       spawner: forkChildProcess(entry),
       binDir: bin,
@@ -173,6 +184,56 @@ describe.skipIf(process.platform === "win32")("stopping a task's own background 
     const again = await command(owner, dir, ["cancel", jobId]);
     expect(again.code).not.toBe(0);
     expect(exits).toHaveLength(1);
+  });
+
+  // The ask on the line's false hold: refuse a group the asking task does not own, and keep valid
+  // runs working. The shell here ends before its run asks, so only its kept group shows whose it is.
+  it("takes the run a task's ended shell left behind, and no program the task did not start", async () => {
+    const dir = scratchDir("infinitary-job-owner-");
+    const { line, jobs } = crewShell(dir);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const owner = channel.grant("owner", { load: line.forTask("owner") });
+    // Started by this test, in a process group of its own, as the person's own program would be.
+    const foreign = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+      detached: true,
+      stdio: "ignore",
+    });
+    try {
+      await once(foreign, "spawn");
+      const refused = await command(owner, dir, [
+        "claim",
+        ...["--pid", String(foreign.pid), "--processors", "1", "--memory-mib", "10"],
+      ]);
+      expect(refused.code).not.toBe(0);
+      expect(refused.stdout).toContain(NOT_THE_TASKS);
+      expect(line.snapshot().runs).toEqual([]);
+
+      const ran = await jobs.run({
+        ownerId: "owner",
+        command: `(while kill -0 $$ 2>/dev/null; do sleep 0.05; done; exec "${launcher}" run --processors 1 --memory-mib 64 -- "${process.execPath}" -e "setInterval(() => {}, 1000)") >/dev/null 2>&1 &`,
+        cwd: dir,
+        shell: owner,
+      });
+      expect(ran).toMatchObject({ kind: "done", exitCode: 0 });
+      await expect
+        .poll(() => line.snapshot().runs.map((run) => [run.taskId, run.state]), { timeout: 15_000 })
+        .toEqual([["owner", "running"]]);
+      const [run] = line.snapshot().runs;
+      const stopped = await command(owner, dir, ["cancel", run?.id ?? ""]);
+      expect(stopped.stdout).toContain("signal: TERM");
+      expect(line.snapshot().runs).toEqual([]);
+      expect(foreign.exitCode ?? foreign.signalCode).toBeNull();
+    } finally {
+      const ended = once(foreign, "exit");
+      foreign.kill("SIGKILL");
+      await ended;
+    }
   });
 
   // A computer that runs work for its home grants the load command through
@@ -272,16 +333,7 @@ describe.runIf(process.platform === "win32")(
   () => {
     async function nestedRunJob() {
       const dir = scratchDir("infinitary-job-stop-windows-");
-      const line = new LoadLine({
-        stateFile: join(dir, "load.json"),
-        now: stillClock,
-        wallClock: stillClock,
-      });
-      lines.push(line);
-      line.observe(busy, null);
-      const exits: JobExit[] = [];
-      const jobs = new JobManager({ onExit: (exit) => exits.push(exit), belowUi: false });
-      managers.push(jobs);
+      const { line, jobs, exits } = crewShell(dir);
       const channel = await AxiChannel.open({
         spawner: forkChildProcess(entry),
         binDir: bin,

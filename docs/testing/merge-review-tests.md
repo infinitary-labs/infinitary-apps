@@ -1,6 +1,6 @@
 # What a change to the merge reviews selects
 
-`src/core/orchestrator/mergeReviews.ts` selects the five `mergeReviews` tests beside it through a link in `scripts/unit-reach-links.ts`:
+`src/core/orchestrator/mergeReviews.ts` selects every `mergeReviews` test beside it through a link in `scripts/unit-reach-links.ts`:
 they reach it only through `tests/helpers/prCiHarness.ts`,
 a hub over `TWO_HOP_IMPORTER_CAP`.
 `src/shared/batches.ts` selects `mergeReviews.test.ts` and `mergeReviews.skipRules.test.ts` the same way,

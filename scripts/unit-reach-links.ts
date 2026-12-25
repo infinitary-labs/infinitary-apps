@@ -292,6 +292,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/mergeReviews.ts",
     readers: [
       "src/core/orchestrator/mergeReviews.contributor.test.ts",
+      "src/core/orchestrator/mergeReviews.forkUpdate.bounded.test.ts",
       "src/core/orchestrator/mergeReviews.forkUpdate.test.ts",
       "src/core/orchestrator/mergeReviews.outside.test.ts",
       "src/core/orchestrator/mergeReviews.skipRules.test.ts",

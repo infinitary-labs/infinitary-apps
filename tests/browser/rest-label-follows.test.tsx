@@ -17,7 +17,10 @@ import typography from "../../src/renderer/src/design/tokens/typography.css?inli
  * value refreshes every few seconds, and a wider one pushes Spend onto the
  * next line while Spend's explanation shows, which stayed where Spend was.
  * The row here is that shape: a value whose width changes, and beside it in
- * one wrapping row a value that carries a fact shown on rest.
+ * one wrapping row a value that carries a fact shown on rest. The label
+ * shows on keyboard focus, with the pointer resting away from the row: a
+ * pointer the value moves out from under leaves it, which takes its label
+ * away as any leave does.
  */
 
 let root: Root | null = null;
@@ -35,6 +38,10 @@ function Row() {
   const rest = useRestLabel("Estimate · Every part included · App limit", { fact: true });
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 16, width: 480, padding: 24 }}>
+      <span
+        data-elsewhere
+        style={{ position: "fixed", right: 0, bottom: 0, width: 8, height: 8 }}
+      />
       <span data-use>{use}</span>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a fact shown on rest is a Tab stop of its own */}
       <span data-spend tabIndex={0} {...rest}>
@@ -52,6 +59,16 @@ function open() {
   document.body.append(host);
   root = createRoot(host);
   flushSync(() => root?.render(<Row />));
+}
+
+/** Rests the pointer away from the row, then moves focus onto Spend from the keyboard, which shows its label. */
+async function focusSpend(value: HTMLElement) {
+  const elsewhere = document.querySelector<HTMLElement>("[data-elsewhere]");
+  if (!elsewhere) throw new Error("The pointer's resting place is not drawn");
+  await userEvent.hover(elsewhere);
+  await userEvent.tab();
+  expect(document.activeElement).toBe(value);
+  await expect.poll(() => label()?.textContent).toBe("Estimate · Every part included · App limit");
 }
 
 const spend = () => document.querySelector<HTMLElement>("[data-spend]");
@@ -73,8 +90,7 @@ test("the label beside a value follows it when a refresh beside it moves it to t
   open();
   const value = spend();
   if (!value) throw new Error("Spend is not drawn");
-  await userEvent.hover(value);
-  await expect.poll(() => label()?.textContent).toBe("Estimate · Every part included · App limit");
+  await focusSpend(value);
   const before = value.getBoundingClientRect();
   expect(offset().across).toBeLessThan(2);
 
@@ -96,9 +112,7 @@ test("the label beside a value follows it when the page scrolls under it", async
   document.body.style.height = "2000px";
   const value = spend();
   if (!value) throw new Error("Spend is not drawn");
-  await userEvent.tab();
-  expect(document.activeElement).toBe(value);
-  await expect.poll(() => label()?.textContent).toBe("Estimate · Every part included · App limit");
+  await focusSpend(value);
   const was = label()?.getBoundingClientRect().top ?? 0;
 
   window.scrollTo(0, 40);

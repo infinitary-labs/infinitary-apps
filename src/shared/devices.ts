@@ -10,7 +10,7 @@ import {
   kindHasControl,
   kindHasWork,
 } from "./deviceAbilities";
-import { COMPUTER, isPhoneSystem } from "./deviceNames";
+import { COMPUTER, HERE, isPhoneSystem } from "./deviceNames";
 import { dialAddressSchema, splitDialAddress } from "./dialAddress";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";

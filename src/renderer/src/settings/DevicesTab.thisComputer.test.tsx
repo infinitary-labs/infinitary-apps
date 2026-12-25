@@ -4,16 +4,18 @@ import { isPseudoLanguage } from "@shared/i18n/languages";
 import { TRANSLATIONS } from "@shared/i18n/messages.generated";
 import { NEARBY_OFF } from "@shared/nearbyMacs";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { DevicesTabView } from "./DevicesTab";
-import type { DevicesTabViewProps } from "./devicesState";
 
 /**
  * The bug this holds fixed: Settings, Devices called the first mate's own
  * computer "This computer" in English on its map tile, its row and the
  * sentences that name it, whatever language the window spoke.
  */
+
+type TabState = Partial<ComponentProps<typeof DevicesTabView>>;
 
 const NOW = new Date(2026, 9, 3, 15, 20, 0).getTime();
 const MINI: DeviceView = {
@@ -38,7 +40,7 @@ const ADDRESSES: DeviceAddresses = {
 };
 const noop = () => {};
 
-function drawn(language: string, overrides: Partial<DevicesTabViewProps> = {}): string {
+function drawn(language: string, overrides: TabState = {}): string {
   return inLanguage(language, () =>
     renderToStaticMarkup(
       <DevicesTabView
@@ -93,11 +95,11 @@ function drawn(language: string, overrides: Partial<DevicesTabViewProps> = {}): 
   );
 }
 
-const onMini = (over: Partial<DeviceView>): Partial<DevicesTabViewProps> => ({
+const onMini = (over: Partial<DeviceView>): TabState => ({
   selection: "mini",
   devices: [{ ...MINI, inReach: true, ...over }],
 });
-const opened = (make: "link" | "phone"): Partial<DevicesTabViewProps> => ({
+const opened = (make: "link" | "phone"): TabState => ({
   addresses: { ...ADDRESSES, firewall: { name: "ufw", port: 47623 } },
   panel: {
     state: "open",
@@ -107,7 +109,7 @@ const opened = (make: "link" | "phone"): Partial<DevicesTabViewProps> => ({
 });
 
 /** Each state of the tab, by a sentence only it shows that names this computer. */
-const STATES: [string, Partial<DevicesTabViewProps>][] = [
+const STATES: [string, TabState][] = [
   ["This computer can take work", {}],
   [">This computer<", { carrying: { row: "mini", from: "mini" } }],
   [

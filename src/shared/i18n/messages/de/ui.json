@@ -143,6 +143,7 @@
   "uiTaskFactsProgress": "Fortschritt",
   "uiTaskFactsProject": "Projekt",
   "uiTaskFactsPullChecksFailed": "Überprüfungen fehlgeschlagen",
+  "uiTaskFactsPullChecksMergedOutside": "Überprüfungen: außerhalb der App zusammengeführt",
   "uiTaskFactsPullChecksPassed": "Überprüfungen erfolgreich",
   "uiTaskFactsPullChecksRunning": "Überprüfungen laufen",
   "uiTaskFactsPullChecksUnread": "Überprüfungen noch nicht gelesen",

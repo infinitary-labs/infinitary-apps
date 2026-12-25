@@ -9879,6 +9879,7 @@
     <string name="uiTaskFactsProgress">Tiến độ</string>
     <string name="uiTaskFactsProject">Dự án</string>
     <string name="uiTaskFactsPullChecksFailed">các kiểm tra thất bại</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">các kiểm tra đã được gộp bên ngoài ứng dụng</string>
     <string name="uiTaskFactsPullChecksPassed">các kiểm tra đã đạt</string>
     <string name="uiTaskFactsPullChecksRunning">các kiểm tra đang chạy</string>
     <string name="uiTaskFactsPullChecksUnread">chưa đọc các kiểm tra</string>

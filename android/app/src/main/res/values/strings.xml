@@ -10202,6 +10202,7 @@
     <string name="uiTaskFactsProgress">Progress</string>
     <string name="uiTaskFactsProject">Project</string>
     <string name="uiTaskFactsPullChecksFailed">checks failed</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">checks merged outside the app</string>
     <string name="uiTaskFactsPullChecksPassed">checks passed</string>
     <string name="uiTaskFactsPullChecksRunning">checks running</string>
     <string name="uiTaskFactsPullChecksUnread">checks not read yet</string>

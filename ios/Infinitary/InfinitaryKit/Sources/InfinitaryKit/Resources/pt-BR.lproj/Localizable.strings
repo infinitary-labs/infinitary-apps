@@ -8907,6 +8907,7 @@
 "uiTaskFactsProgress" = "Progresso";
 "uiTaskFactsProject" = "Projeto";
 "uiTaskFactsPullChecksFailed" = "verificações com falha";
+"uiTaskFactsPullChecksMergedOutside" = "verificações: mesclada fora do app";
 "uiTaskFactsPullChecksPassed" = "verificações aprovadas";
 "uiTaskFactsPullChecksRunning" = "verificações em execução";
 "uiTaskFactsPullChecksUnread" = "verificações ainda não lidas";

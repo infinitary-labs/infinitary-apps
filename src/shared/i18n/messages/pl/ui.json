@@ -155,6 +155,7 @@
   "uiTaskFactsProgress": "Postęp",
   "uiTaskFactsProject": "Projekt",
   "uiTaskFactsPullChecksFailed": "kontrole niezaliczone",
+  "uiTaskFactsPullChecksMergedOutside": "kontrole: scalono poza aplikacją",
   "uiTaskFactsPullChecksPassed": "kontrole zaliczone",
   "uiTaskFactsPullChecksRunning": "kontrole trwają",
   "uiTaskFactsPullChecksUnread": "kontroli jeszcze nie odczytano",

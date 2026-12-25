@@ -308379,6 +308379,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `checks failed`;
   }
+  function uiTaskFactsPullChecksMergedOutside() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفحوصات: دُمج خارج التطبيق`;
+      case "cs":
+        return `kontroly: sloučeno mimo aplikaci`;
+      case "de":
+        return `Überprüfungen: außerhalb der App zusammengeführt`;
+      case "es":
+        return `comprobaciones: se fusionó fuera de la app`;
+      case "fr":
+        return `vérifications : fusionnée en dehors de l’app`;
+      case "ja":
+        return `チェック：アプリの外でマージ済み`;
+      case "ko":
+        return `검사: 앱 밖에서 병합됨`;
+      case "pl":
+        return `kontrole: scalono poza aplikacją`;
+      case "pt-BR":
+        return `verificações: mesclada fora do app`;
+      case "ru":
+        return `проверки: слито вне приложения`;
+      case "vi":
+        return `các kiểm tra đã được gộp bên ngoài ứng dụng`;
+      case "zh-Hans":
+        return `检查：已在应用之外合并`;
+      case "zh-Hant":
+        return `檢查：已在 Infinitary 之外合併`;
+      case "en-XA":
+        return `[çĥéçķš ɱéŕĝéð öûţšîðé ţĥé áþþ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮checks merged outside the app‬`;
+    }
+    return `checks merged outside the app`;
+  }
   function uiTaskFactsPullChecksPassed() {
     switch (currentLanguage()) {
       case "ar":
@@ -324745,6 +324780,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskFactsProgress,
     uiTaskFactsProject,
     uiTaskFactsPullChecksFailed,
+    uiTaskFactsPullChecksMergedOutside,
     uiTaskFactsPullChecksPassed,
     uiTaskFactsPullChecksRunning,
     uiTaskFactsPullChecksUnread,
@@ -332812,6 +332848,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskFactsProgress": [],
     "uiTaskFactsProject": [],
     "uiTaskFactsPullChecksFailed": [],
+    "uiTaskFactsPullChecksMergedOutside": [],
     "uiTaskFactsPullChecksPassed": [],
     "uiTaskFactsPullChecksRunning": [],
     "uiTaskFactsPullChecksUnread": [],

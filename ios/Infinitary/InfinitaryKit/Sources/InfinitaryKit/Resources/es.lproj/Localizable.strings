@@ -8907,6 +8907,7 @@
 "uiTaskFactsProgress" = "Progreso";
 "uiTaskFactsProject" = "Proyecto";
 "uiTaskFactsPullChecksFailed" = "comprobaciones fallidas";
+"uiTaskFactsPullChecksMergedOutside" = "comprobaciones: se fusionó fuera de la app";
 "uiTaskFactsPullChecksPassed" = "comprobaciones superadas";
 "uiTaskFactsPullChecksRunning" = "comprobaciones en curso";
 "uiTaskFactsPullChecksUnread" = "comprobaciones aún sin leer";

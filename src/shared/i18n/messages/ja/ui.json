@@ -137,6 +137,7 @@
   "uiTaskFactsProgress": "進捗",
   "uiTaskFactsProject": "プロジェクト",
   "uiTaskFactsPullChecksFailed": "チェック失敗",
+  "uiTaskFactsPullChecksMergedOutside": "チェック：アプリの外でマージ済み",
   "uiTaskFactsPullChecksPassed": "チェック合格",
   "uiTaskFactsPullChecksRunning": "チェック実行中",
   "uiTaskFactsPullChecksUnread": "チェックをまだ読み取っていません",

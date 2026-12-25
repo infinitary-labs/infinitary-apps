@@ -10848,6 +10848,7 @@
     <string name="uiTaskFactsProgress">Průběh</string>
     <string name="uiTaskFactsProject">Projekt</string>
     <string name="uiTaskFactsPullChecksFailed">kontroly selhaly</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">kontroly: sloučeno mimo aplikaci</string>
     <string name="uiTaskFactsPullChecksPassed">kontroly prošly</string>
     <string name="uiTaskFactsPullChecksRunning">kontroly běží</string>
     <string name="uiTaskFactsPullChecksUnread">kontroly zatím nenačteny</string>

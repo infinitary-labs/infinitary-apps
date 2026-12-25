@@ -11494,6 +11494,7 @@
     <string name="uiTaskFactsProgress">التقدّم</string>
     <string name="uiTaskFactsProject">المشروع</string>
     <string name="uiTaskFactsPullChecksFailed">فشلت الفحوصات</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">الفحوصات: دُمج خارج التطبيق</string>
     <string name="uiTaskFactsPullChecksPassed">نجحت الفحوصات</string>
     <string name="uiTaskFactsPullChecksRunning">الفحوصات قيد التشغيل</string>
     <string name="uiTaskFactsPullChecksUnread">لم تُقرأ الفحوصات بعد</string>

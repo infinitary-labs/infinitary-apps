@@ -10848,6 +10848,7 @@
     <string name="uiTaskFactsProgress">Прогресс</string>
     <string name="uiTaskFactsProject">Проект</string>
     <string name="uiTaskFactsPullChecksFailed">проверки не пройдены</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">проверки: слито вне приложения</string>
     <string name="uiTaskFactsPullChecksPassed">проверки пройдены</string>
     <string name="uiTaskFactsPullChecksRunning">проверки выполняются</string>
     <string name="uiTaskFactsPullChecksUnread">проверки ещё не прочитаны</string>

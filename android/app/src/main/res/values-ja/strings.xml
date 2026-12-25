@@ -9879,6 +9879,7 @@
     <string name="uiTaskFactsProgress">進捗</string>
     <string name="uiTaskFactsProject">プロジェクト</string>
     <string name="uiTaskFactsPullChecksFailed">チェック失敗</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">チェック：アプリの外でマージ済み</string>
     <string name="uiTaskFactsPullChecksPassed">チェック合格</string>
     <string name="uiTaskFactsPullChecksRunning">チェック実行中</string>
     <string name="uiTaskFactsPullChecksUnread">チェックをまだ読み取っていません</string>

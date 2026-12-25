@@ -8907,6 +8907,7 @@
 "uiTaskFactsProgress" = "Tiến độ";
 "uiTaskFactsProject" = "Dự án";
 "uiTaskFactsPullChecksFailed" = "các kiểm tra thất bại";
+"uiTaskFactsPullChecksMergedOutside" = "các kiểm tra đã được gộp bên ngoài ứng dụng";
 "uiTaskFactsPullChecksPassed" = "các kiểm tra đã đạt";
 "uiTaskFactsPullChecksRunning" = "các kiểm tra đang chạy";
 "uiTaskFactsPullChecksUnread" = "chưa đọc các kiểm tra";

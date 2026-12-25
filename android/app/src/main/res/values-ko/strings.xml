@@ -9879,6 +9879,7 @@
     <string name="uiTaskFactsProgress">진행</string>
     <string name="uiTaskFactsProject">프로젝트</string>
     <string name="uiTaskFactsPullChecksFailed">검사 실패</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">검사: 앱 밖에서 병합됨</string>
     <string name="uiTaskFactsPullChecksPassed">검사 통과</string>
     <string name="uiTaskFactsPullChecksRunning">검사 실행 중</string>
     <string name="uiTaskFactsPullChecksUnread">검사를 아직 읽지 않음</string>

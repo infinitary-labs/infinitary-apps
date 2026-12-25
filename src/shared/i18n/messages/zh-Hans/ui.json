@@ -137,6 +137,7 @@
   "uiTaskFactsProgress": "进度",
   "uiTaskFactsProject": "项目",
   "uiTaskFactsPullChecksFailed": "检查未通过",
+  "uiTaskFactsPullChecksMergedOutside": "检查：已在应用之外合并",
   "uiTaskFactsPullChecksPassed": "检查已通过",
   "uiTaskFactsPullChecksRunning": "检查运行中",
   "uiTaskFactsPullChecksUnread": "尚未读取检查",

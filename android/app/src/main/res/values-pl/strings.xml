@@ -10848,6 +10848,7 @@
     <string name="uiTaskFactsProgress">Postęp</string>
     <string name="uiTaskFactsProject">Projekt</string>
     <string name="uiTaskFactsPullChecksFailed">kontrole niezaliczone</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">kontrole: scalono poza aplikacją</string>
     <string name="uiTaskFactsPullChecksPassed">kontrole zaliczone</string>
     <string name="uiTaskFactsPullChecksRunning">kontrole trwają</string>
     <string name="uiTaskFactsPullChecksUnread">kontroli jeszcze nie odczytano</string>

@@ -10525,6 +10525,7 @@
     <string name="uiTaskFactsProgress">Avancement</string>
     <string name="uiTaskFactsProject">Projet</string>
     <string name="uiTaskFactsPullChecksFailed">vérifications échouées</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">vérifications : fusionnée en dehors de l’app</string>
     <string name="uiTaskFactsPullChecksPassed">vérifications réussies</string>
     <string name="uiTaskFactsPullChecksRunning">vérifications en cours</string>
     <string name="uiTaskFactsPullChecksUnread">vérifications pas encore lues</string>

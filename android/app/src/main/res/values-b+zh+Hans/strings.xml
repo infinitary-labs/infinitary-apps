@@ -9879,6 +9879,7 @@
     <string name="uiTaskFactsProgress">进度</string>
     <string name="uiTaskFactsProject">项目</string>
     <string name="uiTaskFactsPullChecksFailed">检查未通过</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">检查：已在应用之外合并</string>
     <string name="uiTaskFactsPullChecksPassed">检查已通过</string>
     <string name="uiTaskFactsPullChecksRunning">检查运行中</string>
     <string name="uiTaskFactsPullChecksUnread">尚未读取检查</string>

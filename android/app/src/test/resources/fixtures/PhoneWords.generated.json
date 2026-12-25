@@ -8578,6 +8578,7 @@
   {"said":{"m":"uiTaskFactsProgress"},"words":"Progress"},
   {"said":{"m":"uiTaskFactsProject"},"words":"Project"},
   {"said":{"m":"uiTaskFactsPullChecksFailed"},"words":"checks failed"},
+  {"said":{"m":"uiTaskFactsPullChecksMergedOutside"},"words":"checks merged outside the app"},
   {"said":{"m":"uiTaskFactsPullChecksPassed"},"words":"checks passed"},
   {"said":{"m":"uiTaskFactsPullChecksRunning"},"words":"checks running"},
   {"said":{"m":"uiTaskFactsPullChecksUnread"},"words":"checks not read yet"},

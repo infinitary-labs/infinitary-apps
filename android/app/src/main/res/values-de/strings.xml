@@ -10202,6 +10202,7 @@
     <string name="uiTaskFactsProgress">Fortschritt</string>
     <string name="uiTaskFactsProject">Projekt</string>
     <string name="uiTaskFactsPullChecksFailed">Überprüfungen fehlgeschlagen</string>
+    <string name="uiTaskFactsPullChecksMergedOutside">Überprüfungen: außerhalb der App zusammengeführt</string>
     <string name="uiTaskFactsPullChecksPassed">Überprüfungen erfolgreich</string>
     <string name="uiTaskFactsPullChecksRunning">Überprüfungen laufen</string>
     <string name="uiTaskFactsPullChecksUnread">Überprüfungen noch nicht gelesen</string>

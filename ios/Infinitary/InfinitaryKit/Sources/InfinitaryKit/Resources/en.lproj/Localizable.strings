@@ -8907,6 +8907,7 @@
 "uiTaskFactsProgress" = "Progress";
 "uiTaskFactsProject" = "Project";
 "uiTaskFactsPullChecksFailed" = "checks failed";
+"uiTaskFactsPullChecksMergedOutside" = "checks merged outside the app";
 "uiTaskFactsPullChecksPassed" = "checks passed";
 "uiTaskFactsPullChecksRunning" = "checks running";
 "uiTaskFactsPullChecksUnread" = "checks not read yet";

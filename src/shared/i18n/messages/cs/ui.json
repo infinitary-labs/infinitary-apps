@@ -155,6 +155,7 @@
   "uiTaskFactsProgress": "Průběh",
   "uiTaskFactsProject": "Projekt",
   "uiTaskFactsPullChecksFailed": "kontroly selhaly",
+  "uiTaskFactsPullChecksMergedOutside": "kontroly: sloučeno mimo aplikaci",
   "uiTaskFactsPullChecksPassed": "kontroly prošly",
   "uiTaskFactsPullChecksRunning": "kontroly běží",
   "uiTaskFactsPullChecksUnread": "kontroly zatím nenačteny",

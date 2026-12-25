@@ -8907,6 +8907,7 @@
 "uiTaskFactsProgress" = "التقدّم";
 "uiTaskFactsProject" = "المشروع";
 "uiTaskFactsPullChecksFailed" = "فشلت الفحوصات";
+"uiTaskFactsPullChecksMergedOutside" = "الفحوصات: دُمج خارج التطبيق";
 "uiTaskFactsPullChecksPassed" = "نجحت الفحوصات";
 "uiTaskFactsPullChecksRunning" = "الفحوصات قيد التشغيل";
 "uiTaskFactsPullChecksUnread" = "لم تُقرأ الفحوصات بعد";

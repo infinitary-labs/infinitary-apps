@@ -149,6 +149,7 @@
   "uiTaskFactsProgress": "Avancement",
   "uiTaskFactsProject": "Projet",
   "uiTaskFactsPullChecksFailed": "vérifications échouées",
+  "uiTaskFactsPullChecksMergedOutside": "vérifications : fusionnée en dehors de l’app",
   "uiTaskFactsPullChecksPassed": "vérifications réussies",
   "uiTaskFactsPullChecksRunning": "vérifications en cours",
   "uiTaskFactsPullChecksUnread": "vérifications pas encore lues",

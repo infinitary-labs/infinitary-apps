@@ -9235,6 +9235,7 @@ object PhoneMessages {
     fun `uiTaskFactsProgress`(): String = PhoneWords.format("uiTaskFactsProgress", listOf())
     fun `uiTaskFactsProject`(): String = PhoneWords.format("uiTaskFactsProject", listOf())
     fun `uiTaskFactsPullChecksFailed`(): String = PhoneWords.format("uiTaskFactsPullChecksFailed", listOf())
+    fun `uiTaskFactsPullChecksMergedOutside`(): String = PhoneWords.format("uiTaskFactsPullChecksMergedOutside", listOf())
     fun `uiTaskFactsPullChecksPassed`(): String = PhoneWords.format("uiTaskFactsPullChecksPassed", listOf())
     fun `uiTaskFactsPullChecksRunning`(): String = PhoneWords.format("uiTaskFactsPullChecksRunning", listOf())
     fun `uiTaskFactsPullChecksUnread`(): String = PhoneWords.format("uiTaskFactsPullChecksUnread", listOf())

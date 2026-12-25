@@ -8907,6 +8907,7 @@
 "uiTaskFactsProgress" = "進度";
 "uiTaskFactsProject" = "專案";
 "uiTaskFactsPullChecksFailed" = "檢查未通過";
+"uiTaskFactsPullChecksMergedOutside" = "檢查：已在 Infinitary 之外合併";
 "uiTaskFactsPullChecksPassed" = "檢查已通過";
 "uiTaskFactsPullChecksRunning" = "檢查執行中";
 "uiTaskFactsPullChecksUnread" = "尚未讀取檢查";

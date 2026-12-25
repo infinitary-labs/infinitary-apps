@@ -251,6 +251,9 @@ export const PULL_REQUEST_WORDS = {
     get pending() {
       return m.uiTaskFactsPullChecksRunning();
     },
+    get merged() {
+      return m.uiTaskFactsPullChecksMergedOutside();
+    },
     get unread() {
       return m.uiTaskFactsPullChecksUnread();
     },

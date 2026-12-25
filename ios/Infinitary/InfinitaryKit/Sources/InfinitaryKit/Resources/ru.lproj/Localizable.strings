@@ -8907,6 +8907,7 @@
 "uiTaskFactsProgress" = "Прогресс";
 "uiTaskFactsProject" = "Проект";
 "uiTaskFactsPullChecksFailed" = "проверки не пройдены";
+"uiTaskFactsPullChecksMergedOutside" = "проверки: слито вне приложения";
 "uiTaskFactsPullChecksPassed" = "проверки пройдены";
 "uiTaskFactsPullChecksRunning" = "проверки выполняются";
 "uiTaskFactsPullChecksUnread" = "проверки ещё не прочитаны";

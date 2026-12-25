@@ -137,6 +137,7 @@
   "uiTaskFactsProgress": "진행",
   "uiTaskFactsProject": "프로젝트",
   "uiTaskFactsPullChecksFailed": "검사 실패",
+  "uiTaskFactsPullChecksMergedOutside": "검사: 앱 밖에서 병합됨",
   "uiTaskFactsPullChecksPassed": "검사 통과",
   "uiTaskFactsPullChecksRunning": "검사 실행 중",
   "uiTaskFactsPullChecksUnread": "검사를 아직 읽지 않음",

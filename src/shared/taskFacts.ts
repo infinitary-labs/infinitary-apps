@@ -324,12 +324,12 @@ function pullRequestLinesOf(delivery: TaskView["delivery"]): {
 
 /**
  * An unmerged pull request's checks as last read. A merged reading on one is
- * an earlier pull request's from the same branch (`taskPullRequestsOf`), which
- * an older home still sends, so it says nothing of this one's checks.
+ * an earlier pull request's from the same branch (`taskPullRequestsOf`); only
+ * a home from before that filter sends it.
  */
 function pullChecksWords(ci: TaskPullRequest["ci"]): string {
   const { checks } = PULL_REQUEST_WORDS;
-  return ci === undefined || ci === "no-pr" || ci === "merged" ? checks.unread : checks[ci];
+  return ci === undefined || ci === "no-pr" ? checks.unread : checks[ci];
 }
 
 /** The rows a crewmate's own work writes: a note, a report, a card, a pull request, its checks. */

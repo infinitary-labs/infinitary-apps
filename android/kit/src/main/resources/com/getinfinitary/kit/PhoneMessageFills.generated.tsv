@@ -9229,6 +9229,7 @@ uiTaskFactsPriority
 uiTaskFactsProgress		
 uiTaskFactsProject		
 uiTaskFactsPullChecksFailed		
+uiTaskFactsPullChecksMergedOutside		
 uiTaskFactsPullChecksPassed		
 uiTaskFactsPullChecksRunning		
 uiTaskFactsPullChecksUnread		

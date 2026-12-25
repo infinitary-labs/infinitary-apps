@@ -687,7 +687,8 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
     behind the WebRTC guard and pinned by its hash like an inline script (`guardFrameScripts`),
     after the reader checks the kept copy against the bytes its name carries (`cardLibraryTexts`).
     It runs in document order with the body's inline scripts, in the same global scope; its tag's other attributes do not reach the page.
-  - A binary file is never run: the body's script reads it with `await inf.bytes(src)`, passing the block's own `src`, which answers an `ArrayBuffer`.
+  - A binary file is never run: the body's script reads it with `await inf.bytes(src)`, which answers an `ArrayBuffer`.
+    It passes the `src` it reads from the block's element, since keeping the card replaced the path the body was written with.
     The reader answers only names the card's own body carries, and refuses anything else with `capability_not_granted`, or a file the home cannot hand over with `data_failed`.
   - A body that names a kept binary file may compile WebAssembly (`'wasm-unsafe-eval'` in that frame's policy alone); a body that names only a library may not.
     The network, workers and `eval` stay refused for every body, so a library is handed its engine and model as bytes, never as a URL, and its engine runs on the page's own thread.
@@ -707,6 +708,7 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
     each as one classic script,
     with its engine and one model per task as binary files,
     on the CPU delegate.
+    It reads a picture through WebGL even there, so a device without WebGL shows the card with the tracker's own error.
     Its loader reads no `Module.wasmBinary`, so the card compiles the engine's bytes itself and hands them over through `Module.instantiateWasm`,
     set again with `ModuleFactory` before each tracker, since the bundle clears both as it makes one.
     Its bundle also tries to send a usage log over the network, which the frame's policy refuses without stopping the tracker.

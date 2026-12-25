@@ -1920,7 +1920,7 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 | The installed browser policy check | its change edits `src/main/host/chrome/` or the check's own workflow ("The installed browser policy check on request") | `installed-browser-policy.yml` on the task's branch |
 | The Claude managed tier check | its change edits `src/core/claude/claudeOrganizationHooks.ts`, the managed tier's reading in `src/core/claude/claudePermissionMode.ts`, the Claude SDK's version or the check's own workflow ("The Claude managed tier check on request") | `claude-managed-tier.yml` on the task's branch |
 | The replay gate | its change touches a replay trigger (`docs/replay-harness.md`, "The gate") | `replay.yml` |
-| The Linux package check | its change edits how the Linux packages are made (`docs/linux-packages.md`, "The checks", lists the files) | `linux-packages.yml`, which no pull request starts (INF-2834) |
+| The Linux package check | its change edits how the Linux packages are made (`PACKAGE_FILES` in `scripts/linux-package-status.ts`), which holds it until it passes | `linux-packages.yml` on the task's branch, which no pull request starts (INF-2834) |
 | The AppImage restart check | its change edits the AppImage restart (`src/main/appImageRestart.ts` or `.github/workflows/appimage-relaunch.yml`) | `appimage-relaunch.yml` on the task's branch, which no pull request starts; it needs FUSE, so it stays on GitHub's hosted Ubuntu |
 | Full verification | never, outside a named exception ("When to request full verification") | `verify.yml` with `full_system`, or `mac_only` for its Mac jobs alone, task and reason |
 
@@ -1930,7 +1930,7 @@ Before pushing, run `node scripts/affected-journeys.ts --request --base origin/m
 Its plain output keeps the CI file list on stdout and prints a local Mac command on stderr for each selected file with an `@mac-only` case.
 Run every new or edited `@mac-only` case locally on a Mac at that exact head, before pushing it, and record the head, selected files and result in the push report; a conflict repair runs none ("A conflict repair's gate").
 The local command runs only the tagged cases in the named file; it does not replace CI's `mac_once` round of the edited file's other cases.
-Each other request goes once per task, at the final version, after the branch check's own jobs passed; the journey request's status stays failed until that request passes (below).
+Each other request goes once per task, at the final version, after the branch check's own jobs passed; the status of the journey request and of the Linux package check stays failed until that request passes (below).
 A request that names its version (`ref`) names one a branch of the project holds, the task's pushed branch normally; the workflow refuses any other before anything checks it out (`docs/public-ci.md`, "A check requested by hand").
 A request made while the change is still being written is a diagnostic, never its proof.
 A Windows check request made while diagnosing one Windows journey names it in `journeys`, which runs only that journey on an installer an earlier request kept from the same build files (`docs/windows.md`, "Named journeys").
@@ -1951,6 +1951,15 @@ The proved list is the proved version's own chooser's, read in a worktree of tha
 A success a covering request posts before the last job stays: the step and the last job each read the status again before holding the change.
 A branch the base step leaves to the batch's run, a held batch's fix or a told rebuild, skips the step and posts nothing, as a held batch's fix requests none; a new change built on another change's version above a batch's or practice version runs it ("A pushed branch").
 Only the three jobs that post it may write statuses (`statuses: write`), and `tests/release-workflows-pr-checks.test.ts` holds the step, the last job, their conditions and those permissions.
+The Linux package status adds `journeys-list`'s step, `hold-for-packages` and `linux-packages.yml`'s last job, held by `tests/linux-package-status.test.ts`; `release.yml`'s `linux` call grants `statuses: write` only because GitHub refuses a run whose call grants a called job less than it asks.
+
+The Linux package check holds the change the same way (INF-17854's answer: INF-16590 changed how the package checks install, asked for no run, and its first real run was alpha 253, which stopped on five package checks).
+The branch check's `journeys-list` job runs `scripts/linux-package-status.ts`: when the change edits a file of `PACKAGE_FILES`, the last job `hold-for-packages` posts the commit status "Linux packages the change requests" failed, naming the request and a file that asks for it, once the other branch check jobs passed.
+An edit of `electron-builder.yml` inside its `mac` or `dmg` section alone asks for nothing.
+Request it on the task's branch with `POST /repos/{owner}/{repo}/actions/workflows/linux-packages.yml/dispatches` and `{"ref":"<branch>"}`, with no `ref` input: once every build and install check passed, the run posts the status success on the version it ran on, and a run that packaged another version posts nothing.
+A later version keeps the newest pass when no file of `PACKAGE_FILES` differs from the passed version, read tree to tree, so a rebase that brings in main's newer packaging asks again.
+Unlike the journeys, a held batch's fix asks too, since the batch's own run builds no Linux package.
+It does not catch a filled image that goes stale later (`docs/linux-packages.md`, "The images").
 
 A phone request after a pass checks against the passed version, which it finds itself or a request names as `last_pass` ("The phone check on request"), so it checks only the parts the change's own edits since that version reach, and one after only bringing the branch up to date checks none, and takes no phone Mac, unless a file the change regenerates came out different (INF-4071, the captain's "Only the change's own edits").
 The change's phone proof is then the earlier pass and the narrower run together, and a Careful change's validation record cites both runs; a request after a failed one that kept its passes cites the failed run the same way ("A retry after a failed phone request").

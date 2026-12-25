@@ -170,6 +170,8 @@ test("Share on a panel's row publishes it on the click and says when it is live"
   const tokyo = rowMenu(row, "Tokyo");
   await tokyo.button.click();
   if (evidence) await regionShot(tokyo.menu, join(evidence, "share-panel-menu.png"));
+  // An arrow before the menu has focus only enters it (tests/browser/panel-row-menu.test.tsx).
+  await expect(tokyo.item("projects")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(tokyo.item("share")).toBeFocused();
   await page.keyboard.press("Enter");

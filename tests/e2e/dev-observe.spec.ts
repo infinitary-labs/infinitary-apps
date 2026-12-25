@@ -114,7 +114,7 @@ test("tells the main session and every crewmate apart, then opens the settled ta
     const row = crew.locator(`[data-observe-session="${crewSessionId}"]`);
     await expect(row).toHaveCount(1);
     await row.dispatchEvent("click");
-    await expect(detail.locator("[data-observe-detail-header]")).toContainText("crewmate");
+    await expect(detail.locator("[data-observe-detail-header]")).toContainText("Crewmate");
     await expect(detail.locator("[data-observe-detail-header]")).toContainText("pi");
     await expect(detail.locator("[data-observe-turn]").first()).toBeVisible();
     await expect(detail.locator('[data-observe-turn="assistant"]').first()).toContainText(

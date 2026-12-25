@@ -827,6 +827,9 @@ Near the end of the words the card's content runs on by the pinned foot's height
 and the foot and the row ride back in with the scroll,
 the card's bottom edge rising with them,
 so the foot's top meets the last line at the end.
+As the chrome returns there,
+that room stays until the return's own move ends (`PhoneMessageContext.chromeEndRoom`),
+so a reader at the end keeps the last line in place and the choices in view.
 Hiding takes `--dur-med` on `--ease-out` and showing `--dur-quick` (`PhoneTheme.surfaceSeconds`, `PhoneTheme.quickSeconds`); with Reduce Motion each move is a fade.
 Nothing hides for a card overflowing its room by less than 120 points,
 or while VoiceOver or Switch Control is on,

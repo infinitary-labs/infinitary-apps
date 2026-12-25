@@ -161,17 +161,19 @@ extension PhoneJourney {
         // The thread's line, the reply and the choices follow the body: longer drags until the last choice shows whole.
         let lastChoice = app.buttons["card-action-both"]
         var still = false
-        for _ in 0..<20 where !still {
+        for _ in 0..<20 where !still && !tabs.exists {
             let before = body.frame.minY
             let left = lastChoice.frame.maxY - scroll.frame.maxY
             dragInCardMargin(scroll, from: scroll.frame.midY, by: -min(max(36, left), 150), speed: left > 36 ? 120 : 60)
             still = abs(body.frame.minY - before) < 1
         }
-        if !still { problems.append("full screen: the words never came to rest at their end") }
-        // The last drag moved nothing, so the bar and the row are where they stay; waiting here for a bar that never
-        // comes would spend the test's whole time and leave this problem unsaid.
+        // Each drag ends once the card holds still, so the bar and the row are where they stay; waiting here for a bar that
+        // never comes would spend the test's whole time and leave this problem unsaid.
         if !tabs.exists || !box.exists || !box.isHittable {
             problems.append("full screen: the end of the words did not bring the top bar and the row back")
+        } else if lastChoice.frame.maxY > scroll.frame.maxY {
+            problems.append("full screen: as the bars came back, the last choice slipped "
+                + "\(lastChoice.frame.maxY - scroll.frame.maxY) points under the card's edge")
         }
         return problems
     }

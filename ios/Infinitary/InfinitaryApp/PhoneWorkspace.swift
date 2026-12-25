@@ -132,6 +132,10 @@ extension EnvironmentValues {
     @ObservationIgnored private var chromeRule = PhoneChrome()
     /// The bottom row and the card's pinned foot have stepped aside for reading.
     private(set) var chromeHidden = false
+    /// The card's words still run on by the end zone. It outlasts `chromeHidden` by the return's own move: the margin leaves
+    /// in one frame while the card's edge comes in over several, so leaving first, it had UIKit pull a reader at the end of
+    /// the words back by the whole zone, and the choices ended under the card's edge.
+    private(set) var chromeEndRoom = false
     /// The top bar, and the lines under it, have stepped aside.
     private(set) var chromeBarHidden = false
     /// At the end of the words, how far the row and the foot have ridden back in, 0 to 1; it follows the finger.
@@ -251,7 +255,12 @@ extension EnvironmentValues {
             if ride != chromeRide { chromeRide = ride }
             return
         }
-        withAnimation(chromeAnimation(hiding: hidden)) { chromeHidden = hidden; chromeBarHidden = barHidden; chromeRide = ride }
+        if hidden { chromeEndRoom = true }
+        withAnimation(chromeAnimation(hiding: hidden), completionCriteria: .removed) {
+            chromeHidden = hidden; chromeBarHidden = barHidden; chromeRide = ride
+        } completion: { [weak self] in
+            if let self, !self.chromeHidden { self.chromeEndRoom = false }
+        }
     }
     /// The captain's Approve and build on comfortable Apple Pencil input: where the Pencil's move rule puts the message
     /// box (`PhonePencilPlacement`), and when a touch last came down and whether it was the Pencil, so a field's focus

@@ -151,7 +151,7 @@ function updateLead({ name, from, to }: RunbookUpdate): string {
 
 /** Every file an update changes, each with its text before and after (docs/runbooks.md, "Adding and removing"). */
 function changesSection({ files }: RunbookUpdate, source: ConsentSource): string {
-  return `${saidMark(said("cardUpdateChanges"), "h6")}${files.map((file) => changedFile(file, source)).join("")}`;
+  return `${saidMark(said("cardUpdateChanges"), "h6", 'style="margin-top:var(--space-4)"')}${files.map((file) => changedFile(file, source)).join("")}`;
 }
 
 function changedFile(file: ChangedFile, source: ConsentSource): string {

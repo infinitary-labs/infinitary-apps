@@ -188,7 +188,7 @@ It leaves three marks, each saying the Claude Code version and what it hides, an
 - the first mate's `models-check` answer and its served line, which tell it the model needs that Claude Code or newer, that the account is not at fault, and that the row's Update Claude Code updates it.
 
 Update Claude Code is an Install Claude Code order for Claude on this computer (`inf:auth:install-client`, `docs/subscriptions-tab.md`): where the installed Claude Code is older than a `since`, `installClient` runs the vendor's own installer, as this computer's user with no administrator rights, and names the vendor's `latest` release, since the release channel the person follows may not have reached the model yet.
-Pressing the button is the person's approval to move to that release; nothing updates without it, and the setup task keeps its Install Claude Code title.
+Pressing the button is the person's approval to move to that release, and the vendor then keeps Claude Code on its latest channel for later updates; nothing updates without it, and the setup task keeps its Install Claude Code title.
 After an install `installClient` forgets the remembered Claude Code path, so a new client added beside an older Homebrew or npm one is read at once.
 The button sits only on this computer's own check lines.
 The window then reads the account again, so the line says what the update changed; it makes no request of its own beyond the installer the click starts.

@@ -190,6 +190,7 @@ Với tài khoản Codex, hàng cho biết phiên bản Codex mà Infinitary đ�
 Với tài khoản Claude, hàng cho biết phiên bản Claude Code đã trả lời.
 Khi Claude Code trên máy tính này cũ hơn phiên bản đầu tiên liệt kê một mô hình mà Infinitary đi kèm, hàng cũng cho biết điều đó, ví dụ “Claude Opus 5.6 cần Claude Code 2.1.354 trở lên. Máy tính này đang dùng 2.1.352.”, và đưa ra **Cập nhật Claude Code**.
 Nhấn vào đó sẽ chạy trình cập nhật riêng của Anthropic trên máy tính này mà không cần quyền quản trị, rồi kiểm tra lại tài khoản.
+Thao tác này cài bản phát hành mới nhất của Anthropic, và từ đó Claude Code nhận các bản cập nhật theo kênh mới nhất.
 Bảng tin của bạn chỉ báo một lần cho mỗi mô hình.
 Với mọi tài khoản, hàng nêu từng mô hình mới trên bảng Mô hình và vị trí của nó, hoặc cho biết không có mô hình mới.
 

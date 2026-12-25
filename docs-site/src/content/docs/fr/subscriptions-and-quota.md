@@ -190,6 +190,7 @@ Pour un compte Codex, elle indique la version de Codex sous laquelle Infinitary 
 Pour un compte Claude, elle indique la version de Claude Code qui a répondu.
 Quand Claude Code sur cet ordinateur est plus ancien que la première version qui liste un modèle livré avec Infinitary, la ligne le dit aussi, par exemple « Claude Opus 5.6 nécessite Claude Code 2.1.354 ou une version plus récente. Cet ordinateur a la version 2.1.352. », et propose **Mettre à jour Claude Code**.
 L’appuyer lance le programme de mise à jour d’Anthropic sur cet ordinateur sans droits d’administrateur, puis vérifie de nouveau le compte.
+Il installe la dernière version d’Anthropic, et Claude Code suit ensuite le canal latest pour ses mises à jour.
 Votre fil le dit une fois par modèle.
 Pour tout compte, elle nomme chaque modèle nouveau sur le tableau des modèles et où il se trouve, ou indique qu’il n’y a aucun nouveau modèle.
 

@@ -190,6 +190,7 @@ Amazon Bedrock 與自訂 API 連線不會這樣檢查。
 對於 Claude 帳號，它會顯示作答的 Claude Code 版本。
 如果這台電腦上的 Claude Code 比列出 Infinitary 內建模型的第一個版本更舊，這一列也會說明，例如「Claude Opus 5.6 需要 Claude Code 2.1.354 或更新版本。這台電腦的版本是 2.1.352。」，並提供 **更新 Claude Code**。
 按下它會在這台電腦上執行 Anthropic 自己的更新程式，不需要管理員權限，然後再次檢查該帳號。
+它會安裝 Anthropic 的最新版本，此後 Claude Code 的更新都會沿用最新頻道。
 你的動態每個模型只說一次。
 對於任何帳號，它會列出模型面板上每個新模型及其所在位置，沒有時則說明沒有新模型。
 

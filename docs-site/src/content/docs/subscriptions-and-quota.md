@@ -190,6 +190,7 @@ For a Codex account, it names the Codex version Infinitary asked as, any model y
 For a Claude account, it names the Claude Code version that answered.
 When Claude Code on this computer is older than the first version that lists a model Infinitary ships, the line also says so, for example "Claude Opus 5.6 needs Claude Code 2.1.354 or newer. This computer has 2.1.352.", and offers **Update Claude Code**.
 Pressing it runs Anthropic's own updater on this computer without administrator rights, then checks the account again.
+It installs Anthropic's latest release, and Claude Code follows the latest channel for its updates from then on.
 Your feed says it once for each model.
 For every account, it names each model that is new on the **Models** board and where it sits, or says there are no new models.
 

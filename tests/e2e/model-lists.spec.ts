@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { CLAUDE_MODELS } from "../../src/core/claude/claudeModels";
+import { writeLoginShellStub } from "../../src/core/loginShellStub";
 import {
   modelAddedLead,
   modelAddedNote,
@@ -464,11 +465,9 @@ test("Check for new models reads an account's list now, from its row's menu or c
   }
 });
 
-// A Claude Code too old to list Opus 5.6 and
-// Sonnet 5.6 (first listed by 2.1.354) is named on the check line, with an
-// Update Claude Code button a keyboard reaches. The click itself runs the
-// vendor's installer over the network, so it is covered by
-// modelChecks.test.ts and clientSetup.bounded.test.ts, not here.
+// A Claude Code too old to list Opus 5.6 and Sonnet 5.6 (first listed by
+// 2.1.354) is named on the check line, with an Update Claude Code button a
+// keyboard reaches. The two tests after this one press it.
 test("Check for new models says an older Claude Code lacks Opus 5.6 and Sonnet 5.6, and offers the update", async () => {
   test.setTimeout(2 * 60_000);
   const userDataDir = scratchDir("infinitary-e2e-");
@@ -502,6 +501,110 @@ test("Check for new models says an older Claude Code lacks Opus 5.6 and Sonnet 5
       name: "older-claude-code-says-why",
       dir: test.info().outputPath("evidence"),
     });
+  } finally {
+    await app.close();
+  }
+});
+
+/**
+ * An older Claude Code (2.1.352, no 5.6 rows) whose installer is a stand-in:
+ * a `curl` first on the search path that serves only the vendor's own
+ * address, as a script that records the release it was asked for and, when
+ * `upgrades`, moves the stub client to 2.1.358 and its listing to the current
+ * one. The person's shell is a stub too, so no real `curl` ranks before it.
+ */
+async function launchWithStandInInstaller(upgrades: boolean) {
+  const userDataDir = scratchDir("infinitary-e2e-");
+  seedClaudeAccount(userDataDir);
+  const listing = join(userDataDir, "claude-listing.json");
+  const current = join(userDataDir, "claude-listing-current.json");
+  writeClaudeModelListing(
+    listing,
+    CLAUDE_CURRENT.filter((row) => !/-5-6$/.test(row.value)),
+  );
+  writeClaudeModelListing(current, CLAUDE_CURRENT);
+  const asked = join(userDataDir, "installer-asked.txt");
+  const bin = scratchDir("infinitary-e2e-curl-");
+  const installer = [
+    "#!/bin/bash",
+    `printf '%s\\n' "$1" > '${asked}'`,
+    ...(upgrades
+      ? [
+          `stub='${join(userDataDir, "claude-stub", "claude-stub.mjs")}'`,
+          `sed 's/"version":"2.1.352"/"version":"2.1.358"/' "$stub" > "$stub.next" && cat "$stub.next" > "$stub"`,
+          `cat '${current}' > '${listing}'`,
+        ]
+      : []),
+  ].join("\n");
+  writeFileSync(
+    join(bin, "curl"),
+    `#!/bin/sh
+out=""
+url=""
+while [ $# -gt 0 ]; do
+  if [ "$1" = "--output" ]; then out="$2"; shift; fi
+  url="$1"
+  shift
+done
+[ "$url" = "https://claude.ai/install.sh" ] || exit 22
+cat > "$out" <<'INSTALLER'
+${installer}
+INSTALLER
+`,
+    { mode: 0o755 },
+  );
+  const { shell } = writeLoginShellStub(scratchDir("infinitary-login-shell-"), {});
+  const app = await claudeLaunch(
+    userDataDir,
+    { listModelsFile: listing, version: "2.1.352" },
+    { PATH: `${bin}:${process.env.PATH ?? ""}`, SHELL: shell },
+  );
+  await expectClaudeConnected(app.page, CLAUDE_ACCOUNT);
+  await openModels(app.page);
+  await runFromSearch(app.app, app.page, "models.check");
+  const line = app.page.locator(`[data-model-check="${CLAUDE_ACCOUNT}"]`);
+  const update = line.locator('[data-update-client="claude"]');
+  await expect(update).toHaveText(m.accountsUpdateClaude(), { timeout: 25_000 });
+  const needsNewer = (model: string, have: string) =>
+    m.settingsSubscriptionsModelCheckNeedsNewer({ model, needs: "2.1.354", have });
+  return {
+    app,
+    line,
+    update,
+    needsNewer,
+    asked: () => (existsSync(asked) ? readFileSync(asked, "utf8").trim() : ""),
+  };
+}
+
+test("Update Claude Code asks the vendor's installer for its latest release, and the check line then stops naming Opus 5.6 and Sonnet 5.6", async () => {
+  test.setTimeout(2 * 60_000);
+  const { app, line, update, needsNewer, asked } = await launchWithStandInInstaller(true);
+  try {
+    await pressKey(update, "Enter");
+    await expect(line).toContainText(
+      m.settingsSubscriptionsModelCheckDoneClaude({ version: "2.1.358" }),
+      { timeout: 40_000 },
+    );
+    for (const model of ["Claude Opus 5.6", "Claude Sonnet 5.6"]) {
+      await expect(line).not.toContainText(needsNewer(model, "2.1.352"));
+    }
+    await expect(update).toHaveCount(0);
+    expect(asked()).toBe("latest");
+  } finally {
+    await app.close();
+  }
+});
+
+test("Update Claude Code keeps saying what is missing when the installer leaves the version alone", async () => {
+  test.setTimeout(2 * 60_000);
+  const { app, line, update, needsNewer, asked } = await launchWithStandInInstaller(false);
+  try {
+    await pressKey(update, "Enter");
+    await expect.poll(asked, { timeout: 40_000 }).toBe("latest");
+    await expect(update).toHaveText(m.accountsUpdateClaude(), { timeout: 40_000 });
+    for (const model of ["Claude Opus 5.6", "Claude Sonnet 5.6"]) {
+      await expect(line).toContainText(needsNewer(model, "2.1.352"));
+    }
   } finally {
     await app.close();
   }

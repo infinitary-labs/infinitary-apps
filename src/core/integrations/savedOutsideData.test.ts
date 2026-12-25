@@ -689,6 +689,8 @@ describe("words from outside in saved conversations", () => {
     const clear = join(w.paths.firstmateSessionsDir, "2026-09-21T10-30-00-000Z_4b7e.jsonl");
     w.append(due, w.piTurn("call-1", read.text));
     w.append(clear, w.piTurn("call-2", "Invoices/October/2214.pdf", "ls Invoices/October"));
+    // Only words due in the live conversation's own file make a sweep wait for its turn.
+    w.firstmate.sessionFile = due;
     /** Which of the two a sweep read. */
     const readBySweep = async () => {
       const calls = [open, readFile].map((call) => vi.mocked(call));

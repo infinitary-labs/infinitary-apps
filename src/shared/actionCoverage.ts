@@ -469,7 +469,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:star:opened": [
     "not-a-setting",
-    "The stamp main keeps when the person opens the project's page; nothing is set",
+    "The stamp the first mate's computer keeps when the person opens the project's page; nothing is set",
   ],
   "inf:app:first-run:crew-word": ["not-a-setting", "First-run view stamp"],
   "inf:plugins:fetch": ["crew-only", "Panel internal operation"],

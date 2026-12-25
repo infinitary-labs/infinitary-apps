@@ -746,10 +746,14 @@ it.each([{ commands: true }, { commands: false }])(
     };
     const words = commands ? "infinitary-task-axi followup --title" : "Record a defect";
     const test = "A follow-up is normal unless";
+    // The app refuses a reader a search of the tasks too, so it is told of none.
+    const search = "if matched, report its key instead";
     expect(shown(false)).toContain(words);
     expect(shown(false)).toContain(test);
+    expect(shown(false)).toContain(search);
     expect(shown(true)).toContain(words);
     expect(shown(true)).not.toContain(test);
+    expect(shown(true)).not.toContain(search);
     expect(shown(true)).not.toContain("priority <high");
     expect(shown(true)).not.toContain('"priority"');
   },

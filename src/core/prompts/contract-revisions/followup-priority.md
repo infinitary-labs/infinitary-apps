@@ -13,17 +13,18 @@ The first mate's fixed context does not grow: the guide is read only when its mo
 Served sentences removed or altered:
 
 1. `file_followup`, "Filing starts nothing and does not hold up your work; the first mate triages it.": altered to "Filing starts nothing and does not hold up your work: a high one wakes the first mate with your report, a normal one waits in the backlog."
-   Mark: kept, with who reads the filing now set by its priority.
+   Mark: kept, with who reads the filing now set by its priority. An unsafe data reader is told "the first mate reads each one with your report."
 2. `file_followup`, "Set blocks_me only for a dependency your task cannot merge without (stops closing).": altered to end "(stops closing; files at high, or urgent when your task is)."
    Mark: kept, with the priority added.
 3. Follow-ups guide, "Search tasks first; drop a repeat as covered once its additions reach the kept goal.": kept inside the sentence on each high or urgent one.
 4. Follow-ups guide, "Otherwise start or queue one you would start yourself (update_task start_now, or start_policy when-ready with blocked_by), leave one planned with a verdict and priority only for the captain's call, or update_task drop.": kept for high and urgent ones; dropped for normal ones, which the first mate leaves alone.
 5. A crewmate's prompt, "report findings under an existing task's key.": removed.
-   Mark: moved; `file_followup` says "Search tasks first (text, project); if matched, report its key instead."
+   Mark: moved; `file_followup` says "Search tasks first (text, project); if matched, report its key instead.", and a crewmate served commands reads that sentence under followup's call template.
+   An unsafe data reader, whose search of the tasks the app refuses, is no longer served it.
 6. `file_followup`, the `issue`, `offer` and `start_as` fields: served only to an unsafe data reader, so `issue` no longer opens "Unsafe data reader only:".
    Mark: kept for a reader; dropped for any other crewmate, whose offer the app refuses.
 7. `start_program`, `short_title`, ", where a label holds only a few words, such as "Bridge alpha". Write one with every title.": removed.
-   Mark: moved; `file_followup`'s `short_title` says both, and the length limit stays on each.
+   Mark: dropped; nothing now asks for a short name with a program's title or gives that example. The field and its length limit stay.
 8. `lint_panel` and `place_panel`, `id`, "; omit to lint everything you changed" and "; omit to place everything you changed": removed.
    Mark: kept; each tool's description says "omit it to lint every one you changed this turn" or "omit it to place every extension you changed".
 9. `github_write`, "Your project: /repos/{owner}/{repo}/... on GitHub, ..." and "(GitHub, GitLab or Bitbucket)": removed; the next sentence now opens "On your project, a shipping task sends writes at once".

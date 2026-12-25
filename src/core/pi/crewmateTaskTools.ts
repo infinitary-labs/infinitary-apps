@@ -182,7 +182,10 @@ export const FOLLOWUP_PRIORITY_RULE = [
   "In why, say what the person cannot finish, loses or exposes.",
 ].join(" ");
 
-/** An unsafe data reader sets no priority, so its words (`reader`) name none. */
+/**
+ * An unsafe data reader sets no priority and is refused a search of the tasks, so its words
+ * (`reader`) name neither.
+ */
 export function fileFollowupToolDescription(mode?: AppToolWordsMode, reader = false): string {
   return [
     "Record a defect or safety risk you discovered outside your task, instead of doing it:",
@@ -190,7 +193,11 @@ export function fileFollowupToolDescription(mode?: AppToolWordsMode, reader = fa
     "Also file deferred coverage when a test your change adds needs unbuilt work and no task owns it; this is not a main-line test failure.",
     "Not for an optional improvement (a refactor, extra assurance, a nicer wording): that is one line in your report, and the first mate decides whether the captain sees it.",
     "Not for work your own change needs to be finished, or documents it makes stale: those are yours.",
-    `Search ${appTool("tasks", mode)} first (text, project); if matched, report its key instead.`,
+    ...(reader
+      ? []
+      : [
+          `Search ${appTool("tasks", mode)} first (text, project); if matched, report its key instead.`,
+        ]),
     reader
       ? "Filing starts nothing and does not hold up your work; the first mate reads each one with your report."
       : "Filing starts nothing and does not hold up your work: a high one wakes the first mate with your report, a normal one waits in the backlog.",

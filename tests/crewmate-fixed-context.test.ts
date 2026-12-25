@@ -543,7 +543,8 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
     // plan, part `agent-sql`, adds the sql verb's line (12 tokens) beside the conversation verb,
     // which left 2 tokens under 900, and the captain raised the cap to 920 to keep both whole.
     // INF-17646's approved plan, part `followup-priority`, puts followup's test for high under its
-    // template as the third rule, the tool's own text too.
+    // template, and the tool's sentence to search for an existing task first, since the prompt no
+    // longer says to report under its key: rules three and four, the tool's own text too.
     const verbs = CREWMATE_COMMANDS.flatMap((def) => def.verbs as readonly AppToolVerbDef[]);
     const toolOf = (verb: AppToolVerbDef) => CREWMATE_TOOLS.find((tool) => tool.name === verb.tool);
     const described = verbs
@@ -554,7 +555,7 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
       return tool ? (verb.rulesUnder ?? []).flatMap((rule) => ruleSentence(tool, rule) ?? []) : [];
     });
     const describedTokens = Math.ceil([...described, ...rules].join("\n    ").length / 4);
-    expect(rules).toHaveLength(3);
+    expect(rules).toHaveLength(4);
     expect(lineTokens).toBeLessThan(920 + describedTokens);
 
     const rows = RUNTIMES.flatMap((runtime) =>

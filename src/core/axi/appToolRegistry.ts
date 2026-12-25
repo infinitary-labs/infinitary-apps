@@ -94,8 +94,12 @@ export const APP_TOOL_COMMANDS = [
         does: "file follow-ups",
         shows: ["short_title"],
         showsWhenNeeded: ["priority"],
-        // Its opening sentence alone names no case, so a crewmate reading it would file normal.
-        rulesUnder: [{ field: "priority", opens: "A follow-up is normal unless", whole: true }],
+        rulesUnder: [
+          // Nobody weeds repeats among normal filings, so the search is told before the first call.
+          { opens: "Search " },
+          // Its opening sentence alone names no case, so a crewmate reading it would file normal.
+          { field: "priority", opens: "A follow-up is normal unless", whole: true },
+        ],
       },
       { verb: "program", tool: "start_program", does: "start programs" },
       {

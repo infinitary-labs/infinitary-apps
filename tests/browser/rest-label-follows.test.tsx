@@ -76,16 +76,21 @@ const spend = () => document.querySelector<HTMLElement>("[data-spend]");
 const label = () => document.querySelector<HTMLElement>("[data-icon-label]:not([hidden])");
 
 /**
- * How far the label stands from where the app places it for Spend's box as
- * it is now, px: centred under Spend, kept inside the window's edge.
+ * How far the place the app gave the label is from where it places it for
+ * Spend's box as it is now, px: centred under Spend, kept inside the
+ * window's edge. The label's own box is not read: its fade in moves it 2 px
+ * while it plays.
  */
 function misplaced(): number {
   const value = spend()?.getBoundingClientRect();
-  const shown = label()?.getBoundingClientRect();
+  const shown = label();
   if (!value || !shown) throw new Error("Spend or its label is not drawn");
-  const size = { width: label()?.offsetWidth ?? 0, height: label()?.offsetHeight ?? 0 };
+  const size = { width: shown.offsetWidth, height: shown.offsetHeight };
   const spot = labelSpot(value, size, { width: window.innerWidth, height: window.innerHeight });
-  return Math.max(Math.abs(shown.left - spot.x), Math.abs(shown.top - spot.y));
+  return Math.max(
+    Math.abs(Number.parseFloat(shown.style.left) - spot.x),
+    Math.abs(Number.parseFloat(shown.style.top) - spot.y),
+  );
 }
 
 test("the label beside a value follows it when a refresh beside it moves it to the next line", async () => {
@@ -95,7 +100,7 @@ test("the label beside a value follows it when a refresh beside it moves it to t
   if (!value) throw new Error("Spend is not drawn");
   await focusSpend(value);
   const before = value.getBoundingClientRect();
-  expect(misplaced()).toBeLessThan(1);
+  expect(misplaced()).toBe(0);
 
   flushSync(() =>
     setUse?.("0,01 процессора · 51,2 МБ в памяти · 1 процесс · 0,01 процессора · 51,2 МБ"),
@@ -104,7 +109,7 @@ test("the label beside a value follows it when a refresh beside it moves it to t
   expect(after.top).toBeGreaterThan(before.bottom);
   expect(Math.abs(after.left - before.left)).toBeGreaterThan(100);
 
-  await expect.poll(misplaced).toBeLessThan(1);
+  await expect.poll(misplaced).toBe(0);
   expect(label()?.textContent).toBe("Estimate · Every part included · App limit");
 });
 
@@ -115,9 +120,9 @@ test("the label beside a value follows it when the page scrolls under it", async
   const value = spend();
   if (!value) throw new Error("Spend is not drawn");
   await focusSpend(value);
-  const was = label()?.getBoundingClientRect().top ?? 0;
+  const was = Number.parseFloat(label()?.style.top ?? "");
 
   window.scrollTo(0, 40);
-  await expect.poll(() => label()?.getBoundingClientRect().top).toBeCloseTo(was - 40, 0);
-  expect(misplaced()).toBeLessThan(1);
+  await expect.poll(() => Number.parseFloat(label()?.style.top ?? "")).toBe(was - 40);
+  expect(misplaced()).toBe(0);
 });

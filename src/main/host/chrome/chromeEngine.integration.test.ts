@@ -46,6 +46,7 @@ import {
   records,
 } from "../../../../tests/helpers/otlpCollector";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import { labTrace } from "./cdpPipe";
 import { chromeMajor } from "./chromeEngine";
 
 /**
@@ -298,9 +299,12 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
 
   // A page's confirm and prompt wait on the captain's own answer (INF-14662: a site's
   // Next opened a confirm the browser answered Cancel, so the captain's press did nothing).
-  it("holds a page's dialog until the core answers, and gives the page that answer", async () => {
+  it.for(Array.from({ length: Number(process.env.LAB_ROUNDS ?? 50) }, (_, at) => at))("LAB dialog round %i", { timeout: 30_000 }, async (round) => {
+    labTrace.length = 0;
     const held: HostPageDialog[] = [];
     const answers: ((answer: HostDialogAnswer) => void)[] = [];
+    let stage = "open";
+    try {
     const { open } = await opening({
       dialog: (dialog) => {
         held.push(dialog);
@@ -310,6 +314,7 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     const page = await engine().open(open);
     await page.load(local("/dialogs"));
     // The press goes on only once the dialog it opened is answered.
+    stage = "press confirm";
     const confirmed = captainPress(page, "Confirm");
     await until(() => answers.length === 1 || undefined);
     expect(held[0]).toMatchObject({
@@ -317,24 +322,38 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
       message: "Are you sure you have reviewed all information?",
       url: local("/dialogs"),
     });
+    stage = "confirm answered";
     answers[0]?.({ accept: true });
     await confirmed;
     expect(await until(() => textOf(page, "confirm"))).toBe("confirm true");
+    stage = "press prompt";
     const prompted = captainPress(page, "Prompt");
     await until(() => answers.length === 2 || undefined);
     expect(held[1]).toMatchObject({ kind: "prompt", message: "Your name?", text: "Sam" });
+    stage = "prompt answered";
     answers[1]?.({ accept: true, text: "Ada Lovelace" });
     await prompted;
     expect(await until(() => textOf(page, "prompt"))).toBe("prompt Ada Lovelace");
     // A dialog nobody answered ends with its page.
+    stage = "press last confirm";
     void captainPress(page, "Confirm").catch(() => undefined);
     await until(() => answers.length === 3 || undefined);
     let ended = false;
     void held[2]?.ended.then(() => {
       ended = true;
     });
+    stage = "closing";
     page.close();
     expect(await until(() => ended || undefined)).toBe(true);
+    } catch (error) {
+      console.log(
+        [
+          `LAB FAILED round ${round} at ${stage}: ${error}; answers ${answers.length}; dialogs ${held.map((d) => d.kind).join(",")}`,
+          ...labTrace.slice(-90).map((line) => `LABTRACE ${line}`),
+        ].join("\n"),
+      );
+      throw error;
+    }
   });
 
   it("asks the core before a site's permission, grants a yes in Chrome, and takes it back", async () => {

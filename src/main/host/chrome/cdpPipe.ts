@@ -38,6 +38,12 @@ export class CdpError extends Error {
   }
 }
 
+export const labTrace: string[] = [];
+const labNote = (line: string) => {
+  labTrace.push(`${Date.now() % 1_000_000} ${line.slice(0, 260)}`);
+  if (labTrace.length > 400) labTrace.shift();
+};
+
 export class CdpPipe {
   private nextId = 0;
   private readonly waiting = new Map<
@@ -78,6 +84,7 @@ export class CdpPipe {
   ): Promise<T> {
     if (this.closed) return Promise.reject(new CdpError(method, "Chrome is gone"));
     const id = ++this.nextId;
+    labNote(`> ${id} ${method} ${JSON.stringify(params)}`);
     return new Promise<T>((resolve, reject) => {
       this.waiting.set(id, {
         method,
@@ -133,6 +140,7 @@ export class CdpPipe {
     } catch {
       return;
     }
+    labNote(`< ${message.id ?? ""} ${message.method ?? ""} ${JSON.stringify(message.error ?? message.params ?? message.result ?? {})}`);
     if (message.id !== undefined) {
       const wait = this.waiting.get(message.id);
       if (!wait) return;

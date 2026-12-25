@@ -18,8 +18,8 @@ export type TimedWaitsHost = {
 
 /**
  * The end of a started task's timed wait - a crewmate's check-back or the
- * first mate's hold - and the one steer it sends. The ladder's sweep
- * (`idleLadder.ts`) decides when one is due.
+ * first mate's hold - and the one steer it sends. The ladder
+ * (`idleLadder.ts`) calls it from its sweep and when a hold's event comes.
  */
 export class TimedWaits {
   /**

@@ -189,7 +189,7 @@ export const listedReachSchema = z.object({
   actions: z.array(z.string()),
 });
 
-/** One file of a listed runbook; `text` is absent for a picture and for text past what one look carries. */
+/** One file of a listed runbook; `text` is absent for a file that is not text, such as a picture. */
 export const listedFileSchema = z.object({
   name: z.string(),
   size: z.number(),

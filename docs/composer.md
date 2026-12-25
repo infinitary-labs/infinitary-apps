@@ -445,8 +445,7 @@ ends the speech model wherever it runs (the voice helper or the window's worker)
 hides voice notices,
 and denies microphone access in the main process,
 except to a window while it holds a call with the first mate (`docs/live-voice.md`,
-"Audio")
-or a card's allowed capture (`docs/live-prototype-security.md`,
+"Audio") or a card's allowed capture (`docs/live-prototype-security.md`,
 "Camera and microphone").
 While a call is on, the dictation key dictates nothing: it mutes and unmutes the call (`docs/live-voice.md`, "Mute").
 The downloaded model stays; an already-running download finishes quietly. macOS retains any permission previously given.

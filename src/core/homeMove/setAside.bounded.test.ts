@@ -32,8 +32,8 @@ import { SetAsideFolders } from "./setAside";
  * folder a move set aside goes on the person's Remove, and never while a
  * join, a move or a hand-over that can still be undone or finished needs it.
  * What the person asked to keep stays whatever else goes: working files, and
- * the folders of background jobs, which a join moves while they run (#2391)
- * (docs/devices.md, "What a move set aside").
+ * the folders of background jobs, which a join has set aside with the work
+ * (#2391) (docs/devices.md, "What a move set aside").
  */
 
 const BOUNDED_TIMEOUT_MS = 60_000;
@@ -218,8 +218,6 @@ const SIGN_INS: Fact[] = [
 
 const SERVICE = "service-device";
 const JOIN_ID = "joined-1000";
-/** The kept folder of a background job the captain asked to keep, named by its task and keep. */
-const KEPT_JOB = "t1-s1";
 
 const joinHere = (homeData: string, more: Partial<JoinWorkOptions> = {}) =>
   joinWorkHere({
@@ -232,7 +230,7 @@ const joinHere = (homeData: string, more: Partial<JoinWorkOptions> = {}) =>
     ...more,
   });
 
-/** A first mate's record with a work service of its own beside it: its sign-ins, a clone, a kept job, and what its start reads. */
+/** A first mate's record with a work service of its own beside it: its sign-ins, a clone, and what its start reads. */
 function besideItsService(): string {
   const homeData = join(realpathSync(scratchDir("infinitary-set-aside-join-")), "userData");
   const workDir = join(homeData, "work");
@@ -252,7 +250,6 @@ function besideItsService(): string {
   // No HEAD, so the look finds no repository in it and runs no git.
   put(join(workDir, "repos", "acme", "objects", "pack", "pack-1.pack"), "objects");
   put(join(workDir, "crewmates", "t1", "sessions", "conv-1.jsonl"), "{}\n");
-  put(join(keptRoot(join(workDir, "tasks")), KEPT_JOB, "backup.sh"), "#!/bin/sh\n");
   // As the app makes it, and as an undone join makes it again.
   chmodSync(workDir, 0o700);
   return homeData;
@@ -358,13 +355,7 @@ describe("what a move set aside is removed only once nothing needs it", () => {
       await repairHandedOver(homeData, () => {});
       const live = filesOf(homeData).filter((line) => !line.startsWith(MOVED_AWAY_DIR));
       expect(await refused(folders, JOIN_ID)).toBe(false);
-      // The kept job runs from its folder until the person removes the job.
-      expect(placesIn(asideOf(homeData, JOIN_ID))).toEqual([
-        "work/",
-        "work/kept/",
-        `work/kept/${KEPT_JOB}/`,
-        `work/kept/${KEPT_JOB}/backup.sh`,
-      ]);
+      expect(existsSync(asideOf(homeData, JOIN_ID))).toBe(false);
       expect(filesOf(homeData).filter((line) => !line.startsWith(MOVED_AWAY_DIR))).toEqual(live);
     },
     BOUNDED_TIMEOUT_MS,
@@ -373,6 +364,8 @@ describe("what a move set aside is removed only once nothing needs it", () => {
 
 /** Whether a set-aside work folder holds what a person asked to keep, and how. */
 const KEPT_STATES = ["none", "empty", "held", "held, unreadable"] as const;
+/** The kept folder of a background job the captain asked to keep, named by its task and keep. */
+const KEPT_JOB = "t1-s1";
 const TOOK_OVER = [null, MOVE, OTHER];
 const REST = [[], ["work"], ["handed-over"], ["work", "handed-over"]];
 

@@ -33,9 +33,9 @@ const WORK_DIR = "work";
 /**
  * In a set-aside work folder, what a person asked to keep: working files
  * (docs/task-retention.md, "Keeping working files longer") and background
- * jobs (docs/leftover-programs.md, "A job the captain asked to keep"), whose
- * copy here can be the only one, since a hand-over moves it and the list of
- * jobs goes on naming the place it left.
+ * jobs (docs/leftover-programs.md, "A job the captain asked to keep"). A
+ * hand-over has set both aside with the work, so a copy here can be the only
+ * one.
  */
 const ASKED_TO_KEEP = ["kept-files", KEPT_JOBS_DIR];
 

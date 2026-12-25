@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
+import { access } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import {
@@ -291,8 +292,16 @@ export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
     ...(input.graceMs !== undefined ? { graceMs: input.graceMs } : {}),
     ...shellGuardsOf(input.holders),
   });
+  const present = await Promise.all(
+    input.folders.map((folder) =>
+      access(folder).then(
+        () => folder,
+        () => undefined,
+      ),
+    ),
+  );
   const reading = await findFolderHolders(
-    input.folders.filter((folder) => existsSync(folder)),
+    present.filter((folder) => folder !== undefined),
     input.holders,
   );
   if (reading.status !== "checked") return { programs, stillRunning: [], holders: reading.status };

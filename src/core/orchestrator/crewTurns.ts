@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { fileSizeWords } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { TurnImage } from "@shared/cards";
-import { isRepairAssessment } from "@shared/checkRepair";
 import { reportSummary } from "@shared/feed";
 import { englishOf, said, saidLine } from "@shared/i18n/said";
 import {

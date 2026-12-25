@@ -509,7 +509,11 @@ A panel that wedges its event loop is torn down to a quiet line with a Retry; on
 
 **Shipping it.**
 A project's panel ships by merging it into its repository's default branch, where it arrives off until the captain adds it in Settings → Panels.
-The captain adds any other by talking ("add the panel from ...") from the public list ("Adding a listed one"), an npm package (packed with its scripts never run), a git repository (hooks off, pinned to the commit) or a folder on the captain's Mac; links are refused.
+The captain adds any other by talking ("add the panel from ...") from the public list ("Adding a listed one"),
+an npm package (packed with its scripts never run),
+a git repository (hooks off,
+pinned to the commit) or a folder on the captain's Mac;
+links are refused.
 The app checks it exactly as it checks its own - the manifest, the import allowlist, the tidy-up's refusals, a compile - and then asks the captain once, on its own card, in the words of what the panel can read.
 Nothing is added before the captain's click.
 An update asks again only when what it can read or do changes - moves and settings included; the captain takes it back with "remove my panel ...", and the one switch in Settings takes every panel back at once.
@@ -557,11 +561,19 @@ The app says shared and listed, and names Community, never plugin, extension or 
 `ListingIndex` (`src/core/plugins/listingIndex.ts`) reads the public `index.json` at the first mate's computer once a day,
 and again for each add, each Add it click and each window that asks for it fresh (`docs/sharing.md`, "The shared list").
 The last answer stays in `cache/listings.json` in the data folder.
-An index of a version this app does not know is ignored and the last answer stays; a listing it cannot read, or an id two listings claim, is left out alone (`readListingIndex`, `src/shared/listings.ts`).
+An index of a version this app does not know is ignored and the last answer stays;
+a listing it cannot read,
+or an id two listings claim,
+is left out alone (`readListingIndex`,
+`src/shared/listings.ts`).
 A reading more than a day old still answers a search, which says so, but adds nothing, since it may miss a withdrawal.
 Every window, and a phone, reads the same list from that computer over `inf:settings:listings:get`.
 
-The first mate searches it with `app_state`'s `community.listings` read (`src/core/pi/listingSearch.ts`): at most 20 rows, each word of theirs between marks as data from outside (`docs/integrations.md`, "Data from outside"), each held to `listingSchema`'s length.
+The first mate searches it with `app_state`'s `community.listings` read (`src/core/pi/listingSearch.ts`):
+at most 20 rows,
+each word of theirs between marks as data from outside (`docs/integrations.md`,
+"Data from outside"),
+each held to `listingSchema`'s length.
 `install_plugin`'s own text says to search when asked to find or build one, to offer a match, and never to add one unasked.
 
 `install_plugin` with `from: "listed"` takes a listing's id and nothing else (`src/core/plugins/listedAdd.ts`):

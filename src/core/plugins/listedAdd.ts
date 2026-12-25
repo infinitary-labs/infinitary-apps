@@ -42,19 +42,20 @@ export function notAsListed(
 }
 
 // i18n-exempt: tool answers served to the first mate, a model, which words them for the person.
+const NOT_LISTED: Record<NotListed, (id: string) => string> = {
+  "out-of-reach": () =>
+    "the list of shared panels and runbooks could not be read, so nothing from it can be added now. Try again once this computer is online.",
+  unreadable: () =>
+    "this version of Infinitary cannot read the list of shared panels and runbooks. An update to Infinitary may.",
+  unlisted: (id) =>
+    `nothing is listed under "${id.slice(0, 80)}". Name a listing by its id alone, as the list shows it.`,
+  withdrawn: (id) => `"${id}" was withdrawn from the list, so it can no longer be added.`,
+  moved: (id) =>
+    `the listing "${id}" now names other files for a version already listed, which never changes. Nothing was changed.`,
+};
+
 export function notListedWords(why: NotListed, id: string): string {
-  switch (why) {
-    case "out-of-reach":
-      return "the list of shared panels and runbooks could not be read, so nothing from it can be added now. Try again once this computer is online.";
-    case "unreadable":
-      return "this version of Infinitary cannot read the list of shared panels and runbooks. An update to Infinitary may.";
-    case "unlisted":
-      return `nothing is listed under "${id.slice(0, 80)}". Name a listing by its id alone, as the list shows it.`;
-    case "withdrawn":
-      return `"${id}" was withdrawn from the list, so it can no longer be added.`;
-    case "moved":
-      return `the listing "${id}" now names other files for a version already listed, which never changes. Nothing was changed.`;
-  }
+  return NOT_LISTED[why](id);
 }
 
 /** The note a click leaves when the index no longer lists what its card showed, worded where it is shown. */

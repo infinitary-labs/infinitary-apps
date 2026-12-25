@@ -250,6 +250,7 @@ export class PluginInstaller {
     // i18n-exempt: a tool answer the first mate words for the person.
     if (!listings) return "Not added: this app cannot add a listed panel or runbook.";
     const listed = await listings.newest(spec.trim());
+    // i18n-exempt: a tool answer the first mate words for the person.
     if ("why" in listed) return `Not added: ${notListedWords(listed.why, spec.trim())}`;
     return this.runPlaced(listedAdd(listed));
   }
@@ -289,6 +290,7 @@ export class PluginInstaller {
       if ("refusal" in verdict) return `Not added: ${verdict.refusal}`;
       const { version } = verdict.kind === "panel" ? verdict.checked.manifest : verdict.manifest;
       const other = listed && notAsListed(listed, { id: verdict.id, kind: verdict.kind, version });
+      // i18n-exempt: a tool answer the first mate words for the person.
       if (other) return `Not added: ${other}`;
       if (verdict.kind === "runbook")
         return await this.stageRunbook(request, fetched, verdict, registry);
@@ -363,6 +365,7 @@ export class PluginInstaller {
   ): string | undefined {
     const existing = this.options.records.get(id);
     const { listed } = request;
+    // i18n-exempt: a tool answer the first mate words for the person.
     if (listed && listedElsewhere(existing, listed))
       return `Not added: ${notListedWords("moved", id)}`;
     const identity = `${request.source}:${fetched.identity}`;

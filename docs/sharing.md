@@ -149,8 +149,7 @@ The published privacy policy should say this in the person's words (a gap those 
 
 ### The shared list
 
-The public list of shared panels and runbooks is one static file GitHub serves from this project's `registry` branch
-(`docs/public-ci.md`, "The registry").
+The public list of shared panels and runbooks is one static file GitHub serves from this project's `registry` branch (`docs/public-ci.md`, "The registry").
 The first mate's computer asks for it once a day, and when a person adds from it or opens it (`docs/personal-panels.md`, "Adding a listed one").
 The request is a plain GET, the same from every install: no account, no sign-in, no identifier, no count and nothing of the search, whose words are matched on this computer.
 Its one header of the app's own is `User-Agent: infinitary`.

@@ -153,6 +153,7 @@ import XCTest
             tapOnPhone(done)
             XCTAssertTrue(done.waitForAbsence(timeout: 10), app.debugDescription)
         }
+        chromeBackOnPhone(in: app)
         let settings = app.buttons["phone-settings"]
         XCTAssertTrue(settings.waitForPresence(timeout: 10), app.debugDescription)
         let shown = (settings.value as? String)?.components(separatedBy: " · ").first ?? ""
@@ -174,6 +175,7 @@ import XCTest
 
     func tab(_ name: String, repeatDiscarded: Bool = true) {
         // INF-1062: the tabs are words in the top bar's strip, the same on iPhone and an upright iPad; the pressed one lights.
+        chromeBackOnPhone(in: app)
         let tab = app.buttons["tab-" + name.lowercased()]
         XCTAssertTrue(tab.waitForPresence(timeout: 10), app.debugDescription); tapOnPhone(tab, repeatDiscarded: repeatDiscarded)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: tab, timeout: 10), .completed, "\(name) is the lit tab after its press")
@@ -200,6 +202,7 @@ import XCTest
     var settingsButton: XCUIElement { app.buttons["phone-settings"] }
 
     func reach(_ words: String, timeout: TimeInterval = 20) {
+        chromeBackOnPhone(in: app)
         let button = settingsButton
         // Reading an absent button's value fails at once, so a join still under way is waited for first. While the
         // keyboard is open Done stands in Settings' place, so the reach is read from the line under the bar alone.
@@ -494,6 +497,7 @@ import XCTest
         // INF-1651: a pick made while the shown card finishes drawing is lost with the menu still open, so the pager
         // opens once the shown body is revealed: until then it is one closed element with nothing inside.
         waitForShownBodyRevealed()
+        chromeBackOnPhone(in: app)
         // The count opens its menu as a popup; find it by its own stable identity rather than by an element type.
         let pager = app.descendants(matching: .any).matching(identifier: "card-pager").firstMatch
         XCTAssertTrue(pager.waitForPresence(timeout: 10), app.debugDescription); tapOnPhone(pager)

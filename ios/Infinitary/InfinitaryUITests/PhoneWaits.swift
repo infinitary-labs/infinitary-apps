@@ -319,6 +319,7 @@ func phoneTargetCrop(frame: CGRect, screen: CGRect, scale: CGFloat, orientation:
 /// below proves the tap reached it.
 @MainActor func focusForPhoneTyping(_ input: XCUIElement, in app: XCUIApplication, overWebContent: Bool = false) {
     XCTAssertTrue(input.waitForPresence(timeout: 10), app.debugDescription)
+    if !overWebContent && !input.isHittable { chromeBackOnPhone(in: app) }
     let window = app.windows.firstMatch
     let reachable = { overWebContent ? window.frame.contains(input.frame) : input.isHittable }
     XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in input.isEnabled && reachable() },

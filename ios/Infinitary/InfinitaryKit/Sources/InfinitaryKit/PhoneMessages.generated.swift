@@ -9544,15 +9544,25 @@ public enum PhoneMessages {
     public static func `uiTaskPriorityNormal`() -> String { PhoneWords.format("uiTaskPriorityNormal", []) }
     public static func `uiTaskPriorityUrgent`() -> String { PhoneWords.format("uiTaskPriorityUrgent", []) }
     public static func `uiTaskResourceRun`() -> String { PhoneWords.format("uiTaskResourceRun", []) }
+    public static func `uiTaskResourceRunAhead`(`ahead`: String) -> String { PhoneWords.format("uiTaskResourceRunAhead", [`ahead`]) }
+    public static func `uiTaskResourceRunDeclared`(`memory`: String, `processors`: Int) -> String { PhoneWords.format("uiTaskResourceRunDeclared", [`memory`, `processors`]) }
     public static func `uiTaskResourceRunDisk`(`space`: String) -> String { PhoneWords.format("uiTaskResourceRunDisk", [`space`]) }
     public static func `uiTaskResourceRunFree`(`memory`: String, `processors`: Int) -> String { PhoneWords.format("uiTaskResourceRunFree", [`memory`, `processors`]) }
     public static func `uiTaskResourceRunHigh`() -> String { PhoneWords.format("uiTaskResourceRunHigh", []) }
     public static func `uiTaskResourceRunLow`() -> String { PhoneWords.format("uiTaskResourceRunLow", []) }
+    public static func `uiTaskResourceRunPressure`() -> String { PhoneWords.format("uiTaskResourceRunPressure", []) }
     public static func `uiTaskResourceRunProgramEnded`(`computer`: String, `processes`: Int) -> String { PhoneWords.format("uiTaskResourceRunProgramEnded", [`computer`, `processes`]) }
+    public static func `uiTaskResourceRunProgramEndedHere`(`processes`: Int) -> String { PhoneWords.format("uiTaskResourceRunProgramEndedHere", [`processes`]) }
+    public static func `uiTaskResourceRunReadingsUnavailable`() -> String { PhoneWords.format("uiTaskResourceRunReadingsUnavailable", []) }
+    public static func `uiTaskResourceRunRunning`(`computer`: String) -> String { PhoneWords.format("uiTaskResourceRunRunning", [`computer`]) }
+    public static func `uiTaskResourceRunRunningHere`() -> String { PhoneWords.format("uiTaskResourceRunRunningHere", []) }
     public static func `uiTaskResourceRunUnavailable`(`computer`: String) -> String { PhoneWords.format("uiTaskResourceRunUnavailable", [`computer`]) }
+    public static func `uiTaskResourceRunUnavailableHere`() -> String { PhoneWords.format("uiTaskResourceRunUnavailableHere", []) }
     public static func `uiTaskResourceRunUrgent`() -> String { PhoneWords.format("uiTaskResourceRunUrgent", []) }
     public static func `uiTaskResourceRunWaited`(`minutes`: Int) -> String { PhoneWords.format("uiTaskResourceRunWaited", [`minutes`]) }
     public static func `uiTaskResourceRunWaitedUnderMinute`() -> String { PhoneWords.format("uiTaskResourceRunWaitedUnderMinute", []) }
+    public static func `uiTaskResourceRunWaiting`(`computer`: String) -> String { PhoneWords.format("uiTaskResourceRunWaiting", [`computer`]) }
+    public static func `uiTaskResourceRunWaitingHere`() -> String { PhoneWords.format("uiTaskResourceRunWaitingHere", []) }
     public static func `uiTaskResourceUse`() -> String { PhoneWords.format("uiTaskResourceUse", []) }
     public static func `uiVoiceAbandon`() -> String { PhoneWords.format("uiVoiceAbandon", []) }
     public static func `uiVoiceAccept`() -> String { PhoneWords.format("uiVoiceAccept", []) }
@@ -19294,15 +19304,25 @@ extension PhoneWords {
         "uiTaskPriorityNormal": [],
         "uiTaskPriorityUrgent": [],
         "uiTaskResourceRun": [],
+        "uiTaskResourceRunAhead": ["ahead"],
+        "uiTaskResourceRunDeclared": ["memory", "processors"],
         "uiTaskResourceRunDisk": ["space"],
         "uiTaskResourceRunFree": ["memory", "processors"],
         "uiTaskResourceRunHigh": [],
         "uiTaskResourceRunLow": [],
+        "uiTaskResourceRunPressure": [],
         "uiTaskResourceRunProgramEnded": ["computer", "processes"],
+        "uiTaskResourceRunProgramEndedHere": ["processes"],
+        "uiTaskResourceRunReadingsUnavailable": [],
+        "uiTaskResourceRunRunning": ["computer"],
+        "uiTaskResourceRunRunningHere": [],
         "uiTaskResourceRunUnavailable": ["computer"],
+        "uiTaskResourceRunUnavailableHere": [],
         "uiTaskResourceRunUrgent": [],
         "uiTaskResourceRunWaited": ["minutes"],
         "uiTaskResourceRunWaitedUnderMinute": [],
+        "uiTaskResourceRunWaiting": ["computer"],
+        "uiTaskResourceRunWaitingHere": [],
         "uiTaskResourceUse": [],
         "uiVoiceAbandon": [],
         "uiVoiceAccept": [],
@@ -19836,8 +19856,10 @@ extension PhoneWords {
         "uiTaskFactsFoldedDone": "count",
         "uiTaskFactsFoldedMore": "count",
         "uiTaskFactsPlanSkipped": "count",
+        "uiTaskResourceRunDeclared": "processors",
         "uiTaskResourceRunFree": "processors",
         "uiTaskResourceRunProgramEnded": "processes",
+        "uiTaskResourceRunProgramEndedHere": "processes",
         "uiTaskResourceRunWaited": "minutes",
         "updateSourceAvailable": "count",
         "updateSourceStillAvailable": "count",

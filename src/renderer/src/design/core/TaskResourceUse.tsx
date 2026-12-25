@@ -6,7 +6,7 @@ import {
   RESOURCE_DEMAND_RENEW_MS,
   taskResourceWords,
 } from "@shared/resources";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useHereAs } from "../../devices/useFirstMatePlace";
 import { resourcePushes } from "../../plugins/reads/appExecutor";
 import { RecordCell } from "./TaskFacts";
@@ -54,7 +54,14 @@ export function TaskResourceUse({ taskId }: { taskId: string }) {
       if (reading.status !== "fresh" || reading.observation.processes?.status !== "sampled")
         return [];
       const share = reading.observation.processes.tasks.find((task) => task.taskId === taskId);
-      return share ? [`${computer.label} · ${taskResourceWords(share)}`] : [];
+      return share
+        ? [
+            <Fragment key={computer.computerId ?? "home"}>
+              {/* Isolated, or a Latin name pulls the figure after it out of place in Arabic. */}
+              <bdi>{computer.label}</bdi> · {taskResourceWords(share)}
+            </Fragment>,
+          ]
+        : [];
     }) ?? [];
   const runs =
     view?.computers.flatMap((computer) => {
@@ -71,7 +78,7 @@ export function TaskResourceUse({ taskId }: { taskId: string }) {
       computer.reading.observation.processes?.status === "sampled",
   );
   const use = shares.length
-    ? shares.join("; ")
+    ? shares.flatMap((share, index) => (index ? ["; ", share] : [share]))
     : sampled
       ? m.uiTaskResourceUseEmpty()
       : m.uiTaskResourceUseUnavailable();

@@ -183,7 +183,7 @@ private fun widestLabel(task: PhoneTask): Int {
     val measurer = rememberTextMeasurer()
     val labels = listOf(PhoneMessages.`uiTaskFactsTask`(), PhoneMessages.`uiTaskFactsProject`(), PhoneMessages.`uiTaskFactsNow`(), PhoneMessages.`uiTaskFactsProgress`()) +
         if (task.program == true) listOf(PhoneMessages.`crewSummaryParts`(), PhoneMessages.`crewSummaryRunning`()) else emptyList()
-    return labels.maxOf { measurer.measure(it.uppercase(), PhoneFonts.micro, maxLines = 1).size.width }
+    return labels.maxOf { measurer.measure(it, PhoneFonts.caption, maxLines = 1).size.width }
 }
 
 /**

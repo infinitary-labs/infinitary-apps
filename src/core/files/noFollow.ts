@@ -7,7 +7,7 @@ import { hostPlatform } from "../platform";
 /**
  * The one walk and the one write for a task's folder copied between
  * computers: the record a work computer sends home and the home's copy of
- * it (docs/helper.md, "The home's side"), and a computer's work handed to
+ * it (docs/helper/record-copy-links.md), and a computer's work handed to
  * the first mate (docs/devices.md, "The work already there"). A link, a
  * Windows junction included, is read as a link: never walked into, read
  * through or written through, so a copy never reaches a file outside the

@@ -372,6 +372,11 @@ From the digest, the task record and the project's files, the proposer:
   with no new offer),
   or when it is a bug the crew does not take whose reproduce step has not started ("Which bugs the crew takes");
 - files at most one follow-up titled "Outside intake drafts to send" for its plain replies and plain reruns, with no cap on how many it holds ("The send task"), and files review follow-ups for pull requests that reach the review ("Check starts", "The review");
+- writes every entry of that follow-up out in full,
+  its own write path and its whole body,
+  even when several entries share their words, such as pull-request-welcome replies,
+  never one shared text to fill in:
+  the send task posts a body as its entry holds it;
 - applies the bug `reproduce` standing answer ("Standing answers"),
   judging each bug by "Which bugs the crew takes" and filing a plain follow-up for every high priority one it drafts a first reply for and every bug labeled `needs reproduce` that no waiting task carries;
 - puts every remaining offer and every non-plain reply ("What is odd") in at most one follow-up titled "Outside intake asks", in the lanes' order ("What a round lists"), and drafts no run approval ("Check starts");
@@ -937,11 +942,6 @@ titled "Outside intake drafts to send",
 with neither `issue` nor `start_as`,
 so it is filed at once.
 Its goal opens with the `Items:` line ("The proposals") and lists each draft as one numbered entry: the item's number, the write's method and path, its body exactly as it is to be sent, one line on why it plainly follows this method, and, for a reply, what each of its claims rests on: the key of each task whose report or typed result it names, from the task record ("The proposals"), the file, page or release of this project that holds each thing the round found in it, and, for a pull request, the newest version the round read, by its full commit id.
-Entries that share their words,
-such as several pull-request-welcome replies,
-still each hold their own write path and whole body,
-never one shared text to fill in:
-the send task posts a body as its entry holds it.
 A proposer files at most one such follow-up, and only when it drafted something for it; it holds every draft of its batch, with no cap.
 
 The first mate never starts that follow-up as filed: the kind classifier would sort it, and nothing would mark it as an outside action.

@@ -6582,6 +6582,10 @@ settingsDevicesTryAgainFailed
 settingsDevicesTryAgainNamed	device	
 settingsDevicesUpdate		
 settingsDevicesUpdateFailed		
+settingsDevicesUserReadsLinux		
+settingsDevicesUserReadsMac		
+settingsDevicesUserReadsThere		
+settingsDevicesUserReadsWindows		
 settingsDevicesVersionMark	version	
 settingsDevicesWayCount	count	count
 settingsDevicesWaysCopyCommand		

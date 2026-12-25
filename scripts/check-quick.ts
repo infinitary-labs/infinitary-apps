@@ -16,7 +16,7 @@ import { workingTree } from "./rebase-recheck.ts";
  */
 
 // The fixes run one at a time and first: the generators and checks after them read what they write.
-function fixSteps(files: readonly string[]): Step[] {
+export function fixSteps(files: readonly string[]): Step[] {
   const biome = biomeStep([...files]);
   if (biome) biome.args.splice(biome.args.indexOf("check") + 1, 0, "--write", "--diagnostic-level=error");
   return [
@@ -34,7 +34,7 @@ function fixSteps(files: readonly string[]): Step[] {
  * their generator records rather than whole folders.
  */
 const PHONE_GENERATORS: Record<string, RegExp> = {
-  "generate-phone-contract": /^(?:docs\/contract\.json$|src\/|ios\/Infinitary\/InfinitaryKit\/|android\/kit\/)/,
+  "generate-phone-contract": /^(?:docs\/contract\.json$|src\/(?:core|shared|renderer|panels)\/|ios\/Infinitary\/InfinitaryKit\/|android\/kit\/)/,
   "generate-phone-theme": /^(?:\.claude\/skills\/infinitary-design\/tokens\/|src\/shared\/|android\/app\/src\/main\/res\/|ios\/Infinitary\/InfinitaryApp\/Assets\.xcassets\/)/,
   "generate-phone-scene": /^(?:src\/(?:renderer|shared|panels)\/|tests\/helpers\/phoneScene|resources\/runbooks\/)/,
   "generate-phone-conversation": /^(?:src\/(?:core|shared)\/|tests\/helpers\/|resources\/runbooks\/|packaging\/release-)/,

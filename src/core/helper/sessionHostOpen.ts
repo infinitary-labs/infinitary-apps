@@ -272,6 +272,7 @@ export class SessionHostOpen {
               ...toolCallbacks(this.host.home.asks(held), folders, this.options),
               ...(granted?.browser ? { browser: granted.browser } : {}),
               ...hosted.callbacks,
+              ...(spec.fenced ? { fenced: true as const } : {}),
             },
           ),
         ),

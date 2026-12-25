@@ -7,12 +7,13 @@ import {
 } from "@shared/liveValidation";
 import { RECOVERY_APPROACHES, type RecoveryApproach } from "@shared/recovery";
 import type { WorkTool } from "@shared/workTools";
-import { Type } from "typebox";
+import { type Static, Type } from "typebox";
 import { type AppToolWordsMode, appTool, appToolWordsMode } from "../axi/appToolWords";
 import { KNOWLEDGE_TOOL, RECORD_KNOWLEDGE_TOOL } from "../knowledge/knowledgeTools";
 import { ORDINARY_NOTE_READ_ACK } from "../prompts/cardContract";
 import {
   type CrewmateTool,
+  type CrewmateToolDelegate,
   callWithSignal,
   crewmateTool,
   parseWithZodRefusal,
@@ -180,7 +181,8 @@ export const FOLLOWUP_PRIORITY_RULE = [
   "In why, say what the person cannot finish, loses or exposes.",
 ].join(" ");
 
-export function fileFollowupToolDescription(mode?: AppToolWordsMode): string {
+/** An unsafe data reader sets no priority, so its words (`reader`) name none. */
+export function fileFollowupToolDescription(mode?: AppToolWordsMode, reader = false): string {
   return [
     "Record a defect or safety risk you discovered outside your task, instead of doing it:",
     "a bug you can show on the current main line, or a credible risk to the person's data, accounts, signing material or merges.",
@@ -188,10 +190,12 @@ export function fileFollowupToolDescription(mode?: AppToolWordsMode): string {
     "Not for an optional improvement (a refactor, extra assurance, a nicer wording): that is one line in your report, and the first mate decides whether the captain sees it.",
     "Not for work your own change needs to be finished, or documents it makes stale: those are yours.",
     `Search ${appTool("tasks", mode)} first (text, project); if matched, report its key instead.`,
-    "Filing starts nothing and does not hold up your work: a high one wakes the first mate with your report, a normal one waits in the backlog.",
+    reader
+      ? "Filing starts nothing and does not hold up your work; the first mate reads each one with your report."
+      : "Filing starts nothing and does not hold up your work: a high one wakes the first mate with your report, a normal one waits in the backlog.",
     FOLLOWUP_AFTER_MERGE_RULE,
     "For a host-record takeover, file Take over: my branch in a fresh task, then needs_firstmate to start it now; no merge prerequisite, never to bypass consent or repeat an unknown effect.",
-    "Set blocks_me only for a dependency your task cannot merge without (stops closing; files at high, or urgent when your task is).",
+    `Set blocks_me only for a dependency your task cannot merge without (stops closing${reader ? "" : "; files at high, or urgent when your task is"}).`,
     "For a test failure, pass test_failure true and test_path (missing path refused; duplicates return existing key).",
     "Never file progress, captain questions (emit a card), or work you will do yourself.",
   ].join(" ");
@@ -205,78 +209,113 @@ export const NOTE_PROGRESS_TOOL_DESCRIPTION = [
   "Pass plan for the whole task list (<8 items, one current; shown as dots with short labels): send with your brief and the whole list with every later note, unchanged if nothing moved, folding finished items to make room; the final report leaves every item done or skipped.",
 ].join(" ");
 
-export function fileFollowupToolFor(mode?: AppToolWordsMode) {
-  return crewmateTool({
-    name: FILE_FOLLOWUP_TOOL_NAME,
-    label: "File follow-up",
-    description: fileFollowupToolDescription(mode),
-    parameters: Type.Object({
-      title: Type.String({ description: "Short sentence-case title (max 64 chars)" }),
-      short_title: Type.Optional(
-        Type.String({
-          // Only a call template reads a title, so typed tools carry none.
-          ...((mode ?? appToolWordsMode()) === "commands" ? { title: SHORT_TITLE_ROOM } : {}),
-          description: SHORT_TITLE_DESCRIPTION,
-        }),
-      ),
-      goal: Type.String({
-        description:
-          "What done looks like: one sentence, then any lines a procedure you follow puts in the goal",
-      }),
-      why: Type.String({
-        description:
-          "What you found, in plain words: the evidence on the current main line, what it breaks and for whom, and what you are unsure of",
-      }),
-      priority: Type.Optional(
-        // The test sits on the field, since the tool's description is near the Claude cap.
-        stringEnum(FILING_PRIORITIES, { description: FOLLOWUP_PRIORITY_RULE }),
-      ),
-      blocks_me: Type.Optional(Type.Boolean()),
-      test_failure: Type.Optional(Type.Boolean()),
-      test_path: Type.Optional(Type.String()),
-      issue: Type.Optional(
-        Type.Integer({
-          description: "Unsafe data reader only: the open issue of your project it answers.",
-        }),
-      ),
-      offer: Type.Optional(
-        Type.String({
-          description:
-            "With issue: the id of the offer you propose, as your runbook guidance names it.",
-        }),
-      ),
-      start_as: Type.Optional(
-        stringEnum(["reproduce", "plan"], {
-          description: "Older word for offer: reproduce or plan.",
-        }),
-      ),
-      markers: Type.Optional(MARKERS_PARAM),
+const followupFound = (mode?: AppToolWordsMode) => ({
+  title: Type.String({ description: "Short sentence-case title (max 64 chars)" }),
+  short_title: Type.Optional(
+    Type.String({
+      // Only a call template reads a title, so typed tools carry none.
+      ...((mode ?? appToolWordsMode()) === "commands" ? { title: SHORT_TITLE_ROOM } : {}),
+      description: SHORT_TITLE_DESCRIPTION,
     }),
-    bind: ({ onFollowup }) =>
-      onFollowup &&
-      (async (params, signal) => ({
-        text: await callWithSignal(
-          onFollowup,
-          [
-            {
-              title: params.title,
-              ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
-              goal: params.goal,
-              why: params.why,
-              ...(params.priority ? { priority: params.priority } : {}),
-              ...(params.blocks_me ? { blocksMe: true } : {}),
-              ...(params.test_failure ? { testFailure: true } : {}),
-              ...(params.test_path ? { testPath: params.test_path } : {}),
-              ...(params.issue !== undefined ? { issue: params.issue } : {}),
-              ...(params.offer ? { offer: params.offer } : {}),
-              ...(params.start_as ? { startAs: params.start_as } : {}),
-              ...(params.markers !== undefined ? { markers: params.markers } : {}),
-            },
-          ],
-          signal,
-        ),
-      })),
+  ),
+  goal: Type.String({
+    description:
+      "What done looks like: one sentence, then any lines a procedure you follow puts in the goal",
+  }),
+  why: Type.String({
+    description:
+      "What you found, in plain words: the evidence on the current main line, what it breaks and for whom, and what you are unsure of",
+  }),
+});
+
+const FOLLOWUP_FACTS = {
+  blocks_me: Type.Optional(Type.Boolean()),
+  test_failure: Type.Optional(Type.Boolean()),
+  test_path: Type.Optional(Type.String()),
+  issue: Type.Optional(
+    Type.Integer({
+      description: "Unsafe data reader only: the open issue of your project it answers.",
+    }),
+  ),
+  offer: Type.Optional(
+    Type.String({
+      description:
+        "With issue: the id of the offer you propose, as your runbook guidance names it.",
+    }),
+  ),
+  start_as: Type.Optional(
+    stringEnum(["reproduce", "plan"], {
+      description: "Older word for offer: reproduce or plan.",
+    }),
+  ),
+};
+
+const readerFollowupParams = (mode?: AppToolWordsMode) =>
+  Type.Object({ ...followupFound(mode), ...FOLLOWUP_FACTS });
+
+const followupParams = (mode?: AppToolWordsMode) =>
+  Type.Object({
+    ...followupFound(mode),
+    priority: Type.Optional(
+      // The test sits on the field, since the tool's description is near the Claude cap.
+      stringEnum(FILING_PRIORITIES, { description: FOLLOWUP_PRIORITY_RULE }),
+    ),
+    ...FOLLOWUP_FACTS,
+    markers: Type.Optional(MARKERS_PARAM),
   });
+
+const fileFollowup =
+  (onFollowup: NonNullable<CrewmateToolDelegate["onFollowup"]>) =>
+  async (
+    params: Static<ReturnType<typeof readerFollowupParams>> &
+      Pick<Static<ReturnType<typeof followupParams>>, "priority" | "markers">,
+    signal?: AbortSignal,
+  ) => ({
+    text: await callWithSignal(
+      onFollowup,
+      [
+        {
+          title: params.title,
+          ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
+          goal: params.goal,
+          why: params.why,
+          ...(params.priority ? { priority: params.priority } : {}),
+          ...(params.blocks_me ? { blocksMe: true } : {}),
+          ...(params.test_failure ? { testFailure: true } : {}),
+          ...(params.test_path ? { testPath: params.test_path } : {}),
+          ...(params.issue !== undefined ? { issue: params.issue } : {}),
+          ...(params.offer ? { offer: params.offer } : {}),
+          ...(params.start_as ? { startAs: params.start_as } : {}),
+          ...(params.markers !== undefined ? { markers: params.markers } : {}),
+        },
+      ],
+      signal,
+    ),
+  });
+
+/** An unsafe data reader is bound the tool with no priority, which the host refuses from it. */
+export function fileFollowupToolFor(mode?: AppToolWordsMode) {
+  const shared = { name: FILE_FOLLOWUP_TOOL_NAME, label: "File follow-up" } as const;
+  const tool = crewmateTool({
+    ...shared,
+    description: fileFollowupToolDescription(mode),
+    parameters: followupParams(mode),
+    bind: ({ onFollowup }) => onFollowup && fileFollowup(onFollowup),
+  });
+  const readers = crewmateTool({
+    ...shared,
+    description: fileFollowupToolDescription(mode, true),
+    parameters: readerFollowupParams(mode),
+    bind: ({ onFollowup }) => onFollowup && fileFollowup(onFollowup),
+  });
+  return {
+    ...tool,
+    // Typed as both: inferred, the two fold into the reader's, and a typed call loses priority.
+    bind: (
+      delegate: CrewmateToolDelegate,
+    ): ReturnType<typeof tool.bind> | ReturnType<typeof readers.bind> =>
+      (delegate.fenced ? readers : tool).bind(delegate),
+  };
 }
 
 /**

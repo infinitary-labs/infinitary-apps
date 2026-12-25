@@ -718,3 +718,39 @@ it.each([
   expect(session.tools.some((tool) => tool.name === "generate_image")).toBe(served);
   expect(session.instructions.base.includes(CREWMATE_PICTURES_LINE)).toBe(served);
 });
+
+// INF-17646's plan, part followup-priority: "an unsafe data reader cannot file high". The code
+// review found its prompt still showed the flag and the test for high, so a reader that followed
+// them was refused with nothing filed.
+it.each([{ commands: true }, { commands: false }])(
+  "shows a crewmate followup's priority and an unsafe data reader none, commands $commands",
+  ({ commands }) => {
+    const root = scratchDir("crew-followup-");
+    const shown = (fenced: boolean) => {
+      const session = crewmateSessionSpec(
+        appPathsFor(root),
+        {
+          machineId: LOCAL_MACHINE_ID,
+          taskId: "task-1",
+          cwd: root,
+          model: { provider: "openai-codex", id: "gpt-5.5" },
+          onFollowup: () => "Filed.",
+          ...(commands ? { appCommands: true, appCommandTool: true } : {}),
+          ...(fenced ? { fenced: true as const } : {}),
+        },
+        fakeBinding("test-account"),
+      );
+      if (commands) return session.instructions.base;
+      const tool = session.tools.find((each) => each.name === "file_followup");
+      return JSON.stringify([tool?.description, tool?.parameters]);
+    };
+    const words = commands ? "infinitary-task-axi followup --title" : "Record a defect";
+    const test = "A follow-up is normal unless";
+    expect(shown(false)).toContain(words);
+    expect(shown(false)).toContain(test);
+    expect(shown(true)).toContain(words);
+    expect(shown(true)).not.toContain(test);
+    expect(shown(true)).not.toContain("priority <high");
+    expect(shown(true)).not.toContain('"priority"');
+  },
+);

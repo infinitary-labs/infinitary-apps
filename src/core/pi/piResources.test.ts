@@ -142,15 +142,17 @@ describe("selective filing reaches every agent that acts on it", () => {
     );
   });
 
-  it("has the Firstmate weed out repeats, keep a filing with a reason, offer optional ideas together, and check what a merge covered", () => {
+  it("has the Firstmate start or weed out each high filing, leave normal ones alone, offer optional ideas together, and check what a merge covered", () => {
     // INF-10098: the first mate reads these in its follow-ups guide, which its core names.
     expect(FIRSTMATE_PROMPT_CORE).toContain("triage them by the follow-ups guide");
     const core = FOLLOW_UPS_GUIDE;
-    expect(core).toContain("Search tasks first; drop a repeat as covered");
-    // #690's plan, part 2: a filing stays planned only for the captain's call.
+    // INF-17646's plan, part followup-priority: "start each high one or drop it as a repeat, and
+    // leave normal ones alone"; a high one keeps #690's rule that it stays planned only for the
+    // captain's call.
     expect(core).toContain(
-      "start or queue one you would start yourself (update_task start_now, or start_policy when-ready with blocked_by), leave one planned with a verdict and priority only for the captain's call",
+      "For each high or urgent one, search tasks, then start or queue it (update_task start_now, or start_policy when-ready with blocked_by), or drop it as a repeat once its additions reach the kept goal; leave one with a verdict only for the captain's call.",
     );
+    expect(core).toContain("Leave normal ones alone");
     expect(core).toContain("Optional ideas stay unfiled unless the captain picks them");
     expect(core).toContain("offer worthwhile choices on one decision card.");
     // A captain's merge wakes the first mate only when it fails or frees work

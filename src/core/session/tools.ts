@@ -386,6 +386,8 @@ export type KnowledgeBinding = {
  * one; a refusal record is not that request.
  */
 export type CrewmateToolDelegate = {
+  /** An unsafe data reader's session (`CrewmateSpec.fenced`), whose tools leave out what it may not set. */
+  fenced?: true;
   /**
    * The home's action gate for this crewmate's calls (docs/action-gate.md):
    * a computer that runs work asks it over `inf:work:action-gate`.

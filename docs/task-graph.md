@@ -582,7 +582,11 @@ or when it holds up a release or approved work now.
 The host keeps typed facts only and reads none of the crewmate's words; `filedPriority` (`src/core/tasks/filingPriority.ts`) decides what is saved:
 
 - a `blocks_me` filing is high whatever was asked, or urgent when its origin is urgent, since it holds the origin up;
-- an unsafe data reader's filing is always normal, a `blocks_me` one included, and one that asks for high is refused with nothing filed, because a stranger's words must not raise a task;
+- an unsafe data reader's filing is always normal,
+  a `blocks_me` one included,
+  and one that asks for high is refused with nothing filed,
+  because a stranger's words must not raise a task,
+  so the tool and command it is served name no priority (`fileFollowupToolFor`);
 - any other filing takes what its crewmate asked for; and
 - an offer row the captain files is normal.
 

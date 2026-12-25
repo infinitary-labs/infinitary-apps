@@ -132,7 +132,7 @@ export function phoneReads(ask: PhoneAsk): PhoneReads {
     },
     resync() {
       const rerun = () => { for (const listener of [...resyncs]) listener(); };
-      // The cards first: a repaint while a board is being read drops that read (`ReadExecutor`), and the missed changes with it.
+      // The cards first: a repaint while a board is being read drops that answer (`ReadExecutor`), so it would be read twice.
       if (cardsAsked) void askCards().then(rerun);
       else rerun();
     },

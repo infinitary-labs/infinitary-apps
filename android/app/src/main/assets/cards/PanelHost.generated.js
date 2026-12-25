@@ -381485,6 +381485,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       let welcome;
       let failed = false;
       let retry = false;
+      let resynced = false;
       let timer;
       let epoch = 0;
       let current;
@@ -381508,6 +381509,8 @@ ${FRAME_KEYBOARD_SCRIPT}
         }
         inFlight = true;
         retry = false;
+        const forResync = resynced;
+        resynced = false;
         inFlightLesser = narrows !== void 0 && wholeReaders.size === 0;
         const started = epoch;
         const held = entry2.held && hasValue && !heldUnfit ? entry2.held.of(current) : void 0;
@@ -381520,7 +381523,8 @@ ${FRAME_KEYBOARD_SCRIPT}
         result.then((value) => {
           if (disposed) return;
           if (started !== epoch) {
-            if (failed || wantsWhole()) dirty = true;
+            if (forResync) resynced = true;
+            if (failed || forResync || wantsWhole()) dirty = true;
             return;
           }
           let next = value;
@@ -381626,6 +381630,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         detach.push(
           this.api.onResync((round) => {
             welcome = round;
+            resynced = true;
             schedule();
           })
         );

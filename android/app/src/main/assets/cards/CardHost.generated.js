@@ -386478,6 +386478,7 @@ ${startersHtml()}`;
       let welcome;
       let failed = false;
       let retry = false;
+      let resynced = false;
       let timer;
       let epoch = 0;
       let current;
@@ -386501,6 +386502,8 @@ ${startersHtml()}`;
         }
         inFlight = true;
         retry = false;
+        const forResync = resynced;
+        resynced = false;
         inFlightLesser = narrows !== void 0 && wholeReaders.size === 0;
         const started = epoch;
         const held = entry2.held && hasValue && !heldUnfit ? entry2.held.of(current) : void 0;
@@ -386513,7 +386516,8 @@ ${startersHtml()}`;
         result.then((value) => {
           if (disposed) return;
           if (started !== epoch) {
-            if (failed || wantsWhole()) dirty = true;
+            if (forResync) resynced = true;
+            if (failed || forResync || wantsWhole()) dirty = true;
             return;
           }
           let next2 = value;
@@ -386619,6 +386623,7 @@ ${startersHtml()}`;
         detach.push(
           this.api.onResync((round2) => {
             welcome = round2;
+            resynced = true;
             schedule();
           })
         );

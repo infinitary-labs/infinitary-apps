@@ -254,7 +254,9 @@ describe("a panel page that shows again after updates it never heard", () => {
     createdAt: 1_798_000_100_000,
   };
 
-  it("draws every value that changed", async () => {
+  // In milliseconds after the page is told to read again: the cards move once more, or not at all.
+  const cardsMove = [null, 20, 60, 100, 140, 180, 220, 260];
+  it.each(cardsMove)("draws every value that changed, the cards moving at %s", async (at) => {
     vi.useFakeTimers();
     let board: TaskBoard = {
       seq: 7,
@@ -307,6 +309,10 @@ describe("a panel page that shows again after updates it never heard", () => {
       feed = [{ kind: "info", text: "The gauge was read", at: 1_798_000_200_000 }];
       music = true;
       reads.resync();
+      if (at !== null) {
+        await vi.advanceTimersByTimeAsync(at);
+        reads.push("inf:cards", cards);
+      }
       await vi.advanceTimersByTimeAsync(1_000);
 
       expect(rows()).toEqual([

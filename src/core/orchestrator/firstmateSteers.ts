@@ -19,7 +19,7 @@ export type FirstmateSteersHost = {
   /** Whether the closing turn still waits for the session to read this text. */
   awaitsRead(sha: string): boolean;
   disposed(): boolean;
-  /** A held message will never be read as it was sent: its copy on the lane is due. */
+  /** No turn of the first mate's will hold a held message as it was sent: its copy on the lane is due. */
   handedBack(held: HeldSteer): void;
 };
 
@@ -121,8 +121,8 @@ export class FirstmateSteers {
 
   /**
    * A closing turn's steers its client may still take leave the turn for
-   * `held`, before anything files or parks what the turn accepted: the
-   * client reads each in a later turn, or says it never will.
+   * `held`, before anything files or parks what the turn accepted: a later
+   * turn hears the client read each, or its copy is due again.
    */
   holdInQuestion(session: ModelSession): void {
     for (const { text, taken } of session.steersInQuestion?.() ?? []) {

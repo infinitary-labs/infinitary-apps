@@ -207,10 +207,11 @@ Otherwise Pi reads its queue once more after a running tool returns and writes t
   so a quit or crash still delivers it,
   and the lane,
   the seat and the busy signal wait as for a turn.
-  Once the client says it read the steer,
+  Once the first mate hears that the client read the steer,
   the copy is acknowledged and the turn that read it holds the message (`FirstmateOwnTurns`,
   `docs/claude-client.md`);
   once that client is gone without reading it,
+  or read it only after the conversation was let go,
   the copy is due at once.
   An idle client that has not read it within a tick is stopped, so the copy goes out once no reader is left.
 - **A crewmate's lane.**
@@ -219,7 +220,12 @@ Otherwise Pi reads its queue once more after a running tool returns and writes t
   A task that finishes re-parks them before it lists anything as never delivered.
 - **Known tail race.**
   On a crewmate's lane, a steer pushed after the Claude client said `idle` but before the session read that `idle` can be delivered twice - the inbox's at-least-once, never a silent loss.
-  On the first mate's, only a client whose input is ended while it holds the steer, as a sign-in or a model change at that moment ends it, can read one that is then delivered again.
+  On the first mate's,
+  a steer is read and then delivered again only when its client's input is ended while it holds the steer,
+  as by a sign-in or a model change,
+  or its conversation is let go then,
+  as at the context limit.
+  A purge lets it go too, and then deletes what still waits on the lane.
 
 ## A quiet look's row
 

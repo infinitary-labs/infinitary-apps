@@ -125,7 +125,10 @@ export class FirstmateOwnTurns {
     this.settled(asks);
   }
 
-  /** The client is gone without reading it: its copy on the lane is the message now. */
+  /**
+   * The client is gone without reading it, or read it after the conversation
+   * was let go, in a turn nobody follows: its copy on the lane is the message now.
+   */
   steerHandedBack({ sha, steer }: HeldSteer): void {
     const { turn } = this.host;
     turn.pendingReads = turn.pendingReads.filter((input) => input.sha !== sha);

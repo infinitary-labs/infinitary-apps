@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "trim-crewmate-panel-and-step-words",
-      "reason": "A crewmate is no longer told a few things its other instructions already say, or what the first mate may do, which brings its instructions back under their budget; nothing people see or do changes."
+      "reason": "The first mate's and a crewmate's fixed instructions say a few things once or where they are needed, which brings both back under their budget; nothing people see or do changes."
     }
   ]
 }

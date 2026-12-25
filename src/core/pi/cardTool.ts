@@ -903,7 +903,7 @@ export const SAVED_STORY_RULE = savedStoryRule("tools");
  * for the captain"). A top-level parameter, so a Claude crewmate reads it whole.
  */
 export const CARD_FILES_PARAM = [
-  "Files for the captain to open, edit, attach or send (absolute or working-copy-relative paths, <=1 GB each); app keeps copies and Save moves them to Downloads.",
+  "Files for the captain to open, edit, attach or send (absolute or working-copy-relative paths, <=1 GB each).",
   "Never give a path instead (least of all on another computer or in temp/evidence folders). A revision's list replaces the card's.",
   // i18n-exempt: a parameter description served only to the crewmate's model
   "A merge card's files go in its story's files instead.",

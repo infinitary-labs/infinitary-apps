@@ -27,20 +27,18 @@ export const CAPTURE_PANEL_TOOL_NAME = "capture_panel";
 /** What each answer asks is the personal-panel skill's "Before you report", which a panel task opens first. */
 export const LINT_PANEL_TOOL_DESCRIPTION = [
   "Check a personal panel's files against the design rules and the compiler; it rewrites nothing.",
-  "Pass id to lint one extension; omit it to lint every one you changed this turn.",
   'Run it before your report and after fixing; the personal-panel skill\'s "Before you report" says what each finding asks.',
 ].join(" ");
 
 export const PLACE_PANEL_TOOL_DESCRIPTION = [
   "Put the version of a personal panel you are building on the captain's rail, and read back what the window did.",
-  "Pass id (the extension's directory name) to place one; omit it to place every extension you changed. An id you did not change is only looked at.",
+  "An id you did not change is only looked at.",
   'Run it before every report; the personal-panel skill\'s "Before you report" says what each answer asks.',
 ].join(" ");
 
 export const CAPTURE_PANEL_TOOL_DESCRIPTION = [
   "Screenshot a personal panel at rail width, in the dark theme and the light theme; returns both images and their files.",
   "The panel must be drawable: compiled, and its presence rule satisfied.",
-  "Pass id: the extension's directory name.",
 ].join(" ");
 
 export function renderCaptureText(result: PanelCaptureResult): string {
@@ -91,7 +89,8 @@ export const LINT_PANEL_TOOL = crewmateTool({
   parameters: Type.Object({
     id: Type.Optional(
       Type.String({
-        description: "The extension's directory name; omit to lint everything you changed",
+        description:
+          "The extension's directory name; omit to lint everything you changed this turn",
       }),
     ),
   }),

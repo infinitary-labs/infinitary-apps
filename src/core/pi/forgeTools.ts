@@ -62,8 +62,8 @@ export const OPEN_CHANGE_AROUND_DESCRIPTION = [
 
 export const CHECK_CHANGE_TOOL_DESCRIPTION = [
   "Read the latest PR's checks, runs, workflows, events, mergeability and version changes. facts.main: failed check's latest default-branch run (evidence of cause, never a merge input).",
-  "The merge card signals readiness; checks hold merges and the captain authorizes them separately. Declare only flake, settled or answered (with headSha and evidence); settle at repair's headSha with repairId and outcome, explaining renamed jobs. Facts list absent repair checks without guessing replacements.",
-  "repair records your fix. Judge readiness, flakes, settlement and when to stop from your delivery guidance, not a host count. Raw readings never settle a repair.",
+  "The merge card signals readiness; checks hold merges and the captain authorizes them separately. Declare only flake, settled or answered (with headSha and evidence); settle at repair's headSha with repairId and outcome, explaining renamed jobs.",
+  "Judge readiness, flakes, settlement and when to stop from your delivery guidance, not a host count. Raw readings never settle a repair.",
   "Empty or all-skipped hosted readings stay pending. absentChecks records positive no-CI evidence from trusted default-branch policy and local gate (with pull or on your PR; time, history or missing workflows prove nothing).",
   "The app wakes you on first failure and completion of watched checks; end your turn (no watchable checks means no wake).",
   "conflictRepair and captainGuidance grant no fresh merge consent.",
@@ -72,8 +72,8 @@ export const CHECK_CHANGE_TOOL_DESCRIPTION = [
 
 /** The rebuild parameter's own words (docs/forge.md, "A rebuild on a new branch"). */
 export const REBUILD_DECLARATION_DESCRIPTION = [
-  "When you rebuild this task's work on a new branch of your own, check it out and declare it here, on its own: it becomes the task's change, so readings, the merge card, the batch and reviews follow it.",
-  "The old branch is kept, never deleted. evidence says why the work moved.",
+  "After rebuilding this task's work on a new branch of your own, check it out and declare it here alone: it becomes the task's change, which readings, merge card, batch and reviews follow.",
+  "The old branch is kept, never deleted. evidence says why.",
 ].join(" ");
 
 /**
@@ -657,7 +657,7 @@ export function githubWriteToolFor(mode?: AppToolWordsMode) {
   return crewmateTool({
     name: "github_write",
     label: "Write where the project lives",
-    description: `Change data where your project lives (GitHub, GitLab or Bitbucket) with POST, PATCH, PUT or DELETE, and never act beyond your task. ${githubWriteScope(mode)} The ${appTool("github_read", mode)} connection's path, format and limit rules apply here. body is JSON text; file sends a release file. Send "return_run_details":true yourself in a GitHub workflow dispatch; the app adds nothing. An accepted dispatch, rerun or Bitbucket pipeline start starts the run watch, finding a dispatch's new run when no run number came back; if the answer says nothing is watched, find the run with ${appTool("github_read", mode)} and call ${appTool("read_workflow", mode)}. Acceptance is not passing checks: confirm the run's head_sha. Reserve a flake rerun with ${appTool("check_change", mode)} first. An unclear write is never replayed. Shared validation effects need validationEffect and exact prior consent.`,
+    description: `Change data where your project lives (GitHub, GitLab or Bitbucket) with POST, PATCH, PUT or DELETE, and never act beyond your task. ${githubWriteScope(mode)} The ${appTool("github_read", mode)} connection's path, format and limit rules apply here. body is JSON text; file sends a release file. Send "return_run_details":true yourself in a GitHub workflow dispatch; the app adds nothing. An accepted dispatch, rerun or Bitbucket pipeline start starts the run watch, finding a dispatch's new run when no run number came back. Acceptance is not passing checks: confirm the run's head_sha. Reserve a flake rerun with ${appTool("check_change", mode)} first. An unclear write is never replayed. Shared validation effects need validationEffect and exact prior consent.`,
     parameters: Type.Object({
       validationEffect: Type.Optional(
         Type.String({

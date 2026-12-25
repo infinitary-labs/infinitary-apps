@@ -174,16 +174,11 @@ function linuxConfigValue(name: "CLK_TCK" | "PAGESIZE"): Promise<number | undefi
 }
 
 /** /proc/PID/stat uses the host's clock ticks, not ps's whole-second Linux TIME. */
-export function linuxProcessTime(
-  text: string,
+function linuxProcessTime(
+  fields: readonly string[],
   ticks: number,
 ): { cpuMs: number; started: string } | undefined {
-  const end = text.lastIndexOf(")");
-  if (end < 0 || !Number.isFinite(ticks) || ticks <= 0) return undefined;
-  const fields = text
-    .slice(end + 1)
-    .trim()
-    .split(/\s+/);
+  if (!Number.isFinite(ticks) || ticks <= 0) return undefined;
   const user = Number(fields[11]);
   const system = Number(fields[12]);
   const born = fields[19];
@@ -218,15 +213,14 @@ export function linuxProcess(
 ): ProcessReading | undefined {
   const end = stat.lastIndexOf(")");
   if (end < 0) return undefined;
-  const fields = stat
-    .slice(end + 1)
-    .trim()
-    .split(/\s+/);
+  // The kernel puts one space between fields. This runs for every program on the
+  // main thread, where splitting all 52 fields by a pattern held it past 50 ms.
+  const fields = stat.slice(end + 2).split(" ", 20);
   const state = fields[0] ?? "";
   const parent = Number(fields[1]);
   const group = Number(fields[2]);
   const born = fields[19];
-  const pages = Number(statm.trim().split(/\s+/)[1]);
+  const pages = Number(statm.split(" ", 2)[1]);
   if (
     !Number.isSafeInteger(pid) ||
     pid <= 0 ||
@@ -240,7 +234,7 @@ export function linuxProcess(
     pages < 0
   )
     return undefined;
-  const time = ticks === undefined ? undefined : linuxProcessTime(stat, ticks);
+  const time = ticks === undefined ? undefined : linuxProcessTime(fields, ticks);
   return {
     pid,
     parent,

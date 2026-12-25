@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { createConnection } from "node:net";
 import { join, resolve } from "node:path";
-import { promisify } from "node:util";
+import { isDeepStrictEqual, promisify } from "node:util";
 import { loadSnapshotSchema } from "@shared/load";
 import { RESOURCE_MAX_AGE_MS, type ResourceObservation } from "@shared/resources";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -1700,11 +1700,12 @@ describe("the load wrapper's started signal", () => {
  * before it saves the status. So such a run ends with the signal's own status, and any other
  * run a signal reaches still ends with its program's.
  * Fixture: the real wrapper and native supervisor behind a launcher stand-in that admits every
- * claim. The first case leaves the outer wrapper at idle priority on a processor a busy program
- * holds, as a busy computer leaves it unscheduled inside its wait. Stopping it instead would
- * interrupt that wait and lose nothing. On hosted Linux runners main's wrapper then ended 255 in
- * 25 of 25 rounds under bash 5.1 and 18 of 25 under 5.2, so ten rounds let it pass about once in
- * 300,000 runs of this test.
+ * claim. The first case leaves the outer wrapper at idle priority on a processor busy programs
+ * hold, as a busy computer leaves it unscheduled inside its wait. Stopping it instead would
+ * interrupt that wait and lose nothing. The scheduler may still run it between the signal and the
+ * run's end, so only rounds where its switch count stood still from before the signal until the
+ * run had ended are judged; on hosted Linux runners main's wrapper ended 255 in all 100 rounds
+ * held off its processor by a real-time program.
  * Failure: a signalled run whose status bash lost ends 255 or unsaid, or a program that catches
  * the signal and exits with its own status is reported as ended by the signal.
  */
@@ -1755,44 +1756,54 @@ describe("the load wrapper's status after an outside signal", () => {
         readFileSync("/proc/self/status", "utf8"),
       )?.[1];
       if (cpu === undefined) throw new Error("no processor to share");
-      const results: { code: number | null; errors: string }[] = [];
-      for (let round = 0; round < 10; round++) {
+      const judged: { code: number | null; errors: string }[] = [];
+      for (let round = 0; round < 40 && judged.length < 3; round++) {
         const run = signalled("");
-        let busy: ReturnType<typeof spawn> | undefined;
+        const busy: ReturnType<typeof spawn>[] = [];
         try {
           const leader = await run.leader();
           const outer = String(run.child.pid);
+          const switches = () =>
+            readFileSync(`/proc/${outer}/status`, "utf8").match(
+              /^\w*voluntary_ctxt_switches:.*$/gm,
+            );
           await exec("taskset", ["-cp", cpu, outer]);
           await exec("chrt", ["--idle", "-p", "0", outer]);
-          busy = spawn(
-            "taskset",
-            ["-c", cpu, "/bin/bash", "-c", "echo busy; while :; do :; done"],
-            {
-              stdio: ["ignore", "pipe", "inherit"],
-            },
-          );
-          if (busy.stdout) await once(busy.stdout, "data");
+          for (let each = 0; each < 4; each++) {
+            const program = spawn(
+              "taskset",
+              ["-c", cpu, "/bin/bash", "-c", "echo busy; while :; do :; done"],
+              { stdio: ["ignore", "pipe", "inherit"] },
+            );
+            busy.push(program);
+            if (program.stdout) await once(program.stdout, "data");
+          }
+          const before = switches();
           await exec("pkill", ["-TERM", "-f", run.mark]);
+          // An ended leader stays listed as exited until the wrapper collects it.
+          let held = false;
           await expect
             .poll(
-              async () => {
-                const rows = await readProcesses();
-                const row = rows?.find((each) => each.pid === leader);
-                return rows != null && (row === undefined || row.exited === true);
+              () => {
+                if (!existsSync(`/proc/${leader}`)) return true;
+                const exited = /^State:\s*Z/m.test(readFileSync(`/proc/${leader}/status`, "utf8"));
+                held = exited && isDeepStrictEqual(switches(), before);
+                return exited;
               },
-              { timeout: 10_000 },
+              { timeout: 10_000, interval: 5 },
             )
             .toBe(true);
-          busy.kill("SIGKILL");
-          results.push({ code: await run.ended, errors: run.errors() });
+          for (const program of busy) program.kill("SIGKILL");
+          const code = await run.ended;
+          if (held) judged.push({ code, errors: run.errors() });
         } finally {
-          busy?.kill("SIGKILL");
+          for (const program of busy) program.kill("SIGKILL");
           run.child.stdin.end();
           await run.ended;
         }
       }
-      expect(results).toEqual(
-        Array.from({ length: 10 }, () => ({
+      expect(judged).toEqual(
+        Array.from({ length: 3 }, () => ({
           code: 143,
           errors:
             "ended: signal TERM from outside the program ended this run after its program started\n",

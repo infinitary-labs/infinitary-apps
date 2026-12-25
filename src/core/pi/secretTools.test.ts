@@ -154,7 +154,7 @@ describe("the first mate's give_secret", () => {
   it("says why nothing was asked, with no card", async () => {
     const t = await kept();
     const { secret: _secret, ...unnamed } = GIVE;
-    expect((await t.give.run(unnamed)).text).toMatch(/^Refused: /);
+    expect((await t.give.run(unnamed)).text).toContain("the kept secret's reference");
     const elsewhere = await t.give.run({ ...GIVE, connection: "Calendar" });
     expect(JSON.parse(elsewhere.text)).toMatchObject({
       state: "unavailable",

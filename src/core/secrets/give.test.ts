@@ -239,6 +239,11 @@ describe("handing a kept secret to a connection", () => {
         h.service.setRule(h.id, "list_notes", true, h.row()?.runsRevision),
     ],
     [
+      "every action that only reads was set to Always allow",
+      (h: Awaited<ReturnType<typeof keyless>>) =>
+        h.service.setGroupRule(h.id, "reads", true, h.row()?.runsRevision),
+    ],
+    [
       "an event rule began to listen",
       (h: Awaited<ReturnType<typeof keyless>>) => h.rules.push("Friday digest"),
     ],

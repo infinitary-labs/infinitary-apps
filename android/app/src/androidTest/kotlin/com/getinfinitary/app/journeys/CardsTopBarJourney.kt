@@ -92,7 +92,7 @@ class CardsTopBarJourney : CardLayoutJourney() {
 
     /**
      * INF-16351's approved plan, the captain: "allow the cards to be more "full screen" and those persistent elements become
-     * more floating and can disappear when not needed" (`docs/android.md`, "The message box and the Conversation"). On the
+     * more floating and can disappear when not needed" (`docs/android/reading-nearly-full-screen.md`). On the
      * long card beside its short neighbour, at rest the pager's pill stands at the left of the bottom row with the message
      * box 8 dp after it (its words, Ask first mate, are `PhoneBesideRowScreensTest`'s); from there a drag as the bar leaves
      * and as it returns moves a line by the finger's travel alone (`fingerHoldsTheLine`); a slow drag through the words steps

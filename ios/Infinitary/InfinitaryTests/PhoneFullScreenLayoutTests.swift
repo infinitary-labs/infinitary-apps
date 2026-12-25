@@ -186,8 +186,8 @@ import XCTest
         return BoxRow(composer: frames.composer, pager: frames.pager, field: words.convert(words.bounds, to: window))
     }
 
-    /// The review of the bottom row: "iphone-call-line-squeezed-beside-the-pager". A call that could not open puts its
-    /// line and its buttons under the box; they take the whole row, as with no pill, and the pill stays level with the box.
+    /// A call that could not open puts its line and its buttons under the box; they take the whole row, as with no pill,
+    /// and the pill stays level with the box.
     func testACallsLineUnderTheBoxTakesTheWholeRowBesideThePill() async throws {
         let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: "test", deviceID: "test", name: "Studio Mac"),
                                       phone: try PhoneIdentity.loadOrCreate())

@@ -51,8 +51,8 @@ import dev.chrisbanes.haze.HazeState
 import kotlin.math.roundToInt
 
 /**
- * The captain's full-screen cards (docs/android.md, "Home"): on an upright compact window showing a card, Home's bottom
- * row holds the pager's pill beside a narrower message box, and reading the card's words steps the top bar and that row
+ * The captain's full-screen cards (docs/android/reading-nearly-full-screen.md): on a compact phone showing a card, upright
+ * or on its side, Home's bottom row holds the pager's pill beside a narrower message box, and reading the card's words steps the top bar and that row
  * aside while the card takes their room. One holder per workspace feeds the kit's [PhoneChrome] rule and publishes only
  * its outputs, so a scroll reading that changes nothing redraws nothing. Panels keeps a second rule for its top bar.
  */

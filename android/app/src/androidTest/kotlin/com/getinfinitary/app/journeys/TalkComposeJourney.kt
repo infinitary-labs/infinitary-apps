@@ -168,7 +168,8 @@ class TalkComposeJourney : TalkJourney() {
             picture("draft-landscape")
             fact("On its side the card's choice can be read and pressed above the box") {
                 // Scrolling the card to its choice is reading, which can step the box aside short of the card's end; the end
-                // of the words brings it back, and the choice must still show above it there (docs/android.md, "Home").
+                // of the words brings it back, and the choice must still show above it there
+                // (docs/android/reading-nearly-full-screen.md).
                 reveal(By.res(Pattern.compile("card-action-.*")), "a choice of the card on its side")
                 for (step in 0 until 3) {
                     if (waitFor(By.res("message-box"), 1_000) != null) break

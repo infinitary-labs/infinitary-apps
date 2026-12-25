@@ -40,7 +40,8 @@ class CardsTurnPlaceJourney : CardLayoutJourney() {
 
         // The legend comes into view from below, with several screens of body above it, so the view's top stands in the body.
         // Reading there steps the top bar and the row aside, and a new window brings them back over the card's foot
-        // (docs/android.md, "Home"), so the legend is read with them standing, high enough that their row leaves it whole.
+        // (docs/android/reading-nearly-full-screen.md), so the legend is read with them standing, high enough that
+        // their row leaves it whole.
         val foot = frame(card)?.let { scroller(it).visibleBounds.bottom } ?: run { fail("The card is gone\n${dump()}"); error("unreachable") }
         val row = device.displayHeight - foot
         if (CardNodes.reveal(device) { words(LEGEND)?.let { Rect(it.left, it.top, it.right, it.bottom + row) } } == null) fail("The question's legend never showed\n${dump()}")

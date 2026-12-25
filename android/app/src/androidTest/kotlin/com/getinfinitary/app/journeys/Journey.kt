@@ -317,7 +317,8 @@ abstract class Journey {
 
     /**
      * Brings back the top bar and the bottom row where reading a card's words stepped them aside, as a person does with a
-     * tap on the card's bar, which shows the card's count while they are aside (docs/android.md, "Home").
+     * tap on the card's bar, which shows the card's count while they are aside
+     * (docs/android/reading-nearly-full-screen.md).
      */
     protected fun chromeBack() {
         val count = device.findObject(By.res("card-head-count")) ?: return
@@ -327,8 +328,8 @@ abstract class Journey {
 
     /**
      * Opens Home's message box with a tap where it rests, as a person does, which raises the keyboard. Beside a card on a
-     * compact phone the box at rest draws no last turn, which shows above it only while the box is focused (docs/android.md,
-     * "The message box and the Conversation"); words put in through the field's set-text action, a relaunch, a change of
+     * compact phone the box at rest draws no last turn, which shows above it only while the box is focused
+     * (docs/android/reading-nearly-full-screen.md); words put in through the field's set-text action, a relaunch, a change of
      * appearance, a tab and a card reply's send all leave the box unfocused.
      */
     protected fun focusMessageBox() {

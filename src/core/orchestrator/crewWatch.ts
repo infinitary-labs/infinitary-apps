@@ -391,7 +391,7 @@ export class CrewWatch {
       return "kept";
     }
     const record = this.core.options.tasks.get(taskId);
-    if (record && TaskService.isResumable(record) && record.sessionFile) {
+    if (record && TaskService.canOpen(record)) {
       if (!enqueue()) return "kept";
       // A held lane keeps it until its account serves again, or until a
       // started task in the backlog is started again.
@@ -686,7 +686,7 @@ export class CrewWatch {
     // A missing local conversation is not a closed task. A new wake can make
     // this lane due beside older, escalated guidance; keep both until the
     // unfinished task can resume, rather than orphaning its entire lane.
-    if (record.kind !== "work" || !TaskService.isResumable(record) || !record.sessionFile) {
+    if (record.kind !== "work" || !TaskService.canOpen(record)) {
       this.core.restarts.recordRestartOutcome(
         taskId,
         "stopped",

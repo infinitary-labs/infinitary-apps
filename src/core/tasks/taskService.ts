@@ -1023,6 +1023,28 @@ export class TaskService {
   }
 
   /**
+   * A resumable task with no saved conversation whose start finished: its
+   * next open is a new conversation. One still starting has its own open under
+   * way, and one that never started waits for its start.
+   */
+  static opensUnsaved(record: TaskRecord): boolean {
+    return (
+      record.kind === "work" &&
+      record.status === "active" &&
+      !record.sessionFile &&
+      (record.activity === "idle" || record.activity === "interrupted")
+    );
+  }
+
+  /** Whether a task with no crewmate here can open a conversation: its saved one, or a new one. */
+  static canOpen(record: TaskRecord): boolean {
+    return (
+      TaskService.isResumable(record) &&
+      (Boolean(record.sessionFile) || TaskService.opensUnsaved(record))
+    );
+  }
+
+  /**
    * A child the HOST commissioned as part of delivering its parent - a
    * `host:*` kind_source: the independent review (captain ruling
    * 2026-09-19) and the independent assessment of a kept merge's undecided

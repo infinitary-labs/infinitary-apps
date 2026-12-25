@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { rm } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
+import { dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import { englishOf, type SaidLine, said, saidLine } from "@shared/i18n/said";
@@ -23,6 +23,7 @@ import { errorText } from "../personal/errorText";
 import { type ComputerSaid, hoursMoveLine } from "../placed/hoursEnd";
 import { MovedPlaces } from "../placed/movedPlaces";
 import { LOCAL_MACHINE_ID } from "../session/session";
+import { conversationOf } from "../session/tokenFile";
 import type { TaskRecord } from "../storage/taskRecords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
@@ -772,7 +773,7 @@ export class ComputerMoves {
           ...(move.from === RUNS_ON_THIS_MAC && record.worktreeDir
             ? { fromDir: record.worktreeDir }
             : {}),
-          restartFrom: basename(record.sessionFile ?? "").replace(/\.jsonl$/, ""),
+          restartFrom: conversationOf(record.sessionFile ?? ""),
           preparing: true,
         },
         ...(move.hours && !away
@@ -924,7 +925,7 @@ export class ComputerMoves {
       if (handed?.joined && handed.restartFrom === undefined && before?.sessionFile) {
         this.options.tasks.placement.setComputerMove(taskId, {
           ...handed,
-          restartFrom: basename(before.sessionFile).replace(/\.jsonl$/, ""),
+          restartFrom: conversationOf(before.sessionFile),
         });
         return;
       }

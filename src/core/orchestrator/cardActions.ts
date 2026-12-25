@@ -1469,9 +1469,10 @@ export class CardActions {
       this.core.ladder.finishedRead(taskId, this.core.now());
       return;
     }
-    // A record no crewmate can hear - no live session and none to resume -
+    // A record no crewmate can hear - no live session and none it can open -
     // has nobody to tell; the close stays on the record alone.
-    if (!this.core.tasks.has(taskId) && !record.sessionFile) return;
+    if (!this.core.tasks.has(taskId) && !record.sessionFile && !TaskService.opensUnsaved(record))
+      return;
     void this.core.steer
       .steerCrewmate(
         taskId,

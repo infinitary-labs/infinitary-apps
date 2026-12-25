@@ -270,7 +270,7 @@ function shellGuardsOf(
 }
 
 export type LetGoSweep = {
-  /** The process groups its shell commands ran in, while its task is open (`ShellGroups.of`). */
+  /** The process groups its shell commands ran in that it ends (`letGoShellsOf`). */
   shells: (group: number) => ShellGroup | undefined;
   /** Its working copy and temporary folder, whose holders it names and leaves running. */
   folders: readonly string[];
@@ -281,9 +281,10 @@ export type LetGoSweep = {
 /**
  * What a waiting crewmate's let-go does about what its commands left running
  * (docs/leftover-programs.md, "When a waiting crewmate's client lets go"): it
- * ends every program still in their process groups, then names each other
- * program still holding the task's folders without ending it, since its task
- * is still open and a person's terminal or editor may be one of them.
+ * ends every program still in the process groups `shells` names, then names
+ * each other program still holding the task's folders without ending it,
+ * since its task is still open and a person's terminal or editor may be one
+ * of them.
  */
 export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
   const programs = await endShellLeftovers(input.shells, {
@@ -303,14 +304,18 @@ export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
   };
 }
 
-/** The groups `groups` keeps for `owner` while its task is open. */
-export function shellsOf(
+/**
+ * The groups `groups` keeps for `owner` while its task is open, as its
+ * let-go sweeps them: a group a command registered a stop in is left for the
+ * close, which runs the stop and then ends what is still in it.
+ */
+export function letGoShellsOf(
   groups: Pick<ShellGroups, "of">,
   owner: string,
 ): (group: number) => ShellGroup | undefined {
   return (group) => {
     const shell = groups.of(group);
-    return shell?.owner === owner ? shell : undefined;
+    return shell?.owner === owner && !shell.stop ? shell : undefined;
   };
 }
 
@@ -326,7 +331,7 @@ export function placedLetGo(
   return (task) => {
     const folders = tasks.folders(task);
     return sweepLetGo({
-      shells: shellsOf(groups, task),
+      shells: letGoShellsOf(groups, task),
       folders: [folders.work, folders.temp],
       holders: {
         ownedElsewhere: ownedByOtherTask(
@@ -593,7 +598,7 @@ export class LeftoverPrograms {
     const record = tasks.get(taskId);
     if (!record || closed(record) || !shellGroups) return;
     const report = await sweepLetGo({
-      shells: shellsOf(shellGroups, taskId),
+      shells: letGoShellsOf(shellGroups, taskId),
       folders: this.foldersOf(record),
       holders: {
         ...(record.startedAt !== null ? { startedAt: record.startedAt } : {}),

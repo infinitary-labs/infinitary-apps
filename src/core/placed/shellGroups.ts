@@ -1,16 +1,18 @@
 import { hostPlatform } from "../platform";
 import { TaskService } from "../tasks/taskService";
 import { loadGroupExists } from "./loadGroup";
+import { crewShellGroupOf } from "./loopbackCaller";
 import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
 import { type WindowsJobs, windowsJobs } from "./windowsProcesses";
 
 /**
  * A crewmate shell's own process group (docs/axi-commands.md, "Never the
- * crew's"): whose task it is, whether the shell that leads it has ended, and
- * the leader's birth stamp when the app read it (`claimShellGroup`), which a
- * program that later took the group's number does not share.
+ * crew's"): whose task it is, whether the shell that leads it has ended, the
+ * leader's birth stamp when the app read it (`claimShellGroup`), which a
+ * program that later took the group's number does not share, and whether a
+ * command in it registered a stop (`keepStoppedGroup`).
  */
-export type ShellGroup = { owner: string; shellEnded: boolean; started?: string };
+export type ShellGroup = { owner: string; shellEnded: boolean; started?: string; stop?: true };
 
 /** How often each kept shell group is checked for still existing (`ShellGroups`). */
 const SHELL_GROUP_CHECK_MS = 5_000;
@@ -62,6 +64,12 @@ export class ShellGroups {
   of(group: number): ShellGroup | undefined {
     const shell = this.groups.get(group);
     return shell && this.open(shell.owner) ? { ...shell } : undefined;
+  }
+
+  /** A command in `group` registered a stop; a group the system numbered anew starts without one (`add`). */
+  markStop(group: number): void {
+    const shell = this.groups.get(group);
+    if (shell) shell.stop = true;
   }
 
   /**
@@ -170,5 +178,33 @@ export async function claimShellGroup(
   if (!leader.started) return false;
   if (descendsFrom(leader.pid, options.appPid ?? process.pid, byPid) !== true) return false;
   groups.add(leader.pid, owner, leader.started);
+  return true;
+}
+
+/**
+ * A crewmate's command registered a stop (`infinitary-stops-axi add`) from
+ * the program `pid`, which the launcher names: the group of `owner`'s that
+ * program is in keeps what it holds through a waiting crewmate's let-go,
+ * since the crewmate meant to keep it and the close runs its stop
+ * (docs/leftover-programs.md). A number naming a program gone, in no group
+ * the app keeps or in another task's marks nothing.
+ */
+export async function keepStoppedGroup(
+  groups: Pick<ShellGroups, "of" | "markStop">,
+  owner: string,
+  pid: number,
+  read: () => Promise<ProcessReading[] | null> = readProcesses,
+): Promise<boolean> {
+  const rows = await read();
+  if (!rows) return false;
+  const byPid = new Map(rows.map((row) => [row.pid, row]));
+  const row = byPid.get(pid);
+  if (!row || row.exited) return false;
+  const found = crewShellGroupOf(row, byPid, (group) => {
+    const shell = groups.of(group);
+    return shell?.owner === owner ? shell : undefined;
+  });
+  if (!found) return false;
+  groups.markStop(found.group);
   return true;
 }

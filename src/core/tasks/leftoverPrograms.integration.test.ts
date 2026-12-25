@@ -27,12 +27,18 @@ import { PlacedTasks } from "../helper/placedTasks";
 import { IDLE_CLIENT_MS } from "../orchestrator/crewSessions";
 import { readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
-import { claimShellGroup, ShellGroups, shellGroupsOf } from "../placed/shellGroups";
+import {
+  claimShellGroup,
+  keepStoppedGroup,
+  ShellGroups,
+  shellGroupsOf,
+} from "../placed/shellGroups";
 import type { TaskRecord } from "../storage/taskRecords";
 import { KeptRunning, runKeptJobHere } from "./keptRunning";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE, keepLeftovers } from "./leftBehind";
 import { LeftoverPrograms, leftBehindHere, placedLeftovers } from "./leftoverPrograms";
 import { legacyStateOf } from "./seedTask";
+import type { TaskService } from "./taskService";
 import { readStops, taskStopsCommand } from "./taskStops";
 import { TEMP_DIR_NAME } from "./taskTemp";
 
@@ -911,7 +917,8 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
     return { command: pidOf(command), leftover, other: pidOf(other), outsider };
   }
 
-  it("ends once a waiting crewmate's client here lets go", async () => {
+  /** A Claude crewmate's task here whose turn ended, waiting, with its temporary folder made. */
+  async function waitingClaudeTask(title: string) {
     const CLAUDE_ID = "0f3a2c1e-5b6d-4e7f-8a9b-0c1d2e3f4a5b";
     const crewmate = fakeCrewmate({
       sessionId: CLAUDE_ID,
@@ -935,28 +942,36 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
       graceMs: 2000,
       shellGroups: groups,
     });
-    const { taskId } = await supervisor.intake.commission({
-      title: "count the rivets",
-      intent: intentOf("count the rivets"),
-    });
+    const { taskId } = await supervisor.intake.commission({ title, intent: intentOf(title) });
     await vi.waitFor(() => expect(crewmate.prompts.length).toBeGreaterThan(0), WAIT);
     crewmate.emit({ type: "turn_end", taskId });
     crewmate.finishPrompt();
     await vi.waitFor(() => expect(legacyStateOf(tasks.get(taskId))).toBe("idle"), WAIT);
     const temp = join(paths.crewmatesDir, taskId, TEMP_DIR_NAME);
     mkdirSync(temp, { recursive: true });
+    return { crewmate, supervisor, tasks, groups, sweeps, taskId, temp };
+  }
+
+  /** The timeline line the let-go wrote, once it has. */
+  function letGoLineOf(tasks: Pick<TaskService, "timeline">, taskId: string) {
+    return vi.waitFor(() => {
+      const found = tasks
+        .timeline(taskId)
+        .find((event) => event.data && LET_GO_DATA_KEY in event.data);
+      if (!found) throw new Error("no let-go line yet");
+      return found;
+    }, LONG_WAIT);
+  }
+
+  it("ends once a waiting crewmate's client here lets go", async () => {
+    const { crewmate, supervisor, tasks, groups, taskId, temp } =
+      await waitingClaudeTask("count the rivets");
     const left: number[] = [];
     try {
       const { command, leftover, other, outsider } = await leftRunning(groups, taskId, temp, left);
 
       supervisor.sessions.letGoIdleClients(Date.now() + IDLE_CLIENT_MS);
-      const line = await vi.waitFor(() => {
-        const found = tasks
-          .timeline(taskId)
-          .find((event) => event.data && LET_GO_DATA_KEY in event.data);
-        if (!found) throw new Error("no let-go line yet");
-        return found;
-      }, LONG_WAIT);
+      const line = await letGoLineOf(tasks, taskId);
 
       expect(crewmate.detaches).toBe(1);
       expect(line.data?.[LET_GO_DATA_KEY]).toEqual({
@@ -969,6 +984,52 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
       );
       expect(await leftIn(command)).toEqual([]);
       expect(await leftIn(other)).toEqual([outsider]);
+    } finally {
+      for (const pid of left) killIfRunning(pid);
+    }
+  });
+
+  it("keeps what a command that registered its stop left running through the let-go, and ends it at the close", async () => {
+    // The captain's answer on the issue about leftovers (#2830): "Keep it when
+    // the command that started it also registered its stop".
+    const { supervisor, tasks, groups, sweeps, taskId, temp } =
+      await waitingClaudeTask("preview the docs site");
+    const left: number[] = [];
+    try {
+      const plain = commandShell(temp);
+      const stopped = commandShell(temp);
+      expect(await claimShellGroup(groups, taskId, pidOf(plain))).toBe(true);
+      expect(await claimShellGroup(groups, taskId, pidOf(stopped))).toBe(true);
+      await Promise.all([once(plain, "exit"), once(stopped, "exit")]);
+      const ended = await leftBy(pidOf(plain));
+      left.push(ended);
+      const kept = await leftBy(pidOf(stopped));
+      left.push(kept);
+      // The stops launcher names its own number from inside its command's
+      // group; the program that command left is in the same group.
+      expect(await keepStoppedGroup(groups, taskId, kept)).toBe(true);
+
+      supervisor.sessions.letGoIdleClients(Date.now() + IDLE_CLIENT_MS);
+      const line = await letGoLineOf(tasks, taskId);
+
+      expect(line.data?.[LET_GO_DATA_KEY]).toEqual({
+        programs: [{ pid: ended, name: "sleep", outcome: "ended", started: expect.any(String) }],
+        stillRunning: [{ pid: kept, name: "sleep", started: expect.any(String) }],
+        holders: "checked",
+      });
+      expect(await leftIn(pidOf(plain))).toEqual([]);
+      expect(await leftIn(pidOf(stopped))).toEqual([kept]);
+
+      expect(await supervisor.settling.settle.settleTask(taskId, "discard")).toBe("Discarded.");
+      await sweeps.settled(taskId);
+
+      const close = tasks
+        .timeline(taskId)
+        .find((event) => event.data && LEFTOVERS_DATA_KEY in event.data);
+      expect(leftoversOf(close?.data)?.programs).toEqual([
+        { pid: kept, name: "sleep", outcome: "ended", started: expect.any(String) },
+      ]);
+      expect(await leftIn(pidOf(stopped))).toEqual([]);
     } finally {
       for (const pid of left) killIfRunning(pid);
     }

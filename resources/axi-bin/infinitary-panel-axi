@@ -168,6 +168,11 @@ cwd=$PWD
 case ${OSTYPE:-} in
   msys* | cygwin*) cwd=$(pwd -W) ;;
 esac
+# This program's own number, which tells the app the command group a stop
+# was registered from; Git Bash numbers its programs itself, so there it is
+# Windows' own number.
+caller=$$
+if [ -r "/proc/$$/winpid" ]; then read -r caller <"/proc/$$/winpid"; fi
 # Only this Mac's loopback and a port number.
 case $address in
   127.0.0.1:*) port=${address#127.0.0.1:} ;;
@@ -221,7 +226,7 @@ if [ "$load_operation" = receipt ]; then
     -H @"$key" --data-urlencode "tool=$tool" --data-urlencode "bin=$0" \
     --data-urlencode "cwd=$cwd" --data-urlencode "cap=$cap" \
     --data-urlencode "started=$started" --data-urlencode "shell=$shell" \
-    "$@" "http://$address/run" >"$output" 2>&1 &
+    --data-urlencode "pid=$caller" "$@" "http://$address/run" >"$output" 2>&1 &
   transport=$!
   [ -z "$canceled" ] || finish_receipt
   wait "$transport"
@@ -239,6 +244,7 @@ else
     --data-urlencode "cap=$cap" \
     --data-urlencode "started=$started" \
     --data-urlencode "shell=$shell" \
+    --data-urlencode "pid=$caller" \
     "$@" "http://$address/run" 2>&1)
   status=$?
 fi

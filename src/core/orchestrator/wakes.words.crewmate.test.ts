@@ -578,6 +578,59 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "The captain pressed Critique on your plan card card-9c09d82d, and an independent critic read it, without your session. It read an earlier version than the card shows now; weigh each finding against the current plan. It found the plan's direction and shape sound and raised nothing. The card already says so; leave it as it is unless you see something yourself.",
     },
   ],
+  "review-advice": [
+    {
+      name: "advice goes to the reviewer once, with the captain's press words and a new option",
+      wake: {
+        facts: {
+          kind: "review-advice",
+          task: { id: TASK.id, key: "INF-2761", title: TASK.title },
+          cardId: "card-7d10a4be",
+          earlier: false,
+          questions: [
+            {
+              question: "retry-limit",
+              correct: "partly",
+              evidence:
+                "src/upload.ts:41 retries without a limit, but only while the window is open.",
+              pick: "five",
+              new_options: [
+                { id: "stop-on-close", label: "Stop when the window closes", size: "small" },
+              ],
+              why: "Five tries fit the upload limit.",
+            },
+          ],
+          model: "Grok 5 Heavy",
+          words: "Is there a smaller way?",
+        },
+      },
+      words:
+        "The captain pressed Advise on your Review finding card card-7d10a4be, and an independent advisor on Grok 5 Heavy read it and the change, without your session. Their words with the press, verbatim: \"Is there a smaller way?\". Its advice, by each question's control name:\n- retry-limit: is the finding correct? partly. Evidence: src/upload.ts:41 retries without a limit, but only while the window is open. It would pick five: Five tries fit the upload limit. New option stop-on-close: Stop when the window closes (small).\n\nWeigh each point yourself against the change you read and the captain's words; you hear this advice once and nothing reads your answer but the captain. Where you agree that another option is better, move data-inf-recommended to it and rewrite your pick line. Where you agree that a new option belongs, add it to the question with its rough size and its row in the tradeoff table. Where you agree that the finding is wrong, take its question off the card and list it under Settled without asking you, with what was found and why it does not hold. Where you disagree, keep the question as it is and say why in one sentence under it.\nThen revise the same card with emit_card, under the same id, and add one folded section, <details><summary>Advice from Grok 5 Heavy</summary>, holding each point in the advisor's own words with what you did about it. If no question is left, revise it into a note with no actions that says which findings you withdrew and why, and report a new review record at your assigned head without them. Otherwise report without a new review record once the card is revised, then stay idle.",
+    },
+    {
+      name: "advice on an earlier version that finds the finding wrong",
+      wake: {
+        facts: {
+          kind: "review-advice",
+          task: { id: TASK.id, key: "INF-2761", title: TASK.title },
+          cardId: "card-7d10a4be",
+          earlier: true,
+          questions: [
+            {
+              question: "retry-limit",
+              correct: "no",
+              evidence: "src/upload.ts:52 already stops after three tries.",
+              pick: "keep",
+              new_options: [],
+              why: "The code already does what the finding asks.",
+            },
+          ],
+        },
+      },
+      words:
+        "The captain pressed Advise on your Review finding card card-7d10a4be, and an independent advisor read it and the change, without your session. It read an earlier version than the card shows now; weigh each point against the current card. Its advice, by each question's control name:\n- retry-limit: is the finding correct? no. Evidence: src/upload.ts:52 already stops after three tries. It would pick keep: The code already does what the finding asks.\n\nWeigh each point yourself against the change you read and the captain's words; you hear this advice once and nothing reads your answer but the captain. Where you agree that another option is better, move data-inf-recommended to it and rewrite your pick line. Where you agree that a new option belongs, add it to the question with its rough size and its row in the tradeoff table. Where you agree that the finding is wrong, take its question off the card and list it under Settled without asking you, with what was found and why it does not hold. Where you disagree, keep the question as it is and say why in one sentence under it.\nThen revise the same card with emit_card, under the same id, and add one folded section, <details><summary>Advice</summary>, holding each point in the advisor's own words with what you did about it. If no question is left, revise it into a note with no actions that says which findings you withdrew and why, and report a new review record at your assigned head without them. Otherwise report without a new review record once the card is revised, then stay idle.",
+    },
+  ],
   "task-override-changed": [
     {
       name: "standing",

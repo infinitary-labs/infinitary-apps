@@ -30,6 +30,7 @@ import { defaultTaskBranch } from "../workspace/taskBranches";
 import { checkedOutHead } from "./checkedOutHead";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { liveAdviceUnder } from "./intakeAdvice";
 import { type MovePath, waitsFor } from "./moveCrossing";
 import { readsBuilder } from "./reviewCopy";
 import { describeStatus } from "./settleService";

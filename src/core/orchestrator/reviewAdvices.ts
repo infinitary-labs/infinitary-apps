@@ -29,8 +29,12 @@ const ADVICE_VERDICT_WORDS: Record<ReviewAdviceVerdict["verdict"], SaidPart> = {
 };
 
 /** What a reviewer declares of its card, before the host adds anything. */
-type FindingCardInput = Parameters<typeof planCardVersion>[0] & {
-  actions?: readonly { default?: boolean; effect?: unknown; care?: unknown }[];
+type PlanCardInput = Parameters<typeof planCardVersion>[0];
+type FindingCardInput = Omit<PlanCardInput, "actions"> & {
+  actions?: readonly (NonNullable<PlanCardInput["actions"]>[number] & {
+    effect?: unknown;
+    care?: unknown;
+  })[];
 };
 
 /**

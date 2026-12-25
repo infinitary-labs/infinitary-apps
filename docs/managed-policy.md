@@ -499,7 +499,8 @@ The Kinds of connections allowed row names the remote access kinds every source 
 The Where runbooks and panels come from row names every entry any source lists, or says nothing can be added when an unreadable source or empty lists allow nothing.
 The Update channel row names the channel and what it means, and the Runbooks row names the runbooks kept on and off, and those not installed here by their ids.
 The MCP servers allowed row names each entry, saying when several sources each limit them that a server must be on every one, and Nothing is allowed when any list is empty; the MCP tools blocked row names each entry's server and tools.
-The window reads the policy over `inf:policy:get` and follows the `inf:policy` push, and a read's answer never replaces a push that came before it (`src/renderer/src/settings/useManagedPolicy.ts`).
+The window reads the policy over `inf:policy:get`, follows the `inf:policy` push, and reads again each time its link comes back.
+Settings, the first launch and the shell all follow the policy through `followPolicy` (`src/renderer/src/app/followPolicy.ts`), which never goes back to an older policy than it last heard.
 A row whose saved value the home answers as off while the policy holds,
 such as Global instructions and skills,
 reads it again at every policy that arrives,

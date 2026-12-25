@@ -1,4 +1,5 @@
 import { type ManagedPolicy, NO_POLICY } from "@shared/managedPolicy";
+import type { ThisMac } from "@shared/thisMac";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
@@ -9,10 +10,11 @@ import { openSize, openWindow } from "./window";
 /**
  * Once an organization's policy lifts, Settings > Intelligence shows the
  * saved Global instructions and skills switch, in whatever order the opening
- * tab hears of it (INF-17793; docs/managed-policy.md, "In Settings"). Batch
- * #2771's journey met one order that left the switch off. The home reads the
- * switch as off while the policy holds, and Electron keeps no order between
- * an answer and a push (docs/connection.md, "Pacing and liveness").
+ * tab hears of it, and also when the window's link was down as it lifted
+ * (INF-17793; docs/managed-policy.md, "In Settings"). The home reads the
+ * switch as off while the policy holds, Electron keeps no order between an
+ * answer and a push (docs/connection.md, "Pacing and liveness"), and a push
+ * missed in a drop never comes (docs/view.md, "A drop").
  */
 
 const HELD: ManagedPolicy = {
@@ -53,7 +55,7 @@ const ORDERS = ARRIVALS.flatMap((arrivals) =>
   ),
 );
 
-test("the saved switch comes back once a policy lifts, in every order the opening tab hears of it", async () => {
+test("the saved switch comes back once a policy lifts, however the window hears of it", async () => {
   expect(ORDERS).toHaveLength(48);
   const bridge = fakeBridge(freshHome());
   let lifted = false;
@@ -121,5 +123,23 @@ test("the saved switch comes back once a policy lifts, in every order the openin
     // Nothing still on its way takes it back.
     await afterNextFrame();
     expect(shown(), order).toEqual(SAVED_ON);
+  }
+
+  // Section: a lift no push told of shows once the link comes back, with the
+  // tab left open: whether or not the welcome says what was missed is gone.
+  const locked = { locked: true, checked: null, disabled: null };
+  const back: ThisMac[] = [
+    { role: "home", left: null, linkBack: 1 },
+    { role: "home", left: null, linkBack: 2, caughtUp: 1 },
+  ];
+  for (const welcome of back) {
+    lifted = false;
+    bridge.push("inf:policy", HELD);
+    await expect.poll(shown).toEqual(locked);
+    lifted = true;
+    await afterNextFrame();
+    expect(shown()).toEqual(locked);
+    bridge.push("inf:devices:this-mac", welcome);
+    await expect.poll(shown, { message: JSON.stringify(welcome) }).toEqual(SAVED_ON);
   }
 });

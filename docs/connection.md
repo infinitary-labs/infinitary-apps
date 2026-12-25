@@ -347,8 +347,9 @@ and a view takes a push that lands before an older read's answer as newer than i
 `readCardsAgain`;
 a card's thread,
 `askThread`;
-Settings' device list,
-allowance snapshot and organization's policy;
+Settings' device list and allowance snapshot;
+the organization's policy,
+`followPolicy`;
 the phone's `supersede`).
 The same order comes about with no queue on a busy computer: the link hands a push on as it reads it and an answer only once its promise settles, so of two frames read in one go the push comes first, and Electron keeps no order between a request's answer and a push to its page.
 Waiting for the device to answer for what was sent (`Outbox.whenAnswered`, which the phone's catch-up log times) waits for the frame last in line when it is asked, however frames go ahead of it later, and a frame a newer whole list replaced is answered for as its empty push.
@@ -430,10 +431,12 @@ The names are open strings: a client ignores one it does not know, and a newer h
 - `src/core/connection/livePushes.test.ts`, "keeps streamed reply pieces and tool events out of the numbering" and "sends the computers' readings outside the numbering, and none to a phone": a returning device replays past a stream that outgrew the journal, a current view reads the stream and the readings live, a view from before the change under the newest number, and a phone none of it.
 - `src/core/connection/outbox.test.ts`: the outbox's pieces, window and marks on their own, the parts it sends a device that reads them, the order frames are written in and the whole lists a newer one replaces, the window over a simulated link, with answers now and then late, after its round trip grows and after a quiet stretch, waiting for the device to answer when frames go ahead or a whole list is replaced, one push's bytes shared by devices of different pace, and a check over every sequence of up to four sends, answers, waits and closes that pushes arrive in their numbered order, no frame's pieces are split, and a wait hears the device's answer only once every frame sent before it was read whole and answered for, and before the close; `frameParts.test.ts`: parts joined back into frames, and parts past their length refused; `connection.pacing.test.ts`, "pacing and liveness": a device receiving a long push through a slow link kept on one connection, and kept through stalls of the worker it shares with the home right after a heartbeat, while the same stall right after a beat on the wall clock that falls as the home welcomes it fails its dial with the home's close, one that stops reading still cut, a long push sent in parts to a current device or an older one that lists `frame-parts`, a short read's answer ahead of a long one that has not begun, a view that asks several long reads together past the limit kept and each answered whole, a device that does not read pushes past the limit cut as behind with what waited named, a device that pings the home kept on one connection while a link that slowed after a fast spell drains what went ahead, and after the home's worker is held for over a heartbeat on the wall clock, a device whose pong waited unread through the hold kept and one silent since the beat before it cut by the first beat after it; `heartbeat.test.ts`: in every order of eight heartbeat intervals that brought nothing, some bytes or the hello, a connection cut as silent at the first interval after a beat that brought nothing, or as hello first at the second beat still without a welcome, and at no other beat.
 - `tests/browser/devices-tab-read-overtaken.test.tsx` and `tests/browser/allowance-read-overtaken.test.tsx`:
-  Settings' device list and allowance snapshot keep a push that overtook their read;
-  `tests/browser/settings-policy-lift.test.tsx`:
-  the organization's policy does too,
-  in every order the opening tab hears of its lift.
+  Settings' device list and allowance snapshot keep a push that overtook their read.
+- `src/renderer/src/app/followPolicy.bounded.test.ts`:
+  over every sequence of up to five pushes,
+  missed changes,
+  returns and answers,
+  the window never goes back to an older organization's policy and ends on the newest once a return's read answers.
 - `src/renderer/src/app/askThread.bounded.test.ts`: in every order of one open, one reply, one author's line and one gap, no answer takes a line away from a card's thread, and the window ends with every line the home accepted.
 - `src/core/connection/outbox.test.ts`, "what a phone hears once its link slowed": after a fast spell, each part of a long push heard inside the phone's 20 s patience on a link that slowed to 1 KB/s; and in its check over every sequence of up to four steps, no message a phone is sent longer than its part.
 - `src/core/core.connection.test.ts`, "the connection serves the core to paired devices": the real core, two devices, a dropped one caught up exactly, and every no-argument read a view may ask parsed against its own schema after the wire.

@@ -6864,7 +6864,7 @@
     <string name="secretsBringCannotEmpty">Ve zdroji je prázdný, takže ho nelze uložit.</string>
     <string name="secretsBringCannotNotText">Není to text, takže ho nelze uložit.</string>
     <string name="secretsBringCannotTooLarge">Je větší než 1 MB, takže ho nelze uložit.</string>
-    <string name="secretsBringNote">Aplikace Infinitary sama přečte zdroj a uloží jen to, co zaškrtnete. Žádná hodnota se tu nezobrazí.</string>
+    <string name="secretsBringNote">Aplikace Infinitary sama spustí příkaz nebo přečte soubor či stránku a uloží jen to, co zaškrtnete. Žádná hodnota se tu nezobrazí.</string>
     <string name="secretsBringPageBeside">Vedle klíče</string>
     <string name="secretsBringPageFine">Člen posádky klíč nikdy neuvidí, jen jeho název a odkaz. Po stisknutí ho Infinitary přečte znovu, a pokud se stránka změnila, neuloží nic. Webu jeho kopie zůstane.</string>
     <string name="secretsBringPageFrame">V rámu z webu</string>

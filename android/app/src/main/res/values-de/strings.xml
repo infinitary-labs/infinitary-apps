@@ -6408,7 +6408,7 @@
     <string name="secretsBringCannotEmpty">In der Quelle leer, daher kann es nicht behalten werden.</string>
     <string name="secretsBringCannotNotText">Kein Text, daher kann es nicht behalten werden.</string>
     <string name="secretsBringCannotTooLarge">Größer als 1 MB, daher kann es nicht behalten werden.</string>
-    <string name="secretsBringNote">Infinitary liest die Quelle selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.</string>
+    <string name="secretsBringNote">Infinitary führt den Befehl selbst aus oder liest die Datei oder Seite selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.</string>
     <string name="secretsBringPageBeside">Neben dem Schlüssel</string>
     <string name="secretsBringPageFine">Das Crewmitglied sieht den Schlüssel nie, nur seinen Namen und seine Referenz. Wenn du drückst, liest Infinitary den Schlüssel erneut und behält nichts, wenn sich die Seite geändert hat. Die Website behält ihre Kopie.</string>
     <string name="secretsBringPageFrame">In einem Rahmen von</string>

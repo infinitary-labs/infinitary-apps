@@ -174868,37 +174868,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsBringNote() {
     switch (currentLanguage()) {
       case "ar":
-        return `يقرأ Infinitary المصدر بنفسه ويحتفظ فقط بما تحدده. لا تظهر أي قيمة هنا.`;
+        return `يشغّل Infinitary الأمر أو يقرأ الملف أو الصفحة بنفسه ويحتفظ فقط بما تحدده. لا تظهر أي قيمة هنا.`;
       case "cs":
-        return `Aplikace Infinitary sama přečte zdroj a uloží jen to, co zaškrtnete. Žádná hodnota se tu nezobrazí.`;
+        return `Aplikace Infinitary sama spustí příkaz nebo přečte soubor či stránku a uloží jen to, co zaškrtnete. Žádná hodnota se tu nezobrazí.`;
       case "de":
-        return `Infinitary liest die Quelle selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.`;
+        return `Infinitary führt den Befehl selbst aus oder liest die Datei oder Seite selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.`;
       case "es":
-        return `Infinitary lee la fuente por sí mismo y solo guarda lo que marques. Aquí no se muestra ningún valor.`;
+        return `Infinitary ejecuta el comando o lee el archivo o la página por sí mismo y solo guarda lo que marques. Aquí no se muestra ningún valor.`;
       case "fr":
-        return `Infinitary lit la source lui-même et ne garde que ce que vous cochez. Aucune valeur n’est affichée ici.`;
+        return `Infinitary exécute la commande ou lit le fichier ou la page lui-même et ne garde que ce que vous cochez. Aucune valeur n’est affichée ici.`;
       case "ja":
-        return `Infinitary が自分で元の場所を読み、チェックしたものだけを保管します。ここに値は表示されません。`;
+        return `Infinitary が自分でコマンドを実行するかファイルやページを読み、チェックしたものだけを保管します。ここに値は表示されません。`;
       case "ko":
-        return `Infinitary가 직접 원본을 읽고, 체크한 것만 보관합니다. 여기에는 값이 표시되지 않습니다.`;
+        return `Infinitary가 직접 명령을 실행하거나 파일 또는 페이지를 읽고, 체크한 것만 보관합니다. 여기에는 값이 표시되지 않습니다.`;
       case "pl":
-        return `Infinitary samo odczytuje źródło i zachowuje tylko to, co zaznaczysz. Żadna wartość nie jest tu pokazywana.`;
+        return `Infinitary samo uruchamia polecenie lub odczytuje plik albo stronę i zachowuje tylko to, co zaznaczysz. Żadna wartość nie jest tu pokazywana.`;
       case "pt-BR":
-        return `O Infinitary lê a fonte por conta própria e guarda só o que você marcar. Nenhum valor aparece aqui.`;
+        return `O Infinitary executa o comando ou lê o arquivo ou a página por conta própria e guarda só o que você marcar. Nenhum valor aparece aqui.`;
       case "ru":
-        return `Infinitary сам читает источник и сохраняет только то, что вы отметите. Значения здесь не показываются.`;
+        return `Infinitary сам запускает команду или читает файл либо страницу и сохраняет только то, что вы отметите. Значения здесь не показываются.`;
       case "vi":
-        return `Infinitary tự đọc nguồn và chỉ lưu giữ những mục bạn đánh dấu. Không có giá trị nào được hiển thị ở đây.`;
+        return `Infinitary tự chạy lệnh hoặc đọc tệp hay trang và chỉ lưu giữ những mục bạn đánh dấu. Không có giá trị nào được hiển thị ở đây.`;
       case "zh-Hans":
-        return `Infinitary 会自己读取来源，只保存你勾选的内容。这里不会显示任何值。`;
+        return `Infinitary 会自己运行命令或读取文件、页面，只保存你勾选的内容。这里不会显示任何值。`;
       case "zh-Hant":
-        return `Infinitary 會自己讀取來源，只保存你勾選的內容。這裡不會顯示任何值。`;
+        return `Infinitary 會自己執行指令或讀取檔案、頁面，只保存你勾選的內容。這裡不會顯示任何值。`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý ŕéáðš ţĥé šöûŕçé îţšéļƒ áñð ķééþš öñļý ŵĥáţ ýöû ţîçķ. Ñö ṽáļûé îš šĥöŵñ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý ŕûñš ţĥé çöɱɱáñð öŕ ŕéáðš ţĥé ƒîļé öŕ þáĝé îţšéļƒ áñð ķééþš öñļý ŵĥáţ ýöû ţîçķ. Ñö ṽáļûé îš šĥöŵñ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary reads the source itself and keeps only what you tick. No value is shown here.‬`;
+        return `‮Infinitary runs the command or reads the file or page itself and keeps only what you tick. No value is shown here.‬`;
     }
-    return `Infinitary reads the source itself and keeps only what you tick. No value is shown here.`;
+    return `Infinitary runs the command or reads the file or page itself and keeps only what you tick. No value is shown here.`;
   }
   function secretsBringPageBeside() {
     switch (currentLanguage()) {

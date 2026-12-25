@@ -581,16 +581,27 @@ and the line hides exactly one whole key by the same reading that hides it,
 so there is no second rule for what a key is.
 A setting's line, such as `API_KEY=...`, keeps what follows the equals sign.
 A field, an editable part of the page and anything inside one never qualify, whatever they hold, because they read `(value hidden)` and may be a card number, a code or a password someone typed.
+The browser writes what a field holds into the name of whatever the field sits in or labels,
+such as a radio button beside "Use my own key",
+a heading or a table cell,
+so a name alone never qualifies:
+the key must be in a piece of the page's own text there,
+which no field or editable part holds.
+A key split across pieces that touch on the page is refused, and one alone in its own box is not,
+by where the page lays its text out (`applyTextLayout`, `src/core/browser/reading.ts`),
+below the window and in a frame too.
 Each other place is refused in words saying why, and nothing is asked.
 The ask is refused too while the captain has the browser or was asked to take it.
 
 **The card** is the same bring card (`bringCard.ts`), titled with the site.
 It names the site,
-the site of the frame that shows the key when it is another,
+the site of the frame that shows the key when it is another website,
 the page's title,
 the words beside the key with dots in the key's place,
 the name to keep,
 and the asker's reason in quotes.
+A frame with no web address of its own, such as one the page wrote itself, has no row, since such an address can hold the frame's whole content;
+a page with none is refused.
 The page's words are the site's own, so they are cut to a length and escaped.
 The key has already been read once,
 in this process,

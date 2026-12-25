@@ -51,6 +51,11 @@ export type BrowserNode = {
   /** Where the page's window shows the element, in the page's own pixels from the window's top left. */
   box?: { x: number; y: number; width: number; height: number };
   /**
+   * Where the element's own document lays its text out, in that document's
+   * pixels, whether or not the window shows it now.
+   */
+  layout?: { x: number; y: number; width: number; height: number };
+  /**
    * For a frame whose document the host read (its children): that
    * document's address, which its line names the site of.
    */
@@ -696,7 +701,8 @@ const HUMAN_CHECKS: readonly { host: RegExp; path?: RegExp }[] = [
   { host: /(^|\.)captcha-delivery\.com$/ },
 ];
 
-function frameHost(url: string | undefined): string | undefined {
+/** The host a web address names; none for any other address, such as `data:`, which may hold a page's whole content. */
+export function frameHost(url: string | undefined): string | undefined {
   if (!url) return undefined;
   try {
     const parsed = new URL(url);

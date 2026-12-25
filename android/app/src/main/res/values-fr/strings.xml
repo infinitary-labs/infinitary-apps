@@ -6636,7 +6636,7 @@
     <string name="secretsBringCannotEmpty">Vide dans la source, il ne peut donc pas être gardé.</string>
     <string name="secretsBringCannotNotText">Ce n’est pas du texte, il ne peut donc pas être gardé.</string>
     <string name="secretsBringCannotTooLarge">Plus de 1 Mo, il ne peut donc pas être gardé.</string>
-    <string name="secretsBringNote">Infinitary lit la source lui-même et ne garde que ce que vous cochez. Aucune valeur n’est affichée ici.</string>
+    <string name="secretsBringNote">Infinitary exécute la commande ou lit le fichier ou la page lui-même et ne garde que ce que vous cochez. Aucune valeur n’est affichée ici.</string>
     <string name="secretsBringPageBeside">À côté de la clé</string>
     <string name="secretsBringPageFine">L’équipier ne voit jamais la clé, seulement son nom et sa référence. Quand vous appuyez, Infinitary relit la clé et ne garde rien si la page a changé. Le site web conserve sa copie.</string>
     <string name="secretsBringPageFrame">Dans un cadre de</string>

@@ -5493,7 +5493,7 @@
 "secretsBringCannotEmpty" = "In der Quelle leer, daher kann es nicht behalten werden.";
 "secretsBringCannotNotText" = "Kein Text, daher kann es nicht behalten werden.";
 "secretsBringCannotTooLarge" = "Größer als 1 MB, daher kann es nicht behalten werden.";
-"secretsBringNote" = "Infinitary liest die Quelle selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.";
+"secretsBringNote" = "Infinitary führt den Befehl selbst aus oder liest die Datei oder Seite selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.";
 "secretsBringPageBeside" = "Neben dem Schlüssel";
 "secretsBringPageFine" = "Das Crewmitglied sieht den Schlüssel nie, nur seinen Namen und seine Referenz. Wenn du drückst, liest Infinitary den Schlüssel erneut und behält nichts, wenn sich die Seite geändert hat. Die Website behält ihre Kopie.";
 "secretsBringPageFrame" = "In einem Rahmen von";

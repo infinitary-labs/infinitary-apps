@@ -6864,7 +6864,7 @@
     <string name="secretsBringCannotEmpty">Pusty w źródle, więc nie można go zachować.</string>
     <string name="secretsBringCannotNotText">Nie jest tekstem, więc nie można go zachować.</string>
     <string name="secretsBringCannotTooLarge">Większy niż 1 MB, więc nie można go zachować.</string>
-    <string name="secretsBringNote">Infinitary samo odczytuje źródło i zachowuje tylko to, co zaznaczysz. Żadna wartość nie jest tu pokazywana.</string>
+    <string name="secretsBringNote">Infinitary samo uruchamia polecenie lub odczytuje plik albo stronę i zachowuje tylko to, co zaznaczysz. Żadna wartość nie jest tu pokazywana.</string>
     <string name="secretsBringPageBeside">Obok klucza</string>
     <string name="secretsBringPageFine">Członek załogi nigdy nie widzi klucza, tylko jego nazwę i odwołanie. Gdy naciśniesz, Infinitary odczyta klucz ponownie i nie zachowa nic, jeśli strona się zmieniła. Witryna zachowuje swoją kopię.</string>
     <string name="secretsBringPageFrame">W ramce z witryny</string>

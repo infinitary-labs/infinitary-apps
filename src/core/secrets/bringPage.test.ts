@@ -196,6 +196,18 @@ const keyLine = `"[^"\\n]*\\[key hidden\\][^"\\n]*"`;
 
 const PARTS = [KEY.slice(0, 26), KEY.slice(26)] as const;
 
+/** Two texts in plain boxes of their own, 100 pixels each, at the heights given; the second's target is 41. */
+const boxed = (...texts: [string, number][]): BrowserNode[] => [
+  node("p", "generic", "", { childIds: texts.map((_, at) => `b${at}`) }),
+  ...texts.flatMap(([text, y], at) => [
+    node(`b${at}`, "generic", "", { childIds: [`k${at}`] }),
+    node(`k${at}`, "StaticText", text, {
+      target: at === texts.length - 1 ? 41 : 50 + at,
+      layout: { x: y === texts[0]?.[1] ? at * 100 : 0, y, width: 100, height: 18 },
+    }),
+  ]),
+];
+
 /**
  * Every kind of place a console may show a key in, each with whether its one
  * hidden key may move, by the documented rule (docs/secrets.md, "Bringing a
@@ -222,6 +234,27 @@ const PLACES: { where: string; moves: boolean; spot: (key: string) => BrowserNod
     spot: (key) => [
       node("p", "button", key, { target: 41, childIds: ["k"] }),
       node("k", "StaticText", key),
+    ],
+  },
+  {
+    where: "under its label in plain boxes, where the browser gives each text its place",
+    moves: true,
+    spot: (key) => boxed(["Your new key", 20], [key, 38]),
+  },
+  {
+    where: "in a frame whose corner measures as touching the page's own text",
+    moves: true,
+    spot: (key) => [
+      node("p", "generic", "", { childIds: ["w", "f"] }),
+      node("w", "StaticText", "Your new key", {
+        layout: { x: 0, y: 0, width: 80, height: 18 },
+      }),
+      node("f", "Iframe", "", { childIds: ["g"], frameUrl: "about:srcdoc" }),
+      node("g", "generic", "", { childIds: ["k"] }),
+      node("k", "StaticText", key, {
+        target: 41,
+        layout: { x: 80, y: 0, width: 300, height: 18 },
+      }),
     ],
   },
   {
@@ -289,6 +322,36 @@ const PLACES: { where: string; moves: boolean; spot: (key: string) => BrowserNod
       node("p", "paragraph", "", { childIds: ["k", "k2"] }),
       node("k", "StaticText", PARTS[0], { target: 41 }),
       node("k2", "StaticText", PARTS[1], { target: 42 }),
+    ],
+  },
+  {
+    where: "split across two boxes side by side",
+    moves: false,
+    spot: () => boxed([PARTS[0], 20], [PARTS[1], 20]),
+  },
+  {
+    where: "typed in a field a radio button's label wraps",
+    moves: false,
+    spot: (key) => [
+      node("p", "LabelText", "", { childIds: ["r", "w", "t"] }),
+      node("r", "radio", `Use my own key: ${key}`, { target: 41 }),
+      node("w", "StaticText", "Use my own key: "),
+      node("t", "textbox", "", { target: 42, value: key, childIds: ["k"] }),
+      node("k", "StaticText", key, { target: 43 }),
+    ],
+  },
+  {
+    where: "typed in an editable part of a heading",
+    moves: false,
+    spot: (key) => [
+      node("p", "heading", `Key ${key}`, { target: 41, childIds: ["w", "e"] }),
+      node("w", "StaticText", "Key "),
+      node("e", "generic", key, {
+        target: 42,
+        childIds: ["k"],
+        properties: { editable: "plaintext" },
+      }),
+      node("k", "StaticText", key, { target: 43 }),
     ],
   },
   {
@@ -469,26 +532,42 @@ describe("bringing a key a website shows", () => {
             expect(carried.length, name).toBe(elsewhere && may && change.same ? 1 : 0);
             f.browsers.stopByCaptain(TASK);
           }
-      // 4 places that move under 16 changes, 11 that never do, and all 15 with no sign-in.
-      expect(cases).toBe(4 * 16 + 11 + 15);
-      expect(moved).toBe(4 * 2);
+      // 6 places that move under 16 changes, 14 that never do, and all 20 with no sign-in.
+      expect(cases).toBe(6 * 16 + 14 + 20);
+      expect(moved).toBe(6 * 2);
       expect(leaks(kept.saved()) || leaks(kept.saved(), OTHER)).toBe(false);
     }, 60_000);
 
-  it("reads another site's frame by its own name on the card", async () => {
-    const f = await crewmate(await store(), [
-      node("root", "RootWebArea", "Keys", { childIds: ["f"] }),
-      node("f", "Iframe", "", {
-        childIds: ["label", "p"],
-        frameUrl: "https://vault.example/embed",
-      }),
-      node("label", "paragraph", "", { childIds: ["lt"] }),
-      node("lt", "StaticText", "API key secret"),
-      ...alone(),
-    ]);
-    expect((await f.ask(refBy(await f.look(), keyLine))).state).toBe("waiting");
-    expect(f.cards.at(-1)?.title).toBe("Bring 1 secret from console.example?");
-    expect(f.cards.at(-1)?.body).toContain("<dt>In a frame from</dt><dd>vault.example</dd>");
+  it("names a frame's web site on the card, and never an address that may hold the page's content", async () => {
+    for (const [frameUrl, named] of [
+      ["https://vault.example/embed", "vault.example"],
+      ["about:srcdoc", undefined],
+      [`data:text/html,<p>${KEY}</p>`, undefined],
+    ] as const) {
+      const f = await crewmate(await store(), [
+        node("root", "RootWebArea", "Keys", { childIds: ["f"] }),
+        node("f", "Iframe", "", { childIds: ["label", "p"], frameUrl }),
+        node("label", "paragraph", "", { childIds: ["lt"] }),
+        node("lt", "StaticText", "API key secret"),
+        ...alone(),
+      ]);
+      expect((await f.ask(refBy(await f.look(), keyLine))).state).toBe("waiting");
+      const { title, body } = f.cards.at(-1) ?? {};
+      expect(title).toBe("Bring 1 secret from console.example?");
+      const row = /<dt>In a frame from<\/dt><dd>(.*?)<\/dd>/.exec(body ?? "")?.[1];
+      expect(row, frameUrl).toBe(named);
+      expect(leaks(body ?? ""), frameUrl).toBe(false);
+    }
+  });
+
+  it("asks nothing for a page with no web address, whose site no card could name", async () => {
+    const f = await crewmate(await store(), consolePage(alone()));
+    const ref = refBy(await f.look(), keyLine);
+    f.page.current = `data:text/html,<p>${KEY}</p>`;
+    const answer = await f.ask(ref);
+    expect(answer.state).toBe("unavailable");
+    expect(leaks(JSON.stringify(answer))).toBe(false);
+    expect(f.cards).toEqual([]);
   });
 
   it("replaces a kept secret by its reference, and a page's words never become the card's markup", async () => {

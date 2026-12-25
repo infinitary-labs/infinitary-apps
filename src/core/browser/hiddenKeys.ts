@@ -8,12 +8,11 @@ import {
   type BrowsersCore,
   type PageEntry,
   signedIn,
-  siteOf,
   titleOf,
 } from "./browserRecord";
 import { browserCommand } from "./commandWords";
-import { type KeyRefusal, labelledNodes, soleKeyIn } from "./keyShapes";
-import { type BrowserNode, keysHidden, typedInto } from "./outline";
+import { type KeyRefusal, labelledNodes, type SoleKey, soleKeyIn } from "./keyShapes";
+import { type BrowserNode, frameHost, keysHidden, typedInto } from "./outline";
 
 /**
  * A key a signed-in page shows, moved into Secrets on the captain's press
@@ -53,12 +52,13 @@ type KeyPlace = {
 };
 
 type Found = Pick<KeyPlace, "shown" | "role"> & { value: string };
+type Refusal = KeyRefusal | "typed" | "open" | "not-hidden" | "gone" | "slow" | "no-site";
 
 // i18n-exempt: served to the asking crewmate, which reads English
 const LOOK = `Run ${browserCommand("snapshot")} for the page's refs now`;
 
 // i18n-exempt: served to the asking crewmate, which reads English
-const REFUSED: Record<KeyRefusal | "typed" | "open" | "not-hidden" | "gone" | "slow", string> = {
+const REFUSED: Record<Refusal, string> = {
   none: `Nothing in that line reads ${KEY_HIDDEN}, so nothing was asked. Point at the line whose own words read ${KEY_HIDDEN}: a key only in a link's address, a tooltip or a field's value cannot be moved this way.`,
   several: `That line hides more than one key, so nothing was asked: point at a line that shows one key alone, such as after opening that key's own page.`,
   joined:
@@ -70,10 +70,12 @@ const REFUSED: Record<KeyRefusal | "typed" | "open" | "not-hidden" | "gone" | "s
   broken:
     "The key there has spaces or line breaks inside, so it cannot be read whole off the page, and nothing was asked. Ask the captain on a card to keep it.",
   typed:
-    "That place is a field or an editable part of the page, whose text may be what someone typed, so it is never read out or moved and nothing was asked. If the page also shows the key as plain text, point there; otherwise ask the captain on a card to keep it.",
+    "That place is a field or an editable part of the page, or its name repeats words the page does not show there as its own text, which may be what someone typed, so it is never read out or moved and nothing was asked. If the page also shows the key as plain text, point there; otherwise ask the captain on a card to keep it.",
   open: `Your answers hide keys only once the captain has handed this browser back or it uses a saved sign-in, so nothing here reads ${KEY_HIDDEN} and nothing was asked.`,
   "not-hidden": `Nothing at that ref reads ${KEY_HIDDEN}, so nothing was asked. ${LOOK}.`,
   gone: `The page moved while it was read, so nothing was asked. ${LOOK}, then ask again.`,
+  "no-site":
+    "This page has no website address of its own, so the card could not name its site, and nothing was asked. If the site also shows the key on a page with an address, open that and point there; otherwise ask the captain on a card to keep it.",
   slow: "The page did not answer in time, so nothing was asked. Try again once it has settled.",
 };
 
@@ -84,7 +86,7 @@ const clipped = (text: string, max: number) =>
 /** A page's nodes in reading order, each with what it sits in. */
 class PageReading {
   readonly parents = new Map<string, BrowserNode>();
-  /** Every piece of text no one typed, outside any control, in reading order. */
+  /** Every piece of text outside a field or an editable part, a button's or link's own included, in reading order. */
   readonly text: BrowserNode[] = [];
   /** The pieces a line break comes just after. */
   private readonly broken = new Set<string>();
@@ -136,11 +138,18 @@ class PageReading {
   private runsOn(first: BrowserNode, second: BrowserNode): boolean {
     if (this.broken.has(first.id)) return false;
     if (this.parents.get(first.id) === this.parents.get(second.id)) return true;
-    const [a, b] = [first.box, second.box];
-    // Without both places on the window, text in one part of the page may run together.
+    if (this.frame(first) !== this.frame(second)) return false;
+    const [a, b] = [first.layout, second.layout];
+    // Where the browser gave no layout, text in one part of the page may run together.
     if (!a || !b) return this.part(first) === this.part(second);
     const sameLine = a.y < b.y + b.height && b.y < a.y + a.height;
     return sameLine && Math.abs(b.x - (a.x + a.width)) < TOUCHING_PX;
+  }
+
+  /** The frame a node is in: each frame's document measures from its own corner. */
+  private frame(node: BrowserNode): BrowserNode | undefined {
+    for (const one of this.around(node)) if (one !== node && one.frameUrl) return one;
+    return undefined;
   }
 
   /** The nearest thing the page names that holds a node; a plain wrapper is none. */
@@ -241,43 +250,39 @@ export class HiddenKeys {
   }
 
   /** The one hidden key at an element now, with the words its card shows, or why there is none. */
-  private async find(
-    browser: Browser,
-    entry: PageEntry,
-    target: number,
-  ): Promise<Found | keyof typeof REFUSED> {
+  private async find(browser: Browser, entry: PageEntry, target: number): Promise<Found | Refusal> {
     const raw = await this.nodesOf(entry);
     if (!raw) return "slow";
     const node = raw.find((one) => one.target === target);
     if (!node) return "not-hidden";
     const page = new PageReading(raw);
-    const around = [...page.around(node)];
-    if (around.some(typedInto)) return "typed";
-    const labelled = labelledNodes(raw).has(node.id);
-    const key = soleKeyIn(node.name, labelled, page.touching(node));
+    const site = frameHost(addressOf(browser, entry));
+    if (!site) return "no-site";
+    const labelled = labelledNodes(raw);
+    const key = soleKeyIn(node.name, labelled.has(node.id), page.touching(node));
     if (typeof key === "string") return key;
+    const piece = pieceShowing(page, node, labelled, key.value);
+    if (typeof piece === "string") return piece;
     const hidden = new Map(keysHidden(raw).nodes.map((one) => [one.id, one.name]));
-    const at = page.text.indexOf(node);
     const pieces: string[] = [];
-    // A control or heading holds its own text, which its line already says.
-    const own = new Set(
-      at < 0 ? page.text.filter((one) => [...page.around(one)].includes(node)) : [node],
-    );
-    const first = page.text.findIndex((one) => own.has(one));
-    for (let i = (first < 0 ? 0 : first) - 1; i >= 0 && pieces.length < BESIDE_PIECES; i -= 1) {
+    for (
+      let i = page.text.indexOf(piece.text) - 1;
+      i >= 0 && pieces.length < BESIDE_PIECES;
+      i -= 1
+    ) {
       const words = flat(hidden.get(page.text[i]?.id ?? "") ?? "");
       if (words) pieces.unshift(clipped(words, PIECE_SHOWN));
     }
-    const frame = around.find((one) => one.frameUrl)?.frameUrl;
-    const site = siteOf(addressOf(browser, entry));
+    // Only a web host is named: a frame's own `data:` address holds its whole content.
+    const frame = [...page.around(node)].map((one) => frameHost(one.frameUrl)).find(Boolean);
     return {
-      value: key.value,
+      value: piece.key.value,
       role: node.role,
       shown: {
         site,
-        ...(frame && siteOf(frame) !== site ? { frame: siteOf(frame) } : {}),
+        ...(frame && frame !== site ? { frame } : {}),
         title: clipped(flat(titleOf(browser, entry)), TITLE_SHOWN),
-        beside: clipped([...pieces, flat(key.line)].join(" · "), BESIDE_SHOWN),
+        beside: clipped([...pieces, flat(piece.key.line)].join(" · "), BESIDE_SHOWN),
       },
     };
   }
@@ -293,6 +298,29 @@ export class HiddenKeys {
       cancel?.();
     }
   }
+}
+
+/**
+ * The untyped text at an element that shows its key. The browser writes the
+ * text typed in a field into the name of whatever that field sits in or
+ * labels, such as a radio button, a heading or a table cell, so a name
+ * alone never says the page wrote the key.
+ */
+function pieceShowing(
+  page: PageReading,
+  node: BrowserNode,
+  labelled: ReadonlySet<string>,
+  value: string,
+): { text: BrowserNode; key: SoleKey } | KeyRefusal | "typed" {
+  let refused: KeyRefusal | undefined;
+  for (const text of page.text) {
+    if (![...page.around(text)].includes(node)) continue;
+    const key = soleKeyIn(text.name, labelled.has(text.id), page.touching(text));
+    if (typeof key !== "string") {
+      if (key.value === value) return { text, key };
+    } else if (key !== "none") refused ??= key;
+  }
+  return refused ?? "typed";
 }
 
 function sameWords(a: KeyPlace["shown"], b: KeyPlace["shown"]): boolean {

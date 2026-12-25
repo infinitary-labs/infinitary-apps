@@ -4768,7 +4768,7 @@
   {"said":{"m":"secretsBringCannotEmpty"},"words":"Empty in the source, so it cannot be kept."},
   {"said":{"m":"secretsBringCannotNotText"},"words":"Not text, so it cannot be kept."},
   {"said":{"m":"secretsBringCannotTooLarge"},"words":"Larger than 1 MB, so it cannot be kept."},
-  {"said":{"m":"secretsBringNote"},"words":"Infinitary reads the source itself and keeps only what you tick. No value is shown here."},
+  {"said":{"m":"secretsBringNote"},"words":"Infinitary runs the command or reads the file or page itself and keeps only what you tick. No value is shown here."},
   {"said":{"m":"secretsBringPageBeside"},"words":"Beside the key"},
   {"said":{"m":"secretsBringPageFine"},"words":"The crewmate never sees the key, only its name and reference. When you press, Infinitary reads the key again, and keeps nothing if the page changed. The website keeps its copy."},
   {"said":{"m":"secretsBringPageFrame"},"words":"In a frame from"},

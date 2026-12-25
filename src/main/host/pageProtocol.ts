@@ -4,6 +4,7 @@ import {
   applyDrawnTyped,
   applyMarks,
   applyScreen,
+  applyTextLayout,
   applyTyped,
   fullPageClip,
   marksFromSnapshot,
@@ -1093,11 +1094,12 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
             sessionId,
           );
+          const typed = applyDrawnTyped(
+            applyTyped(nodes, snapshot),
+            unreadTyped(snapshot, placed ? nodes : []),
+          );
           const marked = applyMarks(
-            applyDrawnTyped(
-              applyTyped(nodes, snapshot),
-              unreadTyped(snapshot, placed ? nodes : []),
-            ),
+            applyTextLayout(typed, snapshot),
             marksFromSnapshot(snapshot),
           );
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));

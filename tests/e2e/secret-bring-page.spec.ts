@@ -40,7 +40,8 @@ const PAGE_TITLE = "Keys · Production app";
 const LABEL = "API key secret";
 const REASON = "The website's deployment reads this key";
 
-const CONSOLE = `<!doctype html><html><head><title>${PAGE_TITLE}</title><style>
+/** A console page, with the markup it shows its key in. */
+const consoleWith = (key: string) => `<!doctype html><html><head><title>${PAGE_TITLE}</title><style>
 body{margin:0;padding:48px;font:16px/1.5 sans-serif;color:#1c2330;background:#f6f7f9}
 main{max-width:720px;padding:32px;background:white;border:1px solid #d9dde5;border-radius:8px}
 dt{margin-top:20px;font-weight:600}dd{margin:6px 0 0;display:flex;gap:8px;align-items:center}
@@ -48,17 +49,24 @@ code{padding:8px 12px;font:13px monospace;background:#eef0f4;border-radius:4px}b
 </style></head><body><main>
 <h1>Production app</h1>
 <p>Copy your key now. It is shown only once.</p>
-<dl><dt>${LABEL}</dt><dd><code id="key">Not made yet</code><button>Copy</button></dd></dl>
+${key}
+<p><label><input type="radio"> Use my own key: <input id="own"></label></p>
 <p><label>Card number <input id="card"></label></p>
 <p><label>Password <input id="password" type="password"></label></p>
 <div id="note" contenteditable="true" aria-label="Note"></div>
 </main></body></html>`;
 
-async function signedInConsole(launched: LaunchedApp, id: string) {
+const CONSOLE = consoleWith(
+  `<dl><dt>${LABEL}</dt><dd><code id="key">Not made yet</code><button>Copy</button></dd></dl>`,
+);
+/** Plain boxes that name no part of the page, as many consoles are built. */
+const PLAIN = `<div><div>${LABEL}</div><div id="key">Not made yet</div><div>Shown once</div></div>`;
+
+async function signedInConsole(launched: LaunchedApp, id: string, html = CONSOLE) {
   const { app, page } = launched;
   const site = createServer((_request, response) => {
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-    response.end(CONSOLE);
+    response.end(html);
   });
   await new Promise<void>((resolve) => site.listen(0, "127.0.0.1", resolve));
   const url = `http://127.0.0.1:${(site.address() as AddressInfo).port}/`;
@@ -106,17 +114,17 @@ async function signedInConsole(launched: LaunchedApp, id: string) {
     app,
     url,
     `(() => { const typed = ${JSON.stringify(TYPED)};
-    for (const id of ["card", "password"]) document.getElementById(id).value = typed;
+    for (const id of ["own", "card", "password"]) document.getElementById(id).value = typed;
     document.getElementById("note").textContent = typed; })()`,
   );
   await control("return");
-  const bring = async (ref: string, bringId: string) =>
+  const bring = async (ref: string, bringId: string, name = "Production app key") =>
     decode(
       await run(
         SECRETS_COMMAND,
         "bring",
         "--from",
-        JSON.stringify({ source: { page: ref }, secrets: [{ name: "Production app key" }] }),
+        JSON.stringify({ source: { page: ref }, secrets: [{ name }] }),
         "--reason",
         REASON,
         "--id",
@@ -128,7 +136,12 @@ async function signedInConsole(launched: LaunchedApp, id: string) {
 
 /** Written into the text already there: a redrawn element would be refused for itself, before its key is compared. */
 const showKey = (app: ElectronApplication, url: string, key: string) =>
-  onPage(app, url, `document.getElementById("key").firstChild.data = ${JSON.stringify(key)}`);
+  onPage(
+    app,
+    url,
+    `[document, ...Array.from(window, (frame) => frame.document)]
+      .map((one) => one.getElementById("key")).find(Boolean).firstChild.data = ${JSON.stringify(key)}`,
+  );
 
 const keptLabels = (app: ElectronApplication) =>
   app.evaluate(async () => {
@@ -168,12 +181,14 @@ test("the captain's press moves the key a page shows into Secrets, and a typed f
     const look = await f.run(BROWSER_COMMAND, "snapshot");
     const ref = hiddenKeyRef(look);
     expect(ref, look).toBeDefined();
-    // The card number, the password and the note each read hidden, and no ref but the key's moves.
-    expect(look.match(/\(value hidden\)$/gm), look).toHaveLength(3);
+    // The card number, the password, the note and a key typed beside a radio button each read
+    // hidden, the button's name repeats that key, and no ref but the page's own key's moves.
+    expect(look).toMatch(/radio "Use my own key: \[key hidden\]"/);
+    expect(look.match(/\(value hidden\)$/gm), look).toHaveLength(4);
     const others = [...look.matchAll(/\[(g\d+:e\d+)\]/g)]
       .map((found) => found[1] as string)
       .filter((other) => other !== ref);
-    expect(others.length, look).toBeGreaterThanOrEqual(3);
+    expect(others.length, look).toBeGreaterThanOrEqual(4);
     for (const other of others)
       expect(await f.bring(other, `not-a-key-${other.replace(":", "-")}`)).toMatchObject({
         bring: { state: "unavailable" },
@@ -200,6 +215,39 @@ test("the captain's press moves the key a page shows into Secrets, and a typed f
   } finally {
     await stopTaskBrowsers(page);
     await closeSite(f.site);
+    await launched.close();
+  }
+});
+
+test("a key in plain boxes, below the window or in the page's own frame, moves on the press", async () => {
+  const launched = await launchSecrets();
+  const { app, page } = launched;
+  const sites: Awaited<ReturnType<typeof signedInConsole>>["site"][] = [];
+  try {
+    for (const [where, html] of [
+      ["below", consoleWith(`<div style="height:2400px"></div>${PLAIN}`)],
+      // biome-ignore lint/plugin: the console's own frame is the subject here, not a card's or panel's.
+      ["frame", consoleWith(`<iframe srcdoc="${PLAIN.replaceAll('"', "&quot;")}"></iframe>`)],
+    ] as const) {
+      const f = await signedInConsole(launched, `bring-page-${where}`, html);
+      sites.push(f.site);
+      const look = await f.run(BROWSER_COMMAND, "snapshot", "--full");
+      expect(await f.bring(hiddenKeyRef(look) ?? "", where, `Key ${where}`), look).toMatchObject({
+        bring: { state: "waiting" },
+      });
+      const title = SECRET_BRING_CARD_WORDS.title(1, new URL(f.url).host);
+      await expect(cardBody(page, title).locator("[data-secret-bring-beside]")).toContainText(
+        LABEL,
+      );
+      await pressBring(page, title);
+      expect(decode(await f.run(SECRETS_COMMAND, "status", where))).toMatchObject({
+        bring: { state: "kept" },
+      });
+    }
+    expect((await keptLabels(app)).labels.sort()).toEqual(["Key below", "Key frame"]);
+  } finally {
+    await stopTaskBrowsers(page);
+    for (const site of sites) await closeSite(site);
     await launched.close();
   }
 });

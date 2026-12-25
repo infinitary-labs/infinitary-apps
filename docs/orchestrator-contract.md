@@ -345,8 +345,9 @@ Each input the first mate is served opens with one context, and a context carrie
   Flagged is a background job running, a stall, an unread steer, a computer out of reach or a restart not carried on from.
   An idle task whose heavy run waits in the heavy-run line is a line that says so:
   that run is its crewmate's background job from the moment its command starts,
-  so a job beside a line wait is read as the waiting run,
+  so the job counts as waiting only while its row says "waiting in line",
   and the row comes whole when the wait ends.
+  A task with one heavy run running and a second waiting stays whole.
   A line says the task's review state beside whatever else it waits on, since no other wait holds back a review that only the first mate can start.
   A line stands until its row changes, so it carries no elapsed time, and a wait on the task's open card ends with that card, which no change to the task's row would say.
   `open_card_lines` and `open_ask_lines` hold one line per open card and open message, every message included.

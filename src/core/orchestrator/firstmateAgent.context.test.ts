@@ -935,16 +935,26 @@ describe("INF-1712: a context carries what changed, and a fold's context brings 
   // tasks whose heavy run waited in a full line went whole, and took the context past its limit.
   it("says every idle task whose heavy run waits in a full line as a line, and keeps running and flagged ones whole", async () => {
     const idle = Array.from({ length: 75 }, (_, n) => `queued-${n}`);
-    const waiting = new Set([...idle, "no-job", "owed", "running-in-line", "carded", "stopped"]);
-    const jobs = new Set([...idle, "owed", "running-in-line", "carded", "job-alone", "stopped"]);
+    const waiting = new Set([
+      ...idle,
+      "no-job",
+      "owed",
+      "running-in-line",
+      "carded",
+      "stopped",
+      "one-of-two",
+    ]);
+    const jobs = new Set([...waiting, "job-alone"].filter((id) => id !== "no-job"));
     const joined = Date.now();
     const fixture = setup({
       seedTasks: [
-        ...[...idle, "no-job", "carded", "job-alone", "stopped", "quiet"].map((id) => ({
-          id,
-          title: `Check ${id}`,
-          status: "idle" as const,
-        })),
+        ...[...idle, "no-job", "carded", "job-alone", "stopped", "one-of-two", "quiet"].map(
+          (id) => ({
+            id,
+            title: `Check ${id}`,
+            status: "idle" as const,
+          }),
+        ),
         { id: "running-in-line", title: "Run the suite", status: "running" },
         // Each reported a version ready, which only the first mate can start the review of.
         { id: "owed", title: "Ship the upload", status: "idle" },
@@ -973,6 +983,21 @@ describe("INF-1712: a context carries what changed, and a fold's context brings 
               startedAt: joined,
             }
           : undefined,
+      // The task's oldest run, whatever its state: "one-of-two" has it running and a second waiting.
+      oldestLineJob: (id) =>
+        !waiting.has(id) && !jobs.has(id)
+          ? undefined
+          : {
+              jobId: `load:home:run-${id}`,
+              command: "heavy run on this computer",
+              startedAt: joined,
+              ...(waiting.has(id) && id !== "one-of-two"
+                ? {
+                    lineState: "waiting",
+                    waits: { computer: "this computer", ahead: 40, reason: "line" },
+                  }
+                : { lineState: "running" }),
+            },
       lineRun: (id): LoadRun | undefined =>
         waiting.has(id)
           ? {
@@ -1006,9 +1031,11 @@ describe("INF-1712: a context carries what changed, and a fold's context brings 
     await turn(fixture, "hello");
     session.emit({ type: "context_compacted" });
     const folded = (await turn(fixture, "after the fold")) as Record<string, unknown>;
-    // A job alone runs; a turn runs, waiting run or not; a restart not carried on is flagged.
+    // A job alone runs, and so does one beside a second run that waits; a turn runs, waiting run
+    // or not; a restart not carried on is flagged.
     expect((folded.crew as { task_id: string }[]).map((row) => row.task_id).sort()).toEqual([
       "job-alone",
+      "one-of-two",
       "running-in-line",
       "stopped",
     ]);

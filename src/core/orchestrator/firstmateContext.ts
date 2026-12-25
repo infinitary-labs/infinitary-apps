@@ -1739,8 +1739,9 @@ function nothingUnderWay(entry: CrewStatusEntry): boolean {
     !entry.away &&
     times?.stalledSince === undefined &&
     // A heavy run is its crewmate's background job from when its command starts, its wait in
-    // line included, so a job beside a line wait is read as that waiting run.
-    (times?.jobSince === undefined || times.line !== undefined) &&
+    // line included. A line wait alone does not say the job waits: a task can have one run
+    // running and a second in line.
+    (times?.jobSince === undefined || times.jobWaiting === true) &&
     !times?.calls?.length &&
     !times?.steersUnread
   );

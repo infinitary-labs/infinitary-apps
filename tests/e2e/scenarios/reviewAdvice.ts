@@ -41,6 +41,9 @@ export const REVIEW_ADVICE_BLOCKED_REASON = "the card names no file to read";
 export const REVIEW_ADVICE_PASS_WORDS = "Nothing else to fix, pass the review.";
 export const REVIEW_ADVICE_PASS_ANSWER = "Passing it; this question stays with you.";
 
+/** What the reviewer question says of an Advise press (`src/core/orchestrator/reviewerChoice.ts`). */
+const REVIEWER_QUESTION = "review_started: the person pressed the Advise button";
+
 const revisedBody = MOCK_REVIEW_ASK_CARD.body
   .replace(' value="change" data-inf-recommended', ' value="change"')
   .replace(
@@ -55,6 +58,9 @@ export const reviewAdvice: Scenario =
   () =>
   ({ body, isFirstmate, wantsStream, latestUserTail, hasToolResults }) => {
     if (isFirstmate || !wantsStream) return undefined;
+    // The reviewer question a press with words asks carries the builder's title,
+    // whose marker `reviewedTier` would take for the builder's own turn.
+    if (body.includes(REVIEWER_QUESTION)) return { text: "usual" };
     if (body.includes(REVIEW_ADVICE_BRIEF_OPENING)) {
       if (hasToolResults) return { text: "done" };
       if (body.includes(REVIEW_ADVICE_HOLD_WORDS)) return { held: true };

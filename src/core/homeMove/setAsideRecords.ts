@@ -1,8 +1,9 @@
-import { basename, join } from "node:path";
+import { basename, join, relative, sep } from "node:path";
 import { claudeSessionFolders } from "../claude/claudeTranscript";
 import { kindAt } from "../files/noFollow";
 import { ClaudeFiles, sessionIdsIn, textFilesUnder } from "../integrations";
 import { PASTED_TEXT_TAG } from "../overflow";
+import { appPathsFor, crewmateSessionsDir, firstmateConversationDirs } from "../paths";
 import { MOVED_AWAY_DIR } from "./record";
 import { foldersIn } from "./setAsideTasks";
 
@@ -31,21 +32,14 @@ export async function setAsideRecords(homeData: string): Promise<SetAsideRecord[
   return found;
 }
 
-/** Where a set-aside record's words are in text, as the live pass finds them (`SavedOutsideData`), with its long outputs. */
-const TEXT_FOLDERS = [
-  ["firstmate", "sessions"],
-  ["firstmate", "claude"],
-  ["supervision", "sessions"],
-  ["overflow"],
-] as const;
-
-/** The text files of a set-aside record; a text the person pasted is their own message and stays. */
+/** The text files of a set-aside record: its conversations and long outputs. A text the person pasted is their own message and stays. */
 export async function recordFiles(dir: string): Promise<string[]> {
   const files: string[] = [];
-  for (const folder of TEXT_FOLDERS) {
+  const paths = appPathsFor(dir);
+  for (const folder of [...firstmateConversationDirs(paths), paths.overflowDir]) {
     let at = dir;
     let real = true;
-    for (const name of folder) {
+    for (const name of relative(dir, folder).split(sep)) {
       at = join(at, name);
       real &&= (await kindAt(at)) === "folder";
     }
@@ -59,7 +53,7 @@ export async function recordFiles(dir: string): Promise<string[]> {
 
 /** The Claude sessions a set-aside record holds copies of. */
 export function recordSessions(dir: string): string[] {
-  return sessionIdsIn(join(dir, "firstmate", "claude"));
+  return sessionIdsIn(appPathsFor(dir).firstmateClaudeDir);
 }
 
 /** The Claude client on this computer, as a pass over what was set aside needs it. */
@@ -71,14 +65,21 @@ export type ClaudeClient = {
    * no copy of yet; absent where none lives.
    */
   currentSession?: () => string | null;
+  /**
+   * Whether the first mate living here cleans this task's conversation on
+   * this computer; absent where none lives. For a task that runs on another
+   * computer it asks that one, and its folder here is only a copy.
+   */
+  cleansHere?: (taskId: string) => boolean;
+  /** Whether a first mate lives here or is arriving, whose own app then cleans; absent where the pass is that app's. */
+  firstMateHere?: () => boolean;
 };
 
 /**
  * The Claude client's own files for conversations set aside on this
  * computer. A move copies them to the new home and leaves these, in every
- * login's folder. One a live record here holds too, such as that of a first
- * mate that came back or a task that still runs here, is that
- * conversation's own and goes by its own pass.
+ * login's folder. One live here too, such as that of a first mate that came
+ * back or a task that runs here, is left to that conversation's own pass.
  */
 export class LeftClaudeFiles {
   private listed: Promise<ClaudeFiles> | undefined;
@@ -89,10 +90,9 @@ export class LeftClaudeFiles {
   ) {}
 
   /** The files of these sessions of a task, or of the first mate with no `taskId`. */
-  async of(sessions: Iterable<string>, taskId?: string): Promise<string[]> {
+  async of(sessions: readonly string[], taskId?: string): Promise<string[]> {
     const files: string[] = [];
     for (const session of new Set(sessions)) {
-      if (await this.live(session, taskId)) continue;
       // Listed once, when a folder first needs it: a login holds thousands of project folders.
       this.listed ??= ClaudeFiles.list(claudeSessionFolders(this.client.terminalFolder()));
       files.push(...(await this.listed).filesOf(session));
@@ -100,16 +100,23 @@ export class LeftClaudeFiles {
     return files;
   }
 
-  private async live(session: string, taskId: string | undefined): Promise<boolean> {
-    if (session === this.client.currentSession?.()) return true;
-    const folders = taskId
-      ? [
-          ["crewmates", taskId, "sessions"],
-          ["work", "tasks", taskId, "sessions"],
-        ]
-      : [["firstmate", "claude"]];
-    for (const folder of folders)
-      if (await kindAt(join(this.homeData, ...folder, `${session}.jsonl`))) return true;
-    return false;
+  /** The sessions among these that are live here, whose files their own pass cleans. */
+  live(sessions: readonly string[], taskId?: string): string[] {
+    const paths = appPathsFor(this.homeData);
+    const folders =
+      taskId === undefined
+        ? [paths.firstmateClaudeDir]
+        : [
+            ...(this.client.cleansHere?.(taskId) ? [crewmateSessionsDir(paths, taskId)] : []),
+            join(this.homeData, "work", "tasks", taskId, "sessions"),
+          ];
+    const held = new Set(folders.flatMap((folder) => sessionIdsIn(folder)));
+    const current = this.client.currentSession?.();
+    return sessions.filter((session) => session === current || held.has(session));
+  }
+
+  /** Whether files read for these sessions may no longer be written, asked with nothing between it and the write. */
+  taken(sessions: readonly string[], taskId?: string): boolean {
+    return this.client.firstMateHere?.() === true || this.live(sessions, taskId).length > 0;
   }
 }

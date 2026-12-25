@@ -155,27 +155,43 @@ function computer(place: string) {
 
 type Computer = ReturnType<typeof computer>;
 
+/** What the first mate's computer holds of its own, and what happens there as the client's files are listed. */
+type Lives = {
+  currentSession?: string;
+  /** The task's record: the computer it runs on, null for this one; no record when absent. */
+  runsOn?: string | null;
+  whileRead?: () => void;
+};
+/** The computer that runs work on the first mate's list. */
+const STUDIO = "studio";
+
 /** The pass as each kind of computer runs it: the first mate's own, and one that runs work. */
 const RUNS = {
-  "the first mate's computer": async (
-    at: Computer,
-    until: number,
-    currentSession: string | null = null,
-  ) =>
+  "the first mate's computer": async (at: Computer, until: number, lives: Lives = {}) =>
     [
       ...(await homeSetAsideWords(
         at.homeData,
         { inReach: () => false, version: () => undefined, ask: async () => ({ tasks: [] }) },
-        { list: () => [] },
+        { list: () => [{ id: STUDIO, kind: "work" }] },
         () => LATER_AT,
-        { terminalFolder: () => at.terminal, currentSession: () => currentSession },
+        {
+          terminalFolder: () => {
+            lives.whileRead?.();
+            return at.terminal;
+          },
+          currentSession: () => lives.currentSession ?? null,
+        },
+        () => (lives.runsOn === undefined ? undefined : { deviceId: lives.runsOn }),
       ).delete(due(until))),
     ].sort(),
-  "a computer that runs work": async (at: Computer, until: number) =>
+  "a computer that runs work": async (at: Computer, until: number, lives: Lives = {}) =>
     setAsideWordsOrders[SET_ASIDE_WORDS_ORDER].response
       .parse(
         await setAsideWordsOnWork(join(at.homeData, "work"), () => {}, {
-          terminalFolder: () => at.terminal,
+          terminalFolder: () => {
+            lives.whileRead?.();
+            return at.terminal;
+          },
         })([due(until)]),
       )
       .tasks.sort(),
@@ -236,11 +252,18 @@ describe("words from outside in a first mate's record set aside", () => {
       gone: (at: Computer) => [at.uncopied, at.taskClient],
     },
     "the first mate's, before its first copy": {
-      session: UNCOPIED,
+      currentSession: UNCOPIED,
       kept: (at: Computer) => [at.uncopied],
       gone: (at: Computer) => [...Object.values(at.firstmateClient), at.taskClient],
     },
     "a task's on the first mate's computer": {
+      runsOn: null,
+      record: `crewmates/${TASK}/sessions/${TASK_SESSION}.jsonl`,
+      kept: (at: Computer) => [at.taskClient],
+      gone: (at: Computer) => [...Object.values(at.firstmateClient), at.uncopied],
+    },
+    "a task's whose computer left the first mate's list": {
+      runsOn: "a computer no longer listed",
       record: `crewmates/${TASK}/sessions/${TASK_SESSION}.jsonl`,
       kept: (at: Computer) => [at.taskClient],
       gone: (at: Computer) => [...Object.values(at.firstmateClient), at.uncopied],
@@ -254,15 +277,14 @@ describe("words from outside in a first mate's record set aside", () => {
   it.each(Object.keys(LIVE) as (keyof typeof LIVE)[])(
     "leave the client's files of a conversation that is live here to its own pass: %s",
     async (name) => {
-      const live: {
+      const live: Lives & {
         record?: string;
-        session?: string;
         kept: (at: Computer) => string[];
         gone: (at: Computer) => string[];
       } = LIVE[name];
       const at = computer("move-1");
       if (live.record) put(join(at.homeData, live.record), LINES);
-      await RUNS["the first mate's computer"](at, LATER_AT + DAY, live.session);
+      await RUNS["the first mate's computer"](at, LATER_AT + DAY, live);
       expect(live.kept(at).map((file) => readFileSync(file, "utf8").includes(WORDS))).toEqual(
         live.kept(at).map(() => true),
       );
@@ -273,6 +295,97 @@ describe("words from outside in a first mate's record set aside", () => {
         expect(readFileSync(join(at.homeData, live.record), "utf8")).toContain(WORDS);
     },
   );
+
+  it.each([STUDIO, undefined])(
+    "go from the client's files of a task whose folder here is only a copy: it runs on %s",
+    async (runsOn) => {
+      const at = computer("move-1");
+      const copy = put(
+        join(at.homeData, `crewmates/${TASK}/sessions/${TASK_SESSION}.jsonl`),
+        LINES,
+      );
+      await RUNS["the first mate's computer"](at, LATER_AT + DAY, { runsOn });
+      expect(readFileSync(at.taskClient, "utf8")).not.toContain(WORDS);
+      expect(readFileSync(copy, "utf8")).toContain(WORDS);
+    },
+  );
+
+  it("go from a conversation's client files once it is no longer live here", async () => {
+    const at = computer("move-1");
+    put(join(at.homeData, `crewmates/${TASK}/sessions/${TASK_SESSION}.jsonl`), LINES);
+    await RUNS["the first mate's computer"](at, LATER_AT + DAY, { runsOn: null });
+    expect(readFileSync(at.taskClient, "utf8")).toContain(WORDS);
+    await RUNS["the first mate's computer"](at, LATER_AT + DAY, { runsOn: STUDIO });
+    expect(readFileSync(at.taskClient, "utf8")).not.toContain(WORDS);
+  });
+
+  const COMES_BACK: {
+    name: string;
+    on: keyof typeof RUNS;
+    runsOn?: null;
+    file: string;
+    kept: (at: Computer) => string[];
+  }[] = [
+    {
+      name: "a first mate that lives there",
+      on: "a computer that runs work",
+      file: "firstmate.db",
+      kept: (at) => [...Object.values(at.firstmateClient), at.uncopied, at.taskClient],
+    },
+    {
+      name: "a first mate still arriving",
+      on: "a computer that runs work",
+      file: "work/home-arriving/move-2/arriving.json",
+      kept: (at) => [...Object.values(at.firstmateClient), at.uncopied, at.taskClient],
+    },
+    {
+      name: "a task that runs here again",
+      on: "the first mate's computer",
+      runsOn: null,
+      file: `crewmates/${TASK}/sessions/${TASK_SESSION}.jsonl`,
+      kept: (at) => [at.taskClient],
+    },
+  ];
+  it.each(COMES_BACK)(
+    "stay in the client's files of $name since the folder was looked at",
+    async ({ on, runsOn, file, kept }) => {
+      const at = computer("move-1");
+      const back = join(at.homeData, file);
+      await RUNS[on](at, LATER_AT + DAY, { runsOn, whileRead: () => put(back, LINES) });
+      expect(existsSync(back)).toBe(true);
+      expect(kept(at).map((each) => readFileSync(each, "utf8").includes(WORDS))).toEqual(
+        kept(at).map(() => true),
+      );
+
+      // The folder is read again by the next pass, once nothing live holds them.
+      rmSync(back);
+      await RUNS[on](at, LATER_AT + DAY);
+      expect(kept(at).map((each) => readFileSync(each, "utf8").includes(WORDS))).toEqual(
+        kept(at).map(() => false),
+      );
+    },
+  );
+
+  it("go from a database an earlier version left, before a run kept its events and what it found", async () => {
+    const at = computer("move-1");
+    const file = join(at.aside, "firstmate.db");
+    const db = new Database(file);
+    for (const column of ["events", "found"])
+      db.exec(`ALTER TABLE schedule_runs DROP COLUMN ${column}`);
+    db.close();
+    await RUNS["a computer that runs work"](at, LATER_AT + DAY);
+    const left = new Database(file, { readonly: true });
+    const texts = left
+      .prepare("SELECT prompt AS text FROM schedule_runs UNION ALL SELECT payload FROM inbox")
+      .pluck()
+      .all() as string[];
+    left.close();
+    expect(texts.map((text) => [text.includes(WORDS), text.includes(OWN)])).toEqual([
+      [false, true],
+      [false, true],
+      [false, true],
+    ]);
+  });
 
   it("go from the files while the database cannot be read, and from it once it can", async () => {
     const at = computer("move-1");

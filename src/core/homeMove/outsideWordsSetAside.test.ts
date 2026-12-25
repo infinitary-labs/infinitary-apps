@@ -146,6 +146,7 @@ function home(computers: ReturnType<typeof computer>[] = []) {
         },
         () => clock.now,
         NO_CLIENT,
+        (taskId) => tasks.get(taskId),
       ),
       scheduleStore: { rewriteRuns: () => 0 },
       inbox: { rewritePending: () => 0 },

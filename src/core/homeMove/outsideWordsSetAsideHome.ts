@@ -7,6 +7,7 @@ import {
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { type OutsideDue, READ_HOUR_MS, type SetAsideOutside } from "../integrations";
 import type { WorkDevices } from "../placed/workDevices";
+import type { TaskRecord } from "../storage/taskRecords";
 import { SetAsideWords } from "./outsideWordsSetAside";
 import type { ClaudeClient } from "./setAsideRecords";
 import { removeSetAsideSignIns } from "./setAsideTasks";
@@ -115,18 +116,25 @@ export function homeSetAsideWords(
   work: Pick<WorkDevices, "ask" | "inReach" | "version">,
   devices: { list(): readonly Pick<DeviceView, "id" | "kind">[] },
   now: () => number,
-  client: ClaudeClient,
+  client: Omit<ClaudeClient, "cleansHere" | "firstMateHere">,
+  task: (taskId: string) => Pick<TaskRecord, "deviceId"> | undefined,
 ): SetAsideOutside {
   const log = (line: string) => console.warn(`[infinitary] ${line}`);
   void removeSetAsideSignIns(homeData);
+  const computers = () =>
+    devices
+      .list()
+      .filter((device) => deviceRunsWork(device.kind))
+      .map((device) => device.id);
+  // As `SavedOutsideData` visits a task: one on a computer no longer on the list has only its copy here.
+  const cleansHere = (taskId: string) => {
+    const record = task(taskId);
+    return record !== undefined && !computers().some((id) => id === record.deviceId);
+  };
   return new SetAsideEverywhere({
-    here: new SetAsideWords(homeData, log, client),
+    here: new SetAsideWords(homeData, log, { ...client, cleansHere }),
     work,
-    computers: () =>
-      devices
-        .list()
-        .filter((device) => deviceRunsWork(device.kind))
-        .map((device) => device.id),
+    computers,
     now,
     log,
   });

@@ -976,10 +976,14 @@ export async function startHomeDevices(options: {
     privacyWatch,
     signIns: deviceSignIns,
     setAsideWords: (now, currentSession) =>
-      homeSetAsideWords(paths.userData, workDevices, devices, now, {
-        terminalFolder: defaultClaudeConfigDir,
-        currentSession,
-      }),
+      homeSetAsideWords(
+        paths.userData,
+        workDevices,
+        devices,
+        now,
+        { terminalFolder: defaultClaudeConfigDir, currentSession },
+        (taskId) => tasks.get(taskId),
+      ),
     takesNoWorkUntilUpdated: (deviceId) => computers?.takesNoWorkUntilUpdated(deviceId) === true,
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,
     restartingOf: (deviceId) => computers?.restartingOf(deviceId) === true,

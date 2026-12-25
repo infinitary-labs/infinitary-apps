@@ -949,6 +949,7 @@ export class CrewSupervisor {
         : {}),
       browserWithCaptain: (taskId) => options.browsers?.withCaptain(taskId) === true,
     });
+    this.ladder.watchCloses();
     this.postures = new WorkPostures(options, {
       now: this.now,
       witnesses: (taskId, at) => this.ladder.witnesses(taskId, at),

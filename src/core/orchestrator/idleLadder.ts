@@ -340,8 +340,15 @@ export class IdleLadder {
       checkCutOffs: () => this.checkCutOffs(),
       reconcileTask: (taskId, now) => this.reconcileIdleTask(taskId, now),
     });
+  }
+
+  /**
+   * Tells each close's unanswered request. The host's own ladder alone calls
+   * this: a ladder built only to read facts must send nothing.
+   */
+  watchCloses(): void {
     // The wake writes, so it runs after the close's notification, never inside it.
-    host.tasks.onChange((change) => {
+    this.host.tasks.onChange((change) => {
       for (const id of closedIn(change)) queueMicrotask(() => this.tellClosedAsk(id));
     });
   }

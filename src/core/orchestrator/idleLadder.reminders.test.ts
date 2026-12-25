@@ -183,7 +183,8 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       declared: { needsFirstmate?: string } = {},
     ) {
       const { supervisor, crewmate, specs, taskId } = harness;
-      await supervisor.steer.steerCrewmate(taskId, "The change under review moved. Read it again.");
+      // The app's own steer: one from the first mate would be its act.
+      await supervisor.steer.steerInternal(taskId, "The change under review moved.", SUPERVISOR_STEER);
       await settle();
       specs.at(-1)?.onReport?.("Read it again.", undefined, declared);
       await endTurn(crewmate, taskId);
@@ -241,7 +242,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     it("keeps its two when a later report says the work is finished", async () => {
       const harness = await askedThenMovedOn();
       const { ops, supervisor, crewmate, specs, taskId, at } = harness;
-      await supervisor.steer.steerCrewmate(taskId, "Anything left?");
+      await supervisor.steer.steerInternal(taskId, "Anything left?", SUPERVISOR_STEER);
       await settle();
       specs.at(-1)?.onReport?.("Nothing left.", undefined, { finished: true });
       await endTurn(crewmate, taskId);

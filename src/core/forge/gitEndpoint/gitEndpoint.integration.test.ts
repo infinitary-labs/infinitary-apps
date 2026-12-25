@@ -644,7 +644,9 @@ describe("a task that moved to another computer", () => {
       expect(before.stderr).toContain(
         "refused: this task did not create or declare tmp/made-before-move",
       );
-      expect(arrived.created).toEqual({ [`${HOST}/o/r`]: ["tmp/made-before-move"] });
+      // Every branch this task made through the endpoint it left, earlier cases' included.
+      expect(arrived.created).toEqual(route.endpoint.createdBy(TASK));
+      expect(arrived.created?.[`${HOST}/o/r`]).toContain("tmp/made-before-move");
       landed.carryCreated(TASK, arrived.created ?? {});
       await git(["commit", "-q", "--allow-empty", "-m", "after the move"], run.client, env);
       const update = await git(
@@ -668,7 +670,7 @@ describe("a task that moved to another computer", () => {
       expect(remoteRefs()).not.toContain("refs/heads/tmp/made-before-move");
       // Kept across a restart of the endpoint where it landed.
       expect(JSON.parse(readFileSync(join(run.dir, "landed", "created.json"), "utf8"))).toEqual({
-        [TASK]: { [`${HOST}/o/r`]: ["tmp/made-before-move"] },
+        [TASK]: arrived.created,
       });
     } finally {
       landed.close();

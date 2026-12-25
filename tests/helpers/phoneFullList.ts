@@ -57,6 +57,12 @@ export function phoneFullList(core: Core) {
         core.services.supervisor.closeCard(card, { kind: "crewmate", taskId: task }, "Full list");
     raised = [];
   };
+  /** The first card behind the ones a run decides. */
+  const behind = () => {
+    const card = raised[FRONT];
+    if (!card) throw new Error("The full list is not raised yet");
+    return card;
+  };
   // Answers nothing required, so a throw toward the main choice decides it.
   const front = () => revisedCardBody("folded-marked").replaceAll(" required", "");
   return {
@@ -64,7 +70,7 @@ export function phoneFullList(core: Core) {
       // A thread message on the card named, or on one put aside that no phone shows.
       const thread = /^POST full-list-thread(?::(.+))?$/.exec(command);
       if (thread) {
-        cards.addMessage(thread[1] ?? raised[FRONT].card, "crewmate", "I read the harbour log again.");
+        cards.addMessage(thread[1] ?? behind().card, "crewmate", "I read the harbour log again.");
         return { ok: true };
       }
       switch (command) {
@@ -85,7 +91,7 @@ export function phoneFullList(core: Core) {
         case "POST full-list-card":
           return { card: raise(front()) };
         case "POST full-list-line":
-          core.services.tasks.turns.recordReport(raised[FRONT].task, {
+          core.services.tasks.turns.recordReport(behind().task, {
             text: "Read the pier's own copy of the tide table and compared it line by line.",
             summary: "Compared the pier's tide table",
           });

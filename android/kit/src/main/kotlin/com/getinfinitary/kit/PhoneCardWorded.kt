@@ -3,7 +3,7 @@ package com.getinfinitary.kit
 import kotlinx.serialization.json.JsonElement
 
 /**
- * One card's words in the phone's language, each worked out once (docs/android.md, "What may run on the UI thread"):
+ * One card's words in the phone's language, each worked out once (docs/android/ui-thread.md):
  * finding the facts they were saved from searches the card's whole body. Every copy of a card shares one, and so does the
  * same card in the next push (`PhoneFrame`). The body never changes under it, since a card with another body is another
  * value.

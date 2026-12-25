@@ -106,7 +106,7 @@ try {
   simctl(["io", simulator, "screenshot", join(out, "end.png")]);
   const choices = await post("full-list-choices");
   writeFileSync(join(out, "readings.json"), `${JSON.stringify({ app: resolve(app), list, choices, readings }, null, 1)}\n`);
-  const median = (values: number[]) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
+  const median = (values: number[]) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
   for (const act of new Set(readings.map((reading) => reading.act))) {
     const longest = readings.filter((reading) => reading.act === act).map((reading) => reading.longest);
     const drew = readings.filter((reading) => reading.act === act).map(({ drawn }) => drawn.card ?? 0);

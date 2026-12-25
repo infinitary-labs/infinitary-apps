@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * INF-17652's approved plan, from the captain's "when something new arrives in the background ... the UI thread needs to
  * stay focused on user interactions": what arrives draws the workspace and a card's page again only when it changes what
- * they show (docs/android.md, "What may run on the UI thread"). It counts draws on the iPhone kit's own Home fixture and
+ * they show (docs/android/ui-thread.md). It counts draws on the iPhone kit's own Home fixture and
  * its recorded board, and never reads a clock.
  */
 @RunWith(RobolectricTestRunner::class)

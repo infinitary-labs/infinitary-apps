@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The part of one of the session's records a page shows, which draws the page again only when that part changes, never at
- * every arrival (docs/android.md, "What may run on the UI thread"). `part` is kept from the first composition with these
+ * every arrival (docs/android/ui-thread.md). `part` is kept from the first composition with these
  * `keys`, so name in them whatever else it reads.
  */
 @Composable

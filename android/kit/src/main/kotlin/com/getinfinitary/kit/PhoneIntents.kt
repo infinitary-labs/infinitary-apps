@@ -276,7 +276,12 @@ class PhoneIntentLedger {
 
 /** What the screens show: the home's snapshot with the pending intents drawn over it in the order sent. */
 object PhoneIntentFold {
-    fun cards(synced: List<PhoneCard>, intents: List<PhoneIntent>): List<PhoneCard> {
+    /**
+     * `shown` is the list on screen: a fold makes its card anew each time and a page draws again for a new object, so a
+     * card equal to the one shown stays that one.
+     */
+    fun cards(synced: List<PhoneCard>, intents: List<PhoneIntent>, shown: List<PhoneCard> = emptyList()): List<PhoneCard> {
+        val held = shown.associateBy { it.id }
         var cards = synced
         for (intent in intents) {
             when (val kind = intent.kind) {
@@ -290,7 +295,7 @@ object PhoneIntentFold {
                 else -> {}
             }
         }
-        return cards
+        return cards.map { card -> held[card.id]?.takeIf { it == card } ?: card }
     }
 
     /** A reply's words join its thread as the person's, marked `sending`, as the thread push will carry them. */

@@ -109,7 +109,7 @@ class HomeBenchmarks {
 
     /**
      * INF-17652's approved plan: "a timed arrival and a sent choice on request". The UI thread's work in one frame is its
-     * `Choreographer#doFrame` section, whose longest is held to 16.7 ms (docs/android.md, "What may run on the UI thread").
+     * `Choreographer#doFrame` section, whose longest is held to 16.7 ms (docs/android/ui-thread.md).
      */
     private val holds = listOf(FrameTimingMetric(), TraceSectionMetric("Choreographer#doFrame%", TraceSectionMetric.Mode.Max))
 

@@ -36,7 +36,7 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
     const part = { stream: STREAM, seq: 1, at: 1 };
     await cross();
     await keeper.answer(STANDBY_FULL_ORDER, [{ ...part, part: 0, last: false, files: [file] }]);
-    expect(unsharedBytes(join(at, "incoming", "tasks", "a"))).toBe(0);
+    expect(await unsharedBytes(join(at, "incoming", "tasks", "a"))).toBe(0);
     await keeper.answer(STANDBY_FULL_ORDER, [{ ...part, part: 1, last: true, files: [] }]);
 
     await cross();
@@ -49,7 +49,7 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
       ]),
     ).toEqual({ ok: true, stream: STREAM, seq: 2 });
     const put = join(at, STANDBY_COPY, "tasks", "b");
-    expect(unsharedBytes(put)).toBe(0);
+    expect(await unsharedBytes(put)).toBe(0);
     expect(readFileSync(put).equals(bytes)).toBe(true);
   });
 
@@ -63,7 +63,7 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
     const unshared: number[] = [];
     const sender = new CopySender({
       ask: async () => {
-        unshared.push(unsharedBytes(abs));
+        unshared.push(await unsharedBytes(abs));
         return { kept: 0 };
       },
       packs: true,

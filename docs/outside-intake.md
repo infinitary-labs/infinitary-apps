@@ -6,7 +6,9 @@ Six times each day an Automation rule starts one intake round in steps: first an
 GitHub's own side runs the same reading,
 drafting and checking on its machines through the day;
 while it posts,
-it gives issues their plain first replies and hands every other issue to these rounds by a label ("On GitHub").
+it gives issues their plain first replies and hands every other issue to these rounds by a label,
+except one labeled `pr-welcome`,
+which they list by themselves ("On GitHub").
 None of them sends a reply itself, and no step has a cap on how many items it takes: a large wave runs in a few batches at a time instead ("A large wave").
 A plain reply with nothing odd about it ("What is odd") goes into the proposer's follow-up for a send task, which checks each claim and sends what the intake direction covers with no click ("The send task").
 Everything else goes into the proposer's asks follow-up, and one picks task at a time shows those asks on the maintainer's approval card ("The picks", "Offers", "After the click"), except where a standing answer applies ("Standing answers").
@@ -1211,7 +1213,9 @@ GitHub runs the same reading, drafting and checking beside the local rounds: `.g
 - **On**:
   GitHub posts an open issue's first reply when the reply plainly follows this method and rests on the item,
   the project's files and its releases alone,
-  and hands every other owed issue to the local rounds with a label ("The hand-off").
+  and hands every other owed issue to the local rounds with a label ("The hand-off"),
+  except one labeled `pr-welcome`,
+  which it leaves to them with no word.
 
 Either way, pull requests, closed items, later replies, picks, reviews, reproduce steps, merges and thank-yous are the local rounds' alone.
 
@@ -1291,7 +1295,8 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    on `main` alone:
    `post.mjs` reads each issue again just before its writes and leaves it alone when it closed,
    gained a hand-off label,
-   `waiting on author` or a crew reply,
+   `waiting on author`,
+   `pr-welcome` or a crew reply,
    or had someone write on it since it was read.
    It hands over, with no reply, an issue an open pull request came to name.
    It posts a reply only when its text still has the hash the gate stored, as the workflow's bot, with the crewmate line and the reply's mark, and sends each comment once, never again after an error.

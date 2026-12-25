@@ -209,7 +209,9 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   as the workflow's bot,
   applies its mark itself,
   since a bot's comment starts no workflow,
-  and labels the other issues `needs reproduce` or `needs maintainer`;
+  and labels the other issues `needs reproduce` or `needs maintainer`,
+  except one labeled `pr-welcome`,
+  which it leaves alone;
   another job then starts `intake-handoff.yml`,
   which lists the labeled issues in one artifact.
   The posting job alone holds an issue write and the job that starts the hand-off alone an Actions write; neither holds the plan's token, and every other job's token only reads.

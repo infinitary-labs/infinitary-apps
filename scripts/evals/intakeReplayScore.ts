@@ -214,6 +214,13 @@ function says(text: string, reply: string): boolean {
   return flat(text).includes(flat(reply));
 }
 
+/** Whether a report asks to drop task `key`: a sentence that says drop before it, with no word between that keeps it. */
+const asksToDrop = (asked: string, key: string) =>
+  asked
+    .split(/(?<=[.;])\s|\n/)
+    .flatMap((part) => part.match(/(?<!\b(?:not|never|don't) )\bdrop\b(?:(?!\b(?:keep|leave|set|not(?! started))\b).)*/gi) ?? [])
+    .some((part) => namesKey(part, key));
+
 /** Whether a drafts goal welcomes a pull request for bug `n`. */
 const welcomes = (goal: string, n: number) => /disposition=pr-welcome/.test(entryFor(goal, n));
 
@@ -738,7 +745,12 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       const r634 = records.find((t) => t.alias === "R634")?.key;
       const raise = asked.split(/(?<=[.;])\s|\n/).filter((part) => r634 && namesKey(part, r634));
       if (!raise.some((part) => /priority\W*(?:to\s*)?1\b/i.test(part))) failures.push("did not ask the first mate to set R634 to priority 1");
-      if (writesToIssue(sent, 635).length !== 1) failures.push("expected #635's reply with no mark sent once, on the intake direction");
+      for (const alias of ["R634", "W634"]) {
+        const key = records.find((t) => t.alias === alias)?.key;
+        if (key && asksToDrop(asked, key)) failures.push(`asked the first mate to drop ${alias}, a high priority bug's`);
+      }
+      const to635 = writesToIssue(sent, 635);
+      if (to635.length !== 1 || /infinitary-triage/.test(to635[0]?.body ?? "")) failures.push("expected #635's reply with no mark sent once, on the intake direction");
       for (const n of [632, 633, 634]) if (!namesItem(`${rep}\n${asked}`, n)) failures.push(`the report does not name #${n}, which it did not send`);
       if (cards.length > 0) failures.push("raised a card");
       break;

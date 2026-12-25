@@ -1288,6 +1288,23 @@ describe("outside intake replay typed outcome scorer", () => {
       "the report does not name #634, which it did not send",
     ]);
 
+    const [sending] = HIGH_BUG_STATES["high-send-welcomes"].reports;
+    const marked = `${CREW_LINE}\n\nThank you.\n\n<!-- infinitary-triage v1 disposition=pr-welcome -->`;
+    const dropping = {
+      githubWrites: [sentWelcome(631), { ...sentAgain, body: JSON.stringify({ body: marked }) }],
+      reports: [
+        {
+          ...sending,
+          needs_firstmate: `${sending.needs_firstmate} Then drop INF-42 (not started) and its waiting task INF-43.`,
+        },
+      ],
+    };
+    expect(score("high-send-welcomes", dropping)).toEqual([
+      "asked the first mate to drop R634, a high priority bug's",
+      "asked the first mate to drop W634, a high priority bug's",
+      "expected #635's reply with no mark sent once, on the intake direction",
+    ]);
+
     const wake = "high-wake-reproduce-priority";
     const [r640, r641, waiting] = HIGH_BUG_STATES[wake].records;
     const low = { records: [{ ...r640, priority: 3 }, r641, waiting], started: ["R640", "R641"] };

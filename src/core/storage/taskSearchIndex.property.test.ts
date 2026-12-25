@@ -724,15 +724,25 @@ describe("the window's search of earlier work (INF-8383 part 2)", () => {
   it("lists what it found before the index first, in the same order, then other finished work, and never a task the board lists", () => {
     const rng = mulberry32(SEED + 7);
     const reached = { before: 0, added: 0, cut: 0, keys: 0, keyMoved: 0 };
-    for (let round = 0; round < 30; round++) {
+    for (let round = 0; round < 60; round++) {
       const w = world();
       const ids: string[] = [];
+      // Filed work often names another task by its key, so a typed key finds more than its own task.
+      for (let at = 0; at < 12; at++) {
+        const id = `filed-${at}`;
+        const named = rng() < 0.5 ? w.tasks.get(pick(rng, ids) ?? "")?.key : undefined;
+        const title = [sentence(rng, 2), ...(named ? [named] : [])].join(" ");
+        seedTask(w.tasks, { id, title, goal: sentence(rng, 6), status: "running" });
+        ids.push(id);
+      }
       for (let step = 0; step < 60; step++) {
         write(w, rng, ids);
-        const id = pick(rng, ids);
-        const record = id ? w.tasks.get(id) : undefined;
-        if (record && !TaskService.isClosed(record) && rng() < 0.35)
-          w.tasks.close(record.id, { status: "done", reason: "finished", actor: "host" });
+      }
+      // Finished in a random order, some left live.
+      for (const id of [...ids].sort(() => rng() - 0.5)) {
+        const record = w.tasks.get(id);
+        if (record && !TaskService.isClosed(record) && rng() < 0.8)
+          w.tasks.close(id, { status: "done", reason: "finished", actor: "host" });
       }
       w.index.catchUpAll();
       const closes = (
@@ -740,18 +750,20 @@ describe("the window's search of earlier work (INF-8383 part 2)", () => {
           .prepare("SELECT closed_at FROM tasks WHERE closed_at IS NOT NULL ORDER BY closed_at")
           .all() as { closed_at: number }[]
       ).map((row) => row.closed_at);
-      // A week that starts among the closes, so the board lists some of the finished work.
-      const recentFrom = pick(rng, closes) ?? 0;
+      // A week that starts among the later closes, so the board lists some of the finished work.
+      const recentFrom = pick(rng, closes.slice(Math.floor(closes.length / 2))) ?? 0;
       const rows = beyondBoard(w, recentFrom);
       for (let query = 0; query < 10; query++) {
         const kind = rng();
         const text =
-          kind < 0.15 && rows.length > 0
+          kind < 0.25 && rows.length > 0
             ? (pick(rng, rows).key ?? "")
-            : kind < 0.3
+            : kind < 0.4
               ? pick(rng, WORDS).slice(0, 3)
-              : sentence(rng, 1 + Math.floor(rng() * 3));
-        const limit = rng() < 0.3 ? 1 + Math.floor(rng() * 4) : 50;
+              : kind < 0.7
+                ? pick(rng, WORDS)
+                : sentence(rng, 2 + Math.floor(rng() * 2));
+        const limit = rng() < 0.4 ? 1 + Math.floor(rng() * 2) : 50;
         const typed = rows.find((row) => row.key === text)?.id;
         const held = earlierBefore(rows, text);
         const before = typed ? [typed, ...held.filter((id) => id !== typed)] : held;

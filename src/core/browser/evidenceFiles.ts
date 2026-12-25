@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { chmodSync, closeSync, mkdirSync, openSync, rmSync } from "node:fs";
-import { chmod, open, rename, rm, writeFile } from "node:fs/promises";
+import { access, chmod, open, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
 import { type Said, said } from "@shared/i18n/said";
 import { cutText } from "@shared/textCut";
@@ -164,7 +164,9 @@ export function saveDownload(
           console.warn(
             `[task-browser] could not read a download for keys: ${error instanceof Error ? error.message : String(error)}`,
           );
-          return writeFile(path, UNREAD_COPY)
+          // Never over a file that already moved there whole.
+          return access(held)
+            .then(() => writeFile(path, UNREAD_COPY))
             .catch(() => undefined)
             .then(() => {
               finished(`${words}. ${UNREAD_DOWNLOAD_WORDS}`);
@@ -219,7 +221,12 @@ async function handOver(held: string, path: string): Promise<boolean> {
     await rename(hidden ? copy : held, path);
     return hidden;
   } finally {
-    await rm(copy, { force: true });
+    // The file is in place by now, so what is left over must not fail it.
+    await rm(copy, { force: true }).catch((error: unknown) =>
+      console.warn(
+        `[task-browser] could not remove a download's working copy: ${error instanceof Error ? error.message : String(error)}`,
+      ),
+    );
   }
 }
 

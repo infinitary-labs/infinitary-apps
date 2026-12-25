@@ -429,7 +429,7 @@ It holds for a download that starts while the captain holds the browser, or once
 - The next answer waits up to 5 seconds for a finished file to be read (`DOWNLOAD_READ_WAIT_MS`), so it says where the file is; past that it says the file is still downloading, and a later answer names its place.
 
 What is a key is the page's rule (`hidePageKeys`), and a file's own ways to label one are added in `src/core/browser/downloadKeys.ts`: a setting's name (`API_SECRET=`, `"client_secret":`), the name in a name and value pair, a table's heading for every row under it, a line or cell just before, a list under a label to its end, and a private key block, whose every line is hidden, a commented one and an OpenVPN static key included.
-Recovery and backup codes are hidden too, though they are far shorter than a key: where words in the file or its name say so, a line, cell or list of nothing but codes reads hidden, while dates and other numbers read.
+Recovery and backup codes are hidden too, though they are far shorter than a key: where words in the file or its name say so, a line, cell or list of nothing but codes reads hidden; dates and short numbers read, and a longer number beside the codes, such as an order's or a phone's, may read hidden too.
 Runs a file publishes on purpose read as they are: a certificate or public key, a public SSH key, a package's integrity hash and data written into an address.
 A key store (`.p12`, `.pfx`, `.jks`, `.keystore`, `.bks`, `.kdbx`) is hidden whole.
 Only text is read, in UTF-8, or in UTF-16 that starts with its byte order mark, either way round (`FF FE` or `FE FF`); UTF-16 with no mark counts as no text.

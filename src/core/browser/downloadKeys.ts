@@ -72,8 +72,8 @@ const PAIR_VALUE = /^val(?:ue)?$/i;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CODE_WORD = /[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*/g;
-/** What stands beside a code in a list: its number, a ticked box, whether it was used. */
-const BESIDE_CODE = /^(?:\d{1,2}|x|used|unused)$/i;
+/** What stands beside a code in a list: its number, a ticked box, whether it was used, as `Code 1: ...` or `{"code":"...","used":false}`. */
+const BESIDE_CODE = /^(?:(?:code)?\d{0,2}|x|used|unused|true|false)$/i;
 
 function sameLength(words: string[]): boolean {
   return words.every((word) => word.length === words[0]?.length);
@@ -81,7 +81,7 @@ function sameLength(words: string[]): boolean {
 
 /** Whether the text is codes and nothing else but their numbers, bullets and quotes, as a line of a code list is. */
 function onlyCodes(text: string): boolean {
-  if (/[^\w\s"'`,;|[\]{}()*#.:•-]/.test(text)) return false;
+  if (/[^\w\s"'`,;|[\]{}()*#.:=•-]/.test(text)) return false;
   const words = (text.match(CODE_WORD) ?? []).filter((word) => !BESIDE_CODE.test(word));
   if (words.length === 0 || words.join("").length < 6) return false;
   const evenly = sameLength(words) && words.some((word) => /\d/.test(word));
@@ -126,12 +126,24 @@ const PUBLIC_RUN =
 const PLACE = "\uE000";
 
 /** A key block's frame, commented or not; OpenVPN writes its own in small letters, and none of its keys is public. */
-const BLOCK_BEGINS = /-----BEGIN ([A-Za-z0-9 -]+)-----\s*$/;
+const BLOCK_BEGINS = /^-----BEGIN ([A-Za-z0-9 -]+)-----$/;
 const BLOCK_ENDS = /-----END [A-Za-z0-9 -]+-----/;
 const PRIVATE_BLOCK = /PRIVATE|OPENVPN/i;
-/** A line inside a public block: one base64 run, commented or not, or a header such as `Version: 2`. */
-const PUBLIC_LINE = /^[\s#>|*+/;-]*(?:[A-Za-z0-9+/=]+\s*)?$/;
 const BLOCK_HEADER = /^\s*[A-Za-z][A-Za-z-]*: /;
+
+/** The kind of block a line's end opens. Only the last frame is tried: a line may hold thousands. */
+function blockBegun(text: string): "private" | "public" | undefined {
+  const frame = BLOCK_BEGINS.exec(
+    text.slice(Math.max(0, text.lastIndexOf("-----BEGIN "))).trimEnd(),
+  );
+  if (!frame) return undefined;
+  return PRIVATE_BLOCK.test(frame[1] ?? "") ? "private" : "public";
+}
+
+/** Whether a line is a public block's own: one base64 run or nothing, commented or not. The marks go first, since a run may hold them too. */
+function publicLine(text: string): boolean {
+  return /^[A-Za-z0-9+/=]*$/.test(text.replace(/^[\s#>|*+/;-]*/, "").trimEnd());
+}
 
 /** How a line's part ends: with its line, at a place between words, or inside a run too long to be a key. */
 export type PartEnd = "line" | "between" | "in-run";
@@ -146,6 +158,8 @@ export class FileKeys {
   private block: "private" | "public" | undefined;
   /** A labelled list still open, over cells and lines: `"tokens": [`. */
   private list: { label: Label; depth: number } | undefined;
+  /** What a pair's name says, until its value: other fields may stand between them. */
+  private pair: Label = NONE;
   /** Inside a line read in parts: what its last part leaves to the next. */
   private part: { quoted: boolean; cell: Label; before: Label; named: Label } | undefined;
   private run: "hidden" | "public" | undefined;
@@ -161,8 +175,7 @@ export class FileKeys {
       const inside = this.inBlock(text);
       if (inside !== undefined) return inside;
     }
-    const begins = this.part ? undefined : BLOCK_BEGINS.exec(text)?.[1];
-    if (begins) this.block = PRIVATE_BLOCK.test(begins) ? "private" : "public";
+    if (!this.part) this.block ??= blockBegun(text);
 
     // The rest of a run cut in two reads as its first part did.
     const over = this.run ? (/^[A-Za-z0-9+/=_%.~-]*/.exec(text)?.[0].length ?? 0) : 0;
@@ -193,9 +206,9 @@ export class FileKeys {
       this.block = undefined;
       return hidden(text.slice(0, ends.index)) + text.slice(ends.index);
     }
-    if (ends || PUBLIC_LINE.test(text)) {
+    if (ends || publicLine(text)) {
       if (ends) this.block = undefined;
-      return ends && !PUBLIC_LINE.test(text.slice(0, ends.index)) ? undefined : text;
+      return ends && !publicLine(text.slice(0, ends.index)) ? undefined : text;
     }
     // A block that never closes must not leave the rest of the file unread.
     if (!BLOCK_HEADER.test(text)) this.block = undefined;
@@ -213,21 +226,28 @@ export class FileKeys {
       return hideCodes(text);
     }
     const alone = whole && cells.filter((cell) => cell.trim()).length <= 1;
-    const heads =
-      !alone && cells.length > 1 && this.header?.length === cells.length ? this.header : [];
+    const heads = cells.length > 1 && this.header?.length === cells.length ? this.header : [];
     const lines = strongest(...this.recent);
     let before = this.part?.before ?? NONE;
     let named = this.part?.named ?? NONE;
     let open = this.part?.cell ?? NONE;
     let kept = false;
     const read = cells.map((cell, at) => {
-      if (!cell.trim() && at < cells.length - 1 && !open) return cell;
       const goesOn = at === 0 && continued;
+      if (!cell.trim()) {
+        if (!goesOn) open = NONE;
+        return cell;
+      }
       const setting = goesOn ? undefined : settingOf(cell);
       const own = strongest(labelIn(cell), goesOn ? open : NONE);
-      let label = strongest(own, labelIn(heads[at] ?? ""));
-      if (!setting || PAIR_VALUE.test(setting.name))
-        label = strongest(label, this.list?.label ?? NONE, alone ? lines : before);
+      const listed = this.list?.label ?? NONE;
+      let near: Label = NONE;
+      if (!setting) near = strongest(listed, alone ? lines : before);
+      else if (PAIR_VALUE.test(setting.name)) {
+        near = strongest(listed, this.pair, alone ? lines : before);
+        this.pair = NONE;
+      } else if (listed === CODES) near = CODES;
+      const label = strongest(own, near, labelIn(heads[at] ?? ""));
       this.follow(cell, label);
       const shown = setting
         ? hidePageKeys(cell.slice(0, setting.from)) + hideLabelled(cell.slice(setting.from), label)
@@ -236,7 +256,10 @@ export class FileKeys {
       kept = alone && !setting && own === NONE && shown !== cell;
       const says =
         setting && PAIR_NAME.test(setting.name) ? labelIn(cell.slice(setting.from)) : own;
-      before = says === NONE && label === CODES && onlyCodes(cell) ? CODES : says;
+      if (setting && PAIR_NAME.test(setting.name)) this.pair = says;
+      // `KEYS=a,b,c`: the label goes on past each cell that was nothing but a key.
+      const wholly = !setting && /^[\s"'[\](){}]*$/.test(shown.replaceAll(KEY_HIDDEN, ""));
+      before = says === NONE && wholly ? near : says;
       named = strongest(named, says);
       open = label;
       return shown;

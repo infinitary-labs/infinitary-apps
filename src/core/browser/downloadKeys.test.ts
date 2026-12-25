@@ -171,6 +171,58 @@ const SHAPES: { name: string; secret: () => string; file: (secret: string) => st
     ],
   },
   {
+    name: "a list of recovery codes as objects on one line",
+    secret: () => draw(8, DIGITS),
+    file: (secret) => [
+      `{"backup_codes":[{"code":"${draw(8, DIGITS)}","used":true},{"code":"${secret}","used":false}]}`,
+    ],
+  },
+  {
+    name: "a list of recovery codes as objects on lines of their own",
+    secret: () => draw(8, DIGITS),
+    file: (secret) => [
+      '"backup_codes": [',
+      "  {",
+      `    "code": "${secret}",`,
+      '    "used": false',
+      "  }",
+      "]",
+    ],
+  },
+  {
+    name: "recovery codes each named by its number",
+    secret: () => draw(8, DIGITS),
+    file: (secret) => [
+      "Recovery codes",
+      ...[1, 2, 3].map((at) => `Code ${at}: ${draw(8, DIGITS)}`),
+      `Code 4: ${secret}`,
+    ],
+  },
+  {
+    name: "a table row where only the token is filled in",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => ["Name,Token", "ann,none", "bob,none", "cy,none", `,${secret}`],
+  },
+  {
+    name: "the last of several keys in one setting",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => [`API_KEYS=${draw(32, HEX_DIGITS)},${draw(32, HEX_DIGITS)},${secret}`],
+  },
+  {
+    name: "the last of several keys on lines that end in a comma",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => [
+      "API keys:",
+      ...Array.from({ length: 3 }, () => `${draw(32, HEX_DIGITS)},`),
+      secret,
+    ],
+  },
+  {
+    name: "a name and value pair with a field between them",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => [`{"key":"api_token","enabled":true,"value":"${secret}"}`],
+  },
+  {
     name: "a key alone under its label",
     secret: () => draw(32, HEX_DIGITS),
     file: (secret) => ["Your API key", "", secret],
@@ -204,7 +256,7 @@ describe("a key in a downloaded file", () => {
     ).toEqual([frame("BEGIN"), KEY_HIDDEN, frame("END"), "region = us-west-2"]);
   });
 
-  it("leaves the words, dates and other numbers in a file of recovery codes", () => {
+  it("leaves the words, dates and short numbers in a file of recovery codes", () => {
     const words = [
       "Recovery codes for ann@example.com",
       "Made on 2026-12-24. Each works once; 10 codes are left.",

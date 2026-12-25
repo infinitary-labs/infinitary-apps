@@ -9,4 +9,4 @@ and `mergeReviews.outside.test.ts` under `src/core/orchestrator/`.
 
 | File | Depends on | Budget |
 | --- | --- | --- |
-| `src/core/orchestrator/mergeReviews.outside.test.ts` | a real `git init` per project through the harness, with a stand-in forge | 5 s default (Linux test groups whole file 3.8 s for 14 cases) |
+| `src/core/orchestrator/mergeReviews.outside.test.ts` | a real `git init` per project through the harness, with a stand-in forge | 10 s (Linux check slowest case 1.73 s, the first, which loads the merge path cold; the other 13 at most 0.14 s) |

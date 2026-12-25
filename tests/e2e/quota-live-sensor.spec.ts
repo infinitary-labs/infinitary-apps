@@ -954,7 +954,7 @@ test.describe("the real quota sensor, end to end", () => {
     await openSubscriptions(app);
 
     const live = accountRow(app, COPILOT_LIVE);
-    await expect(live.getByText(COPILOT_PREMIUM_LABEL, { exact: true })).toBeVisible({
+    await expect(live.getByText(sentenceCase(COPILOT_PREMIUM_LABEL), { exact: true })).toBeVisible({
       timeout: 20_000,
     });
     await expect(live.getByText(COPILOT_PLAN, { exact: false })).toBeVisible();

@@ -14,7 +14,7 @@ import {
   startMockProvider,
 } from "./mockProvider";
 import { windowShot } from "./pictures";
-import { shownCard } from "./stack";
+import { pagerAt, showCard, shownCard } from "./stack";
 import { type TailClient, tailClient } from "./tailClient";
 
 /**
@@ -123,7 +123,9 @@ test("a message sent as a turn closes shows the first mate working until it is a
   await expect(mateBubble(page)).toHaveAttribute("data-state", "working");
   await hearAgain();
   await linkComesBack(app);
-  await expect(shownCard(page, FM_SEAT_STEERED_TITLE)).toBeVisible({ timeout: 45_000 });
+  // The new answer waits behind the card being read.
+  await expect(pagerAt(page, 1, 2)).toBeVisible({ timeout: 45_000 });
+  await showCard(page, FM_SEAT_STEERED_TITLE);
   await waitForFirstmateIdle(page);
   await expect.poll(async () => (await lastTurn(page))?.reply?.text ?? "").not.toBe("");
   await expect(mateBubble(page)).not.toHaveAttribute("data-state", "working");
@@ -133,10 +135,21 @@ test("a message sent as a turn closes shows the first mate working until it is a
 });
 
 test("a message the client never took is handed over again and answered", async ({ seat }) => {
-  const { page, mockProvider, client } = seat;
+  const { page, mockProvider, homeDir, client } = seat;
   await closingTurn(seat, "exit");
   await say(page, `how is everyone doing? ${FM_SEAT_HOLD_MARKER}`);
   await expect.poll(() => mockProvider.heldFirstmate(), { timeout: 45_000 }).toBe(1);
   expect(times(client, FM_SEAT_HOLD_MARKER)).toBe(2);
   await expect(mateBubble(page)).toHaveAttribute("data-state", "working");
+
+  // The mock provider answers a held step's turn once another message joins it.
+  await say(page, FM_SEAT_STEER_WORD);
+  await expect
+    .poll(() => claudeQueued(homeDir, FM_SEAT_STEER_WORD), { timeout: 30_000 })
+    .toBe(true);
+  mockProvider.releaseHeldFirstmate();
+  await expect(pagerAt(page, 1, 2)).toBeVisible({ timeout: 45_000 });
+  await showCard(page, FM_SEAT_STEERED_TITLE);
+  await waitForFirstmateIdle(page);
+  expect(times(client, FM_SEAT_HOLD_MARKER)).toBe(2);
 });

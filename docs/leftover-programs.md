@@ -184,6 +184,10 @@ and each task's stops and keeps with the computer that registered them.
   "The work already there"),
   so the task's close there runs or decides them.
 
+A first mate that joins the work service a move left beside it (`docs/devices.md`,
+"Work a move left beside the first mate") hands that work over the same way,
+so the service's jobs keep running in their folders and are this computer's from then on.
+
 A takeover from a kept copy (`docs/devices.md`,
 "Taking over") is not a move:
 the copy holds no record of kept jobs,

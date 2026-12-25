@@ -271,6 +271,29 @@ describe("the store of a task on a computer that runs work", () => {
     ]);
   });
 
+  // INF-17555's visit for a saved file alone leaves the conversation, its store included.
+  it("is still that computer's to remove after a visit for a saved file alone", async () => {
+    const w = world();
+    seedTask(w.tasks, {
+      id: "t-there",
+      title: "Answer Lena there",
+      status: "running",
+      deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
+    });
+    w.reads.note("t-there", READ_AT);
+    w.reads.saved("t-there", "invoice.pdf", GOOGLE_DATA_FENCE, READ_AT);
+    // The file is due to the moment, its conversation's words once their hour has passed.
+    w.clock.now = READ_AT + 30 * DAY;
+    w.placed.answers.push("unchanged", "changed");
+    await w.saved.sweep();
+    w.clock.now += HOUR;
+    await w.saved.sweep();
+    expect(w.placed.asked).toEqual([
+      { task: "t-there", store: false },
+      { task: "t-there", store: true },
+    ]);
+  });
+
   it("goes from this computer's copy once that computer is no longer on the list", async () => {
     const w = world();
     seedTask(w.tasks, {

@@ -79,6 +79,7 @@ it("keeps a due file listed for the next sweep exactly while a place that can be
           reads,
           task: (id) => tasks.get(id),
           tasks: () => tasks.list(),
+          openTasks: () => tasks.liveOrClosedSinceIds(Number.POSITIVE_INFINITY),
           kept: () => [{ label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT }],
           legacy: () => [],
           claudeConfigDirs: () => [],

@@ -520,7 +520,7 @@ export class SavedOutsideData {
       ? conversationFiles(
           {
             dir: recordDir,
-            ...(record.sessionFile ? { token: record.sessionFile } : {}),
+            ...(record?.sessionFile ? { token: record.sessionFile } : {}),
           },
           listed,
         )

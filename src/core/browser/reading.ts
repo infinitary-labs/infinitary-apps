@@ -53,8 +53,8 @@ export type PageSnapshot = {
       /** Index of each node's parent in this list, or -1 for a root. */
       parentIndex?: number[];
     };
-    /** The laid-out nodes: each one's index in `nodes`, its box on the page and its `SNAPSHOT_STYLES`. */
-    layout?: { nodeIndex?: number[]; bounds?: number[][]; styles?: number[][] };
+    /** The laid-out nodes: each one's index in `nodes`, its box on the page, its `SNAPSHOT_STYLES` and a text's words as drawn, a masked one's as bullets. */
+    layout?: { nodeIndex?: number[]; bounds?: number[][]; styles?: number[][]; text?: number[] };
     /** How far the document is scrolled, in the page's own pixels. */
     scrollOffsetX?: number;
     scrollOffsetY?: number;
@@ -330,6 +330,69 @@ export function unreadTyped(snapshot: PageSnapshot, nodes: readonly BrowserNode[
   return unread;
 }
 
+/** Inputs that draw no value as words; a password's is drawn as bullets. */
+const WORDLESS_INPUTS = new Set([
+  "checkbox",
+  "color",
+  "file",
+  "hidden",
+  "image",
+  "password",
+  "radio",
+  "range",
+]);
+
+/** The words each place of one document gives a picture, were it drawn, and the place that draws them. */
+function wordsIn(
+  { nodes, layout }: SnapshotDocument,
+  strings: string[],
+): Map<number, { text: string; by: number }> {
+  const words = new Map<number, { text: string; by: number }>();
+  const put = (at: number, text: string, by = at): void => {
+    if (text.trim()) words.set(at, { text, by });
+  };
+  layout?.nodeIndex?.forEach((at, place) => {
+    put(at, textAt(strings, layout.text?.[place]));
+  });
+  for (const held of [nodes?.inputValue, nodes?.textValue]) {
+    held?.index.forEach((at, place) => {
+      const type = attributeAt(nodes?.attributes?.[at], strings, "type") ?? "";
+      if (!WORDLESS_INPUTS.has(type)) put(at, textAt(strings, held.value[place]));
+    });
+  }
+  // A closed list draws its choice itself and lays none of its options out, so each counts as drawn where it is.
+  const lists: (number | undefined)[] = [];
+  (nodes?.nodeName ?? []).forEach((name, at) => {
+    lists[at] = /^select$/i.test(textAt(strings, name))
+      ? at
+      : lists[nodes?.parentIndex?.[at] ?? -1];
+    const list = lists[at];
+    if (list !== undefined && !words.has(at))
+      put(at, textAt(strings, nodes?.nodeValue?.[at]), list);
+  });
+  return words;
+}
+
+/**
+ * Each document's words as a picture shows them (`BrowserNode.drawnText`), in
+ * the page's order, for a document that draws any its accessibility tree does
+ * not read: a key hidden from screen readers or behind an open dialog is not
+ * in the tree. All of the document's words come, since a key may be told by a
+ * label beside it that the tree does read.
+ */
+export function drawnText(snapshot: PageSnapshot, nodes: readonly BrowserNode[]): string[][] {
+  const read = new Set(nodes.flatMap((node) => (node.ignored ? [] : (node.target ?? []))));
+  const strings = snapshot.strings ?? [];
+  return (snapshot.documents ?? []).flatMap((document) => {
+    const words = [...wordsIn(document, strings)].sort(([a], [b]) => a - b);
+    const drawn = drawnIn(document, strings);
+    const missed = ([at, { by }]: (typeof words)[number]): boolean =>
+      !read.has(document.nodes?.backendNodeId?.[at] ?? -1) && drawn(by);
+    if (!words.some(missed)) return [];
+    return [words.flatMap(([, { text, by }]) => (drawn(by) ? [text] : []))];
+  });
+}
+
 /**
  * Say of each node what the accessibility tree does not: whether the page has
  * typed text in there that the tree leaves out (`BrowserNode.typedInside`).
@@ -399,13 +462,18 @@ function aroundTyped(snapshot: PageSnapshot, typed: ReadonlySet<number>): Set<nu
   return around;
 }
 
-/** Say on the document's first node what `unreadTyped` found; nothing found says nothing. */
-export function applyDrawnTyped(
+/** Say on the document's first node what only a picture would show; nothing found says nothing. */
+export function applyDrawn(
   nodes: readonly BrowserNode[],
-  drawnTyped: NonNullable<BrowserNode["drawnTyped"]>,
+  { drawnTyped = [], drawnText = [] }: Pick<BrowserNode, "drawnTyped" | "drawnText">,
 ): BrowserNode[] {
   const [root, ...rest] = nodes;
-  return root && drawnTyped.length > 0 ? [{ ...root, drawnTyped }, ...rest] : [...nodes];
+  if (!root) return [];
+  const found = {
+    ...(drawnTyped.length > 0 ? { drawnTyped } : {}),
+    ...(drawnText.length > 0 ? { drawnText } : {}),
+  };
+  return [{ ...root, ...found }, ...rest];
 }
 
 /**

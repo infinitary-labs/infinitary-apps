@@ -119,10 +119,16 @@ function rootOf(nodes: readonly BrowserNode[]): BrowserNode | undefined {
 }
 
 /** Keep on a document what a frame in it draws, when no node of the frame's own can say it. */
-function keepDrawn(nodes: BrowserNode[], drawnTyped: NonNullable<BrowserNode["drawnTyped"]>): void {
+function keepDrawn(
+  nodes: BrowserNode[],
+  drawn: readonly Pick<BrowserNode, "drawnTyped" | "drawnText">[],
+): void {
   const root = rootOf(nodes);
-  if (!root || drawnTyped.length === 0) return;
-  root.drawnTyped = [...(root.drawnTyped ?? []), ...drawnTyped];
+  if (!root) return;
+  const drawnTyped = [root, ...drawn].flatMap((each) => each.drawnTyped ?? []);
+  const drawnText = [root, ...drawn].flatMap((each) => each.drawnText ?? []);
+  if (drawnTyped.length > 0) root.drawnTyped = drawnTyped;
+  if (drawnText.length > 0) root.drawnText = drawnText;
 }
 
 function frameNode(nodes: readonly BrowserNode[], owner: number): BrowserNode | undefined {
@@ -379,15 +385,10 @@ export class PageFrames {
         const target = this.targetOf(owner.backendNodeId, sessionId);
         const inPlace = placed && frameNode(nodes, target) !== undefined;
         const document = await this.session(frame.sessionId, marked, inPlace);
-        if (!graft(nodes, target, url, document)) {
-          keepDrawn(
-            nodes,
-            document.flatMap((node) => node.drawnTyped ?? []),
-          );
-        }
+        if (!graft(nodes, target, url, document)) keepDrawn(nodes, document);
       } catch {
-        // One that went away mid-read shows nothing; one still there may show what was typed in it.
-        if (this.bySession.has(frame.sessionId)) keepDrawn(nodes, ["unknown"]);
+        // One that went away mid-read shows nothing; one still there may show what was typed in it, or a key.
+        if (this.bySession.has(frame.sessionId)) keepDrawn(nodes, [{ drawnTyped: ["unknown"] }]);
       }
     }
     return nodes;

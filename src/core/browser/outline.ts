@@ -80,6 +80,12 @@ export type BrowserNode = {
    * it only keeps a picture from being taken.
    */
   drawnTyped?: readonly (DrawnTyped | "unknown")[];
+  /**
+   * On a document's first node: every word a picture shows of each document
+   * that draws words its tree does not read (`drawnText` in `reading.ts`).
+   * Never read out, as `drawnTyped` is not.
+   */
+  drawnText?: readonly (readonly string[])[];
 };
 
 /** A field or an editable part, and the text it holds. */
@@ -398,6 +404,29 @@ export function unreadTypedOn(
   if (found.some((each) => each !== "unknown" && !refs.holdsTyped(each.target, each.text)))
     return "some";
   return found.includes("unknown") ? "unknown" : "none";
+}
+
+/**
+ * Whether a picture of the page would show a key its tree does not read. The
+ * words it draws are judged as a page's own are (`keysHidden`), so one rule
+ * says what a key is.
+ */
+export function unreadKeyOn(nodes: readonly BrowserNode[]): boolean {
+  const drawn = nodes
+    .flatMap((node) => node.drawnText ?? [])
+    .flatMap((words, document): BrowserNode[] => {
+      const bare = { ignored: false, properties: {} };
+      const pieces = words.map((name, at) => ({
+        ...bare,
+        id: `${document}:${at}`,
+        role: "StaticText",
+        name,
+        childIds: [],
+      }));
+      const childIds = pieces.map((piece) => piece.id);
+      return [{ ...bare, id: `${document}`, role: "RootWebArea", name: "", childIds }, ...pieces];
+    });
+  return keysHidden(drawn).hidden;
 }
 
 /** One line each, children folded into the line: a heading's or a button's text is its name. */

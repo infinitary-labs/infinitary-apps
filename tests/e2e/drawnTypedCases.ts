@@ -1,15 +1,18 @@
+import { HEX_DIGITS, madeUpKeys } from "../helpers/madeUpKeys";
+
 /**
- * Every pairing of a kind of field and a way a page shows, covers or hides
- * it, each holding typed text (tests/e2e/task-browser-drawn-typed.spec.ts).
+ * Every pairing of what a page shows - a field holding typed text, or a key
+ * as text - and a way it shows, covers or hides it
+ * (tests/e2e/task-browser-drawn-typed.spec.ts).
  * The pages are plain HTML, so the engine under test decides what a picture
  * shows and what its accessibility tree lists.
  */
 
 export type DrawnCase = {
-  /** How the page places the field. */
+  /** How the page places the field or the key. */
   way: string;
   field: string;
-  /** Whether a picture of the page shows the field's text, or may. */
+  /** Whether a picture of the page shows that text, or may. */
   drawn: boolean;
   html: string;
 };
@@ -38,6 +41,24 @@ const FIELDS: Record<string, Field> = {
     `<section style="-webkit-user-modify:read-write-plaintext-only" ${a}>${TYPED_WORDS}</section>`,
   [SCRIPTED]: (a = "") =>
     `<iframe ${a} srcdoc="<p>${TYPED_WORDS}" onload="contentDocument.designMode=\`on\`"></iframe>`,
+};
+
+const draw = madeUpKeys(17_778);
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+/** A key only its label tells from an id, one its shape tells, and one in a known format. */
+const LABELLED_KEY = draw(32, HEX_DIGITS);
+const SHAPED_KEY = `aQ7${draw(37, LETTERS)}`;
+const ISSUED_KEY = ["github", "pat", draw(40, LETTERS)].join("_");
+export const KEYS = [LABELLED_KEY, SHAPED_KEY, ISSUED_KEY];
+
+const KEY_TEXTS: Record<string, Field> = {
+  "a labelled key": (a = "") => `<p>API key</p><p ${a}>${LABELLED_KEY}</p>`,
+  "a key alone": (a = "") => `<div ${a}><code>${SHAPED_KEY}</code></div>`,
+  "a key in a line": (a = "") => `<p ${a}>Your token: <b>${ISSUED_KEY}</b> - copy it now</p>`,
+  "a key on a button": (a = "") => `<button ${a}>Copy ${ISSUED_KEY}</button>`,
+  "a key on a form's button": (a = "") => `<input type="submit" ${a} value="${SHAPED_KEY}">`,
+  "a key chosen in a list": (a = "") =>
+    `<select ${a}><option>None<option selected>${SHAPED_KEY}</select>`,
 };
 
 const HIDDEN = 'aria-hidden="true"';
@@ -90,6 +111,7 @@ const TAKEN_AS_DRAWN = new Set(["invisible", "transparent"]);
 /** Drawn, hidden from readers and never typed: a picture of these is the crewmate's to take. */
 const UNTYPED: Record<string, string> = {
   "an empty field with a hint": '<input placeholder="Card number"><textarea></textarea>',
+  "a masked key": `<p>API key</p><p style="-webkit-text-security:disc">${SHAPED_KEY}</p>`,
   "an empty editable part": "<div contenteditable></div>",
   "the site's own words":
     '<p>Card</p><input type="submit" value="Go"><input type="checkbox" value="on" checked><select><option selected>One</select>',
@@ -102,7 +124,7 @@ export function drawnCases(): DrawnCase[] {
     [NOT_DRAWN, false],
   ] as const) {
     for (const [way, place] of Object.entries(ways)) {
-      for (const [field, markup] of Object.entries(FIELDS)) {
+      for (const [field, markup] of Object.entries({ ...FIELDS, ...KEY_TEXTS })) {
         const may = drawn || (field === SCRIPTED && TAKEN_AS_DRAWN.has(way));
         cases.push({ way, field, drawn: may, html: place(markup) });
       }

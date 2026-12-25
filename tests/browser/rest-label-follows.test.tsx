@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { labelSpot } from "../../src/renderer/src/design/core/iconLabel";
 import { useRestLabel } from "../../src/renderer/src/design/core/restLabel";
 import colors from "../../src/renderer/src/design/tokens/colors.css?inline";
 import effects from "../../src/renderer/src/design/tokens/effects.css?inline";
@@ -74,15 +75,17 @@ async function focusSpend(value: HTMLElement) {
 const spend = () => document.querySelector<HTMLElement>("[data-spend]");
 const label = () => document.querySelector<HTMLElement>("[data-icon-label]:not([hidden])");
 
-/** Horizontal distance from the label's centre to Spend's, and the gap from Spend's bottom to the label's top, px. */
-function offset(): { across: number; below: number } {
+/**
+ * How far the label stands from where the app places it for Spend's box as
+ * it is now, px: centred under Spend, kept inside the window's edge.
+ */
+function misplaced(): number {
   const value = spend()?.getBoundingClientRect();
   const shown = label()?.getBoundingClientRect();
   if (!value || !shown) throw new Error("Spend or its label is not drawn");
-  return {
-    across: Math.abs(shown.left + shown.width / 2 - (value.left + value.width / 2)),
-    below: shown.top - value.bottom,
-  };
+  const size = { width: label()?.offsetWidth ?? 0, height: label()?.offsetHeight ?? 0 };
+  const spot = labelSpot(value, size, { width: window.innerWidth, height: window.innerHeight });
+  return Math.max(Math.abs(shown.left - spot.x), Math.abs(shown.top - spot.y));
 }
 
 test("the label beside a value follows it when a refresh beside it moves it to the next line", async () => {
@@ -92,7 +95,7 @@ test("the label beside a value follows it when a refresh beside it moves it to t
   if (!value) throw new Error("Spend is not drawn");
   await focusSpend(value);
   const before = value.getBoundingClientRect();
-  expect(offset().across).toBeLessThan(2);
+  expect(misplaced()).toBeLessThan(1);
 
   flushSync(() =>
     setUse?.("0,01 процессора · 51,2 МБ в памяти · 1 процесс · 0,01 процессора · 51,2 МБ"),
@@ -101,8 +104,7 @@ test("the label beside a value follows it when a refresh beside it moves it to t
   expect(after.top).toBeGreaterThan(before.bottom);
   expect(Math.abs(after.left - before.left)).toBeGreaterThan(100);
 
-  await expect.poll(() => offset().across).toBeLessThan(2);
-  expect(offset().below).toBe(6);
+  await expect.poll(misplaced).toBeLessThan(1);
   expect(label()?.textContent).toBe("Estimate · Every part included · App limit");
 });
 
@@ -117,5 +119,5 @@ test("the label beside a value follows it when the page scrolls under it", async
 
   window.scrollTo(0, 40);
   await expect.poll(() => label()?.getBoundingClientRect().top).toBeCloseTo(was - 40, 0);
-  expect(offset().below).toBe(6);
+  expect(misplaced()).toBeLessThan(1);
 });

@@ -27987,6 +27987,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This card stopped responding.`;
   }
+  function cardBodyUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تحميل شيفرة هذه البطاقة.`;
+      case "cs":
+        return `Kód této karty se nepodařilo načíst.`;
+      case "de":
+        return `Der Code dieser Karte konnte nicht geladen werden.`;
+      case "es":
+        return `No se pudo cargar el código de esta tarjeta.`;
+      case "fr":
+        return `Impossible de charger le code de cette carte.`;
+      case "ja":
+        return `このカードのコードを読み込めませんでした。`;
+      case "ko":
+        return `이 카드의 코드를 불러오지 못했어요.`;
+      case "pl":
+        return `Nie udało się wczytać kodu tej karty.`;
+      case "pt-BR":
+        return `Não foi possível carregar o código deste cartão.`;
+      case "ru":
+        return `Не удалось загрузить код этой карточки.`;
+      case "vi":
+        return `Không thể tải mã của thẻ này.`;
+      case "zh-Hans":
+        return `无法加载这张卡片的代码。`;
+      case "zh-Hant":
+        return `無法載入這張卡片的程式碼。`;
+      case "en-XA":
+        return `[Ţĥîš çáŕð'š çöðé çöûļð ñöţ ƀé ļöáðéð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This card's code could not be loaded.‬`;
+    }
+    return `This card's code could not be loaded.`;
+  }
   function cardBrowserActualSize() {
     switch (currentLanguage()) {
       case "ar":
@@ -347690,6 +347725,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBodyFrameTitle,
     cardBodyRetry,
     cardBodyStopped,
+    cardBodyUnread,
     cardBrowserActualSize,
     cardBrowserAddress,
     cardBrowserAddressFailed,
@@ -356522,6 +356558,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBodyFrameTitle": ["title"],
     "cardBodyRetry": [],
     "cardBodyStopped": [],
+    "cardBodyUnread": [],
     "cardBrowserActualSize": [],
     "cardBrowserAddress": [],
     "cardBrowserAddressFailed": [],

@@ -156,9 +156,17 @@ export async function sendCardLibraries(
   }
 }
 
+/** The card markup a story carries: its free-form part and each free section. */
+export function storyBodies(story: StagedChangePresentation): string[] {
+  return [
+    ...(story.whatChangedPart === undefined ? [] : [story.whatChangedPart]),
+    ...(story.sections ?? []).flatMap((section) => ("card" in section ? [section.card] : [])),
+  ];
+}
+
 /**
  * prepare_change's and show_merge_card's story on its way to the home: its
- * pictures travel first, and its staged copies go once it is sent. Work
+ * markup's code libraries and binary files and its pictures travel first, and its staged copies go once it is sent. Work
  * admission requires the home's own contract major, which reads a story's
  * validation rows, map view and free-form part.
  */
@@ -169,7 +177,10 @@ export async function carryStory(
   send: () => Promise<string>,
 ): Promise<string> {
   try {
-    if (story) await sendPictures(media, story.pictures, signal);
+    if (story) {
+      for (const body of storyBodies(story)) await sendCardLibraries(media, body, signal);
+      await sendPictures(media, story.pictures, signal);
+    }
     return await send();
   } finally {
     if (story)

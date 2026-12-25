@@ -1142,6 +1142,7 @@ type MountState =
   | { phase: "pending" }
   | { phase: "mounted"; mount: FrameMount }
   | { phase: "failed" }
+  | { phase: "unread" }
   | { phase: "stopped" };
 
 function ScriptedCardBody(props: SrcdocProps) {
@@ -1166,7 +1167,7 @@ function ScriptedCardBody(props: SrcdocProps) {
   // A prepared page refused or stopped before the card was shown: shown, it
   // mounts afresh, as a card nobody prepared does, and Retry is that mount's.
   const preparedFailed = useRef(false);
-  const failed = (phase: "failed" | "stopped") => {
+  const failed = (phase: "failed" | "unread" | "stopped") => {
     setState({ phase });
     if (activeRef.current) {
       props.onDrawn?.();
@@ -1214,7 +1215,7 @@ function ScriptedCardBody(props: SrcdocProps) {
         ...(shared ? { votes: true as const } : {}),
       })
       .then((mount) => {
-        // Only a panel mount answers a refusal; a card's cap rejects below.
+        // Too many cards with drawings are open (the host's card cap); Retry asks again once one closes.
         if ("refused" in mount) {
           if (current) failed("failed");
           return;
@@ -1228,10 +1229,9 @@ function ScriptedCardBody(props: SrcdocProps) {
         }
       })
       .catch(() => {
-        // The host refused the mount: too many cards with drawings are open
-        // (its card cap). A body over the size limit never asks (`cardBodyVehicle`),
-        // so Retry, once one closes, asks again.
-        if (current) failed("failed");
+        // A code library the body runs could not be read, as when the computer that keeps it is out of reach. A body
+        // over the size limit never asks (`cardBodyVehicle`).
+        if (current) failed("unread");
       });
     return () => {
       current = false;
@@ -1287,7 +1287,7 @@ function ScriptedCardBody(props: SrcdocProps) {
   );
   useActivation(controllerRef, active);
 
-  if (state.phase === "stopped" || state.phase === "failed") {
+  if (state.phase !== "pending" && state.phase !== "mounted") {
     return (
       <div
         data-card-body-stopped=""
@@ -1300,7 +1300,7 @@ function ScriptedCardBody(props: SrcdocProps) {
         }}
       >
         <p style={{ margin: 0, color: "var(--fg-3)", fontSize: "var(--text-sm)" }}>
-          {state.phase === "stopped" ? CARD_BODY_WORDS.stopped : CARD_BODY_WORDS.failed}
+          {CARD_BODY_WORDS[state.phase]}
         </p>
         <Button variant="secondary" size="sm" onClick={() => setAttempt((n) => n + 1)}>
           {m.cardBodyRetry()}

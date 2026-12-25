@@ -57,8 +57,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayInputStream
-import java.security.MessageDigest
-import java.util.Base64
 import kotlin.math.abs
 
 /**
@@ -159,6 +157,8 @@ class CardBody(
     /** What the body last told its card page, told again to the page it returns to after it parked. */
     private var drawnHeight: Int? = null
     private var lastReading: JsonElement? = null
+    /** Kept for `rebind`: a body can stop while parked, when nobody hears it, and only its card page offers Retry. */
+    private var stopped = false
     /** The focused text box the page last told of, whether or not the view holds the window's focus. */
     private var pageBox: RectF? = null
     /** Whether the trusted page has finished loading; also read on WebView's own thread (`PhoneCardPage.answer`). */
@@ -219,7 +219,7 @@ class CardBody(
         when (val look = watch.look(shown)) {
             // A body pressed last holds focus, and Android hands a removed view's focus to the window's first field,
             // which raised the keyboard over the stopped card; cleared in touch mode, focus goes nowhere.
-            PhoneCardWatchdog.Look.Stalled -> { clearFocus(); events.stopped(); return }
+            PhoneCardWatchdog.Look.Stalled -> { stop(); return }
             is PhoneCardWatchdog.Look.Ping -> evaluateJavascript("window.phoneCard?.ping(${look.seq})") { if (!closed) watch.pageAnswered(look.seq) }
             PhoneCardWatchdog.Look.Wait -> {}
         }
@@ -256,13 +256,20 @@ class CardBody(
         events = Parked
     }
 
-    /** Puts a parked body on the card page that now shows it, with what it drew and read while it was parked. */
+    /** Puts a parked body on the card page that now shows it, with what it drew and read, or that it stopped, while it was parked. */
     fun rebind(events: Events, scope: CoroutineScope) {
         (parent as? android.view.ViewGroup)?.removeView(this)
         this.events = events
         this.scope = scope
         drawnHeight?.let(events::drawn)
         lastReading?.let(events::answers)
+        if (stopped) events.stopped()
+    }
+
+    private fun stop() {
+        stopped = true
+        clearFocus()
+        events.stopped()
     }
 
     /** Lets the card's draft go of this body; set by whoever attached it. */
@@ -475,12 +482,6 @@ class CardBody(
             reply.postMessage(PhoneJson.write(JsonObject(fields)))
         }
         when (payload["type"].text) {
-            "hash" -> {
-                val scripts = payload["scripts"].list.mapNotNull { it.text }
-                if (scripts.sumOf { it.toByteArray(Charsets.UTF_8).size } > 262_144) return answer(null, PhoneMessages.`phoneCardWebTooLarge`())
-                val digest = { text: String -> "sha256-" + Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))) }
-                answer(JsonArray(scripts.map { JsonPrimitive(digest(it)) }))
-            }
             "answers" -> {
                 payload["reading"]?.let { reading -> lastReading = reading; events.answers(reading) }
                 answer(null)
@@ -564,8 +565,8 @@ class CardBody(
                     }
                 }
             }
-            // A code library the body runs could not be read, so the page drew nothing: the card offers Retry, as for a stall.
-            "unread" -> { answer(null); clearFocus(); events.stopped() }
+            // The page could not draw the body, as when a code library it runs could not be read: the card offers Retry, as for a stall.
+            "unread" -> { answer(null); stop() }
             "ask" -> {
                 // One of the live reads the open card declared, asked as a panel's page asks it, on a read's channel alone:
                 // never a change, a panel's store, files or background work. The page holds the grant per read and view.

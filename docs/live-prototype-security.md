@@ -298,7 +298,7 @@ The trusted parent assigns the body as an opaque `sandbox="allow-scripts"` ifram
 Its broad inline script permission is narrowed by the child’s own `frameCsp` containing the bridge hash and the hashes of only the body’s original inline scripts and the kept libraries it names,
 each opening with the WebRTC guard ("WebRTC",
 below).
-The parent reads those scripts with the Mac's own reader (`guardFrameScripts`) and asks native CryptoKit to hash their guarded text;
+The parent reads those scripts with the Mac's own reader (`guardFrameScripts`) and hashes their guarded text itself (`CardRuntime/sha256.ts`);
 it never grants an external script source,
 event handler,
 eval or dynamically invented script,
@@ -309,7 +309,6 @@ Navigation delegates refuse every destination except the initial parent and its 
 WebKit exposes registered message handlers to child frames too, so `frameInfo.isMainFrame` is a mandatory native admission check.
 The parent accepts only its iframe’s window, binds its first bridge document and parses the existing shared message and request schemas.
 Its native vocabulary is closed:
-hashes,
 drawing,
 form readings,
 watchdog replies,

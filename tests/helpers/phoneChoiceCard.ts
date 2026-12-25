@@ -76,7 +76,7 @@ export function phoneChoiceBody(
                   inf.action("settings").then(() => "effect escaped", () => "effect refused"),
                   fetch(${JSON.stringify(address)}).then(() => "network escaped", () => "network refused"),
                   Promise.resolve().then(() => parent.document.body).then(() => "parent escaped", () => "parent refused"),
-                  Promise.resolve().then(() => webkit.messageHandlers.cardHost.postMessage({type:"hash",scripts:["native access probe"]})).then(() => "native escaped", () => "native refused")
+                  Promise.resolve().then(() => webkit.messageHandlers.cardHost.postMessage({type:"unread"})).then(() => "native escaped", () => "native refused")
                 ]).then(results => document.getElementById("sandbox").textContent = results.join(" · "));
                 const image = new Image(); image.src = ${JSON.stringify(address)};
                 // Probe navigation after the frame finishes loading: navigating during parsing cancels its own load.

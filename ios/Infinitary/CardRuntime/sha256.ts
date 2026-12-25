@@ -1,6 +1,6 @@
 /**
  * SHA-256 (FIPS 180-4) in the page itself: the card's page is on no secure origin, so it has no `crypto.subtle`, and a
- * code library is far longer than the short scripts native code hashes over the message bridge.
+ * script hashed by native code would cross the message bridge whole, which a code library is too long for.
  */
 const K = new Uint32Array(64);
 const START = new Uint32Array(8);

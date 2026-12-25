@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { CARD_BODY_WORDS } from "../../src/renderer/src/cards/cardBodyWords";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { withholdCardLibraries } from "./cardFixtures";
 import { cardBody, cardBodyElement } from "./frames";
@@ -100,6 +101,9 @@ test("a window on another computer offers Retry while the home cannot hand the l
       exact: true,
     });
     await expect(retry).toBeVisible({ timeout: 20_000 });
+    await expect(
+      shownCard(page, LIBRARY_CARD_TITLES.engine).getByText(CARD_BODY_WORDS.unread),
+    ).toBeVisible();
     giveBack();
     await retry.click();
     await expect(report(page, LIBRARY_CARD_TITLES.engine)).toHaveText(ENGINE_REPORT, {

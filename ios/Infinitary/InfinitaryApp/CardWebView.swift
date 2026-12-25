@@ -1,4 +1,3 @@
-import CryptoKit
 import InfinitaryKit
 import Observation
 import SwiftUI
@@ -487,10 +486,6 @@ import SwiftUI
             replyHandler(nil, "This frame has no native access."); return
         }
         switch type {
-        case "hash":
-            let scripts = payload["scripts"].list.compactMap(\.text)
-            guard scripts.reduce(0, { $0 + $1.utf8.count }) <= 262_144 else { replyHandler(nil, PhoneMessages.phoneCardWebTooLarge()); return }
-            replyHandler(scripts.map { "sha256-" + Data(SHA256.hash(data: Data($0.utf8))).base64EncodedString() }, nil)
         case "answers":
             reading = payload["reading"]; onReading?(reading); replyHandler(true, nil)
             // A field that grows as it types, such as a text area, keeps its caret in view.

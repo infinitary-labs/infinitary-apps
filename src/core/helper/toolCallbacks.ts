@@ -36,6 +36,7 @@ import {
   type PlacedMedia,
   sendCardData,
   sendCardLibraries,
+  storyBodies,
   sendCardSounds,
   sendPictures,
 } from "./placedStoryMedia";
@@ -156,9 +157,11 @@ function storyForHome<Story extends StagedChangePresentation | undefined>(
 
 /**
  * An older home's strict story schema refuses a story with files or card
- * sections whole, so such a story is refused here, before anything is sent.
+ * sections whole, and one that keeps no code library would show a story whose
+ * code never runs, so such a story is refused here, before anything is sent.
  */
 function olderHomeStoryRefusal(
+  task: string,
   story: StagedChangePresentation | undefined,
   homeChanges: readonly string[] | null,
 ): string | undefined {
@@ -168,6 +171,13 @@ function olderHomeStoryRefusal(
   if (story?.sections?.length && !listsChange(homeChanges, STORY_SECTIONS))
     // i18n-exempt: served to the crewmate as a tool answer
     return `Refused: ${HOME.the} runs an older Infinitary whose story cannot carry sections. Nothing was sent; say what each section would show in checked facts instead, or report the gap to the first mate.`;
+  if (
+    story &&
+    storyBodies(story).some((body) => ownCardLibraries(task, body).length > 0) &&
+    !listsChange(homeChanges, CARD_LIBRARIES)
+  )
+    // i18n-exempt: served to the crewmate as a tool answer
+    return `Refused: ${HOME.the} runs an older Infinitary that cannot keep a story's code library or binary file. Nothing was sent; write the part's own code in its markup until it is updated.`;
   if (!story?.files?.length || listsChange(homeChanges, MERGE_CARD_FILES)) return undefined;
   // i18n-exempt: served to the crewmate as a tool answer
   return `Refused: ${HOME.the} runs an older Infinitary whose merge card cannot carry files. Nothing was sent; prepare the story without files, or report the gap to the first mate.`;
@@ -536,7 +546,7 @@ export function toolCallbacks(
     // brought the branch home; an artifact is written here before it answers.
     onPrepareChange: (drafted, toolSignal) => {
       const homeChanges = options.homeChanges?.() ?? null;
-      const refused = olderHomeStoryRefusal(drafted, homeChanges);
+      const refused = olderHomeStoryRefusal(asks.task, drafted, homeChanges);
       if (refused) return Promise.resolve(refused);
       const story = storyForHome(drafted, homeChanges);
       return asks.withDeadline(
@@ -549,10 +559,10 @@ export function toolCallbacks(
       );
     },
     // show_merge_card walks the steps at the home, which work admission
-    // puts on this major; the story's pictures travel first.
+    // puts on this major; the story's code libraries and pictures travel first.
     onShowMergeCard: (asked, toolSignal) => {
       const homeChanges = options.homeChanges?.() ?? null;
-      const refused = olderHomeStoryRefusal(asked.story, homeChanges);
+      const refused = olderHomeStoryRefusal(asks.task, asked.story, homeChanges);
       if (refused) return Promise.resolve(refused);
       const input = asked.story
         ? { ...asked, story: storyForHome(asked.story, homeChanges) }

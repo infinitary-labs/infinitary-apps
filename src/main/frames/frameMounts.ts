@@ -239,15 +239,18 @@ export class FrameMountRegistry {
   /**
    * A card body, with every code library it names read, checked and put in
    * its place first (docs/live-prototype-security.md, "Code and binary files
-   * on a card").
+   * on a card"). The window words the cap apart from a library that could not
+   * be read, which rejects.
    */
-  async mountCard(request: DocumentMountRequest): Promise<FrameMount> {
-    this.admit("card");
+  async mountCard(request: DocumentMountRequest): Promise<FrameMount | FrameMountRefused> {
+    if (this.full("card")) return { refused: "too-many-open" };
     const { code } = cardLibraryNames(request.template.html);
     const texts = await cardLibraryTexts(code, (name) => {
       if (!this.options.library) throw new Error("this frame host reads no card libraries");
       return this.options.library(name);
     });
+    // Other cards may have taken the last place while the libraries were read.
+    if (this.full("card")) return { refused: "too-many-open" };
     return this.mount(request, texts);
   }
 

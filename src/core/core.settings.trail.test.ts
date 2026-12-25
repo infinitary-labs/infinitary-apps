@@ -634,6 +634,41 @@ describe("the trail a change leaves, driven through the core with no Electron in
     }
   });
 
+  // Issue #396: the first mate turns Sound for new cards on and picks a chime
+  // when asked, as the Settings switch and list do, one Activity line each.
+  it("turns the new-card chime on, picks a chime and turns it off, as its Settings rows do", async () => {
+    const appearance = () => core.dispatch("inf:settings:appearance:get", []);
+    const was = await appearance();
+    const lines: string[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      const event = payload as FmEvent;
+      if (channel === "inf:event" && event.type === "personalized") lines.push(event.text);
+    });
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const asked = (value: Record<string, unknown>) =>
+      change.run({ action: "new-card-sound", value, evidence: "Play a sound for new cards." });
+    try {
+      await asked({ on: true });
+      expect(await appearance()).toEqual({ ...was, newCardSound: true, newCardChime: "glass" });
+      await asked({ chime: "bell" });
+      expect(await appearance()).toEqual({ ...was, newCardSound: true, newCardChime: "bell" });
+      await asked({ on: false, chime: "glass" });
+      expect((await appearance()).newCardSound).not.toBe(true);
+      expect(lines).toEqual([
+        "sound for new cards on, chime glass",
+        "sound for new cards on, chime bell",
+        "sound for new cards off, chime glass",
+      ]);
+    } finally {
+      detach();
+      await core.dispatch("inf:settings:appearance:set", [was]);
+    }
+  });
+
   // Intent: INF-16603's plan, part 1: the first mate sets a computer's hours from the captain's
   // words with device-hours, and each change, the captain's own from the Devices row too, leaves
   // one Activity line naming the computer, in words that describe what the hours do.

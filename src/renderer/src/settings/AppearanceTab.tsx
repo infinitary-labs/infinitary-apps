@@ -22,6 +22,7 @@ import { FontRows } from "./FontRows";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
 import { ThemeTiles } from "./ThemeTiles";
+import { trial } from "./trial";
 
 /** The language picker's value for no choice, the default language: never a language tag. */
 const NO_CHOICE = "";
@@ -179,9 +180,19 @@ export function AppearanceTab() {
   useEffect(() => {
     useShellStore.getState().refreshAppearance();
   }, []);
+  const themeRow = (
+    <SettingRow
+      id="theme"
+      error={errorFor("theme")}
+      title={m.settingsAppearanceTheme()}
+      description={trial("themes") ? null : m.settingsAppearanceThemeDescription()}
+      detail={<ThemeTiles />}
+      control={null}
+    />
+  );
   return (
     <div>
-      <SectionLabel>{m.settingsAppearanceHeading()}</SectionLabel>
+      {!trial("frame") && <SectionLabel>{m.settingsAppearanceHeading()}</SectionLabel>}
       {isView(thisMac) && (
         <p
           data-own-look=""
@@ -191,6 +202,7 @@ export function AppearanceTab() {
         </p>
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
+        {trial("themes") && themeRow}
         <SettingRow
           id="size"
           error={errorFor("size")}
@@ -336,14 +348,7 @@ export function AppearanceTab() {
           />
         )}
         {/* The tiles are tall: below the rows above, so they stay on screen in the smallest window. */}
-        <SettingRow
-          id="theme"
-          error={errorFor("theme")}
-          title={m.settingsAppearanceTheme()}
-          description={m.settingsAppearanceThemeDescription()}
-          detail={<ThemeTiles />}
-          control={null}
-        />
+        {!trial("themes") && themeRow}
         {/* Below the rows above, so they stay on screen in the smallest window. */}
         <FontRows />
         {/* Last, so the rows above stay on screen in the smallest window. */}
@@ -397,115 +402,121 @@ function SoundRows() {
             />
           }
         />
-        <SettingRow
-          id="ambient-style"
-          error={errorFor("ambientStyle")}
-          title={m.settingsSoundStyle()}
-          description={styleWords(style, own).description}
-          control={
-            <select
-              aria-label={m.settingsSoundStyle()}
-              value={style}
-              onChange={(event) => setAmbientStyle(event.target.value)}
-              style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
-            >
-              {STYLE_GROUPS.map(([group, styles]) => (
-                <optgroup key={styles[0]} label={group()}>
-                  {styles.map((id) => (
-                    <option key={id} value={id}>
-                      {STYLE_WORDS[id].name()}
-                    </option>
+        {(ambientMusic || !trial("music")) && (
+          <>
+            <SettingRow
+              id="ambient-style"
+              error={errorFor("ambientStyle")}
+              title={m.settingsSoundStyle()}
+              description={styleWords(style, own).description}
+              control={
+                <select
+                  aria-label={m.settingsSoundStyle()}
+                  value={style}
+                  onChange={(event) => setAmbientStyle(event.target.value)}
+                  style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
+                >
+                  {STYLE_GROUPS.map(([group, styles]) => (
+                    <optgroup key={styles[0]} label={group()}>
+                      {styles.map((id) => (
+                        <option key={id} value={id}>
+                          {STYLE_WORDS[id].name()}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
-                </optgroup>
-              ))}
-              {own.length > 0 && (
-                <optgroup label={m.settingsSoundStyleGroupYours()}>
-                  {own.map((saved) => (
-                    <option key={saved.id} value={saved.id}>
-                      {saved.name}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
-          }
-        />
-        <SettingRow
-          id="ambient-own"
-          error={errorFor("ambientOwnStyles")}
-          title={m.settingsSoundOwn()}
-          description={
-            own.length > 0
-              ? `${m.settingsSoundOwnDescription()} ${m.settingsSoundOwnEveryComputer()}`
-              : m.settingsSoundOwnDescription()
-          }
-          control={
-            <div style={{ display: "flex", gap: "var(--space-2)" }}>
-              {ownChosen && (
-                <span data-ambient-own-remove="">
-                  <Button
-                    variant="secondary"
-                    aria-description={m.settingsSoundOwnRemoveNamed({ name: ownChosen.name })}
-                    onClick={() => removeOwnStyle(ownChosen.id)}
+                  {own.length > 0 && (
+                    <optgroup label={m.settingsSoundStyleGroupYours()}>
+                      {own.map((saved) => (
+                        <option key={saved.id} value={saved.id}>
+                          {saved.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </select>
+              }
+            />
+            <SettingRow
+              id="ambient-own"
+              error={errorFor("ambientOwnStyles")}
+              title={m.settingsSoundOwn()}
+              description={
+                own.length > 0
+                  ? `${m.settingsSoundOwnDescription()} ${m.settingsSoundOwnEveryComputer()}`
+                  : m.settingsSoundOwnDescription()
+              }
+              control={
+                <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                  {ownChosen && (
+                    <span data-ambient-own-remove="">
+                      <Button
+                        variant="secondary"
+                        aria-description={m.settingsSoundOwnRemoveNamed({ name: ownChosen.name })}
+                        onClick={() => removeOwnStyle(ownChosen.id)}
+                      >
+                        {m.settingsSoundOwnRemove()}
+                      </Button>
+                    </span>
+                  )}
+                  <span data-ambient-own-describe="">
+                    <Button variant="secondary" onClick={describeOwnStyle}>
+                      {m.settingsSoundOwnDescribe()}
+                    </Button>
+                  </span>
+                </div>
+              }
+            />
+            <SettingRow
+              id="ambient-volume"
+              error={errorFor("ambientVolume")}
+              title={m.settingsSoundVolume()}
+              description={m.settingsSoundVolumeDescription()}
+              control={
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "var(--space-2)",
+                    color: "var(--fg-2)",
+                    fontFamily: "var(--font-ui)",
+                    fontSize: "var(--text-sm)",
+                  }}
+                >
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={ambientVolume}
+                    aria-label={m.settingsSoundVolume()}
+                    onChange={(event) => setAmbientVolume(Number(event.target.value))}
+                    style={{ accentColor: "var(--accent)" }}
+                  />
+                  <span
+                    style={{ minWidth: "3ch", textAlign: "end", fontFamily: "var(--font-mono)" }}
                   >
-                    {m.settingsSoundOwnRemove()}
-                  </Button>
-                </span>
-              )}
-              <span data-ambient-own-describe="">
-                <Button variant="secondary" onClick={describeOwnStyle}>
-                  {m.settingsSoundOwnDescribe()}
-                </Button>
-              </span>
-            </div>
-          }
-        />
-        <SettingRow
-          id="ambient-volume"
-          error={errorFor("ambientVolume")}
-          title={m.settingsSoundVolume()}
-          description={m.settingsSoundVolumeDescription()}
-          control={
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "var(--space-2)",
-                color: "var(--fg-2)",
-                fontFamily: "var(--font-ui)",
-                fontSize: "var(--text-sm)",
-              }}
-            >
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={1}
-                value={ambientVolume}
-                aria-label={m.settingsSoundVolume()}
-                onChange={(event) => setAmbientVolume(Number(event.target.value))}
-                style={{ accentColor: "var(--accent)" }}
+                    {ambientVolume}%
+                  </span>
+                </label>
+              }
+            />
+            {watched && (
+              <SettingRow
+                id="ambient-away"
+                error={errorFor("ambientPlaysWhenAway")}
+                title={m.settingsSoundPauseWhenAway()}
+                description={m.settingsSoundPauseWhenAwayDescription()}
+                control={
+                  <Switch
+                    checked={!playsWhenAway}
+                    aria-label={m.settingsSoundPauseWhenAway()}
+                    onChange={(pauses) => setPlaysWhenAway(!pauses)}
+                  />
+                }
               />
-              <span style={{ minWidth: "3ch", textAlign: "end", fontFamily: "var(--font-mono)" }}>
-                {ambientVolume}%
-              </span>
-            </label>
-          }
-        />
-        {watched && (
-          <SettingRow
-            id="ambient-away"
-            error={errorFor("ambientPlaysWhenAway")}
-            title={m.settingsSoundPauseWhenAway()}
-            description={m.settingsSoundPauseWhenAwayDescription()}
-            control={
-              <Switch
-                checked={!playsWhenAway}
-                aria-label={m.settingsSoundPauseWhenAway()}
-                onChange={(pauses) => setPlaysWhenAway(!pauses)}
-              />
-            }
-          />
+            )}
+          </>
         )}
       </div>
     </div>

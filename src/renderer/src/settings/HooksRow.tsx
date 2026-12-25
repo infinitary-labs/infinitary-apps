@@ -24,7 +24,8 @@ import {
   organizationProblemWords,
 } from "./hooksWords";
 import { PolicyLockedValue, PolicySourcesLine } from "./policyLock";
-import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
+import { RowNote, SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
+import { trial } from "./trial";
 
 /**
  * Settings → General's Hooks (docs/hooks.md): the person's own Claude Code
@@ -85,7 +86,16 @@ export function HooksRow() {
       id="hooks"
       error={error}
       title={m.settingsHooks()}
-      description={managedOnly ? m.settingsHooksManagedOnly() : m.settingsHooksDescription()}
+      titleTag={
+        trial("general") && !managedOnly ? <RowNote words={m.settingsHooksNote()} /> : undefined
+      }
+      description={
+        managedOnly
+          ? m.settingsHooksManagedOnly()
+          : trial("general")
+            ? m.settingsHooksShort()
+            : m.settingsHooksDescription()
+      }
       detail={
         managedOnly ? (
           <PolicySourcesLine policyKey="allowManagedHooksOnly" sources={managedOnly} />

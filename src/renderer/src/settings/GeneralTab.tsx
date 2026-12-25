@@ -29,7 +29,8 @@ import { OffPanelList } from "./OffPanelList";
 import { OrganizationSection } from "./OrganizationSection";
 import { ResetRow } from "./ResetRow";
 import { SharingSection } from "./SharingSection";
-import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
+import { ROW_GAP, RowNote, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
+import { trial } from "./trial";
 import { HomeChannelRow, UpdateChannelRow } from "./UpdateChannelRow";
 import { useSettingSave } from "./useSettingSave";
 import { VersionRow } from "./VersionRow";
@@ -58,7 +59,14 @@ function PrivateDetailsRow() {
       id="private-details"
       error={error}
       title={m.settingsGeneralPrivateDetails()}
-      description={m.settingsGeneralPrivateDetailsDescription()}
+      titleTag={
+        trial("general") ? <RowNote words={m.settingsGeneralPrivateDetailsNote()} /> : undefined
+      }
+      description={
+        trial("general")
+          ? m.settingsGeneralPrivateDetailsShort()
+          : m.settingsGeneralPrivateDetailsDescription()
+      }
       control={<Switch checked={shown} onChange={setShown} />}
     />
   );
@@ -102,7 +110,11 @@ function YourPanelsRow() {
       id="your-panels"
       error={save.error}
       title={YOUR_PANELS_WORDS.title}
-      description={description}
+      description={
+        trial("general") && description === YOUR_PANELS_WORDS.on
+          ? m.settingsGeneralYourPanelsShort()
+          : description
+      }
       // Off, it lists every panel to remove; on, only those the organization's
       // policy blocks (docs/managed-policy.md, "Install sources").
       below={
@@ -471,6 +483,8 @@ function DictationRow({ remote }: { remote: boolean }) {
             })
           : remote
             ? m.settingsGeneralDictationOnView()
+            : trial("general")
+              ? m.settingsGeneralDictationShort({ place: HERE.this })
             : m.settingsGeneralDictationDescription({ place: HERE.this })
       }
       control={
@@ -588,6 +602,23 @@ function HomeLoginRow({ computer }: { computer: string }) {
   );
 }
 
+/** Rows that belong together, a section's gap above and below them. */
+function SettingGroup({ children }: { children: ReactNode }) {
+  return (
+    <div
+      data-setting-group=""
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: ROW_GAP,
+        marginBlock: `calc(${SECTION_GAP} - ${ROW_GAP})`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function GeneralTab() {
   const thisMac = useShellStore((s) => s.thisMac);
   const remote = isView(thisMac);
@@ -669,9 +700,18 @@ export function GeneralTab() {
       });
   };
 
+  const short = trial("general");
+  const crewRows = (
+    <>
+      <CrewActionsRow />
+      <HooksRow />
+      {(!remote || thisMac.homeSettings) && <YourPanelsRow />}
+      <KeptFilesRow remote={remote} purges={purges} />
+    </>
+  );
   return (
     <div>
-      <SectionLabel>{m.settingsGeneralHeading()}</SectionLabel>
+      {!trial("frame") && <SectionLabel>{m.settingsGeneralHeading()}</SectionLabel>}
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
         {byCommand && <StopCommandRow />}
         {remote && thisMac.homeSettings && <HomeLoginRow computer={thisMac.name} />}
@@ -683,7 +723,9 @@ export function GeneralTab() {
             description={
               byCommand
                 ? m.settingsCommandStartAtLogin()
-                : m.settingsGeneralStartAtLoginDescription()
+                : short
+                  ? null
+                  : m.settingsGeneralStartAtLoginDescription()
             }
             control={
               <Switch
@@ -702,7 +744,7 @@ export function GeneralTab() {
             id="show-in-dock"
             error={presenceField === "showInDock" ? presenceSave.error : null}
             title={m.settingsGeneralShowInDock()}
-            description={m.settingsGeneralShowInDockDescription()}
+            description={short ? null : m.settingsGeneralShowInDockDescription()}
             control={
               <Switch
                 checked={presence?.showInDock ?? true}
@@ -718,7 +760,8 @@ export function GeneralTab() {
           id="notifications"
           error={notificationSave.error}
           title={m.settingsGeneralNotify()}
-          description={m.settingsGeneralNotifyDescription()}
+          titleTag={short ? <RowNote words={m.settingsGeneralNotifyDescription()} /> : undefined}
+          description={short ? null : m.settingsGeneralNotifyDescription()}
           control={
             <Switch
               checked={notifications ?? true}
@@ -728,19 +771,24 @@ export function GeneralTab() {
           }
         />
         <PrivateDetailsRow />
-        <CrewActionsRow />
-        <HooksRow />
+        {!short && <CrewActionsRow />}
+        {!short && <HooksRow />}
         <DictationRow remote={remote} />
-        {(!remote || thisMac.homeSettings) && <YourPanelsRow />}
-        <KeptFilesRow remote={remote} purges={purges} />
+        {!short && (!remote || thisMac.homeSettings) && <YourPanelsRow />}
+        {!short && <KeptFilesRow remote={remote} purges={purges} />}
+        {short && <SettingGroup>{crewRows}</SettingGroup>}
         <SettingRow
           id="purge-task-data"
           title={m.settingsGeneralPurge()}
           description={
             purgedNote ??
-            (purgesKnowledge
-              ? m.settingsGeneralPurgeDescriptionKnowledge()
-              : m.settingsGeneralPurgeDescription())
+            (short
+              ? purgesKnowledge
+                ? m.settingsGeneralPurgeShortKnowledge()
+                : m.settingsGeneralPurgeShort()
+              : purgesKnowledge
+                ? m.settingsGeneralPurgeDescriptionKnowledge()
+                : m.settingsGeneralPurgeDescription())
           }
           control={
             // Only the armed press starts a purge, so only Confirm purge keeps

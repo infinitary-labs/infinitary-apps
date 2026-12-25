@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useRef } from "react";
+import { useRestLabel } from "../design";
 
 /** The Settings row primitives every section shares: a section's micro label and a labeled row with one control. */
 
@@ -134,6 +135,41 @@ export function SettingRow({
       {!controlOnTitle && control}
       {below}
     </div>
+  );
+}
+
+/**
+ * What a row's one line leaves out, in the app's label on rest beside its title: a Tab stop named
+ * by the same words, because the label is hidden from assistive technology.
+ */
+export function RowNote({ words }: { words: string }) {
+  const rest = useRestLabel(words, { fact: true });
+  return (
+    <span
+      {...rest}
+      role="img"
+      aria-label={words}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a fact shown on rest is a Tab stop of its own (docs/keyboard.md).
+      tabIndex={0}
+      data-setting-note=""
+      style={{ display: "inline-flex", color: SETTINGS_QUIET_TEXT, borderRadius: "50%" }}
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4" />
+        <path d="M12 8h.01" />
+      </svg>
+    </span>
   );
 }
 

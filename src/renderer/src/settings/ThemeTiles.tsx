@@ -7,10 +7,14 @@ import {
   themeOf,
 } from "@shared/colorThemes";
 import * as m from "@shared/i18n/messages.generated";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
+import { trial } from "./trial";
+
+/** How many tiles fill one row of the widest Settings page. */
+const ONE_ROW = 7;
 
 type Tile = { value: string; label: string; tokens: Record<string, string> };
 
@@ -127,6 +131,13 @@ export function ThemeTiles() {
       tokens: builtInTheme(id).tokens,
     })),
   ];
+  const [all, setAll] = useState(false);
+  // One row at the page's full width: Dark, Light, the worn theme, then the maker's order.
+  const capped = trial("themes") && !all;
+  const worn = tiles.findIndex((tile) => tile.value === value);
+  const shown = capped
+    ? tiles.filter((_, index) => index < ONE_ROW - (worn >= ONE_ROW ? 1 : 0) || index === worn)
+    : tiles;
   const tile = (tile: Tile) => {
     const checked = tile.value === value;
     return (
@@ -171,7 +182,7 @@ export function ThemeTiles() {
           marginTop: "var(--space-3)",
         }}
       >
-        {tiles.map(tile)}
+        {shown.map(tile)}
         {ownTiles.length > 0 && (
           <span
             data-theme-yours=""
@@ -213,6 +224,13 @@ export function ThemeTiles() {
               {m.settingsAppearanceThemeOwnRemove()}
             </Button>
           </span>
+        )}
+        {trial("themes") && (
+          <Button variant="secondary" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all
+              ? m.settingsAppearanceThemeFewer()
+              : m.settingsAppearanceThemeAll({ count: String(tiles.length) })}
+          </Button>
         )}
         <span data-theme-own-describe="">
           <Button variant="secondary" onClick={describeOwnTheme}>

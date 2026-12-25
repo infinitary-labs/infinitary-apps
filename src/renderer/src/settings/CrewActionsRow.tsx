@@ -1,10 +1,11 @@
 import { APPROVAL_MODES, type ApprovalMode, type CrewActionsView } from "@shared/approvalMode";
 import * as m from "@shared/i18n/messages.generated";
 import { useCallback, useEffect, useState } from "react";
-import { approvalModeWords } from "./crewActionsWords";
+import { approvalModeDoes, approvalModeWords } from "./crewActionsWords";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { PolicyLockedLine, useManagedPolicy } from "./policyLock";
-import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
+import { RowNote, SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
+import { trial } from "./trial";
 
 /**
  * Settings → General's Crew actions (docs/managed-policy.md, "Approval
@@ -55,7 +56,12 @@ export function CrewActionsRow() {
       id="crew-actions"
       error={error}
       title={m.settingsCrewActions()}
-      description={m.settingsCrewActionsDescription()}
+      titleTag={
+        trial("general") ? <RowNote words={m.settingsCrewActionsDescription()} /> : undefined
+      }
+      description={
+        trial("general") ? approvalModeDoes(view.pick) : m.settingsCrewActionsDescription()
+      }
       detail={
         view.mode !== view.pick || limited ? (
           <div style={{ fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}>

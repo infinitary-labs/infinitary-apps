@@ -47,7 +47,16 @@ import { commandMatches, commandOffered } from "../app/commandRows";
 import { setKeyReminders, useKeyReminders } from "../app/keyReminderState";
 import { useShellStore } from "../app/store";
 import { markWindowKeys } from "../app/windowKeysMark";
-import { Badge, Button, GroupedPills, Input, KeyCap, Switch } from "../design";
+import {
+  Badge,
+  Button,
+  GroupedPills,
+  Input,
+  KeyCap,
+  RowMenu,
+  type RowMenuItem,
+  Switch,
+} from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { setInstalledKeymap, useInstalledKeymap } from "../design/core/installedKeys";
 import {
@@ -58,6 +67,7 @@ import {
   takesSecondKey,
 } from "./keyRecorder";
 import { ROW_GAP, SectionLabel, SettingError, SettingRow } from "./settingRows";
+import { trial } from "./trial";
 
 /**
  * Settings → Keyboard (docs/keyboard.md, "Changing keys"; design
@@ -290,10 +300,23 @@ export function KeyboardTab() {
       commandMatches(rowText(id, snapshot.bindings, panels), query),
   );
   const unknown = unknownCommands(snapshot.saved, panels);
+  // With no search, the commands that have a key; the rest wait for a press or a search.
+  const [keyless, setKeyless] = useState(false);
+  const capped = trial("keyboard") && query.trim() === "";
+  const waiting = capped
+    ? shown.filter(
+        (id) =>
+          keysOf(snapshot.bindings, id).length === 0 &&
+          !isChanged(snapshot.saved, id) &&
+          recording?.id !== id,
+      )
+    : [];
+  const listed =
+    keyless || waiting.length === 0 ? shown : shown.filter((id) => !waiting.includes(id));
 
   return (
     <div data-keyboard-settings="">
-      <SectionLabel>{m.settingsKeyboardHeading()}</SectionLabel>
+      {!trial("frame") && <SectionLabel>{m.settingsKeyboardHeading()}</SectionLabel>}
       <div style={{ marginBottom: ROW_GAP }}>
         <SettingRow
           id="keyboard-preset"
@@ -400,7 +423,7 @@ export function KeyboardTab() {
       )}
       {error?.at === "all" && <SettingError error={error.text} surface="keyboard" />}
       <ul style={LIST}>
-        {shown.map((id, index) => (
+        {listed.map((id, index) => (
           <CommandRow
             key={id}
             id={id}
@@ -450,6 +473,21 @@ export function KeyboardTab() {
             onReset={() => write(withCatalogKeys(snapshot.saved, id), id)}
           />
         ))}
+        {waiting.length > 0 && (
+          <li style={{ ...ROW, padding: "var(--space-2) var(--space-2)" }}>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={keyless}
+              data-keyboard-keyless=""
+              onClick={() => setKeyless(!keyless)}
+            >
+              {keyless
+                ? m.settingsKeyboardKeylessHide()
+                : m.settingsKeyboardKeylessShow({ count: String(waiting.length) })}
+            </Button>
+          </li>
+        )}
         {shown.length === 0 && (
           <li
             style={{ ...ROW, borderTop: "none", color: "var(--fg-3)", fontSize: "var(--text-sm)" }}
@@ -535,6 +573,96 @@ function CommandRow({
   const label = labelOf(id, snapshot.panels);
   const keys = keysOf(snapshot.bindings, id);
   const changed = isChanged(snapshot.saved, id);
+  if (trial("keyboard")) {
+    const inWindow = commandEntry(id, snapshot.panels)?.scope === "window";
+    const panel = snapshot.panels.find((command) => command.id === id);
+    // Said only where it is not the usual place, the whole window.
+    const where = inWindow && (!panel || panel.own) ? null : whereOf(id, snapshot.panels);
+    const items: RowMenuItem[] = [
+      ...(inWindow
+        ? keys
+            .filter((key) => key.meta || key.ctrl || key.alt || /^F\d+$/.test(key.key))
+            .map((key) => ({
+              id: `when-${bindingLabel(key, thisDesktop().keys)}`,
+              label:
+                keys.length > 1
+                  ? m.settingsKeyboardOnlyNotTypingKey({
+                      key: bindingLabel(key, thisDesktop().keys),
+                    })
+                  : m.settingsKeyboardOnlyNotTyping(),
+              checked: key.when === "not-typing",
+              onSelect: () => onPlace(key, key.when === "not-typing" ? undefined : "not-typing"),
+            }))
+        : []),
+      ...(keys.length > 0
+        ? [{ id: "remove", label: m.settingsKeyboardRemove(), onSelect: onRemove }]
+        : []),
+      ...(changed ? [{ id: "reset", label: m.settingsKeyboardReset(), onSelect: onReset }] : []),
+    ];
+    return (
+      <li
+        data-keyboard-command={id}
+        data-keyboard-changed={changed || undefined}
+        style={{
+          ...ROW,
+          padding: "var(--space-1) var(--space-3) var(--space-1) var(--space-4)",
+          ...(first ? { borderTop: "none" } : {}),
+        }}
+      >
+        <div
+          style={{
+            flex: "1 1 calc(var(--space-9) * 2)",
+            minWidth: 0,
+            display: "flex",
+            alignItems: "baseline",
+            flexWrap: "wrap",
+            gap: "0 var(--space-3)",
+          }}
+        >
+          <span style={{ fontSize: "var(--text-base)", color: "var(--fg-1)", fontWeight: 500 }}>
+            {label}
+          </span>
+          {where && (
+            <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>{where}</span>
+          )}
+          {changed && <Badge>{m.settingsKeyboardChanged()}</Badge>}
+          {error && <SettingError error={error} surface="keyboard" />}
+        </div>
+        <Keys keys={keys} />
+        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-1)" }}>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label={m.settingsKeyboardRecordLabel({ command: label })}
+            aria-pressed={recording !== null}
+            disabled={busy}
+            onClick={recording ? onCancel : onRecord}
+          >
+            {m.settingsKeyboardRecord()}
+          </Button>
+          {/* Its room stays where a row has nothing to offer, so the buttons line up. */}
+          <span style={{ width: 28, height: 28, flexShrink: 0 }}>
+            {items.length > 0 && (
+              <RowMenu label={m.settingsKeyboardMore({ command: label })} items={items} />
+            )}
+          </span>
+        </div>
+        {recording && (
+          <Recorder
+            id={id}
+            keys={recording.keys}
+            typed={recording.typed}
+            bindings={snapshot.bindings}
+            panels={snapshot.panels}
+            prefix={prefix}
+            busy={busy}
+            onSave={onSave}
+            onCancel={onCancel}
+          />
+        )}
+      </li>
+    );
+  }
   return (
     <li
       data-keyboard-command={id}

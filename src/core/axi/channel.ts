@@ -229,10 +229,10 @@ export type AxiChannelOptions = {
   /**
    * Where a crewmate's shell that names itself is kept
    * (`CREW_SHELL_PROGRAM`), so the command door refuses what it leaves
-   * running until its task closes, and marked once a command in it
-   * registers a stop (`keepStoppedGroup`). Without it, nothing is kept.
+   * running until its task closes, and marked while a stop a command in it
+   * registered is not dropped (`keepStoppedGroup`). Without it, nothing is kept.
    */
-  shellGroups?: Pick<ShellGroups, "add" | "of" | "markStop">;
+  shellGroups?: Pick<ShellGroups, "add" | "of" | "markStop" | "dropStop">;
   /**
    * Resolves once everything the app saved before it is asked is on the disk
    * (`OnDisk`), which a command's answer waits for. Absent on a computer that
@@ -1302,7 +1302,8 @@ export class AxiChannel {
   /**
    * One of the stops command's operations, for this task alone: a stop is
    * registered with the folder its shell was in, where the close runs it, and
-   * marks the command group of this task's that its launcher runs in.
+   * marks the command group of this task's that its launcher runs in until
+   * it is dropped.
    */
   private async stops(
     grant: Grant,
@@ -1326,7 +1327,9 @@ export class AxiChannel {
           const groups = this.options.shellGroups;
           // Before the answer, while the launcher still runs and so is in the table.
           if (answer.added && groups && caller !== undefined)
-            await keepStoppedGroup(groups, grant.taskId, caller).catch(() => false);
+            await keepStoppedGroup(groups, grant.taskId, caller, answer.added.id).catch(
+              () => false,
+            );
           return answer;
         }
         case "stops.keep": {
@@ -1340,7 +1343,9 @@ export class AxiChannel {
         }
         case "stops.drop": {
           const { id } = (message.input ?? {}) as StopsOpInput["stops.drop"];
-          return stops.drop(String(id ?? ""));
+          const answer = stops.drop(String(id ?? ""));
+          if (answer.dropped) this.options.shellGroups?.dropStop(grant.taskId, answer.dropped);
+          return answer;
         }
         case "stops.left":
           return stops.left ? await stops.left() : NO_LEFT_BEHIND;

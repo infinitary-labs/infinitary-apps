@@ -405,23 +405,41 @@ describe("a command that registered its stop", () => {
     groups.add(SHELL, "task-a")();
     groups.add(TASK_B_SHELL, "task-b")();
 
-    expect(await keepStoppedGroup(groups, "task-a", 60003, read)).toBe(false);
-    expect(await keepStoppedGroup(groups, "task-a", 60110, read)).toBe(false);
-    expect(await keepStoppedGroup(groups, "task-a", 59304, read)).toBe(false);
+    expect(await keepStoppedGroup(groups, "task-a", 60003, "s1", read)).toBe(false);
+    expect(await keepStoppedGroup(groups, "task-a", 60110, "s1", read)).toBe(false);
+    expect(await keepStoppedGroup(groups, "task-a", 59304, "s1", read)).toBe(false);
     expect(groups.of(SHELL)).toEqual({ owner: "task-a", shellEnded: true });
     expect(groups.of(TASK_B_SHELL)).toEqual({ owner: "task-b", shellEnded: true });
 
-    expect(await keepStoppedGroup(groups, "task-a", 59302, read)).toBe(true);
-    expect(groups.of(SHELL)).toEqual({ owner: "task-a", shellEnded: true, stop: true });
+    expect(await keepStoppedGroup(groups, "task-a", 59302, "s1", read)).toBe(true);
+    expect(groups.of(SHELL)).toEqual({ owner: "task-a", shellEnded: true, stops: ["s1"] });
     expect(groups.of(TASK_B_SHELL)).toEqual({ owner: "task-b", shellEnded: true });
   });
 
   it("leaves the mark off a new shell's group that took the number", async () => {
     const groups = new ShellGroups();
     groups.add(SHELL, "task-a")();
-    expect(await keepStoppedGroup(groups, "task-a", 59302, read)).toBe(true);
+    expect(await keepStoppedGroup(groups, "task-a", 59302, "s1", read)).toBe(true);
 
     groups.add(SHELL, "task-b");
     expect(groups.of(SHELL)).toEqual({ owner: "task-b", shellEnded: false });
+  });
+
+  // A crewmate runs its stop and drops it before a wait on the captain, as the
+  // stops line tells it to; what that stop missed is no longer kept.
+  it("keeps the mark while one of its stops stays registered, and only its own task's drop takes one", async () => {
+    const groups = new ShellGroups();
+    groups.add(SHELL, "task-a")();
+    groups.add(TASK_B_SHELL, "task-b")();
+    expect(await keepStoppedGroup(groups, "task-a", 59302, "s1", read)).toBe(true);
+    expect(await keepStoppedGroup(groups, "task-a", 59302, "s2", read)).toBe(true);
+    expect(await keepStoppedGroup(groups, "task-b", 60003, "s1", read)).toBe(true);
+
+    groups.dropStop("task-a", "s1");
+    expect(groups.of(SHELL)).toEqual({ owner: "task-a", shellEnded: true, stops: ["s2"] });
+    expect(groups.of(TASK_B_SHELL)).toEqual({ owner: "task-b", shellEnded: true, stops: ["s1"] });
+
+    groups.dropStop("task-a", "s2");
+    expect(groups.of(SHELL)).toEqual({ owner: "task-a", shellEnded: true });
   });
 });

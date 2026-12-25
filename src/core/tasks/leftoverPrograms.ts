@@ -374,8 +374,9 @@ export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
 
 /**
  * The groups `groups` keeps for `owner` while its task is open, as its
- * let-go sweeps them: a group a command registered a stop in is left for the
- * close, which runs the stop and then ends what is still in it.
+ * let-go sweeps them: a group holding a stop its command registered and the
+ * crewmate has not dropped is left for the close, which runs the stop and
+ * then ends what is still in it.
  */
 export function letGoShellsOf(
   groups: Pick<ShellGroups, "of">,
@@ -383,7 +384,7 @@ export function letGoShellsOf(
 ): (group: number) => ShellGroup | undefined {
   return (group) => {
     const shell = groups.of(group);
-    return shell?.owner === owner && !shell.stop ? shell : undefined;
+    return shell?.owner === owner && !shell.stops?.length ? shell : undefined;
   };
 }
 

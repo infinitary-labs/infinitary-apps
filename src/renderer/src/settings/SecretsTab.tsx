@@ -46,12 +46,12 @@ import {
   openWebSearchServices,
 } from "../app/shellCommands";
 import { useShellStore } from "../app/store";
-import { Badge, Button, Input, SecretField } from "../design";
+import { Badge, Button, GroupedPills, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { isView } from "../devices/viewWords";
 import { ReadRound, windowReads } from "../plugins/reads/oneTime";
-import { ActionRule } from "./IntegrationRule";
+import { ruleWords } from "./IntegrationRule";
 import {
   KeyringNotice,
   KeyringPasswordForm,
@@ -305,7 +305,7 @@ function SecretsPage() {
       : () =>
           (asks
             ? root.current?.querySelector<HTMLElement>(
-                `[data-secret-asks="${CSS.escape(asks)}"] button`,
+                `[data-secret-asks="${CSS.escape(asks)}"] :is(button, input:checked)`,
               )
             : null) ?? root.current?.querySelector<HTMLElement>("[data-secrets-heading]");
     void act({ kind: "answer", pass });
@@ -991,9 +991,49 @@ function OwnSecret({
 }
 
 /**
- * A secret's crew use (docs/secrets.md, "Always allowed"): Asks you, or Always
- * allowed with no card. Turning it on confirms you in the approving window; turning it off asks on this row first and then
- * confirms, as Remove does.
+ * Both answers side by side, the chosen one lit, with the warning only under
+ * Always allowed (docs/secrets.md, "Always allowed"). A choice that cannot
+ * change now stays in place and says why, so nothing moves while a press runs.
+ */
+function CrewUseChoice({
+  always,
+  refusal,
+  onChoose,
+}: {
+  always: boolean;
+  /** Why the choice cannot change now. */
+  refusal: string | undefined;
+  onChoose: (always: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <>
+      <div className="fm-secrets-row">
+        <span>{m.settingsSecretsAlwaysLabel()}</span>
+        <GroupedPills
+          name={m.settingsSecretsAlwaysLabel()}
+          htmlName={`${id}-crew-use`}
+          value={always ? "allow" : "ask"}
+          options={[
+            { value: "ask", label: ruleWords("ask") },
+            { value: "allow", label: ruleWords("allow") },
+          ]}
+          off={refusal !== undefined}
+          note={refusal}
+          onChange={(rule) => onChoose(rule === "allow")}
+        />
+      </div>
+      {always && (
+        <p className="fm-secrets-muted fm-secrets-kept-note">{m.settingsSecretsAlwaysNote()}</p>
+      )}
+    </>
+  );
+}
+
+/**
+ * A secret's crew use: turning Always allowed on or off asks on this row
+ * first, on saying what it gives away, and then confirms you in the approving
+ * window.
  */
 function CrewUse({ entry, asking }: { entry: Entry; asking: Asking }) {
   const { view, busy } = asking;
@@ -1015,29 +1055,18 @@ function CrewUse({ entry, asking }: { entry: Entry; asking: Asking }) {
             : SECRETS_CREW_OFF_WORDS.note;
   const asks = `always:${entry.ref}`;
   return (
-    <div className="fm-secrets-crew-use" data-secret-crew-use={entry.ref}>
-      <div className="fm-secrets-row">
-        <span>{m.settingsSecretsAlwaysLabel()}</span>
-        <span data-secret-asks={asks}>
-          <ActionRule
-            action={{
-              name: entry.ref,
-              label: m.settingsSecretsAlwaysLabel(),
-              rule: on ? "allow" : "ask",
-              enabled: refusal === undefined && !busy,
-            }}
-            offNote={refusal ?? m.settingsSecretsWaitForChange()}
-            onRule={(ref, allowed) =>
-              asking.ask(
-                allowed ? { kind: "always-on", ref } : { kind: "always-off", ref },
-                asks,
-                `row:${ref}`,
-              )
-            }
-          />
-        </span>
-      </div>
-      <p className="fm-secrets-muted fm-secrets-kept-note">{m.settingsSecretsAlwaysNote()}</p>
+    <div className="fm-secrets-crew-use" data-secret-crew-use={entry.ref} data-secret-asks={asks}>
+      <CrewUseChoice
+        always={on}
+        refusal={refusal ?? (busy ? m.settingsSecretsWaitForChange() : undefined)}
+        onChoose={(always) =>
+          asking.ask(
+            { kind: always ? "always-on" : "always-off", ref: entry.ref },
+            asks,
+            `row:${entry.ref}`,
+          )
+        }
+      />
       {view.alwaysOff && (
         <PolicyLockedLine policy={policy} policyKey="disableSecretsWithoutAsking" />
       )}
@@ -1452,20 +1481,11 @@ function SecureEntry({
       </label>
       {!entry && alwaysOffered && (
         <div className="fm-secrets-crew-use" data-secret-crew-use="">
-          <div className="fm-secrets-row">
-            <span>{m.settingsSecretsAlwaysLabel()}</span>
-            <ActionRule
-              action={{
-                name: "new",
-                label: m.settingsSecretsAlwaysLabel(),
-                rule: always && alwaysRefusal === undefined ? "allow" : "ask",
-                enabled: !busy && alwaysRefusal === undefined,
-              }}
-              offNote={alwaysRefusal ?? m.settingsSecretsWaitForSaving()}
-              onRule={(_, allowed) => setAlways(allowed)}
-            />
-          </div>
-          <p className="fm-secrets-muted fm-secrets-kept-note">{m.settingsSecretsAlwaysNote()}</p>
+          <CrewUseChoice
+            always={always && alwaysRefusal === undefined}
+            refusal={alwaysRefusal ?? (busy ? m.settingsSecretsWaitForSaving() : undefined)}
+            onChoose={setAlways}
+          />
         </div>
       )}
       <SettingError error={error} surface="secret-entry" />

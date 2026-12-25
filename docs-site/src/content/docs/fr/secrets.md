@@ -148,9 +148,9 @@ Un secret sur **Toujours autorisée** est utilisé sans carte par n’importe qu
 Cela convient à une clé dont le fournisseur plafonne les dépenses, comme une clé d’API avec une limite d’utilisation, où approuver chaque utilisation ne fait que vous ralentir.
 Ce qui la reçoit peut la garder ou l’envoyer : choisissez ceci uniquement pour une clé avec un plafond de dépenses chez son fournisseur.
 
-Ouvrez la ligne du secret dans Réglages → **Secrets** et appuyez sur **Vous demande** pour passer à **Toujours autorisée** ; votre ordinateur vous demande de confirmer.
-Sa ligne affiche alors « Toujours autorisée » avant sa dernière utilisation.
-Appuyez sur **Toujours autorisée** pour revenir en arrière : la ligne demande « Demander avant de l’utiliser ? », puis votre ordinateur vous demande de confirmer.
+Ouvrez la ligne du secret dans Réglages → **Secrets** et appuyez sur **Toujours autorisée** à côté de **Utilisation par l’équipage** : la ligne dit quel risque cela représente, et une fois que vous choisissez **Toujours autoriser**, votre ordinateur vous demande de confirmer.
+Sa ligne affiche alors « Toujours autorisée » avant sa dernière utilisation et garde cet avertissement sous le choix.
+Appuyez sur **Vous demande** pour revenir en arrière : la ligne demande « Demander avant de l’utiliser ? », puis votre ordinateur vous demande de confirmer.
 Sur un Mac ou un PC Windows associé qui approuve l’utilisation des secrets, vous pouvez aussi activer ou désactiver cette option, retirer une décision enregistrée ou arrêter les approbations.
 
 Une utilisation de plusieurs secrets ne s’exécute sans carte que si chacun est sur Toujours autorisée.

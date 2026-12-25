@@ -148,9 +148,9 @@ Un secreto en **Siempre permitida** lo usa sin tarjeta cualquier programa que ej
 Conviene para una clave cuyo proveedor limita lo que puede gastar, como una clave de API con un límite de uso, donde aprobar cada uso solo te frena.
 Lo que la recibe puede guardarla o enviarla, así que elige esto solo para una clave con límite de gasto en su proveedor.
 
-Abre la fila del secreto en Configuración → **Secretos** y pulsa **Te pregunta** para cambiarlo a **Siempre permitida**; tu computadora te pide confirmar.
-Su fila muestra entonces «Siempre permitida» antes de su último uso.
-Pulsa **Siempre permitida** para volver atrás: la fila pregunta «¿Preguntar antes de usarlo?», y luego tu computadora te pide confirmar.
+Abre la fila del secreto en Configuración → **Secretos** y pulsa **Siempre permitida** junto a **Uso por la tripulación**: la fila dice qué riesgo supone, y cuando eliges **Permitir siempre** tu computadora te pide confirmar.
+Su fila muestra entonces «Siempre permitida» antes de su último uso y mantiene esa advertencia bajo la opción.
+Pulsa **Te pregunta** para volver atrás: la fila pregunta «¿Preguntar antes de usarlo?», y luego tu computadora te pide confirmar.
 En un Mac o PC con Windows vinculado que aprueba usos de secretos también puedes activar o desactivar esta opción, quitar una decisión guardada o detener las aprobaciones.
 
 Un uso con varios secretos se ejecuta sin tarjeta solo cuando todos están en Siempre permitida.

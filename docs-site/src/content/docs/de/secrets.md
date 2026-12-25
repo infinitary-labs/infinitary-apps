@@ -148,9 +148,9 @@ Ein Geheimnis auf **Immer erlaubt** nutzt jedes Programm, das deine Crew ausfüh
 Es passt zu einem Schlüssel, dessen Anbieter begrenzt, was er ausgeben kann, etwa einem API-Schlüssel mit Nutzungslimit, bei dem dich das Freigeben jeder Nutzung nur aufhält.
 Was ihn empfängt, kann ihn behalten oder weitergeben, also wähle das nur für einen Schlüssel mit Ausgabenlimit bei seinem Anbieter.
 
-Öffne die Zeile des Geheimnisses in Einstellungen → **Geheimnisse** und drück **Fragt dich**, um auf **Immer erlaubt** umzuschalten; dein Computer bittet dich um eine Bestätigung.
-Die Zeile zeigt dann „Immer erlaubt“ vor der letzten Nutzung.
-Drück **Immer erlaubt**, um zurückzuschalten: Die Zeile fragt „Vor jeder Nutzung fragen?“, dann bittet dich dein Computer um eine Bestätigung.
+Öffne die Zeile des Geheimnisses in Einstellungen → **Geheimnisse** und drück neben **Nutzung durch die Crew** auf **Immer erlaubt**: Die Zeile sagt, was du damit aus der Hand gibst, und sobald du **Immer erlauben** wählst, bittet dich dein Computer um eine Bestätigung.
+Die Zeile zeigt dann „Immer erlaubt“ vor der letzten Nutzung, und der Warnhinweis bleibt unter der Auswahl stehen.
+Drück **Fragt dich**, um zurückzuschalten: Die Zeile fragt „Vor jeder Nutzung fragen?“, dann bittet dich dein Computer um eine Bestätigung.
 Auf einem verknüpften Mac oder Windows-PC, der Geheimnisse freigibt, kannst du die Einstellung auch ein- und ausschalten, eine gespeicherte Entscheidung entfernen oder Freigaben stoppen.
 
 Eine Nutzung mit mehreren Geheimnissen läuft nur dann ohne Karte, wenn jedes davon auf Immer erlaubt steht.

@@ -148,9 +148,9 @@ Um segredo em **Sempre permitida** é usado sem cartão por qualquer programa qu
 Serve para uma chave cujo provedor limita o quanto ela pode gastar, como uma chave de API com limite de uso, em que aprovar cada uso só atrasa você.
 O que a recebe pode guardá-la ou enviá-la, então escolha isto só para uma chave com limite de gastos no provedor.
 
-Abra a linha do segredo em Ajustes → **Segredos** e pressione **Pergunta a você** para mudar para **Sempre permitida**; seu computador pede que você confirme.
-A linha passa a mostrar “Sempre permitida” antes do último uso.
-Pressione **Sempre permitida** para voltar: a linha pergunta “Perguntar antes de usar?”, e depois seu computador pede que você confirme.
+Abra a linha do segredo em Ajustes → **Segredos** e pressione **Sempre permitida** ao lado de **Uso pela tripulação**: a linha diz qual é o risco, e quando você escolhe **Sempre permitir** seu computador pede que você confirme.
+A linha passa a mostrar “Sempre permitida” antes do último uso e mantém esse aviso abaixo da opção.
+Pressione **Pergunta a você** para voltar: a linha pergunta “Perguntar antes de usar?”, e depois seu computador pede que você confirme.
 Em um Mac ou PC Windows vinculado que aprova usos de segredos, você também pode ativar ou desativar a opção, remover uma decisão salva ou parar as aprovações.
 
 Um uso com vários segredos roda sem cartão só quando todos estão em Sempre permitida.

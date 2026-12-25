@@ -48,10 +48,10 @@ export class DisclosureLedger {
   emit(disclosure: Disclosure, options: DisclosureSinkOptions = {}): void {
     const scope = options.sessionId ?? "";
     const dedupe = disclosure.dedupe !== false;
-    // Both surfaces warn to the console only. Each dedupes once per session
-    // by its key (a key encodes the cause); `dedupe: false` warns every
-    // occurrence. A duplicate log disclosure skips strict mode's throw; a
-    // duplicate screen disclosure still throws.
+    // Both surfaces warn to the console only, and strict mode throws instead.
+    // Each dedupes once per session by its key (a key encodes the cause);
+    // `dedupe: false` warns every occurrence. The branches differ only in
+    // check order, not in outcome.
     if (disclosure.surface === "log") {
       if (dedupe && !this.markSeen(scope, disclosure.key)) {
         if (options.strict) throw new Error(disclosure.message);

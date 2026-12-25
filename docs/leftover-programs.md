@@ -2,7 +2,12 @@
 
 A crewmate sometimes starts something that outlives the command that started it: a virtual machine started with `qemu -daemonize`, a `tart run` sent to the background, a booted simulator, a container or a server.
 The system or one of its services adopts such a program, so ending the crewmate's session and its shell commands at the close does not end it.
-When a task closes, the app handles disk-paused writers, runs the stops its crewmate registered, ends what its shell commands left in their own process groups, then ends the programs that still hold the task's working copy or temporary folder and writes one line on the task's timeline (the captain's approved plan on INF-3447, direction A).
+When a task closes,
+the app handles disk-paused writers,
+runs the stops its crewmate registered,
+ends what its shell commands left in their own process groups,
+then ends the programs that still hold the task's working copy or temporary folder and writes one line on the task's timeline (the captain's approved plan on INF-3447,
+direction A).
 What a waiting crewmate's commands left in their groups ends earlier, once its Claude client lets go (see "When a waiting crewmate's client lets go").
 
 
@@ -27,10 +32,17 @@ The working copy's retirement and the temporary folder's removal (`TaskTempFiles
    The task's keeps follow the stops: a merged or answered close leaves each job running, and any other close runs each keep's remove once, in the job's kept folder (see "A job the captain asked to keep").
 2. Every program still in a process group one of the task's shell commands led ends, wherever it works now, as at a let-go (see "When a waiting crewmate's client lets go").
    The home keeps a closed task's groups until its sweep takes them (`ShellGroups.take`), since the sweep begins after the record closes.
-3. The app lists the programs that hold a file open under the working copy or the temporary folder, or work in one of them: through `lsof` on a Mac, `/proc` on Linux, and on Windows each program's working folder and program file as the system lists them (`src/core/placed/folderHolders.ts`).
+3. The app lists the programs that hold a file open under the working copy or the temporary folder,
+   or work in one of them:
+   through `lsof` on a Mac,
+   `/proc` on Linux,
+   and on Windows each program's working folder and program file as the system lists them (`src/core/placed/folderHolders.ts`).
    Only the names under those folders are kept from what the system lists.
    A reading cut short at its time limit counts as unreadable, never as a list with no holders.
-4. A holder is left alone when it is the app, one of its ancestors or anything the app started (a live task's shell commands among them), when it runs in a heavy-run group another live task declared (`docs/heavy-runs.md`), or when it was already running before the task started.
+4. A holder is left alone when it is the app,
+   one of its ancestors or anything the app started (a live task's shell commands among them),
+   when it runs in a heavy-run group another live task declared (`docs/heavy-runs.md`),
+   or when it was already running before the task started.
 5. Each other holder gets an end request, then a kill after five seconds; its birth is read before each signal, so a number the system gave a new program is never signalled.
    While the process table cannot be read, its birth is unconfirmed, so it gets no signal and counts as surviving (`endHolder`).
 6. One timeline line names each stop and program and how it went; its data carries the typed report (`leftoversReportSchema`, `src/shared/leftoverPrograms.ts`) under `leftoverPrograms`.
@@ -134,7 +146,11 @@ The app keeps each group a crewmate's shell led for its task (`ShellGroups`; `do
 
 When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A waiting client lets go"), once the client has exited:
 
-1. Every program still in one of the task's groups ends as a holder does at the close: an end request, then a kill after five seconds, each only while its birth reads as recorded (`endShellLeftovers`, `src/core/placed/folderHolders.ts`).
+1. Every program still in one of the task's groups ends as a holder does at the close:
+   an end request,
+   then a kill after five seconds,
+   each only while its birth reads as recorded (`endShellLeftovers`,
+   `src/core/placed/folderHolders.ts`).
    A group whose command registered a stop is left for the close (`letGoShellsOf`), which runs the stop, then ends what is still in it.
    A group number the system gave a new group meanwhile is told apart by its leader's birth while that leader lives (`inCrewShell`).
    An emptied group never refills, so while any group is kept the app checks each one every 5 seconds with signal 0 to the group, and forgets one that is gone (`ShellGroups`).
@@ -142,21 +158,46 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
    A program outside the task could be signalled only if, within those 5 seconds, a kept group emptied, a new group took its number and that group's own leader ended.
    The app, what it still runs, and a heavy-run group another live task declared are left alone.
    It ends wherever the program works now, inside the task's folders or not.
-2. The app lists the other programs still holding the task's working copy or temporary folder, with the close's guards, and ends none of them: the task is still open, so one may be a person's terminal or editor, or a program the crewmate keeps for rework.
-3. One timeline line names each program it ended or could not end, and each other program still holding the folders ("While its crewmate waits, the app ended what its commands left running: ..."); its data carries the typed report (`letGoReportSchema`, `src/shared/leftoverPrograms.ts`) under `letGoLeftovers`, and the line's saved fact (`said`, `letGoLine`), so it reads in the reader's language (`docs/i18n.md`, "Saved facts").
+2. The app lists the other programs still holding the task's working copy or temporary folder,
+   with the close's guards,
+   and ends none of them:
+   the task is still open,
+   so one may be a person's terminal or editor,
+   or a program the crewmate keeps for rework.
+3. One timeline line names each program it ended or could not end,
+   and each other program still holding the folders ("While its crewmate waits,
+   the app ended what its commands left running:
+   ...");
+   its data carries the typed report (`letGoReportSchema`,
+   `src/shared/leftoverPrograms.ts`) under `letGoLeftovers`,
+   and the line's saved fact (`said`,
+   `letGoLine`),
+   so it reads in the reader's language (`docs/i18n.md`,
+   "Saved facts").
    A program that survived, or one still holding the folders, makes the line news; a let-go with nothing to say, or whose programs had all ended by themselves, writes nothing.
 
-On a computer that runs work, every detach order does the same there once the client has exited: the idle let-go's, and the plain one the home sends whenever it lets go of the conversation there, such as when it quits, switches the task's account or renews the conversation.
+On a computer that runs work,
+every detach order does the same there once the client has exited:
+the idle let-go's,
+and the plain one the home sends whenever it lets go of the conversation there,
+such as when it quits,
+switches the task's account or renews the conversation.
 Its answer carries the report (`leftovers`, `let-go-leftovers.md`), which the home writes on the task's timeline.
 
 A program the crewmate keeps for rework past a wait, such as a dev server, lasts through it when the command that started it also registered its stop with `infinitary-stops-axi add`.
-The stops launcher sends its own process number with the request, and the app marks the task's group that program is in (`keepStoppedGroup`, `src/core/placed/shellGroups.ts`), so a stop registered by a later command marks that command's group alone.
+The stops launcher sends its own process number with the request,
+and the app marks the task's group that program is in (`keepStoppedGroup`,
+`src/core/placed/shellGroups.ts`),
+so a stop registered by a later command marks that command's group alone.
 A Claude crewmate is told so in its backend note (`src/core/pi/piResources.ts`).
 On Windows the group is the job the app makes for a command, which every program that command starts is in, the stops launcher among them.
 The line names a kept program while it holds the task's folders, and the close runs its stop, then ends what is left in its group.
 A program in a group of its own, started through its own daemon mode or `setsid`, is in no command's group, so the let-go leaves it too, and the close ends it only while it holds the task's folders.
 A Claude client's own background command keeps the client, so nothing ends while it runs.
-A Pi crewmate's commands run in groups the app keeps too (`JobManager`), but a Pi conversation has no client that lets go while it waits: what they leave running ends at the close wherever it works, and on a computer that runs work also at each plain detach order there.
+A Pi crewmate's commands run in groups the app keeps too (`JobManager`),
+but a Pi conversation has no client that lets go while it waits:
+what they leave running ends at the close wherever it works,
+and on a computer that runs work also at each plain detach order there.
 
 ## On a computer that runs work
 
@@ -179,6 +220,12 @@ A program the host started from a page's saved start (`docs/task-browser.md`, "S
 
 ## What it leaves alone
 
-The programs of open tasks, other than what their commands left in their own groups once their client lets go, and their heavy-run bookings (`docs/heavy-runs.md`); programs that were never registered, hold no closed task's folder and are in no group its shell commands led; programs already running before the task started; and tasks closed before this shipped.
+The programs of open tasks,
+other than what their commands left in their own groups once their client lets go,
+and their heavy-run bookings (`docs/heavy-runs.md`);
+programs that were never registered,
+hold no closed task's folder and are in no group its shell commands led;
+programs already running before the task started;
+and tasks closed before this shipped.
 It never sweeps by age and never reaches other programs on the computer.
 A program holding the task's working copy or temporary folder is ended at close whoever started it, including a terminal or editor a person opened there after the task started (the captain's answer on the review of INF-3447's piece 1).

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -217,19 +217,20 @@ test("the task board opens from the Tasks header and ⌘B, and the keyboard driv
       expect(await laneKeys(page, "landed")).toEqual([]);
       // The captain's pick of the board that opens on its tasks (candidate 9 of the practice
       // audit): the views, the chips and Find share one row, and a tile says each fact once.
-      const mid = async (target: Locator) => {
-        const box = await target.boundingBox();
-        if (!box) throw new Error("A control of the board's row is not drawn");
-        return Math.round(box.y + box.height / 2);
-      };
-      const row = await mid(boardViewTab(page, "board"));
-      for (const control of [
-        boardViewTab(page, "dropped"),
-        boardEntry(page).locator('[data-board-chip="WEB"]'),
-        boardEntry(page).locator("[data-board-find]"),
-      ]) {
-        expect(Math.abs((await mid(control)) - row)).toBeLessThanOrEqual(1);
-      }
+      // Read at one instant: the card may still be settling, and reads in turn catch it at two places.
+      const middles = await boardViewTab(page, "board").evaluate((board) =>
+        [
+          board,
+          ...["[data-board-view-tab=dropped]", "[data-board-chip=WEB]", "[data-board-find]"].map(
+            (control) => board.ownerDocument.querySelector(control),
+          ),
+        ].map((control) => {
+          if (!control) throw new Error("A control of the board's row is not drawn");
+          const box = control.getBoundingClientRect();
+          return box.top + box.height / 2;
+        }),
+      );
+      expect(Math.max(...middles) - Math.min(...middles)).toBeLessThanOrEqual(1);
       await expect(boardTile(page, "FM3K-3")).toHaveText(`FM3K-3${HISTORY}`);
       const starts = (await detail("cards")).queueWait?.line ?? "";
       expect(starts).toMatch(/^Starts /);

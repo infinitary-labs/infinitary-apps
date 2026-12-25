@@ -1951,7 +1951,12 @@ Start from what the issue says, whatever its author or its labels call it:
   With estimates alone, `needs-info`, and `accepted` beside it when a part of the ask stands without the number.
 - **It asks a question**: `answered`, and `accepted` beside it when it also asks for a change.
 - **It holds separate things**: the answer of each, such as a bug and an idea that has nothing to do with it.
-- **It leaves open who builds it**: its author or a commenter asks whether a pull request would be welcome, or builds only on `accepted` or `pr-welcome`, so `pr-welcome` fits beside `accepted`.
+- **It leaves open who builds it**:
+  its author or a commenter asks whether a pull request would be welcome,
+  or builds only on `accepted` or `pr-welcome`,
+  so `pr-welcome` fits beside `accepted`,
+  for an idea only when it is a corrective fix or a clear fit ("Which ideas to start,
+  welcome or reject").
 
 An issue no answer fits gets none.
 

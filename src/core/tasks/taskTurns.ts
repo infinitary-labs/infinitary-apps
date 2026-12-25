@@ -199,6 +199,12 @@ function hasDeclaration(record: TaskRecord): boolean {
   );
 }
 
+/** A request already reminded of since its relay keeps that count when its turn ends. */
+function askAfterReport(record: TaskRecord, request: string, at: number): FirstmateAsk {
+  const saved = record.delivery?.needsFirstmate;
+  return saved?.reminded && saved.at === at && saved.request === request ? saved : { at, request };
+}
+
 /**
  * A crewmate's turns: its activity and idle clock, its session file, the
  * reports and declarations it makes, and the steers, interrupts, replies and
@@ -404,7 +410,7 @@ export class TaskTurns {
               captainWait: wait ? { at, ...wait } : undefined,
               finishedAt: finished ? at : undefined,
               needsFirstmate: request
-                ? { at: input.askedAt ?? at, request }
+                ? askAfterReport(record, request, input.askedAt ?? at)
                 : this.carriedAsk(record),
               checkBack,
             })
@@ -464,6 +470,22 @@ export class TaskTurns {
     const ask = record.delivery?.needsFirstmate;
     if (!ask || this.tasks.firstmateActedSince(record, ask.at) !== undefined) return undefined;
     return { ...ask, carried: true };
+  }
+
+  /**
+   * Saved as soon as its relay woke the first mate: the turn's last report may
+   * not repeat it, and the turn may fail or never end.
+   */
+  keepRelayedAsk(id: string, request: string, at: number): void {
+    const run = this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      this.writer.patch(id, {
+        delivery: this.writer.mergeDelivery(record, {
+          needsFirstmate: { at, request, carried: true },
+        }),
+      });
+    });
+    run();
   }
 
   /** The newest wake sent about the standing request, counted across the task's turns. */

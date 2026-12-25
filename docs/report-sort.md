@@ -507,7 +507,9 @@ After the last reminder nothing more is sent, and the task's crew line carries i
 A later turn, one the app itself started included, does not drop the request: it stays on the record until the first mate acts or a newer request replaces it.
 From that turn on it no longer says whose turn the task is, so the crewmate is nudged and watched as any other, and the reminders go beside the ladder, whether or not a turn is running.
 The two are counted across turns, on the request itself, at least thirty minutes apart; no crew line says the task is stalled for them, and a task waiting in the backlog gets none.
-A task that closes with its request unanswered tells the first mate once, naming the request, since the close takes its queued wakes and reminders with it (`IdleLadder.tellClosedAsk`); a close by the first mate is itself the act, and a review's close says nothing.
+A task that closes with its request unanswered tells the first mate once, naming the request, since the close takes its queued wakes and reminders with it (`IdleLadder.tellClosedAsk`); a close by the first mate is itself the act.
+A request relayed mid-turn is saved when it wakes the first mate, so a later report of that turn that says nothing of it, a failed turn or a quit does not lose it.
+A review never climbs the ladder, so both of its request's reminders go beside it from the report that asked, and its close tells the same way; only an act on the review task itself answers it, never one on its builder.
 An act of the first mate's ends all of it: the next reconcile restarts the clock, once, read off the record - the ladder's last act fell after the request and before the act (`endAnsweredAsk`).
 
 **Finished work still open an hour on** (INF-4072, finding 4).

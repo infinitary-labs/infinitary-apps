@@ -977,7 +977,10 @@ export type CaptainWait = { at: number; reason: string; cardId?: string };
 export type FirstmateAsk = {
   at: number;
   request: string;
-  /** A later turn started on the task, so the ask no longer says whose turn it is. */
+  /**
+   * The ask says nothing of whose turn the task is: a later turn started, or
+   * its relay saved it while its own turn runs.
+   */
   carried?: true;
   /** Wakes sent about it, the report's own counted first: kept here because a new turn clears the ladder's count. */
   reminded?: { wakes: number; at: number };

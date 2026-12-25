@@ -580,6 +580,8 @@ The inbox row is the envelope `{v, origin, ref, facts, ways?, text?}`: `origin` 
   and their repeats,
   and the two reminders of a crewmate's request the first mate left unanswered (`idle-asked`,
   `docs/report-sort.md`);
+  the one wake for a task that closes with such a request unanswered (`asked-closed`,
+  `docs/report-sort.md`);
   the one wake per stay when the app's news reaches a started task in the backlog (`backlog-news`,
   `docs/task-board.md` "A started task in the backlog");
   the one wake per stay for a part of begun work with no next move,

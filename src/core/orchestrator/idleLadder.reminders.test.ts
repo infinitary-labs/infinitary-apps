@@ -315,6 +315,88 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       await settle();
       expect(closedWakes(ops)).toEqual([]);
     });
+
+    // A reviewer's request was the one lost: it reviews the builder's task,
+    // and a review never climbs the ladder.
+    it("reminds twice of a reviewer's request and tells of it at the review's close", async () => {
+      const { supervisor, ops, tasks, taskId } = await stopped();
+      const review = "review-of-export";
+      seedTask(tasks, {
+        id: review,
+        parentId: taskId,
+        title: "Review: export",
+        status: "idle",
+        shape: { kind: "review", kind_source: "host:review" },
+      });
+      tasks.turns.recordReport(review, {
+        text: "Findings.",
+        declared: { needsFirstmate: ASK },
+      });
+      const askedAt = tasks.get(review)?.delivery?.needsFirstmate?.at ?? clock.now;
+      for (const min of [29, 31, 62, 95]) {
+        clock.now = askedAt + minutes(min);
+        supervisor.watch.reconcileIdle(clock.now);
+        await settle();
+        if (min === 29) expect(askedWakes(ops)).toEqual([]);
+      }
+      expect(askedWakes(ops)).toHaveLength(2);
+      expect(askedWakes(ops)[1]).toContain(ASK);
+      expect(askedWakes(ops)[1]).not.toContain("says it is stalled");
+      await supervisor.settling.closing.closeTask(review, {
+        status: "done",
+        reason: "finished",
+        actor: "captain",
+      });
+      await settle();
+      expect(closedWakes(ops)).toHaveLength(1);
+      expect(closedWakes(ops)[0]).toContain(ASK);
+    });
+
+    for (const [ending, end] of [
+      [
+        "a later report that says nothing of it",
+        async (harness: Awaited<ReturnType<typeof stopped>>) => {
+          harness.specs.at(-1)?.onReport?.("Read it again.");
+          await endTurn(harness.crewmate, harness.taskId);
+        },
+      ],
+      [
+        "a failure at the provider",
+        async (harness: Awaited<ReturnType<typeof stopped>>) => {
+          await failTurn(harness.crewmate, harness.taskId);
+        },
+      ],
+    ] as const) {
+      it(`keeps a relayed request through ${ending} in the same turn`, async () => {
+        const harness = await stopped();
+        const { supervisor, specs, ops, tasks, taskId } = harness;
+        await supervisor.steer.steerInternal(taskId, "Look again.", SUPERVISOR_STEER);
+        await settle();
+        specs.at(-1)?.onReport?.("Route this.", undefined, { needsFirstmate: ASK });
+        const askedAt = clock.now;
+        await end(harness);
+        expect(tasks.get(taskId)?.delivery?.needsFirstmate?.request).toBe(ASK);
+        clock.now = askedAt + minutes(31);
+        supervisor.watch.reconcileIdle(clock.now);
+        await settle();
+        expect(askedWakes(ops)).toHaveLength(1);
+      });
+    }
+
+    it("counts a reminder sent while the relaying turn still ran", async () => {
+      const { supervisor, crewmate, specs, ops, tasks, taskId } = await stopped();
+      await supervisor.steer.steerInternal(taskId, "Look again.", SUPERVISOR_STEER);
+      await settle();
+      specs.at(-1)?.onReport?.("Route this.", undefined, { needsFirstmate: ASK });
+      const askedAt = tasks.get(taskId)?.delivery?.needsFirstmate?.at ?? clock.now;
+      for (const min of [31, 62, 95, 130]) {
+        clock.now = askedAt + minutes(min);
+        supervisor.watch.reconcileIdle(clock.now);
+        await settle();
+        if (min === 31) await endTurn(crewmate, taskId);
+      }
+      expect(askedWakes(ops)).toHaveLength(2);
+    });
   });
 
   // INF-1428, built as INF-1670's piece 2: work declared finished with no

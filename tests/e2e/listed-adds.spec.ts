@@ -18,7 +18,7 @@ import { providerMessages, servedInstructions } from "./providerRequest";
 import { feedLine } from "./rails";
 import { readSavedData } from "./savedData";
 import { ADD_LISTED_MARKER, FIND_LISTED_MARKER, listedAdds } from "./scenarios/listedAdds";
-import { expectNoCard, shownCard } from "./stack";
+import { expectNoCard, showCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -285,7 +285,8 @@ test("a window on another computer adds a shared panel at the first mate's compu
     expect(view.listings.map((one) => one.id)).toContain(PANEL_ID);
 
     await say(page, ADD_LISTED_MARKER + PANEL_ID);
-    await expect(shownCard(page, CLOCK_TITLE)).toBeVisible({ timeout: 30_000 });
+    // The home's card about the computer that just joined is in front of it.
+    await showCard(page, CLOCK_TITLE);
     await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
     await expect(panelBody(page, PANEL_ID).locator("body")).toContainText(/\d{2}:\d{2}/, {
       timeout: 30_000,

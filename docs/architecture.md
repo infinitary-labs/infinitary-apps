@@ -487,7 +487,7 @@ Persistence:
   Otherwise a helper started for this one question loads the library, answers the providers it lists (`listSupportedBackends`), opens no graphics device and ends (`askSpeechAbility`); a listed graphics provider (`SPEECH_GPU_PROVIDERS`: WebGPU, on Metal for Apple silicon and Vulkan for Linux x64) puts the recognizer in the helper, and anything else puts it in the window, whose own adapter then decides.
   Today that is the helper on Apple silicon and Linux x64, and the window on an Intel Mac, where the library ships no build, and on Linux arm64, whose build carries no graphics provider.
   Windows' build also carries DirectML (`dml`), which a Windows plan may add to `SPEECH_GPU_PROVIDERS`.
-  The library's Windows build imports the Visual C++ 2015-2022 runtime,
+  The library's Windows build imports the Visual C++ v14 runtime,
   which a fresh Windows 11 lacks,
   so the Windows package carries its four files beside the library (`scripts/place-windows-vc-runtime.mjs`,
   `docs/windows.md`,

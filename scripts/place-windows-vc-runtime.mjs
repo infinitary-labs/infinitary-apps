@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * The Visual C++ 2015-2022 runtime files the speech library's Windows build
+ * The Visual C++ v14 runtime files the speech library's Windows build
  * imports: onnxruntime_binding.node needs msvcp140, vcruntime140 and
  * vcruntime140_1, and onnxruntime.dll also needs msvcp140_1. Electron links
  * its own runtime in, so the app runs without them, but a fresh Windows 11
@@ -34,8 +34,7 @@ const ARCH_X64 = 1;
 /**
  * The newest Visual Studio installation's x64 runtime folder,
  * VC\Redist\MSVC\<version>\x64\Microsoft.VC14x.CRT: the redist folder
- * Microsoft's Distributable Code list names, whose files ship unmodified
- * (https://aka.ms/vs/17/redistribution). The version is the one the
+ * Visual Studio's Distributable Code list names, whose files ship unmodified. The version is the one the
  * installation names as its default, else the newest that has the folder.
  */
 function vcRuntimeFolder() {

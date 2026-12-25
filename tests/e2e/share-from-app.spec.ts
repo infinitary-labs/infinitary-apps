@@ -247,8 +247,8 @@ for (const [what, clock, reason] of [
     await page.keyboard.press("Escape");
     const title = cardTitles.blocked("Tokyo");
     await expect(shownCard(page, title)).toBeVisible({ timeout: 60_000 });
-    await expect(cardBody(page, title)).toContainText(reason);
-    await expect(cardBody(page, title)).not.toContainText(PLANTED);
+    await expect(cardBody(page, title).locator("body")).toContainText(reason);
+    await expect(cardBody(page, title).locator("body")).not.toContainText(PLANTED);
     if (evidence)
       await regionShot(
         shownCard(page, title),

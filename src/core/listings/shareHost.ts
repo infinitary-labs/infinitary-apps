@@ -46,7 +46,9 @@ export function homeShareHost(parts: {
       ...parts.runbooks
         .list()
         .filter((book) => book.source === "personal" && !book.error)
-        .map(({ id, name, path }) => ({ kind: "runbook" as const, id, name, folder: path })),
+        .flatMap(({ id, name, path }) =>
+          path ? [{ kind: "runbook" as const, id, name, folder: path }] : [],
+        ),
     ],
     root: (taskId) => crewmateShareDir(paths, taskId),
     keepPicture: (taskId, file) =>

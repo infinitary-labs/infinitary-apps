@@ -882,6 +882,7 @@ describe("ipc contract", () => {
       "inf:settings:runbooks:get",
       "inf:settings:runbooks:remove",
       "inf:settings:runbooks:set",
+      "inf:settings:share",
       "inf:settings:sharing:ask",
       "inf:settings:sharing:get",
       "inf:settings:sharing:phone",

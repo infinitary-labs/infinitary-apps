@@ -7,7 +7,7 @@ import {
   type ShareStart,
 } from "@shared/listingShare";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
-import type { IntakeService } from "../orchestrator/intake";
+import type { TaskIntake } from "../orchestrator/intake";
 import type { Runbooks } from "../runbooks/runbooks";
 import { MARKER_MAX_CHARS } from "../tasks/taskMarkers";
 import type { TaskService } from "../tasks/taskService";
@@ -31,7 +31,7 @@ type ShareParts = {
   items: ShareHost["items"];
   runbooks: Pick<Runbooks, "list">;
   tasks: Pick<TaskService, "listLive" | "markersFinding" | "replaceMarkers" | "markersOf" | "get">;
-  intake: Pick<IntakeService, "commission">;
+  intake: Pick<TaskIntake, "commission">;
 };
 
 /** Presses still starting: the marker that finds a task is written only once the task exists. */

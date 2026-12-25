@@ -1,5 +1,5 @@
 import { SHARE_AGREEMENT_SENTENCE } from "@shared/listingShare";
-import type { ForgeApiResponse } from "../forge/api";
+import type { ApiReadMethod, ApiWriteMethod, ForgeApiResponse } from "../forge/api";
 
 /**
  * GitHub as a share reads and writes it, through the app's own github.com
@@ -8,8 +8,10 @@ import type { ForgeApiResponse } from "../forge/api";
  * GitHub's own words.
  */
 
+type Method = ApiReadMethod | ApiWriteMethod;
+
 export type ShareApi = {
-  call: (method: string, path: string, body?: string) => Promise<ForgeApiResponse>;
+  call: (method: Method, path: string, body?: string) => Promise<ForgeApiResponse>;
 };
 
 export class ShareGitHubError extends Error {
@@ -60,7 +62,7 @@ export class ShareGitHub {
 
   constructor(private readonly api: ShareApi) {}
 
-  private async ask(method: string, path: string, body?: unknown): Promise<ForgeApiResponse> {
+  private async ask(method: Method, path: string, body?: unknown): Promise<ForgeApiResponse> {
     if (method !== "GET") this.wrote = true;
     return this.api.call(method, path, body === undefined ? undefined : JSON.stringify(body));
   }

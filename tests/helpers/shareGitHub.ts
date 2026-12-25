@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { entryComment, RECORD_TITLE } from "../../scripts/contributor-agreement.mjs";
+import type { ForgeApiResponse } from "../../src/core/forge/api";
 import type { Listing } from "../../src/shared/listings";
 
 /**
@@ -173,7 +174,8 @@ export class ShareGitHubStandIn {
   /** The agreement's own check writing one account's acceptance to its record. */
   recordAcceptance(entry: { id: number; login: string; version: number; pull: number }): void {
     const at = new Date(this.now()).toISOString();
-    this.comments.push({ issue: RECORD, user: BOT, body: entryComment({ ...entry, at }) });
+    const link = `https://github.com/${REGISTRY}/pull/${entry.pull}#issuecomment-1`;
+    this.comments.push({ issue: RECORD, user: BOT, body: entryComment({ ...entry, link, at }) });
   }
 
   say(number: number, words: string): void {
@@ -194,10 +196,17 @@ export class ShareGitHubStandIn {
     method: string,
     path: string,
     body?: string,
-  ): Promise<{ status: number; body: string; requestId: null }> => {
-    const answer = () => {
+  ): Promise<ForgeApiResponse> => {
+    const answer = (): ForgeApiResponse => {
       const { status, body: said } = this.answer(method, path, body ? JSON.parse(body) : {});
-      return { status, body: JSON.stringify(said), requestId: null };
+      return {
+        status,
+        body: JSON.stringify(said),
+        requestId: null,
+        rateLimit: null,
+        retryAfterSeconds: null,
+        link: null,
+      };
     };
     if (method === "GET") {
       if (this.readsLeft-- <= 0) throw new Error("the connection dropped");

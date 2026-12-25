@@ -6,14 +6,11 @@ import { FRAME_PRIVATE_SCRIPT } from "../../src/shared/plugins/framePrivateScrip
 
 /**
  * A click belongs to what was pressed, though a hidden detail moves under the
- * pointer before the click arrives. On a hosted Mac a record's Open was
- * pressed and released, the card settled 19.7 px lower as the press let go, and
- * the click fell where the line above now drew the page's address: the window
- * took it as a press on that bar, and the browser view never opened
- * (tests/e2e/browser-door-page-file.spec.ts, INF-16392).
+ * pointer between the release and the click, as a card held still under a press
+ * settles when it lets go (INF-16392's lost press on a task record's Open).
  *
- * The rows are that record's: Now, holding the address, above Open. A page in
- * a frame follows the same rule, so each case runs in the window and in a frame.
+ * The rows are that record's: Now, holding the address, above Open, one line
+ * apart. A page in a frame follows the same rule, so each case runs in both.
  */
 
 const MOVE = 19.7;
@@ -62,8 +59,11 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-/** Presses the middle of `id`, whose rows move by `by` once the pointer is released, before its click. */
-async function pressMoving(doc: Document, id: string, by: number): Promise<number> {
+/**
+ * Presses the middle of `id`, whose rows move by one line once the pointer is released, before its click.
+ * Answers how often Open was opened: no wait for the click itself, which showing a detail stops.
+ */
+async function pressMoving(doc: Document, id: string): Promise<() => number> {
   let opened = 0;
   doc.getElementById("open")?.addEventListener("click", () => {
     opened += 1;
@@ -72,17 +72,13 @@ async function pressMoving(doc: Document, id: string, by: number): Promise<numbe
   doc.defaultView?.addEventListener(
     "pointerup",
     () => {
-      rows.style.transform = `translateY(${by}px)`;
+      rows.style.transform = `translateY(${MOVE}px)`;
     },
     { capture: true, once: true },
   );
-  const clicked = new Promise((done) =>
-    doc.defaultView?.addEventListener("click", done, { capture: true, once: true }),
-  );
   if (doc === document) await userEvent.click(doc.getElementById(id) as HTMLElement);
   else await commands.clickInFrame("private-page", `#${id}`, { x: 0.5, y: 0.5 });
-  await clicked;
-  return opened;
+  return () => opened;
 }
 
 for (const { name, draw } of [inWindow, inFrame]) {
@@ -92,13 +88,15 @@ for (const { name, draw } of [inWindow, inFrame]) {
     const address = doc.getElementById("address") as HTMLElement;
     const open = doc.getElementById("open") as HTMLElement;
     open.style.marginLeft = `${address.getBoundingClientRect().left - 10}px`;
-    expect(await pressMoving(doc, "open", MOVE)).toBe(1);
+    const opened = await pressMoving(doc, "open");
+    await expect.poll(opened).toBe(1);
     expect(shown()).toBe(false);
   });
 
   test(`in ${name}, a press on a hidden address shows it though the address moves away`, async () => {
     const { doc, shown } = await draw();
-    expect(await pressMoving(doc, "address", MOVE)).toBe(0);
+    const opened = await pressMoving(doc, "address");
     await expect.poll(shown).toBe(true);
+    expect(opened()).toBe(0);
   });
 }

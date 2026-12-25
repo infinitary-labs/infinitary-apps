@@ -739,7 +739,7 @@ function buildCrewmateTools(mode: AppToolWordsMode) {
     KNOWLEDGE_TOOL,
     RECORD_KNOWLEDGE_TOOL,
     LINT_PANEL_TOOL,
-    placePanelToolFor(mode),
+    placePanelToolFor(),
     capturePanelToolFor(),
     showMergeCardToolFor(mode),
     prepareChangeToolFor(mode),

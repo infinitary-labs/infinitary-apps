@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
+import { appTool } from "../axi/appToolWords";
 import { mountLine } from "../personal/panelMounts";
 import type { PanelCaptureResult, PanelPlaceResult } from "../personal/personalExtensions";
 import { callWithSignal, crewmateTool } from "../session/tools";
@@ -31,13 +31,11 @@ export const LINT_PANEL_TOOL_DESCRIPTION = [
   'Run it before your report and after fixing; the personal-panel skill\'s "Before you report" says what each finding asks.',
 ].join(" ");
 
-export function placePanelToolDescription(mode?: AppToolWordsMode): string {
-  return [
-    "Put the version of a personal panel you are building on the captain's rail, and read back what the window did.",
-    "Pass id (the extension's directory name) to place one; omit it to place every extension you changed. An id you did not change is only looked at.",
-    `Run it before every report, then ${appTool("capture_panel", mode)} to photograph the panel docked; the personal-panel skill's "Before you report" says what each answer asks.`,
-  ].join(" ");
-}
+export const PLACE_PANEL_TOOL_DESCRIPTION = [
+  "Put the version of a personal panel you are building on the captain's rail, and read back what the window did.",
+  "Pass id (the extension's directory name) to place one; omit it to place every extension you changed. An id you did not change is only looked at.",
+  'Run it before every report; the personal-panel skill\'s "Before you report" says what each answer asks.',
+].join(" ");
 
 export const CAPTURE_PANEL_TOOL_DESCRIPTION = [
   "Screenshot a personal panel at rail width, in the dark theme and the light theme; returns both images and their files.",
@@ -102,11 +100,11 @@ export const LINT_PANEL_TOOL = crewmateTool({
     (async (params) => ({ text: await onLintPanel(params.id ? { id: params.id } : {}) })),
 });
 
-export function placePanelToolFor(mode?: AppToolWordsMode) {
+export function placePanelToolFor() {
   return crewmateTool({
     name: PLACE_PANEL_TOOL_NAME,
     label: "Place panel",
-    description: placePanelToolDescription(mode),
+    description: PLACE_PANEL_TOOL_DESCRIPTION,
     parameters: Type.Object({
       id: Type.Optional(
         Type.String({

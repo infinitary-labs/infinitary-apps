@@ -625,6 +625,39 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     }
   });
 
+  // An older Claude Code hides Opus 5.6 and Sonnet 5.6 (first listed by
+  // 2.1.354): the answer names each model and the version it needs, so the
+  // first mate blames the Claude Code, not the account.
+  it("answers a Claude check on an older Claude Code with each model it lacks and the version that lists it", async () => {
+    const check = vi.spyOn(core.services, "checkModels").mockResolvedValue({
+      outcome: "checked",
+      list: {
+        client: "claude-code",
+        clientVersion: "2.1.352",
+        newModels: [],
+        needsNewerClient: [
+          { id: "claude-opus-5-6", name: "Claude Opus 5.6", needs: "2.1.354" },
+          { id: "claude-sonnet-5-6", needs: "2.1.354" },
+        ],
+      },
+    });
+    try {
+      const checked = await asked("models-check", { accountId: "claude-max" });
+      expect(checked.reply.answer).toEqual({
+        outcome: "checked",
+        newModels: [],
+        client: "claude-code",
+        clientVersion: "2.1.352",
+        needsNewerClient: [
+          { id: "claude-opus-5-6", name: "Claude Opus 5.6", needs: "2.1.354" },
+          { id: "claude-sonnet-5-6", needs: "2.1.354" },
+        ],
+      });
+    } finally {
+      check.mockRestore();
+    }
+  });
+
   it("answers an act that found nothing to do, leaving no Activity line", async () => {
     for (const [action, value] of [
       ["device-try-again", {}],

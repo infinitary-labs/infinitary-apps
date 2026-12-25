@@ -177,6 +177,15 @@ export const settingsActs = {
         ...(list?.clientVersion
           ? { ...(list.client ? { client: list.client } : {}), clientVersion: list.clientVersion }
           : {}),
+        ...(list?.needsNewerClient
+          ? {
+              needsNewerClient: list.needsNewerClient.map((model) => ({
+                id: model.id,
+                ...(model.name ? { name: model.name } : {}),
+                needs: model.needs,
+              })),
+            }
+          : {}),
         ...(list?.catalogAt !== undefined
           ? { catalogAt: new Date(list.catalogAt).toISOString() }
           : {}),

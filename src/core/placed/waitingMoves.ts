@@ -115,6 +115,8 @@ export type WaitingMovesFeed = {
   movesItself(taskId: string): boolean;
 };
 
+/** Why a move may not land, `unread` with no current reading to tell by; undefined when it may. */
+type LandingAnswer = "kept" | "destination" | "unread" | undefined;
 const lineIds = (to: readonly LineDestination[]) =>
   to.map(({ computerId }) => lineId(computerId)).join("\n");
 const placeKey = (computerId: string | null, id: string) => `${computerId ?? ""}\n${id}`;
@@ -167,12 +169,24 @@ export class WaitingMoves implements WaitingMovesFeed {
    * been recorded or the room gone since. One asked for the hours ignores
    * that computer's line and room, as its ask did. For a wait, its own held
    * room is not counted against it, nor do runs the app moved there before
-   * it fill the line.
+   * it fill the line. A computer with no current reading is asked for one
+   * first: with the turn over, nothing else may be asking.
    */
-  landing(
+  async landing(
     record: TaskRecord,
     move: Pick<ComputerMove, "to" | "waited">,
-  ): "kept" | "destination" | "unread" | undefined {
+  ): Promise<LandingAnswer> {
+    const answer = this.mayLand(record, move);
+    if (answer !== "unread") return answer;
+    const there = this.host
+      .snapshot()
+      .computers.find(({ computerId }) => lineId(computerId) === move.to);
+    if (!there) return answer;
+    await this.host.readNext?.(there.computerId);
+    return this.mayLand(this.host.task(record.id) ?? record, move);
+  }
+
+  private mayLand(record: TaskRecord, move: Pick<ComputerMove, "to" | "waited">): LandingAnswer {
     if (!this.host.automatic(record) || this.host.kept(record)) return "kept";
     const { computers } = this.host.snapshot();
     const there = computers.find(({ computerId }) => lineId(computerId) === move.to);

@@ -108,6 +108,28 @@ describe("what the line's card then offers", () => {
   });
 });
 
+/**
+ * docs/heavy-runs.md, "Waiting work that moves": a moving task's turn is over
+ * and its run is out of the line, so nothing else may be asking for readings,
+ * and the landing asks for the one it needs.
+ */
+it("asks an idle computer for a reading before a move lands there", async () => {
+  const w = waitingWorld({
+    start: NOW,
+    overrides: {
+      readNext: async (id) => {
+        w.unread.delete(id);
+      },
+    },
+  });
+  w.waits({ taskId: "ledger", demand: { cpu: 2, memoryBytes: GIB }, joined: waited(40) });
+  w.unread.add(OTHER);
+  const record = w.tasks.get("ledger");
+  if (!record) throw new Error("The task is gone");
+  expect(await w.sweep.landing(record, { to: OTHER, waited: 40 })).toBeUndefined();
+  expect(w.unread.has(OTHER)).toBe(false);
+});
+
 // docs/heavy-runs.md: what the line reads costs in proportion to the tasks in it (INF-17248).
 it("reads the lines once a look while every waiting task was already answered", async () => {
   let reads = 0;

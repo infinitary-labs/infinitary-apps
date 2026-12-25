@@ -290,7 +290,7 @@ const LANDINGS = {
 } as const;
 
 describe("a move asked for a wait, once the turn ends", () => {
-  it("lands exactly where it could still be asked, over every combination", () => {
+  it("lands exactly where it could still be asked, over every combination", async () => {
     let landings = 0;
     for (const [hours, whenHours] of LANDINGS.hours)
       for (const [takesWork, whenTaken] of LANDINGS.takesWork)
@@ -338,9 +338,9 @@ describe("a move asked for a wait, once the turn ends", () => {
                   whenLine ??
                   whenDemand ??
                   full;
-                expect(w.sweep.landing(record, { to: OTHER, waited: 45 })).toBe(expected);
+                expect(await w.sweep.landing(record, { to: OTHER, waited: 45 })).toBe(expected);
                 // One asked for the hours reads neither the line nor the room.
-                expect(w.sweep.landing(record, { to: OTHER })).toBe(
+                expect(await w.sweep.landing(record, { to: OTHER })).toBe(
                   whenKept ?? whenNamed ?? whenHours,
                 );
                 landings += 1;

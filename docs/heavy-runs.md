@@ -671,7 +671,9 @@ It reads the home's resource feed, looks the lines over at most every 15 seconds
   whose line another run took or whose room went,
   or a task named or kept meanwhile,
   ends the move there and gives the run its place back;
-  while that computer has no fresh reading the move waits.
+  a computer with no current reading is asked for one first,
+  since nothing else may be sampling it once the turn is over,
+  and while it gives none the move waits and says so.
   Runs the app moved there before it do not count as another run,
   only by the room they take.
   Activity says it when the move is asked and when it is done, naming the wait and both computers, in every catalog language; the phone apps word the same saved facts.

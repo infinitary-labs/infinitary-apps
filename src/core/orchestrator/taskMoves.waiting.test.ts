@@ -25,8 +25,8 @@ describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
     const h = await startedHere();
     // Start now named no computer, so the hours where the app moves it hold again.
     h.tasks.placement.setHoursWatch(h.taskId, { watched: true, startNow: true });
-    let standing: ReturnType<AppMoveCheck> = "unread";
-    h.supervisor.moves.checksAppMoves(() => standing);
+    let standing: Awaited<ReturnType<AppMoveCheck>> = "unread";
+    h.supervisor.moves.checksAppMoves(async () => standing);
     h.tasks.placement.waitMoveAsked(h.taskId, { cpu: 4, memoryBytes: 8 * 1024 ** 3 });
     const asked = await h.supervisor.moves.requestComputerMove(
       h.taskId,
@@ -47,8 +47,13 @@ describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
     });
 
     h.crewmate.finishPrompt();
-    // With no fresh reading of that computer it waits.
-    await h.supervisor.moves.driveComputerMoves();
+    // With no current reading of that computer it waits, and says so.
+    await vi.waitFor(async () => {
+      await h.supervisor.moves.driveComputerMoves();
+      expect(h.tasks.get(h.taskId)?.shape?.computer_move?.problem).toContain(
+        "Kun's Mac mini did not answer",
+      );
+    }, REAL_GIT_WAIT);
     expect(h.tasks.get(h.taskId)?.deviceId ?? null).toBeNull();
     standing = undefined;
     await vi.waitFor(async () => {
@@ -93,7 +98,7 @@ describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
     "stays where it is when, before its turn ended, %s",
     async (_what, stopped, own, words) => {
       const h = await startedHere();
-      h.supervisor.moves.checksAppMoves(() => stopped);
+      h.supervisor.moves.checksAppMoves(async () => stopped);
       const asked = await h.supervisor.moves.requestComputerMove(
         h.taskId,
         MINI,

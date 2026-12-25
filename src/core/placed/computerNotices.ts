@@ -38,7 +38,10 @@ export function attachComputerNotices(
       observe: (view: ComputerResourcesView) => void,
       disk: (sample: DiskComputerSample) => void,
     ) => void;
-    computerResourceFeed: { snapshot: () => ComputerResourcesView };
+    computerResourceFeed: {
+      snapshot: () => ComputerResourcesView;
+      readNext?: (computerIds: readonly (string | null)[]) => Promise<unknown>;
+    };
     computerResources: Pick<ComputerResources, "acknowledgeDisk">;
     /** Each computer's own work hours; a feed without them reads as any time. */
     pairing?: { hours: Pick<PairingHours, "of"> };
@@ -157,6 +160,7 @@ export function attachComputerNotices(
   const kept = keptOn(tasks);
   const reach: LineReach = {
     snapshot: () => feed.computerResourceFeed.snapshot(),
+    readNext: async (id) => feed.computerResourceFeed.readNext?.([id]),
     takesWork: (id) => options.work.inReach(id) && options.work.takesCurrentWork(id),
     inHours: (id) => hoursOpen(feed.pairing?.hours.of(id), Date.now()),
     moveDestinations: async (taskId, computers) => {

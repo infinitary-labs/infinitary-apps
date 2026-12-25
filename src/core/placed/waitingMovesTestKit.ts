@@ -219,7 +219,7 @@ export async function replayNight(input: {
     if (input.kept.includes(index)) w.kept.add(idOf(index));
   });
   const mostHeld = { cpu: 0, memoryBytes: 0 };
-  const stopped: ReturnType<WaitingMoves["landing"]>[] = [];
+  const stopped: Awaited<ReturnType<WaitingMoves["landing"]>>[] = [];
   const leave = (on: string | null, taskId: string) =>
     w.lines.set(
       on,
@@ -232,7 +232,10 @@ export async function replayNight(input: {
         const record = w.tasks.get(move.taskId);
         if (record)
           stopped.push(
-            w.sweep.landing(record, { to: move.to ?? RUNS_ON_THIS_MAC, waited: move.minutes }),
+            await w.sweep.landing(record, {
+              to: move.to ?? RUNS_ON_THIS_MAC,
+              waited: move.minutes,
+            }),
           );
         w.lands(move.taskId);
       }

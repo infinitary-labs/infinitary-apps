@@ -92,6 +92,8 @@ export function lineMoveOffers(facts: LineWaitFacts): LineMoveOffer[] {
 /** What decides where a waiting run may go, one rule for the line's notice and the app's own moves. */
 export type LineReach = {
   snapshot: () => ComputerResourcesView;
+  /** Asks one computer for a new reading, which nothing else does while no crew work goes on, and waits for it. */
+  readNext?: (computerId: string | null) => Promise<unknown>;
   takesWork: (computerId: string) => boolean;
   /** Whether a computer's own work hours are open now; none means always (docs/devices.md, "Work hours"). */
   inHours?: (computerId: string | null) => boolean;

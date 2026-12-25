@@ -617,29 +617,18 @@ export class ComputerMoves {
     this.computerMoving.add(taskId);
     // Its rehearsal, before anything is let go: a refusal ends the move with nothing changed.
     let refusal: LandingRefusal | undefined;
+    let stands: LandingRefusal | "unread" | undefined;
     try {
       refusal = await this.eligibility.landingRefusal(record, move.to, move.from, away);
+      // Read last: hours may have closed, or a keep been recorded, since it was asked.
+      if (!refusal) stands = await this.appMoveStands(taskId, move);
     } catch (caught) {
-      this.computerMoving.delete(taskId);
-      this.giveBackTaken(taskId);
-      const problem = englishOf(
-        said("crewmateMoveNoAnswerWaiting", {
-          computer: this.computerName(move.to),
-          error: errorText(caught),
-        }),
-      );
-      const now = this.options.tasks.get(taskId)?.shape?.computer_move;
-      if (now && this.sameMove(taskId, move) && now.problem !== problem)
-        this.options.tasks.placement.setComputerMove(taskId, { ...now, problem });
-      this.host.broadcastCrewCounts();
+      this.waitsForAnswer(taskId, move, errorText(caught));
       return false;
     }
-    // Read last: hours may have closed, or a keep been recorded, since it was asked.
-    const stands = refusal ? undefined : this.appMoveStands(taskId, move);
     if (stands === "unread") {
-      this.computerMoving.delete(taskId);
-      this.giveBackTaken(taskId);
-      this.host.broadcastCrewCounts();
+      // i18n-exempt: the technical reason inside a translated line, as an error's own words are
+      this.waitsForAnswer(taskId, move, "no current reading of its line and room");
       return false;
     }
     refusal ??= stands;
@@ -958,21 +947,15 @@ export class ComputerMoves {
     await this.retireMovedSource(taskId);
   }
 
-  /**
-   * A move its rehearsal refused at the safe pause (docs/helper.md, "A
-   * move's rehearsal"): nothing was let go, so the task stays where it is
-   * with its conversation open, its runs keep their place in its computer's
-   * line, and nothing was made on the computer it was to move to. Its
-   * timeline and the feed say why, and the first mate hears it once as the
-   * typed fact a move that did not finish sends, with the refusal's words
-   * as its reason.
-   */
   /** Whether a move the app asked itself may still land, by the rule it was asked by; the captain's always may. */
-  private appMoveStands(taskId: string, move: ComputerMove): LandingRefusal | "unread" | undefined {
+  private async appMoveStands(
+    taskId: string,
+    move: ComputerMove,
+  ): Promise<LandingRefusal | "unread" | undefined> {
     if (!move.hours && move.waited === undefined) return undefined;
     const record = this.options.tasks.get(taskId);
     if (!record || (!this.appMoveCheck && move.waited !== undefined)) return "unread";
-    const stopped = this.appMoveCheck?.(record, move);
+    const stopped = await this.appMoveCheck?.(record, move);
     if (stopped === undefined || stopped === "unread") return stopped;
     return {
       kind: "placement",
@@ -984,6 +967,28 @@ export class ComputerMoves {
     };
   }
 
+  /** A move whose destination did not answer at the safe pause waits, and says so where its task shows it. */
+  private waitsForAnswer(taskId: string, move: ComputerMove, error: string): void {
+    this.computerMoving.delete(taskId);
+    this.giveBackTaken(taskId);
+    const problem = englishOf(
+      said("crewmateMoveNoAnswerWaiting", { computer: this.computerName(move.to), error }),
+    );
+    const now = this.options.tasks.get(taskId)?.shape?.computer_move;
+    if (now && this.sameMove(taskId, move) && now.problem !== problem)
+      this.options.tasks.placement.setComputerMove(taskId, { ...now, problem });
+    this.host.broadcastCrewCounts();
+  }
+
+  /**
+   * A move its rehearsal refused at the safe pause (docs/helper.md, "A
+   * move's rehearsal"): nothing was let go, so the task stays where it is
+   * with its conversation open, its runs keep their place in its computer's
+   * line, and nothing was made on the computer it was to move to. Its
+   * timeline and the feed say why, and the first mate hears it once as the
+   * typed fact a move that did not finish sends, with the refusal's words
+   * as its reason.
+   */
   private refuseMove(taskId: string, move: ComputerMove, refusal: LandingRefusal): void {
     const record = this.options.tasks.get(taskId);
     if (!record || !this.sameMove(taskId, move)) return;
@@ -1208,12 +1213,12 @@ export type AppMoveCause = { direction?: string; workHours?: true } | { waited: 
 /**
  * Whether a move the app asked itself may still land: `kept` once its computer
  * was named or kept meanwhile, `destination` once the computer it goes to may
- * not take it, `unread` while that computer has no fresh reading.
+ * not take it, `unread` when that computer gave no current reading.
  */
 export type AppMoveCheck = (
   record: TaskRecord,
   move: ComputerMove,
-) => "kept" | "destination" | "unread" | undefined;
+) => Promise<"kept" | "destination" | "unread" | undefined>;
 
 /** A move the app asked itself, as Activity and the feed say it. */
 function appMoveLine(

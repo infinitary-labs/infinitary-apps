@@ -209,10 +209,20 @@ extension PhoneJourney {
         if box.isHittable { say("the message box stayed while the words were read") }
         if !app.staticTexts["card-head-count"].waitForPresence(timeout: 5) { say("the card's head shows no count") }
         picture("full-screen 2 reading")
-        // The foot stands below the card's edge while away, where a tap presses nothing.
+        // The thread's line, read down to stand across the 8 points between the card's edge and the screen's, is out of
+        // sight there, where a tap presses nothing.
+        let gap = app.frame.maxY - 4
+        let threadLine = app.buttons["thread-cue"]
+        for _ in 0..<6 where abs(threadLine.frame.midY - gap) > 16 {
+            let below = threadLine.frame.midY - gap
+            dragInCardMargin(scroll, from: scroll.frame.midY, by: -min(below, scroll.frame.height * 0.4),
+                             speed: below > 200 ? 120 : phoneNoGlideSpeed)
+        }
+        if abs(threadLine.frame.midY - gap) > 16 || tabs.exists {
+            say("the thread's line never stood under the card's edge with the bars aside")
+        }
         let countBefore = app.staticTexts["card-head-count"].label
-        tapOnPhone(app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: scroll.frame.midX, dy: scroll.frame.maxY + 3)),
-                   steady: scroll)
+        tapOnPhone(app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: scroll.frame.midX, dy: gap)), steady: scroll)
         if !scroll.exists || app.staticTexts["card-head-count"].label != countBefore || app.sheets.count > 0 || app.alerts.count > 0
             || app.buttons["thread-return"].exists {
             say("a tap under the card's edge pressed the hidden foot")
@@ -223,6 +233,7 @@ extension PhoneJourney {
         if !tabs.waitForPresence(timeout: 5) { say("the top bar did not come back on a swipe back") }
         if !box.waitForPresence(timeout: 5) || !box.isHittable { say("the message box did not come back on a swipe back") }
         picture("full-screen 3 back")
+        settleCardScroll(scroll, body: body, up: false)
 
         // A tap on the card's head brings everything back too.
         scroll.swipeUp(velocity: .slow)

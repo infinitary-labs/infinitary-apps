@@ -124,6 +124,8 @@ export type CrewCore = {
   reviewBuilderOf(record: PlacementRecord | undefined): TaskRecord | undefined;
   /** A review whose turn must wait for its builder (`ReviewReads.awaitsBuilder`). */
   reviewAwaitsBuilder(record: TaskRecord | undefined): boolean;
+  /** A review's lane is swept, which ends its wait after a turn that lost its computer. */
+  reviewSwept(taskId: string): void;
   /** A builder's open review whose last verdict was findings or blocked, while no cap holds its re-reviews. */
   reviewToReread(builder: TaskRecord, currentHead?: string): WakeOpenReview | undefined;
   /** The one router for crew lifecycle events. */

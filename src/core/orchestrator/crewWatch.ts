@@ -594,6 +594,7 @@ export class CrewWatch {
     // Words that wait for a yes at its computer go again at this sweep;
     // after Not now they wait for a Start.
     this.core.facts.sweptYesWait(taskId);
+    this.core.reviewSwept(taskId);
     if (
       this.core.restarts.observing(taskId) &&
       this.core.facts.laneHeld(taskId) &&

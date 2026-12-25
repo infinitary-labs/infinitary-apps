@@ -9,7 +9,7 @@ export type TurnPause = {
   restart?: true;
   /**
    * Its conversation did not open there again (`NotOpenThere`), or it is a
-   * review whose builder is not taken up there (`BuilderNotTakenUp`), or its
+   * review whose turn lost its builder's computer (`ReviewReads.refreshReview`), or its
    * computer refused its words for want of its person's yes
    * (`LocalYesRefusal`), or it holds for an update no pause of this Mac's
    * follows (`CrewUpdates.letGoHeld`): no update paused it, and the let-go,

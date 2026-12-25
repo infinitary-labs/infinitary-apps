@@ -8,17 +8,19 @@
  *
  * A bounded check on the real host (a CrewSupervisor over PlacedSessions, the
  * connection a stand-in): every order of the four things that can happen
- * while both conversations open again. Two cases below it lose the builder
+ * while both conversations open again. The cases below it lose the builder
  * after the review's turn already began, where no lane can hold it.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { intentOf } from "../../../tests/helpers/crewHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { THERE, workComputerCrew } from "../../../tests/helpers/workComputerCrew";
+import { DeviceOutOfReachError } from "../connection/connection";
 
 const BUILDER = "builder";
 const REVIEW = "review";
 const HEAD = "a".repeat(40);
+const NEWER = "b".repeat(40);
 const FIRST = "Read the repaired shelf.";
 const SECOND = "Read the label too.";
 
@@ -31,7 +33,9 @@ function reviewWorld() {
   const log: string[] = [];
   const gates = new Map<string, () => void>();
   let gated = false;
-  let holdRead: Promise<void> | undefined;
+  let head = HEAD;
+  /** What the computer does with an order it is asked: never answers it, or refuses it at once. */
+  let unanswered: { order: string; refused: boolean } | undefined;
   const world = workComputerCrew({
     tasks: [
       {
@@ -57,14 +61,30 @@ function reviewWorld() {
           present: true,
           dirty: false,
           unlandedCommits: 1,
-          checkedOut: { branch: "sort-shelf", head: HEAD },
+          checkedOut: { branch: "sort-shelf", head },
         });
-      if (channel !== "inf:working-copy:revision") return undefined;
-      log.push("read builder");
-      return (holdRead ?? Promise.resolve()).then(() => ({
-        headSha: HEAD,
-        changedFiles: ["shelf.md"],
-      }));
+      const order =
+        channel === "inf:working-copy:revision"
+          ? "read builder"
+          : channel === "inf:working-copy:prepare"
+            ? "prepare review"
+            : undefined;
+      if (!order) return undefined;
+      log.push(order);
+      if (unanswered?.order === order)
+        return unanswered.refused
+          ? Promise.reject(new DeviceOutOfReachError())
+          : new Promise(() => {});
+      return Promise.resolve(
+        order === "read builder"
+          ? { headSha: head, changedFiles: ["shelf.md"] }
+          : {
+              dir: "/there/worktrees/review",
+              branch: "review-shelf",
+              headSha: head,
+              cloned: false,
+            },
+      );
     },
     heard: (what, task, text) => {
       log.push(`${what} ${task}`);
@@ -91,8 +111,14 @@ function reviewWorld() {
     gateOpens: () => {
       gated = true;
     },
-    holdReads: (until: Promise<void> | undefined) => {
-      holdRead = until;
+    commit: (newer: string) => {
+      head = newer;
+    },
+    holdOrder: (order: string | undefined) => {
+      unanswered = order ? { order, refused: false } : undefined;
+    },
+    refuseOrder: (order: string) => {
+      unanswered = { order, refused: true };
     },
     answerOpen: async (task: string) => {
       await vi.waitFor(() => expect(gates.has(task)).toBe(true));
@@ -184,23 +210,42 @@ describe("a review and its builder on a computer that comes back", () => {
     expect(w.given(FIRST)).toBe(1);
   });
 
-  it("waits when the computer goes while its builder is read, and reads it again once back", async () => {
+  // INF-17838's finding loss-while-in-reach: a turn can lose the computer while it still reads as
+  // in reach, and while the review's working copy is made ready for a newer commit.
+  it.each([
+    ["its builder is read", "its orders are lost while it reads as in reach"],
+    ["its builder is read", "it goes out of reach"],
+    [
+      "its working copy takes the builder's newer commit",
+      "its orders are lost while it reads as in reach",
+    ],
+    ["its working copy takes the builder's newer commit", "it goes out of reach"],
+  ] as const)("waits when, while %s, the computer is lost: %s", async (step, loss) => {
     const w = reviewWorld();
     w.contact("in-reach");
     await w.placed.settled();
     await Promise.all([BUILDER, REVIEW].map((task) => w.supervisor.adoptPlaced(task)));
-    w.holdReads(new Promise(() => {}));
+    const order = step === "its builder is read" ? "read builder" : "prepare review";
+    if (order === "prepare review") w.commit(NEWER);
+    w.holdOrder(order);
     await w.say(FIRST);
-    await vi.waitFor(() => expect(w.log).toContain("read builder"));
+    const asked = () => w.log.filter((entry) => entry === order).length;
+    await vi.waitFor(() => expect(asked()).toBe(1));
 
-    w.contact("gone");
+    // A connection that closes refuses what is asked of it next at once.
+    w.refuseOrder(order);
+    if (loss === "it goes out of reach") w.contact("gone");
+    else w.loseOrders();
     await w.settle();
     expect(w.status()).toBe("active");
     expect(w.prompts).toEqual([]);
+    expect(asked()).toBe(1);
 
-    w.holdReads(undefined);
-    w.contact("in-reach");
+    w.holdOrder(undefined);
+    if (loss === "it goes out of reach") w.contact("in-reach");
+    else await w.supervisor.watch.sweepInbox(Date.now());
     await vi.waitFor(() => expect(w.prompts).toHaveLength(1));
     expect(w.given(FIRST)).toBe(1);
+    expect(w.status()).toBe("active");
   });
 });

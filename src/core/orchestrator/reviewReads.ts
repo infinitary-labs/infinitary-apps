@@ -27,15 +27,6 @@ import { innerFactsOf } from "./wakes";
  */
 export type ReviewServed = { text?: string; read?: ReviewRead };
 
-/**
- * A review's turn found its builder not taken up on their computer yet, so
- * nothing of it was read. A `NotOpenThere`, so the turn's words go back to
- * their lane unspent, and the lane waits for the builder (`ReviewReads.awaitsBuilder`).
- */
-export class BuilderNotTakenUp extends NotOpenThere {
-  override readonly name = "BuilderNotTakenUp";
-}
-
 /** What the review owner reads from the supervisor that builds it. */
 export interface ReviewReadsHost {
   readonly options: CrewSupervisorOptions;
@@ -56,6 +47,9 @@ function keepsFirstAssignment(review: TaskRecord): boolean {
  * reads, and the brief a review turn starts from.
  */
 export class ReviewReads {
+  /** Reviews whose last turn lost its computer: their lanes wait for the next sweep. */
+  private readonly lostTurns = new Set<string>();
+
   constructor(private readonly host: ReviewReadsHost) {}
 
   /**
@@ -119,13 +113,47 @@ export class ReviewReads {
    * builder on the builder's computer, which is away or has not caught up with
    * the builder's conversation, though it may have with the review's own.
    * A first assignment is already prepared and reads without it, and a closed
-   * builder may never catch up, so neither waits.
+   * builder may never catch up, so neither waits. Any review waits for its next
+   * sweep once a turn of its lost that computer (`lostTurns`).
    */
   awaitsBuilder(review: TaskRecord | undefined): boolean {
-    if (!review || keepsFirstAssignment(review)) return false;
+    if (!review) return false;
+    if (this.lostTurns.has(review.id)) return true;
+    if (keepsFirstAssignment(review)) return false;
     const builder = this.reviewBuilderOf(review);
     if (!builder || TaskService.isClosed(builder)) return false;
     return this.host.outOfReach(builder.id);
+  }
+
+  /** The review's lane is swept: a turn that lost its computer goes again. */
+  swept(reviewId: string): void {
+    this.lostTurns.delete(reviewId);
+  }
+
+  /**
+   * What the review's turn reads and prepares on its builder's computer
+   * (`readAssignment`). One that loses the computer on the way began nothing
+   * its model heard, so its words go back to their lane unspent
+   * (`NotOpenThere`) and wait there (`awaitsBuilder`).
+   */
+  async refreshReview(
+    task: TaskRuntime,
+    rows: readonly number[] = [],
+    held?: ReviewRead,
+  ): Promise<ReviewServed | undefined> {
+    try {
+      return await this.readAssignment(task, rows, held);
+    } catch (caught) {
+      const review = this.host.options.tasks.get(task.id);
+      const builder = this.reviewBuilderOf(review);
+      if (!review || !builder || !lostComputer(caught)) throw caught;
+      // A closed builder may never be caught up with, so waiting for it could last forever.
+      if (TaskService.isClosed(builder) && this.host.outOfReach(builder.id)) throw caught;
+      // A closing connection refuses orders before the computer reads as gone,
+      // so a turn that went again at once would repeat without a pause.
+      if (!this.awaitsBuilder(review)) this.lostTurns.add(review.id);
+      throw new NotOpenThere(review.id);
+    }
   }
 
   /**
@@ -136,10 +164,10 @@ export class ReviewReads {
    * `held` is what this very conversation already read of its assignment: a turn then
    * serves only what changed since (`renderReviewHandoff`), and nothing when nothing did.
    */
-  async refreshReview(
+  private async readAssignment(
     task: TaskRuntime,
-    rows: readonly number[] = [],
-    held?: ReviewRead,
+    rows: readonly number[],
+    held: ReviewRead | undefined,
   ): Promise<ReviewServed | undefined> {
     const restarted = rows.some((id) => {
       const facts = this.host.options.inbox.get(id)?.facts;
@@ -162,10 +190,6 @@ export class ReviewReads {
     const firstAssignment = keepsFirstAssignment(review);
     const facts = await this.host.reviewFacts(builder, read?.head).catch((caught: unknown) => {
       if (firstAssignment) return undefined;
-      // The builder began opening again after the lane let this turn go, or its computer
-      // went mid-read. A loss with the builder ready is no wait: the turn would only repeat.
-      if (lostComputer(caught) && this.awaitsBuilder(review))
-        throw new BuilderNotTakenUp(builder.id, { cause: caught });
       throw caught;
     });
     if (!facts) {

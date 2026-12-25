@@ -127,15 +127,19 @@ export function workComputerCrew(options: {
     ticker: { register: () => () => {} } as never,
     leftovers: { decideKept: async () => undefined } as never,
   });
+  /** The connection refuses what it still waits for, as one that closes does before it says so. */
+  const loseOrders = () => {
+    for (const reject of [...lost])
+      reject(new DeviceOutOfReachError("The connection to that computer went mid-request."));
+  };
   return {
     h,
     supervisor,
     placed,
+    /** An older connection is cut while that computer reads as in reach: its orders are lost, no word of it. */
+    loseOrders,
     contact: (contact: "in-reach" | "gone") => {
-      // The connection refuses what it still waits for, then says the computer went.
-      if (contact === "gone")
-        for (const reject of [...lost])
-          reject(new DeviceOutOfReachError("The connection to that computer went mid-request."));
+      if (contact === "gone") loseOrders();
       hear({ deviceId: THERE, contact });
     },
     /** That computer restarts: it holds no conversation open until each is opened again. */

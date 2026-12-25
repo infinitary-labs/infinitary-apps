@@ -50,6 +50,8 @@ export class BrokeredUses {
   private readonly brokers = new Map<string, SecretBroker>();
   private readonly brokered = new Map<string, KeptBroker>();
   private readonly brokerResults = new Map<string, unknown>();
+  /** Uses refused because a secret they name is no longer kept, until `takeGone`. */
+  private readonly gone = new Set<string>();
 
   constructor(
     private readonly ready: Ready | undefined,
@@ -86,6 +88,15 @@ export class BrokeredUses {
 
   clear(): void {
     this.brokered.clear();
+    this.gone.clear();
+  }
+
+  /**
+   * Whether a use was refused because a secret it names is no longer kept,
+   * answered once (`AppServices.use` words that apart from a lock).
+   */
+  takeGone(request: string): boolean {
+    return this.gone.delete(request);
   }
 
   /** Whether a registered consumer has a response still to take, which refuses replacing the home. */
@@ -119,6 +130,7 @@ export class BrokeredUses {
       const entry = await ready.vault.entry(ref);
       // A registered app service may use hidden credentials; registration alone is not approval.
       if (!entry) {
+        this.gone.add(request);
         await prepared.dispose?.();
         return undefined;
       }

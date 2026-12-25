@@ -988,6 +988,10 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.brokered.takeBrokerResult(request);
   }
 
+  takeBrokeredGone(request: string): boolean {
+    return this.brokered.takeGone(request);
+  }
+
   readPermissions(): ReadPermission[] {
     return this.readAccess.list();
   }

@@ -31,6 +31,12 @@ export type UseState =
   | "unavailable"
   | "unknown";
 /**
+ * Why a host consumer's use (`AppServices.use`) answered unavailable:
+ * Secrets not attached yet as the app starts, locked, a named secret no
+ * longer kept, or a store that could not be read or written.
+ */
+export type KeyUnavailable = "not-ready" | "locked" | "gone" | "unreadable";
+/**
  * A use's receipt. `reason` says why an unavailable use asked nothing when
  * that is a typed fact: no allow can be carried out where Secrets is kept
  * (docs/secrets.md, "On a computer that cannot confirm you"). `filesRemoved`

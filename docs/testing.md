@@ -1507,7 +1507,6 @@ A generated file read by its changed entries counts the parts those entries reac
 A change the chooser cannot read or place keeps every part it could reach, on the devices below, core set or not: an unreadable comparison or test change, an unowned production file, or a generated change no reader can place.
 A request that reads only the edits since a pass also keeps each part whose test the whole change edits when those edits reach it through a shared file.
 Which earlier passes still stand after a failed request is judged by every part the edits since reach (`reachedParts`), never by the parts the request keeps.
-Replayed on the affected requests since Dec 18, 2026, this rule takes about REPLAY fewer recorded minutes than running every reached part, and it keeps the part that found each of the 13 app bugs those checks caught on changes from Dec 1 to 25.
 The chooser (`scripts/affected-phone.ts`) gives each part a distance: 0 when the change edits UI test code the part runs, 1 when it edits a file in the part's owner table (`PART_OWNERS`), and 2 for any other phone input.
 `scripts/phone-part-owners.ts` explicitly assigns production files to their consuming parts, including shared files with multiple owners.
 Only the launch path is owned by every part: what every part builds, signs, starts and draws from launch through joining to Home's first card, and the session it reads through.

@@ -181,14 +181,17 @@ it("starts finishing the disk image copies before it signs the rest, and waits f
 
 it("fails naming the version whose finishing failed, after the others have ended", async () => {
   const finished: string[] = [];
-  const lastStarted = Promise.withResolvers<void>();
+  let startLast = () => {};
+  const lastStarted = new Promise<void>((resolve) => {
+    startLast = resolve;
+  });
   await expect(
     signAndFinish(
       installerCopies,
       async () => {},
       async ({ version }) => {
-        if (version === "0.5.0-alpha.10") lastStarted.resolve();
-        await lastStarted.promise;
+        if (version === "0.5.0-alpha.10") startLast();
+        await lastStarted;
         if (version === "0.5.0") throw new Error("Apple refused it");
         await new Promise(setImmediate);
         finished.push(version);

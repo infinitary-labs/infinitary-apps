@@ -177,14 +177,18 @@ function world() {
         live.emit(idle);
         continue;
       }
-      const waiting = lane.allFor(FIRSTMATE_RECIPIENT).length > 0;
-      if (!waiting && !f.agent.isBusy()) return;
+      // A row held back for a retry waits for `waitOut`; a due one is owed to a client now.
+      const owed = () =>
+        f.agent.isBusy() || lane.pending(FIRSTMATE_RECIPIENT, Date.now() + later).length > 0;
+      if (!owed()) return;
       const before = handed.length;
-      // A client that just exited is attached again over real files.
+      // A client that exited or was purged is attached again over real files,
+      // and the agent is not busy until that is done.
       await until(() => {
-        expect(handed.length > before || !f.agent.isBusy()).toBe(true);
+        expect(handed.length > before || !owed()).toBe(true);
       });
     }
+    throw new Error("the client was still handed work after 12 rounds");
   };
   /** Every wait a cut turn left its rows, at the provider or before a retry, runs out. */
   const waitOut = () => {

@@ -625,7 +625,7 @@ const GITLAB_READ_SCOPE =
   "GitLab API after /api/v4: /projects/{id}/..., with id the number or URL-encoded path (group%2Fname).";
 
 const BITBUCKET_READ_SCOPE =
-  "Bitbucket API after /2.0: /repositories/{workspace}/{repo_slug}/..., with page size pagelen. Bitbucket Data Center: the path after the server's address, /rest/api/latest/projects/{KEY}/repos/{slug}/..., and build statuses under /rest/build-status/latest/commits/{commit}.";
+  "Bitbucket API after /2.0: /repositories/{workspace}/{repo_slug}/.... Bitbucket Data Center: the path after the server's address, /rest/api/latest/projects/{KEY}/repos/{slug}/..., and build statuses under /rest/build-status/latest/commits/{commit}.";
 
 function githubWriteScope(mode?: AppToolWordsMode): string {
   return `Your project's paths are ${appTool("github_read", mode)}'s. A shipping task sends writes at once, including workflows, other branches, settings and permissions; an answer task sends only run starts and reruns. Merges and default-branch moves or deletion are refused: use ${appTool("check_change", mode)} pull and your merge card. Other writes (another project, account, organization, or a task without a project API) ask the captain on the app's approval card with your reason, under the same yeses as an integration's write: give reason, emit no card of your own, and hear the answer once. A yes named in allowance where that parameter allows it sends it once with no card. A write the answer says was kept with an ask id waits on an ${appTool("emit_card", mode)} action with {kind: request_write, ask}, beside Not now.`;

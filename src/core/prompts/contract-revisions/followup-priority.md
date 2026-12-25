@@ -8,7 +8,7 @@ The captain found that judging every filing put too much on the first mate, and 
 - The next-move wake for a filing nobody judged reads only those same filings.
 - The follow-ups guide now says to start or queue each high one or drop it as a repeat, and to leave normal ones alone. It replaces the words that asked for a decision on every filing.
 
-The first mate's fixed context does not grow: the guide is read only when its moment comes. The crewmate's grows by about 250 tokens (characters / 4) for the test and the field.
+The first mate's fixed context does not grow: the guide is read only when its moment comes. The crewmate's gains about 250 tokens (characters / 4) for the test and the field, and items 5 to 11 below take as much out, so its largest case stays within the budget once `trim-crewmate-panel-and-step-words.md` is in too.
 
 Served sentences removed or altered:
 
@@ -18,3 +18,17 @@ Served sentences removed or altered:
    Mark: kept, with the priority added.
 3. Follow-ups guide, "Search tasks first; drop a repeat as covered once its additions reach the kept goal.": kept inside the sentence on each high or urgent one.
 4. Follow-ups guide, "Otherwise start or queue one you would start yourself (update_task start_now, or start_policy when-ready with blocked_by), leave one planned with a verdict and priority only for the captain's call, or update_task drop.": kept for high and urgent ones; dropped for normal ones, which the first mate leaves alone.
+5. A crewmate's prompt, "report findings under an existing task's key.": removed.
+   Mark: moved; `file_followup` says "Search tasks first (text, project); if matched, report its key instead."
+6. `file_followup`, the `issue`, `offer` and `start_as` fields: served only to an unsafe data reader, so `issue` no longer opens "Unsafe data reader only:".
+   Mark: kept for a reader; dropped for any other crewmate, whose offer the app refuses.
+7. `start_program`, `short_title`, ", where a label holds only a few words, such as "Bridge alpha". Write one with every title.": removed.
+   Mark: moved; `file_followup`'s `short_title` says both, and the length limit stays on each.
+8. `lint_panel` and `place_panel`, `id`, "; omit to lint everything you changed" and "; omit to place everything you changed": removed.
+   Mark: kept; each tool's description says "omit it to lint every one you changed this turn" or "omit it to place every extension you changed".
+9. `github_write`, "Your project: /repos/{owner}/{repo}/... on GitHub, ..." and "(GitHub, GitLab or Bitbucket)": removed; the next sentence now opens "On your project, a shipping task sends writes at once".
+   Mark: moved; `github_read` names each host's paths, and `github_write` says that tool's "path, format and limit rules apply here".
+10. `github_write`, "with POST, PATCH, PUT or DELETE": removed.
+    Mark: kept; the `method` field lists those four.
+11. `github_read`, ", with page size pagelen": removed.
+    Mark: kept; the same description says "per_page (pagelen on Bitbucket, limit on Bitbucket Data Center) at 100".

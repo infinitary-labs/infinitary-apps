@@ -182,7 +182,7 @@
 }
 [data-working-cue-state] {
   flex: none;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 [data-working-cue-doing] {
   flex: 1;

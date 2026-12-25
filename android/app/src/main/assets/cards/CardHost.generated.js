@@ -92070,6 +92070,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `merges on its own`;
   }
+  function feedMicrophoneStopped(input2) {
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف Infinitary ${program2}: شغّل الميكروفون`;
+      case "cs":
+        return `Infinitary zastavil program ${program2}: zapnul mikrofon`;
+      case "de":
+        return `Infinitary hat ${program2} beendet: Mikrofon wurde geöffnet`;
+      case "es":
+        return `Infinitary detuvo ${program2}: abrió el micrófono`;
+      case "fr":
+        return `Infinitary a arrêté ${program2} : micro activé`;
+      case "ja":
+        return `Infinitary が ${program2} を停止：マイクを使ったため`;
+      case "ko":
+        return `Infinitary가 ${program2} 중지: 마이크를 켰음`;
+      case "pl":
+        return `Infinitary zatrzymał ${program2}: program włączył mikrofon`;
+      case "pt-BR":
+        return `O Infinitary parou ${program2}: abriu o microfone`;
+      case "ru":
+        return `Infinitary остановил ${program2}: программа включила микрофон`;
+      case "vi":
+        return `Infinitary đã dừng ${program2}: chương trình đã bật micro`;
+      case "zh-Hans":
+        return `Infinitary 已停止 ${program2}：它打开了麦克风`;
+      case "zh-Hant":
+        return `Infinitary 已停止 ${program2}：它開啟了麥克風`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý šţöþþéð ${program2}: îţ öþéñéð ţĥé ɱîçŕöþĥöñé ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary stopped ‬${program2}‮: it opened the microphone‬`;
+    }
+    return `Infinitary stopped ${program2}: it opened the microphone`;
+  }
+  function feedMicrophoneStoppedAny() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف Infinitary برنامجًا: شغّل الميكروفون`;
+      case "cs":
+        return `Infinitary zastavil program: zapnul mikrofon`;
+      case "de":
+        return `Infinitary hat ein Programm beendet: Mikrofon wurde geöffnet`;
+      case "es":
+        return `Infinitary detuvo un programa: abrió el micrófono`;
+      case "fr":
+        return `Infinitary a arrêté un programme : micro activé`;
+      case "ja":
+        return `Infinitary がプログラムを停止：マイクを使ったため`;
+      case "ko":
+        return `Infinitary가 프로그램 중지: 마이크를 켰음`;
+      case "pl":
+        return `Infinitary zatrzymał program: włączył mikrofon`;
+      case "pt-BR":
+        return `O Infinitary parou um programa: ele abriu o microfone`;
+      case "ru":
+        return `Infinitary остановил программу: она включила микрофон`;
+      case "vi":
+        return `Infinitary đã dừng một chương trình: chương trình đã bật micro`;
+      case "zh-Hans":
+        return `Infinitary 已停止一个程序：它打开了麦克风`;
+      case "zh-Hant":
+        return `Infinitary 已停止一個程式：它開啟了麥克風`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý šţöþþéð á þŕöĝŕáɱ: îţ öþéñéð ţĥé ɱîçŕöþĥöñé ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary stopped a program: it opened the microphone‬`;
+    }
+    return `Infinitary stopped a program: it opened the microphone`;
+  }
   function feedModelCreditsRanOut() {
     switch (currentLanguage()) {
       case "ar":
@@ -327208,6 +327279,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedLoadLineStoppedUnreadable,
     feedMerged,
     feedMergesOnItsOwn,
+    feedMicrophoneStopped,
+    feedMicrophoneStoppedAny,
     feedModelCreditsRanOut,
     feedMoved,
     feedMovedOnTier,
@@ -335487,6 +335560,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedLoadLineStoppedUnreadable": ["computer"],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
+    "feedMicrophoneStopped": ["program"],
+    "feedMicrophoneStoppedAny": [],
     "feedModelCreditsRanOut": [],
     "feedMoved": ["key"],
     "feedMovedOnTier": ["key", "tier"],
@@ -359402,6 +359477,18 @@ ${startersHtml()}`;
     /** Milliseconds since that computer saw it, on its own clock. */
     agoMs: crewBytesSchema
   });
+  const captureStopSchema = object({
+    /** Unique to this stop on the computer that made it, across its restarts. */
+    id: string().min(1).max(64),
+    /** Absent when that computer could not tell whose program it was. */
+    taskId: string().min(1).optional(),
+    /** A name in `CAPTURE_DEVICES`; any word is read, since a newer computer may know another device. */
+    device: string().min(1).max(40),
+    /** The program's file name, without its folder. */
+    program: string().max(200),
+    /** Milliseconds since that computer stopped it, on its own clock. */
+    agoMs: crewBytesSchema
+  });
   const LOAD_STOP_CAUSES = ["disk-full", "not-writable", "unreadable", "other"];
   const loadSnapshotSchema = object({
     runs: array(loadRunSchema),
@@ -359411,6 +359498,8 @@ ${startersHtml()}`;
      * elsewhere and from an older computer.
      */
     crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional(),
+    /** The programs this Mac's app stopped for opening a device in the last ten minutes; absent when none, and from an older computer. */
+    captureStops: array(captureStopSchema).max(50).optional(),
     /**
      * The computer's System resource scheduler is off, so its line admits every
      * run at its claim (`load-scheduler.md`). Absent while it is on, and from an

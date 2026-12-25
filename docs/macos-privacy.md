@@ -1,4 +1,4 @@
-# macOS's question about other apps' data
+# macOS's privacy questions and the crew's programs
 
 macOS protects the folders where other apps keep their private data.
 When a process the app started reads one, macOS asks a person "Infinitary would like to access data from other apps."
@@ -50,9 +50,49 @@ On its own screen the person can answer macOS directly, so the window offers no 
 
 What it does not cover:
 
-- A task on another computer that runs work: the watch reads this computer's log, for this computer's crewmates.
+- A task on another computer that runs work: this watch reads this computer's log, for this computer's crewmates.
 - The log's format is Apple's and undocumented, so a macOS update can change it; the parser reads only the fields above and passes over any line it cannot read.
 - It reads a request that waits on a person by the same three lines, its result written once the person answers.
+
+## A crewmate's program and the microphone
+
+macOS gives a permission to a whole app and holds Infinitary responsible for every program it starts.
+So once a person allows Infinitary the microphone for dictation and calls, any program a crewmate runs could open it with no question.
+The app stops such a program as soon as macOS's log names it (`CaptureWatch`, `src/core/privacy/captureWatch.ts`), on the home and on every Mac that runs work for it.
+
+`CAPTURE_DEVICES` (`src/shared/captureDevices.ts`) is the one list of what is watched: macOS's name for the permission, the wake's word and the Activity lines.
+Another device is one more entry there and its two catalog messages.
+
+1. A request's context line names its service and whether it is a state check.
+   `preflight=yes` only asks whether the permission is held, as browsers and `say` do when they start, and is passed over; `preflight=no` asks for the device.
+2. Its attribution line names the responsible process and the program.
+   The watch acts only when the responsible process is this app's own background process and the program is another one.
+3. The program is paused (`SIGSTOP`) before anything else is read.
+   A program whose file is in the app's own bundle is looked up first instead, so dictation never pauses.
+4. It is let go when it is the app's own:
+   a helper the app started directly for no task,
+   or anything under the task browser's Chrome,
+   where a site gets a device only on a person's yes (`ProcessRoots.addOwnBrowser`).
+5. It is let go when macOS refused the request.
+6. Otherwise its task is found by what the app started, else by its working folder, and the program is ended (`SIGKILL`), named or not.
+
+The stop travels in that computer's load reading (`captureStops`) for ten minutes.
+The home writes one Activity line on the task and wakes its crewmate once (`CaptureStopNotices`, `src/core/placed/captureStopNotices.ts`).
+A stop no open task owns gets its line in the general Activity.
+A program started again in a loop is stopped every time and named once in ten minutes.
+
+What it does not do:
+
+- It acts after the device has opened, never before: a program can take in sound until its request is read from the log and it is paused.
+  Only a signed helper of its own for the app's recording, so that macOS never gives the crew's programs the permission, would prevent the opening itself; it is not built.
+- `log stream` needs an administrator account.
+  On a standard account nothing is watched.
+- One reader serves both watches and is begun again when it ends, after 5 seconds, doubling to 5 minutes (`sharedPrivacyLog`).
+  A program that opens the device in between is not seen.
+- A program macOS holds responsible for itself is not seen: it needs its own permission, which macOS asks a person for.
+- Only macOS has such a log; Windows and Linux are not watched.
+
+## Stand-ins
 
 A development run takes a stand-in for the log reader, `INFINITARY_PRIVACY_LOG`; every journey runs one that prints nothing unless the spec names its own (`tests/helpers/privacyLogStandIn.ts`), so no test reads this Mac's own privacy log.
 `tests/e2e/macos-privacy.spec.ts` prints a real request's lines from inside a seeded task's working copy and reads the task's Now.

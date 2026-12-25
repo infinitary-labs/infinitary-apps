@@ -37,8 +37,16 @@ export const PRIVACY_LOG_ARGS = [
 ] as const;
 
 export type PrivacyLogLine =
-  | { kind: "context"; request: string; service: string }
-  | { kind: "attribution"; request: string; responsible: number; accessing: number }
+  /** `preflight` marks a request that only asks whether the permission is held. */
+  | { kind: "context"; request: string; service: string; preflight: boolean }
+  /** `program` is the file of the process that reached the data. */
+  | {
+      kind: "attribution";
+      request: string;
+      responsible: number;
+      accessing: number;
+      program?: string;
+    }
   | { kind: "result"; request: string; answer: PrivacyAnswer };
 
 /** macOS's answer to a request: its `authValue`, 0 refused and 2 allowed. */
@@ -61,17 +69,24 @@ export function readPrivacyLogLine(line: string): PrivacyLogLine | undefined {
   if (!request) return undefined;
   if (message.startsWith("AUTHREQ_CTX:")) {
     const service = /\bservice=([A-Za-z]+)/.exec(message)?.[1];
-    return service ? { kind: "context", request, service } : undefined;
+    if (!service) return undefined;
+    return { kind: "context", request, service, preflight: /\bpreflight=yes\b/.test(message) };
   }
   if (message.startsWith("AUTHREQ_ATTRIBUTION:")) {
     const responsible = /responsible=\{TCCDProcess: [^}]*?\bpid=(\d+)/.exec(message)?.[1];
-    const accessing = /accessing=\{TCCDProcess: [^}]*?\bpid=(\d+)/.exec(message)?.[1];
+    // A process that asks for itself is named as `requesting` alone.
+    const reached =
+      /accessing=\{TCCDProcess: ([^}]*)\}/.exec(message)?.[1] ??
+      /requesting=\{TCCDProcess: ([^}]*)\}/.exec(message)?.[1];
+    const accessing = reached && /\bpid=(\d+)/.exec(reached)?.[1];
     if (!responsible || !accessing) return undefined;
+    const program = /\bbinary_path=(.+)$/.exec(reached)?.[1];
     return {
       kind: "attribution",
       request,
       responsible: Number(responsible),
       accessing: Number(accessing),
+      ...(program ? { program } : {}),
     };
   }
   if (message.startsWith("AUTHREQ_RESULT:")) {
@@ -204,6 +219,54 @@ export function runPrivacyLog(program: string): PrivacyLogRun {
   };
 }
 
+/** How soon an ended log reader is begun again: 5 seconds, doubling to 5 minutes. */
+const RESTART_FIRST_MS = 5_000;
+const RESTART_MOST_MS = 5 * 60_000;
+
+/**
+ * One reader of macOS's log for every watch on a computer. A reader that ends
+ * is begun again, since a program could open the microphone unseen while none
+ * runs. An account that may not read the log ends it at once every time, so
+ * the wait doubles until a reader has lasted as long as the longest wait.
+ */
+export function sharedPrivacyLog(run: PrivacyLogRun): PrivacyLogRun {
+  const listeners = new Set<Parameters<PrivacyLogRun>[0]>();
+  let running: { stop: () => void } | undefined;
+  let again: ReturnType<typeof setTimeout> | undefined;
+  let wait = RESTART_FIRST_MS;
+  const begin = (): void => {
+    again = undefined;
+    const began = Date.now();
+    running = run({
+      line: (text) => {
+        for (const heard of listeners) heard.line(text);
+      },
+      ended: () => {
+        running = undefined;
+        if (Date.now() - began >= RESTART_MOST_MS) wait = RESTART_FIRST_MS;
+        again = setTimeout(begin, wait);
+        again.unref();
+        wait = Math.min(wait * 2, RESTART_MOST_MS);
+        for (const heard of listeners) heard.ended();
+      },
+    });
+  };
+  return (heard) => {
+    listeners.add(heard);
+    if (!running && !again) begin();
+    return {
+      stop: () => {
+        listeners.delete(heard);
+        if (listeners.size > 0) return;
+        clearTimeout(again);
+        again = undefined;
+        running?.stop();
+        running = undefined;
+      },
+    };
+  };
+}
+
 type Request = {
   token: string;
   pid: number;
@@ -293,10 +356,7 @@ export class AppDataWatch {
     if (this.running) return;
     this.running = this.options.run({
       line: (text) => this.heard(text),
-      ended: () => {
-        this.running = undefined;
-        this.unheard();
-      },
+      ended: () => this.unheard(),
     });
   }
 

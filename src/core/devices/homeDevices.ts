@@ -77,9 +77,12 @@ import {
   AppDataWatch,
   runPrivacyLog,
   SYSTEM_LOG,
+  sharedPrivacyLog,
   systemProcessReader,
+  type TaskPlace,
   taskOfProcess,
 } from "../privacy/appDataWatch";
+import { startCaptureWatch } from "../privacy/captureWatch";
 import { restClock } from "../restClock";
 import { namedToKeepCopy } from "../standby/named";
 import type { StandIns } from "../standIns";
@@ -263,6 +266,8 @@ export async function startHomeDevices(options: {
   /** Whether an enabled runbook offers the file change service watch (`FSEVENTSD_WATCH_OFFER`). */
   fseventsdWatched?: () => boolean;
   tasks: TaskService;
+  /** The crewmates' shells this Mac started, by process group (`shellGroupsOf`). */
+  shellGroups: Pick<ShellGroups, "of">;
   emit: CoreEventSink;
   broadcastEvent: (event: FmEvent) => void;
   /** The ids this Mac's rail protects for a provider: a computer's Codex and Grok lists are judged by it. */
@@ -301,6 +306,29 @@ export async function startHomeDevices(options: {
     isolated: standIns.isolatedResources === true,
     crewFile: join(paths.userData, "load", "crew-jobs.json"),
   });
+  // macOS's own log reader, or a development run's stand-in for it, so a test
+  // never reads this Mac's own privacy log (docs/macos-privacy.md).
+  const logProgram = standIns.privacyLog || (hostPlatform() === "darwin" ? SYSTEM_LOG : undefined);
+  const privacyLog = logProgram ? sharedPrivacyLog(runPrivacyLog(logProgram)) : undefined;
+  /** The live tasks this Mac runs, by working copy. */
+  const taskPlaces = (): TaskPlace[] =>
+    tasks
+      .list()
+      .filter(
+        (record) =>
+          record.status === "active" &&
+          !record.deviceId &&
+          record.workspaceState === "present" &&
+          Boolean(record.worktreeDir),
+      )
+      .map((record) => ({ taskId: record.id, dir: record.worktreeDir }));
+  const captureWatch = privacyLog
+    ? startCaptureWatch({
+        log: privacyLog,
+        shellGroups: options.shellGroups,
+        places: taskPlaces,
+      })
+    : undefined;
   // Made once the list of computers is read, which the update rule reads (`SchedulerSwitches`).
   let schedulerSwitches: SchedulerSwitches | undefined;
   const loadLine = new LoadLine({
@@ -308,6 +336,7 @@ export async function startHomeDevices(options: {
     scheduler: () => schedulerSwitches?.isOn(null) ?? true,
     crewCeiling: crewWatch.ceiling,
     crew: crewWatch.crew,
+    ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
     overridden: loadOverridden,
     moving: () => new Set(movingOffLine(tasks, RUNS_ON_THIS_MAC)),
     // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
@@ -845,30 +874,18 @@ export async function startHomeDevices(options: {
     stopDiscoveryPolicy();
     void followDoor();
   };
-  // The privacy watch: macOS's own log reader, or a development run's
-  // stand-in for it, so a test never reads this Mac's own privacy log
-  // (docs/macos-privacy.md). It finds a task by the working copy its
-  // process works in, among the live tasks this Mac runs.
-  const privacyLog = standIns.privacyLog || (hostPlatform() === "darwin" ? SYSTEM_LOG : undefined);
+  // The privacy watch finds a task by the working copy its process works in
+  // (docs/macos-privacy.md).
   const privacyWatch = privacyLog
     ? new AppDataWatch({
-        run: runPrivacyLog(privacyLog),
+        run: privacyLog,
         processOf: readReceiptProcess,
         self: process.pid,
         findTask: (pid) =>
           taskOfProcess(pid, {
             reader: systemProcessReader,
             self: process.pid,
-            places: tasks
-              .list()
-              .filter(
-                (record) =>
-                  record.status === "active" &&
-                  !record.deviceId &&
-                  record.workspaceState === "present" &&
-                  Boolean(record.worktreeDir),
-              )
-              .map((record) => ({ taskId: record.id, dir: record.worktreeDir })),
+            places: taskPlaces(),
           }),
         note: (taskId, text, facts) => tasks.noteProgress(taskId, text, "host", undefined, facts),
       })
@@ -922,7 +939,10 @@ export async function startHomeDevices(options: {
     work: workDevices,
     loadLine,
     scheduler,
-    stopCrewWatch: crewWatch.stop,
+    stopCrewWatch: () => {
+      crewWatch.stop();
+      captureWatch?.stop();
+    },
     computerResources,
     computerLoads,
     pairing: devices,

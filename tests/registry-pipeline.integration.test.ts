@@ -19,9 +19,8 @@ import { type Listing, listingIndexSchema, listingSchema } from "../src/shared/l
 import { FakeRegistry } from "./helpers/registryGitHub";
 import { scratchDir } from "./helpers/scratchDirs";
 
-vi.mock("../src/core/utilityQos", async (importOriginal) =>
-  (await import("./helpers/unclampedQos")).unclampedQos(importOriginal),
-);
+// Each case compiles a sample panel with the app's own compiler.
+vi.setConfig({ testTimeout: 30_000 });
 
 const DAY = "2026-12-24";
 const octocat = { id: 583231, login: "octocat" };

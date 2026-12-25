@@ -3145,7 +3145,10 @@ Wherever the app shows a task's checks - the fact strip on the crew summary and 
 Every reading writes `ciStartedAt` and `ciFinishedAt` on the task's delivery facts (`checksTimes` in `src/shared/checksSpan.ts`): the first check's start; once green the last check's finish; once red the first failure's finish.
 A merge card's Checks state on a reading that carries the batch check shows no duration, since that reading's times span the change's place in its batch ("Batches of your own" above).
 A reading with no start clears both, so a new version starts the count again, and a rerun that the host lists as the newer check counts from its own start.
-The task record's cell reads `running for 15m`, `passed in 14m · 5m ago` or `failed after 9m · 5m ago`, in whole minutes redrawn each minute (`src/shared/checksSpan.ts`); on rest it shows when the first check started and when the app last read them.
+The task record's cell reads `running for 15m`,
+`passed in 14m · 5m ago` or `failed after 9m · 5m ago`,
+in whole minutes redrawn each minute (`src/shared/checksSpan.ts`) and worded in the window's language (`docs/i18n/checks-line.md`);
+on rest it shows when the first check started and when the app last read them.
 The merge card's Checks state says `running for 15m`, `passed · 5m ago` or `failed · 5m ago` in the open, and keeps the counts, how long the checks took and both times for rest (`checksRestWords`, INF-3709's plan).
 The crew summary says the checks as one state with that time beside the pull request, with no counts and no `ago` (`running for 11m`, `checkSnapshotState`, INF-2528).
 A reading of an earlier version of the change says `not read for this version` there, as the task record does, never that version's result (`currentCheckState`, INF-2538).

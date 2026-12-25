@@ -1,7 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, rename, rm } from "node:fs/promises";
+import { access, mkdir, readdir, readFile, rename, rm } from "node:fs/promises";
 import { posix } from "node:path";
 import { promisify } from "node:util";
 
@@ -29,6 +28,12 @@ const COPY_FOLDER = "Task Browser Chrome.app";
 const CHECK_MS = 180_000;
 
 const run = promisify(execFile);
+
+const exists = (path: string): Promise<boolean> =>
+  access(path).then(
+    () => true,
+    () => false,
+  );
 
 /**
  * APFS clones each file, which takes no more disk until Chrome's update
@@ -144,7 +149,7 @@ export function createEngineCopy(options: EngineCopyOptions): EngineCopy {
     prepared ??= prepare(version);
     await prepared;
     const copy = posix.join(options.folder, version, COPY_FOLDER);
-    if (existsSync(copy)) {
+    if (await exists(copy)) {
       // Checked before it was kept; macOS may check it again after a restart.
       await check(posix.join(copy, program), options.env());
       return;
@@ -179,7 +184,7 @@ export function createEngineCopy(options: EngineCopyOptions): EngineCopy {
         const info = await readFile(posix.join(bundle, "Contents", "Info.plist"));
         const version = createHash("sha256").update(info).digest("hex").slice(0, 16);
         const executable = posix.join(options.folder, version, COPY_FOLDER, program);
-        if (ready.has(version) && existsSync(executable)) return executable;
+        if (ready.has(version) && (await exists(executable))) return executable;
         if (!making.has(version)) {
           const made = make(bundle, version, program)
             .then(() => void ready.add(version), fellBack)

@@ -1,7 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
-import { rm } from "node:fs/promises";
+import { access, rm } from "node:fs/promises";
 import { homedir, userInfo } from "node:os";
 import { join } from "node:path";
 import { GUARD_SIGN_IN_HOST } from "@core/browser/connectionGuard";
@@ -1099,8 +1098,12 @@ function prepareEngineCopy(): void {
   });
   startEngineFrom = copy.executableFor;
   const installed = findInstalledBrowser("chrome", "darwin", process.env, homedir());
-  const used = [keptBrowserProfile("chrome"), emptyBrowserProfile("chrome")].some(existsSync);
-  if (installed && used) void startEngineFrom(installed);
+  if (!installed) return;
+  const profiles = [keptBrowserProfile("chrome"), emptyBrowserProfile("chrome")];
+  void Promise.any(profiles.map((profile) => access(profile))).then(
+    () => startEngineFrom?.(installed),
+    () => undefined,
+  );
 }
 
 /** The profile folder of an installed browser's empty contexts under the app's data. */

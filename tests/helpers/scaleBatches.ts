@@ -64,12 +64,13 @@ function project(changes: number) {
   const data = (text: string) => `data ${Buffer.byteLength(text)}\n${text}\n`;
   const commit = (
     ref: string,
-    from: string | undefined,
+    from: ":1" | undefined,
     title: string,
     files: [string, string][],
   ) =>
     [
       `commit ${ref}\n`,
+      from ? "" : "mark :1\n",
       `author ${AUTHOR}\n`,
       `committer ${AUTHOR}\n`,
       data(title),

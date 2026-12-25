@@ -3,6 +3,7 @@ import {
   createRecognizerHandler,
   type NextTokenScores,
   RECOGNIZER_IDLE_MS,
+  RECOGNIZER_LIMITS_MS,
   RecognizerClient,
   RecognizerError,
   type RecognizerRequest,
@@ -156,7 +157,8 @@ describe("RecognizerClient", () => {
     const words = client.transcribe(audio);
     const recognizer = recognizers.started[0];
     expect(recognizer?.sent[0]).toMatchObject({ type: "transcribe", audio });
-    vi.advanceTimersByTime(10 * RECOGNIZER_IDLE_MS);
+    // Past the idle wait, but within the time limit a request gets (#1686), which ends it.
+    vi.advanceTimersByTime(RECOGNIZER_LIMITS_MS.load - 1);
     expect(recognizer?.stopped).toBe(false);
     recognizer?.reply(0, { type: "result", text: "fix the login page" });
     await expect(words).resolves.toBe("fix the login page");

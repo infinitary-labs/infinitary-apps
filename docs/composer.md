@@ -440,7 +440,12 @@ The window losing focus ends a press too, so a right ⌘+Tab to another app reco
 Off disables the picker but keeps its key, leaves key events alone, and changes the hint to "message your first mate".
 The computer keeps the key, switch and whether it has already asked for microphone access in `dictation.json` beside `models/` (`ComputerDictation`).
 Its local core keeps them while running, even beside a command or while the window shows another first mate; with no local core the shell keeps them itself.
-Off discards capture and pending transcription, ends the speech model wherever it runs (the voice helper or the window's worker) so a pass still running frees the graphics card or processor, hides voice notices, and denies microphone access in the main process, except to a window while it holds a call with the first mate (`docs/live-voice.md`, "Audio").
+Off discards capture and pending transcription,
+ends the speech model wherever it runs (the voice helper or the window's worker) so a pass still running frees the graphics card or processor,
+hides voice notices,
+and denies microphone access in the main process,
+except to a window while it holds a call with the first mate (`docs/live-voice.md`,
+"Audio").
 While a call is on, the dictation key dictates nothing: it mutes and unmutes the call (`docs/live-voice.md`, "Mute").
 The downloaded model stays; an already-running download finishes quietly. macOS retains any permission previously given.
 A computer with no graphics card its speech library can run on has no dictation: the hint reads "message your first mate" and the key does nothing, as on a Mac without WebGPU (`docs/architecture.md` section 8, "Where speech runs").
@@ -449,7 +454,9 @@ that dictation needs about 2.5 GB of graphics card memory and you can still type
 after the voice helper has tried another card where the computer has one (`docs/architecture.md` section 8,
 "A graphics card too small for the model");
 any other failed recording says it could not be transcribed.
-A transcription that outlasts its time limit ends the speech model and says "Could not transcribe that. You can still type."; the next press starts a fresh one (`docs/architecture.md` section 8, "Model lifecycle").
+A transcription that outlasts its time limit ends the speech model and shows the could-not-transcribe line (`shellTranscribeFailed`);
+the next press starts a fresh one (`docs/architecture.md` section 8,
+"Model lifecycle").
 
 Microphone access is a line under the input, never a card (design skill `components/voice/VoiceInput.prompt.md`, "Under the pill").
 Each hold reads macOS's answer without asking (`inf:voice:mic-access`, `systemPreferences.getMediaAccessStatus`) before the microphone opens.

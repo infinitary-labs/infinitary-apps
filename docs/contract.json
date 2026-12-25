@@ -222310,6 +222310,9 @@
                   "type": "boolean",
                   "const": true
                 },
+                "store": {
+                  "type": "boolean"
+                },
                 "holdReopen": {
                   "type": "boolean"
                 }
@@ -222548,6 +222551,10 @@
               }
             },
             "reopen": {
+              "type": "boolean",
+              "const": true
+            },
+            "storeWent": {
               "type": "boolean",
               "const": true
             }

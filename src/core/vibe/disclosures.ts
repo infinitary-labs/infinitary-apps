@@ -6,10 +6,9 @@ import { CUMULATIVE_USAGE_VERSIONS, PER_TURN_USAGE_VERSIONS } from "./usage-vers
 /**
  * Ledger for everything the ACP transport cannot honor verbatim.
  *
- * Every occurrence is warned to the console, and per-event disclosures also
- * notify the user once per Pi session and cause. Setting
- * `PI_VIBE_ACP_STRICT=1` turns any disclosure into an immediate refusal instead
- * of a silent degradation.
+ * Every occurrence is warned to the console once per Pi session and cause.
+ * Setting `PI_VIBE_ACP_STRICT=1` turns any disclosure into an immediate
+ * refusal instead of a silent degradation.
  */
 
 export const STRICT_DISCLOSURES_ENV = "PI_VIBE_ACP_STRICT";
@@ -28,7 +27,6 @@ export interface Disclosure {
 export interface DisclosureSinkOptions {
   sessionId?: string;
   strict?: boolean;
-  notify?: (message: string) => void;
 }
 
 /** Whether strict mode refuses any degradation instead of disclosing it. */
@@ -38,17 +36,6 @@ export function strictDisclosures(env: NodeJS.ProcessEnv = hostEnv()): boolean {
 
 export class DisclosureLedger {
   private readonly seen = new Map<string, Set<string>>();
-
-  /** Forget which notices were shown for a Pi session (or all sessions). */
-  reset(sessionId?: string): void {
-    if (sessionId === undefined) this.seen.clear();
-    else this.seen.delete(sessionId);
-  }
-
-  /** Keys already shown or recorded for a session, for diagnostics and tests. */
-  shown(sessionId?: string): string[] {
-    return [...(this.seen.get(sessionId ?? "") ?? [])];
-  }
 
   private markSeen(sessionId: string, key: string): boolean {
     const seen = this.seen.get(sessionId) ?? new Set<string>();
@@ -75,8 +62,7 @@ export class DisclosureLedger {
     }
     if (options.strict) throw new Error(disclosure.message);
     if (dedupe && !this.markSeen(scope, disclosure.key)) return;
-    if (options.notify) options.notify(disclosure.message);
-    else console.warn(`[pi-vibe-acp] ${disclosure.message}`);
+    console.warn(`[pi-vibe-acp] ${disclosure.message}`);
   }
 }
 

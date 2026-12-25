@@ -124,17 +124,8 @@ export interface VibeProviderTurnOptions {
   abortGraceMs?: number;
   onTextDelta?: (delta: string) => void;
   onThinkingDelta?: (delta: string) => void;
-  onToolActivity?: (title: string) => void;
-  /**
-   * Called while the agent is silent, so a caller can show that time is passing.
-   * A turn that stops talking is indistinguishable from a hung process, and the
-   * only deadline is minutes away, so silence has to be reported.
-   */
-  onIdle?: (silentMs: number) => void;
   /** Called for lossy behaviors detected while building or answering this turn. */
   onDisclosure?: (disclosure: Disclosure) => void;
-  /** How long a silence lasts before `onIdle` fires. Defaults to 10s. */
-  idleReportMs?: number;
   /**
    * How long a parked action may wait on Pi before it is failed and the worker
    * dropped. Defaults to `PARKED_CALL_TIMEOUT_MS`; 0 disables the deadline.
@@ -190,7 +181,7 @@ export type SessionDecisionReason =
   | "reused"
   /** Pi's system prompt changed; the new instructions rode along with the delta. */
   | "instructions-updated"
-  /** A prewarmed agent that had never been prompted was adopted as-is. */
+  /** An agent opened before its first prompt was adopted as-is. */
   | "adopted"
   /** Nothing was warm for this workspace, so the agent had to be opened. */
   | "cold-start"

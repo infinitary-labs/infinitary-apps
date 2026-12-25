@@ -42,7 +42,6 @@ import {
 } from "./provider-models";
 import type { VibeProviderTurnResult, VibeSessionPool } from "./provider-session";
 import { type BridgeToolDef, type ProviderToolSource, projectBridgeTools } from "./provider-tools";
-import { formatDuration, previewText } from "./render";
 import { buildVibeSystemPrompt, strippedPromptSections } from "./system-prompt";
 
 /** Coalesce rapid Vibe chunks before pushing to Pi so the TUI does not re-render per token. */
@@ -81,12 +80,6 @@ export interface VibeProviderRuntimeSettings {
   mode?: string;
 }
 
-export interface VibeProviderUiBridge {
-  setStatus?: (key: string, text: string | undefined) => void;
-  /** Show a disclosure notice (once per session per cause). */
-  notify?: (message: string) => void;
-}
-
 export interface CreateVibeProviderOptions {
   pool: VibeSessionPool;
   getCwd: () => string;
@@ -97,7 +90,6 @@ export interface CreateVibeProviderOptions {
   /** Pi session id fallback for callers that do not pass one in stream options. */
   getSessionId?: () => string | undefined;
   getSettings: () => VibeProviderRuntimeSettings;
-  ui?: VibeProviderUiBridge;
   /** Adopt a persisted Vibe session before the first turn of this Pi session. */
   onBeforeTurn?: (piSessionId: string, cwd: string) => void | Promise<void>;
   /** Override for tests. */
@@ -220,10 +212,10 @@ export function deriveCapabilities(
 /**
  * The capabilities a turn with this tool set advertises.
  *
- * Split out from the transcript replay so a prewarm can describe the same set
- * from Pi's live tool list: a prewarmed agent is adopted only when the tools it
- * was opened with match the ones the turn will offer, and a mismatch throws
- * away the handshake the user already waited through.
+ * Split out from the transcript replay so the turn can describe the set from
+ * Pi's live tool list: an agent opened before its first prompt is adopted only
+ * when the tools it was opened with match the ones the turn will offer, and a
+ * mismatch throws away the handshake the user already waited through.
  */
 export function capabilitiesFromToolNames(
   names: ReadonlySet<string>,
@@ -310,7 +302,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
     disclosureLedger.emit(disclosure, {
       sessionId: sessionId ?? deps.getSessionId?.(),
       strict: strictDisclosures(env),
-      notify: deps.ui?.notify,
     });
   };
 
@@ -368,15 +359,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
       };
 
       const signal = options?.signal;
-
-      let lastStatus: string | undefined;
-      const setStatus = (label: string | undefined) => {
-        // Tool updates arrive repeatedly with the same title; every setStatus
-        // triggers a Pi UI render, so only send real transitions.
-        if (label === lastStatus) return;
-        lastStatus = label;
-        deps.ui?.setStatus?.(VIBE_PROVIDER_ID, label);
-      };
 
       let thinkingIndex = -1;
       let textIndex = -1;
@@ -538,7 +520,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
         // handshake that costs seconds, and an empty status bar over a still
         // screen is what "it hangs" looks like.
         // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-        setStatus("vibe · starting");
 
         const result = await deps.pool.runTurn({
           cwd: cwdFor(sessionId),
@@ -560,7 +541,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
           onThinkingDelta: (delta) => {
             // The first reasoning chunk is the end of the dead air at turn start.
             // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-            if (thinkingIndex === -1) setStatus("vibe · thinking");
             const idx = ensureThinking();
             const block = output.content[idx] as { type: "thinking"; thinking: string };
             block.thinking += delta;
@@ -568,25 +548,14 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
           },
           onTextDelta: (delta) => {
             // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-            if (textIndex === -1) setStatus("vibe · replying");
             const idx = ensureText();
             const block = output.content[idx] as { type: "text"; text: string };
             block.text += delta;
             queueDelta("text", idx, delta);
           },
-          onToolActivity: (title) => {
-            // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-            setStatus(`vibe · ${previewText(title, 48)}`);
-          },
-          onIdle: (silentMs) => {
-            const quiet = formatDuration(silentMs);
-            // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-            if (quiet) setStatus(`vibe · silent ${quiet}`);
-          },
           onDisclosure: (disclosure) => disclose(disclosure, env, sessionId),
         });
 
-        setStatus(undefined);
         debugLog("turn.answered", { model: model.id, ms: Date.now() - turnStartedAt });
 
         if (result.parks && result.parks.length > 0) {
@@ -645,7 +614,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
         stream.push({ type: "done", reason: output.stopReason, message: output });
         stream.end();
       } catch (error) {
-        setStatus(undefined);
         // Listeners saw every chunk up to here except a coalesced tail; send it.
         flushPendingDelta();
         const aborted = Boolean(signal?.aborted);

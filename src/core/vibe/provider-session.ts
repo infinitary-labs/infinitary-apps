@@ -82,7 +82,6 @@ import {
 /** How long a turn waits for sibling parks before handing them to Pi together. */
 const PARK_COLLECT_MS = 120;
 /** Silence longer than this is reported as silence rather than as activity. */
-const IDLE_REPORT_MS = 10_000;
 
 const DEFAULT_PROVIDER_TIMEOUT_MS = 900_000;
 
@@ -786,7 +785,6 @@ export class VibeSessionPool {
         if (kind === "tool_call" || kind === "tool_call_update") {
           const title = stripAnsi(update.title ?? "").trim();
           if (title && update.toolCallId) toolTitles.set(update.toolCallId, title);
-          if (title) options.onToolActivity?.(title);
           return;
         }
       },
@@ -882,13 +880,11 @@ export class VibeSessionPool {
       dispatched = session.pending !== undefined;
       // Silence is measured from the moment this turn starts waiting. Without
       // this reset, the first check of any turn that follows a pause reports the
-      // pause as agent silence — `vibe · silent 3m` half a second into a turn the
-      // agent has not even started thinking about.
+      // pause as agent silence — a silent-for error half a second into a turn
+      // the agent has not even started thinking about.
       session.lastUpdateAt = Date.now();
       session.lastStage = undefined;
-      const boundary = await this.withIdleReport(session, options, () =>
-        this.awaitBoundary(session, options),
-      );
+      const boundary = await this.awaitBoundary(session, options);
       if (compactionIntercepted) {
         throw new VibeAcpError(VIBE_COMPACTION_OVERFLOW_MESSAGE);
       }
@@ -1095,51 +1091,6 @@ export class VibeSessionPool {
           (error: unknown) => ({ ok: false as const, error }),
         ),
     };
-  }
-
-  /**
-   * Run `wait` while reporting silence.
-   *
-   * The turn deadline is fifteen minutes, so an agent that stops talking leaves
-   * the user staring at nothing for a quarter of an hour. Reporting the silence
-   * is what lets someone tell "still thinking" from "never coming back".
-   */
-  private async withIdleReport<T>(
-    session: WarmSession,
-    options: VibeProviderTurnOptions,
-    wait: () => Promise<T>,
-  ): Promise<T> {
-    const reportEvery = options.idleReportMs ?? IDLE_REPORT_MS;
-    if (!options.onIdle || reportEvery <= 0) return wait();
-    let reportedAt = 0;
-    let stopped = false;
-    let timer: NodeJS.Timeout | undefined;
-    const arm = (delayMs: number) => {
-      timer = setTimeout(check, Math.max(1, delayMs));
-      timer.unref?.();
-    };
-    const check = () => {
-      if (stopped) return;
-      const now = Date.now();
-      const silent = now - session.lastUpdateAt;
-      if (silent >= reportEvery && now - reportedAt >= reportEvery) {
-        reportedAt = now;
-        debugLog("idle.report", { silentMs: silent });
-        options.onIdle?.(silent);
-        arm(reportEvery);
-        return;
-      }
-      const untilSilent = reportEvery - silent;
-      const untilReport = reportEvery - (now - reportedAt);
-      arm(Math.min(untilSilent, untilReport));
-    };
-    arm(reportEvery);
-    try {
-      return await wait();
-    } finally {
-      stopped = true;
-      if (timer) clearTimeout(timer);
-    }
   }
 
   /** Wait for this turn to either finish or hand an action to Pi. */

@@ -11,6 +11,10 @@ as a fix's base in `repairSet.fixes`,
 or as the `heldBase` of a change in line or in the open batch.
 `Batches.save` is its one writer,
 and it drops a version once nothing names it.
+The versions kept for an ended batch (`ended-batch-versions.md`) cannot stand in for it:
+they name the tasks a version carried without their versions or order,
+so they do not say which commit there holds a fix's earlier version,
+and they go after 14 days while a fix may still wait.
 A record saved by an earlier build has none.
 The first save of this build fills it in for the versions the open batch still names with their changes,
 and takes those of the version that holds from `repairSet.members`,

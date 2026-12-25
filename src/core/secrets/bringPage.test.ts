@@ -32,6 +32,9 @@ import { ProtectedSecrets } from "./protected";
 const KEYS = consoleKeys(17_633);
 const KEY = KEYS.consumerSecret;
 const OTHER = consoleKeys(4_133).consumerSecret;
+/** A site's recovery code: far shorter than a key, and hidden only by the words that name it. */
+const CODE = ((draw) => `${draw(5, HEX_DIGITS)}-${draw(5, HEX_DIGITS)}`)(madeUpKeys(17_633));
+const LABEL = "API key secret";
 const TASK = "t1";
 const PAGE = "https://console.example/apps/7/keys?tab=api#new";
 const BUILD_PC = { id: "work-pc-1", label: "Build PC" };
@@ -45,7 +48,7 @@ const node = (
 ): BrowserNode => ({ id, role, name, ignored: false, childIds: [], properties: {}, ...more });
 
 /** The key's own element among a console's page: `spot` is it and what it holds, first the one with target 41. */
-function consolePage(spot: BrowserNode[], label = "API key secret"): BrowserNode[] {
+function consolePage(spot: BrowserNode[], label = LABEL): BrowserNode[] {
   return [
     node("root", "RootWebArea", "Keys", { childIds: ["h", "label", spot[0]?.id ?? "", "note"] }),
     node("h", "heading", "Production app", { childIds: ["ht"], properties: { level: 1 } }),
@@ -211,9 +214,16 @@ const boxed = (...texts: [string, number][]): BrowserNode[] => [
 /**
  * Every kind of place a console may show a key in, each with whether its one
  * hidden key may move, by the documented rule (docs/secrets.md, "Bringing a
- * key a website shows"): one whole key in words no one typed.
+ * key a website shows"): one whole key in words no one typed. A place shows
+ * `KEY` beside `LABEL` unless it names its own.
  */
-const PLACES: { where: string; moves: boolean; spot: (key: string) => BrowserNode[] }[] = [
+const PLACES: {
+  where: string;
+  moves: boolean;
+  spot: (key: string) => BrowserNode[];
+  key?: string;
+  label?: string;
+}[] = [
   { where: "alone in a paragraph", moves: true, spot: alone },
   {
     where: "after its own label",
@@ -265,6 +275,36 @@ const PLACES: { where: string; moves: boolean; spot: (key: string) => BrowserNod
       node("k", "StaticText", key),
       node("t", "textbox", "", { target: 42, value: OTHER, childIds: ["kt"] }),
       node("kt", "StaticText", OTHER, { target: 43 }),
+    ],
+  },
+  {
+    where: "as a recovery code alone on its line, named elsewhere on the page",
+    moves: true,
+    key: CODE,
+    label: "Your recovery codes",
+    spot: alone,
+  },
+  {
+    where: "as a recovery code after its own name",
+    moves: true,
+    key: CODE,
+    spot: (key) => alone(`Recovery code: ${key}`),
+  },
+  {
+    where: "as two recovery codes in one line",
+    moves: false,
+    key: CODE,
+    label: "Your recovery codes",
+    spot: (key) => alone(`${key} ${key.split("-").reverse().join("-")}`),
+  },
+  {
+    where: "as a recovery code typed in a field",
+    moves: false,
+    key: CODE,
+    label: "Your recovery codes",
+    spot: (key) => [
+      node("p", "textbox", "Recovery code", { target: 40, value: key, childIds: ["k"] }),
+      node("k", "StaticText", key, { target: 41 }),
     ],
   },
   {
@@ -404,25 +444,33 @@ const reworded = (f: Crew, from: string, to: string) => {
 };
 
 /** What may happen between the card and the press, each with whether the place still shows the card's key. */
-const CHANGES: { what: string; same: boolean; make: (f: Crew) => unknown }[] = [
+const CHANGES: {
+  what: string;
+  same: boolean;
+  make: (f: Crew, key: string, label: string) => unknown;
+}[] = [
   { what: "nothing", same: true, make: () => undefined },
   {
     what: "the captain takes the browser",
     same: true,
     make: (f) => f.browsers.takeControl(TASK, f.handle),
   },
-  { what: "the key is made again", same: false, make: (f) => reworded(f, KEY, OTHER) },
+  { what: "the key is made again", same: false, make: (f, key) => reworded(f, key, OTHER) },
   {
     what: "one character of the key changes",
     same: false,
-    make: (f) => reworded(f, KEY, `${KEY.slice(0, -1)}${KEY.endsWith("A") ? "B" : "A"}`),
+    make: (f, key) => reworded(f, key, `${key.slice(0, -1)}${key.endsWith("a") ? "b" : "a"}`),
   },
-  { what: "the page hides the key", same: false, make: (f) => reworded(f, KEY, "Hidden") },
-  { what: "a second key joins it", same: false, make: (f) => reworded(f, KEY, `${KEY} ${OTHER}`) },
+  { what: "the page hides the key", same: false, make: (f, key) => reworded(f, key, "Hidden") },
+  {
+    what: "a second key joins it",
+    same: false,
+    make: (f, key) => reworded(f, key, `${key} ${OTHER}`),
+  },
   {
     what: "the words beside it change",
     same: false,
-    make: (f) => reworded(f, "API key secret", "Recovery key secret"),
+    make: (f, _key, label) => reworded(f, label, `Old ${label}`),
   },
   {
     what: "the page's title changes",
@@ -526,20 +574,6 @@ describe("bringing a key a website shows", () => {
     expect(leaks(kept.saved())).toBe(false);
   });
 
-  // Intent: the approved plan's "the crewmate points at a place its own task
-  // browser shows as [key hidden]", for a code hidden only by words elsewhere on the page.
-  it("keeps a recovery code the page's other words hide, and never says it", async () => {
-    const draw = madeUpKeys(17_633);
-    const code = `${draw(5, HEX_DIGITS)}-${draw(5, HEX_DIGITS)}`;
-    const kept = await store();
-    const f = await crewmate(kept, consolePage(alone(code), "Your recovery code"));
-    expect(await f.ask(refBy(await f.look(), keyLine))).toMatchObject({ state: "waiting" });
-    expect(await f.press()).toEqual({ brought: true });
-    expect(kept.sealed).toEqual([code]);
-    expect(f.said()).not.toContain(code);
-    expect(kept.saved()).not.toContain(code);
-  });
-
   // Bounded check (the rule in docs/secrets.md): every kind of place, every
   // change between card and press, a signed-in browser or not, and the bring
   // asked here or from a computer that runs work.
@@ -553,7 +587,9 @@ describe("bringing a key a website shows", () => {
           for (const change of place.moves && signedIn ? CHANGES : CHANGES.slice(0, 1)) {
             cases += 1;
             const name = `${place.where}; ${change.what}; signed in ${signedIn}`;
-            const f = await crewmate(kept, consolePage(place.spot(KEY)), { signedIn, elsewhere });
+            const { key = KEY, label = LABEL } = place;
+            const page = consolePage(place.spot(key), label);
+            const f = await crewmate(kept, page, { signedIn, elsewhere });
             const text = await f.look();
             // Every ref the page's answer gave, and the ones a crewmate could guess.
             const refs = new Set([
@@ -569,24 +605,24 @@ describe("bringing a key a website shows", () => {
             expect(f.cards.length, name).toBe(may ? 1 : 0);
             const before = kept.sealed.length;
             if (may) {
-              await change.make(f);
+              await change.make(f, key, label);
               await f.press();
               expect(f.heard, name).toMatchObject([{ state: change.same ? "kept" : "changed" }]);
             }
             const sealed = kept.sealed.slice(before);
-            expect(sealed, name).toEqual(may && change.same ? [KEY] : []);
+            expect(sealed, name).toEqual(may && change.same ? [key] : []);
             moved += sealed.length;
             // A browser no one signed in to reads as it is (docs/task-browser.md, "A signed-in page").
-            if (signedIn) expect(leaks(f.said()) || leaks(f.said(), OTHER), name).toBe(false);
+            if (signedIn) expect(leaks(f.said(), key) || leaks(f.said(), OTHER), name).toBe(false);
             // Only the one delivery to the home carries it, and only for a press that keeps it.
-            const carried = f.route.filter((one) => leaks(JSON.stringify(one)));
+            const carried = f.route.filter((one) => leaks(JSON.stringify(one), key));
             expect(carried.length, name).toBe(elsewhere && may && change.same ? 1 : 0);
             f.browsers.stopByCaptain(TASK);
           }
-      // 7 places that move under 16 changes, 17 that never do, and all 24 with no sign-in.
-      expect(cases).toBe(7 * 16 + 17 + 24);
-      expect(moved).toBe(7 * 2);
-      expect(leaks(kept.saved()) || leaks(kept.saved(), OTHER)).toBe(false);
+      // 9 places that move under 16 changes, 19 that never do, and all 28 with no sign-in.
+      expect(cases).toBe(9 * 16 + 19 + 28);
+      expect(moved).toBe(9 * 2);
+      for (const key of [KEY, OTHER, CODE]) expect(leaks(kept.saved(), key)).toBe(false);
     }, 60_000);
 
   it("names a frame's web site on the card, and never an address that may hold the page's content", async () => {

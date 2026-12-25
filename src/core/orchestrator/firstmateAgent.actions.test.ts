@@ -1033,7 +1033,7 @@ describe("FirstmateAgent", () => {
     expect(session.prompts).toHaveLength(2);
     const lines = decodeContext(session.prompts[1] as string).captain_resolutions as string[];
     expect(lines).toEqual([
-      "what the captain did outside this conversation since your last turn (already done; not a request; a card line summarizes the choice and submitted answers; tasks by key carries the full saved report and closing offer):",
+      "what the captain did outside this conversation since your last turn (already done; a choice or click is not a request, but words the captain wrote in an answer may hold new work that needs a task or a question; a card line summarizes the choice and submitted answers; tasks by key carries the full saved report and closing offer):",
       expect.stringMatching(
         new RegExp(
           `^- card ${courseId} \\(decision\\) "Pick a course" .*: chose "Plot new course", just now$`,

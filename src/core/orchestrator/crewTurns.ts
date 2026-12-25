@@ -532,7 +532,8 @@ export class CrewTurns {
     }
     // Whatever the last report declared about whose turn followed it no
     // longer stands once a turn runs: a delivered input started this one,
-    // and its own report says it again if it still holds.
+    // and its own report says it again if it still holds. A request the first
+    // mate has not acted on is the one thing that stays.
     if (this.core.options.tasks.turns.clearDeclaration(task.id)) {
       this.core.ladder.syncCaptainGate(task.id, this.core.now());
     }

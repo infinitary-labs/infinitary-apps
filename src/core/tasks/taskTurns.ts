@@ -16,7 +16,7 @@ import { formatServedLocalTime } from "../prompts/timeZone";
 import { conversationOf } from "../session/tokenFile";
 import { withoutOutsideWords } from "../storage/outsideDataScrub";
 import type { TaskEventActor } from "../storage/taskEventStore";
-import type { AppUpdateWait, TaskActivity, TaskRecord } from "../storage/taskRecords";
+import type { AppUpdateWait, FirstmateAsk, TaskActivity, TaskRecord } from "../storage/taskRecords";
 import type { TaskSession } from "../storage/taskSessionStore";
 import { promptDigest } from "./crewTranscript";
 import { eventStartWait, gateAfterEventWait, waitingStep } from "./queueWait";
@@ -403,7 +403,9 @@ export class TaskTurns {
           ? this.writer.mergeDelivery(record, {
               captainWait: wait ? { at, ...wait } : undefined,
               finishedAt: finished ? at : undefined,
-              needsFirstmate: request ? { at: input.askedAt ?? at, request } : undefined,
+              needsFirstmate: request
+                ? { at: input.askedAt ?? at, request }
+                : this.carriedAsk(record),
               checkBack,
             })
           : undefined;
@@ -457,6 +459,28 @@ export class TaskTurns {
     return run();
   }
 
+  /** A request the first mate has not acted on outlives the turn that made it. */
+  private carriedAsk(record: TaskRecord): FirstmateAsk | undefined {
+    const ask = record.delivery?.needsFirstmate;
+    if (!ask || this.tasks.firstmateActedSince(record, ask.at) !== undefined) return undefined;
+    return { ...ask, carried: true };
+  }
+
+  /** The newest wake sent about the standing request, counted across the task's turns. */
+  recordAskReminder(id: string, wakes: number, at: number): void {
+    const run = this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      const ask = record?.delivery?.needsFirstmate;
+      if (!record || !ask) return;
+      this.writer.patch(id, {
+        delivery: this.writer.mergeDelivery(record, {
+          needsFirstmate: { ...ask, reminded: { wakes, at } },
+        }),
+      });
+    });
+    run();
+  }
+
   /**
    * A new turn started on the task: whatever its last report declared about
    * whose turn followed it no longer stands (FI3-435). Returns whether there
@@ -479,7 +503,7 @@ export class TaskTurns {
               delivery: this.writer.mergeDelivery(record, {
                 captainWait: undefined,
                 finishedAt: undefined,
-                needsFirstmate: undefined,
+                needsFirstmate: this.carriedAsk(record),
                 checkBack: undefined,
               }),
             }

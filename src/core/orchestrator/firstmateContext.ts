@@ -454,7 +454,7 @@ export class FirstmateContext {
     const shown = newest.map((entry) => entry.shown(resolutions));
     return {
       lines: [
-        `what the captain did outside this conversation since your last turn (already done; not a request; a card line summarizes the choice and submitted answers; ${seatTool("tasks")} by key carries the full saved report and closing offer):`,
+        `what the captain did outside this conversation since your last turn (already done; a choice or click is not a request, but words the captain wrote in an answer may hold new work that needs a task or a question; a card line summarizes the choice and submitted answers; ${seatTool("tasks")} by key carries the full saved report and closing offer):`,
         ...shown.flatMap((entry) => entry.lines),
         ...(rest > 0
           ? [

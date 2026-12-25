@@ -169,6 +169,138 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     });
   });
 
+  // A request used to be dropped by the crewmate's next turn, even one the
+  // app itself started, so no reminder ever came and the work was lost.
+  describe("a request the first mate has not acted on outlives the crewmate's later turns", () => {
+    const ASK = "The review card's answer also asks for an export button. Route it.";
+    const NEWER = "The export also needs a date filter. Route that too.";
+    const askedWakes = (ops: string[]) => ops.filter((line) => line.includes("ago to act:"));
+    const closedWakes = (ops: string[]) =>
+      ops.filter((line) => line.includes("was still unanswered:"));
+
+    async function turn(
+      harness: Awaited<ReturnType<typeof stopped>>,
+      declared: { needsFirstmate?: string } = {},
+    ) {
+      const { supervisor, crewmate, specs, taskId } = harness;
+      await supervisor.steer.steerCrewmate(taskId, "The change under review moved. Read it again.");
+      await settle();
+      specs.at(-1)?.onReport?.("Read it again.", undefined, declared);
+      await endTurn(crewmate, taskId);
+    }
+
+    /** Asks, then runs one more turn two minutes on that says nothing of it. */
+    async function askedThenMovedOn() {
+      const harness = await stopped();
+      await turn(harness, { needsFirstmate: ASK });
+      const askedAt =
+        harness.tasks.get(harness.taskId)?.delivery?.needsFirstmate?.at ?? clock.now;
+      const at = async (min: number) => {
+        clock.now = askedAt + minutes(min);
+        harness.supervisor.watch.reconcileIdle(clock.now);
+        await settle();
+      };
+      clock.now = askedAt + minutes(2);
+      await turn(harness);
+      return { ...harness, at };
+    }
+
+    it("reminds twice, thirty minutes apart, however many turns run in between", async () => {
+      const harness = await askedThenMovedOn();
+      const { ops, tasks, taskId, at } = harness;
+      await at(29);
+      expect(askedWakes(ops)).toHaveLength(0);
+      await at(31);
+      expect(askedWakes(ops)).toHaveLength(1);
+      await turn(harness);
+      await at(40);
+      expect(askedWakes(ops)).toHaveLength(1);
+      await at(62);
+      await turn(harness);
+      for (const min of [95, 200]) await at(min);
+      expect(askedWakes(ops)).toHaveLength(2);
+      expect(askedWakes(ops)[1]).toContain(ASK);
+      expect(askedWakes(ops)[1]).toContain("This is the last reminder");
+      expect(askedWakes(ops)[1]).not.toContain("says it is stalled");
+      expect(tasks.get(taskId)?.delivery?.needsFirstmate?.request).toBe(ASK);
+    });
+
+    it("counts a reminder sent before the later turn as one of the two", async () => {
+      const harness = await stopped();
+      const { supervisor, ops, tasks, taskId } = harness;
+      await turn(harness, { needsFirstmate: ASK });
+      const askedAt = tasks.get(taskId)?.delivery?.needsFirstmate?.at ?? clock.now;
+      for (const min of [31, 33, 62, 95]) {
+        clock.now = askedAt + minutes(min);
+        if (min === 33) await turn(harness);
+        supervisor.watch.reconcileIdle(clock.now);
+        await settle();
+      }
+      expect(askedWakes(ops)).toHaveLength(2);
+    });
+
+    it("still nudges its crewmate as any idle one", async () => {
+      const { crewmate, at } = await askedThenMovedOn();
+      await at(13);
+      expect(crewmate.promptCalls.at(-1)).toContain(IDLE_NUDGE_TEXT);
+    });
+
+    it("drops the request at the next turn once the first mate acted on it", async () => {
+      const harness = await askedThenMovedOn();
+      const { ops, tasks, taskId, at } = harness;
+      clock.now += 1000;
+      tasks.create({
+        id: "export-button",
+        title: "Add the export button",
+        prompt: "p",
+        repoId: null,
+        shape: { kind: "implement", basis: taskId },
+      });
+      await turn(harness);
+      for (const min of [31, 62]) await at(min);
+      expect(askedWakes(ops)).toEqual([]);
+      expect(tasks.get(taskId)?.delivery?.needsFirstmate).toBeUndefined();
+    });
+
+    it("gives way to a newer request", async () => {
+      const harness = await askedThenMovedOn();
+      const { ops, at } = harness;
+      await turn(harness, { needsFirstmate: NEWER });
+      for (const min of [33, 64, 95]) await at(min);
+      expect(askedWakes(ops)).toHaveLength(2);
+      for (const wake of askedWakes(ops)) {
+        expect(wake).toContain(NEWER);
+        expect(wake).not.toContain(ASK);
+      }
+    });
+
+    it("tells the first mate once when the task closes with it unanswered", async () => {
+      const { supervisor, ops, tasks, taskId } = await askedThenMovedOn();
+      await supervisor.settling.closing.closeTask(taskId, {
+        status: "done",
+        reason: "merged",
+        actor: "captain",
+      });
+      await settle();
+      const key = tasks.get(taskId)?.key ?? taskId;
+      expect(closedWakes(ops)).toHaveLength(1);
+      expect(closedWakes(ops)[0]).toContain(`task ${key} "Job" is closed`);
+      expect(closedWakes(ops)[0]).toContain(ASK);
+    });
+
+    it("says nothing when the first mate closes the task itself", async () => {
+      const { supervisor, ops, taskId } = await askedThenMovedOn();
+      clock.now += 1000;
+      await supervisor.settling.closing.closeTask(taskId, {
+        status: "done",
+        reason: "settled",
+        actor: "firstmate",
+      });
+      await settle();
+      expect(closedWakes(ops)).toEqual([]);
+    });
+  });
+
   // INF-1428, built as INF-1670's piece 2: work declared finished with no
   // card of its own up leaves its crewmate nothing to do, so the ladder
   // never nudges it; the first mate's close is raised as its request.

@@ -63,7 +63,8 @@ export type TaskExecution = {
 
 /**
  * The delivery fields that are the current turn's declarations (FI3-435,
- * INF-1244): kept from a report until its task's next turn starts. A record
+ * INF-1244): kept from a report until its task's next turn starts, save a
+ * request the first mate has not acted on (`TaskTurns.carriedAsk`). A record
  * reads them on its delivery facts, as it did before they had a row.
  */
 export const TURN_DECLARATION_FIELDS = [

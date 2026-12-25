@@ -94,8 +94,10 @@ struct PhoneCardDeckSlot: Identifiable {
     /// underneath stay the ones drawn at the touch (`under`), whatever arrives meanwhile.
     var grabbed = false
     var under: [String] = []
-    /// The slot underneath whose body loads behind its edge, and the one whose pane the resting deck built.
-    var loads: String?
+    /// The slots underneath whose bodies load behind their edges, and the one whose pane the resting deck built. A body
+    /// loads two cards ahead: a throw onto a card whose body has not drawn is refused, and quick throws come sooner than
+    /// one loads.
+    var loads: Set<String> = []
     var prepared: String?
     @ObservationIgnored var preparing: Task<Void, Never>?
     @ObservationIgnored var resting: Task<Void, Never>?
@@ -732,7 +734,7 @@ extension PhoneCards {
             guard next.card.panelEntryID == nil else { deck.prepared = next.id; return }
             let desk = desks.desk(next.card.id, session)
             if deck.prepared != next.id {
-                deck.loads = next.id
+                deck.loads.insert(next.id)
                 // A pane mounted before its body drew would be laid out again at every height the body reports.
                 for _ in 0..<40 where bodies.drawn([next.card]) != [true] { guard await turn(50) else { return } }
                 desk.built = .shell
@@ -742,6 +744,10 @@ extension PhoneCards {
             for part in PhoneCardPart.allCases where part > desk.built {
                 guard await turn(34) else { return }
                 desk.built = part
+            }
+            if let after = deckSlots.first(where: { $0.depth == 2 }), !deck.loads.contains(after.id) {
+                guard await turn(34) else { return }
+                deck.loads = [next.id, after.id]
             }
             PhoneDraws.drew("prepared")
         }

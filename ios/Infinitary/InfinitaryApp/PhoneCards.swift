@@ -328,7 +328,7 @@ struct PhoneCards<Content: View>: View {
                         .zIndex(shown ? 4 : 2)
                 } else {
                     PhoneCardDeckEdge(row: row, deck: deck, depth: place.depth)
-                        .background(alignment: .top) { if place.depth == 1 && deck.loads == place.id { loading(c) } }
+                        .background(alignment: .top) { if deck.loads.contains(place.id) { loading(c) } }
                         .zIndex(Double(3 - place.depth))
                 }
             }

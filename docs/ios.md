@@ -287,6 +287,8 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
   loads the next card's body behind its edge,
   then builds that card's pane one part at a time, two frames apart (`PhoneCardDesk.built`),
   in the shape the last card took, since a pane that changes its shape builds its choices again.
+  The card after that one loads its body last,
+  since a throw onto a card whose body has not drawn is refused and quick throws come sooner than one loads.
   A swipe that comes sooner builds the pane at its touch.
 - **Land without handing the pane anything new.**
   Each card's own desk says whether it is on top (`PhoneCardStands`),

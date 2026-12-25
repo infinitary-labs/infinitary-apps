@@ -6,10 +6,13 @@ It counts the pieces the home has not answered, and past a limit it drops new sp
 - Up to 20 pieces, two seconds of speech, every piece leaves.
 - Past those, up to 60 more leave while no answer comes.
 - An answer to a piece the home heard on time brings the 60 back, and so does having fewer than 10 pieces left to answer.
-- An answer to a piece the home heard late, with 20 or more still to answer, leaves only as many more as left past the 20 so far, for a stall that ends to catch up in: at most 20, and never more than the 60 had left, so 10 after 70 pieces and none after 80. After them a new piece leaves only when fewer than 20 wait.
+- An answer to a piece the home heard late, with 20 or more still to answer, leaves only a few more, for a stall that ends to catch up in.
+  They are as many as left past the 20 so far, at most 20, and never more than the 60 had left: 10 after 70 pieces, and none after 80.
+  After them a new piece leaves only when fewer than 20 wait.
 
 The home's answers are the phone's only word of what arrived, and they come in order behind whatever the home is sending the phone.
-A task board of a few megabytes holds them back for seconds while the home hears each piece on time, so while no answer comes the phone cannot tell a stalled upload from a long board, and it keeps sending.
+A task board of a few megabytes holds them back for seconds while the home hears each piece on time.
+So while no answer comes the phone cannot tell a stalled upload from a long board, and it keeps sending.
 Speech is lost once either has lasted eight seconds with no answer.
 
 Each answer says when the home heard its piece (`heardAt`, `src/shared/contract-changes/call-speech-heard-at.md`), which tells the two apart as soon as one comes.
@@ -25,6 +28,10 @@ A call that held back only speech its system had not taken yet ran over a minute
 
 In a call trace (`docs/live-voice.md`, "The call trace"), a `piece` line whose `ms` comes much more than 0.1 s after the last one's, with no burst of pieces behind it, is speech a phone never sent.
 
-`PhoneCallTests` (iOS) and `PhoneCallTest` (Android) check on a phone's own session that seven seconds of speech leave while no answer comes, twice in one call, that ten seconds leave when a few answers come between two long waits, and that a stall stops it at eight until answers come.
-They also check the rule alone, with a home that says when it heard each piece and one that does not: over uploads that carry from a fifth to nine tenths of the speech, no more than 20 pieces stay on their way, and a stall of five seconds loses nothing.
+`PhoneCallTests` (iOS) and `PhoneCallTest` (Android) check the rule on a phone's own session.
+Seven seconds of speech leave while no answer comes, twice in one call.
+Ten seconds leave when a few answers come between two long waits, and a stall stops it at eight until answers come.
+They also check the rule alone, with a home that says when it heard each piece and one that does not.
+Over uploads that carry from a fifth to nine tenths of the speech, no more than 20 pieces stay on their way.
+A stall of five seconds loses nothing.
 `core.connection.test.ts` checks the home's clock over the real connection.

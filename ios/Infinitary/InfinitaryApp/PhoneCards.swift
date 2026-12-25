@@ -1278,7 +1278,9 @@ struct PhoneCardPane: View {
                 // read keep their place while the edges move (`PhoneWordsHold`). A thread resting at its foot keeps the
                 // foot by itself. The hold runs a tenth of a second past the move's own curve, so its last frame lands.
                 .onChange(of: messageContext.topShift) { _, shift in
-                    guard tucked, !showsBack || backScroll.offset < backScroll.end - 1 else { return }
+                    // While the face's reply types, its caret's rest sets the offset: a turn of the phone moves the top too, and
+                    // a hold then carried the words on to their end, past the field.
+                    guard tucked, replyFocus != .face, !showsBack || backScroll.offset < backScroll.end - 1 else { return }
                     messageContext.chromeSettles()
                     (showsBack ? backHold : frontHold).hold(by: shift.by, for: messageContext.chromeSeconds(hiding: shift.by < 0) + 0.1) {
                         messageContext.chromeSettled()
@@ -1342,10 +1344,14 @@ struct PhoneCardPane: View {
         .clipShape(shape)
         // Clipping draws nothing past the edge but still hit-tests there; the shape holds taps inside the card too.
         .contentShape(shape)
-        // While reading raises the card's edge, the scroller still runs into the strip under it, and neither content shape
-        // kept a tap there from the thread's line scrolled past the edge, which turned the card over; the strip takes it.
+        // While a card is read, its scroller still runs under the card's edge, raised or not, to the screen's own, 8 points
+        // on, and neither content shape kept a tap there from the thread's line scrolled past the edge, which turned the
+        // card over; this strip takes it.
         .overlay(alignment: .bottom) {
-            if edgeRise > 0 { Color.clear.frame(height: edgeRise).contentShape(Rectangle()).onTapGesture {}.accessibilityHidden(true) }
+            if tucked && messageContext.chromeHidden {
+                Color.clear.frame(height: edgeRise + PhoneTheme.space2).contentShape(Rectangle()).onTapGesture {}
+                    .accessibilityHidden(true).offset(y: PhoneTheme.space2)
+            }
         }
         // INF-1524 piece 1: the Mac's raised surface, its edge and shadow outside the clipped content.
         .phoneCardSurface(bottomInset: edgeRise)

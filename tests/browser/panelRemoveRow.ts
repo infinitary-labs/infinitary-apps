@@ -18,7 +18,8 @@ import { openSize, openWindow } from "./window";
  * Each step's oracle is read from the window before the step: a request
  * goes out exactly when the row asks and the step is a press on its Remove,
  * or Enter with focus on Remove; and the row asks only after its menu's
- * Remove, or ⌫ or Delete with focus on the row. The core's answer refuses,
+ * Remove, or ⌫ or Delete with focus on the row, and always after the menu's
+ * Remove. The core's answer refuses,
  * so the question's refusal is among the states reached.
  *
  * The sequences run in the slices below, each from its own test file
@@ -125,8 +126,11 @@ export async function rowRemovals(
       const pending = removeButton?.getAttribute("aria-busy") === "true";
       const onRow = document.activeElement === row();
       const open = asks() !== null;
+      const drawn = row() !== null;
       const before = sent().length;
       await give(input);
+      if (input === "trash" && drawn && !open)
+        expect(asks(), `${sequence.join(" ")}: Remove in the menu asks`).not.toBeNull();
       const expected =
         asking && !pending && (input === "remove" || (input === "Enter" && onRemove)) ? 1 : 0;
       expect(sent().length - before, `${sequence.join(" ")} at ${input}`).toBe(expected);

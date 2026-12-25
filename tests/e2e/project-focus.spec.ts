@@ -20,7 +20,7 @@ import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { pickFromRow } from "./panelRowMenu";
+import { rowMenu } from "./panelRowMenu";
 import { heroShot, regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
@@ -805,7 +805,7 @@ test("a panel set to one project leaves its rail under a focus on another, says 
       await expect(picker).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(picker).toHaveCount(0);
-      await pickFromRow(tasksRow(page), "projects");
+      await rowMenu(tasksRow(page), m.panelTitleTasks()).pick("projects");
       await expect(picker.locator("[data-projects-picker-all]")).toBeFocused();
       await page.keyboard.press("ArrowRight");
       await picker.locator("[data-projects-picker-search]").fill("web");

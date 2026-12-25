@@ -11,7 +11,7 @@ import { waitForFirstmateIdle } from "./crew";
 import { cardBody, frameIn, panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 
-import { pickFromRow } from "./panelRowMenu";
+import { rowMenu } from "./panelRowMenu";
 import { promptInput } from "./prompt";
 import { feedLine } from "./rails";
 import { ADD_PANEL_PROMPT_MARKER, installPanel } from "./scenarios/installPanel";
@@ -205,7 +205,7 @@ test.describe
       await test.step("its Settings → Panels row asks by its maker, and Remove takes it away with its files", async () => {
         const row = page.locator('[data-panels-settings] [data-panels-row="token-meter"]');
         await runFromSearch(launched.app, page, "settings.panels");
-        await pickFromRow(row, "remove");
+        await rowMenu(row, PANEL_TITLE).pick("remove");
         await expect(row.locator("[data-remove-words]")).toHaveText(
           m.panelRemoveQuestionAdded({ title: PANEL_TITLE, maker: MAKER }),
         );

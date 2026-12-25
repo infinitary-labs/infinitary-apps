@@ -55,9 +55,9 @@ const UNDER_ROW_START = "calc(var(--space-6) + var(--space-2))";
  * list, each rail's top and bottom groups in order, every panel in them,
  * hidden ones included, and the app's own panels still waiting on their
  * gate. A row moves by dragging or with ⌥ and an arrow, Space shows or
- * hides it, Enter opens or collapses it, P or a row's Projects button opens
+ * hides it, Enter opens or collapses it, P or Projects in a row's ⋯ menu opens
  * the projects picker under it (./ProjectsPicker.tsx); Reset to defaults puts every panel
- * back where it asks to be; ⌫ or a row's Remove button asks to remove one
+ * back where it asks to be; ⌫ or Remove in that menu asks to remove one
  * of the captain's own or added panels in the row. Every change is the rails' own (`railStore`), so
  * the rails and this list never disagree.
  */
@@ -155,8 +155,17 @@ function focusRow(id: string): void {
  * on the page's body: an arrow there would move the row focus, and Enter
  * would collapse the panel instead of picking.
  */
-function fromRowMenu(event: React.SyntheticEvent<HTMLLIElement>): boolean {
+function fromOpenMenu(event: React.SyntheticEvent<HTMLLIElement>): boolean {
   return !event.currentTarget.contains(event.target as Node);
+}
+
+/**
+ * The row leaves its ⋯ the press, Enter and Space, or a press that slides a
+ * little would drag the row and never open the menu. It skips the event
+ * rather than stopping it: another row's open menu closes on hearing it.
+ */
+function onMenuButton(event: React.SyntheticEvent<HTMLLIElement>): boolean {
+  return (event.target as Element).closest('[aria-haspopup="menu"]') !== null;
 }
 
 export function PanelsTab() {
@@ -257,7 +266,8 @@ export function PanelsTab() {
   const togglePicker = (id: string) => setPicking((open) => (open === id ? null : id));
 
   const onRowKey = (event: React.KeyboardEvent<HTMLLIElement>, id: string) => {
-    if (fromRowMenu(event)) return;
+    if (fromOpenMenu(event)) return;
+    if (onMenuButton(event) && (event.key === "Enter" || event.key === " ")) return;
     if (asked === id) {
       // The question's own buttons keep their keys; Escape puts the row back.
       if (event.key !== "Escape") return;
@@ -308,7 +318,7 @@ export function PanelsTab() {
 
   const onRowPress = (event: React.PointerEvent<HTMLLIElement>, id: string) => {
     // A row asking about its removal does not drag.
-    if (asked === id || fromRowMenu(event)) return;
+    if (asked === id || fromOpenMenu(event) || onMenuButton(event)) return;
     pressPanel(event.nativeEvent, {
       panelId: id,
       handle: event.currentTarget,
@@ -515,6 +525,7 @@ export function PanelsTab() {
                                     id: "projects",
                                     label: PANELS_WORDS.projects,
                                     keys: chordLabel({ key: "p" }, keys),
+                                    keyShortcuts: "P",
                                     onSelect: () => togglePicker(id),
                                   },
                                   ...(mine(id)
@@ -523,6 +534,7 @@ export function PanelsTab() {
                                           id: "share",
                                           label: m.listingShareButton(),
                                           keys: chordLabel({ key: "s" }, keys),
+                                          keyShortcuts: "S",
                                           disabled: sharing.busy,
                                           onSelect: () => void sharing.share(item),
                                         },
@@ -536,6 +548,7 @@ export function PanelsTab() {
                                           label: m.panelRemoveConfirm(),
                                           tone: "danger" as const,
                                           keys: chordLabel({ key: "Backspace" }, keys),
+                                          keyShortcuts: PANEL_REMOVE_KEYS,
                                           onSelect: () => askToRemove(id),
                                         },
                                       ]

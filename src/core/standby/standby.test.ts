@@ -152,6 +152,12 @@ type Computer = {
   older?: boolean;
   /** The first order is answered only once another is on its way, which only a window of several orders sends. */
   holdFirst?: boolean;
+  /**
+   * Set while the first order is held, and called by the next order as it
+   * arrives: an order can arrive and be answered between two firings of a
+   * timer, so a hold that sampled `inFlight` on a timer could miss it.
+   */
+  releaseFirst?: () => void;
   /** Each order as the computer heard it. */
   orders: { channel: string; args: unknown }[];
   /** Orders on their way there now, each from the moment it is heard, and the most at once. */
@@ -222,6 +228,7 @@ function stream(
         there.orders.push({ channel, args: order });
         there.inFlight += 1;
         there.mostInFlight = Math.max(there.mostInFlight, there.inFlight);
+        there.releaseFirst?.();
         let answer: unknown;
         try {
           there.onOrder?.(channel);
@@ -236,7 +243,10 @@ function stream(
             channel !== STANDBY_LACKS_ORDER
           ) {
             there.holdFirst = false;
-            while (there.inFlight < 2) await new Promise((resolve) => setTimeout(resolve, 5));
+            await new Promise<void>((resolve) => {
+              there.releaseFirst = resolve;
+            });
+            there.releaseFirst = undefined;
           }
           there.landed.push(channel);
           answer = await there.keeper.answer(channel as StandbyOrderChannel, order);

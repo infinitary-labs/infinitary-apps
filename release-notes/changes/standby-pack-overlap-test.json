@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "standby-pack-overlap-test",
+      "reason": "Make the standby full-copy test release its held first order when a second order arrives, instead of sampling every 5 ms and missing a pack that arrives and finishes between two samples; no app behavior changes."
+    }
+  ]
+}

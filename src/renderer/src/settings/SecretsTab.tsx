@@ -1031,9 +1031,8 @@ function CrewUseChoice({
 }
 
 /**
- * A secret's crew use: turning Always allowed on or off asks on this row
- * first, on saying what it gives away, and then confirms you in the approving
- * window.
+ * A secret's crew use. Either choice asks on this row first, Always allowed
+ * saying what it gives away, and then confirms you in the approving window.
  */
 function CrewUse({ entry, asking }: { entry: Entry; asking: Asking }) {
   const { view, busy } = asking;

@@ -1658,7 +1658,11 @@ export class FrameController {
       if (this.addressed(asker)) this.respond(asker, answer, port ? [port] : []);
       else port?.close();
     } catch (caught) {
-      this.refuse(asker, "bad_request", caught instanceof Error ? caught.message : String(caught));
+      this.refuse(
+        asker,
+        "capability_not_granted",
+        caught instanceof Error ? caught.message : String(caught),
+      );
     } finally {
       this.inFlight -= 1;
     }

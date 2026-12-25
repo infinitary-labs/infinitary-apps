@@ -47,8 +47,8 @@ export type CaptureView = {
     | ({
         cardId: string;
         opening: boolean;
-        /** When the first device came on, on `performance.now()`'s clock. */
-        since: number;
+        /** When the first device came on, on `performance.now()`'s clock; null until one has. */
+        since: number | null;
         microphoneState: MicrophoneState;
         choices: Record<CaptureKind, DeviceChoice[]>;
         picked: Record<CaptureKind, string>;
@@ -101,9 +101,9 @@ type Capture = {
   granted: Kinds;
   /** The main process's name for it, once it answered. */
   mainId: number | null;
-  /** Its answer to the newest Allow, which every opening waits for: null once devices may open. */
+  /** Its answer to the newest Allow, which every opening waits for. */
   started: Promise<CaptureRefusedWhy | "ended" | null>;
-  since: number;
+  since: number | null;
   over: boolean;
   /** Openings under way; a capture with no track ends once none is left. */
   opening: number;
@@ -257,13 +257,14 @@ export class CaptureDesk {
       return refusal("NotAllowedError");
     if (CAPTURE_KINDS.some((kind) => kinds[kind] && !there[kind])) return refusal("NotFoundError");
     const capture = this.capture;
-    if (
-      capture?.door === door &&
-      CAPTURE_KINDS.every((kind) => !kinds[kind] || capture.granted[kind])
-    )
-      return (await capture.started) === null
+    const allowed = ({ granted }: Capture) =>
+      CAPTURE_KINDS.every((kind) => !kinds[kind] || granted[kind]);
+    if (capture?.door === door && allowed(capture)) {
+      await capture.started;
+      return !capture.over && allowed(capture)
         ? this.open(capture, ask)
         : refusal("NotAllowedError");
+    }
     return new Promise((settle) => {
       const before = this.asking(door);
       door.waiting.push({ ask, settle });
@@ -287,7 +288,7 @@ export class CaptureDesk {
     door.waiting = [];
     this.asker = null;
     let capture = this.capture;
-    const newToMicrophone = kinds.microphone && !this.grantedTo(door)?.microphone;
+    const before = this.grantedTo(door) ?? null;
     if (capture?.door === door) {
       capture.granted = {
         camera: capture.granted.camera || kinds.camera,
@@ -300,7 +301,7 @@ export class CaptureDesk {
         granted: kinds,
         mainId: null,
         started: Promise.resolve(null),
-        since: this.deps.now(),
+        since: null,
         over: false,
         opening: 0,
         tracks: new Set(),
@@ -312,21 +313,17 @@ export class CaptureDesk {
       };
       this.capture = capture;
     }
-    if (newToMicrophone) this.takeMicrophone(capture);
+    if (kinds.microphone && !before?.microphone) this.takeMicrophone(capture);
     this.captured.add(door.cardId);
     capture.opening += 1;
     this.draw();
-    capture.started = this.begin(capture);
+    capture.started = this.begin(capture, before);
     const started = await capture.started;
     if (started !== null) {
       for (const { settle } of asked) settle(refusal("NotAllowedError"));
-      if (!capture.over) {
-        this.end();
-        if (started !== "ended") {
-          this.shut = { cardId: door.cardId, why: started };
-          this.draw();
-        }
-      }
+      if (started !== "ended") this.shut = { cardId: door.cardId, why: started };
+      this.opened(capture);
+      this.draw();
       return;
     }
     door.tellPermissions();
@@ -356,8 +353,7 @@ export class CaptureDesk {
     for (const track of [...capture.tracks]) this.close(capture, track);
     for (const real of capture.unhanded) real.stop();
     capture.unhanded.clear();
-    capture.releaseMicrophone?.();
-    capture.releaseMicrophone = null;
+    this.letMicrophoneGo(capture);
     if (capture.mainId !== null) this.deps.main.end(capture.mainId);
     this.level = 0;
     this.draw();
@@ -448,18 +444,37 @@ export class CaptureDesk {
     this.draw();
   }
 
-  /** Asks the main process to let the devices open; why not, or null once it does. */
-  private async begin(capture: Capture): Promise<CaptureRefusedWhy | "ended" | null> {
+  /**
+   * Asks the main process to let the devices open; why not, or null once it
+   * does. A capture that already ran goes on after a refusal with what it was
+   * allowed `before`, as a website's first stream does.
+   */
+  private async begin(
+    capture: Capture,
+    before: Kinds | null,
+  ): Promise<CaptureRefusedWhy | "ended" | null> {
     const started = await this.deps.main
       .begin(capture.granted)
       .catch((): CaptureStarted => ({ ok: false, why: "locked" }));
-    if (!started.ok) return capture.over ? "ended" : started.why;
     if (capture.over) {
-      this.deps.main.end(started.id);
+      if (started.ok) this.deps.main.end(started.id);
       return "ended";
+    }
+    if (!started.ok) {
+      if (before) {
+        capture.granted = before;
+        if (!before.microphone) this.letMicrophoneGo(capture);
+      } else this.end();
+      return started.why;
     }
     capture.mainId = started.id;
     return null;
+  }
+
+  private letMicrophoneGo(capture: Capture): void {
+    capture.microphoneState = "on";
+    capture.releaseMicrophone?.();
+    capture.releaseMicrophone = null;
   }
 
   private takeMicrophone(capture: Capture): boolean {
@@ -505,7 +520,13 @@ export class CaptureDesk {
         kind === "camera" ? { video: wanted, audio: false } : { audio: wanted, video: false },
       );
       const [track] = stream.getTracks();
-      if (track && !stale()) return track;
+      if (track && !stale()) {
+        if (capture.since === null) {
+          capture.since = this.deps.now();
+          this.draw();
+        }
+        return track;
+      }
       for (const late of stream.getTracks()) late.stop();
       return stale() ? null : refusal("NotReadableError");
     } catch (error) {

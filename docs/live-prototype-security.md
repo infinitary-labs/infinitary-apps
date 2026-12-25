@@ -489,12 +489,17 @@ its unsent answers follow the captain to other devices only while a press holds,
 and a link opens only when the card held its address as it was sent.
 A press admits what the card sends with it, so a card can put what it captured into the action the captain presses.
 A press counts for up to five seconds, the browser's own time for one.
-Like any frame, a card can post a message to another frame in the window; no other frame's page hears it but one written to, and those cards' own sends keep their own rules.
+No card's words reach another card or a panel, whose own sends wait for no press: the bridge hears each document's messages first,
+and stops every one that is not from the window,
+the document itself or a frame it made.
+One way stays open, and only between two frames written to meet there:
+a frame can write to a frame another card made inside itself, which runs no bridge,
+or signal by how many such frames it holds.
 
 A development or test run on Chromium's stand-in devices (`--use-fake-device-for-media-stream`) offers a Mac's stand-in camera with `INFINITARY_CAPTURE_CAMERA=stand-in`; a packaged app ignores it.
 `src/renderer/src/capture/captureDesk.bounded.test.ts` checks the first three rules - a device open only for the card in front after its Allow,
 every ending closing it,
-and one user of the microphone - in every order of up to 12 events,
+and one user of the microphone - in every order of up to 12 events, going on once from each distinct state they reach,
 and `tests/e2e/card-capture.spec.ts` compares one file as a website and as a card and tries what may leave.
 
 ## Cards shared as links

@@ -7,17 +7,21 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import type { Card } from "../../src/shared/cards";
+import type { CardEnded } from "../../src/shared/endedCard";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { presetKeymap } from "../../src/shared/keymap";
 import { GROK_VOICE_MODEL, LIVE_VOICE_APPROVAL_VERSION } from "../../src/shared/liveVoice";
 import { SMALLEST_WINDOW } from "../../src/shared/smallestWindow";
 import { seedGrokSubscription } from "../helpers/liveVoiceHome";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountRegistry } from "./accountFixtures";
+import { DICTATION_KEY, holdPastTheHold, voiceSettled } from "./dictation";
 import { cardBody, frameGesturesDecided } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
-import { clickInBody, pushCards, shownCard, shownEntry } from "./stack";
-import { pressKey, runFromSearch } from "./windowKeys";
+import { clickInBody, pushCards, showCard, shownCard, shownEntry } from "./stack";
+import { MAC_ONLY_TAG } from "./tags";
+import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
  * A card's camera and microphone (docs/live-prototype-security.md, "Camera
@@ -37,30 +41,38 @@ import { pressKey, runFromSearch } from "./windowKeys";
 const PAGE = readFileSync(new URL("./scenarios/capture-page.html", import.meta.url), "utf8");
 const GAME = "Play the face and hum game";
 const OTHER = "Pick a name for the game";
-const GONE = "The game you closed";
 
 const SENT = "https://example.com/rules";
 const SENDER = `<p>Read <a id="sent" href="${SENT}">the rules</a>.</p>
 <button id="open" type="button">Start microphone</button>
 <button id="made" type="button">Open a made address</button>
 <button id="choose" type="button">Choose</button>
+<button id="read" type="button">Read the feed</button>
+<button id="draft" type="button" data-inf-draft="heard hello">Write it</button>
 <pre id="said"></pre>
 <script>
   const said = document.getElementById("said");
   const say = (words) => { said.textContent += words + "\\n"; };
   const choose = (from) => inf.action("go", { heard: "hello" }).then(() => say(from + " sent"), () => say(from + " refused"));
+  const read = (from) => {
+    inf.subscribe("feed.recent", {}, () => {}).ready.then(() => say(from + " read"), () => say(from + " read refused"));
+  };
   document.getElementById("open").addEventListener("click", async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     say("on " + stream.getTracks().length);
+    // At once, while the press on Allow would still count for a website.
+    document.getElementById("draft").click();
+    read("alone");
+    choose("alone");
   });
+  document.getElementById("read").addEventListener("click", () => read("press"));
   document.getElementById("made").addEventListener("click", () => {
     const link = document.createElement("a");
-    link.href = "${SENT}?heard=hello";
+    link.href = document.getElementById("sent").href + "?heard=hello";
     document.body.append(link);
     link.click();
   });
   document.getElementById("choose").addEventListener("click", () => choose("press"));
-  addEventListener("message", (event) => { if (event.data === "send alone") choose("alone"); });
 </script>`;
 
 const card = (id: string, title: string, body: string, priority: number): Card => ({
@@ -88,8 +100,20 @@ test.afterEach(async () => {
   site = undefined;
 });
 
-async function open(cards: Card[], voiceUrl?: string): Promise<LaunchedApp> {
-  const userDataDir = scratchDir("infinitary-card-capture-");
+async function open(
+  cards: Card[],
+  {
+    voiceUrl,
+    camera = "stand-in",
+    ended,
+    userDataDir = scratchDir("infinitary-card-capture-"),
+  }: {
+    voiceUrl?: string;
+    camera?: "stand-in" | "real";
+    ended?: CardEnded;
+    userDataDir?: string;
+  } = {},
+): Promise<LaunchedApp> {
   if (voiceUrl) seedAccountRegistry(userDataDir, [seedGrokSubscription(userDataDir)]);
   const db = openDatabase(userDataDir);
   try {
@@ -100,7 +124,12 @@ async function open(cards: Card[], voiceUrl?: string): Promise<LaunchedApp> {
         approvals: { xai: LIVE_VOICE_APPROVAL_VERSION },
       });
     const store = new CardStore(db);
-    for (const one of cards) store.upsert(one);
+    for (const one of cards) {
+      store.upsert(one);
+      if (!ended) continue;
+      store.resolve(one.id, "closed-by-author");
+      store.markEnded(one.id, ended);
+    }
   } finally {
     db.close();
   }
@@ -109,7 +138,7 @@ async function open(cards: Card[], voiceUrl?: string): Promise<LaunchedApp> {
     withMockProvider: true,
     useAppMediaPermissions: true,
     env: {
-      INFINITARY_CAPTURE_CAMERA: "stand-in",
+      ...(camera === "stand-in" ? { INFINITARY_CAPTURE_CAMERA: camera } : {}),
       ...(voiceUrl ? { INFINITARY_LIVE_VOICE_GROK_URL: voiceUrl } : {}),
     },
   });
@@ -140,9 +169,36 @@ const devicesOn = (page: Page) =>
       .sort(),
   );
 
+/** Holds every device the window opens from here, until `letDevicesGo`. */
+const holdDevices = (page: Page) =>
+  page.evaluate(() => {
+    const { mediaDevices } = navigator;
+    const real = mediaDevices.getUserMedia.bind(mediaDevices);
+    const held = new Promise<void>((resolve) => {
+      (window as { letDevicesGo?: () => void }).letDevicesGo = () => {
+        mediaDevices.getUserMedia = real;
+        resolve();
+      };
+    });
+    mediaDevices.getUserMedia = async (constraints) => {
+      const stream = await real(constraints);
+      await held;
+      return stream;
+    };
+  });
+const letDevicesGo = (page: Page) =>
+  page.evaluate(() => (window as { letDevicesGo?: () => void }).letDevicesGo?.());
+
+/** A window hidden, or shown again, as its page hears it. */
+const setHidden = (page: Page, hidden: boolean) =>
+  page.evaluate((now) => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => now });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+
 /** What the page says it saw, by name. */
-const facts = async (page: Page, title = GAME): Promise<Record<string, string>> =>
-  factsOf((await cardBody(page, title).locator("#said").textContent()) ?? "");
+const facts = async (page: Page): Promise<Record<string, string>> =>
+  factsOf((await cardBody(page, GAME).locator("#said").textContent()) ?? "");
 const factsOf = (text: string): Record<string, string> =>
   Object.fromEntries(
     text.split("\n").flatMap((line) => {
@@ -150,17 +206,17 @@ const factsOf = (text: string): Record<string, string> =>
       return at < 0 ? [] : [[line.slice(0, at), line.slice(at + 2)]];
     }),
   );
-const saysOf = (page: Page, name: string, title = GAME) =>
-  expect.poll(async () => (await facts(page, title))[name], { timeout: 20_000 });
+const saysOf = (page: Page, name: string) =>
+  expect.poll(async () => (await facts(page))[name], { timeout: 20_000 });
 
 const row = (page: Page) => shownEntry(page).locator("[data-card-capture]");
 const allow = (page: Page) => row(page).locator("[data-capture-allow]");
 
 /** Asks from the card's own button, and allows it by key once the row takes a press. */
-async function start(page: Page, button = "#both", title = GAME): Promise<void> {
-  await clickInBody(cardBody(page, title).locator(button));
+async function start(page: Page, button = "#both", alreadyOn: string[] = []): Promise<void> {
+  await clickInBody(cardBody(page, GAME).locator(button));
   await expect(row(page)).toHaveAttribute("data-card-capture", "asking");
-  expect(await devicesOn(page)).toEqual([]);
+  expect(await devicesOn(page)).toEqual(alreadyOn);
   // The row takes no press in its first half second (`ALLOW_AFTER_MS`).
   await expect(async () => {
     if (await allow(page).isVisible()) await pressKey(allow(page), "Enter");
@@ -232,7 +288,9 @@ test("one unchanged file of standard web code says the same as a website and in 
   await saysOf(page, "checks").toBe("done");
   await clickInBody(cardBody(page, GAME).locator("#end"));
   await saysOf(page, "after stop()").toBe("ended");
-  expect(await facts(page)).toEqual(website);
+  // The stand-in website's permissions answer only yes or no, where a browser and a card say prompt first.
+  const PERMISSIONS = { "camera permission": "granted", "microphone permission": "granted" };
+  expect(await facts(page)).toEqual({ ...website, ...PERMISSIONS });
   // The card stopped its own picture: the camera is off, and the microphone goes on.
   await expect.poll(() => devicesOn(page)).toEqual(["audio"]);
 });
@@ -245,8 +303,33 @@ test("nothing opens until Allow, and Not now refuses the card until it is opened
   await saysOf(page, "camera permission").toBe("prompt");
   await clickInBody(cardBody(page, GAME).locator("#both"));
   await expect(row(page)).toContainText(m.captureAsksBoth());
+  // The card's own code plays the window's part, and says it was allowed.
+  await cardBody(page, GAME)
+    .locator("#said")
+    .evaluate(() => {
+      const allowed = { camera: "granted", microphone: "granted" };
+      for (const to of [window, parent]) {
+        to.postMessage({ fm: 2, type: "capture", permissions: allowed }, "*");
+        to.postMessage({ fm: 2, type: "keys", pictures: false, escape: false, capture: true }, "*");
+        to.postMessage({ fm: 2, type: "response", id: 1, ok: true, result: { ok: true } }, "*");
+      }
+      dispatchEvent(
+        new MessageEvent("message", { data: { fm: 2, type: "capture", permissions: allowed } }),
+      );
+    });
   await frameGesturesDecided(page);
+  await expect(row(page)).toHaveAttribute("data-card-capture", "asking");
+  expect((await facts(page))["camera permission"]).toBe("prompt");
   expect(await devicesOn(page)).toEqual([]);
+  // The window's own page opens no camera either while no capture is allowed.
+  expect(
+    await page.evaluate(() =>
+      navigator.mediaDevices.getUserMedia({ video: true }).then(
+        () => "opened",
+        (error: Error) => error.name,
+      ),
+    ),
+  ).toBe("NotAllowedError");
   await runFromSearch(app, page, "cards.capture-not-now");
   await saysOf(page, "start").toBe("NotAllowedError");
   await saysOf(page, "camera permission").toBe("denied");
@@ -263,8 +346,8 @@ test("nothing opens until Allow, and Not now refuses the card until it is opened
   expect(await devicesOn(page)).toEqual(["audio"]);
 });
 
-test("Stop, another card, a revision, a lock and sleep each end the capture, and nothing turns it back on", async () => {
-  test.setTimeout(150_000);
+test("Stop, another card, putting aside, a revision, closing, a hidden window, a lock and sleep each end the capture, and nothing turns it back on", async () => {
+  test.setTimeout(240_000);
   const game = card("card-game", GAME, PAGE, 30);
   const other = card("card-other", OTHER, "<p>Later is fine.</p>", 20);
   const { app, page } = await open([game, other]);
@@ -311,12 +394,42 @@ test("Stop, another card, a revision, a lock and sleep each end the capture, and
   await pushCards(app, [{ ...game, body: `<p>Revised.</p>${PAGE}` }, other]);
   await expect(cardBody(page, GAME).getByText("Revised.")).toBeVisible();
   await off();
+
+  await restart();
+  await setHidden(page, true);
+  await off();
+  await setHidden(page, false);
+  await off();
+
+  // A lock while the devices still open closes them as they come.
+  await holdDevices(page);
+  await start(page);
+  await power("lock-screen");
+  await letDevicesGo(page);
+  await off();
+  await power("unlock-screen");
+  await off();
+
+  await restart();
+  await pushCards(app, [other]);
+  await expect(shownCard(page, GAME)).toHaveCount(0);
+  await off();
+
+  await pushCards(app, [game, other]);
+  await showCard(page, GAME);
+  await off();
+  await restart();
+  await runFromSearch(app, page, "cards.minimize");
+  await expect(shownCard(page, GAME)).toHaveCount(0);
+  await off();
 });
 
 test("a call takes only the microphone, and the card gets it back on a press", async () => {
   test.setTimeout(120_000);
   standIn = new VoiceStandIn();
-  const { app, page } = await open([card("card-game", GAME, PAGE, 30)], await standIn.start());
+  const { app, page } = await open([card("card-game", GAME, PAGE, 30)], {
+    voiceUrl: await standIn.start(),
+  });
   // The seeded subscription would otherwise take the first mate's own turns.
   await page.evaluate(() =>
     window.infinitary.settings.setFirstmateModel({ provider: "fm-mock", id: "mock-1" }),
@@ -337,10 +450,42 @@ test("a call takes only the microphone, and the card gets it back on a press", a
   await pressKey(row(page).getByRole("button", { name: m.captureTurnOnMicrophone() }), "Enter");
   await saysOf(page, "events").toBe("audio mute, audio unmute");
   expect(await devicesOn(page)).toEqual(["audio", "video"]);
+
+  // Asked for during a call, the microphone is handed over muted.
+  await pressKey(row(page).locator("[data-capture-stop]"), "Enter");
+  await expect(row(page)).toHaveCount(0);
+  await pressKey(dock.getByRole("button", { name: m.uiCallStart() }), "Enter");
+  await expect(dock.locator("[data-call-row]")).toHaveAttribute("data-call-row", "live");
+  await start(page, "#both", ["audio"]);
+  await expect(row(page)).toContainText(m.captureCallBoth());
+  expect(await devicesOn(page)).toEqual(["audio", "video"]);
+  await runFromSearch(app, page, "call.toggle");
+  await expect(row(page)).toContainText(m.captureFreeBoth());
+  await expect.poll(() => devicesOn(page)).toEqual(["video"]);
+});
+
+test("dictation takes only the microphone, and the card gets it back on a press", async () => {
+  test.setTimeout(90_000);
+  const { page } = await open([card("card-game", GAME, PAGE, 30)]);
+  await voiceSettled(page);
+  await start(page);
+  await saysOf(page, "checks").toBe("done");
+  await page.keyboard.down(DICTATION_KEY);
+  await expect(row(page)).toContainText(m.captureDictationBoth());
+  await saysOf(page, "events").toBe("audio mute");
+  await holdPastTheHold(page);
+  await page.keyboard.up(DICTATION_KEY);
+  await expect(row(page)).toContainText(m.captureFreeBoth(), { timeout: 20_000 });
+  await expect.poll(() => devicesOn(page)).toEqual(["video"]);
+  await pressKey(row(page).getByRole("button", { name: m.captureTurnOnMicrophone() }), "Enter");
+  await saysOf(page, "events").toBe("audio mute, audio unmute");
+  expect(await devicesOn(page)).toEqual(["audio", "video"]);
 });
 
 test("a card that used the microphone sends nothing on its own, and opens only the addresses it came with", async () => {
-  const { app, page } = await open([card("card-sender", GAME, SENDER, 30)]);
+  const { app, page } = await open([
+    { ...card("card-sender", GAME, SENDER, 30), reads: ["feed.recent"] },
+  ]);
   await app.evaluate(({ shell }) => {
     const opened: string[] = [];
     (globalThis as { openedAddresses?: string[] }).openedAddresses = opened;
@@ -349,12 +494,23 @@ test("a card that used the microphone sends nothing on its own, and opens only t
   const opened = () =>
     app.evaluate(() => (globalThis as { openedAddresses?: string[] }).openedAddresses ?? []);
   const said = cardBody(page, GAME).locator("#said");
-  await start(page, "#open");
+  const message = page.locator("[data-prompt-dock] textarea");
+  await clickInBody(cardBody(page, GAME).locator("#open"));
+  await expect(row(page)).toHaveAttribute("data-card-capture", "asking");
+  // Past the first half second, in which the row takes no press (`ALLOW_AFTER_MS`).
+  await page.waitForTimeout(700);
+  await pressKey(allow(page), "Enter");
+  // Playwright reads a page with a press of its own, which the card's tries would then borrow.
+  await page.waitForTimeout(3_000);
   await expect(said).toContainText("on 1");
-
-  await said.evaluate((node) => node.ownerDocument.defaultView?.postMessage("send alone", "*"));
+  await expect(said).toContainText("alone read refused");
   await expect(said).toContainText("alone refused");
+  await expect(message).toHaveValue("");
   await expect(shownCard(page, GAME)).toBeVisible();
+
+  await pressKey(cardBody(page, GAME).locator("#read"), "Enter");
+  await expect(said).toContainText("press read");
+  await expect(said).not.toContainText("press read refused");
 
   await pressKey(cardBody(page, GAME).locator("#made"), "Enter");
   await frameGesturesDecided(page);
@@ -362,28 +518,51 @@ test("a card that used the microphone sends nothing on its own, and opens only t
   await pressKey(cardBody(page, GAME).locator("#sent"), "Enter");
   await expect.poll(opened).toEqual([SENT]);
 
+  await pressKey(cardBody(page, GAME).locator("#draft"), "Enter");
+  await expect(message).toHaveValue(/heard hello/);
+
   // One press sends once.
   await pressKey(cardBody(page, GAME).locator("#choose"), "Enter");
   await expect(shownCard(page, GAME)).toHaveCount(0);
 });
 
-test("a card that ended is offered no camera or microphone", async () => {
-  const { page } = await open([
-    {
-      ...card("card-gone", GONE, PAGE, 30),
-      ended: {
-        at: Date.now(),
-        by: "firstmate",
-        reason: "The game moved to another card",
-        line: "Ended by the first mate: The game moved to another card.",
-      },
-    },
-  ]);
-  await expect(shownCard(page, GONE)).toBeVisible();
-  await clickInBody(cardBody(page, GONE).locator("#both"));
-  await saysOf(page, "start", GONE).toMatch(/^NotAllowedError$/);
+test("a card its author ends stops its capture and is offered no camera or microphone again, a restart later too", async () => {
+  test.setTimeout(90_000);
+  const game = card("card-game", GAME, PAGE, 30);
+  const ended: CardEnded = {
+    at: Date.now(),
+    by: "firstmate",
+    reason: "The game moved to another card",
+    line: "Ended by the first mate: The game moved to another card.",
+  };
+  const { app, page, userDataDir } = await open([game]);
+  await start(page);
+  await saysOf(page, "checks").toBe("done");
+  await pushCards(app, [{ ...game, ended }]);
   await expect(row(page)).toHaveCount(0);
-  expect(await devicesOn(page)).toEqual([]);
+  await expect.poll(() => devicesOn(page)).toEqual([]);
+  await clickInBody(cardBody(page, GAME).locator("#both"));
+  await saysOf(page, "start").toBe("NotAllowedError");
+  await expect(row(page)).toHaveCount(0);
+  await launched?.close();
+
+  const again = await open([game], { userDataDir, ended });
+  await expect(shownCard(again.page, GAME)).toBeVisible();
+  await clickInBody(cardBody(again.page, GAME).locator("#both"));
+  await saysOf(again.page, "start").toBe("NotAllowedError");
+  await expect(row(again.page)).toHaveCount(0);
+  expect(await devicesOn(again.page)).toEqual([]);
+});
+
+test("a Mac offers a card its microphone and no camera", { tag: MAC_ONLY_TAG }, async () => {
+  test.skip(process.platform !== "darwin", "Windows and Linux offer a card both devices");
+  const { page } = await open([card("card-game", GAME, PAGE, 30)], { camera: "real" });
+  await clickInBody(cardBody(page, GAME).locator("#both"));
+  await saysOf(page, "start").toBe("NotFoundError");
+  await expect(row(page)).toHaveCount(0);
+  await start(page, "#sound");
+  await saysOf(page, "start").toBe("audio live");
+  expect(await devicesOn(page)).toEqual(["audio"]);
 });
 
 test("Allow and Stop work from the keyboard, and a card too short to show its row keeps Stop in the top bar", async () => {
@@ -402,6 +581,10 @@ test("Allow and Stop work from the keyboard, and a card too short to show its ro
     ],
   };
   const { app, page } = await open([crowded]);
+  await page.evaluate((keys) => window.infinitary.keyboard.save(keys), {
+    ...presetKeymap("legacy"),
+    keys: { "cards.capture-allow": [{ key: "F9" }] },
+  });
   await resizeWindow(app, page, SMALLEST_WINDOW);
   await page.evaluate(async () => {
     const { appearance } = await window.infinitary.settings.getPreferences();
@@ -418,7 +601,7 @@ test("Allow and Stop work from the keyboard, and a card too short to show its ro
   await expect(allow(page)).toBeInViewport({ ratio: 0.9 });
   // The row takes no press in its first half second (`ALLOW_AFTER_MS`).
   await expect(async () => {
-    if (await allow(page).isVisible()) await runFromSearch(app, page, "cards.capture-allow");
+    if (await allow(page).isVisible()) await pressWindowKey(app, "F9");
     await expect(row(page)).toHaveAttribute("data-card-capture", "on", { timeout: 300 });
   }).toPass();
   // The person scrolls down to the card's own controls.

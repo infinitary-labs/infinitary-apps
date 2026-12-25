@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo } from "react";
 import { create } from "zustand";
+import { keyPressesNow } from "../app/pressInput";
 import { holdsPress, takePress, windowGesture } from "../plugins/frames/frameActivation";
 import type { FrameController, FrameMountSpec } from "../plugins/frames/frameController";
 import { whenFrameHeld } from "../plugins/frames/frameFocus";
@@ -40,7 +41,7 @@ export function captureDesk(): CaptureDesk {
     shown: () => !document.hidden && !covered,
     takePress: () => {
       // A press that brings focus back from a frame is spent before its click lands.
-      const pressed = windowGesture();
+      const pressed = windowGesture() || keyPressesNow();
       takePress();
       return pressed;
     },

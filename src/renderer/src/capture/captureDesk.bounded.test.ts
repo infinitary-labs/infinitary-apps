@@ -16,7 +16,8 @@ import { CaptureStage, OPEN_BOTH, settled } from "./captureTestKit";
  * A bounded check: every order of up to BOUND of the events below on the real
  * desk and the real microphone owner, with two cards, over devices and a main
  * process that answer when the order says so. Orders that reach the same
- * state, as `standing` reads it, go on from it once.
+ * state, as `standing` reads it, go on from it once: from the shortest order
+ * that reached it.
  */
 
 const CARDS = ["one", "two"] as const;
@@ -25,6 +26,7 @@ type Card = (typeof CARDS)[number];
 const STEPS = [
   "card one asks",
   "card two asks",
+  "card one asks for its microphone alone",
   "press Allow",
   "Allow runs with no press",
   "press Not now",
@@ -32,6 +34,7 @@ const STEPS = [
   "press Turn on microphone",
   "Turn on microphone runs with no press",
   "the main process answers",
+  "the computer keeps a device off",
   "a device opens",
   "a device is refused",
   "a call starts",
@@ -78,6 +81,7 @@ class World {
     switch (step) {
       case "card one asks":
       case "card two asks":
+      case "card one asks for its microphone alone":
         // One ask waiting at a time: more join the same row.
         return !asking;
       case "press Allow":
@@ -91,6 +95,8 @@ class World {
         return on?.microphoneState === "offered";
       case "the main process answers":
         return stage.asked.length > 0;
+      case "the computer keeps a device off":
+        return stage.asked.length > 0 && !stage.locked;
       case "a device opens":
       case "a device is refused":
         return stage.opening.length > 0;
@@ -122,8 +128,8 @@ class World {
     }
   }
 
-  ask(card: Card) {
-    void this.doors[card].ask(OPEN_BOTH).then((answer) => this.answers.push({ card, answer }));
+  ask(card: Card, ask = OPEN_BOTH) {
+    void this.doors[card].ask(ask).then((answer) => this.answers.push({ card, answer }));
   }
 
   bring(card: Card) {
@@ -152,6 +158,8 @@ class World {
         return this.ask("one");
       case "card two asks":
         return this.ask("two");
+      case "card one asks for its microphone alone":
+        return this.ask("one", { op: "open", microphone: {} });
       case "press Allow":
         this.mayOpen = CARDS.find((card) => card === asking?.cardId) ?? null;
         this.mayHear = this.voice === null;
@@ -171,6 +179,13 @@ class World {
         return void stage.desk.resumeMicrophone();
       case "the main process answers":
         return stage.answer();
+      case "the computer keeps a device off": {
+        const running = [stage.live("camera"), stage.live("microphone")];
+        stage.keepOff();
+        // What a card already had goes on, as a website's first stream does.
+        expect([stage.live("camera"), stage.live("microphone")]).toEqual(running);
+        return;
+      }
       case "a device opens":
         return stage.opening.shift()?.open();
       case "a device is refused":
@@ -261,8 +276,8 @@ class World {
       stage.locked,
       stage.running !== null,
       stage.microphone.user,
-      stage.asked.length,
-      stage.opening.map(({ kind }) => kind),
+      stage.asked.map(({ wanted }) => wanted()),
+      stage.opening.map(({ kind, wanted }) => [kind, wanted()]),
       stage.tracks.filter(({ live }) => live).map(({ kind }) => kind),
       this.answers.filter(({ answer }) => answer.ok).at(-1)?.card,
     ]);

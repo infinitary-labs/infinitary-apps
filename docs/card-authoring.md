@@ -937,12 +937,11 @@ and every other network path fail under the frame policy.
   The stream works with a `<video>`, `MediaRecorder`, Web Audio or a script's own tracker.
   Ask from a press on the card's own button, with words saying what it is for: the app then draws a row above the card with Allow and Not now, and Stop while it runs.
   Handle a refusal as a website does:
-  `NotAllowedError` after Not now,
-  on a phone,
-  a web link or a closed card,
+  `NotAllowedError` after Not now or on a closed card,
   and `NotFoundError` for a camera on a Mac,
   which offers a card the microphone alone,
   so ask for each device apart where the card can do with one.
+  On a phone `navigator.mediaDevices` can be missing altogether, so check for it before the call; a web link runs no scripts.
   Listen for `ended`, `mute` and `unmute`: the card leaving the front ends the capture, and a call or dictation mutes the microphone.
   Once a device was allowed, each `inf.action`, copy and draft needs a press of its own, and only links the card came with open, so send what was captured from a button.
 - The card must still read without its script: the frame renders the markup first, and a script that fails leaves only the markup.

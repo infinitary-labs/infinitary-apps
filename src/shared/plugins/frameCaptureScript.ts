@@ -12,8 +12,9 @@ import { CAPTURE_CONSTRAINT_NAMES } from "./capture";
  *
  * The calls are replaced on the prototypes, since an engine can hand out a
  * new object for `navigator.mediaDevices` that would not carry an override.
- * Where the host offers no capture (`caps.capture`) every call runs the
- * browser's own, which FRAME_ALLOW and the main process refuse.
+ * Where the host offers no capture (`caps.capture`) `getUserMedia` answers
+ * NotAllowedError here, and the other two run the browser's own, which
+ * FRAME_ALLOW and the main process refuse.
  *
  * A track is a MediaStreamTrackGenerator given the plain track's prototype,
  * so the card reads it as the track a website gets, with no way to write to
@@ -54,13 +55,13 @@ export const FRAME_CAPTURE_SCRIPT = `  var capture = { tracks: new WeakMap(), as
       return new OverconstrainedError(answer.constraint || "", answer.message);
     return new DOMException(answer.message, answer.name);
   }
-  // The bridge's own refusal, such as too many asks at once, reads as the standard's.
+  // An ask the host cannot read is the card's own mistake; any other refusal of the bridge's, such as too many asks at once, reads as the standard's.
   function askCapture(payload) {
     return request("capture", { ask: payload }).then(function (answer) {
       if (answer.ok) return answer;
       throw captureRefused(answer);
     }, function (error) {
-      throw new DOMException(error.message, "NotAllowedError");
+      throw error.code === "bad_request" ? new TypeError(error.message) : new DOMException(error.message, "NotAllowedError");
     });
   }
   function sayTrack(source, type) {
@@ -184,9 +185,8 @@ export const FRAME_CAPTURE_SCRIPT = `  var capture = { tracks: new WeakMap(), as
         };
       });
     }
-    method(MediaDevices.prototype, "getUserMedia", function (own) {
+    method(MediaDevices.prototype, "getUserMedia", function () {
       return function getUserMedia(constraints) {
-        if (!caps.capture) return call(own, this, arguments);
         var payload = { op: "open" };
         var asked = {};
         try {
@@ -197,6 +197,8 @@ export const FRAME_CAPTURE_SCRIPT = `  var capture = { tracks: new WeakMap(), as
         } catch (error) {
           return Promise.reject(error);
         }
+        // The browser's own call answers a frame like this one with a SecurityError, which no website is given.
+        if (!caps.capture) return Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
         if (asked.camera) payload.camera = asked.camera;
         if (asked.microphone) payload.microphone = asked.microphone;
         return askCapture(payload).then(function (answer) { return openedStream(answer, asked); });

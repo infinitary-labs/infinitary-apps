@@ -565,7 +565,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.thread": () => onShownCard((stage) => stage.thread?.()),
   "cards.thread-new": () => toShownPart(threadJumpButton, (button) => button.click()),
   "cards.sound": () => toShownPart(soundToggle, (button) => button.click()),
-  "cards.capture-allow": () => toShownPart(captureAllow, (button) => button.click()),
+  "cards.capture-allow": (via) =>
+    toShownPart(captureAllow, (button) => pressForCommand(button, "cards.capture-allow", via)),
   "cards.capture-not-now": () => toShownPart(captureNotNow, (button) => button.click()),
   "cards.capture-stop": () => captureDesk().end(),
   "cards.show-info": () => toTab("cards.show-info"),

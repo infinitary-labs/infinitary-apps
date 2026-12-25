@@ -90,6 +90,25 @@ describe("a card's ask", () => {
     },
   );
 
+  it("counts the time from the first device that comes on, never from Allow", async () => {
+    const { door } = doorOf();
+    void door.ask(OPEN_BOTH);
+    await settled();
+    stage.allow();
+    stage.answer();
+    await settled();
+    // The computer's own question can stand for a while.
+    expect(stage.view.on?.since).toBeNull();
+    stage.now = 9_000;
+    stage.opening.shift()?.open();
+    await settled();
+    expect(stage.view.on?.since).toBe(9_000);
+    stage.now = 12_000;
+    stage.opening.shift()?.open();
+    await settled();
+    expect(stage.view.on?.since).toBe(9_000);
+  });
+
   it("lists devices without names until they are allowed, as a browser does", async () => {
     const { door } = doorOf();
     const names = async () => {
@@ -141,6 +160,36 @@ describe("a capture that runs", () => {
     ]);
     expect([stage.opening.length, stage.live("microphone")]).toEqual([0, 0]);
     expect(stage.view.on?.microphoneState).toBe("offered");
+  });
+
+  it("goes on when the computer keeps off a camera asked for later", async () => {
+    const { door } = doorOf();
+    const sound = door.ask({ op: "open", microphone: {} });
+    await settled();
+    stage.allow();
+    stage.answer();
+    await settled();
+    stage.opening.shift()?.open();
+    await settled();
+    expect((await sound).ok).toBe(true);
+    const picture = door.ask({ op: "open", camera: {} });
+    await settled();
+    stage.allow();
+    stage.keepOff();
+    expect(nameOf(await picture)).toBe("NotAllowedError");
+    await settled();
+    expect(stage.live("microphone")).toBe(1);
+    expect(stage.view.on).toMatchObject({ camera: false, microphone: true });
+    expect(stage.view.shut).toEqual({ cardId: "card", why: "off" });
+    // The microphone it was allowed still opens again without a new question.
+    const again = door.ask({ op: "open", microphone: {} });
+    await settled();
+    stage.opening.shift()?.open();
+    expect((await again).ok).toBe(true);
+    // The camera was never allowed, so it asks again.
+    void door.ask({ op: "open", camera: {} });
+    await settled();
+    expect(stage.view.asking).toMatchObject({ camera: true });
   });
 
   it("ends every track on Stop, and an unplugged device's own alone", async () => {

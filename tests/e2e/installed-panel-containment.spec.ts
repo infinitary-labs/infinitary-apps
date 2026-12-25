@@ -246,6 +246,10 @@ async function probe(show: (results: Results) => void): Promise<Results> {
   results.storage = await refusedIfThrows(() => window.localStorage.length + 1);
   results.appApi = w[API] === undefined ? "refused" : "REACHED";
   results.webrtc = tryWebRtc();
+  results.devices = await refusedIfThrows(async () => {
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+    return "opened";
+  });
   results.webrtcChild = await new Promise<string>((resolve) => {
     const heard = (event: MessageEvent) => {
       if (typeof event.data?.webrtcChild !== "string") return;
@@ -398,6 +402,7 @@ test.describe
         storage: "refused",
         appApi: "refused",
         webrtc: "refused",
+        devices: "refused",
         webrtcChild: "refused",
         pinnedLib: "LOADED",
         inlineImage: "LOADED",

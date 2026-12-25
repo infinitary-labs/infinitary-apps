@@ -1045,7 +1045,9 @@ export function StackedCard({
             // script must not be able to merge its own PR at mount.
             declaredActionIds={bridgeActionIds(card.actions)}
             {...openCardGrant(card)}
-            capture={{ cardId: card.id, asks: !bare && !card.ended && !isCardOverlayPage() }}
+            // Offered to a prepared body from its birth, since it is promoted in place and keeps
+            // its frame's controller; until then `active` keeps it from asking.
+            capture={{ cardId: card.id, asks: !card.ended && !isCardOverlayPage() }}
             width={size}
             maximized={maximized}
             marks={marks}

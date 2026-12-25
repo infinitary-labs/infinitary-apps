@@ -42,7 +42,13 @@ export class StandInTrack extends EventTarget {
   }
 }
 
-type Opening = { kind: CaptureKind; open: () => void; refuse: (name: string) => void };
+type Opening = {
+  kind: CaptureKind;
+  /** Whether the capture that asked for it is still on, with the microphone it had then. */
+  wanted: () => boolean;
+  open: () => void;
+  refuse: (name: string) => void;
+};
 
 export class CaptureStage {
   now = 0;
@@ -56,13 +62,16 @@ export class CaptureStage {
   /** Devices being opened. */
   opening: Opening[] = [];
   /** Captures the main process has not answered yet. */
-  asked: ((started: CaptureStarted) => void)[] = [];
+  asked: { settle: (started: CaptureStarted) => void; wanted: () => boolean }[] = [];
   running: number | null = null;
   /** What each of a card's tracks was told, by its number. */
   told = new Map<number, string[]>();
   readonly microphone = new Microphone();
   readonly desk: CaptureDesk;
   private captures = 0;
+  /** How often no capture was on, and how often a call or dictation took a card's microphone. */
+  private over = 0;
+  private lost = 0;
 
   constructor() {
     const { told } = this;
@@ -78,13 +87,21 @@ export class CaptureStage {
         port2 = { say: (data: unknown) => this.port1.onmessage?.({ data }) };
       },
     );
+    const claim = this.microphone.claim.bind(this.microphone);
+    this.microphone.claim = (user) => {
+      if (this.microphone.user === "card") this.lost += 1;
+      return claim(user);
+    };
     this.desk = new CaptureDesk({
       media: {
         getUserMedia: (asked) =>
           new Promise((resolve, reject) => {
             const kind = asked?.video ? "camera" : "microphone";
+            const { lost } = this;
+            const running = this.sameCapture();
             this.opening.push({
               kind,
+              wanted: () => running() && (kind === "camera" || lost === this.lost),
               open: () => {
                 const track = new StandInTrack(kind);
                 this.tracks.push(track);
@@ -106,7 +123,8 @@ export class CaptureStage {
       },
       main: {
         camera: () => Promise.resolve(true),
-        begin: () => new Promise((resolve) => this.asked.push(resolve)),
+        begin: () =>
+          new Promise((settle) => this.asked.push({ settle, wanted: this.sameCapture() })),
         end: (id) => {
           if (this.running === id) this.running = null;
         },
@@ -121,21 +139,33 @@ export class CaptureStage {
         return pressed;
       },
       changed: (view) => {
+        if (!view.on) this.over += 1;
         this.view = view;
       },
     });
   }
 
+  /** Answers whether the capture on now is still on. */
+  private sameCapture(): () => boolean {
+    const { over } = this;
+    return () => over === this.over;
+  }
+
   /** The main process answers the oldest capture asked for, as ../../../main/capture.ts does. */
   answer(): void {
-    const answer = this.asked.shift();
+    const asked = this.asked.shift();
     if (this.locked) {
-      answer?.({ ok: false, why: "locked" });
+      asked?.settle({ ok: false, why: "locked" });
       return;
     }
     this.captures += 1;
     this.running = this.captures;
-    answer?.({ ok: true, id: this.captures });
+    asked?.settle({ ok: true, id: this.captures });
+  }
+
+  /** The main process answers that the computer's settings keep a device off; a capture already running goes on. */
+  keepOff(): void {
+    this.asked.shift()?.settle({ ok: false, why: "off" });
   }
 
   lock(): void {

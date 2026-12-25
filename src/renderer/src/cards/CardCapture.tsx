@@ -106,7 +106,7 @@ export function CardCapture({ cardId }: { cardId: string }) {
         <CaptureOnRow
           words={onWords(mine)}
           kinds={openNow(mine)}
-          since={mine.opening ? null : mine.since}
+          since={mine.since}
           level={level}
           picks={picksOf(mine)}
           onStop={() => captureDesk().end()}
@@ -168,7 +168,7 @@ export function CoveredCapture({
     <CaptureChip
       words={onWords(on)}
       kinds={openNow(on)}
-      since={on.opening ? null : on.since}
+      since={on.since}
       level={level}
       onStop={() => captureDesk().end()}
       stopKeys={stopKeys}

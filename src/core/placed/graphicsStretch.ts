@@ -78,7 +78,8 @@ export function fillsGraphics(stretch: GraphicsStretch | undefined): LoadFillsGr
   const chipMs = newest.chipMs - first.chipMs;
   if (runMs < chipMs * RUN_PART) return undefined;
   return {
-    busyFraction: chipMs / overMs,
+    // Two rounded sums can divide to a hair over 1, which the row's reader refuses.
+    busyFraction: Math.min(1, chipMs / overMs),
     // Work the chip overlaps can add up past the whole of what it was busy.
     runPart: Math.min(1, runMs / chipMs),
     overMs: Math.floor(overMs),

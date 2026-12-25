@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { loadSnapshotSchema } from "@shared/load";
 import {
   type ComputerResourcesView,
   panelComputerResources,
@@ -188,6 +189,9 @@ afterEach(() => {
   for (const line of lines.splice(0)) line.dispose();
 });
 
+/** What a stretch of readings finds beside the voice run; `apart` is the milliseconds between two. */
+type Readings = { extra?: ProcessReading[]; busyFraction?: number; apart?: number };
+
 /** The voice run on the real line of a computer in the state given, two seconds to a reading, and a home hearing it. */
 async function lagging(state: { busyFraction?: number; someoneUsing?: boolean }) {
   const clock = { now: 0 };
@@ -219,11 +223,6 @@ async function lagging(state: { busyFraction?: number; someoneUsing?: boolean })
     });
   };
   let notice = start();
-  const observation = {
-    ...reading,
-    graphics: { busyFraction: state.busyFraction ?? 0.97 },
-    someoneUsing: state.someoneUsing ?? true,
-  };
   return {
     id,
     line,
@@ -231,9 +230,17 @@ async function lagging(state: { busyFraction?: number; someoneUsing?: boolean })
     restartHome: () => {
       notice = start();
     },
-    read: (seconds: number, extra: ProcessReading[] = []) => {
+    read: (
+      seconds: number,
+      { extra = [], busyFraction = state.busyFraction ?? 0.97, apart = 2_000 }: Readings = {},
+    ) => {
+      const observation = {
+        ...reading,
+        graphics: { busyFraction },
+        someoneUsing: state.someoneUsing ?? true,
+      };
       for (let at = 0; at < seconds; at += 2) {
-        clock.now += 2_000;
+        clock.now += apart;
         voice += 1_860;
         rows = [...table({ voice, windows: 785_000 }), ...extra];
         line.observe(observation, rows);
@@ -268,6 +275,18 @@ describe("a heavy run that fills the graphics chip of a computer someone uses", 
     expect(f.wakes).toHaveLength(1);
   });
 
+  // Independent review of INF-17900: over readings 2,001 ms apart, a minute at 100% after a few
+  // at 97% divided to 1.0000000000000002, and a home refuses a row that says more than the whole.
+  it("says no more than the whole chip, so a home can read the row", async () => {
+    const f = await lagging({});
+    f.read(10, { apart: 2_001 });
+    for (let at = 0; at < 80; at += 2) {
+      f.read(2, { busyFraction: 1, apart: 2_001 });
+      expect(loadSnapshotSchema.safeParse(f.line.snapshot()).error).toBeUndefined();
+    }
+    expect(f.line.snapshot().runs[0]?.fillsGraphics?.busyFraction).toBe(1);
+  });
+
   it("wakes no one while nobody is there", async () => {
     const f = await lagging({ someoneUsing: false });
     f.read(600);
@@ -282,7 +301,7 @@ describe("a heavy run that fills the graphics chip of a computer someone uses", 
         const other = processesFromPs(
           "  6203  4301  6203 0:00.03  3100 Thu Dec 24 22:16:10 2026\n",
         );
-        f.read(120, other ?? []);
+        f.read(120, { extra: other ?? [] });
         const { id: _id, ...second } = await f.line
           .forTask("other")
           .claim({ pid: 6203, demand: { cpu: 1, memoryBytes: 40 * GIB } });

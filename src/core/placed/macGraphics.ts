@@ -17,7 +17,11 @@ const WALKS = 3;
 type Ref = unknown;
 type Entry = number;
 
-type Calls = {
+/** The CoreFoundation types the driver's values have, each by the number the system gives it. */
+type Kind = "dictionary" | "array" | "number" | "text";
+
+/** The system's own calls, bound once (`bind`). */
+export type GraphicsCalls = {
   matching: (name: string) => Ref;
   service: (port: number, matching: Ref) => Entry;
   children: (entry: Entry, plane: string, iterator: [Entry]) => number;
@@ -28,6 +32,8 @@ type Calls = {
   conforms: (object: Entry, name: string) => boolean;
   property: (entry: Entry, key: Ref, allocator: null, options: number) => Ref;
   free: (ref: Ref) => void;
+  typeOf: (ref: Ref) => number;
+  kinds: Record<Kind, number>;
   inDictionary: (dictionary: Ref, key: Ref) => Ref;
   count: (array: Ref) => number;
   inArray: (array: Ref, index: number) => Ref;
@@ -36,9 +42,9 @@ type Calls = {
   keys: Record<"statistics" | "busy" | "usage" | "time" | "creator", Ref>;
 };
 
-let bound: Calls | null | undefined;
+let bound: GraphicsCalls | null | undefined;
 
-function bind(): Calls {
+function bind(): GraphicsCalls {
   const io = koffi.load("/System/Library/Frameworks/IOKit.framework/IOKit");
   const cf = koffi.load("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation");
   const string = cf.func(
@@ -72,6 +78,14 @@ function bind(): Calls {
     // i18n-exempt: a C declaration koffi binds, read by no one
     free: cf.func("void CFRelease(void *ref)"),
     // i18n-exempt: a C declaration koffi binds, read by no one
+    typeOf: cf.func("unsigned long CFGetTypeID(void *ref)"),
+    kinds: {
+      dictionary: cf.func("unsigned long CFDictionaryGetTypeID()")(),
+      array: cf.func("unsigned long CFArrayGetTypeID()")(),
+      number: cf.func("unsigned long CFNumberGetTypeID()")(),
+      text: cf.func("unsigned long CFStringGetTypeID()")(),
+    },
+    // i18n-exempt: a C declaration koffi binds, read by no one
     inDictionary: cf.func("void *CFDictionaryGetValue(void *dictionary, void *key)"),
     // i18n-exempt: a C declaration koffi binds, read by no one
     count: cf.func("long CFArrayGetCount(void *array)"),
@@ -94,7 +108,7 @@ function bind(): Calls {
   };
 }
 
-function calls(): Calls | null {
+function calls(): GraphicsCalls | null {
   if (bound !== undefined) return bound;
   try {
     bound = hostPlatform() === "darwin" ? bind() : null;
@@ -105,8 +119,10 @@ function calls(): Calls | null {
 }
 
 /** Runs `read` on the chip's entry and lets the entry go; undefined where there is none. */
-function onChip<T>(read: (native: Calls, chip: Entry) => T | undefined): T | undefined {
-  const native = calls();
+function onChip<T>(
+  native: GraphicsCalls | null,
+  read: (native: GraphicsCalls, chip: Entry) => T | undefined,
+): T | undefined {
   if (!native) return undefined;
   const chip = native.service(0, native.matching(CHIP));
   if (!chip) return undefined;
@@ -117,26 +133,37 @@ function onChip<T>(read: (native: Calls, chip: Entry) => T | undefined): T | und
   }
 }
 
-/** Reads one property of an entry and frees it; undefined when the entry has none. */
+/**
+ * The value when it is of the type its reader takes, else undefined. Apple
+ * documents none of these values, and a CoreFoundation call handed another
+ * type ends the process rather than throwing, so every value passes here first.
+ */
+function typed(native: GraphicsCalls, value: Ref, kind: Kind): Ref | undefined {
+  return value && native.typeOf(value) === native.kinds[kind] ? value : undefined;
+}
+
+/** Reads one property of an entry and frees it; undefined when it is missing or of another type. */
 function withProperty<T>(
-  native: Calls,
+  native: GraphicsCalls,
   entry: Entry,
   key: Ref,
+  kind: Kind,
   read: (value: Ref) => T | undefined,
 ): T | undefined {
   const value = native.property(entry, key, null, 0);
   if (!value) return undefined;
   try {
-    return read(value);
+    return typed(native, value, kind) === undefined ? undefined : read(value);
   } finally {
     native.free(value);
   }
 }
 
-function numberIn(native: Calls, dictionary: Ref, key: Ref): number | undefined {
-  const value = native.inDictionary(dictionary, key);
+/** A number in a value already known to be a dictionary. */
+function numberIn(native: GraphicsCalls, dictionary: Ref, key: Ref): number | undefined {
+  const value = typed(native, native.inDictionary(dictionary, key), "number");
   const out: [number | bigint] = [0];
-  return value && native.number(value, SINT64, out) ? Number(out[0]) : undefined;
+  return value !== undefined && native.number(value, SINT64, out) ? Number(out[0]) : undefined;
 }
 
 /**
@@ -144,9 +171,9 @@ function numberIn(native: Calls, dictionary: Ref, key: Ref): number | undefined 
  * Utilization %". Undefined on a computer whose chip does not answer, which is
  * never the same as 0.
  */
-export function readGraphicsBusy(): number | undefined {
-  const percent = onChip((native, chip) =>
-    withProperty(native, chip, native.keys.statistics, (statistics) =>
+export function readGraphicsBusy(native = calls()): number | undefined {
+  const percent = onChip(native, (native, chip) =>
+    withProperty(native, chip, native.keys.statistics, "dictionary", (statistics) =>
       numberIn(native, statistics, native.keys.busy),
     ),
   );
@@ -155,12 +182,13 @@ export function readGraphicsBusy(): number | undefined {
 
 /**
  * The time the chip has spent on each program's open connections, in
- * milliseconds by process number. Undefined where the chip does not answer, or
- * while connections come and go too fast to list them all: a program left out
- * would read as having used none.
+ * milliseconds by process number. Undefined where the chip does not answer,
+ * where a connection does not tell its program or its time, or while
+ * connections come and go too fast to list them all: a program left out would
+ * read as having used none.
  */
-export function readGraphicsTimes(): Map<number, number> | undefined {
-  return onChip((native, chip) => {
+export function readGraphicsTimes(native = calls()): Map<number, number> | undefined {
+  return onChip(native, (native, chip) => {
     const found: [Entry] = [0];
     if (native.children(chip, SERVICE_PLANE, found) !== 0) return undefined;
     const [iterator] = found;
@@ -177,13 +205,15 @@ export function readGraphicsTimes(): Map<number, number> | undefined {
   });
 }
 
-function programTimes(native: Calls, iterator: Entry): Map<number, number> {
+function programTimes(native: GraphicsCalls, iterator: Entry): Map<number, number> | undefined {
   const times = new Map<number, number>();
   for (let entry = native.next(iterator); entry; entry = native.next(iterator)) {
     try {
       if (!native.conforms(entry, CONNECTION)) continue;
       const pid = creatorOf(native, entry);
-      if (pid !== undefined) times.set(pid, (times.get(pid) ?? 0) + spentOn(native, entry));
+      const spent = spentOn(native, entry);
+      if (pid === undefined || spent === undefined) return undefined;
+      times.set(pid, (times.get(pid) ?? 0) + spent);
     } finally {
       native.release(entry);
     }
@@ -192,8 +222,8 @@ function programTimes(native: Calls, iterator: Entry): Map<number, number> {
 }
 
 /** The program that opened a connection: the driver writes it as "pid 662, name". */
-function creatorOf(native: Calls, entry: Entry): number | undefined {
-  return withProperty(native, entry, native.keys.creator, (creator) => {
+function creatorOf(native: GraphicsCalls, entry: Entry): number | undefined {
+  return withProperty(native, entry, native.keys.creator, "text", (creator) => {
     const text = Buffer.alloc(CREATOR_BYTES);
     if (!native.text(creator, text, text.length, UTF8)) return undefined;
     const pid = /^pid (\d+)/.exec(text.toString("utf8"))?.[1];
@@ -201,15 +231,21 @@ function creatorOf(native: Calls, entry: Entry): number | undefined {
   });
 }
 
-/** A connection's time over every interface it used, such as Metal; the driver counts nanoseconds. */
-function spentOn(native: Calls, entry: Entry): number {
-  const nanoseconds = withProperty(native, entry, native.keys.usage, (usage) => {
+/**
+ * A connection's time over every interface it used, such as Metal; the driver
+ * counts nanoseconds. One that has drawn nothing yet has an empty list, which is 0.
+ */
+function spentOn(native: GraphicsCalls, entry: Entry): number | undefined {
+  return withProperty(native, entry, native.keys.usage, "array", (usage) => {
     let sum = 0;
-    for (let index = 0; index < native.count(usage); index++)
-      sum += numberIn(native, native.inArray(usage, index), native.keys.time) ?? 0;
-    return sum;
+    for (let index = 0; index < native.count(usage); index++) {
+      const used = typed(native, native.inArray(usage, index), "dictionary");
+      const time = used === undefined ? undefined : numberIn(native, used, native.keys.time);
+      if (time === undefined) return undefined;
+      sum += time;
+    }
+    return sum / 1e6;
   });
-  return (nanoseconds ?? 0) / 1e6;
 }
 
 /**

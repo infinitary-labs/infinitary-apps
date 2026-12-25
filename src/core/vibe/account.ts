@@ -283,4 +283,3 @@ function readDelegatedMeta(
     expiresAt: typeof obj.expiresAt === "string" ? obj.expiresAt : undefined,
   };
 }
-

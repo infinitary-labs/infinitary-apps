@@ -1,12 +1,20 @@
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { request as httpRequest } from "node:http";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import { gatePiCalls } from "../pi/piGate";
 import { VIBE_COMPACTION_OVERFLOW_MESSAGE } from "./compaction";
-import { BRIDGE_TOKEN_HEADER, MAX_RESULT_CHARS, startPiMcpBridge } from "./mcp-bridge";
+import { BRIDGE_TOKEN_HEADER, startPiMcpBridge } from "./mcp-bridge";
 import { applyBridgeOnlyEnv, createVibeRuntime } from "./provider";
 import { modelFromDiscovery } from "./provider-models";
 import { parsePersistedVibeSession, VibeSessionPool } from "./provider-session";
@@ -181,6 +189,13 @@ describe("Mistral Vibe session lifecycle", () => {
       }
       expect(sawOutput).toBe(true);
       expect(reason).toBe("aborted");
+      // The fake agent writes its report at process exit, so the file appearing
+      // is the aborted worker really having been closed.
+      const deadline = Date.now() + 3_000;
+      while (!existsSync(report) && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      expect(existsSync(report)).toBe(true);
       await pool.reset();
       expect(reportJson(report).cancelReceived).toBe(true);
     } finally {
@@ -695,6 +710,10 @@ describe("Mistral Vibe session lifecycle", () => {
       expect(first.stopReason).toBe("toolUse");
       const call = first.content.find((block) => block.type === "toolCall");
       const huge = "x".repeat(70_000);
+      const warns: string[] = [];
+      const warned = vi.spyOn(console, "warn").mockImplementation((message: unknown) => {
+        warns.push(String(message));
+      });
       const toolResult = {
         role: "toolResult" as const,
         toolCallId: call?.id ?? "",
@@ -711,9 +730,12 @@ describe("Mistral Vibe session lifecycle", () => {
         .filter((block) => block.type === "text")
         .map((block) => block.text)
         .join("");
-      expect(text).toContain("[bridge result truncated:");
-      // 70 000 sent, 64 000 kept: the note names the dropped remainder.
-      expect(text).toContain(`${huge.length - MAX_RESULT_CHARS} chars dropped`);
+      // 70 000 characters sent, 64 000 kept.
+      expect(text).toContain("[bridge result truncated: 6000 chars dropped]");
+      expect(warns).toContain(
+        "[pi-vibe-acp] Tool result for codemode is 70000 characters, over the 64000-character bridge limit; the result sent to Vibe was truncated to 64000 characters (Pi kept the full result).",
+      );
+      warned.mockRestore();
       await pool.reset();
     } finally {
       rmSync(dir, { recursive: true, force: true });

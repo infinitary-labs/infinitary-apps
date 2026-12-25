@@ -137,6 +137,10 @@ describe("Mistral Vibe model and thinking discovery", () => {
         VIBE_ACP_BIN: process.execPath,
       };
       const pool = new VibeSessionPool({ vibeHome: home });
+      const warns: string[] = [];
+      const warned = vi.spyOn(console, "warn").mockImplementation((message: unknown) => {
+        warns.push(String(message));
+      });
       const { provider } = createVibeRuntime({
         pool,
         env,
@@ -161,6 +165,10 @@ describe("Mistral Vibe model and thinking discovery", () => {
         if (event.type === "done" || event.type === "error") done = true;
       }
       expect(done).toBe(true);
+      // The fake offers off and high; Pi snaps a requested medium up to high.
+      expect(warns).toContain(
+        '[pi-vibe-acp] Mistral Vibe model fake-one does not offer thinking level "medium"; Pi snapped it to "high".',
+      );
       await pool.reset();
       const agentReport = JSON.parse(readFileSync(report, "utf8")) as {
         configOptions: Array<{ configId: string; value: string }>;
@@ -173,6 +181,7 @@ describe("Mistral Vibe model and thinking discovery", () => {
         expect(["off", "high"]).toContain(write.value);
         expect(write.value).not.toBe("medium");
       }
+      warned.mockRestore();
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

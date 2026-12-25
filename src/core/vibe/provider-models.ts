@@ -1,11 +1,7 @@
 import { isAbsolute, join, win32 } from "node:path";
 import { MISTRAL_VIBE_PROVIDER_ID } from "@shared/providers";
 import { hostEnv } from "../hostEnv";
-import type {
-  Model,
-  ModelThinkingLevel,
-  ThinkingLevelMap,
-} from "../pi/vibeSeam";
+import type { Model, ModelThinkingLevel, ThinkingLevelMap } from "../pi/vibeSeam";
 import { hostPlatform } from "../platform";
 import { isExecutable } from "../userBin";
 import { AcpClient, resolveCommand } from "./acp-client";

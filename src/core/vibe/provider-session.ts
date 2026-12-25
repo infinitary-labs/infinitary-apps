@@ -128,11 +128,6 @@ export class VibeSessionPool {
   private readonly resumable = new Map<string, ResumableSession>();
   /** Per-key turn chain: one ACP session cannot serve two prompts at once. */
   private readonly queues = new Map<string, Promise<unknown>>();
-  /** Agents being opened ahead of a turn, so a request for the same key waits. */
-  private readonly prewarming = new Map<
-    string,
-    { abort: AbortController; task: Promise<void>; cwd: string }
-  >();
   /** Why the last turn for each key kept or rebuilt its session. */
   private readonly decisions = new Map<string, { cwd: string; decision: SessionDecision }>();
   /** Teardowns still finishing, keyed by workspace so reset can wait for them. */
@@ -237,8 +232,7 @@ export class VibeSessionPool {
    * Forget any resume point for this key.
    *
    * The caller found the conversation further ahead than the branch it is on, so
-   * nothing here may load it. Dropping the snapshot is also what stops a prewarm
-   * from restoring it before a turn can object, and releases the claim once
+   * nothing here may load it. Dropping the snapshot releases the claim once
    * nothing else in this process holds the id.
    */
   async forgetResumable(cwd: string, sessionId: string | undefined): Promise<void> {
@@ -367,10 +361,6 @@ export class VibeSessionPool {
     const key = cwd === undefined ? undefined : sessionKey(cwd, sessionId);
     const inScope = (candidateKey: string, entryCwd: string): boolean =>
       cwd === undefined || (scoped ? candidateKey === key : entryCwd === cwd);
-
-    const warming = [...this.prewarming.entries()]
-      .filter(([candidateKey, entry]) => inScope(candidateKey, entry.cwd))
-      .map(([, entry]) => entry);
     const sessions = [...this.sessions.entries()]
       .filter(([candidateKey, session]) => inScope(candidateKey, session.cwd))
       .map(([, session]) => session);
@@ -384,17 +374,9 @@ export class VibeSessionPool {
       if (inScope(candidateKey, resumable.cwd)) this.resumable.delete(candidateKey);
     }
 
-    // Abort the handshake instead of leaving a child alive until its deadline.
-    // Keep it tracked until teardown so a later turn cannot race its cleanup.
-    for (const entry of warming) entry.abort.abort();
-    await Promise.all([
-      ...warming.map((entry) => entry.task),
-      ...sessions.map((session) => this.teardown(session.cwd, session)),
-    ]);
-    // Background teardowns are not in `sessions` any more, but they still own the
-    // persisted settings this workspace shares.
-    await this.awaitTeardowns(cwd);
     // Anything this call removed is now free for another Pi process to resume.
+    await Promise.all(sessions.map((session) => this.teardown(session.cwd, session)));
+    await this.awaitTeardowns(cwd);
     await this.releaseClaims();
   }
 
@@ -467,121 +449,7 @@ export class VibeSessionPool {
    * open handshake.
    */
   private ownsWork(key: string, session: WarmSession): boolean {
-    return (
-      session.pending !== undefined ||
-      session.active !== undefined ||
-      this.queues.has(key) ||
-      this.prewarming.has(key)
-    );
-  }
-
-  /**
-   * Open the agent for a workspace before the first turn needs it.
-   *
-   * The handshake — spawn, `initialize`, `session/new`, first config write —
-   * costs seconds and produces no output, and without this it lands entirely
-   * inside the user's first turn. `session_start` and `model_select` know the
-   * model before any prompt exists, which is the whole opportunity.
-   *
-   * Failures are swallowed: warming is an optimization, never a reason to
-   * break a session.
-   */
-  prewarm(options: VibeProviderTurnOptions): Promise<void> {
-    const cwd = options.cwd;
-    const key = sessionKey(cwd, options.sessionId);
-    const launchKey = describeLaunch(options);
-    const existing = this.sessions.get(key);
-    if (existing?.launchKey === launchKey) {
-      debugLog("prewarm.skipped", { cwd, reason: "session-exists", model: options.model });
-      return Promise.resolve();
-    }
-    // A queued or parked turn still owns this key. In particular, a parked
-    // prompt is waiting on Pi even after its turn leaves the queue.
-    if (this.queues.has(key) || existing?.pending) {
-      debugLog("prewarm.skipped", { cwd, reason: "turn-in-flight", model: options.model });
-      return Promise.resolve();
-    }
-    const inflight = this.prewarming.get(key);
-    if (inflight) return inflight.task;
-
-    const abort = new AbortController();
-    const signal = options.signal ? AbortSignal.any([options.signal, abort.signal]) : abort.signal;
-    if (signal.aborted) return Promise.resolve();
-    debugLog("prewarm.start", { cwd, model: options.model, thinking: options.thinking });
-    const task = this.prewarmNow(options, signal)
-      .catch(() => undefined)
-      .finally(() => {
-        if (this.prewarming.get(key)?.task === task) this.prewarming.delete(key);
-      });
-    this.prewarming.set(key, { abort, task, cwd });
-    return task;
-  }
-
-  private async prewarmNow(options: VibeProviderTurnOptions, signal: AbortSignal): Promise<void> {
-    if (signal.aborted) return;
-    await assertDirectory(options.cwd);
-    const key = sessionKey(options.cwd, options.sessionId);
-    // A worker closing in the background is still putting the persisted model
-    // back; reading it now would snapshot the value it is replacing.
-    await this.awaitTeardowns(options.cwd);
-    if (signal.aborted) return;
-    // Nothing is using it and it was launched differently: it can never serve
-    // this key's turns, so replace it instead of warming beside it.
-    const stale = this.sessions.get(key);
-    if (stale) await this.dropSession(key, stale);
-    if (signal.aborted) return;
-
-    const startedAt = Date.now();
-    const bridgeKey = describeBridge(options.capabilities, options.bridgeTools);
-    const candidate = this.resumable.get(key);
-    const matching =
-      candidate &&
-      candidate.bridgeKey === bridgeKey &&
-      candidate.launchKey === describeLaunch(options)
-        ? candidate
-        : undefined;
-    // A non-matching snapshot is left in place: the tool set can still be
-    // settling when a prewarm runs, and the turn's own comparison is what can
-    // retire it with certainty. Deleting here would lose a valid resume point.
-    let session: WarmSession;
-    if (matching) {
-      try {
-        session = await this.createSession({ ...options, signal }, bridgeKey, matching);
-        this.resumable.delete(key);
-      } catch (error) {
-        if (signal.aborted || error instanceof AcpAbortError) throw error;
-        debugLog("prewarm.restore-failed", { cwd: options.cwd, sessionId: matching.sessionId });
-        this.resumable.delete(key);
-        // The snapshot is gone and the replacement has its own id.
-        await this.releaseClaims();
-        session = await this.createSession({ ...options, signal }, bridgeKey);
-      }
-    } else {
-      session = await this.createSession({ ...options, signal }, bridgeKey);
-    }
-    debugLog("prewarm.ready", { cwd: options.cwd, ms: Date.now() - startedAt });
-    // A reset, or a turn that opened its own agent while this one was starting,
-    // means this session is surplus. Dispose it rather than leak a process.
-    if (signal.aborted || this.sessions.has(key)) {
-      debugLog("prewarm.discarded", {
-        cwd: options.cwd,
-        cancelled: signal.aborted,
-        sessionTaken: this.sessions.has(key),
-      });
-      await closeSession(session);
-      // A reset may have released this id before it was claimed here.
-      await this.releaseClaims();
-      return;
-    }
-    await this.ownSession(session);
-    this.sessions.set(key, session);
-    // A live worker holds this key now, so no resume point for it can ever be
-    // consulted again: the turn reuses the worker or rebuilds cold. Dropping a
-    // snapshot that did not match this prewarm also frees its claim, which would
-    // otherwise block another Pi from resuming a conversation this one will never
-    // load.
-    if (this.resumable.delete(key)) await this.releaseClaims();
-    this.armIdleReap(key, session);
+    return session.pending !== undefined || session.active !== undefined || this.queues.has(key);
   }
 
   async runTurn(options: VibeProviderTurnOptions): Promise<VibeProviderTurnResult> {
@@ -601,14 +469,10 @@ export class VibeSessionPool {
     // Only one turn can own the ACP session. Keep the internal chain intact
     // even if a queued caller cancels and stops waiting for its slot.
     const previous = this.queues.get(key) ?? Promise.resolve();
-    const turn = previous
-      // Adopt an agent that was opened ahead of this turn instead of paying the
-      // handshake a second time.
-      .then(() => this.prewarming.get(key)?.task)
-      .then(() => {
-        stopListening?.();
-        return this.runTurnNow(options);
-      });
+    const turn = previous.then(() => {
+      stopListening?.();
+      return this.runTurnNow(options);
+    });
     const settled = turn.catch(() => undefined);
     this.queues.set(key, settled);
     void settled.then(() => {
@@ -621,8 +485,8 @@ export class VibeSessionPool {
     await assertDirectory(options.cwd);
     if (options.signal?.aborted) throw new AcpAbortError("prompt");
     const key = sessionKey(options.cwd, options.sessionId);
-    // Same reason as prewarm: a replacement worker must read the settings the
-    // previous one has finished restoring, not the ones it is mid-way through.
+    // A replacement worker must read the settings the previous one has
+    // finished restoring, not the ones it is mid-way through.
     await this.awaitTeardowns(options.cwd);
     if (options.signal?.aborted) throw new AcpAbortError("prompt");
 
@@ -741,9 +605,9 @@ export class VibeSessionPool {
       // program, which no amount of negotiation can turn into this one.
       const compatible =
         current !== undefined && current.bridgeKey === bridgeKey && current.launchKey === launchKey;
-      // Opened ahead of the first turn and never prompted: there is no
+      // Opened before this turn and never prompted: there is no
       // conversation to reconcile, so adopt the running agent and send a cold
-      // prompt. Disposing it here would throw away the handshake we prewarmed.
+      // prompt. Disposing it here would throw away the handshake already paid.
       const idle = compatible && current.pending === undefined && current.sync === undefined;
       const canReuse = compatible && canContinueSession(current, options.messages);
       // Reusing with a new system prompt means re-stating it inside the same
@@ -760,7 +624,7 @@ export class VibeSessionPool {
         selection ??= {
           reason: "adopted",
           // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-          detail: "adopted the prewarmed agent before its first prompt",
+          detail: "adopted the agent opened before its first prompt",
         };
       } else if (canReuse && current?.sync) {
         debugLog("session.reuse", { cwd: options.cwd, sessionId: current.sessionId });
@@ -1554,4 +1418,3 @@ export {
   type VibeProviderTurnOptions,
   type VibeProviderTurnResult,
 } from "./session-types";
-

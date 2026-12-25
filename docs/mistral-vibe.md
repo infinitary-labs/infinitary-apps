@@ -69,7 +69,7 @@ Limits to know:
 
 ## Disclosures
 
-The transport warns about every degradation it cannot honor verbatim to the console (`[pi-vibe-acp] ...`), and shows per-session screen notices once per session per cause; `PI_VIBE_ACP_STRICT=1` turns any disclosure into an immediate refusal.
+The transport warns about every degradation it cannot honor verbatim to the console (`[pi-vibe-acp] ...`); `PI_VIBE_ACP_STRICT=1` turns any disclosure into an immediate refusal.
 The disclosures cover unsupported control overrides, clamped thinking levels, stripped prompt sections, flattened images, omitted thinking blocks, prompt quoting, resume fallback, intercepted compaction and truncated bridge results.
 
 ## Tests and the opt-in live check

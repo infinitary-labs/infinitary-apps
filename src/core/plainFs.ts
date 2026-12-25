@@ -46,13 +46,3 @@ const ASAR_SEGMENT = /([^/\\]+\.asar)([/\\])/;
 export function unpackedAsarPath(path: string): string | undefined {
   return ASAR_SEGMENT.test(path) ? path.replace(ASAR_SEGMENT, "$1.unpacked$2") : undefined;
 }
-
-/**
- * A native package's entry on disk, for a thread to `require`. In a packaged
- * app it resolves inside app.asar, which a thread cannot load a native module
- * from, so the thread takes the unpacked copy the package ships beside it.
- */
-export function threadModulePath(name: string): string {
-  const resolved = createRequire(import.meta.url).resolve(name);
-  return unpackedAsarPath(resolved) ?? resolved;
-}

@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { GCProfiler } from "node:v8";
 import type { Worker } from "node:worker_threads";
 import { forgeOf } from "@shared/forge";
@@ -5,7 +6,7 @@ import { type SourceIdentity, sourceIdentitySchema } from "@shared/selfSource";
 import { z } from "zod";
 import releaseConfig from "../../../packaging/release-source.json" with { type: "json" };
 import type { TypedWake } from "../orchestrator/wakes";
-import { threadModulePath } from "../plainFs";
+import { unpackedAsarPath } from "../plainFs";
 import type { VersionSummary } from "./freezeTally";
 import { MemoryRecorder } from "./memoryRecorder";
 import type { PassSteps, RunEnded, StepMark } from "./passSteps";
@@ -371,6 +372,12 @@ export const TALLY_WRITE_MS = 60_000;
  */
 const WRITERS_END_WAIT_MS = 2_000;
 
+/** koffi's entry for the ready thread: a thread cannot load a native module from inside app.asar, so it takes the unpacked copy. */
+function koffiEntry(): string {
+  const resolved = createRequire(import.meta.url).resolve("koffi");
+  return unpackedAsarPath(resolved) ?? resolved;
+}
+
 /**
  * The recorder's main-thread half: it takes the watchdog (`./watchdog.ts`),
  * which the app's entry armed before the app's code loaded, hands it the
@@ -503,7 +510,7 @@ export class FreezeRecorder {
         passMaxLines: PASS_RECORD_MAX_LINES,
         childEnv: this.options.childEnv,
         beatClock,
-        koffiPath: threadModulePath("koffi"),
+        koffiPath: koffiEntry(),
       },
     });
     // The watchdog hears each mark, for a stall it sees while it lasts. The

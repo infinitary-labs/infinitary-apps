@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { expect, it } from "vitest";
+import { expect, it, onTestFinished } from "vitest";
 import {
   captureAttribution,
   captureContext,
@@ -39,6 +39,13 @@ it.skipIf(process.platform === "win32")(
     );
     const helper = spawn("/bin/sh", ["-c", RECORDER, "helper", dictated], { stdio: "ignore" });
     const release = processRoots.add(shell.pid ?? 0, "task-a");
+    // A test cut off at its limit never reaches a `finally`, and these programs would run for good.
+    onTestFinished(() => {
+      release();
+      helper.kill("SIGKILL");
+      if (shell.exitCode === null && shell.signalCode === null && shell.pid)
+        process.kill(-shell.pid, "SIGKILL");
+    });
     let hear: (line: string) => void = () => {};
     const watch = startCaptureWatch({
       log: (heard) => {
@@ -49,32 +56,26 @@ it.skipIf(process.platform === "win32")(
       places: () => [],
       execPath: "/Applications/Example.app/Contents/MacOS/Example",
     });
-    try {
-      const [printed] = (await once(shell.stdout, "data")) as [Buffer];
-      const recorder = Number(printed.toString().trim());
-      await writes(recorded, 0);
-      await writes(dictated, 0);
-      const ask = (request: string, accessing: number, program: string) => {
-        const asked = { request, responsible: process.pid, accessing, program };
-        hear(captureContext(asked));
-        hear(captureAttribution(asked));
-        hear(captureResult(request, 2));
-      };
-      ask("210.1", helper.pid ?? 0, "/Applications/Example.app/Contents/Frameworks/Helper");
-      ask("210.2", recorder, "/opt/example/bin/recorder");
-      // The shell's wait ends only once the recorder is gone.
-      await once(shell, "exit");
-      expect(watch.reading()).toMatchObject([
-        { taskId: "task-a", device: "microphone", program: "recorder" },
-      ]);
-      await writes(dictated, size(dictated));
-      expect(helper.exitCode ?? helper.signalCode).toBeNull();
-    } finally {
-      watch.stop();
-      release();
-      helper.kill("SIGKILL");
-      if (shell.exitCode === null && shell.pid) process.kill(-shell.pid, "SIGKILL");
-    }
+    onTestFinished(watch.stop);
+    const [printed] = (await once(shell.stdout, "data")) as [Buffer];
+    const recorder = Number(printed.toString().trim());
+    await writes(recorded, 0);
+    await writes(dictated, 0);
+    const ask = (request: string, accessing: number, program: string) => {
+      const asked = { request, responsible: process.pid, accessing, program };
+      hear(captureContext(asked));
+      hear(captureAttribution(asked));
+      hear(captureResult(request, 2));
+    };
+    ask("210.1", helper.pid ?? 0, "/Applications/Example.app/Contents/Frameworks/Helper");
+    ask("210.2", recorder, "/opt/example/bin/recorder");
+    // The shell's wait ends only once the recorder is gone.
+    await once(shell, "exit");
+    expect(watch.reading()).toMatchObject([
+      { taskId: "task-a", device: "microphone", program: "recorder" },
+    ]);
+    await writes(dictated, size(dictated));
+    expect(helper.exitCode ?? helper.signalCode).toBeNull();
   },
   30_000,
 );

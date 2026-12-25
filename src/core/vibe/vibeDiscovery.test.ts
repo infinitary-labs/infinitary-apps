@@ -136,7 +136,6 @@ describe("Mistral Vibe model and thinking discovery", () => {
         VIBE_HOME: home,
         VIBE_ACP_BIN: process.execPath,
       };
-      const records: Array<{ key: string; message: string }> = [];
       const pool = new VibeSessionPool({ vibeHome: home });
       const { provider } = createVibeRuntime({
         pool,
@@ -144,7 +143,6 @@ describe("Mistral Vibe model and thinking discovery", () => {
         args: [FAKE, "--thinking-levels", "off,high", "--report", report],
         getCwd: () => dir,
         getSettings: () => ({}),
-        recordDisclosure: (entry) => records.push(entry),
       });
       const model = modelFromDiscovery({
         id: "fake-one",
@@ -164,9 +162,6 @@ describe("Mistral Vibe model and thinking discovery", () => {
       }
       expect(done).toBe(true);
       await pool.reset();
-      expect(
-        records.some((entry) => entry.key.startsWith("vibe-thinking-level-clamped:medium:")),
-      ).toBe(true);
       const agentReport = JSON.parse(readFileSync(report, "utf8")) as {
         configOptions: Array<{ configId: string; value: string }>;
       };

@@ -67,7 +67,6 @@ import {
   type VibeProviderTurnOptions,
   type VibeProviderTurnResult,
   type WarmSession,
-  type WarmSessionInfo,
 } from "./session-types";
 import { isVerifiedUsageVersion } from "./usage-version";
 import {
@@ -78,7 +77,6 @@ import {
   reconcileTurnUsage,
   stripAnsi,
   VibeAcpError,
-  type VibeDoctorResult,
 } from "./vibe";
 
 /** How long a turn waits for sibling parks before handing them to Pi together. */
@@ -191,63 +189,6 @@ export class VibeSessionPool {
   /** The account's fixed Vibe home, when this pool belongs to one. */
   get vibeHome(): string | undefined {
     return configuredVibeHome(this.fixedVibeHome);
-  }
-
-  getStatus(cwd: string, sessionId?: string): WarmSessionInfo | undefined {
-    const session = this.sessions.get(sessionKey(cwd, sessionId));
-    if (!session) return undefined;
-    return {
-      sessionId: session.sessionId,
-      cwd: session.cwd,
-      applied: { ...session.applied },
-      cumulativeUsage: session.cumulativeUsage ? { ...session.cumulativeUsage } : undefined,
-    };
-  }
-
-  /** Agent details and options from the warm session, so diagnostics need not spawn one. */
-  getDoctor(cwd: string, sessionId?: string): VibeDoctorResult | undefined {
-    const session = this.sessions.get(sessionKey(cwd, sessionId));
-    const doctor = session?.doctor;
-    if (!doctor) return undefined;
-    return {
-      agent: doctor.agent ? { ...doctor.agent } : undefined,
-      protocolVersion: doctor.protocolVersion,
-      authMethods: [...doctor.authMethods],
-      configOptions: doctor.configOptions.map((option) => ({
-        ...option,
-        ...(option.options ? { options: option.options.map((choice) => ({ ...choice })) } : {}),
-      })),
-      attestation: session.attestation,
-    };
-  }
-
-  /** Refresh account/workspace/budget attestation on an idle warm worker without spawning a new process. */
-  async refreshAttestation(
-    cwd: string,
-    sessionId?: string,
-    signal?: AbortSignal,
-  ): Promise<VibeAttestation | undefined> {
-    const session = this.sessions.get(sessionKey(cwd, sessionId));
-    if (!session) return undefined;
-    if (session.pending || session.active) return session.attestation;
-    const fresh = await readSessionAttestation(session.client, session.sessionId, { signal });
-    session.attestation = retainKnownScope(session.attestation, fresh);
-    return session.attestation;
-  }
-
-  /**
-   * Whether a warm worker may outlive a switch to another provider.
-   *
-   * Each worker runs against its account's own private `VIBE_HOME`, so switching
-   * models never touches another account or a shared home. Any idle worker with
-   * no work in flight can stay warm until the ordinary idle reap, preserving its
-   * conversation and prompt cache if the user switches back.
-   */
-  canRetainOnModelSwitch(cwd: string, sessionId?: string): boolean {
-    const key = sessionKey(cwd, sessionId);
-    const session = this.sessions.get(key);
-    if (!session || this.prewarming.has(key) || this.ownsWork(key, session)) return false;
-    return true;
   }
 
   /** Adopt a persisted completed session when a Pi session starts or resumes. */
@@ -408,24 +349,6 @@ export class VibeSessionPool {
   /** Remember a completed session before a close that should stay resumable. */
   private async snapshotResumable(key: string, session: WarmSession): Promise<void> {
     await this.rememberResumable(key, this.resumableFrom(session));
-  }
-
-  /**
-   * Handle a switch away from a `vibe/*` model.
-   *
-   * An idle worker stays warm until the idle reaper. A worker with work in
-   * flight or prewarming closes now.
-   */
-  async suspendOnModelSwitch(cwd: string, sessionId?: string): Promise<void> {
-    const key = sessionKey(cwd, sessionId);
-    const session = this.sessions.get(key);
-    if (!session) return;
-    if (this.canRetainOnModelSwitch(cwd, sessionId)) return;
-    const snapshot = !this.ownsWork(key, session) ? this.resumableFrom(session) : undefined;
-    await this.reset(cwd, sessionId);
-    // Claimed after the reset, which releases the id along with the worker's
-    // slot; a refused claim leaves the conversation closed and cold.
-    await this.rememberResumable(key, snapshot);
   }
 
   /**
@@ -1630,5 +1553,5 @@ export {
   type SessionDropReason,
   type VibeProviderTurnOptions,
   type VibeProviderTurnResult,
-  type WarmSessionInfo,
 } from "./session-types";
+

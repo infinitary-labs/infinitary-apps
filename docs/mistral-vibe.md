@@ -67,9 +67,9 @@ Limits to know:
 - Sessions on one account share that account's Vibe home; two parallel sessions are covered by the opt-in live check.
 - The delegation `vibe` tool and `/vibe` commands are not ported.
 
-## Disclosures and records
+## Disclosures
 
-The transport records every degradation it cannot honor verbatim as a custom Pi session entry `vibe-acp-disclosure` outside LLM context, and shows per-session screen notices once per session per cause; `PI_VIBE_ACP_STRICT=1` turns any disclosure into an immediate refusal.
+The transport warns about every degradation it cannot honor verbatim to the console (`[pi-vibe-acp] ...`), and shows per-session screen notices once per session per cause; `PI_VIBE_ACP_STRICT=1` turns any disclosure into an immediate refusal.
 The disclosures cover unsupported control overrides, clamped thinking levels, stripped prompt sections, flattened images, omitted thinking blocks, prompt quoting, resume fallback, intercepted compaction and truncated bridge results.
 
 ## Tests and the opt-in live check

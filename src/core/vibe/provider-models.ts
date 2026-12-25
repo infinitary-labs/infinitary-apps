@@ -3,8 +3,6 @@ import { MISTRAL_VIBE_PROVIDER_ID } from "@shared/providers";
 import { hostEnv } from "../hostEnv";
 import type {
   Model,
-  ModelsRefreshOptions,
-  ModelsRefreshResult,
   ModelThinkingLevel,
   ThinkingLevelMap,
 } from "../pi/vibeSeam";
@@ -121,27 +119,6 @@ export function clearVibeModelsCache(): void {
 }
 
 /** The slice of Pi's ModelRegistry needed to refresh the Vibe provider's models. */
-export interface VibeModelRegistryView {
-  refresh(options?: ModelsRefreshOptions): Promise<ModelsRefreshResult>;
-  getAll(): readonly { provider: string }[];
-}
-
-/**
- * Force a fresh Vibe model discovery and publish it into Pi's live registry.
- *
- * Calling the provider's own discovery function only warms this extension's
- * cache; Pi's model picker reads its registry, so an explicit login or
- * An explicit refresh (Check for new models) must go through the registry to add or remove models.
- */
-export async function refreshVibeModelsInRegistry(
-  registry: VibeModelRegistryView,
-): Promise<number> {
-  const result = await registry.refresh({ providers: [VIBE_PROVIDER_ID], force: true });
-  const error = result.errors.get(VIBE_PROVIDER_ID);
-  if (error) throw error;
-  return registry.getAll().filter((model) => model.provider === VIBE_PROVIDER_ID).length;
-}
-
 function discoveryCacheKey(options: DiscoverVibeModelsOptions): string {
   const env = options.env ?? hostEnv();
   return JSON.stringify([

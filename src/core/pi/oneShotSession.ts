@@ -1,5 +1,6 @@
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
 import type { ControlProfile, ModelSession, SessionEvent, SessionImage } from "../session/session";
+import { forgetVibeSessionCwd } from "../vibe/sessionCwd";
 import { controlProfileForModelProvider, PI_CONTROL_PROFILE } from "./controlProfile";
 import { holdingRecoverableAttempt, rewriteTimedOutTurn } from "./failedTurns";
 import { replyEffort, type WireEffort } from "./piCardWriter";
@@ -123,6 +124,7 @@ export class PiOneShotSession implements ModelSession {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    forgetVibeSessionCwd(this.session.sessionId);
     this.session.dispose();
     this.markClosed();
   }

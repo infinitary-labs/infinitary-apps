@@ -1,6 +1,4 @@
-import { spawn } from "node:child_process";
 import * as m from "@shared/i18n/messages.generated";
-import { hostPlatform } from "../platform";
 import { AcpAbortError, AcpClient } from "./acp-client";
 import {
   type AcpAccount,
@@ -12,33 +10,6 @@ import { explainTurnError, VibeAcpError } from "./vibe";
 
 const ATTESTATION_TIMEOUT_MS = 5_000;
 const DEFAULT_LOGIN_TIMEOUT_MS = 5 * 60 * 1_000;
-const FULL_ALLOWANCE_PERCENT = 100;
-const MONTHS = [
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Jan",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Feb",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Mar",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Apr",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "May",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Jun",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Jul",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Aug",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Sep",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Oct",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Nov",
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Dec",
-] as const;
 
 export interface VibeAccountScope {
   accountId?: string;
@@ -185,60 +156,6 @@ export async function readSessionAttestation(
   };
 }
 
-function formatResetDate(resetAt: string | null | undefined): string | undefined {
-  if (!resetAt) return undefined;
-  const parsed = new Date(resetAt);
-  if (Number.isNaN(parsed.getTime())) return undefined;
-  return `${parsed.getUTCDate()} ${MONTHS[parsed.getUTCMonth()]} ${parsed.getUTCFullYear()}`;
-}
-
-/** Format human-readable plan and budget status lines. */
-export function formatAccountStatusLines(attestation: VibeAttestation | undefined): string[] {
-  if (!attestation?.supported) return [];
-  const lines: string[] = [];
-
-  if (isSignedOut(attestation)) {
-    lines.push(
-      // i18n-exempt: ported pi-vibe-acp transport, model and budget status text; visible copy moves to the catalog with the Vibe surface
-      `account: signed out${attestation.authStatus?.authState ? ` (${attestation.authStatus.authState})` : ""} — sign in from Settings`,
-    );
-  } else if (attestation.authStatus?.authenticated || attestation.account) {
-    // i18n-exempt: ported pi-vibe-acp transport, model and budget status text; visible copy moves to the catalog with the Vibe surface
-    lines.push("account: signed in");
-  }
-
-  if (attestation.authStatus?.configError) {
-    // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-    lines.push(`config warning: ${attestation.authStatus.configError}`);
-  }
-
-  const account = attestation.account;
-  if (account) {
-    const planLabel = account.plan
-      ? `${account.plan.title ?? account.plan.name}${account.plan.kind ? ` (${account.plan.kind})` : ""}`
-      : undefined;
-    if (account.budget) {
-      const used = Math.round(account.budget.usagePercentage);
-      const reset = formatResetDate(account.budget.resetAt);
-      const budgetParts = [
-        // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-        `${used}% used${reset ? `, resets on ${reset}` : ""}`,
-        account.budget.paygEnabled
-          ? "pay-as-you-go on"
-          : used >= FULL_ALLOWANCE_PERCENT
-            ? // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-              "paused until reset"
-            : undefined,
-      ].filter(Boolean);
-      lines.push(`plan: ${planLabel ? `${planLabel} · ` : ""}${budgetParts.join(" · ")}`);
-    } else if (planLabel) {
-      lines.push(`plan: ${planLabel}`);
-    }
-  }
-
-  return lines;
-}
-
 export interface DelegatedSignInPrompt {
   signInUrl: string;
   attemptId: string;
@@ -367,42 +284,3 @@ function readDelegatedMeta(
   };
 }
 
-/** Best-effort open of a sign-in URL in the system browser; never throws. */
-export function openUrlInBrowser(
-  url: string,
-  opener: { command: string; args: string[] } = browserOpener(url),
-): Promise<boolean> {
-  return new Promise((resolve) => {
-    let settled = false;
-    let timer: NodeJS.Timeout | undefined;
-    const finish = (opened: boolean) => {
-      if (settled) return;
-      settled = true;
-      if (timer) clearTimeout(timer);
-      resolve(opened);
-    };
-    let child: ReturnType<typeof spawn>;
-    try {
-      child = spawn(opener.command, opener.args, { stdio: "ignore", detached: true });
-    } catch {
-      finish(false);
-      return;
-    }
-    // Node emits "spawn" or "error" for the initial launch; the timer only
-    // bounds a pathologically stalled event loop so login cannot hang on it.
-    timer = setTimeout(() => finish(false), 1_000);
-    timer.unref?.();
-    child.once("error", () => finish(false));
-    child.once("spawn", () => {
-      child.unref();
-      finish(true);
-    });
-  });
-}
-
-function browserOpener(url: string): { command: string; args: string[] } {
-  const platform = hostPlatform();
-  if (platform === "darwin") return { command: "open", args: [url] };
-  if (platform === "win32") return { command: "cmd", args: ["/c", "start", "", url] };
-  return { command: "xdg-open", args: [url] };
-}

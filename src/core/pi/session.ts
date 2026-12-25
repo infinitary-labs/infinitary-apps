@@ -25,7 +25,6 @@ import { personalPluginSource, personalResources } from "../session/personalReso
 import { projectSkillFolders } from "../session/projectResources";
 import {
   admits,
-  type ControlProfile,
   LOCAL_MACHINE_ID,
   type ModelSession,
   type SessionFactory,

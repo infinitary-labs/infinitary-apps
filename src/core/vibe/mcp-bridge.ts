@@ -20,7 +20,7 @@ export const BRIDGE_TOKEN_HEADER = "x-pi-bridge-token";
 const VIBE_POLL_TOOL_NAME = `the "${POLL_TOOL_NAME}" tool of the "${BRIDGE_SERVER_NAME}" MCP server (mcp_${BRIDGE_SERVER_NAME}.${POLL_TOOL_NAME} or ${BRIDGE_SERVER_NAME}_${POLL_TOOL_NAME})`;
 const BRIDGE_PATH = "/mcp";
 const MAX_BODY_BYTES = 1024 * 1024;
-const MAX_RESULT_CHARS = 64_000;
+export const MAX_RESULT_CHARS = 64_000;
 export const DEFAULT_ESCALATE_AFTER_MS = 45_000;
 export const DEFAULT_POLL_WAIT_MS = 45_000;
 

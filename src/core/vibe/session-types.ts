@@ -169,13 +169,6 @@ export interface VibeProviderTurnResult {
   commitSync: (assistantMessage: AssistantMessage) => void | Promise<void>;
 }
 
-export interface WarmSessionInfo {
-  sessionId: string;
-  cwd: string;
-  applied: { mode?: string; model?: string; thinking?: string };
-  cumulativeUsage?: AcpUsage;
-}
-
 /**
  * Why a turn kept the warm session it found, or rebuilt it.
  *

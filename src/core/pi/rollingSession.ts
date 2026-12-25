@@ -38,6 +38,7 @@ import {
 } from "../session/session";
 import type { ShellCalls } from "../session/shellCalls";
 import { budgetCustomCompaction } from "./compactionBudget";
+import { forgetVibeSessionCwd } from "../vibe/sessionCwd";
 import { controlProfileForModelProvider, PI_CONTROL_PROFILE } from "./controlProfile";
 import type { PersistentState } from "./crewPersistent";
 import { withoutCompactedThinking } from "./customCompactedThinking";
@@ -728,10 +729,14 @@ export class PiRollingSession implements ModelSession {
         this.unsubscribeTracking();
         this.servedPrefix.release();
         this.options.shellCalls?.close();
+        forgetVibeSessionCwd(this.session.sessionId);
         this.session.dispose();
         this.markClosed();
       })
-      .catch(this.failClosed);
+      .catch((error: unknown) => {
+        forgetVibeSessionCwd(this.session.sessionId);
+        this.failClosed(error);
+      });
   }
 
   closed(): Promise<void> {

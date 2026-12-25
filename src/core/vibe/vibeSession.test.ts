@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -6,8 +6,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import { gatePiCalls } from "../pi/piGate";
 import { VIBE_COMPACTION_OVERFLOW_MESSAGE } from "./compaction";
-import type { DisclosureRecord } from "./disclosures";
-import { BRIDGE_TOKEN_HEADER, startPiMcpBridge } from "./mcp-bridge";
+import { BRIDGE_TOKEN_HEADER, MAX_RESULT_CHARS, startPiMcpBridge } from "./mcp-bridge";
 import { applyBridgeOnlyEnv, createVibeRuntime } from "./provider";
 import { modelFromDiscovery } from "./provider-models";
 import { parsePersistedVibeSession, VibeSessionPool } from "./provider-session";
@@ -182,7 +181,6 @@ describe("Mistral Vibe session lifecycle", () => {
       }
       expect(sawOutput).toBe(true);
       expect(reason).toBe("aborted");
-      expect(pool.getStatus(dir)).toBeUndefined();
       await pool.reset();
       expect(reportJson(report).cancelReceived).toBe(true);
     } finally {
@@ -212,11 +210,13 @@ describe("Mistral Vibe session lifecycle", () => {
       };
       const first = await pool.runTurn({ ...spec, messages: [user("one")] });
       expect(first.text.length).toBeGreaterThan(0);
+      // The fake agent writes its report at process exit, so the file
+      // appearing is the worker really having been closed by the idle reap.
       const deadline = Date.now() + 3_000;
-      while (pool.getStatus(dir, "idle-1") !== undefined && Date.now() < deadline) {
+      while (!existsSync(report) && Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
-      expect(pool.getStatus(dir, "idle-1")).toBeUndefined();
+      expect(existsSync(report)).toBe(true);
       const second = await pool.runTurn({ ...spec, messages: [user("two")] });
       expect(second.text.length).toBeGreaterThan(0);
       expect(second.reusedSession).toBe(false);
@@ -395,7 +395,6 @@ describe("Mistral Vibe session lifecycle", () => {
         VIBE_COMPACTION_OVERFLOW_MESSAGE,
       );
       expect(disclosures.some((d) => d.key === "vibe-compaction-intercepted")).toBe(true);
-      expect(pool.getStatus(dir, "compact-1")).toBeUndefined();
       const retry = await pool.runTurn({
         ...spec,
         args: [
@@ -504,7 +503,6 @@ describe("Mistral Vibe session lifecycle", () => {
         args: [FAKE, "--behavior", "mcp-tool-parked-permission", "--report", report],
         getCwd: () => dir,
         getSettings: () => ({}),
-        getActiveTools: () => toolDefs,
       });
       const model = modelFromDiscovery({
         id: "fake-one",
@@ -584,7 +582,6 @@ describe("Mistral Vibe session lifecycle", () => {
         args: [FAKE, "--behavior", "mcp-tool", "--report", report],
         getCwd: () => dir,
         getSettings: () => ({}),
-        getActiveTools: () => toolDefs,
       });
       const model = modelFromDiscovery({
         id: "fake-one",
@@ -670,7 +667,6 @@ describe("Mistral Vibe session lifecycle", () => {
           parameters: { type: "object", properties: { code: { type: "string" } } },
         },
       ];
-      const records: DisclosureRecord[] = [];
       const pool = new VibeSessionPool({ vibeHome: home });
       const { provider } = createVibeRuntime({
         pool,
@@ -678,8 +674,6 @@ describe("Mistral Vibe session lifecycle", () => {
         args: [FAKE, "--behavior", "mcp-tool", "--report", report],
         getCwd: () => dir,
         getSettings: () => ({}),
-        getActiveTools: () => toolDefs,
-        recordDisclosure: (entry) => records.push(entry),
       });
       const model = modelFromDiscovery({
         id: "fake-one",
@@ -718,8 +712,8 @@ describe("Mistral Vibe session lifecycle", () => {
         .map((block) => block.text)
         .join("");
       expect(text).toContain("[bridge result truncated:");
-      const truncated = records.find((entry) => entry.key === "vibe-bridge-result-truncated");
-      expect(truncated?.message).toContain("64000-character bridge limit");
+      // 70 000 sent, 64 000 kept: the note names the dropped remainder.
+      expect(text).toContain(`${huge.length - MAX_RESULT_CHARS} chars dropped`);
       await pool.reset();
     } finally {
       rmSync(dir, { recursive: true, force: true });

@@ -24,7 +24,6 @@ import { debugLog } from "./debug";
 import {
   type Disclosure,
   DisclosureLedger,
-  type DisclosureRecord,
   promptSectionsStrippedDisclosure,
   strictDisclosures,
   thinkingLevelClampedDisclosure,
@@ -97,17 +96,8 @@ export interface CreateVibeProviderOptions {
   env?: NodeJS.ProcessEnv;
   /** Pi session id fallback for callers that do not pass one in stream options. */
   getSessionId?: () => string | undefined;
-  /**
-   * Pi's live tool names, for describing a prewarm's capabilities the same way
-   * the first turn will. Without it a bridged turn cannot adopt the prewarm.
-   */
-  getActiveToolNames?: () => ReadonlySet<string>;
-  /** Pi's active tool definitions, so a prewarm opens the same MCP bridge toolset. */
-  getActiveTools?: () => readonly ProviderToolSource[];
   getSettings: () => VibeProviderRuntimeSettings;
   ui?: VibeProviderUiBridge;
-  /** Record a disclosure in Pi's session ledger (custom entry, outside LLM context). */
-  recordDisclosure?: (entry: DisclosureRecord) => void;
   /** Adopt a persisted Vibe session before the first turn of this Pi session. */
   onBeforeTurn?: (piSessionId: string, cwd: string) => void | Promise<void>;
   /** Override for tests. */
@@ -294,10 +284,9 @@ export function createVibeProvider(deps: CreateVibeProviderOptions): VibeProvide
   return createVibeRuntime(deps).provider;
 }
 
-/** The provider plus the prewarm and refresh hooks the extension host schedules. */
+/** The provider handle for the Vibe account. */
 export function createVibeRuntime(deps: CreateVibeProviderOptions): {
   provider: VibeProviderHandle;
-  prewarm: (model: Model<Api>) => Promise<void>;
 } {
   let lastProviderEnv: NodeJS.ProcessEnv | ProviderEnv | undefined;
   let discoveredIds: Set<string> | undefined;
@@ -322,15 +311,14 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
       sessionId: sessionId ?? deps.getSessionId?.(),
       strict: strictDisclosures(env),
       notify: deps.ui?.notify,
-      record: deps.recordDisclosure,
     });
   };
 
   /**
    * Everything a turn needs from settings, environment, and the model.
    *
-   * Shared by a real turn and by `prewarm`, so warming an agent cannot
-   * negotiate a different contract from the one the first turn will ask for.
+   * Shared by every turn of the session, so each turn negotiates the same
+   * contract the first turn asked for.
    */
   const resolveRuntime = async (
     model: Model<Api>,
@@ -355,48 +343,6 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
       thinking: resolvedThinking.value,
       ...(resolvedThinking.clamped ? { thinkingClamped: resolvedThinking.clamped } : {}),
     };
-  };
-
-  /**
-   * Open the agent for the selected model before the first turn asks for it.
-   *
-   * Nothing here prompts: spawn, `initialize`, `session/new`, and the first
-   * config write are all the handshake work that does not depend on the
-   * transcript, and it is the part the user otherwise waits through with
-   * nothing on screen.
-   */
-  const prewarm = async (model: Model<Api>): Promise<void> => {
-    if (model.provider !== VIBE_PROVIDER_ID) return;
-    const runtime = await resolveRuntime(model);
-    // A bridged turn negotiates its client tools at `initialize`, and a worker
-    // opened without them cannot be adopted by one that offers them. When the
-    // tools are known here, describe the same set so the handshake is reused;
-    // when they are not, opening without capabilities costs nothing extra
-    // because that turn rebuilds its own session regardless.
-    const activeTools = deps.getActiveToolNames?.();
-    const capabilities =
-      readEnvVar(runtime.env, "PI_VIBE_ACP_CLIENT_TOOLS")?.trim() === "1" && activeTools
-        ? capabilitiesFromToolNames(activeTools)
-        : undefined;
-    const bridgeSources =
-      deps.getActiveTools?.() ??
-      [...(activeTools ?? [])].map((name) => ({ name, description: name, parameters: {} }));
-    const bridgeTools = projectBridgeTools(bridgeSources);
-    return deps.pool.prewarm({
-      cwd: cwdFor(deps.getSessionId?.()),
-      sessionId: deps.getSessionId?.(),
-      // No prompt yet: the session is created, not prompted.
-      messages: [],
-      model: model.id,
-      thinking: runtime.thinking,
-      mode: runtime.mode,
-      capabilities,
-      bridgeTools,
-      command: readEnvVar(runtime.env, "VIBE_ACP_BIN"),
-      args: deps.args,
-      env: runtime.env,
-      clientName: readEnvVar(runtime.env, "PI_VIBE_ACP_CLIENT_NAME") ?? "pi",
-    });
   };
 
   const discover = deps.discoverModels ?? discoverVibeModels;
@@ -797,7 +743,7 @@ export function createVibeRuntime(deps: CreateVibeProviderOptions): {
       },
     },
   ) as VibeProviderHandle;
-  return { provider, prewarm };
+  return { provider };
 }
 
 export { VIBE_API_ID, VIBE_PROVIDER_ID };

@@ -6,14 +6,12 @@ import { CUMULATIVE_USAGE_VERSIONS, PER_TURN_USAGE_VERSIONS } from "./usage-vers
 /**
  * Ledger for everything the ACP transport cannot honor verbatim.
  *
- * Every occurrence is recorded as a custom Pi session entry (outside LLM
- * context, so it survives restarts and session reloads), and per-event
- * disclosures also notify the user once per Pi session and cause. Setting
+ * Every occurrence is warned to the console, and per-event disclosures also
+ * notify the user once per Pi session and cause. Setting
  * `PI_VIBE_ACP_STRICT=1` turns any disclosure into an immediate refusal instead
  * of a silent degradation.
  */
 
-export const DISCLOSURE_ENTRY_TYPE = "vibe-acp-disclosure";
 export const STRICT_DISCLOSURES_ENV = "PI_VIBE_ACP_STRICT";
 
 export type DisclosureSurface = "screen" | "log";
@@ -27,41 +25,15 @@ export interface Disclosure {
   detail?: Record<string, unknown>;
 }
 
-export interface DisclosureRecord {
-  key: string;
-  message: string;
-  surface: DisclosureSurface;
-  detail?: Record<string, unknown>;
-  timestamp: number;
-}
-
 export interface DisclosureSinkOptions {
   sessionId?: string;
   strict?: boolean;
   notify?: (message: string) => void;
-  record?: (entry: DisclosureRecord) => void;
 }
 
 /** Whether strict mode refuses any degradation instead of disclosing it. */
 export function strictDisclosures(env: NodeJS.ProcessEnv = hostEnv()): boolean {
   return readEnvVar(env, STRICT_DISCLOSURES_ENV)?.trim() === "1";
-}
-
-/** Validate a custom session entry read back from Pi's session manager. */
-export function parseDisclosureRecord(data: unknown): DisclosureRecord | undefined {
-  if (!data || typeof data !== "object") return undefined;
-  const value = data as Partial<DisclosureRecord>;
-  if (typeof value.key !== "string" || !value.key) return undefined;
-  if (typeof value.message !== "string" || !value.message) return undefined;
-  if (value.surface !== "screen" && value.surface !== "log") return undefined;
-  if (typeof value.timestamp !== "number" || !Number.isFinite(value.timestamp)) return undefined;
-  return {
-    key: value.key,
-    message: value.message,
-    surface: value.surface,
-    ...(value.detail !== undefined ? { detail: value.detail } : {}),
-    timestamp: value.timestamp,
-  };
 }
 
 export class DisclosureLedger {
@@ -87,28 +59,20 @@ export class DisclosureLedger {
   }
 
   emit(disclosure: Disclosure, options: DisclosureSinkOptions = {}): void {
-    const record: DisclosureRecord = {
-      key: disclosure.key,
-      message: disclosure.message,
-      surface: disclosure.surface,
-      ...(disclosure.detail !== undefined ? { detail: disclosure.detail } : {}),
-      timestamp: Date.now(),
-    };
     const scope = options.sessionId ?? "";
     const dedupe = disclosure.dedupe !== false;
-    // Log-only standing facts (unknown usage version, etc.) are recorded once
-    // per session; per-event screen disclosures record every occurrence and
+    // Log-only standing facts (unknown usage version, etc.) are deduped once
+    // per session; per-event screen disclosures fire every occurrence and
     // only notify once per session and cause.
     if (disclosure.surface === "log") {
       if (dedupe && !this.markSeen(scope, disclosure.key)) {
         if (options.strict) throw new Error(disclosure.message);
         return;
       }
-      options.record?.(record);
       if (options.strict) throw new Error(disclosure.message);
+      console.warn(`[pi-vibe-acp] ${disclosure.message}`);
       return;
     }
-    options.record?.(record);
     if (options.strict) throw new Error(disclosure.message);
     if (dedupe && !this.markSeen(scope, disclosure.key)) return;
     if (options.notify) options.notify(disclosure.message);

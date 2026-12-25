@@ -21,7 +21,6 @@ import type { AuthInteractionBridge } from "../pi/piAuth";
 import type { ModelRuntime } from "../pi/vibeSeam";
 import {
   buildAccountScope,
-  formatAccountStatusLines,
   isSignedOut,
   runVibeLogin,
   scopeFingerprint,
@@ -539,9 +538,4 @@ export class VibeAccountBackend implements AccountBackend {
       () => undefined,
     );
   }
-}
-
-/** The plan and budget status lines for a live attestation. */
-export function vibeStatusLines(attestation: VibeAttestation | undefined): string[] {
-  return formatAccountStatusLines(attestation);
 }

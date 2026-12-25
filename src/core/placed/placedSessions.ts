@@ -1347,8 +1347,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     record: TaskRecord,
     due: OutsideDue,
     files: readonly string[] = [],
+    filesOnly = false,
   ): Promise<PlacedOutsideVisit> {
-    return deleteOutside(this.outsideReach, record, due, files);
+    return deleteOutside(this.outsideReach, record, due, files, filesOnly);
   }
 
   /**

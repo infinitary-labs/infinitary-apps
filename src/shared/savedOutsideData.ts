@@ -66,6 +66,13 @@ export const outsideDueSchema = z.object({
     .max(64),
 });
 
+/**
+ * The contract change a computer lists once it names the due files it could
+ * not remove and takes an order for files alone, and a home once it reads
+ * those names (`outside-files-stay.md`).
+ */
+export const OUTSIDE_FILES_STAY_CHANGE = "outside-files-stay";
+
 /** What stands in a saved conversation where the words were. */
 export function outsideDataDeletedNote(what: string): string {
   return `[${what} deleted]`;

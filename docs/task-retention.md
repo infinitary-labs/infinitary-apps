@@ -376,6 +376,15 @@ X's words (`x-data`) follow the same clock under X's own label: 30 days (`X_DATA
 
 A file from outside saved into a task's hand-over folder, such as a Gmail attachment (`save_attachment`, [Integrations](integrations.md#google)), goes on the same clock: `OutsideReads` keeps its kept name, kind and time per task, and the pass that replaces that task's words removes each due file, or the delete removes it at once.
 On a computer that runs work the pass names the due files in `inf:session:delete-outside`'s `files`, and that computer removes them first, whatever its conversation is doing.
+A file that cannot be removed, such as one open in another program on Windows,
+holds up none of the conversation's words, on either computer:
+it keeps its name in the ledger,
+each later sweep tries that file alone without reading the conversation again,
+and a delete counts the conversation among those that follow.
+A computer that does not list `outside-files-stay` fails the whole order at such a file,
+so the words there wait with it until Infinitary there is updated.
+Files saved on a computer no longer on the list leave the ledger,
+since nothing here can reach them.
 The task's close removes the folder sooner.
 Words a crewmate read inside such a file are not fenced, so no pass finds them; Google's notice says so.
 

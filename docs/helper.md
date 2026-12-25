@@ -1042,7 +1042,12 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
 - **Words from outside.**
   The home asks `inf:session:delete-outside` when the Google content a conversation here read is past its days, or the captain deletes it (`docs/task-retention.md`, "Words from outside"); a home asks only a computer on the current contract major.
   The order names each kind's label, the moment its words read by then are due, and the note that takes their place, so this computer holds none of the home's rules.
-  Its `files` names the files from outside, such as a saved Gmail attachment, due in the task's hand-over folder here, which this computer removes first, whatever the conversation is doing.
+  Its `files` names the files from outside,
+  such as a saved Gmail attachment,
+  due in the task's hand-over folder here,
+  which this computer removes first,
+  whatever the conversation is doing;
+  one that stays is named in the answer (`docs/helper/outside-files-that-stay.md`).
   It reads the conversation's record and this Mac's own Claude client's files for it (`claudeConfigDir`), and answers `waiting` while a turn runs, the conversation opens or carries on by itself, or its client runs work of its own.
   A conversation open here is let go of first, so its files have no writer and nothing of them stays in memory, and its due files are written again through a temporary file and one rename, as the home's pass writes them: each replacement is written beside its file with this computer's other work let in between, and renamed into place while the file is still the size and change time it was read at (`writeDue`).
   A file it could not read, or one written again in each of the pass's three tries, keeps its words while the others go, and the answer is `waiting`, so the home asks again on a later pass.

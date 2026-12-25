@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
@@ -1109,6 +1110,58 @@ describe("Google content on a computer that runs work", () => {
 
     await outsideData.deleteNow();
     expect(existsSync(path)).toBe(false);
+  });
+
+  // INF-17555: a saved attachment that cannot be removed holds up none of the conversation's words,
+  // on the computer that runs it too, and is tried again later.
+  it("replaces the words while a saved attachment there cannot be removed, and later asks for that file alone", async () => {
+    const { google, at, home, outsideData } = await withGoogle();
+    const id = google.deliver({
+      ...LENA,
+      attachment: {
+        name: "invoice-2214.pdf",
+        type: "application/pdf",
+        size: 9,
+        bytes: Buffer.from("made-up 1"),
+      },
+    });
+    await runThere(
+      at,
+      "t-lena",
+      `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}' && ${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
+    );
+    const { sessions: there, temp } = at.folders("t-lena");
+    const here = crewmateSessionsDir(home.paths, "t-lena");
+    await expect.poll(() => filesHolding(here, LENA.subject)).not.toEqual([]);
+    const [file = "missing"] = readdirSync(join(temp, "handover"));
+    const attachment = join(temp, "handover", file);
+    // Stands in on every system for a file another program holds open: a folder with something in it is not removed.
+    rmSync(attachment);
+    mkdirSync(attachment);
+    writeFileSync(join(attachment, "held"), "made-up bytes");
+
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+    expect(filesHolding(there, LENA.subject)).toEqual([]);
+    expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+    expect(filesHolding(here, NOTE)).not.toEqual([]);
+
+    const asked = vi.spyOn(home.devices, "ask");
+    const cleanUps = () =>
+      asked.mock.calls.flatMap(([, channel, args]) =>
+        channel === "inf:session:delete-outside" ? [args[0]] : [],
+      );
+    await outsideData.sweep();
+    expect(existsSync(attachment)).toBe(true);
+    rmSync(attachment, { recursive: true });
+    writeFileSync(attachment, "made-up bytes");
+    await outsideData.sweep();
+    expect(existsSync(attachment)).toBe(false);
+    // Nothing is left to ask for.
+    await outsideData.sweep();
+    expect(cleanUps()).toMatchObject([
+      { files: [file], filesOnly: true },
+      { files: [file], filesOnly: true },
+    ]);
   });
 
   it("replaces what it read there and in this Mac's copy on the captain's delete, counts it, and its next turn reads the note", async () => {

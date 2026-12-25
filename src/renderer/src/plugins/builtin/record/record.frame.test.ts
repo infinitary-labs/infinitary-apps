@@ -330,18 +330,18 @@ describe("compact task record frame", () => {
     const [opening, plain] = frame.node("timeline").children as [Node, Node];
     const age = plain.children[0] as Node;
     expect(age.getAttribute("tabindex")).toBe("0");
-    expect(age.getAttribute("aria-label")).toBe(`2m\u2003${exact(progressAt)}`);
+    expect(age.getAttribute("aria-label")).toBe(`2m, ${exact(progressAt)}`);
     expect(age.getAttribute("title")).toBeNull();
     // The line that opens is the control: its age is no stop of its own,
     // and its name carries the exact time into the line's.
     const inside = (opening.children[0] as Node).children[0] as Node;
     expect(inside.getAttribute("tabindex")).toBeNull();
-    expect(inside.getAttribute("aria-label")).toBe(`28m\u2003${exact(reportAt)}`);
+    expect(inside.getAttribute("aria-label")).toBe(`28m, ${exact(reportAt)}`);
     expect(inside.getAttribute("title")).toBeNull();
     // The minute's repaint keeps the name in step with the words.
     vi.setSystemTime(now + 60_000);
     frame.tick();
-    expect(age.getAttribute("aria-label")).toBe(`3m\u2003${exact(progressAt)}`);
+    expect(age.getAttribute("aria-label")).toBe(`3m, ${exact(progressAt)}`);
   });
 
   it("opens a line to the events folded under it, the ones before the line ahead of its whole text", () => {
@@ -804,13 +804,13 @@ describe("compact task record frame", () => {
     ).toEqual([
       ["crewmate", "Crewmate", "crewmate 21 on GPT-6 Sol"],
       ["branch", "Branch", "fm/task-ab12"],
-      ["delivery", "Delivery", "As a pull request · rigor: Default"],
+      ["delivery", "Delivery", "As a pull request\u2003rigor: Default"],
     ]);
     expect(frame.node("more-preview").text()).toBe("branch\u2003delivery");
     const facts = frame.node("facts").text();
     expect(facts).toContain("Crewmate crewmate 21 on GPT-6 Sol");
     expect(facts).toContain("Branch fm/task-ab12");
-    expect(facts).toContain("Delivery As a pull request · rigor: Default");
+    expect(facts).toContain("Delivery As a pull request\u2003rigor: Default");
     expect(facts).not.toContain("openai/gpt-6-sol");
     frame.push(task({ rigor: "quick" }));
     expect(frame.section("details").hidden).toBe(false);
@@ -823,8 +823,8 @@ describe("compact task record frame", () => {
   });
 
   it.each([
-    ["direct-pr", "quick", "As a pull request · rigor: Quick"],
-    ["local-only", "standard", "Merged locally, no pull request · rigor: Default"],
+    ["direct-pr", "quick", "As a pull request\u2003rigor: Quick"],
+    ["local-only", "standard", "Merged locally, no pull request\u2003rigor: Default"],
     ["in-place", "reviewed", "Built in place\u2003rigor: Careful"],
   ] as const)(
     "reads %s delivery and %s care through the same fact identity",

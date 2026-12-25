@@ -221,7 +221,7 @@ async function check(gives: [Give, Give], answers: (typeof ANSWERS)[number], eve
     });
     said.push(answer);
     expect(answer, label).toMatchObject({ state: "waiting" });
-    cards.push(h.f.cards.at(-1));
+    cards.push(...h.f.cards.slice(-1));
   }
   expect(h.arrived, label).toEqual(new Set());
   await h.happens(event, gives[0]);

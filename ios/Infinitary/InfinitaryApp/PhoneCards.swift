@@ -1,6 +1,16 @@
 import InfinitaryKit
 import SwiftUI
 
+/// The row at its last change, which only the next change reads: held apart from the view's own state, so noting an
+/// arrival never draws the cards a second time.
+@MainActor private final class PhoneCardsKnown {
+    var previous: [String] = []
+    /// The cards the project focus held off the row at its last change: one it brings back returns to its place and is
+    /// no arrival, so a held `holdsPlace` card never jumps forward on All projects (INF-2820 piece 3, the Mac's
+    /// `reconcileStack`).
+    var held: Set<String> = []
+}
+
 struct PhoneCards<Content: View>: View {
     let session: ReadOnlySession
     let sharedFoot: Bool
@@ -14,11 +24,7 @@ struct PhoneCards<Content: View>: View {
     @Environment(\.verticalSizeClass) private var verticalSize
     @State var selected: String?
     @State var past: PhoneCard?
-    @State private var previousIDs: [String] = []
-    /// The cards the project focus held off the row at its last change: one it brings back returns to its place and is
-    /// no arrival, so a held `holdsPlace` card never jumps forward on All projects (INF-2820 piece 3, the Mac's
-    /// `reconcileStack`).
-    @State private var heldIDs: Set<String> = []
+    @State private var known = PhoneCardsKnown()
     @State var sent = 0
     /// The crew scene's last scroll reading, kept here because the scene is drawn fresh each time the last card leaves.
     @State private var scenePan = PanReading()
@@ -59,7 +65,10 @@ struct PhoneCards<Content: View>: View {
     @State private var newReturned: Set<String> = []
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     /// Home's row: the computer's cards, then the cards the panels put up on this phone, as the Mac's stack holds both.
-    var stack: [PhoneCard] { session.stack + (panels?.stackCards ?? []) }
+    var stack: [PhoneCard] {
+        let own = panels?.stackCards ?? []
+        return own.isEmpty ? session.stack : session.stack + own
+    }
     func hasSeen(_ card: PhoneCard) -> Bool {
         if let entry = card.panelEntryID { return panels?.cards.unread.contains(entry) != true }
         return session.hasSeen(card)
@@ -152,7 +161,7 @@ struct PhoneCards<Content: View>: View {
         }
         .onChange(of: card?.value["width"].text, initial: true) { _, width in messageContext.cardWidth = width }
         .onChange(of: stack.map(\.id), initial: true) { _, ids in
-            if ids.isEmpty && CharacterCues.clearedByPress(previousIDs) { CharacterCues.fidgetOnNextSight() } // The last-card fidget.
+            if ids.isEmpty && CharacterCues.clearedByPress(known.previous) { CharacterCues.fidgetOnNextSight() } // The last-card fidget.
             let decks = swipeToDecide && past == nil
             // INF-11143: the deck's next card for a shown card that closed on another computer: the card drawn under it
             // while a finger or a throw held the deck, read before the deck lets go of it.
@@ -174,29 +183,29 @@ struct PhoneCards<Content: View>: View {
             // A marked arrival comes forward, unless a text box in the shown card holds the keyboard: then it waits as
             // new, as on the Mac (docs/card-authoring.md, "Declared continuity").
             let typing = messageContext.keyboardUp && (messageContext.replyFocused || messageContext.panelCardTyping)
-            if !typing, let marked = stack.first(where: { !previousIDs.contains($0.id) && !heldIDs.contains($0.id) && $0.value["holdsPlace"].flag }) {
+            if !typing, let marked = stack.first(where: { !known.previous.contains($0.id) && !known.held.contains($0.id) && $0.value["holdsPlace"].flag }) {
                 // INF-11143: while a finger or a throw holds the deck it waits, and shows once the deck rests.
                 if decks && deck.holdsDeck { deck.pendingShow = marked.id } else { selected = marked.id; past = nil }
             } else if decks {
                 // INF-11143: the deck's one order: the shown card stays while it is on the deck, else the card drawn under
                 // it comes up; unread cards wait for "N new" (the captain's answer to the plan's next-card question).
-                selected = PhoneCardDeckOrder.keeps(selected, drawn: drawn, previous: previousIDs, ids: ids,
+                selected = PhoneCardDeckOrder.keeps(selected, drawn: drawn, previous: known.previous, ids: ids,
                                                     hidden: deck.hold.hidden)
             } else if selected == nil || !ids.contains(selected!) {
                 // FI3-711 and INF-3155: an unread card first, else the card after the one that left, as on the Mac.
                 let unread = Set(stack.filter { !hasSeen($0) }.map(\.id))
-                selected = PhoneCardDeparture.comesUp(after: selected, previous: previousIDs, ids: ids, unread: unread.contains)
+                selected = PhoneCardDeparture.comesUp(after: selected, previous: known.previous, ids: ids, unread: unread.contains)
             }
             showRestored(ids)
-            previousIDs = ids
-            heldIDs = Set(session.openStack.map(\.id)).subtracting(ids)
+            known.previous = ids
+            known.held = Set(session.openStack.map(\.id)).subtracting(ids)
             if !moving && swipedFrom == nil { bodies.keep(only: ids.isEmpty ? [] : keptCards); bodies.setAside(except: card) }
             desks.turnBack(except: Set(ids + [past?.id].compactMap { $0 }))
             if let past, ids.contains(past.id) { self.past = nil }
             reconcileDeckStack()
         }
         // A card that arrives while the focus holds it stirs nothing here, and is kept among the held ones.
-        .onChange(of: session.openStack.map(\.id)) { _, open in heldIDs = Set(open).subtracting(stack.map(\.id)) }
+        .onChange(of: session.openStack.map(\.id)) { _, open in known.held = Set(open).subtracting(stack.map(\.id)) }
         .onChange(of: messageContext.restoring) { _, id in
             // A Tasks row, a record's Cards row or a Conversation tile points at its card, which a project focus then lets
             // through.

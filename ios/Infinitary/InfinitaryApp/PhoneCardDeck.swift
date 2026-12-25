@@ -1173,7 +1173,10 @@ extension PhoneCards {
             let stillSame = stack.first(where: { $0.id == menuVersion.cardID }).map(PhoneSwipeCardVersion.init) == menuVersion
             if !stillSame { dismissDeckMenu(glideBack: true) }
         }
-        let effect = deck.hold.stackChanged(stack.map(PhoneSwipeCardVersion.init))
+        // Set only when it changed: a change made in place draws the cards again even when it left the hold as it was.
+        var hold = deck.hold
+        let effect = hold.stackChanged(stack.map(PhoneSwipeCardVersion.init))
+        if hold != deck.hold { deck.hold = hold }
         if case .dropped(let entry) = effect {
             deck.cancelHoldTimer()
             let open = stack.contains(where: { $0.id == entry.version.cardID })
@@ -1202,7 +1205,9 @@ extension PhoneCards {
         if !session.canChange && deck.menuOpen {
             dismissDeckMenu(glideBack: true)
         }
-        let effect = deck.hold.reachChanged(canChange: session.canChange)
+        var hold = deck.hold
+        let effect = hold.reachChanged(canChange: session.canChange)
+        if hold != deck.hold { deck.hold = hold }
         if case .dropped(let entry) = effect {
             deck.cancelHoldTimer()
             bringBack(entry.version.cardID, words: notSentForReach)

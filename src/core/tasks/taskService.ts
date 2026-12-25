@@ -59,6 +59,7 @@ import {
   type ClosedTaskSearch,
   type ClosedTaskSearchInput,
   selectClosedTasks,
+  selectMergedSince,
   selectTasks,
   type TaskSelectionInput,
 } from "../storage/taskSelection";
@@ -692,7 +693,7 @@ export class TaskService {
 
   /** The tasks a merge closed since `from`, without composing them. */
   mergedSince(from: number): string[] {
-    return this.writer.store.mergedSince(from);
+    return selectMergedSince(this.options.db, from);
   }
 
   /** These tasks' retention fields, those that still exist, without composing them. */

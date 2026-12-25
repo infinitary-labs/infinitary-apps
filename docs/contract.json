@@ -115937,6 +115937,10 @@
                             },
                             "absenceDeclared": {
                               "type": "boolean"
+                            },
+                            "conflict": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [

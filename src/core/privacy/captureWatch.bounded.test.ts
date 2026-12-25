@@ -74,6 +74,7 @@ type Table = "read" | "unread" | "failed";
 
 function lab(options: { naming?: "found" | "none" | "throws" | "never"; table?: Table } = {}) {
   const sent: { pid: number; signal: string; at: number }[] = [];
+  const told = vi.fn();
   const watch = new CaptureWatch({
     self: APP,
     ownBundle: BUNDLE,
@@ -94,10 +95,11 @@ function lab(options: { naming?: "found" | "none" | "throws" | "never"; table?: 
       return Promise.resolve(naming === "none" ? undefined : OWNERS[pid]);
     },
     signal: (pid, signal) => sent.push({ pid, signal, at: Date.now() }),
+    onStop: told,
     run: "run",
   });
   const signalsTo = (pid: number) => sent.filter((s) => s.pid === pid).map((s) => s.signal);
-  return { watch, sent, signalsTo };
+  return { watch, sent, signalsTo, told };
 }
 
 /** Every way a program's task and the list of programs can be read, or fail to be. */
@@ -217,7 +219,7 @@ it("pauses a program as its request is read, before its task is looked for", () 
 });
 
 it("names a program started again in a loop once, and stops it each time", async () => {
-  const { watch, signalsTo } = lab();
+  const { watch, signalsTo, told } = lab();
   for (const request of ["210.1", "210.2", "210.3"]) {
     const asked = { request, responsible: APP, accessing: 4202, program: "/opt/recorder" };
     watch.heard(captureContext(asked));
@@ -227,6 +229,7 @@ it("names a program started again in a loop once, and stops it each time", async
   }
   expect(signalsTo(4202).filter((signal) => signal === "SIGKILL")).toHaveLength(3);
   expect(watch.reading()).toHaveLength(1);
+  expect(told).toHaveBeenCalledTimes(1);
 });
 
 // The disposable virtual Mac of INF-17679: once the app that started a program

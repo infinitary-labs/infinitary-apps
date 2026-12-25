@@ -317,11 +317,14 @@ export async function startHomeDevices(options: {
           Boolean(record.worktreeDir),
       )
       .map((record) => ({ taskId: record.id, dir: record.worktreeDir }));
+  // Bound once the feed exists: with no crewmate mid-turn and no screen reading, nothing else would tell the task.
+  let tellStop = () => {};
   const captureWatch = privacyLog
     ? startCaptureWatch({
         log: privacyLog,
         shellGroups: options.shellGroups,
         places: taskPlaces,
+        onStop: () => tellStop(),
       })
     : undefined;
   // Made once the list of computers is read, which the update rule reads (`SchedulerSwitches`).
@@ -552,6 +555,7 @@ export async function startHomeDevices(options: {
     },
     ...(options.step ? { step: options.step } : {}),
   });
+  tellStop = () => void computerResourceFeed.read();
   if (standIns.networkName) {
     devices.noteNetworkName(standIns.networkName);
   } else {
@@ -1096,9 +1100,7 @@ export async function startHomeDevices(options: {
             );
           const ids: (string | null)[] = macs.map((mac) => mac.id);
           if (hostPlatform() === "darwin") ids.push(null);
-          void Promise.all(ids.map((id) => computerResources.refresh(id))).then(() =>
-            observePressure(computerResourceFeed.snapshot()),
-          );
+          void computerResourceFeed.readAtRest(ids).then((view) => observePressure(view));
         });
       }
       ticker.register("device-reach", TICK_PERIOD_MS, () => {

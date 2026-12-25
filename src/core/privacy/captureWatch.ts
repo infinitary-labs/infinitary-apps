@@ -76,6 +76,8 @@ export type CaptureWatchOptions = {
   commandOf: (pid: number) => Promise<string | undefined>;
   taskOf: (pid: number, rows: readonly ProcessReading[]) => Promise<string | undefined>;
   signal?: (pid: number, signal: "SIGSTOP" | "SIGCONT" | "SIGKILL") => void;
+  /** Hears that a stop joined the reading, which nobody may be asking for. */
+  onStop?: () => void;
   now?: () => number;
   run?: string;
 };
@@ -250,6 +252,7 @@ export class CaptureWatch {
       program,
       at: this.now(),
     });
+    this.options.onStop?.();
   }
 
   private now(): number {
@@ -283,6 +286,7 @@ export function startCaptureWatch(options: {
   log: PrivacyLogRun;
   shellGroups: Pick<ShellGroups, "of">;
   places: () => readonly TaskPlace[];
+  onStop?: () => void;
   execPath?: string;
 }): { reading: () => CaptureStop[]; stop: () => void } {
   const watch = new CaptureWatch({
@@ -292,6 +296,7 @@ export function startCaptureWatch(options: {
     parentOf: systemProcessReader.parent,
     commandOf: systemProcessReader.command,
     ownBrowsers: () => processRoots.readOwnBrowsers(),
+    ...(options.onStop ? { onStop: options.onStop } : {}),
     taskOf: async (pid, rows) =>
       ownerIn(pid, rows, processRoots.read(), processRoots.readGroups(), options.shellGroups) ??
       (await taskOfProcess(pid, {

@@ -91,6 +91,9 @@ Another device is one more entry there and its two catalog messages.
 6. Otherwise its task is found by what the app started, else by its working folder, and the program is ended (`SIGKILL`), named or not.
 
 The stop travels in that computer's load reading (`captureStops`) for ten minutes.
+While a crewmate works or a screen shows the computers, the home reads it every two seconds.
+At rest, a stop on the home asks for that reading at once,
+and the home reads each other Mac's once a minute (`ComputerResourceFeed.readAtRest`).
 The home writes one Activity line on the task and wakes its crewmate once (`CaptureStopNotices`, `src/core/placed/captureStopNotices.ts`).
 A stop no open task owns gets its line in the general Activity.
 A program started again in a loop is stopped every time and named once in ten minutes.

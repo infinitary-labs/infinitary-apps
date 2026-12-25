@@ -1551,19 +1551,7 @@ struct PhoneCardPane: View {
     /// revised line and the asked lines.
     var headRest: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-            let theirs = PhoneTheirs.of(card.value)
-            if card.modelChip != nil || card.value["risk"]["declared"] != .null || theirs != nil {
-                PhoneFlowRow(spacing: PhoneTheme.space2, wrapOversize: theirs != nil || card.author == "firstmate" && card.modelChip != nil) {
-                    if let theirs { PhoneTheirsChip(theirs: theirs) }
-                    if let model = card.modelChip {
-                        Text(model).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .overlay { Capsule().strokeBorder(PhoneTheme.line) }
-                            .accessibilityIdentifier("card-model")
-                    }
-                    if card.value["risk"]["declared"] != .null { PhoneRiskDots(declared: card.value["risk"]["declared"]) }
-                }
-            }
+            headChips
             // A core from before INF-2714 names the task a first mate card speaks about; a crewmate's own name stays off the head.
             if card.author == "firstmate", let meta = card.meta, meta != "firstmate" {
                 Text(meta).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)

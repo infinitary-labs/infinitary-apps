@@ -53,3 +53,22 @@ struct PhoneCardChoices: View {
     let back: Bool
     var body: some View { pane.choiceRow(back: back) }
 }
+
+extension PhoneCardPane {
+    /// The head's first line under the bar: whose pull request it is, the model and the risk, or no line at all.
+    @ViewBuilder var headChips: some View {
+        let theirs = PhoneTheirs.of(card.value)
+        if card.modelChip != nil || card.value["risk"]["declared"] != .null || theirs != nil {
+            PhoneFlowRow(spacing: PhoneTheme.space2, wrapOversize: theirs != nil || card.author == "firstmate" && card.modelChip != nil) {
+                if let theirs { PhoneTheirsChip(theirs: theirs) }
+                if let model = card.modelChip {
+                    Text(model).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .overlay { Capsule().strokeBorder(PhoneTheme.line) }
+                        .accessibilityIdentifier("card-model")
+                }
+                if card.value["risk"]["declared"] != .null { PhoneRiskDots(declared: card.value["risk"]["declared"]) }
+            }
+        }
+    }
+}

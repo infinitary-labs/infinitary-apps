@@ -1,4 +1,4 @@
-import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
+import { type ChildProcessWithoutNullStreams, execFile, spawn } from "node:child_process";
 import { once } from "node:events";
 import {
   cpSync,
@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import { createConnection } from "node:net";
 import { join, resolve } from "node:path";
+import { promisify } from "node:util";
 import { loadSnapshotSchema } from "@shared/load";
 import { RESOURCE_MAX_AGE_MS, type ResourceObservation } from "@shared/resources";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -1689,5 +1690,127 @@ describe("the load wrapper's started signal", () => {
     expect(await ended).toBe(7);
     expect(existsSync(marks.STAND_IN_STARTED)).toBe(true);
     expect(errors).toBe("said\n");
+  });
+});
+
+/**
+ * INF-17029: a run ended by pkill on its command text ended 255, with no line saying a signal
+ * ended it, in one batch run's Linux tests. The signal reaches the outer wrapper and the run
+ * together, and on Linux bash's wait can collect the ended run and then jump out to its trap
+ * before it saves the status. So such a run ends with the signal's own status, and any other
+ * run a signal reaches still ends with its program's.
+ * Fixture: the real wrapper and native supervisor behind a launcher stand-in that admits every
+ * claim. The first case leaves the outer wrapper at idle priority on a processor a busy program
+ * holds, as a busy computer leaves it unscheduled inside its wait. Stopping it instead would
+ * interrupt that wait and lose nothing. On hosted Linux runners main's wrapper then ended 255 in
+ * 25 of 25 rounds under bash 5.1 and 18 of 25 under 5.2, so ten rounds let it pass about once in
+ * 300,000 runs of this test.
+ * Failure: a signalled run whose status bash lost ends 255 or unsaid, or a program that catches
+ * the signal and exits with its own status is reported as ended by the signal.
+ */
+describe("the load wrapper's status after an outside signal", () => {
+  function signalled(program: string) {
+    const dir = scratchDir("infinitary-load-signalled-");
+    const wrapper = standInWrapper(dir, "printf 'state: running\\nhold: stand-in\\n'");
+    const mark = `signalled-mark-${process.pid}-${Date.now()}`;
+    const child = spawn(
+      "/bin/bash",
+      [
+        wrapper,
+        ...["run", "--processors", "1", "--memory-mib", "64", "--", process.execPath, "-e"],
+        `${program};console.log(process.ppid);process.stdin.resume();process.stdin.on('end',()=>process.exit(0))`,
+        mark,
+      ],
+      { cwd: dir, env: hostEnv({ INFINITARY_LOAD_HOLD: "" }), stdio: "pipe" },
+    );
+    let output = "";
+    let errors = "";
+    child.stdout.on("data", (chunk) => {
+      output += chunk;
+    });
+    child.stderr.on("data", (chunk) => {
+      errors += chunk;
+    });
+    const ended = once(child, "exit").then(([code]) => code as number | null);
+    return {
+      child,
+      mark,
+      ended,
+      errors: () => errors,
+      /** The run's group leader, the supervisor, once its program is ready. */
+      leader: async () => {
+        await expect.poll(() => output, { timeout: 10_000 }).toMatch(/^\d+\n$/);
+        return Number(output);
+      },
+    };
+  }
+
+  // Linux alone collects the ended run in a wait its signal then interrupts, and alone has these
+  // scheduling commands.
+  it.runIf(process.platform === "linux")(
+    "ends 143 and says so when the signal and the run's end reach the wrapper together",
+    async () => {
+      const exec = promisify(execFile);
+      const cpu = /^Cpus_allowed_list:\s*(\d+)/m.exec(
+        readFileSync("/proc/self/status", "utf8"),
+      )?.[1];
+      if (cpu === undefined) throw new Error("no processor to share");
+      const results: { code: number | null; errors: string }[] = [];
+      for (let round = 0; round < 10; round++) {
+        const run = signalled("");
+        let busy: ReturnType<typeof spawn> | undefined;
+        try {
+          const leader = await run.leader();
+          const outer = String(run.child.pid);
+          await exec("taskset", ["-cp", cpu, outer]);
+          await exec("chrt", ["--idle", "-p", "0", outer]);
+          busy = spawn(
+            "taskset",
+            ["-c", cpu, "/bin/bash", "-c", "echo busy; while :; do :; done"],
+            {
+              stdio: ["ignore", "pipe", "inherit"],
+            },
+          );
+          if (busy.stdout) await once(busy.stdout, "data");
+          await exec("pkill", ["-TERM", "-f", run.mark]);
+          await expect
+            .poll(
+              async () => {
+                const rows = await readProcesses();
+                const row = rows?.find((each) => each.pid === leader);
+                return rows != null && (row === undefined || row.exited === true);
+              },
+              { timeout: 10_000 },
+            )
+            .toBe(true);
+          busy.kill("SIGKILL");
+          results.push({ code: await run.ended, errors: run.errors() });
+        } finally {
+          busy?.kill("SIGKILL");
+          run.child.stdin.end();
+          await run.ended;
+        }
+      }
+      expect(results).toEqual(
+        Array.from({ length: 10 }, () => ({
+          code: 143,
+          errors:
+            "ended: signal TERM from outside the program ended this run after its program started\n",
+        })),
+      );
+    },
+  );
+
+  it("keeps the program's own status when it catches the signal the wrapper passes on", async () => {
+    const run = signalled("process.on('SIGTERM',()=>process.exit(7))");
+    try {
+      await run.leader();
+      run.child.kill("SIGTERM");
+      expect(await run.ended).toBe(7);
+      expect(run.errors()).toBe("");
+    } finally {
+      run.child.stdin.end();
+      await run.ended;
+    }
   });
 });

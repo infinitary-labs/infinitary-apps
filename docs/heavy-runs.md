@@ -467,6 +467,8 @@ The program starts only once the outer wrapper answers with a WINCH signal (INF-
 Bash runs a trap in its `wait` builtin by jumping out of its bookkeeping of ended children, so a USR1 still pending as that wait reaps a quick run would lose the program's exit status, and the run would end 255 or 127 although its program passed; a busy computer that leaves the outer wrapper unscheduled between the signal and the program's end makes that happen.
 The group waits for the answer in short foreground pauses rather than in `wait`, since bash 3.2 can crash when a trap ends a `wait` just as it begins.
 An outer wrapper that ends, or gives no answer for about ten seconds, lets the program start without one, and WINCH is ignored by default, so an answer that comes after the program started changes nothing.
+The same loss can meet a signal from outside: `pkill -f` reaches the outer wrapper and the run together, and on Linux the wrapper's `wait` can collect the ended run and jump out to its trap before it saves the status, which happens when a busy computer leaves the wrapper unscheduled at that moment; a second `wait` would then answer 255 (INF-17029).
+Bash then still lists the ended run as running, which is how the wrapper knows; nothing can read that status any more, so the run ends with the signal's own status, such as 143, and prints its `ended:` line, even when its program caught the signal and ended itself at that same moment.
 A program's own crash or broken pipe is its own exit status and prints nothing.
 
 ## A task that moves

@@ -1168,7 +1168,7 @@ describe("Google content on a computer that runs work", () => {
   // INF-18496's review of INF-17555: an unreadable list "holds no device, yet loses none", so a
   // saved attachment due then "is tried again later" too, once the list reads again.
   it.each([LIST_FILE, ABILITIES_FILE])(
-    "keeps a saved attachment there to remove later while %s cannot be read",
+    "keeps the words and a saved attachment there to remove later while %s cannot be read",
     async (unreadable) => {
       const { google, at } = await withGoogle();
       const id = google.deliver({
@@ -1183,7 +1183,7 @@ describe("Google content on a computer that runs work", () => {
       await runThere(
         at,
         "t-lena",
-        `${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
+        `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}' && ${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
       );
       const { sessions: there, temp } = at.folders("t-lena");
       const handover = join(temp, "handover");
@@ -1204,16 +1204,16 @@ describe("Google content on a computer that runs work", () => {
         elsewhere: [{ conversations: 1, until: "reach" }],
       });
       expect(readdirSync(handover)).toHaveLength(1);
+      expect(filesHolding(there, LENA.subject)).not.toEqual([]);
 
       await at.restartHome(() => writeFileSync(file, saved));
       await expect.poll(() => at.home().devices.inReach(at.deviceId)).toBe(true);
       await expect
         .poll(async () => {
           await at.home().outsideData?.sweep();
-          return readdirSync(handover);
+          return [...readdirSync(handover), ...filesHolding(there, LENA.subject)];
         })
         .toEqual([]);
-      expect(filesHolding(there, LENA.subject)).toEqual([]);
     },
   );
 

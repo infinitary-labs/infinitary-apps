@@ -1507,6 +1507,13 @@ A check dealt into one job shares nothing and its job builds in its gate as befo
 When every job starts at once, the first job starts its parts later than it would building in its gate, by its upload's minutes and about a minute more, since its simulators no longer start during the build.
 Each placed guest runs simulators of only the devices its job holds.
 
+### What a phone's arrivals may cost
+
+A phone change keeps the UI thread free for touch (`docs/ios.md`, "What may run on the main thread"; `docs/android.md`, "What may run on the UI thread"), and two kinds of check hold it to that.
+A test on every change counts work and never reads a clock: how often Home and a card's page draw for each kind of arrival, how often a card's words are worked out and where, and what order the widget's saves leave.
+A new kind of arrival, or a new thing a card's page shows, adds its count beside those.
+A timed run is taken on request and gates nothing, since a runner's speed says nothing about a phone's: a change that may move the times takes it on the build before and the build after, back to back on the same quiet simulator or emulator, and its report gives both.
+
 ### The phone parts a request runs
 
 An affected request runs every part the change reaches, by the chooser's distances below; a default request and the phone release run every part.

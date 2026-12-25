@@ -1231,15 +1231,15 @@ extension PhoneCards {
             if session.cardDrafts.words[cardID]?.trimmingCharacters(in: .whitespacesAndNewlines) == prepared.words {
                 session.cardDrafts.type(cardID, words: "")
             }
-            if !prepared.photos.isEmpty { fieldPhotos[cardID] = [] }
+            if !prepared.photos.isEmpty { links.link(cardID, session).photos = [] }
             if !prepared.notes.isEmpty { session.cardDrafts.note(cardID, notes: []) }
         }
         let restore: (@MainActor () -> Void)? = prepared.clearsDraft ? { @MainActor in
             if !prepared.words.isEmpty && (session.cardDrafts.words[cardID]?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) {
                 session.cardDrafts.type(cardID, words: prepared.words)
             }
-            if !prepared.photos.isEmpty && (fieldPhotos[cardID]?.isEmpty ?? true) {
-                fieldPhotos[cardID] = prepared.photos
+            if !prepared.photos.isEmpty && links.link(cardID, session).photos.isEmpty {
+                links.link(cardID, session).photos = prepared.photos
             }
             if !prepared.notes.isEmpty && (session.cardDrafts.notes[cardID]?.isEmpty ?? true) {
                 session.cardDrafts.note(cardID, notes: prepared.notes)
@@ -1257,6 +1257,19 @@ extension PhoneCards {
             // The session now holds the card back while its change is out, or brings it back on a refusal.
             deck.hold.settled(cardID)
             keepDeckBodies()
+        }
+    }
+
+    /// The timed run's throw (`PhoneHoldProbe`): the calls a finger's drag and flick toward the main choice make.
+    func throwForProbe() {
+        let way: CGFloat = isRightToLeft ? -1 : 1
+        Task { @MainActor in
+            deckSwipeBegan()
+            for step in 1...16 {
+                deckSwiped(CGFloat(step) * 13 * way)
+                try? await Task.sleep(for: .milliseconds(8))
+            }
+            deckReleased(208 * way, 1400 * way)
         }
     }
 }

@@ -172,9 +172,10 @@ fun PhoneWorkspace(
     scene: CrewSceneHost = LocalContext.current.let { context -> remember(session) { CrewSceneHost(context, session) } },
 ) {
     val palette = LocalPalette.current
+    val drawn = LocalDrawn.current
+    SideEffect { drawn("workspace") }
     val reach by session.reach.collectAsState()
     val overTailscale by session.overTailscale.collectAsState()
-    val cards by session.cards.collectAsState()
     val notice by session.changeNotice.collectAsState()
     val arrival by session.notice.collectAsState()
     val density = LocalDensity.current
@@ -198,7 +199,7 @@ fun PhoneWorkspace(
     DisposableEffect(keeper) { onDispose { keeper.close() } }
     val typing = remember { CardTyping() }
     val fieldPhotos = remember(session) { CardFieldPhotos() }
-    LaunchedEffect(cards) { fieldPhotos.keepOnly(cards.filterNot { it.isPast }.mapTo(mutableSetOf()) { it.id }) }
+    LaunchedEffect(session) { session.cards.collect { cards -> fieldPhotos.keepOnly(cards.filterNot { it.isPast }.mapTo(mutableSetOf()) { it.id }) } }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     DisposableEffect(scene) { onDispose { scene.release() } }
     val google = remember(session) { home.google(session) }
@@ -271,7 +272,7 @@ fun PhoneWorkspace(
     val focus = rememberProjectFocus(session)
     // The message area's rounds are read for the project focus, as the iPhone's `conversationFocus`: a computer that
     // keeps no board names no project to read for, so the read takes every project's rounds.
-    val conversationFocus = if (focus.board == null) null else focus.focus
+    val conversationFocus = focus.conversation
     LaunchedEffect(session, conversationFocus) { session.focusConversation(conversationFocus) }
     val mac by session.mac.collectAsState()
     val worksOwnThemes by session.homeWorksOwnThemes.collectAsState()
@@ -300,7 +301,7 @@ fun PhoneWorkspace(
     LaunchedEffect(panels, servesPanels) { panels.run() }
     SideEffect { panels.focus = focus.focus }
     // The panels' own cards sit after the computer's cards; the project filter leaves them be, as the desktop's stack does.
-    val stage = focus.cards(onStage(cards)) + panels.stackCards
+    val stage by session.cards.collectPart(focus, panels) { cards -> focus.cards(onStage(cards)) + panels.stackCards }
     val stageIds = stage.map { it.id }
     SideEffect { keeper.onStage(stage) }
     val lastStage = remember(session) { arrayOf(stageIds) }
@@ -332,7 +333,8 @@ fun PhoneWorkspace(
     }
     LaunchedEffect(stageIds) { pastId?.let { if (it in stageIds) pastId = null } }
     val past = pastId?.let { id -> pastCards.firstOrNull { it.id == id } }
-    val homeStage = past?.let(::listOf) ?: stage
+    val pastStage = remember(past) { past?.let(::listOf) }
+    val homeStage = pastStage ?: stage
     // A call's voice runs its window moves on this window's stack (docs/live-voice.md, "From a phone").
     val voiceMover = remember(session) { PhoneVoiceMover(session, scope) }
     SideEffect {

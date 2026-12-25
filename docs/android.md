@@ -302,6 +302,19 @@ With animations removed in the system's settings the card stays put and darkens 
 While the deck moves it asks the display for the rate the crew scene's level allows (`View.requestedFrameRate` on Android 15 and later, "The crew scene"), at most 30 a second on the still level, and the Undo ring redraws no faster.
 `PhoneSwipeToDecideTest` checks the resolver on real card shapes with bounded checks of both safety rules, `PhoneCardDeckOrderTest` a bounded check of the deck's order and of cancelled flights, `CardDeckTest` the switch and a throw held, taken back and sent in light, dark and Arabic, and the `cards-swipe` part (`CardsSwipeJourney`) the iPhone journey's steps on a phone and the tablet.
 
+### What may run on the UI thread
+
+Android keeps the rules `docs/ios.md`, "What may run on the main thread", gives with their reasons: when something arrives or a choice is sent, the UI thread only takes in values worked out elsewhere, and a card on screen draws again only when it changes.
+
+- `PhoneFrame.decode` parses a frame and decodes its payload on a worker thread, works out each new card's title, labels and endings there (`PhoneCardWorded`), and keeps a card equal to the one the session holds, so its page, compared by identity, is skipped.
+- A page reads its own part of a session record through `collectPart`, never the whole record: each record holds every card's words, notes, threads or tasks and changes with any of them.
+  A composable that shows one card's thread, one task's key or whether anything is there reads exactly that.
+- The workspace holds the project focus as one object whose parts tell their readers apart (`ProjectFocus`), and its stage as a list that changes only when a card on it does, so a task update that moves no count or card on screen draws neither the workspace nor a card's page.
+- The widget's record is saved on a thread of its own ("The home screen widget").
+
+`PhoneArrivalDrawsTest` counts the draws of the workspace and of each card's page (`LocalDrawn`) in the row and in Swipe to decide's deck: a task update, an activity line and a message on another card draw neither, a new card draws the workspace and not the page on screen, and a message on the card on screen or a change to it draws its page.
+The timed run on request is the `cardArrives` and `choiceSent` journeys of `android/benchmark`, on a list of 46 open cards, 0.93 MB (`docs/android-build.md`, "Frame timing"); take it on the build before a change and the build after it, back to back on the same emulator, and hold each to 16.7 ms.
+
 ### Tasks, Activity and the record
 
 The bar's strip is Material 3's connected button group: Home, Tasks and Activity, each an icon with its name read aloud.
@@ -606,6 +619,8 @@ The record is the iPhone's `PhoneGlance`, ported to the kit with its version, li
 The widget draws the app's record and takes the push record only when it names the same computer and its facts are newer (`PhoneGlance.shown`).
 `PhoneGlanceStore` keeps each slot as one file in the no-backup folder, `glance-app.sealed` and `glance-push.sealed`, sealed with AES-GCM under a key Android Keystore makes and never lets out (`KeystoreSeal`, alias `infinitary-glance`, as the card alerts' record uses it under its own alias), and writes each whole before it takes its place; a file the key no longer opens reads as none and is deleted.
 While a joined computer shows and its board is read, each change of what the record holds writes the app slot and redraws the widget (`PhoneGlanceWriter`); a widget whose Glance session is still open reads the record again on each write, since Glance only recomposes an open session, and going to the background writes it once more; a record equal to the last written asks for no redraw.
+The changes are made one at a time on a thread of their own, in the order they were asked (`PhoneGlanceSaves`), since Android Keystore can keep its caller waiting: facts still waiting when newer ones come are never written, and a removal is never followed by an older save.
+A push's message is held open until its facts are kept, since Android may end the process once it returns.
 The board changes at every push while the crew works and the record is worked out over every task, so the app works it out and compares it off the main thread (`PhoneHome.watchGlance`).
 Each write is stamped with the last time the computer was heard, never later than the write.
 Leaving or forgetting the computer shown, showing none at launch and the computer removing the phone write a record that names no computer and empty the push slot; forgetting a computer that is not shown empties only what names it.
@@ -619,7 +634,7 @@ The app's activity is exported, so another app can send it such a link too; it o
 Titles must not show on a locked phone, so the widget is a home screen widget only, and on Android 16 and later it also declares `not_keyguard`, which keeps it off the lock screen's widget area.
 
 Glance draws at most ten children in a row or column and leaves the rest out without a word, so the large size nests its rows in columns of their own; it takes no tint on a background picture, so the message box's outline is a box in the line color around a box in the widget's color; and it has no canvas, so the first mate is three tinted bitmaps.
-`PhoneGlanceTest` covers the record's shape and version, its limits, what it holds of the recorded board and in what order, which slot the widget draws, that the push slot keeps only newer facts of the computer shown, and the links; `PhoneGlanceRulesTest` runs every case up to a small bound of which slot the widget draws, which push the slot keeps, and that each card and task link reads back as its ids; `PhonePushesTest` covers the facts a sealed push and withdrawal carry; `PhoneGlanceWriterTest` covers the sealed file, a key that no longer opens it, the stamp, one redraw for the same facts, and what Leave and forgetting another computer write.
+`PhoneGlanceTest` covers the record's shape and version, its limits, what it holds of the recorded board and in what order, which slot the widget draws, that the push slot keeps only newer facts of the computer shown, and the links; `PhoneGlanceRulesTest` runs every case up to a small bound of which slot the widget draws, which push the slot keeps, and that each card and task link reads back as its ids; `PhoneGlanceSavesTest` runs every order of up to four changes to the record against the record the same changes made at once would leave; `PhonePushesTest` covers the facts a sealed push and withdrawal carry; `PhoneGlanceWriterTest` covers the sealed file, a key that no longer opens it, the stamp, one redraw for the same facts, and what Leave and forgetting another computer write.
 `WidgetPicturesTest` draws each size in light, dark, Arabic and 200% text, the first mate at rest, the join line and the picker's preview.
 The `widget` part (`WidgetJourney`) reads Android's record of the provider, places the widget through the emulator's own launcher, sees it say to join before a join and with the sample open, reads a waiting card's title and the waiting total from it once joined, opens that card with a tap, sees a new card reach it with no refresh, opens the card, task and message links, refuses a card link naming an unknown computer, checks that the sealed file holds no title, and sees Leave empty it.
 The launcher places the widget at its small size, so the journey opens the task and message links the medium and large sizes carry rather than tapping their rows.

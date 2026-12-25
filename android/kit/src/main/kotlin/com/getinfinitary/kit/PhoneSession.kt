@@ -685,7 +685,7 @@ class PhoneSession(
                     if (welcomed) { hear(); framed = now() }
                     continue
                 }
-                val frame = PhoneFrame.decode(whole, pending.toMap(), decoding, _mac.value.name)
+                val frame = PhoneFrame.decode(whole, pending.toMap(), decoding, _mac.value.name, syncedCards)
                 if (current != generation) break
                 receive(frame, socket)
                 if (frame.kind == "welcome") welcomed = true

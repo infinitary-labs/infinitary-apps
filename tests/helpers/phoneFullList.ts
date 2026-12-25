@@ -1,0 +1,103 @@
+import type { Core } from "@core/index";
+import { seedTask } from "@core/tasks/seedTask";
+import { clearPhoneCards } from "./phoneCrewCards";
+import { revisedCardBody } from "./phoneRevisedCard";
+
+/**
+ * The body sizes, in KB, of a long card list read from a real record for sizes only (INF-17652): 46 open cards, 14 of
+ * them put aside, 0.93 MB in all, bodies of 9 KB at the median and 69 KB at most. The front eleven are the ones a run
+ * decides, at the size of `revisedCardBody`.
+ */
+const BEHIND_KB = [
+  5, 5, 6, 6, 7, 7, 8, 8, 8, 9, 9, 9, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 36, 44, 69, 12,
+  20, 28, 34, 40, 46, 52, 60,
+];
+const ASIDE = 14;
+const FRONT = 11;
+const LINE = `<p>${"The harbour log and the tide table agree on this reading. ".repeat(16)}</p>\n`;
+
+/** The card list of the timed run on request (docs/ios.md, "What may run on the main thread"), and what arrives on it. */
+export function phoneFullList(core: Core) {
+  const cards = core.services.supervisor.cards;
+  let raised: { task: string; card: string }[] = [];
+  let count = 0;
+  const raise = (body: string) => {
+    const n = ++count;
+    const task = seedTask(core.services.tasks, {
+      id: `full-list-${n}`,
+      title: `Chart harbour approach ${n} before the storm season`,
+      status: "idle",
+    });
+    const card = cards.emitCrewmateCard(
+      task.id,
+      {
+        id: `full-list-${n}`,
+        title: `Harbour approach ${n}: pick how the pilots hear of a changed channel`,
+        body,
+        actions: [
+          { id: "later", label: "File it for later" },
+          { id: "not-now", label: "Not now" },
+          { id: "start", label: "Start this fix", default: true },
+        ],
+      },
+      task.title,
+      "Opus 5.5",
+      "on Mac mini",
+    );
+    cards.closeOut({ kind: "crewmate", taskId: task.id }, "idle");
+    cards.flushBroadcast();
+    raised.push({ task: task.id, card });
+    return card;
+  };
+  const clear = async () => {
+    await clearPhoneCards(core);
+    // Closing a crewmate's decision only puts it aside, so its author withdraws each one, which takes it off the list.
+    for (const { task, card } of raised)
+      if (cards.chosenAction(card) === undefined)
+        core.services.supervisor.closeCard(card, { kind: "crewmate", taskId: task }, "Full list");
+    raised = [];
+  };
+  // Answers nothing required, so a throw toward the main choice decides it.
+  const front = () => revisedCardBody("folded-marked").replaceAll(" required", "");
+  return {
+    async command(command: string): Promise<unknown> {
+      // A thread message on the card named, or on one put aside that no phone shows.
+      const thread = /^POST full-list-thread(?::(.+))?$/.exec(command);
+      if (thread) {
+        cards.addMessage(thread[1] ?? raised[0].card, "crewmate", "I read the harbour log again.");
+        return { ok: true };
+      }
+      switch (command) {
+        case "POST full-list": {
+          await clear();
+          for (const [n, kb] of BEHIND_KB.entries()) {
+            const card = raise(LINE.repeat(Math.ceil((kb * 1000) / LINE.length)));
+            if (n < ASIDE) cards.setMinimized(card, true);
+          }
+          const shown = Array.from({ length: FRONT }, () => raise(front()));
+          const list = await core.dispatch("inf:cards:list", []);
+          return { shown, cards: list.length, bytes: Buffer.byteLength(JSON.stringify(list)) };
+        }
+        case "POST full-list-clear":
+          await clear();
+          return { ok: true };
+        case "POST full-list-card":
+          return { card: raise(front()) };
+        case "POST full-list-line":
+          core.services.tasks.turns.recordReport(raised[0].task, {
+            text: "Read the pier's own copy of the tide table and compared it line by line.",
+            summary: "Compared the pier's tide table",
+          });
+          return { ok: true };
+        case "POST full-list-choices":
+          // What each card a run decided was closed with, in the order they were raised.
+          return raised.flatMap(({ card }) => {
+            const action = cards.chosenAction(card);
+            return action === undefined ? [] : [{ card, action }];
+          });
+        default:
+          return undefined;
+      }
+    },
+  };
+}

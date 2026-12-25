@@ -43,6 +43,9 @@ const GAME = "Play the face and hum game";
 const OTHER = "Pick a name for the game";
 
 const SENT = "https://example.com/rules";
+/** What the card writes once its read is answered, or held. */
+const READ = "press read";
+const READ_HELD = `${READ} refused`;
 const SENDER = `<p>Read <a id="sent" href="${SENT}">the rules</a>.</p>
 <button id="open" type="button">Start microphone</button>
 <button id="made" type="button">Open a made address</button>
@@ -509,8 +512,8 @@ test("a card that used the microphone sends nothing on its own, and opens only t
   await expect(shownCard(page, GAME)).toBeVisible();
 
   await pressKey(cardBody(page, GAME).locator("#read"), "Enter");
-  await expect(said).toContainText("press read");
-  await expect(said).not.toContainText("press read refused");
+  await expect(said).toContainText(READ);
+  await expect(said).not.toContainText(READ_HELD);
 
   await pressKey(cardBody(page, GAME).locator("#made"), "Enter");
   await frameGesturesDecided(page);

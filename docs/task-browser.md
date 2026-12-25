@@ -1446,7 +1446,28 @@ It also holds a listed name and a name under a listed suffix tunnelling to their
 `taskBrowsers.reading.test.ts` also holds public websites through the guard and its refusals' words, each kind of answer's lead among them, and the certificate, sign-in box and client certificate refusals.
 `taskBrowsers.view.test.ts` holds a second page opening, taking the crewmate's commands, each page's refs refused on the other, switching back and closing itself, the two-page cap and a refused popup, the captain's pick of a page and the view following the current page.
 `taskBrowsers.signIns.test.ts` holds a browser handed back keeping only what the task needs: no query, no error words, no typed text the crewmate did not type and no picture of it, while what the crewmate types itself reads back until the captain holds the page again.
-`taskBrowsers.keys.test.ts` holds a key the page shows after a handback reading as `[key hidden]` in a text line, a control's name and description, a full passage, the title and address, the pages list, a dialog, a refused choice's options, a link's address and the network list, never found by a search or a wait, refusing every picture, a link whose host looks like a key still read without its query, and a browser never handed back reading it as it is; and a console's made-up one-time keys under their labels reading hidden in the outline, Point at's names, a dialog and the title, never found or photographed, while the page's other words read, and a key the crewmate typed itself reading as its own, hidden, with a picture refused for the key alone; and a page of recovery codes the same way, with a button beside each that copies it.
+`taskBrowsers.keys.test.ts` holds a key the page shows after a handback reading as `[key hidden]` in a text line,
+a control's name and description,
+a full passage,
+the title and address,
+the pages list,
+a dialog,
+a refused choice's options,
+a link's address and the network list,
+never found by a search or a wait,
+refusing every picture,
+a link whose host looks like a key still read without its query,
+and a browser never handed back reading it as it is;
+and a console's made-up one-time keys under their labels reading hidden in the outline,
+Point at's names,
+a dialog and the title,
+never found or photographed,
+while the page's other words read,
+and a key the crewmate typed itself reading as its own,
+hidden,
+with a picture refused for the key alone;
+and a page of recovery codes the same way,
+with a button beside each that copies it.
 `taskBrowsers.downloadKeys.test.ts` holds a download with a key reaching the crewmate as a copy without it,
 whether the captain or the returned browser started it,
 the whole file on a card that names the copy,
@@ -1458,7 +1479,11 @@ which stays whole for a card;
 on made-up keys,
 and ordinary files read as they are.
 `keyShapes.test.ts` holds the shapes on made-up keys (`tests/helpers/madeUpKeys.ts`): long keys hidden anywhere, a hexadecimal secret only after a label, nearly every made-up key hidden anywhere and all but a few in thousands after a label, every hexadecimal one included, ordinary words, a token's own name and an address's other pieces reading, and how far a label reaches.
-`recoveryCodes.test.ts` holds made-up recovery codes in the shapes and page layouts sites use never reading, and a codes page's other words, dates and short numbers, and a page naming no codes, reading as they are.
+`recoveryCodes.test.ts` holds made-up recovery codes in the shapes and page layouts sites use never reading,
+and a codes page's other words,
+dates and short numbers,
+and a page naming no codes,
+reading as they are.
 `docs/axi-commands.md` ("Tests") holds the command, its channel and its process; `crewmateTaskTools.test.ts` that no crewmate is served a browser tool, and `cardActions.browser.test.ts` that a task on this Mac gets its own browser's command and prompt line and an app without one gives none.
 `taskBrowsers.view.test.ts` also holds the captain's side: the fact and its action line, pictures to a watcher, the idle stop held while watched, Stop browser and Open again.
 It also holds a page kept with its task: a page open at the quit read as stopped by it after the restart and opened again there, a stopped page's reason kept and forgotten at the task's close; and a page nothing answers at: one wake name for each outage, ended once the address answers, and only an address the crewmate opened on this computer checked.

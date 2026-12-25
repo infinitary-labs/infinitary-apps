@@ -192,7 +192,7 @@ it("leaves the folder of a working copy git is still making while a fetch's clea
   byHand(project, "config", "maintenance.strategy", "geometric");
   const starting = join(project, ".git/worktrees/starting");
   await withWorktreeFiles(project, async () => {
-    mkdirSync(starting);
+    mkdirSync(starting, { recursive: true });
     await fetched(project);
     // The pass outside the queue ends while the add still holds it; the other waits for the add.
     await vi.waitFor(() => expect(cleanupsEnded()).toBe(1), { interval: 50 });

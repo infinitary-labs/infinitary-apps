@@ -864,6 +864,13 @@ export type TaskDelivery = {
    * them for the crewmate, absent otherwise.
    */
   ciWatch?: CiWatch;
+  /**
+   * Set when that watch ended at its bound with checks still running, and
+   * the crewmate was told: those checks running on start no watch and send
+   * no notice (`checksToldRunning.ts`). A new check or a changed result
+   * does; a new version or a finished run drops it.
+   */
+  ciToldRunning?: ChecksToldRunning;
   /** The Batch check cell's reading; the name is the one saved records carry. */
   queueStatus?: import("@shared/batches").BatchCheckFact;
   /**
@@ -1038,6 +1045,12 @@ export type CiWatch = {
   failureSeen?: boolean;
   /** The queue's account of this watch (`WatchQueue`); absent on a watch saved before the app kept it. */
   queue?: WatchQueue;
+};
+
+/** The version whose checks still ran at the watch's bound, and each check as the crewmate last heard it. */
+export type ChecksToldRunning = {
+  head: string;
+  checks: { name: string; state: string; manual?: boolean }[];
 };
 
 export type TaskRecord = {

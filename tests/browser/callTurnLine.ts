@@ -27,16 +27,27 @@ export const words = (text: string, over: Partial<CallTurn["words"][number]> = {
   ...over,
 });
 
-export const shared = (turn: CallTurn, said = ""): SharedCall => ({
+/** A turn as the page holding the call draws it, opened after a record kept at `after`. */
+export const drawnTurn = (turn: CallTurn, said = "", after = 0): DrawnTurn => ({
+  turn,
+  after,
+  openedAt: Date.now(),
+  heard: true,
+  said,
+});
+
+export const sharedTurns = (...turns: DrawnTurn[]): SharedCall => ({
   callId: "call-1",
   state: "live",
   liveSince: Date.now(),
   muted: false,
   heldOpen: false,
-  working: turn.working ? 1 : 0,
-  turns: [{ turn, after: 0, openedAt: Date.now(), heard: true, said } satisfies DrawnTurn],
+  working: turns.filter((one) => one.turn.working).length,
+  turns,
   armed: null,
 });
+
+export const shared = (turn: CallTurn, said = ""): SharedCall => sharedTurns(drawnTurn(turn, said));
 
 export const strip = "[data-last-turn] [data-round]:not([data-outgoing])";
 export const find = (selector: string) => document.querySelector<HTMLElement>(selector);
@@ -55,10 +66,17 @@ export function inSight(node: HTMLElement, end: "first" | "last"): boolean {
 
 /** The window, open and following the call another page holds. */
 export async function openFollowing(prepare: (bridge: FakeBridge) => void = () => {}) {
-  const bridge = fakeBridge(subscribed(freshHome()));
+  await openSize();
+  return follow(fakeBridge(subscribed(freshHome())), prepare);
+}
+
+/** Opens the window over `bridge` at the size it has, and waits until it follows a call. */
+export async function follow(
+  bridge: FakeBridge,
+  prepare: (bridge: FakeBridge) => void = () => {},
+): Promise<FakeBridge> {
   bridge.answer("inf:call:shown", { shown: true });
   prepare(bridge);
-  await openSize();
   await openWindow(bridge);
   // A call pushed before the window has drawn and asked for one is lost, or its first answer clears it.
   await expect.poll(() => find("[data-call-start]")).not.toBeNull();

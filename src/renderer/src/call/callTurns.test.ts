@@ -80,6 +80,13 @@ describe("the captain's words in a turn (rules 3, 4 and 5)", () => {
     expect(turnWords({ ...added, closed: "quiet" })).toMatchObject({ parts, arriving: false });
   });
 
+  it("still arrive after their turn closed, until the provider wrote them all", () => {
+    const closed = (settled: boolean) =>
+      turnWords(turn({ closed: "typed", words: [word("i1", "And put the rel", { settled })] }));
+    expect(closed(false).arriving).toBe(true);
+    expect(closed(true).arriving).toBe(false);
+  });
+
   it("are the words as heard where a press took them, which opens no request", () => {
     expect(
       turnWords(
@@ -204,6 +211,33 @@ describe("a turn's place among the recorded rounds", () => {
     expect(place([{ id: "typed", at: 5 }], spoke)).toEqual(["typed", "c.1()"]);
   });
 
+  it("holds after a sound no words came of, which is let go", () => {
+    const now = { recorded: 0, at: 1 };
+    const steps = [
+      turn({ key: "c.1", hearing: true }),
+      turn({ key: "c.1", closed: "quiet" }),
+      turn({ key: "c.2", closed: "quiet", words: [word("i1", "How are you?")] }),
+      turn({ key: "c.3", requests: [{ id: "r1", text: "Show me the next.", open: true }] }),
+    ];
+    const live = steps.reduce<DrawnTurn[]>((held, one) => turnTaken(held, one, now), []);
+    expect(live.map((one) => one.turn.key)).toEqual(["c.2", "c.3"]);
+    expect(place([{ id: "asked", at: 5, turn: "c.3" }], [...turnsAfterRecord(live, 5)])).toEqual([
+      "c.2()",
+      "c.3(asked)",
+    ]);
+  });
+
+  it("holds above its own press as its words are written after it", () => {
+    const pressing = turn({ presses: [{ id: "p1", move: "card.press" }] });
+    const pressed = turnTaken([], pressing, { recorded: 1, at: 1 });
+    const written = turnTaken(
+      turnsAfterRecord(pressed, 5),
+      { ...pressing, words: [word("i1", "Ship it.", { sent: true })] },
+      { recorded: 5, at: 2 },
+    );
+    expect(place([{ id: "press", at: 5 }], written)).toEqual(["c.1()", "press"]);
+  });
+
   it("leaves no row for a sound no words came of, and waits for words the provider still writes", () => {
     expect(turnDrawn(drawn(turn({ closed: "quiet" })))).toBe(false);
     expect(turnDrawn(drawn(turn({ hearing: true })))).toBe(true);
@@ -225,8 +259,12 @@ it("settles every turn as its call ends, its voice's line at the last word heard
     ),
   ]);
   expect(ended?.turn).toMatchObject({ hearing: false, closed: "ended", voice: { ended: "cut" } });
+  expect(ended?.turn.words).toEqual([word("i1", "And then")]);
   expect(ended && turnWords(ended.turn).arriving).toBe(false);
   expect(ended && turnLine(ended)).toEqual({ kind: "said", text: "Three tasks", arriving: false });
+  // The provider took a sound and never wrote it: nothing of it is left to draw.
+  const [silent] = turnsEnded([drawn(turn({ words: [word("i1", "", { settled: false })] }))]);
+  expect(silent && turnDrawn(silent)).toBe(false);
 });
 
 // `call-turns.md`: "An older home sends no turn ..., and a newer window keeps

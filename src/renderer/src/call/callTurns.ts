@@ -10,13 +10,18 @@ import { wordEnds } from "../design/core/wholeWords";
  * the recorded rounds. It draws nothing and keeps nothing.
  */
 
-/** The turns with `turn` as it now stands: its own place kept, or last when it is new. */
+/**
+ * The turns with `turn` as it now stands: its own place kept, or last when it
+ * is new. One that closed holding nothing, a sound with no words, is let go:
+ * it draws no round and would take one of the few places kept.
+ */
 export function turnTaken(
   turns: readonly DrawnTurn[],
   turn: CallTurn,
   now: { recorded: number; at: number },
 ): DrawnTurn[] {
   const held = turns.find((one) => one.turn.key === turn.key);
+  if (turn.closed && isEmpty(turn)) return turns.filter((one) => one !== held);
   if (!held)
     return [
       ...turns,
@@ -35,8 +40,12 @@ export function turnTaken(
 /** The captain spoke in the turn: the app hears them, or the provider took words it has yet to write. */
 const spokenIn = (turn: CallTurn): boolean => turn.hearing || turn.words.length > 0;
 
+/** A word the provider wrote nothing for is no word; one it still writes may be. */
 const isEmpty = (turn: CallTurn): boolean =>
-  turn.words.length === 0 && turn.requests.length === 0 && !turn.voice;
+  turn.words.every((word) => word.settled && !word.text.trim()) &&
+  turn.requests.length === 0 &&
+  turn.presses.length === 0 &&
+  !turn.voice;
 
 /**
  * The turns with a new round recorded. A typed message closes one turn and
@@ -165,14 +174,17 @@ export function turnWords(turn: CallTurn): { parts: TurnPart[]; text: string; ar
   };
   const sent = turn.words.filter((word) => word.sent && word.text.trim());
   // A press takes words with no request of its own, so the words as heard are all that say them.
-  if (turn.requests.length > 0 && (turn.presses.length === 0 || sent.length === 0))
-    for (const request of turn.requests) add(request.text, false);
+  const asked = turn.requests.length > 0 && (turn.presses.length === 0 || sent.length === 0);
+  if (asked) for (const request of turn.requests) add(request.text, false);
   else for (const word of sent) add(word.text, !word.settled);
   for (const word of turn.words) if (!word.sent) add(word.text, true);
   return {
     parts,
     text: parts.map((part) => part.text).join(""),
-    arriving: !turn.closed && parts.some((part) => part.dim),
+    // The provider may still write a turn's words after it closed.
+    arriving:
+      (!turn.closed && parts.some((part) => part.dim)) ||
+      turn.words.some((word) => !word.settled && !(asked && word.sent)),
   };
 }
 
@@ -209,6 +221,32 @@ export function turnDrawn(one: DrawnTurn): boolean {
 export type PlacedTurn<R> = { turn: string; parts: R[]; live?: DrawnTurn };
 export type Placed<R> = { round: R } | PlacedTurn<R>;
 
+/** A message the captain took back: its id where the page knows it, and its words. */
+export type TakenBack = { ask?: string | undefined; text: string };
+
+/**
+ * A live turn without the requests the captain took back: what it still asks
+ * is all it says and waits for. One with nothing else left stays as it is,
+ * and its recorded round says it was reverted.
+ */
+function withoutTakenBack(one: DrawnTurn, back: readonly TakenBack[]): DrawnTurn {
+  const kept = [...one.turn.requests];
+  for (const { ask, text } of back) {
+    const at = kept.findLastIndex((request) =>
+      ask && request.ask ? request.ask === ask : request.text.trim() === text.trim(),
+    );
+    if (at >= 0) kept.splice(at, 1);
+  }
+  if (kept.length === 0 || kept.length === one.turn.requests.length) return one;
+  const { answer, ...turn } = one.turn;
+  const working = kept.some((request) => request.open);
+  return {
+    ...one,
+    // With a request still open, the answer that came is the reverted one's.
+    turn: { ...turn, requests: kept, working, ...(answer && !working ? { answer } : {}) },
+  };
+}
+
 /** The key a turn's one round draws under for its whole life, recorded or not. */
 export const turnKey = (turn: string): string => `call:${turn}`;
 
@@ -225,6 +263,7 @@ export function placeTurns<R>(
     at?: number | undefined;
     turn?: string | undefined;
     ask?: string | undefined;
+    takenBack?: TakenBack | undefined;
   },
 ): Placed<R>[] {
   const placed: Placed<R>[] = [];
@@ -251,6 +290,10 @@ export function placeTurns<R>(
     else placed.push({ round });
   }
   for (const one of waiting) place(one.turn.key);
+  for (const entry of byTurn.values()) {
+    const back = entry.parts.flatMap((round) => facts(round).takenBack ?? []);
+    if (entry.live && back.length > 0) entry.live = withoutTakenBack(entry.live, back);
+  }
   return placed.filter(
     (entry) => "round" in entry || entry.parts.length > 0 || (entry.live && turnDrawn(entry.live)),
   );

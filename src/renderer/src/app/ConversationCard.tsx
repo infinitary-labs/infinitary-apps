@@ -36,6 +36,7 @@ import {
   conversationReadingPlaceId,
   keepConversationVisit,
   keptConversationVisit,
+  useConversationReads,
 } from "./conversationVisit";
 import { MateMark } from "./LastTurn";
 import { conversationHeading } from "./lastTurnWords";
@@ -88,6 +89,7 @@ function shownRounds(
   return placeTurns([...rounds].reverse(), live, (round) => ({
     at: round.at,
     turn: round.kind === "message" ? round.callTurn : undefined,
+    ...(round.kind === "message" && round.takenBack ? { takenBack: { text: round.you } } : {}),
   })).map((entry) => {
     if ("round" in entry) return { id: entry.round.id, at: entry.round.at, round: entry.round };
     const parts = entry.parts.flatMap((part) => (part.kind === "message" ? [part] : []));
@@ -335,13 +337,15 @@ function TurnView({
   const takenBack = parts.length > 0 && standing.length === 0;
   const spoken = live && !takenBack ? turnWords(live.turn) : null;
   const line = live ? turnLine(live) : null;
-  const replies = parts.flatMap((part) => (part.reply ? [{ id: part.id, reply: part.reply }] : []));
+  // A request the captain took back says nothing beside one that stands.
+  const said = takenBack ? parts : standing;
+  const replies = said.flatMap((part) => (part.reply ? [{ id: part.id, reply: part.reply }] : []));
   const busy = live ? live.turn.working : working;
   return (
     <>
       {spoken && !spoken.text && !live?.heard ? null : (
         <You
-          words={(takenBack ? parts : standing).map((part) => part.words ?? part.you).join(" ")}
+          words={said.map((part) => part.words ?? part.you).join(" ")}
           parts={spoken?.parts}
           hearing={live?.turn.hearing === true && !spoken?.text}
           spoken
@@ -655,6 +659,11 @@ export function ConversationCard({
   loadedRef.current = loaded;
   /** Where the reader stood from the foot before an older page was read in above. */
   const fromFoot = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (!shown) return;
+    useConversationReads.setState({ view });
+    return () => useConversationReads.setState({ view: null });
+  }, [view, shown]);
   const drawn = useRef(false);
   /** The round to bring into view once the rounds are drawn: set on each open and on each view press. */
   const landing = useRef<Landing | null>(visit ? null : landingOf(entry));

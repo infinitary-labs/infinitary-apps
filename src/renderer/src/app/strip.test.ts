@@ -2,7 +2,7 @@ import type { DrawnTurn } from "@shared/callShare";
 import type { ConversationRound } from "@shared/conversation";
 import type { LastTurn } from "@shared/lastTurn";
 import { describe, expect, it } from "vitest";
-import { shownStrip, stripRoundHeight } from "./strip";
+import { newestTurn, shownStrip, stripRoundHeight } from "./strip";
 
 /**
  * Intent: INF-6337's plan, the captain's Approve and build: the strip keeps
@@ -103,6 +103,33 @@ describe("a call's turn on the strip", () => {
       id: second.id,
       round: { you: "What is waiting? Only the cards.", reply: { text: "Two cards wait." } },
     });
+  });
+
+  it("leaves a request the captain took back out of its words, its work and its answer", () => {
+    const undone = { reply: { text: "Nothing to undo." }, takenBack: true as const };
+    const back = { ...second, ...undone } as ConversationRound;
+    const both = live({
+      requests: [
+        { id: "r1", ask: "ask-1", text: "What is waiting?", open: true },
+        { id: "r2", ask: "ask-2", text: "Only the cards.", open: false },
+      ],
+      answer: "Nothing to undo.",
+    });
+    const [round] = shownStrip(page(back, first, reminded), true, [both]);
+    expect(round).toMatchObject({
+      kind: "turn",
+      round: { you: "What is waiting?", reply: null },
+      live: { turn: { working: true, requests: [{ id: "r1" }] } },
+    });
+    expect(round?.kind === "turn" && round.live?.turn.answer).toBeUndefined();
+    expect(round?.kind === "turn" && round.round?.takenBack).toBeUndefined();
+  });
+
+  it("stays the overlay's newest turn past a card answered by hand, until a message is newer", () => {
+    const byHand: ConversationRound = { ...gotIt, id: "o:9", at: 6_000 };
+    expect(newestTurn(page(byHand, reminded), [live()])?.key).toBe("call:c.1");
+    const typed = { ...reminded, id: "a:9", at: 7_000 };
+    expect(newestTurn(page(typed, byHand, reminded), [live()])).toBeUndefined();
   });
 
   it("draws the button its voice pressed as its own row under its bubble, at rest and under a card", () => {

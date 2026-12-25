@@ -13,8 +13,9 @@ import {
 /**
  * Formal verification, bounded check (INF-15922's approved plan, rules 1, 5
  * and 8): the first mate's computer's own turn rule and the window's own
- * placing, over every order of up to five of the steps below, the record
- * reaching the window after any of them.
+ * placing, over every order of up to five of the steps below, from a call's
+ * start and after a sound no words came of, the record reaching the window
+ * after any of them.
  *
  * - A turn is one round with one key for its whole life, and drawn rounds
  *   never change places.
@@ -35,11 +36,14 @@ const STEPS = [
   "answers",
   "voice",
   "types",
+  "presses",
   "recorded",
   "quiet",
 ] as const;
 type Step = (typeof STEPS)[number];
 const LONGEST = 5;
+/** Where a call stands before the steps: just begun, or after a sound no words came of. */
+const STARTS: readonly (readonly Step[])[] = [[], ["speaks", "stops", "quiet"]];
 
 class World {
   readonly core = new CallTurns("c.");
@@ -109,6 +113,12 @@ class World {
         this.saved.push({ id: `t${++this.count}`, at, text: "typed" });
         this.step({ at, kind: "typed" });
         return true;
+      case "presses": {
+        const id = `p${++this.count}`;
+        this.step({ at, kind: "press", id, move: "card.press" });
+        this.saved.push({ id, at, text: "pressed" });
+        return true;
+      }
       case "recorded": {
         const next = this.saved.find((one) => !this.read.includes(one));
         if (!next) return false;
@@ -162,7 +172,10 @@ function check(steps: readonly Step[]): boolean {
       .join(" ");
     const owed = world.core.all.flatMap((turn) => [
       ...turn.words.filter((word) => !word.sent).map((word) => word.text),
-      ...turn.requests.map((request) => request.text),
+      // Beside a press a turn shows its words as heard, a request's among them.
+      ...(turn.presses.length > 0 && turn.words.some((word) => word.sent)
+        ? turn.words.filter((word) => word.sent).map((word) => word.text)
+        : turn.requests.map((request) => request.text)),
     ]);
     for (const text of owed)
       expect(words.split(text).length - 1, `${said}: ${text} shows once`).toBe(1);
@@ -174,16 +187,16 @@ function check(steps: readonly Step[]): boolean {
 
 it(`draws each turn as one round that keeps its key and its place, in every order of up to ${LONGEST} steps`, () => {
   let checked = 0;
-  const walk = (steps: Step[]) => {
+  const walk = (steps: readonly Step[], left: number) => {
     for (const step of STEPS) {
       const next = [...steps, step];
       if (!check(next)) continue;
       checked += 1;
-      if (next.length < LONGEST) walk(next);
+      if (left > 1) walk(next, left - 1);
     }
   };
-  walk([]);
-  expect(checked).toBeGreaterThan(30_000);
+  for (const start of STARTS) walk(start, LONGEST);
+  expect(checked).toBeGreaterThan(100_000);
 });
 
 it("shows the voice's words as whole words that only grow, over every split of a reply's sound and every moment of it", () => {

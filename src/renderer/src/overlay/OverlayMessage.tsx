@@ -6,7 +6,7 @@ import { mainInputHeld } from "../app/composer";
 import { inputPlaceholder, useReturnToMessageKey } from "../app/HomePrompt";
 import { LastTurnRound, UNRECORDED } from "../app/LastTurn";
 import { useShellStore } from "../app/store";
-import { shownStrip } from "../app/strip";
+import { newestTurn } from "../app/strip";
 import { useMessageBoxCall } from "../app/useCallFace";
 import { mainDestination } from "../attachments/destinations";
 import { useFileIntake } from "../attachments/useFileIntake";
@@ -69,14 +69,14 @@ export function OverlayMessage({ alone }: { alone: boolean }) {
   const stripPage = useShellStore((s) => s.stripPage);
   const cards = useShellStore((s) => s.cards);
   const pressed = turns.some((one) => one.turn.presses.length > 0);
-  // A card answer the voice gave shows under its turn, which the record's newest page brings.
+  // A call held here places its turns after what the record's newest page holds, and
+  // a card answer the voice gave shows under its turn once that page brings it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: a changed card is a sign of a new answer
   useEffect(() => {
-    if (pressed) void useShellStore.getState().loadStripPage();
-  }, [pressed, cards]);
-  const newest =
-    turns.length > 0 ? shownStrip({ lastTurn, lastTurnSeq, stripPage }, true, turns)[0] : undefined;
-  const turn = newest?.kind === "turn" && newest.live ? newest : undefined;
+    if (onCall || pressed) void useShellStore.getState().loadStripPage();
+  }, [onCall, pressed, cards]);
+  const turn =
+    turns.length > 0 ? newestTurn({ lastTurn, lastTurnSeq, stripPage }, turns) : undefined;
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileDestination = useMemo(

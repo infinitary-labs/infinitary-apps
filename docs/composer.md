@@ -243,7 +243,15 @@ A round is one thing the captain did and what came back: a message and the reply
   Fading does not move focus, change the draft, or read the reply out again.
   The saved rounds are the two newest shown `captain_asks` rows, which leave out a message a call's finished request replaced (`shownAsk`; "The conversation" below), and the reply lines kept beside them (`TaskService.capture.setAskReply`, migration 68), read as the window opens and again after a spoken message (`inf:conversation:last-turn`, the older round as its `previous`).
 - **The conversation.**
-  Pressing a round, or Enter or Space on its reply line or a card round's name, opens the conversation at that round from whichever view the stage shows (INF-6337's plan, the captain's Approve and build: "a thread that has everything the user directly interacted with", "a place for people to find their recent cards"); it lands on the round pressed, centered and outlined in `--accent` for a moment.
+  Pressing a round,
+  or Enter or Space on its reply line or a card round's name,
+  opens the conversation at that round from whichever view the stage shows (INF-6337's plan,
+  the captain's Approve and build:
+  "a thread that has everything the user directly interacted with",
+  "a place for people to find their recent cards");
+  it lands on the round pressed,
+  a call's turn no request took included,
+  centered and outlined in `--accent` for a moment.
   It is the stage's third view, beside the list and the stack (INF-10197's approved plan; [`docs/renderer.md`](renderer.md), "The center views"), never an entry of the stack: the pager counts cards only and paging never lands on it.
   The window holds it in memory only (`conversation` in the stack slice, `stack.ts`, `ConversationCard.tsx`), so a restart opens none, and opening and reading it tell the first mate nothing.
   It is 720 px wide until dragged, carries a quiet Conversation heading and two views, Everything and Cards, and no kind chip, buttons or reply row; the shared minus or Esc closes it and the view it stood over shows again.

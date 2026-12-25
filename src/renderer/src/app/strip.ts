@@ -34,26 +34,28 @@ export type TurnRound = {
 };
 export type ShownRound = StripRound | TurnRound;
 
-/** The messages one turn sent, oldest first, as the one round they are: every request's words and the newest answer. */
+/**
+ * The messages one turn sent, oldest first, as the one round they are: every
+ * request's words and the newest answer. One the captain took back says
+ * nothing beside a request that stands.
+ */
 export function turnRound(parts: readonly LastRound[]): LastRound | null {
-  const newest = parts.at(-1);
-  if (!newest) return null;
   const standing = parts.filter((part) => !part.takenBack);
-  const { takenBack: _, ...round } = newest;
-  return {
-    ...round,
-    you: (standing.length > 0 ? standing : [newest]).map((part) => part.you).join(" "),
-    reply: parts.findLast((part) => part.reply)?.reply ?? null,
-    ...(standing.length === 0 ? { takenBack: true as const } : {}),
-  };
+  const drawn = standing.length > 0 ? standing : parts.slice(-1);
+  const newest = drawn.at(-1);
+  return newest
+    ? {
+        ...newest,
+        you: drawn.map((part) => part.you).join(" "),
+        reply: drawn.findLast((part) => part.reply)?.reply ?? null,
+      }
+    : null;
 }
 
-/** The rounds to draw, oldest first; while a card is up only the newest. */
-export function shownStrip(
-  state: { lastTurn: LastTurn | null; lastTurnSeq: number; stripPage: StripPage | null },
-  cardUp: boolean,
-  turns: readonly DrawnTurn[] = [],
-): ShownRound[] {
+type StripState = { lastTurn: LastTurn | null; lastTurnSeq: number; stripPage: StripPage | null };
+
+/** Every round the window holds, oldest first, each turn of a call as one. */
+function everyRound(state: StripState, turns: readonly DrawnTurn[]): ShownRound[] {
   const recorded = stripRounds({
     turn: state.lastTurn,
     seq: state.lastTurnSeq,
@@ -63,7 +65,14 @@ export function shownStrip(
   const strip: ShownRound[] = [];
   const placed = placeTurns(recorded, turns, (round) =>
     round.kind === "message"
-      ? { at: round.at, turn: round.round.callTurn, ask: round.round.askId }
+      ? {
+          at: round.at,
+          turn: round.round.callTurn,
+          ask: round.round.askId,
+          ...(round.round.takenBack
+            ? { takenBack: { ask: round.round.askId, text: round.round.you } }
+            : {}),
+        }
       : { at: round.at },
   );
   for (const entry of placed) {
@@ -90,6 +99,24 @@ export function shownStrip(
       live: entry.live,
     });
   }
+  return strip;
+}
+
+/** The call's newest turn while no message is newer: a card answered by hand since leaves it standing. */
+export function newestTurn(state: StripState, turns: readonly DrawnTurn[]): TurnRound | undefined {
+  const newest = everyRound(state, turns).findLast(
+    (round) => round.kind === "message" || round.kind === "turn",
+  );
+  return newest?.kind === "turn" && newest.live ? newest : undefined;
+}
+
+/** The rounds to draw, oldest first; while a card is up only the newest. */
+export function shownStrip(
+  state: StripState,
+  cardUp: boolean,
+  turns: readonly DrawnTurn[] = [],
+): ShownRound[] {
+  const strip = everyRound(state, turns);
   const newest = strip.at(-1);
   // A turn with its card answer is the two rounds the strip has room for, and keeps both under a card.
   const pair = newest?.kind === "turn" && newest.press !== undefined;

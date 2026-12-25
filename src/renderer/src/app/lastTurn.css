@@ -74,7 +74,7 @@
     transform var(--dur-med) var(--ease-out);
 }
 @starting-style {
-  [data-last-turn-pair] {
+  :not([data-kept]) > [data-last-turn-pair] {
     opacity: 0;
     transform: translateY(6px);
   }
@@ -125,6 +125,13 @@
 [data-last-turn-pair][data-fading] {
   opacity: 0;
   transform: none;
+  pointer-events: none;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+/* A turn of an ended call that only a card answer is on the record of: its
+   words dissolve, and the answer's row stays. */
+[data-last-turn-pair][data-dissolving] > :not([data-last-turn-press]) {
+  opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-slow) var(--ease-out);
 }

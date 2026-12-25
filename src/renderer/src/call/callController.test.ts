@@ -631,6 +631,11 @@ describe("the turns of a call", () => {
     expect(shown()).toEqual([]);
     words("captain", "Thanks.");
     expect(shown()).toEqual(["Thanks."]);
+    // A typed message takes the exchange's place, and what is said after it is a new one.
+    useShellStore.setState({ lastTurn: { you: "Also this", reply: null }, lastTurnSeq: 2 });
+    expect(shown()).toEqual([]);
+    words("captain", "And one more thing.");
+    expect(shown()).toEqual(["And one more thing."]);
     push({ kind: "turn", turn: turn() });
     words("captain", "How is the board?");
     expect(shown()).toEqual(["How is the board?"]);

@@ -21,6 +21,7 @@ import { IconButton, useRestLabel } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useWholeWords } from "../design/core/wholeWords";
 import { SpokenMark } from "../design/voice/CallControls";
+import { useConversationReads } from "./conversationVisit";
 import { useCommandKeys } from "./keyHints";
 import {
   fadeKey,
@@ -499,6 +500,7 @@ export function LastTurnRound({
   older = false,
   leaving = false,
   fading = false,
+  dissolving = false,
   announce = true,
   card,
   act,
@@ -516,6 +518,8 @@ export function LastTurnRound({
   leaving?: boolean;
   /** The reading time has ended: the older round dissolves in place. */
   fading?: boolean;
+  /** An ended call's turn goes, and the card answer under its bubble stays. */
+  dissolving?: boolean;
   /** A remount of a reply already read out says nothing. */
   announce?: boolean;
   /** The card the round acted on: its name stands before the captain's words. */
@@ -578,6 +582,7 @@ export function LastTurnRound({
       data-speaking={older && speaking ? "" : undefined}
       data-leaving={leaving ? "" : undefined}
       data-fading={fading ? "" : undefined}
+      data-dissolving={dissolving ? "" : undefined}
       data-card-round={act}
       data-taken-back={round.takenBack ? "" : undefined}
       inert={leaving || fading}
@@ -667,7 +672,7 @@ function PressRow({
   const fit = useOverflowTitle(leaving ? undefined : words);
   const ref = useCuttingRef(fit.ref, useWholeWords(words, LANE));
   return (
-    <div className="row you" data-last-turn-press="">
+    <div className="row you" data-last-turn-press={press.key}>
       {press.card ? (
         <CardName
           card={press.card}
@@ -721,10 +726,11 @@ function shownOf(strip: readonly ShownRound[]): Shown[] {
   return strip.map((round, index) => ({ strip: round, older: index < strip.length - 1 }));
 }
 
-/** Where a press on a round opens the conversation: at its id, or the older message on a home that gives none. */
+/** Where a press on a round opens the conversation: at its id, a turn no record holds at its own key, or the older message on a home that gives no id. */
 function opensAt(strip: ShownRound, older: boolean): ConversationEntry {
   if (strip.id !== undefined) return { round: strip.id };
-  return older ? { at: "older" } : {};
+  if (!older) return {};
+  return strip.kind === "turn" && !strip.round ? { round: strip.key } : { at: "older" };
 }
 
 /** A turn no request of is on the record: the live turn says everything in it. */
@@ -735,6 +741,7 @@ function StripRoundView({
   busy,
   leaving = false,
   fading = false,
+  dissolving = false,
   announce = false,
   onRevert,
 }: {
@@ -742,14 +749,18 @@ function StripRoundView({
   busy: boolean;
   leaving?: boolean;
   fading?: boolean;
+  dissolving?: boolean;
   announce?: boolean;
   onRevert?: () => void;
 }) {
   const { strip, older } = shown;
+  const press = strip.kind === "turn" ? strip.press : undefined;
   const common = {
     older,
     leaving,
-    fading,
+    // A card answer is on the record, so it stays as the words beside it go.
+    fading: fading || (dissolving && !press),
+    dissolving,
     announce,
     opens: opensAt(strip, older),
     ...(strip.kind !== "turn" && strip.card ? { card: strip.card } : {}),
@@ -760,7 +771,7 @@ function StripRoundView({
         round={strip.round ?? UNRECORDED}
         busy={busy}
         live={strip.live}
-        press={strip.press}
+        press={press}
         {...common}
         {...(onRevert ? { onRevert } : {})}
       />
@@ -813,7 +824,7 @@ export function LastTurn() {
   }, [turn]);
   const revertAsk = revertControlFor(turn, Date.now(), thisMac);
   const conversationShown = useConversationShown();
-  const cardsView = useShellStore((s) => s.conversation?.view === "cards");
+  const cardsView = useConversationReads((s) => s.view === "cards");
   const fade = useSyncExternalStore(subscribeFade, getFade, getFade);
   const [outgoing, setOutgoing] = useState<Outgoing | null>(null);
   const [hovering, setHovering] = useState(false);
@@ -947,6 +958,13 @@ export function LastTurn() {
       const at = node.dataset.round ?? "";
       const top = node.offsetTop;
       next.set(at, top);
+      // A turn's card answer goes on as a round of its own once the turn is gone.
+      const press = node.querySelector<HTMLElement>("[data-last-turn-press]");
+      if (press?.dataset.lastTurnPress)
+        next.set(
+          press.dataset.lastTurnPress,
+          top + press.getBoundingClientRect().top - node.getBoundingClientRect().top,
+        );
       const was = tops.current.get(at);
       if (was === undefined || was === top || prefersReducedMotion()) continue;
       const style = getComputedStyle(node);
@@ -981,14 +999,18 @@ export function LastTurn() {
       )}
       {rounds.map((shown) =>
         shown.older && hidden && !spokenNow(shown.strip) ? null : (
-          <div key={shown.strip.key} data-round={shown.strip.key} className="slot">
+          <div
+            key={shown.strip.key}
+            data-round={shown.strip.key}
+            // A row that stood here already, as a turn's card answer did, does not rise again.
+            data-kept={tops.current.has(shown.strip.key) ? "" : undefined}
+            className="slot"
+          >
             <StripRoundView
               shown={shown}
               busy={busy && shown.strip.key === newestKey}
-              fading={
-                (shown.older && fading && !spokenNow(shown.strip)) ||
-                (turnsLeaving && shown.strip.kind === "turn" && shown.strip.round === null)
-              }
+              fading={shown.older && fading && !spokenNow(shown.strip)}
+              dissolving={turnsLeaving && shown.strip.kind === "turn" && shown.strip.round === null}
               announce={!shown.older && spoken.current === announcement}
               {...(revertAsk && "round" in shown.strip && shown.strip.round?.askId === revertAsk
                 ? { onRevert: () => void takeBackLast() }

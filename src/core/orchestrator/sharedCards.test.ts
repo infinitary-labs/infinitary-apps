@@ -689,9 +689,11 @@ describe("shared cards", () => {
     let cases = 0;
     for (const { writer, author } of PAIRS)
       for (const write of ["revision", "reply"] as const)
-        for (const state of ["open", "closed"] as const)
+        for (const state of ["open", "closed"] as const) {
+          // One app for the 32 subsets, each on a card of its own: building one
+          // runs every migration, and one for each case never finished in CI.
+          const f = setup();
           for (const fields of subsets) {
-            const f = setup();
             const words = { title: "Tasks on the record, live", body: "<p>Tasks: -</p>" };
             const id =
               author === "crewmate"
@@ -749,9 +751,11 @@ describe("shared cards", () => {
               if (write === "revision" && state === "closed")
                 expect(result.refusal, where).toContain("the card is closed");
             }
-            f.cards.dispose();
             cases += 1;
           }
+          f.cards.dispose();
+          f.db.close();
+        }
     expect(cases).toBe(384);
   });
 

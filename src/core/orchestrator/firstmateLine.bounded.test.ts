@@ -350,11 +350,12 @@ const MARKS = [
 describe("a first mate's write with a body on a card it did not write", () => {
   it("carries out related and answering, refuses what it cannot carry out and writes nothing, or says the mark did nothing", async () => {
     let cases = 0;
-    for (const kind of OTHERS) {
-      const f = await fixture();
-      const id = kind === CLOSED_NOTE ? "card-a1000004-shipped" : await cardOf(f, kind);
-      const other = f.tasks.get(OTHER.id)?.key ?? "";
-      for (const write of WRITES)
+    for (const kind of OTHERS)
+      for (const write of WRITES) {
+        // A host for each write keeps the thread every case reads short.
+        const f = await fixture();
+        const id = kind === CLOSED_NOTE ? "card-a1000004-shipped" : await cardOf(f, kind);
+        const other = f.tasks.get(OTHER.id)?.key ?? "";
         for (const related of ["absent", "one", "one unknown"] as const)
           for (const answering of [undefined, true])
             for (const { call, named } of MARKS) {
@@ -421,7 +422,7 @@ describe("a first mate's write with a body on a card it did not write", () => {
               for (const toId of links) f.tasks.graph.unlink(record, toId, "related", "firstmate");
               cases += 1;
             }
-    }
+      }
     expect(cases).toBe(5 * 300);
   });
 });

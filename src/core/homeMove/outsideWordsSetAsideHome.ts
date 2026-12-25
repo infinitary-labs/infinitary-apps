@@ -8,6 +8,7 @@ import { contractChange, listsChange } from "../connection/contractChanges";
 import { type OutsideDue, READ_HOUR_MS, type SetAsideOutside } from "../integrations";
 import type { WorkDevices } from "../placed/workDevices";
 import { SetAsideWords } from "./outsideWordsSetAside";
+import type { ClaudeClient } from "./setAsideRecords";
 import { removeSetAsideSignIns } from "./setAsideTasks";
 
 /** Computers that replace words from outside in the task folders set aside there (`set-aside-words.md`). */
@@ -17,7 +18,7 @@ const SET_ASIDE_WORDS = contractChange(SET_ASIDE_WORDS_CHANGE);
 const HERE = "";
 
 /**
- * The words from outside in the task folders moves and joins set aside, on
+ * The words from outside in what moves and joins set aside, on
  * the home and on each computer in reach that runs work
  * (docs/task-retention.md, "Words from outside"). Each place is read once
  * an hour, and at once on a delete; a computer out of reach or not updated
@@ -114,11 +115,12 @@ export function homeSetAsideWords(
   work: Pick<WorkDevices, "ask" | "inReach" | "version">,
   devices: { list(): readonly Pick<DeviceView, "id" | "kind">[] },
   now: () => number,
+  client: ClaudeClient,
 ): SetAsideOutside {
   const log = (line: string) => console.warn(`[infinitary] ${line}`);
   void removeSetAsideSignIns(homeData);
   return new SetAsideEverywhere({
-    here: new SetAsideWords(homeData, log),
+    here: new SetAsideWords(homeData, log, client),
     work,
     computers: () =>
       devices

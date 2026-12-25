@@ -25,8 +25,8 @@ Tiếp theo là ba lựa chọn, mỗi lựa chọn nói rõ nó làm gì:
 - **Máy tính khác**: thuyền phó của bạn chạy trên một máy tính khác, và bạn điều khiển nó từ máy này.
 - **Máy đang chạy sẵn**: bạn kết nối tới một thuyền phó đang chạy sẵn trên máy tính khác, và điều khiển nó từ đây.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Lần mở đầu tiên: thuyền phó ở giữa cửa sổ, lời chào mừng, câu hỏi nên hoạt động ở đâu, và ba lựa chọn Máy tính này, Máy tính khác và Máy đang chạy sẵn." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Lần mở đầu tiên: thuyền phó ở giữa cửa sổ, lời chào mừng, câu hỏi nên hoạt động ở đâu, và ba lựa chọn Máy tính này, Máy tính khác và Máy đang chạy sẵn." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Lần mở đầu tiên: thuyền phó ở giữa cửa sổ, lời chào mừng, câu hỏi nên hoạt động ở đâu, và ba lựa chọn Máy tính này, Máy tính khác và Máy đang chạy sẵn." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Lần mở đầu tiên: thuyền phó ở giữa cửa sổ, lời chào mừng, câu hỏi nên hoạt động ở đâu, và ba lựa chọn Máy tính này, Máy tính khác và Máy đang chạy sẵn." width="995" height="650" />
 
 Chọn một lựa chọn để mở nó.
 Bằng bàn phím, phím Tab đi tới từng lựa chọn, các phím mũi tên di chuyển giữa chúng, và Enter hoặc Space mở một lựa chọn.

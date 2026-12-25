@@ -25,8 +25,8 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
 - “**另一台电脑**”：大副在另一台电脑上运行，你在这台电脑上控制它。
 - “**一台已在运行的电脑**”：你连接到已经在另一台电脑上运行的大副，并在这里控制它。
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项。" width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项。" width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项。" width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项。" width="995" height="650" />
 
 点击一个选项即可打开它。
 用键盘时，按 Tab 可以依次到达每个选项，方向键在选项之间移动，按 Enter 或空格键打开其中一个。

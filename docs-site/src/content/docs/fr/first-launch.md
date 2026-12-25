@@ -25,8 +25,8 @@ Suivent trois choix, chacun disant ce qu’il fait :
 - **Un autre ordinateur** : votre second tourne sur un autre ordinateur, et vous le contrôlez depuis celui-ci.
 - **Un qui tourne déjà** : vous vous connectez à un second qui tourne déjà sur un autre ordinateur, et vous le pilotez d’ici.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà." width="995" height="650" />
 
 Appuyez sur un choix pour l’ouvrir.
 Au clavier, Tab atteint chaque choix, les flèches passent de l’un à l’autre, et Entrée ou Espace en ouvre un.

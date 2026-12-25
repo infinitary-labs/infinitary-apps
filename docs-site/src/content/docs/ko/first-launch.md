@@ -25,8 +25,8 @@ Infinitary를 처음 열면 창 가운데에서 일등항해사가 인사해요.
 - **다른 컴퓨터**: 일등항해사가 다른 컴퓨터에서 실행되고, 이 컴퓨터에서 제어해요.
 - **이미 실행 중인 컴퓨터**: 이미 다른 컴퓨터에서 실행 중인 일등항해사에게 연결하고, 여기서 제어해요.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="처음 실행한 화면: 창 가운데의 일등항해사, 환영 문구, 어디에 살지 묻는 질문, 그리고 세 선택지인 이 컴퓨터, 다른 컴퓨터, 이미 실행 중인 컴퓨터." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="처음 실행한 화면: 창 가운데의 일등항해사, 환영 문구, 어디에 살지 묻는 질문, 그리고 세 선택지인 이 컴퓨터, 다른 컴퓨터, 이미 실행 중인 컴퓨터." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="처음 실행한 화면: 창 가운데의 일등항해사, 환영 문구, 어디에 살지 묻는 질문, 그리고 세 선택지인 이 컴퓨터, 다른 컴퓨터, 이미 실행 중인 컴퓨터." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="처음 실행한 화면: 창 가운데의 일등항해사, 환영 문구, 어디에 살지 묻는 질문, 그리고 세 선택지인 이 컴퓨터, 다른 컴퓨터, 이미 실행 중인 컴퓨터." width="995" height="650" />
 
 선택지를 누르면 열려요.
 키보드에서는 Tab으로 각 선택지에 닿고, 화살표 키로 선택지 사이를 옮겨 다니며, Enter나 Space로 하나를 열어요.

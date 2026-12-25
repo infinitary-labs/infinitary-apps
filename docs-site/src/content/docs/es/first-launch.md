@@ -25,8 +25,8 @@ Siguen tres opciones, y cada una dice lo que hace:
 - **Otra computadora**: tu primer oficial funciona en otra computadora, y lo controlas desde esta.
 - **Una que ya funciona**: te conectas a un primer oficial que ya funciona en otra computadora, y lo controlas desde aquí.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="El primer inicio: el primer oficial en el centro de la ventana, las palabras de bienvenida, la pregunta de dónde debe vivir y las tres opciones Esta computadora, Otra computadora y Una que ya funciona." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="El primer inicio: el primer oficial en el centro de la ventana, las palabras de bienvenida, la pregunta de dónde debe vivir y las tres opciones Esta computadora, Otra computadora y Una que ya funciona." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="El primer inicio: el primer oficial en el centro de la ventana, las palabras de bienvenida, la pregunta de dónde debe vivir y las tres opciones Esta computadora, Otra computadora y Una que ya funciona." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="El primer inicio: el primer oficial en el centro de la ventana, las palabras de bienvenida, la pregunta de dónde debe vivir y las tres opciones Esta computadora, Otra computadora y Una que ya funciona." width="995" height="650" />
 
 Elige una opción para abrirla.
 Con el teclado, Tab llega a cada opción, las teclas de flecha se mueven entre ellas, y Enter o la barra espaciadora abre una.

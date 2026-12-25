@@ -25,8 +25,8 @@ Three choices follow, each saying what it does:
 - **Another computer**: your first mate runs on another computer, and you control it from this one.
 - **One already running**: you connect to a first mate that already runs on another computer, and control it from here.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="The first launch: the first mate in the middle of the window, the welcome words, the question of where it should live, and the three choices This computer, Another computer and One already running." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="The first launch: the first mate in the middle of the window, the welcome words, the question of where it should live, and the three choices This computer, Another computer and One already running." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="The first launch: the first mate in the middle of the window, the welcome words, the question of where it should live, and the three choices This computer, Another computer and One already running." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="The first launch: the first mate in the middle of the window, the welcome words, the question of where it should live, and the three choices This computer, Another computer and One already running." width="995" height="650" />
 
 Pick a choice to open it.
 From the keyboard, Tab reaches each choice, the arrow keys move between them, and Enter or Space opens one.

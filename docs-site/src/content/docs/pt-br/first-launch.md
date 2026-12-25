@@ -25,8 +25,8 @@ Em seguida vêm três escolhas, cada uma dizendo o que faz:
 - **Outro computador**: seu imediato roda em outro computador, e você o controla a partir deste.
 - **Um que já está rodando**: você se conecta a um imediato que já roda em outro computador e o controla daqui.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="A primeira abertura: o imediato no meio da janela, as palavras de boas-vindas, a pergunta sobre onde ele deve morar e as três escolhas Este computador, Outro computador e Um que já está rodando." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="A primeira abertura: o imediato no meio da janela, as palavras de boas-vindas, a pergunta sobre onde ele deve morar e as três escolhas Este computador, Outro computador e Um que já está rodando." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="A primeira abertura: o imediato no meio da janela, as palavras de boas-vindas, a pergunta sobre onde ele deve morar e as três escolhas Este computador, Outro computador e Um que já está rodando." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="A primeira abertura: o imediato no meio da janela, as palavras de boas-vindas, a pergunta sobre onde ele deve morar e as três escolhas Este computador, Outro computador e Um que já está rodando." width="995" height="650" />
 
 Escolha uma opção para abri-la.
 Pelo teclado, Tab chega a cada escolha, as setas passam de uma para outra, e Enter ou Espaço abre uma delas.

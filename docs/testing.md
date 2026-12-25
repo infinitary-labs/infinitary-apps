@@ -2544,7 +2544,7 @@ The fresh-start sweep runs alone only the later tests of a file that shares one 
 | `gate` | `journeys.yml`'s `choose-journeys`, and `phone.yml`'s `request` on a request (the phone release's call names hosted `ubuntu-24.04`), the two choosers a Mac job waits on (INF-5387's plan, piece 1) | `LINUX_RUNNER` with `-gate` |
 | `checks` | `verify.yml`'s `linux-checks` lane and its Linux test groups (`linux-tests`) | `LINUX_RUNNER` |
 | `journeys` | `source-journeys.yml`'s `source-desktop`, the app journeys a request, an alpha or the swept batch runs on Linux, unless the caller asks for hosted or a request's part or a full sweep's group holds a journey whose far computer is this one: a queue whose places are the PC's Linux places first and then each compute Mac's arm64 Linux guest, which takes the job only while no PC place can | `LINUX_RUNNER` |
-| `typecheck` | `ci.yml`'s `code-checks`, `reached-tests`, `reached-tests-parts`, `reached-tests-wide-parts`, `browser-tests` and `build`, the branch check; the project's own home names no queue for it, so it runs on hosted Ubuntu like the other Linux jobs: on hosted four-processor Ubuntu its steps take about as long as on the project's own Linux places (INF-6330's plan) | `LINUX_RUNNER` |
+| `typecheck` | `ci.yml`'s `code-checks`, `reached-tests`, `reached-tests-parts`, `reached-tests-wide-parts`, `browser-tests` and `build`, the branch check, and its `edited-rounds-list` and `edited-rounds`; the project's own home names no queue for it, so it runs on hosted Ubuntu like the other Linux jobs: on hosted four-processor Ubuntu its steps take about as long as on the project's own Linux places (INF-6330's plan) | `LINUX_RUNNER` |
 
 ### Each Mac job's kind and size
 

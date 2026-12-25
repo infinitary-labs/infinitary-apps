@@ -4,7 +4,7 @@ import { IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@shared/platform";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { fakeBridge } from "./bridge";
-import { seededHome, subscribed } from "./freshHome";
+import { freshHome, subscribed } from "./freshHome";
 import { openSize, openWindow } from "./window";
 
 /**
@@ -27,7 +27,7 @@ const PAIRED: ThisMac = {
 test("a paired browser on Linux draws no Minimize, Maximize or Close window", async () => {
   document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "linux");
   document.documentElement.setAttribute(IN_BROWSER_ATTRIBUTE, "");
-  const bridge = fakeBridge(subscribed(await seededHome({})));
+  const bridge = fakeBridge(subscribed(freshHome()));
   bridge.answer("inf:devices:this-mac", PAIRED);
   await openSize();
   await openWindow(bridge);

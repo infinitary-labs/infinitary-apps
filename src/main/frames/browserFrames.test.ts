@@ -64,7 +64,11 @@ describe("BrowserFrames", () => {
 
   // From the held page journey's first run: Tasks and Activity never drew in a paired browser.
   it("names each module of a panel by its own address, which a browser maps only entry by entry", async () => {
-    const lib = { "boot.mjs": "sha256-Ym9vdA==", "react.mjs": "sha256-cmVhY3Q=" };
+    const lib = {
+      "boot.mjs": "sha256-Ym9vdA==",
+      "react.mjs": "sha256-cmVhY3Q=",
+      "builtin/now/panel.mjs": "sha256-bm93",
+    };
     const mounts = new FrameMountRegistry({
       panels: { libPins: lib, version: "0.7.0", panelFiles: async () => null },
     });
@@ -88,8 +92,13 @@ describe("BrowserFrames", () => {
       imports: {
         "app-frame://lib/boot.mjs": `${at}boot.mjs`,
         "app-frame://lib/react.mjs": `${at}react.mjs`,
+        "app-frame://lib/builtin/now/panel.mjs": `${at}builtin/now/panel.mjs`,
       },
-      integrity: { [`${at}boot.mjs`]: lib["boot.mjs"], [`${at}react.mjs`]: lib["react.mjs"] },
+      integrity: {
+        [`${at}boot.mjs`]: lib["boot.mjs"],
+        [`${at}react.mjs`]: lib["react.mjs"],
+        [`${at}builtin/now/panel.mjs`]: lib["builtin/now/panel.mjs"],
+      },
     });
   });
 

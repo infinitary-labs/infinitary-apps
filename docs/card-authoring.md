@@ -707,6 +707,9 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
     each as one classic script,
     with its engine and one model per task as binary files,
     on the CPU delegate.
+    Its loader reads no `Module.wasmBinary`, so the card compiles the engine's bytes itself and hands them over through `Module.instantiateWasm`,
+    set again with `ModuleFactory` before each tracker, since the bundle clears both as it makes one.
+    Its bundle also tries to send a usage log over the network, which the frame's policy refuses without stopping the tracker.
 - **Parts by reference.**
   Code that many cards repeat, such as the architecture map part's, is the app's own: a body names it with an empty `<script data-inf-part="map"></script>`, written exactly so, instead of carrying the code.
   Every reader - the window, a view of another computer and the phone - puts its own build's style and script for that part in its place when it builds the body's markup (`withAppParts`, `src/shared/appParts.ts`), before the body's scripts are hashed, so the part runs as if the body carried it and its code never counts toward the body's size.

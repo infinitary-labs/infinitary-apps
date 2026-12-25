@@ -1623,50 +1623,40 @@ export class FrameController {
       case "store":
         void this.storeRequest(asker, request);
         return;
-      case "data":
-        void this.dataRequest(asker, request);
+      case "data": {
+        const { src } = request;
+        void this.fileRequest(
+          asker,
+          { kind: "data", src, name: cardDataName(src) },
+          this.deps.data,
+        );
         return;
-      case "bytes":
-        void this.bytesRequest(asker, request);
+      }
+      case "bytes": {
+        const { src } = request;
+        const name = cardLibraryName(src, "bin");
+        void this.fileRequest(asker, { kind: "binary", src, name }, this.deps.bytes);
         return;
+      }
     }
   }
 
-  private async dataRequest(asker: Asker, request: Extract<FrameRequest, { verb: "data" }>) {
-    const name = cardDataName(request.src);
-    if (!name || !this.spec.data?.has(name) || !this.deps.data) {
-      this.refuse(
-        asker,
-        "capability_not_granted",
-        // i18n-exempt: not shown (a console line, or an error for the card's code)
-        `this frame's body names no data file at "${request.src}"`,
-      );
+  /** A kept file the mount's own body names, by its minted name: a data file's text or a binary file's bytes. */
+  private async fileRequest(
+    asker: Asker,
+    asked: { kind: "data" | "binary"; src: string; name: string | undefined },
+    read: ((name: string) => Promise<string | ArrayBuffer>) | undefined,
+  ) {
+    const { kind, src, name } = asked;
+    if (!name || !this.spec[kind]?.has(name) || !read) {
+      // i18n-exempt: not shown (a console line, or an error for the card's code)
+      const refused = `this frame's body names no ${kind} file at "${src}"`;
+      this.refuse(asker, "capability_not_granted", refused);
       return;
     }
     if (!this.admit(asker)) return;
     try {
-      this.respond(asker, await this.deps.data(name));
-    } catch (caught) {
-      this.refuse(asker, "data_failed", caught instanceof Error ? caught.message : String(caught));
-    } finally {
-      this.inFlight -= 1;
-    }
-  }
-
-  private async bytesRequest(asker: Asker, request: Extract<FrameRequest, { verb: "bytes" }>) {
-    const name = cardLibraryName(request.src, "bin");
-    if (!name || !this.spec.binary?.has(name) || !this.deps.bytes) {
-      this.refuse(
-        asker,
-        "capability_not_granted",
-        // i18n-exempt: not shown (a console line, or an error for the card's code)
-        `this frame's body names no binary file at "${request.src}"`,
-      );
-      return;
-    }
-    if (!this.admit(asker)) return;
-    try {
-      this.respond(asker, await this.deps.bytes(name));
+      this.respond(asker, await read(name));
     } catch (caught) {
       this.refuse(asker, "data_failed", caught instanceof Error ? caught.message : String(caught));
     } finally {

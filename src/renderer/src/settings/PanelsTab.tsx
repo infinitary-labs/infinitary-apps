@@ -160,12 +160,25 @@ function fromOpenMenu(event: React.SyntheticEvent<HTMLLIElement>): boolean {
 }
 
 /**
- * The row leaves its ⋯ the press, Enter and Space, or a press that slides a
- * little would drag the row and never open the menu. It skips the event
- * rather than stopping it: another row's open menu closes on hearing it.
+ * The row leaves its ⋯ the press, or one that slides a little would drag the
+ * row and never open the menu. It skips the event rather than stopping it:
+ * another row's open menu closes on hearing it.
  */
-function onMenuButton(event: React.SyntheticEvent<HTMLLIElement>): boolean {
-  return (event.target as Element).closest('[aria-haspopup="menu"]') !== null;
+function onMenuButton(event: React.SyntheticEvent<HTMLLIElement>): HTMLElement | null {
+  return (event.target as Element).closest<HTMLElement>('[aria-haspopup="menu"]');
+}
+
+/**
+ * Enter and Space on the ⋯ open its menu. While that is open every key is
+ * the menu's: focus is still on the ⋯ until the menu is drawn, and an arrow
+ * the row also took then would pull focus out of the menu a frame later.
+ */
+function menuButtonKey(event: React.KeyboardEvent<HTMLLIElement>): boolean {
+  const button = onMenuButton(event);
+  if (!button) return false;
+  return (
+    event.key === "Enter" || event.key === " " || button.getAttribute("aria-expanded") === "true"
+  );
 }
 
 export function PanelsTab() {
@@ -266,8 +279,7 @@ export function PanelsTab() {
   const togglePicker = (id: string) => setPicking((open) => (open === id ? null : id));
 
   const onRowKey = (event: React.KeyboardEvent<HTMLLIElement>, id: string) => {
-    if (fromOpenMenu(event)) return;
-    if (onMenuButton(event) && (event.key === "Enter" || event.key === " ")) return;
+    if (fromOpenMenu(event) || menuButtonKey(event)) return;
     if (asked === id) {
       // The question's own buttons keep their keys; Escape puts the row back.
       if (event.key !== "Escape") return;

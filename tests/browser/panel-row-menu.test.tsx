@@ -61,3 +61,15 @@ test("Enter on a panel row's ⋯ opens the menu, and the arrows and Enter inside
   await expect.poll(picker).not.toBeNull();
   expect(state()).toBe(before);
 });
+
+test("an arrow pressed before a panel row's menu has taken focus stays the menu's and never moves to the next row", async () => {
+  await openPanels();
+  more().click();
+  await expect.element(menu()).toBeVisible();
+  // The journey's failure on a fast Mac: the arrow found focus still on the ⋯.
+  more().focus();
+  await userEvent.keyboard("{ArrowDown}");
+  // The row moves focus a frame after its key, so the frame after that one has seen it.
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  expect(document.activeElement?.closest('[role="menu"]')).not.toBeNull();
+});

@@ -357928,6 +357928,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       validationReviewSchema.extend({
         reviewer: string(),
         stateRevision: revision.optional(),
+        latestRunRevision: revision.optional(),
         at: number(),
         scenarioRevision: revision
       })

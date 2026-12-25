@@ -362798,6 +362798,7 @@ ${startersHtml()}`;
       validationReviewSchema.extend({
         reviewer: string(),
         stateRevision: revision.optional(),
+        latestRunRevision: revision.optional(),
         at: number(),
         scenarioRevision: revision
       })

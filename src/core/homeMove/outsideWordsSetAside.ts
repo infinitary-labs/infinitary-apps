@@ -335,10 +335,10 @@ async function keepingTimes<T>(dir: string, run: () => Promise<T>): Promise<T> {
 
 /**
  * Whether the folders set aside beside this work folder are the work run's to
- * clean: a first mate that lives there has its own app do it, and one
- * arriving is moving them now.
+ * clean and to check (`setAsideOnWork`): a first mate that lives there has its
+ * own app do it, and one arriving is moving them now.
  */
-function cleansSetAside(workDir: string): boolean {
+export function cleansSetAside(workDir: string): boolean {
   return (
     basename(workDir) === "work" && !arriveUnderWay(workDir) && !firstMateLivesIn(dirname(workDir))
   );

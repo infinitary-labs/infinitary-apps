@@ -1547,8 +1547,12 @@ which holds files a person chose to keep,
 and `work/kept/`,
 which holds the kept folders of background jobs the captain asked to keep (`docs/leftover-programs.md`,
 "A job the captain asked to keep").
-A hand-over has set such folders aside with the rest of the work,
-so the copy there can be the only one of a job's script and of what it made.
+A hand-over sets the kept working files aside with the rest of the work,
+and one by an earlier version set the kept jobs' folders aside too,
+which now stay at their path (above,
+"The work already there"),
+so the copy there can be the only one of a file,
+or of a job's script and what it made.
 Either of the last two stays as well when it cannot be read.
 A folder with nothing else in it is not listed.
 

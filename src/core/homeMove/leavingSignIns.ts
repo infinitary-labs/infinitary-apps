@@ -112,7 +112,7 @@ export async function signInsNeed(
 ): Promise<boolean> {
   if (await pathExists(join(workDir, SIGN_INS_LEFT_FILE))) return true;
   const homeData = dirname(workDir);
-  if (homeKey === null || (await pathExists(join(homeData, "firstmate.db")))) return false;
+  if (homeKey === null || firstMateLivesIn(homeData)) return false;
   return holdsSignIns(homeData) && leftRecordFor(homeData, homeKey) === move;
 }
 

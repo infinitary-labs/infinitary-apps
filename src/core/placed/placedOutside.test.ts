@@ -1148,7 +1148,7 @@ describe("Google content on a computer that runs work", () => {
     const asked = vi.spyOn(home.devices, "ask");
     const cleanUps = () =>
       asked.mock.calls.flatMap(([, channel, args]) =>
-        channel === "inf:session:delete-outside" ? [args[0]] : [],
+        channel === "inf:session:delete-outside" ? [args] : [],
       );
     await outsideData.sweep();
     expect(existsSync(attachment)).toBe(true);
@@ -1159,8 +1159,8 @@ describe("Google content on a computer that runs work", () => {
     // Nothing is left to ask for.
     await outsideData.sweep();
     expect(cleanUps()).toMatchObject([
-      { files: [file], filesOnly: true },
-      { files: [file], filesOnly: true },
+      [{ files: [file], filesOnly: true }],
+      [{ files: [file], filesOnly: true }],
     ]);
   });
 

@@ -331,6 +331,31 @@ struct PhoneCardThread: View {
         who == "captain" ? PhoneTheme.captain : who == "host" ? PhoneTheme.secondary : PhoneTheme.accent
     }
 
+    /// The face turns the card over as one button, so only the open thread gives addresses their own taps.
+    static func linkedWords(_ text: String, sites: [String] = [], preview: Bool = false) -> AttributedString {
+        PhoneLinkedWords.parts(text, sites: sites).reduce(into: AttributedString()) { words, part in
+            switch part {
+            case .text(let value, let code), .address(let value, let code):
+                var run = AttributedString(value)
+                if code { run.font = PhoneFont.mono }
+                if !preview, case .address = part {
+                    run.link = URL(string: value)
+                    run.foregroundColor = PhoneTheme.accent
+                    run.underlineStyle = .single
+                }
+                words += run
+            }
+        }
+    }
+
+    static func latestWords(_ message: PhoneJSON) -> AttributedString {
+        let words = PhoneSentLine.words(message)
+        guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return AttributedString(PhoneSentLine.cue(message))
+        }
+        return linkedWords(words, preview: true)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space3) {
             ForEach(Array(messages.enumerated()), id: \.offset) { index, message in
@@ -547,7 +572,7 @@ private struct PhoneThreadMessage: View {
             let files = who == "captain" ? PhoneSentFile.list(message["files"]) : []
             let words = PhoneSentLine.words(message)
             if !words.isEmpty || (message["notes"].list.isEmpty && sent == nil && files.isEmpty) {
-                Text(Self.linkedWords(words, sites: session?.privateSites ?? [])).textSelection(.enabled)
+                Text(PhoneCardThread.linkedWords(words, sites: session?.privateSites ?? [])).textSelection(.enabled)
                     .foregroundStyle(who == "host" ? PhoneTheme.secondary : PhoneTheme.text)
             }
             if !message["notes"].list.isEmpty { PhoneThreadNotes(notes: message["notes"].list, onReveal: onNote) }
@@ -575,24 +600,6 @@ private struct PhoneThreadMessage: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
-    }
-
-    /// INF-7045's plan, part 2: the reply's words with each address the safe opener takes a link, split where the Mac
-    /// splits them (`PhoneLinkedWords`); a tap opens it in the phone's default browser, as a body's link does. `sites`
-    /// is the computer's Private sites list, so plain http to a name it covers opens as on the Mac.
-    static func linkedWords(_ text: String, sites: [String] = []) -> AttributedString {
-        PhoneLinkedWords.parts(text, sites: sites).reduce(into: AttributedString()) { words, part in
-            switch part {
-            case .text(let value):
-                words += AttributedString(value)
-            case .address(let value):
-                var link = AttributedString(value)
-                link.link = URL(string: value)
-                link.foregroundColor = PhoneTheme.accent
-                link.underlineStyle = .single
-                words += link
-            }
-        }
     }
 
     /// The Mac's settingsRows: a question reads as what was picked and the words written in; a staged snapshot opens

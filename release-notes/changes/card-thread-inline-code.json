@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "cards",
       "title": "Card threads show inline code without the backticks",
-      "body": "On desktop, commands between single backticks now stand out from the surrounding words, even when you collapse the thread.",
+      "body": "On the desktop, iPhone, iPad and Android, commands between single backticks now stand out in replies and in the latest line on the card.",
       "picture": {
         "dark": "card-thread-inline-code-dark.webp",
         "light": "card-thread-inline-code-light.webp",

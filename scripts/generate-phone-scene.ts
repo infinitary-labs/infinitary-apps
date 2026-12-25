@@ -130,7 +130,7 @@ try {
   const { arrangePanels, RAIL_SLOTS } = await runner.import<typeof import("../src/shared/panelArrangement.ts")>(join(REPO_ROOT, "src/shared/panelArrangement.ts"));
   const { offForFocus, panelShowsIn } = await runner.import<typeof import("../src/shared/panelProjects.ts")>(join(REPO_ROOT, "src/shared/panelProjects.ts"));
   const { isPanelHidden } = await runner.import<typeof import("../src/shared/preferences.ts")>(join(REPO_ROOT, "src/shared/preferences.ts"));
-  const { OPEN_EXTERNAL_HREF_MAX, splitCardBodyUrls } = await runner.import<typeof import("../src/shared/linkify.ts")>(join(REPO_ROOT, "src/shared/linkify.ts"));
+  const { OPEN_EXTERNAL_HREF_MAX, splitCardBodyUrls, threadSpans } = await runner.import<typeof import("../src/shared/linkify.ts")>(join(REPO_ROOT, "src/shared/linkify.ts"));
   const { cardOpenCases } = await runner.import<typeof import("../src/shared/linkify.privateSitesCases.ts")>(join(REPO_ROOT, "src/shared/linkify.privateSitesCases.ts"));
   const outputs = {
     "ios/Infinitary/InfinitaryApp/PhoneSceneData.generated.json": {
@@ -181,6 +181,10 @@ try {
     return head + "a".repeat(total - head.length);
   }
   function addressReadings() {
+    function parts(text: string, sites: string[] = []) {
+      return threadSpans(text).flatMap(({ value, code }) =>
+        splitCardBodyUrls(value, undefined, sites).map((part) => code ? { ...part, code } : part));
+    }
     const plain = [
       "Open https://openrouter.ai/settings/keys and sign in.",
       "I kept your harbour reply with this chart. Its survey is at https://www.charts.noaa.gov/ChartCatalog/, and the older copy at http://www.charts.noaa.gov/old.",
@@ -193,10 +197,14 @@ try {
       "Two lines\nhttps://openrouter.ai/activity\nend",
       "HTTPS://OpenRouter.ai/Keys in capitals 🚢 then https://openrouter.ai/models?order=top&q=neon#list!",
       "Done, thanks.",
+      // #2545: exercise the desktop reply split in both native kits, including a link inside a command.
+      "Run `git status` or `git diff`. A lone backtick: `",
+      "打开 `curl https://example.org/docs` or see https://example.org/help.",
+      "Keep ``double`` and `two\nlines` literal.",
       // Issue #699: an address the thread's opener can carry stays a link; one character past that cap stays words.
       address(OPEN_EXTERNAL_HREF_MAX),
       address(OPEN_EXTERNAL_HREF_MAX + 1),
-    ].map((text) => ({ text, parts: splitCardBodyUrls(text) }));
+    ].map((text) => ({ text, parts: parts(text) }));
     // #660: plain http to a name the captain's Private sites list covers links too; a written-out address never does.
     const listed: Array<{ text: string; sites: string[] }> = [
       {
@@ -205,9 +213,10 @@ try {
       },
       { text: "The NAS is at http://NAS.home.arpa:5000/ and the printer at http://printer.local./status.", sites: ["nas.home.arpa", "printer.local"] },
       { text: "Someone typed an address into the list: http://10.0.0.5:8080/ stays words, http://wiki.corp.example/ links.", sites: ["10.0.0.5", ".corp.example"] },
+      { text: "Run `curl http://wiki.corp.example/` but not `curl http://other.example/`.", sites: [".corp.example"] },
       { text: "With nothing listed, http://macbook:8300/ stays words and http://localhost:8300/ links.", sites: [] },
     ];
-    return [...plain, ...listed.map(({ text, sites }) => ({ text, sites, parts: splitCardBodyUrls(text, undefined, sites) }))];
+    return [...plain, ...listed.map(({ text, sites }) => ({ text, sites, parts: parts(text, sites) }))];
   }
   /** #660: the rule's own answer on generated addresses and lists, read from the cases' typed table, for the phones' twins to replay (src/core/openExternal.privateSites.test.ts). */
   function cardOpenReadings() {

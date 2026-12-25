@@ -1,6 +1,7 @@
 import type { CardResolved } from "@shared/cardLeave";
 import type { Card, ChoiceCarriedRecord } from "@shared/cards";
 import type { TaskRecord } from "../storage/taskRecords";
+import { closeLineOf } from "../tasks/taskCloses";
 import { TaskService } from "../tasks/taskService";
 import { taskResultResponse } from "./answerTaskResponse";
 import type { AnswerTaskClosedPayload } from "./captainWakes";
@@ -139,12 +140,7 @@ export class DeclaredCloses {
     if (carrier.status === "dropped") return;
     if (!carrier.closedReason) return;
     if (this.host.askEnding.threadsOf(oldId).length === 0) return;
-    const close = this.host.tasks
-      .timeline(carrier.id)
-      .findLast(
-        (event) =>
-          event.data?.status === carrier.status && event.data?.reason === carrier.closedReason,
-      );
+    const close = closeLineOf(this.host.tasks.timeline(carrier.id), carrier);
     if (!close) return;
     const sentence =
       typeof close.data?.closingSentence === "string" ? close.data.closingSentence : undefined;

@@ -27,7 +27,7 @@ import { recordsCopy } from "../computers/recordsCopy";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
 import { isHostRaisedShape } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
-import type { GuardNoteKey } from "../storage/guardNotes";
+import type { KeptKeyOf, KeptNoteKey } from "../storage/keptLines";
 import { withPresentationReads } from "../storage/presentationReads";
 import type { HeldRecords } from "../storage/projectedRecords";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
@@ -94,6 +94,7 @@ import { StayHolder } from "./stayHolder";
 import { TaskArchive } from "./taskArchive";
 import { TaskCapture } from "./taskCapture";
 import { type TaskCardClick, taskCardClicksSince } from "./taskCardClicks";
+import { isCloseLine } from "./taskCloses";
 import { TaskDeliveries } from "./taskDeliveries";
 import { recordReference, updateTaskFields } from "./taskFieldEdits";
 import { TaskGraph, TaskGraphRefusal } from "./taskGraph";
@@ -799,9 +800,16 @@ export class TaskService {
 
   /** Whether the task closed at or after `since`, read from its history: opening it again clears `closedAt`. */
   closedSince(id: string, since: number): boolean {
-    return this.timeline(id).some(
-      ({ at, data }) =>
-        at >= since && (data?.status === "done" || data?.status === "dropped") && !!data.reason,
+    const lines = this.timeline(id);
+    const closes = lines.filter(isCloseLine);
+    if (closes.length > 0) return closes.some(({ at }) => at >= since);
+    // An earlier version could fold a close away. The task's policy snapshot
+    // still says it closed once, and the fold how late that can have been.
+    const lastFolded = lines.findLast(({ kind }) => kind === "compacted")?.data?.lastAt;
+    return (
+      typeof lastFolded === "number" &&
+      lastFolded >= since &&
+      this.get(id)?.delivery?.closedPolicies !== undefined
     );
   }
 
@@ -816,22 +824,26 @@ export class TaskService {
   }
 
   /** The task's oldest event of `kind` holding an object under `key` (and text under `textKey`), decoding no other. */
-  firstWithObject(
+  firstWithObject<K extends TaskEvent["kind"]>(
     id: string,
-    kind: TaskEvent["kind"],
-    key: string,
-    textKey?: string,
+    kind: K,
+    key: KeptKeyOf<K>,
+    textKey?: KeptKeyOf<K>,
   ): TaskEvent | undefined {
     return this.writer.events.firstWithObject(id, kind, key, textKey);
   }
 
   /** The task's newest event of `kind` holding an object under `key`, decoding no other. */
-  latestWithObject(id: string, kind: TaskEvent["kind"], key: string): TaskEvent | undefined {
+  latestWithObject<K extends TaskEvent["kind"]>(
+    id: string,
+    kind: K,
+    key: KeptKeyOf<K>,
+  ): TaskEvent | undefined {
     return this.writer.events.latestWithObject(id, kind, key);
   }
 
   /** Whether one of the task's notes holds `value` under `key` in its data, decoding none of its history. */
-  hasNoteWith(id: string, key: GuardNoteKey, value: string | number): boolean {
+  hasNoteWith(id: string, key: KeptNoteKey, value: string | number): boolean {
     return this.writer.events.hasNoteWith(id, key, value);
   }
 

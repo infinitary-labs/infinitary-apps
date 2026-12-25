@@ -26,20 +26,35 @@ This document is what keeps that durable record honest at scale: what is bounded
   A home that predates the read refuses its argument; the window then reads the whole board, and the phone sends it only to a home on major 16 or later or one that lists `board-without-closed`.
 - **Ordinary timeline history** targets `TIMELINE_CAP` (500) events.
   The write that pushes a timeline past the target folds its oldest ordinary events into one `compacted` event toward `TIMELINE_KEEP` (400) rows, inside the same transaction.
-  Provenance and specification-receipt events (`decided`, `steered`, `interrupted`, `report`, `card_resolved`, `briefed`) are exempt and retain their full payloads, so an evidence-heavy timeline may exceed the target (`docs/provenance-capture.md`).
-  So are the lines a once-only guard reads back:
-  - a card's `card_raised` line, which keeps the next-move card to one per stay;
-  - a line that stopped or started the task, which holds the captain's stop (`docs/report-sort.md`, "The next-move check");
-  - the `ask` line that attached a message to the task;
-  - each note whose data holds a key of `GUARD_NOTE_KEYS` (`src/core/storage/guardNotes.ts`), such as a held merge card's `reworkHeld`.
+  Only the kinds of line that grow with a task's work fold: `created`, `note`, `progress`, `ci`, `review`, `failed`, `replied` and `compacted` (`FOLDING_KINDS` in `src/core/storage/keptLines.ts`).
+  Every other kind stays with its full payload, provenance and specification receipts among them, so an evidence-heavy timeline may exceed the target (`docs/provenance-capture.md`).
+  Of the kinds that fold, every line the app reads back later stays too:
+  - a line holding a key of `KEPT_KEYS`, such as a held merge card's `reworkHeld`, where a closed task's work was `saved`, or a review's `reviewVerdict`;
+  - the newest line of each key of `NEWEST_KEYS`,
+    whose older lines nothing reads:
+    a report a failed turn kept,
+    a conversation's fold,
+    a working copy's start,
+    a failed turn,
+    and the newest gate verdict on a call while it is a stop the captain's yes can lift;
+  - a line that stopped or started the task, which holds the captain's stop (`docs/report-sort.md`, "The next-move check").
 
-  Once exempt lines pass the target, every other line is folded in the write that adds it.
-  A guard line left foldable would then read as never written (#1110): a held merge card wrote its note again on each recheck without end (#1784).
-  `hasNoteWith` takes only those keys, so a new guard that reads through it cannot compile until its key is on the list; one that finds its note any other way adds its key there too.
+  Once those lines pass the target, every other line is folded in the write that adds it.
+  A line left foldable then reads as never written, though the same read works on every shorter task (#1110): a held merge card wrote its note again on each recheck without end (#1784).
+  So a reader names its fact: the store's keyed reads, `hasNoteWith` among them, take only a key that stays.
+  `node scripts/timeline-readers.ts`,
+  run by `pnpm check`,
+  fails on a function that takes any other key from a timeline's lines;
+  `LASTING_KEYS` there names what keeps a line that needs no entry of its own.
+  It reads the keys a function names, not the kind of line it means, so a listed key read off a kind that folds passes.
   The note that saved where the task's work came from, and every note naming the automation run it came from, are exempt too (`savedOriginOf`, `savedRunOf`): written near the start, they would fold first, and a long task of an automation's run would then serve no rule, so its report's notes would be refused and the run's history would lose it (`docs/automation.md`, "A rule's notes").
   A `briefed` receipt keeps the reports it copied as references to those `report` events, which are exempt too, so it still reads back whole (`docs/task-record.md`).
   Compaction does nothing when folding would not reduce the row count.
-  The partial `task_events_compaction` index omits provenance, replay journals, guard lines and origin notes, so trimming seeks ordinary candidates without re-reading retained payloads; events another task reads remain exempt through `task_event_concerns`.
+  The partial `task_events_compaction` index omits every kind that never folds,
+  replay journals,
+  lines of `KEPT_KEYS` and origin notes,
+  so trimming seeks ordinary candidates without re-reading retained payloads;
+  events another task reads remain exempt through `task_event_concerns`.
   The index and readers share their eligibility predicate, and reopening saved data installs the optional index without changing its format.
   Count and boundary reads reuse completed statements through the per-database `prepared` owner rather than compiling fresh row constructors on every write; each execution still reads the current rows.
   A fold that meets an earlier `compacted` row absorbs its counts, so the head of ordinary history says how much it stands for: `data` carries `folded`, `firstAt`, `lastAt` and a per-kind count.

@@ -4,7 +4,7 @@ import { CostLimitStore } from "../storage/costLimitStore";
 import type { AppDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { WARM_TABLE_COLUMNS, type WarmableTable } from "../storage/queryIndexes";
-import { savedWorkPage } from "../storage/savedWork";
+import { lostSaves, savedWorkPage } from "../storage/savedWork";
 import { SessionTurnsReader } from "../storage/sessionTurns";
 import { TaskEventStore } from "../storage/taskEventStore";
 import { TaskStore } from "../storage/taskRecords";
@@ -136,6 +136,8 @@ export class RecordReadEngine {
         return this.mergeQuestion(request.input);
       case "savedWork":
         return savedWorkPage(this.db, request.input.after, request.input.limit);
+      case "lostSaves":
+        return lostSaves(this.db);
       case "sessionTurns":
         return this.sessionTurns.read(request.input.path);
       case "warmTask":

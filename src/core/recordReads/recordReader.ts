@@ -12,7 +12,7 @@ import type { PlacedWorkAnswer, PlacedWorkRead } from "../routing/placedWork";
 import type { CardSearchSlice, CardSearchSliceAnswer } from "../storage/cardSearch";
 import type { RecentFamilies } from "../storage/costLimitStore";
 import type { WarmableTable } from "../storage/queryIndexes";
-import type { SavedWorkPage } from "../storage/savedWork";
+import type { LostSave, SavedWorkPage } from "../storage/savedWork";
 import type { SessionTurnsRead } from "../storage/sessionTurns";
 import type {
   ClosedTaskSearch,
@@ -141,6 +141,11 @@ export class RecordReader {
   /** The commits the record says closed tasks' work was saved as, a page at a time (`savedWorkPage`). */
   savedWork(after: number, limit: number): Promise<SavedWorkPage> {
     return this.read({ kind: "savedWork", input: { after, limit } }) as Promise<SavedWorkPage>;
+  }
+
+  /** The closed tasks whose history may have lost where their work was saved (`lostSaves`). */
+  lostSaves(): Promise<LostSave[]> {
+    return this.read({ kind: "lostSaves", input: {} }) as Promise<LostSave[]>;
   }
 
   /**

@@ -35,7 +35,7 @@ import { recordStartAtLogin } from "./storage/startAtLoginRecord";
 import { withinQuit } from "./usageReport/usageConnection";
 import { homeViewWindows } from "./viewWindows";
 import { holdCleanups } from "./workspace/git";
-import { nameSavedWorkAgain } from "./workspace/savedWorkRefs";
+import { findLostSaves, nameSavedWorkAgain } from "./workspace/savedWorkRefs";
 
 /**
  * The application core, entire (daemon study D1,
@@ -353,14 +353,24 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // in the background (docs/task-record.md, "Saved work named again").
   const savedWork = new AbortController();
   if (!services.recordReader.available) letCleanupsRun();
+  const savedWorkIn = {
+    folderOf: (repoId: string | null) =>
+      repoId ? services.repos.get(repoId)?.path : services.paths.defaultWorkspaceDir,
+    signal: savedWork.signal,
+    log: (line: string) => console.info(line),
+  };
   const nameSavedWork = () =>
     void nameSavedWorkAgain({
+      ...savedWorkIn,
       page: (after, limit) => services.recordReader.savedWork(after, limit),
-      folderOf: (repoId) =>
-        repoId ? services.repos.get(repoId)?.path : services.paths.defaultWorkspaceDir,
-      signal: savedWork.signal,
-      log: (line) => console.info(line),
     })
+      .then(async () =>
+        findLostSaves({
+          ...savedWorkIn,
+          lost: await services.recordReader.lostSaves(),
+          found: (taskId, save) => services.tasks.placement.nameLostSave(taskId, save),
+        }),
+      )
       .catch((caught) => {
         if (!savedWork.signal.aborted) console.warn("[workspace] saved work was not read:", caught);
       })

@@ -21,6 +21,7 @@ import type { Reasoning } from "@shared/reasoning";
 import { type HostStamp, stampOnto, type WorkShape } from "@shared/routingPolicy";
 import type { MoveEnding, StayHold, StayTaker } from "@shared/workStay";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
+import { keptWorkSaid } from "../workspace/workspaceRefs";
 import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
 import { type TaskWriter, withShapeKey } from "./taskWriter";
@@ -1110,6 +1111,31 @@ export class TaskPlacement {
       }
     });
     run();
+  }
+
+  /**
+   * Puts back the note of where a closed task's work was saved, found again
+   * by its ref (`findLostSaves`), dated at the close it belongs to. Nothing
+   * when the task was opened again or says it by now.
+   */
+  nameLostSave(id: string, save: { ref: string; sha: string }): void {
+    this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      if (!record?.closedAt || !TaskService.isClosed(record)) return;
+      if (this.writer.events.latestWithObject(id, "note", "saved")) return;
+      // What the save held beside its commit went with the first note.
+      const saved = keptWorkSaid({ ...save, dirty: false, unlandedCommits: 0 });
+      const line = saidLine(said("recordNoteHostCopyRemoved", { saved }));
+      this.writer.addEvent({
+        taskId: id,
+        at: record.closedAt,
+        actor: "host",
+        kind: "note",
+        text: line.text,
+        data: { saved: save, news: false, said: line.said },
+        feed: false,
+      });
+    })();
   }
 
   /** The worktree is gone; the record and its session stay (D2). */

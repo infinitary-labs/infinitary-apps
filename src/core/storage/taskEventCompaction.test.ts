@@ -44,7 +44,9 @@ it("reuses compaction statements while reading fresh history and parameters", ()
     });
     tasks.noteProgress("review", "The build passed.");
     const all = events.listFor("review");
-    const ordinary = all.filter((event) => event.kind !== "steered" && !event.data?.journal);
+    const ordinary = all.filter(
+      (event) => !["dispatched", "steered"].includes(event.kind) && !event.data?.journal,
+    );
 
     const prepare = vi.spyOn(db, "prepare");
     try {
@@ -77,7 +79,7 @@ it("seeks compactable candidates after reopening saved data and keeps every exem
   seedTask(tasks, { id: "checks", title: "Check the fix", status: "running" });
   seedTask(tasks, { id: "review", title: "Review the fix", status: "running" });
   const stored = new TaskEventStore(before);
-  const ordinary = stored.listFor("checks");
+  const ordinary = stored.listFor("checks").filter((event) => event.kind !== "dispatched");
   for (const kind of [
     "decided",
     "steered",

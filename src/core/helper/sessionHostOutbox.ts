@@ -2,7 +2,7 @@ import { type PlacedEvent, type PlacedEventRecord, placedEventsAnswerSchema } fr
 import { eventsForHome } from "../antigravity/placedContract";
 import { HomeLinkStoppedError } from "../devices/homeLink";
 import type { SessionEvent } from "../session/session";
-import type { PlacedTaskState } from "./placedTasks";
+import type { PlacedTaskState, ReplacedHere, ScrubDated } from "./placedTasks";
 import type { SessionHostOptions } from "./sessionHostOptions";
 
 type Flush = { seq: number; resolve: () => void; reject: (error: Error) => void };
@@ -92,6 +92,29 @@ export class SessionHostOutbox {
       held.unwritten = [...records, ...held.unwritten];
       this.host.log(`could not keep ${held.task}'s events: ${messageOf(error)}`);
     }
+  }
+
+  /**
+   * Replaces what `scrub` finds due in the task's events: in memory, from
+   * where they are sent and written, and then in the outbox.
+   */
+  async replaceDue(held: OutboxTask, scrub: ScrubDated): Promise<ReplacedHere> {
+    if (held.removed) return { replaced: 0, finished: true };
+    let replaced = 0;
+    const reworded = (record: PlacedEventRecord) => {
+      const done = scrub(record, record.at);
+      if (done.replaced === 0) return record;
+      replaced += 1;
+      return done.value as PlacedEventRecord;
+    };
+    held.unwritten = held.unwritten.map(reworded);
+    held.outbox = held.outbox.map(reworded);
+    this.writeEvents(held);
+    const written = await this.options.tasks.replaceInEvents(held.task, scrub);
+    return {
+      replaced: replaced + written.replaced,
+      finished: written.finished && held.unwritten.length === 0,
+    };
   }
 
   /** The events and the state, asked of the outbox's writer in that order (`PlacedTasks.saveState`). */

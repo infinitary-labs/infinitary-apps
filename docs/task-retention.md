@@ -261,7 +261,12 @@ While the choice is longer than a week and its time has not ended, the two momen
 Three things are never kept:
 - the app's own parts of the task folder (`APP_KEPT_PARTS`), which never move;
 - what the app derives there: the completions journal and its SQLite sidecars, the task browser's `browser.json`, `stops.json`, and the captain's words the merge question last read, `captain-words.json` with its `captain-words.json.next` (`NEVER_KEPT_PARTS`), which go at that moment as today;
-- words from outside: each hand-over file the outside-data ledger names is deleted and leaves the ledger, and `temp/answers/` goes, at the moment the folder would have gone, so no pass over words from outside has to reach the kept folder ("Words from outside" below).
+- words from outside:
+  each hand-over file the outside-data ledger names is deleted and leaves the ledger,
+  and `temp/answers/` goes,
+  at the moment the folder would have gone;
+  the pass over words from outside replaces those in the output of the Claude client's background commands,
+  which is kept ("Words from outside" below).
 
 The folder has one owner on every computer, `KeptFilesStore` (`src/core/tasks/keptFilesStore.ts`), the same code on the first mate's computer and on each computer that runs work.
 It keeps `kept-files/index.json`, each kept task's close, bytes and when the home's clock first kept them, so the Settings row and the expiry pass read one file; each task's `.kept.json` holds the same entry, so an unreadable index is rebuilt from them.
@@ -365,6 +370,7 @@ The Settings purge removes these files with the rest of the folder (next section
 A text past its limit is cut where it is shown to an agent, with a pointer to its whole copy in `overflow/` (`capWithOverflow` and `overflowFilePath` in `src/core/overflow.ts`):
 reports, command output, pasted text, message excerpts and plan cards.
 A saved conversation can name such a file at any age, so nothing but the crew status report pass above removes one outside a purge.
+Words from outside in one are replaced in place once due ("Words from outside" below).
 
 The Settings purge removes every file there (`removeOverflowFiles`), whatever wrote it, since it removes every task, message and conversation that names one.
 It lists them right after the first mate's reset, which drops every message sent until then, so a message sent later keeps its pasted text.
@@ -465,11 +471,45 @@ It reaches, on this computer:
 - the first mate's: `firstmate/sessions/`, `firstmate/claude/`, a retired `supervision/sessions/`, and the Claude client's own files for its sessions;
 - a rule's runs, their prompts and event summaries (`ScheduleStore.rewriteRuns`), and the first mate's messages that no turn was handed yet (`InboxStore.rewritePending`).
 
+It also reaches the outputs saved apart from a conversation, which `taskWordFiles.ts` (`src/core/integrations/`) lists for every pass:
+
+- a task's own,
+  visited with its conversation:
+  a command's in `command-output/`,
+  a long tool answer's in `temp/answers/`,
+  and those of the Claude client's background commands in its scratch (`temp/claude-<uid>/<project>/<session>/tasks/`),
+  there and in working files kept longer than a week;
+- the long texts in the first mate's `overflow/` folder (`OverflowWords`),
+  which name no conversation:
+  the first pass there reads every file,
+  and a later one,
+  at most once an hour or at once on a delete,
+  reads only a file written since or one with something now due,
+  as the ledger notes when the earliest words left in each file were read.
+
+An output is no conversation's own file, so replacing words in one lets go of no conversation.
+A running command may still write its output,
+so a file with something due that a command writes waits until that command ends,
+and its task is visited again on the next sweep (`JobManager.runningOutputs`).
+A text the captain pasted (`pasted-text-*`) is their own message, handed on by its fingerprint, so it stays as they sent it.
+A file a crewmate made, in its working copy or anywhere in its temporary folder, is never read.
+A pass before this one settled conversations without reading their outputs,
+so the first sweep visits once more each task that may still hold some,
+once for this computer and once for each computer that runs work,
+when it first lists `outside-words-in-outputs` (`OutsideReads.readOutputs`).
+
 The app's copy of a Claude transcript is rewritten the same way as the client's, so it stays a byte prefix of the original and keeps being copied.
 A reader that follows a file by its offset starts over when the file was replaced (`SessionFollower`, `SessionRecordStore`).
 
 A crewmate's conversation on a computer that runs work is replaced there, by that computer (`inf:session:delete-outside`, `PlacedSessions.deleteOutside`; [Helper](helper.md#words-from-outside)).
-That computer reads its record under `tasks/<taskId>/sessions/` and its own Claude client's files for it, only between turns and with nothing of its client's own running, and answers `waiting` otherwise.
+That computer reads its record under `tasks/<taskId>/sessions/`,
+its own Claude client's files for it and the same outputs saved apart from it,
+only between turns and with nothing of its client's own running,
+and answers `waiting` otherwise.
+It also replaces what waits there for the home to answer,
+a steer no turn read and the end of a finished background command's output,
+through the one writer of each file,
+so no event is lost and none of the words stays in memory (`SessionHostOutside`).
 A conversation open there is let go of before its files are written, so none of the words stays in its memory either.
 This Mac then opens it again, routed first, on a computer that can be asked to hold that open (`reattach-only-open.md`); an older one opens it again by itself from its files, so this Mac lets go of its own session for it before asking, and the next words open it through an ordinary open, checked as new.
 While an open of that conversation there is still unanswered,

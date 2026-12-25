@@ -5,7 +5,6 @@ import { SET_ASIDE_WORDS_ORDER, setAsideWordsOrders } from "@shared/outsideWords
 import { HANDOVER_FILE_NAME } from "@shared/work";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
-import { kindAt } from "../files/noFollow";
 import {
   dueAmong,
   dueRule,
@@ -13,14 +12,12 @@ import {
   type OutsideDue,
   removeSavedFiles,
   sessionIdsIn,
-  textFilesUnder,
+  taskWordFiles,
   writeDueOutsideData,
 } from "../integrations";
 import { PANEL_READS_FILE, setAsidePanelEntryDue } from "../personal/panelOutsideData";
-import { answersDir } from "../session/answerFiles";
 import { DATABASE_FILE, rewriteSetAsideRecord } from "../storage/setAsideRecordWords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
-import { COMMAND_OUTPUT_DIR_NAME } from "../tasks/keptFilesStore";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
 import { arriveUnderWay } from "./arriving";
 import { firstMateLivesIn, MOVED_AWAY_DIR } from "./record";
@@ -33,12 +30,7 @@ import {
   type SetAsideRecord,
   setAsideRecords,
 } from "./setAsideRecords";
-import {
-  foldersIn,
-  removeSetAsideSignIns,
-  type SetAsideTask,
-  setAsideTasks,
-} from "./setAsideTasks";
+import { removeSetAsideSignIns, type SetAsideTask, setAsideTasks } from "./setAsideTasks";
 
 /**
  * What the last pass read, under `moved-away/` beside the moves' folders and
@@ -172,50 +164,6 @@ const said = (error: unknown) => (error instanceof Error ? error.message : Strin
 
 const handedOverIn = (taskDir: string) => join(taskDir, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME);
 
-/**
- * What a computer that runs work keeps for its home beside a conversation,
- * until the home answers: a steer no turn read (`turn_ended`), and the end
- * of a finished background command's output (`PlacedJob.exit`).
- */
-const UNANSWERED_FILES = ["outbox.jsonl", "jobs.json"];
-
-/**
- * The text files a set-aside task's words are in: its conversations, the
- * callbacks' answers of one that ran on another computer, the outputs saved
- * apart from a conversation, and what its home never answered. A file its
- * crewmate made is none of them.
- */
-async function wordFiles(dir: string): Promise<string[]> {
-  const temp = join(dir, TEMP_DIR_NAME);
-  const folders = [
-    join(dir, "sessions"),
-    join(dir, "placed"),
-    join(dir, COMMAND_OUTPUT_DIR_NAME),
-    answersDir(temp),
-    ...(await clientOutputs(temp)),
-  ];
-  const files = folders.flatMap((folder) => textFilesUnder(folder));
-  for (const name of UNANSWERED_FILES) {
-    const file = join(dir, name);
-    if ((await kindAt(file)) === "file") files.push(file);
-  }
-  return files;
-}
-
-/**
- * Where the Claude client keeps its background commands' output, in the
- * scratch a crewmate's session gives it (docs/claude-client.md):
- * `claude-<uid>/<project>/<session>/tasks`.
- */
-async function clientOutputs(temp: string): Promise<string[]> {
-  const found: string[] = [];
-  for (const scratch of await foldersIn(temp))
-    for (const project of scratch.startsWith("claude-") ? await foldersIn(join(temp, scratch)) : [])
-      for (const session of await foldersIn(join(temp, scratch, project)))
-        found.push(join(temp, scratch, project, session, "tasks"));
-  return found;
-}
-
 async function factsOf(files: readonly string[]): Promise<Omit<FolderRead, "left" | "spared">> {
   let bytes = 0;
   let newest = 0;
@@ -239,7 +187,7 @@ async function readFolder(
   const { dir, taskId } = folder;
   const database = taskId === undefined ? join(dir, DATABASE_FILE) : undefined;
   const panelReads = taskId === undefined ? await recordPanelReads(dir) : undefined;
-  const kept = taskId === undefined ? await recordFiles(dir) : await wordFiles(dir);
+  const kept = taskId === undefined ? await recordFiles(dir) : await taskWordFiles(dir);
   // The log beside a database holds its newest rows until the database is next closed.
   const facts = async () =>
     factsOf([...kept, ...(panelReads ? [panelReads] : []), ...(await standing(database))]);

@@ -26,7 +26,9 @@ import { TEMP_DIR_NAME } from "./taskTemp";
  * hand them over), what the app derives (`NEVER_KEPT_PARTS`), and anything
  * Google's clock owns - the hand-over files the outside-data ledger names
  * and the long tool answers in `temp/answers/` - which go at the moment the
- * files would have gone today, so no pass has to reach this folder.
+ * files would have gone today. The Claude client's background command output
+ * moves here, and the outside-data pass replaces the words due in it
+ * (`keptOutputs`).
  *
  * This class decides when and what is kept on the first mate's computer;
  * the folder itself has one owner on every computer, `KeptFilesStore`, and

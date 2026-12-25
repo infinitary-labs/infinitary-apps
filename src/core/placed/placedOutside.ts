@@ -22,6 +22,8 @@ import type { WorkDevices } from "./workDevices";
  */
 
 const OUTSIDE_FILES_STAY = contractChange(OUTSIDE_FILES_STAY_CHANGE);
+/** Computers that clean the outputs saved beside a conversation too (`outside-words-in-outputs.md`). */
+const OUTSIDE_WORDS_IN_OUTPUTS = contractChange("outside-words-in-outputs");
 
 /** What clearing words from outside reads of the home's side (`PlacedSessions`). */
 export type OutsideReach = {
@@ -46,6 +48,13 @@ export type OutsideReach = {
   /** Opens the conversation there again for the session this Mac holds (`PlacedOpens.reopen`). */
   reopen(placed: Placed, session: PlacedSession, deviceId: string): Promise<void>;
 };
+
+/** The computers in reach that clean saved outputs, by device id. */
+export function computersCleaningOutputs(reach: OutsideReach): string[] {
+  return reach
+    .computers()
+    .filter((id) => reach.devices.inReach(id) && reach.listsChange(id, OUTSIDE_WORDS_IN_OUTPUTS));
+}
 
 /**
  * The words from outside a task's conversation there holds, once due
@@ -153,9 +162,11 @@ export async function deleteOutside(
     if (lost instanceof DeviceOutOfReachError) return { computer, until: "reach" };
     throw lost;
   }
-  if (answer.status === "waiting") return staying("waiting", answer.stays);
+  // A conversation at work there changed nothing; one that waits for a command's output alone did.
+  if (answer.status === "waiting" && answer.files.length === 0)
+    return staying("waiting", answer.stays);
   const copied = await placed.record.replaceDue(answer.files, rule, due.legacy);
-  if (copied.short) return staying("waiting", answer.stays);
+  if (answer.status === "waiting" || copied.short) return staying("waiting", answer.stays);
   const changed = answer.status === "changed" || answers > 0 || copied.any;
   return staying(changed ? "changed" : "unchanged", answer.stays);
 }

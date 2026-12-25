@@ -114,7 +114,7 @@ function home(computers: ReturnType<typeof computer>[] = []) {
         legacyCalls: () => [],
       },
       claudeLoginFolders: () => [],
-      settings: { getFirstmateClaudeSession: () => null },
+      settings: { getFirstmateClaudeSession: () => null, getKeptFilesThere: () => ({}) },
       firstmate: {
         conversationBusy: () => false,
         releaseConversation: async () => true,
@@ -127,7 +127,8 @@ function home(computers: ReturnType<typeof computer>[] = []) {
           conversationHeld: () => false,
         },
       },
-      placed: { deleteOutside: async () => "gone" },
+      placed: { deleteOutside: async () => "gone", cleaningOutputs: () => [] },
+      jobs: { runningOutputs: () => [] },
       setAside: homeSetAsideWords(
         paths.userData,
         {

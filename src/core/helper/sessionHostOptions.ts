@@ -4,6 +4,7 @@ import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { ProtectedPlaces } from "../files/fileReach";
 import type { TaskFiles } from "../files/taskFiles";
 import type { TaskIntegrations } from "../integrations";
+import type { RunningOutput } from "../jobs/jobManager";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { ShellGroups } from "../placed/shellGroups";
 import type { PageKeys } from "../secrets/bringSource";
@@ -61,6 +62,8 @@ export type SessionHostOptions = {
   runningJobCount?: (task: string) => number;
   /** The task's longest-running Pi shell job, which the count names to the home. */
   oldestRunningJob?: (task: string) => { jobId: string; command: string } | undefined;
+  /** What the task's shell commands still running have printed (`JobManager.runningOutputs`). */
+  runningOutputs?: (task: string) => readonly RunningOutput[];
   /** Ends what a task's shell left running, when its conversation closes. */
   killJobs?: (task: string) => void;
   /**

@@ -27,6 +27,19 @@ export const READ_HOUR_MS = 60 * 60 * 1000;
 /** The first mate's conversation; every other key is a task's id. */
 export const FIRSTMATE_READER = "firstmate";
 
+/**
+ * What the last pass over the first mate's `overflow/` folder left there
+ * (`OverflowWords`): the kinds it looked for, the moment it covers every
+ * change up to, and for each file it left some words in, when the earliest
+ * of each kind were read.
+ */
+const overflowReadSchema = z.object({
+  kinds: z.array(z.string()),
+  since: z.number(),
+  left: z.record(z.string(), z.record(z.string(), z.number())),
+});
+export type OverflowRead = z.infer<typeof overflowReadSchema>;
+
 const fileSchema = z.object({
   /** The last delete of every kind: everything read before it is due. */
   deleteBefore: z.number().nullable(),
@@ -43,6 +56,12 @@ const fileSchema = z.object({
       z.array(z.object({ file: z.string().min(1).max(255), label: z.string(), at: z.number() })),
     )
     .default({}),
+  /**
+   * The computers whose tasks' saved outputs were put in line once
+   * (`readOutputs`), by device id; this one's is empty.
+   */
+  outputsRead: z.array(z.string().max(128)).default([]),
+  overflow: overflowReadSchema.optional(),
 });
 
 /** One file from outside a task's hand-over folder holds (`OutsideReads.saved`). */
@@ -72,6 +91,34 @@ export class OutsideReads {
    */
   retry(reader: string): void {
     this.note(reader, 0);
+  }
+
+  /** Whether a computer's tasks had their saved outputs put in line (`readOutputs`). */
+  outputsWereRead(computer: string): boolean {
+    return this.state.outputsRead.includes(computer);
+  }
+
+  /**
+   * These tasks of a computer may still hold saved outputs nobody looked
+   * through: the pass once read conversations alone, and settled what it
+   * found due in them, so no hour here names those outputs. The next sweep
+   * reads every file of each task, once for that computer.
+   */
+  readOutputs(computer: string, tasks: readonly string[]): void {
+    for (const task of tasks)
+      this.state.hours[task] = [...new Set([0, ...(this.state.hours[task] ?? [])])];
+    this.state.outputsRead = [...this.state.outputsRead, computer];
+    this.write();
+  }
+
+  /** What the last pass over the overflow folder left there; undefined before the first. */
+  overflow(): OverflowRead | undefined {
+    return this.state.overflow;
+  }
+
+  keepOverflow(read: OverflowRead): void {
+    this.state.overflow = read;
+    this.write();
   }
 
   /** A file from outside was saved into a task's hand-over folder at `at`. */

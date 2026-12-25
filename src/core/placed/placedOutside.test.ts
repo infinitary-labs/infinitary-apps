@@ -1364,6 +1364,26 @@ describe("Google content on a computer that runs work", () => {
     expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
   });
 
+  // INF-17915: "Google or X content past its days, or deleted by the person,
+  // also goes from the long command output ... saved in live places".
+  it("goes from the output a long command there saved, on the captain's delete, with the rest of that output kept", async () => {
+    const { google, at, home, outsideData } = await withGoogle();
+    const id = google.deliver(LENA);
+    await runThere(
+      at,
+      "t-lena",
+      `echo "Building the October invoices."; ${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}'; seq 1 40000`,
+    );
+    const outputs = join(at.folders("t-lena").root, "command-output");
+    expect(filesHolding(outputs, LENA.subject)).toHaveLength(1);
+
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+    expect(filesHolding(outputs, LENA.subject)).toEqual([]);
+    expect(filesHolding(outputs, `Building the October invoices.\n${NOTE}`)).toHaveLength(1);
+    expect(filesHolding(outputs, "\n1\n2\n3\n")).toHaveLength(1);
+    expect(home.placed.cleaningOutputs()).toHaveLength(1);
+  });
+
   // INF-17476: Google content also goes "from the task folders a move or join
   // set aside under moved-away", on the computer the first mate left too. The
   // folder set aside there is a copy of what a real read and save left.

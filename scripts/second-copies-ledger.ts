@@ -265,7 +265,7 @@ export const LEDGER: Ledger = {
       why: "the home keeps when each conversation was last read, so only it narrows the read; a computer that runs work answers one order of a task at a time, so nothing reopens it mid-pass",
       sides: [
         { path: "src/core/integrations/savedOutsideData.ts", name: "visit" },
-        { path: "src/core/helper/sessionHost.ts", name: "deleteOutside" },
+        { path: "src/core/helper/sessionHostOutside.ts", name: "answer" },
       ],
     },
     "session-event-follow": {

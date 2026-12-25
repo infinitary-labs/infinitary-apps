@@ -28,6 +28,7 @@ import { allowIntegrationReads } from "../../../tests/helpers/integrationApprova
 import { integrationKeys } from "../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
+import type { RunningOutput } from "../jobs/jobManager";
 import { Scheduler } from "../orchestrator/scheduler";
 import { renderWake } from "../orchestrator/wakes";
 import { appendOverflow, initOverflowDir, JOB_OUTPUT_TAG, overflowFilePath } from "../overflow";
@@ -49,6 +50,7 @@ import {
   IntegrationSettingsStore,
   IntegrationsService,
   OutsideReads,
+  OverflowWords,
   SavedOutsideData,
 } from ".";
 import { GMAIL_MESSAGE_EVENT } from "./providers/google/gmail";
@@ -90,7 +92,7 @@ afterEach(async () => {
   for (const run of cleanup.splice(0).reverse()) await run();
 });
 
-async function world(options: { logins?: number } = {}) {
+async function world(options: { logins?: number; settledBefore?: true } = {}) {
   const google: GoogleStandIn = await startGoogleStandIn();
   cleanup.push(() => google.close());
   const root = scratchDir("fm-outside-");
@@ -107,6 +109,8 @@ async function world(options: { logins?: number } = {}) {
   /** The Pi session file the first mate's seat resumes from, once a test names one. */
   const firstmate: { sessionFile?: string } = {};
   const logged: string[] = [];
+  /** What commands running now have printed, and the file each writes (`JobManager.runningOutputs`). */
+  const running: RunningOutput[] = [];
   /** How many times a pass asked where the Claude client's files are, to list them. */
   const listings = { count: 0 };
   const db = openInMemoryDatabase();
@@ -246,6 +250,16 @@ async function world(options: { logins?: number } = {}) {
     placed: (record, due, files) => placed.visit(record.id, due, files),
     runs: { rewrite: (scrub) => store.rewriteRuns(scrub) },
     inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
+    overflow: new OverflowWords({
+      dir: paths.overflowDir,
+      reads,
+      running: () => running,
+      now: () => clock.now,
+      log: (line) => logged.push(line),
+    }),
+    running: () => running,
+    // The computers whose saved outputs the passes before this one never read.
+    outputs: { computers: () => (options.settledBefore ? [""] : []), tasks: () => tasks.list() },
     now: () => clock.now,
     log: (line) => logged.push(line),
   });
@@ -332,6 +346,7 @@ async function world(options: { logins?: number } = {}) {
     firstmateClaudeSessions,
     firstmate,
     logged,
+    running,
     listings,
     root,
     claudeWork,
@@ -1208,7 +1223,10 @@ describe("words from outside in saved conversations", () => {
     const AFTER = "42 invoices built.";
 
     /** One such output, holding what `task-2` just read between a build's own lines. */
-    async function saveOutput(w: Awaited<ReturnType<typeof world>>, place: (typeof PLACES)[number]) {
+    async function saveOutput(
+      w: Awaited<ReturnType<typeof world>>,
+      place: (typeof PLACES)[number],
+    ) {
       const printed = `${BEFORE}\n${await w.crewReads("task-2")}\n${AFTER}\n`;
       const temp = crewmateTempDir(w.paths, "task-2");
       if (place === PLACES[0]) {
@@ -1243,20 +1261,68 @@ describe("words from outside in saved conversations", () => {
       return join(w.paths.keptFilesDir, "INV-2", "temp", output);
     }
 
-    it.each(PLACES)("go 30 days after they were read from %s, and nothing around them", async (place) => {
-      const w = await world();
-      const file = await saveOutput(w, place);
-      const saved = readFileSync(file, "utf8");
-      expect(saved).toContain("Payment is due by Nov 4");
+    it.each(PLACES)(
+      "go 30 days after they were read from %s, and nothing around them",
+      async (place) => {
+        const w = await world();
+        const file = await saveOutput(w, place);
+        const saved = readFileSync(file, "utf8");
+        expect(saved).toContain("Payment is due by Nov 4");
 
-      w.clock.now += 29 * DAY;
-      await w.saved.sweep();
+        w.clock.now += 29 * DAY;
+        await w.saved.sweep();
+        expect(readFileSync(file, "utf8")).toBe(saved);
+
+        w.clock.now += 1 * DAY + 2 * 60 * 60 * 1000;
+        await w.saved.sweep();
+        expect(readFileSync(file, "utf8")).toContain(`${BEFORE}\n${NOTE}\n${AFTER}`);
+        expect(readFileSync(file, "utf8")).not.toContain("Lena");
+      },
+    );
+
+    // The first mate: "a running command may still write them. Wait until the
+    // task has no turn and no background work."
+    it("wait in overflow/ for the command that still writes the file, and go once it ends", async () => {
+      const w = await world();
+      const file = await saveOutput(w, PLACES[0]);
+      const saved = readFileSync(file, "utf8");
+      w.running.push({ text: AFTER, file });
+      await w.saved.deleteNow();
       expect(readFileSync(file, "utf8")).toBe(saved);
 
-      w.clock.now += 1 * DAY + 2 * 60 * 60 * 1000;
+      w.running.length = 0;
+      w.clock.now += 60 * 1000;
+      await w.saved.sweep();
+      expect(readFileSync(file, "utf8")).toBe(`${BEFORE}\n${NOTE}\n${AFTER}\n`);
+    });
+
+    it("go from overflow/ each at its own 30 days, whenever the file was written", async () => {
+      const w = await world();
+      const file = await saveOutput(w, PLACES[0]);
+      w.clock.now += 10 * DAY;
+      appendOverflow(file, `${await w.crewReads("task-2")}\nInvoices sent.\n`);
+
+      w.clock.now += 21 * DAY;
+      await w.saved.sweep();
+      const [first = "", later = ""] = readFileSync(file, "utf8").split(`${AFTER}\n`);
+      expect(first).toBe(`${BEFORE}\n${NOTE}\n`);
+      expect(later).toContain("Payment is due by Nov 4");
+
+      w.clock.now += 10 * DAY;
+      await w.saved.sweep();
+      expect(readFileSync(file, "utf8")).toBe(
+        `${BEFORE}\n${NOTE}\n${AFTER}\n${NOTE}\nInvoices sent.\n`,
+      );
+    });
+
+    it("go from outputs saved before the pass read them, once their conversation was settled", async () => {
+      const w = await world({ settledBefore: true });
+      const file = await saveOutput(w, PLACES[2]);
+      w.clock.now += 31 * DAY;
+      // The pass before this one replaced the conversation's words and took the task for clean.
+      w.reads.settle("task-2", w.clock.now);
       await w.saved.sweep();
       expect(readFileSync(file, "utf8")).toContain(`${BEFORE}\n${NOTE}\n${AFTER}`);
-      expect(readFileSync(file, "utf8")).not.toContain("Lena");
     });
 
     it.each(PLACES)("go at once on the captain's delete from %s", async (place) => {

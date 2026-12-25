@@ -7,6 +7,7 @@ import { type PlacedSpec, placedTaskFolders } from "@shared/work";
 import { describe, expect, it } from "vitest";
 import { scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
 import { model, placed, sessionHostHooks, TASK } from "../../../tests/helpers/sessionHostWorld";
+import type { RunningOutput } from "../jobs/jobManager";
 import { appendOverflow, JOB_OUTPUT_TAG, overflowFilePath } from "../overflow";
 import { serveAnswerFiles } from "../session/answerFiles";
 import type { BoundTool } from "../session/tools";
@@ -46,17 +47,15 @@ const deleteOutside = (at: World, now: number, n = 1) =>
     {
       orderId: `outside:${n}`,
       task: TASK,
-      kinds: [
-        { label: GOOGLE_DATA_FENCE, until: now - GOOGLE_DATA_KEPT.days * DAY, note: NOTE },
-      ],
+      kinds: [{ label: GOOGLE_DATA_FENCE, until: now - GOOGLE_DATA_KEPT.days * DAY, note: NOTE }],
       legacy: [],
       holdReopen: true,
     },
   ]);
 
 /** A conversation that ran one turn there and rests. */
-async function rested(): Promise<World> {
-  const at = await placed();
+async function rested(options: Parameters<typeof placed>[0] = {}): Promise<World> {
+  const at = await placed(options);
   await at.open();
   model([{ text: "Answered Lena." }]);
   await at.order("inf:session:prompt", [{ orderId: "rows:1", task: TASK, text: "Answer Lena." }]);
@@ -125,6 +124,22 @@ describe("words from outside saved apart from a conversation on a computer that 
     await deleteOutside(at, READ + 31 * DAY, 2);
     expect(readFileSync(file, "utf8")).toContain(`${BEFORE}\n${NOTE}\n${AFTER}`);
     expect(readFileSync(file, "utf8")).not.toContain("Lena");
+  });
+
+  // The first mate: "a running command may still write them. Wait until the
+  // task has no turn and no background work."
+  it("stay in a running command's output, which its home hears, and go once it ends", async () => {
+    const running: RunningOutput[] = [];
+    const at = await rested({ runningOutputs: () => running });
+    const file = (await PLACES["a long command's output in command-output/"]?.(at)) ?? "missing";
+    const saved = readFileSync(file, "utf8");
+    running.push({ text: AFTER, file });
+    expect(await deleteOutside(at, READ + 31 * DAY, 1)).toEqual({ status: "waiting", files: [] });
+    expect(readFileSync(file, "utf8")).toBe(saved);
+
+    running.length = 0;
+    expect(await deleteOutside(at, READ + 31 * DAY, 2)).toEqual({ status: "changed", files: [] });
+    expect(readFileSync(file, "utf8")).toBe(`${BEFORE}\n${NOTE}\n${AFTER}\n`);
   });
 
   it("go once due from a steer no turn read, whose event stays the newest in outbox.jsonl", async () => {

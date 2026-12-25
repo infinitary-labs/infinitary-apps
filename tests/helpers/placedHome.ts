@@ -714,6 +714,10 @@ export function startPlacedHome(options: {
             { terminalFolder: () => join(options.userData, "claude") },
             (taskId) => tasks.get(taskId),
           ),
+          outputs: {
+            computers: () => ["", ...placed.cleaningOutputs()],
+            tasks: () => tasks.list(),
+          },
           runs: { rewrite: () => 0 },
           inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
           now,

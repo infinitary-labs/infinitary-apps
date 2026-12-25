@@ -1,3 +1,4 @@
+import type { JobManager } from "../jobs/jobManager";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
@@ -6,10 +7,15 @@ import type { PlacedSessions } from "../placed/placedSessions";
 import type { InboxStore } from "../storage/inboxStore";
 import type { ScheduleStore } from "../storage/scheduleStore";
 import type { SettingsStore } from "../storage/settingsStore";
+import { readKeptIndex } from "../tasks/keptFilesFolder";
 import type { TaskService } from "../tasks/taskService";
 import { FIRSTMATE_READER } from "./outsideReads";
+import { OverflowWords } from "./overflowWords";
 import { SavedOutsideData, type SavedOutsideDataOptions } from "./savedOutsideData";
 import type { IntegrationsService } from "./service";
+
+/** A closed task's files go a week after its close, by a pass that runs each hour (docs/task-retention.md). */
+const FILES_GONE_MS = 8 * 24 * 60 * 60 * 1000;
 
 export function startHomeSavedOutsideData({
   paths,
@@ -25,23 +31,38 @@ export function startHomeSavedOutsideData({
   setAside,
   scheduleStore,
   inbox,
+  jobs,
   ticker,
 }: {
   paths: SavedOutsideDataOptions["paths"];
   outsideReads: SavedOutsideDataOptions["reads"];
   panelOutside: PanelOutsideData;
-  tasks: Pick<TaskService, "get" | "list" | "withLeftCopies">;
+  tasks: Pick<
+    TaskService,
+    | "get"
+    | "list"
+    | "listLive"
+    | "listClosedRetentionFields"
+    | "retentionFields"
+    | "heldByLiveWork"
+    | "withLeftCopies"
+  >;
   integrations: Pick<IntegrationsService, "kept" | "legacyCalls">;
   claudeLoginFolders: SavedOutsideDataOptions["claudeConfigDirs"];
-  settings: Pick<SettingsStore, "getFirstmateClaudeSession" | "getFirstmateSessionFile">;
+  settings: Pick<
+    SettingsStore,
+    "getFirstmateClaudeSession" | "getFirstmateSessionFile" | "getKeptFilesThere"
+  >;
   firstmate: Pick<FirstmateAgent, "conversationBusy" | "releaseConversation" | "conversationHeld">;
   supervisor: Pick<CrewSupervisor, "sessions">;
-  placed: Pick<PlacedSessions, "deleteOutside">;
+  placed: Pick<PlacedSessions, "deleteOutside" | "cleaningOutputs">;
   setAside: SavedOutsideDataOptions["setAside"];
   scheduleStore: Pick<ScheduleStore, "rewriteRuns">;
   inbox: Pick<InboxStore, "rewritePending">;
+  jobs: Pick<JobManager, "runningOutputs">;
   ticker: Pick<Ticker, "now" | "register">;
 }): SavedOutsideData {
+  const log = (line: string) => console.warn(`[infinitary] ${line}`);
   // Words from outside go once past their days, or now on the captain's delete or Google's removal
   // (docs/task-retention.md, "Words from outside"); a conversation is rewritten only between turns.
   const savedOutsideData = new SavedOutsideData({
@@ -78,8 +99,30 @@ export function startHomeSavedOutsideData({
     runs: { rewrite: (scrub) => scheduleStore.rewriteRuns(scrub) },
     inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
     setAside,
+    overflow: new OverflowWords({
+      dir: paths.overflowDir,
+      reads: outsideReads,
+      running: () => jobs.runningOutputs(),
+      now: ticker.now,
+      log,
+    }),
+    running: (reader) => jobs.runningOutputs(reader),
+    outputs: {
+      computers: () => ["", ...placed.cleaningOutputs()],
+      tasks: () => {
+        const kept = [
+          ...readKeptIndex(paths.keptFilesDir).values(),
+          ...Object.values(settings.getKeptFilesThere()).flat(),
+        ].map(({ taskId }) => taskId);
+        return [
+          ...tasks.listLive(),
+          ...tasks.listClosedRetentionFields(ticker.now() - FILES_GONE_MS, null),
+          ...tasks.retentionFields([...new Set([...kept, ...tasks.heldByLiveWork()])]),
+        ];
+      },
+    },
     now: ticker.now,
-    log: (line) => console.warn(`[infinitary] ${line}`),
+    log,
   });
   ticker.register("outside-data", TICK_PERIOD_MS, () => savedOutsideData.sweep());
   return savedOutsideData;

@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { type FileHandle, open, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
+import type { RunningOutput } from "../jobs/jobManager";
 import {
   fenceMarks,
   JsonLineScrub,
@@ -406,6 +407,24 @@ export function dueAmong(
   legacy: readonly LegacyCalls[],
 ): Promise<DueFound> {
   return eachDue(files, (file, kept) => dueIn(file, rule, legacy, undefined, kept));
+}
+
+/**
+ * Whether a command still running printed something due. Its file has a
+ * writer until it ends, and only then does what it holds reach its
+ * conversation, so both are looked at again once it has.
+ */
+export async function dueInRunning(
+  running: readonly RunningOutput[],
+  rule: ScrubRule,
+  legacy: readonly LegacyCalls[],
+  at: number,
+): Promise<boolean> {
+  for (const { text, file } of running) {
+    if (scrubText(text, rule, at).replaced > 0) return true;
+    if (file && (await dueIn(file, rule, legacy, undefined))) return true;
+  }
+  return false;
 }
 
 /**

@@ -138,6 +138,9 @@ type RunningJob = {
   stoppedBy?: "owner" | "quit" | "asked";
 };
 
+/** What a command still running has printed so far (`JobManager.runningOutputs`). */
+export type RunningOutput = { text: string; file?: string };
+
 export type JobManagerOptions = {
   onChange?: () => void;
   /**
@@ -462,6 +465,21 @@ export class JobManager {
   /** How many background commands run here now, whoever owns them: a restart stops each. */
   runningCount(): number {
     return this.jobs.size;
+  }
+
+  /**
+   * What each command running now has printed, an owner's or everyone's: the
+   * end it holds, and the file its earlier part went to. A command still
+   * inside its shell's limit counts, since it writes that file too.
+   */
+  runningOutputs(ownerId?: string): RunningOutput[] {
+    const running = [...this.jobs.values(), ...[...this.limited.values()].map(({ job }) => job)];
+    return running
+      .filter((job) => ownerId === undefined || job.ownerId === ownerId)
+      .map(({ output: { text, overflowFile } }) => ({
+        text,
+        ...(overflowFile ? { file: overflowFile } : {}),
+      }));
   }
 
   /** Each task with background commands running here now, by its id, and how many it runs. */

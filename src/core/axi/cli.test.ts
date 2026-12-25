@@ -275,6 +275,11 @@ describe("the isolated task AXI runtime", () => {
     expect(run).toContain(
       "Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits.",
     );
+    // A simulator the run boots runs outside the run's process group, so the peak leaves
+    // it out and the help says the declaration covers it.
+    expect(run).toContain(
+      "That figure leaves out programs outside the group, such as a simulator the run boots or a virtual machine or container the system starts for it, and memory the system compressed or swapped out, so a later declaration of the same work may start from it but must cover those too.",
+    );
     expect(CREWMATE_LOAD_LINE).toContain(
       "`infinitary-load-axi --help` says how a run waits and what stays reserved.",
     );

@@ -59,9 +59,13 @@ afterEach(async () => {
 /** A program that says it is ready and runs until its input ends. */
 const LONG =
   "console.log('ready');process.stdin.resume();process.stdin.on('end',()=>process.exit(0))";
-/** Holds about 300 MiB of touched memory for 3 seconds, then prints and exits 3. */
+/**
+ * Holds about 300 MiB of touched memory for 3 seconds, then prints and exits 3. It writes
+ * every page again each 100 milliseconds: a buffer left idle under memory pressure is
+ * compressed, which resident memory leaves out, so its peak could read below 300 MiB.
+ */
 const HOLDS =
-  "const b=Buffer.alloc(300*1024*1024,7);console.log('holding');setTimeout(()=>{console.log('done',b[0]);process.exit(3)},3000)";
+  "const b=Buffer.alloc(300*1024*1024,7);const t=setInterval(()=>{for(let i=0;i<b.length;i+=4096)b[i]=7},100);console.log('holding');setTimeout(()=>{clearInterval(t);console.log('done',b[0]);process.exit(3)},3000)";
 
 async function setup(readings: boolean) {
   const dir = scratchDir("infinitary-load-peak-");
@@ -190,7 +194,7 @@ describe("a declared run's end line", () => {
     expect(peakMiB).toBeGreaterThanOrEqual(300);
     expect(program.errors()).toMatch(
       new RegExp(
-        `peak memory ${peakMiB} MiB measured of 1024 MiB declared \\(summed resident memory of the run's processes, highest of ${release?.readings} readings?, one every 2 seconds\\)\\n$`,
+        `peak memory ${peakMiB} MiB measured of 1024 MiB declared \\(summed resident memory of the run's own process group, highest of ${release?.readings} readings?, one every 2 seconds\\); not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too\\n$`,
       ),
     );
   });
@@ -202,7 +206,7 @@ describe("a declared run's end line", () => {
     expect(release?.readings).toBeGreaterThan(0);
     expect(errors).toMatch(
       new RegExp(
-        `^${ENDED}peak memory ${Math.ceil((release?.peakBytes ?? 0) / MIB)} MiB measured of 1024 MiB declared \\(summed resident memory of the run's processes, highest of ${release?.readings} readings?, one every 2 seconds\\)\\n$`,
+        `^${ENDED}peak memory ${Math.ceil((release?.peakBytes ?? 0) / MIB)} MiB measured of 1024 MiB declared \\(summed resident memory of the run's own process group, highest of ${release?.readings} readings?, one every 2 seconds\\); not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too\\n$`,
       ),
     );
   });

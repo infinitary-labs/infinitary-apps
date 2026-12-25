@@ -157,7 +157,8 @@ invalid() {
 }
 usage() {
   printf 'infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\n'
-  printf 'Declare the whole run’s needs. It waits in this computer’s line, then runs unchanged.\n'
+  printf 'Declare the whole run’s needs, including a simulator, virtual machine or container it starts. It waits in this computer’s line, then runs unchanged.\n'
+  printf 'Its last line names the peak memory the line measured in the run’s own process group, which leaves out such programs when the system starts them outside it.\n'
 }
 
 group=

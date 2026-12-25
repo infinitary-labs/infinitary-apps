@@ -121,17 +121,26 @@ const MIB = 1024 ** 2;
  * The one line a run's wrapper prints on standard error when its program ends:
  * what the line measured beside what the caller declared, in the MiB the
  * declaration names. It reports only; the app never resizes a declaration.
+ * The figure sums resident memory in the run's own process group alone, so the
+ * line names what that leaves out: a booted simulator's `launchd_sim` and a
+ * machine the system's launcher starts run in groups of their own, and the
+ * line's credit for memory outside the group stops at the declaration
+ * (docs/heavy-runs.md, "Capacity and pressure"), so a declaration sized from
+ * the figure alone would reserve nothing for them.
  */
 export function peakLine(peak: LoadPeak): string {
   // i18n-exempt: part of the wrapper's answer served to a model in English
   const declared = `${Math.ceil(peak.demand.memoryBytes / MIB)} MiB declared`;
   // i18n-exempt: part of the wrapper's answer served to a model in English
   const every = `one every ${RESOURCE_REFRESH_MS / 1000} seconds`;
+  // i18n-exempt: part of the wrapper's answer served to a model in English
+  const leftOut =
+    "not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too";
   // i18n-exempt: a line the crewmate's shell reads, served to a model in English
   const measured =
     peak.peakBytes === undefined || peak.readings === 0
       ? `peak memory not measured: the run ended before the line's first reading of it (${every}); ${declared}`
-      : `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB measured of ${declared} (summed resident memory of the run's processes, highest of ${peak.readings} ${peak.readings === 1 ? "reading" : "readings"}, ${every})`;
+      : `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB measured of ${declared} (summed resident memory of the run's own process group, highest of ${peak.readings} ${peak.readings === 1 ? "reading" : "readings"}, ${every}); ${leftOut}`;
   // i18n-exempt: a line the crewmate's shell reads, served to a model in English
   return peak.ended
     ? measured
@@ -274,7 +283,7 @@ export function loadAxi(
       run: {
         usage: "run --processors <number> --memory-mib <number> -- <program> [arguments]",
         description:
-          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits. When the program ends, the wrapper's last line on standard error names the run's peak memory as the line measured it beside the declaration; a later declaration of the same work may use it.",
+          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits. When the program ends, the wrapper's last line on standard error names the run's peak memory as the line measured it beside the declaration: the summed resident memory of the run's own process group. That figure leaves out programs outside the group, such as a simulator the run boots or a virtual machine or container the system starts for it, and memory the system compressed or swapped out, so a later declaration of the same work may start from it but must cover those too.",
         flags: { "--processors": "value", "--memory-mib": "value" },
         run: async () => {
           throw new AxiError(

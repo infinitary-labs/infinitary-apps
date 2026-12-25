@@ -1,6 +1,5 @@
 import { createDecipheriv, randomBytes } from "node:crypto";
 import type { Card } from "@shared/cards";
-import type { TaskBoard } from "@shared/tasks";
 import {
   type PhonePushGlance,
   type PhonePushRegistration,
@@ -8,6 +7,7 @@ import {
   phonePushRelayRequestSchema,
   phonePushWithdrawalSchema,
 } from "@shared/phonePush";
+import type { TaskBoard } from "@shared/tasks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NOTICE_BODY_LIMIT } from "./notifications";
 import { signInAgainCard } from "./orchestrator/hostCards";

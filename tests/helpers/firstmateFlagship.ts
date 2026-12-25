@@ -101,6 +101,8 @@ export function setupWithFlagship(options: {
   appToolCommands?: Parameters<typeof createTrackedAgent>[0]["appToolCommands"];
   /** The automations the first mate's seat reads at a move. */
   scheduler?: Parameters<typeof createTrackedAgent>[0]["scheduler"];
+  /** When the conversation's last request began, as the usage ledger says. */
+  lastRequestAt?: Parameters<typeof createTrackedAgent>[0]["lastRequestAt"];
 }) {
   const paths = appPathsFor(scratchDir("infinitary-agent-"));
   const db: HarnessDatabase = options.db ?? openInMemoryDatabase();
@@ -221,7 +223,7 @@ export function setupWithFlagship(options: {
   const flagship = new Flagship(flagshipOptions);
   const sessions: FakeSession[] = [];
   const specs: SessionSpec[] = [];
-  const usages: { accountId?: string }[] = [];
+  const usages: { accountId?: string; requestStartedAt?: number }[] = [];
   const noted: { accountId: string; cutOff: CutOff }[] = [];
   const agent = createTrackedAgent({
     paths,
@@ -233,6 +235,7 @@ export function setupWithFlagship(options: {
     ...(options.savedResetsSpent ? { savedResetsSpent: options.savedResetsSpent } : {}),
     ...(options.appToolCommands ? { appToolCommands: options.appToolCommands } : {}),
     ...(options.scheduler ? { scheduler: options.scheduler } : {}),
+    ...(options.lastRequestAt ? { lastRequestAt: options.lastRequestAt } : {}),
     availableModels: () => options.availableModels ?? [{ provider: "openai-codex", id: "gpt-5.5" }],
     quotaModels: () => (options.catalog ? { generatedAt: "", models: options.catalog } : undefined),
     quotaLine: () => "quota",

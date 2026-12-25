@@ -230,12 +230,10 @@ jobs:
           size-headroom: true
       # A stand-in differs from the base's exactly when a job, need, condition
       # or output of its source workflow changed (docs/testing.md, "The job
-      # order stand-ins"); `pnpm check` below refuses one not regenerated. A
-      # branch built on a batch's version runs them too, since the batch's own
-      # checks do not.
+      # order stand-ins"); `pnpm check` below refuses one not regenerated.
       - name: Find job order changes
         id: job-order
-        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) }}
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
         run: |
           changed=$(git diff --name-only --no-renames "$CHANGE_BASE" HEAD -- \
             '.github/workflows/*job-order*' .github/workflows/ci.yml \
@@ -641,7 +639,8 @@ jobs:
     if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
     name: ${{ format('{0} · Job order, rolling alpha', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
     uses: ./.github/workflows/release-job-order.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request' }}
       stand_in_ref: refs/heads/main
@@ -665,7 +664,8 @@ jobs:
     if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
     name: ${{ format('{0} · Job order, stable', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
     uses: ./.github/workflows/release-job-order.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request' }}
       stand_in_ref: refs/heads/main
@@ -690,7 +690,8 @@ jobs:
     if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
     name: ${{ format('{0} · Job order, stopped alpha', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
     uses: ./.github/workflows/release-job-order.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request' }}
       stand_in_ref: refs/heads/main
@@ -717,7 +718,8 @@ jobs:
     if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
     name: ${{ format('{0} · Job order, batch Mac retry', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
     uses: ./.github/workflows/batch-job-order.generated.yml
-    permissions: {}
+    permissions:
+      contents: read
     with:
       trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request' }}
       stand_in_ref: refs/pull/1/merge
@@ -748,7 +750,8 @@ jobs:
     needs: [code-checks, job-order-alpha, job-order-stable, job-order-stopped, job-order-retry]
     if: ${{ !cancelled() && needs.code-checks.outputs.job-order == 'true' }}
     name: ${{ format('{0} · Job order (Linux)', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
-    runs-on: ubuntu-24.04
+    # An outside contributor's pull request takes hosted Ubuntu before any variable.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

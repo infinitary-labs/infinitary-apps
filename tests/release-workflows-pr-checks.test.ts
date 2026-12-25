@@ -317,6 +317,10 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const tailscalePaths = gate.find((step) => step.id === "tailscale-paths");
     expect(tailscalePaths?.run).toBeDefined();
     gated.push(tailscalePaths);
+    // INF-17868: the code checks say whether the job order stand-ins run.
+    const jobOrder = gate.find((step) => step.id === "job-order");
+    expect(jobOrder?.run).toBeDefined();
+    gated.push(jobOrder);
     // INF-14129's velocity review: journeys-list chooses and places the journeys it listed.
     const place = ci.jobs["journeys-list"]?.steps.find((step) => step.id === "place");
     expect(place?.uses).toBe("./.github/actions/choose-journeys");
@@ -356,6 +360,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       // INF-17739: these run only on a request for one pushed version's edited
       // tests, which starts none of the gate (tests/unit-repeats-workflow.test.ts).
       if (id.startsWith("edited-rounds")) continue;
+      // INF-17868: the stand-ins run only for a change to a job order, and are
+      // no gate step of this one (tests/job-order.test.ts).
+      if (id.startsWith("job-order")) continue;
       // INF-5493, INF-8593: the parts past the ones that start at once alone
       // wait, for the code checks' count of them, which says whether they
       // start: the wide machines below.

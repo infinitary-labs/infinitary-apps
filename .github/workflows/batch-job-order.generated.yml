@@ -19,11 +19,13 @@ name: batch-checks-job-order
     outputs:
       results:
         value: ${{ jobs.job-order-results.outputs.results }}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   regenerate:
     name: ${{ format('{0} · Stand-in regenerate', inputs.trigger) }}
-    runs-on: ubuntu-24.04
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'regenerate') }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -41,7 +43,7 @@ jobs:
     needs:
       - regenerate
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'push-regenerated') && (needs.regenerate.outputs.changed == 'true') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -51,7 +53,7 @@ jobs:
     needs:
       - regenerate
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'batch') && (needs.regenerate.outputs.changed == 'false') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -81,7 +83,7 @@ jobs:
     needs:
       - sweep
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'read-mac-retry') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'sweep') && 'failure' || needs.sweep.result) != 'success' && (contains(fromJSON(inputs.stand_in_fail), 'sweep') && 'failure' || needs.sweep.result) != 'skipped') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -129,7 +131,7 @@ jobs:
     needs:
       - batch
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'notes') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -139,7 +141,7 @@ jobs:
     needs:
       - batch
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'windows-paths') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -166,7 +168,7 @@ jobs:
     needs:
       - batch
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'android-paths') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -201,7 +203,7 @@ jobs:
     needs:
       - android-paths
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'watch') && (needs.android-paths.outputs.desktop-skip != 'true') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -228,7 +230,7 @@ jobs:
     needs:
       - watch
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'stopped') && (!cancelled() && needs.watch.outputs.attempt == github.run_attempt && (needs.watch.outputs.stop == 'code-checks' || needs.watch.outputs.stop == 'confirm')) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -242,7 +244,7 @@ jobs:
       - read-mac-retry
       - mac-retry
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'failures') && (!cancelled() && ((contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && 'failure' || needs.mac-retry.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'sweep') && 'failure' || needs.sweep.result) == 'failure' || (contains(fromJSON(inputs.stand_in_fail), 'critical-path') && 'failure' || needs.critical-path.result) == 'failure' || (contains(fromJSON(inputs.stand_in_fail), 'startup') && 'failure' || needs.startup.result) == 'failure')) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -269,7 +271,7 @@ jobs:
     needs:
       - failures
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'confirm-later') && (!cancelled() && needs.failures.outputs.left == 'confirm') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -302,7 +304,7 @@ jobs:
               || ((contains(fromJSON(inputs.stand_in_fail), 'sweep') && 'failure' || needs.sweep.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'critical-path') && 'failure' || needs.critical-path.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'startup') && 'failure' || needs.startup.result) == 'success')
               || (needs.failures.outputs.grouped == 'passed'
                   && (needs.failures.outputs.left == 'nothing' || (contains(fromJSON(inputs.stand_in_fail), 'confirm-later') && 'failure' || needs.confirm-later.result) == 'success')))) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -314,7 +316,7 @@ jobs:
       - mac-retry
       - read-mac-retry
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'mac-retry-proof') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'passed') && 'failure' || needs.passed.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && 'failure' || needs.mac-retry.result) == 'success') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -342,7 +344,7 @@ jobs:
       - passed
       - mac-retry-proof
     if: ${{ always() }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:

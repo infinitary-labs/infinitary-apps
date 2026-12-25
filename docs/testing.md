@@ -1438,10 +1438,11 @@ A test's own copy of that rule passed while alphas 249 to 252 published nothing:
 Each job keeps its id, needs, condition and outputs; its steps only write the outputs the caller gives, a called workflow is one empty job, the `stop` jobs are left out, and `github.ref` is the caller's to give.
 A job the caller tells to fail skips, and the conditions behind it read its result as `failure`: a real failure would turn the change's own check red, and GitHub reports a failure it tolerates (`continue-on-error`) as `success` to the jobs behind it.
 A skip makes `success()` false behind it as a failure does, so the generator refuses only a condition that calls `failure()`, which would tell the two apart.
-The branch check's code checks ask for the stand-ins when the version changes one of them, their generator, `scripts/check-job-order.ts` or `ci.yml`, a branch built on a batch's version included.
+The branch check's code checks ask for the stand-ins when the version changes one of them, their generator, `scripts/check-job-order.ts` or `ci.yml`.
+A branch built on a batch's version skips them, as it does every step but `pnpm check`, and the batch's own checks run none.
 `ci.yml` then runs a rolling alpha, a stable, an alpha whose Linux packages fail, and a batch whose hosted Mac lane needs its retry, and `Job order (Linux)` compares which jobs ran and skipped with each kind's list.
 A new job joins the list of each kind that must run it, in `ci.yml`'s `job-order` job; a kind that skips it needs no edit.
-The stand-ins run on GitHub's hosted Ubuntu, about five minutes of job time in all.
+The stand-ins run where the branch check's jobs do, GitHub's hosted Ubuntu in this project, about five minutes of job time in all.
 They say nothing about what a step does, how secrets behave, such as an output GitHub drops for looking like part of one, or the jobs inside a called workflow.
 
 ## A release's hosted machines

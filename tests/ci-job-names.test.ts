@@ -840,10 +840,13 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
       "android-play-pictures.yml",
       "android-release-launch.yml",
       "batch-checks.yml",
+      "batch-job-order.generated.yml",
+      "job-order-called.generated.yml",
       "linux-startup.yml",
       "mac-installer.yml",
       "mac-placement-probe-leg.yml",
       "mac-update.yml",
+      "release-job-order.generated.yml",
     ]);
     const files = workflows.filter((file) => !called.has(file));
     expect(new Set(SCENARIOS.map((each) => each.file))).toEqual(new Set(files));
@@ -874,10 +877,13 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
       "android-play-pictures.yml",
       "android-release-launch.yml",
       "batch-checks.yml",
+      "batch-job-order.generated.yml",
+      "job-order-called.generated.yml",
       "linux-startup.yml",
       "mac-installer.yml",
       "mac-placement-probe-leg.yml",
       "mac-update.yml",
+      "release-job-order.generated.yml",
     ]);
   });
 

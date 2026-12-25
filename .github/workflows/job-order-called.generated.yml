@@ -6,11 +6,12 @@ name: job-order-called
       trigger:
         required: true
         type: string
-permissions: {}
+permissions:
+  contents: read
 jobs:
   called:
     name: ${{ format('{0} · Stand-in called workflow', inputs.trigger) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:

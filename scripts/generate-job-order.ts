@@ -21,6 +21,13 @@ export const STAND_INS = [
   { source: "batch-checks.yml", output: "batch-job-order.generated.yml" },
 ];
 
+/**
+ * The branch check's machines (ci.yml, "Which Linux machines"): an outside
+ * contributor's pull request on GitHub's, anything else where the variables say.
+ */
+const RUNS_ON =
+  "${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}";
+
 /** A stop job cancels the run's other jobs, which a stand-in must not do. */
 const LEFT_OUT = new Set(["stop"]);
 const RESULTS = "job-order-results";
@@ -54,8 +61,8 @@ const told = (job: string) => `contains(fromJSON(inputs.stand_in_fail), '${job}'
  * results the conditions name need to read `failure`. failure() alone would
  * tell the two apart, so a condition using it is refused.
  */
-function standInCondition(id: string, job: Job, needs: string[]): string | undefined {
-  if (job.if === undefined) return needs.length > 0 ? `\${{ !${told(id)} }}` : undefined;
+function standInCondition(id: string, job: Job, needs: string[]): string {
+  if (job.if === undefined) return `\${{ !${told(id)} }}`;
   const source = String(job.if)
     .trim()
     .replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
@@ -122,15 +129,15 @@ export function standIn(source: string, text: string): string {
     const needs = [job.needs ?? []].flat().filter((need) => !LEFT_OUT.has(need));
     const condition = standInCondition(id, job, needs);
     const outputs = job.outputs ?? {};
-    read.push(condition ?? "", ...Object.values(outputs));
-    for (const [, need = ""] of (condition ?? "").matchAll(/\bneeds\.([\w-]+)\.outputs\./g)) {
+    read.push(condition, ...Object.values(outputs));
+    for (const [, need = ""] of condition.matchAll(/\bneeds\.([\w-]+)\.outputs\./g)) {
       if (workflow.jobs[need]?.uses)
         throw new Error(`Job ${id} reads an output of the called workflow ${need}`);
     }
     jobs[id] = {
       name: `\${{ format('{0} · Stand-in ${id}', inputs.trigger) }}`,
       ...(needs.length > 0 ? { needs } : {}),
-      ...(condition === undefined ? {} : { if: condition }),
+      if: condition,
       ...(job.uses
         ? {
             uses: `./${WORKFLOWS}/${CALLED}`,
@@ -138,7 +145,7 @@ export function standIn(source: string, text: string): string {
             with: { trigger: "${{ inputs.trigger }}" },
           }
         : {
-            "runs-on": "ubuntu-24.04",
+            "runs-on": RUNS_ON,
             "timeout-minutes": 5,
             permissions: {},
             ...(Object.keys(outputs).length > 0 ? { outputs } : {}),
@@ -150,7 +157,7 @@ export function standIn(source: string, text: string): string {
     name: "${{ format('{0} · Stand-in results', inputs.trigger) }}",
     needs: kept.map(([id]) => id),
     if: "${{ always() }}",
-    "runs-on": "ubuntu-24.04",
+    "runs-on": RUNS_ON,
     "timeout-minutes": 5,
     permissions: {},
     outputs: { results: "${{ toJSON(needs) }}" },
@@ -185,7 +192,8 @@ export function standIn(source: string, text: string): string {
         outputs: { results: { value: `\${{ jobs.${RESULTS}.outputs.results }}` } },
       },
     },
-    permissions: {},
+    // The project's rule for a workflow's top; each job holds nothing.
+    permissions: { contents: "read" },
     jobs,
   });
 }
@@ -195,11 +203,11 @@ export function calledStandIn(): string {
   return render("a called workflow", {
     name: "job-order-called",
     on: { workflow_call: { inputs: { trigger: { required: true, type: "string" } } } },
-    permissions: {},
+    permissions: { contents: "read" },
     jobs: {
       called: {
         name: "${{ format('{0} · Stand-in called workflow', inputs.trigger) }}",
-        "runs-on": "ubuntu-24.04",
+        "runs-on": RUNS_ON,
         "timeout-minutes": 5,
         permissions: {},
         steps: [{ run: "true" }],

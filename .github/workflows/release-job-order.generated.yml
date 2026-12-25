@@ -28,11 +28,13 @@ name: release-job-order
     outputs:
       results:
         value: ${{ jobs.job-order-results.outputs.results }}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   resolve:
     name: ${{ format('{0} · Stand-in resolve', inputs.trigger) }}
-    runs-on: ubuntu-24.04
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'resolve') }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -171,7 +173,7 @@ jobs:
     needs:
       - resolve
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'notes') && (needs.resolve.outputs.skip != 'true') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -193,7 +195,7 @@ jobs:
       - resolve
       - verify
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'read-mac-retry') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) != 'success' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) != 'skipped') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -246,7 +248,7 @@ jobs:
     needs:
       - resolve
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'share-page') && (needs.resolve.outputs.skip != 'true') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -267,7 +269,7 @@ jobs:
     needs:
       - resolve
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'play') && (needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.channel == 'stable' && inputs.stand_in_ref == 'refs/heads/main') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -286,7 +288,7 @@ jobs:
       - resolve
       - play
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'phone') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && needs.resolve.outputs.skip != 'true' && ((contains(fromJSON(inputs.stand_in_fail), 'play') && 'failure' || needs.play.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'play') && 'failure' || needs.play.result) == 'skipped')) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -298,7 +300,7 @@ jobs:
       - notes
       - phone
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'release') && (always() && !cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && (needs.resolve.outputs.verify_required == 'true' || needs.resolve.outputs.verify_required == 'false')) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -347,7 +349,7 @@ jobs:
       - linux
       - phone
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'zip') && (always() && !cancelled() && needs.resolve.outputs.verify_required == 'true' && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && ((contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && 'failure' || needs.mac-retry.result) == 'success' || (needs.resolve.outputs.main_journeys == 'true' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'skipped')) && ((contains(fromJSON(inputs.stand_in_fail), 'live-catalog') && 'failure' || needs.live-catalog.result) == 'success' || (needs.resolve.outputs.main_run == '' && (contains(fromJSON(inputs.stand_in_fail), 'live-catalog') && 'failure' || needs.live-catalog.result) == 'skipped')) && (contains(fromJSON(inputs.stand_in_fail), 'linux') && 'failure' || needs.linux.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -386,7 +388,7 @@ jobs:
     needs:
       - resolve
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'watch') && (needs.resolve.outputs.skip != 'true') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -417,7 +419,7 @@ jobs:
       - signed-installer
       - share-page
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'upload') && (always() && !cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'share-page') && 'failure' || needs.share-page.result) == 'success' && (needs.resolve.outputs.installer_source == '' || (contains(fromJSON(inputs.stand_in_fail), 'signed-installer') && 'failure' || needs.signed-installer.result) == 'success') && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'linux') && 'failure' || needs.linux.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'windows') && 'failure' || needs.windows.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'release') && 'failure' || needs.release.result) == 'success' && ((needs.resolve.outputs.verify_required == 'true' && ((contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && 'failure' || needs.mac-retry.result) == 'success' || (needs.resolve.outputs.main_journeys == 'true' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'skipped')) && (contains(fromJSON(inputs.stand_in_fail), 'update') && 'failure' || needs.update.result) == 'success') || (needs.resolve.outputs.verify_required == 'false' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'skipped' && (contains(fromJSON(inputs.stand_in_fail), 'update') && 'failure' || needs.update.result) == 'skipped'))) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:
@@ -453,7 +455,7 @@ jobs:
       - signed-installer
       - upload
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'publish') && (always() && !cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'upload') && 'failure' || needs.upload.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && (needs.resolve.outputs.installer_source == '' || (contains(fromJSON(inputs.stand_in_fail), 'signed-installer') && 'failure' || needs.signed-installer.result) == 'success') && (contains(fromJSON(inputs.stand_in_fail), 'notes') && 'failure' || needs.notes.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'linux') && 'failure' || needs.linux.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'windows') && 'failure' || needs.windows.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'release') && 'failure' || needs.release.result) == 'success' && ((needs.resolve.outputs.verify_required == 'true' && ((contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'mac-retry') && 'failure' || needs.mac-retry.result) == 'success' || (needs.resolve.outputs.main_journeys == 'true' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'skipped')) && (contains(fromJSON(inputs.stand_in_fail), 'update') && 'failure' || needs.update.result) == 'success') || (needs.resolve.outputs.verify_required == 'false' && (contains(fromJSON(inputs.stand_in_fail), 'verify') && 'failure' || needs.verify.result) == 'skipped' && (contains(fromJSON(inputs.stand_in_fail), 'update') && 'failure' || needs.update.result) == 'skipped'))) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -480,7 +482,7 @@ jobs:
       - upload
       - publish
     if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'published') && (!cancelled() && (contains(fromJSON(inputs.stand_in_fail), 'resolve') && 'failure' || needs.resolve.result) == 'success' && needs.resolve.outputs.skip != 'true' && (contains(fromJSON(inputs.stand_in_fail), 'publish') && 'failure' || needs.publish.result) != 'success' && !(contains(needs.*.result, 'failure') || contains(fromJSON(inputs.stand_in_fail), 'resolve') || contains(fromJSON(inputs.stand_in_fail), 'notes') || contains(fromJSON(inputs.stand_in_fail), 'verify') || contains(fromJSON(inputs.stand_in_fail), 'read-mac-retry') || contains(fromJSON(inputs.stand_in_fail), 'mac-retry') || contains(fromJSON(inputs.stand_in_fail), 'live-catalog') || contains(fromJSON(inputs.stand_in_fail), 'linux') || contains(fromJSON(inputs.stand_in_fail), 'share-page') || contains(fromJSON(inputs.stand_in_fail), 'windows') || contains(fromJSON(inputs.stand_in_fail), 'play') || contains(fromJSON(inputs.stand_in_fail), 'phone') || contains(fromJSON(inputs.stand_in_fail), 'release') || contains(fromJSON(inputs.stand_in_fail), 'zip') || contains(fromJSON(inputs.stand_in_fail), 'update') || contains(fromJSON(inputs.stand_in_fail), 'signed-installer') || contains(fromJSON(inputs.stand_in_fail), 'watch') || contains(fromJSON(inputs.stand_in_fail), 'upload') || contains(fromJSON(inputs.stand_in_fail), 'publish'))) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -508,7 +510,7 @@ jobs:
       - publish
       - published
     if: ${{ always() }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     outputs:

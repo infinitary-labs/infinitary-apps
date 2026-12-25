@@ -331,7 +331,13 @@ Every return to the stage, early or not, ends the send-away for good (`endCritiq
 ## The waiting line
 
 FI3-592, grounded on FI3-643 (the captain folded a waiting line for every reason into FI3-592).
-While the captain's line is the newest on a crewmate's card (`awaiting: "answer"`) and its author's turn is not running, the thread's message list ends with one quiet sentence in the app's voice where `working` would be: that the reply is saved, what holds it, who goes next and the way on - for a held account or cost limit the way back, otherwise "Put the card aside to go on; it comes back when the answer lands."
+While the captain's line is the newest on a crewmate's card (`awaiting: "answer"`) and its author's turn is not running,
+the thread's message list ends with one quiet sentence in the app's voice where `working` would be:
+that the reply is saved,
+what holds it,
+who goes next and the way on - for a held account or cost limit the way back,
+otherwise "Put the card aside to go on;
+it comes back when the answer lands."
 (INF-770).
 It is derived, never a message, and the card keeps showing what it showed.
 A reworked merge card the core holds after its author answered (`awaiting: "close-out"` with its reply stamp, and no turn running) ends its thread with its own line: that the reply is answered and the card comes back when the new version's checks finish, or, with no checks running, once its author has updated it ("A reworked merge card" above).

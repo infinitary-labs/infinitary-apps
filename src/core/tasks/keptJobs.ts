@@ -14,7 +14,9 @@ import { keptRoot } from "./taskStops";
  * the commands that check and remove it, its kept folder, the task that
  * set it up and when it was kept. Saved in `jobs.json` in the kept folder
  * beside the task folders, readable only by the user, so neither a close
- * nor retention's purge of a task removes it. Its one writer.
+ * nor retention's purge of a task removes it. Its one writer while a first
+ * mate runs: a hand-over of this computer's work, and its undo, write the
+ * file while none does (`handOverKeptJobs`, `src/core/homeMove/handOver.ts`).
  */
 
 export const KEPT_JOBS_FILE = "jobs.json";
@@ -48,10 +50,11 @@ const keptJobsFileSchema = z.object({ jobs: z.array(keptJobSchema) });
 export class KeptJobs {
   private readonly listeners = new Set<() => void>();
   /**
-   * The file as last read or written. This class is the file's one writer,
-   * so after the first read every answer comes from memory: a synchronous
-   * read here waits on the disk on the core's main thread, and a busy disk
-   * once stalled it for seconds on this file, absent as it usually is.
+   * The file as last read or written. This class is the file's one writer
+   * while a first mate runs, and a hand-over ends before one opens it, so
+   * after the first read every answer comes from memory: a synchronous read
+   * here waits on the disk on the core's main thread, and a busy disk once
+   * stalled it for seconds on this file, absent as it usually is.
    */
   private jobs: KeptJob[] | undefined;
 

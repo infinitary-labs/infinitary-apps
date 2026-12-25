@@ -62,12 +62,7 @@ function project(changes: number) {
   const source = (n: number, value: string) =>
     `export const part${n} = {\n  id: ${n},\n  value: "${value}",\n};\n`;
   const data = (text: string) => `data ${Buffer.byteLength(text)}\n${text}\n`;
-  const commit = (
-    ref: string,
-    from: ":1" | undefined,
-    title: string,
-    files: [string, string][],
-  ) =>
+  const commit = (ref: string, from: ":1" | undefined, title: string, files: [string, string][]) =>
     [
       `commit ${ref}\n`,
       from ? "" : "mark :1\n",

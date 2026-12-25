@@ -50,9 +50,11 @@ type Held = typeof globalThis & {
 
 describe.runIf(process.platform === "win32")("a docked panel's pictures on Windows", () => {
   let app: ElectronApplication | undefined;
-  const dir = scratchDir("panel-capture-windows-");
+  let dir = "";
 
+  // Made in the hook, not the describe body, which runs even where the file skips.
   beforeAll(async () => {
+    dir = scratchDir("panel-capture-windows-");
     const require = createRequire(import.meta.url);
     const fromVite = createRequire(require.resolve("vite"));
     const { build } = fromVite("esbuild") as { build: (options: unknown) => Promise<unknown> };

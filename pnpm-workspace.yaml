@@ -14,7 +14,10 @@ supportedArchitectures:
 allowBuilds:
   electron: true
   esbuild: true
-  better-sqlite3: true
+  # Its binding.gyp makes pnpm run node-gyp, which compiles nothing beside the
+  # Node-API builds the package carries but fails without usable Node headers,
+  # and pnpm patches packages in the pass that failure ends.
+  better-sqlite3: false
   # koffi is a direct dep for the host Keychain FFI (CD-5=B) and also arrives
   # transitively via pi-tui. It must be allowed to install its prebuilds.
   koffi: true

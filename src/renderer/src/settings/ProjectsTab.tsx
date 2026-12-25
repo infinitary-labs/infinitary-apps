@@ -13,7 +13,7 @@ import { ProjectPage, type ProjectPageActions } from "./ProjectPage";
 import { type GroupProject, type ProjectEntry, projectEntries } from "./projectGroups";
 import { PROJECT_ROW_WORDS, projectRowWords } from "./projectsWords";
 import { runsOnWhere, useWorkComputers } from "./RunsOn";
-import { LABEL_GAP, ROW_GAP, SettingError } from "./settingRows";
+import { LABEL_GAP, SettingError } from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
 
 /**
@@ -431,9 +431,6 @@ export function ProjectsTab() {
       >
         {m.settingsProjectsLabel()}
       </div>
-      <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)", marginBottom: ROW_GAP }}>
-        {m.settingsProjectsIntro()}
-      </div>
       <div
         ref={list}
         style={{
@@ -467,8 +464,12 @@ export function ProjectsTab() {
             }}
           />
         ))}
-        <AddProject repos={repos} onAdded={added} />
-        <ProjectsFolderLine folder={folder} />
+        <AddProject
+          key={repos.length === 0 ? "first" : "more"}
+          repos={repos}
+          onAdded={added}
+          foot={<ProjectsFolderLine folder={folder} />}
+        />
       </div>
     </div>
   );
@@ -651,7 +652,7 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
   return (
     <div
       data-setting="projects-folder"
-      style={{ padding: "0 var(--space-4) var(--space-4)", fontSize: "var(--text-sm)" }}
+      style={{ marginTop: "var(--space-3)", fontSize: "var(--text-sm)" }}
     >
       {there && typed !== null ? (
         <form

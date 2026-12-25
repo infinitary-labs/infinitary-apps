@@ -4,7 +4,7 @@ import type { ForgeProject, ForgesView } from "@shared/forges";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectAccountRef, RepoSetupSpec, RepoView } from "@shared/repos";
-import { useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
@@ -54,8 +54,11 @@ export function AddProject({
   onAdded,
   into,
   notice,
+  foot,
 }: {
   repos: RepoView[];
+  /** The projects folder's line, shown with the choices it applies to. */
+  foot?: ReactNode;
   /**
    * What was added, with the confirmation this row shows for it, and whether
    * it was added from a project's Add a repository row.
@@ -78,6 +81,11 @@ export function AddProject({
   const place = useFirstMatePlace();
   const [forges, setForges] = useState<ForgesView | null>(null);
   const [mode, setMode] = useState<string | null>(null);
+  // A first project's choices show at once; after that they wait behind Add project.
+  const [choosing, setChoosing] = useState(
+    into !== undefined || repos.every((repo) => repo.kind === "personal"),
+  );
+  const choices = useRef<HTMLDivElement>(null);
   const [folderPath, setFolderPath] = useState("");
   const [folderAccount, setFolderAccount] = useState("");
   const [name, setName] = useState("");
@@ -342,182 +350,175 @@ export function AddProject({
         overflowWrap: "anywhere",
       }}
     >
-      <div
-        style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)" }}
-      >
-        <span
-          style={{
-            color: "var(--fg-3)",
-            fontSize: "var(--text-xs)",
-            letterSpacing: "var(--tracking-label)",
-            textTransform: "uppercase",
-          }}
-        >
-          {into ? m.settingsAddRepositoryTitle() : m.settingsAddProjectLabel()}
-        </span>
+      {!into && (
         <Button
           variant="secondary"
           size="sm"
-          style={{ borderRadius: "var(--radius-pill)" }}
+          aria-expanded={choosing}
           disabled={!!busy}
-          {...(folderForm ? { "aria-expanded": mode === FOLDER_MODE } : {})}
-          onClick={() =>
-            folderForm ? chooseMode(mode === FOLDER_MODE ? null : FOLDER_MODE) : void chooseFolder()
-          }
+          onClick={() => {
+            chooseMode(null);
+            setChoosing(!choosing);
+            if (!choosing)
+              requestAnimationFrame(() =>
+                choices.current?.querySelector<HTMLElement>("button")?.focus(),
+              );
+          }}
         >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14M12 5v14" />
-          </svg>
-          {there ? FOLDER_THERE_WORDS.button(there) : ADD_PROJECT_WORDS.folderHere}
+          <PlusMark />
+          {m.settingsAddProjectLabel()}
         </Button>
-        {ownComputer && (
+      )}
+      {choosing && (
+        <div
+          ref={choices}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "var(--space-2)",
+            marginTop: into ? 0 : "var(--space-3)",
+          }}
+        >
+          {into && (
+            <span
+              style={{
+                color: "var(--fg-3)",
+                fontSize: "var(--text-xs)",
+                letterSpacing: "var(--tracking-label)",
+                textTransform: "uppercase",
+              }}
+            >
+              {m.settingsAddRepositoryTitle()}
+            </span>
+          )}
           <Button
             variant="secondary"
             size="sm"
             style={{ borderRadius: "var(--radius-pill)" }}
             disabled={!!busy}
-            data-add-project-folder-on={ownComputer.id}
-            onClick={() => void chooseFolder(ownComputer.id)}
+            {...(folderForm ? { "aria-expanded": mode === FOLDER_MODE } : {})}
+            onClick={() =>
+              folderForm
+                ? chooseMode(mode === FOLDER_MODE ? null : FOLDER_MODE)
+                : void chooseFolder()
+            }
           >
-            <PlusMark />
-            {ADD_PROJECT_WORDS.folderHere}
+            {into && <PlusMark />}
+            {there ? FOLDER_THERE_WORDS.button(there) : ADD_PROJECT_WORDS.folderHere}
           </Button>
-        )}
-        {folderComputers
-          .filter((computer) => !computer.here)
-          .map((computer) => (
+          {ownComputer && (
             <Button
-              key={computer.id}
               variant="secondary"
               size="sm"
               style={{ borderRadius: "var(--radius-pill)" }}
               disabled={!!busy}
-              data-add-project-folder-on={computer.id}
-              aria-expanded={mode === folderModeOn(computer.id)}
-              onClick={() =>
-                chooseMode(mode === folderModeOn(computer.id) ? null : folderModeOn(computer.id))
-              }
+              data-add-project-folder-on={ownComputer.id}
+              onClick={() => void chooseFolder(ownComputer.id)}
             >
-              <PlusMark />
-              {FOLDER_THERE_WORDS.button(computer.name)}
+              {into && <PlusMark />}
+              {ADD_PROJECT_WORDS.folderHere}
+            </Button>
+          )}
+          {folderComputers
+            .filter((computer) => !computer.here)
+            .map((computer) => (
+              <Button
+                key={computer.id}
+                variant="secondary"
+                size="sm"
+                style={{ borderRadius: "var(--radius-pill)" }}
+                disabled={!!busy}
+                data-add-project-folder-on={computer.id}
+                aria-expanded={mode === folderModeOn(computer.id)}
+                onClick={() =>
+                  chooseMode(mode === folderModeOn(computer.id) ? null : folderModeOn(computer.id))
+                }
+              >
+                {into && <PlusMark />}
+                {FOLDER_THERE_WORDS.button(computer.name)}
+              </Button>
+            ))}
+          {forges?.hosts.map((entry) => (
+            <Button
+              key={entry.host}
+              variant="secondary"
+              size="sm"
+              style={{ borderRadius: "var(--radius-pill)" }}
+              disabled={!!busy}
+              aria-expanded={mode === entry.host}
+              onClick={() => chooseMode(mode === entry.host ? null : entry.host)}
+            >
+              {into && <PlusMark />}
+              {m.settingsAddProjectHostRepo({ host: entry.name })}
             </Button>
           ))}
-        {forges?.hosts.map((entry) => (
           <Button
-            key={entry.host}
             variant="secondary"
             size="sm"
             style={{ borderRadius: "var(--radius-pill)" }}
             disabled={!!busy}
-            aria-expanded={mode === entry.host}
-            onClick={() => chooseMode(mode === entry.host ? null : entry.host)}
+            aria-expanded={mode === "new"}
+            onClick={() => chooseMode(mode === "new" ? null : "new")}
           >
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14M12 5v14" />
-            </svg>
-            {m.settingsAddProjectHostRepo({ host: entry.name })}
+            {into && <PlusMark />}
+            {into ? m.settingsAddRepositoryNew() : m.settingsAddProjectNew()}
           </Button>
-        ))}
-        <Button
-          variant="secondary"
-          size="sm"
-          style={{ borderRadius: "var(--radius-pill)" }}
-          disabled={!!busy}
-          aria-expanded={mode === "new"}
-          onClick={() => chooseMode(mode === "new" ? null : "new")}
-        >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14M12 5v14" />
-          </svg>
-          {into ? m.settingsAddRepositoryNew() : m.settingsAddProjectNew()}
-        </Button>
-        {!into && (
-          <Button
-            variant="secondary"
-            size="sm"
-            data-add-project-firstmate=""
-            style={{ borderRadius: "var(--radius-pill)" }}
-            disabled={!!busy}
-            off={messageHeld !== null}
-            note={messageHeld ?? undefined}
-            {...moveFromFirstmateKeys}
-            onClick={() => void migrateFirstmate()}
-          >
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14M12 5v14" />
-            </svg>
-            {m.settingsAddProjectFirstmate()}
-          </Button>
-        )}
-        {!into && (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "var(--space-2)",
-              marginInlineStart: "auto",
-              color: "var(--fg-2)",
-            }}
-          >
-            <label htmlFor={`${ids}-key`}>{TASK_KEY_WORDS.label}</label>
-            <Input
-              id={`${ids}-key`}
-              mono
-              value={taskKey}
-              placeholder={TASK_KEY_WORDS.placeholder}
-              onChange={(event) => {
-                setTaskKey(taskKeyTyped(event.target.value));
-                setError(null);
-                setStatus(null);
-              }}
+          {!into && (
+            <Button
+              variant="secondary"
+              size="sm"
+              data-add-project-firstmate=""
+              style={{ borderRadius: "var(--radius-pill)" }}
               disabled={!!busy}
-              // A small Button's height, and wide enough for the placeholder's 13
-              // mono characters with their padding and border.
-              style={{
-                width: "calc(13ch + 2 * var(--space-3) + var(--space-1))",
-                padding: "calc(var(--space-1) * 1.5) var(--space-3)",
-                fontSize: "var(--text-sm)",
-              }}
-            />
-          </div>
-        )}
-      </div>
+              off={messageHeld !== null}
+              note={messageHeld ?? undefined}
+              {...moveFromFirstmateKeys}
+              onClick={() => void migrateFirstmate()}
+            >
+              {into && <PlusMark />}
+              {m.settingsAddProjectFirstmate()}
+            </Button>
+          )}
+        </div>
+      )}
       {into && (
         <p style={{ color: "var(--fg-3)", margin: "var(--space-2) 0 0" }}>
           {m.settingsAddRepositoryNext({ key: into.key, project: into.name })}
         </p>
+      )}
+      {!into && choosing && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "var(--space-2)",
+            marginTop: "var(--space-3)",
+            color: "var(--fg-2)",
+          }}
+        >
+          <label htmlFor={`${ids}-key`}>{TASK_KEY_WORDS.label}</label>
+          <Input
+            id={`${ids}-key`}
+            mono
+            value={taskKey}
+            placeholder={TASK_KEY_WORDS.placeholder}
+            onChange={(event) => {
+              setTaskKey(taskKeyTyped(event.target.value));
+              setError(null);
+              setStatus(null);
+            }}
+            disabled={!!busy}
+            // A small Button's height, and wide enough for the placeholder's 13
+            // mono characters with their padding and border.
+            style={{
+              width: "calc(13ch + 2 * var(--space-3) + var(--space-1))",
+              padding: "calc(var(--space-1) * 1.5) var(--space-3)",
+              fontSize: "var(--text-sm)",
+            }}
+          />
+        </div>
       )}
       {!into && taskKey && (
         <p style={{ color: "var(--fg-3)", margin: "var(--space-2) 0 0" }}>
@@ -531,6 +532,7 @@ export function AddProject({
           busy={Boolean(busy)}
         />
       )}
+      {choosing && foot}
       {mode && (
         <div
           style={{
@@ -748,14 +750,20 @@ export function AddProject({
                       {busy === "link" ? m.settingsAddProjectAdding() : m.settingsAddProjectAdd()}
                     </Button>
                   </div>
-                  <p style={{ color: "var(--fg-3)" }}>{m.settingsAddProjectGoesInto({ folder })}</p>
+                  {into && (
+                    <p style={{ color: "var(--fg-3)" }}>
+                      {m.settingsAddProjectGoesInto({ folder })}
+                    </p>
+                  )}
                 </form>
               </>
             )
           )}
-          <Button variant="ghost" size="sm" onClick={() => chooseMode(null)}>
-            {m.settingsAddProjectClose()}
-          </Button>
+          {into && (
+            <Button variant="ghost" size="sm" onClick={() => chooseMode(null)}>
+              {m.settingsAddProjectClose()}
+            </Button>
+          )}
         </div>
       )}
       <div

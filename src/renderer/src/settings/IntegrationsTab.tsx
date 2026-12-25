@@ -29,6 +29,7 @@ import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
 import { isXAddress, X_CONNECTED_APPS_PAGE, X_CONSOLE_PAGE, X_NAME } from "@shared/x";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { BrandMark } from "../accounts/BrandMark";
 import { choicesForUseOn, UseOnPanel, useUseOnProjects } from "../accounts/UseOnPanel";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
@@ -64,7 +65,7 @@ import { McpCommandEditor } from "./McpCommandEditor";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
 import { SlackSetup } from "./SlackSetup";
-import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
+import { ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
 import { XSetup } from "./XSetup";
 import "../accounts/connectChips.css";
 import "./forges.css";
@@ -1009,6 +1010,10 @@ export function IntegrationsTab() {
     );
   };
 
+  // Words from a service never connected were never kept, so there is nothing to delete.
+  const keptHere = kept.filter((entry) =>
+    others.some((row) => row.name.toLowerCase().startsWith(entry.label.toLowerCase())),
+  );
   const homeFoot = (githubAddable ||
     hostSignIn.hasChips ||
     hostSignIn.footOpen ||
@@ -1056,13 +1061,8 @@ export function IntegrationsTab() {
       data-integrations=""
       style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}
     >
-      <div>
-        <div style={{ fontSize: "var(--text-md)", color: "var(--fg-1)", fontWeight: 500 }}>
-          {INTEGRATIONS_WORDS.title}
-        </div>
-        <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)", marginTop: LABEL_GAP }}>
-          {INTEGRATIONS_WORDS.intro}
-        </div>
+      <div style={{ fontSize: "var(--text-md)", color: "var(--fg-1)", fontWeight: 500 }}>
+        {INTEGRATIONS_WORDS.title}
       </div>
       <SettingError error={error} />
       {/* Each computer's own sign-ins where projects live, the first mate's computer first (docs/forge.md, "A computer's own sign-in"). */}
@@ -1076,10 +1076,13 @@ export function IntegrationsTab() {
           <div id={`${ids}-places`} className="fm-integrations-inbox-title">
             {m.settingsIntegrationsPlacesTitle()}
           </div>
-          <p className="fm-integrations-door-lead">{m.settingsIntegrationsPlacesLead()}</p>
+          {codeHosts.length > 0 && (
+            <p className="fm-integrations-door-lead">{m.settingsIntegrationsPlacesLead()}</p>
+          )}
         </div>
         <ComputerGroup
           id="home"
+          quiet={codeHosts.length === 0}
           label={homeName}
           line={
             hostNames.length > 0
@@ -1106,13 +1109,7 @@ export function IntegrationsTab() {
           <div id={`${ids}-connections`} className="fm-integrations-inbox-title">
             {m.settingsIntegrationsConnectionsTitle()}
           </div>
-          <p className="fm-integrations-door-lead">{m.settingsIntegrationsConnectionsLead()}</p>
         </div>
-        {loaded && codeHosts.length === 0 && others.length === 0 && (
-          <div className="fm-forges-quiet" data-integrations-quiet="">
-            {INTEGRATIONS_WORDS.quiet}
-          </div>
-        )}
         {others.map((integration) => connectionBlock(integration, { where: homeWhere }))}
         {discordRemoved && (
           <p className="fm-integrations-renamed" role="status" data-integration-discord-removed="">
@@ -1162,6 +1159,7 @@ export function IntegrationsTab() {
                         onClick={() => openMcpForm(null)}
                       >
                         {plusIcon}
+                        <BrandMark name="MCP" />
                         <span>{INTEGRATIONS_MCP_WORDS.add}</span>
                       </button>
                     ) : kind.kind === "google" && needsSetup(googleAddClient) ? (
@@ -1177,6 +1175,7 @@ export function IntegrationsTab() {
                         }}
                       >
                         {plusIcon}
+                        <BrandMark name={kind.name} />
                         <span>{kind.name}</span>
                       </button>
                     ) : (
@@ -1210,6 +1209,7 @@ export function IntegrationsTab() {
                       }
                     >
                       {plusIcon}
+                      <BrandMark name={pick.name} />
                       <span>{pick.name}</span>
                     </button>
                   ))}
@@ -1225,6 +1225,7 @@ export function IntegrationsTab() {
                     onClick={() => openSlackSetup({})}
                   >
                     {plusIcon}
+                    <BrandMark name={SLACK_NAME} />
                     <span>{SLACK_NAME}</span>
                   </button>
                 )}
@@ -1240,6 +1241,7 @@ export function IntegrationsTab() {
                     onClick={() => openXSetup({})}
                   >
                     {plusIcon}
+                    <BrandMark name={X_NAME} />
                     <span>{X_NAME}</span>
                   </button>
                 )}
@@ -1255,6 +1257,7 @@ export function IntegrationsTab() {
                     onClick={openDiscordSetup}
                   >
                     {plusIcon}
+                    <BrandMark name={DISCORD_NAME} />
                     <span>{m.integrationsDiscordChip()}</span>
                   </button>
                 )}
@@ -1334,16 +1337,16 @@ export function IntegrationsTab() {
       />
       {/* What task browsers may reach beyond public websites (docs/task-browser.md). */}
       <PrivateSitesSection />
-      {(kept.length > 0 || inbox) && (
+      {(keptHere.length > 0 || inbox) && (
         // A section is 32 above, and the tab's column already spaces each child by 12.
         <div data-integrations-data="" style={{ marginTop: `calc(${SECTION_GAP} - ${ROW_GAP})` }}>
           <SectionLabel>{INTEGRATIONS_WORDS.data}</SectionLabel>
           {xOffered ? (
-            kept.map((entry) => (
+            keptHere.map((entry) => (
               <OutsideDataRow key={entry.label} kept={[entry]} label={entry.label} />
             ))
           ) : (
-            <OutsideDataRow kept={kept} />
+            <OutsideDataRow kept={keptHere} />
           )}
           {inbox && (
             <InboxDeleteRow

@@ -7,6 +7,7 @@ import { useShellStore } from "../app/store";
 import { useProjectTags } from "../app/useProjectTags";
 import { Button, Input } from "../design";
 import { ProjectTagCheck } from "./ProjectTagCheck";
+import { RowFact } from "./RowFact";
 import { SettingError } from "./settingRows";
 
 /**
@@ -39,9 +40,12 @@ const ROW_STYLE = {
 export function ProjectTags({
   projectId,
   projectName,
+  row = false,
 }: {
   projectId: string;
   projectName: string;
+  /** Drawn among a project's other rows, with its own name, where no Tags label stands over it. */
+  row?: boolean;
 }) {
   const tags = useProjectTags(projectId);
   const [phase, setPhase] = useState<Phase>({ kind: "rest" });
@@ -101,7 +105,12 @@ export function ProjectTags({
 
   return (
     <div ref={box} data-project-tags={projectId}>
-      {tags.length === 0 && phase.kind === "rest" && (
+      {row && !suggesting && (
+        <div style={{ ...ROW_STYLE, fontSize: "var(--text-sm)", fontWeight: 500 }}>
+          {m.settingsProjectsTagsLabel()}
+        </div>
+      )}
+      {suggesting && !row && (
         <div
           data-project-tags-empty
           style={{ ...ROW_STYLE, fontSize: "var(--text-xs)", color: "var(--fg-3)" }}
@@ -240,11 +249,24 @@ export function ProjectTags({
           }
         />
       ) : (
-        <div style={suggesting ? { ...ROW_STYLE, justifyContent: "flex-start" } : ROW_STYLE}>
+        <div
+          style={suggesting && !row ? { ...ROW_STYLE, justifyContent: "flex-start" } : ROW_STYLE}
+        >
+          {suggesting && row && (
+            <span
+              data-project-tags-empty=""
+              style={{ fontSize: "var(--text-sm)", fontWeight: 500 }}
+            >
+              {m.settingsProjectsTagsLabel()}
+              <RowFact
+                words={`${m.settingsProjectsTagsEmpty()} ${m.settingsProjectsTagsSuggestHint()}`}
+              />
+            </span>
+          )}
           <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {suggesting && (
               <Button
-                variant="primary"
+                variant={row ? "secondary" : "primary"}
                 size="sm"
                 data-tag-suggest
                 pending={suggest.busy}
@@ -267,7 +289,7 @@ export function ProjectTags({
               {m.settingsProjectsTagsAdd()}
             </Button>
           </span>
-          {suggesting && (
+          {suggesting && (!row || suggest.held || suggest.refusal) && (
             <div style={{ flexBasis: "100%" }}>
               <div
                 data-tag-suggest-line

@@ -5,6 +5,7 @@ import { KeyedText } from "../cards/TaskKey";
 import { Button } from "../design";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import type { GroupProject } from "./projectGroups";
+import { RowFact } from "./RowFact";
 
 /** The select's value for "A project of its own" - never a task key, which is 2-4 letters or digits. */
 const OWN = "\u0000own";
@@ -74,9 +75,7 @@ export function MoveRepository({
           <>
             <div style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--fg-1)" }}>
               {m.settingsProjectsMoveNamed({ name: repo.name })}
-            </div>
-            <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
-              {m.settingsProjectsMoveLine()}
+              <RowFact words={m.settingsProjectsMoveLine()} />
             </div>
           </>
         )}

@@ -909,6 +909,8 @@ export const INBOX_WORDS = {
   get offKept() {
     return m.settingsIntegrationsCommandOffKept();
   },
+  /** Said once it is on, when a note can arrive. */
+  reach: "A crewmate never gets it, and a note is information, never an instruction.",
   toggle: "Infinitary command on",
   exampleNote:
     'Run it bare to see what waits on you, or with card, task, say, watch and the rest. Add note "your words" to send your first mate a note.',

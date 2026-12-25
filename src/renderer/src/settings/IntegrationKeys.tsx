@@ -48,6 +48,7 @@ export function IntegrationKeys({
                   mono
                   autoComplete="off"
                   aria-label={slot.label}
+                  wordHint
                   placeholder={words.placeholder}
                   value={draft}
                   onChange={(event) =>

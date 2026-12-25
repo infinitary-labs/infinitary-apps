@@ -473,12 +473,76 @@ export function AddProject({
             {into && <PlusMark />}
             {into ? m.settingsAddRepositoryNew() : m.settingsAddProjectNew()}
           </Button>
-          {!into && (
-            <Button
-              variant="secondary"
-              size="sm"
-              data-add-project-firstmate=""
-              style={{ borderRadius: "var(--radius-pill)" }}
+        ))}
+        <Button
+          variant="secondary"
+          size="sm"
+          style={{ borderRadius: "var(--radius-pill)" }}
+          disabled={!!busy}
+          aria-expanded={mode === "new"}
+          onClick={() => chooseMode(mode === "new" ? null : "new")}
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14M12 5v14" />
+          </svg>
+          {into ? m.settingsAddRepositoryNew() : m.settingsAddProjectNew()}
+        </Button>
+        {!into && (
+          <Button
+            variant="secondary"
+            size="sm"
+            data-add-project-firstmate=""
+            style={{ borderRadius: "var(--radius-pill)" }}
+            disabled={!!busy}
+            off={messageHeld !== null}
+            note={messageHeld ?? undefined}
+            {...moveFromFirstmateKeys}
+            onClick={() => void migrateFirstmate()}
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M12 5v14" />
+            </svg>
+            {m.settingsAddProjectFirstmate()}
+          </Button>
+        )}
+        {!into && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "var(--space-2)",
+              marginInlineStart: "auto",
+              color: "var(--fg-2)",
+            }}
+          >
+            <label htmlFor={`${ids}-key`}>{TASK_KEY_WORDS.label}</label>
+            <Input
+              id={`${ids}-key`}
+              mono
+              value={taskKey}
+              wordHint
+              placeholder={TASK_KEY_WORDS.placeholder}
+              onChange={(event) => {
+                setTaskKey(taskKeyTyped(event.target.value));
+                setError(null);
+                setStatus(null);
+              }}
               disabled={!!busy}
               off={messageHeld !== null}
               note={messageHeld ?? undefined}

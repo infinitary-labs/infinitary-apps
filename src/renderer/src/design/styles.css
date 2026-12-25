@@ -445,6 +445,10 @@ html[data-card-maximized] [data-prompt-notices] {
   overflow: hidden;
 }
 
+[data-word-hint]::placeholder {
+  font-family: var(--font-ui);
+}
+
 /* Placeholder text stays centered in the empty voice input, but the field
    itself is left-aligned so the caret blinks on the left, not the center.
    It takes the theme's placeholder token: the browser's own grey is the

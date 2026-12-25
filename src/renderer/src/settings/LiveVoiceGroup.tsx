@@ -545,6 +545,7 @@ export function LiveVoiceGroup({
               mono
               autoComplete="off"
               aria-label={m.settingsLiveVoiceKeyLabel()}
+              wordHint
               placeholder={m.settingsLiveVoiceKeyPlaceholder()}
               value={keyDraft}
               disabled={keySaving}

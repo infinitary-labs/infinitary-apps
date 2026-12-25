@@ -342,6 +342,7 @@ export function DecisionsGroup({
               mono
               autoComplete="off"
               aria-label={m.settingsDecisionsKeyLabel({ model: row.name })}
+              wordHint
               placeholder={m.settingsDecisionsKeyPlaceholder({ vendor: row.vendor })}
               value={keyDraft}
               disabled={keyState === "saving"}

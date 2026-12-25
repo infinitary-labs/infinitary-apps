@@ -136,7 +136,6 @@
   color: var(--warn);
 }
 .fm-topology-mark {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1.2;
 }

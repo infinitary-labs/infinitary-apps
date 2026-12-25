@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Badge } from "../core/Badge";
 import { MicroLabel } from "./MicroLabel";
 
-// The ask (INF-17766, candidate 1): small labels read in sentence case,
+// The ask: small labels read in sentence case,
 // whatever the case of the word a caller shares with a sentence.
 describe("small labels", () => {
   it("lead a heading's word with a capital and leave the rest as written", () => {

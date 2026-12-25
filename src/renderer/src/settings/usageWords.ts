@@ -115,6 +115,11 @@ export function tokensRecorded(amount: UsageAmount): string | undefined {
   return m.settingsUsageTokensRecorded({ tokens: compactTokens(usageTokens(amount)) });
 }
 
+/** The code font for a value that holds a figure; a value in words alone, such as Not available, keeps the reading font. */
+export function figureFont(value: string): string | undefined {
+  return /\p{Nd}/u.test(value) ? "fm-usage-mono" : undefined;
+}
+
 /** An amount with nothing recorded says so; it is not a measured zero. */
 export function formatRecorded(amount: UsageAmount, unit: UsageUnit): string {
   return amount.records === 0 ? m.settingsUsageNoActivity() : formatAmount(amount, unit);

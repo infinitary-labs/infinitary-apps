@@ -352,7 +352,6 @@
 .fm-usage-detail-grid strong {
   display: block;
   margin-top: 6px;
-  font-family: var(--font-mono);
   font-size: var(--text-base);
   font-weight: 400;
   color: var(--fg-1);

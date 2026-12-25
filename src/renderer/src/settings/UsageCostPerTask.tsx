@@ -27,6 +27,7 @@ import {
   costProjectOptions,
   costReadouts,
   costUnitLine,
+  figureFont,
   formatUsage,
   momentDate,
 } from "./usageWords";
@@ -159,7 +160,9 @@ export function CostBody({
             data-usage-value={figures[index] ?? ""}
           >
             <span className="fm-usage-readout-label">{readout.label}</span>
-            <span className="fm-usage-readout-value fm-usage-mono">{readout.value}</span>
+            <span className={`fm-usage-readout-value ${figureFont(readout.value) ?? ""}`}>
+              {readout.value}
+            </span>
             <span className="fm-usage-muted">{readout.note}</span>
           </div>
         ))}

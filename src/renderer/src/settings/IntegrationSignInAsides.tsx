@@ -115,6 +115,7 @@ export function ReturnPaste({ mac, id, name }: { mac: ViewMac; id: string; name:
           <Input
             mono
             value={typed}
+            wordHint
             placeholder={RETURN_PASTE_WORDS.placeholder}
             onChange={(event) => setTyped(event.target.value)}
             aria-label={RETURN_PASTE_WORDS.label(name)}

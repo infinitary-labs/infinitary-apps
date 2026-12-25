@@ -9,7 +9,8 @@ Each item's files stay in its author's own public GitHub repository; a listing n
 ## List a panel or runbook
 
 1. Put it in a public GitHub repository of your own, with its licence in a `LICENSE` file beside it.
-   Every file must be text, so no pictures or other binary files, and all together at most 300,000 characters: the review reads all of them.
+   The review reads every file, so each is text or a picture, and the text holds at most 300,000 characters.
+   A picture is a still PNG, JPEG, GIF or WebP, at most 2000 pixels on its long side, 3.7 million pixels or so and 500 KB; at most 20.
 2. Fork this repository and make a branch from `registry`, not from `main`.
 3. Add one file, `listings/<id>.json`:
 
@@ -32,7 +33,7 @@ Each item's files stay in its author's own public GitHub repository; a listing n
 4. Open one pull request with one commit, into the `registry` branch, from the account that owns the repository.
 5. Accept the [Contributor License Agreement](https://github.com/infinitary-labs/infinitary-apps/blob/main/CLA.md) once, as the pull request's comment asks.
 
-GitHub checks it with the app's own add checks and an automated review reads every file.
+GitHub checks it with the app's own add checks and an automated review reads every file and looks at every picture.
 When both pass it is listed, with no person in between. When either refuses, a comment says why. Taking a listing back needs no review.
 Reply `/appeal` to ask a maintainer to look.
 

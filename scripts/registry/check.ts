@@ -2,7 +2,7 @@
  * The registry's check job (docs/public-ci.md, "The registry"): whether a listing pull request may
  * go to review, judged from GitHub's facts, ./rules.mjs and the app's own listing check
  * (src/core/plugins/listingCheck.ts). It holds no secret and runs nothing the files hold. What it
- * passes on for review is the listing and its files as text.
+ * passes on for review is the listing, its files as text and its pictures.
  */
 
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -13,6 +13,7 @@ import { parseArgs } from "node:util";
 import type * as ListingCheck from "../../src/core/plugins/listingCheck.ts";
 import type * as PluginSource from "../../src/core/plugins/pluginSource.ts";
 import type * as Listings from "../../src/shared/listings.ts";
+import type * as Rules from "./rules.mjs";
 import { LISTING_REPORT } from "../intake-labels.mjs";
 import { openModuleRunner, REPO_ROOT } from "../moduleRunner.ts";
 import { fileAt, gitHub } from "./github.mjs";
@@ -23,11 +24,12 @@ import {
   listingPath,
   quoted,
   REGISTRY_BRANCH,
+  readFiles,
   reportedId,
   reportedVersion,
-  unreadableRefusal,
 } from "./rules.mjs";
 
+type Picture = Rules.Picture;
 type GitHub = ReturnType<typeof gitHub>;
 export type ReviewFile = { path: string; bytes: Buffer };
 
@@ -49,11 +51,13 @@ export type Checked =
       action: "review";
       head: string;
       author: number;
-      input: { listing: Listings.Listing; files: { path: string; text: string }[]; report?: string };
+      input: {
+        listing: Listings.Listing;
+        files: { path: string; text: string }[];
+        pictures: Picture[];
+        report?: string;
+      };
     };
-
-const textFiles = (files: ReviewFile[]) =>
-  files.map(({ path, bytes }) => ({ path, text: bytes.toString("utf8") }));
 
 type Version = Listings.Listing["versions"][number];
 
@@ -137,9 +141,9 @@ export async function checkPull({ gh, number, tools }: { gh: GitHub; number: num
   if (verdict.version !== version) return refused(`Its files say version ${quoted(verdict.version)}, not ${quoted(version)}.`);
 
   const files = await tools.fetchFiles(source);
-  const unreadable = unreadableRefusal(files);
-  if (unreadable) return refused(unreadable);
-  return { action: "review", head, author, input: { listing, files: textFiles(files) } };
+  const readable = readFiles(files);
+  if ("why" in readable) return refused(readable.why);
+  return { action: "review", head, author, input: { listing, ...readable } };
 }
 
 /** A report form's issue: the listed files again, with the report's words as data. */
@@ -167,14 +171,14 @@ export async function checkReport({ gh, number, tools }: { gh: GitHub; number: n
   } catch (error) {
     return forMaintainer(version.commit, `Its files could not be fetched: ${quoted((error as Error).message)}`);
   }
-  const unreadable = unreadableRefusal(files);
+  const readable = readFiles(files);
   // A report is judged on every file or by a person, never on part of them.
-  if (unreadable) return forMaintainer(version.commit, unreadable);
+  if ("why" in readable) return forMaintainer(version.commit, readable.why);
   return {
     action: "review",
     head: version.commit,
     author,
-    input: { listing, files: textFiles(files), report: String(issue.body ?? "").slice(0, 10_000) },
+    input: { listing, ...readable, report: String(issue.body ?? "").slice(0, 10_000) },
   };
 }
 

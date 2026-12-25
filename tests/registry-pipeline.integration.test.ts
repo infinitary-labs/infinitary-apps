@@ -11,7 +11,7 @@ import { cpSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { type AppTools, checkPull, checkReport } from "../scripts/registry/check.ts";
-import { review } from "../scripts/registry/review.mjs";
+import { type Content, claudeAsk, review } from "../scripts/registry/review.mjs";
 import { reserve, settlePull, settleReport } from "../scripts/registry/settle.mjs";
 import { appeal, markGone, sweep } from "../scripts/registry/upkeep.mjs";
 import { checkListing } from "../src/core/plugins/listingCheck";
@@ -287,7 +287,12 @@ describe("each refusal case", () => {
 
   it.each([
     ["background code", { "server.ts": "export default {};\n" }, "server code"],
-    ["a file that is not text", { "notes.bin": Buffer.from([0, 1, 2]) }, "is not text"],
+    ["a file that is not text", { "notes.bin": Buffer.from([0, 1, 2]) }, "is neither text nor"],
+    [
+      "a picture that moves",
+      { "demo.gif": readFileSync("tests/fixtures/registry-pictures/moving.gif") },
+      "moves",
+    ],
     ["no licence", { LICENSE: "" }, "LICENSE is empty"],
   ])("files with %s", async (_name, change, why) => {
     const hub = registry();
@@ -295,6 +300,23 @@ describe("each refusal case", () => {
     expect(await run(hub, 1, { dir: panelFolder(change) })).toBe("refused");
     expect(hub.comment(1)).toContain(why);
     expect(index(hub)).toEqual([]);
+  });
+
+  it("with a picture is listed once both readings have looked at it", async () => {
+    const picture = readFileSync("tests/fixtures/registry-pictures/still.png");
+    const hub = registry();
+    hub.open(1, octocat, file(listing()));
+    const looked: string[] = [];
+    const ask = async (reading: string, content: Content) => {
+      for (const block of content)
+        if (block.type === "image") looked.push(`${reading} ${block.source.data}`);
+      return { answer: reading === "harm" ? SAFE : MATCH };
+    };
+    expect(await run(hub, 1, { dir: panelFolder({ "face.png": picture }), ask })).toBe("merged");
+    expect(looked).toEqual([
+      `harm ${picture.toString("base64")}`,
+      `match ${picture.toString("base64")}`,
+    ]);
   });
 
   it("a script in a runbook", async () => {
@@ -332,6 +354,43 @@ describe("each refusal case", () => {
     hub.open(1, octocat, file(listing()), { base: "main", from: "main" });
     expect(await run(hub, 1)).toBe("done");
     expect(hub.writes).toEqual([]);
+  });
+});
+
+describe("one reading", () => {
+  it("sends the pictures to Claude Code as pictures, and reads the streamed result", async () => {
+    const dir = scratchDir("registry-claude");
+    const claude = join(dir, "claude");
+    // Claude Code does not print "type" first on its result line.
+    const result = {
+      duration_ms: 34,
+      is_error: false,
+      result: JSON.stringify(SAFE),
+      type: "result",
+    };
+    writeFileSync(
+      claude,
+      [
+        `#!${process.execPath}`,
+        'const fs = require("node:fs");',
+        `fs.writeFileSync(${JSON.stringify(join(dir, "sent.json"))}, JSON.stringify({ args: process.argv.slice(2), input: fs.readFileSync(0, "utf8") }));`,
+        'console.log(\'{"type":"system","subtype":"init"}\');',
+        `console.log(${JSON.stringify(JSON.stringify(result))});`,
+      ].join("\n"),
+      { mode: 0o755 },
+    );
+    const content: Content = [
+      { type: "text", text: "a listing" },
+      { type: "image", source: { type: "base64", media_type: "image/png", data: "iVBORw0KGgo=" } },
+    ];
+    const ask = claudeAsk({ claude, cwd: dir, home: join(dir, "home"), token: "stand-in" });
+    expect((await ask("harm", content)).answer).toEqual(SAFE);
+    const sent = JSON.parse(readFileSync(join(dir, "sent.json"), "utf8"));
+    expect(sent.args.join(" ")).toContain(
+      "--input-format stream-json --output-format stream-json --verbose",
+    );
+    expect(sent.args.join(" ")).not.toContain("--output-format json");
+    expect(JSON.parse(sent.input)).toEqual({ type: "user", message: { role: "user", content } });
   });
 });
 
@@ -452,16 +511,16 @@ describe("a report", () => {
 
   it("withdraws a listing only on a harmful verdict, and brings a maintainer", async () => {
     const hub = await listedHub();
-    const seen: string[] = [];
-    const ask = async (reading: string, message: string) => {
-      seen.push(message);
+    const seen: Content[] = [];
+    const ask = async (reading: string, content: Content) => {
+      seen.push(content);
       return {
         answer: reading === "harm" ? { verdict: "harmful", reason: "It reads files." } : MATCH,
       };
     };
     expect(await run(hub, 7, { ask, kind: "report" })).toBe("withdrawn");
     expect(seen).toHaveLength(1);
-    expect(seen[0]).toContain("It reads my files.");
+    expect(JSON.stringify(seen[0])).toContain("It reads my files.");
     expect(index(hub)).toEqual([{ ...listing(), withdrawn: { reason: "harmful" } }]);
     expect(JSON.parse(hub.files()["listings/tokyo-clock.json"] as string).withdrawn).toEqual({
       reason: "harmful",

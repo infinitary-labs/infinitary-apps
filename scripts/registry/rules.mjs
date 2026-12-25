@@ -6,6 +6,7 @@
  */
 
 import { REGISTRY_BRANCH } from "../intake-labels.mjs";
+import { PICTURES_CAP, pictureRefusal, pictureType } from "./pictures.mjs";
 
 export { REGISTRY_BRANCH };
 export const INDEX_PATH = "index.json";
@@ -86,23 +87,38 @@ export function changeRefusals({ id, listing, before, author }) {
   return refusals;
 }
 
-/** Why the files cannot be read whole as text, or null. `files` are `{path, bytes}`. */
-export function unreadableRefusal(files) {
-  let total = 0;
+/**
+ * What the review reads of `files`, `{path, bytes}`: each as text, or whole as a picture when its
+ * name claims one (./pictures.mjs); or why one cannot be read so. A picture goes on as base64.
+ */
+export function readFiles(files) {
+  const texts = [];
+  const pictures = [];
+  let characters = 0;
   const decoder = new TextDecoder("utf-8", { fatal: true });
   for (const { path, bytes } of files) {
+    characters += path.length;
+    const type = pictureType(path);
+    if (type) {
+      const why = pictureRefusal(type, bytes);
+      if (why) return { why: `${quoted(path)} ${why}` };
+      pictures.push({ path, type, data: bytes.toString("base64") });
+      continue;
+    }
     let text;
     try {
       if (bytes.includes(0)) throw new Error("binary");
       text = decoder.decode(bytes);
     } catch {
-      return `${quoted(path)} is not text. The review reads every file, so a listing holds text files only.`;
+      return { why: `${quoted(path)} is neither text nor a PNG, JPEG, GIF or WebP picture. The review reads nothing else.` };
     }
-    total += text.length + path.length;
+    characters += text.length;
+    texts.push({ path, text });
   }
-  return total > REVIEW_CHARS_CAP
-    ? `Its files hold more than ${REVIEW_CHARS_CAP.toLocaleString("en-US")} characters, more than one review reads whole.`
-    : null;
+  if (characters > REVIEW_CHARS_CAP)
+    return { why: `Its files hold more than ${REVIEW_CHARS_CAP.toLocaleString("en-US")} characters, more than one review reads whole.` };
+  if (pictures.length > PICTURES_CAP) return { why: `It holds more than ${PICTURES_CAP} pictures, the most one review looks at.` };
+  return { files: texts, pictures };
 }
 
 /** Whether another review may start for `author`, a numeric account id, on `day`. */

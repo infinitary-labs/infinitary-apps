@@ -122,8 +122,11 @@ export function settingsFor(role, cwd) {
   };
 }
 
-/** Claude Code's arguments for one run of `role`. */
-export function claudeArgs(role, { settingsFile, promptFile }) {
+/**
+ * Claude Code's arguments for one run of `role`. With `stream` it reads and prints one JSON message a
+ * line, the form that carries pictures, and its result is the last line of type "result".
+ */
+export function claudeArgs(role, { settingsFile, promptFile, stream = false }) {
   return [
     "-p",
     "--model",
@@ -141,8 +144,7 @@ export function claudeArgs(role, { settingsFile, promptFile }) {
     "--strict-mcp-config",
     "--system-prompt-file",
     promptFile,
-    "--output-format",
-    "json",
+    ...(stream ? ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"] : ["--output-format", "json"]),
     "--no-session-persistence",
   ];
 }

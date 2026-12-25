@@ -19,7 +19,10 @@ export function changedListing(
   files: readonly { filename: string; status: string }[],
 ): { id: string; path: string } | { refusal: string };
 export function changeRefusals(change: { id: string; listing: Listing; before: Listing | null; author: string }): string[];
-export function unreadableRefusal(files: readonly { path: string; bytes: Buffer }[]): string | null;
+export type Picture = { path: string; type: string; data: string };
+export function readFiles(
+  files: readonly { path: string; bytes: Buffer }[],
+): { why: string } | { files: { path: string; text: string }[]; pictures: Picture[] };
 export function reviewRoom(
   reviews: readonly Review[],
   asked: { author: number; day: string },

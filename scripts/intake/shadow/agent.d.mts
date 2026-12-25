@@ -11,7 +11,7 @@ export function settingsFor(role: string | { model: string; tools: readonly stri
   switchModelsOnFlag: boolean;
   disableAllHooks: boolean;
 };
-export function claudeArgs(role: string | { model: string; tools: readonly string[] }, files: { settingsFile: string; promptFile: string }): string[];
+export function claudeArgs(role: string | { model: string; tools: readonly string[] }, files: { settingsFile: string; promptFile: string; stream?: boolean }): string[];
 export function uncountedAttempt(attempts: { listAttempt?: string; runAttempt?: string }): string | null;
 export function claudeEnv(options: { token?: string; home: string; path?: string }): Record<string, string>;
 export type AgentResult = {

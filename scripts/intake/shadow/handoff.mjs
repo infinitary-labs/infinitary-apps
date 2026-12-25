@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { HANDOFF_LABELS } from "../../intake-labels.mjs";
+import { HANDOFF_LABELS, isRegistryItem } from "../../intake-labels.mjs";
 import { hasCrewReply, newestCrewReply, openPullsNaming, readMetas } from "./gate.mjs";
 import { gitHubReader } from "./github.mjs";
 import { isOwnRun } from "./newest-artifact.mjs";
@@ -17,14 +17,19 @@ import { isOwnRun } from "./newest-artifact.mjs";
 /** One proposer's batch, as a read's ("The list"). */
 export const DIGESTS_PER_FILE = 20;
 
-/** The open issues that carry a hand-off label, oldest filed first: its hand-off labels, all its labels, its comment count and its repository. */
+/**
+ * The open issues that carry a hand-off label, oldest filed first: its hand-off labels, all its
+ * labels, its comment count and its repository. The registry labels its own reports for a
+ * maintainer too, and those are never a round's.
+ */
 export async function readLabeled(gh) {
   const found = new Map();
   for (const label of HANDOFF_LABELS) {
     const issues = await gh.readAll(`/{repo}/issues?state=open&labels=${encodeURIComponent(label)}&sort=created&direction=asc&per_page=100`);
     for (const issue of issues) {
-      if (issue.pull_request) continue;
-      const entry = found.get(issue.number) ?? { number: issue.number, createdAt: issue.created_at, labels: [], allLabels: issue.labels.map((entry) => entry.name), comments: issue.comments, repositoryUrl: issue.repository_url };
+      const allLabels = issue.labels.map((entry) => entry.name);
+      if (issue.pull_request || isRegistryItem(allLabels)) continue;
+      const entry = found.get(issue.number) ?? { number: issue.number, createdAt: issue.created_at, labels: [], allLabels, comments: issue.comments, repositoryUrl: issue.repository_url };
       entry.labels.push(label);
       found.set(issue.number, entry);
     }

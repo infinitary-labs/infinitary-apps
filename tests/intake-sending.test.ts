@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { readMethodTemplates } from "../scripts/intake/draft-check.mjs";
 import { owedItems } from "../scripts/intake/owed-items.mjs";
+import { sinceFrom } from "../scripts/intake/shadow/cursor.mjs";
 import { dateDigest } from "../scripts/intake/shadow/digest.mjs";
 import { fetchItems } from "../scripts/intake/shadow/fetch-items.mjs";
 import { gateBatch, hashOf, owesReply, readMetas } from "../scripts/intake/shadow/gate.mjs";
@@ -24,10 +25,11 @@ import {
   readLabeled,
   replyTimes,
 } from "../scripts/intake/shadow/handoff.mjs";
-import { githubTakes, sinceFrom } from "../scripts/intake/shadow/list.mjs";
+import { githubTakes } from "../scripts/intake/shadow/list.mjs";
 import { isOwnRun } from "../scripts/intake/shadow/newest-artifact.mjs";
 import { type Decided, postReplies, readDecisions } from "../scripts/intake/shadow/post.mjs";
 import {
+  LISTING_REPORT,
   NEEDS_MAINTAINER,
   NEEDS_REPRODUCE,
   NEEDS_TRIAGE,
@@ -416,6 +418,19 @@ describe("what GitHub's side does with an issue the gate decided", () => {
       await post(api, [{ ...decisions[0]!, action: { post: true, label: null } }]);
       expect(api.writes).toEqual([]);
     }
+  });
+
+  // docs/public-ci.md, "The registry": its own workflows answer a report of a listing.
+  it("neither answers nor hands over a report of a registry listing", async () => {
+    const api = fakeGitHub(untouched([LISTING_REPORT]));
+    const [decision] = await gated("answered", api.gh);
+    expect(decision!.action).toEqual({ post: false, label: null });
+    await post(api, [{ ...decision!, action: { post: true, label: null } }]);
+    expect(api.writes).toEqual([]);
+
+    const labels = [LISTING_REPORT, NEEDS_MAINTAINER].map((name) => ({ name }));
+    const readAll = async () => [{ ...api.listed(), labels }];
+    expect(await readLabeled({ readAll })).toEqual([]);
   });
 
   // The method's own rules for what a first reply may be ("What a round answers").

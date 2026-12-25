@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { decode } from "@toon-format/toon";
-import { HANDOFF_LABELS, LISTING_REPORT, REGISTRY_BRANCH, REGISTRY_LISTING } from "../intake-labels.mjs";
+import { HANDOFF_LABELS, isRegistryItem, REGISTRY_BRANCH } from "../intake-labels.mjs";
 import { readMethodTemplates } from "./draft-check.mjs";
 import { inFlightFrom, readTaskAnswers } from "./in-flight.mjs";
 import { isAutomation, isBotCrewReply, loginOf, WORKFLOW_BOT, WRITES } from "./outside.mjs";
@@ -125,7 +125,7 @@ export function owedItems({
   const follow = [];
   const consider = (item, isClosed) => {
     const labels = labelsOf(item);
-    if (listingPulls.has(item.number) || labels.includes(REGISTRY_LISTING) || labels.includes(LISTING_REPORT)) return skipped.registry++;
+    if (listingPulls.has(item.number) || isRegistryItem(labels)) return skipped.registry++;
     if (labels.includes(NEVER_LABEL)) return skipped.waitingOnAuthor++;
     if (isAutomation(item)) return skipped.automation++;
     if (canWrite(item) && !labels.includes(FEEDBACK_LABEL)) return skipped.canWrite++;

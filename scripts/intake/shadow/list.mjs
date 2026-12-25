@@ -27,7 +27,6 @@ export { DAY_ZONE, dayOf };
 /** Hand-overs that need no agent: a label each, so one run labels no more than a round can read. */
 export const HANDOVERS_PER_RUN = 50;
 
-
 /**
  * How many of `batches` this run starts: no more than one run's cap, and no more than the day's
  * cap leaves after `ledger` (the batches earlier runs started on its day). Returns the batches to

@@ -33,6 +33,8 @@ export const HANDOFF_LABELS = Object.freeze([NEEDS_REPRODUCE, NEEDS_MAINTAINER])
 export const REGISTRY_BRANCH = "registry";
 export const REGISTRY_LISTING = "registry listing";
 export const LISTING_REPORT = "listing report";
+/** Whether an item with these label names is the registry's, which can carry NEEDS_MAINTAINER too. */
+export const isRegistryItem = (labels) => labels.some((name) => name === REGISTRY_LISTING || name === LISTING_REPORT);
 
 /** The commit statuses main's branch rule requires of an outside pull request. */
 export const REQUIRED = Object.freeze([

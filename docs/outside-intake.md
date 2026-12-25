@@ -1000,8 +1000,9 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    When it has batches to start, it installs Claude Code and checks that it starts with each role's settings, holding no token (`start-check.mjs`); a failed check fails the run there, before any batch is counted or read.
    The run's last job, which starts even when a batch failed, keeps the window and the items read in a run artifact (`cursor.mjs`): an item counts as read once its batch went through steps 2 to 5.
    When a step of a batch fails, gives no usable answer or is stopped at its time limit, the batch's items are read once more by a later run the same day, and no other batch is read again with them.
+   A post job that failed or was stopped counts as every batch of the run not finishing, and an issue it already answered or labeled is owed nothing more.
    After a second failure at the same outside act they are left unread until a new one or the next Pacific day, so a batch that always fails cannot use up the day's batches.
-   The window stays where it was after a manual start and after a run that left batches waiting or items to read once more, since a later window would not list them.
+   The window stays where it was after a manual start and after a run that left batches waiting or items to read once more, or whose post job failed, since a later window would not list them.
 2. **Read**,
    one job per batch:
    a script with no model reads the batch's items as "What a round reads" says,
@@ -1096,6 +1097,7 @@ Two labels hand an issue to the local rounds:
 | `needs maintainer` | any other issue GitHub did not answer, or one it answered that is still owed an offer or a plan |
 
 An issue carries at most one of them, GitHub's side skips an issue with either, and every disposition of the triage mark takes both off.
+The registry labels a listing report `needs maintainer` too (`docs/public-ci.md`, "The registry"): GitHub's side neither answers nor hands over an issue labeled `listing report`.
 
 A hand-over ends with the reply whose mark takes the label off, and a waiting task keeps the issue off the list until then.
 An issue that is owed no reply and no offer would be listed every round, so the proposer ends its hand-over with label writes in its drafts follow-up ("A label write" in "The send task"):

@@ -10,7 +10,7 @@
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { HANDOFF_LABELS, NEEDS_MAINTAINER, NEEDS_REPRODUCE, removeLabel, WAITING } from "../../intake-labels.mjs";
+import { HANDOFF_LABELS, isRegistryItem, NEEDS_MAINTAINER, NEEDS_REPRODUCE, removeLabel, WAITING } from "../../intake-labels.mjs";
 import { applyDisposition, readMark } from "../../triage-mark.mjs";
 import { GITHUB_SENDS, postsUntil } from "../sending.mjs";
 import { hashOf, hasCrewReply, newestOutsideAct, owesReply, readMetas } from "./gate.mjs";
@@ -33,6 +33,7 @@ export function settle({ decision, meta, now }) {
   if (!action || (!action.post && !action.label)) return { do: "skip", why: "nothing to do" };
   if (!meta) return { do: "skip", why: "its facts could not be read" };
   if (meta.kind !== "issue" || meta.state !== "open") return { do: "skip", why: "not an open issue" };
+  if (isRegistryItem(meta.labels ?? [])) return { do: "skip", why: "the registry answers it" };
   if ((meta.labels ?? []).some((name) => name === WAITING || HANDOFF_LABELS.includes(name))) return { do: "skip", why: "already labeled" };
   if (!owesReply(meta)) return { do: "skip", why: "a crew reply came first" };
   if (Date.parse(newestOutsideAct(meta)) !== Date.parse(decision.actAt)) return { do: "skip", why: "someone wrote since it was read" };
@@ -160,7 +161,8 @@ export function readDecisions({ dir, listFile }) {
 
 /**
  * The workflow step. It writes each outcome to `posted.json`, sets `owed` for the hand-off job, and
- * fails the job after the last item when any went wrong, so the list's window stays where it was.
+ * fails the job after the last item when any went wrong, so `cursor.mjs` keeps
+ * the list's window where it was and has this run's items read once more.
  */
 export async function postRun({ github, context, core, temp, sends = GITHUB_SENDS }) {
   if (!sends) {

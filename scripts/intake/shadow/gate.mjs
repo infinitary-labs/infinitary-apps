@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { ACCEPTED, HANDOFF_LABELS, NEEDS_MAINTAINER, NEEDS_REPRODUCE, WAITING } from "../../intake-labels.mjs";
+import { ACCEPTED, HANDOFF_LABELS, isRegistryItem, NEEDS_MAINTAINER, NEEDS_REPRODUCE, WAITING } from "../../intake-labels.mjs";
 import { checkDraft, readMethodTemplates } from "../draft-check.mjs";
 import { isBotCrewReply } from "../outside.mjs";
 import { gitHubReader } from "./github.mjs";
@@ -58,13 +58,14 @@ const UNMARKED_READINGS = new Set(["bug", "idea-number"]);
 /**
  * What GitHub's side does with an item once decided: post the passed reply or not, and the label
  * that hands the item to the local round, or null for none. An item GitHub's side never answers
- * (a pull request, a closed one, one that already waits on its author or the local round) and one
+ * (a pull request, a closed one, a report of a registry listing, one that already waits on its author or the local round) and one
  * whose facts are unknown get neither; so does one no agent finished, which a later run reads again.
  */
 export function actionFor({ decision, digest, meta, finished }) {
   const nothing = { post: false, label: null };
   if (!meta || meta.kind !== "issue" || meta.state !== "open" || !finished || !digest || !owesReply(meta)) return nothing;
-  if ((meta.labels ?? []).some((name) => name === WAITING || HANDOFF_LABELS.includes(name))) return nothing;
+  const labels = meta.labels ?? [];
+  if (isRegistryItem(labels) || labels.some((name) => name === WAITING || HANDOFF_LABELS.includes(name))) return nothing;
   if (decision.decision !== "would-send" || hasCrewReply(meta)) return { post: false, label: NEEDS_MAINTAINER };
   if (decision.noMark && digest.reading === "bug") return { post: true, label: NEEDS_REPRODUCE };
   // Its offer, or the plan its acceptance promises, waits for the maintainer's pick on the local side.

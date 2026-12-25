@@ -459,6 +459,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            scripts/intake/sending.mjs
             scripts/intake/shadow
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -475,7 +476,9 @@ jobs:
           path: ${{ runner.temp }}/gates
           merge-multiple: true
       - name: Keep what the finished batches read
-        run: node scripts/intake/shadow/cursor.mjs --inputs "$RUNNER_TEMP/in/cursor-inputs.json" --gates "$RUNNER_TEMP/gates" --out "$RUNNER_TEMP/cursor.json"
+        env:
+          POST: ${{ needs.post.result }}
+        run: node scripts/intake/shadow/cursor.mjs --inputs "$RUNNER_TEMP/in/cursor-inputs.json" --gates "$RUNNER_TEMP/gates" --post "$POST" --out "$RUNNER_TEMP/cursor.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: intake-shadow-cursor

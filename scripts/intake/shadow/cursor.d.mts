@@ -19,6 +19,7 @@ export function nextCursor(
     started: number[];
     acts?: Record<string, string | null>;
     finished: number[];
+    settled?: boolean;
   },
 ): Cursor;
 export function finishedItems(dir: string): number[];

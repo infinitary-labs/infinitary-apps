@@ -90063,6 +90063,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not add "${title}": a source of your organization's policy could not be read, so no runbook or panel can be added from anywhere.`;
   }
+  function feedAddedChangeFailed(input2) {
+    const title = input2.title;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تغيير "${title}": ${why}`;
+      case "cs":
+        return `„${title}“ se nepodařilo změnit: ${why}`;
+      case "de":
+        return `„${title}“ konnte nicht geändert werden: ${why}`;
+      case "es":
+        return `No se pudo cambiar «${title}»: ${why}`;
+      case "fr":
+        return `Impossible de modifier « ${title} » : ${why}`;
+      case "ja":
+        return `「${title}」を変更できませんでした：${why}`;
+      case "ko":
+        return `"${title}"을(를) 변경하지 못했어요: ${why}`;
+      case "pl":
+        return `Nie udało się zmienić „${title}”: ${why}`;
+      case "pt-BR":
+        return `Não foi possível alterar "${title}": ${why}`;
+      case "ru":
+        return `Не удалось изменить «${title}»: ${why}`;
+      case "vi":
+        return `Không thể thay đổi "${title}": ${why}`;
+      case "zh-Hans":
+        return `无法更改“${title}”：${why}`;
+      case "zh-Hant":
+        return `無法變更「${title}」：${why}`;
+      case "en-XA":
+        return `[Çöûļð ñöţ çĥáñĝé "${title}": ${why} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not change "‬${title}‮": ‬${why}`;
+    }
+    return `Could not change "${title}": ${why}`;
+  }
   function feedAddedUpdateListed(input2) {
     const title = input2.title;
     const version2 = input2.version;
@@ -90074,7 +90111,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `„${title}“ hat in Community eine neuere Version, ${version2}. Aktualisiere in den Einstellungen.`;
       case "es":
-        return `«${title}» tiene una versión más nueva en Comunidad, ${version2}. Actualízalo en Ajustes.`;
+        return `«${title}» tiene una versión más nueva en Comunidad, ${version2}. Actualízalo en Configuración.`;
       case "fr":
         return `« ${title} » a une version plus récente dans Communauté, ${version2}. Mettez à jour dans les Réglages.`;
       case "ja":
@@ -90084,7 +90121,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pl":
         return `„${title}” ma nowszą wersję w sekcji Społeczność: ${version2}. Zaktualizuj ją w Ustawieniach.`;
       case "pt-BR":
-        return `"${title}" tem uma versão mais nova em Comunidade, ${version2}. Atualize em Configurações.`;
+        return `"${title}" tem uma versão mais nova em Comunidade, ${version2}. Atualize em Ajustes.`;
       case "ru":
         return `У «${title}» есть новая версия в разделе «Сообщество»: ${version2}. Обновите в настройках.`;
       case "vi":
@@ -98339,6 +98376,44 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮To run it ‬${here}‮ instead, ask your first mate to run ‬${task}‮ on ‬${computer}‮.‬`;
     }
     return `To run it ${here} instead, ask your first mate to run ${task} on ${computer}.`;
+  }
+  function feedRunbookUpdated(input2) {
+    const author = input2.author;
+    const title = input2.title;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حُدّث "${title}"، وهو دليل تشغيل من ${author}، إلى ${version2}`;
+      case "cs":
+        return `„${title}“, postup od autora ${author}, aktualizován na ${version2}`;
+      case "de":
+        return `„${title}“, ein Leitfaden von ${author}, auf ${version2} aktualisiert`;
+      case "es":
+        return `Se actualizó «${title}», un manual de ${author}, a ${version2}`;
+      case "fr":
+        return `« ${title} », une procédure de ${author}, mise à jour vers ${version2}`;
+      case "ja":
+        return `${author} のランブック「${title}」を ${version2} に更新しました`;
+      case "ko":
+        return `${author}의 런북 "${title}"을(를) ${version2}(으)로 업데이트했어요`;
+      case "pl":
+        return `Zaktualizowano „${title}”, procedurę od ${author}, do ${version2}`;
+      case "pt-BR":
+        return `"${title}", um manual de ${author}, atualizado para ${version2}`;
+      case "ru":
+        return `Руководство «${title}» (автор: ${author}) обновлено до ${version2}`;
+      case "vi":
+        return `Đã cập nhật "${title}", một quy trình của ${author}, lên ${version2}`;
+      case "zh-Hans":
+        return `已将 ${author} 的操作手册“${title}”更新到 ${version2}`;
+      case "zh-Hant":
+        return `已將 ${author} 的作業手冊「${title}」更新到 ${version2}`;
+      case "en-XA":
+        return `[Ûþðáţéð "${title}", á ŕûñƀööķ ƀý ${author}, ţö ${version2} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Updated "‬${title}‮", a runbook by ‬${author}‮, to ‬${version2}`;
+    }
+    return `Updated "${title}", a runbook by ${author}, to ${version2}`;
   }
   function feedRunsOnAutomatic(input2) {
     const name = input2.name;
@@ -349993,6 +350068,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedAddRefusedNowhere,
     feedAddRefusedSources,
     feedAddRefusedUnreadable,
+    feedAddedChangeFailed,
     feedAddedUpdateListed,
     feedAmbientMusicOff,
     feedAmbientMusicOffThere,
@@ -350207,6 +350283,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedReviewUpdated,
     feedRunProjectHereInstead,
     feedRunTaskHereInstead,
+    feedRunbookUpdated,
     feedRunsOnAutomatic,
     feedRunsOnFromHere,
     feedRunsOnHere,
@@ -358852,6 +358929,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedAddRefusedNowhere": ["title"],
     "feedAddRefusedSources": ["entries", "title"],
     "feedAddRefusedUnreadable": ["title"],
+    "feedAddedChangeFailed": ["title", "why"],
     "feedAddedUpdateListed": ["title", "version"],
     "feedAmbientMusicOff": ["style", "volume", "who"],
     "feedAmbientMusicOffThere": ["computer", "style", "volume", "who"],
@@ -359066,6 +359144,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedReviewUpdated": [],
     "feedRunProjectHereInstead": ["computer", "here", "project"],
     "feedRunTaskHereInstead": ["computer", "here", "task"],
+    "feedRunbookUpdated": ["author", "title", "version"],
     "feedRunsOnAutomatic": ["name"],
     "feedRunsOnFromHere": ["here", "name", "where"],
     "feedRunsOnHere": ["computer", "here", "name"],

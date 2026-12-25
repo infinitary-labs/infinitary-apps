@@ -38,6 +38,8 @@ const NOTES_ID = "standup-notes";
 const CLOCK = "Tokyo";
 const NOTES = "Standup notes";
 const NEW_GUIDANCE = "Name each blocker first.";
+/** From the runbook's own guide: a card may name the runbook while its guidance reaches nobody. */
+const GUIDANCE = "gather what each task did yesterday into one note";
 const EXTRA = "Ask before a note leaves this computer.";
 
 const version = (name: string, commit: string) => ({
@@ -222,13 +224,13 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       index.serve(lists.third);
       await readList(page);
       await pressKey(clockRow(page).locator("[data-added-update]"), "Enter");
-      const title = panelConsentTitle(CLOCK, AUTHOR);
+      const title = panelConsentTitle(CLOCK, AUTHOR, true);
       await expect(shownCard(page, title)).toBeVisible({ timeout: 30_000 });
       await expect(cardBody(page, title).locator("dl").first()).toContainText(
         READ_WORDS["feed.recent"] as string,
       );
       expect(keptVersion(userDataDir, PANEL_ID, "manifest.json")).toBe("1.1.0");
-      await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
+      await pressKey(page.getByRole("button", { name: "Update it", exact: true }), "Enter");
       await expect
         .poll(() => keptVersion(userDataDir, PANEL_ID, "manifest.json"), { timeout: 30_000 })
         .toBe("1.2.0");
@@ -298,7 +300,7 @@ test("a listing withdrawn as harmful stops the copy until its owner turns it bac
   };
   try {
     await addBoth(at.page);
-    expect(await nextInstructions("good morning")).toContain(NOTES);
+    expect(await nextInstructions("good morning")).toContain(GUIDANCE);
 
     await test.step("the read that learns it stops both, with one card each", async () => {
       index.serve(withdrawn("harmful"));
@@ -313,7 +315,7 @@ test("a listing withdrawn as harmful stops the copy until its owner turns it bac
         testInfo.outputPath("panel-withdrawn-card.png"),
       );
       await showCard(at.page, notesCard);
-      expect(await nextInstructions("thanks")).not.toContain(NOTES);
+      expect(await nextInstructions("thanks")).not.toContain(GUIDANCE);
       expect(existsSync(join(userDataDir, "plugins", PANEL_ID))).toBe(true);
     });
 
@@ -355,7 +357,7 @@ test("a listing withdrawn as harmful stops the copy until its owner turns it bac
       );
       await closeSettings(at.page);
       await expectNoCard(at.page, notesCard);
-      expect(await nextInstructions("good evening")).toContain(NOTES);
+      expect(await nextInstructions("good evening")).toContain(GUIDANCE);
     });
   } finally {
     await at.close();

@@ -318,7 +318,7 @@ describe("the head above the goal", () => {
     const amount = find(html, "data-record-cost");
     const words = taskCostWords(cost);
     expect(textOf(amount)).toBe(words.amount);
-    expect(amount?.attribs?.["aria-label"]).toBe(`${words.amount}\u2003${words.detail}`);
+    expect(amount?.attribs?.["aria-label"]).toBe(`${words.amount}, ${words.detail}`);
     expect(amount?.attribs?.tabindex).toBe("0");
     expect(amount?.attribs?.role).toBe("img");
   });

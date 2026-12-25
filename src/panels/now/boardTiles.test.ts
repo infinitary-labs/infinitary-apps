@@ -400,6 +400,10 @@ describe("a tile's status under its lane's name", () => {
       { waits: [blocker] },
       { waits: [go, blocker] },
       { waits: [go], firstmate: "assigned" },
+      {
+        waits: [go],
+        place: { where: "on Studio", name: "Studio", reach: "out-of-reach" },
+      },
       { waits: [go], startNotice: { reason: "No crewmate could start." } },
     ];
     for (const overrides of held) expect(said(overrides, "backlog").plain).toBe(false);

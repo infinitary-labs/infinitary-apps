@@ -1230,7 +1230,14 @@ Working lists last the tasks resting at its end, under the Mac's "waiting on oth
 A row shows the task's short name (`shortTitle`), or its title without one, and search finds either.
 It takes up to two lines on an iPhone, which has no pointer to show the rest, and one on an iPad, as on the Mac, where only a title with no short name takes a second.
 After the title a row names neither its project nor where the task runs, as on the Mac; only when that computer cannot take work does it end with out of reach, takes no new work or connecting, kept whole beside a long title, while its spoken label still names the project and the computer.
-A Queued row, and any row whose start failed, shows the home’s dated `queueWait` line below its title (the Mac's `rowWaitLine`), so a Backlog row says why its start failed, without deciding readiness on the phone; a wait for a set time (`starts`) says when the task starts in the phone’s language, a wait the Mac saved with its fact (`said`) is worded in it with when the wait began, and any other keeps the Mac’s line.
+A Queued row,
+and any row whose start failed,
+shows the home’s dated `queueWait` line below its title (the Mac's `rowWaitLine`),
+so a Backlog row says why its start failed,
+without deciding readiness on the phone;
+a wait for a set time (`starts`) says when the task starts in the phone’s language,
+a wait the Mac saved with its fact (`said`) is worded in it with when the wait began,
+and any other keeps the Mac’s line.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.
 A tap follows the Mac's order (`openTask`), which `PhoneBoard.opening` holds: a row whose task has cards put aside first brings them all back on every Mac.

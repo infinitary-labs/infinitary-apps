@@ -29,8 +29,19 @@ Its command, `panel:now/board` (⌘B), and command search do the same and also g
 There is only ever one board: the card's name, `board`, is its id, so a second press revises the open one.
 
 The board is one of the Tasks panel's cards on the stack (entry id `panel-card:now/board`): it pages with the cards, is never persisted, and is never a card the first mate wrote or a feed line.
-The app draws its title row - Tasks and Hide - and the board draws the rest in a page of its own, as any panel's card from the app's own lib: the title row is the app's for every panel's card, where it names who made the panel, and the board's views, chips and Find live in its page, so they sit on the board's own row beneath.
-It is a wide card: up to 800 px, giving way to the docks, the docks folding only when the stage is under 560 px; and a card of `fill` height, so it takes the stage's height and its own row stays while its body scrolls.
+The app draws its title row - Tasks and Hide - and the board draws the rest in a page of its own,
+as any panel's card from the app's own lib:
+the title row is the app's for every panel's card,
+where it names who made the panel,
+and the board's views,
+chips and Find live in its page,
+so they sit on the board's own row beneath.
+It is a wide card:
+up to 800 px,
+giving way to the docks,
+the docks folding only when the stage is under 560 px;
+and a card of `fill` height,
+so it takes the stage's height and its own row stays while its body scrolls.
 Under about 700 px the columns scroll sideways with the rest of the body; text never shrinks.
 
 While it is open the card keeps its project chip, Find, its tag, its view, each lane's page, the selected tile and its scroll (`card.keep`), so paging away and back finds it as it was.
@@ -64,9 +75,19 @@ Lanes sort by priority, then oldest first; Done and Dropped newest first.
 Backlog leads with the tasks that could not start, by priority then oldest among them, since someone already pressed Start on them (`backlogOrder` in `src/panels/now/rows.ts`); the Tasks panel's Backlog group and the phone's Backlog list them first too, and a folded Backlog group still lists them.
 Working lists last the tasks resting at its end, waiting on others and then put off by you, as the panel does (`restingLast`), and their tiles read the posture's words, such as Waiting for the maintainers.
 An empty lane says so in its place ("Nothing queued").
-Unstarted list rows, except a backlog row that only waits for Start, name their wait and its recorded time from the shared `queueWait`; kanban tiles use the optional grouped wait projection described below.
+Unstarted list rows,
+except a backlog row that only waits for Start,
+name their wait and its recorded time from the shared `queueWait`;
+kanban tiles use the optional grouped wait projection described below.
 
-Under the app's title row the board has one row of its own, so it opens on the tasks: the views, the project chips (All projects, then each project's key, only when two or more projects have tiles), and Find (a task's key or title, for this board alone).
+Under the app's title row the board has one row of its own,
+so it opens on the tasks:
+the views,
+the project chips (All projects,
+then each project's key,
+only when two or more projects have tiles),
+and Find (a task's key or title,
+for this board alone).
 When they do not all fit, the chips and Find take a second row together.
 The chip and Find narrow every lane before it is paged, and every count is the whole narrowed lane's, never only the tiles drawn.
 
@@ -77,7 +98,15 @@ The row is one Tab stop: ← and → move along it, Home and End go to its ends,
 
 ### The views
 
-The views lead the board's row as buttons: Board, Backlog with its count (and `· N new`, then `· N could not start`), Done · 7d with its count, Your asks with its count, By tag while one project's tags apply, Earlier matches with its count only while Find has words, and Dropped · 7d with its count last.
+The views lead the board's row as buttons:
+Board,
+Backlog with its count (and `· N new`,
+then `· N could not start`),
+Done · 7d with its count,
+Your asks with its count,
+By tag while one project's tags apply,
+Earlier matches with its count only while Find has words,
+and Dropped · 7d with its count last.
 The pressed one is the view shown; Board opens first.
 Every view but By tag and Your asks draws Waiting on you above it, at most three of its tasks as one-line rows, and Show all N when there are more, which opens Waiting on you as a list of its own.
 
@@ -85,7 +114,14 @@ Every view but By tag and Your asks draws Waiting on you above it, at most three
   Each column shows its range ("6–10 of 12") and Previous and Next in its foot once it has a second page; the Backlog view opens the whole backlog as a list.
   Done · 7d is not a column: its view button, with its count, opens it.
   Five is a page, never a limit on how much work runs.
-- **Backlog**, **Done · 7d**, Waiting on you's own list, **Dropped · 7d** and **Earlier matches**: one lane as a list, twenty one-line rows a page - the key, the title and the status - with Previous and Next above the rows and the range with Previous and Next below them, the rows scrolling between while the list has the room.
+- **Backlog**,
+  **Done · 7d**,
+  Waiting on you's own list,
+  **Dropped · 7d** and **Earlier matches**:
+  one lane as a list,
+  twenty one-line rows a page - the key,
+  the title and the status - with Previous and Next above the rows and the range with Previous and Next below them,
+  the rows scrolling between while the list has the room.
   A child whose parent is on another page stands alone there as part of it, so paging never hides or repeats a task.
   At either end of a lane, Previous or Next stays, dim, so focus stays on it.
 - **Your asks**: each of your messages that started work, newest first, ten a page, with Previous and Next above and the range below ("Your asks" below).
@@ -177,7 +213,11 @@ Open and active work at priority 0, 1 or 3 adds the priority mark between the st
 The mark has its own place, so a blocked, held or first mate task still shows it, and urgent is no longer the dim word; the tile's accessible label and the mark's rest label name the priority's word.
 The same mark leads a Tasks row's title, sits before the key in a card list row, a card's head and a past card's strip, and the crew summary names it as the record does, a Priority cell.
 Nothing in the window sets priority, and the mark reorders nothing.
-Its two-line status area says only what the lane does not (`tileStatusOf`, `src/panels/now/boardTiles.ts`): the lifecycle word where it differs from the lane's own, grouped wait names and the earliest recorded event; full recorded-since dates stay on the task card.
+Its two-line status area says only what the lane does not (`tileStatusOf`,
+`src/panels/now/boardTiles.ts`):
+the lifecycle word where it differs from the lane's own,
+grouped wait names and the earliest recorded event;
+full recorded-since dates stay on the task card.
 A backlog tile or row that only waits for Start, as all of Backlog does, has no status line; a blocker, a stop, a crew filing's wait or a failed start still says so there.
 A queued tile whose one wait is a set time says when it starts, as its Tasks row does (`queueWait.starts`).
 When its one wait is another task whose line goes further, or ends in a hold, the second line names where it stops instead of the event, as `Waiting on INF-12 · INF-9 waits until 12:00 PM`, and wraps rather than widening the column (INF-5578).
@@ -226,7 +266,14 @@ A move counts only from the captain's own click or key in the board's page, and 
 - Waiting on you is never a target: only a reachable ready decision puts a task there.
 - Done · 7d is not a column on the Board, so it takes no drop.
   Show the card, on a waiting tile's menu, brings the task's waiting card forward, its merge card included; the card's own button merges, the board never does.
-- The Drop task tray, under the body only while a tile is in the air, is the record's Drop task: `drop-task` on never-started work with the effects its record lists (`dropAskOf`, from `tasks.detail`), `stop-task` once started, whichever the row's `moves` allow; it asks once in the record's words and refuses open parts.
+- The Drop task tray,
+  under the body only while a tile is in the air,
+  is the record's Drop task:
+  `drop-task` on never-started work with the effects its record lists (`dropAskOf`,
+  from `tasks.detail`),
+  `stop-task` once started,
+  whichever the row's `moves` allow;
+  it asks once in the record's words and refuses open parts.
 - A waiting tile goes nowhere but Drop task; Done and Dropped tiles never move; a drop on a tile's own lane changes nothing.
 
 Queue is an operation for never-started work only; unqueue takes started work as well.

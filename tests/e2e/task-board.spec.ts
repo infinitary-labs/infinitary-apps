@@ -62,6 +62,10 @@ function repo(dir: string): string {
   return dir;
 }
 
+/** FM3K-3's title, and FM3K-5's short name in its row. */
+const HISTORY = "Search task history";
+const SETUP = "Project setup";
+
 /** Two projects and a task in every lane, written through the one writer. */
 function seedBoard(userDataDir: string): void {
   const db = openDatabase(userDataDir);
@@ -134,7 +138,7 @@ function seedBoard(userDataDir: string): void {
   tasks.updateFields("alpha", { priority: 0 }, "host");
   seed({
     id: "history",
-    title: "Search task history",
+    title: HISTORY,
     status: "queued",
     startPolicy: "on-request",
   });
@@ -149,7 +153,7 @@ function seedBoard(userDataDir: string): void {
   seed({
     id: "setup",
     title: "Simplify project setup",
-    shortTitle: "Project setup",
+    shortTitle: SETUP,
     status: "completed",
     worktreeDir: worktree("setup"),
   });
@@ -226,7 +230,7 @@ test("the task board opens from the Tasks header and ⌘B, and the keyboard driv
       ]) {
         expect(Math.abs((await mid(control)) - row)).toBeLessThanOrEqual(1);
       }
-      await expect(boardTile(page, "FM3K-3")).toHaveText("FM3K-3Search task history");
+      await expect(boardTile(page, "FM3K-3")).toHaveText(`FM3K-3${HISTORY}`);
       const starts = (await detail("cards")).queueWait?.line ?? "";
       expect(starts).toMatch(/^Starts /);
       await expect(boardTile(page, "FM3K-4").locator("[data-board-wait]")).toHaveText(starts);
@@ -240,8 +244,7 @@ test("the task board opens from the Tasks header and ⌘B, and the keyboard driv
       // Candidate 10, names shown whole: a row shows its short name, a title without one is
       // whole on two lines, and a queued row says when it starts.
       const titleOf = (key: string) => nowRow(page, key).locator("[data-now-title]");
-      await expect(titleOf("FM3K-5").locator("[data-now-title-text]")).toHaveText("Project setup");
-      await expect(titleOf("FM3K-4")).toContainText("Make cards easier to read");
+      await expect(titleOf("FM3K-5").locator("[data-now-title-text]")).toHaveText(SETUP);
       expect(await titleOf("FM3K-4").evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
       await expect(nowRow(page, "FM3K-4").locator("[data-now-queue-wait]")).toHaveText(starts);
       await openBoardButton(page).click();

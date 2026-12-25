@@ -1380,7 +1380,13 @@ A tag-moment task with nothing merged, with work merged in more than one project
 ## A task waiting to start
 
 Every open work row waiting to start carries `queueWait`, derived by `src/core/tasks/queueWait.ts` from its prerequisites, parts, gate, start policy and recorded placement wait.
-The desktop Tasks panel shows its dated line in Queued, and under any row whose start failed, so a Backlog row says why (`rowWaitLine`); otherwise Backlog stays compact, and board list rows and native lists keep reading the wait fact, except a board row that only waits for Start, which says nothing its lane already does.
+The desktop Tasks panel shows its dated line in Queued,
+and under any row whose start failed,
+so a Backlog row says why (`rowWaitLine`);
+otherwise Backlog stays compact,
+and board list rows and native lists keep reading the wait fact,
+except a board row that only waits for Start,
+which says nothing its lane already does.
 A wait for a set time is the one undated line: it carries that time as `starts` and says only when the task starts, on the row, the board tile and both phones.
 Desktop kanban tiles and records reconcile the structured wait projection with their existing fields instead of repeating that line.
 The first mate reads the same line as `waiting` in `tasks` and `gate` in crew status.

@@ -647,10 +647,6 @@ struct PhoneCards<Content: View>: View {
     }
 }
 
-/// What a card's pane keeps across a revision that builds it again (INF-2565): the side it shows, how much of its thread
-/// the captain has read, and the offer the face last showed, so the back marks a revision that came while it showed.
-/// A Keep that could not finish raises its card again with new passes, which builds the pane again, so the words saying
-/// why are kept here too, until the card's next action.
 /// What a call's voice reaches on the shown card's own pane: its scroller and its minus (`PhoneCards.voiceMove`). Only
 /// the shown pane fills it, naming its card, so a move never reaches a card beside the shown one.
 @MainActor final class PhoneVoiceHooks {
@@ -678,13 +674,6 @@ extension ScrollGeometry {
         PhoneVoiceScroll(offset: contentOffset.y, top: -contentInsets.top, end: max(travel, 0) - contentInsets.top,
                          room: containerSize.height)
     }
-}
-
-struct PhoneCardSide: Equatable {
-    var turned = false
-    var readCount: Int?
-    var faceOffer: String?
-    var refused: String?
 }
 
 struct PhoneCardPane: View {

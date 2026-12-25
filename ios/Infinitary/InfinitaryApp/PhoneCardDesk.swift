@@ -2,6 +2,17 @@ import InfinitaryKit
 import Observation
 import SwiftUI
 
+/// What a card's pane keeps across a revision that builds it again (INF-2565): the side it shows, how much of its thread
+/// the captain has read, and the offer the face last showed, so the back marks a revision that came while it showed.
+/// A Keep that could not finish raises its card again with new passes, which builds the pane again, so the words saying
+/// why are kept here too, until the card's next action.
+struct PhoneCardSide: Equatable {
+    var turned = false
+    var readCount: Int?
+    var faceOffer: String?
+    var refused: String?
+}
+
 /// What one card's pane reads and writes of its card besides the card itself, the same object for as long as Home shows
 /// (docs/ios.md, "What may run on the main thread"). A closure binding counts as changed at every redraw of the view that
 /// makes it, so four of them drew the whole card again whenever anything on Home did.

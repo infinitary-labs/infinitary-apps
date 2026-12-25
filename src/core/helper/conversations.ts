@@ -414,6 +414,7 @@ export async function startConversations(options: {
     log(`could not remove the Secrets runs an earlier start left: ${messageOf(error)}`),
   );
   await removeEarlierCommandOutput().catch((error: unknown) =>
+    // i18n-exempt: a line in this computer's own log, read in English like its others
     log(`could not remove the command output an earlier version left: ${messageOf(error)}`),
   );
   const claudeFolders = claudeFoldersHere(options.dataDir, defaultClaudeConfigDir);

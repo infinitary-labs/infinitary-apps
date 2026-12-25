@@ -808,10 +808,25 @@ A slow computer cannot hold another computer's completed reading back.
 The renderer shares one upstream push subscription and freezes each pushed value before fanning it out to its local readers.
 Read-catalog subscribers renew demand every five seconds; those requests return the shared cache rather than starting their own loops.
 The last screen demand expires after fifteen seconds.
-Without a screen asking, only crew work keeps samples going (`crewAtWork`): a crewmate's turn or background work on any computer, the same work staying awake follows (`crewWorkDevices`), a run this computer's heavy-run line holds or an ended run it holds that the home has not kept, or a work computer in reach that has had no order since it was last heard from, whose line's last answer lists a run or carried ended runs, or whose move order still waits for its answer (`ComputerLoads.keepsAsking`), since the rounds are that line's only orders and readings, the first order after a contact collects runs that ended while it was away, and the next order names the ended runs the home kept.
+Without a screen asking,
+only crew work keeps samples going (`crewAtWork`):
+a crewmate's turn or background work on any computer,
+the same work staying awake follows (`crewWorkDevices`),
+a run this computer's heavy-run line holds or an ended run it holds that the home has not kept,
+or a work computer in reach that has had no order since it was last heard from,
+whose line's last answer lists a run or carried ended runs,
+or whose move order still waits for its answer (`ComputerLoads.keepsAsking`),
+since at rest that line gets no other order (a Mac's gets one a minute,
+`readAtRest` below),
+the first order after a contact collects runs that ended while it was away,
+and the next order names the ended runs the home kept.
 A task that only waits on the captain, a review or a check keeps nothing going, so an app at rest with a card up starts no sampling programs every two seconds; a turn's start and end are task writes, so the feed hears both at once.
 Automatic placement asks with `readCurrent`, which renews demand and, when no round is running, as at rest, starts one and waits for it, so a start at rest still reads fresh numbers; while a round is already running it waits for that round instead.
 Memory warnings read every completed round, every four seconds while only a Use cell asks, and on a Mac the host's one-minute clock also reads each Mac in reach for them, so a warning at rest arrives within a minute.
+That one-minute reading (`ComputerResourceFeed.readAtRest`) also sends each Mac's load line its order and takes the answer,
+so what a Mac at rest keeps for the home,
+such as a program it stopped for opening the microphone (`docs/macos-privacy.md`),
+arrives too.
 That one-minute reading exists only for Macs, where it also watches the file change service, so a Linux or Windows home, and a work computer that is not a Mac, reads no memory at rest: a warning there, such as one for a finished task's leftover programs, waits for the next crew work or screen ask.
 A read already in flight stays bounded by its timeout.
 Closing the core stops the loop and invalidates the receiver.

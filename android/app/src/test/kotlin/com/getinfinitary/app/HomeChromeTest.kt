@@ -7,11 +7,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The captain's full-screen cards (`docs/android/reading-nearly-full-screen.md`): reading a card's words steps
- * the chrome aside, and the top bar's own step, which grows the words' room by its 56 dp and scrolls the face back by
- * as much, never brings it back. The readings are a 320 dp emulator's in the cards top bar journey, offsets and travel in dp, the zone the
- * row's and the lift the bar's alone, as nothing sits under it there. Panels' column holds its words the same way, by
- * the plan's "the words do not move on screen while the edges move".
+ * The captain's full-screen cards (`docs/android/reading-nearly-full-screen.md`): reading a card's words steps the
+ * chrome aside, and the top bar's own step, which grows the words' room by its 56 dp and scrolls the face back by as
+ * much, never brings it back. The readings are a 320 dp emulator's in the cards top bar journey, offsets and travel in
+ * dp, the zone the row's and the lift the bar's alone, as nothing sits under it there. Panels' column holds its words
+ * the same way, by the plan's "the words do not move on screen while the edges move".
  */
 class HomeChromeTest {
     private fun reading() = HomeChrome().apply { beside = true; topLift = 56f }

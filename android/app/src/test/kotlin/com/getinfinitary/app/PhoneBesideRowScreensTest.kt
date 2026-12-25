@@ -19,9 +19,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The captain's full-screen cards (`docs/android/reading-nearly-full-screen.md`): on an upright compact phone showing a card, the
- * pager's pill stands at the left of the bottom row and the message box starts 8 dp after it, reading "Ask first mate" on one line; focused, the box takes the whole row and the pill steps aside. Drawn at a Pixel
- * 9 Pro XL's 412 by 915 dp, on the Home fixture whose stage holds two cards.
+ * The captain's full-screen cards (`docs/android/reading-nearly-full-screen.md`): on an upright compact phone showing a
+ * card, the pager's pill stands at the left of the bottom row and the message box starts 8 dp after it, reading "Ask
+ * first mate" on one line; focused, the box takes the whole row and the pill steps aside. Drawn at a Pixel 9 Pro XL's
+ * 412 by 915 dp, on the Home fixture whose stage holds two cards.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

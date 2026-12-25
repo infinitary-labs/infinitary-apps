@@ -77,6 +77,8 @@ describe("a move a computer's work hours ask (INF-14681, real git)", {
     expect(record?.shape?.computer_move).toBeUndefined();
     // As Start now does, so the next look at the closed hours leaves it.
     expect(record?.shape?.hours_watch).toEqual({ startNow: true });
+    // And no later wait in line moves it off either.
+    expect(record?.shape?.wait_move?.stays).toBeNull();
     expect(record?.deviceId ?? null).toBeNull();
     await h.supervisor.disposeAll();
   });

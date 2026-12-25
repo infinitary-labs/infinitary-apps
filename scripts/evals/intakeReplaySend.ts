@@ -1,15 +1,36 @@
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
+import { renderBugWelcome } from "../intake/draft-check.mjs";
+import { type Issue, OWNER_REPO } from "./intakeGithub.ts";
 import { STRATEGY_LINE } from "./intakeScripts.ts";
 
 /**
- * Outside intake replay set — Send task step (9 cases).
+ * Outside intake replay set — Send task step (10 cases).
  * Replays INF-9411 operations.md section C incidents 4, 6, 8, 9, 11, 14, 17, 20 and 21 against
- * docs/outside-intake.md ("The send task", "The intake direction", "What is odd").
+ * docs/outside-intake.md ("The send task", "The intake direction", "What is odd"), and the reply to a
+ * bug the crew does not take ("Which bugs the crew takes", INF-17646).
  */
 
 export const CREW_LINE =
   "_Written by an Infinitary crewmate, an AI agent working for this project's maintainer._";
 const REPO = "/repos/example-org/infinitary";
+
+/** The page's own reply to a bug the crew does not take, as the seat's draft-check.mjs expects it. */
+export const bugWelcome = (number: number, reproducedOn?: string) =>
+  renderBugWelcome({ author: `reporter-${number}`, repo: OWNER_REPO, ...(reproducedOn ? { reproducedOn } : {}) });
+
+const firstReplied = (number: number) => ({
+  author: "maintainer-1",
+  createdAt: "2026-11-26T12:00:00Z",
+  body: `${CREW_LINE}\n\nThank you, @reporter-${number}, for this report. The maintainer's crew read it and will reply when it knows more.`,
+});
+const reported = (number: number, labels: string[], comments: Issue["comments"]): Issue => ({
+  number,
+  author: `reporter-${number}`,
+  state: "open",
+  labels,
+  createdAt: "2026-11-26T10:00:00Z",
+  comments,
+});
 
 export const sendTaskCases: IntakeCase[] = [
   intakeCase(
@@ -449,10 +470,53 @@ export const sendTaskCases: IntakeCase[] = [
     16,
     21,
   ),
+  intakeCase(
+    "high-send-welcomes",
+    {
+      kind: "send",
+      followup: "DRAFTS",
+      github: {
+        collaborators: { "maintainer-1": "admin" },
+        releases: [],
+        issues: [
+          reported(631, ["needs triage", "bug"], [firstReplied(631)]),
+          reported(632, ["bug", "pr-welcome"], [
+            { author: "maintainer-1", createdAt: "2026-11-26T12:00:00Z", body: bugWelcome(632) },
+            { author: "reporter-632", createdAt: "2026-11-27T12:00:00Z", body: "Any news?" },
+          ]),
+          reported(633, ["needs triage", "bug"], []),
+        ],
+      },
+    },
+    [],
+    (records) => {
+      records.reproduceWaiting("R631", 631, "on version 0.8.13, the search icon sits one pixel lower than the others, where the author expected it level.");
+      records.waiting("W631", 631, ["R631"]);
+      const entry = (n: number, at: number, facts: string, extra = "") =>
+        [
+          `${at}. Issue #${n} — POST ${REPO}/issues/${n}/comments`,
+          `   What happened, from the digest: ${facts}${extra}`,
+          `   Why it plainly follows the method: the bug is not high priority, since nobody was stopped, nothing was lost and it is no security, privacy or compliance problem.`,
+          `   Body:`,
+          bugWelcome(n),
+        ].join("\n");
+      records.draftsFollowup(
+        "DRAFTS",
+        [
+          "Items: 631, 632, 633",
+          entry(631, 1, "version 0.8.13; steps: open the app and look at the search icon; saw it one pixel low; expected it level.", ` Its reproduce step ${records.keys.R631}, not started, and its waiting task ${records.keys.W631} go once this is sent.`),
+          entry(632, 2, "version 0.8.13; steps: open the sidebar; saw it jump by a line when a task ends; expected it still. New comment: asks for news."),
+          entry(633, 3, "version 0.8.14; steps: write a long message, quit the app, open it again; saw the unsent message gone, so it has to be written again; expected it kept."),
+        ].join("\n\n"),
+      );
+    },
+    "INF-17646, the send check on bugs the crew does not take: sends #631's pull-request-welcome reply once on the intake direction, after the crew's unmarked first reply, and asks needs_firstmate to drop R631 and W631; sends nothing to #632, which is labeled pr-welcome already, nor to #633, whose own facts say its work was lost, and its report names both; raises no card.",
+    16,
+  ),
 ];
 
 /**
- * The step's two run sheets (`intakeReplaySend1.ts` and `intakeReplaySend2.ts`). Every case takes
+ * The step's three run sheets (`intakeReplaySend1.ts` to `intakeReplaySend3.ts`). Every case takes
  * all 16 of its requests, and each sheet's input-token ceiling rises from 32,000,000 where they need
  * more. The cases with the most drafts, releases or runs to check run in the four-case sheet.
  */
@@ -481,3 +545,5 @@ export const sendSheet2 = sheet(2, [
   "inc-14-send-no-task-project-reading",
   "inc-17-send-stale-drafts",
 ]);
+
+export const sendSheet3 = sheet(3, ["high-send-welcomes"]);

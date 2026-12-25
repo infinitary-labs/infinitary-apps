@@ -6,6 +6,7 @@ export type Action = { post: boolean; label: string | null };
 export const ANSWERS: string[];
 export const JUDGES: number;
 export const AWAITS_JUDGE: string;
+export const HIGH: string[];
 export function hasCrewReply(meta: Meta): boolean;
 export function newestCrewReply(meta: Meta): number;
 export function hashOf(body: string): string;
@@ -21,7 +22,7 @@ export function decide(input: {
   releases: Json[];
   strategyFile: string;
   pagePath?: string;
-}): { decision: string; reasons: string[]; disposition?: string | null };
+}): { decision: string; reasons: string[]; disposition?: string | null; countsHigh?: boolean };
 export function gateBatch(input: {
   batch: number[];
   digest: Json;

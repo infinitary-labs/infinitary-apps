@@ -10,8 +10,9 @@
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { HANDOFF_LABELS, isRegistryItem, NEEDS_MAINTAINER, NEEDS_REPRODUCE, removeLabel, WAITING } from "../../intake-labels.mjs";
+import { HANDOFF_LABELS, isRegistryItem, NEEDS_MAINTAINER, NEEDS_REPRODUCE, PR_WELCOME, removeLabel, WAITING } from "../../intake-labels.mjs";
 import { applyDisposition, readMark } from "../../triage-mark.mjs";
+import { mayWelcomeBug } from "../draft-check.mjs";
 import { GITHUB_SENDS, postsUntil } from "../sending.mjs";
 import { hashOf, hasCrewReply, newestOutsideAct, owesReply, readMetas } from "./gate.mjs";
 import { gitHubReader } from "./github.mjs";
@@ -39,6 +40,7 @@ export function settle({ decision, meta, now }) {
   if (Date.parse(newestOutsideAct(meta)) !== Date.parse(decision.actAt)) return { do: "skip", why: "someone wrote since it was read" };
   if (!action.post) return { do: "label", label: action.label };
   if (hasCrewReply(meta)) return { do: "skip", why: "the crew already replied" };
+  if (readMark(decision.body) === PR_WELCOME && !mayWelcomeBug(meta.labels ?? [])) return { do: "skip", why: "already welcomed or taken on" };
   if (meta.openPulls?.length) return { do: "label", label: NEEDS_MAINTAINER };
   if (!(now < postsUntil(meta.createdAt))) return { do: "skip", why: "the local round has it by now" };
   if (decision.decision !== "would-send" || typeof decision.body !== "string" || decision.passed !== hashOf(decision.body))

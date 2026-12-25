@@ -300,10 +300,10 @@ export function selectProbes(
 }
 
 /** The paths a change edits from its merge base, or undefined when that base cannot be read. */
-export function changedPaths(base: string, head: string): string[] | undefined {
+export function changedPaths(base: string, head: string, cwd = ROOT): string[] | undefined {
   try {
     return execFileSync("git", ["diff", "--name-only", `${base}...${head}`], {
-      cwd: ROOT,
+      cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
       maxBuffer: 64 * 1024 * 1024,

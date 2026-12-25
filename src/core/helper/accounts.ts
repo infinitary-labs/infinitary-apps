@@ -302,16 +302,18 @@ export async function startComputerAccounts(
     latest && stampSnapshot(latest, (accountId) => vault.servesOnCredits(accountId));
   let reading: Promise<QuotaSnapshotView | null> | undefined;
   const readAllowance = (reason: string): Promise<QuotaSnapshotView | null> => {
-    if (reason !== "pushed" && reason !== "account-changed") {
-      void vibe.checkUsage().catch(() => undefined);
-    }
-    // Each account's own model list is read here when it is first seen and
-    // once a day after its last try, whether that try succeeded or failed;
-    // the home reads its own on its catalog pass (docs/model-lists.md,
-    // "Where served comes from").
-    void readStale(MODEL_LISTS_EVERY_MS);
-    reading ??= fetch(reason)
-      .then(({ snapshot }) => {
+    if (reading) return reading;
+    const current = (async () => {
+      if (reason !== "pushed" && reason !== "account-changed") {
+        await vibe.checkUsage().catch(() => undefined);
+      }
+      // Each account's own model list is read here when it is first seen and
+      // once a day after its last try, whether that try succeeded or failed;
+      // the home reads its own on its catalog pass (docs/model-lists.md,
+      // "Where served comes from").
+      void readStale(MODEL_LISTS_EVERY_MS);
+      try {
+        const { snapshot } = await fetch(reason);
         latest = mergeStaleProviders(snapshot, latest ?? undefined, now());
         // Credits that answer again (a top-up) end a refusal held here; the
         // home says the feed's lines from the rows it hears.
@@ -319,15 +321,16 @@ export async function startComputerAccounts(
         const view = stamped() ?? latest;
         options.onAllowance(view);
         return view;
-      })
-      .catch((error: unknown) => {
+      } catch (error: unknown) {
         options.log?.(`the allowance could not be read: ${messageOf(error)}`);
         return stamped();
-      })
-      .finally(() => {
-        reading = undefined;
-      });
-    return reading;
+      }
+    })();
+    reading = current;
+    void current.finally(() => {
+      if (reading === current) reading = undefined;
+    });
+    return current;
   };
 
   // A custom connection's allowance reader, as the home's own
@@ -367,7 +370,10 @@ export async function startComputerAccounts(
   vibe.connect(
     vault,
     pushed,
-    { refresh: async (reason) => (await readAllowance(reason)) ?? undefined },
+    {
+      latest: () => stamped() ?? undefined,
+      refresh: async (reason) => (await readAllowance(reason)) ?? undefined,
+    },
     noteCutOff,
     accountsDir,
   );

@@ -18,6 +18,9 @@ import type { PlacedWorkScores } from "../routing/placedWork";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { OwnAccounts } from "./ownAccounts";
 
+/** How often Vibe's account allowance is read while the home stays open. */
+const VIBE_ALLOWANCE_EVERY_MS = 5 * 60_000;
+
 /**
  * The home's account upkeep: model news reconciliation across every computer,
  * sign-in report handling, quota-refresh reactions, and the daily liveness and
@@ -45,7 +48,7 @@ export function startHomeAccountUpkeep({
   reconcileFirstRun,
   step,
 }: {
-  own: Pick<OwnAccounts, "vault" | "served" | "refreshCatalogs" | "antigravity">;
+  own: Pick<OwnAccounts, "vault" | "served" | "refreshCatalogs" | "antigravity" | "vibe">;
   deviceSignIns: HomeDevices["signIns"];
   computerPort: ReturnType<typeof computerPortOf>;
   slots: HomeRouting["slots"];
@@ -66,7 +69,7 @@ export function startHomeAccountUpkeep({
   reconcileFirstRun: () => void;
   step: StepRunner;
 }) {
-  const { vault, served, refreshCatalogs, antigravity } = own;
+  const { vault, served, refreshCatalogs, antigravity, vibe } = own;
   // Models a read brought in or took away, seeded and said once each
   // (modelNews.ts), over every computer's read lists.
   const reconcileActivation = async () =>
@@ -145,6 +148,8 @@ export function startHomeAccountUpkeep({
         void served.refreshAll();
         // Antigravity's offers are the program's answer, asked with no conversation.
         void antigravity.checkOffers();
+        // Vibe's plan and monthly budget come from its account read, no model prompt.
+        void vibe.checkUsage();
       });
       const startIntervals = () => {
         const livenessInterval = setInterval(
@@ -167,9 +172,13 @@ export function startHomeAccountUpkeep({
             return refreshed;
           });
         }, CATALOG_REFRESH_EVERY_MS);
+        const vibeAllowanceInterval = setInterval(() => {
+          void vibe.checkUsage();
+        }, VIBE_ALLOWANCE_EVERY_MS);
         return () => {
           clearInterval(livenessInterval);
           clearInterval(catalogInterval);
+          clearInterval(vibeAllowanceInterval);
         };
       };
       return { onQuotaRefreshed, onCatalogSettled, startIntervals };

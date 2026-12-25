@@ -2,7 +2,9 @@ import { createHash } from "node:crypto";
 import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { CLIENT_MISSING } from "@shared/claudeClient";
+import * as m from "@shared/i18n/messages.generated";
 import { MISTRAL_VIBE_PROVIDER_ID, type ProviderUnavailable } from "@shared/providers";
+import { vibeInstallLink, vibeMissingText } from "@shared/vibe";
 import {
   type AccountBackend,
   type AccountBinding,
@@ -41,11 +43,10 @@ import { vibeSessionCwd } from "./sessionCwd";
 
 /** The account's own Vibe home inside its vault folder. */
 export const VIBE_HOME_DIR = "vibe";
-export const VIBE_MISSING_TEXT =
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  "Mistral Vibe's vibe-acp program is not installed on this computer.";
-// i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-export const VIBE_SIGN_IN_TEXT = "Sign in to Mistral Vibe.";
+/** The row's detail while the account is not signed in. */
+export function vibeSignInText(): string {
+  return m.accountsVibeSignIn();
+}
 const DEFAULT_PROBE_TIMEOUT_MS = 15_000;
 const DEFAULT_LOGIN_TIMEOUT_MS = 5 * 60 * 1_000;
 
@@ -143,9 +144,9 @@ export function accountEnv(
 export function vibeUnavailable(installed: boolean): ProviderUnavailable | undefined {
   if (installed) return undefined;
   return {
-    // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-    note: "Mistral Vibe is not installed",
-    detail: VIBE_MISSING_TEXT,
+    note: m.accountsVibeNotInstalled(),
+    detail: vibeMissingText(),
+    link: vibeInstallLink(),
   };
 }
 
@@ -210,7 +211,7 @@ export class VibeAccountBackend implements AccountBackend {
     if (request.type !== "oauth") throw new Error("Mistral Vibe signs in with a browser.");
     const env = this.envFor(request.dir);
     await ensureVibeHome(request.dir);
-    if (!this.installed(env)) throw new Error(VIBE_MISSING_TEXT);
+    if (!this.installed(env)) throw new Error(vibeMissingText());
     const bridge: AuthInteractionBridge = request.bridge;
     const result = await runVibeLogin({
       cwd: request.dir,
@@ -226,8 +227,7 @@ export class VibeAccountBackend implements AccountBackend {
           providerId: request.providerId,
           accountId: request.accountId,
           kind: "auth_url" as const,
-          // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-          message: "Finish signing in with Mistral Vibe in your browser.",
+          message: m.accountsVibeSignInPrompt(),
           url: prompt.signInUrl,
         };
         let opening: Promise<void>;
@@ -375,7 +375,7 @@ export class VibeAccountBackend implements AccountBackend {
     this.accountDirs.set(account.accountId, account.dir);
     const env = this.envFor(account.dir);
     if (!this.installed(env)) {
-      return { state: "degraded", reason: CLIENT_MISSING, detail: VIBE_MISSING_TEXT };
+      return { state: "degraded", reason: CLIENT_MISSING, detail: vibeMissingText() };
     }
     // Like Pi's per-account health read, make sure the account's own runtime
     // exists so the served model list can settle beside the sign-in state.
@@ -384,14 +384,13 @@ export class VibeAccountBackend implements AccountBackend {
       const attestation = await this.attest(account);
       if (isSignedOut(attestation)) {
         this.options.onSignedOut?.(account.accountId);
-        return { state: "unsigned", detail: VIBE_SIGN_IN_TEXT };
+        return { state: "unsigned", detail: vibeSignInText() };
       }
       if (!attestation.supported) {
         return {
           state: "degraded",
           reason: "unavailable",
-          // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-          detail: "Mistral Vibe did not report its sign-in status.",
+          detail: m.accountsVibeHealthUnreported(),
         };
       }
       this.options.onAttestation?.(account, attestation);
@@ -403,12 +402,11 @@ export class VibeAccountBackend implements AccountBackend {
         ...(planLabel ? { identity: { plan: planLabel } } : {}),
       };
     } catch (error) {
-      if (error instanceof AcpAbortError) return { state: "unsigned", detail: VIBE_SIGN_IN_TEXT };
+      if (error instanceof AcpAbortError) return { state: "unsigned", detail: vibeSignInText() };
       return {
         state: "degraded",
         reason: "probe_failed",
-        // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-        detail: "Mistral Vibe could not be asked about its sign-in.",
+        detail: m.accountsVibeHealthProbeFailed(),
       };
     }
   }

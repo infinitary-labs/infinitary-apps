@@ -420,6 +420,18 @@ public enum PhoneMessages {
     public static func `accountsSignInNoAnswer`(`name`: String) -> String { PhoneWords.format("accountsSignInNoAnswer", [`name`]) }
     public static func `accountsStopCommand`() -> String { PhoneWords.format("accountsStopCommand", []) }
     public static func `accountsUseSavedResetsSignInFirst`(`account`: String) -> String { PhoneWords.format("accountsUseSavedResetsSignInFirst", [`account`]) }
+    public static func `accountsVibeHealthProbeFailed`() -> String { PhoneWords.format("accountsVibeHealthProbeFailed", []) }
+    public static func `accountsVibeHealthUnreported`() -> String { PhoneWords.format("accountsVibeHealthUnreported", []) }
+    public static func `accountsVibeInstallLink`() -> String { PhoneWords.format("accountsVibeInstallLink", []) }
+    public static func `accountsVibeMissing`(`here`: String) -> String { PhoneWords.format("accountsVibeMissing", [`here`]) }
+    public static func `accountsVibeNotInstalled`() -> String { PhoneWords.format("accountsVibeNotInstalled", []) }
+    public static func `accountsVibeRuntimeMissing`(`detail`: String) -> String { PhoneWords.format("accountsVibeRuntimeMissing", [`detail`]) }
+    public static func `accountsVibeSignIn`() -> String { PhoneWords.format("accountsVibeSignIn", []) }
+    public static func `accountsVibeSignInPrompt`() -> String { PhoneWords.format("accountsVibeSignInPrompt", []) }
+    public static func `accountsVibeSignInUnavailable`() -> String { PhoneWords.format("accountsVibeSignInUnavailable", []) }
+    public static func `accountsVibeSignInUrlMissing`() -> String { PhoneWords.format("accountsVibeSignInUrlMissing", []) }
+    public static func `accountsVibeSignedOut`() -> String { PhoneWords.format("accountsVibeSignedOut", []) }
+    public static func `accountsVibeSignedOutDetail`(`detail`: String) -> String { PhoneWords.format("accountsVibeSignedOutDetail", [`detail`]) }
     public static func `activityMadeAPicture`() -> String { PhoneWords.format("activityMadeAPicture", []) }
     public static func `activityMadePicture`(`path`: String) -> String { PhoneWords.format("activityMadePicture", [`path`]) }
     public static func `activityPanelLinesLabel`() -> String { PhoneWords.format("activityPanelLinesLabel", []) }
@@ -8748,6 +8760,7 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsUseOnCount`(`count`: Int) -> String { PhoneWords.format("settingsSubscriptionsUseOnCount", [`count`]) }
     public static func `settingsSubscriptionsUseOnLegend`(`account`: String) -> String { PhoneWords.format("settingsSubscriptionsUseOnLegend", [`account`]) }
     public static func `settingsSubscriptionsUseOnTagTitle`(`projects`: String) -> String { PhoneWords.format("settingsSubscriptionsUseOnTagTitle", [`projects`]) }
+    public static func `settingsSubscriptionsWindowMonthly`() -> String { PhoneWords.format("settingsSubscriptionsWindowMonthly", []) }
     public static func `settingsSummaryPointAutomatic`() -> String { PhoneWords.format("settingsSummaryPointAutomatic", []) }
     public static func `settingsSummaryPointDescriptionAutomatic`(`tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionAutomatic", [`tokens`]) }
     public static func `settingsSummaryPointDescriptionModelLimit`() -> String { PhoneWords.format("settingsSummaryPointDescriptionModelLimit", []) }
@@ -10582,6 +10595,18 @@ extension PhoneWords {
         "accountsSignInNoAnswer": ["name"],
         "accountsStopCommand": [],
         "accountsUseSavedResetsSignInFirst": ["account"],
+        "accountsVibeHealthProbeFailed": [],
+        "accountsVibeHealthUnreported": [],
+        "accountsVibeInstallLink": [],
+        "accountsVibeMissing": ["here"],
+        "accountsVibeNotInstalled": [],
+        "accountsVibeRuntimeMissing": ["detail"],
+        "accountsVibeSignIn": [],
+        "accountsVibeSignInPrompt": [],
+        "accountsVibeSignInUnavailable": [],
+        "accountsVibeSignInUrlMissing": [],
+        "accountsVibeSignedOut": [],
+        "accountsVibeSignedOutDetail": ["detail"],
         "activityMadeAPicture": [],
         "activityMadePicture": ["path"],
         "activityPanelLinesLabel": [],
@@ -18910,6 +18935,7 @@ extension PhoneWords {
         "settingsSubscriptionsUseOnCount": ["count"],
         "settingsSubscriptionsUseOnLegend": ["account"],
         "settingsSubscriptionsUseOnTagTitle": ["projects"],
+        "settingsSubscriptionsWindowMonthly": [],
         "settingsSummaryPointAutomatic": [],
         "settingsSummaryPointDescriptionAutomatic": ["tokens"],
         "settingsSummaryPointDescriptionModelLimit": [],

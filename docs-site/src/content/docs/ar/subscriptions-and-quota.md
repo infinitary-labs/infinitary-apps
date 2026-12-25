@@ -1,4 +1,57 @@
 ---
+source:
+  start:
+    "5ffdeffef38e862c"
+  "#add-a-subscription":
+    "c2c3f45f82653715"
+  "#name-your-accounts":
+    "891f52ee74c926b6"
+  "#more-than-one-claude-subscription":
+    "128b403c969dd821"
+  "#your-google-ai-plan-through-antigravity":
+    "a07c13bd659ada50"
+  "#read-your-plans-allowance":
+    "1606c6165741381a"
+  "#claude-code-access-through-a-hub":
+    "d07234a332419e52"
+  "#amazon-bedrock-through-your-organization":
+    "8464fa1f5f52c2cd"
+  "#choose-which-account-does-what":
+    "1a1ef5874691e74d"
+  "#new-models":
+    "95d9ac45c6582d55"
+  "#crew-speed":
+    "5ecb43eed8fed359"
+  "#decision-models":
+    "f0c02abbf290a3f1"
+  "#when-an-allowance-runs-out":
+    "16dffff33b0481de"
+  "#saved-codex-resets":
+    "3df18a1eafaf612a"
+  "#sign-in-again":
+    "8db1c0aa66b73938"
+  "#custom-api":
+    "2e1518e1d11daa32"
+  "#your-organizations-certificates":
+    "59b035e615342af2"
+  "#reasoning-on-your-own-server":
+    "84555c2cd7666ab4"
+  "#a-custom-apis-allowance":
+    "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "1394d738e506ba7f"
+  "#connections-from-a-file":
+    "a9227c279d801e6a"
+  "#on-your-other-computers":
+    "f3ad5a719e688fde"
+  "#usage":
+    "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
+  "#image-generation":
+    "64ceed9b489525de"
+  "#long-conversations":
+    "f756a03c1df3f4c5"
 title: الاشتراكات والرصيد
 description: كيف تضيف اشتراكاتك في الذكاء الاصطناعي، وتعرف كم بقي من رصيد باقتك، وماذا يفعل طاقمك حين ينفد.
 ---
@@ -11,7 +64,7 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 ## إضافة اشتراك {#add-a-subscription}
 
 1. افتح الإعدادات واختر **الذكاء**.
-2. في أسفل **اشتراكات الذكاء الاصطناعي**، تحت **إضافة حساب**، اختر مزوّدك: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter أو Amazon Bedrock.
+2. في أسفل **اشتراكات الذكاء الاصطناعي**، تحت **إضافة حساب**، اختر مزوّدك: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter أو Mistral Vibe أو Amazon Bedrock.
    إذا لم يكن Claude Code أو Codex CLI مثبتًا، فاختر **تثبيت** بجوار الموفر لبدء مهمة تشغّل برنامج التثبيت الخاص به على الحاسوب المحدد من دون صلاحيات المسؤول.
 3. سجّل الدخول بالطريقة التي يطلبها المزوّد.
    بعضهم يفتح متصفحك، وبعضهم يعرض رمزًا تُدخله على موقعه، وبعضهم يأخذ مفتاحًا تلصقه.
@@ -106,6 +159,11 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 يعرض كل حساب مقياسًا صغيرًا لكل رصيد لدى مزوّده، مثل رصيد الجلسة ورصيد الأسبوع.
 الرقم هو ما بقي.
 أبقِ المؤشر فوق مقياس لترى متى يُعاد تعيينه.
+
+يعرض حساب Mistral Vibe اسم الخطة في صفّه ومقياس **خطة Vibe** واحدًا من الميزانية الشهرية في خطة Vibe لديك، يُقرأ من برنامج Mistral Vibe المثبَّت من دون إرسال طلب.
+تحدث قراءة جديدة عند فتح الذكاء، أو الضغط على تحديث أو إعادة فحص الرصيد، أو تسجيل الدخول، وكل خمس دقائق أثناء تشغيل Infinitary.
+حين تقول الميزانية الشهرية إن المتبقي 0%، ينتظر الحساب إعادة تعيينه، أيًا كانت تهيئة الدفع حسب الاستخدام في Mistral Vibe لديك؛ والقراءة بلا ميزانية لا تعرض مقياسًا بدلًا من صفر.
+بدون برنامج Mistral Vibe، يظهر زر **Mistral Vibe** مع أفراد الطاقم فقط، باهتًا، ويفتح رابط التثبيت الخاص به إرشادات التثبيت من Mistral.
 
 - يتحول الشريط إلى اللون الكهرماني حين تسبق الوقت: أي حين تنفق أسرع مما يكفي بوتيرة متساوية حتى إعادة التعيين.
 - يتحول الرقم إلى الكهرماني حين يقل عن النصف، وإلى الأحمر حين يقل عن الخُمس.

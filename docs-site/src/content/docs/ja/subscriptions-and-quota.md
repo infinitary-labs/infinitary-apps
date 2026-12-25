@@ -1,4 +1,57 @@
 ---
+source:
+  start:
+    "5ffdeffef38e862c"
+  "#add-a-subscription":
+    "c2c3f45f82653715"
+  "#name-your-accounts":
+    "891f52ee74c926b6"
+  "#more-than-one-claude-subscription":
+    "128b403c969dd821"
+  "#your-google-ai-plan-through-antigravity":
+    "a07c13bd659ada50"
+  "#read-your-plans-allowance":
+    "1606c6165741381a"
+  "#claude-code-access-through-a-hub":
+    "d07234a332419e52"
+  "#amazon-bedrock-through-your-organization":
+    "8464fa1f5f52c2cd"
+  "#choose-which-account-does-what":
+    "1a1ef5874691e74d"
+  "#new-models":
+    "95d9ac45c6582d55"
+  "#crew-speed":
+    "5ecb43eed8fed359"
+  "#decision-models":
+    "f0c02abbf290a3f1"
+  "#when-an-allowance-runs-out":
+    "16dffff33b0481de"
+  "#saved-codex-resets":
+    "3df18a1eafaf612a"
+  "#sign-in-again":
+    "8db1c0aa66b73938"
+  "#custom-api":
+    "2e1518e1d11daa32"
+  "#your-organizations-certificates":
+    "59b035e615342af2"
+  "#reasoning-on-your-own-server":
+    "84555c2cd7666ab4"
+  "#a-custom-apis-allowance":
+    "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "1394d738e506ba7f"
+  "#connections-from-a-file":
+    "a9227c279d801e6a"
+  "#on-your-other-computers":
+    "f3ad5a719e688fde"
+  "#usage":
+    "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
+  "#image-generation":
+    "64ceed9b489525de"
+  "#long-conversations":
+    "f756a03c1df3f4c5"
 title: サブスクリプションと利用枠
 description: AI サブスクリプションの追加方法、プランの利用枠の残りの見方、そして利用枠がなくなったときに乗組員がどうするかを説明します。
 ---
@@ -11,7 +64,7 @@ description: AI サブスクリプションの追加方法、プランの利用�
 ## サブスクリプションを追加する {#add-a-subscription}
 
 1. 設定を開き、**インテリジェンス** を選びます。
-2. **AI サブスクリプション** のいちばん下の **アカウントを追加** で、プロバイダーを選びます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock のいずれかです。
+2. **AI サブスクリプション** のいちばん下の **アカウントを追加** で、プロバイダーを選びます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Mistral Vibe、Amazon Bedrock のいずれかです。
    Claude Code または Codex CLI がない場合は、プロバイダーの横の**インストール**を選ぶと、指定したコンピューターで管理者権限を使わずに提供元のインストーラーを実行するタスクが始まります。
 3. プロバイダーの求める方法でサインインします。
    ブラウザが開くもの、サイトで入力するコードが表示されるもの、キーを貼り付けるものがあります。
@@ -106,6 +159,11 @@ Google はモデルのグループごとに週ごとの利用枠を設けてい�
 各アカウントには、プロバイダーが設けている利用枠ごとに小さなメーターが表示されます（例：セッションごと、週ごと）。
 数字は残りの量です。
 メーターにポインタを合わせると、いつリセットされるかがわかります。
+
+Mistral Vibe アカウントでは、行にプラン名が表示され、Vibe プランの月間予算から **Vibe プラン** のメーターが 1 つ表示されます。値はインストール済みの Mistral Vibe プログラムからプロンプトを送らずに読み取ります。
+インテリジェンスを開いたとき、更新または利用枠の再確認を押したとき、サインインしたとき、Infinitary の実行中は 5 分ごとに読み直します。
+月間予算の残りが 0% と読めたときは、Mistral Vibe の従量課金設定がどうであれ、アカウントはリセットを待ちます。予算がない読み取りでは、ゼロではなくメーターを表示しません。
+Mistral Vibe プログラムがない場合、**Mistral Vibe** チップは乗組員専用の場所にグレー表示され、そのインストールリンクから Mistral のインストール手順が開きます。
 
 - 時間に対して使いすぎているとき、つまりリセットまで均等に使うペースより速く使っているときは、バーが琥珀色になります。
 - 数字は半分を切ると琥珀色に、5 分の 1 を切ると赤になります。

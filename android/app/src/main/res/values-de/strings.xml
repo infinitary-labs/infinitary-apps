@@ -442,6 +442,18 @@
     <string name="accountsSignInNoAnswer">%1$s hat nicht innerhalb einer Minute geantwortet, daher hat die Anmeldung nie begonnen. Versuch es noch einmal.</string>
     <string name="accountsStopCommand">Befehl stoppen</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ist noch nicht bei %1$s angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.</string>
+    <string name="accountsVibeHealthProbeFailed">Mistral Vibe konnte nicht nach seiner Anmeldung gefragt werden.</string>
+    <string name="accountsVibeHealthUnreported">Mistral Vibe hat seinen Anmeldestatus nicht gemeldet.</string>
+    <string name="accountsVibeInstallLink">Mistral Vibe CLI installieren</string>
+    <string name="accountsVibeMissing">Mistral Vibe CLI (vibe-acp) ist auf %1$s nicht installiert. Installiere es, um deinen Mistral-Vibe-Tarif hier zu nutzen.</string>
+    <string name="accountsVibeNotInstalled">Mistral Vibe ist nicht installiert</string>
+    <string name="accountsVibeRuntimeMissing">vibe-acp ist nicht installiert oder nicht in PATH (%1$s). Installiere Mistral Vibe (uv tool install mistral-vibe) oder setze VIBE_ACP_BIN auf die Binärdatei.</string>
+    <string name="accountsVibeSignIn">Bei Mistral Vibe anmelden.</string>
+    <string name="accountsVibeSignInPrompt">Schließe die Anmeldung bei Mistral Vibe im Browser ab.</string>
+    <string name="accountsVibeSignInUnavailable">Diese Mistral-Vibe-Binärdatei bietet keine Browser-Anmeldung. Führe vibe --setup in einem Terminal aus oder aktualisiere mistral-vibe.</string>
+    <string name="accountsVibeSignInUrlMissing">Mistral Vibe hat keine Browser-Anmeldeadresse zurückgegeben.</string>
+    <string name="accountsVibeSignedOut">Mistral Vibe ist nicht angemeldet. Melde dich in den Einstellungen bei Mistral Vibe an.</string>
+    <string name="accountsVibeSignedOutDetail">Mistral Vibe ist nicht angemeldet (%1$s). Melde dich in den Einstellungen bei Mistral Vibe an.</string>
     <string name="activityMadeAPicture">Bild erstellt</string>
     <string name="activityMadePicture">Bild erstellt: %1$s</string>
     <string name="activityPanelLinesLabel">Aktivitätszeilen</string>
@@ -9655,6 +9667,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">%1$s verwenden für</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Nur für %1$s verwendet</string>
+    <string name="settingsSubscriptionsWindowMonthly">Vibe-Tarif</string>
     <string name="settingsSummaryPointAutomatic">Automatisch</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Deine Crew fasst eine Unterhaltung bei %1$s Tokens zusammen, dein erster Offizier bei einer großen Crew später. Beide tun es früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Dein erster Offizier und die Crew fassen eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.</string>

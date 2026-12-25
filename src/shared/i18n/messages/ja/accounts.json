@@ -438,5 +438,17 @@
   "accountsSavedResetUsedChecking": "{account} の保存済みのリセットを使いました。Infinitary が利用枠を読み取り直しています。",
   "accountsSignInNoAnswer": "{name} が 1 分以内に応答しなかったため、サインインは始まりませんでした。もう一度お試しください。",
   "accountsStopCommand": "コマンドを停止",
-  "accountsUseSavedResetsSignInFirst": "Codex はまだ {account} にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。"
+  "accountsUseSavedResetsSignInFirst": "Codex はまだ {account} にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。",
+  "accountsVibeHealthProbeFailed": "Mistral Vibe にサインインを問い合わせられませんでした。",
+  "accountsVibeHealthUnreported": "Mistral Vibe がサインイン状態を報告しませんでした。",
+  "accountsVibeInstallLink": "Mistral Vibe CLI をインストール",
+  "accountsVibeMissing": "{here} に Mistral Vibe CLI（vibe-acp）がインストールされていません。ここで Mistral Vibe プランを使うにはインストールしてください。",
+  "accountsVibeNotInstalled": "Mistral Vibe がインストールされていません",
+  "accountsVibeRuntimeMissing": "vibe-acp がインストールされていないか PATH 上にありません（{detail}）。Mistral Vibe をインストールする（uv tool install mistral-vibe）か、VIBE_ACP_BIN を実行ファイルに設定してください。",
+  "accountsVibeSignIn": "Mistral Vibe にサインインしてください。",
+  "accountsVibeSignInPrompt": "ブラウザーで Mistral Vibe のサインインを完了してください。",
+  "accountsVibeSignInUnavailable": "この Mistral Vibe の実行ファイルはブラウザーサインインに対応していません。ターミナルで vibe --setup を実行するか、mistral-vibe を更新してください。",
+  "accountsVibeSignInUrlMissing": "Mistral Vibe からブラウザーサインインのアドレスが返されませんでした。",
+  "accountsVibeSignedOut": "Mistral Vibe にサインインしていません。設定で Mistral Vibe にサインインしてください。",
+  "accountsVibeSignedOutDetail": "Mistral Vibe にサインインしていません（{detail}）。設定で Mistral Vibe にサインインしてください。"
 }

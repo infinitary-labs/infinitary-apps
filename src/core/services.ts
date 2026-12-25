@@ -1203,6 +1203,7 @@ async function buildServices(
     flagship,
     quota,
     antigravity,
+    vibe,
     vault,
     setKeepGoingOnCredits: credits.setKeepGoingOnCredits,
     redeemSavedReset: credits.redeemSavedReset,
@@ -1665,9 +1666,13 @@ async function buildServices(
     quota,
     // Opening Settings reads each account's list unless it was tried in the
     // last ten periods (ten minutes in a packaged app); nothing waits on it.
-    allowanceOpened: () => {
+    allowanceOpened: async () => {
       void readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs);
-      return antigravity.opened();
+      const [antigravitySnapshot, vibeSnapshot] = await Promise.all([
+        antigravity.opened(),
+        vibe.opened(),
+      ]);
+      return vibeSnapshot ?? antigravitySnapshot ?? quota.latest();
     },
     checkModels: checkAccount,
     ...settingsAndRunbooks,

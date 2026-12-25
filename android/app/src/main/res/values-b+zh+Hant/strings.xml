@@ -434,6 +434,18 @@
     <string name="accountsSignInNoAnswer">%1$s 在一分鐘內沒有回應，因此登入沒有開始。請再試一次。</string>
     <string name="accountsStopCommand">停止指令</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex 尚未登入 %1$s，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。</string>
+    <string name="accountsVibeHealthProbeFailed">無法向 Mistral Vibe 詢問登入狀態。</string>
+    <string name="accountsVibeHealthUnreported">Mistral Vibe 未回報登入狀態。</string>
+    <string name="accountsVibeInstallLink">安裝 Mistral Vibe CLI</string>
+    <string name="accountsVibeMissing">%1$s 上未安裝 Mistral Vibe CLI（vibe-acp）。請安裝後在此使用你的 Mistral Vibe 方案。</string>
+    <string name="accountsVibeNotInstalled">未安裝 Mistral Vibe</string>
+    <string name="accountsVibeRuntimeMissing">vibe-acp 未安裝或不在 PATH 中（%1$s）。請安裝 Mistral Vibe（uv tool install mistral-vibe），或將 VIBE_ACP_BIN 指向該二進位檔。</string>
+    <string name="accountsVibeSignIn">登入 Mistral Vibe。</string>
+    <string name="accountsVibeSignInPrompt">請在瀏覽器中完成 Mistral Vibe 登入。</string>
+    <string name="accountsVibeSignInUnavailable">此 Mistral Vibe 二進位檔不提供瀏覽器登入。請在終端機執行 vibe --setup，或升級 mistral-vibe。</string>
+    <string name="accountsVibeSignInUrlMissing">Mistral Vibe 未回傳瀏覽器登入網址。</string>
+    <string name="accountsVibeSignedOut">Mistral Vibe 未登入。請在設定中登入 Mistral Vibe。</string>
+    <string name="accountsVibeSignedOutDetail">Mistral Vibe 未登入（%1$s）。請在設定中登入 Mistral Vibe。</string>
     <string name="activityMadeAPicture">生成了圖片</string>
     <string name="activityMadePicture">生成了圖片：%1$s</string>
     <string name="activityPanelLinesLabel">動態項目</string>
@@ -9352,6 +9364,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">%1$s 用於</string>
     <string name="settingsSubscriptionsUseOnTagTitle">僅用於 %1$s</string>
+    <string name="settingsSubscriptionsWindowMonthly">Vibe 方案</string>
     <string name="settingsSummaryPointAutomatic">自動</string>
     <string name="settingsSummaryPointDescriptionAutomatic">船員會在對話達到 %1$s 個 token 時摘要；船員多時，你的大副會晚一點才摘要。若模型在更低的位置開始加價，兩者都會提早摘要。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">你的大副和船員只在接近各模型本身的上限時才摘要對話，可能多達一百萬個 token。</string>

@@ -407,6 +407,18 @@
 "accountsSignInNoAnswer" = "Dostawca %1$@ nie odpowiedział w ciągu minuty, więc jego logowanie w ogóle się nie rozpoczęło. Spróbuj ponownie.";
 "accountsStopCommand" = "Zatrzymaj polecenie";
 "accountsUseSavedResetsSignInFirst" = "Codex nie jest jeszcze zalogowany na konto %1$@, więc przełącznik „Samodzielnie używaj zapisanych resetów” pozostaje wyłączony. Włącz go w wierszu konta w Ustawieniach, aby zalogować Codex.";
+"accountsVibeHealthProbeFailed" = "Nie udało się zapytać Mistral Vibe o logowanie.";
+"accountsVibeHealthUnreported" = "Mistral Vibe nie zgłosił stanu logowania.";
+"accountsVibeInstallLink" = "Zainstaluj Mistral Vibe CLI";
+"accountsVibeMissing" = "Mistral Vibe CLI (vibe-acp) nie jest zainstalowany na %1$@. Zainstaluj go, aby używać tutaj planu Mistral Vibe.";
+"accountsVibeNotInstalled" = "Mistral Vibe nie jest zainstalowany";
+"accountsVibeRuntimeMissing" = "vibe-acp nie jest zainstalowany lub nie ma go w PATH (%1$@). Zainstaluj Mistral Vibe (uv tool install mistral-vibe) lub wskaż VIBE_ACP_BIN na plik binarny.";
+"accountsVibeSignIn" = "Zaloguj się do Mistral Vibe.";
+"accountsVibeSignInPrompt" = "Dokończ logowanie do Mistral Vibe w przeglądarce.";
+"accountsVibeSignInUnavailable" = "Ten plik binarny Mistral Vibe nie oferuje logowania w przeglądarce. Uruchom vibe --setup w terminalu lub zaktualizuj mistral-vibe.";
+"accountsVibeSignInUrlMissing" = "Mistral Vibe nie zwrócił adresu logowania w przeglądarce.";
+"accountsVibeSignedOut" = "Mistral Vibe nie jest zalogowany. Zaloguj się do Mistral Vibe w Ustawieniach.";
+"accountsVibeSignedOutDetail" = "Mistral Vibe nie jest zalogowany (%1$@). Zaloguj się do Mistral Vibe w Ustawieniach.";
 "activityMadeAPicture" = "Utworzono obraz";
 "activityMadePicture" = "Utworzono obraz: %1$@";
 "activityPanelLinesLabel" = "Wiersze aktywności";
@@ -8440,6 +8452,7 @@
 "settingsSubscriptionsUseOnAll" = "Wszystkie projekty";
 "settingsSubscriptionsUseOnLegend" = "Gdzie używać konta %1$@";
 "settingsSubscriptionsUseOnTagTitle" = "Używane tylko w: %1$@";
+"settingsSubscriptionsWindowMonthly" = "Plan Vibe";
 "settingsSummaryPointAutomatic" = "Automatycznie";
 "settingsSummaryPointDescriptionAutomatic" = "Załoga streszcza rozmowę przy %1$@ tokenów, a Twój pierwszy oficer później, gdy załoga jest duża. Jedno i drugie następuje wcześniej, jeśli model powyżej niższego progu liczy drożej.";
 "settingsSummaryPointDescriptionModelLimit" = "Twój pierwszy oficer i załoga streszczają rozmowę dopiero blisko własnego limitu każdego modelu, który może wynosić milion tokenów.";

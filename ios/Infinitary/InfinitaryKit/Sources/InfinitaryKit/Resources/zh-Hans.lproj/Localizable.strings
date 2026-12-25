@@ -407,6 +407,18 @@
 "accountsSignInNoAnswer" = "%1$@ 在一分钟内没有响应，因此登录没有开始。请再试一次。";
 "accountsStopCommand" = "停止命令";
 "accountsUseSavedResetsSignInFirst" = "Codex 尚未登录 %1$@，因此“自动使用已保存的重置”保持关闭。请在设置中该账户那一行打开它，让 Codex 登录。";
+"accountsVibeHealthProbeFailed" = "无法向 Mistral Vibe 询问登录状态。";
+"accountsVibeHealthUnreported" = "Mistral Vibe 未报告登录状态。";
+"accountsVibeInstallLink" = "安装 Mistral Vibe CLI";
+"accountsVibeMissing" = "%1$@ 上未安装 Mistral Vibe CLI（vibe-acp）。请安装后在此使用你的 Mistral Vibe 套餐。";
+"accountsVibeNotInstalled" = "未安装 Mistral Vibe";
+"accountsVibeRuntimeMissing" = "vibe-acp 未安装或不在 PATH 中（%1$@）。请安装 Mistral Vibe（uv tool install mistral-vibe），或将 VIBE_ACP_BIN 指向该二进制文件。";
+"accountsVibeSignIn" = "登录 Mistral Vibe。";
+"accountsVibeSignInPrompt" = "请在浏览器中完成 Mistral Vibe 登录。";
+"accountsVibeSignInUnavailable" = "此 Mistral Vibe 二进制文件不提供浏览器登录。请在终端运行 vibe --setup，或升级 mistral-vibe。";
+"accountsVibeSignInUrlMissing" = "Mistral Vibe 未返回浏览器登录地址。";
+"accountsVibeSignedOut" = "Mistral Vibe 未登录。请在设置中登录 Mistral Vibe。";
+"accountsVibeSignedOutDetail" = "Mistral Vibe 未登录（%1$@）。请在设置中登录 Mistral Vibe。";
 "activityMadeAPicture" = "生成了图片";
 "activityMadePicture" = "生成了图片：%1$@";
 "activityPanelLinesLabel" = "动态条目";
@@ -8440,6 +8452,7 @@
 "settingsSubscriptionsUseOnAll" = "所有项目";
 "settingsSubscriptionsUseOnLegend" = "%1$@ 用于";
 "settingsSubscriptionsUseOnTagTitle" = "仅用于 %1$@";
+"settingsSubscriptionsWindowMonthly" = "Vibe 套餐";
 "settingsSummaryPointAutomatic" = "自动";
 "settingsSummaryPointDescriptionAutomatic" = "船员在对话达到 %1$@ 个 token 时总结；船员多时，你的大副会晚一些再总结。若模型在更低的位置开始加价，两者都会提前总结。";
 "settingsSummaryPointDescriptionModelLimit" = "你的大副和船员只在接近各模型自身的上限时才总结对话，这可能多达一百万个 token。";

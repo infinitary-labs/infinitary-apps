@@ -454,5 +454,17 @@
   "accountsSavedResetUsedChecking": "Se usó un restablecimiento guardado de {account}. Infinitary vuelve a consultar su asignación.",
   "accountsSignInNoAnswer": "{name} no respondió en un minuto, así que su inicio de sesión no llegó a empezar. Vuelve a intentarlo.",
   "accountsStopCommand": "Detener el comando",
-  "accountsUseSavedResetsSignInFirst": "Codex todavía no inició sesión en {account}, así que «Usar restablecimientos guardados por sí solo» sigue desactivado. Actívalo en la fila de la cuenta en Ajustes para iniciar sesión en Codex."
+  "accountsUseSavedResetsSignInFirst": "Codex todavía no inició sesión en {account}, así que «Usar restablecimientos guardados por sí solo» sigue desactivado. Actívalo en la fila de la cuenta en Ajustes para iniciar sesión en Codex.",
+  "accountsVibeHealthProbeFailed": "No se pudo preguntar a Mistral Vibe por su inicio de sesión.",
+  "accountsVibeHealthUnreported": "Mistral Vibe no informó del estado de su sesión.",
+  "accountsVibeInstallLink": "Instalar Mistral Vibe CLI",
+  "accountsVibeMissing": "Mistral Vibe CLI (vibe-acp) no está instalado en {here}. Instálalo para usar aquí tu plan de Mistral Vibe.",
+  "accountsVibeNotInstalled": "Mistral Vibe no está instalado",
+  "accountsVibeRuntimeMissing": "vibe-acp no está instalado o no está en PATH ({detail}). Instala Mistral Vibe (uv tool install mistral-vibe) o apunta VIBE_ACP_BIN al binario.",
+  "accountsVibeSignIn": "Inicia sesión en Mistral Vibe.",
+  "accountsVibeSignInPrompt": "Termina de iniciar sesión en Mistral Vibe en tu navegador.",
+  "accountsVibeSignInUnavailable": "Este binario de Mistral Vibe no ofrece inicio de sesión en el navegador. Ejecuta vibe --setup en una terminal o actualiza mistral-vibe.",
+  "accountsVibeSignInUrlMissing": "Mistral Vibe no devolvió una dirección de inicio de sesión en el navegador.",
+  "accountsVibeSignedOut": "Mistral Vibe no tiene sesión iniciada. Inicia sesión en Mistral Vibe en Ajustes.",
+  "accountsVibeSignedOutDetail": "Mistral Vibe no tiene sesión iniciada ({detail}). Inicia sesión en Mistral Vibe en Ajustes."
 }

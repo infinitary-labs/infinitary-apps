@@ -1,4 +1,57 @@
 ---
+source:
+  start:
+    "5ffdeffef38e862c"
+  "#add-a-subscription":
+    "c2c3f45f82653715"
+  "#name-your-accounts":
+    "891f52ee74c926b6"
+  "#more-than-one-claude-subscription":
+    "128b403c969dd821"
+  "#your-google-ai-plan-through-antigravity":
+    "a07c13bd659ada50"
+  "#read-your-plans-allowance":
+    "1606c6165741381a"
+  "#claude-code-access-through-a-hub":
+    "d07234a332419e52"
+  "#amazon-bedrock-through-your-organization":
+    "8464fa1f5f52c2cd"
+  "#choose-which-account-does-what":
+    "1a1ef5874691e74d"
+  "#new-models":
+    "95d9ac45c6582d55"
+  "#crew-speed":
+    "5ecb43eed8fed359"
+  "#decision-models":
+    "f0c02abbf290a3f1"
+  "#when-an-allowance-runs-out":
+    "16dffff33b0481de"
+  "#saved-codex-resets":
+    "3df18a1eafaf612a"
+  "#sign-in-again":
+    "8db1c0aa66b73938"
+  "#custom-api":
+    "2e1518e1d11daa32"
+  "#your-organizations-certificates":
+    "59b035e615342af2"
+  "#reasoning-on-your-own-server":
+    "84555c2cd7666ab4"
+  "#a-custom-apis-allowance":
+    "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "1394d738e506ba7f"
+  "#connections-from-a-file":
+    "a9227c279d801e6a"
+  "#on-your-other-computers":
+    "f3ad5a719e688fde"
+  "#usage":
+    "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
+  "#image-generation":
+    "64ceed9b489525de"
+  "#long-conversations":
+    "f756a03c1df3f4c5"
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -11,7 +64,7 @@ Un point après le nom d’un ordinateur signifie qu’un compte y demande votre
 ## Ajouter un abonnement {#add-a-subscription}
 
 1. Ouvrez les Réglages et choisissez **Intelligence**.
-2. Au bas de **Abonnements d’IA**, sous **Ajouter un compte**, choisissez votre fournisseur : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter ou Amazon Bedrock.
+2. Au bas de **Abonnements d’IA**, sous **Ajouter un compte**, choisissez votre fournisseur : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral Vibe ou Amazon Bedrock.
    Si Claude Code ou Codex CLI manque, choisissez **Installer** à côté du fournisseur pour lancer une tâche qui exécute son programme d’installation sur l’ordinateur indiqué sans droits d’administration.
 3. Connectez-vous de la façon que demande le fournisseur.
    Certains ouvrent votre navigateur, d’autres affichent un code à saisir sur leur site, et d’autres demandent une clé que vous collez.
@@ -106,6 +159,11 @@ Quand un groupe est épuisé, seuls les équipiers sur les modèles de ce groupe
 Chaque compte affiche une petite jauge pour chaque allocation de son fournisseur, comme une session et une semaine.
 Le nombre indique ce qui reste.
 Laissez le pointeur sur une jauge pour voir quand elle se réinitialise.
+
+Un compte Mistral Vibe affiche le nom de son forfait sur sa ligne et une jauge **Forfait Vibe** de l’allocation mensuelle de votre forfait Vibe, lue depuis le programme Mistral Vibe installé sans envoyer de prompt.
+Elle est relue à l’ouverture d’Intelligence, sur Actualiser ou Revérifier l’allocation, à la connexion et toutes les cinq minutes tant qu’Infinitary tourne.
+Quand l’allocation mensuelle indique 0 % restant, le compte attend sa réinitialisation, quel que soit le réglage de paiement à l’usage de votre Mistral Vibe ; une lecture sans allocation n’affiche pas de jauge plutôt qu’un zéro.
+Sans le programme Mistral Vibe, la puce **Mistral Vibe** figure parmi les abonnements marqués **équipage seulement**, grisée, et son lien d’installation ouvre les instructions d’installation de Mistral.
 
 - La barre devient orange quand vous êtes en avance sur l’horloge : vous dépensez plus vite qu’un rythme régulier qui durerait jusqu’à la réinitialisation.
 - Le nombre devient orange sous la moitié, et rouge sous un cinquième.

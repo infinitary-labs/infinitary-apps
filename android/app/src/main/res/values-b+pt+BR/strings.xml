@@ -450,6 +450,18 @@
     <string name="accountsSignInNoAnswer">%1$s não respondeu em um minuto, então o login nem começou. Tente de novo.</string>
     <string name="accountsStopCommand">Parar o comando</string>
     <string name="accountsUseSavedResetsSignInFirst">O Codex ainda não fez login em %1$s, então “Usar redefinições salvas por conta própria” continua desligado. Ligue na linha da conta nas configurações para fazer login no Codex.</string>
+    <string name="accountsVibeHealthProbeFailed">Não foi possível perguntar ao Mistral Vibe sobre o login.</string>
+    <string name="accountsVibeHealthUnreported">O Mistral Vibe não informou o estado de login.</string>
+    <string name="accountsVibeInstallLink">Instalar o Mistral Vibe CLI</string>
+    <string name="accountsVibeMissing">O Mistral Vibe CLI (vibe-acp) não está instalado em %1$s. Instale-o para usar aqui seu plano Mistral Vibe.</string>
+    <string name="accountsVibeNotInstalled">O Mistral Vibe não está instalado</string>
+    <string name="accountsVibeRuntimeMissing">O vibe-acp não está instalado ou não está no PATH (%1$s). Instale o Mistral Vibe (uv tool install mistral-vibe) ou aponte VIBE_ACP_BIN para o binário.</string>
+    <string name="accountsVibeSignIn">Entre no Mistral Vibe.</string>
+    <string name="accountsVibeSignInPrompt">Conclua o login no Mistral Vibe no seu navegador.</string>
+    <string name="accountsVibeSignInUnavailable">Este binário do Mistral Vibe não oferece login pelo navegador. Execute vibe --setup em um terminal ou atualize o mistral-vibe.</string>
+    <string name="accountsVibeSignInUrlMissing">O Mistral Vibe não retornou um endereço de login pelo navegador.</string>
+    <string name="accountsVibeSignedOut">O Mistral Vibe não está conectado. Entre no Mistral Vibe em Ajustes.</string>
+    <string name="accountsVibeSignedOutDetail">O Mistral Vibe não está conectado (%1$s). Entre no Mistral Vibe em Ajustes.</string>
     <string name="activityMadeAPicture">Criou uma imagem</string>
     <string name="activityMadePicture">Criou uma imagem: %1$s</string>
     <string name="activityPanelLinesLabel">Linhas de atividade</string>
@@ -9958,6 +9970,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">Usar %1$s em</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Usada só em %1$s</string>
+    <string name="settingsSubscriptionsWindowMonthly">Plano Vibe</string>
     <string name="settingsSummaryPointAutomatic">Automático</string>
     <string name="settingsSummaryPointDescriptionAutomatic">A tripulação resume uma conversa em %1$s tokens, e seu imediato mais tarde quando a tripulação é grande. Os dois resumem antes quando um modelo cobra mais a partir de um ponto mais baixo.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Seu imediato e a tripulação só resumem uma conversa perto do limite de cada modelo, que pode chegar a um milhão de tokens.</string>

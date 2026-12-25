@@ -13,8 +13,10 @@ import {
   CODEX_PROVIDER_ID,
   catalogEntry,
   catalogServesRole,
+  MISTRAL_VIBE_PROVIDER_ID,
   providerSignInNote,
 } from "@shared/providers";
+import { vibeMissingText } from "@shared/vibe";
 import type React from "react";
 import { Fragment, useEffect, useId, useState } from "react";
 import { Button, Input } from "../design";
@@ -252,7 +254,9 @@ export function ProviderChips({
         unavailable?.note ?? (account.connected ? undefined : m.accountsConnectNotSignedIn());
       const why =
         account.detail ??
-        unavailable?.detail ??
+        (provider.id === MISTRAL_VIBE_PROVIDER_ID && unavailable && placeName
+          ? vibeMissingText(placeName)
+          : unavailable?.detail) ??
         (account.connected
           ? undefined
           : m.accountsConnectNotSignedInYet({ provider: provider.name, here: home.this }));
@@ -332,7 +336,12 @@ export function ProviderChips({
           provider.id === ANTIGRAVITY_PROVIDER_ID &&
           placeName
           ? antigravityMissingText(placeName, unavailable.appFound === true)
-          : (unavailable?.detail ?? name)
+          : unavailable &&
+              !unavailable.comingSoon &&
+              provider.id === MISTRAL_VIBE_PROVIDER_ID &&
+              placeName
+            ? vibeMissingText(placeName)
+            : (unavailable?.detail ?? name)
         : loginTaken
           ? (claudeRest ?? name)
           : undefined;

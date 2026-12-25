@@ -454,5 +454,17 @@
   "accountsSavedResetUsedChecking": "Une réinitialisation enregistrée de {account} a été utilisée. Infinitary revérifie son allocation.",
   "accountsSignInNoAnswer": "{name} n’a pas répondu en moins d’une minute, sa connexion n’a donc jamais commencé. Réessayez.",
   "accountsStopCommand": "Arrêter la commande",
-  "accountsUseSavedResetsSignInFirst": "Codex n’est pas encore connecté à {account}, donc « Utiliser les réinitialisations enregistrées d’office » reste désactivé. Activez-le sur la ligne du compte dans les réglages pour connecter Codex."
+  "accountsUseSavedResetsSignInFirst": "Codex n’est pas encore connecté à {account}, donc « Utiliser les réinitialisations enregistrées d’office » reste désactivé. Activez-le sur la ligne du compte dans les réglages pour connecter Codex.",
+  "accountsVibeHealthProbeFailed": "Impossible de demander à Mistral Vibe l’état de sa connexion.",
+  "accountsVibeHealthUnreported": "Mistral Vibe n’a pas indiqué l’état de sa connexion.",
+  "accountsVibeInstallLink": "Installer Mistral Vibe CLI",
+  "accountsVibeMissing": "Mistral Vibe CLI (vibe-acp) n’est pas installé sur {here}. Installez-le pour utiliser ici votre forfait Mistral Vibe.",
+  "accountsVibeNotInstalled": "Mistral Vibe n’est pas installé",
+  "accountsVibeRuntimeMissing": "vibe-acp n’est pas installé ou absent de PATH ({detail}). Installez Mistral Vibe (uv tool install mistral-vibe) ou pointez VIBE_ACP_BIN vers le binaire.",
+  "accountsVibeSignIn": "Connectez-vous à Mistral Vibe.",
+  "accountsVibeSignInPrompt": "Terminez la connexion à Mistral Vibe dans votre navigateur.",
+  "accountsVibeSignInUnavailable": "Ce binaire Mistral Vibe ne propose pas de connexion par navigateur. Exécutez vibe --setup dans un terminal ou mettez à jour mistral-vibe.",
+  "accountsVibeSignInUrlMissing": "Mistral Vibe n’a pas renvoyé d’adresse de connexion par navigateur.",
+  "accountsVibeSignedOut": "Mistral Vibe n’est pas connecté. Connectez-vous à Mistral Vibe dans Réglages.",
+  "accountsVibeSignedOutDetail": "Mistral Vibe n’est pas connecté ({detail}). Connectez-vous à Mistral Vibe dans Réglages."
 }

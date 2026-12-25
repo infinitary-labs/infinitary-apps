@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { CutOff } from "@shared/authFailure";
 import { MISTRAL_VIBE_PROVIDER_ID } from "@shared/providers";
+import type { QuotaSnapshotView } from "@shared/quota";
 import type { AccountRef } from "../accounts/accountBackend";
 import type { AccountVault } from "../pi/accountVault";
 import type { PushedQuotaStore, PushedWindow } from "../quota/pushedQuota";
@@ -44,9 +45,17 @@ export function budgetLeftPercent(attestation: VibeAttestation): number | undefi
  */
 export class VibeHome {
   readonly backend: VibeAccountBackend;
-  private vault: Pick<AccountVault, "list" | "get" | "noteReading" | "noteAccepted"> | undefined;
+  private vault:
+    | Pick<AccountVault, "list" | "get" | "cutOff" | "noteReading" | "noteAccepted">
+    | undefined;
   private pushed: Pick<PushedQuotaStore, "replace" | "forget"> | undefined;
-  private quota: { refresh: Pick<QuotaService, "refresh">["refresh"] } | undefined;
+  private quota:
+    | {
+        latest?: () => QuotaSnapshotView | undefined;
+        refresh: Pick<QuotaService, "refresh">["refresh"];
+      }
+    | undefined;
+  private refreshDone: Promise<unknown> | undefined;
   private noteCutOff: ((accountId: string, cutOff: CutOff) => void) | undefined;
   private accountsDir: string | undefined;
   private readonly now: () => number;
@@ -57,9 +66,12 @@ export class VibeHome {
   }
 
   connect(
-    vault: Pick<AccountVault, "list" | "get" | "noteReading" | "noteAccepted">,
+    vault: Pick<AccountVault, "list" | "get" | "cutOff" | "noteReading" | "noteAccepted">,
     pushed: Pick<PushedQuotaStore, "replace" | "forget">,
-    quota: { refresh: Pick<QuotaService, "refresh">["refresh"] },
+    quota: {
+      latest?: () => QuotaSnapshotView | undefined;
+      refresh: Pick<QuotaService, "refresh">["refresh"];
+    },
     noteCutOff: (accountId: string, cutOff: CutOff) => void,
     accountsDir: string,
   ): void {
@@ -87,7 +99,10 @@ export class VibeHome {
     } else if (attestation.supported && !isSignedOut(attestation)) {
       this.vault?.noteAccepted(accountId);
     }
-    if (windows.length > 0) this.quota?.refresh("pushed");
+    if (windows.length > 0) {
+      const pending = this.quota?.refresh("pushed");
+      if (pending) this.refreshDone = Promise.resolve(pending).catch(() => undefined);
+    }
   }
 
   private refOf(accountId: string): AccountRef | undefined {
@@ -116,12 +131,43 @@ export class VibeHome {
     return attestation;
   }
 
-  /** Refresh every enabled Vibe account's pushed reading. */
+  /** Enabled Vibe accounts not held by a typed signed-out cut-off. */
+  private candidates(): { id: string }[] {
+    return (
+      this.vault
+        ?.list()
+        .filter(
+          (account) =>
+            account.enabled &&
+            account.providerId === MISTRAL_VIBE_PROVIDER_ID &&
+            this.vault?.cutOff(account.id)?.class !== "signed_out",
+        ) ?? []
+    );
+  }
+
+  /** Refresh every enabled signed-in Vibe account's pushed reading. */
   async checkUsage(): Promise<void> {
-    if (!this.vault) return;
-    const enabled = this.vault
-      .list()
-      .filter((account) => account.enabled && account.providerId === MISTRAL_VIBE_PROVIDER_ID);
+    const enabled = this.candidates();
     await Promise.all(enabled.map((account) => this.readUsage(account.id).catch(() => undefined)));
+  }
+
+  /**
+   * The person's Recheck allowance or a started sign-in: read every enabled
+   * signed-in Vibe account's plan and monthly budget now, with no model turn.
+   */
+  async press(): Promise<boolean> {
+    if (this.candidates().length === 0) return false;
+    await this.checkUsage();
+    return true;
+  }
+
+  /**
+   * Opening Subscriptions reads Vibe accounts whose allowance is due, and
+   * answers the snapshot that shows them.
+   */
+  async opened(): Promise<QuotaSnapshotView | undefined> {
+    await this.press();
+    await this.refreshDone;
+    return this.quota?.latest?.() ?? (await this.quota?.refresh("pushed"));
   }
 }

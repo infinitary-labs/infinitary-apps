@@ -1,7 +1,8 @@
 import { chmodSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { MISTRAL_VIBE_PROVIDER_ID } from "@shared/providers";
-import type { QuotaProviderView } from "@shared/quota";
+import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AccountVault } from "../pi/accountVault";
@@ -122,6 +123,12 @@ describe("Mistral Vibe usage and quota", () => {
     expect(windows[0]?.utilization).toBeCloseTo(0.416);
     expect(budgetLeftPercent(attestation({ usage: 41.6 }))).toBeCloseTo(58.4);
     expect(attestation({ usage: 41.6 }).account?.plan?.title).toBe("Mistral Pro");
+    const [pushed] = pushedProviderViews(
+      [{ accountId: "a1", accountLabel: "Work", quotaId: "vibe", providerLabel: "Mistral Vibe" }],
+      () => windows,
+      1_800_000_000_000,
+    );
+    expect(pushed?.windows[0]?.label).toBe(m.settingsSubscriptionsWindowMonthly());
   });
 
   it("marks exhaustion rejected for either paygEnabled value and clamps at zero", () => {
@@ -216,6 +223,48 @@ describe("Mistral Vibe usage and quota", () => {
       });
       const afterReset = withRejectedReadings(pushed as QuotaProviderView, windows, RESET_MS + 1);
       expect(afterReset.windows).toEqual(pushed?.windows);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("presses and opens by reading the plan and budget, then answering the pushed snapshot", async () => {
+    const root = scratch("infinitary-vibe-quota-open-");
+    const accountsDir = join(root, "accounts");
+    const accountFile = writeAccountFixture(root, { usage: 75 });
+    try {
+      const home = new VibeHome({
+        env: () => ({ VIBE_ACP_BIN: fakeBin(root) }),
+        args: ["--account-file", accountFile],
+      });
+      const vault = AccountVault.create({ accountsDir }, { backends: [home.backend] });
+      const store = new PushedQuotaStore();
+      const snapshot = {
+        fetchedAt: 1,
+        generatedAt: 1,
+        providers: [],
+      } as unknown as QuotaSnapshotView;
+      const refresh = vi.fn(async () => snapshot);
+      home.connect(vault, store, { latest: () => snapshot, refresh }, () => undefined, accountsDir);
+      expect(await home.press()).toBe(false);
+      expect(await home.opened()).toBe(snapshot);
+      const added = await vault.add(MISTRAL_VIBE_PROVIDER_ID, "oauth", bridge());
+      refresh.mockClear();
+      expect(await home.press()).toBe(true);
+      expect(refresh).toHaveBeenCalledWith("pushed");
+      expect(store.windowsFor(added.id)[0]?.utilization).toBeCloseTo(0.75);
+      refresh.mockClear();
+      expect(await home.opened()).toBe(snapshot);
+      expect(refresh).toHaveBeenCalledWith("pushed");
+      expect(
+        (
+          await home.backend.attest({
+            accountId: added.id,
+            providerId: MISTRAL_VIBE_PROVIDER_ID,
+            dir: join(accountsDir, MISTRAL_VIBE_PROVIDER_ID, added.id),
+          })
+        )?.account?.budget?.usagePercentage,
+      ).toBe(75);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

@@ -407,6 +407,18 @@
 "accountsSignInNoAnswer" = "%1$@ không phản hồi trong một phút, nên việc đăng nhập chưa bắt đầu. Hãy thử lại.";
 "accountsStopCommand" = "Dừng lệnh";
 "accountsUseSavedResetsSignInFirst" = "Codex chưa đăng nhập vào %1$@, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.";
+"accountsVibeHealthProbeFailed" = "Không thể hỏi Mistral Vibe về trạng thái đăng nhập.";
+"accountsVibeHealthUnreported" = "Mistral Vibe không báo trạng thái đăng nhập.";
+"accountsVibeInstallLink" = "Cài đặt Mistral Vibe CLI";
+"accountsVibeMissing" = "Mistral Vibe CLI (vibe-acp) chưa được cài trên %1$@. Hãy cài đặt để dùng gói Mistral Vibe tại đây.";
+"accountsVibeNotInstalled" = "Mistral Vibe chưa được cài đặt";
+"accountsVibeRuntimeMissing" = "vibe-acp chưa được cài hoặc không có trong PATH (%1$@). Hãy cài Mistral Vibe (uv tool install mistral-vibe) hoặc trỏ VIBE_ACP_BIN tới tệp thực thi.";
+"accountsVibeSignIn" = "Đăng nhập vào Mistral Vibe.";
+"accountsVibeSignInPrompt" = "Hoàn tất đăng nhập Mistral Vibe trong trình duyệt.";
+"accountsVibeSignInUnavailable" = "Tệp thực thi Mistral Vibe này không hỗ trợ đăng nhập qua trình duyệt. Chạy vibe --setup trong terminal hoặc nâng cấp mistral-vibe.";
+"accountsVibeSignInUrlMissing" = "Mistral Vibe không trả về địa chỉ đăng nhập qua trình duyệt.";
+"accountsVibeSignedOut" = "Mistral Vibe chưa đăng nhập. Hãy đăng nhập Mistral Vibe trong Cài đặt.";
+"accountsVibeSignedOutDetail" = "Mistral Vibe chưa đăng nhập (%1$@). Hãy đăng nhập Mistral Vibe trong Cài đặt.";
 "activityMadeAPicture" = "Đã tạo hình ảnh";
 "activityMadePicture" = "Đã tạo hình ảnh: %1$@";
 "activityPanelLinesLabel" = "Các dòng hoạt động";
@@ -8440,6 +8452,7 @@
 "settingsSubscriptionsUseOnAll" = "Tất cả dự án";
 "settingsSubscriptionsUseOnLegend" = "Dùng %1$@ cho";
 "settingsSubscriptionsUseOnTagTitle" = "Chỉ dùng cho %1$@";
+"settingsSubscriptionsWindowMonthly" = "Gói Vibe";
 "settingsSummaryPointAutomatic" = "Tự động";
 "settingsSummaryPointDescriptionAutomatic" = "Thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$@ token, còn thuyền phó tóm tắt muộn hơn khi thủy thủ đoàn đông. Cả hai tóm tắt sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.";
 "settingsSummaryPointDescriptionModelLimit" = "Thuyền phó và thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.";

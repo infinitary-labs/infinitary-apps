@@ -414,6 +414,18 @@ accountsSavedResetUsedChecking	account
 accountsSignInNoAnswer	name	
 accountsStopCommand		
 accountsUseSavedResetsSignInFirst	account	
+accountsVibeHealthProbeFailed		
+accountsVibeHealthUnreported		
+accountsVibeInstallLink		
+accountsVibeMissing	here	
+accountsVibeNotInstalled		
+accountsVibeRuntimeMissing	detail	
+accountsVibeSignIn		
+accountsVibeSignInPrompt		
+accountsVibeSignInUnavailable		
+accountsVibeSignInUrlMissing		
+accountsVibeSignedOut		
+accountsVibeSignedOutDetail	detail	
 activityMadeAPicture		
 activityMadePicture	path	
 activityPanelLinesLabel		
@@ -8742,6 +8754,7 @@ settingsSubscriptionsUseOnAll
 settingsSubscriptionsUseOnCount	count	count
 settingsSubscriptionsUseOnLegend	account	
 settingsSubscriptionsUseOnTagTitle	projects	
+settingsSubscriptionsWindowMonthly		
 settingsSummaryPointAutomatic		
 settingsSummaryPointDescriptionAutomatic	tokens	
 settingsSummaryPointDescriptionModelLimit		

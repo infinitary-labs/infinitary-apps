@@ -1,4 +1,57 @@
 ---
+source:
+  start:
+    "5ffdeffef38e862c"
+  "#add-a-subscription":
+    "c2c3f45f82653715"
+  "#name-your-accounts":
+    "891f52ee74c926b6"
+  "#more-than-one-claude-subscription":
+    "128b403c969dd821"
+  "#your-google-ai-plan-through-antigravity":
+    "a07c13bd659ada50"
+  "#read-your-plans-allowance":
+    "1606c6165741381a"
+  "#claude-code-access-through-a-hub":
+    "d07234a332419e52"
+  "#amazon-bedrock-through-your-organization":
+    "8464fa1f5f52c2cd"
+  "#choose-which-account-does-what":
+    "1a1ef5874691e74d"
+  "#new-models":
+    "95d9ac45c6582d55"
+  "#crew-speed":
+    "5ecb43eed8fed359"
+  "#decision-models":
+    "f0c02abbf290a3f1"
+  "#when-an-allowance-runs-out":
+    "16dffff33b0481de"
+  "#saved-codex-resets":
+    "3df18a1eafaf612a"
+  "#sign-in-again":
+    "8db1c0aa66b73938"
+  "#custom-api":
+    "2e1518e1d11daa32"
+  "#your-organizations-certificates":
+    "59b035e615342af2"
+  "#reasoning-on-your-own-server":
+    "84555c2cd7666ab4"
+  "#a-custom-apis-allowance":
+    "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "1394d738e506ba7f"
+  "#connections-from-a-file":
+    "a9227c279d801e6a"
+  "#on-your-other-computers":
+    "f3ad5a719e688fde"
+  "#usage":
+    "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
+  "#image-generation":
+    "64ceed9b489525de"
+  "#long-conversations":
+    "f756a03c1df3f4c5"
 title: 订阅和额度
 description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少，以及额度用完时你的船员们会怎么做。
 ---
@@ -11,7 +64,7 @@ description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少
 ## 添加订阅 {#add-a-subscription}
 
 1. 打开“设置”并选择 **智能**。
-2. 在 **AI 订阅** 底部的 **添加账户** 下，选择你的服务商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter 或 Amazon Bedrock。
+2. 在 **AI 订阅** 底部的 **添加账户** 下，选择你的服务商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Mistral Vibe 或 Amazon Bedrock。
    如果缺少 Claude Code 或 Codex CLI，请选择提供商旁的**安装**，启动任务，在指定电脑上运行提供商的安装程序，无需管理员权限。
 3. 按服务商要求的方式登录。
    有些会打开你的浏览器，有些会显示一个代码让你在它们的网站上输入，有些则需要你粘贴一个密钥。
@@ -106,6 +159,11 @@ Google 为每组模型分别设定每周额度，因此该行会为 Gemini 模�
 每个账户都会为服务商提供的每项额度显示一个小用量表，例如一个会话和一周。
 数字表示还剩多少。
 把指针停在用量表上，即可查看它何时重置。
+
+Mistral Vibe 账户会在其行上显示套餐名称，并用一个 **Vibe 套餐** 用量表显示你 Vibe 套餐的每月预算；该读数来自已安装的 Mistral Vibe 程序，不发送提示。
+打开智能、点按刷新或重新检查额度、登录以及 Infinitary 运行期间每五分钟，都会再次读取它。
+当每月预算显示剩余 0% 时，无论你在 Mistral Vibe 中的按用量付费设置如何，该账户都会等到重置；没有预算的读数不显示用量表，而不是显示零。
+没有 Mistral Vibe 程序时，**Mistral Vibe** 按钮和标有 **仅限船员** 的订阅放在一起，呈灰色，其安装链接会打开 Mistral 的安装说明。
 
 - 当你跑在时间前面，也就是花得比均匀速度更快、撑不到重置时，进度条会变成琥珀色。
 - 数字低于一半时变成琥珀色，低于五分之一时变成红色。

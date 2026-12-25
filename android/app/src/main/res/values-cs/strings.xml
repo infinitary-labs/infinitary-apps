@@ -458,6 +458,18 @@
     <string name="accountsSignInNoAnswer">Poskytovatel %1$s do minuty neodpověděl, a proto se jeho přihlášení vůbec nespustilo. Zkuste to znovu.</string>
     <string name="accountsStopCommand">Zastavit příkaz</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ještě není přihlášen k účtu %1$s, takže volba „Uplatňovat uložené resety automaticky“ zůstává vypnutá. Zapnutím na řádku účtu v Nastavení Codex přihlásíte.</string>
+    <string name="accountsVibeHealthProbeFailed">Mistral Vibe nešlo dotázat na přihlášení.</string>
+    <string name="accountsVibeHealthUnreported">Mistral Vibe nenahlásilo stav přihlášení.</string>
+    <string name="accountsVibeInstallLink">Nainstalovat Mistral Vibe CLI</string>
+    <string name="accountsVibeMissing">Mistral Vibe CLI (vibe-acp) není na %1$s nainstalováno. Nainstalujte ho, chcete-li zde používat svůj tarif Mistral Vibe.</string>
+    <string name="accountsVibeNotInstalled">Mistral Vibe není nainstalováno</string>
+    <string name="accountsVibeRuntimeMissing">vibe-acp není nainstalováno nebo není v PATH (%1$s). Nainstalujte Mistral Vibe (uv tool install mistral-vibe) nebo namiřte VIBE_ACP_BIN na binárku.</string>
+    <string name="accountsVibeSignIn">Přihlaste se k Mistral Vibe.</string>
+    <string name="accountsVibeSignInPrompt">Dokončete přihlášení k Mistral Vibe v prohlížeči.</string>
+    <string name="accountsVibeSignInUnavailable">Tato binárka Mistral Vibe nenabízí přihlášení přes prohlížeč. Spusťte v terminálu vibe --setup nebo aktualizujte mistral-vibe.</string>
+    <string name="accountsVibeSignInUrlMissing">Mistral Vibe nevrátil adresu pro přihlášení přes prohlížeč.</string>
+    <string name="accountsVibeSignedOut">Mistral Vibe není přihlášeno. Přihlaste se k Mistral Vibe v nastavení.</string>
+    <string name="accountsVibeSignedOutDetail">Mistral Vibe není přihlášeno (%1$s). Přihlaste se k Mistral Vibe v nastavení.</string>
     <string name="activityMadeAPicture">Vytvořil obrázek</string>
     <string name="activityMadePicture">Vytvořil obrázek: %1$s</string>
     <string name="activityPanelLinesLabel">Řádky aktivity</string>
@@ -10261,6 +10273,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">Použít účet %1$s pro</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Používá se jen pro: %1$s</string>
+    <string name="settingsSubscriptionsWindowMonthly">Tarif Vibe</string>
     <string name="settingsSummaryPointAutomatic">Automaticky</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Posádka shrnuje konverzaci po dosažení %1$s tokenů a váš první důstojník později, když je posádka velká. Obojí nastane dřív tam, kde model účtuje víc už od nižší hranice.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Váš první důstojník a posádka shrnují konverzaci až blízko vlastního limitu každého modelu, který může být až milion tokenů.</string>

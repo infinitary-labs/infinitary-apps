@@ -153,6 +153,12 @@ In `one_active` mode, the provider's pin (`registry.pins`, `AccountVault.setPin`
 `src/core/routing/oneActive.property.test.ts` checks this invariant across seeded cases over `selectAccount`, `AccountSelector` and `Flagship`.
 Antigravity keeps one account per computer on the program's own sign-in while its several-account path is off, as in every build (`keepsOneAccount`, docs/antigravity-client.md, "One account on agy's own sign-in"), so its one account is its active one and the rules above meet no second.
 
+Mistral Vibe's allowance also has no HTTP sensor: its quota provider entry `vibe` (label **Mistral Vibe**, `sensed: false`) is read from the installed `vibe-acp` program's `_account/read` with no model prompt (`docs/mistral-vibe.md`, "Allowance").
+The plan title shows on the account row and the monthly budget becomes one `monthly` pushed window labeled **Vibe plan** with `percentRemaining = 100 - usagePercentage` and the reset from `resetAt`; at 100% used or more it is `rejected`, and `vault.noteReading` holds an exhausted account until its reset.
+`paygEnabled` never answers for spend, and a signed-in read with no budget or an unsupported read shows no budget rather than zero.
+A signed-out answer records the typed `signed_out` cut-off on the account.
+The reading is taken on sign-in, on opening Intelligence, on Recheck allowance, every five minutes in the home's upkeep, and when `vibe-acp` attests the account.
+
 ## An allowance reader
 
 Claude Code access a company set up (`docs/claude-client.md`, "Access a company set up") bills wherever its hub bills, so the sensor cannot read its allowance and the row is not measured.

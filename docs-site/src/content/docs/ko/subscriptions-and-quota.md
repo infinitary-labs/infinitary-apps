@@ -1,4 +1,57 @@
 ---
+source:
+  start:
+    "5ffdeffef38e862c"
+  "#add-a-subscription":
+    "c2c3f45f82653715"
+  "#name-your-accounts":
+    "891f52ee74c926b6"
+  "#more-than-one-claude-subscription":
+    "128b403c969dd821"
+  "#your-google-ai-plan-through-antigravity":
+    "a07c13bd659ada50"
+  "#read-your-plans-allowance":
+    "1606c6165741381a"
+  "#claude-code-access-through-a-hub":
+    "d07234a332419e52"
+  "#amazon-bedrock-through-your-organization":
+    "8464fa1f5f52c2cd"
+  "#choose-which-account-does-what":
+    "1a1ef5874691e74d"
+  "#new-models":
+    "95d9ac45c6582d55"
+  "#crew-speed":
+    "5ecb43eed8fed359"
+  "#decision-models":
+    "f0c02abbf290a3f1"
+  "#when-an-allowance-runs-out":
+    "16dffff33b0481de"
+  "#saved-codex-resets":
+    "3df18a1eafaf612a"
+  "#sign-in-again":
+    "8db1c0aa66b73938"
+  "#custom-api":
+    "2e1518e1d11daa32"
+  "#your-organizations-certificates":
+    "59b035e615342af2"
+  "#reasoning-on-your-own-server":
+    "84555c2cd7666ab4"
+  "#a-custom-apis-allowance":
+    "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "1394d738e506ba7f"
+  "#connections-from-a-file":
+    "a9227c279d801e6a"
+  "#on-your-other-computers":
+    "f3ad5a719e688fde"
+  "#usage":
+    "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
+  "#image-generation":
+    "64ceed9b489525de"
+  "#long-conversations":
+    "f756a03c1df3f4c5"
 title: 구독과 사용 한도
 description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼마나 남았는지 읽는 방법, 그리고 다 썼을 때 선원들이 하는 일이에요.
 ---
@@ -11,7 +64,7 @@ description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼
 ## 구독 추가하기 {#add-a-subscription}
 
 1. 설정을 열고 **지능**을 고르세요.
-2. **AI 구독** 아래쪽의 **계정 추가**에서 제공자를 고르세요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock이에요.
+2. **AI 구독** 아래쪽의 **계정 추가**에서 제공자를 고르세요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral Vibe, Amazon Bedrock이에요.
    Claude Code 또는 Codex CLI가 없으면 제공업체 옆의 **설치**를 선택하세요. 지정된 컴퓨터에서 관리자 권한 없이 제공업체의 설치 프로그램을 실행하는 작업이 시작됩니다.
 3. 제공자가 요청하는 방식으로 로그인하세요.
    브라우저를 여는 제공자도 있고, 사이트에 입력할 코드를 보여 주는 제공자도 있고, 붙여 넣는 키를 받는 제공자도 있어요.
@@ -106,6 +159,11 @@ Google은 모델 그룹마다 주간 사용 한도를 따로 두기 때문에, �
 계정마다 제공자가 가진 사용 한도마다 작은 측정기를 보여 줘요. 세션과 일주일 같은 것이요.
 숫자는 남은 양이에요.
 측정기 위에 포인터를 올리면 언제 다시 채워지는지 보여요.
+
+Mistral Vibe 계정은 행에 요금제 이름을 표시하고 Vibe 요금제의 월간 예산에서 읽은 **Vibe 요금제** 측정기 하나를 표시해요. 설치된 Mistral Vibe 프로그램에서 프롬프트를 보내지 않고 읽어요.
+지능을 열 때, 새로 고침이나 사용 한도 다시 확인을 누를 때, 로그인할 때, 그리고 Infinitary가 실행되는 동안 5분마다 다시 읽어요.
+월간 예산의 남은 양이 0%로 읽히면, Mistral Vibe의 사용량 기반 과금 설정과 상관없이 계정은 재설정을 기다려요. 예산이 없는 읽기는 0이 아니라 측정기를 표시하지 않아요.
+Mistral Vibe 프로그램이 없으면 **Mistral Vibe** 칩은 **선원 전용** 구독들과 함께 회색으로 표시되고, 설치 링크를 열면 Mistral의 설치 안내가 열려요.
 
 - 시간보다 앞서 가면 막대가 주황색으로 바뀌어요: 고르게 쓴다면 다시 채워질 때까지 버틸 속도보다 빠르게 쓰고 있다는 뜻이에요.
 - 숫자는 절반 아래로 내려가면 주황색, 5분의 1 아래로 내려가면 빨간색으로 바뀌어요.

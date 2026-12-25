@@ -1,4 +1,57 @@
 ---
+source:
+  start:
+    "5ffdeffef38e862c"
+  "#add-a-subscription":
+    "c2c3f45f82653715"
+  "#name-your-accounts":
+    "891f52ee74c926b6"
+  "#more-than-one-claude-subscription":
+    "128b403c969dd821"
+  "#your-google-ai-plan-through-antigravity":
+    "a07c13bd659ada50"
+  "#read-your-plans-allowance":
+    "1606c6165741381a"
+  "#claude-code-access-through-a-hub":
+    "d07234a332419e52"
+  "#amazon-bedrock-through-your-organization":
+    "8464fa1f5f52c2cd"
+  "#choose-which-account-does-what":
+    "1a1ef5874691e74d"
+  "#new-models":
+    "95d9ac45c6582d55"
+  "#crew-speed":
+    "5ecb43eed8fed359"
+  "#decision-models":
+    "f0c02abbf290a3f1"
+  "#when-an-allowance-runs-out":
+    "16dffff33b0481de"
+  "#saved-codex-resets":
+    "3df18a1eafaf612a"
+  "#sign-in-again":
+    "8db1c0aa66b73938"
+  "#custom-api":
+    "2e1518e1d11daa32"
+  "#your-organizations-certificates":
+    "59b035e615342af2"
+  "#reasoning-on-your-own-server":
+    "84555c2cd7666ab4"
+  "#a-custom-apis-allowance":
+    "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "1394d738e506ba7f"
+  "#connections-from-a-file":
+    "a9227c279d801e6a"
+  "#on-your-other-computers":
+    "f3ad5a719e688fde"
+  "#usage":
+    "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
+  "#image-generation":
+    "64ceed9b489525de"
+  "#long-conversations":
+    "f756a03c1df3f4c5"
 title: 訂閱方案與額度
 description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少，以及額度用完時船員會怎麼做。
 ---
@@ -11,7 +64,7 @@ description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少
 ## 加入訂閱方案 {#add-a-subscription}
 
 1. 打開設定，選擇 **智慧等級**。
-2. 在 **AI 訂閱方案** 底部的 **新增帳號** 底下，選擇你的供應商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter 或 Amazon Bedrock。
+2. 在 **AI 訂閱方案** 底部的 **新增帳號** 底下，選擇你的供應商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Mistral Vibe 或 Amazon Bedrock。
    如果缺少 Claude Code 或 Codex CLI，請選擇供應商旁的**安裝**，啟動任務，在指定電腦上執行供應商的安裝程式，無需管理員權限。
 3. 依照供應商的要求登入。
    有些會打開你的瀏覽器，有些會顯示一組要在它們網站上輸入的代碼，有些則要你貼上一組金鑰。
@@ -106,6 +159,11 @@ Google 為每組模型分別設定每週額度，因此該列會為 Gemini 模�
 每個帳號都會為它供應商的每一種額度顯示一個小量表，例如每次對話和每週。
 數字是還剩多少。
 把指標停在量表上，就能看到它何時重設。
+
+Mistral Vibe 帳號會在它的列上顯示方案名稱，並用一個 **Vibe 方案** 量表顯示你 Vibe 方案的每月預算；讀數來自已安裝的 Mistral Vibe 程式，不會傳送提示。
+打開智慧等級、按重新整理或重新檢查額度、登入，以及 Infinitary 執行期間每五分鐘，都會再次讀取。
+當每月預算顯示剩餘 0% 時，無論你在 Mistral Vibe 的依用量付費設定為何，該帳號都會等到重設；沒有預算的讀數不會顯示量表，而不是顯示零。
+沒有 Mistral Vibe 程式時，**Mistral Vibe** 按鈕和標示 **僅限船員** 的訂閱方案放在一起，呈灰色，它的安裝連結會開啟 Mistral 的安裝說明。
 
 - 當你用得比時間快時，長條會變成琥珀色：以這個速度花用，撐不到重設的時候。
 - 數字低於一半時會變成琥珀色，低於五分之一時會變成紅色。

@@ -458,6 +458,18 @@
     <string name="accountsSignInNoAnswer">Dostawca %1$s nie odpowiedział w ciągu minuty, więc jego logowanie w ogóle się nie rozpoczęło. Spróbuj ponownie.</string>
     <string name="accountsStopCommand">Zatrzymaj polecenie</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex nie jest jeszcze zalogowany na konto %1$s, więc przełącznik „Samodzielnie używaj zapisanych resetów” pozostaje wyłączony. Włącz go w wierszu konta w Ustawieniach, aby zalogować Codex.</string>
+    <string name="accountsVibeHealthProbeFailed">Nie udało się zapytać Mistral Vibe o logowanie.</string>
+    <string name="accountsVibeHealthUnreported">Mistral Vibe nie zgłosił stanu logowania.</string>
+    <string name="accountsVibeInstallLink">Zainstaluj Mistral Vibe CLI</string>
+    <string name="accountsVibeMissing">Mistral Vibe CLI (vibe-acp) nie jest zainstalowany na %1$s. Zainstaluj go, aby używać tutaj planu Mistral Vibe.</string>
+    <string name="accountsVibeNotInstalled">Mistral Vibe nie jest zainstalowany</string>
+    <string name="accountsVibeRuntimeMissing">vibe-acp nie jest zainstalowany lub nie ma go w PATH (%1$s). Zainstaluj Mistral Vibe (uv tool install mistral-vibe) lub wskaż VIBE_ACP_BIN na plik binarny.</string>
+    <string name="accountsVibeSignIn">Zaloguj się do Mistral Vibe.</string>
+    <string name="accountsVibeSignInPrompt">Dokończ logowanie do Mistral Vibe w przeglądarce.</string>
+    <string name="accountsVibeSignInUnavailable">Ten plik binarny Mistral Vibe nie oferuje logowania w przeglądarce. Uruchom vibe --setup w terminalu lub zaktualizuj mistral-vibe.</string>
+    <string name="accountsVibeSignInUrlMissing">Mistral Vibe nie zwrócił adresu logowania w przeglądarce.</string>
+    <string name="accountsVibeSignedOut">Mistral Vibe nie jest zalogowany. Zaloguj się do Mistral Vibe w Ustawieniach.</string>
+    <string name="accountsVibeSignedOutDetail">Mistral Vibe nie jest zalogowany (%1$s). Zaloguj się do Mistral Vibe w Ustawieniach.</string>
     <string name="activityMadeAPicture">Utworzono obraz</string>
     <string name="activityMadePicture">Utworzono obraz: %1$s</string>
     <string name="activityPanelLinesLabel">Wiersze aktywności</string>
@@ -10261,6 +10273,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">Gdzie używać konta %1$s</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Używane tylko w: %1$s</string>
+    <string name="settingsSubscriptionsWindowMonthly">Plan Vibe</string>
     <string name="settingsSummaryPointAutomatic">Automatycznie</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Załoga streszcza rozmowę przy %1$s tokenów, a Twój pierwszy oficer później, gdy załoga jest duża. Jedno i drugie następuje wcześniej, jeśli model powyżej niższego progu liczy drożej.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Twój pierwszy oficer i załoga streszczają rozmowę dopiero blisko własnego limitu każdego modelu, który może wynosić milion tokenów.</string>

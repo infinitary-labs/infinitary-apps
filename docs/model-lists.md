@@ -30,8 +30,9 @@ If nothing listed is available either, routing falls back to the whole pool rath
 Families are data, beside `STARTER_SLOTS` in `src/shared/modelSlots.ts`:
 
 - **`TRACKED_FAMILIES`**
-  - Claude, Codex, Grok, Copilot and OpenCode Go track `"every"` family.
+  - Claude, Codex, Grok, Copilot, OpenCode Go and Mistral Vibe track `"every"` family.
     They serve a handful of families, and a new one there is news.
+    Mistral Vibe keeps no `STARTER_SLOTS`: every served model starts under **Not in use** until the person places it (`docs/mistral-vibe.md`).
   - Kimi Code lists `k3` and `kimi-for-coding` only, its two starters (captain, 2026-10-19: "k3 high, kimi-for-coding medium only"); `k3-256k` and the highspeed row stay reachable by name.
   - OpenRouter's rows are its own `~vendor/family-latest` aliases for Infinitary's families.
   - A provider outside the table - the person's own `models.json` providers - lists everything.
@@ -68,6 +69,7 @@ Each computer refreshes it on its own clock.
 | Claude | the installed client's `supportedModels()` (`readClaudeModelCatalog`), run in the account's own folder (the terminal's `~/.claude` only for an account connected before accounts had folders), checked for known-incomplete older metadata and an answer of aliases only, run as one more client beside the first mate's and crewmates' clients on that store (`tryClientLease` in `claudeStoreLease.ts`), which **defers** only while a sign-in, sign-out or renewal rewrites the store | `CLAUDE_MODELS` |
 | Codex, Grok | Pi's catalog (bundled plus the pi.dev overlay), filtered by the account's **own list**: `chatgpt.com/backend-api/codex/models?client_version=…` and `api.x.ai/v1/models`, read with the account's auth the way quota reads it, through the same bounded transport with a wider 8 MiB reply limit (a meter's is 64 KB; a list describing every model may run past that) | Pi's catalog, unfiltered |
 | Antigravity | the models (excluding Orchestrator models, whose planner, executor and thinking levels Antigravity's own settings choose) the installed program offered when a session's conversation opened, or when a sign-in or the background offer check opened a session with no prompt: once a sign-in ends signed in, after the startup sweep, on each catalog pass and when Settings → Intelligence opens with offers and the last check since the sign-in over ten minutes old (`AntigravityOffers`), kept per account while the app runs (`docs/antigravity-client.md`, "The model list") | `ANTIGRAVITY_MODELS`, the model choice of the program's recorded answer |
+| Mistral Vibe | the models and the thinking levels each offers that the installed `vibe-acp` program reports in a prompt-free ACP session, cached for 60 seconds and refreshed on sign-in, catalog passes and Check for new models (`docs/mistral-vibe.md`, "Models and thinking levels") | none: no model ids are shipped |
 | Kimi Code | Pi's catalog (Kimi serves no list of its own) | - |
 | Copilot | Pi's catalog, which Pi itself narrows at sign-in to the models the account may use (it stores their ids with the sign-in), and keeps narrowed while the catalog refreshes | - |
 | OpenCode Go | Pi's catalog; OpenCode publishes its own list at `opencode.ai/inference/go/v1/models`, which pi.dev's overlay follows and the app does not read itself | - |

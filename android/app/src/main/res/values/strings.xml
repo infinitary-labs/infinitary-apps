@@ -442,6 +442,18 @@
     <string name="accountsSignInNoAnswer">%1$s didn\'t answer within a minute, so its sign-in never started. Try again.</string>
     <string name="accountsStopCommand">Stop the command</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex is not signed in to %1$s yet, so Use saved resets on their own stays off. Turn it on from the account\'s row in Settings to sign Codex in.</string>
+    <string name="accountsVibeHealthProbeFailed">Mistral Vibe could not be asked about its sign-in.</string>
+    <string name="accountsVibeHealthUnreported">Mistral Vibe did not report its sign-in status.</string>
+    <string name="accountsVibeInstallLink">Install Mistral Vibe CLI</string>
+    <string name="accountsVibeMissing">Mistral Vibe CLI (vibe-acp) isn\'t installed on %1$s. Install it to use your Mistral Vibe plan here.</string>
+    <string name="accountsVibeNotInstalled">Mistral Vibe isn\'t installed</string>
+    <string name="accountsVibeRuntimeMissing">vibe-acp is not installed or not on PATH (%1$s). Install Mistral Vibe (uv tool install mistral-vibe) or point VIBE_ACP_BIN at the binary.</string>
+    <string name="accountsVibeSignIn">Sign in to Mistral Vibe.</string>
+    <string name="accountsVibeSignInPrompt">Finish signing in with Mistral Vibe in your browser.</string>
+    <string name="accountsVibeSignInUnavailable">This Mistral Vibe binary does not offer browser sign-in. Run vibe --setup in a terminal or upgrade mistral-vibe.</string>
+    <string name="accountsVibeSignInUrlMissing">Mistral Vibe did not return a browser sign-in address.</string>
+    <string name="accountsVibeSignedOut">Mistral Vibe is not signed in. Sign in to Mistral Vibe in Settings.</string>
+    <string name="accountsVibeSignedOutDetail">Mistral Vibe is not signed in (%1$s). Sign in to Mistral Vibe in Settings.</string>
     <string name="activityMadeAPicture">Made a picture</string>
     <string name="activityMadePicture">Made a picture: %1$s</string>
     <string name="activityPanelLinesLabel">Activity lines</string>
@@ -9655,6 +9667,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">Use %1$s on</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Used only on %1$s</string>
+    <string name="settingsSubscriptionsWindowMonthly">Vibe plan</string>
     <string name="settingsSummaryPointAutomatic">Automatic</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Your crew summarize a conversation at %1$s tokens, and your first mate later when its crew is large. Both do so sooner where a model charges more past a lower point.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Your first mate and crew summarize a conversation only near each model\'s own limit, which can be a million tokens.</string>

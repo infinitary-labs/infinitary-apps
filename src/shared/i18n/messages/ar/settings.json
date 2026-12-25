@@ -3160,6 +3160,7 @@
   },
   "settingsSubscriptionsUseOnLegend": "استخدام {account} في",
   "settingsSubscriptionsUseOnTagTitle": "يُستخدم فقط في {projects}",
+  "settingsSubscriptionsWindowMonthly": "خطة Vibe",
   "settingsSummaryPointAutomatic": "تلقائي",
   "settingsSummaryPointDescriptionAutomatic": "يلخّص الطاقم المحادثة عند {tokens} من الرموز، ويلخّصها نائب القبطان بعد ذلك حين يكون طاقمه كبيرًا. ويلخّص كلاهما قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.",
   "settingsSummaryPointDescriptionModelLimit": "يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.",

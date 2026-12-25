@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import * as m from "@shared/i18n/messages.generated";
 import { hostPlatform } from "../platform";
 import { AcpAbortError, AcpClient } from "./acp-client";
 import {
@@ -139,9 +140,8 @@ export function signedOutMessage(attestation: VibeAttestation | undefined): stri
     state ? `state: ${state}` : undefined,
     configError ? `config: ${configError}` : undefined,
   ].filter(Boolean);
-  const suffix = details.length ? ` (${details.join("; ")})` : "";
-  // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-  return `Mistral Vibe is not signed in${suffix}. Sign in to Mistral Vibe in Settings.`;
+  const detail = details.join("; ");
+  return detail ? m.accountsVibeSignedOutDetail({ detail }) : m.accountsVibeSignedOut();
 }
 
 /**
@@ -310,7 +310,7 @@ export async function runVibeLogin(options: RunVibeLoginOptions): Promise<VibeLo
       );
       const delegated = readDelegatedMeta(started._meta);
       if (!delegated?.attemptId || !delegated.signInUrl) {
-        throw new VibeAcpError("Vibe did not return a delegated browser sign-in URL.");
+        throw new VibeAcpError(m.accountsVibeSignInUrlMissing());
       }
       signInUrl = delegated.signInUrl;
       await options.onSignInUrl?.({
@@ -327,9 +327,7 @@ export async function runVibeLogin(options: RunVibeLoginOptions): Promise<VibeLo
       usedMethod = "browser-auth";
       await client.authenticate("browser-auth", undefined, { signal: options.signal, timeoutMs });
     } else {
-      throw new VibeAcpError(
-        "This vibe-acp binary does not advertise browser sign-in. Run `vibe --setup` in a terminal or upgrade mistral-vibe.",
-      );
+      throw new VibeAcpError(m.accountsVibeSignInUnavailable());
     }
 
     let attestation: VibeAttestation | undefined;

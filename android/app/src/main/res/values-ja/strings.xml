@@ -434,6 +434,18 @@
     <string name="accountsSignInNoAnswer">%1$s が 1 分以内に応答しなかったため、サインインは始まりませんでした。もう一度お試しください。</string>
     <string name="accountsStopCommand">コマンドを停止</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex はまだ %1$s にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。</string>
+    <string name="accountsVibeHealthProbeFailed">Mistral Vibe にサインインを問い合わせられませんでした。</string>
+    <string name="accountsVibeHealthUnreported">Mistral Vibe がサインイン状態を報告しませんでした。</string>
+    <string name="accountsVibeInstallLink">Mistral Vibe CLI をインストール</string>
+    <string name="accountsVibeMissing">%1$s に Mistral Vibe CLI（vibe-acp）がインストールされていません。ここで Mistral Vibe プランを使うにはインストールしてください。</string>
+    <string name="accountsVibeNotInstalled">Mistral Vibe がインストールされていません</string>
+    <string name="accountsVibeRuntimeMissing">vibe-acp がインストールされていないか PATH 上にありません（%1$s）。Mistral Vibe をインストールする（uv tool install mistral-vibe）か、VIBE_ACP_BIN を実行ファイルに設定してください。</string>
+    <string name="accountsVibeSignIn">Mistral Vibe にサインインしてください。</string>
+    <string name="accountsVibeSignInPrompt">ブラウザーで Mistral Vibe のサインインを完了してください。</string>
+    <string name="accountsVibeSignInUnavailable">この Mistral Vibe の実行ファイルはブラウザーサインインに対応していません。ターミナルで vibe --setup を実行するか、mistral-vibe を更新してください。</string>
+    <string name="accountsVibeSignInUrlMissing">Mistral Vibe からブラウザーサインインのアドレスが返されませんでした。</string>
+    <string name="accountsVibeSignedOut">Mistral Vibe にサインインしていません。設定で Mistral Vibe にサインインしてください。</string>
+    <string name="accountsVibeSignedOutDetail">Mistral Vibe にサインインしていません（%1$s）。設定で Mistral Vibe にサインインしてください。</string>
     <string name="activityMadeAPicture">画像を作成</string>
     <string name="activityMadePicture">画像を作成：%1$s</string>
     <string name="activityPanelLinesLabel">アクティビティの行</string>
@@ -9352,6 +9364,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">%1$s の使用先</string>
     <string name="settingsSubscriptionsUseOnTagTitle">%1$s でのみ使用</string>
+    <string name="settingsSubscriptionsWindowMonthly">Vibe プラン</string>
     <string name="settingsSummaryPointAutomatic">自動</string>
     <string name="settingsSummaryPointDescriptionAutomatic">乗組員は会話が %1$s トークンに達すると要約し、一等航海士は乗組員が多いときはそれより後に要約します。それより手前で料金が上がるモデルでは、どちらもその前に要約します。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">一等航海士と乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。</string>

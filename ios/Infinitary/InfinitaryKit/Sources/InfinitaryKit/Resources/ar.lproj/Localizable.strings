@@ -407,6 +407,18 @@
 "accountsSignInNoAnswer" = "لم يستجب %1$@ خلال دقيقة، لذا لم يبدأ تسجيل الدخول. حاول مرة أخرى.";
 "accountsStopCommand" = "إيقاف الأمر";
 "accountsUseSavedResetsSignInFirst" = "لم يسجّل Codex الدخول إلى %1$@ بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.";
+"accountsVibeHealthProbeFailed" = "تعذّر سؤال Mistral Vibe عن تسجيل الدخول.";
+"accountsVibeHealthUnreported" = "لم يبلّغ Mistral Vibe عن حالة تسجيل الدخول.";
+"accountsVibeInstallLink" = "ثبّت Mistral Vibe CLI";
+"accountsVibeMissing" = "لم يُثبَّت Mistral Vibe CLI ‏(vibe-acp) على %1$@. ثبّته لاستخدام خطة Mistral Vibe هنا.";
+"accountsVibeNotInstalled" = "لم يُثبَّت Mistral Vibe";
+"accountsVibeRuntimeMissing" = "برنامج vibe-acp غير مثبّت أو ليس على PATH ‏(%1$@). ثبّت Mistral Vibe ‏(uv tool install mistral-vibe) أو وجّه VIBE_ACP_BIN إلى الملف الثنائي.";
+"accountsVibeSignIn" = "سجّل الدخول إلى Mistral Vibe.";
+"accountsVibeSignInPrompt" = "أكمل تسجيل الدخول إلى Mistral Vibe في متصفحك.";
+"accountsVibeSignInUnavailable" = "لا يوفّر ملف Mistral Vibe الثنائي هذا تسجيل الدخول عبر المتصفح. شغّل vibe --setup في طرفية أو حدّث mistral-vibe.";
+"accountsVibeSignInUrlMissing" = "لم يُعِد Mistral Vibe عنوان تسجيل دخول عبر المتصفح.";
+"accountsVibeSignedOut" = "لم يُسجَّل الدخول إلى Mistral Vibe. سجّل الدخول إلى Mistral Vibe في الإعدادات.";
+"accountsVibeSignedOutDetail" = "لم يُسجَّل الدخول إلى Mistral Vibe ‏(%1$@). سجّل الدخول إلى Mistral Vibe في الإعدادات.";
 "activityMadeAPicture" = "صنع صورة";
 "activityMadePicture" = "صنع صورة: %1$@";
 "activityPanelLinesLabel" = "أسطر النشاط";
@@ -8440,6 +8452,7 @@
 "settingsSubscriptionsUseOnAll" = "كل المشاريع";
 "settingsSubscriptionsUseOnLegend" = "استخدام %1$@ في";
 "settingsSubscriptionsUseOnTagTitle" = "يُستخدم فقط في %1$@";
+"settingsSubscriptionsWindowMonthly" = "خطة Vibe";
 "settingsSummaryPointAutomatic" = "تلقائي";
 "settingsSummaryPointDescriptionAutomatic" = "يلخّص الطاقم المحادثة عند %1$@ من الرموز، ويلخّصها نائب القبطان بعد ذلك حين يكون طاقمه كبيرًا. ويلخّص كلاهما قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.";
 "settingsSummaryPointDescriptionModelLimit" = "يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.";

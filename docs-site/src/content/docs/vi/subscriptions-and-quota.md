@@ -1,4 +1,57 @@
 ---
+source:
+  start:
+    "5ffdeffef38e862c"
+  "#add-a-subscription":
+    "c2c3f45f82653715"
+  "#name-your-accounts":
+    "891f52ee74c926b6"
+  "#more-than-one-claude-subscription":
+    "128b403c969dd821"
+  "#your-google-ai-plan-through-antigravity":
+    "a07c13bd659ada50"
+  "#read-your-plans-allowance":
+    "1606c6165741381a"
+  "#claude-code-access-through-a-hub":
+    "d07234a332419e52"
+  "#amazon-bedrock-through-your-organization":
+    "8464fa1f5f52c2cd"
+  "#choose-which-account-does-what":
+    "1a1ef5874691e74d"
+  "#new-models":
+    "95d9ac45c6582d55"
+  "#crew-speed":
+    "5ecb43eed8fed359"
+  "#decision-models":
+    "f0c02abbf290a3f1"
+  "#when-an-allowance-runs-out":
+    "16dffff33b0481de"
+  "#saved-codex-resets":
+    "3df18a1eafaf612a"
+  "#sign-in-again":
+    "8db1c0aa66b73938"
+  "#custom-api":
+    "2e1518e1d11daa32"
+  "#your-organizations-certificates":
+    "59b035e615342af2"
+  "#reasoning-on-your-own-server":
+    "84555c2cd7666ab4"
+  "#a-custom-apis-allowance":
+    "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "1394d738e506ba7f"
+  "#connections-from-a-file":
+    "a9227c279d801e6a"
+  "#on-your-other-computers":
+    "f3ad5a719e688fde"
+  "#usage":
+    "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
+  "#image-generation":
+    "64ceed9b489525de"
+  "#long-conversations":
+    "f756a03c1df3f4c5"
 title: Gói đăng ký và hạn mức
 description: Cách thêm các gói đăng ký AI của bạn, xem hạn mức gói của bạn còn lại bao nhiêu, và thủy thủ đoàn làm gì khi hết hạn mức.
 ---
@@ -11,7 +64,7 @@ Dấu chấm sau tên một máy tính nghĩa là một tài khoản ở đó c�
 ## Thêm một gói đăng ký {#add-a-subscription}
 
 1. Mở Cài đặt và chọn **Trí tuệ**.
-2. Ở cuối **Gói đăng ký AI**, dưới **Thêm tài khoản**, chọn nhà cung cấp của bạn: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter hoặc Amazon Bedrock.
+2. Ở cuối **Gói đăng ký AI**, dưới **Thêm tài khoản**, chọn nhà cung cấp của bạn: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral Vibe hoặc Amazon Bedrock.
    Nếu thiếu Claude Code hoặc Codex CLI, hãy chọn **Cài** cạnh nhà cung cấp để bắt đầu tác vụ chạy trình cài đặt của họ trên máy tính được chỉ định mà không cần quyền quản trị.
 3. Đăng nhập theo cách nhà cung cấp yêu cầu.
    Một số nhà cung cấp mở trình duyệt của bạn, một số hiển thị một mã để nhập trên trang của họ, và một số nhận một khóa bạn dán vào.
@@ -106,6 +159,11 @@ Khi một nhóm hết hạn mức, chỉ những thủy thủ đang dùng mô h�
 Mỗi tài khoản hiển thị một đồng hồ nhỏ cho mỗi hạn mức mà nhà cung cấp có, chẳng hạn theo phiên và theo tuần.
 Con số là phần còn lại.
 Đặt con trỏ lên một đồng hồ để xem khi nào hạn mức được đặt lại.
+
+Một tài khoản Mistral Vibe hiển thị tên gói trên hàng của nó và một đồng hồ **Gói Vibe** từ ngân sách hằng tháng trong gói Vibe của bạn, được đọc từ chương trình Mistral Vibe đã cài mà không gửi lời nhắc nào.
+Nó được đọc lại khi mở Trí tuệ, khi nhấn Làm mới hoặc Kiểm tra lại hạn mức, khi đăng nhập, và mỗi năm phút trong lúc Infinitary chạy.
+Khi ngân sách hằng tháng báo còn 0%, tài khoản chờ cửa đặt lại của nó, bất kể thiết lập trả theo mức dùng trong Mistral Vibe của bạn nói gì; lần đọc không có ngân sách hiển thị không có đồng hồ thay vì số không.
+Không có chương trình Mistral Vibe, thẻ **Mistral Vibe** nằm ở chỗ chỉ dành cho thủy thủ đoàn, bị làm mờ, và liên kết cài đặt của nó mở hướng dẫn cài đặt của Mistral.
 
 - Thanh chuyển sang màu hổ phách khi bạn đi nhanh hơn thời gian: dùng nhanh hơn mức đều đặn đủ kéo dài đến lúc đặt lại.
 - Con số chuyển sang màu hổ phách khi dưới một nửa, và màu đỏ khi dưới một phần năm.

@@ -2844,6 +2844,7 @@
   },
   "settingsSubscriptionsUseOnLegend": "{account} 사용 범위",
   "settingsSubscriptionsUseOnTagTitle": "{projects}에만 사용",
+  "settingsSubscriptionsWindowMonthly": "Vibe 요금제",
   "settingsSummaryPointAutomatic": "자동",
   "settingsSummaryPointDescriptionAutomatic": "선원들은 대화가 {tokens}토큰에 이르면 요약하고, 일등항해사는 선원이 많으면 더 나중에 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 둘 다 그 전에 요약해요.",
   "settingsSummaryPointDescriptionModelLimit": "일등항해사와 선원들은 각 모델 자체 한도 가까이에서만 대화를 요약해요. 한도는 100만 토큰에 이를 수 있어요.",

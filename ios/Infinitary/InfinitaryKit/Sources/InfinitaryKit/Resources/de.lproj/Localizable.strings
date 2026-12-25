@@ -407,6 +407,18 @@
 "accountsSignInNoAnswer" = "%1$@ hat nicht innerhalb einer Minute geantwortet, daher hat die Anmeldung nie begonnen. Versuch es noch einmal.";
 "accountsStopCommand" = "Befehl stoppen";
 "accountsUseSavedResetsSignInFirst" = "Codex ist noch nicht bei %1$@ angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.";
+"accountsVibeHealthProbeFailed" = "Mistral Vibe konnte nicht nach seiner Anmeldung gefragt werden.";
+"accountsVibeHealthUnreported" = "Mistral Vibe hat seinen Anmeldestatus nicht gemeldet.";
+"accountsVibeInstallLink" = "Mistral Vibe CLI installieren";
+"accountsVibeMissing" = "Mistral Vibe CLI (vibe-acp) ist auf %1$@ nicht installiert. Installiere es, um deinen Mistral-Vibe-Tarif hier zu nutzen.";
+"accountsVibeNotInstalled" = "Mistral Vibe ist nicht installiert";
+"accountsVibeRuntimeMissing" = "vibe-acp ist nicht installiert oder nicht in PATH (%1$@). Installiere Mistral Vibe (uv tool install mistral-vibe) oder setze VIBE_ACP_BIN auf die Binärdatei.";
+"accountsVibeSignIn" = "Bei Mistral Vibe anmelden.";
+"accountsVibeSignInPrompt" = "Schließe die Anmeldung bei Mistral Vibe im Browser ab.";
+"accountsVibeSignInUnavailable" = "Diese Mistral-Vibe-Binärdatei bietet keine Browser-Anmeldung. Führe vibe --setup in einem Terminal aus oder aktualisiere mistral-vibe.";
+"accountsVibeSignInUrlMissing" = "Mistral Vibe hat keine Browser-Anmeldeadresse zurückgegeben.";
+"accountsVibeSignedOut" = "Mistral Vibe ist nicht angemeldet. Melde dich in den Einstellungen bei Mistral Vibe an.";
+"accountsVibeSignedOutDetail" = "Mistral Vibe ist nicht angemeldet (%1$@). Melde dich in den Einstellungen bei Mistral Vibe an.";
 "activityMadeAPicture" = "Bild erstellt";
 "activityMadePicture" = "Bild erstellt: %1$@";
 "activityPanelLinesLabel" = "Aktivitätszeilen";
@@ -8440,6 +8452,7 @@
 "settingsSubscriptionsUseOnAll" = "Alle Projekte";
 "settingsSubscriptionsUseOnLegend" = "%1$@ verwenden für";
 "settingsSubscriptionsUseOnTagTitle" = "Nur für %1$@ verwendet";
+"settingsSubscriptionsWindowMonthly" = "Vibe-Tarif";
 "settingsSummaryPointAutomatic" = "Automatisch";
 "settingsSummaryPointDescriptionAutomatic" = "Deine Crew fasst eine Unterhaltung bei %1$@ Tokens zusammen, dein erster Offizier bei einer großen Crew später. Beide tun es früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.";
 "settingsSummaryPointDescriptionModelLimit" = "Dein erster Offizier und die Crew fassen eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.";

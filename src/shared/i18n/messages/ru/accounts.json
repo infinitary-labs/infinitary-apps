@@ -462,5 +462,17 @@
   "accountsSavedResetUsedChecking": "Использован сохранённый сброс аккаунта {account}. Infinitary снова проверяет его лимит.",
   "accountsSignInNoAnswer": "{name} не ответил за минуту, поэтому вход так и не начался. Попробуйте снова.",
   "accountsStopCommand": "Остановить команду",
-  "accountsUseSavedResetsSignInFirst": "Codex ещё не вошёл в аккаунт {account}, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex."
+  "accountsUseSavedResetsSignInFirst": "Codex ещё не вошёл в аккаунт {account}, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.",
+  "accountsVibeHealthProbeFailed": "Не удалось спросить Mistral Vibe о входе.",
+  "accountsVibeHealthUnreported": "Mistral Vibe не сообщил состояние входа.",
+  "accountsVibeInstallLink": "Установить Mistral Vibe CLI",
+  "accountsVibeMissing": "Mistral Vibe CLI (vibe-acp) не установлен на {here}. Установите его, чтобы использовать здесь тариф Mistral Vibe.",
+  "accountsVibeNotInstalled": "Mistral Vibe не установлен",
+  "accountsVibeRuntimeMissing": "vibe-acp не установлен или отсутствует в PATH ({detail}). Установите Mistral Vibe (uv tool install mistral-vibe) или укажите VIBE_ACP_BIN на бинарный файл.",
+  "accountsVibeSignIn": "Войдите в Mistral Vibe.",
+  "accountsVibeSignInPrompt": "Завершите вход в Mistral Vibe в браузере.",
+  "accountsVibeSignInUnavailable": "Этот бинарный файл Mistral Vibe не поддерживает вход через браузер. Выполните vibe --setup в терминале или обновите mistral-vibe.",
+  "accountsVibeSignInUrlMissing": "Mistral Vibe не вернул адрес для входа через браузер.",
+  "accountsVibeSignedOut": "Вход в Mistral Vibe не выполнен. Войдите в Mistral Vibe в настройках.",
+  "accountsVibeSignedOutDetail": "Вход в Mistral Vibe не выполнен ({detail}). Войдите в Mistral Vibe в настройках."
 }

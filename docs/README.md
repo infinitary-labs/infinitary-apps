@@ -133,6 +133,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `claude-model-probe.md`: the live Claude model-catalog probe.
 - `claude-renew-probe.md`: Claude's idle renewal through the client's own usage read.
 - `antigravity-client.md`: crewmates, never the first mate, on a Google AI plan through the Antigravity program the person installed: its sign-in, Google's terms, models and allowance.
+- `mistral-vibe.md`: crewmates, never the first mate, on a Mistral Vibe plan through the installed `vibe-acp` program: browser sign-in, prompt-free models and thinking levels, monthly allowance and the bridge-only action gate.
 - `codex-client.md`: using a saved Codex reset through the Codex CLI the person installed.
 - `web-search.md`: the Web search list, which source a crewmate's search uses, and what each source receives.
 - `image-generation.md`: the Image generation list, which crewmate is served `generate_image`, and what one picture sends to OpenAI through a Codex plan or to xAI through a Grok subscription.

@@ -1,4 +1,5 @@
 import { stat } from "node:fs/promises";
+import * as m from "@shared/i18n/messages.generated";
 import { hostEnv } from "../hostEnv";
 import { readSessionAttestation, type VibeAttestation } from "./account";
 import {
@@ -850,11 +851,7 @@ function describeFailure(
   }
   const message = error instanceof Error ? error.message : String(error);
   if (/ENOENT|not found/i.test(message)) {
-    return (
-      `vibe-acp is not installed or not on PATH (${message}). Install Mistral Vibe ` +
-      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
-      "(uv tool install mistral-vibe) or point VIBE_ACP_BIN at the binary."
-    );
+    return m.accountsVibeRuntimeMissing({ detail: message });
   }
   if (/auth|api key|sign in|credential|401/i.test(message)) {
     return (

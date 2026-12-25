@@ -454,5 +454,17 @@
   "accountsSavedResetUsedChecking": "Uma redefinição salva de {account} foi usada. O Infinitary está lendo a franquia de novo.",
   "accountsSignInNoAnswer": "{name} não respondeu em um minuto, então o login nem começou. Tente de novo.",
   "accountsStopCommand": "Parar o comando",
-  "accountsUseSavedResetsSignInFirst": "O Codex ainda não fez login em {account}, então “Usar redefinições salvas por conta própria” continua desligado. Ligue na linha da conta nas configurações para fazer login no Codex."
+  "accountsUseSavedResetsSignInFirst": "O Codex ainda não fez login em {account}, então “Usar redefinições salvas por conta própria” continua desligado. Ligue na linha da conta nas configurações para fazer login no Codex.",
+  "accountsVibeHealthProbeFailed": "Não foi possível perguntar ao Mistral Vibe sobre o login.",
+  "accountsVibeHealthUnreported": "O Mistral Vibe não informou o estado de login.",
+  "accountsVibeInstallLink": "Instalar o Mistral Vibe CLI",
+  "accountsVibeMissing": "O Mistral Vibe CLI (vibe-acp) não está instalado em {here}. Instale-o para usar aqui seu plano Mistral Vibe.",
+  "accountsVibeNotInstalled": "O Mistral Vibe não está instalado",
+  "accountsVibeRuntimeMissing": "O vibe-acp não está instalado ou não está no PATH ({detail}). Instale o Mistral Vibe (uv tool install mistral-vibe) ou aponte VIBE_ACP_BIN para o binário.",
+  "accountsVibeSignIn": "Entre no Mistral Vibe.",
+  "accountsVibeSignInPrompt": "Conclua o login no Mistral Vibe no seu navegador.",
+  "accountsVibeSignInUnavailable": "Este binário do Mistral Vibe não oferece login pelo navegador. Execute vibe --setup em um terminal ou atualize o mistral-vibe.",
+  "accountsVibeSignInUrlMissing": "O Mistral Vibe não retornou um endereço de login pelo navegador.",
+  "accountsVibeSignedOut": "O Mistral Vibe não está conectado. Entre no Mistral Vibe em Ajustes.",
+  "accountsVibeSignedOutDetail": "O Mistral Vibe não está conectado ({detail}). Entre no Mistral Vibe em Ajustes."
 }

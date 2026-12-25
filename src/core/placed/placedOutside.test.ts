@@ -1605,7 +1605,8 @@ function keptBy(
     busy = (error as Error).message;
   }
   if (!busy) throw new Error(`${bare} prints a busy reply rather than refusing it.`);
-  const running = render(any, { kind: "running", command: any }, []).trimEnd();
+  // Its help differs by command: the one that reads the answer is not told never to run again.
+  const [running = ""] = render(any, { kind: "running", command: any }, []).split("\nhelp");
   const shapes = [running, busy].map((words) => words.split(any).filter(Boolean));
   return {
     bare,

@@ -107,7 +107,7 @@ export function placePanelToolFor() {
     parameters: Type.Object({
       id: Type.Optional(
         Type.String({
-          description: "The extension's directory name",
+          description: "The extension's directory name; omit to place everything you changed",
         }),
       ),
     }),

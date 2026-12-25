@@ -1672,7 +1672,11 @@ A repair the app accepted under the kept approval, one its crewmate declared to 
 The confirmation is a new revision naming the one its author confirmed (`refreshOf`); a newer revision its author prepared and never confirmed stays theirs, and the merge is refused until they confirm it.
 While the approval waits in line or in a batch at the task's current version, its task is not stalled: the idle ladder raises no nudge, wake or stuck card for it, and its builder's conversation ends at the next idle boundary, the timeline saying so once, while the task keeps its branch, working copy, saved conversation, approval and story (`mergeInLine`, `CrewSessions.restBuilder`; `docs/report-sort.md`, "The idle ladder"); a change waiting in the host's own merge queue reads the same way.
 While it rests, news that asks nothing of it, such as a batch trial that did not start, goes to the timeline instead of opening the conversation; a host row that asks for work opens a fresh repair conversation instead, the end of a background job of its own reopens the conversation the record names, and the captain's words bring the builder back ("A repair of an approved change"; `CrewFacts.keepRestingQuiet`).
-Once the builder has a newer version, from a push the approval does not cover yet, its checked-out commit or an open review's assignment, the ladder climbs as for any idle crewmate (`docs/report-sort.md`, "The idle ladder").
+Once the builder has a newer version,
+from a push the approval does not cover yet,
+its checked-out commit or an open review's assignment,
+the ladder climbs as for any idle crewmate (`docs/report-sort.md`,
+"The idle ladder").
 A change that still has a pull request of its own joins the same way, and that pull request is closed with a note linking the batch once the batch merges (`Forge.closeWithNote`); one stacked on another branch joins only once that branch's work is already in, and while that branch is another change's in line it waits right behind that change (below).
 A story published on a pull request of the change's own that then closed without merging goes on as the pushed branch's: `open_change`, and `show_merge_card` through it, read that pull request by its number and, only where the host reads it closed and unmerged, clear the story's binding to it as they confirm the story on the branch (`releaseClosedStoryPull`); one still open stays the change's, and one merged, or one the host cannot read, refuses with nothing changed.
 The other way round, a story confirmed on the pushed branch and later published on a pull request of the change's own, stacked or not, is that pull request's: its merge card goes up once the newest revision is published and confirmed there at the version checked, and the confirmation on the branch the record still keeps decides nothing (`readyPresentation`, INF-14726).
@@ -2745,7 +2749,9 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   A merge card held for the read after the turn starts it at once (`CheckWatcher.readAfterTurn`), and a failed read counts as done (`afterTurnReadOwed`).
   A read that starts while the crewmate's turn or one of its background jobs runs (`working`) can miss a push that work still makes, so the read after that work ends is owed again.
   A reading at a new version arms a watch only when a check there is running or queued: none started, or only checks a person starts, arms none.
-  A reading at a version already recorded arms one too while a check of the version's own is running or queued, since nothing else would read its end (INF-18094); the app's batch check alone arms none.
+  A reading at a version already recorded arms one too while a check of the version's own is running or queued,
+  since nothing else would read its end (INF-18094);
+  the app's batch check alone arms none.
 - **A local-only change** (#483), once a merge card offered it (`readsLocal`), has nothing where a project lives to read: on the same ticks as a branch-only change, the watch reads the commit its working copy has checked out (`recordLocalTip`) and records it with the time of the reading as `TaskDelivery.localTip`, writing nothing when that commit is unchanged.
   A failed read holds nothing; what the reading holds back or takes off a merge card is in `docs/card-threads.md`, "A reworked merge card", and `docs/delivery-rigor.md`, "A card behind its change".
 - **Never stuck on one read** (INF-7527 part B): a read of a task that has not settled after five minutes (`REQUEST_QUIET_MS`) is let go and counts as a failed read, so a later pass reads the task again; its GitHub fetches that join the request signal are aborted then, and its late end clears no newer read's mark.

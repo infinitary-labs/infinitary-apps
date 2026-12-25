@@ -735,8 +735,9 @@ extension PhoneCards {
                 desk.built = .shell
                 deck.prepared = next.id
             }
+            // Two frames apart: what one part puts on screen is drawn a frame after it is built, never with the next one.
             for part in PhoneCardPart.allCases where part > desk.built {
-                guard await turn(17) else { return }
+                guard await turn(34) else { return }
                 desk.built = part
             }
             PhoneDraws.drew("prepared")

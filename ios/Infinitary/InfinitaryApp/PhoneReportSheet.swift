@@ -209,7 +209,7 @@ struct PhoneReportSheet: View {
 }
 
 /// What Report reaches from the keyboard: the shown card when a model wrote it, and the first mate's last reply.
-struct PhoneReportActions: @MainActor Equatable {
+struct PhoneReportActions: Equatable {
     let card: Bool
     let reply: Bool
     let home: PhoneHomeMenus

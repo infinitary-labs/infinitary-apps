@@ -125,6 +125,21 @@ struct PhoneCardPlaced: View, @MainActor Equatable {
     }
 }
 
+/// A card in the deck, which answers no alignment asked from outside it: the deck lines cards up by their top edges, and the
+/// question otherwise went down through every view in each card at every layout of Home.
+struct PhoneCardOwnLines: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first?.sizeThatFits(proposal) ?? .zero
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: proposal)
+    }
+    func explicitAlignment(of guide: HorizontalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews,
+                           cache: inout ()) -> CGFloat? { nil }
+    func explicitAlignment(of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews,
+                           cache: inout ()) -> CGFloat? { nil }
+}
+
 /// Hears each time the app's root (`app`), the workspace (`workspace`), the card stage (`cards`), the shown card's pane
 /// (`card`) or another card's (`next`) draws again, each time a card's pane (`made`) or a web view (`web`) is made, and when
 /// a finger takes the deck (`touch`), it rests (`landed`) and its next card is prepared (`prepare` to `prepared`), which

@@ -578,8 +578,8 @@ internal fun CardPage(
     val dark = LocalDark.current
     val drawn = LocalDrawn.current
     SideEffect { drawn(card.id) }
-    remember { drawn("page:${card.id}") }
-    if (keepsBody) remember { drawn("body:${card.id}") }
+    CountsMaking("page:${card.id}")
+    if (keepsBody) CountsMaking("body:${card.id}")
     val colorTheme = LocalColorTheme.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

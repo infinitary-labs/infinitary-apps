@@ -1,6 +1,7 @@
 package com.getinfinitary.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -26,3 +27,14 @@ internal fun <T, R> StateFlow<T>.collectPart(vararg keys: Any?, part: (T) -> R):
  * in. Only a test counts them.
  */
 internal val LocalDrawn = staticCompositionLocalOf<(String) -> Unit> { {} }
+
+/**
+ * Tells [LocalDrawn] of `what` once for as long as the caller keeps this place. A composable of its own: remembering the
+ * call's empty answer inside a card's page gave the shrunk release build a page Android's verifier refuses, and the app
+ * closed as it opened, which no test of the plain build sees.
+ */
+@Composable
+internal fun CountsMaking(what: String) {
+    val drawn = LocalDrawn.current
+    DisposableEffect(Unit) { drawn(what); onDispose {} }
+}

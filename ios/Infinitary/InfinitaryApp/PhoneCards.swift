@@ -319,8 +319,10 @@ struct PhoneCards<Content: View>: View {
                 // that starts a drag, in the same branch as the shown card, so that pane is the view that comes up.
                 if place.depth == 0 || (place.depth == 1 && (deck.holdsDeck || deck.prepared == place.id)) {
                     let shown = place.depth == 0
-                    cardPane(for: c, shown: shown, visible: shown && !moving && messageContext.cardsVisible,
-                             replyLeaves: leaves, inDeck: true)
+                    PhoneCardOwnLines {
+                        cardPane(for: c, shown: shown, visible: shown && !moving && messageContext.cardsVisible,
+                                 replyLeaves: leaves, inDeck: true)
+                    }
                         .modifier(PhoneCardDeckPlace(deck: deck, row: row, depth: place.depth, reduceMotion: reduceMotion,
                                                      rightToLeft: isRightToLeft))
                         .zIndex(shown ? 4 : 2)

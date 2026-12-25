@@ -107,7 +107,7 @@ struct PhoneCardShareMenuList: View {
 }
 
 /// What Share and From the link reach from the keyboard: the shown card's sheets.
-struct PhoneShareActions: @MainActor Equatable {
+struct PhoneShareActions: Equatable {
     let share: Bool
     let linkInput: Bool
     let home: PhoneHomeMenus

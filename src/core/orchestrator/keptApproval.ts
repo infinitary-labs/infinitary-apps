@@ -22,7 +22,6 @@ import { mergeHandoff } from "./draftHandoff";
 import {
   approvableOffer,
   candidateHead,
-  carryReplaced,
   carryUnsettled,
   endedAuthorization,
   FAILED_BATCH_NOTE,
@@ -39,6 +38,7 @@ import {
 } from "./mergeAuthorization";
 import { approvalOwner } from "./mergeIssuerWords";
 import { publicationRepo } from "./publicationRepo";
+import { carryReplaced } from "./replacedApprovals";
 import { readingBasesOf } from "./reviewCarry";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";

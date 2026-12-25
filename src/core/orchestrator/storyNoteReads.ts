@@ -7,12 +7,8 @@ import { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { HeldMergeFact } from "./heldMergeWake";
-import {
-  candidateHead,
-  endedByNewWork,
-  standingApprovals,
-  standingAuthorization,
-} from "./mergeAuthorization";
+import { candidateHead, standingApprovals, standingAuthorization } from "./mergeAuthorization";
+import { endedByNewWork } from "./replacedApprovals";
 import { storyNoteMergeReceipt } from "./settleCardFacts";
 import { contributionStatusLine, hasMergeLine, receiptMergedLine } from "./settleWords";
 import { taskContributesUpstream } from "./workShape";

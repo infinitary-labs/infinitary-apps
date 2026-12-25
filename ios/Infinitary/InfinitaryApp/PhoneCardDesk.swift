@@ -5,7 +5,7 @@ import SwiftUI
 /// What one card's pane reads and writes of its card besides the card itself, the same object for as long as Home shows
 /// (docs/ios.md, "What may run on the main thread"). A closure binding counts as changed at every redraw of the view that
 /// makes it, so four of them drew the whole card again whenever anything on Home did.
-@MainActor @Observable final class PhoneCardLink {
+@MainActor @Observable final class PhoneCardDesk {
     let id: String
     @ObservationIgnored private let session: ReadOnlySession
     /// INF-2565, the captain: "i don't think we should auto flip". A revision gives the card a new offer, so its pane is
@@ -28,21 +28,21 @@ import SwiftUI
     init(id: String, session: ReadOnlySession) { self.id = id; self.session = session }
 }
 
-/// Every card's link, made the first time Home draws the card. A link stays after its card leaves, since a press the
+/// Every card's desk, made the first time Home draws the card. A desk stays after its card leaves, since a press the
 /// computer refuses brings the card back with the photos it held.
-@MainActor final class PhoneCardLinks {
-    private var links: [String: PhoneCardLink] = [:]
+@MainActor final class PhoneCardDesks {
+    private var desks: [String: PhoneCardDesk] = [:]
 
-    func link(_ id: String, _ session: ReadOnlySession) -> PhoneCardLink {
-        if let link = links[id] { return link }
-        let link = PhoneCardLink(id: id, session: session)
-        links[id] = link
-        return link
+    func desk(_ id: String, _ session: ReadOnlySession) -> PhoneCardDesk {
+        if let desk = desks[id] { return desk }
+        let desk = PhoneCardDesk(id: id, session: session)
+        desks[id] = desk
+        return desk
     }
 
     /// A card off the stack comes back on its face.
     func turnBack(except ids: Set<String>) {
-        for (id, link) in links where !ids.contains(id) { link.side = PhoneCardSide() }
+        for (id, desk) in desks where !ids.contains(id) { desk.side = PhoneCardSide() }
     }
 }
 
@@ -51,7 +51,7 @@ extension PhoneCardPane: @MainActor Equatable {
     /// and what stays the same for as long as Home shows. What else the pane draws, it observes itself.
     static func == (a: Self, b: Self) -> Bool {
         a.shown == b.shown && a.visible == b.visible && a.replyLeaves == b.replyLeaves && a.session === b.session
-            && a.link === b.link && a.bodies === b.bodies && a.deckBridge === b.deckBridge && a.voice === b.voice && a.card == b.card
+            && a.desk === b.desk && a.bodies === b.bodies && a.deckBridge === b.deckBridge && a.voice === b.voice && a.card == b.card
     }
 }
 

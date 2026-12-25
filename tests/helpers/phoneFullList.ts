@@ -64,17 +64,18 @@ export function phoneFullList(core: Core) {
       // A thread message on the card named, or on one put aside that no phone shows.
       const thread = /^POST full-list-thread(?::(.+))?$/.exec(command);
       if (thread) {
-        cards.addMessage(thread[1] ?? raised[0].card, "crewmate", "I read the harbour log again.");
+        cards.addMessage(thread[1] ?? raised[FRONT].card, "crewmate", "I read the harbour log again.");
         return { ok: true };
       }
       switch (command) {
         case "POST full-list": {
           await clear();
+          // The oldest card leads Home's stack, so the ones a run decides come first.
+          const shown = Array.from({ length: FRONT }, () => raise(front()));
           for (const [n, kb] of BEHIND_KB.entries()) {
             const card = raise(LINE.repeat(Math.ceil((kb * 1000) / LINE.length)));
             if (n < ASIDE) cards.setMinimized(card, true);
           }
-          const shown = Array.from({ length: FRONT }, () => raise(front()));
           const list = await core.dispatch("inf:cards:list", []);
           return { shown, cards: list.length, bytes: Buffer.byteLength(JSON.stringify(list)) };
         }
@@ -84,7 +85,7 @@ export function phoneFullList(core: Core) {
         case "POST full-list-card":
           return { card: raise(front()) };
         case "POST full-list-line":
-          core.services.tasks.turns.recordReport(raised[0].task, {
+          core.services.tasks.turns.recordReport(raised[FRONT].task, {
             text: "Read the pier's own copy of the tide table and compared it line by line.",
             summary: "Compared the pier's tide table",
           });

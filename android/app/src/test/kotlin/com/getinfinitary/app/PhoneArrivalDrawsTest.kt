@@ -85,7 +85,7 @@ class PhoneArrivalDrawsTest : PhoneScreenFixture() {
             "text" to JsonPrimitive("Compared the pier's tide table."),
         )))
         assertEquals(emptySet<String>(), draws("an activity line",
-            { push(computer, "inf:event", PhoneJson.obj("type" to JsonPrimitive("task_report"), "taskId" to JsonPrimitive("t-1"))) },
+            { push(computer, "inf:event", PhoneJson.obj("type" to JsonPrimitive("task_event"), "taskId" to JsonPrimitive("t-1"), "feed" to JsonPrimitive(true))) },
             { computer.answer(JsonArray(home)); session.feed.value == served[PhoneContract.feed] }))
         assertEquals(emptySet<String>(), draws("a message on another card",
             { push(computer, "inf:cards:thread", thread("c-elsewhere", "Read the harbour log.")) }, { session.threads.value.containsKey("c-elsewhere") }))

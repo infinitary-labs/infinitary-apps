@@ -67,7 +67,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneReport.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardWords.generated.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCards.swift",
-    "ios/Infinitary/InfinitaryApp/PhoneCardLink.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneCardDesk.swift",
     // The timed run's readings, which only its own switch starts (InfinitaryApp.swift).
     "ios/Infinitary/InfinitaryApp/PhoneHoldProbe.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardSignals.swift",

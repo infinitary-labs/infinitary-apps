@@ -1231,15 +1231,15 @@ extension PhoneCards {
             if session.cardDrafts.words[cardID]?.trimmingCharacters(in: .whitespacesAndNewlines) == prepared.words {
                 session.cardDrafts.type(cardID, words: "")
             }
-            if !prepared.photos.isEmpty { links.link(cardID, session).photos = [] }
+            if !prepared.photos.isEmpty { desks.desk(cardID, session).photos = [] }
             if !prepared.notes.isEmpty { session.cardDrafts.note(cardID, notes: []) }
         }
         let restore: (@MainActor () -> Void)? = prepared.clearsDraft ? { @MainActor in
             if !prepared.words.isEmpty && (session.cardDrafts.words[cardID]?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) {
                 session.cardDrafts.type(cardID, words: prepared.words)
             }
-            if !prepared.photos.isEmpty && links.link(cardID, session).photos.isEmpty {
-                links.link(cardID, session).photos = prepared.photos
+            if !prepared.photos.isEmpty && desks.desk(cardID, session).photos.isEmpty {
+                desks.desk(cardID, session).photos = prepared.photos
             }
             if !prepared.notes.isEmpty && (session.cardDrafts.notes[cardID]?.isEmpty ?? true) {
                 session.cardDrafts.note(cardID, notes: prepared.notes)

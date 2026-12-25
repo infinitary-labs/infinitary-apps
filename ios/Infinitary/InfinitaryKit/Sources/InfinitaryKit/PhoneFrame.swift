@@ -76,7 +76,7 @@ struct PhoneFrame: Sendable {
             return wrap(result)
         }
         switch (channel, pushed) {
-        case ("inf:cards", true), (PhoneContract.cards, false): 
+        case ("inf:cards", true), (PhoneContract.cards, false):
             let known = Dictionary(held.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             return decoded([PhoneCard].self) { cards in .cards(cards.map { card in known[card.id].flatMap { $0 == card ? $0 : nil } ?? card }) }
         case ("inf:tasks", true), (PhoneRequest.board.rawValue, false): return decoded(PhoneBoard.self, Payload.board)

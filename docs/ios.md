@@ -237,7 +237,7 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
 - **Work words out once.** Finding a card's saved words searches its whole body, so a card's title, labels and endings are worked out where the card is decoded and kept with it for each language (`PhoneCardWorded`); no view searches a body.
 - **Keep what did not change.** Each push carries every open card; one equal to the card the session holds stays the one held, with its words (`PhoneFrame.decode`'s `held`).
   The session keeps the open list and Home's row as values of their own (`openStack`, `stack`) and each card's thread apart (`thread(_:)`), so Observation tells a view only of a change to what it reads.
-- **Hand a view steady things.** A closure binding counts as changed at every redraw of the view that makes it, so a card's pane takes one object for its card's side, field, photos and notes, the same for as long as Home shows (`PhoneCardLink`), and is `Equatable`: SwiftUI skips a pane whose card, place and objects are the same.
+- **Hand a view steady things.** A closure binding counts as changed at every redraw of the view that makes it, so a card's pane takes one object for its card's side, field, photos and notes, the same for as long as Home shows (`PhoneCardDesk`), and is `Equatable`: SwiftUI skips a pane whose card, place and objects are the same.
   A value a pane draws must be in that comparison or observed by the pane itself; its callbacks are in neither, so they read only the card and what never changes.
 - **Wait for nothing.** The Keychain and iOS's widget service answer from other processes, so the widget's record is saved on a queue of its own ("The Home Screen widget").
 

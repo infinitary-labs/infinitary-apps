@@ -42,8 +42,7 @@ import {
  * (INF-17739, the captain's pick "Repeat on GitHub, start now", which replaces his INF-2273 override for these
  * files). Only a file Linux cannot prove also keeps three local rounds: a Mac-listed one, a Windows-only one or one of
  * `LINUX_SKIPS`. An unedited direct importer or literal path reader (INF-2394 measure 3) runs once in the branch
- * check, or once locally when it is Mac-listed or a probe, which that check leaves out; a data file counts as part of
- * the module importing it (INF-2426), and so does served text such as the generated runbook fallback (INF-2925).
+ * check, a probe included, or once locally when it is Mac-listed; a data file counts as part of the module importing it (INF-2426), and so does served text such as the generated runbook fallback (INF-2925).
  *
  *   node scripts/unit-repeats.ts [--base <ref>] [--head <ref>] [--workers <n>] [--shard <index/count>] [--full] [--run]
  *     (what still runs locally; a full pass is kept in the working copy's git folder, and a later run, unless --full,
@@ -56,9 +55,9 @@ import {
  *     REACH_PARTS_AT_ONCE, as the job matrix that runs them)
  *   node scripts/unit-repeats.ts --reach [--base <ref>] --windows   (the journeys list job: the selected files
  *     windows.yml's tests job runs, as its `tests` output, for the branch check's Windows job)
- *   node scripts/unit-repeats.ts --edited --root <checkout> [--base <ref>] --all-parts | --part <index>/<count> --run
- *     (ci.yml's `edited_rounds` request: only the edited files' rounds, of another checkout's version, so a branch
- *     pushed before the branch check ran them needs no new push)
+ *   node scripts/unit-repeats.ts --owed --root <checkout> [--base <ref>] --all-parts | --part <index>/<count> --run
+ *     (ci.yml's `edited_rounds` request, for another checkout's version: only the edited files' rounds and the
+ *     unedited probes, what a branch check from before INF-17739 left to local rounds, so its branch needs no new push)
  *
  * The existing changed-path reader owns selection. Fresh rounds stop at the
  * first failure or interruption, without retries. An unreadable base fails.
@@ -96,10 +95,15 @@ export const LINUX_SKIPS: Readonly<Record<string, string>> = {
     "needs a policy file only installed-browser-policy.yml writes",
 };
 
-/** Why no hosted Linux round proves all of this file, or undefined when one does. */
-export function linuxCannotProve(file: string, root = ROOT): string | undefined {
+const WINDOWS_ONLY: ReadonlySet<string> = new Set(windowsOnlyTests(ROOT));
+
+/**
+ * Why no hosted Linux round proves all of this file, or undefined when one does. The lists are this script's own, never
+ * those of the version under `--root`, which may be older than a list.
+ */
+export function linuxCannotProve(file: string): string | undefined {
   if (MAC_LISTED.has(file)) return "needs a Mac: scripts/mac-unit-tests.ts lists it";
-  if (windowsOnlyTests(root).includes(file))
+  if (WINDOWS_ONLY.has(file))
     return "its Windows cases run only on Windows: the branch check's Windows job runs them once";
   return LINUX_SKIPS[file];
 }
@@ -112,15 +116,14 @@ export function selectLocalUnits(
 ): LocalPick {
   const edited = selectRepeats(changed, (file) => existsSync(join(root, file)));
   const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch);
-  const staysLocal = (file: string) => MAC_LISTED.has(file) || PROBE_LISTED.has(file);
-  const once = readers.filter(staysLocal);
-  const repeat = edited.repeat.filter((file) => linuxCannotProve(file, root) !== undefined);
+  const once = readers.filter((file) => MAC_LISTED.has(file));
+  const repeat = edited.repeat.filter((file) => linuxCannotProve(file) !== undefined);
   return {
     repeat,
     once,
-    onMac: [...edited.onMac, ...once.filter((file) => MAC_LISTED.has(file))].sort(),
+    onMac: [...edited.onMac, ...once].sort(),
     hostedRounds: edited.repeat.filter((file) => !repeat.includes(file)),
-    toBranchCheck: readers.filter((file) => !staysLocal(file)),
+    toBranchCheck: readers.filter((file) => !MAC_LISTED.has(file)),
   };
 }
 
@@ -134,12 +137,13 @@ export function selectLocalUnits(
  * change to src/shared/cards.ts alone reached twelve browser tests and ran
  * none (INF-2999). Naming a project costs a round with no file of it
  * nothing, and the step before installs the Chromium the browser one draws in.
- * Three kinds of unedited reader stay with another run, listed apart with
- * where each runs: a Mac-listed one with the crewmate's local round, a probe
- * with that round and main's full check, since it can fail with no code change
- * (docs/test-cohorts.md, "Probes"), and a browser file with the browser step
- * when the change touches the renderer or its browser tests, since that step
- * then runs every browser file.
+ * An unedited probe that reads a changed file runs here as well (INF-17739):
+ * every change adds a release note, which tests/release-notes.test.ts reads,
+ * so leaving probes to a local round kept every change in the Mac's line.
+ * Two kinds of unedited reader stay with another run, listed apart with
+ * where each runs: a Mac-listed one with the crewmate's local round, and a
+ * browser file with the browser step when the change touches the renderer or
+ * its browser tests, since that step then runs every browser file.
  */
 export const REACH_PROJECTS = ["pure", "unit", "unit-isolated", "integration", "probe", "browser"];
 
@@ -168,19 +172,16 @@ export function selectLinuxReach(
   // at worst a browser file runs in both steps, and never in neither.
   const browserStep = prRuns(changed).browser;
   const reach: LinuxReach = { run: [], repeat: [], elsewhere: [], windows: [] };
-  const windowsOnly = new Set(windowsOnlyTests(root));
   const edited = new Set(selectRepeats(changed, (file) => existsSync(join(root, file))).repeat);
   const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch);
   for (const file of [...new Set([...edited, ...readers])].toSorted()) {
-    if (windowsOnly.has(file)) reach.windows.push(file);
+    if (WINDOWS_ONLY.has(file)) reach.windows.push(file);
     // Linux runs every file, a Mac-listed one's portable cases included
     // (scripts/mac-unit-tests.ts), so an edited one runs here too: #1420's
     // edited tests/run-temp-root.test.ts is Mac-listed and failed on Linux.
     if (edited.has(file)) reach.repeat.push(file);
     else if (MAC_LISTED.has(file))
       reach.elsewhere.push({ file, where: "needs a Mac: the crewmate's local round" });
-    else if (PROBE_LISTED.has(file))
-      reach.elsewhere.push({ file, where: "a probe: the crewmate's local round, and main's full check" });
     else if (file.startsWith("tests/browser/") && browserStep)
       reach.elsewhere.push({
         file,
@@ -189,6 +190,11 @@ export function selectLinuxReach(
     else reach.run.push(file);
   }
   return reach;
+}
+
+/** What a branch check from before INF-17739 left to local rounds: the edited files' rounds and the unedited probes. */
+export function owedRounds({ run, repeat, windows }: LinuxReach): LinuxReach {
+  return { run: run.filter((file) => PROBE_LISTED.has(file)), repeat, elsewhere: [], windows };
 }
 
 /**
@@ -458,11 +464,11 @@ export function runEditedRounds(
         .map(({ name }) => relative(root, name)),
     );
     const skipped = files.filter((file) => !proved.has(file));
-    const unlisted = skipped.filter((file) => linuxCannotProve(file, root) === undefined);
+    const unlisted = skipped.filter((file) => linuxCannotProve(file) === undefined);
     if (skipped.length > 0)
       report([
         "No case of these edited files passed on Linux, so these rounds do not prove them:",
-        ...skipped.map((file) => `- \`${file}\` (${linuxCannotProve(file, root) ?? "no list says why"})`),
+        ...skipped.map((file) => `- \`${file}\` (${linuxCannotProve(file) ?? "no list says why"})`),
       ]);
     if (unlisted.length > 0) {
       report([
@@ -616,7 +622,7 @@ export function summaryLines(
         ];
   lines.push(
     "",
-    "Unedited direct importers and literal path readers the branch check leaves out, Mac-listed ones and probes, run once locally (no transitive reach):",
+    "Unedited direct importers and literal path readers that need a Mac run once locally (no transitive reach):",
     ...once.map((file) => `- \`${file}\``),
   );
   if (onMac.length > 0)
@@ -718,16 +724,10 @@ async function main(): Promise<void> {
         { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
       )
     : "";
-  const editedOnly = args.includes("--edited");
-  if (editedOnly || args.includes("--reach")) {
-    const reach = editedOnly
-      ? {
-          run: [],
-          repeat: selectRepeats(changed, (file) => existsSync(join(root, file))).repeat,
-          elsewhere: [],
-          windows: [],
-        }
-      : selectLinuxReach(changed, root, lockfilePatch);
+  const owed = args.includes("--owed");
+  if (owed || args.includes("--reach")) {
+    const whole = selectLinuxReach(changed, root, lockfilePatch);
+    const reach = owed ? owedRounds(whole) : whole;
     const { run, repeat, elsewhere, windows } = reach;
     if (args.includes("--windows")) {
       console.log(
@@ -788,7 +788,7 @@ async function main(): Promise<void> {
     const lines = [
       `Edited test files since ${base}, ${REPEATS} rounds in CI:`,
       ...repeat.map((file) => {
-        const why = linuxCannotProve(file, root);
+        const why = linuxCannotProve(file);
         return `- \`${file}\`${why ? ` (keeps its local rounds too: ${why})` : ""}`;
       }),
     ];

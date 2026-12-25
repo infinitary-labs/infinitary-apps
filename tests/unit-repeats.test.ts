@@ -17,6 +17,7 @@ import {
   laterParts,
   localRunNeeds,
   needsPart,
+  owedRounds,
   partMatrix,
   REACH_PART_FLOOR,
   REACH_PART_SECONDS,
@@ -350,7 +351,7 @@ describe("what stays local beside the branch check", () => {
   const [macListed = ""] = MAC_UNIT_FILES;
   const [linuxSkipped = ""] = Object.keys(LINUX_SKIPS);
   const windowsOnly = "src/main/awakeHold.windows.integration.test.ts";
-  const localFiles = new Set<string>([...MAC_UNIT_FILES, ...PROBE_FILES]);
+  const localFiles = new Set<string>(MAC_UNIT_FILES);
 
   it("keeps local rounds for an edited file Linux cannot prove, and for no other, a probe included", () => {
     const probe = ["tests", "release-notes.test.ts"].join("/");
@@ -434,16 +435,28 @@ describe("the pull request's direct-reader round", () => {
     expect(run).toContain("tests/release-workflows-pr-checks.test.ts");
   });
 
-  // A probe can fail with no code change, so main's full check runs every one
-  // (docs/test-cohorts.md, "Probes"). The paths are joined so this file does
-  // not read them itself.
-  it("lists a probe reader apart, with where it runs", () => {
-    const { run, elsewhere } = selectLinuxReach([["scripts", "release-notes.ts"].join("/")]);
-    expect(elsewhere).toContainEqual({
-      file: "tests/release-notes.test.ts",
-      where: "a probe: the crewmate's local round, and main's full check",
-    });
-    expect(run).not.toContain("tests/release-notes.test.ts");
+  // INF-17739: every change adds a release note, which this probe reads, so a
+  // probe left to a local round kept every change in the Mac's line. The paths
+  // are joined so this file does not read them itself.
+  it("runs an unedited probe that reads a changed file, once", () => {
+    const { run, repeat, elsewhere } = selectLinuxReach([
+      ["scripts", "release-notes.ts"].join("/"),
+    ]);
+    const probe = ["tests", "release-notes.test.ts"].join("/");
+    expect(run).toContain(probe);
+    expect(repeat).toEqual([]);
+    expect(elsewhere.map(({ file }) => file)).not.toContain(probe);
+  });
+
+  // INF-17739: a version pushed before owes only what its own branch check left out.
+  it("asks of an earlier version its edited files' rounds and the probes it reaches", () => {
+    const edited = "src/shared/actions.test.ts";
+    const whole = selectLinuxReach([edited, ["scripts", "release-notes.ts"].join("/")]);
+    const owed = owedRounds(whole);
+    expect(owed.repeat).toEqual([edited]);
+    expect(owed.run).toContain(["tests", "release-notes.test.ts"].join("/"));
+    for (const file of owed.run) expect(PROBE_FILES).toContain(file);
+    expect(whole.run.length).toBeGreaterThan(owed.run.length);
   });
 
   // INF-2999: two changes on main edited src/shared/cards.ts and no renderer

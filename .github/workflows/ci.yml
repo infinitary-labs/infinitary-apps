@@ -85,7 +85,7 @@ on:
       # marks that version with the result (docs/testing.md, "Edited tests of
       # a version already pushed").
       edited_rounds:
-        description: Run only the three rounds of the test files this full commit edits, and mark that commit with the result
+        description: Run only the edited tests' three rounds, and the probes reached, of this full commit, and mark that commit
         required: false
         type: string
         default: ""
@@ -378,7 +378,7 @@ jobs:
       # GitHub"), and the unedited unit, integration and browser tests that
       # import or read each changed file run once (scripts/unit-reach.ts
       # directUnitReach), so a break fails here, not in the merge batch or
-      # main's full check (INF-2478, INF-2999). An unedited probe or
+      # main's full check (INF-2478, INF-2999). An unedited
       # Mac-listed reader, or an unedited browser file when browser-tests runs
       # every one, is listed with the run that owns it, and a selected file
       # that did not run, or an edited one none of whose cases ran for no
@@ -608,7 +608,8 @@ jobs:
         timeout-minutes: 60
 
   # A request's `edited_rounds`: the three rounds of the test files one pushed
-  # version edits, for a branch whose own branch check predates them. The
+  # version edits, and one of the probes it reaches, for a branch whose own
+  # branch check predates them. The
   # version's tests, settings and packages run under this run's scripts, so
   # the branch needs no rebase and keeps every check it already passed.
   edited-rounds-list:
@@ -652,7 +653,7 @@ jobs:
           done
           git checkout -q --force --detach "$GITHUB_SHA"
           mkdir "$RUNNER_TEMP/rounds"
-          git archive HEAD scripts src tests/helpers | tar -x -C "$RUNNER_TEMP/rounds"
+          git archive HEAD scripts src tests/helpers .github/windows-tests | tar -x -C "$RUNNER_TEMP/rounds"
           ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/rounds/node_modules"
           git checkout -q --force --detach "$VERSION"
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
@@ -685,7 +686,7 @@ jobs:
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       - name: Count the parts of the edited test files
         id: parts
-        run: node "$RUNNER_TEMP/rounds/scripts/unit-repeats.ts" --edited --root "$GITHUB_WORKSPACE" --base "$CHANGE_BASE" --all-parts
+        run: node "$RUNNER_TEMP/rounds/scripts/unit-repeats.ts" --owed --root "$GITHUB_WORKSPACE" --base "$CHANGE_BASE" --all-parts
 
   # One machine per part, as the tests a change reaches.
   edited-rounds:
@@ -718,7 +719,7 @@ jobs:
       - name: Edited test files, three rounds
         env:
           PART: ${{ matrix.part }}/${{ matrix.parts }}
-        run: node "$RUNNER_TEMP/rounds/scripts/unit-repeats.ts" --edited --root "$GITHUB_WORKSPACE" --base "$CHANGE_BASE" --part "$PART" --run
+        run: node "$RUNNER_TEMP/rounds/scripts/unit-repeats.ts" --owed --root "$GITHUB_WORKSPACE" --base "$CHANGE_BASE" --part "$PART" --run
         timeout-minutes: 60
 
   # Settles the version's status whatever happened, so a cancelled or broken
@@ -749,7 +750,7 @@ jobs:
                 ? `Run ${context.runId} did not pass every round`
                 : process.env.PARTS
                   ? `Run ${context.runId} passed three rounds of each test file this version edits`
-                  : 'This version edits no test file',
+                  : 'This version edits no test file and reaches no probe',
               target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
             });
 

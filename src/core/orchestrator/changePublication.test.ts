@@ -1271,7 +1271,7 @@ describe("an upstream contribution asked for as a draft", () => {
   class DraftForge extends FakeForge {
     override async openChange(input: Parameters<FakeForge["openChange"]>[0]) {
       const change = await super.openChange(input);
-      this.change = { ...change, draft: input.draft === true };
+      this.change = { ...change, body: input.body, draft: input.draft === true };
       return this.change;
     }
   }
@@ -1332,6 +1332,44 @@ describe("an upstream contribution asked for as a draft", () => {
       await ready.service.publication.open("ab12cd34", { title: "fix: t", body: "b", draft: true }),
     ).toBe(DRAFT_OPEN_WORDS.alreadyReady("#23"));
     expect(writes(ready.forge)).toEqual([]);
+  });
+
+  it("keeps the asked draft's number when the saved story's read-back fails after it opened", async () => {
+    const { forge, tasks, service, readHead } = await contribution(null);
+    const story = storyFixture();
+    Object.assign(forge, {
+      attachments: {
+        destination: async () => story.destination,
+        upload: async () => {
+          throw new Error("No upload expected");
+        },
+      },
+      branchHead: async () => story.head,
+    });
+    forge.opened = { ...forge.opened, headSha: story.head };
+    readHead.mockResolvedValue(story.head);
+    tasks.delivery.updateChangePresentation("ab12cd34", () => ({
+      revisions: [story],
+      receipts: [],
+    }));
+    const opening = forge.openChange.bind(forge);
+    forge.openChange = async (input) => {
+      const opened = await opening(input);
+      forge.fail.changeFor = new ForgeError(
+        "transient",
+        "GitHub answered 502 to GET /repos/examples/project/pulls/42",
+      );
+      forge.failChangeForTimes = 1;
+      return opened;
+    };
+    const said = await service.publication.open("ab12cd34", {
+      title: "fix: ship it",
+      presentation: 1,
+      draft: true,
+    });
+    expect(said).not.toContain(DRAFT_OPEN_WORDS.kept);
+    expect(forge.drafts).toEqual([true]);
+    expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toBe(42);
   });
 
   it("stays a draft once a prerequisite publication's proof and review would mark it ready", async () => {

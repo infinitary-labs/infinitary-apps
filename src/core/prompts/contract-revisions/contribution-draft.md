@@ -7,4 +7,4 @@ The host opens the request as a draft through the same saved-story publisher, ke
 Outside an upstream contribution, or onto its request already open and ready, the answer says nothing was sent and when `draft` applies (`DRAFT_OPEN_WORDS`, `src/core/orchestrator/changePublication.ts`).
 A computer that runs work refuses `draft` to an older home, which would open the request ready, and says nothing was sent (`src/shared/contract-changes/open-change-draft.md`).
 No first mate text changes, and no served sentence is removed or altered.
-The parameter adds 43 tokens to each crewmate's fixed context on Pi and on Claude (a direct-pr Careful crewmate on Claude goes from 32,997 to 33,040 against its 33,792 budget).
+The parameter adds 43 tokens to each crewmate's fixed context on Pi and on Claude (a direct-pr Careful crewmate on Claude goes from 33,728 to 33,771 against its 33,792 budget).

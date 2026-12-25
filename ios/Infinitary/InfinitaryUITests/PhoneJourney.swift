@@ -100,19 +100,30 @@ import XCTest
     /// of the screen that holds still, draws differently than it did before the change, and settles; INF-1537 then
     /// confirms the whole screen draws the requested appearance before the picture is kept. Its first match is read,
     /// since a line such as Activity's can repeat.
-    func appearances(_ name: String, showing element: XCUIElement, activeWindow: Bool = false) async throws {
+    ///
+    /// A keyboard keeps the look it came up with, so one left up through the change stays light under a dark screen. A
+    /// step whose element shows only while `typing` holds the focus names that field, which is focused afresh in each look.
+    func appearances(_ name: String, showing element: XCUIElement, activeWindow: Bool = false, typing: XCUIElement? = nil) async throws {
         let shown = element.firstMatch
         let window = activeWindow ? app.windows.firstMatch : nil
         let light = waitForRedraw(shown, from: nil, window: window)
         picture(name, screenshot: try appearancePicture(name, dark: false, activeWindow: activeWindow))
         _ = try await home("display-dark", budget: displayBudget)
         app.activate()
+        if let typing { try await focusAfresh(typing) }
         let dark = waitForRedraw(shown, from: light, window: window)
         picture(name + "-dark", screenshot: try appearancePicture(name + "-dark", dark: true, activeWindow: activeWindow))
         _ = try await home("display-light", budget: displayBudget)
         app.activate()
+        if let typing { try await focusAfresh(typing) }
         _ = waitForRedraw(shown, from: dark, window: window)
         _ = try appearancePicture(name + "-restored", dark: false, activeWindow: activeWindow)
+    }
+
+    /// Puts the keyboard away and brings it up again on `field`, so it draws in the appearance the screen has now.
+    private func focusAfresh(_ field: XCUIElement) async throws {
+        if app.keyboards.firstMatch.exists { try await dismissKeyboardForProbe() }
+        focusForPhoneTyping(field, in: app)
     }
 
     /// The whole screen draws `dark` or light without a change of the simulator's own appearance, as when the app's
@@ -436,6 +447,9 @@ import XCTest
         XCTAssertTrue(app.staticTexts["last-turn-you"].waitForPresence(timeout: 10))
         return fixture
     }
+
+    /// The message box on an iPhone, where the last turn beside a card shows only while the box is focused; nil on an iPad.
+    var boxShowingLastTurn: XCUIElement? { UIDevice.current.userInterfaceIdiom == .phone ? keyboardInput("message-box") : nil }
 
     /// With a card on an iPhone's one column the last turn shows only while the message box is focused (docs/ios.md,
     /// "Reading a card nearly full screen"); with no card a focused box shows it too, so a step may call this either way.

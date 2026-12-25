@@ -301,6 +301,8 @@ extension PhoneJourney {
         XCTAssertTrue(older.waitForPresence(timeout: 10), "The press before it is the older round, not the message: \(app.debugDescription)")
         XCTAssertTrue(older.label.contains(chart), "The older round names the first card pressed")
         XCTAssertFalse(app.staticTexts["last-turn-older-you"].exists, "The message before both presses leaves the strip")
+        // No card is up, so the strip shows without the keyboard an earlier step left, which would stay light in the dark.
+        if app.keyboards.firstMatch.exists { try await dismissKeyboardForProbe() }
         try await appearances("strip-two-card-rounds", showing: older)
         for (command, words, message) in [("conversation-crew-card", "Chart the south channel next.", false),
                                           ("conversation-mate-card", "Move it to Monday.", true)] {
@@ -324,19 +326,21 @@ extension PhoneJourney {
             XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "isEnabled == true"), object: send, timeout: 20), .completed,
                            app.debugDescription)
             tapOnPhone(send)
+            // The card stays up after a line typed under it.
+            focusBoxForLastTurn()
             XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label CONTAINS %@", cardTitle), object: newest, timeout: 15), .completed,
                            "The line typed under \(cardTitle) is the newest round: \(app.debugDescription)")
             XCTAssertEqual(app.buttons["last-turn-you"].label, words, "The round shows the typed words")
             let line = app.descendants(matching: .any)["last-turn-reply"]
             if message {
                 XCTAssertTrue(line.waitForPresence(timeout: 10), "A line under the first mate's own card keeps its reply line")
-                try await appearances("strip-typed-under-card", showing: newest)
+                try await appearances("strip-typed-under-card", showing: newest, typing: boxShowingLastTurn)
             } else {
                 XCTAssertFalse(line.exists, "A line under a crewmate's card is no message and has no reply line")
                 let working = app.descendants(matching: .any)["last-turn-card-working"]
                 let spun = working.waitForPresence(timeout: 20)
                 // Taken before the check, so a run without the mark still keeps its picture.
-                try await appearances("strip-card-working", showing: newest)
+                try await appearances("strip-card-working", showing: newest, typing: boxShowingLastTurn)
                 XCTAssertTrue(spun, "While the first mate works, the card round starts with its mark: \(app.debugDescription)")
                 let column = verifyCardRowPlaces(name: newest, answer: app.buttons["last-turn-you"])
                 XCTAssertLessThanOrEqual(working.frame.maxX, column.minX + 24,
@@ -526,7 +530,7 @@ extension PhoneJourney {
 
         let revert = app.buttons["last-turn-revert"]
         XCTAssertTrue(revert.waitForPresence(timeout: 15), "The replacement can be taken back too: \(app.debugDescription)")
-        try await appearances("last-turn-revert", showing: revert)
+        try await appearances("last-turn-revert", showing: revert, typing: boxShowingLastTurn)
         tapOnPhone(revert)
         XCTAssertTrue(app.staticTexts["last-turn-reverted"].waitForPresence(timeout: 10), "The message reads Reverted at the tap: \(app.debugDescription)")
         XCTAssertTrue(revert.waitForAbsence(timeout: 10), "Once taken back the icon leaves")

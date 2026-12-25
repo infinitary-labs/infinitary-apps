@@ -30,6 +30,7 @@ import { crewHoldWays, idleStallWays } from "./holds";
 import { AccountHolds, type AccountServeability, type TaskAccount } from "./idleAccountHolds";
 import { idleCardFacts } from "./idleCardFacts";
 import { DependencySteers, type TaskWait } from "./idleDependencySteers";
+import { IdlePass } from "./idlePass";
 import { raiseStallCard } from "./idleStallCard";
 import { stallCardId, stallCardTitle } from "./idleStallCardNames";
 import { finishedOpenOnce, finishedOpenWake, idleNudge, type WakeNote } from "./idleWakes";
@@ -107,8 +108,6 @@ export const STILL_DOWN_MS = 15 * 60 * 1000;
  * wake for a task that reported finished and is still open an hour later").
  */
 export const FINISHED_OPEN_MS = 60 * 60 * 1000;
-/** How many started tasks the boot sweep reconciles on one turn of the main thread (`reconcileIdleInTurns`). */
-const STARTED_PAGE = 5;
 
 function waitingFact(waiting: WakeNote[]): { waiting?: WakeNote[] } {
   return waiting.length > 0 ? { waiting } : {};
@@ -312,8 +311,8 @@ export class IdleLadder {
   /** One wake per computer for a lost connection to the provider; the turns record it, the ladder reads it. */
   readonly computerOutages = new ComputerOutages();
 
-  /** The idle clocks the pass under way starts, written together as it ends (`reconcileIdle`). */
-  private clocksToStart: string[] | undefined;
+  /** The pass over every live task (`idlePass.ts`). */
+  private readonly pass: IdlePass;
 
   constructor(private readonly host: IdleLadderHost) {
     this.owners = new WaitOwners(
@@ -324,6 +323,10 @@ export class IdleLadder {
     this.nextMove = new NextMove(host, this.owners, STALL_WAKE_MS, IDLE_IGNORED_MS);
     this.steers = new DependencySteers(host, (record) => this.liveWaits(record));
     this.accountHolds = new AccountHolds(host);
+    this.pass = new IdlePass(host, this.nextMove, {
+      checkCutOffs: () => this.checkCutOffs(),
+      reconcileTask: (taskId, now) => this.reconcileIdleTask(taskId, now),
+    });
   }
 
   heldMerge(record: TaskRecord | undefined): HeldMergeFact | undefined {
@@ -829,81 +832,12 @@ export class IdleLadder {
    * situation. Nothing here closes, lands or discards anything.
    */
   reconcileIdle(now: number): void {
-    // One projection per pass: each witness re-reads its task, and each
-    // read composed the whole record again, its saved delivery facts
-    // parsed anew each time (INF-3412). A write inside clears it.
-    this.host.tasks.readProjection(() => {
-      // Every live task: the started ones the loop reads, and the open parts,
-      // their parents and the work waiting on them the next-move check reads.
-      const live = [...this.host.tasks.listOpen(), ...this.host.tasks.listActive()].map(
-        (record) => record.id,
-      );
-      this.host.tasks.readAhead(live);
-      this.checkCutOffs();
-      const started = this.host.tasks.listActive().map((record) => record.id);
-      this.reconcileStarted(started, now, () => {
-        // Any write, even one that changes nothing, clears what the pass read
-        // ahead, and the check would then read every open part again row by
-        // row. A task's reconcile above may write, so the check reads ahead
-        // again, which reads only what a write cleared. It runs before the
-        // clocks' commit for the same reason (INF-15995); it reads no idle
-        // clock, so it sees the same record either way.
-        this.host.tasks.readAhead(live);
-        this.nextMove.reconcile(now);
-      });
-    });
+    this.pass.run(now);
   }
 
-  /**
-   * The boot sweep's pass: `reconcileIdle` a page of tasks at a time, each on
-   * a turn of the main thread that `nextTurn` settles on. In one turn, the
-   * first pass over a record of 1,600 live tasks held the main thread about
-   * 0.15 s with the record in memory (INF-17647). Each page reads its tasks
-   * as they stand on its turn, so what moved since the sweep began is read
-   * as the minute's pass would read it.
-   */
-  async reconcileIdleInTurns(now: () => number, nextTurn: () => Promise<void>): Promise<void> {
-    const tasks = this.host.tasks;
-    tasks.readProjection(() => this.checkCutOffs());
-    const started = tasks.listActive().map((record) => record.id);
-    for (let from = 0; from < started.length; from += STARTED_PAGE) {
-      await nextTurn();
-      const page = started.slice(from, from + STARTED_PAGE);
-      tasks.readProjection(() => {
-        tasks.readAhead(page);
-        this.reconcileStarted(page, now());
-      });
-    }
-    await this.nextMove.reconcileInTurns(now, nextTurn);
-  }
-
-  /**
-   * Reconciles these started tasks, then runs `then`, then writes the idle
-   * clocks they start in one commit: a clock is its task's last act in the
-   * pass, and no other task's reconcile reads it. One commit each, at the
-   * start after a quit cut every turn short, ran every task-change listener
-   * the app wires once per started task.
-   */
-  private reconcileStarted(ids: readonly string[], now: number, then = () => {}): void {
-    const clocks: string[] = [];
-    this.clocksToStart = clocks;
-    try {
-      for (const id of ids) this.reconcileIdleTask(id, now);
-      this.clocksToStart = undefined;
-      then();
-    } finally {
-      this.clocksToStart = undefined;
-      // A turn that began later in the pass ended the stretch a clock would
-      // start. Read before the first write, which clears the projection.
-      const idle = clocks.filter(
-        (id) =>
-          this.host.tasks.get(id)?.idleSince == null && this.host.runtime(id)?.turn.busy !== true,
-      );
-      if (idle.length > 0)
-        this.host.tasks.together(() => {
-          for (const id of idle) this.host.tasks.turns.markIdle(id, { at: now });
-        });
-    }
+  /** The boot sweep's pass: the same, a page of tasks per turn of the main thread. */
+  reconcileIdleInTurns(now: () => number, nextTurn: () => Promise<void>): Promise<void> {
+    return this.pass.runInTurns(now, nextTurn);
   }
 
   reconcileIdleTask(taskId: string, now: number): void {
@@ -1226,8 +1160,7 @@ export class IdleLadder {
     if (idleSince == null) {
       // Idle with no clock: a record from before the clock, or one a quit
       // interrupted mid-turn. Its clock starts here.
-      if (this.clocksToStart) this.clocksToStart.push(record.id);
-      else this.host.tasks.turns.markIdle(record.id, { at: now });
+      this.pass.startClock(record.id, now);
       return;
     }
     const rung = record.recoveryRung ?? 0;

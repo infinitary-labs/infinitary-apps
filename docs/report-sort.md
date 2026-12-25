@@ -342,7 +342,7 @@ A report, a chat message, a restart or a wall-clock jump does not reset it.
 
 **One reconciler, one order.**
 The tick and every idle boundary call `CrewWatch.reconcileIdle` over every live idle record, with or without a runtime.
-The boot sweep runs the same pass a page of tasks per turn of the main thread (`CrewWatch.reconcileIdleInTurns`).
+The boot sweep runs the same pass a page of tasks per turn of the main thread (`CrewWatch.reconcileIdleInTurns`; both in `src/core/orchestrator/idlePass.ts`).
 A pass writes the idle clocks it starts in one commit as it ends, since no other task's reconcile reads them: the boot sweep after a quit starts one per idle task, and one commit each ran every task-change listener once per task (INF-15928).
 The order is the rule's own:
 

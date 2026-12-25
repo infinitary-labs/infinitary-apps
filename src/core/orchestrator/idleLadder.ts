@@ -107,6 +107,8 @@ export const STILL_DOWN_MS = 15 * 60 * 1000;
  * wake for a task that reported finished and is still open an hour later").
  */
 export const FINISHED_OPEN_MS = 60 * 60 * 1000;
+/** How many started tasks the boot sweep reconciles on one turn of the main thread (`reconcileIdleInTurns`). */
+const STARTED_PAGE = 5;
 
 function waitingFact(waiting: WakeNote[]): { waiting?: WakeNote[] } {
   return waiting.length > 0 ? { waiting } : {};
@@ -838,15 +840,8 @@ export class IdleLadder {
       );
       this.host.tasks.readAhead(live);
       this.checkCutOffs();
-      // A clock this pass starts is its task's last act in the pass, and no
-      // other task's reconcile reads it, so the pass writes them in one
-      // commit: one each, at the start after a quit cut every turn short,
-      // ran every task-change listener the app wires once per started task.
-      const clocks: string[] = [];
-      this.clocksToStart = clocks;
-      try {
-        for (const record of this.host.tasks.listActive()) this.reconcileIdleTask(record.id, now);
-        this.clocksToStart = undefined;
+      const started = this.host.tasks.listActive().map((record) => record.id);
+      this.reconcileStarted(started, now, () => {
         // Any write, even one that changes nothing, clears what the pass read
         // ahead, and the check would then read every open part again row by
         // row. A task's reconcile above may write, so the check reads ahead
@@ -855,20 +850,60 @@ export class IdleLadder {
         // clock, so it sees the same record either way.
         this.host.tasks.readAhead(live);
         this.nextMove.reconcile(now);
-      } finally {
-        this.clocksToStart = undefined;
-        // A turn that began later in the pass ended the stretch a clock would
-        // start. Read before the first write, which clears the projection.
-        const idle = clocks.filter(
-          (id) =>
-            this.host.tasks.get(id)?.idleSince == null && this.host.runtime(id)?.turn.busy !== true,
-        );
-        if (idle.length > 0)
-          this.host.tasks.together(() => {
-            for (const id of idle) this.host.tasks.turns.markIdle(id, { at: now });
-          });
-      }
+      });
     });
+  }
+
+  /**
+   * The boot sweep's pass: `reconcileIdle` a page of tasks at a time, each on
+   * a turn of the main thread that `nextTurn` settles on. In one turn, the
+   * first pass over a record of 1,600 live tasks held the main thread about
+   * 0.15 s with the record in memory (INF-17647). Each page reads its tasks
+   * as they stand on its turn, so what moved since the sweep began is read
+   * as the minute's pass would read it.
+   */
+  async reconcileIdleInTurns(now: () => number, nextTurn: () => Promise<void>): Promise<void> {
+    const tasks = this.host.tasks;
+    tasks.readProjection(() => this.checkCutOffs());
+    const started = tasks.listActive().map((record) => record.id);
+    for (let from = 0; from < started.length; from += STARTED_PAGE) {
+      await nextTurn();
+      const page = started.slice(from, from + STARTED_PAGE);
+      tasks.readProjection(() => {
+        tasks.readAhead(page);
+        this.reconcileStarted(page, now());
+      });
+    }
+    await this.nextMove.reconcileInTurns(now, nextTurn);
+  }
+
+  /**
+   * Reconciles these started tasks, then runs `then`, then writes the idle
+   * clocks they start in one commit: a clock is its task's last act in the
+   * pass, and no other task's reconcile reads it. One commit each, at the
+   * start after a quit cut every turn short, ran every task-change listener
+   * the app wires once per started task.
+   */
+  private reconcileStarted(ids: readonly string[], now: number, then = () => {}): void {
+    const clocks: string[] = [];
+    this.clocksToStart = clocks;
+    try {
+      for (const id of ids) this.reconcileIdleTask(id, now);
+      this.clocksToStart = undefined;
+      then();
+    } finally {
+      this.clocksToStart = undefined;
+      // A turn that began later in the pass ended the stretch a clock would
+      // start. Read before the first write, which clears the projection.
+      const idle = clocks.filter(
+        (id) =>
+          this.host.tasks.get(id)?.idleSince == null && this.host.runtime(id)?.turn.busy !== true,
+      );
+      if (idle.length > 0)
+        this.host.tasks.together(() => {
+          for (const id of idle) this.host.tasks.turns.markIdle(id, { at: now });
+        });
+    }
   }
 
   reconcileIdleTask(taskId: string, now: number): void {

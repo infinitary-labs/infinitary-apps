@@ -425,7 +425,11 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // ci.yml calls only journeys.yml, for the journeys the change's chooser
     // lists, and windows.yml, for the Windows-only tests it reaches
     // (INF-16142's fix 3), beside the branch check.
-    expect(Object.keys(ci.calls)).toEqual(["journeys", "windows-tests"]);
+    // INF-17868's stand-ins call workflows that do no work (tests/job-order.test.ts).
+    expect(Object.keys(ci.calls).filter((id) => !id.startsWith("job-order"))).toEqual([
+      "journeys",
+      "windows-tests",
+    ]);
     // Every machine installs from the lockfile before it runs anything but a
     // change's base, notes, size headroom and paths steps, git and plain Node that need no
     // install and read the commits its checkout fetched: a pull request's

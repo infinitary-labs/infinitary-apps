@@ -1,7 +1,6 @@
 import type { ReleaseFact } from "@shared/taskAsks";
 import { afterEach, describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
-import { statementsDuring } from "../../../tests/helpers/statementRuns";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { AskBoard } from "../orchestrator/askBoard";
 import { AskEnding } from "../orchestrator/askEnding";
@@ -214,6 +213,12 @@ describe("Your asks' read (tasks.asks)", () => {
   // is closed and in effect".
   it("keeps a message until seven days after its merged work is closed and in the home's build", async () => {
     const h = open();
+    // Past the 30 days a merge the board no longer lists is asked about.
+    h.clock.t = NOW - 31 * DAY;
+    h.work("t-old", "Merged last month, not in the app yet");
+    h.message("a-old", "Ship the backup fix", "t-old");
+    h.merge("t-old", "9".repeat(40));
+    h.facts.set("t-old", { kind: "build", holds: false, version: "0.8.21", lacking: [] });
     h.clock.t = NOW - 9 * DAY;
     h.work("t-live", "Shipped last week");
     h.message("a-live", "Ship the export fix", "t-live");
@@ -305,9 +310,8 @@ describe("Your asks' read (tasks.asks)", () => {
     expect(h.moved).toEqual([]);
   });
 
-  // Review INF-17736: a home that had just started built its whole board in
-  // one turn for this read, 1.4 to 2.2 s on a long record, where the goal
-  // holds every turn under 50 ms.
+  // A home's first board built in one turn holds the main thread past the
+  // freeze recorder's 50 ms line.
   it("waits for a home's first board a page a turn", async () => {
     const h = open();
     for (const name of ["dark", "print", "search", "export", "footer"]) {
@@ -377,20 +381,5 @@ describe("Your asks' read (tasks.asks)", () => {
     opened = undefined;
     await expect(refreshed).resolves.toBeUndefined();
     expect(h.moved).toEqual([]);
-  });
-
-  // Lab on a long record: SQLite read merges through tasks_status and walked
-  // every done task, 0.15 s on a cold disk; the read names its index.
-  it("seeks the merges since a time through the index on closes", () => {
-    const h = open();
-    const { result, runs } = statementsDuring(h.db, () => h.tasks.mergedSince(NOW - 30 * DAY));
-    expect(result).toEqual([]);
-    const [read] = runs;
-    const plan = (
-      h.db.prepare(`EXPLAIN QUERY PLAN ${read?.source}`).all(...(read?.args ?? [])) as {
-        detail: string;
-      }[]
-    ).map((step) => step.detail);
-    expect(plan).toEqual(["SEARCH t USING INDEX tasks_status_reads (closed_at>?)"]);
   });
 });

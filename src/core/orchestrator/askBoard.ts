@@ -172,6 +172,8 @@ export class AskBoard {
     };
     const now = this.host.now();
     const board = await this.boardRead();
+    // The turn that answered the board also built its answer.
+    await turn();
     const listed = new Set(
       board.tasks
         .filter(
@@ -184,8 +186,6 @@ export class AskBoard {
     // A message whose own work holds no listed task may still keep merged
     // work closed before the board's week, until its change is in effect.
     const keepFrom = now - ASK_KEEP_MS;
-    await turn();
-    const merged = new Set(this.host.tasks.mergedSince(now - ASK_RELEASE_LOOKBACK_MS));
     const messages: Pick<TaskAsk, "id" | "at">[] = [];
     const ownByAsk = new Map<string, TaskCoverageFields[]>();
     let holding = 0;
@@ -199,10 +199,19 @@ export class AskBoard {
       }
       if (page.length < ASK_SLICE) break;
     }
-    const ownIds = new Set([...ownByAsk.values()].flat().map((task) => task.id));
-    // Only merged work needs its whole record: its receipt names the commit
-    // a release fact reads, and its close when it leaves.
-    const mergedOwn = [...ownIds].filter((id) => merged.has(id));
+    const merged = new Set<string>();
+    for (const task of [...ownByAsk.values()].flat())
+      if (task.status === "done" && isMerge(task)) merged.add(task.id);
+    const mergedIds = [...merged];
+    // Only work merged inside the look-back needs its whole record: its
+    // receipt names the commit a release fact reads, and its close when it
+    // leaves.
+    const mergedOwn: string[] = [];
+    for (let from = 0; from < mergedIds.length; from += ASK_SLICE) {
+      await turn();
+      for (const task of this.host.tasks.retentionFields(mergedIds.slice(from, from + ASK_SLICE)))
+        if ((task.closedAt ?? 0) >= now - ASK_RELEASE_LOOKBACK_MS) mergedOwn.push(task.id);
+    }
     const records = new Map<string, TaskRecord>();
     for (let from = 0; from < mergedOwn.length; from += ASK_RECORD_SLICE) {
       await turn();

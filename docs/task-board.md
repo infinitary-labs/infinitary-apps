@@ -123,7 +123,8 @@ so a home that has just started builds it a page a turn,
 then walks your followed messages newest first,
 a page of 20 a turn (`ASK_SLICE`) through an index that holds only their ids and times,
 until 200 hold listed work;
-it reads whole records only for merged work,
+it reads when their merged work closed 20 a turn,
+and whole records only for what merged in the last 30 days,
 5 a turn (`ASK_RECORD_SLICE`),
 and words only for the messages it lists,
 20 a turn;

@@ -471,6 +471,8 @@ export function reviewBriefParts(
   against: string;
   from: string;
   passed: string | null;
+  /** The code passed at this very version, so the round reads only the live proof. */
+  proofRead: boolean;
 } {
   const words = intent.userWords.trim();
   const standIn = facts.builderGoal?.trim();

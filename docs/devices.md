@@ -191,8 +191,7 @@ The app checks them itself, so they hold whichever decision model answers and wh
   which next open at 2:00 AM." naming the first to open,
   and its weekday when that falls on another date,
   and the ready sweep starts it once they do.
-  Work already on a computer whose hours end moves at its turn's end or pauses (`docs/helper.md`,
-  "When the hours in a direction end");
+  Work already on a computer whose hours end moves at its turn's end or pauses (`docs/helper/computer-work-hours.md`);
   such a pause ends when the hours open,
   with no decision model asked,
   and no move,

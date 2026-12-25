@@ -19,7 +19,37 @@ export type Injection = {
   argv: string[];
   /** The folder relative arguments resolve from: context the backend binds, never authority. */
   cwd?: string;
+  /**
+   * Capture named top-level JSON string fields of this run's private standard
+   * output into an expiring one-use host slot for the named successor intent
+   * (docs/secrets.md, "An issued credential for the next write"). Field names
+   * only ever reach receipts and history, never values.
+   */
+  capture?: IssuedCapture;
+  /**
+   * Spend a captured slot in this run: each variable receives the named slot
+   * field. A slot-consuming run takes no saved decision, so it always waits
+   * for a fresh card. Its intent id must be the slot's bound successor.
+   */
+  fromSlot?: IssuedConsume;
 };
+
+/** What a producing run captures: the slot to fill, its JSON field names, and the successor intent bound to spend it. */
+export type IssuedCapture = { slot: string; fields: string[]; successor: string };
+
+/** What a successor run spends: the slot, and each variable it delivers, by slot field name. */
+export type IssuedConsume = { slot: string; as: Record<string, string> };
+
+/** The most fields one slot holds, and the longest slot or successor name it binds. */
+export const ISSUED_FIELDS_MAX = 8;
+export const ISSUED_NAME_MAX = 64;
+
+/**
+ * How long a captured slot waits for its successor: long enough for the
+ * captain to answer the next card, short enough that a forgotten credential
+ * does not linger. Expiry burns it.
+ */
+export const ISSUED_SLOT_MS = 10 * 60_000;
 export type UseState =
   | "waiting"
   | "executing"
@@ -52,6 +82,8 @@ export type UseReceipt = {
   filesRemoved?: number;
   reason?: UseRefused["refused"];
   failure?: UseFailure;
+  /** Field names captured into a slot by this run: names only, never values. */
+  captured?: string[];
 };
 
 /** Why a protected run failed (`secretUseFailureSchema`): a value of a closed list, never output text. */
@@ -66,7 +98,7 @@ export type UseFailure = SecretUseFailure;
 export type InjectAnswer = UseReceipt & { privateCopy?: true; allowedBy?: "setting" };
 
 /** What the crew's pre-check reads: an injection's run, before it is asked with a reason. */
-export type UseCheckInput = Pick<Injection, "argv" | "env" | "cwd">;
+export type UseCheckInput = Pick<Injection, "argv" | "env" | "cwd" | "fromSlot">;
 /**
  * Which check a run failed, as a typed fact (docs/secrets.md, "The crew's
  * pre-check"): a named secret the crew cannot use, the working folder, a
@@ -193,7 +225,7 @@ export type PreparedUse = {
    * after which a change to the saved decisions no longer stops it.
    */
   execute: (launched?: () => void) => Promise<
-    | { exitCode: number; filesRemoved?: number; failure?: UseFailure }
+    | { exitCode: number; filesRemoved?: number; failure?: UseFailure; captured?: string[] }
     | { completed: true }
     | {
         state: "invalidated" | "unavailable" | "unknown";
@@ -730,6 +762,7 @@ export class SecretRequests {
             ? { filesRemoved: result.filesRemoved }
             : {}),
           ...("failure" in result && result.failure ? { failure: result.failure } : {}),
+          ...("captured" in result && result.captured?.length ? { captured: result.captured } : {}),
         };
         if ("state" in result) kept.receipt = { ...kept.receipt, state: result.state, ...removed };
         else if ("completed" in result)
@@ -798,6 +831,8 @@ export function inputDigest(input: Injection): string {
         argv: input.argv,
         env: Object.entries(input.env).sort(([a], [b]) => a.localeCompare(b)),
         cwd: input.cwd ?? null,
+        capture: input.capture ?? null,
+        fromSlot: input.fromSlot ?? null,
       }),
     )
     .digest("hex");
@@ -823,10 +858,66 @@ export function elsewhereInjection(use: ElsewhereUse): Injection | undefined {
 }
 
 /** Typed mapping validation, not a heuristic for whether code is safe. */
+function validIssuedName(name: unknown): boolean {
+  return (
+    typeof name === "string" &&
+    name.length > 0 &&
+    name.length <= ISSUED_NAME_MAX &&
+    !name.includes("\0")
+  );
+}
+
+/** A capture or spend naming: closed lists and bounds, never values (docs/secrets.md, "An issued credential for the next write"). */
+function validIssued(input: Injection): boolean {
+  const capture = input.capture;
+  if (capture !== undefined) {
+    if (
+      !capture ||
+      typeof capture !== "object" ||
+      Object.keys(capture).some((key) => !["slot", "fields", "successor"].includes(key)) ||
+      !validIssuedName(capture.slot) ||
+      !validIssuedName(capture.successor) ||
+      capture.successor === input.id ||
+      !Array.isArray(capture.fields) ||
+      capture.fields.length === 0 ||
+      capture.fields.length > ISSUED_FIELDS_MAX ||
+      !capture.fields.every((field) => validIssuedName(field)) ||
+      new Set(capture.fields).size !== capture.fields.length
+    )
+      return false;
+  }
+  const fromSlot = input.fromSlot;
+  if (fromSlot !== undefined) {
+    if (
+      !fromSlot ||
+      typeof fromSlot !== "object" ||
+      Object.keys(fromSlot).some((key) => !["slot", "as"].includes(key)) ||
+      !validIssuedName(fromSlot.slot) ||
+      fromSlot.as === null ||
+      typeof fromSlot.as !== "object" ||
+      Array.isArray(fromSlot.as) ||
+      Object.keys(fromSlot.as).length === 0 ||
+      Object.keys(fromSlot.as).length > ISSUED_FIELDS_MAX ||
+      !Object.entries(fromSlot.as).every(
+        ([name, field]) =>
+          /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) &&
+          !controlVariable(name) &&
+          validIssuedName(field) &&
+          !(name in input.env),
+      )
+    )
+      return false;
+  }
+  return true;
+}
+
 export function validInjection(input: Injection): boolean {
   return (
+    validIssued(input) &&
     typeof input?.id === "string" &&
-    Object.keys(input).every((key) => ["id", "reason", "env", "argv", "cwd"].includes(key)) &&
+    Object.keys(input).every((key) =>
+      ["id", "reason", "env", "argv", "cwd", "capture", "fromSlot"].includes(key),
+    ) &&
     (input.cwd === undefined ||
       (typeof input.cwd === "string" &&
         /^(?:\/|[A-Za-z]:[\\/])/.test(input.cwd) &&
@@ -841,7 +932,8 @@ export function validInjection(input: Injection): boolean {
     input.env !== null &&
     typeof input.env === "object" &&
     !Array.isArray(input.env) &&
-    Object.keys(input.env).length > 0 &&
+    // A successor that spends only a slot may name no kept secret at all.
+    (Object.keys(input.env).length > 0 || input.fromSlot !== undefined) &&
     Object.entries(input.env).every(
       ([name, ref]) =>
         /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) &&

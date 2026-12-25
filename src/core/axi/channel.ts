@@ -1358,8 +1358,13 @@ export class AxiChannel {
           // A request that failed a check raised no card. The same run's check,
           // from the same folder, names which one, so the asker is not sent to
           // guess at check's arguments (#791).
-          const { argv, env } = message.input as Injection;
-          const check = await secrets.check({ argv, env, ...(cwd ? { cwd } : {}) });
+          const { argv, env, fromSlot } = message.input as Injection;
+          const check = await secrets.check({
+            argv,
+            env,
+            ...(fromSlot ? { fromSlot } : {}),
+            ...(cwd ? { cwd } : {}),
+          });
           return "problem" in check
             ? { receipt, check, help: refusedWords(check.problem) }
             : { receipt, help: SECRETS_CHECK_WORDS.passesNow };

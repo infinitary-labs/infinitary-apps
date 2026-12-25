@@ -274,17 +274,20 @@ export class SecretUsesThere implements SecretsCommand {
       });
       if (!("check" in answer)) return { problem: "unavailable" };
       if ("problem" in answer.check) return { problem: answer.check.problem };
-      const copies = answer.check.inPlace ? [] : copiedSlots(facts);
+      const slotRun = copied.fromSlot !== undefined;
+      const copies = !slotRun && answer.check.inPlace ? [] : copiedSlots(facts);
       return {
-        decision: answer.check.decision,
-        ...(answer.check.allowedBy ? { allowedBy: answer.check.allowedBy } : {}),
+        // A slot successor takes no saved decision, whatever the home's
+        // saved-decision answer for its kept references says.
+        decision: slotRun ? "ask" : answer.check.decision,
+        ...(!slotRun && answer.check.allowedBy ? { allowedBy: answer.check.allowedBy } : {}),
         program: facts.executable.path,
         ...(facts.interpreter ? { interpreter: facts.interpreter.path } : {}),
         files: facts.inputs.map((file) => file.path),
         folder: facts.cwd,
         // A home without `secret-run-files` never says a run is covered in place;
         // an output folder keeps that run's files too, so it hears the same words.
-        ...(!answer.check.inPlace && runsFromPrivateCopy(facts)
+        ...((slotRun || !answer.check.inPlace) && runsFromPrivateCopy(facts)
           ? { privateCopy: true as const }
           : {}),
         ...(copies.length > 0 ? { copies } : {}),
@@ -307,6 +310,9 @@ export class SecretUsesThere implements SecretsCommand {
     // Copy before awaiting: the requesting program cannot change what is asked.
     const copied: Injection = structuredClone(input);
     if (!validInjection(copied)) throw new Error("Invalid injection request.");
+    // A producer run elsewhere cannot yet hand its captured fields home:
+    // refuse it here rather than silently dropping the capture.
+    if (copied.capture) return { request: copied.id, state: "unavailable" };
     const digest = inputDigest(copied);
     const known = this.intents.get(copied.id);
     if (known) {
@@ -412,7 +418,7 @@ export class SecretUsesThere implements SecretsCommand {
       {
         argv: input.argv,
         cwd: input.cwd ?? "",
-        env: input.env,
+        env: this.boundEnv(input),
         commands: this.options.commandFolders ?? [],
       },
       runDir,
@@ -499,12 +505,27 @@ export class SecretUsesThere implements SecretsCommand {
     await this.options.home.use({ op: "ended", request, result });
   }
 
+  /** The bound environment: kept references, plus a successor's slot fields by placeholder name. */
+  private boundEnv(input: UseCheckInput): Record<string, string> {
+    return {
+      ...input.env,
+      ...(input.fromSlot
+        ? Object.fromEntries(
+            Object.entries(input.fromSlot.as).map(([name, field]) => [
+              name,
+              `slot:${input.fromSlot?.slot}:${field}`,
+            ]),
+          )
+        : {}),
+    };
+  }
+
   private bind(input: UseCheckInput, runDir: string) {
     return prepareRecipient(
       {
         argv: input.argv,
         cwd: input.cwd ?? "",
-        env: input.env,
+        env: this.boundEnv(input),
         commands: this.options.commandFolders ?? [],
       },
       runDir,

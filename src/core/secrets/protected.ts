@@ -22,6 +22,15 @@ import { BrokeredUses, type BrokerUseDescription } from "./brokeredUses";
 import type { BrokeredUse, SecretBroker } from "./brokers";
 import type { MoveSeal, StandbyFiles } from "./carriedApprovers";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
+import {
+  applySlotSpend,
+  elsewhereSlot,
+  fillCaptured,
+  IssuedSlots,
+  boundEnv as issuedBoundEnv,
+  runSlotSpend,
+  type SlotSpend,
+} from "./issuedSlots";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
 import type { DecisionEntries } from "./keptDecisions";
 import { ReadAccess, type ReadPermission } from "./readAccess";
@@ -43,6 +52,7 @@ import {
 import { type Replacement, replaceSecretHome } from "./recoveryReplacement";
 import { type RecoveryBackup, type RecoverySave, RecoverySealing } from "./recoverySealing";
 import type { RecoveryWindow } from "./recoveryWindow";
+import type { IssuedCapture } from "./requests";
 import {
   type ElsewhereCheck,
   type ElsewhereUse,
@@ -208,6 +218,7 @@ export class ProtectedSecrets implements SecretsBackend {
    * in place, and a computer that runs work hears so with its values.
    */
   private readonly firstInPlace = new Set<string>();
+  private readonly issued = new IssuedSlots(() => this.now());
   private readonly now: () => number;
   private readonly brokered: BrokeredUses;
   private readonly readAccess: ReadAccess;
@@ -269,6 +280,7 @@ export class ProtectedSecrets implements SecretsBackend {
       crewEntries: (from, env) => this.crewEntries(from, env),
       evaluate: (from, refs, operations) => this.evaluate(from, refs, operations),
       allowanceFor: (...run) => this.allowanceFor(...run),
+      issued: this.issued,
     });
     this.confirmations = new UseConfirmations(ready, {
       forTask: (request) => this.described.get(request)?.forTask,
@@ -405,6 +417,9 @@ export class ProtectedSecrets implements SecretsBackend {
     if (!ready || !input.cwd || !(await this.custodyCurrent())) return undefined;
     const entries = await this.crewEntries(ready, input.env);
     if (!entries) return undefined;
+    const slotSpend = runSlotSpend(this.issued, input, asker);
+    if (slotSpend === "refused") return undefined;
+    const recipientEnv = issuedBoundEnv(input);
     const runDir = join(this.options.dir, "runs", request);
     const base = this.options.environment();
     const place = asker ? this.options.workingCopy?.(asker.task) : undefined;
@@ -414,7 +429,8 @@ export class ProtectedSecrets implements SecretsBackend {
         {
           argv: input.argv,
           cwd: input.cwd as string,
-          env: input.env,
+          env: recipientEnv,
+          ...(input.capture && !capture ? { captureFields: input.capture.fields } : {}),
           ...(place ? { place } : {}),
           commands,
         },
@@ -428,6 +444,7 @@ export class ProtectedSecrets implements SecretsBackend {
     // prepared again as an exact run, from private copies.
     const holds =
       !capture &&
+      !input.fromSlot &&
       !!asker &&
       this.taskUses.holds(
         asker.task,
@@ -437,7 +454,7 @@ export class ProtectedSecrets implements SecretsBackend {
     // as its facts and keys are the exact run's (docs/secrets.md, "Always
     // allowed"); one a saved Never refuses is prepared again as an exact run.
     const refs = entries.map((entry) => entry.ref);
-    const always = !capture && this.setForEvery(ready, refs);
+    const always = !capture && !input.fromSlot && this.setForEvery(ready, refs);
     let recipient = await recipientFor(holds || always);
     let allowance: TaskUse | undefined;
     const bySetting =
@@ -466,10 +483,12 @@ export class ProtectedSecrets implements SecretsBackend {
       recipient,
       base,
       undefined,
-      !!capture,
+      !!capture || !!input.fromSlot,
       asker,
       allowance,
       () => recipientFor(true, `${runDir}-in-place`),
+      slotSpend,
+      capture ? undefined : input.capture,
     );
   }
 
@@ -523,8 +542,11 @@ export class ProtectedSecrets implements SecretsBackend {
     const ready = this.ready;
     const input = elsewhereInjection(use);
     if (!ready || !input || !(await this.custodyCurrent())) return undefined;
-    const entries = await this.crewEntries(ready, input.env);
+    const partitioned = elsewhereSlot(input.env, this.issued, asker, use.id);
+    if (partitioned === "refused") return undefined;
+    const entries = await this.crewEntries(ready, partitioned.secretEnv);
     if (!entries) return undefined;
+    const slotSpend = partitioned.spend;
     const facts = structuredClone(use.facts);
     const place = asker ? this.options.placedCopy?.(asker.task, use.computer.id) : undefined;
     const recipient: PreparedRecipient = {
@@ -549,9 +571,11 @@ export class ProtectedSecrets implements SecretsBackend {
       recipient,
       {},
       use.computer,
-      false,
+      !!slotSpend,
       asker,
-      allowance,
+      slotSpend ? undefined : allowance,
+      undefined,
+      slotSpend,
     );
   }
 
@@ -616,6 +640,8 @@ export class ProtectedSecrets implements SecretsBackend {
     asker?: UseAsker,
     allowance?: TaskUse,
     inPlace?: () => Promise<PreparedRecipient | RecipientRefusal | undefined>,
+    issuedSpend?: SlotSpend,
+    captureSpec?: IssuedCapture,
   ): Promise<Prepared> {
     const refs = entries.map((entry) => entry.ref);
     const authority = ready.authority.authority;
@@ -765,6 +791,10 @@ export class ProtectedSecrets implements SecretsBackend {
             }
             values[name] = opened.value;
           }
+          if (issuedSpend && !applySlotSpend(values, issuedSpend)) {
+            await end("invalidated");
+            return { state: "invalidated" };
+          }
           if (this.firstInPlace.has(request) && inPlace) {
             const placed = await this.boundInPlace(recipient, inPlace);
             if (!placed) {
@@ -777,6 +807,7 @@ export class ProtectedSecrets implements SecretsBackend {
             await end("invalidated");
             return { state: "invalidated" };
           }
+          if (issuedSpend) this.issued.spend(issuedSpend.slot);
           const launched = await running
             .launch(values, base, authorized, began)
             .catch(() => "failed" as const);
@@ -803,17 +834,34 @@ export class ProtectedSecrets implements SecretsBackend {
             ...(launched.filesRemoved !== undefined ? { filesRemoved: launched.filesRemoved } : {}),
             ...(launched.failure ? { failure: launched.failure } : {}),
           };
+          const capturedNames = fillCaptured(
+            this.issued,
+            captureSpec,
+            asker,
+            "captured" in launched ? launched.captured : undefined,
+            "exitCode" in launched && launched.exitCode === 0,
+          );
           if ("signal" in launched) {
             await end("unknown", removed);
             return { state: "unknown", ...removed };
           }
           recorded = true;
           await ready.journal
-            .append({ kind: "completed", request, exitCode: launched.exitCode, ...removed })
+            .append({
+              kind: "completed",
+              request,
+              exitCode: launched.exitCode,
+              ...removed,
+              ...(capturedNames ? { captured: capturedNames } : {}),
+            })
             .catch(() => {
               // The effect happened; the next open reads this use as unknown, which is honest.
             });
-          return { exitCode: launched.exitCode, ...removed };
+          return {
+            exitCode: launched.exitCode,
+            ...removed,
+            ...(capturedNames ? { captured: capturedNames } : {}),
+          };
         } finally {
           for (const value of Object.values(values)) value.fill(0);
         }

@@ -147,4 +147,14 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/shared/wordingMarks.ts": {
     WORDING_MARKS_MIN_SHARED: "both wordings show whole and unmarked side by side; the captain reads them as written",
   },
+  // Live issued slots (docs/secrets.md, "An issued credential for the next write"): one chain holds a
+  // slot or two while its captain answers, so sixteen live slots bound the buffers a forgotten chain
+  // can leave; filling past it burns the slot expiring soonest.
+  "src/core/secrets/issuedSlots.ts": {
+    ISSUED_SLOTS_MAX: "filling past the bound burns the slot expiring soonest; its successor asks again",
+  },
+  "src/core/secrets/requests.ts": {
+    ISSUED_FIELDS_MAX: "a chain needing more fields splits across runs, each capturing into its own slot",
+    ISSUED_NAME_MAX: "a slot, field or successor name longer than this is refused before anything is asked",
+  },
 };

@@ -94,6 +94,8 @@ export type JournalEntry =
       exitCode?: number;
       filesRemoved?: number;
       failure?: UseFailure;
+      /** Field names a producing run captured into a slot: names only, never values. */
+      captured?: string[];
     }
   /** `reconciled` marks a state the owner settled at its next open, not one it watched happen. */
   | {

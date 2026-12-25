@@ -9,6 +9,7 @@ import {
   mkdir,
   open,
   readdir,
+  readFile,
   realpath,
   rm,
   stat,
@@ -30,7 +31,9 @@ import {
 import type { SecretUseFailure } from "@shared/secretUseFailure";
 import { hostPlatform } from "../platform";
 import { windowsGit } from "../windowsGit";
+import { readJson } from "./bringJson";
 import { readRunOutput, type SourceOutput } from "./bringOutput";
+import { BRING_VALUE_MAX_BYTES, zeroFill } from "./bringReaders";
 import { canonical, sha256 } from "./custody";
 import {
   errorTail,
@@ -253,7 +256,13 @@ export function copiedSlots(facts: RecipientFacts): CopiedSlot[] {
  * refused, so nothing ran.
  */
 export type LaunchResult =
-  | { exitCode: number; filesRemoved?: number; failure?: SecretUseFailure }
+  | {
+      exitCode: number;
+      filesRemoved?: number;
+      failure?: SecretUseFailure;
+      /** Named JSON fields read from the private standard output, on success only (docs/secrets.md, "An issued credential for the next write"). */
+      captured?: Record<string, Buffer>;
+    }
   | { signal: string; filesRemoved?: number; failure?: SecretUseFailure }
   | { notStarted: StartCode }
   | "changed"
@@ -333,6 +342,12 @@ export async function prepareRecipient(
     env: Record<string, string>;
     place?: WorkingCopy;
     commands?: readonly string[];
+    /**
+     * Top-level JSON field names to read from this run's private standard
+     * output after it ends: kept only on exit 0, and scrubbed from the
+     * failure tails either way, so no other surface ever holds them.
+     */
+    captureFields?: readonly string[];
   },
   runDir: string,
   searchPath: string,
@@ -592,18 +607,58 @@ export async function prepareRecipient(
           if ("notStarted" in ended) return { notStarted: startCode(ended.notStarted) };
           // Read before the folder goes: the output's ends and the files beside the copies.
           // A read that fails leaves the run with no reason, never without its end.
+          // A capturing run's named fields are read from the same private
+          // standard output first, so their values can be scrubbed from the
+          // tails failureOf reads; only an exit 0 keeps them for the caller.
+          const captured = await (async () => {
+            if (!input.captureFields?.length) return undefined;
+            const path = join(runDir, "out", "stdout");
+            try {
+              if ((await stat(path)).size > BRING_VALUE_MAX_BYTES) return undefined;
+              const found = readJson(await readFile(path), input.captureFields);
+              if (!found) return undefined;
+              const kept: Record<string, Buffer> = {};
+              for (const [name, value] of found) {
+                if (Buffer.isBuffer(value)) kept[name] = value;
+              }
+              return kept;
+            } catch {
+              return undefined;
+            }
+          })().catch(() => undefined);
+          const scrub = (tail: string): string => {
+            if (!captured) return tail;
+            let out = tail;
+            for (const value of Object.values(captured)) {
+              const text = value.toString("utf8");
+              if (text) out = out.replaceAll(text, "[captured]");
+            }
+            return out;
+          };
           const failure = await (async () =>
             failureOf(
               ended,
-              { errors: await errorTail(stderr), output: await errorTail(stdout) },
+              {
+                errors: scrub(await errorTail(stderr)),
+                output: scrub(await errorTail(stdout)),
+              },
               await runCopies(),
               presentHere,
             ))().catch(() => undefined);
           const filesRemoved = await filesLeft(runDir, runs.values()).catch(() => 0);
+          const keepCaptured =
+            "exitCode" in ended &&
+            ended.exitCode === 0 &&
+            captured &&
+            Object.keys(captured).length > 0
+              ? captured
+              : undefined;
+          if (captured && !keepCaptured) zeroFill(Object.values(captured));
           return {
             ...ended,
             ...(filesRemoved > 0 ? { filesRemoved } : {}),
             ...(failure ? { failure } : {}),
+            ...(keepCaptured ? { captured: keepCaptured } : {}),
           };
         } finally {
           await stderr.close();

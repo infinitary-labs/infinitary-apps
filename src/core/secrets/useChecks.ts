@@ -4,6 +4,13 @@ import { join } from "node:path";
 import { secretAllowsWhere } from "./approvalCard";
 import type { Authority, Evaluation, ProtectedAuthority } from "./authority";
 import {
+  boundEnv,
+  elsewhereSlotAnswer,
+  type IssuedSlots,
+  slotDecision,
+  slotProblem,
+} from "./issuedSlots";
+import {
   copiedSlots,
   elsewhereOperations,
   type PreparedRecipient,
@@ -55,6 +62,7 @@ export class UseChecks {
         refs: string[],
         operations: string | readonly string[],
       ) => Evaluation;
+      issued: IssuedSlots;
       allowanceFor: (
         ready: Ready,
         asker: UseAsker | undefined,
@@ -84,6 +92,9 @@ export class UseChecks {
       return { problem: "variable" };
     const entries = await this.host.crewEntries(ready, input.env);
     if (!entries) return { problem: "secret" };
+    const { fromSlot } = input;
+    if (fromSlot && slotProblem(this.host.issued, fromSlot.slot, asker?.task, fromSlot.as))
+      return { problem: "secret" };
     const runDir = join(this.host.options.dir, "runs", `check-${randomUUID()}`);
     const place = asker ? this.host.options.workingCopy?.(asker.task) : undefined;
     try {
@@ -91,7 +102,7 @@ export class UseChecks {
         {
           argv: input.argv,
           cwd: input.cwd,
-          env: input.env,
+          env: boundEnv(input),
           ...(place ? { place } : {}),
           commands: this.host.options.commandFolders?.() ?? [],
         },
@@ -106,13 +117,14 @@ export class UseChecks {
       const saved = evaluated.effect;
       // A run the asking task's allowance covers answers allow, as its use runs with no card.
       const covered =
+        !input.fromSlot &&
         saved === "ask" &&
         this.host.allowanceFor(ready, asker, entries, recipient, undefined) !== undefined;
-      const decision = covered ? "allow" : saved;
+      const decision = input.fromSlot ? slotDecision(saved) : covered ? "allow" : saved;
       if (decision === "ask" && (await secretAllowsWhere(this.host)) === "nowhere")
         return { problem: "confirmation" };
       // A run the setting allows starts where it is, as a covered one does.
-      const bySetting = evaluated.allowedBy === "setting";
+      const bySetting = !input.fromSlot && evaluated.allowedBy === "setting";
       const inPlace = covered || bySetting;
       const copies = inPlace ? [] : copiedSlots(facts);
       // Run in place, only a script and file arguments leave their copies.
@@ -131,7 +143,11 @@ export class UseChecks {
         ...(!inPlace && runsFromPrivateCopy(facts) ? { privateCopy: true as const } : {}),
         ...(copies.length > 0 ? { copies } : {}),
         // Allow for this task on its card starts this run where it is.
-        ...(decision === "ask" && evaluated.matched.length === 0 && asker && leavesCopies
+        ...(decision === "ask" &&
+        !input.fromSlot &&
+        evaluated.matched.length === 0 &&
+        asker &&
+        leavesCopies
           ? { firstInPlace: true as const }
           : {}),
       };
@@ -165,7 +181,9 @@ export class UseChecks {
       hand: async () => "undeliverable",
     });
     if (!input) return { problem: "unavailable" };
-    const refs = [...new Set(Object.values(input.env))].sort();
+    const refs = [
+      ...new Set(Object.values(input.env).filter((ref) => !ref.startsWith("slot:"))),
+    ].sort();
     const entries: VaultEntry[] = [];
     for (const ref of refs) {
       const entry = await ready.vault.entry(ref);
@@ -176,6 +194,8 @@ export class UseChecks {
     const { operations } = elsewhereOperations(computer.id, facts, place, checkedAgain);
     const evaluated = this.host.evaluate(ready, refs, operations);
     const decision = evaluated.effect;
+    const slotAnswer = elsewhereSlotAnswer(this.host.issued, input.env, asker?.task, decision);
+    if (slotAnswer) return slotAnswer;
     // A run the setting allows runs in place there, where that computer binds one so.
     if (evaluated.allowedBy === "setting")
       return {

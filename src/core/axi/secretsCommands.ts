@@ -136,10 +136,11 @@ const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
     },
   },
   check: {
-    usage: "check --env '<JSON references>' -- <program> [args...]",
+    usage:
+      'check --env \'<JSON references>\' [--from-slot \'<JSON {"slot":"<slot>","as":{"<variable>":"<field>"}}>\'] -- <program> [args...]',
     description:
-      "Check one exact program operation before asking: the same checks inject makes. Asks no one, records nothing and runs nothing.",
-    flags: { "--env": "value" },
+      "Check one exact program operation before asking: the same checks inject makes. Asks no one, records nothing and runs nothing. --from-slot checks a successor that spends a captured slot: it always answers ask, since slot runs take no saved decision.",
+    flags: { "--env": "value", "--from-slot": "value" },
     parse: { programAfterDash: true },
     run: async (args, connection) => {
       let env: unknown;
@@ -148,16 +149,36 @@ const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
       } catch {
         invalid();
       }
-      const input = { env, argv: args.positional } as Injection;
+      let fromSlot: unknown;
+      try {
+        fromSlot =
+          args.flags["--from-slot"] === undefined
+            ? undefined
+            : JSON.parse(String(args.flags["--from-slot"]));
+      } catch {
+        invalid();
+      }
+      const input = {
+        env,
+        argv: args.positional,
+        ...(fromSlot !== undefined ? { fromSlot } : {}),
+      } as Injection;
       if (!validInjection({ ...input, id: "check", reason: "Check before asking" })) invalid();
       return call(connection, "check", "secrets.check", input);
     },
   },
   inject: {
-    usage: "inject --env '<JSON references>' --reason '<why>' --id <intent> -- <program> [args...]",
+    usage:
+      'inject --env \'<JSON references>\' --reason \'<why>\' --id <intent> [--capture \'<JSON {"slot":"<slot>","fields":["<field>"],"successor":"<intent>"}>\'] [--from-slot \'<JSON {"slot":"<slot>","as":{"<variable>":"<field>"}}>\'] -- <program> [args...]',
     description:
-      "Request one exact program operation. Values go only to the approved recipient, not this shell. Approval is separate. --reason is what the captain reads on the card: for a check, name it, what it may cost and that its yes lasts for the rest of the task.",
-    flags: { "--env": "value", "--reason": "value", "--id": "value" },
+      "Request one exact program operation. Values go only to the approved recipient, not this shell. Approval is separate. --reason is what the captain reads on the card: for a check, name it, what it may cost and that its yes lasts for the rest of the task. --capture: after this run succeeds, Infinitary keeps the named top-level JSON string fields of its private output in an expiring one-use host slot bound to the successor intent; you hear field names only, never values. --from-slot: spend such a slot in this run, one variable per field; this run's intent must be the bound successor, and it always asks the captain afresh, taking no saved decision.",
+    flags: {
+      "--env": "value",
+      "--reason": "value",
+      "--id": "value",
+      "--capture": "value",
+      "--from-slot": "value",
+    },
     parse: { programAfterDash: true },
     run: async (args, connection) => {
       let env: unknown;
@@ -166,11 +187,21 @@ const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
       } catch {
         invalid();
       }
+      const json = (flag: string): unknown => {
+        if (args.flags[flag] === undefined) return undefined;
+        try {
+          return JSON.parse(String(args.flags[flag]));
+        } catch {
+          invalid();
+        }
+      };
       const input = {
         id: args.flags["--id"],
         reason: args.flags["--reason"],
         env,
         argv: args.positional,
+        ...(json("--capture") !== undefined ? { capture: json("--capture") } : {}),
+        ...(json("--from-slot") !== undefined ? { fromSlot: json("--from-slot") } : {}),
       } as Injection;
       if (!validInjection(input)) invalid();
       return call(connection, "inject", "secrets.inject", input);

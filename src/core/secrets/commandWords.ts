@@ -284,6 +284,18 @@ const SECRETS_SETTING_WORDS =
 
 function stateWords(receipt: InjectAnswer | UseReceipt): string | undefined {
   const failed = failureWords(receipt);
+  const captured = receipt.captured?.length
+    ? // i18n-exempt: served to the asking agent, which reads English
+      `Infinitary captured ${receipt.captured.join(", ")} into its host slot for the bound successor run. No value reaches this shell.`
+    : undefined;
+  if (captured)
+    return [
+      captured,
+      failed,
+      receipt.filesRemoved ? SECRETS_FILES_WORDS.removed(receipt.filesRemoved) : undefined,
+    ]
+      .filter((part) => part !== undefined)
+      .join(" ");
   if (receipt.filesRemoved)
     return [failed, SECRETS_FILES_WORDS.removed(receipt.filesRemoved)]
       .filter((part) => part !== undefined)

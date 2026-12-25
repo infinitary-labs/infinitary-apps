@@ -45,6 +45,7 @@ const OTHER = "Pick a name for the game";
 const SENT = "https://example.com/rules";
 /** What the card writes once its read is answered, or held. */
 const READ = "press read";
+const ALONE_READ_HELD = "alone read refused";
 const READ_HELD = `${READ} refused`;
 const SENDER = `<p>Read <a id="sent" href="${SENT}">the rules</a>.</p>
 <button id="open" type="button">Start microphone</button>
@@ -506,7 +507,7 @@ test("a card that used the microphone sends nothing on its own, and opens only t
   // Playwright reads a page with a press of its own, which the card's tries would then borrow.
   await page.waitForTimeout(3_000);
   await expect(said).toContainText("on 1");
-  await expect(said).toContainText("alone read refused");
+  await expect(said).toContainText(ALONE_READ_HELD);
   await expect(said).toContainText("alone refused");
   await expect(message).toHaveValue("");
   await expect(shownCard(page, GAME)).toBeVisible();

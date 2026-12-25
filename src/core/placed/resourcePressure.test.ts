@@ -195,7 +195,7 @@ describe("a memory warning in the feed", () => {
     ];
     hold(pressure, clock, () => view("warning", 1, held, "Kun's Mac mini"));
     expect(activity).toEqual([
-      "Kun's Mac mini · Memory pressure warning · SCR-3109 uses the most of 2 tasks: 1.5 processors · 36 GB memory · 3 processes",
+      "Kun's Mac mini · Memory pressure warning · SCR-3109 uses the most of 2 tasks: 1.50 processors · 36.00 GB memory · 3 processes",
     ]);
     expect(wakes[0]?.facts).toHaveProperty("tasks.0.taskId", "SCR-3109");
   });

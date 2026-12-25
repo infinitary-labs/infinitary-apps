@@ -546,7 +546,7 @@ The home sends the field `appCommandTool` only to a computer that lists the `app
 `channel.secrets.test.ts` checks disposable Secrets requests, saving and bringing entries, and the restricted catalog on another computer (`primitives/secrets.md`, "Checks").
 `secretsCommands.test.ts` holds `check` and `inject` to taking their program only after `--`, over every argument list up to its bound.
 `channel.test.ts` runs the real launcher with `sh` and the system's curl against the real channel and the bundled command process:
-a stops `add` from a command run through the crew shell program marks that command's group,
+a stops `add` from a command run through the crew shell program marks that command's group until its stop is dropped,
 and a refused one marks none;
 only the browser the key names is reached,
 the key file is 0600 in a 0700 folder and never in the environment,
@@ -573,7 +573,7 @@ a group kept by its leader's birth stamp,
 still the crew's after the shell ended and not once another program took the number,
 the group of a shell that started the program as its child,
 and none kept for a program the app did not start or one that neither it nor its parent leads a group for;
-a command's group marked once its command registered a stop,
+a command's group marked while a stop its command registered is not dropped,
 only for its own task,
 and a new group under that number unmarked;
 on Windows,

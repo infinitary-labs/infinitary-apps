@@ -151,7 +151,7 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
    then a kill after five seconds,
    each only while its birth reads as recorded (`endShellLeftovers`,
    `src/core/placed/folderHolders.ts`).
-   A group whose command registered a stop is left for the close (`letGoShellsOf`), which runs the stop, then ends what is still in it.
+   A group whose command registered a stop is left for the close while that stop stays registered (`letGoShellsOf`), and the close runs the stop, then ends what is still in it.
    A group number the system gave a new group meanwhile is told apart by its leader's birth while that leader lives (`inCrewShell`).
    An emptied group never refills, so while any group is kept the app checks each one every 5 seconds with signal 0 to the group, and forgets one that is gone (`ShellGroups`).
    A Mac and Linux give a number out again only after cycling through the others, so a new group under it almost never comes first; on Windows the job's own birth tells the two apart.
@@ -189,6 +189,7 @@ The stops launcher sends its own process number with the request,
 and the app marks the task's group that program is in (`keepStoppedGroup`,
 `src/core/placed/shellGroups.ts`),
 so a stop registered by a later command marks that command's group alone.
+Dropping the stop with `infinitary-stops-axi drop`, as a crewmate does once it ran the stop itself, takes the mark back, and what the stop missed ends at the next let-go.
 A Claude crewmate is told so in its backend note (`src/core/pi/piResources.ts`).
 On Windows the group is the job the app makes for a command, which every program that command starts is in, the stops launcher among them.
 The line names a kept program while it holds the task's folders, and the close runs its stop, then ends what is left in its group.

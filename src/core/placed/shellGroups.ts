@@ -9,10 +9,10 @@ import { type WindowsJobs, windowsJobs } from "./windowsProcesses";
  * A crewmate shell's own process group (docs/axi-commands.md, "Never the
  * crew's"): whose task it is, whether the shell that leads it has ended, the
  * leader's birth stamp when the app read it (`claimShellGroup`), which a
- * program that later took the group's number does not share, and whether a
- * command in it registered a stop (`keepStoppedGroup`).
+ * program that later took the group's number does not share, and the ids of
+ * the stops its commands registered and have not dropped (`keepStoppedGroup`).
  */
-export type ShellGroup = { owner: string; shellEnded: boolean; started?: string; stop?: true };
+export type ShellGroup = { owner: string; shellEnded: boolean; started?: string; stops?: string[] };
 
 /** How often each kept shell group is checked for still existing (`ShellGroups`). */
 const SHELL_GROUP_CHECK_MS = 5_000;
@@ -66,10 +66,22 @@ export class ShellGroups {
     return shell && this.open(shell.owner) ? { ...shell } : undefined;
   }
 
-  /** A command in `group` registered a stop; a group the system numbered anew starts without one (`add`). */
-  markStop(group: number): void {
+  /** A command in `group` registered stop `id`; a group the system numbered anew starts without one (`add`). */
+  markStop(group: number, id: string): void {
     const shell = this.groups.get(group);
-    if (shell) shell.stop = true;
+    // Replaced, never pushed to: `of` and `take` hand out shallow copies.
+    if (shell) shell.stops = [...(shell.stops ?? []), id];
+  }
+
+  /** `owner` dropped its stop `id`, so the group it was registered from no longer holds it. */
+  dropStop(owner: string, id: string): void {
+    for (const group of this.owners.get(owner) ?? []) {
+      const shell = this.groups.get(group);
+      const stops = shell?.stops?.filter((stop) => stop !== id);
+      if (!shell || !stops) continue;
+      if (stops.length > 0) shell.stops = stops;
+      else delete shell.stops;
+    }
   }
 
   /**
@@ -182,17 +194,18 @@ export async function claimShellGroup(
 }
 
 /**
- * A crewmate's command registered a stop (`infinitary-stops-axi add`) from
+ * A crewmate's command registered stop `id` (`infinitary-stops-axi add`) from
  * the program `pid`, which the launcher names: the group of `owner`'s that
- * program is in keeps what it holds through a waiting crewmate's let-go,
- * since the crewmate meant to keep it and the close runs its stop
- * (docs/leftover-programs.md). A number naming a program gone, in no group
- * the app keeps or in another task's marks nothing.
+ * program is in keeps what it holds through a waiting crewmate's let-go
+ * while that stop stays registered, since the crewmate meant to keep it and
+ * the close runs its stop (docs/leftover-programs.md). A number naming a
+ * program gone, in no group the app keeps or in another task's marks nothing.
  */
 export async function keepStoppedGroup(
   groups: Pick<ShellGroups, "of" | "markStop">,
   owner: string,
   pid: number,
+  id: string,
   read: () => Promise<ProcessReading[] | null> = readProcesses,
 ): Promise<boolean> {
   const rows = await read();
@@ -205,6 +218,6 @@ export async function keepStoppedGroup(
     return shell?.owner === owner ? shell : undefined;
   });
   if (!found) return false;
-  groups.markStop(found.group);
+  groups.markStop(found.group, id);
   return true;
 }

@@ -1464,7 +1464,7 @@ describe.skipIf(process.platform === "win32")("a stops add from a crewmate's com
     });
   }
 
-  it("marks the command group a stops add came from, unless the add was refused", async () => {
+  it("marks the command group a stops add came from until its stop is dropped, unless the add was refused", async () => {
     const groups = new ShellGroups();
     const channel = await AxiChannel.open({
       spawner: forkChildProcess(fixture.entry),
@@ -1495,9 +1495,16 @@ describe.skipIf(process.platform === "win32")("a stops add from a crewmate's com
         owner: "task-a",
         shellEnded: false,
         started: expect.any(String),
-        stop: true,
+        stops: ["s1"],
       });
       expect(groups.of(refused.group)).toEqual({
+        owner: "task-a",
+        shellEnded: false,
+        started: expect.any(String),
+      });
+
+      await asTheClient(granted, "infinitary-stops-axi drop s1 >/dev/null");
+      expect(groups.of(kept.group)).toEqual({
         owner: "task-a",
         shellEnded: false,
         started: expect.any(String),

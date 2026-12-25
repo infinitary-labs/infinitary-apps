@@ -989,25 +989,29 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
     }
   });
 
-  it("keeps what a command that registered its stop left running through the let-go, and ends it at the close", async () => {
+  it("keeps what a command that registered its stop left running through the let-go until the stop is dropped, and ends it at the close", async () => {
     // The captain's answer on the issue about leftovers (#2830): "Keep it when
     // the command that started it also registered its stop".
     const { supervisor, tasks, groups, sweeps, taskId, temp } =
       await waitingClaudeTask("preview the docs site");
     const left: number[] = [];
     try {
-      const plain = commandShell(temp);
+      const dropped = commandShell(temp);
       const stopped = commandShell(temp);
-      expect(await claimShellGroup(groups, taskId, pidOf(plain))).toBe(true);
+      expect(await claimShellGroup(groups, taskId, pidOf(dropped))).toBe(true);
       expect(await claimShellGroup(groups, taskId, pidOf(stopped))).toBe(true);
-      await Promise.all([once(plain, "exit"), once(stopped, "exit")]);
-      const ended = await leftBy(pidOf(plain));
+      await Promise.all([once(dropped, "exit"), once(stopped, "exit")]);
+      const ended = await leftBy(pidOf(dropped));
       left.push(ended);
       const kept = await leftBy(pidOf(stopped));
       left.push(kept);
       // The stops launcher names its own number from inside its command's
       // group; the program that command left is in the same group.
-      expect(await keepStoppedGroup(groups, taskId, kept)).toBe(true);
+      expect(await keepStoppedGroup(groups, taskId, kept, "s1")).toBe(true);
+      expect(await keepStoppedGroup(groups, taskId, ended, "s2")).toBe(true);
+      // The crewmate ran stop s2 and dropped it, as the stops line tells it to
+      // before a wait on the captain; what that stop missed is no longer kept.
+      groups.dropStop(taskId, "s2");
 
       supervisor.sessions.letGoIdleClients(Date.now() + IDLE_CLIENT_MS);
       const line = await letGoLineOf(tasks, taskId);
@@ -1017,7 +1021,7 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
         stillRunning: [{ pid: kept, name: "sleep", started: expect.any(String) }],
         holders: "checked",
       });
-      expect(await leftIn(pidOf(plain))).toEqual([]);
+      expect(await leftIn(pidOf(dropped))).toEqual([]);
       expect(await leftIn(pidOf(stopped))).toEqual([kept]);
 
       expect(await supervisor.settling.settle.settleTask(taskId, "discard")).toBe("Discarded.");

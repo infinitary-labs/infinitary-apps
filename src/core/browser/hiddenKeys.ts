@@ -12,7 +12,7 @@ import {
 } from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import { type KeyRefusal, labelledNodes, type SoleKey, soleKeyIn } from "./keyShapes";
-import { type BrowserNode, frameHost, keysHidden, typedInto } from "./outline";
+import { type BrowserNode, frameHost, keysHidden, typedHidden, typedInto } from "./outline";
 
 /**
  * A key a signed-in page shows, moved into Secrets on the captain's press
@@ -281,17 +281,20 @@ export class HiddenKeys {
   private async find(browser: Browser, entry: PageEntry, target: number): Promise<Found | Refusal> {
     const raw = await this.nodesOf(entry);
     if (!raw) return "slow";
-    const node = raw.find((one) => one.target === target);
+    const { nodes } = typedHidden(raw);
+    const at = nodes.findIndex((one) => one.target === target);
+    const node = nodes[at];
     if (!node) return "not-hidden";
-    const page = new PageReading(raw);
+    const page = new PageReading(nodes);
     const site = frameHost(addressOf(browser, entry));
     if (!site) return "no-site";
-    const labelled = labelledNodes(raw);
+    const labelled = labelledNodes(nodes);
     const key = soleKeyIn(node.name, labelled.has(node.id), page.touching(node));
+    if (key === "none" && node.name !== raw[at]?.name) return "typed";
     if (typeof key === "string") return key;
     const piece = pieceShowing(page, node, labelled, key.value);
     if (typeof piece === "string") return piece;
-    const hidden = new Map(keysHidden(raw).nodes.map((one) => [one.id, one.name]));
+    const hidden = new Map(keysHidden(nodes).nodes.map((one) => [one.id, one.name]));
     if (page.goesOn(piece.text, piece.key.line, hidden)) return "joined";
     const pieces: string[] = [];
     for (
@@ -330,10 +333,9 @@ export class HiddenKeys {
 }
 
 /**
- * The untyped text at an element that shows its key. The browser writes the
- * text typed in a field into the name of whatever that field sits in or
- * labels, such as a radio button, a heading or a table cell, so a name
- * alone never says the page wrote the key.
+ * The page's own text at an element that shows its key. A field's own name
+ * and a name the page wrote out itself, such as an `aria-label`, are no text
+ * the page shows, so a name alone never says the page shows the key.
  */
 function pieceShowing(
   page: PageReading,

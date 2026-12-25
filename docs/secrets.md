@@ -583,10 +583,11 @@ A setting's line, such as `API_KEY=...`, keeps what follows the equals sign.
 A field, an editable part of the page and anything inside one never qualify, whatever they hold, because they read `(value hidden)` and may be a card number, a code or a password someone typed.
 The browser writes what a field holds into the name of whatever the field sits in or labels,
 such as a radio button beside "Use my own key",
-a heading or a table cell,
-so a name alone never qualifies:
-the key must be in a piece of the page's own text there,
-which no field or editable part holds.
+a heading or a table cell;
+the place is read with that text hidden (`typedHidden`, `src/core/browser/outline.ts`),
+so it never moves from there.
+A name alone does not qualify either:
+the key must be in a piece of the page's own text there.
 A key split across pieces that touch on the page is refused, and one alone in its own box is not,
 by where the page lays its text out (`applyTextLayout`, `src/core/browser/reading.ts`),
 below the window and in a frame too.

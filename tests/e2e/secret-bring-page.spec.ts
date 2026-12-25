@@ -186,8 +186,8 @@ test("the captain's press moves the key a page shows into Secrets, and a typed f
     const ref = hiddenKeyRef(look);
     expect(ref, look).toBeDefined();
     // The card number, the password, the note and a key typed beside a radio button each read
-    // hidden, the button's name repeats that key, and no ref but the page's own key's moves.
-    expect(look).toMatch(/radio "Use my own key: \[key hidden\]"/);
+    // hidden, in the button's name too, and no ref but the page's own key's moves.
+    expect(look).toMatch(/radio "Use my own key: \(value hidden\)"/);
     expect(look.match(/\(value hidden\)$/gm), look).toHaveLength(4);
     // Neither half of the key broken over lines may move alone.
     expect(look.match(/^\s*text "\[key hidden\]" \[g\d+:e\d+\]$/gm), look).toHaveLength(3);

@@ -258,6 +258,16 @@ const PLACES: { where: string; moves: boolean; spot: (key: string) => BrowserNod
     ],
   },
   {
+    where: "as a button's words beside another key typed in a field the button holds",
+    moves: true,
+    spot: (key) => [
+      node("p", "button", `${key} ${OTHER}`, { target: 41, childIds: ["k", "t"] }),
+      node("k", "StaticText", key),
+      node("t", "textbox", "", { target: 42, value: OTHER, childIds: ["kt"] }),
+      node("kt", "StaticText", OTHER, { target: 43 }),
+    ],
+  },
+  {
     where: "as a field's value",
     moves: false,
     spot: (key) => [node("p", "textbox", "API key secret", { target: 41, value: key })],
@@ -360,8 +370,8 @@ const PLACES: { where: string; moves: boolean; spot: (key: string) => BrowserNod
     where: "typed in a field a radio button's label wraps",
     moves: false,
     spot: (key) => [
-      node("p", "LabelText", "", { childIds: ["r", "w", "t"] }),
-      node("r", "radio", `Use my own key: ${key}`, { target: 41 }),
+      node("p", "LabelText", "", { target: 40, childIds: ["r", "w", "t"] }),
+      node("r", "radio", `Use my own key: ${key}`, { target: 41, namedBy: [40] }),
       node("w", "StaticText", "Use my own key: "),
       node("t", "textbox", "", { target: 42, value: key, childIds: ["k"] }),
       node("k", "StaticText", key, { target: 43 }),
@@ -559,9 +569,9 @@ describe("bringing a key a website shows", () => {
             expect(carried.length, name).toBe(elsewhere && may && change.same ? 1 : 0);
             f.browsers.stopByCaptain(TASK);
           }
-      // 6 places that move under 16 changes, 17 that never do, and all 23 with no sign-in.
-      expect(cases).toBe(6 * 16 + 17 + 23);
-      expect(moved).toBe(6 * 2);
+      // 7 places that move under 16 changes, 17 that never do, and all 24 with no sign-in.
+      expect(cases).toBe(7 * 16 + 17 + 24);
+      expect(moved).toBe(7 * 2);
       expect(leaks(kept.saved()) || leaks(kept.saved(), OTHER)).toBe(false);
     }, 60_000);
 

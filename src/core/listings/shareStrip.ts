@@ -39,7 +39,7 @@ export async function shareStrip(share: ShareAskFacts): Promise<string> {
   return [
     '<div class="inf-call" data-inf-call="write" data-inf-call-share>',
     `<div class="inf-call-k">${escapeCardText(back ? m.listingStripBackHeading() : m.listingStripHeading())}</div>`,
-    "<dl>",
+    '<dl class="inf-grants">',
     ...rows.map(
       ([label, value]) => `<dt>${escapeCardText(label)}</dt><dd>${escapeCardText(value)}</dd>`,
     ),

@@ -9,7 +9,7 @@
       "picture": {
         "dark": "share-from-app-dark.webp",
         "light": "share-from-app-light.webp",
-        "alt": "A card asking to share a panel named Tokyo, with the GitHub account, the new repository, the listing and each file that becomes public"
+        "alt": "A card asking to share a panel named Tokyo publicly, with the GitHub account, the new repository and the start of the listing"
       },
       "docsSite": [
         "runbooks",

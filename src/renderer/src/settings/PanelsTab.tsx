@@ -45,6 +45,9 @@ import {
 import { ShareButton, ShareSaid, useShare } from "./ShareItem";
 import { ROW_GAP, SECTION_GAP } from "./settingRows";
 
+/** Where a line under a row starts, at its title: the row's padding, its grip and their gap. */
+const UNDER_ROW_START = "calc(var(--space-6) + var(--space-2))";
+
 /**
  * Settings → Panels (INF-2344; design skill
  * `components/core/PanelsSettings.prompt.md`): the saved arrangement as a
@@ -460,18 +463,6 @@ export function PanelsTab() {
                               )}
                               {keptLine ? (
                                 <RowKeptLine kind={keptLine} />
-                              ) : shared ? (
-                                <ShareSaid
-                                  line={shared}
-                                  style={{
-                                    marginInlineStart: "auto",
-                                    whiteSpace: "nowrap",
-                                    overflow: "hidden",
-                                    textOverflow: "ellipsis",
-                                    minWidth: 0,
-                                    textAlign: "end",
-                                  }}
-                                />
                               ) : (
                                 <span
                                   data-panels-state-words=""
@@ -531,16 +522,30 @@ export function PanelsTab() {
                           )}
                         </li>
                       );
-                      if (picking !== id) return [row];
+                      const rows = [row];
+                      if (shared)
+                        rows.push(
+                          <li
+                            key={`${id}:share`}
+                            data-panels-share={id}
+                            style={{
+                              paddingBlock: "0 var(--space-2)",
+                              paddingInlineStart: UNDER_ROW_START,
+                              paddingInlineEnd: "var(--space-3)",
+                            }}
+                          >
+                            <ShareSaid line={shared} />
+                          </li>,
+                        );
+                      if (picking !== id) return rows;
                       return [
-                        row,
+                        ...rows,
                         <li
                           key={`${id}:projects`}
                           data-panels-picker={id}
                           style={{
                             paddingBlock: "var(--space-2) var(--space-3)",
-                            // The title's start: the row's padding, its grip and their gap.
-                            paddingInlineStart: "calc(var(--space-6) + var(--space-2))",
+                            paddingInlineStart: UNDER_ROW_START,
                             paddingInlineEnd: "var(--space-3)",
                             background: "var(--bg-2)",
                           }}

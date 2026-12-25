@@ -97,6 +97,8 @@ const shareButton = (page: Page, { kind, id }: ShareItem) =>
 
 /** The clock's row in Settings, Panels; S shares it, and Enter anywhere in the row is the row's own key. */
 const panelRow = (page: Page) => page.locator('[data-panels-row="tokyo-clock"]');
+const panelSaid = (page: Page) =>
+  page.locator('[data-panels-share="tokyo-clock"] [data-share-said]');
 
 /** From the click on the card to the live notice, and what GitHub holds at the end. */
 async function publish(
@@ -156,10 +158,14 @@ test("Share on a panel's row publishes it on the click and says when it is live"
   await expect(page.locator('[data-panels-row="activity"] [data-share]')).toHaveCount(0);
   if (evidence) await regionShot(row, join(evidence, "share-panel-row.png"));
   await pressKey(row, "s");
-  await expect(row.locator("[data-share-said]")).toHaveText(m.listingShareStarted());
+  await expect(panelSaid(page)).toHaveText(m.listingShareStarted());
   await shareButton(page, { kind: "panel", id: "tokyo-clock" }).click();
-  await expect(row.locator("[data-share-said]")).toHaveText(m.listingShareAlready());
-  if (evidence) await regionShot(row, join(evidence, "share-panel-row-started.png"));
+  await expect(panelSaid(page)).toHaveText(m.listingShareAlready());
+  if (evidence)
+    await regionShot(
+      page.locator('[data-panels-rail="right"]'),
+      join(evidence, "share-panel-row-started.png"),
+    );
   await page.keyboard.press("Escape");
   const listing = await publish(page, hub, "Tokyo", "tokyo-clock", "share-from-app");
   expect(listing).toMatchObject({ kind: "panel", author: STUB_LOGIN, license: "MIT" });
@@ -208,7 +214,7 @@ test("a window controlling another computer shares a panel kept there", async ()
     await openTab(page, "Panels");
     await expect(panelRow(page)).toBeVisible({ timeout: 30_000 });
     await pressKey(panelRow(page), "s");
-    await expect(panelRow(page).locator("[data-share-said]")).toHaveText(m.listingShareStarted());
+    await expect(panelSaid(page)).toHaveText(m.listingShareStarted());
     if (evidence) await regionShot(panelRow(page), join(evidence, "share-from-a-view.png"));
     await page.keyboard.press("Escape");
     const listing = await publish(page, hub, "Tokyo", "tokyo-clock");

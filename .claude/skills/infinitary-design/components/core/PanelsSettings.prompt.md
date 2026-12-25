@@ -34,7 +34,7 @@ Reset to defaults keeps every panel's projects.
 A row of a panel the captain's crew built has a ghost `sm` Button "Share", named "Share {title}", before its Projects button; like the switch it takes the pointer and is no Tab stop of its own.
 A panel added from elsewhere, a runbook's panel and the app's own have none, nor has any row in a window whose first mate's computer runs a version that cannot share.
 The button or S starts the task that prepares the share; every Share button waits while one starts.
-The answer takes the row's state place at `--text-sm`, ellipsized with the whole sentence on rest, until the tab closes: "Getting it ready.
+The answer is a line of its own under the row, starting at the title, at `--text-sm`, whole and wrapping, until the tab closes: "Getting it ready.
 A card asks you before anything is public." or "A task is already getting this ready." in `--fg-3`, and why it could not start in `--danger`.
 Settings → Runbooks gives each runbook under Yours the same button as `secondary`, after View, with its answer on the row's detail line.
 

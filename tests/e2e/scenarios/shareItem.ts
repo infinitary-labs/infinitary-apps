@@ -84,14 +84,14 @@ export const shareItem: Scenario =
             : `cp -R "$(${SHARE_COMMAND} list | sed -n 's/^.*,${id},[^,]*,//p' | tr -d '"')" ./${id}`,
           `node -e '${edit}' ./${id}/${manifest}`,
           `printf '%s' '${LICENSE}' > ./${id}/${license}`,
-          `${SHARE_COMMAND} draft --folder "$PWD/${id}" --name "${name}" --description "What it shows, in one line." --license MIT`,
+          `${SHARE_COMMAND} draft --folder "$PWD/${id}" --name "${name}" --description "${kind === "panel" ? "Shows the time in Tokyo." : "Keeps a reading list beside your work."}" --license MIT`,
         ].join(" && "),
       );
     }
     if (results.length > 2) return { text: "The card waits for the captain." };
     if (results.length === 2) return report("A card waits for the captain.");
     const ask = /ask: (wa[0-9a-f]+)/.exec(last)?.[1];
-    const why = /- ([^\n]+)/.exec(last)?.[1] ?? last;
+    const why = (/- ([^\n]+)/.exec(last)?.[1] ?? last).replace(/["”]+$/, "");
     const notNow = { id: "not-now", label: "Not now", declines: true };
     if (ask)
       return call({

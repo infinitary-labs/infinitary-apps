@@ -98,7 +98,6 @@ export function ShareSaid({ line, style }: { line: ShareLine; style?: React.CSSP
     <span
       role="status"
       data-share-said={line.failed ? "failed" : "started"}
-      title={line.words}
       style={{
         fontSize: "var(--text-sm)",
         color: line.failed ? "var(--danger)" : "var(--fg-3)",

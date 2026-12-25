@@ -1,4 +1,9 @@
-import type { PanelFoundTask, PanelProject, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
+import type {
+  PanelFoundTask,
+  PanelProject,
+  PanelTaskBoard,
+  PanelTaskRow,
+} from "@infinitary/contracts";
 import { PanelExpandChevron } from "@infinitary/ui";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";

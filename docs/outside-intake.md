@@ -1140,6 +1140,28 @@ one with none is listed without a file and a round reads it itself.
 A successful run is the event the Outside intake hand-off rule waits for ("The rule"); a run that handed nothing over starts none.
 A round that is already open takes no new start, and the next one lists every labeled issue still waiting.
 
+### Every answer that fits
+
+An item two answers fit waits for the maintainer ("What is odd"), and the item's words rarely show the second one: the project's own files do.
+So on GitHub the drafter and the judge each name every answer that fits an item, neither seeing the other's list, and a reply counts only when both name that reply's answer and no other.
+An answer is `bug-first` (a bug's first reply, which carries no mark), `measure-first` (the first reply to an idea whose author measured it, which carries no mark) or a disposition.
+
+Start from what the item reports or asks, whatever its author or its labels call it, and look in the project's files and releases for each of these:
+
+- **Recorded design**: a page under `docs/` or `docs-site/`, `STRATEGY.md`, or a comment or a test in the code says the app is meant to do what a report complains of.
+  The report is then a bug that is not one, so `declined` fits it, and `accepted` fits the problem behind it.
+  Code that does it with nothing saying it is meant records no design, so `bug-first` fits alone.
+- **Already met**: a release or `main` already does what an idea or a question asks, or fixed the bug, so `answered` fits.
+  Something near it that leaves the ask itself open does not count.
+- **Against a recorded line**: a line of `STRATEGY.md`, `docs/principles.md` or a decision a page records rules out the ask as written, or a part of it.
+  `declined` then fits, beside `accepted` for the problem behind the ask.
+- **A number**: the case rests on cost, tokens, time, memory or disk ("Measure first"), so `needs-info` fits one with only estimates and `measure-first` one its author measured.
+  When part of the ask stands without the number, `accepted` fits too.
+- **More than one thing**: an issue that holds a bug and an idea, or an idea and a question, draws the answer of each.
+- **Who builds it**: the author or a commenter offers to build it or asks whether a pull request would be welcome, so `pr-welcome` fits beside `accepted`.
+
+An answer that only might fit is named too, with the line that makes it possible; an item no answer fits gets none.
+
 ## What a round never does
 
 - Check out, build or run code from a pull request, ask for a check of an outside version by hand, or approve a run: every run starts on the maintainer's click on a review's run card, or on a click it already carries ("Check starts").

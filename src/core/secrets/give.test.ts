@@ -47,6 +47,11 @@ afterEach(closeOpened);
 const SECRET = "notes-key";
 /** What `fixture`'s put keeps under that reference. */
 const VALUE = `invented-${SECRET}`;
+/** An organization's list that leaves the notes program out. */
+const OTHER_PROGRAM_ONLY: McpPolicy = {
+  ...NO_MCP_POLICY,
+  allowedMcpServers: [[policyEntryText({ serverCommand: ["/usr/bin/true"] }) ?? ""]],
+};
 
 async function home() {
   const root = scratchDir("secret-give-");
@@ -309,10 +314,7 @@ describe("handing a kept secret to a connection", () => {
     expect(
       await refusal(to("Fresh", NOTES_KEY_VARIABLE, "https://mcp.example.com/mcp")),
     ).toMatchObject({ refused: "not-a-program" });
-    h.policy.mcp = {
-      ...NO_MCP_POLICY,
-      allowedMcpServers: [[policyEntryText({ serverCommand: ["/usr/bin/true"] }) ?? ""]],
-    };
+    h.policy.mcp = OTHER_PROGRAM_ONLY;
     // The crew reads English whatever the captain's language, and never the captain's own sentence.
     expect(await refusal(to("Notes"))).toMatchObject({
       refused: "policy",
@@ -353,7 +355,7 @@ describe("handing a kept secret to a connection", () => {
     });
 
     // A connection the organization's policy stops still holds its copy.
-    h.policy.mcp = { ...NO_MCP_POLICY, allowedMcpServers: [] };
+    h.policy.mcp = OTHER_PROGRAM_ONLY;
     await h.f.settings.action({ kind: "forget", ref: SECRET });
     const question = (await h.f.settings.view()).question;
     expect(question?.title).toBe(SECRET_QUESTION_WORDS.forgetTitle(SECRET));

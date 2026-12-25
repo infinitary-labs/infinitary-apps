@@ -1,7 +1,8 @@
+import type { AddedPanelView } from "@shared/addedItems";
 import type { Card } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import { said, saidLine } from "@shared/i18n/said";
-import type { AddedPanelView, Listing } from "@shared/listings";
+import type { Listing } from "@shared/listings";
 import { savedWords, withdrawnBody, withdrawnWords } from "./consentWords";
 import { afterRead, turnedOn } from "./listingState";
 import type { PluginRecords } from "./pluginRecords";

@@ -1,4 +1,5 @@
 import type { AccountView } from "./accounts";
+import type { AddedPanelView, AddedUpdateAnswer } from "./addedItems";
 import type { AdminOffer, AdminResult, AdminSource } from "./adminStep";
 import type { AllowanceReaderCheck } from "./allowanceReader";
 import type { ApprovalMode, CrewActionsView } from "./approvalMode";
@@ -130,7 +131,7 @@ import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
 import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from "./keyboard";
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { LastTurn } from "./lastTurn";
-import type { AddedPanelView, AddedUpdateAnswer, ListingsView } from "./listings";
+import type { ListingsView } from "./listings";
 import type { CallLive, CallMoved, CallStarted, LiveVoiceSet, LiveVoiceView } from "./liveVoice";
 import type { LiveVoiceStyleSet } from "./liveVoiceStyle";
 import type { SchedulerAnswer } from "./loadScheduler";

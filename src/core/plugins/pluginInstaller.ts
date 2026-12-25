@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
+import type { AddedListing, AddedUpdateAnswer } from "@shared/addedItems";
 import type { Card } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import { said, saidLine } from "@shared/i18n/said";
-import type { AddedListing, AddedUpdateAnswer } from "@shared/listings";
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import { type OffPanel, sameOffPanel } from "@shared/personal/panelRemoval";
 import { canonicalCapabilities, type PluginCapabilities } from "@shared/plugins/manifest";

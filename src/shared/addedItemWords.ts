@@ -1,5 +1,5 @@
+import type { AddedItem } from "./addedItems";
 import * as m from "./i18n/messages.generated.ts";
-import type { AddedItem } from "./listings";
 
 /** What Community last said of an added item, in one line, or undefined when nothing waits. */
 export function addedStateLine(added: AddedItem): string | undefined {

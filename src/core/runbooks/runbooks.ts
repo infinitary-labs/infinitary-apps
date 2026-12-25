@@ -16,7 +16,7 @@ import { basename, dirname, extname, join, relative, resolve, sep } from "node:p
 import { projectHoldsFile } from "@shared/fileNamePatterns";
 import { HEARTBEAT_RULE_ID, HEARTBEAT_WAKE } from "@shared/heartbeat";
 import * as m from "@shared/i18n/messages.generated";
-import type { AddedItem } from "@shared/listings";
+import type { AddedItem } from "@shared/addedItems";
 import {
   type EffectivePolicy,
   type ManagedPolicy,

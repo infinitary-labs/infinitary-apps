@@ -5,7 +5,7 @@ import type { AppCostLimitView, CostLimit } from "@shared/costLimit";
 import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { ForgeChangesView } from "@shared/forges";
-import type { AddedPanelView, AddedUpdateAnswer } from "@shared/listings";
+import type { AddedPanelView, AddedUpdateAnswer } from "@shared/addedItems";
 import type { ModelCheck } from "@shared/modelCheck";
 import type { OffPanel, PanelRemoveAnswer } from "@shared/personal/panelRemoval";
 import type { ComputerDirected } from "@shared/placement";

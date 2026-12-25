@@ -1,6 +1,6 @@
+import type { AddedItem } from "@shared/addedItems";
 import { addedStateLine } from "@shared/addedItemWords";
 import * as m from "@shared/i18n/messages.generated";
-import type { AddedItem } from "@shared/listings";
 import type React from "react";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";

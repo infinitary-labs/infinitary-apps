@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { AddedItem, AddedListing } from "@shared/listings";
+import type { AddedItem, AddedListing } from "@shared/addedItems";
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { PluginCapabilities } from "@shared/plugins/manifest";
 import type { AppDatabase } from "../storage/db";

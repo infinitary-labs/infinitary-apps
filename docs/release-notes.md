@@ -262,9 +262,19 @@ Nothing else asks: it is never a card, toast or reminder, and it offers no rewar
   With a github.com sign-in on file and no answer read yet, the note goes without it.
 - **What the button does.**
   It is a plain link to `https://github.com/infinitary-labs/infinitary-apps`, where the person stars it themselves; the app never stars anything, since GitHub forbids automated starring.
-  Opening that address from any window, from a note or from the Community tab, stamps `starAsk.openedAt` on the first mate's computer (`src/main/ipc/index.ts`, `inf:star:opened`); the phone, and a window whose first mate's computer is out of reach or too old to take it, record nothing.
+  Opening that address from any window,
+  from a note or from the Community tab,
+  stamps `starAsk.openedAt` on the first mate's computer (`src/main/ipc/index.ts`,
+  `inf:star:opened`);
+  the phone,
+  and a window whose first mate's computer is out of reach or too old to take it,
+  record nothing.
 - **The star read** (`StarRead`, `src/core/forge/starRead.ts`).
-  Each time the github.com sign-in's health turns ok, as it does at each start, and each time the Community tab opens, the app asks GitHub `GET /user/starred/infinitary-labs/infinitary-apps` through that sign-in, for at most one answer a day and never again once it showed a star.
+  Each time the github.com sign-in's health turns ok,
+  as it does at each start,
+  and each time the Community tab opens,
+  the app asks GitHub `GET /user/starred/infinitary-labs/infinitary-apps` through that sign-in,
+  for at most one answer a day and never again once it showed a star.
   A visit to the page stops the note's ask but not the read, so the tab can say the star is there.
   204 is starred and 404 is not; any other answer or a failure keeps the last one.
   The answer waits on the record for the next note, which is built offline; nothing reaches Infinitary's makers.

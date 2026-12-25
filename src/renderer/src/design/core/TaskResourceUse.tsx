@@ -4,8 +4,6 @@ import { loadRunWords } from "@shared/load";
 import {
   type ComputerResourcesView,
   RESOURCE_DEMAND_RENEW_MS,
-  TASK_USE_EMPTY,
-  TASK_USE_UNAVAILABLE,
   taskResourceWords,
 } from "@shared/resources";
 import { useEffect, useState } from "react";
@@ -72,7 +70,11 @@ export function TaskResourceUse({ taskId }: { taskId: string }) {
       computer.reading.status === "fresh" &&
       computer.reading.observation.processes?.status === "sampled",
   );
-  const use = shares.length ? shares.join("; ") : sampled ? TASK_USE_EMPTY : TASK_USE_UNAVAILABLE;
+  const use = shares.length
+    ? shares.join("; ")
+    : sampled
+      ? m.uiTaskResourceUseEmpty()
+      : m.uiTaskResourceUseUnavailable();
   // Cells in the record's row of facts, beside Runs on (INF-2261, the
   // captain's pick: "A Use cell beside Runs on, dim mono"), and the run the
   // load line holds for the task beside it.

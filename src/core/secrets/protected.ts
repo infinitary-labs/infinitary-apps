@@ -1014,8 +1014,7 @@ export class ProtectedSecrets implements SecretsBackend {
     request: string,
     digest: string,
     expires: number,
-    reason: string,
-    asked?: () => boolean,
+    reason: string | { reason: string; asked: () => boolean },
   ): Promise<LocalProof | undefined> {
     if (this.described.get(request)?.forTask === undefined) return undefined;
     return this.ready?.local.confirm(
@@ -1023,7 +1022,6 @@ export class ProtectedSecrets implements SecretsBackend {
       this.taskUseDigest(request, digest),
       expires,
       reason,
-      asked,
     );
   }
 
@@ -1042,8 +1040,7 @@ export class ProtectedSecrets implements SecretsBackend {
     request: string,
     digest: string,
     expires: number,
-    reason: string,
-    asked?: () => boolean,
+    reason: string | { reason: string; asked: () => boolean },
   ): Promise<LocalProof | undefined> {
     if (!this.brokered.get(request)?.description.shortReadEligible) return undefined;
     return this.ready?.local.confirm(
@@ -1051,7 +1048,6 @@ export class ProtectedSecrets implements SecretsBackend {
       this.shortReadDigest(digest),
       expires,
       reason,
-      asked,
     );
   }
 
@@ -1122,19 +1118,14 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.options.custody.setup().catch(() => undefined);
   }
 
-  /**
-   * Ask the system to confirm the person for this exact use; the proof passes
-   * `approve` once. Each confirmation here ends unanswered once `asked` says
-   * its use no longer waits (`LocalApprovals.confirmEach`).
-   */
+  /** Ask the system to confirm the person for this exact use; the proof passes `approve` once. */
   async confirmUse(
     request: string,
     digest: string,
     expires: number,
-    reason: string,
-    asked?: () => boolean,
+    reason: string | { reason: string; asked: () => boolean },
   ): Promise<LocalProof | undefined> {
-    return this.ready?.local.confirm(`use:${request}`, digest, expires, reason, asked);
+    return this.ready?.local.confirm(`use:${request}`, digest, expires, reason);
   }
 
   /**
@@ -1145,8 +1136,7 @@ export class ProtectedSecrets implements SecretsBackend {
   async confirmUseAndAuthority(
     use: { request: string; digest: string; expires: number },
     authority: { digest: string; expires: number },
-    reason: string,
-    asked?: () => boolean,
+    reason: string | { reason: string; asked: () => boolean },
   ): Promise<{ use: LocalProof; authority: LocalProof } | undefined> {
     const proofs = await this.ready?.local.confirmEach(
       [
@@ -1154,7 +1144,6 @@ export class ProtectedSecrets implements SecretsBackend {
         { subject: "authority", digest: authority.digest, expires: authority.expires },
       ],
       reason,
-      asked,
     );
     const [usable, saving] = proofs ?? [];
     return usable && saving ? { use: usable, authority: saving } : undefined;
@@ -1173,9 +1162,8 @@ export class ProtectedSecrets implements SecretsBackend {
   async confirmUses(
     uses: readonly { request: string; digest: string; expires: number }[],
     kind: "once" | "task",
-    reason: string,
+    reason: string | { reason: string; asked: () => boolean },
     authority?: { digest: string; expires: number },
-    asked?: () => boolean,
   ): Promise<{ uses: LocalProof[]; authority?: LocalProof } | undefined> {
     if (uses.length === 0) return undefined;
     if (
@@ -1191,7 +1179,6 @@ export class ProtectedSecrets implements SecretsBackend {
     const proofs = await this.ready?.local.confirmEach(
       authority ? [...subjects, { subject: "authority", ...authority }] : subjects,
       reason,
-      asked,
     );
     if (!proofs) return undefined;
     return {

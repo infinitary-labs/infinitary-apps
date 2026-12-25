@@ -1,5 +1,6 @@
 import { readFile, realpath, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { SECRET_APPROVAL_CARD_WORDS, SECRETS_WORDS } from "@shared/secrets";
 import { describe, expect, it, vi } from "vitest";
 import { fixture, INPUT, type Raised } from "../../../tests/helpers/settingsHome";
@@ -119,11 +120,9 @@ describe("Secrets card presses with Windows Hello", () => {
     expect(cardB).not.toBe(cardA);
     const pressB = h.f.click(SECRETS_WORDS.once, h.cardOf(cardB));
     // B waits behind A's prompt, and its card says a prompt is open, offering only Not now.
-    await vi.waitFor(() =>
-      expect(h.cardOf(cardB).body).toContain(SECRET_APPROVAL_CARD_WORDS.promptOpen),
-    );
+    await vi.waitFor(() => expect(h.cardOf(cardB).body).toContain(m.secretsApprovalPromptOpen()));
     expect(labels(h.cardOf(cardB))).toEqual([SECRETS_WORDS.deny]);
-    expect((await h.f.settings.view()).message).toBe(SECRET_APPROVAL_CARD_WORDS.promptOpen);
+    expect((await h.f.settings.view()).message).toBe(m.secretsApprovalPromptOpen());
     expect(h.hello.shown()).toBe(1);
     h.f.advance(40_000);
     h.hello.pin();

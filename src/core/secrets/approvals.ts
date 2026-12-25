@@ -31,6 +31,9 @@ export interface FreshAuthentication {
   confirm(reason: string, ended?: AbortSignal): Promise<boolean>;
 }
 
+/** The words a confirmation shows, and with `asked`, whether what it would approve still waits. */
+export type ConfirmReason = string | { reason: string; asked: () => boolean };
+
 /** How often a shown confirmation checks that it can still approve something. */
 const STILL_LIVE_MS = 500;
 
@@ -66,10 +69,9 @@ export class LocalApprovals {
     subject: string,
     digest: string,
     expires: number,
-    reason: string,
-    asked?: () => boolean,
+    reason: ConfirmReason,
   ): Promise<LocalProof | undefined> {
-    return (await this.confirmEach([{ subject, digest, expires }], reason, asked))?.[0];
+    return (await this.confirmEach([{ subject, digest, expires }], reason))?.[0];
   }
 
   /**
@@ -79,15 +81,17 @@ export class LocalApprovals {
    * one is still live once the system confirmed the person.
    *
    * A confirmation nobody answers ends with the first window among its
-   * subjects, or as soon as `asked` says what it would approve no longer
-   * waits (docs/secrets.md, "Trusted approvals"): its prompt is taken down
-   * where the system lets the app, and it approves nothing.
+   * subjects, or as soon as a `reason` naming `asked` says what it would
+   * approve no longer waits (docs/secrets.md, "Trusted approvals"): its
+   * prompt is taken down where the system lets the app, and it approves
+   * nothing.
    */
   async confirmEach(
     subjects: readonly { subject: string; digest: string; expires: number }[],
-    reason: string,
-    asked?: () => boolean,
+    asking: ConfirmReason,
   ): Promise<LocalProof[] | undefined> {
+    const reason = typeof asking === "string" ? asking : asking.reason;
+    const asked = typeof asking === "string" ? undefined : asking.asked;
     const live = () => subjects.every(({ expires }) => this.now() < expires) && asked?.() !== false;
     if (!this.authentication || subjects.length === 0 || !live()) return undefined;
     // A computer that cannot confirm the person (polkit with no registered

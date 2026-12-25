@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import {
   SECRET_APPROVAL_CARD_WORDS,
   SECRET_ROWS_WORDS,
@@ -126,15 +127,18 @@ export function answersForRows(context: {
     const proofs = await owner.protected.confirmUses(
       ticked,
       kind === "task" ? "task" : "once",
-      kind === "always"
-        ? SECRET_ROWS_WORDS.confirmAlways(count)
-        : kind === "task"
-          ? SECRET_ROWS_WORDS.confirmTask(count)
-          : SECRET_ROWS_WORDS.confirmOnce(count),
+      {
+        reason:
+          kind === "always"
+            ? SECRET_ROWS_WORDS.confirmAlways(count)
+            : kind === "task"
+              ? SECRET_ROWS_WORDS.confirmTask(count)
+              : SECRET_ROWS_WORDS.confirmOnce(count),
+        asked: () => ticked.some(({ request }) => owner.requests.pending(request) !== undefined),
+      },
       proposal
         ? { digest: proposal.digest, expires: context.now() + SECRET_REQUEST_LIFETIME_MS }
         : undefined,
-      () => ticked.some(({ request }) => owner.requests.pending(request) !== undefined),
     );
     if (!proofs) {
       await stillWaiting();
@@ -175,8 +179,8 @@ export function answersForRows(context: {
       press = { said: false, settled: false };
       try {
         if (prompts) {
-          context.say(words.promptOpen);
-          await context.pressing(words.promptOpen);
+          context.say(m.secretsApprovalPromptOpen());
+          await context.pressing(m.secretsApprovalPromptOpen());
         }
         await inPressTurn(owner.protected, () => answer(kind, picked));
       } finally {

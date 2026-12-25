@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import {
   SECRET_APPROVAL_CARD_WORDS,
   SECRETS_WORDS,
@@ -54,7 +55,11 @@ export function answersForUse(context: {
 }): { label: string; run: () => Promise<void>; kind: SecretUseAnswer }[] {
   const { owner, request, refs, ask } = context;
   const digest = context.pending.digest;
-  const asked = () => owner.requests.pending(request) !== undefined;
+  /** A confirmation's words, ending it unanswered once this use no longer waits. */
+  const asking = (reason: string) => ({
+    reason,
+    asked: () => owner.requests.pending(request) !== undefined,
+  });
   // A task's waiting use has no end of its own, so each confirmation takes the
   // window the use gives it now, never the one it gave when the card went up.
   const expires = () => owner.requests.pending(request)?.expires ?? context.pending.expires;
@@ -102,10 +107,10 @@ export function answersForUse(context: {
       const secrets = owner.protected;
       const proof =
         kind === "short"
-          ? await secrets.confirmShortRead(request, digest, expires(), words.confirmRead, asked)
+          ? await secrets.confirmShortRead(request, digest, expires(), asking(words.confirmRead))
           : kind === "task"
-            ? await secrets.confirmTaskUse(request, digest, expires(), words.confirmTask, asked)
-            : await secrets.confirmUse(request, digest, expires(), words.confirmOnce, asked);
+            ? await secrets.confirmTaskUse(request, digest, expires(), asking(words.confirmTask))
+            : await secrets.confirmUse(request, digest, expires(), asking(words.confirmOnce));
       if (!proof) {
         await stillWaiting();
         return undefined;
@@ -134,8 +139,7 @@ export function answersForUse(context: {
     const proofs = await owner.protected.confirmUseAndAuthority(
       { request, digest, expires: expires() },
       { digest: proposal.digest, expires: context.now() + SECRET_REQUEST_LIFETIME_MS },
-      words.confirmAlways,
-      asked,
+      asking(words.confirmAlways),
     );
     if (!proofs) {
       await stillWaiting();
@@ -185,8 +189,8 @@ export function answersForUse(context: {
     press = { said: false, redrawn: false, closed: false };
     try {
       if (prompts) {
-        context.say(words.promptOpen);
-        await context.pressing(words.promptOpen);
+        context.say(m.secretsApprovalPromptOpen());
+        await context.pressing(m.secretsApprovalPromptOpen());
       }
       await run(async (work) => {
         try {

@@ -1022,7 +1022,7 @@ whether its use still waits,
 the window its confirmation gets and the decision Always allow would save,
 so a press waiting behind another's prompt keeps its whole window and builds on what the earlier press saved.
 From the press until it is answered,
-the card offers only Not now and says a system prompt is asking for the person's fingerprint or password (`promptOpen`),
+the card offers only Not now and says a system prompt is asking for the person's fingerprint or password (`secretsApprovalPromptOpen`),
 and the status line in Settings → Secrets says the same.
 A confirmation nobody answers ends with the first window among what it confirms,
 or as soon as what it would approve no longer waits,

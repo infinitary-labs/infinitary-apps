@@ -25,9 +25,7 @@ vi.setConfig({ testTimeout: 10_000 });
 
 /** The Lines cell's words in the open, with its markup taken off. */
 const linesCell = (strip: string | undefined) =>
-  strip
-    ?.match(/<span data-fact="lines"(?: title="[^"]*")?>(.*?<\/span>)<\/span>/)?.[1]
-    ?.replace(/<[^>]*>/g, "");
+  strip?.match(/<span data-fact="lines"[^>]*>(.*?<\/span>)<\/span>/)?.[1]?.replace(/<[^>]*>/g, "");
 
 // INF-17151, the captain under a merge card that showed the 46,749 lines of the approved work
 // under a change of 133: "so many lines??". The change named no part it started on: its

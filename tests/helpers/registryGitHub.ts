@@ -60,7 +60,9 @@ export class FakeRegistry {
         const { pathname, searchParams } = new URL(url);
         const path = pathname.replace("/repos/octo-org/apps", "");
         const body = init.body ? JSON.parse(init.body) : undefined;
-        if (init.method !== "GET") this.writes.push({ method: init.method, path, body });
+        // GraphQL is only ever asked to read.
+        if (init.method !== "GET" && path !== "/graphql")
+          this.writes.push({ method: init.method, path, body });
         const answer =
           init.method === "GET"
             ? this.read(path, searchParams)
@@ -207,10 +209,11 @@ export class FakeRegistry {
       (range) => {
         const [base, ref] = range.split("...") as [string, string];
         const head = this.refs[ref] as string;
-        return {
-          status:
-            base === head ? "identical" : this.ancestors(head).has(base) ? "ahead" : "diverged",
-        };
+        if (base === head) return { status: "identical" };
+        if (this.ancestors(head).has(base)) return { status: "ahead" };
+        // GitHub answers 404 for two commits with no history in common.
+        const shared = [...this.ancestors(base)].some((id) => this.ancestors(head).has(id));
+        return shared ? { status: "diverged" } : undefined;
       },
     ],
     [
@@ -246,6 +249,13 @@ export class FakeRegistry {
 
   // biome-ignore lint/suspicious/noExplicitAny: the bodies GitHub answers have no one shape
   private write(method: string, path: string, body: any): unknown {
+    if (path === "/graphql") {
+      const [ref, folder] = body.variables.expression.split(":") as [string, string];
+      const entries = Object.entries(this.files(ref))
+        .filter(([file]) => file.startsWith(`${folder}/`))
+        .map(([file, text]) => ({ name: file.slice(folder.length + 1), object: { text } }));
+      return { data: { repository: { object: entries.length > 0 ? { entries } : null } } };
+    }
     const [, kind, part] = path.match(/^\/(issues\/comments|issues)\/(\d+)/) ?? [];
     const number = Number(part);
     const route = `${method} ${path.replace(/\/\d+/, "/N")}`;
@@ -264,13 +274,14 @@ export class FakeRegistry {
       return issue.labels;
     }
     if (route === "POST /issues/N/comments") {
-      this.comments.push({
+      const comment = {
         id: this.comments.length + 1,
         issue: number,
         user: { login: BOT },
         body: body.body,
-      });
-      return {};
+      };
+      this.comments.push(comment);
+      return { ...comment };
     }
     if (route === "PATCH /issues/comments/N" && kind) {
       (this.comments.find((c) => c.id === number) as Comment).body = body.body;

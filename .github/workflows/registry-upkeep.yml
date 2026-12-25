@@ -92,7 +92,7 @@ jobs:
 
   gone:
     if: ${{ github.event.schedule == '17 10 * * *' || github.event_name == 'workflow_dispatch' }}
-    name: ${{ github.event_name == 'workflow_dispatch' && 'Manual request' || 'Nightly' }} · Mark gone listings
+    name: ${{ github.event_name == 'workflow_dispatch' && 'Manual request' || 'Daily' }} · Mark gone listings
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

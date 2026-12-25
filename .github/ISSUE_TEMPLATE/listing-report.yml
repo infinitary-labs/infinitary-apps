@@ -15,6 +15,11 @@ body:
       description: The listing's id, such as tokyo-clock.
     validations:
       required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version you added, such as 1.0.0. Leave it blank for the newest.
   - type: textarea
     id: harm
     attributes:

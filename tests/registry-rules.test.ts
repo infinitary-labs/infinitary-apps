@@ -52,11 +52,11 @@ function seeded(seed: number) {
 describe("a merge", () => {
   const states = ["open", "closed"];
   const bases = ["registry", "main", "release"];
-  const checks = ["review", "refused", "other commit"];
+  const checks = ["review", "takeback", "refused", "other commit"];
   const reviews = ["pass", "refused", "unavailable", "none"];
   const agreements = ["success", "failure", "pending", "none"];
 
-  it("happens only for an open registry pull request whose exact commit passed both, with the agreement; every case up to these", async () => {
+  it("happens only for an open registry pull request whose exact commit passed, or takes a listing back, with the agreement; every case up to these", async () => {
     let cases = 0;
     let merged = 0;
     for (const state of states)
@@ -81,7 +81,7 @@ describe("a merge", () => {
               const registry = hub.refs.registry;
               const head = check === "other commit" ? "b".repeat(40) : pull.head.sha;
               const checked = {
-                action: check === "refused" ? "refused" : "review",
+                action: check === "refused" || check === "takeback" ? check : "review",
                 head,
                 author: author.id,
                 why: ["refused"],
@@ -89,19 +89,16 @@ describe("a merge", () => {
               };
               const review = verdict === "none" ? null : { result: verdict, reason: "" };
               await settlePull({ gh: hub.client(), number: 1, checked, review });
+              const judged = check === "takeback" || (check === "review" && verdict === "pass");
               const all =
-                state === "open" &&
-                base === "registry" &&
-                check === "review" &&
-                verdict === "pass" &&
-                agreement === "success";
+                state === "open" && base === "registry" && judged && agreement === "success";
               const label = `${state} ${base} ${check} ${verdict} ${agreement}`;
               expect(hub.refs.registry !== registry, label).toBe(all);
               expect(hub.refs.main, label).toBe(main);
               if (state !== "open" || base !== "registry") expect(hub.writes, label).toEqual([]);
               if (all) merged++;
             }
-    expect({ cases, merged }).toEqual({ cases: 288, merged: 1 });
+    expect({ cases, merged }).toEqual({ cases: 384, merged: 5 });
   });
 
   it("never starts for a pull request on another base: no count, no label, no appeal", async () => {
@@ -121,8 +118,11 @@ describe("a merge", () => {
   });
 });
 
+// One request at a time: two at once are kept apart by GitHub's concurrency group, which
+// tests/registry-workflow.test.ts holds and no check of this code reaches, so the rule over orders
+// of requests is sampled here rather than model-checked.
 describe("the day's cap", () => {
-  it("is never passed by any order of requests: 40 generated days, seed 3101", async () => {
+  it("is not passed by requests counted one at a time: 40 generated days, seed 3101", async () => {
     const next = seeded(3101);
     let waited = 0;
     for (let run = 0; run < 40; run++) {

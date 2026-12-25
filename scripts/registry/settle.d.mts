@@ -20,6 +20,6 @@ export function commitRegistry(
     change: (at: string) => Promise<{ path: string; content?: string; sha?: string }[] | null>;
   },
 ): Promise<boolean>;
-export function indexAt(gh: GitHub, ref: string): Promise<Listing[]>;
+export function listingsAt(gh: GitHub, ref: string): Promise<Listing[]>;
 export function settlePull(answer: Answered): Promise<string>;
 export function settleReport(answer: Answered): Promise<string>;

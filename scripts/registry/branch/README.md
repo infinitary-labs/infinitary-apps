@@ -1,7 +1,7 @@
 # Panel and runbook registry
 
 This branch lists the panels and runbooks people share for [Infinitary](https://github.com/infinitary-labs/infinitary-apps).
-It holds only `listings/`, one small file for each shared item, `index.json`, which the app reads, and this page.
+It holds only `listings/`, one small file for each shared item, `index.json`, made from them for the app to read (no release reads it yet), and this page.
 Each item's files stay in its author's own public GitHub repository; a listing names one exact commit of them.
 
 `index.json` needs no sign-in: <https://raw.githubusercontent.com/infinitary-labs/infinitary-apps/registry/index.json>
@@ -9,6 +9,7 @@ Each item's files stay in its author's own public GitHub repository; a listing n
 ## List a panel or runbook
 
 1. Put it in a public GitHub repository of your own, with its licence in a `LICENSE` file beside it.
+   Every file must be text, so no pictures or other binary files, and all together at most 300,000 characters: the review reads all of them.
 2. Fork this repository and make a branch from `registry`, not from `main`.
 3. Add one file, `listings/<id>.json`:
 
@@ -32,7 +33,7 @@ Each item's files stay in its author's own public GitHub repository; a listing n
 5. Accept the [Contributor License Agreement](https://github.com/infinitary-labs/infinitary-apps/blob/main/CLA.md) once, as the pull request's comment asks.
 
 GitHub checks it with the app's own add checks and an automated review reads every file.
-When both pass it is listed, with no person in between. When either refuses, a comment says why.
+When both pass it is listed, with no person in between. When either refuses, a comment says why. Taking a listing back needs no review.
 Reply `/appeal` to ask a maintainer to look.
 
 ## Change or take back a listing
@@ -43,4 +44,4 @@ To take a listing back, add `"withdrawn": {"reason": "author"}` and nothing else
 ## Report one
 
 [Open a listing report](https://github.com/infinitary-labs/infinitary-apps/issues/new?template=listing-report.yml).
-A harmful listing is withdrawn, and copies people added stop.
+A harmful listing is withdrawn, and `index.json` says so.

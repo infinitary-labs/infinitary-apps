@@ -91,7 +91,8 @@ function said({ refusal, plain, file, fix }: TreeRefusal, dir: string): ListingR
   return { why: (plain ?? refusal).replaceAll(`${dir}${sep}`, ""), file, fix };
 }
 
-async function treeFiles(dir: string) {
+/** Every file under `dir`, by its path in it, in order. */
+export async function treeFiles(dir: string) {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
   const paths = entries
     .filter((entry) => entry.isFile())

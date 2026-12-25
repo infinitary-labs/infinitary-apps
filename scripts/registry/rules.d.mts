@@ -8,6 +8,7 @@ export const REVIEWS_PER_AUTHOR: number;
 export const REVIEWS_PER_DAY: number;
 export const LISTING_BYTES_CAP: number;
 export const REVIEW_CHARS_CAP: number;
+export const FAILED_REVIEWS: number;
 export const MARK: string;
 export type Review = { day: string; author: number; head: string };
 export type Verdict = { head: string; result: string };
@@ -23,17 +24,14 @@ export function reviewRoom(
   reviews: readonly Review[],
   asked: { author: number; day: string },
 ): { ok: true } | { ok: false; why: string };
-export function mergeDecision(facts: {
-  pull: { state: string; base: { ref: string }; head: { sha: string } };
-  check?: { head: string; result: string };
-  review?: { head: string; result: string };
-  agreement?: string;
-}): "merge" | "wait" | "refuse" | "leave";
 export function indexText(listings: readonly Listing[]): string;
 export function listingText(listing: Listing): string;
 export function replaceListing(listings: readonly Listing[], listing: Listing): Listing[];
 export function isRegistryComment(comment: { user?: { login?: string } | null; body?: string | null }): boolean;
 export function readRecord(body: string | null | undefined): CommentRecord;
-export function verdictFor(record: CommentRecord, head: string): string | undefined;
+export function latestVerdict(record: CommentRecord, head: string): string | undefined;
+export function reviewVerdict(record: CommentRecord, head: string): string | undefined;
+export function recordVerdict(record: CommentRecord, head: string, result: string): void;
 export function commentBody(record: CommentRecord, words: string): string;
 export function reportedId(body: string | null | undefined): string | null;
+export function reportedVersion(body: string | null | undefined): string | null;

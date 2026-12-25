@@ -10,22 +10,22 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { LISTING_REPORT } from "../intake-labels.mjs";
-import { dayOf } from "../intake/shadow/list.mjs";
+import { dayOf } from "../intake/shadow/day.mjs";
 import { fileAt, gitHub } from "./github.mjs";
 import {
   AGREEMENT_STATUS,
   INDEX_PATH,
   indexText,
   isRegistryComment,
+  latestVerdict,
   listingPath,
   listingText,
   NEEDS_MAINTAINER,
   readRecord,
   REGISTRY_BRANCH,
   reviewRoom,
-  verdictFor,
 } from "./rules.mjs";
-import { commitRegistry, indexAt, reviewsOn } from "./settle.mjs";
+import { commitRegistry, listingsAt, reviewsOn } from "./settle.mjs";
 
 const WORKFLOW = "registry.yml";
 
@@ -40,26 +40,27 @@ export async function sweep({ gh, day }) {
     started.push(inputs);
   };
   for (const pull of await gh.all(`/{repo}/pulls?state=open&base=${REGISTRY_BRANCH}&per_page=100`)) {
-    const verdict = verdictFor(await record(pull.number), pull.head.sha);
+    const verdict = latestVerdict(await record(pull.number), pull.head.sha);
     if (verdict === "pass") {
       const statuses = await gh.all(`/{repo}/commits/${pull.head.sha}/statuses?per_page=100`);
       if (statuses.find((status) => status.context === AGREEMENT_STATUS)?.state === "success")
         await start({ pull: String(pull.number) });
-    } else if (!verdict && reviewRoom(reviews, { author: pull.user.id, day }).ok) {
+    } else if ((!verdict || verdict === "failed") && reviewRoom(reviews, { author: pull.user.id, day }).ok) {
       await start({ pull: String(pull.number) });
     }
   }
   const reports = await gh.all(`/{repo}/issues?state=open&labels=${encodeURIComponent(LISTING_REPORT)}&per_page=100`);
   for (const issue of reports) {
-    if (issue.pull_request || (await record(issue.number)).verdicts.length > 0) continue;
+    // A report is answered once; only a review that could not run starts again.
+    if (issue.pull_request || (await record(issue.number)).verdicts.some((v) => v.result !== "failed")) continue;
     if (reviewRoom(reviews, { author: issue.user.id, day }).ok) await start({ report: String(issue.number) });
   }
   return started;
 }
 
 /**
- * Whether the repository's clone holds the commit, as the app's add fetches it; null when the clone
- * itself failed, which says nothing about the commit.
+ * Whether a clone of the repository holds the commit, as the app's add fetches it. Null when git
+ * could not answer, which says nothing about the commit and marks nothing.
  */
 export async function commitServed(address, commit) {
   const run = promisify(execFile);
@@ -67,44 +68,44 @@ export async function commitServed(address, commit) {
   // A partial clone would otherwise fetch a missing commit from the server by its id.
   const env = { ...process.env, GIT_NO_LAZY_FETCH: "1", GIT_TERMINAL_PROMPT: "0" };
   try {
-    try {
-      await run("git", ["clone", "--quiet", "--bare", "--filter=tree:0", "--", address, dir], { env, timeout: 120_000 });
-    } catch {
-      return null;
-    }
-    try {
-      await run("git", ["-C", dir, "cat-file", "-e", `${commit}^{commit}`], { env });
-      return true;
-    } catch {
-      return false;
-    }
+    await run("git", ["clone", "--quiet", "--bare", "--filter=tree:0", "--", address, dir], { env, timeout: 120_000 });
+    const asked = run("git", ["-C", dir, "cat-file", "--batch-check"], { env });
+    asked.child.stdin.end(`${commit}\n`);
+    const answer = (await asked).stdout.trim();
+    if (answer === `${commit} missing`) return false;
+    return answer.startsWith(`${commit} commit `) ? true : null;
+  } catch {
+    return null;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
 }
 
-/** Marks every listing whose repository or newest commit GitHub no longer serves, and rebuilds the index. */
+/**
+ * The nightly pass: marks every listing whose repository or newest commit GitHub no longer serves,
+ * and makes the index again from the listing files, so a maintainer's edit reaches it.
+ */
 export async function markGone({ gh, served = commitServed }) {
-  const listed = await indexAt(gh, REGISTRY_BRANCH);
   const gone = new Set();
-  for (const listing of listed) {
+  for (const listing of await listingsAt(gh, REGISTRY_BRANCH)) {
     if (listing.withdrawn) continue;
     const repository = await gh.find(`/repositories/${listing.repositoryId}`);
     if (!repository || repository.private) gone.add(listing.id);
     else if ((await served(listing.repository, listing.versions.at(-1).commit)) === false) gone.add(listing.id);
   }
-  if (gone.size === 0) return [];
   await commitRegistry(gh, {
-    message: `Mark ${[...gone].join(", ")} as gone`,
+    message: gone.size > 0 ? `Mark ${[...gone].join(", ")} as gone` : "Make the index from the listings again",
     change: async (at) => {
-      const listings = (await indexAt(gh, at)).map((listing) =>
+      const listings = (await listingsAt(gh, at)).map((listing) =>
         gone.has(listing.id) && !listing.withdrawn ? { ...listing, withdrawn: { reason: "gone" } } : listing,
       );
+      const index = indexText(listings);
+      if (gone.size === 0 && (await fileAt(gh, INDEX_PATH, at))?.text === index) return null;
       return [
         ...listings
           .filter((listing) => gone.has(listing.id))
           .map((listing) => ({ path: listingPath(listing.id), content: listingText(listing) })),
-        { path: INDEX_PATH, content: indexText(listings) },
+        { path: INDEX_PATH, content: index },
       ];
     },
   });

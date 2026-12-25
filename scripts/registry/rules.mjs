@@ -14,6 +14,8 @@ export const NEEDS_MAINTAINER = "needs maintainer";
 /** "At most 3 an author and 60 in all a day": each review spends the intake plan's allowance. */
 export const REVIEWS_PER_AUTHOR = 3;
 export const REVIEWS_PER_DAY = 60;
+/** "In doubt, refuse": a version whose review cannot run this often, a plan limit aside, stays unlisted. */
+export const FAILED_REVIEWS = 3;
 /** A listing file is a few hundred bytes a version; this is generous and keeps the index small. */
 export const LISTING_BYTES_CAP = 20_000;
 /** What one reading can hold whole; a bigger submission is refused, never read in part. */
@@ -112,19 +114,7 @@ export function reviewRoom(reviews, { author, day }) {
   return { ok: true };
 }
 
-/**
- * Whether a listing pull request merges now. `pull` is GitHub's reading taken just before the merge,
- * `check` and `review` each name the commit they judged, and `agreement` is that commit's status.
- */
-export function mergeDecision({ pull, check, review, agreement }) {
-  if (pull.state !== "open" || pull.base.ref !== REGISTRY_BRANCH) return "leave";
-  const head = pull.head.sha;
-  if (check?.head !== head || check.result !== "pass") return "refuse";
-  if (review?.head !== head || review.result !== "pass") return "refuse";
-  return agreement === "success" ? "merge" : "wait";
-}
-
-/** The index the app reads: every listing, withdrawn ones included, by id. */
+/** The index for the app to read: every listing, withdrawn ones included, by id. */
 export function indexText(listings) {
   const ordered = listings.toSorted((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return `${JSON.stringify({ version: 1, listings: ordered }, null, 2)}\n`;
@@ -139,7 +129,7 @@ export const replaceListing = (listings, listing) => [...listings.filter((each) 
 export const MARK = "<!-- registry-listing -->";
 const BOT = "github-actions[bot]";
 const REVIEW_LINE = /^<!-- registry-review day=(\d{4}-\d{2}-\d{2}) author=(\d+) head=([0-9a-f]{40}) -->$/;
-const VERDICT_LINE = /^<!-- registry-verdict head=([0-9a-f]{40}) result=(pass|refused|harmful|not-harmful|unsure) -->$/;
+const VERDICT_LINE = /^<!-- registry-verdict head=([0-9a-f]{40}) result=(pass|refused|harmful|not-harmful|unsure|check-refused|failed|answered) -->$/;
 
 /** Only the workflow's own account writes as the bot with this first line, so no one else's words count. */
 export const isRegistryComment = (comment) => comment.user?.login === BOT && comment.body?.split("\n")[0] === MARK;
@@ -157,7 +147,18 @@ export function readRecord(body) {
   return { reviews, verdicts };
 }
 
-export const verdictFor = (record, head) => record.verdicts.findLast((verdict) => verdict.head === head)?.result;
+/** Where `head` stands now: the newest thing recorded about it. */
+export const latestVerdict = (record, head) => record.verdicts.findLast((verdict) => verdict.head === head)?.result;
+
+/** What a review settled about `head`; a check's refusal and a review that could not run settle nothing. */
+export const reviewVerdict = (record, head) =>
+  record.verdicts.findLast((v) => v.head === head && v.result !== "check-refused" && v.result !== "failed")?.result;
+
+/** Adds to the record. A newer word ends an older check refusal; failed reviews are counted, so each stays. */
+export function recordVerdict(record, head, result) {
+  const stale = (v) => v.head === head && (v.result === "check-refused" || (v.result === result && result !== "failed"));
+  record.verdicts = [...record.verdicts.filter((v) => !stale(v)), { head, result }];
+}
 
 /** The comment's body: its record, then what to tell the person now. */
 export function commentBody({ reviews, verdicts }, words) {
@@ -169,8 +170,16 @@ export function commentBody({ reviews, verdicts }, words) {
   ].join("\n");
 }
 
-/** The id a report names: the issue form's "Listing" answer. */
+/** One answer of the report form, or null where it was left blank. */
+function reportAnswer(body, label) {
+  const lines = String(body ?? "").replaceAll("\r", "");
+  const answer = lines.match(new RegExp(`^### ${label}\n+(?!### )([^\n]+)`, "m"))?.[1]?.trim();
+  return answer && answer !== "_No response_" ? answer : null;
+}
+
 export function reportedId(body) {
-  const answer = String(body ?? "").replaceAll("\r", "").match(/^### Listing\n+([^\n]+)/m)?.[1]?.trim();
+  const answer = reportAnswer(body, "Listing");
   return answer && LISTING_PATH.test(listingPath(answer)) ? answer : null;
 }
+
+export const reportedVersion = (body) => reportAnswer(body, "Version");

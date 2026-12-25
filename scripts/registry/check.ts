@@ -5,9 +5,9 @@
  * passes on for review is the listing and its files as text.
  */
 
-import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import type * as ListingCheck from "../../src/core/plugins/listingCheck.ts";
@@ -24,6 +24,7 @@ import {
   quoted,
   REGISTRY_BRANCH,
   reportedId,
+  reportedVersion,
   unreadableRefusal,
 } from "./rules.mjs";
 
@@ -39,7 +40,11 @@ export type AppTools = {
 
 export type Checked =
   | { action: "done"; why: string }
+  /** A report with nothing to review, which still gets a reply. */
+  | { action: "answered"; head: string; author: number; why: string }
   | { action: "refused"; head: string; author: number; why: string[] }
+  /** A take-back: it lists nothing new, so it needs no review. */
+  | { action: "takeback"; head: string; author: number; input: { listing: Listings.Listing; files: [] } }
   | {
       action: "review";
       head: string;
@@ -50,11 +55,15 @@ export type Checked =
 const textFiles = (files: ReviewFile[]) =>
   files.map(({ path, bytes }) => ({ path, text: bytes.toString("utf8") }));
 
-const sourceOf = (listing: Listings.Listing) => {
-  const version = listing.versions[listing.versions.length - 1] as Listings.Listing["versions"][number];
-  const { repository, folder } = listing;
-  return { repository, commit: version.commit, ...(folder === undefined ? {} : { folder }), version: version.version };
-};
+type Version = Listings.Listing["versions"][number];
+
+const newest = (listing: Listings.Listing) => listing.versions[listing.versions.length - 1] as Version;
+
+const sourceOf = ({ repository, folder }: Listings.Listing, { commit }: Version) => ({
+  repository,
+  commit,
+  ...(folder === undefined ? {} : { folder }),
+});
 
 function read(tools: AppTools, text: string) {
   try {
@@ -78,12 +87,13 @@ export async function checkPull({ gh, number, tools }: { gh: GitHub; number: num
   const { id, path } = changed as { id: string; path: string };
 
   // One commit on the registry branch, so merging it brings in no other file's history.
+  // GitHub has no comparison, a 404, for a parent that shares no history with the branch.
   const commit = await gh.get(`/{repo}/git/commits/${head}`);
   const onRegistry =
     pull.commits === 1 &&
     commit.parents.length === 1 &&
     ["ahead", "identical"].includes(
-      (await gh.get(`/{repo}/compare/${commit.parents[0].sha}...${REGISTRY_BRANCH}`)).status,
+      (await gh.find(`/{repo}/compare/${commit.parents[0].sha}...${REGISTRY_BRANCH}`))?.status,
     );
   if (!onRegistry) return refused("Send one commit, made on the registry branch.");
 
@@ -110,7 +120,11 @@ export async function checkPull({ gh, number, tools }: { gh: GitHub; number: num
   if (repository.owner.id !== author)
     return refused("A listing is sent from the account that owns its repository.");
 
-  const { version, ...source } = sourceOf(listing);
+  if (beforeRead && listing.versions.length === beforeRead.listing.versions.length)
+    return { action: "takeback", head, author, input: { listing, files: [] } };
+  const listed = newest(listing);
+  const { version } = listed;
+  const source = sourceOf(listing, listed);
   const verdict = await tools.checkListing(source);
   if (!verdict.pass)
     return refused(
@@ -134,38 +148,40 @@ export async function checkReport({ gh, number, tools }: { gh: GitHub; number: n
   const labels = issue.labels.map((label: { name: string }) => label.name);
   if (issue.state !== "open" || issue.pull_request || !labels.includes(LISTING_REPORT))
     return { action: "done", why: "not an open listing report" };
+  const author: number = issue.user.id;
   const id = reportedId(issue.body);
   const file = id && (await fileAt(gh, listingPath(id), REGISTRY_BRANCH));
-  if (!file) return { action: "done", why: "it names no listing" };
+  if (!file) return { action: "answered", head: "0".repeat(40), author, why: "it names no listing. Open a new report with the listing's id." };
   const parsed = read(tools, file.text);
   if ("why" in parsed) throw new Error(`${listingPath(id)} on the registry branch is not a listing`);
   const { listing } = parsed;
-  if (listing.withdrawn?.reason === "harmful") return { action: "done", why: "the listing is already withdrawn as harmful" };
-  const { version: _version, ...source } = sourceOf(listing);
-  const files = await tools.fetchFiles(source);
+  if (listing.withdrawn?.reason === "harmful")
+    return { action: "answered", head: newest(listing).commit, author, why: "the listing is already withdrawn as harmful." };
+  const named = reportedVersion(issue.body);
+  const version = named === null ? newest(listing) : listing.versions.find((each) => each.version === named);
+  const forMaintainer = (head: string, why: string): Checked => ({ action: "refused", head, author, why: [why] });
+  if (!version) return forMaintainer(newest(listing).commit, `It names version ${quoted(named)}, which is not listed.`);
+  let files: ReviewFile[];
+  try {
+    files = await tools.fetchFiles(sourceOf(listing, version));
+  } catch (error) {
+    return forMaintainer(version.commit, `Its files could not be fetched: ${quoted((error as Error).message)}`);
+  }
   const unreadable = unreadableRefusal(files);
   // A report is judged on every file or by a person, never on part of them.
-  if (unreadable) return { action: "refused", head: source.commit, author: issue.user.id, why: [unreadable] };
+  if (unreadable) return forMaintainer(version.commit, unreadable);
   return {
     action: "review",
-    head: source.commit,
-    author: issue.user.id,
+    head: version.commit,
+    author,
     input: { listing, files: textFiles(files), report: String(issue.body ?? "").slice(0, 10_000) },
   };
-}
-
-async function treeFiles(dir: string): Promise<ReviewFile[]> {
-  return readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name))
-    .sort()
-    .map((path) => ({ path: relative(dir, path).split(sep).join("/"), bytes: readFileSync(path) }));
 }
 
 /** The app's own fetch, check and schema, loaded from this checkout. */
 export async function appTools(runner: Awaited<ReturnType<typeof openModuleRunner>>): Promise<AppTools> {
   const core = join(REPO_ROOT, "src", "core", "plugins");
-  const { checkListing } = await runner.import<typeof ListingCheck>(join(core, "listingCheck.ts"));
+  const { checkListing, treeFiles } = await runner.import<typeof ListingCheck>(join(core, "listingCheck.ts"));
   const { fetchPluginSource } = await runner.import<typeof PluginSource>(join(core, "pluginSource.ts"));
   const { listingSchema } = await runner.import<typeof Listings>(join(REPO_ROOT, "src", "shared", "listings.ts"));
   return {

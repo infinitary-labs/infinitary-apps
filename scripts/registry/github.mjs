@@ -1,9 +1,10 @@
 /**
- * GitHub's REST API as the registry's scripts use it (docs/public-ci.md, "The registry"). A 404 is
- * an answer the scripts act on, never an error to guess from a message.
+ * GitHub's API as the registry's scripts use it (docs/public-ci.md, "The registry"): the intake
+ * shadow's reader, with its retries (../intake/shadow/github.mjs), and the writes. A 404 is an
+ * answer the scripts act on.
  */
 
-const API = "https://api.github.com";
+import { apiHeaders, apiUrl, gitHubReader } from "../intake/shadow/github.mjs";
 
 export class GitHubError extends Error {
   constructor(method, path, status) {
@@ -14,49 +15,28 @@ export class GitHubError extends Error {
 
 /** A client bound to one repository and token. `fetchImpl` stands in for `fetch` in tests. */
 export function gitHub({ repository, token, fetchImpl = fetch }) {
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repository ?? "")) throw new Error(`Not a repository: ${repository}`);
-  const call = async (method, path, body) => {
-    const url = path.startsWith("https://") ? path : `${API}${path.replace("{repo}", `repos/${repository}`)}`;
-    if (!url.startsWith(`${API}/`)) throw new Error(`Refusing a call outside GitHub's API: ${url}`);
-    const response = await fetchImpl(url, {
-      method,
-      headers: {
-        accept: "application/vnd.github+json",
-        "x-github-api-version": "2022-11-28",
-        ...(token ? { authorization: `Bearer ${token}` } : {}),
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    if (!response.ok) throw new GitHubError(method, new URL(url).pathname, response.status);
-    const text = await response.text();
-    return { body: text ? JSON.parse(text) : null, link: response.headers.get("link") ?? "" };
-  };
+  const reader = gitHubReader({ repository, token, fetchImpl });
   return {
     repository,
-    async get(path) {
-      return (await call("GET", path)).body;
-    },
+    get: (path) => reader.read(path),
     /** Null where GitHub has nothing at `path`. */
     async find(path) {
       try {
-        return (await call("GET", path)).body;
+        return await reader.read(path);
       } catch (error) {
         if (error.status === 404) return null;
         throw error;
       }
     },
     /** Every page of a list. */
-    async all(path) {
-      const rows = [];
-      for (let next = path; next; ) {
-        const { body, link } = await call("GET", next);
-        rows.push(...body);
-        next = link.match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? null;
-      }
-      return rows;
-    },
+    all: (path) => reader.readAll(path, { maxPages: 100 }),
+    /** A write, sent once: sending it again is not known to be safe. */
     async send(method, path, body) {
-      return (await call(method, path, body)).body;
+      const url = apiUrl(repository, path);
+      const response = await fetchImpl(url, { method, headers: apiHeaders(token), body: JSON.stringify(body) });
+      if (!response.ok) throw new GitHubError(method, new URL(url).pathname, response.status);
+      const text = await response.text();
+      return text ? JSON.parse(text) : null;
     },
   };
 }

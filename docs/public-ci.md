@@ -148,7 +148,8 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
 - **Forms.**
   `.github/ISSUE_TEMPLATE/` holds three issue forms, a problem (`bug.yml`), an idea (`idea.yml`) and a question (`question.yml`); each labels its issue with its kind and `needs triage`, states the two-working-day answer window and points to `/feedback` in the app (`docs/feedback.md`).
   `config.yml` turns blank issues off and sends a security report to the private address in `CONTRIBUTING.md`.
-  A fourth form, "Feedback from the app" (`from-app.yml`), is the one the app's `/feedback` link opens without a GitHub sign-in, with its title and one field filled in, since GitHub's plain new-issue page shows the form chooser and drops a prefilled body (`docs/feedback.md`).
+  A form for reporting a listed panel or runbook (`listing-report.yml`) labels its issue `listing report`, which the registry answers itself ("The registry").
+  A fourth form for triage, "Feedback from the app" (`from-app.yml`), is the one the app's `/feedback` link opens without a GitHub sign-in, with its title and one field filled in, since GitHub's plain new-issue page shows the form chooser and drops a prefilled body (`docs/feedback.md`).
   An issue `/feedback` files through the API carries no form, so `feedback-labels.yml` adds `needs triage` beside "from-app" and its kind.
 - **New pull requests.**
   `check-file-flag.yml` labels a newly opened outside pull request `needs triage` ("Outside contributors").
@@ -188,7 +189,7 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
 - **The pull request limit.**
   The project's interaction limits allow each account without write access at most 3 open pull requests, drafts not counted; GitHub offers this setting in Settings, Moderation options, Interaction limits, and only the repository's admins can read it through the API (`GET /repos/{owner}/{repo}/interaction-limits/pulls/creation-cap`).
 
-The labels are `needs triage`, `waiting on author`, `accepted`, `released`, `pr-welcome`, `idea` and `question`, beside GitHub's defaults and the project's own.
+The labels are `needs triage`, `waiting on author`, `accepted`, `released`, `pr-welcome`, `idea` and `question`, and the registry's `registry listing`, `listing report` and `needs maintainer`, beside GitHub's defaults and the project's own.
 Like the agreement check, the triage mark and the timer check out only their own scripts from the default branch, never a pull request's code, read words only as data, use no secret beyond their token, hold only issue and pull request writes and run on GitHub's hosted Ubuntu; neither uses `pull_request_target` (`tests/outside-intake.test.ts`).
 
 ### The contributor agreement check
@@ -249,25 +250,26 @@ Workflows the policy does not target stay unrestricted, and none of them starts 
 ## The registry
 
 The public registry of panels and runbooks is the branch `registry` of this repository.
-It holds `listings/`, one file an item (`listingSchema` in `src/shared/listings.ts`), `index.json`, which the app reads with no sign-in from GitHub's raw address, and a README; its first two files are `scripts/registry/branch/`.
+It holds `listings/`, one file an item (`listingSchema` in `src/shared/listings.ts`), `index.json`, made from those files for the app to read with no sign-in from GitHub's raw address (no release reads it yet), and a README; its first two files are `scripts/registry/branch/`.
 A branch rule keeps it from being deleted or force pushed, and only an account that can write to the project, or a workflow's own token, can push to it.
 `main`, its rule and its batches are untouched by it.
 
 `registry.yml` runs from `main` on `pull_request_target` for pull requests based on `registry` alone, on GitHub's hosted Ubuntu, and reads a submission only as data (`tests/registry-workflow.test.ts`).
 
-1. **Check**, with no secret and no write (`scripts/registry/check.ts`): the pull request is one commit on `registry` that changes one listing file, from the account that owns the listed public repository; listed versions never change, a listing gains one new version or is only taken back, and a harmful withdrawal stays; the listed commit passes `checkListing`, and every file of it reads as text.
+1. **Check**, with no secret and no write (`scripts/registry/check.ts`): the pull request is one commit on `registry` that changes one listing file, from the account that owns the listed public repository; listed versions never change, a listing gains one new version or is only taken back, and a harmful withdrawal stays; a new version's commit passes `checkListing`, and every file of it reads as text. A take-back lists nothing new, so it goes from here to the merge.
 2. **Count**: at most 3 reviews an author and 60 in all start in a day, counted one at a time from the registry's own comments; a later one waits.
-3. **Review**: Claude Opus 5.5 through Claude Code with no tools and no other model, as the intake shadow runs its reader, reads the files once for harm and once for whether they do what the listing says (`scripts/registry/review.mjs`). Anything but two clear passes lists nothing. The plan's token is the `intake-agents` environment's, and only that step reads it, in a job that can write nothing.
-4. **Answer** (`scripts/registry/settle.mjs`): one comment says what happened. A passing listing merges with no person once the "Contributor License Agreement" status passes, as one commit on `registry` with the pull request's commit as a parent, so GitHub reads it merged, and the same commit rewrites `index.json`.
+3. **Review**: Claude Opus 5.5 through Claude Code with no tools and no other model, as the intake shadow runs its reader, reads the files once for harm and once for whether they do what the listing says (`scripts/registry/review.mjs`). Anything but two clear passes lists nothing; a version whose review fails three times for any reason but the plan's limit is refused. The plan's token is the `intake-agents` environment's, and only that step reads it, in a job that can write nothing.
+4. **Answer** (`scripts/registry/settle.mjs`): one comment says what happened. A passing listing merges with no person once the "Contributor License Agreement" status passes, as one commit on `registry` with the pull request's commit as a parent, so GitHub reads it merged, and the same commit rewrites `index.json` from the listing files.
 
 A new pull request carries the label `registry listing`, which keeps it out of outside intake; the check-file flag and the Careful review check leave it alone.
 An author who replies `/appeal` to their refused listing gets it labeled `needs maintainer`.
+A maintainer lists an appealed item by merging its pull request on GitHub, and lifts a `withdrawn` mark by editing the listing file on `registry`; the nightly job puts either into `index.json`, and `registry-upkeep.yml` started by hand does at once.
 
 `registry-upkeep.yml` holds no secret and starts on no pull request event.
 
-- A "Report a listed panel or runbook" issue, labeled `listing report`, starts `registry.yml`: the reviewer reads the listed files again for harm, with the report as data. Only a harmful verdict withdraws the listing (`withdrawn`, reason `harmful`) and labels the issue `needs maintainer`; one it is not sure of also reaches a maintainer, and changes nothing.
+- A "Report a listed panel or runbook" issue, labeled `listing report`, starts `registry.yml`: the reviewer reads the files of the version it names, or the newest, again for harm, with the report as data. Only a harmful verdict withdraws the listing (`withdrawn`, reason `harmful`) and labels the issue `needs maintainer`. One it is not sure of, one naming an unlisted version or files that cannot be fetched or read, and one whose review fails three times also reach a maintainer, and change nothing. A report with nothing to review is answered and closed.
 - Every hour, and after the agreement check finishes, it starts again each listing and report that waits: for the day's cap, a review that could not run, or the agreement.
-- Each night it marks a listing `withdrawn` with the reason `gone` when its repository is gone or private, or a fresh clone no longer holds its newest commit, and rebuilds `index.json`.
+- Each night it marks a listing `withdrawn` with the reason `gone` when its repository is gone or private, or a fresh clone no longer holds its newest commit, and makes `index.json` again from the listing files.
 
 ## Release environments
 

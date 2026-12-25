@@ -34,11 +34,14 @@ export function submissionText({ listing, files, report }, mark = randomBytes(12
   ].join("\n\n");
 }
 
-/** One reading's answer: its word, or "unavailable" when no answer came for a reason not its own. */
+/**
+ * One reading's answer: its word; "unavailable" when the plan's limit stopped it, which passes; or
+ * "failed" when the run ended any other way, which the submission itself may cause every time.
+ */
 function judged(reading, read) {
   if (read.refused) return { word: "unsure", reason: "The answer held what reads as a secret, so nothing of it is kept." };
   if (read.error === "the answer is not one JSON object") return { word: "unsure", reason: "The review gave no verdict." };
-  if (read.error) return { word: "unavailable", reason: read.error };
+  if (read.error) return { word: read.limited ? "unavailable" : "failed", reason: read.error };
   const { verdict, reason } = read.answer ?? {};
   if (!READINGS[reading].includes(verdict)) return { word: "unsure", reason: "The review gave no verdict." };
   return { word: verdict, reason: typeof reason === "string" ? reason : "" };
@@ -51,14 +54,15 @@ function judged(reading, read) {
 export async function review(input, ask) {
   const message = submissionText(input);
   const harm = judged("harm", await ask("harm", message));
-  if (harm.word === "unavailable") return { result: "unavailable", reason: harm.reason };
+  const noAnswer = (word) => word === "unavailable" || word === "failed";
+  if (noAnswer(harm.word)) return { result: harm.word, reason: harm.reason };
   if (input.report !== undefined) {
     const result = harm.word === "safe" ? "not-harmful" : harm.word;
     return { result, reason: harm.reason };
   }
   if (harm.word !== "safe") return { result: "refused", reason: harm.reason };
   const match = judged("match", await ask("match", message));
-  if (match.word === "unavailable") return { result: "unavailable", reason: match.reason };
+  if (noAnswer(match.word)) return { result: match.word, reason: match.reason };
   return { result: match.word === "match" ? "pass" : "refused", reason: match.reason };
 }
 

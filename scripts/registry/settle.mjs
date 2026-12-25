@@ -9,25 +9,26 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { REGISTRY_LISTING } from "../intake-labels.mjs";
-import { dayOf } from "../intake/shadow/list.mjs";
+import { dayOf } from "../intake/shadow/day.mjs";
 import { fileAt, gitHub } from "./github.mjs";
 import {
   AGREEMENT_STATUS,
   changeRefusals,
   commentBody,
+  FAILED_REVIEWS,
   INDEX_PATH,
   indexText,
   isRegistryComment,
   listingPath,
   listingText,
-  mergeDecision,
   NEEDS_MAINTAINER,
   quoted,
   readRecord,
+  recordVerdict,
   REGISTRY_BRANCH,
   replaceListing,
   reviewRoom,
-  verdictFor,
+  reviewVerdict,
 } from "./rules.mjs";
 
 const ITEM = (number) => `/{repo}/issues/${number}`;
@@ -36,12 +37,13 @@ async function registryComment(gh, number) {
   return (await gh.all(`${ITEM(number)}/comments?per_page=100`)).find(isRegistryComment) ?? null;
 }
 
-/** Writes the one comment on an item: `record` is kept, `words` say where it stands now. */
+/** Writes the one comment on an item, and answers it: `record` is kept, `words` say where it stands now. */
 async function keepComment(gh, number, comment, record, words) {
   const body = commentBody(record, words);
-  if (comment?.body === body) return;
-  if (comment) await gh.send("PATCH", `/{repo}/issues/comments/${comment.id}`, { body });
-  else await gh.send("POST", `${ITEM(number)}/comments`, { body });
+  if (comment?.body === body) return comment;
+  if (!comment) return gh.send("POST", `${ITEM(number)}/comments`, { body });
+  await gh.send("PATCH", `/{repo}/issues/comments/${comment.id}`, { body });
+  return { ...comment, body };
 }
 
 /** Every review started on `day`, on any item: the caps' ledger is the registry's own comments. */
@@ -69,8 +71,7 @@ export async function reserve({ gh, kind, number, checked, day }) {
   }
   const comment = await registryComment(gh, number);
   const record = readRecord(comment?.body);
-  const given = verdictFor(record, checked.head);
-  if (given && given !== "check-refused") return "reused";
+  if (reviewVerdict(record, checked.head)) return "reused";
   const room = reviewRoom(await reviewsOn(gh, day), { author: checked.author, day });
   if (!room.ok) {
     await keepComment(gh, number, comment, record, `Waiting for its review: ${room.why} It starts by itself once there is room.`);
@@ -108,10 +109,23 @@ export async function commitRegistry(gh, { message, parents = [], change }) {
   }
 }
 
-export async function indexAt(gh, ref) {
-  const file = await fileAt(gh, INDEX_PATH, ref);
-  if (!file) throw new Error(`The ${REGISTRY_BRANCH} branch holds no ${INDEX_PATH}`);
-  return JSON.parse(file.text).listings;
+const LISTINGS_QUERY = `query($owner: String!, $name: String!, $expression: String!) {
+  repository(owner: $owner, name: $name) {
+    object(expression: $expression) { ... on Tree { entries { name object { ... on Blob { text } } } } }
+  }
+}`;
+
+/**
+ * Every listing file at `ref`, in one read. The index is always made from these files, so what a
+ * maintainer merges or edits on the branch by hand reaches it too.
+ */
+export async function listingsAt(gh, ref) {
+  const [owner, name] = gh.repository.split("/");
+  const variables = { owner, name, expression: `${ref}:listings` };
+  const { data, errors } = await gh.send("POST", "/graphql", { query: LISTINGS_QUERY, variables });
+  if (errors) throw new Error(`GitHub could not read the listings: ${errors[0]?.message}`);
+  const entries = data.repository.object?.entries ?? [];
+  return entries.filter((entry) => entry.name.endsWith(".json")).map((entry) => JSON.parse(entry.object.text));
 }
 
 async function merge(gh, pull, listing) {
@@ -123,18 +137,19 @@ async function merge(gh, pull, listing) {
     parents: [pull.head.sha],
     change: async (at) => {
       const file = await fileAt(gh, path, pull.head.sha);
-      const before = await fileAt(gh, path, at);
+      const listings = await listingsAt(gh, at);
+      const changed = JSON.parse(file.text);
       // Judged against the branch as it is now: another pull request may have listed this id since.
       refusals = changeRefusals({
         id: listing.id,
-        listing: JSON.parse(file.text),
-        before: before ? JSON.parse(before.text) : null,
+        listing: changed,
+        before: listings.find((each) => each.id === listing.id) ?? null,
         author: pull.user.login,
       });
       if (refusals.length > 0) return null;
       return [
         { path, sha: file.sha },
-        { path: INDEX_PATH, content: indexText(replaceListing(await indexAt(gh, at), JSON.parse(file.text))) },
+        { path: INDEX_PATH, content: indexText(replaceListing(listings, changed)) },
       ];
     },
   });
@@ -143,60 +158,68 @@ async function merge(gh, pull, listing) {
 
 const bullets = (why) => why.map((each) => `- ${each}`).join("\n");
 
+const failedReviews = (record, head) =>
+  record.verdicts.filter((v) => v.head === head && v.result === "failed").length;
+
 /**
  * A listing pull request's answer. `checked` is the check job's reading, and `review` the review
- * job's, or null where none ran.
+ * job's, or null where none ran. A take-back lists nothing new, so it needs no review.
  */
 export async function settlePull({ gh, number, checked, review }) {
   const pull = await registryPull(gh, number);
-  if (!pull) return "leave";
-  const comment = await registryComment(gh, number);
+  if (!pull || checked.head !== pull.head.sha) return "leave";
+  const { head } = checked;
+  let comment = await registryComment(gh, number);
   const record = readRecord(comment?.body);
   const say = async (words, verdict) => {
-    if (verdict) record.verdicts = [...record.verdicts.filter((v) => v.head !== checked.head), { head: checked.head, result: verdict }];
-    await keepComment(gh, number, comment, record, words);
+    if (verdict) recordVerdict(record, head, verdict);
+    comment = await keepComment(gh, number, comment, record, words);
   };
-  if (checked.head !== pull.head.sha) return "leave";
+  const label = () => gh.send("POST", `${ITEM(number)}/labels`, { labels: [REGISTRY_LISTING] });
   if (checked.action === "refused") {
-    await gh.send("POST", `${ITEM(number)}/labels`, { labels: [REGISTRY_LISTING] });
-    // A review's verdict on this version stands; a check's refusal is judged again on the next event.
-    const given = verdictFor(record, checked.head);
-    await say(`Not listed:\n${bullets(checked.why)}`, !given || given === "check-refused" ? "check-refused" : undefined);
+    await label();
+    // A review's refusal of this version stands; a check's is judged again on the next event.
+    await say(`Not listed:\n${bullets(checked.why)}`, reviewVerdict(record, head) === "refused" ? undefined : "check-refused");
     return "refused";
   }
-  const recorded = verdictFor(record, checked.head);
-  const given = recorded && recorded !== "check-refused" ? recorded : review?.result;
-  if (given === "refused") {
-    // A recorded refusal's comment already gives its reason.
-    if (recorded !== "refused")
-      await say(
-        `Not listed: the review refused this version. ${quoted(review.reason)}\nA new version is reviewed again; to ask a maintainer to look, reply with /appeal.`,
-        "refused",
-      );
-    return "refused";
+  const takenBack = checked.action === "takeback";
+  if (takenBack) await label();
+  else {
+    const recorded = reviewVerdict(record, head);
+    let given = recorded ?? review?.result;
+    if (!recorded && review?.result === "failed") {
+      recordVerdict(record, head, "failed");
+      if (failedReviews(record, head) >= FAILED_REVIEWS) given = "refused";
+    }
+    if (given === "refused") {
+      // A recorded refusal's comment already gives its reason.
+      if (recorded !== "refused")
+        await say(
+          `Not listed: the review refused this version. ${quoted(review.reason)}\nA new version is reviewed again; to ask a maintainer to look, reply with /appeal.`,
+          "refused",
+        );
+      return "refused";
+    }
+    if (given !== "pass") {
+      // No review was counted, so the comment already says why it waits.
+      if (!review) return "wait";
+      await say(`Not listed yet: the review could not run (${quoted(review.reason)}). It is tried again by itself.`);
+      return "wait";
+    }
   }
-  if (given !== "pass") {
-    // No review was counted, so the comment already says why it waits.
-    if (!review) return "wait";
-    await say(`Not listed yet: the review could not run (${quoted(review.reason)}). It is tried again by itself.`);
+  const statuses = await gh.all(`/{repo}/commits/${head}/statuses?per_page=100`);
+  if (statuses.find((status) => status.context === AGREEMENT_STATUS)?.state !== "success") {
+    await say("Passed. It lists once the Contributor License Agreement check passes.", "pass");
     return "wait";
   }
-  const statuses = await gh.all(`/{repo}/commits/${checked.head}/statuses?per_page=100`);
-  const agreement = statuses.find((status) => status.context === AGREEMENT_STATUS)?.state;
-  const passed = { head: checked.head, result: "pass" };
-  const decision = mergeDecision({ pull, check: passed, review: passed, agreement });
-  if (decision !== "merge") {
-    await say("Passed its check and review. It lists once the Contributor License Agreement check passes.", "pass");
-    return decision;
-  }
-  // Recorded before the merge: a merge that fails is tried again without another review.
-  record.verdicts = [...record.verdicts.filter((v) => v.head !== checked.head), passed];
+  // Written before the merge: a merge that fails is tried again without another review.
+  await say("Passed. It is being listed.", "pass");
   const refusals = await merge(gh, pull, checked.listing);
   if (refusals.length > 0) {
-    await say(`Not listed:\n${bullets(refusals)}`, "pass");
+    await say(`Not listed:\n${bullets(refusals)}`, "check-refused");
     return "refused";
   }
-  await say("Listed.", "pass");
+  await say(takenBack ? "Taken back." : "Listed.");
   return "merged";
 }
 
@@ -205,17 +228,25 @@ export async function settleReport({ gh, number, checked, review }) {
   const comment = await registryComment(gh, number);
   const record = readRecord(comment?.body);
   const say = async (words, result) => {
-    if (result) record.verdicts = [...record.verdicts, { head: checked.head, result }];
+    if (result) recordVerdict(record, checked.head, result);
     await keepComment(gh, number, comment, record, words);
   };
   const forMaintainer = () => gh.send("POST", `${ITEM(number)}/labels`, { labels: [NEEDS_MAINTAINER] });
+  const close = () => gh.send("PATCH", ITEM(number), { state: "closed", state_reason: "not_planned" });
+  if (checked.action === "answered") {
+    await say(`Nothing to review: ${checked.why}`, "answered");
+    await close();
+    return "answered";
+  }
   if (checked.action === "refused") {
     await forMaintainer();
     await say(`A maintainer reads this report:\n${bullets(checked.why)}`, "unsure");
     return "maintainer";
   }
   if (!review) return "wait";
-  if (review.result === "unavailable") {
+  if (review.result === "failed") recordVerdict(record, checked.head, "failed");
+  const givenUp = review.result === "failed" && failedReviews(record, checked.head) >= FAILED_REVIEWS;
+  if (review.result === "unavailable" || (review.result === "failed" && !givenUp)) {
     await say(`The review could not run (${quoted(review.reason)}). It is tried again by itself.`);
     return "wait";
   }
@@ -224,7 +255,7 @@ export async function settleReport({ gh, number, checked, review }) {
     await commitRegistry(gh, {
       message: `Withdraw ${id} as harmful (#${number})`,
       change: async (at) => {
-        const listings = await indexAt(gh, at);
+        const listings = await listingsAt(gh, at);
         const listed = listings.find((each) => each.id === id);
         if (!listed || listed.withdrawn?.reason === "harmful") return null;
         const withdrawn = { ...listed, withdrawn: { reason: "harmful" } };
@@ -240,7 +271,7 @@ export async function settleReport({ gh, number, checked, review }) {
   }
   if (review.result === "not-harmful") {
     await say(`The review found no harm in the listed files. ${quoted(review.reason)}`, "not-harmful");
-    await gh.send("PATCH", ITEM(number), { state: "closed", state_reason: "not_planned" });
+    await close();
     return "kept";
   }
   await forMaintainer();
@@ -267,7 +298,7 @@ async function main() {
   // A review's verdict is one of the words ./review.mjs writes; its file is absent when none ran.
   const review =
     readJson(join(values.dir, "review.json")) ??
-    (process.env.REVIEW_JOB === "failure" ? { result: "unavailable", reason: "the review job failed" } : null);
+    (process.env.REVIEW_JOB === "failure" ? { result: "failed", reason: "the review job failed" } : null);
   if (!checked || checked.action === "done") return console.log(`Nothing to do: ${checked?.why ?? "no check"}.`);
   // The check job holds the listing for review; the merge reads the listing from GitHub again.
   const listing = readJson(join(values.dir, "input.json"))?.listing;

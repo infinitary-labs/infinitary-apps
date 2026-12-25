@@ -6,10 +6,11 @@
  * shadow's no-tools reader", "Claude Opus 5.5, no fallback"; all on GitHub's hosted runners.
  */
 
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { claudeArgs, settingsFor } from "../scripts/intake/shadow/agent.mjs";
 import { REVIEWER } from "../scripts/registry/review.mjs";
-import { loadYamlFile } from "./helpers/releaseWorkflows";
+import { loadYamlFile, read } from "./helpers/releaseWorkflows";
 
 type Step = {
   uses?: string;
@@ -18,6 +19,7 @@ type Step = {
   env?: Record<string, string>;
 };
 type Job = {
+  concurrency?: Record<string, unknown>;
   "runs-on": string;
   environment?: string;
   permissions?: Record<string, string>;
@@ -95,5 +97,52 @@ describe("the registry's workflows", () => {
     const settings = settingsFor(REVIEWER, "/tmp/review");
     expect(settings.permissions.allow).toEqual([]);
     expect(settings.switchModelsOnFlag).toBe(false);
+  });
+
+  it("count reviews one job at a time, keeping every one that waits", () => {
+    expect((listing.jobs.reserve as Job).concurrency).toEqual({
+      group: "registry-review-count",
+      "cancel-in-progress": false,
+      queue: "max",
+    });
+  });
+
+  // A job that checks out `scripts` alone installs nothing, so every module its scripts load must be there.
+  it("give each job that checks out part of the project all its scripts load", () => {
+    let walked = 0;
+    for (const [name, job] of [...jobs, ...Object.entries(load("intake-shadow").jobs)]) {
+      const sparse = job.steps.find((step) => step.with?.["sparse-checkout"])?.with?.[
+        "sparse-checkout"
+      ];
+      if (typeof sparse !== "string") continue;
+      const kept = sparse.split("\n").filter(Boolean);
+      const runs = job.steps.map((step) => step.run ?? "").join("\n");
+      const installed = [...runs.matchAll(/npm install [^\n]*? (@?[\w/.-]+)@\d/g)].map(
+        (found) => found[1],
+      );
+      const queue = [...runs.matchAll(/node (scripts\/[\w/.-]+\.mjs)/g)].map(
+        (found) => found[1] as string,
+      );
+      const seen = new Set<string>();
+      while (queue.length > 0) {
+        const file = queue.pop() as string;
+        if (seen.has(file)) continue;
+        seen.add(file);
+        expect(
+          kept.some((path) => file === path || file.startsWith(`${path}/`)),
+          `${name}: ${file}`,
+        ).toBe(true);
+        for (const [, from, bare] of read(file).matchAll(
+          /^(?:import|export)\b[^"';]*?from "([^"]+)";|^import "([^"]+)";/gm,
+        )) {
+          const loaded = (from ?? bare) as string;
+          if (loaded.startsWith(".")) queue.push(join(dirname(file), loaded));
+          else if (!loaded.startsWith("node:"))
+            expect(installed, `${name}: ${file} loads ${loaded}`).toContain(loaded);
+        }
+        walked++;
+      }
+    }
+    expect(walked).toBeGreaterThan(10);
   });
 });

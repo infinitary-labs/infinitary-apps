@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // electron-builder's `mac.sign` hook for the release (electron-builder.yml).
 //
-// It signs exactly as electron-builder's own signer would, with one addition:
+// It signs as electron-builder's own signer would, with two differences. First,
 // the files signed under the app's identifier get an explicit designated
 // requirement naming every team in packaging/release-identity.json
 // (src/shared/releaseRequirement.ts). Squirrel.Mac installs an update only when
@@ -19,7 +19,15 @@
 // has its own identifier, so the requirement would leave each one failing it
 // and `codesign --verify --strict`. electron-builder's `mac.requirements` would
 // apply one requirement to every file it signs, which is why this is a hook.
+//
+// Second, it signs only code: osx-sign asks codesign for a signature on every
+// binary file it finds, pictures and fonts included, each with its own Apple
+// timestamp and kept in the file's extended attributes. The app's bundled
+// source made that thousands of requests, minutes of each release. The bundle
+// that holds a data file seals its bytes, so the file needs no signature of
+// its own (docs/architecture.md section 10).
 
+import { closeSync, openSync, readSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { RELEASE_DESIGNATED_REQUIREMENT } from "../src/shared/releaseRequirement.ts";
@@ -37,19 +45,53 @@ function resolveMacCodeSign() {
   return appBuilderLib("app-builder-lib/out/codeSign/macCodeSign");
 }
 
+/** The first four bytes of a Mach-O file (Apple's mach-o/loader.h and fat.h): thin 32 and 64 bit, universal 32 and 64 bit, each in both byte orders. */
+const MACH_O_MAGIC = new Set([
+  0xfeedface, 0xcefaedfe, 0xfeedfacf, 0xcffaedfe, 0xcafebabe, 0xbebafeca, 0xcafebabf, 0xbfbafeca,
+]);
+
+/**
+ * A Java class file opens with the universal magic too, then its format
+ * version, 45 or more; a universal file has its count of chips there.
+ */
+const FIRST_JAVA_CLASS_VERSION = 45;
+
+/**
+ * Whether the signer's walk listed a file that is not code. It follows links,
+ * as the walk does. A folder, such as an app or a framework, is not one, and
+ * neither is a path with nothing at it, which codesign then refuses by name. A
+ * file that cannot be read throws, so signing fails rather than skip code.
+ */
+function isDataFile(filePath) {
+  if (!statSync(filePath, { throwIfNoEntry: false })?.isFile()) return false;
+  const header = Buffer.alloc(8);
+  const file = openSync(filePath, "r");
+  try {
+    readSync(file, header, 0, header.length, 0);
+  } finally {
+    closeSync(file);
+  }
+  const magic = header.readUInt32BE(0);
+  if (!MACH_O_MAGIC.has(magic)) return true;
+  return magic === 0xcafebabe && header.readUInt32BE(4) >= FIRST_JAVA_CLASS_VERSION;
+}
+
 /**
  * The signer's options: electron-builder's, with the requirement on the app
- * bundle and its background file. The signer names the bundle as it was given
- * and each file inside it by its resolved path.
+ * bundle and its background file, and every data file left out. The signer
+ * names the bundle as it was given and each file inside it by its resolved
+ * path. `ignore` stays one function: osx-sign 1.3.3 drops a list of them.
  */
 export function releaseSignOptions(configuration) {
   const inheritedOptionsForFile = configuration.optionsForFile;
+  const inheritedIgnore = configuration.ignore;
   const executables = join(resolve(configuration.app), "Contents", "MacOS");
   const signedAsApp = (filePath) =>
     filePath === configuration.app ||
     (dirname(filePath) === executables && filePath.endsWith(MAC_BACKGROUND_SUFFIX));
   return {
     ...configuration,
+    ignore: (filePath) => Boolean(inheritedIgnore?.(filePath)) || isDataFile(filePath),
     optionsForFile: (filePath) => {
       const inherited = inheritedOptionsForFile ? inheritedOptionsForFile(filePath) : {};
       return signedAsApp(filePath)

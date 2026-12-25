@@ -6,7 +6,7 @@ import { cardBody, cardBodyElement } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
-import { dockBody } from "./rails";
+import { activityFrame } from "./rails";
 import {
   cardLibraries,
   ENGINE_REPORT,
@@ -64,7 +64,7 @@ test("WebAssembly is refused in a card that names no engine, and in a panel", as
   await expect(report(page, LIBRARY_CARD_TITLES.libraryAlone)).toHaveText(LIBRARY_ALONE_REPORT, {
     timeout: 20_000,
   });
-  const policy = await dockBody(page, "activity")
+  const policy = await activityFrame(page)
     .locator("html")
     .evaluate(
       () =>

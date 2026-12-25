@@ -473,7 +473,8 @@ The command still exposes no page script execution.
 `drag` names the source and then the destination; both refs must belong to the current page, and both elements must fit in the viewport together.
 The host scrolls the destination into view and refuses a drag whose source is then outside the viewport, rather than sending input at an old point.
 It re-measures the points after moving the pointer, since hover can close a menu and change the layout, then sends a left-button press, moves with the button held and releases it.
-Chromium answers a box from the page's last layout, and a hidden page that draws once a second can keep one from before the menu closed, so each document lays itself out before it is measured (`PageFrames.layOut`, `src/main/host/taskBrowserFrames.ts`); this waits for no frame.
+Chromium answers a box from the page's last layout, which a hidden page that draws once a second can keep from before the menu closed.
+Each document therefore lays itself out before it is measured, without waiting for a frame (`PageFrames.layOut`, `src/main/host/taskBrowserFrames.ts`).
 The moves come 16 ms apart, one frame of an ordinary screen.
 Before the release, the document the drag began in draws, for up to a second.
 Many drag libraries place what is dragged on the page's next frame, and forget a place no frame has drawn.

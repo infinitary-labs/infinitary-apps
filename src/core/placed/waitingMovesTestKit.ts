@@ -44,13 +44,21 @@ export type Asked = { taskId: string; to: string | null; minutes: number; at: nu
 
 export type WaitingRow = { taskId: string; demand: LoadDemand; joined: number; priority?: number };
 
+/** Opening a database takes about a second and 60 MiB, so a check of many worlds shares one record and gives each its own task ids. */
+export function worldRecord() {
+  const clock = { now: 0 };
+  return { clock, tasks: new TaskService({ db: openInMemoryDatabase(), now: () => clock.now }) };
+}
+
 export function waitingWorld(options: {
   start: number;
+  record?: ReturnType<typeof worldRecord>;
   hoursOf?: (computerId: string | null) => WorkHours | undefined;
   overrides?: Partial<WaitingMovesHost>;
 }) {
-  const clock = { now: options.start };
-  const tasks = new TaskService({ db: openInMemoryDatabase(), now: () => clock.now });
+  const { clock, tasks } = options.record ?? worldRecord();
+  clock.now = options.start;
+  const own = new Set<string>();
   const lines = new Map<string | null, WaitingRow[]>([
     [null, []],
     [OTHER, []],
@@ -97,7 +105,7 @@ export function waitingWorld(options: {
     takesWork: () => true,
     inHours: (computerId) => hoursOpen(options.hoursOf?.(computerId), clock.now),
     task: (id) => tasks.get(id),
-    active: () => tasks.listActive(),
+    active: () => tasks.listActive().filter((record) => own.has(record.id)),
     automatic: (record) => !named.has(record.id),
     kept: (record) => kept.has(record.id),
     movable: (record) => record.shape?.computer_move === undefined,
@@ -143,6 +151,7 @@ export function waitingWorld(options: {
     look: () => sweep.observe(view()),
     /** A started task whose run waits in a computer's line. */
     waits(row: WaitingRow, on: string | null = null) {
+      own.add(row.taskId);
       if (!tasks.get(row.taskId)) {
         seedTask(tasks, {
           id: row.taskId,

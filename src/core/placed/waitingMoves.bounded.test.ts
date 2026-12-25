@@ -3,7 +3,7 @@ import type { ComputerResourcesView } from "@shared/resources";
 import { describe, expect, it } from "vitest";
 import type { TaskRecord } from "../storage/taskRecords";
 import { WaitingMoves } from "./waitingMoves";
-import { GIB, MINUTE, OTHER, ROOM, waitingWorld } from "./waitingMovesTestKit";
+import { GIB, MINUTE, OTHER, ROOM, waitingWorld, worldRecord } from "./waitingMovesTestKit";
 
 /**
  * The rule INF-16603's plan names for its part 3: a task moves for a wait only
@@ -215,32 +215,40 @@ const STEPS: Step[] = GAPS.flatMap((gap) => ENDS.map((end) => ({ gap, end })));
 
 describe("four looks at one task", () => {
   it("asks at most once a quarter hour, never while it moves, and again on a new computer only after a new half hour there", async () => {
+    const record = worldRecord();
     let runs = 0;
     let again = 0;
     for (const first of STEPS)
       for (const second of STEPS)
         for (const third of STEPS) {
-          const w = waitingWorld({ start: NOW });
+          const w = waitingWorld({ start: NOW, record });
+          const id = `ledger-${runs}`;
           const joined = NOW - 45 * MINUTE;
-          const row = { taskId: "ledger", demand: { cpu: 2, memoryBytes: 4 * GIB }, joined };
+          const row = { taskId: id, demand: { cpu: 2, memoryBytes: 4 * GIB }, joined };
           w.waits(row);
           await w.look();
           expect(w.asked).toHaveLength(1);
           let arrived: number | undefined;
           for (const { gap, end } of [first, second, third]) {
-            const moving = w.tasks.get("ledger")?.shape?.computer_move;
+            const moving = w.tasks.get(id)?.shape?.computer_move;
             if (moving && end === "lands") {
-              w.lands("ledger");
-              w.waits(row, w.tasks.get("ledger")?.deviceId ?? null);
+              w.lands(id);
+              w.waits(row, w.tasks.get(id)?.deviceId ?? null);
               arrived = w.clock.now;
               await w.look();
             } else if (moving && end === "refused") {
-              w.tasks.placement.setComputerMove("ledger", null);
-              w.waits(row, w.tasks.get("ledger")?.deviceId ?? null);
+              w.tasks.placement.setComputerMove(id, null);
+              w.waits(row, w.tasks.get(id)?.deviceId ?? null);
+              // A run seen gone from the new computer's line begins its half hour there again once back;
+              // a move refused before any look leaves its wait going on.
+              if (arrived !== undefined && w.clock.now > (w.asked.at(-1)?.at as number)) {
+                arrived = w.clock.now;
+                await w.look();
+              }
             }
             const before = w.asked.length;
             const last = w.asked.at(-1)?.at as number;
-            const going = w.tasks.get("ledger")?.shape?.computer_move !== undefined;
+            const going = w.tasks.get(id)?.shape?.computer_move !== undefined;
             w.clock.now += gap * MINUTE;
             await w.look();
             const may =
@@ -291,6 +299,7 @@ const LANDINGS = {
 
 describe("a move asked for a wait, once the turn ends", () => {
   it("lands exactly where it could still be asked, over every combination", async () => {
+    const shared = worldRecord();
     let landings = 0;
     for (const [hours, whenHours] of LANDINGS.hours)
       for (const [takesWork, whenTaken] of LANDINGS.takesWork)
@@ -300,33 +309,36 @@ describe("a move asked for a wait, once the turn ends", () => {
               for (const [cpu, whenDemand] of LANDINGS.demand) {
                 const w = waitingWorld({
                   start: NOW,
+                  record: shared,
                   overrides: {
                     takesWork: () => takesWork,
                     inHours: (id) => id === null || hours === "open",
                   },
                 });
+                const id = `ledger-${landings}`;
+                const other = `meter-${landings}`;
                 const demand = { cpu, memoryBytes: GIB };
-                w.waits({ taskId: "ledger", demand, joined: NOW - 45 * MINUTE });
-                w.tasks.placement.waitMoveAsked("ledger", demand);
+                w.waits({ taskId: id, demand, joined: NOW - 45 * MINUTE });
+                w.tasks.placement.waitMoveAsked(id, demand);
                 if (line === "busy" || line === "ours") {
                   const meter = { cpu: 2, memoryBytes: GIB };
-                  w.waits({ taskId: "meter", demand: meter, joined: NOW }, OTHER);
+                  w.waits({ taskId: other, demand: meter, joined: NOW }, OTHER);
                   if (line === "ours") {
-                    w.tasks.placement.waitMoveAsked("meter", meter);
+                    w.tasks.placement.waitMoveAsked(other, meter);
                     const back = {
                       from: OTHER,
                       by: "firstmate",
                       at: NOW,
                       phase: "moving",
                     } as const;
-                    w.lands("meter", { ...back, to: "this-mac", waited: 40 });
-                    w.lands("meter", { ...back, from: "this-mac", to: OTHER, waited: 40 });
+                    w.lands(other, { ...back, to: "this-mac", waited: 40 });
+                    w.lands(other, { ...back, from: "this-mac", to: OTHER, waited: 40 });
                   }
                 }
                 if (line === "unread") w.unread.add(OTHER);
-                if (kept) w.kept.add("ledger");
-                if (named) w.named.add("ledger");
-                const record = w.tasks.get("ledger");
+                if (kept) w.kept.add(id);
+                if (named) w.named.add(id);
+                const record = w.tasks.get(id);
                 if (!record) throw new Error("The task is gone");
                 const full = line === "ours" && cpu === 7 ? "destination" : undefined;
                 const expected =

@@ -102,8 +102,12 @@ export function piToolOf(tool: BoundTool): ToolDefinition {
         throw piError;
       }
     },
-    execute: async (_toolCallId, params) => {
-      const output = await tool.run(params);
+    // Pi's stop waits for a running tool to return (`AgentSession.abort`), so
+    // its signal reaches the tool: a tool that ends on it lets a stop return
+    // at once rather than when a window or request it waits on answers
+    // (outside issue #1507). A tool that ignores it still holds the stop.
+    execute: async (_toolCallId, params, signal) => {
+      const output = await (signal === undefined ? tool.run(params) : tool.run(params, signal));
       return { content: toolContent(output), details: output.details ?? {} };
     },
   };

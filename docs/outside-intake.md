@@ -1160,9 +1160,9 @@ Start from what the issue says, whatever its author or its labels call it:
   When one does, the report is a bug that is not one: `declined` fits, and `accepted` fits the problem behind it.
   When a release newer than the reporter's version fixed it, `answered` fits.
 - **It asks for a change**: `accepted`.
-  A page that says how the app works today is what the reply tells the author, not a second answer.
-  `declined` fits beside it only when a line of `STRATEGY.md` or `docs/principles.md` speaks against the ask or a part of it, or a page records that the maintainer turned that very ask down.
-  `answered` fits beside it when a release or `main` already gives what is asked, or one of the things asked, even behind a setting that is off.
+  A page that only says how the app works today is what the reply tells the author, not a second answer.
+  `declined` fits beside it when a line of `STRATEGY.md` or `docs/principles.md` speaks against the ask or a part of it, or a page rules the ask out: it names the maintainer's choice, or says the app never does it or that only something else may.
+  `answered` fits beside it when a release or `main` already does the whole of what is asked, even behind a setting that is off; what does a part of it, or something near it, the reply tells the author.
 - **Its case is a number** ("Measure first"): `measure-first` alone once its author measured the gap, whatever they only estimate beside it.
   With estimates alone, `needs-info`, and `accepted` beside it when a part of the ask stands without the number.
 - **It asks a question**: `answered`, and `accepted` beside it when it also asks for a change.

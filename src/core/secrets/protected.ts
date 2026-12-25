@@ -858,8 +858,8 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.firstInPlace.has(request);
   }
 
-  prepareBrokered(input: BrokeredUse, request: string, expires: number): Promise<Prepared> {
-    return this.brokered.prepareBrokered(input, request, expires);
+  prepareBrokered(...use: Parameters<BrokeredUses["prepareBrokered"]>) {
+    return this.brokered.prepareBrokered(...use);
   }
 
   async authenticate(

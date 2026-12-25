@@ -213,7 +213,7 @@ export type UseRefused = { refused: "confirmation" };
 /** A brokered use refused because a secret it names is no longer kept (`SecretRequests.gone`). */
 export type UseGone = { gone: true };
 /** What a backend's prepare answers: the checked use, a typed refusal, or a refusal naming nothing. */
-export type Prepared = PreparedUse | UseRefused | UseGone | undefined;
+export type Prepared = PreparedUse | UseRefused | undefined;
 export interface SecretsBackend {
   /** The captain's own entries' metadata, never system credentials or values. */
   list(): Promise<SecretReference[]>;
@@ -477,7 +477,7 @@ export class SecretRequests {
   private async submit(
     intent: string,
     digest: string,
-    prepare: (request: string, expires: number) => Promise<Prepared>,
+    prepare: (request: string, expires: number) => Promise<Prepared | UseGone>,
     waits = false,
   ): Promise<UseReceipt> {
     if (this.paused) return { request: randomUUID(), state: "unavailable" };
@@ -492,7 +492,7 @@ export class SecretRequests {
   }
 
   private async prepare(
-    prepare: (request: string, expires: number) => Promise<Prepared>,
+    prepare: (request: string, expires: number) => Promise<Prepared | UseGone>,
     inputDigest: string,
     waits: boolean,
   ): Promise<Kept> {

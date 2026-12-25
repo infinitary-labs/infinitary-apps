@@ -20,6411 +20,12 @@ var PhoneSettingsWords = (function(exports) {
     language$1 = tag;
     for (const listener of listeners) listener(tag);
   }
-  function inLanguage(tag, word) {
-    const spoken = language$1;
-    language$1 = tag;
-    try {
-      return word();
-    } finally {
-      language$1 = spoken;
-    }
-  }
   function languageLocale() {
     return languageFormatTag(language$1);
   }
   let computerLocale;
   function regionalLocale(tag = language$1) {
     return tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag);
-  }
-  function isHigh(code) {
-    return code >= 55296 && code <= 56319;
-  }
-  function isLow(code) {
-    return code >= 56320 && code <= 57343;
-  }
-  function cutText(text, max) {
-    if (text.length <= max) return text;
-    const end = Math.max(0, max);
-    if (end > 0 && isHigh(text.charCodeAt(end - 1)) && isLow(text.charCodeAt(end))) {
-      return text.slice(0, end - 1);
-    }
-    return text.slice(0, end);
-  }
-  function getEnumValues(entries) {
-    const numericValues = Object.values(entries).filter((v) => typeof v === "number");
-    const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
-    return values;
-  }
-  function joinValues(array2, separator = "|") {
-    return array2.map((val) => stringifyPrimitive(val)).join(separator);
-  }
-  function jsonStringifyReplacer(_, value) {
-    if (typeof value === "bigint")
-      return value.toString();
-    return value;
-  }
-  class Cached {
-    constructor(getter) {
-      this._getter = getter;
-      this._value = void 0;
-    }
-    get value() {
-      const getter = this._getter;
-      if (getter !== void 0) {
-        this._value = getter();
-        this._getter = void 0;
-      }
-      return this._value;
-    }
-  }
-  function cached(getter) {
-    return new Cached(getter);
-  }
-  function nullish(input) {
-    return input === null || input === void 0;
-  }
-  function cleanRegex(source) {
-    const start = source.startsWith("^") ? 1 : 0;
-    const end = source.endsWith("$") ? source.length - 1 : source.length;
-    return source.slice(start, end);
-  }
-  function floatSafeRemainder(val, step) {
-    const ratio = val / step;
-    const roundedRatio = Math.round(ratio);
-    const tolerance = 4 * Number.EPSILON * Math.max(Math.abs(ratio), 1);
-    if (Math.abs(ratio - roundedRatio) < tolerance)
-      return 0;
-    return ratio - roundedRatio;
-  }
-  const EVALUATING = /* @__PURE__ */ Symbol("evaluating");
-  function defineLazy(object2, key, getter) {
-    let value = void 0;
-    Object.defineProperty(object2, key, {
-      get() {
-        if (value === EVALUATING) {
-          return void 0;
-        }
-        if (value === void 0) {
-          value = EVALUATING;
-          value = getter();
-        }
-        return value;
-      },
-      set(v) {
-        Object.defineProperty(object2, key, {
-          value: v
-          // configurable: true,
-        });
-      },
-      configurable: true
-    });
-  }
-  function assignProp(target, prop, value) {
-    Object.defineProperty(target, prop, {
-      value,
-      writable: true,
-      enumerable: true,
-      configurable: true
-    });
-  }
-  function rawShape(def) {
-    const desc = Object.getOwnPropertyDescriptor(def, "shape");
-    return desc?.get ? desc.get.raw : desc?.value;
-  }
-  function sourceShape(schema) {
-    return rawShape(schema._zod.def) ?? schema._zod.def.shape;
-  }
-  function deferProp(target, key, getter) {
-    Object.defineProperty(target, key, {
-      get() {
-        const value = getter();
-        assignProp(this, key, value);
-        return value;
-      },
-      enumerable: true,
-      configurable: true
-    });
-  }
-  function putProp(target, key, value) {
-    if (key in target)
-      assignProp(target, key, value);
-    else
-      target[key] = value;
-  }
-  function mirrorShape(target, source, keys, wrap) {
-    const raw = sourceShape(source);
-    for (const key of keys) {
-      const desc = Object.getOwnPropertyDescriptor(raw, key);
-      if (!desc.enumerable)
-        continue;
-      if (desc.get) {
-        deferProp(target, key, () => {
-          const value = source._zod.def.shape[key];
-          return wrap ? wrap(value, key) : value;
-        });
-      } else
-        putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
-    }
-  }
-  function mirrorProps(target, source) {
-    for (const key of Reflect.ownKeys(source)) {
-      const desc = Object.getOwnPropertyDescriptor(source, key);
-      if (!desc.enumerable)
-        continue;
-      if (desc.get)
-        deferProp(target, key, () => source[key]);
-      else
-        putProp(target, key, desc.value);
-    }
-  }
-  function mergeDefs(...defs) {
-    const mergedDescriptors = {};
-    for (const def of defs) {
-      const descriptors = Object.getOwnPropertyDescriptors(def);
-      Object.assign(mergedDescriptors, descriptors);
-    }
-    return Object.defineProperties({}, mergedDescriptors);
-  }
-  function esc(str) {
-    return JSON.stringify(str);
-  }
-  function slugify(input) {
-    return input.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
-  }
-  const captureStackTrace = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {
-  };
-  function isObject(data) {
-    return typeof data === "object" && data !== null && !Array.isArray(data);
-  }
-  const allowsEval = /* @__PURE__ */ cached(() => {
-    if (globalConfig.jitless) {
-      return false;
-    }
-    if (typeof navigator !== "undefined" && navigator?.userAgent?.includes("Cloudflare")) {
-      return false;
-    }
-    try {
-      const F = Function;
-      new F("");
-      return true;
-    } catch (_) {
-      return false;
-    }
-  });
-  function isPlainObject(o) {
-    if (isObject(o) === false)
-      return false;
-    const ctor = o.constructor;
-    if (ctor === void 0)
-      return true;
-    if (typeof ctor !== "function")
-      return true;
-    const prot = ctor.prototype;
-    if (isObject(prot) === false)
-      return false;
-    if (Object.prototype.hasOwnProperty.call(prot, "isPrototypeOf") === false) {
-      return false;
-    }
-    return true;
-  }
-  function shallowClone(o) {
-    if (isPlainObject(o))
-      return { ...o };
-    if (Array.isArray(o))
-      return [...o];
-    if (o instanceof Map)
-      return new Map(o);
-    if (o instanceof Set)
-      return new Set(o);
-    return o;
-  }
-  const propertyKeyTypes = /* @__PURE__ */ new Set(["string", "number", "symbol"]);
-  function escapeRegex(str) {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-  function clone(inst, def, params) {
-    const cl = new inst._zod.constr(def ?? inst._zod.def);
-    if (!def || params?.parent)
-      cl._zod.parent = inst;
-    return cl;
-  }
-  function normalizeParams(_params) {
-    const params = _params;
-    if (!params)
-      return {};
-    if (typeof params === "string")
-      return { error: () => params };
-    if (params?.message !== void 0) {
-      if (params?.error !== void 0)
-        throw new Error("Cannot specify both `message` and `error` params");
-      params.error = params.message;
-    }
-    delete params.message;
-    if (typeof params.error === "string")
-      return { ...params, error: () => params.error };
-    return params;
-  }
-  function stringifyPrimitive(value) {
-    if (typeof value === "bigint")
-      return value.toString() + "n";
-    if (typeof value === "string")
-      return `"${value}"`;
-    return `${value}`;
-  }
-  function optionalKeys(shape) {
-    return Object.keys(shape).filter((k) => {
-      return shape[k]._zod.optin !== void 0 && shape[k]._zod.optout === "optional";
-    });
-  }
-  const NUMBER_FORMAT_RANGES = /* @__PURE__ */ (() => ({
-    safeint: [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
-    int32: [-2147483648, 2147483647],
-    uint32: [0, 4294967295],
-    float32: [-34028234663852886e22, 34028234663852886e22],
-    float64: [-Number.MAX_VALUE, Number.MAX_VALUE]
-  }))();
-  const BIGINT_FORMAT_RANGES = {
-    int64: [/* @__PURE__ */ BigInt("-9223372036854775808"), /* @__PURE__ */ BigInt("9223372036854775807")],
-    uint64: [/* @__PURE__ */ BigInt(0), /* @__PURE__ */ BigInt("18446744073709551615")]
-  };
-  function pick(schema, mask) {
-    const currDef = schema._zod.def;
-    const checks = currDef.checks;
-    const hasChecks = checks && checks.length > 0;
-    if (hasChecks) {
-      throw new Error(".pick() cannot be used on object schemas containing refinements");
-    }
-    const newShape = {};
-    mirrorShape(newShape, schema, maskedKeys(schema, mask));
-    return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
-  }
-  function maskedKeys(schema, mask) {
-    const raw = sourceShape(schema);
-    const keys = [];
-    for (const key of Reflect.ownKeys(mask)) {
-      if (!Object.getOwnPropertyDescriptor(raw, key)?.enumerable) {
-        throw new Error(`Unrecognized key: "${String(key)}"`);
-      }
-      if (mask[key])
-        keys.push(key);
-    }
-    return keys;
-  }
-  function omit(schema, mask) {
-    const currDef = schema._zod.def;
-    const checks = currDef.checks;
-    const hasChecks = checks && checks.length > 0;
-    if (hasChecks) {
-      throw new Error(".omit() cannot be used on object schemas containing refinements");
-    }
-    const omitted = new Set(maskedKeys(schema, mask));
-    const newShape = {};
-    mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
-    return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
-  }
-  function extend(schema, shape) {
-    if (!isPlainObject(shape)) {
-      throw new Error("Invalid input to extend: expected a plain object");
-    }
-    const checks = schema._zod.def.checks;
-    const hasChecks = checks && checks.length > 0;
-    if (hasChecks) {
-      const existingShape = sourceShape(schema);
-      for (const key of Reflect.ownKeys(shape)) {
-        if (Object.getOwnPropertyDescriptor(existingShape, key) !== void 0) {
-          throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
-        }
-      }
-    }
-    return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
-  }
-  function extended(schema, shape) {
-    const newShape = {};
-    mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)));
-    mirrorProps(newShape, shape);
-    return newShape;
-  }
-  function safeExtend(schema, shape) {
-    if (!isPlainObject(shape)) {
-      throw new Error("Invalid input to safeExtend: expected a plain object");
-    }
-    return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
-  }
-  function merge(a, b) {
-    if (!b?._zod?.def) {
-      throw new Error("Invalid input to merge: expected an object schema. To merge a plain shape, use `.extend()`.");
-    }
-    if (a._zod.def.checks?.length) {
-      throw new Error(".merge() cannot be used on object schemas containing refinements. Use .safeExtend() instead.");
-    }
-    const newShape = {};
-    mirrorShape(newShape, a, Reflect.ownKeys(sourceShape(a)));
-    mirrorShape(newShape, b, Reflect.ownKeys(sourceShape(b)));
-    const def = mergeDefs(a._zod.def, {
-      shape: newShape,
-      get catchall() {
-        return b._zod.def.catchall;
-      },
-      checks: b._zod.def.checks ?? []
-    });
-    return clone(a, def);
-  }
-  function partial(Class, schema, mask, name = "partial") {
-    const currDef = schema._zod.def;
-    const checks = currDef.checks;
-    const hasChecks = checks && checks.length > 0;
-    if (hasChecks) {
-      throw new Error(`.${name}() cannot be used on object schemas containing refinements`);
-    }
-    const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
-    const newShape = {};
-    mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class && ((value, key) => selected && !selected.has(key) ? value : new Class({ type: "optional", innerType: value })));
-    return clone(schema, mergeDefs(schema._zod.def, { shape: newShape, checks: [] }));
-  }
-  function required(Class, schema, mask) {
-    const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
-    const newShape = {};
-    mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key) => (
-      // overwrite with non-optional
-      selected && !selected.has(key) ? value : new Class({ type: "nonoptional", innerType: value })
-    ));
-    return clone(schema, mergeDefs(schema._zod.def, { shape: newShape }));
-  }
-  function aborted(x, startIndex = 0) {
-    if (x.aborted === true)
-      return true;
-    for (let i = startIndex; i < x.issues.length; i++) {
-      if (x.issues[i]?.continue !== true) {
-        return true;
-      }
-    }
-    return false;
-  }
-  function explicitlyAborted(x, startIndex = 0) {
-    if (x.aborted === true)
-      return true;
-    for (let i = startIndex; i < x.issues.length; i++) {
-      if (x.issues[i]?.continue === false) {
-        return true;
-      }
-    }
-    return false;
-  }
-  function prefixIssues(path, issues) {
-    return issues.map((iss) => {
-      var _a2;
-      (_a2 = iss).path ?? (_a2.path = []);
-      iss.path.unshift(path);
-      return iss;
-    });
-  }
-  function unwrapMessage(message) {
-    return typeof message === "string" ? message : message?.message;
-  }
-  function sizeCaps(defChecks) {
-    const caps = [];
-    for (const ch of defChecks ?? []) {
-      const d = ch._zod.def;
-      if (!/_(length|size)$|_equals$/.test(d.check))
-        break;
-      const max = d.maximum ?? d.length ?? d.size;
-      if (max >= 0)
-        caps.push([max, ch]);
-    }
-    return caps;
-  }
-  function attachSchema(issues, start, inst) {
-    var _a2;
-    for (let i = start; i < issues.length; i++) {
-      (_a2 = issues[i]).schema ?? (_a2.schema = inst);
-    }
-  }
-  function finalizeIssue(iss, ctx, config2) {
-    var _a2;
-    const traits = iss.inst?._zod?.traits;
-    if (traits?.has("$ZodType")) {
-      if (traits.has("$ZodCheck"))
-        (_a2 = iss).schema ?? (_a2.schema = iss.inst);
-      else
-        iss.schema = iss.inst;
-    }
-    const schemaError = iss.schema !== iss.inst ? iss.schema?._zod.def?.error : void 0;
-    const message = iss.message ? iss.message : unwrapMessage(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage(schemaError?.(iss)) ?? unwrapMessage(ctx?.error?.(iss)) ?? unwrapMessage(config2.customError?.(iss)) ?? unwrapMessage(config2.localeError?.(iss)) ?? "Invalid input";
-    const full = {};
-    for (const k of Object.keys(iss)) {
-      if (k === "inst" || k === "schema" || k === "continue" || k === "input" || k === "__proto__")
-        continue;
-      full[k] = iss[k];
-    }
-    full.path ?? (full.path = []);
-    full.message = message;
-    if (ctx?.reportInput) {
-      full.input = iss.input;
-    }
-    return full;
-  }
-  const highSurrogate = /[\uD800-\uDBFF]/;
-  function codePointLength(str) {
-    const units = str.length;
-    if (!highSurrogate.test(str))
-      return units;
-    let count = units;
-    for (let i = 0; i < units - 1; i++) {
-      if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
-        count--;
-        i++;
-      }
-    }
-    return count;
-  }
-  function getLengthableOrigin(input) {
-    if (Array.isArray(input))
-      return "array";
-    if (typeof input === "string")
-      return "string";
-    return "unknown";
-  }
-  function parsedType(data) {
-    const t = typeof data;
-    switch (t) {
-      case "number": {
-        return Number.isNaN(data) ? "nan" : "number";
-      }
-      case "object": {
-        if (data === null) {
-          return "null";
-        }
-        if (Array.isArray(data)) {
-          return "array";
-        }
-        const obj = data;
-        if (obj && Object.getPrototypeOf(obj) !== Object.prototype && "constructor" in obj && obj.constructor) {
-          return obj.constructor.name;
-        }
-      }
-    }
-    return t;
-  }
-  function issue(...args) {
-    const [iss, input, inst] = args;
-    if (typeof iss === "string") {
-      return {
-        message: iss,
-        code: "custom",
-        input,
-        inst
-      };
-    }
-    return { ...iss };
-  }
-  function members(proto, table) {
-    for (const key in table) {
-      const desc = Object.getOwnPropertyDescriptor(table, key);
-      if (desc.get)
-        Object.defineProperty(proto, key, { ...desc, enumerable: false });
-      else
-        defineBound(proto, key, desc.value);
-    }
-  }
-  function own(inst, key, value, enumerable = true) {
-    Object.defineProperty(inst, key, { configurable: true, writable: true, enumerable, value });
-    return value;
-  }
-  function hide(inst, key, value) {
-    return own(inst, key, value, false);
-  }
-  function derived(computes, table) {
-    for (const key in computes) {
-      const compute = computes[key];
-      Object.defineProperty(table, key, {
-        configurable: true,
-        enumerable: true,
-        get() {
-          return own(this, key, compute(this));
-        },
-        set(value) {
-          own(this, key, value);
-        }
-      });
-    }
-    return table;
-  }
-  function defineBound(proto, key, fn) {
-    Object.defineProperty(proto, key, {
-      configurable: true,
-      get() {
-        return this == null ? fn : own(this, key, fn.bind(this));
-      },
-      set(value) {
-        own(this, key, value);
-      }
-    });
-  }
-  function claim(inst, sentinel) {
-    const proto = Object.getPrototypeOf(inst);
-    return sentinel in proto ? void 0 : proto;
-  }
-  let installing;
-  let broke = false;
-  const breaker = {
-    configurable: true,
-    get() {
-      broke = true;
-      return void 0;
-    }
-  };
-  function defineLazyInternal(inst, key, compute) {
-    const proto = Object.getPrototypeOf(inst._zod);
-    if (key in proto && installing !== inst._zod) {
-      installing = void 0;
-      return;
-    }
-    installing = inst._zod;
-    Object.defineProperty(proto, key, {
-      configurable: true,
-      get() {
-        Object.defineProperty(this, key, breaker);
-        const outer = broke;
-        broke = false;
-        try {
-          const value = compute(this);
-          if (broke)
-            delete this[key];
-          else
-            Object.defineProperty(this, key, { configurable: true, writable: true, value });
-          broke = broke || outer;
-          return value;
-        } catch (err) {
-          delete this[key];
-          broke = broke || outer;
-          throw err;
-        }
-      },
-      set(value) {
-        Object.defineProperty(this, key, { configurable: true, writable: true, value });
-      }
-    });
-  }
-  function installLazyProp(inst, key, make, enumerable) {
-    const proto = claim(inst, key);
-    if (!proto)
-      return;
-    Object.defineProperty(proto, key, {
-      configurable: true,
-      get() {
-        const desc = { configurable: true, writable: true, enumerable, value: void 0 };
-        Object.defineProperty(this, key, desc);
-        desc.value = make(this);
-        Object.defineProperty(this, key, desc);
-        return desc.value;
-      },
-      set(value) {
-        Object.defineProperty(this, key, { configurable: true, writable: true, enumerable, value });
-      }
-    });
-  }
-  const CONSTANT_CATCH = "~constantCatch";
-  function constantCatch(value) {
-    const fn = () => value;
-    fn[CONSTANT_CATCH] = true;
-    return fn;
-  }
-  var _a$1;
-  const _zodDesc = { value: void 0, enumerable: false };
-  let _E = "captureStackTrace" in Error ? Error : null;
-  function newError(Definition) {
-    const E = _E;
-    if (E) {
-      const saved = E.stackTraceLimit;
-      if (typeof saved === "number") {
-        try {
-          E.stackTraceLimit = 0;
-        } catch {
-          _E = null;
-          return new Definition();
-        }
-        try {
-          return new Definition();
-        } finally {
-          E.stackTraceLimit = saved;
-        }
-      }
-    }
-    return new Definition();
-  }
-  function $constructor(name, initializer2, proto, params) {
-    const zodProto = {};
-    function Internals(def) {
-      this.def = def;
-      this.constr = _;
-      this.traits = /* @__PURE__ */ new Set();
-    }
-    Internals.prototype = zodProto;
-    const protoMembers = proto;
-    const initialized = protoMembers && /* @__PURE__ */ new WeakSet();
-    function init(inst, def) {
-      if (!inst._zod) {
-        _zodDesc.value = new Internals(def);
-        try {
-          Object.defineProperty(inst, "_zod", _zodDesc);
-        } finally {
-          _zodDesc.value = void 0;
-        }
-      } else if (inst._zod.traits.has(name)) {
-        return;
-      }
-      inst._zod.traits.add(name);
-      initializer2(inst, def);
-      if (initialized) {
-        const own2 = Object.getPrototypeOf(inst);
-        const ctorProto = inst._zod.constr.prototype;
-        let up = own2;
-        while (up && up !== ctorProto)
-          up = Object.getPrototypeOf(up);
-        const target = up ?? own2;
-        if (!initialized.has(target)) {
-          initialized.add(target);
-          members(target, protoMembers);
-        }
-      }
-      const proto2 = _.prototype;
-      for (const k in proto2) {
-        if (!Object.prototype.hasOwnProperty.call(proto2, k))
-          continue;
-        if (!(k in inst)) {
-          inst[k] = proto2[k].bind(inst);
-        }
-      }
-    }
-    const Parent = params?.Parent ?? Object;
-    class Definition extends Parent {
-    }
-    Object.defineProperty(Definition, "name", { value: name });
-    function _(def) {
-      const inst = params?.Parent ? newError(Definition) : this;
-      init(inst, def);
-      const deferred = inst._zod.deferred;
-      if (deferred) {
-        for (const fn of deferred) {
-          fn();
-        }
-        inst._zod.deferred = void 0;
-      }
-      const pp = globalThis.__zod_globalConfig?.postProcessor;
-      if (pp)
-        pp(inst);
-      return inst;
-    }
-    Object.defineProperty(_, "init", { value: init });
-    Object.defineProperty(_, Symbol.hasInstance, {
-      value: (inst) => {
-        if (params?.Parent && inst instanceof params.Parent)
-          return true;
-        return inst?._zod?.traits?.has(name);
-      }
-    });
-    Object.defineProperty(_, "name", { value: name });
-    return _;
-  }
-  class $ZodAsyncError extends Error {
-    constructor() {
-      super(`Encountered Promise during synchronous parse. Use .parseAsync() instead.`);
-    }
-  }
-  class $ZodEncodeError extends Error {
-    constructor(name) {
-      super(`Encountered unidirectional transform during encode: ${name}`);
-      this.name = "ZodEncodeError";
-    }
-  }
-  (_a$1 = globalThis).__zod_globalConfig ?? (_a$1.__zod_globalConfig = {});
-  const globalConfig = globalThis.__zod_globalConfig;
-  function config(newConfig) {
-    if (newConfig)
-      Object.assign(globalConfig, newConfig);
-    return globalConfig;
-  }
-  function _getMessage() {
-    const internals = this._zod;
-    internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
-    return internals.message;
-  }
-  function _setMessage(value) {
-    this._zod.message = value;
-  }
-  const _messageDesc = {
-    get: _getMessage,
-    set: _setMessage,
-    enumerable: true,
-    configurable: true
-  };
-  const _issuesDesc = { value: void 0, enumerable: false };
-  const _installedToString = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
-  const initializer$1 = (inst, def) => {
-    inst.name = "$ZodError";
-    _issuesDesc.value = def;
-    Object.defineProperty(inst, "issues", _issuesDesc);
-    _issuesDesc.value = void 0;
-    Object.defineProperty(inst, "message", _messageDesc);
-    const proto = Object.getPrototypeOf(inst);
-    if (!_installedToString.has(proto)) {
-      _installedToString.add(proto);
-      Object.defineProperty(proto, "toString", {
-        configurable: true,
-        enumerable: false,
-        get() {
-          const value = () => this.message;
-          Object.defineProperty(this, "toString", { value, configurable: true, writable: true });
-          return value;
-        },
-        set(value) {
-          Object.defineProperty(this, "toString", { value, configurable: true, writable: true });
-        }
-      });
-    }
-  };
-  const $ZodError = $constructor("$ZodError", initializer$1);
-  function node(obj, key, make) {
-    if (!Object.prototype.hasOwnProperty.call(obj, key)) {
-      if (key === "__proto__") {
-        Object.defineProperty(obj, key, { value: make(), writable: true, enumerable: true, configurable: true });
-      } else {
-        obj[key] = make();
-      }
-    }
-    return obj[key];
-  }
-  function flattenError(error2, mapper = (issue2) => issue2.message) {
-    const fieldErrors = {};
-    const formErrors = [];
-    for (const sub of error2.issues) {
-      if (sub.path.length > 0) {
-        node(fieldErrors, sub.path[0], () => []).push(mapper(sub));
-      } else {
-        formErrors.push(mapper(sub));
-      }
-    }
-    return { formErrors, fieldErrors };
-  }
-  function formatError(error2, mapper = (issue2) => issue2.message) {
-    const fieldErrors = { _errors: [] };
-    const processError = (error3, path = []) => {
-      for (const issue2 of error3.issues) {
-        if (issue2.code === "invalid_union" && issue2.errors.length) {
-          issue2.errors.map((issues) => processError({ issues }, [...path, ...issue2.path]));
-        } else if (issue2.code === "invalid_key") {
-          processError({ issues: issue2.issues }, [...path, ...issue2.path]);
-        } else if (issue2.code === "invalid_element") {
-          processError({ issues: issue2.issues }, [...path, ...issue2.path]);
-        } else {
-          const fullpath = [...path, ...issue2.path];
-          if (fullpath.length === 0) {
-            fieldErrors._errors.push(mapper(issue2));
-          } else {
-            let curr = fieldErrors;
-            let i = 0;
-            while (i < fullpath.length) {
-              const el = fullpath[i];
-              const terminal = i === fullpath.length - 1;
-              if (el === "_errors") {
-                if (terminal)
-                  curr._errors.push(mapper(issue2));
-                i++;
-                continue;
-              }
-              if (!Object.prototype.hasOwnProperty.call(curr, el)) {
-                Object.defineProperty(curr, el, {
-                  value: { _errors: [] },
-                  enumerable: true,
-                  writable: true,
-                  configurable: true
-                });
-              }
-              const node2 = curr[el];
-              if (terminal) {
-                node2._errors.push(mapper(issue2));
-              }
-              curr = node2;
-              i++;
-            }
-          }
-        }
-      }
-    };
-    processError(error2);
-    return fieldErrors;
-  }
-  function finalizeParams(callee, params) {
-    return { callee: params?.callee ?? callee, Err: params?.Err };
-  }
-  const _parse = (_Err) => {
-    const fn = (schema, value, _ctx, _params) => {
-      const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-      const result = schema._zod.run({ value, issues: [] }, ctx);
-      if (result instanceof Promise) {
-        throw new $ZodAsyncError();
-      }
-      if (result.issues.length) {
-        const e = new (_params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
-        captureStackTrace(e, _params?.callee ?? fn);
-        throw e;
-      }
-      return result.value;
-    };
-    return fn;
-  };
-  const _parseAsync = (_Err) => {
-    const fn = async (schema, value, _ctx, params) => {
-      const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
-      let result = schema._zod.run({ value, issues: [] }, ctx);
-      if (result instanceof Promise)
-        result = await result;
-      if (result.issues.length) {
-        const e = new (params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
-        captureStackTrace(e, params?.callee ?? fn);
-        throw e;
-      }
-      return result.value;
-    };
-    return fn;
-  };
-  const _safeParse = (_Err) => (schema, value, _ctx) => {
-    const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-    const result = schema._zod.run({ value, issues: [] }, ctx);
-    if (result instanceof Promise) {
-      throw new $ZodAsyncError();
-    }
-    return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
-  };
-  function failure(Err, issues, ctx) {
-    let error2;
-    return {
-      success: false,
-      get error() {
-        if (!error2) {
-          error2 = new Err(issues.map((iss) => finalizeIssue(iss, ctx, config())));
-          issues = void 0;
-          ctx = void 0;
-        }
-        return error2;
-      },
-      set error(e) {
-        error2 = e;
-        issues = void 0;
-        ctx = void 0;
-      }
-    };
-  }
-  const _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
-    const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
-    let result = schema._zod.run({ value, issues: [] }, ctx);
-    if (result instanceof Promise)
-      result = await result;
-    return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
-  };
-  const COMPILE_INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
-  const COMPILE_FALLBACK = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
-  const validate = ((schema, value, _ctx) => {
-    const validator = schema._zod.bag.validator;
-    if (validator !== void 0) {
-      if (validator(value) !== COMPILE_INVALID)
-        return true;
-      if (validator.definite === true && _ctx === void 0)
-        return false;
-    }
-    return validateFallback(schema, value, _ctx);
-  });
-  function validateFallback(schema, value, _ctx) {
-    const ctx = _ctx ? { ..._ctx, async: false, abortEarly: true } : { async: false, abortEarly: true };
-    const fallbackRun = schema._zod.bag.fallbackRun;
-    let result;
-    if (fallbackRun) {
-      ctx[COMPILE_FALLBACK] = true;
-      result = fallbackRun({ value, issues: [] }, ctx);
-    } else {
-      result = schema._zod.run({ value, issues: [] }, ctx);
-    }
-    if (result instanceof Promise) {
-      throw new $ZodAsyncError();
-    }
-    return result.issues.length === 0;
-  }
-  const validateAsync$1 = async (schema, value, _ctx) => {
-    const ctx = _ctx ? { ..._ctx, async: true, abortEarly: true } : { async: true, abortEarly: true };
-    let result = schema._zod.run({ value, issues: [] }, ctx);
-    if (result instanceof Promise)
-      result = await result;
-    return result.issues.length === 0;
-  };
-  const _encode = (_Err) => {
-    const parse2 = _parse(_Err);
-    const fn = (schema, value, _ctx, _params) => {
-      const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-      return parse2(schema, value, ctx, finalizeParams(fn, _params));
-    };
-    return fn;
-  };
-  const _decode = (_Err) => {
-    const parse2 = _parse(_Err);
-    const fn = (schema, value, _ctx, _params) => {
-      return parse2(schema, value, _ctx, finalizeParams(fn, _params));
-    };
-    return fn;
-  };
-  const _encodeAsync = (_Err) => {
-    const parseAsync2 = _parseAsync(_Err);
-    const fn = async (schema, value, _ctx, _params) => {
-      const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-      return await parseAsync2(schema, value, ctx, finalizeParams(fn, _params));
-    };
-    return fn;
-  };
-  const _decodeAsync = (_Err) => {
-    const parseAsync2 = _parseAsync(_Err);
-    const fn = async (schema, value, _ctx, _params) => {
-      return await parseAsync2(schema, value, _ctx, finalizeParams(fn, _params));
-    };
-    return fn;
-  };
-  const _safeEncode = (_Err) => (schema, value, _ctx) => {
-    const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return _safeParse(_Err)(schema, value, ctx);
-  };
-  const _safeDecode = (_Err) => (schema, value, _ctx) => {
-    return _safeParse(_Err)(schema, value, _ctx);
-  };
-  const _safeEncodeAsync = (_Err) => async (schema, value, _ctx) => {
-    const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return _safeParseAsync(_Err)(schema, value, ctx);
-  };
-  const _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
-    return _safeParseAsync(_Err)(schema, value, _ctx);
-  };
-  const cuid = /^[cC][0-9a-z]{6,}$/;
-  const cuid2 = /^[0-9a-z]+$/;
-  const ulid = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/;
-  const xid = /^[0-9a-vA-V]{20}$/;
-  const ksuid = /^[A-Za-z0-9]{27}$/;
-  const nanoid = /^[a-zA-Z0-9_-]{21}$/;
-  function nanoidOfLength(length) {
-    return new RegExp(`^[a-zA-Z0-9_-]{${length}}$`);
-  }
-  const duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
-  const guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
-  const uuid$1 = (version2) => {
-    if (!version2)
-      return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
-    return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version2}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
-  };
-  const email = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
-  const _emoji$1 = `^(?=[\\s\\S]*[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\u20E3])[\\p{Extended_Pictographic}\\p{Emoji_Component}]+$`;
-  function emoji() {
-    return new RegExp(_emoji$1, "u");
-  }
-  const ipv4 = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/;
-  const ipv6 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/;
-  const cidrv4 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
-  const cidrv6 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/;
-  const base64 = /^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$/;
-  const base64url = /^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/;
-  const httpProtocol = /^https?$/;
-  const e164 = /^\+[1-9]\d{6,14}$/;
-  const dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
-  function anchor(source) {
-    return new RegExp(`^${source}$`);
-  }
-  const date = /* @__PURE__ */ anchor(dateSource);
-  function timeSource(args) {
-    const hhmm = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
-    const regex = typeof args.precision === "number" ? args.precision === -1 ? `${hhmm}` : args.precision === 0 ? `${hhmm}:[0-5]\\d` : `${hhmm}:[0-5]\\d\\.\\d{${args.precision}}` : args.seconds ? `${hhmm}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm}(?::[0-5]\\d(?:\\.\\d+)?)?`;
-    return regex;
-  }
-  function time(args) {
-    return new RegExp(`^${timeSource(args)}$`);
-  }
-  function datetime$1(args) {
-    const opts = ["Z"];
-    if (args.offset)
-      opts.push(`([+-](?:[01]\\d|2[0-3]):[0-5]\\d)`);
-    const qualified = `${timeSource({ precision: args.precision, seconds: true })}(?:${opts.join("|")})`;
-    const timeRegex = args.local ? `${qualified}|${timeSource({ precision: args.precision })}` : qualified;
-    return new RegExp(`^${dateSource}T(?:${timeRegex})$`);
-  }
-  const anyString = /^[\s\S]{0,}$/;
-  const integer = /^-?\d+$/;
-  const number$1 = /^-?\d+(?:\.\d+)?$/;
-  const boolean$1 = /^(?:true|false)$/i;
-  const _null$2 = /^null$/i;
-  const lowercase = /^[^A-Z]*$/;
-  const uppercase = /^[^a-z]*$/;
-  const $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
-    var _a2;
-    inst._zod ?? (inst._zod = {});
-    inst._zod.def = def;
-    (_a2 = inst._zod).onattach ?? (_a2.onattach = []);
-  });
-  const _whenHasLength = (payload) => {
-    const val = payload.value;
-    return !nullish(val) && val.length !== void 0;
-  };
-  const numericOriginMap = {
-    number: "number",
-    bigint: "bigint",
-    object: "date"
-  };
-  const $ZodCheckLessThan = /* @__PURE__ */ $constructor("$ZodCheckLessThan", (inst, def) => {
-    $ZodCheck.init(inst, def);
-    const origin = numericOriginMap[typeof def.value];
-    inst._zod.check = (payload) => {
-      if (def.inclusive ? payload.value <= def.value : payload.value < def.value) {
-        return;
-      }
-      payload.issues.push({
-        origin: numericOriginMap[typeof payload.value] ?? origin,
-        code: "too_big",
-        maximum: typeof def.value === "object" ? def.value.getTime() : def.value,
-        input: payload.value,
-        inclusive: def.inclusive,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodCheckGreaterThan = /* @__PURE__ */ $constructor("$ZodCheckGreaterThan", (inst, def) => {
-    $ZodCheck.init(inst, def);
-    const origin = numericOriginMap[typeof def.value];
-    inst._zod.check = (payload) => {
-      if (def.inclusive ? payload.value >= def.value : payload.value > def.value) {
-        return;
-      }
-      payload.issues.push({
-        origin: numericOriginMap[typeof payload.value] ?? origin,
-        code: "too_small",
-        minimum: typeof def.value === "object" ? def.value.getTime() : def.value,
-        input: payload.value,
-        inclusive: def.inclusive,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodCheckMultipleOf = /* @__PURE__ */ $constructor("$ZodCheckMultipleOf", (inst, def) => {
-    $ZodCheck.init(inst, def);
-    inst._zod.check = (payload) => {
-      if (typeof payload.value !== typeof def.value)
-        throw new Error("Cannot mix number and bigint in multiple_of check.");
-      const isMultiple = typeof payload.value === "bigint" ? (
-        // `value % 0n` throws, and nothing is a multiple of zero — the number branch already fails this way via NaN
-        def.value !== BigInt(0) && payload.value % def.value === BigInt(0)
-      ) : floatSafeRemainder(payload.value, def.value) === 0;
-      if (isMultiple)
-        return;
-      payload.issues.push({
-        origin: typeof payload.value,
-        code: "not_multiple_of",
-        divisor: def.value,
-        input: payload.value,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodCheckNumberFormat = /* @__PURE__ */ $constructor("$ZodCheckNumberFormat", (inst, def) => {
-    $ZodCheck.init(inst, def);
-    def.format = def.format || "float64";
-    const isInt = def.format?.includes("int");
-    const origin = isInt ? "int" : "number";
-    const [minimum, maximum] = NUMBER_FORMAT_RANGES[def.format];
-    inst._zod.check = (payload) => {
-      const input = payload.value;
-      if (isInt) {
-        if (!Number.isInteger(input)) {
-          payload.issues.push({
-            expected: origin,
-            format: def.format,
-            code: "invalid_type",
-            continue: false,
-            input,
-            inst
-          });
-          return;
-        }
-        if (!Number.isSafeInteger(input)) {
-          if (input > 0) {
-            payload.issues.push({
-              input,
-              code: "too_big",
-              maximum: Number.MAX_SAFE_INTEGER,
-              note: "Integers must be within the safe integer range.",
-              inst,
-              origin,
-              inclusive: true,
-              continue: !def.abort
-            });
-          } else {
-            payload.issues.push({
-              input,
-              code: "too_small",
-              minimum: Number.MIN_SAFE_INTEGER,
-              note: "Integers must be within the safe integer range.",
-              inst,
-              origin,
-              inclusive: true,
-              continue: !def.abort
-            });
-          }
-          return;
-        }
-      }
-      if (input < minimum) {
-        payload.issues.push({
-          origin: "number",
-          input,
-          code: "too_small",
-          minimum,
-          inclusive: true,
-          inst,
-          continue: !def.abort
-        });
-      }
-      if (input > maximum) {
-        payload.issues.push({
-          origin: "number",
-          input,
-          code: "too_big",
-          maximum,
-          inclusive: true,
-          inst,
-          continue: !def.abort
-        });
-      }
-    };
-  });
-  const $ZodCheckMaxLength = /* @__PURE__ */ $constructor("$ZodCheckMaxLength", (inst, def) => {
-    var _a2;
-    $ZodCheck.init(inst, def);
-    (_a2 = inst._zod.def).when ?? (_a2.when = _whenHasLength);
-    inst._zod.check = (payload) => {
-      const input = payload.value;
-      const units = input.length;
-      const length = typeof input === "string" && units > def.maximum ? codePointLength(input) : units;
-      if (length <= def.maximum)
-        return;
-      const origin = getLengthableOrigin(input);
-      payload.issues.push({
-        origin,
-        code: "too_big",
-        maximum: def.maximum,
-        inclusive: true,
-        input,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodCheckMinLength = /* @__PURE__ */ $constructor("$ZodCheckMinLength", (inst, def) => {
-    var _a2;
-    $ZodCheck.init(inst, def);
-    (_a2 = inst._zod.def).when ?? (_a2.when = _whenHasLength);
-    inst._zod.check = (payload) => {
-      const input = payload.value;
-      const units = input.length;
-      const length = typeof input === "string" && units >= def.minimum && units < def.minimum * 2 ? codePointLength(input) : units;
-      if (length >= def.minimum)
-        return;
-      const origin = getLengthableOrigin(input);
-      payload.issues.push({
-        origin,
-        code: "too_small",
-        minimum: def.minimum,
-        inclusive: true,
-        input,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodCheckLengthEquals = /* @__PURE__ */ $constructor("$ZodCheckLengthEquals", (inst, def) => {
-    var _a2;
-    $ZodCheck.init(inst, def);
-    (_a2 = inst._zod.def).when ?? (_a2.when = _whenHasLength);
-    inst._zod.check = (payload) => {
-      const input = payload.value;
-      const units = input.length;
-      const length = typeof input === "string" && units >= def.length && units <= def.length * 2 ? codePointLength(input) : units;
-      if (length === def.length)
-        return;
-      const origin = getLengthableOrigin(input);
-      const tooBig = length > def.length;
-      payload.issues.push({
-        origin,
-        ...tooBig ? { code: "too_big", maximum: def.length } : { code: "too_small", minimum: def.length },
-        inclusive: true,
-        exact: true,
-        input: payload.value,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodCheckStringFormat = /* @__PURE__ */ $constructor("$ZodCheckStringFormat", (inst, def) => {
-    var _a2, _b;
-    $ZodCheck.init(inst, def);
-    if (def.pattern)
-      (_a2 = inst._zod).check ?? (_a2.check = (payload) => {
-        def.pattern.lastIndex = 0;
-        if (def.pattern.test(payload.value))
-          return;
-        payload.issues.push({
-          origin: "string",
-          code: "invalid_format",
-          format: def.format,
-          input: payload.value,
-          ...def.pattern ? { pattern: def.pattern.toString() } : {},
-          inst,
-          continue: !def.abort
-        });
-      });
-    else
-      (_b = inst._zod).check ?? (_b.check = () => {
-      });
-  });
-  const $ZodCheckRegex = /* @__PURE__ */ $constructor("$ZodCheckRegex", (inst, def) => {
-    $ZodCheckStringFormat.init(inst, def);
-    inst._zod.check = (payload) => {
-      def.pattern.lastIndex = 0;
-      if (def.pattern.test(payload.value))
-        return;
-      payload.issues.push({
-        origin: "string",
-        code: "invalid_format",
-        format: "regex",
-        input: payload.value,
-        pattern: def.pattern.toString(),
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodCheckLowerCase = /* @__PURE__ */ $constructor("$ZodCheckLowerCase", (inst, def) => {
-    def.pattern ?? (def.pattern = lowercase);
-    $ZodCheckStringFormat.init(inst, def);
-  });
-  const $ZodCheckUpperCase = /* @__PURE__ */ $constructor("$ZodCheckUpperCase", (inst, def) => {
-    def.pattern ?? (def.pattern = uppercase);
-    $ZodCheckStringFormat.init(inst, def);
-  });
-  const $ZodCheckIncludes = /* @__PURE__ */ $constructor("$ZodCheckIncludes", (inst, def) => {
-    $ZodCheck.init(inst, def);
-    const escapedRegex = escapeRegex(def.includes);
-    const pattern = new RegExp(typeof def.position === "number" ? `^.{${def.position},}${escapedRegex}` : escapedRegex);
-    def.pattern = pattern;
-    inst._zod.check = (payload) => {
-      if (payload.value.includes(def.includes, def.position))
-        return;
-      payload.issues.push({
-        origin: "string",
-        code: "invalid_format",
-        format: "includes",
-        includes: def.includes,
-        input: payload.value,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodCheckStartsWith = /* @__PURE__ */ $constructor("$ZodCheckStartsWith", (inst, def) => {
-    $ZodCheck.init(inst, def);
-    const pattern = new RegExp(`^${escapeRegex(def.prefix)}.*`);
-    def.pattern ?? (def.pattern = pattern);
-    inst._zod.check = (payload) => {
-      if (payload.value.startsWith(def.prefix))
-        return;
-      payload.issues.push({
-        origin: "string",
-        code: "invalid_format",
-        format: "starts_with",
-        prefix: def.prefix,
-        input: payload.value,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodCheckEndsWith = /* @__PURE__ */ $constructor("$ZodCheckEndsWith", (inst, def) => {
-    $ZodCheck.init(inst, def);
-    const pattern = new RegExp(`.*${escapeRegex(def.suffix)}$`);
-    def.pattern ?? (def.pattern = pattern);
-    inst._zod.check = (payload) => {
-      if (payload.value.endsWith(def.suffix))
-        return;
-      payload.issues.push({
-        origin: "string",
-        code: "invalid_format",
-        format: "ends_with",
-        suffix: def.suffix,
-        input: payload.value,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  function handleCheckPropertyResult(result, payload, property) {
-    if (result.issues.length) {
-      payload.issues.push(...prefixIssues(property, result.issues));
-    }
-  }
-  const $ZodCheckProperties = /* @__PURE__ */ $constructor("$ZodCheckProperties", (inst, def) => {
-    $ZodCheck.init(inst, def);
-    hide(inst, Symbol.iterator, function* () {
-      yield inst;
-    });
-    let entries;
-    inst._zod.check = (payload) => {
-      if (payload.value == null) {
-        payload.issues.push({ expected: "object", code: "invalid_type", input: payload.value, inst });
-        return void 0;
-      }
-      entries ?? (entries = Reflect.ownKeys(def.shape).map((key) => [key, def.shape[key]]));
-      const input = payload.value;
-      let proms;
-      for (const [key, schema] of entries) {
-        const result = schema._zod.run({ value: input[key], issues: [] }, {});
-        if (result instanceof Promise) {
-          proms ?? (proms = []);
-          proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key)));
-        } else {
-          handleCheckPropertyResult(result, payload, key);
-        }
-      }
-      if (proms)
-        return Promise.all(proms).then(() => void 0);
-      return void 0;
-    };
-  });
-  const $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (inst, def) => {
-    $ZodCheck.init(inst, def);
-    inst._zod.check = (payload) => {
-      payload.value = def.tx(payload.value);
-    };
-  });
-  class Doc {
-    constructor(args = [], closed = {}) {
-      this.content = [];
-      this.indent = 0;
-      this.args = args;
-      this.closed = closed;
-    }
-    // the compiler catches a child's throw and keeps writing into this doc, so the indent has to unwind with it
-    indented(fn) {
-      this.indent += 1;
-      try {
-        fn(this);
-      } finally {
-        this.indent -= 1;
-      }
-    }
-    write(arg) {
-      if (typeof arg === "function") {
-        arg(this, { execution: "sync" });
-        arg(this, { execution: "async" });
-        return;
-      }
-      const content = arg;
-      const lines = content.split("\n").filter((x) => x);
-      const minIndent = Math.min(...lines.map((x) => x.length - x.trimStart().length));
-      const dedented = lines.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
-      for (const line of dedented) {
-        this.content.push(line);
-      }
-    }
-    compile() {
-      const F = Function;
-      const content = this?.content ?? [``];
-      const factory = new F(...Object.keys(this.closed), `return function (${this.args.join(", ")}) {
-${content.join("\n")}
-};`);
-      return factory(...Object.values(this.closed));
-    }
-  }
-  const version = {
-    major: 4,
-    minor: 6,
-    patch: 6
-  };
-  const $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
-    var _a2;
-    inst ?? (inst = {});
-    inst._zod.def = def;
-    inst._zod.bag = inst._zod.bag || {};
-    inst._zod.version = version;
-    const defChecks = inst._zod.def.checks;
-    const checks = inst._zod.traits.has("$ZodCheck") ? [inst, ...defChecks ?? []] : defChecks?.length ? [...defChecks] : [];
-    for (const ch of checks) {
-      for (const fn of ch._zod.onattach) {
-        fn(inst);
-      }
-    }
-    if (checks.length === 0) {
-      (_a2 = inst._zod).deferred ?? (_a2.deferred = []);
-      inst._zod.deferred?.push(() => {
-        inst._zod.run = inst._zod.parse;
-      });
-    } else {
-      const runChecks = (payload, checks2, ctx) => {
-        if (payload.memo)
-          return payload;
-        let isAborted = aborted(payload);
-        let asyncResult;
-        for (const ch of checks2) {
-          if (ch._zod.def.when) {
-            if (explicitlyAborted(payload))
-              continue;
-            const shouldRun = ch._zod.def.when(payload);
-            if (!shouldRun)
-              continue;
-          } else if (isAborted) {
-            continue;
-          }
-          const currLen = payload.issues.length;
-          const _ = ch._zod.check(payload);
-          if (_ instanceof Promise && ctx?.async === false) {
-            throw new $ZodAsyncError();
-          }
-          if (asyncResult || _ instanceof Promise) {
-            asyncResult = (asyncResult ?? Promise.resolve()).then(async () => {
-              await _;
-              const nextLen = payload.issues.length;
-              if (nextLen === currLen)
-                return;
-              attachSchema(payload.issues, currLen, inst);
-              if (!isAborted)
-                isAborted = aborted(payload, currLen);
-            });
-          } else {
-            const nextLen = payload.issues.length;
-            if (nextLen === currLen)
-              continue;
-            attachSchema(payload.issues, currLen, inst);
-            if (!isAborted)
-              isAborted = aborted(payload, currLen);
-          }
-        }
-        if (asyncResult) {
-          return asyncResult.then(() => {
-            return payload;
-          });
-        }
-        return payload;
-      };
-      const handleCanaryResult = (canary, payload, ctx) => {
-        if (aborted(canary)) {
-          canary.aborted = true;
-          return canary;
-        }
-        const checkResult = runChecks(payload, checks, ctx);
-        if (checkResult instanceof Promise) {
-          if (ctx.async === false)
-            throw new $ZodAsyncError();
-          return checkResult.then((checkResult2) => inst._zod.parse(checkResult2, ctx));
-        }
-        return inst._zod.parse(checkResult, ctx);
-      };
-      inst._zod.run = (payload, ctx) => {
-        if (ctx.skipChecks) {
-          return inst._zod.parse(payload, ctx);
-        }
-        if (ctx.direction === "backward") {
-          const canary = inst._zod.parse({ value: payload.value, issues: [] }, { ...ctx, skipChecks: true });
-          if (canary instanceof Promise) {
-            return canary.then((canary2) => {
-              return handleCanaryResult(canary2, payload, ctx);
-            });
-          }
-          return handleCanaryResult(canary, payload, ctx);
-        }
-        const result = inst._zod.parse(payload, ctx);
-        if (result instanceof Promise) {
-          if (ctx.async === false)
-            throw new $ZodAsyncError();
-          return result.then((result2) => runChecks(result2, checks, ctx));
-        }
-        return runChecks(result, checks, ctx);
-      };
-    }
-  }, {
-    // Wrappers extend this by installing a richer factory over it; reading it eagerly would defeat the laziness.
-    get "~standard"() {
-      return hide(this, "~standard", standardProps(this));
-    },
-    set "~standard"(value) {
-      own(this, "~standard", value);
-    }
-  });
-  const toStandardResult = (r, ctx) => r.issues.length ? { issues: r.issues.map((iss) => finalizeIssue(iss, ctx, config())) } : { value: r.value };
-  async function validateAsync(inst, value) {
-    const ctx = { async: true };
-    return toStandardResult(await inst._zod.run({ value, issues: [] }, ctx), ctx);
-  }
-  function standardProps(inst) {
-    return {
-      validate: (value) => {
-        const ctx = { async: false };
-        try {
-          const r = inst._zod.run({ value, issues: [] }, ctx);
-          if (!(r instanceof Promise))
-            return toStandardResult(r, ctx);
-        } catch (_) {
-        }
-        return validateAsync(inst, value);
-      },
-      vendor: "zod",
-      version: 1
-    };
-  }
-  const $ZodString = /* @__PURE__ */ $constructor("$ZodString", (inst, def) => {
-    $ZodType.init(inst, def);
-    inst._zod.pattern = def.pattern ?? anyString;
-    inst._zod.parse = (payload, _) => {
-      if (def.coerce)
-        try {
-          payload.value = String(payload.value);
-        } catch (_2) {
-        }
-      if (typeof payload.value === "string")
-        return payload;
-      payload.issues.push({
-        expected: "string",
-        code: "invalid_type",
-        input: payload.value,
-        inst
-      });
-      return payload;
-    };
-  });
-  const $ZodStringFormat = /* @__PURE__ */ $constructor("$ZodStringFormat", (inst, def) => {
-    $ZodCheckStringFormat.init(inst, def);
-    $ZodString.init(inst, def);
-  });
-  const $ZodGUID = /* @__PURE__ */ $constructor("$ZodGUID", (inst, def) => {
-    def.pattern ?? (def.pattern = guid);
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodUUID = /* @__PURE__ */ $constructor("$ZodUUID", (inst, def) => {
-    if (def.version) {
-      const versionMap = {
-        v1: 1,
-        v2: 2,
-        v3: 3,
-        v4: 4,
-        v5: 5,
-        v6: 6,
-        v7: 7,
-        v8: 8
-      };
-      const v = versionMap[def.version];
-      if (v === void 0)
-        throw new Error(`Invalid UUID version: "${def.version}"`);
-      def.pattern ?? (def.pattern = uuid$1(v));
-    } else
-      def.pattern ?? (def.pattern = uuid$1());
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodEmail = /* @__PURE__ */ $constructor("$ZodEmail", (inst, def) => {
-    def.pattern ?? (def.pattern = email);
-    $ZodStringFormat.init(inst, def);
-  });
-  const URL_BAD_FORMAT = 1;
-  const URL_UNPARSEABLE = 2;
-  function canParseURL(input) {
-    try {
-      if (typeof URL !== "undefined" && typeof URL.canParse === "function")
-        return URL.canParse(input);
-      new URL(input);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-  function validateURL(trimmed, def) {
-    if (!("normalize" in def) && !("hostname" in def) && !("protocol" in def)) {
-      return canParseURL(trimmed) || URL_UNPARSEABLE;
-    }
-    return parseURLObject(trimmed, def);
-  }
-  function parseURLObject(trimmed, def) {
-    if (!def.normalize && def.protocol?.source === httpProtocol.source && !/^https?:\/\//i.test(trimmed)) {
-      return URL_BAD_FORMAT;
-    }
-    try {
-      if (typeof URL !== "undefined") {
-        const URLStatic = URL;
-        if (typeof URLStatic.parse === "function")
-          return URLStatic.parse(trimmed) ?? URL_UNPARSEABLE;
-      }
-      return new URL(trimmed);
-    } catch {
-      return URL_UNPARSEABLE;
-    }
-  }
-  const asciiTabOrNewline = /[\t\n\r]/g;
-  function stripTabAndNewline(value) {
-    return value.replace(asciiTabOrNewline, "");
-  }
-  function urlHostnameOk(url, hostname) {
-    hostname.lastIndex = 0;
-    return hostname.test(url.hostname);
-  }
-  function urlProtocolOk(url, protocol) {
-    protocol.lastIndex = 0;
-    return protocol.test(url.protocol.endsWith(":") ? url.protocol.slice(0, -1) : url.protocol);
-  }
-  const $ZodURL = /* @__PURE__ */ $constructor("$ZodURL", (inst, def) => {
-    $ZodStringFormat.init(inst, def);
-    inst._zod.check = (payload) => {
-      try {
-        const trimmed = payload.value.trim();
-        const url = validateURL(trimmed, def);
-        if (url === URL_BAD_FORMAT) {
-          payload.issues.push({
-            code: "invalid_format",
-            format: "url",
-            note: "Invalid URL format",
-            input: payload.value,
-            inst,
-            continue: !def.abort
-          });
-          return;
-        }
-        if (url === URL_UNPARSEABLE) {
-          payload.issues.push({
-            code: "invalid_format",
-            format: "url",
-            input: payload.value,
-            inst,
-            continue: !def.abort
-          });
-          return;
-        }
-        if (url === true) {
-          payload.value = stripTabAndNewline(trimmed);
-          return;
-        }
-        if (def.hostname && !urlHostnameOk(url, def.hostname)) {
-          payload.issues.push({
-            code: "invalid_format",
-            format: "url",
-            note: "Invalid hostname",
-            pattern: def.hostname.source,
-            input: payload.value,
-            inst,
-            continue: !def.abort
-          });
-        }
-        if (def.protocol && !urlProtocolOk(url, def.protocol)) {
-          payload.issues.push({
-            code: "invalid_format",
-            format: "url",
-            note: "Invalid protocol",
-            pattern: def.protocol.source,
-            input: payload.value,
-            inst,
-            continue: !def.abort
-          });
-        }
-        payload.value = def.normalize ? url.href : stripTabAndNewline(trimmed);
-        return;
-      } catch (_) {
-        payload.issues.push({
-          code: "invalid_format",
-          format: "url",
-          input: payload.value,
-          inst,
-          continue: !def.abort
-        });
-      }
-    };
-  });
-  const $ZodEmoji = /* @__PURE__ */ $constructor("$ZodEmoji", (inst, def) => {
-    def.pattern ?? (def.pattern = emoji());
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodNanoID = /* @__PURE__ */ $constructor("$ZodNanoID", (inst, def) => {
-    if (def.length !== void 0 && (!Number.isInteger(def.length) || def.length < 1))
-      throw new Error(`Invalid nanoid length: ${def.length}`);
-    def.pattern ?? (def.pattern = def.length === void 0 ? nanoid : nanoidOfLength(def.length));
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodCUID = /* @__PURE__ */ $constructor("$ZodCUID", (inst, def) => {
-    def.pattern ?? (def.pattern = cuid);
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodCUID2 = /* @__PURE__ */ $constructor("$ZodCUID2", (inst, def) => {
-    def.pattern ?? (def.pattern = cuid2);
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodULID = /* @__PURE__ */ $constructor("$ZodULID", (inst, def) => {
-    def.pattern ?? (def.pattern = ulid);
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodXID = /* @__PURE__ */ $constructor("$ZodXID", (inst, def) => {
-    def.pattern ?? (def.pattern = xid);
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodKSUID = /* @__PURE__ */ $constructor("$ZodKSUID", (inst, def) => {
-    def.pattern ?? (def.pattern = ksuid);
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodISODateTime = /* @__PURE__ */ $constructor("$ZodISODateTime", (inst, def) => {
-    def.pattern ?? (def.pattern = datetime$1(def));
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodISODate = /* @__PURE__ */ $constructor("$ZodISODate", (inst, def) => {
-    def.pattern ?? (def.pattern = date);
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodISOTime = /* @__PURE__ */ $constructor("$ZodISOTime", (inst, def) => {
-    def.pattern ?? (def.pattern = time(def));
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodISODuration = /* @__PURE__ */ $constructor("$ZodISODuration", (inst, def) => {
-    def.pattern ?? (def.pattern = duration);
-    $ZodStringFormat.init(inst, def);
-  });
-  const $ZodIPv4 = /* @__PURE__ */ $constructor("$ZodIPv4", (inst, def) => {
-    def.pattern ?? (def.pattern = ipv4);
-    $ZodStringFormat.init(inst, def);
-  });
-  const ipv6Alphabet = /^[0-9a-fA-F:.]+$/;
-  function isValidIPv6(value) {
-    if (!ipv6Alphabet.test(value))
-      return false;
-    return canParseURL(`http://[${value}]`);
-  }
-  const $ZodIPv6 = /* @__PURE__ */ $constructor("$ZodIPv6", (inst, def) => {
-    def.pattern ?? (def.pattern = ipv6);
-    $ZodStringFormat.init(inst, def);
-    inst._zod.check = (payload) => {
-      if (!isValidIPv6(payload.value)) {
-        payload.issues.push({
-          code: "invalid_format",
-          format: "ipv6",
-          input: payload.value,
-          inst,
-          continue: !def.abort
-        });
-      }
-    };
-  });
-  const $ZodCIDRv4 = /* @__PURE__ */ $constructor("$ZodCIDRv4", (inst, def) => {
-    def.pattern ?? (def.pattern = cidrv4);
-    $ZodStringFormat.init(inst, def);
-  });
-  function isValidCIDRv6(value) {
-    const parts = value.split("/");
-    if (parts.length !== 2)
-      return false;
-    const [address, prefix] = parts;
-    if (!prefix)
-      return false;
-    const prefixNum = Number(prefix);
-    if (`${prefixNum}` !== prefix)
-      return false;
-    if (prefixNum < 0 || prefixNum > 128)
-      return false;
-    return isValidIPv6(address);
-  }
-  const $ZodCIDRv6 = /* @__PURE__ */ $constructor("$ZodCIDRv6", (inst, def) => {
-    def.pattern ?? (def.pattern = cidrv6);
-    $ZodStringFormat.init(inst, def);
-    inst._zod.check = (payload) => {
-      if (!isValidCIDRv6(payload.value)) {
-        payload.issues.push({
-          code: "invalid_format",
-          format: "cidrv6",
-          input: payload.value,
-          inst,
-          continue: !def.abort
-        });
-      }
-    };
-  });
-  function isValidBase64(data) {
-    if (data === "")
-      return true;
-    if (/\s/.test(data))
-      return false;
-    if (data.length % 4 !== 0)
-      return false;
-    try {
-      atob(data);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-  const base64Charset = /^[0-9a-zA-Z+/]*={0,2}$/;
-  const $ZodBase64 = /* @__PURE__ */ $constructor("$ZodBase64", (inst, def) => {
-    def.pattern ?? (def.pattern = base64Charset);
-    $ZodStringFormat.init(inst, def);
-    inst._zod.check = (payload) => {
-      if (isValidBase64(payload.value))
-        return;
-      payload.issues.push({
-        code: "invalid_format",
-        format: "base64",
-        input: payload.value,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const base64urlCharset = /^[A-Za-z0-9_-]*$/;
-  function isValidBase64URL(data) {
-    if (!base64urlCharset.test(data))
-      return false;
-    const base642 = data.replace(/[-_]/g, (c) => c === "-" ? "+" : "/");
-    const padded = base642.padEnd(Math.ceil(base642.length / 4) * 4, "=");
-    return isValidBase64(padded);
-  }
-  const $ZodBase64URL = /* @__PURE__ */ $constructor("$ZodBase64URL", (inst, def) => {
-    def.pattern ?? (def.pattern = base64urlCharset);
-    $ZodStringFormat.init(inst, def);
-    inst._zod.check = (payload) => {
-      if (isValidBase64URL(payload.value))
-        return;
-      payload.issues.push({
-        code: "invalid_format",
-        format: "base64url",
-        input: payload.value,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodE164 = /* @__PURE__ */ $constructor("$ZodE164", (inst, def) => {
-    def.pattern ?? (def.pattern = e164);
-    $ZodStringFormat.init(inst, def);
-  });
-  function isValidJWT(token, algorithm = null) {
-    try {
-      const tokensParts = token.split(".");
-      if (tokensParts.length !== 3)
-        return false;
-      const [header] = tokensParts;
-      if (!header)
-        return false;
-      const parsedHeader = JSON.parse(atob(header));
-      if ("typ" in parsedHeader && parsedHeader?.typ !== "JWT")
-        return false;
-      if (!parsedHeader.alg)
-        return false;
-      if (algorithm && (!("alg" in parsedHeader) || parsedHeader.alg !== algorithm))
-        return false;
-      return true;
-    } catch {
-      return false;
-    }
-  }
-  const $ZodJWT = /* @__PURE__ */ $constructor("$ZodJWT", (inst, def) => {
-    $ZodStringFormat.init(inst, def);
-    inst._zod.check = (payload) => {
-      if (isValidJWT(payload.value, def.alg))
-        return;
-      payload.issues.push({
-        code: "invalid_format",
-        format: "jwt",
-        input: payload.value,
-        inst,
-        continue: !def.abort
-      });
-    };
-  });
-  const $ZodNumber = /* @__PURE__ */ $constructor("$ZodNumber", (inst, def) => {
-    $ZodType.init(inst, def);
-    inst._zod.pattern = number$1;
-    inst._zod.parse = (payload, _ctx) => {
-      if (def.coerce)
-        try {
-          payload.value = Number(payload.value);
-        } catch (_) {
-        }
-      const input = payload.value;
-      if (typeof input === "number" && !Number.isNaN(input) && Number.isFinite(input)) {
-        return payload;
-      }
-      const received = typeof input === "number" ? Number.isNaN(input) ? "NaN" : !Number.isFinite(input) ? String(input) : void 0 : void 0;
-      payload.issues.push({
-        expected: "number",
-        code: "invalid_type",
-        input,
-        inst,
-        ...received ? { received } : {}
-      });
-      return payload;
-    };
-  });
-  const $ZodNumberFormat = /* @__PURE__ */ $constructor("$ZodNumberFormat", (inst, def) => {
-    $ZodCheckNumberFormat.init(inst, def);
-    $ZodNumber.init(inst, def);
-  });
-  const $ZodBoolean = /* @__PURE__ */ $constructor("$ZodBoolean", (inst, def) => {
-    $ZodType.init(inst, def);
-    inst._zod.pattern = boolean$1;
-    inst._zod.parse = (payload, _ctx) => {
-      if (def.coerce)
-        try {
-          payload.value = Boolean(payload.value);
-        } catch (_) {
-        }
-      const input = payload.value;
-      if (typeof input === "boolean")
-        return payload;
-      payload.issues.push({
-        expected: "boolean",
-        code: "invalid_type",
-        input,
-        inst
-      });
-      return payload;
-    };
-  });
-  const $ZodNull = /* @__PURE__ */ $constructor("$ZodNull", (inst, def) => {
-    $ZodType.init(inst, def);
-    inst._zod.pattern = _null$2;
-    inst._zod.values = /* @__PURE__ */ new Set([null]);
-    inst._zod.parse = (payload, _ctx) => {
-      const input = payload.value;
-      if (input === null)
-        return payload;
-      payload.issues.push({
-        expected: "null",
-        code: "invalid_type",
-        input,
-        inst
-      });
-      return payload;
-    };
-  });
-  const $ZodUnknown = /* @__PURE__ */ $constructor("$ZodUnknown", (inst, def) => {
-    $ZodType.init(inst, def);
-    inst._zod.parse = (payload) => payload;
-  });
-  const $ZodNever = /* @__PURE__ */ $constructor("$ZodNever", (inst, def) => {
-    $ZodType.init(inst, def);
-    inst._zod.parse = (payload, _ctx) => {
-      payload.issues.push({
-        expected: "never",
-        code: "invalid_type",
-        input: payload.value,
-        inst
-      });
-      return payload;
-    };
-  });
-  function capSize(inst, size) {
-    const caps = sizeCaps(inst._zod.def.checks);
-    if (!caps.length)
-      return;
-    const cap = Math.min(...caps.map((c) => c[0]));
-    const parse2 = inst._zod.parse;
-    inst._zod.parse = (payload, ctx) => {
-      const n = size(payload.value);
-      if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
-        for (const [max, ch] of sizeCaps(inst._zod.def.checks)) {
-          if (n > max && ch._zod.def.when(payload)) {
-            const start = payload.issues.length;
-            ch._zod.check(payload);
-            payload.issues[start].continue = false;
-            attachSchema(payload.issues, start, inst);
-            return payload;
-          }
-        }
-      }
-      return parse2(payload, ctx);
-    };
-  }
-  const arraySize = (input) => Array.isArray(input) ? input.length : -1;
-  function handleArrayResult(result, final, index) {
-    if (result.issues.length) {
-      final.issues.push(...prefixIssues(index, result.issues));
-    }
-    final.value[index] = result.value;
-  }
-  const $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
-    $ZodType.init(inst, def);
-    const memo2 = globalConfig.memoizer;
-    memo2?.attach(inst);
-    inst._zod.parse = (payload, ctx) => {
-      const input = payload.value;
-      if (!Array.isArray(input)) {
-        payload.issues.push({
-          expected: "array",
-          code: "invalid_type",
-          input,
-          inst
-        });
-        return payload;
-      }
-      payload.value = memo2 ? memo2.alloc(inst, payload, Array(input.length), ctx) : Array(input.length);
-      const proms = [];
-      const abortEarly = ctx?.abortEarly;
-      for (let i = 0; i < input.length; i++) {
-        const item = input[i];
-        const result = def.element._zod.run({
-          value: item,
-          issues: []
-        }, ctx);
-        if (result instanceof Promise) {
-          proms.push(result.then((result2) => handleArrayResult(result2, payload, i)));
-        } else {
-          handleArrayResult(result, payload, i);
-          if (abortEarly && result.issues.length !== 0 && aborted(result))
-            break;
-        }
-      }
-      if (proms.length) {
-        return Promise.all(proms).then(() => payload);
-      }
-      return payload;
-    };
-    capSize(inst, arraySize);
-  });
-  function handlePropertyResult(result, final, key, input, optin, optout) {
-    const isPresent = key in input;
-    const isOptionalOut = optout === "optional";
-    if (!isPresent && isOptionalOut && optin === "optional") {
-      return;
-    }
-    if (result.issues.length) {
-      if (optin !== void 0 && isOptionalOut && !isPresent) {
-        return;
-      }
-      final.issues.push(...prefixIssues(key, result.issues));
-    }
-    if (!isPresent && optin === void 0) {
-      if (!result.issues.length) {
-        final.issues.push({
-          code: "invalid_type",
-          expected: "nonoptional",
-          input: void 0,
-          path: [key]
-        });
-      }
-      return;
-    }
-    if (result.value === void 0) {
-      if (isPresent || optin === "defaulted" && !isOptionalOut) {
-        final.value[key] = void 0;
-      }
-    } else {
-      final.value[key] = result.value;
-    }
-  }
-  const NO_SYMBOL_KEYS = [];
-  function normalizeDef(def) {
-    const keys = Object.keys(def.shape);
-    const ownSymbols = Object.getOwnPropertySymbols(def.shape);
-    const symbolKeys = ownSymbols.length ? ownSymbols : NO_SYMBOL_KEYS;
-    const allKeys = symbolKeys.length ? [...keys, ...symbolKeys] : keys;
-    for (const k of allKeys) {
-      if (!def.shape?.[k]?._zod?.traits?.has("$ZodType")) {
-        throw new Error(`Invalid element at key "${String(k)}": expected a Zod schema`);
-      }
-    }
-    const okeys = optionalKeys(def.shape);
-    return {
-      ...def,
-      allKeys,
-      symbolKeys,
-      // string-only: handleCatchall matches it against `for...in`, which never yields a symbol
-      keySet: new Set(keys),
-      numKeys: keys.length,
-      optionalKeys: new Set(okeys)
-    };
-  }
-  function handleCatchall(proms, input, payload, ctx, def, inst, abortEarly) {
-    const unrecognized = [];
-    const keySet = def.keySet;
-    const _catchall = def.catchall._zod;
-    const t = _catchall.def.type;
-    const optin = _catchall.optin;
-    const optout = _catchall.optout;
-    let seen = 0;
-    for (const key in input) {
-      if (abortEarly && payload.issues.length !== seen) {
-        if (aborted(payload, seen))
-          break;
-        seen = payload.issues.length;
-      }
-      if (keySet.has(key))
-        continue;
-      if (key === "__proto__") {
-        if (t === "never")
-          unrecognized.push(key);
-        continue;
-      }
-      if (t === "never") {
-        unrecognized.push(key);
-        continue;
-      }
-      const r = _catchall.run({ value: input[key], issues: [] }, ctx);
-      if (r instanceof Promise) {
-        proms.push(r.then((r2) => handlePropertyResult(r2, payload, key, input, optin, optout)));
-      } else {
-        handlePropertyResult(r, payload, key, input, optin, optout);
-      }
-    }
-    if (unrecognized.length) {
-      payload.issues.push({
-        code: "unrecognized_keys",
-        keys: unrecognized,
-        input,
-        inst,
-        // Describes the shape of the input, not the validity of the parsed value, so it never aborts. The parse still fails; the schema's own checks just get to run first, and an enclosing intersection can reconcile the key against a sibling operand.
-        continue: true
-      });
-    }
-    if (!proms.length)
-      return payload;
-    return Promise.all(proms).then(() => {
-      return payload;
-    });
-  }
-  const $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
-    $ZodType.init(inst, def);
-    const desc = Object.getOwnPropertyDescriptor(def, "shape");
-    const sh = desc?.get ? desc.get.raw : def.shape ?? {};
-    if (sh) {
-      const get = () => {
-        const newSh = { ...sh };
-        Object.defineProperty(def, "shape", { value: newSh });
-        get.raw = newSh;
-        return newSh;
-      };
-      get.raw = sh;
-      Object.defineProperty(def, "shape", { get });
-    }
-    const _normalized = cached(() => normalizeDef(def));
-    defineLazyInternal(inst, "propValues", (zod) => {
-      const shape = zod.def.shape;
-      const propValues = {};
-      for (const key in shape) {
-        const field = shape[key]._zod;
-        if (field.values) {
-          if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
-            assignProp(propValues, key, /* @__PURE__ */ new Set());
-          }
-          for (const v of field.values)
-            propValues[key].add(v);
-          if (field.optin !== void 0)
-            propValues[key].add(void 0);
-        }
-      }
-      return propValues;
-    });
-    const isObject$1 = isObject;
-    const catchall = def.catchall;
-    let value;
-    const memo2 = globalConfig.memoizer;
-    memo2?.attach(inst);
-    inst._zod.parse = (payload, ctx) => {
-      value ?? (value = _normalized.value);
-      const input = payload.value;
-      if (!isObject$1(input)) {
-        payload.issues.push({
-          expected: "object",
-          code: "invalid_type",
-          input,
-          inst
-        });
-        return payload;
-      }
-      payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
-      const proms = [];
-      const shape = value.shape;
-      const abortEarly = ctx?.abortEarly;
-      let seen = payload.issues.length;
-      for (const key of value.allKeys) {
-        if (abortEarly && payload.issues.length !== seen) {
-          if (aborted(payload, seen))
-            break;
-          seen = payload.issues.length;
-        }
-        if (key === "__proto__")
-          continue;
-        const el = shape[key];
-        const optin = el._zod.optin;
-        const optout = el._zod.optout;
-        const r = el._zod.run({ value: input[key], issues: [] }, ctx);
-        if (r instanceof Promise) {
-          proms.push(r.then((r2) => handlePropertyResult(r2, payload, key, input, optin, optout)));
-        } else {
-          handlePropertyResult(r, payload, key, input, optin, optout);
-        }
-      }
-      if (!catchall) {
-        return proms.length ? Promise.all(proms).then(() => payload) : payload;
-      }
-      return handleCatchall(proms, input, payload, ctx, _normalized.value, inst, abortEarly === true);
-    };
-  });
-  const $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) => {
-    $ZodObject.init(inst, def);
-    const superParse = inst._zod.parse;
-    const _normalized = cached(() => normalizeDef(def));
-    const memo2 = globalConfig.memoizer;
-    const generateFastpass = (shape) => {
-      const normalized = _normalized.value;
-      const syms = normalized.symbolKeys;
-      const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
-      const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
-      const prefixStr = (id, k) => `
-          let ${id}_ab = false;
-          for (let i = 0; i < ${id}.issues.length; i++) {
-            const iss = ${id}.issues[i];
-            iss.path = iss.path ? [${k}, ...iss.path] : [${k}];
-            payload.issues.push(iss);
-            if (iss.continue !== true) ${id}_ab = true;
-          }
-          if (${id}_ab && ctx && ctx.abortEarly) {
-            payload.value = newResult;
-            return payload;
-          }`;
-      doc.write(`const input = payload.value;`);
-      const ids = /* @__PURE__ */ Object.create(null);
-      let counter = 0;
-      for (const key of normalized.allKeys) {
-        ids[key] = `key_${counter++}`;
-      }
-      doc.write(memo2 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
-      for (const key of normalized.allKeys) {
-        if (key === "__proto__")
-          continue;
-        const id = ids[key];
-        const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
-        const isPresent = `${k} in input`;
-        const schema = shape[key];
-        const optin = schema?._zod?.optin;
-        const isOptionalIn = optin !== void 0;
-        const isOptionalOut = schema?._zod?.optout === "optional";
-        doc.write(`const ${id} = ${parseStr(k)};`);
-        if (isOptionalIn && isOptionalOut) {
-          const assign = optin === "optional" ? `${id}_present` : `${id}.value !== undefined || ${id}_present`;
-          doc.write(`
-        const ${id}_present = ${isPresent};
-        if (!${id}.issues.length || ${id}_present) {
-          if (${id}.issues.length) {${prefixStr(id, k)}
-          }
-
-          if (${assign}) {
-            newResult[${k}] = ${id}.value;
-          }
-        }
-
-      `);
-        } else if (!isOptionalIn) {
-          doc.write(`
-        const ${id}_present = ${isPresent};
-        if (${id}.issues.length) {${prefixStr(id, k)}
-        }
-        if (!${id}_present && !${id}.issues.length) {
-          payload.issues.push({
-            code: "invalid_type",
-            expected: "nonoptional",
-            input: undefined,
-            path: [${k}]
-          });
-          if (ctx && ctx.abortEarly) {
-            payload.value = newResult;
-            return payload;
-          }
-        }
-
-        if (${id}_present) {
-          newResult[${k}] = ${id}.value;
-        }
-
-      `);
-        } else {
-          doc.write(`
-        if (${id}.issues.length) {${prefixStr(id, k)}
-        }
-      `);
-          if (optin === "defaulted") {
-            doc.write(`newResult[${k}] = ${id}.value;`);
-          } else {
-            doc.write(`
-        if (${id}.value !== undefined || ${isPresent}) {
-          newResult[${k}] = ${id}.value;
-        }
-      `);
-          }
-        }
-      }
-      doc.write(`payload.value = newResult;`);
-      doc.write(`return payload;`);
-      return doc.compile();
-    };
-    let fastpass;
-    const isObject$1 = isObject;
-    const jit = !globalConfig.jitless;
-    const allowsEval$1 = allowsEval;
-    const fastEnabled = jit && allowsEval$1.value;
-    const catchall = def.catchall;
-    let value;
-    inst._zod.parse = (payload, ctx) => {
-      value ?? (value = _normalized.value);
-      const input = payload.value;
-      if (!isObject$1(input)) {
-        payload.issues.push({
-          expected: "object",
-          code: "invalid_type",
-          input,
-          inst
-        });
-        return payload;
-      }
-      if (jit && fastEnabled && ctx?.async === false && ctx.jitless !== true) {
-        if (!fastpass)
-          fastpass = generateFastpass(def.shape);
-        payload = fastpass(payload, ctx);
-        if (!catchall)
-          return payload;
-        return handleCatchall([], input, payload, ctx, value, inst, ctx?.abortEarly === true);
-      }
-      return superParse(payload, ctx);
-    };
-  });
-  function handleUnionResults(results, final, inst, ctx) {
-    for (const result of results) {
-      if (result.issues.length === 0) {
-        final.value = result.value;
-        return final;
-      }
-    }
-    const nonaborted = results.filter((r) => !aborted(r));
-    if (nonaborted.length === 1) {
-      final.value = nonaborted[0].value;
-      return nonaborted[0];
-    }
-    final.issues.push({
-      code: "invalid_union",
-      input: final.value,
-      inst,
-      errors: results.map((result) => result.issues.map((iss) => finalizeIssue(iss, ctx, config())))
-    });
-    return final;
-  }
-  const $ZodUnion = /* @__PURE__ */ $constructor("$ZodUnion", (inst, def) => {
-    $ZodType.init(inst, def);
-    defineLazyInternal(inst, "optin", (zod) => zod.def.options.some((o) => o._zod.optin === "defaulted") ? "defaulted" : zod.def.options.some((o) => o._zod.optin !== void 0) ? "optional" : void 0);
-    defineLazyInternal(inst, "optout", (zod) => zod.def.options.some((o) => o._zod.optout === "optional") ? "optional" : void 0);
-    defineLazyInternal(inst, "values", (zod) => {
-      if (zod.def.options.every((o) => o._zod.values)) {
-        return new Set(zod.def.options.flatMap((option) => Array.from(option._zod.values)));
-      }
-      return void 0;
-    });
-    defineLazyInternal(inst, "pattern", (zod) => {
-      if (zod.def.options.every((o) => o._zod.pattern)) {
-        const patterns = zod.def.options.map((o) => o._zod.pattern);
-        return new RegExp(`^(${patterns.map((p) => cleanRegex(p.source)).join("|")})$`);
-      }
-      return void 0;
-    });
-    const first = def.options.length === 1 ? def.options[0]._zod.run : null;
-    inst._zod.parse = (payload, ctx) => {
-      if (first) {
-        return first(payload, ctx);
-      }
-      let async = false;
-      const results = [];
-      for (const option of def.options) {
-        const result = option._zod.run({
-          value: payload.value,
-          issues: []
-        }, ctx);
-        if (result instanceof Promise) {
-          results.push(result);
-          async = true;
-        } else {
-          if (result.issues.length === 0)
-            return result;
-          results.push(result);
-        }
-      }
-      if (!async)
-        return handleUnionResults(results, payload, inst, ctx);
-      return Promise.all(results).then((results2) => {
-        return handleUnionResults(results2, payload, inst, ctx);
-      });
-    };
-  });
-  function discriminatorMap(def) {
-    const map = /* @__PURE__ */ new Map();
-    for (const option of def.options) {
-      const values = option._zod.propValues?.[def.discriminator];
-      if (!values || values.size === 0)
-        throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(option)}"`);
-      for (const value of values) {
-        if (map.has(value)) {
-          if (value !== void 0)
-            throw new Error(`Duplicate discriminator value "${String(value)}"`);
-          map.set(value, null);
-        } else {
-          map.set(value, option);
-        }
-      }
-    }
-    return map;
-  }
-  const $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnion", (inst, def) => {
-    def.inclusive = false;
-    $ZodUnion.init(inst, def);
-    const _super = inst._zod.parse;
-    defineLazyInternal(inst, "propValues", (zod) => {
-      const propValues = {};
-      let undefinedCount = 0;
-      for (const option of zod.def.options) {
-        const pv = option._zod.propValues;
-        if (!pv || Object.keys(pv).length === 0)
-          throw new Error(`Invalid discriminated union option at index "${zod.def.options.indexOf(option)}"`);
-        if (pv[zod.def.discriminator]?.has(void 0))
-          undefinedCount++;
-        for (const [k, v] of Object.entries(pv)) {
-          if (!Object.prototype.hasOwnProperty.call(propValues, k)) {
-            assignProp(propValues, k, /* @__PURE__ */ new Set());
-          }
-          for (const val of v) {
-            propValues[k].add(val);
-          }
-        }
-      }
-      if (!zod.def.unionFallback && undefinedCount > 1)
-        propValues[zod.def.discriminator]?.delete(void 0);
-      return propValues;
-    });
-    def.options.forEach((option, i) => {
-      const propShape = rawShape(option._zod.def);
-      if (propShape && !Object.prototype.hasOwnProperty.call(propShape, def.discriminator)) {
-        throw new Error(`Invalid discriminated union option at index "${i}"`);
-      }
-    });
-    const disc = cached(() => discriminatorMap(def));
-    inst._zod.parse = (payload, ctx) => {
-      const input = payload.value;
-      if (!isObject(input)) {
-        payload.issues.push({
-          code: "invalid_type",
-          expected: "object",
-          input,
-          inst
-        });
-        return payload;
-      }
-      const value = input?.[def.discriminator];
-      const opt = disc.value.get(value);
-      if (opt && (value !== void 0 || ctx.direction !== "backward")) {
-        return opt._zod.run(payload, ctx);
-      }
-      if (def.unionFallback || ctx.direction === "backward") {
-        return _super(payload, ctx);
-      }
-      payload.issues.push({
-        code: "invalid_union",
-        errors: [],
-        note: "No matching discriminator",
-        discriminator: def.discriminator,
-        options: Array.from(disc.value.keys()).filter((value2) => disc.value.get(value2) !== null),
-        input,
-        path: [def.discriminator],
-        inst
-      });
-      return payload;
-    };
-  });
-  const $ZodIntersection = /* @__PURE__ */ $constructor("$ZodIntersection", (inst, def) => {
-    $ZodType.init(inst, def);
-    inst._zod.parse = (payload, ctx) => {
-      const input = payload.value;
-      const left = def.left._zod.run({ value: input, issues: [] }, ctx);
-      const right = def.right._zod.run({ value: input, issues: [] }, ctx);
-      const async = left instanceof Promise || right instanceof Promise;
-      if (async) {
-        return Promise.all([left, right]).then(([left2, right2]) => {
-          return handleIntersectionResults(payload, left2, right2);
-        });
-      }
-      return handleIntersectionResults(payload, left, right);
-    };
-  });
-  function mergeValues(a, b) {
-    if (a === b) {
-      return { valid: true, data: a };
-    }
-    if (a instanceof Date && b instanceof Date && +a === +b) {
-      return { valid: true, data: a };
-    }
-    if (isPlainObject(a) && isPlainObject(b)) {
-      const bKeys = Object.keys(b);
-      const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
-      const newObj = { ...a, ...b };
-      if (Object.prototype.hasOwnProperty.call(newObj, "__proto__"))
-        delete newObj.__proto__;
-      for (const key of sharedKeys) {
-        if (key === "__proto__")
-          continue;
-        const sharedValue = mergeValues(a[key], b[key]);
-        if (!sharedValue.valid) {
-          return {
-            valid: false,
-            mergeErrorPath: [key, ...sharedValue.mergeErrorPath]
-          };
-        }
-        newObj[key] = sharedValue.data;
-      }
-      return { valid: true, data: newObj };
-    }
-    if (Array.isArray(a) && Array.isArray(b)) {
-      if (a.length !== b.length) {
-        return { valid: false, mergeErrorPath: [] };
-      }
-      const newArray = [];
-      for (let index = 0; index < a.length; index++) {
-        const itemA = a[index];
-        const itemB = b[index];
-        const sharedValue = mergeValues(itemA, itemB);
-        if (!sharedValue.valid) {
-          return {
-            valid: false,
-            mergeErrorPath: [index, ...sharedValue.mergeErrorPath]
-          };
-        }
-        newArray.push(sharedValue.data);
-      }
-      return { valid: true, data: newArray };
-    }
-    return { valid: false, mergeErrorPath: [] };
-  }
-  function handleIntersectionResults(result, left, right) {
-    const unrecKeys = /* @__PURE__ */ new Map();
-    let unrecIssue;
-    const keyIssues = /* @__PURE__ */ new Map();
-    const collect = (iss, side) => {
-      let keys;
-      if (iss.code === "unrecognized_keys" && !iss.path?.length) {
-        unrecIssue ?? (unrecIssue = iss);
-        keys = iss.keys;
-      } else if (iss.code === "invalid_key" && iss.origin === "record" && iss.path?.length === 1) {
-        const k = String(iss.path[0]);
-        if (!keyIssues.has(k))
-          keyIssues.set(k, iss);
-        keys = [k];
-      } else {
-        return false;
-      }
-      for (const k of keys) {
-        if (!unrecKeys.has(k))
-          unrecKeys.set(k, {});
-        unrecKeys.get(k)[side] = true;
-      }
-      return true;
-    };
-    for (const iss of left.issues) {
-      if (!collect(iss, "l"))
-        result.issues.push(iss);
-    }
-    for (const iss of right.issues) {
-      if (!collect(iss, "r"))
-        result.issues.push(iss);
-    }
-    const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
-    if (bothKeys.length) {
-      const aggregated = unrecIssue ? bothKeys.filter((k) => unrecIssue.keys.includes(k)) : [];
-      if (aggregated.length)
-        result.issues.push({ ...unrecIssue, keys: aggregated });
-      for (const k of bothKeys) {
-        if (!aggregated.includes(k) && keyIssues.has(k))
-          result.issues.push(keyIssues.get(k));
-      }
-    }
-    const merged = mergeValues(left.value, right.value);
-    if (!merged.valid) {
-      if (aborted(result))
-        return result;
-      throw new Error(`Unmergable intersection. Error path: ${JSON.stringify(merged.mergeErrorPath)}`);
-    }
-    result.value = merged.data;
-    return result;
-  }
-  const $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
-    $ZodType.init(inst, def);
-    const items = def.items;
-    const memo2 = globalConfig.memoizer;
-    memo2?.attach(inst);
-    inst._zod.parse = (payload, ctx) => {
-      const input = payload.value;
-      if (!Array.isArray(input)) {
-        payload.issues.push({
-          input,
-          inst,
-          expected: "tuple",
-          code: "invalid_type"
-        });
-        return payload;
-      }
-      payload.value = memo2 ? memo2.alloc(inst, payload, [], ctx) : [];
-      const proms = [];
-      const optinStart = getTupleOptStart(items, "optin");
-      const optoutStart = getTupleOptStart(items, "optout");
-      if (!def.rest) {
-        if (input.length < optinStart) {
-          payload.issues.push({
-            code: "too_small",
-            minimum: optinStart,
-            inclusive: true,
-            input,
-            inst,
-            origin: "array"
-          });
-          return payload;
-        }
-        if (input.length > items.length) {
-          payload.issues.push({
-            code: "too_big",
-            maximum: items.length,
-            inclusive: true,
-            input,
-            inst,
-            origin: "array"
-          });
-        }
-      }
-      const itemResults = new Array(items.length);
-      const abortEarly = def.rest ? ctx?.abortEarly : void 0;
-      let itemAborted = false;
-      for (let i = 0; i < items.length; i++) {
-        const r = items[i]._zod.run({ value: input[i], issues: [] }, ctx);
-        if (r instanceof Promise) {
-          proms.push(r.then((rr) => {
-            itemResults[i] = rr;
-          }));
-        } else {
-          itemResults[i] = r;
-          if (abortEarly && !itemAborted && r.issues.length)
-            itemAborted = aborted(r);
-        }
-      }
-      if (def.rest && !itemAborted) {
-        let i = items.length - 1;
-        const rest = input.slice(items.length);
-        let seen = payload.issues.length;
-        for (const el of rest) {
-          if (abortEarly && payload.issues.length !== seen) {
-            if (aborted(payload, seen))
-              break;
-            seen = payload.issues.length;
-          }
-          i++;
-          const result = def.rest._zod.run({ value: el, issues: [] }, ctx);
-          if (result instanceof Promise) {
-            proms.push(result.then((r) => handleTupleResult(r, payload, i)));
-          } else {
-            handleTupleResult(result, payload, i);
-          }
-        }
-      }
-      if (proms.length) {
-        return Promise.all(proms).then(() => handleTupleResults(itemResults, payload, items, input, optoutStart));
-      }
-      return handleTupleResults(itemResults, payload, items, input, optoutStart);
-    };
-  });
-  function getTupleOptStart(items, key) {
-    for (let i = items.length - 1; i >= 0; i--) {
-      const omittable = key === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
-      if (!omittable)
-        return i + 1;
-    }
-    return 0;
-  }
-  function handleTupleResult(result, final, index) {
-    if (result.issues.length) {
-      final.issues.push(...prefixIssues(index, result.issues));
-    }
-    final.value[index] = result.value;
-  }
-  function handleTupleResults(itemResults, final, items, input, optoutStart) {
-    for (let i = 0; i < items.length; i++) {
-      const r = itemResults[i];
-      const isPresent = i < input.length;
-      if (!isPresent && i >= optoutStart && items[i]._zod.optin === "optional") {
-        final.value.length = i;
-        break;
-      }
-      if (r.issues.length) {
-        if (!isPresent && i >= optoutStart) {
-          final.value.length = i;
-          break;
-        }
-        final.issues.push(...prefixIssues(i, r.issues));
-      }
-      final.value[i] = r.value;
-    }
-    for (let i = final.value.length - 1; i >= input.length; i--) {
-      if (items[i]._zod.optout === "optional" && final.value[i] === void 0) {
-        final.value.length = i;
-      } else {
-        break;
-      }
-    }
-    return final;
-  }
-  const $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
-    $ZodType.init(inst, def);
-    const memo2 = globalConfig.memoizer;
-    memo2?.attach(inst);
-    inst._zod.parse = (payload, ctx) => {
-      const input = payload.value;
-      if (!isPlainObject(input)) {
-        payload.issues.push({
-          expected: "record",
-          code: "invalid_type",
-          input,
-          inst
-        });
-        return payload;
-      }
-      const proms = [];
-      const values = def.keyType._zod.values;
-      if (values && !def.partial) {
-        payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
-        const recordKeys = /* @__PURE__ */ new Set();
-        for (const key of values) {
-          if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
-            recordKeys.add(typeof key === "number" ? key.toString() : key);
-            if (key === "__proto__")
-              continue;
-            const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
-            if (keyResult instanceof Promise) {
-              throw new Error("Async schemas not supported in object keys currently");
-            }
-            if (keyResult.issues.length) {
-              payload.issues.push({
-                code: "invalid_key",
-                origin: "record",
-                issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
-                input: key,
-                path: [key],
-                inst
-              });
-              continue;
-            }
-            const outKey = keyResult.value;
-            if (outKey === "__proto__")
-              continue;
-            const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
-            if (result instanceof Promise) {
-              proms.push(result.then((result2) => {
-                if (result2.issues.length) {
-                  payload.issues.push(...prefixIssues(key, result2.issues));
-                }
-                payload.value[outKey] = result2.value;
-              }));
-            } else {
-              if (result.issues.length) {
-                payload.issues.push(...prefixIssues(key, result.issues));
-              }
-              payload.value[outKey] = result.value;
-            }
-          }
-        }
-        let unrecognized;
-        for (const key in input) {
-          if (!recordKeys.has(key)) {
-            if (def.mode === "loose") {
-              if (key === "__proto__")
-                continue;
-              payload.value[key] = input[key];
-            } else {
-              unrecognized = unrecognized ?? [];
-              unrecognized.push(key);
-            }
-          }
-        }
-        if (unrecognized && unrecognized.length > 0) {
-          payload.issues.push({
-            code: "unrecognized_keys",
-            input,
-            inst,
-            keys: unrecognized,
-            continue: true
-          });
-        }
-      } else {
-        payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
-        let unrecognized;
-        for (const key of Reflect.ownKeys(input)) {
-          if (key === "__proto__")
-            continue;
-          if (!Object.prototype.propertyIsEnumerable.call(input, key))
-            continue;
-          let keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
-          if (keyResult instanceof Promise) {
-            throw new Error("Async schemas not supported in object keys currently");
-          }
-          const checkNumericKey = typeof key === "string" && number$1.test(key) && keyResult.issues.length;
-          if (checkNumericKey) {
-            const retryResult = def.keyType._zod.run({ value: Number(key), issues: [] }, ctx);
-            if (retryResult instanceof Promise) {
-              throw new Error("Async schemas not supported in object keys currently");
-            }
-            if (retryResult.issues.length === 0) {
-              keyResult = retryResult;
-            }
-          }
-          if (keyResult.issues.length) {
-            if (def.mode === "loose") {
-              payload.value[key] = input[key];
-            } else if (values) {
-              unrecognized = unrecognized ?? [];
-              unrecognized.push(key);
-            } else {
-              payload.issues.push({
-                code: "invalid_key",
-                origin: "record",
-                issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
-                input: key,
-                path: [key],
-                inst
-              });
-            }
-            continue;
-          }
-          const outKey = keyResult.value;
-          if (outKey === "__proto__")
-            continue;
-          const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
-          if (result instanceof Promise) {
-            proms.push(result.then((result2) => {
-              if (result2.issues.length) {
-                payload.issues.push(...prefixIssues(key, result2.issues));
-              }
-              payload.value[outKey] = result2.value;
-            }));
-          } else {
-            if (result.issues.length) {
-              payload.issues.push(...prefixIssues(key, result.issues));
-            }
-            payload.value[outKey] = result.value;
-          }
-        }
-        if (unrecognized && unrecognized.length > 0) {
-          payload.issues.push({
-            code: "unrecognized_keys",
-            input,
-            inst,
-            keys: unrecognized,
-            continue: true
-          });
-        }
-      }
-      if (proms.length) {
-        return Promise.all(proms).then(() => payload);
-      }
-      return payload;
-    };
-  });
-  const $ZodEnum = /* @__PURE__ */ $constructor("$ZodEnum", (inst, def) => {
-    $ZodType.init(inst, def);
-    const values = getEnumValues(def.entries);
-    const valuesSet = new Set(values);
-    inst._zod.values = valuesSet;
-    defineLazyInternal(inst, "pattern", (zod) => {
-      const patternValues = getEnumValues(zod.def.entries).filter((k) => propertyKeyTypes.has(typeof k));
-      return new RegExp(patternValues.length ? `^(${patternValues.map((o) => escapeRegex(o.toString())).join("|")})$` : "^[^\\s\\S]$");
-    });
-    inst._zod.parse = (payload, _ctx) => {
-      const input = payload.value;
-      if (valuesSet.has(input)) {
-        return payload;
-      }
-      payload.issues.push({
-        code: "invalid_value",
-        values,
-        input,
-        inst
-      });
-      return payload;
-    };
-  });
-  const $ZodLiteral = /* @__PURE__ */ $constructor("$ZodLiteral", (inst, def) => {
-    $ZodType.init(inst, def);
-    const values = new Set(def.values);
-    inst._zod.values = values;
-    defineLazyInternal(inst, "pattern", (zod) => {
-      const vals = zod.def.values;
-      return new RegExp(vals.length ? `^(${vals.map((o) => typeof o === "string" ? escapeRegex(o) : o ? escapeRegex(o.toString()) : String(o)).join("|")})$` : "^[^\\s\\S]$");
-    });
-    inst._zod.parse = (payload, _ctx) => {
-      const input = payload.value;
-      if (values.has(input)) {
-        return payload;
-      }
-      payload.issues.push({
-        code: "invalid_value",
-        values: def.values,
-        input,
-        inst
-      });
-      return payload;
-    };
-  });
-  const $ZodTransform = /* @__PURE__ */ $constructor("$ZodTransform", (inst, def) => {
-    $ZodType.init(inst, def);
-    inst._zod.optin = "optional";
-    globalConfig.memoizer?.guard(inst);
-    inst._zod.parse = (payload, ctx) => {
-      if (ctx.direction === "backward") {
-        throw new $ZodEncodeError(inst.constructor.name);
-      }
-      const _out = def.transform(payload.value, payload);
-      if (ctx.async) {
-        const output = _out instanceof Promise ? _out : Promise.resolve(_out);
-        return output.then((output2) => {
-          payload.value = output2;
-          return payload;
-        });
-      }
-      if (_out instanceof Promise) {
-        throw new $ZodAsyncError();
-      }
-      payload.value = _out;
-      return payload;
-    };
-  });
-  function handleOptionalResult(payload, result) {
-    payload.value = result.issues.length ? void 0 : result.value;
-    return payload;
-  }
-  const $ZodOptional = /* @__PURE__ */ $constructor("$ZodOptional", (inst, def) => {
-    $ZodType.init(inst, def);
-    defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional");
-    inst._zod.optout = "optional";
-    defineLazyInternal(inst, "values", (zod) => {
-      const values = zod.def.innerType._zod.values;
-      return values ? /* @__PURE__ */ new Set([...values, void 0]) : void 0;
-    });
-    defineLazyInternal(inst, "pattern", (zod) => {
-      const pattern = zod.def.innerType._zod.pattern;
-      return pattern ? new RegExp(`^(${cleanRegex(pattern.source)})?$`) : void 0;
-    });
-    inst._zod.parse = (payload, ctx) => {
-      if (payload.value === void 0) {
-        if (def.innerType._zod.optin !== "defaulted")
-          return payload;
-        const result = def.innerType._zod.run({ value: payload.value, issues: [] }, ctx);
-        if (result instanceof Promise)
-          return result.then((result2) => handleOptionalResult(payload, result2));
-        return handleOptionalResult(payload, result);
-      }
-      return def.innerType._zod.run(payload, ctx);
-    };
-  });
-  const $ZodExactOptional = /* @__PURE__ */ $constructor("$ZodExactOptional", (inst, def) => {
-    $ZodOptional.init(inst, def);
-    defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
-    defineLazyInternal(inst, "pattern", (zod) => zod.def.innerType._zod.pattern);
-    inst._zod.parse = (payload, ctx) => {
-      return def.innerType._zod.run(payload, ctx);
-    };
-  });
-  const $ZodNullable = /* @__PURE__ */ $constructor("$ZodNullable", (inst, def) => {
-    $ZodType.init(inst, def);
-    defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin);
-    defineLazyInternal(inst, "optout", (zod) => zod.def.innerType._zod.optout);
-    defineLazyInternal(inst, "pattern", (zod) => {
-      const pattern = zod.def.innerType._zod.pattern;
-      return pattern ? new RegExp(`^(${cleanRegex(pattern.source)}|null)$`) : void 0;
-    });
-    defineLazyInternal(inst, "values", (zod) => {
-      return zod.def.innerType._zod.values ? /* @__PURE__ */ new Set([...zod.def.innerType._zod.values, null]) : void 0;
-    });
-    inst._zod.parse = (payload, ctx) => {
-      if (payload.value === null)
-        return payload;
-      return def.innerType._zod.run(payload, ctx);
-    };
-  });
-  const $ZodDefault = /* @__PURE__ */ $constructor("$ZodDefault", (inst, def) => {
-    $ZodType.init(inst, def);
-    inst._zod.optin = "defaulted";
-    defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
-    inst._zod.parse = (payload, ctx) => {
-      if (ctx.direction === "backward") {
-        return def.innerType._zod.run(payload, ctx);
-      }
-      if (payload.value === void 0) {
-        payload.value = def.defaultValue;
-        return payload;
-      }
-      const result = def.innerType._zod.run(payload, ctx);
-      if (result instanceof Promise) {
-        return result.then((result2) => handleDefaultResult(result2, def));
-      }
-      return handleDefaultResult(result, def);
-    };
-  });
-  function handleDefaultResult(payload, def) {
-    if (payload.value === void 0) {
-      payload.value = def.defaultValue;
-    }
-    return payload;
-  }
-  const $ZodPrefault = /* @__PURE__ */ $constructor("$ZodPrefault", (inst, def) => {
-    $ZodType.init(inst, def);
-    inst._zod.optin = "defaulted";
-    defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
-    inst._zod.parse = (payload, ctx) => {
-      if (ctx.direction === "backward") {
-        return def.innerType._zod.run(payload, ctx);
-      }
-      if (payload.value === void 0) {
-        payload.value = def.defaultValue;
-      }
-      return def.innerType._zod.run(payload, ctx);
-    };
-  });
-  const $ZodNonOptional = /* @__PURE__ */ $constructor("$ZodNonOptional", (inst, def) => {
-    $ZodType.init(inst, def);
-    defineLazyInternal(inst, "values", (zod) => {
-      const v = zod.def.innerType._zod.values;
-      return v ? new Set([...v].filter((x) => x !== void 0)) : void 0;
-    });
-    inst._zod.parse = (payload, ctx) => {
-      const result = def.innerType._zod.run(payload, ctx);
-      if (result instanceof Promise) {
-        return result.then((result2) => handleNonOptionalResult(result2, inst));
-      }
-      return handleNonOptionalResult(result, inst);
-    };
-  });
-  function handleNonOptionalResult(payload, inst) {
-    if (!payload.issues.length && payload.value === void 0) {
-      payload.issues.push({
-        code: "invalid_type",
-        expected: "nonoptional",
-        input: payload.value,
-        inst
-      });
-    }
-    return payload;
-  }
-  function handleCatchResult(payload, result, def, ctx) {
-    if (!result.issues.length) {
-      payload.value = result.value;
-      if (result.memo)
-        payload.memo = true;
-      return payload;
-    }
-    payload.value = def.catchValue({
-      ...result,
-      value: payload.value,
-      error: {
-        issues: result.issues.map((iss) => finalizeIssue(iss, ctx, config()))
-      },
-      input: payload.value
-    });
-    return payload;
-  }
-  const $ZodCatch = /* @__PURE__ */ $constructor("$ZodCatch", (inst, def) => {
-    $ZodType.init(inst, def);
-    defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional");
-    defineLazyInternal(inst, "optout", (zod) => zod.def.innerType._zod.optout);
-    defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
-    inst._zod.parse = (payload, ctx) => {
-      if (ctx.direction === "backward") {
-        return def.innerType._zod.run(payload, ctx);
-      }
-      const result = def.innerType._zod.run({ value: payload.value, issues: [] }, ctx);
-      if (result instanceof Promise) {
-        return result.then((result2) => handleCatchResult(payload, result2, def, ctx));
-      }
-      return handleCatchResult(payload, result, def, ctx);
-    };
-  });
-  const $ZodPipe = /* @__PURE__ */ $constructor("$ZodPipe", (inst, def) => {
-    $ZodType.init(inst, def);
-    defineLazyInternal(inst, "values", (zod) => zod.def.in._zod.values);
-    defineLazyInternal(inst, "optin", (zod) => zod.def.in._zod.optin);
-    defineLazyInternal(inst, "optout", (zod) => zod.def.out._zod.optout);
-    defineLazyInternal(inst, "propValues", (zod) => zod.def.in._zod.propValues);
-    inst._zod.parse = (payload, ctx) => {
-      if (ctx.direction === "backward") {
-        const right = def.out._zod.run(payload, ctx);
-        if (right instanceof Promise) {
-          return right.then((right2) => handlePipeResult(right2, def.in, ctx));
-        }
-        return handlePipeResult(right, def.in, ctx);
-      }
-      const left = def.in._zod.run(payload, ctx);
-      if (left instanceof Promise) {
-        return left.then((left2) => handlePipeResult(left2, def.out, ctx));
-      }
-      return handlePipeResult(left, def.out, ctx);
-    };
-  });
-  function handlePipeResult(left, next, ctx) {
-    if (left.issues.some((iss) => iss.code !== "unrecognized_keys")) {
-      left.aborted = true;
-      return left;
-    }
-    return next._zod.run({ value: left.value, issues: left.issues }, ctx);
-  }
-  const $ZodReadonly = /* @__PURE__ */ $constructor("$ZodReadonly", (inst, def) => {
-    $ZodType.init(inst, def);
-    defineLazyInternal(inst, "propValues", (zod) => zod.def.innerType._zod.propValues);
-    defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
-    defineLazyInternal(inst, "optin", (zod) => zod.def.innerType?._zod?.optin);
-    defineLazyInternal(inst, "optout", (zod) => zod.def.innerType?._zod?.optout);
-    inst._zod.parse = (payload, ctx) => {
-      if (ctx.direction === "backward") {
-        return def.innerType._zod.run(payload, ctx);
-      }
-      const result = def.innerType._zod.run(payload, ctx);
-      if (result instanceof Promise) {
-        return result.then(handleReadonlyResult);
-      }
-      return handleReadonlyResult(result);
-    };
-  });
-  function handleReadonlyResult(payload) {
-    if (!payload.memo)
-      payload.value = Object.freeze(payload.value);
-    return payload;
-  }
-  const $ZodLazy = /* @__PURE__ */ $constructor("$ZodLazy", (inst, def) => {
-    $ZodType.init(inst, def);
-    defineLazy(inst._zod, "innerType", () => {
-      const d = def;
-      if (!d._cachedInner)
-        d._cachedInner = def.getter();
-      return d._cachedInner;
-    });
-    defineLazyInternal(inst, "pattern", (zod) => zod.innerType?._zod?.pattern);
-    defineLazyInternal(inst, "propValues", (zod) => zod.innerType?._zod?.propValues);
-    defineLazyInternal(inst, "optin", (zod) => zod.innerType?._zod?.optin ?? void 0);
-    defineLazyInternal(inst, "optout", (zod) => zod.innerType?._zod?.optout ?? void 0);
-    inst._zod.parse = (payload, ctx) => {
-      const inner = inst._zod.innerType;
-      return inner._zod.run(payload, ctx);
-    };
-  });
-  const $ZodCustom = /* @__PURE__ */ $constructor("$ZodCustom", (inst, def) => {
-    $ZodCheck.init(inst, def);
-    $ZodType.init(inst, def);
-    inst._zod.parse = (payload, _) => {
-      return payload;
-    };
-    inst._zod.check = (payload) => {
-      const input = payload.value;
-      const r = def.fn(input);
-      if (r instanceof Promise) {
-        return r.then((r2) => handleRefineResult(r2, payload, input, inst));
-      }
-      handleRefineResult(r, payload, input, inst);
-      return;
-    };
-  });
-  function handleRefineResult(result, payload, input, inst) {
-    if (!result) {
-      const _iss = {
-        code: "custom",
-        input,
-        inst,
-        // incorporates params.error into issue reporting
-        path: [...inst._zod.def.path ?? []],
-        // incorporates params.error into issue reporting
-        continue: !inst._zod.def.abort
-        // params: inst._zod.def.params,
-      };
-      if (inst._zod.def.params)
-        _iss.params = inst._zod.def.params;
-      payload.issues.push(issue(_iss));
-    }
-  }
-  class $ZodCyclicError extends Error {
-    constructor() {
-      super(`Cannot parse a reference cycle that closes through a transform`);
-      this.name = "ZodCyclicError";
-    }
-  }
-  const STATE = "~memo";
-  const NO_ISSUES = [];
-  function isRef(value) {
-    return value !== null && typeof value === "object";
-  }
-  function cloneIssues(issues) {
-    return issues.map((iss) => iss.path ? { ...iss, path: iss.path.slice() } : { ...iss });
-  }
-  const recursive = /* @__PURE__ */ new WeakMap();
-  const NONE = 0;
-  const ASSUMED = 1;
-  const PROVEN = 2;
-  function isRecursive(inst, stack, resolve) {
-    const cached2 = recursive.get(inst);
-    if (cached2 !== void 0)
-      return cached2 ? PROVEN : NONE;
-    if (stack.has(inst))
-      return PROVEN;
-    stack.add(inst);
-    let result = NONE;
-    const check = (child) => {
-      if (result !== PROVEN && child?._zod) {
-        const answer = isRecursive(child, stack);
-        if (answer > result)
-          result = answer;
-      }
-    };
-    const shape = (sh, spread) => {
-      let answer = NONE;
-      for (const key of Reflect.ownKeys(sh)) {
-        const desc = Object.getOwnPropertyDescriptor(sh, key);
-        if (!desc.enumerable)
-          continue;
-        const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack) : NONE;
-        if (child > answer)
-          answer = child;
-      }
-      return answer;
-    };
-    const merge2 = (answer) => {
-      if (answer > result)
-        result = answer;
-    };
-    const def = inst._zod.def;
-    const kind = def.type;
-    switch (kind) {
-      case "object": {
-        const raw = rawShape(def);
-        merge2(raw ? shape(raw) : ASSUMED);
-        check(def.catchall);
-        break;
-      }
-      case "array":
-        check(def.element);
-        break;
-      case "tuple":
-        for (const el of def.items)
-          check(el);
-        check(def.rest);
-        break;
-      case "record":
-      case "map":
-        check(def.keyType);
-        check(def.valueType);
-        break;
-      case "set":
-        check(def.valueType);
-        break;
-      case "union":
-        for (const el of def.options)
-          check(el);
-        break;
-      case "intersection":
-        check(def.left);
-        check(def.right);
-        break;
-      case "optional":
-      case "nullable":
-      case "default":
-      case "prefault":
-      case "catch":
-      case "readonly":
-      case "nonoptional":
-      case "promise":
-      case "success":
-        check(def.innerType);
-        break;
-      case "pipe":
-        check(def.in);
-        check(def.out);
-        break;
-      case "function":
-        check(def.input);
-        check(def.output);
-        break;
-      // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
-      case "lazy": {
-        const inner = def._cachedInner ?? void 0;
-        merge2(inner ? isRecursive(inner, stack) : ASSUMED);
-        break;
-      }
-      // a leaf by choice: `parts` are regex fragments, not data positions
-      case "template_literal":
-      // leaves
-      case "string":
-      case "number":
-      case "int":
-      case "boolean":
-      case "bigint":
-      case "symbol":
-      case "undefined":
-      case "null":
-      case "void":
-      case "never":
-      case "any":
-      case "unknown":
-      case "date":
-      case "nan":
-      case "enum":
-      case "literal":
-      case "file":
-      case "transform":
-      case "custom":
-        break;
-      default: {
-        for (const key in def) {
-          const desc = Object.getOwnPropertyDescriptor(def, key);
-          if (!desc || desc.get)
-            continue;
-          const value = desc.value;
-          if (!value || typeof value !== "object")
-            continue;
-          if (value._zod)
-            check(value);
-          else if (Array.isArray(value))
-            for (const el of value)
-              check(el);
-        }
-      }
-    }
-    stack.delete(inst);
-    return settle(inst, result);
-  }
-  function settle(inst, answer) {
-    if (answer !== ASSUMED)
-      recursive.set(inst, answer === PROVEN);
-    return answer;
-  }
-  function bucketFor(state, inst) {
-    let bucket = state.buckets.get(inst);
-    if (!bucket) {
-      bucket = /* @__PURE__ */ new WeakMap();
-      state.buckets.set(inst, bucket);
-    }
-    return bucket;
-  }
-  let handoff;
-  const open = [];
-  const memo = {
-    alloc(_inst, payload, empty) {
-      const bucket = handoff;
-      if (!bucket)
-        return empty;
-      handoff = void 0;
-      const entry = { value: empty, issues: null };
-      bucket.set(payload.value, entry);
-      open.push(entry);
-      return empty;
-    },
-    guard(inst) {
-      var _a2;
-      (_a2 = inst._zod).deferred ?? (_a2.deferred = []);
-      inst._zod.deferred.push(() => {
-        const base = inst._zod.parse;
-        const wrapped = (payload, ctx) => {
-          if (ctx.direction !== "backward" && isBackEdge(ctx, payload.value))
-            throw new $ZodCyclicError();
-          return base(payload, ctx);
-        };
-        inst._zod.parse = wrapped;
-        if (inst._zod.run === base)
-          inst._zod.run = wrapped;
-      });
-    },
-    attach(inst) {
-      var _a2;
-      let isRecursiveInst;
-      let rechecked = false;
-      let lastCtx;
-      let lastBucket;
-      (_a2 = inst._zod).deferred ?? (_a2.deferred = []);
-      inst._zod.deferred.push(() => {
-        const base = inst._zod.parse;
-        const wrapped = (payload, ctx) => {
-          if (isRecursiveInst === void 0) {
-            const walked = isRecursive(inst, /* @__PURE__ */ new Set());
-            if (walked === NONE) {
-              inst._zod.parse = base;
-              if (inst._zod.run === wrapped)
-                inst._zod.run = base;
-              return base(payload, ctx);
-            }
-            if (walked === PROVEN || rechecked)
-              isRecursiveInst = true;
-            else
-              rechecked = true;
-          }
-          const input = payload.value;
-          if (!isRef(input))
-            return base(payload, ctx);
-          let state = ctx[STATE];
-          if (!state) {
-            state = { buckets: /* @__PURE__ */ new WeakMap(), backEdges: void 0 };
-            ctx[STATE] = state;
-          }
-          let bucket;
-          if (lastCtx === ctx) {
-            bucket = lastBucket;
-          } else {
-            bucket = bucketFor(state, inst);
-            lastCtx = ctx;
-            lastBucket = bucket;
-          }
-          const hit = bucket.get(input);
-          if (hit) {
-            payload.value = hit.value;
-            if (hit.issues) {
-              if (hit.issues.length)
-                payload.issues.push(...cloneIssues(hit.issues));
-            } else {
-              payload.memo = true;
-              state.backEdges ?? (state.backEdges = /* @__PURE__ */ new WeakSet());
-              state.backEdges.add(hit.value);
-            }
-            return payload;
-          }
-          handoff = bucket;
-          const depth = open.length;
-          const result = base(payload, ctx);
-          handoff = void 0;
-          const entry = open.length > depth ? open.pop() : void 0;
-          if (result instanceof Promise) {
-            return result.then((r) => {
-              if (entry)
-                entry.issues = r.issues.length ? cloneIssues(r.issues) : NO_ISSUES;
-              return r;
-            });
-          }
-          if (entry)
-            entry.issues = result.issues.length ? cloneIssues(result.issues) : NO_ISSUES;
-          return result;
-        };
-        inst._zod.parse = wrapped;
-        if (inst._zod.run === base)
-          inst._zod.run = wrapped;
-      });
-    }
-  };
-  function memoizer() {
-    return memo;
-  }
-  function isBackEdge(ctx, value) {
-    const backEdges = ctx[STATE]?.backEdges;
-    return backEdges !== void 0 && isRef(value) && backEdges.has(value);
-  }
-  const error = () => {
-    const Sizable = {
-      string: { unit: "characters", verb: "to have" },
-      file: { unit: "bytes", verb: "to have" },
-      array: { unit: "items", verb: "to have" },
-      set: { unit: "items", verb: "to have" },
-      map: { unit: "entries", verb: "to have" }
-    };
-    function getSizing(origin) {
-      return Sizable[origin] ?? null;
-    }
-    const FormatDictionary = {
-      regex: "input",
-      email: "email address",
-      url: "URL",
-      emoji: "emoji",
-      uuid: "UUID",
-      uuidv4: "UUIDv4",
-      uuidv6: "UUIDv6",
-      nanoid: "nanoid",
-      guid: "GUID",
-      cuid: "cuid",
-      cuid2: "cuid2",
-      ulid: "ULID",
-      xid: "XID",
-      ksuid: "KSUID",
-      datetime: "ISO datetime",
-      date: "ISO date",
-      time: "ISO time",
-      duration: "ISO duration",
-      ipv4: "IPv4 address",
-      ipv6: "IPv6 address",
-      mac: "MAC address",
-      cidrv4: "IPv4 range",
-      cidrv6: "IPv6 range",
-      base64: "base64-encoded string",
-      base64url: "base64url-encoded string",
-      json_string: "JSON string",
-      e164: "E.164 number",
-      currency_code: "currency code",
-      credit_card: "credit card number",
-      iban: "IBAN",
-      jwt: "JWT",
-      template_literal: "input"
-    };
-    const TypeDictionary = {
-      // Compatibility: "nan" -> "NaN" for display
-      nan: "NaN"
-      // All other type names omitted - they fall back to raw values via ?? operator
-    };
-    function getTypeName(type, input) {
-      if (type === "number" && typeof input === "number" && !Number.isFinite(input)) {
-        return String(input);
-      }
-      return TypeDictionary[type] ?? type;
-    }
-    return (issue2) => {
-      switch (issue2.code) {
-        case "invalid_type": {
-          const expected = getTypeName(issue2.expected);
-          const receivedType = parsedType(issue2.input);
-          const received = getTypeName(receivedType, issue2.input);
-          return `Invalid input: expected ${expected}, received ${received}`;
-        }
-        case "invalid_value":
-          if (issue2.values.length === 1)
-            return `Invalid input: expected ${stringifyPrimitive(issue2.values[0])}`;
-          return `Invalid option: expected one of ${joinValues(issue2.values, "|")}`;
-        case "too_big": {
-          const adj = issue2.exact ? "exactly " : issue2.inclusive ? "<=" : "<";
-          const sizing = getSizing(issue2.origin);
-          if (sizing)
-            return `Too big: expected ${issue2.origin ?? "value"} to have ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elements"}`;
-          return `Too big: expected ${issue2.origin ?? "value"} to be ${adj}${issue2.maximum.toString()}`;
-        }
-        case "too_small": {
-          const adj = issue2.exact ? "exactly " : issue2.inclusive ? ">=" : ">";
-          const sizing = getSizing(issue2.origin);
-          if (sizing) {
-            return `Too small: expected ${issue2.origin} to have ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
-          }
-          return `Too small: expected ${issue2.origin} to be ${adj}${issue2.minimum.toString()}`;
-        }
-        case "invalid_format": {
-          const _issue = issue2;
-          if (_issue.format === "starts_with") {
-            return `Invalid string: must start with "${_issue.prefix}"`;
-          }
-          if (_issue.format === "ends_with")
-            return `Invalid string: must end with "${_issue.suffix}"`;
-          if (_issue.format === "includes")
-            return `Invalid string: must include "${_issue.includes}"`;
-          if (_issue.format === "regex")
-            return `Invalid string: must match pattern ${_issue.pattern}`;
-          return `Invalid ${FormatDictionary[_issue.format] ?? issue2.format}`;
-        }
-        case "not_multiple_of":
-          return `Invalid number: must be a multiple of ${issue2.divisor}`;
-        case "unrecognized_keys":
-          return `Unrecognized key${issue2.keys.length > 1 ? "s" : ""}: ${joinValues(issue2.keys, ", ")}`;
-        case "invalid_key":
-          return `Invalid key in ${issue2.origin}`;
-        case "invalid_union":
-          if (issue2.options && Array.isArray(issue2.options) && issue2.options.length > 0) {
-            const opts = issue2.options.map((o) => `'${o}'`).join(" | ");
-            return `Invalid discriminator value. Expected ${opts}`;
-          }
-          if (issue2.inclusive === false) {
-            return "Invalid input: more than one option matched";
-          }
-          return "Invalid input";
-        case "invalid_element":
-          return `Invalid value in ${issue2.origin}`;
-        default:
-          return `Invalid input`;
-      }
-    };
-  };
-  function en() {
-    return {
-      localeError: error()
-    };
-  }
-  var _a;
-  class $ZodRegistry {
-    constructor() {
-      this._map = /* @__PURE__ */ new WeakMap();
-      this._idmap = /* @__PURE__ */ new Map();
-    }
-    add(schema, ..._meta) {
-      const meta = _meta[0];
-      this._map.set(schema, meta);
-      if (meta && typeof meta === "object" && "id" in meta) {
-        this._idmap.set(meta.id, schema);
-      }
-      return this;
-    }
-    clear() {
-      this._map = /* @__PURE__ */ new WeakMap();
-      this._idmap = /* @__PURE__ */ new Map();
-      return this;
-    }
-    remove(schema) {
-      const meta = this._map.get(schema);
-      if (meta && typeof meta === "object" && "id" in meta) {
-        this._idmap.delete(meta.id);
-      }
-      this._map.delete(schema);
-      return this;
-    }
-    get(schema) {
-      const p = schema._zod.parent;
-      if (p) {
-        const pm = { ...this.get(p) ?? {} };
-        delete pm.id;
-        const f = { ...pm, ...this._map.get(schema) };
-        return Object.keys(f).length ? f : void 0;
-      }
-      return this._map.get(schema);
-    }
-    has(schema) {
-      return this._map.has(schema);
-    }
-  }
-  function registry() {
-    return new $ZodRegistry();
-  }
-  (_a = globalThis).__zod_globalRegistry ?? (_a.__zod_globalRegistry = registry());
-  const globalRegistry = globalThis.__zod_globalRegistry;
-  function snapshotChecks(def) {
-    if (def.checks)
-      def.checks = [...def.checks];
-    return def;
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _string(Class, params) {
-    return new Class(snapshotChecks({ type: "string", ...normalizeParams(params) }));
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _email(Class, params) {
-    return new Class({
-      type: "string",
-      format: "email",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _guid(Class, params) {
-    return new Class({
-      type: "string",
-      format: "guid",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _uuid(Class, params) {
-    return new Class({
-      type: "string",
-      format: "uuid",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _uuidv4(Class, params) {
-    return new Class({
-      type: "string",
-      format: "uuid",
-      check: "string_format",
-      abort: false,
-      version: "v4",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _uuidv6(Class, params) {
-    return new Class({
-      type: "string",
-      format: "uuid",
-      check: "string_format",
-      abort: false,
-      version: "v6",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _uuidv7(Class, params) {
-    return new Class({
-      type: "string",
-      format: "uuid",
-      check: "string_format",
-      abort: false,
-      version: "v7",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _url(Class, params) {
-    return new Class({
-      type: "string",
-      format: "url",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _emoji(Class, params) {
-    return new Class({
-      type: "string",
-      format: "emoji",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _nanoid(Class, params) {
-    return new Class({
-      type: "string",
-      format: "nanoid",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _cuid(Class, params) {
-    return new Class({
-      type: "string",
-      format: "cuid",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _cuid2(Class, params) {
-    return new Class({
-      type: "string",
-      format: "cuid2",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _ulid(Class, params) {
-    return new Class({
-      type: "string",
-      format: "ulid",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _xid(Class, params) {
-    return new Class({
-      type: "string",
-      format: "xid",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _ksuid(Class, params) {
-    return new Class({
-      type: "string",
-      format: "ksuid",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _ipv4(Class, params) {
-    return new Class({
-      type: "string",
-      format: "ipv4",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _ipv6(Class, params) {
-    return new Class({
-      type: "string",
-      format: "ipv6",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _cidrv4(Class, params) {
-    return new Class({
-      type: "string",
-      format: "cidrv4",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _cidrv6(Class, params) {
-    return new Class({
-      type: "string",
-      format: "cidrv6",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _base64(Class, params) {
-    return new Class({
-      type: "string",
-      format: "base64",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _base64url(Class, params) {
-    return new Class({
-      type: "string",
-      format: "base64url",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _e164(Class, params) {
-    return new Class({
-      type: "string",
-      format: "e164",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _jwt(Class, params) {
-    return new Class({
-      type: "string",
-      format: "jwt",
-      check: "string_format",
-      abort: false,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _isoDateTime(Class, params) {
-    return new Class({
-      type: "string",
-      format: "datetime",
-      check: "string_format",
-      offset: false,
-      local: false,
-      precision: null,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _isoDate(Class, params) {
-    return new Class({
-      type: "string",
-      format: "date",
-      check: "string_format",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _isoTime(Class, params) {
-    return new Class({
-      type: "string",
-      format: "time",
-      check: "string_format",
-      precision: null,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _isoDuration(Class, params) {
-    return new Class({
-      type: "string",
-      format: "duration",
-      check: "string_format",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _number(Class, params) {
-    return new Class(snapshotChecks({ type: "number", checks: [], ...normalizeParams(params) }));
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _int(Class, params) {
-    return new Class({
-      type: "number",
-      check: "number_format",
-      abort: false,
-      format: "safeint",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _boolean(Class, params) {
-    return new Class({
-      type: "boolean",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _null$1(Class, params) {
-    return new Class({
-      type: "null",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _unknown(Class) {
-    return new Class({
-      type: "unknown"
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _never(Class, params) {
-    return new Class({
-      type: "never",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _lt(value, params) {
-    return new $ZodCheckLessThan({
-      check: "less_than",
-      ...normalizeParams(params),
-      value,
-      inclusive: false
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _lte(value, params) {
-    return new $ZodCheckLessThan({
-      check: "less_than",
-      ...normalizeParams(params),
-      value,
-      inclusive: true
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _gt(value, params) {
-    return new $ZodCheckGreaterThan({
-      check: "greater_than",
-      ...normalizeParams(params),
-      value,
-      inclusive: false
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _gte(value, params) {
-    return new $ZodCheckGreaterThan({
-      check: "greater_than",
-      ...normalizeParams(params),
-      value,
-      inclusive: true
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _multipleOf(value, params) {
-    return new $ZodCheckMultipleOf({
-      check: "multiple_of",
-      ...normalizeParams(params),
-      value
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _maxLength(maximum, params) {
-    const ch = new $ZodCheckMaxLength({
-      check: "max_length",
-      ...normalizeParams(params),
-      maximum
-    });
-    return ch;
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _minLength(minimum, params) {
-    return new $ZodCheckMinLength({
-      check: "min_length",
-      ...normalizeParams(params),
-      minimum
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _length(length, params) {
-    return new $ZodCheckLengthEquals({
-      check: "length_equals",
-      ...normalizeParams(params),
-      length
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _regex(pattern, params) {
-    return new $ZodCheckRegex({
-      check: "string_format",
-      format: "regex",
-      ...normalizeParams(params),
-      pattern
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _lowercase(params) {
-    return new $ZodCheckLowerCase({
-      check: "string_format",
-      format: "lowercase",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _uppercase(params) {
-    return new $ZodCheckUpperCase({
-      check: "string_format",
-      format: "uppercase",
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _includes(includes, params) {
-    return new $ZodCheckIncludes({
-      check: "string_format",
-      format: "includes",
-      ...normalizeParams(params),
-      includes
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _startsWith(prefix, params) {
-    return new $ZodCheckStartsWith({
-      check: "string_format",
-      format: "starts_with",
-      ...normalizeParams(params),
-      prefix
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _endsWith(suffix, params) {
-    return new $ZodCheckEndsWith({
-      check: "string_format",
-      format: "ends_with",
-      ...normalizeParams(params),
-      suffix
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _properties(shape, params) {
-    return new $ZodCheckProperties({
-      check: "properties",
-      shape,
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _overwrite(tx) {
-    return new $ZodCheckOverwrite({
-      check: "overwrite",
-      tx
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _normalize(form) {
-    return /* @__PURE__ */ _overwrite((input) => input.normalize(form));
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _trim() {
-    return /* @__PURE__ */ _overwrite((input) => input.trim());
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _toLowerCase() {
-    return /* @__PURE__ */ _overwrite((input) => input.toLowerCase());
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _toUpperCase() {
-    return /* @__PURE__ */ _overwrite((input) => input.toUpperCase());
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _slugify() {
-    return /* @__PURE__ */ _overwrite((input) => slugify(input));
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _array(Class, element, params) {
-    return new Class({
-      type: "array",
-      element,
-      // get element() {
-      //   return element;
-      // },
-      ...normalizeParams(params)
-    });
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _refine(Class, fn, _params) {
-    const schema = new Class({
-      type: "custom",
-      check: "custom",
-      fn,
-      ...normalizeParams(_params)
-    });
-    return schema;
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _superRefine(fn, params) {
-    const ch = /* @__PURE__ */ _check((payload) => {
-      payload.addIssue = (issue$1) => {
-        if (typeof issue$1 === "string") {
-          payload.issues.push(issue(issue$1, payload.value, ch._zod.def));
-        } else {
-          const _issue = issue$1;
-          if (_issue.fatal)
-            _issue.continue = false;
-          _issue.code ?? (_issue.code = "custom");
-          if (!("input" in _issue))
-            _issue.input = payload.value;
-          _issue.inst ?? (_issue.inst = ch);
-          _issue.continue ?? (_issue.continue = !ch._zod.def.abort);
-          payload.issues.push(issue(_issue));
-        }
-      };
-      return fn(payload.value, payload);
-    }, params);
-    return ch;
-  }
-  // @__NO_SIDE_EFFECTS__
-  function _check(fn, params) {
-    const ch = new $ZodCheck({
-      check: "custom",
-      ...normalizeParams(params)
-    });
-    ch._zod.check = fn;
-    return ch;
-  }
-  function assignProps(target, ...sources) {
-    for (const source of sources) {
-      for (const key of Reflect.ownKeys(source)) {
-        if (Object.prototype.propertyIsEnumerable.call(source, key)) {
-          assignProp(target, key, source[key]);
-        }
-      }
-    }
-    return target;
-  }
-  function initializeContext(params) {
-    let target = params?.target ?? "draft-2020-12";
-    if (target === "draft-4")
-      target = "draft-04";
-    if (target === "draft-7")
-      target = "draft-07";
-    return {
-      processors: params.processors ?? {},
-      metadataRegistry: params?.metadata ?? globalRegistry,
-      target,
-      unrepresentable: params?.unrepresentable ?? "throw",
-      override: params?.override ?? (() => {
-      }),
-      io: params?.io ?? "output",
-      counter: 0,
-      seen: /* @__PURE__ */ new Map(),
-      sharedDefsExtractedFor: void 0,
-      sharedEmitDoneFor: void 0,
-      cycles: params?.cycles ?? "ref",
-      reused: params?.reused ?? "inline",
-      intersections: [],
-      deferred: [],
-      external: params?.external ?? void 0
-    };
-  }
-  function handleUnrepresentable(schema, ctx, json2, params, message) {
-    const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema, path: params.path, message }) : ctx.unrepresentable;
-    if (result === "any")
-      return false;
-    if (result === void 0 || result === "throw")
-      throw new Error(message);
-    Object.assign(json2, result);
-    return true;
-  }
-  function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
-    var _a2;
-    const def = schema._zod.def;
-    const seen = ctx.seen.get(schema);
-    if (seen) {
-      seen.count++;
-      const isCycle = _params.schemaPath.includes(schema);
-      if (isCycle) {
-        seen.cycle = _params.path;
-      }
-      return seen.schema;
-    }
-    const result = { schema: {}, count: 1, cycle: void 0, path: _params.path };
-    ctx.seen.set(schema, result);
-    ctx.sharedDefsExtractedFor = void 0;
-    ctx.sharedEmitDoneFor = void 0;
-    const overrideSchema = schema._zod.toJSONSchema?.();
-    if (overrideSchema) {
-      result.schema = overrideSchema;
-    } else {
-      const params = {
-        ..._params,
-        schemaPath: [..._params.schemaPath, schema],
-        path: _params.path
-      };
-      if (schema._zod.processJSONSchema) {
-        schema._zod.processJSONSchema(ctx, result.schema, params);
-      } else {
-        const _json = result.schema;
-        const processor = ctx.processors[def.type];
-        if (!processor) {
-          throw new Error(`[toJSONSchema]: Non-representable type encountered: ${def.type}`);
-        }
-        processor(schema, ctx, _json, params);
-      }
-      const parent = schema._zod.parent;
-      if (parent) {
-        if (!result.ref)
-          result.ref = parent;
-        processSchema(parent, ctx, params);
-        ctx.seen.get(parent).isParent = true;
-      }
-    }
-    const meta = ctx.metadataRegistry.get(schema);
-    if (meta)
-      assignProps(result.schema, meta);
-    if (ctx.io === "input" && isTransforming(schema)) {
-      delete result.schema.examples;
-      delete result.schema.default;
-    }
-    if (ctx.io === "input" && "_prefault" in result.schema)
-      (_a2 = result.schema).default ?? (_a2.default = result.schema._prefault);
-    delete result.schema._prefault;
-    const _result = ctx.seen.get(schema);
-    return _result.schema;
-  }
-  function encodeJSONPointerSegment(segment) {
-    return segment.replace(/~/g, "~0").replace(/\//g, "~1");
-  }
-  function extractDefs(ctx, schema) {
-    const root2 = ctx.seen.get(schema);
-    if (!root2)
-      throw new Error("Unprocessed schema. This is a bug in Zod.");
-    if (ctx.external && ctx.sharedDefsExtractedFor === ctx.external)
-      return;
-    const idToSchema = /* @__PURE__ */ new Map();
-    for (const entry of ctx.seen.entries()) {
-      const id = ctx.metadataRegistry.get(entry[0])?.id;
-      if (id) {
-        const existing = idToSchema.get(id);
-        if (existing && existing !== entry[0]) {
-          throw new Error(`Duplicate schema id "${id}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
-        }
-        idToSchema.set(id, entry[0]);
-      }
-    }
-    const makeURI = (entry) => {
-      const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
-      if (ctx.external) {
-        const externalId = ctx.external.registry.get(entry[0])?.id;
-        const uriGenerator = ctx.external.uri ?? ((id2) => id2);
-        if (externalId) {
-          return { ref: uriGenerator(externalId) };
-        }
-        const id = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
-        entry[1].defId = id;
-        return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id)}` };
-      }
-      const uriPrefix = `#`;
-      const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
-      if (entry[1] === root2 && !entry[1].schema.id) {
-        return { ref: uriPrefix };
-      }
-      const defId = entry[1].schema.id ?? `__schema${ctx.counter++}`;
-      return { defId, ref: defUriPrefix + encodeJSONPointerSegment(defId) };
-    };
-    const extractToDef = (entry) => {
-      if (entry[1].schema.$ref) {
-        return;
-      }
-      const seen = entry[1];
-      const { ref, defId } = makeURI(entry);
-      seen.def = { ...seen.schema };
-      if (defId)
-        seen.defId = defId;
-      const schema2 = seen.schema;
-      for (const key in schema2) {
-        delete schema2[key];
-      }
-      schema2.$ref = ref;
-    };
-    if (ctx.cycles === "throw") {
-      for (const entry of ctx.seen.entries()) {
-        const seen = entry[1];
-        if (seen.cycle) {
-          throw new Error(`Cycle detected: #/${seen.cycle?.join("/")}/<root>
-
-Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.`);
-        }
-      }
-    }
-    for (const entry of ctx.seen.entries()) {
-      const seen = entry[1];
-      if (schema === entry[0]) {
-        extractToDef(entry);
-        continue;
-      }
-      if (ctx.external) {
-        const ext = ctx.external.registry.get(entry[0])?.id;
-        if (schema !== entry[0] && ext) {
-          extractToDef(entry);
-          continue;
-        }
-      }
-      const id = ctx.metadataRegistry.get(entry[0])?.id;
-      if (id) {
-        extractToDef(entry);
-        continue;
-      }
-      if (seen.cycle) {
-        extractToDef(entry);
-        continue;
-      }
-      if (seen.count > 1) {
-        if (ctx.reused === "ref") {
-          extractToDef(entry);
-        }
-      }
-    }
-    if (ctx.external)
-      ctx.sharedDefsExtractedFor = ctx.external;
-  }
-  function compactTypeUnion(schema) {
-    const options = schema.anyOf;
-    if (!Array.isArray(options) || options.length === 0 || schema.type !== void 0)
-      return;
-    const types = [];
-    for (const option of options) {
-      if (!option || typeof option !== "object")
-        return;
-      compactTypeUnion(option);
-      const keys = Object.keys(option);
-      if (keys.length !== 1 || keys[0] !== "type")
-        return;
-      const type = option.type;
-      for (const member of Array.isArray(type) ? type : [type]) {
-        if (typeof member !== "string")
-          return;
-        if (!types.includes(member))
-          types.push(member);
-      }
-    }
-    delete schema.anyOf;
-    schema.type = types.length === 1 ? types[0] : types;
-  }
-  const FOLDABLE_KEYS = /* @__PURE__ */ new Set(["type", "properties", "required", "additionalProperties"]);
-  const UNION_KEYS = ["oneOf", "anyOf"];
-  function undeclaredConstraint(member) {
-    const extra = member.additionalProperties;
-    if (extra === void 0 || extra === false || typeof extra !== "object" || extra === null)
-      return null;
-    return Object.keys(extra).length ? extra : null;
-  }
-  function foldObjects(members2) {
-    const objects = [];
-    for (const member of members2) {
-      if (typeof member !== "object" || member.type !== "object")
-        return null;
-      for (const key in member) {
-        if (!FOLDABLE_KEYS.has(key))
-          return null;
-      }
-      objects.push(member);
-    }
-    const properties = {};
-    const required2 = /* @__PURE__ */ new Set();
-    for (const object2 of objects) {
-      for (const key in object2.properties) {
-        if (Object.prototype.hasOwnProperty.call(properties, key))
-          continue;
-        const parts = [];
-        for (const other of objects) {
-          const part = other.properties?.[key] ?? undeclaredConstraint(other);
-          if (part === null || part === void 0)
-            continue;
-          if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
-            parts.push(part);
-        }
-        const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
-        assignProp(properties, key, merged);
-      }
-      for (const key of object2.required ?? [])
-        required2.add(key);
-    }
-    const folded = { type: "object", properties };
-    if (required2.size)
-      folded.required = [...required2];
-    if (objects.every((object2) => object2.additionalProperties === false)) {
-      folded.additionalProperties = false;
-    } else {
-      const constraints = [];
-      for (const object2 of objects) {
-        const constraint = undeclaredConstraint(object2);
-        if (constraint && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint)))
-          constraints.push(constraint);
-      }
-      if (constraints.length === 1)
-        folded.additionalProperties = constraints[0];
-      else if (constraints.length > 1)
-        folded.additionalProperties = { allOf: constraints };
-    }
-    return folded;
-  }
-  function foldIntersection(json2) {
-    const allOf = json2.allOf;
-    if (!Array.isArray(allOf) || allOf.length < 2)
-      return;
-    for (const key of FOLDABLE_KEYS)
-      if (key in json2)
-        return;
-    const unions = allOf.filter((m) => UNION_KEYS.some((k) => Array.isArray(m[k])));
-    let folded = null;
-    if (!unions.length) {
-      folded = foldObjects(allOf);
-    } else {
-      const union2 = unions[0];
-      const keyword = UNION_KEYS.find((k) => Array.isArray(union2[k]));
-      if (Object.keys(union2).length !== 1)
-        return;
-      const rest = allOf.filter((m) => m !== union2);
-      const branches = union2[keyword].map((branch) => foldObjects([...rest, branch]));
-      if (branches.some((b) => !b))
-        return;
-      folded = { [keyword]: branches };
-    }
-    if (!folded)
-      return;
-    delete json2.allOf;
-    assignProps(json2, folded);
-  }
-  function finalize(ctx, schema) {
-    const root2 = ctx.seen.get(schema);
-    if (!root2)
-      throw new Error("Unprocessed schema. This is a bug in Zod.");
-    const flattenRef = (zodSchema) => {
-      const seen = ctx.seen.get(zodSchema);
-      if (seen.ref === null)
-        return;
-      const schema2 = seen.def ?? seen.schema;
-      const _cached = { ...schema2 };
-      const ref = seen.ref;
-      seen.ref = null;
-      if (ref) {
-        flattenRef(ref);
-        const refSeen = ctx.seen.get(ref);
-        const refSchema = refSeen.schema;
-        if (refSchema.$ref && (ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0")) {
-          schema2.allOf = schema2.allOf ?? [];
-          schema2.allOf.push(refSchema);
-        } else {
-          assignProps(schema2, refSchema);
-        }
-        assignProps(schema2, _cached);
-        const isParentRef = zodSchema._zod.parent === ref;
-        if (isParentRef) {
-          for (const key in schema2) {
-            if (key === "$ref" || key === "allOf")
-              continue;
-            if (!(key in _cached)) {
-              delete schema2[key];
-            }
-          }
-        }
-        if (refSchema.$ref && refSeen.def) {
-          for (const key in schema2) {
-            if (key === "$ref" || key === "allOf")
-              continue;
-            if (key in refSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(refSeen.def[key])) {
-              delete schema2[key];
-            }
-          }
-        }
-      }
-      const parent = zodSchema._zod.parent;
-      if (parent && parent !== ref) {
-        flattenRef(parent);
-        const parentSeen = ctx.seen.get(parent);
-        if (parentSeen?.schema.$ref) {
-          schema2.$ref = parentSeen.schema.$ref;
-          if (parentSeen.def) {
-            for (const key in schema2) {
-              if (key === "$ref" || key === "allOf")
-                continue;
-              if (key in parentSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(parentSeen.def[key])) {
-                delete schema2[key];
-              }
-            }
-          }
-        }
-      }
-      ctx.override({
-        zodSchema,
-        jsonSchema: schema2,
-        path: seen.path ?? []
-      });
-    };
-    if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
-      for (const entry of [...ctx.seen.entries()].reverse()) {
-        flattenRef(entry[0]);
-      }
-      if (ctx.target !== "openapi-3.0") {
-        for (const entry of ctx.seen.entries()) {
-          compactTypeUnion(entry[1].def ?? entry[1].schema);
-        }
-      }
-      for (const rewrite of ctx.deferred)
-        rewrite();
-      if (ctx.intersections.length) {
-        const carriers = /* @__PURE__ */ new Map();
-        for (const seen of ctx.seen.values()) {
-          for (const json2 of [seen.schema, seen.def]) {
-            const allOf = json2?.allOf;
-            if (!Array.isArray(allOf))
-              continue;
-            const existing = carriers.get(allOf);
-            if (existing)
-              existing.push(json2);
-            else
-              carriers.set(allOf, [json2]);
-          }
-        }
-        for (const allOf of ctx.intersections) {
-          for (const json2 of carriers.get(allOf) ?? [])
-            foldIntersection(json2);
-        }
-      }
-    }
-    const result = {};
-    if (ctx.target === "draft-2020-12") {
-      result.$schema = "https://json-schema.org/draft/2020-12/schema";
-    } else if (ctx.target === "draft-07") {
-      result.$schema = "http://json-schema.org/draft-07/schema#";
-    } else if (ctx.target === "draft-04") {
-      result.$schema = "http://json-schema.org/draft-04/schema#";
-    } else if (ctx.target === "openapi-3.0") ;
-    else ;
-    if (ctx.external?.uri) {
-      const id = ctx.external.registry.get(schema)?.id;
-      if (!id)
-        throw new Error("Schema is missing an `id` property");
-      result.$id = ctx.external.uri(id);
-    }
-    assignProps(result, root2.defId ? root2.schema : root2.def ?? root2.schema);
-    const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
-    if (rootMetaId !== void 0 && result.id === rootMetaId)
-      delete result.id;
-    const defs = ctx.external?.defs ?? {};
-    if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
-      for (const entry of ctx.seen.entries()) {
-        const seen = entry[1];
-        if (seen.def && seen.defId) {
-          if (seen.def.id === seen.defId)
-            delete seen.def.id;
-          assignProp(defs, seen.defId, seen.def);
-        }
-      }
-    }
-    if (ctx.external)
-      ctx.sharedEmitDoneFor = ctx.external;
-    if (ctx.external) ;
-    else {
-      if (Object.keys(defs).length > 0) {
-        if (ctx.target === "draft-2020-12") {
-          result.$defs = defs;
-        } else {
-          result.definitions = defs;
-        }
-      }
-    }
-    try {
-      const finalized = JSON.parse(JSON.stringify(result));
-      Object.defineProperty(finalized, "~standard", {
-        value: {
-          ...schema["~standard"],
-          jsonSchema: {
-            input: createStandardJSONSchemaMethod(schema, "input", ctx.processors),
-            output: createStandardJSONSchemaMethod(schema, "output", ctx.processors)
-          }
-        },
-        enumerable: false,
-        writable: false
-      });
-      return finalized;
-    } catch (_err) {
-      throw new Error("Error converting schema to JSON.");
-    }
-  }
-  function isTransforming(_schema, _ctx) {
-    const ctx = _ctx ?? { seen: /* @__PURE__ */ new Set() };
-    if (ctx.seen.has(_schema))
-      return false;
-    ctx.seen.add(_schema);
-    const def = _schema._zod.def;
-    if (def.type === "transform")
-      return true;
-    if (def.type === "array")
-      return isTransforming(def.element, ctx);
-    if (def.type === "set")
-      return isTransforming(def.valueType, ctx);
-    if (def.type === "lazy")
-      return isTransforming(def.getter(), ctx);
-    if (def.type === "promise" || def.type === "optional" || def.type === "nonoptional" || def.type === "nullable" || def.type === "readonly" || def.type === "default" || def.type === "prefault" || def.type === "catch") {
-      return isTransforming(def.innerType, ctx);
-    }
-    if (def.type === "intersection") {
-      return isTransforming(def.left, ctx) || isTransforming(def.right, ctx);
-    }
-    if (def.type === "record" || def.type === "map") {
-      return isTransforming(def.keyType, ctx) || isTransforming(def.valueType, ctx);
-    }
-    if (def.type === "pipe") {
-      if (_schema._zod.traits.has("$ZodCodec"))
-        return true;
-      return isTransforming(def.in, ctx) || isTransforming(def.out, ctx);
-    }
-    if (def.type === "object") {
-      for (const key in def.shape) {
-        if (isTransforming(def.shape[key], ctx))
-          return true;
-      }
-      return false;
-    }
-    if (def.type === "union") {
-      for (const option of def.options) {
-        if (isTransforming(option, ctx))
-          return true;
-      }
-      return false;
-    }
-    if (def.type === "tuple") {
-      for (const item of def.items) {
-        if (isTransforming(item, ctx))
-          return true;
-      }
-      if (def.rest && isTransforming(def.rest, ctx))
-        return true;
-      return false;
-    }
-    return false;
-  }
-  const createToJSONSchemaMethod = (schema, processors = {}) => (params) => {
-    const ctx = initializeContext({ ...params, processors });
-    processSchema(schema, ctx);
-    extractDefs(ctx, schema);
-    return finalize(ctx, schema);
-  };
-  const createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) => {
-    const { libraryOptions, target } = params ?? {};
-    const ctx = initializeContext({ ...libraryOptions ?? {}, target, io, processors });
-    processSchema(schema, ctx);
-    extractDefs(ctx, schema);
-    return finalize(ctx, schema);
-  };
-  const narrowMin = (agg, key, value) => {
-    if (agg[key] === void 0 || value > agg[key])
-      agg[key] = value;
-  };
-  const narrowMax = (agg, key, value) => {
-    if (agg[key] === void 0 || value < agg[key])
-      agg[key] = value;
-  };
-  const narrowBoth = (agg, value) => {
-    narrowMin(agg, "minimum", value);
-    narrowMax(agg, "maximum", value);
-  };
-  const addDivisor = (agg, value) => {
-    agg.multipleOf ?? (agg.multipleOf = []);
-    if (!agg.multipleOf.includes(value))
-      agg.multipleOf.push(value);
-  };
-  const addPattern = (agg, pattern) => {
-    agg.patterns ?? (agg.patterns = /* @__PURE__ */ new Set());
-    agg.patterns.add(pattern);
-  };
-  const intersectMime = (agg, mime) => {
-    agg.mime = agg.mime ? agg.mime.filter((m) => mime.includes(m)) : [...mime];
-  };
-  const setFormat = (agg, format) => {
-    agg.format = format;
-    if (format.includes("int"))
-      agg.isInt = true;
-  };
-  const minContributor = (agg, def) => narrowMin(agg, "minimum", def.minimum);
-  const maxContributor = (agg, def) => narrowMax(agg, "maximum", def.maximum);
-  const formatContributor = (ranges) => (agg, def) => {
-    setFormat(agg, def.format);
-    const [minimum, maximum] = ranges[def.format];
-    narrowMin(agg, "minimum", minimum);
-    narrowMax(agg, "maximum", maximum);
-  };
-  const contributors = {
-    greater_than: (agg, def) => narrowMin(agg, def.inclusive ? "minimum" : "exclusiveMinimum", def.value),
-    less_than: (agg, def) => narrowMax(agg, def.inclusive ? "maximum" : "exclusiveMaximum", def.value),
-    multiple_of: (agg, def) => addDivisor(agg, def.value),
-    number_format: formatContributor(NUMBER_FORMAT_RANGES),
-    bigint_format: formatContributor(BIGINT_FORMAT_RANGES),
-    min_length: minContributor,
-    max_length: maxContributor,
-    length_equals: (agg, def) => narrowBoth(agg, def.length),
-    min_size: minContributor,
-    max_size: maxContributor,
-    size_equals: (agg, def) => narrowBoth(agg, def.size),
-    string_format: (agg, def) => {
-      setFormat(agg, def.format);
-      if (def.pattern)
-        addPattern(agg, def.pattern);
-      if (def.format === "base64" || def.format === "base64url")
-        agg.contentEncoding = def.format;
-      if (def.local || def.precision === -1)
-        agg.laxFormat = true;
-    },
-    mime_type: (agg, def) => intersectMime(agg, def.mime)
-  };
-  function aggregateChecks(schema) {
-    const agg = {};
-    const def = schema._zod.def;
-    const list = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
-    for (const ch of list)
-      contributors[ch._zod.def.check]?.(agg, ch._zod.def);
-    const bag = schema._zod.bag;
-    if (bag.minimum !== void 0)
-      narrowMin(agg, "minimum", bag.minimum);
-    if (bag.exclusiveMinimum !== void 0)
-      narrowMin(agg, "exclusiveMinimum", bag.exclusiveMinimum);
-    if (bag.maximum !== void 0)
-      narrowMax(agg, "maximum", bag.maximum);
-    if (bag.exclusiveMaximum !== void 0)
-      narrowMax(agg, "exclusiveMaximum", bag.exclusiveMaximum);
-    if (bag.multipleOf !== void 0)
-      addDivisor(agg, bag.multipleOf);
-    if (bag.format !== void 0) {
-      agg.format ?? (agg.format = bag.format);
-      if (bag.format.includes("int"))
-        agg.isInt = true;
-    }
-    if (bag.mime)
-      intersectMime(agg, bag.mime);
-    for (const pattern of bag.patterns ?? [])
-      addPattern(agg, pattern);
-    return agg;
-  }
-  const formatMap = {
-    guid: "uuid",
-    url: "uri",
-    datetime: "date-time",
-    json_string: "json-string",
-    regex: ""
-    // do not set
-  };
-  const exactPatterns = /* @__PURE__ */ new Map([
-    [base64Charset, base64],
-    [base64urlCharset, base64url]
-  ]);
-  const exactPattern = (p) => exactPatterns.get(p) ?? p;
-  const stringProcessor = (schema, ctx, _json, _params) => {
-    const json2 = _json;
-    json2.type = "string";
-    const { minimum, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema);
-    if (typeof minimum === "number")
-      json2.minLength = minimum;
-    if (typeof maximum === "number")
-      json2.maxLength = maximum;
-    if (format) {
-      json2.format = formatMap[format] ?? format;
-      if (json2.format === "")
-        delete json2.format;
-      if (format === "time" || laxFormat) {
-        delete json2.format;
-      }
-    }
-    if (contentEncoding)
-      json2.contentEncoding = contentEncoding;
-    if (patterns && patterns.size > 0) {
-      const patternList = [...patterns].map(exactPattern);
-      if (patternList.length === 1)
-        json2.pattern = patternList[0].source;
-      else if (patternList.length > 1) {
-        json2.allOf = [
-          ...patternList.map((regex) => ({
-            ...ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0" ? { type: "string" } : {},
-            pattern: regex.source
-          }))
-        ];
-      }
-    }
-  };
-  const numberProcessor = (schema, ctx, _json, params) => {
-    const json2 = _json;
-    const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema);
-    json2.type = isInt ? "integer" : "number";
-    const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
-    const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
-    const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
-    if (exMin) {
-      if (legacy) {
-        json2.minimum = exclusiveMinimum;
-        json2.exclusiveMinimum = true;
-      } else {
-        json2.exclusiveMinimum = exclusiveMinimum;
-      }
-    } else if (typeof minimum === "number") {
-      json2.minimum = minimum;
-    }
-    if (exMax) {
-      if (legacy) {
-        json2.maximum = exclusiveMaximum;
-        json2.exclusiveMaximum = true;
-      } else {
-        json2.exclusiveMaximum = exclusiveMaximum;
-      }
-    } else if (typeof maximum === "number") {
-      json2.maximum = maximum;
-    }
-    if (multipleOf) {
-      const divisors = /* @__PURE__ */ new Set();
-      for (const divisor of multipleOf) {
-        if (Number.isFinite(divisor) && divisor !== 0)
-          divisors.add(Math.abs(divisor));
-        else
-          handleUnrepresentable(schema, ctx, json2, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
-      }
-      const [first, ...rest] = divisors;
-      if (first !== void 0)
-        json2.multipleOf = first;
-      if (rest.length)
-        json2.allOf = [...json2.allOf ?? [], ...rest.map((m) => ({ multipleOf: m }))];
-    }
-  };
-  const booleanProcessor = (_schema, _ctx, json2, _params) => {
-    json2.type = "boolean";
-  };
-  const nullProcessor = (_schema, ctx, json2, _params) => {
-    if (ctx.target === "openapi-3.0") {
-      json2.type = "string";
-      json2.nullable = true;
-      json2.enum = [null];
-    } else {
-      json2.type = "null";
-    }
-  };
-  const neverProcessor = (_schema, _ctx, json2, _params) => {
-    json2.not = {};
-  };
-  const unknownProcessor = (_schema, _ctx, _json, _params) => {
-  };
-  const enumProcessor = (schema, _ctx, json2, _params) => {
-    const def = schema._zod.def;
-    const values = getEnumValues(def.entries);
-    if (values.length === 0) {
-      json2.not = {};
-      return;
-    }
-    if (values.every((v) => typeof v === "number"))
-      json2.type = "number";
-    if (values.every((v) => typeof v === "string"))
-      json2.type = "string";
-    json2.enum = values;
-  };
-  const literalProcessor = (schema, ctx, json2, params) => {
-    const def = schema._zod.def;
-    if (def.values.length === 0) {
-      json2.not = {};
-      return;
-    }
-    const vals = [];
-    for (const val of def.values) {
-      if (val === void 0) {
-        if (handleUnrepresentable(schema, ctx, json2, params, "Literal `undefined` cannot be represented in JSON Schema"))
-          return;
-      } else if (typeof val === "bigint") {
-        if (handleUnrepresentable(schema, ctx, json2, params, "BigInt literals cannot be represented in JSON Schema"))
-          return;
-        vals.push(Number(val));
-      } else {
-        vals.push(val);
-      }
-    }
-    if (vals.length === 0) ;
-    else if (vals.length === 1) {
-      const val = vals[0];
-      json2.type = val === null ? "null" : typeof val;
-      if (ctx.target === "draft-04" || ctx.target === "openapi-3.0") {
-        json2.enum = [val];
-      } else {
-        json2.const = val;
-      }
-    } else {
-      if (vals.every((v) => typeof v === "number"))
-        json2.type = "number";
-      if (vals.every((v) => typeof v === "string"))
-        json2.type = "string";
-      if (vals.every((v) => typeof v === "boolean"))
-        json2.type = "boolean";
-      if (vals.every((v) => v === null))
-        json2.type = "null";
-      json2.enum = vals;
-    }
-  };
-  const customProcessor = (schema, ctx, json2, params) => {
-    handleUnrepresentable(schema, ctx, json2, params, "Custom types cannot be represented in JSON Schema");
-  };
-  const transformProcessor = (schema, ctx, json2, params) => {
-    handleUnrepresentable(schema, ctx, json2, params, "Transforms cannot be represented in JSON Schema");
-  };
-  const arrayProcessor = (schema, ctx, _json, params) => {
-    const json2 = _json;
-    const def = schema._zod.def;
-    const { minimum, maximum } = aggregateChecks(schema);
-    if (typeof minimum === "number")
-      json2.minItems = minimum;
-    if (typeof maximum === "number")
-      json2.maxItems = maximum;
-    json2.type = "array";
-    json2.items = processSchema(def.element, ctx, {
-      ...params,
-      path: [...params.path, "items"]
-    });
-  };
-  function inputOptin(schema) {
-    const def = schema._zod.def;
-    if (def.type === "pipe" && def.in._zod.traits.has("$ZodTransform")) {
-      return inputOptin(def.out);
-    }
-    if (def.type === "catch") {
-      return inputOptin(def.innerType);
-    }
-    return schema._zod.optin;
-  }
-  const objectProcessor = (schema, ctx, _json, params) => {
-    const json2 = _json;
-    const def = schema._zod.def;
-    const shape = def.shape;
-    const symbolKeys = Object.getOwnPropertySymbols(shape);
-    if (symbolKeys.length && handleUnrepresentable(schema, ctx, json2, params, "Symbol keys cannot be represented in JSON Schema")) {
-      return;
-    }
-    json2.type = "object";
-    json2.properties = {};
-    for (const key in shape) {
-      assignProp(json2.properties, key, processSchema(shape[key], ctx, {
-        ...params,
-        path: [...params.path, "properties", key]
-      }));
-    }
-    const requiredKeys = [];
-    for (const key of Object.keys(shape)) {
-      const field = def.shape[key];
-      if (ctx.io === "input" ? inputOptin(field) === void 0 : field._zod.optout === void 0) {
-        requiredKeys.push(key);
-      }
-    }
-    if (requiredKeys.length > 0) {
-      json2.required = requiredKeys;
-    }
-    if (def.catchall?._zod.def.type === "never") {
-      json2.additionalProperties = false;
-    } else if (!def.catchall) {
-      if (ctx.io === "output")
-        json2.additionalProperties = false;
-    } else if (def.catchall) {
-      json2.additionalProperties = processSchema(def.catchall, ctx, {
-        ...params,
-        path: [...params.path, "additionalProperties"]
-      });
-    }
-  };
-  const unionProcessor = (schema, ctx, json2, params) => {
-    const def = schema._zod.def;
-    const isExclusive = def.inclusive === false;
-    const options = def.options.map((x, i) => processSchema(x, ctx, {
-      ...params,
-      path: [...params.path, isExclusive ? "oneOf" : "anyOf", i]
-    }));
-    if (isExclusive) {
-      json2.oneOf = options;
-    } else {
-      json2.anyOf = options;
-    }
-  };
-  const intersectionProcessor = (schema, ctx, json2, params) => {
-    const def = schema._zod.def;
-    const a = processSchema(def.left, ctx, {
-      ...params,
-      path: [...params.path, "allOf", 0]
-    });
-    const b = processSchema(def.right, ctx, {
-      ...params,
-      path: [...params.path, "allOf", 1]
-    });
-    const isSimpleIntersection = (val) => "allOf" in val && Object.keys(val).length === 1;
-    const allOf = [
-      ...isSimpleIntersection(a) ? a.allOf : [a],
-      ...isSimpleIntersection(b) ? b.allOf : [b]
-    ];
-    json2.allOf = allOf;
-    ctx.intersections.push(allOf);
-  };
-  const tupleProcessor = (schema, ctx, _json, params) => {
-    const json2 = _json;
-    const def = schema._zod.def;
-    json2.type = "array";
-    const prefixPath = ctx.target === "draft-2020-12" ? "prefixItems" : "items";
-    const restPath = ctx.target === "draft-2020-12" ? "items" : ctx.target === "openapi-3.0" ? "items" : "additionalItems";
-    const prefixItems = def.items.map((x, i) => processSchema(x, ctx, {
-      ...params,
-      path: [...params.path, prefixPath, i]
-    }));
-    const rest = def.rest ? processSchema(def.rest, ctx, {
-      ...params,
-      path: [...params.path, restPath, ...ctx.target === "openapi-3.0" ? [def.items.length] : []]
-    }) : null;
-    let minItems = def.items.length;
-    while (minItems > 0) {
-      const item = def.items[minItems - 1];
-      const optional2 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
-      if (!optional2)
-        break;
-      minItems--;
-    }
-    const maxItems = def.items.length;
-    const isClosed = !def.rest;
-    if (ctx.target === "draft-2020-12") {
-      json2.prefixItems = prefixItems;
-      if (isClosed) {
-        json2.items = false;
-      } else if (rest) {
-        json2.items = rest;
-      }
-      if (minItems > 0)
-        json2.minItems = minItems;
-      if (isClosed)
-        json2.maxItems = maxItems;
-    } else if (ctx.target === "openapi-3.0") {
-      json2.items = {
-        anyOf: prefixItems
-      };
-      if (rest) {
-        json2.items.anyOf.push(rest);
-      }
-      if (minItems > 0)
-        json2.minItems = minItems;
-      if (isClosed)
-        json2.maxItems = maxItems;
-    } else {
-      json2.items = prefixItems;
-      if (isClosed) {
-        json2.additionalItems = false;
-      } else if (rest) {
-        json2.additionalItems = rest;
-      }
-      if (minItems > 0)
-        json2.minItems = minItems;
-      if (isClosed)
-        json2.maxItems = maxItems;
-    }
-    const { minimum, maximum } = aggregateChecks(schema);
-    if (typeof minimum === "number")
-      json2.minItems = minimum;
-    if (typeof maximum === "number")
-      json2.maxItems = maximum;
-  };
-  function stringifyKeyNames(bySchema, json2, visited) {
-    if (json2.$ref) {
-      if (visited.has(json2))
-        return json2;
-      visited.add(json2);
-      const def = bySchema.get(json2)?.def;
-      if (!def)
-        return json2;
-      const inlined = stringifyKeyNames(bySchema, def, visited);
-      return inlined === def ? json2 : inlined;
-    }
-    for (const keyword of ["anyOf", "oneOf"]) {
-      const branches = json2[keyword];
-      if (!Array.isArray(branches))
-        continue;
-      const mapped = branches.map((branch) => stringifyKeyNames(bySchema, branch, visited));
-      if (mapped.some((branch, i) => branch !== branches[i]))
-        json2 = { ...json2, [keyword]: mapped };
-    }
-    const types = Array.isArray(json2.type) ? json2.type : [json2.type];
-    const numericType = !types.includes("string") && types.some((t) => t === "number" || t === "integer");
-    const values = json2.enum ?? (json2.const !== void 0 ? [json2.const] : void 0);
-    if (!numericType && !values?.some((v) => typeof v === "number"))
-      return json2;
-    const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
-    if (rest.enum)
-      rest.enum = rest.enum.map((v) => typeof v === "number" ? String(v) : v);
-    else if (typeof rest.const === "number")
-      rest.const = String(rest.const);
-    if (!numericType)
-      return rest;
-    rest.type = "string";
-    if (!values)
-      rest.pattern = (types.includes("number") ? number$1 : integer).source;
-    return rest;
-  }
-  const pendingRecords = /* @__PURE__ */ new WeakMap();
-  function rewriteKeyNames(ctx) {
-    const bySchema = /* @__PURE__ */ new Map();
-    for (const entry of ctx.seen.values()) {
-      if (entry.def && !bySchema.has(entry.schema))
-        bySchema.set(entry.schema, entry);
-    }
-    const rewrites = /* @__PURE__ */ new Map();
-    for (const record2 of pendingRecords.get(ctx) ?? []) {
-      const seen = ctx.seen.get(record2);
-      const names = (seen?.def ?? seen?.schema)?.propertyNames;
-      if (!names || names === true || rewrites.has(names))
-        continue;
-      const rewritten = stringifyKeyNames(bySchema, names, /* @__PURE__ */ new Set());
-      if (rewritten !== names)
-        rewrites.set(names, rewritten);
-    }
-    if (!rewrites.size)
-      return;
-    for (const entry of ctx.seen.values()) {
-      for (const carrier of [entry.schema, entry.def]) {
-        const rewritten = carrier && rewrites.get(carrier.propertyNames);
-        if (rewritten)
-          carrier.propertyNames = rewritten;
-      }
-    }
-  }
-  const recordProcessor = (schema, ctx, _json, params) => {
-    const json2 = _json;
-    const def = schema._zod.def;
-    json2.type = "object";
-    const keyType = def.keyType;
-    const patterns = aggregateChecks(keyType).patterns;
-    if (def.mode === "loose" && patterns && patterns.size > 0) {
-      const valueSchema = processSchema(def.valueType, ctx, {
-        ...params,
-        path: [...params.path, "patternProperties", "*"]
-      });
-      json2.patternProperties = {};
-      for (const pattern of patterns) {
-        assignProp(json2.patternProperties, exactPattern(pattern).source, valueSchema);
-      }
-    } else {
-      if (ctx.target === "draft-07" || ctx.target === "draft-2020-12") {
-        json2.propertyNames = processSchema(def.keyType, ctx, {
-          ...params,
-          path: [...params.path, "propertyNames"]
-        });
-        let pending = pendingRecords.get(ctx);
-        if (!pending) {
-          pending = [];
-          pendingRecords.set(ctx, pending);
-          ctx.deferred.push(() => rewriteKeyNames(ctx));
-        }
-        pending.push(schema);
-      }
-      json2.additionalProperties = processSchema(def.valueType, ctx, {
-        ...params,
-        path: [...params.path, "additionalProperties"]
-      });
-    }
-    const keyValues = keyType._zod.values;
-    const omittableOnInput = ctx.io === "input" && inputOptin(def.valueType) !== void 0;
-    if (keyValues && !def.partial && !omittableOnInput) {
-      const validKeyValues = [...keyValues].filter((v) => typeof v === "string" || typeof v === "number");
-      if (validKeyValues.length > 0) {
-        json2.required = validKeyValues.map(String);
-      }
-    }
-  };
-  const nullableProcessor = (schema, ctx, json2, params) => {
-    const def = schema._zod.def;
-    const inner = processSchema(def.innerType, ctx, params);
-    const seen = ctx.seen.get(schema);
-    if (ctx.target === "openapi-3.0") {
-      seen.ref = def.innerType;
-      json2.nullable = true;
-    } else {
-      json2.anyOf = [inner, { type: "null" }];
-    }
-  };
-  const nonoptionalProcessor = (schema, ctx, _json, params) => {
-    const def = schema._zod.def;
-    processSchema(def.innerType, ctx, params);
-    const seen = ctx.seen.get(schema);
-    seen.ref = def.innerType;
-  };
-  const UNREPRESENTABLE_DEFAULT = /* @__PURE__ */ Symbol();
-  function serializeDefaultValue(value, schema, ctx, json2, params) {
-    let unrepresentable = false;
-    const serialized = JSON.stringify(value, (_, val) => {
-      if (typeof val !== "bigint")
-        return val;
-      unrepresentable = true;
-      return null;
-    });
-    if (!unrepresentable)
-      return JSON.parse(serialized);
-    handleUnrepresentable(schema, ctx, json2, params, "BigInt defaults cannot be represented in JSON Schema");
-    return UNREPRESENTABLE_DEFAULT;
-  }
-  const defaultProcessor = (schema, ctx, json2, params) => {
-    const def = schema._zod.def;
-    processSchema(def.innerType, ctx, params);
-    const seen = ctx.seen.get(schema);
-    seen.ref = def.innerType;
-    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
-    if (value !== UNREPRESENTABLE_DEFAULT)
-      json2.default = value;
-  };
-  const prefaultProcessor = (schema, ctx, json2, params) => {
-    const def = schema._zod.def;
-    processSchema(def.innerType, ctx, params);
-    const seen = ctx.seen.get(schema);
-    seen.ref = def.innerType;
-    if (ctx.io !== "input")
-      return;
-    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
-    if (value !== UNREPRESENTABLE_DEFAULT)
-      json2._prefault = value;
-  };
-  const catchProcessor = (schema, ctx, json2, params) => {
-    const def = schema._zod.def;
-    processSchema(def.innerType, ctx, params);
-    const seen = ctx.seen.get(schema);
-    seen.ref = def.innerType;
-    let catchValue;
-    try {
-      catchValue = def.catchValue(void 0);
-    } catch {
-      handleUnrepresentable(schema, ctx, json2, params, "Dynamic catch values are not supported in JSON Schema");
-      return;
-    }
-    json2.default = catchValue;
-  };
-  const pipeProcessor = (schema, ctx, _json, params) => {
-    const def = schema._zod.def;
-    const inIsTransform = def.in._zod.traits.has("$ZodTransform");
-    const innerType = ctx.io === "input" ? inIsTransform ? def.out : def.in : def.out;
-    processSchema(innerType, ctx, params);
-    const seen = ctx.seen.get(schema);
-    seen.ref = innerType;
-  };
-  const readonlyProcessor = (schema, ctx, json2, params) => {
-    const def = schema._zod.def;
-    processSchema(def.innerType, ctx, params);
-    const seen = ctx.seen.get(schema);
-    seen.ref = def.innerType;
-    json2.readOnly = true;
-  };
-  const optionalProcessor = (schema, ctx, _json, params) => {
-    const def = schema._zod.def;
-    processSchema(def.innerType, ctx, params);
-    const seen = ctx.seen.get(schema);
-    seen.ref = def.innerType;
-  };
-  const lazyProcessor = (schema, ctx, _json, params) => {
-    const innerType = schema._zod.innerType;
-    processSchema(innerType, ctx, params);
-    const seen = ctx.seen.get(schema);
-    seen.ref = innerType;
-  };
-  const _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
-  function _lazyMethod(proto, key, make) {
-    Object.defineProperty(proto, key, {
-      configurable: true,
-      enumerable: false,
-      get() {
-        const value = make(this);
-        Object.defineProperty(this, key, { value, configurable: true, writable: true });
-        return value;
-      },
-      set(value) {
-        Object.defineProperty(this, key, { value, configurable: true, writable: true });
-      }
-    });
-  }
-  const initializer = (inst, issues) => {
-    $ZodError.init(inst, issues);
-    inst.name = "ZodError";
-    const proto = Object.getPrototypeOf(inst);
-    if (_installedErrorProtos.has(proto))
-      return;
-    _installedErrorProtos.add(proto);
-    _lazyMethod(proto, "format", (self) => (mapper) => formatError(self, mapper));
-    _lazyMethod(proto, "flatten", (self) => (mapper) => flattenError(self, mapper));
-    _lazyMethod(proto, "addIssue", (self) => (issue2) => {
-      self.issues.push(issue2);
-      self.message = JSON.stringify(self.issues, jsonStringifyReplacer, 2);
-    });
-    _lazyMethod(proto, "addIssues", (self) => (issues2) => {
-      self.issues.push(...issues2);
-      self.message = JSON.stringify(self.issues, jsonStringifyReplacer, 2);
-    });
-    Object.defineProperty(proto, "isEmpty", {
-      configurable: true,
-      enumerable: false,
-      get() {
-        return this.issues.length === 0;
-      }
-    });
-  };
-  const ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer, void 0, {
-    Parent: Error
-  });
-  const parse = /* @__PURE__ */ _parse(ZodRealError);
-  const parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
-  const safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
-  const safeParseAsync = /* @__PURE__ */ _safeParseAsync(ZodRealError);
-  const encode = /* @__PURE__ */ _encode(ZodRealError);
-  const decode = /* @__PURE__ */ _decode(ZodRealError);
-  const encodeAsync = /* @__PURE__ */ _encodeAsync(ZodRealError);
-  const decodeAsync = /* @__PURE__ */ _decodeAsync(ZodRealError);
-  const safeEncode = /* @__PURE__ */ _safeEncode(ZodRealError);
-  const safeDecode = /* @__PURE__ */ _safeDecode(ZodRealError);
-  const safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
-  const safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
-  function _ensureDefaultLocale() {
-    if (!globalConfig.localeError)
-      config(en());
-  }
-  function _ensureDefaultMemoizer() {
-    if (!globalConfig.memoizer)
-      config({ memoizer: memoizer() });
-  }
-  const ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
-    _ensureDefaultLocale();
-    $ZodType.init(inst, def);
-    inst.def = def;
-    inst.type = def.type;
-    return inst;
-  }, {
-    check(...chks) {
-      const def = this.def;
-      return this.clone(mergeDefs(def, {
-        checks: [
-          ...def.checks ?? [],
-          ...chks.map((ch) => typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch)
-        ]
-      }), { parent: true });
-    },
-    with(...chks) {
-      return this.check(...chks);
-    },
-    clone(def, params) {
-      return clone(this, def, params);
-    },
-    brand() {
-      return this;
-    },
-    register(reg, meta) {
-      reg.add(this, meta);
-      return this;
-    },
-    refine(check, params) {
-      return this.check(refine(check, params));
-    },
-    superRefine(refinement, params) {
-      return this.check(superRefine(refinement, params));
-    },
-    overwrite(fn) {
-      return this.check(/* @__PURE__ */ _overwrite(fn));
-    },
-    optional() {
-      return optional(this);
-    },
-    exactOptional() {
-      return exactOptional(this);
-    },
-    nullable() {
-      return nullable(this);
-    },
-    nullish() {
-      return optional(nullable(this));
-    },
-    nonoptional(params) {
-      return nonoptional(this, params);
-    },
-    array() {
-      return array(this);
-    },
-    or(arg) {
-      return union([this, arg]);
-    },
-    and(arg) {
-      return intersection(this, arg);
-    },
-    transform(tx) {
-      return pipe(this, transform(tx));
-    },
-    default(d) {
-      return _default(this, d);
-    },
-    prefault(d) {
-      return prefault(this, d);
-    },
-    catch(params) {
-      return _catch(this, params);
-    },
-    pipe(target) {
-      return pipe(this, target);
-    },
-    readonly() {
-      return readonly(this);
-    },
-    describe(description) {
-      const cl = this.clone();
-      globalRegistry.add(cl, { description });
-      return cl;
-    },
-    meta(...args) {
-      if (args.length === 0)
-        return globalRegistry.get(this);
-      const cl = this.clone();
-      globalRegistry.add(cl, args[0]);
-      return cl;
-    },
-    isOptional() {
-      return this.safeParse(void 0).success;
-    },
-    isNullable() {
-      return this.safeParse(null).success;
-    },
-    apply(fn, ...args) {
-      return args.length === 0 ? fn(this) : fn(this, ...args);
-    },
-    // Overrides core's `~standard` to add `jsonSchema`. Must stay a prototype entry: redefining it per instance demotes instances to dictionary mode.
-    get "~standard"() {
-      return hide(this, "~standard", {
-        ...standardProps(this),
-        jsonSchema: {
-          input: createStandardJSONSchemaMethod(this, "input"),
-          output: createStandardJSONSchemaMethod(this, "output")
-        }
-      });
-    },
-    set "~standard"(value) {
-      own(this, "~standard", value);
-    },
-    parse: function _parse2(data, params) {
-      return parse(this, data, params, { callee: _parse2 });
-    },
-    parseAsync: async function _parseAsync2(data, params) {
-      return await parseAsync(this, data, params, { callee: _parseAsync2 });
-    },
-    safeParse(data, params) {
-      return safeParse(this, data, params);
-    },
-    async safeParseAsync(data, params) {
-      return safeParseAsync(this, data, params);
-    },
-    // `spa` is an alias: same function object as `safeParseAsync`, as before.
-    get spa() {
-      return this?.safeParseAsync;
-    },
-    set spa(value) {
-      own(this, "spa", value);
-    },
-    validate(data, params) {
-      return validate(this, data, params);
-    },
-    validateAsync(data, params) {
-      return validateAsync$1(this, data, params);
-    },
-    encode: function _encode2(data, params) {
-      return encode(this, data, params, { callee: _encode2 });
-    },
-    decode: function _decode2(data, params) {
-      return decode(this, data, params, { callee: _decode2 });
-    },
-    encodeAsync: async function _encodeAsync2(data, params) {
-      return await encodeAsync(this, data, params, { callee: _encodeAsync2 });
-    },
-    decodeAsync: async function _decodeAsync2(data, params) {
-      return await decodeAsync(this, data, params, { callee: _decodeAsync2 });
-    },
-    safeEncode(data, params) {
-      return safeEncode(this, data, params);
-    },
-    safeDecode(data, params) {
-      return safeDecode(this, data, params);
-    },
-    async safeEncodeAsync(data, params) {
-      return safeEncodeAsync(this, data, params);
-    },
-    async safeDecodeAsync(data, params) {
-      return safeDecodeAsync(this, data, params);
-    },
-    toJSONSchema(params) {
-      return createToJSONSchemaMethod(this, {})(params);
-    },
-    // Reads through to the registry on every access, so it must not cache.
-    get description() {
-      return globalRegistry.get(this)?.description;
-    },
-    // No setter: `schema._def = x` throws, as it did when `_def` was a non-writable own property.
-    get _def() {
-      return this._zod.def;
-    }
-  });
-  const _ZodString = /* @__PURE__ */ $constructor(
-    "_ZodString",
-    (inst, def) => {
-      $ZodString.init(inst, def);
-      ZodType.init(inst, def);
-      inst._zod.processJSONSchema = (ctx, json2, params) => stringProcessor(inst, ctx, json2);
-    },
-    /* @__PURE__ */ derived({
-      format: (inst) => aggregateChecks(inst).format ?? null,
-      minLength: (inst) => aggregateChecks(inst).minimum ?? null,
-      maxLength: (inst) => aggregateChecks(inst).maximum ?? null
-    }, {
-      regex(...args) {
-        return this.check(/* @__PURE__ */ _regex(...args));
-      },
-      includes(...args) {
-        return this.check(/* @__PURE__ */ _includes(...args));
-      },
-      startsWith(...args) {
-        return this.check(/* @__PURE__ */ _startsWith(...args));
-      },
-      endsWith(...args) {
-        return this.check(/* @__PURE__ */ _endsWith(...args));
-      },
-      min(...args) {
-        return this.check(/* @__PURE__ */ _minLength(...args));
-      },
-      max(...args) {
-        return this.check(/* @__PURE__ */ _maxLength(...args));
-      },
-      length(...args) {
-        return this.check(/* @__PURE__ */ _length(...args));
-      },
-      nonempty(...args) {
-        return this.check(/* @__PURE__ */ _minLength(1, ...args));
-      },
-      lowercase(params) {
-        return this.check(/* @__PURE__ */ _lowercase(params));
-      },
-      uppercase(params) {
-        return this.check(/* @__PURE__ */ _uppercase(params));
-      },
-      trim() {
-        return this.check(/* @__PURE__ */ _trim());
-      },
-      normalize(...args) {
-        return this.check(/* @__PURE__ */ _normalize(...args));
-      },
-      toLowerCase() {
-        return this.check(/* @__PURE__ */ _toLowerCase());
-      },
-      toUpperCase() {
-        return this.check(/* @__PURE__ */ _toUpperCase());
-      },
-      slugify() {
-        return this.check(/* @__PURE__ */ _slugify());
-      }
-    })
-  );
-  const ZodString = /* @__PURE__ */ $constructor("ZodString", (inst, def) => {
-    $ZodString.init(inst, def);
-    _ZodString.init(inst, def);
-  }, {
-    email(params) {
-      return this.check(/* @__PURE__ */ _email(ZodEmail, params));
-    },
-    url(params) {
-      return this.check(/* @__PURE__ */ _url(ZodURL, params));
-    },
-    jwt(params) {
-      return this.check(/* @__PURE__ */ _jwt(ZodJWT, params));
-    },
-    emoji(params) {
-      return this.check(/* @__PURE__ */ _emoji(ZodEmoji, params));
-    },
-    guid(params) {
-      return this.check(/* @__PURE__ */ _guid(ZodGUID, params));
-    },
-    uuid(params) {
-      return this.check(/* @__PURE__ */ _uuid(ZodUUID, params));
-    },
-    uuidv4(params) {
-      return this.check(/* @__PURE__ */ _uuidv4(ZodUUID, params));
-    },
-    uuidv6(params) {
-      return this.check(/* @__PURE__ */ _uuidv6(ZodUUID, params));
-    },
-    uuidv7(params) {
-      return this.check(/* @__PURE__ */ _uuidv7(ZodUUID, params));
-    },
-    nanoid(params) {
-      return this.check(/* @__PURE__ */ _nanoid(ZodNanoID, params));
-    },
-    cuid(params) {
-      return this.check(/* @__PURE__ */ _cuid(ZodCUID, params));
-    },
-    cuid2(params) {
-      return this.check(/* @__PURE__ */ _cuid2(ZodCUID2, params));
-    },
-    ulid(params) {
-      return this.check(/* @__PURE__ */ _ulid(ZodULID, params));
-    },
-    base64(params) {
-      return this.check(/* @__PURE__ */ _base64(ZodBase64, params));
-    },
-    base64url(params) {
-      return this.check(/* @__PURE__ */ _base64url(ZodBase64URL, params));
-    },
-    xid(params) {
-      return this.check(/* @__PURE__ */ _xid(ZodXID, params));
-    },
-    ksuid(params) {
-      return this.check(/* @__PURE__ */ _ksuid(ZodKSUID, params));
-    },
-    ipv4(params) {
-      return this.check(/* @__PURE__ */ _ipv4(ZodIPv4, params));
-    },
-    ipv6(params) {
-      return this.check(/* @__PURE__ */ _ipv6(ZodIPv6, params));
-    },
-    cidrv4(params) {
-      return this.check(/* @__PURE__ */ _cidrv4(ZodCIDRv4, params));
-    },
-    cidrv6(params) {
-      return this.check(/* @__PURE__ */ _cidrv6(ZodCIDRv6, params));
-    },
-    e164(params) {
-      return this.check(/* @__PURE__ */ _e164(ZodE164, params));
-    },
-    datetime(params) {
-      return this.check(/* @__PURE__ */ _isoDateTime(ZodISODateTime, params));
-    },
-    date(params) {
-      return this.check(/* @__PURE__ */ _isoDate(ZodISODate, params));
-    },
-    time(params) {
-      return this.check(/* @__PURE__ */ _isoTime(ZodISOTime, params));
-    },
-    duration(params) {
-      return this.check(/* @__PURE__ */ _isoDuration(ZodISODuration, params));
-    }
-  });
-  function string(params) {
-    return /* @__PURE__ */ _string(ZodString, params);
-  }
-  const ZodStringFormat = /* @__PURE__ */ $constructor("ZodStringFormat", (inst, def) => {
-    $ZodStringFormat.init(inst, def);
-    _ZodString.init(inst, def);
-  });
-  const ZodISODateTime = /* @__PURE__ */ $constructor("ZodISODateTime", (inst, def) => {
-    $ZodISODateTime.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodISODate = /* @__PURE__ */ $constructor("ZodISODate", (inst, def) => {
-    $ZodISODate.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodISOTime = /* @__PURE__ */ $constructor("ZodISOTime", (inst, def) => {
-    $ZodISOTime.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodISODuration = /* @__PURE__ */ $constructor("ZodISODuration", (inst, def) => {
-    $ZodISODuration.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodEmail = /* @__PURE__ */ $constructor("ZodEmail", (inst, def) => {
-    $ZodEmail.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodGUID = /* @__PURE__ */ $constructor("ZodGUID", (inst, def) => {
-    $ZodGUID.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodUUID = /* @__PURE__ */ $constructor("ZodUUID", (inst, def) => {
-    $ZodUUID.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  function uuid(params) {
-    return /* @__PURE__ */ _uuid(ZodUUID, params);
-  }
-  const ZodURL = /* @__PURE__ */ $constructor("ZodURL", (inst, def) => {
-    $ZodURL.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodEmoji = /* @__PURE__ */ $constructor("ZodEmoji", (inst, def) => {
-    $ZodEmoji.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodNanoID = /* @__PURE__ */ $constructor("ZodNanoID", (inst, def) => {
-    $ZodNanoID.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodCUID = /* @__PURE__ */ $constructor("ZodCUID", (inst, def) => {
-    $ZodCUID.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodCUID2 = /* @__PURE__ */ $constructor("ZodCUID2", (inst, def) => {
-    $ZodCUID2.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodULID = /* @__PURE__ */ $constructor("ZodULID", (inst, def) => {
-    $ZodULID.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodXID = /* @__PURE__ */ $constructor("ZodXID", (inst, def) => {
-    $ZodXID.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodKSUID = /* @__PURE__ */ $constructor("ZodKSUID", (inst, def) => {
-    $ZodKSUID.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodIPv4 = /* @__PURE__ */ $constructor("ZodIPv4", (inst, def) => {
-    $ZodIPv4.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodIPv6 = /* @__PURE__ */ $constructor("ZodIPv6", (inst, def) => {
-    $ZodIPv6.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodCIDRv4 = /* @__PURE__ */ $constructor("ZodCIDRv4", (inst, def) => {
-    $ZodCIDRv4.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodCIDRv6 = /* @__PURE__ */ $constructor("ZodCIDRv6", (inst, def) => {
-    $ZodCIDRv6.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodBase64 = /* @__PURE__ */ $constructor("ZodBase64", (inst, def) => {
-    $ZodBase64.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodBase64URL = /* @__PURE__ */ $constructor("ZodBase64URL", (inst, def) => {
-    $ZodBase64URL.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodE164 = /* @__PURE__ */ $constructor("ZodE164", (inst, def) => {
-    $ZodE164.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodJWT = /* @__PURE__ */ $constructor("ZodJWT", (inst, def) => {
-    $ZodJWT.init(inst, def);
-    ZodStringFormat.init(inst, def);
-  });
-  const ZodNumber = /* @__PURE__ */ $constructor(
-    "ZodNumber",
-    (inst, def) => {
-      $ZodNumber.init(inst, def);
-      ZodType.init(inst, def);
-      inst._zod.processJSONSchema = (ctx, json2, params) => numberProcessor(inst, ctx, json2, params);
-      inst.isFinite = true;
-    },
-    /* @__PURE__ */ derived({
-      minValue: (inst) => {
-        const { minimum, exclusiveMinimum } = aggregateChecks(inst);
-        return Math.max(minimum ?? Number.NEGATIVE_INFINITY, exclusiveMinimum ?? Number.NEGATIVE_INFINITY);
-      },
-      maxValue: (inst) => {
-        const { maximum, exclusiveMaximum } = aggregateChecks(inst);
-        return Math.min(maximum ?? Number.POSITIVE_INFINITY, exclusiveMaximum ?? Number.POSITIVE_INFINITY);
-      },
-      isInt: (inst) => {
-        const { isInt, multipleOf } = aggregateChecks(inst);
-        return !!isInt || !!multipleOf?.some(Number.isSafeInteger);
-      },
-      format: (inst) => aggregateChecks(inst).format ?? null
-    }, {
-      gt(value, params) {
-        return this.check(/* @__PURE__ */ _gt(value, params));
-      },
-      gte(value, params) {
-        return this.check(/* @__PURE__ */ _gte(value, params));
-      },
-      min(value, params) {
-        return this.check(/* @__PURE__ */ _gte(value, params));
-      },
-      lt(value, params) {
-        return this.check(/* @__PURE__ */ _lt(value, params));
-      },
-      lte(value, params) {
-        return this.check(/* @__PURE__ */ _lte(value, params));
-      },
-      max(value, params) {
-        return this.check(/* @__PURE__ */ _lte(value, params));
-      },
-      int(params) {
-        return this.check(int(params));
-      },
-      safe(params) {
-        return this.check(int(params));
-      },
-      positive(params) {
-        return this.check(/* @__PURE__ */ _gt(0, params));
-      },
-      nonnegative(params) {
-        return this.check(/* @__PURE__ */ _gte(0, params));
-      },
-      negative(params) {
-        return this.check(/* @__PURE__ */ _lt(0, params));
-      },
-      nonpositive(params) {
-        return this.check(/* @__PURE__ */ _lte(0, params));
-      },
-      multipleOf(value, params) {
-        return this.check(/* @__PURE__ */ _multipleOf(value, params));
-      },
-      step(value, params) {
-        return this.check(/* @__PURE__ */ _multipleOf(value, params));
-      },
-      finite() {
-        return this;
-      }
-    })
-  );
-  function number(params) {
-    return /* @__PURE__ */ _number(ZodNumber, params);
-  }
-  const ZodNumberFormat = /* @__PURE__ */ $constructor("ZodNumberFormat", (inst, def) => {
-    $ZodNumberFormat.init(inst, def);
-    ZodNumber.init(inst, def);
-  });
-  function int(params) {
-    return /* @__PURE__ */ _int(ZodNumberFormat, params);
-  }
-  const ZodBoolean = /* @__PURE__ */ $constructor("ZodBoolean", (inst, def) => {
-    $ZodBoolean.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => booleanProcessor(inst, ctx, json2);
-  });
-  function boolean(params) {
-    return /* @__PURE__ */ _boolean(ZodBoolean, params);
-  }
-  const ZodNull = /* @__PURE__ */ $constructor("ZodNull", (inst, def) => {
-    $ZodNull.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => nullProcessor(inst, ctx, json2);
-  });
-  function _null(params) {
-    return /* @__PURE__ */ _null$1(ZodNull, params);
-  }
-  const ZodUnknown = /* @__PURE__ */ $constructor("ZodUnknown", (inst, def) => {
-    $ZodUnknown.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => unknownProcessor();
-  });
-  function unknown() {
-    return /* @__PURE__ */ _unknown(ZodUnknown);
-  }
-  const ZodNever = /* @__PURE__ */ $constructor("ZodNever", (inst, def) => {
-    $ZodNever.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => neverProcessor(inst, ctx, json2);
-  });
-  function never(params) {
-    return /* @__PURE__ */ _never(ZodNever, params);
-  }
-  const ZodArray = /* @__PURE__ */ $constructor("ZodArray", (inst, def) => {
-    _ensureDefaultMemoizer();
-    $ZodArray.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => arrayProcessor(inst, ctx, json2, params);
-    inst.element = def.element;
-  }, {
-    min(n, params) {
-      return this.check(/* @__PURE__ */ _minLength(n, params));
-    },
-    nonempty(params) {
-      return this.check(/* @__PURE__ */ _minLength(1, params));
-    },
-    max(n, params) {
-      return this.check(/* @__PURE__ */ _maxLength(n, params));
-    },
-    length(n, params) {
-      return this.check(/* @__PURE__ */ _length(n, params));
-    },
-    unwrap() {
-      return this.element;
-    }
-  });
-  function array(element, params) {
-    return /* @__PURE__ */ _array(ZodArray, element, params);
-  }
-  const ZodObject = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
-    _ensureDefaultMemoizer();
-    $ZodObjectJIT.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => objectProcessor(inst, ctx, json2, params);
-    installLazyProp(inst, "shape", (self) => self._zod.def.shape, false);
-  }, {
-    keyof() {
-      return _enum(Object.keys(this._zod.def.shape));
-    },
-    catchall(catchall) {
-      return this.clone(mergeDefs(this._zod.def, { catchall }));
-    },
-    passthrough() {
-      return this.clone(mergeDefs(this._zod.def, { catchall: unknown() }));
-    },
-    loose() {
-      return this.clone(mergeDefs(this._zod.def, { catchall: unknown() }));
-    },
-    strict() {
-      return this.clone(mergeDefs(this._zod.def, { catchall: never() }));
-    },
-    strip() {
-      return this.clone(mergeDefs(this._zod.def, { catchall: void 0 }));
-    },
-    extend(incoming) {
-      return extend(this, incoming);
-    },
-    safeExtend(incoming) {
-      return safeExtend(this, incoming);
-    },
-    merge(other) {
-      return merge(this, other);
-    },
-    pick(mask) {
-      return pick(this, mask);
-    },
-    omit(mask) {
-      return omit(this, mask);
-    },
-    partial(...args) {
-      return partial(ZodOptional, this, args[0]);
-    },
-    exactPartial(...args) {
-      return partial(ZodExactOptional, this, args[0], "exactPartial");
-    },
-    required(...args) {
-      return required(ZodNonOptional, this, args[0]);
-    }
-  });
-  function object(shape, params) {
-    const def = {
-      type: "object",
-      shape: shape ?? {},
-      ...normalizeParams(params)
-    };
-    return new ZodObject(def);
-  }
-  function strictObject(shape, params) {
-    return new ZodObject({
-      type: "object",
-      shape,
-      catchall: never(),
-      ...normalizeParams(params)
-    });
-  }
-  const ZodUnion = /* @__PURE__ */ $constructor("ZodUnion", (inst, def) => {
-    $ZodUnion.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => unionProcessor(inst, ctx, json2, params);
-    inst.options = def.options;
-  });
-  function union(options, params) {
-    return new ZodUnion({
-      type: "union",
-      options,
-      ...normalizeParams(params)
-    });
-  }
-  const ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("ZodDiscriminatedUnion", (inst, def) => {
-    ZodUnion.init(inst, def);
-    $ZodDiscriminatedUnion.init(inst, def);
-  });
-  function discriminatedUnion(discriminator, options, params) {
-    return new ZodDiscriminatedUnion({
-      type: "union",
-      options,
-      discriminator,
-      ...normalizeParams(params)
-    });
-  }
-  const ZodIntersection = /* @__PURE__ */ $constructor("ZodIntersection", (inst, def) => {
-    $ZodIntersection.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => intersectionProcessor(inst, ctx, json2, params);
-  });
-  function intersection(left, right) {
-    return new ZodIntersection({
-      type: "intersection",
-      left,
-      right
-    });
-  }
-  const ZodTuple = /* @__PURE__ */ $constructor("ZodTuple", (inst, def) => {
-    _ensureDefaultMemoizer();
-    $ZodTuple.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => tupleProcessor(inst, ctx, json2, params);
-  }, {
-    rest(rest) {
-      return this.clone({
-        ...this._zod.def,
-        rest
-      });
-    },
-    partial() {
-      const def = this._zod.def;
-      if (def.checks?.length)
-        throw new Error(".partial() cannot be used on tuple schemas containing refinements");
-      return this.clone({
-        ...def,
-        items: def.items.map((item) => new ZodOptional({ type: "optional", innerType: item }))
-      });
-    }
-  });
-  function tuple(items, _paramsOrRest, _params) {
-    const hasRest = _paramsOrRest instanceof $ZodType;
-    const params = hasRest ? _params : _paramsOrRest;
-    const rest = hasRest ? _paramsOrRest : null;
-    return new ZodTuple({
-      type: "tuple",
-      items,
-      rest,
-      ...normalizeParams(params)
-    });
-  }
-  const ZodRecord = /* @__PURE__ */ $constructor("ZodRecord", (inst, def) => {
-    _ensureDefaultMemoizer();
-    $ZodRecord.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => recordProcessor(inst, ctx, json2, params);
-    inst.keyType = def.keyType;
-    inst.valueType = def.valueType;
-  });
-  function record(keyType, valueType, params) {
-    if (!valueType || !valueType._zod) {
-      return new ZodRecord({
-        type: "record",
-        keyType: string(),
-        valueType: keyType,
-        ...normalizeParams(valueType)
-      });
-    }
-    return new ZodRecord({
-      type: "record",
-      keyType,
-      valueType,
-      ...normalizeParams(params)
-    });
-  }
-  function partialRecord(keyType, valueType, params) {
-    return new ZodRecord({
-      type: "record",
-      keyType,
-      valueType,
-      ...normalizeParams(params),
-      partial: true
-    });
-  }
-  const ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
-    $ZodEnum.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => enumProcessor(inst, ctx, json2);
-    inst.enum = def.entries;
-    inst.options = [...inst._zod.values];
-    const keys = new Set(Object.keys(def.entries));
-    inst.extract = (values, params) => {
-      const newEntries = {};
-      for (const value of values) {
-        if (keys.has(value)) {
-          newEntries[value] = def.entries[value];
-        } else
-          throw new Error(`Key ${value} not found in enum`);
-      }
-      return new ZodEnum({
-        ...def,
-        checks: [],
-        ...normalizeParams(params),
-        entries: newEntries
-      });
-    };
-    inst.exclude = (values, params) => {
-      const newEntries = { ...def.entries };
-      for (const value of values) {
-        if (keys.has(value)) {
-          delete newEntries[value];
-        } else
-          throw new Error(`Key ${value} not found in enum`);
-      }
-      return new ZodEnum({
-        ...def,
-        checks: [],
-        ...normalizeParams(params),
-        entries: newEntries
-      });
-    };
-  });
-  function _enum(values, params) {
-    const entries = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
-    return new ZodEnum({
-      type: "enum",
-      entries,
-      ...normalizeParams(params)
-    });
-  }
-  const ZodLiteral = /* @__PURE__ */ $constructor("ZodLiteral", (inst, def) => {
-    $ZodLiteral.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => literalProcessor(inst, ctx, json2, params);
-    inst.values = new Set(def.values);
-    Object.defineProperty(inst, "value", {
-      get() {
-        if (def.values.length > 1) {
-          throw new Error("This schema contains multiple valid literal values. Use `.values` instead.");
-        }
-        return def.values[0];
-      }
-    });
-  });
-  function literal(value, params) {
-    return new ZodLiteral({
-      type: "literal",
-      values: Array.isArray(value) ? value : [value],
-      ...normalizeParams(params)
-    });
-  }
-  const ZodTransform = /* @__PURE__ */ $constructor("ZodTransform", (inst, def) => {
-    _ensureDefaultMemoizer();
-    $ZodTransform.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => transformProcessor(inst, ctx, json2, params);
-    inst._zod.parse = (payload, _ctx) => {
-      if (_ctx.direction === "backward") {
-        throw new $ZodEncodeError(inst.constructor.name);
-      }
-      payload.addIssue = (issue$1) => {
-        if (typeof issue$1 === "string") {
-          payload.issues.push(issue(issue$1, payload.value, def));
-        } else {
-          const _issue = issue$1;
-          if (_issue.fatal)
-            _issue.continue = false;
-          _issue.code ?? (_issue.code = "custom");
-          if (!("input" in _issue))
-            _issue.input = payload.value;
-          _issue.inst ?? (_issue.inst = inst);
-          payload.issues.push(issue(_issue));
-        }
-      };
-      const output = def.transform(payload.value, payload);
-      if (output instanceof Promise) {
-        return output.then((output2) => {
-          payload.value = output2;
-          return payload;
-        });
-      }
-      payload.value = output;
-      return payload;
-    };
-  });
-  function transform(fn) {
-    return new ZodTransform({
-      type: "transform",
-      transform: fn
-    });
-  }
-  const ZodOptional = /* @__PURE__ */ $constructor("ZodOptional", (inst, def) => {
-    $ZodOptional.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => optionalProcessor(inst, ctx, json2, params);
-    inst.unwrap = () => inst._zod.def.innerType;
-  });
-  function optional(innerType) {
-    return new ZodOptional({
-      type: "optional",
-      innerType
-    });
-  }
-  const ZodExactOptional = /* @__PURE__ */ $constructor("ZodExactOptional", (inst, def) => {
-    $ZodExactOptional.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => optionalProcessor(inst, ctx, json2, params);
-    inst.unwrap = () => inst._zod.def.innerType;
-  });
-  function exactOptional(innerType) {
-    return new ZodExactOptional({
-      type: "optional",
-      innerType
-    });
-  }
-  const ZodNullable = /* @__PURE__ */ $constructor("ZodNullable", (inst, def) => {
-    $ZodNullable.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => nullableProcessor(inst, ctx, json2, params);
-    inst.unwrap = () => inst._zod.def.innerType;
-  });
-  function nullable(innerType) {
-    return new ZodNullable({
-      type: "nullable",
-      innerType
-    });
-  }
-  const ZodDefault = /* @__PURE__ */ $constructor("ZodDefault", (inst, def) => {
-    $ZodDefault.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => defaultProcessor(inst, ctx, json2, params);
-    inst.unwrap = () => inst._zod.def.innerType;
-    inst.removeDefault = inst.unwrap;
-  });
-  function _default(innerType, defaultValue) {
-    return new ZodDefault({
-      type: "default",
-      innerType,
-      get defaultValue() {
-        return typeof defaultValue === "function" ? defaultValue() : shallowClone(defaultValue);
-      }
-    });
-  }
-  const ZodPrefault = /* @__PURE__ */ $constructor("ZodPrefault", (inst, def) => {
-    $ZodPrefault.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => prefaultProcessor(inst, ctx, json2, params);
-    inst.unwrap = () => inst._zod.def.innerType;
-  });
-  function prefault(innerType, defaultValue) {
-    return new ZodPrefault({
-      type: "prefault",
-      innerType,
-      get defaultValue() {
-        return typeof defaultValue === "function" ? defaultValue() : shallowClone(defaultValue);
-      }
-    });
-  }
-  const ZodNonOptional = /* @__PURE__ */ $constructor("ZodNonOptional", (inst, def) => {
-    $ZodNonOptional.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => nonoptionalProcessor(inst, ctx, json2, params);
-    inst.unwrap = () => inst._zod.def.innerType;
-  });
-  function nonoptional(innerType, params) {
-    return new ZodNonOptional({
-      type: "nonoptional",
-      innerType,
-      ...normalizeParams(params)
-    });
-  }
-  const ZodCatch = /* @__PURE__ */ $constructor("ZodCatch", (inst, def) => {
-    $ZodCatch.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => catchProcessor(inst, ctx, json2, params);
-    inst.unwrap = () => inst._zod.def.innerType;
-    inst.removeCatch = inst.unwrap;
-  });
-  function _catch(innerType, catchValue) {
-    return new ZodCatch({
-      type: "catch",
-      innerType,
-      catchValue: typeof catchValue === "function" ? catchValue : constantCatch(catchValue)
-    });
-  }
-  const ZodPipe = /* @__PURE__ */ $constructor("ZodPipe", (inst, def) => {
-    $ZodPipe.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => pipeProcessor(inst, ctx, json2, params);
-    inst.in = def.in;
-    inst.out = def.out;
-  });
-  function pipe(in_, out) {
-    return new ZodPipe({
-      type: "pipe",
-      in: in_,
-      out
-      // ...util.normalizeParams(params),
-    });
-  }
-  const ZodReadonly = /* @__PURE__ */ $constructor("ZodReadonly", (inst, def) => {
-    $ZodReadonly.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => readonlyProcessor(inst, ctx, json2, params);
-    inst.unwrap = () => inst._zod.def.innerType;
-  });
-  function readonly(innerType) {
-    return new ZodReadonly({
-      type: "readonly",
-      innerType
-    });
-  }
-  const ZodLazy = /* @__PURE__ */ $constructor("ZodLazy", (inst, def) => {
-    $ZodLazy.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => lazyProcessor(inst, ctx, json2, params);
-    inst.unwrap = () => inst._zod.def.getter();
-  });
-  function lazy(getter) {
-    return new ZodLazy({
-      type: "lazy",
-      getter
-    });
-  }
-  const ZodCustom = /* @__PURE__ */ $constructor("ZodCustom", (inst, def) => {
-    $ZodCustom.init(inst, def);
-    ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json2, params) => customProcessor(inst, ctx, json2, params);
-  });
-  function refine(fn, _params = {}) {
-    return /* @__PURE__ */ _refine(ZodCustom, fn, _params);
-  }
-  function superRefine(fn, params) {
-    return /* @__PURE__ */ _superRefine(fn, params);
-  }
-  const ZodInstanceOf = /* @__PURE__ */ $constructor("ZodInstanceOf", (inst, def) => {
-    ZodCustom.init(inst, def);
-  }, {
-    properties(shape, params) {
-      return this.check(/* @__PURE__ */ _properties(shape, params));
-    }
-  });
-  function _instanceof(cls, params = {}) {
-    const inst = new ZodInstanceOf({
-      type: "custom",
-      check: "custom",
-      fn: (data) => data instanceof cls,
-      abort: true,
-      ...normalizeParams(params)
-    });
-    inst._zod.bag.Class = cls;
-    inst._zod.check = (payload) => {
-      if (!(payload.value instanceof cls)) {
-        payload.issues.push({
-          code: "invalid_type",
-          expected: cls.name,
-          input: payload.value,
-          inst,
-          path: [...inst._zod.def.path ?? []]
-        });
-      }
-    };
-    return inst;
-  }
-  function json(params) {
-    const jsonSchema = lazy(() => {
-      return union([string(params), number(), boolean(), _null(), array(jsonSchema), record(string(), jsonSchema)]);
-    });
-    return jsonSchema;
-  }
-  function datetime(params) {
-    return /* @__PURE__ */ _isoDateTime(ZodISODateTime, params);
   }
   function formatNumber(value, options) {
     return value.toLocaleString(languageLocale(), options);
@@ -8308,6 +1909,7671 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${days} at ${times}`;
   }
+  function commandAllowanceBudget() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين ميزانية إنفاق`;
+      case "cs":
+        return `Nastavit rozpočet výdajů`;
+      case "de":
+        return `Ausgabenbudget festlegen`;
+      case "es":
+        return `Configurar un presupuesto de gasto`;
+      case "fr":
+        return `Définir un budget de dépenses`;
+      case "ja":
+        return `支出予算を設定`;
+      case "ko":
+        return `지출 예산 설정`;
+      case "pl":
+        return `Ustaw budżet wydatków`;
+      case "pt-BR":
+        return `Definir um orçamento de gastos`;
+      case "ru":
+        return `Задать бюджет расходов`;
+      case "vi":
+        return `Đặt ngân sách chi tiêu`;
+      case "zh-Hans":
+        return `设置支出预算`;
+      case "zh-Hant":
+        return `設定支出預算`;
+      case "en-XA":
+        return `[Šéţ á šþéñðîñĝ ƀûðĝéţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a spending budget‬`;
+    }
+    return `Set a spending budget`;
+  }
+  function commandAllowanceBudgetWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock`;
+      case "cs":
+        return `rozpočet, výdaje, náklady, dolary, peníze, limit, platba, OpenRouter, Bedrock`;
+      case "de":
+        return `Budget, ausgeben, Kosten, Dollar, Geld, Limit, bezahlen, OpenRouter, Bedrock`;
+      case "es":
+        return `presupuesto, gasto, costo, dólares, dinero, límite, pagar, OpenRouter, Bedrock`;
+      case "fr":
+        return `budget, dépense, coût, dollars, argent, limite, payer, OpenRouter, Bedrock`;
+      case "ja":
+        return `予算, 支出, コスト, ドル, お金, 上限, 支払い, OpenRouter, Bedrock`;
+      case "ko":
+        return `예산, 지출, 비용, 달러, 돈, 제한, 결제, OpenRouter, Bedrock`;
+      case "pl":
+        return `budżet, wydatki, koszt, dolary, pieniądze, limit, płatność, OpenRouter, Bedrock`;
+      case "pt-BR":
+        return `orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock`;
+      case "ru":
+        return `бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock`;
+      case "vi":
+        return `ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock`;
+      case "zh-Hans":
+        return `预算, 支出, 费用, 美元, 钱, 限制, 付费, OpenRouter, Bedrock`;
+      case "zh-Hant":
+        return `預算, 支出, 費用, 美元, 錢, 上限, 付費, OpenRouter, Bedrock`;
+      case "en-XA":
+        return `[ƀûðĝéţ, šþéñð, çöšţ, ðöļļáŕš, ɱöñéý, ļîɱîţ, þáý, ÖþéñŔöûţéŕ, Ɓéðŕöçķ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock‬`;
+    }
+    return `budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock`;
+  }
+  function commandAllowanceReader() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين قارئ الرصيد`;
+      case "cs":
+        return `Nastavit čtečku limitu`;
+      case "de":
+        return `Kontingent-Leser festlegen`;
+      case "es":
+        return `Configurar un lector de asignación`;
+      case "fr":
+        return `Définir un lecteur d’allocation`;
+      case "ja":
+        return `利用枠リーダーを設定`;
+      case "ko":
+        return `한도 리더 설정`;
+      case "pl":
+        return `Ustaw odczyt limitu`;
+      case "pt-BR":
+        return `Definir um leitor de franquia`;
+      case "ru":
+        return `Настроить чтение лимита`;
+      case "vi":
+        return `Đặt trình đọc hạn mức`;
+      case "zh-Hans":
+        return `设置额度读取器`;
+      case "zh-Hant":
+        return `設定額度讀取器`;
+      case "en-XA":
+        return `[Šéţ áñ áļļöŵáñçé ŕéáðéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set an allowance reader‬`;
+    }
+    return `Set an allowance reader`;
+  }
+  function commandAllowanceReaderWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حصة, مركز, بوابة, استخدام, حد, أمر, قياس`;
+      case "cs":
+        return `kvóta, hub, brána, využití, limit, příkaz, měřit`;
+      case "de":
+        return `Kontingent, Hub, Gateway, Nutzung, Limit, Befehl, messen`;
+      case "es":
+        return `cuota, hub, gateway, uso, límite, comando, medir`;
+      case "fr":
+        return `quota, hub, passerelle, utilisation, limite, commande, mesurer`;
+      case "ja":
+        return `利用枠, ハブ, ゲートウェイ, 使用量, 上限, コマンド, 測定`;
+      case "ko":
+        return `한도, 허브, 게이트웨이, 사용량, 제한, 명령, 측정`;
+      case "pl":
+        return `limit, hub, brama, gateway, użycie, polecenie, pomiar, odczyt`;
+      case "pt-BR":
+        return `cota, hub, gateway, uso, limite, comando, medir`;
+      case "ru":
+        return `квота, хаб, шлюз, использование, лимит, команда, измерить`;
+      case "vi":
+        return `hạn mức, hub, cổng kết nối, sử dụng, giới hạn, lệnh, đo`;
+      case "zh-Hans":
+        return `额度, 中心, 网关, 用量, 限制, 命令, 测量`;
+      case "zh-Hant":
+        return `額度, 中心, 閘道, 用量, 限制, 指令, 測量`;
+      case "en-XA":
+        return `[ǫûöţá, ĥûƀ, ĝáţéŵáý, ûšáĝé, ļîɱîţ, çöɱɱáñð, ɱéášûŕé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮quota, hub, gateway, usage, limit, command, measure‬`;
+    }
+    return `quota, hub, gateway, usage, limit, command, measure`;
+  }
+  function commandAllowanceRecheck() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة التحقق من الرصيد`;
+      case "cs":
+        return `Znovu načíst limit`;
+      case "de":
+        return `Kontingent erneut prüfen`;
+      case "es":
+        return `Volver a consultar la asignación`;
+      case "fr":
+        return `Revérifier l’allocation`;
+      case "ja":
+        return `利用枠を再確認`;
+      case "ko":
+        return `사용 한도 다시 확인`;
+      case "pl":
+        return `Sprawdź limit ponownie`;
+      case "pt-BR":
+        return `Verificar a franquia de novo`;
+      case "ru":
+        return `Перепроверить лимит`;
+      case "vi":
+        return `Kiểm tra lại hạn mức`;
+      case "zh-Hans":
+        return `重新检查额度`;
+      case "zh-Hant":
+        return `重新檢查額度`;
+      case "en-XA":
+        return `[Ŕéçĥéçķ áļļöŵáñçé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Recheck allowance‬`;
+    }
+    return `Recheck allowance`;
+  }
+  function commandAllowanceRecheckWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد, حصة, تحديث, استخدام, حد, حساب, تبديل`;
+      case "cs":
+        return `kvóta, obnovit, využití, limit, účet, přepnout`;
+      case "de":
+        return `Kontingent, aktualisieren, Nutzung, Limit, Konto, wechseln`;
+      case "es":
+        return `asignación, actualizar, uso, límite, cuenta, cambiar`;
+      case "fr":
+        return `quota, actualiser, utilisation, limite, compte, changer`;
+      case "ja":
+        return `上限, 更新, 使用量, 制限, アカウント, 切り替え`;
+      case "ko":
+        return `한도, 새로 고침, 사용량, 제한, 계정, 전환`;
+      case "pl":
+        return `limit, odśwież, użycie, konto, przełącz`;
+      case "pt-BR":
+        return `cota, atualizar, uso, limite, conta, trocar`;
+      case "ru":
+        return `квота, обновить, использование, лимит, аккаунт, переключить`;
+      case "vi":
+        return `hạn mức, làm mới, sử dụng, giới hạn, tài khoản, chuyển`;
+      case "zh-Hans":
+        return `配额, 刷新, 用量, 限制, 账户, 切换`;
+      case "zh-Hant":
+        return `額度, 重新整理, 用量, 上限, 帳號, 切換`;
+      case "en-XA":
+        return `[ǫûöţá, ŕéƒŕéšĥ, ûšáĝé, ļîɱîţ, áççöûñţ, šŵîţçĥ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮quota, refresh, usage, limit, account, switch‬`;
+    }
+    return `quota, refresh, usage, limit, account, switch`;
+  }
+  function commandAmbientStyle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختيار الموسيقى الهادئة`;
+      case "cs":
+        return `Vybrat ambientní hudbu`;
+      case "de":
+        return `Ambient-Musik auswählen`;
+      case "es":
+        return `Elegir la música ambiental`;
+      case "fr":
+        return `Choisir la musique d’ambiance`;
+      case "ja":
+        return `アンビエント音楽を選ぶ`;
+      case "ko":
+        return `앰비언트 음악 고르기`;
+      case "pl":
+        return `Wybierz muzykę w tle`;
+      case "pt-BR":
+        return `Escolher a música ambiente`;
+      case "ru":
+        return `Выбрать фоновую музыку`;
+      case "vi":
+        return `Chọn nhạc nền`;
+      case "zh-Hans":
+        return `选择环境音乐`;
+      case "zh-Hant":
+        return `選擇環境音樂`;
+      case "en-XA":
+        return `[Çĥööšé áɱƀîéñţ ɱûšîç ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose ambient music‬`;
+    }
+    return `Choose ambient music`;
+  }
+  function commandAmbientStyleWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موسيقى، نمط، لوفاي، صوت، أجواء، اختيار، تغيير`;
+      case "cs":
+        return `hudba, styl, lofi, zvuk, atmosféra, vybrat, změnit`;
+      case "de":
+        return `Musik, Stil, Lofi, Klang, Ambiente, wählen, ändern`;
+      case "es":
+        return `música, estilo, lofi, sonido, ambiente, elegir, cambiar`;
+      case "fr":
+        return `musique, style, lofi, son, ambiance, choisir, changer`;
+      case "ja":
+        return `音楽, スタイル, ローファイ, サウンド, 環境音, 選ぶ, 変更`;
+      case "ko":
+        return `음악, 스타일, 로파이, 소리, 분위기, 고르기, 바꾸기`;
+      case "pl":
+        return `muzyka, styl, lofi, dźwięk, tło, nastrój, wybierz, zmień`;
+      case "pt-BR":
+        return `música, estilo, lofi, som, ambiente, escolher, trocar`;
+      case "ru":
+        return `музыка, стиль, lofi, звук, атмосфера, выбрать, сменить`;
+      case "vi":
+        return `nhạc, thể loại, lofi, âm thanh, không gian, chọn, đổi`;
+      case "zh-Hans":
+        return `音乐, 风格, lofi, 声音, 氛围, 选择, 更换`;
+      case "zh-Hant":
+        return `音樂, 風格, lofi, 聲音, 氛圍, 選擇, 更換`;
+      case "en-XA":
+        return `[ɱûšîç, šţýļé, ļöƒî, šöûñð, áɱƀîéñçé, þîçķ, çĥáñĝé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮music, style, lofi, sound, ambience, pick, change‬`;
+    }
+    return `music, style, lofi, sound, ambience, pick, change`;
+  }
+  function commandAmbientToggle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل الموسيقى الهادئة أو إيقافها`;
+      case "cs":
+        return `Přehrát nebo zastavit ambientní hudbu`;
+      case "de":
+        return `Ambient-Musik abspielen oder stoppen`;
+      case "es":
+        return `Reproducir o detener la música ambiental`;
+      case "fr":
+        return `Lire ou arrêter la musique d’ambiance`;
+      case "ja":
+        return `アンビエント音楽を再生または停止`;
+      case "ko":
+        return `앰비언트 음악 재생 또는 정지`;
+      case "pl":
+        return `Włącz lub zatrzymaj muzykę w tle`;
+      case "pt-BR":
+        return `Tocar ou parar a música ambiente`;
+      case "ru":
+        return `Включить или остановить фоновую музыку`;
+      case "vi":
+        return `Phát hoặc dừng nhạc nền`;
+      case "zh-Hans":
+        return `播放或停止环境音乐`;
+      case "zh-Hant":
+        return `播放或停止環境音樂`;
+      case "en-XA":
+        return `[Þļáý öŕ šţöþ áɱƀîéñţ ɱûšîç ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Play or stop ambient music‬`;
+    }
+    return `Play or stop ambient music`;
+  }
+  function commandAmbientToggleWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موسيقى, lofi, صوت, أجواء, إيقاف`;
+      case "cs":
+        return `hudba, lofi, zvuk, atmosféra, zastavit`;
+      case "de":
+        return `Musik, Lofi, Ton, Klang, stoppen`;
+      case "es":
+        return `música, lofi, sonido, ambiente, detener`;
+      case "fr":
+        return `musique, lofi, son, ambiance, arrêter`;
+      case "ja":
+        return `音楽, lofi, サウンド, 環境音, 停止`;
+      case "ko":
+        return `음악, lofi, 사운드, 배경음, 정지`;
+      case "pl":
+        return `muzyka, lofi, dźwięk, tło, nastrój, zatrzymaj`;
+      case "pt-BR":
+        return `música, lofi, som, ambiente, parar`;
+      case "ru":
+        return `музыка, lofi, звук, атмосфера, остановить`;
+      case "vi":
+        return `nhạc, lofi, âm thanh, không gian, dừng`;
+      case "zh-Hans":
+        return `音乐, lofi, 声音, 背景音, 停止`;
+      case "zh-Hant":
+        return `音樂, lofi, 聲音, 背景音, 停止`;
+      case "en-XA":
+        return `[ɱûšîç, ļöƒî, šöûñð, áɱƀîéñçé, šţöþ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮music, lofi, sound, ambience, stop‬`;
+    }
+    return `music, lofi, sound, ambience, stop`;
+  }
+  function commandAutomationPauseAll() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف كل عمليات الأتمتة مؤقتًا`;
+      case "cs":
+        return `Pozastavit všechny automatizace`;
+      case "de":
+        return `Alle Automatisierungen pausieren`;
+      case "es":
+        return `Pausar todas las automatizaciones`;
+      case "fr":
+        return `Mettre en pause toutes les automatisations`;
+      case "ja":
+        return `すべての自動化を一時停止`;
+      case "ko":
+        return `모든 자동화 일시 정지`;
+      case "pl":
+        return `Zapauzuj wszystkie automatyzacje`;
+      case "pt-BR":
+        return `Pausar todas as automações`;
+      case "ru":
+        return `Приостановить все автоматизации`;
+      case "vi":
+        return `Tạm dừng mọi tự động hóa`;
+      case "zh-Hans":
+        return `暂停所有自动化`;
+      case "zh-Hant":
+        return `暫停所有自動化`;
+      case "en-XA":
+        return `[Þáûšé áļļ áûţöɱáţîöñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pause all automations‬`;
+    }
+    return `Pause all automations`;
+  }
+  function commandAutomationPauseAllWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جدولة, مجدولة, متكررة, إيقاف`;
+      case "cs":
+        return `rozvrh, naplánované, opakované, zastavit`;
+      case "de":
+        return `Zeitplan, geplant, wiederkehrend, anhalten, stoppen`;
+      case "es":
+        return `programar, programada, periódica, detener`;
+      case "fr":
+        return `planifier, planifié, récurrent, arrêter`;
+      case "ja":
+        return `スケジュール, 予定, 定期, 停止`;
+      case "ko":
+        return `예약, 예약됨, 반복, 중지`;
+      case "pl":
+        return `harmonogram, zaplanowane, cykliczne, zatrzymaj, pauza`;
+      case "pt-BR":
+        return `agendar, agendado, recorrente, parar`;
+      case "ru":
+        return `расписание, по расписанию, повторяющиеся, остановить`;
+      case "vi":
+        return `lịch trình, định kỳ, lặp lại, dừng`;
+      case "zh-Hans":
+        return `计划, 定时, 重复, 停止`;
+      case "zh-Hant":
+        return `排程, 已排程, 定期, 停止`;
+      case "en-XA":
+        return `[šçĥéðûļé, šçĥéðûļéð, ŕéçûŕŕîñĝ, šţöþ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮schedule, scheduled, recurring, stop‬`;
+    }
+    return `schedule, scheduled, recurring, stop`;
+  }
+  function commandBrowserAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى عنوان المتصفح`;
+      case "cs":
+        return `Přejít na adresu v prohlížeči`;
+      case "de":
+        return `Zur Adresse des Browsers`;
+      case "es":
+        return `Ir a la dirección del navegador`;
+      case "fr":
+        return `Aller à l’adresse du navigateur`;
+      case "ja":
+        return `ブラウザのアドレスへ移動`;
+      case "ko":
+        return `브라우저 주소로 이동`;
+      case "pl":
+        return `Przejdź do adresu w przeglądarce`;
+      case "pt-BR":
+        return `Ir para o endereço do navegador`;
+      case "ru":
+        return `Перейти к адресу в браузере`;
+      case "vi":
+        return `Đi tới địa chỉ của trình duyệt`;
+      case "zh-Hans":
+        return `前往浏览器地址栏`;
+      case "zh-Hant":
+        return `前往瀏覽器網址列`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé ƀŕöŵšéŕ'š áððŕéšš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the browser's address‬`;
+    }
+    return `Go to the browser's address`;
+  }
+  function commandBrowserAddressWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنوان, رابط, فتح, متصفح, url`;
+      case "cs":
+        return `adresa, url, odkaz, otevřít, prohlížeč`;
+      case "de":
+        return `adresse, url, link, öffnen, browser`;
+      case "es":
+        return `dirección, url, enlace, abrir, navegador`;
+      case "fr":
+        return `adresse, url, lien, ouvrir, navigateur`;
+      case "ja":
+        return `アドレス, url, リンク, 開く, ブラウザ`;
+      case "ko":
+        return `주소, url, 링크, 열기, 브라우저`;
+      case "pl":
+        return `adres, url, link, otwórz, przeglądarka`;
+      case "pt-BR":
+        return `endereço, url, link, abrir, navegador`;
+      case "ru":
+        return `адрес, url, ссылка, открыть, браузер`;
+      case "vi":
+        return `địa chỉ, url, liên kết, mở, trình duyệt`;
+      case "zh-Hans":
+        return `地址, 网址, url, 链接, 打开, 浏览器`;
+      case "zh-Hant":
+        return `網址, 位址, url, 連結, 開啟, 瀏覽器`;
+      case "en-XA":
+        return `[áððŕéšš, ûŕļ, ļîñķ, öþéñ, ƀŕöŵšéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮address, url, link, open, browser‬`;
+    }
+    return `address, url, link, open, browser`;
+  }
+  function commandBrowserCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العودة إلى البطاقة`;
+      case "cs":
+        return `Zpět na kartu`;
+      case "de":
+        return `Zurück zur Karte`;
+      case "es":
+        return `Volver a la tarjeta`;
+      case "fr":
+        return `Revenir à la carte`;
+      case "ja":
+        return `カードに戻る`;
+      case "ko":
+        return `카드로 돌아가기`;
+      case "pl":
+        return `Wróć do karty`;
+      case "pt-BR":
+        return `Voltar ao cartão`;
+      case "ru":
+        return `Вернуться к карточке`;
+      case "vi":
+        return `Quay lại thẻ`;
+      case "zh-Hans":
+        return `返回卡片`;
+      case "zh-Hant":
+        return `返回卡片`;
+      case "en-XA":
+        return `[Ɓáçķ ţö ţĥé çáŕð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Back to the card‬`;
+    }
+    return `Back to the card`;
+  }
+  function commandBrowserCardWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة, رجوع, خيارات, متصفح`;
+      case "cs":
+        return `karta, zpět, volby, prohlížeč`;
+      case "de":
+        return `Karte, zurück, Auswahl, Browser`;
+      case "es":
+        return `tarjeta, volver, opciones, navegador`;
+      case "fr":
+        return `carte, retour, choix, navigateur`;
+      case "ja":
+        return `カード, 戻る, 選択肢, ブラウザ`;
+      case "ko":
+        return `카드, 돌아가기, 선택지, 브라우저`;
+      case "pl":
+        return `karta, wróć, powrót, opcje, przeglądarka`;
+      case "pt-BR":
+        return `cartão, voltar, opções, navegador`;
+      case "ru":
+        return `карточка, назад, варианты, браузер`;
+      case "vi":
+        return `thẻ, quay lại, lựa chọn, trình duyệt`;
+      case "zh-Hans":
+        return `卡片, 返回, 选项, 浏览器`;
+      case "zh-Hant":
+        return `卡片, 返回, 選項, 瀏覽器`;
+      case "en-XA":
+        return `[çáŕð, ƀáçķ, çĥöîçéš, ƀŕöŵšéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮card, back, choices, browser‬`;
+    }
+    return `card, back, choices, browser`;
+  }
+  function commandBrowserControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تولّي التحكم في المتصفح أو إعادته`;
+      case "cs":
+        return `Převzít nebo vrátit ovládání prohlížeče`;
+      case "de":
+        return `Browser übernehmen oder zurückgeben`;
+      case "es":
+        return `Tomar o devolver el control del navegador`;
+      case "fr":
+        return `Prendre ou rendre le contrôle du navigateur`;
+      case "ja":
+        return `ブラウザの操作を引き継ぐ/戻す`;
+      case "ko":
+        return `브라우저 제어 가져오기 또는 돌려주기`;
+      case "pl":
+        return `Przejmij lub oddaj sterowanie przeglądarką`;
+      case "pt-BR":
+        return `Assumir ou devolver o controle do navegador`;
+      case "ru":
+        return `Взять или вернуть управление браузером`;
+      case "vi":
+        return `Tiếp quản hoặc trả lại quyền điều khiển trình duyệt`;
+      case "zh-Hans":
+        return `接管或交还浏览器控制权`;
+      case "zh-Hant":
+        return `接手或交還瀏覽器控制`;
+      case "en-XA":
+        return `[Ţáķé öŕ ŕéţûŕñ ƀŕöŵšéŕ çöñţŕöļ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Take or return browser control‬`;
+    }
+    return `Take or return browser control`;
+  }
+  function commandBrowserControlWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسليم, تولّي, إعادة, متصفح`;
+      case "cs":
+        return `předání, převzít, vrátit, prohlížeč`;
+      case "de":
+        return `übergeben, übernehmen, zurückgeben, Browser`;
+      case "es":
+        return `devolver, tomar, control, navegador`;
+      case "fr":
+        return `rendre, prendre, contrôle, navigateur`;
+      case "ja":
+        return `引き渡し, 引き継ぐ, 戻す, ブラウザ`;
+      case "ko":
+        return `넘겨주기, 가져오기, 돌려주기, 브라우저`;
+      case "pl":
+        return `przejmij, oddaj, zwróć, sterowanie, przeglądarka`;
+      case "pt-BR":
+        return `devolver, assumir, retornar, navegador`;
+      case "ru":
+        return `передать, взять, вернуть, браузер`;
+      case "vi":
+        return `bàn giao, tiếp quản, trả lại, trình duyệt`;
+      case "zh-Hans":
+        return `交还, 接管, 归还, 浏览器`;
+      case "zh-Hant":
+        return `交還, 接手, 歸還, 瀏覽器`;
+      case "en-XA":
+        return `[ĥáñðƀáçķ, ţáķé, ŕéţûŕñ, ƀŕöŵšéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮handback, take, return, browser‬`;
+    }
+    return `handback, take, return, browser`;
+  }
+  function commandBrowserPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى صفحة المتصفح`;
+      case "cs":
+        return `Přejít na stránku v prohlížeči`;
+      case "de":
+        return `Zur Browserseite wechseln`;
+      case "es":
+        return `Ir a la página del navegador`;
+      case "fr":
+        return `Aller à la page du navigateur`;
+      case "ja":
+        return `ブラウザのページへ移動`;
+      case "ko":
+        return `브라우저 페이지로 이동`;
+      case "pl":
+        return `Przejdź do strony w przeglądarce`;
+      case "pt-BR":
+        return `Ir para a página do navegador`;
+      case "ru":
+        return `Перейти к странице в браузере`;
+      case "vi":
+        return `Đi tới trang trình duyệt`;
+      case "zh-Hans":
+        return `前往浏览器页面`;
+      case "zh-Hant":
+        return `前往瀏覽器頁面`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé ƀŕöŵšéŕ þáĝé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the browser page‬`;
+    }
+    return `Go to the browser page`;
+  }
+  function commandBrowserPageWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صفحة, متصفح, رجوع, تركيز`;
+      case "cs":
+        return `stránka, prohlížeč, zpět, zaměřit`;
+      case "de":
+        return `Seite, Browser, zurück, Fokus`;
+      case "es":
+        return `página, navegador, volver, foco`;
+      case "fr":
+        return `page, navigateur, retour, focus`;
+      case "ja":
+        return `ページ, ブラウザ, 戻る, フォーカス`;
+      case "ko":
+        return `페이지, 브라우저, 돌아가기, 포커스`;
+      case "pl":
+        return `strona, przeglądarka, wróć, fokus`;
+      case "pt-BR":
+        return `página, navegador, voltar, foco`;
+      case "ru":
+        return `страница, браузер, назад, фокус`;
+      case "vi":
+        return `trang, trình duyệt, quay lại, tiêu điểm`;
+      case "zh-Hans":
+        return `页面, 浏览器, 返回, 焦点`;
+      case "zh-Hant":
+        return `頁面, 瀏覽器, 返回, 焦點`;
+      case "en-XA":
+        return `[þáĝé, ƀŕöŵšéŕ, ƀáçķ, ƒöçûš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮page, browser, back, focus‬`;
+    }
+    return `page, browser, back, focus`;
+  }
+  function commandCallMute() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كتم صوتك في المكالمة أو إلغاء كتمه`;
+      case "cs":
+        return `Ztlumit se v hovoru nebo zrušit ztlumení`;
+      case "de":
+        return `Dich in einem Anruf stummschalten oder wieder hörbar machen`;
+      case "es":
+        return `Silenciar o reactivar tu micrófono en una llamada`;
+      case "fr":
+        return `Couper ou rétablir votre micro pendant un appel`;
+      case "ja":
+        return `通話中に自分をミュート、またはミュートを解除`;
+      case "ko":
+        return `통화 중 내 마이크 음소거 또는 해제`;
+      case "pl":
+        return `Wycisz lub włącz swój mikrofon podczas połączenia`;
+      case "pt-BR":
+        return `Silenciar ou ativar seu microfone em uma ligação`;
+      case "ru":
+        return `Выключить или включить свой микрофон во время звонка`;
+      case "vi":
+        return `Tắt hoặc bật tiếng của bạn trong cuộc gọi`;
+      case "zh-Hans":
+        return `在通话中将自己静音或取消静音`;
+      case "zh-Hant":
+        return `在通話中將自己靜音或取消靜音`;
+      case "en-XA":
+        return `[Ṁûţé öŕ ûñɱûţé ýöûŕšéļƒ öñ á çáļļ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mute or unmute yourself on a call‬`;
+    }
+    return `Mute or unmute yourself on a call`;
+  }
+  function commandCallMuteWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ميكروفون, كتم, صمت, هدوء, صوت`;
+      case "cs":
+        return `mikrofon, mik, ticho, ztišit, hlas`;
+      case "de":
+        return `Mikrofon, stumm, Stille, leise, Stimme`;
+      case "es":
+        return `micrófono, silencio, callar, mudo, voz`;
+      case "fr":
+        return `microphone, micro, silence, muet, voix`;
+      case "ja":
+        return `マイク, 消音, 静か, 無音, 音声`;
+      case "ko":
+        return `마이크, 조용히, 무음, 소리, 음성`;
+      case "pl":
+        return `mikrofon, wycisz, cisza, cicho, głos`;
+      case "pt-BR":
+        return `microfone, mudo, silêncio, quieto, voz`;
+      case "ru":
+        return `микрофон, без звука, тишина, тихо, голос`;
+      case "vi":
+        return `micro, im lặng, yên lặng, tắt tiếng, giọng nói`;
+      case "zh-Hans":
+        return `麦克风, 话筒, 安静, 无声, 语音`;
+      case "zh-Hant":
+        return `麥克風, 話筒, 安靜, 無聲, 語音`;
+      case "en-XA":
+        return `[ɱîçŕöþĥöñé, ɱîç, šîļéñçé, ǫûîéţ, ṽöîçé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮microphone, mic, silence, quiet, voice‬`;
+    }
+    return `microphone, mic, silence, quiet, voice`;
+  }
+  function commandCallToggle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاتصال بنائب القبطان أو إنهاء المكالمة`;
+      case "cs":
+        return `Zavolat prvnímu důstojníkovi nebo ukončit hovor`;
+      case "de":
+        return `Deinen ersten Offizier anrufen oder den Anruf beenden`;
+      case "es":
+        return `Llamar a tu primer oficial o colgar`;
+      case "fr":
+        return `Appeler votre second ou terminer l’appel`;
+      case "ja":
+        return `一等航海士に電話をかける、または通話を終了`;
+      case "ko":
+        return `일등항해사에게 전화하거나 통화 끝내기`;
+      case "pl":
+        return `Zadzwoń do swojego pierwszego oficera lub zakończ połączenie`;
+      case "pt-BR":
+        return `Ligar para seu imediato ou encerrar a ligação`;
+      case "ru":
+        return `Позвонить старпому или завершить звонок`;
+      case "vi":
+        return `Gọi thuyền phó hoặc kết thúc cuộc gọi`;
+      case "zh-Hans":
+        return `呼叫你的大副或结束通话`;
+      case "zh-Hant":
+        return `呼叫你的大副或結束通話`;
+      case "en-XA":
+        return `[Çáļļ ýöûŕ ƒîŕšţ ɱáţé öŕ éñð ţĥé çáļļ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Call your first mate or end the call‬`;
+    }
+    return `Call your first mate or end the call`;
+  }
+  function commandCallToggleWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت, تحدث, هاتف, كلام, إنهاء المكالمة`;
+      case "cs":
+        return `hlas, mluvit, telefon, hovořit, zavěsit`;
+      case "de":
+        return `Stimme, sprechen, Telefon, reden, auflegen`;
+      case "es":
+        return `voz, hablar, teléfono, conversar, colgar`;
+      case "fr":
+        return `voix, parler, téléphone, dire, raccrocher`;
+      case "ja":
+        return `音声, 話す, 電話, しゃべる, 切る`;
+      case "ko":
+        return `음성, 대화, 전화, 말하기, 끊기`;
+      case "pl":
+        return `głos, rozmowa, telefon, mów, rozłącz się`;
+      case "pt-BR":
+        return `voz, falar, telefone, conversar, desligar`;
+      case "ru":
+        return `голос, говорить, телефон, разговор, положить трубку`;
+      case "vi":
+        return `giọng nói, nói chuyện, điện thoại, nói, cúp máy`;
+      case "zh-Hans":
+        return `语音, 说话, 电话, 讲话, 挂断`;
+      case "zh-Hant":
+        return `語音, 說話, 電話, 講話, 掛斷`;
+      case "en-XA":
+        return `[ṽöîçé, ţáļķ, þĥöñé, šþéáķ, ĥáñĝ ûþ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮voice, talk, phone, speak, hang up‬`;
+    }
+    return `voice, talk, phone, speak, hang up`;
+  }
+  function commandCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "cs":
+        return `Zrušit`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pl":
+        return `Anuluj`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отменить`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function commandCancelWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هروب, إغلاق, رجوع`;
+      case "cs":
+        return `escape, esc, zavřít, zpět`;
+      case "de":
+        return `Esc, schließen, zurück, abbrechen`;
+      case "es":
+        return `escape, cerrar, volver, atrás`;
+      case "fr":
+        return `échap, fermer, retour`;
+      case "ja":
+        return `エスケープ, 閉じる, 戻る`;
+      case "ko":
+        return `나가기, 닫기, 뒤로`;
+      case "pl":
+        return `escape, esc, zamknij, wróć`;
+      case "pt-BR":
+        return `sair, fechar, voltar`;
+      case "ru":
+        return `escape, esc, закрыть, назад`;
+      case "vi":
+        return `escape, esc, đóng, quay lại`;
+      case "zh-Hans":
+        return `退出, 关闭, 返回`;
+      case "zh-Hant":
+        return `跳出, 關閉, 返回`;
+      case "en-XA":
+        return `[éšçáþé, éšç, çļöšé, ƀáçķ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮escape, esc, close, back‬`;
+    }
+    return `escape, esc, close, back`;
+  }
+  function commandCardsChoice1() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغط الخيار الموصى به`;
+      case "cs":
+        return `Stisknout doporučenou volbu`;
+      case "de":
+        return `Die empfohlene Wahl drücken`;
+      case "es":
+        return `Presionar la opción recomendada`;
+      case "fr":
+        return `Appuyer sur le choix recommandé`;
+      case "ja":
+        return `推奨の選択肢を押す`;
+      case "ko":
+        return `추천 선택지 누르기`;
+      case "pl":
+        return `Naciśnij polecaną opcję`;
+      case "pt-BR":
+        return `Pressionar a escolha recomendada`;
+      case "ru":
+        return `Нажать рекомендуемый вариант`;
+      case "vi":
+        return `Nhấn lựa chọn được khuyên dùng`;
+      case "zh-Hans":
+        return `点击推荐的选项`;
+      case "zh-Hant":
+        return `按下建議的選項`;
+      case "en-XA":
+        return `[Þŕéšš ţĥé ŕéçöɱɱéñðéð çĥöîçé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press the recommended choice‬`;
+    }
+    return `Press the recommended choice`;
+  }
+  function commandCardsChoice1Words() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة, زر, افتراضي, أول`;
+      case "cs":
+        return `karta, tlačítko, výchozí, první`;
+      case "de":
+        return `Karte, Taste, Schaltfläche, Standard, erste`;
+      case "es":
+        return `tarjeta, botón, predeterminada, primera`;
+      case "fr":
+        return `carte, bouton, défaut, premier`;
+      case "ja":
+        return `カード, ボタン, 既定, 最初`;
+      case "ko":
+        return `카드, 버튼, 기본, 첫째`;
+      case "pl":
+        return `karta, przycisk, domyślna, pierwsza`;
+      case "pt-BR":
+        return `cartão, botão, padrão, primeira`;
+      case "ru":
+        return `карточка, кнопка, по умолчанию, первый`;
+      case "vi":
+        return `thẻ, nút, mặc định, đầu tiên`;
+      case "zh-Hans":
+        return `卡片, 按钮, 默认, 第一个`;
+      case "zh-Hant":
+        return `卡片, 按鈕, 預設, 第一個`;
+      case "en-XA":
+        return `[çáŕð, ƀûţţöñ, ðéƒáûļţ, ƒîŕšţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮card, button, default, first‬`;
+    }
+    return `card, button, default, first`;
+  }
+  function commandCardsChoice2() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغط الخيار الثاني`;
+      case "cs":
+        return `Stisknout druhou volbu`;
+      case "de":
+        return `Die zweite Wahl drücken`;
+      case "es":
+        return `Presionar la segunda opción`;
+      case "fr":
+        return `Appuyer sur le deuxième choix`;
+      case "ja":
+        return `2番目の選択肢を押す`;
+      case "ko":
+        return `두 번째 선택지 누르기`;
+      case "pl":
+        return `Naciśnij drugą opcję`;
+      case "pt-BR":
+        return `Pressionar a segunda escolha`;
+      case "ru":
+        return `Нажать второй вариант`;
+      case "vi":
+        return `Nhấn lựa chọn thứ hai`;
+      case "zh-Hans":
+        return `点击第二个选项`;
+      case "zh-Hant":
+        return `按下第二個選項`;
+      case "en-XA":
+        return `[Þŕéšš ţĥé šéçöñð çĥöîçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press the second choice‬`;
+    }
+    return `Press the second choice`;
+  }
+  function commandCardsChoice2Words() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة, زر`;
+      case "cs":
+        return `karta, tlačítko`;
+      case "de":
+        return `Karte, Taste, Schaltfläche`;
+      case "es":
+        return `tarjeta, botón`;
+      case "fr":
+        return `carte, bouton`;
+      case "ja":
+        return `カード, ボタン`;
+      case "ko":
+        return `카드, 버튼`;
+      case "pl":
+        return `karta, przycisk`;
+      case "pt-BR":
+        return `cartão, botão`;
+      case "ru":
+        return `карточка, кнопка`;
+      case "vi":
+        return `thẻ, nút`;
+      case "zh-Hans":
+        return `卡片, 按钮`;
+      case "zh-Hant":
+        return `卡片, 按鈕`;
+      case "en-XA":
+        return `[çáŕð, ƀûţţöñ ~~~~]`;
+      case "ar-XB":
+        return `‮card, button‬`;
+    }
+    return `card, button`;
+  }
+  function commandCardsChoice3() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغط الخيار الثالث`;
+      case "cs":
+        return `Stisknout třetí volbu`;
+      case "de":
+        return `Die dritte Wahl drücken`;
+      case "es":
+        return `Presionar la tercera opción`;
+      case "fr":
+        return `Appuyer sur le troisième choix`;
+      case "ja":
+        return `3番目の選択肢を押す`;
+      case "ko":
+        return `세 번째 선택지 누르기`;
+      case "pl":
+        return `Naciśnij trzecią opcję`;
+      case "pt-BR":
+        return `Pressionar a terceira escolha`;
+      case "ru":
+        return `Нажать третий вариант`;
+      case "vi":
+        return `Nhấn lựa chọn thứ ba`;
+      case "zh-Hans":
+        return `点击第三个选项`;
+      case "zh-Hant":
+        return `按下第三個選項`;
+      case "en-XA":
+        return `[Þŕéšš ţĥé ţĥîŕð çĥöîçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press the third choice‬`;
+    }
+    return `Press the third choice`;
+  }
+  function commandCardsChoice3Words() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة, زر`;
+      case "cs":
+        return `karta, tlačítko`;
+      case "de":
+        return `Karte, Taste, Schaltfläche`;
+      case "es":
+        return `tarjeta, botón`;
+      case "fr":
+        return `carte, bouton`;
+      case "ja":
+        return `カード, ボタン`;
+      case "ko":
+        return `카드, 버튼`;
+      case "pl":
+        return `karta, przycisk`;
+      case "pt-BR":
+        return `cartão, botão`;
+      case "ru":
+        return `карточка, кнопка`;
+      case "vi":
+        return `thẻ, nút`;
+      case "zh-Hans":
+        return `卡片, 按钮`;
+      case "zh-Hant":
+        return `卡片, 按鈕`;
+      case "en-XA":
+        return `[çáŕð, ƀûţţöñ ~~~~]`;
+      case "ar-XB":
+        return `‮card, button‬`;
+    }
+    return `card, button`;
+  }
+  function commandCardsChoice4() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغط الخيار الرابع`;
+      case "cs":
+        return `Stisknout čtvrtou volbu`;
+      case "de":
+        return `Die vierte Wahl drücken`;
+      case "es":
+        return `Presionar la cuarta opción`;
+      case "fr":
+        return `Appuyer sur le quatrième choix`;
+      case "ja":
+        return `4番目の選択肢を押す`;
+      case "ko":
+        return `네 번째 선택지 누르기`;
+      case "pl":
+        return `Naciśnij czwartą opcję`;
+      case "pt-BR":
+        return `Pressionar a quarta escolha`;
+      case "ru":
+        return `Нажать четвёртый вариант`;
+      case "vi":
+        return `Nhấn lựa chọn thứ tư`;
+      case "zh-Hans":
+        return `点击第四个选项`;
+      case "zh-Hant":
+        return `按下第四個選項`;
+      case "en-XA":
+        return `[Þŕéšš ţĥé ƒöûŕţĥ çĥöîçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press the fourth choice‬`;
+    }
+    return `Press the fourth choice`;
+  }
+  function commandCardsChoice4Words() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة, زر`;
+      case "cs":
+        return `karta, tlačítko`;
+      case "de":
+        return `Karte, Taste, Schaltfläche`;
+      case "es":
+        return `tarjeta, botón`;
+      case "fr":
+        return `carte, bouton`;
+      case "ja":
+        return `カード, ボタン`;
+      case "ko":
+        return `카드, 버튼`;
+      case "pl":
+        return `karta, przycisk`;
+      case "pt-BR":
+        return `cartão, botão`;
+      case "ru":
+        return `карточка, кнопка`;
+      case "vi":
+        return `thẻ, nút`;
+      case "zh-Hans":
+        return `卡片, 按钮`;
+      case "zh-Hant":
+        return `卡片, 按鈕`;
+      case "en-XA":
+        return `[çáŕð, ƀûţţöñ ~~~~]`;
+      case "ar-XB":
+        return `‮card, button‬`;
+    }
+    return `card, button`;
+  }
+  function commandCardsCursor() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحريك مؤشر في البطاقة`;
+      case "cs":
+        return `Pohybovat kurzorem v kartě`;
+      case "de":
+        return `Cursor in der Karte bewegen`;
+      case "es":
+        return `Mover un cursor en la tarjeta`;
+      case "fr":
+        return `Déplacer un curseur dans la carte`;
+      case "ja":
+        return `カード内でカーソルを移動`;
+      case "ko":
+        return `카드에서 커서 이동`;
+      case "pl":
+        return `Poruszaj kursorem po karcie`;
+      case "pt-BR":
+        return `Mover um cursor no cartão`;
+      case "ru":
+        return `Перемещать курсор по карточке`;
+      case "vi":
+        return `Di chuyển con trỏ trong thẻ`;
+      case "zh-Hans":
+        return `在卡片中移动光标`;
+      case "zh-Hant":
+        return `在卡片中移動游標`;
+      case "en-XA":
+        return `[Ṁöṽé á çûŕšöŕ îñ ţĥé çáŕð ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move a cursor in the card‬`;
+    }
+    return `Move a cursor in the card`;
+  }
+  function commandCardsCursorWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مؤشر, عادي, vim, تحريك, نسخ`;
+      case "cs":
+        return `kurzor, normální režim, vim, textový kurzor, pohyb, kopírovat`;
+      case "de":
+        return `Cursor, Normal, Vim, bewegen, kopieren`;
+      case "es":
+        return `cursor, normal, vim, mover, copiar`;
+      case "fr":
+        return `curseur, normal, vim, déplacer, copier`;
+      case "ja":
+        return `カーソル, ノーマル, vim, 移動, コピー`;
+      case "ko":
+        return `커서, 노멀, vim, 이동, 복사`;
+      case "pl":
+        return `kursor, normal, vim, karetka, ruch, kopiuj`;
+      case "pt-BR":
+        return `cursor, normal, vim, mover, copiar`;
+      case "ru":
+        return `курсор, обычный, vim, каретка, переместить, копировать`;
+      case "vi":
+        return `con trỏ, cursor, normal, vim, caret, di chuyển, sao chép`;
+      case "zh-Hans":
+        return `光标, 普通模式, vim, 移动, 复制`;
+      case "zh-Hant":
+        return `游標, 一般模式, vim, 移動, 複製`;
+      case "en-XA":
+        return `[çûŕšöŕ, ñöŕɱáļ, ṽîɱ, çáŕéţ, ɱöṽé, çöþý ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮cursor, normal, vim, caret, move, copy‬`;
+    }
+    return `cursor, normal, vim, caret, move, copy`;
+  }
+  function commandCardsDecline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنهاء البطاقة من دون أيّ من خياراتها`;
+      case "cs":
+        return `Ukončit kartu bez výběru volby`;
+      case "de":
+        return `Karte ohne eine der Optionen beenden`;
+      case "es":
+        return `Terminar la tarjeta sin elegir ninguna opción`;
+      case "fr":
+        return `Mettre fin à la carte sans aucun de ses choix`;
+      case "ja":
+        return `どの選択肢も選ばずにカードを終了`;
+      case "ko":
+        return `어떤 선택지도 고르지 않고 카드 끝내기`;
+      case "pl":
+        return `Zakończ kartę bez wybierania żadnej opcji`;
+      case "pt-BR":
+        return `Encerrar o cartão sem nenhuma das escolhas`;
+      case "ru":
+        return `Закрыть карточку, не выбрав ни одного варианта`;
+      case "vi":
+        return `Kết thúc thẻ mà không chọn phương án nào`;
+      case "zh-Hans":
+        return `不选任何选项并结束卡片`;
+      case "zh-Hant":
+        return `不選任何選項並結束卡片`;
+      case "en-XA":
+        return `[Éñð ţĥé çáŕð ŵîţĥ ñöñé öƒ îţš çĥöîçéš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮End the card with none of its choices‬`;
+    }
+    return `End the card with none of its choices`;
+  }
+  function commandCardsDeclineWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة, رفض, لا, ليس الآن, لا شيء, استبعاد, إغلاق, تمّ حسمه, لم يعد مطلوبًا`;
+      case "cs":
+        return `karta, odmítnout, ne, teď ne, žádná, zamítnout, skrýt, zavřít, vyřízeno, už není potřeba`;
+      case "de":
+        return `Karte, ablehnen, nein, nicht jetzt, keine, zurückweisen, verwerfen, schließen, erledigt, nicht mehr nötig`;
+      case "es":
+        return `tarjeta, rechazar, no, ahora no, ninguna, descartar, cerrar, resuelto, ya no hace falta`;
+      case "fr":
+        return `carte, refuser, non, pas maintenant, aucun, rejeter, écarter, fermer, réglé, plus nécessaire`;
+      case "ja":
+        return `カード, 断る, いいえ, 今はしない, なし, 却下, 閉じる, 解決済み, 不要`;
+      case "ko":
+        return `카드, 거절, 아니요, 나중에, 없음, 거부, 닫기, 해결됨, 더 이상 필요 없음`;
+      case "pl":
+        return `karta, odmów, nie, nie teraz, żadna, odrzuć, zamknij, załatwione, już niepotrzebna`;
+      case "pt-BR":
+        return `cartão, recusar, não, agora não, nenhuma, rejeitar, dispensar, fechar, resolvido, não é mais necessário`;
+      case "ru":
+        return `карточка, отклонить, нет, не сейчас, ничего, отказать, закрыть, решено, больше не нужно`;
+      case "vi":
+        return `thẻ, từ chối, không, để sau, bỏ qua, đóng, đã giải quyết, không cần nữa`;
+      case "zh-Hans":
+        return `卡片, 拒绝, 不, 暂不, 都不要, 驳回, 关闭, 忽略, 已解决, 不再需要`;
+      case "zh-Hant":
+        return `卡片, 婉拒, 不要, 暫時不要, 都不要, 拒絕, 關閉, 忽略, 已解決, 不再需要`;
+      case "en-XA":
+        return `[çáŕð, ðéçļîñé, ñö, ñöţ ñöŵ, ñöñé, ŕéĵéçţ, ðîšɱîšš, çļöšé, šéţţļéð, ñö ļöñĝéŕ ñééðéð ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮card, decline, no, not now, none, reject, dismiss, close, settled, no longer needed‬`;
+    }
+    return `card, decline, no, not now, none, reject, dismiss, close, settled, no longer needed`;
+  }
+  function commandCardsDone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغط «تم» أو «فهمت» في الملاحظة`;
+      case "cs":
+        return `Stisknout „Hotovo“ nebo „Rozumím“ v oznámení`;
+      case "de":
+        return `„Fertig“ oder „Verstanden“ der Notiz drücken`;
+      case "es":
+        return `Presionar Hecho o Entendido en la nota`;
+      case "fr":
+        return `Appuyer sur Terminé ou Compris de la note`;
+      case "ja":
+        return `お知らせの「完了」または「了解」を押す`;
+      case "ko":
+        return `알림의 완료 또는 확인 누르기`;
+      case "pl":
+        return `Naciśnij „Gotowe” lub „Rozumiem” na notatce`;
+      case "pt-BR":
+        return `Pressionar Concluído ou Entendi da nota`;
+      case "ru":
+        return `Нажать «Готово» или «Понятно» на заметке`;
+      case "vi":
+        return `Nhấn Xong hoặc Đã hiểu trên ghi chú`;
+      case "zh-Hans":
+        return `点击便笺的“完成”或“知道了”`;
+      case "zh-Hant":
+        return `按下筆記的「完成」或「知道了」`;
+      case "en-XA":
+        return `[Þŕéšš ţĥé ñöţé'š Ðöñé öŕ Ĝöţ îţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press the note's Done or Got it‬`;
+    }
+    return `Press the note's Done or Got it`;
+  }
+  function commandCardsDoneWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة, ملاحظة, إجابة, تم, فهمت`;
+      case "cs":
+        return `karta, oznámení, odpověď, hotovo, rozumím`;
+      case "de":
+        return `Karte, Notiz, Antwort, fertig, verstanden`;
+      case "es":
+        return `tarjeta, nota, respuesta, hecho, entendido`;
+      case "fr":
+        return `carte, note, réponse, terminé, compris`;
+      case "ja":
+        return `カード, お知らせ, 回答, 完了, 了解`;
+      case "ko":
+        return `카드, 알림, 답변, 완료, 확인`;
+      case "pl":
+        return `karta, notatka, odpowiedź, gotowe, rozumiem`;
+      case "pt-BR":
+        return `cartão, nota, resposta, concluído, entendi`;
+      case "ru":
+        return `карточка, заметка, ответ, готово, понятно`;
+      case "vi":
+        return `thẻ, ghi chú, trả lời, xong, đã hiểu`;
+      case "zh-Hans":
+        return `卡片, 便笺, 回答, 完成, 知道了`;
+      case "zh-Hant":
+        return `卡片, 筆記, 回答, 完成, 知道了`;
+      case "en-XA":
+        return `[çáŕð, ñöţé, áñšŵéŕ, ðöñé, ĝöţ îţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮card, note, answer, done, got it‬`;
+    }
+    return `card, note, answer, done, got it`;
+  }
+  function commandCardsFind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في هذه البطاقة`;
+      case "cs":
+        return `Hledat v této kartě`;
+      case "de":
+        return `In dieser Karte suchen`;
+      case "es":
+        return `Buscar en esta tarjeta`;
+      case "fr":
+        return `Rechercher dans cette carte`;
+      case "ja":
+        return `このカード内を検索`;
+      case "ko":
+        return `이 카드에서 찾기`;
+      case "pl":
+        return `Znajdź w tej karcie`;
+      case "pt-BR":
+        return `Buscar neste cartão`;
+      case "ru":
+        return `Найти в этой карточке`;
+      case "vi":
+        return `Tìm trong thẻ này`;
+      case "zh-Hans":
+        return `在此卡片中查找`;
+      case "zh-Hant":
+        return `在這張卡片中尋找`;
+      case "en-XA":
+        return `[Ƒîñð îñ ţĥîš çáŕð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Find in this card‬`;
+    }
+    return `Find in this card`;
+  }
+  function commandCardsFindNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيجاد التطابق التالي`;
+      case "cs":
+        return `Najít další shodu`;
+      case "de":
+        return `Nächsten Treffer suchen`;
+      case "es":
+        return `Buscar la siguiente coincidencia`;
+      case "fr":
+        return `Résultat suivant`;
+      case "ja":
+        return `次の一致を検索`;
+      case "ko":
+        return `다음 일치 항목 찾기`;
+      case "pl":
+        return `Znajdź następne wystąpienie`;
+      case "pt-BR":
+        return `Buscar o próximo resultado`;
+      case "ru":
+        return `Найти следующее совпадение`;
+      case "vi":
+        return `Tìm kết quả tiếp theo`;
+      case "zh-Hans":
+        return `查找下一个匹配`;
+      case "zh-Hant":
+        return `尋找下一個相符項目`;
+      case "en-XA":
+        return `[Ƒîñð ñéẋţ ɱáţçĥ ~~~~~]`;
+      case "ar-XB":
+        return `‮Find next match‬`;
+    }
+    return `Find next match`;
+  }
+  function commandCardsFindOrTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في هذه البطاقة أو عن مهمة`;
+      case "cs":
+        return `Hledat v této kartě nebo v úkolu`;
+      case "de":
+        return `In dieser Karte oder nach einer Aufgabe suchen`;
+      case "es":
+        return `Buscar en esta tarjeta o una tarea`;
+      case "fr":
+        return `Rechercher dans cette carte ou une tâche`;
+      case "ja":
+        return `このカード内またはタスクを検索`;
+      case "ko":
+        return `이 카드에서 찾기 또는 작업 찾기`;
+      case "pl":
+        return `Znajdź w tej karcie lub znajdź zadanie`;
+      case "pt-BR":
+        return `Buscar neste cartão ou uma tarefa`;
+      case "ru":
+        return `Найти в этой карточке или задаче`;
+      case "vi":
+        return `Tìm trong thẻ này hoặc một tác vụ`;
+      case "zh-Hans":
+        return `在此卡片中查找或查找任务`;
+      case "zh-Hant":
+        return `在這張卡片中尋找或搜尋任務`;
+      case "en-XA":
+        return `[Ƒîñð îñ ţĥîš çáŕð öŕ á ţášķ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Find in this card or a task‬`;
+    }
+    return `Find in this card or a task`;
+  }
+  function commandCardsFindPrevious() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيجاد التطابق السابق`;
+      case "cs":
+        return `Najít předchozí shodu`;
+      case "de":
+        return `Vorherigen Treffer suchen`;
+      case "es":
+        return `Buscar la coincidencia anterior`;
+      case "fr":
+        return `Résultat précédent`;
+      case "ja":
+        return `前の一致を検索`;
+      case "ko":
+        return `이전 일치 항목 찾기`;
+      case "pl":
+        return `Znajdź poprzednie wystąpienie`;
+      case "pt-BR":
+        return `Buscar o resultado anterior`;
+      case "ru":
+        return `Найти предыдущее совпадение`;
+      case "vi":
+        return `Tìm kết quả trước đó`;
+      case "zh-Hans":
+        return `查找上一个匹配`;
+      case "zh-Hant":
+        return `尋找上一個相符項目`;
+      case "en-XA":
+        return `[Ƒîñð þŕéṽîöûš ɱáţçĥ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Find previous match‬`;
+    }
+    return `Find previous match`;
+  }
+  function commandCardsFindWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث, إيجاد, كلمات, نص, تطابق, تمييز`;
+      case "cs":
+        return `hledat, najít, slova, text, shoda, zvýraznit`;
+      case "de":
+        return `suchen, finden, Wörter, Text, Treffer, hervorheben`;
+      case "es":
+        return `buscar, encontrar, palabras, texto, coincidencia, resaltar`;
+      case "fr":
+        return `chercher, trouver, mots, texte, résultat, surligner`;
+      case "ja":
+        return `検索, 探す, 言葉, テキスト, 一致, ハイライト`;
+      case "ko":
+        return `검색, 찾기, 단어, 텍스트, 일치, 강조`;
+      case "pl":
+        return `szukaj, wyszukaj, słowa, tekst, wystąpienie, podświetl`;
+      case "pt-BR":
+        return `buscar, procurar, palavras, texto, resultado, destacar`;
+      case "ru":
+        return `поиск, искать, слова, текст, совпадение, выделить`;
+      case "vi":
+        return `tìm kiếm, tìm, từ, văn bản, khớp, tô sáng`;
+      case "zh-Hans":
+        return `搜索, 查找, 文字, 文本, 匹配, 高亮`;
+      case "zh-Hant":
+        return `搜尋, 尋找, 文字, 文本, 相符, 醒目標示`;
+      case "en-XA":
+        return `[šéáŕçĥ, ļööķ ƒöŕ, ŵöŕðš, ţéẋţ, ɱáţçĥ, ĥîĝĥļîĝĥţ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮search, look for, words, text, match, highlight‬`;
+    }
+    return `search, look for, words, text, match, highlight`;
+  }
+  function commandCardsGoTo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى بطاقة`;
+      case "cs":
+        return `Přejít na kartu`;
+      case "de":
+        return `Zu einer Karte wechseln`;
+      case "es":
+        return `Ir a una tarjeta`;
+      case "fr":
+        return `Aller à une carte`;
+      case "ja":
+        return `カードに移動`;
+      case "ko":
+        return `카드로 이동`;
+      case "pl":
+        return `Przejdź do karty`;
+      case "pt-BR":
+        return `Ir para um cartão`;
+      case "ru":
+        return `Перейти к карточке`;
+      case "vi":
+        return `Đi tới một thẻ`;
+      case "zh-Hans":
+        return `前往卡片`;
+      case "zh-Hant":
+        return `前往卡片`;
+      case "en-XA":
+        return `[Ĝö ţö á çáŕð ~~~~]`;
+      case "ar-XB":
+        return `‮Go to a card‬`;
+    }
+    return `Go to a card`;
+  }
+  function commandCardsGoToWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل, فتح, انتقال, قائمة`;
+      case "cs":
+        return `přepnout, otevřít, skočit, seznam`;
+      case "de":
+        return `wechseln, öffnen, springen, auflisten`;
+      case "es":
+        return `cambiar, abrir, saltar, listar`;
+      case "fr":
+        return `basculer, ouvrir, atteindre, lister`;
+      case "ja":
+        return `切り替え, 開く, ジャンプ, 一覧`;
+      case "ko":
+        return `전환, 열기, 이동, 목록`;
+      case "pl":
+        return `przełącz, otwórz, skocz, lista`;
+      case "pt-BR":
+        return `alternar, abrir, ir, listar`;
+      case "ru":
+        return `переключить, открыть, перейти, список`;
+      case "vi":
+        return `chuyển, mở, nhảy tới, danh sách`;
+      case "zh-Hans":
+        return `切换, 打开, 跳转, 列表`;
+      case "zh-Hant":
+        return `切換, 開啟, 跳轉, 清單`;
+      case "en-XA":
+        return `[šŵîţçĥ, öþéñ, ĵûɱþ, ļîšţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮switch, open, jump, list‬`;
+    }
+    return `switch, open, jump, list`;
+  }
+  function commandCardsLinkInput() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض ما وصل من الرابط`;
+      case "cs":
+        return `Zobrazit, co přišlo přes odkaz`;
+      case "de":
+        return `Zeigen, was über den Link kam`;
+      case "es":
+        return `Mostrar lo que llegó desde el enlace`;
+      case "fr":
+        return `Afficher ce qui est arrivé par le lien`;
+      case "ja":
+        return `リンクから届いたものを表示`;
+      case "ko":
+        return `링크에서 온 내용 보기`;
+      case "pl":
+        return `Pokaż, co przyszło z linku`;
+      case "pt-BR":
+        return `Mostrar o que chegou pelo link`;
+      case "ru":
+        return `Показать, что пришло по ссылке`;
+      case "vi":
+        return `Xem những gì đến từ liên kết`;
+      case "zh-Hans":
+        return `查看来自链接的内容`;
+      case "zh-Hant":
+        return `查看來自連結的內容`;
+      case "en-XA":
+        return `[Šĥöŵ ŵĥáţ çáɱé îñ ƒŕöɱ ţĥé ļîñķ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show what came in from the link‬`;
+    }
+    return `Show what came in from the link`;
+  }
+  function commandCardsLinkInputWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصوات, ملاحظات, أشخاص, تعليقات, رابط, ويب`;
+      case "cs":
+        return `hlasy, připomínky, návštěvníci, komentáře, odkaz, web`;
+      case "de":
+        return `Stimmen, Notizen, Personen, Kommentare, Link, Web`;
+      case "es":
+        return `votos, notas, personas, comentarios, enlace, web`;
+      case "fr":
+        return `votes, notes, personnes, commentaires, lien, web`;
+      case "ja":
+        return `投票, メモ, 閲覧者, コメント, リンク, Web`;
+      case "ko":
+        return `투표, 메모, 사람, 댓글, 링크, 웹`;
+      case "pl":
+        return `głosy, notatki, osoby, komentarze, link, sieć, web`;
+      case "pt-BR":
+        return `votos, notas, pessoas, comentários, link, web`;
+      case "ru":
+        return `голоса, заметки, люди, комментарии, ссылка, веб`;
+      case "vi":
+        return `phiếu bầu, ghi chú, người xem, bình luận, liên kết, web`;
+      case "zh-Hans":
+        return `投票, 笔记, 查看者, 评论, 链接, 网页`;
+      case "zh-Hant":
+        return `投票, 筆記, 查看者, 留言, 連結, 網頁`;
+      case "en-XA":
+        return `[ṽöţéš, ñöţéš, ṽîéŵéŕš, çöɱɱéñţš, ļîñķ, ŵéƀ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮votes, notes, viewers, comments, link, web‬`;
+    }
+    return `votes, notes, viewers, comments, link, web`;
+  }
+  function commandCardsMaximize() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكبير البطاقة أو استعادتها`;
+      case "cs":
+        return `Maximalizovat nebo obnovit kartu`;
+      case "de":
+        return `Karte maximieren oder wiederherstellen`;
+      case "es":
+        return `Maximizar o restaurar la tarjeta`;
+      case "fr":
+        return `Agrandir ou restaurer la carte`;
+      case "ja":
+        return `カードを最大化または元に戻す`;
+      case "ko":
+        return `카드 최대화 또는 복원`;
+      case "pl":
+        return `Zmaksymalizuj lub przywróć kartę`;
+      case "pt-BR":
+        return `Maximizar ou restaurar o cartão`;
+      case "ru":
+        return `Развернуть или восстановить карточку`;
+      case "vi":
+        return `Phóng to hoặc khôi phục thẻ`;
+      case "zh-Hans":
+        return `最大化或还原卡片`;
+      case "zh-Hant":
+        return `放大或還原卡片`;
+      case "en-XA":
+        return `[Ṁáẋîɱîžé öŕ ŕéšţöŕé çáŕð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Maximize or restore card‬`;
+    }
+    return `Maximize or restore card`;
+  }
+  function commandCardsMaximizeWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كامل, شاشة, تكبير, توسيع, أكبر`;
+      case "cs":
+        return `celá, obrazovka, zvětšit, rozbalit, větší`;
+      case "de":
+        return `Vollbild, Bildschirm, vergrößern, erweitern, größer`;
+      case "es":
+        return `completa, pantalla, agrandar, expandir, más grande`;
+      case "fr":
+        return `plein, écran, agrandir, développer, plus grand`;
+      case "ja":
+        return `全体, 画面, 拡大, 広げる, 大きく`;
+      case "ko":
+        return `전체, 화면, 확대, 펼치기, 크게`;
+      case "pl":
+        return `pełny, ekran, powiększ, rozwiń, większa`;
+      case "pt-BR":
+        return `cheia, tela, ampliar, expandir, maior`;
+      case "ru":
+        return `полный, экран, увеличить, развернуть, больше`;
+      case "vi":
+        return `toàn màn hình, phóng to, mở rộng, lớn hơn`;
+      case "zh-Hans":
+        return `全屏, 屏幕, 放大, 展开, 更大`;
+      case "zh-Hant":
+        return `全螢幕, 螢幕, 放大, 展開, 變大`;
+      case "en-XA":
+        return `[ƒûļļ, šçŕééñ, éñļáŕĝé, éẋþáñð, ƀîĝĝéŕ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮full, screen, enlarge, expand, bigger‬`;
+    }
+    return `full, screen, enlarge, expand, bigger`;
+  }
+  function commandCardsMinimize() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع البطاقة جانبًا`;
+      case "cs":
+        return `Dát kartu stranou`;
+      case "de":
+        return `Karte beiseitelegen`;
+      case "es":
+        return `Apartar la tarjeta`;
+      case "fr":
+        return `Mettre la carte de côté`;
+      case "ja":
+        return `カードを脇に置く`;
+      case "ko":
+        return `카드 치워 두기`;
+      case "pl":
+        return `Odłóż kartę na bok`;
+      case "pt-BR":
+        return `Deixar o cartão de lado`;
+      case "ru":
+        return `Свернуть карточку`;
+      case "vi":
+        return `Đặt thẻ sang một bên`;
+      case "zh-Hans":
+        return `把卡片放到一边`;
+      case "zh-Hant":
+        return `把卡片放到一旁`;
+      case "en-XA":
+        return `[Þûţ çáŕð ášîðé ~~~~~]`;
+      case "ar-XB":
+        return `‮Put card aside‬`;
+    }
+    return `Put card aside`;
+  }
+  function commandCardsMinimizeAll() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع كل البطاقات جانبًا أو إعادتها`;
+      case "cs":
+        return `Dát všechny karty stranou nebo je vrátit`;
+      case "de":
+        return `Alle Karten beiseitelegen oder zurückholen`;
+      case "es":
+        return `Apartar todas las tarjetas o traerlas de vuelta`;
+      case "fr":
+        return `Mettre toutes les cartes de côté ou les ramener`;
+      case "ja":
+        return `すべてのカードを脇に置く、または戻す`;
+      case "ko":
+        return `모든 카드 치워 두기 또는 다시 꺼내기`;
+      case "pl":
+        return `Odłóż wszystkie karty na bok lub przywróć je`;
+      case "pt-BR":
+        return `Deixar todos os cartões de lado ou trazê-los de volta`;
+      case "ru":
+        return `Свернуть все карточки или вернуть их`;
+      case "vi":
+        return `Đặt mọi thẻ sang một bên hoặc đưa chúng trở lại`;
+      case "zh-Hans":
+        return `把所有卡片放到一边或拿回来`;
+      case "zh-Hant":
+        return `把所有卡片放到一旁或拿回來`;
+      case "en-XA":
+        return `[Þûţ éṽéŕý çáŕð ášîðé öŕ ƀŕîñĝ ţĥéɱ ƀáçķ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Put every card aside or bring them back‬`;
+    }
+    return `Put every card aside or bring them back`;
+  }
+  function commandCardsMinimizeAllWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصغير, كل, جميع, إفراغ, ترتيب, إخفاء, استعادة, إعادة`;
+      case "cs":
+        return `minimalizovat, vše, všechny, vyčistit, uklidit, skrýt, obnovit, zpět`;
+      case "de":
+        return `minimieren, alle, jede, leeren, aufräumen, ausblenden, wiederherstellen, zurück`;
+      case "es":
+        return `minimizar, todas, cada, vaciar, ordenar, ocultar, restaurar, volver`;
+      case "fr":
+        return `réduire, toutes, chaque, vider, ranger, masquer, restaurer, ramener`;
+      case "ja":
+        return `最小化, すべて, 全部, 片付け, 整理, 隠す, 戻す, 元に戻す`;
+      case "ko":
+        return `최소화, 모두, 전부, 비우기, 정리, 숨기기, 복원, 다시`;
+      case "pl":
+        return `zminimalizuj, wszystkie, każda, wyczyść, uporządkuj, ukryj, przywróć, wróć`;
+      case "pt-BR":
+        return `minimizar, todos, cada, limpar, arrumar, ocultar, restaurar, voltar`;
+      case "ru":
+        return `свернуть, все, каждую, очистить, убрать, скрыть, восстановить, вернуть`;
+      case "vi":
+        return `thu nhỏ, tất cả, mọi, dọn gọn, ẩn, khôi phục, quay lại`;
+      case "zh-Hans":
+        return `最小化, 全部, 所有, 清空, 整理, 隐藏, 恢复, 拿回`;
+      case "zh-Hant":
+        return `最小化, 全部, 所有, 清空, 整理, 隱藏, 還原, 拿回`;
+      case "en-XA":
+        return `[ɱîñîɱîžé, áļļ, éṽéŕý, çļéáŕ, ţîðý, ĥîðé, ŕéšţöŕé, ƀáçķ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮minimize, all, every, clear, tidy, hide, restore, back‬`;
+    }
+    return `minimize, all, every, clear, tidy, hide, restore, back`;
+  }
+  function commandCardsNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض البطاقة التالية`;
+      case "cs":
+        return `Zobrazit další kartu`;
+      case "de":
+        return `Nächste Karte anzeigen`;
+      case "es":
+        return `Mostrar la tarjeta siguiente`;
+      case "fr":
+        return `Afficher la carte suivante`;
+      case "ja":
+        return `次のカードを表示`;
+      case "ko":
+        return `다음 카드 보기`;
+      case "pl":
+        return `Pokaż następną kartę`;
+      case "pt-BR":
+        return `Mostrar o próximo cartão`;
+      case "ru":
+        return `Показать следующую карточку`;
+      case "vi":
+        return `Hiện thẻ tiếp theo`;
+      case "zh-Hans":
+        return `显示下一张卡片`;
+      case "zh-Hant":
+        return `顯示下一張卡片`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé ñéẋţ çáŕð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the next card‬`;
+    }
+    return `Show the next card`;
+  }
+  function commandCardsNextNew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض البطاقة الجديدة التالية`;
+      case "cs":
+        return `Zobrazit další novou kartu`;
+      case "de":
+        return `Nächste neue Karte anzeigen`;
+      case "es":
+        return `Mostrar la siguiente tarjeta nueva`;
+      case "fr":
+        return `Afficher la carte nouvelle suivante`;
+      case "ja":
+        return `次の新着カードを表示`;
+      case "ko":
+        return `다음 새 카드 보기`;
+      case "pl":
+        return `Pokaż następną nową kartę`;
+      case "pt-BR":
+        return `Mostrar o próximo cartão novo`;
+      case "ru":
+        return `Показать следующую новую карточку`;
+      case "vi":
+        return `Hiện thẻ mới tiếp theo`;
+      case "zh-Hans":
+        return `显示下一张新卡片`;
+      case "zh-Hant":
+        return `顯示下一張新卡片`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé ñéẋţ ñéŵ çáŕð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the next new card‬`;
+    }
+    return `Show the next new card`;
+  }
+  function commandCardsNextNewWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير مقروءة, جديدة, انتقال`;
+      case "cs":
+        return `nepřečtené, nové, skočit`;
+      case "de":
+        return `ungelesen, neu, springen`;
+      case "es":
+        return `sin leer, nueva, saltar`;
+      case "fr":
+        return `non lue, nouvelle, sauter`;
+      case "ja":
+        return `未読, 新着, ジャンプ`;
+      case "ko":
+        return `읽지 않음, 새 카드, 이동`;
+      case "pl":
+        return `nieprzeczytane, nowe, skocz`;
+      case "pt-BR":
+        return `não lido, novo, pular`;
+      case "ru":
+        return `непрочитанные, новые, перейти`;
+      case "vi":
+        return `chưa đọc, mới, nhảy tới`;
+      case "zh-Hans":
+        return `未读, 新的, 跳转`;
+      case "zh-Hant":
+        return `未讀, 新的, 跳轉`;
+      case "en-XA":
+        return `[ûñŕéáð, ñéŵ, ĵûɱþ ~~~~~~]`;
+      case "ar-XB":
+        return `‮unread, new, jump‬`;
+    }
+    return `unread, new, jump`;
+  }
+  function commandCardsNextQuestion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى السؤال التالي`;
+      case "cs":
+        return `Přejít na další otázku`;
+      case "de":
+        return `Zur nächsten Frage gehen`;
+      case "es":
+        return `Ir a la siguiente pregunta`;
+      case "fr":
+        return `Aller à la question suivante`;
+      case "ja":
+        return `次の質問へ移動`;
+      case "ko":
+        return `다음 질문으로 이동`;
+      case "pl":
+        return `Przejdź do następnego pytania`;
+      case "pt-BR":
+        return `Ir para a próxima pergunta`;
+      case "ru":
+        return `Перейти к следующему вопросу`;
+      case "vi":
+        return `Đi tới câu hỏi tiếp theo`;
+      case "zh-Hans":
+        return `前往下一个问题`;
+      case "zh-Hant":
+        return `前往下一個問題`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé ñéẋţ ǫûéšţîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the next question‬`;
+    }
+    return `Go to the next question`;
+  }
+  function commandCardsNextRevision() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى المنطقة المعدّلة التالية`;
+      case "cs":
+        return `Přejít na další upravené místo`;
+      case "de":
+        return `Zum nächsten überarbeiteten Bereich gehen`;
+      case "es":
+        return `Ir a la siguiente zona revisada`;
+      case "fr":
+        return `Aller à la zone révisée suivante`;
+      case "ja":
+        return `次の改訂箇所へ移動`;
+      case "ko":
+        return `다음 수정된 부분으로 이동`;
+      case "pl":
+        return `Przejdź do następnego zmienionego miejsca`;
+      case "pt-BR":
+        return `Ir para a próxima área revisada`;
+      case "ru":
+        return `Перейти к следующему изменённому месту`;
+      case "vi":
+        return `Đi tới vùng sửa đổi tiếp theo`;
+      case "zh-Hans":
+        return `前往下一处修改过的区域`;
+      case "zh-Hant":
+        return `前往下一個修改過的區域`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé ñéẋţ ŕéṽîšéð áŕéá ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the next revised area‬`;
+    }
+    return `Go to the next revised area`;
+  }
+  function commandCardsNextRevisionWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغييرات, تعديل, روابط`;
+      case "cs":
+        return `změny, revize, úpravy, odkazy`;
+      case "de":
+        return `Änderungen, Überarbeitung, Links`;
+      case "es":
+        return `cambios, revisión, enlaces`;
+      case "fr":
+        return `modifications, révision, liens`;
+      case "ja":
+        return `変更, 改訂, リンク`;
+      case "ko":
+        return `변경, 수정, 링크`;
+      case "pl":
+        return `zmiany, poprawki, linki`;
+      case "pt-BR":
+        return `alterações, revisão, links`;
+      case "ru":
+        return `изменения, правка, ссылки`;
+      case "vi":
+        return `thay đổi, phiên bản, liên kết`;
+      case "zh-Hans":
+        return `改动, 修订, 链接`;
+      case "zh-Hant":
+        return `變更, 修訂, 連結`;
+      case "en-XA":
+        return `[çĥáñĝéš, ŕéṽîšîöñ, ļîñķš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮changes, revision, links‬`;
+    }
+    return `changes, revision, links`;
+  }
+  function commandCardsNextTab() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `علامة التبويب التالية`;
+      case "cs":
+        return `Další záložka`;
+      case "de":
+        return `Nächster Tab`;
+      case "es":
+        return `Pestaña siguiente`;
+      case "fr":
+        return `Onglet suivant`;
+      case "ja":
+        return `次のタブ`;
+      case "ko":
+        return `다음 탭`;
+      case "pl":
+        return `Następna zakładka`;
+      case "pt-BR":
+        return `Próxima aba`;
+      case "ru":
+        return `Перейти на следующую вкладку`;
+      case "vi":
+        return `Thẻ mục tiếp theo`;
+      case "zh-Hans":
+        return `下一个标签页`;
+      case "zh-Hant":
+        return `下一個分頁`;
+      case "en-XA":
+        return `[Ñéẋţ ţáƀ ~~~]`;
+      case "ar-XB":
+        return `‮Next tab‬`;
+    }
+    return `Next tab`;
+  }
+  function commandCardsNextTabWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, علامة تبويب`;
+      case "cs":
+        return `úkol, záložka`;
+      case "de":
+        return `Aufgabe, Tab`;
+      case "es":
+        return `tarea, pestaña`;
+      case "fr":
+        return `tâche, onglet`;
+      case "ja":
+        return `タスク, タブ`;
+      case "ko":
+        return `작업, 탭`;
+      case "pl":
+        return `zadanie, zakładka`;
+      case "pt-BR":
+        return `tarefa, aba`;
+      case "ru":
+        return `задача, вкладка`;
+      case "vi":
+        return `tác vụ, tab, thẻ mục`;
+      case "zh-Hans":
+        return `任务, 标签页`;
+      case "zh-Hant":
+        return `任務, 分頁`;
+      case "en-XA":
+        return `[ţášķ, ţáƀ ~~~]`;
+      case "ar-XB":
+        return `‮task, tab‬`;
+    }
+    return `task, tab`;
+  }
+  function commandCardsPointAt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإشارة إلى جزء من البطاقة`;
+      case "cs":
+        return `Ukázat na část karty`;
+      case "de":
+        return `Auf einen Teil der Karte zeigen`;
+      case "es":
+        return `Señalar una parte de la tarjeta`;
+      case "fr":
+        return `Désigner une partie de la carte`;
+      case "ja":
+        return `カードの一部を指し示す`;
+      case "ko":
+        return `카드의 한 부분 가리키기`;
+      case "pl":
+        return `Wskaż część karty`;
+      case "pt-BR":
+        return `Apontar para uma parte do cartão`;
+      case "ru":
+        return `Указать на часть карточки`;
+      case "vi":
+        return `Chỉ vào một phần của thẻ`;
+      case "zh-Hans":
+        return `指向卡片的某个部分`;
+      case "zh-Hant":
+        return `指向卡片的某個部分`;
+      case "en-XA":
+        return `[Þöîñţ áţ á þáŕţ öƒ ţĥé çáŕð ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Point at a part of the card‬`;
+    }
+    return `Point at a part of the card`;
+  }
+  function commandCardsPointAtWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شرح, تعليق, تحديد, ملاحظة`;
+      case "cs":
+        return `anotovat, komentovat, vybrat, připomínka`;
+      case "de":
+        return `anmerken, kommentieren, auswählen, Notiz`;
+      case "es":
+        return `anotar, comentar, seleccionar, nota`;
+      case "fr":
+        return `annoter, commenter, sélectionner, note`;
+      case "ja":
+        return `注釈, コメント, 選択, メモ`;
+      case "ko":
+        return `주석, 댓글, 선택, 메모`;
+      case "pl":
+        return `adnotacja, komentarz, zaznacz, uwaga`;
+      case "pt-BR":
+        return `anotar, comentar, selecionar, nota`;
+      case "ru":
+        return `аннотация, комментарий, выделить, пометка`;
+      case "vi":
+        return `chú thích, bình luận, chọn, ghi chú`;
+      case "zh-Hans":
+        return `标注, 评论, 选择, 批注`;
+      case "zh-Hant":
+        return `標註, 留言, 選取, 筆記`;
+      case "en-XA":
+        return `[áññöţáţé, çöɱɱéñţ, šéļéçţ, ñöţé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮annotate, comment, select, note‬`;
+    }
+    return `annotate, comment, select, note`;
+  }
+  function commandCardsPrevious() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض البطاقة السابقة`;
+      case "cs":
+        return `Zobrazit předchozí kartu`;
+      case "de":
+        return `Vorherige Karte anzeigen`;
+      case "es":
+        return `Mostrar la tarjeta anterior`;
+      case "fr":
+        return `Afficher la carte précédente`;
+      case "ja":
+        return `前のカードを表示`;
+      case "ko":
+        return `이전 카드 보기`;
+      case "pl":
+        return `Pokaż poprzednią kartę`;
+      case "pt-BR":
+        return `Mostrar o cartão anterior`;
+      case "ru":
+        return `Показать предыдущую карточку`;
+      case "vi":
+        return `Hiện thẻ trước đó`;
+      case "zh-Hans":
+        return `显示上一张卡片`;
+      case "zh-Hant":
+        return `顯示上一張卡片`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé þŕéṽîöûš çáŕð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the previous card‬`;
+    }
+    return `Show the previous card`;
+  }
+  function commandCardsPreviousQuestion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى السؤال السابق`;
+      case "cs":
+        return `Přejít na předchozí otázku`;
+      case "de":
+        return `Zur vorherigen Frage gehen`;
+      case "es":
+        return `Ir a la pregunta anterior`;
+      case "fr":
+        return `Aller à la question précédente`;
+      case "ja":
+        return `前の質問へ移動`;
+      case "ko":
+        return `이전 질문으로 이동`;
+      case "pl":
+        return `Przejdź do poprzedniego pytania`;
+      case "pt-BR":
+        return `Ir para a pergunta anterior`;
+      case "ru":
+        return `Перейти к предыдущему вопросу`;
+      case "vi":
+        return `Đi tới câu hỏi trước đó`;
+      case "zh-Hans":
+        return `前往上一个问题`;
+      case "zh-Hant":
+        return `前往上一個問題`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé þŕéṽîöûš ǫûéšţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the previous question‬`;
+    }
+    return `Go to the previous question`;
+  }
+  function commandCardsPreviousTab() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `علامة التبويب السابقة`;
+      case "cs":
+        return `Předchozí záložka`;
+      case "de":
+        return `Vorheriger Tab`;
+      case "es":
+        return `Pestaña anterior`;
+      case "fr":
+        return `Onglet précédent`;
+      case "ja":
+        return `前のタブ`;
+      case "ko":
+        return `이전 탭`;
+      case "pl":
+        return `Poprzednia zakładka`;
+      case "pt-BR":
+        return `Aba anterior`;
+      case "ru":
+        return `Перейти на предыдущую вкладку`;
+      case "vi":
+        return `Thẻ mục trước`;
+      case "zh-Hans":
+        return `上一个标签页`;
+      case "zh-Hant":
+        return `上一個分頁`;
+      case "en-XA":
+        return `[Þŕéṽîöûš ţáƀ ~~~~]`;
+      case "ar-XB":
+        return `‮Previous tab‬`;
+    }
+    return `Previous tab`;
+  }
+  function commandCardsPreviousTabWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, علامة تبويب`;
+      case "cs":
+        return `úkol, záložka`;
+      case "de":
+        return `Aufgabe, Tab`;
+      case "es":
+        return `tarea, pestaña`;
+      case "fr":
+        return `tâche, onglet`;
+      case "ja":
+        return `タスク, タブ`;
+      case "ko":
+        return `작업, 탭`;
+      case "pl":
+        return `zadanie, zakładka`;
+      case "pt-BR":
+        return `tarefa, aba`;
+      case "ru":
+        return `задача, вкладка`;
+      case "vi":
+        return `tác vụ, tab, thẻ mục`;
+      case "zh-Hans":
+        return `任务, 标签页`;
+      case "zh-Hant":
+        return `任務, 分頁`;
+      case "en-XA":
+        return `[ţášķ, ţáƀ ~~~]`;
+      case "ar-XB":
+        return `‮task, tab‬`;
+    }
+    return `task, tab`;
+  }
+  function commandCardsQuestionWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قرار, اختيار, خيار, إجابة, انتقال`;
+      case "cs":
+        return `rozhodnutí, vybrat, možnost, odpověď, skočit`;
+      case "de":
+        return `Entscheidung, wählen, Option, Antwort, springen`;
+      case "es":
+        return `decisión, elegir, opción, respuesta, saltar`;
+      case "fr":
+        return `décision, choisir, option, réponse, sauter`;
+      case "ja":
+        return `判断, 選択, 選択肢, 回答, ジャンプ`;
+      case "ko":
+        return `결정, 선택, 옵션, 답, 이동`;
+      case "pl":
+        return `decyzja, wybór, opcja, odpowiedź, skocz`;
+      case "pt-BR":
+        return `decisão, escolher, opção, resposta, pular`;
+      case "ru":
+        return `решение, выбрать, вариант, ответ, перейти`;
+      case "vi":
+        return `quyết định, chọn, tùy chọn, trả lời, nhảy tới`;
+      case "zh-Hans":
+        return `决定, 选择, 选项, 回答, 跳转`;
+      case "zh-Hant":
+        return `決定, 選擇, 選項, 回答, 跳轉`;
+      case "en-XA":
+        return `[ðéçîšîöñ, þîçķ, öþţîöñ, áñšŵéŕ, ĵûɱþ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮decision, pick, option, answer, jump‬`;
+    }
+    return `decision, pick, option, answer, jump`;
+  }
+  function commandCardsSelectWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديد كلمات في البطاقة`;
+      case "cs":
+        return `Vybrat slova v kartě`;
+      case "de":
+        return `Wörter in der Karte auswählen`;
+      case "es":
+        return `Seleccionar palabras en la tarjeta`;
+      case "fr":
+        return `Sélectionner des mots dans la carte`;
+      case "ja":
+        return `カード内の言葉を選択`;
+      case "ko":
+        return `카드에서 단어 선택`;
+      case "pl":
+        return `Zaznacz słowa w karcie`;
+      case "pt-BR":
+        return `Selecionar palavras no cartão`;
+      case "ru":
+        return `Выделить текст в карточке`;
+      case "vi":
+        return `Chọn từ trong thẻ`;
+      case "zh-Hans":
+        return `选择卡片中的文字`;
+      case "zh-Hant":
+        return `選取卡片中的文字`;
+      case "en-XA":
+        return `[Šéļéçţ ŵöŕðš îñ ţĥé çáŕð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Select words in the card‬`;
+    }
+    return `Select words in the card`;
+  }
+  function commandCardsSelectWordsWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرئي، vim، تحديد، تمييز، نسخ، ملاحظة`;
+      case "cs":
+        return `vizuální, vim, vybrat, zvýraznit, kopírovat, anotovat`;
+      case "de":
+        return `visuell, vim, auswählen, markieren, kopieren, anmerken`;
+      case "es":
+        return `visual, vim, seleccionar, resaltar, copiar, anotar`;
+      case "fr":
+        return `visuel, vim, sélectionner, surligner, copier, annoter`;
+      case "ja":
+        return `ビジュアル, vim, 選択, ハイライト, コピー, 注釈`;
+      case "ko":
+        return `비주얼, vim, 선택, 강조, 복사, 주석`;
+      case "pl":
+        return `visual, vim, zaznacz, podświetl, kopiuj, adnotacja`;
+      case "pt-BR":
+        return `visual, vim, selecionar, destacar, copiar, anotar`;
+      case "ru":
+        return `визуальный, vim, выделить, подсветить, копировать, пометка`;
+      case "vi":
+        return `visual, vim, chọn, tô sáng, sao chép, chú thích`;
+      case "zh-Hans":
+        return `可视, vim, 选择, 高亮, 拷贝, 批注`;
+      case "zh-Hant":
+        return `可視, vim, 選取, 醒目, 拷貝, 加註`;
+      case "en-XA":
+        return `[ṽîšûáļ, ṽîɱ, šéļéçţ, ĥîĝĥļîĝĥţ, çöþý, áññöţáţé ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮visual, vim, select, highlight, copy, annotate‬`;
+    }
+    return `visual, vim, select, highlight, copy, annotate`;
+  }
+  function commandCardsShare() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاركة البطاقة كرابط`;
+      case "cs":
+        return `Sdílet kartu jako odkaz`;
+      case "de":
+        return `Karte als Link teilen`;
+      case "es":
+        return `Compartir tarjeta como enlace`;
+      case "fr":
+        return `Partager la carte sous forme de lien`;
+      case "ja":
+        return `カードをリンクで共有`;
+      case "ko":
+        return `카드를 링크로 공유`;
+      case "pl":
+        return `Udostępnij kartę jako link`;
+      case "pt-BR":
+        return `Compartilhar cartão como link`;
+      case "ru":
+        return `Поделиться карточкой по ссылке`;
+      case "vi":
+        return `Chia sẻ thẻ dưới dạng liên kết`;
+      case "zh-Hans":
+        return `以链接分享卡片`;
+      case "zh-Hant":
+        return `以連結分享卡片`;
+      case "en-XA":
+        return `[Šĥáŕé çáŕð áš á ļîñķ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Share card as a link‬`;
+    }
+    return `Share card as a link`;
+  }
+  function commandCardsShareWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رابط, ويب, نشر, url, إرسال`;
+      case "cs":
+        return `odkaz, web, zveřejnit, url, poslat`;
+      case "de":
+        return `Link, Web, veröffentlichen, URL, senden`;
+      case "es":
+        return `enlace, web, publicar, url, enviar`;
+      case "fr":
+        return `lien, web, publier, url, envoyer`;
+      case "ja":
+        return `リンク, Web, 公開, URL, 送信`;
+      case "ko":
+        return `링크, 웹, 게시, url, 보내기`;
+      case "pl":
+        return `link, sieć, web, opublikuj, url, wyślij`;
+      case "pt-BR":
+        return `link, web, publicar, url, enviar`;
+      case "ru":
+        return `ссылка, веб, опубликовать, url, отправить`;
+      case "vi":
+        return `liên kết, web, xuất bản, url, gửi`;
+      case "zh-Hans":
+        return `链接, 网页, 发布, url, 发送`;
+      case "zh-Hant":
+        return `連結, 網頁, 發布, url, 傳送`;
+      case "en-XA":
+        return `[ļîñķ, ŵéƀ, þûƀļîšĥ, ûŕļ, šéñð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮link, web, publish, url, send‬`;
+    }
+    return `link, web, publish, url, send`;
+  }
+  function commandCardsShowActivity() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض النشاط`;
+      case "cs":
+        return `Zobrazit záložku Aktivita`;
+      case "de":
+        return `Aktivität anzeigen`;
+      case "es":
+        return `Mostrar actividad`;
+      case "fr":
+        return `Afficher Activité`;
+      case "ja":
+        return `アクティビティを表示`;
+      case "ko":
+        return `활동 보기`;
+      case "pl":
+        return `Pokaż Aktywność`;
+      case "pt-BR":
+        return `Mostrar Atividade`;
+      case "ru":
+        return `Показать вкладку «Активность»`;
+      case "vi":
+        return `Hiện Hoạt động`;
+      case "zh-Hans":
+        return `显示动态`;
+      case "zh-Hant":
+        return `顯示動態`;
+      case "en-XA":
+        return `[Šĥöŵ Åçţîṽîţý ~~~~~]`;
+      case "ar-XB":
+        return `‮Show Activity‬`;
+    }
+    return `Show Activity`;
+  }
+  function commandCardsShowActivityWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, سجل, علامة تبويب, خط زمني, تاريخ`;
+      case "cs":
+        return `úkol, záznam, záložka, časová osa, historie`;
+      case "de":
+        return `Aufgabe, Protokoll, Tab, Zeitachse, Verlauf`;
+      case "es":
+        return `tarea, registro, pestaña, cronología, historial`;
+      case "fr":
+        return `tâche, fiche, onglet, chronologie, historique`;
+      case "ja":
+        return `タスク, 記録, タブ, タイムライン, 履歴`;
+      case "ko":
+        return `작업, 기록, 탭, 타임라인, 내역`;
+      case "pl":
+        return `zadanie, dziennik, zakładka, oś czasu, historia`;
+      case "pt-BR":
+        return `tarefa, registro, aba, linha do tempo, histórico`;
+      case "ru":
+        return `задача, журнал, вкладка, хронология, история`;
+      case "vi":
+        return `tác vụ, hồ sơ, tab, thẻ mục, dòng thời gian, lịch sử`;
+      case "zh-Hans":
+        return `任务, 记录, 标签页, 时间线, 历史`;
+      case "zh-Hant":
+        return `任務, 紀錄, 分頁, 時間軸, 歷史`;
+      case "en-XA":
+        return `[ţášķ, ŕéçöŕð, ţáƀ, ţîɱéļîñé, ĥîšţöŕý ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, record, tab, timeline, history‬`;
+    }
+    return `task, record, tab, timeline, history`;
+  }
+  function commandCardsShowBrowser() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المتصفح`;
+      case "cs":
+        return `Zobrazit záložku Prohlížeč`;
+      case "de":
+        return `Browser anzeigen`;
+      case "es":
+        return `Mostrar navegador`;
+      case "fr":
+        return `Afficher Navigateur`;
+      case "ja":
+        return `ブラウザを表示`;
+      case "ko":
+        return `브라우저 보기`;
+      case "pl":
+        return `Pokaż Przeglądarkę`;
+      case "pt-BR":
+        return `Mostrar Navegador`;
+      case "ru":
+        return `Показать вкладку «Браузер»`;
+      case "vi":
+        return `Hiện Trình duyệt`;
+      case "zh-Hans":
+        return `显示浏览器`;
+      case "zh-Hant":
+        return `顯示瀏覽器`;
+      case "en-XA":
+        return `[Šĥöŵ Ɓŕöŵšéŕ ~~~~]`;
+      case "ar-XB":
+        return `‮Show Browser‬`;
+    }
+    return `Show Browser`;
+  }
+  function commandCardsShowBrowserWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, صفحة, علامة تبويب`;
+      case "cs":
+        return `úkol, stránka, záložka`;
+      case "de":
+        return `Aufgabe, Seite, Tab`;
+      case "es":
+        return `tarea, página, pestaña`;
+      case "fr":
+        return `tâche, page, onglet`;
+      case "ja":
+        return `タスク, ページ, タブ`;
+      case "ko":
+        return `작업, 페이지, 탭`;
+      case "pl":
+        return `zadanie, strona, zakładka`;
+      case "pt-BR":
+        return `tarefa, página, aba`;
+      case "ru":
+        return `задача, страница, вкладка`;
+      case "vi":
+        return `tác vụ, trang, tab, thẻ mục`;
+      case "zh-Hans":
+        return `任务, 网页, 标签页`;
+      case "zh-Hant":
+        return `任務, 網頁, 分頁`;
+      case "en-XA":
+        return `[ţášķ, þáĝé, ţáƀ ~~~~~]`;
+      case "ar-XB":
+        return `‮task, page, tab‬`;
+    }
+    return `task, page, tab`;
+  }
+  function commandCardsShowCards() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض البطاقات`;
+      case "cs":
+        return `Zobrazit záložku Karty`;
+      case "de":
+        return `Karten anzeigen`;
+      case "es":
+        return `Mostrar tarjetas`;
+      case "fr":
+        return `Afficher Cartes`;
+      case "ja":
+        return `カードを表示`;
+      case "ko":
+        return `카드 보기`;
+      case "pl":
+        return `Pokaż Karty`;
+      case "pt-BR":
+        return `Mostrar Cartões`;
+      case "ru":
+        return `Показать вкладку «Карточки»`;
+      case "vi":
+        return `Hiện Thẻ`;
+      case "zh-Hans":
+        return `显示卡片`;
+      case "zh-Hant":
+        return `顯示卡片`;
+      case "en-XA":
+        return `[Šĥöŵ Çáŕðš ~~~~]`;
+      case "ar-XB":
+        return `‮Show Cards‬`;
+    }
+    return `Show Cards`;
+  }
+  function commandCardsShowCardsWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, سجل, علامة تبويب, قرارات, ملاحظات`;
+      case "cs":
+        return `úkol, záznam, záložka, rozhodnutí, oznámení`;
+      case "de":
+        return `Aufgabe, Protokoll, Tab, Entscheidungen, Notizen`;
+      case "es":
+        return `tarea, registro, pestaña, decisiones, notas`;
+      case "fr":
+        return `tâche, fiche, onglet, décisions, notes`;
+      case "ja":
+        return `タスク, 記録, タブ, 判断, お知らせ`;
+      case "ko":
+        return `작업, 기록, 탭, 결정, 알림`;
+      case "pl":
+        return `zadanie, dziennik, zakładka, decyzje, notatki`;
+      case "pt-BR":
+        return `tarefa, registro, aba, decisões, notas`;
+      case "ru":
+        return `задача, журнал, вкладка, решения, заметки`;
+      case "vi":
+        return `tác vụ, hồ sơ, tab, thẻ mục, quyết định, ghi chú`;
+      case "zh-Hans":
+        return `任务, 记录, 标签页, 决定, 便笺`;
+      case "zh-Hant":
+        return `任務, 紀錄, 分頁, 決定, 筆記`;
+      case "en-XA":
+        return `[ţášķ, ŕéçöŕð, ţáƀ, ðéçîšîöñš, ñöţéš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, record, tab, decisions, notes‬`;
+    }
+    return `task, record, tab, decisions, notes`;
+  }
+  function commandCardsShowCrewmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض فرد الطاقم`;
+      case "cs":
+        return `Zobrazit záložku Člen posádky`;
+      case "de":
+        return `Crewmitglied anzeigen`;
+      case "es":
+        return `Mostrar tripulante`;
+      case "fr":
+        return `Afficher Équipier`;
+      case "ja":
+        return `乗組員を表示`;
+      case "ko":
+        return `선원 보기`;
+      case "pl":
+        return `Pokaż Członka załogi`;
+      case "pt-BR":
+        return `Mostrar Tripulante`;
+      case "ru":
+        return `Показать вкладку «Член экипажа»`;
+      case "vi":
+        return `Hiện Thủy thủ`;
+      case "zh-Hans":
+        return `显示船员`;
+      case "zh-Hant":
+        return `顯示船員`;
+      case "en-XA":
+        return `[Šĥöŵ Çŕéŵɱáţé ~~~~~]`;
+      case "ar-XB":
+        return `‮Show Crewmate‬`;
+    }
+    return `Show Crewmate`;
+  }
+  function commandCardsShowCrewmateWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, محادثة, ملاحظات, علامة تبويب`;
+      case "cs":
+        return `úkol, konverzace, přepis, záložka`;
+      case "de":
+        return `Aufgabe, Unterhaltung, Notizen, Tab`;
+      case "es":
+        return `tarea, conversación, notas, pestaña`;
+      case "fr":
+        return `tâche, conversation, notes, onglet`;
+      case "ja":
+        return `タスク, 会話, ノート, タブ`;
+      case "ko":
+        return `작업, 대화, 기록, 탭`;
+      case "pl":
+        return `zadanie, sesja, rozmowa, zapis, zakładka`;
+      case "pt-BR":
+        return `tarefa, sessão, transcrição, aba`;
+      case "ru":
+        return `задача, сеанс, разговор, вкладка`;
+      case "vi":
+        return `tác vụ, cuộc trò chuyện, tab, thẻ mục`;
+      case "zh-Hans":
+        return `任务, 对话, 记录, 标签页`;
+      case "zh-Hant":
+        return `任務, 對話, 筆記, 分頁`;
+      case "en-XA":
+        return `[ţášķ, šéššîöñ, ţŕáñšçŕîþţ, ţáƀ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, session, transcript, tab‬`;
+    }
+    return `task, session, transcript, tab`;
+  }
+  function commandCardsShowFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الملفات`;
+      case "cs":
+        return `Zobrazit záložku Soubory`;
+      case "de":
+        return `Dateien anzeigen`;
+      case "es":
+        return `Mostrar archivos`;
+      case "fr":
+        return `Afficher Fichiers`;
+      case "ja":
+        return `ファイルを表示`;
+      case "ko":
+        return `파일 보기`;
+      case "pl":
+        return `Pokaż Pliki`;
+      case "pt-BR":
+        return `Mostrar Arquivos`;
+      case "ru":
+        return `Показать «Файлы»`;
+      case "vi":
+        return `Hiện Tệp`;
+      case "zh-Hans":
+        return `显示文件`;
+      case "zh-Hant":
+        return `顯示檔案`;
+      case "en-XA":
+        return `[Šĥöŵ Ƒîļéš ~~~~]`;
+      case "ar-XB":
+        return `‮Show Files‬`;
+    }
+    return `Show Files`;
+  }
+  function commandCardsShowFilesWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, سجل, علامة تبويب, ملفات, صور, تسجيلات, تنزيلات`;
+      case "cs":
+        return `úkol, záznam, záložka, soubory, obrázky, nahrávky, stažené soubory`;
+      case "de":
+        return `Aufgabe, Protokoll, Tab, Dateien, Bilder, Aufnahmen, Downloads`;
+      case "es":
+        return `tarea, registro, pestaña, archivos, imágenes, grabaciones, descargas`;
+      case "fr":
+        return `tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements`;
+      case "ja":
+        return `タスク, 記録, タブ, ファイル, 画像, 録画, ダウンロード`;
+      case "ko":
+        return `작업, 기록, 탭, 파일, 사진, 녹화, 다운로드`;
+      case "pl":
+        return `zadanie, dziennik, zakładka, pliki, obrazy, nagrania, pobrane`;
+      case "pt-BR":
+        return `tarefa, registro, aba, arquivos, imagens, gravações, downloads`;
+      case "ru":
+        return `задача, журнал, вкладка, файлы, изображения, записи, загрузки`;
+      case "vi":
+        return `tác vụ, hồ sơ, tab, tệp, ảnh, bản ghi, tải xuống`;
+      case "zh-Hans":
+        return `任务, 记录, 标签页, 文件, 图片, 录屏, 下载`;
+      case "zh-Hant":
+        return `任務, 紀錄, 分頁, 檔案, 圖片, 錄影, 下載`;
+      case "en-XA":
+        return `[ţášķ, ŕéçöŕð, ţáƀ, ƒîļéš, þîçţûŕéš, ŕéçöŕðîñĝš, ðöŵñļöáðš ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, record, tab, files, pictures, recordings, downloads‬`;
+    }
+    return `task, record, tab, files, pictures, recordings, downloads`;
+  }
+  function commandCardsShowInfo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المعلومات`;
+      case "cs":
+        return `Zobrazit záložku Info`;
+      case "de":
+        return `Info anzeigen`;
+      case "es":
+        return `Mostrar información`;
+      case "fr":
+        return `Afficher Infos`;
+      case "ja":
+        return `情報を表示`;
+      case "ko":
+        return `정보 보기`;
+      case "pl":
+        return `Pokaż Informacje`;
+      case "pt-BR":
+        return `Mostrar Informações`;
+      case "ru":
+        return `Показать вкладку «Сведения»`;
+      case "vi":
+        return `Hiện Thông tin`;
+      case "zh-Hans":
+        return `显示信息`;
+      case "zh-Hant":
+        return `顯示資訊`;
+      case "en-XA":
+        return `[Šĥöŵ Îñƒö ~~~]`;
+      case "ar-XB":
+        return `‮Show Info‬`;
+    }
+    return `Show Info`;
+  }
+  function commandCardsShowInfoWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, سجل, علامة تبويب, فتح`;
+      case "cs":
+        return `úkol, záznam, záložka, otevřít`;
+      case "de":
+        return `Aufgabe, Protokoll, Tab, öffnen`;
+      case "es":
+        return `tarea, registro, pestaña, abrir`;
+      case "fr":
+        return `tâche, fiche, onglet, ouvrir`;
+      case "ja":
+        return `タスク, 記録, タブ, 開く`;
+      case "ko":
+        return `작업, 기록, 탭, 열기`;
+      case "pl":
+        return `zadanie, dziennik, zakładka, otwórz`;
+      case "pt-BR":
+        return `tarefa, registro, aba, abrir`;
+      case "ru":
+        return `задача, журнал, вкладка, открыть`;
+      case "vi":
+        return `tác vụ, hồ sơ, tab, thẻ mục, mở`;
+      case "zh-Hans":
+        return `任务, 记录, 标签页, 打开`;
+      case "zh-Hant":
+        return `任務, 紀錄, 分頁, 開啟`;
+      case "en-XA":
+        return `[ţášķ, ŕéçöŕð, ţáƀ, öþéñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, record, tab, open‬`;
+    }
+    return `task, record, tab, open`;
+  }
+  function commandCardsShowTimeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الخط الزمني`;
+      case "cs":
+        return `Zobrazit záložku Časová osa`;
+      case "de":
+        return `Zeitleiste anzeigen`;
+      case "es":
+        return `Mostrar cronología`;
+      case "fr":
+        return `Afficher la chronologie`;
+      case "ja":
+        return `タイムラインを表示`;
+      case "ko":
+        return `타임라인 보기`;
+      case "pl":
+        return `Pokaż Oś czasu`;
+      case "pt-BR":
+        return `Mostrar linha do tempo`;
+      case "ru":
+        return `Показать хронологию`;
+      case "vi":
+        return `Hiện dòng thời gian`;
+      case "zh-Hans":
+        return `显示时间线`;
+      case "zh-Hant":
+        return `顯示時間軸`;
+      case "en-XA":
+        return `[Šĥöŵ Ţîɱéļîñé ~~~~~]`;
+      case "ar-XB":
+        return `‮Show Timeline‬`;
+    }
+    return `Show Timeline`;
+  }
+  function commandCardsShowTimelineWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, سجل, علامة تبويب, الوقت, المسارات, الانتظار, المدة`;
+      case "cs":
+        return `úkol, záznam, záložka, čas, pruhy, čekání, jak dlouho`;
+      case "de":
+        return `Aufgabe, Protokoll, Tab, Zeit, Bahnen, Wartezeiten, Dauer`;
+      case "es":
+        return `tarea, registro, pestaña, tiempo, carriles, esperas, duración`;
+      case "fr":
+        return `tâche, fiche, onglet, temps, couloirs, attentes, durée`;
+      case "ja":
+        return `タスク, 記録, タブ, 時間, レーン, 待ち, 所要時間`;
+      case "ko":
+        return `작업, 기록, 탭, 시간, 레인, 대기, 걸린 시간`;
+      case "pl":
+        return `zadanie, dziennik, zakładka, czas, tory, oczekiwanie, jak długo`;
+      case "pt-BR":
+        return `tarefa, registro, aba, tempo, faixas, esperas, duração`;
+      case "ru":
+        return `задача, журнал, вкладка, время, дорожки, ожидания, длительность`;
+      case "vi":
+        return `tác vụ, hồ sơ, tab, thời gian, làn, chờ, bao lâu`;
+      case "zh-Hans":
+        return `任务, 记录, 标签页, 时间, 泳道, 等待, 多久`;
+      case "zh-Hant":
+        return `任務, 紀錄, 分頁, 時間, 泳道, 等待, 多久`;
+      case "en-XA":
+        return `[ţášķ, ŕéçöŕð, ţáƀ, ţîɱé, ļáñéš, ŵáîţš, ĥöŵ ļöñĝ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, record, tab, time, lanes, waits, how long‬`;
+    }
+    return `task, record, tab, time, lanes, waits, how long`;
+  }
+  function commandCardsSound() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل صوت البطاقة أو إيقافه مؤقتًا`;
+      case "cs":
+        return `Přehrát nebo pozastavit zvuk karty`;
+      case "de":
+        return `Ton der Karte abspielen oder anhalten`;
+      case "es":
+        return `Reproducir o pausar el sonido de la tarjeta`;
+      case "fr":
+        return `Lire ou mettre en pause le son de la carte`;
+      case "ja":
+        return `カードのサウンドを再生または一時停止`;
+      case "ko":
+        return `카드의 소리 재생 또는 일시정지`;
+      case "pl":
+        return `Odtwórz lub zapauzuj dźwięk karty`;
+      case "pt-BR":
+        return `Tocar ou pausar o som do cartão`;
+      case "ru":
+        return `Воспроизвести или приостановить звук карточки`;
+      case "vi":
+        return `Phát hoặc tạm dừng âm thanh của thẻ`;
+      case "zh-Hans":
+        return `播放或暂停卡片的声音`;
+      case "zh-Hant":
+        return `播放或暫停卡片的聲音`;
+      case "en-XA":
+        return `[Þļáý öŕ þáûšé ţĥé çáŕð'š šöûñð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Play or pause the card's sound‬`;
+    }
+    return `Play or pause the card's sound`;
+  }
+  function commandCardsSoundWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة، صوت، استماع، تشغيل، إيقاف مؤقت، سرد`;
+      case "cs":
+        return `karta, zvuk, audio, poslech, přehrát, pozastavit, namluvení`;
+      case "de":
+        return `Karte, Ton, Audio, anhören, abspielen, anhalten, Sprecher`;
+      case "es":
+        return `tarjeta, sonido, audio, escuchar, reproducir, pausar, narración`;
+      case "fr":
+        return `carte, son, audio, écouter, lire, pause, narration`;
+      case "ja":
+        return `カード, サウンド, 音声, 聞く, 再生, 一時停止, ナレーション`;
+      case "ko":
+        return `카드, 소리, 오디오, 듣기, 재생, 일시정지, 내레이션`;
+      case "pl":
+        return `karta, dźwięk, audio, słuchaj, odtwórz, pauza, narracja`;
+      case "pt-BR":
+        return `cartão, som, áudio, ouvir, tocar, pausar, narração`;
+      case "ru":
+        return `карточка, звук, аудио, слушать, играть, пауза, озвучка`;
+      case "vi":
+        return `thẻ, âm thanh, nghe, phát, tạm dừng, thuyết minh`;
+      case "zh-Hans":
+        return `卡片, 声音, 音频, 收听, 播放, 暂停, 旁白`;
+      case "zh-Hant":
+        return `卡片, 聲音, 音訊, 收聽, 播放, 暫停, 旁白`;
+      case "en-XA":
+        return `[çáŕð, šöûñð, áûðîö, ļîšţéñ, þļáý, þáûšé, ñáŕŕáţîöñ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮card, sound, audio, listen, play, pause, narration‬`;
+    }
+    return `card, sound, audio, listen, play, pause, narration`;
+  }
+  function commandCardsThread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار سلسلة البطاقة أو إخفاؤها`;
+      case "cs":
+        return `Zobrazit nebo skrýt vlákno karty`;
+      case "de":
+        return `Verlauf der Karte ein- oder ausblenden`;
+      case "es":
+        return `Mostrar u ocultar el hilo de la tarjeta`;
+      case "fr":
+        return `Afficher ou masquer le fil de la carte`;
+      case "ja":
+        return `カードのスレッドを表示/非表示`;
+      case "ko":
+        return `카드 스레드 보기 또는 숨기기`;
+      case "pl":
+        return `Pokaż lub ukryj wątek karty`;
+      case "pt-BR":
+        return `Mostrar ou ocultar a conversa do cartão`;
+      case "ru":
+        return `Показать или скрыть переписку карточки`;
+      case "vi":
+        return `Hiện hoặc ẩn chuỗi trao đổi của thẻ`;
+      case "zh-Hans":
+        return `显示或隐藏卡片的讨论`;
+      case "zh-Hant":
+        return `顯示或隱藏卡片的討論串`;
+      case "en-XA":
+        return `[Šĥöŵ öŕ ĥîðé ţĥé çáŕð'š ţĥŕéáð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show or hide the card's thread‬`;
+    }
+    return `Show or hide the card's thread`;
+  }
+  function commandCardsThreadNew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى رسائل السلسلة الجديدة`;
+      case "cs":
+        return `Přejít na nové zprávy ve vlákně`;
+      case "de":
+        return `Zu den neuen Nachrichten im Verlauf gehen`;
+      case "es":
+        return `Ir a los mensajes nuevos del hilo`;
+      case "fr":
+        return `Aller aux nouveaux messages du fil`;
+      case "ja":
+        return `スレッドの新着メッセージへ移動`;
+      case "ko":
+        return `스레드의 새 메시지로 이동`;
+      case "pl":
+        return `Przejdź do nowych wiadomości w wątku`;
+      case "pt-BR":
+        return `Ir para as mensagens novas da conversa`;
+      case "ru":
+        return `Перейти к новым сообщениям переписки`;
+      case "vi":
+        return `Đi tới các tin nhắn mới trong chuỗi trao đổi`;
+      case "zh-Hans":
+        return `前往讨论中的新消息`;
+      case "zh-Hant":
+        return `前往討論串的新訊息`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé ţĥŕéáð'š ñéŵ ɱéššáĝéš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the thread's new messages‬`;
+    }
+    return `Go to the thread's new messages`;
+  }
+  function commandCardsThreadNewWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قفز, أسفل, الأحدث, النهاية, غير مقروءة, ردود`;
+      case "cs":
+        return `skočit, dolů, nejnovější, konec, nepřečtené, odpovědi`;
+      case "de":
+        return `springen, nach unten, neueste, Ende, ungelesen, Antworten`;
+      case "es":
+        return `saltar, abajo, último, final, sin leer, respuestas`;
+      case "fr":
+        return `sauter, bas, dernier, fin, non lus, réponses`;
+      case "ja":
+        return `ジャンプ, 下, 最新, 末尾, 未読, 返信`;
+      case "ko":
+        return `건너뛰기, 아래, 최신, 맨 아래, 읽지 않음, 답장`;
+      case "pl":
+        return `skocz, w dół, najnowsze, koniec, nieprzeczytane, odpowiedzi`;
+      case "pt-BR":
+        return `pular, descer, recentes, fim, não lidas, respostas`;
+      case "ru":
+        return `перейти, вниз, последние, конец, непрочитанные, ответы`;
+      case "vi":
+        return `nhảy tới, xuống, mới nhất, dưới cùng, chưa đọc, phản hồi`;
+      case "zh-Hans":
+        return `跳转, 向下, 最新, 底部, 未读, 回复`;
+      case "zh-Hant":
+        return `跳到, 往下, 最新, 底部, 未讀, 回覆`;
+      case "en-XA":
+        return `[ĵûɱþ, ðöŵñ, ļáţéšţ, ƀöţţöɱ, ûñŕéáð, ŕéþļîéš ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮jump, down, latest, bottom, unread, replies‬`;
+    }
+    return `jump, down, latest, bottom, unread, replies`;
+  }
+  function commandCardsThreadWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طي, توسيع, دردشة, ردود, رسائل`;
+      case "cs":
+        return `sbalit, rozbalit, chat, odpovědi, zprávy`;
+      case "de":
+        return `einklappen, ausklappen, Chat, Antworten, Nachrichten`;
+      case "es":
+        return `contraer, expandir, chat, respuestas, mensajes`;
+      case "fr":
+        return `replier, déplier, discussion, réponses, messages`;
+      case "ja":
+        return `折りたたむ, 展開, チャット, 返信, メッセージ`;
+      case "ko":
+        return `접기, 펼치기, 채팅, 답장, 메시지`;
+      case "pl":
+        return `zwiń, rozwiń, czat, odpowiedzi, wiadomości`;
+      case "pt-BR":
+        return `recolher, expandir, conversa, respostas, mensagens`;
+      case "ru":
+        return `свернуть, развернуть, чат, ответы, сообщения`;
+      case "vi":
+        return `thu gọn, mở rộng, trò chuyện, phản hồi, tin nhắn`;
+      case "zh-Hans":
+        return `折叠, 展开, 聊天, 回复, 消息`;
+      case "zh-Hant":
+        return `收合, 展開, 聊天, 回覆, 訊息`;
+      case "en-XA":
+        return `[çöļļáþšé, éẋþáñð, çĥáţ, ŕéþļîéš, ɱéššáĝéš ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮collapse, expand, chat, replies, messages‬`;
+    }
+    return `collapse, expand, chat, replies, messages`;
+  }
+  function commandCardsUnansweredQuestion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى السؤال التالي دون إجابة`;
+      case "cs":
+        return `Přejít na další nezodpovězenou otázku`;
+      case "de":
+        return `Zur nächsten unbeantworteten Frage gehen`;
+      case "es":
+        return `Ir a la siguiente pregunta sin responder`;
+      case "fr":
+        return `Aller à la prochaine question sans réponse`;
+      case "ja":
+        return `次の未回答の質問へ移動`;
+      case "ko":
+        return `답하지 않은 다음 질문으로 이동`;
+      case "pl":
+        return `Przejdź do następnego pytania bez odpowiedzi`;
+      case "pt-BR":
+        return `Ir para a próxima pergunta sem resposta`;
+      case "ru":
+        return `Перейти к следующему вопросу без ответа`;
+      case "vi":
+        return `Đi tới câu hỏi chưa trả lời tiếp theo`;
+      case "zh-Hans":
+        return `前往下一个未回答的问题`;
+      case "zh-Hant":
+        return `前往下一個未回答的問題`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé ñéẋţ ûñáñšŵéŕéð ǫûéšţîöñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the next unanswered question‬`;
+    }
+    return `Go to the next unanswered question`;
+  }
+  function commandCardsView() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التبديل بين كومة البطاقات وقائمة البطاقات`;
+      case "cs":
+        return `Přepnout mezi stohem karet a seznamem karet`;
+      case "de":
+        return `Zwischen Kartenstapel und Kartenliste wechseln`;
+      case "es":
+        return `Cambiar entre la pila de tarjetas y la lista de tarjetas`;
+      case "fr":
+        return `Basculer entre la pile de cartes et la liste de cartes`;
+      case "ja":
+        return `カードのスタックとリストを切り替える`;
+      case "ko":
+        return `카드 스택과 카드 목록 사이 전환`;
+      case "pl":
+        return `Przełącz między stosem kart a listą kart`;
+      case "pt-BR":
+        return `Alternar entre a pilha de cartões e a lista de cartões`;
+      case "ru":
+        return `Переключиться между стопкой и списком карточек`;
+      case "vi":
+        return `Chuyển đổi giữa chồng thẻ và danh sách thẻ`;
+      case "zh-Hans":
+        return `在卡片堆和卡片列表之间切换`;
+      case "zh-Hant":
+        return `在卡片堆和卡片清單之間切換`;
+      case "en-XA":
+        return `[Šŵîţçĥ ƀéţŵééñ ţĥé çáŕð šţáçķ áñð ţĥé çáŕð ļîšţ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch between the card stack and the card list‬`;
+    }
+    return `Switch between the card stack and the card list`;
+  }
+  function commandCardsViewWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة, صندوق الوارد, كومة, عرض, صفوف`;
+      case "cs":
+        return `seznam, doručená pošta, stoh, zobrazení, řádky`;
+      case "de":
+        return `Liste, Posteingang, Stapel, Ansicht, Zeilen`;
+      case "es":
+        return `lista, bandeja de entrada, pila, vista, filas`;
+      case "fr":
+        return `liste, boîte de réception, pile, vue, lignes`;
+      case "ja":
+        return `リスト, 受信トレイ, スタック, 表示, 行`;
+      case "ko":
+        return `목록, 받은편지함, 스택, 보기, 행`;
+      case "pl":
+        return `lista, skrzynka, stos, widok, wiersze`;
+      case "pt-BR":
+        return `lista, caixa de entrada, pilha, visualização, linhas`;
+      case "ru":
+        return `список, входящие, стопка, вид, строки`;
+      case "vi":
+        return `danh sách, hộp thư, chồng thẻ, chế độ xem, hàng`;
+      case "zh-Hans":
+        return `列表, 收件箱, 卡片堆, 视图, 行`;
+      case "zh-Hant":
+        return `清單, 收件匣, 卡片堆, 檢視, 列`;
+      case "en-XA":
+        return `[ļîšţ, îñƀöẋ, šţáçķ, ṽîéŵ, ŕöŵš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮list, inbox, stack, view, rows‬`;
+    }
+    return `list, inbox, stack, view, rows`;
+  }
+  function commandCommandsSearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في الأوامر`;
+      case "cs":
+        return `Hledat příkazy`;
+      case "de":
+        return `Befehle suchen`;
+      case "es":
+        return `Buscar comandos`;
+      case "fr":
+        return `Rechercher des commandes`;
+      case "ja":
+        return `コマンドを検索`;
+      case "ko":
+        return `명령 검색`;
+      case "pl":
+        return `Szukaj poleceń`;
+      case "pt-BR":
+        return `Buscar comandos`;
+      case "ru":
+        return `Найти команду`;
+      case "vi":
+        return `Tìm kiếm lệnh`;
+      case "zh-Hans":
+        return `搜索命令`;
+      case "zh-Hant":
+        return `搜尋指令`;
+      case "en-XA":
+        return `[Šéáŕçĥ çöɱɱáñðš ~~~~~]`;
+      case "ar-XB":
+        return `‮Search commands‬`;
+    }
+    return `Search commands`;
+  }
+  function commandComputersNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حواسيب العمل التالية`;
+      case "cs":
+        return `Další pracovní počítače`;
+      case "de":
+        return `Nächste Arbeitscomputer`;
+      case "es":
+        return `Computadoras de trabajo siguientes`;
+      case "fr":
+        return `Ordinateurs de travail suivants`;
+      case "ja":
+        return `次の作業コンピューター`;
+      case "ko":
+        return `다음 작업 컴퓨터`;
+      case "pl":
+        return `Następne komputery do pracy`;
+      case "pt-BR":
+        return `Próximos computadores de trabalho`;
+      case "ru":
+        return `Показать следующие рабочие компьютеры`;
+      case "vi":
+        return `Các máy tính làm việc tiếp theo`;
+      case "zh-Hans":
+        return `下一组工作电脑`;
+      case "zh-Hant":
+        return `下一組工作電腦`;
+      case "en-XA":
+        return `[Ñéẋţ ŵöŕķ çöɱþûţéŕš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Next work computers‬`;
+    }
+    return `Next work computers`;
+  }
+  function commandComputersPrevious() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حواسيب العمل السابقة`;
+      case "cs":
+        return `Předchozí pracovní počítače`;
+      case "de":
+        return `Vorherige Arbeitscomputer`;
+      case "es":
+        return `Computadoras de trabajo anteriores`;
+      case "fr":
+        return `Ordinateurs de travail précédents`;
+      case "ja":
+        return `前の作業コンピューター`;
+      case "ko":
+        return `이전 작업 컴퓨터`;
+      case "pl":
+        return `Poprzednie komputery do pracy`;
+      case "pt-BR":
+        return `Computadores de trabalho anteriores`;
+      case "ru":
+        return `Показать предыдущие рабочие компьютеры`;
+      case "vi":
+        return `Các máy tính làm việc trước đó`;
+      case "zh-Hans":
+        return `上一组工作电脑`;
+      case "zh-Hant":
+        return `上一組工作電腦`;
+      case "en-XA":
+        return `[Þŕéṽîöûš ŵöŕķ çöɱþûţéŕš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Previous work computers‬`;
+    }
+    return `Previous work computers`;
+  }
+  function commandCrewBrowse() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصفح الطاقم`;
+      case "cs":
+        return `Procházet posádku`;
+      case "de":
+        return `Crew durchblättern`;
+      case "es":
+        return `Explorar la tripulación`;
+      case "fr":
+        return `Parcourir l’équipage`;
+      case "ja":
+        return `乗組員を閲覧`;
+      case "ko":
+        return `선원 둘러보기`;
+      case "pl":
+        return `Przeglądaj załogę`;
+      case "pt-BR":
+        return `Navegar pela tripulação`;
+      case "ru":
+        return `Просмотреть экипаж`;
+      case "vi":
+        return `Duyệt thủy thủ đoàn`;
+      case "zh-Hans":
+        return `浏览船员`;
+      case "zh-Hant":
+        return `瀏覽船員`;
+      case "en-XA":
+        return `[Ɓŕöŵšé çŕéŵ ~~~~]`;
+      case "ar-XB":
+        return `‮Browse crew‬`;
+    }
+    return `Browse crew`;
+  }
+  function commandCrewGroupingComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجميع رسوم الطاقم المتحركة حسب الحاسوب`;
+      case "cs":
+        return `Seskupit animaci posádky podle počítače`;
+      case "de":
+        return `Crew-Animation nach Computer gruppieren`;
+      case "es":
+        return `Agrupar la animación de la tripulación por computadora`;
+      case "fr":
+        return `Grouper l’animation de l’équipage par ordinateur`;
+      case "ja":
+        return `乗組員のアニメーションをコンピューターごとにまとめる`;
+      case "ko":
+        return `선원 애니메이션을 컴퓨터별로 묶기`;
+      case "pl":
+        return `Grupuj animację załogi według komputerów`;
+      case "pt-BR":
+        return `Agrupar a animação da tripulação por computador`;
+      case "ru":
+        return `Группировать анимацию экипажа по компьютерам`;
+      case "vi":
+        return `Nhóm hình động thủy thủ đoàn theo máy tính`;
+      case "zh-Hans":
+        return `按电脑分组船员动画`;
+      case "zh-Hant":
+        return `按電腦分組船員動畫`;
+      case "en-XA":
+        return `[Ĝŕöûþ çŕéŵ áñîɱáţîöñ ƀý çöɱþûţéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Group crew animation by computer‬`;
+    }
+    return `Group crew animation by computer`;
+  }
+  function commandCrewGroupingComputerWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طاقم, رسوم متحركة, مدار, حاسوب, تجميع`;
+      case "cs":
+        return `posádka, animace, oběžná dráha, počítač, skupina`;
+      case "de":
+        return `Crew, Animation, Umlaufbahn, Computer, Gruppe`;
+      case "es":
+        return `tripulación, animación, órbita, computadora, agrupar`;
+      case "fr":
+        return `équipage, animation, orbite, ordinateur, grouper`;
+      case "ja":
+        return `乗組員, アニメーション, 軌道, コンピューター, グループ`;
+      case "ko":
+        return `선원, 애니메이션, 궤도, 컴퓨터, 그룹`;
+      case "pl":
+        return `załoga, animacja, orbita, komputer, grupuj`;
+      case "pt-BR":
+        return `tripulação, animação, órbita, computador, agrupar`;
+      case "ru":
+        return `экипаж, анимация, орбита, компьютер, группа`;
+      case "vi":
+        return `thủy thủ đoàn, hình động, quỹ đạo, máy tính, nhóm`;
+      case "zh-Hans":
+        return `船员, 动画, 轨道, 电脑, 分组`;
+      case "zh-Hant":
+        return `船員, 動畫, 軌道, 電腦, 分組`;
+      case "en-XA":
+        return `[çŕéŵ, áñîɱáţîöñ, öŕƀîţ, çöɱþûţéŕ, ĝŕöûþ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮crew, animation, orbit, computer, group‬`;
+    }
+    return `crew, animation, orbit, computer, group`;
+  }
+  function commandCrewGroupingNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا تجميع في رسوم الطاقم المتحركة`;
+      case "cs":
+        return `Neseskupovat animaci posádky`;
+      case "de":
+        return `Crew-Animation nicht gruppieren`;
+      case "es":
+        return `No agrupar la animación de la tripulación`;
+      case "fr":
+        return `Ne pas grouper l’animation de l’équipage`;
+      case "ja":
+        return `乗組員のアニメーションをまとめない`;
+      case "ko":
+        return `선원 애니메이션을 묶지 않기`;
+      case "pl":
+        return `Bez grupowania w animacji załogi`;
+      case "pt-BR":
+        return `Não agrupar a animação da tripulação`;
+      case "ru":
+        return `Не группировать анимацию экипажа`;
+      case "vi":
+        return `Không nhóm hình động thủy thủ đoàn`;
+      case "zh-Hans":
+        return `船员动画不分组`;
+      case "zh-Hant":
+        return `船員動畫不分組`;
+      case "en-XA":
+        return `[Ñö ĝŕöûþîñĝ îñ çŕéŵ áñîɱáţîöñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No grouping in crew animation‬`;
+    }
+    return `No grouping in crew animation`;
+  }
+  function commandCrewGroupingNoneWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طاقم, رسوم متحركة, مدار, بلا تجميع, معًا, نائب القبطان`;
+      case "cs":
+        return `posádka, animace, oběžná dráha, zrušit seskupení, dohromady, první důstojník`;
+      case "de":
+        return `Crew, Animation, Umlaufbahn, nicht gruppieren, zusammen, erster Offizier`;
+      case "es":
+        return `tripulación, animación, órbita, desagrupar, juntos, primer oficial`;
+      case "fr":
+        return `équipage, animation, orbite, dégrouper, ensemble, second`;
+      case "ja":
+        return `乗組員, アニメーション, 軌道, まとめない, 一緒, 一等航海士`;
+      case "ko":
+        return `선원, 애니메이션, 궤도, 묶지 않기, 함께, 일등항해사`;
+      case "pl":
+        return `załoga, animacja, orbita, rozgrupuj, razem, pierwszy oficer`;
+      case "pt-BR":
+        return `tripulação, animação, órbita, desagrupar, juntos, imediato`;
+      case "ru":
+        return `экипаж, анимация, орбита, без групп, вместе, старпом`;
+      case "vi":
+        return `thủy thủ đoàn, hình động, quỹ đạo, không nhóm, cùng nhau, thuyền phó`;
+      case "zh-Hans":
+        return `船员, 动画, 轨道, 不分组, 一起, 大副`;
+      case "zh-Hant":
+        return `船員, 動畫, 軌道, 不分組, 一起, 大副`;
+      case "en-XA":
+        return `[çŕéŵ, áñîɱáţîöñ, öŕƀîţ, ûñĝŕöûþ, ţöĝéţĥéŕ, ƒîŕšţ ɱáţé ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮crew, animation, orbit, ungroup, together, first mate‬`;
+    }
+    return `crew, animation, orbit, ungroup, together, first mate`;
+  }
+  function commandCrewGroupingProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجميع رسوم الطاقم المتحركة حسب المشروع`;
+      case "cs":
+        return `Seskupit animaci posádky podle projektu`;
+      case "de":
+        return `Crew-Animation nach Projekt gruppieren`;
+      case "es":
+        return `Agrupar la animación de la tripulación por proyecto`;
+      case "fr":
+        return `Grouper l’animation de l’équipage par projet`;
+      case "ja":
+        return `乗組員のアニメーションをプロジェクトごとにまとめる`;
+      case "ko":
+        return `선원 애니메이션을 프로젝트별로 묶기`;
+      case "pl":
+        return `Grupuj animację załogi według projektów`;
+      case "pt-BR":
+        return `Agrupar a animação da tripulação por projeto`;
+      case "ru":
+        return `Группировать анимацию экипажа по проектам`;
+      case "vi":
+        return `Nhóm hình động thủy thủ đoàn theo dự án`;
+      case "zh-Hans":
+        return `按项目分组船员动画`;
+      case "zh-Hant":
+        return `按專案分組船員動畫`;
+      case "en-XA":
+        return `[Ĝŕöûþ çŕéŵ áñîɱáţîöñ ƀý þŕöĵéçţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Group crew animation by project‬`;
+    }
+    return `Group crew animation by project`;
+  }
+  function commandCrewGroupingProjectWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طاقم, رسوم متحركة, مدار, مشروع, تجميع`;
+      case "cs":
+        return `posádka, animace, oběžná dráha, projekt, skupina`;
+      case "de":
+        return `Crew, Animation, Umlaufbahn, Projekt, Gruppe`;
+      case "es":
+        return `tripulación, animación, órbita, proyecto, agrupar`;
+      case "fr":
+        return `équipage, animation, orbite, projet, grouper`;
+      case "ja":
+        return `乗組員, アニメーション, 軌道, プロジェクト, グループ`;
+      case "ko":
+        return `선원, 애니메이션, 궤도, 프로젝트, 그룹`;
+      case "pl":
+        return `załoga, animacja, orbita, projekt, grupuj`;
+      case "pt-BR":
+        return `tripulação, animação, órbita, projeto, agrupar`;
+      case "ru":
+        return `экипаж, анимация, орбита, проект, группа`;
+      case "vi":
+        return `thủy thủ đoàn, hình động, quỹ đạo, dự án, nhóm`;
+      case "zh-Hans":
+        return `船员, 动画, 轨道, 项目, 分组`;
+      case "zh-Hant":
+        return `船員, 動畫, 軌道, 專案, 分組`;
+      case "en-XA":
+        return `[çŕéŵ, áñîɱáţîöñ, öŕƀîţ, þŕöĵéçţ, ĝŕöûþ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮crew, animation, orbit, project, group‬`;
+    }
+    return `crew, animation, orbit, project, group`;
+  }
+  function commandDevicesTryAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محاولة الوصول إلى حواسيبك مجددًا`;
+      case "cs":
+        return `Zkusit se znovu spojit s vašimi počítači`;
+      case "de":
+        return `Erneut versuchen, deine Computer zu erreichen`;
+      case "es":
+        return `Volver a intentar llegar a tus computadoras`;
+      case "fr":
+        return `Réessayer de joindre vos ordinateurs`;
+      case "ja":
+        return `コンピューターへの接続を再試行`;
+      case "ko":
+        return `컴퓨터에 다시 연락하기`;
+      case "pl":
+        return `Spróbuj ponownie połączyć się ze swoimi komputerami`;
+      case "pt-BR":
+        return `Tentar alcançar seus computadores de novo`;
+      case "ru":
+        return `Снова попробовать связаться с вашими компьютерами`;
+      case "vi":
+        return `Thử liên lạc lại với các máy tính của bạn`;
+      case "zh-Hans":
+        return `再次尝试连接你的电脑`;
+      case "zh-Hant":
+        return `再次嘗試連絡你的電腦`;
+      case "en-XA":
+        return `[Ţŕý áĝáîñ ţö ŕéáçĥ ýöûŕ çöɱþûţéŕš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Try again to reach your computers‬`;
+    }
+    return `Try again to reach your computers`;
+  }
+  function commandDevicesTryAgainWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجهزة, إعادة الاتصال, اتصال, حواسيب`;
+      case "cs":
+        return `zařízení, ssh, znovu připojit, připojit, macy`;
+      case "de":
+        return `Geräte, SSH, erneut verbinden, verbinden, Computer`;
+      case "es":
+        return `dispositivos, reconectar, conectar, computadoras`;
+      case "fr":
+        return `appareils, ssh, reconnecter, connecter, ordinateurs`;
+      case "ja":
+        return `デバイス, 再接続, 接続, マック`;
+      case "ko":
+        return `기기, 다시 연결, 연결, 맥`;
+      case "pl":
+        return `urządzenia, ssh, połącz ponownie, połącz, komputery, mac`;
+      case "pt-BR":
+        return `dispositivos, ssh, reconectar, conectar, computadores`;
+      case "ru":
+        return `устройства, ssh, переподключиться, подключиться, mac`;
+      case "vi":
+        return `thiết bị, ssh, kết nối lại, kết nối, máy mac`;
+      case "zh-Hans":
+        return `设备, 重新连接, 连接, 电脑`;
+      case "zh-Hant":
+        return `裝置, 重新連線, 連線, 電腦`;
+      case "en-XA":
+        return `[ðéṽîçéš, ššĥ, ŕéçöññéçţ, çöññéçţ, ɱáçš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮devices, ssh, reconnect, connect, macs‬`;
+    }
+    return `devices, ssh, reconnect, connect, macs`;
+  }
+  function commandFeedbackStart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرسال ملاحظات`;
+      case "cs":
+        return `Poslat zpětnou vazbu`;
+      case "de":
+        return `Feedback senden`;
+      case "es":
+        return `Enviar comentarios`;
+      case "fr":
+        return `Envoyer un avis`;
+      case "ja":
+        return `フィードバックを送信`;
+      case "ko":
+        return `피드백 보내기`;
+      case "pl":
+        return `Wyślij opinię`;
+      case "pt-BR":
+        return `Enviar feedback`;
+      case "ru":
+        return `Отправить отзыв`;
+      case "vi":
+        return `Gửi phản hồi`;
+      case "zh-Hans":
+        return `发送反馈`;
+      case "zh-Hant":
+        return `傳送意見回饋`;
+      case "en-XA":
+        return `[Šéñð ƒééðƀáçķ ~~~~~]`;
+      case "ar-XB":
+        return `‮Send feedback‬`;
+    }
+    return `Send feedback`;
+  }
+  function commandFeedbackStartWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملاحظات, إبلاغ, مشكلة, خطأ, فكرة, اقتراح, بلاغ`;
+      case "cs":
+        return `zpětná vazba, nahlásit, problém, chyba, nápad, návrh, issue`;
+      case "de":
+        return `Feedback, melden, Problem, Fehler, Idee, Vorschlag, Issue`;
+      case "es":
+        return `comentarios, informe, problema, error, idea, sugerencia, incidencia`;
+      case "fr":
+        return `avis, signaler, problème, bug, idée, suggestion, ticket`;
+      case "ja":
+        return `フィードバック, 報告, 問題, バグ, アイデア, 提案, Issue`;
+      case "ko":
+        return `피드백, 신고, 문제, 버그, 아이디어, 제안, 이슈`;
+      case "pl":
+        return `opinia, zgłoś, problem, błąd, pomysł, sugestia, zgłoszenie`;
+      case "pt-BR":
+        return `feedback, relatar, problema, bug, ideia, sugestão, issue`;
+      case "ru":
+        return `отзыв, сообщить, проблема, ошибка, идея, предложение, issue`;
+      case "vi":
+        return `phản hồi, báo cáo, sự cố, ý tưởng, đề xuất, vấn đề`;
+      case "zh-Hans":
+        return `反馈, 报告, 问题, 错误, 想法, 建议, 议题`;
+      case "zh-Hant":
+        return `意見回饋, 回報, 問題, 錯誤, 想法, 建議, 議題`;
+      case "en-XA":
+        return `[ƒééðƀáçķ, ŕéþöŕţ, þŕöƀļéɱ, ƀûĝ, îðéá, šûĝĝéšţîöñ, îššûé ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮feedback, report, problem, bug, idea, suggestion, issue‬`;
+    }
+    return `feedback, report, problem, bug, idea, suggestion, issue`;
+  }
+  function commandFirstMatesOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل نائب القبطان`;
+      case "cs":
+        return `Přepnout prvního důstojníka`;
+      case "de":
+        return `Ersten Offizier wechseln`;
+      case "es":
+        return `Cambiar de primer oficial`;
+      case "fr":
+        return `Changer de second`;
+      case "ja":
+        return `一等航海士を切り替える`;
+      case "ko":
+        return `일등항해사 전환`;
+      case "pl":
+        return `Przełącz pierwszego oficera`;
+      case "pt-BR":
+        return `Trocar de imediato`;
+      case "ru":
+        return `Сменить старпома`;
+      case "vi":
+        return `Chuyển thuyền phó`;
+      case "zh-Hans":
+        return `切换大副`;
+      case "zh-Hant":
+        return `切換大副`;
+      case "en-XA":
+        return `[Šŵîţçĥ ƒîŕšţ ɱáţé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch first mate‬`;
+    }
+    return `Switch first mate`;
+  }
+  function commandFirstMatesOpenWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نائب القبطان, كمبيوتر, تبديل, آخر`;
+      case "cs":
+        return `první důstojník, počítač, přepnout, jiný`;
+      case "de":
+        return `erster Offizier, Computer, wechseln, anderer`;
+      case "es":
+        return `primer oficial, ordenador, cambiar, otro`;
+      case "fr":
+        return `second, ordinateur, changer, autre`;
+      case "ja":
+        return `一等航海士, コンピュータ, 切り替え, ほか`;
+      case "ko":
+        return `일등항해사, 컴퓨터, 전환, 다른`;
+      case "pl":
+        return `pierwszy oficer, komputer, przełącz, inny`;
+      case "pt-BR":
+        return `imediato, computador, trocar, outro`;
+      case "ru":
+        return `старпом, компьютер, сменить, другой`;
+      case "vi":
+        return `thuyền phó, máy tính, chuyển, khác`;
+      case "zh-Hans":
+        return `大副, 电脑, 切换, 其他`;
+      case "zh-Hant":
+        return `大副, 電腦, 切換, 其他`;
+      case "en-XA":
+        return `[ƒîŕšţ ɱáţé, çöɱþûţéŕ, šŵîţçĥ, öţĥéŕ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮first mate, computer, switch, other‬`;
+    }
+    return `first mate, computer, switch, other`;
+  }
+  function commandFirstmateReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح المحادثة`;
+      case "cs":
+        return `Otevřít konverzaci`;
+      case "de":
+        return `Unterhaltung öffnen`;
+      case "es":
+        return `Abrir la conversación`;
+      case "fr":
+        return `Ouvrir la conversation`;
+      case "ja":
+        return `会話を開く`;
+      case "ko":
+        return `대화 열기`;
+      case "pl":
+        return `Otwórz rozmowę`;
+      case "pt-BR":
+        return `Abrir a conversa`;
+      case "ru":
+        return `Открыть разговор`;
+      case "vi":
+        return `Mở cuộc trò chuyện`;
+      case "zh-Hans":
+        return `打开对话`;
+      case "zh-Hant":
+        return `開啟對話`;
+      case "en-XA":
+        return `[Öþéñ ţĥé çöñṽéŕšáţîöñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open the conversation‬`;
+    }
+    return `Open the conversation`;
+  }
+  function commandFirstmateReplyWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محادثة, دردشة, سجل, رد, رسالة, بطاقات`;
+      case "cs":
+        return `konverzace, chat, historie, odpověď, zpráva, karty`;
+      case "de":
+        return `Unterhaltung, Chat, Verlauf, Antwort, Nachricht, Karten`;
+      case "es":
+        return `conversación, chat, historial, respuesta, mensaje, tarjetas`;
+      case "fr":
+        return `conversation, discussion, historique, réponse, message, cartes`;
+      case "ja":
+        return `会話, チャット, 履歴, 返信, メッセージ, カード`;
+      case "ko":
+        return `대화, 채팅, 기록, 답장, 메시지, 카드`;
+      case "pl":
+        return `rozmowa, czat, historia, odpowiedź, wiadomość, karty`;
+      case "pt-BR":
+        return `conversa, chat, histórico, resposta, mensagem, cartões`;
+      case "ru":
+        return `разговор, чат, история, ответить, сообщение, карточки`;
+      case "vi":
+        return `cuộc trò chuyện, trò chuyện, lịch sử, trả lời, tin nhắn, thẻ`;
+      case "zh-Hans":
+        return `对话, 聊天, 历史, 回复, 消息, 卡片`;
+      case "zh-Hant":
+        return `對話, 聊天, 歷史, 回覆, 訊息, 卡片`;
+      case "en-XA":
+        return `[çöñṽéŕšáţîöñ, çĥáţ, ĥîšţöŕý, ŕéþļý, ɱéššáĝé, çáŕðš ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮conversation, chat, history, reply, message, cards‬`;
+    }
+    return `conversation, chat, history, reply, message, cards`;
+  }
+  function commandFocusCardActions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى أزرار البطاقة`;
+      case "cs":
+        return `Přejít na tlačítka karty`;
+      case "de":
+        return `Zu den Tasten der Karte gehen`;
+      case "es":
+        return `Ir a los botones de la tarjeta`;
+      case "fr":
+        return `Aller aux boutons de la carte`;
+      case "ja":
+        return `カードのボタンへ移動`;
+      case "ko":
+        return `카드 버튼으로 이동`;
+      case "pl":
+        return `Przejdź do przycisków karty`;
+      case "pt-BR":
+        return `Ir para os botões do cartão`;
+      case "ru":
+        return `Перейти к кнопкам карточки`;
+      case "vi":
+        return `Đi tới các nút của thẻ`;
+      case "zh-Hans":
+        return `前往卡片的按钮`;
+      case "zh-Hant":
+        return `前往卡片的按鈕`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé çáŕð'š ƀûţţöñš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the card's buttons‬`;
+    }
+    return `Go to the card's buttons`;
+  }
+  function commandFocusCardBody() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى نص البطاقة`;
+      case "cs":
+        return `Přejít na obsah karty`;
+      case "de":
+        return `Zum Inhalt der Karte gehen`;
+      case "es":
+        return `Ir al cuerpo de la tarjeta`;
+      case "fr":
+        return `Aller au corps de la carte`;
+      case "ja":
+        return `カードの本文へ移動`;
+      case "ko":
+        return `카드 본문으로 이동`;
+      case "pl":
+        return `Przejdź do treści karty`;
+      case "pt-BR":
+        return `Ir para o corpo do cartão`;
+      case "ru":
+        return `Перейти к тексту карточки`;
+      case "vi":
+        return `Đi tới nội dung của thẻ`;
+      case "zh-Hans":
+        return `前往卡片正文`;
+      case "zh-Hant":
+        return `前往卡片內文`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé çáŕð'š ƀöðý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the card's body‬`;
+    }
+    return `Go to the card's body`;
+  }
+  function commandFocusCardReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى رد البطاقة`;
+      case "cs":
+        return `Přejít na odpověď na kartě`;
+      case "de":
+        return `Zur Antwort der Karte gehen`;
+      case "es":
+        return `Ir a la respuesta de la tarjeta`;
+      case "fr":
+        return `Aller à la réponse de la carte`;
+      case "ja":
+        return `カードの返信欄へ移動`;
+      case "ko":
+        return `카드 답장으로 이동`;
+      case "pl":
+        return `Przejdź do odpowiedzi na kartę`;
+      case "pt-BR":
+        return `Ir para a resposta do cartão`;
+      case "ru":
+        return `Перейти к ответу в карточке`;
+      case "vi":
+        return `Đi tới phần trả lời của thẻ`;
+      case "zh-Hans":
+        return `前往卡片的回复框`;
+      case "zh-Hant":
+        return `前往卡片的回覆`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé çáŕð'š ŕéþļý ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the card's reply‬`;
+    }
+    return `Go to the card's reply`;
+  }
+  function commandFocusCardReplyWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة, تعليق, رد`;
+      case "cs":
+        return `něco dodat, komentář`;
+      case "de":
+        return `ergänzen, hinzufügen, Kommentar, kommentieren`;
+      case "es":
+        return `algo que agregar, comentario`;
+      case "fr":
+        return `ajouter, commentaire, remarque`;
+      case "ja":
+        return `追記, コメント, 返信`;
+      case "ko":
+        return `추가할 말, 댓글, 답장`;
+      case "pl":
+        return `coś do dodania, komentarz`;
+      case "pt-BR":
+        return `algo a acrescentar, comentário, comentar`;
+      case "ru":
+        return `что добавить, комментарий`;
+      case "vi":
+        return `thêm ý kiến, bình luận`;
+      case "zh-Hans":
+        return `补充, 评论, 回复`;
+      case "zh-Hant":
+        return `補充, 留言, 意見`;
+      case "en-XA":
+        return `[áñýţĥîñĝ ţö áðð, çöɱɱéñţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮anything to add, comment‬`;
+    }
+    return `anything to add, comment`;
+  }
+  function commandFocusMainMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى الرسالة الرئيسية`;
+      case "cs":
+        return `Přejít na hlavní zprávu`;
+      case "de":
+        return `Zur Hauptnachricht gehen`;
+      case "es":
+        return `Ir al mensaje principal`;
+      case "fr":
+        return `Aller au message principal`;
+      case "ja":
+        return `メインのメッセージ欄へ移動`;
+      case "ko":
+        return `메인 메시지 칸으로 이동`;
+      case "pl":
+        return `Przejdź do głównej wiadomości`;
+      case "pt-BR":
+        return `Ir para a mensagem principal`;
+      case "ru":
+        return `Перейти к главному сообщению`;
+      case "vi":
+        return `Đi tới tin nhắn chính`;
+      case "zh-Hans":
+        return `前往主消息框`;
+      case "zh-Hant":
+        return `前往主要訊息`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé ɱáîñ ɱéššáĝé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the main message‬`;
+    }
+    return `Go to the main message`;
+  }
+  function commandHomeUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث حاسوب نائب القبطان`;
+      case "cs":
+        return `Aktualizovat počítač prvního důstojníka`;
+      case "de":
+        return `Computer des ersten Offiziers aktualisieren`;
+      case "es":
+        return `Actualizar la computadora del primer oficial`;
+      case "fr":
+        return `Mettre à jour l’ordinateur du second`;
+      case "ja":
+        return `一等航海士のコンピューターをアップデート`;
+      case "ko":
+        return `일등항해사의 컴퓨터 업데이트`;
+      case "pl":
+        return `Zaktualizuj komputer pierwszego oficera`;
+      case "pt-BR":
+        return `Atualizar o computador do imediato`;
+      case "ru":
+        return `Обновить компьютер старпома`;
+      case "vi":
+        return `Cập nhật máy tính của thuyền phó`;
+      case "zh-Hans":
+        return `更新大副所在的电脑`;
+      case "zh-Hant":
+        return `更新大副所在的電腦`;
+      case "en-XA":
+        return `[Ûþðáţé ţĥé ƒîŕšţ ɱáţé'š çöɱþûţéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update the first mate's computer‬`;
+    }
+    return `Update the first mate's computer`;
+  }
+  function commandHomeUpdateWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث, حاسوب, عن بعد, إعادة تشغيل, نسخة`;
+      case "cs":
+        return `aktualizace, počítač, vzdálený, restart, verze`;
+      case "de":
+        return `aktualisieren, Computer, Fernzugriff, Neustart, Version`;
+      case "es":
+        return `actualizar, computadora, remoto, reiniciar, versión`;
+      case "fr":
+        return `mise à jour, ordinateur, distance, redémarrer, version`;
+      case "ja":
+        return `アップデート, コンピューター, リモート, 再起動, バージョン`;
+      case "ko":
+        return `업데이트, 컴퓨터, 원격, 다시 시작, 버전`;
+      case "pl":
+        return `aktualizacja, komputer, zdalny, uruchom ponownie, wersja`;
+      case "pt-BR":
+        return `atualizar, computador, remoto, reiniciar, versão`;
+      case "ru":
+        return `обновить, компьютер, удалённый, перезапустить, версия`;
+      case "vi":
+        return `cập nhật, máy tính, từ xa, khởi động lại, phiên bản`;
+      case "zh-Hans":
+        return `更新, 电脑, 远程, 重启, 版本`;
+      case "zh-Hant":
+        return `更新, 電腦, 遠端, 重新啟動, 版本`;
+      case "en-XA":
+        return `[ûþðáţé, çöɱþûţéŕ, ŕéɱöţé, ŕéšţáŕţ, ṽéŕšîöñ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮update, computer, remote, restart, version‬`;
+    }
+    return `update, computer, remote, restart, version`;
+  }
+  function commandMessageDeleteToLineEnd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحذف حتى نهاية السطر`;
+      case "cs":
+        return `Smazat do konce řádku`;
+      case "de":
+        return `Bis zum Zeilenende löschen`;
+      case "es":
+        return `Borrar hasta el final de la línea`;
+      case "fr":
+        return `Supprimer jusqu’à la fin de la ligne`;
+      case "ja":
+        return `行末まで削除`;
+      case "ko":
+        return `줄 끝까지 지우기`;
+      case "pl":
+        return `Usuń do końca wiersza`;
+      case "pt-BR":
+        return `Apagar até o fim da linha`;
+      case "ru":
+        return `Удалить до конца строки`;
+      case "vi":
+        return `Xóa đến cuối dòng`;
+      case "zh-Hans":
+        return `删除到行尾`;
+      case "zh-Hant":
+        return `刪除到行尾`;
+      case "en-XA":
+        return `[Ðéļéţé ţö ţĥé éñð öƒ ţĥé ļîñé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete to the end of the line‬`;
+    }
+    return `Delete to the end of the line`;
+  }
+  function commandMessageDeleteToLineStart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحذف حتى بداية السطر`;
+      case "cs":
+        return `Smazat zpět na začátek řádku`;
+      case "de":
+        return `Bis zum Zeilenanfang löschen`;
+      case "es":
+        return `Borrar hasta el inicio de la línea`;
+      case "fr":
+        return `Supprimer jusqu’au début de la ligne`;
+      case "ja":
+        return `行頭まで削除`;
+      case "ko":
+        return `줄 처음까지 지우기`;
+      case "pl":
+        return `Usuń wstecz do początku wiersza`;
+      case "pt-BR":
+        return `Apagar até o início da linha`;
+      case "ru":
+        return `Удалить до начала строки`;
+      case "vi":
+        return `Xóa ngược về đầu dòng`;
+      case "zh-Hans":
+        return `删除到行首`;
+      case "zh-Hant":
+        return `刪除到行首`;
+      case "en-XA":
+        return `[Ðéļéţé ƀáçķ ţö ţĥé šţáŕţ öƒ ţĥé ļîñé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete back to the start of the line‬`;
+    }
+    return `Delete back to the start of the line`;
+  }
+  function commandMessageDeleteWordBefore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف الكلمة التي قبل المؤشر`;
+      case "cs":
+        return `Smazat slovo před kurzorem`;
+      case "de":
+        return `Wort vor dem Cursor löschen`;
+      case "es":
+        return `Borrar la palabra antes del cursor`;
+      case "fr":
+        return `Supprimer le mot avant le curseur`;
+      case "ja":
+        return `カーソルの前の単語を削除`;
+      case "ko":
+        return `커서 앞 단어 지우기`;
+      case "pl":
+        return `Usuń słowo przed kursorem`;
+      case "pt-BR":
+        return `Apagar a palavra antes do cursor`;
+      case "ru":
+        return `Удалить слово перед курсором`;
+      case "vi":
+        return `Xóa từ trước con trỏ`;
+      case "zh-Hans":
+        return `删除光标前的词`;
+      case "zh-Hant":
+        return `刪除游標前的字詞`;
+      case "en-XA":
+        return `[Ðéļéţé ţĥé ŵöŕð ƀéƒöŕé ţĥé çûŕšöŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete the word before the cursor‬`;
+    }
+    return `Delete the word before the cursor`;
+  }
+  function commandMessagePutBackDeleted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرجاع آخر ما حُذف`;
+      case "cs":
+        return `Vrátit naposledy smazané`;
+      case "de":
+        return `Zuletzt Gelöschtes wiederherstellen`;
+      case "es":
+        return `Recuperar lo último que se borró`;
+      case "fr":
+        return `Rétablir le dernier texte supprimé`;
+      case "ja":
+        return `最後に削除したものを元に戻す`;
+      case "ko":
+        return `마지막으로 지운 내용 되돌리기`;
+      case "pl":
+        return `Wstaw z powrotem ostatnio usunięty tekst`;
+      case "pt-BR":
+        return `Restaurar o que foi apagado por último`;
+      case "ru":
+        return `Вернуть последнее удалённое`;
+      case "vi":
+        return `Khôi phục phần vừa xóa`;
+      case "zh-Hans":
+        return `恢复上次删除的内容`;
+      case "zh-Hant":
+        return `復原上次刪除的內容`;
+      case "en-XA":
+        return `[Þûţ ƀáçķ ŵĥáţ ŵáš ļášţ ðéļéţéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Put back what was last deleted‬`;
+    }
+    return `Put back what was last deleted`;
+  }
+  function commandMessageRecall() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استعادة آخر رسالة مُرسلة`;
+      case "cs":
+        return `Vrátit naposledy odeslanou zprávu do pole`;
+      case "de":
+        return `Zuletzt gesendete Nachricht zurückholen`;
+      case "es":
+        return `Recuperar el último mensaje enviado`;
+      case "fr":
+        return `Rappeler le dernier message envoyé`;
+      case "ja":
+        return `最後に送ったメッセージを呼び戻す`;
+      case "ko":
+        return `마지막으로 보낸 메시지 다시 불러오기`;
+      case "pl":
+        return `Przywróć ostatnio wysłaną wiadomość`;
+      case "pt-BR":
+        return `Recuperar a última mensagem enviada`;
+      case "ru":
+        return `Вернуть последнее отправленное сообщение`;
+      case "vi":
+        return `Đưa lại tin nhắn gửi gần nhất`;
+      case "zh-Hans":
+        return `找回上一条发送的消息`;
+      case "zh-Hant":
+        return `叫回上一則送出的訊息`;
+      case "en-XA":
+        return `[Ɓŕîñĝ ƀáçķ ţĥé ļášţ ɱéššáĝé šéñţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Bring back the last message sent‬`;
+    }
+    return `Bring back the last message sent`;
+  }
+  function commandMessageScrollCardDown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمرير البطاقة لأسفل`;
+      case "cs":
+        return `Posunout kartu dolů`;
+      case "de":
+        return `Karte nach unten scrollen`;
+      case "es":
+        return `Desplazar la tarjeta hacia abajo`;
+      case "fr":
+        return `Faire défiler la carte vers le bas`;
+      case "ja":
+        return `カードを下にスクロール`;
+      case "ko":
+        return `카드를 아래로 스크롤`;
+      case "pl":
+        return `Przewiń kartę w dół`;
+      case "pt-BR":
+        return `Rolar o cartão para baixo`;
+      case "ru":
+        return `Прокрутить карточку вниз`;
+      case "vi":
+        return `Cuộn thẻ xuống`;
+      case "zh-Hans":
+        return `向下滚动卡片`;
+      case "zh-Hant":
+        return `向下捲動卡片`;
+      case "en-XA":
+        return `[Šçŕöļļ ţĥé çáŕð ðöŵñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Scroll the card down‬`;
+    }
+    return `Scroll the card down`;
+  }
+  function commandMessageScrollCardDownWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صفحة لأسفل, الشاشة التالية`;
+      case "cs":
+        return `page down, další obrazovka`;
+      case "de":
+        return `Bild ab, nächste Seite`;
+      case "es":
+        return `avance de página, pantalla siguiente`;
+      case "fr":
+        return `page suivante, écran suivant`;
+      case "ja":
+        return `ページダウン、次の画面`;
+      case "ko":
+        return `페이지 아래로, 다음 화면`;
+      case "pl":
+        return `page down, strona w dół, następny ekran`;
+      case "pt-BR":
+        return `página abaixo, próxima tela`;
+      case "ru":
+        return `page down, следующий экран`;
+      case "vi":
+        return `xuống trang, màn hình tiếp theo`;
+      case "zh-Hans":
+        return `向下翻页，下一屏`;
+      case "zh-Hant":
+        return `向下翻頁，下一頁`;
+      case "en-XA":
+        return `[þáĝé ðöŵñ, ñéẋţ šçŕééñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮page down, next screen‬`;
+    }
+    return `page down, next screen`;
+  }
+  function commandMessageScrollCardUp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمرير البطاقة لأعلى`;
+      case "cs":
+        return `Posunout kartu nahoru`;
+      case "de":
+        return `Karte nach oben scrollen`;
+      case "es":
+        return `Desplazar la tarjeta hacia arriba`;
+      case "fr":
+        return `Faire défiler la carte vers le haut`;
+      case "ja":
+        return `カードを上にスクロール`;
+      case "ko":
+        return `카드를 위로 스크롤`;
+      case "pl":
+        return `Przewiń kartę w górę`;
+      case "pt-BR":
+        return `Rolar o cartão para cima`;
+      case "ru":
+        return `Прокрутить карточку вверх`;
+      case "vi":
+        return `Cuộn thẻ lên`;
+      case "zh-Hans":
+        return `向上滚动卡片`;
+      case "zh-Hant":
+        return `向上捲動卡片`;
+      case "en-XA":
+        return `[Šçŕöļļ ţĥé çáŕð ûþ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Scroll the card up‬`;
+    }
+    return `Scroll the card up`;
+  }
+  function commandMessageScrollCardUpWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صفحة لأعلى, الشاشة السابقة`;
+      case "cs":
+        return `page up, předchozí obrazovka`;
+      case "de":
+        return `Bild auf, vorherige Seite`;
+      case "es":
+        return `retroceso de página, pantalla anterior`;
+      case "fr":
+        return `page précédente, écran précédent`;
+      case "ja":
+        return `ページアップ、前の画面`;
+      case "ko":
+        return `페이지 위로, 이전 화면`;
+      case "pl":
+        return `page up, strona w górę, poprzedni ekran`;
+      case "pt-BR":
+        return `página acima, tela anterior`;
+      case "ru":
+        return `page up, предыдущий экран`;
+      case "vi":
+        return `lên trang, màn hình trước`;
+      case "zh-Hans":
+        return `向上翻页，上一屏`;
+      case "zh-Hant":
+        return `向上翻頁，上一頁`;
+      case "en-XA":
+        return `[þáĝé ûþ, þŕéṽîöûš šçŕééñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮page up, previous screen‬`;
+    }
+    return `page up, previous screen`;
+  }
+  function commandMessageTakeBack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التراجع عن آخر رسالة لك`;
+      case "cs":
+        return `Vzít zpět poslední zprávu`;
+      case "de":
+        return `Deine letzte Nachricht zurücknehmen`;
+      case "es":
+        return `Revertir tu último mensaje`;
+      case "fr":
+        return `Annuler votre dernier message`;
+      case "ja":
+        return `最後のメッセージを取り消す`;
+      case "ko":
+        return `마지막 메시지 되돌리기`;
+      case "pl":
+        return `Cofnij swoją ostatnią wiadomość`;
+      case "pt-BR":
+        return `Reverter sua última mensagem`;
+      case "ru":
+        return `Отозвать последнее сообщение`;
+      case "vi":
+        return `Hoàn tác tin nhắn gần nhất của bạn`;
+      case "zh-Hans":
+        return `撤回你的上一条消息`;
+      case "zh-Hant":
+        return `撤回你的上一則訊息`;
+      case "en-XA":
+        return `[Ŕéṽéŕţ ýöûŕ ļášţ ɱéššáĝé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Revert your last message‬`;
+    }
+    return `Revert your last message`;
+  }
+  function commandMessageTakeBackWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تراجع, إلغاء, سحب, رسالة`;
+      case "cs":
+        return `vrátit, zpět, vzít zpět, zrušit odeslání, stáhnout, zpráva`;
+      case "de":
+        return `zurücknehmen, rückgängig, widerrufen, Nachricht`;
+      case "es":
+        return `revertir, deshacer, retirar, mensaje`;
+      case "fr":
+        return `annuler, défaire, retirer, message`;
+      case "ja":
+        return `取り消し, 元に戻す, 送信取消, メッセージ`;
+      case "ko":
+        return `되돌리기, 취소, 보내기 취소, 메시지`;
+      case "pl":
+        return `cofnij, wycofaj, anuluj wysłanie, odwołaj, wiadomość`;
+      case "pt-BR":
+        return `reverter, desfazer, retirar, mensagem`;
+      case "ru":
+        return `отменить, откатить, забрать, отменить отправку, отозвать, сообщение`;
+      case "vi":
+        return `hoàn tác, thu hồi, rút lại, tin nhắn`;
+      case "zh-Hans":
+        return `撤回, 撤销, 取消发送, 消息`;
+      case "zh-Hant":
+        return `撤回, 復原, 取消傳送, 訊息`;
+      case "en-XA":
+        return `[ŕéṽéŕţ, ûñðö, ţáķé ƀáçķ, ûñšéñð, ŕéţŕáçţ, ɱéššáĝé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮revert, undo, take back, unsend, retract, message‬`;
+    }
+    return `revert, undo, take back, unsend, retract, message`;
+  }
+  function commandModelsCheck() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحقق من نماذج جديدة`;
+      case "cs":
+        return `Vyhledat nové modely`;
+      case "de":
+        return `Nach neuen Modellen suchen`;
+      case "es":
+        return `Buscar modelos nuevos`;
+      case "fr":
+        return `Rechercher de nouveaux modèles`;
+      case "ja":
+        return `新しいモデルを確認`;
+      case "ko":
+        return `새 모델 확인`;
+      case "pl":
+        return `Sprawdź, czy są nowe modele`;
+      case "pt-BR":
+        return `Verificar novos modelos`;
+      case "ru":
+        return `Проверить новые модели`;
+      case "vi":
+        return `Kiểm tra mô hình mới`;
+      case "zh-Hans":
+        return `检查新模型`;
+      case "zh-Hant":
+        return `檢查新模型`;
+      case "en-XA":
+        return `[Çĥéçķ ƒöŕ ñéŵ ɱöðéļš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Check for new models‬`;
+    }
+    return `Check for new models`;
+  }
+  function commandModelsCheckWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نماذج, تحديث, جديد, قائمة, اشتراك, حساب`;
+      case "cs":
+        return `modely, obnovit, nové, seznam, předplatné, účet`;
+      case "de":
+        return `Modelle, aktualisieren, neu, Liste, Abo, Konto`;
+      case "es":
+        return `modelos, actualizar, nuevo, lista, suscripción, cuenta`;
+      case "fr":
+        return `modèles, actualiser, nouveau, liste, abonnement, compte`;
+      case "ja":
+        return `モデル, 更新, 新しい, 一覧, サブスクリプション, アカウント`;
+      case "ko":
+        return `모델, 새로고침, 새, 목록, 구독, 계정`;
+      case "pl":
+        return `modele, odśwież, nowe, lista, subskrypcja, konto`;
+      case "pt-BR":
+        return `modelos, atualizar, novo, lista, assinatura, conta`;
+      case "ru":
+        return `модели, обновить, новые, список, подписка, аккаунт`;
+      case "vi":
+        return `mô hình, làm mới, mới, danh sách, gói đăng ký, tài khoản`;
+      case "zh-Hans":
+        return `模型, 刷新, 新, 列表, 订阅, 账户`;
+      case "zh-Hant":
+        return `模型, 重新整理, 新, 列表, 訂閱, 帳號`;
+      case "en-XA":
+        return `[ɱöðéļš, ŕéƒŕéšĥ, ñéŵ, ļîšţ, šûƀšçŕîþţîöñ, áççöûñţ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮models, refresh, new, list, subscription, account‬`;
+    }
+    return `models, refresh, new, list, subscription, account`;
+  }
+  function commandMoveDown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحرك لأسفل`;
+      case "cs":
+        return `Posunout dolů`;
+      case "de":
+        return `Nach unten`;
+      case "es":
+        return `Mover hacia abajo`;
+      case "fr":
+        return `Descendre`;
+      case "ja":
+        return `下へ移動`;
+      case "ko":
+        return `아래로 이동`;
+      case "pl":
+        return `Przejdź w dół`;
+      case "pt-BR":
+        return `Mover para baixo`;
+      case "ru":
+        return `Перейти вниз`;
+      case "vi":
+        return `Di chuyển xuống`;
+      case "zh-Hans":
+        return `向下移动`;
+      case "zh-Hant":
+        return `向下移動`;
+      case "en-XA":
+        return `[Ṁöṽé ðöŵñ ~~~]`;
+      case "ar-XB":
+        return `‮Move down‬`;
+    }
+    return `Move down`;
+  }
+  function commandMoveDownWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سهم, أسفل, التالي`;
+      case "cs":
+        return `šipka, dolů, další`;
+      case "de":
+        return `Pfeil, unten, runter, nächste`;
+      case "es":
+        return `flecha, abajo, siguiente`;
+      case "fr":
+        return `flèche, bas, suivant`;
+      case "ja":
+        return `矢印, 下, 次`;
+      case "ko":
+        return `화살표, 아래, 다음`;
+      case "pl":
+        return `strzałka, w dół, następny`;
+      case "pt-BR":
+        return `seta, baixo, próximo`;
+      case "ru":
+        return `стрелка, вниз, следующий`;
+      case "vi":
+        return `mũi tên, xuống, tiếp theo`;
+      case "zh-Hans":
+        return `方向键, 下, 下一个`;
+      case "zh-Hant":
+        return `方向鍵, 下, 下一個`;
+      case "en-XA":
+        return `[áŕŕöŵ, ðöŵñ, ñéẋţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮arrow, down, next‬`;
+    }
+    return `arrow, down, next`;
+  }
+  function commandMoveFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى البداية`;
+      case "cs":
+        return `Přejít na začátek`;
+      case "de":
+        return `Zum Anfang`;
+      case "es":
+        return `Ir al principio`;
+      case "fr":
+        return `Aller au début`;
+      case "ja":
+        return `先頭へ移動`;
+      case "ko":
+        return `처음으로 이동`;
+      case "pl":
+        return `Przejdź na początek`;
+      case "pt-BR":
+        return `Mover para o início`;
+      case "ru":
+        return `Перейти в начало`;
+      case "vi":
+        return `Di chuyển lên đầu`;
+      case "zh-Hans":
+        return `移到开头`;
+      case "zh-Hant":
+        return `移到開頭`;
+      case "en-XA":
+        return `[Ṁöṽé ţö ţĥé šţáŕţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Move to the start‬`;
+    }
+    return `Move to the start`;
+  }
+  function commandMoveFirstWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بداية, أعلى, أول`;
+      case "cs":
+        return `home, nahoru, první, začátek`;
+      case "de":
+        return `Pos1, Anfang, oben, erste, Beginn`;
+      case "es":
+        return `inicio, arriba, primero, principio`;
+      case "fr":
+        return `début, haut, premier, commencement`;
+      case "ja":
+        return `ホーム, 上端, 最初, 先頭`;
+      case "ko":
+        return `처음, 맨 위, 첫째, 시작`;
+      case "pl":
+        return `home, góra, pierwszy, początek`;
+      case "pt-BR":
+        return `início, topo, primeiro, começo`;
+      case "ru":
+        return `home, верх, первый, начало`;
+      case "vi":
+        return `đầu, trên cùng, đầu tiên, bắt đầu`;
+      case "zh-Hans":
+        return `开头, 顶部, 第一个, 起始`;
+      case "zh-Hant":
+        return `開頭, 頂端, 第一個, 起點`;
+      case "en-XA":
+        return `[ĥöɱé, ţöþ, ƒîŕšţ, ƀéĝîññîñĝ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮home, top, first, beginning‬`;
+    }
+    return `home, top, first, beginning`;
+  }
+  function commandMoveLast() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى النهاية`;
+      case "cs":
+        return `Přejít na konec`;
+      case "de":
+        return `Zum Ende`;
+      case "es":
+        return `Ir al final`;
+      case "fr":
+        return `Aller à la fin`;
+      case "ja":
+        return `末尾へ移動`;
+      case "ko":
+        return `끝으로 이동`;
+      case "pl":
+        return `Przejdź na koniec`;
+      case "pt-BR":
+        return `Mover para o fim`;
+      case "ru":
+        return `Перейти в конец`;
+      case "vi":
+        return `Di chuyển xuống cuối`;
+      case "zh-Hans":
+        return `移到末尾`;
+      case "zh-Hant":
+        return `移到結尾`;
+      case "en-XA":
+        return `[Ṁöṽé ţö ţĥé éñð ~~~~~]`;
+      case "ar-XB":
+        return `‮Move to the end‬`;
+    }
+    return `Move to the end`;
+  }
+  function commandMoveLastWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نهاية, أسفل, آخر`;
+      case "cs":
+        return `end, dolů, poslední`;
+      case "de":
+        return `Ende, unten, letzte`;
+      case "es":
+        return `fin, abajo, último`;
+      case "fr":
+        return `fin, bas, dernier`;
+      case "ja":
+        return `エンド, 下端, 最後, 末尾`;
+      case "ko":
+        return `끝, 맨 아래, 마지막`;
+      case "pl":
+        return `end, koniec, dół, ostatni`;
+      case "pt-BR":
+        return `fim, final, último`;
+      case "ru":
+        return `end, низ, последний`;
+      case "vi":
+        return `cuối, dưới cùng, sau cùng`;
+      case "zh-Hans":
+        return `末尾, 底部, 最后一个`;
+      case "zh-Hant":
+        return `結尾, 底部, 最後一個`;
+      case "en-XA":
+        return `[éñð, ƀöţţöɱ, ļášţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮end, bottom, last‬`;
+    }
+    return `end, bottom, last`;
+  }
+  function commandMoveLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحرك يسارًا`;
+      case "cs":
+        return `Posunout doleva`;
+      case "de":
+        return `Nach links`;
+      case "es":
+        return `Mover a la izquierda`;
+      case "fr":
+        return `Aller à gauche`;
+      case "ja":
+        return `左へ移動`;
+      case "ko":
+        return `왼쪽으로 이동`;
+      case "pl":
+        return `Przejdź w lewo`;
+      case "pt-BR":
+        return `Mover para a esquerda`;
+      case "ru":
+        return `Перейти влево`;
+      case "vi":
+        return `Di chuyển sang trái`;
+      case "zh-Hans":
+        return `向左移动`;
+      case "zh-Hant":
+        return `向左移動`;
+      case "en-XA":
+        return `[Ṁöṽé ļéƒţ ~~~]`;
+      case "ar-XB":
+        return `‮Move left‬`;
+    }
+    return `Move left`;
+  }
+  function commandMoveLeftWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سهم, يسار, السابق`;
+      case "cs":
+        return `šipka, doleva, předchozí`;
+      case "de":
+        return `Pfeil, links, vorherige`;
+      case "es":
+        return `flecha, izquierda, anterior`;
+      case "fr":
+        return `flèche, gauche, précédent`;
+      case "ja":
+        return `矢印, 左, 前`;
+      case "ko":
+        return `화살표, 왼쪽, 이전`;
+      case "pl":
+        return `strzałka, w lewo, poprzedni`;
+      case "pt-BR":
+        return `seta, esquerda, anterior`;
+      case "ru":
+        return `стрелка, влево, предыдущий`;
+      case "vi":
+        return `mũi tên, trái, trước`;
+      case "zh-Hans":
+        return `方向键, 左, 上一个`;
+      case "zh-Hant":
+        return `方向鍵, 左, 上一個`;
+      case "en-XA":
+        return `[áŕŕöŵ, ļéƒţ, þŕéṽîöûš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮arrow, left, previous‬`;
+    }
+    return `arrow, left, previous`;
+  }
+  function commandMovePageDown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحرك صفحة لأسفل`;
+      case "cs":
+        return `Posunout o stránku dolů`;
+      case "de":
+        return `Eine Seite nach unten`;
+      case "es":
+        return `Bajar una página`;
+      case "fr":
+        return `Descendre d’une page`;
+      case "ja":
+        return `1ページ下へ移動`;
+      case "ko":
+        return `한 페이지 아래로 이동`;
+      case "pl":
+        return `Przejdź o stronę w dół`;
+      case "pt-BR":
+        return `Descer uma página`;
+      case "ru":
+        return `Перейти на страницу ниже`;
+      case "vi":
+        return `Cuộn xuống một trang`;
+      case "zh-Hans":
+        return `向下翻一页`;
+      case "zh-Hant":
+        return `向下移動一頁`;
+      case "en-XA":
+        return `[Ṁöṽé ðöŵñ á þáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Move down a page‬`;
+    }
+    return `Move down a page`;
+  }
+  function commandMovePageDownWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صفحة لأسفل, تمرير`;
+      case "cs":
+        return `page down, posunout, listovat`;
+      case "de":
+        return `Bild ab, Seite runter, scrollen, blättern`;
+      case "es":
+        return `avanzar página, desplazar`;
+      case "fr":
+        return `page suivante, défiler`;
+      case "ja":
+        return `ページダウン, スクロール`;
+      case "ko":
+        return `페이지 아래로, 스크롤`;
+      case "pl":
+        return `page down, strona w dół, przewiń`;
+      case "pt-BR":
+        return `página abaixo, rolar`;
+      case "ru":
+        return `page down, прокрутка`;
+      case "vi":
+        return `xuống trang, cuộn`;
+      case "zh-Hans":
+        return `下翻页, 滚动`;
+      case "zh-Hant":
+        return `下一頁, 捲動`;
+      case "en-XA":
+        return `[þáĝé ðöŵñ, šçŕöļļ ~~~~~~]`;
+      case "ar-XB":
+        return `‮page down, scroll‬`;
+    }
+    return `page down, scroll`;
+  }
+  function commandMovePageUp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحرك صفحة لأعلى`;
+      case "cs":
+        return `Posunout o stránku nahoru`;
+      case "de":
+        return `Eine Seite nach oben`;
+      case "es":
+        return `Subir una página`;
+      case "fr":
+        return `Remonter d’une page`;
+      case "ja":
+        return `1ページ上へ移動`;
+      case "ko":
+        return `한 페이지 위로 이동`;
+      case "pl":
+        return `Przejdź o stronę w górę`;
+      case "pt-BR":
+        return `Subir uma página`;
+      case "ru":
+        return `Перейти на страницу выше`;
+      case "vi":
+        return `Cuộn lên một trang`;
+      case "zh-Hans":
+        return `向上翻一页`;
+      case "zh-Hant":
+        return `向上移動一頁`;
+      case "en-XA":
+        return `[Ṁöṽé ûþ á þáĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮Move up a page‬`;
+    }
+    return `Move up a page`;
+  }
+  function commandMovePageUpWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صفحة لأعلى, تمرير`;
+      case "cs":
+        return `page up, posunout, listovat`;
+      case "de":
+        return `Bild auf, Seite hoch, scrollen, blättern`;
+      case "es":
+        return `retroceder página, desplazar`;
+      case "fr":
+        return `page précédente, défiler`;
+      case "ja":
+        return `ページアップ, スクロール`;
+      case "ko":
+        return `페이지 위로, 스크롤`;
+      case "pl":
+        return `page up, strona w górę, przewiń`;
+      case "pt-BR":
+        return `página acima, rolar`;
+      case "ru":
+        return `page up, прокрутка`;
+      case "vi":
+        return `lên trang, cuộn`;
+      case "zh-Hans":
+        return `上翻页, 滚动`;
+      case "zh-Hant":
+        return `上一頁, 捲動`;
+      case "en-XA":
+        return `[þáĝé ûþ, šçŕöļļ ~~~~~]`;
+      case "ar-XB":
+        return `‮page up, scroll‬`;
+    }
+    return `page up, scroll`;
+  }
+  function commandMoveRight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحرك يمينًا`;
+      case "cs":
+        return `Posunout doprava`;
+      case "de":
+        return `Nach rechts`;
+      case "es":
+        return `Mover a la derecha`;
+      case "fr":
+        return `Aller à droite`;
+      case "ja":
+        return `右へ移動`;
+      case "ko":
+        return `오른쪽으로 이동`;
+      case "pl":
+        return `Przejdź w prawo`;
+      case "pt-BR":
+        return `Mover para a direita`;
+      case "ru":
+        return `Перейти вправо`;
+      case "vi":
+        return `Di chuyển sang phải`;
+      case "zh-Hans":
+        return `向右移动`;
+      case "zh-Hant":
+        return `向右移動`;
+      case "en-XA":
+        return `[Ṁöṽé ŕîĝĥţ ~~~~]`;
+      case "ar-XB":
+        return `‮Move right‬`;
+    }
+    return `Move right`;
+  }
+  function commandMoveRightWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سهم, يمين, التالي`;
+      case "cs":
+        return `šipka, doprava, další`;
+      case "de":
+        return `Pfeil, rechts, nächste`;
+      case "es":
+        return `flecha, derecha, siguiente`;
+      case "fr":
+        return `flèche, droite, suivant`;
+      case "ja":
+        return `矢印, 右, 次`;
+      case "ko":
+        return `화살표, 오른쪽, 다음`;
+      case "pl":
+        return `strzałka, w prawo, następny`;
+      case "pt-BR":
+        return `seta, direita, próximo`;
+      case "ru":
+        return `стрелка, вправо, следующий`;
+      case "vi":
+        return `mũi tên, phải, tiếp theo`;
+      case "zh-Hans":
+        return `方向键, 右, 下一个`;
+      case "zh-Hant":
+        return `方向鍵, 右, 下一個`;
+      case "en-XA":
+        return `[áŕŕöŵ, ŕîĝĥţ, ñéẋţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮arrow, right, next‬`;
+    }
+    return `arrow, right, next`;
+  }
+  function commandMoveUp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحرك لأعلى`;
+      case "cs":
+        return `Posunout nahoru`;
+      case "de":
+        return `Nach oben`;
+      case "es":
+        return `Mover hacia arriba`;
+      case "fr":
+        return `Monter`;
+      case "ja":
+        return `上へ移動`;
+      case "ko":
+        return `위로 이동`;
+      case "pl":
+        return `Przejdź w górę`;
+      case "pt-BR":
+        return `Mover para cima`;
+      case "ru":
+        return `Перейти вверх`;
+      case "vi":
+        return `Di chuyển lên`;
+      case "zh-Hans":
+        return `向上移动`;
+      case "zh-Hant":
+        return `向上移動`;
+      case "en-XA":
+        return `[Ṁöṽé ûþ ~~~]`;
+      case "ar-XB":
+        return `‮Move up‬`;
+    }
+    return `Move up`;
+  }
+  function commandMoveUpWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سهم, أعلى, السابق`;
+      case "cs":
+        return `šipka, nahoru, předchozí`;
+      case "de":
+        return `Pfeil, oben, hoch, vorherige`;
+      case "es":
+        return `flecha, arriba, anterior`;
+      case "fr":
+        return `flèche, haut, précédent`;
+      case "ja":
+        return `矢印, 上, 前`;
+      case "ko":
+        return `화살표, 위, 이전`;
+      case "pl":
+        return `strzałka, w górę, poprzedni`;
+      case "pt-BR":
+        return `seta, cima, anterior`;
+      case "ru":
+        return `стрелка, вверх, предыдущий`;
+      case "vi":
+        return `mũi tên, lên, trước`;
+      case "zh-Hans":
+        return `方向键, 上, 上一个`;
+      case "zh-Hant":
+        return `方向鍵, 上, 上一個`;
+      case "en-XA":
+        return `[áŕŕöŵ, ûþ, þŕéṽîöûš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮arrow, up, previous‬`;
+    }
+    return `arrow, up, previous`;
+  }
+  function commandPrivateToggle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار البيانات الشخصية أو إخفاؤها`;
+      case "cs":
+        return `Zobrazit nebo skrýt osobní údaje`;
+      case "de":
+        return `Persönliche Angaben zeigen oder verbergen`;
+      case "es":
+        return `Mostrar u ocultar datos personales`;
+      case "fr":
+        return `Afficher ou masquer les données personnelles`;
+      case "ja":
+        return `個人情報を表示または非表示`;
+      case "ko":
+        return `개인 정보 표시 또는 숨기기`;
+      case "pl":
+        return `Pokaż lub ukryj dane osobowe`;
+      case "pt-BR":
+        return `Mostrar ou ocultar dados pessoais`;
+      case "ru":
+        return `Показать или скрыть личные данные`;
+      case "vi":
+        return `Hiện hoặc ẩn thông tin cá nhân`;
+      case "zh-Hans":
+        return `显示或隐藏个人信息`;
+      case "zh-Hant":
+        return `顯示或隱藏個人資料`;
+      case "en-XA":
+        return `[Šĥöŵ öŕ ĥîðé þéŕšöñáļ ðéţáîļš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show or hide personal details‬`;
+    }
+    return `Show or hide personal details`;
+  }
+  function commandPrivateToggleWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخصوصية, بريد إلكتروني, عنوان, مفتاح, مشاركة الشاشة, بث, تسجيل, إخفاء`;
+      case "cs":
+        return `soukromí, e-mail, adresa, klíč, sdílení obrazovky, streamování, nahrávání, skrýt`;
+      case "de":
+        return `Datenschutz, E-Mail, Adresse, Schlüssel, Bildschirm teilen, Streaming, Aufnahme, verbergen`;
+      case "es":
+        return `privacidad, correo, dirección, clave, compartir pantalla, streaming, grabación, ocultar`;
+      case "fr":
+        return `confidentialité, e-mail, adresse, clé, partage d’écran, streaming, enregistrement, masquer`;
+      case "ja":
+        return `プライバシー, メール, アドレス, キー, 画面共有, 配信, 録画, 隠す`;
+      case "ko":
+        return `개인정보, 이메일, 주소, 키, 화면 공유, 스트리밍, 녹화, 숨기기`;
+      case "pl":
+        return `prywatność, e-mail, adres, klucz, udostępnianie ekranu, transmisja, nagrywanie, ukryj`;
+      case "pt-BR":
+        return `privacidade, e-mail, endereço, chave, compartilhar tela, transmissão, gravação, ocultar`;
+      case "ru":
+        return `конфиденциальность, почта, адрес, ключ, демонстрация экрана, трансляция, запись, скрыть`;
+      case "vi":
+        return `quyền riêng tư, email, địa chỉ, khóa, chia sẻ màn hình, phát trực tiếp, ghi màn hình, ẩn`;
+      case "zh-Hans":
+        return `隐私, 邮箱, 电子邮件, 地址, 密钥, 屏幕共享, 直播, 录屏, 隐藏`;
+      case "zh-Hant":
+        return `隱私, 電子郵件, 位址, 金鑰, 螢幕分享, 直播, 錄影, 隱藏`;
+      case "en-XA":
+        return `[þŕîṽáçý, éɱáîļ, áððŕéšš, ķéý, šçŕééñ šĥáŕîñĝ, šţŕéáɱîñĝ, ŕéçöŕðîñĝ, ĥîðé ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮privacy, email, address, key, screen sharing, streaming, recording, hide‬`;
+    }
+    return `privacy, email, address, key, screen sharing, streaming, recording, hide`;
+  }
+  function commandProjectFocusClear() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض كل المشاريع`;
+      case "cs":
+        return `Zobrazit všechny projekty`;
+      case "de":
+        return `Alle Projekte anzeigen`;
+      case "es":
+        return `Mostrar todos los proyectos`;
+      case "fr":
+        return `Afficher tous les projets`;
+      case "ja":
+        return `すべてのプロジェクトを表示`;
+      case "ko":
+        return `모든 프로젝트 보기`;
+      case "pl":
+        return `Pokaż wszystkie projekty`;
+      case "pt-BR":
+        return `Mostrar todos os projetos`;
+      case "ru":
+        return `Показать все проекты`;
+      case "vi":
+        return `Hiện tất cả dự án`;
+      case "zh-Hans":
+        return `显示所有项目`;
+      case "zh-Hant":
+        return `顯示所有專案`;
+      case "en-XA":
+        return `[Šĥöŵ áļļ þŕöĵéçţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Show all projects‬`;
+    }
+    return `Show all projects`;
+  }
+  function commandProjectFocusClearWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصفية, تركيز, مشروع, مسح`;
+      case "cs":
+        return `filtr, zaměření, projekt, zrušit`;
+      case "de":
+        return `Filter, Fokus, Projekt, zurücksetzen, aufheben`;
+      case "es":
+        return `filtrar, enfocar, proyecto, borrar`;
+      case "fr":
+        return `filtre, concentrer, projet, effacer`;
+      case "ja":
+        return `フィルター, 絞り込み, プロジェクト, 解除`;
+      case "ko":
+        return `필터, 집중, 프로젝트, 지우기`;
+      case "pl":
+        return `filtr, skupienie, projekt, wyczyść`;
+      case "pt-BR":
+        return `filtro, foco, projeto, limpar`;
+      case "ru":
+        return `фильтр, фокус, проект, сбросить`;
+      case "vi":
+        return `lọc, tập trung, dự án, xóa lọc`;
+      case "zh-Hans":
+        return `筛选, 聚焦, 项目, 清除`;
+      case "zh-Hant":
+        return `篩選, 聚焦, 專案, 清除`;
+      case "en-XA":
+        return `[ƒîļţéŕ, ƒöçûš, þŕöĵéçţ, çļéáŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮filter, focus, project, clear‬`;
+    }
+    return `filter, focus, project, clear`;
+  }
+  function commandProjectFocusOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التركيز على مشروع`;
+      case "cs":
+        return `Zaměřit se na projekt`;
+      case "de":
+        return `Auf ein Projekt konzentrieren`;
+      case "es":
+        return `Centrarse en un proyecto`;
+      case "fr":
+        return `Se concentrer sur un projet`;
+      case "ja":
+        return `プロジェクトに絞り込む`;
+      case "ko":
+        return `프로젝트에 집중`;
+      case "pl":
+        return `Skup się na projekcie`;
+      case "pt-BR":
+        return `Focar em um projeto`;
+      case "ru":
+        return `Показать только один проект`;
+      case "vi":
+        return `Tập trung vào một dự án`;
+      case "zh-Hans":
+        return `聚焦于一个项目`;
+      case "zh-Hant":
+        return `聚焦在一個專案`;
+      case "en-XA":
+        return `[Ƒöçûš öñ á þŕöĵéçţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Focus on a project‬`;
+    }
+    return `Focus on a project`;
+  }
+  function commandProjectFocusOpenWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصفية, مشروع, شارة`;
+      case "cs":
+        return `filtr, projekt, čip`;
+      case "de":
+        return `Filter, filtern, Projekt`;
+      case "es":
+        return `filtrar, proyecto, etiqueta`;
+      case "fr":
+        return `filtre, projet, pastille`;
+      case "ja":
+        return `フィルター, 絞り込み, プロジェクト`;
+      case "ko":
+        return `필터, 프로젝트, 알약`;
+      case "pl":
+        return `filtr, projekt, plakietka`;
+      case "pt-BR":
+        return `filtrar, filtro, projeto, etiqueta`;
+      case "ru":
+        return `фильтр, проект, плашка`;
+      case "vi":
+        return `lọc, dự án, thẻ lọc`;
+      case "zh-Hans":
+        return `筛选, 项目, 标签`;
+      case "zh-Hant":
+        return `篩選, 專案, 標籤`;
+      case "en-XA":
+        return `[ƒîļţéŕ, þŕöĵéçţ, þîļļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮filter, project, pill‬`;
+    }
+    return `filter, project, pill`;
+  }
+  function commandProjectsMoveFromFirstmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ترحيل إعداد kunchenguid/firstmate`;
+      case "cs":
+        return `Převést nastavení z kunchenguid/firstmate`;
+      case "de":
+        return `Ein kunchenguid/firstmate-Setup übernehmen`;
+      case "es":
+        return `Migrar una configuración de kunchenguid/firstmate`;
+      case "fr":
+        return `Migrer une configuration kunchenguid/firstmate`;
+      case "ja":
+        return `kunchenguid/firstmate の環境を移行`;
+      case "ko":
+        return `kunchenguid/firstmate 설정 옮겨 오기`;
+      case "pl":
+        return `Przenieś konfigurację kunchenguid/firstmate`;
+      case "pt-BR":
+        return `Migrar uma configuração do kunchenguid/firstmate`;
+      case "ru":
+        return `Перенести настройку kunchenguid/firstmate`;
+      case "vi":
+        return `Chuyển thiết lập kunchenguid/firstmate sang đây`;
+      case "zh-Hans":
+        return `迁移 kunchenguid/firstmate 配置`;
+      case "zh-Hant":
+        return `移轉 kunchenguid/firstmate 設定`;
+      case "en-XA":
+        return `[Ṁîĝŕáţé á ķûñçĥéñĝûîð/ƒîŕšţɱáţé šéţûþ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Migrate a kunchenguid/firstmate setup‬`;
+    }
+    return `Migrate a kunchenguid/firstmate setup`;
+  }
+  function commandProjectsMoveFromFirstmateWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل, ترحيل, استيراد, مشاريع, firstmate, kunchenguid`;
+      case "cs":
+        return `přesunout, migrovat, import, projekty, firstmate, kunchenguid`;
+      case "de":
+        return `umziehen, migrieren, übernehmen, importieren, Projekte, firstmate, kunchenguid`;
+      case "es":
+        return `migrar, mover, importar, proyectos, firstmate, kunchenguid`;
+      case "fr":
+        return `migrer, déplacer, importer, projets, firstmate, kunchenguid`;
+      case "ja":
+        return `移行, インポート, 移す, プロジェクト, firstmate, kunchenguid`;
+      case "ko":
+        return `이전, 옮기기, 가져오기, 프로젝트, firstmate, kunchenguid`;
+      case "pl":
+        return `przenieś, migracja, import, projekty, firstmate, kunchenguid`;
+      case "pt-BR":
+        return `migrar, mover, importar, projetos, firstmate, kunchenguid`;
+      case "ru":
+        return `перенести, миграция, импорт, проекты, firstmate, kunchenguid`;
+      case "vi":
+        return `chuyển, di chuyển, nhập, dự án, firstmate, kunchenguid`;
+      case "zh-Hans":
+        return `迁移, 导入, 迁入, 项目, firstmate, kunchenguid`;
+      case "zh-Hant":
+        return `移轉, 遷移, 匯入, 專案, firstmate, kunchenguid`;
+      case "en-XA":
+        return `[ɱöṽé, ɱîĝŕáţé, îɱþöŕţ, þŕöĵéçţš, ƒîŕšţɱáţé, ķûñçĥéñĝûîð ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮move, migrate, import, projects, firstmate, kunchenguid‬`;
+    }
+    return `move, migrate, import, projects, firstmate, kunchenguid`;
+  }
+  function commandRegionsDown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى الجزء السفلي من النافذة`;
+      case "cs":
+        return `Přejít na část okna níže`;
+      case "de":
+        return `Zum Teil des Fensters darunter gehen`;
+      case "es":
+        return `Ir a la parte de la ventana de abajo`;
+      case "fr":
+        return `Aller à la partie de la fenêtre en dessous`;
+      case "ja":
+        return `ウインドウの下の部分へ移動`;
+      case "ko":
+        return `창의 아래 부분으로 이동`;
+      case "pl":
+        return `Przejdź do części okna poniżej`;
+      case "pt-BR":
+        return `Ir para a parte da janela abaixo`;
+      case "ru":
+        return `Перейти к части окна ниже`;
+      case "vi":
+        return `Đi tới phần cửa sổ bên dưới`;
+      case "zh-Hans":
+        return `前往窗口下方的部分`;
+      case "zh-Hant":
+        return `前往視窗下方的部分`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé þáŕţ öƒ ţĥé ŵîñðöŵ ƀéļöŵ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the part of the window below‬`;
+    }
+    return `Go to the part of the window below`;
+  }
+  function commandRegionsDownWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جزء, لوحة, أسفل`;
+      case "cs":
+        return `podokno, panel, dolů`;
+      case "de":
+        return `Bereich, Panel, unten, runter`;
+      case "es":
+        return `sección, panel, abajo`;
+      case "fr":
+        return `volet, panneau, bas`;
+      case "ja":
+        return `ペイン, パネル, 下`;
+      case "ko":
+        return `창, 패널, 아래`;
+      case "pl":
+        return `okienko, panel, w dół`;
+      case "pt-BR":
+        return `área, painel, abaixo`;
+      case "ru":
+        return `область, панель, вниз`;
+      case "vi":
+        return `khung, bảng, xuống`;
+      case "zh-Hans":
+        return `窗格, 面板, 下`;
+      case "zh-Hant":
+        return `窗格, 面板, 下`;
+      case "en-XA":
+        return `[þáñé, þáñéļ, ðöŵñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮pane, panel, down‬`;
+    }
+    return `pane, panel, down`;
+  }
+  function commandRegionsLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى الجزء الأيسر من النافذة`;
+      case "cs":
+        return `Přejít na část okna vlevo`;
+      case "de":
+        return `Zum Teil des Fensters links gehen`;
+      case "es":
+        return `Ir a la parte de la ventana de la izquierda`;
+      case "fr":
+        return `Aller à la partie de la fenêtre à gauche`;
+      case "ja":
+        return `ウインドウの左の部分へ移動`;
+      case "ko":
+        return `창의 왼쪽 부분으로 이동`;
+      case "pl":
+        return `Przejdź do części okna po lewej`;
+      case "pt-BR":
+        return `Ir para a parte da janela à esquerda`;
+      case "ru":
+        return `Перейти к части окна слева`;
+      case "vi":
+        return `Đi tới phần cửa sổ bên trái`;
+      case "zh-Hans":
+        return `前往窗口左侧的部分`;
+      case "zh-Hant":
+        return `前往視窗左側的部分`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé þáŕţ öƒ ţĥé ŵîñðöŵ öñ ţĥé ļéƒţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the part of the window on the left‬`;
+    }
+    return `Go to the part of the window on the left`;
+  }
+  function commandRegionsLeftWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جزء, لوحة, يسار`;
+      case "cs":
+        return `podokno, panel, doleva`;
+      case "de":
+        return `Bereich, Panel, links`;
+      case "es":
+        return `sección, panel, izquierda`;
+      case "fr":
+        return `volet, panneau, gauche`;
+      case "ja":
+        return `ペイン, パネル, 左`;
+      case "ko":
+        return `창, 패널, 왼쪽`;
+      case "pl":
+        return `okienko, panel, w lewo`;
+      case "pt-BR":
+        return `área, painel, esquerda`;
+      case "ru":
+        return `область, панель, влево`;
+      case "vi":
+        return `khung, bảng, trái`;
+      case "zh-Hans":
+        return `窗格, 面板, 左`;
+      case "zh-Hant":
+        return `窗格, 面板, 左`;
+      case "en-XA":
+        return `[þáñé, þáñéļ, ļéƒţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮pane, panel, left‬`;
+    }
+    return `pane, panel, left`;
+  }
+  function commandRegionsNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى الجزء التالي من النافذة`;
+      case "cs":
+        return `Přejít na další část okna`;
+      case "de":
+        return `Zum nächsten Teil des Fensters gehen`;
+      case "es":
+        return `Ir a la siguiente parte de la ventana`;
+      case "fr":
+        return `Aller à la partie suivante de la fenêtre`;
+      case "ja":
+        return `ウインドウの次の部分へ移動`;
+      case "ko":
+        return `창의 다음 부분으로 이동`;
+      case "pl":
+        return `Przejdź do następnej części okna`;
+      case "pt-BR":
+        return `Ir para a próxima parte da janela`;
+      case "ru":
+        return `Перейти к следующей части окна`;
+      case "vi":
+        return `Đi tới phần cửa sổ tiếp theo`;
+      case "zh-Hans":
+        return `前往窗口的下一个部分`;
+      case "zh-Hant":
+        return `前往視窗的下一個部分`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé ñéẋţ þáŕţ öƒ ţĥé ŵîñðöŵ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the next part of the window‬`;
+    }
+    return `Go to the next part of the window`;
+  }
+  function commandRegionsPrevious() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى الجزء السابق من النافذة`;
+      case "cs":
+        return `Přejít na předchozí část okna`;
+      case "de":
+        return `Zum vorherigen Teil des Fensters gehen`;
+      case "es":
+        return `Ir a la parte anterior de la ventana`;
+      case "fr":
+        return `Aller à la partie précédente de la fenêtre`;
+      case "ja":
+        return `ウインドウの前の部分へ移動`;
+      case "ko":
+        return `창의 이전 부분으로 이동`;
+      case "pl":
+        return `Przejdź do poprzedniej części okna`;
+      case "pt-BR":
+        return `Ir para a parte anterior da janela`;
+      case "ru":
+        return `Перейти к предыдущей части окна`;
+      case "vi":
+        return `Đi tới phần cửa sổ trước đó`;
+      case "zh-Hans":
+        return `前往窗口的上一个部分`;
+      case "zh-Hant":
+        return `前往視窗的上一個部分`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé þŕéṽîöûš þáŕţ öƒ ţĥé ŵîñðöŵ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the previous part of the window‬`;
+    }
+    return `Go to the previous part of the window`;
+  }
+  function commandRegionsRight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى الجزء الأيمن من النافذة`;
+      case "cs":
+        return `Přejít na část okna vpravo`;
+      case "de":
+        return `Zum Teil des Fensters rechts gehen`;
+      case "es":
+        return `Ir a la parte de la ventana de la derecha`;
+      case "fr":
+        return `Aller à la partie de la fenêtre à droite`;
+      case "ja":
+        return `ウインドウの右の部分へ移動`;
+      case "ko":
+        return `창의 오른쪽 부분으로 이동`;
+      case "pl":
+        return `Przejdź do części okna po prawej`;
+      case "pt-BR":
+        return `Ir para a parte da janela à direita`;
+      case "ru":
+        return `Перейти к части окна справа`;
+      case "vi":
+        return `Đi tới phần cửa sổ bên phải`;
+      case "zh-Hans":
+        return `前往窗口右侧的部分`;
+      case "zh-Hant":
+        return `前往視窗右側的部分`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé þáŕţ öƒ ţĥé ŵîñðöŵ öñ ţĥé ŕîĝĥţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the part of the window on the right‬`;
+    }
+    return `Go to the part of the window on the right`;
+  }
+  function commandRegionsRightWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جزء, لوحة, يمين`;
+      case "cs":
+        return `podokno, panel, doprava`;
+      case "de":
+        return `Bereich, Panel, rechts`;
+      case "es":
+        return `sección, panel, derecha`;
+      case "fr":
+        return `volet, panneau, droite`;
+      case "ja":
+        return `ペイン, パネル, 右`;
+      case "ko":
+        return `창, 패널, 오른쪽`;
+      case "pl":
+        return `okienko, panel, w prawo`;
+      case "pt-BR":
+        return `área, painel, direita`;
+      case "ru":
+        return `область, панель, вправо`;
+      case "vi":
+        return `khung, bảng, phải`;
+      case "zh-Hans":
+        return `窗格, 面板, 右`;
+      case "zh-Hant":
+        return `窗格, 面板, 右`;
+      case "en-XA":
+        return `[þáñé, þáñéļ, ŕîĝĥţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮pane, panel, right‬`;
+    }
+    return `pane, panel, right`;
+  }
+  function commandRegionsUp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى الجزء العلوي من النافذة`;
+      case "cs":
+        return `Přejít na část okna výše`;
+      case "de":
+        return `Zum Teil des Fensters darüber gehen`;
+      case "es":
+        return `Ir a la parte de la ventana de arriba`;
+      case "fr":
+        return `Aller à la partie de la fenêtre au-dessus`;
+      case "ja":
+        return `ウインドウの上の部分へ移動`;
+      case "ko":
+        return `창의 위 부분으로 이동`;
+      case "pl":
+        return `Przejdź do części okna powyżej`;
+      case "pt-BR":
+        return `Ir para a parte da janela acima`;
+      case "ru":
+        return `Перейти к части окна выше`;
+      case "vi":
+        return `Đi tới phần cửa sổ bên trên`;
+      case "zh-Hans":
+        return `前往窗口上方的部分`;
+      case "zh-Hant":
+        return `前往視窗上方的部分`;
+      case "en-XA":
+        return `[Ĝö ţö ţĥé þáŕţ öƒ ţĥé ŵîñðöŵ áƀöṽé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Go to the part of the window above‬`;
+    }
+    return `Go to the part of the window above`;
+  }
+  function commandRegionsUpWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جزء, لوحة, أعلى`;
+      case "cs":
+        return `podokno, panel, nahoru`;
+      case "de":
+        return `Bereich, Panel, oben, hoch`;
+      case "es":
+        return `sección, panel, arriba`;
+      case "fr":
+        return `volet, panneau, haut`;
+      case "ja":
+        return `ペイン, パネル, 上`;
+      case "ko":
+        return `창, 패널, 위`;
+      case "pl":
+        return `okienko, panel, w górę`;
+      case "pt-BR":
+        return `área, painel, acima`;
+      case "ru":
+        return `область, панель, вверх`;
+      case "vi":
+        return `khung, bảng, lên`;
+      case "zh-Hans":
+        return `窗格, 面板, 上`;
+      case "zh-Hant":
+        return `窗格, 面板, 上`;
+      case "en-XA":
+        return `[þáñé, þáñéļ, ûþ ~~~~~]`;
+      case "ar-XB":
+        return `‮pane, panel, up‬`;
+    }
+    return `pane, panel, up`;
+  }
+  function commandRunbooksOpenFolder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح مجلد أدلة التشغيل`;
+      case "cs":
+        return `Otevřít složku s vašimi postupy`;
+      case "de":
+        return `Deinen Leitfäden-Ordner öffnen`;
+      case "es":
+        return `Abrir tu carpeta de manuales`;
+      case "fr":
+        return `Ouvrir votre dossier de procédures`;
+      case "ja":
+        return `ランブックのフォルダを開く`;
+      case "ko":
+        return `런북 폴더 열기`;
+      case "pl":
+        return `Otwórz swój folder procedur`;
+      case "pt-BR":
+        return `Abrir a sua pasta de manuais`;
+      case "ru":
+        return `Открыть папку руководств`;
+      case "vi":
+        return `Mở thư mục quy trình của bạn`;
+      case "zh-Hans":
+        return `打开你的操作手册文件夹`;
+      case "zh-Hant":
+        return `開啟你的作業手冊資料夾`;
+      case "en-XA":
+        return `[Öþéñ ýöûŕ ŕûñƀööķš ƒöļðéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open your runbooks folder‬`;
+    }
+    return `Open your runbooks folder`;
+  }
+  function commandRunbooksOpenFolderWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجلد, إرشادات, تخصيص`;
+      case "cs":
+        return `adresář, pokyny, přizpůsobit`;
+      case "de":
+        return `Ordner, Verzeichnis, Anleitungen, anpassen`;
+      case "es":
+        return `directorio, guía, personalizar`;
+      case "fr":
+        return `répertoire, consignes, personnaliser`;
+      case "ja":
+        return `ディレクトリ, 手引き, カスタマイズ`;
+      case "ko":
+        return `디렉터리, 안내, 사용자화`;
+      case "pl":
+        return `katalog, folder, wskazówki, dostosuj`;
+      case "pt-BR":
+        return `diretório, pasta, orientações, personalizar`;
+      case "ru":
+        return `каталог, рекомендации, настроить`;
+      case "vi":
+        return `thư mục, hướng dẫn, tùy chỉnh`;
+      case "zh-Hans":
+        return `目录, 指南, 自定义`;
+      case "zh-Hant":
+        return `目錄, 指引, 自訂`;
+      case "en-XA":
+        return `[ðîŕéçţöŕý, ĝûîðáñçé, çûšţöɱîžé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮directory, guidance, customize‬`;
+    }
+    return `directory, guidance, customize`;
+  }
+  function commandSecretsMove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل الأسرار من أداة أخرى`;
+      case "cs":
+        return `Přenést tajné údaje z jiného nástroje`;
+      case "de":
+        return `Geheimnisse aus einem anderen Werkzeug übernehmen`;
+      case "es":
+        return `Traer secretos de otra herramienta`;
+      case "fr":
+        return `Importer des secrets d’un autre outil`;
+      case "ja":
+        return `別のツールからシークレットを移す`;
+      case "ko":
+        return `다른 도구에서 비밀 정보 옮기기`;
+      case "pl":
+        return `Przenieś sekrety z innego narzędzia`;
+      case "pt-BR":
+        return `Trazer segredos de outra ferramenta`;
+      case "ru":
+        return `Перенести секреты из другой программы`;
+      case "vi":
+        return `Chuyển bí mật từ công cụ khác`;
+      case "zh-Hans":
+        return `从其他工具迁入机密`;
+      case "zh-Hant":
+        return `從其他工具移入機密`;
+      case "en-XA":
+        return `[Ṁöṽé šéçŕéţš ƒŕöɱ áñöţĥéŕ ţööļ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move secrets from another tool‬`;
+    }
+    return `Move secrets from another tool`;
+  }
+  function commandSecretsMoveWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استيراد, نقل, ترحيل, Automic Vault, .env, Keychain`;
+      case "cs":
+        return `import, přenést, migrovat, Automic Vault, .env, Klíčenka`;
+      case "de":
+        return `importieren, übernehmen, umziehen, Automic Vault, .env, Schlüsselbund`;
+      case "es":
+        return `importar, traer, migrar, Automic Vault, .env, Llavero`;
+      case "fr":
+        return `importer, apporter, migrer, Automic Vault, .env, Trousseau`;
+      case "ja":
+        return `インポート, 移行, 取り込み, Automic Vault, .env, キーチェーン`;
+      case "ko":
+        return `가져오기, 이전, 옮기기, Automic Vault, .env, 키체인`;
+      case "pl":
+        return `import, przenieś, migracja, Automic Vault, .env, Keychain, pęk kluczy`;
+      case "pt-BR":
+        return `importar, trazer, migrar, Automic Vault, .env, Chaves`;
+      case "ru":
+        return `импорт, перенести, миграция, Automic Vault, .env, Связка ключей`;
+      case "vi":
+        return `nhập, mang sang, chuyển, Automic Vault, .env, Keychain`;
+      case "zh-Hans":
+        return `导入, 迁移, 迁入, Automic Vault, .env, 钥匙串`;
+      case "zh-Hant":
+        return `匯入, 遷移, 移入, Automic Vault, .env, 鑰匙圈`;
+      case "en-XA":
+        return `[îɱþöŕţ, ƀŕîñĝ, ɱîĝŕáţé, Åûţöɱîç Ṽáûļţ, .éñṽ, Ķéýçĥáîñ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮import, bring, migrate, Automic Vault, .env, Keychain‬`;
+    }
+    return `import, bring, migrate, Automic Vault, .env, Keychain`;
+  }
+  function commandSettingsAutomation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الأتمتة`;
+      case "cs":
+        return `Otevřít Automatizaci`;
+      case "de":
+        return `Automatisierung öffnen`;
+      case "es":
+        return `Abrir Automatización`;
+      case "fr":
+        return `Ouvrir Automatisation`;
+      case "ja":
+        return `自動化を開く`;
+      case "ko":
+        return `자동화 열기`;
+      case "pl":
+        return `Otwórz Automatyzację`;
+      case "pt-BR":
+        return `Abrir Automação`;
+      case "ru":
+        return `Открыть раздел «Автоматизация»`;
+      case "vi":
+        return `Mở Tự động hóa`;
+      case "zh-Hans":
+        return `打开自动化`;
+      case "zh-Hant":
+        return `開啟自動化`;
+      case "en-XA":
+        return `[Öþéñ Åûţöɱáţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Open Automation‬`;
+    }
+    return `Open Automation`;
+  }
+  function commandSettingsAutomationWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جدولة, مجدولة, متكررة, تذكير, إيقاف مؤقت`;
+      case "cs":
+        return `rozvrh, naplánované, opakované, připomenutí, pozastavit`;
+      case "de":
+        return `Zeitplan, geplant, wiederkehrend, Erinnerung, pausieren`;
+      case "es":
+        return `programar, programada, periódica, recordatorio, pausar`;
+      case "fr":
+        return `planifier, planifié, récurrent, rappel, pause`;
+      case "ja":
+        return `スケジュール, 予定, 定期, リマインダー, 一時停止`;
+      case "ko":
+        return `예약, 예약됨, 반복, 알림, 일시 정지`;
+      case "pl":
+        return `harmonogram, zaplanowane, cykliczne, przypomnienie, pauza`;
+      case "pt-BR":
+        return `agendar, agendado, recorrente, lembrete, pausar`;
+      case "ru":
+        return `расписание, по расписанию, повторяющиеся, напоминание, пауза`;
+      case "vi":
+        return `lịch trình, định kỳ, nhắc nhở, tạm dừng`;
+      case "zh-Hans":
+        return `计划, 定时, 重复, 提醒, 暂停`;
+      case "zh-Hant":
+        return `排程, 已排程, 定期, 提醒, 暫停`;
+      case "en-XA":
+        return `[šçĥéðûļé, šçĥéðûļéð, ŕéçûŕŕîñĝ, ŕéɱîñðéŕ, þáûšé ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮schedule, scheduled, recurring, reminder, pause‬`;
+    }
+    return `schedule, scheduled, recurring, reminder, pause`;
+  }
+  function commandSettingsCommunity() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح المجتمع`;
+      case "cs":
+        return `Otevřít Komunitu`;
+      case "de":
+        return `Community öffnen`;
+      case "es":
+        return `Abrir Comunidad`;
+      case "fr":
+        return `Ouvrir Communauté`;
+      case "ja":
+        return `コミュニティを開く`;
+      case "ko":
+        return `커뮤니티 열기`;
+      case "pl":
+        return `Otwórz Społeczność`;
+      case "pt-BR":
+        return `Abrir Comunidade`;
+      case "ru":
+        return `Открыть раздел «Сообщество»`;
+      case "vi":
+        return `Mở Cộng đồng`;
+      case "zh-Hans":
+        return `打开社区`;
+      case "zh-Hant":
+        return `開啟社群`;
+      case "en-XA":
+        return `[Öþéñ Çöɱɱûñîţý ~~~~~]`;
+      case "ar-XB":
+        return `‮Open Community‬`;
+    }
+    return `Open Community`;
+  }
+  function commandSettingsCommunityWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نجمة, discord, تويتر`;
+      case "cs":
+        return `hvězdička, discord, twitter`;
+      case "de":
+        return `Stern, Discord, Twitter`;
+      case "es":
+        return `estrella, discord, twitter`;
+      case "fr":
+        return `étoile, discord, twitter`;
+      case "ja":
+        return `スター, discord, twitter`;
+      case "ko":
+        return `별, discord, 디스코드, 트위터`;
+      case "pl":
+        return `gwiazdka, discord, twitter`;
+      case "pt-BR":
+        return `estrela, discord, twitter`;
+      case "ru":
+        return `звезда, discord, твиттер`;
+      case "vi":
+        return `sao, discord, twitter`;
+      case "zh-Hans":
+        return `点星, discord, twitter, 推特`;
+      case "zh-Hant":
+        return `點星, discord, twitter, 推特`;
+      case "en-XA":
+        return `[šţáŕ, ðîšçöŕð, ţŵîţţéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮star, discord, twitter‬`;
+    }
+    return `star, discord, twitter`;
+  }
+  function commandSettingsFind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العثور على إعداد`;
+      case "cs":
+        return `Najít nastavení`;
+      case "de":
+        return `Eine Einstellung finden`;
+      case "es":
+        return `Buscar un ajuste`;
+      case "fr":
+        return `Trouver un réglage`;
+      case "ja":
+        return `設定項目を探す`;
+      case "ko":
+        return `설정 항목 찾기`;
+      case "pl":
+        return `Znajdź ustawienie`;
+      case "pt-BR":
+        return `Encontrar um ajuste`;
+      case "ru":
+        return `Найти настройку`;
+      case "vi":
+        return `Tìm một cài đặt`;
+      case "zh-Hans":
+        return `查找设置项`;
+      case "zh-Hant":
+        return `尋找設定項`;
+      case "en-XA":
+        return `[Ƒîñð á šéţţîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Find a setting‬`;
+    }
+    return `Find a setting`;
+  }
+  function commandSettingsFindWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث, الإعدادات, التفضيلات, خيارات`;
+      case "cs":
+        return `hledat, nastavení, předvolby, možnosti`;
+      case "de":
+        return `suchen, Einstellungen, Optionen`;
+      case "es":
+        return `buscar, configuración, preferencias, opciones`;
+      case "fr":
+        return `rechercher, réglages, préférences, options`;
+      case "ja":
+        return `検索, 設定, 環境設定, オプション`;
+      case "ko":
+        return `검색, 설정, 환경설정, 옵션`;
+      case "pl":
+        return `szukaj, ustawienia, preferencje, opcje`;
+      case "pt-BR":
+        return `buscar, ajustes, preferências, opções`;
+      case "ru":
+        return `поиск, настройки, параметры, опции`;
+      case "vi":
+        return `tìm, cài đặt, tùy chọn`;
+      case "zh-Hans":
+        return `搜索, 设置, 偏好设置, 选项`;
+      case "zh-Hant":
+        return `搜尋, 設定, 偏好設定, 選項`;
+      case "en-XA":
+        return `[šéáŕçĥ, šéţţîñĝš, þŕéƒéŕéñçéš, öþţîöñš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮search, settings, preferences, options‬`;
+    }
+    return `search, settings, preferences, options`;
+  }
+  function commandSettingsIntegrations() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح التكاملات`;
+      case "cs":
+        return `Otevřít Integrace`;
+      case "de":
+        return `Integrationen öffnen`;
+      case "es":
+        return `Abrir Integraciones`;
+      case "fr":
+        return `Ouvrir Intégrations`;
+      case "ja":
+        return `連携を開く`;
+      case "ko":
+        return `연동 열기`;
+      case "pl":
+        return `Otwórz Integracje`;
+      case "pt-BR":
+        return `Abrir Integrações`;
+      case "ru":
+        return `Открыть раздел «Интеграции»`;
+      case "vi":
+        return `Mở Tích hợp`;
+      case "zh-Hans":
+        return `打开集成`;
+      case "zh-Hant":
+        return `開啟整合`;
+      case "en-XA":
+        return `[Öþéñ Îñţéĝŕáţîöñš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Integrations‬`;
+    }
+    return `Open Integrations`;
+  }
+  function commandSettingsIntegrationsWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتصال, ربط, تسجيل الدخول`;
+      case "cs":
+        return `github, připojení, připojit, přihlásit se`;
+      case "de":
+        return `Verbindung, verbinden, anmelden`;
+      case "es":
+        return `conexión, conectar, iniciar sesión`;
+      case "fr":
+        return `connexion, connecter, se connecter, compte`;
+      case "ja":
+        return `接続, つなぐ, サインイン`;
+      case "ko":
+        return `깃허브, 연결, 연결하기, 로그인`;
+      case "pl":
+        return `github, połączenie, połącz, zaloguj się`;
+      case "pt-BR":
+        return `github, conexão, conectar, entrar, login`;
+      case "ru":
+        return `github, подключение, подключить, войти`;
+      case "vi":
+        return `github, kết nối, đăng nhập`;
+      case "zh-Hans":
+        return `连接, 关联, 登录`;
+      case "zh-Hant":
+        return `連線, 連接, 登入`;
+      case "en-XA":
+        return `[ĝîţĥûƀ, çöññéçţîöñ, çöññéçţ, šîĝñ îñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮github, connection, connect, sign in‬`;
+    }
+    return `github, connection, connect, sign in`;
+  }
+  function commandSettingsKeyboard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح إعدادات لوحة المفاتيح`;
+      case "cs":
+        return `Otevřít nastavení klávesnice`;
+      case "de":
+        return `Tastatureinstellungen öffnen`;
+      case "es":
+        return `Abrir la configuración del teclado`;
+      case "fr":
+        return `Ouvrir les réglages du clavier`;
+      case "ja":
+        return `キーボード設定を開く`;
+      case "ko":
+        return `키보드 설정 열기`;
+      case "pl":
+        return `Otwórz ustawienia Klawiatury`;
+      case "pt-BR":
+        return `Abrir os ajustes do teclado`;
+      case "ru":
+        return `Открыть настройки клавиатуры`;
+      case "vi":
+        return `Mở cài đặt Bàn phím`;
+      case "zh-Hans":
+        return `打开键盘设置`;
+      case "zh-Hant":
+        return `開啟鍵盤設定`;
+      case "en-XA":
+        return `[Öþéñ Ķéýƀöáŕð šéţţîñĝš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Keyboard settings‬`;
+    }
+    return `Open Keyboard settings`;
+  }
+  function commandSettingsOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الإعدادات`;
+      case "cs":
+        return `Otevřít Nastavení`;
+      case "de":
+        return `Einstellungen öffnen`;
+      case "es":
+        return `Abrir Configuración`;
+      case "fr":
+        return `Ouvrir les Réglages`;
+      case "ja":
+        return `設定を開く`;
+      case "ko":
+        return `설정 열기`;
+      case "pl":
+        return `Otwórz Ustawienia`;
+      case "pt-BR":
+        return `Abrir Ajustes`;
+      case "ru":
+        return `Открыть настройки`;
+      case "vi":
+        return `Mở Cài đặt`;
+      case "zh-Hans":
+        return `打开设置`;
+      case "zh-Hant":
+        return `開啟設定`;
+      case "en-XA":
+        return `[Öþéñ Šéţţîñĝš ~~~~~]`;
+      case "ar-XB":
+        return `‮Open Settings‬`;
+    }
+    return `Open Settings`;
+  }
+  function commandSettingsPanels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ترتيب اللوحات`;
+      case "cs":
+        return `Uspořádat panely`;
+      case "de":
+        return `Panels anordnen`;
+      case "es":
+        return `Organizar paneles`;
+      case "fr":
+        return `Organiser les panneaux`;
+      case "ja":
+        return `パネルを並べ替える`;
+      case "ko":
+        return `패널 정리`;
+      case "pl":
+        return `Rozmieść panele`;
+      case "pt-BR":
+        return `Organizar painéis`;
+      case "ru":
+        return `Расставить панели`;
+      case "vi":
+        return `Sắp xếp các bảng`;
+      case "zh-Hans":
+        return `排列面板`;
+      case "zh-Hant":
+        return `排列面板`;
+      case "en-XA":
+        return `[Åŕŕáñĝé þáñéļš ~~~~~]`;
+      case "ar-XB":
+        return `‮Arrange panels‬`;
+    }
+    return `Arrange panels`;
+  }
+  function commandSettingsPanelsWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أشرطة, تخطيط, ترتيب, نقل, إخفاء, إظهار`;
+      case "cs":
+        return `lišty, rozvržení, pořadí, přesunout, skrýt, zobrazit`;
+      case "de":
+        return `Leisten, Layout, Anordnung, Reihenfolge, verschieben, ausblenden, einblenden`;
+      case "es":
+        return `barras, disposición, orden, mover, ocultar, mostrar`;
+      case "fr":
+        return `colonnes, disposition, ordre, déplacer, masquer, afficher`;
+      case "ja":
+        return `パネル列, レイアウト, 順序, 移動, 隠す, 表示`;
+      case "ko":
+        return `레일, 배치, 순서, 옮기기, 숨기기, 보기`;
+      case "pl":
+        return `paski boczne, układ, kolejność, przenieś, ukryj, pokaż`;
+      case "pt-BR":
+        return `barras laterais, layout, ordem, mover, ocultar, mostrar`;
+      case "ru":
+        return `колонки, расположение, порядок, переместить, скрыть, показать`;
+      case "vi":
+        return `thanh bên, bố cục, thứ tự, di chuyển, ẩn, hiện`;
+      case "zh-Hans":
+        return `侧栏, 布局, 顺序, 移动, 隐藏, 显示`;
+      case "zh-Hant":
+        return `側欄, 版面, 順序, 移動, 隱藏, 顯示`;
+      case "en-XA":
+        return `[ŕáîļš, ļáýöûţ, öŕðéŕ, ɱöṽé, ĥîðé, šĥöŵ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮rails, layout, order, move, hide, show‬`;
+    }
+    return `rails, layout, order, move, hide, show`;
+  }
+  function commandSettingsRunbooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح أدلة التشغيل`;
+      case "cs":
+        return `Otevřít Postupy`;
+      case "de":
+        return `Leitfäden öffnen`;
+      case "es":
+        return `Abrir Manuales`;
+      case "fr":
+        return `Ouvrir Procédures`;
+      case "ja":
+        return `ランブックを開く`;
+      case "ko":
+        return `런북 열기`;
+      case "pl":
+        return `Otwórz Procedury`;
+      case "pt-BR":
+        return `Abrir Manuais`;
+      case "ru":
+        return `Открыть раздел «Руководства»`;
+      case "vi":
+        return `Mở Quy trình`;
+      case "zh-Hans":
+        return `打开操作手册`;
+      case "zh-Hant":
+        return `開啟作業手冊`;
+      case "en-XA":
+        return `[Öþéñ Ŕûñƀööķš ~~~~~]`;
+      case "ar-XB":
+        return `‮Open Runbooks‬`;
+    }
+    return `Open Runbooks`;
+  }
+  function commandSettingsRunbooksWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرشادات, مهارات, تعليمات`;
+      case "cs":
+        return `pokyny, dovednosti, instrukce`;
+      case "de":
+        return `Anleitungen, Fähigkeiten, Anweisungen`;
+      case "es":
+        return `guía, habilidades, instrucciones`;
+      case "fr":
+        return `consignes, compétences, instructions`;
+      case "ja":
+        return `手引き, スキル, 手順`;
+      case "ko":
+        return `안내, 스킬, 지침`;
+      case "pl":
+        return `wskazówki, umiejętności, instrukcje`;
+      case "pt-BR":
+        return `orientações, habilidades, instruções, manuais`;
+      case "ru":
+        return `рекомендации, навыки, инструкции`;
+      case "vi":
+        return `hướng dẫn, kỹ năng, chỉ dẫn`;
+      case "zh-Hans":
+        return `指南, 技能, 说明`;
+      case "zh-Hant":
+        return `指引, 技能, 說明`;
+      case "en-XA":
+        return `[ĝûîðáñçé, šķîļļš, îñšţŕûçţîöñš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮guidance, skills, instructions‬`;
+    }
+    return `guidance, skills, instructions`;
+  }
+  function commandSettingsSecrets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الأسرار`;
+      case "cs":
+        return `Otevřít Tajné údaje`;
+      case "de":
+        return `Geheimnisse öffnen`;
+      case "es":
+        return `Abrir Secretos`;
+      case "fr":
+        return `Ouvrir Secrets`;
+      case "ja":
+        return `シークレットを開く`;
+      case "ko":
+        return `비밀 정보 열기`;
+      case "pl":
+        return `Otwórz Sekrety`;
+      case "pt-BR":
+        return `Abrir Segredos`;
+      case "ru":
+        return `Открыть раздел «Секреты»`;
+      case "vi":
+        return `Mở Bí mật`;
+      case "zh-Hans":
+        return `打开机密`;
+      case "zh-Hant":
+        return `開啟機密`;
+      case "en-XA":
+        return `[Öþéñ Šéçŕéţš ~~~~]`;
+      case "ar-XB":
+        return `‮Open Secrets‬`;
+    }
+    return `Open Secrets`;
+  }
+  function commandSettingsSecretsWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سر, مفتاح, موافقة, استرداد`;
+      case "cs":
+        return `tajný údaj, klíč, schválení, obnovení`;
+      case "de":
+        return `Geheimnis, Schlüssel, Freigabe, Wiederherstellung`;
+      case "es":
+        return `secreto, clave, aprobación, recuperación`;
+      case "fr":
+        return `secret, clé, approbation, récupération`;
+      case "ja":
+        return `秘密, キー, 承認, 復元`;
+      case "ko":
+        return `비밀, 키, 승인, 복구`;
+      case "pl":
+        return `sekret, klucz, zatwierdzanie, odzyskiwanie`;
+      case "pt-BR":
+        return `segredo, chave, aprovação, recuperação`;
+      case "ru":
+        return `секрет, ключ, одобрение, восстановление`;
+      case "vi":
+        return `bí mật, khóa, duyệt, khôi phục`;
+      case "zh-Hans":
+        return `机密, 密钥, 批准, 恢复`;
+      case "zh-Hant":
+        return `機密, 金鑰, 核准, 復原`;
+      case "en-XA":
+        return `[šéçŕéţ, ķéý, áþþŕöṽáļ, ŕéçöṽéŕý ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮secret, key, approval, recovery‬`;
+    }
+    return `secret, key, approval, recovery`;
+  }
+  function commandSettingsUsage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الاستخدام`;
+      case "cs":
+        return `Otevřít Využití`;
+      case "de":
+        return `Nutzung öffnen`;
+      case "es":
+        return `Abrir Uso`;
+      case "fr":
+        return `Ouvrir Utilisation`;
+      case "ja":
+        return `使用量を開く`;
+      case "ko":
+        return `사용량 열기`;
+      case "pl":
+        return `Otwórz Użycie`;
+      case "pt-BR":
+        return `Abrir Uso`;
+      case "ru":
+        return `Открыть раздел «Использование»`;
+      case "vi":
+        return `Mở Sử dụng`;
+      case "zh-Hans":
+        return `打开用量`;
+      case "zh-Hant":
+        return `開啟用量`;
+      case "en-XA":
+        return `[Öþéñ Ûšáĝé ~~~~]`;
+      case "ar-XB":
+        return `‮Open Usage‬`;
+    }
+    return `Open Usage`;
+  }
+  function commandSettingsUsageWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رموز, نماذج, تكلفة, دولارات`;
+      case "cs":
+        return `tokeny, modely, náklady, dolary`;
+      case "de":
+        return `Token, Modelle, Kosten, Dollar`;
+      case "es":
+        return `consumo, modelos, costo, dólares`;
+      case "fr":
+        return `jetons, modèles, coût, dollars`;
+      case "ja":
+        return `トークン, モデル, 費用, ドル`;
+      case "ko":
+        return `토큰, 모델, 비용, 달러`;
+      case "pl":
+        return `tokeny, modele, koszt, dolary`;
+      case "pt-BR":
+        return `tokens, modelos, custo, dólares`;
+      case "ru":
+        return `токены, модели, стоимость, доллары`;
+      case "vi":
+        return `token, mô hình, chi phí, đô la`;
+      case "zh-Hans":
+        return `令牌, 模型, 费用, 美元`;
+      case "zh-Hant":
+        return `用量, 模型, 費用, 美元`;
+      case "en-XA":
+        return `[ţöķéñš, ɱöðéļš, çöšţ, ðöļļáŕš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮tokens, models, cost, dollars‬`;
+    }
+    return `tokens, models, cost, dollars`;
+  }
+  function commandSizeLarger() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكبير كل شيء`;
+      case "cs":
+        return `Zvětšit vše`;
+      case "de":
+        return `Alles größer machen`;
+      case "es":
+        return `Agrandar todo`;
+      case "fr":
+        return `Tout agrandir`;
+      case "ja":
+        return `すべてを大きく表示`;
+      case "ko":
+        return `모두 크게`;
+      case "pl":
+        return `Powiększ wszystko`;
+      case "pt-BR":
+        return `Aumentar tudo`;
+      case "ru":
+        return `Увеличить всё`;
+      case "vi":
+        return `Phóng to mọi thứ`;
+      case "zh-Hans":
+        return `放大所有内容`;
+      case "zh-Hant":
+        return `全部放大`;
+      case "en-XA":
+        return `[Ṁáķé éṽéŕýţĥîñĝ ļáŕĝéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Make everything larger‬`;
+    }
+    return `Make everything larger`;
+  }
+  function commandSizeReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العودة إلى الحجم المعتاد`;
+      case "cs":
+        return `Vrátit obvyklou velikost`;
+      case "de":
+        return `Zur üblichen Größe zurückkehren`;
+      case "es":
+        return `Volver al tamaño habitual`;
+      case "fr":
+        return `Revenir à la taille habituelle`;
+      case "ja":
+        return `通常のサイズに戻す`;
+      case "ko":
+        return `원래 크기로`;
+      case "pl":
+        return `Przywróć zwykły rozmiar`;
+      case "pt-BR":
+        return `Voltar ao tamanho normal`;
+      case "ru":
+        return `Вернуть обычный размер`;
+      case "vi":
+        return `Trở về kích cỡ bình thường`;
+      case "zh-Hans":
+        return `恢复为默认大小`;
+      case "zh-Hant":
+        return `回到一般大小`;
+      case "en-XA":
+        return `[Ŕéţûŕñ ţö ţĥé ûšûáļ šîžé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Return to the usual size‬`;
+    }
+    return `Return to the usual size`;
+  }
+  function commandSizeSmaller() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصغير كل شيء`;
+      case "cs":
+        return `Zmenšit vše`;
+      case "de":
+        return `Alles kleiner machen`;
+      case "es":
+        return `Achicar todo`;
+      case "fr":
+        return `Tout réduire`;
+      case "ja":
+        return `すべてを小さく表示`;
+      case "ko":
+        return `모두 작게`;
+      case "pl":
+        return `Pomniejsz wszystko`;
+      case "pt-BR":
+        return `Diminuir tudo`;
+      case "ru":
+        return `Уменьшить всё`;
+      case "vi":
+        return `Thu nhỏ mọi thứ`;
+      case "zh-Hans":
+        return `缩小所有内容`;
+      case "zh-Hant":
+        return `全部縮小`;
+      case "en-XA":
+        return `[Ṁáķé éṽéŕýţĥîñĝ šɱáļļéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Make everything smaller‬`;
+    }
+    return `Make everything smaller`;
+  }
+  function commandTaskCloseDone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إغلاق المهمة كمنجزة`;
+      case "cs":
+        return `Uzavřít úkol jako hotový`;
+      case "de":
+        return `Aufgabe als erledigt schließen`;
+      case "es":
+        return `Cerrar la tarea como hecha`;
+      case "fr":
+        return `Clore la tâche comme terminée`;
+      case "ja":
+        return `タスクを完了として閉じる`;
+      case "ko":
+        return `작업을 완료로 닫기`;
+      case "pl":
+        return `Zamknij zadanie jako gotowe`;
+      case "pt-BR":
+        return `Encerrar a tarefa como concluída`;
+      case "ru":
+        return `Закрыть задачу как выполненную`;
+      case "vi":
+        return `Đóng tác vụ là đã xong`;
+      case "zh-Hans":
+        return `将任务关闭为已完成`;
+      case "zh-Hant":
+        return `將任務以完成關閉`;
+      case "en-XA":
+        return `[Çļöšé ţĥé ţášķ áš ðöñé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Close the task as done‬`;
+    }
+    return `Close the task as done`;
+  }
+  function commandTaskCloseDoneWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم, إنهاء, منتهية, مكتملة, إغلاق, سجل, مهمة`;
+      case "cs":
+        return `hotovo, dokončit, dokončený, splněný, uzavřít, záznam, úkol`;
+      case "de":
+        return `erledigt, fertig, beenden, abgeschlossen, abschließen, schließen, Protokoll, Aufgabe`;
+      case "es":
+        return `hecho, terminar, terminada, completar, cerrar, registro, tarea`;
+      case "fr":
+        return `terminé, finir, fini, achevé, clore, fermer, fiche, tâche`;
+      case "ja":
+        return `完了, 終了, 済み, 閉じる, 記録, タスク`;
+      case "ko":
+        return `완료, 마치기, 끝남, 종료, 닫기, 기록, 작업`;
+      case "pl":
+        return `gotowe, zakończ, zakończone, ukończ, zamknij, dziennik, zadanie`;
+      case "pt-BR":
+        return `concluído, concluir, terminar, terminado, completo, encerrar, fechar, registro, tarefa`;
+      case "ru":
+        return `готово, завершить, завершена, выполнена, закрыть, журнал, задача`;
+      case "vi":
+        return `xong, hoàn tất, hoàn thành, đóng, hồ sơ, tác vụ`;
+      case "zh-Hans":
+        return `完成, 结束, 已完成, 做完, 关闭, 记录, 任务`;
+      case "zh-Hant":
+        return `完成, 結束, 已完成, 做完, 關閉, 紀錄, 任務`;
+      case "en-XA":
+        return `[ðöñé, ƒîñîšĥ, ƒîñîšĥéð, çöɱþļéţé, çļöšé, ŕéçöŕð, ţášķ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮done, finish, finished, complete, close, record, task‬`;
+    }
+    return `done, finish, finished, complete, close, record, task`;
+  }
+  function commandTaskEditTags() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل وسوم المهمة`;
+      case "cs":
+        return `Upravit štítky úkolu`;
+      case "de":
+        return `Tags der Aufgabe bearbeiten`;
+      case "es":
+        return `Editar las etiquetas de la tarea`;
+      case "fr":
+        return `Modifier les étiquettes de la tâche`;
+      case "ja":
+        return `タスクのタグを編集`;
+      case "ko":
+        return `작업의 태그 편집`;
+      case "pl":
+        return `Edytuj etykiety zadania`;
+      case "pt-BR":
+        return `Editar as etiquetas da tarefa`;
+      case "ru":
+        return `Изменить метки задачи`;
+      case "vi":
+        return `Sửa nhãn của tác vụ`;
+      case "zh-Hans":
+        return `编辑任务的标签`;
+      case "zh-Hant":
+        return `編輯任務的標籤`;
+      case "en-XA":
+        return `[Éðîţ ţĥé ţášķ'š ţáĝš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Edit the task's tags‬`;
+    }
+    return `Edit the task's tags`;
+  }
+  function commandTaskEditTagsWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وسوم, وسم, تصنيف, فئة, نوع, سجل, مهمة`;
+      case "cs":
+        return `štítky, štítek, označení, popisky, kategorie, druh, záznam, úkol`;
+      case "de":
+        return `Tags, Tag, Label, Etikett, Kategorie, Art, Protokoll, Aufgabe`;
+      case "es":
+        return `etiquetas, etiqueta, tag, categoría, tipo, registro, tarea`;
+      case "fr":
+        return `étiquettes, étiquette, tag, catégorie, genre, fiche, tâche`;
+      case "ja":
+        return `タグ, ラベル, 分類, 種類, 記録, タスク`;
+      case "ko":
+        return `태그, 라벨, 분류, 종류, 기록, 작업`;
+      case "pl":
+        return `etykiety, etykieta, tag, tagi, kategoria, rodzaj, dziennik, zadanie`;
+      case "pt-BR":
+        return `etiquetas, etiqueta, tag, categoria, tipo, registro, tarefa`;
+      case "ru":
+        return `метки, метка, ярлык, ярлыки, категория, вид, журнал, задача`;
+      case "vi":
+        return `nhãn, danh mục, loại, hồ sơ, tác vụ`;
+      case "zh-Hans":
+        return `标签, 标记, 分类, 类别, 记录, 任务`;
+      case "zh-Hant":
+        return `標籤, 標記, 分類, 類別, 紀錄, 任務`;
+      case "en-XA":
+        return `[ţáĝš, ţáĝ, ļáƀéļ, ļáƀéļš, çáţéĝöŕý, ķîñð, ŕéçöŕð, ţášķ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮tags, tag, label, labels, category, kind, record, task‬`;
+    }
+    return `tags, tag, label, labels, category, kind, record, task`;
+  }
+  function commandTaskMoveComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل المهمة إلى حاسوب آخر`;
+      case "cs":
+        return `Přesunout úkol na jiný počítač`;
+      case "de":
+        return `Aufgabe auf einen anderen Computer verschieben`;
+      case "es":
+        return `Mover la tarea a otra computadora`;
+      case "fr":
+        return `Déplacer la tâche vers un autre ordinateur`;
+      case "ja":
+        return `タスクを別のコンピューターへ移す`;
+      case "ko":
+        return `작업을 다른 컴퓨터로 옮기기`;
+      case "pl":
+        return `Przenieś zadanie na inny komputer`;
+      case "pt-BR":
+        return `Mover a tarefa para outro computador`;
+      case "ru":
+        return `Перенести задачу на другой компьютер`;
+      case "vi":
+        return `Chuyển tác vụ sang máy tính khác`;
+      case "zh-Hans":
+        return `将任务移到另一台电脑`;
+      case "zh-Hant":
+        return `把任務移到另一台電腦`;
+      case "en-XA":
+        return `[Ṁöṽé ţĥé ţášķ ţö áñöţĥéŕ çöɱþûţéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move the task to another computer‬`;
+    }
+    return `Move the task to another computer`;
+  }
+  function commandTaskMoveComputerWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حاسوب, جهاز, نقل, سجل`;
+      case "cs":
+        return `počítač, mac, stroj, přesunout, zařízení, záznam`;
+      case "de":
+        return `Computer, Mac, Rechner, verschieben, Gerät, Protokoll`;
+      case "es":
+        return `computadora, equipo, mover, dispositivo, registro`;
+      case "fr":
+        return `ordinateur, déplacer, appareil, fiche`;
+      case "ja":
+        return `コンピューター, マック, マシン, 移動, デバイス, 記録`;
+      case "ko":
+        return `컴퓨터, 맥, 옮기기, 기기, 기록`;
+      case "pl":
+        return `komputer, mac, maszyna, przenieś, urządzenie, dziennik`;
+      case "pt-BR":
+        return `computador, máquina, mover, dispositivo, registro`;
+      case "ru":
+        return `компьютер, mac, машина, перенести, устройство, журнал`;
+      case "vi":
+        return `máy tính, mac, di chuyển, thiết bị, hồ sơ`;
+      case "zh-Hans":
+        return `电脑, 计算机, 设备, 移动, 迁移, 记录`;
+      case "zh-Hant":
+        return `電腦, 機器, 移動, 裝置, 紀錄`;
+      case "en-XA":
+        return `[çöɱþûţéŕ, ɱáç, ɱáçĥîñé, ɱöṽé, ðéṽîçé, ŕéçöŕð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮computer, mac, machine, move, device, record‬`;
+    }
+    return `computer, mac, machine, move, device, record`;
+  }
+  function commandTaskSwitchModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل نموذج المهمة`;
+      case "cs":
+        return `Přepnout model úkolu`;
+      case "de":
+        return `Modell der Aufgabe wechseln`;
+      case "es":
+        return `Cambiar el modelo de la tarea`;
+      case "fr":
+        return `Changer le modèle de la tâche`;
+      case "ja":
+        return `タスクのモデルを切り替える`;
+      case "ko":
+        return `작업의 모델 전환`;
+      case "pl":
+        return `Zmień model zadania`;
+      case "pt-BR":
+        return `Trocar o modelo da tarefa`;
+      case "ru":
+        return `Сменить модель задачи`;
+      case "vi":
+        return `Chuyển mô hình của tác vụ`;
+      case "zh-Hans":
+        return `切换任务的模型`;
+      case "zh-Hant":
+        return `切換任務的模型`;
+      case "en-XA":
+        return `[Šŵîţçĥ ţĥé ţášķ'š ɱöðéļ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch the task's model‬`;
+    }
+    return `Switch the task's model`;
+  }
+  function commandTaskSwitchModelWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج, تبديل, تغيير, مستوى, صعوبة, سجل`;
+      case "cs":
+        return `model, přepnout, změnit, úroveň, obtížnost, záznam`;
+      case "de":
+        return `Modell, wechseln, ändern, Stufe, Schwierigkeit, Protokoll`;
+      case "es":
+        return `modelo, cambiar, nivel, dificultad, registro`;
+      case "fr":
+        return `modèle, changer, passer, niveau, difficulté, fiche`;
+      case "ja":
+        return `モデル, 切り替え, 変更, レベル, 難易度, 記録`;
+      case "ko":
+        return `모델, 전환, 변경, 수준, 난이도, 기록`;
+      case "pl":
+        return `model, przełącz, zmień, poziom, trudność, dziennik`;
+      case "pt-BR":
+        return `modelo, trocar, mudar, nível, dificuldade, registro`;
+      case "ru":
+        return `модель, сменить, переключить, уровень, сложность, журнал`;
+      case "vi":
+        return `mô hình, chuyển, đổi, mức, độ khó, hồ sơ`;
+      case "zh-Hans":
+        return `模型, 切换, 更改, 级别, 难度, 记录`;
+      case "zh-Hant":
+        return `模型, 切換, 更改, 等級, 難度, 紀錄`;
+      case "en-XA":
+        return `[ɱöðéļ, šŵîţçĥ, çĥáñĝé, ļéṽéļ, ðîƒƒîçûļţý, ŕéçöŕð ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮model, switch, change, level, difficulty, record‬`;
+    }
+    return `model, switch, change, level, difficulty, record`;
+  }
+  function commandUpdatesCheck() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحقق من وجود تحديثات`;
+      case "cs":
+        return `Vyhledat aktualizace`;
+      case "de":
+        return `Nach Updates suchen`;
+      case "es":
+        return `Buscar actualizaciones`;
+      case "fr":
+        return `Rechercher les mises à jour`;
+      case "ja":
+        return `アップデートを確認`;
+      case "ko":
+        return `업데이트 확인`;
+      case "pl":
+        return `Sprawdź aktualizacje`;
+      case "pt-BR":
+        return `Verificar atualizações`;
+      case "ru":
+        return `Проверить обновления`;
+      case "vi":
+        return `Kiểm tra bản cập nhật`;
+      case "zh-Hans":
+        return `检查更新`;
+      case "zh-Hant":
+        return `檢查更新`;
+      case "en-XA":
+        return `[Çĥéçķ ƒöŕ ûþðáţéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Check for updates‬`;
+    }
+    return `Check for updates`;
+  }
+  function commandUpdatesCheckWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث, نسخة, إصدار, جديد`;
+      case "cs":
+        return `aktualizace, verze, vydání, nové`;
+      case "de":
+        return `Update, Aktualisierung, Version, neu`;
+      case "es":
+        return `actualizar, versión, lanzamiento, nueva`;
+      case "fr":
+        return `mise à jour, version, publication, nouveau`;
+      case "ja":
+        return `アップデート, バージョン, リリース, 新しい`;
+      case "ko":
+        return `업데이트, 버전, 릴리스, 새로운`;
+      case "pl":
+        return `aktualizacja, wersja, wydanie, nowa`;
+      case "pt-BR":
+        return `atualização, versão, lançamento, novo`;
+      case "ru":
+        return `обновление, версия, выпуск, новое`;
+      case "vi":
+        return `cập nhật, phiên bản, phát hành, mới`;
+      case "zh-Hans":
+        return `更新, 版本, 发布, 新版`;
+      case "zh-Hant":
+        return `更新, 版本, 發布, 新版`;
+      case "en-XA":
+        return `[ûþðáţé, ṽéŕšîöñ, ŕéļéášé, ñéŵ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮update, version, release, new‬`;
+    }
+    return `update, version, release, new`;
+  }
+  function commandUpdatesLater() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحديث لاحقًا`;
+      case "cs":
+        return `Aktualizovat později`;
+      case "de":
+        return `Später aktualisieren`;
+      case "es":
+        return `Actualizar más tarde`;
+      case "fr":
+        return `Mettre à jour plus tard`;
+      case "ja":
+        return `後でアップデート`;
+      case "ko":
+        return `나중에 업데이트`;
+      case "pl":
+        return `Zaktualizuj później`;
+      case "pt-BR":
+        return `Atualizar mais tarde`;
+      case "ru":
+        return `Обновить позже`;
+      case "vi":
+        return `Cập nhật sau`;
+      case "zh-Hans":
+        return `稍后更新`;
+      case "zh-Hant":
+        return `稍後更新`;
+      case "en-XA":
+        return `[Ûþðáţé ļáţéŕ ~~~~]`;
+      case "ar-XB":
+        return `‮Update later‬`;
+    }
+    return `Update later`;
+  }
+  function commandUpdatesLaterWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث, لاحقًا, إلغاء, حفظ, عمل`;
+      case "cs":
+        return `aktualizace, později, zrušit, ukládání, práce`;
+      case "de":
+        return `Update, später, abbrechen, sichern, Arbeit`;
+      case "es":
+        return `actualizar, después, cancelar, guardando, trabajo`;
+      case "fr":
+        return `mise à jour, plus tard, annuler, enregistrement, travail`;
+      case "ja":
+        return `アップデート, 後で, キャンセル, 保存中, 作業`;
+      case "ko":
+        return `업데이트, 나중에, 취소, 저장, 작업`;
+      case "pl":
+        return `aktualizacja, później, anuluj, zapisywanie, praca`;
+      case "pt-BR":
+        return `atualização, depois, cancelar, salvando, trabalho`;
+      case "ru":
+        return `обновление, позже, отменить, сохранение, работа`;
+      case "vi":
+        return `cập nhật, sau, hủy, lưu, công việc`;
+      case "zh-Hans":
+        return `更新, 稍后, 取消, 保存, 工作`;
+      case "zh-Hant":
+        return `更新, 稍後, 取消, 儲存, 工作`;
+      case "en-XA":
+        return `[ûþðáţé, ļáţéŕ, çáñçéļ, šáṽîñĝ, ŵöŕķ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮update, later, cancel, saving, work‬`;
+    }
+    return `update, later, cancel, saving, work`;
+  }
+  function commandUpdatesShow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض التحديث المتاح`;
+      case "cs":
+        return `Zobrazit dostupnou aktualizaci`;
+      case "de":
+        return `Verfügbares Update anzeigen`;
+      case "es":
+        return `Mostrar la actualización disponible`;
+      case "fr":
+        return `Afficher la mise à jour disponible`;
+      case "ja":
+        return `利用可能なアップデートを表示`;
+      case "ko":
+        return `사용 가능한 업데이트 보기`;
+      case "pl":
+        return `Pokaż dostępną aktualizację`;
+      case "pt-BR":
+        return `Mostrar a atualização disponível`;
+      case "ru":
+        return `Показать доступное обновление`;
+      case "vi":
+        return `Hiện bản cập nhật hiện có`;
+      case "zh-Hans":
+        return `显示可用的更新`;
+      case "zh-Hant":
+        return `顯示可用的更新`;
+      case "en-XA":
+        return `[Šĥöŵ áṽáîļáƀļé ûþðáţé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show available update‬`;
+    }
+    return `Show available update`;
+  }
+  function commandUpdatesShowWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث, إعادة تشغيل, مستقر, ألفا`;
+      case "cs":
+        return `aktualizace, restart, stabilní, alfa`;
+      case "de":
+        return `Update, Aktualisierung, neu starten, stabil, Alpha`;
+      case "es":
+        return `actualizar, reiniciar, estable, alfa`;
+      case "fr":
+        return `mise à jour, redémarrer, stable, alpha`;
+      case "ja":
+        return `アップデート, 再起動, 安定版, アルファ版`;
+      case "ko":
+        return `업데이트, 다시 시작, 안정, 알파`;
+      case "pl":
+        return `aktualizacja, uruchom ponownie, stabilna, alfa`;
+      case "pt-BR":
+        return `atualização, atualizar, reiniciar, estável, alfa`;
+      case "ru":
+        return `обновление, перезапуск, стабильная, альфа`;
+      case "vi":
+        return `cập nhật, khởi động lại, ổn định, alpha`;
+      case "zh-Hans":
+        return `更新, 重启, 稳定版, 测试版`;
+      case "zh-Hant":
+        return `更新, 重新啟動, 穩定版, 測試版`;
+      case "en-XA":
+        return `[ûþðáţé, ŕéšţáŕţ, šţáƀļé, áļþĥá ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮update, restart, stable, alpha‬`;
+    }
+    return `update, restart, stable, alpha`;
+  }
+  function commandUsageUnit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل وحدات الاستخدام`;
+      case "cs":
+        return `Přepnout jednotky Využití`;
+      case "de":
+        return `Einheit der Nutzung wechseln`;
+      case "es":
+        return `Cambiar las unidades de Uso`;
+      case "fr":
+        return `Changer les unités d’Utilisation`;
+      case "ja":
+        return `使用量の単位を切り替える`;
+      case "ko":
+        return `사용량 단위 바꾸기`;
+      case "pl":
+        return `Przełącz jednostki Użycia`;
+      case "pt-BR":
+        return `Trocar as unidades de Uso`;
+      case "ru":
+        return `Переключить единицы в разделе «Использование»`;
+      case "vi":
+        return `Chuyển đơn vị Sử dụng`;
+      case "zh-Hans":
+        return `切换用量单位`;
+      case "zh-Hant":
+        return `切換用量單位`;
+      case "en-XA":
+        return `[Šŵîţçĥ Ûšáĝé ûñîţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch Usage units‬`;
+    }
+    return `Switch Usage units`;
+  }
+  function commandUsageUnitWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رموز, تكلفة, دولارات, تقدير`;
+      case "cs":
+        return `tokeny, náklady, dolary, odhad`;
+      case "de":
+        return `Token, Kosten, Dollar, Schätzung`;
+      case "es":
+        return `consumo, costo, dólares, estimación`;
+      case "fr":
+        return `jetons, coût, dollars, estimation`;
+      case "ja":
+        return `トークン, 費用, ドル, 見積もり`;
+      case "ko":
+        return `토큰, 비용, 달러, 추정`;
+      case "pl":
+        return `tokeny, koszt, dolary, szacunek`;
+      case "pt-BR":
+        return `tokens, custo, dólares, estimativa`;
+      case "ru":
+        return `токены, стоимость, доллары, оценка`;
+      case "vi":
+        return `token, chi phí, đô la, ước tính`;
+      case "zh-Hans":
+        return `令牌, 费用, 美元, 估算`;
+      case "zh-Hant":
+        return `用量, 費用, 美元, 估計`;
+      case "en-XA":
+        return `[ţöķéñš, çöšţ, ðöļļáŕš, éšţîɱáţé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮tokens, cost, dollars, estimate‬`;
+    }
+    return `tokens, cost, dollars, estimate`;
+  }
+  function commandUsageWrapped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح Wrapped`;
+      case "cs":
+        return `Otevřít Wrapped`;
+      case "de":
+        return `Wrapped öffnen`;
+      case "es":
+        return `Abrir Wrapped`;
+      case "fr":
+        return `Ouvrir Wrapped`;
+      case "ja":
+        return `Wrappedを開く`;
+      case "ko":
+        return `Wrapped 열기`;
+      case "pl":
+        return `Otwórz Wrapped`;
+      case "pt-BR":
+        return `Abrir Wrapped`;
+      case "ru":
+        return `Открыть Wrapped`;
+      case "vi":
+        return `Mở Wrapped`;
+      case "zh-Hans":
+        return `打开 Wrapped`;
+      case "zh-Hant":
+        return `開啟 Wrapped`;
+      case "en-XA":
+        return `[Öþéñ Ŵŕáþþéð ~~~~]`;
+      case "ar-XB":
+        return `‮Open Wrapped‬`;
+    }
+    return `Open Wrapped`;
+  }
+  function commandUsageWrappedWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `wrapped, مشاركة, صورة, حصاد العام, نشر`;
+      case "cs":
+        return `wrapped, sdílet, obrázek, ohlédnutí za rokem, příspěvek`;
+      case "de":
+        return `wrapped, teilen, Bild, Jahresrückblick, posten`;
+      case "es":
+        return `wrapped, compartir, imagen, resumen del año, publicar`;
+      case "fr":
+        return `wrapped, partager, image, bilan de l’année, publier`;
+      case "ja":
+        return `wrapped, 共有, 画像, 年間まとめ, 投稿`;
+      case "ko":
+        return `wrapped, 공유, 이미지, 연말 결산, 게시`;
+      case "pl":
+        return `wrapped, udostępnij, obraz, podsumowanie roku, post`;
+      case "pt-BR":
+        return `wrapped, compartilhar, imagem, retrospectiva, publicar`;
+      case "ru":
+        return `wrapped, поделиться, изображение, итоги года, пост`;
+      case "vi":
+        return `wrapped, chia sẻ, ảnh, tổng kết năm, bài đăng`;
+      case "zh-Hans":
+        return `wrapped, 分享, 图片, 年度回顾, 发布`;
+      case "zh-Hant":
+        return `wrapped, 分享, 圖片, 年度回顧, 發布`;
+      case "en-XA":
+        return `[ŵŕáþþéð, šĥáŕé, þîçţûŕé, ýéáŕ îñ ŕéṽîéŵ, þöšţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮wrapped, share, picture, year in review, post‬`;
+    }
+    return `wrapped, share, picture, year in review, post`;
+  }
+  function commandViewerSavePicture() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ ما يعرضه العارض`;
+      case "cs":
+        return `Uložit, co zobrazuje prohlížeč`;
+      case "de":
+        return `Sichern, was der Betrachter zeigt`;
+      case "es":
+        return `Guardar lo que muestra el visor`;
+      case "fr":
+        return `Enregistrer ce que montre la visionneuse`;
+      case "ja":
+        return `ビューアの表示内容を保存`;
+      case "ko":
+        return `보기에 보이는 것 저장`;
+      case "pl":
+        return `Zapisz to, co pokazuje przeglądarka plików`;
+      case "pt-BR":
+        return `Salvar o que o visualizador mostra`;
+      case "ru":
+        return `Сохранить то, что показывает просмотр`;
+      case "vi":
+        return `Lưu nội dung trình xem đang hiển thị`;
+      case "zh-Hans":
+        return `保存查看器显示的内容`;
+      case "zh-Hant":
+        return `儲存檢視器顯示的內容`;
+      case "en-XA":
+        return `[Šáṽé ŵĥáţ ţĥé ṽîéŵéŕ šĥöŵš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save what the viewer shows‬`;
+    }
+    return `Save what the viewer shows`;
+  }
+  function commandViewerSavePictureWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنزيل, صورة, ملف, pdf, فيديو, عارض`;
+      case "cs":
+        return `stáhnout, obrázek, fotka, soubor, pdf, video, prohlížeč`;
+      case "de":
+        return `Download, Bild, Foto, Datei, PDF, Video, Betrachter`;
+      case "es":
+        return `descargar, imagen, foto, archivo, pdf, video, visor`;
+      case "fr":
+        return `télécharger, image, photo, fichier, pdf, vidéo, visionneuse`;
+      case "ja":
+        return `ダウンロード, 画像, ピクチャ, ファイル, PDF, ビデオ, ビューア`;
+      case "ko":
+        return `다운로드, 사진, 이미지, 파일, pdf, 비디오, 보기`;
+      case "pl":
+        return `pobierz, obraz, zdjęcie, plik, pdf, wideo, podgląd`;
+      case "pt-BR":
+        return `baixar, imagem, foto, arquivo, pdf, vídeo, visualizador`;
+      case "ru":
+        return `скачать, картинка, изображение, файл, pdf, видео, просмотр`;
+      case "vi":
+        return `tải xuống, ảnh, hình ảnh, tệp, pdf, video, trình xem`;
+      case "zh-Hans":
+        return `下载, 图片, 图像, 文件, pdf, 视频, 查看器`;
+      case "zh-Hant":
+        return `下載, 圖片, 影像, 檔案, pdf, 影片, 檢視器`;
+      case "en-XA":
+        return `[ðöŵñļöáð, þîçţûŕé, îɱáĝé, ƒîļé, þðƒ, ṽîðéö, ṽîéŵéŕ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮download, picture, image, file, pdf, video, viewer‬`;
+    }
+    return `download, picture, image, file, pdf, video, viewer`;
+  }
+  function commandViewsLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار العرض على اليسار`;
+      case "cs":
+        return `Přepnout na zobrazení vlevo`;
+      case "de":
+        return `Die Ansicht links zeigen`;
+      case "es":
+        return `Mostrar la vista de la izquierda`;
+      case "fr":
+        return `Afficher la vue de gauche`;
+      case "ja":
+        return `左の表示に切り替える`;
+      case "ko":
+        return `왼쪽 보기 표시`;
+      case "pl":
+        return `Pokaż widok po lewej`;
+      case "pt-BR":
+        return `Mostrar a visualização à esquerda`;
+      case "ru":
+        return `Показать вид слева`;
+      case "vi":
+        return `Hiện chế độ xem bên trái`;
+      case "zh-Hans":
+        return `显示左侧的视图`;
+      case "zh-Hant":
+        return `顯示左側的檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé ṽîéŵ öñ ţĥé ļéƒţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the view on the left‬`;
+    }
+    return `Show the view on the left`;
+  }
+  function commandViewsLeftWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة, كومة, محادثة, عرض, يسار`;
+      case "cs":
+        return `seznam, stoh, konverzace, zobrazení, vlevo`;
+      case "de":
+        return `Liste, Stapel, Unterhaltung, Ansicht, links`;
+      case "es":
+        return `lista, pila, conversación, vista, izquierda`;
+      case "fr":
+        return `liste, pile, conversation, vue, gauche`;
+      case "ja":
+        return `リスト, スタック, 会話, 表示, 左`;
+      case "ko":
+        return `목록, 스택, 대화, 보기, 왼쪽`;
+      case "pl":
+        return `lista, stos, rozmowa, widok, w lewo`;
+      case "pt-BR":
+        return `lista, pilha, conversa, visualização, esquerda`;
+      case "ru":
+        return `список, стопка, разговор, вид, слева`;
+      case "vi":
+        return `danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái`;
+      case "zh-Hans":
+        return `列表, 卡片堆, 对话, 视图, 左`;
+      case "zh-Hant":
+        return `清單, 卡片堆, 對話, 檢視, 左`;
+      case "en-XA":
+        return `[ļîšţ, šţáçķ, çöñṽéŕšáţîöñ, ṽîéŵ, ļéƒţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮list, stack, conversation, view, left‬`;
+    }
+    return `list, stack, conversation, view, left`;
+  }
+  function commandViewsRight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار العرض على اليمين`;
+      case "cs":
+        return `Přepnout na zobrazení vpravo`;
+      case "de":
+        return `Die Ansicht rechts zeigen`;
+      case "es":
+        return `Mostrar la vista de la derecha`;
+      case "fr":
+        return `Afficher la vue de droite`;
+      case "ja":
+        return `右の表示に切り替える`;
+      case "ko":
+        return `오른쪽 보기 표시`;
+      case "pl":
+        return `Pokaż widok po prawej`;
+      case "pt-BR":
+        return `Mostrar a visualização à direita`;
+      case "ru":
+        return `Показать вид справа`;
+      case "vi":
+        return `Hiện chế độ xem bên phải`;
+      case "zh-Hans":
+        return `显示右侧的视图`;
+      case "zh-Hant":
+        return `顯示右側的檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé ṽîéŵ öñ ţĥé ŕîĝĥţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the view on the right‬`;
+    }
+    return `Show the view on the right`;
+  }
+  function commandViewsRightWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة, كومة, محادثة, عرض, يمين`;
+      case "cs":
+        return `seznam, stoh, konverzace, zobrazení, vpravo`;
+      case "de":
+        return `Liste, Stapel, Unterhaltung, Ansicht, rechts`;
+      case "es":
+        return `lista, pila, conversación, vista, derecha`;
+      case "fr":
+        return `liste, pile, conversation, vue, droite`;
+      case "ja":
+        return `リスト, スタック, 会話, 表示, 右`;
+      case "ko":
+        return `목록, 스택, 대화, 보기, 오른쪽`;
+      case "pl":
+        return `lista, stos, rozmowa, widok, w prawo`;
+      case "pt-BR":
+        return `lista, pilha, conversa, visualização, direita`;
+      case "ru":
+        return `список, стопка, разговор, вид, справа`;
+      case "vi":
+        return `danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải`;
+      case "zh-Hans":
+        return `列表, 卡片堆, 对话, 视图, 右`;
+      case "zh-Hant":
+        return `清單, 卡片堆, 對話, 檢視, 右`;
+      case "en-XA":
+        return `[ļîšţ, šţáçķ, çöñṽéŕšáţîöñ, ṽîéŵ, ŕîĝĥţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮list, stack, conversation, view, right‬`;
+    }
+    return `list, stack, conversation, view, right`;
+  }
+  function commandWhatsNewShow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض ما الجديد`;
+      case "cs":
+        return `Zobrazit novinky`;
+      case "de":
+        return `Neuigkeiten anzeigen`;
+      case "es":
+        return `Mostrar las novedades`;
+      case "fr":
+        return `Afficher les nouveautés`;
+      case "ja":
+        return `新機能を表示`;
+      case "ko":
+        return `새로운 기능 보기`;
+      case "pl":
+        return `Pokaż nowości`;
+      case "pt-BR":
+        return `Mostrar as novidades`;
+      case "ru":
+        return `Показать, что нового`;
+      case "vi":
+        return `Xem có gì mới`;
+      case "zh-Hans":
+        return `显示新功能`;
+      case "zh-Hant":
+        return `顯示新功能`;
+      case "en-XA":
+        return `[Šĥöŵ ŵĥáţ'š ñéŵ ~~~~~]`;
+      case "ar-XB":
+        return `‮Show what's new‬`;
+    }
+    return `Show what's new`;
+  }
+  function commandWhatsNewShowWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إصدار, ملاحظات, تغييرات, نسخة`;
+      case "cs":
+        return `vydání, poznámky, změny, verze`;
+      case "de":
+        return `Versionshinweise, Neuigkeiten, Änderungen, Version`;
+      case "es":
+        return `lanzamiento, notas, cambios, versión`;
+      case "fr":
+        return `version, notes, nouveautés, modifications`;
+      case "ja":
+        return `リリース, ノート, 変更, バージョン`;
+      case "ko":
+        return `릴리스, 노트, 변경, 버전`;
+      case "pl":
+        return `wydanie, informacje, zmiany, wersja, nowości`;
+      case "pt-BR":
+        return `lançamento, notas, novidades, alterações, versão`;
+      case "ru":
+        return `выпуск, заметки, изменения, версия`;
+      case "vi":
+        return `phát hành, ghi chú, thay đổi, phiên bản`;
+      case "zh-Hans":
+        return `发布, 说明, 更新内容, 版本`;
+      case "zh-Hant":
+        return `發布, 說明, 變更, 版本`;
+      case "en-XA":
+        return `[ŕéļéášé, ñöţéš, çĥáñĝéš, ṽéŕšîöñ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮release, notes, changes, version‬`;
+    }
+    return `release, notes, changes, version`;
+  }
   function devicesAwayRestarting() {
     switch (currentLanguage()) {
       case "ar":
@@ -9248,6 +10514,360 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `${accounts} · ${count} need a sign-in`;
     }
+  }
+  function settingsAddedAsking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقته بانتظار إجابتك.`;
+      case "cs":
+        return `Jeho karta čeká na vaši odpověď.`;
+      case "de":
+        return `Die Karte wartet auf deine Antwort.`;
+      case "es":
+        return `Su tarjeta espera tu respuesta.`;
+      case "fr":
+        return `Sa carte attend votre réponse.`;
+      case "ja":
+        return `カードが回答を待っています。`;
+      case "ko":
+        return `카드가 답을 기다리고 있어요.`;
+      case "pl":
+        return `Karta tej pozycji czeka na twoją odpowiedź.`;
+      case "pt-BR":
+        return `O cartão dele espera a sua resposta.`;
+      case "ru":
+        return `Карточка ждёт вашего ответа.`;
+      case "vi":
+        return `Thẻ của mục này đang chờ câu trả lời của bạn.`;
+      case "zh-Hans":
+        return `它的卡片正在等你回答。`;
+      case "zh-Hant":
+        return `它的卡片正在等你回答。`;
+      case "en-XA":
+        return `[Îţš çáŕð îš ŵáîţîñĝ ƒöŕ ýöûŕ áñšŵéŕ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its card is waiting for your answer.‬`;
+    }
+    return `Its card is waiting for your answer.`;
+  }
+  function settingsAddedFrom(input) {
+    const author = input.author;
+    const source = input.source;
+    const version2 = input.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من ${author} · ${source} · النسخة ${version2}`;
+      case "cs":
+        return `Autor ${author} · ${source} · verze ${version2}`;
+      case "de":
+        return `Von ${author} · ${source} · Version ${version2}`;
+      case "es":
+        return `De ${author} · ${source} · versión ${version2}`;
+      case "fr":
+        return `Par ${author} · ${source} · version ${version2}`;
+      case "ja":
+        return `作者 ${author} · ${source} · バージョン ${version2}`;
+      case "ko":
+        return `제작 ${author} · ${source} · 버전 ${version2}`;
+      case "pl":
+        return `Od ${author} · ${source} · wersja ${version2}`;
+      case "pt-BR":
+        return `De ${author} · ${source} · versão ${version2}`;
+      case "ru":
+        return `Автор: ${author} · ${source} · версия ${version2}`;
+      case "vi":
+        return `Của ${author} · ${source} · phiên bản ${version2}`;
+      case "zh-Hans":
+        return `作者 ${author} · ${source} · 版本 ${version2}`;
+      case "zh-Hant":
+        return `作者 ${author} · ${source} · 版本 ${version2}`;
+      case "en-XA":
+        return `[Ɓý ${author} · ${source} · ṽéŕšîöñ ${version2} ~~~~~~]`;
+      case "ar-XB":
+        return `‮By ‬${author}‮ · ‬${source}‮ · version ‬${version2}`;
+    }
+    return `By ${author} · ${source} · version ${version2}`;
+  }
+  function settingsAddedStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف: سُحب من المجتمع لأنه ضار. لن يفعل شيئًا حتى تشغّله مجددًا.`;
+      case "cs":
+        return `Zastaveno: položka byla stažena z Komunity jako škodlivá. Nic nedělá, dokud ji znovu nezapnete.`;
+      case "de":
+        return `Gestoppt: als schädlich aus Community zurückgezogen. Es passiert nichts, bis du es wieder einschaltest.`;
+      case "es":
+        return `Detenido: se retiró de Comunidad por ser dañino. No hace nada hasta que lo vuelvas a activar.`;
+      case "fr":
+        return `Arrêt : élément retiré de Communauté car nuisible. Il ne fait rien tant que vous ne le réactivez pas.`;
+      case "ja":
+        return `停止中：有害なためコミュニティから取り下げられました。オンに戻すまで何もしません。`;
+      case "ko":
+        return `중지됨: 해로워서 커뮤니티에서 내려갔어요. 다시 켜기 전까지 아무것도 하지 않아요.`;
+      case "pl":
+        return `Zatrzymano: pozycję wycofano z sekcji Społeczność jako szkodliwą. Nic nie robi, dopóki nie włączysz jej ponownie.`;
+      case "pt-BR":
+        return `Parado: foi retirado de Comunidade por ser nocivo. Não faz nada até você ativar de novo.`;
+      case "ru":
+        return `Остановлено: публикация отозвана из раздела «Сообщество» как вредоносная. Ничего не делает, пока вы не включите снова.`;
+      case "vi":
+        return `Đã dừng: mục này bị rút khỏi Cộng đồng vì gây hại. Nó không làm gì cho đến khi bạn bật lại.`;
+      case "zh-Hans":
+        return `已停止：它因有害已从社区撤下。在你重新开启之前，它不会做任何事。`;
+      case "zh-Hant":
+        return `已停止：它因有害已從社群撤下。在你重新開啟之前，它不會做任何事。`;
+      case "en-XA":
+        return `[Šţöþþéð: îţ ŵáš ŵîţĥðŕáŵñ ƒŕöɱ Çöɱɱûñîţý áš ĥáŕɱƒûļ. Îţ ðöéš ñöţĥîñĝ ûñţîļ ýöû ţûŕñ îţ ƀáçķ öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on.‬`;
+    }
+    return `Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on.`;
+  }
+  function settingsAddedTurnOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التشغيل مجددًا`;
+      case "cs":
+        return `Znovu zapnout`;
+      case "de":
+        return `Wieder einschalten`;
+      case "es":
+        return `Volver a activar`;
+      case "fr":
+        return `Réactiver`;
+      case "ja":
+        return `オンに戻す`;
+      case "ko":
+        return `다시 켜기`;
+      case "pl":
+        return `Włącz ponownie`;
+      case "pt-BR":
+        return `Ativar de novo`;
+      case "ru":
+        return `Включить снова`;
+      case "vi":
+        return `Bật lại`;
+      case "zh-Hans":
+        return `重新开启`;
+      case "zh-Hant":
+        return `重新開啟`;
+      case "en-XA":
+        return `[Ţûŕñ ƀáçķ öñ ~~~~]`;
+      case "ar-XB":
+        return `‮Turn back on‬`;
+    }
+    return `Turn back on`;
+  }
+  function settingsAddedUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث`;
+      case "cs":
+        return `Aktualizovat`;
+      case "de":
+        return `Aktualisieren`;
+      case "es":
+        return `Actualizar`;
+      case "fr":
+        return `Mettre à jour`;
+      case "ja":
+        return `更新`;
+      case "ko":
+        return `업데이트`;
+      case "pl":
+        return `Aktualizuj`;
+      case "pt-BR":
+        return `Atualizar`;
+      case "ru":
+        return `Обновить`;
+      case "vi":
+        return `Cập nhật`;
+      case "zh-Hans":
+        return `更新`;
+      case "zh-Hant":
+        return `更新`;
+      case "en-XA":
+        return `[Ûþðáţé ~~]`;
+      case "ar-XB":
+        return `‮Update‬`;
+    }
+    return `Update`;
+  }
+  function settingsAddedUpdateFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تحديثه، ولم يتغيّر شيء. حاول مرة أخرى، أو اطلب من نائب القبطان تحديثه لتعرف السبب.`;
+      case "cs":
+        return `Aktualizace se nezdařila a nic se nezměnilo. Zkuste to znovu, nebo o ni požádejte prvního důstojníka, který vám řekne proč.`;
+      case "de":
+        return `Das Aktualisieren hat nicht geklappt, und nichts wurde geändert. Versuch es noch einmal oder bitte deinen ersten Offizier darum, um den Grund zu erfahren.`;
+      case "es":
+        return `No se pudo actualizar y nada cambió. Inténtalo de nuevo, o pídele a tu primer oficial que lo actualice para saber por qué.`;
+      case "fr":
+        return `La mise à jour a échoué et rien n’a changé. Réessayez, ou demandez-la à votre second pour savoir pourquoi.`;
+      case "ja":
+        return `更新できませんでした。何も変わっていません。もう一度試すか、一等航海士に更新を頼むと理由がわかります。`;
+      case "ko":
+        return `업데이트하지 못했고 바뀐 것은 없어요. 다시 시도하거나, 일등항해사에게 업데이트를 부탁해 이유를 들어보세요.`;
+      case "pl":
+        return `Aktualizacja się nie udała i nic się nie zmieniło. Spróbuj ponownie albo poproś o nią pierwszego oficera, by poznać powód.`;
+      case "pt-BR":
+        return `Não foi possível atualizar, e nada mudou. Tente de novo ou peça ao seu imediato para atualizar e saber o motivo.`;
+      case "ru":
+        return `Обновить не удалось, ничего не изменилось. Попробуйте ещё раз или попросите старпома обновить, чтобы узнать причину.`;
+      case "vi":
+        return `Không thể cập nhật, và không có gì thay đổi. Hãy thử lại, hoặc nhờ thuyền phó cập nhật để biết lý do.`;
+      case "zh-Hans":
+        return `无法更新，没有任何更改。请重试，或让你的大副更新它以了解原因。`;
+      case "zh-Hant":
+        return `無法更新，沒有任何變更。請再試一次，或請你的大副更新它以了解原因。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ûþðáţé îţ, áñð ñöţĥîñĝ çĥáñĝéð. Ţŕý áĝáîñ, öŕ ášķ ýöûŕ ƒîŕšţ ɱáţé ţö ûþðáţé îţ ţö ĥéáŕ ŵĥý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not update it, and nothing changed. Try again, or ask your first mate to update it to hear why.‬`;
+    }
+    return `Could not update it, and nothing changed. Try again, or ask your first mate to update it to hear why.`;
+  }
+  function settingsAddedUpdateListed(input) {
+    const version2 = input.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النسخة ${version2} متاحة في المجتمع.`;
+      case "cs":
+        return `V Komunitě je verze ${version2}.`;
+      case "de":
+        return `Version ${version2} ist in Community.`;
+      case "es":
+        return `La versión ${version2} está en Comunidad.`;
+      case "fr":
+        return `La version ${version2} est dans Communauté.`;
+      case "ja":
+        return `バージョン ${version2} がコミュニティにあります。`;
+      case "ko":
+        return `버전 ${version2}이(가) 커뮤니티에 있어요.`;
+      case "pl":
+        return `Wersja ${version2} jest w sekcji Społeczność.`;
+      case "pt-BR":
+        return `A versão ${version2} está em Comunidade.`;
+      case "ru":
+        return `Версия ${version2} есть в разделе «Сообщество».`;
+      case "vi":
+        return `Phiên bản ${version2} có trong Cộng đồng.`;
+      case "zh-Hans":
+        return `社区中有版本 ${version2}。`;
+      case "zh-Hant":
+        return `社群中有版本 ${version2}。`;
+      case "en-XA":
+        return `[Ṽéŕšîöñ ${version2} îš îñ Çöɱɱûñîţý. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Version ‬${version2}‮ is in Community.‬`;
+    }
+    return `Version ${version2} is in Community.`;
+  }
+  function settingsAddedWithdrawnAuthor() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سحبه صاحبه من المجتمع. تستمر نسختك في العمل.`;
+      case "cs":
+        return `Autor položku z Komunity stáhl. Vaše kopie funguje dál.`;
+      case "de":
+        return `Vom Autor aus Community zurückgezogen. Deine Kopie funktioniert weiter.`;
+      case "es":
+        return `Su autor lo retiró de Comunidad. Tu copia sigue funcionando.`;
+      case "fr":
+        return `Son auteur l’a retiré de Communauté. Votre copie continue de fonctionner.`;
+      case "ja":
+        return `作者がコミュニティから取り下げました。手元のコピーは引き続き使えます。`;
+      case "ko":
+        return `제작자가 커뮤니티에서 내렸어요. 사본은 계속 작동해요.`;
+      case "pl":
+        return `Autor wycofał tę pozycję z sekcji Społeczność. Twoja kopia nadal działa.`;
+      case "pt-BR":
+        return `O autor retirou de Comunidade. Sua cópia continua funcionando.`;
+      case "ru":
+        return `Автор отозвал публикацию из раздела «Сообщество». Ваша копия продолжает работать.`;
+      case "vi":
+        return `Tác giả đã rút mục này khỏi Cộng đồng. Bản của bạn vẫn hoạt động.`;
+      case "zh-Hans":
+        return `作者已将它从社区撤下。你的副本继续可用。`;
+      case "zh-Hant":
+        return `作者已將它從社群撤下。你的副本繼續可用。`;
+      case "en-XA":
+        return `[Îţš áûţĥöŕ ŵîţĥðŕéŵ îţ ƒŕöɱ Çöɱɱûñîţý. Ýöûŕ çöþý ķééþš ŵöŕķîñĝ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its author withdrew it from Community. Your copy keeps working.‬`;
+    }
+    return `Its author withdrew it from Community. Your copy keeps working.`;
+  }
+  function settingsAddedWithdrawnGone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد موجودًا في مستودع صاحبه، فلم يعد المجتمع يعرضه. تستمر نسختك في العمل.`;
+      case "cs":
+        return `V repozitáři autora už není, takže ji Komunita nenabízí. Vaše kopie funguje dál.`;
+      case "de":
+        return `Im Repository des Autors nicht mehr vorhanden, daher bietet Community es nicht mehr an. Deine Kopie funktioniert weiter.`;
+      case "es":
+        return `Ya no está en el repositorio de su autor, así que Comunidad dejó de ofrecerlo. Tu copia sigue funcionando.`;
+      case "fr":
+        return `Il n’est plus dans le dépôt de son auteur, donc Communauté ne le propose plus. Votre copie continue de fonctionner.`;
+      case "ja":
+        return `作者のリポジトリからなくなったため、コミュニティでは提供されなくなりました。手元のコピーは引き続き使えます。`;
+      case "ko":
+        return `제작자의 저장소에서 사라져 커뮤니티에서 더 이상 제공하지 않아요. 사본은 계속 작동해요.`;
+      case "pl":
+        return `Nie ma jej już w repozytorium autora, więc sekcja Społeczność jej nie oferuje. Twoja kopia nadal działa.`;
+      case "pt-BR":
+        return `Não está mais no repositório do autor, então Comunidade deixou de oferecer. Sua cópia continua funcionando.`;
+      case "ru":
+        return `В репозитории автора этого больше нет, поэтому раздел «Сообщество» это не предлагает. Ваша копия продолжает работать.`;
+      case "vi":
+        return `Mục này không còn trong kho mã của tác giả, nên Cộng đồng không cung cấp nữa. Bản của bạn vẫn hoạt động.`;
+      case "zh-Hans":
+        return `它已不在作者的仓库中，因此社区不再提供。你的副本继续可用。`;
+      case "zh-Hant":
+        return `它已不在作者的儲存庫中，因此社群不再提供。你的副本繼續可用。`;
+      case "en-XA":
+        return `[Îţ îš ĝöñé ƒŕöɱ îţš áûţĥöŕ'š ŕéþöšîţöŕý, šö Çöɱɱûñîţý ñö ļöñĝéŕ öƒƒéŕš îţ. Ýöûŕ çöþý ķééþš ŵöŕķîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It is gone from its author's repository, so Community no longer offers it. Your copy keeps working.‬`;
+    }
+    return `It is gone from its author's repository, so Community no longer offers it. Your copy keeps working.`;
+  }
+  function settingsAddedWithdrawnHarmful() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُحب من المجتمع لأنه ضار. وقد شغّلته مجددًا.`;
+      case "cs":
+        return `Staženo z Komunity jako škodlivé. Znovu jste to zapnuli.`;
+      case "de":
+        return `Als schädlich aus Community zurückgezogen. Du hast es wieder eingeschaltet.`;
+      case "es":
+        return `Se retiró de Comunidad por ser dañino. Lo volviste a activar.`;
+      case "fr":
+        return `Élément retiré de Communauté car nuisible. Vous l’avez réactivé.`;
+      case "ja":
+        return `有害なためコミュニティから取り下げられました。あなたがオンに戻しました。`;
+      case "ko":
+        return `해로워서 커뮤니티에서 내려갔어요. 직접 다시 켰어요.`;
+      case "pl":
+        return `Wycofano z sekcji Społeczność jako szkodliwe. Ponownie to włączono na twoje polecenie.`;
+      case "pt-BR":
+        return `Retirado de Comunidade por ser nocivo. Você ativou de novo.`;
+      case "ru":
+        return `Отозвано из раздела «Сообщество» как вредоносное. Вы включили это снова.`;
+      case "vi":
+        return `Đã bị rút khỏi Cộng đồng vì gây hại. Bạn đã bật lại.`;
+      case "zh-Hans":
+        return `因有害已从社区撤下。你已重新开启它。`;
+      case "zh-Hant":
+        return `因有害已從社群撤下。你已重新開啟它。`;
+      case "en-XA":
+        return `[Ŵîţĥðŕáŵñ ƒŕöɱ Çöɱɱûñîţý áš ĥáŕɱƒûļ. Ýöû ţûŕñéð îţ ƀáçķ öñ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Withdrawn from Community as harmful. You turned it back on.‬`;
+    }
+    return `Withdrawn from Community as harmful. You turned it back on.`;
   }
   function settingsAutomationBack() {
     switch (currentLanguage()) {
@@ -18451,6 +20071,112 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its folder changed at ${commit} in a change you did not merge. The version you added serves until you apply this change.`;
   }
+  function settingsRunbooksRemoveAsk(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة ${name}؟ تُزال معه ملفاته والبيانات المحفوظة للوحاته.`;
+      case "cs":
+        return `Odebrat postup ${name}? Odeberou se s ním i jeho soubory a uložená data jeho panelů.`;
+      case "de":
+        return `${name} entfernen? Seine Dateien und die gespeicherten Daten seiner Panels werden mit entfernt.`;
+      case "es":
+        return `¿Quitar ${name}? Sus archivos y los datos guardados de sus paneles se quitan con él.`;
+      case "fr":
+        return `Retirer ${name} ? Ses fichiers et les données enregistrées de ses panneaux sont retirés avec elle.`;
+      case "ja":
+        return `${name} を削除しますか？ファイルとパネルの保存データも一緒に削除されます。`;
+      case "ko":
+        return `${name}을(를) 제거할까요? 파일과 패널에 저장된 데이터도 함께 제거돼요.`;
+      case "pl":
+        return `Usunąć procedurę ${name}? Razem z nią znikną jej pliki i zapisane dane jej paneli.`;
+      case "pt-BR":
+        return `Remover ${name}? Os arquivos dele e os dados salvos dos painéis dele vão junto.`;
+      case "ru":
+        return `Удалить ${name}? Его файлы и сохранённые данные его панелей удалятся вместе с ним.`;
+      case "vi":
+        return `Gỡ bỏ ${name}? Các tệp của nó và dữ liệu đã lưu của các bảng đi kèm sẽ bị gỡ cùng.`;
+      case "zh-Hans":
+        return `移除 ${name}？它的文件和其面板保存的数据会一并移除。`;
+      case "zh-Hant":
+        return `移除 ${name}？它的檔案和其面板儲存的資料會一併移除。`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ${name}? Îţš ƒîļéš áñð îţš þáñéļš' šáṽéð ðáţá ĝö ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Remove ‬${name}‮? Its files and its panels' saved data go with it.‬`;
+    }
+    return `Remove ${name}? Its files and its panels' saved data go with it.`;
+  }
+  function settingsRunbooksRemoveConfirm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة`;
+      case "cs":
+        return `Odebrat`;
+      case "de":
+        return `Entfernen`;
+      case "es":
+        return `Quitar`;
+      case "fr":
+        return `Retirer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `제거`;
+      case "pl":
+        return `Usuń`;
+      case "pt-BR":
+        return `Remover`;
+      case "ru":
+        return `Удалить`;
+      case "vi":
+        return `Gỡ bỏ`;
+      case "zh-Hans":
+        return `移除`;
+      case "zh-Hant":
+        return `移除`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ~~]`;
+      case "ar-XB":
+        return `‮Remove‬`;
+    }
+    return `Remove`;
+  }
+  function settingsRunbooksRemoveKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إبقاء`;
+      case "cs":
+        return `Ponechat`;
+      case "de":
+        return `Behalten`;
+      case "es":
+        return `Conservar`;
+      case "fr":
+        return `Garder`;
+      case "ja":
+        return `残す`;
+      case "ko":
+        return `유지`;
+      case "pl":
+        return `Zachowaj`;
+      case "pt-BR":
+        return `Manter`;
+      case "ru":
+        return `Оставить`;
+      case "vi":
+        return `Giữ lại`;
+      case "zh-Hans":
+        return `保留`;
+      case "zh-Hant":
+        return `保留`;
+      case "en-XA":
+        return `[Ķééþ ~~]`;
+      case "ar-XB":
+        return `‮Keep‬`;
+    }
+    return `Keep`;
+  }
   function settingsRunbooksReplacedByPolicy(input) {
     const name = input.name;
     switch (currentLanguage()) {
@@ -23595,355 +25321,6406 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Each subtotal includes the model calls made for its tasks.`;
   }
-  function updateChannelFailed() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر تغيير قناة التحديث. حاول مرة أخرى بعد انتهاء أي تحديث جارٍ.`;
-      case "cs":
-        return `Kanál aktualizací se nepodařilo změnit. Zkuste to znovu, až žádná aktualizace nepoběží.`;
-      case "de":
-        return `Der Update-Kanal konnte nicht gewechselt werden. Versuche es erneut, sobald kein Update mehr läuft.`;
-      case "es":
-        return `No se pudo cambiar el canal de actualizaciones. Inténtalo de nuevo cuando no haya ninguna actualización en curso.`;
-      case "fr":
-        return `Le canal de mise à jour n’a pas pu être changé. Réessayez une fois toute mise à jour terminée.`;
-      case "ja":
-        return `アップデートチャンネルを変更できませんでした。進行中のアップデートが終わってから、もう一度お試しください。`;
-      case "ko":
-        return `업데이트 채널을 바꾸지 못했어요. 진행 중인 업데이트가 끝난 후 다시 시도하세요.`;
-      case "pl":
-        return `Nie udało się zmienić kanału aktualizacji. Spróbuj ponownie, gdy żadna aktualizacja nie będzie już trwać.`;
-      case "pt-BR":
-        return `Não foi possível trocar o canal de atualização. Tente de novo quando nenhuma atualização estiver em andamento.`;
-      case "ru":
-        return `Не удалось сменить канал обновлений. Попробуйте снова, когда ни одно обновление не будет выполняться.`;
-      case "vi":
-        return `Không đổi được kênh cập nhật. Hãy thử lại khi không còn bản cập nhật nào đang chạy.`;
-      case "zh-Hans":
-        return `无法更改更新渠道。请等正在进行的更新完成后重试。`;
-      case "zh-Hant":
-        return `無法變更更新管道。請等進行中的更新完成後再試一次。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé çĥáññéļ çöûļð ñöţ ƀé çĥáñĝéð. Ţŕý áĝáîñ áƒţéŕ áñý ûþðáţé ĥáš ƒîñîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update channel could not be changed. Try again after any update has finished.‬`;
-    }
-    return `The update channel could not be changed. Try again after any update has finished.`;
+  function addedStateLine(added) {
+    if (added.stopped) return settingsAddedStopped();
+    if (added.withdrawn === "harmful") return settingsAddedWithdrawnHarmful();
+    if (added.withdrawn === "author") return settingsAddedWithdrawnAuthor();
+    if (added.withdrawn === "gone") return settingsAddedWithdrawnGone();
+    if (added.asking) return settingsAddedAsking();
+    return added.update === void 0 ? void 0 : settingsAddedUpdateListed({ version: added.update });
   }
-  function updateCheckFailed() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر التحقق من التحديثات.`;
-      case "cs":
-        return `Nepodařilo se vyhledat aktualizace.`;
-      case "de":
-        return `Es konnte nicht nach Updates gesucht werden.`;
-      case "es":
-        return `No se pudieron buscar actualizaciones.`;
-      case "fr":
-        return `Impossible de rechercher les mises à jour.`;
-      case "ja":
-        return `アップデートを確認できませんでした。`;
-      case "ko":
-        return `업데이트를 확인하지 못했어요.`;
-      case "pl":
-        return `Nie udało się sprawdzić aktualizacji.`;
-      case "pt-BR":
-        return `Não foi possível verificar atualizações.`;
-      case "ru":
-        return `Не удалось проверить обновления.`;
-      case "vi":
-        return `Không kiểm tra được bản cập nhật.`;
-      case "zh-Hans":
-        return `未能检查更新。`;
-      case "zh-Hant":
-        return `無法檢查更新。`;
-      case "en-XA":
-        return `[Ûþðáţéš çöûļð ñöţ ƀé çĥéçķéð. ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Updates could not be checked.‬`;
-    }
-    return `Updates could not be checked.`;
+  function isHigh(code) {
+    return code >= 55296 && code <= 56319;
   }
-  function updateLater() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ينتظر التحديث حتى تختاره من جديد. ويستمر عملك.`;
-      case "cs":
-        return `Aktualizace počká, dokud ji znovu nevyberete. Vaše práce pokračuje.`;
-      case "de":
-        return `Das Update wartet, bis du es wieder wählst. Deine Arbeit läuft weiter.`;
-      case "es":
-        return `La actualización espera hasta que vuelvas a elegirla. Tu trabajo continúa.`;
-      case "fr":
-        return `La mise à jour attend que vous la choisissiez de nouveau. Votre travail continue.`;
-      case "ja":
-        return `アップデートは、もう一度選ぶまで待ちます。作業はそのまま続きます。`;
-      case "ko":
-        return `업데이트는 다시 고를 때까지 기다려요. 작업은 계속 진행돼요.`;
-      case "pl":
-        return `Aktualizacja czeka, aż wybierzesz ją ponownie. Twoja praca trwa dalej.`;
-      case "pt-BR":
-        return `A atualização espera até você escolhê-la de novo. Seu trabalho continua.`;
-      case "ru":
-        return `Обновление подождёт, пока вы снова его не выберете. Ваша работа продолжается.`;
-      case "vi":
-        return `Bản cập nhật sẽ chờ đến khi bạn chọn lại. Công việc của bạn vẫn tiếp tục.`;
-      case "zh-Hans":
-        return `更新会等到你再次选择它。你的工作会继续进行。`;
-      case "zh-Hant":
-        return `更新會等到你再次選擇它。你的工作會繼續進行。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé ŵáîţš ûñţîļ ýöû çĥööšé îţ áĝáîñ. Ýöûŕ ŵöŕķ çáŕŕîéš öñ. ~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update waits until you choose it again. Your work carries on.‬`;
-    }
-    return `The update waits until you choose it again. Your work carries on.`;
+  function isLow(code) {
+    return code >= 56320 && code <= 57343;
   }
-  function updateMacNotInApplications() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `انسخ Infinitary إلى التطبيقات وافتح تلك النسخة قبل التحديث.`;
-      case "cs":
-        return `Před aktualizací zkopírujte Infinitary do složky Aplikace a otevřete tuto kopii.`;
-      case "de":
-        return `Kopiere Infinitary in den Ordner „Programme“ und öffne diese Kopie, bevor du aktualisierst.`;
-      case "es":
-        return `Copia Infinitary en Aplicaciones y abre esa copia antes de actualizar.`;
-      case "fr":
-        return `Copiez Infinitary dans Applications et ouvrez cette copie avant de mettre à jour.`;
-      case "ja":
-        return `アップデートの前に、Infinitary をアプリケーションフォルダーにコピーし、そのコピーを開いてください。`;
-      case "ko":
-        return `업데이트하기 전에 Infinitary를 응용 프로그램 폴더로 복사하고 그 사본을 여세요.`;
-      case "pl":
-        return `Przed aktualizacją skopiuj Infinitary do folderu Aplikacje i otwórz tę kopię.`;
-      case "pt-BR":
-        return `Copie o Infinitary para Aplicativos e abra essa cópia antes de atualizar.`;
-      case "ru":
-        return `Перед обновлением скопируйте Infinitary в «Программы» и откройте эту копию.`;
-      case "vi":
-        return `Hãy sao chép Infinitary vào Ứng dụng (Applications) và mở bản sao đó trước khi cập nhật.`;
-      case "zh-Hans":
-        return `更新前，请把 Infinitary 复制到“应用程序”，并打开那份副本。`;
-      case "zh-Hant":
-        return `更新前，請把 Infinitary 複製到「應用程式」，並開啟那份副本。`;
-      case "en-XA":
-        return `[Çöþý Îñƒîñîţáŕý îñţö Åþþļîçáţîöñš áñð öþéñ ţĥáţ çöþý ƀéƒöŕé ûþðáţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Copy Infinitary into Applications and open that copy before updating.‬`;
+  function cutText(text, max) {
+    if (text.length <= max) return text;
+    const end = Math.max(0, max);
+    if (end > 0 && isHigh(text.charCodeAt(end - 1)) && isLow(text.charCodeAt(end))) {
+      return text.slice(0, end - 1);
     }
-    return `Copy Infinitary into Applications and open that copy before updating.`;
+    return text.slice(0, end);
   }
-  function updateMacTooOld() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ثبّت Infinitary على macOS Monterey أو أحدث لاستخدام التحديثات داخل التطبيق.`;
-      case "cs":
-        return `Chcete-li aktualizovat přímo v aplikaci, nainstalujte Infinitary na macOS Monterey nebo novější.`;
-      case "de":
-        return `Installiere Infinitary auf macOS Monterey oder neuer, um Updates in der App zu nutzen.`;
-      case "es":
-        return `Instala Infinitary en macOS Monterey o posterior para usar las actualizaciones dentro de la app.`;
-      case "fr":
-        return `Installez Infinitary sur macOS Monterey ou une version ultérieure pour utiliser les mises à jour dans l’app.`;
-      case "ja":
-        return `アプリ内アップデートを使うには、macOS Monterey 以降に Infinitary をインストールしてください。`;
-      case "ko":
-        return `앱 안에서 업데이트하려면 macOS Monterey 이상에 Infinitary를 설치하세요.`;
-      case "pl":
-        return `Aby korzystać z aktualizacji w aplikacji, zainstaluj Infinitary na macOS Monterey lub nowszym.`;
-      case "pt-BR":
-        return `Instale o Infinitary no macOS Monterey ou posterior para usar as atualizações no app.`;
-      case "ru":
-        return `Чтобы обновляться в приложении, установите Infinitary на macOS Monterey или новее.`;
-      case "vi":
-        return `Hãy cài Infinitary trên macOS Monterey trở lên để dùng cập nhật trong ứng dụng.`;
-      case "zh-Hans":
-        return `要使用应用内更新，请在 macOS Monterey 或更高版本上安装 Infinitary。`;
-      case "zh-Hant":
-        return `若要使用 App 內更新，請在 macOS Monterey 或以上版本安裝 Infinitary。`;
-      case "en-XA":
-        return `[Îñšţáļļ Îñƒîñîţáŕý öñ ɱáçÖŠ Ṁöñţéŕéý öŕ ļáţéŕ ţö ûšé îñ-áþþ ûþðáţéš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Install Infinitary on macOS Monterey or later to use in-app updates.‬`;
-    }
-    return `Install Infinitary on macOS Monterey or later to use in-app updates.`;
+  function getEnumValues(entries) {
+    const numericValues = Object.values(entries).filter((v) => typeof v === "number");
+    const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
+    return values;
   }
-  function updateNotFromImage() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التحديثات داخل التطبيق مخصّصة للنسخ المثبّتة من صورة القرص فقط. حدّث نسخ Homebrew عبر Homebrew.`;
-      case "cs":
-        return `Aktualizace přímo v aplikaci jsou jen pro kopie nainstalované z obrazu disku. Kopie z Homebrew aktualizujte přes Homebrew.`;
-      case "de":
-        return `Updates in der App gibt es nur für Kopien, die vom Disk-Image installiert wurden. Halte Homebrew-Kopien über Homebrew aktuell.`;
-      case "es":
-        return `Las actualizaciones dentro de la app son solo para copias instaladas desde la imagen de disco. Mantén actualizadas las copias de Homebrew con Homebrew.`;
-      case "fr":
-        return `Les mises à jour dans l’app ne concernent que les copies installées depuis l’image disque. Gardez les copies Homebrew à jour avec Homebrew.`;
-      case "ja":
-        return `アプリ内アップデートは、ディスクイメージからインストールしたコピーだけで使えます。Homebrew のコピーは Homebrew でアップデートしてください。`;
-      case "ko":
-        return `앱 안의 업데이트는 디스크 이미지로 설치한 사본에서만 쓸 수 있어요. Homebrew 사본은 Homebrew로 업데이트하세요.`;
-      case "pl":
-        return `Aktualizacje w aplikacji są tylko dla kopii zainstalowanych z obrazu dysku. Kopie z Homebrew aktualizuj przez Homebrew.`;
-      case "pt-BR":
-        return `As atualizações no app são só para cópias instaladas pela imagem de disco. Mantenha as cópias do Homebrew atualizadas pelo Homebrew.`;
-      case "ru":
-        return `Обновления в приложении доступны только для копий, установленных из образа диска. Копии из Homebrew обновляйте через Homebrew.`;
-      case "vi":
-        return `Cập nhật trong ứng dụng chỉ dành cho bản sao được cài từ ảnh đĩa. Hãy cập nhật bản sao Homebrew bằng Homebrew.`;
-      case "zh-Hans":
-        return `应用内更新仅适用于从磁盘映像安装的副本。请通过 Homebrew 更新 Homebrew 副本。`;
-      case "zh-Hant":
-        return `App 內更新僅適用於從磁碟映像檔安裝的副本。請透過 Homebrew 更新 Homebrew 副本。`;
-      case "en-XA":
-        return `[Îñ-áþþ ûþðáţéš áŕé öñļý ƒöŕ çöþîéš îñšţáļļéð ƒŕöɱ ţĥé ðîšķ îɱáĝé. Ķééþ Ĥöɱéƀŕéŵ çöþîéš ûþðáţéð ţĥŕöûĝĥ Ĥöɱéƀŕéŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮In-app updates are only for copies installed from the disk image. Keep Homebrew copies updated through Homebrew.‬`;
-    }
-    return `In-app updates are only for copies installed from the disk image. Keep Homebrew copies updated through Homebrew.`;
+  function joinValues(array2, separator = "|") {
+    return array2.map((val) => stringifyPrimitive(val)).join(separator);
   }
-  function updateNotRestarted() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التحديث جاهز، لكن تعذّر على Infinitary إكمال إعادة التشغيل. حاول إعادة التشغيل مرة أخرى بعد توقف عملك الجاري.`;
-      case "cs":
-        return `Aktualizace je připravená, ale aplikaci Infinitary se nepodařilo dokončit restart. Zkuste restart znovu, až se vaše běžící práce zastaví.`;
-      case "de":
-        return `Das Update ist bereit, aber Infinitary konnte den Neustart nicht abschließen. Versuche den Neustart erneut, wenn deine laufende Arbeit angehalten hat.`;
-      case "es":
-        return `La actualización está lista, pero Infinitary no pudo terminar de reiniciarse. Intenta reiniciar de nuevo cuando se detenga tu trabajo en curso.`;
-      case "fr":
-        return `La mise à jour est prête, mais Infinitary n’a pas pu finir de redémarrer. Essayez de redémarrer de nouveau une fois votre travail en cours arrêté.`;
-      case "ja":
-        return `アップデートの準備はできていますが、Infinitary は再起動を完了できませんでした。実行中の作業が止まってから、もう一度再起動してください。`;
-      case "ko":
-        return `업데이트는 준비됐지만 Infinitary가 다시 시작을 마치지 못했어요. 실행 중인 작업이 멈춘 후 다시 시작해 보세요.`;
-      case "pl":
-        return `Aktualizacja jest gotowa, ale Infinitary nie udało się dokończyć ponownego uruchamiania. Spróbuj uruchomić ponownie, gdy twoja trwająca praca się zatrzyma.`;
-      case "pt-BR":
-        return `A atualização está pronta, mas o Infinitary não conseguiu terminar de reiniciar. Tente reiniciar de novo depois que seu trabalho em andamento parar.`;
-      case "ru":
-        return `Обновление готово, но Infinitary не удалось завершить перезапуск. Попробуйте перезапустить снова, когда текущая работа остановится.`;
-      case "vi":
-        return `Bản cập nhật đã sẵn sàng, nhưng Infinitary không thể khởi động lại xong. Hãy thử khởi động lại sau khi công việc đang chạy dừng.`;
-      case "zh-Hans":
-        return `更新已就绪，但 Infinitary 未能完成重启。请在正在运行的工作停下后再次尝试重启。`;
-      case "zh-Hant":
-        return `更新已就緒，但 Infinitary 沒能完成重新啟動。請在執行中的工作停下後再次嘗試重新啟動。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé îš ŕéáðý, ƀûţ Îñƒîñîţáŕý çöûļð ñöţ ƒîñîšĥ ŕéšţáŕţîñĝ. Ţŕý ŕéšţáŕţîñĝ áĝáîñ áƒţéŕ ýöûŕ ŕûññîñĝ ŵöŕķ šţöþš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update is ready, but Infinitary could not finish restarting. Try restarting again after your running work stops.‬`;
-    }
-    return `The update is ready, but Infinitary could not finish restarting. Try restarting again after your running work stops.`;
+  function jsonStringifyReplacer(_, value) {
+    if (typeof value === "bigint")
+      return value.toString();
+    return value;
   }
-  function updateUnconfirmed() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر تأكيد التحديث. راجع «الإصدار» في الإعدادات قبل المحاولة مرة أخرى.`;
-      case "cs":
-        return `Aktualizaci se nepodařilo potvrdit. Než to zkusíte znovu, podívejte se v Nastavení na řádek „Verze“.`;
-      case "de":
-        return `Das Update konnte nicht bestätigt werden. Sieh in den Einstellungen unter „Version“ nach, bevor du es erneut versuchst.`;
-      case "es":
-        return `No se pudo confirmar la actualización. Mira «Versión» en Configuración antes de volver a intentarlo.`;
-      case "fr":
-        return `La mise à jour n’a pas pu être confirmée. Regardez « Version » dans les Réglages avant de réessayer.`;
-      case "ja":
-        return `アップデートを確認できませんでした。もう一度試す前に、設定の「バージョン」を確認してください。`;
-      case "ko":
-        return `업데이트가 됐는지 확인하지 못했어요. 다시 시도하기 전에 설정의 “버전”을 확인하세요.`;
-      case "pl":
-        return `Nie udało się potwierdzić aktualizacji. Zanim spróbujesz ponownie, sprawdź wiersz „Wersja” w Ustawieniach.`;
-      case "pt-BR":
-        return `Não foi possível confirmar a atualização. Veja “Versão” em Ajustes antes de tentar de novo.`;
-      case "ru":
-        return `Не удалось подтвердить обновление. Прежде чем пробовать снова, посмотрите строку «Версия» в Настройках.`;
-      case "vi":
-        return `Không xác nhận được bản cập nhật. Hãy xem “Phiên bản” trong Cài đặt trước khi thử lại.`;
-      case "zh-Hans":
-        return `无法确认更新是否完成。重试前，请查看设置中的“版本”。`;
-      case "zh-Hant":
-        return `無法確認更新是否完成。再試一次前，請查看設定裡的「版本」。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé çöûļð ñöţ ƀé çöñƒîŕɱéð. Çĥéçķ Ṽéŕšîöñ îñ Šéţţîñĝš ƀéƒöŕé ţŕýîñĝ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update could not be confirmed. Check Version in Settings before trying again.‬`;
+  class Cached {
+    constructor(getter) {
+      this._getter = getter;
+      this._value = void 0;
     }
-    return `The update could not be confirmed. Check Version in Settings before trying again.`;
+    get value() {
+      const getter = this._getter;
+      if (getter !== void 0) {
+        this._value = getter();
+        this._getter = void 0;
+      }
+      return this._value;
+    }
   }
-  function updateUnknownInstallation() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر على Infinitary التأكد من طريقة تثبيت هذه النسخة. أعد تثبيتها من صفحة الإصدارات، وسيبقى عملك المحفوظ.`;
-      case "cs":
-        return `Aplikaci Infinitary se nepodařilo zjistit, jak byla tato kopie nainstalována. Nainstalujte ji znovu ze stránky s vydáními; vaše uložená práce zůstane zachována.`;
-      case "de":
-        return `Infinitary konnte nicht feststellen, wie diese Kopie installiert wurde. Installiere sie von der Release-Seite neu; deine gesicherte Arbeit bleibt erhalten.`;
-      case "es":
-        return `Infinitary no pudo confirmar cómo se instaló esta copia. Vuelve a instalarla desde la página de versiones; tu trabajo guardado se conserva.`;
-      case "fr":
-        return `Infinitary n’a pas pu confirmer comment cette copie a été installée. Réinstallez-la depuis la page des versions ; votre travail enregistré est conservé.`;
-      case "ja":
-        return `Infinitary は、このコピーがどのようにインストールされたかを確認できませんでした。リリースページからインストールし直してください。保存済みの作業はそのまま残ります。`;
-      case "ko":
-        return `Infinitary가 이 사본이 어떻게 설치됐는지 확인하지 못했어요. 릴리스 페이지에서 다시 설치하세요. 저장된 작업은 그대로 남아요.`;
-      case "pl":
-        return `Infinitary nie udało się ustalić, jak zainstalowano tę kopię. Zainstaluj ją ponownie ze strony wydań; twoja zapisana praca pozostanie.`;
-      case "pt-BR":
-        return `O Infinitary não conseguiu confirmar como esta cópia foi instalada. Reinstale-a pela página de versões; seu trabalho salvo é mantido.`;
-      case "ru":
-        return `Infinitary не удалось определить, как была установлена эта копия. Переустановите её со страницы выпусков; ваша сохранённая работа останется.`;
-      case "vi":
-        return `Infinitary không xác nhận được bản sao này đã được cài đặt như thế nào. Hãy cài lại từ trang phát hành; công việc đã lưu của bạn được giữ nguyên.`;
-      case "zh-Hans":
-        return `Infinitary 无法确认这份副本是如何安装的。请从发布页面重新安装，你已保存的工作会保留。`;
-      case "zh-Hant":
-        return `Infinitary 無法確認這份副本是如何安裝的。請從發行頁面重新安裝，你已儲存的工作會保留。`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý çöûļð ñöţ çöñƒîŕɱ ĥöŵ ţĥîš çöþý ŵáš îñšţáļļéð. Ŕéîñšţáļļ îţ ƒŕöɱ ţĥé ŕéļéášéš þáĝé, ķééþîñĝ ýöûŕ šáṽéð ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary could not confirm how this copy was installed. Reinstall it from the releases page, keeping your saved work.‬`;
-    }
-    return `Infinitary could not confirm how this copy was installed. Reinstall it from the releases page, keeping your saved work.`;
+  function cached(getter) {
+    return new Cached(getter);
   }
-  function updateUnwritable() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يستطيع Infinitary استبدال هذه النسخة. اطلب من مسؤول الحاسوب تثبيت صورة القرص الجديدة، وسيبقى عملك المحفوظ.`;
-      case "cs":
-        return `Aplikace Infinitary nemůže tuto kopii nahradit. Požádejte správce, aby nainstaloval nový obraz disku; vaše uložená práce zůstane zachována.`;
-      case "de":
-        return `Infinitary kann diese Kopie nicht ersetzen. Bitte einen Administrator, das neue Disk-Image zu installieren; deine gesicherte Arbeit bleibt erhalten.`;
-      case "es":
-        return `Infinitary no puede reemplazar esta copia. Pide a un administrador que instale la nueva imagen de disco; tu trabajo guardado se conserva.`;
-      case "fr":
-        return `Infinitary ne peut pas remplacer cette copie. Demandez à un administrateur d’installer la nouvelle image disque ; votre travail enregistré est conservé.`;
-      case "ja":
-        return `Infinitary はこのコピーを置き換えられません。新しいディスクイメージのインストールを管理者に依頼してください。保存済みの作業はそのまま残ります。`;
-      case "ko":
-        return `Infinitary가 이 사본을 바꿀 수 없어요. 관리자에게 새 디스크 이미지를 설치해 달라고 요청하세요. 저장된 작업은 그대로 남아요.`;
-      case "pl":
-        return `Infinitary nie może zastąpić tej kopii. Poproś administratora o zainstalowanie nowego obrazu dysku; twoja zapisana praca pozostanie.`;
-      case "pt-BR":
-        return `O Infinitary não consegue substituir esta cópia. Peça a um administrador que instale a nova imagem de disco; seu trabalho salvo é mantido.`;
-      case "ru":
-        return `Infinitary не может заменить эту копию. Попросите администратора установить новый образ диска; ваша сохранённая работа останется.`;
-      case "vi":
-        return `Infinitary không thể thay thế bản sao này. Hãy nhờ quản trị viên cài ảnh đĩa mới; công việc đã lưu của bạn được giữ nguyên.`;
-      case "zh-Hans":
-        return `Infinitary 无法替换这份副本。请让管理员安装新的磁盘映像，你已保存的工作会保留。`;
-      case "zh-Hant":
-        return `Infinitary 無法取代這份副本。請讓管理員安裝新的磁碟映像檔，你已儲存的工作會保留。`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý çáññöţ ŕéþļáçé ţĥîš çöþý. Åšķ áñ áðɱîñîšţŕáţöŕ ţö îñšţáļļ ţĥé ñéŵ ðîšķ îɱáĝé, ķééþîñĝ ýöûŕ šáṽéð ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary cannot replace this copy. Ask an administrator to install the new disk image, keeping your saved work.‬`;
+  function nullish(input) {
+    return input === null || input === void 0;
+  }
+  function cleanRegex(source) {
+    const start = source.startsWith("^") ? 1 : 0;
+    const end = source.endsWith("$") ? source.length - 1 : source.length;
+    return source.slice(start, end);
+  }
+  function floatSafeRemainder(val, step) {
+    const ratio = val / step;
+    const roundedRatio = Math.round(ratio);
+    const tolerance = 4 * Number.EPSILON * Math.max(Math.abs(ratio), 1);
+    if (Math.abs(ratio - roundedRatio) < tolerance)
+      return 0;
+    return ratio - roundedRatio;
+  }
+  const EVALUATING = /* @__PURE__ */ Symbol("evaluating");
+  function defineLazy(object2, key, getter) {
+    let value = void 0;
+    Object.defineProperty(object2, key, {
+      get() {
+        if (value === EVALUATING) {
+          return void 0;
+        }
+        if (value === void 0) {
+          value = EVALUATING;
+          value = getter();
+        }
+        return value;
+      },
+      set(v) {
+        Object.defineProperty(object2, key, {
+          value: v
+          // configurable: true,
+        });
+      },
+      configurable: true
+    });
+  }
+  function assignProp(target, prop, value) {
+    Object.defineProperty(target, prop, {
+      value,
+      writable: true,
+      enumerable: true,
+      configurable: true
+    });
+  }
+  function rawShape(def) {
+    const desc = Object.getOwnPropertyDescriptor(def, "shape");
+    return desc?.get ? desc.get.raw : desc?.value;
+  }
+  function sourceShape(schema) {
+    return rawShape(schema._zod.def) ?? schema._zod.def.shape;
+  }
+  function deferProp(target, key, getter) {
+    Object.defineProperty(target, key, {
+      get() {
+        const value = getter();
+        assignProp(this, key, value);
+        return value;
+      },
+      enumerable: true,
+      configurable: true
+    });
+  }
+  function putProp(target, key, value) {
+    if (key in target)
+      assignProp(target, key, value);
+    else
+      target[key] = value;
+  }
+  function mirrorShape(target, source, keys, wrap) {
+    const raw = sourceShape(source);
+    for (const key of keys) {
+      const desc = Object.getOwnPropertyDescriptor(raw, key);
+      if (!desc.enumerable)
+        continue;
+      if (desc.get) {
+        deferProp(target, key, () => {
+          const value = source._zod.def.shape[key];
+          return wrap ? wrap(value, key) : value;
+        });
+      } else
+        putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
     }
-    return `Infinitary cannot replace this copy. Ask an administrator to install the new disk image, keeping your saved work.`;
+  }
+  function mirrorProps(target, source) {
+    for (const key of Reflect.ownKeys(source)) {
+      const desc = Object.getOwnPropertyDescriptor(source, key);
+      if (!desc.enumerable)
+        continue;
+      if (desc.get)
+        deferProp(target, key, () => source[key]);
+      else
+        putProp(target, key, desc.value);
+    }
+  }
+  function mergeDefs(...defs) {
+    const mergedDescriptors = {};
+    for (const def of defs) {
+      const descriptors = Object.getOwnPropertyDescriptors(def);
+      Object.assign(mergedDescriptors, descriptors);
+    }
+    return Object.defineProperties({}, mergedDescriptors);
+  }
+  function esc(str) {
+    return JSON.stringify(str);
+  }
+  function slugify(input) {
+    return input.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  const captureStackTrace = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {
+  };
+  function isObject(data) {
+    return typeof data === "object" && data !== null && !Array.isArray(data);
+  }
+  const allowsEval = /* @__PURE__ */ cached(() => {
+    if (globalConfig.jitless) {
+      return false;
+    }
+    if (typeof navigator !== "undefined" && navigator?.userAgent?.includes("Cloudflare")) {
+      return false;
+    }
+    try {
+      const F = Function;
+      new F("");
+      return true;
+    } catch (_) {
+      return false;
+    }
+  });
+  function isPlainObject(o) {
+    if (isObject(o) === false)
+      return false;
+    const ctor = o.constructor;
+    if (ctor === void 0)
+      return true;
+    if (typeof ctor !== "function")
+      return true;
+    const prot = ctor.prototype;
+    if (isObject(prot) === false)
+      return false;
+    if (Object.prototype.hasOwnProperty.call(prot, "isPrototypeOf") === false) {
+      return false;
+    }
+    return true;
+  }
+  function shallowClone(o) {
+    if (isPlainObject(o))
+      return { ...o };
+    if (Array.isArray(o))
+      return [...o];
+    if (o instanceof Map)
+      return new Map(o);
+    if (o instanceof Set)
+      return new Set(o);
+    return o;
+  }
+  const propertyKeyTypes = /* @__PURE__ */ new Set(["string", "number", "symbol"]);
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+  function clone(inst, def, params) {
+    const cl = new inst._zod.constr(def ?? inst._zod.def);
+    if (!def || params?.parent)
+      cl._zod.parent = inst;
+    return cl;
+  }
+  function normalizeParams(_params) {
+    const params = _params;
+    if (!params)
+      return {};
+    if (typeof params === "string")
+      return { error: () => params };
+    if (params?.message !== void 0) {
+      if (params?.error !== void 0)
+        throw new Error("Cannot specify both `message` and `error` params");
+      params.error = params.message;
+    }
+    delete params.message;
+    if (typeof params.error === "string")
+      return { ...params, error: () => params.error };
+    return params;
+  }
+  function stringifyPrimitive(value) {
+    if (typeof value === "bigint")
+      return value.toString() + "n";
+    if (typeof value === "string")
+      return `"${value}"`;
+    return `${value}`;
+  }
+  function optionalKeys(shape) {
+    return Object.keys(shape).filter((k) => {
+      return shape[k]._zod.optin !== void 0 && shape[k]._zod.optout === "optional";
+    });
+  }
+  const NUMBER_FORMAT_RANGES = /* @__PURE__ */ (() => ({
+    safeint: [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+    int32: [-2147483648, 2147483647],
+    uint32: [0, 4294967295],
+    float32: [-34028234663852886e22, 34028234663852886e22],
+    float64: [-Number.MAX_VALUE, Number.MAX_VALUE]
+  }))();
+  const BIGINT_FORMAT_RANGES = {
+    int64: [/* @__PURE__ */ BigInt("-9223372036854775808"), /* @__PURE__ */ BigInt("9223372036854775807")],
+    uint64: [/* @__PURE__ */ BigInt(0), /* @__PURE__ */ BigInt("18446744073709551615")]
+  };
+  function pick(schema, mask) {
+    const currDef = schema._zod.def;
+    const checks = currDef.checks;
+    const hasChecks = checks && checks.length > 0;
+    if (hasChecks) {
+      throw new Error(".pick() cannot be used on object schemas containing refinements");
+    }
+    const newShape = {};
+    mirrorShape(newShape, schema, maskedKeys(schema, mask));
+    return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
+  }
+  function maskedKeys(schema, mask) {
+    const raw = sourceShape(schema);
+    const keys = [];
+    for (const key of Reflect.ownKeys(mask)) {
+      if (!Object.getOwnPropertyDescriptor(raw, key)?.enumerable) {
+        throw new Error(`Unrecognized key: "${String(key)}"`);
+      }
+      if (mask[key])
+        keys.push(key);
+    }
+    return keys;
+  }
+  function omit(schema, mask) {
+    const currDef = schema._zod.def;
+    const checks = currDef.checks;
+    const hasChecks = checks && checks.length > 0;
+    if (hasChecks) {
+      throw new Error(".omit() cannot be used on object schemas containing refinements");
+    }
+    const omitted = new Set(maskedKeys(schema, mask));
+    const newShape = {};
+    mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
+    return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
+  }
+  function extend(schema, shape) {
+    if (!isPlainObject(shape)) {
+      throw new Error("Invalid input to extend: expected a plain object");
+    }
+    const checks = schema._zod.def.checks;
+    const hasChecks = checks && checks.length > 0;
+    if (hasChecks) {
+      const existingShape = sourceShape(schema);
+      for (const key of Reflect.ownKeys(shape)) {
+        if (Object.getOwnPropertyDescriptor(existingShape, key) !== void 0) {
+          throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
+        }
+      }
+    }
+    return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
+  }
+  function extended(schema, shape) {
+    const newShape = {};
+    mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)));
+    mirrorProps(newShape, shape);
+    return newShape;
+  }
+  function safeExtend(schema, shape) {
+    if (!isPlainObject(shape)) {
+      throw new Error("Invalid input to safeExtend: expected a plain object");
+    }
+    return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
+  }
+  function merge(a, b) {
+    if (!b?._zod?.def) {
+      throw new Error("Invalid input to merge: expected an object schema. To merge a plain shape, use `.extend()`.");
+    }
+    if (a._zod.def.checks?.length) {
+      throw new Error(".merge() cannot be used on object schemas containing refinements. Use .safeExtend() instead.");
+    }
+    const newShape = {};
+    mirrorShape(newShape, a, Reflect.ownKeys(sourceShape(a)));
+    mirrorShape(newShape, b, Reflect.ownKeys(sourceShape(b)));
+    const def = mergeDefs(a._zod.def, {
+      shape: newShape,
+      get catchall() {
+        return b._zod.def.catchall;
+      },
+      checks: b._zod.def.checks ?? []
+    });
+    return clone(a, def);
+  }
+  function partial(Class, schema, mask, name = "partial") {
+    const currDef = schema._zod.def;
+    const checks = currDef.checks;
+    const hasChecks = checks && checks.length > 0;
+    if (hasChecks) {
+      throw new Error(`.${name}() cannot be used on object schemas containing refinements`);
+    }
+    const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
+    const newShape = {};
+    mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class && ((value, key) => selected && !selected.has(key) ? value : new Class({ type: "optional", innerType: value })));
+    return clone(schema, mergeDefs(schema._zod.def, { shape: newShape, checks: [] }));
+  }
+  function required(Class, schema, mask) {
+    const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
+    const newShape = {};
+    mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key) => (
+      // overwrite with non-optional
+      selected && !selected.has(key) ? value : new Class({ type: "nonoptional", innerType: value })
+    ));
+    return clone(schema, mergeDefs(schema._zod.def, { shape: newShape }));
+  }
+  function aborted(x, startIndex = 0) {
+    if (x.aborted === true)
+      return true;
+    for (let i = startIndex; i < x.issues.length; i++) {
+      if (x.issues[i]?.continue !== true) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function explicitlyAborted(x, startIndex = 0) {
+    if (x.aborted === true)
+      return true;
+    for (let i = startIndex; i < x.issues.length; i++) {
+      if (x.issues[i]?.continue === false) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function prefixIssues(path, issues) {
+    return issues.map((iss) => {
+      var _a2;
+      (_a2 = iss).path ?? (_a2.path = []);
+      iss.path.unshift(path);
+      return iss;
+    });
+  }
+  function unwrapMessage(message) {
+    return typeof message === "string" ? message : message?.message;
+  }
+  function sizeCaps(defChecks) {
+    const caps = [];
+    for (const ch of defChecks ?? []) {
+      const d = ch._zod.def;
+      if (!/_(length|size)$|_equals$/.test(d.check))
+        break;
+      const max = d.maximum ?? d.length ?? d.size;
+      if (max >= 0)
+        caps.push([max, ch]);
+    }
+    return caps;
+  }
+  function attachSchema(issues, start, inst) {
+    var _a2;
+    for (let i = start; i < issues.length; i++) {
+      (_a2 = issues[i]).schema ?? (_a2.schema = inst);
+    }
+  }
+  function finalizeIssue(iss, ctx, config2) {
+    var _a2;
+    const traits = iss.inst?._zod?.traits;
+    if (traits?.has("$ZodType")) {
+      if (traits.has("$ZodCheck"))
+        (_a2 = iss).schema ?? (_a2.schema = iss.inst);
+      else
+        iss.schema = iss.inst;
+    }
+    const schemaError = iss.schema !== iss.inst ? iss.schema?._zod.def?.error : void 0;
+    const message = iss.message ? iss.message : unwrapMessage(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage(schemaError?.(iss)) ?? unwrapMessage(ctx?.error?.(iss)) ?? unwrapMessage(config2.customError?.(iss)) ?? unwrapMessage(config2.localeError?.(iss)) ?? "Invalid input";
+    const full = {};
+    for (const k of Object.keys(iss)) {
+      if (k === "inst" || k === "schema" || k === "continue" || k === "input" || k === "__proto__")
+        continue;
+      full[k] = iss[k];
+    }
+    full.path ?? (full.path = []);
+    full.message = message;
+    if (ctx?.reportInput) {
+      full.input = iss.input;
+    }
+    return full;
+  }
+  const highSurrogate = /[\uD800-\uDBFF]/;
+  function codePointLength(str) {
+    const units = str.length;
+    if (!highSurrogate.test(str))
+      return units;
+    let count = units;
+    for (let i = 0; i < units - 1; i++) {
+      if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
+        count--;
+        i++;
+      }
+    }
+    return count;
+  }
+  function getLengthableOrigin(input) {
+    if (Array.isArray(input))
+      return "array";
+    if (typeof input === "string")
+      return "string";
+    return "unknown";
+  }
+  function parsedType(data) {
+    const t = typeof data;
+    switch (t) {
+      case "number": {
+        return Number.isNaN(data) ? "nan" : "number";
+      }
+      case "object": {
+        if (data === null) {
+          return "null";
+        }
+        if (Array.isArray(data)) {
+          return "array";
+        }
+        const obj = data;
+        if (obj && Object.getPrototypeOf(obj) !== Object.prototype && "constructor" in obj && obj.constructor) {
+          return obj.constructor.name;
+        }
+      }
+    }
+    return t;
+  }
+  function issue(...args) {
+    const [iss, input, inst] = args;
+    if (typeof iss === "string") {
+      return {
+        message: iss,
+        code: "custom",
+        input,
+        inst
+      };
+    }
+    return { ...iss };
+  }
+  function members(proto, table) {
+    for (const key in table) {
+      const desc = Object.getOwnPropertyDescriptor(table, key);
+      if (desc.get)
+        Object.defineProperty(proto, key, { ...desc, enumerable: false });
+      else
+        defineBound(proto, key, desc.value);
+    }
+  }
+  function own(inst, key, value, enumerable = true) {
+    Object.defineProperty(inst, key, { configurable: true, writable: true, enumerable, value });
+    return value;
+  }
+  function hide(inst, key, value) {
+    return own(inst, key, value, false);
+  }
+  function derived(computes, table) {
+    for (const key in computes) {
+      const compute = computes[key];
+      Object.defineProperty(table, key, {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return own(this, key, compute(this));
+        },
+        set(value) {
+          own(this, key, value);
+        }
+      });
+    }
+    return table;
+  }
+  function defineBound(proto, key, fn) {
+    Object.defineProperty(proto, key, {
+      configurable: true,
+      get() {
+        return this == null ? fn : own(this, key, fn.bind(this));
+      },
+      set(value) {
+        own(this, key, value);
+      }
+    });
+  }
+  function claim(inst, sentinel) {
+    const proto = Object.getPrototypeOf(inst);
+    return sentinel in proto ? void 0 : proto;
+  }
+  let installing;
+  let broke = false;
+  const breaker = {
+    configurable: true,
+    get() {
+      broke = true;
+      return void 0;
+    }
+  };
+  function defineLazyInternal(inst, key, compute) {
+    const proto = Object.getPrototypeOf(inst._zod);
+    if (key in proto && installing !== inst._zod) {
+      installing = void 0;
+      return;
+    }
+    installing = inst._zod;
+    Object.defineProperty(proto, key, {
+      configurable: true,
+      get() {
+        Object.defineProperty(this, key, breaker);
+        const outer = broke;
+        broke = false;
+        try {
+          const value = compute(this);
+          if (broke)
+            delete this[key];
+          else
+            Object.defineProperty(this, key, { configurable: true, writable: true, value });
+          broke = broke || outer;
+          return value;
+        } catch (err) {
+          delete this[key];
+          broke = broke || outer;
+          throw err;
+        }
+      },
+      set(value) {
+        Object.defineProperty(this, key, { configurable: true, writable: true, value });
+      }
+    });
+  }
+  function installLazyProp(inst, key, make, enumerable) {
+    const proto = claim(inst, key);
+    if (!proto)
+      return;
+    Object.defineProperty(proto, key, {
+      configurable: true,
+      get() {
+        const desc = { configurable: true, writable: true, enumerable, value: void 0 };
+        Object.defineProperty(this, key, desc);
+        desc.value = make(this);
+        Object.defineProperty(this, key, desc);
+        return desc.value;
+      },
+      set(value) {
+        Object.defineProperty(this, key, { configurable: true, writable: true, enumerable, value });
+      }
+    });
+  }
+  const CONSTANT_CATCH = "~constantCatch";
+  function constantCatch(value) {
+    const fn = () => value;
+    fn[CONSTANT_CATCH] = true;
+    return fn;
+  }
+  var _a$1;
+  const _zodDesc = { value: void 0, enumerable: false };
+  let _E = "captureStackTrace" in Error ? Error : null;
+  function newError(Definition) {
+    const E = _E;
+    if (E) {
+      const saved = E.stackTraceLimit;
+      if (typeof saved === "number") {
+        try {
+          E.stackTraceLimit = 0;
+        } catch {
+          _E = null;
+          return new Definition();
+        }
+        try {
+          return new Definition();
+        } finally {
+          E.stackTraceLimit = saved;
+        }
+      }
+    }
+    return new Definition();
+  }
+  function $constructor(name, initializer2, proto, params) {
+    const zodProto = {};
+    function Internals(def) {
+      this.def = def;
+      this.constr = _;
+      this.traits = /* @__PURE__ */ new Set();
+    }
+    Internals.prototype = zodProto;
+    const protoMembers = proto;
+    const initialized = protoMembers && /* @__PURE__ */ new WeakSet();
+    function init(inst, def) {
+      if (!inst._zod) {
+        _zodDesc.value = new Internals(def);
+        try {
+          Object.defineProperty(inst, "_zod", _zodDesc);
+        } finally {
+          _zodDesc.value = void 0;
+        }
+      } else if (inst._zod.traits.has(name)) {
+        return;
+      }
+      inst._zod.traits.add(name);
+      initializer2(inst, def);
+      if (initialized) {
+        const own2 = Object.getPrototypeOf(inst);
+        const ctorProto = inst._zod.constr.prototype;
+        let up = own2;
+        while (up && up !== ctorProto)
+          up = Object.getPrototypeOf(up);
+        const target = up ?? own2;
+        if (!initialized.has(target)) {
+          initialized.add(target);
+          members(target, protoMembers);
+        }
+      }
+      const proto2 = _.prototype;
+      for (const k in proto2) {
+        if (!Object.prototype.hasOwnProperty.call(proto2, k))
+          continue;
+        if (!(k in inst)) {
+          inst[k] = proto2[k].bind(inst);
+        }
+      }
+    }
+    const Parent = params?.Parent ?? Object;
+    class Definition extends Parent {
+    }
+    Object.defineProperty(Definition, "name", { value: name });
+    function _(def) {
+      const inst = params?.Parent ? newError(Definition) : this;
+      init(inst, def);
+      const deferred = inst._zod.deferred;
+      if (deferred) {
+        for (const fn of deferred) {
+          fn();
+        }
+        inst._zod.deferred = void 0;
+      }
+      const pp = globalThis.__zod_globalConfig?.postProcessor;
+      if (pp)
+        pp(inst);
+      return inst;
+    }
+    Object.defineProperty(_, "init", { value: init });
+    Object.defineProperty(_, Symbol.hasInstance, {
+      value: (inst) => {
+        if (params?.Parent && inst instanceof params.Parent)
+          return true;
+        return inst?._zod?.traits?.has(name);
+      }
+    });
+    Object.defineProperty(_, "name", { value: name });
+    return _;
+  }
+  class $ZodAsyncError extends Error {
+    constructor() {
+      super(`Encountered Promise during synchronous parse. Use .parseAsync() instead.`);
+    }
+  }
+  class $ZodEncodeError extends Error {
+    constructor(name) {
+      super(`Encountered unidirectional transform during encode: ${name}`);
+      this.name = "ZodEncodeError";
+    }
+  }
+  (_a$1 = globalThis).__zod_globalConfig ?? (_a$1.__zod_globalConfig = {});
+  const globalConfig = globalThis.__zod_globalConfig;
+  function config(newConfig) {
+    if (newConfig)
+      Object.assign(globalConfig, newConfig);
+    return globalConfig;
+  }
+  function _getMessage() {
+    const internals = this._zod;
+    internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
+    return internals.message;
+  }
+  function _setMessage(value) {
+    this._zod.message = value;
+  }
+  const _messageDesc = {
+    get: _getMessage,
+    set: _setMessage,
+    enumerable: true,
+    configurable: true
+  };
+  const _issuesDesc = { value: void 0, enumerable: false };
+  const _installedToString = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
+  const initializer$1 = (inst, def) => {
+    inst.name = "$ZodError";
+    _issuesDesc.value = def;
+    Object.defineProperty(inst, "issues", _issuesDesc);
+    _issuesDesc.value = void 0;
+    Object.defineProperty(inst, "message", _messageDesc);
+    const proto = Object.getPrototypeOf(inst);
+    if (!_installedToString.has(proto)) {
+      _installedToString.add(proto);
+      Object.defineProperty(proto, "toString", {
+        configurable: true,
+        enumerable: false,
+        get() {
+          const value = () => this.message;
+          Object.defineProperty(this, "toString", { value, configurable: true, writable: true });
+          return value;
+        },
+        set(value) {
+          Object.defineProperty(this, "toString", { value, configurable: true, writable: true });
+        }
+      });
+    }
+  };
+  const $ZodError = $constructor("$ZodError", initializer$1);
+  function node(obj, key, make) {
+    if (!Object.prototype.hasOwnProperty.call(obj, key)) {
+      if (key === "__proto__") {
+        Object.defineProperty(obj, key, { value: make(), writable: true, enumerable: true, configurable: true });
+      } else {
+        obj[key] = make();
+      }
+    }
+    return obj[key];
+  }
+  function flattenError(error2, mapper = (issue2) => issue2.message) {
+    const fieldErrors = {};
+    const formErrors = [];
+    for (const sub of error2.issues) {
+      if (sub.path.length > 0) {
+        node(fieldErrors, sub.path[0], () => []).push(mapper(sub));
+      } else {
+        formErrors.push(mapper(sub));
+      }
+    }
+    return { formErrors, fieldErrors };
+  }
+  function formatError(error2, mapper = (issue2) => issue2.message) {
+    const fieldErrors = { _errors: [] };
+    const processError = (error3, path = []) => {
+      for (const issue2 of error3.issues) {
+        if (issue2.code === "invalid_union" && issue2.errors.length) {
+          issue2.errors.map((issues) => processError({ issues }, [...path, ...issue2.path]));
+        } else if (issue2.code === "invalid_key") {
+          processError({ issues: issue2.issues }, [...path, ...issue2.path]);
+        } else if (issue2.code === "invalid_element") {
+          processError({ issues: issue2.issues }, [...path, ...issue2.path]);
+        } else {
+          const fullpath = [...path, ...issue2.path];
+          if (fullpath.length === 0) {
+            fieldErrors._errors.push(mapper(issue2));
+          } else {
+            let curr = fieldErrors;
+            let i = 0;
+            while (i < fullpath.length) {
+              const el = fullpath[i];
+              const terminal = i === fullpath.length - 1;
+              if (el === "_errors") {
+                if (terminal)
+                  curr._errors.push(mapper(issue2));
+                i++;
+                continue;
+              }
+              if (!Object.prototype.hasOwnProperty.call(curr, el)) {
+                Object.defineProperty(curr, el, {
+                  value: { _errors: [] },
+                  enumerable: true,
+                  writable: true,
+                  configurable: true
+                });
+              }
+              const node2 = curr[el];
+              if (terminal) {
+                node2._errors.push(mapper(issue2));
+              }
+              curr = node2;
+              i++;
+            }
+          }
+        }
+      }
+    };
+    processError(error2);
+    return fieldErrors;
+  }
+  function finalizeParams(callee, params) {
+    return { callee: params?.callee ?? callee, Err: params?.Err };
+  }
+  const _parse = (_Err) => {
+    const fn = (schema, value, _ctx, _params) => {
+      const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
+      const result = schema._zod.run({ value, issues: [] }, ctx);
+      if (result instanceof Promise) {
+        throw new $ZodAsyncError();
+      }
+      if (result.issues.length) {
+        const e = new (_params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
+        captureStackTrace(e, _params?.callee ?? fn);
+        throw e;
+      }
+      return result.value;
+    };
+    return fn;
+  };
+  const _parseAsync = (_Err) => {
+    const fn = async (schema, value, _ctx, params) => {
+      const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
+      let result = schema._zod.run({ value, issues: [] }, ctx);
+      if (result instanceof Promise)
+        result = await result;
+      if (result.issues.length) {
+        const e = new (params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
+        captureStackTrace(e, params?.callee ?? fn);
+        throw e;
+      }
+      return result.value;
+    };
+    return fn;
+  };
+  const _safeParse = (_Err) => (schema, value, _ctx) => {
+    const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
+    const result = schema._zod.run({ value, issues: [] }, ctx);
+    if (result instanceof Promise) {
+      throw new $ZodAsyncError();
+    }
+    return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
+  };
+  function failure(Err, issues, ctx) {
+    let error2;
+    return {
+      success: false,
+      get error() {
+        if (!error2) {
+          error2 = new Err(issues.map((iss) => finalizeIssue(iss, ctx, config())));
+          issues = void 0;
+          ctx = void 0;
+        }
+        return error2;
+      },
+      set error(e) {
+        error2 = e;
+        issues = void 0;
+        ctx = void 0;
+      }
+    };
+  }
+  const _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
+    const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
+    let result = schema._zod.run({ value, issues: [] }, ctx);
+    if (result instanceof Promise)
+      result = await result;
+    return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
+  };
+  const COMPILE_INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
+  const COMPILE_FALLBACK = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
+  const validate = ((schema, value, _ctx) => {
+    const validator = schema._zod.bag.validator;
+    if (validator !== void 0) {
+      if (validator(value) !== COMPILE_INVALID)
+        return true;
+      if (validator.definite === true && _ctx === void 0)
+        return false;
+    }
+    return validateFallback(schema, value, _ctx);
+  });
+  function validateFallback(schema, value, _ctx) {
+    const ctx = _ctx ? { ..._ctx, async: false, abortEarly: true } : { async: false, abortEarly: true };
+    const fallbackRun = schema._zod.bag.fallbackRun;
+    let result;
+    if (fallbackRun) {
+      ctx[COMPILE_FALLBACK] = true;
+      result = fallbackRun({ value, issues: [] }, ctx);
+    } else {
+      result = schema._zod.run({ value, issues: [] }, ctx);
+    }
+    if (result instanceof Promise) {
+      throw new $ZodAsyncError();
+    }
+    return result.issues.length === 0;
+  }
+  const validateAsync$1 = async (schema, value, _ctx) => {
+    const ctx = _ctx ? { ..._ctx, async: true, abortEarly: true } : { async: true, abortEarly: true };
+    let result = schema._zod.run({ value, issues: [] }, ctx);
+    if (result instanceof Promise)
+      result = await result;
+    return result.issues.length === 0;
+  };
+  const _encode = (_Err) => {
+    const parse2 = _parse(_Err);
+    const fn = (schema, value, _ctx, _params) => {
+      const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+      return parse2(schema, value, ctx, finalizeParams(fn, _params));
+    };
+    return fn;
+  };
+  const _decode = (_Err) => {
+    const parse2 = _parse(_Err);
+    const fn = (schema, value, _ctx, _params) => {
+      return parse2(schema, value, _ctx, finalizeParams(fn, _params));
+    };
+    return fn;
+  };
+  const _encodeAsync = (_Err) => {
+    const parseAsync2 = _parseAsync(_Err);
+    const fn = async (schema, value, _ctx, _params) => {
+      const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+      return await parseAsync2(schema, value, ctx, finalizeParams(fn, _params));
+    };
+    return fn;
+  };
+  const _decodeAsync = (_Err) => {
+    const parseAsync2 = _parseAsync(_Err);
+    const fn = async (schema, value, _ctx, _params) => {
+      return await parseAsync2(schema, value, _ctx, finalizeParams(fn, _params));
+    };
+    return fn;
+  };
+  const _safeEncode = (_Err) => (schema, value, _ctx) => {
+    const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+    return _safeParse(_Err)(schema, value, ctx);
+  };
+  const _safeDecode = (_Err) => (schema, value, _ctx) => {
+    return _safeParse(_Err)(schema, value, _ctx);
+  };
+  const _safeEncodeAsync = (_Err) => async (schema, value, _ctx) => {
+    const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
+    return _safeParseAsync(_Err)(schema, value, ctx);
+  };
+  const _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
+    return _safeParseAsync(_Err)(schema, value, _ctx);
+  };
+  const cuid = /^[cC][0-9a-z]{6,}$/;
+  const cuid2 = /^[0-9a-z]+$/;
+  const ulid = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/;
+  const xid = /^[0-9a-vA-V]{20}$/;
+  const ksuid = /^[A-Za-z0-9]{27}$/;
+  const nanoid = /^[a-zA-Z0-9_-]{21}$/;
+  function nanoidOfLength(length) {
+    return new RegExp(`^[a-zA-Z0-9_-]{${length}}$`);
+  }
+  const duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
+  const guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
+  const uuid$1 = (version2) => {
+    if (!version2)
+      return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
+    return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version2}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
+  };
+  const email = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+  const _emoji$1 = `^(?=[\\s\\S]*[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\u20E3])[\\p{Extended_Pictographic}\\p{Emoji_Component}]+$`;
+  function emoji() {
+    return new RegExp(_emoji$1, "u");
+  }
+  const ipv4 = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/;
+  const ipv6 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/;
+  const cidrv4 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
+  const cidrv6 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/;
+  const base64 = /^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$/;
+  const base64url = /^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/;
+  const httpProtocol = /^https?$/;
+  const e164 = /^\+[1-9]\d{6,14}$/;
+  const dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
+  function anchor(source) {
+    return new RegExp(`^${source}$`);
+  }
+  const date$1 = /* @__PURE__ */ anchor(dateSource);
+  function timeSource(args) {
+    const hhmm = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
+    const regex = typeof args.precision === "number" ? args.precision === -1 ? `${hhmm}` : args.precision === 0 ? `${hhmm}:[0-5]\\d` : `${hhmm}:[0-5]\\d\\.\\d{${args.precision}}` : args.seconds ? `${hhmm}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm}(?::[0-5]\\d(?:\\.\\d+)?)?`;
+    return regex;
+  }
+  function time(args) {
+    return new RegExp(`^${timeSource(args)}$`);
+  }
+  function datetime$1(args) {
+    const opts = ["Z"];
+    if (args.offset)
+      opts.push(`([+-](?:[01]\\d|2[0-3]):[0-5]\\d)`);
+    const qualified = `${timeSource({ precision: args.precision, seconds: true })}(?:${opts.join("|")})`;
+    const timeRegex = args.local ? `${qualified}|${timeSource({ precision: args.precision })}` : qualified;
+    return new RegExp(`^${dateSource}T(?:${timeRegex})$`);
+  }
+  const anyString = /^[\s\S]{0,}$/;
+  const integer = /^-?\d+$/;
+  const number$1 = /^-?\d+(?:\.\d+)?$/;
+  const boolean$1 = /^(?:true|false)$/i;
+  const _null$2 = /^null$/i;
+  const lowercase = /^[^A-Z]*$/;
+  const uppercase = /^[^a-z]*$/;
+  const $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
+    var _a2;
+    inst._zod ?? (inst._zod = {});
+    inst._zod.def = def;
+    (_a2 = inst._zod).onattach ?? (_a2.onattach = []);
+  });
+  const _whenHasLength = (payload) => {
+    const val = payload.value;
+    return !nullish(val) && val.length !== void 0;
+  };
+  const numericOriginMap = {
+    number: "number",
+    bigint: "bigint",
+    object: "date"
+  };
+  const $ZodCheckLessThan = /* @__PURE__ */ $constructor("$ZodCheckLessThan", (inst, def) => {
+    $ZodCheck.init(inst, def);
+    const origin = numericOriginMap[typeof def.value];
+    inst._zod.check = (payload) => {
+      if (def.inclusive ? payload.value <= def.value : payload.value < def.value) {
+        return;
+      }
+      payload.issues.push({
+        origin: numericOriginMap[typeof payload.value] ?? origin,
+        code: "too_big",
+        maximum: typeof def.value === "object" ? def.value.getTime() : def.value,
+        input: payload.value,
+        inclusive: def.inclusive,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodCheckGreaterThan = /* @__PURE__ */ $constructor("$ZodCheckGreaterThan", (inst, def) => {
+    $ZodCheck.init(inst, def);
+    const origin = numericOriginMap[typeof def.value];
+    inst._zod.check = (payload) => {
+      if (def.inclusive ? payload.value >= def.value : payload.value > def.value) {
+        return;
+      }
+      payload.issues.push({
+        origin: numericOriginMap[typeof payload.value] ?? origin,
+        code: "too_small",
+        minimum: typeof def.value === "object" ? def.value.getTime() : def.value,
+        input: payload.value,
+        inclusive: def.inclusive,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodCheckMultipleOf = /* @__PURE__ */ $constructor("$ZodCheckMultipleOf", (inst, def) => {
+    $ZodCheck.init(inst, def);
+    inst._zod.check = (payload) => {
+      if (typeof payload.value !== typeof def.value)
+        throw new Error("Cannot mix number and bigint in multiple_of check.");
+      const isMultiple = typeof payload.value === "bigint" ? (
+        // `value % 0n` throws, and nothing is a multiple of zero — the number branch already fails this way via NaN
+        def.value !== BigInt(0) && payload.value % def.value === BigInt(0)
+      ) : floatSafeRemainder(payload.value, def.value) === 0;
+      if (isMultiple)
+        return;
+      payload.issues.push({
+        origin: typeof payload.value,
+        code: "not_multiple_of",
+        divisor: def.value,
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodCheckNumberFormat = /* @__PURE__ */ $constructor("$ZodCheckNumberFormat", (inst, def) => {
+    $ZodCheck.init(inst, def);
+    def.format = def.format || "float64";
+    const isInt = def.format?.includes("int");
+    const origin = isInt ? "int" : "number";
+    const [minimum, maximum] = NUMBER_FORMAT_RANGES[def.format];
+    inst._zod.check = (payload) => {
+      const input = payload.value;
+      if (isInt) {
+        if (!Number.isInteger(input)) {
+          payload.issues.push({
+            expected: origin,
+            format: def.format,
+            code: "invalid_type",
+            continue: false,
+            input,
+            inst
+          });
+          return;
+        }
+        if (!Number.isSafeInteger(input)) {
+          if (input > 0) {
+            payload.issues.push({
+              input,
+              code: "too_big",
+              maximum: Number.MAX_SAFE_INTEGER,
+              note: "Integers must be within the safe integer range.",
+              inst,
+              origin,
+              inclusive: true,
+              continue: !def.abort
+            });
+          } else {
+            payload.issues.push({
+              input,
+              code: "too_small",
+              minimum: Number.MIN_SAFE_INTEGER,
+              note: "Integers must be within the safe integer range.",
+              inst,
+              origin,
+              inclusive: true,
+              continue: !def.abort
+            });
+          }
+          return;
+        }
+      }
+      if (input < minimum) {
+        payload.issues.push({
+          origin: "number",
+          input,
+          code: "too_small",
+          minimum,
+          inclusive: true,
+          inst,
+          continue: !def.abort
+        });
+      }
+      if (input > maximum) {
+        payload.issues.push({
+          origin: "number",
+          input,
+          code: "too_big",
+          maximum,
+          inclusive: true,
+          inst,
+          continue: !def.abort
+        });
+      }
+    };
+  });
+  const $ZodCheckMaxLength = /* @__PURE__ */ $constructor("$ZodCheckMaxLength", (inst, def) => {
+    var _a2;
+    $ZodCheck.init(inst, def);
+    (_a2 = inst._zod.def).when ?? (_a2.when = _whenHasLength);
+    inst._zod.check = (payload) => {
+      const input = payload.value;
+      const units = input.length;
+      const length = typeof input === "string" && units > def.maximum ? codePointLength(input) : units;
+      if (length <= def.maximum)
+        return;
+      const origin = getLengthableOrigin(input);
+      payload.issues.push({
+        origin,
+        code: "too_big",
+        maximum: def.maximum,
+        inclusive: true,
+        input,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodCheckMinLength = /* @__PURE__ */ $constructor("$ZodCheckMinLength", (inst, def) => {
+    var _a2;
+    $ZodCheck.init(inst, def);
+    (_a2 = inst._zod.def).when ?? (_a2.when = _whenHasLength);
+    inst._zod.check = (payload) => {
+      const input = payload.value;
+      const units = input.length;
+      const length = typeof input === "string" && units >= def.minimum && units < def.minimum * 2 ? codePointLength(input) : units;
+      if (length >= def.minimum)
+        return;
+      const origin = getLengthableOrigin(input);
+      payload.issues.push({
+        origin,
+        code: "too_small",
+        minimum: def.minimum,
+        inclusive: true,
+        input,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodCheckLengthEquals = /* @__PURE__ */ $constructor("$ZodCheckLengthEquals", (inst, def) => {
+    var _a2;
+    $ZodCheck.init(inst, def);
+    (_a2 = inst._zod.def).when ?? (_a2.when = _whenHasLength);
+    inst._zod.check = (payload) => {
+      const input = payload.value;
+      const units = input.length;
+      const length = typeof input === "string" && units >= def.length && units <= def.length * 2 ? codePointLength(input) : units;
+      if (length === def.length)
+        return;
+      const origin = getLengthableOrigin(input);
+      const tooBig = length > def.length;
+      payload.issues.push({
+        origin,
+        ...tooBig ? { code: "too_big", maximum: def.length } : { code: "too_small", minimum: def.length },
+        inclusive: true,
+        exact: true,
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodCheckStringFormat = /* @__PURE__ */ $constructor("$ZodCheckStringFormat", (inst, def) => {
+    var _a2, _b;
+    $ZodCheck.init(inst, def);
+    if (def.pattern)
+      (_a2 = inst._zod).check ?? (_a2.check = (payload) => {
+        def.pattern.lastIndex = 0;
+        if (def.pattern.test(payload.value))
+          return;
+        payload.issues.push({
+          origin: "string",
+          code: "invalid_format",
+          format: def.format,
+          input: payload.value,
+          ...def.pattern ? { pattern: def.pattern.toString() } : {},
+          inst,
+          continue: !def.abort
+        });
+      });
+    else
+      (_b = inst._zod).check ?? (_b.check = () => {
+      });
+  });
+  const $ZodCheckRegex = /* @__PURE__ */ $constructor("$ZodCheckRegex", (inst, def) => {
+    $ZodCheckStringFormat.init(inst, def);
+    inst._zod.check = (payload) => {
+      def.pattern.lastIndex = 0;
+      if (def.pattern.test(payload.value))
+        return;
+      payload.issues.push({
+        origin: "string",
+        code: "invalid_format",
+        format: "regex",
+        input: payload.value,
+        pattern: def.pattern.toString(),
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodCheckLowerCase = /* @__PURE__ */ $constructor("$ZodCheckLowerCase", (inst, def) => {
+    def.pattern ?? (def.pattern = lowercase);
+    $ZodCheckStringFormat.init(inst, def);
+  });
+  const $ZodCheckUpperCase = /* @__PURE__ */ $constructor("$ZodCheckUpperCase", (inst, def) => {
+    def.pattern ?? (def.pattern = uppercase);
+    $ZodCheckStringFormat.init(inst, def);
+  });
+  const $ZodCheckIncludes = /* @__PURE__ */ $constructor("$ZodCheckIncludes", (inst, def) => {
+    $ZodCheck.init(inst, def);
+    const escapedRegex = escapeRegex(def.includes);
+    const pattern = new RegExp(typeof def.position === "number" ? `^.{${def.position},}${escapedRegex}` : escapedRegex);
+    def.pattern = pattern;
+    inst._zod.check = (payload) => {
+      if (payload.value.includes(def.includes, def.position))
+        return;
+      payload.issues.push({
+        origin: "string",
+        code: "invalid_format",
+        format: "includes",
+        includes: def.includes,
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodCheckStartsWith = /* @__PURE__ */ $constructor("$ZodCheckStartsWith", (inst, def) => {
+    $ZodCheck.init(inst, def);
+    const pattern = new RegExp(`^${escapeRegex(def.prefix)}.*`);
+    def.pattern ?? (def.pattern = pattern);
+    inst._zod.check = (payload) => {
+      if (payload.value.startsWith(def.prefix))
+        return;
+      payload.issues.push({
+        origin: "string",
+        code: "invalid_format",
+        format: "starts_with",
+        prefix: def.prefix,
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodCheckEndsWith = /* @__PURE__ */ $constructor("$ZodCheckEndsWith", (inst, def) => {
+    $ZodCheck.init(inst, def);
+    const pattern = new RegExp(`.*${escapeRegex(def.suffix)}$`);
+    def.pattern ?? (def.pattern = pattern);
+    inst._zod.check = (payload) => {
+      if (payload.value.endsWith(def.suffix))
+        return;
+      payload.issues.push({
+        origin: "string",
+        code: "invalid_format",
+        format: "ends_with",
+        suffix: def.suffix,
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  function handleCheckPropertyResult(result, payload, property) {
+    if (result.issues.length) {
+      payload.issues.push(...prefixIssues(property, result.issues));
+    }
+  }
+  const $ZodCheckProperties = /* @__PURE__ */ $constructor("$ZodCheckProperties", (inst, def) => {
+    $ZodCheck.init(inst, def);
+    hide(inst, Symbol.iterator, function* () {
+      yield inst;
+    });
+    let entries;
+    inst._zod.check = (payload) => {
+      if (payload.value == null) {
+        payload.issues.push({ expected: "object", code: "invalid_type", input: payload.value, inst });
+        return void 0;
+      }
+      entries ?? (entries = Reflect.ownKeys(def.shape).map((key) => [key, def.shape[key]]));
+      const input = payload.value;
+      let proms;
+      for (const [key, schema] of entries) {
+        const result = schema._zod.run({ value: input[key], issues: [] }, {});
+        if (result instanceof Promise) {
+          proms ?? (proms = []);
+          proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key)));
+        } else {
+          handleCheckPropertyResult(result, payload, key);
+        }
+      }
+      if (proms)
+        return Promise.all(proms).then(() => void 0);
+      return void 0;
+    };
+  });
+  const $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (inst, def) => {
+    $ZodCheck.init(inst, def);
+    inst._zod.check = (payload) => {
+      payload.value = def.tx(payload.value);
+    };
+  });
+  class Doc {
+    constructor(args = [], closed = {}) {
+      this.content = [];
+      this.indent = 0;
+      this.args = args;
+      this.closed = closed;
+    }
+    // the compiler catches a child's throw and keeps writing into this doc, so the indent has to unwind with it
+    indented(fn) {
+      this.indent += 1;
+      try {
+        fn(this);
+      } finally {
+        this.indent -= 1;
+      }
+    }
+    write(arg) {
+      if (typeof arg === "function") {
+        arg(this, { execution: "sync" });
+        arg(this, { execution: "async" });
+        return;
+      }
+      const content = arg;
+      const lines = content.split("\n").filter((x) => x);
+      const minIndent = Math.min(...lines.map((x) => x.length - x.trimStart().length));
+      const dedented = lines.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
+      for (const line2 of dedented) {
+        this.content.push(line2);
+      }
+    }
+    compile() {
+      const F = Function;
+      const content = this?.content ?? [``];
+      const factory = new F(...Object.keys(this.closed), `return function (${this.args.join(", ")}) {
+${content.join("\n")}
+};`);
+      return factory(...Object.values(this.closed));
+    }
+  }
+  const version = {
+    major: 4,
+    minor: 6,
+    patch: 6
+  };
+  const $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
+    var _a2;
+    inst ?? (inst = {});
+    inst._zod.def = def;
+    inst._zod.bag = inst._zod.bag || {};
+    inst._zod.version = version;
+    const defChecks = inst._zod.def.checks;
+    const checks = inst._zod.traits.has("$ZodCheck") ? [inst, ...defChecks ?? []] : defChecks?.length ? [...defChecks] : [];
+    for (const ch of checks) {
+      for (const fn of ch._zod.onattach) {
+        fn(inst);
+      }
+    }
+    if (checks.length === 0) {
+      (_a2 = inst._zod).deferred ?? (_a2.deferred = []);
+      inst._zod.deferred?.push(() => {
+        inst._zod.run = inst._zod.parse;
+      });
+    } else {
+      const runChecks = (payload, checks2, ctx) => {
+        if (payload.memo)
+          return payload;
+        let isAborted = aborted(payload);
+        let asyncResult;
+        for (const ch of checks2) {
+          if (ch._zod.def.when) {
+            if (explicitlyAborted(payload))
+              continue;
+            const shouldRun = ch._zod.def.when(payload);
+            if (!shouldRun)
+              continue;
+          } else if (isAborted) {
+            continue;
+          }
+          const currLen = payload.issues.length;
+          const _ = ch._zod.check(payload);
+          if (_ instanceof Promise && ctx?.async === false) {
+            throw new $ZodAsyncError();
+          }
+          if (asyncResult || _ instanceof Promise) {
+            asyncResult = (asyncResult ?? Promise.resolve()).then(async () => {
+              await _;
+              const nextLen = payload.issues.length;
+              if (nextLen === currLen)
+                return;
+              attachSchema(payload.issues, currLen, inst);
+              if (!isAborted)
+                isAborted = aborted(payload, currLen);
+            });
+          } else {
+            const nextLen = payload.issues.length;
+            if (nextLen === currLen)
+              continue;
+            attachSchema(payload.issues, currLen, inst);
+            if (!isAborted)
+              isAborted = aborted(payload, currLen);
+          }
+        }
+        if (asyncResult) {
+          return asyncResult.then(() => {
+            return payload;
+          });
+        }
+        return payload;
+      };
+      const handleCanaryResult = (canary, payload, ctx) => {
+        if (aborted(canary)) {
+          canary.aborted = true;
+          return canary;
+        }
+        const checkResult = runChecks(payload, checks, ctx);
+        if (checkResult instanceof Promise) {
+          if (ctx.async === false)
+            throw new $ZodAsyncError();
+          return checkResult.then((checkResult2) => inst._zod.parse(checkResult2, ctx));
+        }
+        return inst._zod.parse(checkResult, ctx);
+      };
+      inst._zod.run = (payload, ctx) => {
+        if (ctx.skipChecks) {
+          return inst._zod.parse(payload, ctx);
+        }
+        if (ctx.direction === "backward") {
+          const canary = inst._zod.parse({ value: payload.value, issues: [] }, { ...ctx, skipChecks: true });
+          if (canary instanceof Promise) {
+            return canary.then((canary2) => {
+              return handleCanaryResult(canary2, payload, ctx);
+            });
+          }
+          return handleCanaryResult(canary, payload, ctx);
+        }
+        const result = inst._zod.parse(payload, ctx);
+        if (result instanceof Promise) {
+          if (ctx.async === false)
+            throw new $ZodAsyncError();
+          return result.then((result2) => runChecks(result2, checks, ctx));
+        }
+        return runChecks(result, checks, ctx);
+      };
+    }
+  }, {
+    // Wrappers extend this by installing a richer factory over it; reading it eagerly would defeat the laziness.
+    get "~standard"() {
+      return hide(this, "~standard", standardProps(this));
+    },
+    set "~standard"(value) {
+      own(this, "~standard", value);
+    }
+  });
+  const toStandardResult = (r, ctx) => r.issues.length ? { issues: r.issues.map((iss) => finalizeIssue(iss, ctx, config())) } : { value: r.value };
+  async function validateAsync(inst, value) {
+    const ctx = { async: true };
+    return toStandardResult(await inst._zod.run({ value, issues: [] }, ctx), ctx);
+  }
+  function standardProps(inst) {
+    return {
+      validate: (value) => {
+        const ctx = { async: false };
+        try {
+          const r = inst._zod.run({ value, issues: [] }, ctx);
+          if (!(r instanceof Promise))
+            return toStandardResult(r, ctx);
+        } catch (_) {
+        }
+        return validateAsync(inst, value);
+      },
+      vendor: "zod",
+      version: 1
+    };
+  }
+  const $ZodString = /* @__PURE__ */ $constructor("$ZodString", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.pattern = def.pattern ?? anyString;
+    inst._zod.parse = (payload, _) => {
+      if (def.coerce)
+        try {
+          payload.value = String(payload.value);
+        } catch (_2) {
+        }
+      if (typeof payload.value === "string")
+        return payload;
+      payload.issues.push({
+        expected: "string",
+        code: "invalid_type",
+        input: payload.value,
+        inst
+      });
+      return payload;
+    };
+  });
+  const $ZodStringFormat = /* @__PURE__ */ $constructor("$ZodStringFormat", (inst, def) => {
+    $ZodCheckStringFormat.init(inst, def);
+    $ZodString.init(inst, def);
+  });
+  const $ZodGUID = /* @__PURE__ */ $constructor("$ZodGUID", (inst, def) => {
+    def.pattern ?? (def.pattern = guid);
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodUUID = /* @__PURE__ */ $constructor("$ZodUUID", (inst, def) => {
+    if (def.version) {
+      const versionMap = {
+        v1: 1,
+        v2: 2,
+        v3: 3,
+        v4: 4,
+        v5: 5,
+        v6: 6,
+        v7: 7,
+        v8: 8
+      };
+      const v = versionMap[def.version];
+      if (v === void 0)
+        throw new Error(`Invalid UUID version: "${def.version}"`);
+      def.pattern ?? (def.pattern = uuid$1(v));
+    } else
+      def.pattern ?? (def.pattern = uuid$1());
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodEmail = /* @__PURE__ */ $constructor("$ZodEmail", (inst, def) => {
+    def.pattern ?? (def.pattern = email);
+    $ZodStringFormat.init(inst, def);
+  });
+  const URL_BAD_FORMAT = 1;
+  const URL_UNPARSEABLE = 2;
+  function canParseURL(input) {
+    try {
+      if (typeof URL !== "undefined" && typeof URL.canParse === "function")
+        return URL.canParse(input);
+      new URL(input);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function validateURL(trimmed, def) {
+    if (!("normalize" in def) && !("hostname" in def) && !("protocol" in def)) {
+      return canParseURL(trimmed) || URL_UNPARSEABLE;
+    }
+    return parseURLObject(trimmed, def);
+  }
+  function parseURLObject(trimmed, def) {
+    if (!def.normalize && def.protocol?.source === httpProtocol.source && !/^https?:\/\//i.test(trimmed)) {
+      return URL_BAD_FORMAT;
+    }
+    try {
+      if (typeof URL !== "undefined") {
+        const URLStatic = URL;
+        if (typeof URLStatic.parse === "function")
+          return URLStatic.parse(trimmed) ?? URL_UNPARSEABLE;
+      }
+      return new URL(trimmed);
+    } catch {
+      return URL_UNPARSEABLE;
+    }
+  }
+  const asciiTabOrNewline = /[\t\n\r]/g;
+  function stripTabAndNewline(value) {
+    return value.replace(asciiTabOrNewline, "");
+  }
+  function urlHostnameOk(url, hostname) {
+    hostname.lastIndex = 0;
+    return hostname.test(url.hostname);
+  }
+  function urlProtocolOk(url, protocol) {
+    protocol.lastIndex = 0;
+    return protocol.test(url.protocol.endsWith(":") ? url.protocol.slice(0, -1) : url.protocol);
+  }
+  const $ZodURL = /* @__PURE__ */ $constructor("$ZodURL", (inst, def) => {
+    $ZodStringFormat.init(inst, def);
+    inst._zod.check = (payload) => {
+      try {
+        const trimmed = payload.value.trim();
+        const url = validateURL(trimmed, def);
+        if (url === URL_BAD_FORMAT) {
+          payload.issues.push({
+            code: "invalid_format",
+            format: "url",
+            note: "Invalid URL format",
+            input: payload.value,
+            inst,
+            continue: !def.abort
+          });
+          return;
+        }
+        if (url === URL_UNPARSEABLE) {
+          payload.issues.push({
+            code: "invalid_format",
+            format: "url",
+            input: payload.value,
+            inst,
+            continue: !def.abort
+          });
+          return;
+        }
+        if (url === true) {
+          payload.value = stripTabAndNewline(trimmed);
+          return;
+        }
+        if (def.hostname && !urlHostnameOk(url, def.hostname)) {
+          payload.issues.push({
+            code: "invalid_format",
+            format: "url",
+            note: "Invalid hostname",
+            pattern: def.hostname.source,
+            input: payload.value,
+            inst,
+            continue: !def.abort
+          });
+        }
+        if (def.protocol && !urlProtocolOk(url, def.protocol)) {
+          payload.issues.push({
+            code: "invalid_format",
+            format: "url",
+            note: "Invalid protocol",
+            pattern: def.protocol.source,
+            input: payload.value,
+            inst,
+            continue: !def.abort
+          });
+        }
+        payload.value = def.normalize ? url.href : stripTabAndNewline(trimmed);
+        return;
+      } catch (_) {
+        payload.issues.push({
+          code: "invalid_format",
+          format: "url",
+          input: payload.value,
+          inst,
+          continue: !def.abort
+        });
+      }
+    };
+  });
+  const $ZodEmoji = /* @__PURE__ */ $constructor("$ZodEmoji", (inst, def) => {
+    def.pattern ?? (def.pattern = emoji());
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodNanoID = /* @__PURE__ */ $constructor("$ZodNanoID", (inst, def) => {
+    if (def.length !== void 0 && (!Number.isInteger(def.length) || def.length < 1))
+      throw new Error(`Invalid nanoid length: ${def.length}`);
+    def.pattern ?? (def.pattern = def.length === void 0 ? nanoid : nanoidOfLength(def.length));
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodCUID = /* @__PURE__ */ $constructor("$ZodCUID", (inst, def) => {
+    def.pattern ?? (def.pattern = cuid);
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodCUID2 = /* @__PURE__ */ $constructor("$ZodCUID2", (inst, def) => {
+    def.pattern ?? (def.pattern = cuid2);
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodULID = /* @__PURE__ */ $constructor("$ZodULID", (inst, def) => {
+    def.pattern ?? (def.pattern = ulid);
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodXID = /* @__PURE__ */ $constructor("$ZodXID", (inst, def) => {
+    def.pattern ?? (def.pattern = xid);
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodKSUID = /* @__PURE__ */ $constructor("$ZodKSUID", (inst, def) => {
+    def.pattern ?? (def.pattern = ksuid);
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodISODateTime = /* @__PURE__ */ $constructor("$ZodISODateTime", (inst, def) => {
+    def.pattern ?? (def.pattern = datetime$1(def));
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodISODate = /* @__PURE__ */ $constructor("$ZodISODate", (inst, def) => {
+    def.pattern ?? (def.pattern = date$1);
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodISOTime = /* @__PURE__ */ $constructor("$ZodISOTime", (inst, def) => {
+    def.pattern ?? (def.pattern = time(def));
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodISODuration = /* @__PURE__ */ $constructor("$ZodISODuration", (inst, def) => {
+    def.pattern ?? (def.pattern = duration);
+    $ZodStringFormat.init(inst, def);
+  });
+  const $ZodIPv4 = /* @__PURE__ */ $constructor("$ZodIPv4", (inst, def) => {
+    def.pattern ?? (def.pattern = ipv4);
+    $ZodStringFormat.init(inst, def);
+  });
+  const ipv6Alphabet = /^[0-9a-fA-F:.]+$/;
+  function isValidIPv6(value) {
+    if (!ipv6Alphabet.test(value))
+      return false;
+    return canParseURL(`http://[${value}]`);
+  }
+  const $ZodIPv6 = /* @__PURE__ */ $constructor("$ZodIPv6", (inst, def) => {
+    def.pattern ?? (def.pattern = ipv6);
+    $ZodStringFormat.init(inst, def);
+    inst._zod.check = (payload) => {
+      if (!isValidIPv6(payload.value)) {
+        payload.issues.push({
+          code: "invalid_format",
+          format: "ipv6",
+          input: payload.value,
+          inst,
+          continue: !def.abort
+        });
+      }
+    };
+  });
+  const $ZodCIDRv4 = /* @__PURE__ */ $constructor("$ZodCIDRv4", (inst, def) => {
+    def.pattern ?? (def.pattern = cidrv4);
+    $ZodStringFormat.init(inst, def);
+  });
+  function isValidCIDRv6(value) {
+    const parts = value.split("/");
+    if (parts.length !== 2)
+      return false;
+    const [address, prefix] = parts;
+    if (!prefix)
+      return false;
+    const prefixNum = Number(prefix);
+    if (`${prefixNum}` !== prefix)
+      return false;
+    if (prefixNum < 0 || prefixNum > 128)
+      return false;
+    return isValidIPv6(address);
+  }
+  const $ZodCIDRv6 = /* @__PURE__ */ $constructor("$ZodCIDRv6", (inst, def) => {
+    def.pattern ?? (def.pattern = cidrv6);
+    $ZodStringFormat.init(inst, def);
+    inst._zod.check = (payload) => {
+      if (!isValidCIDRv6(payload.value)) {
+        payload.issues.push({
+          code: "invalid_format",
+          format: "cidrv6",
+          input: payload.value,
+          inst,
+          continue: !def.abort
+        });
+      }
+    };
+  });
+  function isValidBase64(data) {
+    if (data === "")
+      return true;
+    if (/\s/.test(data))
+      return false;
+    if (data.length % 4 !== 0)
+      return false;
+    try {
+      atob(data);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const base64Charset = /^[0-9a-zA-Z+/]*={0,2}$/;
+  const $ZodBase64 = /* @__PURE__ */ $constructor("$ZodBase64", (inst, def) => {
+    def.pattern ?? (def.pattern = base64Charset);
+    $ZodStringFormat.init(inst, def);
+    inst._zod.check = (payload) => {
+      if (isValidBase64(payload.value))
+        return;
+      payload.issues.push({
+        code: "invalid_format",
+        format: "base64",
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const base64urlCharset = /^[A-Za-z0-9_-]*$/;
+  function isValidBase64URL(data) {
+    if (!base64urlCharset.test(data))
+      return false;
+    const base642 = data.replace(/[-_]/g, (c) => c === "-" ? "+" : "/");
+    const padded = base642.padEnd(Math.ceil(base642.length / 4) * 4, "=");
+    return isValidBase64(padded);
+  }
+  const $ZodBase64URL = /* @__PURE__ */ $constructor("$ZodBase64URL", (inst, def) => {
+    def.pattern ?? (def.pattern = base64urlCharset);
+    $ZodStringFormat.init(inst, def);
+    inst._zod.check = (payload) => {
+      if (isValidBase64URL(payload.value))
+        return;
+      payload.issues.push({
+        code: "invalid_format",
+        format: "base64url",
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodE164 = /* @__PURE__ */ $constructor("$ZodE164", (inst, def) => {
+    def.pattern ?? (def.pattern = e164);
+    $ZodStringFormat.init(inst, def);
+  });
+  function isValidJWT(token, algorithm = null) {
+    try {
+      const tokensParts = token.split(".");
+      if (tokensParts.length !== 3)
+        return false;
+      const [header] = tokensParts;
+      if (!header)
+        return false;
+      const parsedHeader = JSON.parse(atob(header));
+      if ("typ" in parsedHeader && parsedHeader?.typ !== "JWT")
+        return false;
+      if (!parsedHeader.alg)
+        return false;
+      if (algorithm && (!("alg" in parsedHeader) || parsedHeader.alg !== algorithm))
+        return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const $ZodJWT = /* @__PURE__ */ $constructor("$ZodJWT", (inst, def) => {
+    $ZodStringFormat.init(inst, def);
+    inst._zod.check = (payload) => {
+      if (isValidJWT(payload.value, def.alg))
+        return;
+      payload.issues.push({
+        code: "invalid_format",
+        format: "jwt",
+        input: payload.value,
+        inst,
+        continue: !def.abort
+      });
+    };
+  });
+  const $ZodNumber = /* @__PURE__ */ $constructor("$ZodNumber", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.pattern = number$1;
+    inst._zod.parse = (payload, _ctx) => {
+      if (def.coerce)
+        try {
+          payload.value = Number(payload.value);
+        } catch (_) {
+        }
+      const input = payload.value;
+      if (typeof input === "number" && !Number.isNaN(input) && Number.isFinite(input)) {
+        return payload;
+      }
+      const received = typeof input === "number" ? Number.isNaN(input) ? "NaN" : !Number.isFinite(input) ? String(input) : void 0 : void 0;
+      payload.issues.push({
+        expected: "number",
+        code: "invalid_type",
+        input,
+        inst,
+        ...received ? { received } : {}
+      });
+      return payload;
+    };
+  });
+  const $ZodNumberFormat = /* @__PURE__ */ $constructor("$ZodNumberFormat", (inst, def) => {
+    $ZodCheckNumberFormat.init(inst, def);
+    $ZodNumber.init(inst, def);
+  });
+  const $ZodBoolean = /* @__PURE__ */ $constructor("$ZodBoolean", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.pattern = boolean$1;
+    inst._zod.parse = (payload, _ctx) => {
+      if (def.coerce)
+        try {
+          payload.value = Boolean(payload.value);
+        } catch (_) {
+        }
+      const input = payload.value;
+      if (typeof input === "boolean")
+        return payload;
+      payload.issues.push({
+        expected: "boolean",
+        code: "invalid_type",
+        input,
+        inst
+      });
+      return payload;
+    };
+  });
+  const $ZodNull = /* @__PURE__ */ $constructor("$ZodNull", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.pattern = _null$2;
+    inst._zod.values = /* @__PURE__ */ new Set([null]);
+    inst._zod.parse = (payload, _ctx) => {
+      const input = payload.value;
+      if (input === null)
+        return payload;
+      payload.issues.push({
+        expected: "null",
+        code: "invalid_type",
+        input,
+        inst
+      });
+      return payload;
+    };
+  });
+  const $ZodUnknown = /* @__PURE__ */ $constructor("$ZodUnknown", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.parse = (payload) => payload;
+  });
+  const $ZodNever = /* @__PURE__ */ $constructor("$ZodNever", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.parse = (payload, _ctx) => {
+      payload.issues.push({
+        expected: "never",
+        code: "invalid_type",
+        input: payload.value,
+        inst
+      });
+      return payload;
+    };
+  });
+  function capSize(inst, size) {
+    const caps = sizeCaps(inst._zod.def.checks);
+    if (!caps.length)
+      return;
+    const cap = Math.min(...caps.map((c) => c[0]));
+    const parse2 = inst._zod.parse;
+    inst._zod.parse = (payload, ctx) => {
+      const n = size(payload.value);
+      if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
+        for (const [max, ch] of sizeCaps(inst._zod.def.checks)) {
+          if (n > max && ch._zod.def.when(payload)) {
+            const start = payload.issues.length;
+            ch._zod.check(payload);
+            payload.issues[start].continue = false;
+            attachSchema(payload.issues, start, inst);
+            return payload;
+          }
+        }
+      }
+      return parse2(payload, ctx);
+    };
+  }
+  const arraySize = (input) => Array.isArray(input) ? input.length : -1;
+  function handleArrayResult(result, final, index) {
+    if (result.issues.length) {
+      final.issues.push(...prefixIssues(index, result.issues));
+    }
+    final.value[index] = result.value;
+  }
+  const $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
+    $ZodType.init(inst, def);
+    const memo2 = globalConfig.memoizer;
+    memo2?.attach(inst);
+    inst._zod.parse = (payload, ctx) => {
+      const input = payload.value;
+      if (!Array.isArray(input)) {
+        payload.issues.push({
+          expected: "array",
+          code: "invalid_type",
+          input,
+          inst
+        });
+        return payload;
+      }
+      payload.value = memo2 ? memo2.alloc(inst, payload, Array(input.length), ctx) : Array(input.length);
+      const proms = [];
+      const abortEarly = ctx?.abortEarly;
+      for (let i = 0; i < input.length; i++) {
+        const item = input[i];
+        const result = def.element._zod.run({
+          value: item,
+          issues: []
+        }, ctx);
+        if (result instanceof Promise) {
+          proms.push(result.then((result2) => handleArrayResult(result2, payload, i)));
+        } else {
+          handleArrayResult(result, payload, i);
+          if (abortEarly && result.issues.length !== 0 && aborted(result))
+            break;
+        }
+      }
+      if (proms.length) {
+        return Promise.all(proms).then(() => payload);
+      }
+      return payload;
+    };
+    capSize(inst, arraySize);
+  });
+  function handlePropertyResult(result, final, key, input, optin, optout) {
+    const isPresent = key in input;
+    const isOptionalOut = optout === "optional";
+    if (!isPresent && isOptionalOut && optin === "optional") {
+      return;
+    }
+    if (result.issues.length) {
+      if (optin !== void 0 && isOptionalOut && !isPresent) {
+        return;
+      }
+      final.issues.push(...prefixIssues(key, result.issues));
+    }
+    if (!isPresent && optin === void 0) {
+      if (!result.issues.length) {
+        final.issues.push({
+          code: "invalid_type",
+          expected: "nonoptional",
+          input: void 0,
+          path: [key]
+        });
+      }
+      return;
+    }
+    if (result.value === void 0) {
+      if (isPresent || optin === "defaulted" && !isOptionalOut) {
+        final.value[key] = void 0;
+      }
+    } else {
+      final.value[key] = result.value;
+    }
+  }
+  const NO_SYMBOL_KEYS = [];
+  function normalizeDef(def) {
+    const keys = Object.keys(def.shape);
+    const ownSymbols = Object.getOwnPropertySymbols(def.shape);
+    const symbolKeys = ownSymbols.length ? ownSymbols : NO_SYMBOL_KEYS;
+    const allKeys = symbolKeys.length ? [...keys, ...symbolKeys] : keys;
+    for (const k of allKeys) {
+      if (!def.shape?.[k]?._zod?.traits?.has("$ZodType")) {
+        throw new Error(`Invalid element at key "${String(k)}": expected a Zod schema`);
+      }
+    }
+    const okeys = optionalKeys(def.shape);
+    return {
+      ...def,
+      allKeys,
+      symbolKeys,
+      // string-only: handleCatchall matches it against `for...in`, which never yields a symbol
+      keySet: new Set(keys),
+      numKeys: keys.length,
+      optionalKeys: new Set(okeys)
+    };
+  }
+  function handleCatchall(proms, input, payload, ctx, def, inst, abortEarly) {
+    const unrecognized = [];
+    const keySet = def.keySet;
+    const _catchall = def.catchall._zod;
+    const t = _catchall.def.type;
+    const optin = _catchall.optin;
+    const optout = _catchall.optout;
+    let seen = 0;
+    for (const key in input) {
+      if (abortEarly && payload.issues.length !== seen) {
+        if (aborted(payload, seen))
+          break;
+        seen = payload.issues.length;
+      }
+      if (keySet.has(key))
+        continue;
+      if (key === "__proto__") {
+        if (t === "never")
+          unrecognized.push(key);
+        continue;
+      }
+      if (t === "never") {
+        unrecognized.push(key);
+        continue;
+      }
+      const r = _catchall.run({ value: input[key], issues: [] }, ctx);
+      if (r instanceof Promise) {
+        proms.push(r.then((r2) => handlePropertyResult(r2, payload, key, input, optin, optout)));
+      } else {
+        handlePropertyResult(r, payload, key, input, optin, optout);
+      }
+    }
+    if (unrecognized.length) {
+      payload.issues.push({
+        code: "unrecognized_keys",
+        keys: unrecognized,
+        input,
+        inst,
+        // Describes the shape of the input, not the validity of the parsed value, so it never aborts. The parse still fails; the schema's own checks just get to run first, and an enclosing intersection can reconcile the key against a sibling operand.
+        continue: true
+      });
+    }
+    if (!proms.length)
+      return payload;
+    return Promise.all(proms).then(() => {
+      return payload;
+    });
+  }
+  const $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
+    $ZodType.init(inst, def);
+    const desc = Object.getOwnPropertyDescriptor(def, "shape");
+    const sh = desc?.get ? desc.get.raw : def.shape ?? {};
+    if (sh) {
+      const get = () => {
+        const newSh = { ...sh };
+        Object.defineProperty(def, "shape", { value: newSh });
+        get.raw = newSh;
+        return newSh;
+      };
+      get.raw = sh;
+      Object.defineProperty(def, "shape", { get });
+    }
+    const _normalized = cached(() => normalizeDef(def));
+    defineLazyInternal(inst, "propValues", (zod) => {
+      const shape = zod.def.shape;
+      const propValues = {};
+      for (const key in shape) {
+        const field = shape[key]._zod;
+        if (field.values) {
+          if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
+            assignProp(propValues, key, /* @__PURE__ */ new Set());
+          }
+          for (const v of field.values)
+            propValues[key].add(v);
+          if (field.optin !== void 0)
+            propValues[key].add(void 0);
+        }
+      }
+      return propValues;
+    });
+    const isObject$1 = isObject;
+    const catchall = def.catchall;
+    let value;
+    const memo2 = globalConfig.memoizer;
+    memo2?.attach(inst);
+    inst._zod.parse = (payload, ctx) => {
+      value ?? (value = _normalized.value);
+      const input = payload.value;
+      if (!isObject$1(input)) {
+        payload.issues.push({
+          expected: "object",
+          code: "invalid_type",
+          input,
+          inst
+        });
+        return payload;
+      }
+      payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
+      const proms = [];
+      const shape = value.shape;
+      const abortEarly = ctx?.abortEarly;
+      let seen = payload.issues.length;
+      for (const key of value.allKeys) {
+        if (abortEarly && payload.issues.length !== seen) {
+          if (aborted(payload, seen))
+            break;
+          seen = payload.issues.length;
+        }
+        if (key === "__proto__")
+          continue;
+        const el = shape[key];
+        const optin = el._zod.optin;
+        const optout = el._zod.optout;
+        const r = el._zod.run({ value: input[key], issues: [] }, ctx);
+        if (r instanceof Promise) {
+          proms.push(r.then((r2) => handlePropertyResult(r2, payload, key, input, optin, optout)));
+        } else {
+          handlePropertyResult(r, payload, key, input, optin, optout);
+        }
+      }
+      if (!catchall) {
+        return proms.length ? Promise.all(proms).then(() => payload) : payload;
+      }
+      return handleCatchall(proms, input, payload, ctx, _normalized.value, inst, abortEarly === true);
+    };
+  });
+  const $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) => {
+    $ZodObject.init(inst, def);
+    const superParse = inst._zod.parse;
+    const _normalized = cached(() => normalizeDef(def));
+    const memo2 = globalConfig.memoizer;
+    const generateFastpass = (shape) => {
+      const normalized = _normalized.value;
+      const syms = normalized.symbolKeys;
+      const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
+      const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
+      const prefixStr = (id, k) => `
+          let ${id}_ab = false;
+          for (let i = 0; i < ${id}.issues.length; i++) {
+            const iss = ${id}.issues[i];
+            iss.path = iss.path ? [${k}, ...iss.path] : [${k}];
+            payload.issues.push(iss);
+            if (iss.continue !== true) ${id}_ab = true;
+          }
+          if (${id}_ab && ctx && ctx.abortEarly) {
+            payload.value = newResult;
+            return payload;
+          }`;
+      doc.write(`const input = payload.value;`);
+      const ids = /* @__PURE__ */ Object.create(null);
+      let counter = 0;
+      for (const key of normalized.allKeys) {
+        ids[key] = `key_${counter++}`;
+      }
+      doc.write(memo2 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
+      for (const key of normalized.allKeys) {
+        if (key === "__proto__")
+          continue;
+        const id = ids[key];
+        const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
+        const isPresent = `${k} in input`;
+        const schema = shape[key];
+        const optin = schema?._zod?.optin;
+        const isOptionalIn = optin !== void 0;
+        const isOptionalOut = schema?._zod?.optout === "optional";
+        doc.write(`const ${id} = ${parseStr(k)};`);
+        if (isOptionalIn && isOptionalOut) {
+          const assign = optin === "optional" ? `${id}_present` : `${id}.value !== undefined || ${id}_present`;
+          doc.write(`
+        const ${id}_present = ${isPresent};
+        if (!${id}.issues.length || ${id}_present) {
+          if (${id}.issues.length) {${prefixStr(id, k)}
+          }
+
+          if (${assign}) {
+            newResult[${k}] = ${id}.value;
+          }
+        }
+
+      `);
+        } else if (!isOptionalIn) {
+          doc.write(`
+        const ${id}_present = ${isPresent};
+        if (${id}.issues.length) {${prefixStr(id, k)}
+        }
+        if (!${id}_present && !${id}.issues.length) {
+          payload.issues.push({
+            code: "invalid_type",
+            expected: "nonoptional",
+            input: undefined,
+            path: [${k}]
+          });
+          if (ctx && ctx.abortEarly) {
+            payload.value = newResult;
+            return payload;
+          }
+        }
+
+        if (${id}_present) {
+          newResult[${k}] = ${id}.value;
+        }
+
+      `);
+        } else {
+          doc.write(`
+        if (${id}.issues.length) {${prefixStr(id, k)}
+        }
+      `);
+          if (optin === "defaulted") {
+            doc.write(`newResult[${k}] = ${id}.value;`);
+          } else {
+            doc.write(`
+        if (${id}.value !== undefined || ${isPresent}) {
+          newResult[${k}] = ${id}.value;
+        }
+      `);
+          }
+        }
+      }
+      doc.write(`payload.value = newResult;`);
+      doc.write(`return payload;`);
+      return doc.compile();
+    };
+    let fastpass;
+    const isObject$1 = isObject;
+    const jit = !globalConfig.jitless;
+    const allowsEval$1 = allowsEval;
+    const fastEnabled = jit && allowsEval$1.value;
+    const catchall = def.catchall;
+    let value;
+    inst._zod.parse = (payload, ctx) => {
+      value ?? (value = _normalized.value);
+      const input = payload.value;
+      if (!isObject$1(input)) {
+        payload.issues.push({
+          expected: "object",
+          code: "invalid_type",
+          input,
+          inst
+        });
+        return payload;
+      }
+      if (jit && fastEnabled && ctx?.async === false && ctx.jitless !== true) {
+        if (!fastpass)
+          fastpass = generateFastpass(def.shape);
+        payload = fastpass(payload, ctx);
+        if (!catchall)
+          return payload;
+        return handleCatchall([], input, payload, ctx, value, inst, ctx?.abortEarly === true);
+      }
+      return superParse(payload, ctx);
+    };
+  });
+  function handleUnionResults(results, final, inst, ctx) {
+    for (const result of results) {
+      if (result.issues.length === 0) {
+        final.value = result.value;
+        return final;
+      }
+    }
+    const nonaborted = results.filter((r) => !aborted(r));
+    if (nonaborted.length === 1) {
+      final.value = nonaborted[0].value;
+      return nonaborted[0];
+    }
+    final.issues.push({
+      code: "invalid_union",
+      input: final.value,
+      inst,
+      errors: results.map((result) => result.issues.map((iss) => finalizeIssue(iss, ctx, config())))
+    });
+    return final;
+  }
+  const $ZodUnion = /* @__PURE__ */ $constructor("$ZodUnion", (inst, def) => {
+    $ZodType.init(inst, def);
+    defineLazyInternal(inst, "optin", (zod) => zod.def.options.some((o) => o._zod.optin === "defaulted") ? "defaulted" : zod.def.options.some((o) => o._zod.optin !== void 0) ? "optional" : void 0);
+    defineLazyInternal(inst, "optout", (zod) => zod.def.options.some((o) => o._zod.optout === "optional") ? "optional" : void 0);
+    defineLazyInternal(inst, "values", (zod) => {
+      if (zod.def.options.every((o) => o._zod.values)) {
+        return new Set(zod.def.options.flatMap((option) => Array.from(option._zod.values)));
+      }
+      return void 0;
+    });
+    defineLazyInternal(inst, "pattern", (zod) => {
+      if (zod.def.options.every((o) => o._zod.pattern)) {
+        const patterns = zod.def.options.map((o) => o._zod.pattern);
+        return new RegExp(`^(${patterns.map((p) => cleanRegex(p.source)).join("|")})$`);
+      }
+      return void 0;
+    });
+    const first = def.options.length === 1 ? def.options[0]._zod.run : null;
+    inst._zod.parse = (payload, ctx) => {
+      if (first) {
+        return first(payload, ctx);
+      }
+      let async = false;
+      const results = [];
+      for (const option of def.options) {
+        const result = option._zod.run({
+          value: payload.value,
+          issues: []
+        }, ctx);
+        if (result instanceof Promise) {
+          results.push(result);
+          async = true;
+        } else {
+          if (result.issues.length === 0)
+            return result;
+          results.push(result);
+        }
+      }
+      if (!async)
+        return handleUnionResults(results, payload, inst, ctx);
+      return Promise.all(results).then((results2) => {
+        return handleUnionResults(results2, payload, inst, ctx);
+      });
+    };
+  });
+  function discriminatorMap(def) {
+    const map = /* @__PURE__ */ new Map();
+    for (const option of def.options) {
+      const values = option._zod.propValues?.[def.discriminator];
+      if (!values || values.size === 0)
+        throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(option)}"`);
+      for (const value of values) {
+        if (map.has(value)) {
+          if (value !== void 0)
+            throw new Error(`Duplicate discriminator value "${String(value)}"`);
+          map.set(value, null);
+        } else {
+          map.set(value, option);
+        }
+      }
+    }
+    return map;
+  }
+  const $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnion", (inst, def) => {
+    def.inclusive = false;
+    $ZodUnion.init(inst, def);
+    const _super = inst._zod.parse;
+    defineLazyInternal(inst, "propValues", (zod) => {
+      const propValues = {};
+      let undefinedCount = 0;
+      for (const option of zod.def.options) {
+        const pv = option._zod.propValues;
+        if (!pv || Object.keys(pv).length === 0)
+          throw new Error(`Invalid discriminated union option at index "${zod.def.options.indexOf(option)}"`);
+        if (pv[zod.def.discriminator]?.has(void 0))
+          undefinedCount++;
+        for (const [k, v] of Object.entries(pv)) {
+          if (!Object.prototype.hasOwnProperty.call(propValues, k)) {
+            assignProp(propValues, k, /* @__PURE__ */ new Set());
+          }
+          for (const val of v) {
+            propValues[k].add(val);
+          }
+        }
+      }
+      if (!zod.def.unionFallback && undefinedCount > 1)
+        propValues[zod.def.discriminator]?.delete(void 0);
+      return propValues;
+    });
+    def.options.forEach((option, i) => {
+      const propShape = rawShape(option._zod.def);
+      if (propShape && !Object.prototype.hasOwnProperty.call(propShape, def.discriminator)) {
+        throw new Error(`Invalid discriminated union option at index "${i}"`);
+      }
+    });
+    const disc = cached(() => discriminatorMap(def));
+    inst._zod.parse = (payload, ctx) => {
+      const input = payload.value;
+      if (!isObject(input)) {
+        payload.issues.push({
+          code: "invalid_type",
+          expected: "object",
+          input,
+          inst
+        });
+        return payload;
+      }
+      const value = input?.[def.discriminator];
+      const opt = disc.value.get(value);
+      if (opt && (value !== void 0 || ctx.direction !== "backward")) {
+        return opt._zod.run(payload, ctx);
+      }
+      if (def.unionFallback || ctx.direction === "backward") {
+        return _super(payload, ctx);
+      }
+      payload.issues.push({
+        code: "invalid_union",
+        errors: [],
+        note: "No matching discriminator",
+        discriminator: def.discriminator,
+        options: Array.from(disc.value.keys()).filter((value2) => disc.value.get(value2) !== null),
+        input,
+        path: [def.discriminator],
+        inst
+      });
+      return payload;
+    };
+  });
+  const $ZodIntersection = /* @__PURE__ */ $constructor("$ZodIntersection", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.parse = (payload, ctx) => {
+      const input = payload.value;
+      const left = def.left._zod.run({ value: input, issues: [] }, ctx);
+      const right = def.right._zod.run({ value: input, issues: [] }, ctx);
+      const async = left instanceof Promise || right instanceof Promise;
+      if (async) {
+        return Promise.all([left, right]).then(([left2, right2]) => {
+          return handleIntersectionResults(payload, left2, right2);
+        });
+      }
+      return handleIntersectionResults(payload, left, right);
+    };
+  });
+  function mergeValues(a, b) {
+    if (a === b) {
+      return { valid: true, data: a };
+    }
+    if (a instanceof Date && b instanceof Date && +a === +b) {
+      return { valid: true, data: a };
+    }
+    if (isPlainObject(a) && isPlainObject(b)) {
+      const bKeys = Object.keys(b);
+      const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
+      const newObj = { ...a, ...b };
+      if (Object.prototype.hasOwnProperty.call(newObj, "__proto__"))
+        delete newObj.__proto__;
+      for (const key of sharedKeys) {
+        if (key === "__proto__")
+          continue;
+        const sharedValue = mergeValues(a[key], b[key]);
+        if (!sharedValue.valid) {
+          return {
+            valid: false,
+            mergeErrorPath: [key, ...sharedValue.mergeErrorPath]
+          };
+        }
+        newObj[key] = sharedValue.data;
+      }
+      return { valid: true, data: newObj };
+    }
+    if (Array.isArray(a) && Array.isArray(b)) {
+      if (a.length !== b.length) {
+        return { valid: false, mergeErrorPath: [] };
+      }
+      const newArray = [];
+      for (let index = 0; index < a.length; index++) {
+        const itemA = a[index];
+        const itemB = b[index];
+        const sharedValue = mergeValues(itemA, itemB);
+        if (!sharedValue.valid) {
+          return {
+            valid: false,
+            mergeErrorPath: [index, ...sharedValue.mergeErrorPath]
+          };
+        }
+        newArray.push(sharedValue.data);
+      }
+      return { valid: true, data: newArray };
+    }
+    return { valid: false, mergeErrorPath: [] };
+  }
+  function handleIntersectionResults(result, left, right) {
+    const unrecKeys = /* @__PURE__ */ new Map();
+    let unrecIssue;
+    const keyIssues = /* @__PURE__ */ new Map();
+    const collect = (iss, side) => {
+      let keys;
+      if (iss.code === "unrecognized_keys" && !iss.path?.length) {
+        unrecIssue ?? (unrecIssue = iss);
+        keys = iss.keys;
+      } else if (iss.code === "invalid_key" && iss.origin === "record" && iss.path?.length === 1) {
+        const k = String(iss.path[0]);
+        if (!keyIssues.has(k))
+          keyIssues.set(k, iss);
+        keys = [k];
+      } else {
+        return false;
+      }
+      for (const k of keys) {
+        if (!unrecKeys.has(k))
+          unrecKeys.set(k, {});
+        unrecKeys.get(k)[side] = true;
+      }
+      return true;
+    };
+    for (const iss of left.issues) {
+      if (!collect(iss, "l"))
+        result.issues.push(iss);
+    }
+    for (const iss of right.issues) {
+      if (!collect(iss, "r"))
+        result.issues.push(iss);
+    }
+    const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
+    if (bothKeys.length) {
+      const aggregated = unrecIssue ? bothKeys.filter((k) => unrecIssue.keys.includes(k)) : [];
+      if (aggregated.length)
+        result.issues.push({ ...unrecIssue, keys: aggregated });
+      for (const k of bothKeys) {
+        if (!aggregated.includes(k) && keyIssues.has(k))
+          result.issues.push(keyIssues.get(k));
+      }
+    }
+    const merged = mergeValues(left.value, right.value);
+    if (!merged.valid) {
+      if (aborted(result))
+        return result;
+      throw new Error(`Unmergable intersection. Error path: ${JSON.stringify(merged.mergeErrorPath)}`);
+    }
+    result.value = merged.data;
+    return result;
+  }
+  const $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
+    $ZodType.init(inst, def);
+    const items = def.items;
+    const memo2 = globalConfig.memoizer;
+    memo2?.attach(inst);
+    inst._zod.parse = (payload, ctx) => {
+      const input = payload.value;
+      if (!Array.isArray(input)) {
+        payload.issues.push({
+          input,
+          inst,
+          expected: "tuple",
+          code: "invalid_type"
+        });
+        return payload;
+      }
+      payload.value = memo2 ? memo2.alloc(inst, payload, [], ctx) : [];
+      const proms = [];
+      const optinStart = getTupleOptStart(items, "optin");
+      const optoutStart = getTupleOptStart(items, "optout");
+      if (!def.rest) {
+        if (input.length < optinStart) {
+          payload.issues.push({
+            code: "too_small",
+            minimum: optinStart,
+            inclusive: true,
+            input,
+            inst,
+            origin: "array"
+          });
+          return payload;
+        }
+        if (input.length > items.length) {
+          payload.issues.push({
+            code: "too_big",
+            maximum: items.length,
+            inclusive: true,
+            input,
+            inst,
+            origin: "array"
+          });
+        }
+      }
+      const itemResults = new Array(items.length);
+      const abortEarly = def.rest ? ctx?.abortEarly : void 0;
+      let itemAborted = false;
+      for (let i = 0; i < items.length; i++) {
+        const r = items[i]._zod.run({ value: input[i], issues: [] }, ctx);
+        if (r instanceof Promise) {
+          proms.push(r.then((rr) => {
+            itemResults[i] = rr;
+          }));
+        } else {
+          itemResults[i] = r;
+          if (abortEarly && !itemAborted && r.issues.length)
+            itemAborted = aborted(r);
+        }
+      }
+      if (def.rest && !itemAborted) {
+        let i = items.length - 1;
+        const rest = input.slice(items.length);
+        let seen = payload.issues.length;
+        for (const el of rest) {
+          if (abortEarly && payload.issues.length !== seen) {
+            if (aborted(payload, seen))
+              break;
+            seen = payload.issues.length;
+          }
+          i++;
+          const result = def.rest._zod.run({ value: el, issues: [] }, ctx);
+          if (result instanceof Promise) {
+            proms.push(result.then((r) => handleTupleResult(r, payload, i)));
+          } else {
+            handleTupleResult(result, payload, i);
+          }
+        }
+      }
+      if (proms.length) {
+        return Promise.all(proms).then(() => handleTupleResults(itemResults, payload, items, input, optoutStart));
+      }
+      return handleTupleResults(itemResults, payload, items, input, optoutStart);
+    };
+  });
+  function getTupleOptStart(items, key) {
+    for (let i = items.length - 1; i >= 0; i--) {
+      const omittable = key === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
+      if (!omittable)
+        return i + 1;
+    }
+    return 0;
+  }
+  function handleTupleResult(result, final, index) {
+    if (result.issues.length) {
+      final.issues.push(...prefixIssues(index, result.issues));
+    }
+    final.value[index] = result.value;
+  }
+  function handleTupleResults(itemResults, final, items, input, optoutStart) {
+    for (let i = 0; i < items.length; i++) {
+      const r = itemResults[i];
+      const isPresent = i < input.length;
+      if (!isPresent && i >= optoutStart && items[i]._zod.optin === "optional") {
+        final.value.length = i;
+        break;
+      }
+      if (r.issues.length) {
+        if (!isPresent && i >= optoutStart) {
+          final.value.length = i;
+          break;
+        }
+        final.issues.push(...prefixIssues(i, r.issues));
+      }
+      final.value[i] = r.value;
+    }
+    for (let i = final.value.length - 1; i >= input.length; i--) {
+      if (items[i]._zod.optout === "optional" && final.value[i] === void 0) {
+        final.value.length = i;
+      } else {
+        break;
+      }
+    }
+    return final;
+  }
+  const $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
+    $ZodType.init(inst, def);
+    const memo2 = globalConfig.memoizer;
+    memo2?.attach(inst);
+    inst._zod.parse = (payload, ctx) => {
+      const input = payload.value;
+      if (!isPlainObject(input)) {
+        payload.issues.push({
+          expected: "record",
+          code: "invalid_type",
+          input,
+          inst
+        });
+        return payload;
+      }
+      const proms = [];
+      const values = def.keyType._zod.values;
+      if (values && !def.partial) {
+        payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
+        const recordKeys = /* @__PURE__ */ new Set();
+        for (const key of values) {
+          if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
+            recordKeys.add(typeof key === "number" ? key.toString() : key);
+            if (key === "__proto__")
+              continue;
+            const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+            if (keyResult instanceof Promise) {
+              throw new Error("Async schemas not supported in object keys currently");
+            }
+            if (keyResult.issues.length) {
+              payload.issues.push({
+                code: "invalid_key",
+                origin: "record",
+                issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
+                input: key,
+                path: [key],
+                inst
+              });
+              continue;
+            }
+            const outKey = keyResult.value;
+            if (outKey === "__proto__")
+              continue;
+            const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
+            if (result instanceof Promise) {
+              proms.push(result.then((result2) => {
+                if (result2.issues.length) {
+                  payload.issues.push(...prefixIssues(key, result2.issues));
+                }
+                payload.value[outKey] = result2.value;
+              }));
+            } else {
+              if (result.issues.length) {
+                payload.issues.push(...prefixIssues(key, result.issues));
+              }
+              payload.value[outKey] = result.value;
+            }
+          }
+        }
+        let unrecognized;
+        for (const key in input) {
+          if (!recordKeys.has(key)) {
+            if (def.mode === "loose") {
+              if (key === "__proto__")
+                continue;
+              payload.value[key] = input[key];
+            } else {
+              unrecognized = unrecognized ?? [];
+              unrecognized.push(key);
+            }
+          }
+        }
+        if (unrecognized && unrecognized.length > 0) {
+          payload.issues.push({
+            code: "unrecognized_keys",
+            input,
+            inst,
+            keys: unrecognized,
+            continue: true
+          });
+        }
+      } else {
+        payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
+        let unrecognized;
+        for (const key of Reflect.ownKeys(input)) {
+          if (key === "__proto__")
+            continue;
+          if (!Object.prototype.propertyIsEnumerable.call(input, key))
+            continue;
+          let keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+          if (keyResult instanceof Promise) {
+            throw new Error("Async schemas not supported in object keys currently");
+          }
+          const checkNumericKey = typeof key === "string" && number$1.test(key) && keyResult.issues.length;
+          if (checkNumericKey) {
+            const retryResult = def.keyType._zod.run({ value: Number(key), issues: [] }, ctx);
+            if (retryResult instanceof Promise) {
+              throw new Error("Async schemas not supported in object keys currently");
+            }
+            if (retryResult.issues.length === 0) {
+              keyResult = retryResult;
+            }
+          }
+          if (keyResult.issues.length) {
+            if (def.mode === "loose") {
+              payload.value[key] = input[key];
+            } else if (values) {
+              unrecognized = unrecognized ?? [];
+              unrecognized.push(key);
+            } else {
+              payload.issues.push({
+                code: "invalid_key",
+                origin: "record",
+                issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
+                input: key,
+                path: [key],
+                inst
+              });
+            }
+            continue;
+          }
+          const outKey = keyResult.value;
+          if (outKey === "__proto__")
+            continue;
+          const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
+          if (result instanceof Promise) {
+            proms.push(result.then((result2) => {
+              if (result2.issues.length) {
+                payload.issues.push(...prefixIssues(key, result2.issues));
+              }
+              payload.value[outKey] = result2.value;
+            }));
+          } else {
+            if (result.issues.length) {
+              payload.issues.push(...prefixIssues(key, result.issues));
+            }
+            payload.value[outKey] = result.value;
+          }
+        }
+        if (unrecognized && unrecognized.length > 0) {
+          payload.issues.push({
+            code: "unrecognized_keys",
+            input,
+            inst,
+            keys: unrecognized,
+            continue: true
+          });
+        }
+      }
+      if (proms.length) {
+        return Promise.all(proms).then(() => payload);
+      }
+      return payload;
+    };
+  });
+  const $ZodEnum = /* @__PURE__ */ $constructor("$ZodEnum", (inst, def) => {
+    $ZodType.init(inst, def);
+    const values = getEnumValues(def.entries);
+    const valuesSet = new Set(values);
+    inst._zod.values = valuesSet;
+    defineLazyInternal(inst, "pattern", (zod) => {
+      const patternValues = getEnumValues(zod.def.entries).filter((k) => propertyKeyTypes.has(typeof k));
+      return new RegExp(patternValues.length ? `^(${patternValues.map((o) => escapeRegex(o.toString())).join("|")})$` : "^[^\\s\\S]$");
+    });
+    inst._zod.parse = (payload, _ctx) => {
+      const input = payload.value;
+      if (valuesSet.has(input)) {
+        return payload;
+      }
+      payload.issues.push({
+        code: "invalid_value",
+        values,
+        input,
+        inst
+      });
+      return payload;
+    };
+  });
+  const $ZodLiteral = /* @__PURE__ */ $constructor("$ZodLiteral", (inst, def) => {
+    $ZodType.init(inst, def);
+    const values = new Set(def.values);
+    inst._zod.values = values;
+    defineLazyInternal(inst, "pattern", (zod) => {
+      const vals = zod.def.values;
+      return new RegExp(vals.length ? `^(${vals.map((o) => typeof o === "string" ? escapeRegex(o) : o ? escapeRegex(o.toString()) : String(o)).join("|")})$` : "^[^\\s\\S]$");
+    });
+    inst._zod.parse = (payload, _ctx) => {
+      const input = payload.value;
+      if (values.has(input)) {
+        return payload;
+      }
+      payload.issues.push({
+        code: "invalid_value",
+        values: def.values,
+        input,
+        inst
+      });
+      return payload;
+    };
+  });
+  const $ZodTransform = /* @__PURE__ */ $constructor("$ZodTransform", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.optin = "optional";
+    globalConfig.memoizer?.guard(inst);
+    inst._zod.parse = (payload, ctx) => {
+      if (ctx.direction === "backward") {
+        throw new $ZodEncodeError(inst.constructor.name);
+      }
+      const _out = def.transform(payload.value, payload);
+      if (ctx.async) {
+        const output = _out instanceof Promise ? _out : Promise.resolve(_out);
+        return output.then((output2) => {
+          payload.value = output2;
+          return payload;
+        });
+      }
+      if (_out instanceof Promise) {
+        throw new $ZodAsyncError();
+      }
+      payload.value = _out;
+      return payload;
+    };
+  });
+  function handleOptionalResult(payload, result) {
+    payload.value = result.issues.length ? void 0 : result.value;
+    return payload;
+  }
+  const $ZodOptional = /* @__PURE__ */ $constructor("$ZodOptional", (inst, def) => {
+    $ZodType.init(inst, def);
+    defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional");
+    inst._zod.optout = "optional";
+    defineLazyInternal(inst, "values", (zod) => {
+      const values = zod.def.innerType._zod.values;
+      return values ? /* @__PURE__ */ new Set([...values, void 0]) : void 0;
+    });
+    defineLazyInternal(inst, "pattern", (zod) => {
+      const pattern = zod.def.innerType._zod.pattern;
+      return pattern ? new RegExp(`^(${cleanRegex(pattern.source)})?$`) : void 0;
+    });
+    inst._zod.parse = (payload, ctx) => {
+      if (payload.value === void 0) {
+        if (def.innerType._zod.optin !== "defaulted")
+          return payload;
+        const result = def.innerType._zod.run({ value: payload.value, issues: [] }, ctx);
+        if (result instanceof Promise)
+          return result.then((result2) => handleOptionalResult(payload, result2));
+        return handleOptionalResult(payload, result);
+      }
+      return def.innerType._zod.run(payload, ctx);
+    };
+  });
+  const $ZodExactOptional = /* @__PURE__ */ $constructor("$ZodExactOptional", (inst, def) => {
+    $ZodOptional.init(inst, def);
+    defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
+    defineLazyInternal(inst, "pattern", (zod) => zod.def.innerType._zod.pattern);
+    inst._zod.parse = (payload, ctx) => {
+      return def.innerType._zod.run(payload, ctx);
+    };
+  });
+  const $ZodNullable = /* @__PURE__ */ $constructor("$ZodNullable", (inst, def) => {
+    $ZodType.init(inst, def);
+    defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin);
+    defineLazyInternal(inst, "optout", (zod) => zod.def.innerType._zod.optout);
+    defineLazyInternal(inst, "pattern", (zod) => {
+      const pattern = zod.def.innerType._zod.pattern;
+      return pattern ? new RegExp(`^(${cleanRegex(pattern.source)}|null)$`) : void 0;
+    });
+    defineLazyInternal(inst, "values", (zod) => {
+      return zod.def.innerType._zod.values ? /* @__PURE__ */ new Set([...zod.def.innerType._zod.values, null]) : void 0;
+    });
+    inst._zod.parse = (payload, ctx) => {
+      if (payload.value === null)
+        return payload;
+      return def.innerType._zod.run(payload, ctx);
+    };
+  });
+  const $ZodDefault = /* @__PURE__ */ $constructor("$ZodDefault", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.optin = "defaulted";
+    defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
+    inst._zod.parse = (payload, ctx) => {
+      if (ctx.direction === "backward") {
+        return def.innerType._zod.run(payload, ctx);
+      }
+      if (payload.value === void 0) {
+        payload.value = def.defaultValue;
+        return payload;
+      }
+      const result = def.innerType._zod.run(payload, ctx);
+      if (result instanceof Promise) {
+        return result.then((result2) => handleDefaultResult(result2, def));
+      }
+      return handleDefaultResult(result, def);
+    };
+  });
+  function handleDefaultResult(payload, def) {
+    if (payload.value === void 0) {
+      payload.value = def.defaultValue;
+    }
+    return payload;
+  }
+  const $ZodPrefault = /* @__PURE__ */ $constructor("$ZodPrefault", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.optin = "defaulted";
+    defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
+    inst._zod.parse = (payload, ctx) => {
+      if (ctx.direction === "backward") {
+        return def.innerType._zod.run(payload, ctx);
+      }
+      if (payload.value === void 0) {
+        payload.value = def.defaultValue;
+      }
+      return def.innerType._zod.run(payload, ctx);
+    };
+  });
+  const $ZodNonOptional = /* @__PURE__ */ $constructor("$ZodNonOptional", (inst, def) => {
+    $ZodType.init(inst, def);
+    defineLazyInternal(inst, "values", (zod) => {
+      const v = zod.def.innerType._zod.values;
+      return v ? new Set([...v].filter((x) => x !== void 0)) : void 0;
+    });
+    inst._zod.parse = (payload, ctx) => {
+      const result = def.innerType._zod.run(payload, ctx);
+      if (result instanceof Promise) {
+        return result.then((result2) => handleNonOptionalResult(result2, inst));
+      }
+      return handleNonOptionalResult(result, inst);
+    };
+  });
+  function handleNonOptionalResult(payload, inst) {
+    if (!payload.issues.length && payload.value === void 0) {
+      payload.issues.push({
+        code: "invalid_type",
+        expected: "nonoptional",
+        input: payload.value,
+        inst
+      });
+    }
+    return payload;
+  }
+  function handleCatchResult(payload, result, def, ctx) {
+    if (!result.issues.length) {
+      payload.value = result.value;
+      if (result.memo)
+        payload.memo = true;
+      return payload;
+    }
+    payload.value = def.catchValue({
+      ...result,
+      value: payload.value,
+      error: {
+        issues: result.issues.map((iss) => finalizeIssue(iss, ctx, config()))
+      },
+      input: payload.value
+    });
+    return payload;
+  }
+  const $ZodCatch = /* @__PURE__ */ $constructor("$ZodCatch", (inst, def) => {
+    $ZodType.init(inst, def);
+    defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional");
+    defineLazyInternal(inst, "optout", (zod) => zod.def.innerType._zod.optout);
+    defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
+    inst._zod.parse = (payload, ctx) => {
+      if (ctx.direction === "backward") {
+        return def.innerType._zod.run(payload, ctx);
+      }
+      const result = def.innerType._zod.run({ value: payload.value, issues: [] }, ctx);
+      if (result instanceof Promise) {
+        return result.then((result2) => handleCatchResult(payload, result2, def, ctx));
+      }
+      return handleCatchResult(payload, result, def, ctx);
+    };
+  });
+  const $ZodPipe = /* @__PURE__ */ $constructor("$ZodPipe", (inst, def) => {
+    $ZodType.init(inst, def);
+    defineLazyInternal(inst, "values", (zod) => zod.def.in._zod.values);
+    defineLazyInternal(inst, "optin", (zod) => zod.def.in._zod.optin);
+    defineLazyInternal(inst, "optout", (zod) => zod.def.out._zod.optout);
+    defineLazyInternal(inst, "propValues", (zod) => zod.def.in._zod.propValues);
+    inst._zod.parse = (payload, ctx) => {
+      if (ctx.direction === "backward") {
+        const right = def.out._zod.run(payload, ctx);
+        if (right instanceof Promise) {
+          return right.then((right2) => handlePipeResult(right2, def.in, ctx));
+        }
+        return handlePipeResult(right, def.in, ctx);
+      }
+      const left = def.in._zod.run(payload, ctx);
+      if (left instanceof Promise) {
+        return left.then((left2) => handlePipeResult(left2, def.out, ctx));
+      }
+      return handlePipeResult(left, def.out, ctx);
+    };
+  });
+  function handlePipeResult(left, next, ctx) {
+    if (left.issues.some((iss) => iss.code !== "unrecognized_keys")) {
+      left.aborted = true;
+      return left;
+    }
+    return next._zod.run({ value: left.value, issues: left.issues }, ctx);
+  }
+  const $ZodReadonly = /* @__PURE__ */ $constructor("$ZodReadonly", (inst, def) => {
+    $ZodType.init(inst, def);
+    defineLazyInternal(inst, "propValues", (zod) => zod.def.innerType._zod.propValues);
+    defineLazyInternal(inst, "values", (zod) => zod.def.innerType._zod.values);
+    defineLazyInternal(inst, "optin", (zod) => zod.def.innerType?._zod?.optin);
+    defineLazyInternal(inst, "optout", (zod) => zod.def.innerType?._zod?.optout);
+    inst._zod.parse = (payload, ctx) => {
+      if (ctx.direction === "backward") {
+        return def.innerType._zod.run(payload, ctx);
+      }
+      const result = def.innerType._zod.run(payload, ctx);
+      if (result instanceof Promise) {
+        return result.then(handleReadonlyResult);
+      }
+      return handleReadonlyResult(result);
+    };
+  });
+  function handleReadonlyResult(payload) {
+    if (!payload.memo)
+      payload.value = Object.freeze(payload.value);
+    return payload;
+  }
+  const $ZodLazy = /* @__PURE__ */ $constructor("$ZodLazy", (inst, def) => {
+    $ZodType.init(inst, def);
+    defineLazy(inst._zod, "innerType", () => {
+      const d = def;
+      if (!d._cachedInner)
+        d._cachedInner = def.getter();
+      return d._cachedInner;
+    });
+    defineLazyInternal(inst, "pattern", (zod) => zod.innerType?._zod?.pattern);
+    defineLazyInternal(inst, "propValues", (zod) => zod.innerType?._zod?.propValues);
+    defineLazyInternal(inst, "optin", (zod) => zod.innerType?._zod?.optin ?? void 0);
+    defineLazyInternal(inst, "optout", (zod) => zod.innerType?._zod?.optout ?? void 0);
+    inst._zod.parse = (payload, ctx) => {
+      const inner = inst._zod.innerType;
+      return inner._zod.run(payload, ctx);
+    };
+  });
+  const $ZodCustom = /* @__PURE__ */ $constructor("$ZodCustom", (inst, def) => {
+    $ZodCheck.init(inst, def);
+    $ZodType.init(inst, def);
+    inst._zod.parse = (payload, _) => {
+      return payload;
+    };
+    inst._zod.check = (payload) => {
+      const input = payload.value;
+      const r = def.fn(input);
+      if (r instanceof Promise) {
+        return r.then((r2) => handleRefineResult(r2, payload, input, inst));
+      }
+      handleRefineResult(r, payload, input, inst);
+      return;
+    };
+  });
+  function handleRefineResult(result, payload, input, inst) {
+    if (!result) {
+      const _iss = {
+        code: "custom",
+        input,
+        inst,
+        // incorporates params.error into issue reporting
+        path: [...inst._zod.def.path ?? []],
+        // incorporates params.error into issue reporting
+        continue: !inst._zod.def.abort
+        // params: inst._zod.def.params,
+      };
+      if (inst._zod.def.params)
+        _iss.params = inst._zod.def.params;
+      payload.issues.push(issue(_iss));
+    }
+  }
+  class $ZodCyclicError extends Error {
+    constructor() {
+      super(`Cannot parse a reference cycle that closes through a transform`);
+      this.name = "ZodCyclicError";
+    }
+  }
+  const STATE = "~memo";
+  const NO_ISSUES = [];
+  function isRef(value) {
+    return value !== null && typeof value === "object";
+  }
+  function cloneIssues(issues) {
+    return issues.map((iss) => iss.path ? { ...iss, path: iss.path.slice() } : { ...iss });
+  }
+  const recursive = /* @__PURE__ */ new WeakMap();
+  const NONE = 0;
+  const ASSUMED = 1;
+  const PROVEN = 2;
+  function isRecursive(inst, stack, resolve) {
+    const cached2 = recursive.get(inst);
+    if (cached2 !== void 0)
+      return cached2 ? PROVEN : NONE;
+    if (stack.has(inst))
+      return PROVEN;
+    stack.add(inst);
+    let result = NONE;
+    const check = (child) => {
+      if (result !== PROVEN && child?._zod) {
+        const answer = isRecursive(child, stack);
+        if (answer > result)
+          result = answer;
+      }
+    };
+    const shape = (sh, spread) => {
+      let answer = NONE;
+      for (const key of Reflect.ownKeys(sh)) {
+        const desc = Object.getOwnPropertyDescriptor(sh, key);
+        if (!desc.enumerable)
+          continue;
+        const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack) : NONE;
+        if (child > answer)
+          answer = child;
+      }
+      return answer;
+    };
+    const merge2 = (answer) => {
+      if (answer > result)
+        result = answer;
+    };
+    const def = inst._zod.def;
+    const kind = def.type;
+    switch (kind) {
+      case "object": {
+        const raw = rawShape(def);
+        merge2(raw ? shape(raw) : ASSUMED);
+        check(def.catchall);
+        break;
+      }
+      case "array":
+        check(def.element);
+        break;
+      case "tuple":
+        for (const el of def.items)
+          check(el);
+        check(def.rest);
+        break;
+      case "record":
+      case "map":
+        check(def.keyType);
+        check(def.valueType);
+        break;
+      case "set":
+        check(def.valueType);
+        break;
+      case "union":
+        for (const el of def.options)
+          check(el);
+        break;
+      case "intersection":
+        check(def.left);
+        check(def.right);
+        break;
+      case "optional":
+      case "nullable":
+      case "default":
+      case "prefault":
+      case "catch":
+      case "readonly":
+      case "nonoptional":
+      case "promise":
+      case "success":
+        check(def.innerType);
+        break;
+      case "pipe":
+        check(def.in);
+        check(def.out);
+        break;
+      case "function":
+        check(def.input);
+        check(def.output);
+        break;
+      // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
+      case "lazy": {
+        const inner = def._cachedInner ?? void 0;
+        merge2(inner ? isRecursive(inner, stack) : ASSUMED);
+        break;
+      }
+      // a leaf by choice: `parts` are regex fragments, not data positions
+      case "template_literal":
+      // leaves
+      case "string":
+      case "number":
+      case "int":
+      case "boolean":
+      case "bigint":
+      case "symbol":
+      case "undefined":
+      case "null":
+      case "void":
+      case "never":
+      case "any":
+      case "unknown":
+      case "date":
+      case "nan":
+      case "enum":
+      case "literal":
+      case "file":
+      case "transform":
+      case "custom":
+        break;
+      default: {
+        for (const key in def) {
+          const desc = Object.getOwnPropertyDescriptor(def, key);
+          if (!desc || desc.get)
+            continue;
+          const value = desc.value;
+          if (!value || typeof value !== "object")
+            continue;
+          if (value._zod)
+            check(value);
+          else if (Array.isArray(value))
+            for (const el of value)
+              check(el);
+        }
+      }
+    }
+    stack.delete(inst);
+    return settle(inst, result);
+  }
+  function settle(inst, answer) {
+    if (answer !== ASSUMED)
+      recursive.set(inst, answer === PROVEN);
+    return answer;
+  }
+  function bucketFor(state, inst) {
+    let bucket = state.buckets.get(inst);
+    if (!bucket) {
+      bucket = /* @__PURE__ */ new WeakMap();
+      state.buckets.set(inst, bucket);
+    }
+    return bucket;
+  }
+  let handoff;
+  const open = [];
+  const memo = {
+    alloc(_inst, payload, empty) {
+      const bucket = handoff;
+      if (!bucket)
+        return empty;
+      handoff = void 0;
+      const entry = { value: empty, issues: null };
+      bucket.set(payload.value, entry);
+      open.push(entry);
+      return empty;
+    },
+    guard(inst) {
+      var _a2;
+      (_a2 = inst._zod).deferred ?? (_a2.deferred = []);
+      inst._zod.deferred.push(() => {
+        const base = inst._zod.parse;
+        const wrapped = (payload, ctx) => {
+          if (ctx.direction !== "backward" && isBackEdge(ctx, payload.value))
+            throw new $ZodCyclicError();
+          return base(payload, ctx);
+        };
+        inst._zod.parse = wrapped;
+        if (inst._zod.run === base)
+          inst._zod.run = wrapped;
+      });
+    },
+    attach(inst) {
+      var _a2;
+      let isRecursiveInst;
+      let rechecked = false;
+      let lastCtx;
+      let lastBucket;
+      (_a2 = inst._zod).deferred ?? (_a2.deferred = []);
+      inst._zod.deferred.push(() => {
+        const base = inst._zod.parse;
+        const wrapped = (payload, ctx) => {
+          if (isRecursiveInst === void 0) {
+            const walked = isRecursive(inst, /* @__PURE__ */ new Set());
+            if (walked === NONE) {
+              inst._zod.parse = base;
+              if (inst._zod.run === wrapped)
+                inst._zod.run = base;
+              return base(payload, ctx);
+            }
+            if (walked === PROVEN || rechecked)
+              isRecursiveInst = true;
+            else
+              rechecked = true;
+          }
+          const input = payload.value;
+          if (!isRef(input))
+            return base(payload, ctx);
+          let state = ctx[STATE];
+          if (!state) {
+            state = { buckets: /* @__PURE__ */ new WeakMap(), backEdges: void 0 };
+            ctx[STATE] = state;
+          }
+          let bucket;
+          if (lastCtx === ctx) {
+            bucket = lastBucket;
+          } else {
+            bucket = bucketFor(state, inst);
+            lastCtx = ctx;
+            lastBucket = bucket;
+          }
+          const hit = bucket.get(input);
+          if (hit) {
+            payload.value = hit.value;
+            if (hit.issues) {
+              if (hit.issues.length)
+                payload.issues.push(...cloneIssues(hit.issues));
+            } else {
+              payload.memo = true;
+              state.backEdges ?? (state.backEdges = /* @__PURE__ */ new WeakSet());
+              state.backEdges.add(hit.value);
+            }
+            return payload;
+          }
+          handoff = bucket;
+          const depth = open.length;
+          const result = base(payload, ctx);
+          handoff = void 0;
+          const entry = open.length > depth ? open.pop() : void 0;
+          if (result instanceof Promise) {
+            return result.then((r) => {
+              if (entry)
+                entry.issues = r.issues.length ? cloneIssues(r.issues) : NO_ISSUES;
+              return r;
+            });
+          }
+          if (entry)
+            entry.issues = result.issues.length ? cloneIssues(result.issues) : NO_ISSUES;
+          return result;
+        };
+        inst._zod.parse = wrapped;
+        if (inst._zod.run === base)
+          inst._zod.run = wrapped;
+      });
+    }
+  };
+  function memoizer() {
+    return memo;
+  }
+  function isBackEdge(ctx, value) {
+    const backEdges = ctx[STATE]?.backEdges;
+    return backEdges !== void 0 && isRef(value) && backEdges.has(value);
+  }
+  const error = () => {
+    const Sizable = {
+      string: { unit: "characters", verb: "to have" },
+      file: { unit: "bytes", verb: "to have" },
+      array: { unit: "items", verb: "to have" },
+      set: { unit: "items", verb: "to have" },
+      map: { unit: "entries", verb: "to have" }
+    };
+    function getSizing(origin) {
+      return Sizable[origin] ?? null;
+    }
+    const FormatDictionary = {
+      regex: "input",
+      email: "email address",
+      url: "URL",
+      emoji: "emoji",
+      uuid: "UUID",
+      uuidv4: "UUIDv4",
+      uuidv6: "UUIDv6",
+      nanoid: "nanoid",
+      guid: "GUID",
+      cuid: "cuid",
+      cuid2: "cuid2",
+      ulid: "ULID",
+      xid: "XID",
+      ksuid: "KSUID",
+      datetime: "ISO datetime",
+      date: "ISO date",
+      time: "ISO time",
+      duration: "ISO duration",
+      ipv4: "IPv4 address",
+      ipv6: "IPv6 address",
+      mac: "MAC address",
+      cidrv4: "IPv4 range",
+      cidrv6: "IPv6 range",
+      base64: "base64-encoded string",
+      base64url: "base64url-encoded string",
+      json_string: "JSON string",
+      e164: "E.164 number",
+      currency_code: "currency code",
+      credit_card: "credit card number",
+      iban: "IBAN",
+      jwt: "JWT",
+      template_literal: "input"
+    };
+    const TypeDictionary = {
+      // Compatibility: "nan" -> "NaN" for display
+      nan: "NaN"
+      // All other type names omitted - they fall back to raw values via ?? operator
+    };
+    function getTypeName(type, input) {
+      if (type === "number" && typeof input === "number" && !Number.isFinite(input)) {
+        return String(input);
+      }
+      return TypeDictionary[type] ?? type;
+    }
+    return (issue2) => {
+      switch (issue2.code) {
+        case "invalid_type": {
+          const expected = getTypeName(issue2.expected);
+          const receivedType = parsedType(issue2.input);
+          const received = getTypeName(receivedType, issue2.input);
+          return `Invalid input: expected ${expected}, received ${received}`;
+        }
+        case "invalid_value":
+          if (issue2.values.length === 1)
+            return `Invalid input: expected ${stringifyPrimitive(issue2.values[0])}`;
+          return `Invalid option: expected one of ${joinValues(issue2.values, "|")}`;
+        case "too_big": {
+          const adj = issue2.exact ? "exactly " : issue2.inclusive ? "<=" : "<";
+          const sizing = getSizing(issue2.origin);
+          if (sizing)
+            return `Too big: expected ${issue2.origin ?? "value"} to have ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elements"}`;
+          return `Too big: expected ${issue2.origin ?? "value"} to be ${adj}${issue2.maximum.toString()}`;
+        }
+        case "too_small": {
+          const adj = issue2.exact ? "exactly " : issue2.inclusive ? ">=" : ">";
+          const sizing = getSizing(issue2.origin);
+          if (sizing) {
+            return `Too small: expected ${issue2.origin} to have ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+          }
+          return `Too small: expected ${issue2.origin} to be ${adj}${issue2.minimum.toString()}`;
+        }
+        case "invalid_format": {
+          const _issue = issue2;
+          if (_issue.format === "starts_with") {
+            return `Invalid string: must start with "${_issue.prefix}"`;
+          }
+          if (_issue.format === "ends_with")
+            return `Invalid string: must end with "${_issue.suffix}"`;
+          if (_issue.format === "includes")
+            return `Invalid string: must include "${_issue.includes}"`;
+          if (_issue.format === "regex")
+            return `Invalid string: must match pattern ${_issue.pattern}`;
+          return `Invalid ${FormatDictionary[_issue.format] ?? issue2.format}`;
+        }
+        case "not_multiple_of":
+          return `Invalid number: must be a multiple of ${issue2.divisor}`;
+        case "unrecognized_keys":
+          return `Unrecognized key${issue2.keys.length > 1 ? "s" : ""}: ${joinValues(issue2.keys, ", ")}`;
+        case "invalid_key":
+          return `Invalid key in ${issue2.origin}`;
+        case "invalid_union":
+          if (issue2.options && Array.isArray(issue2.options) && issue2.options.length > 0) {
+            const opts = issue2.options.map((o) => `'${o}'`).join(" | ");
+            return `Invalid discriminator value. Expected ${opts}`;
+          }
+          if (issue2.inclusive === false) {
+            return "Invalid input: more than one option matched";
+          }
+          return "Invalid input";
+        case "invalid_element":
+          return `Invalid value in ${issue2.origin}`;
+        default:
+          return `Invalid input`;
+      }
+    };
+  };
+  function en() {
+    return {
+      localeError: error()
+    };
+  }
+  var _a;
+  class $ZodRegistry {
+    constructor() {
+      this._map = /* @__PURE__ */ new WeakMap();
+      this._idmap = /* @__PURE__ */ new Map();
+    }
+    add(schema, ..._meta) {
+      const meta = _meta[0];
+      this._map.set(schema, meta);
+      if (meta && typeof meta === "object" && "id" in meta) {
+        this._idmap.set(meta.id, schema);
+      }
+      return this;
+    }
+    clear() {
+      this._map = /* @__PURE__ */ new WeakMap();
+      this._idmap = /* @__PURE__ */ new Map();
+      return this;
+    }
+    remove(schema) {
+      const meta = this._map.get(schema);
+      if (meta && typeof meta === "object" && "id" in meta) {
+        this._idmap.delete(meta.id);
+      }
+      this._map.delete(schema);
+      return this;
+    }
+    get(schema) {
+      const p = schema._zod.parent;
+      if (p) {
+        const pm = { ...this.get(p) ?? {} };
+        delete pm.id;
+        const f = { ...pm, ...this._map.get(schema) };
+        return Object.keys(f).length ? f : void 0;
+      }
+      return this._map.get(schema);
+    }
+    has(schema) {
+      return this._map.has(schema);
+    }
+  }
+  function registry() {
+    return new $ZodRegistry();
+  }
+  (_a = globalThis).__zod_globalRegistry ?? (_a.__zod_globalRegistry = registry());
+  const globalRegistry = globalThis.__zod_globalRegistry;
+  function snapshotChecks(def) {
+    if (def.checks)
+      def.checks = [...def.checks];
+    return def;
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _string(Class, params) {
+    return new Class(snapshotChecks({ type: "string", ...normalizeParams(params) }));
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _email(Class, params) {
+    return new Class({
+      type: "string",
+      format: "email",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _guid(Class, params) {
+    return new Class({
+      type: "string",
+      format: "guid",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _uuid(Class, params) {
+    return new Class({
+      type: "string",
+      format: "uuid",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _uuidv4(Class, params) {
+    return new Class({
+      type: "string",
+      format: "uuid",
+      check: "string_format",
+      abort: false,
+      version: "v4",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _uuidv6(Class, params) {
+    return new Class({
+      type: "string",
+      format: "uuid",
+      check: "string_format",
+      abort: false,
+      version: "v6",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _uuidv7(Class, params) {
+    return new Class({
+      type: "string",
+      format: "uuid",
+      check: "string_format",
+      abort: false,
+      version: "v7",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _url(Class, params) {
+    return new Class({
+      type: "string",
+      format: "url",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _emoji(Class, params) {
+    return new Class({
+      type: "string",
+      format: "emoji",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _nanoid(Class, params) {
+    return new Class({
+      type: "string",
+      format: "nanoid",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _cuid(Class, params) {
+    return new Class({
+      type: "string",
+      format: "cuid",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _cuid2(Class, params) {
+    return new Class({
+      type: "string",
+      format: "cuid2",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _ulid(Class, params) {
+    return new Class({
+      type: "string",
+      format: "ulid",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _xid(Class, params) {
+    return new Class({
+      type: "string",
+      format: "xid",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _ksuid(Class, params) {
+    return new Class({
+      type: "string",
+      format: "ksuid",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _ipv4(Class, params) {
+    return new Class({
+      type: "string",
+      format: "ipv4",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _ipv6(Class, params) {
+    return new Class({
+      type: "string",
+      format: "ipv6",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _cidrv4(Class, params) {
+    return new Class({
+      type: "string",
+      format: "cidrv4",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _cidrv6(Class, params) {
+    return new Class({
+      type: "string",
+      format: "cidrv6",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _base64(Class, params) {
+    return new Class({
+      type: "string",
+      format: "base64",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _base64url(Class, params) {
+    return new Class({
+      type: "string",
+      format: "base64url",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _e164(Class, params) {
+    return new Class({
+      type: "string",
+      format: "e164",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _jwt(Class, params) {
+    return new Class({
+      type: "string",
+      format: "jwt",
+      check: "string_format",
+      abort: false,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _isoDateTime(Class, params) {
+    return new Class({
+      type: "string",
+      format: "datetime",
+      check: "string_format",
+      offset: false,
+      local: false,
+      precision: null,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _isoDate(Class, params) {
+    return new Class({
+      type: "string",
+      format: "date",
+      check: "string_format",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _isoTime(Class, params) {
+    return new Class({
+      type: "string",
+      format: "time",
+      check: "string_format",
+      precision: null,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _isoDuration(Class, params) {
+    return new Class({
+      type: "string",
+      format: "duration",
+      check: "string_format",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _number(Class, params) {
+    return new Class(snapshotChecks({ type: "number", checks: [], ...normalizeParams(params) }));
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _int(Class, params) {
+    return new Class({
+      type: "number",
+      check: "number_format",
+      abort: false,
+      format: "safeint",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _boolean(Class, params) {
+    return new Class({
+      type: "boolean",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _null$1(Class, params) {
+    return new Class({
+      type: "null",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _unknown(Class) {
+    return new Class({
+      type: "unknown"
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _never(Class, params) {
+    return new Class({
+      type: "never",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _lt(value, params) {
+    return new $ZodCheckLessThan({
+      check: "less_than",
+      ...normalizeParams(params),
+      value,
+      inclusive: false
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _lte(value, params) {
+    return new $ZodCheckLessThan({
+      check: "less_than",
+      ...normalizeParams(params),
+      value,
+      inclusive: true
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _gt(value, params) {
+    return new $ZodCheckGreaterThan({
+      check: "greater_than",
+      ...normalizeParams(params),
+      value,
+      inclusive: false
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _gte(value, params) {
+    return new $ZodCheckGreaterThan({
+      check: "greater_than",
+      ...normalizeParams(params),
+      value,
+      inclusive: true
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _multipleOf(value, params) {
+    return new $ZodCheckMultipleOf({
+      check: "multiple_of",
+      ...normalizeParams(params),
+      value
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _maxLength(maximum, params) {
+    const ch = new $ZodCheckMaxLength({
+      check: "max_length",
+      ...normalizeParams(params),
+      maximum
+    });
+    return ch;
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _minLength(minimum, params) {
+    return new $ZodCheckMinLength({
+      check: "min_length",
+      ...normalizeParams(params),
+      minimum
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _length(length, params) {
+    return new $ZodCheckLengthEquals({
+      check: "length_equals",
+      ...normalizeParams(params),
+      length
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _regex(pattern, params) {
+    return new $ZodCheckRegex({
+      check: "string_format",
+      format: "regex",
+      ...normalizeParams(params),
+      pattern
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _lowercase(params) {
+    return new $ZodCheckLowerCase({
+      check: "string_format",
+      format: "lowercase",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _uppercase(params) {
+    return new $ZodCheckUpperCase({
+      check: "string_format",
+      format: "uppercase",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _includes(includes, params) {
+    return new $ZodCheckIncludes({
+      check: "string_format",
+      format: "includes",
+      ...normalizeParams(params),
+      includes
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _startsWith(prefix, params) {
+    return new $ZodCheckStartsWith({
+      check: "string_format",
+      format: "starts_with",
+      ...normalizeParams(params),
+      prefix
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _endsWith(suffix, params) {
+    return new $ZodCheckEndsWith({
+      check: "string_format",
+      format: "ends_with",
+      ...normalizeParams(params),
+      suffix
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _properties(shape, params) {
+    return new $ZodCheckProperties({
+      check: "properties",
+      shape,
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _overwrite(tx) {
+    return new $ZodCheckOverwrite({
+      check: "overwrite",
+      tx
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _normalize(form) {
+    return /* @__PURE__ */ _overwrite((input) => input.normalize(form));
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _trim() {
+    return /* @__PURE__ */ _overwrite((input) => input.trim());
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _toLowerCase() {
+    return /* @__PURE__ */ _overwrite((input) => input.toLowerCase());
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _toUpperCase() {
+    return /* @__PURE__ */ _overwrite((input) => input.toUpperCase());
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _slugify() {
+    return /* @__PURE__ */ _overwrite((input) => slugify(input));
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _array(Class, element, params) {
+    return new Class({
+      type: "array",
+      element,
+      // get element() {
+      //   return element;
+      // },
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _refine(Class, fn, _params) {
+    const schema = new Class({
+      type: "custom",
+      check: "custom",
+      fn,
+      ...normalizeParams(_params)
+    });
+    return schema;
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _superRefine(fn, params) {
+    const ch = /* @__PURE__ */ _check((payload) => {
+      payload.addIssue = (issue$1) => {
+        if (typeof issue$1 === "string") {
+          payload.issues.push(issue(issue$1, payload.value, ch._zod.def));
+        } else {
+          const _issue = issue$1;
+          if (_issue.fatal)
+            _issue.continue = false;
+          _issue.code ?? (_issue.code = "custom");
+          if (!("input" in _issue))
+            _issue.input = payload.value;
+          _issue.inst ?? (_issue.inst = ch);
+          _issue.continue ?? (_issue.continue = !ch._zod.def.abort);
+          payload.issues.push(issue(_issue));
+        }
+      };
+      return fn(payload.value, payload);
+    }, params);
+    return ch;
+  }
+  // @__NO_SIDE_EFFECTS__
+  function _check(fn, params) {
+    const ch = new $ZodCheck({
+      check: "custom",
+      ...normalizeParams(params)
+    });
+    ch._zod.check = fn;
+    return ch;
+  }
+  function assignProps(target, ...sources) {
+    for (const source of sources) {
+      for (const key of Reflect.ownKeys(source)) {
+        if (Object.prototype.propertyIsEnumerable.call(source, key)) {
+          assignProp(target, key, source[key]);
+        }
+      }
+    }
+    return target;
+  }
+  function initializeContext(params) {
+    let target = params?.target ?? "draft-2020-12";
+    if (target === "draft-4")
+      target = "draft-04";
+    if (target === "draft-7")
+      target = "draft-07";
+    return {
+      processors: params.processors ?? {},
+      metadataRegistry: params?.metadata ?? globalRegistry,
+      target,
+      unrepresentable: params?.unrepresentable ?? "throw",
+      override: params?.override ?? (() => {
+      }),
+      io: params?.io ?? "output",
+      counter: 0,
+      seen: /* @__PURE__ */ new Map(),
+      sharedDefsExtractedFor: void 0,
+      sharedEmitDoneFor: void 0,
+      cycles: params?.cycles ?? "ref",
+      reused: params?.reused ?? "inline",
+      intersections: [],
+      deferred: [],
+      external: params?.external ?? void 0
+    };
+  }
+  function handleUnrepresentable(schema, ctx, json2, params, message) {
+    const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema, path: params.path, message }) : ctx.unrepresentable;
+    if (result === "any")
+      return false;
+    if (result === void 0 || result === "throw")
+      throw new Error(message);
+    Object.assign(json2, result);
+    return true;
+  }
+  function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
+    var _a2;
+    const def = schema._zod.def;
+    const seen = ctx.seen.get(schema);
+    if (seen) {
+      seen.count++;
+      const isCycle = _params.schemaPath.includes(schema);
+      if (isCycle) {
+        seen.cycle = _params.path;
+      }
+      return seen.schema;
+    }
+    const result = { schema: {}, count: 1, cycle: void 0, path: _params.path };
+    ctx.seen.set(schema, result);
+    ctx.sharedDefsExtractedFor = void 0;
+    ctx.sharedEmitDoneFor = void 0;
+    const overrideSchema = schema._zod.toJSONSchema?.();
+    if (overrideSchema) {
+      result.schema = overrideSchema;
+    } else {
+      const params = {
+        ..._params,
+        schemaPath: [..._params.schemaPath, schema],
+        path: _params.path
+      };
+      if (schema._zod.processJSONSchema) {
+        schema._zod.processJSONSchema(ctx, result.schema, params);
+      } else {
+        const _json = result.schema;
+        const processor = ctx.processors[def.type];
+        if (!processor) {
+          throw new Error(`[toJSONSchema]: Non-representable type encountered: ${def.type}`);
+        }
+        processor(schema, ctx, _json, params);
+      }
+      const parent = schema._zod.parent;
+      if (parent) {
+        if (!result.ref)
+          result.ref = parent;
+        processSchema(parent, ctx, params);
+        ctx.seen.get(parent).isParent = true;
+      }
+    }
+    const meta = ctx.metadataRegistry.get(schema);
+    if (meta)
+      assignProps(result.schema, meta);
+    if (ctx.io === "input" && isTransforming(schema)) {
+      delete result.schema.examples;
+      delete result.schema.default;
+    }
+    if (ctx.io === "input" && "_prefault" in result.schema)
+      (_a2 = result.schema).default ?? (_a2.default = result.schema._prefault);
+    delete result.schema._prefault;
+    const _result = ctx.seen.get(schema);
+    return _result.schema;
+  }
+  function encodeJSONPointerSegment(segment) {
+    return segment.replace(/~/g, "~0").replace(/\//g, "~1");
+  }
+  function extractDefs(ctx, schema) {
+    const root2 = ctx.seen.get(schema);
+    if (!root2)
+      throw new Error("Unprocessed schema. This is a bug in Zod.");
+    if (ctx.external && ctx.sharedDefsExtractedFor === ctx.external)
+      return;
+    const idToSchema = /* @__PURE__ */ new Map();
+    for (const entry of ctx.seen.entries()) {
+      const id = ctx.metadataRegistry.get(entry[0])?.id;
+      if (id) {
+        const existing = idToSchema.get(id);
+        if (existing && existing !== entry[0]) {
+          throw new Error(`Duplicate schema id "${id}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
+        }
+        idToSchema.set(id, entry[0]);
+      }
+    }
+    const makeURI = (entry) => {
+      const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
+      if (ctx.external) {
+        const externalId = ctx.external.registry.get(entry[0])?.id;
+        const uriGenerator = ctx.external.uri ?? ((id2) => id2);
+        if (externalId) {
+          return { ref: uriGenerator(externalId) };
+        }
+        const id = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
+        entry[1].defId = id;
+        return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id)}` };
+      }
+      const uriPrefix = `#`;
+      const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
+      if (entry[1] === root2 && !entry[1].schema.id) {
+        return { ref: uriPrefix };
+      }
+      const defId = entry[1].schema.id ?? `__schema${ctx.counter++}`;
+      return { defId, ref: defUriPrefix + encodeJSONPointerSegment(defId) };
+    };
+    const extractToDef = (entry) => {
+      if (entry[1].schema.$ref) {
+        return;
+      }
+      const seen = entry[1];
+      const { ref, defId } = makeURI(entry);
+      seen.def = { ...seen.schema };
+      if (defId)
+        seen.defId = defId;
+      const schema2 = seen.schema;
+      for (const key in schema2) {
+        delete schema2[key];
+      }
+      schema2.$ref = ref;
+    };
+    if (ctx.cycles === "throw") {
+      for (const entry of ctx.seen.entries()) {
+        const seen = entry[1];
+        if (seen.cycle) {
+          throw new Error(`Cycle detected: #/${seen.cycle?.join("/")}/<root>
+
+Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.`);
+        }
+      }
+    }
+    for (const entry of ctx.seen.entries()) {
+      const seen = entry[1];
+      if (schema === entry[0]) {
+        extractToDef(entry);
+        continue;
+      }
+      if (ctx.external) {
+        const ext = ctx.external.registry.get(entry[0])?.id;
+        if (schema !== entry[0] && ext) {
+          extractToDef(entry);
+          continue;
+        }
+      }
+      const id = ctx.metadataRegistry.get(entry[0])?.id;
+      if (id) {
+        extractToDef(entry);
+        continue;
+      }
+      if (seen.cycle) {
+        extractToDef(entry);
+        continue;
+      }
+      if (seen.count > 1) {
+        if (ctx.reused === "ref") {
+          extractToDef(entry);
+        }
+      }
+    }
+    if (ctx.external)
+      ctx.sharedDefsExtractedFor = ctx.external;
+  }
+  function compactTypeUnion(schema) {
+    const options = schema.anyOf;
+    if (!Array.isArray(options) || options.length === 0 || schema.type !== void 0)
+      return;
+    const types = [];
+    for (const option of options) {
+      if (!option || typeof option !== "object")
+        return;
+      compactTypeUnion(option);
+      const keys = Object.keys(option);
+      if (keys.length !== 1 || keys[0] !== "type")
+        return;
+      const type = option.type;
+      for (const member of Array.isArray(type) ? type : [type]) {
+        if (typeof member !== "string")
+          return;
+        if (!types.includes(member))
+          types.push(member);
+      }
+    }
+    delete schema.anyOf;
+    schema.type = types.length === 1 ? types[0] : types;
+  }
+  const FOLDABLE_KEYS = /* @__PURE__ */ new Set(["type", "properties", "required", "additionalProperties"]);
+  const UNION_KEYS = ["oneOf", "anyOf"];
+  function undeclaredConstraint(member) {
+    const extra = member.additionalProperties;
+    if (extra === void 0 || extra === false || typeof extra !== "object" || extra === null)
+      return null;
+    return Object.keys(extra).length ? extra : null;
+  }
+  function foldObjects(members2) {
+    const objects = [];
+    for (const member of members2) {
+      if (typeof member !== "object" || member.type !== "object")
+        return null;
+      for (const key in member) {
+        if (!FOLDABLE_KEYS.has(key))
+          return null;
+      }
+      objects.push(member);
+    }
+    const properties = {};
+    const required2 = /* @__PURE__ */ new Set();
+    for (const object2 of objects) {
+      for (const key in object2.properties) {
+        if (Object.prototype.hasOwnProperty.call(properties, key))
+          continue;
+        const parts = [];
+        for (const other of objects) {
+          const part = other.properties?.[key] ?? undeclaredConstraint(other);
+          if (part === null || part === void 0)
+            continue;
+          if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
+            parts.push(part);
+        }
+        const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
+        assignProp(properties, key, merged);
+      }
+      for (const key of object2.required ?? [])
+        required2.add(key);
+    }
+    const folded = { type: "object", properties };
+    if (required2.size)
+      folded.required = [...required2];
+    if (objects.every((object2) => object2.additionalProperties === false)) {
+      folded.additionalProperties = false;
+    } else {
+      const constraints = [];
+      for (const object2 of objects) {
+        const constraint = undeclaredConstraint(object2);
+        if (constraint && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint)))
+          constraints.push(constraint);
+      }
+      if (constraints.length === 1)
+        folded.additionalProperties = constraints[0];
+      else if (constraints.length > 1)
+        folded.additionalProperties = { allOf: constraints };
+    }
+    return folded;
+  }
+  function foldIntersection(json2) {
+    const allOf = json2.allOf;
+    if (!Array.isArray(allOf) || allOf.length < 2)
+      return;
+    for (const key of FOLDABLE_KEYS)
+      if (key in json2)
+        return;
+    const unions = allOf.filter((m) => UNION_KEYS.some((k) => Array.isArray(m[k])));
+    let folded = null;
+    if (!unions.length) {
+      folded = foldObjects(allOf);
+    } else {
+      const union2 = unions[0];
+      const keyword = UNION_KEYS.find((k) => Array.isArray(union2[k]));
+      if (Object.keys(union2).length !== 1)
+        return;
+      const rest = allOf.filter((m) => m !== union2);
+      const branches = union2[keyword].map((branch) => foldObjects([...rest, branch]));
+      if (branches.some((b) => !b))
+        return;
+      folded = { [keyword]: branches };
+    }
+    if (!folded)
+      return;
+    delete json2.allOf;
+    assignProps(json2, folded);
+  }
+  function finalize(ctx, schema) {
+    const root2 = ctx.seen.get(schema);
+    if (!root2)
+      throw new Error("Unprocessed schema. This is a bug in Zod.");
+    const flattenRef = (zodSchema) => {
+      const seen = ctx.seen.get(zodSchema);
+      if (seen.ref === null)
+        return;
+      const schema2 = seen.def ?? seen.schema;
+      const _cached = { ...schema2 };
+      const ref = seen.ref;
+      seen.ref = null;
+      if (ref) {
+        flattenRef(ref);
+        const refSeen = ctx.seen.get(ref);
+        const refSchema = refSeen.schema;
+        if (refSchema.$ref && (ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0")) {
+          schema2.allOf = schema2.allOf ?? [];
+          schema2.allOf.push(refSchema);
+        } else {
+          assignProps(schema2, refSchema);
+        }
+        assignProps(schema2, _cached);
+        const isParentRef = zodSchema._zod.parent === ref;
+        if (isParentRef) {
+          for (const key in schema2) {
+            if (key === "$ref" || key === "allOf")
+              continue;
+            if (!(key in _cached)) {
+              delete schema2[key];
+            }
+          }
+        }
+        if (refSchema.$ref && refSeen.def) {
+          for (const key in schema2) {
+            if (key === "$ref" || key === "allOf")
+              continue;
+            if (key in refSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(refSeen.def[key])) {
+              delete schema2[key];
+            }
+          }
+        }
+      }
+      const parent = zodSchema._zod.parent;
+      if (parent && parent !== ref) {
+        flattenRef(parent);
+        const parentSeen = ctx.seen.get(parent);
+        if (parentSeen?.schema.$ref) {
+          schema2.$ref = parentSeen.schema.$ref;
+          if (parentSeen.def) {
+            for (const key in schema2) {
+              if (key === "$ref" || key === "allOf")
+                continue;
+              if (key in parentSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(parentSeen.def[key])) {
+                delete schema2[key];
+              }
+            }
+          }
+        }
+      }
+      ctx.override({
+        zodSchema,
+        jsonSchema: schema2,
+        path: seen.path ?? []
+      });
+    };
+    if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
+      for (const entry of [...ctx.seen.entries()].reverse()) {
+        flattenRef(entry[0]);
+      }
+      if (ctx.target !== "openapi-3.0") {
+        for (const entry of ctx.seen.entries()) {
+          compactTypeUnion(entry[1].def ?? entry[1].schema);
+        }
+      }
+      for (const rewrite of ctx.deferred)
+        rewrite();
+      if (ctx.intersections.length) {
+        const carriers = /* @__PURE__ */ new Map();
+        for (const seen of ctx.seen.values()) {
+          for (const json2 of [seen.schema, seen.def]) {
+            const allOf = json2?.allOf;
+            if (!Array.isArray(allOf))
+              continue;
+            const existing = carriers.get(allOf);
+            if (existing)
+              existing.push(json2);
+            else
+              carriers.set(allOf, [json2]);
+          }
+        }
+        for (const allOf of ctx.intersections) {
+          for (const json2 of carriers.get(allOf) ?? [])
+            foldIntersection(json2);
+        }
+      }
+    }
+    const result = {};
+    if (ctx.target === "draft-2020-12") {
+      result.$schema = "https://json-schema.org/draft/2020-12/schema";
+    } else if (ctx.target === "draft-07") {
+      result.$schema = "http://json-schema.org/draft-07/schema#";
+    } else if (ctx.target === "draft-04") {
+      result.$schema = "http://json-schema.org/draft-04/schema#";
+    } else if (ctx.target === "openapi-3.0") ;
+    else ;
+    if (ctx.external?.uri) {
+      const id = ctx.external.registry.get(schema)?.id;
+      if (!id)
+        throw new Error("Schema is missing an `id` property");
+      result.$id = ctx.external.uri(id);
+    }
+    assignProps(result, root2.defId ? root2.schema : root2.def ?? root2.schema);
+    const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
+    if (rootMetaId !== void 0 && result.id === rootMetaId)
+      delete result.id;
+    const defs = ctx.external?.defs ?? {};
+    if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
+      for (const entry of ctx.seen.entries()) {
+        const seen = entry[1];
+        if (seen.def && seen.defId) {
+          if (seen.def.id === seen.defId)
+            delete seen.def.id;
+          assignProp(defs, seen.defId, seen.def);
+        }
+      }
+    }
+    if (ctx.external)
+      ctx.sharedEmitDoneFor = ctx.external;
+    if (ctx.external) ;
+    else {
+      if (Object.keys(defs).length > 0) {
+        if (ctx.target === "draft-2020-12") {
+          result.$defs = defs;
+        } else {
+          result.definitions = defs;
+        }
+      }
+    }
+    try {
+      const finalized = JSON.parse(JSON.stringify(result));
+      Object.defineProperty(finalized, "~standard", {
+        value: {
+          ...schema["~standard"],
+          jsonSchema: {
+            input: createStandardJSONSchemaMethod(schema, "input", ctx.processors),
+            output: createStandardJSONSchemaMethod(schema, "output", ctx.processors)
+          }
+        },
+        enumerable: false,
+        writable: false
+      });
+      return finalized;
+    } catch (_err) {
+      throw new Error("Error converting schema to JSON.");
+    }
+  }
+  function isTransforming(_schema, _ctx) {
+    const ctx = _ctx ?? { seen: /* @__PURE__ */ new Set() };
+    if (ctx.seen.has(_schema))
+      return false;
+    ctx.seen.add(_schema);
+    const def = _schema._zod.def;
+    if (def.type === "transform")
+      return true;
+    if (def.type === "array")
+      return isTransforming(def.element, ctx);
+    if (def.type === "set")
+      return isTransforming(def.valueType, ctx);
+    if (def.type === "lazy")
+      return isTransforming(def.getter(), ctx);
+    if (def.type === "promise" || def.type === "optional" || def.type === "nonoptional" || def.type === "nullable" || def.type === "readonly" || def.type === "default" || def.type === "prefault" || def.type === "catch") {
+      return isTransforming(def.innerType, ctx);
+    }
+    if (def.type === "intersection") {
+      return isTransforming(def.left, ctx) || isTransforming(def.right, ctx);
+    }
+    if (def.type === "record" || def.type === "map") {
+      return isTransforming(def.keyType, ctx) || isTransforming(def.valueType, ctx);
+    }
+    if (def.type === "pipe") {
+      if (_schema._zod.traits.has("$ZodCodec"))
+        return true;
+      return isTransforming(def.in, ctx) || isTransforming(def.out, ctx);
+    }
+    if (def.type === "object") {
+      for (const key in def.shape) {
+        if (isTransforming(def.shape[key], ctx))
+          return true;
+      }
+      return false;
+    }
+    if (def.type === "union") {
+      for (const option of def.options) {
+        if (isTransforming(option, ctx))
+          return true;
+      }
+      return false;
+    }
+    if (def.type === "tuple") {
+      for (const item of def.items) {
+        if (isTransforming(item, ctx))
+          return true;
+      }
+      if (def.rest && isTransforming(def.rest, ctx))
+        return true;
+      return false;
+    }
+    return false;
+  }
+  const createToJSONSchemaMethod = (schema, processors = {}) => (params) => {
+    const ctx = initializeContext({ ...params, processors });
+    processSchema(schema, ctx);
+    extractDefs(ctx, schema);
+    return finalize(ctx, schema);
+  };
+  const createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) => {
+    const { libraryOptions, target } = params ?? {};
+    const ctx = initializeContext({ ...libraryOptions ?? {}, target, io, processors });
+    processSchema(schema, ctx);
+    extractDefs(ctx, schema);
+    return finalize(ctx, schema);
+  };
+  const narrowMin = (agg, key, value) => {
+    if (agg[key] === void 0 || value > agg[key])
+      agg[key] = value;
+  };
+  const narrowMax = (agg, key, value) => {
+    if (agg[key] === void 0 || value < agg[key])
+      agg[key] = value;
+  };
+  const narrowBoth = (agg, value) => {
+    narrowMin(agg, "minimum", value);
+    narrowMax(agg, "maximum", value);
+  };
+  const addDivisor = (agg, value) => {
+    agg.multipleOf ?? (agg.multipleOf = []);
+    if (!agg.multipleOf.includes(value))
+      agg.multipleOf.push(value);
+  };
+  const addPattern = (agg, pattern) => {
+    agg.patterns ?? (agg.patterns = /* @__PURE__ */ new Set());
+    agg.patterns.add(pattern);
+  };
+  const intersectMime = (agg, mime) => {
+    agg.mime = agg.mime ? agg.mime.filter((m) => mime.includes(m)) : [...mime];
+  };
+  const setFormat = (agg, format) => {
+    agg.format = format;
+    if (format.includes("int"))
+      agg.isInt = true;
+  };
+  const minContributor = (agg, def) => narrowMin(agg, "minimum", def.minimum);
+  const maxContributor = (agg, def) => narrowMax(agg, "maximum", def.maximum);
+  const formatContributor = (ranges) => (agg, def) => {
+    setFormat(agg, def.format);
+    const [minimum, maximum] = ranges[def.format];
+    narrowMin(agg, "minimum", minimum);
+    narrowMax(agg, "maximum", maximum);
+  };
+  const contributors = {
+    greater_than: (agg, def) => narrowMin(agg, def.inclusive ? "minimum" : "exclusiveMinimum", def.value),
+    less_than: (agg, def) => narrowMax(agg, def.inclusive ? "maximum" : "exclusiveMaximum", def.value),
+    multiple_of: (agg, def) => addDivisor(agg, def.value),
+    number_format: formatContributor(NUMBER_FORMAT_RANGES),
+    bigint_format: formatContributor(BIGINT_FORMAT_RANGES),
+    min_length: minContributor,
+    max_length: maxContributor,
+    length_equals: (agg, def) => narrowBoth(agg, def.length),
+    min_size: minContributor,
+    max_size: maxContributor,
+    size_equals: (agg, def) => narrowBoth(agg, def.size),
+    string_format: (agg, def) => {
+      setFormat(agg, def.format);
+      if (def.pattern)
+        addPattern(agg, def.pattern);
+      if (def.format === "base64" || def.format === "base64url")
+        agg.contentEncoding = def.format;
+      if (def.local || def.precision === -1)
+        agg.laxFormat = true;
+    },
+    mime_type: (agg, def) => intersectMime(agg, def.mime)
+  };
+  function aggregateChecks(schema) {
+    const agg = {};
+    const def = schema._zod.def;
+    const list = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
+    for (const ch of list)
+      contributors[ch._zod.def.check]?.(agg, ch._zod.def);
+    const bag = schema._zod.bag;
+    if (bag.minimum !== void 0)
+      narrowMin(agg, "minimum", bag.minimum);
+    if (bag.exclusiveMinimum !== void 0)
+      narrowMin(agg, "exclusiveMinimum", bag.exclusiveMinimum);
+    if (bag.maximum !== void 0)
+      narrowMax(agg, "maximum", bag.maximum);
+    if (bag.exclusiveMaximum !== void 0)
+      narrowMax(agg, "exclusiveMaximum", bag.exclusiveMaximum);
+    if (bag.multipleOf !== void 0)
+      addDivisor(agg, bag.multipleOf);
+    if (bag.format !== void 0) {
+      agg.format ?? (agg.format = bag.format);
+      if (bag.format.includes("int"))
+        agg.isInt = true;
+    }
+    if (bag.mime)
+      intersectMime(agg, bag.mime);
+    for (const pattern of bag.patterns ?? [])
+      addPattern(agg, pattern);
+    return agg;
+  }
+  const formatMap = {
+    guid: "uuid",
+    url: "uri",
+    datetime: "date-time",
+    json_string: "json-string",
+    regex: ""
+    // do not set
+  };
+  const exactPatterns = /* @__PURE__ */ new Map([
+    [base64Charset, base64],
+    [base64urlCharset, base64url]
+  ]);
+  const exactPattern = (p) => exactPatterns.get(p) ?? p;
+  const stringProcessor = (schema, ctx, _json, _params) => {
+    const json2 = _json;
+    json2.type = "string";
+    const { minimum, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema);
+    if (typeof minimum === "number")
+      json2.minLength = minimum;
+    if (typeof maximum === "number")
+      json2.maxLength = maximum;
+    if (format) {
+      json2.format = formatMap[format] ?? format;
+      if (json2.format === "")
+        delete json2.format;
+      if (format === "time" || laxFormat) {
+        delete json2.format;
+      }
+    }
+    if (contentEncoding)
+      json2.contentEncoding = contentEncoding;
+    if (patterns && patterns.size > 0) {
+      const patternList = [...patterns].map(exactPattern);
+      if (patternList.length === 1)
+        json2.pattern = patternList[0].source;
+      else if (patternList.length > 1) {
+        json2.allOf = [
+          ...patternList.map((regex) => ({
+            ...ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0" ? { type: "string" } : {},
+            pattern: regex.source
+          }))
+        ];
+      }
+    }
+  };
+  const numberProcessor = (schema, ctx, _json, params) => {
+    const json2 = _json;
+    const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema);
+    json2.type = isInt ? "integer" : "number";
+    const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
+    const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
+    const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
+    if (exMin) {
+      if (legacy) {
+        json2.minimum = exclusiveMinimum;
+        json2.exclusiveMinimum = true;
+      } else {
+        json2.exclusiveMinimum = exclusiveMinimum;
+      }
+    } else if (typeof minimum === "number") {
+      json2.minimum = minimum;
+    }
+    if (exMax) {
+      if (legacy) {
+        json2.maximum = exclusiveMaximum;
+        json2.exclusiveMaximum = true;
+      } else {
+        json2.exclusiveMaximum = exclusiveMaximum;
+      }
+    } else if (typeof maximum === "number") {
+      json2.maximum = maximum;
+    }
+    if (multipleOf) {
+      const divisors = /* @__PURE__ */ new Set();
+      for (const divisor of multipleOf) {
+        if (Number.isFinite(divisor) && divisor !== 0)
+          divisors.add(Math.abs(divisor));
+        else
+          handleUnrepresentable(schema, ctx, json2, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
+      }
+      const [first, ...rest] = divisors;
+      if (first !== void 0)
+        json2.multipleOf = first;
+      if (rest.length)
+        json2.allOf = [...json2.allOf ?? [], ...rest.map((m) => ({ multipleOf: m }))];
+    }
+  };
+  const booleanProcessor = (_schema, _ctx, json2, _params) => {
+    json2.type = "boolean";
+  };
+  const nullProcessor = (_schema, ctx, json2, _params) => {
+    if (ctx.target === "openapi-3.0") {
+      json2.type = "string";
+      json2.nullable = true;
+      json2.enum = [null];
+    } else {
+      json2.type = "null";
+    }
+  };
+  const neverProcessor = (_schema, _ctx, json2, _params) => {
+    json2.not = {};
+  };
+  const unknownProcessor = (_schema, _ctx, _json, _params) => {
+  };
+  const enumProcessor = (schema, _ctx, json2, _params) => {
+    const def = schema._zod.def;
+    const values = getEnumValues(def.entries);
+    if (values.length === 0) {
+      json2.not = {};
+      return;
+    }
+    if (values.every((v) => typeof v === "number"))
+      json2.type = "number";
+    if (values.every((v) => typeof v === "string"))
+      json2.type = "string";
+    json2.enum = values;
+  };
+  const literalProcessor = (schema, ctx, json2, params) => {
+    const def = schema._zod.def;
+    if (def.values.length === 0) {
+      json2.not = {};
+      return;
+    }
+    const vals = [];
+    for (const val of def.values) {
+      if (val === void 0) {
+        if (handleUnrepresentable(schema, ctx, json2, params, "Literal `undefined` cannot be represented in JSON Schema"))
+          return;
+      } else if (typeof val === "bigint") {
+        if (handleUnrepresentable(schema, ctx, json2, params, "BigInt literals cannot be represented in JSON Schema"))
+          return;
+        vals.push(Number(val));
+      } else {
+        vals.push(val);
+      }
+    }
+    if (vals.length === 0) ;
+    else if (vals.length === 1) {
+      const val = vals[0];
+      json2.type = val === null ? "null" : typeof val;
+      if (ctx.target === "draft-04" || ctx.target === "openapi-3.0") {
+        json2.enum = [val];
+      } else {
+        json2.const = val;
+      }
+    } else {
+      if (vals.every((v) => typeof v === "number"))
+        json2.type = "number";
+      if (vals.every((v) => typeof v === "string"))
+        json2.type = "string";
+      if (vals.every((v) => typeof v === "boolean"))
+        json2.type = "boolean";
+      if (vals.every((v) => v === null))
+        json2.type = "null";
+      json2.enum = vals;
+    }
+  };
+  const customProcessor = (schema, ctx, json2, params) => {
+    handleUnrepresentable(schema, ctx, json2, params, "Custom types cannot be represented in JSON Schema");
+  };
+  const transformProcessor = (schema, ctx, json2, params) => {
+    handleUnrepresentable(schema, ctx, json2, params, "Transforms cannot be represented in JSON Schema");
+  };
+  const arrayProcessor = (schema, ctx, _json, params) => {
+    const json2 = _json;
+    const def = schema._zod.def;
+    const { minimum, maximum } = aggregateChecks(schema);
+    if (typeof minimum === "number")
+      json2.minItems = minimum;
+    if (typeof maximum === "number")
+      json2.maxItems = maximum;
+    json2.type = "array";
+    json2.items = processSchema(def.element, ctx, {
+      ...params,
+      path: [...params.path, "items"]
+    });
+  };
+  function inputOptin(schema) {
+    const def = schema._zod.def;
+    if (def.type === "pipe" && def.in._zod.traits.has("$ZodTransform")) {
+      return inputOptin(def.out);
+    }
+    if (def.type === "catch") {
+      return inputOptin(def.innerType);
+    }
+    return schema._zod.optin;
+  }
+  const objectProcessor = (schema, ctx, _json, params) => {
+    const json2 = _json;
+    const def = schema._zod.def;
+    const shape = def.shape;
+    const symbolKeys = Object.getOwnPropertySymbols(shape);
+    if (symbolKeys.length && handleUnrepresentable(schema, ctx, json2, params, "Symbol keys cannot be represented in JSON Schema")) {
+      return;
+    }
+    json2.type = "object";
+    json2.properties = {};
+    for (const key in shape) {
+      assignProp(json2.properties, key, processSchema(shape[key], ctx, {
+        ...params,
+        path: [...params.path, "properties", key]
+      }));
+    }
+    const requiredKeys = [];
+    for (const key of Object.keys(shape)) {
+      const field = def.shape[key];
+      if (ctx.io === "input" ? inputOptin(field) === void 0 : field._zod.optout === void 0) {
+        requiredKeys.push(key);
+      }
+    }
+    if (requiredKeys.length > 0) {
+      json2.required = requiredKeys;
+    }
+    if (def.catchall?._zod.def.type === "never") {
+      json2.additionalProperties = false;
+    } else if (!def.catchall) {
+      if (ctx.io === "output")
+        json2.additionalProperties = false;
+    } else if (def.catchall) {
+      json2.additionalProperties = processSchema(def.catchall, ctx, {
+        ...params,
+        path: [...params.path, "additionalProperties"]
+      });
+    }
+  };
+  const unionProcessor = (schema, ctx, json2, params) => {
+    const def = schema._zod.def;
+    const isExclusive = def.inclusive === false;
+    const options = def.options.map((x, i) => processSchema(x, ctx, {
+      ...params,
+      path: [...params.path, isExclusive ? "oneOf" : "anyOf", i]
+    }));
+    if (isExclusive) {
+      json2.oneOf = options;
+    } else {
+      json2.anyOf = options;
+    }
+  };
+  const intersectionProcessor = (schema, ctx, json2, params) => {
+    const def = schema._zod.def;
+    const a = processSchema(def.left, ctx, {
+      ...params,
+      path: [...params.path, "allOf", 0]
+    });
+    const b = processSchema(def.right, ctx, {
+      ...params,
+      path: [...params.path, "allOf", 1]
+    });
+    const isSimpleIntersection = (val) => "allOf" in val && Object.keys(val).length === 1;
+    const allOf = [
+      ...isSimpleIntersection(a) ? a.allOf : [a],
+      ...isSimpleIntersection(b) ? b.allOf : [b]
+    ];
+    json2.allOf = allOf;
+    ctx.intersections.push(allOf);
+  };
+  const tupleProcessor = (schema, ctx, _json, params) => {
+    const json2 = _json;
+    const def = schema._zod.def;
+    json2.type = "array";
+    const prefixPath = ctx.target === "draft-2020-12" ? "prefixItems" : "items";
+    const restPath = ctx.target === "draft-2020-12" ? "items" : ctx.target === "openapi-3.0" ? "items" : "additionalItems";
+    const prefixItems = def.items.map((x, i) => processSchema(x, ctx, {
+      ...params,
+      path: [...params.path, prefixPath, i]
+    }));
+    const rest = def.rest ? processSchema(def.rest, ctx, {
+      ...params,
+      path: [...params.path, restPath, ...ctx.target === "openapi-3.0" ? [def.items.length] : []]
+    }) : null;
+    let minItems = def.items.length;
+    while (minItems > 0) {
+      const item = def.items[minItems - 1];
+      const optional2 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
+      if (!optional2)
+        break;
+      minItems--;
+    }
+    const maxItems = def.items.length;
+    const isClosed = !def.rest;
+    if (ctx.target === "draft-2020-12") {
+      json2.prefixItems = prefixItems;
+      if (isClosed) {
+        json2.items = false;
+      } else if (rest) {
+        json2.items = rest;
+      }
+      if (minItems > 0)
+        json2.minItems = minItems;
+      if (isClosed)
+        json2.maxItems = maxItems;
+    } else if (ctx.target === "openapi-3.0") {
+      json2.items = {
+        anyOf: prefixItems
+      };
+      if (rest) {
+        json2.items.anyOf.push(rest);
+      }
+      if (minItems > 0)
+        json2.minItems = minItems;
+      if (isClosed)
+        json2.maxItems = maxItems;
+    } else {
+      json2.items = prefixItems;
+      if (isClosed) {
+        json2.additionalItems = false;
+      } else if (rest) {
+        json2.additionalItems = rest;
+      }
+      if (minItems > 0)
+        json2.minItems = minItems;
+      if (isClosed)
+        json2.maxItems = maxItems;
+    }
+    const { minimum, maximum } = aggregateChecks(schema);
+    if (typeof minimum === "number")
+      json2.minItems = minimum;
+    if (typeof maximum === "number")
+      json2.maxItems = maximum;
+  };
+  function stringifyKeyNames(bySchema, json2, visited) {
+    if (json2.$ref) {
+      if (visited.has(json2))
+        return json2;
+      visited.add(json2);
+      const def = bySchema.get(json2)?.def;
+      if (!def)
+        return json2;
+      const inlined = stringifyKeyNames(bySchema, def, visited);
+      return inlined === def ? json2 : inlined;
+    }
+    for (const keyword of ["anyOf", "oneOf"]) {
+      const branches = json2[keyword];
+      if (!Array.isArray(branches))
+        continue;
+      const mapped = branches.map((branch) => stringifyKeyNames(bySchema, branch, visited));
+      if (mapped.some((branch, i) => branch !== branches[i]))
+        json2 = { ...json2, [keyword]: mapped };
+    }
+    const types = Array.isArray(json2.type) ? json2.type : [json2.type];
+    const numericType = !types.includes("string") && types.some((t) => t === "number" || t === "integer");
+    const values = json2.enum ?? (json2.const !== void 0 ? [json2.const] : void 0);
+    if (!numericType && !values?.some((v) => typeof v === "number"))
+      return json2;
+    const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
+    if (rest.enum)
+      rest.enum = rest.enum.map((v) => typeof v === "number" ? String(v) : v);
+    else if (typeof rest.const === "number")
+      rest.const = String(rest.const);
+    if (!numericType)
+      return rest;
+    rest.type = "string";
+    if (!values)
+      rest.pattern = (types.includes("number") ? number$1 : integer).source;
+    return rest;
+  }
+  const pendingRecords = /* @__PURE__ */ new WeakMap();
+  function rewriteKeyNames(ctx) {
+    const bySchema = /* @__PURE__ */ new Map();
+    for (const entry of ctx.seen.values()) {
+      if (entry.def && !bySchema.has(entry.schema))
+        bySchema.set(entry.schema, entry);
+    }
+    const rewrites = /* @__PURE__ */ new Map();
+    for (const record2 of pendingRecords.get(ctx) ?? []) {
+      const seen = ctx.seen.get(record2);
+      const names = (seen?.def ?? seen?.schema)?.propertyNames;
+      if (!names || names === true || rewrites.has(names))
+        continue;
+      const rewritten = stringifyKeyNames(bySchema, names, /* @__PURE__ */ new Set());
+      if (rewritten !== names)
+        rewrites.set(names, rewritten);
+    }
+    if (!rewrites.size)
+      return;
+    for (const entry of ctx.seen.values()) {
+      for (const carrier of [entry.schema, entry.def]) {
+        const rewritten = carrier && rewrites.get(carrier.propertyNames);
+        if (rewritten)
+          carrier.propertyNames = rewritten;
+      }
+    }
+  }
+  const recordProcessor = (schema, ctx, _json, params) => {
+    const json2 = _json;
+    const def = schema._zod.def;
+    json2.type = "object";
+    const keyType = def.keyType;
+    const patterns = aggregateChecks(keyType).patterns;
+    if (def.mode === "loose" && patterns && patterns.size > 0) {
+      const valueSchema = processSchema(def.valueType, ctx, {
+        ...params,
+        path: [...params.path, "patternProperties", "*"]
+      });
+      json2.patternProperties = {};
+      for (const pattern of patterns) {
+        assignProp(json2.patternProperties, exactPattern(pattern).source, valueSchema);
+      }
+    } else {
+      if (ctx.target === "draft-07" || ctx.target === "draft-2020-12") {
+        json2.propertyNames = processSchema(def.keyType, ctx, {
+          ...params,
+          path: [...params.path, "propertyNames"]
+        });
+        let pending = pendingRecords.get(ctx);
+        if (!pending) {
+          pending = [];
+          pendingRecords.set(ctx, pending);
+          ctx.deferred.push(() => rewriteKeyNames(ctx));
+        }
+        pending.push(schema);
+      }
+      json2.additionalProperties = processSchema(def.valueType, ctx, {
+        ...params,
+        path: [...params.path, "additionalProperties"]
+      });
+    }
+    const keyValues = keyType._zod.values;
+    const omittableOnInput = ctx.io === "input" && inputOptin(def.valueType) !== void 0;
+    if (keyValues && !def.partial && !omittableOnInput) {
+      const validKeyValues = [...keyValues].filter((v) => typeof v === "string" || typeof v === "number");
+      if (validKeyValues.length > 0) {
+        json2.required = validKeyValues.map(String);
+      }
+    }
+  };
+  const nullableProcessor = (schema, ctx, json2, params) => {
+    const def = schema._zod.def;
+    const inner = processSchema(def.innerType, ctx, params);
+    const seen = ctx.seen.get(schema);
+    if (ctx.target === "openapi-3.0") {
+      seen.ref = def.innerType;
+      json2.nullable = true;
+    } else {
+      json2.anyOf = [inner, { type: "null" }];
+    }
+  };
+  const nonoptionalProcessor = (schema, ctx, _json, params) => {
+    const def = schema._zod.def;
+    processSchema(def.innerType, ctx, params);
+    const seen = ctx.seen.get(schema);
+    seen.ref = def.innerType;
+  };
+  const UNREPRESENTABLE_DEFAULT = /* @__PURE__ */ Symbol();
+  function serializeDefaultValue(value, schema, ctx, json2, params) {
+    let unrepresentable = false;
+    const serialized = JSON.stringify(value, (_, val) => {
+      if (typeof val !== "bigint")
+        return val;
+      unrepresentable = true;
+      return null;
+    });
+    if (!unrepresentable)
+      return JSON.parse(serialized);
+    handleUnrepresentable(schema, ctx, json2, params, "BigInt defaults cannot be represented in JSON Schema");
+    return UNREPRESENTABLE_DEFAULT;
+  }
+  const defaultProcessor = (schema, ctx, json2, params) => {
+    const def = schema._zod.def;
+    processSchema(def.innerType, ctx, params);
+    const seen = ctx.seen.get(schema);
+    seen.ref = def.innerType;
+    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
+    if (value !== UNREPRESENTABLE_DEFAULT)
+      json2.default = value;
+  };
+  const prefaultProcessor = (schema, ctx, json2, params) => {
+    const def = schema._zod.def;
+    processSchema(def.innerType, ctx, params);
+    const seen = ctx.seen.get(schema);
+    seen.ref = def.innerType;
+    if (ctx.io !== "input")
+      return;
+    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
+    if (value !== UNREPRESENTABLE_DEFAULT)
+      json2._prefault = value;
+  };
+  const catchProcessor = (schema, ctx, json2, params) => {
+    const def = schema._zod.def;
+    processSchema(def.innerType, ctx, params);
+    const seen = ctx.seen.get(schema);
+    seen.ref = def.innerType;
+    let catchValue;
+    try {
+      catchValue = def.catchValue(void 0);
+    } catch {
+      handleUnrepresentable(schema, ctx, json2, params, "Dynamic catch values are not supported in JSON Schema");
+      return;
+    }
+    json2.default = catchValue;
+  };
+  const pipeProcessor = (schema, ctx, _json, params) => {
+    const def = schema._zod.def;
+    const inIsTransform = def.in._zod.traits.has("$ZodTransform");
+    const innerType = ctx.io === "input" ? inIsTransform ? def.out : def.in : def.out;
+    processSchema(innerType, ctx, params);
+    const seen = ctx.seen.get(schema);
+    seen.ref = innerType;
+  };
+  const readonlyProcessor = (schema, ctx, json2, params) => {
+    const def = schema._zod.def;
+    processSchema(def.innerType, ctx, params);
+    const seen = ctx.seen.get(schema);
+    seen.ref = def.innerType;
+    json2.readOnly = true;
+  };
+  const optionalProcessor = (schema, ctx, _json, params) => {
+    const def = schema._zod.def;
+    processSchema(def.innerType, ctx, params);
+    const seen = ctx.seen.get(schema);
+    seen.ref = def.innerType;
+  };
+  const lazyProcessor = (schema, ctx, _json, params) => {
+    const innerType = schema._zod.innerType;
+    processSchema(innerType, ctx, params);
+    const seen = ctx.seen.get(schema);
+    seen.ref = innerType;
+  };
+  const _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
+  function _lazyMethod(proto, key, make) {
+    Object.defineProperty(proto, key, {
+      configurable: true,
+      enumerable: false,
+      get() {
+        const value = make(this);
+        Object.defineProperty(this, key, { value, configurable: true, writable: true });
+        return value;
+      },
+      set(value) {
+        Object.defineProperty(this, key, { value, configurable: true, writable: true });
+      }
+    });
+  }
+  const initializer = (inst, issues) => {
+    $ZodError.init(inst, issues);
+    inst.name = "ZodError";
+    const proto = Object.getPrototypeOf(inst);
+    if (_installedErrorProtos.has(proto))
+      return;
+    _installedErrorProtos.add(proto);
+    _lazyMethod(proto, "format", (self) => (mapper) => formatError(self, mapper));
+    _lazyMethod(proto, "flatten", (self) => (mapper) => flattenError(self, mapper));
+    _lazyMethod(proto, "addIssue", (self) => (issue2) => {
+      self.issues.push(issue2);
+      self.message = JSON.stringify(self.issues, jsonStringifyReplacer, 2);
+    });
+    _lazyMethod(proto, "addIssues", (self) => (issues2) => {
+      self.issues.push(...issues2);
+      self.message = JSON.stringify(self.issues, jsonStringifyReplacer, 2);
+    });
+    Object.defineProperty(proto, "isEmpty", {
+      configurable: true,
+      enumerable: false,
+      get() {
+        return this.issues.length === 0;
+      }
+    });
+  };
+  const ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer, void 0, {
+    Parent: Error
+  });
+  const parse = /* @__PURE__ */ _parse(ZodRealError);
+  const parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
+  const safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
+  const safeParseAsync = /* @__PURE__ */ _safeParseAsync(ZodRealError);
+  const encode = /* @__PURE__ */ _encode(ZodRealError);
+  const decode = /* @__PURE__ */ _decode(ZodRealError);
+  const encodeAsync = /* @__PURE__ */ _encodeAsync(ZodRealError);
+  const decodeAsync = /* @__PURE__ */ _decodeAsync(ZodRealError);
+  const safeEncode = /* @__PURE__ */ _safeEncode(ZodRealError);
+  const safeDecode = /* @__PURE__ */ _safeDecode(ZodRealError);
+  const safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
+  const safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
+  function _ensureDefaultLocale() {
+    if (!globalConfig.localeError)
+      config(en());
+  }
+  function _ensureDefaultMemoizer() {
+    if (!globalConfig.memoizer)
+      config({ memoizer: memoizer() });
+  }
+  const ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
+    _ensureDefaultLocale();
+    $ZodType.init(inst, def);
+    inst.def = def;
+    inst.type = def.type;
+    return inst;
+  }, {
+    check(...chks) {
+      const def = this.def;
+      return this.clone(mergeDefs(def, {
+        checks: [
+          ...def.checks ?? [],
+          ...chks.map((ch) => typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch)
+        ]
+      }), { parent: true });
+    },
+    with(...chks) {
+      return this.check(...chks);
+    },
+    clone(def, params) {
+      return clone(this, def, params);
+    },
+    brand() {
+      return this;
+    },
+    register(reg, meta) {
+      reg.add(this, meta);
+      return this;
+    },
+    refine(check, params) {
+      return this.check(refine(check, params));
+    },
+    superRefine(refinement, params) {
+      return this.check(superRefine(refinement, params));
+    },
+    overwrite(fn) {
+      return this.check(/* @__PURE__ */ _overwrite(fn));
+    },
+    optional() {
+      return optional(this);
+    },
+    exactOptional() {
+      return exactOptional(this);
+    },
+    nullable() {
+      return nullable(this);
+    },
+    nullish() {
+      return optional(nullable(this));
+    },
+    nonoptional(params) {
+      return nonoptional(this, params);
+    },
+    array() {
+      return array(this);
+    },
+    or(arg) {
+      return union([this, arg]);
+    },
+    and(arg) {
+      return intersection(this, arg);
+    },
+    transform(tx) {
+      return pipe(this, transform(tx));
+    },
+    default(d) {
+      return _default(this, d);
+    },
+    prefault(d) {
+      return prefault(this, d);
+    },
+    catch(params) {
+      return _catch(this, params);
+    },
+    pipe(target) {
+      return pipe(this, target);
+    },
+    readonly() {
+      return readonly(this);
+    },
+    describe(description) {
+      const cl = this.clone();
+      globalRegistry.add(cl, { description });
+      return cl;
+    },
+    meta(...args) {
+      if (args.length === 0)
+        return globalRegistry.get(this);
+      const cl = this.clone();
+      globalRegistry.add(cl, args[0]);
+      return cl;
+    },
+    isOptional() {
+      return this.safeParse(void 0).success;
+    },
+    isNullable() {
+      return this.safeParse(null).success;
+    },
+    apply(fn, ...args) {
+      return args.length === 0 ? fn(this) : fn(this, ...args);
+    },
+    // Overrides core's `~standard` to add `jsonSchema`. Must stay a prototype entry: redefining it per instance demotes instances to dictionary mode.
+    get "~standard"() {
+      return hide(this, "~standard", {
+        ...standardProps(this),
+        jsonSchema: {
+          input: createStandardJSONSchemaMethod(this, "input"),
+          output: createStandardJSONSchemaMethod(this, "output")
+        }
+      });
+    },
+    set "~standard"(value) {
+      own(this, "~standard", value);
+    },
+    parse: function _parse2(data, params) {
+      return parse(this, data, params, { callee: _parse2 });
+    },
+    parseAsync: async function _parseAsync2(data, params) {
+      return await parseAsync(this, data, params, { callee: _parseAsync2 });
+    },
+    safeParse(data, params) {
+      return safeParse(this, data, params);
+    },
+    async safeParseAsync(data, params) {
+      return safeParseAsync(this, data, params);
+    },
+    // `spa` is an alias: same function object as `safeParseAsync`, as before.
+    get spa() {
+      return this?.safeParseAsync;
+    },
+    set spa(value) {
+      own(this, "spa", value);
+    },
+    validate(data, params) {
+      return validate(this, data, params);
+    },
+    validateAsync(data, params) {
+      return validateAsync$1(this, data, params);
+    },
+    encode: function _encode2(data, params) {
+      return encode(this, data, params, { callee: _encode2 });
+    },
+    decode: function _decode2(data, params) {
+      return decode(this, data, params, { callee: _decode2 });
+    },
+    encodeAsync: async function _encodeAsync2(data, params) {
+      return await encodeAsync(this, data, params, { callee: _encodeAsync2 });
+    },
+    decodeAsync: async function _decodeAsync2(data, params) {
+      return await decodeAsync(this, data, params, { callee: _decodeAsync2 });
+    },
+    safeEncode(data, params) {
+      return safeEncode(this, data, params);
+    },
+    safeDecode(data, params) {
+      return safeDecode(this, data, params);
+    },
+    async safeEncodeAsync(data, params) {
+      return safeEncodeAsync(this, data, params);
+    },
+    async safeDecodeAsync(data, params) {
+      return safeDecodeAsync(this, data, params);
+    },
+    toJSONSchema(params) {
+      return createToJSONSchemaMethod(this, {})(params);
+    },
+    // Reads through to the registry on every access, so it must not cache.
+    get description() {
+      return globalRegistry.get(this)?.description;
+    },
+    // No setter: `schema._def = x` throws, as it did when `_def` was a non-writable own property.
+    get _def() {
+      return this._zod.def;
+    }
+  });
+  const _ZodString = /* @__PURE__ */ $constructor(
+    "_ZodString",
+    (inst, def) => {
+      $ZodString.init(inst, def);
+      ZodType.init(inst, def);
+      inst._zod.processJSONSchema = (ctx, json2, params) => stringProcessor(inst, ctx, json2);
+    },
+    /* @__PURE__ */ derived({
+      format: (inst) => aggregateChecks(inst).format ?? null,
+      minLength: (inst) => aggregateChecks(inst).minimum ?? null,
+      maxLength: (inst) => aggregateChecks(inst).maximum ?? null
+    }, {
+      regex(...args) {
+        return this.check(/* @__PURE__ */ _regex(...args));
+      },
+      includes(...args) {
+        return this.check(/* @__PURE__ */ _includes(...args));
+      },
+      startsWith(...args) {
+        return this.check(/* @__PURE__ */ _startsWith(...args));
+      },
+      endsWith(...args) {
+        return this.check(/* @__PURE__ */ _endsWith(...args));
+      },
+      min(...args) {
+        return this.check(/* @__PURE__ */ _minLength(...args));
+      },
+      max(...args) {
+        return this.check(/* @__PURE__ */ _maxLength(...args));
+      },
+      length(...args) {
+        return this.check(/* @__PURE__ */ _length(...args));
+      },
+      nonempty(...args) {
+        return this.check(/* @__PURE__ */ _minLength(1, ...args));
+      },
+      lowercase(params) {
+        return this.check(/* @__PURE__ */ _lowercase(params));
+      },
+      uppercase(params) {
+        return this.check(/* @__PURE__ */ _uppercase(params));
+      },
+      trim() {
+        return this.check(/* @__PURE__ */ _trim());
+      },
+      normalize(...args) {
+        return this.check(/* @__PURE__ */ _normalize(...args));
+      },
+      toLowerCase() {
+        return this.check(/* @__PURE__ */ _toLowerCase());
+      },
+      toUpperCase() {
+        return this.check(/* @__PURE__ */ _toUpperCase());
+      },
+      slugify() {
+        return this.check(/* @__PURE__ */ _slugify());
+      }
+    })
+  );
+  const ZodString = /* @__PURE__ */ $constructor("ZodString", (inst, def) => {
+    $ZodString.init(inst, def);
+    _ZodString.init(inst, def);
+  }, {
+    email(params) {
+      return this.check(/* @__PURE__ */ _email(ZodEmail, params));
+    },
+    url(params) {
+      return this.check(/* @__PURE__ */ _url(ZodURL, params));
+    },
+    jwt(params) {
+      return this.check(/* @__PURE__ */ _jwt(ZodJWT, params));
+    },
+    emoji(params) {
+      return this.check(/* @__PURE__ */ _emoji(ZodEmoji, params));
+    },
+    guid(params) {
+      return this.check(/* @__PURE__ */ _guid(ZodGUID, params));
+    },
+    uuid(params) {
+      return this.check(/* @__PURE__ */ _uuid(ZodUUID, params));
+    },
+    uuidv4(params) {
+      return this.check(/* @__PURE__ */ _uuidv4(ZodUUID, params));
+    },
+    uuidv6(params) {
+      return this.check(/* @__PURE__ */ _uuidv6(ZodUUID, params));
+    },
+    uuidv7(params) {
+      return this.check(/* @__PURE__ */ _uuidv7(ZodUUID, params));
+    },
+    nanoid(params) {
+      return this.check(/* @__PURE__ */ _nanoid(ZodNanoID, params));
+    },
+    cuid(params) {
+      return this.check(/* @__PURE__ */ _cuid(ZodCUID, params));
+    },
+    cuid2(params) {
+      return this.check(/* @__PURE__ */ _cuid2(ZodCUID2, params));
+    },
+    ulid(params) {
+      return this.check(/* @__PURE__ */ _ulid(ZodULID, params));
+    },
+    base64(params) {
+      return this.check(/* @__PURE__ */ _base64(ZodBase64, params));
+    },
+    base64url(params) {
+      return this.check(/* @__PURE__ */ _base64url(ZodBase64URL, params));
+    },
+    xid(params) {
+      return this.check(/* @__PURE__ */ _xid(ZodXID, params));
+    },
+    ksuid(params) {
+      return this.check(/* @__PURE__ */ _ksuid(ZodKSUID, params));
+    },
+    ipv4(params) {
+      return this.check(/* @__PURE__ */ _ipv4(ZodIPv4, params));
+    },
+    ipv6(params) {
+      return this.check(/* @__PURE__ */ _ipv6(ZodIPv6, params));
+    },
+    cidrv4(params) {
+      return this.check(/* @__PURE__ */ _cidrv4(ZodCIDRv4, params));
+    },
+    cidrv6(params) {
+      return this.check(/* @__PURE__ */ _cidrv6(ZodCIDRv6, params));
+    },
+    e164(params) {
+      return this.check(/* @__PURE__ */ _e164(ZodE164, params));
+    },
+    datetime(params) {
+      return this.check(/* @__PURE__ */ _isoDateTime(ZodISODateTime, params));
+    },
+    date(params) {
+      return this.check(/* @__PURE__ */ _isoDate(ZodISODate, params));
+    },
+    time(params) {
+      return this.check(/* @__PURE__ */ _isoTime(ZodISOTime, params));
+    },
+    duration(params) {
+      return this.check(/* @__PURE__ */ _isoDuration(ZodISODuration, params));
+    }
+  });
+  function string(params) {
+    return /* @__PURE__ */ _string(ZodString, params);
+  }
+  const ZodStringFormat = /* @__PURE__ */ $constructor("ZodStringFormat", (inst, def) => {
+    $ZodStringFormat.init(inst, def);
+    _ZodString.init(inst, def);
+  });
+  const ZodISODateTime = /* @__PURE__ */ $constructor("ZodISODateTime", (inst, def) => {
+    $ZodISODateTime.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodISODate = /* @__PURE__ */ $constructor("ZodISODate", (inst, def) => {
+    $ZodISODate.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodISOTime = /* @__PURE__ */ $constructor("ZodISOTime", (inst, def) => {
+    $ZodISOTime.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodISODuration = /* @__PURE__ */ $constructor("ZodISODuration", (inst, def) => {
+    $ZodISODuration.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodEmail = /* @__PURE__ */ $constructor("ZodEmail", (inst, def) => {
+    $ZodEmail.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodGUID = /* @__PURE__ */ $constructor("ZodGUID", (inst, def) => {
+    $ZodGUID.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodUUID = /* @__PURE__ */ $constructor("ZodUUID", (inst, def) => {
+    $ZodUUID.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  function uuid(params) {
+    return /* @__PURE__ */ _uuid(ZodUUID, params);
+  }
+  const ZodURL = /* @__PURE__ */ $constructor("ZodURL", (inst, def) => {
+    $ZodURL.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodEmoji = /* @__PURE__ */ $constructor("ZodEmoji", (inst, def) => {
+    $ZodEmoji.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodNanoID = /* @__PURE__ */ $constructor("ZodNanoID", (inst, def) => {
+    $ZodNanoID.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodCUID = /* @__PURE__ */ $constructor("ZodCUID", (inst, def) => {
+    $ZodCUID.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodCUID2 = /* @__PURE__ */ $constructor("ZodCUID2", (inst, def) => {
+    $ZodCUID2.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodULID = /* @__PURE__ */ $constructor("ZodULID", (inst, def) => {
+    $ZodULID.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodXID = /* @__PURE__ */ $constructor("ZodXID", (inst, def) => {
+    $ZodXID.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodKSUID = /* @__PURE__ */ $constructor("ZodKSUID", (inst, def) => {
+    $ZodKSUID.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodIPv4 = /* @__PURE__ */ $constructor("ZodIPv4", (inst, def) => {
+    $ZodIPv4.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodIPv6 = /* @__PURE__ */ $constructor("ZodIPv6", (inst, def) => {
+    $ZodIPv6.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodCIDRv4 = /* @__PURE__ */ $constructor("ZodCIDRv4", (inst, def) => {
+    $ZodCIDRv4.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodCIDRv6 = /* @__PURE__ */ $constructor("ZodCIDRv6", (inst, def) => {
+    $ZodCIDRv6.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodBase64 = /* @__PURE__ */ $constructor("ZodBase64", (inst, def) => {
+    $ZodBase64.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodBase64URL = /* @__PURE__ */ $constructor("ZodBase64URL", (inst, def) => {
+    $ZodBase64URL.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodE164 = /* @__PURE__ */ $constructor("ZodE164", (inst, def) => {
+    $ZodE164.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodJWT = /* @__PURE__ */ $constructor("ZodJWT", (inst, def) => {
+    $ZodJWT.init(inst, def);
+    ZodStringFormat.init(inst, def);
+  });
+  const ZodNumber = /* @__PURE__ */ $constructor(
+    "ZodNumber",
+    (inst, def) => {
+      $ZodNumber.init(inst, def);
+      ZodType.init(inst, def);
+      inst._zod.processJSONSchema = (ctx, json2, params) => numberProcessor(inst, ctx, json2, params);
+      inst.isFinite = true;
+    },
+    /* @__PURE__ */ derived({
+      minValue: (inst) => {
+        const { minimum, exclusiveMinimum } = aggregateChecks(inst);
+        return Math.max(minimum ?? Number.NEGATIVE_INFINITY, exclusiveMinimum ?? Number.NEGATIVE_INFINITY);
+      },
+      maxValue: (inst) => {
+        const { maximum, exclusiveMaximum } = aggregateChecks(inst);
+        return Math.min(maximum ?? Number.POSITIVE_INFINITY, exclusiveMaximum ?? Number.POSITIVE_INFINITY);
+      },
+      isInt: (inst) => {
+        const { isInt, multipleOf } = aggregateChecks(inst);
+        return !!isInt || !!multipleOf?.some(Number.isSafeInteger);
+      },
+      format: (inst) => aggregateChecks(inst).format ?? null
+    }, {
+      gt(value, params) {
+        return this.check(/* @__PURE__ */ _gt(value, params));
+      },
+      gte(value, params) {
+        return this.check(/* @__PURE__ */ _gte(value, params));
+      },
+      min(value, params) {
+        return this.check(/* @__PURE__ */ _gte(value, params));
+      },
+      lt(value, params) {
+        return this.check(/* @__PURE__ */ _lt(value, params));
+      },
+      lte(value, params) {
+        return this.check(/* @__PURE__ */ _lte(value, params));
+      },
+      max(value, params) {
+        return this.check(/* @__PURE__ */ _lte(value, params));
+      },
+      int(params) {
+        return this.check(int(params));
+      },
+      safe(params) {
+        return this.check(int(params));
+      },
+      positive(params) {
+        return this.check(/* @__PURE__ */ _gt(0, params));
+      },
+      nonnegative(params) {
+        return this.check(/* @__PURE__ */ _gte(0, params));
+      },
+      negative(params) {
+        return this.check(/* @__PURE__ */ _lt(0, params));
+      },
+      nonpositive(params) {
+        return this.check(/* @__PURE__ */ _lte(0, params));
+      },
+      multipleOf(value, params) {
+        return this.check(/* @__PURE__ */ _multipleOf(value, params));
+      },
+      step(value, params) {
+        return this.check(/* @__PURE__ */ _multipleOf(value, params));
+      },
+      finite() {
+        return this;
+      }
+    })
+  );
+  function number(params) {
+    return /* @__PURE__ */ _number(ZodNumber, params);
+  }
+  const ZodNumberFormat = /* @__PURE__ */ $constructor("ZodNumberFormat", (inst, def) => {
+    $ZodNumberFormat.init(inst, def);
+    ZodNumber.init(inst, def);
+  });
+  function int(params) {
+    return /* @__PURE__ */ _int(ZodNumberFormat, params);
+  }
+  const ZodBoolean = /* @__PURE__ */ $constructor("ZodBoolean", (inst, def) => {
+    $ZodBoolean.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => booleanProcessor(inst, ctx, json2);
+  });
+  function boolean(params) {
+    return /* @__PURE__ */ _boolean(ZodBoolean, params);
+  }
+  const ZodNull = /* @__PURE__ */ $constructor("ZodNull", (inst, def) => {
+    $ZodNull.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => nullProcessor(inst, ctx, json2);
+  });
+  function _null(params) {
+    return /* @__PURE__ */ _null$1(ZodNull, params);
+  }
+  const ZodUnknown = /* @__PURE__ */ $constructor("ZodUnknown", (inst, def) => {
+    $ZodUnknown.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => unknownProcessor();
+  });
+  function unknown() {
+    return /* @__PURE__ */ _unknown(ZodUnknown);
+  }
+  const ZodNever = /* @__PURE__ */ $constructor("ZodNever", (inst, def) => {
+    $ZodNever.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => neverProcessor(inst, ctx, json2);
+  });
+  function never(params) {
+    return /* @__PURE__ */ _never(ZodNever, params);
+  }
+  const ZodArray = /* @__PURE__ */ $constructor("ZodArray", (inst, def) => {
+    _ensureDefaultMemoizer();
+    $ZodArray.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => arrayProcessor(inst, ctx, json2, params);
+    inst.element = def.element;
+  }, {
+    min(n, params) {
+      return this.check(/* @__PURE__ */ _minLength(n, params));
+    },
+    nonempty(params) {
+      return this.check(/* @__PURE__ */ _minLength(1, params));
+    },
+    max(n, params) {
+      return this.check(/* @__PURE__ */ _maxLength(n, params));
+    },
+    length(n, params) {
+      return this.check(/* @__PURE__ */ _length(n, params));
+    },
+    unwrap() {
+      return this.element;
+    }
+  });
+  function array(element, params) {
+    return /* @__PURE__ */ _array(ZodArray, element, params);
+  }
+  const ZodObject = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
+    _ensureDefaultMemoizer();
+    $ZodObjectJIT.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => objectProcessor(inst, ctx, json2, params);
+    installLazyProp(inst, "shape", (self) => self._zod.def.shape, false);
+  }, {
+    keyof() {
+      return _enum(Object.keys(this._zod.def.shape));
+    },
+    catchall(catchall) {
+      return this.clone(mergeDefs(this._zod.def, { catchall }));
+    },
+    passthrough() {
+      return this.clone(mergeDefs(this._zod.def, { catchall: unknown() }));
+    },
+    loose() {
+      return this.clone(mergeDefs(this._zod.def, { catchall: unknown() }));
+    },
+    strict() {
+      return this.clone(mergeDefs(this._zod.def, { catchall: never() }));
+    },
+    strip() {
+      return this.clone(mergeDefs(this._zod.def, { catchall: void 0 }));
+    },
+    extend(incoming) {
+      return extend(this, incoming);
+    },
+    safeExtend(incoming) {
+      return safeExtend(this, incoming);
+    },
+    merge(other) {
+      return merge(this, other);
+    },
+    pick(mask) {
+      return pick(this, mask);
+    },
+    omit(mask) {
+      return omit(this, mask);
+    },
+    partial(...args) {
+      return partial(ZodOptional, this, args[0]);
+    },
+    exactPartial(...args) {
+      return partial(ZodExactOptional, this, args[0], "exactPartial");
+    },
+    required(...args) {
+      return required(ZodNonOptional, this, args[0]);
+    }
+  });
+  function object(shape, params) {
+    const def = {
+      type: "object",
+      shape: shape ?? {},
+      ...normalizeParams(params)
+    };
+    return new ZodObject(def);
+  }
+  function strictObject(shape, params) {
+    return new ZodObject({
+      type: "object",
+      shape,
+      catchall: never(),
+      ...normalizeParams(params)
+    });
+  }
+  const ZodUnion = /* @__PURE__ */ $constructor("ZodUnion", (inst, def) => {
+    $ZodUnion.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => unionProcessor(inst, ctx, json2, params);
+    inst.options = def.options;
+  });
+  function union(options, params) {
+    return new ZodUnion({
+      type: "union",
+      options,
+      ...normalizeParams(params)
+    });
+  }
+  const ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("ZodDiscriminatedUnion", (inst, def) => {
+    ZodUnion.init(inst, def);
+    $ZodDiscriminatedUnion.init(inst, def);
+  });
+  function discriminatedUnion(discriminator, options, params) {
+    return new ZodDiscriminatedUnion({
+      type: "union",
+      options,
+      discriminator,
+      ...normalizeParams(params)
+    });
+  }
+  const ZodIntersection = /* @__PURE__ */ $constructor("ZodIntersection", (inst, def) => {
+    $ZodIntersection.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => intersectionProcessor(inst, ctx, json2, params);
+  });
+  function intersection(left, right) {
+    return new ZodIntersection({
+      type: "intersection",
+      left,
+      right
+    });
+  }
+  const ZodTuple = /* @__PURE__ */ $constructor("ZodTuple", (inst, def) => {
+    _ensureDefaultMemoizer();
+    $ZodTuple.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => tupleProcessor(inst, ctx, json2, params);
+  }, {
+    rest(rest) {
+      return this.clone({
+        ...this._zod.def,
+        rest
+      });
+    },
+    partial() {
+      const def = this._zod.def;
+      if (def.checks?.length)
+        throw new Error(".partial() cannot be used on tuple schemas containing refinements");
+      return this.clone({
+        ...def,
+        items: def.items.map((item) => new ZodOptional({ type: "optional", innerType: item }))
+      });
+    }
+  });
+  function tuple(items, _paramsOrRest, _params) {
+    const hasRest = _paramsOrRest instanceof $ZodType;
+    const params = hasRest ? _params : _paramsOrRest;
+    const rest = hasRest ? _paramsOrRest : null;
+    return new ZodTuple({
+      type: "tuple",
+      items,
+      rest,
+      ...normalizeParams(params)
+    });
+  }
+  const ZodRecord = /* @__PURE__ */ $constructor("ZodRecord", (inst, def) => {
+    _ensureDefaultMemoizer();
+    $ZodRecord.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => recordProcessor(inst, ctx, json2, params);
+    inst.keyType = def.keyType;
+    inst.valueType = def.valueType;
+  });
+  function record(keyType, valueType, params) {
+    if (!valueType || !valueType._zod) {
+      return new ZodRecord({
+        type: "record",
+        keyType: string(),
+        valueType: keyType,
+        ...normalizeParams(valueType)
+      });
+    }
+    return new ZodRecord({
+      type: "record",
+      keyType,
+      valueType,
+      ...normalizeParams(params)
+    });
+  }
+  function partialRecord(keyType, valueType, params) {
+    return new ZodRecord({
+      type: "record",
+      keyType,
+      valueType,
+      ...normalizeParams(params),
+      partial: true
+    });
+  }
+  const ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
+    $ZodEnum.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => enumProcessor(inst, ctx, json2);
+    inst.enum = def.entries;
+    inst.options = [...inst._zod.values];
+    const keys = new Set(Object.keys(def.entries));
+    inst.extract = (values, params) => {
+      const newEntries = {};
+      for (const value of values) {
+        if (keys.has(value)) {
+          newEntries[value] = def.entries[value];
+        } else
+          throw new Error(`Key ${value} not found in enum`);
+      }
+      return new ZodEnum({
+        ...def,
+        checks: [],
+        ...normalizeParams(params),
+        entries: newEntries
+      });
+    };
+    inst.exclude = (values, params) => {
+      const newEntries = { ...def.entries };
+      for (const value of values) {
+        if (keys.has(value)) {
+          delete newEntries[value];
+        } else
+          throw new Error(`Key ${value} not found in enum`);
+      }
+      return new ZodEnum({
+        ...def,
+        checks: [],
+        ...normalizeParams(params),
+        entries: newEntries
+      });
+    };
+  });
+  function _enum(values, params) {
+    const entries = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
+    return new ZodEnum({
+      type: "enum",
+      entries,
+      ...normalizeParams(params)
+    });
+  }
+  const ZodLiteral = /* @__PURE__ */ $constructor("ZodLiteral", (inst, def) => {
+    $ZodLiteral.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => literalProcessor(inst, ctx, json2, params);
+    inst.values = new Set(def.values);
+    Object.defineProperty(inst, "value", {
+      get() {
+        if (def.values.length > 1) {
+          throw new Error("This schema contains multiple valid literal values. Use `.values` instead.");
+        }
+        return def.values[0];
+      }
+    });
+  });
+  function literal(value, params) {
+    return new ZodLiteral({
+      type: "literal",
+      values: Array.isArray(value) ? value : [value],
+      ...normalizeParams(params)
+    });
+  }
+  const ZodTransform = /* @__PURE__ */ $constructor("ZodTransform", (inst, def) => {
+    _ensureDefaultMemoizer();
+    $ZodTransform.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => transformProcessor(inst, ctx, json2, params);
+    inst._zod.parse = (payload, _ctx) => {
+      if (_ctx.direction === "backward") {
+        throw new $ZodEncodeError(inst.constructor.name);
+      }
+      payload.addIssue = (issue$1) => {
+        if (typeof issue$1 === "string") {
+          payload.issues.push(issue(issue$1, payload.value, def));
+        } else {
+          const _issue = issue$1;
+          if (_issue.fatal)
+            _issue.continue = false;
+          _issue.code ?? (_issue.code = "custom");
+          if (!("input" in _issue))
+            _issue.input = payload.value;
+          _issue.inst ?? (_issue.inst = inst);
+          payload.issues.push(issue(_issue));
+        }
+      };
+      const output = def.transform(payload.value, payload);
+      if (output instanceof Promise) {
+        return output.then((output2) => {
+          payload.value = output2;
+          return payload;
+        });
+      }
+      payload.value = output;
+      return payload;
+    };
+  });
+  function transform(fn) {
+    return new ZodTransform({
+      type: "transform",
+      transform: fn
+    });
+  }
+  const ZodOptional = /* @__PURE__ */ $constructor("ZodOptional", (inst, def) => {
+    $ZodOptional.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => optionalProcessor(inst, ctx, json2, params);
+    inst.unwrap = () => inst._zod.def.innerType;
+  });
+  function optional(innerType) {
+    return new ZodOptional({
+      type: "optional",
+      innerType
+    });
+  }
+  const ZodExactOptional = /* @__PURE__ */ $constructor("ZodExactOptional", (inst, def) => {
+    $ZodExactOptional.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => optionalProcessor(inst, ctx, json2, params);
+    inst.unwrap = () => inst._zod.def.innerType;
+  });
+  function exactOptional(innerType) {
+    return new ZodExactOptional({
+      type: "optional",
+      innerType
+    });
+  }
+  const ZodNullable = /* @__PURE__ */ $constructor("ZodNullable", (inst, def) => {
+    $ZodNullable.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => nullableProcessor(inst, ctx, json2, params);
+    inst.unwrap = () => inst._zod.def.innerType;
+  });
+  function nullable(innerType) {
+    return new ZodNullable({
+      type: "nullable",
+      innerType
+    });
+  }
+  const ZodDefault = /* @__PURE__ */ $constructor("ZodDefault", (inst, def) => {
+    $ZodDefault.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => defaultProcessor(inst, ctx, json2, params);
+    inst.unwrap = () => inst._zod.def.innerType;
+    inst.removeDefault = inst.unwrap;
+  });
+  function _default(innerType, defaultValue) {
+    return new ZodDefault({
+      type: "default",
+      innerType,
+      get defaultValue() {
+        return typeof defaultValue === "function" ? defaultValue() : shallowClone(defaultValue);
+      }
+    });
+  }
+  const ZodPrefault = /* @__PURE__ */ $constructor("ZodPrefault", (inst, def) => {
+    $ZodPrefault.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => prefaultProcessor(inst, ctx, json2, params);
+    inst.unwrap = () => inst._zod.def.innerType;
+  });
+  function prefault(innerType, defaultValue) {
+    return new ZodPrefault({
+      type: "prefault",
+      innerType,
+      get defaultValue() {
+        return typeof defaultValue === "function" ? defaultValue() : shallowClone(defaultValue);
+      }
+    });
+  }
+  const ZodNonOptional = /* @__PURE__ */ $constructor("ZodNonOptional", (inst, def) => {
+    $ZodNonOptional.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => nonoptionalProcessor(inst, ctx, json2, params);
+    inst.unwrap = () => inst._zod.def.innerType;
+  });
+  function nonoptional(innerType, params) {
+    return new ZodNonOptional({
+      type: "nonoptional",
+      innerType,
+      ...normalizeParams(params)
+    });
+  }
+  const ZodCatch = /* @__PURE__ */ $constructor("ZodCatch", (inst, def) => {
+    $ZodCatch.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => catchProcessor(inst, ctx, json2, params);
+    inst.unwrap = () => inst._zod.def.innerType;
+    inst.removeCatch = inst.unwrap;
+  });
+  function _catch(innerType, catchValue) {
+    return new ZodCatch({
+      type: "catch",
+      innerType,
+      catchValue: typeof catchValue === "function" ? catchValue : constantCatch(catchValue)
+    });
+  }
+  const ZodPipe = /* @__PURE__ */ $constructor("ZodPipe", (inst, def) => {
+    $ZodPipe.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => pipeProcessor(inst, ctx, json2, params);
+    inst.in = def.in;
+    inst.out = def.out;
+  });
+  function pipe(in_, out) {
+    return new ZodPipe({
+      type: "pipe",
+      in: in_,
+      out
+      // ...util.normalizeParams(params),
+    });
+  }
+  const ZodReadonly = /* @__PURE__ */ $constructor("ZodReadonly", (inst, def) => {
+    $ZodReadonly.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => readonlyProcessor(inst, ctx, json2, params);
+    inst.unwrap = () => inst._zod.def.innerType;
+  });
+  function readonly(innerType) {
+    return new ZodReadonly({
+      type: "readonly",
+      innerType
+    });
+  }
+  const ZodLazy = /* @__PURE__ */ $constructor("ZodLazy", (inst, def) => {
+    $ZodLazy.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => lazyProcessor(inst, ctx, json2, params);
+    inst.unwrap = () => inst._zod.def.getter();
+  });
+  function lazy(getter) {
+    return new ZodLazy({
+      type: "lazy",
+      getter
+    });
+  }
+  const ZodCustom = /* @__PURE__ */ $constructor("ZodCustom", (inst, def) => {
+    $ZodCustom.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json2, params) => customProcessor(inst, ctx, json2, params);
+  });
+  function refine(fn, _params = {}) {
+    return /* @__PURE__ */ _refine(ZodCustom, fn, _params);
+  }
+  function superRefine(fn, params) {
+    return /* @__PURE__ */ _superRefine(fn, params);
+  }
+  const ZodInstanceOf = /* @__PURE__ */ $constructor("ZodInstanceOf", (inst, def) => {
+    ZodCustom.init(inst, def);
+  }, {
+    properties(shape, params) {
+      return this.check(/* @__PURE__ */ _properties(shape, params));
+    }
+  });
+  function _instanceof(cls, params = {}) {
+    const inst = new ZodInstanceOf({
+      type: "custom",
+      check: "custom",
+      fn: (data) => data instanceof cls,
+      abort: true,
+      ...normalizeParams(params)
+    });
+    inst._zod.bag.Class = cls;
+    inst._zod.check = (payload) => {
+      if (!(payload.value instanceof cls)) {
+        payload.issues.push({
+          code: "invalid_type",
+          expected: cls.name,
+          input: payload.value,
+          inst,
+          path: [...inst._zod.def.path ?? []]
+        });
+      }
+    };
+    return inst;
+  }
+  function json(params) {
+    const jsonSchema = lazy(() => {
+      return union([string(params), number(), boolean(), _null(), array(jsonSchema), record(string(), jsonSchema)]);
+    });
+    return jsonSchema;
+  }
+  function datetime(params) {
+    return /* @__PURE__ */ _isoDateTime(ZodISODateTime, params);
+  }
+  function date(params) {
+    return /* @__PURE__ */ _isoDate(ZodISODate, params);
   }
   const saidTimeSchema = strictObject({ time: number() });
   const leafFillSchema = union([string(), number(), saidTimeSchema]);
@@ -24107,6 +31884,2716 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     // i18n-exempt: a runbook author's reason, which the listing check prints
     "Name files by patterns such as *.css or res/**/*.xml, with no leading or doubled slash."
   );
+  const PANEL_CHANGES = {
+    "project-setup": [
+      "ruling",
+      "Adding a project stays on its own setup card and Settings → Projects (FI3-1531)"
+    ],
+    "project-remove": ["destructive", "Takes a project off the list and ends its planned work"],
+    "project-settings": true,
+    "project-move": true,
+    "project-name": true,
+    "project-tags": [
+      "destructive",
+      "Removing a tag takes it off every task for good; tags are not panel data yet"
+    ],
+    "project-tag-check": [
+      "not-a-setting",
+      "Starts or stops a run of decision model requests; nothing is set"
+    ],
+    "project-runs-on": true,
+    "device-invite": ["credential", "Makes a joining link for a new computer"],
+    "private-site-allow": ["consent", "Widens what every task browser may reach"],
+    "device-remove": ["destructive", "Removes a computer and the work it holds"],
+    "device-rename": true,
+    "device-hours": true,
+    "device-ability": [
+      "consent",
+      "Decides whether another computer may control your first mate or take work"
+    ],
+    "device-scheduler": ["consent", "Decides whether heavy runs on a computer wait their turn"],
+    "device-update": ["other-computer", "Installs a new version on another computer"],
+    "device-sign-in": ["credential", "Signs another computer in to a subscription"],
+    "device-address": ["not-a-setting", "A link carries every address; nothing is chosen"],
+    "device-added-address": ["other-computer", "Changes where other computers look for this one"],
+    "device-tailscale": [
+      "consent",
+      // i18n-exempt: inventory reason read by panel-changes check, never shown
+      "Joins or leaves the person's Tailscale network; requires the captain's click in Settings -> Devices"
+    ],
+    theme: true,
+    font: true,
+    panel: true,
+    "voice-model": true,
+    "account-sign-in": ["credential", "A provider's sign-in"],
+    "custom-connection": ["credential", "A custom connection's key"],
+    "decision-key": ["credential", "A decision model's key"],
+    "panel-remove": ["destructive", "Removes a panel and its folder from the rail"],
+    "task-actions": ["crew-only", "A panel moves tasks through its own moves grant"],
+    settle: ["consent", "A merge or discard stays on its task's own card"],
+    "card-close": ["consent", "Closing a card stays the captain's on that card"],
+    "plugin-consent": ["consent", "A panel never answers its own or another panel's approval card"],
+    recovery: ["consent", "Recovery buttons stay on the recovery card"],
+    "ask-first-merge": ["consent", "An ask-first project's merge stays on its merge card"],
+    "show-card": ["crew-only", "A panel brings a card forward through its own pointing"],
+    "card-aside": [
+      "window",
+      "Putting a card aside stays the captain's minus, their voice and the first mate on their ask"
+    ],
+    "show-whats-new": true,
+    direction: [
+      "consent",
+      "A standing direction instructs every agent; only the captain's words or the first mate write one"
+    ],
+    "start-at-login": true,
+    "show-in-dock": true,
+    "release-page": true,
+    "integration-add": ["credential", "Connecting an integration signs in to it"],
+    "integration-add-mcp": ["consent", "Runs a program the captain names on this computer"],
+    "integration-remove": ["destructive", "Forgets an integration and its sign-in"],
+    "delete-outside": ["destructive", "Deletes saved Google or X content"],
+    "integration-settings": true,
+    "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+    "integration-group-rule": ["consent", "A group's allowance is the captain's consent"],
+    hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
+    "integration-key": ["credential", "An integration's key"],
+    "integration-check": true,
+    "forge-commit-identity": [
+      "consent",
+      "Commit attribution requires an explicit identity from the person"
+    ],
+    "forge-sign-out": ["credential", "Ends a project host's sign-in"],
+    diagnostics: ["consent", "Diagnostics is the captain's consent to share"],
+    contribution: ["consent", "Contribution is the captain's consent to share"],
+    "sharing-ask": ["consent", "The sharing ask is the captain's own answer"],
+    purge: ["destructive", "Erases this conversation"],
+    "kept-files": ["destructive", "A shorter time deletes kept working files at once"],
+    "panels-switch": ["consent", "The panels switch is the captain's consent to run panels at all"],
+    dictation: true,
+    "firstmate-model": true,
+    "firstmate-account": true,
+    "crew-slots": true,
+    "crew-speed": true,
+    "crew-reasoning": true,
+    "crew-slots-reset": true,
+    "model-pins": true,
+    "decision-model": true,
+    "refresh-usage": true,
+    "account-rename": true,
+    "account-pause": true,
+    "account-prefer": true,
+    "account-use-on": true,
+    "account-keep-going": ["consent", "Keep going on credits spends money past the plan"],
+    "account-budget": ["consent", "Sets how much routed work may spend on a pay-per-use account"],
+    "account-use-reset": ["consent", "Spends one of an account's saved resets"],
+    "account-use-saved-resets": [
+      "consent",
+      "Lets work spend an account's saved resets with no click"
+    ],
+    "account-disconnect": ["credential", "Forgets an account's sign-in"],
+    "allowance-reader-offer": [
+      "not-a-setting",
+      "The first mate's own record of its offer to have a crewmate write a reader, not a setting"
+    ],
+    "spent-start": [
+      "consent",
+      "Answering the app's spent-start card stays the captain's, by its buttons or their words"
+    ],
+    "projects-folder": true,
+    "custom-connection-file": true,
+    "project-batch-answer": true,
+    "project-batch-control": true,
+    "cost-limit": true,
+    "summary-point": true,
+    "crew-actions": [
+      "consent",
+      "Crew actions is the captain's choice of how much the crew does without a yes"
+    ],
+    notifications: true,
+    runbook: true,
+    "runbook-copy": true,
+    "personal-resources": true,
+    "window-wash": true,
+    "window-size": true,
+    "crew-model-names": true,
+    "crew-labels": true,
+    "crew-grouping": true,
+    "side-by-side-views": true,
+    "card-view": true,
+    "ambient-music": true,
+    // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
+    "ambient-own-style": true,
+    "own-theme": [
+      "destructive",
+      "Saving under a saved theme's name replaces its colors for good, and remove deletes one"
+    ],
+    "ambient-away": true,
+    "card-size": true,
+    language: true,
+    "usage-unit": true,
+    "key-reminders": [
+      "window",
+      "The key reminder is kept by each window's own program, which a panel's change does not reach"
+    ],
+    "panel-collapse": true,
+    "automation-edit": true,
+    "automation-state": true,
+    "automation-pause-all": true,
+    "automation-notes": ["crew-only", "An automation's notes are written by its run's crewmate"],
+    "automation-delete": ["destructive", "Deletes an automation and its run history"],
+    "automation-apply": ["consent", "Applies a project file's change the captain looked at"],
+    "project-file-apply": [
+      "consent",
+      "Applies a change to a repository's settings file the captain looked at"
+    ],
+    "kept-job-remove": ["destructive", "Runs a kept job's remove"],
+    "device-change-address": ["other-computer", "Changes how this computer reaches another"],
+    "home-move": ["other-computer", "Moves the first mate's whole record to another computer"],
+    "standby-keep": ["other-computer", "Keeps a copy of the record on another computer"],
+    "device-forge-sign-in": ["credential", "Signs another computer in to GitHub"],
+    "keep-home": ["other-computer", "Chooses which of two first mates keeps the record"],
+    "kept-job-forget": ["destructive", "Forgets a kept job whose remove did not finish"],
+    "secrets-page": ["credential", "Secrets stay in Settings → Secrets"],
+    "show-task": ["crew-only", "A panel opens a task's record through its own pointing"],
+    "show-settings": ["crew-only", "A panel opens Settings through its own pointing"],
+    "update-channel": true,
+    "update-check": true,
+    "models-check": true,
+    "inbox-link": true,
+    "panel-retry": [
+      "consent",
+      "Starting a panel's stopped background work again is the captain's call on that panel"
+    ],
+    "panel-ask-again": ["consent", "A panel's integration ask is answered on its own card"],
+    "decision-use-off": true,
+    "private-site-remove": true,
+    "secret-end-read": ["credential", "A permission to read secrets"],
+    "device-keep": true,
+    "home-move-cancel": true,
+    "copy-stop": true,
+    "device-fix-work": true,
+    "device-try-again": true,
+    "device-restart": ["other-computer", "Restarts Infinitary on another computer"],
+    "kept-job-check": true
+  };
+  const PANEL_CHANGE_NAMES = Object.keys(PANEL_CHANGES).filter((name) => PANEL_CHANGES[name] === true);
+  const SQL_VIEWS = [
+    "v_version_v1",
+    "v_tasks_v1",
+    "v_task_events_v1",
+    "v_usage_v1",
+    "v_feed_v1",
+    "v_quota_windows_v1",
+    "v_routing_v1",
+    "v_placements_v1",
+    "v_projects_v1",
+    "v_repos_v1",
+    "v_task_time_v1",
+    "v_task_links_v1",
+    "v_task_tags_v1",
+    "v_cards_v1",
+    "v_card_answers_v1",
+    "v_card_threads_v1",
+    "v_captain_messages_v1"
+  ];
+  const SQL_VIEW_NAME_PATTERN = /^v_[a-z][a-z0-9_]*_v[1-9][0-9]*$/;
+  const sqlViewNameSchema = string().regex(SQL_VIEW_NAME_PATTERN, {
+    message: "a versioned view name, such as v_usage_v1"
+  });
+  const SQL_LIMITS = {
+    /** UTF-8 bytes of SQL text. */
+    textBytes: 4096,
+    params: 32,
+    /** UTF-8 bytes of one string param. */
+    paramBytes: 4096
+  };
+  function utf8Bytes(text) {
+    return new TextEncoder().encode(text).byteLength;
+  }
+  const sqlParamSchema = union([
+    string().refine((value) => utf8Bytes(value) <= SQL_LIMITS.paramBytes, "a param is at most 4 KB"),
+    number().finite(),
+    _null()
+  ]);
+  const sqlTextSchema = string().min(1).refine((value) => utf8Bytes(value) <= SQL_LIMITS.textBytes, "a query is at most 4 KB");
+  strictObject({
+    sql: sqlTextSchema,
+    params: array(sqlParamSchema).max(SQL_LIMITS.params).optional()
+  });
+  strictObject({
+    sql: sqlTextSchema,
+    params: array(sqlParamSchema).max(SQL_LIMITS.params).optional(),
+    views: array(sqlViewNameSchema).max(64)
+  });
+  const SQL_REFUSAL_CODES = [
+    "sql_view_not_declared",
+    "sql_not_readonly",
+    "sql_invalid",
+    "sql_timeout",
+    "sql_too_large"
+  ];
+  const sqlValueSchema = union([string(), number(), _null()]);
+  const sqlRowsSchema = object({
+    columns: array(string()),
+    rows: array(record(string(), sqlValueSchema)),
+    truncated: boolean(),
+    elapsedMs: number()
+  });
+  const sqlRefusalSchema = object({
+    refused: _enum(SQL_REFUSAL_CODES),
+    message: string()
+  });
+  union([sqlRefusalSchema, sqlRowsSchema]);
+  function searchWords(words) {
+    return words.split(/[,、，]/).map((word) => word.trim()).filter(Boolean);
+  }
+  const KEYBOARD_COMMANDS = {
+    // The window's own commands, in the order command search lists them.
+    "commands.search": {
+      get label() {
+        return commandCommandsSearch();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "k", meta: true }]
+    },
+    // The way back from wherever focus is, a card's or a panel's frame included.
+    "focus.main-message": {
+      get label() {
+        return commandFocusMainMessage();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "l", meta: true }]
+    },
+    // The card's one field (INF-924): a reply, or words for a choice.
+    "focus.card-reply": {
+      get label() {
+        return commandFocusCardReply();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "l", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandFocusCardReplyWords());
+      }
+    },
+    // The shown card's own places (docs/keyboard.md, "Cards and frames"):
+    // its body to read and answer, and its buttons. No key of their own yet:
+    // chosen by name, and a person may give them one.
+    "focus.card-body": {
+      get label() {
+        return commandFocusCardBody();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Focus only: a button is pressed by its own key, through the click's checks.
+    "focus.card-actions": {
+      get label() {
+        return commandFocusCardActions();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // The shown card's footer choices (docs/keyboard.md): ⌘1 the default,
+    // so the recommended step is always the same key, then the rest from the
+    // right edge leftward. A digit with ⌘ never types, so a reply and a card
+    // body keep their characters. The button's own click still decides: an
+    // unanswered question is not sent, and a pending or disabled button does
+    // not run.
+    "cards.choice-1": {
+      get label() {
+        return commandCardsChoice1();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "1", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice1Words());
+      }
+    },
+    "cards.choice-2": {
+      get label() {
+        return commandCardsChoice2();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "2", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice2Words());
+      }
+    },
+    "cards.choice-3": {
+      get label() {
+        return commandCardsChoice3();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "3", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice3Words());
+      }
+    },
+    "cards.choice-4": {
+      get label() {
+        return commandCardsChoice4();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "4", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice4Words());
+      }
+    },
+    // The window's parts in turn (docs/keyboard.md, "Parts of the window"):
+    // F6 as other desktop apps move between their panes. A function key needs
+    // no modifier; on a Mac it may need Fn, so it can be changed like any key.
+    "regions.next": {
+      get label() {
+        return commandRegionsNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "F6" }]
+    },
+    "regions.previous": {
+      get label() {
+        return commandRegionsPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "F6", shift: true }]
+    },
+    // The part of the window in a direction from the one focus is in
+    // (docs/keyboard.md, "Parts of the window"), read from where each part is
+    // drawn now. No key of their own: chosen by name, or given one.
+    "regions.left": {
+      get label() {
+        return commandRegionsLeft();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsLeftWords());
+      }
+    },
+    "regions.down": {
+      get label() {
+        return commandRegionsDown();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsDownWords());
+      }
+    },
+    "regions.up": {
+      get label() {
+        return commandRegionsUp();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsUpWords());
+      }
+    },
+    "regions.right": {
+      get label() {
+        return commandRegionsRight();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsRightWords());
+      }
+    },
+    // A key of a person's own for the arrows, Home, End, the page keys and
+    // Escape (docs/keyboard.md, "Moving by a key of your own"): each presses
+    // its key where focus is, so it does what that key does there. The main
+    // process runs them, because only it can press a real key in the window's
+    // page. No key of their own: given one, or chosen by name.
+    "move.left": {
+      get label() {
+        return commandMoveLeft();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveLeftWords());
+      }
+    },
+    "move.down": {
+      get label() {
+        return commandMoveDown();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveDownWords());
+      }
+    },
+    "move.up": {
+      get label() {
+        return commandMoveUp();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveUpWords());
+      }
+    },
+    "move.right": {
+      get label() {
+        return commandMoveRight();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveRightWords());
+      }
+    },
+    "move.first": {
+      get label() {
+        return commandMoveFirst();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveFirstWords());
+      }
+    },
+    "move.last": {
+      get label() {
+        return commandMoveLast();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveLastWords());
+      }
+    },
+    "move.page-up": {
+      get label() {
+        return commandMovePageUp();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMovePageUpWords());
+      }
+    },
+    "move.page-down": {
+      get label() {
+        return commandMovePageDown();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMovePageDownWords());
+      }
+    },
+    cancel: {
+      get label() {
+        return commandCancel();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCancelWords());
+      }
+    },
+    "crew.browse": {
+      get label() {
+        return commandCrewBrowse();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "c", meta: true, shift: true }]
+    },
+    "computers.previous": {
+      get label() {
+        return commandComputersPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    "computers.next": {
+      get label() {
+        return commandComputersNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // The top bar's project pill (docs/project-focus.md): its row opens with
+    // focus on the pills, and focus leaves by name.
+    "project-focus.open": {
+      get label() {
+        return commandProjectFocusOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "p", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandProjectFocusOpenWords());
+      }
+    },
+    "project-focus.clear": {
+      get label() {
+        return commandProjectFocusClear();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandProjectFocusClearWords());
+      }
+    },
+    // The top line's switcher between kept first mates (docs/view.md, "Several first mates").
+    "first-mates.open": {
+      get label() {
+        return commandFirstMatesOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "i", meta: true }],
+      get searchWords() {
+        return searchWords(commandFirstMatesOpenWords());
+      }
+    },
+    // ⇧⌘[ as a Mac reports it while ⌘ is down (`[` with Shift), and as the
+    // shifted character other input reports (`{` with Shift).
+    "cards.previous": {
+      get label() {
+        return commandCardsPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [
+        { key: "[", meta: true, shift: true },
+        { key: "{", meta: true, shift: true }
+      ]
+    },
+    "cards.next": {
+      get label() {
+        return commandCardsNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [
+        { key: "]", meta: true, shift: true },
+        { key: "}", meta: true, shift: true }
+      ]
+    },
+    // INF-4541: "N new" in keys - the next new card besides the shown one,
+    // beside ⇧⌘] for the next card; ⌥ held as a Mac reports it while ⌘ is down.
+    "cards.next-new": {
+      get label() {
+        return commandCardsNextNew();
+      },
+      get searchWords() {
+        return searchWords(commandCardsNextNewWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [
+        { key: "]", meta: true, alt: true, shift: true },
+        { key: "}", meta: true, alt: true, shift: true }
+      ]
+    },
+    // The list view of the main stage (docs/renderer.md, "The list view"),
+    // shared by every window; the key is the switch beside the pager's.
+    "cards.view": {
+      get label() {
+        return commandCardsView();
+      },
+      get searchWords() {
+        return searchWords(commandCardsViewWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "u", meta: true, shift: true }]
+    },
+    // The stage's views in their row, list, stack and conversation
+    // (docs/renderer.md, "The center views"). On a Ctrl system Ctrl+Alt and
+    // an arrow is the desktop's (`systemChord`), so there they have no key.
+    "views.left": {
+      get label() {
+        return commandViewsLeft();
+      },
+      get searchWords() {
+        return searchWords(commandViewsLeftWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "ArrowLeft", meta: true, alt: true }]
+    },
+    "views.right": {
+      get label() {
+        return commandViewsRight();
+      },
+      get searchWords() {
+        return searchWords(commandViewsRightWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "ArrowRight", meta: true, alt: true }]
+    },
+    "cards.minimize": {
+      get label() {
+        return commandCardsMinimize();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "m", meta: true, shift: true }]
+    },
+    // INF-4002: every entry on the stage gets what its own minus does, in one
+    // move; on an empty stage the same key brings back every card put aside.
+    // ⌥ means every, as ⌥⌘M minimizes every window of a Mac app.
+    "cards.minimize-all": {
+      get label() {
+        return commandCardsMinimizeAll();
+      },
+      get searchWords() {
+        return searchWords(commandCardsMinimizeAllWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "m", meta: true, alt: true, shift: true }]
+    },
+    "cards.done": {
+      get label() {
+        return commandCardsDone();
+      },
+      get searchWords() {
+        return searchWords(commandCardsDoneWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: []
+    },
+    // INF-3108: the shown decision's way to say no, the app's Decline or the
+    // author's own, chosen by name; ⌘1-⌘4 also reach it by its place.
+    "cards.decline": {
+      get label() {
+        return commandCardsDecline();
+      },
+      get searchWords() {
+        return searchWords(commandCardsDeclineWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: []
+    },
+    "cards.maximize": {
+      get label() {
+        return commandCardsMaximize();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsMaximizeWords());
+      }
+    },
+    // Share in the card's menu (docs/card-links.md, "The Share panel"): opens the shown card's Share panel. INF-15064
+    // gives it ⇧⌘S once Share moved into the ⋯ menu, a key no other command, preset or system key holds.
+    "cards.share": {
+      get label() {
+        return commandCardsShare();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "s", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandCardsShareWords());
+      }
+    },
+    // What came in from the link (docs/card-links.md, "What came in from the link"): opens the shown card's From the
+    // link view; chosen by name.
+    "cards.link-input": {
+      get label() {
+        return commandCardsLinkInput();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsLinkInputWords());
+      }
+    },
+    // INF-5167's plan: ⌘F finds words in the shown card, as ⌘F finds in a
+    // page; ⇧⌘F stays Find a task. ⌘G and ⇧⌘G step through the matches, as
+    // on every Mac app.
+    "cards.find": {
+      get label() {
+        return commandCardsFind();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "f", meta: true }]
+    },
+    "cards.find-next": {
+      get label() {
+        return commandCardsFindNext();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "g", meta: true }]
+    },
+    "cards.find-previous": {
+      get label() {
+        return commandCardsFindPrevious();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "g", meta: true, shift: true }]
+    },
+    // INF-8998's plan: Vim's / searches what is in front of the person, the
+    // shown card, or the tasks when no card is shown. One key runs one
+    // command, so this is its own command, with no key outside Vim and tmux.
+    "cards.find-or-task": {
+      get label() {
+        return commandCardsFindOrTask();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Vim's normal-mode cursor in the shown card's body (docs/keyboard.md, "Selecting words by keys").
+    "cards.cursor": {
+      get label() {
+        return commandCardsCursor();
+      },
+      get searchWords() {
+        return searchWords(commandCardsCursorWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Vim's visual mode in the shown card's body (docs/keyboard.md, "Selecting words by keys").
+    "cards.select-words": {
+      get label() {
+        return commandCardsSelectWords();
+      },
+      get searchWords() {
+        return searchWords(commandCardsSelectWordsWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    "cards.next-revision": {
+      get label() {
+        return commandCardsNextRevision();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsNextRevisionWords());
+      }
+    },
+    // Moving between the questions a card's body asks (docs/keyboard.md,
+    // "Moving between a card's questions"): the footer's stepper in keys.
+    "cards.next-question": {
+      get label() {
+        return commandCardsNextQuestion();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "j", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsQuestionWords());
+      }
+    },
+    "cards.previous-question": {
+      get label() {
+        return commandCardsPreviousQuestion();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "j", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandCardsQuestionWords());
+      }
+    },
+    "cards.unanswered-question": {
+      get label() {
+        return commandCardsUnansweredQuestion();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsQuestionWords());
+      }
+    },
+    // The shown card's thread folded into the card's foot, or beside it again
+    // (docs/card-threads.md, "The shell"): ⌘\ as a sidebar is shown or hidden.
+    "cards.point-at": {
+      get label() {
+        return commandCardsPointAt();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "a", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandCardsPointAtWords());
+      }
+    },
+    // The picture viewer's Save to Downloads, on the picture it shows (the
+    // design skill's PictureViewer, "The picture's menu"), and the file
+    // viewer's, on the file it shows (FileViewer).
+    "viewer.save-picture": {
+      get label() {
+        return commandViewerSavePicture();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "s", meta: true }],
+      get searchWords() {
+        return searchWords(commandViewerSavePictureWords());
+      }
+    },
+    "cards.thread": {
+      get label() {
+        return commandCardsThread();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "\\", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsThreadWords());
+      }
+    },
+    // The shown card's jump down in its thread, while the captain reads above
+    // its foot (docs/card-threads.md, "Keeping your place"): chosen by name.
+    "cards.thread-new": {
+      get label() {
+        return commandCardsThreadNew();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsThreadNewWords());
+      }
+    },
+    // The shown card's sound strip (docs/card-authoring.md, "Sound clips"):
+    // its Play or Pause, chosen by name.
+    "cards.sound": {
+      get label() {
+        return commandCardsSound();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsSoundWords());
+      }
+    },
+    // The shown task card's tabs (docs/task-card-tabs.md): Info, Cards,
+    // Activity (INF-2261), the crewmate's session and the browser's pages,
+    // and on a card about a task its way to them (INF-358). No key of their
+    // own yet: chosen by name.
+    "cards.show-info": {
+      get label() {
+        return commandCardsShowInfo();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowInfoWords());
+      }
+    },
+    "cards.show-timeline": {
+      get label() {
+        return commandCardsShowTimeline();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowTimelineWords());
+      }
+    },
+    "cards.show-cards": {
+      get label() {
+        return commandCardsShowCards();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowCardsWords());
+      }
+    },
+    "cards.show-files": {
+      get label() {
+        return commandCardsShowFiles();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowFilesWords());
+      }
+    },
+    "cards.show-activity": {
+      get label() {
+        return commandCardsShowActivity();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowActivityWords());
+      }
+    },
+    "cards.show-crewmate": {
+      get label() {
+        return commandCardsShowCrewmate();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowCrewmateWords());
+      }
+    },
+    "browser.control": {
+      get label() {
+        return commandBrowserControl();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandBrowserControlWords());
+      }
+    },
+    // The shown browser's address field while the captain holds its page
+    // (docs/task-browser.md, "Typing an address"): ⌘L stays the way to the
+    // main message, so a browser's ⌘L, ⌘V, Enter never sends a link there.
+    "browser.address": {
+      get label() {
+        return commandBrowserAddress();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "l", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandBrowserAddressWords());
+      }
+    },
+    // From the request docked beside a browser's page back to the page
+    // (docs/task-browser.md, "Asking for help"); ⇧⌘L goes the other way, to
+    // the request's field. Chosen by name.
+    "browser.page": {
+      get label() {
+        return commandBrowserPage();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandBrowserPageWords());
+      }
+    },
+    // From a card docked beside a browser's page to the card itself, where its
+    // choices are (docs/task-browser.md, "A card beside the page"). Chosen by
+    // name.
+    "browser.card": {
+      get label() {
+        return commandBrowserCard();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandBrowserCardWords());
+      }
+    },
+    // The shown task record's Move to a computer (docs/helper.md, "Moving a
+    // started task"): opens its picker, which saves nothing until Move.
+    "task.move-computer": {
+      get label() {
+        return commandTaskMoveComputer();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskMoveComputerWords());
+      }
+    },
+    // The shown task record's model menu (docs/task-record.md, "The model
+    // menu"): opens it, which switches nothing until a pick.
+    "task.switch-model": {
+      get label() {
+        return commandTaskSwitchModel();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskSwitchModelWords());
+      }
+    },
+    // The shown task record's Close as done (INF-3169's plan, piece 3): opens
+    // its one confirm, which closes nothing until its own Close as done.
+    "task.close-done": {
+      get label() {
+        return commandTaskCloseDone();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskCloseDoneWords());
+      }
+    },
+    // The shown task record's Edit tags (docs/task-tags.md): opens its menu
+    // of the project's tags, each ticked on or off.
+    "task.edit-tags": {
+      get label() {
+        return commandTaskEditTags();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskEditTagsWords());
+      }
+    },
+    "cards.show-browser": {
+      get label() {
+        return commandCardsShowBrowser();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowBrowserWords());
+      }
+    },
+    "cards.next-tab": {
+      get label() {
+        return commandCardsNextTab();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsNextTabWords());
+      }
+    },
+    "cards.previous-tab": {
+      get label() {
+        return commandCardsPreviousTab();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsPreviousTabWords());
+      }
+    },
+    "settings.open": {
+      get label() {
+        return commandSettingsOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: ",", meta: true }]
+    },
+    // Chosen by name, and from the app menu's Keyboard Settings…, which no
+    // change of keys can take away.
+    "settings.keyboard": {
+      get label() {
+        return commandSettingsKeyboard();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Settings → Panels (INF-2344), chosen by name: no default key.
+    "settings.panels": {
+      get label() {
+        return commandSettingsPanels();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsPanelsWords());
+      }
+    },
+    // The update notice is also reached by name; opening it grants no installation consent.
+    "updates.show": {
+      get label() {
+        return commandUpdatesShow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesShowWords());
+      }
+    },
+    // INF-2245: the update notice's Update later, chosen by name while an
+    // update saves the crew's work; a person may give it a key.
+    "updates.later": {
+      get label() {
+        return commandUpdatesLater();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesLaterWords());
+      }
+    },
+    // INF-2073: Settings → General's Check for updates, chosen by name; a person may give it a key.
+    "updates.check": {
+      get label() {
+        return commandUpdatesCheck();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesCheckWords());
+      }
+    },
+    // INF-4012 direction 1: on a Mac that controls another, Settings → General's
+    // row for the first mate's computer's update, chosen by name; it asks before
+    // anything installs.
+    "updates.home": {
+      get label() {
+        return commandHomeUpdate();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandHomeUpdateWords());
+      }
+    },
+    // The newest release note again (docs/release-notes.md "Reading a note
+    // again"): chosen by name, and from the Help menu's What's New, like
+    // Keyboard settings; a person may give it a key.
+    "whats-new.show": {
+      get label() {
+        return commandWhatsNewShow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandWhatsNewShowWords());
+      }
+    },
+    // /feedback in the main message box (docs/feedback.md): chosen by name,
+    // and from the Help menu's Send Feedback; a person may give it a key.
+    "feedback.start": {
+      get label() {
+        return commandFeedbackStart();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandFeedbackStartWords());
+      }
+    },
+    // The conversation at the front, at its newest round (docs/composer.md
+    // "The conversation"): chosen by name, so it opens after the line above
+    // the input has faded too. Its id is the one the reply note had, so a key
+    // the captain bound to it keeps working.
+    "firstmate.reply": {
+      get label() {
+        return commandFirstmateReply();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandFirstmateReplyWords());
+      }
+    },
+    // A call with the first mate (docs/live-voice.md): the same key starts
+    // one and ends the one on.
+    "call.toggle": {
+      get label() {
+        return commandCallToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "c", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandCallToggleWords());
+      },
+      section: "calls"
+    },
+    // Mute on a call (docs/live-voice.md, "Mute"): the dictation key is its
+    // everyday key, so it has no default key of its own.
+    "call.mute": {
+      get label() {
+        return commandCallMute();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCallMuteWords());
+      },
+      section: "calls"
+    },
+    // Taking back the newest message within a minute of sending it
+    // (docs/composer.md "The last turn"): chosen by name, with no default key.
+    "message.take-back": {
+      get label() {
+        return commandMessageTakeBack();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMessageTakeBackWords());
+      }
+    },
+    "settings.runbooks": {
+      get label() {
+        return commandSettingsRunbooks();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsRunbooksWords());
+      }
+    },
+    "runbooks.open-folder": {
+      get label() {
+        return commandRunbooksOpenFolder();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRunbooksOpenFolderWords());
+      }
+    },
+    // Settings → Community, chosen by name: it has no default key.
+    "settings.community": {
+      get label() {
+        return commandSettingsCommunity();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsCommunityWords());
+      }
+    },
+    // Settings → Usage (docs/usage.md), chosen by name: it has no default key.
+    "settings.usage": {
+      get label() {
+        return commandSettingsUsage();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsUsageWords());
+      }
+    },
+    // Settings → Automation (docs/automation.md), chosen by name: no default key.
+    "settings.automation": {
+      get label() {
+        return commandSettingsAutomation();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsAutomationWords());
+      }
+    },
+    // Settings → Integrations (docs/integrations.md), chosen by name: no default key.
+    "settings.integrations": {
+      get label() {
+        return commandSettingsIntegrations();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsIntegrationsWords());
+      }
+    },
+    "settings.secrets": {
+      get label() {
+        return commandSettingsSecrets();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsSecretsWords());
+      },
+      section: "secretsTab"
+    },
+    // INF-4718's plan, piece 2: starts the ask to move secrets from another tool
+    // in the message box, for the captain to name the tool; no default key.
+    "secrets.move": {
+      get label() {
+        return commandSecretsMove();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSecretsMoveWords());
+      },
+      section: "secrets"
+    },
+    // INF-9424's plan, part 3: picks a kunchenguid/firstmate folder (or drafts
+    // the words alone in a view) and goes home with the migration ask drafted in
+    // the message box without sending; no default key.
+    "projects.move-from-firstmate": {
+      get label() {
+        return commandProjectsMoveFromFirstmate();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandProjectsMoveFromFirstmateWords());
+      }
+    },
+    // Every running automation paused at once, as Settings → Automation's
+    // Pause all does; it opens Automation so the change is seen. No default key.
+    "automation.pause-all": {
+      get label() {
+        return commandAutomationPauseAll();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAutomationPauseAllWords());
+      }
+    },
+    // The ambient music on or off (docs/ambient-music.md), kept for this
+    // window like Settings → Appearance's switch. ⌥⌘P, P for play (INF-5053).
+    "ambient.toggle": {
+      get label() {
+        return commandAmbientToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "p", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandAmbientToggleWords());
+      }
+    },
+    // The sound button's style list (docs/ambient-music.md), open on the
+    // chosen style; it turns the music on first if it was off. No default key.
+    "ambient.style": {
+      get label() {
+        return commandAmbientStyle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAmbientStyleWords());
+      }
+    },
+    // Shows or hides emails, network addresses and keys on screen
+    // (docs/private-details.md), like Settings → General's switch. ⌥⌘S, S for
+    // show.
+    "private.toggle": {
+      get label() {
+        return commandPrivateToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "s", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandPrivateToggleWords());
+      }
+    },
+    // Settings → Appearance's Group crew animation, one command for each of its
+    // three choices (docs/crew-orbits.md, "Grouping the crew"). No default keys.
+    "crew-grouping.computer": {
+      get label() {
+        return commandCrewGroupingComputer();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingComputerWords());
+      }
+    },
+    "crew-grouping.project": {
+      get label() {
+        return commandCrewGroupingProject();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingProjectWords());
+      }
+    },
+    "crew-grouping.none": {
+      get label() {
+        return commandCrewGroupingNone();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingNoneWords());
+      }
+    },
+    // Tokens or estimated dollars, everywhere in Usage at once; it opens
+    // Usage, so the switch is seen, and the core remembers the choice.
+    "usage.unit": {
+      get label() {
+        return commandUsageUnit();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUsageUnitWords());
+      }
+    },
+    // Usage's Wrapped view (docs/usage.md, "Wrapped"): opens Usage with the
+    // picture to post. No default key.
+    "usage.wrapped": {
+      get label() {
+        return commandUsageWrapped();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUsageWrappedWords());
+      }
+    },
+    // Every account's allowance read again, as the spent-allowance card's
+    // Recheck allowance and Subscriptions' Refresh do: a login switched
+    // elsewhere is read first (docs/quota.md "A changed login"). No default key.
+    "allowance.recheck": {
+      get label() {
+        return commandAllowanceRecheck();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAllowanceRecheckWords());
+      }
+    },
+    // The allowance reader sheet on the first Claude Code access row of this
+    // Mac's, with focus on its command (docs/quota.md, "An allowance reader").
+    // No default key.
+    "allowance.reader": {
+      get label() {
+        return commandAllowanceReader();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAllowanceReaderWords());
+      }
+    },
+    // The spending budget sheet on the first pay-per-use account of the first
+    // mate's computer that takes one, with focus on its amount
+    // (docs/quota.md, "A spending budget"). No default key.
+    "allowance.budget": {
+      get label() {
+        return commandAllowanceBudget();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAllowanceBudgetWords());
+      }
+    },
+    // Check for new models on every account of this Mac's that has a free read,
+    // as each row's menu item does, opening Subscriptions so each row says how
+    // its check ended (docs/model-lists.md, "Checking one account now"). No default key.
+    "models.check": {
+      get label() {
+        return commandModelsCheck();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandModelsCheckWords());
+      }
+    },
+    // This Mac's own SSH connections to the Macs it added by their address,
+    // each it stopped trying tried once more (docs/devices.md, "Through the
+    // home's SSH"); chosen by name, and only where Devices shows.
+    "devices.try-again": {
+      get label() {
+        return commandDevicesTryAgain();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandDevicesTryAgainWords());
+      },
+      section: "devices"
+    },
+    // Control too, as the window always took it; the menu shows the first.
+    "size.larger": {
+      get label() {
+        return commandSizeLarger();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "view",
+      keys: [
+        { key: "+", meta: true },
+        { key: "=", meta: true },
+        { key: "+", ctrl: true },
+        { key: "=", ctrl: true }
+      ]
+    },
+    "size.smaller": {
+      get label() {
+        return commandSizeSmaller();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "view",
+      keys: [
+        { key: "-", meta: true },
+        { key: "-", ctrl: true }
+      ]
+    },
+    "size.reset": {
+      get label() {
+        return commandSizeReset();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "view",
+      keys: [
+        { key: "0", meta: true },
+        { key: "0", ctrl: true }
+      ]
+    },
+    "cards.go-to": {
+      get label() {
+        return commandCardsGoTo();
+      },
+      get searchWords() {
+        return searchWords(commandCardsGoToWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Chosen by name, with no default key, as Go to a card is.
+    "settings.find": {
+      get label() {
+        return commandSettingsFind();
+      },
+      get searchWords() {
+        return searchWords(commandSettingsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    "message.delete-to-line-start": {
+      get label() {
+        return commandMessageDeleteToLineStart();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "u", ctrl: true }]
+    },
+    "message.delete-to-line-end": {
+      get label() {
+        return commandMessageDeleteToLineEnd();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "k", ctrl: true }]
+    },
+    "message.delete-word-before": {
+      get label() {
+        return commandMessageDeleteWordBefore();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "w", ctrl: true }]
+    },
+    "message.put-back-deleted": {
+      get label() {
+        return commandMessagePutBackDeleted();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "y", ctrl: true }]
+    },
+    "message.scroll-card-down": {
+      get label() {
+        return commandMessageScrollCardDown();
+      },
+      get searchWords() {
+        return searchWords(commandMessageScrollCardDownWords());
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "view",
+      keys: [{ key: "PageDown" }]
+    },
+    "message.scroll-card-up": {
+      get label() {
+        return commandMessageScrollCardUp();
+      },
+      get searchWords() {
+        return searchWords(commandMessageScrollCardUpWords());
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "view",
+      keys: [{ key: "PageUp" }]
+    },
+    "message.recall": {
+      get label() {
+        return commandMessageRecall();
+      },
+      scope: "main-message",
+      repeat: false,
+      risk: "edit",
+      keys: [{ key: "ArrowUp" }, { key: "p", ctrl: true }]
+    }
+  };
+  function isWindowCommand(id) {
+    return KEYBOARD_COMMANDS[id].scope === "window";
+  }
+  function isShellCommand(id) {
+    const command = KEYBOARD_COMMANDS[id];
+    return command.runs === "shell";
+  }
+  const COMMAND_IDS = Object.keys(KEYBOARD_COMMANDS);
+  COMMAND_IDS.filter(isShellCommand);
+  COMMAND_IDS.filter(
+    (id) => isWindowCommand(id) && !isShellCommand(id)
+  );
+  function systemChord(chord, system) {
+    if (system === "mac" || !chord.meta && !chord.ctrl) return chord;
+    if (chord.ctrl) return null;
+    if (chord.alt && DESKTOP_ARROWS.has(chord.key)) return null;
+    return {
+      key: chord.key,
+      ctrl: true,
+      ...chord.alt ? { alt: true } : {},
+      ...chord.shift ? { shift: true } : {}
+    };
+  }
+  const DESKTOP_ARROWS = /* @__PURE__ */ new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+  [...DESKTOP_ARROWS].map((key) => ({
+    key,
+    ctrl: true,
+    alt: true
+  }));
+  function systemKeys(keys, system) {
+    if (system === "mac") return keys;
+    const pressed = [];
+    for (const binding of keys) {
+      const first = systemChord(binding, system);
+      const second = binding.second ? systemChord(binding.second, system) : void 0;
+      if (!first || second === null) continue;
+      const next = {
+        ...first,
+        ...second ? { second } : {},
+        ...binding.when ? { when: binding.when } : {}
+      };
+      if (!pressed.some((kept) => JSON.stringify(kept) === JSON.stringify(next))) pressed.push(next);
+    }
+    return pressed;
+  }
+  function catalogKeys(id, system = "mac") {
+    return systemKeys(KEYBOARD_COMMANDS[id].keys, system);
+  }
+  function catalogBindings(system) {
+    return Object.fromEntries(
+      COMMAND_IDS.map((id) => [id, catalogKeys(id, system)])
+    );
+  }
+  catalogBindings("mac");
+  const PANEL_CARD_WIDTHS = ["regular", "wide", "full"];
+  const panelCardWidthSchema = _enum(PANEL_CARD_WIDTHS);
+  const PANEL_CARD_HEIGHTS = ["content", "fill"];
+  const panelCardHeightSchema = _enum(PANEL_CARD_HEIGHTS);
+  const PANEL_HEADER_ICONS = [
+    "open",
+    "search",
+    "add",
+    "list",
+    "note",
+    "filter",
+    "clock",
+    "chart"
+  ];
+  const panelHeaderIconSchema = _enum(PANEL_HEADER_ICONS);
+  const PANEL_HEADER_MAX = 3;
+  const PANEL_COMMANDS_MAX = 16;
+  const PANEL_CARD_VIEWS_MAX = 16;
+  const PANEL_CARD_DATA_MAX_BYTES = 3072;
+  const PANEL_CARD_KEPT_MAX_BYTES = 4096;
+  const PANEL_NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+  const panelNameSchema = string().min(1).max(32).regex(PANEL_NAME_PATTERN, "kebab-case");
+  const PANEL_CARD_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
+  const panelCardIdSchema = string().regex(PANEL_CARD_ID_PATTERN, "a plain id");
+  const panelCardTitleSchema = string().min(1).max(80);
+  const storeValueSchema$1 = lazy(
+    () => union([
+      _null(),
+      boolean(),
+      number().finite(),
+      string(),
+      array(storeValueSchema$1),
+      record(string(), storeValueSchema$1)
+    ])
+  );
+  const panelCardDataSchema = storeValueSchema$1.refine(
+    (value) => JSON.stringify(value).length <= PANEL_CARD_DATA_MAX_BYTES,
+    `a card's data is at most ${PANEL_CARD_DATA_MAX_BYTES} bytes of JSON`
+  );
+  storeValueSchema$1.refine(
+    (value) => new TextEncoder().encode(JSON.stringify(value)).byteLength <= PANEL_CARD_KEPT_MAX_BYTES,
+    `a card keeps at most ${PANEL_CARD_KEPT_MAX_BYTES} bytes of JSON`
+  );
+  const panelCardDeclarationSchema = strictObject({
+    view: panelNameSchema,
+    title: panelCardTitleSchema,
+    width: panelCardWidthSchema.optional(),
+    height: panelCardHeightSchema.optional(),
+    data: panelCardDataSchema.optional()
+  });
+  const panelHeaderButtonSchema = strictObject({
+    id: panelNameSchema,
+    icon: panelHeaderIconSchema,
+    label: string().min(1).max(40),
+    emits: panelNameSchema.optional(),
+    data: panelCardDataSchema.optional()
+  });
+  const PANEL_COMMAND_WORDS_MAX = 8;
+  const PANEL_COMMAND_WORD_MAX = 24;
+  const panelCommandDeclarationSchema = strictObject({
+    id: panelNameSchema,
+    label: string().min(1).max(60),
+    emits: panelNameSchema.optional(),
+    presses: panelNameSchema.optional(),
+    asks: panelNameSchema.optional(),
+    data: panelCardDataSchema.optional(),
+    key: string().min(1).max(12).refine((key) => parseSuggestedKey(key) !== null, "a key as a Mac writes it, such as ⌘B").optional(),
+    words: array(string().min(1).max(PANEL_COMMAND_WORD_MAX).regex(/^\S+$/, "one word")).max(PANEL_COMMAND_WORDS_MAX).optional()
+  }).refine(
+    (command) => [command.emits, command.presses, command.asks].filter((name) => name !== void 0).length === 1,
+    "a command either emits a card, presses a header button or asks the panel"
+  );
+  strictObject({
+    id: panelCardIdSchema.optional(),
+    view: panelNameSchema,
+    title: panelCardTitleSchema,
+    width: panelCardWidthSchema.optional(),
+    height: panelCardHeightSchema.optional(),
+    data: panelCardDataSchema.optional()
+  });
+  const panelCardsDeclarationSchema = record(panelNameSchema, panelCardDeclarationSchema).refine(
+    (cards) => Object.keys(cards).length <= PANEL_CARD_VIEWS_MAX,
+    `at most ${PANEL_CARD_VIEWS_MAX} named cards`
+  );
+  const panelHeaderSchema = array(panelHeaderButtonSchema).max(PANEL_HEADER_MAX);
+  const panelCommandsSchema = array(panelCommandDeclarationSchema).max(PANEL_COMMANDS_MAX);
+  const MODIFIER_GLYPHS = {
+    "⌃": "ctrl",
+    "⌥": "alt",
+    "⇧": "shift",
+    "⌘": "meta"
+  };
+  function parseSuggestedKey(text) {
+    const chord = { key: "" };
+    let rest = text;
+    while (rest.length > 0) {
+      const modifier = MODIFIER_GLYPHS[rest[0]];
+      if (!modifier) break;
+      if (chord[modifier]) return null;
+      chord[modifier] = true;
+      rest = rest.slice(1);
+    }
+    if (/^F([1-9]|1[0-9]|2[0-4])$/.test(rest)) return { ...chord, key: rest };
+    if ([...rest].length !== 1 || /\s/.test(rest)) return null;
+    return { ...chord, key: /^[A-Za-z]$/.test(rest) ? rest.toLowerCase() : rest };
+  }
+  const KEBAB_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+  const pluginIdSchema = string().min(2).max(64).regex(KEBAB_ID, "kebab-case id");
+  const contributionIdSchema = string().min(1).max(64).regex(KEBAB_ID, "kebab-case id");
+  const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+  const cardChromeSchema = _enum(["decision", "note", "attention", "record"]);
+  const cardKindEntrySchema = strictObject({
+    /** The presentation this describes (`cardPresentation` in cards.ts), or a plugin's own. */
+    kind: contributionIdSchema,
+    chrome: cardChromeSchema,
+    body: strictObject({
+      /**
+       * Legacy compatibility field, accepted but no longer read: `plain` showed the body as linked
+       * text (a report mid-flight), `html` renders it in the frame as usual.
+       */
+      streaming: _enum(["plain", "html"])
+    })
+  });
+  const settingsSectionEntrySchema = strictObject({
+    id: contributionIdSchema,
+    /** Tab label, sentence case. */
+    label: string().min(1).max(24),
+    /** Lower sorts first; ties break on id. */
+    order: number().int().min(0).max(1e3),
+    /** Settings is one centred column. Default is the Intelligence wide shell. */
+    width: _enum(["standard", "wide"]).default("wide")
+  });
+  const railSideSchema = _enum(["left", "right"]);
+  const railYSchema = _enum(["top", "bottom"]);
+  const sidePanelPlacementSchema = strictObject({
+    x: railSideSchema,
+    y: railYSchema
+  });
+  const sidePanelSizeSchema = _enum(["content", "fill"]);
+  const sidePanelEntrySchema = strictObject({
+    id: contributionIdSchema,
+    /** Host-rendered panel title, sentence case. */
+    title: string().min(1).max(40),
+    /** A preference; the host decides final placement (D5). */
+    preferredPlacement: sidePanelPlacementSchema,
+    order: number().int().min(0).max(1e3),
+    size: sidePanelSizeSchema.default("content"),
+    /**
+     * The panel reads newest last. When the window gives it less room than its
+     * page asks, the host shows the page's end, so the newest line stays in
+     * sight without the page asking the window to scroll.
+     */
+    newestLast: boolean().default(false),
+    /**
+     * The panel's cards on the main card stack (docs/ui-plugins.md, "A
+     * panel's cards"): its card views, the cards its header buttons and
+     * commands put up by name, the buttons the host draws in its header, and
+     * the commands it adds to command search. Data the host reads and draws
+     * as its own chrome; a panel without them has none.
+     */
+    cardViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX).optional(),
+    cards: panelCardsDeclarationSchema.optional(),
+    header: panelHeaderSchema.optional(),
+    commands: panelCommandsSchema.optional()
+  });
+  function uniqueIds(items, id, ctx, slot) {
+    const seen = /* @__PURE__ */ new Set();
+    for (const item of items) {
+      const key = id(item);
+      if (seen.has(key)) {
+        ctx.addIssue({ code: "custom", message: `duplicate ${slot} id "${key}"` });
+      }
+      seen.add(key);
+    }
+  }
+  const contributionsSchema = strictObject({
+    cardKinds: array(cardKindEntrySchema).default([]).superRefine((items, ctx) => uniqueIds(items, (item) => item.kind, ctx, "card-kind")),
+    settingsSections: array(settingsSectionEntrySchema).default([]).superRefine((items, ctx) => uniqueIds(items, (item) => item.id, ctx, "settings-section")),
+    sidePanels: array(sidePanelEntrySchema).default([]).superRefine((items, ctx) => uniqueIds(items, (item) => item.id, ctx, "side-panel"))
+  });
+  const STORAGE_KV_MAX_BYTES = 1048576;
+  function retiredGrantWords(key) {
+    return `"${key}" is retired: a panel reaches a service outside your projects only through an integration. Name the connection, its actions and why under "integrations".`;
+  }
+  const integrationWordSchema = string().min(1).max(64).regex(/^[^\s/][^/]*$/, "a name with no slash");
+  const eventWordSchema = string().min(1).max(48).regex(/^[^\s/][^/]*$/, "a name with no slash");
+  const panelIntegrationUseSchema = strictObject({
+    integration: integrationWordSchema,
+    actions: array(integrationWordSchema).optional(),
+    events: array(eventWordSchema).optional(),
+    why: string().trim().min(1)
+  }).superRefine((use, ctx) => {
+    if (!use.actions?.length && !use.events?.length)
+      ctx.addIssue({
+        code: "custom",
+        message: `"${use.integration}" names no action and no event`
+      });
+  });
+  const panelIntegrationsSchema = array(panelIntegrationUseSchema).superRefine((uses, ctx) => {
+    const seen = /* @__PURE__ */ new Set();
+    for (const use of uses) {
+      const key = use.integration.trim().toLowerCase();
+      if (seen.has(key))
+        ctx.addIssue({ code: "custom", message: `"${use.integration}" is named twice` });
+      seen.add(key);
+    }
+  });
+  const readNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/, "dotted read-catalog name");
+  const actionNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+  const capabilitiesSchema = strictObject({
+    /** Retired: refused with `retiredGrantWords`. */
+    net: never({ message: retiredGrantWords("net") }).optional(),
+    /** Retired: refused with `retiredGrantWords`. */
+    secrets: never({ message: retiredGrantWords("secrets") }).optional(),
+    /** The integrations it uses, each under that action's own rule in Settings. */
+    integrations: panelIntegrationsSchema.optional(),
+    storage: strictObject({
+      kv: strictObject({
+        maxBytes: number().int().positive().max(STORAGE_KV_MAX_BYTES)
+      })
+    }).optional(),
+    /** Read-catalog entry names (phase 1 names the catalog; the host validates). */
+    reads: array(readNameSchema).max(64).optional(),
+    /**
+     * The views of the app's record the plugin may query through the `sql`
+     * read, by their exact versioned names (`v_usage_v1`; src/shared/sql.ts).
+     * Naming at least one is what serves the read; `reads: ["sql"]` is not.
+     */
+    sql: array(sqlViewNameSchema).max(SQL_VIEWS.length).optional(),
+    /**
+     * It moves the captain's tasks - start, stop, continue, drop, queue,
+     * unqueue - each only on his click or key in it (docs/ui-plugins.md, "A
+     * panel's cards"). Never merge or discard.
+     */
+    moves: literal(true).optional(),
+    /**
+     * The app settings it may change, by the action catalog's line names,
+     * each only on the captain's own press in it (docs/ui-plugins.md,
+     * "Changing settings"); the host serves only the lines on its allowlist
+     * (`PANEL_CHANGES`, src/shared/panelChanges.ts).
+     */
+    actions: array(actionNameSchema).max(PANEL_CHANGE_NAMES.length).optional()
+  });
+  strictObject({
+    id: pluginIdSchema,
+    /** Human name; the host renders it as the attribution on every contribution. */
+    name: string().min(1).max(40),
+    version: string().regex(SEMVER, "semver"),
+    contributes: contributionsSchema,
+    capabilities: capabilitiesSchema
+  });
+  const PERSONAL_ID_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+  const PERSONAL_ID_MAX_LENGTH = 48;
+  const personalIdSchema = string().min(2).max(PERSONAL_ID_MAX_LENGTH).regex(PERSONAL_ID_PATTERN);
+  const PLUGIN_SOURCES = ["yours", "installed"];
+  const PERSONAL_STORE_KEY_MAX_LENGTH = 128;
+  const PANEL_READ_NAMES = [
+    "computers.resources",
+    "quota.snapshot",
+    "tasks.board",
+    "tasks.detail",
+    "tasks.search",
+    "tasks.asks",
+    "feed.recent",
+    "forge.changes",
+    "automation.list",
+    "automation.kept",
+    "batches.list",
+    "knowledge.collections",
+    "knowledge.graph",
+    "knowledge.concepts",
+    "knowledge.directions",
+    "knowledge.findings",
+    "knowledge.entry",
+    "knowledge.direction",
+    "settings.current"
+  ];
+  const panelReadNameSchema = _enum(PANEL_READ_NAMES);
+  const panelSettingNameSchema = _enum(
+    PANEL_CHANGE_NAMES
+  );
+  const storeValueSchema = lazy(
+    () => union([
+      _null(),
+      boolean(),
+      number().finite(),
+      string(),
+      array(storeValueSchema),
+      record(string(), storeValueSchema)
+    ])
+  );
+  const storeEntrySchema = object({
+    key: string(),
+    value: storeValueSchema,
+    updatedAt: number()
+  });
+  const personalPresenceSchema = union([
+    strictObject({ always: literal(true) }),
+    strictObject({
+      store: string().min(1).max(PERSONAL_STORE_KEY_MAX_LENGTH),
+      when: literal("nonEmpty")
+    }),
+    strictObject({ code: literal(true) })
+  ]);
+  const personalPlacementSchema = strictObject({
+    x: _enum(["left", "right"]),
+    y: _enum(["top", "bottom"])
+  });
+  const personalTitleSchema = string().min(1).max(40);
+  strictObject({
+    api: union([literal(1), literal(2)], {
+      message: "this panel is written for a version of the panel API this app does not serve"
+    }).optional(),
+    name: string().min(1).max(40).optional(),
+    version: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "semver").optional(),
+    title: personalTitleSchema.optional(),
+    placement: personalPlacementSchema.optional(),
+    order: number().int().min(0).max(1e3).optional(),
+    size: _enum(["content", "fill"]).optional(),
+    /** Reads newest last: the window keeps the panel's end in sight when it gives the panel less room than its page asks. */
+    newestLast: boolean().optional(),
+    presence: personalPresenceSchema.optional(),
+    cards: panelCardsDeclarationSchema.optional(),
+    header: panelHeaderSchema.optional(),
+    commands: panelCommandsSchema.optional(),
+    reads: array(panelReadNameSchema).max(PANEL_READ_NAMES.length).optional(),
+    moves: literal(true).optional(),
+    actions: array(panelSettingNameSchema).max(PANEL_CHANGE_NAMES.length).optional(),
+    sql: array(sqlViewNameSchema).max(64).optional(),
+    integrations: panelIntegrationsSchema.optional(),
+    /** Retired: a panel reaches a service through an integration (`retiredGrantWords`). */
+    net: never({ message: retiredGrantWords("net") }).optional(),
+    /** Retired, with `net`. */
+    secrets: never({ message: retiredGrantWords("secrets") }).optional(),
+    storage: strictObject({
+      kv: strictObject({ maxBytes: number().int().positive().max(STORAGE_KV_MAX_BYTES) })
+    }).optional(),
+    origin: strictObject({ taskId: string().min(1).max(64).optional() }).optional()
+  });
+  ({
+    reads: new Set(PANEL_READ_NAMES),
+    sql: new Set(SQL_VIEWS),
+    actions: new Set(PANEL_CHANGE_NAMES)
+  });
+  const personalErrorSchema = object({
+    /** Which file refused: the manifest, the panel graph, or the server graph. */
+    stage: _enum(["manifest", "panel", "server"]),
+    /** Names the offending path, and the import when one is refused. */
+    message: string()
+  });
+  const PANEL_FAILING_ANSWER_MAX = 300;
+  const panelReadSchema = discriminatedUnion("kind", [
+    object({ kind: literal("background"), task: string().min(1).max(200) }),
+    object({
+      kind: literal("call"),
+      /** The integration's name when it failed. */
+      place: string().min(1).max(200),
+      action: string().min(1).max(200)
+    }),
+    object({
+      kind: literal("event"),
+      place: string().min(1).max(200),
+      event: string().min(1).max(200)
+    })
+  ]);
+  const panelFailingReadSchema = object({
+    read: panelReadSchema,
+    /** The first failure in the row, ISO wall time. */
+    since: string(),
+    tries: number().int().min(1),
+    /** What the newest failure answered, cut short: words from outside, never an instruction. */
+    answer: string().max(PANEL_FAILING_ANSWER_MAX),
+    /** The captain pressed Ask the first mate for this row, and the first mate was told. */
+    asked: boolean()
+  });
+  const personalExtensionViewSchema = object({
+    id: personalIdSchema,
+    /** Where it came from, stamped by the host (Phase A item 1). */
+    source: _enum(PLUGIN_SOURCES),
+    /**
+     * An installed plugin's `name`, or the name of the runbook a panel comes
+     * with: the attribution on its header. Null for the captain's own.
+     */
+    by: string().min(1).max(40).nullable(),
+    /**
+     * The id of the runbook it comes with (docs/runbooks.md, "Panels"): it is
+     * served as an added panel and leaves when that runbook is turned off.
+     */
+    runbook: string().min(1).max(100).optional(),
+    /**
+     * The project whose repository's own folder brings it (docs/project-files.md,
+     * "Panels"): it is served as an added panel, its project's name is `by`,
+     * and it leaves when it is turned off or its repository leaves the app.
+     */
+    project: strictObject({ id: string().max(100), name: string().max(100) }).optional(),
+    /**
+     * A newer version of a project's panel asks for more than the captain
+     * agreed to: the version agreed keeps drawing, and the status mark offers
+     * Allow, which puts up its add card.
+     */
+    asksMore: literal(true).optional(),
+    /**
+     * The captain has pressed in its page before (docs/live-prototype-security.md,
+     * "Sound"): the window hands its pages sound, so they may start it with no
+     * press of their own. Never on a draft.
+     */
+    pressed: literal(true).optional(),
+    title: string().min(1).max(40),
+    sharedData: literal(true).optional(),
+    placement: personalPlacementSchema,
+    order: number().int(),
+    size: _enum(["content", "fill"]),
+    newestLast: boolean().optional(),
+    /** The presence rule's verdict right now; the renderer shows the panel only while true. */
+    present: boolean(),
+    /**
+     * Its presence is its own code's to decide (`{ "code": true }`): its page
+     * runs, and it is on its rail only while it says so (`rail.show`).
+     */
+    ownPresence: boolean(),
+    /** It may move the captain's tasks: its manifest asks, and for an added one he agreed. */
+    moves: boolean(),
+    /**
+     * The settings it may change on the captain's press: its manifest names
+     * them, and for an added one they agreed. Absent from a home before panels
+     * changed settings, which serves none.
+     */
+    actions: array(panelSettingNameSchema).optional(),
+    /** A task on this extension is active: the header shows the running dot. */
+    running: boolean(),
+    /** The app's own reads the manifest declared; the panel is served these and no other. */
+    reads: array(panelReadNameSchema),
+    /**
+     * The views of the app's record the manifest declared (`sql`), every one
+     * published by this version - a manifest naming one it does not publish is
+     * an error and mounts nothing. The panel's queries reach these and no other.
+     */
+    sql: array(sqlViewNameSchema),
+    /**
+     * Always null: it named a compiled panel the window imported in-process,
+     * which no panel is any more (INF-2205 piece C). Kept so an older reader
+     * still parses the snapshot; it reads `frame`.
+     */
+    panel: object({ url: string(), version: string() }).nullable(),
+    /**
+     * The compiled panel the frame realm draws contained (Phase A item 4;
+     * INF-2205 piece C), whatever its source: the version of the graph the
+     * frame will load. Null when it has no panel, or its panel failed.
+     */
+    frame: object({ version: string() }).nullable(),
+    /**
+     * Its card views (`cards/<view>.tsx`), compiled beside its panel: the
+     * views `cards.emit` may name. Empty for a panel with none.
+     */
+    cardViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX),
+    /** The cards its header buttons and commands put up, by name, as its manifest declares them. */
+    cards: panelCardsDeclarationSchema,
+    /** The buttons the app draws in its header. */
+    header: panelHeaderSchema,
+    /** The commands it adds to command search. */
+    commands: panelCommandsSchema,
+    /** What `server.ts` exported, after clamping, or null when there is none (or it failed). */
+    server: object({
+      actions: array(string()),
+      background: array(object({ id: string(), everyMs: number() }))
+    }).nullable(),
+    error: personalErrorSchema.nullable(),
+    /**
+     * The app stopped its background work (INF-2205 piece B): it went silent
+     * or ended on its own. The stop holds across reloads and restarts until
+     * the captain's Retry; absent while nothing is stopped.
+     */
+    stopped: object({
+      reason: _enum(["unresponsive", "exited"]),
+      /** When it was noticed, ISO wall time. */
+      at: string(),
+      version: string()
+    }).optional(),
+    /**
+     * The app refused its `server.ts` before it ran, because it is written for
+     * a panel API this version no longer serves (INF-2470). The panel still
+     * draws; the window says its background work is paused, with Update panel.
+     * Absent while nothing is refused.
+     */
+    paused: object({
+      /** The panel API its manifest names; 1 when it names none. */
+      api: number().int().min(1),
+      /** The panel APIs this version serves a `server.ts`. */
+      serves: array(number().int().min(1)),
+      /** The captain pressed Update panel and the first mate was told, for this code. */
+      asked: boolean()
+    }).optional(),
+    /**
+     * Its integration calls waiting on the captain or turned down
+     * (docs/integrations.md, "Panels"): one line each, which the window draws
+     * with Ask again. Absent while none is.
+     */
+    integrationAsks: array(
+      object({
+        /** The integration's id, as Ask again names it. */
+        integration: string().min(1).max(200),
+        /** Its name when asked. */
+        place: string().min(1).max(200),
+        action: string().min(1).max(200),
+        /** The action's few words, such as "Read from GitHub". */
+        label: string().min(1).max(200),
+        /** Its approval card is up, or the captain chose Not now. */
+        state: _enum(["asking", "declined"])
+      })
+    ).optional(),
+    /**
+     * Its reads that keep failing (docs/personal-panels.md, "Reads that keep
+     * failing"): each one the app saw fail at least twice across an hour and
+     * not work since, which the window marks by the panel's name. Absent while
+     * none is.
+     */
+    failing: array(panelFailingReadSchema).optional()
+  });
+  const PERSONAL_REFUSED_MAX = 500;
+  object({
+    extensions: array(personalExtensionViewSchema),
+    /**
+     * The captain's own panels as the crewmates building them have them now
+     * (docs/personal-panels.md, "Built apart"): the working files, run apart
+     * from the rails, which keep each panel's last commit until the build's
+     * report. Absent while nothing is being built.
+     */
+    drafts: array(personalExtensionViewSchema).optional(),
+    /**
+     * The runbooks' panels left off the rails (docs/runbooks.md, "Panels"):
+     * each by its id, its runbook's id and name, and why, such as another
+     * panel holding its id. Absent when none is.
+     */
+    refused: array(
+      object({
+        id: string().min(1).max(100),
+        runbook: string().min(1).max(100),
+        by: string().max(100),
+        why: string().min(1).max(500)
+      })
+    ).max(PERSONAL_REFUSED_MAX).optional()
+  });
+  object({
+    extensionId: personalIdSchema,
+    key: string(),
+    /** The change was to the store of the extension's draft, never its panel's own. */
+    draft: literal(true).optional()
+  });
+  const storeKeySchema = string().min(1).max(PERSONAL_STORE_KEY_MAX_LENGTH);
+  const draftFlag = literal(true).optional();
+  discriminatedUnion("op", [
+    object({
+      op: literal("get"),
+      extensionId: personalIdSchema,
+      key: storeKeySchema,
+      draft: draftFlag
+    }),
+    object({
+      op: literal("set"),
+      extensionId: personalIdSchema,
+      key: storeKeySchema,
+      value: storeValueSchema,
+      draft: draftFlag
+    }),
+    object({
+      op: literal("delete"),
+      extensionId: personalIdSchema,
+      key: storeKeySchema,
+      draft: draftFlag
+    }),
+    object({
+      op: literal("list"),
+      extensionId: personalIdSchema,
+      prefix: string().max(PERSONAL_STORE_KEY_MAX_LENGTH).optional(),
+      draft: draftFlag
+    })
+  ]);
+  object({
+    /** `get`: the value, absent when the key is unset. */
+    value: storeValueSchema.optional(),
+    /** `list`: the entries under the prefix, key order. */
+    entries: array(storeEntrySchema).optional()
+  });
+  object({ draft: draftFlag });
+  discriminatedUnion("op", [
+    object({ op: literal("list") }),
+    object({ op: literal("show"), name: string().min(1).max(200) }),
+    object({
+      op: literal("call"),
+      name: string().min(1).max(200),
+      action: string().min(1).max(200),
+      input: unknown().optional()
+    })
+  ]);
+  union([
+    object({ text: string(), refused: _enum(["refused", "invalid"]).optional() }),
+    array(record(string(), unknown())),
+    record(string(), unknown())
+  ]);
+  union([
+    object({ ok: literal(true), result: unknown() }),
+    object({ ok: literal(false), error: string() })
+  ]);
+  const HIDDEN_CHARACTERS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const line = (max) => string().min(1).max(max).refine((text) => text === text.trim() && !HIDDEN_CHARACTERS.test(text), {
+    message: "must be one line of plain words with no space at either end"
+  });
+  const listingCommitSchema = string().regex(/^[0-9a-f]{40}$/, "must be a commit's whole 40 characters, in lowercase");
+  const listingFolderSchema = string().max(200).refine(
+    (folder) => !HIDDEN_CHARACTERS.test(folder) && !folder.includes("\\") && folder.split("/").every((part) => part && ![".", "..", ".git", "node_modules"].includes(part)),
+    { message: "must be a folder inside the repository, such as panels/clock" }
+  );
+  const LOGIN = "[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}";
+  const listingVersionSchema = strictObject({
+    /** The author's number: a panel's has three parts, a runbook's may be as short as "1". */
+    version: string().max(40).regex(/^\d+(?:\.\d+){0,2}(?:-[0-9A-Za-z.-]+)?$/, 'must be a version number, such as "1.0.0"'),
+    commit: listingCommitSchema,
+    /** The day it was listed, as `2026-12-23`. */
+    listedOn: date()
+  });
+  const LISTING_WITHDRAWN_REASONS = ["harmful", "author", "gone"];
+  const listingSchema = strictObject({
+    id: string().max(PERSONAL_ID_MAX_LENGTH).regex(PERSONAL_ID_PATTERN, 'must be lowercase words joined by hyphens, such as "tokyo-clock"'),
+    kind: _enum(["panel", "runbook"]),
+    name: line(60),
+    description: line(200),
+    /** The author's GitHub login. */
+    author: string().regex(new RegExp(`^${LOGIN}$`), "must be a GitHub login"),
+    repository: string().regex(
+      new RegExp(`^https://github\\.com/${LOGIN}/(?!\\.{1,2}$)(?!.*\\.git$)[A-Za-z0-9._-]{1,100}$`),
+      "must be a GitHub repository's address, such as https://github.com/octocat/clock"
+    ),
+    /** GitHub's number for the repository, which a new repository under the same address does not share. */
+    repositoryId: int().positive(),
+    /** The folder that holds it, when it is not at the repository's top. */
+    folder: listingFolderSchema.optional(),
+    /** Its licence's SPDX name, such as `MIT`. */
+    license: string().max(100).regex(/^[A-Za-z0-9][A-Za-z0-9.+-]*(?: (?:OR|AND|WITH) [A-Za-z0-9][A-Za-z0-9.+-]*)*$/, {
+      message: `must be a licence's SPDX name, such as "MIT"`
+    }),
+    versions: array(listingVersionSchema).min(1).refine((versions) => new Set(versions.map((one) => one.version)).size === versions.length, {
+      message: "must list each version number once"
+    }),
+    withdrawn: strictObject({ reason: _enum(LISTING_WITHDRAWN_REASONS) }).optional()
+  });
+  strictObject({
+    version: literal(1),
+    listings: array(listingSchema)
+  });
+  const LISTINGS_STATES = ["ready", "out-of-reach", "unreadable"];
+  object({
+    state: _enum(LISTINGS_STATES),
+    /** When the listings here were read, or null when none ever were. */
+    readAt: number().nullable(),
+    listings: array(listingSchema)
+  });
+  object({
+    id: string(),
+    version: string(),
+    author: string(),
+    /** GitHub's number for the repository, which a rename keeps. */
+    repositoryId: number(),
+    folder: string().optional()
+  });
+  const addedItemSchema = object({
+    /** Its record's id, which Update, Remove and Turn back on name; an unreadable runbook's row has another. */
+    id: string(),
+    author: string(),
+    /** Where it came from: a repository's address with its folder, a package or a folder. */
+    source: string(),
+    version: string(),
+    /** The newer version listed, which Update asks for. */
+    update: string().optional(),
+    /** A newer version's card waits for its answer. */
+    asking: literal(true).optional(),
+    withdrawn: _enum(LISTING_WITHDRAWN_REASONS).optional(),
+    /** Withdrawn as harmful: it serves nothing until its owner turns it back on. */
+    stopped: literal(true).optional()
+  });
+  object({
+    title: string(),
+    added: addedItemSchema,
+    /** The organization's policy no longer allows the place it came from (`allowedInstallSources`). */
+    policyBlocked: literal(true).optional()
+  });
+  discriminatedUnion("went", [
+    object({ went: literal("asking"), card: string() }),
+    object({ went: _enum(["in", "refused"]) })
+  ]);
   const HEARTBEAT_WAKE = "heartbeat";
   const PULL_REQUEST_COMMENTS_WAKE = "pull-request-comments";
   const RUNBOOK_WAKES = [PULL_REQUEST_COMMENTS_WAKE, HEARTBEAT_WAKE];
@@ -24297,6 +34784,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * docs/managed-policy.md): it shows its state and who set it, with no switch.
      */
     policyLocked: literal(true).optional(),
+    /**
+     * An added runbook's author, source and version, and what the public list
+     * last said of it (docs/personal-panels.md, "Updates and withdrawals").
+     */
+    added: addedItemSchema.optional(),
     /**
      * The name of the runbook the policy keeps on in this built-in's place
      * (`runbooks`, docs/managed-policy.md): the built-in is kept off, and its
@@ -25169,13 +35661,12 @@ ${events}` : prompt;
         speeds: ["fast", "ultrafast"],
         tiers: { standard: "default", fast: "priority", ultrafast: "ultrafast" },
         availability: "list",
-        defaultNamesSpeed: false,
         refusal: "stream-code",
         keepsCostEstimate: false,
         // i18n-exempt: served to the first mate; the window reads settingsSpeedCostCodex.
-        costLine: "Codex Fast uses 2× purchased credits, and 2× plan allowance on GPT-6.3 Astra and GPT-6.2 or 2.5× on older models; Ultrafast uses 6× allowance on GPT-6.2 or 8× on older models, and 6× credits, or 3× on GPT-6.2 through February 28, 2027.",
+        costLine: "Codex Ultrafast uses 8× plan allowance or 6× purchased credits; Fast uses 2.5× allowance or 2× credits.",
+        costBrief: "Ultrafast 8× allowance/6× credits",
         // i18n-exempt: served to the first mate
-        costBrief: "Fast 2× credits, 2× allowance or 2.5× on models before GPT-6.2; Ultrafast 6× allowance on GPT-6.2, 8× on older, 6× credits or 3× on GPT-6.2 through Feb 28, 2027",
         costMessage: "codex"
       }
     },
@@ -25194,7 +35685,6 @@ ${events}` : prompt;
         speeds: ["fast"],
         tiers: { standard: "default", fast: "priority" },
         availability: "replies",
-        defaultNamesSpeed: true,
         refusal: "http-body",
         keepsCostEstimate: true,
         // i18n-exempt: served to the first mate; the window reads settingsSpeedCostGrok.
@@ -26016,12 +36506,6 @@ ${events}` : prompt;
          * request was refused with a 4xx, and answered without reasoning or cache.
          */
         settingsRefused: literal(true).optional(),
-        /**
-         * The server refused the cache marks a Chat line with no catalog profile
-         * sends: a check request was refused with a 4xx, and the same request
-         * without them was answered.
-         */
-        cacheRefused: literal(true).optional(),
         /** The check ran out of time at this reasoning level, after the ones before it passed. */
         timedOutAt: customCheckTimeoutSchema.optional()
       })
@@ -27226,35 +37710,6 @@ ${events}` : prompt;
     }
   });
   const updateChannelSchema = _enum(["stable", "alpha"]);
-  const CARRIED = {
-    installation: updateNotFromImage,
-    unknownInstallation: updateUnknownInstallation,
-    unwritable: updateUnwritable,
-    macTooOld: updateMacTooOld,
-    notInApplications: updateMacNotInApplications,
-    staged: updateNotRestarted,
-    checkFailed: updateCheckFailed,
-    /** A failed channel change, the one problem the Update channel row shows. */
-    channelFailed: updateChannelFailed,
-    unconfirmed: updateUnconfirmed,
-    later: updateLater
-  };
-  const carried = (name) => inLanguage(SOURCE_LANGUAGE, CARRIED[name]);
-  ({
-    installation: carried("installation"),
-    unknownInstallation: carried("unknownInstallation"),
-    unwritable: carried("unwritable"),
-    macTooOld: carried("macTooOld"),
-    notInApplications: carried("notInApplications"),
-    staged: carried("staged"),
-    checkFailed: carried("checkFailed"),
-    channelFailed: carried("channelFailed"),
-    unconfirmed: carried("unconfirmed")
-  });
-  carried("later");
-  new Map(
-    Object.values(CARRIED).map((word) => [inLanguage(SOURCE_LANGUAGE, word), word])
-  );
   const updateWorkSchema = object({
     state: _enum(["saving", "resuming"]),
     /**
@@ -27317,9 +37772,7 @@ ${events}` : prompt;
     channelChoice: boolean().optional(),
     phase: _enum(["idle", "checking", "downloading", "installing", "ready", "error"]).optional(),
     percent: number().min(0).max(100).optional(),
-    /** What went wrong; the sentences code compares travel in English (`updateWorded` words them). */
     problem: string().optional(),
-    /** What a check that offered nothing newer found, in English; a window words it with `nothingNewerWords`. */
     notice: string().optional(),
     /**
      * When the release source last answered a check, in milliseconds since the
@@ -29417,35 +39870,6 @@ ${events}` : prompt;
     const further = FURTHER_KEY.exec(key);
     return further !== null && isForgeHostName(further[1]);
   }
-  const MODEL_CHECK_OUTCOMES = [
-    "checked",
-    "busy",
-    "signed-out",
-    "timed-out",
-    "missing",
-    "failed",
-    "none"
-  ];
-  const MODEL_CHECK_CLIENTS = ["codex", "claude-code"];
-  const modelCheckListSchema = object({
-    client: _enum(MODEL_CHECK_CLIENTS).optional(),
-    clientVersion: string().max(40).optional(),
-    newModels: array(
-      object({
-        id: string().max(200),
-        name: string().max(200).optional(),
-        slots: array(slotSchema).max(4)
-      })
-    ).max(200).optional(),
-    catalogAt: number().optional(),
-    cannotRun: array(object({ id: string().max(200), name: string().max(200).optional() })).max(200).optional(),
-    failsWithChatGpt: array(object({ id: string().max(200), name: string().max(200).optional() })).max(200).optional()
-  });
-  object({
-    outcome: _enum(MODEL_CHECK_OUTCOMES),
-    /** Only on a `checked` answer. */
-    list: modelCheckListSchema.optional()
-  });
   const savedResetResultSchema = object({
     outcome: _enum(["used", "nothing-to-reset", "none-left"]),
     left: number().int().nonnegative().optional()
@@ -29839,17 +40263,6 @@ ${events}` : prompt;
     "inf:sign-ins:allowance-reader-check": {
       request: tuple([object({ command: allowanceReaderCommandSchema })])
     },
-    /**
-     * Check for new models on one of that computer's own accounts
-     * (docs/model-lists.md, "Checking one account now"): it reads that
-     * account's model list there now, with no model turn, and answers how the
-     * read ended and what it found, from the contract change
-     * `model-check-on-computers`. That computer keeps no Models board, so the
-     * home adds the models its board marks new.
-     */
-    "inf:sign-ins:model-check": {
-      request: tuple([object({ accountId: string().min(1).max(256) })])
-    },
     /** Extends a limited account’s list on its own computer (`project-setup-account-choices`). */
     "inf:sign-ins:allow-new-project": {
       request: tuple([
@@ -30018,12 +40431,6 @@ ${events}` : prompt;
      * item stays dim.
      */
     autoSavedResets: boolean().optional(),
-    /**
-     * It checks its own accounts for new models on the home's order (the
-     * contract change `model-check-on-computers`). Absent means it does not,
-     * so the item stays dim.
-     */
-    modelCheck: boolean().optional(),
     /**
      * It takes Use on for its own accounts (the contract change
      * `account-use-on`). Absent means it does not, so the item stays dim.
@@ -30288,7 +40695,7 @@ ${events}` : prompt;
   });
   object({
     watched: literal(true).optional(),
-    /** The captain's Start now placed it, or a move for the hours was cancelled: its computer's own hours never keep it off until it closes or the app moves it. */
+    /** The captain's Start now placed it: its computer's own hours never keep it off until it closes or the app moves it. */
     startNow: literal(true).optional(),
     moved: number().optional(),
     paused: object({
@@ -31644,19 +42051,6 @@ ${events}` : prompt;
       name: string(),
       on: boolean(),
       changedOn: string().optional()
-    }),
-    /**
-     * A server the system had paused was woken by its guard, or ended by it
-     * and started again (docs/run.md, "When the system pauses it"), after
-     * `silentMs` without a sign of life. `deviceId` and `name` are absent for
-     * the first mate's own computer.
-     */
-    object({
-      type: literal("server_silent"),
-      outcome: _enum(["woken", "restarted"]),
-      silentMs: number().int().nonnegative(),
-      deviceId: string().optional(),
-      name: string().optional()
     }),
     /**
      * A paired computer out of reach when Infinitary was reset came back and
@@ -33320,9 +43714,9 @@ ${events}` : prompt;
   }
   function modelLine(model, unit) {
     const provider = model.providerName ?? settingsUsageProviderNotRecorded();
-    const line = model.attribution === "recorded" ? settingsUsageModelLineRecorded({ provider }) : provider;
+    const line2 = model.attribution === "recorded" ? settingsUsageModelLineRecorded({ provider }) : provider;
     const recorded = unit === "usd" ? tokensRecorded(model.amount) : void 0;
-    return recorded ? `${line} · ${recorded}` : line;
+    return recorded ? `${line2} · ${recorded}` : line2;
   }
   const KIND_WORDS = {
     get plan() {
@@ -34003,6 +44397,33 @@ ${file.after}`);
       } : {}
     };
   }
+  function addedLines(name, added) {
+    const line2 = addedStateLine(added);
+    return {
+      from: settingsAddedFrom(added),
+      ...line2 ? added.stopped ? { error: line2 } : { notes: [line2] } : {},
+      presses: [
+        ...added.stopped ? [{ kind: "turn-on", id: added.id, label: settingsAddedTurnOn() }] : added.update !== void 0 ? [
+          {
+            kind: "update",
+            id: added.id,
+            label: settingsAddedUpdate(),
+            refused: settingsAddedUpdateFailed()
+          }
+        ] : [],
+        {
+          kind: "remove",
+          id: added.id,
+          label: settingsRunbooksRemoveConfirm(),
+          ask: {
+            question: settingsRunbooksRemoveAsk({ name }),
+            confirm: settingsRunbooksRemoveConfirm(),
+            keep: settingsRunbooksRemoveKeep()
+          }
+        }
+      ]
+    };
+  }
   function runbooksPage(input) {
     const { books, home } = input;
     const row = (book) => ({
@@ -34010,6 +44431,7 @@ ${file.after}`);
       name: book.name,
       description: book.description,
       enabled: book.enabled,
+      ...book.added ? addedLines(runbookName(book), book.added) : {},
       ...book.error ? { error: book.error } : {},
       // The phone's row has one line beside a runbook it cannot switch: the policy's words ride it.
       ...book.policyOff && !book.error ? { error: settingsRunbooksPersonalPolicy() } : {},

@@ -429,7 +429,7 @@ export class PersonalExtensions {
   /**
    * The panels Settings lists for removal while none is mounted: every one
    * while the switch has your panels off, and, whatever the switch says,
-   * the added panels the policy keeps from serving (`listBlockedPanels`).
+   * the added panels a policy or a withdrawal keeps from serving (`listBlockedPanels`).
    */
   async offPanels(): Promise<OffPanel[]> {
     if (this.disposed) return [];
@@ -441,14 +441,16 @@ export class PersonalExtensions {
         ]
       : await listBlockedPanels(this.options.workspaceDir, this.options.installed);
     if (this.disposed) return [];
-    return off === !this.enabled ? panels : panels.filter((panel) => panel.blocked);
+    return off === !this.enabled
+      ? panels
+      : panels.filter((panel) => panel.blocked || panel.stopped);
   }
 
   async offPanel(id: string, source: RemovablePanelSource): Promise<OffPanel | null> {
     if (this.disposed) return null;
     const panel = await findOffPanel(this.options.workspaceDir, this.options.installed, id, source);
     if (this.disposed) return null;
-    return !this.enabled || panel?.blocked ? panel : null;
+    return !this.enabled || panel?.blocked || panel?.stopped ? panel : null;
   }
 
   hasOwnFolder(id: string): Promise<boolean> {

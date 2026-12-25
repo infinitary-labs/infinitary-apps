@@ -792,7 +792,7 @@ private fun amountWords(usd: Double): String = if (usd == Math.rint(usd)) usd.to
 
 /**
  * Settings → Runbooks: the crew's guidance, built in, the person's own and each project's own, each with the computer's
- * own switch, and Apply beside a project runbook's waiting change.
+ * own switch, Apply beside a project runbook's waiting change, and Update, Turn back on and Remove on an added one.
  */
 @Composable
 internal fun RunbooksPage(page: PhoneRunbooksPage, settings: PhoneSettings, changes: Boolean) {
@@ -800,6 +800,7 @@ internal fun RunbooksPage(page: PhoneRunbooksPage, settings: PhoneSettings, chan
     val scope = rememberCoroutineScope()
     val changing by settings.changing.collectAsState()
     val problem by settings.problem.collectAsState()
+    var asking by remember { mutableStateOf<Pair<String, PhoneRunbooksPage.Press>?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4)) {
         NoteLine(page.lead)
         for (group in page.groups) {
@@ -812,6 +813,10 @@ internal fun RunbooksPage(page: PhoneRunbooksPage, settings: PhoneSettings, chan
                         apply = { commit ->
                             if (changes && book.id !in changing) scope.launch { settings.applyRunbook(book.id, commit) }
                         },
+                        press = { press ->
+                            if (press.ask != null) asking = book.id to press
+                            else if (changes && book.id !in changing) scope.launch { settings.pressAdded(book.id, press) }
+                        },
                     ) { on ->
                         if (changes && book.id !in changing && on != book.enabled) scope.launch { settings.setRunbook(book.id, on) }
                     }
@@ -821,11 +826,28 @@ internal fun RunbooksPage(page: PhoneRunbooksPage, settings: PhoneSettings, chan
         ProblemLine(problem)
         NoteLine(page.foot, tag = "runbooks-foot")
     }
+    asking?.let { (book, press) ->
+        val ask = press.ask ?: return@let
+        AlertDialog(
+            modifier = Modifier.semantics { testTagsAsResourceId = true },
+            onDismissRequest = { asking = null },
+            containerColor = palette.panel,
+            title = { Text(ask.question, style = PhoneFonts.headline, color = palette.text) },
+            dismissButton = { PhoneButton(ask.keep, tag = "runbook-remove-keep") { asking = null } },
+            confirmButton = {
+                PhoneButton(ask.confirm, danger = true, tag = "runbook-remove-confirm") {
+                    asking = null
+                    scope.launch { settings.pressAdded(book, press) }
+                }
+            },
+        )
+    }
 }
 
 @Composable
 private fun RunbookRow(
-    book: PhoneRunbooksPage.Book, enabled: Boolean, apply: (String) -> Unit, set: (Boolean) -> Unit,
+    book: PhoneRunbooksPage.Book, enabled: Boolean, apply: (String) -> Unit,
+    press: (PhoneRunbooksPage.Press) -> Unit, set: (Boolean) -> Unit,
 ) {
     val palette = LocalPalette.current
     Row(
@@ -840,6 +862,13 @@ private fun RunbookRow(
             book.error?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.warning, modifier = Modifier.testTag("runbook-error-${book.id}")) }
             book.apply?.let { change ->
                 PhoneButton(change.label, enabled = enabled, tag = "runbook-apply-${book.id}") { apply(change.commit) }
+            }
+            book.presses?.let { presses ->
+                Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                    for (one in presses) PhoneButton(
+                        one.label, danger = one.kind == "remove", enabled = enabled, tag = "runbook-${one.kind}-${book.id}",
+                    ) { press(one) }
+                }
             }
         }
         SettingsSwitch(book.enabled, enabled = enabled, name = book.name, tag = "runbook-${book.id}", set = set)

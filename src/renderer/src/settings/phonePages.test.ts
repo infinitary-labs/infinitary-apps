@@ -720,3 +720,61 @@ describe("the phone's Runbooks page for a project runbook whose panels ask for m
     expect(row(false)?.apply).toEqual({ commit: "fedcba9876543210", label: "Apply" });
   });
 });
+
+// INF-17153's approved plan, part "updates-and-withdrawals": the phone's Runbooks page shows an added
+// runbook's mark and Remove as the computer's row does. Fixture: the views the computer publishes.
+describe("the phone's Runbooks page for a runbook added from Community", () => {
+  const row = (added: Record<string, unknown>) =>
+    runbooksPage({
+      books: [
+        runbookViewSchema.parse({
+          id: "standup-notes",
+          name: "Standup notes",
+          description: "",
+          enabled: true,
+          source: "personal",
+          added: {
+            id: "standup-notes",
+            author: "ana-r",
+            source: "https://github.com/ana-r/desk/standup-notes",
+            version: "1.0.0",
+            ...added,
+          },
+        }),
+      ],
+      home: "Studio Mac",
+    }).groups.flatMap((group) => group.books)[0];
+
+  it("names where it came from, says a newer version is listed and offers Update and Remove", () => {
+    const marked = row({ update: "1.1.0" });
+    expect(marked?.from).toBe(
+      "By ana-r · https://github.com/ana-r/desk/standup-notes · version 1.0.0",
+    );
+    expect(marked?.notes).toEqual(["Version 1.1.0 is in Community."]);
+    expect(marked?.presses?.map((press) => [press.kind, press.label])).toEqual([
+      ["update", "Update"],
+      ["remove", "Remove"],
+    ]);
+    expect(marked?.presses?.[1]?.ask?.question).toContain("Standup notes");
+  });
+
+  it("offers Turn back on in place of Update while it is stopped", () => {
+    const stopped = row({ withdrawn: "harmful", stopped: true, update: "1.1.0" });
+    expect(stopped?.error).toBe(
+      "Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on.",
+    );
+    expect(stopped?.presses?.map((press) => press.kind)).toEqual(["turn-on", "remove"]);
+  });
+
+  it("says a listing taken back or gone on a quiet line, and offers only Remove", () => {
+    for (const withdrawn of ["author", "gone"]) {
+      const quiet = row({ withdrawn });
+      expect(quiet?.notes?.join(), withdrawn).toContain("Your copy keeps working.");
+      expect(quiet?.error, withdrawn).toBeUndefined();
+      expect(
+        quiet?.presses?.map((press) => press.kind),
+        withdrawn,
+      ).toEqual(["remove"]);
+    }
+  });
+});

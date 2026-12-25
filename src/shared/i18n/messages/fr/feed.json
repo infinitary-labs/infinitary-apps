@@ -5,6 +5,7 @@
   "feedAddRefusedNowhere": "Impossible d’ajouter « {title} » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux depuis aucun emplacement.",
   "feedAddRefusedSources": "Impossible d’ajouter « {title} » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux que depuis {entries}.",
   "feedAddRefusedUnreadable": "Impossible d’ajouter « {title} » : une source de la politique de votre organisation est illisible, donc aucune procédure ni aucun panneau ne peut être ajouté depuis où que ce soit.",
+  "feedAddedUpdateListed": "« {title} » a une version plus récente dans Communauté, {version}. Mettez à jour dans les Réglages.",
   "feedAmbientMusicOff": "{who}musique d’ambiance désactivée, volume {volume} %, style {style}",
   "feedAmbientMusicOffThere": "{who}musique d’ambiance désactivée, volume {volume} %, style {style} sur {computer}",
   "feedAmbientMusicOn": "{who}musique d’ambiance activée, volume {volume} %, style {style}",

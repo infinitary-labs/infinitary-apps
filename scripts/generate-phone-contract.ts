@@ -53,6 +53,8 @@ const requests = {
   projectConfigure: "inf:repos:configure", runbooks: "inf:settings:runbooks:get", runbookSet: "inf:settings:runbooks:set",
   // A project runbook's waiting change, applied at the commit its row shows (docs/runbooks.md, "From a project").
   runbookApply: "inf:settings:runbooks:apply",
+  // An added runbook's Remove, Update and Turn back on, as its row on the computer has them (docs/personal-panels.md, "Updates and withdrawals").
+  runbookRemove: "inf:settings:runbooks:remove", addedUpdate: "inf:settings:added:update", addedTurnOn: "inf:settings:added:turn-on",
   // INF-4012's direction 1: the computer's own update, read and started from the phone on any major (src/shared/homeUpdate.ts).
   homeUpdate: "inf:home-update:status", homeUpdateInstall: "inf:home-update:install", homeUpdateLater: "inf:home-update:later",
   // INF-14651's plan, part 2: Check for updates reads the computer's release source now (`home-update-check.md`).

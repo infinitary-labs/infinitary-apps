@@ -130,7 +130,7 @@ import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
 import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from "./keyboard";
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { LastTurn } from "./lastTurn";
-import type { ListingsView } from "./listings";
+import type { AddedPanelView, AddedUpdateAnswer, ListingsView } from "./listings";
 import type { CallLive, CallMoved, CallStarted, LiveVoiceSet, LiveVoiceView } from "./liveVoice";
 import type { LiveVoiceStyleSet } from "./liveVoiceStyle";
 import type { SchedulerAnswer } from "./loadScheduler";
@@ -1148,6 +1148,13 @@ export type FirstmateApi = {
     /** Applies a project panel's waiting change at the commit shown, or puts its add card up when it asks for more. */
     applyProjectPanel: (id: string, commit: string) => Promise<ProjectPanelView[]>;
     removeRunbook: (id: string) => Promise<RunbookView[]>;
+    /** The panels added from elsewhere, with what the public list last said of each. */
+    getAddedPanels: () => Promise<AddedPanelView[]>;
+    removeAddedPanel: (id: string) => Promise<AddedPanelView[]>;
+    /** Asks for the newest listed version of an added panel or runbook. */
+    updateAdded: (id: string) => Promise<AddedUpdateAnswer>;
+    /** Turns back on an added panel or runbook a harmful withdrawal stopped. */
+    turnAddedOn: (id: string) => Promise<{ ok: true }>;
     getPersonalResources: () => Promise<boolean>;
     setPersonalResources: (enabled: boolean) => Promise<boolean>;
     /** The app's own cost limit for each task (docs/usage.md, "The cost limit"). */

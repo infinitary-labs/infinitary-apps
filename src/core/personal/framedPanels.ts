@@ -35,11 +35,12 @@ export type InstalledRoot = {
    */
   runbooks?: () => RunbookPanelEntry[];
   /**
-   * Added panels the administrator policy keeps from serving, since it no
-   * longer allows where they came from (`allowedInstallSources`): never
-   * mounted, only listed so they can be removed. Absent, none.
+   * Added panels kept from serving, by an administrator policy that no
+   * longer allows where they came from (`allowedInstallSources`) or, with
+   * `stopped`, by a harmful withdrawal: never mounted, only listed so they
+   * can be removed. Absent, none.
    */
-  blocked?: () => { id: string; name: string }[];
+  blocked?: () => { id: string; name: string; stopped?: true }[];
 };
 
 /**

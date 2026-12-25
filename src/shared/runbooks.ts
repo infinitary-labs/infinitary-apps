@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { cardSectionAskSchema, cardSectionDeclarationSchema } from "./cardSections";
 import { fileNameMatcher, fileNamePatternSchema } from "./fileNamePatterns";
+import { addedItemSchema } from "./listings";
 import { RUNBOOK_WAKES } from "./pullComments";
 import { readerOfferDeclarationSchema } from "./readerOffers";
 
@@ -268,6 +269,11 @@ export const runbookViewSchema = z.strictObject({
    * docs/managed-policy.md): it shows its state and who set it, with no switch.
    */
   policyLocked: z.literal(true).optional(),
+  /**
+   * An added runbook's author, source and version, and what the public list
+   * last said of it (docs/personal-panels.md, "Updates and withdrawals").
+   */
+  added: addedItemSchema.optional(),
   /**
    * The name of the runbook the policy keeps on in this built-in's place
    * (`runbooks`, docs/managed-policy.md): the built-in is kept off, and its

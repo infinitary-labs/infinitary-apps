@@ -425,7 +425,29 @@ class SettingsPagesJourney : TalkJourney() {
             requireSoon("The first runbook never turned on", 20_000) { device.findObject(first)?.isChecked == true }
             keeps("runbooks.sequences", "true")
         }
+        addedRunbook()
         projectRunbooks()
+    }
+
+    /**
+     * INF-17153's approved plan, part "updates-and-withdrawals": a runbook added from Community names its author and
+     * version, says a newer one is listed beside Update, and Remove asks once before the computer removes it.
+     */
+    private fun addedRunbook() {
+        val book = By.res("runbook-standup-notes")
+        val remove = By.res("runbook-remove-standup-notes")
+        settingsReveal(remove, "the added runbook's Remove")
+        requireWordsIn(By.res("runbook-from-standup-notes"), "By ana-r", whole = false)
+        requireWordsIn(By.res("runbook-from-standup-notes"), "version 1.0.0", whole = false)
+        requireSoon("The added runbook's Update never showed", 20_000) { device.findObject(By.res("runbook-update-standup-notes")) != null }
+        appearances("settings-runbooks-added", remove, "the added runbook's Remove")
+        pressWhenOn(remove)
+        requireVisible(By.res("runbook-remove-keep"), "the question's Keep", 20_000).tapWhenStill()
+        keeps("runbooks.standup-notes", "true")
+        pressWhenOn(remove)
+        requireVisible(By.res("runbook-remove-confirm"), "the question's Remove", 20_000).tapWhenStill()
+        requireSoon("The added runbook never left the page", 20_000) { device.findObject(book) == null }
+        keeps("runbooks.standup-notes", "null")
     }
 
     /**

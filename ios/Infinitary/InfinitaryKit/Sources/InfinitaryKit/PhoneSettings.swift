@@ -305,6 +305,22 @@ import Observation
         }
     }
 
+    /// An added runbook's Update, Turn back on or Remove. An Update that changed nothing says so in the page's words.
+    public func pressAdded(_ book: String, _ press: PhoneRunbooksPage.Press) async {
+        await change(book) {
+            switch press.kind {
+            case .update:
+                let answer = try await self.session.request(.addedUpdate, args: [press.id], as: UpdateAnswer.self)
+                if answer.went == "refused" { self.problem = press.refused }
+            case .turnOn: _ = try await self.session.request(.addedTurnOn, args: [press.id], as: PhoneJSON.self)
+            case .remove: _ = try await self.session.request(.runbookRemove, args: [press.id], as: PhoneJSON.self)
+            }
+            await self.readRunbooks()
+        }
+    }
+
+    private struct UpdateAnswer: Decodable { let went: String }
+
     // MARK: - Reading and changing
 
     private func ask(_ channel: PhoneRequest, _ args: [Any] = []) async -> Answer {

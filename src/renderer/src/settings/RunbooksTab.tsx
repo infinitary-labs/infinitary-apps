@@ -16,6 +16,7 @@ import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
 import { isView } from "../devices/viewWords";
+import { AddedLines, AddedPress, RemoveAsk, updateAdded } from "./AddedItemRow";
 import { ProjectRunbookGroup } from "./ProjectRunbookRows";
 import {
   PolicyLockedLine,
@@ -88,8 +89,10 @@ export function RunbooksTab() {
       setOpening(null);
     }
   };
+  const reread = () => window.infinitary.settings.getRunbooks();
   const row = (book: RunbookView) => {
     const name = runbookName(book);
+    const { added } = book;
     // A runbook the organization's policy names shows the state it comes to
     // here, which the first mate's computer works out, in place of its switch;
     // a personal runbook the policy turns off with all the person's own says
@@ -98,8 +101,56 @@ export function RunbooksTab() {
     // A built-in that a runbook the policy keeps on replaces is kept off with it.
     const replacedBy = book.policyReplacedBy;
     // An added runbook from a place the organization no longer allows is not
-    // served; its row offers only Remove (docs/managed-policy.md, "Install sources").
+    // served; its row offers no switch (docs/managed-policy.md, "Install sources").
     const blocked = book.policyBlocked === true;
+    // A first mate's computer from before says nothing of what was added, and removes a blocked one by its row's id.
+    const removable = added?.id ?? (blocked ? book.id : undefined);
+    const state = blocked ? (
+      <PolicyLockedValue>{m.settingsPolicyBlocked()}</PolicyLockedValue>
+    ) : book.error || added?.stopped ? null : book.policyOff ? (
+      <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
+    ) : (
+      <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
+        {book.source === "builtin" && canOpen && (
+          <Button
+            size="sm"
+            variant="secondary"
+            note={
+              remote
+                ? expanded(book.id)
+                  ? undefined
+                  : m.settingsRunbooksFilesOn({ computer: thisMac.name })
+                : RUNBOOK_VIEW_NOTE
+            }
+            aria-expanded={remote ? expanded(book.id) : undefined}
+            aria-label={
+              expanded(book.id)
+                ? m.settingsRunbooksFilesClose()
+                : m.settingsRunbooksViewLabel({ name })
+            }
+            pending={opening === book.id}
+            disabled={opening !== null}
+            onClick={() => void open(book.id)}
+          >
+            {expanded(book.id) ? m.settingsRunbooksFilesClose() : m.settingsRunbooksView()}
+          </Button>
+        )}
+        {locked || replacedBy ? (
+          <PolicyLockedValue>
+            {book.enabled ? m.settingsPolicyLockedOn() : m.settingsPolicyOff()}
+          </PolicyLockedValue>
+        ) : (
+          <Switch
+            aria-label={name}
+            checked={book.enabled}
+            disabled={saved.saving}
+            onChange={(enabled) =>
+              void saved.save(() => window.infinitary.settings.setRunbook(book.id, enabled))
+            }
+          />
+        )}
+      </div>
+    );
     return (
       <SettingRow
         key={book.id}
@@ -108,8 +159,14 @@ export function RunbooksTab() {
         description={runbookDescription(book)}
         below={browser(book.id)}
         detail={
-          blocked || book.policyOff || replacedBy || book.panels?.length || (policy && locked) ? (
+          added ||
+          blocked ||
+          book.policyOff ||
+          replacedBy ||
+          book.panels?.length ||
+          (policy && locked) ? (
             <>
+              {added ? <AddedLines added={added} /> : null}
               {book.panels?.length ? (
                 <span data-runbook-panels="">
                   {m.settingsRunbooksPanels({
@@ -154,114 +211,55 @@ export function RunbooksTab() {
         }
         error={book.error}
         control={
-          blocked ? (
-            asking === book.id ? (
-              <fieldset
-                aria-label={m.settingsRunbooksRemoveNamed({ name })}
-                data-runbook-remove-ask=""
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: ROW_GAP,
-                  flexWrap: "wrap",
-                  margin: 0,
-                  padding: 0,
-                  border: "none",
-                }}
-                onKeyDown={(event) => {
-                  if (event.key !== "Escape") return;
-                  event.preventDefault();
-                  event.stopPropagation();
-                  focusRemove.current = book.id;
-                  setAsking(null);
-                }}
-              >
-                <span style={{ fontSize: "var(--text-sm)" }}>
-                  {m.settingsRunbooksRemoveAsk({ name })}
-                </span>
-                <Button
-                  size="sm"
-                  variant="danger"
-                  data-runbook-remove-confirm=""
-                  pending={saved.saving}
-                  disabled={saved.saving}
-                  onClick={() =>
-                    void saved
-                      .save(() => window.infinitary.settings.removeRunbook(book.id))
-                      .finally(() => setAsking(null))
-                  }
-                >
-                  {m.settingsRunbooksRemoveConfirm()}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={saved.saving}
-                  onClick={() => {
-                    focusRemove.current = book.id;
-                    setAsking(null);
-                  }}
-                >
-                  {m.settingsRunbooksRemoveKeep()}
-                </Button>
-              </fieldset>
-            ) : (
-              <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
-                <PolicyLockedValue>{m.settingsPolicyBlocked()}</PolicyLockedValue>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  data-runbook-remove={book.id}
-                  aria-label={m.settingsRunbooksRemoveNamed({ name })}
-                  disabled={saved.saving || asking !== null}
-                  onClick={() => setAsking(book.id)}
-                >
-                  {m.settingsRunbooksRemoveConfirm()}
-                </Button>
-              </div>
-            )
-          ) : book.error ? null : book.policyOff ? (
-            <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
+          removable && asking === removable ? (
+            <RemoveAsk
+              name={name}
+              question={m.settingsRunbooksRemoveAsk({ name })}
+              saving={saved.saving}
+              remove={() =>
+                void saved
+                  .save(() => window.infinitary.settings.removeRunbook(removable))
+                  .finally(() => setAsking(null))
+              }
+              keep={() => {
+                focusRemove.current = removable;
+                setAsking(null);
+              }}
+            />
           ) : (
             <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
-              {book.source === "builtin" && canOpen && (
+              {added ? (
+                <AddedPress
+                  name={name}
+                  added={added}
+                  disabled={saved.saving || asking !== null}
+                  update={() =>
+                    void saved.save(async () => {
+                      await updateAdded(added.id);
+                      return reread();
+                    })
+                  }
+                  turnOn={() =>
+                    void saved.save(async () => {
+                      await window.infinitary.settings.turnAddedOn(added.id);
+                      return reread();
+                    })
+                  }
+                />
+              ) : null}
+              {state}
+              {removable ? (
                 <Button
                   size="sm"
                   variant="secondary"
-                  note={
-                    remote
-                      ? expanded(book.id)
-                        ? undefined
-                        : m.settingsRunbooksFilesOn({ computer: thisMac.name })
-                      : RUNBOOK_VIEW_NOTE
-                  }
-                  aria-expanded={remote ? expanded(book.id) : undefined}
-                  aria-label={
-                    expanded(book.id)
-                      ? m.settingsRunbooksFilesClose()
-                      : m.settingsRunbooksViewLabel({ name })
-                  }
-                  pending={opening === book.id}
-                  disabled={opening !== null}
-                  onClick={() => void open(book.id)}
+                  data-runbook-remove={removable}
+                  aria-label={m.settingsRunbooksRemoveNamed({ name })}
+                  disabled={saved.saving || asking !== null}
+                  onClick={() => setAsking(removable)}
                 >
-                  {expanded(book.id) ? m.settingsRunbooksFilesClose() : m.settingsRunbooksView()}
+                  {m.settingsRunbooksRemoveConfirm()}
                 </Button>
-              )}
-              {locked || replacedBy ? (
-                <PolicyLockedValue>
-                  {book.enabled ? m.settingsPolicyLockedOn() : m.settingsPolicyOff()}
-                </PolicyLockedValue>
-              ) : (
-                <Switch
-                  aria-label={name}
-                  checked={book.enabled}
-                  disabled={saved.saving}
-                  onChange={(enabled) =>
-                    void saved.save(() => window.infinitary.settings.setRunbook(book.id, enabled))
-                  }
-                />
-              )}
+              ) : null}
             </div>
           )
         }

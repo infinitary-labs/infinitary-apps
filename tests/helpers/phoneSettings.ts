@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Core } from "@core/index";
+import { PluginRecords } from "@core/plugins/pluginRecords";
 import { PROJECT_RUNBOOK_CONSENT } from "@core/projectFiles/projectRunbooks";
 import { openDatabase } from "@core/storage/db";
 import { repoProjectId } from "@core/storage/projectStore";
@@ -10,6 +11,7 @@ import { seedTask } from "@core/tasks/seedTask";
 import { TaskService } from "@core/tasks/taskService";
 import type { AutomationSave } from "@shared/automation";
 import type { FmEvent } from "@shared/events";
+import type { Listing } from "@shared/listings";
 import { checkOwnTheme, type OwnThemeAsk } from "@shared/ownColorThemes";
 import type { WorkKind } from "@shared/routingPolicy";
 import { projectRunbookId } from "@shared/runbooks";
@@ -309,7 +311,77 @@ export function seedPhoneSettings(root: string, userData: string): void {
   // Read once the computer's allowance reader starts, in place of every provider's own address.
   process.env.INFINITARY_QUOTA_FIXTURE_DIR = seedAllowance(allowanceDir(root), now);
   seedWork(userData, now);
+  seedAddedRunbook(userData, now);
   seedOtherComputer(userData, now);
+}
+
+/**
+ * A runbook added from Community at 1.0.0, which the list, last read just now
+ * and kept as the computer keeps it, holds a newer version of (INF-17153's
+ * approved plan, part "updates-and-withdrawals"). An answer this new is not
+ * asked for again, so nothing here reaches the network.
+ */
+export const PHONE_ADDED_RUNBOOK = "standup-notes";
+
+function seedAddedRunbook(userData: string, now: number): void {
+  const id = PHONE_ADDED_RUNBOOK;
+  const repository = "https://github.com/ana-r/desk";
+  const commits = ["1", "2"].map((digit) => digit.repeat(40));
+  const listing: Listing = {
+    id,
+    kind: "runbook",
+    name: "Standup notes",
+    description: "Gathers yesterday into one note.",
+    author: "ana-r",
+    repository,
+    repositoryId: 123_456_789,
+    folder: id,
+    license: "MIT",
+    versions: commits.map((commit, at) => ({
+      version: `1.${at}.0`,
+      commit,
+      listedOn: `2026-12-2${at}`,
+    })),
+  };
+  const folder = join(userData, "plugins", id);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(
+    join(folder, "runbook.json"),
+    JSON.stringify({
+      id,
+      name: listing.name,
+      description: listing.description,
+      author: "Ana",
+      version: "1.0.0",
+      firstmate: "guide.md",
+    }),
+  );
+  writeFileSync(join(folder, "guide.md"), "Gather yesterday.\n");
+  mkdirSync(join(userData, "cache"), { recursive: true });
+  writeFileSync(
+    join(userData, "cache", "listings.json"),
+    JSON.stringify({ readAt: now, index: { version: 1, listings: [listing] } }),
+  );
+  const db = openDatabase(userData);
+  new PluginRecords(db).commit(id, {
+    kind: "runbook",
+    source: "git",
+    spec: `${repository}#${commits[0]}`,
+    pinned: commits[0] as string,
+    name: listing.author,
+    version: "1.0.0",
+    title: listing.name,
+    capabilities: { tools: false, events: false, ui: false },
+    listing: {
+      id,
+      version: "1.0.0",
+      author: listing.author,
+      repositoryId: listing.repositoryId,
+      folder: id,
+    },
+    stagedAt: now,
+  });
+  db.close();
 }
 
 /** The computer that runs work beside the phone check's computer, by its id and name. */

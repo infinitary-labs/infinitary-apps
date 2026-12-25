@@ -58,7 +58,7 @@ export async function findOffPanel(
   return panel && (await hasOwnPanelFolder(workspace, id)) ? { ...panel, sharedData: true } : panel;
 }
 
-/** An added panel the policy keeps from serving, as its row lists it. */
+/** An added panel a policy or a harmful withdrawal keeps from serving, as its row lists it. */
 async function findBlockedPanel(
   workspace: string,
   installed: InstalledRoot | undefined,
@@ -68,13 +68,14 @@ async function findBlockedPanel(
   if (!installed || !record) return null;
   const panel = await addedPanelMetadata(installed, record);
   if (!panel) return null;
+  const kept = record.stopped ? { stopped: true as const } : { blocked: true as const };
   return (await hasOwnPanelFolder(workspace, id))
-    ? { ...panel, sharedData: true, blocked: true }
-    : { ...panel, blocked: true };
+    ? { ...panel, sharedData: true, ...kept }
+    : { ...panel, ...kept };
 }
 
 /**
- * The added panels the policy keeps from serving, each listed with Remove
+ * The added panels a policy or a withdrawal keeps from serving, each listed with Remove
  * whether or not your panels are on (`InstalledRoot.blocked`).
  */
 export async function listBlockedPanels(

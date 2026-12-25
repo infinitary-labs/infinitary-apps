@@ -1,7 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { AddedListings } from "@core/plugins/addedListings";
 import { ListingIndex } from "@core/plugins/listingIndex";
+import { readTitle } from "@core/plugins/pluginInstaller";
 import { fetchPluginSource, type PluginFetchRequest } from "@core/plugins/pluginSource";
 import type { Listing } from "@shared/listings";
 import type { ManagedPolicy } from "@shared/managedPolicy";
@@ -105,6 +107,16 @@ export async function listedHarness(dir: string, options: { policy?: () => Manag
     fetched: PluginFetchRequest[];
     now: number;
   } = { index: { version: 1, listings: [] }, answers: (commit) => commit, fetched: [], now: NOW };
+  const heard: { by?: AddedListings } = {};
+  const listings = new ListingIndex({
+    file: join(scratchDir("infinitary-listings-"), "listings.json"),
+    now: () => state.now,
+    fetchImpl: async () => {
+      if (state.index === null) throw new TypeError("fetch failed");
+      return Response.json(state.index);
+    },
+    read: async (list) => heard.by?.read(list),
+  });
   const h = await harness({
     ...options,
     gitAddress: async (address) => address,
@@ -117,17 +129,27 @@ export async function listedHarness(dir: string, options: { policy?: () => Manag
       const got = await fetchPluginSource({ ...request, spec: local });
       return { ...got, identity: address };
     },
-    listings: new ListingIndex({
-      file: join(scratchDir("infinitary-listings-"), "listings.json"),
-      now: () => state.now,
-      fetchImpl: async () => {
-        if (state.index === null) throw new TypeError("fetch failed");
-        return Response.json(state.index);
-      },
-    }),
+    listings,
   });
+  const added = new AddedListings({
+    records: h.records,
+    runbooks: {
+      servingChanged: () => h.books.servingChanged(),
+      turnBackOn: (id) => void h.books.set(id, true),
+    },
+    titleOf: (id) => readTitle(join(h.paths.pluginsDir, id), id, h.records.get(id)?.kind),
+    refresh: () => h.personal.refresh(),
+    cards: {
+      raise: (card) => h.supervisor.cards.hostCards.raiseHostCard(card),
+      withdraw: (id, reason) => h.supervisor.cards.hostCards.withdrawHostCard(id, reason),
+    },
+    broadcast: (event) => h.events.push(event),
+  });
+  heard.by = added;
+  /** The index is asked for and answered, as the daily read or an open window does. */
+  const read = () => listings.view(true);
   const list = (...listings: Listing[]) => {
     state.index = { version: 1, listings };
   };
-  return { ...h, state, list };
+  return { ...h, state, list, added, read };
 }

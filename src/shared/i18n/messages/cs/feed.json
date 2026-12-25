@@ -5,6 +5,7 @@
   "feedAddRefusedNowhere": "„{title}“ se nepodařilo přidat: politika vaší organizace nepovoluje přidávat postupy a panely z žádného zdroje.",
   "feedAddRefusedSources": "„{title}“ se nepodařilo přidat: politika vaší organizace povoluje přidávat postupy a panely jen z těchto zdrojů: {entries}.",
   "feedAddRefusedUnreadable": "„{title}“ se nepodařilo přidat: zdroj politiky vaší organizace nebylo možné přečíst, takže nelze přidat žádný postup ani panel z žádného zdroje.",
+  "feedAddedUpdateListed": "„{title}“ má v Komunitě novější verzi {version}. Aktualizujte ji v Nastavení.",
   "feedAmbientMusicOff": "{who}ambientní hudba vypnuta, hlasitost {volume} %, styl {style}",
   "feedAmbientMusicOffThere": "{who}ambientní hudba na počítači {computer} vypnuta, hlasitost {volume} %, styl {style}",
   "feedAmbientMusicOn": "{who}ambientní hudba zapnuta, hlasitost {volume} %, styl {style}",

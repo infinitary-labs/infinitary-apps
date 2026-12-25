@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Card } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
-import type { AddedListing } from "@shared/listings";
+import type { AddedListing, AddedUpdateAnswer } from "@shared/listings";
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import { type OffPanel, sameOffPanel } from "@shared/personal/panelRemoval";
 import { canonicalCapabilities, type PluginCapabilities } from "@shared/plugins/manifest";
@@ -14,12 +14,21 @@ import { panelAddedLine, panelUpdatedLine } from "../personal/panelLines";
 import type { PersonalStore } from "../personal/personalStore";
 import { checkRunbookFiles } from "../runbooks/runbookFiles";
 import type { Runbooks } from "../runbooks/runbooks";
-import { runbookAddedLine, runbookConsentTitle, runbookRemovedLine } from "../runbooks/words";
+import {
+  runbookAddedLine,
+  runbookConsentTitle,
+  runbookRemovedLine,
+  runbookUpdatedLine,
+} from "../runbooks/words";
+import { withdrawnCardId } from "./addedListings";
+import { changedFiles } from "./changedFiles";
 import {
   type ConsentSource,
   panelConsentBody,
   panelConsentTitle,
   runbookConsentBody,
+  runbookUpdateWords,
+  savedWords,
 } from "./consentWords";
 import {
   gitSourceOf,
@@ -79,6 +88,11 @@ import {
  * that is, and from there it is the git add above, held to that one commit at
  * the fetch and to the index again at the click. Its card shows what the
  * files reach, as any other's does; the index words nothing on it.
+ *
+ * Update in Settings (`update`) is that same listed add of an item already
+ * here (docs/personal-panels.md, "Updates and withdrawals"). A listed
+ * runbook's card then shows each changed file before and after. An item a
+ * harmful withdrawal stopped takes no files until its owner turns it back on.
  *
  * An update of a panel already added asks again only when its
  * capabilities differ from what he agreed to; otherwise it goes straight
@@ -157,6 +171,24 @@ export class PluginInstaller {
   /** The Firstmate's install: fetch, check, and either ask or (an unchanged-grant update) apply. */
   install(request: PluginInstallRequest): Promise<string> {
     return this.serial(() => this.runInstall(request));
+  }
+
+  /**
+   * The captain's Update on an added item's row: the listed add at the newest version.
+   */
+  update(id: string): Promise<AddedUpdateAnswer> {
+    return this.serial(async () => {
+      const { records, cards } = this.options;
+      const { listing } = records.get(id) ?? {};
+      if (!listing) return { went: "refused" };
+      await this.runInstall({ source: "listed", spec: listing.id });
+      const now = records.get(id);
+      const card = consentCardId(id);
+      if (now?.pending?.listing && cards.has(card)) return { went: "asking", card };
+      const row = records.view(id);
+      // The ask above read the list again, so a row still offering a version did not get it.
+      return { went: row && !row.update && !row.withdrawn && !row.stopped ? "in" : "refused" };
+    });
   }
 
   /** The captain's "Add it" on the consent card. */
@@ -314,6 +346,12 @@ export class PluginInstaller {
       await rm(stagedDir, { recursive: true, force: true });
       await rename(fetched.dir, stagedDir);
       const agreed = existing?.installedAt ? existing.capabilities : null;
+      // The list may have been read again during the fetch.
+      if (this.options.records.stopped().has(id)) {
+        await rm(stagedDir, { recursive: true, force: true });
+        // i18n-exempt: a tool answer the first mate words for the person.
+        return `Not added: ${notListedWords("withdrawn", id)}`;
+      }
       if (agreed && canonicalCapabilities(agreed) === canonicalCapabilities(staged.capabilities)) {
         // An update asking for nothing he did not already agree to (A2a).
         await this.commit(id, staged, existing);
@@ -367,6 +405,9 @@ export class PluginInstaller {
   ): string | undefined {
     const existing = this.options.records.get(id);
     const { listed } = request;
+    if (this.options.records.stopped().has(id))
+      // i18n-exempt: a tool answer the first mate words for the person.
+      return `Not added: "${id}" was withdrawn from the list as harmful and is stopped. Only the captain turns it back on or removes it, on its card or in Settings.`;
     // i18n-exempt: a tool answer the first mate words for the person.
     if (listed && listedElsewhere(existing, listed))
       return `Not added: ${notListedWords("moved", id)}`;
@@ -428,6 +469,18 @@ export class PluginInstaller {
         ...(listed ? { listing: listed.added } : {}),
         stagedAt: Date.now(),
       };
+      const existing = this.options.records.get(id);
+      // Compared before the staged copy moves, so a failed read leaves nothing staged.
+      const update =
+        listed && existing?.installedAt
+          ? {
+              name: manifest.name,
+              from: existing.version ?? "",
+              to: manifest.version,
+              files: await changedFiles(join(this.options.pluginsDir, id), fetched.dir),
+            }
+          : undefined;
+      const words = update && runbookUpdateWords(manifest.name);
       const dir = join(this.options.stagingDir, id);
       await rm(dir, { recursive: true, force: true });
       await rename(fetched.dir, dir);
@@ -437,7 +490,7 @@ export class PluginInstaller {
         : undefined;
       this.options.cards.raise({
         id: consentCardId(id),
-        title: runbookConsentTitle(manifest.name),
+        title: words ? savedWords(words.title) : runbookConsentTitle(manifest.name),
         meta: `${staged.name} ${manifest.version}`,
         body: runbookConsentBody({
           description: manifest.description,
@@ -445,18 +498,19 @@ export class PluginInstaller {
           projects: Boolean(manifest.projects),
           ...(replacement ? { replacement } : {}),
           panels: panelGrants,
+          ...(update ? { update } : {}),
         }),
         actions: [
           {
             id: "add",
-            label: "Add it",
+            label: words ? savedWords(words.update) : "Add it",
             variant: "primary",
             default: true,
             effect: { kind: "host", op: "add-plugin", arg: id },
           },
           {
             id: "decline",
-            label: "Don't add",
+            label: words ? savedWords(words.keep) : "Don't add",
             variant: "secondary",
             effect: { kind: "host", op: "decline-plugin", arg: id },
           },
@@ -478,6 +532,14 @@ export class PluginInstaller {
       this.options.broadcast({
         type: "firstmate_note",
         text: `Could not add "${staged.title}": its files are gone - ask again to add it`,
+      });
+      return;
+    }
+    if (this.options.records.stopped().has(id)) {
+      await this.runDecline(id);
+      this.options.broadcast({
+        type: "firstmate_note",
+        ...saidLine(goneAtClick(staged.title, "withdrawn")),
       });
       return;
     }
@@ -522,6 +584,9 @@ export class PluginInstaller {
   private async commit(id: string, staged: StagedPlugin, previous?: PluginRecord): Promise<void> {
     const target = join(this.options.pluginsDir, id);
     const old = join(this.options.stagingDir, `.old-${id}-${randomUUID()}`);
+    // Read before the files move: an update keeps a switch its owner turned off.
+    const listedUpdate = Boolean(previous?.installedAt && staged.listing);
+    const on = !listedUpdate || this.options.runbooks?.isOn(id);
     await mkdir(this.options.pluginsDir, { recursive: true });
     if (await isDirectory(target)) await rename(target, old);
     await rename(join(this.options.stagingDir, id), target).catch(async (error) => {
@@ -535,8 +600,16 @@ export class PluginInstaller {
       // An update keeps the same folder, so the kept scan would serve the replaced files.
       this.options.runbooks?.reread();
       // A runbook the policy locks serves as locked, so its switch is left alone.
-      if (!this.options.runbooks?.locked(id)) this.options.runbooks?.set(id, true);
+      if (on && !this.options.runbooks?.locked(id)) this.options.runbooks?.set(id, true);
       const manifest = checkRunbookFiles(target);
+      if (listedUpdate) {
+        this.options.broadcast({
+          type: "personalized",
+          text: runbookUpdatedLine(staged.title, staged.name, staged.version),
+        });
+        await this.options.refresh();
+        return;
+      }
       const replacement = this.options.runbooks?.addingTurnsOff(id, manifest.replaces)
         ? this.options.runbooks.builtins().find((book) => book.id === manifest.replaces)?.name
         : undefined;
@@ -574,7 +647,8 @@ export class PluginInstaller {
    */
   private blockedReplacement(id: string): string | undefined {
     const books = this.options.runbooks;
-    if (!books || !this.options.records.blocked().has(id)) return undefined;
+    const { records } = this.options;
+    if (!books || !(records.blocked().has(id) || records.stopped().has(id))) return undefined;
     let replaces: string | undefined;
     try {
       replaces = checkRunbookFiles(join(this.options.pluginsDir, id)).replaces;
@@ -616,6 +690,7 @@ export class PluginInstaller {
     await rm(join(this.options.pluginsDir, id), { recursive: true, force: true });
     await rm(join(this.options.stagingDir, id), { recursive: true, force: true });
     this.options.cards.withdraw(consentCardId(id), "removed");
+    this.options.cards.withdraw(withdrawnCardId(id), "removed");
     this.options.records.delete(id);
     keptSharedState ??= record.kind === "panel" && (await this.options.hasOwnPanel?.(id));
     if (!keptSharedState) this.options.store.clearExtension(id);
@@ -705,7 +780,8 @@ function consentCard(
   };
 }
 
-async function readTitle(dir: string, id: string, kind = "panel"): Promise<string> {
+/** An added item's own name, as its files give it. */
+export async function readTitle(dir: string, id: string, kind = "panel"): Promise<string> {
   try {
     const raw = JSON.parse(
       await readFile(join(dir, kind === "runbook" ? "runbook.json" : "manifest.json"), "utf8"),

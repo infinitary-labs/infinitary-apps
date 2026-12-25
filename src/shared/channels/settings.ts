@@ -5,7 +5,7 @@ import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
 import { hookFileTextSchema, hooksChangeSchema, hooksViewSchema } from "../hooks";
 import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
-import { listingsViewSchema } from "../listings";
+import { addedPanelViewSchema, addedUpdateAnswerSchema, listingsViewSchema } from "../listings";
 import { managedPolicySchema } from "../managedPolicy";
 import {
   outputReportAnswerSchema,
@@ -435,6 +435,38 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.string()]),
     response: z.array(runbookViewSchema),
+  },
+  /** The panels added from elsewhere, with what the public list last said of each (docs/personal-panels.md, "Updates and withdrawals"). */
+  "inf:settings:added-panels:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.array(addedPanelViewSchema),
+  },
+  /** Removes an added panel by its record, whether or not it draws now. */
+  "inf:settings:added-panels:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string()]),
+    response: z.array(addedPanelViewSchema),
+  },
+  /** Asks for the newest listed version of an added panel or runbook, as the first mate's add does. */
+  "inf:settings:added:update": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string()]),
+    response: addedUpdateAnswerSchema,
+  },
+  /** Turns back on an added panel or runbook a harmful withdrawal stopped. */
+  "inf:settings:added:turn-on": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string()]),
+    response: z.object({ ok: z.literal(true) }),
   },
   /**
    * The public list of shared panels and runbooks as the home keeps it

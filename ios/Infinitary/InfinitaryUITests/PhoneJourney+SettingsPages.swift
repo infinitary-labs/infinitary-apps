@@ -352,8 +352,34 @@ extension PhoneJourney {
         app.typeKey("\n", modifierFlags: [])
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in first.value as? String == "1" }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("runbooks.sequences", "true")
+        try await settingsAddedRunbook()
         try await settingsProjectRunbooks()
         try await settingsBackToList()
+    }
+
+    /// INF-17153's approved plan, part "updates-and-withdrawals": a runbook added from Community names its author and
+    /// version, says a newer one is listed beside Update, and Remove asks once before the computer removes it.
+    private func settingsAddedRunbook() async throws {
+        let book = app.switches["runbook-standup-notes"], remove = app.buttons["runbook-remove-standup-notes"]
+        for _ in 0..<12 where !remove.exists || remove.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(remove.waitForPresence(timeout: 10), app.debugDescription)
+        settingsShows(settingsPart("runbook-from-standup-notes"), "By ana-r")
+        settingsShows(settingsPart("runbook-from-standup-notes"), "version 1.0.0")
+        XCTAssertTrue(app.buttons["runbook-update-standup-notes"].exists, app.debugDescription)
+        waitForSteadyTarget(remove)
+        picture("settings-runbooks-added")
+        tapOnPhone(remove, repeatDiscarded: false)
+        let question = app.alerts.firstMatch
+        XCTAssertTrue(question.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(question.buttons["Keep"], repeatDiscarded: false)
+        XCTAssertTrue(question.waitForAbsence(timeout: 10), app.debugDescription)
+        try await settingsKeeps("runbooks.standup-notes", "true")
+        waitForSteadyTarget(remove)
+        tapOnPhone(remove, repeatDiscarded: false)
+        XCTAssertTrue(question.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(question.buttons["Remove"], repeatDiscarded: false)
+        XCTAssertTrue(book.waitForAbsence(timeout: 20), app.debugDescription)
+        try await settingsKeeps("runbooks.standup-notes", "nil")
     }
 
     /// INF-14675's approved plan, part 1, done-when 7: From your projects lists the runbooks the website's own files

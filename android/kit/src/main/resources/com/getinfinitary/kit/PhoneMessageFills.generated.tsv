@@ -1380,9 +1380,21 @@ cardThreadWrittenAfterClose
 cardThreadWrittenBy	label	
 cardThreadWrittenByAfterClose	label	
 cardTradeoffTable		
+cardUpdateChanges		
+cardUpdateFileCut		
+cardUpdateFileUnshown		
+cardUpdateIt		
+cardUpdateKeep		
+cardUpdateLead	from,name,to	
+cardUpdateTitle	name	
 cardUseSavedReset		
 cardUseSavedResets		
 cardWhyOnlyYou	reason	
+cardWithdrawnChoices		
+cardWithdrawnPanel	author,title	
+cardWithdrawnRemove		
+cardWithdrawnRunbook	author,title	
+cardWithdrawnTitle	title	
 cardWordingAfter		
 cardWordingBefore		
 cardWorkingCueLabel		
@@ -2327,6 +2339,7 @@ feedAddListingWithdrawn	title
 feedAddRefusedNowhere	title	
 feedAddRefusedSources	entries,title	
 feedAddRefusedUnreadable	title	
+feedAddedUpdateListed	title,version	
 feedAmbientMusicOff	style,volume,who	
 feedAmbientMusicOffThere	computer,style,volume,who	
 feedAmbientMusicOn	style,volume,who	
@@ -6158,6 +6171,21 @@ settingsAddRepositoryLabel	project
 settingsAddRepositoryNew		
 settingsAddRepositoryNext	key,project	
 settingsAddRepositoryTitle		
+settingsAddedAsking		
+settingsAddedFrom	author,source,version	
+settingsAddedPanelRemoveAsk	name	
+settingsAddedPanels		
+settingsAddedStopped		
+settingsAddedStoppedShort		
+settingsAddedTurnOn		
+settingsAddedTurnOnNamed	name	
+settingsAddedUpdate		
+settingsAddedUpdateFailed		
+settingsAddedUpdateListed	version	
+settingsAddedUpdateNamed	name,version	
+settingsAddedWithdrawnAuthor		
+settingsAddedWithdrawnGone		
+settingsAddedWithdrawnHarmful		
 settingsAppearanceCardFull		
 settingsAppearanceCardMaximized		
 settingsAppearanceCardSize		

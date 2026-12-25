@@ -31,6 +31,8 @@ export type ListingIndexOptions = {
   url?: string;
   fetchImpl?: typeof fetch;
   now: () => number;
+  /** Hears each answer read, before whoever asked for it does (./addedListings.ts). */
+  read?: (listings: readonly Listing[]) => Promise<void>;
 };
 
 /** One listing as an add takes it: the version, and the one commit it names. */
@@ -53,6 +55,12 @@ export class ListingIndex {
   constructor(private readonly options: ListingIndexOptions) {
     this.url = options.url ?? LISTINGS_URL;
     this.fetchImpl = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
+  }
+
+  /** Hands the last kept answer to `read` again, as at a start. */
+  async hearKept(): Promise<void> {
+    const kept = await this.last();
+    if (kept) await this.options.read?.(kept.listings);
   }
 
   /** The daily read: asks only when the last answer is a day old, or never came. */
@@ -165,6 +173,7 @@ export class ListingIndex {
     await this.writeFile({ readAt, index }).catch((error: unknown) => {
       console.warn("[infinitary] the shared list could not be kept:", error);
     });
+    await this.options.read?.(listings);
   }
 
   private async writeFile(kept: { readAt: number; index: unknown }): Promise<void> {

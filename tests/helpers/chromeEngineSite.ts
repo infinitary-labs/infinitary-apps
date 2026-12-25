@@ -491,6 +491,7 @@ export async function press(page: HostBrowserPage, name: string, role = "button"
 
 /** The captain's press on a button, as the view sends it: the pointer moves onto it first. */
 export async function captainPress(page: HostBrowserPage, name: string): Promise<void> {
+  if (process.env.LAB_DRAWN) await page.capture({ fullPage: false });
   const box = await page.box(await targetNamed(page, name, "button"));
   if (!box) throw new Error(`${name} has no box`);
   const at = { x: box.x + box.width / 2, y: box.y + box.height / 2, modifiers: 0 };

@@ -11,9 +11,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [before]
-        load: [idle, busy]
-        copy: [1, 2]
+        copy: [1, 2, 3]
+        load: [idle]
+        variant: [fixed, batch, before]
+        include:
+          - { copy: 4, load: busy, variant: fixed }
+          - { copy: 5, load: busy, variant: fixed }
+          - { copy: 6, load: busy, variant: fixed }
     defaults:
       run:
         shell: bash
@@ -29,8 +33,10 @@ jobs:
       - env:
           VARIANT: ${{ matrix.variant }}
           LOAD: ${{ matrix.load }}
-          LAB_ROUNDS: "50"
+          LAB_ROUNDS: "60"
+          LAB_DRAWN: ${{ matrix.variant == 'fixed' && '1' || '' }}
         run: |
+          if [ "$VARIANT" = before ]; then cp tests/helpers/labPageProtocolBefore.txt src/main/host/pageProtocol.ts; fi
           echo "overlay lines: $(grep -c '"Overlay.enable"' src/main/host/pageProtocol.ts || true); aimPress lines: $(grep -c aimPress src/main/host/pageProtocol.ts || true)"
           if [ "$LOAD" = busy ]; then for i in 1 2 3; do yes > /dev/null & done; fi
           node scripts/vitest-run.ts src/main/host/chrome/chromeEngine.integration.test.ts -t "LAB dialog"

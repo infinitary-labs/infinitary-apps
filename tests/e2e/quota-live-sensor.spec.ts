@@ -899,7 +899,7 @@ test.describe("the real quota sensor, end to end", () => {
     await openSubscriptions(app);
     const row = accountRow(app, KIMI_PERSONAL);
 
-    for (const label of ["session", "weekly", "monthly"]) {
+    for (const label of ["Session", "Weekly", "Monthly"]) {
       await expect(row.getByText(label, { exact: true })).toBeVisible({ timeout: 20_000 });
     }
     await expect(row.getByText("Allegretto")).toBeVisible();

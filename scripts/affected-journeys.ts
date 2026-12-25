@@ -360,7 +360,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   {
     // The Google journey waits on and cancels a sign-in through the running app;
     // an edit to the service requests it by import, one step short of this file (INF-18626).
-    paths: ["src/core/integrations/signInWait.ts"],
+    paths: ["src/core/integrations/browserSignInWait.ts"],
     specs: ["integrations-google.spec.ts"],
     request: true,
   },

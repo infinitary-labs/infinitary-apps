@@ -53,6 +53,7 @@ import {
   type PanelCaller,
   requiredInputs,
 } from "./binding";
+import { BrowserSignInWait } from "./browserSignInWait";
 import {
   type CallApproval,
   type CallAt,
@@ -101,7 +102,6 @@ import {
   type PanelIntegrationsReach,
   type TaskIntegrations,
 } from "./serviceTypes";
-import { SignInWait } from "./signInWait";
 import type { IntegrationSettings } from "./store";
 import { ConnectionUseOnGate, USE_ON_ROSTER_WORDS } from "./useOn";
 import { watchConsent } from "./watchConsent";
@@ -143,7 +143,7 @@ function listedAction(spec: IntegrationActionSpec, rule: string): Record<string,
 }
 
 export class IntegrationsService {
-  private readonly signInWait = new SignInWait(() => this.changed());
+  private readonly browserSignIn = new BrowserSignInWait(() => this.changed());
   private readonly yeses: IntegrationYeses;
   private readonly names: IntegrationConnectionNames;
   /** Use on (docs/integrations.md, "Use on"), read before any rule or yes. */
@@ -200,7 +200,7 @@ export class IntegrationsService {
         events: source.events.map(eventView),
       })),
       ...otherAccountOf(this.options.bindings),
-      ...this.signInWait.view(),
+      ...this.browserSignIn.view(),
     };
   }
 
@@ -1162,7 +1162,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     // Only Settings' own form signs in, in the person's browser; the first
     // mate's addition of a server that asks for one is refused with words.
     const waiting = signIn
-      ? this.signInWait.start(input.name ?? INTEGRATION_KIND_NAMES[kind], attempt)
+      ? this.browserSignIn.start(input.name ?? INTEGRATION_KIND_NAMES[kind], attempt)
       : undefined;
     let id: string;
     try {
@@ -1196,7 +1196,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const row = this.byId(id);
     if (!row.binding.signInAgain || !row.connection.signIn)
       throw new IntegrationRefusal(m.integrationsSignInNoneAgain({ name: this.viewOf(row).name }));
-    const waiting = this.signInWait.start(this.viewOf(row).name);
+    const waiting = this.browserSignIn.start(this.viewOf(row).name);
     try {
       await row.binding.signInAgain(row.connection.id, waiting.handle);
     } catch (error) {
@@ -1217,9 +1217,9 @@ Do not repeat this call; read ${name} to check what happened first.`
     return view;
   }
 
-  /** Open the waiting sign-in's page once more (`SignInWait.openPage`). */
+  /** Open the waiting sign-in's page once more (`BrowserSignInWait.openPage`). */
   async openSignInPage(attempt?: string): Promise<IntegrationsView> {
-    await this.signInWait.openPage(attempt);
+    await this.browserSignIn.openPage(attempt);
     return this.view();
   }
 
@@ -1265,7 +1265,7 @@ Do not repeat this call; read ${name} to check what happened first.`
             ? `${name} names the app's own ${holder.app} events, so ${kindName} cannot be added under it.`
             : `${name} belongs to your ${holder.reserved} connection, so ${kindName} cannot be added under it.`,
       );
-    const waiting = this.signInWait.start(name);
+    const waiting = this.browserSignIn.start(name);
     // The name is held while the browser is open; a sign-in this one ends lets go of its own.
     const by = Symbol(kind);
     this.names.claim(name, kind, by);
@@ -1303,9 +1303,9 @@ Do not repeat this call; read ${name} to check what happened first.`
     return { ...(id ? { id } : {}), view: this.changed() };
   }
 
-  /** End the waiting sign-in, or only the attempt named (`SignInWait.cancel`). */
+  /** End the waiting sign-in, or only the attempt named (`BrowserSignInWait.cancel`). */
   cancelSignIn(attempt?: string): void {
-    this.signInWait.cancel(attempt);
+    this.browserSignIn.cancel(attempt);
   }
 
   /**

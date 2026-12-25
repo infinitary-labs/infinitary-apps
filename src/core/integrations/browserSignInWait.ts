@@ -9,7 +9,7 @@ import { IntegrationRefusal } from "./serviceTypes";
  * waiting, the page it opened, and what ends it - Cancel, the time limit or
  * another sign-in. `changed` pushes the service's whole view.
  */
-export class SignInWait {
+export class BrowserSignInWait {
   /** The sign-in waiting for the person's browser, at most one at a time. */
   private signingIn: AbortController | undefined;
   /**

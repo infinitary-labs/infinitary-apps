@@ -333,6 +333,7 @@ const isolatedUnit = [
   // Each loads the Claude SDK through the first mate's harness.
   "src/core/orchestrator/firstmateAgent.appToolWords.test.ts",
   "src/core/orchestrator/firstmateAgent.summaryPoint.test.ts",
+  "src/core/orchestrator/firstmateOwnTurns.bounded.test.ts",
 ];
 
 // The in-memory cohorts share one group, so one count: a worker per core but

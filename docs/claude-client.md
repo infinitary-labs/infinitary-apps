@@ -253,6 +253,18 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     A client that never reports its state settles on the result that follows the last acknowledged message.
   - **Every pushed message carries a uuid**, and the client acknowledges each by it (`isReplay`) as a turn takes it in.
     A steer that no turn took in (it arrived while nothing ran, or the client exited first) goes back through `takeUndeliveredSteers`.
+    One pushed between a turn's last words and the client's `idle` is answered in a turn the client starts by itself,
+    about 2 ms after that `idle` (measured on the installed 2.1.358 and the SDK's own client),
+    with its receipt only once the model answers;
+    an interrupted turn's steer is answered before `idle`,
+    in the same prompt.
+    So the seat's owner asks after it first (`steersInQuestion`), and `claudeFirstmateSession.integration.test.ts` holds that such a steer is never handed back.
+  - **The client's own turn is the first mate's turn** (`FirstmateOwnTurns`):
+    from `continuation_started` to `continuation_ended` it is busy on every window and phone,
+    runs under the seat's time bounds,
+    holds the messages read in it,
+    and keeps their reply line and answers as a prompt's turn does.
+    What the session says of it while the turn before still closes waits for that close.
   - **Effort per turn** is `applyFlagSettings({effortLevel})` before the prompt; it reaches the very next request, mid-turn included.
     A mid-turn instruction change is refused.
     A resumed client serves the system prompt it recorded when the session started (its `prompt_snapshot`, measured on the installed 2.1.283), not the one it is handed, so a seat never resumes on a changed prompt array: at every reattach - an idle-boundary `serveInstructions` and an open with `resume` - the session compares the array it would serve (the prompt, instructions and tool shas) with the contract its client started under (the newest `contract` stamp in `<id>.served.jsonl` before its first `served` one), and when they differ and the client has recorded the session it starts a new session under a new id with the new array rather than resuming.

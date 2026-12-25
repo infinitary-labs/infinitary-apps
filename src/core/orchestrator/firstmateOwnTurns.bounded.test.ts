@@ -1,0 +1,307 @@
+import { parseServedInput } from "@shared/servedFrame";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { notifyProse, setup } from "../../../tests/helpers/firstmateHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import {
+  type SDKUserMessage,
+  scriptedClaudeFactory,
+  scriptedClaudeQuery,
+  scriptedRecordsFlushed,
+} from "../../../tests/helpers/scriptedClaudeQuery";
+import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+
+/*
+ * The captain's ask (INF-17886): "why you stayed idle after my last message?
+ * why you weren't taking a turn?" - a message that reached the Claude client
+ * as a turn closed was answered in a turn the client started by itself,
+ * which the app neither showed nor counted, and delivered a second time.
+ *
+ * Rules, from the approved part (count-client-turns):
+ *  1. A message the client took is delivered once, and one it never took is
+ *     delivered again: none is ever lost.
+ *  2. From the moment a message is sent into a turn until the work on it
+ *     ends, the windows hear the first mate working, and rest after it.
+ *
+ * Bounded check, on the real agent, Claude session and record over a
+ * scripted client that says the lines the real one was measured saying:
+ * every order of
+ *   when the message is sent (while the turn works, between its last words
+ *   and the client's idle, after it closed)
+ *   x what the client does with it (folds it into the turn, folds it with
+ *     its receipt after idle, answers it in a turn of its own, or exits
+ *     before idle, after idle, after running, or after taking it)
+ *   x whether the client's lines reach the session together or apart
+ *   x a second message (none, right after the first turn closed, or in the
+ *     client's own turn)
+ *   x a crewmate's report waiting on the lane or none.
+ */
+
+type Sent = "working" | "closing" | "closed";
+type Then =
+  | "folds"
+  | "folds-late-receipt"
+  | "own-turn"
+  | "exit-before-idle"
+  | "exit-after-idle"
+  | "exit-after-running"
+  | "exit-after-taking";
+type Second = "none" | "gap" | "own-turn";
+type Case = { sent: Sent; then: Then; lines: "together" | "apart"; second: Second; wake: boolean };
+
+const FIRST = "is the anchor chain sound?";
+const LATER = "and count the lanterns too";
+const REPORT = "the rigging report is in";
+
+const THENS: Record<Sent, Then[]> = {
+  working: [
+    "folds",
+    "folds-late-receipt",
+    "own-turn",
+    "exit-before-idle",
+    "exit-after-idle",
+    "exit-after-running",
+    "exit-after-taking",
+  ],
+  closing: [
+    "folds-late-receipt",
+    "own-turn",
+    "exit-before-idle",
+    "exit-after-idle",
+    "exit-after-running",
+    "exit-after-taking",
+  ],
+  // The message starts a turn of the app's own, which the client answers.
+  closed: ["folds"],
+};
+
+const CASES: Case[] = (["working", "closing", "closed"] as const).flatMap((sent) =>
+  THENS[sent].flatMap((then) =>
+    (["together", "apart"] as const).flatMap((lines) =>
+      (["none", "gap", "own-turn"] as const).flatMap((second) =>
+        [false, true].flatMap((wake) =>
+          // A second message needs its moment: a gap the lines leave, or a turn of the client's.
+          (second === "gap" && lines === "together") ||
+          (second === "own-turn" && then !== "own-turn")
+            ? []
+            : [{ sent, then, lines, second, wake }],
+        ),
+      ),
+    ),
+  ),
+);
+
+const running = { type: "system", subtype: "session_state_changed", state: "running" };
+const idle = { type: "system", subtype: "session_state_changed", state: "idle" };
+const words = {
+  type: "stream_event",
+  parent_tool_use_id: null,
+  event: { type: "message_start", message: { model: "claude-opus-5-5" } },
+};
+const result = (text: string) => ({
+  type: "result",
+  subtype: "success",
+  is_error: false,
+  result: text,
+  total_cost_usd: 0,
+  modelUsage: {},
+});
+
+const textOf = (input: SDKUserMessage) =>
+  typeof input.message.content === "string"
+    ? input.message.content
+    : input.message.content.map((block) => (block.type === "text" ? block.text : "")).join("");
+/**
+ * Whether the input delivers these words: the captain's own, or a report's.
+ * The app's question after a message nothing answered quotes the captain's
+ * words, and is no second delivery of them (docs/task-capture.md).
+ */
+const delivers = (input: SDKUserMessage, said: string) =>
+  (parseServedInput(textOf(input)) ?? []).some(
+    (segment) =>
+      segment.kind === (said === REPORT ? "wake" : "user") && segment.body.includes(said),
+  );
+
+type Sheet = { input: SDKUserMessage; emit: (message: unknown) => void; end: () => void };
+
+function world() {
+  const handed: Sheet[] = [];
+  const read = new Set<SDKUserMessage>();
+  const script = scriptedClaudeQuery({
+    onInput: (input, emit) => handed.push({ input, emit, end: script.harness().end }),
+  });
+  const claude = scriptedClaudeFactory({
+    configDir: scratchDir("own-turns-claude-"),
+    query: script.factory,
+  });
+  let later = 0;
+  const f = setup({
+    now: () => Date.now() + later,
+    piSeat: (spec) =>
+      claude.open({ ...spec, binding: { backend: "claude", accountId: "claude" } as never }),
+  });
+  const heard = () =>
+    f.events.flatMap((event) => (event.type === "firstmate_state" ? [event.busy] : []));
+  const lane = new InboxStore(f.db);
+  const until = (fact: () => void) => vi.waitFor(fact, { timeout: 5_000, interval: 1 });
+  /** What the client has said is heard, and what it caused has run. */
+  const settle = async () => {
+    for (let turn = 0; turn < 12; turn += 1) await new Promise((next) => setImmediate(next));
+  };
+  const take = (at: number) => {
+    const sheet = handed[at];
+    if (!sheet) throw new Error(`no input ${at}`);
+    read.add(sheet.input);
+    return {
+      type: "user",
+      isReplay: true,
+      uuid: sheet.input.uuid,
+      message: sheet.input.message,
+      parent_tool_use_id: null,
+    };
+  };
+  const reads = (said: string) => [...read].filter((input) => delivers(input, said)).length;
+  /** A client that reads and answers whatever it was handed, until nothing is left to do. */
+  const finish = async () => {
+    for (let round = 0; round < 12; round += 1) {
+      await settle();
+      const live = script.harness();
+      const open = handed.flatMap((sheet, at) =>
+        !read.has(sheet.input) && sheet.end === live.end && !live.closed() ? [at] : [],
+      );
+      if (open.length > 0) {
+        live.emit(running);
+        for (const at of open) live.emit(take(at));
+        live.emit(words);
+        live.emit(result("Answered."));
+        live.emit(idle);
+        continue;
+      }
+      const waiting = lane.allFor(FIRSTMATE_RECIPIENT).length > 0;
+      if (!waiting && !f.agent.isBusy()) return;
+      const before = handed.length;
+      // A client that just exited is attached again over real files.
+      await until(() => {
+        expect(handed.length > before || !f.agent.isBusy()).toBe(true);
+      });
+    }
+  };
+  /** Every wait a cut turn left its rows, at the provider or before a retry, runs out. */
+  const waitOut = () => {
+    later += 60 * 60_000;
+  };
+  return { f, script, handed, heard, lane, until, settle, take, reads, finish, waitOut };
+}
+
+async function run(c: Case) {
+  const w = world();
+  const { f, handed, until, settle, take } = w;
+  await f.agent.converse("report on the crew");
+  await until(() => expect(handed).toHaveLength(1));
+  const client = w.script.harness();
+  const say = async (...lines: unknown[]) => {
+    for (const line of lines) {
+      client.emit(line);
+      if (c.lines === "apart") await settle();
+    }
+    if (c.lines === "together") await settle();
+  };
+  await say(running, take(0), words);
+  if (c.wake) notifyProse(f.db, f.agent, REPORT, "crewmate-report");
+
+  const send = async (text: string, at: number) => {
+    await f.agent.converse(text);
+    await until(() => expect(handed.length).toBeGreaterThan(at));
+    await settle();
+  };
+  let sentAt = 0;
+  const first = async () => {
+    sentAt = w.heard().length;
+    await send(FIRST, 1);
+  };
+  if (c.sent === "working") await first();
+  const folds = c.then === "folds" && c.sent === "working" ? [take(1)] : [];
+  await say(...folds, result("The crew is idle."));
+  if (c.sent === "closing") await first();
+
+  const busyWhile: (boolean | undefined)[] = [];
+  const noteBusy = () => busyWhile.push(w.heard().at(-1));
+  if (c.then === "exit-before-idle") client.end();
+  else if (c.sent === "closed" || c.then === "folds") {
+    await say(idle);
+    if (c.sent === "closed") {
+      await until(() => expect(w.heard()).toContain(false));
+      await first();
+    }
+  } else if (c.then === "folds-late-receipt") await say(idle, take(1));
+  else {
+    const own: unknown[] =
+      c.then === "exit-after-idle"
+        ? []
+        : c.then === "exit-after-running"
+          ? [running]
+          : [running, take(1), words];
+    if (c.second === "gap") {
+      await say(idle);
+      noteBusy();
+      await send(LATER, 2);
+      await say(...own);
+    } else await say(idle, ...own);
+    noteBusy();
+    if (c.second === "own-turn") {
+      await send(LATER, 2);
+      noteBusy();
+      await say(take(2), result("The chain is sound and there are nine lanterns."), idle);
+    } else if (c.then === "own-turn") {
+      // The real client says idle once, after every message it was handed.
+      await say(...(c.second === "gap" ? [take(2)] : []), result("The chain is sound."), idle);
+    } else client.end();
+  }
+  // Its lines left no gap: the message goes in now, or waits on the lane while
+  // the app asks after the one before it.
+  if (c.second === "gap" && handed.every(({ input }) => !delivers(input, LATER)))
+    await f.agent.converse(LATER);
+  await w.finish();
+  // A second copy would leave with the next drain of the lane, and a cut
+  // turn's rows with the first one after their wait.
+  w.waitOut();
+  f.agent.pokeInbox();
+  await w.finish();
+  return { ...w, busyWhile, sentAt };
+}
+
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await scriptedRecordsFlushed();
+});
+
+describe("a message the Claude client may answer in a turn of its own", () => {
+  it("covers every order the rules name", () => {
+    expect(CASES).toHaveLength(92);
+  });
+
+  it.each(CASES)(
+    "sent $sent, client $then, lines $lines, second $second, report $wake",
+    async (c) => {
+      const w = await run(c);
+      // A turn cut after the message was read serves it again, as any cut turn's.
+      expect(w.reads(FIRST)).toBe(c.then === "exit-after-taking" ? 2 : 1);
+      if (c.second !== "none") expect(w.reads(LATER)).toBe(1);
+      if (c.wake) expect(w.reads(REPORT)).toBe(1);
+      const saved = w.f.db.prepare("SELECT text, turn_state FROM captain_asks").all() as {
+        text: string;
+        turn_state: string;
+      }[];
+      expect(saved.filter((ask) => ask.turn_state === "open")).toEqual([]);
+      expect([
+        ...w.lane.allFor(FIRSTMATE_RECIPIENT),
+        ...w.lane.inFlight(FIRSTMATE_RECIPIENT),
+      ]).toEqual([]);
+
+      expect(w.busyWhile).toEqual(w.busyWhile.map(() => true));
+      expect(w.heard().at(-1)).toBe(false);
+      expect(w.f.agent.isBusy()).toBe(false);
+      if (c.then === "own-turn" && c.second !== "gap" && !c.wake)
+        expect(w.heard().slice(w.sentAt)).toEqual([true, true, false]);
+    },
+  );
+});

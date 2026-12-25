@@ -13,6 +13,7 @@ import com.getinfinitary.kit.StandInComputer
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -64,6 +65,8 @@ class YourAsksTest : PhoneScreenFixture() {
         yourAsks()
         compose.onNodeWithTag("ask-ask-secrets").assertIsDisplayed()
         picture("your-asks-arabic")
+        // docs/i18n.md: an arrow that means onward turns over in a right-to-left language.
+        assertEquals(Pointing.Left, compose.onNodeWithTag("ask-fold-ask-secrets").endArrowPointing())
     }
 
     @Test fun aTapOpensAndClosesTheDoneLine() {

@@ -157,6 +157,6 @@ private fun AskFold(ask: String, fold: PhoneAskList.Fold, toggle: (String) -> Un
         Text(count, style = PhoneFonts.mono, color = palette.secondary)
         Text(if (fold.open) "" else fold.keys, style = PhoneFonts.mono, color = palette.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f))
-        Icon(if (fold.open) PhoneIcons.chevronDown else PhoneIcons.chevronRight, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(14.dp))
+        Icon(if (fold.open) PhoneIcons.chevronDown else PhoneIcons.rowChevron, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(14.dp))
     }
 }

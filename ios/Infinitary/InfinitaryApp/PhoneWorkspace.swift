@@ -148,7 +148,7 @@ extension EnvironmentValues {
     /// Home's width and the stage pager's own width, which decide whether the pill and the box share one row.
     var homeWidth: CGFloat = 0 { didSet { fitRow() } }
     var pagerWidth: CGFloat = 0 { didSet { fitRow() } }
-    /// The pager's width before Undo took its place, and the most the pager may take beside the box (`PhoneCards.undoAlone`).
+    /// The pager's width before Undo took its place, and the most the pager may take beside the box (`PhoneCards.undoInPill`).
     @ObservationIgnored var restingPagerWidth: CGFloat = 0
     func pillRoom(call: Bool) -> CGFloat { PhoneLayout.pillRoom(width: homeWidth, call: call) }
     /// Whether they do, with no call and during one. The workspace reads only this answer: the pager's width changes as

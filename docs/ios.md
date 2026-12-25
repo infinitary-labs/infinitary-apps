@@ -285,11 +285,23 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
 - **Prepare at rest, a part at a time.**
   Once the deck has lain still for 450 ms (`keepDeckBodies`) it lets go of the bodies it no longer needs,
   loads the next card's body behind its edge,
-  then builds that card's pane one part at a turn of the run loop (`PhoneCardDesk.built`).
+  then builds that card's pane one part at a time, two frames apart (`PhoneCardDesk.built`),
+  in the shape the last card took, since a pane that changes its shape builds its choices again.
   A swipe that comes sooner builds the pane at its touch.
 - **Land without handing the pane anything new.**
-  Which card is on top is one observed object every pane of the deck holds (`PhoneCardStands`),
-  so the card that comes up keeps its pane and draws again only what depends on being on top.
+  Each card's own desk says whether it is on top (`PhoneCardStands`),
+  so the card that comes up keeps its pane and draws again only what depends on being on top,
+  and the one that left does not draw again on its way out.
+- **Tell the menus only what they may offer.**
+  A new `focusedSceneValue` makes the app build its menus and work out every window's traits again,
+  about 20 ms on a simulator,
+  and a value that holds a closure is new every time.
+  So a menu's value holds yes or no and the same few objects,
+  and a press looks up what it acts on then (`PhoneHomeMenus`).
+- **Lay a card out once.**
+  Home asks the stage's size only at the height it places it at,
+  and Home and each card in the deck answer no alignment asked from outside (`PhonePagesLayout`, `PhoneCardOwnLines`):
+  a layout's own default asks every view inside it.
 - **Wait for nothing.**
   The Keychain and iOS's widget service answer from other processes, so the widget's record is saved on a queue of its own ("The Home Screen widget").
 

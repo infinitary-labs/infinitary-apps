@@ -666,15 +666,19 @@ internal fun CardDeck(
                 pin(PhoneChrome.Pin.Menu, menu != null)
             }
         }
-        // Beside the message box Undo has the whole pill: with the chevrons and "N new" beside it the pill outgrew the row, so
-        // the pager moved under the card and the card shrank as each choice landed, and grew back four seconds later.
-        val undoAlone = holding != null && chrome?.overRow == true
-        PagerPlace((showable.size > 1 || holding != null) && !pagerAside, PhoneMessages.`phoneCardsPagerPosition`(`position` = (showable.indexOfFirst { it.id == shownId } + 1).toString(), `total` = showable.size.toString()), undoAlone = undoAlone, pager = {
-            Row(Modifier.fillMaxHeight().testTag("card-pager"), verticalAlignment = Alignment.CenterVertically) {
-                if (!undoAlone) IconButton(onClick = { turn(-1) }) {
+        // The captain's "Short Undo with arrows": beside the message box Undo leaves out the choice's name, and "N new" waits.
+        // With both, the pill outgrew the row, so the pager moved under the card and the card shrank as each choice landed,
+        // and grew back four seconds later.
+        val undoInPill = holding != null && chrome?.overRow == true
+        PagerPlace((showable.size > 1 || holding != null) && !pagerAside, PhoneMessages.`phoneCardsPagerPosition`(`position` = (showable.indexOfFirst { it.id == shownId } + 1).toString(), `total` = showable.size.toString()), undoInPill = undoInPill, pager = {
+            Row(
+                Modifier.fillMaxHeight().widthIn(min = if (undoInPill) chrome!!.restingPager.dp else 0.dp).testTag("card-pager"),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                IconButton(onClick = { turn(-1) }) {
                     Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
                 }
-                if (holding != null) UndoCapsule(holding.label, heldAt, motion, level.rate(view.display?.refreshRate ?: 60f), inPill = undoAlone) { undo() }
+                if (holding != null) UndoCapsule(holding.label, heldAt, motion, level.rate(view.display?.refreshRate ?: 60f), inPill = undoInPill, modifier = if (undoInPill) Modifier.weight(1f, fill = false) else Modifier) { undo() }
                 else {
                     var pagerMenu by remember { mutableStateOf(false) }
                     Box {
@@ -695,12 +699,12 @@ internal fun CardDeck(
                         }
                     }
                 }
-                if (!undoAlone) IconButton(onClick = { turn(1) }) {
+                IconButton(onClick = { turn(1) }) {
                     Icon(PhoneIcons.chevronRight, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
                 }
             }
         }) {
-            if (!undoAlone && walk.unshown(showable, top, isNew).isNotEmpty()) NewCards(walk.fresh(showable, top, isNew).size, pressNew)
+            if (!undoInPill && walk.unshown(showable, top, isNew).isNotEmpty()) NewCards(walk.fresh(showable, top, isNew).size, pressNew)
         }
     }
 }
@@ -752,7 +756,7 @@ private fun Bookmark(
  * over the 4 seconds, drawn again no faster than the crew scene's level allows, and whole and still with animations off.
  */
 @Composable
-private fun UndoCapsule(label: String, since: Long, motion: Boolean, rate: Float, inPill: Boolean, onUndo: () -> Unit) {
+private fun UndoCapsule(label: String, since: Long, motion: Boolean, rate: Float, inPill: Boolean, modifier: Modifier, onUndo: () -> Unit) {
     val palette = LocalPalette.current
     val words = PhoneMessages.`phoneCardsSwipeUndoChoice`(`choice` = label)
     var left by remember(since) { mutableFloatStateOf(1f) }
@@ -765,19 +769,22 @@ private fun UndoCapsule(label: String, since: Long, motion: Boolean, rate: Float
     }
     Row(
         // The tag sits outside the cleared words, which would clear it too.
-        Modifier.testTag("swipe-undo").heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onUndo)
+        modifier.testTag("swipe-undo").heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onUndo)
             .clearAndSetSemantics { contentDescription = words },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             // In the pager's pill, which is the button's surface, it draws none of its own.
             Modifier.widthIn(max = 220.dp).height(30.dp)
-                .then(if (inPill) Modifier else Modifier.clip(RoundedCornerShape(50)).background(palette.raised).border(1.dp, palette.lineStrong, RoundedCornerShape(50)))
-                .padding(start = 10.dp, end = 8.dp),
+                .then(
+                    if (inPill) Modifier
+                    else Modifier.clip(RoundedCornerShape(50)).background(palette.raised).border(1.dp, palette.lineStrong, RoundedCornerShape(50))
+                        .padding(start = 10.dp, end = 8.dp)
+                ),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(PhoneIcons.undo, contentDescription = null, tint = palette.text, modifier = Modifier.size(14.dp))
-            Text(words, style = PhoneFonts.caption.ownDirectionFromLeading(), fontWeight = FontWeight.Medium, color = palette.text, maxLines = 1,
+            Text(if (inPill) PhoneMessages.`phoneCardsSwipeUndo`() else words, style = PhoneFonts.caption.ownDirectionFromLeading(), fontWeight = FontWeight.Medium, color = palette.text, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             val accent = palette.accent
             val track = palette.line

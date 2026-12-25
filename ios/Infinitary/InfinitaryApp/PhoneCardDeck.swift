@@ -576,7 +576,8 @@ struct PhoneSwipeUndoCapsule: View {
     let startedAt: Date
     let duration: Double
     let reduceMotion: Bool
-    /// The pager's pill is the button's surface, so it draws none of its own inside it.
+    /// In the pager's pill beside the message box: the pill is the button's surface, so it draws none of its own, and the
+    /// choice's name is left to its accessibility label.
     var inPill = false
     let undo: () -> Void
 
@@ -586,15 +587,15 @@ struct PhoneSwipeUndoCapsule: View {
                 Image(systemName: "arrow.uturn.backward")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(PhoneTheme.text)
-                Text(PhoneMessages.phoneCardsSwipeUndoChoice(choice: label))
+                Text(inPill ? PhoneMessages.phoneCardsSwipeUndo() : PhoneMessages.phoneCardsSwipeUndoChoice(choice: label))
                     .font(PhoneFont.caption.weight(.medium))
                     .foregroundStyle(PhoneTheme.text)
                     .lineLimit(1)
-                    .truncationMode(.tail)
+                    .truncationMode(.tail).minimumScaleFactor(inPill ? 0.7 : 1)
                 ring
             }
-            .padding(.leading, 10)
-            .padding(.trailing, 8)
+            .padding(.leading, inPill ? 0 : 10)
+            .padding(.trailing, inPill ? 0 : 8)
             .frame(height: 30)
             .frame(maxWidth: 220)
             .background { if !inPill { Capsule().fill(PhoneTheme.surface) } }

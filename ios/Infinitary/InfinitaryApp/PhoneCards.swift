@@ -531,7 +531,7 @@ struct PhoneCards<Content: View>: View {
         let newShift = messageContext.besideRow ? PhoneLayout.pillNewShift : 0
         return HStack(spacing: PhoneTheme.space2) {
             // INF-4541: each chevron carries the new-card dot while a new card lies that way before the stack's end.
-            if !undoAlone { Button { page(-1) } label: {
+            if !notSentInPill { Button { page(-1) } label: {
                 Label(PhoneMessages.uiCardStackPrevious(), systemImage: "chevron.left").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                     .overlay(alignment: .topTrailing) {
                         if visibleStack.prefix(visibleIndex).contains(where: { !hasSeen($0) }) {
@@ -544,12 +544,12 @@ struct PhoneCards<Content: View>: View {
                 if let held = deck.heldEntry {
                     PhoneSwipeUndoCapsule(label: held.label, startedAt: deck.holdStartedAt ?? Date(),
                                           duration: PhoneSwipeDecideMotion.undoHoldSeconds,
-                                          reduceMotion: reduceMotion, inPill: undoAlone, undo: undoHeld)
-                        .frame(maxWidth: undoAlone ? messageContext.pillRoom(call: session.call.on) : nil)
+                                          reduceMotion: reduceMotion, inPill: undoInPill, undo: undoHeld)
+                        .frame(maxWidth: undoInPill ? max(0, messageContext.pillRoom(call: session.call.on) - 2 * (44 + PhoneTheme.space2)) : nil)
                 } else if let words = deck.notSent {
                     // INF-11143: a held choice that was not sent says why, in the count's place, for the length of a hold.
                     Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted).lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(maxWidth: undoAlone ? messageContext.pillRoom(call: session.call.on) : nil)
+                        .frame(maxWidth: notSentInPill ? messageContext.pillRoom(call: session.call.on) : nil)
                         .frame(minHeight: 44).accessibilityIdentifier("swipe-not-sent")
                 } else {
                     PhoneCardPagerButton(items: visibleStack.map { .init(id: $0.id, title: $0.title) }, label: pagerLabel) { id in
@@ -566,7 +566,7 @@ struct PhoneCards<Content: View>: View {
                         .presentationCompactAdaptation(.popover)
                 }
             }
-            if !undoAlone { Button { page(1) } label: {
+            if !notSentInPill { Button { page(1) } label: {
                 Label(PhoneMessages.uiCardStackNext(), systemImage: "chevron.right").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                     .overlay(alignment: .topTrailing) {
                         if visibleStack.dropFirst(visibleIndex + 1).contains(where: { !hasSeen($0) }) {
@@ -579,7 +579,7 @@ struct PhoneCards<Content: View>: View {
                 .zIndex(1) }
             // INF-1524, the captain's pick: on Home a new card is counted here rather than in a pill over the stage.
             // INF-4541: in the desktop's badge look, a press showing the first new card in the stack's order.
-            if !undoAlone, !unshown.isEmpty {
+            if !undoInPill, !notSentInPill, !unshown.isEmpty {
                 Button { showNew() } label: {
                     let words = PhoneMessages.uiCardStackNew(count: fresh.count)
                     Text(words).textCase(.uppercase).font(PhoneFont.micro).fontWeight(.medium).tracking(PhoneFont.labelTracking)
@@ -593,11 +593,11 @@ struct PhoneCards<Content: View>: View {
             }
         }
         // The pill keeps the width it had before Undo, so neither the card nor the message box moves as a choice lands.
-        .frame(minWidth: undoAlone ? messageContext.restingPagerWidth : nil)
+        .frame(minWidth: undoInPill || notSentInPill ? messageContext.restingPagerWidth : nil)
         // Measured as it stands, under the card or in the pill, for the bottom row's fit (`PhoneLayout.besideRowFits`).
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
             if messageContext.pagerWidth != width { messageContext.pagerWidth = width }
-            if !undoAlone { messageContext.restingPagerWidth = width }
+            if !undoInPill && !notSentInPill { messageContext.restingPagerWidth = width }
         }
         .background {
             PhonePagerKeys(previous: canPagePrevious ? { page(-1) } : nil, next: canPageNext ? { page(1) } : nil,
@@ -610,10 +610,12 @@ struct PhoneCards<Content: View>: View {
     private var newDot: some View {
         Circle().fill(PhoneTheme.accent).frame(width: 6, height: 6).padding(10).accessibilityHidden(true)
     }
-    /// Undo, or why a choice was not sent, has the whole pill while the pager stands beside the message box: with the
-    /// chevrons and "N new" beside it the pill outgrew the row, so the pager moved under the card and the card shrank as
-    /// each choice landed, and grew back four seconds later. The page keys still page.
-    private var undoAlone: Bool { messageContext.besideRow && (deck.heldEntry != nil || deck.notSent != nil) }
+    /// The captain's "Short Undo with arrows": beside the message box Undo leaves out the choice's name, and "N new" waits.
+    /// With both, the pill outgrew the row, so the pager moved under the card and the card shrank as each choice landed,
+    /// and grew back four seconds later.
+    private var undoInPill: Bool { messageContext.besideRow && deck.heldEntry != nil }
+    /// Why a choice was not sent takes the chevrons' room there too, since those words need it to be read.
+    private var notSentInPill: Bool { messageContext.besideRow && deck.heldEntry == nil && deck.notSent != nil }
     private var pagerLabel: String { past != nil ? PhoneMessages.phoneCardsPagerPast() : PhoneMessages.phoneCardsPagerPosition(position: String(visibleIndex + 1), total: String(visibleStack.count)) }
     private var fresh: [PhoneCard] {
         // Read once: finding the shown card goes over the whole stack while a sent choice hides its card.

@@ -10,6 +10,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .fm-connect-chips[data-connect-chips="stage"] {
@@ -19,8 +20,11 @@
 
 .fm-connect-chip {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 5px;
+  max-width: 100%;
   background: transparent;
   border: 1px solid var(--line-1);
   border-radius: var(--radius-pill);
@@ -28,8 +32,9 @@
   font-family: var(--font-ui);
   font-size: var(--text-xs);
   color: var(--fg-2);
+  text-align: start;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
   transition:
     background var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
@@ -59,6 +64,7 @@
 .fm-connect-chip-note {
   font-family: var(--font-mono);
   color: var(--fg-3);
+  overflow-wrap: anywhere;
 }
 
 /* Claude: the same chip at the tertiary tone, after the hairline. */
@@ -70,11 +76,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .fm-connect-chips[data-connect-chips="stage"] .fm-connect-group {
   gap: 8px;
+  justify-content: center;
 }
 
 .fm-connect-sep {
@@ -96,8 +105,11 @@
 /* An account connected while the gate is up: the row in place of its chip. */
 .fm-connect-account {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
   font-size: var(--text-sm);
   color: var(--fg-2);
   padding: 4px 2px;
@@ -270,12 +282,15 @@
 
 /* Where to install what a disabled chip lacks: a text link beside it, at the chip's size. */
 .fm-connect-chip-link {
+  max-width: 100%;
   color: var(--accent);
   font-size: var(--text-xs);
   text-decoration: none;
   border-radius: var(--radius-s);
   padding: 1px 3px;
   margin-inline-end: 2px;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .fm-connect-chips[data-connect-chips="stage"] .fm-connect-chip-link {
   font-size: var(--text-sm);

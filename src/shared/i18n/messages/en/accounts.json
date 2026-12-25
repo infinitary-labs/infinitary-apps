@@ -451,6 +451,7 @@
   "accountsVibeHealthUnreported": "Mistral Vibe did not report its sign-in status.",
   "accountsVibeInstallLink": "Install Mistral Vibe CLI",
   "accountsVibeMissing": "Mistral Vibe CLI (vibe-acp) isn't installed on {here}. Install it to use your Mistral Vibe plan here.",
+  "accountsVibeName": "Mistral Vibe",
   "accountsVibeNotInstalled": "Mistral Vibe isn't installed",
   "accountsVibeRuntimeMissing": "vibe-acp is not installed or not on PATH ({detail}). Install Mistral Vibe (uv tool install mistral-vibe) or point VIBE_ACP_BIN at the binary.",
   "accountsVibeSignIn": "Sign in to Mistral Vibe.",

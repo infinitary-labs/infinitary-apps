@@ -18,8 +18,7 @@ import {
   MISTRAL_VIBE_CONTROL_PROFILE,
   PI_CONTROL_PROFILE,
 } from "./controlProfile";
-import { createPiSessionFactory } from "./session";
-import { createPiSessionFactory as createLazyPiSessionFactory } from "./sessionFactory";
+import { createPiSessionFactory } from "./sessionFactory";
 
 /**
  * Intent: INA-6 registers Mistral Vibe as a crewmate-only Pi subscription
@@ -93,11 +92,6 @@ describe("Mistral Vibe provider registration", () => {
         MISTRAL_VIBE_CONTROL_PROFILE,
       );
       expect(factory.controlProfileFor?.("anthropic")).toBe(PI_CONTROL_PROFILE);
-      expect(
-        createLazyPiSessionFactory({ agentDir: join(root, "agent") }).controlProfileFor?.(
-          MISTRAL_VIBE_PROVIDER_ID,
-        ),
-      ).toBe(MISTRAL_VIBE_CONTROL_PROFILE);
       await expect(factory.open(spec)).rejects.toThrow(
         "Mistral Vibe cannot serve native steer; its control profile reports followup-queue only.",
       );

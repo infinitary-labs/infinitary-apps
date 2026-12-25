@@ -73,7 +73,10 @@ A call the program refuses on its own still never runs.
 
 ### Mistral Vibe
 
-A Mistral Vibe crewmate is a Pi session on Pi's own in-process runtime (`docs/mistral-vibe.md`): every action reaches the app's tools over the bridge-only loopback MCP path, never through Vibe's native tools, and Pi's `beforeToolCall` asks the gate before each call.
+A Mistral Vibe crewmate is a Pi session on Pi's own in-process runtime (`docs/mistral-vibe.md`):
+every action reaches the app's tools over the bridge-only loopback MCP path,
+never through Vibe's native tools,
+and Pi's `beforeToolCall` asks the gate before each call.
 The bridge answers permission requests for its own bridged tools automatically and declines every other Vibe permission request, so a Vibe-native action cannot run outside Pi's gate.
 
 ## The reviewer

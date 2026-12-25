@@ -411,6 +411,7 @@
 "accountsVibeHealthUnreported" = "Mistral Vibe no informó del estado de su sesión.";
 "accountsVibeInstallLink" = "Instalar Mistral Vibe CLI";
 "accountsVibeMissing" = "Mistral Vibe CLI (vibe-acp) no está instalado en %1$@. Instálalo para usar aquí tu plan de Mistral Vibe.";
+"accountsVibeName" = "Mistral Vibe";
 "accountsVibeNotInstalled" = "Mistral Vibe no está instalado";
 "accountsVibeRuntimeMissing" = "vibe-acp no está instalado o no está en PATH (%1$@). Instala Mistral Vibe (uv tool install mistral-vibe) o apunta VIBE_ACP_BIN al binario.";
 "accountsVibeSignIn" = "Inicia sesión en Mistral Vibe.";

@@ -454,6 +454,7 @@
     <string name="accountsVibeHealthUnreported">O Mistral Vibe não informou o estado de login.</string>
     <string name="accountsVibeInstallLink">Instalar o Mistral Vibe CLI</string>
     <string name="accountsVibeMissing">O Mistral Vibe CLI (vibe-acp) não está instalado em %1$s. Instale-o para usar aqui seu plano Mistral Vibe.</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
     <string name="accountsVibeNotInstalled">O Mistral Vibe não está instalado</string>
     <string name="accountsVibeRuntimeMissing">O vibe-acp não está instalado ou não está no PATH (%1$s). Instale o Mistral Vibe (uv tool install mistral-vibe) ou aponte VIBE_ACP_BIN para o binário.</string>
     <string name="accountsVibeSignIn">Entre no Mistral Vibe.</string>

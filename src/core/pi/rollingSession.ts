@@ -22,7 +22,6 @@ import { modelTurnsErrorMessage } from "../session/bounds";
 import { compactionNow } from "../session/compaction";
 import {
   type ContractStamp,
-  type ControlProfile,
   type ModelSession,
   type RunningCall,
   SAFE_STOP_BLOCKED_TEXT,
@@ -38,8 +37,7 @@ import {
 } from "../session/session";
 import type { ShellCalls } from "../session/shellCalls";
 import { budgetCustomCompaction } from "./compactionBudget";
-import { forgetVibeSessionCwd } from "../vibe/sessionCwd";
-import { controlProfileForModelProvider, PI_CONTROL_PROFILE } from "./controlProfile";
+import { PI_CONTROL_PROFILE } from "./controlProfile";
 import type { PersistentState } from "./crewPersistent";
 import { withoutCompactedThinking } from "./customCompactedThinking";
 import { customPictureContext } from "./customPictureContext";
@@ -94,7 +92,7 @@ export const NO_HISTORY_ROOM_TEXT =
  * compaction and terminal failures, empty answers included.
  */
 export class PiRollingSession implements ModelSession {
-  readonly controlProfile: ControlProfile;
+  readonly controlProfile = PI_CONTROL_PROFILE;
   /** The failure an `abort(failure)` asked the cut turn to report. */
   private failure: string | undefined;
   /** The first request of the summary Pi is writing now, while it writes one. */
@@ -181,7 +179,6 @@ export class PiRollingSession implements ModelSession {
       servedPrefix: ServedPrefix;
     },
   ) {
-    this.controlProfile = controlProfileForModelProvider(session.model?.provider);
     this.servedPrefix = options.servedPrefix;
     if (options.stripFailed) this.servedPrefix.stripFailedThinking(session.messages);
     this.unsubscribeTracking = session.subscribe((event) => this.onPiEvent(event));
@@ -729,14 +726,10 @@ export class PiRollingSession implements ModelSession {
         this.unsubscribeTracking();
         this.servedPrefix.release();
         this.options.shellCalls?.close();
-        forgetVibeSessionCwd(this.session.sessionId);
         this.session.dispose();
         this.markClosed();
       })
-      .catch((error: unknown) => {
-        forgetVibeSessionCwd(this.session.sessionId);
-        this.failClosed(error);
-      });
+      .catch(this.failClosed);
   }
 
   closed(): Promise<void> {

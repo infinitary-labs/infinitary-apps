@@ -443,6 +443,7 @@
   "accountsVibeHealthUnreported": "Mistral Vibe 未回報登入狀態。",
   "accountsVibeInstallLink": "安裝 Mistral Vibe CLI",
   "accountsVibeMissing": "{here} 上未安裝 Mistral Vibe CLI（vibe-acp）。請安裝後在此使用你的 Mistral Vibe 方案。",
+  "accountsVibeName": "Mistral Vibe",
   "accountsVibeNotInstalled": "未安裝 Mistral Vibe",
   "accountsVibeRuntimeMissing": "vibe-acp 未安裝或不在 PATH 中（{detail}）。請安裝 Mistral Vibe（uv tool install mistral-vibe），或將 VIBE_ACP_BIN 指向該二進位檔。",
   "accountsVibeSignIn": "登入 Mistral Vibe。",

@@ -438,6 +438,7 @@
     <string name="accountsVibeHealthUnreported">Mistral Vibe가 로그인 상태를 보고하지 않았습니다.</string>
     <string name="accountsVibeInstallLink">Mistral Vibe CLI 설치</string>
     <string name="accountsVibeMissing">%1$s에 Mistral Vibe CLI(vibe-acp)가 설치되어 있지 않습니다. 여기서 Mistral Vibe 요금제를 쓰려면 설치하세요.</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
     <string name="accountsVibeNotInstalled">Mistral Vibe가 설치되어 있지 않습니다</string>
     <string name="accountsVibeRuntimeMissing">vibe-acp가 설치되어 있지 않거나 PATH에 없습니다(%1$s). Mistral Vibe를 설치(uv tool install mistral-vibe)하거나 VIBE_ACP_BIN을 실행 파일로 지정하세요.</string>
     <string name="accountsVibeSignIn">Mistral Vibe에 로그인하세요.</string>

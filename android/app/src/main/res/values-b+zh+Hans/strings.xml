@@ -438,6 +438,7 @@
     <string name="accountsVibeHealthUnreported">Mistral Vibe 未报告登录状态。</string>
     <string name="accountsVibeInstallLink">安装 Mistral Vibe CLI</string>
     <string name="accountsVibeMissing">%1$s 上未安装 Mistral Vibe CLI（vibe-acp）。请安装后在此使用你的 Mistral Vibe 套餐。</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
     <string name="accountsVibeNotInstalled">未安装 Mistral Vibe</string>
     <string name="accountsVibeRuntimeMissing">vibe-acp 未安装或不在 PATH 中（%1$s）。请安装 Mistral Vibe（uv tool install mistral-vibe），或将 VIBE_ACP_BIN 指向该二进制文件。</string>
     <string name="accountsVibeSignIn">登录 Mistral Vibe。</string>

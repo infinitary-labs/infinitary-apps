@@ -483,6 +483,7 @@
   "accountsVibeHealthUnreported": "لم يبلّغ Mistral Vibe عن حالة تسجيل الدخول.",
   "accountsVibeInstallLink": "ثبّت Mistral Vibe CLI",
   "accountsVibeMissing": "لم يُثبَّت Mistral Vibe CLI ‏(vibe-acp) على {here}. ثبّته لاستخدام خطة Mistral Vibe هنا.",
+  "accountsVibeName": "Mistral Vibe",
   "accountsVibeNotInstalled": "لم يُثبَّت Mistral Vibe",
   "accountsVibeRuntimeMissing": "برنامج vibe-acp غير مثبّت أو ليس على PATH ‏({detail}). ثبّت Mistral Vibe ‏(uv tool install mistral-vibe) أو وجّه VIBE_ACP_BIN إلى الملف الثنائي.",
   "accountsVibeSignIn": "سجّل الدخول إلى Mistral Vibe.",

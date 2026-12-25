@@ -438,6 +438,7 @@
     <string name="accountsVibeHealthUnreported">Mistral Vibe không báo trạng thái đăng nhập.</string>
     <string name="accountsVibeInstallLink">Cài đặt Mistral Vibe CLI</string>
     <string name="accountsVibeMissing">Mistral Vibe CLI (vibe-acp) chưa được cài trên %1$s. Hãy cài đặt để dùng gói Mistral Vibe tại đây.</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
     <string name="accountsVibeNotInstalled">Mistral Vibe chưa được cài đặt</string>
     <string name="accountsVibeRuntimeMissing">vibe-acp chưa được cài hoặc không có trong PATH (%1$s). Hãy cài Mistral Vibe (uv tool install mistral-vibe) hoặc trỏ VIBE_ACP_BIN tới tệp thực thi.</string>
     <string name="accountsVibeSignIn">Đăng nhập vào Mistral Vibe.</string>

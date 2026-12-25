@@ -451,6 +451,7 @@
   "accountsVibeHealthUnreported": "Mistral Vibe hat seinen Anmeldestatus nicht gemeldet.",
   "accountsVibeInstallLink": "Mistral Vibe CLI installieren",
   "accountsVibeMissing": "Mistral Vibe CLI (vibe-acp) ist auf {here} nicht installiert. Installiere es, um deinen Mistral-Vibe-Tarif hier zu nutzen.",
+  "accountsVibeName": "Mistral Vibe",
   "accountsVibeNotInstalled": "Mistral Vibe ist nicht installiert",
   "accountsVibeRuntimeMissing": "vibe-acp ist nicht installiert oder nicht in PATH ({detail}). Installiere Mistral Vibe (uv tool install mistral-vibe) oder setze VIBE_ACP_BIN auf die Binärdatei.",
   "accountsVibeSignIn": "Bei Mistral Vibe anmelden.",

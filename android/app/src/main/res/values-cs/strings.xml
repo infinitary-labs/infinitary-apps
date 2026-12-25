@@ -462,6 +462,7 @@
     <string name="accountsVibeHealthUnreported">Mistral Vibe nenahlásilo stav přihlášení.</string>
     <string name="accountsVibeInstallLink">Nainstalovat Mistral Vibe CLI</string>
     <string name="accountsVibeMissing">Mistral Vibe CLI (vibe-acp) není na %1$s nainstalováno. Nainstalujte ho, chcete-li zde používat svůj tarif Mistral Vibe.</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
     <string name="accountsVibeNotInstalled">Mistral Vibe není nainstalováno</string>
     <string name="accountsVibeRuntimeMissing">vibe-acp není nainstalováno nebo není v PATH (%1$s). Nainstalujte Mistral Vibe (uv tool install mistral-vibe) nebo namiřte VIBE_ACP_BIN na binárku.</string>
     <string name="accountsVibeSignIn">Přihlaste se k Mistral Vibe.</string>

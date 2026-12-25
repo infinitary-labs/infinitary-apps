@@ -438,6 +438,7 @@
     <string name="accountsVibeHealthUnreported">Mistral Vibe がサインイン状態を報告しませんでした。</string>
     <string name="accountsVibeInstallLink">Mistral Vibe CLI をインストール</string>
     <string name="accountsVibeMissing">%1$s に Mistral Vibe CLI（vibe-acp）がインストールされていません。ここで Mistral Vibe プランを使うにはインストールしてください。</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
     <string name="accountsVibeNotInstalled">Mistral Vibe がインストールされていません</string>
     <string name="accountsVibeRuntimeMissing">vibe-acp がインストールされていないか PATH 上にありません（%1$s）。Mistral Vibe をインストールする（uv tool install mistral-vibe）か、VIBE_ACP_BIN を実行ファイルに設定してください。</string>
     <string name="accountsVibeSignIn">Mistral Vibe にサインインしてください。</string>

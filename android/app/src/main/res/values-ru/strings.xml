@@ -462,6 +462,7 @@
     <string name="accountsVibeHealthUnreported">Mistral Vibe не сообщил состояние входа.</string>
     <string name="accountsVibeInstallLink">Установить Mistral Vibe CLI</string>
     <string name="accountsVibeMissing">Mistral Vibe CLI (vibe-acp) не установлен на %1$s. Установите его, чтобы использовать здесь тариф Mistral Vibe.</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
     <string name="accountsVibeNotInstalled">Mistral Vibe не установлен</string>
     <string name="accountsVibeRuntimeMissing">vibe-acp не установлен или отсутствует в PATH (%1$s). Установите Mistral Vibe (uv tool install mistral-vibe) или укажите VIBE_ACP_BIN на бинарный файл.</string>
     <string name="accountsVibeSignIn">Войдите в Mistral Vibe.</string>

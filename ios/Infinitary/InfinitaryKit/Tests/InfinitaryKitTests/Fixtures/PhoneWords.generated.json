@@ -443,6 +443,7 @@
   {"said":{"m":"accountsVibeHealthUnreported"},"words":"Mistral Vibe did not report its sign-in status."},
   {"said":{"m":"accountsVibeInstallLink"},"words":"Install Mistral Vibe CLI"},
   {"said":{"m":"accountsVibeMissing","a":{"here":"‹here›"}},"words":"Mistral Vibe CLI (vibe-acp) isn't installed on ‹here›. Install it to use your Mistral Vibe plan here."},
+  {"said":{"m":"accountsVibeName"},"words":"Mistral Vibe"},
   {"said":{"m":"accountsVibeNotInstalled"},"words":"Mistral Vibe isn't installed"},
   {"said":{"m":"accountsVibeRuntimeMissing","a":{"detail":"‹detail›"}},"words":"vibe-acp is not installed or not on PATH (‹detail›). Install Mistral Vibe (uv tool install mistral-vibe) or point VIBE_ACP_BIN at the binary."},
   {"said":{"m":"accountsVibeSignIn"},"words":"Sign in to Mistral Vibe."},

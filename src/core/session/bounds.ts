@@ -11,6 +11,7 @@ import type {
   SessionImage,
   SessionRenewal,
   SessionResume,
+  SessionSpec,
   SteerInQuestion,
   ThinkingLevel,
 } from "./session";
@@ -53,6 +54,12 @@ export function requestTimeoutErrorMessage(timeoutMs: number): string {
     return `Request timed out after ${seconds} seconds`;
   }
   return `Request timed out after ${timeoutMs}ms`;
+}
+
+/** The request-bound cut a session carries at open, when the spec sets a positive bound. */
+export function requestCutOf(spec: Pick<SessionSpec, "bounds">): { requestCut?: string } {
+  const ms = spec.bounds?.watched?.requestTimeoutMs ?? 0;
+  return ms > 0 ? { requestCut: requestTimeoutErrorMessage(ms) } : {};
 }
 
 /**
@@ -341,7 +348,6 @@ export class BoundsWatcher {
     return {
       backend: inner.backend,
       controlProfile: inner.controlProfile,
-      ...(inner.controlProfileFor ? { controlProfileFor: inner.controlProfileFor } : {}),
       open: async (spec) => {
         const session = await inner.open(spec);
         const bounds = spec.bounds?.watched;

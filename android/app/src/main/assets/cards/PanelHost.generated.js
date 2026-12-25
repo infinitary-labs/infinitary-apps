@@ -22412,6 +22412,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Mistral Vibe CLI (vibe-acp) isn't installed on ${here}. Install it to use your Mistral Vibe plan here.`;
   }
+  function accountsVibeName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Mistral Vibe`;
+      case "cs":
+        return `Mistral Vibe`;
+      case "de":
+        return `Mistral Vibe`;
+      case "es":
+        return `Mistral Vibe`;
+      case "fr":
+        return `Mistral Vibe`;
+      case "ja":
+        return `Mistral Vibe`;
+      case "ko":
+        return `Mistral Vibe`;
+      case "pl":
+        return `Mistral Vibe`;
+      case "pt-BR":
+        return `Mistral Vibe`;
+      case "ru":
+        return `Mistral Vibe`;
+      case "vi":
+        return `Mistral Vibe`;
+      case "zh-Hans":
+        return `Mistral Vibe`;
+      case "zh-Hant":
+        return `Mistral Vibe`;
+      case "en-XA":
+        return `[Ṁîšţŕáļ Ṽîƀé ~~~~]`;
+      case "ar-XB":
+        return `‮Mistral Vibe‬`;
+    }
+    return `Mistral Vibe`;
+  }
   function accountsVibeNotInstalled() {
     switch (currentLanguage()) {
       case "ar":
@@ -344677,6 +344712,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsVibeHealthUnreported,
     accountsVibeInstallLink,
     accountsVibeMissing,
+    accountsVibeName,
     accountsVibeNotInstalled,
     accountsVibeRuntimeMissing,
     accountsVibeSignIn,
@@ -353436,6 +353472,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsVibeHealthUnreported": [],
     "accountsVibeInstallLink": [],
     "accountsVibeMissing": ["here"],
+    "accountsVibeName": [],
     "accountsVibeNotInstalled": [],
     "accountsVibeRuntimeMissing": ["detail"],
     "accountsVibeSignIn": [],

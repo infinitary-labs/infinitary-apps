@@ -478,6 +478,7 @@
     <string name="accountsVibeHealthUnreported">لم يبلّغ Mistral Vibe عن حالة تسجيل الدخول.</string>
     <string name="accountsVibeInstallLink">ثبّت Mistral Vibe CLI</string>
     <string name="accountsVibeMissing">لم يُثبَّت Mistral Vibe CLI ‏(vibe-acp) على %1$s. ثبّته لاستخدام خطة Mistral Vibe هنا.</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
     <string name="accountsVibeNotInstalled">لم يُثبَّت Mistral Vibe</string>
     <string name="accountsVibeRuntimeMissing">برنامج vibe-acp غير مثبّت أو ليس على PATH ‏(%1$s). ثبّت Mistral Vibe ‏(uv tool install mistral-vibe) أو وجّه VIBE_ACP_BIN إلى الملف الثنائي.</string>
     <string name="accountsVibeSignIn">سجّل الدخول إلى Mistral Vibe.</string>

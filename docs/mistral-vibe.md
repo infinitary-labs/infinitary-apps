@@ -1,7 +1,13 @@
 # The Mistral Vibe client
 
 Infinitary runs crewmates, never the first mate, on a person's Mistral Vibe plan through the installed `vibe-acp` program (`mistral-vibe` in `src/shared/providers.ts`).
-Mistral Vibe is a Pi subscription whose account backend lives under `src/core/vibe/`: sessions stay Pi sessions, with Pi's action gate, hooks and shell, and the Mistral Vibe provider is the model (`pi-vibe-acp 0.10.0`, MIT; see `NOTICE`).
+Mistral Vibe is a Pi subscription whose account backend lives under `src/core/vibe/`:
+sessions stay Pi sessions,
+with Pi's action gate,
+hooks and shell,
+and the Mistral Vibe provider is the model (`pi-vibe-acp 0.10.0`,
+MIT;
+see `NOTICE`).
 
 ## Crewmates only
 
@@ -16,10 +22,14 @@ Each Vibe account keeps its own `VIBE_HOME` at `accounts/mistral-vibe/<id>/vibe`
 There is no API-key path.
 
 `vibe-acp` is looked up through `VIBE_ACP_BIN` or on the search path (including `~/.local/bin`).
-Without it, the **Mistral Vibe** chip stays greyed out and says the program is missing on that computer, and the **Install Mistral Vibe CLI** link beside it opens Mistral's install instructions at `https://docs.mistral.ai/vibe/code/cli`.
+Without it,
+the **Mistral Vibe** chip stays greyed out and says the program is missing on that computer,
+and the **Install Mistral Vibe CLI** link beside it opens Mistral's install instructions at `https://docs.mistral.ai/vibe/code/cli`.
 The install commands are `curl -LsSf https://mistral.ai/vibe/install.sh | bash` or `uv tool install --python 3.14 mistral-vibe`.
 
-Sign-in advertises `_meta["browser-auth-delegated"]` and calls `authenticate`, opening the returned URL through `AuthInteractionBridge`; a program that does not advertise delegated auth falls back to `browser-auth`.
+Sign-in advertises `_meta["browser-auth-delegated"]` and calls `authenticate`,
+opening the returned URL through `AuthInteractionBridge`;
+a program that does not advertise delegated auth falls back to `browser-auth`.
 The sign-in step shows “Finish signing in with Mistral Vibe in your browser.” with the URL.
 A cancelled sign-in aborts the child, and a login times out after five minutes.
 Logout asks `vibe-acp` to log out, then removes the account's folder.
@@ -52,7 +62,9 @@ The tested allowance claim rests on the written Mistral support answer recorded 
 ## Execution path
 
 Each crewmate session is a normal Pi session using the Vibe provider through `src/core/pi/session.ts`.
-The adapted ACP client keeps a warm `vibe-acp` session pool and a loopback MCP bridge: `vibe-acp` uses the bridge-only profile with `enabled_tools = ["pi_*", "mcp_pi.*"]`, and Vibe's native file and shell tools are disabled.
+The adapted ACP client keeps a warm `vibe-acp` session pool and a loopback MCP bridge:
+`vibe-acp` uses the bridge-only profile with `enabled_tools = ["pi_*", "mcp_pi.*"]`,
+and Vibe's native file and shell tools are disabled.
 The bridge listens on `127.0.0.1` with a 256-bit per-session key, rejects wrong Origin, Host or key, lists only that session's active Pi tools and checks every call.
 Permission requests for bridge tools are answered automatically; every other Vibe permission request is declined.
 Every action consequently runs through Pi's `beforeToolCall` gate, hooks and host shell, keeping 64,000-character result truncation with a disclosure.
@@ -70,10 +82,28 @@ Limits to know:
 ## Disclosures
 
 The transport warns about every degradation it cannot honor verbatim to the console (`[pi-vibe-acp] ...`); `PI_VIBE_ACP_STRICT=1` turns any disclosure into an immediate refusal.
-The disclosures cover unsupported control overrides, clamped thinking levels, stripped prompt sections, flattened images, omitted thinking blocks, prompt quoting, resume fallback, intercepted compaction and truncated bridge results.
+The disclosures cover unsupported control overrides,
+clamped thinking levels,
+stripped prompt sections,
+flattened images,
+omitted thinking blocks,
+prompt quoting,
+resume fallback,
+intercepted compaction and truncated bridge results.
 
 ## Tests and the opt-in live check
 
-Unit and integration tests use the fake ACP agent at `src/core/vibe/fixtures/fakeAgent.mjs` with no real sign-in or network: `vibeAccount.test.ts`, `vibeDiscovery.test.ts`, `vibeSession.test.ts` and `src/core/quota/vibeQuota.test.ts` cover sign-in, health, model discovery, bridge-only sessions and allowance windows.
-A live check against an installed `vibe-acp 3.2.9` is opt-in, never runs in CI, uses the person's own sign-in and allowance, and asks before spending a turn, including two parallel sessions on one account.
-Run it from `src/core/vibe/vibe.live.test.ts` with `INFINITARY_VIBE_LIVE=1` and `INFINITARY_VIBE_LIVE_ACCOUNT_DIR` naming the signed-in account folder; `INFINITARY_VIBE_LIVE_SIGN_IN=1` signs in to that folder and writes the browser URL to `INFINITARY_VIBE_LIVE_URL_FILE`.
+Unit and integration tests use the fake ACP agent at `src/core/vibe/fixtures/fakeAgent.mjs` with no real sign-in or network:
+`vibeAccount.test.ts`,
+`vibeDiscovery.test.ts`,
+`vibeSession.test.ts` and `src/core/quota/vibeQuota.test.ts` cover sign-in,
+health,
+model discovery,
+bridge-only sessions and allowance windows.
+A live check against an installed `vibe-acp 3.2.9` is opt-in,
+never runs in CI,
+uses the person's own sign-in and allowance,
+and asks before spending a turn,
+including two parallel sessions on one account.
+Run it from `src/core/vibe/vibe.live.test.ts` with `INFINITARY_VIBE_LIVE=1` and `INFINITARY_VIBE_LIVE_ACCOUNT_DIR` naming the signed-in account folder;
+`INFINITARY_VIBE_LIVE_SIGN_IN=1` signs in to that folder and writes the browser URL to `INFINITARY_VIBE_LIVE_URL_FILE`.

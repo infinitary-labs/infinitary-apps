@@ -9,6 +9,7 @@ import { catalogEntry, isOneActiveProvider, type ProviderView } from "@shared/pr
 import { allowanceProviderOf, type QuotaProviderView } from "@shared/quota";
 import type { SignInPlace } from "@shared/signIns";
 import { REMOTE_SIGN_IN_UPDATE_NOTE } from "@shared/signIns";
+import { providerLabel } from "@shared/vibe";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -276,7 +277,10 @@ export function AccountGroup({
   });
 
   const providerName = (id: string) =>
-    providers.find((provider) => provider.id === id)?.name ?? catalogEntry(id)?.name ?? id;
+    providerLabel(
+      id,
+      providers.find((provider) => provider.id === id)?.name ?? catalogEntry(id)?.name ?? id,
+    );
   const step = (flow: SignInView) => (
     <SignInStep
       key={flow.key}

@@ -411,6 +411,7 @@
 "accountsVibeHealthUnreported" = "Mistral Vibe 未报告登录状态。";
 "accountsVibeInstallLink" = "安装 Mistral Vibe CLI";
 "accountsVibeMissing" = "%1$@ 上未安装 Mistral Vibe CLI（vibe-acp）。请安装后在此使用你的 Mistral Vibe 套餐。";
+"accountsVibeName" = "Mistral Vibe";
 "accountsVibeNotInstalled" = "未安装 Mistral Vibe";
 "accountsVibeRuntimeMissing" = "vibe-acp 未安装或不在 PATH 中（%1$@）。请安装 Mistral Vibe（uv tool install mistral-vibe），或将 VIBE_ACP_BIN 指向该二进制文件。";
 "accountsVibeSignIn" = "登录 Mistral Vibe。";

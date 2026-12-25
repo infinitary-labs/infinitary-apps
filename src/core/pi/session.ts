@@ -20,7 +20,7 @@ import {
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { BashOutcome } from "../jobs/jobManager";
-import { requestTimeoutErrorMessage } from "../session/bounds";
+import { requestCutOf } from "../session/bounds";
 import { personalPluginSource, personalResources } from "../session/personalResources";
 import { projectSkillFolders } from "../session/projectResources";
 import {
@@ -33,17 +33,12 @@ import {
 } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
 import { claimStagingFolder } from "../session/stagingFolders";
-import { rememberVibeSessionCwd } from "../vibe/sessionCwd";
 import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
-import { controlProfileForModelProvider, PI_CONTROL_PROFILE } from "./controlProfile";
+import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { type PersistentState, persistentRuntime } from "./crewPersistent";
 import { speedRuntime } from "./crewSpeed";
 
-export {
-  controlProfileForModelProvider,
-  MISTRAL_VIBE_CONTROL_PROFILE,
-  PI_CONTROL_PROFILE,
-} from "./controlProfile";
+export { PI_CONTROL_PROFILE } from "./controlProfile";
 
 import { createEventBashTool, type EventBashInput } from "./bashTool";
 import { fencedPiReadTools } from "./fencedTools";
@@ -166,11 +161,6 @@ export const PI_PROVIDER_TIMEOUT_MS = 180_000;
  */
 const LOCAL_PROVIDER_TIMEOUT_MS = 300_000;
 
-function requestCutOf(spec: Pick<SessionSpec, "bounds">): { requestCut?: string } {
-  const ms = spec.bounds?.watched?.requestTimeoutMs ?? 0;
-  return ms > 0 ? { requestCut: requestTimeoutErrorMessage(ms) } : {};
-}
-
 /** Pi derives the request's output budget from model.maxTokens: a copy with the cap bounds every assistant message. */
 function boundedModel<M extends { maxTokens?: number }>(
   model: M,
@@ -232,7 +222,6 @@ async function openOneShot(
     noTools: "builtin",
     customTools: piToolsOf(spec.tools),
   });
-  rememberVibeSessionCwd(session.sessionId, spec.cwd);
   sentRequests.set(session, observed.requests);
   return new PiOneShotSession(session, spec.owner);
 }
@@ -296,7 +285,6 @@ async function openRolling(
     noTools: "builtin",
     customTools: piToolsOf(spec.tools),
   });
-  rememberVibeSessionCwd(session.sessionId, spec.cwd);
   sentRequests.set(session, observed.requests);
   // Resume can restore a previous medium/high from the JSONL; pin the
   // spec's level again so a grok-4.6 rebind cannot inherit an unbounded
@@ -459,7 +447,6 @@ async function openCoding(
     tools: [...builtins, ...customTools.map((tool) => tool.name)],
     customTools,
   });
-  rememberVibeSessionCwd(session.sessionId, spec.cwd);
   sentRequests.set(session, observed.requests);
   gatePiCalls(session, spec);
 
@@ -494,7 +481,6 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
   const factory: SessionFactory = {
     backend: "pi",
     controlProfile: PI_CONTROL_PROFILE,
-    controlProfileFor: controlProfileForModelProvider,
     open: async (spec) => {
       if (spec.machine !== LOCAL_MACHINE_ID) {
         throw new Error(`A Pi session cannot run on machine ${spec.machine}.`);
@@ -545,13 +531,8 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
       if (binding.backend !== "pi") {
         throw new Error(`A Pi session cannot serve a ${binding.backend} binding.`);
       }
-      const controlProfile = controlProfileForModelProvider(spec.model?.provider);
-      if (!admits(controlProfile, spec.needs)) {
-        throw new Error(
-          controlProfile === PI_CONTROL_PROFILE
-            ? "A Pi session cannot steer the way this session needs."
-            : "Mistral Vibe cannot serve native steer; its control profile reports followup-queue only.",
-        );
+      if (!admits(PI_CONTROL_PROFILE, spec.needs)) {
+        throw new Error("A Pi session cannot steer the way this session needs.");
       }
       if (spec.builtins === "coding") {
         if (spec.shape.turns !== "rolling") {

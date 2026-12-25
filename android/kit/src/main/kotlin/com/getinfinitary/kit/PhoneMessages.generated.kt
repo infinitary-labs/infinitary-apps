@@ -424,6 +424,7 @@ object PhoneMessages {
     fun `accountsVibeHealthUnreported`(): String = PhoneWords.format("accountsVibeHealthUnreported", listOf())
     fun `accountsVibeInstallLink`(): String = PhoneWords.format("accountsVibeInstallLink", listOf())
     fun `accountsVibeMissing`(`here`: String): String = PhoneWords.format("accountsVibeMissing", listOf(`here`))
+    fun `accountsVibeName`(): String = PhoneWords.format("accountsVibeName", listOf())
     fun `accountsVibeNotInstalled`(): String = PhoneWords.format("accountsVibeNotInstalled", listOf())
     fun `accountsVibeRuntimeMissing`(`detail`: String): String = PhoneWords.format("accountsVibeRuntimeMissing", listOf(`detail`))
     fun `accountsVibeSignIn`(): String = PhoneWords.format("accountsVibeSignIn", listOf())

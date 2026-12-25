@@ -424,6 +424,7 @@ public enum PhoneMessages {
     public static func `accountsVibeHealthUnreported`() -> String { PhoneWords.format("accountsVibeHealthUnreported", []) }
     public static func `accountsVibeInstallLink`() -> String { PhoneWords.format("accountsVibeInstallLink", []) }
     public static func `accountsVibeMissing`(`here`: String) -> String { PhoneWords.format("accountsVibeMissing", [`here`]) }
+    public static func `accountsVibeName`() -> String { PhoneWords.format("accountsVibeName", []) }
     public static func `accountsVibeNotInstalled`() -> String { PhoneWords.format("accountsVibeNotInstalled", []) }
     public static func `accountsVibeRuntimeMissing`(`detail`: String) -> String { PhoneWords.format("accountsVibeRuntimeMissing", [`detail`]) }
     public static func `accountsVibeSignIn`() -> String { PhoneWords.format("accountsVibeSignIn", []) }
@@ -10599,6 +10600,7 @@ extension PhoneWords {
         "accountsVibeHealthUnreported": [],
         "accountsVibeInstallLink": [],
         "accountsVibeMissing": ["here"],
+        "accountsVibeName": [],
         "accountsVibeNotInstalled": [],
         "accountsVibeRuntimeMissing": ["detail"],
         "accountsVibeSignIn": [],

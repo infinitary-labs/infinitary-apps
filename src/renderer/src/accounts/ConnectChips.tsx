@@ -16,7 +16,7 @@ import {
   MISTRAL_VIBE_PROVIDER_ID,
   providerSignInNote,
 } from "@shared/providers";
-import { vibeMissingText } from "@shared/vibe";
+import { providerLabel, vibeInstallLink, vibeMissingNote, vibeMissingText } from "@shared/vibe";
 import type React from "react";
 import { Fragment, useEffect, useId, useState } from "react";
 import { Button, Input } from "../design";
@@ -242,6 +242,7 @@ export function ProviderChips({
   }
   const chip = (provider: ProviderView) => {
     const busy = busyProviderId === provider.id;
+    const nameOfProvider = providerLabel(provider.id, provider.name);
     const account = connected.get(provider.id);
     // No way in, and the backend said why (a client the person installs,
     // F14): a chip stays, disabled, with its words.
@@ -251,24 +252,26 @@ export function ProviderChips({
       // answer yet, when it knows: nothing to run it on this Mac, or a
       // login not signed in.
       const note =
-        unavailable?.note ?? (account.connected ? undefined : m.accountsConnectNotSignedIn());
+        (provider.id === MISTRAL_VIBE_PROVIDER_ID && unavailable
+          ? vibeMissingNote()
+          : unavailable?.note) ?? (account.connected ? undefined : m.accountsConnectNotSignedIn());
       const why =
         account.detail ??
-        (provider.id === MISTRAL_VIBE_PROVIDER_ID && unavailable && placeName
+        (provider.id === MISTRAL_VIBE_PROVIDER_ID && unavailable
           ? vibeMissingText(placeName)
           : unavailable?.detail) ??
         (account.connected
           ? undefined
-          : m.accountsConnectNotSignedInYet({ provider: provider.name, here: home.this }));
+          : m.accountsConnectNotSignedInYet({ provider: nameOfProvider, here: home.this }));
       return (
         <ConnectedAccount
           key={provider.id}
           providerId={provider.id}
-          why={why ?? m.accountsConnectConnected({ provider: provider.name })}
+          why={why ?? m.accountsConnectConnected({ provider: nameOfProvider })}
           unavailable={Boolean(note)}
         >
           <span className="fm-connect-account-dot" aria-hidden="true" />
-          <b>{provider.name}</b>
+          <b>{nameOfProvider}</b>
           <span>{account.label}</span>
           {note && <span className="fm-connect-chip-note">{note}</span>}
         </ConnectedAccount>
@@ -308,7 +311,9 @@ export function ProviderChips({
       ? undefined
       : unavailable && provider.id === CLAUDE_PROVIDER_ID && place === "there"
         ? CONNECT_CHIP_NOTES.installClaudeThere
-        : (unavailable?.note ?? (claudeTaken ? m.accountsConnectClaudeSignInNote() : undefined));
+        : provider.id === MISTRAL_VIBE_PROVIDER_ID && unavailable
+          ? vibeMissingNote()
+          : (unavailable?.note ?? (claudeTaken ? m.accountsConnectClaudeSignInNote() : undefined));
     const name = oneTaken
       ? m.accountsConnectAntigravityAgySignIn({
           here: place === "there" && placeName ? placeName : home.this,
@@ -318,8 +323,8 @@ export function ProviderChips({
           ? m.accountsConnectAntigravityLoginThere()
           : m.accountsConnectClaudeLoginThere()
         : account
-          ? m.accountsConnectAddAnother({ provider: provider.name })
-          : m.accountsConnectProvider({ provider: provider.name });
+          ? m.accountsConnectAddAnother({ provider: nameOfProvider })
+          : m.accountsConnectProvider({ provider: nameOfProvider });
     // Why the chip cannot be pressed: what the backend said (F14), or the
     // login Claude already uses; a provider with no way in and no word why
     // says that it cannot be added.
@@ -336,10 +341,7 @@ export function ProviderChips({
           provider.id === ANTIGRAVITY_PROVIDER_ID &&
           placeName
           ? antigravityMissingText(placeName, unavailable.appFound === true)
-          : unavailable &&
-              !unavailable.comingSoon &&
-              provider.id === MISTRAL_VIBE_PROVIDER_ID &&
-              placeName
+          : unavailable && !unavailable.comingSoon && provider.id === MISTRAL_VIBE_PROVIDER_ID
             ? vibeMissingText(placeName)
             : (unavailable?.detail ?? name)
         : loginTaken
@@ -355,7 +357,7 @@ export function ProviderChips({
         onConnect={() => onConnect(provider)}
       >
         {plusIcon}
-        <span>{busy ? m.accountsConnectConnecting() : provider.name}</span>
+        <span>{busy ? m.accountsConnectConnecting() : nameOfProvider}</span>
         {note && <span className="fm-connect-chip-note">{note}</span>}
         {providerSignInNote(provider) && (
           <span className="fm-connect-chip-note">{providerSignInNote(provider)}</span>
@@ -382,7 +384,10 @@ export function ProviderChips({
           {failed === setupClient && <span role="status">{m.accountsInstallFailed()}</span>}
         </Fragment>
       );
-    const install = unavailable?.link;
+    const install =
+      provider.id === MISTRAL_VIBE_PROVIDER_ID && unavailable?.link
+        ? vibeInstallLink()
+        : unavailable?.link;
     if (!install) return chipElement;
     // Where to install what is missing sits beside the chip, never inside
     // it: the chip is a button, and a link inside a button is never reached.
@@ -437,8 +442,8 @@ export function ProviderChips({
         </CustomApiDialog>
       )}
       {groups.crew.length > 0 && (
-        // The label and its chips wrap as one unit, so "crew only" never
-        // ends a line with its group on the next.
+        // The crew-only label and its chips stay together in one group;
+        // the group wraps its own items when the row is too narrow.
         <span className="fm-connect-group" data-connect-group="crew">
           {groups.firstmate.length > 0 && <span className="fm-connect-sep" aria-hidden="true" />}
           <span className="fm-connect-label">{m.accountsConnectCrewOnly()}</span>
@@ -523,7 +528,7 @@ export function AuthMethodChoice({
       style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 4 }}
     >
       <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>
-        {m.accountsConnectHow({ provider: provider.name })}
+        {m.accountsConnectHow({ provider: providerLabel(provider.id, provider.name) })}
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <Button variant="secondary" size="sm" onClick={() => onPick("oauth")}>

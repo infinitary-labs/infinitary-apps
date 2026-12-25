@@ -411,6 +411,7 @@
 "accountsVibeHealthUnreported" = "Mistral Vibe がサインイン状態を報告しませんでした。";
 "accountsVibeInstallLink" = "Mistral Vibe CLI をインストール";
 "accountsVibeMissing" = "%1$@ に Mistral Vibe CLI（vibe-acp）がインストールされていません。ここで Mistral Vibe プランを使うにはインストールしてください。";
+"accountsVibeName" = "Mistral Vibe";
 "accountsVibeNotInstalled" = "Mistral Vibe がインストールされていません";
 "accountsVibeRuntimeMissing" = "vibe-acp がインストールされていないか PATH 上にありません（%1$@）。Mistral Vibe をインストールする（uv tool install mistral-vibe）か、VIBE_ACP_BIN を実行ファイルに設定してください。";
 "accountsVibeSignIn" = "Mistral Vibe にサインインしてください。";

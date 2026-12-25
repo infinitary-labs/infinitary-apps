@@ -274,6 +274,7 @@ Each project either asks before merging or merges on its own.
 The **Ask before merging** switch in Settings → Projects sets it.
 When it is on, finished work waits for your merge card.
 When it is off, work that passes the checks may merge without asking you, and you get a card with its story afterwards.
+Turn off **Show a note when work merges on its own** under it, and that card stays away.
 To change it for one task, tell your first mate.
 
 ## A step that waits on work

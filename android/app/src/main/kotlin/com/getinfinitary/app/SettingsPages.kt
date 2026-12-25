@@ -25,8 +25,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -731,6 +733,17 @@ internal fun ProjectPage(project: PhoneProjectsPage.Project, settings: PhoneSett
                 }
             }
         }
+        project.mergeNotes?.let { notes ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(notes.title, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.weight(1f, fill = false))
+                    InfoMark(notes.info, tag = "project-merge-notes-info")
+                }
+                SettingsSwitch(notes.on, enabled = changes, name = notes.title, tag = "project-merge-notes") { on ->
+                    if (on != notes.on) configure("mergeNotes" to JsonPrimitive(on))
+                }
+            }
+        }
         project.decisionCards?.let { cards ->
             Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
                 ChoiceHeading(cards.title, cards.description)
@@ -847,6 +860,24 @@ private fun RunbookRow(
 }
 
 // Parts the pages share
+
+/** What a row's words leave out, behind an info mark beside its title as the computer's row keeps it; TalkBack reads the words themselves. */
+@Composable
+private fun InfoMark(words: String, tag: String) {
+    val palette = LocalPalette.current
+    var open by rememberSaveable { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.testTag(tag).semantics { contentDescription = words }) {
+            Icon(PhoneIcons.info, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
+        }
+        DropdownMenu(open, onDismissRequest = { open = false }, containerColor = palette.panel, modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+            Text(
+                words, style = PhoneFonts.callout, color = palette.text,
+                modifier = Modifier.widthIn(max = 320.dp).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("$tag-words"),
+            )
+        }
+    }
+}
 
 /**
  * A switch the computer answers. It stays on while its change is on the way, its handler ignoring a second press, so a

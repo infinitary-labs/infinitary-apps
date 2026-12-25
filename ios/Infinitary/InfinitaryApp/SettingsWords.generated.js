@@ -15615,6 +15615,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `When a crewmate reviews a pull request someone else opened on this project, its comment opens with this line.`;
   }
+  function settingsProjectsMergeNotes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار ملاحظة عندما يُدمج العمل تلقائيًا`;
+      case "cs":
+        return `Ukázat oznámení, když se práce sloučí sama`;
+      case "de":
+        return `Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird`;
+      case "es":
+        return `Mostrar una nota cuando el trabajo se fusiona por su cuenta`;
+      case "fr":
+        return `Afficher une note quand un travail fusionne seul`;
+      case "ja":
+        return `作業が自動でマージされたらお知らせを表示`;
+      case "ko":
+        return `작업이 알아서 병합되면 알림 보기`;
+      case "pl":
+        return `Pokazuj notatkę, gdy praca scali się samodzielnie`;
+      case "pt-BR":
+        return `Mostrar uma nota quando o trabalho é mesclado por conta própria`;
+      case "ru":
+        return `Показывать заметку, когда работа сливается сама`;
+      case "vi":
+        return `Hiện ghi chú khi công việc tự động gộp`;
+      case "zh-Hans":
+        return `工作自动合并时显示便笺`;
+      case "zh-Hant":
+        return `工作自行合併時顯示便箋`;
+      case "en-XA":
+        return `[Šĥöŵ á ñöţé ŵĥéñ ŵöŕķ ɱéŕĝéš öñ îţš öŵñ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show a note when work merges on its own‬`;
+    }
+    return `Show a note when work merges on its own`;
+  }
+  function settingsProjectsMergeNotesDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند التفعيل، يترك لك العمل الذي يُدمج تلقائيًا ملاحظة بما تغيّر. عند الإيقاف، لا يترك أي ملاحظة: يظهر الدمج في النشاط وفي مهمته. وفي الحالتين، يصلك كل ما يفشل أو يحتاج إليك كبطاقة.`;
+      case "cs":
+        return `Zapnuto: práce, která se sloučí sama, vám nechá oznámení o tom, co se změnilo. Vypnuto: nenechá žádné, sloučení uvidíte v Aktivitě a u jejího úkolu. Vše, co selže nebo vás potřebuje, přijde v obou případech jako karta.`;
+      case "de":
+        return `Ein: Arbeit, die von selbst zusammengeführt wird, hinterlässt dir einen Hinweis, was sich geändert hat. Aus: Sie hinterlässt keinen, und die Zusammenführung steht unter Aktivität und bei ihrer Aufgabe. Was fehlschlägt oder dich braucht, kommt immer als Karte.`;
+      case "es":
+        return `Activado: el trabajo que se fusiona por su cuenta te deja una nota con lo que cambió. Desactivado: no deja ninguna, y la fusión aparece en Actividad y en su tarea. Lo que falla o te necesita llega como tarjeta en ambos casos.`;
+      case "fr":
+        return `Activé : un travail qui fusionne seul vous laisse une note sur ce qui a changé. Désactivé : il n’en laisse aucune, et la fusion apparaît dans Activité et sur sa tâche. Ce qui échoue ou a besoin de vous arrive en carte dans les deux cas.`;
+      case "ja":
+        return `オンにすると、自動でマージされた作業の変更内容をお知らせで伝えます。オフにするとお知らせは出ず、マージはアクティビティとそのタスクに表示されます。失敗したことやあなたが必要なことは、どちらの場合もカードで届きます。`;
+      case "ko":
+        return `켜면 알아서 병합된 작업이 무엇이 바뀌었는지 알림을 남겨요. 끄면 알림을 남기지 않고, 병합은 활동과 해당 작업에 표시돼요. 실패했거나 선장님이 필요한 일은 어느 쪽이든 카드로 와요.`;
+      case "pl":
+        return `Włączone: praca, która scali się samodzielnie, zostawia ci notatkę o tym, co się zmieniło. Wyłączone: nie zostawia żadnej, a scalenie widać w Aktywności i przy jego zadaniu. To, co się nie uda lub wymaga ciebie, zawsze przychodzi jako karta.`;
+      case "pt-BR":
+        return `Ativado: o trabalho mesclado por conta própria deixa uma nota sobre o que mudou. Desativado: não deixa nenhuma, e a mesclagem aparece em Atividade e na tarefa. O que falha ou precisa de você chega como cartão nos dois casos.`;
+      case "ru":
+        return `Включено: работа, которая слилась сама, оставляет вам заметку о том, что изменилось. Выключено: заметки нет, а слияние видно в разделе «Активность» и в его задаче. Всё, что не удалось или требует вас, в любом случае приходит карточкой.`;
+      case "vi":
+        return `Bật: công việc tự động gộp để lại cho bạn ghi chú về những gì đã thay đổi. Tắt: không để lại ghi chú nào, lần gộp hiện trong Hoạt động và trên tác vụ của nó. Việc bị lỗi hoặc cần đến bạn luôn đến dưới dạng thẻ.`;
+      case "zh-Hans":
+        return `开启时，自动合并的工作会留一张便笺，告诉你改了什么。关闭时不留便笺，合并会显示在动态和它的任务中。失败的事或需要你处理的事，无论开关都会以卡片送达。`;
+      case "zh-Hant":
+        return `開啟時，自行合併的工作會留一張便箋，告訴你改了什麼。關閉時不留便箋，合併會顯示在動態和它的任務中。失敗的事或需要你處理的事，無論開關都會以卡片送達。`;
+      case "en-XA":
+        return `[Öñ, ŵöŕķ ţĥáţ ɱéŕĝéš öñ îţš öŵñ ļéáṽéš ýöû á ñöţé áƀöûţ ŵĥáţ çĥáñĝéð. Öƒƒ, îţ ļéáṽéš ñöñé: ţĥé ɱéŕĝé šĥöŵš îñ Åçţîṽîţý áñð öñ îţš ţášķ. Åñýţĥîñĝ ţĥáţ ƒáîļš öŕ ñééðš ýöû çöɱéš áš á çáŕð éîţĥéŕ ŵáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.‬`;
+    }
+    return `On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.`;
+  }
   function settingsProjectsNone() {
     switch (currentLanguage()) {
       case "ar":
@@ -30460,6 +30530,12 @@ ${events}` : prompt;
      * a repository's own settings file never does (`PROJECT_FILE_GRANTS`).
      */
     decisionCards: decisionCardsSchema.optional(),
+    /**
+     * Settings → Projects' Show a note when work merges on its own
+     * (docs/card-authoring.md, "Merge notes turned off"): false shows no
+     * note for a merge here that no click of the person's made.
+     */
+    mergeNotes: boolean().optional(),
     rigor: rigorSchema.nullable().optional(),
     costLimit: costLimitSchema.nullable().optional(),
     scope: string().nullable().optional(),
@@ -30509,7 +30585,7 @@ ${events}` : prompt;
     forgeAccount: string().min(1).max(100).nullable().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
     // i18n-exempt: a tool answer served to the first mate
-    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several"
+    message: "pass delivery, autonomy, decisionCards, mergeNotes, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -30562,6 +30638,12 @@ ${events}` : prompt;
      * window sends it a patch it would refuse.
      */
     decisionCards: decisionCardsSchema.optional(),
+    /**
+     * Whether work that merges here with no click of the person's leaves a
+     * note. A home with the setting always sends it; its absence means an
+     * older home, which always leaves one and gets no row.
+     */
+    mergeNotes: boolean().optional(),
     /**
      * The repository's standing delivery rigor (delivery rigor phase 3), set
      * by talking or Settings → Projects; null = the host derives it per task
@@ -33963,6 +34045,13 @@ ${events}` : prompt;
           description: PROJECT_POLICY_WORDS.asks(personal, repo.autonomy),
           fixed: personal,
           asksFirst: !repo.autonomy
+        },
+        ...personal || repo.mergeNotes === void 0 ? {} : {
+          mergeNotes: {
+            title: settingsProjectsMergeNotes(),
+            info: settingsProjectsMergeNotesDescription(),
+            on: repo.mergeNotes
+          }
         },
         ...personal || repo.decisionCards === void 0 ? {} : {
           decisionCards: {

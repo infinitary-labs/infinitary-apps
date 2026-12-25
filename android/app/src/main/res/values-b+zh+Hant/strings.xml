@@ -4109,6 +4109,7 @@
     <string name="pastEndingFirstmateChose">你的大副選了%1$s</string>
     <string name="pastEndingHostWithdrawal">已由程式撤下</string>
     <string name="pastEndingPutOffByReply">已按你的回覆延後</string>
+    <string name="pastEndingQuietMerge">未顯示：自行合併的便箋已關閉</string>
     <string name="pastEndingSettledByReply">已按你的回覆定下</string>
     <string name="pastEndingTaskRetired">任務結束時已撤下</string>
     <string name="pastEndingUnknown">已關閉</string>
@@ -8815,6 +8816,8 @@
     <string name="settingsProjectsIntegrationsNone">沒有。它的工作只能使用「用於」為所有專案的連線。</string>
     <string name="settingsProjectsIntro">在這裡加入專案或請你的大副加入，開啟專案就能更改它的運作方式。每一列只顯示和新專案不同的設定；新專案預設在專案所在處以 pull request 提出、合併前等你同意、使用預設謹慎度，並在自動選擇的電腦上執行。</string>
     <string name="settingsProjectsLabel">專案</string>
+    <string name="settingsProjectsMergeNotes">工作自行合併時顯示便箋</string>
+    <string name="settingsProjectsMergeNotesDescription">開啟時，自行合併的工作會留一張便箋，告訴你改了什麼。關閉時不留便箋，合併會顯示在動態和它的任務中。失敗的事或需要你處理的事，無論開關都會以卡片送達。</string>
     <string name="settingsProjectsMoveChoose">選擇專案</string>
     <string name="settingsProjectsMoveConfirm">移動</string>
     <string name="settingsProjectsMoveFailed">無法移動這個存放庫。</string>

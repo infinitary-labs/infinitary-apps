@@ -383,6 +383,18 @@ class SettingsPagesJourney : TalkJourney() {
         requireSoon("Ask before merging never turned off", 20_000) { device.findObject(asks)?.isChecked == false }
         keeps("projects.phone-website.autonomy", "true")
 
+        // Issue #1391's approved plan: one switch a project, and what on and off do behind its info mark.
+        val notes = By.res("project-merge-notes")
+        settingsReveal(notes, "the merge notes switch")
+        requireSoon("Merge notes start on") { device.findObject(notes)?.isChecked == true }
+        pressWhenOn(By.res("project-merge-notes-info"))
+        requireWordsIn(By.res("project-merge-notes-info-words"), "Off, it leaves none", whole = false)
+        appearances("settings-project-merge-notes", By.res("project-merge-notes-info-words"), "what the merge notes switch does")
+        device.pressBack()
+        pressWhenOn(notes)
+        requireSoon("Merge notes never turned off", 20_000) { device.findObject(notes)?.isChecked == false }
+        keeps("projects.phone-website.mergeNotes", "false")
+
         val local = By.res("project-delivery-local-only")
         pressWhenOn(local)
         requireSoon("Local only never became the place", 20_000) { device.findObject(local)?.chosen == true }

@@ -274,6 +274,7 @@ Cada proyecto pregunta antes de fusionar o fusiona por su cuenta.
 El interruptor **Preguntar antes de fusionar** de Configuración → Proyectos lo define.
 Cuando está activado, el trabajo terminado espera tu tarjeta de fusión.
 Cuando está desactivado, el trabajo que supera las comprobaciones puede fusionarse sin preguntarte, y después recibes una tarjeta con su historia.
+Desactiva **Mostrar una nota cuando el trabajo se fusiona por su cuenta**, justo debajo, y esa tarjeta no llega.
 Para cambiarlo en una tarea, díselo a tu primer oficial.
 
 ## Un paso que espera al trabajo {#a-step-that-waits-on-work}

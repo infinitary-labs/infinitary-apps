@@ -155,6 +155,8 @@ export type SettleServiceHost = {
   cards: SettleCards;
   /** How each captain's message ends: where a close's outcome goes (INF-1610). */
   askEnding: AskEnding;
+  /** When the task's change merged leaving no note (`StoryNoteReads.quietMergeAt`). */
+  quietMergeAt?: (taskId: string) => number | undefined;
   /** A close moved a message's work: the first mate's check reads it when it can. */
   asksMoved?: () => void;
   /** The after-merge steps one offer of a merge card showed the captain, as that offer was recorded. */

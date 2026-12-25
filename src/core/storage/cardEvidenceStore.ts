@@ -477,6 +477,19 @@ export class CardEvidenceStore {
     return row?.offer_id ?? undefined;
   }
 
+  /** The task's newest story note a quiet merge closed unshown, by its exit. */
+  quietNote(taskId: string): string | undefined {
+    const row = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown
+        `SELECT card_id FROM card_observations
+          WHERE task_id = ? AND kind = 'exit' AND json_extract(payload_json, '$.quietMerge') = 1
+          ORDER BY seq DESC LIMIT 1`,
+      )
+      .get(taskId) as { card_id: string } | undefined;
+    return row?.card_id;
+  }
+
   /**
    * The cards of a task whose current version the captain saw, each with
    * when they last saw it (INF-2845): what "an answer you saw" reads once a

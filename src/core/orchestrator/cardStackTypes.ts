@@ -84,6 +84,12 @@ export type CardServiceHost = {
    */
   holdsUntilMerge?(card: Card): boolean;
   /**
+   * Whether a story note never yet shown closes unshown, since its work
+   * merged on its own while its repository's merge notes were off
+   * (`StoryNoteReads.closesUnshown`). Absent, every note shows.
+   */
+  closesUnshown?(card: Card): boolean;
+  /**
    * What keeps a reworked merge card in its close-out wait (INF-6241,
    * `reworkHold`), or undefined when it returns as every card does. Read
    * from typed facts, never the card's words.

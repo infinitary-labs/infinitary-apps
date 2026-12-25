@@ -929,6 +929,13 @@ export type PhoneProject = {
   };
   asks: { title: string; label: string; description: string; fixed: boolean; asksFirst: boolean };
   /**
+   * Whether work that merges here on its own leaves a note
+   * (docs/card-authoring.md, "Merge notes turned off"); absent for the
+   * personal workspace and from a home that predates the setting. `info` is
+   * what on and off do, behind the row's info mark.
+   */
+  mergeNotes?: { title: string; info: string; on: boolean };
+  /**
    * Who answers its crewmates' decision cards (docs/fleet.md, "Decision
    * cards"); absent for the personal workspace, which always asks, and from a home that predates the setting.
    */
@@ -1059,6 +1066,15 @@ export function projectsPage(input: {
         fixed: personal,
         asksFirst: !repo.autonomy,
       },
+      ...(personal || repo.mergeNotes === undefined
+        ? {}
+        : {
+            mergeNotes: {
+              title: m.settingsProjectsMergeNotes(),
+              info: m.settingsProjectsMergeNotesDescription(),
+              on: repo.mergeNotes,
+            },
+          }),
       ...(personal || repo.decisionCards === undefined
         ? {}
         : {

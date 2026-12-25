@@ -249,6 +249,8 @@ export const PAST_CARD_TASK_KEY = contractChange("past-card-task-key");
 export const CARD_LABEL_FACTS = contractChange("card-label-facts");
 /** A past card's files for the captain (`past-card-files.md`). */
 export const PAST_CARD_FILES = contractChange("past-card-files");
+/** A past card saying its merge note was never shown (`quiet-merge-notes.md`). */
+export const QUIET_MERGE_NOTES = contractChange("quiet-merge-notes");
 export const FIRSTMATE_CARD_EFFORT = contractChange("firstmate-card-effort");
 
 /**
@@ -257,7 +259,8 @@ export const FIRSTMATE_CARD_EFFORT = contractChange("firstmate-card-effort");
  * `sent-pictures` gets what was carried without the pictures' `sent`, one that does not list
  * `sent-files` gets it without its text files' `files`, one that does not list
  * `past-card-task-key` gets it without its task key, which such a window reads for itself, and one
- * that does not list `past-card-files` gets it without its files for the captain. One that
+ * that does not list `past-card-files` gets it without its files for the captain, and one that does not
+ * list `quiet-merge-notes` reads an unshown merge note as taken down by the app. One that
  * does not list `plan-steps-in-body` draws a plan's steps above the body itself, so it gets the body
  * without the host's panel of them.
  */
@@ -283,6 +286,15 @@ export function pastCardFor(
     "labelSaid" in asSent.ending
   ) {
     const { labelSaid: _fact, ...ending } = asSent.ending;
+    asSent = { ...asSent, ending };
+  }
+  if (
+    !listsChange(changes, QUIET_MERGE_NOTES) &&
+    asSent.ending &&
+    typeof asSent.ending === "object" &&
+    "quietMerge" in asSent.ending
+  ) {
+    const { quietMerge: _unshown, ...ending } = asSent.ending;
     asSent = { ...asSent, ending };
   }
   const record =

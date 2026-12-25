@@ -3680,6 +3680,7 @@
 "pastEndingFirstmateChose" = "你的大副选择了 %1$@";
 "pastEndingHostWithdrawal" = "已被应用撤下";
 "pastEndingPutOffByReply" = "已按你的回复推迟";
+"pastEndingQuietMerge" = "未显示：自动合并的便笺已关闭";
 "pastEndingSettledByReply" = "已按你的回复定下";
 "pastEndingTaskRetired" = "任务结束时已撤下";
 "pastEndingUnknown" = "已关闭";
@@ -7933,6 +7934,8 @@
 "settingsProjectsIntegrationsNone" = "没有。它的工作只能使用“用于”为所有项目的连接。";
 "settingsProjectsIntro" = "在这里添加项目或询问你的大副，打开一个项目即可更改它的工作方式。每一行只显示与新项目不同的设置；新项目默认在项目托管处以拉取请求提交、合并前等你确认、使用默认把关，并在自动选择的电脑上运行。";
 "settingsProjectsLabel" = "项目";
+"settingsProjectsMergeNotes" = "工作自动合并时显示便笺";
+"settingsProjectsMergeNotesDescription" = "开启时，自动合并的工作会留一张便笺，告诉你改了什么。关闭时不留便笺，合并会显示在动态和它的任务中。失败的事或需要你处理的事，无论开关都会以卡片送达。";
 "settingsProjectsMoveChoose" = "选择项目";
 "settingsProjectsMoveConfirm" = "移动";
 "settingsProjectsMoveFailed" = "无法移动这个仓库。";

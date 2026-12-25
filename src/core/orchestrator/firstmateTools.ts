@@ -48,6 +48,7 @@ import {
   createSupervisionLogTool,
 } from "../pi/supervisionTools";
 import { createTaskTools } from "../pi/taskTools";
+import { QUIET_MERGE_WORDS } from "../prompts/quietMergeWords";
 import { START_DIRECTION_NOT_SPAWNED } from "../prompts/startDirection";
 import { secretAskCardId } from "../secrets/askCard";
 import { pageToolAnswers } from "../session/answerPages";
@@ -199,7 +200,11 @@ export function buildFirstmateTools(
       host.noteDelivery({ outcome: "action", kind: "work", tool: "settle_task", ref: taskId });
       // The parent this close left with no open part, named for the first mate to judge (INF-4509).
       const parent = supervisor.intake.parentCloseNote(taskId);
-      if (parent) return { ...result, text: `${result.text} ${parent}` };
+      const id = host.options.tasks.resolve(taskId)?.id ?? taskId;
+      const quiet =
+        supervisor.settling.closing.quietMergeAt(id) === undefined ? undefined : QUIET_MERGE_WORDS;
+      if (parent || quiet)
+        return { ...result, text: [result.text, quiet, parent].filter(Boolean).join(" ") };
     }
     return result;
   };

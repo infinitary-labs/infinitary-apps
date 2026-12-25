@@ -4109,6 +4109,7 @@
     <string name="pastEndingFirstmateChose">一等航海士が「%1$s」を選びました</string>
     <string name="pastEndingHostWithdrawal">アプリが取り下げました</string>
     <string name="pastEndingPutOffByReply">あなたの返信で後回し</string>
+    <string name="pastEndingQuietMerge">表示しませんでした: 自動でマージされた作業のお知らせはオフです</string>
     <string name="pastEndingSettledByReply">あなたの返信で決まりました</string>
     <string name="pastEndingTaskRetired">タスクの終了とともに取り下げられました</string>
     <string name="pastEndingUnknown">閉じました</string>
@@ -8815,6 +8816,8 @@
     <string name="settingsProjectsIntegrationsNone">ありません。作業が使えるのは、使用先がすべてのプロジェクトの接続だけです。</string>
     <string name="settingsProjectsIntro">ここでプロジェクトを追加するか、一等航海士に頼んでください。プロジェクトを開くと動作を変更できます。各行には、新しいプロジェクトと異なる設定だけが表示されます。新しいプロジェクトは、保管先でプルリクエストとして出され、マージ前にあなたの承認を待ち、慎重さは標準で、自動で選ばれたコンピューターで実行されます。</string>
     <string name="settingsProjectsLabel">プロジェクト</string>
+    <string name="settingsProjectsMergeNotes">作業が自動でマージされたらお知らせを表示</string>
+    <string name="settingsProjectsMergeNotesDescription">オンにすると、自動でマージされた作業の変更内容をお知らせで伝えます。オフにするとお知らせは出ず、マージはアクティビティとそのタスクに表示されます。失敗したことやあなたが必要なことは、どちらの場合もカードで届きます。</string>
     <string name="settingsProjectsMoveChoose">プロジェクトを選択</string>
     <string name="settingsProjectsMoveConfirm">移動</string>
     <string name="settingsProjectsMoveFailed">このリポジトリを移動できませんでした。</string>

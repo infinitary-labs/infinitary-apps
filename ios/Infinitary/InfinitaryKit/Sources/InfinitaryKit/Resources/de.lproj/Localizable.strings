@@ -3680,6 +3680,7 @@
 "pastEndingFirstmateChose" = "Dein erster Offizier hat „%1$@“ gewählt";
 "pastEndingHostWithdrawal" = "Von der App entfernt";
 "pastEndingPutOffByReply" = "Durch deine Antwort verschoben";
+"pastEndingQuietMerge" = "Nicht gezeigt: Hinweise zu Arbeit, die von selbst zusammengeführt wird, sind aus";
 "pastEndingSettledByReply" = "Durch deine Antwort entschieden";
 "pastEndingTaskRetired" = "Entfernt, als die Aufgabe endete";
 "pastEndingUnknown" = "Geschlossen";
@@ -7933,6 +7934,8 @@
 "settingsProjectsIntegrationsNone" = "Keine. Seine Arbeit erreicht nur Verbindungen auf Alle Projekte.";
 "settingsProjectsIntro" = "Füg hier ein Projekt hinzu oder frag deinen ersten Offizier, und öffne eines, um zu ändern, wie es arbeitet. Eine Zeile nennt nur, was anders eingestellt ist als bei einem neuen Projekt: Das wird als Pull Requests dort angeboten, wo es liegt, wartet vor dem Zusammenführen auf dein Wort, nutzt Sorgfalt Standard und läuft auf einem automatisch gewählten Computer.";
 "settingsProjectsLabel" = "Projekte";
+"settingsProjectsMergeNotes" = "Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird";
+"settingsProjectsMergeNotesDescription" = "Ein: Arbeit, die von selbst zusammengeführt wird, hinterlässt dir einen Hinweis, was sich geändert hat. Aus: Sie hinterlässt keinen, und die Zusammenführung steht unter Aktivität und bei ihrer Aufgabe. Was fehlschlägt oder dich braucht, kommt immer als Karte.";
 "settingsProjectsMoveChoose" = "Projekt wählen";
 "settingsProjectsMoveConfirm" = "Verschieben";
 "settingsProjectsMoveFailed" = "Dieses Repository konnte nicht verschoben werden.";

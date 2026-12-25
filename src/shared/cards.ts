@@ -1149,6 +1149,11 @@ export const pastCardSchema = z.strictObject({
     label: z.string().optional(),
     labelSaid: saidPartSchema.optional(),
     by: z.enum(["captain", "firstmate", "crewmate", "host", "frame"]).optional(),
+    /**
+     * Beside `host-withdrawal`: a story note closed unshown, since its
+     * repository's merge notes were off as its work merged on its own.
+     */
+    quietMerge: z.literal(true).optional(),
   }),
   answers: cardAnswersSchema,
   /** What went with the closing choice besides its words; absent when it sent nothing else. */
@@ -1572,6 +1577,8 @@ export const cardExitPayloadSchema = z.strictObject({
     "duplicate",
   ]),
   note: z.string().max(CARD_OBSERVATION_NOTE_MAX).optional(),
+  /** The host closed a story note unshown (`PastCard.ending.quietMerge`). */
+  quietMerge: z.literal(true).optional(),
   duplicateOf: z.string().optional(),
   display: cardDisplaySchema.optional(),
 });

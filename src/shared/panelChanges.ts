@@ -17,7 +17,8 @@ import type { ActionName } from "./actions";
  * may change does widen how far the app goes on its own, each by the
  * captain's choice of the setting on that card: a project's merging without
  * asking (`autonomy`), choosing on its crew's decision cards
- * (`decisionCards`) or with no checks required (`requireChecks`), a lifted
+ * (`decisionCards`), leaving no note when work merges on its own
+ * (`mergeNotes`) or with no checks required (`requireChecks`), a lifted
  * cost limit, and an automation's prompt, which runs as the captain's
  * scheduled words. Where a project's code lives or is pushed never changes
  * from a panel (`personal/panelChange.ts`).

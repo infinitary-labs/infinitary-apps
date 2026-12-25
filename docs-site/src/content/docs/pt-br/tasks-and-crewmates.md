@@ -274,6 +274,7 @@ Cada projeto pergunta antes de mesclar ou mescla por conta própria.
 O interruptor **Perguntar antes de mesclar** em Ajustes → Projetos define isso.
 Quando ele está ligado, o trabalho terminado espera o seu cartão de mesclagem.
 Quando está desligado, o trabalho que passa nas verificações pode ser mesclado sem perguntar a você, e você recebe depois um cartão com a história dele.
+Desligue **Mostrar uma nota quando o trabalho é mesclado por conta própria**, logo abaixo, e esse cartão não chega.
 Para mudar isso em uma tarefa só, diga ao seu imediato.
 
 ## Um passo que espera o trabalho {#a-step-that-waits-on-work}

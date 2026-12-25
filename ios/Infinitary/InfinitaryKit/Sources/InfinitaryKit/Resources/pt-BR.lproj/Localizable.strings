@@ -3680,6 +3680,7 @@
 "pastEndingFirstmateChose" = "Seu imediato escolheu %1$@";
 "pastEndingHostWithdrawal" = "Removido pelo app";
 "pastEndingPutOffByReply" = "Adiado pela sua resposta";
+"pastEndingQuietMerge" = "Não mostrado: as notas do trabalho mesclado por conta própria estão desativadas";
 "pastEndingSettledByReply" = "Resolvido pela sua resposta";
 "pastEndingTaskRetired" = "Removido quando a tarefa terminou";
 "pastEndingUnknown" = "Fechado";
@@ -7933,6 +7934,8 @@
 "settingsProjectsIntegrationsNone" = "Nenhuma. O trabalho só alcança conexões em Todos os projetos.";
 "settingsProjectsIntro" = "Adicione um projeto aqui ou peça ao seu imediato, e abra um para mudar como ele funciona. Uma linha mostra só o que está diferente de um projeto novo, que é oferecido como solicitações de pull onde fica, espera sua palavra antes de mesclar, usa o cuidado Padrão e roda em um computador escolhido automaticamente.";
 "settingsProjectsLabel" = "Projetos";
+"settingsProjectsMergeNotes" = "Mostrar uma nota quando o trabalho é mesclado por conta própria";
+"settingsProjectsMergeNotesDescription" = "Ativado: o trabalho mesclado por conta própria deixa uma nota sobre o que mudou. Desativado: não deixa nenhuma, e a mesclagem aparece em Atividade e na tarefa. O que falha ou precisa de você chega como cartão nos dois casos.";
 "settingsProjectsMoveChoose" = "Escolha um projeto";
 "settingsProjectsMoveConfirm" = "Mover";
 "settingsProjectsMoveFailed" = "Não foi possível mover este repositório.";

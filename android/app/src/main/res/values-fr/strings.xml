@@ -4393,6 +4393,7 @@
     <string name="pastEndingFirstmateChose">Votre second a choisi %1$s</string>
     <string name="pastEndingHostWithdrawal">Retirée par l’app</string>
     <string name="pastEndingPutOffByReply">Reportée par votre réponse</string>
+    <string name="pastEndingQuietMerge">Non affichée : les notes des travaux qui fusionnent seuls sont désactivées</string>
     <string name="pastEndingSettledByReply">Réglée par votre réponse</string>
     <string name="pastEndingTaskRetired">Retirée à la fin de la tâche</string>
     <string name="pastEndingUnknown">Fermée</string>
@@ -9401,6 +9402,8 @@
     <string name="settingsProjectsIntegrationsNone">Aucune. Son travail n’atteint que les connexions sur Tous les projets.</string>
     <string name="settingsProjectsIntro">Ajoutez un projet ici ou demandez-le à votre second, et ouvrez-en un pour changer son fonctionnement. Une ligne indique seulement ce qui diffère d’un nouveau projet, qui est proposé en demandes de tirage là où il est hébergé, attend votre accord avant de fusionner, prend le soin Par défaut et s’exécute sur un ordinateur choisi automatiquement.</string>
     <string name="settingsProjectsLabel">Projets</string>
+    <string name="settingsProjectsMergeNotes">Afficher une note quand un travail fusionne seul</string>
+    <string name="settingsProjectsMergeNotesDescription">Activé : un travail qui fusionne seul vous laisse une note sur ce qui a changé. Désactivé : il n’en laisse aucune, et la fusion apparaît dans Activité et sur sa tâche. Ce qui échoue ou a besoin de vous arrive en carte dans les deux cas.</string>
     <string name="settingsProjectsMoveChoose">Choisir un projet</string>
     <string name="settingsProjectsMoveConfirm">Déplacer</string>
     <string name="settingsProjectsMoveFailed">Impossible de déplacer ce dépôt.</string>

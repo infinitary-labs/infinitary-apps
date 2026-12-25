@@ -4535,6 +4535,7 @@
     <string name="pastEndingFirstmateChose">Volba vašeho prvního důstojníka: %1$s</string>
     <string name="pastEndingHostWithdrawal">Odebráno aplikací</string>
     <string name="pastEndingPutOffByReply">Odloženo vaší odpovědí</string>
+    <string name="pastEndingQuietMerge">Neukázáno: oznámení o práci, která se sloučí sama, jsou vypnutá</string>
     <string name="pastEndingSettledByReply">Vyřešeno vaší odpovědí</string>
     <string name="pastEndingTaskRetired">Odebráno po skončení úkolu</string>
     <string name="pastEndingUnknown">Zavřeno</string>
@@ -9694,6 +9695,8 @@
     <string name="settingsProjectsIntegrationsNone">Žádná. Práce tohoto projektu má přístup jen k připojením nastaveným na „Všechny projekty“.</string>
     <string name="settingsProjectsIntro">Projekt přidejte tady nebo požádejte prvního důstojníka; otevřením projektu změníte, jak funguje. Řádek uvádí jen to, co je nastavené jinak než u nového projektu: ten se nabízí jako pull requesty tam, kde sídlí, před sloučením čeká na vaše slovo, má důkladnost Výchozí a běží na automaticky vybraném počítači.</string>
     <string name="settingsProjectsLabel">Projekty</string>
+    <string name="settingsProjectsMergeNotes">Ukázat oznámení, když se práce sloučí sama</string>
+    <string name="settingsProjectsMergeNotesDescription">Zapnuto: práce, která se sloučí sama, vám nechá oznámení o tom, co se změnilo. Vypnuto: nenechá žádné, sloučení uvidíte v Aktivitě a u jejího úkolu. Vše, co selže nebo vás potřebuje, přijde v obou případech jako karta.</string>
     <string name="settingsProjectsMoveChoose">Vyberte projekt</string>
     <string name="settingsProjectsMoveConfirm">Přesunout</string>
     <string name="settingsProjectsMoveFailed">Tento repozitář se nepodařilo přesunout.</string>

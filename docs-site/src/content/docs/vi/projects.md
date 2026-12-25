@@ -245,6 +245,11 @@ Thuyền phó cũng có thể đặt một tác vụ tự gộp ngay khi bắt �
 Khi bạn thêm hoặc đổi một chỉ dẫn trong lúc một lần gộp do chỉ dẫn của bạn chấp thuận vẫn đang chờ, mô hình quyết định đọc lại đúng phiên bản đó: việc gộp tiếp tục nếu vẫn có chỉ dẫn cho phép, nếu không thì chờ bạn, và tác vụ cho biết chỉ dẫn nào đã thay đổi.
 Tắt nó đi, và công việc vượt qua các kiểm tra có thể được gộp mà không hỏi bạn.
 
+**Hiện ghi chú khi công việc tự động gộp** được bật cho mọi dự án.
+Khi bật, công việc gộp mà không cần bạn nhấp để lại cho bạn ghi chú về những gì đã thay đổi.
+Khi tắt, công việc đó không để lại ghi chú nào: lần gộp hiện trong **Hoạt động**, và hồ sơ của tác vụ giữ ghi chú đó.
+Việc bị lỗi hoặc cần đến bạn vẫn đến dưới dạng thẻ, và ghi chú mà thủy thủ nói bạn phải đọc cũng vậy.
+
 **Gộp cần được rà soát** tự bật khi các quy tắc của dự án, hoặc pull request đầu tiên của dự án, cho thấy việc gộp phải chờ một người rà soát, và bạn có thể tự bật hoặc tắt nó.
 Khi tùy chọn này bật, mỗi pull request được mở dưới dạng bản nháp, và **Gửi đi rà soát** trên thẻ gộp của nó đánh dấu pull request là sẵn sàng để rà soát.
 Nơi máy chủ dự án từ chối bản nháp, pull request sẽ không mở cho đến khi bạn tắt tùy chọn này.

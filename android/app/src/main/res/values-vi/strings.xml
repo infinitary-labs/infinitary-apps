@@ -4109,6 +4109,7 @@
     <string name="pastEndingFirstmateChose">Thuyền phó của bạn đã chọn %1$s</string>
     <string name="pastEndingHostWithdrawal">Ứng dụng đã gỡ xuống</string>
     <string name="pastEndingPutOffByReply">Đã hoãn theo trả lời của bạn</string>
+    <string name="pastEndingQuietMerge">Không hiện: ghi chú cho công việc tự động gộp đang tắt</string>
     <string name="pastEndingSettledByReply">Đã chốt theo trả lời của bạn</string>
     <string name="pastEndingTaskRetired">Đã gỡ xuống khi tác vụ kết thúc</string>
     <string name="pastEndingUnknown">Đã đóng</string>
@@ -8815,6 +8816,8 @@
     <string name="settingsProjectsIntegrationsNone">Không có. Công việc của dự án chỉ dùng được các kết nối đặt Tất cả dự án.</string>
     <string name="settingsProjectsIntro">Thêm dự án tại đây hoặc nhờ thuyền phó, và mở một dự án để chỉnh cách vận hành. Mỗi dòng chỉ nêu những điểm khác với dự án mới: mặc định dự án mới được đề xuất dưới dạng pull request tại nơi lưu trữ, chờ bạn đồng ý trước khi gộp, dùng Độ kỹ lưỡng Mặc định và chạy trên máy tính được chọn tự động.</string>
     <string name="settingsProjectsLabel">Dự án</string>
+    <string name="settingsProjectsMergeNotes">Hiện ghi chú khi công việc tự động gộp</string>
+    <string name="settingsProjectsMergeNotesDescription">Bật: công việc tự động gộp để lại cho bạn ghi chú về những gì đã thay đổi. Tắt: không để lại ghi chú nào, lần gộp hiện trong Hoạt động và trên tác vụ của nó. Việc bị lỗi hoặc cần đến bạn luôn đến dưới dạng thẻ.</string>
     <string name="settingsProjectsMoveChoose">Chọn một dự án</string>
     <string name="settingsProjectsMoveConfirm">Di chuyển</string>
     <string name="settingsProjectsMoveFailed">Không thể di chuyển kho lưu trữ này.</string>

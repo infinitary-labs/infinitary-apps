@@ -274,6 +274,7 @@ Mỗi dự án hoặc hỏi trước khi gộp, hoặc tự động gộp.
 Công tắc **Hỏi trước khi gộp** trong Cài đặt → Dự án quyết định điều này.
 Khi công tắc bật, công việc đã xong sẽ chờ thẻ gộp của bạn.
 Khi công tắc tắt, công việc đạt các kiểm tra có thể được gộp mà không hỏi bạn, và sau đó bạn nhận được một thẻ kèm bản mô tả của nó.
+Tắt **Hiện ghi chú khi công việc tự động gộp** ngay bên dưới thì thẻ đó không đến nữa.
 Để thay đổi điều này cho một tác vụ, hãy nói với thuyền phó của bạn.
 
 ## Một bước chờ công việc {#a-step-that-waits-on-work}

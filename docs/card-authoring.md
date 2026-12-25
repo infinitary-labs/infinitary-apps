@@ -1497,6 +1497,26 @@ The crewmate on such an answer is told its report is the answer, for the first m
 The note has no actions, so it places no gate and nothing in the whose-turn sort reads it.
 Activity's line for a drop the first mate made reads `Dropped:` and the same sentence (`droppedLine`), and an `update_task` drop's reason is that sentence too.
 
+### Merge notes turned off
+
+The outside ask was a way to turn off notes about work that merged by itself, and the captain's words on its plan: "Decline it and plan the setting, under #1391: people can turn these notes off fully, but it adds a setting".
+Each repository's page in Settings → Projects has Show a note when work merges on its own under Ask before merging, and the phone's project page has the same row (`docs/fleet.md`, "Merge notes").
+It is on until a person turns it off.
+Off, a merge no click of the captain's sent shows no note, and every other card shows exactly as with it on:
+
+- The switch is read once, as the merge is recorded: the change's receipt keeps `quiet` (`TaskWriter.mergeWrites`), so turning the switch later changes no merge already made, and reading the same merge again never does either.
+- A merge is quiet when its receipt is, and neither the receipt nor the close that merged names the captain (`StoryNoteReads.quietMergeAt`, by the same rule that writes "Merged on its own", `mergedWithoutClick`).
+  A release and a contribution to someone else's project are never quiet.
+- The story note held for that merge gets its merged line and closes onto the task's record unshown (`CardRelease.release`), whichever way it would have reached the stack: the settle's end, the task's close, the next start or its crewmate's close-out.
+  Its past card says it closed because notes for work that merges on its own are off, from `quietMerge` on its `exit` observation (`docs/card-evidence.md`).
+- The first mate's closing note stays off too (`TaskClosing.placeOutcome`); its sentence stays on the task's record.
+- A note the captain has already seen or written under stays, and so does one the crewmate's newest report names as what the captain must read.
+
+Failures, decisions, merge cards, consents and steps only the captain can do are never this note, so the switch never reaches them.
+Activity keeps the merge's line.
+The merge ends the captain's message whose work it was as its note would have (`docs/task-capture.md`, "How a message ends"), and the first mate is told no note went up (`QUIET_MERGE_WORDS`), so it writes no card in its place.
+`src/core/orchestrator/quietMerge.bounded.test.ts` checks the rule over every way a merge lands.
+
 ## Copy rules
 
 Sentence case everywhere, factual tone, data in mono, no exclamation points, no emoji (design skill content fundamentals).

@@ -4251,6 +4251,7 @@
     <string name="pastEndingFirstmateChose">Dein erster Offizier hat „%1$s“ gewählt</string>
     <string name="pastEndingHostWithdrawal">Von der App entfernt</string>
     <string name="pastEndingPutOffByReply">Durch deine Antwort verschoben</string>
+    <string name="pastEndingQuietMerge">Nicht gezeigt: Hinweise zu Arbeit, die von selbst zusammengeführt wird, sind aus</string>
     <string name="pastEndingSettledByReply">Durch deine Antwort entschieden</string>
     <string name="pastEndingTaskRetired">Entfernt, als die Aufgabe endete</string>
     <string name="pastEndingUnknown">Geschlossen</string>
@@ -9108,6 +9109,8 @@
     <string name="settingsProjectsIntegrationsNone">Keine. Seine Arbeit erreicht nur Verbindungen auf Alle Projekte.</string>
     <string name="settingsProjectsIntro">Füg hier ein Projekt hinzu oder frag deinen ersten Offizier, und öffne eines, um zu ändern, wie es arbeitet. Eine Zeile nennt nur, was anders eingestellt ist als bei einem neuen Projekt: Das wird als Pull Requests dort angeboten, wo es liegt, wartet vor dem Zusammenführen auf dein Wort, nutzt Sorgfalt Standard und läuft auf einem automatisch gewählten Computer.</string>
     <string name="settingsProjectsLabel">Projekte</string>
+    <string name="settingsProjectsMergeNotes">Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird</string>
+    <string name="settingsProjectsMergeNotesDescription">Ein: Arbeit, die von selbst zusammengeführt wird, hinterlässt dir einen Hinweis, was sich geändert hat. Aus: Sie hinterlässt keinen, und die Zusammenführung steht unter Aktivität und bei ihrer Aufgabe. Was fehlschlägt oder dich braucht, kommt immer als Karte.</string>
     <string name="settingsProjectsMoveChoose">Projekt wählen</string>
     <string name="settingsProjectsMoveConfirm">Verschieben</string>
     <string name="settingsProjectsMoveFailed">Dieses Repository konnte nicht verschoben werden.</string>

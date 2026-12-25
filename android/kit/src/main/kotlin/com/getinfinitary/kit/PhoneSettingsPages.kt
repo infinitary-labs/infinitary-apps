@@ -238,6 +238,9 @@ data class PhoneProjectsPage(
     data class Asks(val title: String, val label: String, val description: String, val fixed: Boolean, val asksFirst: Boolean)
     @Serializable
     data class Rigor(val title: String, val description: String, val fixed: String? = null, val value: String, val choices: List<PhoneChoice>)
+    /** Whether work that merges on its own leaves a note, and what on and off do behind the row's info mark; absent as [DecisionCards] is. */
+    @Serializable
+    data class MergeNotes(val title: String, val info: String, val on: Boolean)
     /** Who answers its crewmates' decision cards; absent for the personal workspace and from an older computer. */
     @Serializable
     data class DecisionCards(val title: String, val description: String, val consents: String, val value: String, val choices: List<PhoneChoice>)
@@ -265,6 +268,7 @@ data class PhoneProjectsPage(
         val personal: Boolean,
         val delivery: Delivery,
         val asks: Asks,
+        val mergeNotes: MergeNotes? = null,
         val decisionCards: DecisionCards? = null,
         val rigor: Rigor,
         val cost: Cost? = null,

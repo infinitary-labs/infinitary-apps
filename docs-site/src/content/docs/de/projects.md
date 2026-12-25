@@ -245,6 +245,11 @@ Dein erster Offizier kann eine Aufgabe auch beim Start selbst zusammenführen la
 Fügst du eine Anweisung hinzu oder änderst sie, während eine von einer deiner Anweisungen erlaubte Zusammenführung noch wartet, liest das Entscheidungsmodell dieselbe Version erneut: Erlaubt eine Anweisung sie weiterhin, geht die Zusammenführung weiter, sonst wartet sie auf dich, und die Aufgabe nennt die geänderte Anweisung.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
 
+**Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird** ist bei jedem Projekt an.
+Ist es an, hinterlässt dir Arbeit, die ohne deinen Klick zusammengeführt wird, einen Hinweis, was sich geändert hat.
+Ist es aus, hinterlässt sie keinen: Die Zusammenführung steht unter **Aktivität**, und der Verlauf ihrer Aufgabe behält den Hinweis.
+Was fehlschlägt oder dich braucht, kommt weiterhin als Karte, ebenso ein Hinweis, den du laut Crewmitglied lesen musst.
+
 **Zusammenführen braucht ein Review** schaltet sich von selbst ein, wenn die Regeln des Projekts oder sein erster Pull Request zeigen, dass ein Zusammenführen auf das Review einer Person wartet, und du kannst es auch selbst ein- oder ausschalten.
 Solange es an ist, öffnet sich jeder Pull Request als Entwurf, und **Zum Review senden** auf seiner Karte markiert ihn als bereit zum Review.
 Wo der Host des Projekts Entwürfe ablehnt, öffnet sich der Pull Request erst, wenn du dies ausschaltest.

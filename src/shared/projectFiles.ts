@@ -86,6 +86,7 @@ export const PROJECT_FILE_GRANTS = [
   "askBeforeMerging",
   "autonomy",
   "decisionCards",
+  "mergeNotes",
   "decisions",
   "costLimit",
   "enabled",

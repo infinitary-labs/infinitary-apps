@@ -245,6 +245,11 @@ Your first mate can also set a task to merge on its own as it starts, when one o
 When you add or change a direction while a merge one of them approved still waits, the decision model reads that same version again: the merge goes on if a direction still permits it, and otherwise waits for you, with the task saying which direction changed.
 Turn it off, and work that passes the checks may merge without asking you.
 
+**Show a note when work merges on its own** is on for every project.
+On, work that merges without your click leaves you a note about what changed.
+Off, it leaves none: the merge shows in **Activity**, and its task's record keeps the note.
+Anything that fails or needs you still comes as a card, and so does a note the crewmate says you must read.
+
 **Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
 While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.
 Where the project's host refuses drafts, the pull request does not open until you turn this off.

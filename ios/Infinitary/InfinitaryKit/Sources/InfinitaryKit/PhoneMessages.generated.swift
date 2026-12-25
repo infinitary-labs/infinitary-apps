@@ -3827,6 +3827,7 @@ public enum PhoneMessages {
     public static func `pastEndingFirstmateChose`(`label`: String) -> String { PhoneWords.format("pastEndingFirstmateChose", [`label`]) }
     public static func `pastEndingHostWithdrawal`() -> String { PhoneWords.format("pastEndingHostWithdrawal", []) }
     public static func `pastEndingPutOffByReply`() -> String { PhoneWords.format("pastEndingPutOffByReply", []) }
+    public static func `pastEndingQuietMerge`() -> String { PhoneWords.format("pastEndingQuietMerge", []) }
     public static func `pastEndingSettledByReply`() -> String { PhoneWords.format("pastEndingSettledByReply", []) }
     public static func `pastEndingTaskRetired`() -> String { PhoneWords.format("pastEndingTaskRetired", []) }
     public static func `pastEndingUnknown`() -> String { PhoneWords.format("pastEndingUnknown", []) }
@@ -8231,6 +8232,8 @@ public enum PhoneMessages {
     public static func `settingsProjectsIntegrationsNone`() -> String { PhoneWords.format("settingsProjectsIntegrationsNone", []) }
     public static func `settingsProjectsIntro`() -> String { PhoneWords.format("settingsProjectsIntro", []) }
     public static func `settingsProjectsLabel`() -> String { PhoneWords.format("settingsProjectsLabel", []) }
+    public static func `settingsProjectsMergeNotes`() -> String { PhoneWords.format("settingsProjectsMergeNotes", []) }
+    public static func `settingsProjectsMergeNotesDescription`() -> String { PhoneWords.format("settingsProjectsMergeNotesDescription", []) }
     public static func `settingsProjectsMoveChoose`() -> String { PhoneWords.format("settingsProjectsMoveChoose", []) }
     public static func `settingsProjectsMoveConfirm`() -> String { PhoneWords.format("settingsProjectsMoveConfirm", []) }
     public static func `settingsProjectsMoveFailed`() -> String { PhoneWords.format("settingsProjectsMoveFailed", []) }
@@ -14180,6 +14183,7 @@ extension PhoneWords {
         "pastEndingFirstmateChose": ["label"],
         "pastEndingHostWithdrawal": [],
         "pastEndingPutOffByReply": [],
+        "pastEndingQuietMerge": [],
         "pastEndingSettledByReply": [],
         "pastEndingTaskRetired": [],
         "pastEndingUnknown": [],
@@ -18584,6 +18588,8 @@ extension PhoneWords {
         "settingsProjectsIntegrationsNone": [],
         "settingsProjectsIntro": [],
         "settingsProjectsLabel": [],
+        "settingsProjectsMergeNotes": [],
+        "settingsProjectsMergeNotesDescription": [],
         "settingsProjectsMoveChoose": [],
         "settingsProjectsMoveConfirm": [],
         "settingsProjectsMoveFailed": [],

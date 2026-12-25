@@ -274,6 +274,7 @@ Jedes Projekt fragt entweder vor dem Zusammenführen oder führt selbst zusammen
 Der Schalter **Vor dem Zusammenführen fragen** in Einstellungen → Projekte legt das fest.
 Wenn er an ist, wartet fertige Arbeit auf deine Karte zum Zusammenführen.
 Wenn er aus ist, darf Arbeit, die die Überprüfungen besteht, ohne Rückfrage zusammengeführt werden, und du bekommst danach eine Karte mit ihrer Geschichte.
+Schalte darunter **Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird** aus, dann bleibt diese Karte weg.
 Um das für eine einzelne Aufgabe zu ändern, sag es deinem ersten Offizier.
 
 ## Ein Schritt, der auf Arbeit wartet {#a-step-that-waits-on-work}

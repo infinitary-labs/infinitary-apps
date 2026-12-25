@@ -839,6 +839,15 @@ function observationEntry(
 
 type OfferObservation = Extract<CardObservation, { kind: "offer" }>;
 
+function exitSaid(observation: Extract<CardObservation, { kind: "exit" }>): Said {
+  const { reason, quietMerge } = observation.payload;
+  return pastEndingSaid({
+    how: reason,
+    at: observation.recordedAt,
+    ...(quietMerge ? { quietMerge } : {}),
+  });
+}
+
 /**
  * The fact an observation's plain reading opens with, which a window words in
  * its own language: an offer's title where its body saved it from one, how a
@@ -852,7 +861,7 @@ function observationSaid(observation: CardObservation, summary: Said): Said | un
       return title && englishOf(title) ? title : undefined;
     }
     case "exit":
-      return pastEndingSaid({ how: observation.payload.reason, at: observation.recordedAt });
+      return exitSaid(observation);
     case "message_ref":
       return undefined;
     case "action":
@@ -981,10 +990,7 @@ function observationSummarySaid(
         ? said("timelineCardLineUntitled")
         : said("timelineCardLine", { title });
     case "exit": {
-      const ending = pastEndingSaid({
-        how: observation.payload.reason,
-        at: observation.recordedAt,
-      });
+      const ending = exitSaid(observation);
       const part = saidPartSchema.safeParse(ending);
       return about(part.success ? part.data : englishOf(ending));
     }

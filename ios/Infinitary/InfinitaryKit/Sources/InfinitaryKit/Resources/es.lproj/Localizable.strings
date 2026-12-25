@@ -3680,6 +3680,7 @@
 "pastEndingFirstmateChose" = "Tu primer oficial eligió %1$@";
 "pastEndingHostWithdrawal" = "Retirada por la app";
 "pastEndingPutOffByReply" = "Pospuesta por tu respuesta";
+"pastEndingQuietMerge" = "No se mostró: las notas del trabajo que se fusiona por su cuenta están desactivadas";
 "pastEndingSettledByReply" = "Resuelta por tu respuesta";
 "pastEndingTaskRetired" = "Retirada al terminar la tarea";
 "pastEndingUnknown" = "Cerrada";
@@ -7933,6 +7934,8 @@
 "settingsProjectsIntegrationsNone" = "Ninguna. Su trabajo solo llega a conexiones en Todos los proyectos.";
 "settingsProjectsIntro" = "Agrega un proyecto aquí o pídeselo a tu primer oficial, y abre uno para cambiar cómo funciona. Una fila solo indica lo que difiere de un proyecto nuevo, que se ofrece como solicitudes de incorporación de cambios donde se aloja, espera tu palabra antes de fusionar, usa el cuidado Predeterminado y se ejecuta en una computadora elegida automáticamente.";
 "settingsProjectsLabel" = "Proyectos";
+"settingsProjectsMergeNotes" = "Mostrar una nota cuando el trabajo se fusiona por su cuenta";
+"settingsProjectsMergeNotesDescription" = "Activado: el trabajo que se fusiona por su cuenta te deja una nota con lo que cambió. Desactivado: no deja ninguna, y la fusión aparece en Actividad y en su tarea. Lo que falla o te necesita llega como tarjeta en ambos casos.";
 "settingsProjectsMoveChoose" = "Elige un proyecto";
 "settingsProjectsMoveConfirm" = "Mover";
 "settingsProjectsMoveFailed" = "No se pudo mover este repositorio.";

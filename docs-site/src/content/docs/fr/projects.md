@@ -245,6 +245,11 @@ Votre second peut aussi régler une tâche pour qu’elle fusionne d’elle-mêm
 Si vous ajoutez ou modifiez une directive pendant qu’une fusion approuvée par l’une d’elles attend encore, le modèle relit cette même version : la fusion continue si une directive l’autorise toujours, sinon elle vous attend, et la tâche indique quelle directive a changé.
 Désactivez-le, et le travail qui réussit les vérifications peut fusionner sans vous demander.
 
+**Afficher une note quand un travail fusionne seul** est activé pour chaque projet.
+Activé, un travail qui fusionne sans votre clic vous laisse une note sur ce qui a changé.
+Désactivé, il n’en laisse aucune : la fusion apparaît dans **Activité**, et l’historique de sa tâche garde la note.
+Ce qui échoue ou a besoin de vous arrive toujours en carte, tout comme une note que l’équipier vous demande de lire.
+
 **Les fusions demandent une revue** s’active d’elle-même quand les règles du projet, ou sa première demande de tirage, montrent qu’une fusion attend la revue d’une personne, et vous pouvez aussi l’activer ou la désactiver vous-même.
 Tant qu’elle est activée, chaque demande de tirage s’ouvre en brouillon, et **Envoyer en revue** sur sa carte la marque comme prête pour la revue.
 Si l’hébergeur du projet refuse les brouillons, la demande de tirage ne s’ouvre pas tant que vous ne désactivez pas cette option.

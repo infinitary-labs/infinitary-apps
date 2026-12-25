@@ -4535,6 +4535,7 @@
     <string name="pastEndingFirstmateChose">Wybór twojego pierwszego oficera: %1$s</string>
     <string name="pastEndingHostWithdrawal">Zdjęta przez aplikację</string>
     <string name="pastEndingPutOffByReply">Odroczona twoją odpowiedzią</string>
+    <string name="pastEndingQuietMerge">Nie pokazano: notatki o pracy, która scala się samodzielnie, są wyłączone</string>
     <string name="pastEndingSettledByReply">Rozstrzygnięta twoją odpowiedzią</string>
     <string name="pastEndingTaskRetired">Zdjęta po zakończeniu zadania</string>
     <string name="pastEndingUnknown">Zamknięta</string>
@@ -9694,6 +9695,8 @@
     <string name="settingsProjectsIntegrationsNone">Brak. Praca w tym projekcie korzysta tylko z połączeń ustawionych na Wszystkie projekty.</string>
     <string name="settingsProjectsIntro">Dodaj projekt tutaj lub poproś o to pierwszego oficera, a potem otwórz projekt, aby zmienić sposób jego działania. Wiersz pokazuje tylko to, co ustawiono inaczej niż w nowym projekcie, którego zmiany są proponowane jako pull requesty tam, gdzie się znajduje, który czeka na twoje słowo przed scaleniem, ma staranność „Standardowo” i działa na komputerze wybieranym automatycznie.</string>
     <string name="settingsProjectsLabel">Projekty</string>
+    <string name="settingsProjectsMergeNotes">Pokazuj notatkę, gdy praca scali się samodzielnie</string>
+    <string name="settingsProjectsMergeNotesDescription">Włączone: praca, która scali się samodzielnie, zostawia ci notatkę o tym, co się zmieniło. Wyłączone: nie zostawia żadnej, a scalenie widać w Aktywności i przy jego zadaniu. To, co się nie uda lub wymaga ciebie, zawsze przychodzi jako karta.</string>
     <string name="settingsProjectsMoveChoose">Wybierz projekt</string>
     <string name="settingsProjectsMoveConfirm">Przenieś</string>
     <string name="settingsProjectsMoveFailed">Nie udało się przenieść tego repozytorium.</string>

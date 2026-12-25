@@ -274,6 +274,7 @@ Chaque projet soit demande avant de fusionner, soit fusionne seul.
 L’interrupteur **Demander avant de fusionner** dans Réglages → Projets en décide.
 Quand il est activé, le travail terminé attend votre carte de fusion.
 Quand il est désactivé, le travail qui réussit les vérifications peut fusionner sans vous demander, et vous recevez ensuite une carte avec son récit.
+Désactivez **Afficher une note quand un travail fusionne seul**, juste en dessous, et cette carte n’arrive plus.
 Pour le changer pour une seule tâche, dites-le à votre second.
 
 ## Une étape qui attend du travail {#a-step-that-waits-on-work}

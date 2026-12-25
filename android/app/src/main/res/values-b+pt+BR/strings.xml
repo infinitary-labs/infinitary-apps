@@ -4393,6 +4393,7 @@
     <string name="pastEndingFirstmateChose">Seu imediato escolheu %1$s</string>
     <string name="pastEndingHostWithdrawal">Removido pelo app</string>
     <string name="pastEndingPutOffByReply">Adiado pela sua resposta</string>
+    <string name="pastEndingQuietMerge">Não mostrado: as notas do trabalho mesclado por conta própria estão desativadas</string>
     <string name="pastEndingSettledByReply">Resolvido pela sua resposta</string>
     <string name="pastEndingTaskRetired">Removido quando a tarefa terminou</string>
     <string name="pastEndingUnknown">Fechado</string>
@@ -9401,6 +9402,8 @@
     <string name="settingsProjectsIntegrationsNone">Nenhuma. O trabalho só alcança conexões em Todos os projetos.</string>
     <string name="settingsProjectsIntro">Adicione um projeto aqui ou peça ao seu imediato, e abra um para mudar como ele funciona. Uma linha mostra só o que está diferente de um projeto novo, que é oferecido como solicitações de pull onde fica, espera sua palavra antes de mesclar, usa o cuidado Padrão e roda em um computador escolhido automaticamente.</string>
     <string name="settingsProjectsLabel">Projetos</string>
+    <string name="settingsProjectsMergeNotes">Mostrar uma nota quando o trabalho é mesclado por conta própria</string>
+    <string name="settingsProjectsMergeNotesDescription">Ativado: o trabalho mesclado por conta própria deixa uma nota sobre o que mudou. Desativado: não deixa nenhuma, e a mesclagem aparece em Atividade e na tarefa. O que falha ou precisa de você chega como cartão nos dois casos.</string>
     <string name="settingsProjectsMoveChoose">Escolha um projeto</string>
     <string name="settingsProjectsMoveConfirm">Mover</string>
     <string name="settingsProjectsMoveFailed">Não foi possível mover este repositório.</string>

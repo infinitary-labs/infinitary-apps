@@ -190,6 +190,7 @@ export class CardService {
       scheduleBroadcast: () => this.scheduleBroadcast(),
       flushBroadcast: () => this.flushBroadcast(),
       saveCard: (card) => this.saveCard(card),
+      drop: (id) => this.drop(id),
       firstmateAnswers: (card) => this.threads.firstmateAnswers(card),
       crewmateAnswers: (card, taskId) => this.threads.crewmateAnswers(card, taskId),
     });
@@ -272,6 +273,7 @@ export class CardService {
     // reply holds stays off it until its author answers.
     for (const card of [...this.cards.values()]) {
       if (card.awaiting === "close-out") this.releases.release(card, "restart");
+      if (!this.cards.has(card.id)) continue;
       if (card.awaiting !== "answer" && card.lifecycleId) {
         host.cardStore.releaseRevisions(card.id, card.lifecycleId);
         if (
@@ -352,6 +354,11 @@ export class CardService {
       released = true;
     }
     if (released) this.scheduleBroadcast();
+  }
+
+  /** The story note a task's quiet merge closed unshown, if one stood. */
+  quietNote(taskId: string): string | undefined {
+    return this.host.cardStore.quietNote(taskId);
   }
 
   /** Whether the card stack draws this card's merged line from its change's receipt. */

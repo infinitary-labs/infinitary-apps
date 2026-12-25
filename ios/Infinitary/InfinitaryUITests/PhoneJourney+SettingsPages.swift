@@ -277,13 +277,30 @@ extension PhoneJourney {
         picture("settings-project")
 
         // Every project starts at Ask me for its decision cards (the approved plan for issue #287). Down rests on each
-        // place changes can go, then on Ask before merging, then on Decision cards, where the right arrow chooses
+        // place changes can go, on Ask before merging, on the merge notes' info mark and their switch, which Return
+        // turns off (the approved plan for issue #1391), then on Decision cards, where the right arrow chooses
         // Recommend defaults; one more Down rests on Rigor, where it chooses Careful. The places are counted from the
         // page, since the computer offers batched pull requests only while that runbook is on.
         let cards = app.segmentedControls["project-decision-cards"]
         XCTAssertTrue(cards.buttons["Ask me"].isSelected, app.debugDescription)
         let places = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "project-delivery-")).count
-        for _ in 0..<(places + 2) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        let notes = app.switches["project-merge-notes"]
+        XCTAssertEqual(notes.value as? String, "1", "Merge notes start on")
+        for _ in 0..<(places + 3) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        app.typeKey(XCUIKeyboardKey.return.rawValue, modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in notes.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await settingsKeeps("projects.phone-website.mergeNotes", "false")
+        let explains = app.buttons["project-merge-notes-info"]
+        tapOnPhone(explains, repeatDiscarded: false)
+        let explained = app.staticTexts["project-merge-notes-words"]
+        XCTAssertTrue(explained.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(explained.label.contains("On, work that merges on its own"), explained.label)
+        XCTAssertTrue(explained.label.contains("Off, it leaves none"), explained.label)
+        picture("settings-project-merge-notes")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)).tap()
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !explained.exists }, object: nil, timeout: 10), .completed, app.debugDescription)
+        waitUntilEnabled(cards)
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
         let recommend = cards.buttons["Recommend defaults"]
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in recommend.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)

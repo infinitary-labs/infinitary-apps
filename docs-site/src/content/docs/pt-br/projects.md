@@ -245,6 +245,11 @@ Seu imediato também pode definir que uma tarefa seja mesclada sozinha ao começ
 Se você adicionar ou mudar uma diretriz enquanto uma mesclagem aprovada por uma delas ainda espera, o modelo lê de novo essa mesma versão: a mesclagem segue se uma diretriz ainda a permitir e, se não, espera por você, e a tarefa diz qual diretriz mudou.
 Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perguntar a você.
 
+**Mostrar uma nota quando o trabalho é mesclado por conta própria** fica ligado em todo projeto.
+Ligado, o trabalho mesclado sem o seu clique deixa uma nota sobre o que mudou.
+Desligado, não deixa nenhuma: a mesclagem aparece em **Atividade**, e o registro da tarefa guarda a nota.
+O que falha ou precisa de você continua chegando como cartão, assim como uma nota que o tripulante diz que você precisa ler.
+
 **Mesclagens precisam de revisão** liga sozinho quando as regras do projeto, ou a primeira solicitação de pull dele, mostram que uma mesclagem espera a revisão de uma pessoa, e você também pode ligar ou desligar.
 Enquanto está ligado, cada solicitação de pull abre como rascunho, e **Enviar para revisão** no cartão dela a marca como pronta para revisão.
 Se o serviço do projeto recusa rascunhos, a solicitação de pull não abre até você desligar esta opção.

@@ -981,6 +981,7 @@ export class CardStore {
     let actionId: string | undefined;
     let label: string | undefined;
     let by: PastCard["ending"]["by"];
+    let quietMerge = false;
     let answers: CardAnswer[] = [];
     let carried: PastCard["carried"];
     const parsedAnswers = row.answers_json
@@ -1014,6 +1015,7 @@ export class CardStore {
     } else if (closing?.kind === "exit") {
       how = closing.payload.reason;
       by = closing.actor;
+      quietMerge = closing.payload.quietMerge === true;
     } else if (row.chosen_action !== null) {
       // A card saved without its closing observation reads its ending off
       // the row (`rowEnding`), never off the spelling of its action alone.
@@ -1058,6 +1060,7 @@ export class CardStore {
         ...(label ? { label } : {}),
         ...(labelSaid ? { labelSaid } : {}),
         ...(by ? { by } : {}),
+        ...(quietMerge ? { quietMerge: true as const } : {}),
       },
       answers,
       ...(carried ? { carried } : {}),
@@ -1312,6 +1315,11 @@ export class CardStore {
 
   seenCards(taskId: string): { cardId: string; at: number }[] {
     return this.evidence.seenCards(taskId);
+  }
+
+  /** The task's newest story note a quiet merge closed unshown (`CardRelease.closeUnshown`). */
+  quietNote(taskId: string): string | undefined {
+    return this.evidence.quietNote(taskId);
   }
 
   offer(

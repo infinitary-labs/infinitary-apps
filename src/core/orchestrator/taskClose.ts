@@ -176,6 +176,11 @@ export class TaskClosing {
     this.closingSentences.delete(taskId);
   }
 
+  /** When the task's change merged leaving no note, for what the first mate is told of it. */
+  quietMergeAt(taskId: string): number | undefined {
+    return this.host.quietMergeAt?.(taskId);
+  }
+
   /** The sentence a close takes; never a captain's, whose click carries none. */
   private takeClosingSentence(taskId: string, actor: TaskClose["actor"]): string | undefined {
     const sentence = this.closingSentences.get(taskId);
@@ -276,6 +281,9 @@ export class TaskClosing {
       this.host.cards.closedByCaptain(record.id).some(toldOutcome)
     )
       return;
+    // Its repository's merge notes are off (docs/card-authoring.md, "Merge
+    // notes turned off"): the sentence stays on the task's record.
+    if (outcome === "merged" && this.quietMergeAt(record.id) !== undefined) return;
     const closed = this.host.tasks.get(record.id) ?? record;
     const prUrl = closed.delivery?.prUrl;
     const prNumber = closed.delivery?.prNumber;

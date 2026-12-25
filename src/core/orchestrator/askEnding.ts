@@ -56,6 +56,12 @@ export type AskEndingHost = {
    * its turn, or its answer waits unread on the lane. Absent, none does.
    */
   commandOpen?: (askId: string) => boolean;
+  /**
+   * When a task's change merged leaving no note, and the story note that
+   * merge closed unshown (`StoryNoteReads.quietMergeAt`). Absent, every
+   * merge leaves its note.
+   */
+  quietMerge?: (taskId: string) => { at: number; cardId?: string } | undefined;
 };
 
 /** One message's thread: the message and the work it caused. */
@@ -147,6 +153,7 @@ export function askEndingOf(
   answeredOn?: (requestId: string) => string | undefined,
   pendingReply?: (cardId: string) => number | undefined,
   commandOpen?: (askId: string) => boolean,
+  quietMerge?: AskEndingHost["quietMerge"],
 ): AskEnding {
   return new AskEnding({
     tasks,
@@ -158,6 +165,7 @@ export function askEndingOf(
     ...(answeredOn ? { answeredOn } : {}),
     ...(pendingReply ? { pendingReply } : {}),
     ...(commandOpen ? { commandOpen } : {}),
+    ...(quietMerge ? { quietMerge } : {}),
   });
 }
 
@@ -437,7 +445,25 @@ export class AskEnding {
     const spoken = entries.some((entry) => entry.outcome === "action" && entry.kind === "spoken");
     if (spoken && !this.ownWork(thread).some((task) => task.startedAt !== null))
       return { kind: "accepted", cardId: null };
+    const quiet = this.quietAnswer(thread);
+    if (quiet) return { kind: "accepted", cardId: quiet.cardId ?? null };
     return { kind: "missing" };
+  }
+
+  /**
+   * The newest merge of the thread's own work since its message that left no
+   * note (docs/card-authoring.md, "Merge notes turned off"): the captain
+   * turned those notes off, so the merge answers as its note would have.
+   */
+  quietAnswer(thread: AskThread): { taskId: string; at: number; cardId?: string } | undefined {
+    const { quietMerge } = this.host;
+    if (!quietMerge) return undefined;
+    return this.ownWork(thread)
+      .flatMap((task) => {
+        const merge = quietMerge(task.id);
+        return merge && merge.at >= thread.ask.at ? [{ taskId: task.id, ...merge }] : [];
+      })
+      .sort((a, b) => b.at - a.at)[0];
   }
 
   /**
@@ -554,7 +580,7 @@ export class AskEnding {
       if (ask.crewmateAskedAt !== null) continue;
       if (this.waitsOnOther(thread, taskId) || this.acceptance(thread) || this.waitingCard(thread))
         continue;
-      if (this.seenAnswer(thread)) continue;
+      if (this.seenAnswer(thread) || this.quietAnswer(thread)) continue;
       asked.push(thread);
     }
     for (const thread of asked) this.host.tasks.capture.markCrewmateAsked(thread.ask.id);
@@ -690,13 +716,20 @@ export class AskEnding {
         ? { kind: "quiet" }
         : { kind: "note", answering: false };
     }
-    if (ask.answeredAt !== null || ask.delivery === "unresolved") return { kind: "quiet" };
+    const quiet = this.quietAnswer(thread);
+    // Answered by a merge that left neither note nor card: other work of the
+    // message still tells its own outcome, as beside any answer.
+    const byQuietMerge = quiet !== undefined && quiet.at <= (ask.answeredAt ?? 0);
+    if (ask.answeredAt !== null ? !byQuietMerge : ask.delivery === "unresolved")
+      return { kind: "quiet" };
     if (this.waitsOnOther(thread, taskId)) return { kind: "quiet" };
     const waiting = this.waitingCard(thread);
     if (waiting && this.cardTask(waiting) === taskId)
       return { kind: "revise", card: waiting, open: true };
     if (this.seenAnswer(thread)) return { kind: "quiet" };
-    // A card of other work up for the message stays its answer.
-    return { kind: "note", answering: waiting === undefined };
+    // Its own merge left no note, so nothing later on it raises one either.
+    if (quiet?.taskId === taskId) return { kind: "quiet" };
+    // A card of other work up for the message, or its merge that left no note, stays its answer.
+    return { kind: "note", answering: waiting === undefined && !quiet };
   }
 }

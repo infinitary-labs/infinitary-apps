@@ -3680,6 +3680,7 @@
 "pastEndingFirstmateChose" = "Thuyền phó của bạn đã chọn %1$@";
 "pastEndingHostWithdrawal" = "Ứng dụng đã gỡ xuống";
 "pastEndingPutOffByReply" = "Đã hoãn theo trả lời của bạn";
+"pastEndingQuietMerge" = "Không hiện: ghi chú cho công việc tự động gộp đang tắt";
 "pastEndingSettledByReply" = "Đã chốt theo trả lời của bạn";
 "pastEndingTaskRetired" = "Đã gỡ xuống khi tác vụ kết thúc";
 "pastEndingUnknown" = "Đã đóng";
@@ -7933,6 +7934,8 @@
 "settingsProjectsIntegrationsNone" = "Không có. Công việc của dự án chỉ dùng được các kết nối đặt Tất cả dự án.";
 "settingsProjectsIntro" = "Thêm dự án tại đây hoặc nhờ thuyền phó, và mở một dự án để chỉnh cách vận hành. Mỗi dòng chỉ nêu những điểm khác với dự án mới: mặc định dự án mới được đề xuất dưới dạng pull request tại nơi lưu trữ, chờ bạn đồng ý trước khi gộp, dùng Độ kỹ lưỡng Mặc định và chạy trên máy tính được chọn tự động.";
 "settingsProjectsLabel" = "Dự án";
+"settingsProjectsMergeNotes" = "Hiện ghi chú khi công việc tự động gộp";
+"settingsProjectsMergeNotesDescription" = "Bật: công việc tự động gộp để lại cho bạn ghi chú về những gì đã thay đổi. Tắt: không để lại ghi chú nào, lần gộp hiện trong Hoạt động và trên tác vụ của nó. Việc bị lỗi hoặc cần đến bạn luôn đến dưới dạng thẻ.";
 "settingsProjectsMoveChoose" = "Chọn một dự án";
 "settingsProjectsMoveConfirm" = "Di chuyển";
 "settingsProjectsMoveFailed" = "Không thể di chuyển kho lưu trữ này.";

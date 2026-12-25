@@ -230,8 +230,10 @@ export const REVERSE_MIGRATION_66 = `${REVERSE_USAGE_REQUEST_FACTS}
 `;
 /** Migration 65's live attachment, undone: the `cards` column. */
 export const REVERSE_MIGRATION_65 = "ALTER TABLE cards DROP COLUMN attachment_json;\n";
-/** A project's saved batch controls (docs/forge.md, "Batch controls"), the newest project column, undone first. */
-export const REVERSE_PROJECT_BATCH_ASKS = "ALTER TABLE repos DROP COLUMN batch_asks_json;\n";
+/** Whether a repository leaves merge notes (docs/card-authoring.md, "Merge notes turned off"), the newest project column, undone first. */
+export const REVERSE_PROJECT_MERGE_NOTES = "ALTER TABLE repos DROP COLUMN merge_notes;\n";
+/** A project's saved batch controls (docs/forge.md, "Batch controls"), undone after the later merge notes. */
+export const REVERSE_PROJECT_BATCH_ASKS = `${REVERSE_PROJECT_MERGE_NOTES}ALTER TABLE repos DROP COLUMN batch_asks_json;\n`;
 /** The code-host account a project uses (docs/forge.md, "Several accounts on one host"), undone after the later batch controls. */
 export const REVERSE_PROJECT_FORGE_ACCOUNT = `${REVERSE_PROJECT_BATCH_ASKS}ALTER TABLE repos DROP COLUMN forge_account;\n`;
 /** A project's working branch, undone after the later code-host account. */

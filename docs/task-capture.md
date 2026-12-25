@@ -278,6 +278,9 @@ A card speaks only for its own task: the close line or merge line is written onl
 - An answering card of the closed task that is up is revised.
 - When the message's answer, accepted or up, is a card of other work, that card keeps its words: a drop, merge or release with the first mate's sentence goes up as the task's own closing note, not marked as the answer, when no card of the task is on the stack; a finish puts up nothing.
 - An answer the captain saw puts up nothing.
+- A merge that left no note because its project's merge notes are off (`docs/card-authoring.md`, "Merge notes turned off") puts up nothing and ends the message where nothing else answers it, running or up (`AskEnding.quietAnswer`): the message reads accepted, on the closed note's past card where there was one.
+  A crewmate is then not asked for an answering card, and a notice raised before the merge comes down.
+  Other work of the message still tells its own outcome, on a note not marked as the answer.
 - Otherwise the app's one closing note goes up, marked as the answer.
 - Work no message of the captain's covers, such as work the fleet started, puts up a note only when it merged or released and nothing of the task is on the stack.
 

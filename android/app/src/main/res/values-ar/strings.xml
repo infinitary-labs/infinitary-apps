@@ -4819,6 +4819,7 @@
     <string name="pastEndingFirstmateChose">اختار نائب القبطان %1$s</string>
     <string name="pastEndingHostWithdrawal">أزالها التطبيق</string>
     <string name="pastEndingPutOffByReply">أجّلها ردّك</string>
+    <string name="pastEndingQuietMerge">لم تُعرض: ملاحظات العمل الذي يُدمج تلقائيًا متوقفة</string>
     <string name="pastEndingSettledByReply">حسمه ردّك</string>
     <string name="pastEndingTaskRetired">أُزيلت عند انتهاء المهمة</string>
     <string name="pastEndingUnknown">أُغلقت</string>
@@ -10280,6 +10281,8 @@
     <string name="settingsProjectsIntegrationsNone">لا شيء. لا يصل عمله إلا إلى الاتصالات المضبوطة على كل المشاريع.</string>
     <string name="settingsProjectsIntro">أضف مشروعًا هنا أو اطلب ذلك من نائب القبطان، وافتح مشروعًا لتغيير طريقة عمله. لا يذكر الصف إلا ما يختلف عن المشروع الجديد، الذي يُقدَّم كطلبات سحب حيث يُستضاف، وينتظر كلمتك قبل الدمج، ويأخذ العناية الافتراضية، ويعمل على حاسوب يُختار تلقائيًا.</string>
     <string name="settingsProjectsLabel">المشاريع</string>
+    <string name="settingsProjectsMergeNotes">إظهار ملاحظة عندما يُدمج العمل تلقائيًا</string>
+    <string name="settingsProjectsMergeNotesDescription">عند التفعيل، يترك لك العمل الذي يُدمج تلقائيًا ملاحظة بما تغيّر. عند الإيقاف، لا يترك أي ملاحظة: يظهر الدمج في النشاط وفي مهمته. وفي الحالتين، يصلك كل ما يفشل أو يحتاج إليك كبطاقة.</string>
     <string name="settingsProjectsMoveChoose">اختر مشروعًا</string>
     <string name="settingsProjectsMoveConfirm">نقل</string>
     <string name="settingsProjectsMoveFailed">تعذّر نقل هذا المستودع.</string>

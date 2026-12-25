@@ -4109,6 +4109,7 @@
     <string name="pastEndingFirstmateChose">你的大副选择了 %1$s</string>
     <string name="pastEndingHostWithdrawal">已被应用撤下</string>
     <string name="pastEndingPutOffByReply">已按你的回复推迟</string>
+    <string name="pastEndingQuietMerge">未显示：自动合并的便笺已关闭</string>
     <string name="pastEndingSettledByReply">已按你的回复定下</string>
     <string name="pastEndingTaskRetired">任务结束时已撤下</string>
     <string name="pastEndingUnknown">已关闭</string>
@@ -8815,6 +8816,8 @@
     <string name="settingsProjectsIntegrationsNone">没有。它的工作只能使用“用于”为所有项目的连接。</string>
     <string name="settingsProjectsIntro">在这里添加项目或询问你的大副，打开一个项目即可更改它的工作方式。每一行只显示与新项目不同的设置；新项目默认在项目托管处以拉取请求提交、合并前等你确认、使用默认把关，并在自动选择的电脑上运行。</string>
     <string name="settingsProjectsLabel">项目</string>
+    <string name="settingsProjectsMergeNotes">工作自动合并时显示便笺</string>
+    <string name="settingsProjectsMergeNotesDescription">开启时，自动合并的工作会留一张便笺，告诉你改了什么。关闭时不留便笺，合并会显示在动态和它的任务中。失败的事或需要你处理的事，无论开关都会以卡片送达。</string>
     <string name="settingsProjectsMoveChoose">选择项目</string>
     <string name="settingsProjectsMoveConfirm">移动</string>
     <string name="settingsProjectsMoveFailed">无法移动这个仓库。</string>

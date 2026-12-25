@@ -4393,6 +4393,7 @@
     <string name="pastEndingFirstmateChose">Tu primer oficial eligió %1$s</string>
     <string name="pastEndingHostWithdrawal">Retirada por la app</string>
     <string name="pastEndingPutOffByReply">Pospuesta por tu respuesta</string>
+    <string name="pastEndingQuietMerge">No se mostró: las notas del trabajo que se fusiona por su cuenta están desactivadas</string>
     <string name="pastEndingSettledByReply">Resuelta por tu respuesta</string>
     <string name="pastEndingTaskRetired">Retirada al terminar la tarea</string>
     <string name="pastEndingUnknown">Cerrada</string>
@@ -9401,6 +9402,8 @@
     <string name="settingsProjectsIntegrationsNone">Ninguna. Su trabajo solo llega a conexiones en Todos los proyectos.</string>
     <string name="settingsProjectsIntro">Agrega un proyecto aquí o pídeselo a tu primer oficial, y abre uno para cambiar cómo funciona. Una fila solo indica lo que difiere de un proyecto nuevo, que se ofrece como solicitudes de incorporación de cambios donde se aloja, espera tu palabra antes de fusionar, usa el cuidado Predeterminado y se ejecuta en una computadora elegida automáticamente.</string>
     <string name="settingsProjectsLabel">Proyectos</string>
+    <string name="settingsProjectsMergeNotes">Mostrar una nota cuando el trabajo se fusiona por su cuenta</string>
+    <string name="settingsProjectsMergeNotesDescription">Activado: el trabajo que se fusiona por su cuenta te deja una nota con lo que cambió. Desactivado: no deja ninguna, y la fusión aparece en Actividad y en su tarea. Lo que falla o te necesita llega como tarjeta en ambos casos.</string>
     <string name="settingsProjectsMoveChoose">Elige un proyecto</string>
     <string name="settingsProjectsMoveConfirm">Mover</string>
     <string name="settingsProjectsMoveFailed">No se pudo mover este repositorio.</string>

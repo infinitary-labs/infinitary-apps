@@ -4535,6 +4535,7 @@
     <string name="pastEndingFirstmateChose">Ваш старпом выбрал: %1$s</string>
     <string name="pastEndingHostWithdrawal">Снята приложением</string>
     <string name="pastEndingPutOffByReply">Отложено вашим ответом</string>
+    <string name="pastEndingQuietMerge">Не показана: заметки о работе, которая сливается сама, выключены</string>
     <string name="pastEndingSettledByReply">Решено вашим ответом</string>
     <string name="pastEndingTaskRetired">Снята, когда задача завершилась</string>
     <string name="pastEndingUnknown">Закрыта</string>
@@ -9694,6 +9695,8 @@
     <string name="settingsProjectsIntegrationsNone">Нет. Работа проекта обращается только к подключениям с вариантом «Все проекты».</string>
     <string name="settingsProjectsIntro">Добавьте проект здесь или попросите об этом старпома. Откройте проект, чтобы изменить, как он работает. В строке проекта указано только то, что настроено иначе, чем у нового: изменения нового проекта предлагаются пул-реквестами там, где он размещён, ждут вашего слова перед слиянием, проверяются с тщательностью «Стандартно», а сам проект работает на автоматически выбранном компьютере.</string>
     <string name="settingsProjectsLabel">Проекты</string>
+    <string name="settingsProjectsMergeNotes">Показывать заметку, когда работа сливается сама</string>
+    <string name="settingsProjectsMergeNotesDescription">Включено: работа, которая слилась сама, оставляет вам заметку о том, что изменилось. Выключено: заметки нет, а слияние видно в разделе «Активность» и в его задаче. Всё, что не удалось или требует вас, в любом случае приходит карточкой.</string>
     <string name="settingsProjectsMoveChoose">Выберите проект</string>
     <string name="settingsProjectsMoveConfirm">Переместить</string>
     <string name="settingsProjectsMoveFailed">Не удалось переместить этот репозиторий.</string>

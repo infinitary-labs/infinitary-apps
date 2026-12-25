@@ -3680,6 +3680,7 @@
 "pastEndingFirstmateChose" = "일등항해사가 %1$@을(를) 골랐어요";
 "pastEndingHostWithdrawal" = "앱이 내림";
 "pastEndingPutOffByReply" = "선장님의 답장으로 미룸";
+"pastEndingQuietMerge" = "표시하지 않음: 알아서 병합된 작업의 알림이 꺼져 있음";
 "pastEndingSettledByReply" = "선장님의 답장으로 정해졌어요";
 "pastEndingTaskRetired" = "작업이 끝나면서 내림";
 "pastEndingUnknown" = "닫힘";
@@ -7935,6 +7936,8 @@
 "settingsProjectsIntegrationsNone" = "없습니다. 작업은 사용 범위가 모든 프로젝트인 연결만 쓸 수 있습니다.";
 "settingsProjectsIntro" = "여기서 프로젝트를 추가하거나 일등항해사에게 부탁하고, 프로젝트를 열어 작동 방식을 바꾸세요. 각 행에는 새 프로젝트와 다르게 설정된 것만 표시돼요. 새 프로젝트는 프로젝트가 있는 곳에 끌어오기 요청으로 올라가고, 병합 전에 선장님의 말을 기다리고, 기본 주의 수준을 쓰며, 자동으로 고른 컴퓨터에서 실행돼요.";
 "settingsProjectsLabel" = "프로젝트";
+"settingsProjectsMergeNotes" = "작업이 알아서 병합되면 알림 보기";
+"settingsProjectsMergeNotesDescription" = "켜면 알아서 병합된 작업이 무엇이 바뀌었는지 알림을 남겨요. 끄면 알림을 남기지 않고, 병합은 활동과 해당 작업에 표시돼요. 실패했거나 선장님이 필요한 일은 어느 쪽이든 카드로 와요.";
 "settingsProjectsMoveChoose" = "프로젝트 선택";
 "settingsProjectsMoveConfirm" = "옮기기";
 "settingsProjectsMoveFailed" = "이 저장소를 옮길 수 없어요.";

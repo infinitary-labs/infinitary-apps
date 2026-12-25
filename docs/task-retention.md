@@ -347,8 +347,11 @@ A job the captain asked to keep writes in its own kept folder, never here (`docs
 
 On a computer that runs work, a command's long output goes to `command-output/` in its task's own folder (`JobRowStore.outputDir`, which `PlacedTasks` answers).
 It goes with that folder when the home purges the task, at once or when the computer is next in reach, and with the task's other leftovers a week after a close.
+It is never kept apart with working files kept longer than a week.
 A folder that stays because its unmerged work has nowhere to go at home keeps its output too (`docs/helper.md`, "Leftovers").
-Earlier versions wrote it to `infinitary-overflow` in the system's temporary folder, under names that say no task, so each start of the work there removes what they left (`removeEarlierCommandOutput`).
+Earlier versions wrote it to `infinitary-overflow` in the system's temporary folder,
+under names that say no task,
+so each start of the work there removes what they left (`removeEarlierCommandOutput`).
 
 `src/core/dispatcher.purge.test.ts` runs the purge over the kinds of file,
 and `src/core/jobs/jobManager.test.ts` every kind of command that can outlive its task.

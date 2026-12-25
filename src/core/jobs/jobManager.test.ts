@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
 import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -495,6 +495,10 @@ describe("JobManager (R2: the exit is the wake)", () => {
       const cwd = scratchDir("infinitary-job-in-limit-");
       const other = scratchDir("infinitary-job-in-limit-other-");
       const { jobs, exits, db } = manager();
+      // A failed assertion leaves no program waiting behind it.
+      onTestFinished(() => {
+        for (const dir of [cwd, other]) writeFileSync(join(dir, "ended"), "");
+      });
       // A program in a group of its own, as a heavy run takes its place in.
       const below = [
         "import os, time",
@@ -505,7 +509,7 @@ describe("JobManager (R2: the exit is the wake)", () => {
       ].join("\n");
       const command = [
         "trap '' TERM",
-        `python3 -c "${below}" &`,
+        `{ python3 -c "${below}" & }`,
         "until [ -e below-started ]; do sleep 0.05; done",
         "touch started",
         "until [ -e ended ]; do sleep 0.05; done",

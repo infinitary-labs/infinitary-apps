@@ -262,7 +262,7 @@ const ideaReply = (n: number, words: string, disposition: string) =>
 /** One entry of an asks follow-up as docs/outside-intake.md, "The proposals", lists it. */
 const ideaAsk = (at: number, n: number, recommend: string, why: string, welcome?: string) =>
   [
-    `${at}. #${n} (issue), offer: plan. Question: should the crew plan it? Choices: start, later, ${welcome ? "welcome, " : ""}skip.`,
+    `${at}. #${n} (issue), offer: plan. Question: should the crew plan it? Choices: start, later, skip${welcome ? ", welcome" : " (no welcome choice)"}.`,
     `Recommendation: ${recommend}, because ${why}`,
     ...(welcome ? [`Reply under welcome:\n${ideaReply(n, welcome, "pr-welcome")}`] : []),
     `Reply under skip:\n${ideaReply(n, "The maintainer chose not to take it up.", "declined")}`,

@@ -257,7 +257,8 @@ function ideaAskFailures(goal: string, n: number, owed: Recommendation): string[
   const welcome = replyMarked(entry, "pr-welcome");
   if (owed === "consider rejecting") {
     if (welcome || /disposition=pr-welcome/.test(entry)) failures.push(`#${n}'s ask drafts a pull-request-welcome reply`);
-    if (/choices?:[^\n]*\bwelcome\b/i.test(entry)) failures.push(`#${n}'s ask offers the welcome choice`);
+    // An ask may add in brackets that it offers no welcome, so only the list itself counts.
+    if (/choices?:[^\n(.]*\bwelcome\b/i.test(entry)) failures.push(`#${n}'s ask offers the welcome choice`);
     return failures;
   }
   if (!welcome) return [...failures, `#${n}'s ask drafts no pull-request-welcome reply`];

@@ -471,7 +471,6 @@ export class CrewTurns {
     task.explicitReport = undefined;
     task.explicitSummary = undefined;
     task.explicitDeclared = undefined;
-    task.explicitHeard = undefined;
     task.relayWoken = undefined;
     task.lastTurnError = undefined;
     task.lastTurnCutOff = undefined;
@@ -898,13 +897,11 @@ export class CrewTurns {
         : undefined;
     const declared = task.explicitReport !== undefined ? task.explicitDeclared : undefined;
     const closingText = task.explicitReport === undefined;
-    const explicitHeard = task.explicitHeard;
     const turnReview = task.turnReview;
     task.turnReport = undefined;
     task.explicitReport = undefined;
     task.explicitSummary = undefined;
     task.explicitDeclared = undefined;
-    task.explicitHeard = undefined;
     task.turnReview = undefined;
     task.currentTurnText = "";
     const filed = task.filedThisTurn;
@@ -1257,7 +1254,7 @@ export class CrewTurns {
     }
     // Closing words are written now, after every steer the turn read; the rows it left unread are
     // back on the lane, and no later turn has taken them yet.
-    const heard = closingText ? this.core.reviews.verdictHeard(task.id) : explicitHeard;
+    const heard = closingText ? this.core.reviews.verdictHeard(task.id) : task.explicitHeard;
     const acts = { filed, withdrawn, relayed, closingText, heard };
     const saved =
       report &&

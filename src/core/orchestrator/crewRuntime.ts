@@ -266,7 +266,10 @@ export type TaskRuntime = {
   explicitSummary?: string;
   /** What `explicitReport` declared about whose turn follows it (FI3-435). */
   explicitDeclared?: ReportDeclaration;
-  /** The review verdict its crewmate knew when it wrote `explicitReport` (`Reviews.verdictHeard`). */
+  /**
+   * The review verdict its crewmate knew at its newest report call (`Reviews.verdictHeard`): each
+   * call sets it, and it is read only for a turn that made one, so no turn has to clear it.
+   */
   explicitHeard?: number;
   /**
    * The relay this turn already woke the first mate for, when its report

@@ -20,8 +20,11 @@ export type TurnActs = {
   withdrawn: TaskRuntime["withdrawnThisTurn"];
   /** The relay this turn already woke the first mate for (`TaskRuntime.relayWoken`). */
   relayed?: RelayWoken;
-  /** The review verdict the crewmate knew when it wrote the report (`Reviews.verdictHeard`). */
-  heard: number | undefined;
+  /**
+   * The review verdict the crewmate knew when it wrote the report (`Reviews.verdictHeard`). A
+   * relay sent mid-turn names none: its report call just kept it (`TaskRuntime.explicitHeard`).
+   */
+  heard?: number | undefined;
   /**
    * The report is the turn's closing text: the crewmate made no report
    * call this turn (INF-4667's finding 2).
@@ -193,7 +196,7 @@ export class ReportSorting {
   reportWake(
     task: TaskRuntime,
     report: string,
-    { filed, withdrawn, closingText, heard }: TurnActs,
+    { filed, withdrawn, closingText }: TurnActs,
     declared: ReportDeclaration | undefined,
     pending = false,
     returned?: ReviewReturn,
@@ -245,7 +248,7 @@ export class ReportSorting {
           ? (this.core.reviews.answerReturn(
               record,
               this.answers(task.id, declared, closingText === true),
-              heard,
+              task.explicitHeard,
             ) ?? "none")
           : "none"),
     };

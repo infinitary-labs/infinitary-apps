@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "summary-limits",
+      "reason": "Internal: first-mate Pi sessions wait at least ten minutes between threshold summaries, re-arm only under a 75% low-water mark, clear old tool-result text before a summary, and skip a summary when no new content arrived. This reduces compaction and prompt-cache spend; no screen changes."
+    }
+  ]
+}

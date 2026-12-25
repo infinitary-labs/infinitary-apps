@@ -135,14 +135,7 @@ class PhoneSession(
     private val _taskBoard = MutableStateFlow<PhoneBoard?>(null)
     val taskBoard: StateFlow<PhoneBoard?> = _taskBoard.asStateFlow()
     private var syncedBoard: PhoneBoard? = null
-    private val _homeListsAsks = MutableStateFlow(false)
-    /** Whether the computer has Your asks' read, which gives the Tasks tab its switch (docs/ios.md, "Your asks"). */
-    val homeListsAsks: StateFlow<Boolean> = _homeListsAsks.asStateFlow()
-    private val _taskAsks = MutableStateFlow<PhoneTaskAsks?>(null)
-    /** Your asks' last answer, kept while Your asks is away so it draws at once on return. */
-    val taskAsks: StateFlow<PhoneTaskAsks?> = _taskAsks.asStateFlow()
-    /** Moves when the computer says the answer changed with no board push saying so. */
-    private var asksMoved = 0
+    val asks = PhoneSessionAsks({ read -> follow(PhoneSessionAsks.POLL_MS, read) }, { read(PhoneRequest.`asks`.raw) }, { listOf(reaches, syncedBoard?.seq ?: -1) }, { _mac.value.name })
     private val _intents = MutableStateFlow<List<PhoneIntent>>(emptyList())
     /** The person's changes still waiting on the computer, which the task record draws over its own read. */
     val intents: StateFlow<List<PhoneIntent>> = _intents.asStateFlow()
@@ -425,23 +418,6 @@ class PhoneSession(
 
     /** A screen owns the lifetime; actual contact, not the patience-delayed wording, owns every restart. */
     suspend fun follow(pollMs: Long? = null, read: suspend () -> Unit) = followers.follow(pollMs, read)
-
-    /**
-     * Reads Your asks while its caller shows it: at each reach, then at most every two seconds while the board or the
-     * computer's own word says it moved, which is as often as the computer builds a new answer.
-     */
-    suspend fun followAsks() {
-        var answered: List<Int>? = null
-        follow(pollMs = ASKS_POLL_MS) {
-            val current = listOf(reaches, syncedBoard?.seq ?: -1, asksMoved)
-            if (!_homeListsAsks.value || current == answered) return@follow
-            val answer = try {
-                PhoneTaskAsks.read(read(PhoneRequest.`asks`.raw), _mac.value.name)
-            } catch (error: CancellationException) { throw error } catch (_: Exception) { return@follow }
-            answered = current
-            if (_taskAsks.value?.seq != answer.seq) _taskAsks.value = answer
-        }
-    }
 
     private var reaches = 0
     private val _reachCount = MutableStateFlow(0)
@@ -882,9 +858,8 @@ class PhoneSession(
         val folded = major >= PhoneContract.foldedInto16Since
         sceneObservations = major >= PhoneContract.sceneObservationsSince || PhoneContract.sceneObservations in changes
         cardNotes = folded || PhoneContract.cardAnnotations in changes
-        _homeListsAsks.value = PhoneContract.taskAsksRead in changes
         homeLeavesClosed = folded || PhoneContract.boardWithoutClosed in changes
-        closedRowsWanted = false
+        closedRowsWanted = false; asks.welcomed(changes)
         homeHearsWhileReading = folded || PhoneContract.messagesWhileReading in changes
         homeHoldsTranscripts = PhoneContract.crewmateTranscriptHeld in changes
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
@@ -1029,6 +1004,7 @@ class PhoneSession(
 
     private suspend fun event(event: JsonElement, replayed: Boolean, holding: Boolean, socket: PhoneSocket, feedChanged: Boolean) {
         val type = event["type"].text ?: return
+        asks.heard(type)
         if (type == "firstmate_state") event["busy"].bool?.let { busy ->
             if (holding) held?.busy = busy else { _firstmateBusy.value = busy; _firstmateObserved.value = true }
             if (sceneObservations) supersede(PhoneRequest.`conversationState`.raw)
@@ -1037,7 +1013,6 @@ class PhoneSession(
             PhoneSceneSignal.read(event)?.let { _sceneSignals.tryEmit(it) }
             if (type == "firstmate_emote") event["emote"].text?.let { _emotes.tryEmit(it) }
         }
-        if (type == "task_asks") asksMoved += 1
         if (type == "user_turn" || type == "firstmate_reply") refresh(PhoneRequest.`lastTurn`.raw, socket)
         if (type == "open_card_shown" && !replayed) event["cardId"].text?.let(::show)
         // A closed card is read first, so Home finds it among the past cards when the show reaches it; the read runs off
@@ -1487,7 +1462,7 @@ class PhoneSession(
     private fun clearContent() {
         waitingReads.wake()
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
-        syncedBoard = null; _taskAsks.value = null
+        syncedBoard = null; asks.clear()
         attention.clear()
         _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null; _firstRun.value = null
         strip.clear()
@@ -1581,8 +1556,6 @@ class PhoneSession(
 
         /** Two missed heartbeats: In reach may stay this long on a quiet connection. */
         const val PATIENCE_MS = 20_000L
-
-        private const val ASKS_POLL_MS = 2_000L
         /** How long the phone waits on an answer before the silence counts, while a greeting or read is out. */
         const val ANSWER_WAIT_MS = 40_000L
         const val REOPEN_ANSWER_MS = 5_000L

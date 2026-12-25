@@ -119,10 +119,10 @@ class PhoneAskListTest {
         session.start(); runCurrent()
         computer.welcome(seq = 0, catchUp = "reload", changes = listOf(PhoneContract.taskAsksRead)); runCurrent()
         computer.answer(); runCurrent()
-        assertTrue(session.homeListsAsks.value)
-        backgroundScope.launch { session.followAsks() }
+        assertTrue(session.asks.offered.value)
+        backgroundScope.launch { session.asks.follow() }
         runCurrent(); computer.answer(); runCurrent()
-        assertEquals(listOf("ask-hours", "ask-map", "ask-rows", "ask-secrets"), session.taskAsks.value?.asks?.map { it.id }?.sorted())
+        assertEquals(listOf("ask-gone", "ask-hours", "ask-map", "ask-rows", "ask-secrets"), session.asks.answer.value?.asks?.map { it.id }?.sorted())
         advanceTimeBy(10_000); runCurrent()
         assertEquals("Nothing moved, so nothing is asked again", 1, asked(computer))
 
@@ -138,10 +138,10 @@ class PhoneAskListTest {
         session.start(); runCurrent()
         computer.welcome(seq = 0, catchUp = "reload"); runCurrent()
         computer.answer(); runCurrent()
-        backgroundScope.launch { session.followAsks() }
+        backgroundScope.launch { session.asks.follow() }
         advanceTimeBy(5_000); runCurrent()
         assertEquals(PhoneReach.InReach, session.reach.value)
-        assertFalse(session.homeListsAsks.value)
+        assertFalse(session.asks.offered.value)
         assertEquals(0, asked(computer))
     }
 }

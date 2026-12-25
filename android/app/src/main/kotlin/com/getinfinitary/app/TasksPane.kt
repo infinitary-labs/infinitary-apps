@@ -117,8 +117,8 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
     var expanded by rememberSaveable { mutableStateOf(setOf<String>()) }
     // Your asks: whether the switch is on it, and the asks whose done work is open. A computer without the read shows
     // Tasks, whatever the switch was on.
-    val asksOffered by session.homeListsAsks.collectAsState()
-    val asksRead by session.taskAsks.collectAsState()
+    val asksOffered by session.asks.offered.collectAsState()
+    val asksRead by session.asks.answer.collectAsState()
     var asksPicked by rememberSaveable { mutableStateOf(false) }
     var asksOpen by rememberSaveable { mutableStateOf(setOf<String>()) }
     val asksShown = asksOffered && asksPicked
@@ -153,7 +153,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
     val list = remember(board, cards, query, tag, earlier, focus.focus) {
         PhoneTaskList(board, cards, query, tag, earlier, focus.focus)
     }
-    LaunchedEffect(session, asksShown) { if (asksShown) session.followAsks() }
+    LaunchedEffect(session, asksShown) { if (asksShown) session.asks.follow() }
     // A board read again after a reconnect leaves its closed rows out at first, so the last whole reading stays until they
     // are in, rather than asks short of their done work.
     val lastAsks = remember(session) { arrayOfNulls<PhoneAskList>(1) }

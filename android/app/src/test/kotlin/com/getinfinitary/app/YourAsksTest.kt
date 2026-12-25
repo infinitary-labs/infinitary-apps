@@ -40,7 +40,7 @@ class YourAsksTest : PhoneScreenFixture() {
         val session = inReach(computer, dark = dark, changes = listOf(PhoneContract.taskAsksRead))
         compose.onNodeWithTag("tab-tasks").performClick()
         compose.onNodeWithTag("tasks-show-asks").performClick()
-        until { computer.answer(); session.taskAsks.value != null }
+        until { computer.answer(); session.asks.answer.value != null }
         compose.waitForIdle()
     }
 

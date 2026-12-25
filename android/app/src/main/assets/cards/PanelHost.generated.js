@@ -185235,6 +185235,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The connection keeps its own copy until you remove the connection.`;
   }
+  function secretsGiveNoAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يظهر «سماح» هنا؟ اضغطه في Infinitary على حاسوب نائب القبطان، أو حدِّث Infinitary على هذا الحاسوب.`;
+      case "cs":
+        return `Nevidíte tu Povolit? Stiskněte ho v aplikaci Infinitary na počítači prvního důstojníka, nebo aktualizujte aplikaci Infinitary na tomto počítači.`;
+      case "de":
+        return `Hier ist kein Erlauben zu sehen? Drücke es in Infinitary auf dem Computer deines ersten Offiziers, oder aktualisiere Infinitary auf diesem.`;
+      case "es":
+        return `¿No ves Permitir aquí? Púlsalo en Infinitary en la computadora del primer oficial, o actualiza Infinitary en esta.`;
+      case "fr":
+        return `Pas de bouton Autoriser ici ? Appuyez dessus dans Infinitary sur l’ordinateur du second, ou mettez Infinitary à jour sur celui-ci.`;
+      case "ja":
+        return `ここに「許可」が表示されませんか？一等航海士のコンピュータの Infinitary で押すか、このコンピュータの Infinitary を更新してください。`;
+      case "ko":
+        return `여기에 허용이 보이지 않나요? 일등항해사의 컴퓨터에 있는 Infinitary에서 누르거나, 이 컴퓨터의 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Nie widać tu przycisku Zezwól? Naciśnij go w Infinitary na komputerze pierwszego oficera albo zaktualizuj Infinitary na tym komputerze.`;
+      case "pt-BR":
+        return `Permitir não aparece aqui? Pressione-o no Infinitary no computador do imediato, ou atualize o Infinitary neste.`;
+      case "ru":
+        return `Здесь нет кнопки «Разрешить»? Нажмите её в Infinitary на компьютере старпома или обновите Infinitary на этом компьютере.`;
+      case "vi":
+        return `Không thấy Cho phép ở đây? Hãy nhấn nút đó trong Infinitary trên máy tính của thuyền phó, hoặc cập nhật Infinitary trên máy tính này.`;
+      case "zh-Hans":
+        return `这里没有“允许”？请在大副所在电脑上的 Infinitary 中按下，或在这台电脑上更新 Infinitary。`;
+      case "zh-Hant":
+        return `這裡沒有「允許」？請在大副所在電腦上的 Infinitary 按下，或在這台電腦上更新 Infinitary。`;
+      case "en-XA":
+        return `[Ñö Åļļöŵ ĥéŕé? Þŕéšš îţ îñ Îñƒîñîţáŕý öñ ţĥé ƒîŕšţ ɱáţé'š çöɱþûţéŕ, öŕ ûþðáţé Îñƒîñîţáŕý öñ ţĥîš öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No Allow here? Press it in Infinitary on the first mate's computer, or update Infinitary on this one.‬`;
+    }
+    return `No Allow here? Press it in Infinitary on the first mate's computer, or update Infinitary on this one.`;
+  }
+  function secretsGiveNoAllowUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يظهر «سماح» هنا؟ حدِّث Infinitary على هذا الحاسوب.`;
+      case "cs":
+        return `Nevidíte tu Povolit? Aktualizujte aplikaci Infinitary na tomto počítači.`;
+      case "de":
+        return `Hier ist kein Erlauben zu sehen? Aktualisiere Infinitary auf diesem Computer.`;
+      case "es":
+        return `¿No ves Permitir aquí? Actualiza Infinitary en esta computadora.`;
+      case "fr":
+        return `Pas de bouton Autoriser ici ? Mettez Infinitary à jour sur cet ordinateur.`;
+      case "ja":
+        return `ここに「許可」が表示されませんか？このコンピュータの Infinitary を更新してください。`;
+      case "ko":
+        return `여기에 허용이 보이지 않나요? 이 컴퓨터의 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Nie widać tu przycisku Zezwól? Zaktualizuj Infinitary na tym komputerze.`;
+      case "pt-BR":
+        return `Permitir não aparece aqui? Atualize o Infinitary neste computador.`;
+      case "ru":
+        return `Здесь нет кнопки «Разрешить»? Обновите Infinitary на этом компьютере.`;
+      case "vi":
+        return `Không thấy Cho phép ở đây? Hãy cập nhật Infinitary trên máy tính này.`;
+      case "zh-Hans":
+        return `这里没有“允许”？请在这台电脑上更新 Infinitary。`;
+      case "zh-Hant":
+        return `這裡沒有「允許」？請在這台電腦上更新 Infinitary。`;
+      case "en-XA":
+        return `[Ñö Åļļöŵ ĥéŕé? Ûþðáţé Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No Allow here? Update Infinitary on this computer.‬`;
+    }
+    return `No Allow here? Update Infinitary on this computer.`;
+  }
   function secretsGiveReplaces() {
     switch (currentLanguage()) {
       case "ar":
@@ -349142,6 +349212,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsGiveFailed,
     secretsGiveForgetHolds,
     secretsGiveKeep,
+    secretsGiveNoAllow,
+    secretsGiveNoAllowUpdate,
     secretsGiveReplaces,
     secretsGiveReplacesValue,
     secretsGiveSavedHeld,
@@ -357909,6 +357981,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsGiveFailed": ["connection", "name"],
     "secretsGiveForgetHolds": ["connections"],
     "secretsGiveKeep": [],
+    "secretsGiveNoAllow": [],
+    "secretsGiveNoAllowUpdate": [],
     "secretsGiveReplaces": [],
     "secretsGiveReplacesValue": ["variable"],
     "secretsGiveSavedHeld": ["connections"],

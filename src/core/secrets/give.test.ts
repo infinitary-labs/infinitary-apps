@@ -1,7 +1,7 @@
 import { sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
+import { type McpPolicy, NO_MCP_POLICY, policyEntryText } from "@shared/mcpPolicy";
 import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { SECRET_QUESTION_WORDS, SECRETS_WORDS } from "@shared/secrets";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -311,7 +311,7 @@ describe("handing a kept secret to a connection", () => {
     ).toMatchObject({ refused: "not-a-program" });
     h.policy.mcp = {
       ...NO_MCP_POLICY,
-      allowedMcpServers: [[{ serverCommand: ["/usr/bin/true"] }]],
+      allowedMcpServers: [[policyEntryText({ serverCommand: ["/usr/bin/true"] }) ?? ""]],
     };
     // The crew reads English whatever the captain's language, and never the captain's own sentence.
     expect(await refusal(to("Notes"))).toMatchObject({

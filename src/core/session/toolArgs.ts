@@ -5,6 +5,7 @@ import type { BoundTool } from "./tools";
 /** The JSON Schema subset the app's bound tools use, as typebox writes it. */
 export type JsonSchema = {
   type?: string | string[];
+  title?: string;
   description?: string;
   const?: string | number | boolean;
   enum?: string[];
@@ -109,10 +110,12 @@ export function zodShapeOf(schema: JsonSchema, at = "parameters"): Record<string
     Object.entries(schema.properties ?? {}).map(([name, property]) => {
       const base = zodOf(property, `${at}.${name}`);
       const optional = required.has(name) ? base : base.optional();
-      return [
-        name,
-        property.description !== undefined ? optional.describe(property.description) : optional,
-      ];
+      const { title, description } = property;
+      const words = {
+        ...(title !== undefined ? { title } : {}),
+        ...(description !== undefined ? { description } : {}),
+      };
+      return [name, Object.keys(words).length > 0 ? optional.meta(words) : optional];
     }),
   );
 }

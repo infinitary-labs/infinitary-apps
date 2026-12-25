@@ -13,6 +13,7 @@ A crewmate reads the same, and also the short title's room in `followup`'s templ
 
 Homes: the tasks verb's `showsWhenNeeded` (`src/core/axi/appToolRegistry.ts`), the `query` field (`src/core/pi/sqlTool.ts`), the refusal (`src/core/sql/sqlEngine.ts`), the `short_title` field (`src/core/pi/crewmateTaskTools.ts`) and the story's `risk` field (`src/shared/changePresentation.ts`).
 Each number is read from the constant its own check uses.
+A Claude session on typed tools now reads each field's schema title too, as a Pi one did (`zodShapeOf`, `src/core/session/toolArgs.ts`).
 A crewmate's fixed context grows by about 30 tokens on commands and the first mate's by about 25, counted as the budget tests count, characters over four; help and the refusal cost nothing until read.
 
 The altered served sentences, each marked:

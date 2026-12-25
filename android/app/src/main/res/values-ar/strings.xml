@@ -9859,12 +9859,12 @@
     <string name="settingsPanelsProjectWaiting">تغيّر مجلدها عند الإيداع %1$s في تغيير لم تدمجه أنت. تبقى النسخة التي أضفتها معروضة حتى تطبّق هذا التغيير.</string>
     <string name="settingsPanelsProjects">المشاريع</string>
     <string name="settingsPanelsProjectsLegend">إظهار %1$s في</string>
-    <string name="settingsPanelsProjectsOf">المشاريع التي تظهر فيها %1$s</string>
     <string name="settingsPanelsReset">إعادة التعيين إلى الافتراضي</string>
     <string name="settingsPanelsResetConfirm">تأكيد إعادة التعيين</string>
     <string name="settingsPanelsRightBottom">الشريط الأيمن، أسفل</string>
     <string name="settingsPanelsRightRail">الشريط الأيمن</string>
     <string name="settingsPanelsRightTop">الشريط الأيمن، أعلى</string>
+    <string name="settingsPanelsRowActions">إجراءات %1$s</string>
     <string name="settingsPanelsRunbookOnly">تأتي مع دليل تشغيل: أوقف الدليل لإزالتها</string>
     <string name="settingsPanelsRunbooks">أدلة التشغيل</string>
     <string name="settingsPanelsShow">إظهار %1$s</string>

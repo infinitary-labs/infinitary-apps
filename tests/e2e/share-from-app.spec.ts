@@ -16,6 +16,7 @@ import { STUB_LOGIN, seedGitHubSignIn } from "./githubStub";
 import { contributionHome } from "./homeFixtures";
 import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { resizeWindow } from "./layout";
+import { rowMenuButton, rowMenuItem } from "./panelRowMenu";
 import { seedPersonalWorkspace } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
@@ -156,12 +157,23 @@ test("Share on a panel's row publishes it on the click and says when it is live"
   const row = panelRow(page);
   await expect(row).toBeVisible({ timeout: 30_000 });
   // The app's own panels are not the person's to share.
-  await expect(page.locator('[data-panels-row="activity"] [data-share]')).toHaveCount(0);
+  const activity = page.locator('[data-panels-row="activity"]');
+  await rowMenuButton(activity).click();
+  await expect(rowMenuItem(activity, "projects")).toBeVisible();
+  await expect(rowMenuItem(activity, "share")).toHaveCount(0);
+  await page.keyboard.press("Escape");
   if (evidence) await regionShot(row, join(evidence, "share-panel-row.png"));
   await pressKey(row, "s");
   await expect(panelSaid(page)).toHaveText(m.listingShareStarted());
-  await shareButton(page, { kind: "panel", id: "tokyo-clock" }).click();
+  // The menu's own keys are the menu's: the row neither moves on nor collapses its panel.
+  await rowMenuButton(row).click();
+  if (evidence) await regionShot(page.getByRole("menu"), join(evidence, "share-panel-menu.png"));
+  await page.keyboard.press("ArrowDown");
+  await expect(rowMenuItem(row, "share")).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(panelSaid(page)).toHaveText(m.listingShareAlready());
+  await expect(row).toBeFocused();
+  await expect(row).toHaveAttribute("data-panels-state", "shown");
   if (evidence)
     await regionShot(
       page.locator('[data-panels-rail="right"]'),

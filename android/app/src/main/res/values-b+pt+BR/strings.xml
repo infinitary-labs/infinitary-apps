@@ -9016,12 +9016,12 @@
     <string name="settingsPanelsProjectWaiting">A pasta dele mudou no commit %1$s, em uma alteração que você não mesclou. A versão que você adicionou aparece até você aplicar esta alteração.</string>
     <string name="settingsPanelsProjects">Projetos</string>
     <string name="settingsPanelsProjectsLegend">Mostrar %1$s em</string>
-    <string name="settingsPanelsProjectsOf">Projetos em que %1$s aparece</string>
     <string name="settingsPanelsReset">Redefinir para o padrão</string>
     <string name="settingsPanelsResetConfirm">Confirmar redefinição</string>
     <string name="settingsPanelsRightBottom">Barra lateral direita, embaixo</string>
     <string name="settingsPanelsRightRail">Barra lateral direita</string>
     <string name="settingsPanelsRightTop">Barra lateral direita, em cima</string>
+    <string name="settingsPanelsRowActions">Ações de %1$s</string>
     <string name="settingsPanelsRunbookOnly">Vem com um manual: desative o manual para removê-lo</string>
     <string name="settingsPanelsRunbooks">Manuais</string>
     <string name="settingsPanelsShow">Mostrar %1$s</string>

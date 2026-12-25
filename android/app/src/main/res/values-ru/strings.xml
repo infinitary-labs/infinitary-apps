@@ -9297,12 +9297,12 @@
     <string name="settingsPanelsProjectWaiting">Его папка изменилась на коммите %1$s в изменении, которое вы не сливали. Добавленная вами версия показывается, пока вы не примените это изменение.</string>
     <string name="settingsPanelsProjects">Проекты</string>
     <string name="settingsPanelsProjectsLegend">Где показывать панель «%1$s»</string>
-    <string name="settingsPanelsProjectsOf">Проекты, где видна панель «%1$s»</string>
     <string name="settingsPanelsReset">Сбросить к исходным</string>
     <string name="settingsPanelsResetConfirm">Подтвердить сброс</string>
     <string name="settingsPanelsRightBottom">Правая колонка, внизу</string>
     <string name="settingsPanelsRightRail">Правая колонка</string>
     <string name="settingsPanelsRightTop">Правая колонка, вверху</string>
+    <string name="settingsPanelsRowActions">Действия панели «%1$s»</string>
     <string name="settingsPanelsRunbookOnly">Входит в руководство: чтобы удалить её, выключите руководство</string>
     <string name="settingsPanelsRunbooks">Руководства</string>
     <string name="settingsPanelsShow">Показать панель «%1$s»</string>

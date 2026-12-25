@@ -8735,12 +8735,12 @@
     <string name="settingsPanelsProjectWaiting">Sein Ordner hat sich bei %1$s in einer Änderung geändert, die du nicht zusammengeführt hast. Die Version, die du hinzugefügt hast, wird angezeigt, bis du diese Änderung übernimmst.</string>
     <string name="settingsPanelsProjects">Projekte</string>
     <string name="settingsPanelsProjectsLegend">%1$s anzeigen in</string>
-    <string name="settingsPanelsProjectsOf">Projekte, in denen %1$s erscheint</string>
     <string name="settingsPanelsReset">Auf Standard zurücksetzen</string>
     <string name="settingsPanelsResetConfirm">Zurücksetzen bestätigen</string>
     <string name="settingsPanelsRightBottom">Rechte Leiste, unten</string>
     <string name="settingsPanelsRightRail">Rechte Leiste</string>
     <string name="settingsPanelsRightTop">Rechte Leiste, oben</string>
+    <string name="settingsPanelsRowActions">Aktionen von %1$s</string>
     <string name="settingsPanelsRunbookOnly">Gehört zu einem Leitfaden: Schalte den Leitfaden aus, um es zu entfernen</string>
     <string name="settingsPanelsRunbooks">Leitfäden</string>
     <string name="settingsPanelsShow">%1$s anzeigen</string>

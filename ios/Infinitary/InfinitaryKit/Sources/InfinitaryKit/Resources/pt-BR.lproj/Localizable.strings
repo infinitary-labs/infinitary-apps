@@ -7608,12 +7608,12 @@
 "settingsPanelsProjectWaiting" = "A pasta dele mudou no commit %1$@, em uma alteração que você não mesclou. A versão que você adicionou aparece até você aplicar esta alteração.";
 "settingsPanelsProjects" = "Projetos";
 "settingsPanelsProjectsLegend" = "Mostrar %1$@ em";
-"settingsPanelsProjectsOf" = "Projetos em que %1$@ aparece";
 "settingsPanelsReset" = "Redefinir para o padrão";
 "settingsPanelsResetConfirm" = "Confirmar redefinição";
 "settingsPanelsRightBottom" = "Barra lateral direita, embaixo";
 "settingsPanelsRightRail" = "Barra lateral direita";
 "settingsPanelsRightTop" = "Barra lateral direita, em cima";
+"settingsPanelsRowActions" = "Ações de %1$@";
 "settingsPanelsRunbookOnly" = "Vem com um manual: desative o manual para removê-lo";
 "settingsPanelsRunbooks" = "Manuais";
 "settingsPanelsShow" = "Mostrar %1$@";

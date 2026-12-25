@@ -9297,12 +9297,12 @@
     <string name="settingsPanelsProjectWaiting">Jego folder zmienił się w wersji %1$s, w zmianie scalonej bez twojego udziału. Dodana przez ciebie wersja jest pokazywana, dopóki nie zastosujesz tej zmiany.</string>
     <string name="settingsPanelsProjects">Projekty</string>
     <string name="settingsPanelsProjectsLegend">Pokazuj panel %1$s w</string>
-    <string name="settingsPanelsProjectsOf">Projekty, w których widać panel %1$s</string>
     <string name="settingsPanelsReset">Przywróć domyślne</string>
     <string name="settingsPanelsResetConfirm">Potwierdź przywrócenie</string>
     <string name="settingsPanelsRightBottom">Prawy pasek boczny, dół</string>
     <string name="settingsPanelsRightRail">Prawy pasek boczny</string>
     <string name="settingsPanelsRightTop">Prawy pasek boczny, góra</string>
+    <string name="settingsPanelsRowActions">Działania panelu %1$s</string>
     <string name="settingsPanelsRunbookOnly">Należy do procedury: wyłącz procedurę, aby go usunąć</string>
     <string name="settingsPanelsRunbooks">Procedury</string>
     <string name="settingsPanelsShow">Pokaż panel %1$s</string>

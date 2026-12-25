@@ -9297,12 +9297,12 @@
     <string name="settingsPanelsProjectWaiting">Jeho složka se změnila v commitu %1$s ve změně, která ještě není sloučená. Dokud tuto změnu nepoužijete, zobrazuje se dříve přidaná verze.</string>
     <string name="settingsPanelsProjects">Projekty</string>
     <string name="settingsPanelsProjectsLegend">Zobrazit %1$s v projektech</string>
-    <string name="settingsPanelsProjectsOf">Projekty, ve kterých se zobrazuje %1$s</string>
     <string name="settingsPanelsReset">Obnovit výchozí</string>
     <string name="settingsPanelsResetConfirm">Potvrdit obnovení</string>
     <string name="settingsPanelsRightBottom">Pravá lišta, dole</string>
     <string name="settingsPanelsRightRail">Pravá lišta</string>
     <string name="settingsPanelsRightTop">Pravá lišta, nahoře</string>
+    <string name="settingsPanelsRowActions">Akce panelu %1$s</string>
     <string name="settingsPanelsRunbookOnly">Patří k postupu: chcete-li ho odebrat, vypněte postup</string>
     <string name="settingsPanelsRunbooks">Postupy</string>
     <string name="settingsPanelsShow">Zobrazit %1$s</string>

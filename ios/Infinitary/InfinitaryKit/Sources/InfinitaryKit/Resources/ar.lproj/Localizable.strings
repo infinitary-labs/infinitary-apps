@@ -7608,12 +7608,12 @@
 "settingsPanelsProjectWaiting" = "تغيّر مجلدها عند الإيداع %1$@ في تغيير لم تدمجه أنت. تبقى النسخة التي أضفتها معروضة حتى تطبّق هذا التغيير.";
 "settingsPanelsProjects" = "المشاريع";
 "settingsPanelsProjectsLegend" = "إظهار %1$@ في";
-"settingsPanelsProjectsOf" = "المشاريع التي تظهر فيها %1$@";
 "settingsPanelsReset" = "إعادة التعيين إلى الافتراضي";
 "settingsPanelsResetConfirm" = "تأكيد إعادة التعيين";
 "settingsPanelsRightBottom" = "الشريط الأيمن، أسفل";
 "settingsPanelsRightRail" = "الشريط الأيمن";
 "settingsPanelsRightTop" = "الشريط الأيمن، أعلى";
+"settingsPanelsRowActions" = "إجراءات %1$@";
 "settingsPanelsRunbookOnly" = "تأتي مع دليل تشغيل: أوقف الدليل لإزالتها";
 "settingsPanelsRunbooks" = "أدلة التشغيل";
 "settingsPanelsShow" = "إظهار %1$@";

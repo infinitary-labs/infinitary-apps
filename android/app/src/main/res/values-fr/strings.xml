@@ -9016,12 +9016,12 @@
     <string name="settingsPanelsProjectWaiting">Son dossier a changé au commit %1$s, dans une modification que vous n’avez pas fusionnée. La version que vous avez ajoutée s’affiche jusqu’à ce que vous appliquiez cette modification.</string>
     <string name="settingsPanelsProjects">Projets</string>
     <string name="settingsPanelsProjectsLegend">Afficher %1$s dans</string>
-    <string name="settingsPanelsProjectsOf">Projets où %1$s s’affiche</string>
     <string name="settingsPanelsReset">Rétablir les valeurs par défaut</string>
     <string name="settingsPanelsResetConfirm">Confirmer la réinitialisation</string>
     <string name="settingsPanelsRightBottom">Colonne de droite, bas</string>
     <string name="settingsPanelsRightRail">Colonne de droite</string>
     <string name="settingsPanelsRightTop">Colonne de droite, haut</string>
+    <string name="settingsPanelsRowActions">Actions de %1$s</string>
     <string name="settingsPanelsRunbookOnly">Fourni par une procédure : désactivez la procédure pour le retirer</string>
     <string name="settingsPanelsRunbooks">Procédures</string>
     <string name="settingsPanelsShow">Afficher %1$s</string>

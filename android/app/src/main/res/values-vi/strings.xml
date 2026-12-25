@@ -8454,12 +8454,12 @@
     <string name="settingsPanelsProjectWaiting">Thư mục của bảng này đã thay đổi tại %1$s trong một thay đổi bạn chưa gộp. Phiên bản bạn đã thêm vẫn hiển thị cho đến khi bạn áp dụng thay đổi này.</string>
     <string name="settingsPanelsProjects">Dự án</string>
     <string name="settingsPanelsProjectsLegend">Hiện %1$s trong</string>
-    <string name="settingsPanelsProjectsOf">Các dự án hiện %1$s</string>
     <string name="settingsPanelsReset">Đặt lại mặc định</string>
     <string name="settingsPanelsResetConfirm">Xác nhận đặt lại</string>
     <string name="settingsPanelsRightBottom">Thanh bên phải, phía dưới</string>
     <string name="settingsPanelsRightRail">Thanh bên phải</string>
     <string name="settingsPanelsRightTop">Thanh bên phải, phía trên</string>
+    <string name="settingsPanelsRowActions">Các thao tác của %1$s</string>
     <string name="settingsPanelsRunbookOnly">Đi kèm một quy trình: tắt quy trình đó để gỡ bảng này</string>
     <string name="settingsPanelsRunbooks">Quy trình</string>
     <string name="settingsPanelsShow">Hiện %1$s</string>

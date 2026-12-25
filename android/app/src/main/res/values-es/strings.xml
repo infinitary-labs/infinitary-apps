@@ -9016,12 +9016,12 @@
     <string name="settingsPanelsProjectWaiting">Su carpeta cambió en %1$s con un cambio que no fusionaste tú. La versión que agregaste se muestra hasta que apliques este cambio.</string>
     <string name="settingsPanelsProjects">Proyectos</string>
     <string name="settingsPanelsProjectsLegend">Mostrar %1$s en</string>
-    <string name="settingsPanelsProjectsOf">Proyectos en los que se muestra %1$s</string>
     <string name="settingsPanelsReset">Restablecer los valores predeterminados</string>
     <string name="settingsPanelsResetConfirm">Confirmar el restablecimiento</string>
     <string name="settingsPanelsRightBottom">Barra derecha, abajo</string>
     <string name="settingsPanelsRightRail">Barra derecha</string>
     <string name="settingsPanelsRightTop">Barra derecha, arriba</string>
+    <string name="settingsPanelsRowActions">Acciones de %1$s</string>
     <string name="settingsPanelsRunbookOnly">Viene con un manual: desactiva el manual para quitarlo</string>
     <string name="settingsPanelsRunbooks">Manuales</string>
     <string name="settingsPanelsShow">Mostrar %1$s</string>

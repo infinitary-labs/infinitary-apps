@@ -56,7 +56,7 @@ The project filter at the top of the window focuses it on one project.
 You can choose the projects each panel belongs to, so the filter keeps the other panels out of the way.
 
 1. Open **Settings**, then **Panels**.
-2. Click **Projects** on a panel's row, or press P on the row.
+2. Open the **⋯** menu at the end of a panel's row and pick **Projects**, or press P on the row.
 3. Choose **Selected projects** and tick the panel's projects.
    Search by a project's name or key, or use **Select all shown**.
 4. Click **Save**.
@@ -75,7 +75,7 @@ You can remove a panel you asked for, or one you added.
 - **On the rails.**
   Drag the panel's header onto the **Drop here to remove** box that appears above the message box, and let go.
 - **In Settings.**
-  Open **Settings**, then **Panels**, and click the trash button at the end of the panel's row.
+  Open **Settings**, then **Panels**, and pick **Remove** in the **⋯** menu at the end of the panel's row.
 - **With the keyboard.**
   Press ⌫ on the arrow in the panel's header, or on its row in **Settings**, **Panels**.
 

@@ -66,26 +66,19 @@ export function ShareButton({
   item,
   name,
   sharing,
-  variant,
-  tabIndex,
 }: {
   item: ShareItem;
   name: string;
   sharing: Sharing;
-  variant: "ghost" | "secondary";
-  tabIndex?: number;
 }) {
   return (
     <Button
-      variant={variant}
+      variant="secondary"
       size="sm"
-      tabIndex={tabIndex}
       data-share={keyOf(item)}
       aria-label={m.listingShareNamed({ name })}
       pending={sharing.pending(item)}
       disabled={sharing.busy}
-      // In a panel's row a press is the button's, never the start of a drag.
-      onPointerDown={(event) => event.stopPropagation()}
       onClick={() => void sharing.share(item)}
     >
       {m.listingShareButton()}

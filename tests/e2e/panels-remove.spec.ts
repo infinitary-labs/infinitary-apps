@@ -6,6 +6,7 @@ import { appPathsFor } from "../../src/core/paths";
 import { personalPanelRemovedLine } from "../../src/core/personal/panelLines";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type LaunchedApp, launchApp } from "./launch";
+import { pickFromRow, rowMenuButton, rowMenuItem } from "./panelRowMenu";
 import { seedClockPanels } from "./personalFixtures";
 import { expectRailsDrawn, feedLine } from "./rails";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
@@ -45,6 +46,14 @@ function seedRunbookPanel(userDataDir: string): void {
 
 function chevron(page: Page, id: string): Locator {
   return page.locator(`[data-side-panel="${id}"] header [data-side-panel-chevron]`);
+}
+
+/** A row whose panel is not removed here: its menu opens, with no Remove. */
+async function expectNoRemove(page: Page, id: string): Promise<void> {
+  await rowMenuButton(row(page, id)).click();
+  await expect(rowMenuItem(row(page, id), "projects")).toBeVisible();
+  await expect(rowMenuItem(row(page, id), "remove")).toHaveCount(0);
+  await page.keyboard.press("Escape");
 }
 
 function row(page: Page, id: string): Locator {
@@ -193,10 +202,14 @@ test("a panel of the captain's own is removed from the remove zone, its chevron 
 
     await test.step("in Settings → Panels, an app row has no Remove and ⌫ says it can only be hidden", async () => {
       await runFromSearch(app, page, "settings.panels");
-      await expect(row(page, "clock-1").locator("[data-panels-remove]")).toHaveAccessibleName(
-        m.panelRemoveNamed({ title: "London" }),
+      await expect(rowMenuButton(row(page, "clock-1"))).toHaveAccessibleName(
+        m.settingsPanelsRowActions({ title: "London" }),
       );
-      await expect(row(page, "activity").locator("[data-panels-remove]")).toHaveCount(0);
+      await rowMenuButton(row(page, "clock-1")).click();
+      await expect(rowMenuItem(row(page, "clock-1"), "remove")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(row(page, "clock-1")).toBeFocused();
+      await expectNoRemove(page, "activity");
       await pressKey(row(page, "activity"), "Backspace");
       await expect(row(page, "activity").locator('[data-panels-kept="app"]')).toHaveText(
         m.settingsPanelsAppOnlyHides(),
@@ -204,7 +217,7 @@ test("a panel of the captain's own is removed from the remove zone, its chevron 
     });
 
     await test.step("a runbook's row has no Remove, and ⌫ says it leaves with its runbook", async () => {
-      await expect(row(page, RUNBOOK_PANEL).locator("[data-panels-remove]")).toHaveCount(0);
+      await expectNoRemove(page, RUNBOOK_PANEL);
       await pressKey(row(page, RUNBOOK_PANEL), "Backspace");
       const kept = row(page, RUNBOOK_PANEL).locator('[data-panels-kept="runbook"]');
       await expect(kept).toContainText(m.settingsPanelsRunbookOnly());
@@ -222,7 +235,7 @@ test("a panel of the captain's own is removed from the remove zone, its chevron 
       await page.keyboard.press("Escape");
       await expect(row(page, "clock-1").locator("[data-remove-words]")).toHaveCount(0);
       await expect(row(page, "clock-1")).toBeFocused();
-      await row(page, "clock-1").locator("[data-panels-remove]").click();
+      await pickFromRow(row(page, "clock-1"), "remove");
       await row(page, "clock-1").getByRole("button", { name: m.panelRemoveConfirm() }).click();
       await expect(row(page, "clock-1")).toHaveCount(0);
       await expect(row(page, "clock-2")).toBeFocused();

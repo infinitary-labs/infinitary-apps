@@ -56,7 +56,7 @@ Der Projektfilter oben im Fenster richtet es auf ein Projekt aus.
 Du kannst wählen, zu welchen Projekten jedes Panel gehört, damit der Filter die anderen Panels aus dem Weg räumt.
 
 1. Öffne **Einstellungen** und dann **Panels**.
-2. Klicke in der Zeile eines Panels auf **Projekte**, oder drücke P in der Zeile.
+2. Öffne das Menü **⋯** am Ende der Zeile eines Panels und wähle **Projekte**, oder drücke P in der Zeile.
 3. Wähle **Ausgewählte Projekte** und hake die Projekte des Panels an.
    Suche nach dem Namen oder Schlüssel eines Projekts, oder nimm **Alle angezeigten auswählen**.
 4. Klicke auf **Speichern**.
@@ -75,7 +75,7 @@ Du kannst ein Panel entfernen, um das du gebeten hast, oder eines, das du hinzug
 - **Auf den Leisten.**
   Zieh die Kopfzeile des Panels auf das Feld **Hier ablegen zum Entfernen**, das über dem Nachrichtenfeld erscheint, und lass los.
 - **In den Einstellungen.**
-  Öffne **Einstellungen** und dann **Panels**, und klick auf den Papierkorb am Ende der Zeile des Panels.
+  Öffne **Einstellungen** und dann **Panels**, und wähle **Entfernen** im Menü **⋯** am Ende der Zeile des Panels.
 - **Mit der Tastatur.**
   Drück ⌫ auf dem Pfeil in der Kopfzeile des Panels oder auf seiner Zeile unter **Einstellungen**, **Panels**.
 

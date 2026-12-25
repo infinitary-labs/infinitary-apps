@@ -8454,12 +8454,12 @@
     <string name="settingsPanelsProjectWaiting">它的資料夾在提交 %1$s 中被變更，這項變更不是你合併的。在你套用這項變更之前，仍會顯示你加入的版本。</string>
     <string name="settingsPanelsProjects">專案</string>
     <string name="settingsPanelsProjectsLegend">在以下專案顯示「%1$s」</string>
-    <string name="settingsPanelsProjectsOf">顯示「%1$s」的專案</string>
     <string name="settingsPanelsReset">重設為預設值</string>
     <string name="settingsPanelsResetConfirm">確認重設</string>
     <string name="settingsPanelsRightBottom">右側欄，下方</string>
     <string name="settingsPanelsRightRail">右側欄</string>
     <string name="settingsPanelsRightTop">右側欄，上方</string>
+    <string name="settingsPanelsRowActions">%1$s 的動作</string>
     <string name="settingsPanelsRunbookOnly">隨作業手冊而來：關閉該作業手冊即可移除</string>
     <string name="settingsPanelsRunbooks">作業手冊</string>
     <string name="settingsPanelsShow">顯示 %1$s</string>

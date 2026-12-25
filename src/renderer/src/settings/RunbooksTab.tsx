@@ -259,7 +259,7 @@ export function RunbooksTab() {
                 </Button>
               )}
               {book.source === "personal" && sharing.offered && (
-                <ShareButton item={mine} name={name} sharing={sharing} variant="secondary" />
+                <ShareButton item={mine} name={name} sharing={sharing} />
               )}
               {locked || replacedBy ? (
                 <PolicyLockedValue>

@@ -8454,12 +8454,12 @@
     <string name="settingsPanelsProjectWaiting">직접 병합하지 않은 변경으로 커밋 %1$s에서 폴더가 바뀌었어요. 이 변경을 적용할 때까지 추가한 버전이 보여요.</string>
     <string name="settingsPanelsProjects">프로젝트</string>
     <string name="settingsPanelsProjectsLegend">%1$s 표시 범위</string>
-    <string name="settingsPanelsProjectsOf">%1$s이(가) 표시되는 프로젝트</string>
     <string name="settingsPanelsReset">기본값으로 재설정</string>
     <string name="settingsPanelsResetConfirm">재설정 확인</string>
     <string name="settingsPanelsRightBottom">오른쪽 레일, 아래</string>
     <string name="settingsPanelsRightRail">오른쪽 레일</string>
     <string name="settingsPanelsRightTop">오른쪽 레일, 위</string>
+    <string name="settingsPanelsRowActions">%1$s 동작</string>
     <string name="settingsPanelsRunbookOnly">런북에 포함됨: 런북을 끄면 제거됩니다</string>
     <string name="settingsPanelsRunbooks">런북</string>
     <string name="settingsPanelsShow">%1$s 표시</string>

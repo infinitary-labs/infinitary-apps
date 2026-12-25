@@ -8735,12 +8735,12 @@
     <string name="settingsPanelsProjectWaiting">Its folder changed at %1$s in a change you did not merge. The version you added shows until you apply this change.</string>
     <string name="settingsPanelsProjects">Projects</string>
     <string name="settingsPanelsProjectsLegend">Show %1$s in</string>
-    <string name="settingsPanelsProjectsOf">Projects %1$s shows in</string>
     <string name="settingsPanelsReset">Reset to defaults</string>
     <string name="settingsPanelsResetConfirm">Confirm reset</string>
     <string name="settingsPanelsRightBottom">Right rail, bottom</string>
     <string name="settingsPanelsRightRail">Right rail</string>
     <string name="settingsPanelsRightTop">Right rail, top</string>
+    <string name="settingsPanelsRowActions">%1$s actions</string>
     <string name="settingsPanelsRunbookOnly">Comes with a runbook: turn the runbook off to remove it</string>
     <string name="settingsPanelsRunbooks">Runbooks</string>
     <string name="settingsPanelsShow">Show %1$s</string>

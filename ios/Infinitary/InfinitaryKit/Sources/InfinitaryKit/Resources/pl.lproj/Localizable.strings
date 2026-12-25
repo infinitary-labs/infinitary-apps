@@ -7608,12 +7608,12 @@
 "settingsPanelsProjectWaiting" = "Jego folder zmienił się w wersji %1$@, w zmianie scalonej bez twojego udziału. Dodana przez ciebie wersja jest pokazywana, dopóki nie zastosujesz tej zmiany.";
 "settingsPanelsProjects" = "Projekty";
 "settingsPanelsProjectsLegend" = "Pokazuj panel %1$@ w";
-"settingsPanelsProjectsOf" = "Projekty, w których widać panel %1$@";
 "settingsPanelsReset" = "Przywróć domyślne";
 "settingsPanelsResetConfirm" = "Potwierdź przywrócenie";
 "settingsPanelsRightBottom" = "Prawy pasek boczny, dół";
 "settingsPanelsRightRail" = "Prawy pasek boczny";
 "settingsPanelsRightTop" = "Prawy pasek boczny, góra";
+"settingsPanelsRowActions" = "Działania panelu %1$@";
 "settingsPanelsRunbookOnly" = "Należy do procedury: wyłącz procedurę, aby go usunąć";
 "settingsPanelsRunbooks" = "Procedury";
 "settingsPanelsShow" = "Pokaż panel %1$@";

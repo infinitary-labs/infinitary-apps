@@ -113,7 +113,6 @@ export function OffPanelList({ focusSwitch }: { focusSwitch: () => void }) {
                 ) : (
                   <RowRemoveButton
                     title={panel.title}
-                    tabIndex={0}
                     onPress={() => {
                       if (question.kind === "removing") return;
                       target.current = panel;

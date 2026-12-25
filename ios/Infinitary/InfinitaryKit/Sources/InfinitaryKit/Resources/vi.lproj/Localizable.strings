@@ -7608,12 +7608,12 @@
 "settingsPanelsProjectWaiting" = "Thư mục của bảng này đã thay đổi tại %1$@ trong một thay đổi bạn chưa gộp. Phiên bản bạn đã thêm vẫn hiển thị cho đến khi bạn áp dụng thay đổi này.";
 "settingsPanelsProjects" = "Dự án";
 "settingsPanelsProjectsLegend" = "Hiện %1$@ trong";
-"settingsPanelsProjectsOf" = "Các dự án hiện %1$@";
 "settingsPanelsReset" = "Đặt lại mặc định";
 "settingsPanelsResetConfirm" = "Xác nhận đặt lại";
 "settingsPanelsRightBottom" = "Thanh bên phải, phía dưới";
 "settingsPanelsRightRail" = "Thanh bên phải";
 "settingsPanelsRightTop" = "Thanh bên phải, phía trên";
+"settingsPanelsRowActions" = "Các thao tác của %1$@";
 "settingsPanelsRunbookOnly" = "Đi kèm một quy trình: tắt quy trình đó để gỡ bảng này";
 "settingsPanelsRunbooks" = "Quy trình";
 "settingsPanelsShow" = "Hiện %1$@";

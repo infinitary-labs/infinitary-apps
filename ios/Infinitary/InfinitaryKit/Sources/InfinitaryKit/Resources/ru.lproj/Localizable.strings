@@ -7608,12 +7608,12 @@
 "settingsPanelsProjectWaiting" = "Его папка изменилась на коммите %1$@ в изменении, которое вы не сливали. Добавленная вами версия показывается, пока вы не примените это изменение.";
 "settingsPanelsProjects" = "Проекты";
 "settingsPanelsProjectsLegend" = "Где показывать панель «%1$@»";
-"settingsPanelsProjectsOf" = "Проекты, где видна панель «%1$@»";
 "settingsPanelsReset" = "Сбросить к исходным";
 "settingsPanelsResetConfirm" = "Подтвердить сброс";
 "settingsPanelsRightBottom" = "Правая колонка, внизу";
 "settingsPanelsRightRail" = "Правая колонка";
 "settingsPanelsRightTop" = "Правая колонка, вверху";
+"settingsPanelsRowActions" = "Действия панели «%1$@»";
 "settingsPanelsRunbookOnly" = "Входит в руководство: чтобы удалить её, выключите руководство";
 "settingsPanelsRunbooks" = "Руководства";
 "settingsPanelsShow" = "Показать панель «%1$@»";

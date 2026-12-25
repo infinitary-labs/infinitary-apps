@@ -7608,12 +7608,12 @@
 "settingsPanelsProjectWaiting" = "Su carpeta cambió en %1$@ con un cambio que no fusionaste tú. La versión que agregaste se muestra hasta que apliques este cambio.";
 "settingsPanelsProjects" = "Proyectos";
 "settingsPanelsProjectsLegend" = "Mostrar %1$@ en";
-"settingsPanelsProjectsOf" = "Proyectos en los que se muestra %1$@";
 "settingsPanelsReset" = "Restablecer los valores predeterminados";
 "settingsPanelsResetConfirm" = "Confirmar el restablecimiento";
 "settingsPanelsRightBottom" = "Barra derecha, abajo";
 "settingsPanelsRightRail" = "Barra derecha";
 "settingsPanelsRightTop" = "Barra derecha, arriba";
+"settingsPanelsRowActions" = "Acciones de %1$@";
 "settingsPanelsRunbookOnly" = "Viene con un manual: desactiva el manual para quitarlo";
 "settingsPanelsRunbooks" = "Manuales";
 "settingsPanelsShow" = "Mostrar %1$@";

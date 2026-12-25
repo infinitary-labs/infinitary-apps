@@ -56,7 +56,7 @@ O filtro de projeto no alto da janela a concentra em um projeto.
 Você pode escolher a quais projetos cada painel pertence, para que o filtro tire os outros painéis do caminho.
 
 1. Abra **Ajustes** e depois **Painéis**.
-2. Clique em **Projetos** na linha de um painel, ou pressione P na linha.
+2. Abra o menu **⋯** no fim da linha de um painel e escolha **Projetos**, ou pressione P na linha.
 3. Escolha **Projetos escolhidos** e marque os projetos do painel.
    Busque pelo nome ou pela chave de um projeto, ou use **Escolher todos os mostrados**.
 4. Clique em **Salvar**.
@@ -75,7 +75,7 @@ Você pode remover um painel que pediu, ou um que adicionou.
 - **Nas barras laterais.**
   Arraste o cabeçalho do painel até a caixa **Solte aqui para remover** que aparece acima da caixa de mensagem, e solte.
 - **Nos ajustes.**
-  Abra **Ajustes**, depois **Painéis**, e clique no botão de lixeira no fim da linha do painel.
+  Abra **Ajustes**, depois **Painéis**, e escolha **Remover** no menu **⋯** no fim da linha do painel.
 - **Com o teclado.**
   Pressione ⌫ na seta do cabeçalho do painel, ou na linha dele em **Ajustes**, **Painéis**.
 

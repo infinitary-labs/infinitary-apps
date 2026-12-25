@@ -56,7 +56,7 @@ El filtro de proyecto de la parte superior de la ventana la centra en un proyect
 Puedes elegir a qué proyectos pertenece cada panel, para que el filtro aparte los demás paneles.
 
 1. Abre **Configuración** y luego **Paneles**.
-2. Haz clic en **Proyectos** en la fila de un panel, o pulsa P en la fila.
+2. Abre el menú **⋯** al final de la fila de un panel y elige **Proyectos**, o pulsa P en la fila.
 3. Elige **Proyectos elegidos** y marca los proyectos del panel.
    Busca por el nombre o la clave de un proyecto, o usa **Elegir todos los mostrados**.
 4. Haz clic en **Guardar**.
@@ -75,7 +75,7 @@ Puedes quitar un panel que pediste, o uno que añadiste.
 - **En las barras.**
   Arrastra la cabecera del panel hasta el recuadro **Suelta aquí para quitar** que aparece sobre el cuadro de mensaje, y suéltala.
 - **En la configuración.**
-  Abre **Configuración**, luego **Paneles**, y haz clic en el botón de la papelera al final de la fila del panel.
+  Abre **Configuración**, luego **Paneles**, y elige **Quitar** en el menú **⋯** al final de la fila del panel.
 - **Con el teclado.**
   Pulsa ⌫ sobre la flecha de la cabecera del panel, o sobre su fila en **Configuración**, **Paneles**.
 

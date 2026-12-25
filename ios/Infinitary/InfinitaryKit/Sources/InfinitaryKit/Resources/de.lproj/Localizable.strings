@@ -7608,12 +7608,12 @@
 "settingsPanelsProjectWaiting" = "Sein Ordner hat sich bei %1$@ in einer Änderung geändert, die du nicht zusammengeführt hast. Die Version, die du hinzugefügt hast, wird angezeigt, bis du diese Änderung übernimmst.";
 "settingsPanelsProjects" = "Projekte";
 "settingsPanelsProjectsLegend" = "%1$@ anzeigen in";
-"settingsPanelsProjectsOf" = "Projekte, in denen %1$@ erscheint";
 "settingsPanelsReset" = "Auf Standard zurücksetzen";
 "settingsPanelsResetConfirm" = "Zurücksetzen bestätigen";
 "settingsPanelsRightBottom" = "Rechte Leiste, unten";
 "settingsPanelsRightRail" = "Rechte Leiste";
 "settingsPanelsRightTop" = "Rechte Leiste, oben";
+"settingsPanelsRowActions" = "Aktionen von %1$@";
 "settingsPanelsRunbookOnly" = "Gehört zu einem Leitfaden: Schalte den Leitfaden aus, um es zu entfernen";
 "settingsPanelsRunbooks" = "Leitfäden";
 "settingsPanelsShow" = "%1$@ anzeigen";

@@ -10,15 +10,15 @@ import { openSize, openWindow } from "./window";
  * report that a panel could not be removed by hand, and the approved plan's
  * question before every removal): a panel is removed only after Remove is
  * pressed in its question. Bounded: every sequence of up to three of the
- * inputs a person gives the list - the row's Remove button, ⌫, Delete,
+ * inputs a person gives the list - Remove in the row's menu, ⌫, Delete,
  * Escape, Enter, Tab, ↓, Cancel, Remove and the window losing focus - run
  * through the real list and the question, counting the window's remove
  * requests. The main window's doors are `./panelRemoveWindow.ts`.
  *
  * Each step's oracle is read from the window before the step: a request
  * goes out exactly when the row asks and the step is a press on its Remove,
- * or Enter with focus on Remove; and the row asks only after its Remove
- * button, or ⌫ or Delete with focus on the row. The core's answer refuses,
+ * or Enter with focus on Remove; and the row asks only after its menu's
+ * Remove, or ⌫ or Delete with focus on the row. The core's answer refuses,
  * so the question's refusal is among the states reached.
  *
  * The sequences run in the slices below, each from its own test file
@@ -81,7 +81,11 @@ export async function rowRemovals(
   const give = async (input: Input) => {
     switch (input) {
       case "trash":
-        row()?.querySelector<HTMLButtonElement>("[data-panels-remove]")?.click();
+        row()?.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')?.click();
+        await settle();
+        document
+          .querySelector<HTMLButtonElement>('[role="menu"] [data-menu-item="remove"]')
+          ?.click();
         break;
       case "cancel":
         button(m.panelRemoveCancel())?.click();

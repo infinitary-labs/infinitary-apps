@@ -8,7 +8,7 @@ The app says share, listing and take back to people, never registry, plugin or e
 
 ## Where it starts
 
-- Share on a row of the person's own in Settings → Panels, or S on the focused row, and Share on a runbook under Yours in Settings → Runbooks (`src/renderer/src/settings/ShareItem.tsx`).
+- Share in the ⋯ menu of a row of the person's own in Settings → Panels, or S on the focused row, and Share on a runbook under Yours in Settings → Runbooks (`src/renderer/src/settings/ShareItem.tsx`).
   A panel added from elsewhere, a runbook's panel, a built-in and the app's own panels have none.
 - Asking the first mate, whose Share runbook guide starts the same task.
 

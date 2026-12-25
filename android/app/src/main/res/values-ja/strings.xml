@@ -8454,12 +8454,12 @@
     <string name="settingsPanelsProjectWaiting">あなたがマージしていない変更で、コミット %1$s でフォルダが変わりました。この変更を適用するまで、追加したバージョンが表示されます。</string>
     <string name="settingsPanelsProjects">プロジェクト</string>
     <string name="settingsPanelsProjectsLegend">%1$s を表示するプロジェクト</string>
-    <string name="settingsPanelsProjectsOf">%1$s を表示するプロジェクト</string>
     <string name="settingsPanelsReset">初期設定に戻す</string>
     <string name="settingsPanelsResetConfirm">リセットを確定</string>
     <string name="settingsPanelsRightBottom">右のパネル列、下</string>
     <string name="settingsPanelsRightRail">右のパネル列</string>
     <string name="settingsPanelsRightTop">右のパネル列、上</string>
+    <string name="settingsPanelsRowActions">%1$s の操作</string>
     <string name="settingsPanelsRunbookOnly">ランブックに付属：ランブックをオフにすると削除されます</string>
     <string name="settingsPanelsRunbooks">ランブック</string>
     <string name="settingsPanelsShow">%1$s を表示</string>

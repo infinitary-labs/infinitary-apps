@@ -7,7 +7,7 @@ import { isPanelHidden } from "@shared/preferences";
 import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useProjectFocus } from "../app/projectFocus";
-import { Button, focusWithRing, KeyCap, MicroLabel, Switch } from "../design";
+import { Button, focusWithRing, KeyCap, MicroLabel, RowMenu, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import type { SidePanelContribution } from "../plugins/contributions";
 import { knownArrangedPanels, pluginHost, useContributions } from "../plugins/host";
@@ -28,7 +28,7 @@ import { createRemoveFlow, removablePanel, useRemoveFlow } from "../plugins/pane
 import { RemoveQuestion } from "../plugins/RemoveQuestion";
 import { railFolds } from "../plugins/railFolds";
 import { railStore, useRailLayout } from "../plugins/railStore";
-import { RowKeptLine, RowRemoveButton } from "./PanelRowRemove";
+import { RowKeptLine } from "./PanelRowRemove";
 import { ProjectPanelGroup } from "./ProjectPanelRows";
 import { ProjectsPicker, ProjectsTag, usePickerProjects } from "./ProjectsPicker";
 import {
@@ -42,7 +42,7 @@ import {
   rowStep,
   stateWords,
 } from "./panelsWords";
-import { ShareButton, ShareSaid, useShare } from "./ShareItem";
+import { ShareSaid, useShare } from "./ShareItem";
 import { ROW_GAP, SECTION_GAP } from "./settingRows";
 
 /** Where a line under a row starts, at its title: the row's padding, its grip and their gap. */
@@ -138,11 +138,24 @@ function listTargets(panelId: string): PanelDropTarget[] {
   });
 }
 
+function rowOf(id: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-panels-row="${CSS.escape(id)}"]`);
+}
+
 function focusRow(id: string): void {
   requestAnimationFrame(() => {
-    const row = document.querySelector<HTMLElement>(`[data-panels-row="${CSS.escape(id)}"]`);
+    const row = rowOf(id);
     if (row) focusWithRing(row);
   });
+}
+
+/**
+ * React hands a row the events of its open menu too, though the menu is drawn
+ * on the page's body: an arrow there would move the row focus, and Enter
+ * would collapse the panel instead of picking.
+ */
+function fromRowMenu(event: React.SyntheticEvent<HTMLLIElement>): boolean {
+  return !event.currentTarget.contains(event.target as Node);
 }
 
 export function PanelsTab() {
@@ -186,7 +199,6 @@ export function PanelsTab() {
 
   const atDefaults = !resetChangesLayout(layout, known);
   const anyMine = registered.some((panel) => mine(panel.id));
-  const anyRemovable = registered.some((panel) => panel.removal !== undefined);
 
   const previousQuestion = useRef(question);
   // Before the frame the window's lost-focus guard acts in.
@@ -200,7 +212,7 @@ export function PanelsTab() {
     // Removing goes to idle only once the core removed the panel.
     const ids = was.kind === "removing" ? from.next : [from.id];
     for (const id of ids) {
-      const row = document.querySelector<HTMLElement>(`[data-panels-row="${CSS.escape(id)}"]`);
+      const row = rowOf(id);
       if (row) {
         setFocused(id);
         focusWithRing(row);
@@ -241,7 +253,10 @@ export function PanelsTab() {
     });
   };
 
+  const togglePicker = (id: string) => setPicking((open) => (open === id ? null : id));
+
   const onRowKey = (event: React.KeyboardEvent<HTMLLIElement>, id: string) => {
+    if (fromRowMenu(event)) return;
     if (asked === id) {
       // The question's own buttons keep their keys; Escape puts the row back.
       if (event.key !== "Escape") return;
@@ -275,7 +290,7 @@ export function PanelsTab() {
     }
     if (event.key.toLowerCase() === "p" && !event.shiftKey) {
       event.preventDefault();
-      setPicking((open) => (open === id ? null : id));
+      togglePicker(id);
       return;
     }
     if (event.key.toLowerCase() === "s" && !event.shiftKey && mine(id)) {
@@ -292,7 +307,7 @@ export function PanelsTab() {
 
   const onRowPress = (event: React.PointerEvent<HTMLLIElement>, id: string) => {
     // A row asking about its removal does not drag.
-    if (asked === id) return;
+    if (asked === id || fromRowMenu(event)) return;
     pressPanel(event.nativeEvent, {
       panelId: id,
       handle: event.currentTarget,
@@ -481,27 +496,6 @@ export function PanelsTab() {
                                 </span>
                               )}
                               <ProjectsTag saved={projects} names={pickerProjects.names} />
-                              {mine(id) && (
-                                <ShareButton
-                                  item={item}
-                                  name={title}
-                                  sharing={sharing}
-                                  variant="ghost"
-                                  tabIndex={-1}
-                                />
-                              )}
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                tabIndex={-1}
-                                data-panels-projects={id}
-                                aria-expanded={picking === id}
-                                aria-label={PANELS_WORDS.projectsOf(title)}
-                                onPointerDown={(event) => event.stopPropagation()}
-                                onClick={() => setPicking((open) => (open === id ? null : id))}
-                              >
-                                {PANELS_WORDS.projects}
-                              </Button>
                               <Switch
                                 tabIndex={-1}
                                 checked={!hidden}
@@ -510,14 +504,43 @@ export function PanelsTab() {
                                   show ? railStore.show(id) : railStore.hide(id)
                                 }
                               />
-                              {removable ? (
-                                <RowRemoveButton title={title} onPress={() => askToRemove(id)} />
-                              ) : (
-                                // Keeps every row's switch in one column beside a removable row's button.
-                                anyRemovable && (
-                                  <span aria-hidden="true" style={{ width: 24, flexShrink: 0 }} />
-                                )
-                              )}
+                              <RowMenu
+                                label={PANELS_WORDS.actions(title)}
+                                size={24}
+                                triggerTabIndex={-1}
+                                restoreFocus={() => rowOf(id)}
+                                items={[
+                                  {
+                                    id: "projects",
+                                    label: PANELS_WORDS.projects,
+                                    keys: chordLabel({ key: "p" }, keys),
+                                    onSelect: () => togglePicker(id),
+                                  },
+                                  ...(mine(id)
+                                    ? [
+                                        {
+                                          id: "share",
+                                          label: m.listingShareButton(),
+                                          keys: chordLabel({ key: "s" }, keys),
+                                          disabled: sharing.busy,
+                                          onSelect: () => void sharing.share(item),
+                                        },
+                                      ]
+                                    : []),
+                                  ...(removable
+                                    ? [
+                                        { separator: true as const },
+                                        {
+                                          id: "remove",
+                                          label: m.panelRemoveConfirm(),
+                                          tone: "danger" as const,
+                                          keys: chordLabel({ key: "Backspace" }, keys),
+                                          onSelect: () => askToRemove(id),
+                                        },
+                                      ]
+                                    : []),
+                                ]}
+                              />
                             </>
                           )}
                         </li>

@@ -56,7 +56,7 @@ Bộ lọc dự án ở đầu cửa sổ thu cửa sổ về một dự án.
 Bạn có thể chọn mỗi bảng thuộc những dự án nào, để bộ lọc dẹp các bảng khác đi.
 
 1. Mở **Cài đặt**, rồi **Bảng**.
-2. Bấm **Dự án** trên hàng của một bảng, hoặc nhấn P trên hàng đó.
+2. Mở menu **⋯** ở cuối hàng của một bảng rồi chọn **Dự án**, hoặc nhấn P trên hàng đó.
 3. Chọn **Dự án đã chọn** rồi đánh dấu các dự án của bảng.
    Tìm theo tên hoặc mã của dự án, hoặc dùng **Chọn tất cả đang hiện**.
 4. Bấm **Lưu**.
@@ -75,7 +75,7 @@ Bạn có thể gỡ bỏ một bảng mà bạn đã yêu cầu, hoặc một b
 - **Trên thanh bên.**
   Kéo phần đầu của bảng vào ô **Thả vào đây để gỡ bỏ** xuất hiện phía trên ô tin nhắn, rồi thả ra.
 - **Trong Cài đặt.**
-  Mở **Cài đặt**, rồi **Bảng**, và nhấp vào nút thùng rác ở cuối hàng của bảng.
+  Mở **Cài đặt**, rồi **Bảng**, và chọn **Gỡ bỏ** trong menu **⋯** ở cuối hàng của bảng.
 - **Bằng bàn phím.**
   Nhấn ⌫ trên mũi tên ở phần đầu của bảng, hoặc trên hàng của nó trong **Cài đặt**, **Bảng**.
 

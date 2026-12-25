@@ -7608,12 +7608,12 @@
 "settingsPanelsProjectWaiting" = "Its folder changed at %1$@ in a change you did not merge. The version you added shows until you apply this change.";
 "settingsPanelsProjects" = "Projects";
 "settingsPanelsProjectsLegend" = "Show %1$@ in";
-"settingsPanelsProjectsOf" = "Projects %1$@ shows in";
 "settingsPanelsReset" = "Reset to defaults";
 "settingsPanelsResetConfirm" = "Confirm reset";
 "settingsPanelsRightBottom" = "Right rail, bottom";
 "settingsPanelsRightRail" = "Right rail";
 "settingsPanelsRightTop" = "Right rail, top";
+"settingsPanelsRowActions" = "%1$@ actions";
 "settingsPanelsRunbookOnly" = "Comes with a runbook: turn the runbook off to remove it";
 "settingsPanelsRunbooks" = "Runbooks";
 "settingsPanelsShow" = "Show %1$@";

@@ -7608,12 +7608,12 @@
 "settingsPanelsProjectWaiting" = "Son dossier a changé au commit %1$@, dans une modification que vous n’avez pas fusionnée. La version que vous avez ajoutée s’affiche jusqu’à ce que vous appliquiez cette modification.";
 "settingsPanelsProjects" = "Projets";
 "settingsPanelsProjectsLegend" = "Afficher %1$@ dans";
-"settingsPanelsProjectsOf" = "Projets où %1$@ s’affiche";
 "settingsPanelsReset" = "Rétablir les valeurs par défaut";
 "settingsPanelsResetConfirm" = "Confirmer la réinitialisation";
 "settingsPanelsRightBottom" = "Colonne de droite, bas";
 "settingsPanelsRightRail" = "Colonne de droite";
 "settingsPanelsRightTop" = "Colonne de droite, haut";
+"settingsPanelsRowActions" = "Actions de %1$@";
 "settingsPanelsRunbookOnly" = "Fourni par une procédure : désactivez la procédure pour le retirer";
 "settingsPanelsRunbooks" = "Procédures";
 "settingsPanelsShow" = "Afficher %1$@";

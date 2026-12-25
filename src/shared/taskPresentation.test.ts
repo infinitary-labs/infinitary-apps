@@ -406,7 +406,7 @@ describe("a task's status, in the reader's language", () => {
   const readings = () =>
     [
       read({}),
-      read({ startPolicy: "auto" }),
+      read({ startPolicy: "when-ready" }),
       read({ flags: { ...base.flags, held: true } }),
       read({ children: { total: 3, closed: 0 } }),
       read({ status: "active", activity: "running" }),
@@ -420,7 +420,7 @@ describe("a task's status, in the reader's language", () => {
       read({
         status: "active",
         activity: "running",
-        workPosture: { state: "active", reason: "checks", batch: true },
+        workPosture: { state: "active", reason: "checks", batch: "in-batch" },
       }),
       read({ status: "active", waitingCardId: "card", waitingCardMerges: true }),
       read({ status: "done", closedReason: "answered" }),

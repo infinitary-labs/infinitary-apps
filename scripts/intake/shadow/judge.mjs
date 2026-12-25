@@ -27,28 +27,27 @@ function main() {
   const home = resolve(values.home);
   mkdirSync(join(cwd, INPUT_DIR), { recursive: true });
   mkdirSync(home, { recursive: true });
+  const ask = join(home, "ask.txt");
+  writeFileSync(ask, `Name the answers that fit each issue in ${INPUT_DIR}/digests.json.\n`);
 
   /** One judge's reading of each issue of `group`; an issue it left out has none. */
-  function read(group, name, task) {
+  function read(group, name) {
     writeFileSync(join(cwd, INPUT_DIR, "digests.json"), `${JSON.stringify({ items: group }, null, 2)}\n`);
-    const input = join(home, `ask-${name}.txt`);
-    writeFileSync(input, `${task}\n`);
     const answers = join(home, `answers-${name}.json`);
     const batch = group.map((item) => item.number).join(",");
-    const run = spawnSync(process.execPath, [AGENT, "--role", "judge", "--batch", batch, "--input", input, "--cwd", cwd, "--home", home, "--claude", values.claude, "--out", answers, "--usage", `${values.usage}-${name}.json`], { stdio: "inherit" });
+    const run = spawnSync(process.execPath, [AGENT, "--role", "judge", "--batch", batch, "--input", ask, "--cwd", cwd, "--home", home, "--claude", values.claude, "--out", answers, "--usage", `${values.usage}-${name}.json`], { stdio: "inherit" });
     if (run.status !== 0) process.exit(run.status ?? 1);
     const { items = [] } = JSON.parse(readFileSync(answers, "utf8"));
     // An issue a judge names twice is still one reading, never the second judge's.
     return group.flatMap((item) => items.find((each) => each.number === item.number) ?? []);
   }
 
-  const ask = `Name the answers that fit each issue in ${INPUT_DIR}/digests.json.`;
   const items = [];
   for (const [i, group] of JSON.parse(readFileSync(values.groups, "utf8")).groups.entries()) {
-    const first = read(group, `${i + 1}`, ask);
+    const first = read(group, `${i + 1}`);
     const free = new Set(first.filter(foundOne).map((reading) => reading.number));
     const again = group.filter((item) => free.has(item.number));
-    items.push(...first, ...(again.length ? read(again, `${i + 1}-second`, `Second reading. ${ask}`) : []));
+    items.push(...first, ...(again.length ? read(again, `${i + 1}-second`) : []));
   }
   writeFileSync(values.out, `${JSON.stringify({ items }, null, 2)}\n`);
 }

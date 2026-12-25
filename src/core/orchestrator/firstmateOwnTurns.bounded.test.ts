@@ -304,4 +304,46 @@ describe("a message the Claude client may answer in a turn of its own", () => {
         expect(w.heard().slice(w.sentAt)).toEqual([true, true, false]);
     },
   );
+
+  // The purge in Settings lets the conversation go whatever its client is doing.
+  it.each(
+    (["together", "apart"] as const).flatMap((lines) =>
+      (["before", "after"] as const).map((read) => ({ lines, read })),
+    ),
+  )(
+    "goes on serving when purged $read the client's own turn reads the message, lines $lines",
+    async (c) => {
+      const w = world();
+      const { f, handed, until, settle, take } = w;
+      await f.agent.converse("report on the crew");
+      await until(() => expect(handed).toHaveLength(1));
+      const client = w.script.harness();
+      const say = async (...lines: unknown[]) => {
+        for (const line of lines) {
+          client.emit(line);
+          if (c.lines === "apart") await settle();
+        }
+        await settle();
+      };
+      await say(running, take(0), words, result("The crew is idle."));
+      await f.agent.converse(FIRST);
+      await until(() => expect(handed).toHaveLength(2));
+      await say(idle, running, ...(c.read === "after" ? [take(1)] : []));
+      expect(w.heard().at(-1)).toBe(true);
+
+      const purged = f.agent.reset();
+      await say(...(c.read === "before" ? [take(1)] : []), words, result("Sound."), idle);
+      await purged;
+      await settle();
+      expect(f.agent.isBusy()).toBe(false);
+      expect(w.heard().at(-1)).toBe(false);
+      // A purge during a prompt's turn puts up no failure card either.
+      expect(f.cards()).toEqual([]);
+
+      notifyProse(f.db, f.agent, REPORT, "crewmate-report");
+      f.agent.pokeInbox();
+      await w.finish();
+      expect(w.reads(REPORT)).toBe(1);
+    },
+  );
 });

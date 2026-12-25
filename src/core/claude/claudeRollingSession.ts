@@ -694,8 +694,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
 
   /**
    * A client that has not done what it was asked a tick later is stopped:
-   * one still running after its input ended, and one that never answered
-   * an interrupt - that turn ends anyway, failed when a failing abort cut it.
+   * one still running after its input ended, an idle one that has not read a
+   * steer its owner asked about, and one that never answered an interrupt -
+   * that turn ends anyway, failed when a failing abort cut it.
    */
   checkClient(now: number): void {
     const connection = this.connection;

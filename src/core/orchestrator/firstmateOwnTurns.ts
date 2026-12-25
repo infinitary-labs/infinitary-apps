@@ -31,10 +31,6 @@ export type FirstmateOwnTurnsHost = {
   replay(event: SessionEvent): void;
 };
 
-/** What a turn of the client's is told when its session is let go under it. */
-// i18n-exempt: the turn's saved failure text, as a stopped client's own is
-const LET_GO_TEXT = "The conversation was closed before the turn finished.";
-
 /**
  * The turns the first mate's client starts by itself (`continuation_started`):
  * a captain's message that reached it as a turn closed is answered in one
@@ -77,10 +73,13 @@ export class FirstmateOwnTurns {
     for (const event of waiting ?? []) this.host.replay(event);
   }
 
-  /** The session is let go: no later event of it arrives to end its turn. */
+  /**
+   * The session is let go: no later event of it arrives to end its turn,
+   * which ends quietly, as a prompt's does when its session is let go.
+   */
   released(): void {
     this.waiting = undefined;
-    this.end(LET_GO_TEXT);
+    this.end(undefined);
   }
 
   private begin(): void {

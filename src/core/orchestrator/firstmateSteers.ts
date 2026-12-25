@@ -138,9 +138,9 @@ export class FirstmateSteers {
       if (steer.askId) this.unreadAsks.add(steer.askId);
       const held: HeldSteer = { steer, input, sha, row };
       this.heldSteers.push(held);
-      void taken.then((read) => {
-        if (!read) this.giveBack(held);
-      });
+      // A read the agent heard already took it out of `held`. One nobody
+      // heard, since the session was let go meanwhile, is as good as none.
+      void taken.then(() => this.giveBack(held));
     }
   }
 

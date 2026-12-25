@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, type ElectronApplication, expect, type Page } from "@playwright/test";
 import { claudeQueued, launchClaudeSeat, say } from "./claudeSeat";
 import { waitForFirstmateIdle } from "./crew";
 import { mateBubble } from "./lastTurn";
@@ -54,6 +54,38 @@ async function closingTurn({ page, client }: TailSeat, then?: "exit"): Promise<v
   await expect.poll(client.holding, { timeout: 45_000 }).toBe(true);
 }
 
+/**
+ * What a window hears of a link that came back with pushes it could not
+ * replay: the shell's word for it. No link is dropped here; `windowHearsNothing`
+ * stands in for the pushes lost with one.
+ */
+const linkComesBack = (app: ElectronApplication) =>
+  app.evaluate(({ BrowserWindow }) => {
+    const shell = globalThis as { e2eCaughtUp?: number };
+    shell.e2eCaughtUp = (shell.e2eCaughtUp ?? 0) + 1;
+    BrowserWindow.getAllWindows()[0]?.webContents.send("inf:devices:this-mac", {
+      role: "home",
+      left: null,
+      caughtUp: shell.e2eCaughtUp,
+    });
+  });
+
+/** Every push to the window is lost until the returned call; what it asks is still answered. */
+async function windowHearsNothing(app: ElectronApplication): Promise<() => Promise<void>> {
+  await app.evaluate(({ BrowserWindow }) => {
+    const contents = BrowserWindow.getAllWindows()[0]?.webContents;
+    if (contents) contents.send = () => {};
+  });
+  return () =>
+    app.evaluate(({ BrowserWindow }) => {
+      const contents = BrowserWindow.getAllWindows()[0]?.webContents;
+      // The instance's own stand-in goes; the prototype's `send` answers again.
+      if (contents) Reflect.deleteProperty(contents, "send");
+    });
+}
+
+const firstmateState = (page: Page) => page.evaluate(() => window.infinitary.conversation.state());
+
 const lastTurn = (page: Page) => page.evaluate(() => window.infinitary.conversation.lastTurn());
 
 const times = (client: TailClient, words: string) =>
@@ -71,14 +103,7 @@ test("a message sent as a turn closes shows the first mate working until it is a
   await windowShot(page, testInfo.outputPath("own-turn-working.png"));
   await expect(mateBubble(page)).toHaveAttribute("data-state", "working");
 
-  // The window's link came back with pushes it could not replay, as the shell tells it.
-  await app.evaluate(({ BrowserWindow }) => {
-    BrowserWindow.getAllWindows()[0]?.webContents.send("inf:devices:this-mac", {
-      role: "home",
-      left: null,
-      caughtUp: 1,
-    });
-  });
+  await linkComesBack(app);
   // The strip's message is read again too, so the round is drawn from the answers.
   await expect
     .poll(async () => (await lastTurn(page))?.you, { timeout: 15_000 })
@@ -91,7 +116,13 @@ test("a message sent as a turn closes shows the first mate working until it is a
   await expect
     .poll(() => claudeQueued(homeDir, FM_SEAT_STEER_WORD), { timeout: 30_000 })
     .toBe(true);
+  // The turn ends while the window hears nothing, so it goes on showing work.
+  const hearAgain = await windowHearsNothing(app);
   mockProvider.releaseHeldFirstmate();
+  await expect.poll(async () => (await firstmateState(page)).busy, { timeout: 45_000 }).toBe(false);
+  await expect(mateBubble(page)).toHaveAttribute("data-state", "working");
+  await hearAgain();
+  await linkComesBack(app);
   await expect(shownCard(page, FM_SEAT_STEERED_TITLE)).toBeVisible({ timeout: 45_000 });
   await waitForFirstmateIdle(page);
   await expect.poll(async () => (await lastTurn(page))?.reply?.text ?? "").not.toBe("");

@@ -234,7 +234,7 @@ extension PhoneJourney {
     /// The count's first part (3 to answer while required questions wait, INF-4425); later parts follow it after a dot.
     private func waitForCount(_ words: String) {
         let count = app.buttons["card-answers"]
-        let read = NSPredicate { _, _ in count.exists && (count.label == words || count.label.hasPrefix(words + "\u{2003}")) }
+        let read = NSPredicate { _, _ in count.exists && (count.label == words || count.label.hasPrefix(words + ", ")) }
         XCTAssertEqual(waitForPhonePredicate(read, object: nil, timeout: 10), .completed,
                        "The count never read \(words): \(count.exists ? count.label : "missing")")
     }

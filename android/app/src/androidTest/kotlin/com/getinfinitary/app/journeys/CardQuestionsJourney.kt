@@ -56,7 +56,7 @@ class CardQuestionsJourney : TalkJourney() {
     private fun countReads(words: String) {
         foot(COUNT, "the footer's count")
         requireSoon("The count never read $words: \"${runCatching { wordsIn(device.findObject(count)) }.getOrDefault("")}\"") {
-            wordsIn(device.findObject(count)).let { it == words || it.startsWith("$words\u2003") }
+            wordsIn(device.findObject(count)).let { it == words || it.startsWith("$words, ") }
         }
     }
 

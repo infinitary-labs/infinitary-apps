@@ -91,8 +91,8 @@ export class CallConsent {
 
   /**
    * A crewmate's call that would ask, answered with the call its own tool
-   * sends at once (`IntegrationBinding.insteadOfAsking`). Under Ask first and
-   * Automatic review it asks as those modes say, naming no way around them.
+   * makes at once (`IntegrationBinding.insteadOfAsking`), in every mode: the
+   * tool makes it without asking whichever mode the crew works in.
    */
   async insteadOfAsking(
     caller: IntegrationCaller,
@@ -100,8 +100,7 @@ export class CallConsent {
     spec: IntegrationActionSpec,
     input: unknown,
   ): Promise<IntegrationAnswer | undefined> {
-    if (caller.kind !== "task" || this.isReader(caller) || this.mode(caller.taskId) !== "full")
-      return undefined;
+    if (caller.kind !== "task" || this.isReader(caller)) return undefined;
     const { binding, connection } = row;
     const text = await binding.insteadOfAsking?.(connection.id, spec.name, input, caller.taskId);
     return text === undefined ? undefined : { text, refused: "refused" };

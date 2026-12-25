@@ -457,6 +457,11 @@ export class IntegrationsService {
     };
     const unexplained = reasonRefusal(row, view.name, spec.name, this.callerKind(caller), reason);
     if (unexplained) return audit(unexplained, checked, "none", "refused");
+    const instead = () => this.consent.insteadOfAsking(caller, row, spec, parsed);
+    // Named before the crew's mode is read, so no reviewer reads or stops a call the crewmate's own tool makes at once.
+    const yesHeld = "goes" in this.consent.ahead(caller, row, spec, parsed);
+    const named = yesHeld ? undefined : await instead();
+    if (named) return audit(named, checked, "none", "refused");
     // The yes is read once, before the run, so a rule changed while a slow call runs does not rewrite what let it run.
     const covered = await coverReviewed(
       this.consent.write(row, spec, parsed),
@@ -488,8 +493,8 @@ export class IntegrationsService {
         ? await this.insideJob(caller.taskId, row, view.name, spec, parsed, reason)
         : undefined;
     if (!runs && !placed) {
-      const instead = await this.consent.insteadOfAsking(caller, row, spec, parsed);
-      if (instead) return audit(instead, checked, "none", "refused");
+      const stopped = yesHeld ? await instead() : undefined;
+      if (stopped) return audit(stopped, checked, "none", "refused");
       return audit(asks(), checked, "none", "asked");
     }
     const at = placed ?? { row, view, spec };
@@ -690,11 +695,11 @@ export class IntegrationsService {
         const { row, view, spec, parsed } = checked;
         const covered = this.consent.ahead(caller, row, spec, parsed);
         if ("goes" in covered) return { covered: scopeOf(spec, parsed).words };
+        const instead = await this.consent.insteadOfAsking(caller, row, spec, parsed);
+        if (instead) return { refused: instead };
         // Under Ask first no yes lets a change or send go, so none is kept ahead.
         if ("once" in covered)
           return { refused: { text: AHEAD_WORDS.askFirst, refused: "refused" } };
-        const instead = await this.consent.insteadOfAsking(caller, row, spec, parsed);
-        if (instead) return { refused: instead };
         return { call: this.asked(caller, row, view.name, spec, parsed) };
       },
     });

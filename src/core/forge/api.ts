@@ -596,7 +596,7 @@ const PLACEHOLDER = /^\{[a-z_]+\}$/i;
  * and from a project's documents and send them unfilled; read as another
  * project, each one asked the captain to allow a write no host could take.
  * A path that fills only part of the name, or has no project to stand for,
- * is refused, so no card asks for it either.
+ * is refused wherever it is routed.
  */
 export function standsForOwnProject(
   /** The path's raw segments that name its project, in the template's order. */
@@ -605,7 +605,8 @@ export function standsForOwnProject(
   hasProject: boolean,
 ): boolean {
   const names = named.map((segment) => decodeURIComponent(segment));
-  const left = names.filter((name) => PLACEHOLDER.test(name));
+  // GitLab names a project by its whole path in one segment, so each part of a name is read apart.
+  const left = names.flatMap((name) => name.split("/")).filter((part) => PLACEHOLDER.test(part));
   if (left.length === 0) return false;
   const placeholders = template.match(/\{[^}]+\}/g) ?? [];
   const whole = placeholders.every((part, at) => names[at]?.toLowerCase() === part.toLowerCase());

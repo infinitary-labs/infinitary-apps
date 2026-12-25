@@ -154,15 +154,17 @@ it("keeps every accepted path on the host's API, reads one without its leading s
  * 4. A path that names its project only by its host's own placeholders is
  *    the same request as the task's project spelled out.
  * 5. Any other path that leaves a placeholder in its project's name, or
- *    leaves one with no project of the task's to stand for, is refused, so
- *    no card can ask for it. Every other path is the task's own project only
- *    when it spells that project's name.
+ *    leaves one with no project of the task's to stand for, is refused where
+ *    it is routed. Every other path is the task's own project only when it
+ *    spells that project's name.
  *
  * Every case: each way to write every part of the project's name (its own
  * name, the placeholder as documented, percent-encoded and in the other
  * case, another placeholder, another project's name, a Bitbucket id in
- * braces) in every combination, with every method, three places under it,
- * and a task with a project or none, on every host.
+ * braces, and on GitLab, whose one segment holds the whole path of groups, a
+ * placeholder for some or all of its parts) in every combination, with every
+ * method, three places under it, and a task with a project or none, on every
+ * host.
  */
 describe("whose project a path names", () => {
   const PLACES = [
@@ -182,6 +184,7 @@ describe("whose project a path names", () => {
       at: ([id]: string[]) => `/projects/${id}`,
       own: ["group%2Fsub%2Ffield-notes"],
       placeholders: ["{id}"],
+      alsoLeft: ["{group}%2F{project}", "group%2Fsub%2F{project}"],
       under: ["", "/pipeline?ref=main", "/jobs/7/retry"],
     },
     {
@@ -205,7 +208,7 @@ describe("whose project a path names", () => {
   ];
 
   /** The ways one part of a project's name can be written, and what each is. */
-  function spellings(own: string, placeholder: string) {
+  function spellings(own: string, placeholder: string, alsoLeft: readonly string[] = []) {
     const bare = placeholder.slice(1, -1);
     const otherCase = bare === bare.toLowerCase() ? bare.toUpperCase() : bare.toLowerCase();
     return [
@@ -216,7 +219,8 @@ describe("whose project a path names", () => {
       { is: "another placeholder", text: "{template_owner}" },
       { is: "another name", text: "acme" },
       { is: "another name", text: "{4f3c2a10-9b1d-4c7e-8a55-0d2e6f7b9c31}" },
-    ] as const;
+      ...alsoLeft.map((text) => ({ is: "another placeholder", text })),
+    ];
   }
 
   function combinations<T>(choices: readonly (readonly T[])[]): T[][] {
@@ -240,7 +244,9 @@ describe("whose project a path names", () => {
     let read = 0;
     for (const place of PLACES)
       for (const names of combinations(
-        place.own.map((own, part) => spellings(own, place.placeholders[part] ?? "")),
+        place.own.map((own, part) =>
+          spellings(own, place.placeholders[part] ?? "", place.alsoLeft),
+        ),
       ))
         for (const under of place.under)
           for (const method of ["GET", "POST", "PATCH", "PUT", "DELETE"])
@@ -262,8 +268,8 @@ describe("whose project a path names", () => {
                 expect(got.route.own, at).toBe(has && every("own"));
               }
             }
-    // Three hosts name a project in two parts and GitLab in one.
-    expect(cases).toBe((3 * 7 * 7 + 7) * 3 * 5 * 2);
+    // Three hosts name a project in two parts, and GitLab in one that holds two more spellings.
+    expect(cases).toBe((3 * 7 * 7 + 7 + 2) * 3 * 5 * 2);
     expect(read).toBe((3 * 3 * 3 + 3) * 3 * 5);
   });
 });

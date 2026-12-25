@@ -714,6 +714,27 @@ export async function fixture(
     branch: "fm/task-operation",
     shape: { kind: "unclear", deliverable: "operation" },
   });
+  // The two kinds of task whose crewmate has no github_read or github_write (`holdsGithubPair`).
+  seedTask(tasks, {
+    id: "task-folder-repair",
+    title: "Bring the project's folder up to date",
+    status: "idle",
+    repoId: "repo-1",
+    shape: { kind: "unclear", in_place: { cause: "fetch-failed" } },
+  });
+  seedProject(db, {
+    id: "repo-personal",
+    name: "workspace",
+    path: join(dir, "workspace"),
+    kind: "personal",
+    addedAt: 2,
+  });
+  seedTask(tasks, {
+    id: "task-personal",
+    title: "Tidy the notes",
+    status: "idle",
+    repoId: "repo-personal",
+  });
   // The check reading arms the watch only once the rerun reads as running.
   let readings = 0;
   const readChecks = vi.fn(async () => {

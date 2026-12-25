@@ -31,16 +31,21 @@ export function gateYesWords(allowance: string): string {
 }
 
 /**
- * The answer to an integrations call that would have asked for a write
- * github_write sends at once (`GithubGatewayService.ownProjectCall`): the
- * call to make, with the path as the host takes it.
+ * The answer to an integrations call that would have asked for a read or
+ * write the crewmate's own tool makes at once
+ * (`GithubGatewayService.ownCall`): the call to make, with the path as the
+ * host takes it.
  */
-export function ownProjectCallWords(route: Pick<ApiRoute, "method" | "path">): string {
+export function ownCallWords(
+  route: Pick<ApiRoute, "method" | "path" | "write">,
+  hasBody: boolean,
+): string {
+  const tool = appTool(route.write ? "github_write" : "github_read");
   // i18n-exempt: served to the crewmate as a tool answer
-  return `Not run, and no approval card was raised: this writes to your task's own project, which ${appTool("github_write")} sends at once with no card. Call ${appTool("github_write")} with method ${route.method}, path ${route.path} and the same body.`;
+  return `Not run, and no approval card was raised: ${tool} makes this call at once with no card. Call ${tool} with method ${route.method}, path ${route.path}${hasBody ? " and the same body" : ""}.`;
 }
 
-/** The answer to an integrations write whose path no host could take, with the refusal's own words. */
+/** The answer to an integrations call whose path no host could take, with the refusal's own words. */
 export function placeholderPathWords(refusal: string): string {
   // i18n-exempt: served to the crewmate as a tool answer
   return `Not run, and no approval card was raised: ${refusal}`;

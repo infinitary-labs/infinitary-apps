@@ -153,11 +153,14 @@ describe("a shipping task starts its own project's check", () => {
     expect(asksOf("task-1")).toEqual([]);
   });
 
-  it("hears the call that sends it from the integrations command, called or asked ahead, with no card", async () => {
-    const { integrations, presented, asksOf, seen } = await oneCard();
+  it("hears the call that sends it from the integrations command, called or asked ahead, with no card under any crew's mode", async () => {
+    const { integrations, presented, asksOf, seen, setMode } = await oneCard();
     const crewmate = integrations.forTask("task-1");
-    for (const project of ["octo/meter", "{owner}/{repo}"]) {
-      const input = start(project);
+    const cases = (["full", "ask", "auto"] as const).flatMap((mode) =>
+      ["octo/meter", "{owner}/{repo}"].map((project) => ({ mode, input: start(project) })),
+    );
+    for (const { mode, input } of cases) {
+      setMode(mode);
       const answer = await crewmate.call("GitHub", "write", input, undefined, REASON);
       expect(answer.refused).toBe("refused");
       expect(answer.text).toContain(
@@ -173,15 +176,19 @@ describe("a shipping task starts its own project's check", () => {
     expect(seen).toEqual([]);
   });
 
-  it("names the call through the project's account or a further one on its host, a comment only through its own, and neither for another host", async () => {
+  it("names the call through the project's account or a further one on its host, a comment or a read only through its own, none for another host, and none to an unsafe data reader", async () => {
     const { service } = await oneCard();
     const comment = {
       method: "POST" as const,
       path: "/repos/octo/meter/issues/1/comments",
       body: '{"body":"Fixed."}',
     };
-    const named = async (input: typeof comment, through: "account" | { host: string }) =>
-      (await service.ownProjectCall("task-1", input, through)) !== undefined;
+    const read = { path: "/repos/octo/meter/issues/7" };
+    const named = async (
+      input: { method?: string; path: string; body?: string },
+      through: "account" | { host: string },
+      task = "task-1",
+    ) => (await service.ownCall(task, input, through)) !== undefined;
     const further = { host: "github.com+a1b2c3d4" };
     const enterprise = { host: "github.example.com" };
     expect(await named(start("octo/meter"), "account")).toBe(true);
@@ -190,6 +197,11 @@ describe("a shipping task starts its own project's check", () => {
     expect(await named(comment, "account")).toBe(true);
     expect(await named(comment, further)).toBe(false);
     expect(await named(comment, enterprise)).toBe(false);
+    expect(await named(read, "account")).toBe(true);
+    expect(await named(read, further)).toBe(false);
+    expect(await named(read, enterprise)).toBe(false);
+    expect(await named(start("octo/meter"), "account", "task-reader")).toBe(false);
+    expect(await named(read, "account", "task-reader")).toBe(false);
   });
 });
 

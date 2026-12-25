@@ -158,15 +158,23 @@ Turning the action off, changing its rule, replacing the connection or changing 
 A `github_write` the app keeps asks through the same rules and joins the same card as the connection's `write` (`docs/forge.md`,
 "A write that asks"),
 so a write `github_write` holds gets the same answer from either tool.
-A shipping task's own-project write that no yes covers and `github_write` sends at once raises no card through the integrations command:
-it sends nothing and is answered with the exact `github_write` call to make (`insteadOfAsking` on the binding,
-`GithubGatewayService.ownProjectCall`,
-INF-17599).
-One whose path fills in only part of the project's name is answered with that refusal, since a click could only be refused too (`docs/forge.md`, "The gateway").
-A removal,
-a release or its file,
-any other write that is refused or kept there,
-one through another account than the project's (a run start or rerun aside) and every write under Ask first or Automatic review still ask as this section says.
+A crewmate's call that no yes covers raises a card only where its own `github_read` or `github_write` would ask for or refuse the same call (INF-17599,
+the captain's "whatever operation that the crewmates already have another way of doing without approval needed through tools we gave to the crewmates").
+A call that tool makes at once,
+in any crew's mode,
+sends nothing and is answered with the exact call to make (`insteadOfAsking` on the binding,
+`GithubGatewayService.ownCall`):
+any read,
+a shipping task's write to its own project,
+removals and releases included,
+and a run start or rerun there.
+The tool's own check decides it, so there is no second list of what may go.
+A write to another project or the account,
+a merge and a default-branch move still ask as this section says,
+and so does every call of an unsafe data reader and of a task with neither tool,
+on the personal workspace or repairing its project's folder (`holdsGithubPair`).
+So does a call on another host, or through another account than the one the tool sends through, a run start or rerun aside.
+A path that keeps a placeholder in the project's name is answered with its refusal, since a click could only be refused too (`docs/forge.md`, "The gateway").
 The first mate's and a panel's asks belong to no task and offer no task yes; their Always allow keeps what a crewmate's would: Always allow here with one line naming its place, such as Any add or change in octo/meterlab, the whole action on a read or an action with no place, or, where no lasting yes is offered, nothing, leaving Only this time and Not now.
 A view older than major 15 that does not list the historical `integration-task-allow` change reads the choices strictly, so the home leaves this button out of the cards it sends that view.
 A crewmate's ask that arrives while an unanswered approval card of its task waits for the same connection joins that card instead of raising its own (INF-2993 piece 2): the ask names the card (`IntegrationAsk.card`), and the card is revised in place to list every waiting ask on it, in the order they arrived, marking the rows that joined in that revision.
@@ -747,7 +755,7 @@ Ids are derived from the host with a hash so addresses that differ only in punct
 Each row has `read` and `write`, action switches, the Paused switch, Check now, and Sign out and remove, using the same gateway and captain approval as GitHub.
 A task reaches the named host through the gateway's account route with no project,
 so no write through the row is sent as its own project's:
-one `github_write` would send at once is answered with that call ("The rules") and any other asks;
+a call its own tool makes at once is answered with that call ("The rules") and any other asks;
 a kept ask records that host and is sent through it rather than the task's current project.
 The first mate reads and writes as its seat, under the same rules; the existing integration relay gives crewmates on other computers the same rows without transferring a sign-in.
 GitLab paths are relative to `/api/v4`; Enterprise paths are relative to its REST API.
@@ -876,6 +884,7 @@ A task on this Mac is granted the command whenever the host has a command proces
 ## The crew's mode
 
 The crew's mode on the computer a task runs on ([managed policy](managed-policy.md), "Approval modes") applies to a crewmate's calls inside the one check, after a shipping task's write to its own project and before any yes (`cover`, `src/core/yeses/outsideYeses.ts`).
+A call the crewmate's own `github_read` or `github_write` makes at once is answered with that call before the mode is read, so no reviewer reads or stops it ("The rules").
 So the action gate passes a bare integrations command ([action gate](action-gate.md), "The order", step 3), and one write meets the mode once and asks on one card (the captain's pick on INF-8232: "the mode works inside the one check; one card per write").
 
 - A read runs in every mode, on the same yeses as under Full access.
@@ -897,7 +906,7 @@ A crewmate that knows the calls its job needs asks the captain once, before the 
 Nothing runs.
 Each row is checked as its call would be (`IntegrationsService.checked`): a paused integration, an Off action, an input that does not fit, a file-saving action the task cannot take and a call with no scope are refused on their row, and a row an existing yes covers - Always allowed, a place Always allow here kept, or this task's own - is answered at once with what covers it.
 A row whose connection, action and scope an earlier row of the same request already names is answered as the same.
-A row for a write the crewmate's own `github_write` sends at once is refused with that call and raises no card ("The rules").
+A row for a call the crewmate's own `github_read` or `github_write` makes at once is refused with that call and raises no card, under Ask first too ("The rules").
 Every other row is kept as an ask marked `ahead`, its scope derived from the example input by the action's own scope function, and raises one card per task and connection at a time; a later ask ahead joins that card while it has room, while a call joins only a card of calls.
 A card holds `WRITE_ASK_CAP` rows, as a card of calls does: a later row that finds it full waits on the next card, counted in the card's fold, and that card comes up once the captain answers this one, so one request can span two cards, each click sending its own `write-answered`; the tool's reply tells the crewmate to make only the calls inside a row named allowed, never to ask again for a refused row, and to treat a row no `write-answered` named yet as still waiting.
 The rows of one request share `ahead.request`, the `at` of its first kept row: every row of a later request is tagged as joined while the card waited, and no row of the request that raised the card is.

@@ -62,11 +62,12 @@ import {
   sameAskTarget,
   sendingSignIn,
 } from "./githubAskAccount";
+import { holdsGithubPair } from "./githubPair";
 import { askThrough, auditSentOnWords, type KeptWriteHand } from "./keptWriteThrough";
 import {
   gateYesWords,
   notStandingWords,
-  ownProjectCallWords,
+  ownCallWords,
   passedNothingWords,
   placeholderPathWords,
   sentOnYesLine,
@@ -74,7 +75,7 @@ import {
 } from "./keptWriteYes";
 import { routeWorkingBranches } from "./protectedBranches";
 import { projectReadHeld, publicProjectRead } from "./readerPublicReads";
-import { KIND_REST, publishesRelease, SentWrites, startsRun } from "./sentWrites";
+import { KIND_REST, SentWrites, startsRun } from "./sentWrites";
 
 /** Thrown before a release file is sent, so an ask records it as nothing sent. */
 const FILE_CHANGED_BEFORE_SEND = "The file changed before it was sent.";
@@ -897,29 +898,30 @@ export class GithubGatewayService {
   }
 
   /**
-   * The answer a task's integrations write gets in place of an approval
-   * card: the github_write call that sends the same write to the task's own
-   * project at once (docs/integrations.md, "The rules"). Nothing is sent
-   * here, and with no answer the write asks as its rule says. So it does for
-   * a removal, a release, a write from a task that does not ship a change,
-   * one github_write would refuse or keep, and one through another account
-   * than the project's, unless it only starts a run. A path that keeps a
-   * placeholder in a project's name is answered with its refusal, since a
-   * click on its card could only be refused too.
+   * The answer a task's integrations call gets in place of an approval card
+   * (docs/integrations.md, "The rules"): the call the crewmate's own
+   * `github_read` or `github_write` makes at once with no card. That tool's
+   * own check decides, so a call it would keep or refuse asks as its rule
+   * says; nothing is sent here. The tool sends through the task's own
+   * sign-in, so a call through another account asks too, unless it only
+   * starts a run. A path that keeps a placeholder in a project's name is
+   * answered with its refusal, since a click on its card could only be
+   * refused too.
    */
-  async ownProjectCall(
+  async ownCall(
     taskId: string,
-    input: Pick<GithubWriteInput, "method" | "path" | "body">,
+    input: { method?: string; path: string; body?: string },
     through: "account" | { host: string },
   ): Promise<string | undefined> {
-    const shape = this.options.tasks.get(taskId)?.shape;
-    if (this.isReader(taskId) || shape?.deliverable === "answer" || shape?.side_effect)
+    if (
+      this.isReader(taskId) ||
+      !holdsGithubPair(this.options.tasks.get(taskId), this.options.repos)
+    )
       return undefined;
-    const { method, path, body } = input;
+    const { method = "GET", path, body } = input;
     try {
       const target = this.targetOf(taskId);
       const asked = this.targetOf(taskId, through);
-      if (target.via !== "project") return undefined;
       if ((target.forge.host ?? GITHUB_HOST) !== (asked.forge.host ?? GITHUB_HOST))
         return undefined;
       const route = target.api.route(
@@ -929,18 +931,20 @@ export class GithubGatewayService {
       );
       if (sendingSignIn(target) !== sendingSignIn(asked) && !startsRun(target.forge, route))
         return undefined;
-      if (route.method === "DELETE" || publishesRelease(target.forge, route)) return undefined;
-      await this.guardWrite(
-        taskId,
-        target,
-        route,
-        body === undefined ? undefined : JSON.parse(body),
-      );
-      const covered = await this.cover(taskId, route, target, { method, path, body }, false);
-      return isOwnProject(covered) ? ownProjectCallWords(route) : undefined;
+      if (route.write) {
+        await this.guardWrite(
+          taskId,
+          target,
+          route,
+          body === undefined ? undefined : JSON.parse(body),
+        );
+        const write = { method: route.method, path, body } as GithubWriteInput;
+        if (!isOwnProject(await this.cover(taskId, route, target, write, false))) return undefined;
+      }
+      return ownCallWords(route, body !== undefined);
     } catch (error) {
       if (error instanceof PlaceholderPathError) return placeholderPathWords(error.message);
-      // github_write would refuse it, so there is no call to name and it asks as before.
+      // The crewmate's own tool would refuse it, so there is no call to name and it asks as before.
       return undefined;
     }
   }

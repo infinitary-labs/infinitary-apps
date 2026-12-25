@@ -870,8 +870,8 @@ On a GitLab project the same two tools reach GitLab's API (below); they keep the
   INF-17599).
   A name half filled in,
   another placeholder,
-  or a placeholder from a task with no project is refused with what passes (`PlaceholderPathError`),
-  so no `github_write` raises an approval card about a project no host has.
+  or a placeholder from a task with no project is refused where it is routed,
+  with what passes (`PlaceholderPathError`).
   A read that passes the shape checks is sent, and the host's own status and answer come back (FI3-1571 piece 3): there is no read list.
   That reaches the person's account, organizations, notifications and members as well as every repository the sign-in can see; the sign-in's own permissions decide.
   A write to `/repos/{owner}/{repo}/...` of the task's registered project, from a task that ships a change, is sent at once; the policy routes it as `own`.
@@ -997,7 +997,8 @@ The card offers Only this time, Allow for this task, Always allow here where the
 The crew's mode applies before any yes, as it does to the integrations command: under Ask first the card offers Only this time and Not now alone and a yes in words passes nothing, and under Automatic review the reviewer reads the write before a yes in words lets it go (`docs/integrations.md`, "The crew's mode").
 A shipping task's write on its own project is not held:
 `github_write` sends it at once,
-and the same call through the integrations command sends nothing and is answered with that `github_write` call instead of a card (`docs/integrations.md`,
+and the same call through the integrations command sends nothing and is answered with that `github_write` call instead of a card,
+as is every other call the crewmate's own tools make at once (`docs/integrations.md`,
 "The rules"),
 so no integration write gains a path that sends without a click.
 A paused connection, or a `write` action set to Off, refuses the write unsent, as it refuses the same call through the integrations command; only an answer that waits on the card adds why the write asked.

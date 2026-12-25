@@ -774,7 +774,7 @@ jobs:
 
   # Once every package built and every install check passed, a request posts
   # the branch check's status "Linux packages the change requests" success on
-  # its version (docs/testing.md, "What a task branch requests"). Only when it
+  # its version (docs/testing/linux-package-status.md). Only when it
   # packaged the version it ran on: its own workflow and actions come from that
   # commit, so a request naming another ref proves neither. A release skips it.
   mark-the-change-proved:

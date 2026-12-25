@@ -7,7 +7,7 @@ import { fetchVersion, statusApi, tokenEnv } from "./change-status.ts";
 /**
  * The commit status that holds a pushed branch which edits how the Linux
  * packages are made or checked until linux-packages.yml passed at its version
- * (docs/testing.md, "What a task branch requests"). It exists because
+ * (docs/testing/linux-package-status.md). It exists because
  * INF-16590 changed how the package checks install, asked for no run, and its
  * first real run was an alpha.
  *

@@ -12,7 +12,13 @@ import { scratchDir } from "./scratchDirs";
  * against a GitHub on this computer.
  */
 
-type Posted = { sha: string; state: string; description: string; context: string; target_url?: string };
+type Posted = {
+  sha: string;
+  state: string;
+  description: string;
+  context: string;
+  target_url?: string;
+};
 
 /** Which run the GitHub holds: a passing request at `proved` whose status `context` reads success. */
 export type Proof = { context: string; proved?: string; workflow: string };
@@ -32,7 +38,14 @@ function github({ context, proved, workflow }: Proof) {
       else if (url.includes(`/actions/workflows/${workflow}/runs`))
         answer = {
           workflow_runs: proved
-            ? [{ id: 7, head_sha: proved, conclusion: "success", html_url: "https://github.test/runs/7" }]
+            ? [
+                {
+                  id: 7,
+                  head_sha: proved,
+                  conclusion: "success",
+                  html_url: "https://github.test/runs/7",
+                },
+              ]
             : [],
         };
       else if (url.startsWith(`/repos/meter/app/commits/${proved}/status`))

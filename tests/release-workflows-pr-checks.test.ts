@@ -355,7 +355,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       // Neither hold-for-journeys nor cancel-journeys runs a gate step: both
       // are covered in "the journeys the change requests" below, and
       // hold-for-packages in linux-package-status.test.ts.
-      if (id === "hold-for-journeys" || id === "cancel-journeys" || id === "hold-for-packages") continue;
+      if (id === "hold-for-journeys" || id === "cancel-journeys" || id === "hold-for-packages")
+        continue;
       // INF-17739: these run only on a request for one pushed version's edited
       // tests, which starts none of the gate (tests/unit-repeats-workflow.test.ts).
       if (id.startsWith("edited-rounds")) continue;

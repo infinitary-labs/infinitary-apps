@@ -35,7 +35,11 @@ function project() {
 }
 
 function step(at: ReturnType<typeof project>, args: string[], proved?: string) {
-  return statusStep(at, "journey-status.ts", args, { context: STATUS, proved, workflow: "journeys.yml" });
+  return statusStep(at, "journey-status.ts", args, {
+    context: STATUS,
+    proved,
+    workflow: "journeys.yml",
+  });
 }
 
 /** Rebase the branch onto main, then run the code checks' step on it as ci.yml does. */

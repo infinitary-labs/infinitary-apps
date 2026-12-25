@@ -191,7 +191,10 @@ There it builds with the notes job's verified catalog and the release's diagnost
 Each job takes the workflow's local actions, and the script the package check runs, from a sparse checkout of the workflow's own commit in `.release-tooling`, and runs them against the source: a stable's source is its alpha's commit, which may predate an action the workflow uses (`tests/release-workflows-linux-actions.test.ts`).
 The build reads Electron's zip from the Electron download step's cache through that checkout's reader, `.github/actions/electron-download/zips.mjs`, so electron-builder asks GitHub's release server for nothing the cache holds (`docs/testing.md`, "Downloads from GitHub's release server").
 No pull request starts it, so the package checks run once for a change rather than on each push (INF-2834).
-A task whose change edits how the packages are made or checked requests it once, at its final version, and a status holds the change until that run passes (`docs/testing.md`, "What a task branch requests").
+A task whose change edits how the packages are made or checked requests it once,
+at its final version,
+and a status holds the change until that run passes (`docs/testing.md`,
+"What a task branch requests").
 The files that make or check them are `PACKAGE_FILES` in `scripts/linux-package-status.ts`, which the branch check reads; a file added to the build or the checks joins that list.
 An edit of `electron-builder.yml` inside its `mac` or `dmg` section alone asks for nothing.
 The build job restores the tools electron-builder downloads from GitHub's release server - the AppImage tools, 7-Zip and fpm - from the Actions cache, and keeps them there after the build, even one that failed partway (`docs/testing.md`, "Downloads from GitHub's release server").

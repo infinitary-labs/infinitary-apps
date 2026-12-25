@@ -1,8 +1,19 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { PACKAGE_FILES, STATUS, listed, withoutMacSections } from "../scripts/linux-package-status.ts";
-import { loadYamlFile, read, root, workflowValue, type WorkflowStep } from "./helpers/releaseWorkflows";
+import {
+  listed,
+  PACKAGE_FILES,
+  STATUS,
+  withoutMacSections,
+} from "../scripts/linux-package-status.ts";
+import {
+  loadYamlFile,
+  read,
+  root,
+  type WorkflowStep,
+  workflowValue,
+} from "./helpers/releaseWorkflows";
 import { statusProject, statusStep } from "./helpers/statusProject";
 
 /**
@@ -10,7 +21,7 @@ import { statusProject, statusStep } from "./helpers/statusProject";
  * INF-16590 changed how the Linux package checks install, asked for no run,
  * and its first real run was an alpha. A change to how the packages are made
  * or checked now holds until linux-packages.yml passed at its version
- * (docs/testing.md, "What a task branch requests"), and ordinary app code and
+ * (docs/testing/linux-package-status.md), and ordinary app code and
  * electron-builder.yml's Mac sections never ask.
  */
 
@@ -30,7 +41,11 @@ function swapped(text: string, find: RegExp, replace: (found: string) => string)
  * and whether it edits how the packages are made or checked.
  */
 const EDITS = {
-  "app code": { file: "src/core/meter.ts", edit: (text: string) => `${text}export const more = 1;\n`, asks: false },
+  "app code": {
+    file: "src/core/meter.ts",
+    edit: (text: string) => `${text}export const more = 1;\n`,
+    asks: false,
+  },
   "the Mac section": {
     file: "electron-builder.yml",
     edit: (text: string) => swapped(text, /minimumSystemVersion: "[\d.]+/, (found) => `${found}.1`),
@@ -157,14 +172,26 @@ describe("the Linux package status (scripts/linux-package-status.ts)", () => {
 
   it("drops the mac and dmg sections of electron-builder.yml and nothing else", () => {
     const kept = withoutMacSections(BUILDER);
-    for (const shared of ["appId:", "asarUnpack:", "electronFuses:", "extraResources:", "publish: null"])
+    for (const shared of [
+      "appId:",
+      "asarUnpack:",
+      "electronFuses:",
+      "extraResources:",
+      "publish: null",
+    ])
       expect(kept).toContain(shared);
-    for (const mac of ["minimumSystemVersion", "x64ArchFiles", "dmg-background.png"]) expect(kept).not.toContain(mac);
+    for (const mac of ["minimumSystemVersion", "x64ArchFiles", "dmg-background.png"])
+      expect(kept).not.toContain(mac);
   });
 });
 
 describe("the Linux package status's jobs (ci.yml, linux-packages.yml)", () => {
-  type Job = { if?: string; needs?: string[]; permissions?: Record<string, string>; steps: WorkflowStep[] };
+  type Job = {
+    if?: string;
+    needs?: string[];
+    permissions?: Record<string, string>;
+    steps: WorkflowStep[];
+  };
   const jobs = (file: string) => (loadYamlFile(file) as { jobs: Record<string, Job> }).jobs;
   const ci = jobs(".github/workflows/ci.yml");
   const running = { success: false, failure: false, always: true, cancelled: false };
@@ -180,7 +207,12 @@ describe("the Linux package status's jobs (ci.yml, linux-packages.yml)", () => {
     const holds = (packages: string, build: string) =>
       workflowValue(
         hold?.if ?? "",
-        { needs: { "journeys-list": { result: "success", outputs: { packages } }, build: { result: build } } },
+        {
+          needs: {
+            "journeys-list": { result: "success", outputs: { packages } },
+            build: { result: build },
+          },
+        },
         running,
       );
     expect(holds("Request linux-packages.yml", "success")).toBe(true);
@@ -198,7 +230,11 @@ describe("the Linux package status's jobs (ci.yml, linux-packages.yml)", () => {
       return workflowValue(
         mark?.if ?? "",
         {
-          github: { event_name: "workflow_dispatch", workflow: over.workflow ?? "linux-packages", sha: asked },
+          github: {
+            event_name: "workflow_dispatch",
+            workflow: over.workflow ?? "linux-packages",
+            sha: asked,
+          },
           needs: {
             build: built,
             check: { result: "success" },

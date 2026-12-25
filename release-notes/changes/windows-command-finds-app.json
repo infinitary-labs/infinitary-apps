@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "windows-command-finds-app",
+      "kind": "fix",
+      "area": "settings",
+      "title": "The Infinitary command finds the app on Windows",
+      "body": "Run on its own from a terminal on Windows, infinitary-axi now finds the open app instead of saying Infinitary is not open, with no data folder to name. The Infinitary command box in Settings no longer adds one to the line you copy.",
+      "noPicture": "This is a terminal command's lookup; the only thing that changes on screen is one shorter line in the Infinitary command box on Windows.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

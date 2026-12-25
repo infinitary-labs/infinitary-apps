@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { inCrewShell } from "./loopbackCaller";
 import { type ProcessReading, processesFromPs } from "./processResources";
-import { claimShellGroup, ShellGroups } from "./shellGroups";
+import { claimShellGroup, keepStoppedGroup, ShellGroups } from "./shellGroups";
 import { setGroupsFromJobs } from "./windowsProcesses";
 
 // The captain's choice on the command door's review (INF-3901): a program in a
@@ -21,6 +21,16 @@ const LEFT_RUNNING = `    1     0     1 460:48.22  25040 Tue Oct 27 20:05:43 202
 const REUSED = `    1     0     1 460:49.02  25040 Tue Oct 27 20:05:43 2026     Ss
 59297     1 59297   0:00.02   2304 Thu Nov 12 10:41:07 2026     Ss
 59310 59297 59297   0:00.00   1180 Thu Nov 12 10:41:08 2026     S`;
+
+// Later still: task B's shell 60001 also ended and left a program, and 60100
+// leads a group no crewmate shell started. The first program task A's shell
+// left is still running; the second has ended.
+const TWO_TASKS = `    1     0     1 460:49.40  25040 Tue Oct 27 20:05:43 2026     Ss
+59302     1 59297   0:00.01   1216 Thu Nov 12 09:25:58 2026     S
+60003     1 60001   0:00.01   1232 Thu Nov 12 09:31:12 2026     S
+60100     1 60100   0:00.02   2304 Thu Nov 12 09:32:39 2026     Ss
+60110 60100 60100   0:00.00   1180 Thu Nov 12 09:32:40 2026     S`;
+const TASK_B_SHELL = 60001;
 
 function table(text: string): Map<number, ProcessReading> {
   const rows = processesFromPs(text);
@@ -378,5 +388,40 @@ describe("a Claude crewmate's shell on Windows", () => {
       }),
     ).toBe(false);
     expect(groups.of(WIN_SHELL)).toBeUndefined();
+  });
+});
+
+/**
+ * The captain's answer on the issue about leftovers (#2830): "Keep it when the
+ * command that started it also registered its stop". The stops launcher names
+ * its own number from inside its command's group, and that group's programs
+ * then last through a waiting crewmate's let-go.
+ */
+describe("a command that registered its stop", () => {
+  const read = async () => processesFromPs(TWO_TASKS);
+
+  it("marks its task's own group, never another task's, a group no shell led or a gone program's", async () => {
+    const groups = new ShellGroups();
+    groups.add(SHELL, "task-a")();
+    groups.add(TASK_B_SHELL, "task-b")();
+
+    expect(await keepStoppedGroup(groups, "task-a", 60003, read)).toBe(false);
+    expect(await keepStoppedGroup(groups, "task-a", 60110, read)).toBe(false);
+    expect(await keepStoppedGroup(groups, "task-a", 59304, read)).toBe(false);
+    expect(groups.of(SHELL)).toEqual({ owner: "task-a", shellEnded: true });
+    expect(groups.of(TASK_B_SHELL)).toEqual({ owner: "task-b", shellEnded: true });
+
+    expect(await keepStoppedGroup(groups, "task-a", 59302, read)).toBe(true);
+    expect(groups.of(SHELL)).toEqual({ owner: "task-a", shellEnded: true, stop: true });
+    expect(groups.of(TASK_B_SHELL)).toEqual({ owner: "task-b", shellEnded: true });
+  });
+
+  it("leaves the mark off a new shell's group that took the number", async () => {
+    const groups = new ShellGroups();
+    groups.add(SHELL, "task-a")();
+    expect(await keepStoppedGroup(groups, "task-a", 59302, read)).toBe(true);
+
+    groups.add(SHELL, "task-b");
+    expect(groups.of(SHELL)).toEqual({ owner: "task-b", shellEnded: false });
   });
 });

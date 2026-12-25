@@ -78,8 +78,8 @@ it.each(
     at: 2000,
   };
   const home = setup();
-  await home.approve(approvedChange);
-  await home.approve(other);
+  home.approve(approvedChange);
+  home.approve(other);
   await home.pass();
   home.host.report([passed("build")]);
   home.host.ready("clean");

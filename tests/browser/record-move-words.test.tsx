@@ -1,8 +1,9 @@
 import type { InvokeResponse } from "@shared/ipc";
+import type { TaskDetail } from "@shared/tasks";
 import type { ThisMac } from "@shared/thisMac";
-import { expect, test } from "vitest";
+import { beforeAll, beforeEach, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
-import { fakeBridge } from "./bridge";
+import { type FakeBridge, fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { openSize, openWindow } from "./window";
 
@@ -16,8 +17,10 @@ import { openSize, openWindow } from "./window";
  */
 
 const TASK = "chart-harbour";
+/** The record under test: one opened earlier stays in the page behind it. */
+let opened = TASK;
 const inRecord = <T extends HTMLElement>(selector: string) =>
-  document.querySelector<T>(`[data-task-record="${TASK}"] ${selector}`);
+  document.querySelector<T>(`[data-task-record="${opened}"] ${selector}`);
 /** A button's visible words; a pending button keeps its pending words hidden beside them. */
 const label = (button: Element) => {
   const shown = button.cloneNode(true) as Element;
@@ -75,24 +78,47 @@ const CONTROLLING: ThisMac = {
   caughtUp: 0,
 };
 
-test("Move to a computer and its picker read in the window's language", async () => {
-  await openSize();
+let bridge: FakeBridge;
+/** What each record under test says of its move. */
+const moves: Record<string, Partial<TaskDetail>> = {};
+let ownComputer: InvokeResponse<"inf:devices:this-mac">;
+
+// A browser file draws one window, so its tests share it, each on a record of its own.
+beforeAll(async () => {
   const home = subscribed(await seededHome());
   const prefs = home["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
-  const bridge = fakeBridge({
+  ownComputer = home["inf:devices:this-mac"] as InvokeResponse<"inf:devices:this-mac">;
+  bridge = fakeBridge({
     ...home,
     "inf:shell:preferences": {
       ...prefs,
       appearance: { ...prefs.appearance, language: "de" },
     },
-    "inf:task:move-options": OPTIONS,
   });
   const detailOf = home["inf:tasks:detail"];
   if (typeof detailOf !== "function") throw new Error("the seeded home answers its task's record");
-  bridge.answer("inf:tasks:detail", (...request) => ({ ...detailOf(...request), movable: true }));
+  bridge.answer("inf:tasks:detail", async (id) => ({
+    ...(await detailOf(TASK)),
+    id,
+    ...moves[id],
+  }));
+  await openSize();
   await openWindow(bridge);
+});
+
+// A test that turned the window to another computer leaves it there.
+beforeEach(() => bridge.push("inf:devices:this-mac", ownComputer));
+
+async function openRecord(id: string, move: Partial<TaskDetail>): Promise<void> {
+  opened = id;
+  moves[id] = move;
   const { useShellStore } = await import("../../src/renderer/src/app/store");
-  useShellStore.getState().openRecord(TASK);
+  useShellStore.getState().openRecord(id);
+}
+
+test("Move to a computer and its picker read in the window's language", async () => {
+  bridge.answer("inf:task:move-options", OPTIONS);
+  await openRecord(TASK, { movable: true });
 
   await expect
     .poll(() => inRecord("[data-record-move-open]")?.textContent)
@@ -125,43 +151,33 @@ test("Move to a computer and its picker read in the window's language", async ()
  * `ComputerMoves` sends for them, each fact beside its English.
  */
 test("a refused move, its reasons and its last try read in the window's language", async () => {
-  await openSize();
-  const home = subscribed(await seededHome());
-  const prefs = home["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
-  const bridge = fakeBridge({
-    ...home,
-    "inf:shell:preferences": {
-      ...prefs,
-      appearance: { ...prefs.appearance, language: "de" },
-    },
-    "inf:task:move-options": {
-      ok: true,
-      from: "Mac mini",
-      destinations: [
-        {
-          id: "this-mac",
-          name: "this computer",
-          unavailable: "this computer does not have docker, which this task needs.",
-          unavailableSaid: { m: "crewmateMoveMissingProgramsHere", a: { programs: "docker" } },
+  bridge.answer("inf:task:move-options", {
+    ok: true,
+    from: "Mac mini",
+    destinations: [
+      {
+        id: "this-mac",
+        name: "this computer",
+        unavailable: "this computer does not have docker, which this task needs.",
+        unavailableSaid: { m: "crewmateMoveMissingProgramsHere", a: { programs: "docker" } },
+      },
+      {
+        id: "pro",
+        name: "MacBook Pro",
+        unavailable: "MacBook Pro has no signed-in account that serves GPT-6 Sol.",
+        unavailableSaid: {
+          m: "crewmateMoveNoAccountThere",
+          a: { computer: "MacBook Pro", model: "GPT-6 Sol" },
         },
-        {
-          id: "pro",
-          name: "MacBook Pro",
-          unavailable: "MacBook Pro has no signed-in account that serves GPT-6 Sol.",
-          unavailableSaid: {
-            m: "crewmateMoveNoAccountThere",
-            a: { computer: "MacBook Pro", model: "GPT-6 Sol" },
-          },
-        },
-        // A home from before the facts sends its English alone.
-        { id: "old", name: "iMac", unavailable: "iMac runs Linux." },
-        { id: "air", name: "MacBook Air" },
-      ],
-    },
+      },
+      // A home from before the facts sends its English alone.
+      { id: "old", name: "iMac", unavailable: "iMac runs Linux." },
+      { id: "air", name: "MacBook Air" },
+    ],
   });
-  const moves: unknown[][] = [];
+  const asked: unknown[][] = [];
   bridge.answer("inf:task:move", (...request) => {
-    moves.push(request);
+    asked.push(request);
     return {
       ok: false,
       text: 'H-1 "Chart the harbour" cannot move: MacBook Air is out of reach.',
@@ -174,12 +190,7 @@ test("a refused move, its reasons and its last try read in the window's language
       },
     };
   });
-  const detailOf = home["inf:tasks:detail"];
-  if (typeof detailOf !== "function") throw new Error("the seeded home answers its task's record");
-  bridge.answer("inf:tasks:detail", (...request) => ({ ...detailOf(...request), movable: true }));
-  await openWindow(bridge);
-  const { useShellStore } = await import("../../src/renderer/src/app/store");
-  useShellStore.getState().openRecord(TASK);
+  await openRecord("chart-refused", { movable: true });
 
   await expect
     .poll(() => inRecord("[data-record-move-open]")?.textContent)
@@ -207,35 +218,22 @@ test("a refused move, its reasons and its last try read in the window's language
   await expect
     .poll(() => reason("this-mac"))
     .toBe("Auf Studio fehlt, was diese Aufgabe braucht: docker.");
-  expect(moves).toEqual([[TASK, "air"]]);
+  expect(asked).toEqual([["chart-refused", "air"]]);
 });
 
 test("a waiting move's last try and a refused cancel read in the window's language", async () => {
-  await openSize();
-  const home = subscribed(await seededHome());
-  const prefs = home["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
-  const bridge = fakeBridge({
-    ...home,
-    "inf:shell:preferences": {
-      ...prefs,
-      appearance: { ...prefs.appearance, language: "de" },
-    },
-    "inf:task:move": {
-      ok: false,
-      text: 'H-1 "Chart the harbour" is already moving to MacBook Air, so the move can no longer be cancelled.',
-      said: {
-        m: "crewmateMoveTooLateToCancel",
-        a: {
-          task: 'H-1 "Chart the harbour"',
-          to: { m: "recordMoveNamedComputer", a: { computer: "MacBook Air" } },
-        },
+  bridge.answer("inf:task:move", {
+    ok: false,
+    text: 'H-1 "Chart the harbour" is already moving to MacBook Air, so the move can no longer be cancelled.',
+    said: {
+      m: "crewmateMoveTooLateToCancel",
+      a: {
+        task: 'H-1 "Chart the harbour"',
+        to: { m: "recordMoveNamedComputer", a: { computer: "MacBook Air" } },
       },
     },
   });
-  const detailOf = home["inf:tasks:detail"];
-  if (typeof detailOf !== "function") throw new Error("the seeded home answers its task's record");
-  bridge.answer("inf:tasks:detail", (...request) => ({
-    ...detailOf(...request),
+  await openRecord("chart-waiting", {
     computerMove: {
       from: "this computer",
       to: "MacBook Air",
@@ -245,10 +243,7 @@ test("a waiting move's last try and a refused cancel read in the window's langua
       problemSaid: { m: "crewmateMoveNotPacked", a: { error: "no space left on device" } },
       messages: "reach",
     },
-  }));
-  await openWindow(bridge);
-  const { useShellStore } = await import("../../src/renderer/src/app/store");
-  useShellStore.getState().openRecord(TASK);
+  });
 
   await expect
     .poll(() => inRecord("[data-record-move]")?.textContent)

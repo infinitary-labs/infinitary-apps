@@ -281,12 +281,13 @@ export function readableWorkPath(path: string): boolean {
 }
 
 function readableWorkingData(top: string | undefined, rest: string[], tasks: string): boolean {
-  if (top === local.worktreesDir || top === local.defaultWorkspaceDir || top === local.keptFilesDir)
-    return true;
-  if (top !== tasks) return false;
-  // A download kept whole for the captain, whose key no crewmate is given.
-  if (rest[1]?.toLowerCase() === "evidence" && rest[2]?.toLowerCase() === HELD_DOWNLOADS_DIR)
-    return false;
+  if (top === local.worktreesDir || top === local.defaultWorkspaceDir) return true;
+  const kept = top === local.keptFilesDir;
+  if (!kept && top !== tasks) return false;
+  // A download kept whole for the captain, whose key no crewmate is given. A
+  // closed task's kept evidence may be named evidence-2, so no parent is asked.
+  if (rest.some((part) => part.toLowerCase() === HELD_DOWNLOADS_DIR)) return false;
+  if (kept) return true;
   // An Antigravity session has a link to the account token, a hard link on Windows.
   return !(rest[1]?.toLowerCase() === "sessions" && rest[2]?.toLowerCase() === "antigravity");
 }

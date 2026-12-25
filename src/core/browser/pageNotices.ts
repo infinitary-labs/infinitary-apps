@@ -273,6 +273,9 @@ export function clip(text: string, max = NOTICE_MAX): string {
 
 type KeptList = "dialogs" | "errors" | "popups" | "refusals" | "pageNotes";
 
+/** How long an answer waits for finished downloads to be read for keys: 20 MB takes about two seconds. */
+export const DOWNLOAD_READ_WAIT_MS = 5_000;
+
 /**
  * What a task's browser keeps to tell its crewmate at the head of its next
  * answer (docs/task-browser.md, "What a crewmate reads"): requests and
@@ -330,14 +333,24 @@ export class PageNotices {
     this.downloads.push(text);
   }
 
-  /** A download being read for keys: the next answer waits for it (`settled`), so it says where the file is. */
+  /** A download being read for keys: the next answer waits a moment for it (`settled`), so it says where the file is. */
   reading(download: Promise<unknown>): void {
     this.read.add(download);
     void download.finally(() => this.read.delete(download));
   }
 
+  /**
+   * Past the wait the answer goes on, naming the file as still downloading: a
+   * command that ran out of time would use up the line that says where it is.
+   */
   async settled(): Promise<void> {
-    await Promise.all(this.read);
+    if (this.read.size === 0) return;
+    let timer: NodeJS.Timeout | undefined;
+    const wait = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, DOWNLOAD_READ_WAIT_MS);
+    });
+    await Promise.race([Promise.all(this.read), wait]);
+    clearTimeout(timer);
   }
 
   block(host: string, kind: Blocked["kind"]): void {

@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { AuditBody } from "@shared/auditEvents";
 import { describe, expect, it, vi } from "vitest";
-import { madeUpKeys } from "../../../tests/helpers/madeUpKeys";
+import { HEX_DIGITS, madeUpKeys } from "../../../tests/helpers/madeUpKeys";
 import { type FakePage, harness } from "../../../tests/helpers/taskBrowserStandIn";
 import { KEY_HIDDEN } from "../keyFormats";
 import { keepCardFiles } from "../pi/cardFiles";
-import { KEY_IN_DOWNLOAD_WORDS } from "./evidenceFiles";
+import { copyRecordOf } from "./downloadKeys";
+import { KEY_IN_DOWNLOAD_WORDS, UNREAD_DOWNLOAD_WORDS } from "./evidenceFiles";
 
 /**
  * A key in a file a handed-back browser downloads does not reach the
@@ -19,6 +20,15 @@ import { KEY_IN_DOWNLOAD_WORDS } from "./evidenceFiles";
 const KEY = madeUpKeys(4_132)(40);
 const FILE = `\uFEFFUser name,Secret access key\r\ndeploy-bot,${KEY}\r\n`;
 const COPY = `\uFEFFUser name,Secret access key\r\ndeploy-bot,${KEY_HIDDEN}\r\n`;
+
+function cardRoot(evidence: string) {
+  return {
+    worktree: evidence,
+    dir: join(evidence, "t1-cards"),
+    taskId: "t1",
+    protectedPlaces: [],
+  };
+}
 
 async function opened(options: Parameters<typeof harness>[0] = {}) {
   const h = harness(options);
@@ -80,10 +90,12 @@ describe('a key in a download (docs/task-browser.md, "A key in a download")', ()
     const h = await opened();
     await h.take();
     finish(h.start("keys.csv"), Buffer.from(FILE, "utf16le"));
+    finish(h.start("keys-be.csv"), Buffer.from(FILE, "utf16le").swap16());
     finish(h.start("signing.p12"), Buffer.from([0x30, 0x82, 0x00, 0x01]));
     await h.giveBack();
     await h.browser.inspect({});
     expect(readFileSync(join(h.downloads, "keys.csv"), "utf8")).toBe(COPY);
+    expect(readFileSync(join(h.downloads, "keys-be.csv"), "utf8")).toBe(COPY);
     expect(readFileSync(join(h.downloads, "signing.p12"), "utf8")).toBe(`${KEY_HIDDEN}\n`);
   });
 
@@ -107,6 +119,42 @@ describe('a key in a download (docs/task-browser.md, "A key in a download")', ()
     await h.browser.inspect({});
     expect(readFileSync(join(h.downloads, "server.log"), "utf8")).toBe(
       log.replace(KEY, KEY_HIDDEN),
+    );
+  });
+
+  it.each([
+    ["spaces after its commas", ", ", "plain words"],
+    [
+      "one long run of data in an address",
+      ",",
+      `data:image/png;base64,${"iVBORw0KGgo".repeat(20_000)}`,
+    ],
+  ])("reads one long line whole, with %s, and changes only the key", async (_, comma, note) => {
+    const h = await opened();
+    await h.take();
+    const rows = Array.from({ length: 4_000 }, (_, at) => `{"id": ${at}${comma}"note": "words"}`);
+    const file = (secret: string) =>
+      `[${[...rows, `{"note": "${note}"${comma}"client_secret": "${secret}"}`, ...rows].join(comma)}]`;
+    finish(h.start("export.json"), file(KEY));
+    await h.giveBack();
+    await h.browser.inspect({});
+    expect(readFileSync(join(h.downloads, "export.json"), "utf8")).toBe(file(KEY_HIDDEN));
+  });
+
+  it("hides a labelled key wherever a long line is cut before it", async () => {
+    const h = await opened();
+    await h.take();
+    const secret = madeUpKeys(7)(32, HEX_DIGITS);
+    // The label and the key land on either side of the reader's own cut for some of these.
+    const lines = Array.from(
+      { length: 60 },
+      (_, at) => `${"x ".repeat(32_730)}${"y".repeat(at)} {"client_secret" : "${secret}"}`,
+    );
+    finish(h.start("export.txt"), lines.join("\n"));
+    await h.giveBack();
+    await h.browser.inspect({});
+    expect(readFileSync(join(h.downloads, "export.txt"), "utf8")).toBe(
+      lines.join("\n").replaceAll(secret, KEY_HIDDEN),
     );
   });
 
@@ -137,12 +185,7 @@ describe('a key in a download (docs/task-browser.md, "A key in a download")', ()
     await h.giveBack();
     await h.browser.inspect({});
     const copy = join(h.downloads, "keys.csv");
-    const root = {
-      worktree: h.evidence,
-      dir: join(h.evidence, "t1-cards"),
-      taskId: "t1",
-      protectedPlaces: [],
-    };
+    const root = cardRoot(h.evidence);
     const [whole] = await keepCardFiles([copy], root);
     expect(whole?.name).toBe("keys.csv");
     expect(readFileSync(whole?.path as string, "utf8")).toBe(FILE);
@@ -178,24 +221,42 @@ describe('a key in a download (docs/task-browser.md, "A key in a download")', ()
     expect(existsSync(join(h.downloads, "keys.csv"))).toBe(false);
   });
 
-  it("hands over nothing of a file it could not read for keys", async () => {
+  it("hands over none of a file it could not read for keys, and keeps it whole for the captain", async () => {
     const h = await opened();
     await h.take();
     const target = h.start("keys.csv");
-    // A folder where the file should be cannot be read on any system.
-    rmSync(target.path);
-    mkdirSync(target.path);
+    // A folder in the way of the copy: it cannot be written, as on a full disk.
+    mkdirSync(join(dirname(target.path), "..keys.csv"));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
-      target.done({ state: "completed", bytes: 9 });
+      finish(target, FILE);
       await h.giveBack();
-      expect((await h.browser.inspect({})).text).toContain(
-        '"keys.csv" from keys.example could not be read for keys, so it was not handed to you',
-      );
+      const answer = await h.browser.inspect({});
+      expect(answer.text).toContain(UNREAD_DOWNLOAD_WORDS);
+      expect(answer.text).not.toContain(KEY);
     } finally {
       warn.mockRestore();
     }
-    expect(existsSync(join(h.downloads, "keys.csv"))).toBe(false);
+    const copy = join(h.downloads, "keys.csv");
+    expect(readFileSync(copy, "utf8")).not.toContain(KEY);
+    const [whole] = await keepCardFiles([copy], cardRoot(h.evidence));
+    expect(readFileSync(whole?.path as string, "utf8")).toBe(FILE);
+  });
+
+  it("puts the whole file on a card though the rules for keys changed since its copy was written", async () => {
+    const h = await opened();
+    await h.take();
+    const target = h.start("keys.csv");
+    finish(target, FILE);
+    await h.giveBack();
+    await h.browser.inspect({});
+    const copy = join(h.downloads, "keys.csv");
+    // The copy an older version wrote, which hid the account's name as well.
+    const older = COPY.replace("deploy-bot", KEY_HIDDEN);
+    writeFileSync(copy, older);
+    writeFileSync(copyRecordOf(target.path), createHash("sha256").update(older).digest("hex"));
+    const [whole] = await keepCardFiles([copy], cardRoot(h.evidence));
+    expect(readFileSync(whole?.path as string, "utf8")).toBe(FILE);
   });
 
   it("tells an organization's collector the whole file's hash, not the copy's", async () => {

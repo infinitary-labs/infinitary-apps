@@ -9,13 +9,14 @@ import { FileKeys } from "./downloadKeys";
  * docs/task-browser.md, "A key in a download"), on made-up keys only.
  */
 
-function read(lines: string[]): string[] {
-  const keys = new FileKeys();
+function read(lines: string[], name?: string): string[] {
+  const keys = new FileKeys(name);
   return lines.map((line) => keys.line(line));
 }
 
 const draw = madeUpKeys(4_132);
 const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const DIGITS = "0123456789";
 const DASHES = "-----";
 
 /** The files sites give a key in, each around one secret of the length and letters it uses there. */
@@ -73,6 +74,93 @@ const SHAPES: { name: string; secret: () => string; file: (secret: string) => st
     ],
   },
   {
+    name: "a name and value pair on one line",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => [
+      `[{"key":"region","value":"us-west-2"},{"key":"api_token","value":"${secret}"}]`,
+    ],
+  },
+  {
+    name: "a name and value pair on two lines",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => ["env:", "  - name: API_TOKEN", `    value: ${secret}`],
+  },
+  {
+    name: "a table row with a quoted comma",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => ["Owner,Token,Created", `"Lovelace, Ada",${secret},2026-12-24`],
+  },
+  {
+    name: "the last of a list of tokens on lines of their own",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => [
+      "{",
+      '  "tokens": [',
+      ...Array.from({ length: 4 }, () => `    "${draw(32, HEX_DIGITS)}",`),
+      `    "${secret}"`,
+      "  ]",
+      "}",
+    ],
+  },
+  {
+    name: "the last of a list of tokens on one line",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => [
+      `{"tokens":["${draw(32, HEX_DIGITS)}","${draw(32, HEX_DIGITS)}","${secret}"],"count":3}`,
+    ],
+  },
+  {
+    name: "a token after a commented certificate",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => [
+      `# ${DASHES}BEGIN CERTIFICATE${DASHES}`,
+      `# ${draw(64, BASE64)}`,
+      `# ${DASHES}END CERTIFICATE${DASHES}`,
+      `API_TOKEN=${secret}`,
+    ],
+  },
+  {
+    name: "a token after a certificate that is cut short",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => [
+      `${DASHES}BEGIN CERTIFICATE${DASHES}`,
+      draw(64, BASE64),
+      "",
+      `API_TOKEN=${secret}`,
+    ],
+  },
+  {
+    name: "an OpenVPN static key's last line",
+    secret: () => draw(32, HEX_DIGITS),
+    file: (secret) => [
+      "<tls-auth>",
+      `${DASHES}BEGIN OpenVPN Static key V1${DASHES}`,
+      ...Array.from({ length: 15 }, () => draw(32, HEX_DIGITS)),
+      secret,
+      `${DASHES}END OpenVPN Static key V1${DASHES}`,
+    ],
+  },
+  {
+    name: "recovery codes of 8 digits, numbered in two columns",
+    secret: () => `${draw(4, DIGITS)} ${draw(4, DIGITS)}`,
+    file: (secret) => [
+      "SAVE YOUR BACKUP CODES",
+      "Keep these backup codes somewhere safe but accessible.",
+      "",
+      `1. ${draw(4, DIGITS)} ${draw(4, DIGITS)}\t\t 6. ${draw(4, DIGITS)} ${draw(4, DIGITS)}`,
+      `2. ${draw(4, DIGITS)} ${draw(4, DIGITS)}\t\t 7. ${secret}`,
+      "",
+      "(someone@example.com)",
+    ],
+  },
+  {
+    name: "recovery codes in a JSON list",
+    secret: () => `${draw(5, HEX_DIGITS)}-${draw(5, HEX_DIGITS)}`,
+    file: (secret) => [
+      `{"user":"ann","recovery_codes":["${draw(5, HEX_DIGITS)}-${draw(5, HEX_DIGITS)}","${secret}"]}`,
+    ],
+  },
+  {
     name: "a key alone under its label",
     secret: () => draw(32, HEX_DIGITS),
     file: (secret) => ["Your API key", "", secret],
@@ -87,6 +175,25 @@ describe("a key in a downloaded file", () => {
       expect(shown).not.toContain(key);
       expect(shown).toContain(KEY_HIDDEN);
     }
+  });
+
+  it("hides every code of a file only its name labels, as a site saves recovery codes", () => {
+    for (let at = 0; at < 500; at += 1) {
+      const codes = Array.from(
+        { length: 16 },
+        () => `${draw(5, HEX_DIGITS)}-${draw(5, HEX_DIGITS)}`,
+      );
+      expect(read(codes, "example-recovery-codes.txt")).toEqual(codes.map(() => KEY_HIDDEN));
+    }
+  });
+
+  it("leaves the words, dates and other numbers in a file of recovery codes", () => {
+    const words = [
+      "Recovery codes for ann@example.com",
+      "Made on 2026-12-24. Each works once; 10 codes are left.",
+      "2026-12-24",
+    ];
+    expect(read(words)).toEqual(words);
   });
 
   it("leaves the names, headings and other values around it as they were", () => {
@@ -113,6 +220,8 @@ describe("a key in a downloaded file", () => {
       draw(64, BASE64),
       `${DASHES}END CERTIFICATE${DASHES}`,
       `ssh-rsa ${draw(372, BASE64)} someone@example.com`,
+      '[{"key":"commit","value":"3f9a2b7c4d1e8f6a9b0c1d2e3f4a5b6c7d8e9f0a"}]',
+      '"Bolt, 5 mm",12345678,94110',
       "Commit 3f9a2b7c4d1e8f6a9b0c1d2e3f4a5b6c7d8e9f0a deployed Q3Report_Final_v2.pdf.",
     ];
     expect(read(ordinary)).toEqual(ordinary);

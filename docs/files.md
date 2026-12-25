@@ -97,7 +97,7 @@ This includes moves under `moved-away/` and `home-arriving/` and every state of 
 - The redacted update failure record (`logs/update-failures.jsonl`, `docs/mac-installation.md`), not its containing folder.
 - Task folders in `tasks/` on a computer that runs work.
   On both sides a task's `sessions/antigravity/` stays closed because that program links to the account token there, by a hard link on Windows, and so does `evidence/.held-downloads/`, a download kept whole for the captain because it holds a key (`docs/task-browser.md`, "A key in a download").
-- Working copies in `worktrees/`, the local `default-workspace/` and retained working files in `kept-files/` on both sides.
+- Working copies in `worktrees/`, the local `default-workspace/` and retained working files in `kept-files/` on both sides, except a `.held-downloads/` kept with a closed task's evidence.
   A card can still take a file from a working copy and its saved copy can still travel from a task folder.
 
 Pi's own folder (`~/.pi`), the system's saved passwords (`~/Library/Keychains`, `~/.local/share/keyrings`) and any file named `.credentials.json` stay closed independently.

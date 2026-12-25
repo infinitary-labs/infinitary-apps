@@ -1,4 +1,5 @@
-import { chmodSync, closeSync, existsSync, mkdirSync, openSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { chmodSync, closeSync, mkdirSync, openSync, rmSync } from "node:fs";
 import { chmod, open, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
 import { type Said, said } from "@shared/i18n/said";
@@ -6,7 +7,7 @@ import { cutText } from "@shared/textCut";
 import type { HostDownloadOffer, HostDownloadOutcome } from "../host";
 import { HELD_DOWNLOADS_DIR } from "../paths";
 import { quoted, siteOf } from "./browserRecord";
-import { DOWNLOADS_DIR, readKeysHidden } from "./downloadKeys";
+import { copyRecordOf, DOWNLOADS_DIR, readKeysHidden, UNREAD_COPY } from "./downloadKeys";
 import { clip, type PageNotices } from "./pageNotices";
 
 /**
@@ -163,9 +164,12 @@ export function saveDownload(
           console.warn(
             `[task-browser] could not read a download for keys: ${error instanceof Error ? error.message : String(error)}`,
           );
-          // i18n-exempt: served only to the crewmate's model
-          unfinished("could not be read for keys, so it was not handed to you");
-          return undefined;
+          return writeFile(path, UNREAD_COPY)
+            .catch(() => undefined)
+            .then(() => {
+              finished(`${words}. ${UNREAD_DOWNLOAD_WORDS}`);
+              return held;
+            });
         },
       );
       notices.reading(settled);
@@ -185,6 +189,11 @@ export type SavedDownload = {
 export const KEY_IN_DOWNLOAD_WORDS =
   "It holds a key, or words shaped like one, so this is a copy where each reads [key hidden]. The whole file is kept for the captain: name this path in your card's files, unchanged, and they save the whole file. If the task needs the key itself, ask the captain on a card to put it where it goes.";
 
+/** What the crewmate reads beside a download the app could not read for keys. */
+// i18n-exempt: served only to the crewmate's model
+export const UNREAD_DOWNLOAD_WORDS =
+  "It could not be read for keys, so this file holds none of it. The whole file is kept for the captain: name this path in your card's files, unchanged, and they save the whole file.";
+
 /**
  * Hands a downloaded file to the crewmate at `path`: the file itself when no
  * key was found in it, and otherwise a copy with each key hidden, the whole
@@ -192,18 +201,21 @@ export const KEY_IN_DOWNLOAD_WORDS =
  */
 async function handOver(held: string, path: string): Promise<boolean> {
   await chmod(held, 0o600);
-  // A download's own name never starts with a full stop, so this is never another's original.
-  const copy = join(dirname(held), `.${basename(held)}`);
+  // Two full stops: a download's name starts with none, and its copy's record with one.
+  const copy = join(dirname(held), `..${basename(held)}`);
+  const hash = createHash("sha256");
   try {
     const handle = await open(copy, "w", 0o600);
     let hidden: boolean;
     try {
       hidden = await readKeysHidden(held, async (text) => {
+        hash.update(text);
         await handle.writeFile(text);
       });
     } finally {
       await handle.close();
     }
+    if (hidden) await writeFile(copyRecordOf(held), hash.digest("hex"), { mode: 0o600 });
     await rename(hidden ? copy : held, path);
     return hidden;
   } finally {

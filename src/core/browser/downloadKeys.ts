@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { lstat, open } from "node:fs/promises";
+import { lstat, open, readFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
 import { KEY_HIDDEN } from "../keyFormats";
 import { HELD_DOWNLOADS_DIR } from "../paths";
@@ -24,22 +24,94 @@ export const DOWNLOADS_DIR = "downloads";
 /** Files that are nothing but keys, in forms that are not text. */
 const KEY_STORES = new Set([".p12", ".pfx", ".jks", ".keystore", ".bks", ".kdbx"]);
 
-const SEPARATOR = /([,;\t])/;
+/**
+ * Codes that let someone in without the usual second step, by the names
+ * sites give them. A site writes one as 8 digits or two short groups, far
+ * under the shortest run the page's rule judges.
+ */
+const CODE_LABEL =
+  /\b(?:recovery|back ?up|scratch|emergency|one time|single use)(?: (?:verification|authentication|access|login|sign ?in|security|2fa))? codes?\b/i;
+
+/** What a label names: a key, or codes, whose short runs are hidden too. */
+const NONE = 0;
+const KEY = 1;
+const CODES = 2;
+type Label = typeof NONE | typeof KEY | typeof CODES;
+
+function strongest(...labels: Label[]): Label {
+  return labels.reduce((most, label) => (label > most ? label : most), NONE);
+}
+
+/** The label in some words; `client_secret`, `API-KEY` and `secretAccessKey` name a key as their words do. */
+function labelIn(text: string): Label {
+  const words = text.replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+  if (CODE_LABEL.test(words)) return CODES;
+  return namesKey(words) ? KEY : NONE;
+}
 
 /**
- * Where a setting's value starts, as `API_KEY=...` or `"api_key": "..."`
- * write one; nothing for other text, an address's `https://` or the `=`
- * that ends a base64 line. A search and slices, never one pattern over the
- * cell: a site chooses the text, and a pattern that backtracks over a long
- * run of spaces would hold the app.
+ * A setting's name and where its value starts, as `API_KEY=...` or
+ * `"api_key": "..."` write one; nothing for other text, an address's
+ * `https://` or the `=` that ends a base64 line. A search and slices, never
+ * one pattern over the cell: a site chooses the text, and a pattern that
+ * backtracks over a long run of spaces would hold the app.
  */
-function valueStart(cell: string): number | undefined {
+function settingOf(cell: string): { name: string; from: number } | undefined {
   const at = cell.search(/[:=]/);
   if (at < 0) return undefined;
-  if (!/^[A-Za-z_]\w*$/.test(cell.slice(0, at).replace(/[{}[\]"'\s.-]/g, ""))) return undefined;
+  const name = cell.slice(0, at).replace(/[{}[\]"'\s.-]/g, "");
+  if (!/^[A-Za-z_]\w*$/.test(name)) return undefined;
   const value = cell.slice(at + 1);
   if (value.startsWith("//") || /^=?$/.test(value.trim())) return undefined;
-  return at + 1;
+  return { name, from: at + 1 };
+}
+
+/** In a pair, `"key": "api_token"` or `name: API_TOKEN` says what the `value` after it is. */
+const PAIR_NAME = /^(?:key|name)$/i;
+const PAIR_VALUE = /^val(?:ue)?$/i;
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const CODE_WORD = /[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*/g;
+/** What stands beside a code in a list: its number, a ticked box, whether it was used. */
+const BESIDE_CODE = /^(?:\d{1,2}|x|used|unused)$/i;
+
+function sameLength(words: string[]): boolean {
+  return words.every((word) => word.length === words[0]?.length);
+}
+
+/** Whether the text is codes and nothing else but their numbers, bullets and quotes, as a line of a code list is. */
+function onlyCodes(text: string): boolean {
+  if (/[^\w\s"'`,;|[\]{}()*#.:•-]/.test(text)) return false;
+  const words = (text.match(CODE_WORD) ?? []).filter((word) => !BESIDE_CODE.test(word));
+  if (words.length === 0 || words.join("").length < 6) return false;
+  const evenly = sameLength(words) && words.some((word) => /\d/.test(word));
+  return words.every((word) => {
+    if (DATE.test(word)) return false;
+    if (/\d/.test(word) || evenly) return true;
+    // No digit fell in this one: two even groups, or one long word in one case.
+    const groups = word.split("-");
+    if (groups.length > 1) return word.length >= 8 && sameLength(groups);
+    return words.length === 1 && /^(?:[a-z]{8,}|[A-Z]{8,})$/.test(word);
+  });
+}
+
+/** A code among other words: spaced groups of digits, or a run with a digit that is long or in groups. */
+const CODE_AMONG_WORDS =
+  /(?<![\w@/.-])(?:\d{3,5}(?: \d{3,5})+|[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?![\w@-])/g;
+
+function hideCodes(text: string): string {
+  if (onlyCodes(text))
+    return text.replace(CODE_WORD, (word) => (BESIDE_CODE.test(word) ? word : KEY_HIDDEN));
+  return text.replace(CODE_AMONG_WORDS, (word) => {
+    if (DATE.test(word) || !/\d/.test(word)) return word;
+    const grouped = /[ -]/.test(word) && word.length >= 7;
+    return grouped || /^\d{6,}$/.test(word) || word.length >= 10 ? KEY_HIDDEN : word;
+  });
+}
+
+function hideLabelled(text: string, label: Label): string {
+  // Codes first: the words a hidden key reads as are none.
+  return hidePageKeys(label === CODES ? hideCodes(text) : text, label !== NONE);
 }
 
 /**
@@ -53,118 +125,239 @@ const PUBLIC_RUN =
 /** Stands for a public run while its line is judged: a private-use character no key is written in. */
 const PLACE = "\uE000";
 
-const BLOCK_BEGINS = /-----BEGIN ([A-Z0-9 ]+)-----\s*$/;
-const BLOCK_ENDS = /^\s*-----END [A-Z0-9 ]+-----/;
+/** A key block's frame, commented or not; OpenVPN writes its own in small letters. */
+const BLOCK_BEGINS = /-----BEGIN ([A-Za-z0-9 ]+)-----\s*$/;
+const BLOCK_ENDS = /-----END [A-Za-z0-9 ]+-----/;
+const PRIVATE_BLOCK = /PRIVATE|STATIC KEY/i;
+/** A line inside a public block: one base64 run, commented or not, or a header such as `Version: 2`. */
+const PUBLIC_LINE = /^[\s#>|*+/;-]*(?:[A-Za-z0-9+/=]+\s*)?$/;
+const BLOCK_HEADER = /^\s*[A-Za-z][A-Za-z-]*: /;
 
-/** A name as words: `client_secret`, `API-KEY` and `secretAccessKey` name a key as their words do. */
-function asWords(name: string): string {
-  return name.replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2");
-}
+/** How a line's part ends: with its line, at a place between words, or inside a run too long to be a key. */
+export type PartEnd = "line" | "between" | "in-run";
 
-function namesKeyInFile(text: string): boolean {
-  return namesKey(asWords(text));
-}
-
-/** One text file's lines, in order, each read with its keys hidden. */
+/** One text file's lines, in order, each read with its keys hidden. `name` is the file's own, its first label. */
 export class FileKeys {
   private header: string[] | undefined;
-  /** The last two lines that hold words: how far a label standing alone reaches. */
-  private recent: string[] = [];
+  /** What the last two lines that hold words name: how far a label standing alone reaches. */
+  private recent: Label[];
+  /** Whether codes were named: from there on, a line of nothing but codes is hidden. */
+  private codes: boolean;
   private block: "private" | "public" | undefined;
+  /** A labelled list still open, over cells and lines: `"tokens": [`. */
+  private list: { label: Label; depth: number } | undefined;
+  /** Inside a line read in parts: what its last part leaves to the next. */
+  private part: { quoted: boolean; cell: Label; before: Label; named: Label } | undefined;
+  private run: "hidden" | "public" | undefined;
 
-  line(text: string): string {
+  constructor(name = "") {
+    const label = labelIn(name);
+    this.recent = [label];
+    this.codes = label === CODES;
+  }
+
+  line(text: string, end: PartEnd = "line"): string {
     if (this.block) {
-      if (BLOCK_ENDS.test(text)) {
-        this.block = undefined;
-        return text;
-      }
-      if (this.block === "public" || !text.trim()) return text;
-      return text.replace(/\S(?:.*\S)?/, KEY_HIDDEN);
+      const inside = this.inBlock(text);
+      if (inside !== undefined) return inside;
     }
-    const begins = BLOCK_BEGINS.exec(text)?.[1];
-    if (begins) this.block = begins.includes("PRIVATE") ? "private" : "public";
+    const begins = this.part ? undefined : BLOCK_BEGINS.exec(text)?.[1];
+    if (begins) this.block = PRIVATE_BLOCK.test(begins) ? "private" : "public";
+
+    // The rest of a run cut in two reads as its first part did.
+    const over = this.run ? (/^[A-Za-z0-9+/=_%.~-]*/.exec(text)?.[0].length ?? 0) : 0;
+    const led = this.run === "public" ? text.slice(0, over) : "";
+    if (over < text.length || end !== "in-run") this.run = undefined;
+    else return led;
 
     const runs: string[] = [];
-    const masked = text.replace(PUBLIC_RUN, (run) => {
+    const masked = text.slice(over).replace(PUBLIC_RUN, (run) => {
       runs.push(run);
       return PLACE;
     });
-    const read = this.words(masked);
-    if (runs.length === 0) return read;
-    return read.replaceAll(PLACE, () => runs.shift() ?? PLACE);
+    const read = this.words(masked, end);
+    if (end === "in-run") {
+      if (masked.endsWith(PLACE)) this.run = "public";
+      else if (read.endsWith(KEY_HIDDEN)) this.run = "hidden";
+    }
+    return led + (runs.length === 0 ? read : read.replaceAll(PLACE, () => runs.shift() ?? PLACE));
   }
 
-  private words(text: string): string {
-    if (!text.trim()) return text;
-    const parts = text.split(SEPARATOR);
+  /** A line of a key block, or nothing for one to read as any other line. */
+  private inBlock(text: string): string | undefined {
+    const ends = BLOCK_ENDS.exec(text);
+    const hidden = (key: string): string =>
+      /[A-Za-z0-9]/.test(key) ? key.replace(/\S(?:.*\S)?/, KEY_HIDDEN) : key;
+    if (this.block === "private") {
+      if (!ends) return hidden(text);
+      this.block = undefined;
+      return hidden(text.slice(0, ends.index)) + text.slice(ends.index);
+    }
+    if (ends || PUBLIC_LINE.test(text)) {
+      if (ends) this.block = undefined;
+      return ends && !PUBLIC_LINE.test(text.slice(0, ends.index)) ? undefined : text;
+    }
+    // A block that never closes must not leave the rest of the file unread.
+    if (!BLOCK_HEADER.test(text)) this.block = undefined;
+    return undefined;
+  }
+
+  private words(text: string, end: PartEnd): string {
+    const continued = this.part !== undefined;
+    const whole = !continued && end === "line";
+    if (whole && !text.trim()) return text;
+    const parts = this.cellsOf(text, whole);
     const cells = parts.filter((_, at) => at % 2 === 0);
-    const heads = this.header?.length === cells.length && cells.length > 1 ? this.header : [];
+    if (whole && this.codes && onlyCodes(text)) {
+      this.header ??= cells;
+      return hideCodes(text);
+    }
+    const alone = whole && cells.filter((cell) => cell.trim()).length <= 1;
+    const heads = !alone && this.header?.length === cells.length ? this.header : [];
+    const lines = strongest(...this.recent);
+    let before = this.part?.before ?? NONE;
+    let named = this.part?.named ?? NONE;
+    let open = this.part?.cell ?? NONE;
+    let kept = false;
     const read = cells.map((cell, at) => {
-      const from = valueStart(cell);
-      const headed = namesKeyInFile(heads[at] ?? "");
-      if (from !== undefined) {
-        // The whole cell, since a value may hold a setting of its own: `{"web":{"secret":"..."`.
-        const labelled = headed || namesKeyInFile(cell);
-        return hidePageKeys(cell.slice(0, from)) + hidePageKeys(cell.slice(from), labelled);
-      }
-      const before = at > 0 ? [cells[at - 1] ?? ""] : cells.length === 1 ? this.recent : [];
-      return hidePageKeys(cell, headed || namesKeyInFile(cell) || before.some(namesKeyInFile));
+      if (!cell.trim() && at < cells.length - 1 && !open) return cell;
+      const goesOn = at === 0 && continued;
+      const setting = goesOn ? undefined : settingOf(cell);
+      const own = strongest(labelIn(cell), goesOn ? open : NONE);
+      let label = strongest(own, labelIn(heads[at] ?? ""));
+      if (!setting || PAIR_VALUE.test(setting.name))
+        label = strongest(label, this.list?.label ?? NONE, alone ? lines : before);
+      this.follow(cell, label);
+      const shown = setting
+        ? hidePageKeys(cell.slice(0, setting.from)) + hideLabelled(cell.slice(setting.from), label)
+        : hideLabelled(cell, label);
+      // A list under one label stays under it for as long as its lines are keys.
+      kept = alone && !setting && own === NONE && shown !== cell;
+      const says =
+        setting && PAIR_NAME.test(setting.name) ? labelIn(cell.slice(setting.from)) : own;
+      before = says === NONE && label === CODES && onlyCodes(cell) ? CODES : says;
+      named = strongest(named, says);
+      open = label;
+      return shown;
     });
-    this.header ??= cells;
-    this.recent = [...this.recent.slice(-1), text];
+    if (named === CODES) this.codes = true;
+    if (end === "line") {
+      this.header ??= whole ? cells : [];
+      if (!kept) this.recent = [...this.recent.slice(-1), named];
+      this.part = undefined;
+    } else this.part = { quoted: this.part?.quoted ?? false, cell: open, before, named };
     return parts.map((part, at) => (at % 2 === 0 ? (read[at / 2] ?? "") : part)).join("");
+  }
+
+  /** Follows a labelled list from the `[` that opens it to the one that closes it. */
+  private follow(cell: string, label: Label): void {
+    const depth = cell.split("[").length - cell.split("]").length;
+    if (this.list) {
+      this.list.depth += depth;
+      if (this.list.depth <= 0) this.list = undefined;
+    } else if (label !== NONE && depth > 0 && /[:=]\s*\[/.test(cell)) this.list = { label, depth };
+  }
+
+  /** A line's cells and the separators between them, in turn. A separator inside quotes is the cell's own. */
+  private cellsOf(text: string, whole: boolean): string[] {
+    const parts: string[] = [];
+    let quoted = this.part?.quoted ?? false;
+    // On a whole line a quote with no partner, as in 5", is only a mark.
+    const quotes = !whole || (text.replace(/\\./g, "").split('"').length - 1) % 2 === 0;
+    let from = 0;
+    for (let at = 0; at < text.length; at += 1) {
+      const char = text[at];
+      if (char === "\\") at += 1;
+      else if (char === '"' && quotes) quoted = !quoted;
+      else if (!quoted && (char === "," || char === ";" || char === "\t")) {
+        parts.push(text.slice(from, at), char);
+        from = at + 1;
+      }
+    }
+    parts.push(text.slice(from));
+    if (this.part) this.part.quoted = quoted;
+    else if (!whole) this.part = { quoted, cell: NONE, before: NONE, named: NONE };
+    return parts;
   }
 }
 
+type Encoding = "utf8" | "utf16le" | "utf16be";
+
 /** A file's text encoding, or nothing when its first bytes say it is not text. */
-async function encodingOf(path: string): Promise<"utf8" | "utf16le" | undefined> {
+async function encodingOf(path: string): Promise<Encoding | undefined> {
   const handle = await open(path, "r");
   try {
     const head = Buffer.alloc(5);
     await handle.read(head, 0, head.length, 0);
     if (head.toString("latin1") === "%PDF-") return undefined;
-    return head[0] === 0xff && head[1] === 0xfe ? "utf16le" : "utf8";
+    if (head[0] === 0xff && head[1] === 0xfe) return "utf16le";
+    return head[0] === 0xfe && head[1] === 0xff ? "utf16be" : "utf8";
   } finally {
     await handle.close();
   }
 }
 
-/** A line longer than this is read in parts, so a large file on one line never holds the app while it is read. */
+/** Node decodes no big-endian UTF-16, so each pair of bytes is turned round first. */
+async function* textOf(path: string, encoding: Encoding): AsyncGenerator<string> {
+  if (encoding !== "utf16be") {
+    yield* createReadStream(path, encoding) as AsyncIterable<string>;
+    return;
+  }
+  let odd = Buffer.alloc(0);
+  for await (const chunk of createReadStream(path) as AsyncIterable<Buffer>) {
+    const bytes = Buffer.concat([odd, chunk]);
+    const even = bytes.length - (bytes.length % 2);
+    odd = bytes.subarray(even);
+    yield bytes.subarray(0, even).swap16().toString("utf16le");
+  }
+}
+
+/** A line longer than this is read in parts: a site chooses the file, and one line of any length must not hold the app. */
 const LINE_PART = 65_536;
 
-/** A line and the ending it had; the last, and a part of a long one, has none. Undefined when a NUL near its start says the file is not text. */
+/**
+ * Where to cut a line's first part, and how it ends there: before the last
+ * character that no key, address or escape runs through, so neither a key
+ * nor data in an address is cut in two. With none in the whole part, one
+ * run fills it, longer than any key.
+ */
+function cutOf(text: string): [at: number, end: PartEnd] {
+  for (let at = LINE_PART; at > 0; at -= 1) {
+    if (!/[\s"'<>,{}()&|]/.test(text[at] ?? "") || text[at - 1] === "\\") continue;
+    if (text[at] === "," && text.slice(Math.max(0, at - 7), at) === ";base64") continue;
+    return [at, "between"];
+  }
+  return [LINE_PART, "in-run"];
+}
+
+/** A line, or a part of a long one, with how it ends and the line ending it had. Undefined when a NUL near the file's start says it is not text. */
 async function* linesOf(
   path: string,
-  encoding: "utf8" | "utf16le",
-): AsyncGenerator<[line: string, ending: string] | undefined> {
+  encoding: Encoding,
+): AsyncGenerator<{ text: string; end: PartEnd; ending: string } | undefined> {
   let rest = "";
   let first = true;
-  const split = (line: string): [string, string] =>
-    line.endsWith("\r") ? [line.slice(0, -1), "\r\n"] : [line, "\n"];
-  for await (const chunk of createReadStream(path, encoding) as AsyncIterable<string>) {
+  for await (const chunk of textOf(path, encoding)) {
     // Only there: one further on must not hand over a key already found.
     if (first && chunk.includes("\0")) {
       yield undefined;
       return;
     }
     first = false;
-    const lines = chunk.split("\n");
-    const last = lines.pop() ?? "";
-    if (lines.length > 0) {
-      lines[0] = rest + (lines[0] ?? "");
-      rest = "";
-    }
-    for (const line of lines) yield split(line);
-    rest += last;
-    // Only between two values, so no key is cut from its label or in two.
-    const between = Math.max(last.lastIndexOf(',"'), last.lastIndexOf(",{"));
-    if (rest.length > LINE_PART && between > 0) {
-      const at = rest.length - last.length + between;
-      yield [rest.slice(0, at), ""];
-      rest = rest.slice(at);
+    const lines = (rest + chunk).split("\n");
+    for (const [index, line] of lines.entries()) {
+      rest = line;
+      while (rest.length > LINE_PART) {
+        const [at, end] = cutOf(rest);
+        yield { text: rest.slice(0, at), end, ending: "" };
+        rest = rest.slice(at);
+      }
+      if (index === lines.length - 1) break;
+      const ending = rest.endsWith("\r") ? "\r\n" : "\n";
+      yield { text: ending === "\n" ? rest : rest.slice(0, -1), end: "line", ending };
     }
   }
-  if (rest) yield [rest, ""];
+  if (rest) yield { text: rest, end: "line", ending: "" };
 }
 
 /**
@@ -182,15 +375,14 @@ export async function readKeysHidden(
   }
   const encoding = await encodingOf(path);
   if (!encoding) return false;
-  const keys = new FileKeys();
+  const keys = new FileKeys(basename(path));
   let hidden = false;
   let held = "";
   for await (const read of linesOf(path, encoding)) {
     if (!read) return false;
-    const [line, ending] = read;
-    const shown = keys.line(line);
-    hidden ||= shown !== line;
-    held += shown + ending;
+    const shown = keys.line(read.text, read.end);
+    hidden ||= shown !== read.text;
+    held += shown + read.ending;
     if (held.length >= 65_536) {
       await write(held);
       held = "";
@@ -200,11 +392,23 @@ export async function readKeysHidden(
   return hidden;
 }
 
+/** What stands in `downloads/` for a file that could not be read for keys. */
+// i18n-exempt: served only to the crewmate's model
+export const UNREAD_COPY =
+  "This file could not be read for keys, so none of it is here. The whole file is kept for the captain.\n";
+
+/** Where the SHA-256 of a download's copy is kept, beside its original. A download's own name never starts with a full stop. */
+export function copyRecordOf(original: string): string {
+  return join(dirname(original), `.${basename(original)}`);
+}
+
 /**
  * The whole file a download's copy was made from, for a card's files
  * (docs/card-authoring.md, "Files for the captain"). Nothing when the file
  * is no such copy, or is no longer the copy the app wrote: a file the
- * crewmate changed is its own work, and goes on the card as it is.
+ * crewmate changed is its own work, and goes on the card as it is. The
+ * copy's recorded hash decides, never today's rules read again: an update
+ * may have changed them since the copy was written.
  */
 export async function heldOriginal(copy: string): Promise<string | undefined> {
   const dir = dirname(copy);
@@ -212,7 +416,12 @@ export async function heldOriginal(copy: string): Promise<string | undefined> {
   const original = join(dirname(dir), HELD_DOWNLOADS_DIR, basename(copy));
   const there = await lstat(original).catch(() => undefined);
   if (!there?.isFile()) return undefined;
-  const hash = createHash("sha256");
-  await readKeysHidden(original, (text) => void hash.update(text));
-  return hash.digest("hex") === (await sha256OfFile(copy)) ? original : undefined;
+  const record = await readFile(copyRecordOf(original), "utf8").catch(() => undefined);
+  // A full disk may leave no record, and the copy as the words above or empty.
+  const written = [record, ...["", UNREAD_COPY].map((text) => sha256Of(text))];
+  return written.includes(await sha256OfFile(copy)) ? original : undefined;
+}
+
+function sha256Of(text: string): string {
+  return createHash("sha256").update(text).digest("hex");
 }

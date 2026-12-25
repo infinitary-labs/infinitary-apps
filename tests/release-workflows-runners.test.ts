@@ -770,6 +770,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // An outside contributor's pull request reads what its change reaches
     // on GitHub's machines alone (docs/public-ci.md, "Outside contributors").
     "contributors.yml:paths",
+    "contributors.yml:android-paths",
     "contributor-stop.yml:watch",
     "contributor-stop.yml:stop",
     // The contributor agreement check, which holds a write token for an

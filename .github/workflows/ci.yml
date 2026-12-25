@@ -729,9 +729,11 @@ jobs:
           "regenerate": {
             "changed": "false"
           },
-          "android-paths": {
-            "android": "false",
+          "desktop-paths": {
             "desktop-skip": "false"
+          },
+          "android-paths": {
+            "android": "false"
           },
           "windows-paths": {
             "windows": "true"

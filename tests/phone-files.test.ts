@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { editsSince } from "../scripts/affected-phone";
@@ -153,6 +153,29 @@ describe("the phone's generated files", () => {
     expect(runs.indexOf("pnpm check")).toBeGreaterThan(
       runs.indexOf("pnpm install --frozen-lockfile"),
     );
+  });
+
+  // The captain's approved plan: the choosers see what they see today. A chooser that reads a change may write both
+  // versions' phone files, which fails in a job with nothing installed and then answers that the change reaches the app.
+  it("have their generators' packages installed in every job that runs a phone or Android chooser", () => {
+    const chooser = /scripts\/affected-(phone|android)\.ts/;
+    const bare: string[] = [];
+    let found = 0;
+    for (const file of readdirSync(".github/workflows").filter((name) => name.endsWith(".yml"))) {
+      const { jobs } = loadYamlFile(`.github/workflows/${file}`) as {
+        jobs: Record<string, { steps?: { run?: string; uses?: string }[] }>;
+      };
+      for (const [id, job] of Object.entries(jobs)) {
+        const steps = job.steps ?? [];
+        const runs = steps.findIndex((step) => chooser.test(step.run ?? ""));
+        if (runs < 0) continue;
+        found += 1;
+        if (!steps.slice(0, runs).some((step) => step.uses === "./.github/actions/phone-files"))
+          bare.push(`${file}:${id}`);
+      }
+    }
+    expect(found).toBeGreaterThan(0);
+    expect(bare).toEqual([]);
   });
 
   it("are compared between two versions by what each version's generators write", {

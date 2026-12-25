@@ -1,5 +1,4 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { panelAddedLine } from "../../src/core/personal/panelLines";
@@ -12,7 +11,7 @@ import { waitForFirstmateIdle } from "./crew";
 import { cardBody, panelBody } from "./frames";
 import { redirectGitClones } from "./homeFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
-import { AUTHOR, authorRepository, listing, standInIndex } from "./listedItems";
+import { AUTHOR, authorRepository, expectListedFiles, listing, standInIndex } from "./listedItems";
 import { promptInput } from "./prompt";
 import { providerMessages, servedInstructions } from "./providerRequest";
 import { feedLine } from "./rails";
@@ -103,24 +102,6 @@ async function answered(at: LaunchedApp, marker: string): Promise<string> {
     })
     .toBe(true);
   return said ?? "";
-}
-
-/** The kept copy is the listed commit's folder, byte for byte. */
-function expectListedFiles(userDataDir: string, id: string, local: string, commit: string) {
-  const kept = join(userDataDir, "plugins", id);
-  const names = execFileSync("git", ["-C", local, "ls-tree", "--name-only", `${commit}:${id}`], {
-    encoding: "utf8",
-  })
-    .trim()
-    .split("\n");
-  expect(readdirSync(kept).sort()).toEqual(names.sort());
-  for (const name of names)
-    expect(
-      readFileSync(join(kept, name)).equals(
-        execFileSync("git", ["-C", local, "show", `${commit}:${id}/${name}`]),
-      ),
-      name,
-    ).toBe(true);
 }
 
 const added = (userDataDir: string) =>

@@ -105,6 +105,14 @@ export async function listedHarness(dir: string, options: { policy?: () => Manag
     fetched: PluginFetchRequest[];
     now: number;
   } = { index: { version: 1, listings: [] }, answers: (commit) => commit, fetched: [], now: NOW };
+  const listings = new ListingIndex({
+    file: join(scratchDir("infinitary-listings-"), "listings.json"),
+    now: () => state.now,
+    fetchImpl: async () => {
+      if (state.index === null) throw new TypeError("fetch failed");
+      return Response.json(state.index);
+    },
+  });
   const h = await harness({
     ...options,
     gitAddress: async (address) => address,
@@ -117,17 +125,10 @@ export async function listedHarness(dir: string, options: { policy?: () => Manag
       const got = await fetchPluginSource({ ...request, spec: local });
       return { ...got, identity: address };
     },
-    listings: new ListingIndex({
-      file: join(scratchDir("infinitary-listings-"), "listings.json"),
-      now: () => state.now,
-      fetchImpl: async () => {
-        if (state.index === null) throw new TypeError("fetch failed");
-        return Response.json(state.index);
-      },
-    }),
+    listings,
   });
   const list = (...listings: Listing[]) => {
     state.index = { version: 1, listings };
   };
-  return { ...h, state, list };
+  return { ...h, listings, state, list };
 }

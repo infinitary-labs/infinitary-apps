@@ -825,6 +825,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     listings: {
       get: (fresh = false) => invoke("inf:settings:listings:get", fresh),
+      look: (id) => invoke("inf:settings:listings:look", id),
+      add: (id) => invoke("inf:settings:listings:add", id),
     },
     star: {
       get: () => invoke("inf:star:get"),

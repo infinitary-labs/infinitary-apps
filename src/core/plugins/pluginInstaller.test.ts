@@ -17,7 +17,7 @@ import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf, said, wordSaidMarks } from "@shared/i18n/said";
 import { UNMANAGED } from "@shared/managedPolicy";
-import { PANEL_CHANGE_NAMES } from "@shared/panelChanges";
+import { PANEL_CHANGE_NAMES, panelChangeLabel } from "@shared/panelChanges";
 import { retiredGrantWords } from "@shared/plugins/manifest";
 import { runbookPanelSlice } from "@shared/runbooks";
 import { READ_WORDS, viewWords } from "@shared/vocabulary";
@@ -37,7 +37,6 @@ import { ShellPreferencesService } from "../preferences/shellPreferences";
 import { Runbooks, stageRunbookSkills } from "../runbooks/runbooks";
 import { runbookAddedLine, runbookRemovedLine } from "../runbooks/words";
 import { SettingsStore } from "../storage/settingsStore";
-import { panelChangeLabel } from "./consentWords";
 import { consentCardId } from "./pluginInstaller";
 
 // This file chains real git and is not about the utility-QoS clamp, so what

@@ -150099,12 +150099,265 @@
                 "versions"
               ]
             }
+          },
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blocked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "state",
           "readAt",
           "listings"
+        ]
+      }
+    },
+    "inf:settings:listings:look": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "const": "runbook"
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "number"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "size"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "state",
+              "files"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "const": "panel"
+              },
+              "reach": {
+                "type": "object",
+                "properties": {
+                  "reads": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "views": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "integrations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "integration": {
+                          "type": "string"
+                        },
+                        "actions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "events": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "integration",
+                        "why"
+                      ]
+                    }
+                  },
+                  "storageBytes": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "moves": {
+                    "type": "boolean"
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "reads",
+                  "views",
+                  "integrations",
+                  "storageBytes",
+                  "moves",
+                  "actions"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "reach"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "const": "refused"
+              },
+              "why": {
+                "type": "string",
+                "enum": [
+                  "out-of-reach",
+                  "unreadable",
+                  "unlisted",
+                  "withdrawn",
+                  "moved",
+                  "blocked",
+                  "unfetched",
+                  "taken",
+                  "unusable"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "why"
+            ]
+          }
+        ]
+      }
+    },
+    "inf:settings:listings:add": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "const": "asking"
+              },
+              "cardId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "cardId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "const": "added"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "const": "refused"
+              },
+              "why": {
+                "type": "string",
+                "enum": [
+                  "out-of-reach",
+                  "unreadable",
+                  "unlisted",
+                  "withdrawn",
+                  "moved",
+                  "blocked",
+                  "unfetched",
+                  "taken",
+                  "unusable"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "why"
+            ]
+          }
         ]
       }
     },

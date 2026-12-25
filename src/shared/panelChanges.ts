@@ -233,3 +233,13 @@ export const PANEL_CHANGE_NAMES: readonly PanelChangeName[] = (
 export function isPanelChange(name: string): name is PanelChangeName {
   return (PANEL_CHANGE_NAMES as readonly string[]).includes(name);
 }
+
+/**
+ * A setting's label message, `panelChange` and its catalog name in
+ * PascalCase: `theme` is `panelChangeTheme`. Each is a message with no
+ * blanks, like the one its type names; `pluginInstaller.test.ts` holds every
+ * allowed name to its message.
+ */
+export function panelChangeLabel(name: PanelChangeName): "panelChangeTheme" {
+  return `panelChange${name.replace(/(^|-)([a-z])/g, (_, __, letter: string) => letter.toUpperCase())}` as "panelChangeTheme";
+}

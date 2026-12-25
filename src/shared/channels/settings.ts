@@ -5,7 +5,7 @@ import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
 import { hookFileTextSchema, hooksChangeSchema, hooksViewSchema } from "../hooks";
 import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
-import { listingsViewSchema } from "../listings";
+import { listedAddAnswerSchema, listedLookSchema, listingsViewSchema } from "../listings";
 import { managedPolicySchema } from "../managedPolicy";
 import {
   outputReportAnswerSchema,
@@ -447,6 +447,22 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.boolean()]),
     response: listingsViewSchema,
+  },
+  /** A listing's details by its id, read from its files at the listed commit; nothing is added. */
+  "inf:settings:listings:look": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string()]),
+    response: listedLookSchema,
+  },
+  /** Community's Add: the listed add asking the first mate starts, whose consent card then waits. */
+  "inf:settings:listings:add": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string()]),
+    response: listedAddAnswerSchema,
   },
   /** Settings, General's Crew actions row (docs/managed-policy.md, "Approval modes"). */
   "inf:settings:crew-actions:get": {

@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import { expect } from "@playwright/test";
 import type { Listing } from "../../src/shared/listings";
 import { scratchDir } from "../helpers/scratchDirs";
 
@@ -77,12 +78,37 @@ export function listing(change: Partial<Listing> & Pick<Listing, "id" | "kind">)
   };
 }
 
+/** The kept copy is the listed commit's folder, byte for byte. */
+export function expectListedFiles(userDataDir: string, id: string, local: string, commit: string) {
+  const kept = join(userDataDir, "plugins", id);
+  const names = execFileSync("git", ["-C", local, "ls-tree", "--name-only", `${commit}:${id}`], {
+    encoding: "utf8",
+  })
+    .trim()
+    .split("\n");
+  expect(readdirSync(kept).sort()).toEqual(names.sort());
+  for (const name of names)
+    expect(
+      readFileSync(join(kept, name)).equals(
+        execFileSync("git", ["-C", local, "show", `${commit}:${id}/${name}`]),
+      ),
+      name,
+    ).toBe(true);
+}
+
 /** The public index, as the registry branch serves it, with every request it was sent. */
 export async function standInIndex(listings: Listing[]) {
   const requests: { method?: string; url?: string; headers: IncomingHttpHeaders }[] = [];
   let served = listings;
-  const server = createServer((request, response) => {
+  let failing = false;
+  let held: Promise<void> | undefined;
+  const server = createServer(async (request, response) => {
     requests.push({ method: request.method, url: request.url, headers: request.headers });
+    await held;
+    if (failing) {
+      response.writeHead(503).end();
+      return;
+    }
     response
       .writeHead(200, { "Content-Type": "text/plain; charset=utf-8" })
       .end(JSON.stringify({ version: 1, listings: served }));
@@ -94,6 +120,19 @@ export async function standInIndex(listings: Listing[]) {
     requests,
     serve: (next: Listing[]) => {
       served = next;
+    },
+    /** Out of reach, or back. */
+    fail: (now: boolean) => {
+      failing = now;
+    },
+    /** Answers nothing until the returned call. */
+    hold: () => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      held = promise;
+      return () => {
+        held = undefined;
+        resolve();
+      };
     },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };

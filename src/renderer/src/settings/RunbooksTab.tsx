@@ -16,6 +16,7 @@ import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
 import { isView } from "../devices/viewWords";
+import { CommunityDoor } from "./CommunityDoor";
 import { ProjectRunbookGroup } from "./ProjectRunbookRows";
 import {
   PolicyLockedLine,
@@ -298,6 +299,7 @@ export function RunbooksTab() {
         </div>
       </section>
       <ProjectRunbookGroup books={saved.value ?? []} saving={saved.saving} save={saved.save} />
+      <CommunityDoor to="community-runbooks" />
       <section aria-label={m.settingsRunbooksMakeYourOwn()} style={{ marginTop: SECTION_GAP }}>
         <SectionLabel>{m.settingsRunbooksMakeYourOwn()}</SectionLabel>
         <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>

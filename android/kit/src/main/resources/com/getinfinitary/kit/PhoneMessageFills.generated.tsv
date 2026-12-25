@@ -1693,6 +1693,43 @@ commandViewsRight
 commandViewsRightWords		
 commandWhatsNewShow		
 commandWhatsNewShowWords		
+communityAdd		
+communityAddNamed	name	
+communityAdded		
+communityBy	author,version	
+communityDoorPanels		
+communityDoorPanelsLine		
+communityDoorRunbooks		
+communityDoorRunbooksLine		
+communityFiles		
+communityFind		
+communityLicense		
+communityNoMatch	words	
+communityNoPanels		
+communityNoRunbooks		
+communityNotRead		
+communityOtherFiles	files	
+communityOutOfReach	ago	
+communityOutOfReachNever		
+communityPanels		
+communityPanelsPlace		
+communityPlaceWords		
+communityReading		
+communityReadingFiles		
+communityReport		
+communityReportNamed	name	
+communityRepository		
+communityRunbooks		
+communityRunbooksPlace		
+communityShowMore		
+communityTryAgain		
+communityUnreadable		
+communityUpdateThere	computer	
+communityWhyGone		
+communityWhyMoved		
+communityWhyTaken		
+communityWhyUnfetched		
+communityWhyUnusable		
 composerContinueWriting		
 composerFileOver1gb		
 composerFilesBudget	max	
@@ -3723,8 +3760,23 @@ panelMountTooMany
 panelMoveNotAsked		
 panelRailFolded		
 panelRailMore	count	
+panelReadsActivity		
+panelReadsAllowance		
+panelReadsAutomations		
+panelReadsClosedTasks		
+panelReadsDirectionHistory		
+panelReadsDirections		
+panelReadsKeptJobs		
+panelReadsKnowledgeCollections		
+panelReadsKnowledgeEntries		
+panelReadsKnowledgeFindings		
+panelReadsKnowledgeGraph		
+panelReadsKnowledgeIdeas		
+panelReadsPullRequests		
 panelReadsSettings		
 panelReadsTaskAsks		
+panelReadsTaskDetail		
+panelReadsTasks		
 panelRemoveBuilding	task,title	
 panelRemoveBuildingCrew	title	
 panelRemoveCancel		
@@ -3766,6 +3818,12 @@ panelViewCaptainMessages
 panelViewCardAnswers		
 panelViewCardThreads		
 panelViewCards		
+panelViewDataVersion		
+panelViewProjectSetups		
+panelViewProjects		
+panelViewRouting		
+panelViewTaskEvents		
+panelViewUsage		
 pastEndingAnOption		
 pastEndingAuthorWithdrawal		
 pastEndingChosenAutomatically	label	

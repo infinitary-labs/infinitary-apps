@@ -58,6 +58,11 @@ export type StarAskRecord = z.infer<typeof starAskRecordSchema>;
 export const STAR_PROJECT = "infinitary-labs/infinitary-apps";
 /** The project's page, where the person stars it themselves. */
 export const STAR_PAGE_URL = `https://github.com/${STAR_PROJECT}`;
+/** The form that reports a listed panel or runbook, with the listing and version filled in (.github/ISSUE_TEMPLATE/listing-report.yml). */
+export function listingReportPage(listing: string, version: string): string {
+  const fields = new URLSearchParams({ template: "listing-report.yml", listing, version });
+  return `${STAR_PAGE_URL}/issues/new?${fields}`;
+}
 /** The project's account on X, which a note that lists changes closes on. */
 export const X_HANDLE = "@getinfinitary";
 export const X_PAGE_URL = "https://x.com/getinfinitary";

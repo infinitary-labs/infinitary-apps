@@ -1,0 +1,324 @@
+import { existsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import { panelAddedLine } from "../../src/core/personal/panelLines";
+import { panelConsentTitle } from "../../src/core/plugins/consentWords";
+import { runbookAddedLine, runbookConsentTitle } from "../../src/core/runbooks/words";
+import * as m from "../../src/shared/i18n/messages.generated";
+import { scratchDir } from "../helpers/scratchDirs";
+import { panelBody } from "./frames";
+import { redirectGitClones } from "./homeFixtures";
+import { type LaunchedApp, launchApp } from "./launch";
+import { AUTHOR, authorRepository, expectListedFiles, listing, standInIndex } from "./listedItems";
+import { recordOpened } from "./openedPages";
+import { feedLine } from "./rails";
+import { expectNoCard, shownCard } from "./stack";
+import { commandSearch, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
+
+/**
+ * Settings, Community's shared runbooks and panels (INF-17153's approved
+ * plan, part "community-lists"; docs/personal-panels.md, "In Community"): a
+ * listed runbook and a listed panel are found, read and added from there by
+ * keys alone, from this window and from one on another computer, and the tab
+ * says what it can when the list is slow, empty, out of reach or limited by
+ * an organization. The index and the author's repository are this
+ * computer's own (./listedItems.ts).
+ */
+
+const NOTES = "Standup notes";
+const NOTES_ID = "standup-notes";
+const CLOCK = "Tokyo clock";
+const CLOCK_ID = "tokyo-clock";
+const NOTES_CARD = runbookConsentTitle(NOTES);
+const CLOCK_CARD = panelConsentTitle("Tokyo", AUTHOR);
+
+async function shared() {
+  const repo = authorRepository();
+  const v = (commit: string) => ({ version: "1.0.0", commit, listedOn: "2026-12-24" });
+  const listings = [
+    listing({
+      id: NOTES_ID,
+      kind: "runbook",
+      name: NOTES,
+      description: "Gathers what each task did yesterday into one morning note.",
+      versions: [v(repo.listed)],
+    }),
+    listing({ id: CLOCK_ID, kind: "panel", versions: [v(repo.listed)] }),
+    listing({
+      id: "lost-clock",
+      kind: "panel",
+      name: "Lost clock",
+      versions: [v("0".repeat(40))],
+    }),
+  ];
+  const index = await standInIndex(listings);
+  const homeDir = scratchDir("infinitary-community-home-");
+  redirectGitClones(homeDir, [{ origin: repo.address, local: repo.local }]);
+  const launch = (env: Record<string, string> = {}) =>
+    launchApp({
+      withMockProvider: true,
+      homeDir,
+      env: {
+        INFINITARY_LISTINGS_URL: index.url,
+        GIT_CONFIG_GLOBAL: join(homeDir, ".gitconfig"),
+        GIT_CONFIG_NOSYSTEM: "1",
+        ...env,
+      },
+    });
+  return { repo, listings, index, launch };
+}
+
+const find = (page: Page) => page.locator("[data-community-find]");
+const row = (page: Page, id: string) => page.locator(`[data-shared-item="${id}"]`);
+const open = (page: Page, id: string) => row(page, id).locator("button[aria-expanded]");
+const details = (page: Page, id: string) => row(page, id).locator("[data-shared-details]");
+const add = (page: Page, name: string) =>
+  page.getByRole("button", { name: m.communityAddNamed({ name }), exact: true });
+const list = (page: Page, kind: "runbooks" | "panels") =>
+  page.locator(`[data-setting="community-${kind}"]`);
+
+/** Community from command search, with its field ready to type in. */
+async function openCommunity(app: ElectronApplication, page: Page): Promise<void> {
+  await runFromSearch(app, page, "settings.community");
+  await expect(find(page)).toBeFocused();
+}
+
+const kept = (userDataDir: string, id: string) => existsSync(join(userDataDir, "plugins", id));
+
+test("a listed runbook and a listed panel are found, read and added from Community by keys", async () => {
+  test.setTimeout(150_000);
+  const { repo, index, launch } = await shared();
+  const at = await launch();
+  const { app, page, userDataDir } = at;
+  try {
+    const opened = await recordOpened(app);
+
+    await test.step("a runbook's details show its files as text, its license, its repository and Report", async () => {
+      await openCommunity(app, page);
+      await expect(row(page, NOTES_ID)).toContainText(
+        m.communityBy({ author: AUTHOR, version: "1.0.0" }),
+      );
+      await find(page).pressSequentially("standup");
+      await expect(row(page, CLOCK_ID)).toHaveCount(0);
+      await page.keyboard.press("Tab");
+      await expect(open(page, NOTES_ID)).toBeFocused();
+      await page.keyboard.press("Enter");
+      const guide = details(page, NOTES_ID).getByRole("button", { name: "guide.md", exact: true });
+      await expect(guide).toBeVisible({ timeout: 30_000 });
+      await pressKey(guide, "Enter");
+      const reader = page.locator("[data-runbook-reader]");
+      await expect(reader).toContainText("gather what each task did yesterday into one note.");
+      await page.keyboard.press("Escape");
+      await expect(reader).toHaveCount(0);
+      await expect(guide).toBeFocused();
+      await expect(details(page, NOTES_ID)).toContainText("MIT");
+      await pressKey(details(page, NOTES_ID).locator("[data-shared-repository]"), "Enter");
+      await pressKey(
+        page.getByRole("button", { name: m.communityReportNamed({ name: NOTES }), exact: true }),
+        "Enter",
+      );
+      await expect
+        .poll(opened)
+        .toEqual([
+          `https://github.com/${AUTHOR}/desk/tree/${repo.listed}/${NOTES_ID}`,
+          `https://github.com/infinitary-labs/infinitary-apps/issues/new?template=listing-report.yml&listing=${NOTES_ID}&version=1.0.0`,
+        ]);
+      await page.keyboard.press("Escape");
+      await expect(details(page, NOTES_ID)).toHaveCount(0);
+      await expect(open(page, NOTES_ID)).toBeFocused();
+      expect(kept(userDataDir, NOTES_ID)).toBe(false);
+    });
+
+    await test.step("Add asks on the consent card, and keeps nothing until its Add it", async () => {
+      await page.keyboard.press("Tab");
+      await expect(add(page, NOTES)).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(shownCard(page, NOTES_CARD)).toBeVisible({ timeout: 30_000 });
+      await pressKey(page.getByRole("button", { name: "Don't add", exact: true }), "Enter");
+      await expectNoCard(page, NOTES_CARD);
+      expect(kept(userDataDir, NOTES_ID)).toBe(false);
+
+      await openCommunity(app, page);
+      await pressKey(add(page, NOTES), "Enter");
+      await expect(shownCard(page, NOTES_CARD)).toBeVisible({ timeout: 30_000 });
+      await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
+      await expect(feedLine(page, runbookAddedLine(NOTES, AUTHOR))).toBeVisible({
+        timeout: 30_000,
+      });
+      expectListedFiles(userDataDir, NOTES_ID, repo.local, repo.listed);
+    });
+
+    await test.step("a panel's details say what its files reach, and Add docks it", async () => {
+      await openCommunity(app, page);
+      await expect(row(page, NOTES_ID)).toContainText(m.communityAdded());
+      await expect(add(page, NOTES)).toHaveCount(0);
+      await pressKey(open(page, CLOCK_ID), "Enter");
+      await expect(row(page, CLOCK_ID).locator("[data-shared-reads]")).toHaveText("Your tasks", {
+        timeout: 30_000,
+      });
+      expect(kept(userDataDir, CLOCK_ID)).toBe(false);
+      await pressKey(add(page, CLOCK), "Enter");
+      await expect(shownCard(page, CLOCK_CARD)).toBeVisible({ timeout: 30_000 });
+      await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
+      await expect(feedLine(page, panelAddedLine("Tokyo", AUTHOR))).toBeVisible({
+        timeout: 30_000,
+      });
+      await expect(panelBody(page, CLOCK_ID).locator("body")).toContainText(/\d{2}:\d{2}/);
+      expectListedFiles(userDataDir, CLOCK_ID, repo.local, repo.listed);
+      await openCommunity(app, page);
+      await expect(row(page, CLOCK_ID)).toContainText(m.communityAdded());
+    });
+
+    await test.step("a listing whose files are gone says so and adds nothing", async () => {
+      await pressKey(open(page, "lost-clock"), "Enter");
+      await expect(details(page, "lost-clock")).toContainText(m.communityWhyUnfetched(), {
+        timeout: 30_000,
+      });
+      await pressKey(add(page, "Lost clock"), "Enter");
+      await expect(row(page, "lost-clock").getByRole("alert")).toHaveText(
+        m.communityWhyUnfetched(),
+        { timeout: 30_000 },
+      );
+      expect(kept(userDataDir, "lost-clock")).toBe(false);
+    });
+  } finally {
+    await at.close();
+    await index.close();
+  }
+});
+
+test("Community says when the list is slow, empty or out of reach, and Runbooks, Panels and command search open it", async () => {
+  test.setTimeout(120_000);
+  const { listings, index, launch } = await shared();
+  index.fail(true);
+  const at = await launch();
+  const { app, page } = at;
+  try {
+    const notice = page.locator('[data-community-notice="out-of-reach"]');
+    await test.step("never read: it says so, and Try again reads it", async () => {
+      await openCommunity(app, page);
+      await expect(notice).toContainText(m.communityOutOfReachNever());
+      index.fail(false);
+      index.serve([]);
+      const release = index.hold();
+      await pressKey(
+        notice.getByRole("button", { name: m.communityTryAgain(), exact: true }),
+        "Enter",
+      );
+      await expect(list(page, "runbooks")).toContainText(m.communityReading());
+      release();
+      await expect(notice).toHaveCount(0);
+      await expect(list(page, "runbooks")).toContainText(m.communityNoRunbooks());
+      await expect(list(page, "panels")).toContainText(m.communityNoPanels());
+    });
+
+    await test.step("each tab's row opens its list, with the links still there when nothing is shared", async () => {
+      await runFromSearch(app, page, "settings.runbooks");
+      await pressKey(page.locator('[data-setting="runbooks-community"] button'), "Enter");
+      await expect(list(page, "runbooks")).toBeInViewport();
+      await expect(page.locator('[data-setting="community-github"]')).toBeVisible();
+      index.serve(listings);
+      await runFromSearch(app, page, "settings.runbooks");
+      await pressKey(page.locator('[data-setting="runbooks-community"] button'), "Enter");
+      await expect(open(page, NOTES_ID)).toBeFocused();
+      await runFromSearch(app, page, "settings.panels");
+      await pressKey(page.locator('[data-setting="panels-community"] button'), "Enter");
+      await expect(list(page, "panels").locator("button[aria-expanded]").first()).toBeFocused();
+    });
+
+    await test.step("command search opens each list by its name", async () => {
+      for (const [words, kind] of [
+        [m.communityRunbooksPlace(), "runbooks"],
+        [m.communityPanelsPlace(), "panels"],
+      ] as const) {
+        await runFromSearch(app, page, "settings.usage");
+        const search = commandSearch(page);
+        await pressWindowKey(app, "k", ["meta"]);
+        await expect(search.field).toBeFocused();
+        await search.field.pressSequentially(words);
+        await expect(
+          search.dialog.locator(`[data-command-setting="community-${kind}"][aria-selected="true"]`),
+        ).toBeVisible();
+        await page.keyboard.press("Enter");
+        await expect(list(page, kind).locator("button[aria-expanded]").first()).toBeFocused();
+      }
+    });
+
+    await test.step("out of reach after a reading: its rows stay, with how old they are", async () => {
+      index.fail(true);
+      await runFromSearch(app, page, "settings.usage");
+      await openCommunity(app, page);
+      await expect(notice).toContainText(/Last read: /);
+      await expect(row(page, NOTES_ID)).toBeVisible();
+    });
+  } finally {
+    await at.close();
+    await index.close();
+  }
+});
+
+test("what the organization does not allow reads Blocked by your organization, with no Add", async () => {
+  const { index, launch } = await shared();
+  const policyDir = scratchDir("infinitary-community-policy-");
+  writeFileSync(
+    join(policyDir, "managed-policy.json"),
+    JSON.stringify({ allowedInstallSources: ["git:github.com/sam-r"] }),
+  );
+  const at = await launch({ INFINITARY_MANAGED_POLICY_DIR: policyDir });
+  try {
+    await openCommunity(at.app, at.page);
+    await expect(row(at.page, CLOCK_ID)).toContainText(m.settingsPolicyBlocked());
+    await expect(add(at.page, CLOCK)).toHaveCount(0);
+    await pressKey(open(at.page, CLOCK_ID), "Enter");
+    await expect(details(at.page, CLOCK_ID)).toContainText(m.settingsPolicyBlocked());
+    await expect(row(at.page, CLOCK_ID).locator("[data-shared-reads]")).toHaveCount(0);
+  } finally {
+    await at.close();
+    await index.close();
+  }
+});
+
+test("a window on another computer reads and adds what the first mate's computer lists", async () => {
+  test.setTimeout(150_000);
+  const { repo, index, launch } = await shared();
+  const home = await launch({
+    INFINITARY_DEVICE_NAME: "Mac mini",
+    INFINITARY_JOINS_FROM_ANOTHER_MAC: "1",
+  });
+  let air: LaunchedApp | undefined;
+  try {
+    const invite = await home.page.evaluate(() =>
+      window.infinitary.devices.invite({ kind: "mac" }),
+    );
+    // Its own list address answers nothing, so what it shows is the home's.
+    air = await launchApp({ env: { INFINITARY_DEVICE_NAME: "MacBook Air" } });
+    const { app, page } = air;
+    // Joining starts the window over as the other computer's, so the call is not awaited in it.
+    await page.evaluate((link) => {
+      void window.infinitary.devices.join(link);
+    }, invite.link);
+    await expect(page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+    );
+    await openCommunity(app, page);
+    await pressKey(open(page, NOTES_ID), "Enter");
+    const guide = details(page, NOTES_ID).getByRole("button", { name: "guide.md", exact: true });
+    await expect(guide).toBeVisible({ timeout: 30_000 });
+    await pressKey(guide, "Enter");
+    await expect(page.locator("[data-runbook-reader]")).toContainText("into one note.");
+    await page.keyboard.press("Escape");
+    await pressKey(add(page, CLOCK), "Enter");
+    await expect(shownCard(page, CLOCK_CARD)).toBeVisible({ timeout: 30_000 });
+    await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
+    await expect(panelBody(page, CLOCK_ID).locator("body")).toContainText(/\d{2}:\d{2}/, {
+      timeout: 30_000,
+    });
+    expectListedFiles(home.userDataDir, CLOCK_ID, repo.local, repo.listed);
+    expect(kept(air.userDataDir, CLOCK_ID)).toBe(false);
+  } finally {
+    await air?.close();
+    await home.close();
+    await index.close();
+  }
+});

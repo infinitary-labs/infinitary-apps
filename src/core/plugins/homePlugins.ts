@@ -16,6 +16,7 @@ import {
   type ProjectRunbooks,
 } from "../projectFiles/projectRunbooks";
 import type { Runbooks } from "../runbooks/runbooks";
+import { communityLists } from "./communityLists";
 import { ListingIndex } from "./listingIndex";
 import { PluginInstaller } from "./pluginInstaller";
 import type { PluginRecords } from "./pluginRecords";
@@ -145,7 +146,11 @@ export async function startHomePlugins({
   void listings.refreshDaily();
   ticker.register("listed-items", 60 * 60 * 1000, () => listings.refreshDaily());
   return {
-    listings,
+    listings: communityLists({
+      listings,
+      installer: pluginInstaller,
+      ...(pluginRecords.policy ? { policy: pluginRecords.policy } : {}),
+    }),
     pluginInstaller,
     removeRunbook: (id: string) =>
       pluginInstaller.install({ source: "path", spec: id, action: "remove" }),

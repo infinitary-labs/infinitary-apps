@@ -67,6 +67,7 @@ export const SETTINGS_ROWS_WITHOUT_PLACES = [
   "delete-outside-data",
   "device-address",
   "home-update",
+  "panels-community",
   "policy-address",
   "policy-held",
   "policy-local-yes",
@@ -77,6 +78,7 @@ export const SETTINGS_ROWS_WITHOUT_PLACES = [
   "policy-unreadable",
   "project-accounts",
   "project-integrations",
+  "runbooks-community",
 ] as const;
 
 const FONT_TITLES = {
@@ -316,6 +318,18 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     item: "delete-inbox-notes",
     title: () => INBOX_WORDS.deleteTitle,
     drawnOn: "state",
+  },
+  {
+    section: "community",
+    item: "community-runbooks",
+    title: m.communityRunbooksPlace,
+    words: m.communityPlaceWords,
+  },
+  {
+    section: "community",
+    item: "community-panels",
+    title: m.communityPanelsPlace,
+    words: m.communityPlaceWords,
   },
   {
     section: "community",

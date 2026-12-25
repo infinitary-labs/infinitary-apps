@@ -1,7 +1,15 @@
 import { HERE, PLACE_SAID } from "./deviceNames";
 import { formatList } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
-import { englishOf, type Said, type SaidPart, said, saidPart, wordedLine } from "./i18n/said.ts";
+import {
+  englishOf,
+  type Said,
+  type SaidPart,
+  said,
+  saidPart,
+  wordedLine,
+  wordSaid,
+} from "./i18n/said.ts";
 import { type TaskStatusInput, taskStatusOf } from "./taskPresentation";
 import { type ComputerMoveView, isUnstartedWork, type TaskView } from "./tasks";
 
@@ -195,6 +203,11 @@ function agoSaid(at: number, now: number): SaidPart {
   return hours < 48
     ? saidPart("recordMoveHoursAgo", { count: hours })
     : saidPart("recordAgeDays", { count: Math.floor(hours / 24) });
+}
+
+/** `agoSaid` in the language shown now, for a line a window draws. */
+export function agoShown(at: number, now: number): string {
+  return wordSaid(agoSaid(at, now)) ?? "";
 }
 
 /** `agoSaid` in English, for the words the first mate reads. */

@@ -167,6 +167,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     homeResets: z.literal(true).optional(),
     /** Login, panel recovery and runbook files on the first mate's computer. */
     homeSettings: z.literal(true).optional(),
+    /** The home answers Settings, Community's lists (the `community-lists` contract change). */
+    communityLists: z.literal(true).optional(),
     /** The home checks the steps this computer can run over its own SSH. */
     adminSteps: z.literal(true).optional(),
     /**

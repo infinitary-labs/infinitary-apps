@@ -1699,6 +1699,43 @@ public enum PhoneMessages {
     public static func `commandViewsRightWords`() -> String { PhoneWords.format("commandViewsRightWords", []) }
     public static func `commandWhatsNewShow`() -> String { PhoneWords.format("commandWhatsNewShow", []) }
     public static func `commandWhatsNewShowWords`() -> String { PhoneWords.format("commandWhatsNewShowWords", []) }
+    public static func `communityAdd`() -> String { PhoneWords.format("communityAdd", []) }
+    public static func `communityAddNamed`(`name`: String) -> String { PhoneWords.format("communityAddNamed", [`name`]) }
+    public static func `communityAdded`() -> String { PhoneWords.format("communityAdded", []) }
+    public static func `communityBy`(`author`: String, `version`: String) -> String { PhoneWords.format("communityBy", [`author`, `version`]) }
+    public static func `communityDoorPanels`() -> String { PhoneWords.format("communityDoorPanels", []) }
+    public static func `communityDoorPanelsLine`() -> String { PhoneWords.format("communityDoorPanelsLine", []) }
+    public static func `communityDoorRunbooks`() -> String { PhoneWords.format("communityDoorRunbooks", []) }
+    public static func `communityDoorRunbooksLine`() -> String { PhoneWords.format("communityDoorRunbooksLine", []) }
+    public static func `communityFiles`() -> String { PhoneWords.format("communityFiles", []) }
+    public static func `communityFind`() -> String { PhoneWords.format("communityFind", []) }
+    public static func `communityLicense`() -> String { PhoneWords.format("communityLicense", []) }
+    public static func `communityNoMatch`(`words`: String) -> String { PhoneWords.format("communityNoMatch", [`words`]) }
+    public static func `communityNoPanels`() -> String { PhoneWords.format("communityNoPanels", []) }
+    public static func `communityNoRunbooks`() -> String { PhoneWords.format("communityNoRunbooks", []) }
+    public static func `communityNotRead`() -> String { PhoneWords.format("communityNotRead", []) }
+    public static func `communityOtherFiles`(`files`: String) -> String { PhoneWords.format("communityOtherFiles", [`files`]) }
+    public static func `communityOutOfReach`(`ago`: String) -> String { PhoneWords.format("communityOutOfReach", [`ago`]) }
+    public static func `communityOutOfReachNever`() -> String { PhoneWords.format("communityOutOfReachNever", []) }
+    public static func `communityPanels`() -> String { PhoneWords.format("communityPanels", []) }
+    public static func `communityPanelsPlace`() -> String { PhoneWords.format("communityPanelsPlace", []) }
+    public static func `communityPlaceWords`() -> String { PhoneWords.format("communityPlaceWords", []) }
+    public static func `communityReading`() -> String { PhoneWords.format("communityReading", []) }
+    public static func `communityReadingFiles`() -> String { PhoneWords.format("communityReadingFiles", []) }
+    public static func `communityReport`() -> String { PhoneWords.format("communityReport", []) }
+    public static func `communityReportNamed`(`name`: String) -> String { PhoneWords.format("communityReportNamed", [`name`]) }
+    public static func `communityRepository`() -> String { PhoneWords.format("communityRepository", []) }
+    public static func `communityRunbooks`() -> String { PhoneWords.format("communityRunbooks", []) }
+    public static func `communityRunbooksPlace`() -> String { PhoneWords.format("communityRunbooksPlace", []) }
+    public static func `communityShowMore`() -> String { PhoneWords.format("communityShowMore", []) }
+    public static func `communityTryAgain`() -> String { PhoneWords.format("communityTryAgain", []) }
+    public static func `communityUnreadable`() -> String { PhoneWords.format("communityUnreadable", []) }
+    public static func `communityUpdateThere`(`computer`: String) -> String { PhoneWords.format("communityUpdateThere", [`computer`]) }
+    public static func `communityWhyGone`() -> String { PhoneWords.format("communityWhyGone", []) }
+    public static func `communityWhyMoved`() -> String { PhoneWords.format("communityWhyMoved", []) }
+    public static func `communityWhyTaken`() -> String { PhoneWords.format("communityWhyTaken", []) }
+    public static func `communityWhyUnfetched`() -> String { PhoneWords.format("communityWhyUnfetched", []) }
+    public static func `communityWhyUnusable`() -> String { PhoneWords.format("communityWhyUnusable", []) }
     public static func `composerContinueWriting`() -> String { PhoneWords.format("composerContinueWriting", []) }
     public static func `composerFileOver1gb`() -> String { PhoneWords.format("composerFileOver1gb", []) }
     public static func `composerFilesBudget`(`max`: String) -> String { PhoneWords.format("composerFilesBudget", [`max`]) }
@@ -3729,8 +3766,23 @@ public enum PhoneMessages {
     public static func `panelMoveNotAsked`() -> String { PhoneWords.format("panelMoveNotAsked", []) }
     public static func `panelRailFolded`() -> String { PhoneWords.format("panelRailFolded", []) }
     public static func `panelRailMore`(`count`: String) -> String { PhoneWords.format("panelRailMore", [`count`]) }
+    public static func `panelReadsActivity`() -> String { PhoneWords.format("panelReadsActivity", []) }
+    public static func `panelReadsAllowance`() -> String { PhoneWords.format("panelReadsAllowance", []) }
+    public static func `panelReadsAutomations`() -> String { PhoneWords.format("panelReadsAutomations", []) }
+    public static func `panelReadsClosedTasks`() -> String { PhoneWords.format("panelReadsClosedTasks", []) }
+    public static func `panelReadsDirectionHistory`() -> String { PhoneWords.format("panelReadsDirectionHistory", []) }
+    public static func `panelReadsDirections`() -> String { PhoneWords.format("panelReadsDirections", []) }
+    public static func `panelReadsKeptJobs`() -> String { PhoneWords.format("panelReadsKeptJobs", []) }
+    public static func `panelReadsKnowledgeCollections`() -> String { PhoneWords.format("panelReadsKnowledgeCollections", []) }
+    public static func `panelReadsKnowledgeEntries`() -> String { PhoneWords.format("panelReadsKnowledgeEntries", []) }
+    public static func `panelReadsKnowledgeFindings`() -> String { PhoneWords.format("panelReadsKnowledgeFindings", []) }
+    public static func `panelReadsKnowledgeGraph`() -> String { PhoneWords.format("panelReadsKnowledgeGraph", []) }
+    public static func `panelReadsKnowledgeIdeas`() -> String { PhoneWords.format("panelReadsKnowledgeIdeas", []) }
+    public static func `panelReadsPullRequests`() -> String { PhoneWords.format("panelReadsPullRequests", []) }
     public static func `panelReadsSettings`() -> String { PhoneWords.format("panelReadsSettings", []) }
     public static func `panelReadsTaskAsks`() -> String { PhoneWords.format("panelReadsTaskAsks", []) }
+    public static func `panelReadsTaskDetail`() -> String { PhoneWords.format("panelReadsTaskDetail", []) }
+    public static func `panelReadsTasks`() -> String { PhoneWords.format("panelReadsTasks", []) }
     public static func `panelRemoveBuilding`(`task`: String, `title`: String) -> String { PhoneWords.format("panelRemoveBuilding", [`task`, `title`]) }
     public static func `panelRemoveBuildingCrew`(`title`: String) -> String { PhoneWords.format("panelRemoveBuildingCrew", [`title`]) }
     public static func `panelRemoveCancel`() -> String { PhoneWords.format("panelRemoveCancel", []) }
@@ -3772,6 +3824,12 @@ public enum PhoneMessages {
     public static func `panelViewCardAnswers`() -> String { PhoneWords.format("panelViewCardAnswers", []) }
     public static func `panelViewCardThreads`() -> String { PhoneWords.format("panelViewCardThreads", []) }
     public static func `panelViewCards`() -> String { PhoneWords.format("panelViewCards", []) }
+    public static func `panelViewDataVersion`() -> String { PhoneWords.format("panelViewDataVersion", []) }
+    public static func `panelViewProjectSetups`() -> String { PhoneWords.format("panelViewProjectSetups", []) }
+    public static func `panelViewProjects`() -> String { PhoneWords.format("panelViewProjects", []) }
+    public static func `panelViewRouting`() -> String { PhoneWords.format("panelViewRouting", []) }
+    public static func `panelViewTaskEvents`() -> String { PhoneWords.format("panelViewTaskEvents", []) }
+    public static func `panelViewUsage`() -> String { PhoneWords.format("panelViewUsage", []) }
     public static func `pastEndingAnOption`() -> String { PhoneWords.format("pastEndingAnOption", []) }
     public static func `pastEndingAuthorWithdrawal`() -> String { PhoneWords.format("pastEndingAuthorWithdrawal", []) }
     public static func `pastEndingChosenAutomatically`(`label`: String) -> String { PhoneWords.format("pastEndingChosenAutomatically", [`label`]) }
@@ -11946,6 +12004,43 @@ extension PhoneWords {
         "commandViewsRightWords": [],
         "commandWhatsNewShow": [],
         "commandWhatsNewShowWords": [],
+        "communityAdd": [],
+        "communityAddNamed": ["name"],
+        "communityAdded": [],
+        "communityBy": ["author", "version"],
+        "communityDoorPanels": [],
+        "communityDoorPanelsLine": [],
+        "communityDoorRunbooks": [],
+        "communityDoorRunbooksLine": [],
+        "communityFiles": [],
+        "communityFind": [],
+        "communityLicense": [],
+        "communityNoMatch": ["words"],
+        "communityNoPanels": [],
+        "communityNoRunbooks": [],
+        "communityNotRead": [],
+        "communityOtherFiles": ["files"],
+        "communityOutOfReach": ["ago"],
+        "communityOutOfReachNever": [],
+        "communityPanels": [],
+        "communityPanelsPlace": [],
+        "communityPlaceWords": [],
+        "communityReading": [],
+        "communityReadingFiles": [],
+        "communityReport": [],
+        "communityReportNamed": ["name"],
+        "communityRepository": [],
+        "communityRunbooks": [],
+        "communityRunbooksPlace": [],
+        "communityShowMore": [],
+        "communityTryAgain": [],
+        "communityUnreadable": [],
+        "communityUpdateThere": ["computer"],
+        "communityWhyGone": [],
+        "communityWhyMoved": [],
+        "communityWhyTaken": [],
+        "communityWhyUnfetched": [],
+        "communityWhyUnusable": [],
         "composerContinueWriting": [],
         "composerFileOver1gb": [],
         "composerFilesBudget": ["max"],
@@ -13976,8 +14071,23 @@ extension PhoneWords {
         "panelMoveNotAsked": [],
         "panelRailFolded": [],
         "panelRailMore": ["count"],
+        "panelReadsActivity": [],
+        "panelReadsAllowance": [],
+        "panelReadsAutomations": [],
+        "panelReadsClosedTasks": [],
+        "panelReadsDirectionHistory": [],
+        "panelReadsDirections": [],
+        "panelReadsKeptJobs": [],
+        "panelReadsKnowledgeCollections": [],
+        "panelReadsKnowledgeEntries": [],
+        "panelReadsKnowledgeFindings": [],
+        "panelReadsKnowledgeGraph": [],
+        "panelReadsKnowledgeIdeas": [],
+        "panelReadsPullRequests": [],
         "panelReadsSettings": [],
         "panelReadsTaskAsks": [],
+        "panelReadsTaskDetail": [],
+        "panelReadsTasks": [],
         "panelRemoveBuilding": ["task", "title"],
         "panelRemoveBuildingCrew": ["title"],
         "panelRemoveCancel": [],
@@ -14019,6 +14129,12 @@ extension PhoneWords {
         "panelViewCardAnswers": [],
         "panelViewCardThreads": [],
         "panelViewCards": [],
+        "panelViewDataVersion": [],
+        "panelViewProjectSetups": [],
+        "panelViewProjects": [],
+        "panelViewRouting": [],
+        "panelViewTaskEvents": [],
+        "panelViewUsage": [],
         "pastEndingAnOption": [],
         "pastEndingAuthorWithdrawal": [],
         "pastEndingChosenAutomatically": ["label"],

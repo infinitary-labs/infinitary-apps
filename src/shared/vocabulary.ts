@@ -425,31 +425,61 @@ export function reviewSameFilesWords(head?: string): string {
 /**
  * What a plugin can read, in the person's words (the consent card, one
  * plugin vehicle Phase A; the design skill's vocabulary table): the app's
- * own reads a panel may declare, by catalog name.
+ * own reads a panel may declare, by catalog name. Each is worded when it is
+ * asked for, so a saved card holds the language the app spoke as it was written.
  */
 export const READ_WORDS: Record<string, string> = {
-  "quota.snapshot": "your plans' allowance",
-  "tasks.board": "your tasks",
-  "tasks.detail": "each task in full, with your words and its reports",
-  "tasks.search": "your closed tasks, found by a key or title",
+  get "quota.snapshot"() {
+    return m.panelReadsAllowance();
+  },
+  get "tasks.board"() {
+    return m.panelReadsTasks();
+  },
+  get "tasks.detail"() {
+    return m.panelReadsTaskDetail();
+  },
+  get "tasks.search"() {
+    return m.panelReadsClosedTasks();
+  },
   get "tasks.asks"() {
     return m.panelReadsTaskAsks();
   },
-  "feed.recent": "the activity feed",
-  "forge.changes": "your pull requests",
-  "automation.list": "your automations and when they run",
-  "automation.kept": "the jobs kept running after their task closed",
+  get "feed.recent"() {
+    return m.panelReadsActivity();
+  },
+  get "forge.changes"() {
+    return m.panelReadsPullRequests();
+  },
+  get "automation.list"() {
+    return m.panelReadsAutomations();
+  },
+  get "automation.kept"() {
+    return m.panelReadsKeptJobs();
+  },
   get "batches.list"() {
     return m.batchesReadWords();
   },
-  "knowledge.collections": "what your crew learned, counted by collection",
-  "knowledge.graph": "how the ideas your crew learned connect",
-  "knowledge.concepts": "the ideas your crew learned",
-  "knowledge.findings": "what your crew found, with how well it was checked",
-  "knowledge.entry": "each idea and finding in full, with its evidence",
-  "knowledge.directions": "your standing directions",
-  "knowledge.direction": "a standing direction and its edit history",
-  // Worded in the language the app speaks when the card is written.
+  get "knowledge.collections"() {
+    return m.panelReadsKnowledgeCollections();
+  },
+  get "knowledge.graph"() {
+    return m.panelReadsKnowledgeGraph();
+  },
+  get "knowledge.concepts"() {
+    return m.panelReadsKnowledgeIdeas();
+  },
+  get "knowledge.findings"() {
+    return m.panelReadsKnowledgeFindings();
+  },
+  get "knowledge.entry"() {
+    return m.panelReadsKnowledgeEntries();
+  },
+  get "knowledge.directions"() {
+    return m.panelReadsDirections();
+  },
+  get "knowledge.direction"() {
+    return m.panelReadsDirectionHistory();
+  },
   get "settings.current"() {
     return m.panelReadsSettings();
   },
@@ -460,17 +490,33 @@ export const READ_WORDS: Record<string, string> = {
  * version (`v_usage` for `v_usage_v1`), so a later `_v2` still reads.
  */
 export const VIEW_WORDS: Record<string, string> = {
-  v_version: "which version of the app's data this is",
-  v_tasks: "your tasks",
-  v_task_events: "what happened on each task",
-  v_usage: "the tokens each task used",
-  v_feed: "the activity feed",
-  v_quota_windows: "your plans' allowance",
-  v_routing: "which model each task ran on",
-  v_projects: "your projects",
-  v_repos: "how each of your projects is set up",
-  // The captain's own words and choices, worded in the language the app
-  // speaks when the card is written, as `READ_WORDS`' own getters are.
+  get v_version() {
+    return m.panelViewDataVersion();
+  },
+  get v_tasks() {
+    return m.panelReadsTasks();
+  },
+  get v_task_events() {
+    return m.panelViewTaskEvents();
+  },
+  get v_usage() {
+    return m.panelViewUsage();
+  },
+  get v_feed() {
+    return m.panelReadsActivity();
+  },
+  get v_quota_windows() {
+    return m.panelReadsAllowance();
+  },
+  get v_routing() {
+    return m.panelViewRouting();
+  },
+  get v_projects() {
+    return m.panelViewProjects();
+  },
+  get v_repos() {
+    return m.panelViewProjectSetups();
+  },
   get v_cards() {
     return m.panelViewCards();
   },

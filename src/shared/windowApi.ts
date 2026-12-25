@@ -130,7 +130,7 @@ import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
 import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from "./keyboard";
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { LastTurn } from "./lastTurn";
-import type { ListingsView } from "./listings";
+import type { ListedAddAnswer, ListedLook, ListingsView } from "./listings";
 import type { CallLive, CallMoved, CallStarted, LiveVoiceSet, LiveVoiceView } from "./liveVoice";
 import type { LiveVoiceStyleSet } from "./liveVoiceStyle";
 import type { SchedulerAnswer } from "./loadScheduler";
@@ -1297,6 +1297,10 @@ export type FirstmateApi = {
   /** The public list of shared panels and runbooks, as the first mate's computer keeps it; `fresh` asks for it again first. */
   listings: {
     get: (fresh?: boolean) => Promise<ListingsView>;
+    /** What a listed runbook's files say or a listed panel reaches, read there and added nowhere. */
+    look: (id: string) => Promise<ListedLook>;
+    /** Ask to add a listed item: its consent card comes up, as when asking the first mate. */
+    add: (id: string) => Promise<ListedAddAnswer>;
   };
   /** The star on the project, for Settings → Community (docs/release-notes.md "The star ask"). */
   star: {

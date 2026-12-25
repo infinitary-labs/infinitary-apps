@@ -142,9 +142,84 @@ export const listingsViewSchema = z.object({
   /** When the listings here were read, or null when none ever were. */
   readAt: z.number().nullable(),
   listings: z.array(listingSchema),
+  /** The ids of listings added on the first mate's computer. */
+  added: z.array(z.string()).optional(),
+  /** The ids of listings whose repository the organization's install sources do not allow. */
+  blocked: z.array(z.string()).optional(),
 });
 
 export type ListingsView = z.infer<typeof listingsViewSchema>;
+
+/**
+ * Why a listed item is not shown or added: how the list was read or what it says of the item
+ * (`out-of-reach` to `moved`), `blocked` by the organization's install sources, `unfetched` when its
+ * files did not come, `taken` when its id is already something else's here, and `unusable` when its
+ * files are not what this version of the app adds.
+ */
+export const LISTED_REFUSALS = [
+  "out-of-reach",
+  "unreadable",
+  "unlisted",
+  "withdrawn",
+  "moved",
+  "blocked",
+  "unfetched",
+  "taken",
+  "unusable",
+] as const;
+
+export type ListedRefusal = (typeof LISTED_REFUSALS)[number];
+
+const refusedSchema = z.object({ state: z.literal("refused"), why: z.enum(LISTED_REFUSALS) });
+
+/** What a panel's files ask for, as its consent card words it (`consentSummary`). */
+export const listedReachSchema = z.object({
+  reads: z.array(z.string()),
+  views: z.array(z.string()),
+  integrations: z.array(
+    z.object({
+      integration: z.string(),
+      actions: z.array(z.string()).optional(),
+      events: z.array(z.string()).optional(),
+      why: z.string(),
+    }),
+  ),
+  storageBytes: z.number().nullable(),
+  moves: z.boolean(),
+  actions: z.array(z.string()),
+});
+
+/** One file of a listed runbook; `text` is absent for a picture and for text past what one look carries. */
+export const listedFileSchema = z.object({
+  name: z.string(),
+  size: z.number(),
+  text: z.string().optional(),
+});
+
+/** A listed item's details, read from its files at the commit its listing names. Looking adds nothing. */
+export const listedLookSchema = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("runbook"), files: z.array(listedFileSchema) }),
+  z.object({ state: z.literal("panel"), reach: listedReachSchema }),
+  refusedSchema,
+]);
+
+export type ListedLook = z.infer<typeof listedLookSchema>;
+
+/** What pressing Add came to: `asking` names the consent card that now waits, `added` needed none. */
+export const listedAddAnswerSchema = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("asking"), cardId: z.string() }),
+  z.object({ state: z.literal("added") }),
+  refusedSchema,
+]);
+
+export type ListedAddAnswer = z.infer<typeof listedAddAnswerSchema>;
+
+/** GitHub's page of exactly the files a version lists. */
+export function listedFilesPage(repository: string, commit: string, folder?: string): string {
+  // Its author names the folder, so "%2e%2e" in one is a name, never a way to another page.
+  const parts = folder?.split("/").map(encodeURIComponent) ?? [];
+  return [`${repository}/tree/${commit}`, ...parts].join("/");
+}
 
 /** Where an added item was listed, as its record keeps it. */
 export const addedListingSchema = z.object({

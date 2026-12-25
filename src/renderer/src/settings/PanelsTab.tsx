@@ -28,6 +28,7 @@ import { createRemoveFlow, removablePanel, useRemoveFlow } from "../plugins/pane
 import { RemoveQuestion } from "../plugins/RemoveQuestion";
 import { railFolds } from "../plugins/railFolds";
 import { railStore, useRailLayout } from "../plugins/railStore";
+import { CommunityDoor } from "./CommunityDoor";
 import { RowKeptLine, RowRemoveButton } from "./PanelRowRemove";
 import { ProjectPanelGroup } from "./ProjectPanelRows";
 import { ProjectsPicker, ProjectsTag, usePickerProjects } from "./ProjectsPicker";
@@ -564,6 +565,7 @@ export function PanelsTab() {
         <span>{PANELS_WORDS.keys.remove}</span>
       </p>
       <ProjectPanelGroup />
+      <CommunityDoor to="community-panels" />
       <div style={{ marginTop: SECTION_GAP }}>
         <Button
           variant={resetArmed ? "danger" : "ghost"}

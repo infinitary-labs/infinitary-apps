@@ -1,5 +1,6 @@
 import Observation
 import SwiftUI
+import WebKit
 import XCTest
 @testable import Infinitary
 @testable import InfinitaryKit
@@ -111,9 +112,9 @@ import XCTest
             return (drawn["card"] ?? 0, drawn["cards"] ?? 0, drawn["workspace"] ?? 0)
         }
 
-        // The shown card draws as its body loads, and is seen once the body has drawn: the first web page after a
-        // simulator starts can take longer than Home's second of rest.
-        try await until("the shown card's body drawn") { drawn["card"] != nil && session.stack.contains(where: session.hasSeen) }
+        // The shown card draws as its body loads, and takes taps only after the last of those draws: the first web page
+        // after a simulator starts can take longer than Home's second of rest.
+        try await until("the shown card's body taking taps") { Self.shownBody(in: window)?.isUserInteractionEnabled == true }
         // The message goes to a card put aside, which Home does not show.
         let aside = try XCTUnwrap(session.cards.first { $0.minimized }?.id)
         let elsewhere = try await draws("full-list-thread:\(aside)") { _ in session.threads[aside] != nil }
@@ -131,6 +132,11 @@ import XCTest
         let shown = try XCTUnwrap(session.stack.first?.id)
         let mine = try await draws("full-list-thread:\(shown)") { _ in session.threads[shown] != nil }
         XCTAssertGreaterThan(mine.card, 0, "A message on the card on screen never drew it")
+    }
+
+    private static func shownBody(in view: UIView) -> WKWebView? {
+        if let web = view as? WKWebView, web.accessibilityIdentifier == "card-body" { return web }
+        return view.subviews.lazy.compactMap(shownBody).first
     }
 
     func testABoardUpdateHomeDoesNotShowChangesNoneOfHomesReadings() async throws {

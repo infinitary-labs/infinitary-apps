@@ -39,6 +39,7 @@ const TABLE = [
   row(4500, 4201), // a crewmate's test browser
   row(4501, 4500), // the helper it opens a made-up microphone in
   row(4502, 4500), // the helper it opens a real one in
+  row(4503, 4500), // the helper it opens two made-up microphones in
 ];
 
 /** `crew` programs are stopped; `own` programs are the app's, the person's or take in no sound, and go on. */
@@ -51,6 +52,7 @@ const PROGRAMS = [
   { name: "app itself", pid: APP, path: `${BUNDLE}Contents/MacOS/Infinitary`, side: "own" },
   { name: "test browser", pid: 4502, path: "/opt/example/Chromium Helper", side: "crew" },
   { name: "made-up microphone", pid: 4501, path: "/opt/example/Chromium Helper", side: "own" },
+  { name: "made-up ones", pid: 4503, path: "/opt/example/Chromium Helper", side: "own" },
   { name: "allowed site", pid: 4401, path: "/opt/example/Chrome Helper", side: "own" },
 ] as const;
 const OWNERS: Record<number, string> = {
@@ -63,7 +65,9 @@ const OWNERS: Record<number, string> = {
 const AUDIO_HELPER = "Chromium Helper --type=utility --utility-sub-type=audio.mojom.AudioService";
 const COMMANDS: Record<number, string> = {
   4501: `${AUDIO_HELPER} --use-fake-device-for-media-stream --message-loop-type-ui`,
-  4502: `${AUDIO_HELPER} --message-loop-type-ui`,
+  // Chromium's switch that answers its own question yes, and still opens the real microphone.
+  4502: `${AUDIO_HELPER} --use-fake-ui-for-media-stream --message-loop-type-ui`,
+  4503: `${AUDIO_HELPER} --use-fake-device-for-media-stream=device-count=2 --message-loop-type-ui`,
 };
 
 type Table = "read" | "unread" | "failed";
@@ -163,8 +167,8 @@ it("stops every crewmate's program macOS did not refuse, and nothing else, in ev
                   expect(told, label).toEqual([]);
                 }
               }
-  // 8 programs of 960 cases, and the one that needs its name of 240.
-  expect(cases).toBe(8 * 960 + 240);
+  // 9 programs of 960 cases, and the one that needs its name of 240.
+  expect(cases).toBe(9 * 960 + 240);
 });
 
 it("leaves the app's own helper alone in every order of its lines beside a recorder's", async () => {

@@ -92074,72 +92074,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const program2 = input2.program;
     switch (currentLanguage()) {
       case "ar":
-        return `أوقف Infinitary ${program2}: شغّل الميكروفون`;
+        return `أوقف Infinitary ${program2}: حاول استخدام الميكروفون`;
       case "cs":
-        return `Infinitary zastavil program ${program2}: zapnul mikrofon`;
+        return `Infinitary zastavil program ${program2}: pokusil se použít mikrofon`;
       case "de":
-        return `Infinitary hat ${program2} beendet: Mikrofon wurde geöffnet`;
+        return `Infinitary hat ${program2} beendet: Zugriff auf das Mikrofon versucht`;
       case "es":
-        return `Infinitary detuvo ${program2}: abrió el micrófono`;
+        return `Infinitary detuvo ${program2}: intentó usar el micrófono`;
       case "fr":
-        return `Infinitary a arrêté ${program2} : micro activé`;
+        return `Infinitary a arrêté ${program2} : tentative d’utilisation du micro`;
       case "ja":
-        return `Infinitary が ${program2} を停止：マイクを使ったため`;
+        return `Infinitary が ${program2} を停止：マイクを使おうとしたため`;
       case "ko":
-        return `Infinitary가 ${program2} 중지: 마이크를 켰음`;
+        return `Infinitary가 ${program2} 중지: 마이크를 사용하려 했음`;
       case "pl":
-        return `Infinitary zatrzymał ${program2}: program włączył mikrofon`;
+        return `Infinitary zatrzymał ${program2}: program próbował użyć mikrofonu`;
       case "pt-BR":
-        return `O Infinitary parou ${program2}: abriu o microfone`;
+        return `O Infinitary parou ${program2}: tentou usar o microfone`;
       case "ru":
-        return `Infinitary остановил ${program2}: программа включила микрофон`;
+        return `Infinitary остановил ${program2}: программа пыталась использовать микрофон`;
       case "vi":
-        return `Infinitary đã dừng ${program2}: chương trình đã bật micro`;
+        return `Infinitary đã dừng ${program2}: chương trình đã cố dùng micro`;
       case "zh-Hans":
-        return `Infinitary 已停止 ${program2}：它打开了麦克风`;
+        return `Infinitary 已停止 ${program2}：它试图使用麦克风`;
       case "zh-Hant":
-        return `Infinitary 已停止 ${program2}：它開啟了麥克風`;
+        return `Infinitary 已停止 ${program2}：它試圖使用麥克風`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý šţöþþéð ${program2}: îţ öþéñéð ţĥé ɱîçŕöþĥöñé ~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý šţöþþéð ${program2}: îţ ţŕîéð ţö ûšé ţĥé ɱîçŕöþĥöñé ~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary stopped ‬${program2}‮: it opened the microphone‬`;
+        return `‮Infinitary stopped ‬${program2}‮: it tried to use the microphone‬`;
     }
-    return `Infinitary stopped ${program2}: it opened the microphone`;
+    return `Infinitary stopped ${program2}: it tried to use the microphone`;
   }
   function feedMicrophoneStoppedAny() {
     switch (currentLanguage()) {
       case "ar":
-        return `أوقف Infinitary برنامجًا: شغّل الميكروفون`;
+        return `أوقف Infinitary برنامجًا: حاول استخدام الميكروفون`;
       case "cs":
-        return `Infinitary zastavil program: zapnul mikrofon`;
+        return `Infinitary zastavil program: pokusil se použít mikrofon`;
       case "de":
-        return `Infinitary hat ein Programm beendet: Mikrofon wurde geöffnet`;
+        return `Infinitary hat ein Programm beendet: Zugriff auf das Mikrofon versucht`;
       case "es":
-        return `Infinitary detuvo un programa: abrió el micrófono`;
+        return `Infinitary detuvo un programa: intentó usar el micrófono`;
       case "fr":
-        return `Infinitary a arrêté un programme : micro activé`;
+        return `Infinitary a arrêté un programme : tentative d’utilisation du micro`;
       case "ja":
-        return `Infinitary がプログラムを停止：マイクを使ったため`;
+        return `Infinitary がプログラムを停止：マイクを使おうとしたため`;
       case "ko":
-        return `Infinitary가 프로그램 중지: 마이크를 켰음`;
+        return `Infinitary가 프로그램 중지: 마이크를 사용하려 했음`;
       case "pl":
-        return `Infinitary zatrzymał program: włączył mikrofon`;
+        return `Infinitary zatrzymał program: próbował użyć mikrofonu`;
       case "pt-BR":
-        return `O Infinitary parou um programa: ele abriu o microfone`;
+        return `O Infinitary parou um programa: ele tentou usar o microfone`;
       case "ru":
-        return `Infinitary остановил программу: она включила микрофон`;
+        return `Infinitary остановил программу: она пыталась использовать микрофон`;
       case "vi":
-        return `Infinitary đã dừng một chương trình: chương trình đã bật micro`;
+        return `Infinitary đã dừng một chương trình: chương trình đã cố dùng micro`;
       case "zh-Hans":
-        return `Infinitary 已停止一个程序：它打开了麦克风`;
+        return `Infinitary 已停止一个程序：它试图使用麦克风`;
       case "zh-Hant":
-        return `Infinitary 已停止一個程式：它開啟了麥克風`;
+        return `Infinitary 已停止一個程式：它試圖使用麥克風`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý šţöþþéð á þŕöĝŕáɱ: îţ öþéñéð ţĥé ɱîçŕöþĥöñé ~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý šţöþþéð á þŕöĝŕáɱ: îţ ţŕîéð ţö ûšé ţĥé ɱîçŕöþĥöñé ~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary stopped a program: it opened the microphone‬`;
+        return `‮Infinitary stopped a program: it tried to use the microphone‬`;
     }
-    return `Infinitary stopped a program: it opened the microphone`;
+    return `Infinitary stopped a program: it tried to use the microphone`;
   }
   function feedModelCreditsRanOut() {
     switch (currentLanguage()) {

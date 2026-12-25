@@ -43,12 +43,12 @@ export const ANSWER_WAIT_MS = 500;
 export const NAMING_LIMIT_MS = 3_000;
 
 /**
- * Chromium's switch for a made-up microphone and camera, which its audio
- * helper carries too. macOS logs a real request for it all the same, though no
+ * Chromium's switch for a made-up microphone and camera, bare or with a value
+ * (`=device-count=2`), which its audio helper carries too. macOS logs a real request for it all the same, though no
  * sound is taken in, so a crewmate's test of a voice feature would fail. A
  * program that carries the switch on purpose goes on as well.
  */
-const MADE_UP_DEVICE_SWITCH = "--use-fake-device-for-media-stream";
+const MADE_UP_DEVICE_SWITCH = /(?:^|\s)--use-fake-device-for-media-stream(?:=|\s|$)/;
 
 const PROGRAM_NAME_MAX = 200;
 
@@ -174,7 +174,7 @@ export class CaptureWatch {
       return;
     }
     const command = await this.options.commandOf(pid).catch(() => undefined);
-    if (command?.split(/\s+/).includes(MADE_UP_DEVICE_SWITCH)) {
+    if (command && MADE_UP_DEVICE_SWITCH.test(command)) {
       this.send(pid, "SIGCONT");
       return;
     }

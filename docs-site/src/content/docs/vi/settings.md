@@ -155,7 +155,7 @@ Tìm kiếm lệnh cũng có **Phát hoặc dừng nhạc nền** và **Chọn n
 
 **Âm báo thẻ mới** phát một tiếng chuông ngắn mỗi khi có thẻ mới trong lúc cửa sổ ứng dụng đang mở, kể cả khi nó được thu nhỏ hoặc nằm sau các cửa sổ khác.
 Nó tắt cho đến khi bạn bật.
-Các thẻ đến cùng lúc chỉ phát một tiếng chuông, và nó im lặng khi bạn đọc chính tả, khi gọi với first mate, hoặc khi âm thanh hay bản ghi của một thẻ đang phát.
+Các thẻ đến cùng lúc chỉ phát một tiếng chuông, và nó im lặng khi bạn đọc chính tả, trong cuộc gọi với thuyền phó của bạn, hoặc khi âm thanh hay bản ghi của một thẻ đang phát.
 **Tiếng chuông** chọn âm thanh trong **Quãng năm thủy tinh** (mặc định), **Chuông nhỏ**, **Marimba**, **Giọt nhẹ** và **Kính coong**, và phát nó một lần khi bạn chọn.
 
 ## Quy trình {#runbooks}

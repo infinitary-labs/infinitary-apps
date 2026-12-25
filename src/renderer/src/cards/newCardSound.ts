@@ -2,8 +2,9 @@
 // Sound for new cards switch is on, each list that brings cards the window
 // never held before plays the chosen chime once, then at least a second of
 // quiet passes before another can play, so a burst of cards sounds once.
-// Like the ambient music, it stays quiet while voice input listens and while
-// a card's sound clip or a demo recording with sound plays.
+// Like the ambient music, it stays quiet while voice input listens, during a
+// call with the first mate, and while a card's sound clip or a demo recording
+// with sound plays.
 //
 // Each chime opens its own audio and closes it once the chime ends, since an
 // open audio context holds the computer awake.

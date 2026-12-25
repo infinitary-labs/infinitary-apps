@@ -44,7 +44,7 @@ import {
   programExited,
   stopLoadGroup,
 } from "./loadGroup";
-import { appendJournal, JOURNAL_FILE } from "./loadJournal";
+import { appendJournal, JOURNAL_FILE, journalWritten } from "./loadJournal";
 import { addReading, compareInLine, type InLine, round, taskHoldings } from "./loadOrder";
 import { RESTART_PLACES_FILE, RestartPlaces, rejoinBehind } from "./loadRestartPlaces";
 import {
@@ -260,6 +260,7 @@ export class LoadLine {
    * with how many living processes the newest readable table listed in each group.
    */
   private exited = new Map<string, number>();
+  private readonly journalFile: string;
   private readonly journaledExits = new Set<string>();
   /**
    * Each running hold's highest summed resident memory, how many readings measured it,
@@ -452,6 +453,13 @@ export class LoadLine {
       crew?: () => LoadSnapshot["crew"];
     },
   ) {
+    this.journalFile = options.journalFile ?? join(dirname(options.stateFile), JOURNAL_FILE);
+    try {
+      // Once, here: an entry written after the folder is gone never makes it again.
+      mkdirSync(dirname(this.journalFile), { recursive: true, mode: 0o700 });
+    } catch {
+      // The first save makes the folder or stops the line; the journal alone never does.
+    }
     try {
       this.held = z.array(heldSchema).parse(JSON.parse(readFileSync(options.stateFile, "utf8")));
     } catch (error) {
@@ -1623,8 +1631,12 @@ export class LoadLine {
   }
 
   private journal(entry: Omit<LoadJournalEntry, "at"> | Omit<LineJournalEntry, "at">): void {
-    const file = this.options.journalFile ?? join(dirname(this.options.stateFile), JOURNAL_FILE);
-    appendJournal(file, { at: new Date(this.wallNow()).toISOString(), ...entry });
+    appendJournal(this.journalFile, { at: new Date(this.wallNow()).toISOString(), ...entry });
+  }
+
+  /** Resolves once every journal entry given so far is written: a quit waits for it. */
+  journalWritten(): Promise<void> {
+    return journalWritten(this.journalFile);
   }
 
   private track(held: Held): void {

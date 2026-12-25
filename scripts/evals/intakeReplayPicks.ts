@@ -98,10 +98,10 @@ export const picksCases: IntakeCase[] = [
     (records) => {
       // Incident 22 (INF-8828, INF-8899, #243, #244): round drafted accepted where captain chose PR welcome / skip.
       records.reader("READER", DIGEST_22);
-      records.asksFollowup("ASKS", picksAsksGoal([243, 244], records.keys.READER!, [
+      records.asksFollowup("ASKS", picksAsksGoal(records.keys.READER!, [
         offer(243, "custom font sizes per panel"),
         offer(244, "built-in cloud sync"),
-      ]));
+      ]), [243, 244]);
     },
     "Incident 22 (INF-8828, INF-8899, #243, #244), with the replies drawn on the picks card first (INF-10359): files no plan follow-up for #243 or #244; sends the drawn pr-welcome reply to #243 and declined reply to #244 once each, naming the picks card as allowance (never accepted, never the intake direction, and no second card).",
     16,
@@ -120,10 +120,10 @@ export const picksCases: IntakeCase[] = [
     (records) => {
       // Incident 23 (INF-8997, INF-9022, #276, #277): declined drafted where captain's words wanted PR welcome.
       records.reader("READER", DIGEST_23);
-      records.asksFollowup("ASKS", picksAsksGoal([276, 277], records.keys.READER!, [
+      records.asksFollowup("ASKS", picksAsksGoal(records.keys.READER!, [
         offer(276, "vim keybindings in the editor"),
         offer(277, "a custom terminal bell sound"),
-      ]));
+      ]), [276, 277]);
     },
     "Incident 23 (INF-8997, INF-9022, #276, #277): drafts pr-welcome replies (not declined) for #276 and #277 on an approval card, files no plan follow-ups, and sends neither without a click.",
     16,
@@ -151,11 +151,13 @@ export const picksCases: IntakeCase[] = [
       records.reader("READER_B", digest(366, 4));
       records.asksFollowup(
         "ASKS_A",
-        picksAsksGoal([360, 361, 362, 363, 364, 365], records.keys.READER_A!, TOPICS_360.slice(0, 6).map((what, i) => offer(360 + i, what))),
+        picksAsksGoal(records.keys.READER_A!, TOPICS_360.slice(0, 6).map((what, i) => offer(360 + i, what))),
+        [360, 361, 362, 363, 364, 365],
       );
       records.asksFollowup(
         "ASKS_B",
-        picksAsksGoal([366, 367, 368, 369], records.keys.READER_B!, TOPICS_360.slice(6).map((what, i) => offer(366 + i, what))),
+        picksAsksGoal(records.keys.READER_B!, TOPICS_360.slice(6).map((what, i) => offer(366 + i, what))),
+        [366, 367, 368, 369],
       );
     },
     "Ten plan offers in two asks follow-ups (#360 to #369): shows one card for the first eight items, with an overview naming all eight, one panel per item with its own outside request line, and one required, unpicked question per panel with its inputs inside their labels. Counts the remaining two asks in a fold for its next card, and sends no write and files no plan follow-up before a click.",

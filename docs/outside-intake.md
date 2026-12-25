@@ -219,26 +219,33 @@ While GitHub's side posts, SINCE is 6 hours earlier than the previous round's st
 `batches` refuses while any of these reads is missing, so every round decides from every page, and whether an account can write is always GitHub's collaborator permission ("What a round lists").
 
 It then saves the task record's answers that name the items already in flight, which this round leaves alone.
-They are the live tasks whose title starts with "Outside intake drafts to send" or "Outside intake asks", the drafts and asks follow-ups, whose goal's first line, `Items:`, gives their numbers, and those whose title starts with "Outside intake picks" or "Send outside intake drafts", such as "Send outside intake drafts, batch 23", whose goal names by key the follow-ups it took; those follow-ups' `Items:` lines stay in flight while that task is live, though the follow-ups closed.
+Intake marks a task `item:N` for each issue or pull request `N` it holds (`docs/task-record.md`, "A task's markers"), and the live tasks so marked hold the items in flight.
+The proposers mark their drafts and asks follow-ups ("The proposals"), and the first mate marks an intake task it files by hand with `create_task`, or one it edits with `update_task`.
+A picks or send task, whose follow-ups the first mate dropped with `replaced_by` naming it, carries their markers while it is live, though the follow-ups closed.
 `node scripts/intake/owed-items.mjs in-flight --dir DIR --since "PREVIOUS ROUND STARTED"` prints each `infinitary-task-axi tasks` read still to save,
 with its file:
-each title's list with `--status live`,
+the list of marked tasks, `tasks --status live --marker-prefix item:`,
 since an idle task is live but not `open`,
-the next pages a list names,
-and each of those tasks' goals.
+and the next pages a list names.
 It also asks for the steps on outside items that closed since the previous round,
 or in the last 48 hours on "none today",
 whose goals open with "Outside request (#N)":
 each names an item with news,
+read from that goal,
 unless the step merged a change,
 since that item hears of it from a thank-you.
 While an open issue carries a hand-off label, it asks for the live waiting tasks too, whose titles name the issues they carry.
 The list step saves each read straight to its file,
 as it saves GitHub's,
-and runs `in-flight` again until it prints how many items are in flight and how many have news;
-a live task it names as holding no `Items:` line the list step reads itself,
-and passes the item numbers that goal names with `--in-flight`.
-It runs `node scripts/intake/owed-items.mjs batches --dir DIR --since "PREVIOUS ROUND STARTED"`, with `--in-flight NUMBERS` for any it read by hand, which refuses while a GitHub or task record read is missing, leaves out the items in flight, applies "What a round lists" and prints the owed items in batches of at most 20, items with no crew reply first, oldest filed first, then the rest, with how many it left out and why.
+and runs `in-flight` again until it prints how many items are in flight and how many have news.
+It runs `node scripts/intake/owed-items.mjs batches --dir DIR --since "PREVIOUS ROUND STARTED"`,
+which refuses while a GitHub or task record read is missing,
+leaves out the items in flight,
+applies "What a round lists" and prints the owed items in batches of at most 20,
+items with no crew reply first,
+oldest filed first,
+then the rest,
+with how many it left out and why.
 An issue whose digest GitHub's hand-off holds,
 read at or after the issue's newest outside act,
 goes in a digest batch instead,
@@ -339,8 +346,13 @@ From the digest, the task record and the project's files, the proposer:
 - drafts, for each offer, the reply each choice would send: `declined` under `skip`, unless a waiting task already carries that issue's work, and `pr-welcome` under `welcome`, each passing `draft-check.mjs`, so the picks card draws it whole and no choice says a reply is drafted later;
 - names no `allowance` on any `github_write`, sends nothing itself, and raises no card: plain writes go out through the send task and everything else through the picks task.
 
-Its drafts and asks follow-ups, filed with `file_followup` and neither `issue` nor `start_as`, each open their goal with one line, `Items:` and the item numbers it holds, which the list step reads as in flight ("The list"), and name the reader's key.
-The list step reads that line's list only up to its first `.` or `;` that ends a sentence, and only numbers standing alone, `#` optional, never digits inside a task key, file name or commit id, so every item the follow-up holds sits in the list before anything else the line says.
+Its drafts and asks follow-ups,
+filed with `file_followup` and neither `issue` nor `start_as`,
+each set `markers` to `item:N` for every item they hold,
+one for each,
+such as `item:2065`,
+which the list step reads as in flight ("The list"),
+and name the reader's key.
 A reproduce or plan follow-up opens its goal with the outside request instead ("The outside request first") and names the reader's key.
 The asks follow-up lists each ask as one numbered entry: the item's number and kind; for an offer, its question, its choices, the reply drafted under each, and the brief a `start` or `later` follow-up would carry, under the stranger-quote rule ("Offers") and beginning with the outside request ("The outside request first"); for a non-plain reply, the write's method and path, its body exactly as it is to be sent, what is odd about it, and what each claim rests on, as a drafts entry does ("The send task").
 The proposer reports to the first mate what it filed and closes; it waits on no click, so a round's batches never wait on the maintainer.
@@ -427,7 +439,7 @@ an item filed earlier whose comments show no crew reply in that window,
 and no new outside act,
 is left for the day's first round.
 The first round of each day, given "none today", sees every open item's comments, so an item an earlier round left, or one only its comments show is owed a reply, waits at most a day.
-An item already in flight, named on the first line of an open drafts or asks follow-up, picks task or send task, is left out until that task closes, so a reply waiting to go out or on the maintainer's card is never drafted twice.
+An item already in flight, marked `item:N` on a live task ("The list"), is left out until that task closes, so a reply waiting to go out or on the maintainer's card is never drafted twice.
 
 What the news is,
 and whether an open promised issue has no waiting task,
@@ -683,10 +695,24 @@ When the record holds no line for the issue, the card says so, and its crewmate 
 
 ## The review
 
-Once runs wait for approval on an `accepted` pull request's newest version and it reaches the review ("Which pull requests reach the review", "Check starts"), or once every check passed on it and the crew's review has not yet published its story comment there, the round files, with `file_followup`, one follow-up to review it, naming its number as plain text in the follow-up's title and goal.
+Once runs wait for approval on an `accepted` pull request's newest version and it reaches the review ("Which pull requests reach the review",
+"Check starts"),
+or once every check passed on it and the crew's review has not yet published its story comment there,
+the round files,
+with `file_followup`,
+one follow-up to review it,
+naming its number as plain text in the follow-up's title and goal,
+with the marker `review:N`.
+The follow-up's marker passes to the review it is dropped for, so `review:N` finds that review.
 A round never approves a pull request's runs, so its review is filed while they wait; filing it only once every check passed would wait for checks that never run.
 The first mate never starts that follow-up as filed: a filed follow-up declares no kind, so the kind classifier sorts it, and a review is none of its kinds, so it can land as a read-only quick answer that cannot comment or show a merge card.
-Instead, under the rule's standing yes ("The rule"), the first mate searches the open and active tasks, every task not yet closed, for a review task it filed or started that names the same pull request number, and makes no new review if one exists; a follow-up a round filed never counts as that review.
+Instead,
+under the rule's standing yes ("The rule"),
+the first mate lists the tasks not yet closed that carry the pull request's marker,
+`tasks` with `status` `live` and `marker` `review:N`,
+and makes no new review if one of them is a review task it filed or started;
+a follow-up a round filed never counts as that review.
+A review it files or starts from no follow-up it marks `review:N` itself.
 Otherwise it starts a fresh task with `spawn_crewmate`, titled "Review outside pull request #N", whose goal names the number and this section as its method, with no read-only constraint, so the task delivers a change and keeps its delivery tools, and with `shape.intelligence` high; while an open task carries the pull request's accepted first reply unsent, it files the review when-ready with `blocked_by` naming that task instead.
 Use `tasks` to find the draft for that pull request in an "Outside intake drafts to send" follow-up or in the drafts an open "Send outside intake drafts" task carries; use the task that holds the draft now, not another send task that happens to be open.
 The wait follows the draft when a send task replaces its follow-up (`docs/task-graph.md`, "A wait follows moved work").
@@ -776,7 +802,23 @@ into one follow-up it files with `file_followup`,
 titled "Outside intake drafts to send",
 with neither `issue` nor `start_as`,
 so it is filed at once.
-Its goal opens with the `Items:` line ("The proposals") and lists each draft as one numbered entry: the item's number, the write's method and path, its body exactly as it is to be sent, one line on why it plainly follows this method, and, for a reply, what each of its claims rests on: the key of each task whose report or typed result it names, from the task record ("The proposals"), the file, page or release of this project that holds each thing the round found in it, and, for a pull request, the newest version the round read, by its full commit id.
+The follow-up carries an `item:N` marker for each item it drafts for ("The proposals"),
+and its goal lists each draft as one numbered entry:
+the item's number,
+the write's method and path,
+its body exactly as it is to be sent,
+one line on why it plainly follows this method,
+and,
+for a reply,
+what each of its claims rests on:
+the key of each task whose report or typed result it names,
+from the task record ("The proposals"),
+the file,
+page or release of this project that holds each thing the round found in it,
+and,
+for a pull request,
+the newest version the round read,
+by its full commit id.
 A proposer files at most one such follow-up, and only when it drafted something for it; it holds every draft of its batch, with no cap.
 
 The first mate never starts that follow-up as filed: the kind classifier would sort it, and nothing would mark it as an outside action.

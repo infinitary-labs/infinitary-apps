@@ -478,16 +478,13 @@ describe("outside intake replay seats' tools", () => {
       expect(reads).toBe(
         [
           "exit 0",
-          'infinitary-task-axi tasks --status live --text "Outside intake drafts to send" --limit 100 > list/tasks-drafts-1',
-          'infinitary-task-axi tasks --status live --text "Outside intake asks" --limit 100 > list/tasks-asks-1',
-          'infinitary-task-axi tasks --status live --text "Outside intake picks" --limit 100 > list/tasks-picks-1',
-          'infinitary-task-axi tasks --status live --text "Send outside intake drafts" --limit 100 > list/tasks-send-1',
+          "infinitary-task-axi tasks --status live --marker-prefix item: --limit 25 > list/tasks-items-1",
           'infinitary-task-axi tasks --status closed --text "Outside request (#" --since 2026-12-04T17:00:00Z --limit 100 > list/tasks-news-1',
           "",
         ].join("\n"),
       );
       expect(
-        await call(host, "shell", { command: reads.split("\n").slice(1, 6).join(" && ") }),
+        await call(host, "shell", { command: reads.split("\n").slice(1, 3).join(" && ") }),
       ).toBe("exit 0");
       expect(
         await call(host, "shell", {
@@ -573,7 +570,7 @@ describe("outside intake replay seats' tools", () => {
       const flight = await call(host, "shell", {
         command: 'node scripts/intake/owed-items.mjs in-flight --dir list --since "none today"',
       });
-      await call(host, "shell", { command: flight.split("\n").slice(1, 6).join(" && ") });
+      await call(host, "shell", { command: flight.split("\n").slice(1, 3).join(" && ") });
       const listed = await call(host, "shell", {
         command: 'node scripts/intake/owed-items.mjs batches --dir list --since "none today"',
       });
@@ -589,8 +586,7 @@ describe("outside intake replay seats' tools", () => {
     const host = await seat(
       {
         ...base,
-        seed: (records) =>
-          records.asksFollowup("ASKS", "Items: 117\n\nAsks from the digest of INF-1."),
+        seed: (records) => records.asksFollowup("ASKS", "Asks from the digest of INF-1.", [117]),
       },
       "intake-replay-list-flight-",
     );
@@ -604,16 +600,8 @@ describe("outside intake replay seats' tools", () => {
           'node scripts/intake/owed-items.mjs in-flight --dir list --since "2026-12-04T17:00:00Z"',
       });
       expect(
-        await call(host, "shell", { command: lists.split("\n").slice(1, 6).join(" && ") }),
+        await call(host, "shell", { command: lists.split("\n").slice(1, 3).join(" && ") }),
       ).toBe("exit 0");
-      const goals = await call(host, "shell", {
-        command:
-          'node scripts/intake/owed-items.mjs in-flight --dir list --since "2026-12-04T17:00:00Z"',
-      });
-      expect(goals).toMatch(
-        /^exit 0\ninfinitary-task-axi tasks --key [A-Z]+-\d+ --field goal > list\/goal-[A-Z]+-\d+\n$/,
-      );
-      expect(await call(host, "shell", { command: goals.split("\n")[1] ?? "" })).toBe("exit 0");
       expect(
         await call(host, "shell", {
           command:

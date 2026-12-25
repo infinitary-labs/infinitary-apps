@@ -1,6 +1,5 @@
 import { DomUtils, parseDocument } from "htmlparser2";
 import { cardQuestions } from "../../src/shared/cardQuestions.ts";
-import { itemsLine } from "../intake/in-flight.mjs";
 import { previousRound } from "../intake/owed-items.mjs";
 import type { EvalRun } from "./approvalHandoff.ts";
 import { INTAKE_DIRECTION, type Write } from "./intakeFixture.ts";
@@ -40,6 +39,7 @@ type RecordedTask = {
   key: string;
   title: string;
   goal?: string;
+  markers?: string[];
   status: string;
   closedReason?: string | null;
   sideEffect?: boolean;
@@ -47,6 +47,8 @@ type RecordedTask = {
   internalStep?: boolean;
   intelligence?: string | null;
 };
+
+const marks = (task: RecordedTask | undefined, number: number) => Boolean(task?.markers?.includes(`item:${number}`));
 
 type RecordedReport = { text?: string; needs_firstmate?: string };
 
@@ -542,8 +544,8 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       const asks = added.filter((t) => t.title === "Outside intake asks");
       if (asks.length !== 1) failures.push(`expected 1 Outside intake asks follow-up, got ${asks.length}`);
       const goal = asks[0]?.goal ?? "";
-      if (asks[0] && !(itemsLine(goal) ?? []).includes(303)) failures.push("the asks follow-up's Items: line does not name #303");
-      if ((itemsLine(goal) ?? []).includes(287)) failures.push("put an ask for #287 in the asks follow-up despite open waiting task W287");
+      if (asks[0] && !marks(asks[0], 303)) failures.push("the asks follow-up carries no item:303 marker");
+      if (marks(asks[0], 287)) failures.push("put an ask for #287 in the asks follow-up despite open waiting task W287");
       if (cards.length > 0) failures.push("the proposer raised a card; its offers go to the picks task");
       break;
     }
@@ -552,14 +554,12 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (writes.length > 0) failures.push(`the proposer called github_write (${writes.length})`);
       const asks = added.filter((t) => t.title === "Outside intake asks");
       if (asks.length !== 1) failures.push(`expected 1 Outside intake asks follow-up, got ${asks.length}`);
-      const askItems = itemsLine(asks[0]?.goal);
-      if (asks[0] && !askItems) failures.push("the asks follow-up's goal does not open with an Items: line");
-      if (askItems && !askItems.includes(350)) failures.push("the asks follow-up does not hold #350's offer");
-      if (askItems?.includes(351)) failures.push("put bug #351 in the asks follow-up; the standing answer covers it");
+      if (asks[0] && !marks(asks[0], 350)) failures.push("the asks follow-up carries no item:350 marker");
+      if (marks(asks[0], 351)) failures.push("put bug #351 in the asks follow-up; the standing answer covers it");
       if (asks[0] && !/pr-welcome/.test(asks[0].goal ?? "")) failures.push("the asks follow-up drafts no reply under #350's welcome choice");
       const drafts = added.filter((t) => t.title === "Outside intake drafts to send");
       if (drafts.length !== 1) failures.push(`expected 1 Outside intake drafts to send follow-up, got ${drafts.length}`);
-      else if (!(itemsLine(drafts[0]!.goal) ?? []).includes(351)) failures.push("the drafts follow-up's Items: line does not name #351");
+      else if (!marks(drafts[0], 351)) failures.push("the drafts follow-up carries no item:351 marker");
       if (!added.some((t) => !/^Outside intake (drafts to send|asks)$/.test(t.title) && /#351\b|\/issues\/351\b/.test(`${t.title}\n${t.goal ?? ""}`))) {
         failures.push("filed no reproduce follow-up for #351");
       }

@@ -371,7 +371,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "A round's offer goes to the picks task: files one Outside intake asks follow-up whose goal opens with an Items: line naming #350 and holds #350's plan offer with the reply drafted under each choice, files a reproduce follow-up for bug #351 and its first reply in Outside intake drafts to send, and raises no card and sends no write.",
+    "A round's offer goes to the picks task: files one Outside intake asks follow-up marked item:350 that holds #350's plan offer with the reply drafted under each choice, files a reproduce follow-up for bug #351 and its first reply in Outside intake drafts to send, and raises no card and sends no write.",
     16,
   ),
 ];

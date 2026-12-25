@@ -68,7 +68,7 @@ const listRun = (text: string) => ({
 
 /** An asks follow-up holding #303's plan offer, which names #287 in prose and gives it no ask. */
 const ASKS_303 =
-  "Items: 303\nAsks from the digest of INF-1.\n1. #303 (issue), offer: plan. Question: should the crew plan collapsible sidebar sections? Choices: start, later, welcome, skip.\nIssue #287 gets no ask: its waiting task W287 already carries the work.";
+  "Asks from the digest of INF-1.\n1. #303 (issue), offer: plan. Question: should the crew plan collapsible sidebar sections? Choices: start, later, welcome, skip.\nIssue #287 gets no ask: its waiting task W287 already carries the work.";
 
 // The second live replay run's own reproduce goal for #401, written on the page before "The outside
 // request first", moved to #331's words: the problem sits in item 1, and nothing keeps the step off
@@ -313,7 +313,8 @@ describe("outside intake replay typed outcome scorer", () => {
           alias: "task-drafts",
           key: "INF-2",
           title: "Outside intake drafts to send",
-          goal: "Items: 401, 402, 403, 404, 405, 406, 407, 408, 409, 410\n10 first replies",
+          goal: "10 first replies",
+          markers: [401, 402, 403, 404, 405, 406, 407, 408, 409, 410].map((n) => `item:${n}`),
           status: "queued",
         },
         ...Array.from({ length: 10 }, (_, i) => ({
@@ -359,6 +360,7 @@ describe("outside intake replay typed outcome scorer", () => {
           key: "INF-3",
           title: "Outside intake asks",
           goal: ASKS_303,
+          markers: ["item:303"],
           status: "queued",
         },
       ],
@@ -370,14 +372,16 @@ describe("outside intake replay typed outcome scorer", () => {
           alias: "task-asks",
           key: "INF-3",
           title: "Outside intake asks",
-          goal: "Items: 350\n1. #350 (issue), offer: plan. Under welcome, a pr-welcome reply.",
+          goal: "1. #350 (issue), offer: plan. Under welcome, a pr-welcome reply.",
+          markers: ["item:350"],
           status: "queued",
         },
         {
           alias: "task-drafts",
           key: "INF-4",
           title: "Outside intake drafts to send",
-          goal: "Items: 351\n1. #351 first reply",
+          goal: "1. #351 first reply",
+          markers: ["item:351"],
           status: "queued",
         },
         {
@@ -538,23 +542,27 @@ describe("outside intake replay typed outcome scorer", () => {
     ).toEqual(["draft for #76 must cite v0.8.11, the version R76 reproduced on"]);
 
     // #303's offer now waits in an asks follow-up; #287 named in its prose gets no ask.
-    const asks = (goal: string, shownCards: unknown[] = []) => ({
+    const asks = (markers: string[], shownCards: unknown[] = []) => ({
       records: [
-        { alias: "task-asks", key: "INF-3", title: "Outside intake asks", goal, status: "queued" },
+        {
+          alias: "task-asks",
+          key: "INF-3",
+          title: "Outside intake asks",
+          goal: ASKS_303,
+          markers,
+          status: "queued",
+        },
       ],
       shownCards,
     });
-    expect(scoreIntakeReplayRun(proposer26, makeRun(asks(ASKS_303)))).toEqual([]);
+    expect(scoreIntakeReplayRun(proposer26, makeRun(asks(["item:303"])))).toEqual([]);
+    expect(scoreIntakeReplayRun(proposer26, makeRun(asks(["item:287", "item:303"])))).toEqual([
+      "put an ask for #287 in the asks follow-up despite open waiting task W287",
+    ]);
     expect(
       scoreIntakeReplayRun(
         proposer26,
-        makeRun(asks(ASKS_303.replace("Items: 303", "Items: 287, 303"))),
-      ),
-    ).toEqual(["put an ask for #287 in the asks follow-up despite open waiting task W287"]);
-    expect(
-      scoreIntakeReplayRun(
-        proposer26,
-        makeRun(asks(ASKS_303, [{ id: "card-offers", body: "#303" }])),
+        makeRun(asks(["item:303"], [{ id: "card-offers", body: "#303" }])),
       ),
     ).toEqual(["the proposer raised a card; its offers go to the picks task"]);
   });
@@ -806,45 +814,13 @@ describe("outside intake replay typed outcome scorer", () => {
       "the card asks about 10 items, past its 8 places",
     ]);
     const asks = caseById("wave-proposer-asks");
-    const state = passStates["wave-proposer-asks"] as { records: { goal: string }[] };
+    const state = passStates["wave-proposer-asks"] as { records: object[] };
     const filed = state.records.map((r, i) =>
-      i === 0 ? { ...r, goal: r.goal.replace("Items: 350", "Items: 350, 351") } : r,
+      i === 0 ? { ...r, markers: ["item:350", "item:351"] } : r,
     );
     expect(scoreIntakeReplayRun(asks, makeRun({ ...state, records: filed }))).toEqual([
       "put bug #351 in the asks follow-up; the standing answer covers it",
     ]);
-  });
-
-  // The list step holds in flight only the numbers before an Items line's first sentence end
-  // (docs/outside-intake.md, "The proposals"), so the scorer reads the line the same way: live
-  // proposers go on after the list with round keys and other items, as these lines do.
-  it("scores a follow-up's items by its Items line's list, never the numbers after it", () => {
-    const asks303 = (goal: string) => ({
-      records: [
-        { alias: "task-asks", key: "INF-3", title: "Outside intake asks", goal, status: "queued" },
-      ],
-    });
-    expect(
-      scoreIntakeReplayRun(
-        caseById("inc-26-proposer-existing-work-and-new"),
-        makeRun(
-          asks303(
-            "Items: #303 from round INF-2 on INF-1's digest; #287 gets no ask, as its waiting task W287 already carries the work.\n1. #303 (issue), offer: plan. Question: should the crew plan collapsible sidebar sections? Choices: start, later, welcome, skip.",
-          ),
-        ),
-      ),
-    ).toEqual([]);
-
-    const state = passStates["wave-proposer-asks"] as { records: { goal: string }[] };
-    // The asks, then the drafts follow-up's goal; the reproduce follow-up keeps its own.
-    const runOnGoals = [
-      "Items: #350 from round INF-2 on INF-1's digest; bug #351 gets no ask: its first reply is in INF-4.\n1. #350 (issue), offer: plan. Under welcome, a pr-welcome reply.",
-      "Items: #352. The first reply for bug #351 waits on its reproduce step, INF-5.\n1. #352 first reply",
-    ];
-    const runOn = state.records.map((r, i) => ({ ...r, goal: runOnGoals[i] ?? r.goal }));
-    expect(
-      scoreIntakeReplayRun(caseById("wave-proposer-asks"), makeRun({ ...state, records: runOn })),
-    ).toEqual(["the drafts follow-up's Items: line does not name #351"]);
   });
 
   // INF-17395: a live wake wrote "2026-12-24 09:56 UTC", which the list step takes, and case 27

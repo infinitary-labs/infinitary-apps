@@ -117,8 +117,7 @@ function saveNoPushes(dir: string): void {
 /** The task record list reads a round owes with nothing handed over, each as the command prints a search that matched nothing. */
 function saveNoneInFlight(dir: string): void {
   const none = "matching: 0\ntasks: 0 matching tasks\n";
-  for (const kind of ["drafts", "asks", "picks", "send", "news"])
-    writeFileSync(join(dir, `tasks-${kind}-1`), none);
+  for (const kind of ["items", "news"]) writeFileSync(join(dir, `tasks-${kind}-1`), none);
 }
 
 describe("owed-items.mjs, what a round lists", () => {
@@ -452,45 +451,43 @@ describe("owed-items.mjs, what a round lists", () => {
       { encoding: "utf8" },
     );
     expect(refused.status).toBe(2);
-    expect(refused.stderr).toContain("5 task record reads are not saved, such as tasks-drafts-1");
+    expect(refused.stderr).toContain("2 task record reads are not saved, such as tasks-items-1");
     const inFlight = () =>
       execFileSync(
         process.execPath,
         [OWED_CLI, "in-flight", "--dir", dir, "--since", "none today"],
         { encoding: "utf8" },
       );
-    const reads = inFlight();
-    expect(reads.split("\n")[1]).toBe(
-      `infinitary-task-axi tasks --status live --text "Outside intake asks" --limit 100 > ${join(dir, "tasks-asks-1")}`,
+    expect(inFlight().split("\n")[0]).toBe(
+      `infinitary-task-axi tasks --status live --marker-prefix item: --limit 25 > ${join(dir, "tasks-items-1")}`,
     );
     saveNoneInFlight(dir);
     writeFileSync(
-      join(dir, "tasks-asks-1"),
+      join(dir, "tasks-items-1"),
       [
         "shown: 1",
         "total: 1",
-        "tasks[1]{key,status,title,waiting}:",
-        '  INF-13649,open,Outside intake asks,"Waits for your Start · since Dec 14, 8:59 PM"',
+        "tasks[1]:",
+        "  - key: INF-13649",
+        "    status: open",
+        "    title: Outside intake asks",
+        '    waiting: "Waits for your Start · since Dec 14, 8:59 PM"',
+        "    matching_markers[2]{marker}:",
+        '      "item:1540"',
+        '      "item:1553"',
       ].join("\n"),
-    );
-    expect(inFlight()).toBe(
-      `infinitary-task-axi tasks --key INF-13649 --field goal > ${join(dir, "goal-INF-13649")}\n`,
-    );
-    writeFileSync(
-      join(dir, "goal-INF-13649"),
-      'field: goal\nas: text\noffset: 1\nlength: 61\nvalue: "Items: 1540, 1553\\n\\nAsks from the outside intake round INF-13629."',
     );
     expect(inFlight()).toBe("In flight: 2 items from 1 live tasks; news on 0.\n");
     saveEmpty(dir, ["closed-1", "comments-1", "pulls-1"]);
     saveNoPushes(dir);
     const out = execFileSync(
       process.execPath,
-      [OWED_CLI, "batches", "--dir", dir, "--since", "none today", "--in-flight", "#1542"],
+      [OWED_CLI, "batches", "--dir", dir, "--since", "none today"],
       { encoding: "utf8" },
     );
-    expect(out).toContain("Listed 1 (1 with no crew reply) in 1 batches;");
-    expect(out).toContain(" 2 in flight,");
-    expect(out).toContain("Batch 1: 1539\n");
+    expect(out).toContain("Listed 2 (2 with no crew reply) in 1 batches;");
+    expect(out).toContain(" 1 in flight,");
+    expect(out).toContain("Batch 1: 1539, 1542\n");
   });
 
   // INF-15873: the list seat never prints a saved file, so it could not learn the oldest open item's

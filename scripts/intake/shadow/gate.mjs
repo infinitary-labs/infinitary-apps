@@ -1,8 +1,8 @@
 /**
  * The gate of GitHub's side of intake, with no model (docs/outside-intake.md, "On GitHub"): for each
  * draft it decides whether the send task would send it or leave it for the maintainer, from
- * draft-check.mjs, the one-reply rule, "What is odd", the answers the drafter and the judge each say
- * fit an issue and the checker's verdicts, and what GitHub's side then does with the item. No agent
+ * draft-check.mjs, the one-reply rule, "What is odd", the answers the drafter and the judges each
+ * say fit an issue and the checker's verdicts, and what GitHub's side then does with the item. No agent
  * certifies its own reply. It writes nothing to GitHub: it stores the decisions, and the posting job
  * posts only a text whose hash this gate recorded.
  */
@@ -140,7 +140,7 @@ export function decide({ draft, digest, judged, verdict, meta, releases, strateg
   if (check.disposition === ACCEPTED && unmarkedReading) reasons.push("a bug or an idea whose case is a number is never accepted from reading it");
   if (draft.noMark && digest && !unmarkedReading) reasons.push("only a bug's or a measured idea's first reply carries no mark");
   if (draft.noMark && digest?.reading === "bug" && !digest.steps?.length) reasons.push("the report gives no steps to reproduce");
-  // GitHub's side never answers a pull request, so the judge reads issues alone.
+  // GitHub's side never answers a pull request, so the judges read issues alone.
   if ((meta?.kind ?? draft.kind) !== "pull") {
     const answer = draft.noMark ? (draft.offer === "plan" ? "measure-first" : "bug-first") : check.disposition;
     reasons.push(...fitProblems("the drafter", draft.fits, answer));

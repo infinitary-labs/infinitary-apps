@@ -184,7 +184,11 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     ) {
       const { supervisor, crewmate, specs, taskId } = harness;
       // The app's own steer: one from the first mate would be its act.
-      await supervisor.steer.steerInternal(taskId, "The change under review moved.", SUPERVISOR_STEER);
+      await supervisor.steer.steerInternal(
+        taskId,
+        "The change under review moved.",
+        SUPERVISOR_STEER,
+      );
       await settle();
       specs.at(-1)?.onReport?.("Read it again.", undefined, declared);
       await endTurn(crewmate, taskId);

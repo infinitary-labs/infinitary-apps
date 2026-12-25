@@ -192,6 +192,10 @@ export function wordSaid(fact: Said | SaidPart): string | undefined {
     const words = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
     return typeof words === "string" ? words : undefined;
   }
+  // A list or a tally can stand as the whole fact, such as a checks reading's
+  // counts, as well as fill a blank.
+  if (fact.m === SAID_LIST) return wordList(fact.a);
+  if (fact.m === SAID_TALLY) return wordTally(fact.a);
   if (!isMessage(fact.m)) return undefined;
   const given = fact.a ?? {};
   const input: Record<string, string | number> = {};

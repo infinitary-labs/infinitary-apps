@@ -459,6 +459,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           : id === "code-checks"
             ? [
                 ...fetched,
+                // Git alone, so it needs no install.
+                jobOrder?.run?.trim(),
                 `bash scripts/release-notes-change.sh ${from} "$CHANGE_BASE"`,
                 headroom[0]?.run,
                 phoneFlag?.run,

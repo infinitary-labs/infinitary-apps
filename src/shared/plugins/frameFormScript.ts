@@ -111,18 +111,27 @@ export const FRAME_FORM_SCRIPT = `  function kindOf(control) {
   function pickedWriteIn(group) {
     return writeInRows(group).find(rowPicked) || null;
   }
-  function writtenOf(row) {
+  function typedOf(row) {
     var field = row && form.fields.get(row);
-    return field && rowPicked(row) ? field.value.trim().slice(0, WRITTEN_MAX) : "";
+    return field && rowPicked(row) ? field.value.trim() : "";
+  }
+  // Words past WRITTEN_MAX are never cut (#1505): the reading leaves them
+  // out and the question waits on its field until the captain shortens it.
+  function writtenOf(row) {
+    var typed = typedOf(row);
+    return typed.length > WRITTEN_MAX ? "" : typed;
+  }
+  function overLimit(group) {
+    return typedOf(pickedWriteIn(group)).length > WRITTEN_MAX;
   }
   // A skip's Default is what the card proposed, never the captain's answer.
   function hasAnswer(answer) {
     return !answer.skipped && (answer.values.length > 0 || answer.written !== undefined);
   }
   function focusUnpicked() {
-    var group = questions().find(function (group) { return group.required && !hasAnswer(answerOf(group)); });
+    var group = questions().find(function (group) { return overLimit(group) || (group.required && !hasAnswer(answerOf(group))); });
     if (!group) return;
-    // A picked Something else with nothing written: its field is what waits.
+    // A picked Something else with nothing written, or too much: its field is what waits.
     var field = form.fields.get(pickedWriteIn(group));
     var control = field && !field.hidden ? field : group.controls.find(function (control) { return !control.disabled && !boxless(control); });
     if (control) { control.focus(); control.scrollIntoView({ block: "center", behavior: "smooth" }); }
@@ -176,7 +185,7 @@ ${FRAME_QUESTION_SCRIPT}
     });
     // The captain's own words are never what the author proposed.
     var written = writtenOf(pickedWriteIn(group));
-    var changed = written !== "" || ((!tagged(group) || values.length > 0 || (form.touched[group.name] === true && group.controls.some(function (control) { return kindOf(control) === "checkbox"; }))) && JSON.stringify(values.slice().sort()) !== JSON.stringify(proposed.slice().sort()));
+    var changed = written !== "" || overLimit(group) || ((!tagged(group) || values.length > 0 || (form.touched[group.name] === true && group.controls.some(function (control) { return kindOf(control) === "checkbox"; }))) && JSON.stringify(values.slice().sort()) !== JSON.stringify(proposed.slice().sort()));
     var answer = { name: group.name, values: values, changed: changed };
     // A question the captain may skip and left untouched sends its Default
     // (INF-4425), marked as a skip: every reader words it from this fact.
@@ -338,13 +347,15 @@ ${FRAME_QUESTION_SCRIPT}
       var answer = answerOf(group);
       answers.push(answer);
       if (answer.skipped) defaults += 1;
-      if (!group.required || hasAnswer(answer)) answered += 1;
+      // A Something else past its limit holds the default even on a
+      // question the captain may skip, so no button sends a cut answer.
+      if ((!group.required || hasAnswer(answer)) && !overLimit(group)) answered += 1;
       if (answer.changed) changed += 1;
       // The captain's own answers, which a close would lose: a change from
       // the author's proposal, a pick where the author only recommended, or
       // words written under Something else. An untouched prefilled field or
       // authored default is not one.
-      if (tagged(group) ? hasAnswer(answer) : answer.changed) picked += 1;
+      if (tagged(group) ? hasAnswer(answer) || overLimit(group) : answer.changed) picked += 1;
     });
     form.steps = steps === undefined ? askable(groups).length : steps;
     var message = { type: "answers", answered: answered, of: answers.length, steps: form.steps, changed: changed, picked: picked, defaults: defaults, answers: answers };
@@ -520,7 +531,6 @@ ${FRAME_TAG_SCRIPT}
     field = document.createElement("textarea");
     field.setAttribute("data-inf-write-in-field", owner === row ? "row" : "select");
     field.rows = 1;
-    field.maxLength = WRITTEN_MAX;
     field.placeholder = "Say what you want instead";
     var named = [];
     var all = document.getElementsByName(owner.name);
@@ -538,7 +548,39 @@ ${FRAME_TAG_SCRIPT}
       while (isSelectTag(anchor.nextElementSibling)) anchor = anchor.nextElementSibling;
     }
     anchor.after(field);
+    // The count under it, as the app's own limited fields show theirs.
+    var count = document.createElement("span");
+    count.id = "inf-write-in-count-" + Math.random().toString(36).slice(2);
+    count.setAttribute("data-inf-write-in-count", owner === row ? "row" : "select");
+    count.setAttribute("dir", "ltr");
+    count.hidden = true;
+    field.after(count);
+    field.setAttribute("aria-describedby", count.id);
+    form.counts.set(field, count);
     return field;
+  }
+  function counted(number) {
+    try {
+      return new Intl.NumberFormat(document.documentElement.getAttribute("data-locale") || undefined).format(number);
+    } catch (error) {
+      return String(number);
+    }
+  }
+  // From WRITTEN_COUNT_FROM the count shows; past WRITTEN_MAX it turns to
+  // the warning and the field reads invalid.
+  function showCount(field) {
+    var count = form.counts.get(field);
+    if (!count) return;
+    var length = field.value.trim().length;
+    var band = length > WRITTEN_MAX ? "over" : length >= WRITTEN_COUNT_FROM ? "near" : "";
+    // A past card answers nothing more, so it shows no count.
+    var hidden = field.hidden || form.locked || band === "";
+    if (count.hidden !== hidden) count.hidden = hidden;
+    var text = hidden ? "" : counted(length) + " / " + counted(WRITTEN_MAX);
+    if (count.textContent !== text) count.textContent = text;
+    if (count.getAttribute("data-inf-band") !== band) count.setAttribute("data-inf-band", band);
+    if (band === "over") field.setAttribute("aria-invalid", "true");
+    else if (field.hasAttribute("aria-invalid")) field.removeAttribute("aria-invalid");
   }
   // Each Something else row's field shows only while the row is picked, and
   // keeps its words while it hides: they are sent only with the row.
@@ -548,6 +590,7 @@ ${FRAME_TAG_SCRIPT}
       if (!field) return;
       var shown = rowPicked(row);
       if (field.hidden === shown) field.hidden = !shown;
+      showCount(field);
     });
   }
   // Picking Something else puts the captain in its field, ready to write. A

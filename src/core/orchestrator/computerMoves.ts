@@ -671,6 +671,7 @@ export class ComputerMoves {
             this.localMoveFolders(taskId),
             pack,
             move.keep,
+            this.options.gitCreated?.createdBy(taskId),
           );
           out = { head: manifest.head, branch: manifest.branch, repoDir: record.repoDir };
         } else {
@@ -712,7 +713,10 @@ export class ComputerMoves {
           { moving: out.branch },
         );
         // Its folders here are already the ones a move off a computer out of reach carries.
-        if (!away) await unpackWork(workspace.cwd, pack, this.localMoveFolders(taskId));
+        if (!away) {
+          const arrived = await unpackWork(workspace.cwd, pack, this.localMoveFolders(taskId));
+          if (arrived.created) this.options.gitCreated?.carryCreated(taskId, arrived.created);
+        }
         cwd = workspace.cwd;
         branch = workspace.branch;
       } else {

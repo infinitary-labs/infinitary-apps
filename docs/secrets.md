@@ -43,7 +43,12 @@ A listed secret carries its environment label when it has one, as context beside
 Listing or naming a reference grants no access: each use still needs that entry to be agent-visible and an exact approval or Allow rule.
 A task on another computer lists and shows the same catalog: its command there asks the home over the authenticated work route (`inf:work:secrets`), whose answer holds each secret's reference, name, version and environment label and nothing else.
 On a computer whose app lists the contract change `secret-uses-elsewhere`, the same command also checks and asks for uses ("On a computer that runs work").
-One that also lists `secret-asks-elsewhere` asks the home to keep a secret too, and to give one where both list `secret-gives-elsewhere`, and its crewmate reads the same line as one here; one without it reads `CREWMATE_SECRETS_THERE_LINE`: the same words without the ask to keep a secret, which that command does not offer.
+One that also lists `secret-asks-elsewhere` asks the home to keep a secret too,
+and to give one where both list `secret-gives-elsewhere`,
+and its crewmate reads the same line as one here;
+one without it reads `CREWMATE_SECRETS_THERE_LINE`:
+the same words without the ask to keep a secret,
+which that command does not offer.
 On an older one, `inject`, `status` and `cancel` answer `unavailable` with a fixed explanation, no value, receipt, approval or custody reaches it, and its crewmate reads `CREWMATE_SECRETS_CATALOG_LINE`.
 `inject --env '{"SERVICE_TOKEN":"s1"}' --reason 'Check staging' --id staging-check -- /bin/sh ./scripts/check-staging.sh` submits references and an explicit argument vector.
 The example neither approves that script nor reads a secret.
@@ -671,29 +676,67 @@ The skill holds the rules - never run a command that prints a value, never open 
 ### Handing a kept secret to a connection
 
 A connection that runs a program, such as an MCP server, may need a key the captain already keeps here, and the captain only allows it: no one pastes it from one place into another (INF-17632).
-A crewmate runs `infinitary-secrets-axi give <reference> --to '{"connection":"<name>","variable":"<NAME>"}' --reason '<why>' --id <give>`, and the first mate calls `give_secret` with the same facts; neither ever names or receives a value.
+A crewmate runs `infinitary-secrets-axi give <reference> --to '{"connection":"<name>","variable":"<NAME>"}' --reason '<why>' --id <give>`,
+and the first mate calls `give_secret` with the same facts;
+neither ever names or receives a value.
 `runs` in `--to`, the program and its arguments on one line, adds the connection with the same press, since a program that needs its key cannot start without it.
-`SecretGives` (`give.ts`) checks before any card, and each refusal says what passes: the secret is one the crew can see, the asker can use the connection and it runs a program, the variable may hold a key (`mayHoldKey`), the organization's policy allows the program, a new connection's name is free, and someone can confirm an Allow.
+`SecretGives` (`give.ts`) checks before any card,
+and each refusal says what passes:
+the secret is one the crew can see,
+the asker can use the connection and it runs a program,
+the variable may hold a key (`mayHoldKey`),
+the organization's policy allows the program,
+a new connection's name is free,
+and someone can confirm an Allow.
 A give is a brokered use (`secret-give`, `handsOver`), so custody, its card, the confirmation, the journal and the history are those of every use ("Brokered uses and bounded reads").
 It always asks, Always allowed included, and a saved Never refuses it.
-Its card (`giveCard.ts`) names the secret, the connection, its program, the variable and the reason, says the key is used at every start with no further question, and lists the Always allow settings and the event rules the same press keeps; its answers are Not now and one Allow, `allow-give`.
+Its card (`giveCard.ts`) names the secret,
+the connection,
+its program,
+the variable and the reason,
+says the key is used at every start with no further question,
+and lists the Always allow settings and the event rules the same press keeps;
+its answers are Not now and one Allow,
+`allow-give`.
 It never shares a card with other uses.
 While it waits, an edited command, a new Always allow or a new event rule on the connection, or a write to that secret, ends it with nothing given; another secret's write does not.
 
-On Allow the protected owner opens the value and `KeyHandOver` (`src/core/integrations/keyHandOver.ts`) has the binding start the program beside the live one with a hidden `forProgram` copy, then save the line and swap ("Programs that keep running").
+On Allow the protected owner opens the value and `KeyHandOver` (`src/core/integrations/keyHandOver.ts`) has the binding start the program beside the live one with a hidden `forProgram` copy,
+then save the line and swap ("Programs that keep running").
 The connection keeps its reference, so its Always allow, group rules and event rules stay, and an Allow for this task on it stays too; a command edited by hand ends them.
-A start that fails, or a save that cannot land, forgets the copy and leaves the earlier line, key and live program as they were: the give answers `failed`, and the feed says so by the secret's and the connection's names.
-The asker hears once, through its inbox or a wake (`secrets-give-ended`), that it was given, not given, failed, changed, withdrawn or cut off by a restart; no answer, event or log holds the value or the program's own output.
+A start that fails,
+or a save that cannot land,
+forgets the copy and leaves the earlier line,
+key and live program as they were:
+the give answers `failed`,
+and the feed says so by the secret's and the connection's names.
+The asker hears once,
+through its inbox or a wake (`secrets-give-ended`),
+that it was given,
+not given,
+failed,
+changed,
+withdrawn or cut off by a restart;
+no answer,
+event or log holds the value or the program's own output.
 A waiting give ends at a restart, as every use does.
 
 The copy records its source's reference and version (`source` on `VaultEntry`).
-Replace on the kept secret writes the new value into each copy in the same turn (`replaceCopies`, `secretGiveCopies.ts`), starts those connections again and names them, along with any whose copy kept the earlier value.
+Replace on the kept secret writes the new value into each copy in the same turn (`replaceCopies`,
+`secretGiveCopies.ts`),
+starts those connections again and names them,
+along with any whose copy kept the earlier value.
 Forget asks first, naming the connections that still hold a copy, and leaves those copies in use (`detachCopies`); removing the connection forgets its copy.
 Editing a connection's command keeps its saved keys, the copy included.
 
-A phone, another Mac or a Windows PC that approves signs a give's Allow as one use of the ordinary format ("Remote decisions"), under a confirmation that says it is for every start; an Allow signed for Only this time over a list of rows allows no give.
+A phone,
+another Mac or a Windows PC that approves signs a give's Allow as one use of the ordinary format ("Remote decisions"),
+under a confirmation that says it is for every start;
+an Allow signed for Only this time over a list of rows allows no give.
 An app from before this answer shows the card without Allow and says where to press.
-A crewmate on a computer that runs work sends the same ask home in `inf:work:secret-ask`, behind the contract change `secret-gives-elsewhere`; with an older home the command says a give is not offered from there and asks nothing.
+A crewmate on a computer that runs work sends the same ask home in `inf:work:secret-ask`,
+behind the contract change `secret-gives-elsewhere`;
+with an older home the command says a give is not offered from there and asks nothing.
 `give.rule.test.ts` checks that a secret reaches only the connection and variable on the card whose Allow was pressed.
 
 ### Saved decisions
@@ -1069,7 +1112,14 @@ Secrets stays on there, because its storage also keeps the app's own sign-ins, w
 - The crew's `check` answers `confirmation` for a run only the captain's card could allow (`ProtectedSecrets.check`, given the asking task, refuses exactly what `offerUse` would); a run a saved decision allows still answers `allow` and runs, and one the task's own allowance covers, matched by `allowanceFor` on the task, the computer and each secret's exact record, answers `allow` with `allowedBy: "task"` and runs, whatever its program.
   `prepare` refuses such a use with the typed `UseRefused`, so `inject` answers `unavailable` with `reason: "confirmation"` on its receipt, the crew hears the same reason, and no card goes up.
   A computer that runs work and lists `secret-use-confirmation` hears the same `confirmation` problem and receipt reason; an older one hears `unavailable` with no reason (`usesForComputer` in `crewToolHooks.ts` asks what that computer listed, and `forOlderComputer` in `elsewhere.ts` writes the older answer).
-- A new ask to keep a secret, from a crewmate, a computer that runs work or the first mate's `ask_secret`, a new give and a new bring answer `unavailable` with words to say so in a report (`SECRET_ASK_WORDS.cannotConfirm`, `SECRET_BRING_WORDS.cannotConfirm`), and raise no card; asking again for one already waiting answers that it waits, since its card can still finish.
+- A new ask to keep a secret,
+  from a crewmate,
+  a computer that runs work or the first mate's `ask_secret`,
+  a new give and a new bring answer `unavailable` with words to say so in a report (`SECRET_ASK_WORDS.cannotConfirm`,
+  `SECRET_BRING_WORDS.cannotConfirm`),
+  and raise no card;
+  asking again for one already waiting answers that it waits,
+  since its card can still finish.
 - Settings -> Devices in this computer's own window turns off Approves secret uses with the same note, and Remove on a saved decision and Stop approvals are off too, because each saves under this computer's own confirmation; a phone's offered key raises no code card (`enroll`) unless an eligible controlling computer turned its switch on and takes the confirmation ("Setting up from a computer that controls it").
 - Where storage needs recovery, a local Restore from backup or Start over still needs local confirmation.
   A paired Mac or Windows PC can sign instead if the running owner still holds its verified enrollment, except when replacing a failed Linux seal.

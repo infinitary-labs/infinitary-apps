@@ -381,7 +381,7 @@ button.fm-subs-stop:hover {
 }
 
 /* A cramped column: dot · identity · kebab, the meter flow underneath, and
-   the provider name joins the label ("Codex · Personal"). */
+   the provider name joins the label ("Codex  Personal"). */
 @container (max-width: 640px) {
   .fm-subs-model-check,
   .fm-subs-panel {

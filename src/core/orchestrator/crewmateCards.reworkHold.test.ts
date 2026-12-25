@@ -774,6 +774,7 @@ describe("a reworked merge card's return (INF-6241)", () => {
   // checks still run, so the card still waits for them.
   it("stays aside while the new version's checks run on past their watch's bound", async () => {
     const at = await answeredWhileChecksRun(true);
+    const readAt = at.tasks.get(at.taskId)?.delivery?.ciAt ?? 0;
     seedDelivery(at.tasks, at.taskId, {
       runWatches: [],
       checks: {
@@ -784,8 +785,8 @@ describe("a reworked merge card's return (INF-6241)", () => {
       ciWatch: undefined,
       ciToldRunning: {
         head: PUSHED,
-        since: Date.now() - 2 * 60 * 60_000,
-        at: Date.now(),
+        since: readAt - 2 * 60 * 60_000,
+        at: readAt,
         checks: [{ name: "linux", state: "pending" }],
       },
     });

@@ -40,7 +40,7 @@ import { useOverflowTitle } from "../design/core/overflowTitle";
 import { Switch } from "../design/core/Switch";
 import { arrivalOf } from "./accountArrival";
 import { DECISION_USES_WORDS, MODELS_WORDS } from "./modelsWords";
-import { ChoiceProvider, ChoiceRow, LockedChoice } from "./SupportedChoices";
+import { ChoiceProvider, ChoiceRow, ChoiceSection, LockedChoice } from "./SupportedChoices";
 import { SettingError } from "./settingRows";
 
 const CARD_MAX_ROWS_HEIGHT = 232;
@@ -417,32 +417,21 @@ export function DecisionsGroup({
   };
 
   return (
-    <div
-      data-slot-group="decisions"
-      style={{
-        background: "var(--bg-2)",
-        border: "1px solid var(--line-1)",
-        borderRadius: "var(--radius-m)",
-        padding: "10px 12px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        minWidth: 0,
-      }}
+    <ChoiceSection
+      group="decisions"
+      heading={m.settingsDecisionsHeading()}
+      intro={m.settingsDecisionsSubtitle()}
     >
-      <div style={{ display: "flex", alignItems: "baseline", gap: 10, minWidth: 0 }}>
-        <span style={{ ...LABEL_STYLE }}>{m.settingsDecisionsHeading()}</span>
-        <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)", minWidth: 0, flex: 1 }}>
-          {m.settingsDecisionsSubtitle()}
-        </span>
-      </div>
-      <DecisionAnswerer line={line} tone={tone} danger={Boolean(rejected)} lastLine={lastLine} />
+      {/* The picked choice already says who answers; the row is for a problem or a last answer. */}
+      {(waits || rejected || lastLine) && (
+        <DecisionAnswerer line={line} tone={tone} danger={Boolean(rejected)} lastLine={lastLine} />
+      )}
       {consent?.kind !== "native" && <SettingError error={error} surface="decisions" />}
       <div
         role="radiogroup"
         aria-label={m.settingsDecisionsHeading()}
         data-decisions-list=""
-        style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}
+        className="fm-choices-list"
       >
         <ChoiceRow
           checked={answerer.kind === "adapted" && answerer.offering === "auto"}
@@ -792,18 +781,9 @@ export function DecisionsGroup({
       {decisions.uses && (
         <section
           aria-label={DECISION_USES_WORDS.group}
-          style={{
-            borderTop: "1px solid var(--line-1)",
-            paddingTop: 8,
-            display: "flex",
-            flexDirection: "column",
-            gap: 10,
-            minWidth: 0,
-          }}
+          className="fm-choices-uses"
+          style={{ borderTop: "1px solid var(--line-1)", paddingTop: "var(--space-3)" }}
         >
-          <span aria-hidden="true" style={LABEL_STYLE}>
-            {DECISION_USES_WORDS.group}
-          </span>
           {decisions.uses.map((use) => (
             <DecisionUseRow
               key={use.id}
@@ -815,7 +795,7 @@ export function DecisionsGroup({
         </section>
       )}
       {dialog()}
-    </div>
+    </ChoiceSection>
   );
 }
 
@@ -857,6 +837,22 @@ function ProviderCheckLine({
   );
 }
 
+/** What each use does, in a few words; its whole sentence and what it reads show on the switch's rest. */
+const SHORT_USE: Readonly<Record<string, string>> = {
+  kind: "Easy tasks run on models that cost less",
+  "reply-checks": "Offers to remember how you like things done",
+  computer: "Starts a task where your directions point",
+  awake: "Stays awake while plugged in and working",
+  reviewer: "Follows your directions for who reviews",
+  "event-screen": "Skips events that miss an automation's condition",
+  "card-reader": "Crew rewrite cards that are hard to read",
+  "saved-reset": "Spends a saved Codex reset when it is worth it",
+  tags: "Adds the project's tags that fit",
+  "inside-job": "Lets through requests a job you allowed covers",
+  merge: "Checks a merge against your directions",
+  "action-review": "Stops risky commands before they run",
+};
+
 function DecisionUseRow({
   use,
   approvalFor,
@@ -882,7 +878,7 @@ function DecisionUseRow({
             lineHeight: "var(--leading-body)",
           }}
         >
-          {readsOf(use)}
+          {SHORT_USE[use.id] ?? readsOf(use)}
         </div>
         {approvalFor && (
           <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
@@ -895,7 +891,7 @@ function DecisionUseRow({
         onChange={onSwitch}
         aria-label={nameOf(use)}
         off={locked}
-        note={locked ? DECISION_USES_WORDS.locked : undefined}
+        note={locked ? `${DECISION_USES_WORDS.locked} ${readsOf(use)}` : readsOf(use)}
       />
     </div>
   );

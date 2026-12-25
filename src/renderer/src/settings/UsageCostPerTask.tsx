@@ -74,6 +74,20 @@ export function CostPerTask({
     [shown, selection, unit],
   );
 
+  const unfiltered = selection.projects === null && selection.kinds === null;
+  // Until a window holds enough tasks there is no figure, line or value to show: one line says so.
+  if (shown && series && unfiltered && !series.points.some((point) => point.median !== null))
+    return (
+      <section className="fm-usage-section" data-usage-cost="">
+        <div className="fm-usage-section-head" style={{ marginBottom: "var(--space-1)" }}>
+          <h3>{m.settingsUsageCostHeading()}</h3>
+        </div>
+        <p className="fm-usage-muted" style={{ margin: 0 }} data-usage-cost-empty="">
+          Shows once 5 tasks finish within 7 days.
+        </p>
+      </section>
+    );
+
   return (
     <section className="fm-usage-section" data-usage-cost="">
       <div className="fm-usage-section-head">

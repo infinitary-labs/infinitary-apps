@@ -63,6 +63,24 @@
   padding: var(--space-1) var(--space-2);
 }
 
+.fm-usage-total {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+.fm-usage-total-value {
+  font-size: 40px;
+  line-height: 1;
+  color: var(--fg-1);
+}
+
+.fm-usage-total-counts {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
 .fm-usage-readouts {
   display: grid;
   grid-template-columns: 1.3fr 1fr 1fr;
@@ -117,7 +135,7 @@
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  height: 64px;
+  height: 120px;
   border-bottom: 1px solid var(--line-1);
 }
 
@@ -133,7 +151,6 @@
   display: block;
   width: 100%;
   background: var(--fg-3);
-  border-radius: 2px 2px 0 0;
 }
 
 .fm-usage-day > span[data-active] {
@@ -376,7 +393,7 @@
   grid-template-columns: minmax(200px, 2.6fr) repeat(5, minmax(82px, 1fr));
   align-items: start;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-3) 0;
+  padding: var(--space-2) 0;
   font-size: var(--text-sm);
   border-radius: var(--radius-s);
 }
@@ -403,6 +420,22 @@
 
 .fm-usage-task-name > span {
   display: block;
+}
+
+.fm-usage-task-name > .fm-usage-task-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+
+.fm-usage-missing {
+  color: var(--fg-3);
+}
+
+.fm-usage-missing:focus-visible {
+  outline: none;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--focus-ring);
 }
 
 .fm-usage-figures {

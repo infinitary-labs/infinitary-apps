@@ -23,7 +23,7 @@ import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { KeyedText } from "../cards/TaskKey";
-import { Button, GroupedPills } from "../design";
+import { Button, GroupedPills, useRestLabel } from "../design";
 import { focusWithRing } from "../design/focus";
 import { isView } from "../devices/viewWords";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
@@ -55,6 +55,7 @@ import {
   taskNote,
   tokenCategoryCoverage,
   UNIT_WORDS,
+  USAGE_WORDS,
   unitHeading,
   whereRows,
 } from "./usageWords";
@@ -180,24 +181,6 @@ export function UsageTab() {
         />
       ) : (
         <>
-          <div className="fm-usage-head">
-            <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
-              {m.settingsUsageLead()}
-            </p>
-            <div data-usage-unit="">
-              <GroupedPills<UsageUnit>
-                name={m.settingsUsageShowAs()}
-                htmlName="usage-unit"
-                value={unit}
-                options={(["tokens", "usd"] as const).map((value) => ({
-                  value,
-                  label: UNIT_WORDS[value],
-                }))}
-                onChange={setUnit}
-                {...unitKeys}
-              />
-            </div>
-          </div>
           {reporting && <ReportingLine reporting={reporting} />}
           {reporting && <ConnectionLine reporting={reporting} />}
           <SettingError error={unitError} surface="usage-unit" />
@@ -231,13 +214,25 @@ export function UsageTab() {
               </select>
             </label>
             {shown && <span className="fm-usage-muted">{periodLabel(summary)}</span>}
+            <div data-usage-unit="" style={{ marginInlineStart: "auto" }}>
+              <GroupedPills<UsageUnit>
+                name={m.settingsUsageShowAs()}
+                htmlName="usage-unit"
+                value={unit}
+                options={(["tokens", "usd"] as const).map((value) => ({
+                  value,
+                  label: UNIT_WORDS[value],
+                }))}
+                onChange={setUnit}
+                {...unitKeys}
+              />
+            </div>
             {/* From the first finished task, as the plan has it: before that there is nothing to draw. */}
             {summary && summary.finishedEver > 0 && (
               <Button
                 variant="secondary"
                 size="sm"
                 data-usage-wrapped-open=""
-                style={{ marginInlineStart: "auto" }}
                 onClick={() => askWrapped()}
               >
                 <WrappedMark />
@@ -325,28 +320,8 @@ function UsageBody({
         </div>
       ) : (
         <>
-          <div className="fm-usage-readouts">
-            {readouts(summary, unit).map((readout, index) => (
-              <div
-                key={readout.label}
-                className="fm-usage-readout"
-                data-usage-readout={["usage", "finished", "models"][index]}
-              >
-                <span className="fm-usage-readout-label">{readout.label}</span>
-                <span className="fm-usage-readout-value fm-usage-mono">{readout.value}</span>
-                <span className="fm-usage-muted">{readout.note}</span>
-              </div>
-            ))}
-          </div>
+          <UsageTotal summary={summary} unit={unit} />
           <DailyUsage summary={summary} unit={unit} />
-          {(summary.query.scope === "all" || summary.query.scope === "task") && (
-            <CostPerTask
-              period={summary.query.period}
-              unit={unit}
-              selection={costSelection}
-              onSelection={onCostSelection}
-            />
-          )}
           <div className="fm-usage-columns">
             <ModelList summary={summary} unit={unit} open={model?.id ?? null} onModel={onModel} />
             <WhereItWent
@@ -358,6 +333,14 @@ function UsageBody({
             />
           </div>
           {model && <ModelDetail model={model} unit={unit} onClose={onClose} closeRef={closeRef} />}
+          {(summary.query.scope === "all" || summary.query.scope === "task") && (
+            <CostPerTask
+              period={summary.query.period}
+              unit={unit}
+              selection={costSelection}
+              onSelection={onCostSelection}
+            />
+          )}
         </>
       )}
       <Milestone finishedEver={summary.finishedEver} />
@@ -372,6 +355,28 @@ function UsageBody({
   );
 }
 
+/** The period's total over its daily chart, with the period's two counts at the line's end. */
+function UsageTotal({ summary, unit }: { summary: UsageSummary; unit: UsageUnit }) {
+  const [total, finished, models] = readouts(summary, unit);
+  return (
+    <div className="fm-usage-total">
+      <span className="fm-usage-total-value fm-usage-mono" data-usage-readout="usage">
+        {total?.value}
+      </span>
+      <span className="fm-usage-muted">
+        <span style={{ color: "var(--fg-2)" }}>{total?.label}</span>
+        <br />
+        {total?.note}
+      </span>
+      <span className="fm-usage-muted fm-usage-total-counts">
+        <span data-usage-readout="finished">{`${finished?.label}: ${finished?.value}`}</span>
+        <br />
+        <span data-usage-readout="models">{`${models?.label}: ${models?.value}`}</span>
+      </span>
+    </div>
+  );
+}
+
 function DailyUsage({ summary, unit }: { summary: UsageSummary; unit: UsageUnit }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const values = summary.days.map((day) => usageValue(day.amount, unit) ?? 0);
@@ -380,13 +385,7 @@ function DailyUsage({ summary, unit }: { summary: UsageSummary; unit: UsageUnit 
   const hoveredDay = hovered === null ? undefined : summary.days[hovered];
   const first = summary.days[0];
   return (
-    <section className="fm-usage-section" data-usage-daily="">
-      <div className="fm-usage-section-head">
-        <h3>{m.settingsUsageDailyHeading()}</h3>
-        <span className="fm-usage-muted">
-          {m.settingsUsageDailyPartial({ unit: unitHeading(unit) })}
-        </span>
-      </div>
+    <section aria-label={m.settingsUsageDailyHeading()} data-usage-daily="">
       <div
         className="fm-usage-chart"
         role="img"
@@ -415,7 +414,7 @@ function DailyUsage({ summary, unit }: { summary: UsageSummary; unit: UsageUnit 
       </div>
       <div className="fm-usage-chart-foot">
         <span>{first ? shortDate(first.date) : ""}</span>
-        <span>{m.settingsUsageToday()}</span>
+        <span>Today so far</span>
       </div>
       <p className="fm-usage-legend">
         {hoveredDay
@@ -467,7 +466,6 @@ export function ModelList({
     <section className="fm-usage-section" data-usage-models="">
       <div className="fm-usage-section-head">
         <h3>{unit === "usd" ? m.settingsUsageModelsUsd() : m.settingsUsageModelsTokens()}</h3>
-        <span className="fm-usage-muted">{unitHeading(unit)}</span>
       </div>
       {models.map((model) => {
         const value = usageValue(model.amount, unit);
@@ -518,7 +516,6 @@ function WhereItWent({
     <section className="fm-usage-section" data-usage-where={of}>
       <div className="fm-usage-section-head">
         <h3>{heading ?? m.settingsUsageWhereHeading()}</h3>
-        <span className="fm-usage-muted">{unitHeading(unit)}</span>
       </div>
       {rows.firstmate && (
         <div className="fm-usage-row" data-usage-place="firstmate">
@@ -866,11 +863,9 @@ export function RecentTasksView({
             </select>
           </label>
         )}
-        <span className="fm-usage-muted">{unitHeading(unit)}</span>
       </div>
-      <p className="fm-usage-muted fm-usage-recent-lead">{m.settingsUsageRecentLead()}</p>
-      <p className="fm-usage-legend fm-usage-recent-lead">
-        {unit === "tokens" ? m.settingsUsageRecentTokensLegend() : m.settingsUsageRecentUsdLegend()}
+      <p className="fm-usage-muted fm-usage-recent-lead">
+        {`${m.settingsUsageRecentLead()}. A dash means nothing was recorded for it.`}
       </p>
       {value === null ? (
         failed ? (
@@ -902,26 +897,33 @@ export function RecentTasksView({
                 >
                   <div className="fm-usage-task-name">
                     <span className="fm-usage-row-name">{each.task.title}</span>
-                    <span className="fm-usage-muted">
-                      {each.task.project ? `${each.task.project} · ` : ""}
-                      <span className="fm-usage-mono">
-                        <KeyedText text={each.task.key} look="quiet" />
+                    <span className="fm-usage-muted fm-usage-task-facts">
+                      <span>
+                        {each.task.project ? `${each.task.project} · ` : ""}
+                        <span className="fm-usage-mono">
+                          <KeyedText text={each.task.key} look="quiet" />
+                        </span>
                       </span>
+                      <span>{createdWords(each.createdAt)}</span>
                     </span>
-                    <span className="fm-usage-muted">{createdWords(each.createdAt)}</span>
                   </div>
                   <dl className="fm-usage-figures">
-                    {taskFigures(each, unit).map((figure) => (
+                    {taskFigures(each, unit).map((figure, index) => (
                       <div key={figure.figure} data-usage-figure={figure.figure}>
                         <dt>{figure.label}</dt>
-                        <dd className="fm-usage-mono">{figure.value}</dd>
+                        <dd className="fm-usage-mono">
+                          {figure.value === USAGE_WORDS.notAvailable ? (
+                            <MissingFigure why={note ?? figure.value} reachable={index === 0} />
+                          ) : (
+                            figure.value
+                          )}
+                        </dd>
                         {figure.coverage && (
                           <dd className="fm-usage-coverage">{figure.coverage}</dd>
                         )}
                       </div>
                     ))}
                   </dl>
-                  {note && <p className="fm-usage-task-note">{note}</p>}
                 </li>
               );
             })}
@@ -940,6 +942,26 @@ export function RecentTasksView({
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * A figure nothing recorded: a dash, its reason on rest and as its name. One
+ * dash a row is a Tab stop, since every dash in a row has the same reason.
+ */
+function MissingFigure({ why, reachable }: { why: string; reachable: boolean }) {
+  const rest = useRestLabel(why, { fact: true });
+  return (
+    <span
+      role="img"
+      aria-label={`${USAGE_WORDS.notAvailable}. ${why}`}
+      className="fm-usage-missing"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard reaches the reason as the pointer does (docs/keyboard.md, "Facts shown on rest")
+      tabIndex={reachable ? 0 : undefined}
+      {...rest}
+    >
+      –
+    </span>
   );
 }
 

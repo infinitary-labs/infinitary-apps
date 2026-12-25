@@ -16,9 +16,13 @@ const long = ["Before", "During", "After", "Later"]
   .map((h) => `<h2>${h}</h2>${lines.map((c) => `<p>${c}</p>`).join("")}`)
   .join("");
 
+const picture = (alt: string, fill: string) =>
+  `<img alt="${alt}" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='120'%3E%3Crect width='320' height='120' fill='%23${fill}'/%3E%3C/svg%3E">`;
+const comparePair = `<figure data-inf-compare>${picture("Before", "2a8fbd")}${picture("After", "bd8f2a")}</figure>`;
+
 const TITLE = "Long card to copy";
 
-async function openLongCard() {
+async function openLongCard(content = long) {
   const userDataDir = scratchDir("infinitary-select-scroll-");
   const db = openDatabase(userDataDir);
   new CardStore(db).upsert({
@@ -26,7 +30,7 @@ async function openLongCard() {
     title: TITLE,
     author: "firstmate",
     meta: "firstmate",
-    body: long,
+    body: content,
     actions: [],
     status: "ready",
     priority: 20,
@@ -73,9 +77,9 @@ test("dragging a selection past the edge of a long card scrolls it and selects t
   }
 });
 
-test("a press inside a scrolled card, and a drag that returns inside it, leave the card where it is", async () => {
+test("a press inside a scrolled card, a drag that returns inside it, and a slider drag leave the card where it is", async () => {
   test.setTimeout(120_000);
-  const { page, close, scroller, edge, body } = await openLongCard();
+  const { page, close, scroller, edge, body } = await openLongCard(`${comparePair}${long}`);
   try {
     const rest = await scroller.evaluate((el) => {
       el.scrollTop = el.scrollHeight / 2;
@@ -101,6 +105,26 @@ test("a press inside a scrolled card, and a drag that returns inside it, leave t
     await page.mouse.up();
     expect(await scroller.evaluate((el) => el.scrollTop)).toBe(back);
     expect(await body.evaluate(() => String(getSelection()).length)).toBeLessThan(selection + 100);
+
+    // Dragging a Before/After compare slider past the card's edge must neither scroll nor extend selection.
+    await scroller.evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    const stage = cardBody(page, TITLE).getByRole("slider");
+    await expect(stage).toBeVisible();
+    const box = await stage.boundingBox();
+    if (!box) throw new Error("compare slider is not laid out");
+    const keptSelection = await body.evaluate(() => String(getSelection()));
+    expect(keptSelection.length).toBeGreaterThan(0);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    for (let i = 0; i < 8; i++) {
+      await page.mouse.move(box.x + box.width / 2 + (i % 2), edge.y + edge.height + 20);
+      await page.waitForTimeout(50);
+    }
+    await page.mouse.up();
+    expect(await scroller.evaluate((el) => el.scrollTop)).toBe(0);
+    expect(await body.evaluate(() => String(getSelection()))).toBe(keptSelection);
   } finally {
     await close();
   }

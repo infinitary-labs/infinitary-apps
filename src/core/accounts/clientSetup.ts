@@ -160,19 +160,14 @@ export function clientSetup(services: {
     missing: async (device?: string): Promise<SetupClient[]> => {
       return clientsAt(device)?.missing() ?? [];
     },
-    install: async (client: SetupClient, device?: string): Promise<boolean> => {
+    install: (client: SetupClient, device?: string): Promise<boolean> => {
       const clients = clientsAt(device);
-      if (!clients) return false;
-      const updating = (await clients.behind?.(client).catch(() => false)) === true;
+      if (!clients) return Promise.resolve(false);
       const key = JSON.stringify([client, device]);
       const existing = running.get(key);
       if (existing) return existing;
       const id = SETUP_PREFIX + randomUUID();
-      const title = updating
-        ? m.accountsUpdateClaude()
-        : client === "claude"
-          ? m.accountsInstallClaude()
-          : m.accountsInstallCodex();
+      const title = client === "claude" ? m.accountsInstallClaude() : m.accountsInstallCodex();
       tasks.create({
         id,
         kind: "operation",

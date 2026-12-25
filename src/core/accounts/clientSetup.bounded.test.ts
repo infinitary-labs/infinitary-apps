@@ -166,40 +166,13 @@ it("runs the installer for a present Claude Code only while it is behind the shi
   ] as const) {
     let installs = 0;
     const ready = async () => ({ state: "ready", version: "2.1.352" });
-    const done = await installClient(client, async () => void installs++, ready, async () => behind);
+    const done = await installClient(
+      client,
+      async () => void installs++,
+      ready,
+      async () => behind,
+    );
     expect(done).toBe(true);
     expect(installs).toBe(ran);
-  }
-});
-
-it("titles the setup task for a behind Claude Code as an update", async () => {
-  const db = openInMemoryDatabase();
-  try {
-    const tasks = new TaskService({ db, strict: true });
-    const setup = clientSetup({
-      tasks,
-      computerPort: {
-        at: () => ({
-          supports: () => true,
-          signIns: {
-            clients: {
-              missing: async () => [],
-              install: async () => true,
-              behind: async (client) => client === "claude",
-            },
-          },
-        }),
-      },
-    });
-    await setup.install("claude");
-    await setup.install("codex");
-    expect(
-      tasks
-        .list()
-        .map((task) => task.title)
-        .sort(),
-    ).toEqual(["Install Codex CLI", "Update Claude Code"]);
-  } finally {
-    db.close();
   }
 });

@@ -178,14 +178,6 @@ export type ComputerSignInsSide = {
   readonly clients: {
     missing: () => Promise<SetupClient[]>;
     install: (client: SetupClient) => Promise<boolean>;
-    /**
-     * Whether its installed client is older than the first Claude Code that
-     * lists a model Infinitary ships (`CLAUDE_MODELS`' `since`), so an
-     * install order runs the vendor's installer to update it. Only the
-     * home reads it; another computer's install order still installs only
-     * what is missing.
-     */
-    behind?: (client: SetupClient) => Promise<boolean>;
   };
   /**
    * What it holds now, read in place and never asked for, as the home's

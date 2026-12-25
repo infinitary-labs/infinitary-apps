@@ -443,7 +443,9 @@ describe("what Check for new models on a Claude account found", () => {
       list: {
         client: "claude-code",
         clientVersion: CLAUDE_HAIKU_CATALOG_VERSION,
-        needsNewerClient: [{ id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6", needs: "2.1.354" }],
+        needsNewerClient: [
+          { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6", needs: "2.1.354" },
+        ],
         newModels: [{ id: "claude-opus-5-6", name: "Claude Opus 5.6", slots: [] }],
       },
     });

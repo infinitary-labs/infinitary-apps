@@ -187,7 +187,7 @@ It leaves three marks, each saying the Claude Code version and what it hides, an
 - one feed line per model on this computer, said once and kept across restarts (`ModelSlots.tellOnce`, the `older-client-told` setting, `reconcileModelNews`), in the same words;
 - the first mate's `models-check` answer and its served line, which tell it the model needs that Claude Code or newer, that the account is not at fault, and that the row's Update Claude Code updates it.
 
-Update Claude Code is an Install Claude Code order for Claude on this computer (`inf:auth:install-client`, `docs/subscriptions-tab.md`): where the installed Claude Code is older than a `since`, `installClient` runs the vendor's own installer, as this computer's user with no administrator rights, and the setup task is titled Update Claude Code.
+Update Claude Code is an Install Claude Code order for Claude on this computer (`inf:auth:install-client`, `docs/subscriptions-tab.md`): where the installed Claude Code is older than a `since`, `installClient` runs the vendor's own installer, as this computer's user with no administrator rights, and the setup task keeps its Install Claude Code title.
 Only this computer's own order does so; another computer's still installs only what is missing.
 The window then reads the account again, so the line says what the update changed; it makes no request of its own beyond the installer the click starts, and nothing updates without the click.
 If the installer leaves Claude Code older than a model needs, such as on a release channel that has not reached it yet, the next read says so again.

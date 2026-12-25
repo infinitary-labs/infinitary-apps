@@ -117,7 +117,6 @@ export function homeComputer(options: HomeComputerOptions): Computer {
       clients: {
         missing: missingClients,
         install: (client) => installClient(client, undefined, undefined, clientIsBehind),
-        behind: clientIsBehind,
       },
       now: () => nowHere(options),
       said,

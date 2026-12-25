@@ -1,7 +1,7 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { currentCheckStatus } from "@shared/checkSnapshot";
 import { forgePlace } from "@shared/forge";
-import { englishOf, type Said, type SaidPart, said } from "@shared/i18n/said";
+import { englishOf, type Said, type SaidPart, said, saidPart } from "@shared/i18n/said";
 import type { ForgePull } from "../forge";
 import type { MergeAuthorization, MergeWait } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -239,7 +239,11 @@ export class KeptMerge {
         decision: authorization.direction?.row,
       });
       if (held) {
-        this.approvals.endAuthorization(taskId, "revoked", "this task no longer merges on its own");
+        this.approvals.endAuthorization(
+          taskId,
+          "revoked",
+          saidPart("recordNoteMergeWhyNotOwnMerge"),
+        );
         this.reportEnded(taskId, title);
         return true;
       }
@@ -504,14 +508,9 @@ export class KeptMerge {
       // Closed without merging: the merge sent did not go in, so nothing is
       // left unsettled for a later approval to read back.
       this.approvals.patchStanding(taskId, { attempt: undefined });
-      this.approvals.endAuthorization(
-        taskId,
-        "invalidated",
-        "its pull request was closed without merging",
-        {
-          feed: true,
-        },
-      );
+      this.approvals.endAuthorization(taskId, "invalidated", saidPart("settleHoldPullClosed"), {
+        feed: true,
+      });
       this.reportEnded(taskId, record.title);
       return;
     }

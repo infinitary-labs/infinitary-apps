@@ -343,7 +343,7 @@ The list only shrinks: a higher count fails, and a read back within its limit fa
 The answer is a read that seeks only the rows it needs, never a bigger number in the test.
 It counts work, never time (captain's B1), and a walk that returns no rows is the statement check's to catch.
 Batches run their own comparison in the same file (`tests/helpers/scaleBatches.ts`), since their work is git processes, reads of the project's host and turns of the batch queue more than rows.
-The real batch code runs over real git with 40 changes in a held batch and 15, then 60, more approved while a pass runs, one in five of them clashing with a held change.
+The real batch code runs over real git with 40 changes in a held batch and 15, then 60, more approved while a pass runs, three of them clashing with a held change at both sizes, since practice compares each clashing change with every change ahead of it.
 It fails when any of the three counts grows faster than the line, and when a pass starts ahead of a crewmate's write asked behind those arrivals.
 It runs every order the same way, so a fault that needs a rare order of events is outside it.
 The fixture seeds through `seedOutsideCensus` (`tests/helpers/statementCheck.ts`), so the statement check does not read a stack for each of the seeding's prepares; the reads it measures are still recorded and planned.

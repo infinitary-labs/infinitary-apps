@@ -15,10 +15,11 @@ import { scratchDir } from "./scratchDirs";
 /** The changes the held batch carries, inside the 33 to 58 that batches of Dec 23 and 24 held. */
 export const HELD = 40;
 /**
- * One waiting change in this many edits a line a held change also edits, so the line holds
- * changes that fit and changes that clash in the same share at every size.
+ * The waiting changes that edit a line a held change also edits, the same number at every line
+ * size: practice compares each clashing change with every change ahead of it, so a share of the
+ * line that clashes makes its git work grow with the line times that share.
  */
-const CLASHES_EVERY = 5;
+const CLASHING = 3;
 const REPO = "repo-scale-batches";
 const AUTHOR = "Meter Dev <dev@example.com> 1790000000 +0000";
 
@@ -74,9 +75,8 @@ function project(changes: number) {
       "\n",
     ].join("");
   const branch = (i: number) => `inf/change-${i}`;
-  // Held changes are 0 to HELD - 1; a waiting change that clashes edits one held change's file.
-  const fileOf = (i: number) =>
-    i >= HELD && (i - HELD) % CLASHES_EVERY === 0 ? (i - HELD) % HELD : i;
+  // Held changes are 0 to HELD - 1; each clashing change, first in the waiting line, edits one's file.
+  const fileOf = (i: number) => (i >= HELD && i - HELD < CLASHING ? i - HELD : i);
   const stream = [
     commit(
       "refs/heads/main",
@@ -169,7 +169,8 @@ export async function measureBatches(line: number, gitStarts: () => number): Pro
     },
   });
   const approvals = new Map<string, string>();
-  let clock = 10_000;
+  // Each combine dates its commits with this clock, and git refuses a date near zero.
+  let clock = Date.UTC(2026, 11, 24);
   let request: { step: () => void; signal: AbortSignal } | undefined;
   // A pass is one run of the owner's private step; each turn the queue gives a pass runs it once.
   const passes = vi.spyOn(Batches.prototype as unknown as { step: () => Promise<void> }, "step");
@@ -210,7 +211,8 @@ export async function measureBatches(line: number, gitStarts: () => number): Pro
   try {
     // The held batch: approved while new batches are paused, so Start now takes all of them.
     await batches.control(REPO, { control: "pause" });
-    for (const change of changes.slice(0, HELD)) await approve(change);
+    // At once, so one pass reads the whole line: one at a time, each would practice it again.
+    await Promise.all(changes.slice(0, HELD).map(approve));
     await batches.control(REPO, { control: "start-now" });
     host.checkItems = [{ name: "code checks", state: "failure" }];
     await idle();

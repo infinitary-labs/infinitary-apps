@@ -60,14 +60,25 @@ function browserName(platform: string): string {
   return m.devicesBrowserNameOn({ browser, system });
 }
 
-/** One line in place of the window, until the window loads. */
-function say(words: string): void {
-  const root = document.getElementById("root");
-  if (!root) return;
+function lineOf(words: string): HTMLElement {
   const line = document.createElement("p");
   line.className = "inf-browser-page-line";
   line.textContent = words;
-  root.replaceChildren(line);
+  return line;
+}
+
+/** One line in place of the window, until the window loads. */
+function say(words: string): void {
+  document.getElementById("root")?.replaceChildren(lineOf(words));
+}
+
+/**
+ * The page's last words. The place the window draws in goes with everything
+ * else, since the window's scripts may still be loading and would draw over
+ * a line left inside it.
+ */
+function endWith(words: string): void {
+  document.body.replaceChildren(lineOf(words));
 }
 
 async function pair(code: string, platform: string): Promise<boolean> {
@@ -225,7 +236,9 @@ async function start(): Promise<void> {
     onDropped: () => calls.dropped(),
     onEnding: (ending) => {
       void forgetKey().finally(() =>
-        say(ending === "removed" ? m.devicesBrowserPageRemoved() : m.devicesBrowserPageNotPaired()),
+        endWith(
+          ending === "removed" ? m.devicesBrowserPageRemoved() : m.devicesBrowserPageNotPaired(),
+        ),
       );
     },
     // The home still lists this browser and waits for a yes there, so the key stays and the

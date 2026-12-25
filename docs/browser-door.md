@@ -83,6 +83,10 @@ its challenge names its browser,
 the door answers `not-paired`,
 and the page forgets the key and says it is not paired,
 rather than dialing again.
+Those last words take the whole page,
+so the window's scripts draw nothing over them however late they arrive (`endWith`,
+`src/web/bridge.ts`;
+`tests/e2e/browser-door-reopened.spec.ts`).
 Leave in the browser's own Settings takes it off the list the same way.
 The list is one Tab stop (`docs/keyboard.md`).
 

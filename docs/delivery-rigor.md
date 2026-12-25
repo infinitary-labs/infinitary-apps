@@ -1190,7 +1190,9 @@ The careful-change skill (`resources/runbooks/care/skills/careful-change/SKILL.m
 Beside it, `validation-shape.json` is the JSON Schema of a `report.validation` record, generated from `liveValidationInputSchema` by `node scripts/generate-validation-shape.ts`, which `pnpm check` runs with `--check`; the report tool serves the field open, with a sentence naming that file, and the host parses every record with the same schema.
 A reviewer runs neither the product nor the tests: it reads the captain's words, the whole changed-file checklist, the scenario record and the kept proof.
 If the newest run failed at a different commit, it stays in the task history and the new commit's review is assigned evidence revision `0`, not an older pass.
+That failed run does not wait for a reader at the new commit; the builder runs fresh proof there after code clearance.
 At revision `0` the reviewer can record the code verdict, but the validation verdict is `inconclusive` until proof is assigned.
+A run recorded after the review was assigned makes its clearance stale for gates that require current evidence, even when the newer run is not assignable at that commit.
 A code pass hands the current commit back to the builder for proof; the next run gets its own evidence revision and the reviewer judges that run.
 An earlier run without failures can still count when it meets the existing rules for carrying proof.
 

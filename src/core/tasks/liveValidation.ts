@@ -19,6 +19,7 @@ import {
   standingGap,
   unprovenRequired,
   type ValidationAllowance,
+  type ValidationAssignment,
   type ValidationObservation,
   type ValidationPermission,
   type ValidationRequest,
@@ -160,13 +161,7 @@ export function recordValidation(
     deviceId: string | null;
     at: number;
     reviewer?: string;
-    assignment?: {
-      head: string;
-      revision: number;
-      scenarioRevision: number;
-      stateRevision?: number;
-      effects: string[];
-    };
+    assignment?: ValidationAssignment;
     decision?: { offer: string; lifecycle?: string };
     /** Current directions, standing override and kept yeses for this task. */
     allowances?: readonly (ValidationAllowance & Pick<CaptainAllowance, "words">)[];
@@ -332,6 +327,9 @@ export function recordValidation(
         at: context.at,
         scenarioRevision: assigned.scenarioRevision,
         stateRevision: assigned.stateRevision ?? 0,
+        ...(assigned.latestRunRevision !== undefined
+          ? { latestRunRevision: assigned.latestRunRevision }
+          : {}),
       });
       break;
     }
@@ -1010,15 +1008,14 @@ function currentReview(
   state: LiveValidation | undefined,
   head: string,
 ): ValidationReview | undefined {
-  const latest = latestValidationRun(state);
   const revision = validationRunForReview(state, head)?.revision ?? 0;
+  const latest = validationRevision(state);
   return state?.reviews.findLast(
     (review) =>
       review.head === head &&
       review.revision === revision &&
       review.scenarioRevision === state.scenarioRevision &&
-      // A new run excluded from assignment must not revive earlier code-only clearance.
-      (revision !== 0 || !latest || review.at > latest.at),
+      (review.latestRunRevision ?? review.revision) === latest,
   );
 }
 

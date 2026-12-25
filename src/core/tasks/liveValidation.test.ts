@@ -89,19 +89,40 @@ describe("Careful's accepted live-validation contract", () => {
       false,
     );
     expect(() => review(failed, later)).toThrow("Request a fresh review turn");
-    expect(acceptedValidation(failed, later).ready).toBe(false);
+    const sameFiles = () => true;
+    expect(acceptedValidation(failed, later, sameFiles)).toMatchObject({
+      ready: false,
+      by: "crewmate",
+    });
+    expect(proofAwaitingReader(failed, later, sameFiles)).toBeUndefined();
+    expect(proofAwaitingReader(failed, head)).toEqual({ run: 2, head });
 
     const codeOnly = review(planned, later).reviews[0];
     if (!codeOnly) throw new Error("The fixture must record code clearance.");
-    const stale = { ...failed, reviews: [codeOnly] };
-    expect(validationCodeClearance(stale, later)).toBeUndefined();
-    const current = recordValidation(stale, codeOnly, {
-      ...ctx,
-      head: later,
-      at: 3,
-      reviewer: codeOnly.reviewer,
-      assignment: validationAssignment(stale, later),
-    });
+    const assigned = validationAssignment(failed, later);
+    const nextFailure = recordValidation(
+      failed,
+      {
+        ...proof,
+        id: "next-failure",
+        head,
+        verdict: "no-go",
+        observations: [{ ...observation, result: "fail", actual: "Focus stayed in the card." }],
+      },
+      { ...ctx, at: 3 },
+    );
+    const submit = (state: LiveValidation, assignment = assigned) =>
+      recordValidation(state, codeOnly, {
+        ...ctx,
+        head: later,
+        at: 4,
+        reviewer: "reviewer",
+        assignment,
+      });
+    const delayed = submit(nextFailure);
+    expect(delayed.reviews.at(-1)).toMatchObject({ head: later, revision: 0, code: "clear" });
+    expect(validationCodeClearance(delayed, later)).toBeUndefined();
+    const current = submit(delayed, validationAssignment(delayed, later));
     expect(validationCodeClearance(current, later)?.code).toBe("clear");
     expect(acceptedValidation(current, later).ready).toBe(false);
     expect(validationCodeClearance(run(current, later, false, "new-proof"), later)).toBeUndefined();

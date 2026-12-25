@@ -6,7 +6,7 @@ import type {
 } from "@shared/checkRepair";
 import type { CheckSnapshot, MainCheckEvidence } from "@shared/checkSnapshot";
 import type { HoldOverride } from "@shared/holds";
-import type { LiveValidation } from "@shared/liveValidation";
+import type { LiveValidation, ValidationAssignment } from "@shared/liveValidation";
 import type { MergeReview } from "@shared/mergeReview";
 import type { CommittedPlacement } from "@shared/placement";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
@@ -612,13 +612,7 @@ export type TaskDelivery = {
   presentations?: import("@shared/changePresentation").ChangePresentationRecord[];
   liveValidation?: LiveValidation;
   carefulApprovals?: CarefulApproval[];
-  validationAssignment?: {
-    head: string;
-    revision: number;
-    scenarioRevision: number;
-    stateRevision?: number;
-    effects: string[];
-  };
+  validationAssignment?: ValidationAssignment;
   validationHead?: string;
   validationReadiness?: {
     head: string;

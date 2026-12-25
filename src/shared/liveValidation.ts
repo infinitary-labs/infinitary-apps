@@ -421,6 +421,7 @@ export const liveValidationSchema = z.object({
     validationReviewSchema.extend({
       reviewer: z.string(),
       stateRevision: revision.optional(),
+      latestRunRevision: revision.optional(),
       at: z.number(),
       scenarioRevision: revision,
     }),
@@ -468,10 +469,26 @@ export function validationRunForReview(
   return run;
 }
 
-export function validationAssignment(state: LiveValidation | undefined, head: string) {
+export type ValidationAssignment = {
+  head: string;
+  revision: number;
+  scenarioRevision: number;
+  stateRevision?: number;
+  /** The latest run when it was excluded from the assignment, for clearance freshness. */
+  latestRunRevision?: number;
+  effects: string[];
+};
+
+export function validationAssignment(
+  state: LiveValidation | undefined,
+  head: string,
+): ValidationAssignment {
+  const assigned = validationRunForReview(state, head)?.revision ?? 0;
+  const latest = validationRevision(state);
   return {
     head,
-    revision: validationRunForReview(state, head)?.revision ?? 0,
+    revision: assigned,
+    ...(latest !== assigned ? { latestRunRevision: latest } : {}),
     scenarioRevision: state?.scenarioRevision ?? 0,
     stateRevision: validationStateRevision(state),
     effects:
@@ -957,14 +974,15 @@ export function acceptedValidation(
   missing?: string;
   by?: ValidationSupplier;
 } {
-  const run = latestValidationRun(state);
+  const latest = latestValidationRun(state);
+  const run = head ? validationRunForReview(state, head) : latest;
   if (!state || !run || !head || run.scenarioRevision !== state.scenarioRevision)
     return {
       ready: false,
       reason: "This version needs live validation of the current scenarios.",
-      missing: !run
-        ? "No live validation run is recorded; the crewmate runs the current scenarios and records the run."
-        : "The latest run does not cover the current scenarios; the crewmate runs them and records the run.",
+      missing: latest
+        ? "The latest run does not cover the current scenarios; the crewmate runs them and records the run."
+        : "No live validation run is recorded; the crewmate runs the current scenarios and records the run.",
       by: "crewmate",
     };
   const review =
@@ -1061,9 +1079,10 @@ export function proofAwaitingReader(
   head: string | undefined,
   sameFiles?: SameFiles,
 ): ProofAwaitingReader | undefined {
-  const run = latestValidationRun(state);
+  const at = head ?? latestValidationRun(state)?.head;
+  if (!at) return undefined;
+  const run = validationRunForReview(state, at);
   if (!run) return undefined;
-  const at = head ?? run.head;
   const acceptance = acceptedValidation(state, at, sameFiles);
   return !acceptance.ready && acceptance.by === "reviewer"
     ? { run: run.revision, head: at }

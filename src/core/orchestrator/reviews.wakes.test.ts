@@ -31,6 +31,7 @@ import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { keepValidationEvidence } from "../pi/validationEvidence";
 import type { CrewMachines } from "../placed/crewMachines";
 import { bindTool } from "../session/tools";
+import { validationCodeClearance } from "../tasks/liveValidation";
 import type { CrewmateSpec } from "./crewSession";
 import { IDLE_NUDGE_TEXT } from "./idleWakes";
 import { REVIEW_NEW_HEAD_NEXT, REVIEWER_IDLE_NEXT, reviewFindingsNext } from "./reportWakes";
@@ -997,6 +998,36 @@ for (const mode of ["initial assignment", "reassignment"] as const) {
         /With no assigned evidence/,
       );
       expect(received(reviewer)).toContain(`head ${fixedHead} and revision 0`);
+      const findingsReceipt = await judge({
+        code: "findings",
+        verdict: "inconclusive",
+        findings: [
+          {
+            id: "keyboard-close-path",
+            severity: "warning",
+            text: "The keyboard close path may not restore focus.",
+            action: "auto-fix",
+          },
+        ],
+      });
+      expect(findingsReceipt).toContain("evidence revision 0");
+      await reportTurn(reviewer, reviewId, "The keyboard close path may not restore focus.");
+      const fixedFindings = validation()?.reviews.at(-1);
+      expect(fixedFindings).toMatchObject({
+        head: fixedHead,
+        revision: 0,
+        code: "findings",
+        verdict: "inconclusive",
+      });
+      const proofHandoffsBeforeClearance =
+        received(builder).match(/Run live proof once after this code review/g)?.length ?? 0;
+      expect(proofHandoffsBeforeClearance).toBe(0);
+      await reportTurn(
+        builder,
+        taskId,
+        "The keyboard close path calls the same focus restoration.",
+      );
+      await tick();
       const receipt = await judge({
         code: "clear",
         verdict: "inconclusive",
@@ -1015,6 +1046,7 @@ for (const mode of ["initial assignment", "reassignment"] as const) {
       });
       expect(validation()?.runs).toEqual([failedRun]);
       expect(validation()?.reviews[0]).toEqual(failedReview);
+      expect(validationCodeClearance(validation(), fixedHead)?.code).toBe("clear");
       expect(acceptedValidation(validation(), fixedHead).ready).toBe(false);
       expect(received(builder).match(/Run live proof once after this code review/g)).toHaveLength(
         1,
@@ -1051,7 +1083,7 @@ for (const mode of ["initial assignment", "reassignment"] as const) {
       await annotate(
         JSON.stringify({
           mode,
-          receipts: [receipt, runReceipt, proofReceipt],
+          receipts: [findingsReceipt, receipt, runReceipt, proofReceipt],
           priorRun: {
             head: failedRun?.head,
             revision: failedRun?.revision,
@@ -1067,6 +1099,7 @@ for (const mode of ["initial assignment", "reassignment"] as const) {
             code: waiting.code,
             verdict: waiting.verdict,
           },
+          proofHandoffsBeforeClearance,
           proofHandoffs: handoffs?.length,
           reviews: validation()?.reviews.map(({ head, revision, code, verdict }) => ({
             head,

@@ -243,7 +243,7 @@ function validationChangeLines(
   return [
     `Live-validation entries changed since state revision ${read.validation.stateRevision}, by id (the record is now at state revision ${validationStateRevision(validation)}, scenario revision ${validation.scenarioRevision}); every entry not named stands as you read it:`,
     ...changed.map(([key, entry]) => `- ${key}: ${JSON.stringify(entry)}`),
-    ...removed.map((key) => `- ${key}: no longer in the record`),
+    ...removed.map((key) => `- ${key}: no longer part of this assignment`),
     ...left,
   ];
 }

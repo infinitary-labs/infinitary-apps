@@ -157,7 +157,7 @@ export class ReviewReads {
     )
       return undefined;
     this.host.options.tasks.delivery.recordChangeEvidence(review.id, {
-      validationAssignment: validationAssignment(facts.validation, facts.headSha),
+      validationAssignment: validationAssignment(builder.delivery?.liveValidation, facts.headSha),
     });
     const previousHead = review.delivery?.headSha;
     if (!review.intent) throw new Error("The review has no recorded brief to refresh.");

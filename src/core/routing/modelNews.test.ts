@@ -122,8 +122,7 @@ describe("model news over every computer's accounts", () => {
   });
 });
 
-// INA-2's part say-why-update, item 5: "One feed line per model and computer,
-// once", for a shipped model the home's Claude Code is too old to list.
+// One feed line per model and computer, once, for a shipped model the home's Claude Code is too old to list.
 describe("model news for an older Claude Code", () => {
   const CLAUDE = "anthropic-claude";
   const world = (reading: { version: string; ids: string[] }) => {

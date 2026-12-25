@@ -228,7 +228,7 @@ describe("the line a check leaves under its row", () => {
   });
 });
 
-// INA-2's part say-why-update, items 3 and 4: the check line says per model
+// An older Claude Code hides Opus 5.6 and Sonnet 5.6: the check line says per model
 // what Claude Code it needs and what this computer has, and offers Update
 // Claude Code, which updates and then reads the list again.
 describe("the line for a Claude Code too old to list a shipped model", () => {

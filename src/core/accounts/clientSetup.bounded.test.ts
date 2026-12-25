@@ -6,6 +6,7 @@ import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import {
+  clientIsBehind,
   clientSetup,
   closeInterruptedSetups,
   installClient,
@@ -155,19 +156,18 @@ it("records one operation and refreshes the target group without forwarding a co
   }
 });
 
-// INA-2's part say-why-update, item 4: Update Claude Code reuses the install
-// order. A present Claude Code that is behind runs the vendor's installer,
-// once, as an update; one that is not behind, and Codex, install nothing.
+// Update Claude Code reuses the install order. A present Claude Code that is
+// behind runs the vendor's installer, once, as an update; one that is not
+// behind installs nothing; Codex is never behind.
 it("runs the installer for a present Claude Code only while it is behind the shipped models", async () => {
-  for (const [client, behind, ran] of [
-    ["claude", true, 1],
-    ["claude", false, 0],
-    ["codex", false, 0],
+  for (const [behind, ran] of [
+    [true, 1],
+    [false, 0],
   ] as const) {
     let installs = 0;
     const ready = async () => ({ state: "ready", version: "2.1.352" });
     const done = await installClient(
-      client,
+      "claude",
       async () => void installs++,
       ready,
       async () => behind,
@@ -175,4 +175,8 @@ it("runs the installer for a present Claude Code only while it is behind the shi
     expect(done).toBe(true);
     expect(installs).toBe(ran);
   }
+});
+
+it("never counts Codex as behind", async () => {
+  expect(await clientIsBehind("codex")).toBe(false);
 });

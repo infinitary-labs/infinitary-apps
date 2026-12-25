@@ -468,7 +468,7 @@ describe("what Check for new models on a Claude account found", () => {
     });
   });
 
-  // INA-2's part say-why-update, items 2 and 9: the check names a shipped
+  // An older Claude Code hides Opus 5.6 and Sonnet 5.6: the check names a shipped
   // model the read lacks because Claude Code is too old, from the real
   // 2.1.352 reading, and names none from the real 2.1.358 reading.
   it("names Opus 5.6 and Sonnet 5.6 as needing 2.1.354 on a 2.1.352 reading", async () => {

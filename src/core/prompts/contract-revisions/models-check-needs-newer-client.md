@@ -1,6 +1,6 @@
 # A models check says when an older Claude Code hides a shipped model
 
-Part 1 of INA-2's approved plan, from the captain's ask that Claude Opus 5.6 and Sonnet 5.6 reach the app's users: a Claude account read on a Claude Code older than the first one that lists a shipped model used to look like an account that lacks it.
+A Claude account read on a Claude Code older than the first one that lists a shipped model, such as Opus 5.6 or Sonnet 5.6, used to look like an account that lacks it.
 
 What the first mate is now told, in the `models-check` line `app_state` serves under `intelligence`:
 

@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import type { SetupClient } from "@shared/clientSetup";
 import * as m from "@shared/i18n/messages.generated";
 import { said } from "@shared/i18n/said";
-import { checkClaudeClient } from "../claude/claudeCli";
+import { checkClaudeClient, forgetClaudeExecutable } from "../claude/claudeCli";
 import { claudeModelsNeedingNewerClient } from "../claude/claudeModelCatalog";
 import { checkCodexCli } from "../codex/codexCli";
 import type { Computer, ComputerSignInsSide } from "../computers/computers";
@@ -113,7 +113,10 @@ export function installClient(
   const busy = installing.get(client);
   if (busy) return busy;
   const done = (async () => {
-    if ((await check(client)).state === "missing" || (await behind(client))) await install(client);
+    if ((await check(client)).state === "missing" || (await behind(client))) {
+      await install(client);
+      if (client === "claude") forgetClaudeExecutable();
+    }
     return (await check(client)).state === "ready";
   })()
     .catch(() => false)

@@ -1,7 +1,7 @@
 import type { ClaudeModelRow } from "../../src/core/claude/claudeModelCatalog";
 
 /**
- * Two real Claude Code model-list readings (INA-2's part say-why-update).
+ * Two real Claude Code model-list readings.
  * Each is the `models` of the initialize answer that Claude Code 2.1.352 and
  * 2.1.358 gave on 2026-12-25 - the answer `Query.supportedModels()` returns -
  * from the vendor's own darwin-arm64 build (downloads.claude.ai, checksum

@@ -368,9 +368,9 @@ describe("reading the catalog from the client", () => {
   });
 });
 
-// INA-2's part say-why-update, from the captain's ask that the app say when an
-// older Claude Code hides a model the shipped list names: Opus 5.6 and
-// Sonnet 5.6 first came in Claude Code 2.1.354 (Anthropic's changelog).
+// The app says when an older Claude Code hides a model the shipped list
+// names: Opus 5.6 and Sonnet 5.6 first came in Claude Code 2.1.354
+// (Anthropic's changelog).
 describe("a shipped model an older Claude Code cannot list", () => {
   const listed = (rows: ClaudeModelRow[]) => canonicalClaudeModelIds(rows);
 

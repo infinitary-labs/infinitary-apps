@@ -464,7 +464,7 @@ test("Check for new models reads an account's list now, from its row's menu or c
   }
 });
 
-// INA-2's part say-why-update: a Claude Code too old to list Opus 5.6 and
+// A Claude Code too old to list Opus 5.6 and
 // Sonnet 5.6 (first listed by 2.1.354) is named on the check line, with an
 // Update Claude Code button a keyboard reaches. The click itself runs the
 // vendor's installer over the network, so it is covered by

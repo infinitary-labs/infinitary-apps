@@ -75,6 +75,15 @@ let shellLookup: Promise<string | undefined> | undefined;
 let cachedFloor: string | undefined | null = null;
 const versionCache = new Map<string, { key: string; version: string }>();
 
+/**
+ * Forget the remembered Claude Code path, so the next lookup finds the one an
+ * install just added: the vendor's installer puts a new client beside an old
+ * Homebrew or npm one, and a remembered path that still runs keeps winning.
+ */
+export function forgetClaudeExecutable(): void {
+  cachedExecutable = undefined;
+}
+
 /** Forget every remembered lookup. For tests, which exercise the rungs one at a time. */
 export function resetClaudeClientCache(): void {
   cachedExecutable = undefined;

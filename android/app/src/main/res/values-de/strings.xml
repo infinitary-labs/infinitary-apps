@@ -10243,6 +10243,13 @@
         <item quantity="one">%1$s Element, das sein Crewmitglied hinterlassen hat, %2$s</item>
         <item quantity="other">%1$s Elemente, die sein Crewmitglied hinterlassen hat, %2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">hat die App beendet, was ihre Befehle laufen ließen: %1$s</string>
+    <string name="taskLetGoEndedNotEnded">hat die App beendet, was ihre Befehle laufen ließen: %1$s; %2$s konnte sie nicht beenden</string>
+    <string name="taskLetGoFoldersInUse">werden ihre Ordner noch von %1$s verwendet</string>
+    <string name="taskLetGoFoldersUnchecked">konnte die App nicht prüfen, was ihre Ordner verwendet</string>
+    <string name="taskLetGoLine">Während ihr Crewmitglied wartet, %1$s.</string>
+    <string name="taskLetGoLineAnd">Während ihr Crewmitglied wartet, %2$s; zudem %1$s.</string>
+    <string name="taskLetGoNotEnded">konnte die App nicht beenden, was ihre Befehle laufen ließen: %1$s</string>
     <string name="taskMarkersAdded">Marker an dieser Aufgabe hinzugefügt: %1$s.</string>
     <string name="taskMarkersRemoved">Marker von dieser Aufgabe entfernt: %1$s.</string>
     <string name="taskMoveCrashHeld">Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.</string>

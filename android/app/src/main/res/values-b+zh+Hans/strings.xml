@@ -9916,6 +9916,13 @@
     <plurals name="taskLeftoversOthers">
         <item quantity="other">船员留下的 %1$s 项，%2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">应用已结束其命令留下仍在运行的程序：%1$s</string>
+    <string name="taskLetGoEndedNotEnded">应用已结束其命令留下仍在运行的程序：%1$s；无法结束 %2$s</string>
+    <string name="taskLetGoFoldersInUse">其文件夹仍在被使用：%1$s</string>
+    <string name="taskLetGoFoldersUnchecked">应用无法检查有哪些程序在使用其文件夹</string>
+    <string name="taskLetGoLine">在船员等待期间，%1$s。</string>
+    <string name="taskLetGoLineAnd">在船员等待期间，%2$s；%1$s。</string>
+    <string name="taskLetGoNotEnded">应用无法结束其命令留下仍在运行的程序：%1$s</string>
     <string name="taskMarkersAdded">这个任务加上了标识：%1$s。</string>
     <string name="taskMarkersRemoved">这个任务去掉了标识：%1$s。</string>
     <string name="taskMoveCrashHeld">应用在它的回合中意外停止了两次，所以由你的大副决定如何继续。</string>

@@ -10570,6 +10570,13 @@
         <item quantity="many">%1$s coisas que o tripulante deixou, %2$s</item>
         <item quantity="other">%1$s coisas que o tripulante deixou, %2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">o app encerrou o que os comandos dela deixaram rodando: %1$s</string>
+    <string name="taskLetGoEndedNotEnded">o app encerrou o que os comandos dela deixaram rodando: %1$s; não conseguiu encerrar %2$s</string>
+    <string name="taskLetGoFoldersInUse">as pastas dela ainda estão em uso por %1$s</string>
+    <string name="taskLetGoFoldersUnchecked">o app não conseguiu verificar o que usa as pastas dela</string>
+    <string name="taskLetGoLine">Enquanto o tripulante dela espera, %1$s.</string>
+    <string name="taskLetGoLineAnd">Enquanto o tripulante dela espera, %2$s; %1$s.</string>
+    <string name="taskLetGoNotEnded">o app não conseguiu encerrar o que os comandos dela deixaram rodando: %1$s</string>
     <string name="taskMarkersAdded">Marcadores adicionados a esta tarefa: %1$s.</string>
     <string name="taskMarkersRemoved">Marcadores tirados desta tarefa: %1$s.</string>
     <string name="taskMoveCrashHeld">O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.</string>

@@ -10570,6 +10570,13 @@
         <item quantity="many">%1$s éléments laissés par son équipier, %2$s</item>
         <item quantity="other">%1$s éléments laissés par son équipier, %2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">l’app a arrêté ce que ses commandes ont laissé en cours d’exécution : %1$s</string>
+    <string name="taskLetGoEndedNotEnded">l’app a arrêté ce que ses commandes ont laissé en cours d’exécution : %1$s ; elle n’a pas pu arrêter %2$s</string>
+    <string name="taskLetGoFoldersInUse">ses dossiers sont encore utilisés par %1$s</string>
+    <string name="taskLetGoFoldersUnchecked">l’app n’a pas pu vérifier ce qui utilise ses dossiers</string>
+    <string name="taskLetGoLine">Pendant que son équipier attend, %1$s.</string>
+    <string name="taskLetGoLineAnd">Pendant que son équipier attend, %2$s ; %1$s.</string>
+    <string name="taskLetGoNotEnded">l’app n’a pas pu arrêter ce que ses commandes ont laissé en cours d’exécution : %1$s</string>
     <string name="taskMarkersAdded">Marqueurs ajoutés à cette tâche : %1$s.</string>
     <string name="taskMarkersRemoved">Marqueurs retirés de cette tâche : %1$s.</string>
     <string name="taskMoveCrashHeld">L\'app s\'est arrêtée de façon inattendue deux fois pendant son tour, donc votre second choisit comment elle continue.</string>

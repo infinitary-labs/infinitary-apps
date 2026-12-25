@@ -8932,6 +8932,13 @@
 "taskKeptTemp" = "temporary files kept apart until %2$@, %1$@";
 "taskKeptTempForever" = "temporary files kept apart until you remove them, %1$@";
 "taskLeftoversEvidence" = "the evidence folder, %1$@";
+"taskLetGoEnded" = "the app ended what its commands left running: %1$@";
+"taskLetGoEndedNotEnded" = "the app ended what its commands left running: %1$@; it could not end %2$@";
+"taskLetGoFoldersInUse" = "its folders are still in use by %1$@";
+"taskLetGoFoldersUnchecked" = "the app could not check what uses its folders";
+"taskLetGoLine" = "While its crewmate waits, %1$@.";
+"taskLetGoLineAnd" = "While its crewmate waits, %2$@; %1$@.";
+"taskLetGoNotEnded" = "the app could not end what its commands left running: %1$@";
 "taskMarkersAdded" = "Markers added to this task: %1$@.";
 "taskMarkersRemoved" = "Markers taken off this task: %1$@.";
 "taskMoveCrashHeld" = "The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.";

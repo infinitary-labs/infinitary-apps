@@ -11551,6 +11551,13 @@
         <item quantity="many">%1$s شيئًا تركه فرد الطاقم، %2$s</item>
         <item quantity="other">%1$s شيء تركه فرد الطاقم، %2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">أنهى التطبيق ما تركته أوامرها قيد التشغيل: %1$s</string>
+    <string name="taskLetGoEndedNotEnded">أنهى التطبيق ما تركته أوامرها قيد التشغيل: %1$s؛ وتعذّر عليه إنهاء %2$s</string>
+    <string name="taskLetGoFoldersInUse">لا تزال مجلداتها قيد الاستخدام: %1$s</string>
+    <string name="taskLetGoFoldersUnchecked">تعذّر على التطبيق التحقق مما يستخدم مجلداتها</string>
+    <string name="taskLetGoLine">بينما ينتظر فرد طاقمها، %1$s.</string>
+    <string name="taskLetGoLineAnd">بينما ينتظر فرد طاقمها، %2$s؛ %1$s.</string>
+    <string name="taskLetGoNotEnded">تعذّر على التطبيق إنهاء ما تركته أوامرها قيد التشغيل: %1$s</string>
     <string name="taskMarkersAdded">أُضيفت علامات إلى هذه المهمة: %1$s.</string>
     <string name="taskMarkersRemoved">أُزيلت علامات عن هذه المهمة: %1$s.</string>
     <string name="taskMoveCrashHeld">توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.</string>

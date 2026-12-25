@@ -10570,6 +10570,13 @@
         <item quantity="many">%1$s de cosas que dejó su tripulante, %2$s</item>
         <item quantity="other">%1$s cosas que dejó su tripulante, %2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">la app terminó lo que sus comandos dejaron en ejecución: %1$s</string>
+    <string name="taskLetGoEndedNotEnded">la app terminó lo que sus comandos dejaron en ejecución: %1$s; no pudo terminar %2$s</string>
+    <string name="taskLetGoFoldersInUse">sus carpetas siguen en uso por %1$s</string>
+    <string name="taskLetGoFoldersUnchecked">la app no pudo comprobar qué usa sus carpetas</string>
+    <string name="taskLetGoLine">Mientras su tripulante espera, %1$s.</string>
+    <string name="taskLetGoLineAnd">Mientras su tripulante espera, %2$s; %1$s.</string>
+    <string name="taskLetGoNotEnded">la app no pudo terminar lo que sus comandos dejaron en ejecución: %1$s</string>
     <string name="taskMarkersAdded">Marcadores añadidos a esta tarea: %1$s.</string>
     <string name="taskMarkersRemoved">Marcadores quitados de esta tarea: %1$s.</string>
     <string name="taskMoveCrashHeld">La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.</string>

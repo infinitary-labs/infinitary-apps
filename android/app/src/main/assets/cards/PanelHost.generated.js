@@ -309529,6 +309529,259 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} things its crewmate left, ${size}`;
     }
   }
+  function taskLetGoEnded(input2) {
+    const programs = input2.programs;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنهى التطبيق ما تركته أوامرها قيد التشغيل: ${programs}`;
+      case "cs":
+        return `aplikace ukončila programy, které jeho příkazy nechaly běžet: ${programs}`;
+      case "de":
+        return `hat die App beendet, was ihre Befehle laufen ließen: ${programs}`;
+      case "es":
+        return `la app terminó lo que sus comandos dejaron en ejecución: ${programs}`;
+      case "fr":
+        return `l’app a arrêté ce que ses commandes ont laissé en cours d’exécution : ${programs}`;
+      case "ja":
+        return `コマンドが実行したまま残したものをアプリが終了しました：${programs}`;
+      case "ko":
+        return `명령이 실행한 채로 남긴 프로그램을 앱이 종료했어요: ${programs}`;
+      case "pl":
+        return `aplikacja zakończyła programy, które jego polecenia pozostawiły uruchomione: ${programs}`;
+      case "pt-BR":
+        return `o app encerrou o que os comandos dela deixaram rodando: ${programs}`;
+      case "ru":
+        return `приложение завершило то, что её команды оставили запущенным: ${programs}`;
+      case "vi":
+        return `ứng dụng đã kết thúc những gì các lệnh của tác vụ để lại đang chạy: ${programs}`;
+      case "zh-Hans":
+        return `应用已结束其命令留下仍在运行的程序：${programs}`;
+      case "zh-Hant":
+        return `應用程式已結束其指令留下仍在執行的項目：${programs}`;
+      case "en-XA":
+        return `[ţĥé áþþ éñðéð ŵĥáţ îţš çöɱɱáñðš ļéƒţ ŕûññîñĝ: ${programs} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the app ended what its commands left running: ‬${programs}`;
+    }
+    return `the app ended what its commands left running: ${programs}`;
+  }
+  function taskLetGoEndedNotEnded(input2) {
+    const ended = input2.ended;
+    const survived = input2.survived;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنهى التطبيق ما تركته أوامرها قيد التشغيل: ${ended}؛ وتعذّر عليه إنهاء ${survived}`;
+      case "cs":
+        return `aplikace ukončila programy, které jeho příkazy nechaly běžet: ${ended}; nemohla ukončit programy ${survived}`;
+      case "de":
+        return `hat die App beendet, was ihre Befehle laufen ließen: ${ended}; ${survived} konnte sie nicht beenden`;
+      case "es":
+        return `la app terminó lo que sus comandos dejaron en ejecución: ${ended}; no pudo terminar ${survived}`;
+      case "fr":
+        return `l’app a arrêté ce que ses commandes ont laissé en cours d’exécution : ${ended} ; elle n’a pas pu arrêter ${survived}`;
+      case "ja":
+        return `コマンドが実行したまま残したものをアプリが終了しました：${ended}。${survived}は終了できませんでした`;
+      case "ko":
+        return `명령이 실행한 채로 남긴 프로그램을 앱이 종료했어요: ${ended}. 종료하지 못한 프로그램: ${survived}`;
+      case "pl":
+        return `aplikacja zakończyła programy, które jego polecenia pozostawiły uruchomione: ${ended}; nie mogła zakończyć programów: ${survived}`;
+      case "pt-BR":
+        return `o app encerrou o que os comandos dela deixaram rodando: ${ended}; não conseguiu encerrar ${survived}`;
+      case "ru":
+        return `приложение завершило то, что её команды оставили запущенным: ${ended}; завершить ${survived} не удалось`;
+      case "vi":
+        return `ứng dụng đã kết thúc những gì các lệnh của tác vụ để lại đang chạy: ${ended}; không thể kết thúc ${survived}`;
+      case "zh-Hans":
+        return `应用已结束其命令留下仍在运行的程序：${ended}；无法结束 ${survived}`;
+      case "zh-Hant":
+        return `應用程式已結束其指令留下仍在執行的項目：${ended}；無法結束 ${survived}`;
+      case "en-XA":
+        return `[ţĥé áþþ éñðéð ŵĥáţ îţš çöɱɱáñðš ļéƒţ ŕûññîñĝ: ${ended}; îţ çöûļð ñöţ éñð ${survived} ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the app ended what its commands left running: ‬${ended}‮; it could not end ‬${survived}`;
+    }
+    return `the app ended what its commands left running: ${ended}; it could not end ${survived}`;
+  }
+  function taskLetGoFoldersInUse(input2) {
+    const programs = input2.programs;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تزال مجلداتها قيد الاستخدام: ${programs}`;
+      case "cs":
+        return `jeho složky stále používají programy ${programs}`;
+      case "de":
+        return `werden ihre Ordner noch von ${programs} verwendet`;
+      case "es":
+        return `sus carpetas siguen en uso por ${programs}`;
+      case "fr":
+        return `ses dossiers sont encore utilisés par ${programs}`;
+      case "ja":
+        return `フォルダはまだ${programs}が使用しています`;
+      case "ko":
+        return `아직 폴더를 사용하는 프로그램: ${programs}`;
+      case "pl":
+        return `jego foldery są nadal używane przez programy: ${programs}`;
+      case "pt-BR":
+        return `as pastas dela ainda estão em uso por ${programs}`;
+      case "ru":
+        return `её папки всё ещё заняты: ${programs}`;
+      case "vi":
+        return `các thư mục của tác vụ vẫn đang được dùng bởi ${programs}`;
+      case "zh-Hans":
+        return `其文件夹仍在被使用：${programs}`;
+      case "zh-Hant":
+        return `其資料夾仍在使用中：${programs}`;
+      case "en-XA":
+        return `[îţš ƒöļðéŕš áŕé šţîļļ îñ ûšé ƀý ${programs} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮its folders are still in use by ‬${programs}`;
+    }
+    return `its folders are still in use by ${programs}`;
+  }
+  function taskLetGoFoldersUnchecked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على التطبيق التحقق مما يستخدم مجلداتها`;
+      case "cs":
+        return `aplikace nemohla zjistit, co používá jeho složky`;
+      case "de":
+        return `konnte die App nicht prüfen, was ihre Ordner verwendet`;
+      case "es":
+        return `la app no pudo comprobar qué usa sus carpetas`;
+      case "fr":
+        return `l’app n’a pas pu vérifier ce qui utilise ses dossiers`;
+      case "ja":
+        return `フォルダを使用しているものをアプリが確認できませんでした`;
+      case "ko":
+        return `폴더를 사용하는 프로그램을 앱이 확인하지 못했어요`;
+      case "pl":
+        return `aplikacja nie mogła sprawdzić, co używa jego folderów`;
+      case "pt-BR":
+        return `o app não conseguiu verificar o que usa as pastas dela`;
+      case "ru":
+        return `приложению не удалось проверить, что использует её папки`;
+      case "vi":
+        return `ứng dụng không thể kiểm tra những gì đang dùng các thư mục của tác vụ`;
+      case "zh-Hans":
+        return `应用无法检查有哪些程序在使用其文件夹`;
+      case "zh-Hant":
+        return `應用程式無法檢查有哪些項目在使用其資料夾`;
+      case "en-XA":
+        return `[ţĥé áþþ çöûļð ñöţ çĥéçķ ŵĥáţ ûšéš îţš ƒöļðéŕš ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the app could not check what uses its folders‬`;
+    }
+    return `the app could not check what uses its folders`;
+  }
+  function taskLetGoLine(input2) {
+    const what = input2.what;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بينما ينتظر فرد طاقمها، ${what}.`;
+      case "cs":
+        return `Zatímco jeho člen posádky čeká, ${what}.`;
+      case "de":
+        return `Während ihr Crewmitglied wartet, ${what}.`;
+      case "es":
+        return `Mientras su tripulante espera, ${what}.`;
+      case "fr":
+        return `Pendant que son équipier attend, ${what}.`;
+      case "ja":
+        return `乗組員の待機中に、${what}。`;
+      case "ko":
+        return `선원이 기다리는 동안 ${what}.`;
+      case "pl":
+        return `Gdy jego członek załogi czeka, ${what}.`;
+      case "pt-BR":
+        return `Enquanto o tripulante dela espera, ${what}.`;
+      case "ru":
+        return `Пока её член экипажа ждёт, ${what}.`;
+      case "vi":
+        return `Trong khi thủy thủ của tác vụ chờ, ${what}.`;
+      case "zh-Hans":
+        return `在船员等待期间，${what}。`;
+      case "zh-Hant":
+        return `在船員等待期間，${what}。`;
+      case "en-XA":
+        return `[Ŵĥîļé îţš çŕéŵɱáţé ŵáîţš, ${what}. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮While its crewmate waits, ‬${what}‮.‬`;
+    }
+    return `While its crewmate waits, ${what}.`;
+  }
+  function taskLetGoLineAnd(input2) {
+    const folders = input2.folders;
+    const what = input2.what;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بينما ينتظر فرد طاقمها، ${what}؛ ${folders}.`;
+      case "cs":
+        return `Zatímco jeho člen posádky čeká, ${what}; ${folders}.`;
+      case "de":
+        return `Während ihr Crewmitglied wartet, ${what}; zudem ${folders}.`;
+      case "es":
+        return `Mientras su tripulante espera, ${what}; ${folders}.`;
+      case "fr":
+        return `Pendant que son équipier attend, ${what} ; ${folders}.`;
+      case "ja":
+        return `乗組員の待機中に、${what}。${folders}。`;
+      case "ko":
+        return `선원이 기다리는 동안 ${what}. ${folders}.`;
+      case "pl":
+        return `Gdy jego członek załogi czeka, ${what}; ${folders}.`;
+      case "pt-BR":
+        return `Enquanto o tripulante dela espera, ${what}; ${folders}.`;
+      case "ru":
+        return `Пока её член экипажа ждёт, ${what}; ${folders}.`;
+      case "vi":
+        return `Trong khi thủy thủ của tác vụ chờ, ${what}; ${folders}.`;
+      case "zh-Hans":
+        return `在船员等待期间，${what}；${folders}。`;
+      case "zh-Hant":
+        return `在船員等待期間，${what}；${folders}。`;
+      case "en-XA":
+        return `[Ŵĥîļé îţš çŕéŵɱáţé ŵáîţš, ${what}; ${folders}. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮While its crewmate waits, ‬${what}‮; ‬${folders}‮.‬`;
+    }
+    return `While its crewmate waits, ${what}; ${folders}.`;
+  }
+  function taskLetGoNotEnded(input2) {
+    const programs = input2.programs;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على التطبيق إنهاء ما تركته أوامرها قيد التشغيل: ${programs}`;
+      case "cs":
+        return `aplikace nemohla ukončit programy, které jeho příkazy nechaly běžet: ${programs}`;
+      case "de":
+        return `konnte die App nicht beenden, was ihre Befehle laufen ließen: ${programs}`;
+      case "es":
+        return `la app no pudo terminar lo que sus comandos dejaron en ejecución: ${programs}`;
+      case "fr":
+        return `l’app n’a pas pu arrêter ce que ses commandes ont laissé en cours d’exécution : ${programs}`;
+      case "ja":
+        return `コマンドが実行したまま残したものをアプリが終了できませんでした：${programs}`;
+      case "ko":
+        return `명령이 실행한 채로 남긴 프로그램을 앱이 종료하지 못했어요: ${programs}`;
+      case "pl":
+        return `aplikacja nie mogła zakończyć programów, które jego polecenia pozostawiły uruchomione: ${programs}`;
+      case "pt-BR":
+        return `o app não conseguiu encerrar o que os comandos dela deixaram rodando: ${programs}`;
+      case "ru":
+        return `приложению не удалось завершить то, что её команды оставили запущенным: ${programs}`;
+      case "vi":
+        return `ứng dụng không thể kết thúc những gì các lệnh của tác vụ để lại đang chạy: ${programs}`;
+      case "zh-Hans":
+        return `应用无法结束其命令留下仍在运行的程序：${programs}`;
+      case "zh-Hant":
+        return `應用程式無法結束其指令留下仍在執行的項目：${programs}`;
+      case "en-XA":
+        return `[ţĥé áþþ çöûļð ñöţ éñð ŵĥáţ îţš çöɱɱáñðš ļéƒţ ŕûññîñĝ: ${programs} ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the app could not end what its commands left running: ‬${programs}`;
+    }
+    return `the app could not end what its commands left running: ${programs}`;
+  }
   function taskMarkersAdded(input2) {
     const markers = input2.markers;
     switch (currentLanguage()) {
@@ -336218,6 +336471,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskLeftoversEvidence,
     taskLeftoversEvidenceAnd,
     taskLeftoversOthers,
+    taskLetGoEnded,
+    taskLetGoEndedNotEnded,
+    taskLetGoFoldersInUse,
+    taskLetGoFoldersUnchecked,
+    taskLetGoLine,
+    taskLetGoLineAnd,
+    taskLetGoNotEnded,
     taskMarkersAdded,
     taskMarkersRemoved,
     taskMoveCrashHeld,
@@ -344578,6 +344838,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskLeftoversEvidence": ["size"],
     "taskLeftoversEvidenceAnd": ["count", "size"],
     "taskLeftoversOthers": ["count", "size"],
+    "taskLetGoEnded": ["programs"],
+    "taskLetGoEndedNotEnded": ["ended", "survived"],
+    "taskLetGoFoldersInUse": ["programs"],
+    "taskLetGoFoldersUnchecked": [],
+    "taskLetGoLine": ["what"],
+    "taskLetGoLineAnd": ["folders", "what"],
+    "taskLetGoNotEnded": ["programs"],
     "taskMarkersAdded": ["markers"],
     "taskMarkersRemoved": ["markers"],
     "taskMoveCrashHeld": [],
@@ -358605,6 +358872,17 @@ ${FRAME_KEYBOARD_SCRIPT}
     removed: array(stopOutcomeSchema).optional(),
     /** How many keeps went to `handedTo` with the stops. */
     handedKeeps: number().int().nonnegative().optional()
+  });
+  object({
+    programs: array(programOutcomeSchema),
+    stillRunning: array(
+      object({
+        pid: number().int().positive(),
+        name: string().max(64),
+        started: string().max(64)
+      })
+    ),
+    holders: _enum(["checked", "unsupported", "unreadable"])
   });
   ({
     request: {

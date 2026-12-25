@@ -9916,6 +9916,13 @@
     <plurals name="taskLeftoversOthers">
         <item quantity="other">선원이 남긴 항목 %1$s개, %2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">명령이 실행한 채로 남긴 프로그램을 앱이 종료했어요: %1$s</string>
+    <string name="taskLetGoEndedNotEnded">명령이 실행한 채로 남긴 프로그램을 앱이 종료했어요: %1$s. 종료하지 못한 프로그램: %2$s</string>
+    <string name="taskLetGoFoldersInUse">아직 폴더를 사용하는 프로그램: %1$s</string>
+    <string name="taskLetGoFoldersUnchecked">폴더를 사용하는 프로그램을 앱이 확인하지 못했어요</string>
+    <string name="taskLetGoLine">선원이 기다리는 동안 %1$s.</string>
+    <string name="taskLetGoLineAnd">선원이 기다리는 동안 %2$s. %1$s.</string>
+    <string name="taskLetGoNotEnded">명령이 실행한 채로 남긴 프로그램을 앱이 종료하지 못했어요: %1$s</string>
     <string name="taskMarkersAdded">이 작업에 마커를 붙였어요: %1$s.</string>
     <string name="taskMarkersRemoved">이 작업에서 마커를 뗐어요: %1$s.</string>
     <string name="taskMoveCrashHeld">이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 어떻게 이어 갈지는 일등항해사가 정해요.</string>

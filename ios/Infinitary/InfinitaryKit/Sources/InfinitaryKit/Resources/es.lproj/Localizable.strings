@@ -8932,6 +8932,13 @@
 "taskKeptTemp" = "archivos temporales conservados aparte hasta el %2$@, %1$@";
 "taskKeptTempForever" = "archivos temporales conservados aparte hasta que los elimines, %1$@";
 "taskLeftoversEvidence" = "la carpeta de pruebas, %1$@";
+"taskLetGoEnded" = "la app terminó lo que sus comandos dejaron en ejecución: %1$@";
+"taskLetGoEndedNotEnded" = "la app terminó lo que sus comandos dejaron en ejecución: %1$@; no pudo terminar %2$@";
+"taskLetGoFoldersInUse" = "sus carpetas siguen en uso por %1$@";
+"taskLetGoFoldersUnchecked" = "la app no pudo comprobar qué usa sus carpetas";
+"taskLetGoLine" = "Mientras su tripulante espera, %1$@.";
+"taskLetGoLineAnd" = "Mientras su tripulante espera, %2$@; %1$@.";
+"taskLetGoNotEnded" = "la app no pudo terminar lo que sus comandos dejaron en ejecución: %1$@";
 "taskMarkersAdded" = "Marcadores añadidos a esta tarea: %1$@.";
 "taskMarkersRemoved" = "Marcadores quitados de esta tarea: %1$@.";
 "taskMoveCrashHeld" = "La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.";

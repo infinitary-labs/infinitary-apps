@@ -10243,6 +10243,13 @@
         <item quantity="one">%1$s thing its crewmate left, %2$s</item>
         <item quantity="other">%1$s things its crewmate left, %2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">the app ended what its commands left running: %1$s</string>
+    <string name="taskLetGoEndedNotEnded">the app ended what its commands left running: %1$s; it could not end %2$s</string>
+    <string name="taskLetGoFoldersInUse">its folders are still in use by %1$s</string>
+    <string name="taskLetGoFoldersUnchecked">the app could not check what uses its folders</string>
+    <string name="taskLetGoLine">While its crewmate waits, %1$s.</string>
+    <string name="taskLetGoLineAnd">While its crewmate waits, %2$s; %1$s.</string>
+    <string name="taskLetGoNotEnded">the app could not end what its commands left running: %1$s</string>
     <string name="taskMarkersAdded">Markers added to this task: %1$s.</string>
     <string name="taskMarkersRemoved">Markers taken off this task: %1$s.</string>
     <string name="taskMoveCrashHeld">The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.</string>

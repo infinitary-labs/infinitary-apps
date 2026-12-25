@@ -80,7 +80,8 @@ export type GithubIntegrationOptions = {
 const pathSchema = z.string().min(1).max(2048);
 
 // i18n-exempt: served to the model in the action's description
-const NAME_FIELDS = "For any list, name fields, so only the facts you need come back.";
+const NAME_FIELDS =
+  "For any list, or a long record such as a pull request, name fields, so only the facts you need come back.";
 
 const ACTIONS: readonly IntegrationActionSpec[] = [
   {

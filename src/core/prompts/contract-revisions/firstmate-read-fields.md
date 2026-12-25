@@ -5,7 +5,7 @@ From 1:00 to 3:39 PM on Dec 24 nine such reads brought 544K tokens into the firs
 
 What the first mate is now told, each in its one home:
 
-- The integration's `read` action, on every host: "For any list, name fields, so only the facts you need come back."
+- The integration's `read` action, on every host: "For any list, or a long record such as a pull request, name fields, so only the facts you need come back."
 - That action's new `fields` input: the dot paths a successful answer keeps, as a crewmate's `github_read` takes them.
 - The refusal of an answer over the 200,000 characters it takes whole: its size, that none of it was served, and to read again with fields.
 

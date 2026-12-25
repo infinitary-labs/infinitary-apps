@@ -20,9 +20,9 @@ import { GitLabForge } from "./providers/gitlab/gitlabForge";
 
 /**
  * The first mate's read of where projects live, driven as its tool runs it.
- * INF-17692 found six job lists cut at 200,000 characters on one afternoon;
- * the captain approved letting the read name its fields, and keeping an
- * answer whole up to that size (INF-14721).
+ * INF-17692 found six of its GitHub answers cut at 200,000 characters on one
+ * afternoon; the captain approved letting the read name its fields, and
+ * keeping an answer whole up to that size (INF-14721).
  */
 
 const databases: ReturnType<typeof freshDatabase>[] = [];
@@ -155,11 +155,10 @@ describe("the first mate's read of a long job list", () => {
     expect(text).toMatch(
       /^Cannot call GitHub \(refused\): The answer is 2\d\d,\d{3} bytes, over the 200,000 you take whole, so none of it is here\. Read it again with fields, /,
     );
-    expect(text).toContain("per_page=1 shows an item's paths");
     expect(text).not.toContain("Merge batch");
   });
 
-  // The gateway's own 256 KiB cap comes first here, and its refusal named no way on for the first mate.
+  // The gateway's own 256 KiB cap refuses this one, before the first mate's limit is read.
   it("names fields too when one record passes the gateway's cap and no smaller page would shrink it", async () => {
     const { read } = firstmateOn(GITHUB, () => ({ ...job(0), log: "x".repeat(300 * 1024) }));
     const text = await read({ path: "/repos/infinitary-labs/infinitary-apps/actions/jobs/1" });
@@ -195,8 +194,9 @@ describe("the first mate's read of a long job list", () => {
 });
 
 // The rule, from the captain's INF-14721 choice and INF-17692's plan: the
-// first mate is handed an answer whole up to 200,000 characters or bytes, and
-// past that is told so, never handed part of one.
+// first mate is handed one read's answer whole up to 200,000 characters or
+// bytes, and past that is told so, never handed part of it. A line of several
+// commands joins their answers, which this does not cover.
 describe("every size of answer around the first mate's limit", () => {
   const LIMIT = 200_000;
   // Bytes in the answer, not the text: a quote is escaped, and the last two take 3 and 4 bytes.

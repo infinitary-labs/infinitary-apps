@@ -31,8 +31,8 @@ export const CLONE_TOKEN_NOTE = "Temporary clone tokens were removed.";
  * Status, ids and the bounded answer; a next page only as a path a read may
  * reach. A read that names `fields` gets only those of a successful answer's
  * body; a refusal's body is the host's own words, kept whole so the caller
- * learns why. A picked answer is written without indentation, which would be
- * most of a long list of short facts.
+ * learns why. A picked answer is written without indentation, which is
+ * about a quarter of a long list of short facts.
  */
 export function render(
   response: ForgeApiResponse,

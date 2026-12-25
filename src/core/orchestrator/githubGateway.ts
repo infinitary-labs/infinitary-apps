@@ -4,6 +4,7 @@ import { PassThrough, pipeline, Readable } from "node:stream";
 import { type ForgeKind, forgeOf } from "@shared/forge";
 import { CHANGE_REQUEST_HOSTS, changeHostOf, changeRequestKind } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
+import { servedNumber } from "@shared/i18n/format";
 import { INTEGRATION_KIND_NAMES, type IntegrationApprovalChoice } from "@shared/integrations";
 import type { ValidationForgeWrite } from "@shared/liveValidation";
 import { fencedAnswer } from "@shared/outsideData";
@@ -126,7 +127,7 @@ function seatNarrow(api: ForgeApi, fields?: readonly string[]): string {
   return ` ${
     fields
       ? `Name fewer fields, or ask for fewer items with ${pageParam}.`
-      : `Read it again with fields, the dot paths of the facts you need, such as jobs.name; a read at ${pageParam}=1 shows an item's paths.`
+      : "Read it again with fields, the dot paths of the facts you need, such as jobs.name."
   } A single value this long needs a crewmate.`;
 }
 const READER_READ_REFUSAL =
@@ -389,7 +390,7 @@ export class GithubGatewayService {
             "refused",
             // Counted in bytes: `fitsWhole` checks characters and bytes, and an answer never has fewer bytes.
             // i18n-exempt: served to the first mate as a tool answer
-            `The answer is ${Buffer.byteLength(answer).toLocaleString("en-US")} bytes, over the ${CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS.toLocaleString("en-US")} you take whole, so none of it is here.${seatNarrow(api, input.fields)}`,
+            `The answer is ${servedNumber(Buffer.byteLength(answer))} bytes, over the ${servedNumber(CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS)} you take whole, so none of it is here.${seatNarrow(api, input.fields)}`,
           );
         return answer;
       },

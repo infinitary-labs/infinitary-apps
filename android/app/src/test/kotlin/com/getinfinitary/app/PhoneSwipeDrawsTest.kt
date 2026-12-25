@@ -1,8 +1,10 @@
 package com.getinfinitary.app
 
+import android.app.ActivityManager
 import android.app.Application
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -27,6 +29,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -60,6 +63,8 @@ class PhoneSwipeDrawsTest : PhoneScreenFixture() {
     }
 
     private fun joined(cards: Int) {
+        // A phone with room for the next card's body: under 192 MB for an app, the deck keeps only the shown card's.
+        shadowOf(context.getSystemService(ActivityManager::class.java)).setMemoryClass(256)
         val saved = PreferencesSaved(context)
         PhoneSwipeToDecide.save(true, saved)
         repeat(cards) { stack += card() }
@@ -71,8 +76,8 @@ class PhoneSwipeDrawsTest : PhoneScreenFixture() {
     /** Long enough for the deck to rest and prepare the page underneath, well inside the 4-second hold. */
     private fun rest() { frames(REST_FRAMES) { false } }
 
-    /** The card on top: the one underneath is out of the semantics tree. */
-    private val shown get() = stack.map { it["id"].text!! }.single { showing("card-$it") }
+    /** The card on top: a screen reader never finds the one underneath, which only the unmerged tree still holds. */
+    private val shown get() = stack.map { it["id"].text!! }.single { compose.onAllNodesWithTag("card-$it").fetchSemanticsNodes().isNotEmpty() }
 
     private fun push(cards: List<JsonElement>) =
         computer.frame("t" to "push", "seq" to ++seq, "channel" to "inf:cards", "payload" to JsonArray(cards))
@@ -135,6 +140,7 @@ class PhoneSwipeDrawsTest : PhoneScreenFixture() {
         repeat(12) { card.performTouchInput { moveBy(Offset(60f, 0f)) }; frames(1) { false } }
         push(stack.drop(1))
         assertTrue(frames(80) { session.cards.value.none { it.id == "c-1" } })
+        compose.onNodeWithTag("card-deck").performTouchInput { up() }
         rest()
         assertFalse(showing("swipe-bookmark"))
         assertFalse(showing("swipe-undo"))

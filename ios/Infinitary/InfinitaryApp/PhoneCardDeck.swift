@@ -717,9 +717,9 @@ extension PhoneCards {
         guard !moving, !deck.holdsDeck, !stack.isEmpty, past == nil else { return }
         bodies.setAside(except: card)
         deck.preparing = Task { @MainActor in
-            func turn(_ milliseconds: Int) async -> Bool {
+            @MainActor func turn(_ milliseconds: Int) async -> Bool {
                 try? await Task.sleep(for: .milliseconds(milliseconds))
-                if Task.isCancelled { return false }
+                guard !Task.isCancelled else { return false }
                 return !deck.holdsDeck
             }
             guard await turn(PhoneCardDeckState.settles) else { return }

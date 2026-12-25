@@ -82,7 +82,7 @@ Then it asks the whole set in one call (`renderTogetherInstruction`): each quest
 That call carries no answer-only output cap, because its reply grows with the set.
 `parseTogether` reads each line against its own question's options, so a missing, repeated or unreadable line fails only its own question, with `unparsed` as its reason, and a failed call fails them all.
 A caller that also sets `working` has the model first write a few lines of its own, each starting `working:`, in which it works out what that sentence names, before the answer lines; `parseTogether` reads only the lines that start with a question's id, so the working is neither read nor kept.
-The computer question's signals set both (`SIGNALS_WORKING`): the scored gate passed with them, a chat model first working out what each direction means for each computer ("Scoring it").
+The computer question's signals set both (`SIGNALS_WORKING`): they are scored with both, a chat model first working out what each direction means for each computer ("Scoring it").
 The tagging question (`decisions/tagQuestion.ts`) is asked together too, and `docs/task-tags-eval.md` measures both ways.
 Every other consumer leaves `together` unset.
 

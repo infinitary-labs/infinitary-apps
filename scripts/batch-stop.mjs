@@ -279,8 +279,8 @@ const watched = (job) => !job.name.endsWith(WATCH) && !job.name.includes(STOP_CU
  * its stops and the upload (release.yml's `stop`): the watch waits for the
  * source's selection, every stoppable job waits for the phone and release
  * notes checks, the verification request ends in seconds before any lane
- * starts, and the publication, a publishing run's or a rehearsal's, starts
- * only once the upload passed.
+ * starts, and the publication, a publishing run's or a rehearsal's, and the
+ * hosted check beside a publishing run's start only once the upload passed.
  */
 export const CUT_UNSTOPPED = [
   " · Select source and version",
@@ -290,6 +290,7 @@ export const CUT_UNSTOPPED = [
   " · Check verification request",
   " · Check every copy and switch downloads",
   " · Check every copy; switch nothing",
+  " · Check every copy that needs no Mac (Linux)",
 ];
 
 /**

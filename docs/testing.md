@@ -1448,7 +1448,7 @@ That queue takes the next free PC place ahead of pull request checks; an unavail
 It is not faster: GitHub's hosted two-processor machine ran the whole Linux test suite in over an hour, where the PC's two-processor machine took 29 to 34 minutes, so `verify.yml` splits the tests across hosted machines ("Main's desktop release check").
 The cost is GitHub's per-minute bill for those jobs.
 
-`release.yml`'s own Linux jobs, `resolve`, `notes`, `phone` and `upload`, name `ubuntu-24.04`, publishing or dry run.
+`release.yml`'s own Linux jobs, `resolve`, `notes`, `phone`, `upload` and `other_copies`, name `ubuntu-24.04`, publishing or dry run.
 `release.yml` and `main.yml` pass `hosted: true` to the workflows they call:
 
 - `verify.yml`, whose `request` job, `linux-checks` lane, every Linux test group and every `linux-e2e` journey job (`source-journeys.yml`, through the same input) take it;

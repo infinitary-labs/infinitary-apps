@@ -29,6 +29,7 @@ starts with it and checks every other copy (`docs/alpha.md`, "The signed channel
 The publication job does not list it in `needs`,
 which would start the Mac's check only after the hosted one:
 it reads the run every ten seconds for the `other-copies-<attempt>` artifact that job keeps last,
+takes only one made since that job last started,
 and holds its Mac while it waits.
 Nothing switches without that artifact,
 nor when it and the Mac's own list together leave out a copy.

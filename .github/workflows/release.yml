@@ -45,9 +45,11 @@ name: release
 # image passes its check and hands its checked files to the upload job, which
 # validates them and, on a machine GitHub hosts, uploads them to the record,
 # Cloudflare and both taps at once. The publish job then downloads every
-# copy in one disposable virtual Mac, checks each, and only then switches
-# the casks and feeds. Neither holds Apple signing material, and the
-# virtual Mac uploads nothing.
+# Mac zip and disk image in one disposable virtual Mac and checks each,
+# the other_copies job beside it checks every other copy on a machine GitHub
+# hosts, and only once both passed does the publish job switch
+# the casks and feeds. None holds Apple signing material, and neither
+# check uploads a copy.
 #
 # The old-cask switch (docs/alpha.md "The old-cask switch"): for each channel
 # packaging/old-cask-switch.json lists - alpha since the rename's step 13,
@@ -2110,7 +2112,7 @@ jobs:
   # every place gets, or the release fails before any upload when two places
   # disagree. One upload of a version runs at a time, so two runs of it
   # never read the places at once. It switches nothing: no cask, update file
-  # or feed moves until the virtual Mac checked every copy. A dry run
+  # or feed moves until the two checks after it passed every copy. A dry run
   # validates and lists the files and uploads nothing. Rerunning only this
   # job reuses the signing job's handoff, from whichever attempt produced it.
   upload:
@@ -2128,7 +2130,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    # What the virtual Mac checks every copy against: each file's name and
+    # What both checks hold every copy to: each file's name and
     # sha256, and the handoff attempt they came from.
     outputs:
       files: ${{ steps.files.outputs.files }}
@@ -2732,7 +2734,7 @@ jobs:
           echo "Uploaded every file to ${PLACES// /, } at once in ${SECONDS}s."
 
       # What every place now holds - in a dry run, what each would - for the
-      # virtual Mac to check each copy against: every file's name and sha256,
+      # two checks after it to hold each copy to: every file's name and sha256,
       # the zip, disk image, Windows installer and Windows app zip first, then
       # the Linux files in publishing order.
       - name: List what every place holds
@@ -2785,7 +2787,7 @@ jobs:
             echo "The signing job's handoff: $HANDOFF."
             for stage in $GATES; do echo "- ${stage%%=*}: ${stage#*=}"; done
             [[ -z "$PLACES" ]] || echo "Uploaded to $PLACES at once in ${UPLOAD_SECONDS}s."
-            echo 'Nothing switched here: the casks, update files and feeds move only once the virtual Mac checked every copy.'
+            echo 'Nothing switched here: the casks, update files and feeds move only once the virtual Mac and the hosted check passed every copy.'
           } >> "$GITHUB_STEP_SUMMARY"
 
   # The copies that need no Mac (INF-17887's plan): every file on every place
@@ -2907,8 +2909,9 @@ jobs:
         # One word per place, split on purpose.
         run: .release-tooling/scripts/fetch-back-copies.sh other $PLACES
 
-      # Named by this attempt, so the publication job never takes an earlier
-      # attempt's list for this one's (scripts/release-zip.mjs).
+      # Named by this attempt, since an attempt cannot replace another's
+      # artifact; the publication job takes the one made since this job
+      # started (scripts/release-zip.mjs).
       - name: Keep the list of checked copies
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -3082,8 +3085,8 @@ jobs:
         run: .release-tooling/scripts/fetch-back-copies.sh mac $PLACES
 
       # The other_copies job's list of what it checked, which it keeps only
-      # once every copy passed. This reads the run until that job's own
-      # attempt listed it, and fails once the job ended without it.
+      # once every copy passed. This reads the run until that job's latest
+      # execution listed it, and fails once the job ended without it.
       - name: Wait until every other copy passed its check
         id: other-copies
         if: ${{ needs.resolve.outputs.dry_run == 'false' }}

@@ -183,10 +183,10 @@ class CardPartsPicturesTest(private val look: Look) : PhoneScreenFixture() {
         until { computer.answer(MergeCardFixture.cards); shows("card-back") && !cardShows("card-title") }
         if (english) {
             assertEquals("Written by ${MergeCardFixture.SURVEY_LABEL}", wordsOf("thread-contributor", face = false))
-            assertEquals("settings\u20031 value\n▸", wordsOf("thread-settings", face = false))
+            assertEquals("Settings\u20031 value\n▸", wordsOf("thread-settings", face = false))
         }
         shot("back")
-        compose.onNodeWithTag("thread-settings-toggle").performClick()
+        compose.onNodeWithTag("thread-settings-toggle").performScrollTo().performClick()
         until { shows("thread-settings-rows") }
         if (english) assertEquals("tides  The evening tide", wordsOf("thread-settings-rows", face = false))
         shot("back-settings")

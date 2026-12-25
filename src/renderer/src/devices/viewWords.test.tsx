@@ -72,18 +72,18 @@ describe("controlling another Mac", () => {
     });
     expect(topLine(PRO, "replay", NOW)).toMatchObject({
       tone: "ring",
-      tail: "· catching up",
+      tail: "catching up",
       freshness: "catching-up",
     });
     expect(topLine(PRO, "reload", NOW)).toMatchObject({
-      tail: "· catching up",
+      tail: "catching up",
       freshness: "catching-up",
     });
     expect(topLine({ ...PRO, contact: "reaching" }, null, NOW)).toMatchObject({
       tail: null,
       freshness: "reaching",
     });
-    expect(topLine({ ...PRO, readOnly: "newer-there" }, null, NOW).tail).toBe("· read only");
+    expect(topLine({ ...PRO, readOnly: "newer-there" }, null, NOW).tail).toBe("read only");
     const today = topLine(AWAY, null, NOW);
     expect(today).toMatchObject({ tail: "is out of reach since", freshness: "out-of-reach" });
     expect(today.when).not.toMatch(/Oct/);

@@ -76,7 +76,7 @@ export function QuotaMeter({
             flexShrink: 0,
           }}
         >
-          {sentenceCase(label)}
+          {label && sentenceCase(label)}
         </span>
         <span
           style={{

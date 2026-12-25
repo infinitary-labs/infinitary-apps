@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readCatalogs } from "../../../scripts/generate-messages.ts";
+import { readCatalogs } from "../scripts/generate-messages";
 
-// The ask (INF-17766, candidates 1 and 3): small labels read in sentence
+// The ask: small labels read in sentence
 // case, and space sets facts apart across the whole app, in every language.
 
 /**

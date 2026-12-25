@@ -573,7 +573,7 @@ describe("the shared task facts", () => {
     );
     expect(facts.delivery?.checks).toMatchObject({
       dot: "idle",
-      words: "waiting for its batch · 2 passed",
+      words: "waiting for its batch\u20032 passed",
       state: "waiting for its batch",
       span: null,
     });
@@ -602,7 +602,7 @@ describe("the shared task facts", () => {
     );
     expect(facts.delivery?.checks).toMatchObject({
       dot: "running",
-      words: "waiting for its batch · 1 passed · 1 running",
+      words: "waiting for its batch\u20031 passed\u20031 running",
       state: "running",
     });
   });

@@ -3,14 +3,13 @@ import type {
   PanelKnowledgeDirections,
   PanelKnowledgeFindings,
 } from "@infinitary/contracts";
-import { Button, focusWithRing } from "@infinitary/ui";
+import { Button, FACT_GAP, focusWithRing } from "@infinitary/ui";
 import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useRef } from "react";
 import * as m from "./messages.generated";
 import type { Filter, Selection } from "./place";
 import {
   directionOrigin,
   directionScopeName,
-  FACT_GAP,
   rangeOf,
   STANDING_WORDS,
   standingWarns,

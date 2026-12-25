@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { findSignedZip, SIGNING_JOB, zipArtifactName } from "../scripts/release-zip.mjs";
+import {
+  findOtherCopies,
+  findSignedZip,
+  OTHER_COPIES_JOB,
+  otherCopiesArtifactName,
+  SIGNING_JOB,
+  zipArtifactName,
+} from "../scripts/release-zip.mjs";
 import { loadYamlFile, workflowString } from "./helpers/releaseWorkflows";
 
 /**
@@ -14,9 +21,9 @@ type Job = { name: string; status: string; conclusion: string | null; run_attemp
 type Artifact = { id: number; name: string; expired: boolean };
 type Reading = { jobs: Job[]; artifacts: Artifact[] };
 
-type Step = { id?: string; run?: string };
+type Step = { id?: string; name?: string; run?: string; with?: Record<string, string> };
 const release = loadYamlFile(".github/workflows/release.yml") as {
-  jobs: { release: { name: string; steps: Step[] } };
+  jobs: Record<"release" | "other_copies", { name: string; steps: Step[] }>;
 };
 const signingName = workflowString(String(release.jobs.release.name), {
   needs: { resolve: { outputs: { trigger: "Automatic alpha" } } },
@@ -35,7 +42,7 @@ const linux: Job = {
 };
 
 /** Runs the finder over `readings`, one per read of the run, the last one repeated. */
-async function find(readings: Reading[]) {
+async function find(readings: Reading[], finder: typeof findSignedZip = findSignedZip) {
   const asked: string[] = [];
   const pauses: number[] = [];
   const lines: string[] = [];
@@ -61,7 +68,7 @@ async function find(readings: Reading[]) {
       return reading().artifacts.filter((artifact) => artifact.name === parameters.name);
     },
   };
-  const result = findSignedZip({
+  const result = finder({
     github,
     repo: { owner: "infinitary-labs", repo: "infinitary-apps" },
     runId: 47240127936,
@@ -131,5 +138,65 @@ describe("finding the signing job's checked zip", () => {
     await expect(found.result).rejects.toThrow(
       "The signing job ended cancelled in attempt 2 with no release-handoff-2-zip listed.",
     );
+  });
+});
+
+/**
+ * INF-17887's plan ("no cask, old cask or feed moves until both checks pass"):
+ * the publication job's Mac reads the run for the hosted check's list, which
+ * that check keeps only once every copy passed.
+ */
+describe("finding the hosted check's list of copies", () => {
+  const { name, steps } = release.jobs.other_copies;
+  const checkName = workflowString(String(name), {
+    needs: { resolve: { outputs: { trigger: "Requested stable" } } },
+  });
+
+  it("reads the check by the name release.yml gives it, and keeps its list last", () => {
+    expect(checkName).toBe(`Requested stable · ${OTHER_COPIES_JOB}`);
+    const last = steps.at(-1);
+    expect(workflowString(last?.with?.name ?? "", { github: { run_attempt: "2" } })).toBe(
+      otherCopiesArtifactName(2),
+    );
+  });
+
+  // Formal verification, a bounded check: every state GitHub gives a job, with
+  // no list, this attempt's, an earlier attempt's and an expired one.
+  it("answers only a list the check's own latest attempt kept, whatever state the run is in", async () => {
+    const states = [
+      ...["queued", "in_progress", "waiting", "pending"].map((status) => [status, null] as const),
+      ...[
+        "success",
+        "failure",
+        "cancelled",
+        "skipped",
+        "timed_out",
+        "neutral",
+        "action_required",
+        "startup_failure",
+      ].map((conclusion) => ["completed", conclusion] as const),
+    ];
+    const lists: [Artifact[], boolean][] = [
+      [[], false],
+      [[{ id: 1, name: "other-copies-2", expired: false }], true],
+      [[{ id: 1, name: "other-copies-1", expired: false }], false],
+      [[{ id: 1, name: "other-copies-2", expired: true }], false],
+    ];
+    for (const [status, conclusion] of states)
+      for (const [artifacts, whole] of lists) {
+        const job = { name: checkName, status, conclusion, run_attempt: 2 };
+        const found = await find(
+          [{ jobs: [signing("completed", "success", 2), job], artifacts }],
+          findOtherCopies,
+        );
+        const label = `${status} ${conclusion} ${JSON.stringify(artifacts)}`;
+        if (whole) await expect(found.result, label).resolves.toBe(1);
+        else
+          await expect(found.result, label).rejects.toThrow(
+            status === "completed"
+              ? `The hosted check ended ${conclusion} in attempt 2`
+              : "still reading",
+          );
+      }
   });
 });

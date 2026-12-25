@@ -1449,6 +1449,35 @@ jobs:
         id: packaged-notes
         run: node scripts/release-notes.ts verify-package --catalog "dist/mac-universal/$APP_NAME/Contents/Resources/release-notes.json" --version "$VERSION" --source "$SOURCE_COMMIT"
 
+      # Apple's wait overlaps the app's own checks: the archive, its upload and
+      # the wait run in the background from here, and only read the app. The
+      # ticket is written into the app, so it waits for the Notarize step,
+      # which runs once the next four checks and Apple all passed.
+      - name: Start the app's notarization beside its checks
+        id: notary-start
+        env:
+          APPLE_API_KEY: ${{ steps.asc-key.outputs.key_path }}
+          APPLE_API_KEY_ID: ${{ secrets[format('{0}APP_STORE_CONNECT_KEY_ID', needs.resolve.outputs.signing_secrets)] }}
+          APPLE_API_ISSUER: ${{ secrets[format('{0}APP_STORE_CONNECT_ISSUER_ID', needs.resolve.outputs.signing_secrets)] }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/notary"
+          rm -rf "$WORK" && mkdir -p "$WORK"
+          cat > "$WORK/submit.sh" <<'SH'
+          set -euo pipefail
+          ditto -c -k --sequesterRsrc --keepParent "dist/mac-universal/$APP_NAME" "$RUNNER_TEMP/notary/notarize.zip"
+          node .release-tooling/scripts/notarize.ts "$RUNNER_TEMP/notary/notarize.zip" "dist/mac-universal/$APP_NAME" "$RUNNER_TEMP/notary/app.json" --accept-only
+          SH
+          (
+            STATUS=0
+            bash --noprofile --norc "$WORK/submit.sh" </dev/null >"$WORK/log" 2>&1 || STATUS=$?
+            echo "$STATUS" > "$WORK/status"
+          ) </dev/null >/dev/null 2>&1 &
+          {
+            echo "pid=$!"
+            echo "work=$WORK"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Verify the signed app
         id: signed-app
         run: scripts/verify-app.sh "dist/mac-universal/$APP_NAME" --signed
@@ -1473,7 +1502,24 @@ jobs:
         id: work-mode
         run: scripts/check-helper.sh "dist/mac-universal/$APP_NAME"
 
-      # Notarize the exact bundle, then staple and validate its ticket. A
+      - name: Wait for Apple to accept the app
+        id: notary-wait
+        env:
+          BESIDE_PID: ${{ steps.notary-start.outputs.pid }}
+          WORK: ${{ steps.notary-start.outputs.work }}
+          WHAT: The app's notarization
+        run: &wait-beside |
+          set -euo pipefail
+          while [[ ! -s "$WORK/status" ]] && kill -0 "$BESIDE_PID" 2>/dev/null; do sleep 2; done
+          cat "$WORK/log"
+          STATUS="$(cat "$WORK/status" 2>/dev/null || true)"
+          if [[ "$STATUS" != 0 ]]; then
+            echo "::error title=$WHAT failed::$WHAT ended with status ${STATUS:-unknown}; its log is above." >&2
+            exit 1
+          fi
+
+      # The submission Apple accepted, read again from its journal, then its
+      # ticket stapled to the exact bundle that was checked and validated. A
       # dropped connection to Apple does not end the release: an upload it
       # broke off is uploaded again, and status reads and stapling are retried
       # (scripts/notarize.ts; alpha run 43170881035 lost its disk image's
@@ -1486,8 +1532,6 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets[format('{0}APP_STORE_CONNECT_ISSUER_ID', needs.resolve.outputs.signing_secrets)] }}
         run: |
           set -euo pipefail
-          rm -rf "$RUNNER_TEMP/notary" && mkdir -p "$RUNNER_TEMP/notary"
-          ditto -c -k --sequesterRsrc --keepParent "dist/mac-universal/$APP_NAME" "$RUNNER_TEMP/notary/notarize.zip"
           node .release-tooling/scripts/notarize.ts "$RUNNER_TEMP/notary/notarize.zip" "dist/mac-universal/$APP_NAME" "$RUNNER_TEMP/notary/app.json"
 
       - name: Build the distribution zip
@@ -1650,17 +1694,10 @@ jobs:
         id: dmg-done
         if: ${{ steps.dmg.outcome == 'success' }}
         env:
-          DMG_PID: ${{ steps.dmg.outputs.pid }}
+          BESIDE_PID: ${{ steps.dmg.outputs.pid }}
           WORK: ${{ steps.dmg.outputs.work }}
-        run: |
-          set -euo pipefail
-          while [[ ! -s "$WORK/status" ]] && kill -0 "$DMG_PID" 2>/dev/null; do sleep 2; done
-          cat "$WORK/log"
-          STATUS="$(cat "$WORK/status" 2>/dev/null || true)"
-          if [[ "$STATUS" != 0 ]]; then
-            echo "::error title=The disk image failed::Building, signing, notarizing or checking the disk image ended with status ${STATUS:-unknown}; its log is above." >&2
-            exit 1
-          fi
+          WHAT: The disk image
+        run: *wait-beside
 
       # The disk image is the key's last reader. Runs after a failure or a
       # cancel too, and names the key's folder itself rather than the restore
@@ -1751,7 +1788,8 @@ jobs:
             build=${{ steps.build.outcome }} package=${{ steps.package.outcome }}
             packaged-notes=${{ steps.packaged-notes.outcome }} signed-app=${{ steps.signed-app.outcome }}
             launch=${{ steps.launch.outcome }} data-folder=${{ steps.data-folder.outcome }}
-            work-mode=${{ steps.work-mode.outcome }} notarize=${{ steps.notarize.outcome }}
+            work-mode=${{ steps.work-mode.outcome }} notary-start=${{ steps.notary-start.outcome }}
+            notary-wait=${{ steps.notary-wait.outcome }} notarize=${{ steps.notarize.outcome }}
             zip=${{ steps.zip.outcome }} checksum=${{ steps.checksum.outcome }}
             zip-build=${{ steps.zip-build.outcome }} read-record=${{ steps.recorded.outcome }}
             dmg=${{ steps.dmg.outcome }} dmg-done=${{ steps.dmg-done.outcome }}
@@ -2133,16 +2171,43 @@ jobs:
         with:
           node-version: 24
 
-      # By the immutable id the signing job recorded, never by a name a later
-      # attempt could reuse. The download fails on an archive whose digest
-      # differs from the one GitHub recorded at upload; the next step is
-      # still the gate, holding the files to the signing job's manifest.
-      - name: Fetch the checked files
+      # The signing job's two artifacts, both chips' Linux packages and the
+      # Windows installer, five in all, which the action fetches at once (one
+      # after another they took 3.7 minutes of run 51739517855). Each by the
+      # immutable id its own job recorded, never by a name a later attempt
+      # could reuse. The download fails on an archive whose digest differs
+      # from the one GitHub recorded at upload; the steps below are still the
+      # gates, holding each set to its own job's list.
+      - id: fetch
+        name: Fetch the checked files
+        timeout-minutes: 10
+        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          artifact-ids: ${{ needs.release.outputs.handoff_id }}
-          path: ${{ runner.temp }}/handoff-download
-          merge-multiple: true
+        with: &checked-files
+          artifact-ids: ${{ needs.release.outputs.handoff_id }},${{ needs.linux.outputs.artifact_id }},${{ needs.linux.outputs.artifact_id_arm64 }},${{ needs.windows.outputs.artifact_id }}
+          path: ${{ runner.temp }}/checked-files
+      - id: fetch-again
+        name: Fetch the checked files again
+        if: ${{ steps.fetch.outcome == 'failure' }}
+        timeout-minutes: 10
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: *checked-files
+
+      # Each artifact arrives in a folder of its own name; the gates below read
+      # the folders these moves make. A set that did not arrive is left for its
+      # own gate to refuse, or for the Linux packages' to fetch.
+      - name: Lay out the checked files
+        run: |
+          set -euo pipefail
+          FROM="$RUNNER_TEMP/checked-files"
+          mkdir -p "$RUNNER_TEMP/handoff-download"
+          for DIR in "$FROM"/release-handoff-*; do
+            [[ ! -d "$DIR" ]] || mv "$DIR"/* "$RUNNER_TEMP/handoff-download/"
+          done
+          place() { [[ ! -d "$FROM/$1" ]] || mv "$FROM/$1" "$RUNNER_TEMP/$2"; }
+          place linux-packages linux-packages-x64
+          place linux-packages-arm64 linux-packages-arm64
+          place windows-installer windows-download
 
       # Before any effect: the manifest is the one the signing job recorded,
       # it names this run, an attempt no later than this one, this workflow
@@ -2260,8 +2325,9 @@ jobs:
       # chip's copy is checked against the linux job's SHA256SUMS before
       # anything renders or publishes it; a damaged copy is fetched once more,
       # and a second fails the job naming each file (.github/actions/linux-packages).
-      # A fetch gets ten minutes and a slow or failed one is tried once more
-      # from the start, as a check job's is (linux-packages.yml).
+      # The first copy is the one fetched above. A fetch gets ten minutes and a
+      # slow or failed one is tried once more from the start, as a check job's
+      # is (linux-packages.yml).
       - id: packages
         name: Fetch the Linux x64 packages
         timeout-minutes: 10
@@ -2270,6 +2336,7 @@ jobs:
         with: &upload-packages
           sums: ${{ needs.linux.outputs.sums }}
           path: ${{ runner.temp }}/linux-packages-x64
+          fetched: ${{ steps.fetch.outputs.download-path || steps.fetch-again.outputs.download-path }}
       - name: Fetch the Linux x64 packages again
         if: steps.packages.outcome == 'failure'
         timeout-minutes: 10
@@ -2284,6 +2351,7 @@ jobs:
           artifact-name: linux-packages-arm64
           sums: ${{ needs.linux.outputs.sums_arm64 }}
           path: ${{ runner.temp }}/linux-packages-arm64
+          fetched: ${{ steps.fetch.outputs.download-path || steps.fetch-again.outputs.download-path }}
       - name: Fetch the Linux arm64 packages again
         if: steps.packages-arm64.outcome == 'failure'
         timeout-minutes: 10
@@ -2295,11 +2363,6 @@ jobs:
       # (docs/windows.md): checked against the build's own SHA256SUMS, carried
       # as a job output so it never trusts a list from the same download,
       # before anything publishes either file.
-      - name: Fetch the Windows installer
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: windows-installer
-          path: ${{ runner.temp }}/windows-download
       - name: Check the Windows installer
         id: windows-file
         env:
@@ -2725,17 +2788,149 @@ jobs:
             echo 'Nothing switched here: the casks, update files and feeds move only once the virtual Mac checked every copy.'
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # The copies that need no Mac (INF-17887's plan): every file on every place
+  # but the Mac zip and disk image the publication job gates, the old tap's
+  # Mac zip included, fetched back on a machine GitHub hosts beside that job.
+  # Each is checked against its sidecar and the upload job's list, as there.
+  # It hands over its list of checked copies and the Linux release's manifest
+  # only once every one passed, and the publication job switches nothing
+  # without them. Its one key is a token that only reads the record: no tap's
+  # token, no storage key. A dry run has no published copies to fetch.
+  other_copies:
+    name: ${{ format('{0} · Check every copy that needs no Mac (Linux)', needs.resolve.outputs.trigger) }}
+    needs: [resolve, notes, verify, mac-retry, linux, windows, phone, release, update, signed-installer, upload]
+    if: ${{ always() && !cancelled() && needs.resolve.outputs.dry_run == 'false' && needs.upload.result == 'success' && needs.resolve.result == 'success' && (needs.resolve.outputs.installer_source == '' || needs.signed-installer.result == 'success') && needs.notes.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.phone.result == 'success' && needs.release.result == 'success' && ((needs.resolve.outputs.verify_required == 'true' && (needs.verify.result == 'success' || needs.mac-retry.result == 'success' || (needs.resolve.outputs.main_journeys == 'true' && needs.verify.result == 'skipped')) && needs.update.result == 'success') || (needs.resolve.outputs.verify_required == 'false' && needs.verify.result == 'skipped' && needs.update.result == 'skipped')) }}
+    # A release's Linux jobs run on GitHub's hosted machines (docs/testing.md, "A release's hosted machines").
+    runs-on: ubuntu-24.04
+    # The publication job's own limit, whose wait for this job it bounds.
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      DRY_RUN: ${{ needs.resolve.outputs.dry_run }}
+      VERSION: ${{ needs.resolve.outputs.version }}
+      TAG_NAME: ${{ needs.resolve.outputs.tag_name }}
+      DMG_NAME: Infinitary-${{ needs.resolve.outputs.version }}-mac-universal.dmg
+      ZIP_NAME: ${{ needs.resolve.outputs.zip_name }}
+      WINDOWS_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
+      WINDOWS_ZIP_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64.zip
+      DOWNLOAD_URL: ${{ needs.resolve.outputs.download_base }}releases/${{ needs.resolve.outputs.tag_name }}/${{ needs.resolve.outputs.zip_name }}
+    steps:
+      # The source's own Linux renderer and its templates.
+      - id: checkout
+        name: Checkout the source commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        with: &other-copies-checkout
+          ref: ${{ needs.resolve.outputs.source_commit }}
+          persist-credentials: false
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Checkout the source commit again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: *other-copies-checkout
+      - id: tooling
+        name: Check out the workflow's own fetch-back
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        with: &other-copies-tooling
+          ref: ${{ github.sha }}
+          path: .release-tooling
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch-without-credential.sh
+            scripts/fetch-back-copies.sh
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out the workflow's own fetch-back again
+        if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: *other-copies-tooling
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+
+      # What every copy must be, before anything is fetched: the upload job's
+      # list of names and checksums, whose zip is the one the signing job
+      # checked and which holds a disk image exactly when one was built.
+      - name: Write down what every copy must be
+        id: other-expected
+        env: &expected-copies-env
+          FILES: ${{ needs.upload.outputs.files }}
+          ZIP_SHA256: ${{ needs.release.outputs.sha256 }}
+          DIRECT: ${{ needs.release.outputs.direct }}
+        run: &expected-copies |
+          node --input-type=module <<'JS'
+          import { mkdirSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const env = process.env;
+          const fail = (message) => { throw new Error(`Refusing the upload job's list: ${message}`); };
+          let files;
+          try { files = JSON.parse(env.FILES ?? ''); } catch { fail('it is not a list'); }
+          if (!files || typeof files !== 'object' || Array.isArray(files)) fail('it is not a list');
+          for (const [name, sha256] of Object.entries(files)) {
+            if (!/^[A-Za-z0-9][A-Za-z0-9._+-]*$/.test(name) || /\.sha256$/.test(name)) fail(`${JSON.stringify(name)} is not a file name`);
+            if (!/^[0-9a-f]{64}$/.test(sha256)) fail(`${name}'s checksum is not a sha256`);
+          }
+          if (files[env.ZIP_NAME] !== env.ZIP_SHA256) fail(`its ${env.ZIP_NAME} is ${files[env.ZIP_NAME]}, not the ${env.ZIP_SHA256} the signing job checked`);
+          const wantsDmg = env.DRY_RUN === 'true' || env.DIRECT === 'true';
+          if ((env.DMG_NAME in files) !== wantsDmg) fail(`it ${wantsDmg ? 'lacks' : 'holds'} ${env.DMG_NAME}`);
+          const windows = Object.keys(files).filter((name) => name.endsWith('.exe') || name === env.WINDOWS_ZIP_NAME).sort();
+          const wanted = [env.WINDOWS_NAME, env.WINDOWS_ZIP_NAME].filter(Boolean).sort();
+          if (JSON.stringify(windows) !== JSON.stringify(wanted)) fail(`it holds Windows files ${JSON.stringify(windows)}`);
+          const linux = Object.keys(files).filter((name) => name !== env.ZIP_NAME && name !== env.DMG_NAME && name !== env.WINDOWS_NAME && name !== env.WINDOWS_ZIP_NAME);
+          if (!linux.includes('SHA256SUMS')) fail('it holds no Linux files');
+          const dir = join(env.RUNNER_TEMP, 'expected');
+          mkdirSync(dir, { recursive: true });
+          writeFileSync(join(dir, 'files.sha256'), Object.entries(files).map(([name, sha256]) => `${sha256}  ${name}\n`).join(''));
+          writeFileSync(join(dir, 'linux.txt'), linux.map((name) => `${name}\n`).join(''));
+          console.log(`Every copy must be one of ${Object.keys(files).length} files.`);
+          JS
+          cat "$RUNNER_TEMP/expected/files.sha256"
+
+      - name: Fetch back and check every other copy at once
+        id: other-fetch-back
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RECIPE_HOST: ${{ needs.release.outputs.direct == 'true' && 'downloads' || 'tap' }}
+          TAP_DOWNLOAD_URL: ${{ needs.resolve.outputs.download_url }}
+          OLD_DOWNLOAD_URL: ${{ needs.resolve.outputs.old_download_url }}
+          PLACES: &every-place record${{ needs.release.outputs.direct == 'true' && ' cloudflare' || '' }} tap${{ needs.resolve.outputs.old_cask == 'true' && ' old-tap' || '' }}
+        # One word per place, split on purpose.
+        run: .release-tooling/scripts/fetch-back-copies.sh other $PLACES
+
+      # Named by this attempt, so the publication job never takes an earlier
+      # attempt's list for this one's (scripts/release-zip.mjs).
+      - name: Keep the list of checked copies
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: other-copies-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/other-copies
+          if-no-files-found: error
+          retention-days: 7
+
   # The checks and the switches (INF-1716; INF-2498's plan, piece 2), in one
   # disposable virtual Mac from the placement service's existing pool, so
   # the real Mac is free once the disk image passes its check. It starts
   # once the upload job put every file on every place, and uploads nothing:
-  # it downloads each copy from each place - the record with a token that
-  # only reads, Cloudflare and both taps with none, as a person, Homebrew and
-  # the app's updater do - and checks every copy byte for byte against the
-  # upload job's list, and the zip against the one the signing job checked.
+  # it downloads the Mac zip and disk image from each place - the record with
+  # a token that only reads, Cloudflare and the tap with none, as a person,
+  # Homebrew and the app's updater do - and checks each byte for byte against
+  # the upload job's list, and the zip against the one the signing job checked.
   # Every Mac check runs again on what came back - signature, Gatekeeper,
   # launch and version, the disk image against the zip - never replaced by
-  # a checksum. Only once every copy passed do the casks, update files and
+  # a checksum. The other_copies job beside it fetches every other copy. This
+  # job reads the run for that job's result rather than needing it, so neither
+  # check waits for the other to start. Only once both passed and together
+  # named every copy on every place do the casks, update files and
   # feeds switch, each step with its own key. It holds no Apple signing
   # material. It waits for a free place when both are busy; it never falls
   # back to the real Mac. Rerunning only this job checks and switches again
@@ -2820,6 +3015,9 @@ jobs:
             .github/actions/electron-download/
             scripts/fetch-without-credential.sh
             scripts/fetch-back-copies.sh
+            scripts/release-zip.mjs
+            scripts/ci-job-names.mjs
+            scripts/github-patience.mjs
             scripts/publish-feeds.sh
             scripts/publish-storage-feeds.ts
             scripts/release-feeds.ts
@@ -2861,64 +3059,57 @@ jobs:
       # checked and which holds a disk image exactly when one was built.
       - name: Write down what every copy must be
         id: expected
-        env:
-          FILES: ${{ needs.upload.outputs.files }}
-          ZIP_SHA256: ${{ needs.release.outputs.sha256 }}
-          DIRECT: ${{ needs.release.outputs.direct }}
-        run: |
-          node --input-type=module <<'JS'
-          import { mkdirSync, writeFileSync } from 'node:fs';
-          import { join } from 'node:path';
-          const env = process.env;
-          const fail = (message) => { throw new Error(`Refusing the upload job's list: ${message}`); };
-          let files;
-          try { files = JSON.parse(env.FILES ?? ''); } catch { fail('it is not a list'); }
-          if (!files || typeof files !== 'object' || Array.isArray(files)) fail('it is not a list');
-          for (const [name, sha256] of Object.entries(files)) {
-            if (!/^[A-Za-z0-9][A-Za-z0-9._+-]*$/.test(name) || /\.sha256$/.test(name)) fail(`${JSON.stringify(name)} is not a file name`);
-            if (!/^[0-9a-f]{64}$/.test(sha256)) fail(`${name}'s checksum is not a sha256`);
-          }
-          if (files[env.ZIP_NAME] !== env.ZIP_SHA256) fail(`its ${env.ZIP_NAME} is ${files[env.ZIP_NAME]}, not the ${env.ZIP_SHA256} the signing job checked`);
-          const wantsDmg = env.DRY_RUN === 'true' || env.DIRECT === 'true';
-          if ((env.DMG_NAME in files) !== wantsDmg) fail(`it ${wantsDmg ? 'lacks' : 'holds'} ${env.DMG_NAME}`);
-          const windows = Object.keys(files).filter((name) => name.endsWith('.exe') || name === env.WINDOWS_ZIP_NAME).sort();
-          const wanted = [env.WINDOWS_NAME, env.WINDOWS_ZIP_NAME].filter(Boolean).sort();
-          if (JSON.stringify(windows) !== JSON.stringify(wanted)) fail(`it holds Windows files ${JSON.stringify(windows)}`);
-          const linux = Object.keys(files).filter((name) => name !== env.ZIP_NAME && name !== env.DMG_NAME && name !== env.WINDOWS_NAME && name !== env.WINDOWS_ZIP_NAME);
-          if (!linux.includes('SHA256SUMS')) fail('it holds no Linux files');
-          const dir = join(env.RUNNER_TEMP, 'expected');
-          mkdirSync(dir, { recursive: true });
-          writeFileSync(join(dir, 'files.sha256'), Object.entries(files).map(([name, sha256]) => `${sha256}  ${name}\n`).join(''));
-          writeFileSync(join(dir, 'linux.txt'), linux.map((name) => `${name}\n`).join(''));
-          console.log(`Every copy must be one of ${Object.keys(files).length} files.`);
-          JS
-          cat "$RUNNER_TEMP/expected/files.sha256"
+        env: *expected-copies-env
+        run: *expected-copies
 
-      # Every place's copies, fetched back and checked at once (INF-4347's
-      # review: one after another they took about nine minutes, the record's
-      # alone over three): the record's with a token that only reads - the
-      # product repository is private - and Cloudflare's, the tap's and
-      # Firstmate 3000's with none, the unauthenticated GET a person, the
-      # updater and Homebrew perform, so a private, missing or altered asset
-      # fails the release before any cask or feed learns of it. Each copy is
-      # checked against its sidecar and the upload job's list, with the full
-      # gate run again on what came back, and the
-      # Linux release is laid out from the record's copies: the recipes
-      # rendered again from the fetched packages must be the ones fetched, and
-      # give the manifest the tap writer and the feeds read. The workflow's
-      # own scripts/fetch-back-copies.sh holds the checks; only its record
-      # check is handed the token.
-      - name: Fetch back and check every place's copies at once
+      # Every place's Mac zip and disk image, fetched back and checked at once
+      # (INF-4347's review): the record's with a token that only reads, and
+      # Cloudflare's and the tap's with none, the unauthenticated GET a person,
+      # the updater and Homebrew perform, so a private, missing or altered
+      # asset fails the release before any cask or feed learns of it. Each
+      # copy is checked against its sidecar and the upload job's list, with
+      # the full gate run again on what came back. The workflow's own
+      # scripts/fetch-back-copies.sh holds the checks, for the other_copies
+      # job too; only its record check is handed the token.
+      - name: Fetch back and check every place's Mac copies at once
         id: fetch-back
         if: ${{ needs.resolve.outputs.dry_run == 'false' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RECIPE_HOST: ${{ needs.release.outputs.direct == 'true' && 'downloads' || 'tap' }}
           TAP_DOWNLOAD_URL: ${{ needs.resolve.outputs.download_url }}
-          OLD_DOWNLOAD_URL: ${{ needs.resolve.outputs.old_download_url }}
-          PLACES: record${{ needs.release.outputs.direct == 'true' && ' cloudflare' || '' }} tap${{ needs.resolve.outputs.old_cask == 'true' && ' old-tap' || '' }}
+          PLACES: record${{ needs.release.outputs.direct == 'true' && ' cloudflare' || '' }} tap
         # One word per place, split on purpose.
-        run: .release-tooling/scripts/fetch-back-copies.sh $PLACES
+        run: .release-tooling/scripts/fetch-back-copies.sh mac $PLACES
+
+      # The other_copies job's list of what it checked, which it keeps only
+      # once every copy passed. This reads the run until that job's own
+      # attempt listed it, and fails once the job ended without it.
+      - name: Wait until every other copy passed its check
+        id: other-copies
+        if: ${{ needs.resolve.outputs.dry_run == 'false' }}
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const {pathToFileURL} = require('node:url');
+            const tooling = `${process.env.GITHUB_WORKSPACE}/.release-tooling/scripts`;
+            const {findOtherCopies} = await import(pathToFileURL(`${tooling}/release-zip.mjs`).href);
+            const {waitOutGitHub} = await import(pathToFileURL(`${tooling}/github-patience.mjs`).href);
+            waitOutGitHub(github, {log: core.info});
+            core.setOutput('id', String(await findOtherCopies({github, repo: context.repo, runId: context.runId, log: core.info})));
+      # Beside the list, the Linux release's manifest, which the tap writer
+      # and the feeds read, laid out from the record's copies.
+      - name: Fetch what the other machine checked
+        if: ${{ needs.resolve.outputs.dry_run == 'false' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ steps.other-copies.outputs.id }}
+          path: ${{ runner.temp }}/linux-release
+      - name: Require every copy on every place checked
+        id: every-copy
+        if: ${{ needs.resolve.outputs.dry_run == 'false' }}
+        env:
+          PLACES: *every-place
+        run: .release-tooling/scripts/fetch-back-copies.sh complete $PLACES
 
       # Only after every copy on every place was fetched back and checked:
       # the casks of every channel that moves, infinitary-updates.json and
@@ -2942,7 +3133,7 @@ jobs:
       # The old-cask switch, once the tap commit above is pushed: Firstmate
       # 3000's cask and update files moved, in one commit on that tap, to the
       # same bytes under the tag an installed Firstmate 3000 accepts, which
-      # were fetched back above as Homebrew and that app fetch them. Only for
+      # were fetched back beside this job as Homebrew and that app fetch them. Only for
       # a channel packaging/old-cask-switch.json lists.
       - name: Switch Firstmate 3000's cask to Infinitary
         id: old-tap
@@ -2959,6 +3150,8 @@ jobs:
           TAP_URL="https://github.com/$OLD_TAP_REPO.git" WORK="$RUNNER_TEMP/old-tap-publication" \
             scripts/publish-tap.sh live | tee "$RUNNER_TEMP/old-tap-result.txt"
 
+      # The Windows files' checksums and sizes come from the other machine's
+      # list, since their bytes were checked there.
       - name: Advance the verified public feeds atomically
         id: feeds
         if: ${{ needs.resolve.outputs.dry_run == 'false' && needs.release.outputs.direct == 'true' }}
@@ -2971,8 +3164,7 @@ jobs:
           set -euo pipefail
           cp packaging/release-source.json .release-tooling/packaging/
           DIST_ZIP="$RUNNER_TEMP/public-verify/$ZIP_NAME" DIST_DMG="$RUNNER_TEMP/public-verify/$DMG_NAME" \
-          DIST_WINDOWS="${WINDOWS_NAME:+$RUNNER_TEMP/public-verify/$WINDOWS_NAME}" \
-          DIST_WINDOWS_ZIP="${WINDOWS_ZIP_NAME:+$RUNNER_TEMP/public-verify/$WINDOWS_ZIP_NAME}" \
+          DIST_WINDOWS="$WINDOWS_NAME" DIST_WINDOWS_ZIP="$WINDOWS_ZIP_NAME" CHECKED_COPIES="$RUNNER_TEMP/linux-release/checked.txt" \
           LINUX_MANIFEST="$RUNNER_TEMP/linux-release/manifest.json" WORK="$RUNNER_TEMP/release-feeds" \
             .release-tooling/scripts/publish-feeds.sh live
 
@@ -3134,7 +3326,7 @@ jobs:
             recorded-fetch-back=${{ steps.fetch-back.outputs.record || 'skipped' }}
             public-fetch-back=${{ steps.fetch-back.outputs.cloudflare || 'skipped' }}
             homebrew-fetch-back=${{ steps.fetch-back.outputs.tap || 'skipped' }}
-            old-public-fetch-back=${{ steps.fetch-back.outputs.old-tap || 'skipped' }}
+            other-copies=${{ steps.other-copies.outcome }} every-copy=${{ steps.every-copy.outcome }}
             tap=${{ steps.tap.outcome }} old-tap=${{ steps.old-tap.outcome }}
             feeds=${{ steps.feeds.outcome }}
             rehearsal-files=${{ steps.rehearsal-files.outcome }}
@@ -3174,7 +3366,7 @@ jobs:
   # for it adds at most two of its half-minute readings.
   published:
     name: ${{ format('{0} · Fail a release that skipped its publication', needs.resolve.outputs.trigger) }}
-    needs: [resolve, notes, verify, read-mac-retry, mac-retry, live-catalog, linux, share-page, windows, play, phone, release, zip, update, signed-installer, watch, stop, upload, publish]
+    needs: [resolve, notes, verify, read-mac-retry, mac-retry, live-catalog, linux, share-page, windows, play, phone, release, zip, update, signed-installer, watch, stop, upload, other_copies, publish]
     if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.resolve.outputs.skip != 'true' && needs.publish.result != 'success' && !contains(needs.*.result, 'failure') }}
     # A release's Linux jobs run on GitHub's hosted machines (docs/testing.md, "A release's hosted machines").
     runs-on: ubuntu-24.04

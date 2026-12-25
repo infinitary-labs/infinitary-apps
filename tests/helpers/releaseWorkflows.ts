@@ -616,18 +616,22 @@ export function signedChannel(release: ChannelWorkflow, verify: ChannelWorkflow)
     return job;
   };
   // INF-1716 and INF-2498's plan, piece 2: the signing job ends at the
-  // checked disk image, the upload job continues from its handoff, and the
-  // publication job checks every copy and switches; a release's operations
-  // are the signing job's steps, then the upload job's, then the
-  // publication job's.
+  // checked disk image, the upload job continues from its handoff, the hosted
+  // check fetches back every copy that needs no Mac (INF-17887's plan), and the
+  // publication job beside it checks the rest and switches; a release's
+  // operations are the signing job's steps, then the upload job's, then the
+  // hosted check's, then the publication job's.
   const signingSteps = jobOf(release, "release").steps ?? [];
   const uploadSteps = jobOf(release, "upload").steps ?? [];
   const publishSteps = jobOf(release, "publish").steps ?? [];
-  const steps = [...signingSteps, ...uploadSteps, ...publishSteps];
+  const otherSteps = jobOf(release, "other_copies").steps ?? [];
+  const steps = [...signingSteps, ...uploadSteps, ...otherSteps, ...publishSteps];
   const step = (id: string) => {
     const found = steps.find((candidate) => (candidate.id ?? candidate.name) === id);
     if (!found)
-      throw new Error(`release.yml's signing, upload and publication jobs have no step "${id}"`);
+      throw new Error(
+        `release.yml's signing, upload, hosted check and publication jobs have no step "${id}"`,
+      );
     return found;
   };
   const lane = jobOf(verify, "lane");

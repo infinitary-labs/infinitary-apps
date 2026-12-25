@@ -2368,7 +2368,10 @@ A change that leaves the batch stays among the changes its version carried,
 while the batch is open and once it has ended,
 so that version is never read as that change's own base,
 even for a change marked as built on it (`onBatch`) or a held batch's fix built on it (`heldCarried`,
-`versionsCarryingOwn`).
+`versionsCarryingOwn`),
+unless the change merged at the version carried there:
+its files are then on the default branch,
+so that version hides none of them.
 It starts only while the batch is held for its checks at its version, with no rerun declared passed and nothing queued or unconfirmed, the fix declared and its task open, the awaited fix after a send-back, and that version not approved yet; otherwise nothing is pushed.
 When its combine leaves nothing out yet cannot be the run, because the fix does not build on the newest held version or a held member would wait for the change it was built on, nothing is pushed and no refusal is recorded, so the fix's approval still combines it with the held changes; its task gets one line saying why (`BATCH_WORDS.trialNotStartedTask`), and the fix's crewmate and the batch's repair, where another task, each hear it in the `batch-trial-not-started` wake, once for each version and reason (`Batches.trialsNotStarted`, kept in memory, so after the app restarts a confirmation tells it once more).
 A new version, a different request title or a different squash message starts a new early run; changes to the description alone do not.

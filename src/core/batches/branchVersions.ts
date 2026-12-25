@@ -126,20 +126,23 @@ function keptEndedVersions(previous: BatchRecord, next: BatchRecord, now: number
       .map(({ head, members }) => ({
         head,
         at: now,
-        // What merged at the version carried here is on the default branch, so it hides nothing.
-        tasks: members
-          .filter(
-            (member) =>
-              !next.receipts.some(
-                (entry) => entry.taskId === member.taskId && entry.head === member.head,
-              ),
-          )
-          .map((member) => member.taskId),
+        tasks: members.filter((member) => !mergedAt(next, member)).map((member) => member.taskId),
       })),
   ];
   if (JSON.stringify(endedVersions) === JSON.stringify(next.endedVersions ?? [])) return next;
   const { endedVersions: _stale, ...rest } = next;
   return endedVersions.length ? { ...rest, endedVersions } : rest;
+}
+
+/**
+ * Whether a change a batch version carried has merged at the version it had
+ * there: its files are then on the default branch, so that batch version
+ * hides none of them from a later version of the change built on it.
+ */
+function mergedAt(record: BatchRecord, carried: BatchRebuild["members"][number]): boolean {
+  return record.receipts.some(
+    (entry) => entry.taskId === carried.taskId && entry.head === carried.head,
+  );
 }
 
 /**
@@ -158,14 +161,19 @@ export function carriedVersions(record: BatchRecord, taskId: string): BatchBranc
   ];
 }
 
-/** The versions the record knows carried `taskId`'s own change, which are never that change's base. */
+/**
+ * The versions the record knows carried `taskId`'s own change at a version
+ * that has not merged (`mergedAt`), which are never that change's base.
+ */
 export function versionsCarryingOwn(record: BatchRecord, taskId: string): Set<string> {
   const marked = [...record.line, ...(record.open?.members ?? [])].flatMap((entry) =>
     entry.taskId === taskId && entry.onBatch ? [entry.onBatch] : [],
   );
   return new Set([
     ...[...carriedVersions(record, taskId), ...marked, ...(record.heldCarried ?? [])]
-      .filter((version) => version.members.some((member) => member.taskId === taskId))
+      .filter((version) =>
+        version.members.some((member) => member.taskId === taskId && !mergedAt(record, member)),
+      )
       .map((version) => version.head),
     ...(record.endedVersions ?? [])
       .filter((version) => version.tasks.includes(taskId))

@@ -9,7 +9,7 @@ import {
 } from "@shared/batches";
 import { describe, expect, it } from "vitest";
 import { BATCH_WAITING_WORDS } from "../forge";
-import { keptBatchVersions } from "./branchVersions";
+import { endedBuiltOnVersions, keptBatchVersions, withBatchVersions } from "./branchVersions";
 import { type Combined, LEFT_OUT_WORDS } from "./combine";
 import {
   abandoned,
@@ -38,6 +38,7 @@ import {
   standing,
   toldPractice,
   toldRebuild,
+  unfixed,
   withdraw,
   withdrawnFix,
 } from "./line";
@@ -988,6 +989,34 @@ describe("a change rebuilt on an open batch", () => {
     expect(builtOnVersions(fix, EXPORT.taskId)).toEqual([]);
     expect(keptBatchVersions(fix, { ...fix, line: [] }).heldCarried).toBeUndefined();
   });
+
+  // Intent: a bug a review found: a batch version is a change's base again once the change merged
+  // at the version carried there (INF-17264), but the change's own mark, and what a held version
+  // carried while another task's fix is outstanding, still ruled it out, so a repair of the
+  // change's next version counted the whole batch's files.
+  it.each([
+    { says: "its own mark", marked: true },
+    { says: "the held version's list", marked: false },
+  ])(
+    "may have been approved on the held version that merged with its earlier version, whatever $says names",
+    ({ marked }) => {
+      const start = openBatch();
+      const checks = { at: 6_000, head: BATCH_HEAD, reason: "checks" as const, checks: ["unit"] };
+      const held = keptBatchVersions(start, hold(start, checks).record);
+      const onBatch = marked ? builtOnBatch(held, EXPORT.taskId, BATCH_HEAD) : undefined;
+      const next = { ...EXPORT, head: REBUILT.head, ...(onBatch ? { onBatch } : {}) };
+      const answered = marked ? held : declared(held, LEGEND.taskId);
+      const waiting = keptBatchVersions(held, enqueue(answered, next));
+      expect(builtOnVersions(waiting, EXPORT.taskId)).toEqual([]);
+
+      const landed = unfixed(merged(waiting, new Map(), 8_000), []);
+      const done = withBatchVersions(waiting, landed, 8_000);
+      expect(done.line.map((entry) => entry.head)).toEqual([next.head]);
+      expect(Boolean(done.line[0]?.onBatch)).toBe(marked);
+      expect(Boolean(done.heldCarried)).toBe(!marked);
+      expect(endedBuiltOnVersions(done, EXPORT.taskId)).toEqual([BATCH_HEAD]);
+    },
+  );
 
   // Intent: a bug a review found in the fix above: marked as rebuilt on its batch once that batch
   // ended, a held batch's fix waited for a part built on it, which waited for the fix.

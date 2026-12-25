@@ -322,7 +322,7 @@ its own waits behind what he is reading, so keep those for news he would want.
 The look is the design skill's `components/cards/PanelCard.prompt.md`.
 
 **Collapsed, it still speaks.** What the header says while the panel is
-folded is a count or two, never a sentence: "2 waiting · 1 working", with the
+folded is a count or two, never a sentence: "2 waiting" and "1 working", with the
 one that needs the captain marked strong and nothing strong when nothing
 does. Say nothing rather than "0 items"; hide the panel rather than show an
 empty one.

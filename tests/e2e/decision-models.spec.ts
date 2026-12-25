@@ -1102,7 +1102,7 @@ test("OpenRouter selection uses its account, records what served it, remembers c
     const picker = group.getByRole("group", { name: "OpenRouter decision models" });
     await expect(picker.getByRole("button")).toHaveCount(offered?.length ?? 0);
     // Every decision model OpenRouter lists is offered, Respan's included (INF-8891).
-    await expect(picker.getByRole("button", { name: /^Span-01 ·/ })).toBeVisible();
+    await expect(picker.getByRole("button", { name: /^Span-01 / })).toBeVisible();
     await picker.getByRole("button", { name: /^Jev 1.13/ }).click();
     const dialog = launched.page.getByRole("dialog", {
       name: "Turn on Jev 1.13 through OpenRouter",
@@ -1130,11 +1130,11 @@ test("OpenRouter selection uses its account, records what served it, remembers c
     // marks Span-01 until a later check passes.
     await group.locator('[data-decision-choice="provider-openrouter"]').click();
     const span = offering("respan/span-01");
-    await picker.getByRole("button", { name: /^Span-01 ·/ }).click();
+    await picker.getByRole("button", { name: /^Span-01 / }).click();
     await expect(picker.getByRole("status")).toHaveText(
       decisionCheckLine({ model: span.id, outcome: "refused" }, span, "openrouter") ?? "",
     );
-    await expect(picker.getByRole("button", { name: /^Span-01 ·/ })).toContainText(
+    await expect(picker.getByRole("button", { name: /^Span-01 / })).toContainText(
       m.settingsDecisionsCannotAnswer(),
     );
     expect(

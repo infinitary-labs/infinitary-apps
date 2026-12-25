@@ -1,4 +1,5 @@
 import type { Core } from "@core/index";
+import { encodePng } from "../e2e/pictureFixtures";
 
 /**
  * INF-16998's approved plan: a finger dragged sideways on a Before and After pair moves its line, and one dragged
@@ -13,8 +14,9 @@ export async function raiseCompareCard(
 ): Promise<{ title: string; pair: string; line: string }> {
   await clearPhoneCards(core);
   const title = "Compare the harbour charts";
-  const chart = (fill: string) =>
-    `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Crect width='600' height='300' fill='%23${fill}'/%3E%3C/svg%3E`;
+  // Photographs, not drawings: a phone's picture viewer opens no SVG named in a body, so a press on one would prove nothing.
+  const chart = (red: number, green: number, blue: number) =>
+    `data:image/png;base64,${encodePng(600, 300, () => [red, green, blue]).toString("base64")}`;
   const words = Array.from(
     { length: 24 },
     (_, line) =>
@@ -24,7 +26,7 @@ export async function raiseCompareCard(
     id: "phone-compare",
     title,
     body: `<p>The harbour chart before and after the dredging.</p>
-      <figure data-inf-compare><img alt="Chart before" src="${chart("2a8fbd")}"><img alt="Chart after" src="${chart("bd8f2a")}"><figcaption>The harbour chart</figcaption></figure>
+      <figure data-inf-compare><img alt="Chart before" src="${chart(42, 143, 189)}"><img alt="Chart after" src="${chart(189, 143, 42)}"><figcaption>The harbour chart</figcaption></figure>
       <p id="line-at">Line at 50</p>${words}<script>
       new MutationObserver(function () {
         const stage = document.querySelector("[role=slider]");

@@ -22,14 +22,15 @@ const SITE = `<!doctype html><title>Browser actions</title>
  * forgetting a move no frame has drawn when the pointer lets go. It says how
  * many frames the page drew between the press and the release, and when the
  * browser has slowed the page to about a frame a second, as it slows a window
- * that is never shown on Linux and Windows.
+ * that is never shown on Linux and Windows. The browser counts only frames
+ * that change the page towards that, so each one changes how a line looks.
  */
 const slowList = (name: string, frame = "") => `<!doctype html><title>${name}</title>
 <style>body{font:20px sans-serif;margin:12px}button{display:block;font:inherit;width:220px;height:40px;margin:0 0 50px;user-select:none}</style>
 <button id="item">${name} item</button><button id="shelf">${name} shelf</button>
 <p id="pace">Drawing at full pace</p><p id="put">Nothing moved</p>${frame}
 <script>let frames=0,last=0,from=-1,over=false,next=0;
-const draw=now=>{frames++;if(last&&now-last>500)pace.textContent='${name} draws once a second';last=now;requestAnimationFrame(draw)};requestAnimationFrame(draw);
+const draw=now=>{frames++;pace.style.opacity=frames%2?1:.9;if(last&&now-last>500)pace.textContent='${name} draws once a second';last=now;requestAnimationFrame(draw)};requestAnimationFrame(draw);
 item.onmousedown=()=>{from=frames;over=false};
 onmousemove=event=>{if(from<0)return;cancelAnimationFrame(next);next=requestAnimationFrame(()=>{over=document.elementFromPoint(event.clientX,event.clientY)===shelf})};
 onmouseup=()=>{if(from<0)return;cancelAnimationFrame(next);put.textContent='${name} item '+(over?'on the shelf':'dropped')+' after '+(frames-from)+' frames';from=-1};</script>`;

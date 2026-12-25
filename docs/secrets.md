@@ -1018,6 +1018,8 @@ the run asks the window opened beside it for its native handle (`OwnWindow.confi
 and that window first lets another program take the front from it (`letFrontGo`,
 `src/main/windowsFront.ts`),
 since Windows draws the prompt from a program of its own and keeps any other from coming in front.
+Lending the handle alone leaves the prompt behind.
+Moving the mouse or releasing a key meanwhile changes nothing, but another click in the window before the prompt shows takes the front back, and the prompt then opens behind it.
 The window only lends its handle: Windows still answers the run's own program, so a window can confirm nothing for it.
 With no window open,
 only a minimized one,
@@ -1240,7 +1242,7 @@ These remain unproven in the app:
   and Windows Hello's prompt coming down when its confirmation ends unanswered:
   the checks drive `IAsyncInfo.Cancel`'s caller through a stand-in.
   Whether Windows Hello's prompt, asked by the run over the window beside it, comes in front of that window is unproven too:
-  only the Windows password's prompt was seen there, on a machine with no Windows Hello.
+  only the Windows password's prompt was seen there, asked by a stand-in for the run over a stand-in for the window, on a machine with no Windows Hello.
 - An Allow or signed removal from a Windows PC set up to approve, through a real Windows Hello press: the checks reach `KeyCredentialManager` on the Windows check's machine, which has no Windows Hello, and drive the signer through a stand-in holding a real RSA-2048 key; whether Windows Hello's dialog stands in front of the app's window, which no interop for `KeyCredentialManager` can name, is unproven too.
 - Copy value's writers on a real Windows PC and a real Linux desktop: their checks drive the writing and clearing rules through stand-ins of user32's calls and of Electron's clipboard, not Windows' clipboard history and cloud clipboard or a desktop's clipboard.
 - Each consumer migration in the register below.

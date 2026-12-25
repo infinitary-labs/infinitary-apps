@@ -5,6 +5,7 @@ import { hostPlatform } from "../platform";
 import { appGroupsOf, type GroupOwners, NOT_SIGNALLED, neverATasks } from "./groupOwners";
 import type { ProcessReading } from "./processResources";
 import { readReceiptProcess } from "./processResources";
+import { isWindowsBirth } from "./windowsProcesses";
 
 export const heldSchema = z.object({
   id: z.string().uuid(),
@@ -37,12 +38,14 @@ export type Held = z.infer<typeof heldSchema>;
 
 /**
  * Whether a hold's group was shown to be its task's: as it joined, or, for one an app before
- * `owned` saved, by its verified launch, which only a run's own wrapper sends. Without
+ * `owned` saved, by a launch its own wrapper sent. A Windows launch is no such proof: the line
+ * takes it from the process table (`tableLaunch`), whoever's program the hold names. Without
  * `owners` nothing is judged. A hold not shown so keeps its reservation, but the app never
- * signals its group, advises its task to, or counts the group's programs as the task's.
+ * signals its group, sends a quiet-run notice about it, or counts its programs as the task's.
  */
 export function shownTheTasks(held: Held, owners: GroupOwners | undefined): boolean {
-  return !owners || held.owned === true || held.launch !== undefined;
+  if (!owners || held.owned) return true;
+  return held.launch !== undefined && !isWindowsBirth(held.launch.started);
 }
 
 // i18n-exempt: refusals the crewmate's command reads, served to a model in English

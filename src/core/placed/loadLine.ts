@@ -478,7 +478,7 @@ export class LoadLine {
     // Before the first `track`, which would count every program of this user as that hold's task's.
     const possible = this.held.filter((held) => !neverATasks(held.pid));
     try {
-      this.commit(possible, NEVER_A_TASKS_WHY, false, "left");
+      this.commit(possible, NEVER_A_TASKS_WHY, false, null);
     } catch {
       // Out where the save fails too, as on a full disk; a later save or open takes it off the disk.
       this.held = possible;
@@ -622,7 +622,7 @@ export class LoadLine {
         const byPid = new Map(processes.map((row) => [row.pid, row]));
         const app = appGroupsOf(processes, this.options.owners);
         const possible = this.held.filter((held) => !neverATasks(held.pid, app));
-        this.commit(possible, NEVER_A_TASKS_WHY, false, "left");
+        this.commit(possible, NEVER_A_TASKS_WHY, false, null);
         // A group whose every process has exited holds only zombies a parent outside it has
         // not reaped: nothing in it runs, so it has ended, however long that parent lives (#1139).
         const living = new Map<number, number>();
@@ -1475,12 +1475,13 @@ export class LoadLine {
    * instead (`keepRestartPlaces`), waiting or running, unless it was already over (`Held.over`).
    * `moving` names waiting runs that leave for their task's move: the home keeps
    * their place until the move ends, so each ended record carries it (`place`).
+   * A null `ending` is no run of its task's: only the journal keeps it, never the task's Timeline.
    */
   private commit(
     next: Held[],
     why = "its process group ended",
     keep = true,
-    ending?: LoadEnding,
+    ending?: LoadEnding | null,
     moving?: ReadonlySet<string>,
   ): void {
     if (JSON.stringify(next) === JSON.stringify(this.held)) return;
@@ -1564,6 +1565,7 @@ export class LoadLine {
         ...peak,
         why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
+      if (ending === null) continue;
       const record = lineEndedOf(held, how, ran, peak, this.wallNow());
       if (moving?.has(held.id)) {
         const used = this.windowUsed(held);

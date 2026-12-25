@@ -4,13 +4,14 @@ import type { ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { NEVER_A_TASKS_WHY, NOT_SIGNALLED, NOT_THE_TASKS } from "./groupOwners";
-import { stopLoadGroup } from "./loadGroup";
+import { type LoadJobs, stopLoadGroup } from "./loadGroup";
 import { LoadLine } from "./loadLine";
 import type { Held } from "./loadRunCalls";
 import { ProcessAttribution, type ProcessReading, processesFromPs } from "./processResources";
 import { processRoots } from "./processRoots";
 import { QuietRun } from "./quietRun";
 import { ShellGroups } from "./shellGroups";
+import { windowsBirth } from "./windowsProcesses";
 
 // The bug report: a crewmate asked the line for a place naming process 1. The line kept a
 // running hold on it, and the quiet-run notice then advised a cancel, which would have sent
@@ -101,7 +102,7 @@ function crewShells(): ShellGroups {
   return shells;
 }
 
-function open(saved: Held[] = [], rows = table()) {
+function open(saved: Held[] = [], rows = table(), jobs?: LoadJobs) {
   const dir = scratchDir("group-owners-");
   const stateFile = join(dir, "holds.json");
   if (saved.length) writeFileSync(stateFile, JSON.stringify(saved));
@@ -116,6 +117,7 @@ function open(saved: Held[] = [], rows = table()) {
     processes: async () => rows.filter((each) => living.has(each.group)),
     groupExists: (group) => living.has(group),
     owners: { shells: (group) => shells.of(group), app: APP },
+    ...(jobs ? { jobs } : {}),
     stopGroup: (group, signal) => {
       signals.push([group, signal]);
       living.delete(group);
@@ -267,6 +269,7 @@ describe("whose process group a run is", () => {
           if (cancelled === "after it") {
             line.observe(reading, rows);
             expect(holds(), named).toEqual(stays === "from the open" ? [pid] : []);
+            expect(line.endedRuns(), named).toEqual([]);
           }
           const listed = holds().length > 0;
           const cancel = line.forTask("task-a").cancel(id);
@@ -282,6 +285,53 @@ describe("whose process group a run is", () => {
           for (const cleanup of cleanups.splice(0).reverse()) cleanup();
         }
     expect(cases).toBe(28);
+  });
+
+  // On Windows no wrapper sends a launch: the line reads one from the table, whoever's program
+  // the hold names. Identities are the run INF-15191 recorded on hosted Windows (#1979).
+  it("ends a saved Windows run only where it joined as its task's, never for a launch the table shows", async () => {
+    const win = (pid: number, parent: number, ticks: bigint): ProcessReading => ({
+      pid,
+      parent,
+      group: 4160,
+      started: windowsBirth(ticks),
+      bornMs: Number(ticks / 10_000n - 11_644_473_600_000n),
+      residentBytes: 6_000_000,
+    });
+    const rows = [win(4160, 0, 134421042127881572n), win(6620, 0, 134421042137890112n)];
+    const launch = { pid: 6620, started: windowsBirth(134421042137890112n) };
+    let cases = 0;
+    for (const owned of [true, undefined])
+      for (const read of [launch, undefined])
+        for (const cancelled of ["before the first reading", "after it"] as const) {
+          cases++;
+          const named = `${owned ? "owned" : "not shown"}, ${read ? "launch saved" : "no launch"}, cancelled ${cancelled}`;
+          const saved: Held = {
+            id: "6c1f7d2e-3b4a-4f59-8e21-9d0c7a5b3e14",
+            taskId: "task-a",
+            demand,
+            pid: 4160,
+            started: windowsBirth(134421042127881572n),
+            state: "running",
+            joined: 1_797_630_612_903,
+            admitted: 1_797_630_612_906,
+            ...(owned ? { owned } : {}),
+            ...(read ? { launch: read } : {}),
+          };
+          const jobs = { lead: (_pid: number, started: string) => started, adopt: () => true };
+          const { line, holds, signals, saved: kept } = open([saved], rows, jobs);
+          if (cancelled === "after it") {
+            line.observe(reading, rows);
+            expect(kept()[0]?.launch, named).toEqual(launch);
+          }
+          const cancel = line.forTask("task-a").cancel(saved.id);
+          if (owned) await cancel;
+          else await expect(cancel, named).rejects.toThrow(NOT_SIGNALLED);
+          expect(signals, named).toEqual(owned ? [[4160, "SIGTERM"]] : []);
+          expect(holds(), named).toEqual(owned ? [] : [4160]);
+          for (const cleanup of cleanups.splice(0).reverse()) cleanup();
+        }
+    expect(cases).toBe(8);
   });
 
   it("never sends a signal to group 1 or below, whoever asks", () => {
@@ -329,7 +379,8 @@ describe("a saved hold on the system's first process", () => {
       hold: FALSE_HOLD.id,
       why: NEVER_A_TASKS_WHY,
     });
-    expect(line.endedRuns()).toMatchObject([{ id: FALSE_HOLD.id, how: "left" }]);
+    // Its task never ran or waited for it, so its Timeline gets no time from it.
+    expect(line.endedRuns()).toEqual([]);
   });
 
   // The live hold credited one task with 1,050 programs, 59.6 GB and 13.5 of 14 processors:

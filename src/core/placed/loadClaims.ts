@@ -269,8 +269,8 @@ export class LoadClaims {
     const existing = this.host
       .held()
       .find((held) => held.pid === row.pid && held.started === row.started);
-    // Before `lead`, which would put another's program in a job a cancel ends. A hold in the
-    // line was shown to be its task's when it joined; the shell that showed it may have ended.
+    // Before `lead`, which would put another's program in a job a cancel ends. A hold already in
+    // the line is not asked again, since the shell that showed whose it is may have ended.
     const { owners } = this.host.options;
     const owned = () => !owners || taskOfProgram(row.pid, rows ?? [], owners) === taskId;
     if (!existing && (neverATasks(row.pid) || !owned())) throw new Error(NOT_THE_TASKS);

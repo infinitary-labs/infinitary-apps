@@ -93,19 +93,27 @@ starting at the program the claim names and going up through its parents,
 the nearest one that the app started for a task (`ProcessRoots`),
 that is in a crewmate shell's group (`ShellGroups`,
 kept until the task closes) or that is in a run already in the line says whose it is.
-So a run whose shell has ended is still its task's, and so is one that a run's own program starts.
+So a run whose kept shell has ended is still its task's, and so is one that a run's own program starts.
 Any other group is refused, with nothing held and nothing started: another task's, one the person started, the app's own, and the system's first process, which leads group 1.
 A run in a session that left the task's shell,
 as tmux and setsid do,
 reads the same as a program of the person's own once the program that started it has ended,
 so it is refused too,
 and the refusal says to start it from the task's own shell.
-On Windows the check comes before the app makes the claiming program lead a job,
-and it refuses a run in two more cases,
-where no shell job leads to the run:
-its shell got a number whose earlier job still holds a program ("On Windows"),
-or the person's own Claude setup names a `CLAUDE_CODE_SHELL_PREFIX` ([AXI commands](axi-commands.md),
-"Never the crew's").
+A run left behind with `&` or nohup is refused the same way once its shell has ended when the app never kept that shell:
+
+- an Antigravity crewmate's on a Mac or Linux, since its program starts its shells itself and names none to the app;
+- a Claude crewmate's whose shell did not tell the app its number,
+  because it could not in time or because the person's own Claude setup names a `CLAUDE_CODE_SHELL_PREFIX` ([AXI commands](axi-commands.md),
+  "Never the crew's").
+
+While such a shell lives, its run is still found through the crewmate's program above it.
+On Windows,
+where Git Bash leaves no parents to go up through,
+a run needs its shell's job,
+so a Claude crewmate's run from such a shell is refused while the shell lives too,
+and so is any run whose shell got a number whose earlier job still holds a program ("On Windows").
+There the check comes before the app makes the claiming program lead a job.
 The line saves on the hold that its group was shown to be its task's (`owned`), since after a restart nothing the app keeps leads to a group that lived through it.
 
 A signal to group 1 is a signal to every program of the user, so no signal of the line ever goes there (`stopLoadGroup`), nor to a group holding the app or a program above it.
@@ -114,9 +122,12 @@ and one on a group holding the app or a program above it at the first process ta
 with no signal,
 with no place kept,
 and with its reason in the journal ("The journal").
-A hold saved by a version before `owned` counts as shown once its launch was verified ("Launch receipts").
-One with neither keeps its reservation until its group ends, since it may be a real run that outlived the update.
+It keeps no ended run, since its task never waited for it or ran it, so the task's Timeline gets no time from it.
+A hold saved by a version before `owned` counts as shown once its own wrapper's launch receipt was verified ("Launch receipts").
+A launch the line read from the process table, as every Windows one is, shows nothing about whose program it is.
+A hold with neither keeps its reservation until its group ends, since it may be a real run that outlived the update.
 Until then the line refuses to cancel it, sends no quiet-run notice about it and counts no program's use as its task's.
+So on Windows a run that outlived the update to this version cannot be cancelled by its id until it ends.
 
 ## A listed command
 
@@ -703,7 +714,8 @@ that every program leading a process group in a recorded process table takes a p
 whichever task asks,
 that a saved hold takes a signal only where its group was shown to be its task's,
 in each state and before and after the first reading,
-that a hold on the system's first process leaves as the app opens,
+on Windows never for a launch the table shows,
+that a hold on the system's first process leaves as the app opens and keeps no ended run,
 and that no such hold sends a quiet-run notice or credits its task with another program's use.
 `src/core/core.lineOwners.integration.test.ts` starts the home and a computer that runs work and checks that each one's own line refuses a real program until its shells name it as the asking task's.
 `src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables, beginning again when its processes work and absent while their processor time cannot be read, and the crewmate's one wake with what the run holds and how many wait, only while another run waits, never for a closed task or a run its lane already heard.

@@ -698,6 +698,22 @@ it("tells a landed move whose commit saved no ending, once", async () => {
   }
 });
 
+/**
+ * The crewmate's client in its first turn where the task landed, the copy it left still being removed.
+ * The turn and the removal start together and neither waits for the other, so the removal's start
+ * does not say that the client has its prompt.
+ */
+async function goingOnWhereItLanded(w: ReturnType<typeof world>) {
+  await w.retiring.promise;
+  await tick();
+  expect(w.removals).toEqual([]);
+  expect(w.owner()).toBe(DESTINATION);
+  expect(w.live()).toEqual([DESTINATION]);
+  const landed = w.latestClient();
+  if (!landed?.isStreaming()) throw new Error("the crewmate did not go on where it landed");
+  return landed;
+}
+
 // A failure closes the record itself, with no close asked first (docs/helper/stay-holder.md).
 it("a turn that fails where the task landed closes it only once the copy it left is gone", async () => {
   const w = world();
@@ -707,9 +723,7 @@ it("a turn that fails where the task landed closes it only once the copy it left
     w.deliverCopy.resolve();
     await w.h.supervisor.adoptPlaced(TASK);
     await w.h.supervisor.moves.requestComputerMove(TASK, DESTINATION, "captain");
-    await w.retiring.promise;
-    const landed = w.latestClient();
-    if (!landed?.isStreaming()) throw new Error("the crewmate did not go on where it landed");
+    const landed = await goingOnWhereItLanded(w);
     // The close purges every wake queued about the task, so the first mate's notice comes after it.
     const told: { kind: string; record: string }[] = [];
     w.h.supervisor.setFirstmateHooks({
@@ -754,9 +768,7 @@ it.each(
     w.deliverCopy.resolve();
     await w.h.supervisor.adoptPlaced(TASK);
     await w.h.supervisor.moves.requestComputerMove(TASK, DESTINATION, "captain");
-    await w.retiring.promise;
-    const landed = w.latestClient();
-    if (!landed?.isStreaming()) throw new Error("the crewmate did not go on where it landed");
+    const landed = await goingOnWhereItLanded(w);
     const failFirst = c.order === "the turn fails first";
     if (failFirst) landed.failPrompt("the model client stopped answering");
     await tick();

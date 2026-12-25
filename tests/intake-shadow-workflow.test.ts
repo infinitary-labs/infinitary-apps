@@ -199,7 +199,13 @@ describe("the intake shadow's workflow", () => {
       expect(starts({ [id]: "failure" }), id).toBe(true);
       expect(starts({ [id]: "cancelled" }), id).toBe(true);
     }
-    const none = { read: "skipped", draft: "skipped", check: "skipped", gate: "skipped", post: "skipped" };
+    const none = {
+      read: "skipped",
+      draft: "skipped",
+      check: "skipped",
+      gate: "skipped",
+      post: "skipped",
+    };
     expect(starts(none)).toBe(true);
     expect(starts({ ...none, list: "skipped" })).toBe(false);
     expect(starts({ ...none, list: "failure" })).toBe(false);

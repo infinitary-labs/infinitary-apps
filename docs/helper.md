@@ -2145,7 +2145,6 @@ Removal reports the unreadable folders separately: Terminal says why each stays,
 A failed connected removal leaves the computer on the list and its task's working copy present; after its history is repaired, retry brings its work home before retiring the copy.
 Once nothing is kept and the removal has finished, the route, the logs, Electron's own files, the display's key with any part file a start left beside it, the `launch-fact.json` protocol 9.0 kept and `left.json` go too, and `status` says this user has joined nothing.
 The route goes under its write lock (`HomeRoute.remove`), since the home's SSH connection may still be renewing or withdrawing it from its own process.
-The run first lets go of what it holds open there itself, the watch on its crash files (`docs/crash-file.md`), since Windows refuses to delete a folder a program watches.
 A file the person put in the folder stays.
 While unmerged work is kept, or the removal has not finished, `left.json` stays so `status` can say which home and what is left.
 

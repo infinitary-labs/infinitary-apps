@@ -217,10 +217,12 @@ export function startHomeIntegrations(options: {
         signIns: forgeSignIns,
         gateway: {
           read: (taskId, input, through) => githubGateway.read(taskId, input, through),
-          write: (taskId, input, through) => githubGateway.write(taskId, input, through, true),
+          write: (taskId, input, through, clicked) =>
+            githubGateway.write(taskId, input, through, true, clicked),
           ownCall: (taskId, input, through) => githubGateway.ownCall(taskId, input, through),
           readAsSeat: (input, signIn) => githubGateway.readAsSeat(input, signIn),
-          writeAsSeat: (input, signIn) => githubGateway.writeAsSeat(input, signIn),
+          writeAsSeat: (input, signIn, clicked) =>
+            githubGateway.writeAsSeat(input, signIn, clicked),
           readAsPanel: (panel, input, signIn) => githubGateway.readAsPanel(panel, input, signIn),
           writeAsPanel: (panel, input, signIn) => githubGateway.writeAsPanel(panel, input, signIn),
           readForLook: (input, signIn) => githubGateway.readForLook(input, signIn),
@@ -232,10 +234,12 @@ export function startHomeIntegrations(options: {
           signIns: forgeSignIns,
           gateway: (forgeHost) => ({
             read: (taskId, input) => githubGateway.read(taskId, input, { host: forgeHost }),
-            write: (taskId, input) => githubGateway.write(taskId, input, { host: forgeHost }, true),
+            write: (taskId, input, _through, clicked) =>
+              githubGateway.write(taskId, input, { host: forgeHost }, true, clicked),
             ownCall: (taskId, input) => githubGateway.ownCall(taskId, input, { host: forgeHost }),
             readAsSeat: (input) => githubGateway.readAsSeat(input, forgeHost),
-            writeAsSeat: (input) => githubGateway.writeAsSeat(input, forgeHost),
+            writeAsSeat: (input, _signIn, clicked) =>
+              githubGateway.writeAsSeat(input, forgeHost, clicked),
             readAsPanel: (panel, input) => githubGateway.readAsPanel(panel, input, forgeHost),
             writeAsPanel: (panel, input) => githubGateway.writeAsPanel(panel, input, forgeHost),
             readForLook: (input) => githubGateway.readForLook(input, forgeHost),

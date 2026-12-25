@@ -80,7 +80,7 @@ test("the tick starts empty, is ticked and sent by keys, and clears on another p
     .toEqual([[TASK_ID, handle, { hidePage: true }]]);
 
   // Handed back and taken again on the same page: the choice was for that return alone.
-  const { control: _control, ...driven } = held;
+  const { control: _control, ...driven } = { ...held, url: "https://keys.example/tokens" };
   becomes({ ...driven, returned: true });
   await expect.poll(() => tick.elements()).toHaveLength(0);
   becomes({ ...held, canHide: true, returned: true, url: "https://keys.example/tokens" });

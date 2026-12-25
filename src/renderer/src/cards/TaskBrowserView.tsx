@@ -766,8 +766,8 @@ export function TaskBrowserView({
   const [saveWarning, setSaveWarning] = useState<string | null>(null);
   /** The rule the captain picked for the shown site, by the site it was picked for. */
   const [ruleFor, setRuleFor] = useState<{ key: string; automatic: boolean } | null>(null);
-  /** The page the captain ticked to hide from the crewmate, by the page it was ticked on. */
-  const [hideFor, setHideFor] = useState<string | null>(null);
+  /** The captain's tick to hide the page from the crewmate at Return control. */
+  const [hidePage, setHidePage] = useState(false);
   /** Why the address the captain typed did not open, for the line under the row. */
   const [addressRefusal, setAddressRefusal] = useState<AddressRefusal | null>(null);
   /** The captain's Take control or Return control is on its way. */
@@ -856,23 +856,20 @@ export function TaskBrowserView({
         : null,
     );
   }, [factUrl]);
-  // An address refusal is the captain's own while they hold the page, and so
-  // is hiding it: each hold starts unticked.
+  // An address refusal is the captain's own while they hold the page.
   useEffect(() => {
-    if (captain) return;
-    setAddressRefusal(null);
-    setHideFor(null);
+    if (!captain) setAddressRefusal(null);
   }, [captain]);
   const currentSite = fact?.state === "open" ? fact.site : undefined;
   const kept = fact?.state === "open" && fact.kept === true;
   const currentKey = `${fact?.session}:${fact?.generation}:${currentSite}`;
-  // Another page unticks it; a move within the page, which only changes the
-  // address after its #, does not.
+  // Another page unticks hiding it, and each hold starts unticked; a move
+  // within the page, which only changes the address after its #, does not.
   const pageKey = `${fact?.session}:${fact?.generation}:${(fact?.state === "open" && fact.page) || 1}:${factUrl?.split("#")[0]}`;
-  const hidePage = hideFor === pageKey;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the page and who holds it are what untick it.
   useEffect(() => {
-    setHideFor((now) => (now === pageKey ? now : null));
-  }, [pageKey]);
+    setHidePage(false);
+  }, [pageKey, captain]);
   // The site's rule on the computer the browser runs on, which its fact
   // carries: a listed site keeps its rule, and a new one starts at Use it
   // without asking, the captain's chosen default (docs/task-browser.md, "Signed-in sites").
@@ -1128,7 +1125,7 @@ export function TaskBrowserView({
         which === "return"
           ? await window.infinitary.browser.return(taskId, handle, {
               ...(kept ? { site: fact.keepAs ?? fact.site, automatic } : {}),
-              ...(hidePage ? { hidePage } : {}),
+              ...(hidePage ? { hidePage: true as const } : {}),
               ...(words ? { words } : {}),
             })
           : await window.infinitary.browser.take(taskId, handle);
@@ -1566,7 +1563,7 @@ export function TaskBrowserView({
                   <input
                     type="checkbox"
                     checked={hidePage}
-                    onChange={(event) => setHideFor(event.target.checked ? pageKey : null)}
+                    onChange={(event) => setHidePage(event.target.checked)}
                     style={{ margin: 0, flex: "none", accentColor: "var(--accent)" }}
                   />
                   {m.cardBrowserHidePage()}

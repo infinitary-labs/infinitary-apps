@@ -49,7 +49,7 @@ async function returned(hidePage = true) {
 
 type Held = Awaited<ReturnType<typeof returned>>;
 
-/** What a step gave the crewmate; `hides` when a hidden page's answer must say so. */
+/** A step: `says` when a hidden page's answer must say it is hidden, `loads` when it loads a new document. */
 type Step = {
   name: string;
   run: (held: Held) => Promise<unknown> | unknown;
@@ -72,7 +72,6 @@ const STEPS: readonly Step[] = [
     run: ({ browser }) => browser.act({ action: "click", ref: "g2:e3" }),
     says: true,
   },
-  { name: "point at", run: ({ browsers }) => browsers.places("t1") },
   // The page's own doings between commands, which the next answer may tell.
   {
     name: "moves within the document",
@@ -125,12 +124,14 @@ describe("a page the captain hid at Return control", () => {
       await check(steps);
       checked += 1;
     }
-    // Every sequence of 1 to 3 of the 15 steps: 15 + 225 + 3,375.
-    expect(checked).toBe(3_615);
+    // Every sequence of 1 to 3 of the 14 steps: 14 + 196 + 2,744.
+    expect(checked).toBe(2_954);
   }, 120_000);
 
   it("opens the crewmate's fresh look with the captain's choice, never as a look at the page", async () => {
-    const { browser, page } = await returned();
+    const { browser, browsers, page } = await returned();
+    // A mark the captain makes on it with Point at leaves with no name from it.
+    expect(await browsers.places("t1")).toEqual({ ok: false });
     const effects = page.effects.length;
     expect((await browser.inspect({})).text.split("\n")).toEqual([
       `Page: ${PAGE}`,

@@ -6137,6 +6137,8 @@
     <string name="recordLabelMore">Ещё</string>
     <string name="recordLandsCare">тщательность: %1$s</string>
     <string name="recordLandsMerged">слито</string>
+    <string name="recordLengthHoursMinutes">%1$s ч %2$s мин</string>
+    <string name="recordLengthUnderMinute">меньше 1 мин</string>
     <string name="recordLinkedFollowUp">создана последующая задача: «%2$s» (%1$s)</string>
     <string name="recordLinkedRelated">связана с задачей «%2$s» (%1$s)</string>
     <string name="recordLinkedReplaces">заменяет задачу «%2$s» (%1$s)</string>
@@ -11670,6 +11672,12 @@
     <string name="uiTaskFactsBrowser">Браузер</string>
     <string name="uiTaskFactsBudget">Бюджет: %1$s</string>
     <string name="uiTaskFactsChecks">Проверки</string>
+    <string name="uiTaskFactsChecksAfter">%1$s через %2$s</string>
+    <string name="uiTaskFactsChecksFor">%1$s уже %2$s</string>
+    <string name="uiTaskFactsChecksIn">%1$s за %2$s</string>
+    <string name="uiTaskFactsChecksRead">Прочитано %1$s</string>
+    <string name="uiTaskFactsChecksStarted">Начало %1$s</string>
+    <string name="uiTaskFactsChecksStartedRead">Начало %2$s · прочитано %1$s</string>
     <string name="uiTaskFactsDifficulty">Сложность</string>
     <plurals name="uiTaskFactsFoldedDone">
         <item quantity="one">%1$s готово</item>

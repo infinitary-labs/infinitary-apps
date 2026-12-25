@@ -5935,6 +5935,8 @@
     <string name="recordLabelMore">Plus</string>
     <string name="recordLandsCare">soin : %1$s</string>
     <string name="recordLandsMerged">fusionnée</string>
+    <string name="recordLengthHoursMinutes">%1$s h %2$s min</string>
+    <string name="recordLengthUnderMinute">moins d’1 min</string>
     <string name="recordLinkedFollowUp">tâche de suivi classée : « %2$s » (%1$s)</string>
     <string name="recordLinkedRelated">liée à « %2$s » (%1$s)</string>
     <string name="recordLinkedReplaces">remplace « %2$s » (%1$s)</string>
@@ -11323,6 +11325,12 @@
     <string name="uiTaskFactsBrowser">Navigateur</string>
     <string name="uiTaskFactsBudget">Budget : %1$s</string>
     <string name="uiTaskFactsChecks">Vérifications</string>
+    <string name="uiTaskFactsChecksAfter">%1$s après %2$s</string>
+    <string name="uiTaskFactsChecksFor">%1$s depuis %2$s</string>
+    <string name="uiTaskFactsChecksIn">%1$s en %2$s</string>
+    <string name="uiTaskFactsChecksRead">Lecture %1$s</string>
+    <string name="uiTaskFactsChecksStarted">Début %1$s</string>
+    <string name="uiTaskFactsChecksStartedRead">Début %2$s · lecture %1$s</string>
     <string name="uiTaskFactsDifficulty">Difficulté</string>
     <plurals name="uiTaskFactsFoldedDone">
         <item quantity="one">%1$s faite</item>

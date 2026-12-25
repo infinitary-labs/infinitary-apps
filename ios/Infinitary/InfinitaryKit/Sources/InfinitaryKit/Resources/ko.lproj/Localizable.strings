@@ -4922,6 +4922,8 @@
 "recordLabelMore" = "더 보기";
 "recordLandsCare" = "주의 수준: %1$@";
 "recordLandsMerged" = "병합됨";
+"recordLengthHoursMinutes" = "%1$@시간 %2$@분";
+"recordLengthUnderMinute" = "1분 미만";
 "recordLinkedFollowUp" = "후속 작업 등록함: \"%2$@\" (%1$@)";
 "recordLinkedRelated" = "관련됨: \"%2$@\" (%1$@)";
 "recordLinkedReplaces" = "대체함: \"%2$@\" (%1$@)";
@@ -9587,6 +9589,12 @@
 "uiTaskFactsBrowser" = "브라우저";
 "uiTaskFactsBudget" = "예산: %1$@";
 "uiTaskFactsChecks" = "검사";
+"uiTaskFactsChecksAfter" = "%2$@ 후 %1$@";
+"uiTaskFactsChecksFor" = "%2$@째 %1$@";
+"uiTaskFactsChecksIn" = "%2$@ 만에 %1$@";
+"uiTaskFactsChecksRead" = "%1$@ 읽음";
+"uiTaskFactsChecksStarted" = "%1$@ 시작";
+"uiTaskFactsChecksStartedRead" = "%2$@ 시작 · %1$@ 읽음";
 "uiTaskFactsDifficulty" = "난이도";
 "uiTaskFactsModel" = "모델";
 "uiTaskFactsNow" = "지금";

@@ -5531,6 +5531,8 @@
     <string name="recordLabelMore">その他</string>
     <string name="recordLandsCare">慎重さ：%1$s</string>
     <string name="recordLandsMerged">マージ済み</string>
+    <string name="recordLengthHoursMinutes">%1$s時間%2$s分</string>
+    <string name="recordLengthUnderMinute">1分未満</string>
     <string name="recordLinkedFollowUp">フォローアップを登録：「%2$s」（%1$s）</string>
     <string name="recordLinkedRelated">「%2$s」（%1$s）に関連付け</string>
     <string name="recordLinkedReplaces">「%2$s」（%1$s）を置き換え</string>
@@ -10629,6 +10631,12 @@
     <string name="uiTaskFactsBrowser">ブラウザ</string>
     <string name="uiTaskFactsBudget">予算：%1$s</string>
     <string name="uiTaskFactsChecks">チェック</string>
+    <string name="uiTaskFactsChecksAfter">%1$s（%2$s後）</string>
+    <string name="uiTaskFactsChecksFor">%1$s（%2$s経過）</string>
+    <string name="uiTaskFactsChecksIn">%1$s（%2$s）</string>
+    <string name="uiTaskFactsChecksRead">取得 %1$s</string>
+    <string name="uiTaskFactsChecksStarted">開始 %1$s</string>
+    <string name="uiTaskFactsChecksStartedRead">開始 %2$s · 取得 %1$s</string>
     <string name="uiTaskFactsDifficulty">難易度</string>
     <plurals name="uiTaskFactsFoldedDone">
         <item quantity="other">%1$s件完了</item>

@@ -5531,6 +5531,8 @@
     <string name="recordLabelMore">더 보기</string>
     <string name="recordLandsCare">주의 수준: %1$s</string>
     <string name="recordLandsMerged">병합됨</string>
+    <string name="recordLengthHoursMinutes">%1$s시간 %2$s분</string>
+    <string name="recordLengthUnderMinute">1분 미만</string>
     <string name="recordLinkedFollowUp">후속 작업 등록함: \"%2$s\" (%1$s)</string>
     <string name="recordLinkedRelated">관련됨: \"%2$s\" (%1$s)</string>
     <string name="recordLinkedReplaces">대체함: \"%2$s\" (%1$s)</string>
@@ -10629,6 +10631,12 @@
     <string name="uiTaskFactsBrowser">브라우저</string>
     <string name="uiTaskFactsBudget">예산: %1$s</string>
     <string name="uiTaskFactsChecks">검사</string>
+    <string name="uiTaskFactsChecksAfter">%2$s 후 %1$s</string>
+    <string name="uiTaskFactsChecksFor">%2$s째 %1$s</string>
+    <string name="uiTaskFactsChecksIn">%2$s 만에 %1$s</string>
+    <string name="uiTaskFactsChecksRead">%1$s 읽음</string>
+    <string name="uiTaskFactsChecksStarted">%1$s 시작</string>
+    <string name="uiTaskFactsChecksStartedRead">%2$s 시작 · %1$s 읽음</string>
     <string name="uiTaskFactsDifficulty">난이도</string>
     <plurals name="uiTaskFactsFoldedDone">
         <item quantity="other">%1$s개 완료</item>

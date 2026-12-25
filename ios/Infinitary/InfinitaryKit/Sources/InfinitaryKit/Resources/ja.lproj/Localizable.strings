@@ -4922,6 +4922,8 @@
 "recordLabelMore" = "その他";
 "recordLandsCare" = "慎重さ：%1$@";
 "recordLandsMerged" = "マージ済み";
+"recordLengthHoursMinutes" = "%1$@時間%2$@分";
+"recordLengthUnderMinute" = "1分未満";
 "recordLinkedFollowUp" = "フォローアップを登録：「%2$@」（%1$@）";
 "recordLinkedRelated" = "「%2$@」（%1$@）に関連付け";
 "recordLinkedReplaces" = "「%2$@」（%1$@）を置き換え";
@@ -9585,6 +9587,12 @@
 "uiTaskFactsBrowser" = "ブラウザ";
 "uiTaskFactsBudget" = "予算：%1$@";
 "uiTaskFactsChecks" = "チェック";
+"uiTaskFactsChecksAfter" = "%1$@（%2$@後）";
+"uiTaskFactsChecksFor" = "%1$@（%2$@経過）";
+"uiTaskFactsChecksIn" = "%1$@（%2$@）";
+"uiTaskFactsChecksRead" = "取得 %1$@";
+"uiTaskFactsChecksStarted" = "開始 %1$@";
+"uiTaskFactsChecksStartedRead" = "開始 %2$@ · 取得 %1$@";
 "uiTaskFactsDifficulty" = "難易度";
 "uiTaskFactsModel" = "モデル";
 "uiTaskFactsNow" = "現在";

@@ -6541,6 +6541,8 @@
     <string name="recordLabelMore">المزيد</string>
     <string name="recordLandsCare">العناية: %1$s</string>
     <string name="recordLandsMerged">دُمج</string>
+    <string name="recordLengthHoursMinutes">%1$s س %2$s د</string>
+    <string name="recordLengthUnderMinute">أقل من 1 د</string>
     <string name="recordLinkedFollowUp">أُنشئت مهمة لاحقة: «%2$s» (%1$s)</string>
     <string name="recordLinkedRelated">مرتبطة بـ «%2$s» (%1$s)</string>
     <string name="recordLinkedReplaces">تحل محل «%2$s» (%1$s)</string>
@@ -12364,6 +12366,12 @@
     <string name="uiTaskFactsBrowser">المتصفح</string>
     <string name="uiTaskFactsBudget">الميزانية: %1$s</string>
     <string name="uiTaskFactsChecks">الفحوصات</string>
+    <string name="uiTaskFactsChecksAfter">%1$s بعد %2$s</string>
+    <string name="uiTaskFactsChecksFor">%1$s منذ %2$s</string>
+    <string name="uiTaskFactsChecksIn">%1$s خلال %2$s</string>
+    <string name="uiTaskFactsChecksRead">القراءة %1$s</string>
+    <string name="uiTaskFactsChecksStarted">البدء %1$s</string>
+    <string name="uiTaskFactsChecksStartedRead">البدء %2$s · القراءة %1$s</string>
     <string name="uiTaskFactsDifficulty">الصعوبة</string>
     <plurals name="uiTaskFactsFoldedDone">
         <item quantity="zero">تم: %1$s</item>

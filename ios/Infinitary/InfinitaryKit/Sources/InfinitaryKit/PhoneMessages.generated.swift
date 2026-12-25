@@ -5129,6 +5129,8 @@ public enum PhoneMessages {
     public static func `recordLabelMore`() -> String { PhoneWords.format("recordLabelMore", []) }
     public static func `recordLandsCare`(`care`: String) -> String { PhoneWords.format("recordLandsCare", [`care`]) }
     public static func `recordLandsMerged`() -> String { PhoneWords.format("recordLandsMerged", []) }
+    public static func `recordLengthHoursMinutes`(`hours`: String, `minutes`: String) -> String { PhoneWords.format("recordLengthHoursMinutes", [`hours`, `minutes`]) }
+    public static func `recordLengthUnderMinute`() -> String { PhoneWords.format("recordLengthUnderMinute", []) }
     public static func `recordLinkedFollowUp`(`key`: String, `title`: String) -> String { PhoneWords.format("recordLinkedFollowUp", [`key`, `title`]) }
     public static func `recordLinkedRelated`(`key`: String, `title`: String) -> String { PhoneWords.format("recordLinkedRelated", [`key`, `title`]) }
     public static func `recordLinkedReplaces`(`key`: String, `title`: String) -> String { PhoneWords.format("recordLinkedReplaces", [`key`, `title`]) }
@@ -9937,6 +9939,12 @@ public enum PhoneMessages {
     public static func `uiTaskFactsBrowser`() -> String { PhoneWords.format("uiTaskFactsBrowser", []) }
     public static func `uiTaskFactsBudget`(`spent`: String) -> String { PhoneWords.format("uiTaskFactsBudget", [`spent`]) }
     public static func `uiTaskFactsChecks`() -> String { PhoneWords.format("uiTaskFactsChecks", []) }
+    public static func `uiTaskFactsChecksAfter`(`checks`: String, `duration`: String) -> String { PhoneWords.format("uiTaskFactsChecksAfter", [`checks`, `duration`]) }
+    public static func `uiTaskFactsChecksFor`(`checks`: String, `duration`: String) -> String { PhoneWords.format("uiTaskFactsChecksFor", [`checks`, `duration`]) }
+    public static func `uiTaskFactsChecksIn`(`checks`: String, `duration`: String) -> String { PhoneWords.format("uiTaskFactsChecksIn", [`checks`, `duration`]) }
+    public static func `uiTaskFactsChecksRead`(`read`: String) -> String { PhoneWords.format("uiTaskFactsChecksRead", [`read`]) }
+    public static func `uiTaskFactsChecksStarted`(`started`: String) -> String { PhoneWords.format("uiTaskFactsChecksStarted", [`started`]) }
+    public static func `uiTaskFactsChecksStartedRead`(`read`: String, `started`: String) -> String { PhoneWords.format("uiTaskFactsChecksStartedRead", [`read`, `started`]) }
     public static func `uiTaskFactsDifficulty`() -> String { PhoneWords.format("uiTaskFactsDifficulty", []) }
     public static func `uiTaskFactsFoldedDone`(`count`: Int) -> String { PhoneWords.format("uiTaskFactsFoldedDone", [`count`]) }
     public static func `uiTaskFactsFoldedMore`(`count`: Int) -> String { PhoneWords.format("uiTaskFactsFoldedMore", [`count`]) }
@@ -15376,6 +15384,8 @@ extension PhoneWords {
         "recordLabelMore": [],
         "recordLandsCare": ["care"],
         "recordLandsMerged": [],
+        "recordLengthHoursMinutes": ["hours", "minutes"],
+        "recordLengthUnderMinute": [],
         "recordLinkedFollowUp": ["key", "title"],
         "recordLinkedRelated": ["key", "title"],
         "recordLinkedReplaces": ["key", "title"],
@@ -20184,6 +20194,12 @@ extension PhoneWords {
         "uiTaskFactsBrowser": [],
         "uiTaskFactsBudget": ["spent"],
         "uiTaskFactsChecks": [],
+        "uiTaskFactsChecksAfter": ["checks", "duration"],
+        "uiTaskFactsChecksFor": ["checks", "duration"],
+        "uiTaskFactsChecksIn": ["checks", "duration"],
+        "uiTaskFactsChecksRead": ["read"],
+        "uiTaskFactsChecksStarted": ["started"],
+        "uiTaskFactsChecksStartedRead": ["read", "started"],
         "uiTaskFactsDifficulty": [],
         "uiTaskFactsFoldedDone": ["count"],
         "uiTaskFactsFoldedMore": ["count"],

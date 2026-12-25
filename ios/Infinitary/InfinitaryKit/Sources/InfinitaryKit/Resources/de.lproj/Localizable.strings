@@ -4922,6 +4922,8 @@
 "recordLabelMore" = "Mehr";
 "recordLandsCare" = "Sorgfalt: %1$@";
 "recordLandsMerged" = "zusammengeführt";
+"recordLengthHoursMinutes" = "%1$@ Std. %2$@ Min.";
+"recordLengthUnderMinute" = "unter 1 Min.";
 "recordLinkedFollowUp" = "Folgeaufgabe abgelegt: „%2$@“ (%1$@)";
 "recordLinkedRelated" = "hängt mit „%2$@“ (%1$@) zusammen";
 "recordLinkedReplaces" = "ersetzt „%2$@“ (%1$@)";
@@ -9585,6 +9587,12 @@
 "uiTaskFactsBrowser" = "Browser";
 "uiTaskFactsBudget" = "Budget: %1$@";
 "uiTaskFactsChecks" = "Überprüfungen";
+"uiTaskFactsChecksAfter" = "%1$@ nach %2$@";
+"uiTaskFactsChecksFor" = "%1$@ seit %2$@";
+"uiTaskFactsChecksIn" = "%1$@ in %2$@";
+"uiTaskFactsChecksRead" = "Gelesen %1$@";
+"uiTaskFactsChecksStarted" = "Gestartet %1$@";
+"uiTaskFactsChecksStartedRead" = "Gestartet %2$@ · gelesen %1$@";
 "uiTaskFactsDifficulty" = "Schwierigkeit";
 "uiTaskFactsModel" = "Modell";
 "uiTaskFactsNow" = "Jetzt";

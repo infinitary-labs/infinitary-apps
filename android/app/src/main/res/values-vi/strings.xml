@@ -5531,6 +5531,8 @@
     <string name="recordLabelMore">Thêm</string>
     <string name="recordLandsCare">độ kỹ lưỡng: %1$s</string>
     <string name="recordLandsMerged">đã gộp</string>
+    <string name="recordLengthHoursMinutes">%1$s g %2$s ph</string>
+    <string name="recordLengthUnderMinute">dưới 1 ph</string>
     <string name="recordLinkedFollowUp">đã đưa tác vụ tiếp nối vào kho chờ: “%2$s” (%1$s)</string>
     <string name="recordLinkedRelated">liên quan đến “%2$s” (%1$s)</string>
     <string name="recordLinkedReplaces">thay thế “%2$s” (%1$s)</string>
@@ -10629,6 +10631,12 @@
     <string name="uiTaskFactsBrowser">Trình duyệt</string>
     <string name="uiTaskFactsBudget">Ngân sách: %1$s</string>
     <string name="uiTaskFactsChecks">Các kiểm tra</string>
+    <string name="uiTaskFactsChecksAfter">%1$s sau %2$s</string>
+    <string name="uiTaskFactsChecksFor">%1$s trong %2$s</string>
+    <string name="uiTaskFactsChecksIn">%1$s trong %2$s</string>
+    <string name="uiTaskFactsChecksRead">Đọc %1$s</string>
+    <string name="uiTaskFactsChecksStarted">Bắt đầu %1$s</string>
+    <string name="uiTaskFactsChecksStartedRead">Bắt đầu %2$s · đọc %1$s</string>
     <string name="uiTaskFactsDifficulty">Độ khó</string>
     <plurals name="uiTaskFactsFoldedDone">
         <item quantity="other">%1$s xong</item>

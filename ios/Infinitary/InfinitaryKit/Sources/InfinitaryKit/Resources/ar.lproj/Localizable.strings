@@ -4922,6 +4922,8 @@
 "recordLabelMore" = "المزيد";
 "recordLandsCare" = "العناية: %1$@";
 "recordLandsMerged" = "دُمج";
+"recordLengthHoursMinutes" = "%1$@ س %2$@ د";
+"recordLengthUnderMinute" = "أقل من 1 د";
 "recordLinkedFollowUp" = "أُنشئت مهمة لاحقة: «%2$@» (%1$@)";
 "recordLinkedRelated" = "مرتبطة بـ «%2$@» (%1$@)";
 "recordLinkedReplaces" = "تحل محل «%2$@» (%1$@)";
@@ -9585,6 +9587,12 @@
 "uiTaskFactsBrowser" = "المتصفح";
 "uiTaskFactsBudget" = "الميزانية: %1$@";
 "uiTaskFactsChecks" = "الفحوصات";
+"uiTaskFactsChecksAfter" = "%1$@ بعد %2$@";
+"uiTaskFactsChecksFor" = "%1$@ منذ %2$@";
+"uiTaskFactsChecksIn" = "%1$@ خلال %2$@";
+"uiTaskFactsChecksRead" = "القراءة %1$@";
+"uiTaskFactsChecksStarted" = "البدء %1$@";
+"uiTaskFactsChecksStartedRead" = "البدء %2$@ · القراءة %1$@";
 "uiTaskFactsDifficulty" = "الصعوبة";
 "uiTaskFactsModel" = "النموذج";
 "uiTaskFactsNow" = "الآن";

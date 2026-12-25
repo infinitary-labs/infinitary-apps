@@ -4922,6 +4922,8 @@
 "recordLabelMore" = "Ещё";
 "recordLandsCare" = "тщательность: %1$@";
 "recordLandsMerged" = "слито";
+"recordLengthHoursMinutes" = "%1$@ ч %2$@ мин";
+"recordLengthUnderMinute" = "меньше 1 мин";
 "recordLinkedFollowUp" = "создана последующая задача: «%2$@» (%1$@)";
 "recordLinkedRelated" = "связана с задачей «%2$@» (%1$@)";
 "recordLinkedReplaces" = "заменяет задачу «%2$@» (%1$@)";
@@ -9585,6 +9587,12 @@
 "uiTaskFactsBrowser" = "Браузер";
 "uiTaskFactsBudget" = "Бюджет: %1$@";
 "uiTaskFactsChecks" = "Проверки";
+"uiTaskFactsChecksAfter" = "%1$@ через %2$@";
+"uiTaskFactsChecksFor" = "%1$@ уже %2$@";
+"uiTaskFactsChecksIn" = "%1$@ за %2$@";
+"uiTaskFactsChecksRead" = "Прочитано %1$@";
+"uiTaskFactsChecksStarted" = "Начало %1$@";
+"uiTaskFactsChecksStartedRead" = "Начало %2$@ · прочитано %1$@";
 "uiTaskFactsDifficulty" = "Сложность";
 "uiTaskFactsModel" = "Модель";
 "uiTaskFactsNow" = "Сейчас";
